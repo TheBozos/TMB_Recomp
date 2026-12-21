@@ -397,6 +397,7 @@ TMB_RESUMES(0x1ff1b0, 0x1ff1c4u, 0x1ff1e8u, 0x1ff1f0u, 0x1ff264u);
 // each full window zipFlush(0x80000); returns 1 on a bad code (e == 99), 0 at the end-of-block code.
 TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
 {
+    uint32_t outFileBuf;
     uint32_t a0Value2;
     uint32_t s0Value4;
     uint32_t huft2;
@@ -948,10 +949,11 @@ resume1ff5e0:
     }
 loop1ff620:
     call.leave(v0, call.reg64(s1) < call.reg64(s5));
-    call.leave(a2, sdata->outFileBuf);
+    outFileBuf = sdata->outFileBuf;
+    call.leave(a2, outFileBuf);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.reg(a2) + call.reg(fp));
+        call.leave(v0, outFileBuf + call.reg(fp));
         sdata->outFileWindow = call.reg(v0);
     }
     else
@@ -2654,6 +2656,9 @@ TMB_WAITS(0x2000c0);
 // tables. Error %i\n"), zipInflateCodes, frees both. Returns 0, or the inflate.c error codes.
 TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
 {
+    uint32_t bl3;
+    uint32_t bl4;
+    uint32_t bd2;
     uint32_t valueN;
     uint32_t a0Value;
     uint32_t a0Value2;
@@ -3091,9 +3096,10 @@ resume2004b4:
     if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable1)) return;
 afterZipBuildHuffmanTable1:
     call.leave(v1, 1);
-    call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->bl);
+    bl3 = as<ZipInflateBlockDynamicFrame>(call.sp())->bl;
+    call.leave(a0, bl3);
     call.move(s2, v1);
-    if (call.reg64(a0) != 0)
+    if (wide(bl3) != 0)
         call.leave64(s2, call.reg64(v0));
     if (call.reg64(s2) == 0)
     {
@@ -3462,8 +3468,9 @@ afterZipFreeHuffmanTable2:
     }
     if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2)) return;
 afterZipBuildHuffmanTable2:
-    call.leave(v1, as<ZipInflateBlockDynamicFrame>(call.sp())->bl);
-    if (call.reg64(v1) != 0)
+    bl4 = as<ZipInflateBlockDynamicFrame>(call.sp())->bl;
+    call.leave(v1, bl4);
+    if (wide(bl4) != 0)
         call.leave64(s2, call.reg64(v0));
     call.leave(v0, 6);
     if (call.reg64(s2) != 0)
@@ -3495,9 +3502,10 @@ resume200824:
     }
     if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable3)) return;
 afterZipBuildHuffmanTable3:
-    call.leave(a3, as<ZipInflateBlockDynamicFrame>(call.sp())->bd);
+    bd2 = as<ZipInflateBlockDynamicFrame>(call.sp())->bd;
+    call.leave(a3, bd2);
     call.move(s2, v0);
-    if (call.reg64(a3) == 0)
+    if (wide(bd2) == 0)
     {
         call.leave(v1, call.reg64(fp) < 0x102ull);
         call.move(s2, s3);
@@ -3730,6 +3738,8 @@ TMB_WAITS(0x2008f0);
 // Returns the uncompressed size.
 TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
 {
+    uint64_t lo;
+    uint32_t lastBlock2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -3860,8 +3870,9 @@ blocks:
     call.leave(s2, call.sp() + offsetof(ZipInflateAllFrame, lastBlock));
     bozo::divu(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     sdata->howManyBlocks = 0;
-    call.leave64(v0, ctx->lo);
-    call.leave(s1, call.reg(v0) + 1);
+    lo = ctx->lo;
+    call.leave64(v0, lo);
+    call.leave(s1, static_cast<uint32_t>(lo) + 1);
     while (true)
     {
 nextBlock:
@@ -3884,8 +3895,9 @@ nextBlock:
         f[12] = bozo::fdiv(ctx, f[12], f[0]);
         if (call.callGuest(8, kInformProgressBar, kAfterInformProgressBar)) return;
     afterInformProgressBar:
-        call.leave(v0, as<ZipInflateAllFrame>(call.sp())->lastBlock);
-        if (call.reg64(v0) != 0)
+        lastBlock2 = as<ZipInflateAllFrame>(call.sp())->lastBlock;
+        call.leave(v0, lastBlock2);
+        if (wide(lastBlock2) != 0)
             break;
         if (call.checkpoint(32, kNextBlock)) return;
     }

@@ -574,6 +574,7 @@ TMB_RESUMES(0x207f70, 0x207fa8u, 0x207fb4u, 0x207fc0u, 0x207fccu, 0x207fd8u, 0x2
 // ored into +0 and 4 more bytes off), +0x20 = the payload's bit position. Returns 1.
 TMB_ROUTINE(0x208130, "_PES_packet", calls, none)
 {
+    uint32_t length2;
     uint64_t a0Value3;
     uint32_t a1Value2;
     uint64_t streamId;
@@ -1259,9 +1260,10 @@ checkPadding:
             goto done;
     }
     // type: s4 MpegPes
-    call.leave(a1, as<MpegPes>(mpegPes)->length);
+    length2 = as<MpegPes>(mpegPes)->length;
+    call.leave(a1, length2);
     call.leave64(ra, as<_PES_packetFrame>(call.sp())->savedRa);
-    if (call.reg64(a1) == 0)
+    if (wide(length2) == 0)
         goto doneEmpty;
     call.move(a0, s3);
     if (call.callGuest(8, kSysbitJump, kAfterSysbitJump4)) return;

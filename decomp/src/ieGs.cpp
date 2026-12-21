@@ -583,6 +583,12 @@ TMB_RESUMES(0x1d61e8, 0x1d6254u, 0x1d6278u, 0x1d627cu, 0x1d62a0u, 0x1d6378u, 0x1
 // +0x28. Each 64-bit store is a native-instruction hook (the store runs when the runtime does not take it).
 TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcii", leaf, none)
 {
+    uint64_t disp0Smode2;
+    uint64_t disp0Dispfb2;
+    uint64_t disp0Display2;
+    uint64_t disp0Bgcolor;
+    uint64_t disp0Dispfb1;
+    uint64_t disp0Display1;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10
@@ -627,28 +633,34 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6754))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(t1), call.reg64(v1));
-    call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Smode2);
+    disp0Smode2 = as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Smode2;
+    call.leave64(v0, disp0Smode2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d675c))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(t0), call.reg64(v0));
-    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Dispfb2);
+    disp0Dispfb2 = as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Dispfb2;
+    call.leave64(v1, disp0Dispfb2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6764))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a3), call.reg64(v1));
-    call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Display2);
+    disp0Display2 = as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Display2;
+    call.leave64(v0, disp0Display2);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d676c))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a0), call.reg64(v0));
-    call.leave64(v1, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Bgcolor);
+    disp0Bgcolor = as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Bgcolor;
+    call.leave64(v1, disp0Bgcolor);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6774))
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a1), call.reg64(v1));
     call.leave(v0, 0x12000000);
     if (call.reg64(a2) != 0)
     {
-        call.leave64(a0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Dispfb1);
+        disp0Dispfb1 = as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Dispfb1;
+        call.leave64(a0, disp0Dispfb1);
         call.leave64(v0, 0x12000000ull | 0x80ull);
         call.leave(v1, 0x12000000);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d678c))
             tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a0));
         call.leave64(v1, call.reg64(v1) | 0x70ull);
-        call.leave64(v0, as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Display1);
+        disp0Display1 = as<IncognitoEntertainmentGs>(call.reg(t2))->disp0Display1;
+        call.leave64(v0, disp0Display1);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d6798))
             tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(v0));
     }

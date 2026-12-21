@@ -139,6 +139,14 @@ TMB_WAITS(0x142d88);
 // 8 Destructible::TakeHit, 9 nothing, 10 GasTank (player only), 11 LoopTank (any vehicle), 12 FinalBoss.
 TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
 {
+    uint32_t hitterCarIndex;
+    uint32_t game;
+    uint32_t word;
+    uint32_t game2;
+    uint32_t game3;
+    uint32_t game4;
+    uint32_t game5;
+    uint32_t game6;
     uint64_t a0Value;
     uint32_t dispatchHitJumps;
     uint64_t flags488Byte5;
@@ -219,14 +227,16 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
 afterIsInteractiveAVehicle1:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, as<InteractivesDispatchHitFrame>(call.sp())->hitterCarIndex);
+        hitterCarIndex = as<InteractivesDispatchHitFrame>(call.sp())->hitterCarIndex;
+        call.leave(v0, hitterCarIndex);
         if (!c)
         {
             call.leave(v1, 0x2d00);
-            call.leave(a1, sdata->game);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
+            game = sdata->game;
+            call.leave(a1, game);
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, hitterCarIndex, 0x2d00u));
             {
-                const uint32_t vehicle2 = call.reg(a1) + call.reg(v0);
+                const uint32_t vehicle2 = game + call.reg(v0);
                 flags488Byte5 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle2)->flags488Byte5));
                 call.leave(v0, 0x150000);
                 call.leave64(v1, flags488Byte5);
@@ -311,9 +321,10 @@ afterFodderTakeHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);
     goto done;
 virtualHit:
-    call.leave(t0, as<PedPimp_s_ped>(call.reg(s1) + 0x88)->word);
+    word = as<PedPimp_s_ped>(call.reg(s1) + 0x88)->word;
+    call.leave(t0, word);
     call.move(a1, s3);
-    if (call.reg64(t0) == 0)
+    if (wide(word) == 0)
         goto afterFinalBossTakeHit;
     {
         const uint32_t v0Value7 = call.read<uint32_t>(call.reg(t0));
@@ -344,11 +355,12 @@ afterIsInteractiveAVehicle2:
     if (call.reg64(v0) == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
-    call.leave(v0, sdata->game);
+    game2 = sdata->game;
+    call.leave(v0, game2);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle6 = call.reg(v0) + call.reg(a0);
+        const uint32_t vehicle6 = game2 + call.reg(a0);
         state = as<Vehicle>(vehicle6)->state;
         const uint64_t savedRa = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle6);
@@ -375,11 +387,12 @@ afterIsInteractiveAVehicle3:
     if (call.reg64(v0) == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
-    call.leave(v0, sdata->game);
+    game3 = sdata->game;
+    call.leave(v0, game3);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle7 = call.reg(v0) + call.reg(a0);
+        const uint32_t vehicle7 = game3 + call.reg(a0);
         state2 = as<Vehicle>(vehicle7)->state;
         const uint64_t savedRa2 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle7);
@@ -406,11 +419,12 @@ afterIsInteractiveAVehicle4:
     if (call.reg64(v0) == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
-    call.leave(v0, sdata->game);
+    game4 = sdata->game;
+    call.leave(v0, game4);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle3 = call.reg(v0) + call.reg(a0);
+        const uint32_t vehicle3 = game4 + call.reg(a0);
         state3 = as<Vehicle>(vehicle3)->state;
         const uint64_t savedRa3 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle3);
@@ -437,11 +451,12 @@ afterIsInteractiveAVehicle5:
     if (call.reg64(v0) == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
-    call.leave(v0, sdata->game);
+    game5 = sdata->game;
+    call.leave(v0, game5);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle4 = call.reg(v0) + call.reg(a0);
+        const uint32_t vehicle4 = game5 + call.reg(a0);
         state4 = as<Vehicle>(vehicle4)->state;
         const uint64_t savedRa4 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle4);
@@ -477,11 +492,12 @@ afterIsInteractiveAVehicle6:
     if (call.reg64(v0) == 0)
         goto afterFinalBossTakeHit;
     call.leave(v1, 0x2d00);
-    call.leave(v0, sdata->game);
+    game6 = sdata->game;
+    call.leave(v0, game6);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
     {
-        const uint32_t vehicle5 = call.reg(v0) + call.reg(a0);
+        const uint32_t vehicle5 = game6 + call.reg(a0);
         state5 = as<Vehicle>(vehicle5)->state;
         const uint64_t savedRa5 = as<InteractivesDispatchHitFrame>(call.sp())->savedRa;
         call.leave(v0, vehicle5);

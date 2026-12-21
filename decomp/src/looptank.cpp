@@ -288,6 +288,12 @@ TMB_WAITS(0x1515e8);
 // heights and colours (saved at sp+0x250/0x258).
 TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
 {
+    uint32_t rolling;
+    uint32_t game;
+    uint64_t losHit;
+    uint32_t vehicleIndex2;
+    uint32_t game2;
+    uint64_t hi;
     uint32_t cs2;
     uint32_t dead;
     uint32_t epNode;
@@ -425,9 +431,9 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     }
     if (wide(epNode) == 0)
         goto doneNoCs;
-    call.leave(v0, as<LoopTank>(loopTankSaved)->rolling);
+    rolling = as<LoopTank>(loopTankSaved)->rolling;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(rolling) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto doneNoCs;
@@ -616,13 +622,14 @@ afterResolveCollision:
         call.leave(a1, cs2);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, sdata->game);
+    game = sdata->game;
+    call.leave(v0, game);
     if (bozo::fcond(ctx))
     {
         {
             const uint64_t a0Value3 = 0x1b0000ull | 0x3bd4ull;
             const uint32_t a1Value3 = cs2 + 0x10;
-            const uint32_t a0Value4 = call.reg(v0) + static_cast<uint32_t>(a0Value3);
+            const uint32_t a0Value4 = game + static_cast<uint32_t>(a0Value3);
             call.leave(a0, a0Value4);
             call.leave(a1, a1Value3);
         }
@@ -891,9 +898,10 @@ segment:
     }
     if (call.callGuest(8, kHdLosCsTest, kAfterHdLosCsTest)) return;
 afterHdLosCsTest:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<LoopTankUpdateFrame>(call.sp())->losHit)));
+    losHit = static_cast<uint64_t>(static_cast<int8_t>(as<LoopTankUpdateFrame>(call.sp())->losHit));
+    call.leave64(v1, losHit);
     call.leave(v0, as<LoopTankUpdateFrame>(call.sp())->losHitId);
-    if (call.reg64(v1) == 0)
+    if (losHit == 0)
         goto afterDispatchHit;
     call.leave(s0, 0);
     if (call.reg64(v0) == 0)
@@ -919,12 +927,14 @@ afterIsInteractiveAVehicle:
     call.leave(v1, 0x2d00);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, as<LoopTankUpdateFrame>(call.sp())->vehicleIndex);
-        call.leave(v0, sdata->game);
+        vehicleIndex2 = as<LoopTankUpdateFrame>(call.sp())->vehicleIndex;
+        call.leave(a0, vehicleIndex2);
+        game2 = sdata->game;
+        call.leave(v0, game2);
         call.leave(a1, 3);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, vehicleIndex2, 0x2d00u));
         {
-            const uint32_t vehicle = call.reg(v0) + call.reg(a0);
+            const uint32_t vehicle = game2 + call.reg(a0);
             // type: vehicle Vehicle
             state = as<Vehicle>(vehicle)->state;
             call.leave(v0, 0x4e0000);
@@ -989,8 +999,9 @@ nextLight:
     call.leave(a0, as<LoopTankUpdateFrame>(call.sp())->lastPosition);
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2));
     call.leave(a1, as<LoopTankUpdateFrame>(call.sp())->position);
-    call.leave64(v0, ctx->hi);
-    as<LoopTank>(loopTankSaved)->lightStep = call.reg(v0);
+    hi = ctx->hi;
+    call.leave64(v0, hi);
+    as<LoopTank>(loopTankSaved)->lightStep = static_cast<uint32_t>(hi);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
 afterMathfCopyVector3:
     call.leave(a0, as<LoopTank>(loopTankSaved)->cs);
@@ -1023,6 +1034,7 @@ TMB_WAITS(0x1517a8);
 // (+0x140), s2 the body (+0x90).
 TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
 {
+    uint32_t waypoint3;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -1119,10 +1131,11 @@ afterMathfNormalize:
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    call.leave(v1, as<LoopTank>(self)->waypoint);
+    waypoint3 = as<LoopTank>(self)->waypoint;
+    call.leave(v1, waypoint3);
     call.leave(v0, 2);
     call.move(a0, s2);
-    if (call.reg64(v1) == 2ull)
+    if (wide(waypoint3) == 2ull)
     {
         call.leave(at, 0x41200000); // 10.0f
         f[0] = 0x41200000u;
@@ -1297,6 +1310,12 @@ TMB_WAITS(0x151f28);
 // who). s0 this, s1 who, s2 where, s3 the damage passed on; f20/f21 saved at sp+0x70/0x78.
 TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
 {
+    uint32_t dead;
+    uint32_t rolling;
+    uint32_t game;
+    uint32_t game2;
+    uint32_t vehicleIndex2;
+    uint32_t waypoint;
     uint32_t hitInfoByWeapon;
     uint32_t state;
     uint32_t hitPoints2;
@@ -1359,13 +1378,15 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
     }
     if (static_cast<int64_t>(wide(hitPoints2)) > 0)
         goto afterDispatchHit;
-    call.leave(v0, as<LoopTank>(loopTankSaved)->dead);
+    dead = as<LoopTank>(loopTankSaved)->dead;
+    call.leave(v0, dead);
     call.leave64(ra, as<LoopTankTakeHitFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (wide(dead) != 0)
         goto done;
-    call.leave(v0, as<LoopTank>(loopTankSaved)->rolling);
+    rolling = as<LoopTank>(loopTankSaved)->rolling;
+    call.leave(v0, rolling);
     call.leave(a0, sdata->game);
-    if (call.reg64(v0) == 0)
+    if (wide(rolling) == 0)
     {
         call.move(a1, s1);
         call.leave(a2, call.sp() + offsetof(LoopTankTakeHitFrame, vehicleIndex));
@@ -1375,11 +1396,12 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
         if (call.reg64(v0) == 0)
             goto afterDispatchHit;
         call.leave(a0, 0x2d00);
-        call.leave(v0, sdata->game);
+        game = sdata->game;
+        call.leave(v0, game);
         call.leave(a1, 1);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x2d00u));
         {
-            const uint32_t vehicle = call.reg(v0) + call.reg(v1);
+            const uint32_t vehicle = game + call.reg(v1);
             // type: vehicle Vehicle
             state = as<Vehicle>(vehicle)->state;
             const uint64_t savedRa = as<LoopTankTakeHitFrame>(call.sp())->savedRa;
@@ -1471,12 +1493,13 @@ afterMathfScaleVector2:
     call.leave(a2, call.sp() + offsetof(LoopTankTakeHitFrame, vehicleIndex));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2)) return;
 afterIsInteractiveAVehicle2:
-    call.leave(a1, sdata->game);
+    game2 = sdata->game;
+    call.leave(a1, game2);
     if (call.reg64(v0) != 0)
     {
         {
             const uint64_t v0Value2 = 0x150000ull | 0x560ull;
-            const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+            const uint32_t v0Value3 = game2 + static_cast<uint32_t>(v0Value2);
             // type: v0Value3 TheGame 0x150560
             hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
             const uint32_t interactives = sdata->interactives;
@@ -1486,9 +1509,10 @@ afterIsInteractiveAVehicle2:
         }
         if (wide(hitInfoByWeapon) != 0)
             goto dispatch;
-        call.leave(v0, as<LoopTankTakeHitFrame>(call.sp())->vehicleIndex);
+        vehicleIndex2 = as<LoopTankTakeHitFrame>(call.sp())->vehicleIndex;
+        call.leave(v0, vehicleIndex2);
         call.leave(a0, 0x2d00);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, vehicleIndex2, 0x2d00u));
         {
             const uint32_t vehicle2 = call.reg(v1) + call.reg(a1);
             // type: vehicle2 Vehicle
@@ -1502,9 +1526,10 @@ afterIsInteractiveAVehicle2:
         }
         if (wide(v1Value2) == 0)
             goto dispatch;
-        call.leave(v0, as<LoopTank>(loopTankSaved)->waypoint);
+        waypoint = as<LoopTank>(loopTankSaved)->waypoint;
+        call.leave(v0, waypoint);
         call.move(a0, s0);
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(wide(waypoint)) <= 0)
             goto afterKillBall;
         call.leave(s3, 5);
         if (call.callGuest(8, kKillBall, kAfterKillBall)) return;

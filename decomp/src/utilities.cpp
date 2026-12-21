@@ -65,6 +65,9 @@ TMB_WAITS(0x1fbd08);
 // totalWeight sums portionWeight; the macro and micro sections restart at 0 and gOkToDrawProgressBar = 1.
 TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
 {
+    uint64_t lo;
+    uint64_t lo1;
+    uint64_t lo2;
     uint64_t a0Value3;
     uint64_t a1Value2;
     uint32_t section4Parts;
@@ -287,15 +290,18 @@ section2:
         call.leave(t4, 0);
         call.leave(t5, t5Value);
     }
-    call.leave64(a3, ctx->lo);
+    lo = ctx->lo;
+    call.leave64(a3, lo);
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1));
-    call.leave64(t3, ctx->lo1);
-    element<&GameBss::portionWeight>(t2Value + 0x4) = call.reg(t3);
+    lo1 = ctx->lo1;
+    call.leave64(t3, lo1);
+    element<&GameBss::portionWeight>(t2Value + 0x4) = static_cast<uint32_t>(lo1);
     element<&GameBss::numSections>(call.reg(t0) + 0x8) = call.reg(s5);
-    call.leave64(a0, ctx->lo);
+    lo2 = ctx->lo;
+    call.leave64(a0, lo2);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xc8u));
     {
-        const uint32_t portionWeight3 = call.reg(a3) + call.reg(a0);
+        const uint32_t portionWeight3 = static_cast<uint32_t>(lo) + static_cast<uint32_t>(lo2);
         element<&GameBss::portionWeight>(t2Value + 0x8) = portionWeight3;
         const uint32_t a2Value2 = call.reg(v0) + t1Value;
         f[1] = a2Value2;
@@ -475,6 +481,7 @@ TMB_WAITS(0x1fc530);
 // t0 macro, a3 micro, t1 totalWeight, t3/a2 0x750000 (the weight tables' high half).
 TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
 {
+    uint32_t gOkToDrawProgressBar;
     uint32_t a0Value;
     uint32_t a0Value3;
     enum
@@ -523,9 +530,10 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
         f[3] = f[0];
     }
 clamped:
-    call.leave(v0, sdata->gOkToDrawProgressBar);
+    gOkToDrawProgressBar = sdata->gOkToDrawProgressBar;
+    call.leave(v0, gOkToDrawProgressBar);
     call.leave(t0, sdata->gWhichMacroSection);
-    if (call.reg64(v0) == 0)
+    if (wide(gOkToDrawProgressBar) == 0)
         goto done;
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(t0)) > 0)
@@ -793,6 +801,7 @@ TMB_RESUMES(0x1fc198, 0x1fc210u);
 // 16, s6 = x, s7 = the chain, s0 = the strip, s1 = its packet.
 TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
 {
+    uint32_t imageOffsets;
     uint32_t a1Value2;
     uint32_t s1Value;
     enum
@@ -834,8 +843,9 @@ TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
     }
     call.move(x, a3);
     call.leave(strip, 0);
-    call.leave(v1, element<&BlitFile::imageOffsets>(a1Value2));
-    call.leave(image, call.reg(v1) + 0x1200000u);
+    imageOffsets = element<&BlitFile::imageOffsets>(a1Value2);
+    call.leave(v1, imageOffsets);
+    call.leave(image, imageOffsets + 0x1200000u);
     // type: image BlitImage
     call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
     call.leave(v1, call.read<uint32_t>(call.reg(image)));
@@ -1237,6 +1247,9 @@ TMB_WAITS(0x1fbd20);
 // native-instruction hook first; sceGsSyncPath(0, 0). s1 h then loadbarBuf, s2 w, s4 loadbarBuf's page, t4 loadbarBuf.
 TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
 {
+    uint32_t updateWithVSyncCallback;
+    uint32_t width4;
+    uint32_t updateWithVSyncCallback2;
     uint32_t height2;
     uint32_t t7Value;
     uint32_t t8Value;
@@ -1310,12 +1323,14 @@ gotCenter:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(t9, sdata->updateWithVSyncCallback);
-    call.leave(v0, as<BuildProgressBarFrame>(call.sp())->width);
-    if (call.reg64(t9) != 0)
+    updateWithVSyncCallback = sdata->updateWithVSyncCallback;
+    call.leave(t9, updateWithVSyncCallback);
+    width4 = as<BuildProgressBarFrame>(call.sp())->width;
+    call.leave(v0, width4);
+    if (wide(updateWithVSyncCallback) != 0)
     {
         const uint32_t height = as<BuildProgressBarFrame>(call.sp())->height;
-        const uint32_t width3 = call.reg(v0) - 0x6;
+        const uint32_t width3 = width4 - 0x6;
         const uint32_t height3 = height - 0x2;
         as<BuildProgressBarFrame>(call.sp())->width = width3;
         as<BuildProgressBarFrame>(call.sp())->height = height3;
@@ -1470,9 +1485,10 @@ barEnd:
     }
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
-    call.leave(v0, sdata->updateWithVSyncCallback);
+    updateWithVSyncCallback2 = sdata->updateWithVSyncCallback;
+    call.leave(v0, updateWithVSyncCallback2);
     call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (wide(updateWithVSyncCallback2) == 0)
     {
         call.leave(a0, 0);
         call.leave(a1, 0);

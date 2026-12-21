@@ -563,6 +563,7 @@ TMB_RESUMES(0x1eb030, 0x1eb040u);
 // all 30 are.
 TMB_ROUTINE(0x1eb0f0, "plightCreate__Fv", calls, v0)
 {
+    uint32_t inUse;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
@@ -584,9 +585,10 @@ TMB_ROUTINE(0x1eb0f0, "plightCreate__Fv", calls, v0)
     {
         const uint32_t light = call.reg(v1);
         // type: light PointLight
-        call.leave(v0, as<PointLight>(light)->inUse);
+        inUse = as<PointLight>(light)->inUse;
+        call.leave(v0, inUse);
         call.leave(a0, call.reg(a0) + 1);
-        if (call.reg64(v0) == 0)
+        if (wide(inUse) == 0)
         {
             as<PointLight>(light)->inUse = call.reg(a1);
             call.move(v0, v1);
@@ -842,6 +844,8 @@ TMB_RESUMES(0x1ebac8, 0x1ebaf8u, 0x1ebb0cu, 0x1ebba0u, 0x1ebbb8u, 0x1ebbccu);
 // sp+0x110..sp+0x120.
 TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none)
 {
+    uint32_t ptLightsActive;
+    uint32_t ptLightMe;
     uint32_t v0Value12;
     uint32_t v0Value7;
     uint32_t v1Value;
@@ -874,7 +878,8 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
         return;
     }
     call.open64(0x130, {{ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s5, 0xc0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}, {s0, 0x70}});
-    call.leave(v0, std::bit_cast<uint32_t>(sdata->ptLightsActive));
+    ptLightsActive = std::bit_cast<uint32_t>(sdata->ptLightsActive);
+    call.leave(v0, ptLightsActive);
     as<PlightInObjectFrame>(call.sp())->savedF21 = f[21];
     f[21] = f[12];
     as<PlightInObjectFrame>(call.sp())->savedF22 = f[22];
@@ -884,14 +889,14 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     as<PlightInObjectFrame>(call.sp())->centre = call.reg(a2);
     as<PlightInObjectFrame>(call.sp())->lightOffset = call.reg(a3);
     sdata->plightRender = 0;
-    if (call.reg64(v0) == 0)
+    if (wide(ptLightsActive) == 0)
         goto none;
     if (call.reg64(t0) != 0)
     {
         // type: t0 HierCsPool
-        call.leave(v0, std::bit_cast<uint8_t>(as<HierCsPool>(call.reg(t0))->ptLightMe));
+        ptLightMe = std::bit_cast<uint8_t>(as<HierCsPool>(call.reg(t0))->ptLightMe);
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(ptLightMe) == 0;
             call.leave(v0, 0);
             if (c)
                 goto done;

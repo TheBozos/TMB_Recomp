@@ -70,6 +70,9 @@ TMB_ROUTINE(0x15bb58, "rtReturnToShell__F14RtReturnReasoni", leaf, v0)
 // TheGame::CleanUpVehicles, animationRunGlobal. Returns the reason; gRtReturn (+0) cleared.
 TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
 {
+    uint32_t game8;
+    uint32_t earlyFrame;
+    uint32_t doTweaks;
     uint32_t gRtReturn2;
     uint32_t playerCount;
     uint32_t playerVehicles;
@@ -414,10 +417,11 @@ nextPlayerInput:
     afterInputGetInput:
         {
             const bool c = call.reg64(v0) == 0;
-            call.leave(v0, sdata->game);
+            game8 = sdata->game;
+            call.leave(v0, game8);
             if (!c)
             {
-                const uint32_t v0Value6 = call.reg(v0) + call.reg(s2);
+                const uint32_t v0Value6 = game8 + call.reg(s2);
                 // type: v0Value6 TheGame 0x1b0000
                 const uint32_t v0Value7 = v0Value6 + call.reg(s1);
                 const uint32_t vehicle = element<&TheGame::playerVehicles>(v0Value7 + 0x28b0);
@@ -532,8 +536,9 @@ afterFlushCache:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1)) return;
 afterSceGsSyncPath1:
-    call.leave(a0, as<RtMainFrame>(call.sp())->earlyFrame);
-    if (call.reg64(a0) != 0)
+    earlyFrame = as<RtMainFrame>(call.sp())->earlyFrame;
+    call.leave(a0, earlyFrame);
+    if (wide(earlyFrame) != 0)
     {
         call.move(a0, s1);
         if (call.reg64(s7) == 0)
@@ -737,8 +742,9 @@ afterSoundUpdate:
     }
     if (call.callGuest(8, kUpdateLevelObjectSound, kAfterUpdateLevelObjectSound)) return;
 afterUpdateLevelObjectSound:
-    call.leave(v0, sdata->doTweaks);
-    if (call.reg64(v0) == 0)
+    doTweaks = sdata->doTweaks;
+    call.leave(v0, doTweaks);
+    if (wide(doTweaks) == 0)
     {
         if (call.reg64(s5) == 0)
             goto updateGame;
@@ -1093,6 +1099,8 @@ TMB_RESUMES(0x15ba28, 0x15ba50u, 0x15ba68u, 0x15ba70u, 0x15ba7cu, 0x15baa4u, 0x1
 // returns 1. A hand-made frame (no open64: the saves follow the sp adjust).
 TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
 {
+    uint32_t gRtReturn;
+    uint32_t gRtReturn4;
     uint32_t v1Value2;
     uint32_t viewCount;
     enum
@@ -1136,18 +1144,20 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     }
     call.leave(v1, 0x250000);
     call.leave(sp, call.sp() - 0x40);
-    call.leave(v0, element<&GameData::gRtReturn>(0x250000u + 0x5b10)); // gRtReturn
+    gRtReturn = element<&GameData::gRtReturn>(0x250000u + 0x5b10);
+    call.leave(v0, gRtReturn);
     call.leave(a1, 0x250000u + 0x5b10); // gRtReturn
     as<RtTimeToReturnToShellFrame>(call.sp())->savedRa = call.reg64(ra);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS1 = call.reg64(s1);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(v0) == 0)
+    if (wide(gRtReturn) == 0)
         goto return0;
-    call.leave(v0, element<&GameData::gRtReturn>(call.reg(a1) + 0x4));
+    gRtReturn4 = element<&GameData::gRtReturn>(call.reg(a1) + 0x4);
+    call.leave(v0, gRtReturn4);
     if (call.reg64(a0) != 0)
     {
-        const uint32_t gRtReturn3 = call.reg(v0) - 0x1;
+        const uint32_t gRtReturn3 = gRtReturn4 - 0x1;
         element<&GameData::gRtReturn>(call.reg(a1) + 0x4) = gRtReturn3;
         const uint32_t gRtReturn2 = element<&GameData::gRtReturn>(call.reg(a1) + 0x4);
         call.leave(v0, gRtReturn2);

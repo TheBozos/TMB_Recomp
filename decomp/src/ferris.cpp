@@ -68,6 +68,7 @@ TMB_ROUTINE(0x12aca0, "AddEpNode__11FerrisWheeliP9_hierhead", leaf, v0)
 // the tail call initFerrisWheelSound. f20 saved at sp+0x30.
 TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
 {
+    uint32_t cs5;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -184,8 +185,9 @@ afterMathfSetFVector5:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.leave(a0, as<FerrisWheel>(ferrisWheelSaved)->cs);
-    if (call.reg64(a0) == 0)
+    cs5 = as<FerrisWheel>(ferrisWheelSaved)->cs;
+    call.leave(a0, cs5);
+    if (wide(cs5) == 0)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
@@ -287,6 +289,7 @@ TMB_WAITS(0x12a3c8);
 // sound (0, 0xe1, 0x226) plays at the fx point. f20 saved at sp+0x50.
 TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
 {
+    uint32_t state_7982;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -441,14 +444,15 @@ afterParticleCreateFx:
 afterParticleGetParticle:
     call.move(a0, v0);
     // type: a0 Fx
-    call.leave(v1, sdata->state_798);
+    state_7982 = sdata->state_798;
+    call.leave(v1, state_7982);
     if (call.reg64(a0) != 0)
     {
         f[3] = 0x41c80000u;
-        f[2] = call.reg(v1);
+        f[2] = state_7982;
         f[2] = bozo::ps2f::fromInt(f[2]);
-        const uint32_t v0Value = call.reg(v1) >> 31;
-        const uint32_t v0Value2 = call.reg(v1) + v0Value;
+        const uint32_t v0Value = state_7982 >> 31;
+        const uint32_t v0Value2 = state_7982 + v0Value;
         f[1] = call.read<uint32_t>(0x4f7e58); // 0.4f
         const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 1);
         f[2] = bozo::fdiv(ctx, f[2], f[3]);
@@ -462,8 +466,8 @@ afterParticleGetParticle:
     }
     call.leave(v0, 5);
     {
-        const bool c = call.reg64(v1) != 5ull;
-        call.leave(v1, call.reg(v1) + 1);
+        const bool c = wide(state_7982) != 5ull;
+        call.leave(v1, state_7982 + 1);
         if (c)
             goto nextState;
     }
@@ -518,6 +522,12 @@ TMB_WAITS(0x12aa98);
 // the second only in stages 0 and 1. f20 saved at sp+0xc0.
 TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
 {
+    uint32_t stopped;
+    uint32_t running;
+    uint32_t falling2;
+    uint32_t cs16;
+    uint64_t hitFound;
+    uint64_t hitFound2;
     uint32_t cs8;
     uint32_t updateFerrisWheelJumps;
     uint32_t v0Value2;
@@ -649,9 +659,10 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     }
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
 afterInitTakeHitInfo1:
-    call.leave(v1, as<FerrisWheel>(self)->stopped);
+    stopped = as<FerrisWheel>(self)->stopped;
+    call.leave(v1, stopped);
     call.leave64(ra, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) != 0)
+    if (wide(stopped) != 0)
         goto done;
     {
         const uint32_t cs = as<FerrisWheel>(self)->cs;
@@ -663,13 +674,15 @@ afterInitTakeHitInfo1:
     }
     if (wide(v0Value2) == 0)
         goto noHier;
-    call.leave(v0, as<FerrisWheel>(self)->running);
+    running = as<FerrisWheel>(self)->running;
+    call.leave(v0, running);
     call.leave64(s1, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedS1);
-    if (call.reg64(v0) == 0)
+    if (wide(running) == 0)
         goto notRunning;
-    call.leave(v0, as<FerrisWheel>(self)->falling);
+    falling2 = as<FerrisWheel>(self)->falling;
+    call.leave(v0, falling2);
     call.leave(s1, self + 0xa8);
-    if (call.reg64(v0) != 0)
+    if (wide(falling2) != 0)
         goto falling;
     call.leave(a1, call.reg(a1) + 0x10);
     call.move(a0, s1);
@@ -718,12 +731,13 @@ afterBoundFAngle1:
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(v0, as<FerrisWheel>(self)->cs);
+    cs16 = as<FerrisWheel>(self)->cs;
+    call.leave(v0, cs16);
     f[13] = as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->targetHeading;
     f[14] = call.read<uint32_t>(0x4f7e1c); // 0.005f
     f[15] = call.read<uint32_t>(0x4f7e20); // 0.001f
     // type: v0 HierCsPool
-    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
+    f[12] = as<HierCsPool>(cs16)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
     {
@@ -997,9 +1011,9 @@ afterMathfAddVector2:
     call.leave(a3, 0);
     if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest1)) return;
 afterHdPntSphereTest1:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound)));
+    hitFound = static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound));
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = hitFound == 0;
         call.leave(v0, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
         if (c)
             goto afterDispatchHit1;
@@ -1074,9 +1088,9 @@ secondPoint:
         call.leave(a3, 0);
         if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2)) return;
     afterHdPntSphereTest2:
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound)));
+        hitFound2 = static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound));
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = hitFound2 == 0;
             call.leave(v0, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
             if (c)
                 goto afterDispatchHit2;

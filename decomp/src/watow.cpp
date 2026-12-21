@@ -49,6 +49,7 @@ TMB_ROUTINE(0x1b0d48, "AddEpNode__10WaterToweriP9_hierhead", leaf, v0)
 // s0 this, f20 zero.
 TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
 {
+    uint32_t cs4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, sp = 29, ra = 31
@@ -110,8 +111,9 @@ afterMathfSetFVector1:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, as<WaterTower>(self)->cs);
-    if (call.reg64(a0) == 0)
+    cs4 = as<WaterTower>(self)->cs;
+    call.leave(a0, cs4);
+    if (wide(cs4) == 0)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
@@ -193,6 +195,14 @@ TMB_WAITS(0x1b08f0);
 // a0 this, a1 leg 0, v1 leg 1.
 TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
 {
+    uint32_t fallen;
+    uint32_t falling2;
+    uint32_t legHit0;
+    uint32_t legHit2;
+    uint32_t legHit3;
+    uint32_t legHit32;
+    uint32_t legHit22;
+    uint32_t legHit33;
     uint32_t epNode;
     enum
     {
@@ -214,9 +224,10 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
         return;
     }
     call.open64(0x10, {{ra, 0}});
-    call.leave(v0, as<WaterTower>(call.reg(a0))->fallen);
+    fallen = as<WaterTower>(call.reg(a0))->fallen;
+    call.leave(v0, fallen);
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (wide(fallen) != 0)
         goto done;
     {
         const uint32_t hierCsPool = as<WaterTower>(call.reg(a0))->cs;
@@ -227,19 +238,21 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     }
     if (wide(epNode) == 0)
         goto done;
-    call.leave(v0, as<WaterTower>(call.reg(a0))->falling);
-    if (call.reg64(v0) != 0)
+    falling2 = as<WaterTower>(call.reg(a0))->falling;
+    call.leave(v0, falling2);
+    if (wide(falling2) != 0)
         goto falling;
-    call.leave(a1, as<WaterTower>(call.reg(a0))->legHit0);
-    if (call.reg64(a1) == 0)
+    legHit0 = as<WaterTower>(call.reg(a0))->legHit0;
+    call.leave(a1, legHit0);
+    if (wide(legHit0) == 0)
     {
         call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
     }
     else
     {
-        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
+        legHit2 = as<WaterTower>(call.reg(a0))->legHit2;
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(legHit2) == 0;
             call.leave(v0, 1);
             if (!c)
             {
@@ -252,9 +265,9 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     }
     if (call.reg64(v1) == 0)
         goto checkLegs03;
-    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
+    legHit3 = as<WaterTower>(call.reg(a0))->legHit3;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(legHit3) == 0;
         call.leave(v0, 1);
         if (c)
             goto checkLegs03;
@@ -267,9 +280,9 @@ spinZ:
 checkLegs03:
     if (call.reg64(a1) != 0)
     {
-        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
+        legHit32 = as<WaterTower>(call.reg(a0))->legHit3;
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(legHit32) == 0;
             call.leave(v0, 1);
             if (c)
                 goto checkLegs12;
@@ -285,9 +298,9 @@ checkLegs03:
 checkLegs12:
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
+        legHit22 = as<WaterTower>(call.reg(a0))->legHit2;
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(legHit22) == 0;
             call.leave(v0, 1);
             if (c)
                 goto checkLegs01;
@@ -318,9 +331,9 @@ checkLegs01:
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
+    legHit33 = as<WaterTower>(call.reg(a0))->legHit3;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(legHit33) == 0;
         call.leave(v0, 1);
         if (c)
             goto done;
@@ -351,6 +364,8 @@ TMB_WAITS(0x1b0a08);
 // s0 this, s1 the spin +0x40, f1 the limit.
 TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
 {
+    uint32_t tipCorner;
+    uint32_t legHit0;
     uint32_t hierCsPool;
     uint32_t tipSide;
     enum
@@ -492,10 +507,11 @@ afterMathfRotMatrixRPH:
     else
     {
         // type: a0 HierCsPool
-        call.leave(v0, as<WaterTower>(self)->tipCorner);
+        tipCorner = as<WaterTower>(self)->tipCorner;
+        call.leave(v0, tipCorner);
         f[1] = call.read<uint32_t>(0x4fa2e8); // 1.39626f
         f[0] = as<HierCsPool>(hierCsPool)->pitch;
-        if (call.reg64(v0) != 0)
+        if (wide(tipCorner) != 0)
         {
             f[1] = call.read<uint32_t>(0x4fa2ec); // 0.610865f
         }
@@ -518,8 +534,9 @@ afterMathfRotMatrixRPH:
     f[14] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    call.leave(v0, as<WaterTower>(self)->legHit0);
-    if (call.reg64(v0) != 0)
+    legHit0 = as<WaterTower>(self)->legHit0;
+    call.leave(v0, legHit0);
+    if (wide(legHit0) != 0)
     {
         call.leave(v0, as<WaterTower>(self)->legHit1);
     }

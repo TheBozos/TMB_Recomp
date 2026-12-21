@@ -223,6 +223,7 @@ TMB_RESUMES(0x108350, 0x108388u, 0x1083a0u, 0x1083b8u);
 // s0 this, s1 the node, v1 its first word.
 TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
 {
+    uint32_t vehicleKind2;
     uint64_t vehicle;
     uint32_t firstChild;
     uint64_t a1Value2;
@@ -281,9 +282,10 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         call.tailGuest(0x21d1c8);
         return;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s0))->vehicleKind);
+    vehicleKind2 = as<Vehicle>(call.reg(s0))->vehicleKind;
+    call.leave(a0, vehicleKind2);
     {
-        const bool c = call.reg64(a0) != 0x1c0ull;
+        const bool c = wide(vehicleKind2) != 0x1c0ull;
         call.leave(v0, 0x1e0);
         if (c)
             goto checkMinion;
@@ -528,6 +530,19 @@ TMB_RESUMES(0x108998, 0x108ab8u);
 // s0 this, a1 the kind, a2 the node, v1 the car id.
 TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
 {
+    uint32_t vehicleKind;
+    uint64_t savedS0;
+    uint32_t vehicleKind2;
+    uint64_t savedS02;
+    uint32_t vehicleKind3;
+    uint64_t savedS03;
+    uint32_t vehicleKind4;
+    uint64_t savedS04;
+    uint32_t vehicleKind5;
+    uint32_t vehicleKind6;
+    uint32_t vehicleKind7;
+    uint32_t vehicleKind8;
+    uint64_t savedS05;
     uint32_t v0Value16;
     uint64_t v0Value;
     uint64_t v0Value10;
@@ -678,10 +693,11 @@ checkKind19:
         call.leave(v0, 0x14);
         if (!c)
         {
-            call.leave(v1, as<Vehicle>(self)->vehicleKind);
+            vehicleKind = as<Vehicle>(self)->vehicleKind;
+            call.leave(v1, vehicleKind);
             call.leave(v0, 0x1e0);
             call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
-            if (call.reg64(v1) != 0x1e0ull)
+            if (wide(vehicleKind) != 0x1e0ull)
                 goto skip;
             {
                 const uint32_t word4 = as<hierhead>(call.reg(a2))->word;
@@ -694,7 +710,8 @@ checkKind19:
                 as<Vehicle>(self)->minionShieldSwitch[0] = call.reg(a2);
                 goto skip;
             }
-            call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+            savedS0 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
+            call.leave64(s0, savedS0);
             self = call.reg(s0);
             goto exit;
         }
@@ -705,10 +722,11 @@ checkKind19:
         call.leave(v0, 0x15);
         if (!c)
         {
-            call.leave(v1, as<Vehicle>(self)->vehicleKind);
+            vehicleKind2 = as<Vehicle>(self)->vehicleKind;
+            call.leave(v1, vehicleKind2);
             call.leave(v0, 0x1e0);
             call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
-            if (call.reg64(v1) != 0x1e0ull)
+            if (wide(vehicleKind2) != 0x1e0ull)
                 goto skip;
             {
                 const uint32_t word5 = as<hierhead>(call.reg(a2))->word;
@@ -721,7 +739,8 @@ checkKind19:
                 as<Vehicle>(self)->minionShieldSwitch[1] = call.reg(a2);
                 goto skip;
             }
-            call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+            savedS02 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
+            call.leave64(s0, savedS02);
             self = call.reg(s0);
             goto exit;
         }
@@ -732,10 +751,11 @@ checkKind19:
         call.leave(v0, 0x16);
         if (!c)
         {
-            call.leave(v1, as<Vehicle>(self)->vehicleKind);
+            vehicleKind3 = as<Vehicle>(self)->vehicleKind;
+            call.leave(v1, vehicleKind3);
             call.leave(v0, 0x1e0);
             call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
-            if (call.reg64(v1) != 0x1e0ull)
+            if (wide(vehicleKind3) != 0x1e0ull)
                 goto skip;
             {
                 const uint32_t word6 = as<hierhead>(call.reg(a2))->word;
@@ -748,7 +768,8 @@ checkKind19:
                 as<Vehicle>(self)->minionShieldSwitch[2] = call.reg(a2);
                 goto skip;
             }
-            call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+            savedS03 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
+            call.leave64(s0, savedS03);
             self = call.reg(s0);
             goto exit;
         }
@@ -759,10 +780,11 @@ checkKind19:
         call.leave(v0, 0x18);
         if (!c)
         {
-            call.leave(v1, as<Vehicle>(self)->vehicleKind);
+            vehicleKind4 = as<Vehicle>(self)->vehicleKind;
+            call.leave(v1, vehicleKind4);
             call.leave(v0, 0x1e0);
             call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
-            if (call.reg64(v1) != 0x1e0ull)
+            if (wide(vehicleKind4) != 0x1e0ull)
                 goto skip;
             {
                 const uint32_t word7 = as<hierhead>(call.reg(a2))->word;
@@ -775,7 +797,8 @@ checkKind19:
                 as<Vehicle>(self)->minionShieldSwitch[3] = call.reg(a2);
                 goto skip;
             }
-            call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+            savedS04 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
+            call.leave64(s0, savedS04);
             self = call.reg(s0);
             goto exit;
         }
@@ -871,9 +894,10 @@ checkKind26:
         if (c)
             goto checkKind28;
     }
-    call.leave(v1, as<Vehicle>(self)->vehicleKind);
+    vehicleKind5 = as<Vehicle>(self)->vehicleKind;
+    call.leave(v1, vehicleKind5);
     {
-        const bool c = call.reg64(v1) == 0x120ull;
+        const bool c = wide(vehicleKind5) == 0x120ull;
         call.leave(v0, 0xc0);
         if (c)
             goto store2430;
@@ -894,9 +918,10 @@ checkKind28:
         if (c)
             goto checkKind30;
     }
-    call.leave(v1, as<Vehicle>(self)->vehicleKind);
+    vehicleKind6 = as<Vehicle>(self)->vehicleKind;
+    call.leave(v1, vehicleKind6);
     {
-        const bool c = call.reg64(v1) != 0x120ull;
+        const bool c = wide(vehicleKind6) != 0x120ull;
         call.leave(v0, 0x1c);
         if (!c)
         {
@@ -911,9 +936,10 @@ checkKind30:
         if (c)
             goto checkKind31;
     }
-    call.leave(v1, as<Vehicle>(self)->vehicleKind);
+    vehicleKind7 = as<Vehicle>(self)->vehicleKind;
+    call.leave(v1, vehicleKind7);
     {
-        const bool c = call.reg64(v1) == 0x1c0ull;
+        const bool c = wide(vehicleKind7) == 0x1c0ull;
         call.leave(v0, 0x140);
         if (c)
             goto store1ec8;
@@ -971,9 +997,10 @@ checkKind31:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(a1) != call.reg64(v0))
         goto skip;
-    call.leave(v1, as<Vehicle>(self)->vehicleKind);
+    vehicleKind8 = as<Vehicle>(self)->vehicleKind;
+    call.leave(v1, vehicleKind8);
     {
-        const bool c = call.reg64(v1) != 0x100ull;
+        const bool c = wide(vehicleKind8) != 0x100ull;
         call.leave(v0, 0x20);
         if (!c)
         {
@@ -993,7 +1020,8 @@ store23e0:
 done:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
 skip:
-    call.leave64(s0, as<VehicleAttachAddFrame>(call.sp())->savedS0);
+    savedS05 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
+    call.leave64(s0, savedS05);
     self = call.reg(s0);
 exit:
     call.leave(sp, call.sp() + 0x20);

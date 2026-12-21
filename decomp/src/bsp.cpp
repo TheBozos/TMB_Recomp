@@ -215,6 +215,9 @@ TMB_PORT_ORIGINAL(0x201660);
 // gRet. Frame 0x70.
 TMB_ROUTINE(0x201318, "bspVecTestIn__FP8_hierbspP8_fvectorT1", calls, none)
 {
+    uint64_t crossXY2;
+    uint64_t crossZW;
+    uint32_t pointTree;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, result = 16, node = 17, s2 = 18, to = 19, sp = 29, ra = 31
@@ -469,13 +472,16 @@ fromSolid:
     }
 hit:
     call.write<uint16_t>(call.reg(result) + 0x28, call.reg(v0));
-    call.leave64(v1, as<BspVecTestInFrame>(call.sp())->crossXY);
-    call.write<uint64_t>(call.reg(result), call.reg64(v1));
-    call.leave64(v0, as<BspVecTestInFrame>(call.sp())->crossZW);
+    crossXY2 = as<BspVecTestInFrame>(call.sp())->crossXY;
+    call.leave64(v1, crossXY2);
+    call.write<uint64_t>(call.reg(result), crossXY2);
+    crossZW = as<BspVecTestInFrame>(call.sp())->crossZW;
+    call.leave64(v0, crossZW);
     call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(s2));
-    call.write<uint64_t>(call.reg(result) + 8, call.reg64(v0));
+    call.write<uint64_t>(call.reg(result) + 8, crossZW);
     f[0] = std::bit_cast<uint32_t>(as<hierbsp>(call.reg(node))->planeX);
-    call.leave(a0, as<hierbsp>(call.reg(node))->pointTree);
+    pointTree = as<hierbsp>(call.reg(node))->pointTree;
+    call.leave(a0, pointTree);
     call.write<uint32_t>(call.reg(result) + 0x10, f[0]);
     f[1] = std::bit_cast<uint32_t>(as<hierbsp>(call.reg(node))->planeY);
     call.write<uint32_t>(call.reg(result) + 0x14, f[1]);
@@ -485,7 +491,7 @@ hit:
     call.write<uint32_t>(call.reg(result) + 0x20, f[1]);
     f[0] = as<BspVecTestInFrame>(call.sp())->distanceTo;
     call.write<uint32_t>(call.reg(result) + 0x24, f[0]);
-    if (call.reg64(a0) != 0)
+    if (wide(pointTree) != 0)
     {
         call.leave(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY));
         if (call.callGuest(8, kBspPointTest, kPointTested)) return;

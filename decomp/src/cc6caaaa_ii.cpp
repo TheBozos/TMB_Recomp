@@ -27,6 +27,7 @@ using tmb::decomp::records::GameData;
 // sceGsSyncPath(0, 0); oddOrEvenFrame_6 = !oddOrEvenFrame_6; returns 0. Frame 0x30: fp at +0x10, ra at +0x20.
 TMB_ROUTINE(0x202160, "iLoadbarCB__Fi", calls, none)
 {
+    uint32_t packet;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, sp = 29, fp = 30, ra = 31
@@ -66,7 +67,8 @@ havePacket:
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202184))
         tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fe0), 0); // D2_QWC
-    call.leave(v0, as<ILoadbarCBFrame>(call.reg(fp))->packet);
+    packet = as<ILoadbarCBFrame>(call.reg(fp))->packet;
+    call.leave(v0, packet);
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202190))
         tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fd0), call.reg(v0)); // D2_TADR
@@ -126,6 +128,7 @@ TMB_WAITS(0x202160);
 // The original reaches every global through a lui page (0x4e0000 / 0x500000 / 0x10010000 left in v0, v1, at).
 TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
 {
+    uint32_t qwordCount5;
     uint32_t globalPercentDone3;
     uint32_t lastWord3;
     uint32_t qwData3;
@@ -240,7 +243,8 @@ offsetSet:
     call.leave(a1, 0);
      if (call.callGuest(8, kSceGsSyncPath, kSend)) return;
 send:
-    call.leave(v0, as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount);
+    qwordCount5 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->qwordCount;
+    call.leave(v0, qwordCount5);
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202364))
         tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(v0));

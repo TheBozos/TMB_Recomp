@@ -154,6 +154,8 @@ TMB_RESUMES(0x209440, 0x209458u, 0x209460u);
 // (_dispatchMpegCallback(_theSceMpeg, sp)) with the record {0, message} at sp; else _ErrMessage(message).
 TMB_ROUTINE(0x209470, "_Error", calls, none)
 {
+    uint32_t theSceMpeg;
+    uint32_t sys;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29, ra = 31
@@ -169,17 +171,19 @@ TMB_ROUTINE(0x209470, "_Error", calls, none)
         call.leave(v0, 0x4e0000);
         call.move(v1, a0);
         call.open64(0x20, {{ra, 0x10}});
-        call.leave(a0, fieldAt<&GameData::theSceMpeg>(sym::o_theSceMpeg));
+        theSceMpeg = fieldAt<&GameData::theSceMpeg>(sym::o_theSceMpeg);
+        call.leave(a0, theSceMpeg);
         bool callback = false;
-        if (call.reg64(a0) != 0)
+        if (wide(theSceMpeg) != 0)
         {
             // type: a0 SceMpeg
-            call.leave(v0, as<SceMpeg>(call.reg(a0))->sys);
-            if (call.reg64(v0) != 0)
+            sys = as<SceMpeg>(theSceMpeg)->sys;
+            call.leave(v0, sys);
+            if (wide(sys) != 0)
             {
                 // type: v0 SceMpegSys
                 {
-                    const uint32_t callbacks = as<SceMpegSys>(call.reg(v0))->callbacks;
+                    const uint32_t callbacks = as<SceMpegSys>(sys)->callbacks;
                     const uint64_t a1Value = call.reg64(sp);
                     callback = wide(callbacks) != 0;
                     call.leave(v0, callbacks);
@@ -260,6 +264,8 @@ TMB_RESUMES(0x209310, 0x209320u);
 // _backBot, n - 1). _isSecondField = 0 after each. s0 0x4e0000.
 TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
 {
+    uint32_t isSecondField;
+    uint32_t picture_structure;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
@@ -274,9 +280,10 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(s0, 0x4e0000);
-        call.leave(v0, fieldAt<&GameData::isSecondField>(sym::o_isSecondField));
+        isSecondField = fieldAt<&GameData::isSecondField>(sym::o_isSecondField);
+        call.leave(v0, isSecondField);
         call.move(a1, a0);
-        if (call.reg64(v0) != 0)
+        if (wide(isSecondField) != 0)
         {
             call.leave(a0, drw_kMsgSecondFieldMissing);
             if (call.callGuest(8, drw_kError, kErrored))
@@ -285,8 +292,9 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         }
         call.leave(v0, 0x4e0000);
         call.leave(a0, kFramePicture);
-        call.leave(v1, fieldAt<&GameData::picture_structure>(sym::o_picture_structure));
-        if (call.reg64(v1) == call.reg64(a0))
+        picture_structure = fieldAt<&GameData::picture_structure>(sym::o_picture_structure);
+        call.leave(v1, picture_structure);
+        if (wide(picture_structure) == call.reg64(a0))
         {
             call.leave(a1, call.reg(a1) - 1);
             call.leave(a0, fieldAt<&GameData::backFrame>(sym::o_backFrame));
@@ -864,6 +872,7 @@ TMB_RESUMES(0x2095c0, 0x2095e8u, 0x209638u, 0x209644u, 0x209678u, 0x209688u, 0x2
 // t3 mp, fp mp's +0x40, t4 o_isMpeg2, s6/s7 0x4e0000, s0..s5 the reference images.
 TMB_ROUTINE(0x209718, "_initSeq", calls, none)
 {
+    uint32_t height;
     uint32_t t4Value;
     uint32_t v1Value;
     uint32_t a1Value;
@@ -1021,9 +1030,10 @@ storeHeight:
     if (wide(a2Value) == wide(width))
     {
         // type: t3 SceMpeg
-        call.leave(v0, as<SceMpeg>(call.reg(t3))->height);
+        height = as<SceMpeg>(call.reg(t3))->height;
+        call.leave(v0, height);
         call.leave64(ra, as<_initSeqFrame>(call.sp())->savedRa);
-        if (wide(v1Value) == call.reg64(v0))
+        if (wide(v1Value) == wide(height))
             goto sameSize;
     }
     call.leave(s0, 0x180);

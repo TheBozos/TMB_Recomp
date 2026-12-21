@@ -88,6 +88,7 @@ TMB_RESUMES(0x11ffb8, 0x11ffd0u, 0x11ffecu, 0x11fff4u);
 // s5 0x120000.
 TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
 {
+    uint32_t rootCount;
     uint64_t v0Value2;
     uint64_t v0Value4;
     enum
@@ -147,9 +148,10 @@ afterGetNgpAddr:
     call.move(a1, s6);
     if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile)) return;
 afterDbsRelocateViaPtrListFile:
-    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
+    rootCount = as<NgpFile>(call.reg(s1))->rootCount;
+    call.leave(t0, rootCount);
     call.leave(s2, call.reg(s1) + 4);
-    if (static_cast<int64_t>(call.reg64(t0)) <= 0)
+    if (static_cast<int64_t>(wide(rootCount)) <= 0)
         goto noNodes;
     call.leave(s4, file + 1);
     call.leave(v0, nodeIndex << 2);

@@ -783,6 +783,7 @@ TMB_RESUMES(0x1627b8, 0x162884u, 0x1628a4u);
 // +0x238c's; 0 and past 8 nothing. a1 this, a0 then v0 this + 0x18000.
 TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
 {
+    uint32_t fourPlayerDmMode;
     uint32_t a0Value2;
     uint32_t initPlayerLivesJumps;
     uint32_t v1Value;
@@ -816,9 +817,10 @@ TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
         call.leave(v0, std::bit_cast<int32_t>(fieldAt<&ShellInfo::numPlayers>(part + 0x2360)) < 3 ? 1 : 0);
         if (call.reg64(v0) == 0)
         {
-            call.leave(v1, fieldAt<&ShellInfo::fourPlayerDmMode>(part + 0x230c));
+            fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(part + 0x230c);
+            call.leave(v1, fourPlayerDmMode);
             call.leave(v0, 1);
-            if (call.reg(v1) == 1)
+            if (fourPlayerDmMode == 1)
             {
                 {
                     const uint32_t livesPerTeam = fieldAt<&ShellInfo::livesPerTeam>(part + 0x2314);
@@ -1335,6 +1337,8 @@ TMB_RESUMES(0x162648, 0x162694u, 0x1626f0u, 0x162708u, 0x162710u, 0x162734u, 0x1
 // (commandLineLevelSelected), no opponents but in type 4. s0 this; a0, a1 this + 0x18000; v1 the type.
 TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
 {
+    uint32_t gameMode2;
+    uint32_t aiCar;
     uint32_t a0Value2;
     uint32_t gameMode;
     uint32_t v0Value2;
@@ -1368,8 +1372,9 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
         }
         const uint32_t part = a0Value2;
         // type: part ShellInfo 0x18000
-        call.leave(v1, fieldAt<&ShellInfo::gameMode>(part + 0x235c));
-        const uint64_t type = call.reg64(v1);
+        gameMode2 = fieldAt<&ShellInfo::gameMode>(part + 0x235c);
+        call.leave(v1, gameMode2);
+        const uint64_t type = wide(gameMode2);
         call.leave(v0, type < 2 ? 1 : 0);
         if (type >= 2)
         {
@@ -1462,11 +1467,12 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
             call.leave(v0, left);
             if (type == 7)
             {
-                call.leave(v0, element<&ShellInfo::aiCar>(part + 0x1db4));
+                aiCar = element<&ShellInfo::aiCar>(part + 0x1db4);
+                call.leave(v0, aiCar);
                 fieldAt<&ShellInfo::numPlayers>(part + 0x2360) = 2;
-                element<&ShellInfo::playerCar>(part + 0x1da8) = call.reg(v0);
+                element<&ShellInfo::playerCar>(part + 0x1da8) = aiCar;
                 fieldAt<&ShellInfo::numAiCars>(part + 0x2368) = 0;
-                element<&ShellInfo::playerCar>(part + 0x1da4) = call.reg(v0);
+                element<&ShellInfo::playerCar>(part + 0x1da4) = aiCar;
             }
             else if (type == 6)
                 fieldAt<&ShellInfo::numAiCars>(part + 0x2368) = 0;
@@ -2431,6 +2437,8 @@ TMB_WAITS(0x15f680);
 // +0x2380 and +0x2384 cleared. s0 this, then this + 0x18000; s1 0x18000.
 TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
 {
+    uint32_t levelLocked;
+    uint32_t positionZ;
     uint32_t a0Value3;
     uint64_t a1Value2;
     uint64_t a2Value2;
@@ -2570,8 +2578,9 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
             goto checkWave15;
         }
         // type: v0 ShellInfo 0x18000
-        call.leave(v1, element<&ShellInfo::levelLocked>(call.reg(v0) + 0x2214));
-        if (call.reg64(v1) != call.reg64(a3))
+        levelLocked = element<&ShellInfo::levelLocked>(call.reg(v0) + 0x2214);
+        call.leave(v1, levelLocked);
+        if (wide(levelLocked) != call.reg64(a3))
         {
             call.leave(a1, 0x10000);
             goto checkWave15;
@@ -2619,8 +2628,9 @@ checkWave15:
     }
     if (wide(a0Value4) != 1ull)
         goto checkMode8;
-    call.leave(v1, element<&ShellInfo::entries>(call.reg(v0) + 0x1e90).item[18].positionZ);
-    if (call.reg64(v1) != call.reg64(a0))
+    positionZ = element<&ShellInfo::entries>(call.reg(v0) + 0x1e90).item[18].positionZ;
+    call.leave(v1, positionZ);
+    if (wide(positionZ) != call.reg64(a0))
     {
         call.leave(v0, 0xa);
         goto checkWave10Mode8;
@@ -2791,6 +2801,7 @@ TMB_WAITS(0x15f860);
 // offset, s2 the player, s3 0x2d00 or game + 0x14c0d0, s4 this then the cars, s5 0x1b0000 or 6, f20 0.
 TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
 {
+    uint32_t viewVehicle4;
     uint32_t a2Value;
     uint32_t lastManStandingRounds;
     uint32_t v0Value;
@@ -2868,8 +2879,9 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     call.leave(s2, 0);
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, element<&TheGame::viewVehicle>(v0Value + 0x3dd8));
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
+        viewVehicle4 = element<&TheGame::viewVehicle>(v0Value + 0x3dd8);
+        call.leave(v0, viewVehicle4);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle4, 0x2d00u));
         call.leave(v0, call.reg(v1) + game);
         // type: v0 Vehicle
         f[0] = as<Vehicle>(call.reg(v0))->health;
@@ -3226,6 +3238,7 @@ TMB_WAITS(0x15fb20);
 // s0 this + 0x18000, s1 this.
 TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
 {
+    uint32_t game3;
     uint64_t a1Value;
     uint32_t evaluateOnePlayerStoryStatusJumps;
     uint32_t health;
@@ -3344,11 +3357,12 @@ lostCamera:
         // type: s0 ShellInfo 0x18000
         call.leave(v0, element<&ShellInfo::playerLives>(call.reg(s0) + 0x2378));
     }
-    call.leave(a1, sdata->game);
+    game3 = sdata->game;
+    call.leave(a1, game3);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
         {
-            const uint32_t v0Value4 = call.reg(a1) + 0x1b0000u;
+            const uint32_t v0Value4 = game3 + 0x1b0000u;
             // type: v0Value4 TheGame 0x1b0000
             viewVehicle = element<&TheGame::viewVehicle>(v0Value4 + 0x3dd4);
             call.leave(v0, v0Value4);
@@ -3356,7 +3370,7 @@ lostCamera:
             call.leave(a0, viewVehicle);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
-        call.leave(a0, call.reg(v0) + call.reg(a1));
+        call.leave(a0, call.reg(v0) + game3);
         if (call.callGuest(8, kPlayerInit, kRestarted)) return;
     restarted:
         {
@@ -4063,6 +4077,8 @@ TMB_WAITS(0x160248);
 // 0x18000, f20 0, t3 shell.
 TMB_ROUTINE(0x160610, "EvaluateMultiPlayerBattleStatus__5Shelli", calls, none)
 {
+    uint32_t survivor;
+    uint32_t numPlayers8;
     uint32_t a0Value4;
     uint32_t game;
     uint32_t nextChooserRule;
@@ -4451,8 +4467,9 @@ drawOther:
     if (call.callGuest(8, kMathfRand, kDrawnOther)) return;
 drawnOther:
     call.move(a1, v0);
-    call.leave(v0, as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->survivor);
-    if (call.reg64(a1) != call.reg64(v0))
+    survivor = as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->survivor;
+    call.leave(v0, survivor);
+    if (call.reg64(a1) != wide(survivor))
     {
         call.leave(a1, fieldAt<&ShellInfo::numPlayers>(index + 0x2360));
         if (call.checkpoint(32, kDrawOther)) return;
@@ -4478,10 +4495,11 @@ drawn:
     fieldAt<&ShellInfo::roundWinner>(index + 0x23a4) = call.reg(v0);
     goto toNextDialog;
 rotate:
-    call.leave(v1, fieldAt<&ShellInfo::numPlayers>(index + 0x2360));
+    numPlayers8 = fieldAt<&ShellInfo::numPlayers>(index + 0x2360);
+    call.leave(v1, numPlayers8);
     call.leave(v0, call.reg(v0) + 1);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    if (call.reg64(v1) == 0)
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), numPlayers8);
+    if (wide(numPlayers8) == 0)
     {
         ctx->pc = 0x160930;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -4596,6 +4614,8 @@ TMB_WAITS(0x160610);
 // 1, s7 0x1b0000 or 0x2d00, f20 0.
 TMB_ROUTINE(0x160a18, "Evaluate34PlayerBattleStatus__5Shelli", calls, none)
 {
+    uint32_t how;
+    uint32_t noted2;
     uint32_t a0Value4;
     uint32_t a0Value7;
     uint32_t a1Value;
@@ -4684,13 +4704,14 @@ TMB_ROUTINE(0x160a18, "Evaluate34PlayerBattleStatus__5Shelli", calls, none)
     }
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
-    call.leave(a1, as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->how);
+    how = as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->how;
+    call.leave(a1, how);
     call.leave(v1, 1);
     call.leave(v0, 4);
-    if (call.reg64(a1) != 1ull)
+    if (wide(how) != 1ull)
     {
         call.leave(v1, as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->how);
-        if (call.reg64(a1) != 4ull)
+        if (wide(how) != 4ull)
             goto notDeath;
     }
     {
@@ -4908,9 +4929,9 @@ counted:
         call.leave(v0, fieldAt<&ShellInfo::losingTeam>(a0Value7 + 0x2350));
         goto teamResult;
     }
-    call.leave(a1, as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->noted);
+    noted2 = as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->noted;
     {
-        const bool c = static_cast<int64_t>(call.reg64(a1)) >= 0;
+        const bool c = static_cast<int64_t>(wide(noted2)) >= 0;
         call.leave(a1, as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->how);
         if (c)
             goto toOverDialog;
@@ -5208,6 +5229,7 @@ TMB_WAITS(0x160a18);
 // this, t5 first < last.
 TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
 {
+    uint32_t carLocked2;
     uint32_t a2Value2;
     uint32_t a3Value;
     uint32_t v1Value8;
@@ -5426,8 +5448,9 @@ kindSeven:
         call.leave(t0, 1);
     }
 unlocked:
-    call.leave(v0, element<&ShellInfo::carLocked>(call.reg(a0)));
-    if (call.reg64(v0) == call.reg64(t0))
+    carLocked2 = element<&ShellInfo::carLocked>(call.reg(a0));
+    call.leave(v0, carLocked2);
+    if (wide(carLocked2) == call.reg64(t0))
     {
         call.write<uint32_t>(call.reg(v1), call.reg(a3));
         goto nextUnlocked;
@@ -6667,6 +6690,8 @@ TMB_RESUMES(0x161100, 0x161124u, 0x161150u, 0x161178u, 0x1611a0u, 0x1611c8u, 0x1
 // fp the bases.
 TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
 {
+    uint32_t address;
+    uint32_t address2;
     uint32_t a2Value6;
     uint32_t commandLinePageCars;
     uint32_t gameMode;
@@ -6867,7 +6892,8 @@ levelNoted:
         call.leave64(s2, s2Value);
         call.leave(s5, s5Value);
         call.leave(s6, 0x500000);
-        call.leave(s7, sym::carName.address);
+        address = sym::carName.address;
+        call.leave(s7, address);
         bases = call.reg(s7);
         call.leave(fp, 0x4e0000);
     }
@@ -7164,7 +7190,8 @@ ai:
             call.leave(s2, s2Value4);
             call.leave(s5, 0x4e0000);
             call.leave(s6, 0x500000);
-            call.leave(s7, sym::carName.address);
+            address2 = sym::carName.address;
+            call.leave(s7, address2);
             bases = call.reg(s7);
         }
         while (true)
@@ -7255,6 +7282,8 @@ TMB_WAITS(0x1615a8);
 // fp the bases.
 TMB_ROUTINE(0x161a28, "LoadLevelTexture__5Shell", calls, none)
 {
+    uint32_t address;
+    uint32_t address2;
     uint32_t a2Value6;
     uint32_t commandLinePageCars;
     uint32_t gameMode;
@@ -7455,7 +7484,8 @@ levelNoted:
         call.leave64(s2, s2Value);
         call.leave(s5, s5Value);
         call.leave(s6, 0x500000);
-        call.leave(s7, sym::carName.address);
+        address = sym::carName.address;
+        call.leave(s7, address);
         bases = call.reg(s7);
         call.leave(fp, 0x4e0000);
     }
@@ -7752,7 +7782,8 @@ ai:
             call.leave(s2, s2Value4);
             call.leave(s5, 0x4e0000);
             call.leave(s6, 0x500000);
-            call.leave(s7, sym::carName.address);
+            address2 = sym::carName.address;
+            call.leave(s7, address2);
             bases = call.reg(s7);
         }
         while (true)
@@ -7837,6 +7868,9 @@ TMB_WAITS(0x161a28);
 // count, s5..s7 and fp the bases.
 TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
 {
+    uint32_t commandLinePageCars;
+    uint32_t address;
+    uint32_t address2;
     uint32_t a2Value4;
     uint32_t gameMode;
     uint32_t gameMode2;
@@ -7938,11 +7972,12 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
         return;
     }
     call.open64(0xe0, {{s3, 0x70}, {ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s2, 0x60}, {s1, 0x50}});
-    call.leave(v0, sdata->commandLinePageCars);
+    commandLinePageCars = sdata->commandLinePageCars;
+    call.leave(v0, commandLinePageCars);
     call.move(s3, a0);
     self = call.reg(s3);
     as<ShellLoadCarsDBFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(v0) == 0)
+    if (wide(commandLinePageCars) == 0)
         goto nodeMask;
     {
         const uint32_t shell = sdata->shell;
@@ -7971,7 +8006,8 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
         call.leave64(s2, s2Value);
         call.leave(s5, s5Value);
         call.leave(s6, 0x500000);
-        call.leave(s7, sym::carName.address);
+        address = sym::carName.address;
+        call.leave(s7, address);
         bases = call.reg(s7);
         call.leave(fp, 0x4e0000);
     }
@@ -8280,7 +8316,8 @@ ai:
             call.leave(s2, s2Value4);
             call.leave(s5, 0x4e0000);
             call.leave(s6, 0x500000);
-            call.leave(s7, sym::carName.address);
+            address2 = sym::carName.address;
+            call.leave(s7, address2);
             bases = call.reg(s7);
         }
         while (true)
@@ -8770,6 +8807,7 @@ TMB_WAITS(0x162d90);
 // s2 the first-frame flag / player index, s1 = 0x18000 in the player loop then the game status, s5 = 2, s4 = 6. Frame 0xb0.
 TMB_ROUTINE(0x15e5f8, "main", calls, none)
 {
+    uint32_t shell11;
     uint32_t commandLineLevelSelected;
     uint32_t gameRunning;
     uint32_t numPlayers;
@@ -9038,8 +9076,9 @@ menuItemsAfter:
     if (call.callGuest(8, kUiMain, kUiDone))
         return;
 uiDone:
-    call.leave(a0, sdata->shell);
-    call.leave(a0, call.reg(a0) + call.reg(soundOffset));
+    shell11 = sdata->shell;
+    call.leave(a0, shell11);
+    call.leave(a0, shell11 + call.reg(soundOffset));
     if (call.callGuest(8, kInitSound, kSoundReady)) return;
 soundReady:
     call.leave(a0, 0);

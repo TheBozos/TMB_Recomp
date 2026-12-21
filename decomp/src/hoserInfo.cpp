@@ -112,6 +112,7 @@ TMB_ROUTINE(0x1d60a0, "hoserPrevBookmark__FP9HoserInfo", leaf, v0)
 // 51 and v1 to +0x1340 to end the loop.
 TMB_ROUTINE(0x1d5d78, "hoserFindFreeBookmark__FP9HoserInfo", calls, none)
 {
+    uint32_t used;
     const uint32_t hoserInfo = call.arg(0);
     enum
     {
@@ -130,8 +131,9 @@ TMB_ROUTINE(0x1d5d78, "hoserFindFreeBookmark__FP9HoserInfo", calls, none)
     for (;;)
     {
         // type: v1 HoserBookmark
-        call.leave(v0, as<HoserBookmark>(call.reg(v1))->used);
-        if (call.reg64(v0) == call.reg64(a3))
+        used = as<HoserBookmark>(call.reg(v1))->used;
+        call.leave(v0, used);
+        if (wide(used) == call.reg64(a3))
         {
             call.move(a2, a1);
             call.leave(v1, call.reg(a0) + 0x1340);
@@ -294,6 +296,9 @@ TMB_RESUMES(0x1d5c08, 0x1d5c40u, 0x1d5d08u, 0x1d5d18u, 0x1d5d30u);
 // the bookmark, s2 the index, t0 0x60.
 TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, none)
 {
+    uint32_t currentBookmark2;
+    uint32_t currentBookmark3;
+    uint32_t nextBookmark;
     uint32_t next;
     enum
     {
@@ -338,9 +343,10 @@ found:
     call.leave(t0, 0x60);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {
-        call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
+        currentBookmark2 = as<HoserInfo>(hoserInfo)->currentBookmark;
+        call.leave(v0, currentBookmark2);
         call.leave(a0, 0xffffffff);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x60u));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, currentBookmark2, 0x60u));
         {
             const uint32_t hoserBookmark = call.reg(v1) + hoserInfo;
             // type: hoserBookmark HoserBookmark -0x80
@@ -359,11 +365,13 @@ found:
             // type: v0 HoserBookmark -0x80
             as<HoserBookmark>(call.reg(v0) + 0x80)->prev = index;
         }
-        call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
+        currentBookmark3 = as<HoserInfo>(hoserInfo)->currentBookmark;
+        call.leave(v1, currentBookmark3);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index, 0x60u));
-        call.leave(a3, sdata->nextBookmark);
+        nextBookmark = sdata->nextBookmark;
+        call.leave(a3, nextBookmark);
         call.move(a1, s0);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x60u));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, currentBookmark3, 0x60u));
         {
             const uint32_t s0Value = call.reg(v0) + 0x80;
             const uint32_t hoserBookmark2 = hoserInfo + call.reg(v0);
@@ -376,7 +384,7 @@ found:
             const uint32_t currentBookmark = as<HoserInfo>(hoserInfo)->currentBookmark;
             as<HoserBookmark>(hoserBookmark2 + 0x80)->used = 1u;
             as<HoserBookmark>(hoserBookmark2 + 0x80)->prev = currentBookmark;
-            as<HoserBookmark>(hoserBookmark2 + 0x80)->next = call.reg(a3);
+            as<HoserBookmark>(hoserBookmark2 + 0x80)->next = nextBookmark;
             call.leave(v0, hoserBookmark2);
             call.leave(v1, currentBookmark);
             call.leave(a0, a0Value);
@@ -408,6 +416,9 @@ TMB_RESUMES(0x1d5db8, 0x1d5de0u, 0x1d5e60u, 0x1d5e6cu);
 // vector is zeroed. Returns 1 (a1). s0 info, s1 0x60, a1 -1 then the result.
 TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
 {
+    uint32_t prevBookmark2;
+    uint32_t currentBookmark6;
+    uint32_t bookmarkCount2;
     uint32_t prev;
     uint32_t currentBookmark;
     uint32_t currentBookmark3;
@@ -468,8 +479,9 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
             // type: v0 HoserBookmark -0x80
             as<HoserBookmark>(call.reg(v0) + 0x80)->prev = prev;
         }
-        call.leave(v0, sdata->prevBookmark);
-        if (call.reg64(v0) == 0xffffffffffffffffull)
+        prevBookmark2 = sdata->prevBookmark;
+        call.leave(v0, prevBookmark2);
+        if (wide(prevBookmark2) == 0xffffffffffffffffull)
         {
             call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
         }
@@ -521,12 +533,14 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
         }
         if (call.callGuest(8, kMathfUnitMatrix, kCleared)) return;
     cleared:
-        call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
+        currentBookmark6 = as<HoserInfo>(hoserInfo)->currentBookmark;
+        call.leave(v1, currentBookmark6);
         call.leave(a1, 1);
-        call.leave(v0, as<HoserInfo>(hoserInfo)->bookmarkCount);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
+        bookmarkCount2 = as<HoserInfo>(hoserInfo)->bookmarkCount;
+        call.leave(v0, bookmarkCount2);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, currentBookmark6, call.reg(s1)));
         {
-            const uint32_t bookmarkCount = call.reg(v0) - 0x1;
+            const uint32_t bookmarkCount = bookmarkCount2 - 0x1;
             const uint32_t hoserBookmark6 = call.reg(a0) + hoserInfo;
             // type: hoserBookmark6 HoserBookmark -0x80
             const uint32_t prevBookmark = sdata->prevBookmark;
@@ -641,6 +655,7 @@ TMB_RESUMES(0x1d5f98, 0x1d5ff8u, 0x1d6008u, 0x1d6020u);
 // s4 the best index, s6 -1.
 TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, none)
 {
+    uint32_t used;
     uint32_t v0Value;
     enum
     {
@@ -689,9 +704,10 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
     }
 bookmark:
     // type: s0 HoserBookmark
-    call.leave(v0, as<HoserBookmark>(hoserBookmark)->used);
+    used = as<HoserBookmark>(hoserBookmark)->used;
+    call.leave(v0, used);
     call.move(a0, s5);
-    if (call.reg64(v0) != call.reg64(s6))
+    if (wide(used) != call.reg64(s6))
     {
         call.move(a1, s1);
         if (call.callGuest(8, kMathfDist3, kMeasured)) return;

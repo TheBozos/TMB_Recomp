@@ -157,6 +157,7 @@ TMB_RESUMES(0x137210, 0x137230u, 0x13723cu);
 // 0x10) whose index (+4) is not -1 is primed (healthStandSetPrimed). s0 the stand, s1 the stands left, s2 -1.
 TMB_ROUTINE(0x137270, "CheckTweakers__12HealthStands", calls, none)
 {
+    uint32_t id;
     enum
     {
         v0 = 2, a0 = 4, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -194,8 +195,9 @@ TMB_ROUTINE(0x137270, "CheckTweakers__12HealthStands", calls, none)
         if (!resumed)
         {
             // type: s0 HealthStandSlot
-            call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
-            const bool none = call.reg64(a0) == call.reg64(s2);
+            id = as<HealthStandSlot>(healthStandSlot)->id;
+            call.leave(a0, id);
+            const bool none = wide(id) == call.reg64(s2);
             call.leave(s1, call.reg(s1) - 1);
             if (!none && call.callGuest(8, kSetPrimed, kPrimed))
                 return;
@@ -455,6 +457,7 @@ TMB_RESUMES(0x1372d0, 0x137328u, 0x137334u, 0x137340u, 0x13734cu, 0x137358u);
 // counts it. s0 the corners left, s1 mat, s2 the offset after this one, s3 the corner, s4 at, s5 0x70.
 TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
 {
+    uint32_t numHealthStands;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -520,10 +523,11 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
         if (part == 1)
         {
             call.leave(s0, call.reg(s0) - 1);
-            call.leave(a0, sdata->numHealthStands);
+            numHealthStands = sdata->numHealthStands;
+            call.leave(a0, numHealthStands);
             call.move(a1, sp);
             call.move(a2, s4);
-            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), call.reg(s5)));
+            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, numHealthStands, call.reg(s5)));
             call.leave(a0, call.reg(v0) + corner);
             call.leave(s3, corner + 0x10);
             corner = call.reg(s3);
@@ -554,6 +558,11 @@ TMB_RESUMES(0x136c70, 0x136cd8u, 0x136ce8u, 0x136d08u);
 // s0 this, s1 the stand, t0 the car, s2 the count.
 TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", calls, none)
 {
+    uint32_t state2;
+    uint32_t state3;
+    uint32_t charges;
+    uint32_t fireSeconds;
+    uint32_t id2;
     uint32_t state;
     enum
     {
@@ -613,8 +622,9 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
     else
     {
         // type: s1 HealthStandSlot
-        call.leave(v0, as<HealthStandSlot>(healthStandSlot)->state);
-        if (call.reg64(v0) != 0)
+        state2 = as<HealthStandSlot>(healthStandSlot)->state;
+        call.leave(v0, state2);
+        if (wide(state2) != 0)
         {
             // type: s1 HealthStandSlot
             call.leave(v0, as<HealthStandSlot>(healthStandSlot)->armed);
@@ -629,13 +639,15 @@ checkArmed:
     if (call.reg64(v0) == 0)
         goto notArmed;
     // type: s1 HealthStandSlot
-    call.leave(v0, as<HealthStandSlot>(healthStandSlot)->state);
+    state3 = as<HealthStandSlot>(healthStandSlot)->state;
+    call.leave(v0, state3);
     call.leave64(s3, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS3);
-    if (call.reg64(v0) != 0)
+    if (wide(state3) != 0)
         goto busy;
-    call.leave(v0, as<HealthStands>(self)->charges);
+    charges = as<HealthStands>(self)->charges;
+    call.leave(v0, charges);
     call.leave64(s2, as<HealthStandsHandleTriggerFrame>(call.sp())->savedS2);
-    if (call.reg64(v0) == 0)
+    if (wide(charges) == 0)
         goto noCharges;
     f[1] = as<Vehicle>(call.reg(t0))->health;
     f[0] = as<Vehicle>(call.reg(t0))->maxHealth;
@@ -643,10 +655,11 @@ checkArmed:
     call.leave(a0, 0x3c);
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, as<HealthStands>(self)->fireSeconds);
+        fireSeconds = as<HealthStands>(self)->fireSeconds;
+        call.leave(v1, fireSeconds);
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         call.leave(v0, call.reg(v0) - 0x1);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x3cu));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, fireSeconds, 0x3cu));
         {
             as<HealthStands>(self)->charges = call.reg(v0);
             const uint32_t cs = as<Vehicle>(call.reg(t0))->cs;
@@ -683,8 +696,9 @@ nextStand:
     call.leave(s2, call.reg(s2) - 0x1);
     if (call.reg64(s0) != call.reg64(s1))
     {
-        call.leave(a0, as<HealthStandSlot>(self)->id);
-        if (call.reg64(a0) == call.reg64(s3))
+        id2 = as<HealthStandSlot>(self)->id;
+        call.leave(a0, id2);
+        if (wide(id2) == call.reg64(s3))
             goto afterHealthStandSetInert;
          if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;
     }
@@ -726,6 +740,10 @@ TMB_WAITS(0x1379f8);
 // a2 this, a1 the mode, s0 the stand, s1 the count, s2 -1.
 TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
 {
+    uint32_t id;
+    uint32_t id2;
+    uint32_t id3;
+    uint32_t id4;
     uint64_t healthStands;
     uint32_t difficulty;
     uint32_t difficulty2;
@@ -794,9 +812,10 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
         {
     inertStand:
             // type: s0 HealthStandSlot
-            call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
+            id = as<HealthStandSlot>(healthStandSlot)->id;
+            call.leave(a0, id);
             call.leave(s1, call.reg(s1) - 0x1);
-            if (call.reg64(a0) != call.reg64(s2))
+            if (wide(id) != call.reg64(s2))
             {
                  if (call.callGuest(8, kHealthStandSetInert, kAfterHealthStandSetInert)) return;
             }
@@ -880,9 +899,10 @@ primeA:
     call.leave(s2, 0xffffffff);
 primeStandA:
     // type: s0 HealthStandSlot
-    call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
+    id2 = as<HealthStandSlot>(healthStandSlot)->id;
+    call.leave(a0, id2);
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(a0) != call.reg64(s2))
+    if (wide(id2) != call.reg64(s2))
     {
          if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed1)) return;
     }
@@ -943,9 +963,10 @@ primeB:
     call.leave(s2, 0xffffffff);
 primeStandB:
     // type: s0 HealthStandSlot
-    call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
+    id3 = as<HealthStandSlot>(healthStandSlot)->id;
+    call.leave(a0, id3);
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(a0) != call.reg64(s2))
+    if (wide(id3) != call.reg64(s2))
     {
          if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed2)) return;
     }
@@ -1011,9 +1032,10 @@ primeC:
     call.leave(s2, 0xffffffff);
 primeStandC:
     // type: s0 HealthStandSlot
-    call.leave(a0, as<HealthStandSlot>(healthStandSlot)->id);
+    id4 = as<HealthStandSlot>(healthStandSlot)->id;
+    call.leave(a0, id4);
     call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(a0) != call.reg64(s2))
+    if (wide(id4) != call.reg64(s2))
     {
          if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed3)) return;
     }
@@ -1052,6 +1074,12 @@ TMB_RESUMES(0x137378, 0x1373c8u, 0x1373dcu, 0x137488u, 0x13749cu, 0x137518u, 0x1
 // s1 the stand, s3 the index, s4 the count (then the arc count), s0 the corner, s5 the alpha bits, f20 the fraction.
 TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
 {
+    uint32_t z;
+    uint32_t y3;
+    uint32_t cornerA3;
+    uint32_t y4;
+    uint32_t x4;
+    uint32_t countdown3;
     uint32_t v0Value19;
     uint32_t healthStandCount;
     uint32_t numHealthStands;
@@ -1119,17 +1147,18 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
         goto done;
 nextStand:
     // type: s1 HealthStandRecord
-    call.leave(v1, as<HealthStand>(healthStandRecord + 0x60)->z);
+    z = as<HealthStand>(healthStandRecord + 0x60)->z;
+    call.leave(v1, z);
     {
-        const bool c = call.reg64(v1) != 1ull;
+        const bool c = wide(z) != 1ull;
         call.leave(v0, 2);
         if (c)
             goto checkFading;
     }
-    call.leave(v0, as<HealthStand>(healthStandRecord + 0x60)->y);
+    y3 = as<HealthStand>(healthStandRecord + 0x60)->y;
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(v0) - 0x1);
+        const bool c = wide(y3) != 0;
+        call.leave(v0, y3 - 0x1);
         if (c)
             goto countDown;
     }
@@ -1241,12 +1270,13 @@ checkArc:
         goto next;
     }
     call.leave(a1, 0x13);
-    call.leave(v1, as<HealthStand>(healthStandRecord + 0x60)->cornerA);
+    cornerA3 = as<HealthStand>(healthStandRecord + 0x60)->cornerA;
+    call.leave(v1, cornerA3);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), 0x13u));
     {
         const uint32_t cornerB = as<HealthStand>(healthStandRecord + 0x60)->cornerB;
         const uint64_t a0Value = 0x800000ull | 0x4060ull;
-        const uint32_t v1Value13 = call.reg(v1) << 4;
+        const uint32_t v1Value13 = cornerA3 << 4;
         const uint32_t v0Value9 = cornerB << 4;
         const uint32_t t1Value = healthStandRecord + v1Value13;
         const uint32_t a1Value5 = call.reg(a1) << 24;
@@ -1303,11 +1333,13 @@ arc:
     }
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
 afterParticleElectricArc1:
-    call.leave(v1, as<HealthStand>(healthStandRecord + 0x60)->y);
-    call.leave(v0, as<HealthStand>(healthStandRecord + 0x60)->x);
+    y4 = as<HealthStand>(healthStandRecord + 0x60)->y;
+    call.leave(v1, y4);
+    x4 = as<HealthStand>(healthStandRecord + 0x60)->x;
+    call.leave(v0, x4);
     call.leave(s3, index + 1);
     index = call.reg(s3);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(y4) != wide(x4))
         goto nextAfterSound;
     {
         const uint32_t cornerA = as<HealthStand>(healthStandRecord + 0x60)->cornerA;
@@ -1441,8 +1473,9 @@ nextArc:
             break;
         if (call.checkpoint(32, kNextArc)) return;
     }
-    call.leave(v0, as<HealthStandRecord>(healthStandRecord)->countdown);
-    if (call.reg64(v0) == 0)
+    countdown3 = as<HealthStandRecord>(healthStandRecord)->countdown;
+    call.leave(v0, countdown3);
+    if (wide(countdown3) == 0)
     {
         as<HealthStandRecord>(healthStandRecord)->state = 0;
         goto reloadCount;
@@ -1512,6 +1545,11 @@ TMB_WAITS(0x136e18);
 // fp this, s1 the stand, s4 the count, s0/s3 the player, s7 the position, f20 the pulse, f22/f21 the easing.
 TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
 {
+    uint32_t normalLevelOrPrisonShipDocked;
+    uint32_t charges;
+    uint32_t charges2;
+    uint32_t inertSeconds2;
+    uint32_t charges3;
     uint32_t destructible0;
     uint32_t inertSeconds;
     uint32_t v0Value3;
@@ -1580,13 +1618,14 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
         return;
     }
     call.open64(0xe0, {{fp, 0xa0}, {ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
-    call.leave(v0, sdata->normalLevelOrPrisonShipDocked);
+    normalLevelOrPrisonShipDocked = sdata->normalLevelOrPrisonShipDocked;
+    call.leave(v0, normalLevelOrPrisonShipDocked);
     call.move(fp, a0);
     self = call.reg(fp);
     as<HealthStandsUpdate2Frame>(call.sp())->savedF22 = f[22];
     as<HealthStandsUpdate2Frame>(call.sp())->savedF21 = f[21];
     as<HealthStandsUpdate2Frame>(call.sp())->savedF20 = f[20];
-    if (call.reg64(v0) == 0)
+    if (wide(normalLevelOrPrisonShipDocked) == 0)
         goto afterHealthStandsUpdate;
     {
         f[22] = call.read<uint32_t>(0x4f7fa8); // 0.05f
@@ -1631,9 +1670,10 @@ primed:
     call.leave(s6, stand + 0x50);
     if (call.reg64(v0) == 0xffffffffffffffffull)
         goto otherState;
-    call.leave(v0, fieldAt<&HealthStands::charges>(self + 0xc));
+    charges = fieldAt<&HealthStands::charges>(self + 0xc);
+    call.leave(v0, charges);
     call.leave(s3, sdata->game);
-    if (call.reg64(v0) == 0)
+    if (wide(charges) == 0)
         goto noCharges;
     {
         const uint32_t s6Value = stand + 0x50;
@@ -1698,19 +1738,21 @@ inert:
     }
     if (wide(v1Value2) == 0xffffffffffffffffull)
         goto inertNoCharges;
-    call.leave(v0, as<HealthStands>(self)->charges);
+    charges2 = as<HealthStands>(self)->charges;
+    call.leave(v0, charges2);
     call.leave(s6, stand + 0x50);
-    if (call.reg64(v0) == 0)
+    if (wide(charges2) == 0)
         goto inertNoCharges;
     f[12] = call.read<uint32_t>(stand + 0x74);
     call.move(s7, s6);
     call.leave(s3, 0);
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
-    call.leave(a0, as<HealthStands>(self)->inertSeconds);
+    inertSeconds2 = as<HealthStands>(self)->inertSeconds;
+    call.leave(a0, inertSeconds2);
     call.leave(v1, 0x3c);
     call.move(s0, v0);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x3cu));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, inertSeconds2, 0x3cu));
     if (call.callGuest(8, kLitodp, kAfterLitodp)) return;
 afterLitodp:
     {
@@ -1796,9 +1838,10 @@ checkCountdown:
         call.leave(a2, call.read<uint32_t>(stand));
         goto sound;
     }
-    call.leave(v0, as<HealthStands>(self)->charges);
+    charges3 = as<HealthStands>(self)->charges;
+    call.leave(v0, charges3);
     call.write<uint32_t>(stand, 0);
-    if (call.reg64(v0) == 0)
+    if (wide(charges3) == 0)
         goto readState;
     call.leave(a0, call.read<uint32_t>(stand + 4));
     if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed)) return;

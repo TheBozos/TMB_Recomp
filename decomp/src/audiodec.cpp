@@ -238,6 +238,8 @@ TMB_WAITS(0x200cc8);
 // size) % buffSize (zero traps: break 7); count (+0x38) and total (+0x40) += size.
 TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
 {
+    uint32_t size;
+    uint64_t hi;
     uint64_t audioDec;
     uint32_t hdrCount;
     uint32_t state;
@@ -307,10 +309,11 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
         call.leave(v0, as<AudioDec>(call.reg(a2))->put);
     }
 advance:
-    call.leave(v1, as<AudioDec>(call.reg(a2))->size);
+    size = as<AudioDec>(call.reg(a2))->size;
+    call.leave(v1, size);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    if (call.reg64(v1) == 0)
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), size);
+    if (wide(size) == 0)
     {
         ctx->pc = 0x200de8;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -327,8 +330,9 @@ divided:
         call.leave(v0, count2);
         call.leave(v1, totalBytes2);
     }
-    call.leave64(a0, ctx->hi);
-    as<AudioDec>(call.reg(a2))->put = call.reg(a0);
+    hi = ctx->hi;
+    call.leave64(a0, hi);
+    as<AudioDec>(call.reg(a2))->put = static_cast<uint32_t>(hi);
     return;
 }
 TMB_RESUMES(0x200d90, 0x200dd0u, 0x200dd8u, 0x200decu);
@@ -423,6 +427,12 @@ TMB_WAITS(0x200e28);
 // iopBuffSize, total sent += sent. Divides by zero trap (break 7).
 TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
 {
+    uint32_t audioDec7;
+    uint64_t hi;
+    uint64_t hi2;
+    uint32_t audioDec8;
+    uint32_t audioDec9;
+    uint64_t hi3;
     uint32_t a0Value3;
     uint32_t a0Value5;
     uint32_t audioDec;
@@ -521,9 +531,10 @@ TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
         goto haveCount;
     }
 preset:
-    call.leave(v0, element<&GameData::audioDec>(call.reg(s0) + 0x48));
+    audioDec7 = element<&GameData::audioDec>(call.reg(s0) + 0x48);
+    call.leave(v0, audioDec7);
     call.leave(v1, element<&GameData::audioDec>(call.reg(s0) + 0x54));
-    if (call.reg64(v0) == 0)
+    if (wide(audioDec7) == 0)
     {
         ctx->pc = 0x200ee4;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -540,8 +551,9 @@ presetDivided:
         call.leave(v0, iopArea0Size2);
         call.leave(a0, audioDec2);
     }
-    call.leave64(a1, ctx->hi);
-    call.leave(a0, audioDec2 + call.reg(a1));
+    hi = ctx->hi;
+    call.leave64(a1, hi);
+    call.leave(a0, audioDec2 + static_cast<uint32_t>(hi));
     as<AudioDecSendToIOPFrame>(call.sp())->iopArea0 = call.reg(a0);
     goto areaReady;
 playing:
@@ -609,10 +621,11 @@ readDivided:
         call.leave(t4, iopArea0Size);
         call.leave(t5, iopArea1Size);
     }
-    call.leave64(a2, ctx->hi);
+    hi2 = ctx->hi;
+    call.leave64(a2, hi2);
     {
-        const uint32_t t1Value2 = call.reg(a1) - call.reg(a2);
-        const uint32_t t0Value = audioDec6 + call.reg(a2);
+        const uint32_t t1Value2 = call.reg(a1) - static_cast<uint32_t>(hi2);
+        const uint32_t t0Value = audioDec6 + static_cast<uint32_t>(hi2);
         v0Value5 = static_cast<int64_t>(wide(v1Value4)) < static_cast<int64_t>(wide(t1Value2));
         call.leave(v0, v0Value5);
         call.leave(t0, t0Value);
@@ -646,23 +659,26 @@ sent:
     call.leave(a0, element<&GameData::audioDec>(call.reg(s0) + 0x4c));
 account:
     call.leave(a3, call.reg(a3) - call.reg(s1));
-    call.leave(a1, element<&GameData::audioDec>(call.reg(s0) + 0x48));
+    audioDec8 = element<&GameData::audioDec>(call.reg(s0) + 0x48);
+    call.leave(a1, audioDec8);
     call.move(v0, s1);
     call.leave(a0, call.reg(a0) + call.reg(s1));
-    call.leave(v1, element<&GameData::audioDec>(call.reg(s0) + 0x54));
-    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1));
+    audioDec9 = element<&GameData::audioDec>(call.reg(s0) + 0x54);
+    call.leave(v1, audioDec9);
+    bozo::div(ctx->hi, ctx->lo, call.reg(a0), audioDec8);
     element<&GameData::audioDec>(call.reg(s0) + 0x38) = call.reg(a3);
-    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.leave(v1, audioDec9 + call.reg(s1));
     element<&GameData::audioDec>(call.reg(s0) + 0x54) = call.reg(v1);
-    if (call.reg64(a1) == 0)
+    if (wide(audioDec8) == 0)
     {
         ctx->pc = 0x20100c;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
         goto positionDivided;
     }
 positionDivided:
-    call.leave64(a2, ctx->hi);
-    element<&GameData::audioDec>(call.reg(s0) + 0x4c) = call.reg(a2);
+    hi3 = ctx->hi;
+    call.leave64(a2, hi3);
+    element<&GameData::audioDec>(call.reg(s0) + 0x4c) = static_cast<uint32_t>(hi3);
 finish:
     return finish();
 }
@@ -677,6 +693,7 @@ TMB_WAITS(0x200e80);
 // (break 7).
 TMB_ROUTINE(0x201030, "iopGetArea__FPiT0T0T0P8AudioDeci", leaf, none)
 {
+    uint64_t hi;
     uint32_t audioDec3;
     uint32_t value5;
     uint32_t a0Value2;
@@ -735,9 +752,9 @@ divided:
         call.leave(t1, t1Value3);
     }
     bozo::div(ctx->hi, ctx->lo, t1Value3, call.reg(v1));
-    call.leave64(v0, ctx->hi);
+    hi = ctx->hi;
     {
-        v0Value = call.reg64(v0);
+        v0Value = hi;
         t0Value2 = static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(v0Value);
         const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) + 0x3ff;
         call.leave(v0, v0Value2);

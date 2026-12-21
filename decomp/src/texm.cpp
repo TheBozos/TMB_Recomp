@@ -208,6 +208,7 @@ TMB_RESUMES(0x1f9e80, 0x1f9e88u);
 // *index; 0 if none. t0 the limit, a3 the best, a1 the bin, a0 its size word.
 TMB_ROUTINE(0x1f9eb8, "texmFindNextLargestTexSize__FP8_texbinsUiPUs", calls, v0)
 {
+    uint32_t texAllBins;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
@@ -231,9 +232,10 @@ TMB_ROUTINE(0x1f9eb8, "texmFindNextLargestTexSize__FP8_texbinsUiPUs", calls, v0)
     // type: a2 UShortCell
     for (;;)
     {
-        call.leave(v1, element<&GameData::texAllBins>(call.reg(a0)));
-        const bool under = call.reg64(v1) < call.reg64(t0);
-        const bool larger = call.reg64(a3) < call.reg64(v1);
+        texAllBins = element<&GameData::texAllBins>(call.reg(a0));
+        call.leave(v1, texAllBins);
+        const bool under = wide(texAllBins) < call.reg64(t0);
+        const bool larger = call.reg64(a3) < wide(texAllBins);
         call.leave(v0, larger);
         if (under && larger)
         {
@@ -614,6 +616,9 @@ TMB_RESUMES(0x1f91e8, 0x1f92a8u);
 // s6 getTexAddr's record; s7 jBookmark; fp texBinE; t1 texBins.
 TMB_ROUTINE(0x1f8ce0, "texmLoadTexture__FP6QwData", calls, none)
 {
+    uint32_t firstRecord2;
+    uint32_t count2;
+    uint32_t count3;
     uint32_t a0Value;
     uint32_t nextVramAddr;
     uint32_t jBookmark2;
@@ -717,13 +722,15 @@ record:
             call.leave(v0, as<TexRecord>(call.reg(s4))->length);
             goto nextRecord;
         }
-        call.leave(v0, as<TexmLoadTextureFrame>(call.sp())->firstRecord);
+        firstRecord2 = as<TexmLoadTextureFrame>(call.sp())->firstRecord;
+        call.leave(v0, firstRecord2);
         call.leave(s1, 0);
-        if (call.reg64(v0) == 0)
+        if (wide(firstRecord2) == 0)
             goto count;
-        call.leave(v0, as<texfile>(call.reg(s6))->count);
+        count2 = as<texfile>(call.reg(s6))->count;
+        call.leave(v0, count2);
         as<TexmLoadTextureFrame>(call.sp())->firstRecord = 0;
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(wide(count2)) <= 0)
             goto laidOut;
         call.leave(t1, sdata->texBins);
         call.move(a2, t1);
@@ -825,8 +832,8 @@ binDone:
     {
         call.move(s1, s5);
         element<&GameBss::jBookmark>(call.reg(v1)) = call.reg(s0);
-        call.leave(v0, as<texfile>(call.reg(s6))->count);
-        const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0));
+        count3 = as<texfile>(call.reg(s6))->count;
+        const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(count3));
         call.leave(v0, more);
         call.move(a2, t1);
         if (more)
@@ -905,6 +912,7 @@ TMB_RESUMES(0x1f8ce0, 0x1f8d28u, 0x1f8d38u, 0x1f8d5cu, 0x1f8d88u, 0x1f8dc0u, 0x1
 // exit enters the epilogue past it.
 TMB_ROUTINE(0x1f90b0, "texmGetTextureAddrs__FiP6QwDataP9Vu1DmaPkt", calls, none)
 {
+    uint32_t texmAdjustId;
     uint64_t v0Value5;
     uint64_t v0Value9;
     uint64_t v1Value2;
@@ -959,9 +967,9 @@ TMB_ROUTINE(0x1f90b0, "texmGetTextureAddrs__FiP6QwDataP9Vu1DmaPkt", calls, none)
             call.move(a1, regs);
             if (call.callGuest(8, kTexmActivateTexture, kActivated)) return;
         activated:
-            call.leave(v0, sdata->texmAdjustId);
+            texmAdjustId = sdata->texmAdjustId;
             {
-                const bool c = call.reg64(v0) == 0;
+                const bool c = wide(texmAdjustId) == 0;
                 call.leave(v0, 0x4d0000);
                 if (c)
                     goto done;
@@ -1050,6 +1058,14 @@ TMB_RESUMES(0x1f90b0, 0x1f9100u, 0x1f9134u, 0x1f915cu, 0x1f91b8u, 0x1f91bcu);
 // info = &texInfo[id], tex0 = tex0, id = id, pkt = pkt, upload the upload's GS block.
 TMB_ROUTINE(0x1f9368, "texmActivateTexture__FiP6QwDataP9Vu1DmaPkt", calls, none)
 {
+    uint32_t texLastUsedCnt;
+    uint32_t vramWord3;
+    uint32_t vramWord4;
+    uint64_t bitbltbuf2;
+    uint32_t vramWord5;
+    uint32_t uploadPacket;
+    uint32_t vramWord6;
+    uint32_t vramWord7;
     uint64_t bitbltbuf;
     uint64_t v0Value;
     uint64_t vramWord;
@@ -1091,13 +1107,15 @@ TMB_ROUTINE(0x1f9368, "texmActivateTexture__FiP6QwDataP9Vu1DmaPkt", calls, none)
     call.move(id, a0);
     call.leave(a0, call.reg(id) << 4);
     call.move(tex0, a1);
-    call.leave(v1, sdata->texLastUsedCnt);
+    texLastUsedCnt = sdata->texLastUsedCnt;
+    call.leave(v1, texLastUsedCnt);
     call.leave(info, call.reg(a0) + call.reg(v0));
     call.move(pkt, a2);
-    call.leave(v1, call.reg(v1) + 1);
-    call.leave(v0, as<TexInfo>(call.reg(info))->vramWord);
+    call.leave(v1, texLastUsedCnt + 1);
+    vramWord3 = as<TexInfo>(call.reg(info))->vramWord;
+    call.leave(v0, vramWord3);
     sdata->texLastUsedCnt = call.reg(v1);
-    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    if (static_cast<int64_t>(wide(vramWord3)) < 0)
     {
         call.move(a0, id);
         if (call.callGuest(8, kTexmUpdateLastUsed, kUpdated)) return;
@@ -1116,9 +1134,9 @@ TMB_ROUTINE(0x1f9368, "texmActivateTexture__FiP6QwDataP9Vu1DmaPkt", calls, none)
         }
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1f93d4))
             call.write<uint16_t>(call.reg(tex0), static_cast<uint32_t>(v0Value));
-        call.leave(v1, as<TexInfo>(call.reg(info))->vramWord);
+        vramWord4 = as<TexInfo>(call.reg(info))->vramWord;
         {
-            const uint32_t v1Value2 = call.reg(v1) >> 25;
+            const uint32_t v1Value2 = vramWord4 >> 25;
             v1Value3 = wide(v1Value2) & 0x7ull;
             const uint64_t savedRa = as<TexmActivateTextureFrame>(call.sp())->savedRa;
             call.leave64(v1, v1Value3);
@@ -1139,7 +1157,7 @@ notResident:
     call.leave(upload, call.reg(upload) + 0x20);
     if (call.callGuest(8, kTexmFindVramSpace, kFound)) return;
 found:
-    call.leave64(a1, as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf);
+    bitbltbuf2 = as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf;
     {
         const uint64_t v1Value4 = call.reg64(v0) & 0x3fffull;
         const uint64_t a0Value = 0xffffffffffffc000ull << 16;
@@ -1147,7 +1165,7 @@ found:
         const uint64_t a0Value3 = a0Value2 << 16;
         const uint64_t a0Value4 = a0Value3 | 0xffffull;
         const uint64_t v1Value5 = v1Value4 << 32;
-        const uint64_t a1Value = call.reg64(a1) & a0Value4;
+        const uint64_t a1Value = bitbltbuf2 & a0Value4;
         sdata->nextVramAddr = call.reg(v0);
         bitbltbuf = a1Value | v1Value5;
         call.leave64(v1, v1Value5);
@@ -1158,22 +1176,23 @@ found:
     as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf = bitbltbuf;
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.move(a0, pkt);
-    call.leave(v1, as<TexInfo>(call.reg(info))->vramWord);
-    call.leave(a1, as<TexInfo>(call.reg(info))->uploadPacket);
+    vramWord5 = as<TexInfo>(call.reg(info))->vramWord;
+    call.leave(v1, vramWord5);
+    uploadPacket = as<TexInfo>(call.reg(info))->uploadPacket;
     {
-        const uint64_t v1Value6 = call.reg64(v1) & 0xffffffffffffc000ull;
+        const uint64_t v1Value6 = wide(vramWord5) & 0xffffffffffffc000ull;
         vramWord2 = v1Value6 | call.reg64(v0);
-        const uint32_t a1Value3 = call.reg(a1) + 0x10;
+        const uint32_t a1Value3 = uploadPacket + 0x10;
         call.leave64(v1, vramWord2);
         call.leave(a1, a1Value3);
     }
     as<TexInfo>(call.reg(info))->vramWord = static_cast<uint32_t>(vramWord2);
     if (call.callGuest(8, kPktAddVu1Tex, kQueued)) return;
 queued:
-    call.leave(v0, as<TexInfo>(call.reg(info))->vramWord);
+    vramWord6 = as<TexInfo>(call.reg(info))->vramWord;
     {
         v1Value8 = call.read<uint16_t>(sym::nextVramAddr);
-        vramWord = call.reg64(v0) | 0xffffffff80000000ull;
+        vramWord = wide(vramWord6) | 0xffffffff80000000ull;
         call.leave64(v0, vramWord);
         call.leave(v1, v1Value8);
         call.leave(a0, 0x80000000u);
@@ -1190,9 +1209,9 @@ queued:
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1f94a0))
         call.write<uint16_t>(call.reg(tex0), static_cast<uint32_t>(v1Value9));
-    call.leave(v0, as<TexInfo>(call.reg(info))->vramWord);
+    vramWord7 = as<TexInfo>(call.reg(info))->vramWord;
     {
-        const uint32_t v0Value4 = call.reg(v0) >> 25;
+        const uint32_t v0Value4 = vramWord7 >> 25;
         v0Value5 = wide(v0Value4) & 0x7ull;
         const uint64_t savedRa2 = as<TexmActivateTextureFrame>(call.sp())->savedRa;
         call.leave64(v0, v0Value5);
@@ -1222,6 +1241,11 @@ TMB_RESUMES(0x1f9368, 0x1f93bcu, 0x1f9414u, 0x1f9424u, 0x1f947cu, 0x1f94e0u);
 // page (0x4d0000), info the level's texInfo entry, upload its upload GS block.
 TMB_ROUTINE(0x1f9688, "texmSetMipMapTbl__FiP6QwDataP9Vu1DmaPkt", calls, none)
 {
+    uint32_t vramWord7;
+    uint32_t vramWord8;
+    uint64_t bitbltbuf2;
+    uint32_t vramWord9;
+    uint32_t uploadPacket;
     uint64_t a0Value4;
     uint32_t a1Value4;
     uint64_t bitbltbuf;
@@ -1282,8 +1306,9 @@ TMB_ROUTINE(0x1f9688, "texmSetMipMapTbl__FiP6QwDataP9Vu1DmaPkt", calls, none)
     call.leave(done, 0);
     as<TexmSetMipMapTblFrame>(call.sp())->mipTbl = call.reg(a1);
     as<TexmSetMipMapTblFrame>(call.sp())->pkt = call.reg(a2);
-    call.leave(v0, as<TexInfo>(texInfo5)->vramWord);
-    call.leave(levels, call.reg(v0) >> 25);
+    vramWord7 = as<TexInfo>(texInfo5)->vramWord;
+    call.leave(v0, vramWord7);
+    call.leave(levels, vramWord7 >> 25);
     call.leave64(levels, call.reg64(levels) & 0x7ull);
     call.leave(level, as<TexmSetMipMapTblFrame>(call.sp())->firstLevel);
     if (call.reg64(levels) == 0)
@@ -1294,9 +1319,10 @@ nextLevel:
     call.leave(v0, call.reg(fp) + 0x1930); // texInfo
     call.leave(v1, call.reg(level) << 4);
     call.leave(info, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<TexInfo>(call.reg(info))->vramWord);
+    vramWord8 = as<TexInfo>(call.reg(info))->vramWord;
+    call.leave(a0, vramWord8);
     {
-        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
+        const bool c = static_cast<int64_t>(wide(vramWord8)) < 0;
         call.move(a0, level);
         if (c)
             goto resident;
@@ -1305,7 +1331,7 @@ nextLevel:
     call.leave(upload, call.reg(upload) + 0x20);
     if (call.callGuest(8, kTexmFindVramSpace, kFound)) return;
 found:
-    call.leave64(a1, as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf);
+    bitbltbuf2 = as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf;
     {
         const uint64_t a0Value = call.reg64(v0) & 0x3fffull;
         const uint64_t v1Value2 = 0xffffffffffffc000ull << 16;
@@ -1313,7 +1339,7 @@ found:
         const uint64_t v1Value4 = v1Value3 << 16;
         const uint64_t v1Value5 = v1Value4 | 0xffffull;
         const uint64_t a0Value2 = a0Value << 32;
-        const uint64_t a1Value = call.reg64(a1) & v1Value5;
+        const uint64_t a1Value = bitbltbuf2 & v1Value5;
         sdata->nextVramAddr = call.reg(v0);
         bitbltbuf = a1Value | a0Value2;
         call.leave64(v1, v1Value5);
@@ -1324,13 +1350,14 @@ found:
     as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf = bitbltbuf;
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.leave(a3, 0x80000000);
-    call.leave(v1, as<TexInfo>(call.reg(info))->vramWord);
-    call.leave(a1, as<TexInfo>(call.reg(info))->uploadPacket);
+    vramWord9 = as<TexInfo>(call.reg(info))->vramWord;
+    call.leave(v1, vramWord9);
+    uploadPacket = as<TexInfo>(call.reg(info))->uploadPacket;
     {
-        const uint64_t v1Value6 = call.reg64(v1) & 0xffffffffffffc000ull;
+        const uint64_t v1Value6 = wide(vramWord9) & 0xffffffffffffc000ull;
         const uint32_t pkt = as<TexmSetMipMapTblFrame>(call.sp())->pkt;
         const uint64_t v1Value7 = v1Value6 | call.reg64(v0);
-        const uint32_t a1Value3 = call.reg(a1) + 0x10;
+        const uint32_t a1Value3 = uploadPacket + 0x10;
         vramWord6 = v1Value7 | 0xffffffff80000000ull;
         call.leave64(v1, vramWord6);
         call.leave(a0, pkt);
@@ -1467,6 +1494,9 @@ TMB_RESUMES(0x1f9688, 0x1f96f8u, 0x1f971cu, 0x1f977cu, 0x1f9784u, 0x1f978cu, 0x1
 // header's 59-bit address by its bin table entry. texHeaderLast_577 = the last header; returns 0.
 TMB_ROUTINE(0x1f9f60, "texmRelocate__FPc", calls, none)
 {
+    uint32_t texFile01_5764;
+    uint32_t count6;
+    uint32_t inserted;
     uint32_t length2;
     uint32_t length4;
     uint32_t nodeCount;
@@ -1618,12 +1648,14 @@ afterGetTexAddr:
         if (call.callGuest(8, kAtexit, kAfterAtexit)) return;
     }
 afterAtexit:
-    call.leave(v0, sdata->texFile01_576);
-    if (call.reg64(s4) == call.reg64(v0))
+    texFile01_5764 = sdata->texFile01_576;
+    call.leave(v0, texFile01_5764);
+    if (call.reg64(s4) == wide(texFile01_5764))
         goto headers;
-    call.leave(v0, as<texfile>(call.reg(s4))->count);
+    count6 = as<texfile>(call.reg(s4))->count;
+    call.leave(v0, count6);
     call.leave(s3, 0);
-    if (call.reg64(v0) == 0)
+    if (wide(count6) == 0)
         goto headers;
     call.leave(s6, call.reg(s4) + 0xc);
     call.leave(s5, call.reg(s4) + 8);
@@ -1888,8 +1920,9 @@ laterHeader:
         }
         if (call.callGuest(8, kMapInsertUnique, kAfterMapInsertUnique2)) return;
     afterMapInsertUnique2:
-        call.leave(v0, as<TexmRelocateFrame>(call.sp())->inserted);
-        if (call.reg64(v0) != 0)
+        inserted = as<TexmRelocateFrame>(call.sp())->inserted;
+        call.leave(v0, inserted);
+        if (wide(inserted) != 0)
         {
             call.leave64(a0, as<TexRecord>(call.reg(s1))->format);
         }

@@ -1067,6 +1067,8 @@ TMB_WAITS(0x159010);
 // (PrisonLevelSound::updatePrisonFirstRoomDoorsSound at +0x11c), a tail jump. s0 this.
 TMB_ROUTINE(0x158438, "prisonUpdateDrawBridgeClosed__6Prison", calls, none)
 {
+    uint32_t state;
+    uint32_t state2;
     uint32_t animationIsRunning;
     uint32_t animationIsRunningResult;
     enum
@@ -1167,8 +1169,9 @@ moved:
         if (as<Prison>(self)->firstDoorAnim[0].charInstance == 0)
             goto second;
         call.leave(v0, 2);
-        call.leave(v1, as<Prison>(self)->state);
-        if (call.reg(v1) != 2)
+        state = as<Prison>(self)->state;
+        call.leave(v1, state);
+        if (state != 2)
         {
             call.leave(a0, self + 0x14);
             if (call.callGuest(8, kAnimationIsRunning, kCheckedFirst))
@@ -1199,8 +1202,9 @@ second:
             goto done;
         }
         call.leave(v0, 2);
-        call.leave(v1, as<Prison>(self)->state);
-        if (call.reg(v1) != 2)
+        state2 = as<Prison>(self)->state;
+        call.leave(v1, state2);
+        if (state2 != 2)
         {
             call.leave(a0, self + 0x14);
             if (call.callGuest(8, kAnimationIsRunning, kCheckedSecond))
@@ -1385,6 +1389,7 @@ TMB_WAITS(0x1597b8);
 // s1 the island's height as an int, s2 portPartic, s3 this + 0x11c, s4 this, s5 this + 0xd4.
 TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
 {
+    uint32_t healthStandCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
@@ -1557,9 +1562,10 @@ gatesUpDone:
         call.leave(a2, game);
         const uint32_t base = game + 0x198000;
         call.leave(v0, base);
-        call.leave(v1, fieldAt<&HealthStands::healthStandCount>(base + 0x60c0));
+        healthStandCount = fieldAt<&HealthStands::healthStandCount>(base + 0x60c0);
+        call.leave(v1, healthStandCount);
         call.leave(a0, 0x190000);
-        if (call.reg(v1) == 0)
+        if (healthStandCount == 0)
             goto stateDone;
         fieldAt<&HealthStands::healthStandCount>(base + 0x60c0) = 0;
         call.leave(a1, 1);
@@ -1593,6 +1599,9 @@ TMB_WAITS(0x1580b8);
 // (s2 for the center), s0 the count down, s4 the larger counter.
 TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
 {
+    uint32_t s_craneDustTimesRight;
+    uint32_t s_craneDustTimesLeft;
+    uint32_t s_craneDustTimesCenter;
     uint32_t s0Value;
     enum
     {
@@ -1680,8 +1689,9 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
     call.leave(s0, 5);
     countDown = call.reg(s0);
 rightLoop:
-    call.leave(v0, element<&GameData::s_craneDustTimesRight>(times));
-    if (call.reg(a2) == call.reg(v0))
+    s_craneDustTimesRight = element<&GameData::s_craneDustTimesRight>(times);
+    call.leave(v0, s_craneDustTimesRight);
+    if (call.reg(a2) == s_craneDustTimesRight)
     {
         puff(s3);
         if (call.callGuest(8, kParticleCreateFx, kRightPuffed))
@@ -1727,8 +1737,9 @@ left:
     call.leave(s0, 5);
     countDown = call.reg(s0);
 leftLoop:
-    call.leave(v0, element<&GameData::s_craneDustTimesLeft>(times));
-    if (call.reg(a1) == call.reg(v0))
+    s_craneDustTimesLeft = element<&GameData::s_craneDustTimesLeft>(times);
+    call.leave(v0, s_craneDustTimesLeft);
+    if (call.reg(a1) == s_craneDustTimesLeft)
     {
         puff(s3);
         if (call.callGuest(8, kParticleCreateFx, kLeftPuffed))
@@ -1773,8 +1784,9 @@ center:
         times = call.reg(s2);
     }
 centerLoop:
-    call.leave(v0, element<&GameData::s_craneDustTimesCenter>(self));
-    if (largerCounter == call.reg(v0))
+    s_craneDustTimesCenter = element<&GameData::s_craneDustTimesCenter>(self);
+    call.leave(v0, s_craneDustTimesCenter);
+    if (largerCounter == s_craneDustTimesCenter)
     {
         puff(s2);
         if (call.callGuest(8, kParticleCreateFx, kCenterPuffed))
@@ -1816,6 +1828,15 @@ TMB_WAITS(0x159128);
 // slot, s2 this.
 TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
 {
+    uint32_t charInstance;
+    uint32_t charInstance2;
+    uint32_t charInstance3;
+    uint32_t dockSwitchNode;
+    uint32_t aiCarCount2;
+    uint32_t aiVehicles;
+    uint32_t charInstance4;
+    uint32_t charInstance5;
+    uint32_t charInstance6;
     uint32_t animationIsRunning;
     uint32_t animationIsRunningResult;
     uint32_t animationIsRunningResult2;
@@ -1900,35 +1921,39 @@ moved:
     if (call.callGuest(8, kShipHasDocked, kDocked))
         return;
 docked:
-    call.leave(v0, as<Prison>(self)->guardGateAnim[0].charInstance);
+    charInstance = as<Prison>(self)->guardGateAnim[0].charInstance;
+    call.leave(v0, charInstance);
     call.leave(a0, self + 0x2c);
-    if (call.reg(v0) != 0)
+    if (charInstance != 0)
     {
         call.leave(a1, 1);
         if (call.callGuest(8, kAnimationStart, kStarted2c))
             return;
     }
 started2c:
-    call.leave(v0, as<Prison>(self)->dockedAnims[0].charInstance);
+    charInstance2 = as<Prison>(self)->dockedAnims[0].charInstance;
+    call.leave(v0, charInstance2);
     call.leave(a0, self + 0x38);
-    if (call.reg(v0) != 0)
+    if (charInstance2 != 0)
     {
         call.leave(a1, 1);
         if (call.callGuest(8, kAnimationStart, kStarted38))
             return;
     }
 started38:
-    call.leave(v0, as<Prison>(self)->dockedAnims[1].charInstance);
+    charInstance3 = as<Prison>(self)->dockedAnims[1].charInstance;
+    call.leave(v0, charInstance3);
     call.leave(a0, self + 0x44);
-    if (call.reg(v0) != 0)
+    if (charInstance3 != 0)
     {
         call.leave(a1, 1);
         if (call.callGuest(8, kAnimationStart, kStarted44))
             return;
     }
 started44:
-    call.leave(a0, as<Prison>(self)->dockSwitchNode);
-    if (call.reg(a0) != 0)
+    dockSwitchNode = as<Prison>(self)->dockSwitchNode;
+    call.leave(a0, dockSwitchNode);
+    if (dockSwitchNode != 0)
     {
         call.leave(a1, 1);
         if (call.callGuest(8, kHierSetSwitch, kSwitched4))
@@ -1950,13 +1975,15 @@ transitioned:
         const uint32_t cars = game + 0x1b0000;
         call.leave(v1, 4);
         call.leave(v0, cars);
-        call.leave(a0, fieldAt<&TheGame::aiCarCount>(cars + 0x3dc0));
+        aiCarCount2 = fieldAt<&TheGame::aiCarCount>(cars + 0x3dc0);
+        call.leave(a0, aiCarCount2);
         call.leave(s1, 4);
-        if (call.reg(a0) != 4)
+        if (aiCarCount2 != 4)
             goto enable;
-        call.leave(v0, element<&TheGame::aiVehicles>(cars + 0x28d0));
+        aiVehicles = element<&TheGame::aiVehicles>(cars + 0x28d0);
+        call.leave(v0, aiVehicles);
         call.leave(v1, 0x10);
-        if (call.reg(v0) == 0)
+        if (aiVehicles == 0)
             goto aiCounted;
         call.leave(s0, 0x1b0000);
     }
@@ -2059,8 +2086,9 @@ switch8Loaded:
             return;
     }
 switched8:
-    call.leave(v0, as<Prison>(self)->sideGatesAnim[0].charInstance);
-    if (call.reg(v0) != 0)
+    charInstance4 = as<Prison>(self)->sideGatesAnim[0].charInstance;
+    call.leave(v0, charInstance4);
+    if (charInstance4 != 0)
     {
         call.leave(a0, self + 0x20);
         if (call.callGuest(8, kAnimationIsRunning, kSideGatesChecked))
@@ -2069,9 +2097,10 @@ switched8:
         animationIsRunning = call.reg(v0);
         if (animationIsRunning != 0)
             goto done;
-        call.leave(v0, as<Prison>(self)->gateLeftAnim[0].charInstance);
+        charInstance5 = as<Prison>(self)->gateLeftAnim[0].charInstance;
+        call.leave(v0, charInstance5);
         call.leave(s0, self + 0x50);
-        if (call.reg(v0) != 0)
+        if (charInstance5 != 0)
         {
             call.move(a0, s0);
             if (call.callGuest(8, kAnimationIsRunning, kGate50Checked))
@@ -2086,9 +2115,10 @@ switched8:
             }
         }
     gate50Paused:
-        call.leave(v0, as<Prison>(self)->gateRightAnim[0].charInstance);
+        charInstance6 = as<Prison>(self)->gateRightAnim[0].charInstance;
+        call.leave(v0, charInstance6);
         call.leave(s0, self + 0x5c);
-        if (call.reg(v0) == 0)
+        if (charInstance6 == 0)
             goto done;
         call.move(a0, s0);
         if (call.callGuest(8, kAnimationIsRunning, kGate5cChecked))
@@ -2118,6 +2148,10 @@ TMB_WAITS(0x158688);
 // s1 this, s0 the handle, s2 the handle checked, s3 the loop index, s4 this + 0xc8, s5 this + 0xd4, s6 this + 0x11c.
 TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
 {
+    uint32_t charInstance;
+    uint32_t charInstance2;
+    uint32_t charInstance3;
+    uint32_t charInstance4;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -2242,8 +2276,9 @@ handle8:
     call.leave(a3, 9);
     if (call.callGuest(8, kAnimationGetHandle, kHandle9)) return;
 handle9:
-    call.leave(v0, as<Prison>(self)->bridgeAnim[0].charInstance);
-    if (call.reg64(v0) == 0)
+    charInstance = as<Prison>(self)->bridgeAnim[0].charInstance;
+    call.leave(v0, charInstance);
+    if (wide(charInstance) == 0)
     {
         call.leave(s0, self + 0x74);
     }
@@ -2265,8 +2300,9 @@ handle9:
     call.leave(a3, 0xa);
     if (call.callGuest(8, kAnimationGetHandle, kHandle10)) return;
 handle10:
-    call.leave(v0, as<Prison>(self)->bridge2Anim[0].charInstance);
-    if (call.reg64(v0) == 0)
+    charInstance2 = as<Prison>(self)->bridge2Anim[0].charInstance;
+    call.leave(v0, charInstance2);
+    if (wide(charInstance2) == 0)
     {
         call.leave(s0, self + 0x80);
         // type: s0 Prison 0x80
@@ -2301,8 +2337,9 @@ sixHandles:
         call.leave(a3, loopIndex + 0xb);
         if (call.callGuest(8, kAnimationGetHandle, kHandleOfSix)) return;
     handleOfSix:
-        call.leave(v0, as<AnimHandle>(handleChecked)->charInstance);
-        if (call.reg64(v0) == 0)
+        charInstance3 = as<AnimHandle>(handleChecked)->charInstance;
+        call.leave(v0, charInstance3);
+        if (wide(charInstance3) == 0)
         {
             call.leave(s3, loopIndex + 1);
             loopIndex = call.reg(s3);
@@ -2334,8 +2371,9 @@ sixHandles:
     call.leave(a3, 0x14);
     if (call.callGuest(8, kAnimationGetHandle, kHandle20)) return;
 handle20:
-    call.leave(v0, as<Prison>(self)->bridge2Anim[0].charInstance);
-    if (call.reg64(v0) != 0)
+    charInstance4 = as<Prison>(self)->bridge2Anim[0].charInstance;
+    call.leave(v0, charInstance4);
+    if (wide(charInstance4) != 0)
     {
         {
             f[12] = 0x3f800000u;
@@ -2695,6 +2733,7 @@ TMB_WAITS(0x158228);
 // a3 the game, v0 the records (later the nodes), t8 the record, t0 the node, t1 the entry, v1/a0 the entry pointers.
 TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
 {
+    uint32_t state;
     uint32_t game;
     uint32_t aiCarCount;
     uint32_t v0Value11;
@@ -2743,10 +2782,11 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     }
     if (wide(aiCarCount) != 0)
     {
-        call.leave(a0, as<Prison>(call.reg(a0))->state);
+        state = as<Prison>(call.reg(a0))->state;
+        call.leave(a0, state);
         {
-            const bool c = call.reg64(a0) != 1ull;
-            call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 5);
+            const bool c = wide(state) != 1ull;
+            call.leave(v0, static_cast<int64_t>(wide(state)) < 5);
             if (!c)
             {
                 {
@@ -3253,6 +3293,16 @@ TMB_RESUMES(0x158a00, 0x158ce8u, 0x158d20u, 0x158e38u, 0x158ec0u, 0x158f20u, 0x1
 // s0 the point index / handle, s4 5, f21 3, f20 the arc's width.
 TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
 {
+    uint32_t s_restartShock;
+    uint32_t state;
+    uint32_t timer;
+    uint32_t address;
+    uint32_t s_boltLight;
+    uint32_t sparkLight_8443;
+    uint32_t chairShockTimes;
+    uint32_t timer4;
+    uint32_t sparkLight_8444;
+    uint32_t s_fadeSpeed;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -3329,12 +3379,13 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
         return;
     }
     call.open64(0xe0, {{s2, 0x50}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}});
-    call.leave(v0, sdata->s_restartShock);
+    s_restartShock = sdata->s_restartShock;
+    call.leave(v0, s_restartShock);
     call.move(s2, a0);
     self = call.reg(s2);
     as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF21 = f[21];
     as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF20 = f[20];
-    if (call.reg64(v0) != 0)
+    if (wide(s_restartShock) != 0)
     {
         as<ElectrocutionPeds>(self)->state = 0;
         sdata->s_restartShock = 0;
@@ -3342,12 +3393,14 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     restarted:
         sdata->sparkLight_844 = 0;
     }
-    call.leave(a0, as<ElectrocutionPeds>(self)->state);
-    call.leave(v1, as<ElectrocutionPeds>(self)->timer);
-    if (call.reg64(a0) == 0)
+    state = as<ElectrocutionPeds>(self)->state;
+    call.leave(a0, state);
+    timer = as<ElectrocutionPeds>(self)->timer;
+    call.leave(v1, timer);
+    if (wide(state) == 0)
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 601);
-        if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        call.leave(v0, static_cast<int64_t>(wide(timer)) < 601);
+        if (static_cast<int64_t>(wide(timer)) <= 0)
             goto done;
          goto warmupCheck;
     }
@@ -3470,7 +3523,8 @@ frame:
         call.leave(s6, 0);
         call.leave(s7, s7Value);
         offset = call.reg(s7);
-        call.leave(fp, sym::s_chairShockPoints.address);
+        address = sym::s_chairShockPoints.address;
+        call.leave(fp, address);
         points = call.reg(fp);
     }
 chair:
@@ -3578,10 +3632,12 @@ arcValue:
     }
     if (call.callGuest(8, kParticleElectricArc, kArcMade)) return;
 arcMade:
-    call.leave(v1, sdata->s_boltLight);
-    call.leave(v0, sdata->sparkLight_844);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v1)));
-    call.leave(v1, call.reg(v0) + call.reg(s0));
+    s_boltLight = sdata->s_boltLight;
+    call.leave(v1, s_boltLight);
+    sparkLight_8443 = sdata->sparkLight_844;
+    call.leave(v0, sparkLight_8443);
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), s_boltLight));
+    call.leave(v1, sparkLight_8443 + call.reg(s0));
     sdata->sparkLight_844 = call.reg(v1);
     goto sparkChance;
 noBolt:
@@ -3612,9 +3668,11 @@ sparkRoll:
             sdata->sparkLight_844 = sparkLight_8442;
         }
     }
-    call.leave(v1, element<&ElectrocutionPeds::chairShockTimes>(call.reg(s5)));
-    call.leave(v0, as<ElectrocutionPeds>(self)->timer);
-    if (call.reg64(v1) != call.reg64(v0))
+    chairShockTimes = element<&ElectrocutionPeds::chairShockTimes>(call.reg(s5));
+    call.leave(v1, chairShockTimes);
+    timer4 = as<ElectrocutionPeds>(self)->timer;
+    call.leave(v0, timer4);
+    if (wide(chairShockTimes) != wide(timer4))
     {
         call.leave(s3, call.reg(s3) + 1);
     }
@@ -3659,11 +3717,13 @@ nextChair:
         if (call.checkpoint(32, kChair)) return;
         goto chair;
     }
-    call.leave(v1, sdata->sparkLight_844);
-    call.leave(v0, sdata->s_fadeSpeed);
-    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+    sparkLight_8444 = sdata->sparkLight_844;
+    call.leave(v1, sparkLight_8444);
+    s_fadeSpeed = sdata->s_fadeSpeed;
+    call.leave(v0, s_fadeSpeed);
+    if (static_cast<int64_t>(wide(sparkLight_8444)) > 0)
     {
-        call.leave(v1, call.reg(v1) - call.reg(v0));
+        call.leave(v1, sparkLight_8444 - s_fadeSpeed);
         sdata->sparkLight_844 = call.reg(v1);
     }
     f[1] = call.reg(v1);

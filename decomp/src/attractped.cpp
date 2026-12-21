@@ -180,6 +180,7 @@ TMB_ROUTINE(0x10e050, "__10AttractPed", leaf, v0)
 // count at +0xb934, the groups bytes from +0xb938). a0 the bytes, a2 the next index, a3 the count.
 TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
 {
+    uint32_t activeGroups;
     uint32_t activeGroupCount;
     const uint32_t pedWorldManager = call.arg(0);
     enum
@@ -210,9 +211,10 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
     }
     for (;;)
     {
-        call.leave(v1, element<&PedWorldManager::activeGroups>(call.reg(v0)));
+        activeGroups = element<&PedWorldManager::activeGroups>(call.reg(v0));
+        call.leave(v1, activeGroups);
         call.leave(a2, call.reg(a2) + 1);
-        if (call.reg64(v1) == call.reg64(a1))
+        if (wide(activeGroups) == call.reg64(a1))
             return call.ret(1);
         const bool more = static_cast<int32_t>(call.reg(a2)) < static_cast<int32_t>(call.reg(a3));
         call.leave(v0, call.reg(a0) + call.reg(a2));
@@ -745,6 +747,7 @@ TMB_RESUMES(0x10d538, 0x10d548u, 0x10d588u);
 // there are any (the count at +0xb934). s0 this + 0x8000, s1 this.
 TMB_ROUTINE(0x10dce0, "deactivateAllGroups__15PedWorldManager", calls, none)
 {
+    uint32_t activeGroupCount2;
     uint32_t activeGroupCount;
     enum
     {
@@ -784,8 +787,9 @@ next:
     if (call.callGuest(8, kDeactivateGroup, kDeactivated))
         return;
 deactivated:
-    call.leave(v0, as<PedWorldManager>(pedWorldManagerSaved - 0x8000)->activeGroupCount);
-    if (call.reg64(v0) != 0)
+    activeGroupCount2 = as<PedWorldManager>(pedWorldManagerSaved - 0x8000)->activeGroupCount;
+    call.leave(v0, activeGroupCount2);
+    if (wide(activeGroupCount2) != 0)
     {
         call.leave(a1, as<PedWorldManager>(pedWorldManagerSaved - 0x8000)->activeGroups[0]);
         if (call.checkpoint(32, kNext))
@@ -857,6 +861,7 @@ TMB_RESUMES(0x10de80, 0x10dee4u);
 // at +0x88, as behaviorUpdate; t0 the vtable entry).
 TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
 {
+    uint32_t down;
     uint32_t behaviorUpdateHalf2;
     uint32_t v1Value;
     enum
@@ -873,9 +878,10 @@ TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
         call.open64(kFrame, {{ra, 0}});
         call.move(a1, a0);
         const uint32_t self = call.reg(a1);
-        call.leave(v1, as<AttractPed>(self)->down);
+        down = as<AttractPed>(self)->down;
+        call.leave(v1, down);
         call.leave(v0, 0);
-        if (call.reg64(v1) != 0)
+        if (wide(down) != 0)
             call.leave(v0, as<AttractPed>(self)->deathTimer < 1);
         call.move(a0, a1);
         if (call.reg64(v0) != 0)
@@ -997,6 +1003,7 @@ TMB_RESUMES(0x10ca00, 0x10ca78u, 0x10ca84u);
 // +4) is clear. s0 this.
 TMB_ROUTINE(0x10d1a8, "updateDeath__10AttractPed", calls, none)
 {
+    uint32_t corpse;
     uint32_t word;
     enum
     {
@@ -1023,9 +1030,10 @@ TMB_ROUTINE(0x10d1a8, "updateDeath__10AttractPed", calls, none)
     if (call.callGuest(8, kCorpseUpdate, kUpdated))
         return;
 updated:
-    call.leave(a0, as<AttractPed>(self)->corpse);
+    corpse = as<AttractPed>(self)->corpse;
+    call.leave(a0, corpse);
     call.leave(v0, 0);
-    if (call.reg64(a0) != 0)
+    if (wide(corpse) != 0)
     {
         if (call.callGuest(8, kIsResting, kRested))
             return;
@@ -1067,6 +1075,7 @@ TMB_WAITS(0x10d1a8);
 // +0xc and +0xd (the Pedestrian at +4, its node at +4) cleared. s0 this.
 TMB_ROUTINE(0x10d220, "killPed__10AttractPed", calls, none)
 {
+    uint32_t currentPoint;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -1093,10 +1102,11 @@ TMB_ROUTINE(0x10d220, "killPed__10AttractPed", calls, none)
     }
     call.leave(v0, 1);
 dead:
-    call.leave(a1, as<AttractPed>(self)->currentPoint);
+    currentPoint = as<AttractPed>(self)->currentPoint;
+    call.leave(a1, currentPoint);
     as<AttractPed>(self)->down = call.reg(v0);
     as<AttractPed>(self)->deathTimer = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-    if (call.reg64(a1) != 0)
+    if (wide(currentPoint) != 0)
     {
         call.leave(a0, 0xfffffff8);
         attractped_stepPointCount(call, call.reg(a1), -1);
@@ -1372,6 +1382,9 @@ TMB_WAITS(0x10b1b0);
 // distance at sp.
 TMB_ROUTINE(0x10b600, "standerUpdate__10AttractPed", calls, none)
 {
+    uint32_t state2;
+    uint32_t state3;
+    uint32_t stateAnim2;
     uint32_t s0Value;
     enum
     {
@@ -1447,10 +1460,11 @@ seen:
         if (!inView)
             goto stand;
     }
-    call.leave(v1, as<AttractPed>(self)->state);
+    state2 = as<AttractPed>(self)->state;
+    call.leave(v1, state2);
     call.leave(s0, self + 0x80);
     node = call.reg(s0);
-    if (call.reg64(v1) == call.reg64(v0))
+    if (wide(state2) == call.reg64(v0))
         goto animate;
     call.move(a0, s2);
     call.leave(a1, 1);
@@ -1460,10 +1474,11 @@ facing:
     call.leave(v1, as<AttractPed>(self)->state);
     goto states;
 stand:
-    call.leave(v1, as<AttractPed>(self)->state);
+    state3 = as<AttractPed>(self)->state;
+    call.leave(v1, state3);
     call.leave(s0, self + 0x80);
     node = call.reg(s0);
-    if (call.reg64(v1) == 0)
+    if (wide(state3) == 0)
         goto animate;
     call.move(a0, s2);
     call.leave(a1, 0);
@@ -1499,11 +1514,12 @@ gotId:
             node = call.reg(s0);
         }
         const uint32_t kind = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0) - 3000) >> 3);
-        call.leave(a0, element<&AttractPed::stateAnim>(s0Value));
+        stateAnim2 = element<&AttractPed::stateAnim>(s0Value);
+        call.leave(a0, stateAnim2);
         call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, animation, 0xc));
         animation = call.reg(s1);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, kind, 0x78));
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xc));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xc));
         {
             const uint32_t v1Value = sym::Pedestrian_s_animConfig;
             const uint32_t pedestrian3 = as<AttractPed>(self)->pedestrian;
@@ -1536,6 +1552,8 @@ TMB_WAITS(0x10b600);
 // s1 the id's byte, s2 the next group index, s3 this + 0x8000, s4 this, s5 the counts, s6 the indices, s7 0xb754, fp 0x18.
 TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
 {
+    uint32_t activeGroups;
+    uint32_t word;
     uint32_t groupPedCount;
     uint32_t on;
     enum
@@ -1608,10 +1626,11 @@ managed:
         call.leave(fp, 0x18);
     }
 group:
-    call.leave(v1, element<&PedWorldManager::activeGroups>(call.reg(v0)));
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(fp)));
+    activeGroups = element<&PedWorldManager::activeGroups>(call.reg(v0));
+    call.leave(v1, activeGroups);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, activeGroups, call.reg(fp)));
     {
-        const uint32_t v1Value = counts + call.reg(v1);
+        const uint32_t v1Value = counts + activeGroups;
         groupPedCount = element<&PedWorldManager::groupPedCount>(v1Value);
         const uint32_t a0Value2 = call.reg(v0) + call.reg(s7);
         const uint32_t s1Value = self + a0Value2;
@@ -1632,18 +1651,19 @@ ped:
     if (call.callGuest(8, kGetPedPointer, kGotPed))
         return;
 gotPed:
-    call.leave(a1, as<PedPimp_s_ped>(call.reg(v0) + 0x88)->word);
-    if (call.reg64(a1) == 0)
+    word = as<PedPimp_s_ped>(call.reg(v0) + 0x88)->word;
+    call.leave(a1, word);
+    if (wide(word) == 0)
     {
         call.leave(s0, call.reg(s0) - 1);
     }
     else
     {
         {
-            const uint32_t vtable = as<AttractPed>(call.reg(a1))->vtable;
+            const uint32_t vtable = as<AttractPed>(word)->vtable;
             const uint32_t updateDelta = static_cast<uint32_t>(static_cast<int32_t>(as<Vt_AttractPed>(vtable)->updateDelta));
             const uint32_t updateFn = as<Vt_AttractPed>(vtable)->updateFn;
-            const uint32_t a0Value3 = call.reg(a1) + updateDelta;
+            const uint32_t a0Value3 = word + updateDelta;
             call.leave(v0, vtable);
             call.leave(v1, updateFn);
             call.leave(a0, a0Value3);
@@ -1829,6 +1849,8 @@ TMB_WAITS(0x10bd78);
 // best.
 TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
 {
+    uint64_t bits2;
+    uint64_t hi;
     uint64_t t0Value;
     uint64_t v0Value3;
     uint64_t rand;
@@ -1865,9 +1887,10 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
             }
         }
         // type: v1 PedAttractPoint
-        call.leave64(a1, neighbours(as<PedAttractPoint>(call.reg(v1))->bits));
+        bits2 = neighbours(as<PedAttractPoint>(call.reg(v1))->bits);
+        call.leave64(a1, bits2);
         call.leave(v0, 1);
-        if (call.reg64(a1) == 0)
+        if (bits2 == 0)
         {
             call.move(a0, s0);
             call.leave(a1, 1);
@@ -1937,8 +1960,8 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
             call.ctx->pc = 0x10c990u;
             bozo_break(call.ram, call.ctx, call.rt, 0x7u); // the original's division-by-zero trap
         }
-        call.leave64(v1, call.ctx->hi);
-        call.leave(v1, call.reg(a3) + call.reg(v1));
+        hi = call.ctx->hi;
+        call.leave(v1, call.reg(a3) + static_cast<uint32_t>(hi));
         call.leave(a1, pointOf(call.reg(a0), call.reg(v1) + 0x18));
         if (call.reg64(a1) != call.reg64(t1))
         {
@@ -2369,6 +2392,8 @@ TMB_WAITS(0x10d800);
 // this + 0x80d0, s3 the peds left, s4 the next id, s5 0x38e38e39, s6 this, s7 the group, fp this + 0xb6d0.
 TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
 {
+    uint64_t activeGroups;
+    uint64_t activeGroups2;
     uint64_t groupPedCount;
     enum
     {
@@ -2410,9 +2435,10 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
         call.leave(a0, 0);
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
             goto found;
-        call.leave64(v0, as<PedWorldManager>(call.reg(a2) - 0x8000)->activeGroups[0]);
+        activeGroups = as<PedWorldManager>(call.reg(a2) - 0x8000)->activeGroups[0];
+        call.leave64(v0, activeGroups);
         call.leave(a1, call.reg(a2) + 0x3938);
-        if (call.reg64(v0) == call.reg64(s7))
+        if (activeGroups == call.reg64(s7))
             goto found;
         call.move(a3, v1);
         call.leave(a0, call.reg(a0) + 1);
@@ -2441,8 +2467,9 @@ find:
         call.leave(v0, call.reg(a1) + call.reg(a0));
         if (more)
         {
-            call.leave64(v1, element<&PedWorldManager::activeGroups>(call.reg(v0)));
-            if (call.reg64(v1) != call.reg64(s7))
+            activeGroups2 = element<&PedWorldManager::activeGroups>(call.reg(v0));
+            call.leave64(v1, activeGroups2);
+            if (activeGroups2 != call.reg64(s7))
             {
                 call.leave(a0, call.reg(a0) + 1);
                 if (call.checkpoint(32, kFind))
@@ -2585,6 +2612,8 @@ TMB_WAITS(0x10db38);
 // the group's count's address, s6 0x38e38e39, s7 the group, fp this.
 TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
 {
+    uint32_t strategy;
+    uint64_t freeAttractPedCount2;
     uint64_t groupPedCount;
     uint32_t v0Value7;
     uint32_t v0Value8;
@@ -2727,19 +2756,21 @@ identified:
         call.leave64(v0, element<&PedWorldManager::groupPedCount>(call.reg(s5)));
         goto nextPed;
     }
-    call.leave(s0, as<Pedestrian>(call.reg(s4))->strategy);
+    strategy = as<Pedestrian>(call.reg(s4))->strategy;
+    call.leave(s0, strategy);
     activeIndex = call.reg(s0);
     call.move(a0, s0);
     if (call.callGuest(8, kShutdown, kShut))
         return;
 shut:
-    call.leave64(v0, as<PedWorldManager>(call.reg(s3) - 0x80d0)->freeAttractPedCount);
+    freeAttractPedCount2 = as<PedWorldManager>(call.reg(s3) - 0x80d0)->freeAttractPedCount;
+    call.leave64(v0, freeAttractPedCount2);
     call.leave(s0, activeIndex - call.reg(s3));
     activeIndex = call.reg(s0);
     call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, activeIndex, call.reg(s6)));
     activeIndex = call.reg(s0);
     {
-        const uint32_t freeAttractPedCount = call.reg(v0) - 1;
+        const uint32_t freeAttractPedCount = static_cast<uint32_t>(freeAttractPedCount2) - 1;
         as<PedWorldManager>(call.reg(s3) - 0x80d0)->freeAttractPedCount = static_cast<uint8_t>(freeAttractPedCount);
         const uint64_t v1Value4 = wide(freeAttractPedCount) & 0xff;
         call.leave(v0, freeAttractPedCount);
@@ -3394,6 +3425,12 @@ TMB_WAITS(0x10b750);
 // the vehicle, s3 its position, f20 the field of view.
 TMB_ROUTINE(0x10b9e0, "runnerUpdateState__10AttractPed", calls, none)
 {
+    uint32_t state3;
+    uint32_t stateAnim2;
+    uint32_t pedestrian3;
+    uint32_t state4;
+    uint32_t nextPoint2;
+    uint32_t state5;
     uint32_t pedestrian2;
     uint32_t stateAnim;
     uint64_t v0Value;
@@ -3500,9 +3537,10 @@ seen:
         call.leave(v0, 4);
         if (!c)
         {
-            call.leave(v1, as<AttractPed>(attractPedSaved)->state);
+            state3 = as<AttractPed>(attractPedSaved)->state;
+            call.leave(v1, state3);
             call.move(a0, s0);
-            if (call.reg64(v1) != 4ull)
+            if (wide(state3) != 4ull)
                 goto stood;
             call.leave(a1, 0);
             if (call.callGuest(8, kSetState, kStood)) return;
@@ -3583,13 +3621,15 @@ notRunning:
         call.leave(s1, call.reg(s1) + 0x10);
         goto measure;
     }
-    call.leave(a0, as<AttractPed>(attractPedSaved)->stateAnim[2]);
+    stateAnim2 = as<AttractPed>(attractPedSaved)->stateAnim[2];
+    call.leave(a0, stateAnim2);
     call.leave(v0, 0xc);
-    call.leave(v1, as<AttractPed>(attractPedSaved)->pedestrian);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+    pedestrian3 = as<AttractPed>(attractPedSaved)->pedestrian;
+    call.leave(v1, pedestrian3);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
     {
         const uint32_t a0Value4 = call.reg(a0) + 0x10;
-        const uint32_t a0Value5 = call.reg(v1) + a0Value4;
+        const uint32_t a0Value5 = pedestrian3 + a0Value4;
         call.leave(a0, a0Value5);
     }
     if (call.callGuest(8, kAnimationIsRunning, kRunCheck)) return;
@@ -3639,12 +3679,14 @@ notNear:
             call.leave(v0, as<AttractPed>(attractPedSaved)->state);
             goto calm;
         }
-        call.leave(v1, as<AttractPed>(attractPedSaved)->state);
+        state4 = as<AttractPed>(attractPedSaved)->state;
+        call.leave(v1, state4);
         call.leave(v0, 1);
-        if (call.reg64(v1) == 0)
+        if (wide(state4) == 0)
         {
-            call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
-            if (call.reg64(a1) == 0)
+            nextPoint2 = as<AttractPed>(attractPedSaved)->nextPoint;
+            call.leave(a1, nextPoint2);
+            if (wide(nextPoint2) == 0)
             {
                 call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
                 goto measureTo;
@@ -3706,13 +3748,14 @@ measureTo:
     if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
 measured:
     f[1] = f[0];
-    call.leave(a1, as<AttractPed>(attractPedSaved)->state);
+    state5 = as<AttractPed>(attractPedSaved)->state;
+    call.leave(a1, state5);
     as<AttractPed>(attractPedSaved)->pointDistSq = f[1];
-    if (call.reg64(a1) != 0)
+    if (wide(state5) != 0)
     {
         call.leave(v0, 4);
         call.leave64(ra, as<AttractPedRunnerUpdateStateFrame>(call.sp())->savedRa);
-        if (call.reg64(a1) != 4ull)
+        if (wide(state5) != 4ull)
             goto done;
     }
     call.leave(at, 0x42440000); // 49.0f
@@ -4163,6 +4206,12 @@ TMB_WAITS(0x10bdc8);
 // or a random neighbour). s0 this, s1 the vehicle, s2 the node (then its position), f20 the field of view.
 TMB_ROUTINE(0x10c058, "guardUpdateState__10AttractPed", calls, none)
 {
+    uint32_t pedestrian5;
+    uint32_t stateAnim4;
+    uint32_t nextPoint2;
+    uint32_t pedestrian6;
+    uint32_t stateAnim5;
+    uint32_t state6;
     uint32_t pedestrian2;
     uint32_t pedestrian3;
     uint32_t pedestrian4;
@@ -4366,13 +4415,15 @@ closest:
             if (c)
                 goto measureNext;
         }
-        call.leave(a1, as<AttractPed>(attractPedSaved)->pedestrian);
-        call.leave(a0, element<&AttractPed::stateAnim>(call.reg(v0) + 0x80));
+        pedestrian5 = as<AttractPed>(attractPedSaved)->pedestrian;
+        call.leave(a1, pedestrian5);
+        stateAnim4 = element<&AttractPed::stateAnim>(call.reg(v0) + 0x80);
+        call.leave(a0, stateAnim4);
         call.leave(v1, 0xc);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim4, 0xcu));
         {
             const uint32_t a0Value6 = call.reg(a0) + 0x10;
-            const uint32_t a0Value7 = call.reg(a1) + a0Value6;
+            const uint32_t a0Value7 = pedestrian5 + a0Value6;
             call.leave(a0, a0Value7);
         }
         if (call.callGuest(8, kAnimationIsRunning, kAnimCheck)) return;
@@ -4434,9 +4485,10 @@ seenByVehicle:
         if (c)
             goto notStarting2;
     }
-    call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
+    nextPoint2 = as<AttractPed>(attractPedSaved)->nextPoint;
+    call.leave(a1, nextPoint2);
     call.leave(a0, 0);
-    if (call.reg64(a1) != 0)
+    if (wide(nextPoint2) != 0)
     {
         call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
         call.move(a0, s0);
@@ -4483,13 +4535,15 @@ notStarting2:
         if (c)
             goto measure;
     }
-    call.leave(a1, as<AttractPed>(attractPedSaved)->pedestrian);
-    call.leave(a0, element<&AttractPed::stateAnim>(call.reg(v0) + 0x80));
+    pedestrian6 = as<AttractPed>(attractPedSaved)->pedestrian;
+    call.leave(a1, pedestrian6);
+    stateAnim5 = element<&AttractPed::stateAnim>(call.reg(v0) + 0x80);
+    call.leave(a0, stateAnim5);
     call.leave(v1, 0xc);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim5, 0xcu));
     {
         const uint32_t a0Value10 = call.reg(a0) + 0x10;
-        const uint32_t a0Value11 = call.reg(a1) + a0Value10;
+        const uint32_t a0Value11 = pedestrian6 + a0Value10;
         call.leave(a0, a0Value11);
     }
     if (call.callGuest(8, kAnimationIsRunning, kAnimCheck2)) return;
@@ -4530,13 +4584,14 @@ measureTo:
     if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
 measured:
     f[1] = f[0];
-    call.leave(a1, as<AttractPed>(attractPedSaved)->state);
+    state6 = as<AttractPed>(attractPedSaved)->state;
+    call.leave(a1, state6);
     as<AttractPed>(attractPedSaved)->pointDistSq = f[1];
-    if (call.reg64(a1) != 0)
+    if (wide(state6) != 0)
     {
         call.leave(v0, 5);
         call.leave64(ra, as<AttractPedGuardUpdateStateFrame>(call.sp())->savedRa);
-        if (call.reg64(a1) != 5ull)
+        if (wide(state6) != 5ull)
             goto done;
     }
     call.leave(at, 0x42440000); // 49.0f
@@ -4656,6 +4711,8 @@ TMB_WAITS(0x10c058);
 // states do nothing. s0 the state's animation config, s1 this, s2 the node, f20 0.0001f, f21 the heading.
 TMB_ROUTINE(0x10c478, "skaterUpdate__10AttractPed", calls, none)
 {
+    uint32_t pedestrian2;
+    uint32_t state2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -4722,13 +4779,14 @@ gotId:
     pedestrian_s_animConfig = call.reg(s0);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
     call.leave(v1, 0x78);
-    call.leave(a1, as<AttractPed>(self)->pedestrian);
+    pedestrian2 = as<AttractPed>(self)->pedestrian;
+    call.leave(a1, pedestrian2);
     // type: a1 Pedestrian
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x78u));
     {
         {
             const uint32_t currentPoint = as<AttractPed>(self)->currentPoint;
-            const uint32_t hierCsPool = as<Pedestrian>(call.reg(a1))->cs;
+            const uint32_t hierCsPool = as<Pedestrian>(pedestrian2)->cs;
             // type: hierCsPool HierCsPool
             // Pedestrian_s_animConfig;
             const uint64_t s1Value = call.reg64(s1);
@@ -4754,9 +4812,10 @@ heading:
     f[13] = f[21];
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
-    call.leave(v1, as<AttractPed>(self)->state);
+    state2 = as<AttractPed>(self)->state;
+    call.leave(v1, state2);
     f[1] = f[0] & 0x7FFFFFFFu;
-    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    if (static_cast<int64_t>(wide(state2)) < 0)
         goto done;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
     if (call.reg64(v0) != 0)
@@ -4907,6 +4966,8 @@ TMB_WAITS(0x10c478);
 // changePts). s0 the vehicle, s1 this, s2 the node (then its position), s3 the config, f20 the field of view.
 TMB_ROUTINE(0x10c660, "skaterUpdateState__10AttractPed", calls, none)
 {
+    uint32_t nextPoint;
+    uint32_t nextPoint2;
     uint32_t v0Value2;
     uint32_t v0Value4;
     enum
@@ -5032,9 +5093,10 @@ closest:
                 call.leave(s2, call.reg(s2) + 0x10);
                 goto paceOne;
             }
-            call.leave(a1, as<AttractPed>(self)->nextPoint);
+            nextPoint = as<AttractPed>(self)->nextPoint;
+            call.leave(a1, nextPoint);
             call.move(a0, s1);
-            if (call.reg64(a1) == 0)
+            if (wide(nextPoint) == 0)
                 goto measureNext;
             call.leave(a2, as<AttractPed>(self)->currentPoint);
             call.leave(s2, call.reg(s2) + 0x10);
@@ -5079,9 +5141,10 @@ seenByVehicle:
         if (c)
             goto pace;
     }
-    call.leave(a1, as<AttractPed>(self)->nextPoint);
+    nextPoint2 = as<AttractPed>(self)->nextPoint;
+    call.leave(a1, nextPoint2);
     call.move(a0, s1);
-    if (call.reg64(a1) == 0)
+    if (wide(nextPoint2) == 0)
         goto pace;
     call.leave(a2, as<AttractPed>(self)->currentPoint);
 flee:
@@ -5207,6 +5270,9 @@ TMB_WAITS(0x10c660);
 // 0x10 then the config, s1 the position, s2 this, s3 the node, f20 5.0f, f21 the frames.
 TMB_ROUTINE(0x10cbf0, "updateTrans__10AttractPed", calls, none)
 {
+    uint32_t viewBits;
+    uint64_t lo;
+    uint32_t groundTracked;
     uint32_t pedestrian3;
     uint32_t stateAnim2;
     uint32_t v0Value3;
@@ -5278,11 +5344,13 @@ rate:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave(v0, as<HierCsPool>(wordSaved)->viewBits);
-    call.leave64(v1, ctx->lo);
-    f[21] = call.reg(v1);
+    viewBits = as<HierCsPool>(wordSaved)->viewBits;
+    call.leave(v0, viewBits);
+    lo = ctx->lo;
+    call.leave64(v1, lo);
+    f[21] = static_cast<uint32_t>(lo);
     f[21] = bozo::ps2f::fromInt(f[21]);
-    if (call.reg64(v0) == 0)
+    if (wide(viewBits) == 0)
     {
         f[12] = as<AttractPed>(attractPedSaved)->speed;
         goto drift;
@@ -5321,11 +5389,12 @@ moved:
     if (call.callGuest(8, kHdHatTest, kGround)) return;
 ground:
     f[1] = bozo::fsub(ctx, f[0], f[20]);
-    call.leave(v0, as<AttractPed>(attractPedSaved)->groundTracked);
+    groundTracked = as<AttractPed>(attractPedSaved)->groundTracked;
+    call.leave(v0, groundTracked);
     f[0] = as<HierCsPool>(wordSaved)->positionZ;
     f[0] = bozo::fsub(ctx, f[0], f[20]);
     as<HierCsPool>(wordSaved)->positionZ = f[0];
-    if (call.reg64(v0) != 0)
+    if (wide(groundTracked) != 0)
     {
         f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -5452,6 +5521,8 @@ TMB_WAITS(0x10cbf0);
 // CorpseStrategy::takeHit. s0 this, s1 the vehicle, s2 who, s3 from, s4 damage, f20 0.
 TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
 {
+    uint32_t game4;
+    uint32_t game5;
     uint32_t active;
     uint32_t active2;
     uint32_t down;
@@ -5546,11 +5617,12 @@ modeOne:
             goto done;
     }
     call.leave(v1, 0x2d00);
-    call.leave(a1, sdata->game);
+    game4 = sdata->game;
+    call.leave(a1, game4);
     call.leave(a0, 0x180);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
     {
-        const uint32_t vehicle = call.reg(a1) + call.reg(v0);
+        const uint32_t vehicle = game4 + call.reg(v0);
         vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
         call.leave(v0, 0x1e0);
         call.leave(v1, vehicleKind);
@@ -5585,15 +5657,16 @@ modeTwo:
     if (call.reg64(v0) == 0)
         goto toHit;
     call.leave(a0, 0x2d00);
-    call.leave(a1, sdata->game);
+    game5 = sdata->game;
+    call.leave(a1, game5);
     call.leave(v0, 0x1a0000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x2d00u));
     {
         const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value5 = call.reg(a1) + static_cast<uint32_t>(v0Value4);
+        const uint32_t v0Value5 = game5 + static_cast<uint32_t>(v0Value4);
         // type: v0Value5 TheGame 0x1a8000
         active2 = fieldAt<&BurnMan::active>(v0Value5 + 0x2ce0);
-        const uint32_t s1Value2 = call.reg(a1) + call.reg(v1);
+        const uint32_t s1Value2 = game5 + call.reg(v1);
         call.leave(v0, v0Value5);
         call.leave(a0, active2);
         call.leave(s1, s1Value2);

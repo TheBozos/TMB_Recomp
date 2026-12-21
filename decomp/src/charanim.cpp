@@ -128,6 +128,13 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
 // fp skel, s4 inst, s3 the channel values, s1 the node, s0 its matrix, s2 sp+0x40, s7 sp+0x90, s5/s6 node indexes.
 TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
 {
+    uint64_t weightChannel;
+    uint64_t angleChannel0;
+    uint32_t childCount;
+    uint32_t boundsHalf;
+    uint32_t boundsHalf2;
+    uint32_t boundsHalf3;
+    uint32_t poppedNode2;
     uint64_t a0Value4;
     uint32_t animated;
     uint64_t skinIndex;
@@ -294,8 +301,9 @@ checkOpcode4:
     call.move(a1, s1);
     if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty)) return;
 afterAnimationCheckDirty:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->weightChannel))));
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->weightChannel)));
+    call.leave64(v0, weightChannel);
+    if (static_cast<int64_t>(weightChannel) >= 0)
     {
         call.leave(v1, as<animationOutputBlock>(channelValues)->values);
     }
@@ -331,8 +339,9 @@ checkWeight:
     }
     if (wide(animated) == 0)
         goto afterMathfAddVector1;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->angleChannel0))));
-    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->angleChannel0)));
+    call.leave64(v1, angleChannel0);
+    if (static_cast<int64_t>(angleChannel0) < 0)
     {
         call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->angleChannel1))));
     }
@@ -563,9 +572,10 @@ afterMathfMulMatrix6:
     call.move(a1, s1);
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
 afterAnimationClearDirty:
-    call.leave(v0, as<animtransform>(node)->childCount);
+    childCount = as<animtransform>(node)->childCount;
+    call.leave(v0, childCount);
     call.leave(a0, node + 0xcc);
-    if (call.reg64(v0) == 0)
+    if (wide(childCount) == 0)
         goto afterSkeletonPush2;
     call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->childCountLow))));
     goto push;
@@ -619,10 +629,10 @@ afterMathfCopyMatrix3:
         }
     }
 afterMathfMulMatrix7:
-    call.leave(a1, as<animtransform>(node)->boundsHalf);
+    boundsHalf = as<animtransform>(node)->boundsHalf;
     {
-        const bool c = call.reg64(a1) == 0;
-        call.leave(a1, call.reg(a1) << 16);
+        const bool c = wide(boundsHalf) == 0;
+        call.leave(a1, boundsHalf << 16);
         if (c)
             goto afterSkeletonPush2;
     }
@@ -689,10 +699,10 @@ afterMathfMulMatrix8:
         }
     }
 afterMathfMulMatrix9:
-    call.leave(a1, as<animtransform>(node)->boundsHalf);
+    boundsHalf2 = as<animtransform>(node)->boundsHalf;
     {
-        const bool c = call.reg64(a1) == 0;
-        call.leave(a1, call.reg(a1) << 16);
+        const bool c = wide(boundsHalf2) == 0;
+        call.leave(a1, boundsHalf2 << 16);
         if (c)
             goto afterSkeletonPush2;
     }
@@ -748,10 +758,10 @@ afterMathfMulMatrix10:
         }
     }
 afterMathfMulMatrix11:
-    call.leave(a1, as<animtransform>(node)->boundsHalf);
+    boundsHalf3 = as<animtransform>(node)->boundsHalf;
     {
-        const bool c = call.reg64(a1) == 0;
-        call.leave(a1, call.reg(a1) << 16);
+        const bool c = wide(boundsHalf3) == 0;
+        call.leave(a1, boundsHalf3 << 16);
         if (c)
             goto afterSkeletonPush2;
     }
@@ -770,7 +780,8 @@ popNext:
     call.leave(a1, as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr);
     if (call.callGuest(8, kSkeletonPop, kAfterSkeletonPop)) return;
 afterSkeletonPop:
-    call.leave(s1, as<SkeletonTraverseFrame>(call.sp())->poppedNode);
+    poppedNode2 = as<SkeletonTraverseFrame>(call.sp())->poppedNode;
+    call.leave(s1, poppedNode2);
     node = call.reg(s1);
     if (call.reg64(v0) != 0)
     {

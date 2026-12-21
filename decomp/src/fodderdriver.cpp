@@ -815,6 +815,7 @@ TMB_RESUMES(0x12cc08, 0x12cc44u, 0x12cc58u, 0x12cc64u, 0x12cc78u, 0x12cc84u, 0x1
 // f25 400.
 TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", calls, none)
 {
+    uint32_t nextAtPoint;
     using namespace drs_fodderdriver;
     enum : uint32_t
     {
@@ -975,9 +976,10 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         default:
             break;
         }
-        call.leave(s0, as<Vehicle>(call.reg(s0))->nextAtPoint);
+        nextAtPoint = as<Vehicle>(call.reg(s0))->nextAtPoint;
+        call.leave(s0, nextAtPoint);
         // type: s0 Vehicle
-        if (call.reg64(s0) == 0)
+        if (wide(nextAtPoint) == 0)
             break;
         call.leave(v0, as<FodderDriver>(self)->vehicle);
         if (call.checkpoint(32, kLoop))
@@ -1412,6 +1414,11 @@ TMB_RESUMES(0x12c600, 0x12c664u, 0x12c670u, 0x12c694u, 0x12c6b0u, 0x12c6f8u, 0x1
 // s1 the driver, s0 the car + 0x10, s2 the car's tuning (+0x300), s3 the controls, f20 the frame scale.
 TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
 {
+    uint32_t padDriveByte5;
+    uint64_t lo;
+    uint32_t padDriveByte6;
+    uint32_t padDriveByte4;
+    uint32_t padDriveByte;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -1478,18 +1485,21 @@ rated:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
-    call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte5);
-    call.leave64(v1, ctx->lo);
-    f[20] = call.reg(v1);
+    padDriveByte5 = as<Vehicle>(controls - 0x584)->padDriveByte5;
+    call.leave(v0, padDriveByte5);
+    lo = ctx->lo;
+    call.leave64(v1, lo);
+    f[20] = static_cast<uint32_t>(lo);
     f[20] = bozo::ps2f::fromInt(f[20]);
-    if (call.reg64(v0) != 0)
+    if (wide(padDriveByte5) != 0)
     {
         f[0] = as<Vehicle>(call.reg(s2) - 0x300)->yawRate;
     }
     else
     {
-        call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte6);
-        if (call.reg64(v0) == 0)
+        padDriveByte6 = as<Vehicle>(controls - 0x584)->padDriveByte6;
+        call.leave(v0, padDriveByte6);
+        if (wide(padDriveByte6) == 0)
         {
             as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8 = 0;
             goto straight;
@@ -1531,11 +1541,13 @@ straight:
     f[12] = as<Vehicle>(call.reg(s0) - 0x10)->speed;
 speed:
     as<Vehicle>(call.reg(s0) - 0x10)->lastSpeed = f[12];
-    call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte4);
-    if (call.reg64(v0) == 0)
+    padDriveByte4 = as<Vehicle>(controls - 0x584)->padDriveByte4;
+    call.leave(v0, padDriveByte4);
+    if (wide(padDriveByte4) == 0)
     {
-        call.leave(v0, as<Vehicle>(controls - 0x584)->padDriveByte);
-        if (call.reg64(v0) == 0)
+        padDriveByte = as<Vehicle>(controls - 0x584)->padDriveByte;
+        call.leave(v0, padDriveByte);
+        if (wide(padDriveByte) == 0)
             goto coast;
         f[13] = as<Vehicle>(call.reg(s2) - 0x300)->topSpeed;
         f[14] = as<Vehicle>(call.reg(s2) - 0x300)->accelBase;
@@ -1634,6 +1646,9 @@ TMB_WAITS(0x12bfc0);
 // s1 the driver, s2 the controls, s0 the closest car (later sp + 0x10), f21 the look-ahead, f22 the side, f20 the turn.
 TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
 {
+    uint32_t vehicle4;
+    uint32_t vehicle5;
+    uint32_t currentPoint;
     uint64_t linkCount2;
     uint32_t v0Value;
     uint32_t v0Value2;
@@ -1801,10 +1816,11 @@ closest:
     f[1] = as<FodderDriverUpdateSteeringFrame>(call.sp())->closestDist;
     if (call.reg64(s0) != 0)
     {
-        call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
+        vehicle4 = as<FodderDriver>(fodderDriverSaved)->vehicle;
+        call.leave(a0, vehicle4);
         // type: a0 Vehicle
         f[3] = call.read<uint32_t>(0x4f7e74); // 10000.0f
-        f[0] = as<Vehicle>(call.reg(a0))->speed;
+        f[0] = as<Vehicle>(vehicle4)->speed;
         f[2] = call.read<uint32_t>(0x4f7e78); // 2500.0f
         f[0] = bozo::fmul(ctx, f[0], f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[3]);
@@ -1827,11 +1843,12 @@ closest:
     facing:
         // type: s0 Vehicle
         // type: s2 Vehicle 0x584
-        call.leave(v0, as<FodderDriver>(fodderDriverSaved)->vehicle);
+        vehicle5 = as<FodderDriver>(fodderDriverSaved)->vehicle;
+        call.leave(v0, vehicle5);
         // type: v0 Vehicle
         f[2] = f[0];
         f[1] = 0;
-        f[0] = as<Vehicle>(call.reg(v0))->speed;
+        f[0] = as<Vehicle>(vehicle5)->speed;
         bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
@@ -1856,8 +1873,9 @@ closest:
     }
     call.leave(v1, as<FodderDriver>(fodderDriverSaved)->attachedPoint);
 segmentEnd:
-    call.leave(v0, as<FodderDriver>(fodderDriverSaved)->currentPoint);
-    if (call.reg64(v1) != call.reg64(v0))
+    currentPoint = as<FodderDriver>(fodderDriverSaved)->currentPoint;
+    call.leave(v0, currentPoint);
+    if (call.reg64(v1) != wide(currentPoint))
     {
         call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
     }
@@ -2043,6 +2061,8 @@ TMB_RESUMES(0x12c180, 0x12c1b0u, 0x12c1f4u, 0x12c208u, 0x12c218u, 0x12c22cu, 0x1
 // s1 the driver, s3 right, s2 the link, s0 the car, f22 the base distance, f20 the distance, f24 0.2, f23 80.
 TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, none)
 {
+    uint32_t occupants;
+    uint32_t nextPoint4;
     uint32_t a0Value2;
     uint32_t currentPoint;
     uint64_t linkCount;
@@ -2149,9 +2169,10 @@ link:
         if (c)
             goto nextLink;
     }
-    call.leave(s0, as<AttractPoint>(call.reg(a0))->occupants);
+    occupants = as<AttractPoint>(call.reg(a0))->occupants;
+    call.leave(s0, occupants);
     // type: s0 Vehicle
-    if (call.reg64(s0) == 0)
+    if (wide(occupants) == 0)
     {
         call.leave(s2, call.reg(s2) + 1);
         goto linkCounted;
@@ -2167,8 +2188,9 @@ link:
 car:
     // type: s0 Vehicle
     // type: v0 FodderDriver
-    call.leave(v1, as<FodderDriver>(call.reg(v0))->nextPoint);
-    if (call.reg64(v1) != call.reg64(a3))
+    nextPoint4 = as<FodderDriver>(call.reg(v0))->nextPoint;
+    call.leave(v1, nextPoint4);
+    if (wide(nextPoint4) != call.reg64(a3))
     {
         call.leave(s0, as<Vehicle>(call.reg(s0))->nextAtPoint);
         // type: s0 Vehicle

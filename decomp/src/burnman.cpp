@@ -46,6 +46,8 @@ TMB_WAITS(0x112cb0);
 // (PedPimp::freePed) and +0x30 cleared; +0x0 and +0x38 cleared either way.
 TMB_ROUTINE(0x112dd8, "Terminate__7BurnMan", calls, none)
 {
+    uint32_t ped;
+    uint32_t word;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, s0 = 16, ra = 31
@@ -64,16 +66,18 @@ TMB_ROUTINE(0x112dd8, "Terminate__7BurnMan", calls, none)
         call.move(s0, a0);
         burnMan = call.reg(s0);
         const uint32_t self = burnMan;
-        call.leave(a0, as<BurnMan>(self)->ped);
-        if (call.reg64(a0) == 0)
+        ped = as<BurnMan>(self)->ped;
+        call.leave(a0, ped);
+        if (wide(ped) == 0)
         {
             as<BurnMan>(self)->active = 0;
             from = kDone;
         }
         else
         {
-            call.leave(a0, as<PedPimp_s_ped>(call.reg(a0) + 0x4)->word);
-            if (call.reg64(a0) == 0)
+            word = as<PedPimp_s_ped>(ped + 0x4)->word;
+            call.leave(a0, word);
+            if (wide(word) == 0)
             {
                 call.leave(a0, as<BurnMan>(self)->fireFx);
                 from = kFxRead;
@@ -629,6 +633,8 @@ TMB_WAITS(0x1125d0);
 // is set, else +0 = 0. When +0 ends 0, tail jump Terminate(this). s0 this, s1 this + 4 (the strategy).
 TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
 {
+    uint32_t ped;
+    uint32_t vehicle2;
     uint32_t v0Value;
     enum
     {
@@ -676,9 +682,10 @@ counted:
     }
     if (wide(v0Value) == 0)
         goto expired;
-    call.leave(v0, fieldAt<&BurnMan::ped>(self + 0x30));
+    ped = fieldAt<&BurnMan::ped>(self + 0x30);
+    call.leave(v0, ped);
     call.leave(s1, self + 4);
-    if (call.reg64(v0) == 0)
+    if (wide(ped) == 0)
         goto noPed;
     call.leave(a0, fieldAt<&CorpseStrategy::corpse>(call.reg(s1) + 0x8));
     if (call.reg64(a0) != 0)
@@ -730,8 +737,9 @@ noPed:
         as<BurnMan>(self)->active = 0;
         goto checkActive;
     }
-    call.leave(a1, as<BurnMan>(self)->vehicle);
-    if (call.reg64(a1) == 0)
+    vehicle2 = as<BurnMan>(self)->vehicle;
+    call.leave(a1, vehicle2);
+    if (wide(vehicle2) == 0)
     {
         call.leave(v0, as<BurnMan>(self)->active);
         goto checkDone;

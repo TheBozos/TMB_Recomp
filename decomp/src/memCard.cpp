@@ -3032,6 +3032,11 @@ TMB_WAITS(0x1dda20);
 // "\MEMCRD\"'s copy; sp + 0x508 the path.
 TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
 {
+    uint32_t fd;
+    uint32_t result2;
+    uint32_t result3;
+    uint32_t fd2;
+    uint32_t result4;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -3208,9 +3213,10 @@ iconSysPath:
     call.leave(a3, 1);
     if (call.callGuest(8, kMcOpen, kIconSysOpened)) return;
 iconSysOpened:
-    call.leave(v0, as<MemoryCard>(self)->fd);
+    fd = as<MemoryCard>(self)->fd;
+    call.leave(v0, fd);
     call.leave(s0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, sjisTitle));
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(wide(fd)) >= 0)
     {
         {
             const uint64_t s0Value2 = call.reg64(s0);
@@ -3327,16 +3333,18 @@ iconSysOpened:
         call.leave(a2, 0x3c4);
         if (call.callGuest(8, kMcWrite, kIconSysWritten)) return;
     iconSysWritten:
-        call.leave(v1, as<MemoryCard>(self)->result);
+        result2 = as<MemoryCard>(self)->result;
+        call.leave(v1, result2);
         call.leave(v0, 0);
-        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        if (static_cast<int64_t>(wide(result2)) < 0)
             goto done;
         call.move(a0, fp);
         if (call.callGuest(8, kMcClose, kIconSysClosed)) return;
     iconSysClosed:
-        call.leave(v0, as<MemoryCard>(self)->result);
+        result3 = as<MemoryCard>(self)->result;
+        call.leave(v0, result3);
         call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefix);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        if (static_cast<int64_t>(wide(result3)) < 0)
             goto failed;
         call.move(a0, sp);
         if (call.callGuest(8, kStrcpy, kSourceDirectory)) return;
@@ -3388,16 +3396,18 @@ iconSysOpened:
         call.leave(a3, 1);
         if (call.callGuest(8, kMcOpen, kIconOpened)) return;
     iconOpened:
-        call.leave(v0, as<MemoryCard>(self)->fd);
+        fd2 = as<MemoryCard>(self)->fd;
+        call.leave(v0, fd2);
         call.leave(a1, sdata->memCardIconSpace);
-        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        if (static_cast<int64_t>(wide(fd2)) < 0)
             goto failed;
         call.move(a2, s0);
         call.move(a0, fp);
         if (call.callGuest(8, kMcWrite, kIconWritten)) return;
     iconWritten:
-        call.leave(v1, as<MemoryCard>(self)->result);
-        if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+        result4 = as<MemoryCard>(self)->result;
+        call.leave(v1, result4);
+        if (static_cast<int64_t>(wide(result4)) >= 0)
             goto closeIcon;
     }
 failed:

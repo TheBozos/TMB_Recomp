@@ -419,6 +419,7 @@ TMB_RESUMES(0x1ec920, 0x1ec97cu, 0x1ec9a8u, 0x1ec9b4u);
 // or -1 for type 6 or a type outside 2..8.
 TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
 {
+    uint32_t settings;
     uint32_t readKeyJumps;
     uint32_t v0Value;
     uint32_t v1Value;
@@ -619,9 +620,10 @@ copyHoser:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
     // type: v0 HoserInfo
-    call.leave(v1, as<HoserInfo>(call.reg(v0))->settings[1]);
+    settings = as<HoserInfo>(call.reg(v0))->settings[1];
+    call.leave(v1, settings);
     call.leave(a1, 0x1750);
-    if (call.reg64(v1) == 0)
+    if (wide(settings) == 0)
     {
          if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
     afterHoserGetHoserInfo3:
@@ -644,6 +646,7 @@ TMB_RESUMES(0x1ec9e0, 0x1eca34u, 0x1eca48u, 0x1eca50u, 0x1eca60u, 0x1eca68u, 0x1
 // Creator: %f, Size: %d, Num Keys: %d, Num Unknown: %d\n", ...).
 TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
 {
+    uint32_t bgKeyType;
     uint64_t oldStyleReadDelta;
     uint32_t oldStyleReadFn;
     uint64_t readKeyDelta;
@@ -750,9 +753,10 @@ isVersion2:
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, as<ResetObj>(call.reg(s2))->bgKeyType);
+        bgKeyType = as<ResetObj>(call.reg(s2))->bgKeyType;
+        call.leave(v1, bgKeyType);
         call.leave(s0, call.reg(s2) + 0xc);
-        if (call.reg64(v1) != 1ull)
+        if (wide(bgKeyType) != 1ull)
         {
             call.move(a1, s0);
             call.leave(s6, 0x4f0000);
@@ -1169,6 +1173,7 @@ TMB_WAITS(0x1ecef8);
 // void resetUpdate(void): resetPtr->update() (a tail jump) when resetPtr is set.
 TMB_ROUTINE(0x1ecf00, "resetUpdate__Fv", calls, none)
 {
+    uint32_t resetPtr;
     enum
     {
         a0 = 4
@@ -1186,8 +1191,9 @@ TMB_ROUTINE(0x1ecf00, "resetUpdate__Fv", calls, none)
     default:
         return;
     }
-    call.leave(a0, sdata->resetPtr);
-    if (call.reg64(a0) != 0)
+    resetPtr = sdata->resetPtr;
+    call.leave(a0, resetPtr);
+    if (wide(resetPtr) != 0)
     {
          call.jumpGuest(kUpdate);
          return;

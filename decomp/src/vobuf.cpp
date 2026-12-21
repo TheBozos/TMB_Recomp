@@ -80,6 +80,8 @@ TMB_ROUTINE(0x1fee00, "voBufIsFull__FP5VoBuf", leaf, v0)
 // none when it is full (voBufIsFull). s0 buf.
 TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
 {
+    uint32_t write;
+    uint32_t data;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
@@ -101,11 +103,13 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
     {
         const uint32_t buf = voBuf;
         // type: buf VoBuf
-        call.leave(v1, as<VoBuf>(buf)->write);
+        write = as<VoBuf>(buf)->write;
+        call.leave(v1, write);
         call.leave(v0, 0x118000);
-        call.leave(a0, as<VoBuf>(buf)->data);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x118000));
-        call.leave(v0, call.reg(a0) + call.reg(v1));
+        data = as<VoBuf>(buf)->data;
+        call.leave(a0, data);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, write, 0x118000));
+        call.leave(v0, data + call.reg(v1));
     }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
@@ -178,6 +182,7 @@ TMB_RESUMES(0x1fed98, 0x1fedb8u, 0x1fedd8u);
 // (+0xc) + 1; write index = (write index + 1) % size (+0x10; a zero size traps: break 7); `ei`.
 TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
 {
+    uint64_t hi;
     uint64_t v0Value;
     uint32_t v0Value3;
     uint32_t voBuf2;
@@ -255,8 +260,9 @@ advance:
         call.leave(v0, v0Value3);
     }
     bozo::div(ctx->hi, ctx->lo, v0Value3, call.reg(a0));
-    call.leave64(v1, ctx->hi);
-    element<&GameData::voBuf>(call.reg(a1) + 0x8) = call.reg(v1);
+    hi = ctx->hi;
+    call.leave64(v1, hi);
+    element<&GameData::voBuf>(call.reg(a1) + 0x8) = static_cast<uint32_t>(hi);
     ctx->pc = 0x1fee8c;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
     return;
@@ -267,6 +273,8 @@ TMB_RESUMES(0x1fee18, 0x1fee28u, 0x1fee78u);
 // (+8) - count (+0xc) + size (+0x10)) % size) * 0x85740 (a zero size traps: break 7).
 TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
 {
+    uint32_t tag;
+    uint64_t hi;
     uint32_t size;
     enum
     {
@@ -324,10 +332,12 @@ afterVoBufIsEmpty:
     }
 oldest:
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
-    call.leave(a1, as<VoBuf>(voBuf)->tag);
-    call.leave64(v0, ctx->hi);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
-    call.leave(v0, call.reg(a1) + call.reg(v0));
+    tag = as<VoBuf>(voBuf)->tag;
+    call.leave(a1, tag);
+    hi = ctx->hi;
+    call.leave64(v0, hi);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(hi), call.reg(a2)));
+    call.leave(v0, tag + call.reg(v0));
 finish:
     return finish();
 }

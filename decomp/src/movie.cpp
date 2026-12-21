@@ -113,6 +113,7 @@ TMB_WAITS(0x1df810);
 // int isAudioOK(void): 1 without audio (isWithAudio clear), else audioDecIsPreset(&audioDec).
 TMB_ROUTINE(0x1df4c8, "isAudioOK__Fv", calls, none)
 {
+    uint32_t isWithAudio;
     enum
     {
         v0 = 2, a0 = 4, ra = 31
@@ -126,8 +127,9 @@ TMB_ROUTINE(0x1df4c8, "isAudioOK__Fv", calls, none)
     {
     case 0:
         call.open64(0x10, {{ra, 0}});
-        call.leave(v0, sdata->isWithAudio);
-        if (call.reg64(v0) == 0)
+        isWithAudio = sdata->isWithAudio;
+        call.leave(v0, isWithAudio);
+        if (wide(isWithAudio) == 0)
         {
             call.leave(v0, 1);
             return finish();
@@ -291,6 +293,14 @@ TMB_WAITS(0x1deda0);
 // decoder drained.
 TMB_ROUTINE(0x1dee30, "updateMpegMovieDecoding__Fb", calls, none)
 {
+    uint32_t isWithAudio;
+    uint32_t isStarted;
+    uint32_t isWithAudio2;
+    uint32_t readrest3;
+    uint32_t readBuf2;
+    uint32_t isWithAudio3;
+    uint32_t isWithAudio4;
+    uint32_t isWithAudio5;
     uint32_t gAllowInteruption;
     enum
     {
@@ -415,9 +425,10 @@ afterVideoDecGetState1:
     {
          if (call.callGuest(8, kEndDisplay, kAfterEndDisplay1)) return;
     afterEndDisplay1:
-        call.leave(v0, sdata->isWithAudio);
+        isWithAudio = sdata->isWithAudio;
+        call.leave(v0, isWithAudio);
         call.leave(a0, 0x4c0000);
-        if (call.reg64(v0) == 0)
+        if (wide(isWithAudio) == 0)
             goto afterEndDisplay2;
         call.leave(a0, call.reg(a0) + 0x4b48);
         if (call.callGuest(8, kAudioDecReset, kAfterAudioDecReset1)) return;
@@ -427,9 +438,9 @@ afterVideoDecGetState1:
     call.leave(v0, sdata->writerest);
     if (call.reg64(s0) != 0)
         goto checkRest;
-    call.leave(v0, sdata->isStarted);
+    isStarted = sdata->isStarted;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(isStarted) == 0;
         call.leave(v0, sdata->isWithAudio);
         if (c)
             goto start;
@@ -493,9 +504,10 @@ start:
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay1)) return;
 afterStartDisplay1:
-    call.leave(v0, sdata->isWithAudio);
+    isWithAudio2 = sdata->isWithAudio;
+    call.leave(v0, isWithAudio2);
     call.leave(a0, 0x4c0000);
-    if (call.reg64(v0) != 0)
+    if (wide(isWithAudio2) != 0)
     {
         call.leave(a0, 0x4c0000u + 0x4b48);
         if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart1)) return;
@@ -539,9 +551,9 @@ afterVideoDecGetState4:
     if (call.callGuest(8, kReadBufBeginPut, kAfterReadBufBeginPut)) return;
 afterReadBufBeginPut:
     call.move(v1, v0);
-    call.leave(v0, sdata->readrest);
+    readrest3 = sdata->readrest;
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(wide(readrest3)) <= 0;
         call.leave64(v0, 0 | 0xffffull);
         if (c)
             goto demux;
@@ -577,14 +589,15 @@ afterSwitchThread4:
     if (call.callGuest(8, kReadBufBeginGet, kAfterReadBufBeginGet)) return;
 afterReadBufBeginGet:
     call.move(a2, v0);
-    call.leave(v0, sdata->readBuf);
+    readBuf2 = sdata->readBuf;
+    call.leave(v0, readBuf2);
     if (static_cast<int64_t>(call.reg64(a2)) > 0)
     {
         {
             const uint32_t getPtr = as<UpdateMpegMovieDecodingFrame>(call.sp())->getPtr;
             const uint32_t a0Value = call.reg(s2) + 0x4a30;
-            const uint64_t v0Value = call.reg64(v0);
-            const uint32_t readBuf = call.reg(v0) + 0x50000u;
+            const uint64_t v0Value = wide(readBuf2);
+            const uint32_t readBuf = readBuf2 + 0x50000u;
             const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(readBuf - 0x50000)->size);
             call.leave(v0, readBuf);
             call.leave(v1, 0x50000);
@@ -607,9 +620,9 @@ afterReadBufBeginGet:
             call.leave(v1, writerest2);
         }
     }
-    call.leave(v0, sdata->isWithAudio);
+    isWithAudio3 = sdata->isWithAudio;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(isWithAudio3) == 0;
         call.leave(v0, sdata->isStarted);
         if (c)
             goto checkStart;
@@ -637,9 +650,10 @@ afterIsAudioOK:
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay2)) return;
 afterStartDisplay2:
-    call.leave(v0, sdata->isWithAudio);
+    isWithAudio4 = sdata->isWithAudio;
+    call.leave(v0, isWithAudio4);
     call.leave(a0, 0x4c0000);
-    if (call.reg64(v0) != 0)
+    if (wide(isWithAudio4) != 0)
     {
         call.leave(a0, 0x4c0000u + 0x4b48);
         if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2)) return;
@@ -660,9 +674,10 @@ checkStarted:
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay3)) return;
 afterStartDisplay3:
-    call.leave(v0, sdata->isWithAudio);
+    isWithAudio5 = sdata->isWithAudio;
+    call.leave(v0, isWithAudio5);
     call.leave(a0, 0x4c0000);
-    if (call.reg64(v0) != 0)
+    if (wide(isWithAudio5) != 0)
     {
         call.leave(a0, 0x4c0000u + 0x4b48);
         if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3)) return;
@@ -743,6 +758,11 @@ TMB_WAITS(0x1dee30);
 // videoDecIsFlushed), ends the display and resets the audio. Returns 1.
 TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
 {
+    uint32_t padButtonsHigh;
+    uint32_t isWithAudio;
+    uint32_t isWithAudio2;
+    uint32_t isWithAudio3;
+    uint32_t isWithAudio4;
     uint32_t v0Value5;
     uint32_t v0Value7;
     uint64_t v1Value2;
@@ -866,12 +886,13 @@ afterPrintf2:
 afterPad:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-        call.leave(v0, as<ReadMpegFrame>(call.sp())->padButtonsHigh);
+        padButtonsHigh = as<ReadMpegFrame>(call.sp())->padButtonsHigh;
+        call.leave(v0, padButtonsHigh);
         if (!c)
         {
             {
                 const uint32_t padButtonsLow = as<ReadMpegFrame>(call.sp())->padButtonsLow;
-                const uint32_t v0Value2 = call.reg(v0) << 8;
+                const uint32_t v0Value2 = padButtonsHigh << 8;
                 const uint64_t v0Value3 = wide(v0Value2) | wide(padButtonsLow);
                 const uint64_t controller_val2 = v0Value3 ^ 0xffffull;
                 sdata->controller_val = static_cast<uint32_t>(controller_val2);
@@ -921,8 +942,9 @@ checkButtons:
                 call.leave(a0, 1);
                 if (call.callGuest(8, kStartDisplay, kAfterStartDisplay1)) return;
             afterStartDisplay1:
-                call.leave(v0, sdata->isWithAudio);
-                if (call.reg64(v0) == 0)
+                isWithAudio = sdata->isWithAudio;
+                call.leave(v0, isWithAudio);
+                if (wide(isWithAudio) == 0)
                 {
                     call.leave64(s3, call.reg64(s3) ^ 0x1ull);
                     goto afterVideoDecAbort;
@@ -942,8 +964,9 @@ checkButtons:
         afterSndPlaySoundVolPanPMPBA2:
              if (call.callGuest(8, kEndDisplay, kAfterEndDisplay1)) return;
         afterEndDisplay1:
-            call.leave(v0, sdata->isWithAudio);
-            if (call.reg64(v0) == 0)
+            isWithAudio2 = sdata->isWithAudio;
+            call.leave(v0, isWithAudio2);
+            if (wide(isWithAudio2) == 0)
             {
                 call.leave64(s3, call.reg64(s3) ^ 0x1ull);
                 goto afterVideoDecAbort;
@@ -1040,9 +1063,10 @@ afterProceedAudio:
         call.leave(a0, 1);
         if (call.callGuest(8, kStartDisplay, kAfterStartDisplay2)) return;
     afterStartDisplay2:
-        call.leave(v0, sdata->isWithAudio);
+        isWithAudio3 = sdata->isWithAudio;
+        call.leave(v0, isWithAudio3);
         call.leave(s7, 1);
-        if (call.reg64(v0) == 0)
+        if (wide(isWithAudio3) == 0)
             goto checkLoop;
         call.leave(a0, call.reg(s6) + 0x4b48);
         if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart)) return;
@@ -1105,9 +1129,10 @@ afterVideoDecIsFlushed:
     }
      if (call.callGuest(8, kEndDisplay, kAfterEndDisplay2)) return;
 afterEndDisplay2:
-    call.leave(v0, sdata->isWithAudio);
+    isWithAudio4 = sdata->isWithAudio;
+    call.leave(v0, isWithAudio4);
     call.leave64(ra, as<ReadMpegFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (wide(isWithAudio4) != 0)
     {
         {
             call.leave(a0, sym::audioDec.address);
@@ -1268,6 +1293,7 @@ TMB_WAITS(0x1df738);
 // then the frame is released and EnableDmac(2) tail-called. s2 = &videoDec, s3 = file, s1 = 1 (priority), s0 = o_gp.
 TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
 {
+    uint32_t isWithAudio;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, gpValue = 16, priority = 17, videoDecP = 18, file = 19, sp = 29, ra = 31
@@ -1379,9 +1405,10 @@ audioDecMade:
     call.leave(a2, 0);
     if (call.callGuest(8, kVideoDecSetStream, kVideoStreamSet)) return;
 videoStreamSet:
-    call.leave(v1, sdata->isWithAudio);
+    isWithAudio = sdata->isWithAudio;
+    call.leave(v1, isWithAudio);
     call.leave(a3, 0x1f0000);
-    if (call.reg64(v1) != 0)
+    if (wide(isWithAudio) != 0)
     {
         call.leave(t0, sdata->readBuf);
         call.leave(a3, 0x1f0000u - 0x3c18);

@@ -67,6 +67,7 @@ namespace sym = tmb::decomp::symbols;
 // sceCdStStart(fp.lsn (+4), mode {0, 0, 0} at sp + 0x240); returns 1.
 TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
 {
+    uint32_t isStrFileInit;
     uint32_t a1Value2;
     uint32_t t2Value;
     uint64_t v0Value;
@@ -228,9 +229,10 @@ terminate:
     call.move(a0, sp);
     if (call.callGuest(8, kSprintf, kAfterSprintf)) return;
 afterSprintf:
-    call.leave(v1, sdata->isStrFileInit);
+    isStrFileInit = sdata->isStrFileInit;
+    call.leave(v1, isStrFileInit);
     call.leave(a0, 0x20000);
-    if (call.reg64(v1) != 0)
+    if (wide(isStrFileInit) != 0)
         goto allocIopBuf;
 initIopHeap:
      if (call.callGuest(8, kSceSifInitIopHeap, kAfterSceSifInitIopHeap)) return;

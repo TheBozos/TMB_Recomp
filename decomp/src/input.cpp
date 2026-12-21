@@ -309,6 +309,7 @@ TMB_ROUTINE(0x1d8b98, "inputGetCtlPadAnalogAxis__Fii", leaf, v0)
 // (inputGetPadAnalog). s0 the pad, s1 the answer.
 TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
 {
+    uint32_t padInputMode;
     uint64_t usingUSB;
     uint64_t padButtons;
     uint32_t padReady;
@@ -341,8 +342,9 @@ TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
         }
         if (wide(padReady) == 0)
             return finish();
-        call.leave(v0, sdata->padInputMode);
-        if (call.reg64(v0) != 0)
+        padInputMode = sdata->padInputMode;
+        call.leave(v0, padInputMode);
+        if (wide(padInputMode) != 0)
             goto buttons;
         if (call.callGuest(8, kUsingUSB, kUSB))
             return;
@@ -1059,6 +1061,10 @@ TMB_ROUTINE(0x1d8a00, "inputGetAnalogButton__Fii", leaf, v0)
 // actDirect; for the keys s5 the key, s0 keyInterval, s1 keyRepeatTime, s2 keyWasAlreadyDown, s3 the offset, s6 300.
 TMB_ROUTINE(0x1d7208, "inputUpdate__Fv", calls, none)
 {
+    uint32_t actDuration;
+    uint32_t padInputMode;
+    uint32_t address;
+    uint32_t keyWasAlreadyDown;
     uint32_t nextPort;
     uint32_t padPortOpen2;
     uint32_t v0Value4;
@@ -1153,10 +1159,10 @@ stateUpdated:
         call.leave(s6, s6Value);
     }
 timer:
-    call.leave(v0, element<&GameBss::actDuration>(call.reg(s0)));
+    actDuration = element<&GameBss::actDuration>(call.reg(s0));
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(v0) - 0x1);
+        const bool c = wide(actDuration) == 0;
+        call.leave(v0, actDuration - 0x1);
         if (!c)
         {
             element<&GameBss::actDuration>(call.reg(s0)) = call.reg(v0);
@@ -1211,9 +1217,10 @@ nextSlot:
     }
      if (call.callGuest(8, kUpdate1d78d0, kUpdated)) return;
 updated:
-    call.leave(v0, sdata->padInputMode);
+    padInputMode = sdata->padInputMode;
+    call.leave(v0, padInputMode);
     call.leave64(ra, as<InputUpdateFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (wide(padInputMode) != 0)
         goto done;
     {
         // keyInterval;
@@ -1225,7 +1232,8 @@ updated:
         call.leave(v1, 0x670000);
         call.leave(s0, sym::keyInterval.address);
         call.leave(s1, s1Value2);
-        call.leave(s2, sym::keyWasAlreadyDown.address);
+        address = sym::keyWasAlreadyDown.address;
+        call.leave(s2, address);
         rowOffset = call.reg(s2);
         call.leave(s3, 0);
         offset = call.reg(s3);
@@ -1243,9 +1251,9 @@ keyChecked:
     }
     else
     {
-        call.leave(v0, element<&GameBss::keyWasAlreadyDown>(rowOffset));
+        keyWasAlreadyDown = element<&GameBss::keyWasAlreadyDown>(rowOffset);
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(keyWasAlreadyDown) == 0;
             call.leave(v0, offset + call.reg(s4));
             if (!c)
             {
@@ -1323,6 +1331,8 @@ TMB_RESUMES(0x1d7208, 0x1d7240u, 0x1d7250u, 0x1d7288u, 0x1d72b8u, 0x1d72e0u, 0x1
 // pad * 4, s5 the 0x670000 page, s6 the read was good.
 TMB_ROUTINE(0x1d73e8, "inputUpdateState__Fii", calls, none)
 {
+    uint32_t padId;
+    uint32_t ctlpadBuf;
     uint32_t ctlpadBuf2;
     uint32_t s1Value;
     uint32_t inputUpdateStateJumps;
@@ -1500,9 +1510,10 @@ extIdRead:
         goto checkId;
     }
 checkId:
-    call.leave(v1, element<&GameBss::padId>(call.reg(s0)));
+    padId = element<&GameBss::padId>(call.reg(s0));
+    call.leave(v1, padId);
     {
-        const bool c = call.reg64(v1) == 4ull;
+        const bool c = wide(padId) == 4ull;
         call.leave(v0, 7);
         if (c)
             goto dualShock;
@@ -1826,9 +1837,10 @@ readPad:
 padReadDone:
     if (call.reg64(v0) == 0)
         goto ready;
-    call.leave(v0, element<&GameBss::ctlpadBuf>(call.reg(s0)));
+    ctlpadBuf = element<&GameBss::ctlpadBuf>(call.reg(s0));
+    call.leave(v0, ctlpadBuf);
     call.leave(a0, 0x670000);
-    if (call.reg64(v0) != 0)
+    if (wide(ctlpadBuf) != 0)
         goto ready;
     {
         const uint32_t v0Value26 = call.reg(a0) - 0x3a0;
@@ -1922,6 +1934,7 @@ TMB_RESUMES(0x1d73e8, 0x1d7438u, 0x1d74d0u, 0x1d74f8u, 0x1d7550u, 0x1d757cu, 0x1
 // s1 pad, s2 position, s0 the button word, s3 pad * 32, s4 the 0x670000 page, a1/a2 the bits, a3 padInputMode.
 TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, none)
 {
+    uint32_t padInputMode;
     uint32_t a1Value3;
     uint32_t a2Value;
     uint32_t a3Value;
@@ -2018,8 +2031,9 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
         goto past200000;
     }
 past200000:
-    call.leave(a3, sdata->padInputMode);
-    if (call.reg64(a3) != 0)
+    padInputMode = sdata->padInputMode;
+    call.leave(a3, padInputMode);
+    if (wide(padInputMode) != 0)
     {
         call.leave(v1, 0x18);
         goto deviceFlags;
@@ -3003,6 +3017,8 @@ TMB_RESUMES(0x1d8c58, 0x1d8cc0u, 0x1d8cd4u, 0x1d8ce4u, 0x1d8cf0u);
 // ranges, 92..162 0; clamped to -127..127, |v| <= 1 is 0. s1 axis, s2 pad, s0 the value.
 TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
 {
+    uint64_t lo;
+    uint64_t lo2;
     uint32_t lgCombo;
     uint32_t oldTurnVal2;
     uint32_t padId;
@@ -3137,9 +3153,10 @@ steerRightScaled:
         call.leave(a0, 0x7f);
         call.leave(a2, oldTurnVal2);
     }
-    call.leave64(v1, ctx->lo);
+    lo = ctx->lo;
+    call.leave64(v1, lo);
     {
-        const uint64_t v1Value5 = call.reg64(v1);
+        const uint64_t v1Value5 = lo;
         v0Value2 = static_cast<int64_t>(v1Value5) < 128;
         call.leave(v0, v0Value2);
         call.leave64(s0, v1Value5);
@@ -3185,9 +3202,10 @@ steerLeftDivide:
         call.leave(a2, lgCombo);
         call.leave(a3, a3Value);
     }
-    call.leave64(a0, ctx->lo);
+    lo2 = ctx->lo;
+    call.leave64(a0, lo2);
     {
-        const uint64_t a0Value3 = call.reg64(a0);
+        const uint64_t a0Value3 = lo2;
         v0Value3 = static_cast<int64_t>(0xffffffffffffff80ull) < static_cast<int64_t>(a0Value3);
         call.leave(v0, v0Value3);
         call.leave64(s0, a0Value3);
@@ -3985,6 +4003,11 @@ TMB_RESUMES(0x1d6bc0, 0x1d6c00u, 0x1d6c10u, 0x1d6c18u, 0x1d6c38u, 0x1d6c40u, 0x1
 // s1 the result of the two-pad case or &keyWasAlreadyDown[pad]. Frame 0x50, saved by hand as the original orders it.
 TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
 {
+    uint32_t padReady;
+    uint32_t keyWasAlreadyDown;
+    uint32_t alternateButtons;
+    uint32_t keyWasAlreadyDown2;
+    uint64_t savedRa;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, key = 16, s1 = 17, pad = 18, padOffset = 19, sp = 29, ra = 31
@@ -4074,9 +4097,10 @@ TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
     call.leave(v0, call.reg(padOffset) + call.reg(v0));
     as<InputGetInputFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.move(key, a0);
-    call.leave(v1, element<&GameBss::padReady>(call.reg(v0)));
+    padReady = element<&GameBss::padReady>(call.reg(v0));
+    call.leave(v1, padReady);
     call.leave(a0, 0);
-    if (call.reg64(v1) == 0)
+    if (wide(padReady) == 0)
         goto returnA0;
     call.leave(v0, sdata->padInputMode);
     if (static_cast<int64_t>(call.reg64(pad)) < 0)
@@ -4120,9 +4144,10 @@ onePad:
         call.leave(v0, sym::keyWasAlreadyDown.address);
     }
     call.leave(s1, call.reg(padOffset) + call.reg(v0));
-    call.leave(v1, element<&GameBss::keyWasAlreadyDown>(call.reg(s1)));
+    keyWasAlreadyDown = element<&GameBss::keyWasAlreadyDown>(call.reg(s1));
+    call.leave(v1, keyWasAlreadyDown);
     call.move(a0, key);
-    if (call.reg64(v1) != 0)
+    if (wide(keyWasAlreadyDown) != 0)
         goto buttons;
     call.move(a1, pad);
     if (call.callGuest(8, kInputGetShellAnalogInput, kShellAnalog)) return;
@@ -4136,9 +4161,10 @@ shellAnalog:
 remap:
     call.leave(v0, call.reg(v0) - 0x3e0);
     call.leave(v0, call.reg(padOffset) + call.reg(v0));
-    call.leave(v1, element<&GameBss::alternateButtons>(call.reg(v0)));
+    alternateButtons = element<&GameBss::alternateButtons>(call.reg(v0));
+    call.leave(v1, alternateButtons);
     call.leave(v0, 0x800);
-    if (call.reg64(v1) == 0)
+    if (wide(alternateButtons) == 0)
         goto buttons;
     {
         const bool c = call.reg64(key) == call.reg64(v0);
@@ -4329,9 +4355,10 @@ haveButtons:
             call.leave(v0, sym::keyWasAlreadyDown.address);
         }
         call.leave(v0, call.reg(padOffset) + call.reg(v0));
-        call.leave(v1, element<&GameBss::keyWasAlreadyDown>(call.reg(v0)));
+        keyWasAlreadyDown2 = element<&GameBss::keyWasAlreadyDown>(call.reg(v0));
+        call.leave(v1, keyWasAlreadyDown2);
         call.leave(a0, 0);
-        if (call.reg64(v1) != 0)
+        if (wide(keyWasAlreadyDown2) != 0)
             goto returnA0;
         call.leave(a0, 1);
         element<&GameBss::keyWasAlreadyDown>(call.reg(v0)) = 1u;
@@ -4350,13 +4377,14 @@ notPressed:
 returnA0:
     call.move(v0, a0);
 epilogue:
-    call.leave64(ra, as<InputGetInputFrame>(call.sp())->savedRa);
+    savedRa = as<InputGetInputFrame>(call.sp())->savedRa;
+    call.leave64(ra, savedRa);
     call.leave64(padOffset, as<InputGetInputFrame>(call.sp())->savedS3);
     call.leave64(pad, as<InputGetInputFrame>(call.sp())->savedS2);
     call.leave64(s1, as<InputGetInputFrame>(call.sp())->savedS1);
     call.leave64(key, as<InputGetInputFrame>(call.sp())->savedS0);
     {
-        const uint32_t target = call.reg(ra);
+        const uint32_t target = static_cast<uint32_t>(savedRa);
         call.leave(sp, call.sp() + 0x50);
         if (recursed && target != 0x1d87c4 && target != 0x1d87d8 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
         return;

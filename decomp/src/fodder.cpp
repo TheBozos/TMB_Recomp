@@ -1396,6 +1396,8 @@ TMB_WAITS(0x12b418);
 // s0 this.
 TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
 {
+    uint32_t playerIndex;
+    uint64_t lo;
     uint32_t v0Value2;
     enum
     {
@@ -1463,9 +1465,11 @@ afterVehicleInit:
         goto spread;
     }
 spread:
-    call.leave(v0, as<Vehicle>(self)->playerIndex);
-    call.leave64(v1, ctx->lo);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    playerIndex = as<Vehicle>(self)->playerIndex;
+    call.leave(v0, playerIndex);
+    lo = ctx->lo;
+    call.leave64(v1, lo);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, playerIndex, static_cast<uint32_t>(lo)));
     goto place;
 wrap:
     if (call.reg64(a1) == 0)
@@ -1502,6 +1506,24 @@ TMB_WAITS(0x12b380);
 // s0 this, s1 "changed this field", a1 whichSwitch_797.
 TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
 {
+    uint32_t rightBlinkTimer;
+    uint32_t leftBlinkTimer;
+    uint32_t leftBlinkTimer2;
+    uint32_t rightBlinkTimer2;
+    uint32_t headlightSwitch2;
+    uint32_t headlightSwitch3;
+    uint64_t flags478Byte1;
+    uint32_t lastChangeField_795;
+    uint32_t whichSwitch_797;
+    uint32_t whichChild_7968;
+    uint32_t leftSignalSwitch;
+    uint32_t whichChild_7969;
+    uint32_t headlightSwitch4;
+    uint32_t whichChild_79610;
+    uint32_t rightSignalSwitch2;
+    uint32_t whichChild_79611;
+    uint32_t rightBlinkTimer3;
+    uint32_t airborne2;
     uint32_t v0Value2;
     uint32_t v0Value4;
     uint32_t v0Value6;
@@ -1599,17 +1621,19 @@ afterInputGetInput1:
     call.leave(a0, 0x20);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
+        rightBlinkTimer = as<Vehicle>(self)->rightBlinkTimer;
+        call.leave(v0, rightBlinkTimer);
         call.move(a0, s0);
-        if (call.reg64(v0) != 0)
+        if (wide(rightBlinkTimer) != 0)
         {
             call.leave(a1, 0);
             if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
         }
     afterFodderRightTurnSignal1:
-        call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
+        leftBlinkTimer = as<Vehicle>(self)->leftBlinkTimer;
+        call.leave(v0, leftBlinkTimer);
         call.leave(a0, 0x2000);
-        if (call.reg64(v0) != 0)
+        if (wide(leftBlinkTimer) != 0)
             goto checkBrake;
         call.move(a0, s0);
         call.leave(a1, 1);
@@ -1628,17 +1652,19 @@ afterInputGetInput1:
         }
         else
         {
-            call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
+            leftBlinkTimer2 = as<Vehicle>(self)->leftBlinkTimer;
+            call.leave(v0, leftBlinkTimer2);
             call.move(a0, s0);
-            if (call.reg64(v0) != 0)
+            if (wide(leftBlinkTimer2) != 0)
             {
                 call.leave(a1, 0);
                 if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
             }
         afterFodderLeftTurnSignal2:
-            call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
+            rightBlinkTimer2 = as<Vehicle>(self)->rightBlinkTimer;
+            call.leave(v0, rightBlinkTimer2);
             call.leave(a0, 0x2000);
-            if (call.reg64(v0) != 0)
+            if (wide(rightBlinkTimer2) != 0)
                 goto checkBrake;
             call.move(a0, s0);
             call.leave(a1, 1);
@@ -1672,8 +1698,9 @@ afterInputGetInput4:
     call.leave(a0, 0x4000);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-        if (call.reg64(a0) == 0)
+        headlightSwitch2 = as<Vehicle>(self)->headlightSwitch;
+        call.leave(a0, headlightSwitch2);
+        if (wide(headlightSwitch2) == 0)
         {
             call.leave64(a0, 0 | 0x8000ull);
             goto checkCycle;
@@ -1691,8 +1718,9 @@ afterInputGetInput4:
         call.leave64(a0, 0 | 0x8000ull);
         if (call.reg64(v0) != 0)
         {
-            call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-            if (call.reg64(a0) == 0)
+            headlightSwitch3 = as<Vehicle>(self)->headlightSwitch;
+            call.leave(a0, headlightSwitch3);
+            if (wide(headlightSwitch3) == 0)
             {
                 call.leave64(a0, 0 | 0x8000ull);
                 goto checkCycle;
@@ -1710,25 +1738,28 @@ afterInputGetInput6:
     call.leave64(a0, 0 | 0x8000ull);
     if (call.reg64(v0) == 0)
         goto rearm;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->flags478Byte1)));
-    if (call.reg64(v0) == 0)
+    flags478Byte1 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->flags478Byte1));
+    call.leave64(v0, flags478Byte1);
+    if (flags478Byte1 == 0)
         goto rearm;
     call.leave(s1, 0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    call.leave(v1, sdata->lastChangeField_795);
+    lastChangeField_795 = sdata->lastChangeField_795;
+    call.leave(v1, lastChangeField_795);
     call.leave(a1, sdata->whichSwitch_797);
-    if (call.reg64(v1) == call.reg64(v0))
+    if (wide(lastChangeField_795) == call.reg64(v0))
         goto showSwitch;
     call.leave(s1, 1);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.leave(a1, sdata->whichSwitch_797);
+    whichSwitch_797 = sdata->whichSwitch_797;
+    call.leave(a1, whichSwitch_797);
     sdata->lastChangeField_795 = call.reg(v0);
-    if (call.reg64(a1) != 0)
+    if (wide(whichSwitch_797) != 0)
     {
         call.leave(v0, sdata->whichChild_796);
-        if (call.reg64(a1) == call.reg64(s1))
+        if (wide(whichSwitch_797) == call.reg64(s1))
             goto stepLeft;
         {
             const uint32_t hierswitch2 = as<Vehicle>(self)->rightSignalSwitch;
@@ -1788,15 +1819,17 @@ showSwitch:
     call.leave(v0, 1);
     if (call.reg64(a1) != 0)
         goto checkRightSwitch;
-    call.leave(v0, sdata->whichChild_796);
-    if (call.reg64(v0) != 0)
+    whichChild_7968 = sdata->whichChild_796;
+    call.leave(v0, whichChild_7968);
+    if (wide(whichChild_7968) != 0)
     {
         call.leave(a0, as<Vehicle>(self)->headlightSwitch);
     }
     else
     {
-        call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
-        if (call.reg64(a0) == 0)
+        leftSignalSwitch = as<Vehicle>(self)->leftSignalSwitch;
+        call.leave(a0, leftSignalSwitch);
+        if (wide(leftSignalSwitch) == 0)
         {
             call.leave(a0, as<Vehicle>(self)->headlightSwitch);
             goto showHeadlights;
@@ -1833,15 +1866,17 @@ checkRightSwitch:
         if (c)
             goto checkLeftSwitch;
     }
-    call.leave(v0, sdata->whichChild_796);
-    if (call.reg64(v0) != 0)
+    whichChild_7969 = sdata->whichChild_796;
+    call.leave(v0, whichChild_7969);
+    if (wide(whichChild_7969) != 0)
     {
         call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
     }
     else
     {
-        call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-        if (call.reg64(a0) == 0)
+        headlightSwitch4 = as<Vehicle>(self)->headlightSwitch;
+        call.leave(a0, headlightSwitch4);
+        if (wide(headlightSwitch4) == 0)
         {
             call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
             goto showRight;
@@ -1883,15 +1918,17 @@ checkLeftSwitch:
         call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
         goto blinkers;
     }
-    call.leave(v0, sdata->whichChild_796);
-    if (call.reg64(v0) != 0)
+    whichChild_79610 = sdata->whichChild_796;
+    call.leave(v0, whichChild_79610);
+    if (wide(whichChild_79610) != 0)
     {
         call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
     }
     else
     {
-        call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
-        if (call.reg64(a0) == 0)
+        rightSignalSwitch2 = as<Vehicle>(self)->rightSignalSwitch;
+        call.leave(a0, rightSignalSwitch2);
+        if (wide(rightSignalSwitch2) == 0)
         {
             call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
             goto showLeft;
@@ -1925,8 +1962,9 @@ afterHierSetSwitch8:
     }
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintLeft)) return;
 afterPrintLeft:
-    call.leave(v1, sdata->whichChild_796);
-    if (call.reg64(v1) != 0)
+    whichChild_79611 = sdata->whichChild_796;
+    call.leave(v1, whichChild_79611);
+    if (wide(whichChild_79611) != 0)
     {
         call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
         goto blinkers;
@@ -1953,8 +1991,9 @@ readBlinkers:
 blinkers:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
-        if (call.reg64(v0) == 0)
+        rightBlinkTimer3 = as<Vehicle>(self)->rightBlinkTimer;
+        call.leave(v0, rightBlinkTimer3);
+        if (wide(rightBlinkTimer3) == 0)
         {
             call.leave(v0, as<Vehicle>(self)->brakeLightTimer);
             goto brakes;
@@ -2003,9 +2042,10 @@ afterUpdateSteering:
     }
     if (wide(v0Value8) != 0)
         goto exit;
-    call.leave(v0, as<Vehicle>(self)->airborne);
+    airborne2 = as<Vehicle>(self)->airborne;
+    call.leave(v0, airborne2);
     call.leave64(s1, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
-    if (call.reg64(v0) != 0)
+    if (wide(airborne2) != 0)
         goto airborne;
     call.leave(v0, 1);
     as<Vehicle>(self)->padDriveByte3 = 0;

@@ -810,6 +810,7 @@ TMB_RESUMES(0x1c2a78, 0x1c2a90u, 0x1c2ad0u);
 // s2 the refused tries, s3 bytes + 0x7ff, s4 the bytes, s5 the start lsn.
 TMB_ROUTINE(0x1c2318, "fileReads__FPcPvUi", calls, none)
 {
+    uint64_t hi;
     uint32_t cdFileSize;
     uint32_t v0Value2;
     enum
@@ -955,8 +956,9 @@ readIssued:
         goto checkPrint;
     }
 checkPrint:
-    call.leave64(v1, ctx->hi);
-    if (call.reg64(v1) != 0)
+    hi = ctx->hi;
+    call.leave64(v1, hi);
+    if (hi != 0)
         goto tryDone;
 printRefused:
     {
@@ -1671,6 +1673,8 @@ TMB_WAITS(0x1c2c30);
 // s5/s4 its offset, s2 the child list, s0 the child slot.
 TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
 {
+    uint32_t address;
+    uint32_t enteredDirectory;
     uint64_t a0Value2;
     uint64_t a1Value5;
     uint32_t childCount;
@@ -1741,7 +1745,8 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
             call.leave64(a1, a1Value5);
             call.leave64(s3, s3Value);
             call.leave64(s4, s4Value5);
-            call.leave(s6, sym::cdFileSystemToc.address);
+            address = sym::cdFileSystemToc.address;
+            call.leave(s6, address);
             directoryEntry = call.reg(s6);
             call.leave64(s7, s7Value2);
             call.leave(fp, fpValue);
@@ -1910,9 +1915,9 @@ componentCompared:
         goto child;
     }
 tryRest:
-    call.leave(v0, as<FileCdSearchFileFrame>(call.sp())->enteredDirectory);
+    enteredDirectory = as<FileCdSearchFileFrame>(call.sp())->enteredDirectory;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(enteredDirectory) == 0;
         call.leave(v0, 0x490000);
         if (c)
             goto notFound;
@@ -2550,6 +2555,7 @@ TMB_PORT_ORIGINAL(0x1c2ba8);
 // s3 buffer, s0 the read done flag, s1 failed issues, s2 200, s5 1, s4/s6 the strings' 0x4f0000.
 TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
 {
+    uint64_t hi;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -2683,8 +2689,9 @@ notIssued:
         goto remainder;
     }
 remainder:
-    call.leave64(v0, ctx->hi);
-    if (call.reg64(v0) != 0)
+    hi = ctx->hi;
+    call.leave64(v0, hi);
+    if (hi != 0)
         goto retry;
 printNotIssued:
     call.leave(a0, call.reg(s4) + 0x2108); // kNotIssuedText (s4 is 0x4f0000)
@@ -2714,6 +2721,7 @@ TMB_WAITS(0x1c21d0);
 // Frame 0x80, saved by hand as the original orders it.
 TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
 {
+    uint64_t savedRa;
     uint32_t flags;
     enum
     {
@@ -2884,7 +2892,8 @@ nextEntry:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kEntryLoop)) { return; } goto entryLoop; }
 epilogue:
-    call.leave64(ra, as<FilePrintCdFilesFrame>(call.sp())->savedRa);
+    savedRa = as<FilePrintCdFilesFrame>(call.sp())->savedRa;
+    call.leave64(ra, savedRa);
     call.leave64(entries, as<FilePrintCdFilesFrame>(call.sp())->savedS6);
     call.leave64(next, as<FilePrintCdFilesFrame>(call.sp())->savedS5);
     call.leave64(dir, as<FilePrintCdFilesFrame>(call.sp())->savedS4);
@@ -2893,7 +2902,7 @@ epilogue:
     call.leave64(s1, as<FilePrintCdFilesFrame>(call.sp())->savedS1);
     call.leave64(s0, as<FilePrintCdFilesFrame>(call.sp())->savedS0);
     {
-        const uint32_t target = call.reg(ra);
+        const uint32_t target = static_cast<uint32_t>(savedRa);
         call.leave(sp, call.sp() + 0x80);
         if (recursed && target != 0x1c34f8 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
         return;

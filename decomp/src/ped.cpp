@@ -1785,6 +1785,8 @@ TMB_WAITS(0x152268);
 // s4 the corpse + 0xc0, f20 0 in the loop then 0.85.
 TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
 {
+    uint32_t testPointCount;
+    uint32_t restTicks2;
     uint32_t a0Value3;
     uint64_t v0Value6;
     uint32_t v0Value8;
@@ -1921,9 +1923,10 @@ tested:
     }
     if (call.callGuest(8, kMathfSetFVector, kPushCleared)) return;
 pushCleared:
-    call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
+    testPointCount = as<CorpseSlot>(corpseSlotSaved)->testPointCount;
+    call.leave(a0, testPointCount);
     call.leave(s5, frameSaved + 0x10);
-    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+    if (static_cast<int64_t>(wide(testPointCount)) <= 0)
         goto noHits;
     call.leave(s4, corpseSlotSaved + 0xc0);
     call.leave(fp, frameSaved + 0x20);
@@ -2158,10 +2161,10 @@ afterSpin:
     }
     else
     {
-        call.leave(v0, std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks));
+        restTicks2 = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks);
         {
-            const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-            call.leave(v0, call.reg(v0) - 0x1);
+            const bool c = static_cast<int64_t>(wide(restTicks2)) <= 0;
+            call.leave(v0, restTicks2 - 0x1);
             if (!c)
             {
                 as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
@@ -2316,6 +2319,10 @@ TMB_WAITS(0x152758);
 // f20 the strength; the push at sp, the position at sp+0x10.
 TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
 {
+    uint32_t game3;
+    uint32_t state;
+    uint64_t dead;
+    uint32_t mercyState;
     uint64_t a0Value4;
     uint64_t a0Value6;
     uint32_t corpseStrategy_s_corpsePool;
@@ -2432,10 +2439,11 @@ foundCar:
             goto noCar;
     }
     call.leave(v1, 0x2d00);
-    call.leave(a0, sdata->game);
+    game3 = sdata->game;
+    call.leave(a0, game3);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
     f[0] = 0;
-    call.leave(s1, call.reg(a0) + call.reg(v0));
+    call.leave(s1, game3 + call.reg(v0));
     car = call.reg(s1);
     f[20] = as<Vehicle>(car)->speed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
@@ -2493,21 +2501,24 @@ raised:
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;
     }
-    call.leave(a1, as<Vehicle>(car)->state);
+    state = as<Vehicle>(car)->state;
+    call.leave(a1, state);
     call.leave(v0, 1);
-    if (call.reg64(a1) != 1ull)
+    if (wide(state) != 1ull)
     {
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->dead)));
-    if (call.reg64(v0) != 0)
+    dead = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->dead));
+    call.leave64(v0, dead);
+    if (dead != 0)
     {
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;
     }
-    call.leave(v0, as<CorpseStrategy>(corpseStrategySaved)->mercyState);
-    if (call.reg64(v0) != 0)
+    mercyState = as<CorpseStrategy>(corpseStrategySaved)->mercyState;
+    call.leave(v0, mercyState);
+    if (wide(mercyState) != 0)
     {
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;

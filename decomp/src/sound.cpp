@@ -754,6 +754,7 @@ TMB_WAITS(0x1734b8);
 // void VehicleSound::stopFodderEngine(void): terminateLoop(&this->+0x44) unless that handle is 0 or -1. v0 left -1.
 TMB_ROUTINE(0x16f878, "stopFodderEngine__12VehicleSound", calls, none)
 {
+    uint32_t soundEngineLoop;
     const uint32_t vehicleSound = call.arg(0);
     enum
     {
@@ -761,8 +762,9 @@ TMB_ROUTINE(0x16f878, "stopFodderEngine__12VehicleSound", calls, none)
     };
     const uint32_t self = vehicleSound;
     call.leave(v0, 0xffffffffu);
-    call.leave(v1, as<VehicleSound>(self)->soundEngineLoop);
-    if (call.reg(v1) == 0xffffffffu || call.reg(v1) == 0)
+    soundEngineLoop = as<VehicleSound>(self)->soundEngineLoop;
+    call.leave(v1, soundEngineLoop);
+    if (soundEngineLoop == 0xffffffffu || soundEngineLoop == 0)
         return;
     call.leave(a0, self + 0x44);
     call.jumpGuest(soundI_kTerminateLoop);
@@ -2982,6 +2984,7 @@ TMB_WAITS(0x17dd68);
 // snd_PlaySoundVolPanPMPB_A(gGeneralBank[1], 0x17, 0x400, calcCheapDualMonoMixPan(v->+0x20b4), 0, 0) (jumped to).
 TMB_ROUTINE(0x17d050, "triggerSkillReticleSound__13LauncherSoundP7Vehicle", calls, none)
 {
+    uint32_t state;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, ra = 31
@@ -2992,8 +2995,9 @@ TMB_ROUTINE(0x17d050, "triggerSkillReticleSound__13LauncherSoundP7Vehicle", call
         call.open64(0x10, {{ra, 0}});
         call.leave(v1, 2);
         const uint32_t vehicle = call.reg(a1);
-        call.leave(v0, as<Vehicle>(vehicle)->state);
-        if (call.reg64(v0) == 2ull)
+        state = as<Vehicle>(vehicle)->state;
+        call.leave(v0, state);
+        if (wide(state) == 2ull)
             return call.close64(0x10, {{ra, 0}});
         call.leave(a0, as<Vehicle>(vehicle)->playerIndex);
         if (call.callGuest(8, soundK_kCheapPan, kPanned))
@@ -8144,6 +8148,7 @@ TMB_WAITS(0x185ae8);
 // (soundStopSound(this)).
 TMB_ROUTINE(0x179428, "updateTimedFireSound__14TimedFireSound", calls, none)
 {
+    uint32_t startStamp;
     using namespace draj_reg;
     constexpr uint32_t kCounted = 0x179444, kMixed = 0x179478, kOutStopped = 0x179544;
     constexpr draj_LoopUpdate kLoop{0, sym::gGeneralBank, 0x48, 5, 0x1794c0, 0x1794f0, 0x179518};
@@ -8167,10 +8172,11 @@ TMB_ROUTINE(0x179428, "updateTimedFireSound__14TimedFireSound", calls, none)
     }
     const uint32_t self = call.reg(s0);
     // type: self TimedFireSound
-    call.leave(v1, as<TimedFireSound>(self)->startStamp);
+    startStamp = as<TimedFireSound>(self)->startStamp;
+    call.leave(v1, startStamp);
     const uint32_t burning = as<TimedFireSound>(self)->burning;
     call.leave(a0, burning);
-    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.leave(v0, call.reg(v0) - startStamp);
     bool on = burning != 0;
     if (on)
     {
@@ -8210,6 +8216,7 @@ TMB_WAITS(0x179428);
 // k - t * k, else volume t * 1024 and bend t * k (k the floats at 0x4f8f10 and 0x4f8f14), each truncated.
 TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
 {
+    uint32_t soundCloakStamp;
     using namespace draj_reg;
     constexpr uint32_t kNinety = 0x4e8ab0;           // 90.0 (a double)
     constexpr uint32_t kCloakBend = 0x4f8f10, kUncloakBend = 0x4f8f14;
@@ -8230,10 +8237,11 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
     {
         const uint32_t vehicle = as<VehicleSound>(self)->soundVehicle;
         call.leave(a1, vehicle);
-        call.leave(v1, as<VehicleSound>(self)->soundCloakStamp);
+        soundCloakStamp = as<VehicleSound>(self)->soundCloakStamp;
+        call.leave(v1, soundCloakStamp);
         const uint32_t local = as<Vehicle>(vehicle)->hasCamera;
         call.leave(a0, local);
-        call.leave(s0, call.reg(v0) - call.reg(v1));
+        call.leave(s0, call.reg(v0) - soundCloakStamp);
         if (local == 0)
         {
             const uint32_t human = as<Vehicle>(vehicle)->state;
@@ -8781,6 +8789,11 @@ TMB_WAITS(0x186190);
 // (neither 0 nor -1) is stopped (soundStopSound(this)). s0 this.
 TMB_ROUTINE(0x179148, "updateTransformerSound__16TransformerSound", calls, none)
 {
+    uint32_t volume2;
+    uint32_t loopHandle3;
+    uint64_t savedS0;
+    uint64_t savedS02;
+    uint64_t savedS03;
     uint32_t loopHandle;
     uint32_t transformerOn;
     uint64_t v0Value3;
@@ -8850,16 +8863,18 @@ TMB_ROUTINE(0x179148, "updateTransformerSound__16TransformerSound", calls, none)
         call.leave(t1, 0);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
     afterCalcDualMonoMixVolPan:
-        call.leave(a2, as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->volume);
-        if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+        volume2 = as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->volume;
+        call.leave(a2, volume2);
+        if (static_cast<int64_t>(wide(volume2)) <= 0)
         {
             call.leave(v1, as<TransformerSound>(self)->loopHandle);
         }
         else
         {
-            call.leave(a0, as<TransformerSound>(self)->loopHandle);
+            loopHandle3 = as<TransformerSound>(self)->loopHandle;
+            call.leave(a0, loopHandle3);
             call.leave(t2, 0x180000);
-            if (call.reg64(a0) == 0)
+            if (wide(loopHandle3) == 0)
             {
                 {
                     const uint64_t loopHandle2 = 0xffffffffffff0000ull | 0xffffull;
@@ -8911,7 +8926,8 @@ TMB_ROUTINE(0x179148, "updateTransformerSound__16TransformerSound", calls, none)
             goto restore;
         if (call.reg64(v1) == 0)
         {
-            call.leave64(s0, as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->savedS0);
+            savedS0 = as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->savedS0;
+            call.leave64(s0, savedS0);
             self = call.reg(s0);
             goto restored;
         }
@@ -8935,7 +8951,8 @@ TMB_ROUTINE(0x179148, "updateTransformerSound__16TransformerSound", calls, none)
         {
             if (wide(loopHandle) == 0)
             {
-                call.leave64(s0, as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->savedS0);
+                savedS02 = as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->savedS0;
+                call.leave64(s0, savedS02);
                 self = call.reg(s0);
                 goto restored;
             }
@@ -8946,7 +8963,8 @@ TMB_ROUTINE(0x179148, "updateTransformerSound__16TransformerSound", calls, none)
         }
     }
 restore:
-    call.leave64(s0, as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->savedS0);
+    savedS03 = as<TransformerSoundUpdateTransformerSoundFrame>(call.sp())->savedS0;
+    call.leave64(s0, savedS03);
     self = call.reg(s0);
 restored:
     call.leave(sp, call.sp() + 0x40);
@@ -8962,6 +8980,8 @@ TMB_WAITS(0x179148);
 // volume 0x400), set by the tail jump snd_SetSoundParams(+0x7a8, 1, volume, 0, 0, 0). s0 this.
 TMB_ROUTINE(0x182bf0, "fadeBattleMusicIn__19AmbientSoundManager", calls, none)
 {
+    uint32_t rhythmTrackHandle;
+    uint32_t battleFadingIn;
     uint32_t v1Value4;
     uint64_t a0Value;
     uint32_t ambientTrackHandle;
@@ -9008,9 +9028,10 @@ TMB_ROUTINE(0x182bf0, "fadeBattleMusicIn__19AmbientSoundManager", calls, none)
     }
     else
     {
-        call.leave(v0, fieldAt<&AmbientSoundManager::rhythmTrackHandle>(static_cast<uint32_t>(a0Value) + 0x7a4));
+        rhythmTrackHandle = fieldAt<&AmbientSoundManager::rhythmTrackHandle>(static_cast<uint32_t>(a0Value) + 0x7a4);
+        call.leave(v0, rhythmTrackHandle);
         call.leave64(ra, as<AmbientSoundManagerFadeBattleMusicInFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (wide(rhythmTrackHandle) != 0)
             goto restore;
         call.leave(a0, fieldAt<&AmbientSoundManager::battleTrackHandle>(self + 0x7a8));
     }
@@ -9062,9 +9083,10 @@ TMB_ROUTINE(0x182bf0, "fadeBattleMusicIn__19AmbientSoundManager", calls, none)
     call.leave(a1, call.reg(a1) + 0x69d0);
     if (call.callGuest(8, kSndSoundIsStillPlayingCB, kAfterSndSoundIsStillPlayingCB)) return;
 afterSndSoundIsStillPlayingCB:
-    call.leave(v0, fieldAt<&AmbientSoundManager::battleFadingIn>(self + 0x7d0));
+    battleFadingIn = fieldAt<&AmbientSoundManager::battleFadingIn>(self + 0x7d0);
+    call.leave(v0, battleFadingIn);
     call.leave64(ra, as<AmbientSoundManagerFadeBattleMusicInFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (wide(battleFadingIn) == 0)
         goto restore;
      if (call.callGuest(8, kTimerGetFieldCount, kNow)) return;
 now:
@@ -9463,6 +9485,7 @@ TMB_WAITS(0x180558);
 // gLevelBank sound 3; other kinds nothing. s0 this, s1 where, s2 what.
 TMB_ROUTINE(0x186688, "playRigidDebrisSound__16RigidDebrisSoundP8_fvectorP12Destructible", calls, none)
 {
+    uint32_t volume;
     uint32_t v1Value;
     enum
     {
@@ -9539,9 +9562,10 @@ stamped:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(a2, as<RigidDebrisSoundPlayRigidDebrisSoundFrame>(call.sp())->volume);
+    volume = as<RigidDebrisSoundPlayRigidDebrisSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume);
     call.leave(a0, 0x1a91);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume)) <= 0)
         goto played3;
     {
         const uint32_t hierhead2 = as<Destructible>(call.reg(s2))->node;
@@ -9626,6 +9650,8 @@ TMB_WAITS(0x186688);
 // soundPlayCB(handle). Other elevators nothing. s0 this.
 TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
 {
+    uint32_t elevator0Loop2;
+    uint32_t elevator1Loop2;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, sp = 29, ra = 31
@@ -9683,9 +9709,10 @@ TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
         call.leave(t1, 0);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
     firstMixed:
-        call.leave(v0, as<ElevatorSound>(self)->elevator0Loop);
+        elevator0Loop2 = as<ElevatorSound>(self)->elevator0Loop;
+        call.leave(v0, elevator0Loop2);
         call.leave64(ra, as<ElevatorSoundStartElevatorSoundFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (wide(elevator0Loop2) != 0)
             goto restore;
         {
             const uint64_t elevator0Loop = 0xffffffffffff0000ull | 0xffffull;
@@ -9734,9 +9761,10 @@ TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
             call.leave(t1, 0);
             if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondMixed)) return;
         secondMixed:
-            call.leave(v0, as<ElevatorSound>(self)->elevator1Loop);
+            elevator1Loop2 = as<ElevatorSound>(self)->elevator1Loop;
+            call.leave(v0, elevator1Loop2);
             call.leave64(ra, as<ElevatorSoundStartElevatorSoundFrame>(call.sp())->savedRa);
-            if (call.reg64(v0) != 0)
+            if (wide(elevator1Loop2) != 0)
                 goto restore;
             {
                 const uint64_t elevator1Loop = 0xffffffffffff0000ull | 0xffffull;
@@ -9775,6 +9803,10 @@ TMB_WAITS(0x17ddc8);
 // the second a tail jump) unless their +0x40 is already 4. s0 this, then 4.
 TMB_ROUTINE(0x16fe90, "stopVehicleSounds__12VehicleSound", calls, none)
 {
+    uint32_t soundVehicle;
+    uint32_t state2;
+    uint32_t playerIndex;
+    uint32_t game;
     uint32_t state;
     uint32_t v1Value2;
     enum
@@ -9856,15 +9888,17 @@ ended5c:
     call.leave(a0, self + 0x6c);
     if (call.callGuest(8, kTerminateLoop, kEnded6c)) return;
 ended6c:
-    call.leave(a0, as<VehicleSound>(self)->soundVehicle);
+    soundVehicle = as<VehicleSound>(self)->soundVehicle;
+    call.leave(a0, soundVehicle);
     // type: a0 Vehicle
     call.leave(v0, 1);
-    if (call.reg64(a0) != 0)
+    if (wide(soundVehicle) != 0)
     {
-        call.leave(v1, as<Vehicle>(call.reg(a0))->state);
-        if (call.reg64(v1) != 1ull)
+        state2 = as<Vehicle>(soundVehicle)->state;
+        call.leave(v1, state2);
+        if (wide(state2) != 1ull)
         {
-            call.leave(v1, as<Vehicle>(call.reg(a0))->vehicleKind);
+            call.leave(v1, as<Vehicle>(soundVehicle)->vehicleKind);
             goto kindRead;
         }
         f[1] = as<Vehicle>(call.reg(a0))->health;
@@ -9873,14 +9907,16 @@ ended6c:
         call.leave(a1, 0xa00);
         if (!bozo::fcond(ctx))
             goto kind;
-        call.leave(v1, as<Vehicle>(call.reg(a0))->playerIndex);
+        playerIndex = as<Vehicle>(call.reg(a0))->playerIndex;
+        call.leave(v1, playerIndex);
         call.leave(v0, 0x1a0000);
-        call.leave(a0, sdata->game);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1)));
+        game = sdata->game;
+        call.leave(a0, game);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, playerIndex, call.reg(a1)));
         {
             const uint64_t v0Value = 0x1a0000ull | 0xbe50ull;
             const uint32_t v1Value = call.reg(v1) + static_cast<uint32_t>(v0Value);
-            const uint32_t a0Value3 = call.reg(a0) + v1Value;
+            const uint32_t a0Value3 = game + v1Value;
             const uint32_t a0Value4 = a0Value3 + 0x7e4;
             call.leave64(v0, v0Value);
             call.leave(v1, v1Value);
@@ -9960,6 +9996,9 @@ TMB_WAITS(0x16fe90);
 // snd_PlaySoundVolPanPMPBA). s2 this, s0 car, s1 charge.
 TMB_ROUTINE(0x17ce68, "updateChargerSpecialOverchargeSound__13LauncherSoundP7Vehiclei", calls, none)
 {
+    uint32_t hasCamera;
+    uint32_t state;
+    uint32_t overchargeLoop2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -10035,14 +10074,16 @@ afterDpmul:
     call.move(a0, v0);
     if (call.callGuest(8, kDptoli, kAfterDptoli)) return;
 afterDptoli:
-    call.leave(v1, as<Vehicle>(vehicle)->hasCamera);
+    hasCamera = as<Vehicle>(vehicle)->hasCamera;
+    call.leave(v1, hasCamera);
     call.move(a1, v0);
-    if (call.reg64(v1) == 0)
+    if (wide(hasCamera) == 0)
     {
-        call.leave(v1, as<Vehicle>(vehicle)->state);
+        state = as<Vehicle>(vehicle)->state;
+        call.leave(v1, state);
         call.leave(v0, 1);
         call.leave64(ra, as<LauncherSoundUpdateChargerSpecialOverchargeSoundFrame>(call.sp())->savedRa);
-        if (call.reg64(v1) != 1ull)
+        if (wide(state) != 1ull)
             goto restore;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 32767);
@@ -10066,9 +10107,10 @@ afterSndSetSoundParamsA:
     if (call.callGuest(8, kCalcCheapDualMonoMixPan, kStartPanned)) return;
 startPanned:
     call.move(a3, v0);
-    call.leave(v0, as<LauncherSound>(self)->overchargeLoop);
+    overchargeLoop2 = as<LauncherSound>(self)->overchargeLoop;
+    call.leave(v0, overchargeLoop2);
     call.leave64(ra, as<LauncherSoundUpdateChargerSpecialOverchargeSoundFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (wide(overchargeLoop2) != 0)
         goto restore;
     {
         {
@@ -10152,6 +10194,8 @@ TMB_WAITS(0x17ce68);
 // handle, s2 the position, s3 the fan, s1 -1, s4/s5 the pan and volume slots, s6 the callback's base.
 TMB_ROUTINE(0x17a550, "updateFanSound__15RooftopFanSound", calls, none)
 {
+    uint32_t volume2;
+    uint32_t fanLoop;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -10223,16 +10267,18 @@ fan:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(a2, as<RooftopFanSoundUpdateFanSoundFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume2 = as<RooftopFanSoundUpdateFanSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
     {
         call.leave(v0, element<&RooftopFanSound::fanLoop>(handle));
     }
     else
     {
-        call.leave(a0, element<&RooftopFanSound::fanLoop>(handle));
+        fanLoop = element<&RooftopFanSound::fanLoop>(handle);
+        call.leave(a0, fanLoop);
         call.leave(a1, 5);
-        if (call.reg64(a0) == 0)
+        if (wide(fanLoop) == 0)
         {
             element<&RooftopFanSound::fanLoop>(handle) = call.reg(s1);
             call.leave(a0, sdata->gLevelBank);
@@ -10298,6 +10344,7 @@ TMB_WAITS(0x17a550);
 // s2 volume, s3 pan, s0 the bank.
 TMB_ROUTINE(0x16ffd8, "playVehicleSkid__12VehicleSoundPUiii", calls, none)
 {
+    uint32_t axleStance;
     uint32_t vehicle;
     uint32_t v0Value2;
     uint32_t vehicleKind;
@@ -10345,10 +10392,11 @@ TMB_ROUTINE(0x16ffd8, "playVehicleSkid__12VehicleSoundPUiii", calls, none)
     }
     if (wide(vehicleKind) == 0x160ull)
     {
-        call.leave(v1, as<Vehicle>(vehicle)->axleStance);
+        axleStance = as<Vehicle>(vehicle)->axleStance;
+        call.leave(v1, axleStance);
         call.leave(v0, 2);
         call.leave64(ra, as<VehicleSoundPlayVehicleSkidFrame>(call.sp())->savedRa);
-        if (call.reg64(v1) == 2ull)
+        if (wide(axleStance) == 2ull)
             goto restore;
     }
     {
@@ -10484,6 +10532,7 @@ TMB_WAITS(0x16ffd8);
 // s2 this, s1 -1, s0 the callback.
 TMB_ROUTINE(0x170e28, "triggerAxleShockWaveSound__13LauncherSoundP8_fvector", calls, none)
 {
+    uint32_t shockwaveA02;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -10526,8 +10575,9 @@ TMB_ROUTINE(0x170e28, "triggerAxleShockWaveSound__13LauncherSoundP8_fvector", ca
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
 afterCalcDualMonoMixVolPan:
-    call.leave(v0, as<LauncherSound>(self)->shockwaveA0);
-    if (call.reg64(v0) != 0)
+    shockwaveA02 = as<LauncherSound>(self)->shockwaveA0;
+    call.leave(v0, shockwaveA02);
+    if (wide(shockwaveA02) != 0)
     {
         call.leave(v0, as<LauncherSound>(self)->shockwaveB0);
     }
@@ -10648,6 +10698,7 @@ TMB_WAITS(0x170e28);
 // (soundStopSound). Silent: a playing handle ends (terminateLoop(this)). s0 this, s1 the frame.
 TMB_ROUTINE(0x173190, "updateWreckingBallSound__17WreckingBallSound", calls, none)
 {
+    uint32_t volume2;
     uint32_t loopHandle;
     uint64_t v0Value2;
     uint64_t v0Value3;
@@ -10713,9 +10764,10 @@ afterAnimationGetCurrentFrame:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
 afterCalcDualMonoMixVolPan:
-    call.leave(a2, as<WreckingBallSoundUpdateWreckingBallSoundFrame>(call.sp())->volume);
+    volume2 = as<WreckingBallSoundUpdateWreckingBallSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
     call.leave(v0, 2);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
         goto silent;
     {
         const bool c = call.reg64(s1) == call.reg64(v0);
@@ -10823,6 +10875,9 @@ TMB_WAITS(0x173190);
 // (snd_SetSoundParams, param 5). Otherwise a playing handle (neither 0 nor -1) is stopped (soundStopSound). s0 this.
 TMB_ROUTINE(0x1728f8, "updateHouseSound__10HouseSound", calls, none)
 {
+    uint32_t volume2;
+    uint32_t active;
+    uint32_t handle3;
     uint32_t handle;
     uint32_t level;
     uint64_t v0Value3;
@@ -10909,16 +10964,19 @@ mix:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
 afterCalcDualMonoMixVolPan:
-    call.leave(a2, as<HouseSoundUpdateHouseSoundFrame>(call.sp())->volume);
+    volume2 = as<HouseSoundUpdateHouseSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
     call.leave(v0, 1);
-    if (static_cast<int64_t>(call.reg64(a2)) > 0)
+    if (static_cast<int64_t>(wide(volume2)) > 0)
     {
-        call.leave(v1, as<HouseSound>(call.reg(s0))->active);
-        if (call.reg64(v1) != 1ull)
+        active = as<HouseSound>(call.reg(s0))->active;
+        call.leave(v1, active);
+        if (wide(active) != 1ull)
             goto silent;
-        call.leave(a0, as<HouseSound>(call.reg(s0))->handle);
+        handle3 = as<HouseSound>(call.reg(s0))->handle;
+        call.leave(a0, handle3);
         call.leave(t2, 0x180000);
-        if (call.reg64(a0) == 0)
+        if (wide(handle3) == 0)
         {
             {
                 const uint64_t handle2 = 0xffffffffffff0000ull | 0xffffull;
@@ -10998,6 +11056,7 @@ TMB_WAITS(0x1728f8);
 // Silent: a playing handle ends. s0 this, s1 the frame.
 TMB_ROUTINE(0x1732f8, "updateDeath4Elevator__11Death4Sound", calls, none)
 {
+    uint32_t volume2;
     uint64_t v0Value3;
     uint64_t v0Value4;
     enum
@@ -11060,8 +11119,9 @@ afterAnimationGetCurrentFrame:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
 afterCalcDualMonoMixVolPan:
-    call.leave(a2, as<Death4SoundUpdateDeath4ElevatorFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume2 = as<Death4SoundUpdateDeath4ElevatorFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
     {
         call.leave(v1, as<Death4Sound>(self)->loopHandle);
         goto silent;
@@ -11374,6 +11434,8 @@ TMB_WAITS(0x170cb0);
 // updateStreamingSound(stream). s2 this, s1 stream, s0 the slot.
 TMB_ROUTINE(0x1819c8, "updateStream__19AmbientSoundManagerP14StreamingSound", calls, none)
 {
+    uint32_t state2;
+    uint32_t state3;
     uint32_t a0Value2;
     uint32_t state;
     enum
@@ -11494,9 +11556,10 @@ slotCheck:
     }
     if (wide(a0Value2) == 0)
         goto restoreS1;
-    call.leave(v0, as<StreamingSound>(call.reg(a1))->state);
+    state2 = as<StreamingSound>(call.reg(a1))->state;
+    call.leave(v0, state2);
     call.leave64(s1, as<AmbientSoundManagerUpdateStreamFrame>(call.sp())->savedS1);
-    if (call.reg64(v0) == 0)
+    if (wide(state2) == 0)
         goto restoreS0;
     call.move(a0, a1);
     call.leave64(ra, as<AmbientSoundManagerUpdateStreamFrame>(call.sp())->savedRa);
@@ -11513,10 +11576,11 @@ notWaiting:
         call.move(a0, s1);
         if (call.callGuest(8, kUpdateStreamingSound, kStopUpdated)) return;
     stopUpdated:
-        call.leave(v1, as<StreamingSound>(call.reg(s1))->state);
+        state3 = as<StreamingSound>(call.reg(s1))->state;
+        call.leave(v1, state3);
         call.leave(v0, 4);
         call.leave64(ra, as<AmbientSoundManagerUpdateStreamFrame>(call.sp())->savedRa);
-        if (call.reg64(v1) != 4ull)
+        if (wide(state3) != 4ull)
             goto restore;
         {
             const uint32_t voiceSlot = as<StreamingSound>(call.reg(s1))->voiceSlot;
@@ -11748,6 +11812,9 @@ TMB_WAITS(0x16ac80);
 // mathfRand(0, 0x7fff). s1 car, s0 muzzle, then the speed as a double / the bank base.
 TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", calls, none)
 {
+    uint32_t machineGunOverheated;
+    uint32_t weaponAmmo;
+    uint32_t hasCamera;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -11810,9 +11877,10 @@ TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", call
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
 afterCalcDualMonoMixVolPan:
-    call.leave(v1, as<Vehicle>(call.reg(s1))->machineGunOverheated);
+    machineGunOverheated = as<Vehicle>(call.reg(s1))->machineGunOverheated;
+    call.leave(v1, machineGunOverheated);
     call.leave(v0, 1);
-    if (call.reg64(v1) == 1ull)
+    if (wide(machineGunOverheated) == 1ull)
     {
         call.leave(v0, 0x480000);
         if (call.reg64(s0) != 0)
@@ -11832,9 +11900,10 @@ kindZero:
     call.leave64(ra, as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s1))->weaponAmmo[0]);
+        weaponAmmo = as<Vehicle>(call.reg(s1))->weaponAmmo[0];
+        call.leave(v0, weaponAmmo);
         call.leave(s2, 0x480000);
-        if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        if (static_cast<int64_t>(wide(weaponAmmo)) > 0)
         {
             {
                 const uint32_t pan = as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->pan;
@@ -11896,9 +11965,10 @@ kindZero:
         call.leave64(ra, as<LauncherSoundActivateMachineGunSoundFrame>(call.sp())->savedRa);
         if (static_cast<int64_t>(call.reg64(v0)) < 0)
         {
-            call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
+            hasCamera = as<Vehicle>(call.reg(s1))->hasCamera;
+            call.leave(v0, hasCamera);
             call.leave(a0, 0);
-            if (call.reg64(v0) == 0)
+            if (wide(hasCamera) == 0)
                 goto restore;
             call.leave(a1, 1);
             if (call.callGuest(8, kMathfRand, kSoundRolled)) return;
@@ -11940,6 +12010,7 @@ TMB_WAITS(0x17b968);
 // +0xc = mathfRand(120, 240), +0xd0 = mathfRand(8, 25). s0 this, s1 car.
 TMB_ROUTINE(0x16a868, "initVehicleSound__12VehicleSoundP7Vehicle", calls, none)
 {
+    uint32_t vehicleKind;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -12017,10 +12088,11 @@ afterInitCrossFadeLevels:
     as<VehicleSound>(self)->soundPitchWobbling = 0;
     as<VehicleSound>(self)->soundPitch = 0;
     as<VehicleSound>(self)->soundAirFudge = 0;
-    call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
+    vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
+    call.leave(v0, vehicleKind);
     as<VehicleSound>(self)->soundBoost = 0;
     as<VehicleSound>(self)->soundRpmFudge = 0;
-    if (call.reg64(v0) == 0xe0ull)
+    if (wide(vehicleKind) == 0xe0ull)
     {
         call.leave(a2, as<Vehicle>(vehicle)->carId);
         call.leave(a0, self + 0x120);
@@ -12582,6 +12654,7 @@ TMB_WAITS(0x16dc88);
 // litodp, dpcmp). s1 this, s0 touching, s2 volume, s3 pan.
 TMB_ROUTINE(0x172518, "updatePrisonFence__12VehicleSoundiii", calls, none)
 {
+    uint32_t soundFenceLoop3;
     uint32_t level;
     uint32_t soundFenceLoop;
     uint64_t v0Value3;
@@ -12629,9 +12702,10 @@ now:
     {
          if (call.callGuest(8, kTimerGetFieldCount, kTouched)) return;
     touched:
-        call.leave(a0, as<VehicleSound>(self)->soundFenceLoop);
+        soundFenceLoop3 = as<VehicleSound>(self)->soundFenceLoop;
+        call.leave(a0, soundFenceLoop3);
         as<VehicleSound>(self)->soundFenceStamp = call.reg(v0);
-        if (call.reg64(a0) == 0)
+        if (wide(soundFenceLoop3) == 0)
         {
             {
                 const uint32_t shell = sdata->shell;
@@ -12997,6 +13071,9 @@ TMB_WAITS(0x17d988);
 // (soundStopSound(this)). s0 this, s1 where.
 TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", calls, none)
 {
+    uint32_t volume3;
+    uint32_t chargeLoop4;
+    uint32_t humLoop3;
     uint32_t chargeLoop2;
     uint32_t humLoop;
     uint64_t v0Value;
@@ -13077,16 +13154,18 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
         call.leave(t1, 0);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
     afterCalcDualMonoMixVolPan:
-        call.leave(a2, as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->volume);
-        if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+        volume3 = as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->volume;
+        call.leave(a2, volume3);
+        if (static_cast<int64_t>(wide(volume3)) <= 0)
         {
             call.leave(v1, as<HealthStandSound>(self)->chargeLoop);
         }
         else
         {
-            call.leave(v0, as<HealthStandSound>(self)->chargeLoop);
+            chargeLoop4 = as<HealthStandSound>(self)->chargeLoop;
+            call.leave(v0, chargeLoop4);
             call.leave(v1, 0x480000);
-            if (call.reg64(v0) == 0)
+            if (wide(chargeLoop4) == 0)
             {
                 {
                     const uint32_t pan = as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->pan;
@@ -13140,9 +13219,10 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
                 if (call.callGuest(8, kSndSetSoundParamsA, kPitched)) return;
             }
         pitched:
-            call.leave(a0, as<HealthStandSound>(self)->humLoop);
+            humLoop3 = as<HealthStandSound>(self)->humLoop;
+            call.leave(a0, humLoop3);
             call.leave(v1, 0x480000);
-            if (call.reg64(a0) == 0)
+            if (wide(humLoop3) == 0)
             {
                 {
                     const uint32_t pan3 = as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->pan;
@@ -13242,6 +13322,9 @@ TMB_WAITS(0x185da8);
 // words, t4 game.
 TMB_ROUTINE(0x178f40, "updateBlimpSound__10BlimpSoundP8_fvectori", calls, none)
 {
+    uint32_t volume;
+    uint32_t loopHandle2;
+    uint32_t game2;
     uint32_t gCurrentId12;
     uint32_t level;
     uint64_t v0Value11;
@@ -13408,21 +13491,24 @@ mix:
         call.leave64(t0, call.reg64(fp) | 0x4ull);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
     mixed:
-        call.leave(a2, as<BlimpSoundUpdateBlimpSoundFrame>(frame)->volume);
-        if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+        volume = as<BlimpSoundUpdateBlimpSoundFrame>(frame)->volume;
+        call.leave(a2, volume);
+        if (static_cast<int64_t>(wide(volume)) <= 0)
         {
             call.leave(v1, as<BlimpSound>(self)->loopHandle);
         }
         else
         {
-            call.leave(a0, as<BlimpSound>(self)->loopHandle);
-            call.leave(v1, sdata->game);
-            if (call.reg64(a0) == 0)
+            loopHandle2 = as<BlimpSound>(self)->loopHandle;
+            call.leave(a0, loopHandle2);
+            game2 = sdata->game;
+            call.leave(v1, game2);
+            if (wide(loopHandle2) == 0)
             {
                 {
                     const uint64_t loopHandle = 0xffffffffffff0000ull | 0xffffull;
                     as<BlimpSound>(self)->loopHandle = static_cast<uint32_t>(loopHandle);
-                    const uint32_t v1Value4 = call.reg(v1) + 0x1b0000u;
+                    const uint32_t v1Value4 = game2 + 0x1b0000u;
                     // type: v1Value4 TheGame 0x1b0000
                     level = fieldAt<&TheGame::level>(v1Value4 + 0x3db0);
                     call.leave(v0, level);
@@ -13505,6 +13591,14 @@ TMB_WAITS(0x178f40);
 // cars 0x20..0x1e0 (in steps of 0x20); any other car nothing (a tree of compares). a0 this, a1 car, a2 where.
 TMB_ROUTINE(0x1840f8, "updateScream__19AmbientSoundManageriP8_fvector", leaf, none)
 {
+    uint64_t zw8;
+    uint64_t zw9;
+    uint64_t zw10;
+    uint64_t zw11;
+    uint64_t zw12;
+    uint64_t zw13;
+    uint64_t zw14;
+    uint64_t zw15;
     const uint32_t fvector = call.arg(2);
     enum
     {
@@ -13655,8 +13749,9 @@ above180:
     return;
 car20:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x50).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x50).positionZW = call.reg64(v1);
+    zw8 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw8);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x50).positionZW = zw8;
     return;
 car40:
     {
@@ -13670,8 +13765,9 @@ car40:
     return;
 car60:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0xf0).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0xf0).positionZW = call.reg64(v1);
+    zw9 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw9);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0xf0).positionZW = zw9;
     return;
 car80:
     {
@@ -13685,8 +13781,9 @@ car80:
     return;
 carA0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x190).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x190).positionZW = call.reg64(v1);
+    zw10 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw10);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x190).positionZW = zw10;
     return;
 carC0:
     {
@@ -13700,8 +13797,9 @@ carC0:
     return;
 carE0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x230).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x230).positionZW = call.reg64(v1);
+    zw11 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw11);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x230).positionZW = zw11;
     return;
 car100:
     {
@@ -13715,8 +13813,9 @@ car100:
     return;
 car120:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x2d0).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x2d0).positionZW = call.reg64(v1);
+    zw12 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw12);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x2d0).positionZW = zw12;
     return;
 car140:
     {
@@ -13730,8 +13829,9 @@ car140:
     return;
 car160:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x370).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x370).positionZW = call.reg64(v1);
+    zw13 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw13);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x370).positionZW = zw13;
     return;
 car180:
     {
@@ -13745,8 +13845,9 @@ car180:
     return;
 car1a0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x410).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x410).positionZW = call.reg64(v1);
+    zw14 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw14);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x410).positionZW = zw14;
     return;
 car1c0:
     {
@@ -13760,8 +13861,9 @@ car1c0:
     return;
 car1e0:
     element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x4b0).positionXY = call.reg64(v0);
-    call.leave64(v1, as<FVector>(call.reg(a2))->zw);
-    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x4b0).positionZW = call.reg64(v1);
+    zw15 = as<FVector>(call.reg(a2))->zw;
+    call.leave64(v1, zw15);
+    element<&AmbientSoundManager::carScreams>(call.reg(a0) + 0x4b0).positionZW = zw15;
     return;
 }
 
@@ -14007,6 +14109,10 @@ TMB_WAITS(0x163020);
 // s2 stop, s1 fading.
 TMB_ROUTINE(0x182d40, "updateRhythmFadeoutState__19AmbientSoundManageri", calls, none)
 {
+    uint32_t rhythmPaused;
+    uint32_t rhythmFadingIn;
+    uint32_t rhythmVolume2;
+    uint32_t rhythmMinVolume3;
     uint32_t rhythmTrackHandle;
     uint32_t rhythmTrackHandle2;
     uint64_t v0Value;
@@ -14058,15 +14164,16 @@ TMB_ROUTINE(0x182d40, "updateRhythmFadeoutState__19AmbientSoundManageri", calls,
     call.leave64(ra, as<AmbientSoundManagerUpdateRhythmFadeoutStateFrame>(call.sp())->savedRa);
     if (call.reg64(v1) == 0)
         goto restore;
-    call.leave(v0, fieldAt<&AmbientSoundManager::rhythmPaused>(self + 0x24));
-    if (call.reg64(v0) != 0)
+    rhythmPaused = fieldAt<&AmbientSoundManager::rhythmPaused>(self + 0x24);
+    call.leave(v0, rhythmPaused);
+    if (wide(rhythmPaused) != 0)
     {
         call.leave64(s2, as<AmbientSoundManagerUpdateRhythmFadeoutStateFrame>(call.sp())->savedS2);
         goto restoreRest;
     }
-    call.leave(v0, fieldAt<&AmbientSoundManager::rhythmFadingIn>(self + 0x7f4));
+    rhythmFadingIn = fieldAt<&AmbientSoundManager::rhythmFadingIn>(self + 0x7f4);
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(rhythmFadingIn) == 0;
         call.leave(v0, 1);
         if (c)
             goto noRestart;
@@ -14107,8 +14214,9 @@ fadeState:
     call.leave(s1, fieldAt<&AmbientSoundManager::rhythmFadingOut>(self + 0x7ec));
     if (call.reg64(a2) != 0)
     {
-        call.leave(v0, fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c));
-        if (call.reg64(v0) == call.reg64(a2))
+        rhythmVolume2 = fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c);
+        call.leave(v0, rhythmVolume2);
+        if (wide(rhythmVolume2) == call.reg64(a2))
             goto atTarget;
     }
     call.leave(v0, 1);
@@ -14190,9 +14298,9 @@ fadingCheck:
             if (call.callGuest(8, kSoundStopSound, kFadeEnded)) return;
         }
     fadeEnded:
-        call.leave(v0, fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10));
+        rhythmMinVolume3 = fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10);
         fieldAt<&AmbientSoundManager::rhythmFadingOut>(self + 0x7ec) = 0;
-        fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c) = rhythmMinVolume3;
         fieldAt<&AmbientSoundManager::rhythmFadingIn>(self + 0x7f4) = 0;
     }
 check:
@@ -14243,6 +14351,10 @@ TMB_WAITS(0x182d40);
 // -1) or it is paused. s0 this, s2 stop, s1 fading.
 TMB_ROUTINE(0x1829e0, "updateAmbientFadeoutState__19AmbientSoundManageri", calls, none)
 {
+    uint32_t ambientPaused;
+    uint32_t ambientFadingIn;
+    uint32_t ambientVolume2;
+    uint32_t ambientMinVolume3;
     uint32_t ambientTrackHandle;
     uint32_t ambientTrackHandle2;
     uint64_t v0Value;
@@ -14302,15 +14414,16 @@ TMB_ROUTINE(0x1829e0, "updateAmbientFadeoutState__19AmbientSoundManageri", calls
         fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = 0;
         goto restoreAll;
     }
-    call.leave(v0, fieldAt<&AmbientSoundManager::ambientPaused>(self + 0x20));
-    if (call.reg64(v0) != 0)
+    ambientPaused = fieldAt<&AmbientSoundManager::ambientPaused>(self + 0x20);
+    call.leave(v0, ambientPaused);
+    if (wide(ambientPaused) != 0)
     {
         fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = 0;
         goto restoreAll;
     }
-    call.leave(v0, fieldAt<&AmbientSoundManager::ambientFadingIn>(self + 0x7f8));
+    ambientFadingIn = fieldAt<&AmbientSoundManager::ambientFadingIn>(self + 0x7f8);
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(ambientFadingIn) == 0;
         call.leave(v0, 1);
         if (c)
             goto noRestart;
@@ -14351,8 +14464,9 @@ fadeState:
     call.leave(s1, fieldAt<&AmbientSoundManager::ambientFadingOut>(self + 0x7f0));
     if (call.reg64(a2) != 0)
     {
-        call.leave(v0, fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18));
-        if (call.reg64(v0) == call.reg64(a2))
+        ambientVolume2 = fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18);
+        call.leave(v0, ambientVolume2);
+        if (wide(ambientVolume2) == call.reg64(a2))
             goto atTarget;
     }
     call.leave(v0, 1);
@@ -14430,9 +14544,9 @@ fadingCheck:
             if (call.callGuest(8, kSoundStopSound, kFadeEnded)) return;
         }
     fadeEnded:
-        call.leave(v0, fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14));
+        ambientMinVolume3 = fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14);
         fieldAt<&AmbientSoundManager::ambientFadingOut>(self + 0x7f0) = 0;
-        fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = call.reg(v0);
+        fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = ambientMinVolume3;
         fieldAt<&AmbientSoundManager::ambientFadingIn>(self + 0x7f8) = 0;
     }
 check:
@@ -14501,6 +14615,7 @@ TMB_WAITS(0x1829e0);
 // s1 this, s0 the position.
 TMB_ROUTINE(0x184968, "updateStreamingSound__14StreamingSound", calls, none)
 {
+    uint32_t handle4;
     uint32_t handle;
     uint32_t state;
     uint64_t v0Value2;
@@ -14643,9 +14758,10 @@ startMixed:
     }
     if (call.callGuest(8, kMathfManhatDist, kStartMeasured)) return;
 startMeasured:
-    call.leave(v0, as<StreamingSound>(streamingSoundSaved)->handle);
+    handle4 = as<StreamingSound>(streamingSoundSaved)->handle;
+    call.leave(v0, handle4);
     call.leave64(ra, as<StreamingSoundUpdateStreamingSoundFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (wide(handle4) != 0)
         goto restore;
     {
         const uint32_t volume2 = as<StreamingSoundUpdateStreamingSoundFrame>(call.sp())->volume;
@@ -15244,6 +15360,8 @@ TMB_WAITS(0x17eb18);
 // the words, s1 -1.
 TMB_ROUTINE(0x17a298, "updateFanSound__8FanSound", calls, none)
 {
+    uint32_t volume2;
+    uint32_t fanLoop;
     uint32_t a1Value2;
     uint32_t dead;
     uint32_t gCurrentId12;
@@ -15457,16 +15575,18 @@ fan:
     call.move(t1, s4);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(a2, as<FanSoundUpdateFanSoundFrame>(frame)->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume2 = as<FanSoundUpdateFanSoundFrame>(frame)->volume;
+    call.leave(a2, volume2);
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
     {
         call.leave(v0, element<&FanSound::fanLoop>(handle));
     }
     else
     {
-        call.leave(a0, element<&FanSound::fanLoop>(handle));
+        fanLoop = element<&FanSound::fanLoop>(handle);
+        call.leave(a0, fanLoop);
         call.leave(a1, 0xb);
-        if (call.reg64(a0) == 0)
+        if (wide(fanLoop) == 0)
         {
             element<&FanSound::fanLoop>(handle) = call.reg(s1);
             call.leave(a0, sdata->gLevelBank);
@@ -15537,6 +15657,11 @@ TMB_WAITS(0x17a298);
 // s2 this, s0 the handle, s3 the position, s4 the switch, s6 the count, s1 -1.
 TMB_ROUTINE(0x1766b0, "updatePhoneSound__10PhoneSoundi", calls, none)
 {
+    uint32_t ringing;
+    uint32_t phoneOn;
+    uint32_t ringing2;
+    uint32_t volume;
+    uint32_t handle;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
@@ -15596,8 +15721,9 @@ TMB_ROUTINE(0x1766b0, "updatePhoneSound__10PhoneSoundi", calls, none)
     as<PhoneSoundUpdatePhoneSoundFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kTimerGetFieldCount, kNow)) return;
 now:
-    call.leave(v1, as<PhoneSound>(self)->ringing);
-    if (call.reg64(v1) != 0)
+    ringing = as<PhoneSound>(self)->ringing;
+    call.leave(v1, ringing);
+    if (wide(ringing) != 0)
     {
          if (call.callGuest(8, kTimerGetFieldCount, kRingNow)) return;
     ringNow:
@@ -15677,17 +15803,19 @@ phones:
     }
 phone:
     // type: s0 SoundHandleSlot
-    call.leave(v1, element<&PhoneSound::phoneOn>(call.reg(s4)));
+    phoneOn = element<&PhoneSound::phoneOn>(call.reg(s4));
+    call.leave(v1, phoneOn);
     call.leave(v0, 1);
-    if (call.reg64(v1) != 1ull)
+    if (wide(phoneOn) != 1ull)
     {
         call.leave(v0, as<SoundHandleSlot>(soundHandleSlot)->handle);
     }
     else
     {
-        call.leave(v0, as<PhoneSound>(self)->ringing);
+        ringing2 = as<PhoneSound>(self)->ringing;
+        call.leave(v0, ringing2);
         call.move(a0, s3);
-        if (call.reg64(v0) == call.reg64(v1))
+        if (wide(ringing2) == wide(phoneOn))
         {
             call.leave(a1, 0x46);
             call.leave(a2, 0x12c);
@@ -15697,16 +15825,18 @@ phone:
             if (call.callGuest(8, kCalcDualMonoMixVolPan, kRingMixed)) return;
         ringMixed:
             // type: s0 SoundHandleSlot
-            call.leave(a2, as<PhoneSoundUpdatePhoneSoundFrame>(call.sp())->volume);
-            if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+            volume = as<PhoneSoundUpdatePhoneSoundFrame>(call.sp())->volume;
+            call.leave(a2, volume);
+            if (static_cast<int64_t>(wide(volume)) <= 0)
             {
                 call.leave(v0, as<SoundHandleSlot>(soundHandleSlot)->handle);
             }
             else
             {
-                call.leave(a0, as<SoundHandleSlot>(soundHandleSlot)->handle);
+                handle = as<SoundHandleSlot>(soundHandleSlot)->handle;
+                call.leave(a0, handle);
                 call.leave(a3, as<PhoneSoundUpdatePhoneSoundFrame>(call.sp())->pan);
-                if (call.reg64(a0) == 0)
+                if (wide(handle) == 0)
                 {
                     call.leave(a1, 0x1a);
                     as<SoundHandleSlot>(soundHandleSlot)->handle = call.reg(s1);
@@ -15863,6 +15993,9 @@ TMB_WAITS(0x1766b0);
 // sp+0x130).
 TMB_ROUTINE(0x1769e8, "updateACSound__19RooftopACUnitsSound", calls, none)
 {
+    uint32_t unitOn;
+    uint32_t volume3;
+    uint32_t unitHandle2;
     uint32_t v0Value2;
     enum
     {
@@ -15970,10 +16103,11 @@ copyPositions:
         call.leave(fp, 0);
     }
 unit:
-    call.leave(v1, element<&RooftopACUnitsSound::unitOn>(state));
+    unitOn = element<&RooftopACUnitsSound::unitOn>(state);
+    call.leave(v1, unitOn);
     call.leave(v0, 1);
     call.move(a0, s3);
-    if (call.reg64(v1) == 1ull)
+    if (wide(unitOn) == 1ull)
     {
         call.leave(a1, 0x46);
         call.leave(a2, 0x12c);
@@ -15982,16 +16116,18 @@ unit:
         call.leave(t1, 0);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kOnMixed)) return;
     onMixed:
-        call.leave(a2, as<RooftopACUnitsSoundUpdateACSoundFrame>(call.sp())->volume);
-        if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+        volume3 = as<RooftopACUnitsSoundUpdateACSoundFrame>(call.sp())->volume;
+        call.leave(a2, volume3);
+        if (static_cast<int64_t>(wide(volume3)) <= 0)
         {
             call.leave(v0, element<&RooftopACUnitsSound::unitHandle>(handle));
         }
         else
         {
-            call.leave(a0, element<&RooftopACUnitsSound::unitHandle>(handle));
+            unitHandle2 = element<&RooftopACUnitsSound::unitHandle>(handle);
+            call.leave(a0, unitHandle2);
             call.leave(v0, 0x180000);
-            if (call.reg64(a0) == 0)
+            if (wide(unitHandle2) == 0)
             {
                 element<&RooftopACUnitsSound::unitHandle>(handle) = call.reg(s2);
                 call.leave(a0, sdata->gLevelBank);
@@ -16156,6 +16292,8 @@ TMB_WAITS(0x1769e8);
 // -1) is stopped (soundStopSound). fp the frame, s0 this, t1 the words, t3 game.
 TMB_ROUTINE(0x172a70, "updateTrainSound__10TrainSoundi", calls, none)
 {
+    uint32_t train;
+    uint32_t loopHandle3;
     uint32_t a1Value;
     uint32_t a0Value2;
     uint32_t gCurrentId12;
@@ -16263,8 +16401,9 @@ clear:
     f[1] = call.read<uint32_t>(call.reg(a2) + 0x30);
     goto position;
 noneToClear:
-    call.leave(a2, as<TrainSound>(self)->train);
-    f[1] = call.read<uint32_t>(call.reg(a2) + 0x30);
+    train = as<TrainSound>(self)->train;
+    call.leave(a2, train);
+    f[1] = call.read<uint32_t>(train + 0x30);
 position:
     call.leave(v0, 1);
     as<TrainSoundUpdateTrainSoundFrame>(frame)->positionX = f[1];
@@ -16376,9 +16515,10 @@ mixed:
     }
     else
     {
-        call.leave(a0, as<TrainSound>(self)->loopHandle);
+        loopHandle3 = as<TrainSound>(self)->loopHandle;
+        call.leave(a0, loopHandle3);
         call.leave(t2, 0x180000);
-        if (call.reg64(a0) == 0)
+        if (wide(loopHandle3) == 0)
         {
             {
                 const uint64_t loopHandle2 = 0xffffffffffff0000ull | 0xffffull;
@@ -16458,6 +16598,10 @@ TMB_WAITS(0x172a70);
 // sp+0x60).
 TMB_ROUTINE(0x1747f0, "updateShipLevelSound__14ShipLevelSoundf", calls, none)
 {
+    uint32_t volume2;
+    uint32_t engineLoopA3;
+    uint32_t volume3;
+    uint32_t engineLoopB3;
     uint32_t engineLoopA;
     uint32_t engineLoopB;
     uint64_t v0Value;
@@ -16554,16 +16698,18 @@ firstRestarted:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
 firstMixed:
-    call.leave(a2, as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume2 = as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
     {
         call.leave(v1, as<ShipLevelSound>(self)->engineLoopA);
     }
     else
     {
-        call.leave(a0, as<ShipLevelSound>(self)->engineLoopA);
+        engineLoopA3 = as<ShipLevelSound>(self)->engineLoopA;
+        call.leave(a0, engineLoopA3);
         call.leave(t2, 0x180000);
-        if (call.reg64(a0) == 0)
+        if (wide(engineLoopA3) == 0)
         {
             {
                 const uint64_t engineLoopA2 = 0xffffffffffff0000ull | 0xffffull;
@@ -16666,16 +16812,18 @@ secondRestarted:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondMixed)) return;
 secondMixed:
-    call.leave(a2, as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume3 = as<ShipLevelSoundUpdateShipLevelSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume3);
+    if (static_cast<int64_t>(wide(volume3)) <= 0)
     {
         call.leave(v1, as<ShipLevelSound>(self)->engineLoopB);
     }
     else
     {
-        call.leave(a0, as<ShipLevelSound>(self)->engineLoopB);
+        engineLoopB3 = as<ShipLevelSound>(self)->engineLoopB;
+        call.leave(a0, engineLoopB3);
         call.leave(t2, 0x180000);
-        if (call.reg64(a0) == 0)
+        if (wide(engineLoopB3) == 0)
         {
             {
                 const uint64_t engineLoopB2 = 0xffffffffffff0000ull | 0xffffull;
@@ -17047,6 +17195,9 @@ TMB_WAITS(0x17e218);
 // gMinionWeapArtic; other kinds leave it), +0x8 = sound, +0x4 = -2. t0 this, t1 car, t2 sound, v1 the vehicle.
 TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHandlei", leaf, none)
 {
+    uint32_t animSoundVehicle;
+    uint32_t state;
+    uint32_t hasCamera;
     uint64_t a1Value;
     uint32_t vehicleKind;
     enum
@@ -17075,9 +17226,10 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     }
     if (a1Value == 0)
         goto done;
-    call.leave(v1, as<Launcher>(call.reg(t0) - 0x770)->animSoundVehicle);
+    animSoundVehicle = as<Launcher>(call.reg(t0) - 0x770)->animSoundVehicle;
+    call.leave(v1, animSoundVehicle);
     // type: v1 Vehicle
-    if (call.reg64(v1) == 0)
+    if (wide(animSoundVehicle) == 0)
         goto done;
     if (call.reg64(t2) == 0)
         goto done;
@@ -17087,12 +17239,13 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     call.leave(v0, 3);
     if (bozo::fcond(ctx))
         goto done;
-    call.leave(a0, as<Vehicle>(call.reg(v1))->state);
-    if (call.reg64(a0) == call.reg64(v0))
+    state = as<Vehicle>(call.reg(v1))->state;
+    call.leave(a0, state);
+    if (wide(state) == call.reg64(v0))
         goto done;
-    call.leave(v0, as<Vehicle>(call.reg(v1))->hasCamera);
+    hasCamera = as<Vehicle>(call.reg(v1))->hasCamera;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(hasCamera) != 0;
         call.leave(v0, as<AnimationSoundStartAnimationSoundFrame>(call.sp())->handleWord1);
         if (c)
             goto eligible;
@@ -17360,6 +17513,8 @@ TMB_WAITS(0x16a188);
 // gLevelBank sound 0x11. s2 this, s3 the frame, s0 the volume, s1 the pan, f20 frame - 214 (saved at sp+0x80).
 TMB_ROUTINE(0x177ed0, "playSmasherClosing__12SmasherSoundG11_animHandle", calls, none)
 {
+    uint32_t volume2;
+    uint32_t smasherSoundArmed;
     uint32_t indexWord;
     uint64_t v0Value4;
     enum
@@ -17461,11 +17616,12 @@ mixed:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationGetCurrentFrame, kFrame)) return;
 frame:
-    call.leave(a2, as<SmasherSoundPlaySmasherClosingFrame>(call.sp())->volume);
+    volume2 = as<SmasherSoundPlaySmasherClosingFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s3, f[1]);
     call.move(a0, a2);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
         goto end;
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 215);
     {
@@ -17480,9 +17636,9 @@ frame:
         if (c)
             goto end;
     }
-    call.leave(v1, fieldAt<&TheGame::smasherSoundArmed>(self + 0x8));
+    smasherSoundArmed = fieldAt<&TheGame::smasherSoundArmed>(self + 0x8);
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(smasherSoundArmed) != call.reg64(v0);
         call.leave(v1, fieldAt<&TheGame::smasherSoundCloseHandle>(self + 0x4));
         if (c)
             goto closing;
@@ -17944,6 +18100,18 @@ TMB_WAITS(0x179d08);
 // and +0xb4 keep the original's divide-by-zero breaks. s0 this, f20 the target (saved at sp+0x30).
 TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, none)
 {
+    uint32_t gSpeedVariationOn;
+    uint64_t lo2;
+    uint32_t soundPitchWobbling;
+    uint32_t soundPitch4;
+    uint32_t soundPitch5;
+    uint32_t soundWobbleAim3;
+    uint32_t soundSpeedVarRate;
+    uint64_t hi;
+    uint32_t soundSpeedVarRange;
+    uint64_t hi2;
+    uint32_t soundSpeedVarRange2;
+    uint64_t hi3;
     uint32_t soundPitch3;
     uint32_t soundWobbleAim;
     uint32_t soundWobbleStep;
@@ -18040,10 +18208,12 @@ target:
     }
 pitch:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    call.leave(a0, sdata->gSpeedVariationOn);
-    call.leave64(s1, ctx->lo);
+    gSpeedVariationOn = sdata->gSpeedVariationOn;
+    call.leave(a0, gSpeedVariationOn);
+    lo2 = ctx->lo;
+    call.leave64(s1, lo2);
     lo = call.reg(s1);
-    if (call.reg64(a0) == 0)
+    if (wide(gSpeedVariationOn) == 0)
     {
         call.leave(at, 0xbf800000); // -1.0f
         f[0] = 0xbf800000u;
@@ -18071,8 +18241,9 @@ pitch:
     call.leave64(ra, as<VehicleSoundCalculateEnginePitchRandomnessFrame>(call.sp())->savedRa);
     if (!bozo::fcond(ctx))
         goto restore;
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundPitchWobbling);
-    if (call.reg64(v0) == 0)
+    soundPitchWobbling = as<VehicleSound>(vehicleSoundSaved)->soundPitchWobbling;
+    call.leave(v0, soundPitchWobbling);
+    if (wide(soundPitchWobbling) == 0)
     {
         call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop);
         goto newWobble;
@@ -18100,12 +18271,13 @@ pitch:
         }
     }
 clampDown:
-    call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundPitch);
+    soundPitch4 = as<VehicleSound>(vehicleSoundSaved)->soundPitch;
+    call.leave(a0, soundPitch4);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
     {
         {
             const uint32_t soundWobbleAim2 = as<VehicleSound>(vehicleSoundSaved)->soundWobbleAim;
-            v0Value5 = static_cast<int64_t>(wide(soundWobbleAim2)) < static_cast<int64_t>(call.reg64(a0));
+            v0Value5 = static_cast<int64_t>(wide(soundWobbleAim2)) < static_cast<int64_t>(wide(soundPitch4));
             call.leave(v0, v0Value5);
             call.leave(v1, soundWobbleAim2);
         }
@@ -18134,9 +18306,11 @@ setWobble:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kWobbleSet)) return;
 wobbleSet:
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundPitch);
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundWobbleAim);
-    if (call.reg64(v1) == call.reg64(v0))
+    soundPitch5 = as<VehicleSound>(vehicleSoundSaved)->soundPitch;
+    call.leave(v1, soundPitch5);
+    soundWobbleAim3 = as<VehicleSound>(vehicleSoundSaved)->soundWobbleAim;
+    call.leave(v0, soundWobbleAim3);
+    if (wide(soundPitch5) == wide(soundWobbleAim3))
     {
         as<VehicleSound>(vehicleSoundSaved)->soundPitchWobbling = 0;
         goto restoreAll;
@@ -18153,9 +18327,10 @@ newWobble:
 pitchSet:
      if (call.callGuest(8, kRandom, kStepRolled)) return;
 stepRolled:
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRate);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    if (call.reg64(v1) == 0)
+    soundSpeedVarRate = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRate;
+    call.leave(v1, soundSpeedVarRate);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRate);
+    if (wide(soundSpeedVarRate) == 0)
     {
         ctx->pc = 0x16e4d8;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -18167,31 +18342,33 @@ stepDivided:
         v0Value6 = static_cast<int64_t>(wide(soundPitch2)) < static_cast<int64_t>(call.reg64(s1));
         call.leave(v0, v0Value6);
     }
-    call.leave64(a0, ctx->hi);
-    call.leave(a0, call.reg(a0) + 6);
+    hi = ctx->hi;
+    call.leave(a0, static_cast<uint32_t>(hi) + 6);
     as<VehicleSound>(vehicleSoundSaved)->soundWobbleStep = call.reg(a0);
     if (wide(v0Value6) == 0)
         goto down;
      if (call.callGuest(8, kRandom, kAimUpRolled)) return;
 aimUpRolled:
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    if (call.reg64(v1) == 0)
+    soundSpeedVarRange = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
+    call.leave(v1, soundSpeedVarRange);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange);
+    if (wide(soundSpeedVarRange) == 0)
     {
         ctx->pc = 0x16e508;
         bozo_break(rdram, ctx, rt, 0x7);
         goto aimUp;
     }
 aimUp:
-    call.leave64(a0, ctx->hi);
-    call.leave(a0, lo + call.reg(a0));
+    hi2 = ctx->hi;
+    call.leave(a0, lo + static_cast<uint32_t>(hi2));
     goto setAim;
 down:
      if (call.callGuest(8, kRandom, kAimDownRolled)) return;
 aimDownRolled:
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    if (call.reg64(v1) == 0)
+    soundSpeedVarRange2 = as<VehicleSound>(vehicleSoundSaved)->soundSpeedVarRange;
+    call.leave(v1, soundSpeedVarRange2);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), soundSpeedVarRange2);
+    if (wide(soundSpeedVarRange2) == 0)
     {
         ctx->pc = 0x16e52c;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -18204,8 +18381,8 @@ aimDown:
         as<VehicleSound>(vehicleSoundSaved)->soundWobbleStep = soundWobbleStep3;
         call.leave(v0, soundWobbleStep3);
     }
-    call.leave64(a0, ctx->hi);
-    call.leave(a0, lo - call.reg(a0));
+    hi3 = ctx->hi;
+    call.leave(a0, lo - static_cast<uint32_t>(hi3));
 setAim:
     as<VehicleSound>(vehicleSoundSaved)->soundWobbleAim = call.reg(a0);
     call.leave(v0, 1);
@@ -18231,6 +18408,10 @@ TMB_WAITS(0x16e2f8);
 // s1 this, s2 the frame, s0/s3 the volume and pan slots.
 TMB_ROUTINE(0x175708, "updateFoldingRampSound__16PrisonLevelSound", calls, none)
 {
+    uint32_t volume2;
+    uint32_t foldingRampLoopA3;
+    uint32_t volume3;
+    uint32_t foldingRampLoopB3;
     uint32_t foldingRampLoopA;
     uint32_t foldingRampLoopB;
     uint64_t v0Value2;
@@ -18325,15 +18506,17 @@ running:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
 firstMixed:
-    call.leave(a2, as<PrisonLevelSoundUpdateFoldingRampSoundFrame>(call.sp())->volume);
+    volume2 = as<PrisonLevelSoundUpdateFoldingRampSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 295);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
         goto firstStop;
     if (call.reg64(v0) == 0)
         goto firstStop;
-    call.leave(a0, as<PrisonLevelSound>(self)->foldingRampLoopA);
+    foldingRampLoopA3 = as<PrisonLevelSound>(self)->foldingRampLoopA;
+    call.leave(a0, foldingRampLoopA3);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(foldingRampLoopA3) == 0)
     {
         {
             const uint64_t foldingRampLoopA2 = 0xffffffffffff0000ull | 0xffffull;
@@ -18427,15 +18610,17 @@ second:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondMixed)) return;
 secondMixed:
-    call.leave(a2, as<PrisonLevelSoundUpdateFoldingRampSoundFrame>(call.sp())->volume);
+    volume3 = as<PrisonLevelSoundUpdateFoldingRampSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume3);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 295);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume3)) <= 0)
         goto secondStop;
     if (call.reg64(v0) == 0)
         goto secondStop;
-    call.leave(a0, as<PrisonLevelSound>(self)->foldingRampLoopB);
+    foldingRampLoopB3 = as<PrisonLevelSound>(self)->foldingRampLoopB;
+    call.leave(a0, foldingRampLoopB3);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(foldingRampLoopB3) == 0)
     {
         {
             const uint64_t foldingRampLoopB2 = 0xffffffffffff0000ull | 0xffffull;
@@ -18535,6 +18720,13 @@ TMB_WAITS(0x175708);
 // (terminateLoop). s0 this, s1 car.
 TMB_ROUTINE(0x17c030, "updateDerbySpecialSound__13LauncherSoundP7Vehicle", calls, none)
 {
+    uint32_t launcherWeapon;
+    uint32_t weaponAmmo;
+    uint32_t derbyArcSide;
+    uint32_t derbyArcLoop2;
+    uint32_t derbyLoop2;
+    uint32_t derbyArcSide2;
+    uint32_t derbySpecialArcLoop2;
     uint32_t v0Value;
     uint64_t v0Value3;
     uint64_t v0Value5;
@@ -18605,9 +18797,10 @@ TMB_ROUTINE(0x17c030, "updateDerbySpecialSound__13LauncherSoundP7Vehicle", calls
     as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan = 0;
     if (bozo::fcond(ctx))
         goto allEnded;
-    call.leave(v1, as<Vehicle>(vehicleSaved)->launcherWeapon);
+    launcherWeapon = as<Vehicle>(vehicleSaved)->launcherWeapon;
+    call.leave(v1, launcherWeapon);
     call.leave(v0, 1);
-    if (call.reg64(v1) != 1ull)
+    if (wide(launcherWeapon) != 1ull)
         goto inactive;
     {
         const uint32_t specialReadyFrames = as<Vehicle>(vehicleSaved)->specialReadyFrames;
@@ -18616,9 +18809,10 @@ TMB_ROUTINE(0x17c030, "updateDerbySpecialSound__13LauncherSoundP7Vehicle", calls
     }
     if (wide(v0Value) != 0)
         goto inactive;
-    call.leave(v0, as<Vehicle>(vehicleSaved)->weaponAmmo[1]);
+    weaponAmmo = as<Vehicle>(vehicleSaved)->weaponAmmo[1];
+    call.leave(v0, weaponAmmo);
     call.leave(a0, vehicleSaved + 0x1d0);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(wide(weaponAmmo)) <= 0)
         goto inactive;
     call.leave(a1, 0x3c);
     call.leave(a2, 0x3e8);
@@ -18627,15 +18821,17 @@ TMB_ROUTINE(0x17c030, "updateDerbySpecialSound__13LauncherSoundP7Vehicle", calls
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAfterCalcDualMonoMixVolPan)) return;
 afterCalcDualMonoMixVolPan:
-    call.leave(v0, as<Vehicle>(vehicleSaved)->derbyArcSide);
-    if (call.reg64(v0) != 0)
+    derbyArcSide = as<Vehicle>(vehicleSaved)->derbyArcSide;
+    call.leave(v0, derbyArcSide);
+    if (wide(derbyArcSide) != 0)
     {
         call.leave(a0, self + 0x68);
         if (call.callGuest(8, kTerminateLoop, kFirstEnded)) return;
     firstEnded:
-        call.leave(a0, as<LauncherSound>(self)->derbyArcLoop);
+        derbyArcLoop2 = as<LauncherSound>(self)->derbyArcLoop;
+        call.leave(a0, derbyArcLoop2);
         call.leave(v1, 0x480000);
-        if (call.reg64(a0) == 0)
+        if (wide(derbyArcLoop2) == 0)
         {
             {
                 const uint32_t pan = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan;
@@ -18683,9 +18879,10 @@ afterCalcDualMonoMixVolPan:
     call.leave(a0, self + 0x6c);
     if (call.callGuest(8, kTerminateLoop, kSecondEnded)) return;
 secondEnded:
-    call.leave(a0, as<LauncherSound>(self)->derbyLoop);
+    derbyLoop2 = as<LauncherSound>(self)->derbyLoop;
+    call.leave(a0, derbyLoop2);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) == 0)
+    if (wide(derbyLoop2) == 0)
     {
         {
             const uint32_t pan2 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan;
@@ -18732,16 +18929,18 @@ mainDone:
 extra:
     if (call.reg64(v0) == 0)
         goto extraOff;
-    call.leave(v0, as<Vehicle>(vehicleSaved)->derbyArcSide);
-    if (call.reg64(v0) == 0)
+    derbyArcSide2 = as<Vehicle>(vehicleSaved)->derbyArcSide;
+    call.leave(v0, derbyArcSide2);
+    if (wide(derbyArcSide2) == 0)
     {
         call.leave(a0, as<LauncherSound>(self)->derbySpecialLoop);
     }
     else
     {
-        call.leave(a0, as<LauncherSound>(self)->derbySpecialArcLoop);
+        derbySpecialArcLoop2 = as<LauncherSound>(self)->derbySpecialArcLoop;
+        call.leave(a0, derbySpecialArcLoop2);
         call.leave(v1, 0x480000);
-        if (call.reg64(a0) != 0)
+        if (wide(derbySpecialArcLoop2) != 0)
             goto extraPlaying;
         {
             const uint32_t pan3 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan;
@@ -18850,6 +19049,16 @@ TMB_WAITS(0x17c030);
 // f5 s, f3 the fudge.
 TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
 {
+    uint64_t lostTraction3;
+    uint32_t padDriveByte2;
+    uint32_t soundPrevThrottle;
+    uint32_t padDriveByte22;
+    uint64_t lostTraction4;
+    uint32_t padDriveByte3;
+    uint32_t soundPrevThrottle2;
+    uint32_t soundFudgeEasing;
+    uint32_t soundFudgeEasing2;
+    uint32_t padDriveByte4;
     uint32_t padDriveByte;
     uint64_t v0Value;
     enum
@@ -18895,15 +19104,18 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
     }
     else
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a1))->lostTraction)));
-        if (call.reg64(v0) != 0)
+        lostTraction3 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a1))->lostTraction));
+        call.leave64(v0, lostTraction3);
+        if (lostTraction3 != 0)
         {
             f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
             goto throttleNegative;
         }
-        call.leave(v1, as<Vehicle>(call.reg(a1))->padDriveByte);
-        call.leave(v0, as<VehicleSound>(call.reg(a0))->soundPrevThrottle);
-        if (call.reg64(v0) == call.reg64(v1))
+        padDriveByte2 = as<Vehicle>(call.reg(a1))->padDriveByte;
+        call.leave(v1, padDriveByte2);
+        soundPrevThrottle = as<VehicleSound>(call.reg(a0))->soundPrevThrottle;
+        call.leave(v0, soundPrevThrottle);
+        if (wide(soundPrevThrottle) == wide(padDriveByte2))
         {
             f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
             goto throttleNegative;
@@ -18954,8 +19166,9 @@ throttleNegative:
     f[0] = bozo::fadd(ctx, f[5], f[3]);
     goto capTop;
 noThrottle:
-    call.leave(v0, as<Vehicle>(call.reg(a1))->padDriveByte2);
-    if (call.reg64(v0) == 0)
+    padDriveByte22 = as<Vehicle>(call.reg(a1))->padDriveByte2;
+    call.leave(v0, padDriveByte22);
+    if (wide(padDriveByte22) == 0)
     {
         f[2] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
         goto coasting;
@@ -18974,15 +19187,18 @@ noThrottle:
             f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
             goto brakeNegative;
         }
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a1))->lostTraction)));
-        if (call.reg64(v0) != 0)
+        lostTraction4 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a1))->lostTraction));
+        call.leave64(v0, lostTraction4);
+        if (lostTraction4 != 0)
         {
             f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
             goto brakeNegative;
         }
-        call.leave(v1, as<Vehicle>(call.reg(a1))->padDriveByte);
-        call.leave(v0, as<VehicleSound>(call.reg(a0))->soundPrevThrottle);
-        if (call.reg64(v0) == call.reg64(v1))
+        padDriveByte3 = as<Vehicle>(call.reg(a1))->padDriveByte;
+        call.leave(v1, padDriveByte3);
+        soundPrevThrottle2 = as<VehicleSound>(call.reg(a0))->soundPrevThrottle;
+        call.leave(v0, soundPrevThrottle2);
+        if (wide(soundPrevThrottle2) == wide(padDriveByte3))
         {
             f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
             goto brakeNegative;
@@ -19037,17 +19253,19 @@ coasting:
         if (bozo::fcond(ctx))
         {
             call.leave(v1, 1);
-            call.leave(v0, as<VehicleSound>(call.reg(a0))->soundFudgeEasing);
+            soundFudgeEasing = as<VehicleSound>(call.reg(a0))->soundFudgeEasing;
+            call.leave(v0, soundFudgeEasing);
             f[0] = bozo::fsub(ctx, f[2], f[0]);
             as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
-            if (call.reg64(v0) != 1ull)
+            if (wide(soundFudgeEasing) != 1ull)
                 goto keepFudge;
             f[3] = f[0];
             as<VehicleSound>(call.reg(a0))->soundFudgeEasing = 0;
             goto sum;
         }
-        call.leave(v0, as<VehicleSound>(call.reg(a0))->soundFudgeEasing);
-        if (call.reg64(v0) != 0)
+        soundFudgeEasing2 = as<VehicleSound>(call.reg(a0))->soundFudgeEasing;
+        call.leave(v0, soundFudgeEasing2);
+        if (wide(soundFudgeEasing2) != 0)
         {
             f[3] = as<VehicleSound>(call.reg(a0))->soundEaseSpeed;
         }
@@ -19176,9 +19394,10 @@ underTop:
         if (call.checkpoint(32, kOverTop)) return;
         goto overTop;
     }
-    call.leave(v0, as<Vehicle>(call.reg(a1))->padDriveByte);
+    padDriveByte4 = as<Vehicle>(call.reg(a1))->padDriveByte;
+    call.leave(v0, padDriveByte4);
     f[0] = bozo::fadd(ctx, f[3], f[4]);
-    as<VehicleSound>(call.reg(a0))->soundPrevThrottle = call.reg(v0);
+    as<VehicleSound>(call.reg(a0))->soundPrevThrottle = padDriveByte4;
     return;
 }
 TMB_RESUMES(0x16df90, 0x16e2d4u);
@@ -19192,6 +19411,8 @@ TMB_RESUMES(0x16df90, 0x16e2d4u);
 // sound 0x41 plays (mix inner 200, outer 1500). s0 this.
 TMB_ROUTINE(0x177a70, "updatePizzaManSound__13PizzaManSound", calls, none)
 {
+    uint32_t intervalSeconds;
+    uint32_t volume5;
     uint32_t a0Value;
     uint32_t dead;
     uint32_t handle;
@@ -19285,9 +19506,10 @@ now:
     }
     if (wide(dead) == 0)
     {
-        call.leave(v0, as<PizzaManSound>(self)->intervalSeconds);
+        intervalSeconds = as<PizzaManSound>(self)->intervalSeconds;
+        call.leave(v0, intervalSeconds);
         call.leave(v1, 0x3c);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x3cu));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, intervalSeconds, 0x3cu));
         call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(a0Value)));
         call.move(a0, sp);
         if (call.reg64(v0) == 0)
@@ -19299,9 +19521,10 @@ now:
         call.leave(t1, 0);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kStartMixed)) return;
     startMixed:
-        call.leave(v0, as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->volume);
+        volume5 = as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->volume;
+        call.leave(v0, volume5);
         call.leave(a0, 0);
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        if (static_cast<int64_t>(wide(volume5)) <= 0)
             goto playing;
         {
             const uint64_t handle5 = 0xffffffffffff0000ull | 0xffffull;
@@ -19564,6 +19787,10 @@ TMB_WAITS(0x177a70);
 // s0 this.
 TMB_ROUTINE(0x172e60, "updateBuildingFallingSound__20BuildingFallingSound", calls, none)
 {
+    uint32_t volume4;
+    uint32_t building0LoopA2;
+    uint32_t volume5;
+    uint32_t building1LoopA2;
     uint32_t building0Falling;
     uint32_t building0LoopB;
     uint32_t building1LoopB;
@@ -19652,15 +19879,17 @@ TMB_ROUTINE(0x172e60, "updateBuildingFallingSound__20BuildingFallingSound", call
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
 firstMixed:
-    call.leave(a2, as<BuildingFallingSoundUpdateBuildingFallingSoundFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume4 = as<BuildingFallingSoundUpdateBuildingFallingSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume4);
+    if (static_cast<int64_t>(wide(volume4)) <= 0)
     {
         call.leave(v1, as<BuildingFallingSound>(call.reg(s0))->building0LoopA);
         goto firstSilent;
     }
-    call.leave(a0, as<BuildingFallingSound>(call.reg(s0))->building0LoopA);
+    building0LoopA2 = as<BuildingFallingSound>(call.reg(s0))->building0LoopA;
+    call.leave(a0, building0LoopA2);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) == 0)
+    if (wide(building0LoopA2) == 0)
     {
         {
             const uint64_t building0LoopA = 0xffffffffffff0000ull | 0xffffull;
@@ -19808,15 +20037,17 @@ secondFalling:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondMixed)) return;
 secondMixed:
-    call.leave(a2, as<BuildingFallingSoundUpdateBuildingFallingSoundFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume5 = as<BuildingFallingSoundUpdateBuildingFallingSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume5);
+    if (static_cast<int64_t>(wide(volume5)) <= 0)
     {
         call.leave(v1, as<BuildingFallingSound>(call.reg(s0))->building1LoopA);
         goto secondSilent;
     }
-    call.leave(a0, as<BuildingFallingSound>(call.reg(s0))->building1LoopA);
+    building1LoopA2 = as<BuildingFallingSound>(call.reg(s0))->building1LoopA;
+    call.leave(a0, building1LoopA2);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) == 0)
+    if (wide(building1LoopA2) == 0)
     {
         {
             const uint64_t building1LoopA = 0xffffffffffff0000ull | 0xffffull;
@@ -19958,6 +20189,12 @@ TMB_WAITS(0x172e60);
 // (tail jump soundStopSound(&+0x8)). s0 this.
 TMB_ROUTINE(0x1797f8, "updateShellSFXSoundSample__10ShellSoundi", calls, none)
 {
+    uint32_t sfxHandle8;
+    uint64_t savedS0;
+    uint32_t sfxHandle9;
+    uint64_t savedS02;
+    uint64_t savedS03;
+    uint64_t savedS04;
     uint32_t v1Value3;
     uint32_t sfxHandle2;
     uint32_t sfxHandle3;
@@ -20017,8 +20254,9 @@ TMB_ROUTINE(0x1797f8, "updateShellSFXSoundSample__10ShellSoundi", calls, none)
     self = call.reg(s0);
     if (call.reg64(a1) == 0)
         goto off;
-    call.leave(v0, as<ShellSound>(self)->sfxHandle[0]);
-    if (call.reg64(v0) != 0)
+    sfxHandle8 = as<ShellSound>(self)->sfxHandle[0];
+    call.leave(v0, sfxHandle8);
+    if (wide(sfxHandle8) != 0)
     {
         call.leave(v1, as<ShellSound>(self)->sfxHandle[1]);
     }
@@ -20158,7 +20396,8 @@ third:
     }
     if (call.reg64(a0) == v0Value3)
         goto restore;
-    call.leave64(s0, as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0);
+    savedS0 = as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0;
+    call.leave64(s0, savedS0);
     self = call.reg(s0);
     if (call.reg64(a0) == 0)
         goto restored;
@@ -20184,8 +20423,9 @@ off:
         if (wide(sfxHandle2) != 0)
             goto stopping;
     }
-    call.leave(v1, as<ShellSound>(self)->sfxHandle[1]);
-    if (call.reg64(v1) == call.reg64(v0))
+    sfxHandle9 = as<ShellSound>(self)->sfxHandle[1];
+    call.leave(v1, sfxHandle9);
+    if (wide(sfxHandle9) == call.reg64(v0))
     {
         call.leave(v1, as<ShellSound>(self)->sfxHandle[2]);
     }
@@ -20200,7 +20440,8 @@ off:
         goto restore;
     if (call.reg64(v1) == 0)
     {
-        call.leave64(s0, as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0);
+        savedS02 = as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0;
+        call.leave64(s0, savedS02);
         self = call.reg(s0);
         goto restored;
     }
@@ -20296,7 +20537,8 @@ fadeNow:
     {
         if (call.reg64(v1) == 0)
         {
-            call.leave64(s0, as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0);
+            savedS03 = as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0;
+            call.leave64(s0, savedS03);
             self = call.reg(s0);
             goto restored;
         }
@@ -20306,7 +20548,8 @@ fadeNow:
         return;
     }
 restore:
-    call.leave64(s0, as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0);
+    savedS04 = as<ShellSoundUpdateShellSFXSoundSampleFrame>(call.sp())->savedS0;
+    call.leave64(s0, savedS04);
     self = call.reg(s0);
 restored:
     call.leave(sp, call.sp() + 0x20);
@@ -20684,6 +20927,14 @@ TMB_WAITS(0x17df18);
 // tree of compares). s0 this, s1 where.
 TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, none)
 {
+    uint64_t savedS12;
+    uint64_t savedS13;
+    uint64_t savedS14;
+    uint64_t savedS15;
+    uint64_t savedS16;
+    uint64_t savedS17;
+    uint64_t savedS18;
+    uint64_t savedS19;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -20776,7 +21027,8 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
             if (call.reg64(a1) == 0x20ull)
                 goto car20;
-            call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+            savedS12 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+            call.leave64(s1, savedS12);
             fVector = call.reg(s1);
             goto restore;
         }
@@ -20785,7 +21037,8 @@ TMB_ROUTINE(0x184318, "requestScream__19AmbientSoundManageriP8_fvector", calls, 
     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
     if (call.reg64(a1) == 0x60ull)
         goto car60;
-    call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+    savedS13 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+    call.leave64(s1, savedS13);
     fVector = call.reg(s1);
     goto restore;
 above80:
@@ -20803,7 +21056,8 @@ above80:
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
             if (call.reg64(a1) == 0xa0ull)
                 goto carA0;
-            call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+            savedS14 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+            call.leave64(s1, savedS14);
             fVector = call.reg(s1);
             goto restore;
         }
@@ -20812,7 +21066,8 @@ above80:
     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
     if (call.reg64(a1) == 0xe0ull)
         goto carE0;
-    call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+    savedS15 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+    call.leave64(s1, savedS15);
     fVector = call.reg(s1);
     goto restore;
 above100:
@@ -20842,7 +21097,8 @@ above100:
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
             if (call.reg64(a1) == 0x120ull)
                 goto car120;
-            call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+            savedS16 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+            call.leave64(s1, savedS16);
             fVector = call.reg(s1);
             goto restore;
         }
@@ -20851,7 +21107,8 @@ above100:
     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
     if (call.reg64(a1) == 0x160ull)
         goto car160;
-    call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+    savedS17 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+    call.leave64(s1, savedS17);
     fVector = call.reg(s1);
     goto restore;
 above180:
@@ -20869,7 +21126,8 @@ above180:
             call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
             if (call.reg64(a1) == 0x1a0ull)
                 goto car1a0;
-            call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+            savedS18 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+            call.leave64(s1, savedS18);
             fVector = call.reg(s1);
             goto restore;
         }
@@ -20878,7 +21136,8 @@ above180:
     call.leave64(ra, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedRa);
     if (call.reg64(a1) == 0x1e0ull)
         goto car1e0;
-    call.leave64(s1, as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1);
+    savedS19 = as<AmbientSoundManagerRequestScreamFrame>(call.sp())->savedS1;
+    call.leave64(s1, savedS19);
     fVector = call.reg(s1);
     goto restore;
 car20:
@@ -21131,6 +21390,7 @@ TMB_WAITS(0x184318);
 // (saved at sp+0x60).
 TMB_ROUTINE(0x186348, "playRigidDebrisSoundBounce__16RigidDebrisSoundP8_fvectorif", calls, none)
 {
+    uint32_t volume;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -21357,9 +21617,10 @@ stamped:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(a2, as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume);
+    volume = as<RigidDebrisSoundPlayRigidDebrisSoundBounceFrame>(call.sp())->volume;
+    call.leave(a2, volume);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6803);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume)) <= 0)
         goto played3;
     {
         const bool c = call.reg64(v0) == 0;
@@ -21533,6 +21794,10 @@ TMB_WAITS(0x186348);
 // the animation handles' base.
 TMB_ROUTINE(0x174d88, "updateSideGates__16PrisonLevelSound", calls, none)
 {
+    uint32_t sideGateLoopA3;
+    uint32_t sideGateLoopB3;
+    uint32_t volume4;
+    uint32_t shipLoop3;
     uint32_t shipLoop;
     uint32_t sideGateLoopA;
     uint32_t sideGateLoopB;
@@ -21650,9 +21915,10 @@ gate0Frame:
     }
     if (call.reg64(v0) == 0)
         goto gate0Silent;
-    call.leave(a0, as<PrisonLevelSound>(self)->sideGateLoopA);
+    sideGateLoopA3 = as<PrisonLevelSound>(self)->sideGateLoopA;
+    call.leave(a0, sideGateLoopA3);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(sideGateLoopA3) == 0)
     {
         {
             const uint64_t sideGateLoopA2 = 0xffffffffffff0000ull | 0xffffull;
@@ -21766,9 +22032,10 @@ gate1Frame:
     }
     if (call.reg64(v0) == 0)
         goto gate1Silent;
-    call.leave(a0, as<PrisonLevelSound>(self)->sideGateLoopB);
+    sideGateLoopB3 = as<PrisonLevelSound>(self)->sideGateLoopB;
+    call.leave(a0, sideGateLoopB3);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(sideGateLoopB3) == 0)
     {
         {
             const uint64_t sideGateLoopB2 = 0xffffffffffff0000ull | 0xffffull;
@@ -21859,15 +22126,17 @@ ship:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kShipMixed)) return;
 shipMixed:
-    call.leave(a2, as<PrisonLevelSoundUpdateSideGatesFrame>(call.sp())->volume);
+    volume4 = as<PrisonLevelSoundUpdateSideGatesFrame>(call.sp())->volume;
+    call.leave(a2, volume4);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 596);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume4)) <= 0)
         goto shipSilent;
     if (call.reg64(v0) == 0)
         goto shipSilent;
-    call.leave(a0, as<PrisonLevelSound>(self)->shipLoop);
+    shipLoop3 = as<PrisonLevelSound>(self)->shipLoop;
+    call.leave(a0, shipLoop3);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(shipLoop3) == 0)
     {
         {
             const uint64_t shipLoop2 = 0xffffffffffff0000ull | 0xffffull;
@@ -22082,6 +22351,7 @@ TMB_WAITS(0x178128);
 // soundPlayCB(&this->+0x5c). Any other level: nothing. s0 this, s1 the level.
 TMB_ROUTINE(0x16d0d0, "playBlowHornSound__12VehicleSound", calls, none)
 {
+    uint32_t volume3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -22154,9 +22424,9 @@ stamped:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(v0, as<VehicleSoundPlayBlowHornSoundFrame>(call.sp())->volume);
+    volume3 = as<VehicleSoundPlayBlowHornSoundFrame>(call.sp())->volume;
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(wide(volume3)) <= 0;
         call.leave(v0, 2);
         if (c)
             goto level6Played;
@@ -22244,6 +22514,7 @@ TMB_WAITS(0x16d0d0);
 // frame.
 TMB_ROUTINE(0x177d80, "playSmasherOpening__12SmasherSoundG11_animHandle", calls, none)
 {
+    uint32_t smasherSoundOpenHandle;
     uint32_t v0Value;
     uint32_t indexWord;
     uint64_t v0Value3;
@@ -22331,9 +22602,10 @@ frameRead:
     {
         if (wide(v0Value) == 0)
             goto stopLoop;
-        call.leave(a0, fieldAt<&TheGame::smasherSoundOpenHandle>(self));
+        smasherSoundOpenHandle = fieldAt<&TheGame::smasherSoundOpenHandle>(self);
+        call.leave(a0, smasherSoundOpenHandle);
         call.leave(a3, as<SmasherSoundPlaySmasherOpeningFrame>(call.sp())->pan);
-        if (call.reg64(a0) == 0)
+        if (wide(smasherSoundOpenHandle) == 0)
         {
             {
                 const uint64_t v0Value2 = 0xffffffffffff0000ull | 0xffffull;
@@ -22411,6 +22683,9 @@ TMB_WAITS(0x177d80);
 // sp+0x10..0x18; s3 &volume, s6 &pan, fp skip.
 TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
 {
+    uint32_t volume03;
+    uint64_t lo;
+    uint64_t lo2;
     uint32_t volume2;
     uint32_t a0Value2;
     uint32_t v0Value5;
@@ -22619,9 +22894,10 @@ audibleCheck:
     call.leave(t1, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume3);
     if (call.reg64(a0) != call.reg64(v0))
         goto morePlayers;
-    call.leave(a1, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume0);
+    volume03 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume0;
+    call.leave(a1, volume03);
     call.leave(a0, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1);
-    if (call.reg64(a1) == 0)
+    if (wide(volume03) == 0)
     {
         {
             const uint32_t volume1 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1;
@@ -22714,8 +22990,8 @@ leftLouder:
     }
 leftDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
-    call.leave64(v0, ctx->lo);
-    call.leave(v0, call.reg(v0) + 0x10e);
+    lo = ctx->lo;
+    call.leave(v0, static_cast<uint32_t>(lo) + 0x10e);
     as<IntCell>(call.reg(s6))->value = call.reg(v0);
     goto done;
 rightLouder:
@@ -22731,8 +23007,9 @@ rightLouder:
 rightDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
 rightPan:
-    call.leave64(v0, ctx->lo);
-    call.leave(v1, call.reg(v1) - call.reg(v0));
+    lo2 = ctx->lo;
+    call.leave64(v0, lo2);
+    call.leave(v1, call.reg(v1) - static_cast<uint32_t>(lo2));
 storePan:
     as<IntCell>(call.reg(s6))->value = call.reg(v1);
 done:
@@ -22752,6 +23029,12 @@ TMB_RESUMES(0x186b10, 0x186b70u, 0x186bd8u, 0x186c14u, 0x186c94u);
 // else this->+0x10 cleared and terminateLoop(this). s0 this.
 TMB_ROUTINE(0x16a408, "updateAnimationSound__14AnimationSound", calls, none)
 {
+    uint32_t animSoundKind3;
+    uint32_t volume;
+    uint32_t animSoundKind4;
+    uint32_t volume2;
+    uint32_t animSoundActive;
+    uint32_t vehicleKind2;
     uint32_t vehicle;
     uint32_t a0Value4;
     uint32_t animSoundFrame;
@@ -22831,9 +23114,10 @@ TMB_ROUTINE(0x16a408, "updateAnimationSound__14AnimationSound", calls, none)
     }
     if (wide(vehicleKind) == 0x40ull)
     {
-        call.leave(v1, as<Launcher>(launcherSaved - 0x770)->animSoundKind);
+        animSoundKind3 = as<Launcher>(launcherSaved - 0x770)->animSoundKind;
+        call.leave(v1, animSoundKind3);
         call.leave(v0, 1);
-        if (call.reg64(v1) != 1ull)
+        if (wide(animSoundKind3) != 1ull)
         {
             call.leave(v1, as<Vehicle>(vehicle)->vehicleKind);
             goto checkMotoId;
@@ -22861,9 +23145,10 @@ TMB_ROUTINE(0x16a408, "updateAnimationSound__14AnimationSound", calls, none)
             }
             if (call.callGuest(8, kCalcDualMonoMixVolPan, kTaxiMixed)) return;
         taxiMixed:
-            call.leave(a2, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->volume);
+            volume = as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->volume;
+            call.leave(a2, volume);
             call.leave(v0, 0x480000);
-            if (static_cast<int64_t>(call.reg64(a2)) > 0)
+            if (static_cast<int64_t>(wide(volume)) > 0)
             {
                 call.leave(a3, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->pan);
                 call.leave(a0, element<&GameData::gSpWeaponBanks>(0x480000u + 0x6154));
@@ -22885,9 +23170,10 @@ checkMotoId:
     }
     else
     {
-        call.leave(v1, as<Launcher>(launcherSaved - 0x770)->animSoundKind);
+        animSoundKind4 = as<Launcher>(launcherSaved - 0x770)->animSoundKind;
+        call.leave(v1, animSoundKind4);
         call.leave(v0, 1);
-        if (call.reg64(v1) != 1ull)
+        if (wide(animSoundKind4) != 1ull)
         {
             call.leave(v0, as<Launcher>(launcherSaved - 0x770)->animSoundAnim0);
             goto checkAnimation;
@@ -22916,9 +23202,10 @@ checkMotoId:
             }
             if (call.callGuest(8, kCalcDualMonoMixVolPan, kMotoMixed)) return;
         motoMixed:
-            call.leave(a2, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->volume);
+            volume2 = as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->volume;
+            call.leave(a2, volume2);
             call.leave(v0, 0x480000);
-            if (static_cast<int64_t>(call.reg64(a2)) > 0)
+            if (static_cast<int64_t>(wide(volume2)) > 0)
             {
                 call.leave(a3, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->pan);
                 call.leave(a0, as<Launcher>(0x480000u + 0x5990)->animSoundAnim0);
@@ -22938,9 +23225,10 @@ checkAnimation:
         if (c)
             goto stopped;
     }
-    call.leave(v1, as<Launcher>(launcherSaved - 0x770)->animSoundActive);
+    animSoundActive = as<Launcher>(launcherSaved - 0x770)->animSoundActive;
+    call.leave(v1, animSoundActive);
     call.leave64(ra, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(animSoundActive) != call.reg64(v0))
         goto restore;
     call.leave(a0, launcherSaved + 0x3c);
     if (call.callGuest(8, kAnimationIsRunning, kRunningChecked)) return;
@@ -23153,8 +23441,9 @@ entryPlayed:
     goto restore;
 notRunning:
     call.leave(a0, 0x100);
-    call.leave(v1, as<Vehicle>(call.reg(v0))->vehicleKind);
-    if (call.reg64(v1) != 0x100ull)
+    vehicleKind2 = as<Vehicle>(call.reg(v0))->vehicleKind;
+    call.leave(v1, vehicleKind2);
+    if (wide(vehicleKind2) != 0x100ull)
     {
         as<Launcher>(launcherSaved - 0x770)->animSoundActive = 0;
     }
@@ -23211,6 +23500,7 @@ TMB_WAITS(0x16a408);
 // and calls Exit(-1); the sector is stored all the same. s4 this, s6 0x4f0000, s5 0x500000.
 TMB_ROUTINE(0x184630, "initStreamingSoundSectorLocations__19AmbientSoundManager", calls, none)
 {
+    uint32_t fileSector4;
     uint32_t initStreamingSoundSectorLocationsJumps;
     uint32_t level;
     uint32_t level2;
@@ -23596,13 +23886,14 @@ actorEnded:
 actorExited:
     call.leave(v0, 0x50);
 storeActor:
-    call.leave(a2, as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector);
+    fileSector4 = as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector;
+    call.leave(a2, fileSector4);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
     {
         const uint32_t s2Value = call.reg(s2) + 1;
         const uint32_t streamingSound = call.reg(v1) + self;
         v1Value6 = static_cast<int64_t>(wide(s2Value)) < 15;
-        as<StreamingSound>(streamingSound + 0x50)->sector = call.reg(a2);
+        as<StreamingSound>(streamingSound + 0x50)->sector = fileSector4;
         call.leave(v0, streamingSound);
         call.leave(v1, v1Value6);
         call.leave(s2, s2Value);
@@ -23638,6 +23929,13 @@ TMB_WAITS(0x184630);
 // gGeneralBank), s4 kind, s6 the vehicle flag, s5 the ricochet flag.
 TMB_ROUTINE(0x17e768, "playMachineGunExplosion__14ExplosionSoundP8_fvectoriii", calls, none)
 {
+    uint32_t vehicleIndex;
+    uint32_t game2;
+    uint32_t minionShieldStrength;
+    uint32_t minionShieldStrength2;
+    uint32_t minionShieldStrength3;
+    uint32_t minionShieldStrength4;
+    uint32_t volume7;
     uint32_t vehicle;
     uint32_t playMachineGunExplosionJumps;
     uint32_t v0Value;
@@ -23727,15 +24025,17 @@ TMB_ROUTINE(0x17e768, "playMachineGunExplosion__14ExplosionSoundP8_fvectoriii", 
     if (call.callGuest(8, kIsInteractiveAVehicle, kInteractiveChecked)) return;
 interactiveChecked:
     call.move(s6, v0);
-    call.leave(v1, as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->vehicleIndex);
+    vehicleIndex = as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->vehicleIndex;
+    call.leave(v1, vehicleIndex);
     if (call.reg64(s6) != 0)
     {
         call.leave(v0, 0x2d00);
-        call.leave(a0, sdata->game);
+        game2 = sdata->game;
+        call.leave(a0, game2);
         call.leave(a1, 0x1e0);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x2d00u));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, vehicleIndex, 0x2d00u));
         {
-            vehicle = call.reg(a0) + call.reg(v1);
+            vehicle = game2 + call.reg(v1);
             vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
             call.leave(v0, vehicleKind);
             call.leave(a0, vehicle);
@@ -23746,24 +24046,28 @@ interactiveChecked:
         }
         else
         {
-            call.leave(v0, as<Vehicle>(vehicle)->minionShieldStrength[0]);
+            minionShieldStrength = as<Vehicle>(vehicle)->minionShieldStrength[0];
+            call.leave(v0, minionShieldStrength);
             call.leave64(ra, as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->savedRa);
-            if (static_cast<int64_t>(call.reg64(v0)) > 0)
+            if (static_cast<int64_t>(wide(minionShieldStrength)) > 0)
                 goto restoreS6;
-            call.leave(v0, as<Vehicle>(call.reg(a0))->minionShieldStrength[1]);
-            if (static_cast<int64_t>(call.reg64(v0)) > 0)
+            minionShieldStrength2 = as<Vehicle>(call.reg(a0))->minionShieldStrength[1];
+            call.leave(v0, minionShieldStrength2);
+            if (static_cast<int64_t>(wide(minionShieldStrength2)) > 0)
             {
                 call.leave64(s6, as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->savedS6);
                 goto restore;
             }
-            call.leave(v0, as<Vehicle>(call.reg(a0))->minionShieldStrength[2]);
-            if (static_cast<int64_t>(call.reg64(v0)) > 0)
+            minionShieldStrength3 = as<Vehicle>(call.reg(a0))->minionShieldStrength[2];
+            call.leave(v0, minionShieldStrength3);
+            if (static_cast<int64_t>(wide(minionShieldStrength3)) > 0)
             {
                 call.leave64(s6, as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->savedS6);
                 goto restore;
             }
-            call.leave(v0, as<Vehicle>(call.reg(a0))->minionShieldStrength[3]);
-            if (static_cast<int64_t>(call.reg64(v0)) > 0)
+            minionShieldStrength4 = as<Vehicle>(call.reg(a0))->minionShieldStrength[3];
+            call.leave(v0, minionShieldStrength4);
+            if (static_cast<int64_t>(wide(minionShieldStrength4)) > 0)
             {
                 call.leave64(s6, as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->savedS6);
                 goto restore;
@@ -23782,9 +24086,9 @@ interactiveChecked:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(v0, as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->volume);
+    volume7 = as<ExplosionSoundPlayMachineGunExplosionFrame>(call.sp())->volume;
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(wide(volume7)) <= 0;
         call.leave(v0, 0x16);
         if (c)
             goto otherPlayed;
@@ -24097,6 +24401,10 @@ TMB_WAITS(0x17e768);
 // playing one is stopped (soundStopSound) and the state set to 4 (a handle of -1 leaves it). s1 this.
 TMB_ROUTINE(0x184cf8, "updateSFXStreamingSound__17SFXStreamingSound", calls, none)
 {
+    uint32_t stopRequested2;
+    uint32_t handle7;
+    uint32_t kind;
+    uint32_t kind2;
     uint32_t a0Value4;
     uint32_t gCurrentId12;
     uint32_t handle2;
@@ -24172,9 +24480,10 @@ TMB_ROUTINE(0x184cf8, "updateSFXStreamingSound__17SFXStreamingSound", calls, non
     }
     if (wide(state) != 0)
     {
-        call.leave(v0, as<SfxStreamingSound>(sfxStreamingSoundSaved)->stopRequested);
+        stopRequested2 = as<SfxStreamingSound>(sfxStreamingSoundSaved)->stopRequested;
+        call.leave(v0, stopRequested2);
         call.leave(a0, 1);
-        if (call.reg64(v0) == 0)
+        if (wide(stopRequested2) == 0)
             goto notFading;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kFadeNow)) return;
@@ -24290,9 +24599,10 @@ notFading:
         }
         if (call.callGuest(8, kMathfManhatDist, kStartDistance)) return;
     startDistance:
-        call.leave(v0, as<SfxStreamingSound>(sfxStreamingSoundSaved)->handle);
+        handle7 = as<SfxStreamingSound>(sfxStreamingSoundSaved)->handle;
+        call.leave(v0, handle7);
         call.leave64(ra, as<SFXStreamingSoundUpdateSFXStreamingSoundFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (wide(handle7) != 0)
             goto restore;
         {
             const uint32_t volume2 = as<SFXStreamingSoundUpdateSFXStreamingSoundFrame>(call.sp())->volume;
@@ -24345,9 +24655,10 @@ notFading:
             goto otherId;
         }
     }
-    call.leave(v1, as<SfxStreamingSound>(sfxStreamingSoundSaved)->kind);
+    kind = as<SfxStreamingSound>(sfxStreamingSoundSaved)->kind;
+    call.leave(v1, kind);
     call.leave(v0, 5);
-    if (call.reg64(v1) == 5ull)
+    if (wide(kind) == 5ull)
         goto endStream;
      goto checkKind5;
 otherId:
@@ -24421,8 +24732,9 @@ checkLevel3:
     call.leave(v0, 6);
     if (!bozo::fcond(ctx))
         goto mixInner;
-    call.leave(v1, as<SfxStreamingSound>(sfxStreamingSoundSaved)->kind);
-    if (call.reg64(v1) != call.reg64(v0))
+    kind2 = as<SfxStreamingSound>(sfxStreamingSoundSaved)->kind;
+    call.leave(v1, kind2);
+    if (wide(kind2) != call.reg64(v0))
     {
         call.leave(a1, as<SfxStreamingSound>(sfxStreamingSoundSaved)->mixInner);
         goto mixOuter;
@@ -24563,6 +24875,9 @@ TMB_WAITS(0x184cf8);
 // where, s0 mode (then phase - 6), s5 phase, s4 timer.
 TMB_ROUTINE(0x171f50, "updateBossSound__14FinalBossSoundP8_fvectoriii", calls, none)
 {
+    uint32_t volume2;
+    uint32_t engineLoop3;
+    uint32_t phaseLoop4;
     uint32_t s0Value;
     uint32_t damagedShieldHandle;
     uint32_t engineLoop;
@@ -24659,18 +24974,20 @@ TMB_ROUTINE(0x171f50, "updateBossSound__14FinalBossSoundP8_fvectoriii", calls, n
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
 firstMixed:
     call.leave(v0, 3);
-    call.leave(a2, as<FinalBossSoundUpdateBossSoundFrame>(call.sp())->volume);
+    volume2 = as<FinalBossSoundUpdateBossSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
     if (call.reg64(s0) != 3ull)
     {
-        if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+        if (static_cast<int64_t>(wide(volume2)) <= 0)
         {
             call.leave(v1, as<FinalBossSound>(self)->engineLoop);
         }
         else
         {
-            call.leave(a0, as<FinalBossSound>(self)->engineLoop);
+            engineLoop3 = as<FinalBossSound>(self)->engineLoop;
+            call.leave(a0, engineLoop3);
             call.leave(a3, as<FinalBossSoundUpdateBossSoundFrame>(call.sp())->pan);
-            if (call.reg64(a0) == 0)
+            if (wide(engineLoop3) == 0)
             {
                 {
                     const uint64_t engineLoop2 = 0xffffffffffff0000ull | 0xffffull;
@@ -24875,9 +25192,10 @@ checkFinal:
         call.leave(t1, 0);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kThirdMixed)) return;
     thirdMixed:
-        call.leave(a0, as<FinalBossSound>(self)->phaseLoop);
+        phaseLoop4 = as<FinalBossSound>(self)->phaseLoop;
+        call.leave(a0, phaseLoop4);
         call.leave(a3, as<FinalBossSoundUpdateBossSoundFrame>(call.sp())->pan);
-        if (call.reg64(a0) == 0)
+        if (wide(phaseLoop4) == 0)
         {
             {
                 const uint64_t phaseLoop3 = 0xffffffffffff0000ull | 0xffffull;
@@ -25017,6 +25335,7 @@ TMB_WAITS(0x171f50);
 // jumps with the pitch bend mathfRand(0, 0x7fff), skipped for a volume of 0 or less. t0 this, s1 volume, s2 pan.
 TMB_ROUTINE(0x170670, "playCollisionSound__12VehicleSoundii", calls, none)
 {
+    uint32_t padDriveByte3;
     uint64_t a1Value;
     uint64_t shieldUp;
     uint32_t s1Value2;
@@ -25127,9 +25446,9 @@ TMB_ROUTINE(0x170670, "playCollisionSound__12VehicleSoundii", calls, none)
         return;
     }
     // type: a3 Vehicle
-    call.leave(v0, as<Vehicle>(call.reg(a3))->padDriveByte3);
+    padDriveByte3 = as<Vehicle>(call.reg(a3))->padDriveByte3;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(padDriveByte3) == 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 21);
         if (c)
             goto notFlag58b;
@@ -25418,6 +25737,18 @@ TMB_WAITS(0x170670);
 // s0 this, s1 volume, s2 pan.
 TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
 {
+    uint32_t carHitStruck;
+    uint32_t hitCarModel2;
+    uint32_t soundRoofLoop2;
+    uint32_t minionShieldStrength2;
+    uint32_t minionShieldStrength3;
+    uint32_t minionShieldStrength4;
+    uint32_t soundContactLoop2;
+    uint32_t surface;
+    uint32_t vehicleKind;
+    uint32_t specialActive;
+    uint32_t smashRaised;
+    uint32_t specialActive2;
     uint32_t vehicle;
     uint64_t vehicle3;
     uint32_t gameMode;
@@ -25495,18 +25826,20 @@ TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
     }
     if (wide(v0Value) != 0)
     {
-        call.leave(v0, as<Vehicle>(vehicle)->carHitStruck);
+        carHitStruck = as<Vehicle>(vehicle)->carHitStruck;
+        call.leave(v0, carHitStruck);
         call.leave64(ra, as<VehicleSoundPlayVehicleCollisionFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (wide(carHitStruck) != 0)
             goto restore;
     }
     call.leave64(ra, as<VehicleSoundPlayVehicleCollisionFrame>(call.sp())->savedRa);
     if (call.reg64(s1) == 0)
         goto restore;
-    call.leave(v1, as<Vehicle>(call.reg(a3))->hitCarModel);
+    hitCarModel2 = as<Vehicle>(call.reg(a3))->hitCarModel;
+    call.leave(v1, hitCarModel2);
     // type: v1 HierCsPool
     call.leave(a1, 0x8800000);
-    if (call.reg64(v1) == 0)
+    if (wide(hitCarModel2) == 0)
         goto contacts;
     {
         const uint32_t epNode = as<HierCsPool>(call.reg(v1))->epNode;
@@ -25524,9 +25857,10 @@ TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
     {
          if (call.callGuest(8, kTimerGetFieldCount, kRoofStamped)) return;
     roofStamped:
-        call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundRoofLoop);
+        soundRoofLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundRoofLoop;
+        call.leave(v1, soundRoofLoop2);
         as<VehicleSound>(vehicleSoundSaved)->soundRoofStamp = call.reg(v0);
-        if (call.reg64(v1) == 0)
+        if (wide(soundRoofLoop2) == 0)
         {
             {
                 const uint64_t soundRoofLoop = 0xffffffffffff0000ull | 0xffffull;
@@ -25632,14 +25966,17 @@ bossFound:
     }
     if (static_cast<int64_t>(wide(minionShieldStrength)) <= 0)
     {
-        call.leave(v0, as<Vehicle>(static_cast<uint32_t>(vehicle3))->minionShieldStrength[1]);
-        if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        minionShieldStrength2 = as<Vehicle>(static_cast<uint32_t>(vehicle3))->minionShieldStrength[1];
+        call.leave(v0, minionShieldStrength2);
+        if (static_cast<int64_t>(wide(minionShieldStrength2)) > 0)
             goto bossHit;
-        call.leave(v0, as<Vehicle>(call.reg(v1))->minionShieldStrength[2]);
-        if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        minionShieldStrength3 = as<Vehicle>(call.reg(v1))->minionShieldStrength[2];
+        call.leave(v0, minionShieldStrength3);
+        if (static_cast<int64_t>(wide(minionShieldStrength3)) > 0)
             goto bossHit;
-        call.leave(v0, as<Vehicle>(call.reg(v1))->minionShieldStrength[3]);
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        minionShieldStrength4 = as<Vehicle>(call.reg(v1))->minionShieldStrength[3];
+        call.leave(v0, minionShieldStrength4);
+        if (static_cast<int64_t>(wide(minionShieldStrength4)) <= 0)
         {
             call.leave(a3, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
             // type: a3 Vehicle
@@ -25649,9 +25986,10 @@ bossFound:
 bossHit:
      if (call.callGuest(8, kTimerGetFieldCount, kBossStamped)) return;
 bossStamped:
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundContactLoop);
+    soundContactLoop2 = as<VehicleSound>(vehicleSoundSaved)->soundContactLoop;
+    call.leave(v1, soundContactLoop2);
     as<VehicleSound>(vehicleSoundSaved)->soundContactStamp = call.reg(v0);
-    if (call.reg64(v1) != 0)
+    if (wide(soundContactLoop2) != 0)
         goto contactPlayed;
     {
         const uint64_t s1Value2 = call.reg64(s1);
@@ -25708,8 +26046,9 @@ scanContact:
     }
     else
     {
-        call.leave(v0, as<HitResult>(hitResult)->surface);
-        if (call.reg64(v0) != call.reg64(t1))
+        surface = as<HitResult>(hitResult)->surface;
+        call.leave(v0, surface);
+        if (wide(surface) != call.reg64(t1))
         {
             call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(hitResult)->volumeKind)));
             goto contactDone;
@@ -25757,17 +26096,19 @@ contactDone:
         goto scanContact;
     }
 afterContacts:
-    call.leave(v1, as<Vehicle>(call.reg(a3))->vehicleKind);
+    vehicleKind = as<Vehicle>(call.reg(a3))->vehicleKind;
+    call.leave(v1, vehicleKind);
     {
-        const bool c = call.reg64(v1) != 0x160ull;
+        const bool c = wide(vehicleKind) != 0x160ull;
         call.leave(v0, 0x1a0);
         if (c)
             goto checkSemi;
     }
-    call.leave(v0, as<Vehicle>(call.reg(a3))->specialActive);
+    specialActive = as<Vehicle>(call.reg(a3))->specialActive;
+    call.leave(v0, specialActive);
     call.leave(v1, call.reg(a3) + 0x1b70);
     // type: v1 Tire 0xe0
-    if (call.reg64(v0) != 0)
+    if (wide(specialActive) != 0)
     {
         call.leave(a1, 1);
         call.leave(a0, 3);
@@ -25775,10 +26116,11 @@ afterContacts:
         {
     axleWheel:
             // type: v1 Tire 0xe0
-            call.leave(v0, as<Tire>(call.reg(v1) - 0xe0)->smashRaised);
+            smashRaised = as<Tire>(call.reg(v1) - 0xe0)->smashRaised;
+            call.leave(v0, smashRaised);
             call.leave(a0, call.reg(a0) - 0x1);
             call.leave(v1, call.reg(v1) + 0xf0);
-            if (call.reg64(v0) != 0)
+            if (wide(smashRaised) != 0)
                 call.leave64(s4, call.reg64(a1));
             if (static_cast<int64_t>(call.reg64(a0)) < 0)
                 break;
@@ -25804,9 +26146,10 @@ checkSemi:
     if (call.reg64(v1) == call.reg64(v0))
     {
         // type: a3 Vehicle
-        call.leave(v0, as<Vehicle>(call.reg(a3))->specialActive);
+        specialActive2 = as<Vehicle>(call.reg(a3))->specialActive;
+        call.leave(v0, specialActive2);
         call.move(a1, s1);
-        if (call.reg64(v0) == 0)
+        if (wide(specialActive2) == 0)
             goto collisionPan;
          if (call.callGuest(8, kTimerGetFieldCount, kSemiNow)) return;
     semiNow:
@@ -27333,6 +27676,9 @@ TMB_WAITS(0x1739f0);
 //   Any other: nothing. s1 this, s2 FreewayCraneHandle base / then 3, s4 CarSecretHandle base.
 TMB_ROUTINE(0x17a6d0, "updateCarRevealSound__14CarRevealSound", calls, none)
 {
+    uint32_t volume5;
+    uint32_t handle6;
+    uint32_t handle7;
     uint32_t active;
     uint32_t handle;
     uint32_t handle2;
@@ -27503,18 +27849,20 @@ craneRunningChecked:
         goto craneLoop;
     }
 craneLoop:
-    call.leave(a2, as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume);
+    volume5 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume5);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 199);
-    if (static_cast<int64_t>(call.reg64(a2)) > 0)
+    if (static_cast<int64_t>(wide(volume5)) > 0)
     {
         {
             const bool c = call.reg64(v0) == 0;
             call.leave(v0, call.reg(s0) - 0xdc);
             if (!c)
             {
-                call.leave(a0, as<CarRevealSound>(carRevealSoundSaved)->handle);
+                handle6 = as<CarRevealSound>(carRevealSoundSaved)->handle;
+                call.leave(a0, handle6);
                 call.leave(a3, as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan);
-                if (call.reg64(a0) == 0)
+                if (wide(handle6) == 0)
                 {
                     {
                         const uint64_t handle3 = 0xffffffffffff0000ull | 0xffffull;
@@ -27547,9 +27895,10 @@ craneLoop:
         call.leave(v0, call.reg64(v0) < 0x245ull);
         if (call.reg64(v0) == 0)
             goto craneSilent;
-        call.leave(a0, as<CarRevealSound>(carRevealSoundSaved)->handle);
+        handle7 = as<CarRevealSound>(carRevealSoundSaved)->handle;
+        call.leave(a0, handle7);
         call.leave(v1, 0x480000);
-        if (call.reg64(a0) == 0)
+        if (wide(handle7) == 0)
         {
             {
                 const uint32_t pan2 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan;
@@ -27828,6 +28177,11 @@ TMB_WAITS(0x17a6d0);
 // An armed echo (+0xc) once (now - +0x8) exceeds +0x14 * 60 fields: +0xc 0, the same mix and play again.
 TMB_ROUTINE(0x1734c8, "updateCloudSound__10CloudSound", calls, none)
 {
+    uint32_t volume;
+    uint32_t loopHandle3;
+    uint32_t lightningStrikeDuration;
+    uint32_t volume2;
+    uint32_t volume3;
     uint32_t active;
     uint32_t level2;
     uint32_t level3;
@@ -27928,14 +28282,16 @@ TMB_ROUTINE(0x1734c8, "updateCloudSound__10CloudSound", calls, none)
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kLoopMixed)) return;
 loopMixed:
-    call.leave(a2, as<CloudSoundUpdateCloudSoundFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume = as<CloudSoundUpdateCloudSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume);
+    if (static_cast<int64_t>(wide(volume)) <= 0)
     {
         call.leave(v1, as<CloudSound>(cloudSoundSaved)->loopHandle);
         goto silent;
     }
-    call.leave(a0, as<CloudSound>(cloudSoundSaved)->loopHandle);
-    if (call.reg64(a0) != 0)
+    loopHandle3 = as<CloudSound>(cloudSoundSaved)->loopHandle;
+    call.leave(a0, loopHandle3);
+    if (wide(loopHandle3) != 0)
         goto loopPlaying;
     {
         const uint64_t loopHandle2 = 0xffffffffffff0000ull | 0xffffull;
@@ -28059,8 +28415,9 @@ off:
         call.leave(v1, sdata->LightningStrikeTime);
     }
 lightning:
-    call.leave(v0, sdata->LightningStrikeDuration);
-    if (call.reg64(v1) != call.reg64(v0))
+    lightningStrikeDuration = sdata->LightningStrikeDuration;
+    call.leave(v0, lightningStrikeDuration);
+    if (call.reg64(v1) != wide(lightningStrikeDuration))
     {
         call.leave(v0, as<CloudSound>(cloudSoundSaved)->echoArmed);
         goto echo;
@@ -28107,9 +28464,10 @@ thunderMix:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kThunderMixed)) return;
 thunderMixed:
-    call.leave(a0, as<CloudSoundUpdateCloudSoundFrame>(call.sp())->volume);
+    volume2 = as<CloudSoundUpdateCloudSoundFrame>(call.sp())->volume;
+    call.leave(a0, volume2);
     call.leave(v1, sdata->shell);
-    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
         goto thunderPlayedB;
     {
         const uint64_t v0Value6 = 0x10000ull | 0x8000ull;
@@ -28222,9 +28580,10 @@ now:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kEchoMixed)) return;
 echoMixed:
-    call.leave(a0, as<CloudSoundUpdateCloudSoundFrame>(call.sp())->volume);
+    volume3 = as<CloudSoundUpdateCloudSoundFrame>(call.sp())->volume;
+    call.leave(a0, volume3);
     call.leave(v1, sdata->shell);
-    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+    if (static_cast<int64_t>(wide(volume3)) <= 0)
         goto echoPlayedB;
     {
         const uint64_t v0Value8 = 0x10000ull | 0x8000ull;
@@ -28309,6 +28668,7 @@ TMB_WAITS(0x1734c8);
 // s0 the game offset 0x163070 (level 2) or the phone index (level 5), s2 the phones (level 5).
 TMB_ROUTINE(0x17b380, "updateLevelObjectSound__16LevelObjectSound", calls, none)
 {
+    uint32_t gShipHasDocked;
     uint32_t a0Value5;
     uint32_t gameMode;
     uint32_t updateLevelObjectSoundJumps;
@@ -28589,9 +28949,10 @@ l2Train2:
     call.jumpGuest(kUpdateCarRevealSound);
     return;
 level3:
-    call.leave(v1, sdata->gShipHasDocked);
+    gShipHasDocked = sdata->gShipHasDocked;
+    call.leave(v1, gShipHasDocked);
     call.leave(v0, 1);
-    if (call.reg64(v1) != 1ull)
+    if (wide(gShipHasDocked) != 1ull)
     {
         call.leave(a0, self + 0x3f0);
     }
@@ -28820,6 +29181,16 @@ TMB_WAITS(0x17b380);
 // s1 this, s2 vehicle, s0 the field gap.
 TMB_ROUTINE(0x17c3a8, "updateLauncherSound__13LauncherSoundP7Vehicle", calls, none)
 {
+    uint32_t vehicleKind;
+    uint32_t launcherWeapon;
+    uint32_t specialActive;
+    uint32_t weaponAmmo;
+    uint32_t soundGunLoop3;
+    uint32_t state;
+    uint32_t skillTargetInReticle;
+    uint32_t skillShotCharging;
+    uint32_t insideLoop3;
+    uint32_t soundInsideLoop;
     uint32_t insideLoop;
     uint32_t reticleLoop;
     uint32_t soundFoldOutLoop;
@@ -28915,21 +29286,25 @@ TMB_ROUTINE(0x17c3a8, "updateLauncherSound__13LauncherSoundP7Vehicle", calls, no
     as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->pan = 0;
     if (bozo::fcond(ctx))
         goto idleChargedStopped;
-    call.leave(v1, as<Vehicle>(call.reg(s2))->vehicleKind);
+    vehicleKind = as<Vehicle>(call.reg(s2))->vehicleKind;
+    call.leave(v1, vehicleKind);
     {
-        const bool c = call.reg64(v1) != 0xe0ull;
+        const bool c = wide(vehicleKind) != 0xe0ull;
         call.leave(v0, 1);
         if (c)
             goto loopOff;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s2))->launcherWeapon);
-    if (call.reg64(v1) == call.reg64(v0))
+    launcherWeapon = as<Vehicle>(call.reg(s2))->launcherWeapon;
+    call.leave(v1, launcherWeapon);
+    if (wide(launcherWeapon) == call.reg64(v0))
     {
-        call.leave(v0, as<Vehicle>(call.reg(s2))->specialActive);
-        if (call.reg64(v0) != 0)
+        specialActive = as<Vehicle>(call.reg(s2))->specialActive;
+        call.leave(v0, specialActive);
+        if (wide(specialActive) != 0)
             goto loopOff;
-        call.leave(v0, as<Vehicle>(call.reg(s2))->weaponAmmo[1]);
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        weaponAmmo = as<Vehicle>(call.reg(s2))->weaponAmmo[1];
+        call.leave(v0, weaponAmmo);
+        if (static_cast<int64_t>(wide(weaponAmmo)) <= 0)
             goto loopOff;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         call.leave(a0, call.reg(s2) + 0x1d0);
@@ -28942,9 +29317,10 @@ TMB_ROUTINE(0x17c3a8, "updateLauncherSound__13LauncherSoundP7Vehicle", calls, no
         call.leave(t1, 0);
         if (call.callGuest(8, kCalcDualMonoMixVolPan, kLoopMixed)) return;
     loopMixed:
-        call.leave(a0, as<Launcher>(self - 0x6e0)->soundGunLoop);
+        soundGunLoop3 = as<Launcher>(self - 0x6e0)->soundGunLoop;
+        call.leave(a0, soundGunLoop3);
         call.leave(v1, 0x480000);
-        if (call.reg64(a0) == 0)
+        if (wide(soundGunLoop3) == 0)
         {
             {
                 const uint32_t pan = as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->pan;
@@ -29144,23 +29520,26 @@ chargeCheck:
     }
     else
     {
-        call.leave(v1, as<Vehicle>(call.reg(s2))->state);
+        state = as<Vehicle>(call.reg(s2))->state;
+        call.leave(v1, state);
         call.leave(v0, 1);
         call.leave64(ra, as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->savedRa);
-        if (call.reg64(v1) != 1ull)
+        if (wide(state) != 1ull)
             goto restore;
         call.leave(a0, as<LauncherSound>(self)->launcher);
         // type: a0 Launcher
     }
-    call.leave(v0, as<Launcher>(call.reg(a0))->skillTargetInReticle);
-    if (call.reg64(v0) == 0)
+    skillTargetInReticle = as<Launcher>(call.reg(a0))->skillTargetInReticle;
+    call.leave(v0, skillTargetInReticle);
+    if (wide(skillTargetInReticle) == 0)
     {
         call.leave(a0, as<Launcher>(self - 0x6e0)->soundReticleLoop);
         goto idle;
     }
     // type: a0 Launcher
-    call.leave(v0, as<Launcher>(call.reg(a0))->skillShotCharging);
-    if (call.reg64(v0) == 0)
+    skillShotCharging = as<Launcher>(call.reg(a0))->skillShotCharging;
+    call.leave(v0, skillShotCharging);
+    if (wide(skillShotCharging) == 0)
     {
         call.leave(a0, as<LauncherSound>(self)->reticleLoop);
         goto idle;
@@ -29286,9 +29665,10 @@ chargedCompare:
     }
     else
     {
-        call.leave(v0, as<LauncherSound>(self)->insideLoop);
+        insideLoop3 = as<LauncherSound>(self)->insideLoop;
+        call.leave(v0, insideLoop3);
         call.leave64(ra, as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (wide(insideLoop3) != 0)
             goto restore;
         {
             const uint64_t insideLoop2 = 0xffffffffffff0000ull | 0xffffull;
@@ -29340,9 +29720,10 @@ idle:
         if (call.reg64(a0) != 0)
             goto idleStopCharge;
     }
-    call.leave(v1, as<Launcher>(self - 0x6e0)->soundInsideLoop);
+    soundInsideLoop = as<Launcher>(self - 0x6e0)->soundInsideLoop;
+    call.leave(v1, soundInsideLoop);
     call.leave64(ra, as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) == call.reg64(v0))
+    if (wide(soundInsideLoop) == call.reg64(v0))
         goto restore;
     call.leave64(s2, as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->savedS2);
     if (call.reg64(v1) == 0)
@@ -29397,6 +29778,14 @@ TMB_WAITS(0x17c3a8);
 // otherwise a playing loop is stopped (soundStopSound(&loop)). s1 this, s0/s3 the volume/pan addresses.
 TMB_ROUTINE(0x175270, "updatePrisonFirstRoomDoorsSound__16PrisonLevelSound", calls, none)
 {
+    uint32_t volume2;
+    uint32_t firstRoomDoorLoop03;
+    uint32_t volume3;
+    uint32_t firstRoomDoorLoop13;
+    uint32_t volume4;
+    uint32_t firstRoomDoorLoop23;
+    uint32_t volume5;
+    uint32_t firstRoomDoorLoop33;
     uint32_t firstRoomDoorLoop0;
     uint32_t firstRoomDoorLoop1;
     uint32_t firstRoomDoorLoop2;
@@ -29513,15 +29902,17 @@ runningChecked:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kDoor1Mixed)) return;
 door1Mixed:
-    call.leave(a2, as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume);
+    volume2 = as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume2);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 300);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume2)) <= 0)
         goto door1Silent;
     if (call.reg64(v0) == 0)
         goto door1Silent;
-    call.leave(a0, as<PrisonLevelSound>(self)->firstRoomDoorLoop0);
+    firstRoomDoorLoop03 = as<PrisonLevelSound>(self)->firstRoomDoorLoop0;
+    call.leave(a0, firstRoomDoorLoop03);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(firstRoomDoorLoop03) == 0)
     {
         {
             const uint64_t firstRoomDoorLoop02 = 0xffffffffffff0000ull | 0xffffull;
@@ -29612,15 +30003,17 @@ door1Done:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kDoor2Mixed)) return;
 door2Mixed:
-    call.leave(a2, as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume);
+    volume3 = as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume3);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 300);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume3)) <= 0)
         goto door2Silent;
     if (call.reg64(v0) == 0)
         goto door2Silent;
-    call.leave(a0, as<PrisonLevelSound>(self)->firstRoomDoorLoop1);
+    firstRoomDoorLoop13 = as<PrisonLevelSound>(self)->firstRoomDoorLoop1;
+    call.leave(a0, firstRoomDoorLoop13);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(firstRoomDoorLoop13) == 0)
     {
         {
             const uint64_t firstRoomDoorLoop12 = 0xffffffffffff0000ull | 0xffffull;
@@ -29711,15 +30104,17 @@ door2Done:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kDoor3Mixed)) return;
 door3Mixed:
-    call.leave(a2, as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume);
+    volume4 = as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume4);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 300);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume4)) <= 0)
         goto door3Silent;
     if (call.reg64(v0) == 0)
         goto door3Silent;
-    call.leave(a0, as<PrisonLevelSound>(self)->firstRoomDoorLoop2);
+    firstRoomDoorLoop23 = as<PrisonLevelSound>(self)->firstRoomDoorLoop2;
+    call.leave(a0, firstRoomDoorLoop23);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(firstRoomDoorLoop23) == 0)
     {
         {
             const uint64_t firstRoomDoorLoop22 = 0xffffffffffff0000ull | 0xffffull;
@@ -29810,15 +30205,17 @@ door3Done:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kDoor4Mixed)) return;
 door4Mixed:
-    call.leave(a2, as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume);
+    volume5 = as<PrisonLevelSoundUpdatePrisonFirstRoomDoorsSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume5);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 300);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    if (static_cast<int64_t>(wide(volume5)) <= 0)
         goto door4Silent;
     if (call.reg64(v0) == 0)
         goto door4Silent;
-    call.leave(a0, as<PrisonLevelSound>(self)->firstRoomDoorLoop3);
+    firstRoomDoorLoop33 = as<PrisonLevelSound>(self)->firstRoomDoorLoop3;
+    call.leave(a0, firstRoomDoorLoop33);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(firstRoomDoorLoop33) == 0)
     {
         {
             const uint64_t firstRoomDoorLoop32 = 0xffffffffffff0000ull | 0xffffull;
@@ -29920,6 +30317,8 @@ TMB_WAITS(0x175270);
 //     snd_SoundIsStillPlayingCB(handle, soundPlayCB, this); with none a playing stream goes to setState(this, 0).
 TMB_ROUTINE(0x1850a0, "updateInteriorSFXStreamingSound__17SFXStreamingSound", calls, none)
 {
+    uint32_t handle3;
+    uint32_t handle4;
     uint32_t a1Value;
     uint32_t a1Value2;
     uint32_t a1Value3;
@@ -30457,9 +30856,10 @@ setStateField:
 notFading:
     if (call.reg64(t5) == call.reg64(v0))
     {
-        call.leave(v0, as<StreamingSound>(self)->handle);
+        handle3 = as<StreamingSound>(self)->handle;
+        call.leave(v0, handle3);
         call.leave(a2, 0x180000);
-        if (call.reg64(v0) != 0)
+        if (wide(handle3) != 0)
             goto done;
         {
             const uint64_t handle2 = 0xffffffffffff0000ull | 0xffffull;
@@ -30492,9 +30892,10 @@ notFading:
     }
     else
     {
-        call.leave(a0, as<StreamingSound>(self)->handle);
+        handle4 = as<StreamingSound>(self)->handle;
+        call.leave(a0, handle4);
         call.leave(v0, 3);
-        if (call.reg64(a0) == 0)
+        if (wide(handle4) == 0)
         {
             as<StreamingSound>(self)->state = 3u;
             goto done;
@@ -31161,6 +31562,12 @@ TMB_WAITS(0x185558);
 // s3 this, s1 vehicle, s0 weapon, s2 handle.
 TMB_ROUTINE(0x17d0b8, "activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi", calls, none)
 {
+    uint32_t launcherWeapon;
+    uint32_t vehicleKind;
+    uint32_t launcherWeapon2;
+    uint32_t launcherWeapon3;
+    uint32_t chargerCharge;
+    uint64_t lo;
     uint32_t level;
     uint64_t a3Value;
     uint32_t activateWeaponSoundJumps;
@@ -31292,9 +31699,10 @@ TMB_ROUTINE(0x17d0b8, "activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi
                 goto mixChoice;
         }
     }
-    call.leave(v1, as<Vehicle>(call.reg(s1))->launcherWeapon);
+    launcherWeapon = as<Vehicle>(call.reg(s1))->launcherWeapon;
+    call.leave(v1, launcherWeapon);
     {
-        const bool c = call.reg64(v1) != 8ull;
+        const bool c = wide(launcherWeapon) != 8ull;
         call.leave(v0, 0xd);
         if (!c)
         {
@@ -31511,15 +31919,17 @@ weapon13:
     call.leave(v0, 0xc0);
     if (call.reg64(s1) == 0)
         goto weapon13NoVehicle;
-    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
+    vehicleKind = as<Vehicle>(call.reg(s1))->vehicleKind;
+    call.leave(v1, vehicleKind);
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = wide(vehicleKind) != call.reg64(v0);
         call.leave(v0, 1);
         if (!c)
         {
-            call.leave(v1, as<Vehicle>(call.reg(s1))->launcherWeapon);
+            launcherWeapon2 = as<Vehicle>(call.reg(s1))->launcherWeapon;
+            call.leave(v1, launcherWeapon2);
             call.leave(t2, 0x180000);
-            if (call.reg64(v1) != 1ull)
+            if (wide(launcherWeapon2) != 1ull)
                 goto weapon13Level;
             {
                 const uint32_t pan8 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
@@ -31551,9 +31961,10 @@ weapon13Level:
             goto weapon13Plain;
     }
 weapon13LevelVehicle:
-    call.leave(v1, as<Vehicle>(call.reg(s1))->launcherWeapon);
+    launcherWeapon3 = as<Vehicle>(call.reg(s1))->launcherWeapon;
+    call.leave(v1, launcherWeapon3);
     {
-        const bool c = call.reg64(v1) != 8ull;
+        const bool c = wide(launcherWeapon3) != 8ull;
         call.leave(v0, 0x480000);
         if (!c)
         {
@@ -31649,10 +32060,11 @@ weapon17GapCompared:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kWeapon17Stamped)) return;
 weapon17Stamped:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->chargerCharge);
+    chargerCharge = as<Vehicle>(call.reg(s1))->chargerCharge;
+    call.leave(a0, chargerCharge);
     call.leave(v1, 0xa);
     as<Vehicle>(call.reg(s1))->launcherSoundChargerStamp = call.reg(v0);
-    bozo::div(ctx->hi, ctx->lo, call.reg(a0), 0xau);
+    bozo::div(ctx->hi, ctx->lo, chargerCharge, 0xau);
     if (0xaull == 0)
     {
         ctx->pc = 0x17d46c;
@@ -31660,9 +32072,10 @@ weapon17Stamped:
         goto weapon17Divided;
     }
 weapon17Divided:
-    call.leave64(a0, ctx->lo);
+    lo = ctx->lo;
+    call.leave64(a0, lo);
     {
-        v1Value4 = call.reg(a0) + 1;
+        v1Value4 = static_cast<uint32_t>(lo) + 1;
         v0Value8 = static_cast<int64_t>(wide(v1Value4)) < 6;
         call.leave(v1, v1Value4);
     }
@@ -31813,6 +32226,11 @@ TMB_WAITS(0x17d0b8);
 // s0 this, s1 where (later this->+0x14), s4/s3 the volume/pan addresses, t1 the array.
 TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
 {
+    uint32_t jetSoundEngineHandle2;
+    uint32_t gunLoop2;
+    uint32_t fireLoop2;
+    uint32_t flybyHandle2;
+    uint32_t flybyPlayed;
     uint32_t v1Value4;
     uint32_t dead;
     uint32_t numPlayers;
@@ -32072,8 +32490,9 @@ mixDone:
     call.leave(a2, self + 0x1c);
     if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
 approachFound:
-    call.leave(v0, fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8));
-    if (call.reg64(v0) == 0)
+    jetSoundEngineHandle2 = fieldAt<&JunkJet::jetSoundEngineHandle>(self + 0x8);
+    call.leave(v0, jetSoundEngineHandle2);
+    if (wide(jetSoundEngineHandle2) == 0)
     {
         as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->approachSpeed = 0;
         goto doppler;
@@ -32187,9 +32606,10 @@ whine:
     }
     else
     {
-        call.leave(a0, as<JetSound>(self)->gunLoop);
+        gunLoop2 = as<JetSound>(self)->gunLoop;
+        call.leave(a0, gunLoop2);
         f[0] = as<JetSound>(self)->pitch;
-        if (call.reg64(a0) == 0)
+        if (wide(gunLoop2) == 0)
         {
             {
                 const uint64_t gunLoop = 0xffffffffffff0000ull | 0xffffull;
@@ -32233,9 +32653,10 @@ roar:
         call.leave(s1, fieldAt<&JunkJet::soundCrashing>(self + 0x14));
         goto flyby;
     }
-    call.leave(a0, as<JetSound>(self)->fireLoop);
+    fireLoop2 = as<JetSound>(self)->fireLoop;
+    call.leave(a0, fireLoop2);
     call.leave(a2, as<JetSoundUpdateJetSoundFrame>(call.reg(fp))->volume);
-    if (call.reg64(a0) == 0)
+    if (wide(fireLoop2) == 0)
     {
         {
             const uint64_t fireLoop = 0xffffffffffff0000ull | 0xffffull;
@@ -32325,12 +32746,14 @@ flyby:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFlybyMixed)) return;
 flybyMixed:
-    call.leave(a0, as<JetSound>(self)->flybyHandle);
-    if (call.reg64(a0) == 0)
+    flybyHandle2 = as<JetSound>(self)->flybyHandle;
+    call.leave(a0, flybyHandle2);
+    if (wide(flybyHandle2) == 0)
     {
-        call.leave(v0, as<JetSound>(self)->flybyPlayed);
+        flybyPlayed = as<JetSound>(self)->flybyPlayed;
+        call.leave(v0, flybyPlayed);
         call.leave(v1, 0x480000);
-        if (call.reg64(v0) != 0)
+        if (wide(flybyPlayed) != 0)
             goto flybyPlaying;
         {
             as<JetSound>(self)->flybyPlayed = call.reg(s1);
@@ -33906,6 +34329,7 @@ TMB_WAITS(0x181098);
 // s1 this, s2 where, s4 boss, t1 the array.
 TMB_ROUTINE(0x178848, "updateHelicopterSound__15HelicopterSoundP8_fvectorii", calls, none)
 {
+    uint32_t loopHandle19;
     uint32_t v1Value10;
     uint32_t v1Value6;
     uint32_t a0Value2;
@@ -34266,8 +34690,9 @@ mix:
     call.leave(a2, self + 4);
     if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
 approachFound:
-    call.leave(v0, as<HelicopterSound>(self)->loopHandle);
-    if (call.reg64(v0) == 0)
+    loopHandle19 = as<HelicopterSound>(self)->loopHandle;
+    call.leave(v0, loopHandle19);
+    if (wide(loopHandle19) == 0)
     {
         as<HelicopterSoundUpdateHelicopterSoundFrame>(call.reg(fp))->approachSpeed = 0;
         goto doppler;
@@ -34764,6 +35189,13 @@ TMB_WAITS(0x178848);
 // s3 this.
 TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
 {
+    uint32_t soundIdleLoop5;
+    uint32_t airborne;
+    uint32_t soundHighLoop6;
+    uint32_t soundHighLoop7;
+    uint32_t state3;
+    uint32_t soundRevPlayed;
+    uint32_t state4;
     uint32_t hasCamera;
     uint32_t hasCamera2;
     uint32_t soundEngineLoop;
@@ -34950,8 +35382,9 @@ idle:
         call.leave(v1, as<Vehicle>(call.reg(a0))->vehicleKind);
         goto idleAtMax;
     }
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundIdleLoop);
-    if (call.reg64(v0) != 0)
+    soundIdleLoop5 = as<VehicleSound>(vehicleSoundSaved)->soundIdleLoop;
+    call.leave(v0, soundIdleLoop5);
+    if (wide(soundIdleLoop5) != 0)
     {
         call.leave(v1, as<Vehicle>(call.reg(v1))->vehicleKind);
     }
@@ -35134,8 +35567,9 @@ mid:
             }
         }
     }
-    call.leave(v0, as<Vehicle>(call.reg(a0))->airborne);
-    if (call.reg64(v0) != 0)
+    airborne = as<Vehicle>(call.reg(a0))->airborne;
+    call.leave(v0, airborne);
+    if (wide(airborne) != 0)
     {
         call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop);
         goto midStopForModel;
@@ -35329,8 +35763,9 @@ high:
         }
         if (wide(vehicleKind3) == 0x160ull)
         {
-            call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundHighLoop);
-            if (call.reg64(v0) != 0)
+            soundHighLoop6 = as<VehicleSound>(vehicleSoundSaved)->soundHighLoop;
+            call.leave(v0, soundHighLoop6);
+            if (wide(soundHighLoop6) != 0)
             {
                 f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
             }
@@ -35417,8 +35852,9 @@ high:
         }
         else
         {
-            call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundHighLoop);
-            if (call.reg64(v0) != 0)
+            soundHighLoop7 = as<VehicleSound>(vehicleSoundSaved)->soundHighLoop;
+            call.leave(v0, soundHighLoop7);
+            if (wide(soundHighLoop7) != 0)
             {
                 f[1] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
             }
@@ -35562,9 +35998,10 @@ rev:
     }
     else
     {
-        call.leave(v1, as<Vehicle>(vehicle5)->state);
+        state3 = as<Vehicle>(vehicle5)->state;
+        call.leave(v1, state3);
         {
-            const bool c = call.reg64(v1) != 2ull;
+            const bool c = wide(state3) != 2ull;
             call.leave(v0, sdata->gPrintSpeedOn);
             if (c)
                 goto storeSpeed;
@@ -35608,8 +36045,9 @@ revChecked:
         call.leave(a2, as<VehicleSound>(vehicleSoundSaved)->soundRevLoop);
         goto revVolume;
     }
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundRevPlayed);
-    if (call.reg64(v0) != 0)
+    soundRevPlayed = as<VehicleSound>(vehicleSoundSaved)->soundRevPlayed;
+    call.leave(v0, soundRevPlayed);
+    if (wide(soundRevPlayed) != 0)
     {
         call.leave(a2, as<VehicleSound>(vehicleSoundSaved)->soundRevLoop);
         goto revVolume;
@@ -35631,8 +36069,9 @@ revChecked:
         if (c)
             goto revStopOld;
     }
-    call.leave(v1, as<Vehicle>(call.reg(v1))->state);
-    if (call.reg64(v1) != call.reg64(v0))
+    state4 = as<Vehicle>(call.reg(v1))->state;
+    call.leave(v1, state4);
+    if (wide(state4) != call.reg64(v0))
     {
         call.leave(a2, as<VehicleSound>(vehicleSoundSaved)->soundRevLoop);
         goto revVolume;
@@ -36886,6 +37325,29 @@ TMB_WAITS(0x17aac8);
 // gets the new mix. s3 this, s5 where, s4 type, s6 vehicle, s0 arg4, s7 arg5.
 TMB_ROUTINE(0x170f78, "updateProjectileSound__15ProjectileSoundP8_fvectoriP7Vehicleii", calls, none)
 {
+    uint32_t shotPlayed;
+    uint32_t sndSecondLaunchPending;
+    uint32_t state;
+    uint32_t sndLaunchFlag;
+    uint32_t sndLoopHandle9;
+    uint32_t sndSecondLaunchPending2;
+    uint32_t sndLoopHandle10;
+    uint32_t sndLoopHandle11;
+    uint32_t loopHandle10;
+    uint32_t sndLoopHandle12;
+    uint32_t sndLoopHandle13;
+    uint32_t loopHandle11;
+    uint32_t loopHandle12;
+    uint32_t sndLaunched;
+    uint32_t sndLoopHandle14;
+    uint32_t loopHandle13;
+    uint32_t sndLoopHandle15;
+    uint32_t loopHandle14;
+    uint32_t loopHandle15;
+    uint32_t loopHandle16;
+    uint32_t sndLoopHandle16;
+    uint32_t loopHandle17;
+    uint32_t heightLoop2;
     uint32_t gameMode;
     uint32_t numPlayers;
     uint32_t sndBounceHandle;
@@ -37126,9 +37588,10 @@ TMB_ROUTINE(0x170f78, "updateProjectileSound__15ProjectileSoundP8_fvectoriP7Vehi
         call.leave(a2, as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume);
         if (call.reg64(s4) != call.reg64(v0))
             goto loops;
-        call.leave(v1, as<ProjectileSound>(self)->shotPlayed);
+        shotPlayed = as<ProjectileSound>(self)->shotPlayed;
+        call.leave(v1, shotPlayed);
         call.leave(v0, 1);
-        if (call.reg64(v1) != 1ull)
+        if (wide(shotPlayed) != 1ull)
             goto loops;
     }
 mixed:
@@ -37139,15 +37602,16 @@ mixed:
             goto mixTypeF;
     }
 mixType17:
-    call.leave(v0, as<Weapon>(self - 0x13c)->sndSecondLaunchPending);
+    sndSecondLaunchPending = as<Weapon>(self - 0x13c)->sndSecondLaunchPending;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(sndSecondLaunchPending) == 0;
         call.leave(v0, 1);
         if (!c)
         {
-            call.leave(v1, as<Vehicle>(vehicle)->state);
+            state = as<Vehicle>(vehicle)->state;
+            call.leave(v1, state);
             call.move(a0, s5);
-            if (call.reg64(v1) == 1ull)
+            if (wide(state) == 1ull)
             {
                 call.leave(a1, 0x2bc);
                 call.leave(a2, 0xbb8);
@@ -37163,9 +37627,10 @@ mixType17:
         call.leave(v0, 0xf);
         if (!c)
         {
-            call.leave(v0, as<Weapon>(self - 0x13c)->sndLaunchFlag);
+            sndLaunchFlag = as<Weapon>(self - 0x13c)->sndLaunchFlag;
+            call.leave(v0, sndLaunchFlag);
             call.move(a0, s5);
-            if (call.reg64(v0) != 0)
+            if (wide(sndLaunchFlag) != 0)
             {
                 call.leave(a1, 0x190);
                 call.leave(a2, 0x5dc);
@@ -37233,8 +37698,9 @@ heard:
     call.leave(a2, self + 0x40);
     if (call.callGuest(8, kFindApproachingSpeed, kApproachFound)) return;
 approachFound:
-    call.leave(v0, as<Weapon>(self - 0x13c)->sndLoopHandle);
-    if (call.reg64(v0) == 0)
+    sndLoopHandle9 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(v0, sndLoopHandle9);
+    if (wide(sndLoopHandle9) == 0)
     {
         as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->approachSpeed = 0;
         goto doppler;
@@ -37299,9 +37765,10 @@ launchStamped:
     }
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kLaunchPlayed)) return;
 launchPlayed:
-    call.leave(v0, as<Weapon>(self - 0x13c)->sndSecondLaunchPending);
+    sndSecondLaunchPending2 = as<Weapon>(self - 0x13c)->sndSecondLaunchPending;
+    call.leave(v0, sndSecondLaunchPending2);
     call.leave(a2, as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume);
-    if (call.reg64(v0) != 0)
+    if (wide(sndSecondLaunchPending2) != 0)
     {
          if (call.callGuest(8, kTimerGetFieldCount, kLaunchNow)) return;
     launchNow:
@@ -37368,9 +37835,10 @@ loops:
         return;
     }
 type2:
-    call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
+    sndLoopHandle10 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(a0, sndLoopHandle10);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(sndLoopHandle10) != 0)
         goto update;
     {
         const uint32_t pan2 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37392,9 +37860,10 @@ loopStarted:
     call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
     goto update;
 type3:
-    call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
+    sndLoopHandle11 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(a0, sndLoopHandle11);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(sndLoopHandle11) != 0)
         goto update;
     {
         const uint32_t pan3 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37410,9 +37879,10 @@ type3:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type21:
-    call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+    loopHandle10 = as<ProjectileSound>(self)->loopHandle;
+    call.leave(a0, loopHandle10);
     call.leave(a3, as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan);
-    if (call.reg64(a0) != 0)
+    if (wide(loopHandle10) != 0)
         goto update;
     {
         const uint64_t loopHandle8 = 0xffffffffffff0000ull | 0xffffull;
@@ -37426,8 +37896,9 @@ type21:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type7:
-    call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
-    if (call.reg64(a0) != 0)
+    sndLoopHandle12 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(a0, sndLoopHandle12);
+    if (wide(sndLoopHandle12) != 0)
     {
         call.leave(v0, as<Weapon>(self - 0x13c)->sndBounced);
     }
@@ -37526,9 +37997,10 @@ secondSet:
     call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
     goto update;
 type6:
-    call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
+    sndLoopHandle13 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(a0, sndLoopHandle13);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(sndLoopHandle13) != 0)
         goto update;
     {
         const uint32_t pan5 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37544,9 +38016,10 @@ type6:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 typeE:
-    call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+    loopHandle11 = as<ProjectileSound>(self)->loopHandle;
+    call.leave(a0, loopHandle11);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(loopHandle11) != 0)
         goto update;
     {
         const uint32_t pan6 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37562,9 +38035,10 @@ typeE:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type11:
-    call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+    loopHandle12 = as<ProjectileSound>(self)->loopHandle;
+    call.leave(a0, loopHandle12);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(loopHandle12) != 0)
         goto update;
     {
         const uint32_t pan7 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37580,12 +38054,14 @@ type11:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type17:
-    call.leave(v0, as<Weapon>(self - 0x13c)->sndLaunched);
-    call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
-    if (call.reg64(v0) == 0)
+    sndLaunched = as<Weapon>(self - 0x13c)->sndLaunched;
+    call.leave(v0, sndLaunched);
+    sndLoopHandle14 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(a0, sndLoopHandle14);
+    if (wide(sndLaunched) == 0)
     {
         call.leave(v1, 0x480000);
-        if (call.reg64(a0) != 0)
+        if (wide(sndLoopHandle14) != 0)
             goto update;
         {
             const uint32_t pan8 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37618,9 +38094,10 @@ type17Stopped:
     call.leave(a0, as<ProjectileSound>(self)->loopHandle);
     goto update;
 type18:
-    call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+    loopHandle13 = as<ProjectileSound>(self)->loopHandle;
+    call.leave(a0, loopHandle13);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(loopHandle13) != 0)
         goto update;
     {
         const uint32_t pan9 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37636,9 +38113,10 @@ type18:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type12:
-    call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
+    sndLoopHandle15 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(a0, sndLoopHandle15);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(sndLoopHandle15) != 0)
         goto update;
     {
         const uint32_t pan10 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37654,9 +38132,10 @@ type12:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type19:
-    call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+    loopHandle14 = as<ProjectileSound>(self)->loopHandle;
+    call.leave(a0, loopHandle14);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(loopHandle14) != 0)
         goto update;
     {
         const uint32_t pan11 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37672,9 +38151,10 @@ type19:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type1a:
-    call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+    loopHandle15 = as<ProjectileSound>(self)->loopHandle;
+    call.leave(a0, loopHandle15);
     call.leave(s2, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(loopHandle15) != 0)
         goto update;
     {
         const uint32_t s2Value = call.reg(s2) + 0x6130;
@@ -37729,9 +38209,10 @@ type4Now:
     }
     if (call.reg64(s7) == 1ull)
     {
-        call.leave(v0, as<ProjectileSound>(self)->loopHandle);
+        loopHandle16 = as<ProjectileSound>(self)->loopHandle;
+        call.leave(v0, loopHandle16);
         call.leave(a1, 0x180000);
-        if (call.reg64(v0) != 0)
+        if (wide(loopHandle16) != 0)
             goto type4Checking;
         call.move(a0, s0);
         if (call.callGuest(8, kLitodp, kType4GapToDouble)) return;
@@ -37794,9 +38275,10 @@ type4Checked:
     call.leave(a0, as<ProjectileSound>(self)->loopHandle);
     goto update;
 typeF:
-    call.leave(a0, as<Weapon>(self - 0x13c)->sndLoopHandle);
+    sndLoopHandle16 = as<Weapon>(self - 0x13c)->sndLoopHandle;
+    call.leave(a0, sndLoopHandle16);
     call.leave(v0, sdata->DROP_MINE_DAMAGE);
-    if (call.reg64(a0) != 0)
+    if (wide(sndLoopHandle16) != 0)
         goto update;
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s0)));
     call.leave(a0, 0x500000);
@@ -37885,9 +38367,10 @@ mineFrameSmall:
     if (call.checkpoint(32, kStartLoop)) return;
     goto startLoop;
 type15:
-    call.leave(a0, as<ProjectileSound>(self)->loopHandle);
+    loopHandle17 = as<ProjectileSound>(self)->loopHandle;
+    call.leave(a0, loopHandle17);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) != 0)
+    if (wide(loopHandle17) != 0)
         goto update;
     {
         const uint32_t pan15 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
@@ -37985,11 +38468,12 @@ height:
     f[2] = 0x43480000u;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    call.leave(a0, as<ProjectileSound>(self)->heightLoop);
+    heightLoop2 = as<ProjectileSound>(self)->heightLoop;
+    call.leave(a0, heightLoop2);
     if (bozo::fcond(ctx))
     {
         call.leave(a1, 0x32);
-        if (call.reg64(a0) != 0)
+        if (wide(heightLoop2) != 0)
             goto heightUpdate;
         call.leave(a0, vehicle + 0x2370);
         call.leave(a2, 0x3e8);
@@ -38085,6 +38569,8 @@ TMB_WAITS(0x170f78);
 // part), s3/s1 the list indexes, s4/s3 the lists.
 TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
 {
+    uint32_t gVehicleBanks;
+    uint32_t gSpWeaponBanks;
     uint32_t game2;
     uint32_t aiWeaponBankIds;
     uint32_t gSpWeaponBanks16;
@@ -38514,8 +39000,9 @@ vehicleAbove0x1c0:
     goto nextVehicle;
 vehicleCharger:
     // type: s1 GameData 0x24b300
-    call.leave(a0, element<&GameData::gVehicleBanks>(call.reg(s1) + 0x60f0));
-    if (call.reg64(a0) == 0)
+    gVehicleBanks = element<&GameData::gVehicleBanks>(call.reg(s1) + 0x60f0);
+    call.leave(a0, gVehicleBanks);
+    if (wide(gVehicleBanks) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
         goto nextVehicle;
@@ -39098,8 +39585,9 @@ weaponAbove0x1c0:
     goto nextWeapon;
 weaponCharger:
     // type: s0 GameData 0x24b300
-    call.leave(a0, element<&GameData::gSpWeaponBanks>(call.reg(s0) + 0x6130));
-    if (call.reg64(a0) == 0)
+    gSpWeaponBanks = element<&GameData::gSpWeaponBanks>(call.reg(s0) + 0x6130);
+    call.leave(a0, gSpWeaponBanks);
+    if (wide(gSpWeaponBanks) == 0)
     {
         call.leave(s1, call.reg(s1) + 1);
         goto nextWeapon;
@@ -39547,6 +40035,21 @@ TMB_WAITS(0x17fbe8);
 // soundUpdate at the end. s3 this, s0 the vehicle (or a field gap), s1 &pan, s2 the pitch.
 TMB_ROUTINE(0x16add8, "updateVehicleSound__12VehicleSound", calls, none)
 {
+    uint32_t vehicleKind;
+    uint32_t volume3;
+    uint32_t soundEngineLoop4;
+    uint32_t vehicleKind2;
+    uint32_t minionShieldStrength;
+    uint32_t minionShieldStrength2;
+    uint32_t minionShieldStrength3;
+    uint32_t minionShieldStrength4;
+    uint32_t volume4;
+    uint32_t soundMinionLevelLoop3;
+    uint32_t soundVehicle;
+    uint32_t soundEngineLoop5;
+    uint64_t rolledOver;
+    uint32_t soundRollOverSound2;
+    uint32_t game5;
     uint32_t vehicle2;
     uint64_t a0Value9;
     uint64_t a1Value6;
@@ -39775,9 +40278,10 @@ speedAdjusted:
                 goto notPlayer;
             }
         }
-        call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+        vehicleKind = as<Vehicle>(call.reg(s0))->vehicleKind;
+        call.leave(v1, vehicleKind);
         call.leave(v0, 0x1e0);
-        if (call.reg64(v1) != 0x1e0ull)
+        if (wide(vehicleKind) != 0x1e0ull)
         {
             // type: a0 Vehicle
             call.leave(a0, as<Vehicle>(call.reg(a0))->state);
@@ -39847,9 +40351,10 @@ notPlayer:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kAIMixed)) return;
 aIMixed:
-    call.leave(v0, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume);
+    volume3 = as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume;
+    call.leave(v0, volume3);
     call.leave(a1, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(wide(volume3)) <= 0)
         goto aiSilent;
     {
         f[0] = call.reg(v0);
@@ -39897,8 +40402,9 @@ aIGeneral:
     }
     if (call.callGuest(8, kFindApproachingSpeed, kAIApproach)) return;
 aIApproach:
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop);
-    if (call.reg64(v0) == 0)
+    soundEngineLoop4 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
+    call.leave(v0, soundEngineLoop4);
+    if (wide(soundEngineLoop4) == 0)
     {
         as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed = 0;
         goto aiDoppler;
@@ -39946,9 +40452,10 @@ aIStopped:
     // type: s0 Vehicle
 levelE:
     call.leave(v1, 0x1e0);
-    call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
+    vehicleKind2 = as<Vehicle>(call.reg(s0))->vehicleKind;
+    call.leave(v0, vehicleKind2);
     call.move(a2, s0);
-    if (call.reg64(v0) != 0x1e0ull)
+    if (wide(vehicleKind2) != 0x1e0ull)
         goto levelEOff;
     {
         const uint32_t shell2 = sdata->shell;
@@ -39963,30 +40470,30 @@ levelE:
     }
     if (wide(level) != 0xeull)
         goto levelEOff;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->minionShieldStrength[0]);
+    minionShieldStrength = as<Vehicle>(call.reg(s0))->minionShieldStrength[0];
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
+        const bool c = static_cast<int64_t>(wide(minionShieldStrength)) > 0;
         call.leave(v0, sdata->game);
         if (c)
             goto levelEMode;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->minionShieldStrength[1]);
+    minionShieldStrength2 = as<Vehicle>(call.reg(s0))->minionShieldStrength[1];
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
+        const bool c = static_cast<int64_t>(wide(minionShieldStrength2)) > 0;
         call.leave(v0, sdata->game);
         if (c)
             goto levelEMode;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->minionShieldStrength[2]);
+    minionShieldStrength3 = as<Vehicle>(call.reg(s0))->minionShieldStrength[2];
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
+        const bool c = static_cast<int64_t>(wide(minionShieldStrength3)) > 0;
         call.leave(v0, sdata->game);
         if (c)
             goto levelEMode;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->minionShieldStrength[3]);
+    minionShieldStrength4 = as<Vehicle>(call.reg(s0))->minionShieldStrength[3];
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        const bool c = static_cast<int64_t>(wide(minionShieldStrength4)) <= 0;
         call.leave(v0, sdata->game);
         if (c)
             goto levelEOff;
@@ -40021,16 +40528,18 @@ levelEMix:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kLevelEMixed)) return;
 levelEMixed:
-    call.leave(a2, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume4 = as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->volume;
+    call.leave(a2, volume4);
+    if (static_cast<int64_t>(wide(volume4)) <= 0)
     {
         call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundMinionLevelLoop);
     }
     else
     {
-        call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundMinionLevelLoop);
+        soundMinionLevelLoop3 = as<VehicleSound>(vehicleSoundSaved)->soundMinionLevelLoop;
+        call.leave(a0, soundMinionLevelLoop3);
         call.leave(a3, as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->pan);
-        if (call.reg64(a0) == 0)
+        if (wide(soundMinionLevelLoop3) == 0)
         {
             {
                 const uint64_t soundMinionLevelLoop2 = 0xffffffffffff0000ull | 0xffffull;
@@ -40237,9 +40746,10 @@ fodder:
         if (c)
             goto done;
     }
-    call.leave(v1, as<VehicleSound>(call.reg(s0) + 0x1f7c)->soundVehicle);
+    soundVehicle = as<VehicleSound>(call.reg(s0) + 0x1f7c)->soundVehicle;
+    call.leave(v1, soundVehicle);
     call.leave(a0, call.reg(s0) + 0x1d0);
-    if (call.reg64(v1) == call.reg64(v0))
+    if (wide(soundVehicle) == call.reg64(v0))
     {
         call.leave(a1, 0xc8);
         call.leave(a2, 0x258);
@@ -40397,8 +40907,9 @@ fodderEngine:
     }
     if (call.callGuest(8, kFindApproachingSpeed, kFodderApproach)) return;
 fodderApproach:
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop);
-    if (call.reg64(v0) == 0)
+    soundEngineLoop5 = as<VehicleSound>(vehicleSoundSaved)->soundEngineLoop;
+    call.leave(v0, soundEngineLoop5);
+    if (wide(soundEngineLoop5) == 0)
     {
         as<VehicleSoundUpdateVehicleSoundFrame>(call.sp())->approachSpeed = 0;
         goto fodderDoppler;
@@ -40462,8 +40973,9 @@ fodderPitchSet:
     }
     call.leave(v1, 1);
     // type: s0 Vehicle
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
-    if (call.reg64(v0) != 1ull)
+    rolledOver = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver));
+    call.leave64(v0, rolledOver);
+    if (rolledOver != 1ull)
         goto notStopped;
     {
         const uint32_t tiresInAir = as<Vehicle>(call.reg(s0))->tiresInAir;
@@ -40543,9 +41055,10 @@ moving:
     sdata->numberFramesFodderStopped_954 = 0;
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundRollOverSound);
+        soundRollOverSound2 = as<VehicleSound>(vehicleSoundSaved)->soundRollOverSound;
+        call.leave(v0, soundRollOverSound2);
         call.leave(v1, 0x12);
-        if (call.reg64(v0) != 0x12ull)
+        if (wide(soundRollOverSound2) != 0x12ull)
         {
             as<VehicleSound>(vehicleSoundSaved)->soundRollOverSound = 0x12u;
         }
@@ -40613,12 +41126,13 @@ slotNow:
 slotRolled:
     call.move(a0, v0);
     call.leave(v0, 1);
-    call.leave(t2, sdata->game);
+    game5 = sdata->game;
+    call.leave(t2, game5);
     // type: t2 TheGame
     if (call.reg64(a0) == 1ull)
     {
         {
-            v1Value6 = call.reg(t2) + call.reg(s1);
+            v1Value6 = game5 + call.reg(s1);
             // type: v1Value6 TheGame 0x1b0000
             ambientStreamPick = element<&TheGame::ambientSound>(v1Value6 + 0x2a50).ambientStreamPick;
             call.leave(v0, ambientStreamPick);
@@ -40633,7 +41147,7 @@ slotRolled:
             element<&TheGame::ambientSound>(v1Value6 + 0x2a50).ambientStreamPick = call.reg(a0);
         }
         {
-            a3Value2 = call.reg(t2) + 0x1b0000u;
+            a3Value2 = game5 + 0x1b0000u;
             // type: a3Value2 TheGame 0x1b0000
             vehicle7 = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
             // type: vehicle7 Vehicle
@@ -40649,7 +41163,7 @@ slotRolled:
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, ambientStreamPick2, 0x50u));
         {
-            const uint32_t v1Value7 = call.reg(v0) + call.reg(t2);
+            const uint32_t v1Value7 = call.reg(v0) + game5;
             const uint32_t v1Value8 = v1Value7 + static_cast<uint32_t>(a2Value3);
             call.write<uint64_t>(v1Value8 + 0x30, a0Value9); // block copy
             const uint64_t v0Value27 = call.read<uint64_t>(vehicle7 + 0x1d8); // block copy
@@ -40663,7 +41177,7 @@ slotRolled:
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, ambientStreamPick3, 0x50u));
         {
             const uint32_t a0Value10 = call.reg(v0) + static_cast<uint32_t>(a2Value3);
-            const uint32_t a0Value11 = call.reg(t2) + a0Value10;
+            const uint32_t a0Value11 = game5 + a0Value10;
             call.leave(a0, a0Value11);
         }
         if (call.callGuest(8, kSetState, kSlotSet)) return;
@@ -42067,6 +42581,9 @@ TMB_WAITS(0x16e9a8);
 // stops the heavy handles (one player: +0x4 only). s5 this, s7 amount, s6 pan, fp the frame.
 TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
 {
+    uint32_t belowLimit2;
+    uint32_t lightLoop5;
+    uint32_t heavyLoop3;
     uint32_t v1Value2;
     uint32_t a0Value2;
     uint32_t heavyLoop;
@@ -42476,9 +42993,9 @@ panPick:
     if (call.reg64(t3) != 0)
         call.leave64(s6, 0x10eull);
 light:
-    call.leave(v0, as<RainSoundUpdateRainSoundFrame>(rainSoundUpdateRainSoundFrameSaved)->belowLimit);
+    belowLimit2 = as<RainSoundUpdateRainSoundFrame>(rainSoundUpdateRainSoundFrameSaved)->belowLimit;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(belowLimit2) == 0;
         call.leave(v0, 0x150000);
         if (c)
             goto notLight;
@@ -42495,9 +43012,10 @@ light:
         call.leave(v1, as<RainSound>(self)->lightPairLoopA);
         goto lightPair;
     }
-    call.leave(v1, as<RainSound>(self)->lightLoop);
+    lightLoop5 = as<RainSound>(self)->lightLoop;
+    call.leave(v1, lightLoop5);
     call.leave(v0, 0x10000);
-    if (call.reg64(v1) != 0)
+    if (wide(lightLoop5) != 0)
         goto lightPlaying;
     {
         const uint32_t shell = sdata->shell;
@@ -42936,9 +43454,10 @@ heavyCheck:
     }
     else
     {
-        call.leave(v1, as<RainSound>(self)->heavyLoop);
+        heavyLoop3 = as<RainSound>(self)->heavyLoop;
+        call.leave(v1, heavyLoop3);
         call.leave(t2, 0x180000);
-        if (call.reg64(v1) == 0)
+        if (wide(heavyLoop3) == 0)
         {
             {
                 const uint64_t heavyLoop2 = 0xffffffffffff0000ull | 0xffffull;
@@ -44651,6 +45170,20 @@ TMB_WAITS(0x1806e0);
 // s0 this, s5 stage, s1 flag (later the frame), s2 amount, s4 step, fp the frame.
 TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, none)
 {
+    uint32_t blimpWeaponNear;
+    uint32_t blimpWeaponLoop2;
+    uint32_t engineTimerArmed;
+    uint32_t volume3;
+    uint32_t shipEngineLoopA3;
+    uint32_t volume4;
+    uint32_t shipEngineLoopB4;
+    uint32_t volume5;
+    uint32_t stageLoopA3;
+    uint32_t volume6;
+    uint32_t stageLoopB4;
+    uint32_t secretDoorLoop3;
+    uint32_t game2;
+    uint32_t game3;
     uint32_t a0Value2;
     uint32_t secretDoorLoop;
     uint32_t shipEngineLoopA;
@@ -44890,9 +45423,10 @@ request:
     }
     else
     {
-        call.leave(v0, as<PrisonLevelSound>(self)->blimpWeaponNear);
+        blimpWeaponNear = as<PrisonLevelSound>(self)->blimpWeaponNear;
+        call.leave(v0, blimpWeaponNear);
         as<PrisonLevelSound>(self)->blimpWeaponState = 0;
-        if (call.reg64(v0) != 0)
+        if (wide(blimpWeaponNear) != 0)
         {
             {
                 const uint64_t v0Value9 = 0x1a0000ull | 0x8000ull;
@@ -44942,9 +45476,10 @@ request:
         }
         else
         {
-            call.leave(a0, as<PrisonLevelSound>(self)->blimpWeaponLoop);
+            blimpWeaponLoop2 = as<PrisonLevelSound>(self)->blimpWeaponLoop;
+            call.leave(a0, blimpWeaponLoop2);
             call.leave(t2, 0x180000);
-            if (call.reg64(a0) == 0)
+            if (wide(blimpWeaponLoop2) == 0)
             {
                 {
                     const uint64_t blimpWeaponLoop = 0xffffffffffff0000ull | 0xffffull;
@@ -45015,9 +45550,10 @@ requestDone:
     {
         if (call.reg64(v0) != 0)
             goto sides;
-        call.leave(v0, as<PrisonLevelSound>(self)->engineTimerArmed);
+        engineTimerArmed = as<PrisonLevelSound>(self)->engineTimerArmed;
+        call.leave(v0, engineTimerArmed);
         call.leave(s1, 1);
-        if (call.reg64(v0) == 0)
+        if (wide(engineTimerArmed) == 0)
         {
             {
                 f[12] = 0x40800000u;
@@ -45121,16 +45657,18 @@ leftRestarted:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kLeftMixed)) return;
 leftMixed:
-    call.leave(v1, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume);
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    volume3 = as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume;
+    call.leave(v1, volume3);
+    if (static_cast<int64_t>(wide(volume3)) <= 0)
     {
         call.leave(v1, as<PrisonLevelSound>(self)->shipEngineLoopA);
     }
     else
     {
-        call.leave(a0, as<PrisonLevelSound>(self)->shipEngineLoopA);
+        shipEngineLoopA3 = as<PrisonLevelSound>(self)->shipEngineLoopA;
+        call.leave(a0, shipEngineLoopA3);
         call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->pan);
-        if (call.reg64(a0) == 0)
+        if (wide(shipEngineLoopA3) == 0)
         {
             {
                 f[0] = call.reg(v1);
@@ -45241,16 +45779,18 @@ rightRestarted:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kRightMixed)) return;
 rightMixed:
-    call.leave(v1, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume);
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    volume4 = as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume;
+    call.leave(v1, volume4);
+    if (static_cast<int64_t>(wide(volume4)) <= 0)
     {
         call.leave(v1, as<PrisonLevelSound>(self)->shipEngineLoopB);
     }
     else
     {
-        call.leave(a0, as<PrisonLevelSound>(self)->shipEngineLoopB);
+        shipEngineLoopB4 = as<PrisonLevelSound>(self)->shipEngineLoopB;
+        call.leave(a0, shipEngineLoopB4);
         call.leave(a3, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->pan);
-        if (call.reg64(a0) == 0)
+        if (wide(shipEngineLoopB4) == 0)
         {
             {
                 f[0] = call.reg(v1);
@@ -45418,15 +45958,17 @@ firstToFloat:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstMixed)) return;
 firstMixed:
-    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume5 = as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume;
+    call.leave(a2, volume5);
+    if (static_cast<int64_t>(wide(volume5)) <= 0)
     {
         call.leave(v1, as<PrisonLevelSound>(self)->stageLoopA);
         goto firstSilent;
     }
-    call.leave(a0, as<PrisonLevelSound>(self)->stageLoopA);
+    stageLoopA3 = as<PrisonLevelSound>(self)->stageLoopA;
+    call.leave(a0, stageLoopA3);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(stageLoopA3) == 0)
     {
         {
             const uint64_t stageLoopA2 = 0xffffffffffff0000ull | 0xffffull;
@@ -45562,12 +46104,14 @@ secondToFloat:
     }
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondMixed)) return;
 secondMixed:
-    call.leave(a2, as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume);
-    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+    volume6 = as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume;
+    call.leave(a2, volume6);
+    if (static_cast<int64_t>(wide(volume6)) <= 0)
         goto secondEndPlayed;
-    call.leave(a0, as<PrisonLevelSound>(self)->stageLoopB);
+    stageLoopB4 = as<PrisonLevelSound>(self)->stageLoopB;
+    call.leave(a0, stageLoopB4);
     call.leave(t2, 0x180000);
-    if (call.reg64(a0) == 0)
+    if (wide(stageLoopB4) == 0)
     {
         {
             const uint64_t stageLoopB3 = 0xffffffffffff0000ull | 0xffffull;
@@ -45755,9 +46299,10 @@ door:
         }
         else
         {
-            call.leave(a0, as<PrisonLevelSound>(self)->secretDoorLoop);
+            secretDoorLoop3 = as<PrisonLevelSound>(self)->secretDoorLoop;
+            call.leave(a0, secretDoorLoop3);
             call.leave(v1, 0x480000);
-            if (call.reg64(a0) == 0)
+            if (wide(secretDoorLoop3) == 0)
             {
                 {
                     const uint64_t secretDoorLoop2 = 0xffffffffffff0000ull | 0xffffull;
@@ -45821,12 +46366,13 @@ door:
         if (call.callGuest(8, kSoundStopSound, kDoorDone)) return;
     }
 doorDone:
-    call.leave(v1, sdata->game);
+    game2 = sdata->game;
+    call.leave(v1, game2);
     if (call.reg64(s6) != 0)
     {
         {
             const uint64_t v0Value43 = 0x1b0000ull | 0x3190ull;
-            const uint32_t streamingSound = call.reg(v1) + static_cast<uint32_t>(v0Value43);
+            const uint32_t streamingSound = game2 + static_cast<uint32_t>(v0Value43);
             // type: streamingSound TheGame 0x1b3190
             state = as<StreamingSound>(streamingSound)->state;
             call.leave(v0, 4);
@@ -45854,13 +46400,14 @@ gate:
     }
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->game);
+        game3 = sdata->game;
+        call.leave(v0, game3);
         if (!c)
         {
             {
                 const uint64_t a0Value6 = 0x1b0000ull | 0x3040ull;
                 as<PrisonLevelSound>(self)->lowAmountSignalled = 1u;
-                const uint32_t a0Value7 = call.reg(v0) + static_cast<uint32_t>(a0Value6);
+                const uint32_t a0Value7 = game3 + static_cast<uint32_t>(a0Value6);
                 // type: a0Value7 TheGame 0x1b3040
                 call.leave(v1, 1);
                 call.leave(a0, a0Value7);
@@ -45907,6 +46454,10 @@ TMB_WAITS(0x1759b0);
 // 3: gPrisonLevel2Bank 0x12/0x13, 0x10: 9/0xa), both set when +0x4 plays. s2 this, s0 the level, s1 the marks.
 TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
 {
+    uint32_t gEnableWindProcessing;
+    uint32_t longDirection3;
+    uint32_t shortDirection3;
+    uint32_t handle10;
     uint64_t longPitchDelta;
     uint64_t longVolumeDelta;
     uint64_t shortPitchDelta;
@@ -46127,8 +46678,9 @@ placeNone:
 placeZ:
     as<WindSoundUpdateWindSoundFrame>(call.reg(fp))->pointZ = 0;
 gusts:
-    call.leave(v0, sdata->gEnableWindProcessing);
-    if (call.reg64(v0) == 0)
+    gEnableWindProcessing = sdata->gEnableWindProcessing;
+    call.leave(v0, gEnableWindProcessing);
+    if (wide(gEnableWindProcessing) == 0)
     {
         as<WindSound>(self)->pitch = 0;
         goto calm;
@@ -46151,8 +46703,9 @@ gustANow:
     call.leave(v1, 1);
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, as<WindSound>(self)->longDirection);
-        if (call.reg64(v0) != 1ull)
+        longDirection3 = as<WindSound>(self)->longDirection;
+        call.leave(v0, longDirection3);
+        if (wide(longDirection3) != 1ull)
         {
             as<WindSound>(self)->longDirection = 1u;
         }
@@ -46237,8 +46790,9 @@ gustBNow:
     call.leave(v1, 1);
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, as<WindSound>(self)->shortDirection);
-        if (call.reg64(v0) != 1ull)
+        shortDirection3 = as<WindSound>(self)->shortDirection;
+        call.leave(v0, shortDirection3);
+        if (wide(shortDirection3) != 1ull)
         {
             as<WindSound>(self)->shortDirection = 1u;
         }
@@ -46707,9 +47261,10 @@ loops:
         call.leave(a0, as<WindSound>(self)->handleLeft);
         goto pair;
     }
-    call.leave(a0, as<WindSound>(self)->handle);
+    handle10 = as<WindSound>(self)->handle;
+    call.leave(a0, handle10);
     call.leave(v0, 8);
-    if (call.reg64(a0) != 0)
+    if (wide(handle10) != 0)
         goto singlePlaying;
     f[0] = as<WindSound>(self)->volume;
     f[1] = as<WindSound>(self)->pitch;
@@ -47344,6 +47899,24 @@ TMB_WAITS(0x176d28);
 //    (320, 5) and (320, 15). Last, gCurrentId1[0..3] cleared.
 TMB_ROUTINE(0x181b60, "updateAmbientSound__19AmbientSoundManager", calls, none)
 {
+    uint32_t game3;
+    uint32_t ambientStreamPick;
+    uint32_t hoodSfxPick;
+    uint32_t numPlayers2;
+    uint32_t asylumSfxPick;
+    uint32_t gCurrentId1;
+    uint32_t positionX;
+    uint32_t rhythmTrackHandle3;
+    uint32_t rhythmPaused2;
+    uint32_t rhythmMinVolume4;
+    uint32_t rhythmMinVolume5;
+    uint32_t rhythmFadingOut;
+    uint32_t ambientTrackHandle3;
+    uint32_t ambientPaused2;
+    uint32_t ambientMinVolume4;
+    uint32_t ambientMinVolume5;
+    uint32_t ambientFadingOut;
+    uint32_t ambientTrackHandle4;
     uint32_t v0Value21;
     uint32_t v0Value28;
     uint32_t a0Value14;
@@ -47597,11 +48170,12 @@ errantLoopsUpdated:
     f[20] = 0;
     f[1] = element<&AmbientSoundManager::reverbTarget>(self + 0x80c);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
-    call.leave(v0, sdata->game);
+    game3 = sdata->game;
+    call.leave(v0, game3);
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t v0Value = call.reg(v0) + 0x150000u;
+            const uint32_t v0Value = game3 + 0x150000u;
             // type: v0Value TheGame 0x150000
             viewCount = element<&TheGame::camera>(v0Value - 0x3f30).viewCount;
             call.leave(v0, v0Value);
@@ -47762,9 +48336,10 @@ streams:
     }
     if (call.callGuest(8, kUpdateStream, kIndexedStreamUpdated)) return;
 indexedStreamUpdated:
-    call.leave(a1, fieldAt<&AmbientSoundManager::ambientStreamPick>(self));
+    ambientStreamPick = fieldAt<&AmbientSoundManager::ambientStreamPick>(self);
+    call.leave(a1, ambientStreamPick);
     call.move(a0, s1);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(s0)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, ambientStreamPick, call.reg(s0)));
     {
         const uint32_t a1Value3 = call.reg(a1) + 0x500;
         const uint32_t a1Value4 = self + a1Value3;
@@ -47829,9 +48404,10 @@ sfx6e0Updated:
     call.move(a0, s1);
     if (call.callGuest(8, kEvaluateSFXState, kSfx6e0Evaluated)) return;
 sfx6e0Evaluated:
-    call.leave(v1, fieldAt<&AmbientSoundManager::hoodSfxPick>(self + 0x7cc));
+    hoodSfxPick = fieldAt<&AmbientSoundManager::hoodSfxPick>(self + 0x7cc);
+    call.leave(v1, hoodSfxPick);
     {
-        const bool c = call.reg64(v1) != 1ull;
+        const bool c = wide(hoodSfxPick) != 1ull;
         call.leave(v0, 2);
         if (c)
             goto sfxPick2;
@@ -47867,8 +48443,9 @@ sfxRepick:
     call.leave(v0, 4);
     if (call.reg64(a0) == 4ull)
     {
-        call.leave(v1, fieldAt<&ShellInfo::numPlayers>(self + 0xaa0));
-        if (call.reg64(v1) != call.reg64(a0))
+        numPlayers2 = fieldAt<&ShellInfo::numPlayers>(self + 0xaa0);
+        call.leave(v1, numPlayers2);
+        if (wide(numPlayers2) != call.reg64(a0))
             goto sfxRest;
         call.leave(v0, call.read<uint32_t>(self + 0xb00));
         call.leave(a0, 1);
@@ -47908,9 +48485,10 @@ interiorB80Updated:
     call.move(a0, s1);
     if (call.callGuest(8, kEvaluateSFXState, kInteriorB80Evaluated)) return;
 interiorB80Evaluated:
-    call.leave(v1, fieldAt<&AmbientSoundManager::asylumSfxPick>(self + 0x7c8));
+    asylumSfxPick = fieldAt<&AmbientSoundManager::asylumSfxPick>(self + 0x7c8);
+    call.leave(v1, asylumSfxPick);
     {
-        const bool c = call.reg64(v1) != 1ull;
+        const bool c = wide(asylumSfxPick) != 1ull;
         call.leave(v0, 2);
         if (c)
             goto interiorPick2;
@@ -47993,11 +48571,12 @@ sfxLevel3:
     if (wide(numPlayers) != 1ull)
         goto sfxBe0Evaluated;
     call.leave(v1, 0x1337);
-    call.leave(a0, element<&GameData::gCurrentId1>(call.reg(v0) + 0x6170));
+    gCurrentId1 = element<&GameData::gCurrentId1>(call.reg(v0) + 0x6170);
+    call.leave(a0, gCurrentId1);
     call.leave(v0, 0x133d);
-    if (call.reg64(a0) != 0x1337ull)
+    if (wide(gCurrentId1) != 0x1337ull)
     {
-        if (call.reg64(a0) != 0x133dull)
+        if (wide(gCurrentId1) != 0x133dull)
             goto sfxBe0Reset;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x40));
@@ -48467,9 +49046,10 @@ interactiveLevel:
             if (c)
                 goto battleMusic;
         }
-        call.leave(v1, as<MenuEntryRow>(call.reg(a1) + 0x2350)->item[0].positionX);
+        positionX = as<MenuEntryRow>(call.reg(a1) + 0x2350)->item[0].positionX;
+        call.leave(v1, positionX);
         call.leave(v0, 2);
-        if (call.reg64(v1) != 2ull)
+        if (wide(positionX) != 2ull)
             goto battleMusic;
     }
 sinceBattle:
@@ -48497,12 +49077,14 @@ battleNow:
         if (!bozo::fcond(ctx))
             goto ambient;
     }
-    call.leave(a0, fieldAt<&AmbientSoundManager::rhythmTrackHandle>(self + 0x7a4));
+    rhythmTrackHandle3 = fieldAt<&AmbientSoundManager::rhythmTrackHandle>(self + 0x7a4);
+    call.leave(a0, rhythmTrackHandle3);
     call.move(v1, a0);
-    if (call.reg64(a0) == 0)
+    if (wide(rhythmTrackHandle3) == 0)
     {
-        call.leave(v0, fieldAt<&AmbientSoundManager::rhythmPaused>(self + 0x24));
-        if (call.reg64(v0) != 0)
+        rhythmPaused2 = fieldAt<&AmbientSoundManager::rhythmPaused>(self + 0x24);
+        call.leave(v0, rhythmPaused2);
+        if (wide(rhythmPaused2) != 0)
         {
             call.leave(s0, 1);
             goto rhythmPaused;
@@ -48536,8 +49118,9 @@ battleNow:
         }
         if (call.callGuest(8, kSndPlayVAGStreamByLocCB, kRhythmStarted)) return;
     rhythmStarted:
-        call.leave(v0, fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10));
-        fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c) = call.reg(v0);
+        rhythmMinVolume4 = fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10);
+        call.leave(v0, rhythmMinVolume4);
+        fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c) = rhythmMinVolume4;
         goto rhythmVolumeSet;
     }
     call.leave(v0, fieldAt<&AmbientSoundManager::rhythmPaused>(self + 0x24));
@@ -48552,9 +49135,10 @@ rhythmPaused:
         fieldAt<&AmbientSoundManager::rhythmFadingIn>(self + 0x7f4) = call.reg(s0);
         if (call.callGuest(8, kTimerGetFieldCount, kRhythmContinueStamped)) return;
     rhythmContinueStamped:
-        call.leave(v1, fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10));
+        rhythmMinVolume5 = fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10);
+        call.leave(v1, rhythmMinVolume5);
         fieldAt<&AmbientSoundManager::rhythmFadeInStart>(self + 0x7e8) = call.reg(v0);
-        fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c) = call.reg(v1);
+        fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c) = rhythmMinVolume5;
     }
     else
     {
@@ -48574,8 +49158,9 @@ rhythmPaused:
             call.leave(a1, 0x180000u + 0x69d0);
             if (call.callGuest(8, kSndSoundIsStillPlayingCB, kRhythmChecked)) return;
         rhythmChecked:
-            call.leave(v0, fieldAt<&AmbientSoundManager::rhythmFadingOut>(self + 0x7ec));
-            if (call.reg64(v0) == 0)
+            rhythmFadingOut = fieldAt<&AmbientSoundManager::rhythmFadingOut>(self + 0x7ec);
+            call.leave(v0, rhythmFadingOut);
+            if (wide(rhythmFadingOut) == 0)
             {
                 call.leave(v0, fieldAt<&AmbientSoundManager::rhythmFadingIn>(self + 0x7f4));
             }
@@ -48675,12 +49260,14 @@ ambient:
     call.leave(a1, 0);
     if (call.callGuest(8, kUpdateRhythmFadeoutState, kRhythmFadedOut)) return;
 rhythmFadedOut:
-    call.leave(a0, fieldAt<&AmbientSoundManager::ambientTrackHandle>(self + 0x7a0));
+    ambientTrackHandle3 = fieldAt<&AmbientSoundManager::ambientTrackHandle>(self + 0x7a0);
+    call.leave(a0, ambientTrackHandle3);
     call.move(v1, a0);
-    if (call.reg64(a0) == 0)
+    if (wide(ambientTrackHandle3) == 0)
     {
-        call.leave(v0, fieldAt<&AmbientSoundManager::ambientPaused>(self + 0x20));
-        if (call.reg64(v0) != 0)
+        ambientPaused2 = fieldAt<&AmbientSoundManager::ambientPaused>(self + 0x20);
+        call.leave(v0, ambientPaused2);
+        if (wide(ambientPaused2) != 0)
         {
             call.leave(s0, 1);
             goto ambientPaused;
@@ -48713,8 +49300,9 @@ rhythmFadedOut:
         }
         if (call.callGuest(8, kSndPlayVAGStreamByLocCB, kAmbientStarted)) return;
     ambientStarted:
-        call.leave(v0, fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14));
-        fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = call.reg(v0);
+        ambientMinVolume4 = fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14);
+        call.leave(v0, ambientMinVolume4);
+        fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = ambientMinVolume4;
         goto track7a8Stopped;
     }
     call.leave(v0, fieldAt<&AmbientSoundManager::ambientPaused>(self + 0x20));
@@ -48729,9 +49317,10 @@ ambientPaused:
         fieldAt<&AmbientSoundManager::ambientFadingIn>(self + 0x7f8) = call.reg(s0);
         if (call.callGuest(8, kTimerGetFieldCount, kAmbientContinueStamped)) return;
     ambientContinueStamped:
-        call.leave(v1, fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14));
+        ambientMinVolume5 = fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14);
+        call.leave(v1, ambientMinVolume5);
         fieldAt<&AmbientSoundManager::ambientFadeInStart>(self + 0x7e0) = call.reg(v0);
-        fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = call.reg(v1);
+        fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18) = ambientMinVolume5;
         goto track7a8Stopped;
     }
     {
@@ -48750,8 +49339,9 @@ ambientPaused:
     call.leave(a1, call.reg(t1) + 0x69d0);
     if (call.callGuest(8, kSndSoundIsStillPlayingCB, kAmbientChecked)) return;
 ambientChecked:
-    call.leave(v0, fieldAt<&AmbientSoundManager::ambientFadingOut>(self + 0x7f0));
-    if (call.reg64(v0) == 0)
+    ambientFadingOut = fieldAt<&AmbientSoundManager::ambientFadingOut>(self + 0x7f0);
+    call.leave(v0, ambientFadingOut);
+    if (wide(ambientFadingOut) == 0)
     {
         call.leave(v0, fieldAt<&AmbientSoundManager::ambientFadingIn>(self + 0x7f8));
     }
@@ -48874,8 +49464,9 @@ battleMusicFaded:
     call.leave(v0, sdata->gPrintSoundVolume);
     goto printVolumes;
 level8Ambient:
-    call.leave(a0, fieldAt<&AmbientSoundManager::ambientTrackHandle>(self + 0x7a0));
-    if (call.reg64(a0) == 0)
+    ambientTrackHandle4 = fieldAt<&AmbientSoundManager::ambientTrackHandle>(self + 0x7a0);
+    call.leave(a0, ambientTrackHandle4);
+    if (wide(ambientTrackHandle4) == 0)
     {
         call.leave(a0, 0x180000);
         goto plainAmbientStart;
@@ -49070,6 +49661,11 @@ TMB_WAITS(0x181b60);
 // s4, s6, s7, fp hold 0x4f0000 (the names' high part) or loop state.
 TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
 {
+    uint32_t shellBanksLoaded;
+    uint32_t shell7;
+    uint32_t shell8;
+    uint32_t shell9;
+    uint32_t shell10;
     uint32_t v1Value10;
     uint32_t gVehicleBanks2;
     uint32_t gameMode;
@@ -49521,8 +50117,9 @@ TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
 stopped:
      if (call.callGuest(8, kSoundUpdate, kUpdated)) return;
 updated:
-    call.leave(v0, as<SoundManager>(self)->shellBanksLoaded);
-    if (call.reg64(v0) != call.reg64(s0))
+    shellBanksLoaded = as<SoundManager>(self)->shellBanksLoaded;
+    call.leave(v0, shellBanksLoaded);
+    if (wide(shellBanksLoaded) != call.reg64(s0))
     {
         call.leave(v0, as<SoundManager>(self)->vagStreamingOpen);
     }
@@ -49894,12 +50491,13 @@ vehiclesShellOffset:
         vehicleLoaded:
             {
                 const bool c = call.reg64(v0) == 0;
-                call.leave(v0, sdata->shell);
+                shell7 = sdata->shell;
+                call.leave(v0, shell7);
                 if (!c)
                 {
                     {
                         const uint32_t gWhichMicroSection8 = sdata->gWhichMicroSection;
-                        const uint32_t v0Value10 = call.reg(v0) + call.reg(s1);
+                        const uint32_t v0Value10 = shell7 + call.reg(s1);
                         // type: v0Value10 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t v0Value11 = v0Value10 + call.reg(s0);
@@ -49976,12 +50574,13 @@ vehiclesShellOffset:
         vehicleMode7Loaded:
             {
                 const bool c = call.reg64(v0) == 0;
-                call.leave(v0, sdata->shell);
+                shell8 = sdata->shell;
+                call.leave(v0, shell8);
                 if (!c)
                 {
                     {
                         const uint32_t gWhichMicroSection9 = sdata->gWhichMicroSection;
-                        const uint32_t v0Value16 = call.reg(v0) + call.reg(s1);
+                        const uint32_t v0Value16 = shell8 + call.reg(s1);
                         // type: v0Value16 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t v0Value17 = v0Value16 + call.reg(s0);
@@ -50050,12 +50649,13 @@ vehiclesShellOffset:
         vehicleOtherLoaded:
             {
                 const bool c = call.reg64(v0) == 0;
-                call.leave(v0, sdata->shell);
+                shell9 = sdata->shell;
+                call.leave(v0, shell9);
                 if (!c)
                 {
                     {
                         const uint32_t gWhichMicroSection10 = sdata->gWhichMicroSection;
-                        const uint32_t v0Value22 = call.reg(v0) + call.reg(s1);
+                        const uint32_t v0Value22 = shell9 + call.reg(s1);
                         // type: v0Value22 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t v0Value23 = v0Value22 + call.reg(s0);
@@ -50130,12 +50730,13 @@ vehiclesShellOffset:
         aiWeaponLoaded:
             {
                 const bool c = call.reg64(v0) == 0;
-                call.leave(v0, sdata->shell);
+                shell10 = sdata->shell;
+                call.leave(v0, shell10);
                 if (!c)
                 {
                     {
                         const uint32_t gWhichMicroSection11 = sdata->gWhichMicroSection;
-                        const uint32_t v0Value30 = call.reg(v0) + call.reg(s1);
+                        const uint32_t v0Value30 = shell10 + call.reg(s1);
                         // type: v0Value30 ShellInfo 0x18000
                         f[12] = 0x3f800000u;
                         const uint32_t v0Value31 = v0Value30 + call.reg(s0);
@@ -51186,6 +51787,7 @@ TMB_WAITS(0x17ed10);
 //    +0x28 3.0, +0x40 4); the streams +0x5f0, +0x500, +0x550, +0x5a0 and their fields set (stamps at +0x4, +0x8).
 TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
 {
+    uint32_t ambientTrackHandle;
     uint32_t initAmbientSoundJumps;
     uint32_t numPlayers;
     uint64_t v0Value8;
@@ -53168,7 +53770,8 @@ stamp7e4:
     fieldAt<&AmbientSoundManager::rhythmFadeOutStart>(ambientSoundManager + 0x7e4) = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kStamp7e8)) return;
 stamp7e8:
-    call.leave(a0, fieldAt<&AmbientSoundManager::ambientTrackHandle>(ambientSoundManager + 0x7a0));
+    ambientTrackHandle = fieldAt<&AmbientSoundManager::ambientTrackHandle>(ambientSoundManager + 0x7a0);
+    call.leave(a0, ambientTrackHandle);
     fieldAt<&AmbientSoundManager::rhythmFadeInStart>(ambientSoundManager + 0x7e8) = call.reg(v0);
     fieldAt<&StreamVoiceSlot::free>(ambientSoundManager + 0x44) = call.reg(s0);
     fieldAt<&AmbientSoundManager::rhythmFadingOut>(ambientSoundManager + 0x7ec) = 0;
@@ -53178,7 +53781,7 @@ stamp7e8:
     fieldAt<&AmbientSoundManager::ambientVolume>(ambientSoundManager + 0x18) = 0;
     fieldAt<&AmbientSoundManager::rhythmVolume>(ambientSoundManager + 0x1c) = 0;
     fieldAt<&StreamVoiceSlot::free>(ambientSoundManager + 0x3c) = call.reg(s0);
-    if (call.reg64(a0) == 0)
+    if (wide(ambientTrackHandle) == 0)
     {
         {
             const uint32_t t1Value = ambientSoundManager + 0x7a0;
@@ -53432,6 +54035,44 @@ TMB_WAITS(0x182f48);
 //  - this->+0x84 = the state. s2 this.
 TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, none)
 {
+    uint32_t hasCamera2;
+    uint32_t vehicleKind;
+    uint32_t soundIdleAnimArmed;
+    uint32_t soundIdleAnimInterval;
+    uint32_t soundIdleAnimStamp;
+    uint32_t soundTurboLoop8;
+    uint32_t airborne4;
+    uint32_t padDriveByte52;
+    uint32_t padDriveByte6;
+    uint32_t soundSurfaceLoop93;
+    uint32_t padDriveByte62;
+    uint32_t airborne5;
+    uint64_t rolledOver;
+    uint64_t rolledOver2;
+    uint64_t lostTraction;
+    uint64_t flags488Byte7;
+    uint64_t flags478Byte4;
+    uint32_t soundStreamToggle;
+    uint32_t soundPrevState;
+    uint32_t soundPrevState2;
+    uint32_t airborne6;
+    uint32_t padDriveByte53;
+    uint32_t padDriveByte63;
+    uint32_t soundSurfaceLoop43;
+    uint32_t soundPrevState3;
+    uint32_t airborne7;
+    uint32_t soundAirborne;
+    uint32_t epNode;
+    uint32_t minionShieldStrength2;
+    uint32_t minionShieldStrength3;
+    uint32_t minionShieldStrength4;
+    uint64_t hit;
+    uint32_t surface;
+    uint32_t specialActive;
+    uint32_t soundAirborne2;
+    uint32_t suspensionSetting2;
+    uint32_t airborne8;
+    uint32_t soundRollOverSound2;
     uint32_t s0Value2;
     uint32_t s0Value3;
     uint64_t vehicle12;
@@ -53859,15 +54500,16 @@ sound38Stopped:
         // type: s0 Vehicle
     }
 animationSound:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
+    hasCamera2 = as<Vehicle>(call.reg(s0))->hasCamera;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(hasCamera2) == 0;
         call.leave(v0, 0xe0);
         if (c)
             goto skidCheck;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
-    if (call.reg64(v1) != call.reg64(v0))
+    vehicleKind = as<Vehicle>(call.reg(s0))->vehicleKind;
+    call.leave(v1, vehicleKind);
+    if (wide(vehicleKind) != call.reg64(v0))
     {
         call.leave(v0, as<Vehicle>(call.reg(s0))->padDriveByte3);
         goto loopsCheck;
@@ -53885,17 +54527,20 @@ animationSound:
 frame:
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s1, f[1]);
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimArmed);
-    if (call.reg64(v0) == 0)
+    soundIdleAnimArmed = as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimArmed;
+    call.leave(v0, soundIdleAnimArmed);
+    if (wide(soundIdleAnimArmed) == 0)
     {
          if (call.callGuest(8, kTimerGetFieldCount, kPreacherNow)) return;
     preacherNow:
-        call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimInterval);
+        soundIdleAnimInterval = as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimInterval;
+        call.leave(v1, soundIdleAnimInterval);
         call.leave(a0, 0x3c);
-        call.leave(a1, as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimStamp);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x3cu));
+        soundIdleAnimStamp = as<VehicleSound>(vehicleSoundSaved)->soundIdleAnimStamp;
+        call.leave(a1, soundIdleAnimStamp);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, soundIdleAnimInterval, 0x3cu));
         {
-            const uint32_t s0Value = call.reg(v0) - call.reg(a1);
+            const uint32_t s0Value = call.reg(v0) - soundIdleAnimStamp;
             v1Value = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(s0Value));
             call.leave(v0, 1);
             call.leave(v1, v1Value);
@@ -54195,8 +54840,9 @@ loopsOff:
         if (call.reg64(a0) != 0)
             goto stopLoops;
     }
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[1]);
-    if (call.reg64(v1) == call.reg64(v0))
+    soundTurboLoop8 = as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[1];
+    call.leave(v1, soundTurboLoop8);
+    if (wide(soundTurboLoop8) == call.reg64(v0))
     {
         call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[2]);
     }
@@ -54367,8 +55013,9 @@ idleRange:
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
-            call.leave(v1, as<Vehicle>(call.reg(s0))->airborne);
-            if (call.reg64(v1) != 1ull)
+            airborne4 = as<Vehicle>(call.reg(s0))->airborne;
+            call.leave(v1, airborne4);
+            if (wide(airborne4) != 1ull)
                 goto idleLoop;
         }
         call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
@@ -54387,11 +55034,13 @@ idleStill:
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto idleLoopStop;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->padDriveByte5);
-    if (call.reg64(v0) != call.reg64(v1))
+    padDriveByte52 = as<Vehicle>(call.reg(s0))->padDriveByte5;
+    call.leave(v0, padDriveByte52);
+    if (wide(padDriveByte52) != call.reg64(v1))
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->padDriveByte6);
-        if (call.reg64(v0) != call.reg64(v1))
+        padDriveByte6 = as<Vehicle>(call.reg(s0))->padDriveByte6;
+        call.leave(v0, padDriveByte6);
+        if (wide(padDriveByte6) != call.reg64(v1))
             goto idleLoopStop;
     }
 idleLoop:
@@ -54466,9 +55115,10 @@ idleVolumeToInt:
     call.move(s0, v0);
     call.leave(t1, 0x7fff);
 idleLoopPlay:
-    call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundSurfaceLoop9);
+    soundSurfaceLoop93 = as<VehicleSound>(vehicleSoundSaved)->soundSurfaceLoop9;
+    call.leave(a0, soundSurfaceLoop93);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) == 0)
+    if (wide(soundSurfaceLoop93) == 0)
     {
         {
             const uint64_t soundSurfaceLoop92 = 0xffffffffffff0000ull | 0xffffull;
@@ -54532,8 +55182,9 @@ idleLoopSet:
     }
     if (wide(padDriveByte5) != call.reg64(v1))
     {
-        call.leave(v0, as<Vehicle>(vehicle2)->padDriveByte6);
-        if (call.reg64(v0) != call.reg64(v1))
+        padDriveByte62 = as<Vehicle>(vehicle2)->padDriveByte6;
+        call.leave(v0, padDriveByte62);
+        if (wide(padDriveByte62) != call.reg64(v1))
         {
             call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle2)->drifting)));
             goto skidFlags;
@@ -54627,13 +55278,15 @@ skidCheck:
 skidFlags:
     {
         const bool c = call.reg64(v1) != 1ull;
-        call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
+        airborne5 = as<Vehicle>(call.reg(s0))->airborne;
+        call.leave(v0, airborne5);
         if (!c)
         {
-            if (call.reg64(v0) == call.reg64(v1))
+            if (wide(airborne5) == call.reg64(v1))
                 goto skidOff;
-            call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
-            if (call.reg64(v0) != 0)
+            rolledOver = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver));
+            call.leave64(v0, rolledOver);
+            if (rolledOver != 0)
             {
                 call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
                 goto skidOtherFlags;
@@ -54665,24 +55318,28 @@ skidOtherFlags:
     call.leave(v1, 1);
     if (call.reg64(v0) == 1ull)
         goto skidOff;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
-    if (call.reg64(v0) != 0)
+    rolledOver2 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver));
+    call.leave64(v0, rolledOver2);
+    if (rolledOver2 != 0)
         goto skidOff;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->lostTraction)));
-    if (call.reg64(v0) == call.reg64(v1))
+    lostTraction = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->lostTraction));
+    call.leave64(v0, lostTraction);
+    if (lostTraction == call.reg64(v1))
     {
         call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundSkidLoop);
     }
     else
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags488Byte7)));
-        if (call.reg64(v0) == call.reg64(v1))
+        flags488Byte7 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags488Byte7));
+        call.leave64(v0, flags488Byte7);
+        if (flags488Byte7 == call.reg64(v1))
         {
             call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundSkidLoop);
             goto skid;
         }
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags478Byte4)));
-        if (call.reg64(v0) != call.reg64(v1))
+        flags478Byte4 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags478Byte4));
+        call.leave64(v0, flags478Byte4);
+        if (flags478Byte4 != call.reg64(v1))
             goto skidOff;
         call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundSkidLoop);
     }
@@ -54845,9 +55502,10 @@ streamDelay:
     }
     if (wide(state) == call.reg64(s5))
     {
-        call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundStreamToggle);
+        soundStreamToggle = as<VehicleSound>(vehicleSoundSaved)->soundStreamToggle;
+        call.leave(v0, soundStreamToggle);
         call.leave(a1, 3);
-        if (call.reg64(v0) == 0)
+        if (wide(soundStreamToggle) == 0)
         {
             {
                 const uint32_t game5 = sdata->game;
@@ -54920,9 +55578,9 @@ state1cCheck:
         call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
         goto stateEntry;
     }
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundPrevState);
+    soundPrevState = as<VehicleSound>(vehicleSoundSaved)->soundPrevState;
     {
-        const bool c = call.reg64(v0) == call.reg64(v1);
+        const bool c = wide(soundPrevState) == call.reg64(v1);
         call.leave(v0, sdata->shell);
         if (c)
             goto state1cDone;
@@ -55103,9 +55761,10 @@ stateEntry:
         }
     }
 stateEntryPrevious:
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundPrevState);
+    soundPrevState2 = as<VehicleSound>(vehicleSoundSaved)->soundPrevState;
+    call.leave(v1, soundPrevState2);
     {
-        const bool c = call.reg64(v1) == 3ull;
+        const bool c = wide(soundPrevState2) == 3ull;
         call.leave(v0, 1);
         if (c)
             goto stateEntryDone;
@@ -55159,8 +55818,9 @@ loop68Check:
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
-        call.leave(v1, as<Vehicle>(call.reg(s0))->airborne);
-        if (call.reg64(v1) != 1ull)
+        airborne6 = as<Vehicle>(call.reg(s0))->airborne;
+        call.leave(v1, airborne6);
+        if (wide(airborne6) != 1ull)
             goto loop68;
     }
     call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
@@ -55179,11 +55839,13 @@ loop68StateCheck:
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto loop68Stop;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->padDriveByte5);
-    if (call.reg64(v0) != call.reg64(v1))
+    padDriveByte53 = as<Vehicle>(call.reg(s0))->padDriveByte5;
+    call.leave(v0, padDriveByte53);
+    if (wide(padDriveByte53) != call.reg64(v1))
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->padDriveByte6);
-        if (call.reg64(v0) != call.reg64(v1))
+        padDriveByte63 = as<Vehicle>(call.reg(s0))->padDriveByte6;
+        call.leave(v0, padDriveByte63);
+        if (wide(padDriveByte63) != call.reg64(v1))
             goto loop68Stop;
     }
 loop68:
@@ -55219,9 +55881,10 @@ loop68:
     loop68ToInt:
         call.move(t1, v0);
     }
-    call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundSurfaceLoop4);
+    soundSurfaceLoop43 = as<VehicleSound>(vehicleSoundSaved)->soundSurfaceLoop4;
+    call.leave(a0, soundSurfaceLoop43);
     call.leave(v1, 0x480000);
-    if (call.reg64(a0) == 0)
+    if (wide(soundSurfaceLoop43) == 0)
     {
         {
             const uint64_t soundSurfaceLoop42 = 0xffffffffffff0000ull | 0xffffull;
@@ -55300,24 +55963,27 @@ state8Or4:
             goto collisionCheck;
         }
     }
-    call.leave(v1, as<VehicleSound>(vehicleSoundSaved)->soundPrevState);
+    soundPrevState3 = as<VehicleSound>(vehicleSoundSaved)->soundPrevState;
+    call.leave(v1, soundPrevState3);
     call.leave(v0, 4);
-    if (call.reg64(v1) != call.reg64(a0))
+    if (wide(soundPrevState3) != call.reg64(a0))
     {
-        const bool c = call.reg64(v1) != 4ull;
+        const bool c = wide(soundPrevState3) != 4ull;
         call.leave(v0, 0x480000);
         if (c)
             goto state8Or4Play;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
+    airborne7 = as<Vehicle>(call.reg(s0))->airborne;
+    call.leave(v0, airborne7);
     call.leave(v1, 1);
-    if (call.reg64(v0) == 1ull)
+    if (wide(airborne7) == 1ull)
     {
         call.leave(s1, as<Vehicle>(call.reg(s0))->hitThisFrame);
         goto collisionCheck;
     }
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundAirborne);
-    if (call.reg64(v0) != call.reg64(v1))
+    soundAirborne = as<VehicleSound>(vehicleSoundSaved)->soundAirborne;
+    call.leave(v0, soundAirborne);
+    if (wide(soundAirborne) != call.reg64(v1))
     {
         call.leave(s1, as<Vehicle>(call.reg(s0))->hitThisFrame);
         goto collisionCheck;
@@ -55390,9 +56056,10 @@ collisionGapCompared:
     }
     if (wide(hierCsPool) == 0)
         goto fenceLevel;
-    call.leave(v0, as<HierCsPool>(call.reg(v0))->epNode);
+    epNode = as<HierCsPool>(call.reg(v0))->epNode;
+    call.leave(v0, epNode);
     call.leave(a0, 0x7800000);
-    if (call.reg64(v0) == 0)
+    if (wide(epNode) == 0)
         goto fenceLevel;
     {
         const uint32_t word = as<hierhead>(call.reg(v0))->word;
@@ -55461,14 +56128,17 @@ minionFound:
     }
     if (static_cast<int64_t>(wide(minionShieldStrength)) <= 0)
     {
-        call.leave(v0, as<Vehicle>(static_cast<uint32_t>(vehicle12))->minionShieldStrength[1]);
-        if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        minionShieldStrength2 = as<Vehicle>(static_cast<uint32_t>(vehicle12))->minionShieldStrength[1];
+        call.leave(v0, minionShieldStrength2);
+        if (static_cast<int64_t>(wide(minionShieldStrength2)) > 0)
             goto minionHit;
-        call.leave(v0, as<Vehicle>(call.reg(v1))->minionShieldStrength[2]);
-        if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        minionShieldStrength3 = as<Vehicle>(call.reg(v1))->minionShieldStrength[2];
+        call.leave(v0, minionShieldStrength3);
+        if (static_cast<int64_t>(wide(minionShieldStrength3)) > 0)
             goto minionHit;
-        call.leave(v0, as<Vehicle>(call.reg(v1))->minionShieldStrength[3]);
-        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        minionShieldStrength4 = as<Vehicle>(call.reg(v1))->minionShieldStrength[3];
+        call.leave(v0, minionShieldStrength4);
+        if (static_cast<int64_t>(wide(minionShieldStrength4)) <= 0)
         {
             call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
             // type: s0 Vehicle
@@ -55513,16 +56183,18 @@ fenceLoop:
     // type: v1 HitResult
     if (call.reg64(v0) == 0)
         goto axleCheck;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1))->hit)));
+    hit = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(call.reg(v1))->hit));
+    call.leave64(v0, hit);
     call.leave(a0, call.reg(a0) + 0x40);
-    if (call.reg64(v0) == 0)
+    if (hit == 0)
     {
         if (call.checkpoint(32, kFenceNext)) return;
         goto fenceNext;
     }
-    call.leave(v0, as<HitResult>(call.reg(v1))->surface);
+    surface = as<HitResult>(call.reg(v1))->surface;
+    call.leave(v0, surface);
     call.leave(a1, call.reg(a1) + 1);
-    if (call.reg64(v0) != call.reg64(a2))
+    if (wide(surface) != call.reg64(a2))
     {
         if (call.checkpoint(32, kFenceLoop)) return;
         goto fenceLoop;
@@ -55560,8 +56232,9 @@ axleId:
     }
     else
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->specialActive);
-        if (call.reg64(v0) != 0)
+        specialActive = as<Vehicle>(call.reg(s0))->specialActive;
+        call.leave(v0, specialActive);
+        if (wide(specialActive) != 0)
         {
             call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
             goto dropCheck;
@@ -55614,8 +56287,9 @@ airCheck:
         call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundAirborne);
         goto airborne;
     }
-    call.leave(s3, as<VehicleSound>(vehicleSoundSaved)->soundAirborne);
-    if (call.reg64(s3) != call.reg64(v0))
+    soundAirborne2 = as<VehicleSound>(vehicleSoundSaved)->soundAirborne;
+    call.leave(s3, soundAirborne2);
+    if (wide(soundAirborne2) != call.reg64(v0))
     {
         call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
         goto flag490Check;
@@ -55679,17 +56353,18 @@ landPlayed:
         call.leave(v0, 3);
         if (!bozo::fcond(ctx))
             goto landStatePlayed;
-        call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
-        if (call.reg64(v1) == call.reg64(v0))
+        suspensionSetting2 = as<Vehicle>(call.reg(s0))->suspensionSetting;
+        call.leave(v1, suspensionSetting2);
+        if (wide(suspensionSetting2) == call.reg64(v0))
         {
             f[0] = as<VehicleSound>(vehicleSoundSaved)->soundTopSpeed;
         }
         else
         {
             call.leave(v0, 0x15);
-            if (call.reg64(v1) != call.reg64(s3))
+            if (wide(suspensionSetting2) != call.reg64(s3))
             {
-                if (call.reg64(v1) != 0x15ull)
+                if (wide(suspensionSetting2) != 0x15ull)
                 {
                     call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundLandingPending);
                     goto landFlag80;
@@ -55709,9 +56384,10 @@ landPlayed:
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
-            call.leave(v1, as<Vehicle>(call.reg(a0))->airborne);
+            airborne8 = as<Vehicle>(call.reg(a0))->airborne;
+            call.leave(v1, airborne8);
             {
-                const bool c = call.reg64(v1) == 1ull;
+                const bool c = wide(airborne8) == 1ull;
                 call.leave(v0, call.reg(s1) + 0x60d0);
                 if (c)
                     goto landStatePlayed;
@@ -55840,9 +56516,10 @@ moving:
     sdata->numberFramesStopped_958 = 0;
     if (call.reg64(v0) != 0)
         goto moveStopCount;
-    call.leave(v0, as<VehicleSound>(vehicleSoundSaved)->soundRollOverSound);
+    soundRollOverSound2 = as<VehicleSound>(vehicleSoundSaved)->soundRollOverSound;
+    call.leave(v0, soundRollOverSound2);
     call.leave(v1, 0x12);
-    if (call.reg64(v0) != 0x12ull)
+    if (wide(soundRollOverSound2) != 0x12ull)
     {
         as<VehicleSound>(vehicleSoundSaved)->soundRollOverSound = 0x12u;
     }

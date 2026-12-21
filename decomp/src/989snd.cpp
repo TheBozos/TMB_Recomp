@@ -1154,12 +1154,14 @@ TMB_WAITS(0x1bc6a0);
 // stack0.
 TMB_ROUTINE(0x1bc700, "snd_PlayVAGStreamByLoc_A", calls, none)
 {
+    uint32_t stackArg0;
     using namespace snd989_regs;
     snd989_wrap(call, 0x30, 0x20, drac_kPlayVAGStreamByLocCB, 0x1bc71c, [&] {
         const uint32_t sp = call.sp();
-        call.leave(v0, as<Snd_PlayVAGStreamByLoc_AFrame>(sp)->stackArg0);
+        stackArg0 = as<Snd_PlayVAGStreamByLoc_AFrame>(sp)->stackArg0;
+        call.leave(v0, stackArg0);
         as<Snd_PlayVAGStreamByLoc_AFrame>(sp)->outCallback = 0;
-        as<Snd_PlayVAGStreamByLoc_AFrame>(sp)->outStackArg0 = call.reg(v0);
+        as<Snd_PlayVAGStreamByLoc_AFrame>(sp)->outStackArg0 = stackArg0;
         as<Snd_PlayVAGStreamByLoc_AFrame>(sp)->outData = 0;
     });
 }
@@ -1305,6 +1307,7 @@ TMB_WAITS(0x1bc978);
 // words, not waited for) and 1.
 TMB_ROUTINE(0x1bcb10, "snd_StreamSafeCdBreak", calls, none)
 {
+    uint32_t gStreamingInited;
     using namespace snd989_regs;
     constexpr uint32_t kBroken = 0x1bcb2c, kSent = 0x1bcb4c;
     switch (call.from)
@@ -1315,8 +1318,9 @@ TMB_ROUTINE(0x1bcb10, "snd_StreamSafeCdBreak", calls, none)
     }
     call.leave(v0, 0x480000);
     call.open64(0x10, {{ra, 0}});
-    call.leave(v1, fieldAt<&GameData::gStreamingInited>(sym::gStreamingInited));
-    if (call.reg(v1) == 0)
+    gStreamingInited = fieldAt<&GameData::gStreamingInited>(sym::gStreamingInited);
+    call.leave(v1, gStreamingInited);
+    if (gStreamingInited == 0)
     {
         if (call.callGuest(8, drac_kSceCdBreak, kBroken))
             return;
@@ -1342,14 +1346,16 @@ TMB_WAITS(0x1bcb10);
 // int snd_StreamSafeCdGetError(void): sceCdGetError() when streaming is not inited, else sceSifGetSreg(9).
 TMB_ROUTINE(0x1bcb60, "snd_StreamSafeCdGetError", calls, none)
 {
+    uint32_t gStreamingInited;
     using namespace snd989_regs;
     constexpr uint32_t kGotError = 0x1bcb7c, kGotSreg = 0x1bcb8c;
     if (call.from != kGotError && call.from != kGotSreg)
     {
         call.leave(v0, 0x480000);
         call.open64(0x10, {{ra, 0}});
-        call.leave(v1, fieldAt<&GameData::gStreamingInited>(sym::gStreamingInited));
-        if (call.reg(v1) == 0)
+        gStreamingInited = fieldAt<&GameData::gStreamingInited>(sym::gStreamingInited);
+        call.leave(v1, gStreamingInited);
+        if (gStreamingInited == 0)
         {
             if (call.callGuest(8, drac_kSceCdGetError, kGotError))
                 return;
@@ -1369,14 +1375,16 @@ TMB_RESUMES(0x1bcb60, 0x1bcb7cu, 0x1bcb8cu);
 // gCdCallback swapped for it (the old one returned in v0).
 TMB_ROUTINE(0x1bcb98, "snd_StreamSafeCdCallback", calls, none)
 {
+    uint32_t gStreamingInited;
     using namespace snd989_regs;
     constexpr uint32_t kSet = 0x1bcbb4;
     if (call.from != kSet)
     {
         call.leave(v1, 0x480000);
         call.open64(0x10, {{ra, 0}});
-        call.leave(v0, fieldAt<&GameData::gStreamingInited>(sym::gStreamingInited));
-        if (call.reg(v0) == 0)
+        gStreamingInited = fieldAt<&GameData::gStreamingInited>(sym::gStreamingInited);
+        call.leave(v0, gStreamingInited);
+        if (gStreamingInited == 0)
         {
             if (call.callGuest(8, drac_kSceCdCallback, kSet))
                 return;
@@ -1665,6 +1673,7 @@ TMB_WAITS(0x1bb2d8);
 // s4/s5 the buffers' pages, s2/s1 the message's pages.
 TMB_ROUTINE(0x1baca0, "snd_StartSoundSystem", calls, none)
 {
+    uint32_t gSLClientData;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -1769,9 +1778,10 @@ delay:
             break;
         if (call.checkpoint(32, kDelay)) return;
     }
-    call.leave(v0, element<&GameBss::gSLClientData>(call.reg(s3) + 0x24));
+    gSLClientData = element<&GameBss::gSLClientData>(call.reg(s3) + 0x24);
+    call.leave(v0, gSLClientData);
     call.leave(a1, 0x120000);
-    if (call.reg64(v0) == 0)
+    if (wide(gSLClientData) == 0)
     {
         if (call.checkpoint(32, kBindTry)) return;
         goto bindTry;
@@ -1808,6 +1818,9 @@ TMB_WAITS(0x1baca0);
 // or 4).
 TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
 {
+    uint32_t gLoadCB;
+    uint32_t gCaching;
+    uint32_t gCdCallback;
     uint64_t s1Value2;
     uint32_t sndReturnDef;
     uint32_t a2Value2;
@@ -1868,14 +1881,15 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
         call.leave(s0, 0x480000);
         if (call.reg64(v0) != 0)
         {
-            call.leave(a2, fieldAt<&GameData::gLoadCB>(0x480000u + 0x7000));
+            gLoadCB = fieldAt<&GameData::gLoadCB>(0x480000u + 0x7000);
+            call.leave(a2, gLoadCB);
             call.leave(v0, 0x480000);
-            if (call.reg64(a2) != 0)
+            if (wide(gLoadCB) != 0)
             {
                 call.leave(v1, 0x480000);
                 call.leave(a0, element<&GameData::gSyncBuffer>(0x480000u + 0x7044));
                 {
-                    const uint32_t target = call.reg(a2);
+                    const uint32_t target = gLoadCB;
                     call.leave64(a1, element<&GameData::gLoadUserData>(0x480000u + 0x7008));
                     if (call.callGuest(8, target, kLoadCallbackDone)) return;
                 }
@@ -2012,9 +2026,10 @@ checkSend:
         }
         if (wide(count2) != 0)
         {
-            call.leave(v1, fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc));
+            gCaching = fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc);
+            call.leave(v1, gCaching);
             call.leave(v0, fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0));
-            if (call.reg64(v1) != 0)
+            if (wide(gCaching) != 0)
                 goto checkStream;
              if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
         }
@@ -2043,9 +2058,10 @@ streamSynced:
         {
             // type: s5 GameData 0x24b300
             fieldAt<&GameData::gSSRead>(call.reg(s5) + 0x6fd0) = 0;
-            call.leave(v0, fieldAt<&GameData::gCdCallback>(0x480000u + 0x6fcc));
+            gCdCallback = fieldAt<&GameData::gCdCallback>(0x480000u + 0x6fcc);
+            call.leave(v0, gCdCallback);
             fieldAt<&GameData::gSSReadDone>(0x480000u + 0x6fd4) = 0;
-            if (call.reg64(v0) == 0)
+            if (wide(gCdCallback) == 0)
                 goto cdCallbackDone;
             {
                 const uint32_t target = call.reg(v0);
@@ -3166,6 +3182,7 @@ TMB_WAITS(0x1bca70);
 // (the globals' high halves; s1 later the string's 0x4f0000). s1 is saved after the first compare, as the original.
 TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
 {
+    uint32_t gCaching;
     uint32_t count;
     uint32_t v1Value2;
     enum
@@ -3355,9 +3372,10 @@ returnsChecked:
     }
     if (wide(count) != 0)
     {
-        call.leave(v1, fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc));
+        gCaching = fieldAt<&GameData::gCaching>(0x480000u + 0x6ffc);
+        call.leave(v1, gCaching);
         call.move(v0, s0);
-        if (call.reg64(v1) != 0)
+        if (wide(gCaching) != 0)
             goto done;
          if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
     }

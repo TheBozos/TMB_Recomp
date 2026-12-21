@@ -472,6 +472,7 @@ TMB_RESUMES(0x1c36f8, 0x1c3764u, 0x1c37a8u, 0x1c37b0u);
 // their page (0x230000).
 TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
 {
+    uint32_t fogChanged;
     uint32_t a3Value;
     uint32_t fogBackgroundColorIsSlaved;
     uint32_t s_fogVolChanged2;
@@ -524,14 +525,15 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
         return;
     }
     call.open64(0x90, {{s6, 0x60}, {s5, 0x50}, {constants, 0x40}, {s2, 0x20}, {ra, 0x70}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
-    call.leave(v0, sdata->fogChanged);
+    fogChanged = sdata->fogChanged;
+    call.leave(v0, fogChanged);
     call.leave(s6, 0x230000);
     // type: s6 Vu1Constants
     call.leave(s5, 0x230000);
     call.leave(constants, 0x230000u + 0x4040);
     call.leave(s2, 0x230000u + 0x3720);
     as<FogUpdateFrame>(call.sp())->savedF20 = f[20];
-    if (call.reg64(v0) == 0)
+    if (wide(fogChanged) == 0)
     {
         {
             const uint32_t a2Value = call.reg(a0) << 2;

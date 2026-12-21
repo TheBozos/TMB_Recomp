@@ -190,6 +190,9 @@ TMB_WAITS(0x159970);
 // a3 portPartic, a2/t0 the count, f7 t, f20 b, f21 sin(a).
 TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
 {
+    uint32_t portPartic;
+    uint32_t skyRocking2;
+    uint64_t hi;
     uint32_t v0Value3;
     enum
     {
@@ -219,10 +222,11 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         return;
     }
     call.open64(0x30, {{ra, 0x10}});
-    call.leave(a3, sdata->portPartic);
+    portPartic = sdata->portPartic;
+    call.leave(a3, portPartic);
     as<PrisonShipUpdateFrame>(call.sp())->savedF21 = f[21];
     as<PrisonShipUpdateFrame>(call.sp())->savedF20 = f[20];
-    if (call.reg64(a3) == 0)
+    if (wide(portPartic) == 0)
         goto afterUpdateShipLevelSound;
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
@@ -292,9 +296,10 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     // type: a3 Fx
     // type: v1 Fx
     as<Fx>(call.reg(a3))->emitRate = f[0];
-    call.leave(v0, sdata->skyRocking);
+    skyRocking2 = sdata->skyRocking;
+    call.leave(v0, skyRocking2);
     as<Fx>(call.reg(v1))->emitRate = f[0];
-    if (call.reg64(v0) == 0)
+    if (wide(skyRocking2) == 0)
         goto sound;
     call.leave64(v1, call.reg64(a2) & 0x1ffull);
     call.leave(v0, 0x1af);
@@ -324,11 +329,12 @@ angles:
         goto remainder;
     }
 remainder:
-    call.leave64(a0, ctx->hi);
+    hi = ctx->hi;
+    call.leave64(a0, hi);
     f[12] = bozo::fmul(ctx, f[12], f[0]);
-    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    if (static_cast<int64_t>(hi) >= 0)
     {
-        f[0] = call.reg(a0);
+        f[0] = static_cast<uint32_t>(hi);
         f[0] = bozo::ps2f::fromInt(f[0]);
          goto sines;
     }

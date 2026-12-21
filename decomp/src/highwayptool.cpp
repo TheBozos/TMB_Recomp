@@ -32,6 +32,7 @@ using tmb::decomp::records::Highway;
 // (memcpy-like 0x21d008), each point's +0xc cleared; returns the number read.
 TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, none)
 {
+    uint32_t waypointCount2;
     uint64_t v0Value2;
     uint32_t v0Value3;
     uint32_t v1Value2;
@@ -229,9 +230,10 @@ nextWay:
 afterCopyPoints:
     // type: s1 Highway
     call.leave(s2, call.reg(s2) + call.reg(s0));
-    call.leave(v0, as<Highway>(call.reg(s1))->waypointCount);
+    waypointCount2 = as<Highway>(call.reg(s1))->waypointCount;
+    call.leave(v0, waypointCount2);
     call.leave(a0, 0);
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+    if (static_cast<int64_t>(wide(waypointCount2)) > 0)
     {
         call.leave(a1, call.reg(s3) + 1);
         while (true)

@@ -411,6 +411,8 @@ TMB_RESUMES(0x155a68, 0x155a8cu, 0x155ab4u);
 // is clear, its cs is shown (byte +0xc 1). a1 this + n * 4, a0 the entry, v1 its cs's address, a2 those left.
 TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
 {
+    uint32_t suppressed;
+    uint32_t cs;
     const uint32_t pickups = call.arg(0);
     enum
     {
@@ -435,12 +437,14 @@ TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
         call.leave(v0, call.read<uint32_t>(call.reg(a1)));
         if (call.reg64(v0) != 0)
         {
-            call.leave(v0, as<PickupSlot>(call.reg(a0))->suppressed);
-            if (call.reg64(v0) == 0)
+            suppressed = as<PickupSlot>(call.reg(a0))->suppressed;
+            call.leave(v0, suppressed);
+            if (wide(suppressed) == 0)
             {
-                call.leave(v0, as<PickupSlot>(call.reg(v1) - 0x8)->cs);
+                cs = as<PickupSlot>(call.reg(v1) - 0x8)->cs;
+                call.leave(v0, cs);
                 // type: v0 HierCsPool
-                as<HierCsPool>(call.reg(v0))->drawMe = static_cast<uint8_t>(call.reg(a3));
+                as<HierCsPool>(cs)->drawMe = static_cast<uint8_t>(call.reg(a3));
             }
         }
         call.leave(v1, call.reg(v1) + 0xc);
@@ -820,6 +824,8 @@ TMB_WAITS(0x155318);
 // this; a1 type * 4, a3 the position, t0 this + 0x4c, t1 this + 0x530, t2 this + 0x2114.
 TMB_ROUTINE(0x155590, "RegenPickup__7Pickupsi", calls, none)
 {
+    uint32_t byTypeCount2;
+    uint32_t suppressed;
     uint32_t hidden2;
     uint32_t byTypeCount;
     uint32_t drawMe;
@@ -909,9 +915,9 @@ entry:
         }
     }
     call.leave(a3, call.reg(a3) + 1);
-    call.leave(v0, element<&Pickups::byTypeCount>(call.reg(v1)));
+    byTypeCount2 = element<&Pickups::byTypeCount>(call.reg(v1));
     {
-        const bool more = static_cast<int32_t>(call.reg(a3)) < static_cast<int32_t>(call.reg(v0));
+        const bool more = static_cast<int32_t>(call.reg(a3)) < static_cast<int32_t>(byTypeCount2);
         call.leave(v0, 0x44);
         if (more)
         {
@@ -959,8 +965,9 @@ gathered:
             call.move(v0, v1);
             if (!none)
             {
-                call.leave(v1, as<PickupSlot>(call.reg(v0) + 0x44)->suppressed);
-                if (call.reg64(v1) != 0)
+                suppressed = as<PickupSlot>(call.reg(v0) + 0x44)->suppressed;
+                call.leave(v1, suppressed);
+                if (wide(suppressed) != 0)
                     goto finish;
                 call.leave(v0, 1);
                 as<HierCsPool>(call.reg(a1))->drawMe = 1;
@@ -978,6 +985,8 @@ TMB_RESUMES(0x155590, 0x1555d0u, 0x155634u);
 // the entry, s2 hide, s3 !hide, s4 the AttractorPoints, s5 this + 0x530 (the end), s6 0x3b, s7 0x3a, fp 0x17.
 TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
 {
+    uint32_t cs;
+    uint32_t cs2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23,
@@ -1034,10 +1043,10 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
 next:
     // type: s0 PickupSlot 0x8
     // type: s1 PickupSlot
-    call.leave(a1, as<PickupSlot>(call.reg(s0) - 0x8)->cs);
+    cs = as<PickupSlot>(call.reg(s0) - 0x8)->cs;
     {
-        const bool none = call.reg64(a1) == 0;
-        call.leave(a1, call.reg(a1) + 0x10);
+        const bool none = wide(cs) == 0;
+        call.leave(a1, cs + 0x10);
         if (none)
             goto skip;
     }
@@ -1062,9 +1071,9 @@ found:
                 }
             }
             // type: s1 PickupSlot
-            call.leave(v0, as<PickupSlot>(call.reg(s0) - 0x8)->cs);
+            cs2 = as<PickupSlot>(call.reg(s0) - 0x8)->cs;
             // type: v0 HierCsPool
-            as<HierCsPool>(call.reg(v0))->drawMe = static_cast<uint8_t>(call.reg(s2));
+            as<HierCsPool>(cs2)->drawMe = static_cast<uint8_t>(call.reg(s2));
             call.write<uint32_t>(pickupSlot, call.reg(s3));
         }
     }
@@ -1101,6 +1110,8 @@ TMB_RESUMES(0x1564d0, 0x156530u, 0x156544u);
 // kLevelNFillK its fill loops.
 TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
 {
+    uint32_t cs2;
+    uint64_t lo;
     uint32_t v0Value10;
     uint32_t v0Value18;
     uint32_t v0Value27;
@@ -1345,9 +1356,9 @@ csSlot:
             if (call.callGuest(8, kHierCsAddToCsList, kCsListed)) return;
         csListed:
             // type: s0 PickupSlot 0x8
-            call.leave(v0, as<PickupSlot>(call.reg(s0) - 0x8)->cs);
+            cs2 = as<PickupSlot>(call.reg(s0) - 0x8)->cs;
             // type: v0 HierCsPool
-            as<HierCsPool>(call.reg(v0))->collideMe = call.reg(s4);
+            as<HierCsPool>(cs2)->collideMe = call.reg(s4);
         }
         call.leave(s0, call.reg(s0) + 0xc);
     }
@@ -3541,8 +3552,9 @@ minScaled:
     call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(t1)));
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
     bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(a0));
-    call.leave64(v0, ctx->lo);
-    element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)) = call.reg(v0);
+    lo = ctx->lo;
+    call.leave64(v0, lo);
+    element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)) = static_cast<uint32_t>(lo);
     call.leave64(v1, ctx->lo1);
     if (call.reg64(a0) == call.reg64(t0))
     {
@@ -3632,6 +3644,8 @@ TMB_RESUMES(0x153e98, 0x153ee8u, 0x153ef8u, 0x153f08u, 0x153f30u, 0x153f7cu, 0x1
 // goes up; the slot index (the old count) is returned. s1 this, s3 kind, s2 position, s0 the slot.
 TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
 {
+    uint32_t cs3;
+    uint32_t suppressed;
     uint32_t gameMode;
     uint32_t v0Value;
     uint32_t v0Value2;
@@ -3787,13 +3801,14 @@ place:
     if (call.callGuest(8, kAddPickupsByTypeEntry, kAdded)) return;
 added:
     f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
-    call.leave(v0, as<PickupSlot>(pickupSlotSaved)->cs);
+    cs3 = as<PickupSlot>(pickupSlotSaved)->cs;
+    call.leave(v0, cs3);
     // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    as<HierCsPool>(cs3)->positionX = f[0];
     f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-    as<HierCsPool>(call.reg(v0))->positionY = f[1];
+    as<HierCsPool>(cs3)->positionY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+    as<HierCsPool>(cs3)->positionZ = f[0];
     if (call.callGuest(8, kRand, kRandomised)) return;
 randomised:
     {
@@ -3821,9 +3836,9 @@ angleBounded:
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
 rotated:
-    call.leave(v0, as<PickupSlot>(pickupSlotSaved)->suppressed);
+    suppressed = as<PickupSlot>(pickupSlotSaved)->suppressed;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(suppressed) != 0;
         call.leave(v0, call.reg(s3) << 2);
         if (!c)
         {
@@ -4002,6 +4017,8 @@ TMB_RESUMES(0x1557b8, 0x1557e4u, 0x155820u, 0x155830u);
 // oldRegenMultiplier = regenMultiplier. a3 the count down (16..0), f3 regenMultiplier.
 TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
 {
+    uint32_t tweakMinRegenCount;
+    uint32_t tweakMaxRegenCount;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, sp = 29
@@ -4051,15 +4068,17 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
         while (true)
         {
     unchanged:
-            call.leave(v0, element<&GameBss::tweakMinRegenCount>(call.reg(v1)));
+            tweakMinRegenCount = element<&GameBss::tweakMinRegenCount>(call.reg(v1));
+            call.leave(v0, tweakMinRegenCount);
             call.leave(a3, call.reg(a3) - 0x1);
             call.leave(v1, call.reg(v1) + 4);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, tweakMinRegenCount, call.reg(t1)));
             element<&Pickups::regenMin>(call.reg(a2)) = call.reg(v0);
             call.leave(a2, call.reg(a2) + 4);
-            call.leave(v0, element<&GameBss::tweakMaxRegenCount>(call.reg(t0)));
+            tweakMaxRegenCount = element<&GameBss::tweakMaxRegenCount>(call.reg(t0));
+            call.leave(v0, tweakMaxRegenCount);
             call.leave(t0, call.reg(t0) + 4);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, tweakMaxRegenCount, call.reg(t1)));
             element<&Pickups::regenMax>(call.reg(a0)) = call.reg(v0);
             element<&Pickups::regenNext>(call.reg(a1)) = 0;
             call.leave(a0, call.reg(a0) + 4);
@@ -4155,6 +4174,21 @@ TMB_WAITS(0x155ad8);
 // s0 also the total/amount, sp+0 taken.
 TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
 {
+    uint32_t drawMe;
+    uint32_t taken2;
+    uint32_t skillShotCharging3;
+    uint32_t satellitesOut;
+    uint32_t zoomiesActive;
+    uint64_t dead;
+    uint32_t vehicleKind;
+    uint32_t state3;
+    uint32_t state4;
+    uint32_t state5;
+    uint32_t state6;
+    uint32_t state7;
+    uint32_t state8;
+    uint32_t state9;
+    uint32_t state10;
     uint32_t launcher;
     uint32_t a0Value2;
     uint32_t a0Value4;
@@ -4267,8 +4301,9 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     }
     if (wide(v0Value2) == 0)
         goto sounded;
-    call.leave(v0, as<HierCsPool>(call.reg(fp))->drawMe);
-    if (call.reg64(v0) != 0)
+    drawMe = as<HierCsPool>(call.reg(fp))->drawMe;
+    call.leave(v0, drawMe);
+    if (wide(drawMe) != 0)
     {
         call.leave(a0, as<HierCsPool>(call.reg(fp))->epNode);
     }
@@ -4297,8 +4332,9 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     }
     if (wide(hitPickups) == 0)
         goto sounded;
-    call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(t0) != call.reg64(v1))
+    taken2 = as<PickupsTakeHitFrame>(call.sp())->taken;
+    call.leave(v1, taken2);
+    if (call.reg64(t0) != wide(taken2))
     {
         call.leave(v0, call.reg64(s7) < 0x11ull);
     }
@@ -4465,20 +4501,23 @@ storeWeapon:
     }
     goto taken;
 kindSpecial:
-    call.leave(v0, as<Vehicle>(call.reg(s1))->skillShotCharging);
-    if (call.reg64(v0) != 0)
+    skillShotCharging3 = as<Vehicle>(call.reg(s1))->skillShotCharging;
+    call.leave(v0, skillShotCharging3);
+    if (wide(skillShotCharging3) != 0)
     {
         as<PickupsTakeHitFrame>(call.sp())->taken = 0;
         goto taken;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s1))->satellitesOut);
-    if (call.reg64(v0) != 0)
+    satellitesOut = as<Vehicle>(call.reg(s1))->satellitesOut;
+    call.leave(v0, satellitesOut);
+    if (wide(satellitesOut) != 0)
     {
         as<PickupsTakeHitFrame>(call.sp())->taken = 0;
         goto taken;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s1))->zoomiesActive);
-    if (call.reg64(v0) != 0)
+    zoomiesActive = as<Vehicle>(call.reg(s1))->zoomiesActive;
+    call.leave(v0, zoomiesActive);
+    if (wide(zoomiesActive) != 0)
     {
         as<PickupsTakeHitFrame>(call.sp())->taken = 0;
         goto taken;
@@ -4701,20 +4740,23 @@ kindHealth:
     as<Vehicle>(call.reg(s1))->turbo = f[2];
     goto taken;
 kindRepair:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->dead)));
+    dead = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->dead));
+    call.leave64(v0, dead);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(v0) != 0)
+    if (dead != 0)
         goto sound;
-    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
+    vehicleKind = as<Vehicle>(call.reg(s1))->vehicleKind;
+    call.leave(v1, vehicleKind);
     {
-        const bool c = call.reg64(v1) != 0x1e0ull;
+        const bool c = wide(vehicleKind) != 0x1e0ull;
         call.leave(v0, 0x250000);
         if (c)
             goto repair;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s1))->state);
+    state3 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(v1, state3);
     {
-        const bool c = call.reg64(v1) != 2ull;
+        const bool c = wide(state3) != 2ull;
         call.leave(v0, 0x250000);
         if (!c)
         {
@@ -4758,9 +4800,10 @@ kindUnlock10:
         if (c)
             goto sound;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    state4 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(a0, state4);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(a0) != call.reg64(a1))
+    if (wide(state4) != call.reg64(a1))
         goto sound;
     {
         const uint32_t shell = sdata->shell;
@@ -4791,9 +4834,10 @@ kindUnlock11:
         if (c)
             goto sound;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    state5 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(a0, state5);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(a0) != call.reg64(a1))
+    if (wide(state5) != call.reg64(a1))
         goto sound;
     {
         const uint32_t shell2 = sdata->shell;
@@ -4825,9 +4869,10 @@ kindUnlock12:
         if (c)
             goto sound;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    state6 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(a0, state6);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(a0) != call.reg64(a1))
+    if (wide(state6) != call.reg64(a1))
         goto sound;
     {
         const uint32_t shell3 = sdata->shell;
@@ -4858,9 +4903,10 @@ kindUnlock13:
         if (c)
             goto sound;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    state7 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(a0, state7);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(a0) != call.reg64(a1))
+    if (wide(state7) != call.reg64(a1))
         goto sound;
     {
         const uint32_t shell4 = sdata->shell;
@@ -4891,9 +4937,10 @@ kindUnlock14:
         if (c)
             goto sound;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    state8 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(a0, state8);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(a0) != call.reg64(a1))
+    if (wide(state8) != call.reg64(a1))
         goto sound;
     {
         const uint32_t shell5 = sdata->shell;
@@ -4924,9 +4971,10 @@ kindUnlock15:
         if (c)
             goto sound;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    state9 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(a0, state9);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(a0) != call.reg64(a1))
+    if (wide(state9) != call.reg64(a1))
         goto sound;
     {
         const uint32_t shell6 = sdata->shell;
@@ -4957,9 +5005,10 @@ kindUnlock16:
         if (c)
             goto sound;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
+    state10 = as<Vehicle>(call.reg(s1))->state;
+    call.leave(a0, state10);
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
-    if (call.reg64(a0) != call.reg64(a1))
+    if (wide(state10) != call.reg64(a1))
         goto sound;
     {
         const uint32_t shell7 = sdata->shell;

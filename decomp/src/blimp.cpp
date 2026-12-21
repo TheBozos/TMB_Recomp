@@ -71,6 +71,9 @@ TMB_WAITS(0x10e8d0);
 // s0 this, f20 zero, f21 10.
 TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
 {
+    uint32_t shooterCar;
+    uint32_t game;
+    uint32_t dying;
     uint32_t state;
     enum
     {
@@ -106,15 +109,17 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     as<BlimpTakeHitFrame>(call.sp())->savedF20 = f[20];
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
 afterIsInteractiveAVehicle:
-    call.leave(a0, as<BlimpTakeHitFrame>(call.sp())->shooterCar);
+    shooterCar = as<BlimpTakeHitFrame>(call.sp())->shooterCar;
+    call.leave(a0, shooterCar);
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, 0x2d00);
-        call.leave(v0, sdata->game);
+        game = sdata->game;
+        call.leave(v0, game);
         call.leave(a1, 1);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, shooterCar, 0x2d00u));
         {
-            const uint32_t vehicle = call.reg(v0) + call.reg(a0);
+            const uint32_t vehicle = game + call.reg(a0);
             // type: vehicle Vehicle
             state = as<Vehicle>(vehicle)->state;
             const uint64_t savedRa = as<BlimpTakeHitFrame>(call.sp())->savedRa;
@@ -125,9 +130,10 @@ afterIsInteractiveAVehicle:
         if (wide(state) != 1ull)
             goto done;
     }
-    call.leave(v0, as<Blimp>(self)->dying);
+    dying = as<Blimp>(self)->dying;
+    call.leave(v0, dying);
     call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (wide(dying) == 0)
     {
         {
             const uint32_t cs = as<Blimp>(self)->cs;
@@ -185,6 +191,7 @@ TMB_RESUMES(0x10ed38, 0x10ed60u, 0x10edd0u, 0x10edf8u);
 // s0 this, s1 1, f22 zero, f23 350, f24 -5166, f21 3700, f20 1547.
 TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
 {
+    uint32_t cs7;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -304,9 +311,10 @@ afterMathfSetFVector6:
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    call.leave(a0, as<Blimp>(blimpSaved)->cs);
+    cs7 = as<Blimp>(blimpSaved)->cs;
+    call.leave(a0, cs7);
     f[12] = f[24];
-    if (call.reg64(a0) == 0)
+    if (wide(cs7) == 0)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
@@ -425,6 +433,7 @@ TMB_WAITS(0x10e8e0);
 // s0 this, f20 zero.
 TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
 {
+    uint32_t active;
     uint32_t epNode;
     uint32_t v1Value;
     enum
@@ -493,8 +502,9 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     }
     if (wide(epNode) == 0)
         goto done;
-    call.leave(v0, as<Blimp>(call.reg(s0))->active);
-    if (call.reg64(v0) == 0)
+    active = as<Blimp>(call.reg(s0))->active;
+    call.leave(v0, active);
+    if (wide(active) == 0)
     {
         call.leave64(s0, as<BlimpUpdateBlimpFrame>(call.sp())->savedS0);
         goto inactive;
@@ -723,6 +733,8 @@ TMB_WAITS(0x10eae8);
 // s2 this, s0 the point / the car, s1 the car index (0x500000 base before), s3 the car count, f20 150 or zero.
 TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
 {
+    uint32_t cs12;
+    uint32_t cs13;
     uint32_t aiCarCount;
     uint32_t playerCount;
     uint32_t v0Value3;
@@ -826,22 +838,23 @@ afterHdHatTest:
         f[12] = as<Blimp>(blimpSaved)->speed;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
     afterSmoothEasyIn:
-        call.leave(a0, as<Blimp>(blimpSaved)->cs);
+        cs12 = as<Blimp>(blimpSaved)->cs;
+        call.leave(a0, cs12);
         as<Blimp>(blimpSaved)->speed = f[0];
         f[1] = call.read<uint32_t>(0x4f7428); // 0.002f
         // type: a0 HierCsPool
-        f[0] = as<HierCsPool>(call.reg(a0))->pitch;
+        f[0] = as<HierCsPool>(cs12)->pitch;
         f[2] = call.read<uint32_t>(0x4f742c); // 0.349066f
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-        as<HierCsPool>(call.reg(a0))->pitch = f[0];
+        as<HierCsPool>(cs12)->pitch = f[0];
         if (bozo::fcond(ctx))
         {
-            as<HierCsPool>(call.reg(a0))->pitch = f[2];
+            as<HierCsPool>(cs12)->pitch = f[2];
         }
         {
-            const uint32_t a1Value = call.reg(a0) + 0x60;
-            const uint32_t a0Value3 = call.reg(a0) + 0x20;
+            const uint32_t a1Value = cs12 + 0x60;
+            const uint32_t a0Value3 = cs12 + 0x20;
             call.leave(a0, a0Value3);
             call.leave(a1, a1Value);
             call.leave(s0, sym::tmpVec_801.address);
@@ -1141,9 +1154,10 @@ afterMathfSetFVector3:
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.leave(v0, as<Blimp>(blimpSaved)->cs);
+    cs13 = as<Blimp>(blimpSaved)->cs;
+    call.leave(v0, cs13);
     // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = call.reg(s0);
+    as<HierCsPool>(cs13)->drawMe = call.reg(s0);
 done:
     call.leave64(ra, as<BlimpUpdateDeathFrame>(call.sp())->savedRa);
 exit:

@@ -265,6 +265,7 @@ TMB_RESUMES(0x1eeff0, 0x1ef010u);
 // the root pushed (tdPush(&tdEpNode, point, 1, 0)) and walked (tdTraverse). s0 point, s1 results.
 TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, v0)
 {
+    uint32_t tdEpNode;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
@@ -277,11 +278,12 @@ TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, v0)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(v0, sdata->tdEpNode);
+        tdEpNode = sdata->tdEpNode;
+        call.leave(v0, tdEpNode);
         call.move(s1, a1);
         call.move(s0, a0);
         sdata->gNumVols = 0;
-        if (call.reg64(v0) == 0)
+        if (wide(tdEpNode) == 0)
             break;
         call.leave(v0, sym::tdCurStack);
         sdata->tdStackIdx = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
@@ -314,6 +316,7 @@ TMB_RESUMES(0x1eeb30, 0x1eeb7cu, 0x1eeb88u);
 // a3 lod, a2 the level, t0 the count, f3 the squared distance.
 TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
 {
+    uint32_t levelCount;
     uint64_t hierlod2;
     uint32_t v0Value;
     enum
@@ -352,7 +355,8 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[1] = bozo::fsub(ctx, f[1], f[3]);
     f[0] = std::bit_cast<uint32_t>(element<&GameBss::tdCurStack>(call.reg(v1)).pointZ);
     f[2] = bozo::fsub(ctx, f[2], f[4]);
-    call.leave(t0, as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount);
+    levelCount = as<hierlod>(static_cast<uint32_t>(hierlod2))->levelCount;
+    call.leave(t0, levelCount);
     f[4] = std::bit_cast<uint32_t>(as<hierlod>(static_cast<uint32_t>(hierlod2))->centerZ);
     f[5] = bozo::fmul(ctx, f[1], f[1]);
     as<TdLodNodeFrame>(call.sp())->offsetY = f[1];
@@ -363,7 +367,7 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[2] = bozo::fmul(ctx, f[0], f[0]);
     as<TdLodNodeFrame>(call.sp())->offsetZ = f[0];
     f[3] = bozo::fadd(ctx, f[3], f[2]);
-    if (call.reg64(t0) != 0)
+    if (wide(levelCount) != 0)
     {
         call.leave(v1, static_cast<uint32_t>(hierlod2) + 0x24);
         call.leave(a0, 0u << 4);
@@ -419,6 +423,13 @@ TMB_RESUMES(0x1eef40, 0x1eefa8u);
 // s1 node, s4 next, s0 the channel values then the stack, s2 the matrix, s3 0x750000.
 TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, none)
 {
+    uint64_t weightChannel;
+    uint64_t angleChannel0;
+    uint64_t angleChannel1;
+    uint64_t angleChannel2;
+    uint64_t moveChannel0;
+    uint64_t moveChannel1;
+    uint64_t moveChannel2;
     uint64_t headWords;
     uint32_t a2Value;
     uint32_t animated;
@@ -498,9 +509,10 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s0, wide(v1Value));
     if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty)) return;
 afterAnimationCheckDirty:
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel))));
+    weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel)));
+    call.leave64(a0, weightChannel);
     call.leave(v0, 0xffffffff);
-    if (call.reg64(a0) != 0xffffffffffffffffull)
+    if (weightChannel != 0xffffffffffffffffull)
     {
         // type: s0 animCharInstance 4
         call.leave(v1, as<animCharInstance>(call.reg(s0))->flags);
@@ -546,10 +558,10 @@ checkWeight:
     }
     if (wide(animated) == 0)
         goto afterMathfAddVector;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0))));
+    angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0)));
     {
-        const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
-        call.leave(v1, call.reg(v1) << 2);
+        const bool c = static_cast<int64_t>(angleChannel0) < 0;
+        call.leave(v1, static_cast<uint32_t>(angleChannel0) << 2);
         if (!c)
         {
             // type: s0 animCharInstance 4
@@ -564,15 +576,16 @@ checkWeight:
         }
     }
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1))));
+    angleChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1)));
+    call.leave64(v1, angleChannel1);
     f[0] = f[0] ^ 0x80000000;
     as<TdAnimTransNodeFrame>(call.sp())->negAngle0 = f[0];
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    if (static_cast<int64_t>(angleChannel1) >= 0)
     {
         // type: s0 animCharInstance 4
         {
             const uint32_t flags2 = as<animCharInstance>(call.reg(s0))->flags;
-            const uint32_t animChannelArray4 = call.reg(v1) << 2;
+            const uint32_t animChannelArray4 = static_cast<uint32_t>(angleChannel1) << 2;
             const uint32_t animChannelArray5 = animChannelArray4 + flags2;
             // type: animChannelArray5 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray5)->value);
@@ -581,15 +594,16 @@ checkWeight:
         }
     }
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2))));
+    angleChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2)));
+    call.leave64(v1, angleChannel2);
     f[0] = f[0] ^ 0x80000000;
     as<TdAnimTransNodeFrame>(call.sp())->negAngle1 = f[0];
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    if (static_cast<int64_t>(angleChannel2) >= 0)
     {
         // type: s0 animCharInstance 4
         {
             const uint32_t flags3 = as<animCharInstance>(call.reg(s0))->flags;
-            const uint32_t animChannelArray6 = call.reg(v1) << 2;
+            const uint32_t animChannelArray6 = static_cast<uint32_t>(angleChannel2) << 2;
             const uint32_t animChannelArray7 = animChannelArray6 + flags3;
             // type: animChannelArray7 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray7)->value);
@@ -598,15 +612,16 @@ checkWeight:
         }
     }
     f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0))));
+    moveChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0)));
+    call.leave64(v1, moveChannel0);
     f[0] = f[0] ^ 0x80000000;
     as<TdAnimTransNodeFrame>(call.sp())->negAngle2 = f[0];
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    if (static_cast<int64_t>(moveChannel0) >= 0)
     {
         // type: s0 animCharInstance 4
         {
             const uint32_t flags4 = as<animCharInstance>(call.reg(s0))->flags;
-            const uint32_t animChannelArray8 = call.reg(v1) << 2;
+            const uint32_t animChannelArray8 = static_cast<uint32_t>(moveChannel0) << 2;
             const uint32_t animChannelArray9 = animChannelArray8 + flags4;
             // type: animChannelArray9 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray9)->value);
@@ -614,10 +629,10 @@ checkWeight:
             call.leave(v0, flags4);
         }
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1))));
+    moveChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1)));
     {
-        const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
-        call.leave(v1, call.reg(v1) << 2);
+        const bool c = static_cast<int64_t>(moveChannel1) < 0;
+        call.leave(v1, static_cast<uint32_t>(moveChannel1) << 2);
         if (!c)
         {
             // type: s0 animCharInstance 4
@@ -631,10 +646,10 @@ checkWeight:
             }
         }
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2))));
+    moveChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2)));
     {
-        const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
-        call.leave(v1, call.reg(v1) << 2);
+        const bool c = static_cast<int64_t>(moveChannel2) < 0;
+        call.leave(v1, static_cast<uint32_t>(moveChannel2) << 2);
         if (!c)
         {
             // type: s0 animCharInstance 4
@@ -811,6 +826,15 @@ TMB_RESUMES(0x1ef090, 0x1ef0d8u, 0x1ef218u, 0x1ef248u, 0x1ef258u, 0x1ef270u, 0x1
 // s0 the node, s1/a1 the stack, s4 result, s3 0x4f0000 (the table), s2 0x750000.
 TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
 {
+    uint32_t nextNode2;
+    uint32_t childCount2;
+    uint32_t nextNode3;
+    uint32_t nextNode4;
+    uint32_t childCountHalf2;
+    uint32_t nextNode5;
+    uint32_t nextNode6;
+    uint32_t count;
+    uint32_t nextNode7;
     uint32_t v1Value3;
     uint32_t v1Value4;
     uint32_t a2Value;
@@ -882,7 +906,8 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     call.leave(s2, 0x750000);
     goto afterTdPush3;
 nextFromSp:
-    call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    nextNode2 = as<TdTraverseFrame>(call.sp())->nextNode;
+    call.leave(s0, nextNode2);
     node = call.reg(s0);
 nextNode:
     {
@@ -918,9 +943,10 @@ nextNode:
     }
 sphereGroup:
     // type: a2 hiergroup
-    call.leave(v0, as<hiergroup>(call.reg(a2))->childCount);
+    childCount2 = as<hiergroup>(call.reg(a2))->childCount;
+    call.leave(v0, childCount2);
     call.leave(s1, call.reg(s2) - 0x7b40);
-    if (call.reg64(v0) == 0)
+    if (wide(childCount2) == 0)
         goto afterTdPush3;
     f[12] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radius);
     f[13] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radiusSq);
@@ -969,7 +995,8 @@ afterTdSphereTest:
     }
     if (call.callGuest(8, kTdPush, kAfterTdPush1)) return;
 afterTdPush1:
-    call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    nextNode3 = as<TdTraverseFrame>(call.sp())->nextNode;
+    call.leave(s0, nextNode3);
     node = call.reg(s0);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
@@ -978,7 +1005,8 @@ levelOfDetail:
     call.move(a1, sp);
     if (call.callGuest(8, kTdLodNode, kAfterTdLodNode)) return;
 afterTdLodNode:
-    call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    nextNode4 = as<TdTraverseFrame>(call.sp())->nextNode;
+    call.leave(s0, nextNode4);
     node = call.reg(s0);
     if (call.reg64(v0) != 0)
     {
@@ -990,9 +1018,10 @@ afterTdLodNode:
 translateGroup:
     // type: s0 hiertranslate
     // type: a2 hiertranslate
-    call.leave(v0, as<hiertranslate>(call.reg(a2))->childCountHalf);
+    childCountHalf2 = as<hiertranslate>(call.reg(a2))->childCountHalf;
+    call.leave(v0, childCountHalf2);
     call.leave(a1, call.reg(s2) - 0x7b40);
-    if (call.reg64(v0) == 0)
+    if (wide(childCountHalf2) == 0)
         goto afterTdPush3;
     {
         f[0] = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
@@ -1039,7 +1068,8 @@ translateGroup:
     call.leave(a0, node + 0x20);
     if (call.callGuest(8, kTdPush, kAfterTdPush2)) return;
 afterTdPush2:
-    call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    nextNode5 = as<TdTraverseFrame>(call.sp())->nextNode;
+    call.leave(s0, nextNode5);
     node = call.reg(s0);
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
@@ -1090,7 +1120,8 @@ animTransform:
     call.move(a1, sp);
     if (call.callGuest(8, kTdAnimTransNode, kAfterTdAnimTransNode)) return;
 afterTdAnimTransNode:
-    call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    nextNode6 = as<TdTraverseFrame>(call.sp())->nextNode;
+    call.leave(s0, nextNode6);
     node = call.reg(s0);
     if (call.reg64(v0) != 0)
     {
@@ -1101,9 +1132,10 @@ afterTdAnimTransNode:
     goto pop;
 pointerNode:
     // type: a2 HierPointer
-    call.leave(a2, as<HierPointer>(call.reg(a2))->count);
+    count = as<HierPointer>(call.reg(a2))->count;
+    call.leave(a2, count);
     call.move(a3, s0);
-    if (call.reg64(a2) != 0)
+    if (wide(count) != 0)
     {
         call.leave(a0, node + 0x2c);
         call.leave(a1, call.reg(s2) - 0x7b40);
@@ -1115,7 +1147,8 @@ pop:
     call.move(a1, sp);
     if (call.callGuest(8, kTdPop, kAfterTdPop)) return;
 afterTdPop:
-    call.leave(s0, as<TdTraverseFrame>(call.sp())->nextNode);
+    nextNode7 = as<TdTraverseFrame>(call.sp())->nextNode;
+    call.leave(s0, nextNode7);
     node = call.reg(s0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {

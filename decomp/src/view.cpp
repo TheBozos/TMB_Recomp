@@ -1933,6 +1933,8 @@ TMB_WAITS(0x1fccb8);
 // s2 view, s0 the context.
 TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
 {
+    uint32_t worldCtx;
+    uint32_t worldCtx5;
     uint64_t a0Value2;
     uint64_t a1Value;
     uint64_t v0Value;
@@ -1985,8 +1987,9 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     skyCs:
         element<&GameData::worldCtx>(context + 0x4) = call.reg(v0);
     }
-    call.leave(v0, element<&GameData::worldCtx>(context + 0x8));
-    if (call.reg64(v0) != 0)
+    worldCtx = element<&GameData::worldCtx>(context + 0x8);
+    call.leave(v0, worldCtx);
+    if (wide(worldCtx) != 0)
     {
         call.leave(v0, element<&GameData::worldCtx>(context + 0xc));
     }
@@ -2029,9 +2032,10 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     call.leave(v0, 0x200);
     if (call.reg64(v1) == 0x200ull)
     {
-        call.leave(v0, element<&GameData::worldCtx>(context + 0xc));
+        worldCtx5 = element<&GameData::worldCtx>(context + 0xc);
+        call.leave(v0, worldCtx5);
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->epNode = call.reg(s1);
+        as<HierCsPool>(worldCtx5)->epNode = call.reg(s1);
     }
     call.leave64(ra, as<ViewSetSkyEntryFrame>(call.sp())->savedRa);
     if (call.reg64(s2) == 0)
@@ -2058,6 +2062,7 @@ TMB_RESUMES(0x1fd318, 0x1fd358u, 0x1fd370u, 0x1fd388u);
 // s3 0x4a0000.
 TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
 {
+    uint32_t worldCtx;
     uint32_t worldCtx2;
     uint32_t worldCtx3;
     uint32_t worldCtx5;
@@ -2122,12 +2127,12 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
             goto secondBase;
         }
         f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-        call.leave(v0, element<&GameData::worldCtx>(call.reg(s2) + 0xf4));
-        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        worldCtx = element<&GameData::worldCtx>(call.reg(s2) + 0xf4);
+        as<HierCsPool>(worldCtx)->positionX = f[0];
         f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-        as<HierCsPool>(call.reg(v0))->positionY = f[1];
+        as<HierCsPool>(worldCtx)->positionY = f[1];
         f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+        as<HierCsPool>(worldCtx)->positionZ = f[0];
     }
     call.leave(v0, 0xf0);
 secondLoaded:
@@ -2234,6 +2239,7 @@ TMB_WAITS(0x1fd428);
 // matrix), f20 distance (saved at sp+0xa0); sp+0x10 the turned offset, sp+0x20 the rotation.
 TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
 {
+    uint32_t viewRearViewConfig;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -2272,9 +2278,10 @@ cleared:
     call.leave64(ra, as<ViewSetRearViewPosFrame>(call.sp())->savedRa);
     if (call.reg64(s0) != 0)
         goto done;
-    call.leave(v1, sdata->viewRearViewConfig);
+    viewRearViewConfig = sdata->viewRearViewConfig;
+    call.leave(v1, viewRearViewConfig);
     call.leave(v0, 1);
-    if (call.reg64(v1) != 1ull)
+    if (wide(viewRearViewConfig) != 1ull)
     {
         f[0] = bozo::fadd(ctx, f[20], f[20]);
     }
@@ -2636,6 +2643,7 @@ TMB_RESUMES(0x1fdfc8, 0x1fe010u, 0x1fe09cu, 0x1fe0d4u, 0x1fe128u, 0x1fe180u, 0x1
 // MotionBlurAA::motionBlurInit(viewNumViews, 40.0f, 0.0f).
 TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
 {
+    uint32_t viewNumViews;
     uint32_t a0Value;
     uint32_t viewRearViewConfig;
     enum
@@ -2683,9 +2691,10 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
     default:
         return;
     }
-    call.leave(v1, sdata->viewNumViews);
+    viewNumViews = sdata->viewNumViews;
+    call.leave(v1, viewNumViews);
     call.leave(sp, call.sp() - 0x10);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(v0, static_cast<int64_t>(wide(viewNumViews)) < 3);
     as<ViewToggleSplitScreenFrame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) == 0)
         goto done;

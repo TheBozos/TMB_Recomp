@@ -217,6 +217,7 @@ TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
 // count, v1 the index.
 TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
 {
+    uint32_t game;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
@@ -231,8 +232,9 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
     {
     case 0:
     {
-        call.leave(a1, sdata->game);
-        const uint32_t record = call.reg(a1) + 0x15ba50;
+        game = sdata->game;
+        call.leave(a1, game);
+        const uint32_t record = game + 0x15ba50;
         call.leave(v0, record);
         const int32_t count = std::bit_cast<int32_t>(fieldAt<&TheGame::attractGroupCount>(record + 0x71a0));
         call.leave(a2, static_cast<uint32_t>(count));
@@ -518,6 +520,7 @@ TMB_WAITS(0x144140);
 // sp+0x70..0xa8).
 TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
 {
+    uint32_t rainfallTimer2;
     uint32_t a1Value4;
     uint32_t numSkyObjects;
     uint32_t v0Value;
@@ -546,11 +549,12 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     default:
         return;
     }
-    call.leave(a0, sdata->rainfallTimer);
+    rainfallTimer2 = sdata->rainfallTimer;
+    call.leave(a0, rainfallTimer2);
     call.leave(sp, call.sp() - 0xb0);
     {
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedRa = call.reg64(ra);
-        const uint32_t rainfallTimer = call.reg(a0) + 1;
+        const uint32_t rainfallTimer = rainfallTimer2 + 1;
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS2 = call.reg64(s2);
         v0Value = wide(rainfallTimer) < 0x3a99ull;

@@ -2273,6 +2273,8 @@ TMB_RESUMES(0x1dc958, 0x1dc97cu, 0x1dc98cu, 0x1dc9a0u, 0x1dc9acu);
 // its minute byte (+2) * 60 + its second byte (+1), as read, BCD; 0 if the read fails). s0 the seed.
 TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
 {
+    uint32_t clockMinute;
+    uint32_t clockSecond;
     uint64_t sceCdReadClock;
     enum
     {
@@ -2296,13 +2298,15 @@ TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
         sceCdReadClock = call.reg64(v0);
     {
         const bool failed = sceCdReadClock == 0;
-        call.leave(v0, as<MathfRandInitFrame>(call.sp())->clockMinute); // minute
+        clockMinute = as<MathfRandInitFrame>(call.sp())->clockMinute;
+        call.leave(v0, clockMinute);
         if (!failed)
         {
             call.leave(v1, 60);
-            call.leave(a0, as<MathfRandInitFrame>(call.sp())->clockSecond); // second
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 60u));
-            call.leave(s0, call.reg(a0) + call.reg(v0));
+            clockSecond = as<MathfRandInitFrame>(call.sp())->clockSecond;
+            call.leave(a0, clockSecond);
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, clockMinute, 60u));
+            call.leave(s0, clockSecond + call.reg(v0));
         }
         goto seed;
     }

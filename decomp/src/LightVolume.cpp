@@ -190,6 +190,10 @@ TMB_RESUMES(0x1da170, 0x1da194u);
 // sp+0xb0..sp+0xc0.
 TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType", calls, none)
 {
+    uint64_t hi;
+    uint64_t hi1;
+    uint64_t hi2;
+    uint64_t hi12;
     uint32_t column1;
     uint32_t v0Value15;
     uint32_t v0Value18;
@@ -350,17 +354,21 @@ wrapped:
     call.leave(t2, 4);
     call.leave(t0, call.sp() + offsetof(SetColorFrame, row0));
     call.move(a3, s5);
-    call.leave64(a0, ctx->hi);
-    call.leave64(a1, ctx->hi1);
-    as<SetColorFrame>(call.sp())->column0 = call.reg(a0);
+    hi = ctx->hi;
+    call.leave64(a0, hi);
+    hi1 = ctx->hi1;
+    call.leave64(a1, hi1);
+    as<SetColorFrame>(call.sp())->column0 = static_cast<uint32_t>(hi);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0));
     bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(s0));
-    as<SetColorFrame>(call.sp())->column1 = call.reg(a1);
-    call.leave64(v0, ctx->hi);
-    call.leave64(v1, ctx->hi1);
-    as<SetColorFrame>(call.sp())->row0 = call.reg(v0);
+    as<SetColorFrame>(call.sp())->column1 = static_cast<uint32_t>(hi1);
+    hi2 = ctx->hi;
+    call.leave64(v0, hi2);
+    hi12 = ctx->hi1;
+    call.leave64(v1, hi12);
+    as<SetColorFrame>(call.sp())->row0 = static_cast<uint32_t>(hi2);
     call.leave(a1, as<hierlightvolume>(call.reg(s2))->noTexels);
-    as<SetColorFrame>(call.sp())->row1 = call.reg(v1);
+    as<SetColorFrame>(call.sp())->row1 = static_cast<uint32_t>(hi12);
     while (true)
     {
 readTexel:

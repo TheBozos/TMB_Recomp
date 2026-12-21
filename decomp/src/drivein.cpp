@@ -53,6 +53,10 @@ TMB_WAITS(0x125748);
 // a2 this.
 TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
 {
+    uint32_t falling2;
+    uint32_t legHit0;
+    uint32_t legHit2;
+    uint32_t legHit22;
     uint32_t epNode;
     uint32_t fallen;
     enum
@@ -98,19 +102,21 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     // type: v0 HierCsPool
     if (wide(epNode) == 0)
         goto done;
-    call.leave(v0, as<DriveIn>(call.reg(a2))->falling);
-    if (call.reg64(v0) != 0)
+    falling2 = as<DriveIn>(call.reg(a2))->falling;
+    call.leave(v0, falling2);
+    if (wide(falling2) != 0)
         goto falling;
-    call.leave(a0, as<DriveIn>(call.reg(a2))->legHit0);
-    if (call.reg64(a0) == 0)
+    legHit0 = as<DriveIn>(call.reg(a2))->legHit0;
+    call.leave(a0, legHit0);
+    if (wide(legHit0) == 0)
     {
         call.leave(v1, as<DriveIn>(call.reg(a2))->legHit1);
     }
     else
     {
-        call.leave(v0, as<DriveIn>(call.reg(a2))->legHit2);
+        legHit2 = as<DriveIn>(call.reg(a2))->legHit2;
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = wide(legHit2) == 0;
             call.leave(v0, 1);
             if (!c)
             {
@@ -124,9 +130,9 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     }
     if (call.reg64(v1) == 0)
         goto checkBothFront;
-    call.leave(v0, as<DriveIn>(call.reg(a2))->legHit2);
+    legHit22 = as<DriveIn>(call.reg(a2))->legHit2;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(legHit22) == 0;
         call.leave(v0, 1);
         if (c)
             goto checkBothFront;
@@ -179,6 +185,8 @@ TMB_WAITS(0x125860);
 // s0 this, f20 zero.
 TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
 {
+    uint32_t cs4;
+    uint32_t switchNode;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, sp = 29, ra = 31
@@ -241,8 +249,9 @@ afterMathfSetFVector1:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, as<DriveIn>(driveInSaved)->cs);
-    if (call.reg64(a0) == 0)
+    cs4 = as<DriveIn>(driveInSaved)->cs;
+    call.leave(a0, cs4);
+    if (wide(cs4) == 0)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
@@ -300,9 +309,10 @@ afterMathfRotMatrixRPH:
     }
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
-    call.leave(a0, as<DriveIn>(driveInSaved)->switchNode);
+    switchNode = as<DriveIn>(driveInSaved)->switchNode;
+    call.leave(a0, switchNode);
     call.leave64(ra, as<DriveInInitDriveInAfterFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) == 0)
+    if (wide(switchNode) == 0)
         goto done;
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
@@ -326,6 +336,8 @@ TMB_WAITS(0x125758);
 // s0 this, s1 the spin +0x30, f20/f21 the easing constants (f20 zero later).
 TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
 {
+    uint32_t legHit1;
+    uint32_t cs6;
     uint32_t hierCsPool;
     uint32_t legHit0;
     enum
@@ -555,8 +567,9 @@ checkDown:
             if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
         }
     afterDispatchHit1:
-        call.leave(v0, as<DriveIn>(self)->legHit1);
-        if (call.reg64(v0) != 0)
+        legHit1 = as<DriveIn>(self)->legHit1;
+        call.leave(v0, legHit1);
+        if (wide(legHit1) != 0)
         {
             call.leave(v0, as<DriveIn>(self)->legHit2);
         }
@@ -588,9 +601,10 @@ checkDown:
         call.leave(a3, 0);
         if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
     afterDispatchHit4:
-        call.leave(v0, as<DriveIn>(self)->cs);
+        cs6 = as<DriveIn>(self)->cs;
+        call.leave(v0, cs6);
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->drawMe = 0;
+        as<HierCsPool>(cs6)->drawMe = 0;
     }
     call.leave64(ra, as<DriveInUpdateFallingFrame>(call.sp())->savedRa);
     call.leave64(s1, as<DriveInUpdateFallingFrame>(call.sp())->savedS1);

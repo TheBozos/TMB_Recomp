@@ -429,6 +429,7 @@ TMB_WAITS(0x1fe798);
 // videoDecEndPut(&videoDec, copied), viBufFlush(vd + 0x48); when state (+0xa8) is 0 it becomes 2 (flushed). Returns 1.
 TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
 {
+    uint32_t state;
     uint32_t v0Value2;
     enum
     {
@@ -529,9 +530,9 @@ afterVideoDecEndPut:
     call.leave(a0, videoDec + 0x48);
     if (call.callGuest(8, kViBufFlush, kAfterViBufFlush)) return;
 afterViBufFlush:
-    call.leave(v0, std::bit_cast<uint32_t>(as<VideoDec>(videoDec)->state));
+    state = std::bit_cast<uint32_t>(as<VideoDec>(videoDec)->state);
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(state) != 0;
         call.leave(v0, 1);
         if (!c)
         {
@@ -598,6 +599,7 @@ TMB_WAITS(0x1fe8a0);
 // then waits (checkpointed) until voBuf's count (+0xc) is 0 and tail-calls videoDecSetState(vd, 3).
 TMB_ROUTINE(0x1fe8e8, "videoDecMain__FP8VideoDec", calls, none)
 {
+    uint32_t voBuf;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -643,8 +645,9 @@ afterDecBs0:
     while (true)
     {
 waitEmpty:
-        call.leave(v0, element<&GameData::voBuf>(call.reg(s0) + 0xc));
-        if (call.reg64(v0) == 0)
+        voBuf = element<&GameData::voBuf>(call.reg(s0) + 0xc);
+        call.leave(v0, voBuf);
+        if (wide(voBuf) == 0)
             break;
         if (call.checkpoint(32, kWaitEmpty)) return;
     }
@@ -667,6 +670,7 @@ TMB_WAITS(0x1fe8e8);
 // sceMpegReset(vd) either way.
 TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
 {
+    uint32_t frameCount;
     uint32_t a0Value;
     uint32_t voBuf2;
     enum
@@ -758,9 +762,9 @@ afterSceMpegGetPicture:
         call.leave(v1, as<DecBs0Frame>(call.sp())->savedVd);
     }
 gotPicture:
-    call.leave(v0, as<VideoDec>(call.reg(v1))->frameCount);
+    frameCount = as<VideoDec>(call.reg(v1))->frameCount;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(frameCount) != 0;
         call.leave(v0, 0x4c0000);
         if (c)
             goto pictureDone;

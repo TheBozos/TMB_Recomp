@@ -341,6 +341,8 @@ TMB_RESUMES(0x108e78, 0x108ed8u, 0x108ee4u, 0x108ef0u);
 // +0x2014).
 TMB_ROUTINE(0x108b60, "getNumOccupants__12AttractPoint", calls, v0)
 {
+    uint32_t occupants;
+    uint32_t nextAtPoint;
     const uint32_t attractPoint = call.arg(0);
     enum
     {
@@ -349,9 +351,10 @@ TMB_ROUTINE(0x108b60, "getNumOccupants__12AttractPoint", calls, v0)
     constexpr uint32_t kNext = 0x108b70;
     if (call.from == 0)
     {
-        call.leave(v1, as<AttractPoint>(attractPoint)->occupants);
+        occupants = as<AttractPoint>(attractPoint)->occupants;
+        call.leave(v1, occupants);
         call.leave(v0, 0);
-        if (call.reg64(v1) == 0)
+        if (wide(occupants) == 0)
             return;
     }
     else if (call.from != kNext)
@@ -359,9 +362,10 @@ TMB_ROUTINE(0x108b60, "getNumOccupants__12AttractPoint", calls, v0)
     for (;;)
     {
         // type: v1 Vehicle
-        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        nextAtPoint = as<Vehicle>(call.reg(v1))->nextAtPoint;
+        call.leave(v1, nextAtPoint);
         call.leave(v0, call.reg(v0) + 1);
-        if (call.reg64(v1) == 0)
+        if (wide(nextAtPoint) == 0)
             return;
         if (call.checkpoint(32, kNext))
             return;
@@ -374,6 +378,9 @@ TMB_RESUMES(0x108b60, 0x108b70u);
 // a0 the link being looked at, v1 the vehicle in it, a2 the count.
 TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
 {
+    uint32_t occupants;
+    uint32_t nextAtPoint;
+    uint32_t nextAtPoint2;
     const uint32_t attractPoint = call.arg(0);
     enum
     {
@@ -384,10 +391,11 @@ TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
     if (call.from == 0)
     {
         const uint32_t point = attractPoint;
-        call.leave(v0, as<AttractPoint>(point)->occupants);
+        occupants = as<AttractPoint>(point)->occupants;
+        call.leave(v0, occupants);
         call.leave(a2, 0);
         call.leave(a0, point + 0xc);
-        if (call.reg64(v0) == 0)
+        if (wide(occupants) == 0)
         {
             as<Vehicle>(vehicle)->nextAtPoint = 0;
             return;
@@ -402,8 +410,9 @@ TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
         call.leave(a2, call.reg(a2) + 1);
         if (found)
         {
-            call.leave(v0, as<Vehicle>(vehicle)->nextAtPoint);
-            call.write<uint32_t>(call.reg(a0), call.reg(v0));
+            nextAtPoint = as<Vehicle>(vehicle)->nextAtPoint;
+            call.leave(v0, nextAtPoint);
+            call.write<uint32_t>(call.reg(a0), nextAtPoint);
             as<Vehicle>(vehicle)->nextAtPoint = 0;
             return;
         }
@@ -413,8 +422,9 @@ TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
         if (!more)
             return;
         // type: v1 Vehicle
-        call.leave(v0, as<Vehicle>(call.reg(v1))->nextAtPoint);
-        if (call.reg64(v0) == 0)
+        nextAtPoint2 = as<Vehicle>(call.reg(v1))->nextAtPoint;
+        call.leave(v0, nextAtPoint2);
+        if (wide(nextAtPoint2) == 0)
             break;
         call.leave(v1, as<Vehicle>(call.reg(a0) - 0x2014)->nextAtPoint);
         if (call.checkpoint(32, kNext))
@@ -655,6 +665,7 @@ TMB_RESUMES(0x109358, 0x109368u, 0x109388u, 0x1093d0u);
 // int16 +2 cleared. a1 the start point, a2 the count, a0 the array.
 TMB_ROUTINE(0x1093f8, "attractClearStartPointTakenFlags__15AttractorPoints", calls, none)
 {
+    uint32_t numStartPoints;
     uint32_t a1Value;
     const uint32_t attractorPoints = call.arg(0);
     enum
@@ -665,9 +676,10 @@ TMB_ROUTINE(0x1093f8, "attractClearStartPointTakenFlags__15AttractorPoints", cal
     if (call.from == 0)
     {
         const uint32_t self = attractorPoints;
-        call.leave(a2, as<AttractorPoints>(self)->numStartPoints);
+        numStartPoints = as<AttractorPoints>(self)->numStartPoints;
+        call.leave(a2, numStartPoints);
         call.leave(a1, 0);
-        if (static_cast<int32_t>(call.reg(a2)) <= 0)
+        if (static_cast<int32_t>(numStartPoints) <= 0)
             return;
         call.leave(a0, as<AttractorPoints>(self)->startPoints);
     }
@@ -1005,6 +1017,8 @@ TMB_RESUMES(0x109ae8, 0x109b28u, 0x109b60u);
 // offset).
 TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector", calls, none)
 {
+    uint32_t rotation;
+    uint32_t groups2;
     uint32_t attractNumGroups;
     enum
     {
@@ -1074,12 +1088,13 @@ group:
         call.leave(s5, call.reg(s5) + 1);
         goto checkCount;
     }
-    call.leave(v0, as<AttractGroup>(call.reg(v1))->rotation);
+    rotation = as<AttractGroup>(call.reg(v1))->rotation;
+    call.leave(v0, rotation);
     call.leave(s0, call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, vecX));
-    if (call.reg64(v0) != 0)
+    if (wide(rotation) != 0)
     {
         {
-            f[14] = call.reg(v0);
+            f[14] = rotation;
             f[14] = bozo::ps2f::fromInt(f[14]);
             f[0] = call.read<uint32_t>(0x4f725c); // 3.14159f
             f[1] = 0x43340000u;
@@ -1128,9 +1143,10 @@ group:
             call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
             goto nextGroup;
         }
-        call.leave(v0, element<&AttractorPoints::groups>(call.reg(s1)));
+        groups2 = element<&AttractorPoints::groups>(call.reg(s1));
+        call.leave(v0, groups2);
         // type: v0 AttractGroup
-        f[0] = as<AttractGroup>(call.reg(v0))->width;
+        f[0] = as<AttractGroup>(groups2)->width;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localY;
         if (!bozo::fcond(ctx))
@@ -1328,6 +1344,8 @@ TMB_RESUMES(0x108f90, 0x108fe0u, 0x109004u);
 // point list, t5 the link count, a1 the links, a2 j, v1 the linked point, t0 its link count, a3 its links, a0 k.
 TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPointsP8_fvectori", calls, none)
 {
+    uint64_t group;
+    uint64_t linkCount3;
     uint32_t v0Value3;
     uint32_t a0Value2;
     uint32_t attractNumPoints;
@@ -1386,9 +1404,10 @@ point:
     call.move(a0, sp);
     if (call.reg64(s3) != 0xffffffffffffffffull)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s0))->group))));
+        group = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s0))->group)));
+        call.leave64(v0, group);
         call.leave(t2, call.reg(s0) + 0x20);
-        if (call.reg64(v0) != call.reg64(s3))
+        if (group != call.reg64(s3))
             goto skipPoint;
         call.move(a0, sp);
     }
@@ -1408,9 +1427,10 @@ offset:
     call.leave(a2, 0);
     if (!bozo::fcond(ctx))
         goto notNearer;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s0))->linkCount))));
+    linkCount3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s0))->linkCount)));
+    call.leave64(v0, linkCount3);
     call.leave(t5, std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s0))->linkCount));
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(linkCount3) <= 0)
         goto noLinks;
     call.leave(t4, fieldAt<&TheGame::attractPoints>(self));
     call.leave(t2, call.reg(s0) + 0x20);
@@ -1908,6 +1928,10 @@ TMB_RESUMES(0x109518, 0x109558u, 0x109584u, 0x1095c0u);
 // hi, s0 i, s2 the tries, a1 the start list, a0 i * 4.
 TMB_ROUTINE(0x1095f0, "attractGetStartPointInRange__15AttractorPointsii", calls, none)
 {
+    uint64_t taken5;
+    uint64_t taken6;
+    uint64_t taken7;
+    uint32_t numPoints;
     uint32_t s2Value;
     uint32_t a0Value5;
     uint64_t taken;
@@ -2024,10 +2048,11 @@ drawn:
     call.leave(v1, call.reg(a0) + call.reg(a1));
 checkTaken:
     // type: v1 StartPointEntry
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->taken)));
+    taken5 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->taken));
+    call.leave64(v0, taken5);
     call.leave(s2, 0);
     tries = call.reg(s2);
-    if (call.reg64(v0) == 0)
+    if (taken5 == 0)
         goto testTries;
     call.leave(v0, call.reg(a0) + call.reg(a1));
     if (static_cast<int64_t>(call.reg64(s1)) < 0)
@@ -2060,10 +2085,11 @@ checkTaken:
     }
 scan:
     // type: v1 StartPointEntry
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->taken)));
+    taken6 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->taken));
+    call.leave64(v0, taken6);
     call.leave(s2, tries + 1);
     tries = call.reg(s2);
-    if (call.reg64(v0) == 0)
+    if (taken6 == 0)
         goto testTries;
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
     {
@@ -2100,8 +2126,9 @@ scan:
     call.leave(v0, call.reg(a0) + call.reg(a1));
 checkEntry:
     // type: v0 StartPointEntry
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v0))->taken)));
-    if (call.reg64(v1) != 0)
+    taken7 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v0))->taken));
+    call.leave64(v1, taken7);
+    if (taken7 != 0)
         goto clearAll;
 testTries:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
@@ -2123,9 +2150,10 @@ drawAfterClear:
     call.move(s0, v0);
     goto result;
 singleEntry:
-    call.leave(a1, as<AttractorPoints>(self)->numPoints);
+    numPoints = as<AttractorPoints>(self)->numPoints;
+    call.leave(a1, numPoints);
     call.move(s0, s3);
-    if (static_cast<int64_t>(call.reg64(a1)) > 0)
+    if (static_cast<int64_t>(wide(numPoints)) > 0)
     {
         call.leave(a0, 0);
         if (call.callGuest(8, kMathfRand, kPointDrawn)) return;
@@ -2171,6 +2199,7 @@ TMB_RESUMES(0x1095f0, 0x10962cu, 0x109658u, 0x109660u, 0x1096c8u, 0x109724u, 0x1
 // sp+0xa0..0xb0), s1 the area, s2 out, s0 sp+0x40.
 TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvectori", calls, none)
 {
+    uint32_t rotation;
     enum
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -2229,12 +2258,13 @@ widthDrawn:
     if (call.callGuest(8, kMathfRandf, kDepthDrawn)) return;
 depthDrawn:
     // type: s1 AttractGroup
-    call.leave(v0, as<AttractGroup>(attractGroupSaved)->rotation);
+    rotation = as<AttractGroup>(attractGroupSaved)->rotation;
+    call.leave(v0, rotation);
     f[22] = f[0];
-    if (call.reg64(v0) != 0)
+    if (wide(rotation) != 0)
     {
         {
-            f[14] = call.reg(v0);
+            f[14] = rotation;
             f[14] = bozo::ps2f::fromInt(f[14]);
             f[0] = call.read<uint32_t>(0x4f7278); // 3.14159f
             f[1] = 0x43340000u;

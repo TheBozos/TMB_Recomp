@@ -155,6 +155,7 @@ TMB_WAITS(0x12d858);
 // jumped to). s0 this, s1 dir.
 TMB_ROUTINE(0x12e160, "startBridgeDestruct__7FreewayP11_hierswitchP8_fvectorT2", calls, none)
 {
+    uint32_t wreckStep;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
@@ -174,9 +175,10 @@ TMB_ROUTINE(0x12e160, "startBridgeDestruct__7FreewayP11_hierswitchP8_fvectorT2",
         call.move(s0, a0);
         call.move(a0, a1);
         const uint32_t self = call.reg(s0);
-        call.leave(v1, as<Freeway>(self)->wreckStep);
+        wreckStep = as<Freeway>(self)->wreckStep;
+        call.leave(v1, wreckStep);
         call.move(a1, a2);
-        if (call.reg64(v1) != 0xffffffffffffffffull)
+        if (wide(wreckStep) != 0xffffffffffffffffull)
             return finish();
         as<Freeway>(self)->bridge = call.reg(a0);
         as<Freeway>(self)->wreckStep = 0;
@@ -320,6 +322,11 @@ TMB_WAITS(0x12d8b0);
 // s0 this, v1 the slot, a0 the count, a1 1, a2 0x160.
 TMB_ROUTINE(0x12e008, "triggerCarUnlock__7Freeway", calls, none)
 {
+    uint32_t carUnlockGiven;
+    uint64_t savedS0;
+    uint32_t carSelectId;
+    uint32_t storyMovie1State;
+    uint64_t savedS02;
     uint32_t v0Value2;
     enum
     {
@@ -361,10 +368,12 @@ afterTimerGetFieldCount:
     }
     if (wide(v0Value2) == 0)
     {
-        call.leave(v0, as<Freeway>(self)->carUnlockGiven);
-        if (call.reg64(v0) != 0)
+        carUnlockGiven = as<Freeway>(self)->carUnlockGiven;
+        call.leave(v0, carUnlockGiven);
+        if (wide(carUnlockGiven) != 0)
         {
-            call.leave64(s0, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0);
+            savedS0 = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0;
+            call.leave64(s0, savedS0);
             self = call.reg(s0);
             goto done;
         }
@@ -395,16 +404,18 @@ afterTimerGetFieldCount:
         while (true)
         {
     nextSlot:
-            call.leave(v0, element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8));
-            if (call.reg64(v0) != call.reg64(a2))
+            carSelectId = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+            call.leave(v0, carSelectId);
+            if (wide(carSelectId) != call.reg64(a2))
             {
                 call.leave(a0, call.reg(a0) - 0x1);
             }
             else
             {
-                call.leave(v0, element<&ShellInfo::storyMovie1State>(call.reg(v1)));
+                storyMovie1State = element<&ShellInfo::storyMovie1State>(call.reg(v1));
+                call.leave(v0, storyMovie1State);
                 call.write<uint32_t>(call.reg(v1) - 0x94, 0);
-                if (call.reg64(v0) == call.reg64(a1))
+                if (wide(storyMovie1State) == call.reg64(a1))
                 {
                     element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
                 }
@@ -423,7 +434,8 @@ afterTimerGetFieldCount:
             call.leave64(ra, savedRa2);
         }
     }
-    call.leave64(s0, as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0);
+    savedS02 = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0;
+    call.leave64(s0, savedS02);
     self = call.reg(s0);
 done:
     call.leave(sp, call.sp() + 0x20);
@@ -697,6 +709,8 @@ TMB_WAITS(0x12df20);
 // s3 this, s2 the train, s0 the handle or car, s1 the chunk/flag, f20 the current frame.
 TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
 {
+    uint32_t wreckStep;
+    uint32_t wreckDone;
     uint32_t s2Value;
     uint32_t trainHeld;
     enum
@@ -797,9 +811,10 @@ afterAnimationGetHandle1:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     // type: s3 Freeway
-    call.leave(v1, as<Freeway>(self)->wreckStep);
+    wreckStep = as<Freeway>(self)->wreckStep;
+    call.leave(v1, wreckStep);
     call.leave(v0, 0xa);
-    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    if (static_cast<int64_t>(wide(wreckStep)) < 0)
         goto stepDone;
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -925,9 +940,9 @@ nextChunk:
             break;
         if (call.checkpoint(32, kNextChunk)) return;
     }
-    call.leave(v0, as<Freeway>(self)->wreckDone);
+    wreckDone = as<Freeway>(self)->wreckDone;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(wreckDone) != 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto wrecked;

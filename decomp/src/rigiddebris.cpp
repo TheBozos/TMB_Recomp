@@ -1927,6 +1927,7 @@ TMB_RESUMES(0x159e90, 0x159f18u, 0x159f94u, 0x159fa4u, 0x15a000u, 0x15a010u, 0x1
 // +0x1aa.. cleared. f20..f26 saved at sp+0x50..sp+0x80.
 TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
 {
+    uint32_t pointCount2;
     uint32_t a0Value2;
     uint32_t v0Value3;
     enum
@@ -2104,12 +2105,13 @@ afterMathfSetFVector7:
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
-    call.leave(v0, as<RigidDebris>(rigidDebrisSaved)->pointCount);
+    pointCount2 = as<RigidDebris>(rigidDebrisSaved)->pointCount;
+    call.leave(v0, pointCount2);
     if (call.reg64(s3) != 0)
     {
         call.move(s1, s0);
         call.move(s0, v0);
-        if (call.reg64(v0) == 0)
+        if (wide(pointCount2) == 0)
             goto clearFlags;
         while (true)
         {
@@ -2191,6 +2193,13 @@ TMB_RESUMES(0x15ab30, 0x15aba8u, 0x15abb4u, 0x15abd8u, 0x15abecu, 0x15abf4u, 0x1
 // cs copies the body (+0x110 +0x10 / +0x20), is reparented and the forces cleared. f20 saved at sp+0xd0.
 TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
 {
+    uint32_t pointCount;
+    uint64_t hit;
+    uint64_t csHit;
+    uint32_t pointCount2;
+    uint64_t hit2;
+    uint32_t restCount;
+    uint32_t restCount2;
     uint32_t v0Value5;
     uint32_t v0Value6;
     uint64_t delta;
@@ -2328,21 +2337,24 @@ afterCollide:
     f[14] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
+    pointCount = as<RigidDebris>(call.reg(s2))->pointCount;
+    call.leave(v1, pointCount);
     call.leave(s0, call.reg(s2) + 0x120);
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(pointCount)) <= 0)
         goto noContacts;
     call.leave(s5, call.reg(s2) + 0x130);
 nextPush:
     // type: s1 HdResult
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit)));
-    if (call.reg64(v0) == 0)
+    hit = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit));
+    call.leave64(v0, hit);
+    if (hit == 0)
     {
         call.leave(s4, call.reg(s4) + 1);
         goto pushDone;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->csHit)));
-    if (call.reg64(v0) != 0)
+    csHit = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->csHit));
+    call.leave64(v0, csHit);
+    if (csHit != 0)
     {
         call.leave(s4, call.reg(s4) + 1);
         goto pushDone;
@@ -2449,14 +2461,16 @@ afterMathfCopyVector1:
     }
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
 afterMathfCopyMatrix1:
-    call.leave(v1, as<RigidDebris>(call.reg(s2))->pointCount);
+    pointCount2 = as<RigidDebris>(call.reg(s2))->pointCount;
+    call.leave(v1, pointCount2);
     call.leave(s5, call.reg(s2) + 0xd0);
-    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    if (static_cast<int64_t>(wide(pointCount2)) <= 0)
         goto noHits;
 nextContact:
     // type: s1 HdResult
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit)));
-    if (call.reg64(v0) == 0)
+    hit2 = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit));
+    call.leave64(v0, hit2);
+    if (hit2 == 0)
     {
         call.leave(s4, call.reg(s4) + 1);
         goto contactDone;
@@ -2519,8 +2533,9 @@ nextContact:
         call.write<uint32_t>(call.reg(s0) + 8, 1u);
         goto afterResolveCollisionWorld;
     }
-    call.leave(v0, as<RigidDebris>(call.reg(s2))->restCount);
-    if (call.reg64(v0) != 0)
+    restCount = as<RigidDebris>(call.reg(s2))->restCount;
+    call.leave(v0, restCount);
+    if (wide(restCount) != 0)
     {
         f[13] = std::bit_cast<uint32_t>(as<RigidDebris>(call.reg(s2))->friction);
     }
@@ -2588,17 +2603,18 @@ bounceSound:
 afterPlayRigidDebrisSoundBounce:
     f[0] = call.read<uint32_t>(0x4f8ebc); // 1.64f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.leave(v1, as<RigidDebris>(call.reg(s2))->restCount);
+    restCount2 = as<RigidDebris>(call.reg(s2))->restCount;
+    call.leave(v1, restCount2);
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 20);
+        call.leave(v0, static_cast<int64_t>(wide(restCount2)) < 20);
         {
             const bool c = call.reg64(v0) != 0;
-            call.leave(v0, call.reg(v1) + 1);
+            call.leave(v0, restCount2 + 1);
             if (!c)
             {
                 as<RigidDebris>(call.reg(s2))->state = 2u;
-                const uint32_t v0Value4 = call.reg(v1) + 1;
+                const uint32_t v0Value4 = restCount2 + 1;
                 call.leave(v0, v0Value4);
             }
         }

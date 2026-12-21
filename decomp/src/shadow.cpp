@@ -98,6 +98,7 @@ TMB_RESUMES(0x15e320, 0x15e350u);
 // shadowRocky[+0x20a4] entry = on; for kind 0x1e0, the same in shadowMinion. a2 the vehicle.
 TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
 {
+    uint32_t vehicleKind;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -116,8 +117,9 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
             call.leave(a0, shadowRocky);
         }
     };
-    call.leave(v1, as<Vehicle>(self)->vehicleKind);
-    if (call.reg(v1) == kRocky)
+    vehicleKind = as<Vehicle>(self)->vehicleKind;
+    call.leave(v1, vehicleKind);
+    if (vehicleKind == kRocky)
     {
         set(sym::shadowRocky);
         call.leave(v1, as<Vehicle>(self)->vehicleKind);
@@ -534,6 +536,13 @@ TMB_RESUMES(0x15e490, 0x15e4c4u, 0x15e520u, 0x15e558u, 0x15e570u);
 // fp the vertex count, f21 the drop, f20 1.
 TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
 {
+    uint32_t vehicleKind;
+    uint32_t carId;
+    uint32_t carId2;
+    uint32_t shadowRockyObj;
+    uint32_t viewBits2;
+    uint64_t rolledOver;
+    uint32_t measurePerVertex;
     uint32_t gameMode;
     uint32_t steepContact;
     uint32_t v0Value9;
@@ -586,21 +595,23 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     as<VehicleShadowUpdateFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(a1) == 0)
         goto firstShadow;
-    call.leave(v1, as<Vehicle>(self)->vehicleKind);
+    vehicleKind = as<Vehicle>(self)->vehicleKind;
+    call.leave(v1, vehicleKind);
     {
-        const bool c = call.reg64(v1) != 0x1c0ull;
+        const bool c = wide(vehicleKind) != 0x1c0ull;
         call.leave(v0, 0x1e0);
         if (!c)
         {
-            call.leave(v0, as<Vehicle>(self)->carId);
+            carId = as<Vehicle>(self)->carId;
+            call.leave(v0, carId);
             call.leave(a3, 0x140);
             call.leave(a0, 0x250000);
             call.leave(a1, 0x250000);
-            call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x140u));
+            call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, carId, 0x140u));
             {
                 const uint32_t a0Value = 0x250000u + 0x7ad8;
                 // shadowRocky;
-                const uint32_t v0Value = call.reg(v0) << 2;
+                const uint32_t v0Value = carId << 2;
                 const uint32_t a1Value = 0x250000u + 0x7ab0;
                 // shadowRockyObj;
                 const uint32_t a0Value2 = v0Value + a0Value;
@@ -621,15 +632,16 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
         call.leave(v1, as<Vehicle>(self)->playerIndex);
         goto copyMatrix;
     }
-    call.leave(v0, as<Vehicle>(self)->carId);
+    carId2 = as<Vehicle>(self)->carId;
+    call.leave(v0, carId2);
     call.leave(a3, 0x140);
     call.leave(a0, 0x250000);
     call.leave(a1, 0x250000);
-    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x140u));
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, carId2, 0x140u));
     {
         const uint32_t a0Value3 = 0x250000u + 0x7b28;
         // shadowMinion;
-        const uint32_t v0Value3 = call.reg(v0) << 2;
+        const uint32_t v0Value3 = carId2 << 2;
         const uint32_t a1Value2 = 0x250000u + 0x7b00;
         // shadowMinionObj;
         const uint32_t a0Value4 = v0Value3 + a0Value3;
@@ -645,7 +657,8 @@ secondShadow:
     call.leave(s5, call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix));
     call.leave(s1, element<&GameData::shadowRocky>(call.reg(a0)));
     call.leave(s2, call.reg(a3) + call.reg(v1));
-    call.leave(s6, element<&GameData::shadowRockyObj>(call.reg(v0)));
+    shadowRockyObj = element<&GameData::shadowRockyObj>(call.reg(v0));
+    call.leave(s6, shadowRockyObj);
     object = call.reg(s6);
     call.leave(a2, call.reg(a2) + 0x10);
     call.move(a0, s5);
@@ -726,8 +739,9 @@ place:
     }
     else
     {
-        call.leave(v0, as<HierCsPool>(call.reg(s1))->viewBits);
-        if (call.reg64(v0) == 0)
+        viewBits2 = as<HierCsPool>(call.reg(s1))->viewBits;
+        call.leave(v0, viewBits2);
+        if (wide(viewBits2) == 0)
         {
             call.leave64(fp, as<VehicleShadowUpdateFrame>(call.sp())->savedFp);
             goto hidden;
@@ -786,8 +800,9 @@ place:
     }
     if (wide(steepContact) == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->rolledOver)));
-        if (call.reg64(v0) != 0)
+        rolledOver = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->rolledOver));
+        call.leave64(v0, rolledOver);
+        if (rolledOver != 0)
             goto vertices;
         f[0] = as<Vehicle>(self)->tires[2].normalZ;
         call.leave(at, 0x3f800000); // 1.0f
@@ -836,12 +851,13 @@ vertices:
             f[2] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
             f[0] = bozo::fadd(ctx, f[0], f[3]);
             f[1] = bozo::fadd(ctx, f[1], f[4]);
-            call.leave(v0, as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex);
+            measurePerVertex = as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex;
+            call.leave(v0, measurePerVertex);
             f[2] = bozo::fadd(ctx, f[2], f[5]);
             as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX = f[0];
             as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY = f[1];
             as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = f[2];
-            if (call.reg64(v0) != 0)
+            if (wide(measurePerVertex) != 0)
             {
                 call.move(a0, s4);
                 call.move(a1, sp);

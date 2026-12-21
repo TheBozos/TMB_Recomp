@@ -173,6 +173,9 @@ TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u);
 // less 60 * cos(shapeCount * 0.00613592 or 0.00204531), into the cloud entry (0x4861e0 +8).
 TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
 {
+    uint32_t shapeCount3;
+    uint32_t lightningStrikeTarget;
+    uint32_t lightningNumTargets2;
     uint32_t count;
     uint32_t lightningTarget;
     uint32_t shapeCount;
@@ -244,11 +247,12 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     default:
         return;
     }
-    call.leave(v0, sdata->shapeCount);
+    shapeCount3 = sdata->shapeCount;
+    call.leave(v0, shapeCount3);
     call.leave(sp, call.sp() - 0xb0);
     {
         as<ThunderstormUpdateFrame>(call.sp())->savedS2 = call.reg64(s2);
-        const uint32_t shapeCount2 = call.reg(v0) + 1;
+        const uint32_t shapeCount2 = shapeCount3 + 1;
         thunderstormHandle = sdata->ThunderstormHandle;
         as<ThunderstormUpdateFrame>(call.sp())->savedRa = call.reg64(ra);
         as<ThunderstormUpdateFrame>(call.sp())->savedS6 = call.reg64(s6);
@@ -355,9 +359,10 @@ afterTimerGetFieldsLastFrame:
         if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound)) return;
     }
 afterTerminateCloudSound:
-    call.leave(v0, sdata->LightningStrikeTarget);
+    lightningStrikeTarget = sdata->LightningStrikeTarget;
+    call.leave(v0, lightningStrikeTarget);
     call.leave(v1, sdata->LightningStrikeTime);
-    if (call.reg64(v0) == 0)
+    if (wide(lightningStrikeTarget) == 0)
         goto single;
      if (call.callGuest(8, kRand21d228, kAfterRandPairColor)) return;
 afterRandPairColor:
@@ -398,9 +403,10 @@ afterParticleElectricArcPairs:
     call.leave(a2, call.reg(s5) + 0x2cf0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    call.leave(v0, sdata->LightningNumTargets);
+    lightningNumTargets2 = sdata->LightningNumTargets;
+    call.leave(v0, lightningNumTargets2);
     call.leave(s0, 0);
-    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+    if (static_cast<int64_t>(wide(lightningNumTargets2)) > 0)
     {
         call.leave(s4, 0x480000);
         call.leave(s2, call.sp() + offsetof(ThunderstormUpdateFrame, targetX));

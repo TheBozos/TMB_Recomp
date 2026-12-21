@@ -233,6 +233,7 @@ TMB_WAITS(0x1f8840);
 // word is -1; -1 when there is none.
 TMB_ROUTINE(0x1f87d0, "FindFreeNode__12CTODLinkList", calls, v0)
 {
+    uint32_t state;
     const uint32_t cTODLinkList = call.arg(0);
     enum
     {
@@ -253,8 +254,9 @@ TMB_ROUTINE(0x1f87d0, "FindFreeNode__12CTODLinkList", calls, v0)
     for (;;)
     {
         // type: a0 LinkNode
-        call.leave(v0, std::bit_cast<uint32_t>(as<LinkNode>(call.reg(a0))->state));
-        if (call.reg64(v0) == call.reg64(a1))
+        state = std::bit_cast<uint32_t>(as<LinkNode>(call.reg(a0))->state);
+        call.leave(v0, state);
+        if (wide(state) == call.reg64(a1))
         {
             call.move(v0, v1);
             return;
@@ -520,6 +522,7 @@ TMB_RESUMES(0x1f6b58, 0x1f6b84u, 0x1f6bccu);
 // +0x40..+0x4c = slot+0x10..+0x1c times f15, f16, f17, f12. t1 sky, t0 the pointers, a2 the index, a3 the count.
 TMB_ROUTINE(0x1f85a0, "todSetSkyObjects__Fiffffff", calls, none)
 {
+    uint32_t childCount;
     uint32_t hiergroup2;
     enum
     {
@@ -551,9 +554,10 @@ TMB_ROUTINE(0x1f85a0, "todSetSkyObjects__Fiffffff", calls, none)
         call.leave(v0, as<hiergroup>(call.reg(a0))->word & 0x3f);
         if (call.reg64(v0) != call.reg64(v1))
             return;
-        call.leave(v0, as<hiergroup>(call.reg(a0))->childCount);
+        childCount = as<hiergroup>(call.reg(a0))->childCount;
+        call.leave(v0, childCount);
         call.leave(a2, 0);
-        if (call.reg64(v0) == 0)
+        if (wide(childCount) == 0)
             return;
         call.leave(t0, call.reg(a0) + 0x20);
         call.move(a3, v0);
@@ -616,6 +620,7 @@ TMB_WAITS(0x1f85a0);
 // pointers, a2 the child, t0 the count, t2 todNumSkys.
 TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
 {
+    uint32_t todSky;
     uint32_t childCount;
     uint32_t v0Value;
     enum
@@ -632,9 +637,10 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
     const auto checkFound = [&] {
         const uint32_t skies = call.reg(t4) + 0x1480;
         // type: skies GameData 0x29c780
-        call.leave(v0, element<&GameData::todSky>(skies));
+        todSky = element<&GameData::todSky>(skies);
+        call.leave(v0, todSky);
         call.leave(v1, skies);
-        if (call.reg64(v0) == 0)
+        if (wide(todSky) == 0)
             return;
         for (uint32_t record : {0x70u, 0xe0u})
         {
@@ -1853,6 +1859,10 @@ TMB_RESUMES(0x1f7e40, 0x1f7ef8u, 0x1f7f70u, 0x1f8008u, 0x1f80e8u, 0x1f8220u);
 // todNumSkys sky nodes are cleared. f20..f24 saved at sp+0xd0..sp+0xf0.
 TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
 {
+    uint32_t todTimeOfDayOn2;
+    uint32_t todTimeOfDayOn3;
+    uint32_t todSky;
+    uint32_t todSkySetFound;
     uint32_t a0Value2;
     uint32_t v1Value8;
     uint32_t hier;
@@ -1956,9 +1966,9 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     }
     if (wide(todSetTimeOfDay) != 0)
     {
-        call.leave(v0, sdata->todTimeOfDayOn);
+        todTimeOfDayOn2 = sdata->todTimeOfDayOn;
         {
-            const bool c = call.reg64(v0) != 0;
+            const bool c = wide(todTimeOfDayOn2) != 0;
             call.leave(v0, 1);
             if (c)
                 goto advance;
@@ -1967,9 +1977,10 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     }
     else
     {
-        call.leave(v0, sdata->todTimeOfDayOn);
+        todTimeOfDayOn3 = sdata->todTimeOfDayOn;
+        call.leave(v0, todTimeOfDayOn3);
         call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) == 0)
+        if (wide(todTimeOfDayOn3) == 0)
             goto done;
         call.leave(at, 0x3f800000); // 1.0f
         f[20] = 0x3f800000u;
@@ -1998,9 +2009,10 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
         call.leave(a1, 1);
         if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2)) return;
     afterViewSetSkyNode2:
-        call.leave(v0, element<&GameData::todSky>(call.reg(s0) + 0x1c0));
+        todSky = element<&GameData::todSky>(call.reg(s0) + 0x1c0);
+        call.leave(v0, todSky);
         f[12] = f[20];
-        if (call.reg64(v0) != 0)
+        if (wide(todSky) != 0)
         {
             f[13] = f[21];
             call.leave(a0, 4);
@@ -2658,9 +2670,9 @@ afterFogSetTODFogParms:
     }
     if (call.callGuest(8, kViewSetTODBgColor, kAfterViewSetTODBgColor)) return;
 afterViewSetTODBgColor:
-    call.leave(v0, sdata->todSkySetFound);
+    todSkySetFound = sdata->todSkySetFound;
     {
-        const bool c = call.reg64(v0) != call.reg64(s1);
+        const bool c = wide(todSkySetFound) != call.reg64(s1);
         call.leave(v0, sdata->todNumSkys);
         if (c)
             goto clearSkies;

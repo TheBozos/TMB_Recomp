@@ -336,6 +336,10 @@ TMB_WAITS(0x143108);
 // hdReparentCsGrid(cs). s0 this, s1 the sound (+0x104), f20 0.0f (saved at sp+0x50).
 TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
 {
+    uint32_t crashing;
+    uint32_t cs13;
+    uint32_t cs14;
+    uint32_t shotDown;
     uint32_t dead;
     uint32_t epNode;
     uint32_t v1Value;
@@ -418,8 +422,9 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     }
     if (wide(epNode) == 0)
         goto doneNoCs;
-    call.leave(v0, fieldAt<&JunkJet::crashing>(self + 0x4));
-    if (call.reg64(v0) == 0)
+    crashing = fieldAt<&JunkJet::crashing>(self + 0x4);
+    call.leave(v0, crashing);
+    if (wide(crashing) == 0)
     {
         call.leave(v0, fieldAt<&JunkJet::waypoint>(self + 0x74));
     }
@@ -469,19 +474,21 @@ afterBoundFAngle1:
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(v0, fieldAt<&JunkJet::cs>(self + 0x70));
+    cs13 = fieldAt<&JunkJet::cs>(self + 0x70);
+    call.leave(v0, cs13);
     f[13] = as<JunkJetUpdateJetFrame>(call.sp())->heading;
     f[14] = call.read<uint32_t>(0x4f823c); // 0.005f
     f[15] = call.read<uint32_t>(0x4f8240); // 0.001f
-    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
+    f[12] = as<HierCsPool>(cs13)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
-    call.leave(v0, fieldAt<&JunkJet::cs>(self + 0x70));
+    cs14 = fieldAt<&JunkJet::cs>(self + 0x70);
+    call.leave(v0, cs14);
     f[1] = call.read<uint32_t>(0x4f8244); // 0.174533f
-    as<HierCsPool>(call.reg(v0))->yaw = f[0];
+    as<HierCsPool>(cs14)->yaw = f[0];
     f[0] = as<JunkJetUpdateJetFrame>(call.sp())->turn;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    f[12] = as<HierCsPool>(call.reg(v0))->roll;
+    f[12] = as<HierCsPool>(cs14)->roll;
     if (bozo::fcond(ctx))
     {
         f[13] = call.read<uint32_t>(0x4f8248); // 0.523599f
@@ -559,9 +566,9 @@ afterMathfManhatDist:
     }
     if (wide(v1Value) != 0)
         goto sound;
-    call.leave(v0, fieldAt<&JunkJet::shotDown>(self + 0x8));
+    shotDown = fieldAt<&JunkJet::shotDown>(self + 0x8);
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(shotDown) == 0;
         call.leave(v0, 6);
         if (c)
             goto restartLoop;
@@ -657,6 +664,10 @@ TMB_WAITS(0x143310);
 // s0 this; f20 0, f21 1 (saved at sp+0x30/0x38).
 TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
 {
+    uint32_t shotDown;
+    uint32_t shooterIndex;
+    uint32_t game;
+    uint32_t cs5;
     uint32_t crashing;
     uint32_t state;
     enum
@@ -705,23 +716,26 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     }
     if (wide(crashing) == 0)
     {
-        call.leave(v0, as<JunkJet>(junkJetSaved)->shotDown);
+        shotDown = as<JunkJet>(junkJetSaved)->shotDown;
+        call.leave(v0, shotDown);
         call.leave64(ra, as<JunkJetTakeHitFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (wide(shotDown) != 0)
             goto doneNotHit;
         call.leave(a0, sdata->game);
         call.move(a2, sp);
         if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
     afterIsInteractiveAVehicle:
-        call.leave(a0, as<JunkJetTakeHitFrame>(call.sp())->shooterIndex);
+        shooterIndex = as<JunkJetTakeHitFrame>(call.sp())->shooterIndex;
+        call.leave(a0, shooterIndex);
         if (call.reg64(v0) != 0)
         {
             call.leave(v1, 0x2d00);
-            call.leave(v0, sdata->game);
+            game = sdata->game;
+            call.leave(v0, game);
             call.leave(a1, 1);
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x2d00u));
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, shooterIndex, 0x2d00u));
             {
-                const uint32_t vehicle = call.reg(v0) + call.reg(a0);
+                const uint32_t vehicle = game + call.reg(a0);
                 state = as<Vehicle>(vehicle)->state;
                 const uint64_t savedRa = as<JunkJetTakeHitFrame>(call.sp())->savedRa;
                 call.leave(v0, vehicle);
@@ -731,14 +745,15 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
             if (wide(state) != 1ull)
                 goto doneNotHit;
         }
-        call.leave(v0, as<JunkJet>(junkJetSaved)->cs);
+        cs5 = as<JunkJet>(junkJetSaved)->cs;
+        call.leave(v0, cs5);
         // type: v0 HierCsPool
         f[2] = as<JunkJet>(junkJetSaved)->crashPointY;
-        f[0] = as<HierCsPool>(call.reg(v0))->positionY;
+        f[0] = as<HierCsPool>(cs5)->positionY;
         f[3] = 0;
         f[13] = bozo::fsub(ctx, f[2], f[0]);
         f[1] = as<JunkJet>(junkJetSaved)->crashPointX;
-        f[0] = as<HierCsPool>(call.reg(v0))->positionX;
+        f[0] = as<HierCsPool>(cs5)->positionX;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
         f[12] = bozo::fsub(ctx, f[1], f[0]);
         if (bozo::fcond(ctx))
@@ -855,6 +870,9 @@ TMB_WAITS(0x143588);
 // at sp+0x50..0x68); the work vector at sp.
 TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
 {
+    uint32_t cs20;
+    uint32_t cs21;
+    uint32_t cs22;
     uint32_t v0Value2;
     enum
     {
@@ -989,12 +1007,13 @@ afterAtan2f1:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     f[22] = call.read<uint32_t>(0x4f8278); // 0.001f
-    call.leave(v0, as<JunkJet>(junkJetSaved)->cs);
+    cs20 = as<JunkJet>(junkJetSaved)->cs;
+    call.leave(v0, cs20);
     f[14] = f[23];
     f[13] = as<JunkJetUpdateDeathFrame>(call.sp())->heading;
     f[15] = f[22];
     // type: v0 HierCsPool
-    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
+    f[12] = as<HierCsPool>(cs20)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
     {
@@ -1025,20 +1044,22 @@ afterAtan2f2:
     call.leave(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, diveAngle));
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(v0, as<JunkJet>(junkJetSaved)->cs);
+    cs21 = as<JunkJet>(junkJetSaved)->cs;
+    call.leave(v0, cs21);
     f[14] = f[23];
     f[13] = as<JunkJetUpdateDeathFrame>(call.sp())->diveAngle;
     f[15] = f[22];
     // type: v0 HierCsPool
-    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
+    f[12] = as<HierCsPool>(cs21)->pitch;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
-    call.leave(v0, as<JunkJet>(junkJetSaved)->cs);
+    cs22 = as<JunkJet>(junkJetSaved)->cs;
+    call.leave(v0, cs22);
     f[14] = f[23];
     f[13] = call.read<uint32_t>(0x4f8280); // 0.0261799f
     f[15] = f[22];
     // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->pitch = f[0];
+    as<HierCsPool>(cs22)->pitch = f[0];
     f[12] = std::bit_cast<uint32_t>(as<JunkJet>(junkJetSaved)->rollSpeed);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
@@ -1432,6 +1453,9 @@ TMB_WAITS(0x143728);
 // s5 the hit info, s6 0x1b0000; f20 8100, f21 16900 (saved at sp+0xd0/0xd8).
 TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
 {
+    uint64_t shieldUp;
+    uint64_t shieldUp2;
+    uint64_t flags488Byte1;
     uint32_t a0Value3;
     uint32_t a0Value6;
     uint32_t activeAiCount;
@@ -1617,8 +1641,9 @@ checkPlayerNear:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextPlayer;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp))));
-    if (call.reg64(v0) != 0)
+    shieldUp = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp)));
+    call.leave64(v0, shieldUp);
+    if (shieldUp != 0)
     {
         call.leave(v0, as<Vehicle>(car)->hasCamera);
     }
@@ -1799,12 +1824,14 @@ checkAiNear:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextAiCar;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp))));
+    shieldUp2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(car)->shieldUp)));
+    call.leave64(v0, shieldUp2);
     call.leave(a1, 0xe1);
-    if (call.reg64(v0) == 0)
+    if (shieldUp2 == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->flags488Byte1)));
-        if (call.reg64(v0) == 0)
+        flags488Byte1 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->flags488Byte1));
+        call.leave64(v0, flags488Byte1);
+        if (flags488Byte1 == 0)
         {
             call.leave(a3, as<Vehicle>(car)->viewIndex);
             goto aiHit;

@@ -267,6 +267,7 @@ TMB_WAITS(0x167810);
 // selected one at size 0x12 in 0x78, 0x6e, 0, the others at size 0x10 in 0x46, 0x46, 0x46.
 TMB_ROUTINE(0x167870, "setLevelMenuFont__Fi", calls, none)
 {
+    uint32_t gCurrentMenuSelection;
     uint32_t levelLocked;
     enum
     {
@@ -281,8 +282,8 @@ TMB_ROUTINE(0x167870, "setLevelMenuFont__Fi", calls, none)
     if (sized == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(v0, sdata->gCurrentMenuSelection);
-        const bool selected = call.reg64(v0) == call.reg64(a0);
+        gCurrentMenuSelection = sdata->gCurrentMenuSelection;
+        const bool selected = wide(gCurrentMenuSelection) == call.reg64(a0);
         {
             const uint32_t a0Value = call.reg(a0) << 2;
             const uint32_t v1Value = sym::mapMenu2LevelNum;
@@ -710,6 +711,9 @@ TMB_WAITS(0x166428);
 // s0 1 on that level (then 0x18000).
 TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
 {
+    uint32_t gameMode;
+    uint32_t gameMode2;
+    uint32_t shell5;
     uint32_t a1Value;
     uint32_t a2Value;
     uint32_t level2;
@@ -739,8 +743,9 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         }
         const uint32_t shell = call.reg(v1);
         // type: shell ShellInfo 0x18000
-        call.leave(a0, fieldAt<&ShellInfo::gameMode>(shell + 0x235c));
-        const uint32_t mode = call.reg(a0);
+        gameMode = fieldAt<&ShellInfo::gameMode>(shell + 0x235c);
+        call.leave(a0, gameMode);
+        const uint32_t mode = gameMode;
         call.leave(v0, 4);
         if (mode == 1 || mode == 4)
         {
@@ -783,9 +788,9 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         if (wide(level2) == 0xeull)
         {
             // type: a1 ShellInfo 0x18000
-            call.leave(v0, fieldAt<&ShellInfo::gameMode>(a1Value + 0x235c));
+            gameMode2 = fieldAt<&ShellInfo::gameMode>(a1Value + 0x235c);
             call.leave(s0, 1);
-            const bool other = call.reg64(v0) != 1ull;
+            const bool other = wide(gameMode2) != 1ull;
             call.leave(v0, 0x10000);
             if (!other)
             {
@@ -875,11 +880,12 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
     if (at == kSaved)
     {
         const bool saved = call.reg64(v0) != 0;
-        call.leave(a2, sdata->shell);
+        shell5 = sdata->shell;
+        call.leave(a2, shell5);
         if (!saved)
         {
             {
-                const uint32_t uiMemCard = call.reg(a2) + 0x18000;
+                const uint32_t uiMemCard = shell5 + 0x18000;
                 result = as<UiMemCard>(uiMemCard + 0x1ec0)->result;
                 call.leave(v1, result);
                 call.leave(a0, 1);
@@ -1781,6 +1787,7 @@ TMB_WAITS(0x165f88);
 // s0 0x18000, then the selection, then 0x18000 again; s1 1; a2 the shell.
 TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
 {
+    uint32_t shell;
     uint64_t saveGame;
     uint32_t gameMode;
     uint32_t level;
@@ -1845,11 +1852,12 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         saveGame = call.reg64(v0);
     {
         const bool saved = saveGame != 0;
-        call.leave(a2, sdata->shell);
+        shell = sdata->shell;
+        call.leave(a2, shell);
         if (!saved)
         {
             {
-                const uint32_t v0Value2 = call.reg(a2) + call.reg(s0);
+                const uint32_t v0Value2 = shell + call.reg(s0);
                 // type: v0Value2 ShellInfo 0x18000
                 result = element<&ShellInfo::memCardUi>(v0Value2 + 0x1ec0).result;
                 call.leave(v1, result);
@@ -2358,6 +2366,7 @@ TMB_WAITS(0x1661c0);
 // shell.
 TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
 {
+    uint32_t shell4;
     uint64_t saveEndurance;
     uint32_t a0Value;
     uint32_t enduranceKills3;
@@ -2432,11 +2441,12 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         saveEndurance = call.reg64(v0);
     {
         const bool saved = saveEndurance != 0;
-        call.leave(a2, sdata->shell);
+        shell4 = sdata->shell;
+        call.leave(a2, shell4);
         if (!saved)
         {
             {
-                const uint32_t v1Value2 = call.reg(a2) + call.reg(s0);
+                const uint32_t v1Value2 = shell4 + call.reg(s0);
                 // type: v1Value2 ShellInfo 0x18000
                 result = element<&ShellInfo::memCardUi>(v1Value2 + 0x1ec0).result;
                 call.leave(v0, 1);
@@ -3035,6 +3045,18 @@ TMB_RESUMES(0x164ba8, 0x164bf0u, 0x164c08u, 0x164c78u, 0x164dd8u, 0x164df0u);
 // player, s1 count, s2 the player, s3 0x440000; t0 the selection, t1 / a3 mapMenu2LevelNum.
 TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
 {
+    uint32_t shell3;
+    uint64_t hi;
+    uint64_t hi2;
+    uint64_t hi3;
+    uint64_t hi4;
+    uint32_t shell4;
+    uint64_t hi5;
+    uint64_t hi6;
+    uint32_t shell5;
+    uint64_t hi7;
+    uint64_t hi8;
+    uint64_t hi9;
     uint32_t a0Value11;
     uint32_t a0Value13;
     uint32_t a0Value2;
@@ -3155,17 +3177,19 @@ playerDown:
 downStep:
     call.leave(a0, 0x10000);
     call.leave(v0, call.reg(t0) + 1);
-    call.leave(a3, sdata->shell);
+    shell3 = sdata->shell;
+    call.leave(a3, shell3);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
     {
         const uint64_t a0Value = 0x10000ull | 0xa1ccull;
-        a0Value2 = call.reg(a3) + static_cast<uint32_t>(a0Value);
+        a0Value2 = shell3 + static_cast<uint32_t>(a0Value);
         call.leave(a0, a0Value2);
         call.leave(a2, 1);
     }
-    call.leave64(a1, ctx->hi);
+    hi = ctx->hi;
+    call.leave64(a1, hi);
     {
-        const uint64_t gCurrentMenuSelection2 = call.reg64(a1);
+        const uint64_t gCurrentMenuSelection2 = hi;
         const uint32_t v1Value = static_cast<uint32_t>(gCurrentMenuSelection2) << 2;
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
         const uint32_t v1Value2 = v1Value + call.reg(t1);
@@ -3200,9 +3224,10 @@ skipDownStep:
         call.leave(a0, a0Value5);
         call.leave(a2, 1);
     }
-    call.leave64(a1, ctx->hi);
+    hi2 = ctx->hi;
+    call.leave64(a1, hi2);
     {
-        const uint64_t gCurrentMenuSelection3 = call.reg64(a1);
+        const uint64_t gCurrentMenuSelection3 = hi2;
         const uint32_t v1Value3 = static_cast<uint32_t>(gCurrentMenuSelection3) << 2;
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection3);
         const uint32_t v1Value4 = v1Value3 + call.reg(t1);
@@ -3269,9 +3294,10 @@ upDivide:
         call.leave(a2, 1);
         call.leave(t1, shell);
     }
-    call.leave64(a1, ctx->hi);
+    hi3 = ctx->hi;
+    call.leave64(a1, hi3);
     {
-        const uint64_t gCurrentMenuSelection4 = call.reg64(a1);
+        const uint64_t gCurrentMenuSelection4 = hi3;
         const uint32_t v1Value5 = static_cast<uint32_t>(gCurrentMenuSelection4) << 2;
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection4);
         const uint32_t v1Value6 = v1Value5 + call.reg(a3);
@@ -3321,9 +3347,10 @@ skipUpDivide:
         call.leave(a0, a0Value11);
         call.leave(a2, 1);
     }
-    call.leave64(a1, ctx->hi);
+    hi4 = ctx->hi;
+    call.leave64(a1, hi4);
     {
-        const uint64_t gCurrentMenuSelection5 = call.reg64(a1);
+        const uint64_t gCurrentMenuSelection5 = hi4;
         const uint32_t v1Value7 = static_cast<uint32_t>(gCurrentMenuSelection5) << 2;
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection5);
         const uint32_t v1Value8 = v1Value7 + call.reg(a3);
@@ -3391,7 +3418,8 @@ padDown:
     }
 padDownStep:
     call.leave(s3, 0x440000);
-    call.leave(a0, sdata->shell);
+    shell4 = sdata->shell;
+    call.leave(a0, shell4);
     call.leave(v1, call.reg(t0) + 1);
     call.leave(v0, 0x10000);
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1));
@@ -3399,15 +3427,16 @@ padDownStep:
         const uint64_t v0Value14 = 0x10000ull | 0xa1ccull;
         a3Value = 0x440000u + 0x64e8;
         // mapMenu2LevelNum;
-        a0Value13 = call.reg(a0) + static_cast<uint32_t>(v0Value14);
+        a0Value13 = shell4 + static_cast<uint32_t>(v0Value14);
         call.leave64(v0, v0Value14);
         call.leave(a0, a0Value13);
         call.leave(a2, 1);
         call.leave(a3, a3Value);
     }
-    call.leave64(a1, ctx->hi);
+    hi5 = ctx->hi;
+    call.leave64(a1, hi5);
     {
-        const uint64_t gCurrentMenuSelection6 = call.reg64(a1);
+        const uint64_t gCurrentMenuSelection6 = hi5;
         const uint32_t v1Value10 = static_cast<uint32_t>(gCurrentMenuSelection6) << 2;
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection6);
         const uint32_t v1Value11 = v1Value10 + a3Value;
@@ -3438,9 +3467,9 @@ padSkipDown:
     }
 padSkipDownStep:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    call.leave64(v1, ctx->hi);
+    hi6 = ctx->hi;
     {
-        v1Value12 = call.reg64(v1);
+        v1Value12 = hi6;
         const uint32_t v0Value17 = static_cast<uint32_t>(v1Value12) << 2;
         const uint32_t v0Value18 = v0Value17 + call.reg(a3);
         // type: v0Value18 GameData 0x2117e8
@@ -3498,21 +3527,22 @@ padUpMod:
         goto padUpDivide;
     }
 padUpDivide:
-    call.leave(v1, sdata->shell);
+    shell5 = sdata->shell;
+    call.leave(v1, shell5);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
     {
         // mapMenu2LevelNum;
         const uint64_t v0Value20 = 0x10000ull | 0xa1ccull;
-        a2Value = call.reg(v1) + static_cast<uint32_t>(v0Value20);
+        a2Value = shell5 + static_cast<uint32_t>(v0Value20);
         call.leave64(v0, v0Value20);
         call.leave(a1, 1);
         call.leave(a2, a2Value);
         call.leave(a3, sym::mapMenu2LevelNum.address);
         call.leave(s3, 0x440000);
     }
-    call.leave64(a0, ctx->hi);
+    hi7 = ctx->hi;
     {
-        const uint64_t gCurrentMenuSelection = call.reg64(a0);
+        const uint64_t gCurrentMenuSelection = hi7;
         const uint32_t v1Value15 = static_cast<uint32_t>(gCurrentMenuSelection) << 2;
         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection);
         const uint32_t v1Value16 = v1Value15 + call.reg(a3);
@@ -3553,9 +3583,9 @@ padSkipUpMod:
     }
 padSkipUpDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    call.leave64(v1, ctx->hi);
+    hi8 = ctx->hi;
     {
-        const uint64_t v1Value17 = call.reg64(v1);
+        const uint64_t v1Value17 = hi8;
         const uint32_t v0Value23 = static_cast<uint32_t>(v1Value17) << 2;
         const uint32_t v0Value24 = v0Value23 + call.reg(a3);
         // type: v0Value24 GameData 0x2117e8
@@ -3618,9 +3648,9 @@ skipFlagged:
     }
 skipFlaggedStep:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1));
-    call.leave64(v0, ctx->hi);
+    hi9 = ctx->hi;
     {
-        const uint64_t v0Value27 = call.reg64(v0);
+        const uint64_t v0Value27 = hi9;
         const uint32_t v1Value21 = static_cast<uint32_t>(v0Value27) << 2;
         const uint32_t v1Value22 = v1Value21 + call.reg(a3);
         // type: v1Value22 GameData 0x2117e8
@@ -5057,6 +5087,7 @@ TMB_WAITS(0x164eb8);
 // s0 0x18000, s1 the selection, s2 overlay.
 TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
 {
+    uint32_t shell15;
     uint32_t fourPlayerDmMode;
     uint32_t levelLocked;
     uint32_t levelLocked2;
@@ -5428,11 +5459,12 @@ title:
 backChecked:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, sdata->shell);
+        shell15 = sdata->shell;
+        call.leave(v0, shell15);
         if (!c)
         {
             {
-                const uint32_t v0Value11 = call.reg(v0) + call.reg(s0);
+                const uint32_t v0Value11 = shell15 + call.reg(s0);
                 // type: v0Value11 ShellInfo 0x18000
                 fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(v0Value11 + 0x230c);
                 call.leave(v0, 0xa);
@@ -5636,6 +5668,8 @@ TMB_WAITS(0x165ae8);
 // s5 the players, s6/s7/fp 0x500000.
 TMB_ROUTINE(0x164078, "display34TeamResults__FP13_shellOverlay", calls, none)
 {
+    uint32_t whiteDeaths2;
+    uint32_t greenDeaths;
     uint32_t a1Value2;
     uint32_t a2Value8;
     uint32_t game;
@@ -5961,10 +5995,12 @@ cap:
     call.leave(a1, 0x1e);
     if (call.callGuest(8, kFontSetSize, kTitleSize)) return;
 titleSize:
-    call.leave(v1, as<Display34TeamResultsFrame>(call.sp())->whiteDeaths);
-    call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenDeaths);
+    whiteDeaths2 = as<Display34TeamResultsFrame>(call.sp())->whiteDeaths;
+    call.leave(v1, whiteDeaths2);
+    greenDeaths = as<Display34TeamResultsFrame>(call.sp())->greenDeaths;
+    call.leave(v0, greenDeaths);
     call.leave(s0, 1);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (wide(whiteDeaths2) != wide(greenDeaths))
         goto notTie;
     {
         const uint32_t whiteHitPoints2 = as<Display34TeamResultsFrame>(call.sp())->whiteHitPoints;
@@ -7622,6 +7658,10 @@ TMB_WAITS(0x167670);
 // s1 count, s0 pad, s2 the player, s3 0x1b0000.
 TMB_ROUTINE(0x167af8, "getCurrentMenuSelection__Fii", calls, none)
 {
+    uint64_t hi;
+    uint64_t hi2;
+    uint64_t hi3;
+    uint64_t hi4;
     uint32_t playerCount;
     uint32_t s2Value;
     uint32_t v0Value4;
@@ -7742,8 +7782,9 @@ playerNext:
     call.leave(a0, kNextSound);
     call.leave(v0, call.reg(v0) + 1);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    call.leave64(v1, ctx->hi);
-    sdata->gCurrentMenuSelection = call.reg(v1);
+    hi = ctx->hi;
+    call.leave64(v1, hi);
+    sdata->gCurrentMenuSelection = static_cast<uint32_t>(hi);
     if (call.callGuest(8, kPlayRTShellSound, kPlayerNextPlayed)) return;
 playerNextPlayed:
     call.leave(v0, sdata->game);
@@ -7786,8 +7827,9 @@ playerPrevSign:
 playerPrevStore:
     call.leave(a0, kPrevSound);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    call.leave64(v1, ctx->hi);
-    sdata->gCurrentMenuSelection = call.reg(v1);
+    hi2 = ctx->hi;
+    call.leave64(v1, hi2);
+    sdata->gCurrentMenuSelection = static_cast<uint32_t>(hi2);
     if (call.callGuest(8, kPlayRTShellSound, kNextPlayer)) return;
 nextPlayer:
     call.leave(v0, sdata->game);
@@ -7835,8 +7877,9 @@ next:
     call.leave(a0, kNextSound);
     call.leave(v0, call.reg(v0) + 1);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    call.leave64(v1, ctx->hi);
-    sdata->gCurrentMenuSelection = call.reg(v1);
+    hi3 = ctx->hi;
+    call.leave64(v1, hi3);
+    sdata->gCurrentMenuSelection = static_cast<uint32_t>(hi3);
     if (call.callGuest(8, kPlayRTShellSound, kNextPlayed)) return;
 nextPlayed:
     call.leave(v0, sdata->gCurrentMenuSelection);
@@ -7879,8 +7922,9 @@ prevSign:
 prevStore:
     call.leave(a0, kPrevSound);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1));
-    call.leave64(v1, ctx->hi);
-    sdata->gCurrentMenuSelection = call.reg(v1);
+    hi4 = ctx->hi;
+    call.leave64(v1, hi4);
+    sdata->gCurrentMenuSelection = static_cast<uint32_t>(hi4);
     if (call.callGuest(8, kPlayRTShellSound, kSelection)) return;
 selection:
     call.leave(v0, sdata->gCurrentMenuSelection);
@@ -7914,6 +7958,8 @@ TMB_WAITS(0x167af8);
 // s1 sp+0x40 the number text.
 TMB_ROUTINE(0x166960, "pauseLevelOverlay__Fv", calls, none)
 {
+    uint32_t checkingForSurety_962;
+    uint32_t reallyQuit_961;
     uint32_t game4;
     uint32_t gameMode;
     uint32_t playerCount2;
@@ -8051,9 +8097,10 @@ TMB_ROUTINE(0x166960, "pauseLevelOverlay__Fv", calls, none)
         return;
     }
     call.open64(0x110, {{ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s5, 0xc0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}});
-    call.leave(v0, sdata->CheckingForSurety_962);
+    checkingForSurety_962 = sdata->CheckingForSurety_962;
+    call.leave(v0, checkingForSurety_962);
     as<PauseLevelOverlayFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(v0) != 0)
+    if (wide(checkingForSurety_962) != 0)
     {
         call.leave(a0, sym::CheckingForSurety_962);
          if (call.callGuest(8, kCheckForSurety, kSureAnswered)) return;
@@ -8106,9 +8153,9 @@ menu:
     }
     if (wide(savingForQuit_963) == 0)
         goto draw;
-    call.leave(v0, sdata->ReallyQuit_961);
+    reallyQuit_961 = sdata->ReallyQuit_961;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(reallyQuit_961) == 0;
         call.leave(v0, 1);
         if (c)
             goto notQuitting;

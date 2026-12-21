@@ -29,6 +29,11 @@ using namespace tmb::decomp::frames;
 // is set looping and started (the right one by the tail call animationStart).
 TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
 {
+    uint32_t carId2;
+    uint32_t carId3;
+    uint32_t carId4;
+    uint32_t carId5;
+    uint32_t carId6;
     uint32_t animSet;
     uint32_t animSet2;
     uint32_t carId;
@@ -79,8 +84,9 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    carId2 = as<Vehicle>(vehicleSaved)->carId;
+    call.leave(a0, carId2);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId2, call.reg(s2)));
     {
         const uint32_t leftTrackHandle2 = call.reg(v0) + call.reg(s1);
         animSet = as<LeftTrackHandle>(leftTrackHandle2)->animSet;
@@ -89,7 +95,7 @@ afterAnimationGetHandle1:
     }
     if (wide(animSet) == 0)
     {
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId2, call.reg(s2)));
     }
     else
     {
@@ -97,14 +103,16 @@ afterAnimationGetHandle1:
         call.leave(a1, 1);
         if (call.callGuest(8, kAnimationLoop, kAfterAnimationLoop1)) return;
     afterAnimationLoop1:
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
+        carId3 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId3);
         call.leave(a1, 1);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, call.reg(s2)));
         call.leave(a0, call.reg(v0) + call.reg(s1));
         if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
     afterAnimationStart:
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        carId4 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId4);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId4, call.reg(s2)));
     }
     {
         // rightTrackHandle;
@@ -118,8 +126,9 @@ afterAnimationGetHandle1:
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(v0, as<Vehicle>(vehicleSaved)->carId);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    carId5 = as<Vehicle>(vehicleSaved)->carId;
+    call.leave(v0, carId5);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, carId5, call.reg(s2)));
     {
         const uint32_t rightTrackHandle2 = call.reg(v1) + call.reg(s1);
         animSet2 = as<RightTrackHandle>(rightTrackHandle2)->animSet;
@@ -133,9 +142,10 @@ afterAnimationGetHandle2:
         call.leave(a1, 1);
         if (call.callGuest(8, kAnimationLoop, kAfterAnimationLoop2)) return;
     afterAnimationLoop2:
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
+        carId6 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId6);
         call.leave(a1, 1);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId6, call.reg(s2)));
         call.leave(a0, call.reg(v0) + call.reg(s1));
         finish();
         call.jumpGuest(kAnimationStart);
@@ -159,6 +169,19 @@ TMB_WAITS(0x188bb0);
 // is |speed| (the right one by the tail call animationSetSpeed). f20 right, f21 left; saved at sp+0x70/sp+0x78.
 TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
 {
+    uint64_t flags478Byte4;
+    uint32_t carId8;
+    uint32_t carId9;
+    uint32_t carId10;
+    uint32_t padDriveByte;
+    uint32_t padDriveByte2;
+    uint32_t padDriveByte4;
+    uint32_t carId11;
+    uint32_t carId12;
+    uint32_t carId13;
+    uint32_t carId14;
+    uint32_t carId15;
+    uint32_t carId16;
     uint32_t animSet;
     uint32_t animSet2;
     uint32_t carId;
@@ -246,14 +269,16 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     }
     if (wide(animSet2) == 0)
         goto noRight;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte4)));
-    if (call.reg64(v0) != 0)
+    flags478Byte4 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte4));
+    call.leave64(v0, flags478Byte4);
+    if (flags478Byte4 != 0)
     {
          if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
     afterAnimationPause:
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
+        carId8 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId8);
         call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId8, call.reg(s2)));
         call.leave64(s5, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS5);
         call.leave64(s4, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS4);
         call.leave64(s3, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS3);
@@ -269,10 +294,11 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     }
      if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
+    carId9 = as<Vehicle>(vehicleSaved)->carId;
+    call.leave(a0, carId9);
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId9, call.reg(s2)));
         call.leave(a0, call.reg(v0) + call.reg(s3));
         if (call.callGuest(8, kAnimationResume, kAfterAnimationResume1)) return;
     afterAnimationResume1:
@@ -288,8 +314,9 @@ afterAnimationIsRunning2:
     }
     else
     {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        carId10 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId10);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId10, call.reg(s2)));
         call.leave(a0, call.reg(v0) + call.reg(s0));
         if (call.callGuest(8, kAnimationResume, kAfterAnimationResume2)) return;
     afterAnimationResume2:
@@ -300,9 +327,10 @@ afterAnimationIsRunning2:
         f[3] = as<Vehicle>(vehicleSaved)->speed;
         goto ground;
     }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte);
+    padDriveByte = as<Vehicle>(vehicleSaved)->padDriveByte;
+    call.leave(v0, padDriveByte);
     call.leave(s2, 0x500000);
-    if (call.reg64(v0) != 0)
+    if (wide(padDriveByte) != 0)
     {
         {
             const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
@@ -320,9 +348,10 @@ afterAnimationIsRunning2:
     }
     else
     {
-        call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte2);
+        padDriveByte2 = as<Vehicle>(vehicleSaved)->padDriveByte2;
+        call.leave(v0, padDriveByte2);
         call.leave(s0, 0x500000u - 0x1c00);
-        if (call.reg64(v0) != 0)
+        if (wide(padDriveByte2) != 0)
         {
             {
                 const uint32_t carId3 = as<Vehicle>(vehicleSaved)->carId;
@@ -337,9 +366,10 @@ afterAnimationIsRunning2:
             }
             goto ease;
         }
-        call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte4);
+        padDriveByte4 = as<Vehicle>(vehicleSaved)->padDriveByte4;
+        call.leave(v0, padDriveByte4);
         call.leave(s2, 0x500000);
-        if (call.reg64(v0) != 0)
+        if (wide(padDriveByte4) != 0)
         {
             {
                 const uint32_t carId4 = as<Vehicle>(vehicleSaved)->carId;
@@ -422,8 +452,9 @@ leftDirection:
         call.leave(a1, 0);
         if (call.reg64(v0) == 0)
             goto afterAnimationSetDirection2;
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        carId11 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId11);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId11, call.reg(s2)));
         call.leave(a0, call.reg(v0) + call.reg(s0));
         if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection1)) return;
     afterAnimationSetDirection1:
@@ -437,8 +468,9 @@ afterAnimationGetDirection2:
     call.leave(a1, 1);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        carId12 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId12);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId12, call.reg(s2)));
         call.leave(a0, call.reg(v0) + call.reg(s0));
         if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection2)) return;
     }
@@ -448,26 +480,29 @@ afterAnimationSetDirection2:
     call.leave(s2, 0xc);
     if (bozo::fcond(ctx))
     {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
+        carId13 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId13);
         call.leave(s0, call.reg(s5) - 0x1c78);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId13, 0xcu));
         call.leave(a0, call.reg(a0) + call.reg(s0));
         if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection3)) return;
     afterAnimationGetDirection3:
         call.leave(a1, 0);
         if (call.reg64(v0) == 0)
             goto afterAnimationSetDirection4;
-        call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        carId14 = as<Vehicle>(vehicleSaved)->carId;
+        call.leave(a0, carId14);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId14, call.reg(s2)));
         call.leave(a0, call.reg(v0) + call.reg(s0));
         if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection3)) return;
     afterAnimationSetDirection3:
         call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
         goto setSpeeds;
     }
-    call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
+    carId15 = as<Vehicle>(vehicleSaved)->carId;
+    call.leave(a0, carId15);
     call.leave(s0, call.reg(s5) - 0x1c78);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId15, call.reg(s2)));
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection4)) return;
 afterAnimationGetDirection4:
@@ -488,11 +523,12 @@ setSpeeds:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
 afterAnimationSetSpeed:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->carId);
+    carId16 = as<Vehicle>(vehicleSaved)->carId;
+    call.leave(a0, carId16);
     call.leave(v0, call.reg(s5) - 0x1c78);
     f[12] = f[20] & 0x7FFFFFFFu;
     call.leave64(ra, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s0)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId16, call.reg(s0)));
     call.leave64(s5, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS5);
     call.leave64(s4, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS4);
     call.leave64(s3, as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedS3);

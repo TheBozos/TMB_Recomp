@@ -70,6 +70,7 @@ TMB_RESUMES(0x128d70, 0x128d78u);
 // unless the mode is 5, a tail jump to ElevatorOverload(this, that index).
 TMB_ROUTINE(0x1292f0, "ElevatorCollisionHit__8ElevatorP9_hdResultP7Vehicle", calls, none)
 {
+    uint32_t level;
     const uint32_t hdResult = call.arg(1);
     enum
     {
@@ -89,9 +90,10 @@ TMB_ROUTINE(0x1292f0, "ElevatorCollisionHit__8ElevatorP9_hdResultP7Vehicle", cal
         base = 0x12c7;
     call.leave(a1, id - base);
     call.leave(v0, game + 0x1b0000);
-    call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
+    level = fieldAt<&TheGame::level>(game + 0x1b3db0);
+    call.leave(v1, level);
     call.leave(a0, 5);
-    if (call.reg(v1) == 5)
+    if (level == 5)
         return;
     call.move(a0, a3);
     call.jumpGuest(kOverload);
@@ -104,6 +106,9 @@ TMB_WAITS(0x1292f0);
 // clear. s1 the slot's address, s0 the point; f21/f20 keep the two constants (saved in the frame).
 TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
 {
+    uint32_t padDriveByte3;
+    uint32_t cars;
+    uint32_t cars2;
     uint32_t level;
     uint32_t vehicle;
     enum
@@ -161,8 +166,9 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
             point = call.reg(s0);
             if (mode != 0x11)
             {
-                call.leave(v0, as<Vehicle>(call.reg(a2))->padDriveByte3);
-                if (call.reg64(v0) != 0)
+                padDriveByte3 = as<Vehicle>(call.reg(a2))->padDriveByte3;
+                call.leave(v0, padDriveByte3);
+                if (wide(padDriveByte3) != 0)
                     return finish();
             }
         }
@@ -183,21 +189,23 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
     }
         [[fallthrough]];
     case kEasedX:
-        call.leave(v0, element<&Elevator::cars>(call.reg(s1)));
+        cars = element<&Elevator::cars>(call.reg(s1));
+        call.leave(v0, cars);
         // type: v0 Vehicle
         f[14] = f[21];
         f[15] = f[20];
-        as<Vehicle>(call.reg(v0))->positionWord = f[0];
-        f[12] = as<Vehicle>(call.reg(v0))->positionWord4;
+        as<Vehicle>(cars)->positionWord = f[0];
+        f[12] = as<Vehicle>(cars)->positionWord4;
         f[13] = std::bit_cast<uint32_t>(as<FVector>(point)->y);
         if (call.callGuest(8, kSmoothEasyIn, kEasedY))
             return;
         [[fallthrough]];
     case kEasedY:
-        call.leave(v0, element<&Elevator::cars>(call.reg(s1)));
+        cars2 = element<&Elevator::cars>(call.reg(s1));
+        call.leave(v0, cars2);
         // type: v0 Vehicle
-        as<Vehicle>(call.reg(v0))->positionWord4 = f[0];
-        as<Vehicle>(call.reg(v0))->speed = 0;
+        as<Vehicle>(cars2)->positionWord4 = f[0];
+        as<Vehicle>(cars2)->speed = 0;
         return finish();
     default:
         return;
@@ -212,6 +220,8 @@ TMB_RESUMES(0x1294a0, 0x129524u, 0x129540u);
 // s0 = s2 = slot * 4.
 TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls, none)
 {
+    uint32_t level2;
+    uint32_t level3;
     uint32_t level;
     uint32_t a1Value2;
     uint32_t states;
@@ -269,8 +279,9 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
             if (!same)
             {
                 call.leave(a0, 5);
-                call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
-                const bool five = call.reg(v1) == 5;
+                level2 = fieldAt<&TheGame::level>(game + 0x1b3db0);
+                call.leave(v1, level2);
+                const bool five = level2 == 5;
                 call.leave(v0, elevator + 0x1d0);
                 if (!five)
                 {
@@ -311,8 +322,9 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     const uint32_t game = sdata->game;
     call.leave(a0, 0x1b0000);
     call.leave(a1, 7);
-    call.leave(v1, fieldAt<&TheGame::level>(game + 0x1b3db0));
-    const bool seven = call.reg(v1) == 7;
+    level3 = fieldAt<&TheGame::level>(game + 0x1b3db0);
+    call.leave(v1, level3);
+    const bool seven = level3 == 7;
     call.leave(v0, self + call.reg(s0));
     if (!seven)
         call.write<uint32_t>(call.reg(v0) + 0x1e0, 0);
@@ -648,6 +660,7 @@ TMB_RESUMES(0x128a78, 0x128b18u, 0x128b88u, 0x128b9cu, 0x128bb0u, 0x128bc4u, 0x1
 // resumed, state 4 with 120, else "ELEVATOR FREE after overload" is printed and the state cleared.
 TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
 {
+    uint32_t game4;
     uint32_t a0Value14;
     uint32_t a0Value15;
     uint32_t cars;
@@ -896,14 +909,15 @@ stateRising:
     }
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
 afterAnimationIsRunning:
-    call.leave(a3, sdata->game);
+    game4 = sdata->game;
+    call.leave(a3, game4);
     if (call.reg64(v0) == 0)
     {
         {
             const uint32_t a0Value7 = call.reg(s7) + call.reg(s0);
             element<&Elevator::timers>(a0Value7) = 0x3cu;
             const uint32_t a1Value2 = call.reg(s5) + call.reg(s0);
-            const uint32_t v0Value7 = call.reg(a3) + 0x1b0000u;
+            const uint32_t v0Value7 = game4 + 0x1b0000u;
             // type: v0Value7 TheGame 0x1b0000
             level2 = fieldAt<&TheGame::level>(v0Value7 + 0x3db0);
             element<&Elevator::states>(a1Value2) = 3u;

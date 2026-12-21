@@ -301,6 +301,7 @@ TMB_WAITS(0x142c08);
 // s3 the corpse pool then the accessory list, s4 the accessory pool, s1/s0 the counts.
 TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
 {
+    uint32_t address;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -421,7 +422,8 @@ nextCorpseSlot:
         call.leave(s1, sym::CorpseStrategy_s_accessoryPool.address);
         call.leave(s2, 0xffffffffu);
         call.leave(s3, (sym::CorpseStrategy_s_accessoryPool.address + 0x1e00));
-        call.leave(s4, sym::CorpseStrategy_s_accessoryPool.address);
+        address = sym::CorpseStrategy_s_accessoryPool.address;
+        call.leave(s4, address);
         accessoryPool = call.reg(s4);
     }
     while (true)

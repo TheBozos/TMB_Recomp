@@ -128,6 +128,7 @@ TMB_WAITS(0x1f6868);
 // keep the last one's).
 TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
 {
+    uint32_t updateRate;
     uint32_t v0Value;
     enum
     {
@@ -141,8 +142,9 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
         return set(a2);
     if (call.from != 0)
         return;
-    call.leave(a1, sdata->updateRate);
-    const uint32_t rate = call.reg(a1);
+    updateRate = sdata->updateRate;
+    call.leave(a1, updateRate);
+    const uint32_t rate = updateRate;
     const bool belowFull = under(a1);
     call.leave(v0, rate >> 31);
     if (!belowFull)
@@ -332,6 +334,12 @@ TMB_RESUMES(0x1f6788, 0x1f67c8u);
 // divide. Frame 0x30: s0 at +0, s1 +0x10, ra +0x20, saved by hand where the original saves them. s1 = vsyncOdd.
 TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
 {
+    uint32_t fieldCount;
+    uint32_t oldFieldCount;
+    uint64_t lo;
+    uint32_t fieldsLastFrame2;
+    uint32_t updateRate;
+    uint64_t lo2;
     uint32_t v0Value;
     uint32_t v0Value2;
     enum
@@ -372,12 +380,14 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     default:
         return;
     }
-    call.leave(v1, sdata->fieldCount);
+    fieldCount = sdata->fieldCount;
+    call.leave(v1, fieldCount);
     call.leave(sp, call.sp() - 0x30);
-    call.leave(v0, sdata->oldFieldCount);
-    sdata->oldFieldCount = call.reg(v1);
+    oldFieldCount = sdata->oldFieldCount;
+    call.leave(v0, oldFieldCount);
+    sdata->oldFieldCount = fieldCount;
     as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS1 = call.reg64(vsyncOdd);
-    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.leave(v1, fieldCount - oldFieldCount);
     as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedS0 = call.reg64(waitsLeft);
     call.move(vsyncOdd, a0);
     as<TimerWaitForMinUpdateRateFrame>(call.sp())->savedRa = call.reg64(ra);
@@ -412,9 +422,10 @@ divideRate:
     }
 rateDivide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    call.leave64(v0, ctx->lo);
-    sdata->lastFrameHZ = call.reg(v0);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    lo = ctx->lo;
+    call.leave64(v0, lo);
+    sdata->lastFrameHZ = static_cast<uint32_t>(lo);
+    if (static_cast<int64_t>(lo) <= 0)
     {
         sdata->lastFrameHZ = 1u;
     }
@@ -446,11 +457,13 @@ waitLoop:
         if (call.callGuest(8, kSceGsSyncV, kSynced)) return;
     }
 synced:
-    call.leave(v0, sdata->fieldsLastFrame);
+    fieldsLastFrame2 = sdata->fieldsLastFrame;
+    call.leave(v0, fieldsLastFrame2);
     call.leave(waitsLeft, call.reg(waitsLeft) - 0x1);
-    call.leave(v1, sdata->updateRate);
-    call.leave(v0, call.reg(v0) + 1);
-    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+    updateRate = sdata->updateRate;
+    call.leave(v1, updateRate);
+    call.leave(v0, fieldsLastFrame2 + 1);
+    bozo::div(ctx->hi, ctx->lo, updateRate, call.reg(v0));
     sdata->fieldsLastFrame = call.reg(v0);
     if (call.reg64(v0) == 0)
     {
@@ -459,8 +472,9 @@ synced:
         goto rateRecomputed;
     }
 rateRecomputed:
-    call.leave64(v1, ctx->lo);
-    sdata->lastFrameHZ = call.reg(v1);
+    lo2 = ctx->lo;
+    call.leave64(v1, lo2);
+    sdata->lastFrameHZ = static_cast<uint32_t>(lo2);
     if (static_cast<int64_t>(call.reg64(waitsLeft)) >= 0) { if (call.checkpoint(32, kWaitLoop)) { return; } goto waitLoop; }
     call.leave(v0, 0x10000000);
 addTics:

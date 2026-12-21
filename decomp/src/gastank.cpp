@@ -43,6 +43,7 @@ TMB_ROUTINE(0x1359e8, "InitGasTankBefore__7GasTank", leaf, none)
 // s0 this, s1 which, f20 0.0f (saved at sp+0x30).
 TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
 {
+    uint32_t cs6;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -112,8 +113,9 @@ afterMathfSetFVector1:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, as<GasTank>(gasTankSaved)->cs);
-    if (call.reg64(a0) == 0)
+    cs6 = as<GasTank>(gasTankSaved)->cs;
+    call.leave(a0, cs6);
+    if (wide(cs6) == 0)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
@@ -338,6 +340,9 @@ TMB_WAITS(0x135b88);
 // f23 -150, f24 0 (f20..f24 saved at sp+0x90..0xb0).
 TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
 {
+    uint32_t falling;
+    uint32_t landed;
+    uint32_t cs8;
     uint32_t dead;
     uint32_t epNode;
     uint32_t which;
@@ -452,12 +457,14 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         }
         if (wide(epNode) == 0)
             goto restoreS3;
-        call.leave(v0, as<GasTank>(gasTankSaved)->falling);
+        falling = as<GasTank>(gasTankSaved)->falling;
+        call.leave(v0, falling);
         call.leave64(s3, as<GasTankUpdateGasTankFrame>(call.sp())->savedS3);
-        if (call.reg64(v0) == 0)
+        if (wide(falling) == 0)
             goto restoreS2;
-        call.leave(v0, as<GasTank>(gasTankSaved)->landed);
-        if (call.reg64(v0) == 0)
+        landed = as<GasTank>(gasTankSaved)->landed;
+        call.leave(v0, landed);
+        if (wide(landed) == 0)
         {
             f[1] = as<GasTank>(gasTankSaved)->verticalSpeed;
         }
@@ -516,9 +523,10 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:
-        call.leave(a0, as<GasTank>(gasTankSaved)->cs);
+        cs8 = as<GasTank>(gasTankSaved)->cs;
+        call.leave(a0, cs8);
         f[1] = call.read<uint32_t>(0x4f7f7c); // 56.8395f
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0) + 0x10)->z);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (!bozo::fcond(ctx))
         {
@@ -528,8 +536,8 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         {
             {
                 f[0] = 0x3f400000u;
-                const uint32_t a1Value2 = call.reg(a0) + 0x10;
-                as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+                const uint32_t a1Value2 = cs8 + 0x10;
+                as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
                 const uint64_t s2Value2 = call.reg64(s2);
                 as<GasTank>(gasTankSaved)->verticalSpeed = f[0];
                 call.leave(at, 0x3f400000);
@@ -781,6 +789,9 @@ TMB_WAITS(0x135c20);
 // f20..f22 saved at sp+0xc0..0xd0.
 TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
 {
+    uint32_t which9;
+    uint32_t game;
+    uint32_t dead;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -891,9 +902,10 @@ TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
     }
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
 afterMemset:
-    call.leave(v1, as<GasTank>(self)->which);
+    which9 = as<GasTank>(self)->which;
+    call.leave(v1, which9);
     call.leave(s0, call.sp() + offsetof(GasTankUpdateFallingFrame, animHandle));
-    if (call.reg64(v1) == 0)
+    if (wide(which9) == 0)
     {
         call.leave(a1, 0x28d6);
         call.move(a0, s0);
@@ -915,14 +927,15 @@ afterAnimationGetCurrentPercent:
     call.leave(at, 0x3f400000); // 0.75f
     f[1] = 0x3f400000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, sdata->game);
+    game = sdata->game;
+    call.leave(v0, game);
     if (bozo::fcond(ctx))
     {
         {
             const uint64_t a0Value2 = 0x1b0000ull | 0x3938ull;
             const uint32_t which = as<GasTank>(self)->which;
             f[21] = 0xc3020000u;
-            const uint32_t a0Value3 = call.reg(v0) + static_cast<uint32_t>(a0Value2);
+            const uint32_t a0Value3 = game + static_cast<uint32_t>(a0Value2);
             call.leave(at, 0xc3020000u);
             call.leave(a0, a0Value3);
             call.leave(a1, which);
@@ -1008,9 +1021,10 @@ afterAnimationGetCurrentPercent:
             if (call.checkpoint(32, kDebrisFx)) return;
         }
     }
-    call.leave(v0, as<GasTank>(self)->dead);
+    dead = as<GasTank>(self)->dead;
+    call.leave(v0, dead);
     call.leave64(ra, as<GasTankUpdateFallingFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (wide(dead) == 0)
     {
         call.leave(a0, 0);
         call.leave(a1, 0xf);

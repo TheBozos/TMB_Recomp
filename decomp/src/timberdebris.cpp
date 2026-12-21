@@ -202,6 +202,7 @@ TMB_WAITS(0x1895f8);
 // the float at 0x4f940c, t1 = 360).
 TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
 {
+    uint32_t cs2;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, ra = 31
@@ -223,9 +224,10 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         timberDebris = call.reg(s0);
         const uint32_t self = timberDebris;
         as<TimberDebris>(self)->state = 0;
-        call.leave(v0, as<TimberDebris>(self)->cs);
+        cs2 = as<TimberDebris>(self)->cs;
+        call.leave(v0, cs2);
         // type: v0 HierCsPool
-        as<HierCsPool>(call.reg(v0))->drawMe = 0;
+        as<HierCsPool>(cs2)->drawMe = 0;
         const uint32_t cs = as<TimberDebris>(self)->cs;
         // type: cs HierCsPool
         call.leave(a1, cs + 0x60);
@@ -485,6 +487,8 @@ TMB_WAITS(0x1897b8);
 // with dir scaled by 60 * force at hit +0 (RigidBody::resolveCollision, 0, 0.7, 0.65). f20 saved at sp+0x60.
 TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP10TakeHitDat", calls, none)
 {
+    uint32_t state;
+    uint32_t contact;
     uint32_t v0Value;
     enum
     {
@@ -543,8 +547,9 @@ nextPiece:
     call.leave(s0, call.reg(s0) + 0x110);
     if (call.reg64(v1) == 0)
         goto reuseFirst;
-    call.leave(v0, as<TimberDebris>(call.reg(s0))->state);
-    if (call.reg64(v0) != 0)
+    state = as<TimberDebris>(call.reg(s0))->state;
+    call.leave(v0, state);
+    if (wide(state) != 0)
     {
         call.leave(v1, call.reg(v1) - 0x1);
         if (call.checkpoint(32, kNextPiece)) return;
@@ -565,9 +570,10 @@ take:
     call.move(a0, s0);
     if (call.callGuest(8, kInit, kAfterInit)) return;
 afterInit:
-    call.leave(v0, as<TakeHitDat>(takeHitDat)->contact);
+    contact = as<TakeHitDat>(takeHitDat)->contact;
+    call.leave(v0, contact);
     call.move(a0, s1);
-    if (call.reg64(v0) == 0)
+    if (wide(contact) == 0)
     {
         call.move(a1, s1);
         if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;

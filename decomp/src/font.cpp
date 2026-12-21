@@ -139,6 +139,8 @@ TMB_ROUTINE(0x1c4258, "fontSetColor__Fiiii", calls, none)
 // strchr, else strlen) times the font's character width (fontInfo + 0xe, 32 bytes a font). s0 text, s1 font.
 TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
 {
+    uint32_t advance;
+    uint32_t advance2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
@@ -174,8 +176,9 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
         // type: font FontInfo
         call.leave(v1, font);
         call.leave(a0, call.reg(a0) - call.reg(s0));
-        call.leave(v0, std::bit_cast<uint16_t>(as<FontInfo>(font)->advance));
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
+        advance = std::bit_cast<uint16_t>(as<FontInfo>(font)->advance);
+        call.leave(v0, advance);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), advance));
         return finish();
     }
     case kMeasured:
@@ -185,8 +188,9 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
         const uint32_t font = sym::fontInfo + (call.reg(s1) << 5);
         // type: font FontInfo
         call.leave(a0, font);
-        call.leave(a1, std::bit_cast<uint16_t>(as<FontInfo>(font)->advance));
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1)));
+        advance2 = std::bit_cast<uint16_t>(as<FontInfo>(font)->advance);
+        call.leave(a1, advance2);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), advance2));
         return finish();
     }
     default:
@@ -385,6 +389,7 @@ TMB_ROUTINE(0x1c4320, "fontSetDefaultColor__Fi", calls, none)
 // (+0xa) = size * 8. Other fonts are left alone. (The original's division-by-zero trap never fires: the divisor is 5.)
 TMB_ROUTINE(0x1c4330, "fontSetSize__Fii", leaf, none)
 {
+    uint64_t lo;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -407,8 +412,9 @@ TMB_ROUTINE(0x1c4330, "fontSetSize__Fii", leaf, none)
     call.leave(v1, info);
     call.leave(a0, size << 3);
     as<FontInfo>(info)->charHeight = static_cast<uint16_t>(size << 3);
-    call.leave64(a1, ctx->lo);
-    as<FontInfo>(info)->charWidth = static_cast<uint16_t>(call.reg(a1));
+    lo = ctx->lo;
+    call.leave64(a1, lo);
+    as<FontInfo>(info)->charWidth = static_cast<uint16_t>(static_cast<uint32_t>(lo));
 }
 
 // void fontSetDefaultSize(int font): font 0 gets size 16 and spacing 2, font 1 size 12 and spacing 1 (fontSetSize,
@@ -722,6 +728,7 @@ TMB_WAITS(0x1c4ad8);
 // (fontBuildPrim(font, c, packetBuf)). Centring (+0x1c) is cleared at the end.
 TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
 {
+    uint32_t centred2;
     uint32_t a1Value2;
     uint32_t centred;
     uint32_t fontInfo2;
@@ -823,9 +830,10 @@ newline:
         call.leave(v1, lineHeight);
     }
 carriageReturn:
-    call.leave(v0, as<FontInfo>(fontInfo2Saved)->centred);
+    centred2 = as<FontInfo>(fontInfo2Saved)->centred;
+    call.leave(v0, centred2);
     call.move(a0, s2);
-    if (call.reg64(v0) == 0)
+    if (wide(centred2) == 0)
         goto toMargin;
     call.leave(s1, call.reg(s1) + 1);
     call.move(a1, s1);
@@ -999,6 +1007,7 @@ TMB_PORT_ORIGINAL(0x1c44d8);
 // s0 the font record (then the CLUT block), s1 0x100, s2 addrs, s3 0xc0, s4 0xf0, s5 0x1400.
 TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
 {
+    uint32_t endContext;
     uint32_t a0Value2;
     uint32_t a2Value;
     uint32_t v0Value;
@@ -1125,8 +1134,9 @@ clutSet:
     call.move(a1, s2);
     if (call.callGuest(8, kFontInitPacket, kPacketReady)) return;
 packetReady:
-    call.leave(v0, sdata->EndContext);
-    sdata->QuadCnt = call.reg(v0);
+    endContext = sdata->EndContext;
+    call.leave(v0, endContext);
+    sdata->QuadCnt = endContext;
     return finish();
 }
 TMB_RESUMES(0x1c3e48, 0x1c3eb8u, 0x1c3ec4u, 0x1c3ef0u, 0x1c3ef8u, 0x1c3f50u, 0x1c3f78u, 0x1c3f88u);
@@ -1145,6 +1155,8 @@ TMB_WAITS(0x1c3e48);
 // s0 the record, s1 c, s2 packet; t6/t5 ox/oy, a3/t0 u/v, a1/a2 x/y.
 TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
 {
+    uint32_t previousGifTagType;
+    uint32_t quadCnt5;
     uint32_t a0Value4;
     uint32_t a2Value3;
     uint32_t cellStepU;
@@ -1243,20 +1255,22 @@ gotSize:
         call.leave(s1, s1Value2);
     }
 tag:
-    call.leave(v0, sdata->previousGifTagType);
+    previousGifTagType = sdata->previousGifTagType;
+    call.leave(v0, previousGifTagType);
     call.leave(a0, 2);
-    call.leave(v1, sdata->QuadCnt);
-    if (call.reg64(v0) != 2ull)
+    quadCnt5 = sdata->QuadCnt;
+    call.leave(v1, quadCnt5);
+    if (wide(previousGifTagType) != 2ull)
     {
         const uint64_t a1Value3 = 0x44000000ull << 32;
         const uint64_t dword0 = a1Value3 | 0x1ull;
         sdata->previousGifTagType = 2u;
-        const uint32_t v0Value5 = call.reg(v1) << 4;
-        sdata->previousGifTagLocation = call.reg(v1);
+        const uint32_t v0Value5 = quadCnt5 << 4;
+        sdata->previousGifTagLocation = quadCnt5;
         const uint32_t qwData = v0Value5 + call.reg(s2);
         const uint32_t a0Value3 = kTagRegs;
         // type: qwData QwData
-        const uint32_t quadCnt4 = call.reg(v1) + 1;
+        const uint32_t quadCnt4 = quadCnt5 + 1;
         as<QwData>(qwData)->dword1 = wide(a0Value3);
         as<QwData>(qwData)->dword0 = dword0;
         sdata->QuadCnt = quadCnt4;
@@ -1351,6 +1365,11 @@ TMB_PORT_ORIGINAL(0x1c4918);
 // s0 the packet.
 TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
 {
+    uint32_t previousGifTagType;
+    uint32_t fontFirstFrame;
+    uint32_t fontFirstFrame2;
+    uint32_t previousGifTagType2;
+    uint32_t quadCnt3;
     enum : uint32_t
     {
         kGifStatClear = 4,
@@ -1397,14 +1416,16 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         return;
     }
     call.open64(0x20, {});
-    call.leave(v0, sdata->previousGifTagType);
+    previousGifTagType = sdata->previousGifTagType;
+    call.leave(v0, previousGifTagType);
     as<FontDmaFontDataFrame>(call.sp())->savedRa = call.reg64(ra);
     as<FontDmaFontDataFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(v0) != 0)
+    if (wide(previousGifTagType) != 0)
     {
-        call.leave(v0, sdata->fontFirstFrame);
+        fontFirstFrame = sdata->fontFirstFrame;
+        call.leave(v0, fontFirstFrame);
         call.leave(a0, 0);
-        if (call.reg64(v0) != 0)
+        if (wide(fontFirstFrame) != 0)
         {
             call.leave(a1, 0);
             if (call.callGuest(8, kSceGsSyncPath, kSyncedForTexture)) return;
@@ -1424,9 +1445,10 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         call.leave(a0, 0);
         if (call.callGuest(8, kFlushCache, kFlushed)) return;
     flushed:
-        call.leave(v0, sdata->fontFirstFrame);
+        fontFirstFrame2 = sdata->fontFirstFrame;
+        call.leave(v0, fontFirstFrame2);
         call.leave(a0, 0x500000);
-        if (call.reg64(v0) != 0)
+        if (wide(fontFirstFrame2) != 0)
         {
             {
                 const uint32_t a0Value = 0x500000u + 0x44e0; // fontLoadClut
@@ -1442,10 +1464,11 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
             sdata->fontFirstFrame = 0;
         }
     patchTag:
-        call.leave(v1, sdata->previousGifTagType);
+        previousGifTagType2 = sdata->previousGifTagType;
+        call.leave(v1, previousGifTagType2);
         call.leave(v0, 2);
         call.leave(s0, 0x500000);
-        if (call.reg64(v1) == 2ull)
+        if (wide(previousGifTagType2) == 2ull)
         {
             const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
             const uint32_t v1Value = 0x500000u + 0x4580; // kFontPacket
@@ -1484,7 +1507,8 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         }
         if (call.callGuest(8, kFlushCache, kSend)) return;
     send:
-        call.leave(a0, sdata->QuadCnt);
+        quadCnt3 = sdata->QuadCnt;
+        call.leave(a0, quadCnt3);
         call.leave(v0, kD2Qwc);
         call.leave(v1, 0x10000000);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40bc))

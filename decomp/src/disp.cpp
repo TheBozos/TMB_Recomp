@@ -473,6 +473,7 @@ TMB_RESUMES(0x1c13c0, 0x1c1428u, 0x1c144cu, 0x1c1460u, 0x1c1470u, 0x1c1480u, 0x1
 // after the first load as the original orders it.
 TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
 {
+    uint32_t isFrameEnd;
     enum
     {
         v0 = 2, a0 = 4, sp = 29, ra = 31
@@ -496,9 +497,10 @@ TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
         return;
     }
     call.open64(0x10, {});
-    call.leave(v0, sdata->isFrameEnd);
+    isFrameEnd = sdata->isFrameEnd;
+    call.leave(v0, isFrameEnd);
     as<Handler_endimageFrame>(call.sp())->savedRa = call.reg64(ra);
-    if (call.reg64(v0) != 0)
+    if (wide(isFrameEnd) != 0)
     {
         {
             call.leave(a0, sym::voBuf.address);
@@ -527,6 +529,8 @@ TMB_WAITS(0x1c19d8);
 // word +0 << 2 in bits 32 on) | 0x180027c | (videoDec +4 - 1) << 44 | (a3 + 0x32) << 12.
 TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
 {
+    uint32_t movieIsPlaying;
+    uint32_t movieHasPlayed_45;
     uint64_t a1Value;
     uint64_t a2Value;
     uint32_t height;
@@ -562,9 +566,9 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
     default:
         return;
     }
-    call.leave(v0, sdata->movieIsPlaying);
+    movieIsPlaying = sdata->movieIsPlaying;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(movieIsPlaying) == 0;
         call.leave(v0, 1);
         if (!c)
         {
@@ -591,8 +595,9 @@ not0x170:
     if (call.reg64(v0) != 0)
         call.leave64(yOffset, 0);
 haveOffset:
-    call.leave(v0, sdata->movieHasPlayed_45);
-    if (call.reg64(v0) == 0)
+    movieHasPlayed_45 = sdata->movieHasPlayed_45;
+    call.leave(v0, movieHasPlayed_45);
+    if (wide(movieHasPlayed_45) == 0)
         goto done;
     call.leave(v0, 1);
     if (call.reg64(a0) == 0)
@@ -686,6 +691,7 @@ TMB_RESUMES(0x1c1770, 0x1c1780u, 0x1c17a0u, 0x1c17a8u, 0x1c17c8u, 0x1c17d8u, 0x1
 // s0 = &voBuf, then the tag.
 TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
 {
+    uint32_t tempflag_61;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -751,9 +757,9 @@ stateSet:
     if (call.callGuest(8, kVoBufGetTag, kHaveTag)) return;
 haveTag:
     call.move(s0, v0);
-    call.leave(v0, sdata->tempflag_61);
+    tempflag_61 = sdata->tempflag_61;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(tempflag_61) != 0;
         call.leave(v0, 2);
         if (!c)
         {
@@ -801,6 +807,12 @@ TMB_WAITS(0x1c1a58);
 // Then ei and return 0. s0 the tag, s1 &voBuf then the tag's state, s2 whether an image went out.
 TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
 {
+    uint32_t handler_error;
+    uint32_t isUp2;
+    uint64_t hi;
+    uint32_t status;
+    uint32_t isUp3;
+    uint32_t status2;
     uint32_t isCountVblank;
     uint32_t size;
     enum : uint32_t
@@ -874,9 +886,9 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
     if (call.callGuest(8, kSceGsSyncPath, kPathsChecked)) return;
 pathsChecked:
     sdata->handler_error = call.reg(v0);
-    call.leave(v0, sdata->handler_error);
+    handler_error = sdata->handler_error;
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = wide(handler_error) != 0;
         call.leave(v0, 0x4c0000);
         if (c)
             goto playing;
@@ -910,16 +922,19 @@ haveTag:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    call.leave(a1, sdata->isUp);
-    call.leave64(a0, ctx->hi);
-    sdata->lastWriteValue = call.reg(a0);
-    if (call.reg64(a1) == 0)
+    isUp2 = sdata->isUp;
+    call.leave(a1, isUp2);
+    hi = ctx->hi;
+    call.leave64(a0, hi);
+    sdata->lastWriteValue = static_cast<uint32_t>(hi);
+    if (wide(isUp2) == 0)
     {
         // type: s0 VoTag
-        call.leave(v1, as<VoTag>(call.reg(s0))->status);
+        status = as<VoTag>(call.reg(s0))->status;
+        call.leave(v1, status);
         call.leave(v0, 2);
         call.leave(a0, 0x10000);
-        if (call.reg64(v1) != 2ull)
+        if (wide(status) != 2ull)
             goto oddField;
         {
             const uint64_t a0Value = call.reg64(a0) | 0xab40ull; // kSecondImage
@@ -939,17 +954,18 @@ divide:
         goto playing;
     }
 oddField:
-    call.leave(v0, sdata->isUp);
+    isUp3 = sdata->isUp;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = wide(isUp3) == 0;
         call.leave(v0, 1);
         if (c)
             goto playing;
     }
     // type: s0 VoTag
-    call.leave(s1, as<VoTag>(call.reg(s0))->status);
+    status2 = as<VoTag>(call.reg(s0))->status;
+    call.leave(s1, status2);
     call.leave(a0, call.reg(s0) + kFirstImage);
-    if (call.reg64(s1) == call.reg64(v0))
+    if (wide(status2) == call.reg64(v0))
     {
         call.leave(s2, 1);
         if (call.callGuest(8, kLoadImage, kFirstSent)) return;

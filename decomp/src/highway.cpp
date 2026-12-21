@@ -93,6 +93,7 @@ TMB_ROUTINE(0x13aaa8, "getWaypointIndex__7HighwayPQ27Highway8Waypoint", leaf, v0
 // v0 its next.
 TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, none)
 {
+    uint32_t occupants;
     uint32_t nextAtPoint;
     uint32_t vehicle;
     const uint32_t waypoint = call.arg(0);
@@ -103,9 +104,10 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
     constexpr uint32_t kNext = 0x139750;
     if (call.from == 0)
     {
-        call.leave(v0, as<Waypoint>(waypoint)->occupants);
+        occupants = as<Waypoint>(waypoint)->occupants;
+        call.leave(v0, occupants);
         call.leave(a0, waypoint + 0xc);
-        if (call.reg64(v0) == 0)
+        if (wide(occupants) == 0)
             return;
     }
     else if (call.from != kNext)
@@ -138,6 +140,8 @@ TMB_RESUMES(0x139740, 0x139750u);
 // +0x2014). v1 walks the chain, v0 counts.
 TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
 {
+    uint32_t occupants;
+    uint32_t nextAtPoint;
     const uint32_t waypoint = call.arg(0);
     enum
     {
@@ -146,9 +150,10 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
     constexpr uint32_t kNext = 0x139788;
     if (call.from == 0)
     {
-        call.leave(v1, as<Waypoint>(waypoint)->occupants);
+        occupants = as<Waypoint>(waypoint)->occupants;
+        call.leave(v1, occupants);
         call.leave(v0, 0);
-        if (call.reg(v1) == 0)
+        if (occupants == 0)
             return;
     }
     else if (call.from != kNext)
@@ -156,9 +161,10 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
     for (;;)
     {
         // type: v1 Vehicle
-        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+        nextAtPoint = as<Vehicle>(call.reg(v1))->nextAtPoint;
+        call.leave(v1, nextAtPoint);
         call.leave(v0, call.reg(v0) + 1);
-        if (call.reg(v1) == 0)
+        if (nextAtPoint == 0)
             return;
         if (call.checkpoint(32, kNext))
             return;
@@ -171,6 +177,8 @@ TMB_RESUMES(0x139778, 0x139788u);
 // next one, s2 / v1 the waypoints left.
 TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
 {
+    uint32_t occupants;
+    uint32_t occupants2;
     uint32_t waypointCount;
     enum
     {
@@ -203,10 +211,11 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
         return;
     }
 waypoint:
-    call.leave(v0, as<Waypoint>(call.reg(s0))->occupants);
+    occupants = as<Waypoint>(call.reg(s0))->occupants;
+    call.leave(v0, occupants);
     call.leave(s2, call.reg(v1) - 1);
     call.leave(s1, call.reg(s0) + 0x10);
-    if (call.reg64(v0) == 0)
+    if (wide(occupants) == 0)
         goto advance;
     call.leave(a1, as<Waypoint>(call.reg(s0))->occupants);
 remove:
@@ -214,8 +223,9 @@ remove:
     if (call.callGuest(8, kRemoveOccupant, kRemoved))
         return;
 removed:
-    call.leave(v0, as<Waypoint>(call.reg(s0))->occupants);
-    if (call.reg64(v0) != 0)
+    occupants2 = as<Waypoint>(call.reg(s0))->occupants;
+    call.leave(v0, occupants2);
+    if (wide(occupants2) != 0)
     {
         call.leave(a1, as<Waypoint>(call.reg(s0))->occupants);
         if (call.checkpoint(32, kRemove))
@@ -241,6 +251,7 @@ TMB_RESUMES(0x1397b0, 0x1397d8u, 0x1397f0u, 0x1397f8u);
 // waypoint.
 TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
 {
+    uint32_t roadblocks;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
@@ -269,8 +280,9 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
     {
         const uint32_t self = highway;
         // type: self Highway
-        call.leave(v0, as<Highway>(self)->roadblocks[0]);
-        if (call.reg64(v0) == call.reg64(s1))
+        roadblocks = as<Highway>(self)->roadblocks[0];
+        call.leave(v0, roadblocks);
+        if (wide(roadblocks) == call.reg64(s1))
             as<Highway>(self)->roadblocks[0] = as<Highway>(self)->roadblocks[1];
         call.leave(v0, as<Highway>(self)->roadblockCount - 1);
         as<Highway>(self)->roadblockCount = call.reg(v0);

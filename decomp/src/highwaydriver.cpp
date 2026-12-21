@@ -1626,6 +1626,7 @@ TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", cal
     {
         kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a148, kRowIndexed = 0x13a184, kRow = 0x13a1f0
     };
+    uint32_t driverHighway = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t lane = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1663,6 +1664,7 @@ TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", cal
             const uint64_t waypointArg = waypointParam;
             call.leave(a0, highway);
             call.leave(s0, highway);
+            driverHighway = call.reg(s0);
             call.leave64(s1, laneOffsetArg);
             lane = call.reg(s1);
             call.leave64(s2, backArg);
@@ -1673,7 +1675,7 @@ TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", cal
     }
     if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
 laneIndexed:
-    lanes4 = as<Highway>(call.reg(s0))->lanes;
+    lanes4 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes4);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes4);
     if (wide(lanes4) == 0)
@@ -1696,12 +1698,13 @@ laneIndexed:
         call.leave(v0, laneInRange);
         call.leave64(a1, waypointSaved);
         call.leave(s0, highway2);
+        driverHighway = call.reg(s0);
     }
     if (wide(laneInRange) != 0)
     {
         if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, call.reg64(s0))})) return;
     rowIndexed:
-        lanes5 = as<Highway>(call.reg(s0))->lanes;
+        lanes5 = as<Highway>(driverHighway)->lanes;
         call.leave(v1, lanes5);
         call.leave(a0, 0xffffffff);
         bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes5);
@@ -1812,6 +1815,7 @@ TMB_ROUTINE(0x13a240, "isAnyoneEntering__13HighwayDriverPQ27Highway8Waypoint", c
     {
         kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a274, kRowIndexed = 0x13a2b8, kTargetIndexed = 0x13a320, kCar = 0x13a310, kWaypoint = 0x13a300
     };
+    uint32_t driverHighway = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hi = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1847,13 +1851,14 @@ TMB_ROUTINE(0x13a240, "isAnyoneEntering__13HighwayDriverPQ27Highway8Waypoint", c
             self = static_cast<uint32_t>(driverArg);
             call.leave(a0, highway);
             call.leave(s0, highway);
+            driverHighway = call.reg(s0);
             call.leave64(s1, waypointArg);
             call.leave64(s5, driverArg);
         }
     }
     if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
 laneIndexed:
-    lanes3 = as<Highway>(call.reg(s0))->lanes;
+    lanes3 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes3);
     call.move(a1, s1);
     call.leave(a2, 0xffffffff);
@@ -1869,6 +1874,7 @@ laneIndexed:
         call.leave(v1, lanes2);
         call.leave(a0, highway2);
         call.leave(s0, highway2);
+        driverHighway = call.reg(s0);
     }
     hi2 = ctx->hi;
     call.leave64(s4, hi2);
@@ -1889,7 +1895,7 @@ laneIndexed:
         call.leave64(s3, 0);
     if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
 rowIndexed:
-    lanes4 = as<Highway>(call.reg(s0))->lanes;
+    lanes4 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes4);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes4);
     if (wide(lanes4) == 0)
@@ -1936,9 +1942,10 @@ car:
     // type: v0 HighwayDriver
     // type: s1 Vehicle
     call.leave(s0, as<HighwayDriver>(self)->highway);
+    driverHighway = call.reg(s0);
     if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed, {argIn(a1, as<HighwayDriver>(call.reg(v0))->targetWaypoint), argIn64(a0, call.reg64(s0))})) return;
 targetIndexed:
-    lanes6 = as<Highway>(call.reg(s0))->lanes;
+    lanes6 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes6);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes6);
     if (wide(lanes6) == 0)
@@ -2394,6 +2401,7 @@ TMB_ROUTINE(0x13a860, "updateCurrentWaypointInArea__13HighwayDriver", calls, non
     {
         kIsValid = 0x139708, kChangeWaypoints = 0x13a580, kHandleEndOfHighway = 0x13aa48, kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a898, kRowIndexed = 0x13a8bc, kChanged = 0x13a9c8, kValidated = 0x13a9e8, kEnded = 0x13a9f8, kNextLane = 0x13a970, kLane = 0x13a920, kRow = 0x13a8f0
     };
+    uint32_t driverHighway = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t highwayDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t hi = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -2433,13 +2441,14 @@ TMB_ROUTINE(0x13a860, "updateCurrentWaypointInArea__13HighwayDriver", calls, non
         call.leave(a0, highway);
         call.leave(a1, waypoint);
         call.leave(s0, highway);
+        driverHighway = call.reg(s0);
         call.leave64(s1, highwayDriver);
         highwayDriverSaved = call.reg(s1);
         call.leave(s3, 0);
     }
     if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
 laneIndexed:
-    lanes3 = as<Highway>(call.reg(s0))->lanes;
+    lanes3 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes3);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes3);
     if (wide(lanes3) == 0)
@@ -2448,13 +2457,14 @@ laneIndexed:
         bozo_break(rdram, ctx, rt, 0x7);
     }
     call.leave(s0, as<HighwayDriver>(highwayDriverSaved)->highway);
+    driverHighway = call.reg(s0);
     call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
     hi2 = ctx->hi;
     call.leave64(s2, hi2);
     hi = call.reg(s2);
     if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, call.reg64(s0))})) return;
 rowIndexed:
-    lanes4 = as<Highway>(call.reg(s0))->lanes;
+    lanes4 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes4);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), lanes4);
     if (wide(lanes4) == 0)

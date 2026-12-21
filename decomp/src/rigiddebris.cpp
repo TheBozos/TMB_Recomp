@@ -691,6 +691,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         kBlocked = 0x15a908, kReset = 0x15a914, kP0 = 0x15a948, kP1 = 0x15a95c, kP2 = 0x15a974, kP3 = 0x15a98c,
         kP4 = 0x15a9a4, kClear = 0x15a9c0
     };
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto point = [&](uint32_t to, int x, int y, int z, uint32_t site) {
@@ -700,7 +701,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         f[14] = f[z];
         return call.callGuest(8, drr_kSetFVector, site);
     };
-    const auto debris = [&] { return call.reg(s1); };
+    const auto debris = [&] { return self; };
     switch (call.from)
     {
     case 0:
@@ -719,6 +720,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         const uint32_t sp = call.sp();
         call.leave(v0, 3);
         call.move(s1, a0);
+        self = call.reg(s1);
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         as<RigidDebrisConfigPyramidFrame>(sp)->savedF23 = f[23];
         as<RigidDebrisConfigPyramidFrame>(sp)->savedF20 = f[20];
@@ -816,9 +818,10 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
         kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */,
         kShaped = 0x15aa90, kReset = 0x15aa9c, kP0 = 0x15aab4, kP1 = 0x15aac8, kClear = 0x15aae0
     };
+    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const auto debris = [&] { return call.reg(s3); };
+    const auto debris = [&] { return self; };
     switch (call.from)
     {
     case 0:
@@ -836,6 +839,7 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
         f[21] = f[13];
         f[0] = bozo::fmul(ctx, product, massScale2);
         call.move(s3, a0);
+        self = call.reg(s3);
         call.leave(s2, 2);
         as<RigidDebrisConfigPoleFrame>(sp)->savedF23 = f[23];
         f[13] = bozo::fsub(ctx, f[22], f[21]);
@@ -912,6 +916,7 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
         kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */,
         kBlocked = 0x15a548, kReset = 0x15a550, kClear = 0x15a628, kCleared = 0x15a610
     };
+    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     // The corners after the first, in order: where (from this), x, y and z registers, the call's return.
     struct Corner
     {
@@ -926,7 +931,7 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const auto debris = [&] { return call.reg(s2); };
+    const auto debris = [&] { return self; };
     int corner = -1; // the next corner, once the body is reset
     switch (call.from)
     {
@@ -961,6 +966,7 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
             f[25] = f25Value;
         }
         call.move(s2, a0);
+        self = call.reg(s2);
         f[12] = bozo::fsub(ctx, f22Value, f23Value);
         f[13] = bozo::fsub(ctx, f24Value, f21Value);
         f[14] = bozo::fsub(ctx, f25Value, f20Value);

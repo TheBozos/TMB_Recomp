@@ -191,6 +191,9 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     {
         kTerminateCloudSound = 0x1734b8, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kF1e22f0 = 0x1e22f0, kParticleGetParticle = 0x1e7088, kParticleElectricArc = 0x1e74c0, kParticleElectricArcPairs = 0x1e7e98, kParticleElectricArcAddPair = 0x1e7f70, kTimerGetFieldsLastFrame = 0x1f6a50, kCosf = 0x2138b0, kRand21d228 = 0x21d228, kAfterParticleGetParticle1 = 0x1891a4, kAfterTimerGetFieldsLastFrame = 0x1891ac, kAfterMathfCopyVector = 0x1891d0, kAfterMathfAddVector1 = 0x1891e8, kAfterRandDelay = 0x189204, kAfterRandDuration = 0x189214, kAfterRandGlow = 0x189224, kAfterRandShape = 0x18923c, kAfterRandHue = 0x18924c, kAfterTerminateCloudSound = 0x189274, kAfterRandPairColor = 0x189288, kAfterParticleElectricArcPairs = 0x1892bc, kAfterRandPairShape = 0x1892dc, kAfterMathfAddVector2 = 0x1892f4, kAfterParticleElectricArcAddPair = 0x18938c, kAfterParticleGetParticle2 = 0x1893b0, kAfterF1e22f0 = 0x1893c8, kAfterRandArcColor = 0x1893e8, kAfterParticleElectricArc = 0x189430, kAfterRandFlicker = 0x189470, kAfterCosf = 0x18953c, kNextTarget = 0x189310
     };
+    uint32_t targetPage = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t stormParticle = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t cloudPage = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -268,6 +271,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
      if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1)) return;
 afterParticleGetParticle1:
     call.move(s5, v0);
+    stormParticle = call.reg(s5);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
     {
@@ -279,7 +283,7 @@ afterTimerGetFieldsLastFrame:
     if (static_cast<int64_t>(wide(lightningStrikeTime2)) <= 0)
     {
         {
-            const uint32_t attachAt = as<Fx>(call.reg(s5))->attachAt;
+            const uint32_t attachAt = as<Fx>(stormParticle)->attachAt;
             // lightningEnd_806;
             call.leave(a0, sym::lightningEnd_806.address);
             call.leave(a1, attachAt);
@@ -290,7 +294,7 @@ afterTimerGetFieldsLastFrame:
         {
             const uint64_t lhs = call.reg64(s0);
             // lightningStart_805;
-            const uint32_t rhs = call.reg(s5) + 0x2cf0;
+            const uint32_t rhs = stormParticle + 0x2cf0;
             call.leave(a0, sym::lightningStart_805.address);
             call.leave64(a1, lhs);
             call.leave(a2, rhs);
@@ -384,18 +388,18 @@ afterParticleElectricArcPairs:
     call.leave64(v0, call.reg64(v0) & 0x3ull);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
+        call.leave(a1, call.read<uint32_t>(stormParticle + 0x2d60));
     }
     else
     {
          if (call.callGuest(8, kRand21d228, kAfterRandPairShape)) return;
     afterRandPairShape:
         sdata->LightningStrikeShape = call.reg(v0);
-        call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
+        call.leave(a1, call.read<uint32_t>(stormParticle + 0x2d60));
     }
     call.leave(a0, call.sp() + offsetof(ThunderstormUpdateFrame, cloudX));
     call.leave(s1, sdata->LightningStrikeShape);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn(a2, call.reg(s5) + 0x2cf0)})) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn(a2, stormParticle + 0x2cf0)})) return;
 afterMathfAddVector2:
     lightningNumTargets2 = sdata->LightningNumTargets;
     call.leave(v0, lightningNumTargets2);
@@ -403,14 +407,16 @@ afterMathfAddVector2:
     if (static_cast<int64_t>(wide(lightningNumTargets2)) > 0)
     {
         call.leave(s4, 0x480000);
+        targetPage = call.reg(s4);
         call.leave(s2, call.sp() + offsetof(ThunderstormUpdateFrame, targetX));
         call.leave(s6, 0x480000);
+        cloudPage = call.reg(s6);
         call.leave(v1, 0u << 2);
         while (true)
         {
     nextTarget:
             {
-                const uint32_t targetBase = call.reg(s4) + 0x61f0;
+                const uint32_t targetBase = targetPage + 0x61f0;
                 const uint32_t targetAt = call.reg(v1) + targetBase;
                 f[3] = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
                 lightningTarget = element<&GameData::lightningTarget>(targetAt);
@@ -472,6 +478,7 @@ afterMathfAddVector2:
          goto sendPairs;
     }
     call.leave(s6, 0x480000);
+    cloudPage = call.reg(s6);
 sendPairs:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2, {argIn64(a0, call.reg64(s3))})) return;
 afterParticleGetParticle2:
@@ -494,6 +501,7 @@ single:
         inStrike = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(lightningStrikeDuration2));
         call.leave(v0, inStrike);
         call.leave(s6, 0x480000);
+        cloudPage = call.reg(s6);
     }
     if (wide(inStrike) == 0)
         goto checkGlowTime;
@@ -520,6 +528,7 @@ afterParticleElectricArc:
     goto checkGlow;
 noPairs:
     call.leave(s6, 0x480000);
+    cloudPage = call.reg(s6);
 noPairCount:
     call.leave(v1, sdata->LightningStrikeTime);
 checkGlow:
@@ -554,13 +563,13 @@ afterRandFlicker:
         const uint32_t randScaled = static_cast<uint32_t>(static_cast<int32_t>(randThrice) >> 3);
         const uint64_t flickerBits = wide(randScaled) & 0x60ull;
         const uint32_t colorSequence = static_cast<uint32_t>(flickerBits) + 0x80;
-        as<Fx>(call.reg(s5))->colorSequence = colorSequence;
+        as<Fx>(stormParticle)->colorSequence = colorSequence;
         call.leave64(v0, randByte2);
         call.leave(v1, colorSequence);
     }
     goto bob;
 setGlow:
-    as<Fx>(call.reg(s5))->colorSequence = call.reg(v0);
+    as<Fx>(stormParticle)->colorSequence = call.reg(v0);
 bob:
     {
         shapeCount = sdata->shapeCount;
@@ -573,7 +582,7 @@ bob:
         if (c)
             goto bobFast;
     }
-    call.leave(s1, call.reg(s6) + 0x61e0);
+    call.leave(s1, cloudPage + 0x61e0);
     call.leave64(v1, call.reg64(a0) & 0x1ffull);
     call.leave(s0, sdata->cloudPos_4fbe10);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -599,7 +608,7 @@ bobSlow:
     f[12] = 0x3bc90fdbu; // 0.00613592f
      goto cosine;
 bobFast:
-    call.leave(s1, call.reg(s6) + 0x61e0);
+    call.leave(s1, cloudPage + 0x61e0);
     call.leave(v0, call.reg(v0) + 0x400);
     call.leave(s0, sdata->cloudPos_4fbe10);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)

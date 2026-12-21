@@ -160,6 +160,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
         kDebrisUpdate = 0x189948, kNext = 0x189618, kUpdated = 0x189630
     };
     constexpr uint32_t kDebrisSize = 0x110;
+    uint32_t debrisRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t from = call.from;
     if (from == 0)
     {
@@ -169,6 +170,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
             const uint32_t timberDebris0Active = fieldAt<&TheGame::timberDebris0Active>(static_cast<uint32_t>(timberDebrisPool));
             call.leave(v0, timberDebris0Active);
             call.leave64(s0, timberDebrisPool);
+            debrisRecord = call.reg(s0);
             call.leave(s1, 10);
         }
     }
@@ -181,13 +183,14 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
             call.move(a0, s0);
             call.leave(s1, call.reg(s1) - 1);
             const bool active = call.reg64(v0) != 0;
-            call.leave(s0, call.reg(s0) + kDebrisSize);
+            call.leave(s0, debrisRecord + kDebrisSize);
+            debrisRecord = call.reg(s0);
             if (active && call.callGuest(8, kDebrisUpdate, kUpdated))
                 return;
         }
         if (call.reg64(s1) == 0)
             break;
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, call.read<uint32_t>(debrisRecord));
         if (call.checkpoint(32, kNext))
             return;
         from = 0;

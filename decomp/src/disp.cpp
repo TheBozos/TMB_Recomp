@@ -206,6 +206,7 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     {
         kSetDoubleBuffer = 0x203538, kSet = 0x1c1398
     };
+    uint32_t thisDisplay = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         const uint32_t width = call.arg(1), height = call.arg(2);
@@ -224,9 +225,10 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         sdata->isUp = 0;
         call.move(s0, a0);
+        thisDisplay = call.reg(s0);
         call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11));
         sdata->handler_error = 0;
-        const uint32_t display = call.reg(s0);
+        const uint32_t display = thisDisplay;
         as<Display>(display)->width = call.reg(t1);
         as<Display>(display)->createCleared = 0;
         as<Display>(display)->pageCount = call.reg(v1);
@@ -237,7 +239,7 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     else if (call.from != kSet)
         return;
     {
-        const uint32_t display = call.reg(s0);
+        const uint32_t display = thisDisplay;
         // type: display Display
         const uint32_t dispFb = (as<Display>(display)->dispFb & 0xffff81ffu) | 0x1400;
         as<Display>(display)->dispFb = dispFb;
@@ -262,6 +264,7 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     {
         kSetDMAscTag = 0x1c15d8, kSetGIFtag = 0x1c1630, kSetBITBLTBUF = 0x1c16b8, kSetTRXPOS = 0x1c16e8, kSetTRXREG = 0x1c1718, kSetTRXDIR = 0x1c1748, kAfterSetDMAscTag1 = 0x1c1428, kAfterSetGIFtag1 = 0x1c144c, kAfterSetBITBLTBUF = 0x1c1460, kAfterSetTRXREG = 0x1c1470, kAfterSetDMAscTag2 = 0x1c14b0, kAfterSetGIFtag2 = 0x1c14d4, kAfterSetTRXPOS = 0x1c14e8, kAfterSetTRXDIR = 0x1c14f8, kAfterSetGIFtag3 = 0x1c151c, kAfterSetDMAscTag3 = 0x1c1548, kAfterSetDMAscTag4 = 0x1c1590, kNextBlock = 0x1c1498, kNextRow = 0x1c1480
     };
+    uint32_t dataCursor = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -311,6 +314,7 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
         call.leave64(a0, tagUncached);
         call.leave64(a1, tagPhys);
         call.leave64(s1, data);
+        dataCursor = call.reg(s1);
         call.leave(s4, blocksX);
         call.leave(s5, blocksY);
     }
@@ -354,7 +358,7 @@ nextRow:
             {
                 const uint64_t tag = call.reg64(v0);
                 const uint64_t addr = call.reg64(s1) & 0xfffffffull;
-                const uint32_t nextData = call.reg(s1) + 0x400;
+                const uint32_t nextData = dataCursor + 0x400;
                 call.leave64(a0, tag);
                 call.leave(a1, 0);
                 call.leave64(a2, addr);
@@ -363,6 +367,7 @@ nextRow:
                 call.leave(t1, 0);
                 call.leave(t2, 0x40);
                 call.leave(s1, nextData);
+                dataCursor = call.reg(s1);
             }
             if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
         afterSetDMAscTag3:

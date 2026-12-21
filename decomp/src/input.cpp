@@ -841,6 +841,7 @@ TMB_ROUTINE(0x1d8548, "inputSetInputMode__Fi", calls, none)
     {
         kInputClearInputs = 0x1d7188, kReset = 0x1d8580, kClear = 0x1d85a8, kCleared = 0x1d85b0
     };
+    uint32_t padIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -854,6 +855,7 @@ TMB_ROUTINE(0x1d8548, "inputSetInputMode__Fi", calls, none)
         call.leave(a2, 300);
         call.leave(a1, 1);
         call.leave(s0, 7);
+        padIndex = call.reg(s0);
         goto reset;
     case kReset:
         goto reset;
@@ -868,19 +870,21 @@ reset:
     for (;;)
     {
         element<&GameBss::keyInterval>(call.reg(v0)) = 0;
-        call.leave(s0, call.reg(s0) - 1);
+        call.leave(s0, padIndex - 1);
+        padIndex = call.reg(s0);
         element<&GameBss::keyRepeatTime>(call.reg(v1)) = call.reg(a2);
         call.leave(v0, call.reg(v0) + 4);
         element<&GameBss::keyWasAlreadyDown>(call.reg(a0)) = call.reg(a1);
         call.leave(v1, call.reg(v1) + 4);
         call.leave(a0, call.reg(a0) + 4);
-        if (static_cast<int32_t>(call.reg(s0)) < 0)
+        if (static_cast<int32_t>(padIndex) < 0)
             break;
         if (call.checkpoint(32, kReset))
             return;
     }
 clearAll:
     call.leave(s0, 0);
+    padIndex = call.reg(s0);
 clear:
     for (;;)
     {
@@ -888,8 +892,9 @@ clear:
             return;
     cleared:
         {
-            const uint32_t pad = call.reg(s0) + 1;
+            const uint32_t pad = padIndex + 1;
             call.leave(s0, pad);
+            padIndex = call.reg(s0);
             const bool more = static_cast<int32_t>(pad) < 8;
             call.leave(v0, more);
             call.leave64(ra, as<InputSetInputModeFrame>(call.sp())->savedRa);
@@ -1088,6 +1093,7 @@ TMB_ROUTINE(0x1d7208, "inputUpdate__Fv", calls, none)
     {
         kInputUpdateState = 0x1d73e8, kUpdate1d78d0 = 0x1d78d0, kInputAnyKey = 0x1d8380, kSetActDirect205bb0 = 0x205bb0, kStateUpdated = 0x1d7288, kTimerDone = 0x1d72e0, kUpdated = 0x1d7324, kKeyChecked = 0x1d7360, kTimer = 0x1d72b8, kSlot = 0x1d7250, kPort = 0x1d7240, kKey = 0x1d7358
     };
+    uint32_t portIndex = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t portRowOffsetSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t rowOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t offset = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1120,11 +1126,12 @@ TMB_ROUTINE(0x1d7208, "inputUpdate__Fv", calls, none)
     {
         call.leave(v0, 0x1u);
         call.leave(s7, 0);
+        portIndex = call.reg(s7);
     }
 port:
     {
         as<InputUpdateFrame>(call.sp())->nextPort = call.reg(v0);
-        const uint32_t portRowOffset = call.reg(s7) << 4;
+        const uint32_t portRowOffset = portIndex << 4;
         call.leave(v0, 0x0u);
         call.leave(s4, 0);
         call.leave(fp, portRowOffset);
@@ -1213,6 +1220,7 @@ nextSlot:
         nextPort = as<InputUpdateFrame>(call.sp())->nextPort;
         portBelow2 = static_cast<int64_t>(wide(nextPort)) < 2;
         call.leave(s7, nextPort);
+        portIndex = call.reg(s7);
     }
     {
         const bool c = wide(portBelow2) != 0;
@@ -1355,6 +1363,8 @@ TMB_ROUTINE(0x1d73e8, "inputUpdateState__Fii", calls, none)
     {
         kPadRead205560 = 0x205560, kPadGetState2055e0 = 0x2055e0, kPadGetReqState2056f8 = 0x2056f8, kPadInfoAct205780 = 0x205780, kPadInfoMode2059c0 = 0x2059c0, kPadSetMainMode205af8 = 0x205af8, kPadSetActAlign205c68 = 0x205c68, kPadInfoPressMode205ea8 = 0x205ea8, kPadEnterPressMode205f08 = 0x205f08, kPrintf = 0x21d1c8, kStateRead = 0x1d7438, kIdRead = 0x1d74d0, kExtIdRead = 0x1d74f8, kAnalogCount = 0x1d7550, kMainModeSet = 0x1d757c, kReq42a = 0x1d7590, kReq42b = 0x1d75b8, kActInfo = 0x1d75e0, kAligned = 0x1d7660, kAlignFailPrinted = 0x1d7674, kReq70 = 0x1d7694, kReq71a = 0x1d76a8, kReq71b = 0x1d76d0, kPress72 = 0x1d76ec, kPress75 = 0x1d772c, kPressEntered = 0x1d774c, kReq77a = 0x1d777c, kReq77b = 0x1d77a4, kPadReadDone = 0x1d7818, kAlignByte = 0x1d7618
     };
+    uint32_t padWordOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t padDataPage = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t padSlotSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1434,6 +1444,7 @@ stateRead:
         call.leave(s1, padSlot);
         padSlotSaved = call.reg(s1);
         call.leave(s4, padSlot);
+        padWordOffset = call.reg(s4);
     }
     if (call.reg64(v0) == 0)
     {
@@ -1443,14 +1454,16 @@ stateRead:
             element<&GameBss::padPhase>(padPhaseAt) = 0;
             call.leave(v0, padPhaseAt);
             call.leave(s5, 0x670000);
+            padDataPage = call.reg(s5);
         }
     }
     else
     {
         call.leave(s5, 0x670000);
+        padDataPage = call.reg(s5);
     }
     {
-        const uint32_t padPhaseBase = call.reg(s5) - 0x480;
+        const uint32_t padPhaseBase = padDataPage - 0x480;
         const uint32_t padPhaseAt2 = padSlot + padPhaseBase;
         const uint32_t padPhase2 = element<&GameBss::padPhase>(padPhaseAt2);
         phaseInTable = wide(padPhase2) < 0x64ull;
@@ -1494,7 +1507,7 @@ phase0:
 idRead:
     {
         // padId;
-        const uint32_t padIdAt = call.reg(s4) + sym::padId.address;
+        const uint32_t padIdAt = padWordOffset + sym::padId.address;
         element<&GameBss::padId>(padIdAt) = call.reg(v0);
         call.leave(v1, sym::padId.address);
         call.leave(s0, padIdAt);
@@ -1516,7 +1529,7 @@ extIdRead:
         {
             {
                 const bool c = wide(padId) == 7ull;
-                call.leave(v0, call.reg(s5) - 0x480);
+                call.leave(v0, padDataPage - 0x480);
                 if (c)
                     goto id7;
             }
@@ -1524,19 +1537,19 @@ extIdRead:
             goto setPhase;
         }
     }
-    call.leave(v0, call.reg(s5) - 0x480);
+    call.leave(v0, padDataPage - 0x480);
     call.leave(v1, 0x28);
     goto setPhase;
 id7:
     call.leave(v1, 0x46);
 setPhase:
-    call.leave(v0, call.reg(s4) + call.reg(v0));
+    call.leave(v0, padWordOffset + call.reg(v0));
     element<&GameBss::padPhase>(call.reg(v0)) = call.reg(v1);
     goto done;
 phase40:
     if (call.callGuest(8, kPadInfoMode2059c0, kAnalogCount, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn(a2, 2), argIn(a3, 0)})) return;
 analogCount:
-    call.leave(v1, call.reg(s5) - 0x480);
+    call.leave(v1, padDataPage - 0x480);
     if (call.reg64(v0) == 0)
         goto phase78;
     {
@@ -1559,7 +1572,7 @@ req42a:
     call.move(a0, s2);
     if (call.reg64(v0) == 1ull)
     {
-        const uint32_t padPhaseBase2 = call.reg(s5) - 0x480;
+        const uint32_t padPhaseBase2 = padDataPage - 0x480;
         const uint32_t padPhaseAt4 = padSlotSaved + padPhaseBase2;
         // type: padPhaseAt4 GameBss 0x173b80
         const uint32_t padPhase4 = element<&GameBss::padPhase>(padPhaseAt4);
@@ -1574,7 +1587,7 @@ req42b:
     if (call.reg64(v0) != 0)
         goto exit;
     {
-        const uint32_t padPhaseBase3 = call.reg(s5) - 0x480;
+        const uint32_t padPhaseBase3 = padDataPage - 0x480;
         const uint32_t padPhaseAt5 = padSlotSaved + padPhaseBase3;
         call.leave(v0, padPhaseAt5);
     }
@@ -1587,7 +1600,7 @@ actInfo:
         call.leave(v0, 6);
         if (!c)
         {
-            const uint32_t padPhaseBase4 = call.reg(s5) - 0x480;
+            const uint32_t padPhaseBase4 = padDataPage - 0x480;
             const uint32_t padPhaseAt6 = padSlotSaved + padPhaseBase4;
             // type: padPhaseAt6 GameBss 0x173b80
             element<&GameBss::padPhase>(padPhaseAt6) = 0x63u;
@@ -1631,14 +1644,14 @@ alignByte:
         if (call.callGuest(8, kPadSetActAlign205c68, kAligned, {argIn64(a0, portSaved), argIn64(a1, slotSaved), argIn(a2, actAlignAt), argIn(a3, 1)})) return;
     }
 aligned:
-    call.leave(v1, call.reg(s5) - 0x480);
+    call.leave(v1, padDataPage - 0x480);
     if (call.reg64(v0) == 0)
     {
         {
             if (call.callGuest(8, kPrintf, kAlignFailPrinted, {argIn(a0, 0x4f2b80u)})) return;
         }
     alignFailPrinted:
-        call.leave(v1, call.reg(s5) - 0x480);
+        call.leave(v1, padDataPage - 0x480);
     }
     {
         const uint64_t portSaved2 = call.reg64(s2);
@@ -1661,7 +1674,7 @@ req71a:
     call.move(a0, s2);
     if (call.reg64(v0) == 1ull)
     {
-        const uint32_t padPhaseBase5 = call.reg(s5) - 0x480;
+        const uint32_t padPhaseBase5 = padDataPage - 0x480;
         const uint32_t padPhaseAt8 = padSlotSaved + padPhaseBase5;
         // type: padPhaseAt8 GameBss 0x173b80
         const uint32_t padPhase6 = element<&GameBss::padPhase>(padPhaseAt8);
@@ -1675,23 +1688,23 @@ req71b:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto exit;
-    call.leave(v1, call.reg(s5) - 0x480);
+    call.leave(v1, padDataPage - 0x480);
     goto nextPhase;
 phase72:
     if (call.callGuest(8, kPadInfoPressMode205ea8, kPress72, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
 press72:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s5) - 0x480);
+        call.leave(v0, padDataPage - 0x480);
         if (!c)
         {
-            const uint32_t padPhaseBase6 = call.reg(s5) - 0x480;
+            const uint32_t padPhaseBase6 = padDataPage - 0x480;
             // termId;
             const uint32_t padPhaseAt9 = padSlotSaved + padPhaseBase6;
             const uint32_t termIdAt = padSlotSaved + sym::termId.address;
             element<&GameBss::padPhase>(padPhaseAt9) = 0x63u;
             element<&GameBss::termId>(termIdAt) = 0;
-            const uint32_t padPhaseBase7 = call.reg(s5) - 0x480;
+            const uint32_t padPhaseBase7 = padDataPage - 0x480;
             call.leave(v0, padPhaseBase7);
             call.leave(a0, padPhaseAt9);
         }
@@ -1704,7 +1717,7 @@ press75:
     call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != 1ull;
-        call.leave(v0, call.reg(s5) - 0x480);
+        call.leave(v0, padDataPage - 0x480);
         if (c)
             goto to99;
     }
@@ -1718,7 +1731,7 @@ checkAccepted:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != call.reg64(v1))
         goto exit;
-    call.leave(v1, call.reg(s5) - 0x480);
+    call.leave(v1, padDataPage - 0x480);
 nextPhase:
     {
         const uint32_t padPhaseAt10 = padSlotSaved + call.reg(v1);
@@ -1736,7 +1749,7 @@ req77a:
     call.move(a0, s2);
     if (call.reg64(v0) == 1ull)
     {
-        const uint32_t padPhaseBase8 = call.reg(s5) - 0x480;
+        const uint32_t padPhaseBase8 = padDataPage - 0x480;
         const uint32_t padPhaseAt11 = padSlotSaved + padPhaseBase8;
         // type: padPhaseAt11 GameBss 0x173b80
         const uint32_t padPhase8 = element<&GameBss::padPhase>(padPhaseAt11);
@@ -1750,11 +1763,11 @@ req77b:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto exit;
-    call.leave(v0, call.reg(s5) - 0x480);
+    call.leave(v0, padDataPage - 0x480);
     call.leave(v1, 0x4e);
     goto storePhase;
 phase78:
-    call.leave(v0, call.reg(s5) - 0x480);
+    call.leave(v0, padDataPage - 0x480);
 to99:
     call.leave(v1, 0x63);
 storePhase:
@@ -1806,7 +1819,7 @@ padReadDone:
         goto ready;
     {
         const uint32_t termIdBase = call.reg(a0) - 0x3a0;
-        const uint32_t termIdAt2 = call.reg(s4) + termIdBase;
+        const uint32_t termIdAt2 = padWordOffset + termIdBase;
         termId2 = element<&GameBss::termId>(termIdAt2);
         ctlpadBuf2 = element<&GameBss::ctlpadBuf>(call.reg(s0) + 0x1);
         call.leave(v0, termId2);
@@ -1817,12 +1830,12 @@ padReadDone:
     {
         {
             const bool c = wide(termId2) == wide(ctlpadBuf2);
-            call.leave(v0, call.reg(s5) - 0x480);
+            call.leave(v0, padDataPage - 0x480);
             if (c)
                 goto sameTerminal;
         }
         element<&GameBss::termId>(call.reg(a1)) = 0;
-        call.leave(v0, call.reg(s4) + call.reg(v0));
+        call.leave(v0, padWordOffset + call.reg(v0));
         // type: v0 GameBss 0x173b80
         element<&GameBss::padPhase>(call.reg(v0)) = 0;
         goto storeTerminal;
@@ -1941,6 +1954,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     {
         kTimerGetFieldsLastFrame = 0x1f6a50, kHeldTimed = 0x1d7f18, kReleaseTimed = 0x1d7ff0
     };
+    uint32_t padDataPage = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t padArgSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t padBufOffsetSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t lgDevPosition2Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -1985,6 +1999,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
         call.leave(s3, padBufOffset);
         padBufOffsetSaved = call.reg(s3);
         call.leave(s4, 0x670000);
+        padDataPage = call.reg(s4);
     }
     if (bit100000Set != 0)
     {
@@ -2542,7 +2557,7 @@ hatAt:
         call.leave64(s0, call.reg64(s0) | 0x80ull);
     }
     {
-        const uint32_t ctlpadBufBase = call.reg(s4) - 0x600;
+        const uint32_t ctlpadBufBase = padDataPage - 0x600;
         const uint64_t buttons3 = ~(0 | call.reg64(s0));
         const uint32_t ctlPadBuf2 = ctlpadBufBase + padBufOffsetSaved;
         // type: ctlPadBuf2 CtlPadBuf
@@ -2576,6 +2591,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
     {
         kSetLgLargeActuatorEffect = 0x1d9968, kInputStartLgLargeActuatorEffect = 0x1d9ab0, kInputStopLgLargeActuatorEffect = 0x1d9ac8, kSetActDirect205bb0 = 0x205bb0, kSent = 0x1d8200, kLgEffectSet = 0x1d8288
     };
+    uint32_t padWordOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t largeMotorSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t padSlotSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t padSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -2616,6 +2632,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
         call.leave(s3, padSlot);
         padSlotSaved = call.reg(s3);
         call.leave(s4, padSlot);
+        padWordOffset = call.reg(s4);
     }
     if (wide(useActuator2) == 0)
         goto sent;
@@ -2717,8 +2734,8 @@ sendAt:
         const uint32_t padPortMapBase = 0x670000u - 0x4e0;
         // padPortMap;
         // padSlotMap;
-        const uint32_t padPortMapAt = call.reg(s4) + padPortMapBase;
-        const uint32_t padSlotMapAt = call.reg(s4) + sym::padSlotMap.address;
+        const uint32_t padPortMapAt = padWordOffset + padPortMapBase;
+        const uint32_t padSlotMapAt = padWordOffset + sym::padSlotMap.address;
         const uint32_t actDirectBase2 = call.reg(t1) - 0x2f0;
         const uint32_t padPortMap2 = element<&GameBss::padPortMap>(padPortMapAt);
         const uint32_t padSlotMap2 = element<&GameBss::padSlotMap>(padSlotMapAt);
@@ -2730,7 +2747,7 @@ sendAt:
 sent:
     {
         // useLgActuator;
-        const uint32_t useLgActuatorAt = call.reg(s4) + sym::useLgActuator.address;
+        const uint32_t useLgActuatorAt = padWordOffset + sym::useLgActuator.address;
         useLgActuator2 = element<&GameBss::useLgActuator>(useLgActuatorAt);
         const uint64_t savedRa = as<InputSetActuatorFrame>(call.sp())->savedRa;
         call.leave(v0, useLgActuatorAt);
@@ -2799,6 +2816,7 @@ TMB_ROUTINE(0x1d8c58, "inputGetShellAnalogInput__Fii", calls, none)
     {
         kInputGetCtlPadAnalogAxis = 0x1d8b98, kAxis2 = 0x1d8cc0, kAxis3 = 0x1d8cd4, kAxis0 = 0x1d8ce4, kAxis1 = 0x1d8cf0
     };
+    uint32_t stickCentre = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2852,11 +2870,12 @@ axis2:
         call.leave(a0, 3);
         call.leave64(a1, pad);
         call.leave(s2, 0x80);
+        stickCentre = call.reg(s2);
         call.leave(s4, stickX);
     }
     if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis3)) return;
 axis3:
-    call.leave(s3, call.reg(s2) - call.reg(v0));
+    call.leave(s3, stickCentre - call.reg(v0));
     if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis0, {argIn(a0, 0), argIn64(a1, call.reg64(s0))})) return;
 axis0:
     if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis1, {argIn64(a1, call.reg64(s0)), argIn(a0, 1)})) return;
@@ -2959,6 +2978,7 @@ TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
     {
         kInputGetCtlPadAnalogAxis = 0x1d8b98, kInputUsingUSB = 0x1d8d70, kUsbChecked = 0x1d8dd0, kAxisRead = 0x1d8fa0
     };
+    uint32_t pad = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -2977,6 +2997,7 @@ TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     call.move(s2, a1);
+    pad = call.reg(s2);
     call.move(s1, a0);
     call.leave(s0, 0);
     if (call.callGuest(8, kInputUsingUSB, kUsbChecked, {argIn64(a0, call.reg64(s2))})) return;
@@ -3021,7 +3042,7 @@ usbChecked:
         }
     }
     {
-        const uint32_t positionOffset = call.reg(s2) << 4;
+        const uint32_t positionOffset = pad << 4;
         // usbDevicePosition;
         const uint32_t devicePositionAt = positionOffset + sym::usbDevicePosition.address;
         const uint32_t springForceEffect = element<&GameBss::springForceEffect>(devicePositionAt + 0x1);
@@ -3054,7 +3075,7 @@ usbChecked:
         }
         // oldTurnVal;
         bozo::div(ctx->hi, ctx->lo, steerTimes127, 0x75u);
-        call.leave(a3, call.reg(s2) << 2);
+        call.leave(a3, pad << 2);
         if (0x75ull == 0)
         {
             ctx->pc = 0x1d8e68;
@@ -3086,7 +3107,7 @@ usbChecked:
     }
     else
     {
-        call.leave(a3, call.reg(s2) << 2);
+        call.leave(a3, pad << 2);
         if (static_cast<int64_t>(call.reg64(s0)) < 0)
         {
             {
@@ -3105,7 +3126,7 @@ usbChecked:
             }
             bozo::div(ctx->hi, ctx->lo, leftTimes127, 0x75u);
             {
-                const uint32_t padSlot = call.reg(s2) << 2;
+                const uint32_t padSlot = pad << 2;
                 const uint32_t oldTurnValAt2 = padSlot + sym::oldTurnVal.address;
                 lgCombo = element<&GameBss::lgCombo>(oldTurnValAt2);
                 call.leave(v0, 0xffffff80u);
@@ -3144,7 +3165,7 @@ storeTurn:
     goto result;
 pedal:
     {
-        const uint32_t positionOffset2 = call.reg(s2) << 4;
+        const uint32_t positionOffset2 = pad << 4;
         // usbDevicePosition;
         const uint32_t devicePositionAt2 = positionOffset2 + sym::usbDevicePosition.address;
         const uint32_t springForceEffect2 = element<&GameBss::springForceEffect>(devicePositionAt2 + 0x2);
@@ -3177,7 +3198,7 @@ pedal:
     goto result;
 analogPad:
     {
-        const uint32_t padSlot2 = call.reg(s2) << 2;
+        const uint32_t padSlot2 = pad << 2;
         // padReady;
         const uint32_t padReadyAt = padSlot2 + sym::padReady.address;
         padReady2 = element<&GameBss::padReady>(padReadyAt);

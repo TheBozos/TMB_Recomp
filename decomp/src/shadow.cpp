@@ -567,6 +567,7 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     {
         kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfMulMatrix3x3 = 0x1da428, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kAfterMathfMulMatrix3x3 = 0x15e018, kAfterHdHatTest1 = 0x15e17c, kAfterTransform = 0x15e1b8, kAfterHdHatTest2 = 0x15e200, kAfterMathfCopyVector = 0x15e2b0, kAfterMathfCopyMatrix = 0x15e2bc, kAfterHdHatTest3 = 0x15e2d0, kNextColumn = 0x15e070, kNextRow = 0x15e058, kNextVertex = 0x15e190
     };
+    uint32_t vpCopyCursor = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t count = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t object = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -664,6 +665,7 @@ secondShadow:
     call.leave(s5, call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix));
     call.leave(s1, element<&GameData::shadowRocky>(call.reg(a0)));
     call.leave(s2, call.reg(a3) + call.reg(v1));
+    vpCopyCursor = call.reg(s2);
     shadowRockyObj = element<&GameData::shadowRockyObj>(call.reg(v0));
     call.leave(s6, shadowRockyObj);
     object = call.reg(s6);
@@ -690,6 +692,7 @@ copyMatrix:
         call.leave(t1, 0xffffffffu);
         call.leave(s1, shadowCs);
         call.leave(s2, vpCopyAt);
+        vpCopyCursor = call.reg(s2);
         call.leave(s6, shadowNode);
         object = call.reg(s6);
     }
@@ -782,9 +785,10 @@ place:
     }
     {
         f[21] = 0x40000000u;
-        const uint32_t vpCopyVertexAt = call.reg(s2) + 0x14;
+        const uint32_t vpCopyVertexAt = vpCopyCursor + 0x14;
         call.leave(at, 0x40000000);
         call.leave(s2, vpCopyVertexAt);
+        vpCopyCursor = call.reg(s2);
     }
     if (call.reg64(s6) == 0)
         goto done;
@@ -836,15 +840,15 @@ vertices:
         while (true)
         {
     nextVertex:
-            shadowVpCopy = element<&GameData::shadowVpCopy>(call.reg(s2));
+            shadowVpCopy = element<&GameData::shadowVpCopy>(vpCopyCursor);
             call.move(a0, s5);
             call.move(a1, s7);
             call.move(a2, s4);
             as<VehicleShadowUpdateFrame>(call.sp())->vertexInX = shadowVpCopy;
-            shadowVpCopy2 = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x4);
+            shadowVpCopy2 = element<&GameData::shadowVpCopy>(vpCopyCursor + 0x4);
             f[0] = shadowVpCopy2;
             as<VehicleShadowUpdateFrame>(call.sp())->vertexInY = shadowVpCopy2;
-            shadowVpCopy3 = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x8);
+            shadowVpCopy3 = element<&GameData::shadowVpCopy>(vpCopyCursor + 0x8);
             f[1] = shadowVpCopy3;
             as<VehicleShadowUpdateFrame>(call.sp())->vertexInZ = shadowVpCopy3;
             if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
@@ -901,7 +905,7 @@ vertices:
             {
                 const uint32_t nextCount = count + 1;
                 vertexOutX3 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
-                const uint32_t nextVpVertexAt = call.reg(s2) + 0xc;
+                const uint32_t nextVpVertexAt = vpCopyCursor + 0xc;
                 {
                     const uint32_t difference = bozo::fsub(ctx, f[0], f[21]);
                     moreVertices = wide(nextCount) < call.reg64(fp);
@@ -918,6 +922,7 @@ vertices:
                 call.leave(v0, moreVertices);
                 call.leave(s1, nextOutVertexAt);
                 call.leave(s2, nextVpVertexAt);
+                vpCopyCursor = call.reg(s2);
                 call.leave(s3, nextCount);
                 count = call.reg(s3);
             }

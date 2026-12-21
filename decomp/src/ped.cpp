@@ -1776,6 +1776,8 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     {
         kPlayPedImpactSound = 0x17e5e8, kSetState = 0x184ca8, kHdCsTest = 0x1c4ca8, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kGravityApplied = 0x1527cc, kRate = 0x1527d4, kResolved = 0x1527f4, kCleared = 0x1527fc, kTested = 0x152818, kPushCleared = 0x152834, kPushScaled = 0x15288c, kHitResolved = 0x152908, kImpactClock = 0x15292c, kFieldsAsDouble = 0x152938, kFieldsCompared = 0x152948, kImpactStamped = 0x152990, kNextHitCount = 0x15299c, kSpinDamped = 0x152a08, kAfterSpin = 0x152a18, kPushed = 0x152a28, kVelocityDamped = 0x152a38, kRightingScaled = 0x152ac8, kRighted = 0x152ad4, kPositionCopied = 0x152af8, kMatrixCopied = 0x152b04, kSoundClock = 0x152b28, kSoundStarted = 0x152ba0, kSoundStamped = 0x152bac, kReparented = 0x152bf4, kHit = 0x152848
     };
+    uint32_t hitResult = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t modelPosition = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t corpseSlotSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t frameSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1887,6 +1889,7 @@ cleared:
     call.leave(a0, corpseSlotSaved + 0x140);
     call.move(a3, v0);
     call.move(s2, v0);
+    hitResult = call.reg(s2);
     if (call.callGuest(8, kHdCsTest, kTested)) return;
 tested:
     {
@@ -1902,20 +1905,21 @@ pushCleared:
     testPointCount = as<CorpseSlot>(corpseSlotSaved)->testPointCount;
     call.leave(a0, testPointCount);
     call.leave(s5, frameSaved + 0x10);
+    modelPosition = call.reg(s5);
     if (static_cast<int64_t>(wide(testPointCount)) <= 0)
         goto noHits;
     call.leave(s4, corpseSlotSaved + 0xc0);
     fVector = call.reg(s4);
     call.leave(fp, frameSaved + 0x20);
 hit:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x30))));
-    call.leave(v1, call.read<uint8_t>((call.reg(s2) + 0x30)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(hitResult + 0x30))));
+    call.leave(v1, call.read<uint8_t>((hitResult + 0x30)));
     if (call.reg64(v0) == 0)
         goto nextHit;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x31))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(hitResult + 0x31))));
     if (call.reg64(v0) == 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+        f[12] = call.read<uint32_t>(hitResult + 0x24);
         f[20] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[12], 0u));
         if (bozo::fcond(ctx))
@@ -1923,7 +1927,7 @@ hit:
             call.leave(s7, call.reg(s7) + 1);
             goto nextHitCounted;
         }
-        call.leave(s1, call.reg(s2) + 0x10);
+        call.leave(s1, hitResult + 0x10);
         if (call.callGuest(8, kMathfScaleVector, kPushScaled, {argIn(a0, call.sp() + offsetof(UpdateFrame, hitPushX)), argIn64(a1, call.reg64(s1))})) return;
     pushScaled:
         hitPushX2 = as<UpdateFrame>(call.sp())->hitPushX;
@@ -1963,14 +1967,14 @@ hit:
         if (call.callGuest(8, kResolveCollision, kHitResolved, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
     hitResolved:
         call.leave(s6, call.reg(s6) + 1);
-        call.leave(v1, call.read<uint8_t>((call.reg(s2) + 0x30)));
+        call.leave(v1, call.read<uint8_t>((hitResult + 0x30)));
     }
     if (call.reg64(v1) == 0)
     {
         call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
         goto nextHit;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x31))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(hitResult + 0x31))));
     if (call.reg64(v0) == 0)
     {
         call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
@@ -2030,7 +2034,8 @@ nextHit:
     call.leave(s7, call.reg(s7) + 1);
 nextHitCounted:
     call.leave(v0, static_cast<int64_t>(call.reg64(s7)) < static_cast<int64_t>(call.reg64(a0)));
-    call.leave(s2, call.reg(s2) + 0x40);
+    call.leave(s2, hitResult + 0x40);
+    hitResult = call.reg(s2);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kHit)) return;
@@ -2209,7 +2214,7 @@ soundClock:
                 const uint64_t positionXY = as<HierCsPool>(frameSaved)->positionXY;
                 const uint32_t streamingSound = call.reg(a2) + 0x1b2ff0u;
                 as<StreamingSound>(streamingSound)->positionXY = positionXY;
-                const uint64_t positionZW = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
+                const uint64_t positionZW = as<HierCsPool>(modelPosition - 0x10)->positionZW;
                 as<StreamingSound>(streamingSound)->positionZW = positionZW;
                 call.leave(v0, streamingSound);
                 call.leave64(v1, positionZW);
@@ -2243,7 +2248,7 @@ soundFollow:
                 // type: gameHigh TheGame 0x1b2ff0
                 element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].positionXY = positionXY2;
                 screamState = element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].state;
-                const uint64_t positionZW2 = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
+                const uint64_t positionZW2 = as<HierCsPool>(modelPosition - 0x10)->positionZW;
                 element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].positionZW = positionZW2;
                 call.leave(v0, gameHigh);
                 call.leave64(v1, positionZW2);

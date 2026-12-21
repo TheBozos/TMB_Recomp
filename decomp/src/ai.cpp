@@ -3517,6 +3517,7 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
         kTimed = 0x10645c,
         kQuarter = 0x3e800000
     };
+    uint32_t thisVehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     bool fused = call.from == kMeasured;
@@ -3525,7 +3526,8 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(s1, 0);
         call.move(s0, a0);
-        const uint32_t ai = as<Vehicle>(call.reg(s0))->ai;
+        thisVehicle = call.reg(s0);
+        const uint32_t ai = as<Vehicle>(thisVehicle)->ai;
         {
             // type: ai AiRecord
             const uint32_t rearWeapon = as<AiRecord>(ai)->rearWeapon;
@@ -3569,11 +3571,11 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
             break;
         case kFuse:
             {
-                const uint32_t driver = as<Vehicle>(call.reg(s0))->driver;
+                const uint32_t driver = as<Vehicle>(thisVehicle)->driver;
                 // type: driver Driver
                 as<AiRecord>(ai)->fireMode = 6;
                 const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
-                const uint32_t target2 = call.reg(s0) + 0x1d0;
+                const uint32_t target2 = thisVehicle + 0x1d0;
                 const uint32_t origin = targetVehicle + 0x1d0;
                 call.leave(v0, 6);
                 call.leave(v1, driver);
@@ -3611,7 +3613,7 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
     }
     if (fused)
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = thisVehicle;
         {
             const uint32_t driver2 = as<Vehicle>(self)->driver;
             // type: driver2 Driver
@@ -5999,6 +6001,7 @@ TMB_ROUTINE(0x1076c8, "aiSeekPointAndStop__7Vehicle", calls, none)
     {
         kAiCheckSpeed = 0x102e28, kAiPerformTStop = 0x1031e0, kDriverGetOffsetFromPoint = 0x126500, kDriverGetNextPoint = 0x1269d8, kDriverCalcNextPointTurn = 0x127708, kDriverSmoothlyTurn = 0x128420, kBoundFAngle = 0x1bffc8, kMathfCopyVector = 0x1daf88, kNextPoint = 0x10773c, kNextTurn = 0x107744, kNextOffset = 0x10774c, kBounded = 0x1077ac, kNearPoint = 0x107814, kNearTurn = 0x10781c, kNearOffset = 0x107824, kTargetCopied = 0x107844, kSpeedChecked = 0x107864
     };
+    uint32_t performingOn = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -6111,6 +6114,7 @@ TMB_ROUTINE(0x1076c8, "aiSeekPointAndStop__7Vehicle", calls, none)
                     call.leave(a1, targetPositionAt);
                     call.leave(a2, 1);
                     call.leave64(s0, s0Value);
+                    performingOn = call.reg(s0);
                     call.leave64(s1, vehicleRestored);
                     call.leave64(ra, raValue);
                 }
@@ -6142,6 +6146,7 @@ TMB_ROUTINE(0x1076c8, "aiSeekPointAndStop__7Vehicle", calls, none)
             f[20] = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedF20;
             call.leave64(a0, vehicleSaved);
             call.leave64(s0, savedS03);
+            performingOn = call.reg(s0);
             call.leave64(s1, savedS13);
             call.leave64(ra, savedRa3);
         }
@@ -6163,6 +6168,7 @@ approachRead:
         f[20] = desiredSpeed;
         bozo::fcompare(ctx, bozo::ps2f::eq(speed2, desiredSpeed));
         call.leave(s0, 1);
+        performingOn = call.reg(s0);
         if (bozo::fcond(ctx))
         {
             call.move(a0, a2);
@@ -6179,7 +6185,7 @@ approachRead:
                 const uint32_t driver3 = as<Vehicle>(self)->driver;
                 const uint32_t ai = as<Vehicle>(self)->ai;
                 const uint32_t targetVehicle2 = as<Driver>(driver3)->targetVehicle;
-                as<Driver>(driver3)->performing = call.reg(s0);
+                as<Driver>(driver3)->performing = performingOn;
                 as<AiRecord>(ai)->recentDamage = f[20];
                 const uint32_t source = targetVehicle2 + 0x1d0;
                 call.leave(v0, driver3);
@@ -6215,6 +6221,7 @@ approachRead:
             const uint64_t raValue2 = savedRa2;
             call.leave64(a0, driverArg);
             call.leave64(s0, s0Value2);
+            performingOn = call.reg(s0);
             call.leave64(s1, vehicleRestored2);
             call.leave64(ra, raValue2);
         }

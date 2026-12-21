@@ -65,6 +65,7 @@ TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
         kNode = 0x2015f8, kTested = 0x201600
     };
     constexpr uint32_t kFrame = 0x40, kF20 = 0x30;
+    uint32_t bspNode = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -76,11 +77,12 @@ TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
     call.leave(v0, 0x200);
     call.move(s1, a1);
     call.move(s0, a0);
+    bspNode = call.reg(s0);
     call.write<uint32_t>(call.sp() + kF20, f[20]);
     if (call.reg64(s0) == 0)
         goto done;
     f[20] = 0;
-    call.leave(a0, call.reg(s0) + 0x10);
+    call.leave(a0, bspNode + 0x10);
 node:
     call.move(a1, s1);
     if (call.callGuest(8, kPlaneTest, kTested)) // mathfPlaneTest
@@ -91,7 +93,7 @@ tested:
         const bool back = bozo::fcond(call.ctx);
         {
             const uint32_t isBack = back;
-            const uint32_t at = call.reg(s0);
+            const uint32_t at = bspNode;
             const uint32_t leafValue = call.read<uint16_t>(at + (back ? 0xe : 0xc));
             childNode = call.read<uint32_t>(at + (back ? 4 : 0));
             const uint32_t childPlaneAt = childNode + 0x10;
@@ -99,6 +101,7 @@ tested:
             call.leave(v1, isBack);
             call.leave(a0, childPlaneAt);
             call.leave(s0, childNode);
+            bspNode = call.reg(s0);
         }
         if (wide(childNode) != 0)
         {

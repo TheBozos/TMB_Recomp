@@ -466,6 +466,7 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kInverseTransform1da1e8 = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kTdPush = 0x1eec38, kAfterAnimationCheckDirty = 0x1ef0d8, kAfterMathfRotMatrixPRH = 0x1ef218, kAfterMathfMulMatrix1 = 0x1ef248, kAfterMathfMulMatrix2 = 0x1ef258, kAfterMathfMulMatrix3 = 0x1ef270, kAfterMathfCopyMatrix1 = 0x1ef27c, kAfterMathfCopyMatrix2 = 0x1ef29c, kAfterMathfMulMatrix4 = 0x1ef2ac, kAfterMathfAddVector = 0x1ef2bc, kAfterAnimationClearDirty = 0x1ef2cc, kAfterMathfCopyVector = 0x1ef308, kAfterInverseTransform = 0x1ef318, kAfterTdPush = 0x1ef374
     };
+    uint32_t tdStackHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t nodeSavedSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t matrix4 = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hierHeadRef = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -525,6 +526,7 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
             call.leave64(s1, nodeSaved);
             nodeSavedSaved = call.reg(s1);
             call.leave(s3, 0x750000);
+            tdStackHigh = call.reg(s3);
             call.leave64(s4, nextArg);
         }
     }
@@ -559,7 +561,7 @@ checkWeight:
     call.leave(v0, 0);
     if (bozo::fcond(ctx))
         goto done;
-    call.leave(v0, call.reg(s3) - 0x7b40);
+    call.leave(v0, tdStackHigh - 0x7b40);
     if (call.reg64(s0) == 0)
         goto noValues;
     {
@@ -735,7 +737,7 @@ addOffset:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a2, nodeSavedSaved + 0x30), argIn64(a1, call.reg64(a0))})) return;
 afterMathfAddVector:
     {
-        const uint32_t curStackEntry = call.reg(s3) - 0x7b40;
+        const uint32_t curStackEntry = tdStackHigh - 0x7b40;
         const uint64_t transform = call.reg64(s1);
         const uint32_t instance = call.read<uint32_t>(curStackEntry + 0x20);
         call.leave(a0, instance);
@@ -747,13 +749,13 @@ afterAnimationClearDirty:
     // type: s2 Matrix4
     f[0] = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m30);
     call.move(a0, sp);
-    f[1] = call.read<uint32_t>(call.reg(s3) - 0x7b40);
+    f[1] = call.read<uint32_t>(tdStackHigh - 0x7b40);
     call.move(a1, s0);
     {
         const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
         const uint32_t difference = bozo::fsub(ctx, f[1], f[0]);
         const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-        call.write<uint32_t>(call.reg(s3) - 0x7b40, difference);
+        call.write<uint32_t>(tdStackHigh - 0x7b40, difference);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<Matrix4>(matrix4)->m31);
         const uint32_t difference2 = bozo::fsub(ctx, f2Value, f0Value);
         as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
@@ -858,6 +860,9 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     {
         kTdPop = 0x1eeba0, kTdPush = 0x1eec38, kTdSphereTest = 0x1eeed8, kTdLodNode = 0x1eef40, kTdColTriggerNode = 0x1eeff0, kTdAnimTransNode = 0x1ef090, kAfterTdSphereTest = 0x1eed1c, kAfterTdPush1 = 0x1eed6c, kAfterTdLodNode = 0x1eed80, kAfterTdPush2 = 0x1eee10, kAfterTdColTriggerNode = 0x1eee68, kAfterTdAnimTransNode = 0x1eee7c, kAfterTdPush3 = 0x1eeea4, kAfterTdPop = 0x1eeeb0, kNextFromSp = 0x1eecc8, kNextNode = 0x1eeccc, kSphereGroup = 0x1eecfc, kLevelOfDetail = 0x1eed74, kTranslateGroup = 0x1eed90, kSwitchNode = 0x1eee18, kCollisionTrigger = 0x1eee58, kAnimTransform = 0x1eee70, kPointerNode = 0x1eee8c
     };
+    uint32_t curStack = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t tdStackHigh = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t jumpTableHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t node = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -908,7 +913,9 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     call.open64(0x70, {{s4, 0x50}, {ra, 0x60}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     call.move(s4, a1);
     call.leave(s3, 0x4f0000);
+    jumpTableHigh = call.reg(s3);
     call.leave(s2, 0x750000);
+    tdStackHigh = call.reg(s2);
     goto afterTdPush3;
 nextFromSp:
     nextNode2 = as<TdTraverseFrame>(call.sp())->nextNode;
@@ -929,7 +936,7 @@ nextNode:
         goto afterTdPush3;
     {
         const uint32_t jumpOffset = call.reg(v0) << 2;
-        const uint32_t jumpTableAt = call.reg(s3) + 0x3400;
+        const uint32_t jumpTableAt = jumpTableHigh + 0x3400;
         const uint32_t jumpEntryAt = jumpOffset + jumpTableAt;
         tdTraverseJumps = element<&GameConst::tdTraverseJumps>(jumpEntryAt);
         call.leave(v0, jumpEntryAt);
@@ -950,14 +957,15 @@ sphereGroup:
     // type: a2 hiergroup
     childCount2 = as<hiergroup>(call.reg(a2))->childCount;
     call.leave(v0, childCount2);
-    call.leave(s1, call.reg(s2) - 0x7b40);
+    call.leave(s1, tdStackHigh - 0x7b40);
+    curStack = call.reg(s1);
     if (wide(childCount2) == 0)
         goto afterTdPush3;
     f[12] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radius);
     f[13] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radiusSq);
     if (call.callGuest(8, kTdSphereTest, kAfterTdSphereTest, {argIn(a0, node + 0x10), argIn64(a1, call.reg64(s1))})) return;
 afterTdSphereTest:
-    call.leave(a0, call.reg(s2) - 0x7b40);
+    call.leave(a0, tdStackHigh - 0x7b40);
     if (call.reg64(v0) == 0)
         goto pop;
     {
@@ -969,10 +977,10 @@ afterTdSphereTest:
     }
     if (triggerIdBits != 0)
     {
-        as<TdCurStack>(call.reg(s1))->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(triggerId1));
+        as<TdCurStack>(curStack)->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(triggerId1));
         const uint32_t word3 = as<hiergroup>(node)->word;
         const uint32_t triggerKind1 = word3 >> 7;
-        as<TdCurStack>(call.reg(s1))->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(triggerKind1));
+        as<TdCurStack>(curStack)->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(triggerKind1));
     }
     {
         const uint32_t childCount = as<hiergroup>(node)->childCount;
@@ -1011,24 +1019,24 @@ afterTdLodNode:
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
     }
-    call.leave(a0, call.reg(s2) - 0x7b40);
+    call.leave(a0, tdStackHigh - 0x7b40);
     goto pop;
 translateGroup:
     // type: s0 hiertranslate
     // type: a2 hiertranslate
     childCountHalf2 = as<hiertranslate>(call.reg(a2))->childCountHalf;
     call.leave(v0, childCountHalf2);
-    call.leave(a1, call.reg(s2) - 0x7b40);
+    call.leave(a1, tdStackHigh - 0x7b40);
     if (wide(childCountHalf2) == 0)
         goto afterTdPush3;
     {
         {
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
-            const uint32_t f1Value = call.read<uint32_t>(call.reg(s2) - 0x7b40);
+            const uint32_t f1Value = call.read<uint32_t>(tdStackHigh - 0x7b40);
             const uint32_t f2Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
             const uint32_t difference = bozo::fsub(ctx, f1Value, f0Value);
             const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
-            call.write<uint32_t>(call.reg(s2) - 0x7b40, difference);
+            call.write<uint32_t>(tdStackHigh - 0x7b40, difference);
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
             const uint32_t difference2 = bozo::fsub(ctx, f2Value, f0Value2);
             as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(difference2));
@@ -1088,7 +1096,7 @@ switchNode:
         call.leave(v0, word6 >> 18);
         if (!c)
         {
-            const uint32_t curStackEntry = call.reg(s2) - 0x7b40;
+            const uint32_t curStackEntry = tdStackHigh - 0x7b40;
             call.write<uint16_t>(curStackEntry + 0x1a, call.reg(v0));
             const uint32_t word7 = as<hierswitch>(node)->word;
             const uint32_t triggerKind3 = word7 >> 7;
@@ -1110,9 +1118,9 @@ switchNode:
     if (call.checkpoint(32, kNextFromSp)) return;
     goto nextFromSp;
 collisionTrigger:
-    if (call.callGuest(8, kTdColTriggerNode, kAfterTdColTriggerNode, {argIn64(a0, call.reg64(a2)), argIn(a1, call.reg(s2) - 0x7b40), argIn64(a2, call.reg64(s4))})) return;
+    if (call.callGuest(8, kTdColTriggerNode, kAfterTdColTriggerNode, {argIn64(a0, call.reg64(a2)), argIn(a1, tdStackHigh - 0x7b40), argIn64(a2, call.reg64(s4))})) return;
 afterTdColTriggerNode:
-    call.leave(a0, call.reg(s2) - 0x7b40);
+    call.leave(a0, tdStackHigh - 0x7b40);
     goto pop;
 animTransform:
     if (call.callGuest(8, kTdAnimTransNode, kAfterTdAnimTransNode, {argIn64(a0, call.reg64(a2)), argIn64(a1, call.reg64(sp))})) return;
@@ -1125,7 +1133,7 @@ afterTdAnimTransNode:
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
     }
-    call.leave(a0, call.reg(s2) - 0x7b40);
+    call.leave(a0, tdStackHigh - 0x7b40);
     goto pop;
 pointerNode:
     // type: a2 HierPointer
@@ -1134,10 +1142,10 @@ pointerNode:
     call.move(a3, s0);
     if (wide(count) != 0)
     {
-        if (call.callGuest(8, kTdPush, kAfterTdPush3, {argIn(a0, node + 0x2c), argIn(a1, call.reg(s2) - 0x7b40)})) return;
+        if (call.callGuest(8, kTdPush, kAfterTdPush3, {argIn(a0, node + 0x2c), argIn(a1, tdStackHigh - 0x7b40)})) return;
     }
 afterTdPush3:
-    call.leave(a0, call.reg(s2) - 0x7b40);
+    call.leave(a0, tdStackHigh - 0x7b40);
 pop:
     if (call.callGuest(8, kTdPop, kAfterTdPop, {argIn64(a1, call.reg64(sp))})) return;
 afterTdPop:

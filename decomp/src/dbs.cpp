@@ -87,6 +87,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, ra = 31
     };
     constexpr uint32_t kCopyMatrix = 0x1daff8, kCopied = 0x1c02b4;
+    uint32_t stackEntry = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kCopied)
@@ -99,6 +100,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
         call.move(a3, a0);
         call.move(t0, a1);
         call.leave(s0, call.reg(v1) + call.reg(v0));
+        stackEntry = call.reg(s0);
         if (depth <= 0)
         {
             {
@@ -109,7 +111,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
             }
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         }
-        const uint32_t entry = call.reg(s0), out = call.reg(a3);
+        const uint32_t entry = stackEntry, out = call.reg(a3);
         {
             // type: entry DbsStack
             x = as<DbsStack>(entry)->x;
@@ -134,7 +136,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
         if (call.callGuest(8, kCopyMatrix, kCopied))
             return;
     }
-    const uint32_t entry = call.reg(s0);
+    const uint32_t entry = stackEntry;
     // type: entry DbsStack
     call.leave(v0, as<DbsStack>(entry)->nodeCount - 1);
     as<DbsStack>(entry)->nodeCount = call.reg(v0);
@@ -223,6 +225,8 @@ TMB_ROUTINE(0x1c1030, "dbsRelocateFileZero__F10_vramAddrsb", calls, none)
     {
         kReadFile1c21d0 = 0x1c21d0, kGetNextNgpLoadAddr = 0x1c25c0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kMemset21d0b8 = 0x21d0b8, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kStrcmp21db8c = 0x21db8c, kAfterGetNextNgpLoadAddr1 = 0x1c1050, kAfterClearName = 0x1c107c, kAfterGetNgpAddr = 0x1c1084, kAfterGetGenericName1 = 0x1c1090, kAfterCompareLower = 0x1c10a0, kAfterGetGenericName2 = 0x1c10b0, kAfterCompareUpper = 0x1c10c0, kAfterShellName = 0x1c10d8, kAfterGetGenericName3 = 0x1c10ec, kAfterLevelName = 0x1c10fc, kAfterGetNextNgpLoadAddr2 = 0x1c1104, kAfterRead = 0x1c1110, kAfterReport = 0x1c1128, kNextPointer = 0x1c1178
     };
+    uint32_t vramBase = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t fileZeroAt = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t pointerFile = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -261,6 +265,7 @@ TMB_ROUTINE(0x1c1030, "dbsRelocateFileZero__F10_vramAddrsb", calls, none)
     }
     call.open64(0x70, {{s1, 0x30}, {s3, 0x50}, {s2, 0x40}, {ra, 0x60}});
     call.move(s1, a0);
+    vramBase = call.reg(s1);
     as<DbsRelocateFileZeroFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kGetNextNgpLoadAddr, kAfterGetNextNgpLoadAddr1)) return;
 afterGetNextNgpLoadAddr1:
@@ -286,6 +291,7 @@ afterClearName:
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr, {argIn(a0, 0)})) return;
 afterGetNgpAddr:
     call.move(s3, v0);
+    fileZeroAt = call.reg(s3);
     if (call.callGuest(8, kGetGenericName, kAfterGetGenericName1, {argIn(a0, 0)})) return;
 afterGetGenericName1:
     {
@@ -350,7 +356,7 @@ afterRead:
     if (static_cast<int64_t>(wide(pairCount)) > 0)
     {
         {
-            const uint32_t countPlus63 = call.reg(s1) + 0x3f;
+            const uint32_t countPlus63 = vramBase + 0x3f;
             countNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(s1));
             const uint64_t pairCountWide = wide(pairCount);
             call.leave(v0, countNonNegative);
@@ -375,7 +381,7 @@ afterRead:
             offset = as<PtrFilePair>(call.reg(a2))->offset;
             {
                 const bool c = wide(offset) == 0;
-                call.leave(a0, offset + call.reg(s3));
+                call.leave(a0, offset + fileZeroAt);
                 if (!c)
                 {
                     const uint64_t word = as<GsTexWord>(call.reg(a0))->word;
@@ -446,6 +452,9 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
     {
         kFind = 0x1c12a0, kReadFile1c21d0 = 0x1c21d0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kGetMaxTexId = 0x1c26e0, kGetMaxTexAddr = 0x1c26f8, kGetMaxResAddr = 0x1c2710, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kAfterGetNgpAddr1 = 0x1c0ce0, kAfterGetGenericName = 0x1c0cfc, kAfterBaseName = 0x1c0d0c, kAfterCarName = 0x1c0d64, kAfterReportName = 0x1c0d78, kAfterRead = 0x1c0dc8, kAfterReportRead = 0x1c0ddc, kAfterGetNgpAddr2 = 0x1c0de4, kAfterGetNgpAddr3 = 0x1c0e30, kAfterGetMaxTexId = 0x1c0ee4, kAfterFind = 0x1c0f00, kAfterGetMaxTexAddr = 0x1c0f50, kAfterGetMaxResAddr = 0x1c0fc0, kNextNameByte = 0x1c0d98, kNextOwnPointer = 0x1c0df8, kNextOffset = 0x1c0e48, kNextTexture = 0x1c0ed0
     };
+    uint32_t fileNumber = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t dupMapHeadSlot = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t texmPage = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t file = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t listEnd = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -515,6 +524,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         call.leave(t5, frameTop);
         call.leave(s1, nameBufferAt);
         call.leave64(s6, file2);
+        fileNumber = call.reg(s6);
     }
     {
         const uint64_t nameWord0Left = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0));
@@ -760,7 +770,9 @@ secondList:
         call.leave(a3, dupMapPtrAt);
         call.leave(s5, nameBufferAt2);
         call.leave(s7, dupMapHeadAt);
+        dupMapHeadSlot = call.reg(s7);
         call.leave(fp, 0x4d0000);
+        texmPage = call.reg(fp);
     }
 nextTexture:
     {
@@ -771,12 +783,12 @@ nextTexture:
     }
     if (wide(texOffsetWord) != 0)
     {
-        if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId, {argIn(a0, call.reg(s6) - 0x1)})) return;
+        if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId, {argIn(a0, fileNumber - 0x1)})) return;
     afterGetMaxTexId:
         {
             const uint32_t texId = as<NgpTexNode>(call.reg(s0))->texId;
             const uint32_t findNameAt = call.reg(s5) + 0x40;
-            const uint32_t findTableAt = call.reg(fp) + 0x18e0;
+            const uint32_t findTableAt = texmPage + 0x18e0;
             const uint64_t texWordSaved = call.reg64(s0);
             const uint32_t texId2 = texId + call.reg(v0);
             as<NgpTexNode>(call.reg(s0))->texId = texId2;
@@ -785,13 +797,13 @@ nextTexture:
         }
     afterFind:
         {
-            const uint32_t texmDupMap = element<&GameData::texmDupMap>(call.reg(fp) + 0x18e0);
-            call.write<uint32_t>(call.reg(s7), texmDupMap);
+            const uint32_t texmDupMap = element<&GameData::texmDupMap>(texmPage + 0x18e0);
+            call.write<uint32_t>(dupMapHeadSlot, texmDupMap);
             const uint32_t dupMapPtrAt2 = 0x10060u + call.sp();
             const uint32_t dupMapAt2 = call.read<uint32_t>(dupMapPtrAt2);
             texDupMapNode = call.read<uint32_t>(dupMapAt2);
             // type: texDupMapNode TexDupMapNode
-            dupMapHead = call.read<uint32_t>(call.reg(s7));
+            dupMapHead = call.read<uint32_t>(dupMapHeadSlot);
             call.leave(v0, dupMapHead);
             call.leave(v1, texDupMapNode);
         }
@@ -819,7 +831,7 @@ textureWord:
     }
     else
     {
-        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr, {argIn(a0, call.reg(s6) - 0x1)})) return;
+        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr, {argIn(a0, fileNumber - 0x1)})) return;
     afterGetMaxTexAddr:
         {
             const uint64_t word = as<GsTexWord>(call.reg(s0))->word;
@@ -863,7 +875,7 @@ textureWord:
         }
     }
 resource:
-    if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr, {argIn(a0, call.reg(s6) - 0x1)})) return;
+    if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr, {argIn(a0, fileNumber - 0x1)})) return;
 afterGetMaxResAddr:
     {
         const uint64_t word3 = as<GsTexWord>(call.reg(s0))->word;
@@ -915,8 +927,11 @@ done:
         index = call.reg(s4);
         call.leave64(s5, restoredS5);
         call.leave64(s6, restoredS6);
+        fileNumber = call.reg(s6);
         call.leave64(s7, restoredS7);
+        dupMapHeadSlot = call.reg(s7);
         call.leave64(fp, restoredFp);
+        texmPage = call.reg(fp);
         call.leave64(ra, raValue);
     }
     call.leave(sp, call.sp() + static_cast<uint32_t>(frameSize2));

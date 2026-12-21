@@ -689,6 +689,7 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1da7c8, kTiny = 0x33d6bf95 /* 1e-07f */;
     constexpr uint32_t kOne = 0x3f800000;
+    uint32_t inVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -698,7 +699,8 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a1);
-        const uint32_t v = call.reg(s1);
+        inVector = call.reg(s1);
+        const uint32_t v = inVector;
         {
             const uint32_t f0Value = call.read<uint32_t>(v);
             const uint32_t f2Value = call.read<uint32_t>(v + 4);
@@ -723,7 +725,7 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
         if (!number)
             f[1] = f[0];
     }
-    const uint32_t out = fvector, v = call.reg(s1);
+    const uint32_t out = fvector, v = inVector;
     // type: out FVector
     tiny2 = kTiny;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], tiny2));
@@ -1105,12 +1107,14 @@ TMB_ROUTINE(0x1db120, "mathfRotMatrixH__FPA3_ff", calls, none)
     {
         kUnitMatrixAsm = 0x1db0f0, kSinf = 0x213aa0, kCosf = 0x2138b0, kUnit = 0x1db140, kSin = 0x1db148, kCos = 0x1db154
     };
+    uint32_t matrix = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
     case 0:
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
+        matrix = call.reg(s0);
         as<MathfRotMatrixHFrame>(call.sp())->savedF20 = f[20];
         as<MathfRotMatrixHFrame>(call.sp())->savedF21 = f[21];
         f[20] = f[12];
@@ -1130,7 +1134,7 @@ TMB_ROUTINE(0x1db120, "mathfRotMatrixH__FPA3_ff", calls, none)
         [[fallthrough]];
     case kCos:
     {
-        const uint32_t m = call.reg(s0);
+        const uint32_t m = matrix;
         // type: m Matrix4
         f[1] = f[21] ^ 0x80000000u;
         as<Matrix4>(m)->m10 = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
@@ -1166,6 +1170,7 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         kTranslation = 0x1dc3d4, kMatrix = 0x1dc3e0, kApplied = 0x1dc438
     };
     constexpr uint32_t kFrame = 0x80, kF20 = 0x70, kOne = 0x3f800000;
+    uint32_t weTrans = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t out2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1190,6 +1195,7 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         [[fallthrough]];
     case kTranslation:
         call.move(s2, v0);
+        weTrans = call.reg(s2);
         if (call.callGuest(8, kGetWorldToScreenMat, kMatrix, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
@@ -1200,7 +1206,7 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         call.move(a0, v0);
         if (call.reg64(s3) == 0)
             break;
-        const uint32_t sp = call.sp(), point = fvector, translation = call.reg(s2);
+        const uint32_t sp = call.sp(), point = fvector, translation = weTrans;
         f[0] = call.read<uint32_t>(translation);
         f[1] = call.read<uint32_t>(point);
         call.leave(a1, sp);
@@ -1595,6 +1601,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kColumn = 0x1da870, kRooted = 0x1da8ac, kLeast = 0x33d6bf95 /* 1e-07f */;
     constexpr uint32_t kOne = 0x3f800000;
+    uint32_t columnLast = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t columnsLeft = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1607,6 +1614,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
         call.leave(s1, 2);
         columnsLeft = call.reg(s1);
         call.leave(s0, call.reg(a0) + 0x20);
+        columnLast = call.reg(s0);
         f[21] = kLeast;
         call.leave(at, kOne);
         f[20] = kOne;
@@ -1621,7 +1629,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
     for (;;)
     {
         {
-            const uint32_t last = call.reg(s0);
+            const uint32_t last = columnLast;
             {
                 const uint32_t f0Value = call.read<uint32_t>(last - 0x20);
                 const uint32_t f2Value = call.read<uint32_t>(last - 0x10);
@@ -1643,7 +1651,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
         }
     rooted:
         {
-            const uint32_t last = call.reg(s0);
+            const uint32_t last = columnLast;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
             if (bozo::fcond(ctx))
             {
@@ -1673,7 +1681,8 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
         }
         call.leave(s1, columnsLeft - 1);
         columnsLeft = call.reg(s1);
-        call.leave(s0, call.reg(s0) + 4);
+        call.leave(s0, columnLast + 4);
+        columnLast = call.reg(s0);
         if (static_cast<int32_t>(columnsLeft) < 0)
             break;
         if (call.checkpoint(32, kColumn))
@@ -2954,6 +2963,7 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{22, 0x40}, {21, 0x38}, {20, 0x30}};
+    uint32_t matrix = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -2962,6 +2972,7 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
     case 0:
         call.open64(0x50, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         call.move(s0, a0);
+        matrix = call.reg(s0);
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         call.move(s1, a1);
@@ -2995,7 +3006,7 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
         [[fallthrough]];
     case kCosX:
     {
-        const uint32_t m = call.reg(s0);
+        const uint32_t m = matrix;
         // type: m Matrix4
         f[2] = bozo::fmul(ctx, f[20], f[22]);
         as<Matrix4>(m)->m22 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -3377,14 +3388,18 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
         s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1dbf50, kOne = 0x3f800000;
+    uint32_t matrix = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t normal = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a1);
+        normal = call.reg(s1);
         call.move(s0, a0);
-        const uint32_t m = call.reg(s0), n = call.reg(s1);
+        matrix = call.reg(s0);
+        const uint32_t m = matrix, n = normal;
         {
              // type: m Matrix4
             const uint32_t f0Value = call.read<uint32_t>(n);
@@ -3416,7 +3431,7 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
         f[3] = f[0];
     else
         return;
-    const uint32_t m = call.reg(s0), n = call.reg(s1);
+    const uint32_t m = matrix, n = normal;
     // type: m Matrix4
     eXCEPTION_TABLE_4f6e14 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(28) + 0xffffb804); // 0x4fa674
     f[0] = eXCEPTION_TABLE_4f6e14;
@@ -3941,6 +3956,8 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
     {
         kMathfMulMatrix = 0x1da318, kMathfUnitMatrix = 0x1db098, kScreenUnit = 0x1db73c, kTransformUnit = 0x1db764, kViewDone = 0x1db790, kProjectionUnit = 0x1db798, kClipUnit = 0x1db7f8
     };
+    uint32_t projMatrix = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t clipMatrix = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4016,7 +4033,9 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
         call.leave(at, 0x44800000);
         call.leave(a0, matrix3);
         call.leave64(s0, proj);
+        projMatrix = call.reg(s0);
         call.leave64(s1, clip);
+        clipMatrix = call.reg(s1);
         call.leave(s2, matrix3);
         call.leave64(s3, view);
     }
@@ -4055,8 +4074,8 @@ projectionUnit:
             const uint32_t difference = bozo::fsub(ctx, f[24], f[20]);
             const uint32_t sum2 = bozo::fadd(ctx, f[24], f[20]);
             const uint32_t product4 = bozo::fmul(ctx, f[25], 0xc0000000u);
-            element<&GameData::viewClipMats>(call.reg(s0) + 0x3c) = 0;
-            element<&GameData::viewClipMats>(call.reg(s0) + 0x38) = 0x3f800000u;
+            element<&GameData::viewClipMats>(projMatrix + 0x3c) = 0;
+            element<&GameData::viewClipMats>(projMatrix + 0x38) = 0x3f800000u;
             const uint32_t sum3 = bozo::fadd(ctx, f[31], f[31]);
             const uint32_t quotient = bozo::fdiv(ctx, sum2, difference);
             f[0] = sum3;
@@ -4073,11 +4092,11 @@ projectionUnit:
             const uint32_t quotient3 = bozo::fdiv(ctx, f[26], f[0]);
             const uint32_t product6 = bozo::fmul(ctx, f[20], argX);
             const uint32_t quotient4 = bozo::fdiv(ctx, product5, f[27]);
-            element<&GameData::viewClipMats>(call.reg(s0) + 0x28) = f[24];
+            element<&GameData::viewClipMats>(projMatrix + 0x28) = f[24];
             const uint32_t quotient5 = bozo::fdiv(ctx, product6, f[27]);
-            element<&GameData::viewClipMats>(call.reg(s0) + 0x2c) = quotient2;
-            element<&GameData::viewClipMats>(call.reg(s0) + 0x14) = quotient3;
-            element<&GameData::viewClipMats>(call.reg(s0)) = quotient3;
+            element<&GameData::viewClipMats>(projMatrix + 0x2c) = quotient2;
+            element<&GameData::viewClipMats>(projMatrix + 0x14) = quotient3;
+            element<&GameData::viewClipMats>(projMatrix) = quotient3;
             f[0] = quotient3;
             f[1] = argX;
             f[20] = product6;
@@ -4093,11 +4112,11 @@ clipUnit:
         {
             const uint32_t sum4 = bozo::fadd(ctx, f[23], f[23]);
             const uint32_t sum5 = bozo::fadd(ctx, f[31], f[31]);
-            element<&GameData::viewFovMats>(call.reg(s1) + 0x28) = f[24];
-            element<&GameData::viewFovMats>(call.reg(s1) + 0x2c) = f[25];
-            element<&GameData::viewFovMats>(call.reg(s1) + 0x38) = 0x3f800000u;
+            element<&GameData::viewFovMats>(clipMatrix + 0x28) = f[24];
+            element<&GameData::viewFovMats>(clipMatrix + 0x2c) = f[25];
+            element<&GameData::viewFovMats>(clipMatrix + 0x38) = 0x3f800000u;
             const uint32_t quotient6 = bozo::fdiv(ctx, f[26], sum5);
-            element<&GameData::viewFovMats>(call.reg(s1) + 0x3c) = 0;
+            element<&GameData::viewFovMats>(clipMatrix + 0x3c) = 0;
             const uint32_t quotient7 = bozo::fdiv(ctx, f[26], sum4);
             f[0] = quotient6;
             f[2] = 0x3f800000u;
@@ -4108,8 +4127,8 @@ clipUnit:
         const uint64_t savedS2 = as<MathfViewScreenMatrixFrame>(call.sp())->savedS2;
         const uint64_t savedS0 = as<MathfViewScreenMatrixFrame>(call.sp())->savedS0;
         f[31] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF31;
-        element<&GameData::viewFovMats>(call.reg(s1)) = f[0];
-        element<&GameData::viewFovMats>(call.reg(s1) + 0x14) = f[26];
+        element<&GameData::viewFovMats>(clipMatrix) = f[0];
+        element<&GameData::viewFovMats>(clipMatrix + 0x14) = f[26];
         const uint64_t savedS1 = as<MathfViewScreenMatrixFrame>(call.sp())->savedS1;
         f[30] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF30;
         f[29] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF29;
@@ -4124,7 +4143,9 @@ clipUnit:
         f[20] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF20;
         call.leave(at, 0x3f800000);
         call.leave64(s0, savedS0);
+        projMatrix = call.reg(s0);
         call.leave64(s1, savedS1);
+        clipMatrix = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(ra, savedRa);
@@ -4300,6 +4321,7 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
     {
         kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778, kMathfCopyVector = 0x1daf88, kNormalCopied = 0x1dc4bc, kRow0Crossed = 0x1dc4cc, kRow1FromCs = 0x1dc510, kRow1Normalized = 0x1dc51c, kTempCrossed = 0x1dc52c, kRow0Normalized = 0x1dc540, kRow1Again = 0x1dc550, kRow1Done = 0x1dc55c, kRow0Kept = 0x1dc56c, kTempCrossed2 = 0x1dc57c, kRow1Normalized2 = 0x1dc590, kRow0Again = 0x1dc5a0, kRow0Done = 0x1dc5ac
     };
+    uint32_t coordSystem = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t matrix4 = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -4354,6 +4376,7 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
             call.leave(s1, row1At);
             call.leave(s2, destination);
             call.leave64(s3, csSaved);
+            coordSystem = call.reg(s3);
         }
     }
     if (call.callGuest(8, kMathfCopyVector, kNormalCopied)) return;
@@ -4380,7 +4403,7 @@ row0Crossed:
     call.move(a0, s0);
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kMathfCrossProduct, kRow1FromCs, {argIn(a1, call.reg(s3) + 0x20), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfCrossProduct, kRow1FromCs, {argIn(a1, coordSystem + 0x20), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
     row1FromCs:
         if (call.callGuest(8, kMathfNormalize, kRow1Normalized, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1))})) return;
     row1Normalized:
@@ -4433,6 +4456,7 @@ row0Crossed:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
+        coordSystem = call.reg(s3);
     }
     call.leave(sp, call.sp() + 0x60);
     return;

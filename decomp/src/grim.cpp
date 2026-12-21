@@ -39,12 +39,13 @@ TMB_ROUTINE(0x136878, "grimPauseAll__7Vehicle", calls, none)
     {
         kAnimationPause = 0x1be190, kHandlebarPaused = 0x1368a8, kAirbornePaused = 0x1368c0
     };
+    uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     // a0 = the vehicle's handle in `handles`: v0 = its index * 12 (mult, s1 = 12).
     const auto handle = [&](uint32_t handles) {
         carId = as<Vehicle>(self)->carId;
         call.leave(v0, carId);
-        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, carId, call.reg(s1)));
+        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, carId, handleStride));
         call.leave(a0, call.reg(v0) + handles);
     };
     switch (call.from)
@@ -56,6 +57,7 @@ TMB_ROUTINE(0x136878, "grimPauseAll__7Vehicle", calls, none)
             self = static_cast<uint32_t>(vehicleArg);
             call.leave64(s0, vehicleArg);
             call.leave(s1, 12);
+            handleStride = call.reg(s1);
         }
         handle(sym::grimHandlebar);
         if (call.callGuest(8, kAnimationPause, kHandlebarPaused))
@@ -168,6 +170,8 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
         kIsRunning = 0x1be660, kPauseAll = 0x136878, kStart = 0x1bde30,
         kLandingAsked = 0x13691c, kAirborneAsked = 0x13693c, kPaused = 0x13694c, kStarted = 0x136960
     };
+    uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t airborneHandles = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -181,8 +185,9 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
             self = static_cast<uint32_t>(vehicleArg);
             call.leave64(s0, vehicleArg);
             call.leave(s1, 12);
+            handleStride = call.reg(s1);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), handleStride));
         if (call.callGuest(8, kIsRunning, kLandingAsked, {argIn(a0, call.reg(v0) + sym::grimLanding)}))
             return;
         [[fallthrough]];
@@ -192,8 +197,9 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
             return finish();
         call.leave(v0, 0x500000);
         call.leave(s2, sym::grimAirborne);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
-        call.leave(a0, call.reg(a0) + call.reg(s2));
+        airborneHandles = call.reg(s2);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, index(), handleStride));
+        call.leave(a0, call.reg(a0) + airborneHandles);
         if (call.callGuest(8, kIsRunning, kAirborneAsked))
             return;
         [[fallthrough]];
@@ -210,8 +216,8 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
     case kPaused:
         call.leave(a0, index());
         call.leave(a1, 1);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
-        if (call.callGuest(8, kStart, kStarted, {argIn(a0, call.reg(v0) + call.reg(s2))}))
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), handleStride));
+        if (call.callGuest(8, kStart, kStarted, {argIn(a0, call.reg(v0) + airborneHandles)}))
             return;
         [[fallthrough]];
     case kStarted:
@@ -256,6 +262,8 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
         kStarted = 0x136a5c
     };
     constexpr uint32_t kTwenty = 0x41a00000, kThree = 0x40400000;
+    uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t airborneHandles = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -271,8 +279,9 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
             vehicle = static_cast<uint32_t>(vehicleArg);
             call.leave64(s0, vehicleArg);
             call.leave(s1, 12);
+            handleStride = call.reg(s1);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), handleStride));
         if (call.callGuest(8, kIsRunning, kLandingAsked, {argIn(a0, call.reg(v0) + sym::grimLanding)}))
             return;
         [[fallthrough]];
@@ -282,8 +291,9 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
             return finish();
         call.leave(v0, 0x500000);
         call.leave(s2, sym::grimAirborne);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
-        call.leave(a0, call.reg(a0) + call.reg(s2));
+        airborneHandles = call.reg(s2);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, index(), handleStride));
+        call.leave(a0, call.reg(a0) + airborneHandles);
         if (call.callGuest(8, kIsRunning, kAirborneAsked))
             return;
         [[fallthrough]];
@@ -324,8 +334,8 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     case kPaused:
         call.leave(a0, index());
         call.leave(a1, 1);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
-        if (call.callGuest(8, kStart, kStarted, {argIn(a0, call.reg(v0) + call.reg(s2))}))
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), handleStride));
+        if (call.callGuest(8, kStart, kStarted, {argIn(a0, call.reg(v0) + airborneHandles)}))
             return;
         [[fallthrough]];
     case kStarted:
@@ -370,6 +380,7 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
     {
         kGrimPauseAll = 0x136878, kGrimSetLandingSpeed = 0x136bc8, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationGetCurrentFrame = 0x1be048, kAnimationGetDirection = 0x1be5f0, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning1 = 0x136ac4, kAfterAnimationGetCurrentFrame = 0x136ad8, kAfterGrimPauseAll1 = 0x136afc, kAfterGrimSetLandingSpeed1 = 0x136b04, kAfterAnimationStart1 = 0x136b20, kAfterAnimationGetDirection = 0x136b34, kAfterAnimationStartReverse = 0x136b4c, kAfterAnimationIsRunning2 = 0x136b68, kAfterGrimPauseAll2 = 0x136b78, kAfterGrimSetLandingSpeed2 = 0x136b80, kAfterAnimationStart2 = 0x136b94
     };
+    uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t animationTable = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -416,6 +427,7 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
             call.leave(a0, carId);
             call.leave64(s0, vehicleArg);
             call.leave(s1, 0xc);
+            handleStride = call.reg(s1);
             address = sym::grimAirborne.address;
             call.leave(s2, address);
             animationTable = call.reg(s2);
@@ -429,7 +441,7 @@ afterAnimationIsRunning1:
     call.leave(a0, carId3);
     if (call.reg64(v0) != 0)
     {
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, call.reg(s1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
         if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame, {argIn(a0, call.reg(v0) + animationTable)})) return;
     afterAnimationGetCurrentFrame:
         call.leave(at, 0x41a00000); // 20.0f
@@ -452,13 +464,13 @@ afterAnimationIsRunning1:
                 call.leave(a0, sym::grimLanding.address);
                 call.leave(a1, 1);
             }
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId2, call.reg(s1)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId2, handleStride));
             if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn(a0, call.reg(v0) + call.reg(a0))})) return;
         afterAnimationStart1:
             call.leave(v0, as<Vehicle>(self)->carId);
             goto setLanding;
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), handleStride));
         if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection, {argIn(a0, call.reg(v0) + animationTable)})) return;
     afterAnimationGetDirection:
         call.leave(a1, 0);
@@ -466,7 +478,7 @@ afterAnimationIsRunning1:
             goto afterAnimationStart2;
         carId4 = as<Vehicle>(self)->carId;
         call.leave(a0, carId4);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId4, call.reg(s1)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId4, handleStride));
         if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse, {argIn(a0, call.reg(v0) + animationTable)})) return;
     afterAnimationStartReverse:
         call.leave(v0, as<Vehicle>(self)->carId);
@@ -479,7 +491,7 @@ afterAnimationIsRunning1:
         animationTable = call.reg(s2);
     }
     // grimLanding;
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), handleStride));
     call.leave(a0, call.reg(a0) + animationTable);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
 afterAnimationIsRunning2:
@@ -495,7 +507,7 @@ afterGrimSetLandingSpeed2:
     carId5 = as<Vehicle>(self)->carId;
     call.leave(a0, carId5);
     call.leave(a1, 1);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId5, call.reg(s1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId5, handleStride));
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn(a0, call.reg(v0) + animationTable)})) return;
 afterAnimationStart2:
     call.leave(v0, as<Vehicle>(self)->carId);
@@ -545,6 +557,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     {
         kAnimationGetHandle = 0x1bdc20, kAnimationSetToPercent = 0x1be078, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kAfterAnimationGetHandle1 = 0x1364ec, kAfterAnimationSetSpeed1 = 0x136510, kAfterAnimationSetToPercent = 0x136524, kAfterAnimationPause1 = 0x136534, kAfterAnimationGetHandle2 = 0x136554, kAfterAnimationSetSpeed2 = 0x13657c, kAfterAnimationPause2 = 0x13658c, kAfterAnimationGetHandle3 = 0x1365ac, kAfterAnimationSetSpeed3 = 0x1365d4
     };
+    uint32_t handleStride = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t table = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -602,6 +615,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
         call.leave(s1, address);
         table = call.reg(s1);
         call.leave(s2, 0xc);
+        handleStride = call.reg(s2);
     }
     // grimHandlebar;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId2, 0xcu));
@@ -616,7 +630,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
 afterAnimationGetHandle1:
     carId3 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(a2, carId3);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, call.reg(s2)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
     {
         const uint32_t grimHandlebar2 = call.reg(v0) + table;
         animSet = as<GrimHandlebar>(grimHandlebar2)->animSet;
@@ -625,7 +639,7 @@ afterAnimationGetHandle1:
     }
     if (wide(animSet) == 0)
     {
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId3, call.reg(s2)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
     }
     else
     {
@@ -635,17 +649,17 @@ afterAnimationGetHandle1:
         carId4 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId4);
         f[12] = f[20];
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId4, call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId4, handleStride));
         if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent, {argIn(a0, call.reg(v0) + table)})) return;
     afterAnimationSetToPercent:
         carId5 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId5);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId5, call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId5, handleStride));
         if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1, {argIn(a0, call.reg(v0) + table)})) return;
     afterAnimationPause1:
         carId6 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a2, carId6);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId6, call.reg(s2)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId6, handleStride));
     }
     {
         // grimAirborne;
@@ -662,7 +676,7 @@ afterAnimationGetHandle1:
 afterAnimationGetHandle2:
     carId7 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(a2, carId7);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId7, call.reg(s2)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId7, handleStride));
     {
         const uint32_t grimAirborne2 = call.reg(v0) + table;
         animSet2 = as<GrimAirborne>(grimAirborne2)->animSet;
@@ -671,7 +685,7 @@ afterAnimationGetHandle2:
     }
     if (wide(animSet2) == 0)
     {
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId7, call.reg(s2)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId7, handleStride));
     }
     else
     {
@@ -681,12 +695,12 @@ afterAnimationGetHandle2:
     afterAnimationSetSpeed2:
         carId8 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId8);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId8, call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId8, handleStride));
         if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2, {argIn(a0, call.reg(v0) + table)})) return;
     afterAnimationPause2:
         carId9 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a2, carId9);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId9, call.reg(s2)));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId9, handleStride));
     }
     {
         // grimLanding;
@@ -703,7 +717,7 @@ afterAnimationGetHandle2:
 afterAnimationGetHandle3:
     carId10 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(v0, carId10);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, carId10, call.reg(s2)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, carId10, handleStride));
     {
         const uint32_t grimLanding2 = call.reg(v1) + table;
         animSet3 = as<GrimLanding>(grimLanding2)->animSet;
@@ -721,7 +735,7 @@ afterAnimationGetHandle3:
         carId11 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId11);
         call.leave64(ra, as<VehicleGrimInitFrame>(call.sp())->savedRa);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId11, call.reg(s2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId11, handleStride));
         call.leave64(s0, as<VehicleGrimInitFrame>(call.sp())->savedS0);
         call.leave64(s2, as<VehicleGrimInitFrame>(call.sp())->savedS2);
         f[20] = as<VehicleGrimInitFrame>(call.sp())->savedF20;

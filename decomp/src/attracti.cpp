@@ -849,6 +849,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     {
         kAttractiCountStartPoints = 0x109ff0, kAttractiCheckGroups = 0x10a130, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109c34, kAfterRead = 0x109c44, kAfterReport = 0x109c54, kAfterCopyPoints = 0x109c64, kAfterCopyStarts = 0x109ca0, kAfterAttractiCountStartPoints1 = 0x109cd4, kAfterAttractiCountStartPoints2 = 0x109d90, kAfterCopyGroups = 0x109da4, kAfterCopyGroupIndex = 0x109ddc, kAfterCopyGroupData = 0x109e18, kAfterAttractiCheckGroups = 0x109e20, kClearPoint = 0x109c70, kClearStart = 0x109cb0, kShiftStart = 0x109d30, kCompareStart = 0x109d08, kNextStart = 0x109cf0, kClearGroup = 0x109db0, kResetIndex = 0x109de8
     };
+    uint32_t startPoints = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t groupsAtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x90, {{s0, 0x20}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}}); };
     switch (call.from)
@@ -934,6 +935,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
     call.leave(s2, call.reg(s0) + 0x3e60);
+    startPoints = call.reg(s2);
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 afterRead:
     {
@@ -962,7 +964,7 @@ clearPoint:
     }
 afterCopyStarts:
     {
-        const uint32_t v0Value3 = call.reg(s2) + 0xbe;
+        const uint32_t v0Value3 = startPoints + 0xbe;
         call.leave(v0, v0Value3);
         call.leave(a1, 0x2f);
         call.leave64(s0, 0x906240ull);
@@ -996,8 +998,8 @@ nextStart:
     call.leave(v1, call.reg(a2) << 2);
 compareStart:
     {
-        const uint32_t startPoint3 = call.reg(t2) + call.reg(s2);
-        const uint32_t startPoint = call.reg(v1) + call.reg(s2);
+        const uint32_t startPoint3 = call.reg(t2) + startPoints;
+        const uint32_t startPoint = call.reg(v1) + startPoints;
         // type: startPoint StartPoint
         // type: startPoint3 StartPoint
         laterStartId = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint3)->entries[0].point));
@@ -1022,11 +1024,11 @@ compareStart:
             call.leave(v0, call.reg(a0) << 2);
             if (call.reg64(a0) == call.reg64(t4))
             {
-                as<StartPoint>(call.reg(s2))->entries[47].point = call.reg(t3);
+                as<StartPoint>(startPoints)->entries[47].point = call.reg(t3);
             }
             else
             {
-                const uint32_t startPoint2 = call.reg(v0) + call.reg(s2);
+                const uint32_t startPoint2 = call.reg(v0) + startPoints;
                 // type: startPoint2 StartPoint
                 const uint32_t nextStartId = as<StartPoint>(startPoint2)->entries[1].point;
                 as<StartPoint>(startPoint2)->entries[0].point = nextStartId;

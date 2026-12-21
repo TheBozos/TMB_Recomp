@@ -619,6 +619,7 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
     {
         kSpawn = 0x112378, kMove = 0x112870, kTerminate = 0x112dd8, kCorpseIsResting = 0x152c28, kCorpseUpdate = 0x1532b8, kUpdateScream = 0x1840f8, kTimerGetFieldsLastFrame = 0x1f6a50, kCounted = 0x112768, kRestChecked = 0x11279c, kCorpseUpdated = 0x1127b4, kMoved = 0x1127c4, kScreamUpdated = 0x1127ec, kSpawned = 0x112830
     };
+    uint32_t corpseStrategy = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -660,9 +661,10 @@ counted:
     ped = fieldAt<&BurnMan::ped>(self + 0x30);
     call.leave(v0, ped);
     call.leave(s1, self + 4);
+    corpseStrategy = call.reg(s1);
     if (wide(ped) == 0)
         goto noPed;
-    call.leave(a0, fieldAt<&CorpseStrategy::corpse>(call.reg(s1) + 0x8));
+    call.leave(a0, fieldAt<&CorpseStrategy::corpse>(corpseStrategy + 0x8));
     if (call.reg64(a0) != 0)
     {
          if (call.callGuest(8, kCorpseIsResting, kRestChecked)) return;
@@ -773,6 +775,8 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     {
         kUpdateHeading = 0x112ad8, kCheckCollisions = 0x112cb0, kUpdateTippingOver = 0x112cb8, kAnimationStart = 0x1bde30, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kAnimationIsRunning = 0x1be660, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kSmoothEasyIn = 0x1ee1c8, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterMathfCopyVector = 0x1128bc, kAfterHdHatTest = 0x1128dc, kFallCounted = 0x112914, kFrames1 = 0x112930, kFrames2 = 0x112938, kFrames3 = 0x112940, kSlowed = 0x1129ec, kTipped = 0x112a14, kTipChecked = 0x112a20, kRunPaused = 0x112a34, kTipStarted = 0x112a44, kTipSpeedSet = 0x112a58, kRunSpeedSet = 0x112a78, kStepScaled = 0x112a88, kStepped = 0x112a98, kReparented = 0x112aa0, kHeadingUpdated = 0x112aa8, kDone = 0x112ab0
     };
+    uint32_t thirdFieldCount = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t secondFieldCount = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t wordSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -883,13 +887,15 @@ afterHdHatTest:
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames1)) return;
     frames1:
         call.move(s1, v0);
+        secondFieldCount = call.reg(s1);
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames2)) return;
     frames2:
         call.move(s0, v0);
+        thirdFieldCount = call.reg(s0);
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames3)) return;
     frames3:
         {
-            const uint32_t f1Value2 = call.reg(s0);
+            const uint32_t f1Value2 = thirdFieldCount;
             asFloat2 = bozo::ps2f::fromInt(f1Value2);
             fallTime2 = as<BurnMan>(self)->fallTime;
             const uint32_t f3Value = call.reg(v0);
@@ -909,7 +915,7 @@ afterHdHatTest:
             const uint32_t sum6 = bozo::fadd(ctx, sum4, sum4);
             const uint32_t product2 = bozo::fmul(ctx, product, f[0]);
             const uint32_t product3 = bozo::fmul(ctx, sum5, cminus16_1);
-            const uint32_t f0Value = call.reg(s1);
+            const uint32_t f0Value = secondFieldCount;
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value);
             const uint32_t quotient = bozo::fdiv(ctx, product2, 0x45610000u);
             const uint32_t product4 = bozo::fmul(ctx, product3, sum6);

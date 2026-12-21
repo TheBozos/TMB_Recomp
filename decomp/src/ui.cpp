@@ -630,6 +630,7 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
         kInput = 0x193870, kLegendSet = 0x19387c, kAccepted = 0x193884, kSaved = 0x1938a4
     };
     constexpr uint32_t kCard = 0x19ec0;
+    uint32_t shellBankOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -638,12 +639,14 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
         sdata->uiCheckPads = 0;
         call.leave(s1, 1);
         call.leave(s0, 0x10000);
+        shellBankOffset = call.reg(s0);
         if (call.callGuest(8, kGetInput, kInput))
             return;
         [[fallthrough]];
     case kInput:
         f[12] = 0;
         call.leave(s0, 0x18000);
+        shellBankOffset = call.reg(s0);
         if (call.callGuest(8, kLegend, kLegendSet))
             return;
         [[fallthrough]];
@@ -655,7 +658,7 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint32_t shellBank = shell + call.reg(s0);
+            const uint32_t shellBank = shell + shellBankOffset;
             // type: shellBank ShellInfo 0x18000
             const uint32_t shellPlusKCard = shell + kCard;
             element<&ShellInfo::memCardUi>(shellBank + 0x1ec0).settingsOverwrite = call.reg(s1);
@@ -672,7 +675,7 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
         savePrefs = call.reg64(v0);
     {
         const bool failed = savePrefs != 0;
-        const uint32_t base = sdata->shell + call.reg(s0);
+        const uint32_t base = sdata->shell + shellBankOffset;
         // type: base ShellInfo 0x18000
         call.leave(v0, base);
         const int32_t flag = std::bit_cast<int32_t>(element<&ShellInfo::memCardUi>(base + 0x1ec0).done);
@@ -781,6 +784,7 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
         kInput = 0x1937c0, kLegendSet = 0x1937cc, kLoaded = 0x1937ec, kApplied = 0x193828
     };
     constexpr uint32_t kCard = 0x19ec0;
+    uint32_t shellBankOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     const auto applied = [&]
     {
@@ -796,12 +800,14 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
         sdata->uiCheckPads = 0;
         call.leave(s1, 1);
         call.leave(s0, 0x10000);
+        shellBankOffset = call.reg(s0);
         if (call.callGuest(8, kGetInput, kInput))
             return;
         [[fallthrough]];
     case kInput:
         f[12] = 0;
         call.leave(s0, 0x18000);
+        shellBankOffset = call.reg(s0);
         if (call.callGuest(8, kLegend, kLegendSet))
             return;
         [[fallthrough]];
@@ -809,7 +815,7 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint32_t shellBank = shell + call.reg(s0);
+            const uint32_t shellBank = shell + shellBankOffset;
             // type: shellBank ShellInfo 0x18000
             const uint32_t shellPlusKCard = shell + kCard;
             element<&ShellInfo::memCardUi>(shellBank + 0x1ec0).settingsOverwrite = call.reg(s1);
@@ -826,7 +832,7 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
         loadPrefs = call.reg64(v0);
     {
         const bool failed = loadPrefs != 0;
-        const uint32_t base = sdata->shell + call.reg(s0);
+        const uint32_t base = sdata->shell + shellBankOffset;
         // type: base ShellInfo 0x18000
         call.leave(v0, base);
         const int32_t flag = std::bit_cast<int32_t>(element<&ShellInfo::memCardUi>(base + 0x1ec0).done);
@@ -1104,11 +1110,13 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
     // hierSetSwitch(_hierswitch *, int)
     constexpr uint32_t kHierSetSwitch = 0x1d4ff8, kSwitched = 0x1900c8;
     constexpr uint32_t kMinusTwo = 0xfffffffeu;
+    uint32_t requestedScreen = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kSwitched)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         const uint32_t count = sdata->changeScreenCnt + 1;
         call.move(s0, a1);
+        requestedScreen = call.reg(s0);
         call.leave(a1, count);
         sdata->changeScreenCnt = count;
         if (count == 1)
@@ -1163,7 +1171,7 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
             call.close64(0x20, {{s0, 0}, {ra, 0x10}});
             return;
         }
-        const uint32_t screen = call.reg(s0);
+        const uint32_t screen = requestedScreen;
         call.leave(v0, 1);
         if (screen - 3 < 2 || screen == 0x1e || screen == 0x1f)
         {
@@ -1176,7 +1184,7 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
     }
     else
         call.leave(v0, 1);
-    sdata->nextScreen = call.reg(s0);
+    sdata->nextScreen = requestedScreen;
     sdata->select = call.reg(v0);
     sdata->transitioning = 0;
     sdata->movieTriggered = 0;
@@ -1202,6 +1210,7 @@ TMB_ROUTINE(0x19e118, "uiFlashButtonLegend__Fi", calls, none)
     };
     // hierSetSwitch(_hierswitch *, int)
     constexpr uint32_t kHierSetSwitch = 0x1d4ff8;
+    uint32_t legendButton = call.reg(s0); // what s0 holds (a resume re-enters here)
     struct Switch
     {
         uint32_t field, value, site; // shell->[field] set to value, the call returning at site
@@ -1239,6 +1248,7 @@ TMB_ROUTINE(0x19e118, "uiFlashButtonLegend__Fi", calls, none)
         const uint32_t duration = sdata->flashDuration;
         call.leave(a1, timer);
         call.move(s0, a0);
+        legendButton = call.reg(s0);
         if (static_cast<int32_t>(timer) < static_cast<int32_t>(duration))
         {
             flashEnable = sdata->flashEnable;
@@ -1280,7 +1290,7 @@ legend:
             return;
 tail:
     {
-        const uint32_t rowOffset = call.reg(s0) << 2;
+        const uint32_t rowOffset = legendButton << 2;
         const uint32_t flashState = sdata->flashState;
         const uint32_t menuSwitchRow = sdata->shell + rowOffset;
         const uint32_t item = as<MenuSwitchRow>(menuSwitchRow + 0x1dc)->item[1];
@@ -1448,6 +1458,9 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
         kInput = 0x194b70, kPovSet = 0x194bac, kPovSet2 = 0x194bc8, kBarDrawn = 0x194bdc, kLoaded = 0x194bf4,
         kSounded = 0x194c48
     };
+    uint32_t povZTable = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t povYTable = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t povXTable = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -1462,8 +1475,11 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
     {
         const uint32_t offset = sdata->screen << 2;
         call.leave(s2, sym::pov_x);
+        povXTable = call.reg(s2);
         call.leave(s1, sym::pov_y);
+        povYTable = call.reg(s1);
         call.leave(s0, sym::pov_z);
+        povZTable = call.reg(s0);
         call.leave(a0, sym::pov_z + offset);
         call.leave(v1, sym::pov_x + offset);
         call.leave(v0, sym::pov_y + offset);
@@ -1483,9 +1499,9 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
         // type: s2 GameData 0x251538
         // type: s1 GameData 0x2516f0
         // type: s0 GameData 0x2518a8
-        f[12] = element<&GameData::pov_x>(call.reg(s2) + 0x24);
-        f[13] = element<&GameData::pov_y>(call.reg(s1) + 0x24);
-        f[14] = element<&GameData::pov_z>(call.reg(s0) + 0x24);
+        f[12] = element<&GameData::pov_x>(povXTable + 0x24);
+        f[13] = element<&GameData::pov_y>(povYTable + 0x24);
+        f[14] = element<&GameData::pov_z>(povZTable + 0x24);
         if (call.callGuest(8, kSetPov, kPovSet2))
             return;
         [[fallthrough]];
@@ -1886,6 +1902,8 @@ TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
         kSfxSet = 0x193434, kMusicSet = 0x193440, kButtons0 = 0x19345c, kButtons1 = 0x193468, kButtons2 = 0x193474,
         kButtons3 = 0x193480, kVibrate0 = 0x193490, kVibrate1 = 0x1934a0, kVibrate2 = 0x1934b0
     };
+    uint32_t controlsBank = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t vibratorBank = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t controlsBaseSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vibratorBaseSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -1974,7 +1992,9 @@ TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
             call.leave(s1, vibratorBase);
             vibratorBaseSaved = call.reg(s1);
             call.leave(s2, 0x480000);
+            controlsBank = call.reg(s2);
             call.leave(s3, 0x480000);
+            vibratorBank = call.reg(s3);
             call.leave(s4, 0x480000);
             call.leave(s5, isMono);
         }
@@ -1990,7 +2010,7 @@ TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
         {
             const uint32_t uiSFXVolume = sdata->uiSFXVolume;
             const uint32_t uiMusicVolume = sdata->uiMusicVolume;
-            const uint32_t uiControls5 = element<&GameData::uiControls>(call.reg(s2) + 0x6b60);
+            const uint32_t uiControls5 = element<&GameData::uiControls>(controlsBank + 0x6b60);
             sdata->oldUiSFXVolume = uiSFXVolume;
             sdata->oldUiMusicVolume = uiMusicVolume;
             call.leave(v0, uiMusicVolume);
@@ -2018,7 +2038,7 @@ TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
         [[fallthrough]];
     case kButtons3:
         {
-            const uint32_t uiVibrator = element<&GameData::uiVibrator>(call.reg(s3) + 0x6b70);
+            const uint32_t uiVibrator = element<&GameData::uiVibrator>(vibratorBank + 0x6b70);
             const uint32_t padVibrates = wide(uiVibrator) != 0;
             call.leave(a0, 0);
             call.leave(a1, padVibrates);
@@ -2088,6 +2108,7 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
         kSfxSet = 0x193614, kMusicSet = 0x193620, kButtons0 = 0x19362c, kButtons1 = 0x193638, kButtons2 = 0x193644,
         kButtons3 = 0x193650, kVibrate0 = 0x193664, kVibrate1 = 0x193674, kVibrate2 = 0x193684, kVibrate3 = 0x193694
     };
+    uint32_t controlsBank = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t controlsBaseSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vibratorBaseSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -2177,6 +2198,7 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
             call.leave(s1, vibratorBase);
             vibratorBaseSaved = call.reg(s1);
             call.leave(s2, 0x480000);
+            controlsBank = call.reg(s2);
             call.leave(s3, 0x480000);
             call.leave(s4, vibration3);
             call.leave(s5, 0x480000);
@@ -2195,7 +2217,7 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
             return;
         [[fallthrough]];
     case kMusicSet:
-        if (call.callGuest(8, drai_kAlternateButtons, kButtons0, {argIn(a1, element<&GameData::uiControls>(call.reg(s2) + 0x6b60)), argIn(a0, 0)}))
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons0, {argIn(a1, element<&GameData::uiControls>(controlsBank + 0x6b60)), argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kButtons0:
@@ -2647,6 +2669,11 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         kPovSet = 0x193b88, kCounted = 0x193b98, kNow = 0x193ba0, kQueued = 0x193c44, kInput = 0x193c90,
         kSaved = 0x193ca0, kWasReset = 0x193cd8, kPovReset = 0x193d1c
     };
+    uint32_t shellBankOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t memCardOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t povXBank = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t povYBank = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t povZBank = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t elapsedFieldsSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -2662,8 +2689,11 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         call.open64(0x80, {{s5, 0x50}, {s3, 0x30}, {s4, 0x40}, {s6, 0x60}, {s1, 0x10}, {ra, 0x70}, {s2, 0x20},
                            {s0, 0}});
         call.leave(s5, 0x480000);
+        povZBank = call.reg(s5);
         call.leave(s3, 0x480000);
+        povXBank = call.reg(s3);
         call.leave(s4, 0x480000);
+        povYBank = call.reg(s4);
         call.leave(a0, sym::pov_z + offset);
         call.leave(v1, sym::pov_x + offset);
         call.leave(a1, sym::pov_y);
@@ -2763,7 +2793,9 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
                             if (playing == 0)
                             {
                                 call.leave(s0, 0x18000);
+                                shellBankOffset = call.reg(s0);
                                 call.leave(s2, 0x19ec0);
+                                memCardOffset = call.reg(s2);
                                 call.leave(v0, shell + 0x18000);
                                 call.write<uint32_t>(shell + 0x18000 + 0x1fd4, 0);
                                 if (call.callGuest(8, kGetInput, kInput))
@@ -2791,7 +2823,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kInput)
     {
-        if (call.callGuest(8, kSaveGame, kSaved, {argIn(a0, sdata->shell + call.reg(s2)), argIn(a1, 0x54)}))
+        if (call.callGuest(8, kSaveGame, kSaved, {argIn(a0, sdata->shell + memCardOffset), argIn(a1, 0x54)}))
             return;
         from = kSaved;
     }
@@ -2800,7 +2832,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         const bool saved = call.reg64(v0) != 0;
         const uint32_t shell = sdata->shell;
         call.leave(a0, shell);
-        const uint32_t base = shell + call.reg(s0);
+        const uint32_t base = shell + shellBankOffset;
         // type: base ShellInfo 0x18000
         call.leave(v0, base);
         if (!saved)
@@ -2812,7 +2844,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         }
         unlockPending = fieldAt<&ShellInfo::unlockPending>(base + 0x2188);
         call.leave(v1, unlockPending);
-        call.leave(a0, shell + call.reg(s2));
+        call.leave(a0, shell + memCardOffset);
         if (wide(unlockPending) != 0)
         {
             if (call.callGuest(8, kReset, kWasReset, {argIn(a1, 1)}))
@@ -2822,9 +2854,9 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         else
         {
             {
-                const uint32_t povXRow = call.reg(s3) + 0x6238;
-                const uint32_t povYRow = call.reg(s4) + 0x63f0;
-                const uint32_t povZRow = call.reg(s5) + 0x65a8;
+                const uint32_t povXRow = povXBank + 0x6238;
+                const uint32_t povYRow = povYBank + 0x63f0;
+                const uint32_t povZRow = povZBank + 0x65a8;
                 f[12] = element<&GameData::pov_x>(povXRow + 0x168);
                 f[13] = element<&GameData::pov_y>(povYRow + 0x168);
                 f[14] = element<&GameData::pov_z>(povZRow + 0x168);
@@ -2843,7 +2875,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kWasReset)
     {
-        const uint32_t base = sdata->shell + call.reg(s0);
+        const uint32_t base = sdata->shell + shellBankOffset;
         // type: base ShellInfo 0x18000
         call.leave(v0, base);
         element<&ShellInfo::memCardUi>(base + 0x1ec0).unlockPrompt = call.reg(s1);
@@ -3109,6 +3141,7 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesInSubPixels = 0x1c4700, kFontSetCursorAtSubPixel = 0x1c47b8, kPrintf = 0x21d1c8, kInvalidReported = 0x19df8c, kColoured = 0x19e07c, kSized = 0x19e0a0, kCursorSet = 0x19e0d0, kLinePrinted = 0x19e0e4, kCopyUnaligned = 0x19dfc0, kCopy = 0x19e034, kLine = 0x19e0c0
     };
+    uint32_t lineStepY = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t pageSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t blurb = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3313,6 +3346,7 @@ coloured:
         call.leave64(t0, spacingY);
         call.leave(s2, 0x5a0);
         call.leave(s4, 0x1e0u);
+        lineStepY = call.reg(s4);
     }
     if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSized)) return;
 sized:
@@ -3335,7 +3369,7 @@ sized:
 line:
         call.leave(a0, 0);
         call.move(a1, s3);
-        call.leave(s2, call.reg(s2) + call.reg(s4));
+        call.leave(s2, call.reg(s2) + lineStepY);
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kCursorSet)) return;
     cursorSet:
         call.leave(s1, call.reg(s1) - 0x1);
@@ -4110,6 +4144,8 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesToFitScreen = 0x1c45d0, kFontSetCursorAtSubPixel = 0x1c47b8, kColoured = 0x19cc7c, kSized = 0x19cc94, kBigTenThousandsAt = 0x19cd00, kBigTenThousands = 0x19cd1c, kBigThousandsAt = 0x19cd30, kBigThousands = 0x19cd44, kBigHundredsAt = 0x19cd58, kBigHundreds = 0x19cd6c, kBigTensAt = 0x19cd84, kBigTens = 0x19cd98, kBigUnitsAt = 0x19cdac, kBigUnits = 0x19cdc4, kBigSuffixAt = 0x19cddc, kBigSuffix = 0x19cde8, kTenThousandsAt = 0x19ce04, kTenThousands = 0x19ce1c, kThousandsAt = 0x19ce30, kThousands = 0x19ce44, kHundredsAt = 0x19ce58, kHundreds = 0x19ce6c, kTensAt = 0x19ce84, kTens = 0x19ce98, kUnitsAt = 0x19ceb0, kUnits = 0x19cec8
     };
+    uint32_t tenThousandsDigit = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t digitStep = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -4177,11 +4213,13 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
     call.leave(a2, 0x3e8);
     call.leave(a3, 0x64);
     call.leave(fp, 0x11);
+    digitStep = call.reg(fp);
     call.leave(s4, 0x1ae);
     call.leave(s1, 0x172);
     call.leave64(a0, ctx->lo);
     bozo::div(ctx->hi, ctx->lo, call.reg(s0), 0xau);
     call.move(s3, a0);
+    tenThousandsDigit = call.reg(s3);
     hi = ctx->hi;
     call.leave64(v1, hi);
     call.leave64(t0, ctx->lo);
@@ -4192,7 +4230,7 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
         bozo_break(rdram, ctx, rt, 0x7);
     }
     call.leave(v1, 0xa);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), 0x2710u));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, tenThousandsDigit, 0x2710u));
     call.leave(v0, call.reg(s0) - call.reg(v0));
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), 0x3e8u);
     call.leave64(v1, ctx->lo);
@@ -4219,6 +4257,7 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
             bozo_break(rdram, ctx, rt, 0x7);
         }
         call.leave(s3, 0xa);
+        tenThousandsDigit = call.reg(s3);
         call.leave(v0, 0xa);
         if (call.reg64(t0) == 0)
             call.leave64(s7, 0xaull);
@@ -4322,10 +4361,10 @@ digits:
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kBigTenThousandsAt, {argIn(a0, 0), argIn(a1, call.reg(s4) << 4), argIn64(a2, call.reg64(s2))})) return;
     bigTenThousandsAt:
         {
-            const uint32_t stepX2 = call.reg(fp) << 1;
-            const uint32_t tenThousandsOffset = call.reg(s3) << 2;
+            const uint32_t stepX2 = digitStep << 1;
+            const uint32_t tenThousandsOffset = tenThousandsDigit << 2;
             const uint32_t tenThousandsTextAt = call.sp() + tenThousandsOffset;
-            const uint32_t stepX4 = call.reg(fp) << 2;
+            const uint32_t stepX4 = digitStep << 2;
             const uint32_t text = call.read<uint32_t>(tenThousandsTextAt);
             call.leave(v0, tenThousandsOffset);
             call.leave(v1, tenThousandsTextAt);
@@ -4428,8 +4467,8 @@ digits:
         if (call.callGuest(8, kFontSetCursorAtSubPixel, kTenThousandsAt, {argIn(a0, 0), argIn(a1, call.reg(s4) << 4), argIn64(a2, call.reg64(s1))})) return;
     tenThousandsAt:
         {
-            const uint32_t stepX2b = call.reg(fp) << 1;
-            const uint32_t tenThousandsOffset2 = call.reg(s3) << 2;
+            const uint32_t stepX2b = digitStep << 1;
+            const uint32_t tenThousandsOffset2 = tenThousandsDigit << 2;
             const uint32_t tenThousandsTextAt2 = call.sp() + tenThousandsOffset2;
             const uint32_t text3 = call.read<uint32_t>(tenThousandsTextAt2);
             call.leave(v0, tenThousandsTextAt2);
@@ -4494,7 +4533,7 @@ digits:
         }
     tens:
         {
-            const uint32_t stepX4b = call.reg(fp) << 2;
+            const uint32_t stepX4b = digitStep << 2;
             const uint64_t penY4 = call.reg64(s1);
             const uint32_t unitsX2 = call.reg(s4) + stepX4b;
             const uint32_t penX6 = unitsX2 << 4;
@@ -4571,6 +4610,10 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     {
         kOffsetButtonLegend = 0x18f6a8, kUiFadeText = 0x199ef0, kHierSetSwitch = 0x1d4ff8, kSwitchedOff = 0x18fab8, kSwitch08Set = 0x18fb28, kSwitch1cSet = 0x18fb38, kSwitch54Set = 0x18fb48, kScreen1ChoiceSet = 0x18fb68, kSwitchA4Set = 0x18fb78, kScreen2ChoiceSet = 0x18fb98, kScreen10ChoiceSet = 0x18fbb8, kSwitch324Set = 0x18fbc8, kSwitch32cSet = 0x18fbd8, kSwitch330Set = 0x18fbe8, kSwitch334Set = 0x18fbf8, kSwitch338Set = 0x18fc08, kSwitch33cSet = 0x18fc18, kSwitch6e4Set = 0x18fc28, kSwitch6e8Set = 0x18fc38, kSwitch6ecSet = 0x18fc48, kSwitch6f0Set = 0x18fc58, kSwitch6f4Set = 0x18fc68, kSwitch6f8Set = 0x18fc78, kSwitch6fcSet = 0x18fc88, kScreen3CarSet = 0x18fca8, kSwitch10cSet = 0x18fcb8, kSwitch108Set = 0x18fcc8, kSwitch100Set = 0x18fcd8, kSwitch240Set = 0x18fce8, kSwitch19cSet = 0x18fcf8, kPoster964Set = 0x18fd18, kPoster968Set = 0x18fd38, kPoster96cSet = 0x18fd58, kPoster964Forced = 0x18fd78, kPoster968Forced = 0x18fd98, kSwitch144Set = 0x18fda8, kSwitch148Set = 0x18fdb8, kSwitch14cSet = 0x18fdc8, kSwitch150Set = 0x18fdd8, kSwitch194Set = 0x18fde8, kSwitch1a0Set = 0x18fdf8, kSwitch198Set7 = 0x18fe18, kSwitch198Cleared = 0x18fe28, kSwitch234Set = 0x18fe38, kSwitch248Set = 0x18fe48, kSwitch250Set = 0x18fe58, kSwitch254Set = 0x18fe68, kSwitch258Set = 0x18fe78, kSwitch25cSet = 0x18fe88, kSwitch260Set = 0x18fe98, kSwitch264Set = 0x18fea8, kSwitch268Set = 0x18feb8, kSwitch26cSet = 0x18fec8, kSwitch270Set = 0x18fed8, kSwitch274Set = 0x18fee8, kSwitch1e4Set = 0x18fef8, kSwitch1e8Set = 0x18ff08, kSwitch1ecSet = 0x18ff18, kSwitch1f0Set = 0x18ff28, kSwitch1f4Set = 0x18ff38, kSwitch1f8Set = 0x18ff48, kLegendOffset = 0x18ff54, kFaded0 = 0x18ff60, kFaded1 = 0x18ff6c, kFaded2 = 0x18ff78, kFaded10 = 0x18ff84, kFaded9 = 0x18ff90, kFaded3 = 0x18ff9c, kFaded5 = 0x18ffa8, kFaded22 = 0x18ffb4, kSlotOff = 0x18fa98, kScreen = 0x18fa78
     };
+    uint32_t screenRowOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t shellHiOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t screenIndex = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t screenStride = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {ra, 0x60}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -4828,14 +4871,18 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
         call.leave(t1, hierCsPool5);
         call.leave(t2, shell);
         call.leave(s2, 0x0u);
+        screenRowOffset = call.reg(s2);
         call.leave64(s3, 0x18000ull);
+        shellHiOffset = call.reg(s3);
         call.leave(s4, 0);
+        screenIndex = call.reg(s4);
         call.leave(s5, 0x50);
+        screenStride = call.reg(s5);
     }
 screen:
     {
-        const uint32_t shellBank = call.reg(t2) + call.reg(s3);
-        const uint32_t menuSwitchRow2 = shellBank + call.reg(s2);
+        const uint32_t shellBank = call.reg(t2) + shellHiOffset;
+        const uint32_t menuSwitchRow2 = shellBank + screenRowOffset;
         item = as<MenuSwitchRow>(menuSwitchRow2 + 0x1a48)->item[2];
         const uint64_t shellSaved = call.reg64(t2);
         call.leave(v0, menuSwitchRow2);
@@ -4845,11 +4892,11 @@ screen:
     }
     if (static_cast<int64_t>(wide(item)) > 0)
     {
-        call.leave(s1, call.reg(s4) + 1);
+        call.leave(s1, screenIndex + 1);
         while (true)
         {
     slotOff:
-            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(s5)));
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screenIndex, screenStride));
             {
                 const uint32_t slotOffset = call.reg(s0) << 2;
                 const uint32_t nextSlot = call.reg(s0) + 1;
@@ -4865,9 +4912,9 @@ screen:
         switchedOff:
             {
                 const uint32_t shell2 = sdata->shell;
-                const uint32_t shellBank2 = shell2 + call.reg(s3);
+                const uint32_t shellBank2 = shell2 + shellHiOffset;
                 // type: countRow ShellInfo 0x18000
-                const uint32_t countRow = shellBank2 + call.reg(s2);
+                const uint32_t countRow = shellBank2 + screenRowOffset;
                 const uint32_t menuItemCount = element<&ShellInfo::menuItemCount>(countRow + 0x1a50);
                 countBelowSlot = static_cast<int64_t>(wide(menuItemCount)) < static_cast<int64_t>(call.reg64(s0));
                 call.leave(v0, countBelowSlot);
@@ -4880,14 +4927,17 @@ screen:
             if (call.checkpoint(32, kSlotOff)) return;
         }
         call.move(s4, s1);
+        screenIndex = call.reg(s4);
     }
     else
     {
-        call.leave(s1, call.reg(s4) + 1);
+        call.leave(s1, screenIndex + 1);
         call.move(s4, s1);
+        screenIndex = call.reg(s4);
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 101);
-    call.leave(s2, call.reg(s4) << 2);
+    call.leave(s2, screenIndex << 2);
+    screenRowOffset = call.reg(s2);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kScreen)) return;
@@ -5509,6 +5559,9 @@ TMB_ROUTINE(0x19cef8, "displayWarning__Fi", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesInSubPixels = 0x1c4700, kFontSetCursorAtSubPixel = 0x1c47b8, kPrintf = 0x21d1c8, kSizeSet = 0x19cf6c, kColourSet = 0x19cf88, kCarSized = 0x19d018, kCarLine1At = 0x19d028, kCarLine1Printed = 0x19d034, kCarLine2At = 0x19d044, kCarLine2Printed = 0x19d050, kCarLine3At = 0x19d068, kTeamSized = 0x19d0d4, kTeamLine1At = 0x19d0e4, kTeamLine1Printed = 0x19d0f0, kTeamLine2At = 0x19d100, kLastLinePrinted = 0x19d10c, kPad2Sized = 0x19d178, kPad2Line1At = 0x19d188, kPad2Line1Printed = 0x19d198, kNoPadSized = 0x19d204, kNoPadLine1At = 0x19d214, kNoPadLine1Printed = 0x19d224, kMultitapSized = 0x19d29c, kMultitapLine1At = 0x19d2ac, kMultitapLine1Printed = 0x19d2bc, kMultitapLine2At = 0x19d2cc, kMultitapLine2Printed = 0x19d2dc, kP1UnpluggedSized = 0x19d348, kP1UnpluggedLine1At = 0x19d358, kP1UnpluggedLine1Printed = 0x19d368, kP2UnpluggedSized = 0x19d3d4, kP2UnpluggedLine1At = 0x19d3e4, kP2UnpluggedLine1Printed = 0x19d3f4, kP3UnpluggedSized = 0x19d460, kP3UnpluggedLine1At = 0x19d470, kP3UnpluggedLine1Printed = 0x19d480, kP4UnpluggedSized = 0x19d4ec, kP4UnpluggedLine1At = 0x19d4fc, kP4UnpluggedLine1Printed = 0x19d50c, kPressAnySized = 0x19d578, kPressAnyLine1At = 0x19d588, kPressAnyLine1Printed = 0x19d598, kSuburbsSized = 0x19d604, kSuburbsLine1At = 0x19d614, kSuburbsLine1Printed = 0x19d624, kSuburbsLine2At = 0x19d634, kSuburbsLine2Printed = 0x19d644, kSnowyKillsSized = 0x19d6b0, kSnowyKillsLine1At = 0x19d6c0, kSnowyKillsLine1Printed = 0x19d6d0, kSnowyKillsLine2At = 0x19d6e0, kSnowyKillsLine2Printed = 0x19d6f0, kWarhawkSized = 0x19d75c, kWarhawkLine1At = 0x19d76c, kWarhawkLine1Printed = 0x19d77c, kWarhawkLine2At = 0x19d78c, kWarhawkLine2Printed = 0x19d79c, kHighwayLoopSized = 0x19d808, kHighwayLoopLine1At = 0x19d818, kHighwayLoopLine1Printed = 0x19d828, kHighwayLoopLine2At = 0x19d838, kHighwayLoopLine2Printed = 0x19d848, kSnowyRoadsSized = 0x19d8b4, kSnowyRoadsLine1At = 0x19d8c4, kSnowyRoadsLine1Printed = 0x19d8d4, kSnowyRoadsLine2At = 0x19d8e4, kSnowyRoadsLine2Printed = 0x19d8f4, kSkyscrapersSized = 0x19d960, kSkyscrapersLine1At = 0x19d970, kSkyscrapersLine1Printed = 0x19d980, kSkyscrapersLine2At = 0x19d990, kSkyscrapersLine2Printed = 0x19d9a0, kDowntownSized = 0x19da0c, kDowntownLine1At = 0x19da1c, kDowntownLine1Printed = 0x19da2c, kDowntownLine2At = 0x19da3c, kDowntownLine2Printed = 0x19da4c, kJunkyardSized = 0x19dab8, kJunkyardLine1At = 0x19dac8, kJunkyardLine1Printed = 0x19dad8, kJunkyardLine2At = 0x19dae8, kJunkyardLine2Printed = 0x19daf8, kJunkyardKillsSized = 0x19db64, kJunkyardKillsLine1At = 0x19db74, kJunkyardKillsLine1Printed = 0x19db84, kJunkyardKillsLine2At = 0x19db94, kJunkyardKillsLine2Printed = 0x19dba4, kDriveInKillsSized = 0x19dc10, kDriveInKillsLine1At = 0x19dc20, kDriveInKillsLine1Printed = 0x19dc30, kDriveInKillsLine2At = 0x19dc40, kDriveInKillsLine2Printed = 0x19dc50, kP1TurnSized = 0x19dcbc, kP1TurnLine1At = 0x19dccc, kP1TurnLine1Printed = 0x19dcdc, kP2TurnSized = 0x19dd48, kP2TurnLine1At = 0x19dd58, kP2TurnLine1Printed = 0x19dd68, kNothingOrInvalid = 0x19dd7c
     };
+    uint32_t baseCharWidth = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t baseCharHeight = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t hintLineY = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t messageSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5720,10 +5773,13 @@ TMB_ROUTINE(0x19cef8, "displayWarning__Fi", calls, none)
         call.leave(v1, 0x500000);
         call.leave(a3, 0x4ec6c0u);
         call.leave(s0, 0xc);
+        baseCharWidth = call.reg(s0);
         call.leave(s1, 0xd);
+        baseCharHeight = call.reg(s1);
         call.leave64(s2, message);
         messageSaved = call.reg(s2);
         call.leave(s3, 0x122);
+        hintLineY = call.reg(s3);
     }
     {
         const uint64_t msg1Partial = tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(a0));
@@ -5775,10 +5831,10 @@ colourSet:
 msgCar:
     {
         {
-            const uint32_t f2Value = call.reg(s0);
+            const uint32_t f2Value = baseCharWidth;
             const uint32_t asFloat = bozo::ps2f::fromInt(f2Value);
             const uint32_t c1_2 = 0x3f99999au; // 1.2f
-            const uint32_t f1Value = call.reg(s1);
+            const uint32_t f1Value = baseCharHeight;
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value);
             const uint32_t product = bozo::fmul(ctx, asFloat, c1_2);
             const uint32_t product2 = bozo::fmul(ctx, asFloat2, c1_2);
@@ -5823,10 +5879,10 @@ carLine3At:
 msgTeam:
     {
         {
-            const uint32_t f2Value2 = call.reg(s0);
+            const uint32_t f2Value2 = baseCharWidth;
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f2Value2);
             const uint32_t c1_22 = 0x3f99999au; // 1.2f
-            const uint32_t f1Value2 = call.reg(s1);
+            const uint32_t f1Value2 = baseCharHeight;
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f1Value2);
             const uint32_t product7 = bozo::fmul(ctx, asFloat3, c1_22);
             const uint32_t product8 = bozo::fmul(ctx, asFloat4, c1_22);
@@ -5869,10 +5925,10 @@ lastLinePrinted:
 msgPad2:
     {
         {
-            const uint32_t f2Value3 = call.reg(s0);
+            const uint32_t f2Value3 = baseCharWidth;
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f2Value3);
             const uint32_t c1_6 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value3 = call.reg(s1);
+            const uint32_t f1Value3 = baseCharHeight;
             const uint32_t asFloat6 = bozo::ps2f::fromInt(f1Value3);
             const uint32_t product13 = bozo::fmul(ctx, asFloat5, c1_6);
             const uint32_t product14 = bozo::fmul(ctx, asFloat6, c1_6);
@@ -5911,10 +5967,10 @@ pad2Line1Printed:
 msgNoPad:
     {
         {
-            const uint32_t f2Value4 = call.reg(s0);
+            const uint32_t f2Value4 = baseCharWidth;
             const uint32_t asFloat7 = bozo::ps2f::fromInt(f2Value4);
             const uint32_t c1_62 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value4 = call.reg(s1);
+            const uint32_t f1Value4 = baseCharHeight;
             const uint32_t asFloat8 = bozo::ps2f::fromInt(f1Value4);
             const uint32_t product19 = bozo::fmul(ctx, asFloat7, c1_62);
             const uint32_t product20 = bozo::fmul(ctx, asFloat8, c1_62);
@@ -5953,10 +6009,10 @@ noPadLine1Printed:
 msgMultitap:
     {
         {
-            const uint32_t f3Value = call.reg(s0);
+            const uint32_t f3Value = baseCharWidth;
             const uint32_t asFloat9 = bozo::ps2f::fromInt(f3Value);
             const uint32_t c1_3 = 0x3fa66666u; // 1.3f
-            const uint32_t f1Value5 = call.reg(s1);
+            const uint32_t f1Value5 = baseCharHeight;
             const uint32_t asFloat10 = bozo::ps2f::fromInt(f1Value5);
             const uint32_t c1_1 = 0x3f8ccccdu; // 1.1f
             const uint32_t product25 = bozo::fmul(ctx, asFloat9, c1_3);
@@ -6001,10 +6057,10 @@ multitapLine2Printed:
 msgP1Unplugged:
     {
         {
-            const uint32_t f2Value5 = call.reg(s0);
+            const uint32_t f2Value5 = baseCharWidth;
             const uint32_t asFloat11 = bozo::ps2f::fromInt(f2Value5);
             const uint32_t c1_63 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value6 = call.reg(s1);
+            const uint32_t f1Value6 = baseCharHeight;
             const uint32_t asFloat12 = bozo::ps2f::fromInt(f1Value6);
             const uint32_t product31 = bozo::fmul(ctx, asFloat11, c1_63);
             const uint32_t product32 = bozo::fmul(ctx, asFloat12, c1_63);
@@ -6043,10 +6099,10 @@ p1UnpluggedLine1Printed:
 msgP2Unplugged:
     {
         {
-            const uint32_t f2Value6 = call.reg(s0);
+            const uint32_t f2Value6 = baseCharWidth;
             const uint32_t asFloat13 = bozo::ps2f::fromInt(f2Value6);
             const uint32_t c1_64 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value7 = call.reg(s1);
+            const uint32_t f1Value7 = baseCharHeight;
             const uint32_t asFloat14 = bozo::ps2f::fromInt(f1Value7);
             const uint32_t product37 = bozo::fmul(ctx, asFloat13, c1_64);
             const uint32_t product38 = bozo::fmul(ctx, asFloat14, c1_64);
@@ -6085,10 +6141,10 @@ p2UnpluggedLine1Printed:
 msgP3Unplugged:
     {
         {
-            const uint32_t f2Value7 = call.reg(s0);
+            const uint32_t f2Value7 = baseCharWidth;
             const uint32_t asFloat15 = bozo::ps2f::fromInt(f2Value7);
             const uint32_t c1_65 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value8 = call.reg(s1);
+            const uint32_t f1Value8 = baseCharHeight;
             const uint32_t asFloat16 = bozo::ps2f::fromInt(f1Value8);
             const uint32_t product43 = bozo::fmul(ctx, asFloat15, c1_65);
             const uint32_t product44 = bozo::fmul(ctx, asFloat16, c1_65);
@@ -6127,10 +6183,10 @@ p3UnpluggedLine1Printed:
 msgP4Unplugged:
     {
         {
-            const uint32_t f2Value8 = call.reg(s0);
+            const uint32_t f2Value8 = baseCharWidth;
             const uint32_t asFloat17 = bozo::ps2f::fromInt(f2Value8);
             const uint32_t c1_66 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value9 = call.reg(s1);
+            const uint32_t f1Value9 = baseCharHeight;
             const uint32_t asFloat18 = bozo::ps2f::fromInt(f1Value9);
             const uint32_t product49 = bozo::fmul(ctx, asFloat17, c1_66);
             const uint32_t product50 = bozo::fmul(ctx, asFloat18, c1_66);
@@ -6169,10 +6225,10 @@ p4UnpluggedLine1Printed:
 msgPressAny:
     {
         {
-            const uint32_t f2Value9 = call.reg(s0);
+            const uint32_t f2Value9 = baseCharWidth;
             const uint32_t asFloat19 = bozo::ps2f::fromInt(f2Value9);
             const uint32_t c1_67 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value10 = call.reg(s1);
+            const uint32_t f1Value10 = baseCharHeight;
             const uint32_t asFloat20 = bozo::ps2f::fromInt(f1Value10);
             const uint32_t product55 = bozo::fmul(ctx, asFloat19, c1_67);
             const uint32_t product56 = bozo::fmul(ctx, asFloat20, c1_67);
@@ -6211,10 +6267,10 @@ pressAnyLine1Printed:
 msgSuburbs:
     {
         {
-            const uint32_t f2Value10 = call.reg(s0);
+            const uint32_t f2Value10 = baseCharWidth;
             const uint32_t asFloat21 = bozo::ps2f::fromInt(f2Value10);
             const uint32_t c1_68 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value11 = call.reg(s1);
+            const uint32_t f1Value11 = baseCharHeight;
             const uint32_t asFloat22 = bozo::ps2f::fromInt(f1Value11);
             const uint32_t product61 = bozo::fmul(ctx, asFloat21, c1_68);
             const uint32_t product62 = bozo::fmul(ctx, asFloat22, c1_68);
@@ -6242,7 +6298,7 @@ msgSuburbs:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSuburbsSized, {argIn(a0, 0), argIn(a1, charWidth3), argIn(a2, charHeight3), argIn(a3, spacingX3), argIn(t0, spacingY3)})) return;
     }
 suburbsSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSuburbsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSuburbsLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 suburbsLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kSuburbsLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec838u)})) return;
@@ -6259,10 +6315,10 @@ suburbsLine2Printed:
 msgSnowyKills:
     {
         {
-            const uint32_t f2Value11 = call.reg(s0);
+            const uint32_t f2Value11 = baseCharWidth;
             const uint32_t asFloat23 = bozo::ps2f::fromInt(f2Value11);
             const uint32_t c1_69 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value12 = call.reg(s1);
+            const uint32_t f1Value12 = baseCharHeight;
             const uint32_t asFloat24 = bozo::ps2f::fromInt(f1Value12);
             const uint32_t product67 = bozo::fmul(ctx, asFloat23, c1_69);
             const uint32_t product68 = bozo::fmul(ctx, asFloat24, c1_69);
@@ -6290,7 +6346,7 @@ msgSnowyKills:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSnowyKillsSized, {argIn(a0, 0), argIn(a1, charWidth4), argIn(a2, charHeight4), argIn(a3, spacingX4), argIn(t0, spacingY4)})) return;
     }
 snowyKillsSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSnowyKillsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSnowyKillsLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 snowyKillsLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kSnowyKillsLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec858u)})) return;
@@ -6307,10 +6363,10 @@ snowyKillsLine2Printed:
 msgWarhawk:
     {
         {
-            const uint32_t f2Value12 = call.reg(s0);
+            const uint32_t f2Value12 = baseCharWidth;
             const uint32_t asFloat25 = bozo::ps2f::fromInt(f2Value12);
             const uint32_t c1_610 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value13 = call.reg(s1);
+            const uint32_t f1Value13 = baseCharHeight;
             const uint32_t asFloat26 = bozo::ps2f::fromInt(f1Value13);
             const uint32_t product73 = bozo::fmul(ctx, asFloat25, c1_610);
             const uint32_t product74 = bozo::fmul(ctx, asFloat26, c1_610);
@@ -6338,7 +6394,7 @@ msgWarhawk:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kWarhawkSized, {argIn(a0, 0), argIn(a1, charWidth5), argIn(a2, charHeight5), argIn(a3, spacingX5), argIn(t0, spacingY5)})) return;
     }
 warhawkSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kWarhawkLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kWarhawkLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 warhawkLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kWarhawkLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec838u)})) return;
@@ -6355,10 +6411,10 @@ warhawkLine2Printed:
 msgHighwayLoop:
     {
         {
-            const uint32_t f2Value13 = call.reg(s0);
+            const uint32_t f2Value13 = baseCharWidth;
             const uint32_t asFloat27 = bozo::ps2f::fromInt(f2Value13);
             const uint32_t c1_611 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value14 = call.reg(s1);
+            const uint32_t f1Value14 = baseCharHeight;
             const uint32_t asFloat28 = bozo::ps2f::fromInt(f1Value14);
             const uint32_t product79 = bozo::fmul(ctx, asFloat27, c1_611);
             const uint32_t product80 = bozo::fmul(ctx, asFloat28, c1_611);
@@ -6386,7 +6442,7 @@ msgHighwayLoop:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kHighwayLoopSized, {argIn(a0, 0), argIn(a1, charWidth6), argIn(a2, charHeight6), argIn(a3, spacingX6), argIn(t0, spacingY6)})) return;
     }
 highwayLoopSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kHighwayLoopLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kHighwayLoopLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 highwayLoopLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kHighwayLoopLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec838u)})) return;
@@ -6403,10 +6459,10 @@ highwayLoopLine2Printed:
 msgSnowyRoads:
     {
         {
-            const uint32_t f2Value14 = call.reg(s0);
+            const uint32_t f2Value14 = baseCharWidth;
             const uint32_t asFloat29 = bozo::ps2f::fromInt(f2Value14);
             const uint32_t c1_612 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value15 = call.reg(s1);
+            const uint32_t f1Value15 = baseCharHeight;
             const uint32_t asFloat30 = bozo::ps2f::fromInt(f1Value15);
             const uint32_t product85 = bozo::fmul(ctx, asFloat29, c1_612);
             const uint32_t product86 = bozo::fmul(ctx, asFloat30, c1_612);
@@ -6434,7 +6490,7 @@ msgSnowyRoads:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSnowyRoadsSized, {argIn(a0, 0), argIn(a1, charWidth7), argIn(a2, charHeight7), argIn(a3, spacingX7), argIn(t0, spacingY7)})) return;
     }
 snowyRoadsSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSnowyRoadsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSnowyRoadsLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 snowyRoadsLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kSnowyRoadsLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec838u)})) return;
@@ -6451,10 +6507,10 @@ snowyRoadsLine2Printed:
 msgSkyscrapers:
     {
         {
-            const uint32_t f2Value15 = call.reg(s0);
+            const uint32_t f2Value15 = baseCharWidth;
             const uint32_t asFloat31 = bozo::ps2f::fromInt(f2Value15);
             const uint32_t c1_613 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value16 = call.reg(s1);
+            const uint32_t f1Value16 = baseCharHeight;
             const uint32_t asFloat32 = bozo::ps2f::fromInt(f1Value16);
             const uint32_t product91 = bozo::fmul(ctx, asFloat31, c1_613);
             const uint32_t product92 = bozo::fmul(ctx, asFloat32, c1_613);
@@ -6482,7 +6538,7 @@ msgSkyscrapers:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kSkyscrapersSized, {argIn(a0, 0), argIn(a1, charWidth8), argIn(a2, charHeight8), argIn(a3, spacingX8), argIn(t0, spacingY8)})) return;
     }
 skyscrapersSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSkyscrapersLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kSkyscrapersLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 skyscrapersLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kSkyscrapersLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec838u)})) return;
@@ -6499,10 +6555,10 @@ skyscrapersLine2Printed:
 msgDowntown:
     {
         {
-            const uint32_t f2Value16 = call.reg(s0);
+            const uint32_t f2Value16 = baseCharWidth;
             const uint32_t asFloat33 = bozo::ps2f::fromInt(f2Value16);
             const uint32_t c1_614 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value17 = call.reg(s1);
+            const uint32_t f1Value17 = baseCharHeight;
             const uint32_t asFloat34 = bozo::ps2f::fromInt(f1Value17);
             const uint32_t product97 = bozo::fmul(ctx, asFloat33, c1_614);
             const uint32_t product98 = bozo::fmul(ctx, asFloat34, c1_614);
@@ -6530,7 +6586,7 @@ msgDowntown:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kDowntownSized, {argIn(a0, 0), argIn(a1, charWidth9), argIn(a2, charHeight9), argIn(a3, spacingX9), argIn(t0, spacingY9)})) return;
     }
 downtownSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kDowntownLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kDowntownLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 downtownLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kDowntownLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec838u)})) return;
@@ -6547,10 +6603,10 @@ downtownLine2Printed:
 msgJunkyard:
     {
         {
-            const uint32_t f2Value17 = call.reg(s0);
+            const uint32_t f2Value17 = baseCharWidth;
             const uint32_t asFloat35 = bozo::ps2f::fromInt(f2Value17);
             const uint32_t c1_615 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value18 = call.reg(s1);
+            const uint32_t f1Value18 = baseCharHeight;
             const uint32_t asFloat36 = bozo::ps2f::fromInt(f1Value18);
             const uint32_t product103 = bozo::fmul(ctx, asFloat35, c1_615);
             const uint32_t product104 = bozo::fmul(ctx, asFloat36, c1_615);
@@ -6578,7 +6634,7 @@ msgJunkyard:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kJunkyardSized, {argIn(a0, 0), argIn(a1, charWidth10), argIn(a2, charHeight10), argIn(a3, spacingX10), argIn(t0, spacingY10)})) return;
     }
 junkyardSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kJunkyardLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kJunkyardLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 junkyardLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kJunkyardLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec838u)})) return;
@@ -6595,10 +6651,10 @@ junkyardLine2Printed:
 msgJunkyardKills:
     {
         {
-            const uint32_t f2Value18 = call.reg(s0);
+            const uint32_t f2Value18 = baseCharWidth;
             const uint32_t asFloat37 = bozo::ps2f::fromInt(f2Value18);
             const uint32_t c1_616 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value19 = call.reg(s1);
+            const uint32_t f1Value19 = baseCharHeight;
             const uint32_t asFloat38 = bozo::ps2f::fromInt(f1Value19);
             const uint32_t product109 = bozo::fmul(ctx, asFloat37, c1_616);
             const uint32_t product110 = bozo::fmul(ctx, asFloat38, c1_616);
@@ -6626,7 +6682,7 @@ msgJunkyardKills:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kJunkyardKillsSized, {argIn(a0, 0), argIn(a1, charWidth11), argIn(a2, charHeight11), argIn(a3, spacingX11), argIn(t0, spacingY11)})) return;
     }
 junkyardKillsSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kJunkyardKillsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kJunkyardKillsLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 junkyardKillsLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kJunkyardKillsLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec918u)})) return;
@@ -6643,10 +6699,10 @@ junkyardKillsLine2Printed:
 msgDriveInKills:
     {
         {
-            const uint32_t f2Value19 = call.reg(s0);
+            const uint32_t f2Value19 = baseCharWidth;
             const uint32_t asFloat39 = bozo::ps2f::fromInt(f2Value19);
             const uint32_t c1_617 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value20 = call.reg(s1);
+            const uint32_t f1Value20 = baseCharHeight;
             const uint32_t asFloat40 = bozo::ps2f::fromInt(f1Value20);
             const uint32_t product115 = bozo::fmul(ctx, asFloat39, c1_617);
             const uint32_t product116 = bozo::fmul(ctx, asFloat40, c1_617);
@@ -6674,7 +6730,7 @@ msgDriveInKills:
         if (call.callGuest(8, kFontSetCharSizesInSubPixels, kDriveInKillsSized, {argIn(a0, 0), argIn(a1, charWidth13), argIn(a2, charHeight13), argIn(a3, spacingX13), argIn(t0, spacingY13)})) return;
     }
 driveInKillsSized:
-    if (call.callGuest(8, kFontSetCursorAtSubPixel, kDriveInKillsLine1At, {argIn(a2, call.reg(s3) << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kDriveInKillsLine1At, {argIn(a2, hintLineY << 4), argIn(a0, 0), argIn(a1, 0x1400)})) return;
 driveInKillsLine1At:
     {
         if (call.callGuest(8, kFontSpritePrintCentered, kDriveInKillsLine1Printed, {argIn(a0, 0), argIn(a1, 0x4ec858u)})) return;
@@ -6691,10 +6747,10 @@ driveInKillsLine2Printed:
 msgP1Turn:
     {
         {
-            const uint32_t f2Value20 = call.reg(s0);
+            const uint32_t f2Value20 = baseCharWidth;
             const uint32_t asFloat41 = bozo::ps2f::fromInt(f2Value20);
             const uint32_t c1_618 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value21 = call.reg(s1);
+            const uint32_t f1Value21 = baseCharHeight;
             const uint32_t asFloat42 = bozo::ps2f::fromInt(f1Value21);
             const uint32_t product121 = bozo::fmul(ctx, asFloat41, c1_618);
             const uint32_t product122 = bozo::fmul(ctx, asFloat42, c1_618);
@@ -6733,10 +6789,10 @@ p1TurnLine1Printed:
 msgP2Turn:
     {
         {
-            const uint32_t f2Value21 = call.reg(s0);
+            const uint32_t f2Value21 = baseCharWidth;
             const uint32_t asFloat43 = bozo::ps2f::fromInt(f2Value21);
             const uint32_t c1_619 = 0x3fcccccdu; // 1.6f
-            const uint32_t f1Value22 = call.reg(s1);
+            const uint32_t f1Value22 = baseCharHeight;
             const uint32_t asFloat44 = bozo::ps2f::fromInt(f1Value22);
             const uint32_t product127 = bozo::fmul(ctx, asFloat43, c1_619);
             const uint32_t product128 = bozo::fmul(ctx, asFloat44, c1_619);
@@ -9023,6 +9079,8 @@ TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
     {
         kPlayShellSFXSound = 0x179720, kSetPov = 0x18f658, kUiGetInput = 0x199880, kGetCarSelNumFromID = 0x19dda0, kLevelLoadCharBlurb = 0x19ded0, kReset = 0x19e388, kFontClearCutOut = 0x1c4280, kFontSetCutOut = 0x1c42c8, kFontSetCharWidth = 0x1c4380, kHierSetSwitch = 0x1d4ff8, kSmoothEasyIn = 0x1ee1c8, kTimerGetFieldCount = 0x1f6a48, kMemCardReset = 0x194cb0, kTimed = 0x194cbc, kCarSelNumGot = 0x194cf4, kCharacterShown = 0x194d18, kInputRead = 0x194d20, kPovSet = 0x194d3c, kCutOutSet = 0x194db4, kMilepostShown = 0x194e9c, kAEased = 0x194f10, kBEased = 0x194f30, kBlurbSlid = 0x194f9c, kBlurbEased = 0x194fd0, kBlurbDrawn = 0x194fe4, kWidthSet = 0x1950fc, kCutOutCleared = 0x195104
     };
+    uint32_t loadLevel = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t slideNodeD = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t menuSwitchRow = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t menuItemEntry = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -9079,6 +9137,7 @@ TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
         call.leave(a1, 1);
         call.leave64(s0, 0x18000ull);
         call.leave(s2, level);
+        loadLevel = call.reg(s2);
     }
     if (call.callGuest(8, kReset, kMemCardReset)) return;
 memCardReset:
@@ -9190,6 +9249,7 @@ cutOut:
         call.leave(s3, nodeC);
         menuSwitchRow = call.reg(s3);
         call.leave(s4, nodeD);
+        slideNodeD = call.reg(s4);
     }
     if (call.callGuest(8, kFontSetCutOut, kCutOutSet)) return;
 cutOutSet:
@@ -9210,7 +9270,7 @@ cutOutSet:
     if (wide(levelBelow21) == 0)
         goto noMovie;
     {
-        const uint32_t levelOffset = call.reg(s2) << 2;
+        const uint32_t levelOffset = loadLevel << 2;
         const uint32_t jumpEntryAt = levelOffset + 0x4eb5c0u;
         uiLoadLevelJumps = element<&GameConst::uiLoadLevelJumps>(jumpEntryAt);
         call.leave(v0, 0x4eb5c0u);
@@ -9436,7 +9496,7 @@ slide:
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x43480000u));
             if (!bozo::fcond(ctx))
             {
-                call.leave(s0, as<MenuSwitchRow>(call.reg(s4))->item[8]);
+                call.leave(s0, as<MenuSwitchRow>(slideNodeD)->item[8]);
             }
             else
             {
@@ -9447,7 +9507,7 @@ slide:
                         as<HierCsPool>(hierCsPool7)->positionZ = sum3;
                         f[0] = sum3;
                     }
-                    const uint32_t item = as<MenuSwitchRow>(call.reg(s4))->item[8];
+                    const uint32_t item = as<MenuSwitchRow>(slideNodeD)->item[8];
                     call.leave(s0, item);
                 }
             }
@@ -9505,9 +9565,11 @@ slide:
                     call.leave64(s0, restoredA);
                     call.leave64(s1, restoredB);
                     call.leave64(s2, restoredLevel);
+                    loadLevel = call.reg(s2);
                     call.leave64(s3, restoredC);
                     menuSwitchRow = call.reg(s3);
                     call.leave64(s4, restoredD);
+                    slideNodeD = call.reg(s4);
                     call.leave64(ra, raValue);
                 }
             }
@@ -9562,9 +9624,11 @@ restore:
         call.leave64(s0, savedS02);
         call.leave64(s1, savedS12);
         call.leave64(s2, savedS22);
+        loadLevel = call.reg(s2);
         call.leave64(s3, savedS32);
         menuSwitchRow = call.reg(s3);
         call.leave64(s4, savedS42);
+        slideNodeD = call.reg(s4);
     }
     call.leave(sp, call.sp() + 0x80);
     return;
@@ -11314,6 +11378,7 @@ TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
     {
         kHierSetSwitch = 0x1d4ff8, kTimerGetFieldCount = 0x1f6a48, kFieldsCounted = 0x1972ec, kStatsShown = 0x197330, kCar0FlagSwitch1F4 = 0x1973d0, kCar0FlagSwitch1F8 = 0x1973e0, kCar0Switch1F4 = 0x1973f0, kCar0Switch1F8 = 0x197400, kCar1FlagSwitch1F4 = 0x19744c, kCar1FlagSwitch1F8 = 0x19745c, kCar1Switch1F4 = 0x197470, kCar1Switch1F8 = 0x197480, kCarSwitchSet = 0x197490, kBar0Shown = 0x1975dc, kBar1Shown = 0x1975f0, kBar2Shown = 0x197604, kBar3Shown = 0x197618, kBar = 0x1974e8
     };
+    uint32_t firstBarNode = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t barNode = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t barNode2Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fourBarNodes = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -11689,6 +11754,7 @@ barTest:
     call.leave(s0, call.reg(t2) + 0x6998);
     fourBarNodes = call.reg(s0);
     call.leave(s3, call.reg(t0) + 0x2ec0);
+    firstBarNode = call.reg(s3);
     if (call.callGuest(8, kHierSetSwitch, kBar0Shown)) return;
 bar0Shown:
     {
@@ -11739,7 +11805,7 @@ bar3Shown:
     }
     if (wide(screen2Minus3Below2) != 0)
     {
-        call.leave(v0, element<&ShellInfo::entries>(call.reg(s3) - 0x30).item[1].cs);
+        call.leave(v0, element<&ShellInfo::entries>(firstBarNode - 0x30).item[1].cs);
     }
     else
     {
@@ -11754,7 +11820,7 @@ bar3Shown:
                     goto barsNotFront;
             }
         }
-        call.leave(v0, element<&ShellInfo::entries>(call.reg(s3) - 0x30).item[1].cs);
+        call.leave(v0, element<&ShellInfo::entries>(firstBarNode - 0x30).item[1].cs);
     }
     {
         const uint32_t hierCsPool7 = element<&ShellInfo::entries>(barNode2Saved - 0x60).item[2].cs;
@@ -11775,7 +11841,7 @@ barsNotFront:
         goto restore;
     {
         f[0] = 0xc47a0000u;
-        const uint32_t hierCsPool4 = element<&ShellInfo::entries>(call.reg(s3) - 0x30).item[1].cs;
+        const uint32_t hierCsPool4 = element<&ShellInfo::entries>(firstBarNode - 0x30).item[1].cs;
         const uint32_t hierCsPool8 = element<&ShellInfo::entries>(barNode2Saved - 0x60).item[2].cs;
         as<HierCsPool>(hierCsPool4)->positionZ = 0xc47a0000u;
         const uint32_t hierCsPool2 = element<&ShellInfo::entries>(barNode - 0x90).item[3].cs;
@@ -12316,6 +12382,8 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
     {
         kInitUIOptionsVars = 0x1936e0, kUiMemCardReset = 0x19e388, kFontSetCharWidth = 0x1c4380, kOptionsInitialised = 0x19c7f0, kWidthSet = 0x19c8f0, kClearFading = 0x19c368, kClearChosenCars = 0x19c458, kClearChosenAI = 0x19c488, kClearPlayerCar = 0x19c4c0
     };
+    uint32_t vibratorBank = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t controlsRestoreBank = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -12410,7 +12478,9 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
         call.leave(s3, 0x480000);
         call.leave(s4, 0x480000);
         call.leave(s6, 0x480000);
+        vibratorBank = call.reg(s6);
         call.leave(s7, 0x480000);
+        controlsRestoreBank = call.reg(s7);
     }
     while (true)
     {
@@ -12763,12 +12833,12 @@ clearOptions:
     if (call.callGuest(8, kInitUIOptionsVars, kOptionsInitialised)) return;
 optionsInitialised:
     {
-        const uint32_t vibratorBase = call.reg(s6) + 0x6b70;
+        const uint32_t vibratorBase = vibratorBank + 0x6b70;
         const uint32_t uiMono = sdata->uiMono;
         const uint32_t uiSFXVolume = sdata->uiSFXVolume;
         const uint32_t controlsBase = call.reg(s4) + 0x6b60;
         const uint32_t uiMusicVolume = sdata->uiMusicVolume;
-        const uint32_t controlsRestoreBase = call.reg(s7) + 0x6b80;
+        const uint32_t controlsRestoreBase = controlsRestoreBank + 0x6b80;
         const uint32_t uiAmbient = sdata->uiAmbient;
         const uint32_t uiVibrator = element<&GameData::uiVibrator>(vibratorBase + 0x4);
         const uint32_t uiVibrator2 = element<&GameData::uiVibrator>(vibratorBase + 0x8);
@@ -12783,7 +12853,7 @@ optionsInitialised:
         const uint32_t uiDifficulty = sdata->uiDifficulty;
         element<&GameData::uiVibrator>(vibratorBase + 0x4) = uiVibrator;
         element<&GameData::uiVibrator>(vibratorBase + 0x8) = uiVibrator2;
-        element<&GameData::uiControls_restore>(call.reg(s7) + 0x6b80) = uiControls;
+        element<&GameData::uiControls_restore>(controlsRestoreBank + 0x6b80) = uiControls;
         element<&GameData::uiControls_restore>(controlsRestoreBase + 0x4) = uiControls2;
         sdata->uiWhichPad = 0xffffffffu;
         element<&GameData::uiControls_restore>(controlsRestoreBase + 0xc) = uiControls3;
@@ -12869,7 +12939,9 @@ widthSet:
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
+        vibratorBank = call.reg(s6);
         call.leave64(s7, savedS7);
+        controlsRestoreBank = call.reg(s7);
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0x90);
@@ -20961,6 +21033,9 @@ TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
     {
         kPlayShellSFXSound = 0x179720, kPlayLeftOrRightSound = 0x1797c0, kSetPov = 0x18f658, kLoadingBarBackground = 0x1944b0, kUiGetInput = 0x199880, kTextShake = 0x19c140, kDisplayWarning = 0x19cef8, kFontSetCharWidth = 0x1c4380, kHierSetSwitch = 0x1d4ff8, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount1 = 0x1977fc, kAfterTimerGetFieldCount2 = 0x197804, kAfterTimerGetFieldCount3 = 0x197820, kAfterSetPov = 0x197890, kAfterUiGetInput = 0x1978e0, kAfterTextShake = 0x197918, kAfterTimerGetFieldCount4 = 0x197920, kAfterHierSetSwitch1 = 0x197964, kAfterHierSetSwitch2 = 0x197974, kAfterTimerGetFieldCount5 = 0x1979a8, kAfterDisplayWarning = 0x197a28, kAfterHierSetSwitch3 = 0x197a38, kAfterHierSetSwitch4 = 0x197a6c, kAfterHierSetSwitch5 = 0x197ab8, kAfterHierSetSwitch6 = 0x197ac8, kAfterHierSetSwitch7 = 0x197ae4, kAfterPlayLeftOrRightSound = 0x197b2c, kAfterTimerGetFieldCount6 = 0x198234, kAfterTimerGetFieldCount7 = 0x198248, kAfterHierSetSwitch8 = 0x19828c, kAfterPlayShellSFXSound1 = 0x1982d4, kAfterPlayShellSFXSound2 = 0x1982ec, kAfterFontSetCharWidth1 = 0x198360, kAfterHierSetSwitch9 = 0x1983a0, kAfterHierSetSwitch10 = 0x198404, kAfterHierSetSwitch11 = 0x198468, kAfterLoadingBarBackground = 0x1984d8, kAfterFontSetCharWidth2 = 0x1984f0, kAfterPlayShellSFXSound3 = 0x198520, kLoopStepWriteCurrentLevel = 0x197b80, kLoopStepWriteCurrentLevel2 = 0x197bd0, kLoopStepWriteCurrentLevel3 = 0x197c30, kLoopStepWriteCurrentLevel4 = 0x197c80, kLoopStepWriteCurrentLevel5 = 0x197cf0, kLoopStepWriteCurrentLevel6 = 0x197d40, kLoopStepWriteCurrentLevel7 = 0x197da0, kLoopStepWriteCurrentLevel8 = 0x197de8, kLoopStepWriteCurrentLevel9 = 0x197e38, kLoopStepWriteNextMovie = 0x197eb0, kLoopStepWriteNextMovie2 = 0x197f10, kLoopStepWriteNextMovie3 = 0x197f88, kLoopStepStep = 0x198000, kLoopStepStep2 = 0x198088, kLoopStepWriteNextMovie4 = 0x1980f8, kLoopStepWriteNextMovie5 = 0x198170, kLoopStepStep3 = 0x1981e8, kLoopBackStore = 0x198548, kStep = 0x197744, kStep2 = 0x197750, kStep3 = 0x197788, kReadFirstLSMovieHasPlayed = 0x19778c, kReadFirstLSMovieHasPlayed2 = 0x197794, kReadFirstLSMovieHasPlayed3 = 0x1977a4, kReadFirstLSMovieHasPlayed4 = 0x1977c0, kReadFirstLSMovieHasPlayed5 = 0x1977c4, kIntroReadMovieIsPlaying = 0x1977c8, kIntroToTimerGetFieldCount = 0x19780c, kIntroToTimerGetFieldCount2 = 0x197810, kInputWriteUiCheckPads = 0x197894, kInputWriteUiCheckPads2 = 0x197898, kInputTest = 0x1978b8, kInputWriteUiCheckPads3 = 0x1978c8, kInputWriteUiCheckPads4 = 0x1978d4, kInputToUiGetInput = 0x1978d8, kInputReadDPadRightInterruptedMovie = 0x1978f8, kInputReadScreen = 0x19790c, kInputReadShell = 0x1979f8, kInputToDisplayWarning = 0x197a0c, kInputToDisplayWarning2 = 0x197a14, kInputToDisplayWarning3 = 0x197a1c, kInputToDisplayWarning4 = 0x197a20, kInputReadArrowFlashState = 0x197a2c, kArrows = 0x197a30, kArrowsReadLeftBtn = 0x197a74, kArrowsReadShell = 0x197a9c, kArrowsWriteArrowFlashState = 0x197aa4, kArrowsToHierSetSwitch = 0x197ab0, kArrowsWriteArrowFlashState2 = 0x197ad0, kArrowsWriteLeftArrowFlashEnable = 0x197ae8, kArrowsReadRightBtn = 0x197af8, kArrowsReadShell2 = 0x197b0c, kStepLevel = 0x197b1c, kStepStep = 0x197ba4, kStepStep2 = 0x197bf4, kStepTest = 0x197c08, kStepWriteCurrentLevel = 0x197c10, kStepTest2 = 0x197c58, kStepWriteNextMovie = 0x197ca4, kStepStep3 = 0x197d14, kStepStep4 = 0x197d64, kStepTest3 = 0x197d78, kStepWriteCurrentLevel2 = 0x197d80, kStepWriteCurrentLevel3 = 0x197dc8, kStepWriteCurrentLevel4 = 0x197dd0, kStepTest4 = 0x197e10, kStepWriteCurrentLevel5 = 0x197e5c, kStepWriteCurrentLevel6 = 0x197ec4, kStepWriteCurrentLevel7 = 0x197ec8, kStepTest5 = 0x197ee8, kStepWriteCurrentLevel8 = 0x197f24, kStepWriteCurrentLevel9 = 0x197f28, kStepStep5 = 0x197f48, kStepTest6 = 0x197f5c, kStepStep6 = 0x197f64, kStepWriteCurrentLevel10 = 0x197fa0, kStepWriteCurrentLevel11 = 0x197fa4, kStepTest7 = 0x197fc4, kStepWriteNextMovie2 = 0x198018, kStepWriteNextMovie3 = 0x19801c, kStepReadShell = 0x198038, kStepWriteNextMovie4 = 0x1980a0, kStepWriteNextMovie5 = 0x1980a4, kStepStep7 = 0x1980c4, kStepWriteCurrentLevel12 = 0x198110, kStepWriteCurrentLevel13 = 0x198114, kStepStep8 = 0x198134, kStepTest8 = 0x19814c, kStepStep9 = 0x198154, kStepWriteCurrentLevel14 = 0x198188, kStepWriteCurrentLevel15 = 0x19818c, kStepTest9 = 0x1981ac, kStepWriteNextMovie6 = 0x198200, kStepWriteNextMovie7 = 0x198204, kStepWriteCurrentLevel16 = 0x198220, kStepWriteNextMovie8 = 0x198224, kStepWriteNextMovie9 = 0x198228, kQueueMovie = 0x19822c, kPick = 0x198294, kPickToPlayShellSFXSound = 0x1982dc, kPickReadShell2 = 0x198310, kPickStep = 0x198314, kPickReadShell3 = 0x198370, kPickReadCurrentCar = 0x1983d4, kPickToHierSetSwitch = 0x1983f0, kPickReadCurrentCar2 = 0x198438, kPickReadWhichDeathMatchmodeFocus = 0x198454, kPickWriteCarInfo = 0x198488, kPickWriteNextScreen = 0x198498, kPickWriteNextScreen2 = 0x1984a8, kPickToLoadingBarBackground = 0x1984c0, kPickToLoadingBarBackground2 = 0x1984d0, kPickWriteExitUi = 0x1984e0, kBack = 0x198500, kBackReadCurrentCar = 0x198590, kBackStep = 0x1985cc, kBackWriteNextScreen = 0x1985dc, kBackReadCurrentCar2 = 0x198600, kBackReadCurrentCar3 = 0x19861c, kBackWriteNextScreen2 = 0x198638, kBackReadCurrentCar4 = 0x198640, kBackWriteTransitioning = 0x19864c, kBackWriteCurrentLevel = 0x198664, kBackWriteFirstLSMovieHasPlayed = 0x19867c, kBackWriteCurrentLevel2 = 0x198680, kBackFinish = 0x198684, kDone = 0x198688
     };
+    uint32_t firstLevel = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t firstLevelMovie = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t lastLevelMovie = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -21291,6 +21366,7 @@ TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
         call.leave(t0, 0x4eb638u);
         call.leave(s0, 1);
         call.leave(s3, 0x46);
+        firstLevelMovie = call.reg(s3);
     }
     {
         const uint64_t shakeWord0Left = tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a0));
@@ -21309,7 +21385,9 @@ TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
         call.leave64(a1, shellSaved);
         call.leave(s1, 0x14);
         call.leave(s2, 0);
+        firstLevel = call.reg(s2);
         call.leave(s4, 0x5a);
+        lastLevelMovie = call.reg(s4);
     }
     if (wide(gameMode8) == 2ull)
     {
@@ -21349,18 +21427,23 @@ step2:
         call.leave(v1, fieldAt<&ShellInfo::gameMode>(call.reg(v0) + 0x235c));
         call.leave(v0, 3);
         call.leave(s2, 0);
+        firstLevel = call.reg(s2);
         if (call.reg64(v1) == 3ull)
         {
             call.leave(s2, 1);
+            firstLevel = call.reg(s2);
             call.leave(s3, 0x47);
+            firstLevelMovie = call.reg(s3);
         }
         else
         {
         step3:
             call.leave(s3, 0x46);
+            firstLevelMovie = call.reg(s3);
         }
     readFirstLSMovieHasPlayed:
         call.leave(s4, 0x54);
+        lastLevelMovie = call.reg(s4);
         goto readFirstLSMovieHasPlayed5;
     }
 readFirstLSMovieHasPlayed2:
@@ -21370,6 +21453,7 @@ readFirstLSMovieHasPlayed2:
         if (!c)
         {
             call.leave(s3, 0x46);
+            firstLevelMovie = call.reg(s3);
             goto readFirstLSMovieHasPlayed4;
         }
     }
@@ -21381,9 +21465,12 @@ readFirstLSMovieHasPlayed3:
     if (call.reg64(v0) == 0)
         goto introReadMovieIsPlaying;
     call.leave(s2, 7);
+    firstLevel = call.reg(s2);
     call.leave(s3, 0x4d);
+    firstLevelMovie = call.reg(s3);
 readFirstLSMovieHasPlayed4:
     call.leave(s4, 0x5a);
+    lastLevelMovie = call.reg(s4);
 readFirstLSMovieHasPlayed5:
     call.leave(v1, sdata->firstLSMovieHasPlayed);
 introReadMovieIsPlaying:
@@ -21764,7 +21851,7 @@ afterPlayLeftOrRightSound:
     {
         currentLevel19 = call.reg64(s2);
         const uint32_t shellHigh4 = call.reg(v1) + 0x18000u;
-        sdata->nextMovie = call.reg(s3);
+        sdata->nextMovie = firstLevelMovie;
         gameMode = fieldAt<&ShellInfo::gameMode>(shellHigh4 + 0x235c);
         sdata->currentLevel = static_cast<uint32_t>(currentLevel19);
         call.leave64(v0, 0x18000ull);
@@ -21949,7 +22036,7 @@ stepWriteNextMovie:
         const uint64_t shellHighOffset2 = call.reg64(v0) | 0x8000ull;
         currentLevel18 = call.reg64(s1);
         const uint32_t shellHigh5 = call.reg(v1) + static_cast<uint32_t>(shellHighOffset2);
-        sdata->nextMovie = call.reg(s4);
+        sdata->nextMovie = lastLevelMovie;
         gameMode2 = fieldAt<&ShellInfo::gameMode>(shellHigh5 + 0x235c);
         sdata->currentLevel = static_cast<uint32_t>(currentLevel18);
         call.leave64(v0, shellHighOffset2);
@@ -22202,7 +22289,7 @@ loopStepWriteNextMovie:
     call.move(a1, s2);
     if (call.reg64(v0) != 0)
     {
-        sdata->nextMovie = call.reg(s3);
+        sdata->nextMovie = firstLevelMovie;
     }
     else
     {
@@ -22254,7 +22341,7 @@ loopStepWriteNextMovie2:
     call.move(a1, s2);
     if (call.reg64(v0) != 0)
     {
-        sdata->nextMovie = call.reg(s3);
+        sdata->nextMovie = firstLevelMovie;
     }
     else
     {
@@ -22326,7 +22413,7 @@ loopStepWriteNextMovie3:
         }
         if (wide(isPastLast2) != 0)
         {
-            sdata->nextMovie = call.reg(s3);
+            sdata->nextMovie = firstLevelMovie;
         }
         else
         {
@@ -22526,7 +22613,7 @@ stepStep7:
             }
             if (wide(isBeforeFirst2) != 0)
             {
-                sdata->nextMovie = call.reg(s4);
+                sdata->nextMovie = lastLevelMovie;
             }
             else
             {
@@ -22597,7 +22684,7 @@ loopStepWriteNextMovie5:
         }
         if (wide(isBeforeFirst3) != 0)
         {
-            sdata->nextMovie = call.reg(s4);
+            sdata->nextMovie = lastLevelMovie;
         }
         else
         {
@@ -23117,7 +23204,7 @@ backWriteTransitioning:
 backWriteCurrentLevel:
     if (call.reg64(a0) != call.reg64(v0))
     {
-        sdata->currentLevel = call.reg(s2);
+        sdata->currentLevel = firstLevel;
         goto backFinish;
     }
     call.leave(v0, 0x77);
@@ -23127,7 +23214,7 @@ backWriteCurrentLevel:
 backWriteFirstLSMovieHasPlayed:
     sdata->firstLSMovieHasPlayed = 0;
 backWriteCurrentLevel2:
-    sdata->currentLevel = call.reg(s2);
+    sdata->currentLevel = firstLevel;
 backFinish:
     call.leave64(ra, as<UiLvlSelFrame>(call.sp())->savedRa);
 done:

@@ -100,6 +100,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     {
         kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1bd394
     };
+    uint32_t enlarge = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t fbPacket = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t motionBlurPacket = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -147,8 +149,10 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
             motionBlurPacket = fb0PacketAt;
             call.leave(v0, fb0PacketBase);
             call.leave(s0, enlargeShort);
+            enlarge = call.reg(s0);
             call.leave(s1, fb0PacketAt);
             call.leave(s2, fb1PacketAt);
+            fbPacket = call.reg(s2);
         }
     }
     if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
@@ -159,26 +163,26 @@ afterViewGetDef:
     {
         {
             const uint32_t offsetX = as<ViewportDef>(call.reg(v0))->offsetX;
-            const uint32_t negEnlarge = 0 - call.reg(s0);
+            const uint32_t negEnlarge = 0 - enlarge;
             const uint64_t savedRa = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa;
             const uint32_t offsetXFixed = offsetX << 4;
             const uint32_t offsetXCentred = offsetXFixed + 8;
-            const uint32_t uv0U = call.reg(s0) + offsetXCentred;
+            const uint32_t uv0U = enlarge + offsetXCentred;
             as<MotionBlurPacket>(motionBlurPacket)->uv0U = uv0U;
             const uint32_t offsetY = as<ViewportDef>(call.reg(v0))->offsetY;
             const uint32_t offsetYFixed = offsetY << 4;
             const uint32_t offsetYCentred = offsetYFixed + 8;
-            const uint32_t uv0V = call.reg(s0) + offsetYCentred;
+            const uint32_t uv0V = enlarge + offsetYCentred;
             as<MotionBlurPacket>(motionBlurPacket)->uv0V = uv0V;
             const uint32_t offsetX2 = as<ViewportDef>(call.reg(v0))->offsetX;
             const uint32_t offsetX2Fixed = offsetX2 << 4;
             const uint32_t offsetX2Centred = offsetX2Fixed + 8;
-            const uint32_t uv0U2 = call.reg(s0) + offsetX2Centred;
-            as<MotionBlurPacket>(call.reg(s2))->uv0U = uv0U2;
+            const uint32_t uv0U2 = enlarge + offsetX2Centred;
+            as<MotionBlurPacket>(fbPacket)->uv0U = uv0U2;
             const uint32_t offsetY2 = as<ViewportDef>(call.reg(v0))->offsetY;
             const uint32_t offsetY2Fixed = offsetY2 << 4;
-            const uint32_t uv0V2 = call.reg(s0) + offsetY2Fixed;
-            as<MotionBlurPacket>(call.reg(s2))->uv0V = uv0V2;
+            const uint32_t uv0V2 = enlarge + offsetY2Fixed;
+            as<MotionBlurPacket>(fbPacket)->uv0V = uv0V2;
             const uint64_t savedS0 = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0;
             const uint32_t width = as<ViewportDef>(call.reg(v0))->width;
             const uint32_t offsetX3 = as<ViewportDef>(call.reg(v0))->offsetX;
@@ -203,7 +207,7 @@ afterViewGetDef:
             const uint32_t width2PlusShift = negEnlarge + width2Fixed;
             const uint32_t offsetX4Centred = offsetX4Fixed + 8;
             const uint32_t uv1U = width2PlusShift + offsetX4Centred;
-            as<MotionBlurPacket>(call.reg(s2))->uv1U = uv1U;
+            as<MotionBlurPacket>(fbPacket)->uv1U = uv1U;
             const uint32_t offsetY4 = as<ViewportDef>(call.reg(v0))->offsetY;
             const uint32_t height2 = as<ViewportDef>(call.reg(v0))->height;
             const uint32_t offsetY4Fixed = offsetY4 << 4;
@@ -211,7 +215,7 @@ afterViewGetDef:
             const uint32_t offsetY4Centred = offsetY4Fixed + 8;
             const uint32_t heightPlusShift = negEnlarge + heightFixed;
             const uint32_t uv1V = heightPlusShift + offsetY4Centred;
-            as<MotionBlurPacket>(call.reg(s2))->uv1V = uv1V;
+            as<MotionBlurPacket>(fbPacket)->uv1V = uv1V;
             const uint64_t savedS2 = as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2;
             const uint64_t restoredS0 = savedS0;
             const uint64_t restoredS1 = savedS1;
@@ -222,8 +226,10 @@ afterViewGetDef:
             call.leave(a0, heightFixed);
             call.leave(a1, uv1V);
             call.leave64(s0, restoredS0);
+            enlarge = call.reg(s0);
             call.leave64(s1, restoredS1);
             call.leave64(s2, restoredS2);
+            fbPacket = call.reg(s2);
             call.leave64(ra, raValue);
         }
     }

@@ -228,6 +228,8 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     {
         kTransform1da298 = 0x1da298, kDpsub = 0x217fb0, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterTransform = 0x1d9cac, kAfterFptodp1 = 0x1d9e44, kAfterDpcmp1 = 0x1d9e54, kAfterDpsub1 = 0x1d9e64, kAfterDpsub2 = 0x1d9e7c, kAfterDptofp1 = 0x1d9e84, kAfterFptodp2 = 0x1d9eac, kAfterDpcmp2 = 0x1d9ebc, kAfterDpsub3 = 0x1d9ed0, kAfterDpsub4 = 0x1d9ee0, kAfterDptofp2 = 0x1d9ee8, kReadTexel = 0x1d9dc0, kBlendTexel = 0x1d9f10
     };
+    uint32_t colorOut = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t texelBase = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -297,7 +299,9 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         call.leave(s1, texWidth);
         call.leave64(s2, hierlightvolume2);
         call.leave64(s3, out2);
+        colorOut = call.reg(s3);
         call.leave(s4, texelsAt);
+        texelBase = call.reg(s4);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
@@ -414,7 +418,7 @@ readTexel:
         {
             {
                 const uint32_t texelOffset = call.reg(v0) << 2;
-                const uint32_t texelAt = texelOffset + call.reg(s4);
+                const uint32_t texelAt = texelOffset + texelBase;
                 const uint32_t texel = call.read<uint32_t>(texelAt);
                 call.write<uint32_t>(call.reg(a3), texel);
                 call.leave(v0, texelAt);
@@ -686,10 +690,10 @@ green:
         asInt8 = bozo::ps2f::toInt(f[4]);
         f[0] = asInt8;
         const uint32_t colorA = asInt8;
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorR = colorR;
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorG = colorG;
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorB = colorB;
-        as<HierCsPool>(call.reg(s3) - 0x8)->colorA = colorA;
+        as<HierCsPool>(colorOut - 0x8)->colorR = colorR;
+        as<HierCsPool>(colorOut - 0x8)->colorG = colorG;
+        as<HierCsPool>(colorOut - 0x8)->colorB = colorB;
+        as<HierCsPool>(colorOut - 0x8)->colorA = colorA;
         const uint64_t savedS3 = as<SetColorFrame>(call.sp())->savedS3;
         const uint64_t savedS2 = as<SetColorFrame>(call.sp())->savedS2;
         const uint64_t savedS1 = as<SetColorFrame>(call.sp())->savedS1;
@@ -705,7 +709,9 @@ green:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
+        colorOut = call.reg(s3);
         call.leave64(s4, savedS4);
+        texelBase = call.reg(s4);
         call.leave64(s5, savedS5);
         call.leave64(ra, savedRa);
     }

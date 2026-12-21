@@ -562,6 +562,8 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     {
         kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kAfterMathfRandf1 = 0x12df88, kAfterMathfRandf2 = 0x12df98, kAfterMathfRandf3 = 0x12dfa8, kAfterMathfSetFVector = 0x12dfbc, kAfterParticleCreateFx = 0x12dfd4, kNextPuff = 0x12df78
     };
+    uint32_t dustBounds = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t dustPage = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -605,7 +607,9 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     {
         {
             call.leave(s0, sym::dustMinMax_927.address);
+            dustBounds = call.reg(s0);
             call.leave(s3, 0x230000);
+            dustPage = call.reg(s3);
         }
         // type: s0 GameData 0x610
         // dustMinMax_927;
@@ -613,21 +617,21 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
         {
     nextPuff:
             // type: s0 GameData 0x610
-            f[12] = element<&GameData::dustMinMax_927>(call.reg(s3) + 0x5310);
-            f[13] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x4);
+            f[12] = element<&GameData::dustMinMax_927>(dustPage + 0x5310);
+            f[13] = element<&GameData::dustMinMax_927>(dustBounds + 0x4);
             call.leave(s1, call.reg(s1) + 1);
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
         afterMathfRandf1:
             // type: s0 GameData 0x610
-            f[12] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x8);
+            f[12] = element<&GameData::dustMinMax_927>(dustBounds + 0x8);
             f[21] = f[0];
-            f[13] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0xc);
+            f[13] = element<&GameData::dustMinMax_927>(dustBounds + 0xc);
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
         afterMathfRandf2:
             // type: s0 GameData 0x610
-            f[13] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x14);
+            f[13] = element<&GameData::dustMinMax_927>(dustBounds + 0x14);
             f[20] = f[0];
-            f[12] = element<&GameData::dustMinMax_927>(call.reg(s0) + 0x10);
+            f[12] = element<&GameData::dustMinMax_927>(dustBounds + 0x10);
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
         afterMathfRandf3:
             f[14] = f[0];
@@ -642,7 +646,8 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn(a2, 0)})) return;
         afterParticleCreateFx:
             call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
-            call.leave(s0, call.reg(s3) + 0x5310);
+            call.leave(s0, dustPage + 0x5310);
+            dustBounds = call.reg(s0);
             if (call.reg64(v1) == 0)
                 break;
             if (call.checkpoint(32, kNextPuff)) return;
@@ -690,6 +695,10 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     {
         kBlowDebris = 0x10de38, kBridgeDust = 0x12df20, kGetCarPos = 0x12ea00, kPopCar = 0x12ea18, kPlayDestructibleSound = 0x185f90, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationGetCurrentFrame = 0x1be048, kAnimationPause = 0x1be190, kHierSetSwitch = 0x1d4ff8, kParticleCreateFx = 0x1e6610, kAfterAnimationGetHandle1 = 0x12da80, kAfterAnimationGetHandle2 = 0x12da94, kAfterBridgeDust1 = 0x12dab4, kAfterBlowDebris = 0x12dae8, kAfterBridgeDust2 = 0x12db20, kAfterHierSetSwitch = 0x12db2c, kAfterAnimationStart1 = 0x12db38, kAfterPlayDestructibleSound = 0x12db50, kAfterAnimationGetCurrentFrame1 = 0x12db70, kAfterParticleCreateFx1 = 0x12dbb8, kAfterAnimationGetCurrentFrame2 = 0x12dbf0, kAfterAnimationGetCurrentFrame3 = 0x12dcfc, kAfterAnimationGetHandle3 = 0x12dd1c, kAfterAnimationPause = 0x12dd80, kAfterAnimationStart2 = 0x12dd8c, kAfterAnimationGetCurrentFrame4 = 0x12dd9c, kAfterGetCarPos1 = 0x12de04, kAfterParticleCreateFx2 = 0x12de20, kAfterPopCar1 = 0x12de44, kAfterGetCarPos2 = 0x12de74, kAfterParticleCreateFx3 = 0x12de90, kAfterPopCar2 = 0x12deb4, kNextChunk = 0x12db88, kNextTrainWindow = 0x12dbe8, kNextCar = 0x12ddd8, kNextTrain = 0x12dce8
     };
+    uint32_t puffFrameCursor = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t trainPuffFrameCursor = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t popFrameTable = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t carWordOffset = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t train = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1084,16 +1093,20 @@ afterAnimationGetCurrentFrame4:
         call.leave(a1, carTableOffset);
         call.leave(s0, 0);
         call.leave(s4, puffFramesAt);
+        puffFrameCursor = call.reg(s4);
         call.leave(s5, trainPuffFramesAt);
+        trainPuffFrameCursor = call.reg(s5);
         call.leave(s7, popFramesAt);
+        popFrameTable = call.reg(s7);
         call.leave(fp, 0);
+        carWordOffset = call.reg(fp);
     }
 nextCar:
     call.leave(a2, as<FreewayUpdateTrainWreckFrame>(call.sp())->carTableOffset);
     if (call.reg64(s2) == 0)
     {
         {
-            const uint32_t f0Value = call.read<uint32_t>(call.reg(s4));
+            const uint32_t f0Value = call.read<uint32_t>(puffFrameCursor);
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value);
             bozo::fcompare(ctx, bozo::ps2f::eq(asFloat4, f[20]));
             f[0] = asFloat4;
@@ -1112,7 +1125,7 @@ nextCar:
             }
         }
     afterParticleCreateFx2:
-        call.leave(v0, call.reg(s7) + call.reg(fp));
+        call.leave(v0, popFrameTable + carWordOffset);
         {
             const uint32_t f0Value2 = call.read<uint32_t>(call.reg(v0));
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f0Value2);
@@ -1128,12 +1141,12 @@ nextCar:
         goto carDone;
     }
     {
-        const uint32_t f0Value3 = call.read<uint32_t>(call.reg(s5));
+        const uint32_t f0Value3 = call.read<uint32_t>(trainPuffFrameCursor);
         const uint32_t asFloat6 = bozo::ps2f::fromInt(f0Value3);
         bozo::fcompare(ctx, bozo::ps2f::eq(asFloat6, f[20]));
         f[0] = asFloat6;
     }
-    call.leave(s1, call.reg(fp) + call.reg(a2));
+    call.leave(s1, carWordOffset + call.reg(a2));
     if (bozo::fcond(ctx))
     {
         if (call.callGuest(8, kGetCarPos, kAfterGetCarPos2, {argIn(a0, self + 0x1e0), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
@@ -1147,7 +1160,7 @@ nextCar:
         }
     }
 afterParticleCreateFx3:
-    call.leave(v0, call.reg(s7) + call.reg(s1));
+    call.leave(v0, popFrameTable + call.reg(s1));
     {
         const uint32_t f0Value4 = call.read<uint32_t>(call.reg(v0));
         const uint32_t asFloat7 = bozo::ps2f::fromInt(f0Value4);
@@ -1162,10 +1175,13 @@ afterParticleCreateFx3:
 afterPopCar2:
     call.leave(s0, call.reg(s0) + 1);
 carDone:
-    call.leave(s4, call.reg(s4) + 4);
-    call.leave(s5, call.reg(s5) + 4);
+    call.leave(s4, puffFrameCursor + 4);
+    puffFrameCursor = call.reg(s4);
+    call.leave(s5, trainPuffFrameCursor + 4);
+    trainPuffFrameCursor = call.reg(s5);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
-    call.leave(fp, call.reg(fp) + 4);
+    call.leave(fp, carWordOffset + 4);
+    carWordOffset = call.reg(fp);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextCar)) return;
@@ -1207,10 +1223,14 @@ done:
         train = call.reg(s2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
+        puffFrameCursor = call.reg(s4);
         call.leave64(s5, savedS5);
+        trainPuffFrameCursor = call.reg(s5);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
+        popFrameTable = call.reg(s7);
         call.leave64(fp, savedFp);
+        carWordOffset = call.reg(fp);
     }
     call.leave(sp, call.sp() + 0x130);
     return;

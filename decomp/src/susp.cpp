@@ -751,6 +751,7 @@ TMB_ROUTINE(0x187b68, "suspCheckLanding__7Vehicle", calls, none)
     {
         kVehicleSlowDown = 0x1ae268, kSinf = 0x213aa0, kSine = 0x187c18, kSlowed = 0x187c2c, kTire = 0x187bb0
     };
+    uint32_t tireCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -782,19 +783,20 @@ TMB_ROUTINE(0x187b68, "suspCheckLanding__7Vehicle", calls, none)
         call.leave(at, 0x44160000);
         call.leave(v0, contactMode);
         call.leave(s0, firstTire);
+        tireCursor = call.reg(s0);
         call.leave64(s1, vehicle);
         vehicleSaved = call.reg(s1);
         call.leave(s2, 3);
     }
 tire:
-    lastFallTime = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].lastFallTime;
+    lastFallTime = as<Vehicle>(tireCursor - 0x1a90)->tires[0].lastFallTime;
     f[1] = lastFallTime;
-    fallTime = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime;
+    fallTime = as<Vehicle>(tireCursor - 0x1a90)->tires[0].fallTime;
     f[0] = fallTime;
     bozo::fcompare(ctx, bozo::ps2f::lt(fallTime, lastFallTime));
     if (!bozo::fcond(ctx))
     {
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].lastFallTime = fallTime;
+        as<Vehicle>(tireCursor - 0x1a90)->tires[0].lastFallTime = fallTime;
         goto nextTire;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[1]));
@@ -836,13 +838,14 @@ slowDown:
     }
     if (call.callGuest(8, kVehicleSlowDown, kSlowed, {argIn64(a0, call.reg64(s1))})) return;
 slowed:
-    fallTime2 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime;
+    fallTime2 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].fallTime;
     f[0] = fallTime2;
     call.leave(v0, as<Vehicle>(vehicleSaved)->contactMode);
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].lastFallTime = fallTime2;
+    as<Vehicle>(tireCursor - 0x1a90)->tires[0].lastFallTime = fallTime2;
 nextTire:
     call.leave(s2, call.reg(s2) - 0x1);
-    call.leave(s0, call.reg(s0) + 0xf0);
+    call.leave(s0, tireCursor + 0xf0);
+    tireCursor = call.reg(s0);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {
         if (call.checkpoint(32, kTire)) return;
@@ -1054,6 +1057,8 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
     {
         kSuspCreateSuspensionMat = 0x188738, kSuspCheckRandomBump = 0x188a50, kBoundFAngle = 0x1bffc8, kMulTransVec = 0x1da298, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyIn = 0x1ee1c8, kSinf = 0x213aa0, kTravelEased = 0x187ed8, kBounceEased = 0x187f00, kBumpChecked = 0x187f44, kBumpSine = 0x187f68, kPhaseBounded = 0x187fb8, kMatrixMade = 0x188064, kBodyMatrix = 0x1880a0, kPointTurned = 0x1880e0, kTire = 0x187e00, kNodeTire = 0x1880a8
     };
+    uint32_t tireCursor = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t tireIndex = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t tireDat = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1099,11 +1104,12 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
         call.leave64(s1, vehicleArg);
         self = call.reg(s1);
         call.leave(s3, 0);
+        tireIndex = call.reg(s3);
         call.leave(s4, suspMatrix);
         call.leave(s5, turnedPointAt);
     }
 tire:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, tireIndex, call.reg(v0)));
     {
         const uint32_t tiresOffset = call.reg(v0) + 0x1a90;
         const uint32_t vehicle = self + tiresOffset;
@@ -1119,7 +1125,8 @@ tire:
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave(s3, call.reg(s3) + 1);
+        call.leave(s3, tireIndex + 1);
+        tireIndex = call.reg(s3);
         goto loopTest;
     }
     {
@@ -1138,7 +1145,8 @@ tire:
     bozo::fcompare(ctx, bozo::ps2f::eq(suspTravel2, 0u));
     if (bozo::fcond(ctx))
     {
-        call.leave(s3, call.reg(s3) + 1);
+        call.leave(s3, tireIndex + 1);
+        tireIndex = call.reg(s3);
         goto loopTest;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -1162,7 +1170,8 @@ creepClamp:
         as<Vehicle>(tireDat - 0x1a90)->tires[0].suspTravel = f[1];
         goto nextTire;
     }
-    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s3, tireIndex + 1);
+    tireIndex = call.reg(s3);
     goto loopTest;
 checkGrounded:
     if (call.reg64(v0) == 0)
@@ -1312,11 +1321,13 @@ bumpSine:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s3, call.reg(s3) + 1);
+        call.leave(s3, tireIndex + 1);
+        tireIndex = call.reg(s3);
         goto loopTest;
     }
     goto storeBounce;
-    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s3, tireIndex + 1);
+    tireIndex = call.reg(s3);
 storeBounce:
     as<TireDat>(tireDat)->bounce = f[0];
     goto nextTire;
@@ -1324,7 +1335,8 @@ halveBounce:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[20]));
     if (bozo::fcond(ctx))
     {
-        call.leave(s3, call.reg(s3) + 1);
+        call.leave(s3, tireIndex + 1);
+        tireIndex = call.reg(s3);
         goto loopTest;
     }
     call.leave(at, 0x3f000000); // 0.5f
@@ -1341,7 +1353,8 @@ halveBounce:
         as<Vehicle>(tireDat - 0x1a90)->tires[0].bounce = f[20];
     }
 nextTire:
-    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s3, tireIndex + 1);
+    tireIndex = call.reg(s3);
 loopTest:
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 4);
     {
@@ -1375,16 +1388,18 @@ matrixMade:
     call.move(a1, sp);
     as<VehicleSuspCheckTireHeightFrame>(call.sp())->bodyPitch = bodyPitch;
     call.leave(s2, self + 0x1a90);
+    tireCursor = call.reg(s2);
     bodyRoll2 = bozo::fsub(ctx, bodyRoll, product7);
     f[0] = bodyRoll2;
     call.leave(s3, 3);
+    tireIndex = call.reg(s3);
     as<VehicleSuspCheckTireHeightFrame>(call.sp())->bodyRoll = bodyRoll2;
     if (call.callGuest(8, kMathfRotMatrixRPH, kBodyMatrix)) return;
 bodyMatrix:
     call.leave(a0, as<Vehicle>(self)->contactMode);
 nodeTire:
     {
-        tireNode2 = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].node;
+        tireNode2 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].node;
         const uint32_t tirePointAt = tireNode2 + 0x10;
         call.leave(v0, tirePointAt);
         call.leave(v1, tireNode2);
@@ -1402,7 +1417,7 @@ nodeTire:
         f[0] = as<Vehicle>(tireDat - 0x1ab0)->tires[0].nodeBaseZ;
         goto storeNode;
     }
-    inAir = as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].inAir;
+    inAir = as<Vehicle>(tireCursor - 0x1a90)->tires[0].inAir;
     call.leave(v0, inAir);
     if (wide(inAir) != 0)
     {
@@ -1455,8 +1470,10 @@ storeNode:
 nextNodeTire:
     call.leave(s0, tireDat + 0xf0);
     tireDat = call.reg(s0);
-    call.leave(s3, call.reg(s3) - 0x1);
-    call.leave(s2, call.reg(s2) + 0xf0);
+    call.leave(s3, tireIndex - 0x1);
+    tireIndex = call.reg(s3);
+    call.leave(s2, tireCursor + 0xf0);
+    tireCursor = call.reg(s2);
     if (static_cast<int64_t>(call.reg64(s3)) >= 0)
     {
         if (call.checkpoint(32, kNodeTire)) return;

@@ -1516,13 +1516,14 @@ TMB_ROUTINE(0x1adf68, "tankerTakeHit__7Vehiclei", calls, none)
     };
     constexpr uint32_t kSlow = 0x3a83126f /* 0.001f */, kDrop = 0xc1063958 /* -8.389f */, kRangeMode4 = 0x43d48000 /* 425f */, kRange = 0x43e10000,
                        kFifty = 0x42480000, kTimer = 0x8ca0, kHit = 0x29a;
+    uint32_t gameOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
         f[20] = as<VehicleTankerTakeHitFrame>(call.sp())->savedF20;
         call.close64(0x70, {{ra, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
     };
-    const auto target = [&] { return sdata->game + call.reg(s2); };
+    const auto target = [&] { return sdata->game + gameOffset; };
     switch (call.from)
     {
     case 0:
@@ -1560,10 +1561,12 @@ TMB_ROUTINE(0x1adf68, "tankerTakeHit__7Vehiclei", calls, none)
             return finish();
         call.leave(v0, call.read<uint32_t>(game + 0x150568));
         call.leave(s2, 0x1a0000);
+        gameOffset = call.reg(s2);
         if (call.reg64(v0) == 0)
             return finish();
         call.leave(v0, 4);
         call.leave(s2, 0x1a8000);
+        gameOffset = call.reg(s2);
         draa_vehicleFloat(call, 20, kRange);
         call.leave(v1, game + 0x1a8000);
         call.leave(a0, call.read<uint32_t>(game + 0x1ae650));
@@ -1669,6 +1672,8 @@ TMB_ROUTINE(0x1a8748, "vehicleUpdateAfterNewPos__7Vehicle", calls, none)
         kBlip = 0x1a8818, kMarkedLate = 0x1a8848
     };
     constexpr uint32_t kOne = 0x3f800000, kMidget = 3, kHudSize = 0xa00;
+    uint32_t hudCursor = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t gameUpper = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     const auto restore = [&] {
@@ -1751,7 +1756,9 @@ launcher:
         }
         call.leave(v0, 0x1abe50);
         call.move(s3, v1);
+        gameUpper = call.reg(s3);
         call.leave(s1, game + 0x1abe50);
+        hudCursor = call.reg(s1);
     }
 hud:
     draa_vehicleFloat(call, 12, kOne);
@@ -1764,11 +1771,12 @@ hud:
         return;
 blip:
     {
-        const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(call.reg(s3) + 0x4b0);
+        const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameUpper + 0x4b0);
         moreViews = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(wide(viewCount2));
-        const uint32_t nextHud = call.reg(s1) + kHudSize;
+        const uint32_t nextHud = hudCursor + kHudSize;
         call.leave(v0, moreViews);
         call.leave(s1, nextHud);
+        hudCursor = call.reg(s1);
     }
     if (wide(moreViews) != 0)
     {
@@ -2006,6 +2014,9 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
         kKilled = 0x1af438, kSwitched = 0x1af460
     };
     constexpr uint32_t kMinSpeed = 0x3e083127 /* 0.133f */, kOne = 0x3f800000, kTurboFx = 0x27, kNone = 0xffffffff;
+    uint32_t switchSlot = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t slotOffset = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t turboIndex = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t switchSlotsSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t kNoneSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2050,6 +2061,7 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
             call.leave(s2, fxIds);
             id = call.reg(s2);
             call.leave(s3, switchSlots);
+            switchSlot = call.reg(s3);
             call.leave(s4, turboOffsets);
             offset = call.reg(s4);
             call.leave(s5, turboMatrices);
@@ -2057,7 +2069,9 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
             call.leave(s6, switchSlots);
             switchSlotsSaved = call.reg(s6);
             call.leave(s7, 0);
+            slotOffset = call.reg(s7);
             call.leave(fp, 0);
+            turboIndex = call.reg(fp);
         }
     }
 turbo:
@@ -2085,14 +2099,14 @@ turbo:
             call.leave(a0, turboFx);
             call.leave(s1, kNone);
             kNoneSaved = call.reg(s1);
-            call.leave(v0, switchSlotsSaved + call.reg(s7));
+            call.leave(v0, switchSlotsSaved + slotOffset);
             if (wide(turboFx) == call.reg64(s1))
                 goto switchOff;
             if (call.callGuest(8, kKillFx, kKilled))
                 return;
             goto killed;
         }
-        turboSwitch = element<&Vehicle::turboSwitch>(call.reg(s3));
+        turboSwitch = element<&Vehicle::turboSwitch>(switchSlot);
         call.leave(a0, turboSwitch);
         call.leave(v0, kNone);
         if (wide(turboSwitch) == 0)
@@ -2111,7 +2125,7 @@ turbo:
     }
 created:
     element<&Vehicle::turboFx>(id) = call.reg(v0);
-    call.leave(a0, element<&Vehicle::turboSwitch>(call.reg(s3)));
+    call.leave(a0, element<&Vehicle::turboSwitch>(switchSlot));
 switchOn:
     if (call.reg64(a0) == 0)
     {
@@ -2129,7 +2143,7 @@ switchOn:
     goto setSwitch;
 killed:
     element<&Vehicle::turboFx>(id) = kNoneSaved;
-    call.leave(v0, switchSlotsSaved + call.reg(s7));
+    call.leave(v0, switchSlotsSaved + slotOffset);
 switchOff:
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(a0) == 0)
@@ -2149,23 +2163,26 @@ switched:
     call.leave(v1, as<Vehicle>(self)->padDriveByte3);
 next:
     {
-        const uint32_t nextTurbo = call.reg(fp) + 1;
+        const uint32_t nextTurbo = turboIndex + 1;
         const uint32_t nextFxId = id + 4;
-        const uint32_t nextSlotOffset = call.reg(s7) + 4;
+        const uint32_t nextSlotOffset = slotOffset + 4;
         const uint32_t matrixPlus64 = matrix + 0x40;
         const uint32_t offsetPlus16 = offset + 0x10;
         moreTurbos = static_cast<int64_t>(wide(nextTurbo)) < 2;
-        const uint32_t nextSwitchSlot = call.reg(s3) + 4;
+        const uint32_t nextSwitchSlot = switchSlot + 4;
         call.leave(v0, moreTurbos);
         call.leave(s2, nextFxId);
         id = call.reg(s2);
         call.leave(s3, nextSwitchSlot);
+        switchSlot = call.reg(s3);
         call.leave(s4, offsetPlus16);
         offset = call.reg(s4);
         call.leave(s5, matrixPlus64);
         matrix = call.reg(s5);
         call.leave(s7, nextSlotOffset);
+        slotOffset = call.reg(s7);
         call.leave(fp, nextTurbo);
+        turboIndex = call.reg(fp);
     }
     if (wide(moreTurbos) != 0)
     {
@@ -2730,6 +2747,7 @@ TMB_ROUTINE(0x1ae2f0, "vehicleBlowUpCar__7Vehicle", calls, none)
         kMessaged = 0x1ae448
     };
     constexpr uint32_t kNone = 0xffffffff, kAi = 2, kTanker = 0x100, kGameHigh = 0x1b0000;
+    uint32_t switchSlot = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t kNoneSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     const auto field = [&](uint32_t offset) { return self + offset; };
@@ -2809,6 +2827,7 @@ driverStopped:
         as<HierCsPool>(call.reg(v0))->drawMe = 0;
     }
     call.leave(s2, field(0x203c));
+    switchSlot = call.reg(s2);
     // type: s2 Vehicle 0x203c
     call.leave(s0, field(0x2cf0));
     // type: s0 Vehicle 0x2cf0
@@ -2823,7 +2842,7 @@ effect:
     fxKilled:
         element<&Vehicle::turboFx>(call.reg(s0)) = kNoneSaved;
     }
-    turboSwitch = element<&Vehicle::turboSwitch>(call.reg(s2));
+    turboSwitch = element<&Vehicle::turboSwitch>(switchSlot);
     call.leave(a0, turboSwitch);
     if (wide(turboSwitch) != 0)
     {
@@ -2836,7 +2855,8 @@ effect:
         }
     }
 switched:
-    call.leave(s2, call.reg(s2) + 4);
+    call.leave(s2, switchSlot + 4);
+    switchSlot = call.reg(s2);
     call.leave(s3, call.reg(s3) - 1);
     call.leave(s0, call.reg(s0) + 4);
     if (static_cast<int64_t>(call.reg64(s3)) >= 0)
@@ -2949,6 +2969,7 @@ TMB_ROUTINE(0x1aee40, "vehicleResetStrength__7Vehicle", calls, none)
     {
         kFodderLeftTurnSignal = 0x12b678, kFodderRightTurnSignal = 0x12b710, kTerminateFlameSound = 0x17a070, kHierSetSwitch = 0x1d4ff8, kParticleKillFx = 0x1e70b0, kFirstOff = 0x1aee84, kSecondOff = 0x1aee98, kThirdOff = 0x1aeeac, kLeftSignalOff = 0x1aeec0, kLeftOff = 0x1aeecc, kRightSignalOff = 0x1aeee0, kRightOff = 0x1aeeec, kModePartOne = 0x1aef40, kModePartTwo = 0x1aef54, kModePartThree = 0x1aef64, kModePartFour = 0x1aef74, kPartOne = 0x1aef8c, kPartTwo = 0x1aefa4, kPartThree = 0x1aefb4, kPartFour = 0x1aefc4, kFxKilled = 0x1aefe0
     };
+    uint32_t shieldStrength = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -3098,13 +3119,14 @@ rightOff:
                 call.leave(a0, minionShieldSwitch2);
                 call.leave(a1, 0);
                 call.leave(s0, 0x4b);
+                shieldStrength = call.reg(s0);
             }
             if (call.callGuest(8, kHierSetSwitch, kModePartTwo)) return;
         modePartTwo:
-            as<Vehicle>(vehicleSaved)->minionShieldStrength[2] = call.reg(s0);
+            as<Vehicle>(vehicleSaved)->minionShieldStrength[2] = shieldStrength;
             if (call.callGuest(8, kHierSetSwitch, kModePartThree, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[2])})) return;
         modePartThree:
-            as<Vehicle>(vehicleSaved)->minionShieldStrength[3] = call.reg(s0);
+            as<Vehicle>(vehicleSaved)->minionShieldStrength[3] = shieldStrength;
             if (call.callGuest(8, kHierSetSwitch, kModePartFour, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[3])})) return;
         modePartFour:
             call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(vehicleSaved)->onFire))));
@@ -3121,13 +3143,14 @@ rightOff:
             call.leave(a0, minionShieldSwitch3);
             call.leave(a1, 0);
             call.leave(s0, 0x19);
+            shieldStrength = call.reg(s0);
         }
         if (call.callGuest(8, kHierSetSwitch, kPartTwo)) return;
     partTwo:
-        as<Vehicle>(vehicleSaved)->minionShieldStrength[2] = call.reg(s0);
+        as<Vehicle>(vehicleSaved)->minionShieldStrength[2] = shieldStrength;
         if (call.callGuest(8, kHierSetSwitch, kPartThree, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[2])})) return;
     partThree:
-        as<Vehicle>(vehicleSaved)->minionShieldStrength[3] = call.reg(s0);
+        as<Vehicle>(vehicleSaved)->minionShieldStrength[3] = shieldStrength;
         if (call.callGuest(8, kHierSetSwitch, kPartFour, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[3])})) return;
     partFour:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(vehicleSaved)->onFire))));
@@ -4327,6 +4350,7 @@ TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls,
     {
         kCollisSlideVehicle = 0x11a260, kTireInitJump = 0x18ad58, kTransform = 0x1da1e8, kMathfNormalize = 0x1da778, kMathfMatrixFromNormal = 0x1dbef0, kTransformed = 0x1af120, kMatrixMade = 0x1af134, kTransformedByNormal = 0x1af148, kNormalized = 0x1af16c, kJumped = 0x1af258, kDirNormalized = 0x1af2d4, kSlid = 0x1af2f0, kTire = 0x1af1a0
     };
+    uint32_t tireCursor = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -4432,9 +4456,10 @@ normalized:
     call.leave(s5, static_cast<int64_t>(call.reg64(s4)) < 51);
     call.leave(fp, 1);
     call.leave(s1, self + 0x1a90);
+    tireCursor = call.reg(s1);
     call.leave(s7, 2);
 tire:
-    inAir = as<Tire>(call.reg(s1))->inAir;
+    inAir = as<Tire>(tireCursor)->inAir;
     call.leave(v0, inAir);
     if (wide(inAir) != 0)
     {
@@ -4504,7 +4529,7 @@ addZ:
     }
     else
     {
-        fallDrop = as<Tire>(call.reg(s1))->fallDrop;
+        fallDrop = as<Tire>(tireCursor)->fallDrop;
         f[0] = fallDrop;
         bozo::fcompare(ctx, bozo::ps2f::le(fallDrop, f[21]));
         call.move(a0, s3);
@@ -4517,7 +4542,8 @@ addZ:
     }
 nextTire:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
-    call.leave(s1, call.reg(s1) + 0xf0);
+    call.leave(s1, tireCursor + 0xf0);
+    tireCursor = call.reg(s1);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kTire)) return;
@@ -6218,6 +6244,7 @@ TMB_ROUTINE(0x1a90b8, "vehicleUpdateFrozenPlayer__7Vehicle", calls, none)
     {
         kPlayIceChopSound = 0x16ceb0, kVehicleInitJump = 0x1abd80, kInputGetInput = 0x1d8770, kViewToggleSplitScreen = 0x1fe348, kClear = 0x21d0b8, kArmedButton1 = 0x1a90e8, kArmedButton2 = 0x1a9100, kArmedButton3 = 0x1a9118, kArmedButton4 = 0x1a9130, kArmedButton5 = 0x1a9148, kArmedButton6 = 0x1a9160, kArmedButton7 = 0x1a9178, kArmedButton8 = 0x1a9190, kArmedButton9 = 0x1a91a8, kArmedButton10 = 0x1a91c0, kArmedButton11 = 0x1a91d8, kArmedButton12 = 0x1a91f0, kJumped = 0x1a9208, kChopSounded = 0x1a9228, kHeldButton1 = 0x1a923c, kHeldButton2 = 0x1a9254, kHeldButton3 = 0x1a926c, kHeldButton4 = 0x1a9284, kHeldButton5 = 0x1a929c, kHeldButton6 = 0x1a92b4, kHeldButton7 = 0x1a92cc, kHeldButton8 = 0x1a92e4, kHeldButton9 = 0x1a92fc, kHeldButton10 = 0x1a9314, kHeldButton11 = 0x1a932c, kHeldButton12 = 0x1a9344, kCleared = 0x1a936c, kRead400 = 0x1a938c, kRead800 = 0x1a93a0, kRead1000 = 0x1a93cc, kToggled = 0x1a93f0
     };
+    uint32_t keptPadByte1 = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t padButtonsByte2 = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
@@ -6455,6 +6482,7 @@ armedButton1:
         if (call.reg64(v0) == 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         as<Vehicle>(vehicleSaved)->iceChopArmed = 0;
@@ -6476,6 +6504,7 @@ jumped:
     }
 chopSounded:
     call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+    keptPadByte1 = call.reg(s1);
     goto clearInputs;
 notArmed:
     {
@@ -6489,6 +6518,7 @@ heldButton1:
     if (call.reg64(v0) != 0)
     {
         call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+        keptPadByte1 = call.reg(s1);
     }
     else
     {
@@ -6503,6 +6533,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6516,6 +6547,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6529,6 +6561,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6542,6 +6575,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6555,6 +6589,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6568,6 +6603,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6581,6 +6617,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6594,6 +6631,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6607,6 +6645,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6620,6 +6659,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6633,6 +6673,7 @@ heldButton1:
         if (call.reg64(v0) != 0)
         {
             call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
             goto clearInputs;
         }
         {
@@ -6640,6 +6681,7 @@ heldButton1:
             const uint32_t padButtonsByte1 = as<Vehicle>(vehicleSaved)->padButtonsByte1;
             call.leave(v0, 1);
             call.leave(s1, padButtonsByte1);
+            keptPadByte1 = call.reg(s1);
         }
     }
 clearInputs:
@@ -6650,9 +6692,9 @@ clearInputs:
     if (call.callGuest(8, kClear, kCleared, {argIn(a1, 0), argIn(a2, 0x12)})) return;
 cleared:
     {
-        as<Vehicle>(vehicleSaved)->prevMask400 = call.reg(s1);
+        as<Vehicle>(vehicleSaved)->prevMask400 = keptPadByte1;
         as<Vehicle>(vehicleSaved)->prevMask800 = padButtonsByte2;
-        as<Vehicle>(vehicleSaved)->padButtonsByte1 = call.reg(s1);
+        as<Vehicle>(vehicleSaved)->padButtonsByte1 = keptPadByte1;
         as<Vehicle>(vehicleSaved)->padButtonsByte2 = padButtonsByte2;
         const uint32_t combo25 = as<Vehicle>(vehicleSaved)->controller;
         // type: combo25 Combo
@@ -9882,6 +9924,7 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
     {
         kAiSetAggressiveness = 0x1010b8, kAddMessage = 0x112358, kForceFieldSetState = 0x12d030, kForceFieldTakeHit = 0x12d038, kPlayMinionShieldDamagedSound = 0x16cf10, kPlayShieldImpactSound = 0x16d200, kFigureOutForceField = 0x1b04d8, kHierSetSwitch = 0x1d4ff8, kTransformVector = 0x1da298, kMathfAddVector = 0x1daef0, kMathfManhatDist = 0x1dbb28, kParticleCreateFx = 0x1e6610, kFieldReset = 0x1ada68, kFieldHit = 0x1ada70, kShield1Turned = 0x1ada84, kShield1Placed = 0x1ada98, kShield1Measured = 0x1adaa4, kShield1Switched = 0x1adaf0, kShield1FieldRedone = 0x1adb00, kShield1Fx1 = 0x1adb18, kShield1Fx2 = 0x1adb30, kShield1DownMessage = 0x1adb48, kShield1Sound = 0x1adb50, kShield1Done = 0x1adb70, kShield2Turned = 0x1adb8c, kShield2TurnedAgain = 0x1adba0, kShield2Placed = 0x1adbb4, kShield2Measured = 0x1adbc0, kShield2Switched = 0x1adc0c, kShield2FieldRedone = 0x1adc1c, kShield2Fx1 = 0x1adc34, kShield2Fx2 = 0x1adc4c, kShield2DownMessage = 0x1adc64, kShield2Sound = 0x1adc6c, kShield2Done = 0x1adc8c, kShield3Turned = 0x1adca8, kShield3TurnedAgain = 0x1adcbc, kShield3Placed = 0x1adcd0, kShield3Measured = 0x1adcdc, kShield3Switched = 0x1add28, kShield3FieldRedone = 0x1add38, kShield3Fx1 = 0x1add50, kShield3Fx2 = 0x1add68, kShield3DownMessage = 0x1add80, kShield3Sound = 0x1add88, kShield3Done = 0x1adda8, kShield4Turned = 0x1addc4, kShield4TurnedAgain = 0x1addd8, kShield4Placed = 0x1addec, kShield4Measured = 0x1addf8, kShield4Switched = 0x1ade40, kShield4FieldRedone = 0x1ade50, kShield4Fx1 = 0x1ade68, kShield4Fx2 = 0x1ade80, kShield4DownMessage = 0x1ade98, kShield4Sound = 0x1adea0, kShield4Done = 0x1adec0, kImpactSound = 0x1adf08, kAggressive = 0x1adf18, kAllDownMessage = 0x1adf34
     };
+    uint32_t hitDamage = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t takeHitDat = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -10044,6 +10087,7 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
             self = call.reg(s1);
             call.leave(s2, takeHitDatAt);
             call.leave64(s3, damageSaved);
+            hitDamage = call.reg(s3);
             call.leave(s4, 0);
             call.leave(s5, 0);
         }
@@ -10088,7 +10132,7 @@ shield1Measured:
         minionShieldStrength = as<Vehicle>(self)->minionShieldStrength[0];
         {
             const bool c = static_cast<int64_t>(wide(minionShieldStrength)) <= 0;
-            call.leave(v0, minionShieldStrength - call.reg(s3));
+            call.leave(v0, minionShieldStrength - hitDamage);
             if (c)
                 goto shield1Done;
         }
@@ -10173,7 +10217,7 @@ shield2Measured:
         minionShieldStrength2 = as<Vehicle>(self)->minionShieldStrength[1];
         {
             const bool c = static_cast<int64_t>(wide(minionShieldStrength2)) <= 0;
-            call.leave(v0, minionShieldStrength2 - call.reg(s3));
+            call.leave(v0, minionShieldStrength2 - hitDamage);
             if (c)
                 goto shield2Done;
         }
@@ -10258,7 +10302,7 @@ shield3Measured:
         minionShieldStrength3 = as<Vehicle>(self)->minionShieldStrength[2];
         {
             const bool c = static_cast<int64_t>(wide(minionShieldStrength3)) <= 0;
-            call.leave(v0, minionShieldStrength3 - call.reg(s3));
+            call.leave(v0, minionShieldStrength3 - hitDamage);
             if (c)
                 goto shield3Done;
         }
@@ -10346,7 +10390,7 @@ shield4Measured:
     minionShieldStrength4 = as<Vehicle>(self)->minionShieldStrength[3];
     {
         const bool c = static_cast<int64_t>(wide(minionShieldStrength4)) <= 0;
-        call.leave(v0, minionShieldStrength4 - call.reg(s3));
+        call.leave(v0, minionShieldStrength4 - hitDamage);
         if (c)
             goto shield4Done;
     }
@@ -10457,6 +10501,7 @@ restore:
         self = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
+        hitDamage = call.reg(s3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
     }
@@ -12206,6 +12251,7 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
     {
         kAddMessage = 0x112358, kTakeHit = 0x125430, kIsInteractiveAVehicle = 0x133e00, kShadow2ndOnOff = 0x15e598, kPlayShieldImpactSound = 0x16d200, kMinionTakeHit = 0x1ad9a0, kTankerTakeHit = 0x1adf68, kVehicleBlowUpCar = 0x1ae2f0, kVehicleReactToWeaponDamage = 0x1af088, kHierSetCsDrawMe = 0x1d4f28, kInputSetActuator = 0x1d80b8, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kCeilf = 0x2137d8, kPrint = 0x21d1c8, kUnusedPrinted = 0x1ad258, kShielded = 0x1ad290, kAttackerChecked = 0x1ad2a0, kMinionHit = 0x1ad350, kReacted50 = 0x1ad450, kReacted = 0x1ad484, kRumbleOn = 0x1ad4b8, kRumbleSet = 0x1ad4f4, kAttackerFound = 0x1ad59c, kClampPrinted = 0x1ad694, kDoubleClampPrinted = 0x1ad6fc, kHealthRounded = 0x1ad738, kOtherHit = 0x1ad75c, kBlownUp = 0x1ad780, kFx1Killed = 0x1ad7a8, kFx2Killed = 0x1ad7b0, kScored = 0x1ad848, kHidden = 0x1ad878, kShadowOff = 0x1ad884, kHitRecorded = 0x1ad93c, kTankerHit = 0x1ad974, kReact50 = 0x1ad43c
     };
+    uint32_t appliedDamage = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t forceField = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t clamp = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t attackingVehicle = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -12276,6 +12322,7 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
         call.leave64(s3, vehicle);
         vehicleSaved = call.reg(s3);
         call.leave64(s4, damage);
+        appliedDamage = call.reg(s4);
         call.leave64(s6, pos);
         call.leave64(s7, attacker);
     }
@@ -12304,6 +12351,7 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
     {
         call.leave(v0, call.read<uint32_t>(takeHitDatAt + 8));
         call.leave(s4, 0);
+        appliedDamage = call.reg(s4);
         if (call.reg64(v0) != shieldUp)
             goto shielded;
         if (call.callGuest(8, kPlayShieldImpactSound, kShielded, {argIn(a0, vehicleSaved + 0x2b20)})) return;
@@ -12354,23 +12402,26 @@ attackerChecked:
                 if (wide(facedByTarget) == 0)
                 {
                     call.leave(s4, 0);
+                    appliedDamage = call.reg(s4);
                     goto readKind;
                 }
                 call.leave(v0, fieldAt<&TheGame::hitInfoByWeapon>(forceField + 0x8));
             }
             {
                 const bool c = call.reg64(v0) != 0;
-                call.leave(v0, call.reg(s4) >> 31);
+                call.leave(v0, appliedDamage >> 31);
                 if (!c)
                 {
                     call.leave(s4, 0);
+                    appliedDamage = call.reg(s4);
                     goto readKind;
                 }
             }
             {
-                const uint32_t damageBiased = call.reg(s4) + call.reg(v0);
+                const uint32_t damageBiased = appliedDamage + call.reg(v0);
                 const uint32_t halfDamage = static_cast<uint32_t>(static_cast<int32_t>(damageBiased) >> 1);
                 call.leave(s4, halfDamage);
+                appliedDamage = call.reg(s4);
             }
         }
     }
@@ -12454,7 +12505,7 @@ countHits:
     {
         {
             const uint32_t frozenHits = as<Vehicle>(vehicleSaved)->frozenHits;
-            frozenHits2 = frozenHits + call.reg(s4);
+            frozenHits2 = frozenHits + appliedDamage;
             fewFrozenHits = static_cast<int64_t>(wide(frozenHits2)) < 11;
             as<Vehicle>(vehicleSaved)->frozenHits = frozenHits2;
             call.leave(v0, fewFrozenHits);
@@ -12463,7 +12514,7 @@ countHits:
         if (wide(fewFrozenHits) == 0)
         {
             {
-                const uint32_t frozenHitsBefore = frozenHits2 - call.reg(s4);
+                const uint32_t frozenHitsBefore = frozenHits2 - appliedDamage;
                 fewHitsBefore = static_cast<int64_t>(wide(frozenHitsBefore)) < 10;
                 as<Vehicle>(vehicleSaved)->freezeFrame = 0xf0u;
                 call.leave(v0, fewHitsBefore);
@@ -12472,6 +12523,7 @@ countHits:
             if (wide(fewHitsBefore) == 0)
                 goto tankerHit;
             call.leave(s4, call.reg(a0) - 0xa);
+            appliedDamage = call.reg(s4);
         }
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->cloaked)));
     }
@@ -12505,6 +12557,7 @@ countHits:
     if (call.reg64(v1) == 3ull)
     {
         call.leave(s4, 0x32);
+        appliedDamage = call.reg(s4);
         goto rumble;
     }
     hitInfoWeaponKind = fieldAt<&TheGame::hitInfoWeaponKind>(forceField + 0x10);
@@ -12579,7 +12632,7 @@ rumble:
     rumbleOn:
         call.leave(a2, 0x19);
         call.leave(t0, 0xff);
-        call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0x19u));
+        call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, appliedDamage, 0x19u));
         call.leave(a3, 0xa);
         if (0xaull == 0)
         {
@@ -12628,7 +12681,7 @@ rumble:
     else
     {
         {
-            const uint32_t f1Value = call.reg(s4);
+            const uint32_t f1Value = appliedDamage;
             const uint32_t asFloat = bozo::ps2f::fromInt(f1Value);
             const uint32_t f0Value = call.read<uint32_t>(call.reg(a0) + 0x48);
             const uint32_t sum = bozo::fadd(ctx, f0Value, asFloat);
@@ -12639,7 +12692,7 @@ rumble:
         goto targetCourage;
     }
     {
-        const uint32_t f1Value2 = call.reg(s4);
+        const uint32_t f1Value2 = appliedDamage;
         const uint32_t asFloat2 = bozo::ps2f::fromInt(f1Value2);
         const uint32_t sum2 = bozo::fadd(ctx, f[0], asFloat2);
         as<AiRecord>(call.reg(a0))->otherDamageTaken = sum2;
@@ -12710,7 +12763,7 @@ attackerFound:
     else
     {
         {
-            const uint32_t f1Value3 = call.reg(s4);
+            const uint32_t f1Value3 = appliedDamage;
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f1Value3);
             const uint32_t recentDamage = as<Vehicle>(vehicleSaved)->recentDamage;
             as<Vehicle>(vehicleSaved)->framesSinceDamage = 0;
@@ -12763,12 +12816,12 @@ attackerFound:
         {
             debugPrintDamage2 = fieldAt<&TheGame::debugPrintDamage>(aggressionBase + 0x4038);
             call.leave(v0, debugPrintDamage2);
-            call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s4)) >> 31));
+            call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(appliedDamage) >> 31));
             forceField = call.reg(s0);
             if (wide(debugPrintDamage2) != 0)
             {
                 {
-                    const uint32_t damageBiased2 = call.reg(s4) - forceField;
+                    const uint32_t damageBiased2 = appliedDamage - forceField;
                     const uint32_t halfDamage2 = static_cast<uint32_t>(static_cast<int32_t>(damageBiased2) >> 1);
                     const uint64_t damageForPrint = call.reg64(s4);
                     if (call.callGuest(8, kPrint, kClampPrinted, {argIn(a0, 0x4f19c8u), argIn64(a1, damageForPrint), argIn(a2, halfDamage2)})) return;
@@ -12778,7 +12831,7 @@ attackerFound:
             }
             {
                 const uint32_t clampDouble = call.reg(s1) << 1;
-                const uint32_t damageBiased3 = call.reg(s4) - forceField;
+                const uint32_t damageBiased3 = appliedDamage - forceField;
                 const uint32_t clampTriple = clampDouble + call.reg(s1);
                 halfDamage3 = static_cast<uint32_t>(static_cast<int32_t>(damageBiased3) >> 1);
                 const uint32_t tripleSign = clampTriple >> 31;
@@ -12792,13 +12845,14 @@ attackerFound:
             }
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
             call.leave(s4, halfDamage3 + 1);
+            appliedDamage = call.reg(s4);
             if (!bozo::fcond(ctx))
                 goto loseHealth;
             {
                 const uint32_t game4 = sdata->game;
                 const uint32_t game4PlusClamp = game4 + clamp;
                 debugPrintDamage = fieldAt<&TheGame::debugPrintDamage>(game4PlusClamp + 0x4038);
-                damageSign = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s4)) >> 31);
+                damageSign = static_cast<uint32_t>(static_cast<int32_t>(appliedDamage) >> 31);
                 call.leave(v0, game4PlusClamp);
                 call.leave(v1, debugPrintDamage);
                 call.leave(s0, damageSign);
@@ -12807,27 +12861,28 @@ attackerFound:
             if (wide(debugPrintDamage) != 0)
             {
                 {
-                    const uint32_t damageBiased4 = call.reg(s4) - damageSign;
+                    const uint32_t damageBiased4 = appliedDamage - damageSign;
                     const uint32_t halfDamage4 = static_cast<uint32_t>(static_cast<int32_t>(damageBiased4) >> 1);
                     const uint64_t damageForPrint2 = call.reg64(s4);
                     if (call.callGuest(8, kPrint, kDoubleClampPrinted, {argIn(a0, 0x4f19e8u), argIn64(a1, damageForPrint2), argIn(a2, halfDamage4)})) return;
                 }
             doubleClampPrinted:
-                call.leave(v0, call.reg(s4) - forceField);
+                call.leave(v0, appliedDamage - forceField);
             }
             else
             {
-                call.leave(v0, call.reg(s4) - forceField);
+                call.leave(v0, appliedDamage - forceField);
             }
             {
                 const uint32_t halfDamage5 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
                 const uint32_t halfDamagePlus1 = halfDamage5 + 1;
                 call.leave(s4, halfDamagePlus1);
+                appliedDamage = call.reg(s4);
             }
         }
     }
 loseHealth:
-    f[0] = call.reg(s4);
+    f[0] = appliedDamage;
     asFloat6 = bozo::ps2f::fromInt(f[0]);
     f[0] = asFloat6;
     health2 = as<Vehicle>(vehicleSaved)->health;
@@ -12979,7 +13034,7 @@ alive:
         ai3 = as<Vehicle>(vehicleSaved)->ai;
         call.leave(v0, ai3);
         {
-            const uint32_t f0Value5 = call.reg(s4);
+            const uint32_t f0Value5 = appliedDamage;
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f0Value5);
             const uint32_t recentDamage2 = as<AiRecord>(ai3)->recentDamage;
             const uint32_t recentDamageLimitScale = as<AiRecord>(ai3)->recentDamageLimitScale;
@@ -13003,7 +13058,7 @@ creditAttacker:
     {
         const uint32_t damageDealt = as<Vehicle>(attackingVehicle)->damageDealt;
         hasCamera = as<Vehicle>(attackingVehicle)->hasCamera;
-        const uint32_t damageDealt2 = damageDealt + call.reg(s4);
+        const uint32_t damageDealt2 = damageDealt + appliedDamage;
         as<Vehicle>(attackingVehicle)->damageDealt = damageDealt2;
         call.leave(v0, damageDealt2);
         call.leave(v1, hasCamera);
@@ -16867,6 +16922,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     {
         kForceFieldCreate = 0x12ce88, kForceFieldSetState = 0x12d030, kHierSetSwitch = 0x1d4ff8, kSmoothInit = 0x1ee1a8, kAfterHierSetSwitch1 = 0x1a6eb4, kAfterHierSetSwitch2 = 0x1a6ec8, kAfterHierSetSwitch3 = 0x1a6ed8, kAfterHierSetSwitch4 = 0x1a6ee8, kAfterHierSetSwitch5 = 0x1a6f04, kAfterHierSetSwitch6 = 0x1a6f1c, kAfterHierSetSwitch7 = 0x1a6f2c, kAfterHierSetSwitch8 = 0x1a6f3c, kAfterForceFieldCreate = 0x1a705c, kAfterForceFieldSetState = 0x1a7064
     };
+    uint32_t shieldStrength = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -19347,13 +19403,14 @@ L1a6da8:
             call.leave(a0, minionShieldSwitch2);
             call.leave(a1, 0);
             call.leave(s0, 0x4b);
+            shieldStrength = call.reg(s0);
         }
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
     afterHierSetSwitch2:
-        as<Vehicle>(self)->minionShieldStrength[2] = call.reg(s0);
+        as<Vehicle>(self)->minionShieldStrength[2] = shieldStrength;
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[2])})) return;
     afterHierSetSwitch3:
-        as<Vehicle>(self)->minionShieldStrength[3] = call.reg(s0);
+        as<Vehicle>(self)->minionShieldStrength[3] = shieldStrength;
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[3])})) return;
     afterHierSetSwitch4:
         call.leave(v1, as<Vehicle>(self)->state);
@@ -19374,13 +19431,14 @@ L1a6da8:
             call.leave(a0, minionShieldSwitch4);
             call.leave(a1, 0);
             call.leave(s0, 0x19);
+            shieldStrength = call.reg(s0);
         }
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
     afterHierSetSwitch6:
-        as<Vehicle>(self)->minionShieldStrength[2] = call.reg(s0);
+        as<Vehicle>(self)->minionShieldStrength[2] = shieldStrength;
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[2])})) return;
     afterHierSetSwitch7:
-        as<Vehicle>(self)->minionShieldStrength[3] = call.reg(s0);
+        as<Vehicle>(self)->minionShieldStrength[3] = shieldStrength;
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[3])})) return;
     afterHierSetSwitch8:
         call.leave(v1, as<Vehicle>(self)->state);
@@ -20409,6 +20467,7 @@ L1a7f34:
         call.leave(a2, angularStepAt);
         call.leave(a3, 0);
         call.leave64(s0, savedS0);
+        shieldStrength = call.reg(s0);
         call.leave64(s1, savedS1);
         self = call.reg(s1);
         call.leave64(ra, savedRa);

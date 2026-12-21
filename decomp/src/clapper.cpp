@@ -932,6 +932,8 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     {
         kDetachCamera = 0x115b38, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kVehicleStunCar = 0x1af4b8, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning = 0x115970, kAfterInitTakeHitInfo = 0x1159c8, kAfterDispatchHit = 0x1159e8, kAfterDetachCamera1 = 0x115aa8, kAfterDetachCamera2 = 0x115abc, kAfterVehicleStunCar = 0x115af4, kNextSlot = 0x115a08, kTakeSlot = 0x1159b4, kFreeSlot = 0x115a40, kNextStun = 0x115ad8
     };
+    uint32_t vehiclePosition = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t cameraSlotBase = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1025,8 +1027,10 @@ checkSlot:
     call.leave(a1, 1);
     call.leave(s2, self + 0x30);
     call.leave(s4, vehicle + 0x1d0);
+    vehiclePosition = call.reg(s4);
     call.leave(s3, vehicle + 0x1a0);
     call.leave(s5, self + 0x20);
+    cameraSlotBase = call.reg(s5);
     // type: s5 Clappers 0x20
     call.leave(s6, self + 0x10);
     goto placed;
@@ -1045,7 +1049,7 @@ afterInitTakeHitInfo:
     call.leave(a2, 0xf);
     call.leave(t0, as<Vehicle>(vehicle)->ownerId);
     // type: v0 TakeHitDat
-    as<TakeHitDat>(call.reg(v0))->point = call.reg(s4);
+    as<TakeHitDat>(call.reg(v0))->point = vehiclePosition;
     as<TakeHitDat>(call.reg(v0))->special = 0;
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
@@ -1054,8 +1058,10 @@ afterDispatchHit:
 findSlot:
     call.leave(s2, self + 0x30);
     call.leave(s4, vehicle + 0x1d0);
+    vehiclePosition = call.reg(s4);
     call.leave(s3, vehicle + 0x1a0);
     call.leave(s5, self + 0x20);
+    cameraSlotBase = call.reg(s5);
     // type: s5 Clappers 0x20
     call.leave(s6, self + 0x10);
     call.leave(a0, call.reg(a0) + 1);
@@ -1125,7 +1131,7 @@ camera:
     {
         const uint32_t viewIndex = as<Vehicle>(vehicle)->viewIndex;
         const uint32_t viewOffset = viewIndex << 2;
-        const uint32_t cameraSlotAt = call.reg(s5) + viewOffset;
+        const uint32_t cameraSlotAt = cameraSlotBase + viewOffset;
         cameraSlots = element<&Clappers::cameraSlots>(cameraSlotAt);
         call.leave(v0, cameraSlotAt);
         call.leave(v1, cameraSlots);

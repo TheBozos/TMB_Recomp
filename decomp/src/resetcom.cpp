@@ -142,6 +142,13 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
     {
         kFogGetFogParms = 0x1c3bb0, kPlightGetParaLight = 0x1ebe50, kViewGetTOD = 0x1fd160, kViewGetBgColor = 0x1fdb38, kViewGetAmbient = 0x1fdf60, kAfterViewGetBgColor = 0x1ec7e8, kAfterViewGetAmbient = 0x1ec80c, kAfterFogGetFogParms = 0x1ec848, kAfterPlightGetParaLight = 0x1ec894, kAfterViewGetTOD = 0x1ec8e8, kNextLight = 0x1ec878
     };
+    uint32_t currentKey = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t lightField14Cursor = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t lightField20Cursor = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t lightField2cCursor = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t lightField38Cursor = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t bytesWritten = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t lightIndex = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t resetKey4Saved = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -184,6 +191,7 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
         call.leave64(s7, resetKey4);
         resetKey4Saved = call.reg(s7);
         call.leave(fp, 0);
+        lightIndex = call.reg(fp);
     }
     if (call.callGuest(8, kViewGetBgColor, kAfterViewGetBgColor)) return;
 afterViewGetBgColor:
@@ -202,14 +210,16 @@ afterViewGetBgColor:
         call.leave(a1, resetKeyPlus12);
         call.leave(a2, resetKeyPlus16);
         call.leave(s0, resetKey);
+        currentKey = call.reg(s0);
         call.leave(s6, size);
+        bytesWritten = call.reg(s6);
     }
     if (call.callGuest(8, kViewGetAmbient, kAfterViewGetAmbient)) return;
 afterViewGetAmbient:
     // type: s0 ResetKey
     {
-        const uint32_t size2 = as<ResetKey>(call.reg(s0))->size;
-        const uint32_t offsetAfterBg = call.reg(s6) + size2;
+        const uint32_t size2 = as<ResetKey>(currentKey)->size;
+        const uint32_t offsetAfterBg = bytesWritten + size2;
         const uint32_t resetKey2 = resetKey4Saved + offsetAfterBg;
         // type: resetKey2 ResetKey
         as<ResetKey>(resetKey2)->size = 0x40u;
@@ -231,14 +241,16 @@ afterViewGetAmbient:
         call.leave(t1, resetKey2Plus28);
         call.leave(t2, resetKey2Plus32);
         call.leave(s0, resetKey2);
+        currentKey = call.reg(s0);
         call.leave(s6, offsetAfterBg);
+        bytesWritten = call.reg(s6);
     }
     if (call.callGuest(8, kFogGetFogParms, kAfterFogGetFogParms)) return;
 afterFogGetFogParms:
     // type: s0 ResetKey
     {
-        const uint32_t size3 = as<ResetKey>(call.reg(s0))->size;
-        const uint32_t offsetAfterAmbient = call.reg(s6) + size3;
+        const uint32_t size3 = as<ResetKey>(currentKey)->size;
+        const uint32_t offsetAfterAmbient = bytesWritten + size3;
         const uint32_t resetKey3 = resetKey4Saved + offsetAfterAmbient;
         // type: resetKey3 ResetKey
         as<ResetKey>(resetKey3)->type = 5u;
@@ -251,12 +263,18 @@ afterFogGetFogParms:
         call.leave(v0, size3);
         call.leave(v1, 5);
         call.leave(s0, resetKey3);
+        currentKey = call.reg(s0);
         call.leave(s1, lightData);
         call.leave(s2, resetKey3Plus20);
+        lightField14Cursor = call.reg(s2);
         call.leave(s3, resetKey3Plus32);
+        lightField20Cursor = call.reg(s3);
         call.leave(s4, resetKey3Plus44);
+        lightField2cCursor = call.reg(s4);
         call.leave(s5, resetKey3Plus56);
+        lightField38Cursor = call.reg(s5);
         call.leave(s6, offsetAfterAmbient);
+        bytesWritten = call.reg(s6);
     }
     while (true)
     {
@@ -264,20 +282,25 @@ nextLight:
         if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s4)), argIn64(t1, call.reg64(s5))})) return;
     afterPlightGetParaLight:
         {
-            const uint32_t lightPlusOne = call.reg(fp) + 1;
-            const uint32_t s5Value2 = call.reg(s5) + 4;
-            const uint32_t s4Value2 = call.reg(s4) + 4;
-            const uint32_t s3Value2 = call.reg(s3) + 4;
-            const uint32_t s2Value2 = call.reg(s2) + 4;
+            const uint32_t lightPlusOne = lightIndex + 1;
+            const uint32_t s5Value2 = lightField38Cursor + 4;
+            const uint32_t s4Value2 = lightField2cCursor + 4;
+            const uint32_t s3Value2 = lightField20Cursor + 4;
+            const uint32_t s2Value2 = lightField14Cursor + 4;
             lightsLeft = static_cast<int64_t>(wide(lightPlusOne)) < 3;
             const uint32_t s1Value2 = call.reg(s1) + 4;
             call.leave(v0, lightsLeft);
             call.leave(s1, s1Value2);
             call.leave(s2, s2Value2);
+            lightField14Cursor = call.reg(s2);
             call.leave(s3, s3Value2);
+            lightField20Cursor = call.reg(s3);
             call.leave(s4, s4Value2);
+            lightField2cCursor = call.reg(s4);
             call.leave(s5, s5Value2);
+            lightField38Cursor = call.reg(s5);
             call.leave(fp, lightPlusOne);
+            lightIndex = call.reg(fp);
         }
         if (wide(lightsLeft) == 0)
             break;
@@ -285,10 +308,10 @@ nextLight:
     }
     // type: s0 ResetKey
     {
-        const uint32_t size4 = as<ResetKey>(call.reg(s0))->size;
+        const uint32_t size4 = as<ResetKey>(currentKey)->size;
         todVersion = 0x3fb33333u; // 1.4f
         f[0] = todVersion;
-        const uint32_t offsetAfterLights = call.reg(s6) + size4;
+        const uint32_t offsetAfterLights = bytesWritten + size4;
         const uint32_t resetObj = resetKey4Saved + offsetAfterLights;
         // type: resetObj ResetObj 0x100
         as<ResetObj>(resetObj - 0x100)->todKeySize = 0xa14u;
@@ -303,13 +326,15 @@ nextLight:
         call.leave(a1, resetObjPlus16);
         call.leave(a2, resetObjPlus20);
         call.leave(s0, resetObj);
+        currentKey = call.reg(s0);
         call.leave(s6, offsetAfterLights);
+        bytesWritten = call.reg(s6);
     }
     if (call.callGuest(8, kViewGetTOD, kAfterViewGetTOD)) return;
 afterViewGetTOD:
     {
-        const uint32_t todKeySize = as<ResetObj>(call.reg(s0) - 0x100)->todKeySize;
-        const uint32_t totalSize = call.reg(s6) + todKeySize;
+        const uint32_t todKeySize = as<ResetObj>(currentKey - 0x100)->todKeySize;
+        const uint32_t totalSize = bytesWritten + todKeySize;
         call.leave(v0, totalSize);
     }
     return finish();
@@ -435,6 +460,10 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
     {
         kFogSetFogParms = 0x1c3bf0, kHoserInfoInit = 0x1d5c08, kHoserGetHoserInfo = 0x1d6198, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterViewSetBgColor = 0x1eca48, kAfterViewSetAmbient = 0x1eca60, kAfterFogSetFogParms = 0x1eca88, kAfterPlightSetParaLight = 0x1ecae0, kAfterPlightUpdateParaLights = 0x1ecaf4, kAfterViewSetTOD = 0x1ecb10, kAfterHoserGetHoserInfo1 = 0x1ecb20, kAfterHoserGetHoserInfo2 = 0x1ecb68, kAfterHoserGetHoserInfo3 = 0x1ecb7c, kAfterHoserInfoInit = 0x1ecb84, kNextLight = 0x1ecab0, kCopyHoser = 0x1ecb2c, kBgColor = 0x1eca34, kAmbient = 0x1eca50, kFog = 0x1eca68, kParaLights = 0x1eca90, kTimeOfDay = 0x1ecafc, kHoserInfo = 0x1ecb18, kFinish = 0x1ecb88
     };
+    uint32_t lightField20Cursor = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t lightField2cCursor = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t lightField38Cursor = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t lightRedCursor = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x70, {{s0, 0}, {ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}}); };
@@ -545,29 +574,37 @@ paraLights:
         f[12] = element<&ResetObj::paraLightRed>(lightRedAt);
         call.leave(s0, lightField14);
         call.leave(s1, lightField20);
+        lightField20Cursor = call.reg(s1);
         call.leave(s2, lightField2c);
+        lightField2cCursor = call.reg(s2);
         call.leave(s3, lightField38);
+        lightField38Cursor = call.reg(s3);
         call.leave(s4, 0);
         call.leave(s5, lightRedAt);
+        lightRedCursor = call.reg(s5);
     }
 nextLight:
     call.move(a0, s4);
     f[13] = element<&ResetObj::paraLightGreen>(call.reg(s0));
     call.leave(s4, call.reg(s4) + 1);
-    f[14] = call.read<uint32_t>(call.reg(s1));
+    f[14] = call.read<uint32_t>(lightField20Cursor);
     call.leave(s0, call.reg(s0) + 4);
-    f[15] = call.read<uint32_t>(call.reg(s2));
-    call.leave(s1, call.reg(s1) + 4);
-    f[16] = call.read<uint32_t>(call.reg(s3));
-    call.leave(s2, call.reg(s2) + 4);
-    call.leave(s3, call.reg(s3) + 4);
-    call.leave(s5, call.reg(s5) + 4);
+    f[15] = call.read<uint32_t>(lightField2cCursor);
+    call.leave(s1, lightField20Cursor + 4);
+    lightField20Cursor = call.reg(s1);
+    f[16] = call.read<uint32_t>(lightField38Cursor);
+    call.leave(s2, lightField2cCursor + 4);
+    lightField2cCursor = call.reg(s2);
+    call.leave(s3, lightField38Cursor + 4);
+    lightField38Cursor = call.reg(s3);
+    call.leave(s5, lightRedCursor + 4);
+    lightRedCursor = call.reg(s5);
     if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight)) return;
 afterPlightSetParaLight:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 3);
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s5));
+        f[12] = call.read<uint32_t>(lightRedCursor);
         if (call.checkpoint(32, kNextLight)) return;
         goto nextLight;
     }

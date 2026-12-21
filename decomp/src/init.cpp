@@ -273,11 +273,13 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         kErrored = 0x2092b0, kShown = 0x2092dc, kShownField = 0x2092f8
     };
     constexpr uint32_t kFramePicture = 3;
+    uint32_t globalsPage = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(s0, 0x4e0000);
+        globalsPage = call.reg(s0);
         isSecondField = fieldAt<&GameData::isSecondField>(sym::o_isSecondField);
         call.leave(v0, isSecondField);
         call.move(a1, a0);
@@ -311,7 +313,7 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         return;
     }
     // type: s0 GameData 0x2ab300
-    fieldAt<&GameData::isSecondField>(call.reg(s0) + 0x21dc) = 0; // _isSecondField
+    fieldAt<&GameData::isSecondField>(globalsPage + 0x21dc) = 0; // _isSecondField
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x209288, 0x2092b0u, 0x2092dcu, 0x2092f8u);
@@ -694,6 +696,8 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
     {
         kError = 0x209470, kInitSeq = 0x209718, kSetDefaultQM = 0x209b48, kSendIpuCommand = 0x20ce48, kWaitIpuIdle = 0x20ce78, kNextBit = 0x20d3d8, kExtensionAndUserData = 0x20d810, kAfterNextBit1 = 0x2095e8, kAfterError = 0x209638, kAfterNextBit2 = 0x209644, kAfterNextBit3 = 0x209678, kAfterWaitIpuIdle1 = 0x209688, kAfterSendIpuCommand1 = 0x209690, kAfterWaitIpuIdle2 = 0x209698, kAfterSetDefaultQM1 = 0x2096b0, kAfterNextBit4 = 0x2096bc, kAfterWaitIpuIdle3 = 0x2096cc, kAfterSendIpuCommand2 = 0x2096d4, kAfterWaitIpuIdle4 = 0x2096dc, kAfterSetDefaultQM2 = 0x2096f4, kAfterExtensionAndUserData = 0x2096fc
     };
+    uint32_t quantFlagsPage = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t sceMpegPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}}); };
     switch (call.from)
     {
@@ -742,6 +746,7 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
         call.leave(v1, sceMpegSys);
         call.leave(a0, 0x20);
         call.leave(s1, 0x4e0000);
+        sceMpegPage = call.reg(s1);
     }
     if (call.callGuest(8, kNextBit, kAfterNextBit1)) return;
 afterNextBit1:
@@ -779,6 +784,7 @@ afterNextBit1:
 afterError:
     call.leave(a0, 0x1e);
     call.leave(s0, 0x4e0000);
+    quantFlagsPage = call.reg(s0);
     if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
 afterNextBit2:
     {
@@ -797,7 +803,7 @@ afterNextBit2:
         if (call.callGuest(8, kNextBit, kAfterNextBit3, {argIn(a0, 1), argIn(a1, 0x4e0000), argIn(a2, 0x4e0000), argIn(a3, bitRate)})) return;
     }
 afterNextBit3:
-    fieldAt<&GameData::load_intra_quantizer_matrix>(call.reg(s0) + 0x2960) = call.reg(v0);
+    fieldAt<&GameData::load_intra_quantizer_matrix>(quantFlagsPage + 0x2960) = call.reg(v0);
     if (call.reg64(v0) != 0)
     {
          if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle1)) return;
@@ -817,9 +823,10 @@ afterNextBit3:
         call.leave(a0, 1);
     }
     call.leave(s0, 0x4e0000);
+    quantFlagsPage = call.reg(s0);
     if (call.callGuest(8, kNextBit, kAfterNextBit4)) return;
 afterNextBit4:
-    fieldAt<&GameData::load_non_intra_quantizer_matrix>(call.reg(s0) + 0x2964) = call.reg(v0);
+    fieldAt<&GameData::load_non_intra_quantizer_matrix>(quantFlagsPage + 0x2964) = call.reg(v0);
     if (call.reg64(v0) != 0)
     {
          if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle3)) return;
@@ -836,7 +843,7 @@ afterNextBit4:
 afterSetDefaultQM2:
      if (call.callGuest(8, kExtensionAndUserData, kAfterExtensionAndUserData)) return;
 afterExtensionAndUserData:
-    call.leave(a0, fieldAt<&GameData::theSceMpeg>(call.reg(s1) + 0x20ac));
+    call.leave(a0, fieldAt<&GameData::theSceMpeg>(sceMpegPage + 0x20ac));
     finish();
     call.jumpGuest(kInitSeq);
     return;
@@ -870,6 +877,8 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     {
         kAlalcFree = 0x208d30, kAlalcAlloc = 0x208d40, kRefImageInit = 0x2095a0, kInitRefImages = 0x209a60, kAfterAlalcFree = 0x209860, kAfterAlalcAlloc1 = 0x209870, kAfterAlalcAlloc2 = 0x209884, kAfterAlalcAlloc3 = 0x209898, kAfterInitRefImages = 0x209920, kAfterRefImageInit1 = 0x209930, kAfterRefImageInit2 = 0x209940, kAfterRefImageInit3 = 0x209950, kAfterRefImageInit4 = 0x20996c, kAfterRefImageInit5 = 0x209988, kAfterRefImageInit6 = 0x2099a4, kAfterRefImageInit7 = 0x2099c4, kAfterRefImageInit8 = 0x2099e4
     };
+    uint32_t picWidthPage = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t picHeightPage = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t sceMpegSys = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1007,7 +1016,9 @@ storeHeight:
         call.leave(a0, width);
         call.leave(a2, pixelWidth);
         call.leave(s6, 0x4e0000);
+        picWidthPage = call.reg(s6);
         call.leave(s7, 0x4e0000);
+        picHeightPage = call.reg(s7);
     }
     if (wide(pixelWidth) == wide(width))
     {
@@ -1089,16 +1100,16 @@ afterAlalcAlloc3:
     }
     if (call.callGuest(8, kInitRefImages, kAfterInitRefImages)) return;
 afterInitRefImages:
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1, {argIn(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc)), argIn64(a0, call.reg64(s0)), argIn(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0))})) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, call.reg64(s0)), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
 afterRefImageInit1:
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2, {argIn(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc)), argIn64(a0, call.reg64(s1)), argIn(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0))})) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, call.reg64(s1)), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
 afterRefImageInit2:
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit3, {argIn(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc)), argIn64(a0, call.reg64(s2)), argIn(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0))})) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit3, {argIn(a1, fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc)), argIn64(a0, call.reg64(s2)), argIn(a2, fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0))})) return;
 afterRefImageInit3:
     {
-        const uint32_t picHeight = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
+        const uint32_t picHeight = fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0);
         const uint64_t refImage = call.reg64(s3);
-        const uint32_t picWidth = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
+        const uint32_t picWidth = fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc);
         const uint32_t signBit = picHeight >> 31;
         const uint32_t heightRounded = picHeight + signBit;
         const uint32_t height3 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded) >> 1);
@@ -1107,9 +1118,9 @@ afterRefImageInit3:
     }
 afterRefImageInit4:
     {
-        const uint32_t picHeight2 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
+        const uint32_t picHeight2 = fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0);
         const uint64_t refImage2 = call.reg64(s4);
-        const uint32_t picWidth2 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
+        const uint32_t picWidth2 = fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc);
         const uint32_t signBit2 = picHeight2 >> 31;
         const uint32_t heightRounded2 = picHeight2 + signBit2;
         const uint32_t height4 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded2) >> 1);
@@ -1118,9 +1129,9 @@ afterRefImageInit4:
     }
 afterRefImageInit5:
     {
-        const uint32_t picHeight3 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
+        const uint32_t picHeight3 = fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0);
         const uint64_t refImage3 = call.reg64(s5);
-        const uint32_t picWidth3 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
+        const uint32_t picWidth3 = fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc);
         const uint32_t signBit3 = picHeight3 >> 31;
         const uint32_t heightRounded3 = picHeight3 + signBit3;
         const uint32_t height5 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded3) >> 1);
@@ -1129,9 +1140,9 @@ afterRefImageInit5:
     }
 afterRefImageInit6:
     {
-        const uint32_t picHeight4 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
+        const uint32_t picHeight4 = fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0);
         // o_refBot0;
-        const uint32_t picWidth4 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
+        const uint32_t picWidth4 = fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc);
         const uint32_t signBit4 = picHeight4 >> 31;
         const uint32_t heightRounded4 = picHeight4 + signBit4;
         const uint32_t height6 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded4) >> 1);
@@ -1140,9 +1151,9 @@ afterRefImageInit6:
     }
 afterRefImageInit7:
     {
-        const uint32_t picHeight5 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
+        const uint32_t picHeight5 = fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0);
         // o_refBot1;
-        const uint32_t picWidth5 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
+        const uint32_t picWidth5 = fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc);
         const uint32_t signBit5 = picHeight5 >> 31;
         const uint32_t heightRounded5 = picHeight5 + signBit5;
         const uint32_t height2 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded5) >> 1);
@@ -1151,9 +1162,9 @@ afterRefImageInit7:
     }
 afterRefImageInit8:
     {
-        const uint32_t picHeight6 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
+        const uint32_t picHeight6 = fieldAt<&GameData::picHeight>(picHeightPage + 0x21d0);
         // o_refBot2;
-        const uint32_t picWidth6 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
+        const uint32_t picWidth6 = fieldAt<&GameData::picWidth>(picWidthPage + 0x21cc);
         const uint32_t signBit6 = picHeight6 >> 31;
         const uint32_t heightRounded6 = picHeight6 + signBit6;
         const uint32_t halfHeight6 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded6) >> 1);
@@ -1184,7 +1195,9 @@ sameSize:
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
+        picWidthPage = call.reg(s6);
         call.leave64(s7, savedS7);
+        picHeightPage = call.reg(s7);
         call.leave64(fp, savedFp);
     }
     call.leave(sp, call.sp() + 0xc0);

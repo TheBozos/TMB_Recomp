@@ -42,6 +42,8 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
     {
         kCreatePickup = 0x1553e0, kKillPickups = 0x1556c0, kReadFile1c21d0 = 0x1c21d0, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterKillPickups = 0x1565fc, kAfterName = 0x156624, kAfterRead = 0x156630, kAfterReport = 0x156658, kAfterCreatePickup = 0x1566cc, kNextPoint = 0x156680
     };
+    uint32_t recordCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t recordIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -101,7 +103,9 @@ afterRead:
         {
             count = as<PickupPointFile>(0x900000u)->count;
             call.leave64(s0, 0x900008ull);
+            recordCursor = call.reg(s0);
             call.leave(s1, 0);
+            recordIndex = call.reg(s1);
             call.leave(s3, count);
         }
         if (static_cast<int64_t>(wide(count)) > 0)
@@ -111,12 +115,12 @@ afterRead:
             {
         nextPoint:
                 {
-                    const uint64_t typeWordLeft = tmb::decomp::lifted::lwl(call, (call.reg(s0) + 3), call.reg64(v0));
-                    const uint64_t pickupTypeWord = tmb::decomp::lifted::lwr(call, call.reg(s0), typeWordLeft);
+                    const uint64_t typeWordLeft = tmb::decomp::lifted::lwl(call, (recordCursor + 3), call.reg64(v0));
+                    const uint64_t pickupTypeWord = tmb::decomp::lifted::lwr(call, recordCursor, typeWordLeft);
                     tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupTypeSwlEnd)), pickupTypeWord);
                     tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupType)), pickupTypeWord);
                     const uint64_t position = call.reg64(s2);
-                    const uint32_t pointAt = call.reg(s0) + 4;
+                    const uint32_t pointAt = recordCursor + 4;
                     const uint64_t pickupsSaved = call.reg64(s4);
                     const uint64_t pointLowLeft = tmb::decomp::lifted::ldl(call, (pointAt + 7), call.reg64(a3));
                     const uint64_t pointLow = tmb::decomp::lifted::ldr(call, pointAt, pointLowLeft);
@@ -126,7 +130,7 @@ afterRead:
                     tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point)), pointLow);
                     tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl1)), pointHighWord);
                     tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointHigh)), pointHighWord);
-                    const uint32_t recordIndexNext = call.reg(s1) + 1;
+                    const uint32_t recordIndexNext = recordIndex + 1;
                     const uint32_t nextRecordAt = pointAt + 0x10;
                     const uint32_t pickupType2 = as<PickupPToolReadPointsFromDiskFrame>(call.sp())->pickupType;
                     call.leave64(v0, pointHighWord);
@@ -135,7 +139,9 @@ afterRead:
                     call.leave64(a2, position);
                     call.leave64(a3, pointLow);
                     call.leave(s0, nextRecordAt);
+                    recordCursor = call.reg(s0);
                     call.leave(s1, recordIndexNext);
+                    recordIndex = call.reg(s1);
                 }
                 if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
             afterCreatePickup:

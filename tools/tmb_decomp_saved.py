@@ -33,9 +33,11 @@ def reg_tokens(r):
 
 
 def safe_helpers():
-    """The helpers taking `call` that never touch a callee-saved register, call out, open or close a frame: a mirror
-    stays true across them. Every definition of the name must qualify."""
-    seen, bad = set(), set()
+    """The helpers taking `call` that never touch a callee-saved register: no write of one, no frame opened or closed,
+    no jump out, no result set, no raw context. They may call guest code (callGuest, callSite, checkpoint: a callee
+    keeps s0..s7 and fp, as the routines' own calls already assume) and pass `call` on to helpers that qualify too
+    (a fixpoint). Every definition of the name must qualify."""
+    bodies = {}
     files = glob.glob('decomp/src/*.cpp') + glob.glob('decomp/include/tmb/decomp/*.h')
     for f in files:
         t = open(f, encoding='utf-8').read()
@@ -46,17 +48,38 @@ def safe_helpers():
                 d += t[k] == '{'
                 d -= t[k] == '}'
                 k += 1
-            body = t[m.end():k]
-            seen.add(name)
-            ok = not re.search(r'\bcall\.(?:callGuest|close\w*|open\w*|jump\w*|ret|checkpoint)\b|ctx->r\b|'
-                               r'[(,]\s*call\s*[,)]|\bsetup\(|\bafter\(', body)
+            bodies.setdefault(name, []).append(t[m.end():k])
+    bad = set()
+    passes = {}
+    for name, bs in bodies.items():
+        for body in bs:
+            if re.search(r'\bcall\.(?:jump\w*|ret\w*)\b|ctx->r\b', body):
+                bad.add(name)
+            # a frame opened or closed: fine when it saves / restores no callee-saved register
+            for fm in re.finditer(r'\bcall\.(?:open|close)(?:64)?\(', body):
+                fl = re.match(r'[^,{}()]+,\s*\{((?:\s*\{\s*\w+\s*,\s*[^{}]+\}\s*,?)*)\s*\}\s*\)', body[fm.end():])
+                regs = re.findall(r'\{\s*(\w+)\s*,', fl[1]) if fl else None
+                if regs is None or any(REGNO.get(x, -1) in SAVED or REGNO.get(x) is None for x in regs):
+                    bad.add(name)
             for w in re.finditer(r'\bcall\.(?:leave|leave64|move|leaveQuad|leaveCopy)\(\s*(\w+)\s*,', body):
                 r = int(w[1]) if w[1].isdigit() else REGNO.get(w[1])
                 if r is None or r in SAVED or r == 29:
-                    ok = False
-            if not ok:
+                    bad.add(name)
+            plain = re.sub(r'\b(?:(?:tmb::decomp::)?lifted::)?(?:ldl|ldr|sdl|sdr|lwl|lwr|swl|swr|ld128|st128)\(call,', '(', body)
+            for c in re.finditer(r'(?:(\w+)\s*)?\(\s*call\s*[,)]', plain):
+                passes.setdefault(name, set()).add(c[1])  # None: `call` passed some other way
+            if re.search(r',\s*call\s*[,)]', plain):
                 bad.add(name)
-    return seen - bad
+    changed = True
+    while changed:
+        changed = False
+        for name, callees in passes.items():
+            if name in bad:
+                continue
+            if any(c is None or c not in bodies or c in bad for c in callees):
+                bad.add(name)
+                changed = True
+    return set(bodies) - bad
 
 
 def process(path, stats):
@@ -321,7 +344,7 @@ def process(path, stats):
             k = o + 1
             while k < b:
                 t = lines[k].split('//')[0].strip()
-                if not t or re.match(r'^(?:uint32_t|uint64_t) \w+;$|^const uint32_t \w+ = call\.arg\(\d\);$', t):
+                if not t or re.match(r'^(?:uint32_t|uint64_t) \w+;$|^const uint32_t \w+ = call\.arg\(\d\);$|^(?:const )?uint32_t \w+ = call\.from;$', t):
                     k += 1
                     continue
                 if re.match(r'^(?:enum\b|static\s+constexpr|constexpr|using\b)', t):

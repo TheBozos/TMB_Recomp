@@ -1081,6 +1081,7 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kHeader = 0x1dcdf8, kName = 0x1dce08, kPrinted = 0x1dce18 };
+    uint32_t nameTable = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -1088,6 +1089,7 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
         call.open64(0x50, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x40}, {s2, 0x20}});
         call.leave(a0, memp_strListingHeader);
         call.move(s3, a2);
+        nameTable = call.reg(s3);
         call.move(s1, a1);
         call.leave(s0, 0);
         index = call.reg(s0);
@@ -1103,7 +1105,7 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
     case kName:
     name:
         call.leave(a0, memp_strLine);
-        call.leave(a1, call.reg(s3) + call.reg(a1));
+        call.leave(a1, nameTable + call.reg(a1));
         call.leave(s0, index + 1);
         index = call.reg(s0);
         if (call.callGuest(8, memp_printf, kPrinted))
@@ -1296,6 +1298,8 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1deaf4, kNext = 0x1deb00, kConverted = 0x1deb10 };
+    uint32_t asciiText = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t sjisText = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t output = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
@@ -1303,7 +1307,9 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
     case 0:
         call.open64(0x60, {{s3, 0x30}, {s4, 0x40}, {s2, 0x20}, {s0, 0}, {ra, 0x50}, {s1, 0x10}});
         call.move(s3, a0);
+        asciiText = call.reg(s3);
         call.move(s4, a1);
+        sjisText = call.reg(s4);
         call.leave(s0, 0);
         index = call.reg(s0);
         if (call.callGuest(8, memp_strlen, kLength))
@@ -1319,7 +1325,7 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
     case kNext:
     next:
         {
-            const uint32_t asciiAt = call.reg(s3) + index;
+            const uint32_t asciiAt = asciiText + index;
             const uint32_t asciiChar = call.read<uint8_t>(asciiAt);
             const uint32_t nextIndex = index + 1;
             call.leave(v0, asciiAt);
@@ -1353,7 +1359,7 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
         return;
     }
     {
-        const uint32_t end = (index << 1) + call.reg(s4);
+        const uint32_t end = (index << 1) + sjisText;
         call.leave(v0, end);
         call.close64(0x60, {{ra, 0x50}, {s3, 0x30}, {s4, 0x40}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
         call.write<uint16_t>(end, 0);
@@ -1557,6 +1563,7 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
         kStatus = 0x1de388, kCopied = 0x1de3a4, kJoined = 0x1de3b4, kListed = 0x1de3d4, kSynced = 0x1de3e4,
         kTitled = 0x1de408, kEntry = 0x1de420, kPrinted = 0x1de430
     };
+    uint32_t stringPage = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -1611,6 +1618,7 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
         const int32_t entries = memp_word(call, call.sp() + 0x10);
         call.leave(v1, static_cast<uint32_t>(entries));
         call.leave(s2, 0x4f0000);
+        stringPage = call.reg(s2);
         if (entries <= 0)
         {
             call.leave(v0, 1);
@@ -1623,7 +1631,7 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
     case kEntry:
     entry:
         call.leave(a1, call.reg(v0) + call.reg(s1) + 0x1de0); // directoryListing.110's entry name
-        call.leave(a0, call.reg(s2) + 0x2f70);              // "mcard = %s\n"
+        call.leave(a0, stringPage + 0x2f70);              // "mcard = %s\n"
         if (call.callGuest(8, memp_printf, kPrinted))
             return;
         [[fallthrough]];
@@ -2567,6 +2575,8 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1de8f0, kNext = 0x1de8f8, kConverted = 0x1de918 };
+    uint32_t asciiOut = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t kanjiPage = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -2574,7 +2584,9 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
         call.open64(0x60, {{s0, 0}, {s2, 0x20}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {ra, 0x50}});
         call.move(s0, a0);
         call.move(s2, a1);
+        asciiOut = call.reg(s2);
         call.leave(s4, 0x500000);
+        kanjiPage = call.reg(s4);
         call.leave(s1, 0);
         index = call.reg(s1);
         if (call.callGuest(8, memp_strlen, kLength))
@@ -2595,7 +2607,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
         // The loop's test: v0 the place of the character in ascii either way.
         {
             const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3));
-            call.leave(v0, call.reg(s2) + index);
+            call.leave(v0, asciiOut + index);
             if (!more)
                 break;
         }
@@ -2603,16 +2615,16 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
             return;
     converted:
         call.move(v1, v0);
-        call.leave(v0, call.reg(s2) + index);
+        call.leave(v0, asciiOut + index);
         if (call.reg64(v1) == 0)
         {
             // No ASCII form: ".Kanji." over the whole string, its nul at ascii + 7.
             {
-                const uint32_t kanjiTextAt = call.reg(s4) + 0xffffb940u;
+                const uint32_t kanjiTextAt = kanjiPage + 0xffffb940u;
                 const uint64_t kanji = call.read<uint64_t>(kanjiTextAt);
                 const uint64_t kanjiText = kanji;
-                call.write<uint64_t>(call.reg(s2), kanji);
-                const uint32_t nulAt = call.reg(s2) + 7u;
+                call.write<uint64_t>(asciiOut, kanji);
+                const uint32_t nulAt = asciiOut + 7u;
                 call.leave(v0, nulAt);
                 call.leave(a1, kanjiTextAt);
                 call.leave(s1, 7);

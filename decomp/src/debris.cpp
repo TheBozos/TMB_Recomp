@@ -299,6 +299,7 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
         kTimerGetFrameTime = 0x1f6b38, kDebrisUpdate = 0x120e20, kTimed = 0x12041c, kRecord = 0x120430,
         kUpdated = 0x120450, kRecordSize = 0xb20, k15 = 0x41700000
     };
+    uint32_t noGroundMode = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t debris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -316,6 +317,7 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
                 call.leave64(s0, firstRecord);
                 call.leave(s1, recordsEnd);
                 call.leave(s2, 2);
+                noGroundMode = call.reg(s2);
             }
         }
         if (call.callGuest(8, kTimerGetFrameTime, kTimed))
@@ -344,7 +346,7 @@ record:
     {
         bozo::fcompare(call.ctx, bozo::ps2f::lt(f[21], f[20]));
         if (bozo::fcond(call.ctx))
-            fieldAt<&Debris::groundMode>(debris + 0x8) = call.reg(s2);
+            fieldAt<&Debris::groundMode>(debris + 0x8) = noGroundMode;
         if (call.callGuest(8, kDebrisUpdate, kUpdated, {argIn64(a0, call.reg64(s0))}))
             return;
     updated:
@@ -408,6 +410,11 @@ TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kHdHatTest = 0x1cec90, kMathfRotMatrixRPH = 0x1db230, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kTerrainGetQuickHAT = 0x1f02b8, kTimerGetFrameTime = 0x1f6b38, kAfterTimerGetFrameTime = 0x120e6c, kAfterParticleKillFx1 = 0x120efc, kAfterBoundFAngle1 = 0x120f90, kAfterBoundFAngle2 = 0x120f9c, kAfterBoundFAngle3 = 0x120fa8, kAfterMathfRotMatrixRPH1 = 0x120fb8, kAfterTerrainGetQuickHAT = 0x120ff8, kAfterHdHatTest = 0x121040, kAfterSmoothEasyIn = 0x12113c, kAfterSmoothEasyInAngle1 = 0x121190, kAfterSmoothEasyInAngle2 = 0x1211c8, kAfterMathfRotMatrixRPH2 = 0x1211e0, kAfterParticleKillFx2 = 0x121238, kNextPiece = 0x120eb0, kClearPiece = 0x121218
     };
+    uint32_t noFx = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t pieceSlot = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t pieceOffset = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t piecesStart = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t pieceByteOffset = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t debris = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -483,9 +490,12 @@ afterTimerGetFrameTime:
             self = static_cast<uint32_t>(selfCopy);
             call.leave64(s1, selfCopy);
             call.leave(s3, piecesBase2);
+            pieceSlot = call.reg(s3);
             call.leave(s6, 0);
             call.leave(s7, piecesBase2);
+            piecesStart = call.reg(s7);
             call.leave(fp, 0);
+            pieceByteOffset = call.reg(fp);
         }
     }
 nextPiece:
@@ -498,12 +508,13 @@ nextPiece:
     if (bozo::fcond(ctx))
     {
         call.leave(s5, call.reg(s6) << 2);
+        pieceOffset = call.reg(s5);
         if (call.reg64(v0) != 0)
             goto move;
         {
-            const uint32_t pieces = element<&Debris::pieces>(call.reg(s3));
+            const uint32_t pieces = element<&Debris::pieces>(pieceSlot);
             const uint32_t fxBase2 = debris + 0xa20;
-            const uint32_t fxAt = fxBase2 + call.reg(fp);
+            const uint32_t fxAt = fxBase2 + pieceByteOffset;
             // type: fxAt Debris 0xa20
             as<HierCsPool>(pieces)->drawMe = 0;
             fx = element<&Debris::fx>(fxAt);
@@ -513,21 +524,24 @@ nextPiece:
             call.leave(a0, fx);
             call.leave(s0, fxAt);
             call.leave(s2, 0xffffffffu);
+            noFx = call.reg(s2);
             call.leave64(s5, pieceOffsetWide);
+            pieceOffset = call.reg(s5);
         }
         if (wide(fx) == 0xffffffffffffffffull)
             goto move;
          if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx1)) return;
     afterParticleKillFx1:
-        element<&Debris::fx>(call.reg(s0)) = call.reg(s2);
+        element<&Debris::fx>(call.reg(s0)) = noFx;
     }
     else
     {
         call.leave(s5, call.reg(s6) << 2);
+        pieceOffset = call.reg(s5);
     }
 move:
     {
-        const uint32_t pieces2 = element<&Debris::pieces>(call.reg(s3));
+        const uint32_t pieces2 = element<&Debris::pieces>(pieceSlot);
         drawMe = as<HierCsPool>(pieces2)->drawMe;
         call.leave(v0, drawMe);
         call.leave(v1, pieces2);
@@ -576,19 +590,19 @@ move:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     {
-        const uint32_t pieces3 = element<&Debris::pieces>(call.reg(s3));
+        const uint32_t pieces3 = element<&Debris::pieces>(pieceSlot);
         const uint32_t angle = pieces3 + 0x64;
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, angle)})) return;
     }
 afterBoundFAngle2:
     {
-        const uint32_t pieces4 = element<&Debris::pieces>(call.reg(s3));
+        const uint32_t pieces4 = element<&Debris::pieces>(pieceSlot);
         const uint32_t angle2 = pieces4 + 0x68;
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, angle2)})) return;
     }
 afterBoundFAngle3:
     {
-        const uint32_t pieces5 = element<&Debris::pieces>(call.reg(s3));
+        const uint32_t pieces5 = element<&Debris::pieces>(pieceSlot);
         const uint32_t angles3 = pieces5 + 0x60;
         const uint32_t angles = pieces5 + 0x20;
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, angles), argIn(a1, angles3)})) return;
@@ -609,16 +623,16 @@ afterMathfRotMatrixRPH1:
         {
             if (call.reg64(v1) == 0)
             {
-                call.leave(a0, element<&Debris::pieces>(call.reg(s3)));
+                call.leave(a0, element<&Debris::pieces>(pieceSlot));
                 goto terrain;
             }
-            call.leave(v0, element<&Debris::pieces>(call.reg(s3)));
+            call.leave(v0, element<&Debris::pieces>(pieceSlot));
             goto hatTest;
         }
     }
     if (call.reg64(v1) == call.reg64(v0))
         goto noGround;
-    call.leave(v0, element<&Debris::pieces>(call.reg(s3)));
+    call.leave(v0, element<&Debris::pieces>(pieceSlot));
     goto hatTest;
 terrain:
     if (call.callGuest(8, kTerrainGetQuickHAT, kAfterTerrainGetQuickHAT, {argIn(a0, call.reg(a0) + 0x10)})) return;
@@ -626,7 +640,7 @@ afterTerrainGetQuickHAT:
     f[3] = f[0];
     goto checkGround;
 floor:
-    pieces15 = element<&Debris::pieces>(call.reg(s3));
+    pieces15 = element<&Debris::pieces>(pieceSlot);
     call.leave(v0, pieces15);
     {
          // type: v0 HierCsPool
@@ -652,7 +666,7 @@ hatTest:
     as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(sum7));
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
-    pieces16 = element<&Debris::pieces>(call.reg(s3));
+    pieces16 = element<&Debris::pieces>(pieceSlot);
     call.leave(v0, pieces16);
     {
          // type: v0 HierCsPool
@@ -679,7 +693,7 @@ checkGround:
             goto afterMathfRotMatrixRPH2;
     }
     {
-        bouncesAt = call.reg(v0) + call.reg(fp);
+        bouncesAt = call.reg(v0) + pieceByteOffset;
         bounces = element<&Debris::bounces>(bouncesAt);
         fewBounces = static_cast<int64_t>(wide(bounces)) < 2;
         f[0] = as<Debris>(self)->velocities[0];
@@ -705,7 +719,7 @@ checkGround:
         {
             f[1] = velocities5 ^ 0x80000000;
             c0_4 = 0x3ecccccdu; // 0.4f
-            const uint32_t pieceAt3 = call.reg(s7) + call.reg(s5);
+            const uint32_t pieceAt3 = piecesStart + pieceOffset;
             // type: pieceAt3 Debris 0x920
             const uint32_t bounces2 = bounces + 1;
             const uint32_t pieces6 = element<&Debris::pieces>(pieceAt3);
@@ -751,7 +765,7 @@ checkGround:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t pieceAt = call.reg(s7) + call.reg(s5);
+            const uint32_t pieceAt = piecesStart + pieceOffset;
             // type: pieceAt Debris 0x920
             as<Debris>(self)->velocities[2] = f[20];
             const uint32_t pieces7 = element<&Debris::pieces>(pieceAt);
@@ -769,7 +783,7 @@ checkGround:
         as<HierCsPool>(pieces17)->positionZ = f[0];
     }
     {
-        const uint32_t pieceAt2 = call.reg(s7) + call.reg(s5);
+        const uint32_t pieceAt2 = piecesStart + pieceOffset;
         // type: pieceAt2 Debris 0x920
         as<Debris>(self)->spins[0] = f[20];
         as<Debris>(self)->spins[1] = f[20];
@@ -797,7 +811,7 @@ afterSmoothEasyInAngle1:
     {
         const uint32_t pieces9 = element<&Debris::pieces>(call.reg(s0));
         as<HierCsPool>(pieces9)->pitch = f[0];
-        const uint32_t pieces10 = element<&Debris::pieces>(call.reg(s3));
+        const uint32_t pieces10 = element<&Debris::pieces>(pieceSlot);
         roll3 = as<HierCsPool>(pieces10)->roll;
         f[12] = roll3;
         f[0] = roll3 & 0x7FFFFFFFu;
@@ -814,9 +828,9 @@ afterSmoothEasyInAngle1:
      if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
     {
-        const uint32_t pieces11 = element<&Debris::pieces>(call.reg(s3));
+        const uint32_t pieces11 = element<&Debris::pieces>(pieceSlot);
         as<HierCsPool>(pieces11)->roll = f[0];
-        const uint32_t pieces12 = element<&Debris::pieces>(call.reg(s3));
+        const uint32_t pieces12 = element<&Debris::pieces>(pieceSlot);
         const uint32_t angles4 = pieces12 + 0x60;
         const uint32_t angles2 = pieces12 + 0x20;
         call.leave(v0, pieces11);
@@ -826,15 +840,17 @@ afterMathfRotMatrixRPH2:
     call.leave(s6, call.reg(s6) + 1);
 pieceDone:
     {
-        const uint32_t nextS3 = call.reg(s3) + 4;
+        const uint32_t nextS3 = pieceSlot + 4;
         const uint32_t nextVector = self + 0x10;
         self = nextVector;
         indexBelow64 = static_cast<int64_t>(call.reg64(s6)) < 64;
-        const uint32_t nextPieceOffset = call.reg(fp) + 4;
+        const uint32_t nextPieceOffset = pieceByteOffset + 4;
         call.leave(v0, indexBelow64);
         call.leave(s1, nextVector);
         call.leave(s3, nextS3);
+        pieceSlot = call.reg(s3);
         call.leave(fp, nextPieceOffset);
+        pieceByteOffset = call.reg(fp);
     }
     if (wide(indexBelow64) != 0)
     {
@@ -853,6 +869,7 @@ expire:
         call.leave(s0, fxBase);
         call.leave(s1, piecesBase);
         call.leave(s2, 0xffffffffu);
+        noFx = call.reg(s2);
         call.leave(s6, 0x3f);
     }
     while (true)
@@ -873,7 +890,7 @@ clearPiece:
         {
              if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2)) return;
         afterParticleKillFx2:
-            element<&Debris::fx>(call.reg(s0)) = call.reg(s2);
+            element<&Debris::fx>(call.reg(s0)) = noFx;
         }
         {
             const uint32_t nextFx = call.reg(s0) + 4;
@@ -910,13 +927,18 @@ done:
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
+        noFx = call.reg(s2);
         call.leave64(s3, savedS3);
+        pieceSlot = call.reg(s3);
         call.leave64(s4, savedS4);
         debris = call.reg(s4);
         call.leave64(s5, savedS5);
+        pieceOffset = call.reg(s5);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
+        piecesStart = call.reg(s7);
         call.leave64(fp, savedFp);
+        pieceByteOffset = call.reg(fp);
     }
     call.leave(sp, call.sp() + 0xe0);
     return;
@@ -1010,6 +1032,7 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     {
         kHierSetCsEpNode = 0x1d4ed8, kTransform1da298 = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfRPHFromMatrix = 0x1dbc60, kMathfRotationFromVector = 0x1dbd98, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e67d0, kParticleGetParticle = 0x1e7088, kParticleKillFx = 0x1e70b0, kTimerGetFrameTime = 0x1f6b38, kAfterParticleKillFx = 0x1205b4, kAfterTimerGetFrameTime = 0x1205d4, kAfterHierSetCsEpNode1 = 0x120758, kAfterMathfRotMatrixRPH1 = 0x120774, kAfterTransform1 = 0x120788, kAfterMathfRotationFromVector1 = 0x1207d0, kAfterMathfRotMatrixRPH2 = 0x1207dc, kAfterMathfRandf1 = 0x1207ec, kAfterMathfRandf2 = 0x12080c, kAfterTransform2 = 0x120838, kAfterMathfCopyVector1 = 0x120848, kAfterHierSetCsEpNode2 = 0x120894, kAfterMathfRotMatrixRPH3 = 0x1208c8, kAfterTransform3 = 0x1208dc, kAfterMathfRotationFromVector2 = 0x120924, kAfterMathfRotMatrixRPH4 = 0x120934, kAfterMathfMulMatrix = 0x120944, kAfterMathfRandf3 = 0x120954, kAfterMathfRandf4 = 0x120974, kAfterTransform4 = 0x1209a0, kAfterMathfRPHFromMatrix = 0x1209b0, kAfterHierSetCsEpNode3 = 0x1209ec, kAfterMathfRandf5 = 0x120a14, kAfterMathfRotMatrixRPH5 = 0x120a40, kAfterMathfRandf6 = 0x120a70, kAfterMathfRand1 = 0x120aa0, kAfterMathfRandf7 = 0x120ab0, kAfterMathfRandf8 = 0x120ac8, kAfterMathfRandf9 = 0x120aec, kAfterTransform5 = 0x120b28, kAfterMathfCopyVector2 = 0x120b44, kAfterParticleCreateFx = 0x120b90, kAfterParticleGetParticle = 0x120ba4, kAfterMathfRotMatrixRPH6 = 0x120c2c, kAfterTransform6 = 0x120c3c, kAfterMathfRand2 = 0x120c94, kAfterMathfRandf10 = 0x120cac, kAfterMathfRandf11 = 0x120cdc, kAfterMathfRand3 = 0x120d08, kAfterMathfRandf12 = 0x120d20, kAfterMathfRandf13 = 0x120d50, kFindFree = 0x120528, kKillFx = 0x1205a0, kNextNode = 0x120660
     };
+    uint32_t pieceVecOffset = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t firstChildSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1407,6 +1430,7 @@ checkOpcode:
         call.leave(a1, firstChild2);
         call.leave(s0, pieceAt);
         call.leave(fp, pieceVectorOffset);
+        pieceVecOffset = call.reg(fp);
     }
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode1)) return;
 afterHierSetCsEpNode1:
@@ -1477,7 +1501,7 @@ afterMathfRandf2:
     {
         c0_124 = 0x3df5c28fu; // 0.12f
         const uint32_t recordAt = self + call.reg(s1);
-        const uint32_t velocityOffset = call.reg(fp) + 0x120;
+        const uint32_t velocityOffset = pieceVecOffset + 0x120;
         const uint64_t matrix2 = call.reg64(s6);
         sum27 = bozo::fadd(ctx, f[24], c0_124);
         const uint32_t out = recordAt + velocityOffset;
@@ -1532,6 +1556,7 @@ checkOpcode4:
             call.leave(s1, pieceAt4);
             call.leave(s3, firstChildSavedPlus16);
             call.leave(fp, pieceVectorOffset2);
+            pieceVecOffset = call.reg(fp);
         }
         if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode2)) return;
     afterHierSetCsEpNode2:
@@ -1615,7 +1640,7 @@ checkOpcode4:
         {
             c0_125 = 0x3df5c28fu; // 0.12f
             const uint32_t recordAt2 = self + call.reg(s2);
-            const uint32_t velocityOffset2 = call.reg(fp) + 0x120;
+            const uint32_t velocityOffset2 = pieceVecOffset + 0x120;
             const uint64_t matrix3 = call.reg64(s6);
             sum28 = bozo::fadd(ctx, f[24], c0_125);
             const uint32_t out2 = recordAt2 + velocityOffset2;
@@ -1795,6 +1820,7 @@ storeSide:
         call.leave64(a1, vector3);
         call.leave(a2, out3);
         call.leave(fp, pieceVectorOffset3);
+        pieceVecOffset = call.reg(fp);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform5)) return;
 afterTransform5:
@@ -1873,7 +1899,7 @@ createFx:
             }
         }
         {
-            const uint32_t recordOffset = call.reg(fp) + call.reg(s1);
+            const uint32_t recordOffset = pieceVecOffset + call.reg(s1);
             f[1] = 0x3f000000u;
             const uint32_t debris4 = self + recordOffset;
             {
@@ -1921,7 +1947,7 @@ createFx:
         {
             turnedPushY = as<DebrisStuffBlowDebrisFrame>(call.sp())->turnedPushY;
             f[2] = turnedPushY;
-            const uint32_t debris5 = call.reg(v1) + call.reg(fp);
+            const uint32_t debris5 = call.reg(v1) + pieceVecOffset;
             const uint32_t debris6 = self + debris5;
             {
                  // type: debris6 Debris
@@ -1958,7 +1984,7 @@ createFx:
             f[0] = spins;
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, debrisIndex11, 0xb20u));
             {
-                const uint32_t debris7 = call.reg(v1) + call.reg(fp);
+                const uint32_t debris7 = call.reg(v1) + pieceVecOffset;
                 const uint32_t debris8 = self + debris7;
                 // type: debris8 Debris
                 as<Debris>(debris8)->spins[0] = spins;
@@ -1979,7 +2005,7 @@ createFx:
             {
                 spins2 = bozo::fsub(ctx, f[1], f[0]);
                 f[1] = spins2;
-                const uint32_t debris9 = call.reg(v1) + call.reg(fp);
+                const uint32_t debris9 = call.reg(v1) + pieceVecOffset;
                 const uint32_t debris10 = self + debris9;
                 // type: debris10 Debris
                 as<Debris>(debris10)->spins[0] = spins2;
@@ -2002,7 +2028,7 @@ createFx:
             f[0] = spins3;
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, debrisIndex13, 0xb20u));
             {
-                const uint32_t debris11 = call.reg(v1) + call.reg(fp);
+                const uint32_t debris11 = call.reg(v1) + pieceVecOffset;
                 const uint32_t debris12 = self + debris11;
                 // type: debris12 Debris
                 as<Debris>(debris12)->spins[1] = spins3;
@@ -2022,7 +2048,7 @@ createFx:
         {
             spins4 = bozo::fsub(ctx, f[1], f[0]);
             f[1] = spins4;
-            const uint32_t debris13 = call.reg(v1) + call.reg(fp);
+            const uint32_t debris13 = call.reg(v1) + pieceVecOffset;
             const uint32_t debris14 = self + debris13;
             // type: debris14 Debris
             as<Debris>(debris14)->spins[1] = spins4;
@@ -2034,7 +2060,7 @@ createFx:
         call.leave(v0, 0xb20);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0xb20u));
         {
-            const uint32_t debris15 = call.reg(v1) + call.reg(fp);
+            const uint32_t debris15 = call.reg(v1) + pieceVecOffset;
             const uint32_t debris16 = self + debris15;
             // type: debris16 Debris
             as<Debris>(debris16)->spins[1] = f[0];
@@ -2053,7 +2079,7 @@ resetPiece:
         const uint32_t hierField8 = call.read<uint16_t>((hier2 + 8));
         const uint32_t pieceOffset3 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pieceOffset;
         const uint32_t recordOffset3 = pieceOffset3 + call.reg(v0);
-        const uint32_t recordOffset2 = call.reg(fp) + call.reg(v0);
+        const uint32_t recordOffset2 = pieceVecOffset + call.reg(v0);
         const uint32_t debris19 = self + recordOffset3;
         const uint32_t debris17 = self + recordOffset2;
         // type: debris17 Debris

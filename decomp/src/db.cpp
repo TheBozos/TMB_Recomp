@@ -99,6 +99,8 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     {
         kAnimationSetInstance = 0x1bfc50, kAnimationSetGlobal = 0x1bfe50, kDbsTraverse = 0x1c0300, kDbsRelocateViaPtrListFile = 0x1c0c28, kGetNgpFilesLoaded = 0x1c25a0, kGetNgpAddr = 0x1c2620, kHdSaveColGrid = 0x1c8780, kAfterHdSaveColGrid = 0x11f91c, kAfterGetNgpAddr = 0x11f930, kAfterDbsRelocateViaPtrListFile = 0x11f940, kAfterAnimationSetGlobal = 0x11f980, kAfterAnimationSetInstance = 0x11fa04, kAfterDbsTraverse = 0x11fa14, kAfterGetNgpFilesLoaded = 0x11fa30, kNextGlobal = 0x11f958, kNextNode = 0x11f9b0, kNextFile = 0x11f928
     };
+    uint32_t fileNodes = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t procPage = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t ngpFile = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t nodeIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t file = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -138,6 +140,7 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     if (call.callGuest(8, kHdSaveColGrid, kAfterHdSaveColGrid)) return;
 afterHdSaveColGrid:
     call.leave(s5, 0x120000);
+    procPage = call.reg(s5);
     goto checkFile;
 nextFile:
     call.leave(s0, 0);
@@ -151,13 +154,14 @@ afterDbsRelocateViaPtrListFile:
     rootCount = as<NgpFile>(ngpFile)->rootCount;
     call.leave(t0, rootCount);
     call.leave(s2, ngpFile + 4);
+    fileNodes = call.reg(s2);
     if (static_cast<int64_t>(wide(rootCount)) <= 0)
         goto noNodes;
     call.leave(s4, file + 1);
     call.leave(v0, nodeIndex << 2);
 nextGlobal:
     {
-        const uint32_t hierHeadRef = call.reg(s2) + call.reg(v0);
+        const uint32_t hierHeadRef = fileNodes + call.reg(v0);
         const uint32_t nextNodeIndex = nodeIndex + 1;
         const uint32_t head = as<HierHeadRef>(hierHeadRef)->head;
         const uint32_t word = as<hierhead>(head)->word;
@@ -201,18 +205,19 @@ instances:
         goto checkFile;
     }
     call.leave(s2, ngpFile + 4);
+    fileNodes = call.reg(s2);
     call.leave(a0, nodeIndex << 2);
 nextNode:
     {
         as<DbInitDbFrame>(call.sp())->traverseX = 0;
         as<DbInitDbFrame>(call.sp())->traverseY = 0;
-        const uint32_t hierHeadRef2 = call.reg(s2) + call.reg(a0);
+        const uint32_t hierHeadRef2 = fileNodes + call.reg(a0);
         const uint32_t nodeRefOffset = call.reg(a0) + 4;
         const uint32_t nextNodeIndex2 = nodeIndex + 1;
         const uint32_t head2 = as<HierHeadRef>(hierHeadRef2)->head;
         const uint32_t nodeRefAt = ngpFile + nodeRefOffset;
         as<DbInitDbFrame>(call.sp())->traverseZ = 0;
-        const uint32_t traverseParam = call.reg(s5) - 0x598;
+        const uint32_t traverseParam = procPage - 0x598;
         const uint32_t word2 = as<hierhead>(head2)->word;
         nodeOpcode2 = wide(word2) & 0x3full;
         const uint64_t traverseAt = call.reg64(sp);

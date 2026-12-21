@@ -93,6 +93,10 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     {
         kCsColorSave = 0x1c0170, kMathfCopyMatrixNotAligned = 0x1dafa8, kMathfUnitMatrix = 0x1db098, kResetcomWriteKeys = 0x1ec790, kAfterWriteKeys = 0x15bdfc, kAfterMathfCopyMatrixNotAligned = 0x15be64, kAfterMathfUnitMatrix = 0x15be80, kAfterSave = 0x15beb8, kNextPlayer = 0x15be28, kNoVehicle = 0x15be6c, kPlayerDone = 0x15be84
     };
+    uint32_t writeCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t bytesWritten = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t buffer = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t gameHighOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t index = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t resetObj4Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -121,15 +125,17 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     }
     call.open64(0x80, {{s4, 0x40}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
     call.move(s4, a1);
+    buffer = call.reg(s4);
     call.leave(s5, 0);
     index = call.reg(s5);
     call.leave(s6, 0x1b0000);
+    gameHighOffset = call.reg(s6);
     if (call.callGuest(8, kResetcomWriteKeys, kAfterWriteKeys)) return;
 afterWriteKeys:
     {
         const uint64_t commonSize = call.reg64(v0);
         f[0] = 0x3f800000u;
-        const uint32_t resetObj4 = call.reg(s4) + static_cast<uint32_t>(commonSize);
+        const uint32_t resetObj4 = buffer + static_cast<uint32_t>(commonSize);
         // type: resetObj4 ResetObj 0xb14
         as<ResetObj>(resetObj4 - 0xb14)->playersKeyType = 0xau;
         as<ResetObj>(resetObj4 - 0xb14)->playersKeySize = 0x590u;
@@ -137,8 +143,10 @@ afterWriteKeys:
         const uint32_t matrixAt = resetObj4 + 0x50;
         call.leave(at, 0x3f800000);
         call.leave(s0, resetObj4);
+        writeCursor = call.reg(s0);
         call.leave(s1, matrixAt);
         call.leave64(s2, commonSize);
+        bytesWritten = call.reg(s2);
         call.leave(s3, resetObj4);
         resetObj4Saved = call.reg(s3);
     }
@@ -148,7 +156,7 @@ nextPlayer:
         {
             const uint32_t game = sdata->game;
             const uint32_t playerOffset = index << 2;
-            const uint32_t gameHigh = game + call.reg(s6);
+            const uint32_t gameHigh = game + gameHighOffset;
             const uint32_t playerEntryAt = gameHigh + playerOffset;
             // type: playerEntryAt TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(playerEntryAt + 0x28b0);
@@ -162,13 +170,13 @@ nextPlayer:
         {
             positionWord = as<Vehicle>(vehicle)->positionWord;
             call.move(a0, s1);
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = positionWord;
+            element<&ResetObj::playerPosition>(writeCursor + 0x10) = positionWord;
             positionWord4 = as<Vehicle>(vehicle)->positionWord4;
             f[1] = positionWord4;
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = positionWord4;
+            element<&ResetObj::playerPosition>(writeCursor + 0x14) = positionWord4;
             positionWord8 = as<Vehicle>(vehicle)->positionWord8;
             f[0] = positionWord8;
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = positionWord8;
+            element<&ResetObj::playerPosition>(writeCursor + 0x18) = positionWord8;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
         afterMathfCopyMatrixNotAligned:
             call.leave(s5, index + 1);
@@ -177,17 +185,18 @@ nextPlayer:
         else
         {
         noVehicle:
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = 0;
+            element<&ResetObj::playerPosition>(writeCursor + 0x10) = 0;
             call.move(a0, s1);
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = 0;
-            element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = 0;
+            element<&ResetObj::playerPosition>(writeCursor + 0x14) = 0;
+            element<&ResetObj::playerPosition>(writeCursor + 0x18) = 0;
             if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
         afterMathfUnitMatrix:
             call.leave(s5, index + 1);
             index = call.reg(s5);
         }
     playerDone:
-        call.leave(s0, call.reg(s0) + 0x10);
+        call.leave(s0, writeCursor + 0x10);
+        writeCursor = call.reg(s0);
         call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 4);
         call.leave(s1, call.reg(s1) + 0x40);
         if (call.reg64(v0) == 0)
@@ -196,8 +205,8 @@ nextPlayer:
     }
     {
         const uint32_t playersKeySize = as<ResetObj>(resetObj4Saved - 0xb14)->playersKeySize;
-        const uint32_t writtenAfterPlayers = call.reg(s2) + playersKeySize;
-        const uint32_t resetObj3 = call.reg(s4) + writtenAfterPlayers;
+        const uint32_t writtenAfterPlayers = bytesWritten + playersKeySize;
+        const uint32_t resetObj3 = buffer + writtenAfterPlayers;
         // type: resetObj3 ResetObj 0x10a4
         as<ResetObj>(resetObj3 - 0x10a4)->colorsKeyType = 0x7d0u;
         const uint32_t colorsAt = resetObj3 + 8;
@@ -207,30 +216,32 @@ nextPlayer:
         call.leave(a0, colorsAt);
         call.leave(a1, 0x14);
         call.leave(s0, resetObj3);
+        writeCursor = call.reg(s0);
         call.leave(s2, writtenAfterPlayers);
+        bytesWritten = call.reg(s2);
     }
     if (call.callGuest(8, kCsColorSave, kAfterSave)) return;
 afterSave:
     {
-        const uint32_t colorsKeySize = as<ResetObj>(call.reg(s0) - 0x10a4)->colorsKeySize;
+        const uint32_t colorsKeySize = as<ResetObj>(writeCursor - 0x10a4)->colorsKeySize;
         const uint32_t game2 = sdata->game;
-        const uint32_t writtenAfterColors = call.reg(s2) + colorsKeySize;
-        const uint32_t resetObj6 = call.reg(s4) + writtenAfterColors;
+        const uint32_t writtenAfterColors = bytesWritten + colorsKeySize;
+        const uint32_t resetObj6 = buffer + writtenAfterColors;
         // type: resetObj6 ResetObj 0x10b8
         const uint32_t gameHigh2 = game2 + 0x1b0000u;
         gravity = fieldAt<&TheGame::gravity>(gameHigh2 + 0x3d7c);
         const uint32_t writtenAfter2001 = writtenAfterColors + 0x18;
-        const uint32_t resetObj2 = call.reg(s4) + writtenAfter2001;
+        const uint32_t resetObj2 = buffer + writtenAfter2001;
         // type: resetObj2 ResetObj 0x10d0
         const uint32_t highwayDirector = game2 + 0x154e30u;
         // type: highwayDirector HighwayDirector
         as<ResetObj>(resetObj2 - 0x10d0)->gravity = gravity;
         const uint32_t writtenAfterGravity = writtenAfter2001 + 0xc;
-        const uint32_t resetObj5 = call.reg(s4) + writtenAfterGravity;
+        const uint32_t resetObj5 = buffer + writtenAfterGravity;
         // type: resetObj5 ResetObj 0x10dc
         defaultGroundHeight = fieldAt<&TheGame::defaultGroundHeight>(gameHigh2 + 0x3d78);
         const uint32_t writtenAfterGround = writtenAfterGravity + 0xc;
-        const uint32_t resetObj = call.reg(s4) + writtenAfterGround;
+        const uint32_t resetObj = buffer + writtenAfterGround;
         // type: resetObj ResetObj 0x10e8
         as<ResetObj>(resetObj5 - 0x10dc)->groundHeight = defaultGroundHeight;
         as<ResetObj>(resetObj6 - 0x10b8)->key2001Size = 0x18u;
@@ -260,6 +271,7 @@ afterSave:
         call.leave(t2, 0xc);
         call.leave(t3, resetObj6);
         call.leave(s2, writtenAfterGround);
+        bytesWritten = call.reg(s2);
     }
     return finish();
 }
@@ -287,6 +299,8 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     {
         kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kMathfCopyMatrixNotAligned = 0x1dafa8, kResetcomReadKey = 0x1ec9e0, kAfterMathfCopyMatrixNotAligned = 0x15c04c, kAfterLoad = 0x15c070, kAfterSetGravity = 0x15c088, kAfterSetDefaultGroundHeight = 0x15c09c, kAfterSetTrafficDensity1 = 0x15c0b8, kAfterSetTrafficDensity2 = 0x15c0d0, kAfterReadKey = 0x15c0e0, kNextPlayer = 0x15c010, kAbove2001 = 0x15bfd8, kPlayers = 0x15c000, kColors = 0x15c068, kGravitySize = 0x15c078, kGravity = 0x15c080, kGroundHeight = 0x15c090, kTraffic = 0x15c0a4, kCommon = 0x15c0d8, kReturnSize = 0x15c0e4, kFinish = 0x15c0e8
     };
+    uint32_t playerIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t gameHighOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}}); };
@@ -387,15 +401,17 @@ players:
     call.move(s0, s1);
     // type: s0 ResetObj 0xb14
     call.leave(s2, 0);
+    playerIndex = call.reg(s2);
     call.leave(s3, 0x1b0000);
+    gameHighOffset = call.reg(s3);
     call.leave(s1, call.reg(s1) + 0x50);
     while (true)
     {
 nextPlayer:
         {
             const uint32_t game = sdata->game;
-            const uint32_t playerOffset = call.reg(s2) << 2;
-            const uint32_t gameHigh = game + call.reg(s3);
+            const uint32_t playerOffset = playerIndex << 2;
+            const uint32_t gameHigh = game + gameHighOffset;
             const uint32_t playerEntryAt = gameHigh + playerOffset;
             // type: playerEntryAt TheGame 0x1b0000
             vehicle = element<&TheGame::playerVehicles>(playerEntryAt + 0x28b0);
@@ -420,7 +436,7 @@ nextPlayer:
         }
     afterMathfCopyMatrixNotAligned:
         {
-            const uint32_t nextIndex = call.reg(s2) + 1;
+            const uint32_t nextIndex = playerIndex + 1;
             const uint32_t nextMatrixAt = call.reg(s1) + 0x40;
             morePlayers = static_cast<int64_t>(wide(nextIndex)) < 2;
             const uint32_t nextPositionAt = call.reg(s0) + 0x10;
@@ -428,6 +444,7 @@ nextPlayer:
             call.leave(s0, nextPositionAt);
             call.leave(s1, nextMatrixAt);
             call.leave(s2, nextIndex);
+            playerIndex = call.reg(s2);
         }
         if (wide(morePlayers) == 0)
             break;

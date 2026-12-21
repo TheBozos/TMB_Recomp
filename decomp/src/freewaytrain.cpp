@@ -366,6 +366,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         kCarInitBefore = 0x12e958, kCarUpdate = 0x12e408, kResetLoop = 0x12e2b0, kReset = 0x12e2b8,
         kUpdateStart = 0x12e2c8, kUpdateLoop = 0x12e2d0, kUpdated = 0x12e2d8
     };
+    uint32_t resetEnd = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
     // Which part runs first: the resets (1, 2 resumed after the call), the update's start (3), its loop (4, 5).
     int part;
@@ -386,6 +387,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         call.move(s0, s1);
         car = call.reg(s0);
         call.leave(s2, call.reg(s1) + 0x180);
+        resetEnd = call.reg(s2);
         part = 1;
         break;
     }
@@ -405,7 +407,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         }
         call.leave(s0, car + 0x60);
         car = call.reg(s0);
-        const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(call.reg(s2));
+        const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(resetEnd);
         call.leave(v0, more);
         if (!more)
         {

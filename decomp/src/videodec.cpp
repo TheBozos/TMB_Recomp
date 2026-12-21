@@ -561,6 +561,7 @@ TMB_ROUTINE(0x1fe8e8, "videoDecMain__FP8VideoDec", calls, none)
     {
         kVideoDecSetState = 0x1fe728, kDecBs0 = 0x1fe958, kVoBufReset = 0x1fede8, kViBufReset = 0x2025f8, kAfterViBufReset = 0x1fe904, kAfterVoBufReset = 0x1fe914, kAfterDecBs0 = 0x1fe91c, kWaitEmpty = 0x1fe920
     };
+    uint32_t voBufAt = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -589,6 +590,7 @@ afterViBufReset:
     {
         call.leave(a0, sym::voBuf.address);
         call.leave(s0, sym::voBuf.address);
+        voBufAt = call.reg(s0);
     }
     if (call.callGuest(8, kVoBufReset, kAfterVoBufReset)) return;
 afterVoBufReset:
@@ -597,7 +599,7 @@ afterDecBs0:
     while (true)
     {
 waitEmpty:
-        voBuf = element<&GameData::voBuf>(call.reg(s0) + 0xc);
+        voBuf = element<&GameData::voBuf>(voBufAt + 0xc);
         call.leave(v0, voBuf);
         if (wide(voBuf) == 0)
             break;
@@ -633,6 +635,10 @@ TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
     {
         kDispSetTags = 0x1c13c0, kSwitchThread = 0x1df4c0, kErrMessage = 0x1df800, kVideoDecGetState = 0x1fe720, kVoBufIncCount = 0x1fee18, kVoBufGetData = 0x1fee98, kSceMpegGetPicture = 0x2089e0, kSceMpegIsEnd = 0x208af8, kSceMpegReset = 0x208b18, kAfterWaitTag = 0x1fe9a0, kAfterVoBufGetData = 0x1fe9ac, kAfterSceMpegGetPicture = 0x1fe9c0, kAfterErrMessage = 0x1fe9d4, kAfterSetTopTags = 0x1fea78, kAfterSetBottomTags = 0x1feac4, kAfterVoBufIncCount = 0x1feafc, kAfterYield = 0x1feb04, kAfterSceMpegIsEnd = 0x1feb0c, kAfterVideoDecGetState = 0x1feb1c, kAfterSceMpegReset = 0x1feb38, kWaitTag = 0x1fe998, kNextTagPair = 0x1fea30, kNextPicture = 0x1fe9a4, kGotPicture = 0x1fe9d8, kTagsSet = 0x1feaf0, kPictureDone = 0x1feaf4, kStop = 0x1feb30
     };
+    uint32_t entryIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t fieldTagOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t tagOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t dataOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t widthSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t heightSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xc0, {{ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}}); };
@@ -733,6 +739,7 @@ gotPicture:
             call.leave(a1, sym::voBuf.address);
             call.leave(s0, width);
             call.leave(s1, 0);
+            entryIndex = call.reg(s1);
             call.leave(s2, height);
             call.leave(s5, offsetX);
             call.leave(s7, offsetY);
@@ -743,8 +750,11 @@ gotPicture:
     {
         {
             call.leave64(s3, 0x1ab40ull);
+            fieldTagOffset = call.reg(s3);
             call.leave(s4, 0);
+            tagOffset = call.reg(s4);
             call.leave(s6, 0);
+            dataOffset = call.reg(s6);
         }
         while (true)
         {
@@ -752,8 +762,8 @@ gotPicture:
             {
                 const uint32_t voBuf3 = element<&GameData::voBuf>(0x4c0000u + 0x4a18); // voBuf
                 const uint32_t voBuf4 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
-                const uint32_t data = voBuf3 + call.reg(s6);
-                const uint32_t tagBase = voBuf4 + call.reg(s4);
+                const uint32_t data = voBuf3 + dataOffset;
+                const uint32_t tagBase = voBuf4 + tagOffset;
                 as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
                 const uint32_t tag = tagBase + 0x40;
                 as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
@@ -767,13 +777,13 @@ gotPicture:
             }
         afterSetTopTags:
             {
-                const uint32_t nextEntry = call.reg(s1) + 1;
+                const uint32_t nextEntry = entryIndex + 1;
                 const uint32_t voBuf5 = element<&GameData::voBuf>(0x4c0000u + 0x4a18); // voBuf
                 const uint32_t voBuf6 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
-                const uint32_t data2 = voBuf5 + call.reg(s6);
-                const uint32_t tagBase2 = voBuf6 + call.reg(s4);
+                const uint32_t data2 = voBuf5 + dataOffset;
+                const uint32_t tagBase2 = voBuf6 + tagOffset;
                 as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
-                const uint32_t tag2 = tagBase2 + call.reg(s3);
+                const uint32_t tag2 = tagBase2 + fieldTagOffset;
                 as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
                 const uint64_t offsetX3 = call.reg64(s5);
                 const uint64_t offsetY3 = call.reg64(s7);
@@ -790,20 +800,23 @@ gotPicture:
                 call.leave64(t2, widthArg2);
                 call.leave64(t3, halfHeight3);
                 call.leave(s1, nextEntry);
+                entryIndex = call.reg(s1);
             }
             if (call.callGuest(8, kDispSetTags, kAfterSetBottomTags)) return;
         afterSetBottomTags:
             {
                 const uint32_t voBuf7 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
-                const uint32_t nextData = call.reg(s6) + 0x118000u;
+                const uint32_t nextData = dataOffset + 0x118000u;
                 entriesLeft = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(voBuf7));
-                const uint32_t nextTagOffset = call.reg(s4) + 0x85740u;
+                const uint32_t nextTagOffset = tagOffset + 0x85740u;
                 call.leave64(v0, 0x118000ull);
                 call.leave64(v1, 0x85740ull);
                 call.leave(a0, entriesLeft);
                 call.leave(a1, sym::voBuf.address);
                 call.leave(s4, nextTagOffset);
+                tagOffset = call.reg(s4);
                 call.leave(s6, nextData);
+                dataOffset = call.reg(s6);
             }
             if (wide(entriesLeft) == 0)
                 break;
@@ -1047,6 +1060,7 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
     {
         kMemcpy = 0x21d008, kAfterMemcpy1 = 0x1fecd8, kAfterMemcpy2 = 0x1fece8, kAfterMemcpy3 = 0x1fecfc, kAfterMemcpy4 = 0x1fed1c, kAfterMemcpy5 = 0x1fed2c, kAfterMemcpy6 = 0x1fed40, kAfterMemcpy7 = 0x1fed54, kAfterMemcpy8 = 0x1fed64, kS0FitsD0 = 0x1fed04, kAllInD0 = 0x1fed48, kFinish = 0x1fed68
     };
+    uint32_t firstDestSpare = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t srcSize = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t destSize = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t srcSize1Saved = call.reg(s6); // what s6 holds (a resume re-enters here)
@@ -1118,6 +1132,7 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
     {
         call.leave(v0, static_cast<int64_t>(srcSize0) < static_cast<int64_t>(destSize0));
         call.leave(s3, static_cast<uint32_t>(destSize0) - static_cast<uint32_t>(srcSize0));
+        firstDestSpare = call.reg(s3);
         if (call.reg64(v0) == 0)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
@@ -1146,7 +1161,7 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
         afterMemcpy5:
             {
                 const uint32_t srcEnd1 = ps1Saved + destSize;
-                const uint32_t size = srcSize1Saved - call.reg(s3);
+                const uint32_t size = srcSize1Saved - firstDestSpare;
                 const uint32_t source = srcEnd1 - srcSize;
                 const uint64_t destination2 = call.reg64(s7);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, destination2), argIn(a1, source), argIn(a2, size)})) return;

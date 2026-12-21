@@ -366,17 +366,21 @@ TMB_ROUTINE(0x186e68, "calculateRangedVolume__FP8_fvectorT0ii", calls, v0)
         at = 1, v0 = 2, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kManhatDist = 0x1dbb28, kMeasured = 0x186e84;
+    uint32_t outerRange = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t innerRange = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kMeasured)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a2);
+        innerRange = call.reg(s1);
         call.move(s0, a3);
+        outerRange = call.reg(s0);
         if (call.callGuest(8, kManhatDist, kMeasured))
             return;
     }
-    const uint32_t nearest = call.reg(s1), farthest = call.reg(s0);
+    const uint32_t nearest = innerRange, farthest = outerRange;
     {
         f1Value = f[0];
         const uint32_t asFloat = bozo::ps2f::fromInt(nearest);
@@ -3546,6 +3550,7 @@ TMB_ROUTINE(0x185f90, "playDestructibleSound__FP8_fvectoriiii", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
     };
     constexpr uint32_t kMixed = 0x185fcc, kPlayed = 0x185ffc;
+    uint32_t bankIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -3554,6 +3559,7 @@ TMB_ROUTINE(0x185f90, "playDestructibleSound__FP8_fvectoriiii", calls, none)
         call.leave(t1, 0);
         call.move(s1, a2);
         call.move(s0, a1);
+        bankIndex = call.reg(s0);
         if (call.callGuest(8, soundK_kMixVolPan, kMixed, {argIn64(a2, call.reg64(t0)), argIn64(a1, call.reg64(a3)), argIn64(a3, call.reg64(sp)), argIn64(t0, call.reg64(sp) | 4)}))
             return;
         [[fallthrough]];
@@ -3563,7 +3569,7 @@ TMB_ROUTINE(0x185f90, "playDestructibleSound__FP8_fvectoriiii", calls, none)
         if (!soundK_audible(call, 0))
             break;
         call.leave(v0, sym::gGeneralBank);
-        const uint32_t slot = (call.reg(s0) << 2) + sym::gGeneralBank;
+        const uint32_t slot = (bankIndex << 2) + sym::gGeneralBank;
         call.leave(v1, slot);
         if (call.callGuest(8, soundK_kPlayVolPanA, kPlayed, {argIn(a3, as<PlayDestructibleSoundFrame>(call.sp())->pan), argIn64(a1, call.reg64(s1)), argIn(a0, element<&GameData::gGeneralBank>(slot)), argIn(t0, 0), argIn(t1, 0)}))
             return;
@@ -4331,11 +4337,15 @@ TMB_ROUTINE(0x186dd8, "calculateRangeSoundModifier__FP8_fvectorT0ii", calls, non
         at = 1, v0 = 2, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kMeasured = 0x186df4;
+    uint32_t outerRange = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t innerRange = call.reg(s1); // what s1 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a2);
+        innerRange = call.reg(s1);
         call.move(s0, a3);
+        outerRange = call.reg(s0);
         if (call.callGuest(8, drab_kManhatDist, kMeasured))
             return;
     }
@@ -4344,19 +4354,19 @@ TMB_ROUTINE(0x186dd8, "calculateRangeSoundModifier__FP8_fvectorT0ii", calls, non
     uint32_t *f = call.ctx->fu;
     const uint32_t distance = f[0];
     f[1] = distance;
-    const uint32_t inner = bozo::ps2f::fromInt(call.reg(s1));
+    const uint32_t inner = bozo::ps2f::fromInt(innerRange);
     bozo::fcompare(call.ctx, bozo::ps2f::lt(distance, inner));
     call.leave(at, 0x3f800000);
     f[0] = 0x3f800000; // 1.0
     if (!bozo::fcond(call.ctx))
     {
-        const uint32_t outer = bozo::ps2f::fromInt(call.reg(s0));
+        const uint32_t outer = bozo::ps2f::fromInt(outerRange);
         f[0] = outer;
         bozo::fcompare(call.ctx, bozo::ps2f::lt(outer, distance));
         if (!bozo::fcond(call.ctx))
         {
             f[1] = bozo::fsub(call.ctx, outer, distance);
-            const uint32_t span = call.reg(s0) - call.reg(s1);
+            const uint32_t span = outerRange - innerRange;
             call.leave(v0, span);
             f[0] = bozo::fdiv(call.ctx, f[1], bozo::ps2f::fromInt(span));
         }
@@ -5390,6 +5400,7 @@ TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
         s2 = 18, s3 = 19, ra = 31
     };
     constexpr uint32_t kTerminated = 0x16a7e4, kPanned = 0x16a800;
+    uint32_t noHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t animationSound = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -5402,6 +5413,7 @@ TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
             animationSound = static_cast<uint32_t>(selfWide);
             call.leave64(s0, selfWide);
             call.leave(s1, 0xffffffffu);
+            noHandle = call.reg(s1);
             call.leave64(s3, arg);
         }
         const uint32_t handle = as<Launcher>(animationSound - 0x770)->animSoundHandle;
@@ -5436,7 +5448,7 @@ TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
         [[fallthrough]];
     }
     case kPanned:
-        as<Launcher>(animationSound - 0x770)->animSoundHandle = call.reg(s1);
+        as<Launcher>(animationSound - 0x770)->animSoundHandle = noHandle;
         call.leave(v1, 0x480000);
         call.move(a1, s2);
         call.move(t1, s3);
@@ -5468,6 +5480,7 @@ TMB_ROUTINE(0x1764b0, "startSecretDoorSound__16PrisonLevelSound", calls, none)
     };
     constexpr uint32_t kMixed = 0x17650c, kFirst = 0x176538, kSecond = 0x176554;
     constexpr int16_t kDoorY = static_cast<int16_t>(0xa18c); // gp - 0x5e74 (0x4f8ffc): a float with no symbol
+    uint32_t generalBank = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -5505,6 +5518,7 @@ TMB_ROUTINE(0x1764b0, "startSecretDoorSound__16PrisonLevelSound", calls, none)
     }
     case kMixed:
         call.leave(s0, sym::gGeneralBank);
+        generalBank = call.reg(s0);
         call.leave(v0, 1);
         call.leave(a2, as<PrisonLevelSoundStartSecretDoorSoundFrame>(call.sp())->volume);
         call.leave(a0, element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc));
@@ -5517,7 +5531,7 @@ TMB_ROUTINE(0x1764b0, "startSecretDoorSound__16PrisonLevelSound", calls, none)
         [[fallthrough]];
     case kFirst:
         // type: s0 GameData 0x2513d0
-        if (call.callGuest(8, drab_kPlayA, kSecond, {argIn(a0, element<&GameData::gGeneralBank>(call.reg(s0) + 0xc)), argIn(a1, 0xb), argIn(a2, as<PrisonLevelSoundStartSecretDoorSoundFrame>(call.sp())->volume), argIn(t0, 0), argIn(a3, as<PrisonLevelSoundStartSecretDoorSoundFrame>(call.sp())->pan), argIn(t1, 0)}))
+        if (call.callGuest(8, drab_kPlayA, kSecond, {argIn(a0, element<&GameData::gGeneralBank>(generalBank + 0xc)), argIn(a1, 0xb), argIn(a2, as<PrisonLevelSoundStartSecretDoorSoundFrame>(call.sp())->volume), argIn(t0, 0), argIn(a3, as<PrisonLevelSoundStartSecretDoorSoundFrame>(call.sp())->pan), argIn(t1, 0)}))
             return;
         break;
     case kSecond:
@@ -6089,12 +6103,14 @@ TMB_ROUTINE(0x17b8a8, "playRockSound__13LauncherSoundP8_fvector", calls, none)
     constexpr uint64_t kThree = 0x4008000000000000ull; // 3.0 as a double
     constexpr uint32_t kCounted = 0x17b8d0, kConverted = 0x17b8dc, kCompared = 0x17b8ec, kMixed = 0x17b90c,
                        kStamped = 0x17b920, kRolled = 0x17b934, kPlayed = 0x17b950;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
         call.leave(v0, draj_kFullVolume);
         call.move(s1, a0);
+        self = call.reg(s1);
         call.move(s0, a1);
         draj_mixSlots(call);
         if (call.callGuest(8, draj_kFieldCount, kCounted))
@@ -6102,7 +6118,7 @@ TMB_ROUTINE(0x17b8a8, "playRockSound__13LauncherSoundP8_fvector", calls, none)
         [[fallthrough]];
     case kCounted:
         {
-            const uint32_t soundRockStamp = as<Launcher>(call.reg(s1) - 0x6e0)->soundRockStamp;
+            const uint32_t soundRockStamp = as<Launcher>(self - 0x6e0)->soundRockStamp;
             const uint32_t fieldsSinceRock = call.reg(v0) - soundRockStamp;
             call.leave(a0, fieldsSinceRock);
         }
@@ -6132,7 +6148,7 @@ TMB_ROUTINE(0x17b8a8, "playRockSound__13LauncherSoundP8_fvector", calls, none)
         [[fallthrough]];
     }
     case kStamped:
-        as<Launcher>(call.reg(s1) - 0x6e0)->soundRockStamp = call.reg(v0);
+        as<Launcher>(self - 0x6e0)->soundRockStamp = call.reg(v0);
         call.leave(s0, sym::gSpWeaponBanks);
         if (call.callGuest(8, draj_kRand, kRolled, {argIn(a0, 0), argIn(a1, 3)}))
             return;
@@ -6318,12 +6334,14 @@ TMB_ROUTINE(0x17ccc0, "updateTankerTorchSound__13LauncherSoundP7Vehicle", calls,
 {
     using namespace draj_reg;
     constexpr uint32_t kMixed = 0x17cd18, kStarted = 0x17cd54, kUpdated = 0x17cd88;
+    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         const uint32_t shellState = sdata->shell + 0x18000;
         // type: shellState ShellInfo 0x18000
         call.move(s0, a0);
+        self = call.reg(s0);
         const uint32_t level = fieldAt<&ShellInfo::level>(shellState + 0x2354);
         call.leave(a0, level);
         call.leave(a2, draj_kFullVolume);
@@ -6345,7 +6363,7 @@ TMB_ROUTINE(0x17ccc0, "updateTankerTorchSound__13LauncherSoundP7Vehicle", calls,
         return;
     }
     const uint32_t frame = call.sp();
-    const uint32_t handleAt = call.reg(s0) + 0x40;
+    const uint32_t handleAt = self + 0x40;
     // type: handleAt LauncherSound 0x40
     const uint32_t handle = as<LauncherSound>(handleAt - 0x40)->tankerTorchLoop;
     call.leave(a0, handle);
@@ -6559,6 +6577,7 @@ TMB_ROUTINE(0x17c2d0, "updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle",
     constexpr uint32_t kGetCurrentFrame = 0x1be048; // animationGetCurrentFrame__FR11_animHandle
     constexpr uint32_t kFramed = 0x17c2f4, kMixed315 = 0x17c324, kPlayed315 = 0x17c348, kMixed425 = 0x17c374,
                        kPlayed425 = 0x17c398;
+    uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t sound = 0;
     switch (call.from)
     {
@@ -6573,6 +6592,7 @@ TMB_ROUTINE(0x17c2d0, "updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle",
             call.leave(v0, fullVolume);
             call.leave(a0, handle);
             call.leave64(s0, vehicle);
+            vehicleSaved = call.reg(s0);
         }
         if (call.callGuest(8, kGetCurrentFrame, kFramed))
             return;
@@ -6585,7 +6605,7 @@ TMB_ROUTINE(0x17c2d0, "updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle",
         call.leave(v0, 0x1a9);
         if (frame != 0x13b && frame != 0x1a9)
             break;
-        call.leave(a0, call.reg(s0) + 0x1d0);
+        call.leave(a0, vehicleSaved + 0x1d0);
         if (draj_mix(call, sdata->gInnerWeaponSoundRange,
                      sdata->gMaxWeaponSoundRange, frame == 0x13b ? kMixed315 : kMixed425))
             return;
@@ -6906,6 +6926,7 @@ TMB_ROUTINE(0x173900, "triggerCloudEnvironmentWeaponSound__10CloudSound", calls,
 {
     using namespace draj_reg;
     constexpr uint32_t kMixed = 0x173950, kPlayed = 0x173998, kPlayed5 = 0x1739c0;
+    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     // After the mix: the level's one-shot when audible. True when the thread left in the play.
     const auto playForLevel = [&] {
         const int32_t volume = std::bit_cast<int32_t>(as<CloudSoundTriggerCloudEnvironmentWeaponSoundFrame>(call.sp())->volume);
@@ -6944,6 +6965,7 @@ TMB_ROUTINE(0x173900, "triggerCloudEnvironmentWeaponSound__10CloudSound", calls,
         // type: shellState ShellInfo 0x18000
         call.leave(v1, 0x18000);
         call.move(s1, a0);
+        self = call.reg(s1);
         call.leave(v0, shellState);
         call.leave(s0, fieldAt<&ShellInfo::level>(shellState + 0x2354));
         call.leave(a0, sym::smoothCloudPos);
@@ -6965,7 +6987,7 @@ TMB_ROUTINE(0x173900, "triggerCloudEnvironmentWeaponSound__10CloudSound", calls,
         return;
     }
     // type: s1 CloudSound
-    as<CloudSound>(call.reg(s1))->active = call.reg(v0);
+    as<CloudSound>(self)->active = call.reg(v0);
     call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x173900, 0x173950u, 0x173998u, 0x1739c0u);
@@ -7979,6 +8001,7 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
     constexpr uint32_t kCloakBend = 0x46fffe00 /* 32767f */, kUncloakBend = 0x46fffe00 /* 32767f */;
     constexpr uint32_t k90 = 0x42b40000, k1024 = 0x44800000; // 90.0f, 1024.0f
     constexpr uint32_t kCounted = 0x16cd90, kConverted = 0x16cdbc, kCompared = 0x16cdcc;
+    uint32_t cloakFields = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -7999,6 +8022,7 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
         const uint32_t local = as<Vehicle>(vehicle)->hasCamera;
         call.leave(a0, local);
         call.leave(s0, call.reg(v0) - soundCloakStamp);
+        cloakFields = call.reg(s0);
         if (local == 0)
         {
             const uint32_t human = as<Vehicle>(vehicle)->state;
@@ -8036,7 +8060,7 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
     uint32_t *f = ctx->fu;
     if (cloaking == 1)
     {
-        asFloat = bozo::ps2f::fromInt(call.reg(s0));
+        asFloat = bozo::ps2f::fromInt(cloakFields);
         f[4] = k90;
         call.leave(at, k1024);
         {
@@ -8059,7 +8083,7 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
     }
     else
     {
-        asFloat2 = bozo::ps2f::fromInt(call.reg(s0));
+        asFloat2 = bozo::ps2f::fromInt(cloakFields);
         f[2] = k90;
         call.leave(at, k1024);
         {
@@ -9092,6 +9116,10 @@ TMB_ROUTINE(0x180558, "loadShellSoundBanks__12SoundManager", calls, none)
     {
         kSndBankLoadByLoc = 0x1bb2d8, kSndResolveBankXREFS = 0x1bb680, kSndCloseVAGStreaming = 0x1bc648, kFileCdSearchFile = 0x1c3148, kCdPrepare = 0x211f50, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kStreamingClosed = 0x180590, kCdPrepared = 0x180598, kNotReadyPrinted = 0x1805b0, kReadyAsked = 0x1805b8, kSfxPrinted = 0x1805d8, kSfxSearched = 0x1805e4, kSfxLoaded = 0x1805f8, kCarsPrinted = 0x180608, kCarsSearched = 0x180614, kCarsLoaded = 0x180628, kMusicPrinted = 0x180638, kMusicSearched = 0x180644, kMusicLoaded = 0x180654, kResolved = 0x18065c, kNotReady = 0x1805a8, kSfxNotFound = 0x1805d0, kCarsNotFound = 0x180600, kMusicNotFound = 0x180630
     };
+    uint32_t stringBase = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t sfxStringBase = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t carsStringBase = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t musicStringBase = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x80, {{s2, 0x40}, {ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}}); };
     switch (call.from)
@@ -9158,8 +9186,11 @@ streamingClosed:
     if (call.callGuest(8, kCdPrepare, kCdPrepared, {argIn(a0, 0)})) return;
 cdPrepared:
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s3, 0x4f0000);
+    carsStringBase = call.reg(s3);
     call.leave(s4, 0x4f0000);
+    musicStringBase = call.reg(s4);
     goto notReadyPrinted;
 notReady:
     if (call.callGuest(8, kPrint, kNotReadyPrinted, {argIn(a0, call.reg(a0) - 0x7058)})) return;
@@ -9174,11 +9205,12 @@ readyAsked:
         goto notReady;
     }
     call.leave(s1, 0x4f0000);
+    sfxStringBase = call.reg(s1);
     goto sfxPrinted;
 sfxNotFound:
-    if (call.callGuest(8, kPrint, kSfxPrinted, {argIn(a0, call.reg(s1) - 0x69d0)})) return;
+    if (call.callGuest(8, kPrint, kSfxPrinted, {argIn(a0, sfxStringBase - 0x69d0)})) return;
 sfxPrinted:
-    if (call.callGuest(8, kFileCdSearchFile, kSfxSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x69e8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSfxSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x69e8)})) return;
 sfxSearched:
     call.leave(a0, as<SoundManagerLoadShellSoundBanksFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -9188,14 +9220,15 @@ sfxSearched:
     }
     call.leave(a1, 0);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kSfxLoaded)) return;
 sfxLoaded:
     sdata->gShellSFXBank = call.reg(v0);
     goto carsPrinted;
 carsNotFound:
-    if (call.callGuest(8, kPrint, kCarsPrinted, {argIn(a0, call.reg(s0) - 0x6998)})) return;
+    if (call.callGuest(8, kPrint, kCarsPrinted, {argIn(a0, stringBase - 0x6998)})) return;
 carsPrinted:
-    if (call.callGuest(8, kFileCdSearchFile, kCarsSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s3) - 0x69b0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kCarsSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, carsStringBase - 0x69b0)})) return;
 carsSearched:
     call.leave(a0, as<SoundManagerLoadShellSoundBanksFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -9205,14 +9238,15 @@ carsSearched:
     }
     call.leave(a1, 0);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kCarsLoaded)) return;
 carsLoaded:
     sdata->gShellCarsBank = call.reg(v0);
     goto musicPrinted;
 musicNotFound:
-    if (call.callGuest(8, kPrint, kMusicPrinted, {argIn(a0, call.reg(s0) - 0x6960)})) return;
+    if (call.callGuest(8, kPrint, kMusicPrinted, {argIn(a0, stringBase - 0x6960)})) return;
 musicPrinted:
-    if (call.callGuest(8, kFileCdSearchFile, kMusicSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s4) - 0x6978)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kMusicSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, musicStringBase - 0x6978)})) return;
 musicSearched:
     call.leave(a0, as<SoundManagerLoadShellSoundBanksFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -9912,6 +9946,8 @@ TMB_ROUTINE(0x17a550, "updateFanSound__15RooftopFanSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kMixed = 0x17a5fc, kStarted = 0x17a634, kUpdated = 0x17a65c, kStopped = 0x17a67c, kFan = 0x17a5e0
     };
+    uint32_t noHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t callbackBase = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t handle = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xd0, {{s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {ra, 0xc0}}); };
     switch (call.from)
@@ -9959,11 +9995,13 @@ TMB_ROUTINE(0x17a550, "updateFanSound__15RooftopFanSound", calls, none)
         call.leave64(s0, firstHandleWide);
         handle = call.reg(s0);
         call.leave64(s1, 0xffffffffffffffffull);
+        noHandle = call.reg(s1);
         call.leave64(s2, positionsAt);
         call.leave(s3, 0);
         call.leave(s4, panAt);
         call.leave(s5, volumeAt);
         call.leave(s6, 0x180000);
+        callbackBase = call.reg(s6);
     }
 fan:
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x78), argIn(a2, 0x140), argIn64(a3, call.reg64(s5)), argIn64(t0, call.reg64(s4)), argIn(t1, 0)})) return;
@@ -9981,8 +10019,8 @@ mixed:
         call.leave(a1, 5);
         if (wide(fanLoop) == 0)
         {
-            element<&RooftopFanSound::fanLoop>(handle) = call.reg(s1);
-            if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kStarted, {argIn(a0, sdata->gLevelBank), argIn(t0, 0), argIn(a3, as<RooftopFanSoundUpdateFanSoundFrame>(call.sp())->pan), argIn(t1, 0), argIn(t2, call.reg(s6) + 0x69d0), argIn64(t3, call.reg64(s0))})) return;
+            element<&RooftopFanSound::fanLoop>(handle) = noHandle;
+            if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kStarted, {argIn(a0, sdata->gLevelBank), argIn(t0, 0), argIn(a3, as<RooftopFanSoundUpdateFanSoundFrame>(call.sp())->pan), argIn(t1, 0), argIn(t2, callbackBase + 0x69d0), argIn64(t3, call.reg64(s0))})) return;
         started:
             call.leave(s3, call.reg(s3) + 1);
             goto next;
@@ -10220,6 +10258,7 @@ TMB_ROUTINE(0x170e28, "triggerAxleShockWaveSound__13LauncherSoundP8_fvector", ca
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kTimerGetFieldCount = 0x1f6a48, kAfterCalcDualMonoMixVolPan = 0x170e60, kFirstWaveStarted = 0x170ea8, kFirstBlastStarted = 0x170ed4, kFirstStamped = 0x170edc, kSecondWaveStarted = 0x170f28, kSecondBlastStarted = 0x170f54, kSecondStamped = 0x170f5c
     };
+    uint32_t noHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -10278,12 +10317,13 @@ afterCalcDualMonoMixVolPan:
             call.leave(t3, data);
             call.leave(s0, 0x1869d0u);
             call.leave64(s1, 0xffffffffffffffffull);
+            noHandle = call.reg(s1);
         }
         if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kFirstWaveStarted)) return;
     firstWaveStarted:
         {
             const uint32_t pan2 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->pan;
-            as<LauncherSound>(self)->shockwaveA1 = call.reg(s1);
+            as<LauncherSound>(self)->shockwaveA1 = noHandle;
             const uint64_t callback = call.reg64(s0);
             const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
             // gGeneralBank;
@@ -10319,12 +10359,13 @@ afterCalcDualMonoMixVolPan:
         call.leave(t3, data3);
         call.leave(s0, 0x1869d0u);
         call.leave64(s1, 0xffffffffffffffffull);
+        noHandle = call.reg(s1);
     }
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kSecondWaveStarted)) return;
 secondWaveStarted:
     {
         const uint32_t pan4 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->pan;
-        as<LauncherSound>(self)->shockwaveB1 = call.reg(s1);
+        as<LauncherSound>(self)->shockwaveB1 = noHandle;
         const uint64_t callback2 = call.reg64(s0);
         const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
         // gGeneralBank;
@@ -11033,6 +11074,7 @@ TMB_ROUTINE(0x1819c8, "updateStream__19AmbientSoundManagerP14StreamingSound", ca
     {
         kUpdateStreamingSound = 0x184968, kSetState = 0x184ca8, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount = 0x1819f8, kStarted = 0x181a6c, kStopUpdated = 0x181afc, kSlot = 0x181a40
     };
+    uint32_t streamSlot = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t streamingSound4Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -11086,6 +11128,7 @@ afterTimerGetFieldCount:
     call.leave(v1, 0);
     call.leave(a0, 1);
     call.leave(s0, call.reg(s2) + 0x3c);
+    streamSlot = call.reg(s0);
     goto slotCheck;
 slot:
     call.leave(v1, call.reg(v1) + 1);
@@ -11097,10 +11140,11 @@ slotCheck:
     }
     else
     {
-        call.leave(v0, fieldAt<&StreamVoiceSlot::free>(call.reg(s0)));
+        call.leave(v0, fieldAt<&StreamVoiceSlot::free>(streamSlot));
         if (call.reg64(v0) != call.reg64(a0))
         {
-            call.leave(s0, call.reg(s0) + 8);
+            call.leave(s0, streamSlot + 8);
+            streamSlot = call.reg(s0);
             if (call.checkpoint(32, kSlot)) return;
             goto slot;
         }
@@ -11109,8 +11153,8 @@ slotCheck:
         as<StreamingSound>(streamingSound4Saved)->voiceSlot = call.reg(v1);
         if (call.callGuest(8, kUpdateStreamingSound, kStarted)) return;
     started:
-        fieldAt<&StreamVoiceSlot::stream>(call.reg(s0) + 0x4) = streamingSound4Saved;
-        fieldAt<&StreamVoiceSlot::free>(call.reg(s0)) = 0;
+        fieldAt<&StreamVoiceSlot::stream>(streamSlot + 0x4) = streamingSound4Saved;
+        fieldAt<&StreamVoiceSlot::free>(streamSlot) = 0;
         call.leave(v1, as<StreamingSound>(streamingSound4Saved)->state);
     }
     call.leave(v0, 3);
@@ -13583,6 +13627,7 @@ TMB_ROUTINE(0x182d40, "updateRhythmFadeoutState__19AmbientSoundManageri", calls,
     {
         kSoundStopSound = 0x1869e0, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPauseVAGStream = 0x1bc790, kTimerGetFieldCount = 0x1f6a48, kRestartNow = 0x182d98, kStartNow = 0x182e1c, kNow = 0x182e3c, kVolumeSet = 0x182eb4, kPaused = 0x182ed4, kFadeEnded = 0x182ee4
     };
+    uint32_t fadingOut = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -13673,6 +13718,7 @@ noRestart:
     call.leave(a2, fieldAt<&AmbientSoundManager::rhythmMinVolume>(self + 0x10));
 fadeState:
     call.leave(s1, fieldAt<&AmbientSoundManager::rhythmFadingOut>(self + 0x7ec));
+    fadingOut = call.reg(s1);
     if (call.reg64(a2) != 0)
     {
         rhythmVolume2 = fieldAt<&AmbientSoundManager::rhythmVolume>(self + 0x1c);
@@ -13684,6 +13730,7 @@ fadeState:
     if (call.reg64(s1) != 0)
         goto fadingCheck;
     call.leave(s1, 1);
+    fadingOut = call.reg(s1);
     if (call.callGuest(8, kTimerGetFieldCount, kStartNow)) return;
 startNow:
     call.leave(v1, 1);
@@ -13745,7 +13792,7 @@ fadingCheck:
         {
             if (call.callGuest(8, kSndPauseVAGStream, kPaused, {argIn(a0, fieldAt<&AmbientSoundManager::rhythmTrackHandle>(self + 0x7a4))})) return;
         paused:
-            fieldAt<&AmbientSoundManager::rhythmPaused>(self + 0x24) = call.reg(s1);
+            fieldAt<&AmbientSoundManager::rhythmPaused>(self + 0x24) = fadingOut;
         }
         else
         {
@@ -13781,6 +13828,7 @@ check:
         call.leave64(s0, savedS0);
         self = call.reg(s0);
         call.leave64(s1, savedS1);
+        fadingOut = call.reg(s1);
         call.leave64(ra, savedRa2);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -13830,6 +13878,7 @@ TMB_ROUTINE(0x1829e0, "updateAmbientFadeoutState__19AmbientSoundManageri", calls
     {
         kSoundStopSound = 0x1869e0, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPauseVAGStream = 0x1bc790, kTimerGetFieldCount = 0x1f6a48, kRestartNow = 0x182a38, kStartNow = 0x182abc, kNow = 0x182adc, kVolumeSet = 0x182b54, kPaused = 0x182b74, kFadeEnded = 0x182b84
     };
+    uint32_t fadingOut = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -13928,6 +13977,7 @@ noRestart:
     call.leave(a2, fieldAt<&AmbientSoundManager::ambientMinVolume>(self + 0x14));
 fadeState:
     call.leave(s1, fieldAt<&AmbientSoundManager::ambientFadingOut>(self + 0x7f0));
+    fadingOut = call.reg(s1);
     if (call.reg64(a2) != 0)
     {
         ambientVolume2 = fieldAt<&AmbientSoundManager::ambientVolume>(self + 0x18);
@@ -13939,6 +13989,7 @@ fadeState:
     if (call.reg64(s1) != 0)
         goto fadingCheck;
     call.leave(s1, 1);
+    fadingOut = call.reg(s1);
     if (call.callGuest(8, kTimerGetFieldCount, kStartNow)) return;
 startNow:
     call.leave(v1, 1);
@@ -13996,7 +14047,7 @@ fadingCheck:
         {
             if (call.callGuest(8, kSndPauseVAGStream, kPaused, {argIn(a0, fieldAt<&AmbientSoundManager::ambientTrackHandle>(self + 0x7a0))})) return;
         paused:
-            fieldAt<&AmbientSoundManager::ambientPaused>(self + 0x20) = call.reg(s1);
+            fieldAt<&AmbientSoundManager::ambientPaused>(self + 0x20) = fadingOut;
         }
         else
         {
@@ -14036,6 +14087,7 @@ check:
             call.leave(a2, ambientHandleAt);
             call.leave64(s0, selfSaved);
             call.leave64(s1, fadingSaved);
+            fadingOut = call.reg(s1);
             call.leave64(ra, raValue);
         }
     }
@@ -14056,6 +14108,7 @@ restoreRest:
         self = static_cast<uint32_t>(savedS02);
         call.leave64(s0, savedS02);
         call.leave64(s1, savedS12);
+        fadingOut = call.reg(s1);
     }
     call.leave(sp, call.sp() + 0x40);
     return;
@@ -14752,6 +14805,8 @@ TMB_ROUTINE(0x17a298, "updateFanSound__8FanSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kMixed = 0x17a414, kStarted = 0x17a44c, kUpdated = 0x17a474, kStopped = 0x17a494, kCopyPositions = 0x17a2e0, kSetWords = 0x17a350, kListener = 0x17a388, kFan = 0x17a3f8
     };
+    uint32_t noHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t callbackBase = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t handle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t words = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t frame = call.reg(fp); // what fp holds (a resume re-enters here)
@@ -14925,11 +14980,13 @@ fansOn:
         const uint32_t panAt = frame + offsetof(FanSoundUpdateFanSoundFrame, pan);
         const uint64_t positionsAt = call.reg64(fp);
         call.leave64(s1, 0xffffffffffffffffull);
+        noHandle = call.reg(s1);
         call.leave64(s2, positionsAt);
         call.leave(s3, 0);
         call.leave(s5, panAt);
         call.leave(s6, volumeAt);
         call.leave(s7, 0x180000);
+        callbackBase = call.reg(s7);
     }
 fan:
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x8c), argIn(a2, 0x14a), argIn64(a3, call.reg64(s6)), argIn64(t0, call.reg64(s5)), argIn64(t1, call.reg64(s4))})) return;
@@ -14947,8 +15004,8 @@ mixed:
         call.leave(a1, 0xb);
         if (wide(fanLoop) == 0)
         {
-            element<&FanSound::fanLoop>(handle) = call.reg(s1);
-            if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kStarted, {argIn(a0, sdata->gLevelBank), argIn(t0, 0), argIn(a3, as<FanSoundUpdateFanSoundFrame>(frame)->pan), argIn(t1, 0), argIn(t2, call.reg(s7) + 0x69d0), argIn64(t3, call.reg64(s0))})) return;
+            element<&FanSound::fanLoop>(handle) = noHandle;
+            if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kStarted, {argIn(a0, sdata->gLevelBank), argIn(t0, 0), argIn(a3, as<FanSoundUpdateFanSoundFrame>(frame)->pan), argIn(t1, 0), argIn(t2, callbackBase + 0x69d0), argIn64(t3, call.reg64(s0))})) return;
         started:
             call.leave(s3, call.reg(s3) + 1);
             goto next;
@@ -15019,6 +15076,9 @@ TMB_ROUTINE(0x1766b0, "updatePhoneSound__10PhoneSoundi", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kNow = 0x1766e0, kRingNow = 0x1766f4, kRingToDouble = 0x176700, kRingCompared = 0x176710, kQuietStamped = 0x176720, kQuietNow = 0x176730, kQuietToDouble = 0x17673c, kQuietCompared = 0x17674c, kRingStamped = 0x17675c, kRingMixed = 0x1767b4, kStarted = 0x1767ec, kUpdated = 0x176814, kSilencedStopped = 0x176834, kQuietMixed = 0x17686c, kQuietStopped = 0x176874, kHungUp = 0x176890, kOffStopped = 0x1768b0, kPhone = 0x176780
     };
+    uint32_t noHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t switchCursor = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t callbackBase = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t soundHandleSlot = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -15133,16 +15193,19 @@ phones:
             soundHandleSlot = static_cast<uint32_t>(firstHandleWide);
             call.leave64(s0, firstHandleWide);
             call.leave64(s1, 0xffffffffffffffffull);
+            noHandle = call.reg(s1);
             call.leave(s3, phonePositionsAt);
             call.leave(s4, phoneSwitchesAt);
+            switchCursor = call.reg(s4);
             call.leave(s5, panAt);
             call.leave(s6, 9);
             call.leave(s7, 0x180000);
+            callbackBase = call.reg(s7);
         }
     }
 phone:
     // type: s0 SoundHandleSlot
-    phoneOn = element<&PhoneSound::phoneOn>(call.reg(s4));
+    phoneOn = element<&PhoneSound::phoneOn>(switchCursor);
     call.leave(v1, phoneOn);
     call.leave(v0, 1);
     if (wide(phoneOn) != 1ull)
@@ -15173,8 +15236,8 @@ phone:
                 if (wide(handle) == 0)
                 {
                     call.leave(a1, 0x1a);
-                    as<SoundHandleSlot>(soundHandleSlot)->handle = call.reg(s1);
-                    if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kStarted, {argIn(t0, 0), argIn(a0, sdata->gLevelBank), argIn(t1, 0), argIn(t2, call.reg(s7) + 0x69d0), argIn64(t3, call.reg64(s0))})) return;
+                    as<SoundHandleSlot>(soundHandleSlot)->handle = noHandle;
+                    if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kStarted, {argIn(t0, 0), argIn(a0, sdata->gLevelBank), argIn(t1, 0), argIn(t2, callbackBase + 0x69d0), argIn64(t3, call.reg64(s0))})) return;
                 started:
                     call.leave(s0, soundHandleSlot + 4);
                     soundHandleSlot = call.reg(s0);
@@ -15259,7 +15322,8 @@ offStopped:
 next:
     call.leave(s3, call.reg(s3) + 0x10);
     call.leave(s6, call.reg(s6) - 0x1);
-    call.leave(s4, call.reg(s4) + 4);
+    call.leave(s4, switchCursor + 4);
+    switchCursor = call.reg(s4);
     if (static_cast<int64_t>(call.reg64(s6)) >= 0)
     {
         if (call.checkpoint(32, kPhone)) return;
@@ -15278,13 +15342,16 @@ next:
         soundHandleSlot = static_cast<uint32_t>(savedS0);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        noHandle = call.reg(s1);
         call.leave64(s2, savedS2);
         self = call.reg(s2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
+        switchCursor = call.reg(s4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
+        callbackBase = call.reg(s7);
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0xa0);
@@ -15318,6 +15385,7 @@ TMB_ROUTINE(0x1769e8, "updateACSound__19RooftopACUnitsSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kOnMixed = 0x176ab8, kStarted = 0x176af4, kUpdated = 0x176b1c, kSilencedStopped = 0x176b3c, kOffNow = 0x176b54, kOffToDouble = 0x176b64, kOffCompared = 0x176b74, kDownMixed = 0x176b98, kWoundDown = 0x176bd8, kOffStopped = 0x176bf8, kCopyPositions = 0x176a38, kUnit = 0x176a90
     };
+    uint32_t noHandle = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t integerSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t handle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t state = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -15405,6 +15473,7 @@ copyPositions:
         call.leave64(s0, firstHandleWide);
         handle = call.reg(s0);
         call.leave64(s2, 0xffffffffffffffffull);
+        noHandle = call.reg(s2);
         call.leave64(s3, positionsAt);
         call.leave64(s4, statesWide);
         state = call.reg(s4);
@@ -15434,7 +15503,7 @@ unit:
             call.leave(v0, 0x180000);
             if (wide(unitHandle2) == 0)
             {
-                element<&RooftopACUnitsSound::unitHandle>(handle) = call.reg(s2);
+                element<&RooftopACUnitsSound::unitHandle>(handle) = noHandle;
                 if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kStarted, {argIn(a0, sdata->gLevelBank), argIn(a1, 8), argIn(a3, as<RooftopACUnitsSoundUpdateACSoundFrame>(call.sp())->pan), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x180000u + 0x69d0), argIn64(t3, call.reg64(s0))})) return;
             started:
                 call.leave(fp, call.reg(fp) + 1);
@@ -21426,6 +21495,11 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
     {
         kCalculateRangedVolume = 0x186e68, kCalculatePanAngle = 0x186f00, kRanged = 0x186c14, kPanned = 0x186c94, kFillQuiet = 0x186b70, kNextPlayer = 0x186bd8
     };
+    uint32_t volumeCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t skipCursor = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t playerIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t gameTableOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t cameraOffset = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t panSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t intCell = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -21499,6 +21573,7 @@ fillQuiet:
         call.leave(v0, gameCamera);
         call.leave(v1, viewCount);
         call.leave(s2, 0);
+        playerIndex = call.reg(s2);
     }
     if (static_cast<int64_t>(wide(viewCount)) <= 0)
         goto audibleCheck;
@@ -21506,31 +21581,35 @@ fillQuiet:
         const uint64_t volumesAt = call.reg64(sp);
         const uint64_t skipWide = call.reg64(fp);
         call.leave64(s0, volumesAt);
+        volumeCursor = call.reg(s0);
         call.leave64(s1, skipWide);
+        skipCursor = call.reg(s1);
         call.leave64(s4, 0x14c0d0ull);
+        gameTableOffset = call.reg(s4);
         call.leave(s5, 0);
+        cameraOffset = call.reg(s5);
         call.leave(s7, 1);
     }
 nextPlayer:
-    call.leave(v0, call.reg(t2) + call.reg(s4));
+    call.leave(v0, call.reg(t2) + gameTableOffset);
     // type: v0 TheGame 0x14c0d0
     if (call.reg64(fp) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v0, call.read<uint32_t>(skipCursor));
         {
             const bool c = call.reg64(v0) != call.reg64(s7);
-            call.leave(v0, call.reg(t2) + call.reg(s4));
+            call.leave(v0, call.reg(t2) + gameTableOffset);
             // type: v0 TheGame 0x14c0d0
             if (c)
                 goto rangedVolume;
         }
-        call.write<uint32_t>(call.reg(s0), 0);
+        call.write<uint32_t>(volumeCursor, 0);
         goto playerDone;
     }
 rangedVolume:
     {
         const uint32_t where = as<CalcDualMonoMixVolPanFrame>(call.sp())->where;
-        const uint32_t cameraSlot = call.reg(v0) + call.reg(s5);
+        const uint32_t cameraSlot = call.reg(v0) + cameraOffset;
         const uint32_t inner = as<CalcDualMonoMixVolPanFrame>(call.sp())->inner;
         const uint32_t vehicle = element<&Camera::vehicle>(cameraSlot + 0x42c0);
         // type: vehicle Vehicle
@@ -21545,7 +21624,7 @@ rangedVolume:
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(CalcDualMonoMixVolPanFrame, spillT0)), &BZ_Q(8));
     if (call.callGuest(8, kCalculateRangedVolume, kRanged)) return;
 ranged:
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    call.write<uint32_t>(volumeCursor, call.reg(v0));
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 1);
     call.leave(t2, sdata->game);
     tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(CalcDualMonoMixVolPanFrame, spillT0)), &BZ_Q(8));
@@ -21553,19 +21632,23 @@ ranged:
         call.leave64(t0, call.reg64(s7));
 playerDone:
     {
-        const uint32_t nextPlayerIndex = call.reg(s2) + 1;
+        const uint32_t nextPlayerIndex = playerIndex + 1;
         const uint32_t gameCamera2 = call.reg(t2) + 0x150000u;
-        const uint32_t nextVolumeAt = call.reg(s0) + 4;
+        const uint32_t nextVolumeAt = volumeCursor + 4;
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameCamera2 + 0x4b0);
-        const uint32_t nextCameraOffset = call.reg(s5) + 4;
+        const uint32_t nextCameraOffset = cameraOffset + 4;
         morePlayers = static_cast<int64_t>(wide(nextPlayerIndex)) < static_cast<int64_t>(wide(viewCount2));
-        const uint32_t nextSkipAt = call.reg(s1) + 4;
+        const uint32_t nextSkipAt = skipCursor + 4;
         call.leave(v0, morePlayers);
         call.leave(v1, gameCamera2);
         call.leave(s0, nextVolumeAt);
+        volumeCursor = call.reg(s0);
         call.leave(s1, nextSkipAt);
+        skipCursor = call.reg(s1);
         call.leave(s2, nextPlayerIndex);
+        playerIndex = call.reg(s2);
         call.leave(s5, nextCameraOffset);
+        cameraOffset = call.reg(s5);
     }
     if (wide(morePlayers) != 0)
     {
@@ -22199,6 +22282,11 @@ TMB_ROUTINE(0x184630, "initStreamingSoundSectorLocations__19AmbientSoundManager"
     {
         kFileCdSearchFile = 0x1c3148, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kExit = 0x2231c0, kCdReadied = 0x184664, kLongSearched = 0x18467c, kLongReported = 0x184690, kLongNamed = 0x184698, kLongEnded = 0x1846a0, kLongExited = 0x1846a8, kShortSearched = 0x1846cc, kShortReported = 0x1846dc, kShortNamed = 0x1846e4, kShortEnded = 0x1846ec, kShortExited = 0x1846f4, kArrivalSearched = 0x184728, kArrivalReported = 0x184738, kArrivalNamed = 0x184740, kArrivalEnded = 0x184748, kArrivalExited = 0x184750, kDie1Searched = 0x184768, kDie1Reported = 0x184778, kDie1Named = 0x184780, kDie1Ended = 0x184788, kDie1Exited = 0x184790, kDie2Searched = 0x1847a8, kDie2Reported = 0x1847b8, kDie2Named = 0x1847c0, kDie2Ended = 0x1847c8, kDie2Exited = 0x1847d0, kScreamSearched = 0x184804, kScreamReported = 0x184814, kScreamNamed = 0x18481c, kScreamEnded = 0x184824, kScreamExited = 0x18482c, kActorSearched = 0x1848b4, kActorReported = 0x1848c4, kActorNamed = 0x1848cc, kActorEnded = 0x1848d4, kActorExited = 0x1848dc, kNextActor = 0x184848, kMaleVoice = 0x18488c, kFemale3 = 0x184868, kFemale8 = 0x184874, kFemale12 = 0x184880
     };
+    uint32_t femaleNameBase = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t actorIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t newlineBase = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t failMessageBase = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t jumpTableBase = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -22308,14 +22396,16 @@ cdReadied:
     if (call.callGuest(8, kFileCdSearchFile, kLongSearched)) return;
 longSearched:
     call.leave(s6, 0x4f0000);
+    failMessageBase = call.reg(s6);
     if (call.reg64(v0) == 0)
     {
         call.leave(s5, 0x500000);
+        newlineBase = call.reg(s5);
         if (call.callGuest(8, kPrint, kLongReported, {argIn(a0, 0x4f0000u - 0x55b0)})) return;
     longReported:
         if (call.callGuest(8, kPrint, kLongNamed, {argIn64(a0, call.reg64(sp))})) return;
     longNamed:
-        if (call.callGuest(8, kPrint, kLongEnded, {argIn(a0, call.reg(s5) - 0x50a0)})) return;
+        if (call.callGuest(8, kPrint, kLongEnded, {argIn(a0, newlineBase - 0x50a0)})) return;
     longEnded:
         if (call.callGuest(8, kExit, kLongExited, {argIn(a0, 0xffffffff)})) return;
     longExited:
@@ -22324,6 +22414,7 @@ longSearched:
     else
     {
         call.leave(s5, 0x500000);
+        newlineBase = call.reg(s5);
         call.leave(a2, as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector);
     }
     {
@@ -22335,11 +22426,11 @@ shortSearched:
     call.leave(v1, sdata->shell);
     if (call.reg64(v0) == 0)
     {
-        if (call.callGuest(8, kPrint, kShortReported, {argIn(a0, call.reg(s6) - 0x55b0)})) return;
+        if (call.callGuest(8, kPrint, kShortReported, {argIn(a0, failMessageBase - 0x55b0)})) return;
     shortReported:
         if (call.callGuest(8, kPrint, kShortNamed, {argIn64(a0, call.reg64(sp))})) return;
     shortNamed:
-        if (call.callGuest(8, kPrint, kShortEnded, {argIn(a0, call.reg(s5) - 0x50a0)})) return;
+        if (call.callGuest(8, kPrint, kShortEnded, {argIn(a0, newlineBase - 0x50a0)})) return;
     shortEnded:
         if (call.callGuest(8, kExit, kShortExited, {argIn(a0, 0xffffffff)})) return;
     shortExited:
@@ -22365,11 +22456,11 @@ shortSearched:
         call.leave(a2, as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector);
         if (call.reg64(v0) == 0)
         {
-            if (call.callGuest(8, kPrint, kArrivalReported, {argIn(a0, call.reg(s6) - 0x55b0)})) return;
+            if (call.callGuest(8, kPrint, kArrivalReported, {argIn(a0, failMessageBase - 0x55b0)})) return;
         arrivalReported:
             if (call.callGuest(8, kPrint, kArrivalNamed, {argIn64(a0, call.reg64(sp))})) return;
         arrivalNamed:
-            if (call.callGuest(8, kPrint, kArrivalEnded, {argIn(a0, call.reg(s5) - 0x50a0)})) return;
+            if (call.callGuest(8, kPrint, kArrivalEnded, {argIn(a0, newlineBase - 0x50a0)})) return;
         arrivalEnded:
             if (call.callGuest(8, kExit, kArrivalExited, {argIn(a0, 0xffffffff)})) return;
         arrivalExited:
@@ -22385,11 +22476,11 @@ die1Searched:
     call.leave(a2, as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector);
     if (call.reg64(v0) == 0)
     {
-        if (call.callGuest(8, kPrint, kDie1Reported, {argIn(a0, call.reg(s6) - 0x55b0)})) return;
+        if (call.callGuest(8, kPrint, kDie1Reported, {argIn(a0, failMessageBase - 0x55b0)})) return;
     die1Reported:
         if (call.callGuest(8, kPrint, kDie1Named, {argIn64(a0, call.reg64(sp))})) return;
     die1Named:
-        if (call.callGuest(8, kPrint, kDie1Ended, {argIn(a0, call.reg(s5) - 0x50a0)})) return;
+        if (call.callGuest(8, kPrint, kDie1Ended, {argIn(a0, newlineBase - 0x50a0)})) return;
     die1Ended:
         if (call.callGuest(8, kExit, kDie1Exited, {argIn(a0, 0xffffffff)})) return;
     die1Exited:
@@ -22404,11 +22495,11 @@ die2Searched:
     call.leave(v1, sdata->shell);
     if (call.reg64(v0) == 0)
     {
-        if (call.callGuest(8, kPrint, kDie2Reported, {argIn(a0, call.reg(s6) - 0x55b0)})) return;
+        if (call.callGuest(8, kPrint, kDie2Reported, {argIn(a0, failMessageBase - 0x55b0)})) return;
     die2Reported:
         if (call.callGuest(8, kPrint, kDie2Named, {argIn64(a0, call.reg64(sp))})) return;
     die2Named:
-        if (call.callGuest(8, kPrint, kDie2Ended, {argIn(a0, call.reg(s5) - 0x50a0)})) return;
+        if (call.callGuest(8, kPrint, kDie2Ended, {argIn(a0, newlineBase - 0x50a0)})) return;
     die2Ended:
         if (call.callGuest(8, kExit, kDie2Exited, {argIn(a0, 0xffffffff)})) return;
     die2Exited:
@@ -22434,11 +22525,11 @@ die2Searched:
         call.leave(a2, as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector);
         if (call.reg64(v0) == 0)
         {
-            if (call.callGuest(8, kPrint, kScreamReported, {argIn(a0, call.reg(s6) - 0x55b0)})) return;
+            if (call.callGuest(8, kPrint, kScreamReported, {argIn(a0, failMessageBase - 0x55b0)})) return;
         screamReported:
             if (call.callGuest(8, kPrint, kScreamNamed, {argIn64(a0, call.reg64(sp))})) return;
         screamNamed:
-            if (call.callGuest(8, kPrint, kScreamEnded, {argIn(a0, call.reg(s5) - 0x50a0)})) return;
+            if (call.callGuest(8, kPrint, kScreamEnded, {argIn(a0, newlineBase - 0x50a0)})) return;
         screamEnded:
             if (call.callGuest(8, kExit, kScreamExited, {argIn(a0, 0xffffffff)})) return;
         screamExited:
@@ -22447,19 +22538,22 @@ die2Searched:
         element<&AmbientSoundManager::scream>(self + 0x5a0).sector = call.reg(a2);
     }
     call.leave(s2, 0);
+    actorIndex = call.reg(s2);
     call.leave(s7, 0x4f0000);
+    jumpTableBase = call.reg(s7);
     call.leave(s0, 0x4f0000);
     call.leave(s1, 0x4f0000);
+    femaleNameBase = call.reg(s1);
 nextActor:
     call.leave(v0, call.reg64(s2) < 0xfull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(s7) - 0x54f0);
+        call.leave(v0, jumpTableBase - 0x54f0);
         if (c)
             goto searchActor;
     }
     {
-        const uint32_t actorOffset = call.reg(s2) << 2;
+        const uint32_t actorOffset = actorIndex << 2;
         const uint32_t jumpEntryAt = actorOffset + call.reg(v0);
         initStreamingSoundSectorLocationsJumps = element<&GameConst::initStreamingSoundSectorLocationsJumps>(jumpEntryAt);
         call.leave(v1, jumpEntryAt);
@@ -22486,16 +22580,16 @@ nextActor:
         return;
     }
 female3:
-    call.leave(v0, call.reg(s1) - 0x5508);
-    call.leave64(a0, call.read<uint64_t>(call.reg(s1) - 0x5508));
+    call.leave(v0, femaleNameBase - 0x5508);
+    call.leave64(a0, call.read<uint64_t>(femaleNameBase - 0x5508));
     goto copyName;
 female8:
-    call.leave(v0, call.reg(s1) - 0x5508);
-    call.leave64(a0, call.read<uint64_t>(call.reg(s1) - 0x5508));
+    call.leave(v0, femaleNameBase - 0x5508);
+    call.leave64(a0, call.read<uint64_t>(femaleNameBase - 0x5508));
     goto copyName;
 female12:
-    call.leave(v0, call.reg(s1) - 0x5508);
-    call.leave64(a0, call.read<uint64_t>(call.reg(s1) - 0x5508));
+    call.leave(v0, femaleNameBase - 0x5508);
+    call.leave64(a0, call.read<uint64_t>(femaleNameBase - 0x5508));
     goto copyName;
 maleVoice:
     call.leave(v0, call.reg(s0) - 0x5520);
@@ -22518,11 +22612,11 @@ actorSearched:
         if (c)
             goto storeActor;
     }
-    if (call.callGuest(8, kPrint, kActorReported, {argIn(a0, call.reg(s6) - 0x55b0)})) return;
+    if (call.callGuest(8, kPrint, kActorReported, {argIn(a0, failMessageBase - 0x55b0)})) return;
 actorReported:
     if (call.callGuest(8, kPrint, kActorNamed, {argIn64(a0, call.reg64(sp))})) return;
 actorNamed:
-    if (call.callGuest(8, kPrint, kActorEnded, {argIn(a0, call.reg(s5) - 0x50a0)})) return;
+    if (call.callGuest(8, kPrint, kActorEnded, {argIn(a0, newlineBase - 0x50a0)})) return;
 actorEnded:
     if (call.callGuest(8, kExit, kActorExited, {argIn(a0, 0xffffffff)})) return;
 actorExited:
@@ -22530,15 +22624,16 @@ actorExited:
 storeActor:
     fileSector4 = as<AmbientSoundManagerInitStreamingSoundSectorLocationsFrame>(call.sp())->fileSector;
     call.leave(a2, fileSector4);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, actorIndex, call.reg(v0)));
     {
-        const uint32_t nextActorIndex = call.reg(s2) + 1;
+        const uint32_t nextActorIndex = actorIndex + 1;
         const uint32_t streamingSound = call.reg(v1) + self;
         moreActors = static_cast<int64_t>(wide(nextActorIndex)) < 15;
         as<StreamingSound>(streamingSound + 0x50)->sector = fileSector4;
         call.leave(v0, streamingSound);
         call.leave(v1, moreActors);
         call.leave(s2, nextActorIndex);
+        actorIndex = call.reg(s2);
     }
     if (wide(moreActors) != 0)
     {
@@ -25485,6 +25580,7 @@ TMB_ROUTINE(0x1739f0, "updateCraneSound__10CraneSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kFirstFrame = 0x173a78, kFirstMixedNear = 0x173ab8, kFirstMixedFar = 0x173ae0, kFirstLoopStarted = 0x173b60, kFirstLoopUpdated = 0x173b90, kFirstClankLevel2 = 0x173bc4, kFirstClank = 0x173be4, kFirstLoopStoppedAtClank = 0x173c08, kFirstLoopSilenced = 0x173c34, kSecondFrame = 0x173c68, kSecondMixedNear = 0x173ca0, kSecondMixedFar = 0x173cc0, kSecondLoopStarted = 0x173d20, kSecondLoopUpdated = 0x173d50, kSecondClank = 0x173d7c, kSecondLoopStoppedAtClank = 0x173da0, kSecondLoopSilenced = 0x173dcc
     };
+    uint32_t craneFrame = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -25572,6 +25668,7 @@ firstFrame:
     asInt = bozo::ps2f::toInt(f[0]);
     f[1] = asInt;
     call.leave(s0, asInt);
+    craneFrame = call.reg(s0);
     call.leave(v0, 0x654);
     if (wide(asInt) != 0)
     {
@@ -25591,7 +25688,7 @@ firstFarMix:
 firstMixedFar:
     call.leave(a2, as<CraneSoundUpdateCraneSoundFrame>(call.sp())->volume);
 firstMixed:
-    call.leave(v0, call.reg(s0) - 0x78);
+    call.leave(v0, craneFrame - 0x78);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto firstSilent;
     call.leave(v0, call.reg64(v0) < 0x5dcull);
@@ -25602,7 +25699,7 @@ firstMixed:
     else
     {
         {
-            const uint32_t framePast1740 = call.reg(s0) - 0x6cc;
+            const uint32_t framePast1740 = craneFrame - 0x6cc;
             isInLateRun = wide(framePast1740) < 0x5dcull;
             call.leave(v0, isInLateRun);
         }
@@ -25727,6 +25824,7 @@ secondFrame:
     asInt2 = bozo::ps2f::toInt(f[0]);
     f[1] = asInt2;
     call.leave(s0, asInt2);
+    craneFrame = call.reg(s0);
     call.leave(v0, 0x578);
     if (wide(asInt2) != 0)
     {
@@ -25743,7 +25841,7 @@ secondFarMix:
 secondMixedFar:
     call.leave(a2, as<CraneSoundUpdateCraneSoundFrame>(call.sp())->volume);
 secondMixed:
-    call.leave(v0, call.reg(s0) - 0x190);
+    call.leave(v0, craneFrame - 0x190);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto secondSilent;
     call.leave(v0, call.reg64(v0) < 0x3e8ull);
@@ -25754,7 +25852,7 @@ secondMixed:
     else
     {
         {
-            const uint32_t framePast1800 = call.reg(s0) - 0x708;
+            const uint32_t framePast1800 = craneFrame - 0x708;
             isInLateRun2 = wide(framePast1800) < 0x3e8ull;
             call.leave(v0, isInLateRun2);
         }
@@ -25883,6 +25981,8 @@ TMB_ROUTINE(0x17a6d0, "updateCarRevealSound__14CarRevealSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kAnimationIsRunning = 0x1be660, kCraneFrame = 0x17a728, kCraneMixed = 0x17a74c, kCraneCuePlayed = 0x17a7a0, kCraneCueDone = 0x17a7cc, kCraneRunningChecked = 0x17a7d4, kCraneLoopStopped = 0x17a8bc, kSecretMixed = 0x17a8e8, kSecretRunningChecked = 0x17a8f4, kSecretEndPlayed = 0x17a91c, kRevealFrame = 0x17a950, kRevealMixed = 0x17a974, kRevealCueDone = 0x17a9d0, kRevealRunningChecked = 0x17a9d8, kRevealEndPlayed = 0x17aa00, kLoopStarted = 0x17aa48, kLoopUpdated = 0x17aa7c, kInactiveStopped = 0x17aaa8
     };
+    uint32_t animFrame = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t gameOffsetHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t carRevealSoundSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -25947,6 +26047,7 @@ TMB_ROUTINE(0x17a6d0, "updateCarRevealSound__14CarRevealSound", calls, none)
         call.leave(v1, 2);
         call.leave(a0, level);
         call.leave(s3, 0x1b0000);
+        gameOffsetHigh = call.reg(s3);
     }
     if (wide(level) != 2ull)
         goto notCraneMode;
@@ -25964,6 +26065,7 @@ craneFrame:
     asInt = bozo::ps2f::toInt(f[0]);
     f[1] = asInt;
     call.leave(s0, asInt);
+    animFrame = call.reg(s0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kCraneMixed, {argIn(t1, 0)})) return;
 craneMixed:
     {
@@ -26029,7 +26131,7 @@ craneRunningChecked:
     {
         {
             const bool c = call.reg64(v0) == 0;
-            call.leave(v0, call.reg(s0) - 0xdc);
+            call.leave(v0, animFrame - 0xdc);
             if (!c)
             {
                 handle6 = as<CarRevealSound>(carRevealSoundSaved)->handle;
@@ -26165,11 +26267,12 @@ revealFrame:
     asInt2 = bozo::ps2f::toInt(f[0]);
     f[1] = asInt2;
     call.leave(s0, asInt2);
+    animFrame = call.reg(s0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kRevealMixed, {argIn(t1, 0)})) return;
 revealMixed:
     {
         const uint32_t game2 = sdata->game;
-        const uint32_t gameUpper2 = game2 + call.reg(s3);
+        const uint32_t gameUpper2 = game2 + gameOffsetHigh;
         level2 = fieldAt<&TheGame::level>(gameUpper2 + 0x3db0);
         call.leave(v0, 0x118);
         call.leave(v1, level2);
@@ -28858,6 +28961,7 @@ TMB_ROUTINE(0x185558, "playWeaponExplosion__14ExplosionSoundP8_fvectoriP7Vehicle
     {
         kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kNow = 0x185588, kGapToDouble = 0x1855a0, kGapCompared = 0x1855b0, kStamped = 0x1855c0, kMixedNear = 0x1855ec, kMixed = 0x18560c, kPicked2 = 0x185648, kPicked3 = 0x185664, kPicked4 = 0x185680, kPicked7 = 0x18569c, kPicked6 = 0x1856b8, kBlastPlayed = 0x1856d8, kDebrisCoin = 0x1856e4, kDebrisPicked = 0x1856f8, kDebrisPitch = 0x185710, kDebrisPlayed = 0x18572c, kPicked25 = 0x185740, kPicked11 = 0x185768, kPicked12 = 0x185790, kPicked13 = 0x1857b8, kPicked15 = 0x1857f8, kPicked23 = 0x185820, kPicked17 = 0x185848, kPicked21 = 0x185870, kPicked24 = 0x185898, kPicked26 = 0x1858c0, kFirst26Played = 0x1858e0, kPickedHigh = 0x1858f8, kPlayed = 0x185914, kPicked28 = 0x185928, kDone = 0x185948, kWeapon2 = 0x18563c, kWeapon3 = 0x185658, kWeapon4 = 0x185674, kWeapon6 = 0x1856ac, kWeapon7 = 0x185690, kWeapon11 = 0x18575c, kWeapon12 = 0x185784, kWeapon13 = 0x1857ac, kWeapon14 = 0x1857d4, kWeapon15 = 0x1857ec, kWeapon17 = 0x18583c, kWeapon18 = 0x1858e8, kWeapon21 = 0x185864, kWeapon23 = 0x185814, kWeapon24 = 0x18588c, kWeapon25 = 0x185734, kWeapon26 = 0x1858b4, kWeapon28To30 = 0x18591c
     };
+    uint32_t bankBase = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -29086,6 +29190,7 @@ weapon2:
     if (call.callGuest(8, kMathfRand, kPicked2, {argIn(a0, 0), argIn(a1, 0x11)})) return;
 picked2:
     call.leave(s3, 0x480000);
+    bankBase = call.reg(s3);
     call.leave(a3, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan);
     call.leave(a1, call.reg(v0) + 0x18);
     goto playBlast;
@@ -29093,6 +29198,7 @@ weapon3:
     if (call.callGuest(8, kMathfRand, kPicked3, {argIn(a0, 0), argIn(a1, 0x11)})) return;
 picked3:
     call.leave(s3, 0x480000);
+    bankBase = call.reg(s3);
     call.leave(a3, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan);
     call.leave(a1, call.reg(v0) + 0x18);
     goto playBlast;
@@ -29100,6 +29206,7 @@ weapon4:
     if (call.callGuest(8, kMathfRand, kPicked4, {argIn(a0, 0), argIn(a1, 0x14)})) return;
 picked4:
     call.leave(s3, 0x480000);
+    bankBase = call.reg(s3);
     call.leave(a3, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan);
     call.leave(a1, call.reg(v0) + 3);
     goto playBlast;
@@ -29107,6 +29214,7 @@ weapon7:
     if (call.callGuest(8, kMathfRand, kPicked7, {argIn(a0, 0), argIn(a1, 0x14)})) return;
 picked7:
     call.leave(s3, 0x480000);
+    bankBase = call.reg(s3);
     call.leave(a3, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan);
     call.leave(a1, call.reg(v0) + 3);
     goto playBlast;
@@ -29114,11 +29222,12 @@ weapon6:
     if (call.callGuest(8, kMathfRand, kPicked6, {argIn(a0, 0), argIn(a1, 2)})) return;
 picked6:
     call.leave(s3, 0x480000);
+    bankBase = call.reg(s3);
     call.leave(a3, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan);
     call.move(a1, v0);
 playBlast:
     // type: s3 GameData 0x24b300
-    if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kBlastPlayed, {argIn(a0, element<&GameData::gGeneralBank>(call.reg(s3) + 0x60d0)), argIn(t0, 0), argIn(a2, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume), argIn(t1, 0)})) return;
+    if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kBlastPlayed, {argIn(a0, element<&GameData::gGeneralBank>(bankBase + 0x60d0)), argIn(t0, 0), argIn(a2, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume), argIn(t1, 0)})) return;
 blastPlayed:
     if (call.callGuest(8, kMathfRand, kDebrisCoin, {argIn(a0, 0), argIn(a1, 1)})) return;
 debrisCoin:
@@ -29134,7 +29243,7 @@ debrisPicked:
     if (call.callGuest(8, kMathfRand, kDebrisPitch, {argIn(a0, 0), argIn(a1, 0x7fff)})) return;
 debrisPitch:
     // type: s3 GameData 0x24b300
-    if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kDebrisPlayed, {argIn(a0, element<&GameData::gGeneralBank>(call.reg(s3) + 0x60d0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(s2)), argIn64(t1, call.reg64(v0)), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kDebrisPlayed, {argIn(a0, element<&GameData::gGeneralBank>(bankBase + 0x60d0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(s2)), argIn64(t1, call.reg64(v0)), argIn(t0, 0)})) return;
 debrisPlayed:
     call.leave64(ra, as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->savedRa);
     goto restore;
@@ -30070,6 +30179,7 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     {
         kTerminateLoop = 0x186a10, kFindApproachingSpeed = 0x186a48, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndGetDopplerPitchMod = 0x1bcea0, kSmoothEasyInTC = 0x1ee778, kMixedWithFlags = 0x178450, kMixed = 0x178478, kApproachFound = 0x1784b0, kDopplerFound = 0x1784c4, kEngineStarted = 0x178544, kVolumeEased = 0x178584, kPitchEased = 0x1785a4, kEngineUpdated = 0x1785d0, kWhineStarted = 0x178624, kWhineUpdated = 0x178648, kRoarStarted = 0x178694, kRoarUpdated = 0x1786b0, kEngineFaded = 0x178704, kEngineEnded = 0x178714, kWhineEnded = 0x17871c, kRoarEnded = 0x178724, kFlybyMixed = 0x178770, kFlybyStarted = 0x1787c0, kFlybyChecked = 0x1787e8, kDone = 0x178804, kClearFlags = 0x178380, kFlagPlayers = 0x1783e8
     };
+    uint32_t enginePitch = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t frameSpSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -30155,6 +30265,7 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
         self = call.reg(s0);
         call.leave64(s1, where2);
         call.leave(s2, 0);
+        enginePitch = call.reg(s2);
         call.leave64(fp, frameSp);
         frameSpSaved = call.reg(fp);
     }
@@ -30313,6 +30424,7 @@ mixDone:
             call.leave(v0, slowApproach);
             call.leave(v1, jetSoundEngineHandle);
             call.leave(s2, dopplerPitch);
+            enginePitch = call.reg(s2);
         }
         if (wide(slowApproach) == 0)
         {
@@ -30321,6 +30433,7 @@ mixDone:
             asInt2 = bozo::ps2f::toInt(jetSoundPitch);
             f[1] = asInt2;
             call.leave(s2, asInt2);
+            enginePitch = call.reg(s2);
         }
     }
     call.leave(t2, 0x180000);
@@ -30377,7 +30490,7 @@ mixDone:
         }
         if (call.callGuest(8, kSmoothEasyInTC, kVolumeEased)) return;
     volumeEased:
-        f[13] = call.reg(s2);
+        f[13] = enginePitch;
         f[13] = bozo::ps2f::fromInt(f[13]);
         f[12] = fieldAt<&JunkJet::jetSoundPitch>(self + 0x24);
         fieldAt<&JunkJet::jetSoundVolume>(self + 0x20) = f[0];
@@ -30595,6 +30708,7 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
     {
         kSndPlaySoundVolPanPMPBCB = 0x1bb918, kMathfRand = 0x1dc248, kRand8f0 = 0x16fd84, kRand910 = 0x16fddc, kRand930 = 0x16fe34
     };
+    uint32_t engineHandle = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}}); };
     switch (call.from)
     {
@@ -30628,6 +30742,7 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
         call.leave(t1, vehicle);
         call.leave64(s0, volume);
         call.leave64(s1, handle);
+        engineHandle = call.reg(s1);
         call.leave64(s2, pan);
         call.leave64(s3, bend);
     }
@@ -30741,7 +30856,7 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
 groupA:
     {
         // type: s1 VehicleSound 0x44
-        as<VehicleSound>(call.reg(s1) - 0x44)->soundEngineLoop = 0xffffffffu;
+        as<VehicleSound>(engineHandle - 0x44)->soundEngineLoop = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 2);
     }
@@ -30846,6 +30961,7 @@ groupALevel6:
         call.leave64(t3, handleIn4);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        engineHandle = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
     }
@@ -30855,7 +30971,7 @@ groupALevel6:
 groupB:
     {
         // type: s1 VehicleSound 0x44
-        as<VehicleSound>(call.reg(s1) - 0x44)->soundEngineLoop = 0xffffffffu;
+        as<VehicleSound>(engineHandle - 0x44)->soundEngineLoop = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 2);
     }
@@ -30960,6 +31076,7 @@ groupBLevel6:
         call.leave64(t3, handleIn8);
         call.leave64(s0, savedS02);
         call.leave64(s1, savedS12);
+        engineHandle = call.reg(s1);
         call.leave64(s2, savedS22);
         call.leave64(s3, savedS32);
     }
@@ -30969,7 +31086,7 @@ groupBLevel6:
 groupC:
     {
         // type: s1 VehicleSound 0x44
-        as<VehicleSound>(call.reg(s1) - 0x44)->soundEngineLoop = 0xffffffffu;
+        as<VehicleSound>(engineHandle - 0x44)->soundEngineLoop = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 2);
     }
@@ -31074,6 +31191,7 @@ groupCLevel6:
         call.leave64(t3, handleIn12);
         call.leave64(s0, savedS03);
         call.leave64(s1, savedS13);
+        engineHandle = call.reg(s1);
         call.leave64(s2, savedS23);
         call.leave64(s3, savedS33);
     }
@@ -31083,7 +31201,7 @@ groupCLevel6:
 model8f0:
     {
         // type: s1 VehicleSound 0x44
-        as<VehicleSound>(call.reg(s1) - 0x44)->soundEngineLoop = 0xffffffffu;
+        as<VehicleSound>(engineHandle - 0x44)->soundEngineLoop = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
         if (call.callGuest(8, kMathfRand, kRand8f0, {argIn(a0, 0), argIn(a1, 1)})) return;
     }
@@ -31110,7 +31228,7 @@ rand8f0:
 model910:
     {
         // type: s1 VehicleSound 0x44
-        as<VehicleSound>(call.reg(s1) - 0x44)->soundEngineLoop = 0xffffffffu;
+        as<VehicleSound>(engineHandle - 0x44)->soundEngineLoop = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
         if (call.callGuest(8, kMathfRand, kRand910, {argIn(a0, 0), argIn(a1, 1)})) return;
     }
@@ -31137,7 +31255,7 @@ rand910:
 model930:
     {
         // type: s1 VehicleSound 0x44
-        as<VehicleSound>(call.reg(s1) - 0x44)->soundEngineLoop = 0xffffffffu;
+        as<VehicleSound>(engineHandle - 0x44)->soundEngineLoop = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
         if (call.callGuest(8, kMathfRand, kRand930, {argIn(a0, 0), argIn(a1, 1)})) return;
     }
@@ -31207,6 +31325,8 @@ TMB_ROUTINE(0x181098, "loadAISpWeaponSoundBank__12SoundManageri", calls, none)
     {
         kSndBankLoadByLoc = 0x1bb2d8, kFileCdSearchFile = 0x1c3148, kPrint = 0x21d1c8, kChargerLooking = 0x1811e0, kChargerSearched = 0x1811ec, kChargerLoaded = 0x181200, kTaxiLooking = 0x181230, kTaxiSearched = 0x18123c, kTaxiLoaded = 0x181250, kSuvLooking = 0x181288, kSuvSearched = 0x181294, kSuvLoaded = 0x1812a8, kSpectreLooking = 0x1812e0, kSpectreSearched = 0x1812ec, kSpectreLoaded = 0x181300, kDerbyLooking = 0x181338, kDerbySearched = 0x181344, kDerbyLoaded = 0x181358, kSweetToothLooking = 0x181390, kSweetToothSearched = 0x18139c, kSweetToothLoaded = 0x1813b0, kPreacherAILooking = 0x1813e8, kPreacherAISearched = 0x1813f4, kPreacherAILoaded = 0x181408, kTowLooking = 0x181440, kTowSearched = 0x18144c, kTowLoaded = 0x181460, kHearseLooking = 0x181498, kHearseSearched = 0x1814a4, kHearseLoaded = 0x1814b8, kMotoLooking = 0x1814f0, kMotoSearched = 0x1814fc, kMotoLoaded = 0x181510, kAxelLooking = 0x181548, kAxelSearched = 0x181554, kAxelLoaded = 0x181568, kTankLooking = 0x1815a0, kTankSearched = 0x1815ac, kTankLoaded = 0x1815c0, kSemiLooking = 0x1815f8, kSemiSearched = 0x181604, kSemiLoaded = 0x181618, kDumpLooking = 0x181650, kDumpSearched = 0x18165c, kDumpLoaded = 0x181670, kMinionLooking = 0x1816a8, kMinionSearched = 0x1816b4, kMinionLoaded = 0x1816c8, kRetryCharger = 0x1811d8, kRetryTaxi = 0x181228, kRetrySuv = 0x181280, kRetrySpectre = 0x1812d8, kRetryDerby = 0x181330, kRetrySweetTooth = 0x181388, kRetryPreacherAI = 0x1813e0, kRetryTow = 0x181438, kRetryHearse = 0x181490, kRetryMoto = 0x1814e8, kRetryAxel = 0x181540, kRetryTank = 0x181598, kRetrySemi = 0x1815f0, kRetryDump = 0x181648, kRetryMinion = 0x1816a0
     };
+    uint32_t stringBase = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t weaponBankBase = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -31474,6 +31594,7 @@ charger:
     {
         gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6130);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     // gSpWeaponBanks;
     {
@@ -31483,11 +31604,12 @@ charger:
             goto restore;
     }
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto chargerLooking;
 retryCharger:
     if (call.callGuest(8, kPrint, kChargerLooking, {argIn(a0, call.reg(a0) - 0x68f0)})) return;
 chargerLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kChargerSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6908)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kChargerSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6908)})) return;
 chargerSearched:
     if (call.reg64(v0) == 0)
     {
@@ -31497,7 +31619,7 @@ chargerSearched:
     }
     if (call.callGuest(8, kSndBankLoadByLoc, kChargerLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 chargerLoaded:
-    element<&GameData::gSpWeaponBanks>(call.reg(s1) + 0x6130) = call.reg(v0);
+    element<&GameData::gSpWeaponBanks>(weaponBankBase + 0x6130) = call.reg(v0);
     call.leave(a0, 1);
     goto loaded;
 taxi:
@@ -31508,16 +31630,18 @@ taxi:
         call.leave(v0, sym::gSpWeaponBanks.address);
         call.leave(v1, gSpWeaponBanks3);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
         call.leave64(ra, savedRa);
     }
     if (wide(gSpWeaponBanks3) != 0)
         goto returnA0;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto taxiLooking;
 retryTaxi:
     if (call.callGuest(8, kPrint, kTaxiLooking, {argIn(a0, call.reg(a0) - 0x6890)})) return;
 taxiLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTaxiSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x68a8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTaxiSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x68a8)})) return;
 taxiSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31528,7 +31652,7 @@ taxiSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTaxiLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 taxiLoaded:
     {
-        const uint32_t spWeaponBanks = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks + 0x24) = call.reg(v0);
         call.leave(v1, spWeaponBanks);
         call.leave(a0, 1);
@@ -31542,15 +31666,17 @@ suv:
         call.leave64(v0, resultZero);
         call.leave(v1, gSpWeaponBanks4);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     if (wide(gSpWeaponBanks4) != 0)
         goto restore;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto suvLooking;
 retrySuv:
     if (call.callGuest(8, kPrint, kSuvLooking, {argIn(a0, call.reg(a0) - 0x6838)})) return;
 suvLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSuvSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6850)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSuvSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6850)})) return;
 suvSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31561,7 +31687,7 @@ suvSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSuvLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 suvLoaded:
     {
-        const uint32_t spWeaponBanks2 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks2 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks2 + 0x1c) = call.reg(v0);
         call.leave(v1, spWeaponBanks2);
         call.leave(a0, 1);
@@ -31575,16 +31701,18 @@ spectre:
         call.leave(v0, sym::gSpWeaponBanks.address);
         call.leave(v1, gSpWeaponBanks5);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
         call.leave64(ra, savedRa2);
     }
     if (wide(gSpWeaponBanks5) != 0)
         goto returnA0;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto spectreLooking;
 retrySpectre:
     if (call.callGuest(8, kPrint, kSpectreLooking, {argIn(a0, call.reg(a0) - 0x67d0)})) return;
 spectreLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSpectreSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x67e8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSpectreSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x67e8)})) return;
 spectreSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31595,7 +31723,7 @@ spectreSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSpectreLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 spectreLoaded:
     {
-        const uint32_t spWeaponBanks3 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks3 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks3 + 0x18) = call.reg(v0);
         call.leave(v1, spWeaponBanks3);
         call.leave(a0, 1);
@@ -31609,15 +31737,17 @@ derby:
         call.leave64(v0, resultZero2);
         call.leave(v1, gSpWeaponBanks6);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     if (wide(gSpWeaponBanks6) != 0)
         goto restore;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto derbyLooking;
 retryDerby:
     if (call.callGuest(8, kPrint, kDerbyLooking, {argIn(a0, call.reg(a0) - 0x6768)})) return;
 derbyLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kDerbySearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6780)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kDerbySearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6780)})) return;
 derbySearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31628,7 +31758,7 @@ derbySearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kDerbyLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 derbyLoaded:
     {
-        const uint32_t spWeaponBanks4 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks4 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks4 + 0x4) = call.reg(v0);
         call.leave(v1, spWeaponBanks4);
         call.leave(a0, 1);
@@ -31642,16 +31772,18 @@ sweetTooth:
         call.leave(v0, sym::gSpWeaponBanks.address);
         call.leave(v1, gSpWeaponBanks7);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
         call.leave64(ra, savedRa3);
     }
     if (wide(gSpWeaponBanks7) != 0)
         goto returnA0;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto sweetToothLooking;
 retrySweetTooth:
     if (call.callGuest(8, kPrint, kSweetToothLooking, {argIn(a0, call.reg(a0) - 0x6700)})) return;
 sweetToothLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSweetToothSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6718)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSweetToothSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6718)})) return;
 sweetToothSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31662,7 +31794,7 @@ sweetToothSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSweetToothLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 sweetToothLoaded:
     {
-        const uint32_t spWeaponBanks5 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks5 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks5 + 0x20) = call.reg(v0);
         call.leave(v1, spWeaponBanks5);
         call.leave(a0, 1);
@@ -31676,15 +31808,17 @@ preacherAI:
         call.leave64(v0, resultZero3);
         call.leave(v1, gSpWeaponBanks8);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     if (wide(gSpWeaponBanks8) != 0)
         goto restore;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto preacherAILooking;
 retryPreacherAI:
     if (call.callGuest(8, kPrint, kPreacherAILooking, {argIn(a0, call.reg(a0) - 0x63c0)})) return;
 preacherAILooking:
-    if (call.callGuest(8, kFileCdSearchFile, kPreacherAISearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x63d8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kPreacherAISearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x63d8)})) return;
 preacherAISearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31695,7 +31829,7 @@ preacherAISearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kPreacherAILoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 preacherAILoaded:
     {
-        const uint32_t spWeaponBanks6 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks6 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks6 + 0x10) = call.reg(v0);
         call.leave(v1, spWeaponBanks6);
         call.leave(a0, 1);
@@ -31709,16 +31843,18 @@ tow:
         call.leave(v0, sym::gSpWeaponBanks.address);
         call.leave(v1, gSpWeaponBanks9);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
         call.leave64(ra, savedRa4);
     }
     if (wide(gSpWeaponBanks9) != 0)
         goto returnA0;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto towLooking;
 retryTow:
     if (call.callGuest(8, kPrint, kTowLooking, {argIn(a0, call.reg(a0) - 0x6648)})) return;
 towLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTowSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6660)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTowSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6660)})) return;
 towSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31729,7 +31865,7 @@ towSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTowLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 towLoaded:
     {
-        const uint32_t spWeaponBanks7 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks7 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks7 + 0x28) = call.reg(v0);
         call.leave(v1, spWeaponBanks7);
         call.leave(a0, 1);
@@ -31743,15 +31879,17 @@ hearse:
         call.leave64(v0, resultZero4);
         call.leave(v1, gSpWeaponBanks10);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     if (wide(gSpWeaponBanks10) != 0)
         goto restore;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto hearseLooking;
 retryHearse:
     if (call.callGuest(8, kPrint, kHearseLooking, {argIn(a0, call.reg(a0) - 0x6530)})) return;
 hearseLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kHearseSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6600)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kHearseSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6600)})) return;
 hearseSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31762,7 +31900,7 @@ hearseSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kHearseLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 hearseLoaded:
     {
-        const uint32_t spWeaponBanks8 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks8 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks8 + 0x8) = call.reg(v0);
         call.leave(v1, spWeaponBanks8);
         call.leave(a0, 1);
@@ -31776,16 +31914,18 @@ moto:
         call.leave(v0, sym::gSpWeaponBanks.address);
         call.leave(v1, gSpWeaponBanks11);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
         call.leave64(ra, savedRa5);
     }
     if (wide(gSpWeaponBanks11) != 0)
         goto returnA0;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto motoLooking;
 retryMoto:
     if (call.callGuest(8, kPrint, kMotoLooking, {argIn(a0, call.reg(a0) - 0x6588)})) return;
 motoLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kMotoSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x65a0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kMotoSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x65a0)})) return;
 motoSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31796,7 +31936,7 @@ motoSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kMotoLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 motoLoaded:
     {
-        const uint32_t spWeaponBanks9 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks9 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks9 + 0xc) = call.reg(v0);
         call.leave(v1, spWeaponBanks9);
         call.leave(a0, 1);
@@ -31810,15 +31950,17 @@ axel:
         call.leave64(v0, resultZero5);
         call.leave(v1, gSpWeaponBanks12);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     if (wide(gSpWeaponBanks12) != 0)
         goto restore;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto axelLooking;
 retryAxel:
     if (call.callGuest(8, kPrint, kAxelLooking, {argIn(a0, call.reg(a0) - 0x6530)})) return;
 axelLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kAxelSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6548)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kAxelSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6548)})) return;
 axelSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31829,7 +31971,7 @@ axelSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kAxelLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 axelLoaded:
     {
-        const uint32_t spWeaponBanks10 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks10 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks10 + 0x34) = call.reg(v0);
         call.leave(v1, spWeaponBanks10);
         call.leave(a0, 1);
@@ -31843,16 +31985,18 @@ tank:
         call.leave(v0, sym::gSpWeaponBanks.address);
         call.leave(v1, gSpWeaponBanks13);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
         call.leave64(ra, savedRa6);
     }
     if (wide(gSpWeaponBanks13) != 0)
         goto returnA0;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto tankLooking;
 retryTank:
     if (call.callGuest(8, kPrint, kTankLooking, {argIn(a0, call.reg(a0) - 0x64d8)})) return;
 tankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x64f0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x64f0)})) return;
 tankSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31863,7 +32007,7 @@ tankSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTankLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 tankLoaded:
     {
-        const uint32_t spWeaponBanks11 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks11 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks11 + 0x2c) = call.reg(v0);
         call.leave(v1, spWeaponBanks11);
         call.leave(a0, 1);
@@ -31877,15 +32021,17 @@ semi:
         call.leave64(v0, resultZero6);
         call.leave(v1, gSpWeaponBanks14);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     if (wide(gSpWeaponBanks14) != 0)
         goto restore;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto semiLooking;
 retrySemi:
     if (call.callGuest(8, kPrint, kSemiLooking, {argIn(a0, call.reg(a0) - 0x6480)})) return;
 semiLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSemiSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6498)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSemiSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6498)})) return;
 semiSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31896,7 +32042,7 @@ semiSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSemiLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 semiLoaded:
     {
-        const uint32_t spWeaponBanks12 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks12 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks12 + 0x14) = call.reg(v0);
         call.leave(v1, spWeaponBanks12);
         call.leave(a0, 1);
@@ -31910,16 +32056,18 @@ dump:
         call.leave(v0, sym::gSpWeaponBanks.address);
         call.leave(v1, gSpWeaponBanks15);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
         call.leave64(ra, savedRa7);
     }
     if (wide(gSpWeaponBanks15) != 0)
         goto returnA0;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto dumpLooking;
 retryDump:
     if (call.callGuest(8, kPrint, kDumpLooking, {argIn(a0, call.reg(a0) - 0x6428)})) return;
 dumpLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kDumpSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6440)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kDumpSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6440)})) return;
 dumpSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31930,7 +32078,7 @@ dumpSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kDumpLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 dumpLoaded:
     {
-        const uint32_t spWeaponBanks13 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks13 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks13 + 0x30) = call.reg(v0);
         call.leave(v1, spWeaponBanks13);
         call.leave(a0, 1);
@@ -31944,15 +32092,17 @@ minion:
         call.leave64(v0, resultZero7);
         call.leave(v1, gSpWeaponBanks16);
         call.leave(s1, 0x480000);
+        weaponBankBase = call.reg(s1);
     }
     if (wide(gSpWeaponBanks16) != 0)
         goto restore;
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     goto minionLooking;
 retryMinion:
     if (call.callGuest(8, kPrint, kMinionLooking, {argIn(a0, call.reg(a0) - 0x63f8)})) return;
 minionLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kMinionSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6410)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kMinionSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6410)})) return;
 minionSearched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -31963,7 +32113,7 @@ minionSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kMinionLoaded, {argIn(a0, as<SoundManagerLoadAISpWeaponSoundBankFrame>(call.sp())->fileLocation), argIn(a1, 0)})) return;
 minionLoaded:
     {
-        const uint32_t spWeaponBanks14 = call.reg(s1) + 0x6130;
+        const uint32_t spWeaponBanks14 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks14 + 0x38) = call.reg(v0);
         call.leave(v1, spWeaponBanks14);
         call.leave(a0, 1);
@@ -33925,6 +34075,7 @@ TMB_ROUTINE(0x17aac8, "initLevelObjectSound__16LevelObjectSound", calls, none)
     {
         kInitOceanSound = 0x1727d8, kInitHouseSound = 0x1728e8, kInitTrainSound = 0x172a68, kInitBuildingFallingSound = 0x172cc8, kInitWreckingBallSound = 0x173188, kInitDeath4Sound = 0x1732f0, kInitCloudSound = 0x173470, kInitCraneSound = 0x1739e0, kInitRainSound = 0x173df0, kInitAsylumLevelSound = 0x174a88, kInitLoopLevelSound = 0x174bb0, kInitPhoneSound = 0x1765a8, kInitRooftopACUnitsSound = 0x1769a8, kInitWindSound = 0x176c48, kInitPizzaManSound = 0x1779e0, kInitTransformerSound = 0x179140, kInitFireSound = 0x179290, kInitTimedFireSound = 0x1793b0, kInitAmbientTrafficSound = 0x17a158, kInitFanSound = 0x17a228, kInitRooftopFanSound = 0x17a4e0, kInitCarRevealSound = 0x17a6b8, kAnimationGetHandle = 0x1bdc20, kL1PizzaMan = 0x17ab2c, kL1Fan = 0x17ab34, kL1Wind = 0x17ab3c, kL1Fire1 = 0x17ab5c, kL1Fire2 = 0x17ab78, kL1Fire3 = 0x17ab9c, kL1Fire4 = 0x17abbc, kL1CarSecret = 0x17abd4, kL0TimedFire1 = 0x17ac30, kL0TimedFire2 = 0x17ac50, kL0Ocean = 0x17ac58, kL0Clouds = 0x17ac60, kL0Wind = 0x17ac68, kL0CarSecret = 0x17ac80, kL2Crane = 0x17acb8, kL2Train1 = 0x17acc0, kL2Train2 = 0x17acc8, kL2CarSecret = 0x17ace0, kL2CarReveal = 0x17acfc, kL2FreewayCrane0 = 0x17ad14, kL3Wind = 0x17ad54, kL3Fire1 = 0x17ad74, kL3Fire2 = 0x17ad94, kL3Fire3 = 0x17adb4, kL3Fire4 = 0x17add4, kL3CarSecret = 0x17adec, kL3CarReveal = 0x17ae08, kL3Prison0 = 0x17ae20, kL3Prison1 = 0x17ae38, kL3Prison3 = 0x17ae50, kL3Prison4 = 0x17ae68, kL3Prison10 = 0x17ae80, kL16Wind = 0x17aeb8, kL4Wind = 0x17aee0, kL4ACUnits = 0x17aee8, kL4Traffic = 0x17aef0, kL4WreckingBall = 0x17aef8, kL4Fans = 0x17af00, kL20Fans = 0x17af68, kL20Wind = 0x17af70, kL5Rain = 0x17af98, kL5BuildingFalling = 0x17afa0, kL5Phone0 = 0x17afd0, kL5Phone1 = 0x17afe8, kL5Phone2 = 0x17b000, kL5Phone3 = 0x17b01c, kL5Phone4 = 0x17b034, kL5Phone5 = 0x17b054, kL5Phone6 = 0x17b070, kL5Phone7 = 0x17b088, kL5Phone8 = 0x17b0a4, kL5Phone9 = 0x17b0bc, kL17Phone1 = 0x17b0e0, kL17Phone2 = 0x17b0f8, kL17Phone5 = 0x17b118, kCity1 = 0x17b130, kCity2 = 0x17b148, kCity3 = 0x17b160, kL8Wind = 0x17b1b8, kL8Clouds = 0x17b1c0, kL8House = 0x17b1c8, kL8Fire1 = 0x17b204, kL8Fire2 = 0x17b228, kL8TimedFire1 = 0x17b250, kL8TimedFire2 = 0x17b26c, kL9Wind = 0x17b2ac, kL9House = 0x17b2b4, kL9Crane = 0x17b2bc, kL9Transformer = 0x17b2c4, kL9FreewayCrane0 = 0x17b2dc, kL10Death4 = 0x17b314, kLevel0 = 0x17ac0c, kLevel1 = 0x17ab1c, kLevel2 = 0x17acb0, kLevel3 = 0x17ad44, kLevel4 = 0x17aed8, kLevel5 = 0x17af90, kLevel6 = 0x17b190, kNoLevelSound = 0x17b364, kLevel8 = 0x17b1b0, kLevel9 = 0x17b2a4, kLevel10 = 0x17b30c, kLevel11 = 0x17b344, kLevel16 = 0x17aeb0, kLevel20 = 0x17af30
     };
+    uint32_t levelNumber = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -34119,11 +34270,12 @@ TMB_ROUTINE(0x17aac8, "initLevelObjectSound__16LevelObjectSound", calls, none)
         call.leave64(s0, selfIn);
         self = call.reg(s0);
         call.leave(s1, level);
+        levelNumber = call.reg(s1);
     }
     if (wide(levelBelow21) == 0)
         goto noLevelSound;
     {
-        const uint32_t jumpOffset = call.reg(s1) << 2;
+        const uint32_t jumpOffset = levelNumber << 2;
         const uint32_t jumpEntryAt = jumpOffset + 0x4e8d60u;
         initLevelObjectSoundJumps = element<&GameConst::initLevelObjectSoundJumps>(jumpEntryAt);
         call.leave(v0, 0x4e8d60u);
@@ -34233,6 +34385,7 @@ l1CarSecret:
         call.leave64(s0, savedS0);
         self = call.reg(s0);
         call.leave64(s1, savedS1);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34282,6 +34435,7 @@ l0CarSecret:
         call.leave64(s0, savedS02);
         self = call.reg(s0);
         call.leave64(s1, savedS12);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa2);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34327,6 +34481,7 @@ l2FreewayCrane0:
         call.leave64(s0, savedS03);
         self = call.reg(s0);
         call.leave64(s1, savedS13);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa3);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34429,6 +34584,7 @@ l3Prison10:
         call.leave64(s0, savedS04);
         self = call.reg(s0);
         call.leave64(s1, savedS14);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa4);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34471,6 +34627,7 @@ l4Fans:
         call.leave64(s0, savedS05);
         self = call.reg(s0);
         call.leave64(s1, savedS15);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa5);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34653,6 +34810,7 @@ city3:
         call.leave64(s0, savedS06);
         self = call.reg(s0);
         call.leave64(s1, savedS16);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa6);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34741,6 +34899,7 @@ l8TimedFire2:
         call.leave64(s0, savedS07);
         self = call.reg(s0);
         call.leave64(s1, savedS17);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa7);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34774,6 +34933,7 @@ l9FreewayCrane0:
         call.leave64(s0, savedS08);
         self = call.reg(s0);
         call.leave64(s1, savedS18);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa8);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34796,6 +34956,7 @@ l10Death4:
         call.leave64(s0, savedS09);
         self = call.reg(s0);
         call.leave64(s1, savedS19);
+        levelNumber = call.reg(s1);
         call.leave64(ra, savedRa9);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -34894,6 +35055,7 @@ TMB_ROUTINE(0x170f78, "updateProjectileSound__15ProjectileSoundP8_fvectoriP7Vehi
     {
         kSoundStopSound = 0x1869e0, kFindApproachingSpeed = 0x186a48, kCalcCheapDualMonoMixPan = 0x186ab0, kCalcDualMonoMixVolPan = 0x186b10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndGetDopplerPitchMod = 0x1bcea0, kAnimationGetCurrentFrame = 0x1be048, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kNearMixed = 0x1710ec, kFarMixed = 0x17110c, kApproachFound = 0x171144, kPitchModded = 0x171158, kLaunchStamped = 0x1711b0, kLaunchPlayed = 0x1711d4, kLaunchNow = 0x1711e8, kLaunchGapToDouble = 0x1711f4, kLaunchGapCompared = 0x171204, kSecondLaunchPlayed = 0x17122c, kLoopStarted = 0x171298, kType7Started = 0x17133c, kFadeNow = 0x171350, kFadeGapToDouble = 0x171360, kFadeGapCompared = 0x171370, kSecondChecked = 0x1713d4, kSecondSet = 0x1713f0, kType17Stopped = 0x1714e0, kType1aFirstStarted = 0x1715bc, kType1aSecondStarted = 0x1715e4, kType1aStamped = 0x1715ec, kType4Now = 0x171604, kType4GapToDouble = 0x171628, kType4GapCompared = 0x171638, kType4Panned = 0x171660, kType4Checked = 0x1716a4, kMineFrameBig = 0x1716cc, kMineFrameSmall = 0x17172c, kType15Started = 0x1717b0, kParamsSet = 0x1717fc, kSilentStopped = 0x17183c, kHeightMixed = 0x171894, kHeightStarted = 0x1718cc, kHeightChecked = 0x1718f4, kHeightRemixed = 0x171910, kHeightSet = 0x17192c, kStartLoop = 0x171288, kType2 = 0x17125c, kType3 = 0x1712a0, kType4 = 0x1715f4, kTypeOther = 0x1717b8, kType6 = 0x1713f8, kType7 = 0x1712fc, kTypeE = 0x171428, kTypeF = 0x1716ac, kType11 = 0x171458, kType12 = 0x171518, kType15 = 0x171774, kType17 = 0x171488, kType18 = 0x1714e8, kType19 = 0x171548, kType1a = 0x171578, kType21 = 0x1712d0
     };
+    uint32_t projectileType = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t loopHandleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -35022,6 +35184,7 @@ TMB_ROUTINE(0x170f78, "updateProjectileSound__15ProjectileSoundP8_fvectoriP7Vehi
     call.move(s5, a1);
     fvector = call.reg(s5);
     call.move(s4, a2);
+    projectileType = call.reg(s4);
     call.move(s3, a0);
     self = call.reg(s3);
     call.move(s0, t0);
@@ -35309,7 +35472,7 @@ launchPlayed:
         call.leave(a2, as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume);
     }
 loops:
-    call.leave(v1, call.reg(s4) - 0x2);
+    call.leave(v1, projectileType - 0x2);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto silent;
     call.leave(v0, call.reg64(v1) < 0x20ull);
@@ -36030,6 +36193,8 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
     {
         kSndResolveBankXREFS = 0x1bb680, kSndUnloadBank = 0x1bb698, kGeneral0Unloaded = 0x17fc2c, kGeneral1Unloaded = 0x17fc38, kGeneral2Unloaded = 0x17fc44, kGeneral3Unloaded = 0x17fc50, kGeneral4Unloaded = 0x17fc5c, kGeneral5Unloaded = 0x17fc68, kGeneral7Unloaded = 0x17fcac, kChargerBankUnloaded = 0x17fdf4, kChargerWeaponUnloaded = 0x17fe00, kTaxiBankUnloaded = 0x17fe24, kTaxiWeaponUnloaded = 0x17fe34, kSuvBankUnloaded = 0x17fe54, kSuvWeaponUnloaded = 0x17fe64, kSpectreBankUnloaded = 0x17fe88, kSpectreWeaponUnloaded = 0x17fe98, kDerbyBankUnloaded = 0x17feb8, kDerbyWeaponUnloaded = 0x17fec8, kSweetToothBankUnloaded = 0x17feec, kSweetToothWeaponUnloaded = 0x17fefc, kPreacherBankUnloaded = 0x17ff1c, kPreacherWeaponUnloaded = 0x17ff2c, kTowBankUnloaded = 0x17ff50, kTowWeaponUnloaded = 0x17ff60, kHearseBankUnloaded = 0x17ff80, kHearseWeaponUnloaded = 0x17ff90, kMotoBankUnloaded = 0x17ffb4, kMotoWeaponUnloaded = 0x17ffc4, kAxelBankUnloaded = 0x17ffe4, kAxelWeaponUnloaded = 0x17fff4, kTankBankUnloaded = 0x180018, kTankWeaponUnloaded = 0x180028, kSemiBankUnloaded = 0x180048, kSemiWeaponUnloaded = 0x180058, kDumpBankUnloaded = 0x18007c, kDumpWeaponUnloaded = 0x18008c, kMinionBankUnloaded = 0x1800ac, kMinionWeaponUnloaded = 0x1800bc, kAiChargerWeaponUnloaded = 0x180224, kAiTaxiWeaponUnloaded = 0x180248, kAiSuvWeaponUnloaded = 0x180268, kAiSpectreWeaponUnloaded = 0x18028c, kAiDerbyWeaponUnloaded = 0x1802ac, kAiSweetToothWeaponUnloaded = 0x1802d0, kAiPreacherWeaponUnloaded = 0x1802f0, kAiTowWeaponUnloaded = 0x180314, kAiHearseWeaponUnloaded = 0x180334, kAiMotoWeaponUnloaded = 0x180358, kAiAxelWeaponUnloaded = 0x180378, kAiTankWeaponUnloaded = 0x18039c, kAiSemiWeaponUnloaded = 0x1803bc, kAiDumpWeaponUnloaded = 0x1803e0, kAiMinionWeaponUnloaded = 0x180400, kPrisonLevelBankUnloaded = 0x180444, kPrisonLevel2BankUnloaded = 0x180450, kLevel14MinionUnloaded = 0x1804bc, kLevelBankUnloaded = 0x1804c8, kRoofBossBankUnloaded = 0x180508, kLevelBankUnloaded2 = 0x180518, kGeneral6Unloaded = 0x180528, kVehicleLoop = 0x17fcc8, kWeaponLoop = 0x1800f8, kLevelDefault = 0x18050c, kLevelPrison = 0x180438, kLevelBankOnly = 0x1804c0, kLevel14 = 0x18045c, kLevel20 = 0x1804d0
     };
+    uint32_t vehicleIdList = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t bankBase = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t levelArgSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -36189,6 +36354,7 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
             call.leave(s0, sym::gGeneralBank.address);
             call.leave64(s2, selfArg);
             call.leave(s5, 0x480000);
+            bankBase = call.reg(s5);
             call.leave64(s6, levelArg);
             levelArgSaved = call.reg(s6);
         }
@@ -36196,7 +36362,7 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
     if (call.callGuest(8, kSndUnloadBank, kGeneral0Unloaded)) return;
 general0Unloaded:
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(s0) + 0x4));
-    element<&GameData::gGeneralBank>(call.reg(s5) + 0x60d0) = 0;
+    element<&GameData::gGeneralBank>(bankBase + 0x60d0) = 0;
     if (call.callGuest(8, kSndUnloadBank, kGeneral1Unloaded)) return;
 general1Unloaded:
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(s0) + 0x8));
@@ -36252,11 +36418,12 @@ vehicleCount:
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto noVehicles;
     call.leave(s4, self + 0x10);
+    vehicleIdList = call.reg(s4);
     call.leave(s7, call.reg64(s6) < 0x15ull);
     call.leave(v0, call.reg(s3) << 2);
 vehicleLoop:
     {
-        const uint32_t bankIdAt = call.reg(s4) + call.reg(v0);
+        const uint32_t bankIdAt = vehicleIdList + call.reg(v0);
         vehicleBankIds = element<&SoundManager::vehicleBankIds>(bankIdAt);
         const uint32_t bankIdBelow257 = static_cast<int64_t>(wide(vehicleBankIds)) < 257;
         call.leave(v0, bankIdBelow257);
@@ -37309,7 +37476,7 @@ byLevel:
     }
 levelPrison:
     call.leave(a0, sdata->gLevelBank);
-    call.leave(s0, call.reg(s5) + 0x60d0);
+    call.leave(s0, bankBase + 0x60d0);
     if (call.callGuest(8, kSndUnloadBank, kPrisonLevelBankUnloaded)) return;
 prisonLevelBankUnloaded:
     call.leave(a0, sdata->gPrisonLevel2Bank);
@@ -37401,7 +37568,7 @@ roofBossBankUnloaded:
 levelDefault:
     call.leave(a0, sdata->gLevelBank);
 unloadLevelBank:
-    call.leave(s0, call.reg(s5) + 0x60d0);
+    call.leave(s0, bankBase + 0x60d0);
     if (call.callGuest(8, kSndUnloadBank, kLevelBankUnloaded2)) return;
 levelBankUnloaded2:
     call.leave(a0, element<&GameData::gGeneralBank>(call.reg(s0) + 0x18));
@@ -40610,6 +40777,10 @@ TMB_ROUTINE(0x1806e0, "loadVehicleAndSpWeaponSoundBank__12SoundManageri", calls,
     {
         kSndBankLoadByLoc = 0x1bb2d8, kFileCdSearchFile = 0x1c3148, kPrint = 0x21d1c8, kChargerBankLooking = 0x18083c, kChargerBankSearched = 0x180848, kChargerBankLoaded = 0x18085c, kChargerWeaponLooking = 0x180870, kChargerWeaponSearched = 0x18087c, kChargerWeaponLoaded = 0x18088c, kTaxiBankLooking = 0x1808cc, kTaxiBankSearched = 0x1808d8, kTaxiBankLoaded = 0x1808ec, kTaxiWeaponLooking = 0x180900, kTaxiWeaponSearched = 0x18090c, kTaxiWeaponLoaded = 0x18091c, kSuvBankLooking = 0x18095c, kSuvBankSearched = 0x180968, kSuvBankLoaded = 0x18097c, kSuvWeaponLooking = 0x180990, kSuvWeaponSearched = 0x18099c, kSuvWeaponLoaded = 0x1809ac, kSpectreBankLooking = 0x1809ec, kSpectreBankSearched = 0x1809f8, kSpectreBankLoaded = 0x180a0c, kSpectreWeaponLooking = 0x180a20, kSpectreWeaponSearched = 0x180a2c, kSpectreWeaponLoaded = 0x180a3c, kDerbyBankLooking = 0x180a7c, kDerbyBankSearched = 0x180a88, kDerbyBankLoaded = 0x180a9c, kDerbyWeaponLooking = 0x180ab0, kDerbyWeaponSearched = 0x180abc, kDerbyWeaponLoaded = 0x180acc, kSweetToothBankLooking = 0x180b0c, kSweetToothBankSearched = 0x180b18, kSweetToothBankLoaded = 0x180b2c, kSweetToothWeaponLooking = 0x180b40, kSweetToothWeaponSearched = 0x180b4c, kSweetToothWeaponLoaded = 0x180b5c, kPreacherBankLooking = 0x180b9c, kPreacherBankSearched = 0x180ba8, kPreacherBankLoaded = 0x180bbc, kPreacherWeaponLooking = 0x180bd0, kPreacherWeaponSearched = 0x180bdc, kPreacherWeaponLoaded = 0x180bec, kTowBankLooking = 0x180c2c, kTowBankSearched = 0x180c38, kTowBankLoaded = 0x180c4c, kTowWeaponLooking = 0x180c60, kTowWeaponSearched = 0x180c6c, kTowWeaponLoaded = 0x180c7c, kHearseBankLooking = 0x180cbc, kHearseBankSearched = 0x180cc8, kHearseBankLoaded = 0x180cdc, kHearseWeaponLooking = 0x180cf0, kHearseWeaponSearched = 0x180cfc, kHearseWeaponLoaded = 0x180d0c, kMotoBankLooking = 0x180d4c, kMotoBankSearched = 0x180d58, kMotoBankLoaded = 0x180d6c, kMotoWeaponLooking = 0x180d80, kMotoWeaponSearched = 0x180d8c, kMotoWeaponLoaded = 0x180d9c, kAxelBankLooking = 0x180ddc, kAxelBankSearched = 0x180de8, kAxelBankLoaded = 0x180dfc, kAxelWeaponLooking = 0x180e10, kAxelWeaponSearched = 0x180e1c, kAxelWeaponLoaded = 0x180e2c, kTankBankLooking = 0x180e6c, kTankBankSearched = 0x180e78, kTankBankLoaded = 0x180e8c, kTankWeaponLooking = 0x180ea0, kTankWeaponSearched = 0x180eac, kTankWeaponLoaded = 0x180ebc, kSemiBankLooking = 0x180efc, kSemiBankSearched = 0x180f08, kSemiBankLoaded = 0x180f1c, kSemiWeaponLooking = 0x180f30, kSemiWeaponSearched = 0x180f3c, kSemiWeaponLoaded = 0x180f4c, kDumpBankLooking = 0x180f8c, kDumpBankSearched = 0x180f98, kDumpBankLoaded = 0x180fac, kDumpWeaponLooking = 0x180fc0, kDumpWeaponSearched = 0x180fcc, kDumpWeaponLoaded = 0x180fdc, kMinionBankLooking = 0x18101c, kMinionBankSearched = 0x181028, kMinionBankLoaded = 0x18103c, kMinionWeaponLooking = 0x181050, kMinionWeaponSearched = 0x18105c, kMinionWeaponLoaded = 0x18106c, kRetryChargerBank = 0x180830, kRetryChargerWeapon = 0x180868, kRetryTaxiBank = 0x1808c0, kRetryTaxiWeapon = 0x1808f8, kRetrySuvBank = 0x180950, kRetrySuvWeapon = 0x180988, kRetrySpectreBank = 0x1809e0, kRetrySpectreWeapon = 0x180a18, kRetryDerbyBank = 0x180a70, kRetryDerbyWeapon = 0x180aa8, kRetrySweetToothBank = 0x180b00, kRetrySweetToothWeapon = 0x180b38, kRetryPreacherBank = 0x180b90, kRetryPreacherWeapon = 0x180bc8, kRetryTowBank = 0x180c20, kRetryTowWeapon = 0x180c58, kRetryHearseBank = 0x180cb0, kRetryHearseWeapon = 0x180ce8, kRetryMotoBank = 0x180d40, kRetryMotoWeapon = 0x180d78, kRetryAxelBank = 0x180dd0, kRetryAxelWeapon = 0x180e08, kRetryTankBank = 0x180e60, kRetryTankWeapon = 0x180e98, kRetrySemiBank = 0x180ef0, kRetrySemiWeapon = 0x180f28, kRetryDumpBank = 0x180f80, kRetryDumpWeapon = 0x180fb8, kRetryMinionBank = 0x181010, kRetryMinionWeapon = 0x181048
     };
+    uint32_t stringBase = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t weaponStringBase = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t vehicleBankBase = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t weaponBankBase = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -40997,6 +41168,7 @@ charger:
     {
         gVehicleBanks2 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f0);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     // gVehicleBanks;
     {
@@ -41006,15 +41178,18 @@ charger:
             goto restore;
     }
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     goto chargerBankLooking;
 retryChargerBank:
     {
         if (call.callGuest(8, kPrint, kChargerBankLooking, {argIn(a0, 0x4e96d8u)})) return;
     }
 chargerBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kChargerBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6940)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kChargerBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6940)})) return;
 chargerBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41024,14 +41199,15 @@ chargerBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kChargerBankLoaded)) return;
 chargerBankLoaded:
-    element<&GameData::gVehicleBanks>(call.reg(s2) + 0x60f0) = call.reg(v0);
+    element<&GameData::gVehicleBanks>(vehicleBankBase + 0x60f0) = call.reg(v0);
     goto chargerWeaponLooking;
 retryChargerWeapon:
-    if (call.callGuest(8, kPrint, kChargerWeaponLooking, {argIn(a0, call.reg(s0) - 0x68f0)})) return;
+    if (call.callGuest(8, kPrint, kChargerWeaponLooking, {argIn(a0, stringBase - 0x68f0)})) return;
 chargerWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kChargerWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6908)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kChargerWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6908)})) return;
 chargerWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41041,7 +41217,7 @@ chargerWeaponSearched:
     }
     if (call.callGuest(8, kSndBankLoadByLoc, kChargerWeaponLoaded, {argIn(a1, 0)})) return;
 chargerWeaponLoaded:
-    element<&GameData::gSpWeaponBanks>(call.reg(s3) + 0x6130) = call.reg(v0);
+    element<&GameData::gSpWeaponBanks>(weaponBankBase + 0x6130) = call.reg(v0);
     call.leave(a0, 1);
     goto loaded;
 taxi:
@@ -41052,20 +41228,24 @@ taxi:
         call.leave(v0, sym::gVehicleBanks.address);
         call.leave(v1, gVehicleBanks3);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
         call.leave64(ra, savedRa);
     }
     if (wide(gVehicleBanks3) != 0)
         goto returnA0;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto taxiBankLooking;
 retryTaxiBank:
     {
         if (call.callGuest(8, kPrint, kTaxiBankLooking, {argIn(a0, 0x4e9740u)})) return;
     }
 taxiBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTaxiBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x68d0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTaxiBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x68d0)})) return;
 taxiBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41075,15 +41255,16 @@ taxiBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kTaxiBankLoaded)) return;
 taxiBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x24) = call.reg(v0);
     goto taxiWeaponLooking;
 retryTaxiWeapon:
-    if (call.callGuest(8, kPrint, kTaxiWeaponLooking, {argIn(a0, call.reg(s0) - 0x6890)})) return;
+    if (call.callGuest(8, kPrint, kTaxiWeaponLooking, {argIn(a0, stringBase - 0x6890)})) return;
 taxiWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTaxiWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x68a8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTaxiWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x68a8)})) return;
 taxiWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41094,7 +41275,7 @@ taxiWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTaxiWeaponLoaded, {argIn(a1, 0)})) return;
 taxiWeaponLoaded:
     {
-        const uint32_t spWeaponBanks = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks + 0x24) = call.reg(v0);
         call.leave(v1, spWeaponBanks);
         call.leave(a0, 1);
@@ -41108,19 +41289,23 @@ suv:
         call.leave64(v0, resultZero);
         call.leave(v1, gVehicleBanks4);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     if (wide(gVehicleBanks4) != 0)
         goto restore;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto suvBankLooking;
 retrySuvBank:
     {
         if (call.callGuest(8, kPrint, kSuvBankLooking, {argIn(a0, 0x4e9798u)})) return;
     }
 suvBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSuvBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6878)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSuvBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6878)})) return;
 suvBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41130,15 +41315,16 @@ suvBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kSuvBankLoaded)) return;
 suvBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x1c) = call.reg(v0);
     goto suvWeaponLooking;
 retrySuvWeapon:
-    if (call.callGuest(8, kPrint, kSuvWeaponLooking, {argIn(a0, call.reg(s0) - 0x6838)})) return;
+    if (call.callGuest(8, kPrint, kSuvWeaponLooking, {argIn(a0, stringBase - 0x6838)})) return;
 suvWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSuvWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6850)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSuvWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6850)})) return;
 suvWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41149,7 +41335,7 @@ suvWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSuvWeaponLoaded, {argIn(a1, 0)})) return;
 suvWeaponLoaded:
     {
-        const uint32_t spWeaponBanks2 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks2 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks2 + 0x1c) = call.reg(v0);
         call.leave(v1, spWeaponBanks2);
         call.leave(a0, 1);
@@ -41163,20 +41349,24 @@ spectre:
         call.leave(v0, sym::gVehicleBanks.address);
         call.leave(v1, gVehicleBanks5);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
         call.leave64(ra, savedRa2);
     }
     if (wide(gVehicleBanks5) != 0)
         goto returnA0;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto spectreBankLooking;
 retrySpectreBank:
     {
         if (call.callGuest(8, kPrint, kSpectreBankLooking, {argIn(a0, 0x4e97f8u)})) return;
     }
 spectreBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSpectreBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6820)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSpectreBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6820)})) return;
 spectreBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41186,15 +41376,16 @@ spectreBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kSpectreBankLoaded)) return;
 spectreBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x18) = call.reg(v0);
     goto spectreWeaponLooking;
 retrySpectreWeapon:
-    if (call.callGuest(8, kPrint, kSpectreWeaponLooking, {argIn(a0, call.reg(s0) - 0x67d0)})) return;
+    if (call.callGuest(8, kPrint, kSpectreWeaponLooking, {argIn(a0, stringBase - 0x67d0)})) return;
 spectreWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSpectreWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x67e8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSpectreWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x67e8)})) return;
 spectreWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41205,7 +41396,7 @@ spectreWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSpectreWeaponLoaded, {argIn(a1, 0)})) return;
 spectreWeaponLoaded:
     {
-        const uint32_t spWeaponBanks3 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks3 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks3 + 0x18) = call.reg(v0);
         call.leave(v1, spWeaponBanks3);
         call.leave(a0, 1);
@@ -41219,19 +41410,23 @@ derby:
         call.leave64(v0, resultZero2);
         call.leave(v1, gVehicleBanks6);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     if (wide(gVehicleBanks6) != 0)
         goto restore;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto derbyBankLooking;
 retryDerbyBank:
     {
         if (call.callGuest(8, kPrint, kDerbyBankLooking, {argIn(a0, 0x4e9868u)})) return;
     }
 derbyBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kDerbyBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x67b0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kDerbyBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x67b0)})) return;
 derbyBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41241,15 +41436,16 @@ derbyBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kDerbyBankLoaded)) return;
 derbyBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x4) = call.reg(v0);
     goto derbyWeaponLooking;
 retryDerbyWeapon:
-    if (call.callGuest(8, kPrint, kDerbyWeaponLooking, {argIn(a0, call.reg(s0) - 0x6768)})) return;
+    if (call.callGuest(8, kPrint, kDerbyWeaponLooking, {argIn(a0, stringBase - 0x6768)})) return;
 derbyWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kDerbyWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6780)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kDerbyWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6780)})) return;
 derbyWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41260,7 +41456,7 @@ derbyWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kDerbyWeaponLoaded, {argIn(a1, 0)})) return;
 derbyWeaponLoaded:
     {
-        const uint32_t spWeaponBanks4 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks4 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks4 + 0x4) = call.reg(v0);
         call.leave(v1, spWeaponBanks4);
         call.leave(a0, 1);
@@ -41274,20 +41470,24 @@ sweetTooth:
         call.leave(v0, sym::gVehicleBanks.address);
         call.leave(v1, gVehicleBanks7);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
         call.leave64(ra, savedRa3);
     }
     if (wide(gVehicleBanks7) != 0)
         goto returnA0;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto sweetToothBankLooking;
 retrySweetToothBank:
     {
         if (call.callGuest(8, kPrint, kSweetToothBankLooking, {argIn(a0, 0x4e98d0u)})) return;
     }
 sweetToothBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSweetToothBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6748)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSweetToothBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6748)})) return;
 sweetToothBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41297,15 +41497,16 @@ sweetToothBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kSweetToothBankLoaded)) return;
 sweetToothBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x20) = call.reg(v0);
     goto sweetToothWeaponLooking;
 retrySweetToothWeapon:
-    if (call.callGuest(8, kPrint, kSweetToothWeaponLooking, {argIn(a0, call.reg(s0) - 0x6700)})) return;
+    if (call.callGuest(8, kPrint, kSweetToothWeaponLooking, {argIn(a0, stringBase - 0x6700)})) return;
 sweetToothWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSweetToothWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6718)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSweetToothWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6718)})) return;
 sweetToothWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41316,7 +41517,7 @@ sweetToothWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSweetToothWeaponLoaded, {argIn(a1, 0)})) return;
 sweetToothWeaponLoaded:
     {
-        const uint32_t spWeaponBanks5 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks5 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks5 + 0x20) = call.reg(v0);
         call.leave(v1, spWeaponBanks5);
         call.leave(a0, 1);
@@ -41330,19 +41531,23 @@ preacher:
         call.leave64(v0, resultZero3);
         call.leave(v1, gVehicleBanks8);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     if (wide(gVehicleBanks8) != 0)
         goto restore;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto preacherBankLooking;
 retryPreacherBank:
     {
         if (call.callGuest(8, kPrint, kPreacherBankLooking, {argIn(a0, 0x4e9938u)})) return;
     }
 preacherBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kPreacherBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x66e0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kPreacherBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x66e0)})) return;
 preacherBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41352,15 +41557,16 @@ preacherBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kPreacherBankLoaded)) return;
 preacherBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x10) = call.reg(v0);
     goto preacherWeaponLooking;
 retryPreacherWeapon:
-    if (call.callGuest(8, kPrint, kPreacherWeaponLooking, {argIn(a0, call.reg(s0) - 0x6690)})) return;
+    if (call.callGuest(8, kPrint, kPreacherWeaponLooking, {argIn(a0, stringBase - 0x6690)})) return;
 preacherWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kPreacherWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x66a8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kPreacherWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x66a8)})) return;
 preacherWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41371,7 +41577,7 @@ preacherWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kPreacherWeaponLoaded, {argIn(a1, 0)})) return;
 preacherWeaponLoaded:
     {
-        const uint32_t spWeaponBanks6 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks6 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks6 + 0x10) = call.reg(v0);
         call.leave(v1, spWeaponBanks6);
         call.leave(a0, 1);
@@ -41385,20 +41591,24 @@ tow:
         call.leave(v0, sym::gVehicleBanks.address);
         call.leave(v1, gVehicleBanks9);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
         call.leave64(ra, savedRa4);
     }
     if (wide(gVehicleBanks9) != 0)
         goto returnA0;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto towBankLooking;
 retryTowBank:
     {
         if (call.callGuest(8, kPrint, kTowBankLooking, {argIn(a0, 0x4e98d0u)})) return;
     }
 towBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTowBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6670)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTowBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6670)})) return;
 towBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41408,15 +41618,16 @@ towBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kTowBankLoaded)) return;
 towBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x28) = call.reg(v0);
     goto towWeaponLooking;
 retryTowWeapon:
-    if (call.callGuest(8, kPrint, kTowWeaponLooking, {argIn(a0, call.reg(s0) - 0x6648)})) return;
+    if (call.callGuest(8, kPrint, kTowWeaponLooking, {argIn(a0, stringBase - 0x6648)})) return;
 towWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTowWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6660)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTowWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6660)})) return;
 towWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41427,7 +41638,7 @@ towWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTowWeaponLoaded, {argIn(a1, 0)})) return;
 towWeaponLoaded:
     {
-        const uint32_t spWeaponBanks7 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks7 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks7 + 0x28) = call.reg(v0);
         call.leave(v1, spWeaponBanks7);
         call.leave(a0, 1);
@@ -41441,19 +41652,23 @@ hearse:
         call.leave64(v0, resultZero4);
         call.leave(v1, gVehicleBanks10);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     if (wide(gVehicleBanks10) != 0)
         goto restore;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto hearseBankLooking;
 retryHearseBank:
     {
         if (call.callGuest(8, kPrint, kHearseBankLooking, {argIn(a0, 0x4e99e8u)})) return;
     }
 hearseBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kHearseBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6630)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kHearseBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6630)})) return;
 hearseBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41463,15 +41678,16 @@ hearseBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kHearseBankLoaded)) return;
 hearseBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x8) = call.reg(v0);
     goto hearseWeaponLooking;
 retryHearseWeapon:
-    if (call.callGuest(8, kPrint, kHearseWeaponLooking, {argIn(a0, call.reg(s0) - 0x65e8)})) return;
+    if (call.callGuest(8, kPrint, kHearseWeaponLooking, {argIn(a0, stringBase - 0x65e8)})) return;
 hearseWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kHearseWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6600)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kHearseWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6600)})) return;
 hearseWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41482,7 +41698,7 @@ hearseWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kHearseWeaponLoaded, {argIn(a1, 0)})) return;
 hearseWeaponLoaded:
     {
-        const uint32_t spWeaponBanks8 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks8 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks8 + 0x8) = call.reg(v0);
         call.leave(v1, spWeaponBanks8);
         call.leave(a0, 1);
@@ -41496,20 +41712,24 @@ moto:
         call.leave(v0, sym::gVehicleBanks.address);
         call.leave(v1, gVehicleBanks11);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
         call.leave64(ra, savedRa5);
     }
     if (wide(gVehicleBanks11) != 0)
         goto returnA0;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto motoBankLooking;
 retryMotoBank:
     {
         if (call.callGuest(8, kPrint, kMotoBankLooking, {argIn(a0, 0x4e9a48u)})) return;
     }
 motoBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kMotoBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x65c8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kMotoBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x65c8)})) return;
 motoBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41519,15 +41739,16 @@ motoBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kMotoBankLoaded)) return;
 motoBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0xc) = call.reg(v0);
     goto motoWeaponLooking;
 retryMotoWeapon:
-    if (call.callGuest(8, kPrint, kMotoWeaponLooking, {argIn(a0, call.reg(s0) - 0x6588)})) return;
+    if (call.callGuest(8, kPrint, kMotoWeaponLooking, {argIn(a0, stringBase - 0x6588)})) return;
 motoWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kMotoWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x65a0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kMotoWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x65a0)})) return;
 motoWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41538,7 +41759,7 @@ motoWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kMotoWeaponLoaded, {argIn(a1, 0)})) return;
 motoWeaponLoaded:
     {
-        const uint32_t spWeaponBanks9 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks9 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks9 + 0xc) = call.reg(v0);
         call.leave(v1, spWeaponBanks9);
         call.leave(a0, 1);
@@ -41552,19 +41773,23 @@ axel:
         call.leave64(v0, resultZero5);
         call.leave(v1, gVehicleBanks12);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     if (wide(gVehicleBanks12) != 0)
         goto restore;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto axelBankLooking;
 retryAxelBank:
     {
         if (call.callGuest(8, kPrint, kAxelBankLooking, {argIn(a0, 0x4e9aa0u)})) return;
     }
 axelBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kAxelBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6570)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kAxelBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6570)})) return;
 axelBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41574,15 +41799,16 @@ axelBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kAxelBankLoaded)) return;
 axelBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x34) = call.reg(v0);
     goto axelWeaponLooking;
 retryAxelWeapon:
-    if (call.callGuest(8, kPrint, kAxelWeaponLooking, {argIn(a0, call.reg(s0) - 0x6530)})) return;
+    if (call.callGuest(8, kPrint, kAxelWeaponLooking, {argIn(a0, stringBase - 0x6530)})) return;
 axelWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kAxelWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6548)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kAxelWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6548)})) return;
 axelWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41593,7 +41819,7 @@ axelWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kAxelWeaponLoaded, {argIn(a1, 0)})) return;
 axelWeaponLoaded:
     {
-        const uint32_t spWeaponBanks10 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks10 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks10 + 0x34) = call.reg(v0);
         call.leave(v1, spWeaponBanks10);
         call.leave(a0, 1);
@@ -41607,20 +41833,24 @@ tank:
         call.leave(v0, sym::gVehicleBanks.address);
         call.leave(v1, gVehicleBanks13);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
         call.leave64(ra, savedRa6);
     }
     if (wide(gVehicleBanks13) != 0)
         goto returnA0;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto tankBankLooking;
 retryTankBank:
     {
         if (call.callGuest(8, kPrint, kTankBankLooking, {argIn(a0, 0x4e9af8u)})) return;
     }
 tankBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTankBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6518)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTankBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6518)})) return;
 tankBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41630,15 +41860,16 @@ tankBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kTankBankLoaded)) return;
 tankBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x2c) = call.reg(v0);
     goto tankWeaponLooking;
 retryTankWeapon:
-    if (call.callGuest(8, kPrint, kTankWeaponLooking, {argIn(a0, call.reg(s0) - 0x64d8)})) return;
+    if (call.callGuest(8, kPrint, kTankWeaponLooking, {argIn(a0, stringBase - 0x64d8)})) return;
 tankWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kTankWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x64f0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kTankWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x64f0)})) return;
 tankWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41649,7 +41880,7 @@ tankWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kTankWeaponLoaded, {argIn(a1, 0)})) return;
 tankWeaponLoaded:
     {
-        const uint32_t spWeaponBanks11 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks11 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks11 + 0x2c) = call.reg(v0);
         call.leave(v1, spWeaponBanks11);
         call.leave(a0, 1);
@@ -41663,19 +41894,23 @@ semi:
         call.leave64(v0, resultZero6);
         call.leave(v1, gVehicleBanks14);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     if (wide(gVehicleBanks14) != 0)
         goto restore;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto semiBankLooking;
 retrySemiBank:
     {
         if (call.callGuest(8, kPrint, kSemiBankLooking, {argIn(a0, 0x4e9b50u)})) return;
     }
 semiBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSemiBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x64c0)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSemiBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x64c0)})) return;
 semiBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41685,15 +41920,16 @@ semiBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kSemiBankLoaded)) return;
 semiBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x14) = call.reg(v0);
     goto semiWeaponLooking;
 retrySemiWeapon:
-    if (call.callGuest(8, kPrint, kSemiWeaponLooking, {argIn(a0, call.reg(s0) - 0x6480)})) return;
+    if (call.callGuest(8, kPrint, kSemiWeaponLooking, {argIn(a0, stringBase - 0x6480)})) return;
 semiWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kSemiWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6498)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSemiWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6498)})) return;
 semiWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41704,7 +41940,7 @@ semiWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kSemiWeaponLoaded, {argIn(a1, 0)})) return;
 semiWeaponLoaded:
     {
-        const uint32_t spWeaponBanks12 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks12 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks12 + 0x14) = call.reg(v0);
         call.leave(v1, spWeaponBanks12);
         call.leave(a0, 1);
@@ -41718,20 +41954,24 @@ dump:
         call.leave(v0, sym::gVehicleBanks.address);
         call.leave(v1, gVehicleBanks15);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
         call.leave64(ra, savedRa7);
     }
     if (wide(gVehicleBanks15) != 0)
         goto returnA0;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto dumpBankLooking;
 retryDumpBank:
     {
         if (call.callGuest(8, kPrint, kDumpBankLooking, {argIn(a0, 0x4e9ba8u)})) return;
     }
 dumpBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kDumpBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6468)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kDumpBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6468)})) return;
 dumpBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41741,15 +41981,16 @@ dumpBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kDumpBankLoaded)) return;
 dumpBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x30) = call.reg(v0);
     goto dumpWeaponLooking;
 retryDumpWeapon:
-    if (call.callGuest(8, kPrint, kDumpWeaponLooking, {argIn(a0, call.reg(s0) - 0x6428)})) return;
+    if (call.callGuest(8, kPrint, kDumpWeaponLooking, {argIn(a0, stringBase - 0x6428)})) return;
 dumpWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kDumpWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6440)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kDumpWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6440)})) return;
 dumpWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41760,7 +42001,7 @@ dumpWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kDumpWeaponLoaded, {argIn(a1, 0)})) return;
 dumpWeaponLoaded:
     {
-        const uint32_t spWeaponBanks13 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks13 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks13 + 0x30) = call.reg(v0);
         call.leave(v1, spWeaponBanks13);
         call.leave(a0, 1);
@@ -41774,19 +42015,23 @@ minion:
         call.leave64(v0, resultZero7);
         call.leave(v1, gVehicleBanks16);
         call.leave(s2, 0x480000);
+        vehicleBankBase = call.reg(s2);
     }
     if (wide(gVehicleBanks16) != 0)
         goto restore;
     call.leave(s3, 0x480000);
+    weaponBankBase = call.reg(s3);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     call.leave(s1, 0x4f0000);
+    weaponStringBase = call.reg(s1);
     goto minionBankLooking;
 retryMinionBank:
     {
         if (call.callGuest(8, kPrint, kMinionBankLooking, {argIn(a0, 0x4e9498u)})) return;
     }
 minionBankLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kMinionBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s0) - 0x6b80)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kMinionBankSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, stringBase - 0x6b80)})) return;
 minionBankSearched:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -41796,15 +42041,16 @@ minionBankSearched:
     }
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     call.leave(s0, 0x4f0000);
+    stringBase = call.reg(s0);
     if (call.callGuest(8, kSndBankLoadByLoc, kMinionBankLoaded)) return;
 minionBankLoaded:
-    call.leave(v1, call.reg(s2) + 0x60f0);
+    call.leave(v1, vehicleBankBase + 0x60f0);
     element<&GameData::gVehicleBanks>(call.reg(v1) + 0x38) = call.reg(v0);
     goto minionWeaponLooking;
 retryMinionWeapon:
-    if (call.callGuest(8, kPrint, kMinionWeaponLooking, {argIn(a0, call.reg(s0) - 0x63f8)})) return;
+    if (call.callGuest(8, kPrint, kMinionWeaponLooking, {argIn(a0, stringBase - 0x63f8)})) return;
 minionWeaponLooking:
-    if (call.callGuest(8, kFileCdSearchFile, kMinionWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(s1) - 0x6410)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kMinionWeaponSearched, {argIn64(a0, call.reg64(sp)), argIn(a1, weaponStringBase - 0x6410)})) return;
 minionWeaponSearched:
     call.leave(a0, as<SoundManagerLoadVehicleAndSpWeaponSoundBankFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -41815,7 +42061,7 @@ minionWeaponSearched:
     if (call.callGuest(8, kSndBankLoadByLoc, kMinionWeaponLoaded, {argIn(a1, 0)})) return;
 minionWeaponLoaded:
     {
-        const uint32_t spWeaponBanks14 = call.reg(s3) + 0x6130;
+        const uint32_t spWeaponBanks14 = weaponBankBase + 0x6130;
         element<&GameData::gSpWeaponBanks>(spWeaponBanks14 + 0x38) = call.reg(v0);
         call.leave(v1, spWeaponBanks14);
         call.leave(a0, 1);
@@ -46188,6 +46434,10 @@ TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
     {
         kUnloadShellSoundBanks = 0x180688, kLoadVehicleAndSpWeaponSoundBank = 0x1806e0, kLoadAISpWeaponSoundBank = 0x181098, kSoundUpdate = 0x1869b8, kSndBankLoadByLoc = 0x1bb2d8, kSndResolveBankXREFS = 0x1bb680, kSndStopAllSounds = 0x1bb9f0, kSndInitVAGStreamingEx = 0x1bc578, kFileCdSearchFile = 0x1c3148, kInformProgressBar = 0x1fc8d0, kCdPrepare = 0x211f50, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kStopped = 0x17ed6c, kUpdated = 0x17ed74, kShellUnloaded = 0x17ed88, kStreamingReady = 0x17eda4, kCdPrepared = 0x17edac, kCdNotReadyPrinted = 0x17ede0, kCdPolled = 0x17ede8, kExplosLooking = 0x17ee08, kExplosSearched = 0x17ee14, kExplosLoaded = 0x17ee28, kExplosCounted = 0x17ee44, kGenWeapnLooking = 0x17ee58, kGenWeapnSearched = 0x17ee64, kGenWeapnLoaded = 0x17ee78, kGenWeapnCounted = 0x17ee98, kPickupsLooking = 0x17eea8, kPickupsSearched = 0x17eeb4, kPickupsLoaded = 0x17eec8, kPickupsCounted = 0x17eee8, kSrvoclnkLooking = 0x17eef8, kSrvoclnkSearched = 0x17ef04, kSrvoclnkLoaded = 0x17ef18, kSrvoclnkCounted = 0x17ef38, kGenVehicLooking = 0x17ef48, kGenVehicSearched = 0x17ef54, kGenVehicLoaded = 0x17ef68, kGenVehicCounted = 0x17ef88, kEnergyLooking = 0x17ef98, kEnergySearched = 0x17efa4, kEnergyLoaded = 0x17efb4, kEnergyCounted = 0x17efd4, kGenEngsLooking = 0x17f038, kGenEngsSearched = 0x17f044, kGenEngsLoaded = 0x17f058, kGenEngsCounted = 0x17f078, kVehicleLoaded = 0x17f0c8, kVehicleCounted = 0x17f104, kVehicleMode7Loaded = 0x17f160, kVehicleMode7Counted = 0x17f19c, kVehicleOtherLoaded = 0x17f1f0, kVehicleOtherCounted = 0x17f22c, kAiWeaponLoaded = 0x17f288, kAiWeaponCounted = 0x17f2c4, kSuburbsLooking = 0x17f324, kSuburbsSearched = 0x17f330, kSuburbsLoaded = 0x17f344, kSuburbsCounted = 0x17f360, kSuburbsPedsLooking = 0x17f370, kSuburbsPedsSearched = 0x17f37c, kSuburbsPedsLoaded = 0x17f38c, kJunkyardLooking = 0x17f3c4, kJunkyardSearched = 0x17f3d0, kJunkyardLoaded = 0x17f3e4, kJunkyardCounted = 0x17f400, kJunkyardPedsLooking = 0x17f410, kJunkyardPedsSearched = 0x17f41c, kJunkyardPedsLoaded = 0x17f42c, kFreewayLooking = 0x17f464, kFreewaySearched = 0x17f470, kFreewayLoaded = 0x17f484, kFreewayCounted = 0x17f4a0, kFreewayPedsLooking = 0x17f4b0, kFreewayPedsSearched = 0x17f4bc, kFreewayPedsLoaded = 0x17f4cc, kPrison1Looking = 0x17f504, kPrison1Searched = 0x17f510, kPrison1Loaded = 0x17f524, kPrison1Counted = 0x17f540, kPrison2Looking = 0x17f550, kPrison2Searched = 0x17f55c, kPrison2Loaded = 0x17f570, kPrison2Counted = 0x17f58c, kPrisonPedsLooking = 0x17f5a0, kPrisonPedsSearched = 0x17f5ac, kPrisonPedsLoaded = 0x17f5bc, kMiniIsleLooking = 0x17f5f4, kMiniIsleSearched = 0x17f600, kMiniIsleLoaded = 0x17f614, kMiniIsleCounted = 0x17f630, kMiniIslePedsLooking = 0x17f640, kMiniIslePedsSearched = 0x17f64c, kMiniIslePedsLoaded = 0x17f65c, kMiniShipLooking = 0x17f694, kMiniShipSearched = 0x17f6a0, kMiniShipLoaded = 0x17f6b4, kMiniShipCounted = 0x17f6d0, kMiniShipPedsLooking = 0x17f6e0, kMiniShipPedsSearched = 0x17f6ec, kMiniShipPedsLoaded = 0x17f6fc, kRooftopsLooking = 0x17f728, kRooftopsSearched = 0x17f734, kCityLooking = 0x17f75c, kCitySearched = 0x17f768, kCityLoaded = 0x17f77c, kCityCounted = 0x17f798, kCityPedsLooking = 0x17f7a8, kCityPedsSearched = 0x17f7b4, kCityPedsLoaded = 0x17f7c4, kFwayLoopLooking = 0x17f7f0, kFwayLoopSearched = 0x17f7fc, kDeath1Looking = 0x17f820, kDeath1Searched = 0x17f82c, kDeath2Looking = 0x17f850, kDeath2Searched = 0x17f85c, kDeath3Looking = 0x17f880, kDeath3Searched = 0x17f88c, kDeath4Looking = 0x17f8b0, kDeath4Searched = 0x17f8bc, kDeath5Looking = 0x17f8e0, kDeath5Searched = 0x17f8ec, kDeath6Looking = 0x17f914, kDeath6Searched = 0x17f920, kDeath6Loaded = 0x17f934, kDeath6Counted = 0x17f950, kDeath6PedsLooking = 0x17f960, kDeath6PedsSearched = 0x17f96c, kDeath6PedsLoaded = 0x17f97c, kMinionLooking = 0x17f9e8, kMinionSearched = 0x17f9f4, kMinionLoaded = 0x17fa08, kMinionCounted = 0x17fa28, kStadiumLooking = 0x17fa40, kStadiumSearched = 0x17fa4c, kLevelBankLoaded = 0x17fa5c, kLevelBankCounted = 0x17fa78, kHeliBossLooking = 0x17fac8, kHeliBossSearched = 0x17fad4, kHeliBossLoaded = 0x17fae8, kHeliBossCounted = 0x17fb04, kRoofBossLooking = 0x17fb20, kRoofBossSearched = 0x17fb2c, kRoofBossLoaded = 0x17fb40, kRoofBossCounted = 0x17fb5c, kRoofBossPedsLooking = 0x17fb70, kRoofBossPedsSearched = 0x17fb7c, kRoofBossPedsLoaded = 0x17fb8c, kRoofBossPedsCounted = 0x17fbac, kResolved = 0x17fbb4, kCdPoll = 0x17edd8, kRetryExplos = 0x17ee00, kRetryGenWeapn = 0x17ee50, kRetryPickups = 0x17eea0, kRetrySrvoclnk = 0x17eef0, kRetryGenVehic = 0x17ef40, kRetryEnergy = 0x17ef90, kRetryGenEngs = 0x17f030, kVehicleLoop = 0x17f0b0, kVehicleMode7Loop = 0x17f148, kVehicleOtherLoop = 0x17f1d8, kAiWeaponLoop = 0x17f270, kRetrySuburbs = 0x17f318, kRetrySuburbsPeds = 0x17f368, kRetryJunkyard = 0x17f3b8, kRetryJunkyardPeds = 0x17f408, kRetryFreeway = 0x17f458, kRetryFreewayPeds = 0x17f4a8, kRetryPrison1 = 0x17f4f8, kRetryPrison2 = 0x17f548, kRetryPrisonPeds = 0x17f598, kRetryMiniIsle = 0x17f5e8, kRetryMiniIslePeds = 0x17f638, kRetryMiniShip = 0x17f688, kRetryMiniShipPeds = 0x17f6d8, kRetryRooftops = 0x17f720, kRetryCity = 0x17f750, kRetryCityPeds = 0x17f7a0, kRetryFwayLoop = 0x17f7e8, kRetryDeath1 = 0x17f818, kRetryDeath2 = 0x17f848, kRetryDeath3 = 0x17f878, kRetryDeath4 = 0x17f8a8, kRetryDeath5 = 0x17f8d8, kRetryDeath6 = 0x17f908, kRetryDeath6Peds = 0x17f958, kRetryMinion = 0x17f9e0, kRetryStadium = 0x17fa38, kRetryHeliBoss = 0x17fac0, kRetryRoofBoss = 0x17fb18, kRetryRoofBossPeds = 0x17fb68, kLevelSuburbs = 0x17f30c, kLevelJunkyard = 0x17f3a8, kLevelFreeway = 0x17f448, kLevelPrison = 0x17f4e8, kLevelRooftops = 0x17f718, kLevelCity = 0x17f744, kLevelFwayLoop = 0x17f7e0, kLevelDeath1 = 0x17f80c, kLevelDeath2 = 0x17f83c, kLevelDeath3 = 0x17f86c, kLevelDeath4 = 0x17f89c, kLevelDeath5 = 0x17f8cc, kLevelDeath6 = 0x17f8fc, kLevelStadium = 0x17f998, kLevelMiniShip = 0x17f678, kLevelMiniIsle = 0x17f5d8, kLevelRoofBoss = 0x17fa80
     };
+    uint32_t bankBase = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t servoNameBase = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t genVehicNameBase = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t energyNameBase = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -46644,9 +46894,13 @@ cdPrepared:
         call.leave(s2, 0x4f0000);
         call.leave(s4, 0x4f0000);
         call.leave(s5, 0x480000);
+        bankBase = call.reg(s5);
         call.leave(s6, 0x4f0000);
+        servoNameBase = call.reg(s6);
         call.leave(s7, 0x4f0000);
+        genVehicNameBase = call.reg(s7);
         call.leave(fp, 0x4f0000);
+        energyNameBase = call.reg(fp);
     }
     goto cdNotReadyPrinted;
 cdPoll:
@@ -46682,7 +46936,7 @@ explosLoaded:
         const uint32_t gWhichMicroSection = sdata->gWhichMicroSection;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection40 = gWhichMicroSection + 1;
-        element<&GameData::gGeneralBank>(call.reg(s5) + 0x60d0) = call.reg(v0);
+        element<&GameData::gGeneralBank>(bankBase + 0x60d0) = call.reg(v0);
         sdata->gWhichMicroSection = gWhichMicroSection40;
         call.leave(at, 0x3f800000);
         call.leave(v1, gWhichMicroSection40);
@@ -46710,7 +46964,7 @@ genWeapnSearched:
 genWeapnLoaded:
     {
         const uint32_t gWhichMicroSection2 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection46 = gWhichMicroSection2 + 1;
         element<&GameData::gGeneralBank>(generalBanks + 0x4) = call.reg(v0);
@@ -46741,7 +46995,7 @@ pickupsSearched:
 pickupsLoaded:
     {
         const uint32_t gWhichMicroSection3 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks2 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks2 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection52 = gWhichMicroSection3 + 1;
         element<&GameData::gGeneralBank>(generalBanks2 + 0x8) = call.reg(v0);
@@ -46758,7 +47012,7 @@ retrySrvoclnk:
 srvoclnkLooking:
     call.move(a0, sp);
 searchSrvoclnk:
-    if (call.callGuest(8, kFileCdSearchFile, kSrvoclnkSearched, {argIn(a1, call.reg(s6) - 0x6fa8)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kSrvoclnkSearched, {argIn(a1, servoNameBase - 0x6fa8)})) return;
 srvoclnkSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -46772,7 +47026,7 @@ srvoclnkSearched:
 srvoclnkLoaded:
     {
         const uint32_t gWhichMicroSection4 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks3 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks3 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection54 = gWhichMicroSection4 + 1;
         element<&GameData::gGeneralBank>(generalBanks3 + 0xc) = call.reg(v0);
@@ -46789,7 +47043,7 @@ retryGenVehic:
 genVehicLooking:
     call.move(a0, sp);
 searchGenVehic:
-    if (call.callGuest(8, kFileCdSearchFile, kGenVehicSearched, {argIn(a1, call.reg(s7) - 0x6f70)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kGenVehicSearched, {argIn(a1, genVehicNameBase - 0x6f70)})) return;
 genVehicSearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -46803,7 +47057,7 @@ genVehicSearched:
 genVehicLoaded:
     {
         const uint32_t gWhichMicroSection5 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks4 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks4 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection55 = gWhichMicroSection5 + 1;
         element<&GameData::gGeneralBank>(generalBanks4 + 0x10) = call.reg(v0);
@@ -46820,7 +47074,7 @@ retryEnergy:
 energyLooking:
     call.move(a0, sp);
 searchEnergy:
-    if (call.callGuest(8, kFileCdSearchFile, kEnergySearched, {argIn(a1, call.reg(fp) - 0x6f38)})) return;
+    if (call.callGuest(8, kFileCdSearchFile, kEnergySearched, {argIn(a1, energyNameBase - 0x6f38)})) return;
 energySearched:
     call.leave(a0, as<SoundManagerLoadRTSoundBanksFrame>(call.sp())->fileLocation);
     if (call.reg64(v0) == 0)
@@ -46832,7 +47086,7 @@ energySearched:
 energyLoaded:
     {
         const uint32_t gWhichMicroSection6 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks5 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks5 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection56 = gWhichMicroSection6 + 1;
         element<&GameData::gGeneralBank>(generalBanks5 + 0x14) = call.reg(v0);
@@ -46895,7 +47149,7 @@ genEngsSearched:
 genEngsLoaded:
     {
         const uint32_t gWhichMicroSection7 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks6 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks6 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection57 = gWhichMicroSection7 + 1;
         element<&GameData::gGeneralBank>(generalBanks6 + 0x1c) = call.reg(v0);
@@ -47336,7 +47590,7 @@ suburbsPedsSearched:
 suburbsPedsLoaded:
     {
         const uint32_t gWhichMicroSection13 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks7 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks7 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection = gWhichMicroSection13 + 1;
         element<&GameData::gGeneralBank>(generalBanks7 + 0x18) = call.reg(v0);
@@ -47396,7 +47650,7 @@ junkyardPedsSearched:
 junkyardPedsLoaded:
     {
         const uint32_t gWhichMicroSection15 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks8 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks8 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection2 = gWhichMicroSection15 + 1;
         element<&GameData::gGeneralBank>(generalBanks8 + 0x18) = call.reg(v0);
@@ -47456,7 +47710,7 @@ freewayPedsSearched:
 freewayPedsLoaded:
     {
         const uint32_t gWhichMicroSection17 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks9 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks9 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection3 = gWhichMicroSection17 + 1;
         element<&GameData::gGeneralBank>(generalBanks9 + 0x18) = call.reg(v0);
@@ -47547,7 +47801,7 @@ prisonPedsSearched:
 prisonPedsLoaded:
     {
         const uint32_t gWhichMicroSection20 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks10 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks10 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection4 = gWhichMicroSection20 + 1;
         element<&GameData::gGeneralBank>(generalBanks10 + 0x18) = call.reg(v0);
@@ -47607,7 +47861,7 @@ miniIslePedsSearched:
 miniIslePedsLoaded:
     {
         const uint32_t gWhichMicroSection22 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks11 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks11 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection5 = gWhichMicroSection22 + 1;
         element<&GameData::gGeneralBank>(generalBanks11 + 0x18) = call.reg(v0);
@@ -47667,7 +47921,7 @@ miniShipPedsSearched:
 miniShipPedsLoaded:
     {
         const uint32_t gWhichMicroSection24 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks12 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks12 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection6 = gWhichMicroSection24 + 1;
         element<&GameData::gGeneralBank>(generalBanks12 + 0x18) = call.reg(v0);
@@ -47743,7 +47997,7 @@ cityPedsSearched:
 cityPedsLoaded:
     {
         const uint32_t gWhichMicroSection26 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks13 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks13 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection7 = gWhichMicroSection26 + 1;
         element<&GameData::gGeneralBank>(generalBanks13 + 0x18) = call.reg(v0);
@@ -47899,7 +48153,7 @@ death6PedsSearched:
 death6PedsLoaded:
     {
         const uint32_t gWhichMicroSection28 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks14 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks14 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t nextMicroSection8 = gWhichMicroSection28 + 1;
         element<&GameData::gGeneralBank>(generalBanks14 + 0x18) = call.reg(v0);
@@ -48094,7 +48348,7 @@ roofBossPedsSearched:
 roofBossPedsLoaded:
     {
         const uint32_t gWhichMicroSection33 = sdata->gWhichMicroSection;
-        const uint32_t generalBanks15 = call.reg(s5) + 0x60d0;
+        const uint32_t generalBanks15 = bankBase + 0x60d0;
         f[12] = 0x3f800000u;
         const uint32_t gWhichMicroSection53 = gWhichMicroSection33 + 1;
         element<&GameData::gGeneralBank>(generalBanks15 + 0x18) = call.reg(v0);

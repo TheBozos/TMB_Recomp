@@ -309,6 +309,9 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
     {
         kSetInert = 0x136d40, kLoop = 0x137b70, kInert = 0x137ba4, kNext = 0x137ba8
     };
+    uint32_t standCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t framesPerSecond = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t inertState = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     // Where the loop's body starts: its head, after the call, or at its test.
     int part;
@@ -326,10 +329,13 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
                 self = static_cast<uint32_t>(healthStandsCopy);
                 call.leave(a0, inertSeconds);
                 call.leave(s0, firstSlot);
+                standCursor = call.reg(s0);
                 call.leave64(s1, healthStandsCopy);
                 call.leave(s2, 4);
                 call.leave(s3, 0x3c);
+                framesPerSecond = call.reg(s3);
                 call.leave(s4, 1);
+                inertState = call.reg(s4);
                 call.leave(s5, 2);
             }
         }
@@ -343,18 +349,18 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
     {
         if (part == 0)
         {
-            const uint32_t stand = call.reg(s0);
+            const uint32_t stand = standCursor;
             const int32_t state = std::bit_cast<int32_t>(as<HealthStands>(stand - 0x10)->stands[0].state);
             call.leave(v0, static_cast<uint32_t>(state));
             call.leave(s2, call.reg(s2) - 1);
             call.leave(v1, state < 2);
             if (state >= 2)
             {
-                call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), call.reg(s3)));
+                call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), framesPerSecond));
                 if (state == 2)
                 {
                     as<HealthStands>(stand - 0x10)->stands[0].car = 0;
-                    as<HealthStands>(stand - 0x10)->stands[0].state = call.reg(s4);
+                    as<HealthStands>(stand - 0x10)->stands[0].state = inertState;
                     call.leave(a0, as<HealthStands>(stand - 0x10)->stands[0].id);
                     as<HealthStands>(stand - 0x10)->stands[0].timer = call.reg(v1);
                     if (call.callGuest(8, kSetInert, kInert))
@@ -366,7 +372,8 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
         if (part == 1)
             call.leave(a0, as<HealthStands>(self)->inertSeconds);
         const bool more = call.reg64(s2) != 0;
-        call.leave(s0, call.reg(s0) + 0x80);
+        call.leave(s0, standCursor + 0x80);
+        standCursor = call.reg(s0);
         if (!more)
             break;
         if (call.checkpoint(32, kLoop))

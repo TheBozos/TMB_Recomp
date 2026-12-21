@@ -42,6 +42,7 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
     {
         kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kAfterAnimationGetHandle1 = 0x15ddf4, kAfterAnimationSetToFrame1 = 0x15de04, kAfterAnimationGetHandle2 = 0x15de2c, kAfterAnimationSetToFrame2 = 0x15de38, kAfterAnimationGetHandle3 = 0x15de60, kAfterAnimationSetToFrame3 = 0x15de6c
     };
+    uint32_t levelBlockOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -71,16 +72,18 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
     call.leave(a2, 0);
     call.leave(a3, 1);
     call.leave(s0, 0x1a0000);
+    levelBlockOffset = call.reg(s0);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    levelBlockOffset = call.reg(s0);
     f[12] = f[20];
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame1:
     {
         const uint32_t game = sdata->game;
         const uint64_t animHandle = call.reg64(sp);
-        const uint32_t rooftop0Base = game + call.reg(s0);
+        const uint32_t rooftop0Base = game + levelBlockOffset;
         fieldAt<&TheGame::rooftop0Fields>(rooftop0Base + 0x29dc) = 0;
         fieldAt<&TheGame::rooftop0State>(rooftop0Base + 0x29d8) = 0;
         fieldAt<&TheGame::rooftop0Active>(rooftop0Base + 0x29d4) = 0;
@@ -94,7 +97,7 @@ afterAnimationSetToFrame2:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t animHandle2 = call.reg64(sp);
-        const uint32_t rooftop1Base = game2 + call.reg(s0);
+        const uint32_t rooftop1Base = game2 + levelBlockOffset;
         fieldAt<&TheGame::rooftop1Fields>(rooftop1Base + 0x29e8) = 0;
         fieldAt<&TheGame::rooftop1State>(rooftop1Base + 0x29e4) = 0;
         fieldAt<&TheGame::rooftop1Active>(rooftop1Base + 0x29e0) = 0;
@@ -108,7 +111,7 @@ afterAnimationSetToFrame3:
     {
         const uint32_t game3 = sdata->game;
         const uint64_t savedRa = as<RoofTopInitForReplayFrame>(call.sp())->savedRa;
-        const uint32_t rooftop2Base = game3 + call.reg(s0);
+        const uint32_t rooftop2Base = game3 + levelBlockOffset;
         f[20] = as<RoofTopInitForReplayFrame>(call.sp())->savedF20;
         const uint64_t savedS0 = as<RoofTopInitForReplayFrame>(call.sp())->savedS0;
         fieldAt<&TheGame::rooftop2Fields>(rooftop2Base + 0x29f4) = 0;
@@ -116,6 +119,7 @@ afterAnimationSetToFrame3:
         fieldAt<&TheGame::rooftop2Active>(rooftop2Base + 0x29ec) = 0;
         call.leave(v0, rooftop2Base);
         call.leave64(s0, savedS0);
+        levelBlockOffset = call.reg(s0);
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -177,6 +181,9 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     {
         kPlayRooftopSparkySound = 0x17d810, kPlayDestructibleSound = 0x185f90, kMathfRandInit = 0x1dc180, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kArcColor1e22f0 = 0x1e22f0, kArcUpdate1e2670 = 0x1e2670, kParticleCreateFx = 0x1e6610, kParticleGetParticle = 0x1e7088, kParticleElectricArcPairs = 0x1e7e98, kParticleElectricArcAddPair = 0x1e7f70, kTimerGetCurTics = 0x1f6a28, kTimerGetFieldsLastFrame = 0x1f6a50, kRand21d228 = 0x21d228, kAfterTimerGetFieldsLastFrame1 = 0x15cb38, kAfterTimerGetCurTics1 = 0x15cb54, kAfterMathfRandInit1 = 0x15cb5c, kAfterMathfRand1 = 0x15cba0, kAfterMathfRand2 = 0x15cbb4, kAfterMathfRandf1 = 0x15cbc8, kAfterMathfRandf2 = 0x15cbe0, kAfterMathfRandf3 = 0x15cc00, kAfterMathfRandf4 = 0x15cc20, kAfterParticleCreateFx1 = 0x15cc38, kAfterMathfRandf5 = 0x15cc50, kAfterParticleCreateFx2 = 0x15cc68, kAfterMathfRand3 = 0x15cc74, kAfterMathfRand4 = 0x15cc88, kAfterPlayDestructibleSound1 = 0x15cca0, kAfterMathfRandf6 = 0x15ccb0, kAfterMathfRandf7 = 0x15ccc8, kAfterMathfRandf8 = 0x15cce8, kAfterMathfRandf9 = 0x15cd08, kAfterParticleCreateFx3 = 0x15cd20, kAfterMathfRandf10 = 0x15cd38, kAfterParticleCreateFx4 = 0x15cd50, kAfterMathfRand5 = 0x15cd5c, kAfterMathfRand6 = 0x15cd70, kAfterPlayDestructibleSound2 = 0x15cd88, kAfterMathfRand7 = 0x15cdb4, kAfterMathfRandf11 = 0x15cde0, kAfterMathfRandf12 = 0x15cdf8, kAfterMathfRandf13 = 0x15ce14, kAfterMathfRandf14 = 0x15ce34, kAfterParticleCreateFx5 = 0x15ce4c, kAfterMathfRandf15 = 0x15ce64, kAfterParticleCreateFx6 = 0x15ce7c, kAfterMathfRand8 = 0x15ce88, kAfterMathfRand9 = 0x15ce9c, kAfterPlayDestructibleSound3 = 0x15ceb4, kAfterMathfRand10 = 0x15cec0, kAfterMathfRandf16 = 0x15ceec, kAfterMathfRandf17 = 0x15cf04, kAfterMathfRandf18 = 0x15cf20, kAfterMathfRandf19 = 0x15cf40, kAfterParticleCreateFx7 = 0x15cf58, kAfterMathfRandf20 = 0x15cf70, kAfterParticleCreateFx8 = 0x15cf88, kAfterMathfRand11 = 0x15cf94, kAfterMathfRand12 = 0x15cfac, kAfterPlayDestructibleSound4 = 0x15cfc4, kBurst1 = 0x15cff8, kAfterMathfRandf21 = 0x15d010, kAfterMathfRandf22 = 0x15d02c, kAfterMathfRandf23 = 0x15d050, kAfterParticleCreateFx10 = 0x15d068, kAfterTimerGetFieldsLastFrame2 = 0x15d100, kAfterTimerGetCurTics2 = 0x15d11c, kAfterMathfRandInit2 = 0x15d124, kAfterMathfRand13 = 0x15d168, kAfterMathfRand14 = 0x15d17c, kAfterMathfRandf24 = 0x15d190, kAfterMathfRandf25 = 0x15d1a8, kAfterMathfRandf26 = 0x15d1c8, kAfterMathfRandf27 = 0x15d1e8, kAfterParticleCreateFx11 = 0x15d200, kAfterMathfRandf28 = 0x15d218, kAfterParticleCreateFx12 = 0x15d230, kAfterMathfRand15 = 0x15d23c, kAfterMathfRand16 = 0x15d250, kAfterPlayDestructibleSound5 = 0x15d268, kAfterMathfRandf29 = 0x15d278, kAfterMathfRandf30 = 0x15d290, kAfterMathfRandf31 = 0x15d2b0, kAfterMathfRandf32 = 0x15d2d0, kAfterParticleCreateFx13 = 0x15d2e8, kAfterMathfRandf33 = 0x15d300, kAfterParticleCreateFx14 = 0x15d318, kAfterMathfRand17 = 0x15d324, kAfterMathfRand18 = 0x15d338, kAfterPlayDestructibleSound6 = 0x15d350, kAfterMathfRand19 = 0x15d37c, kAfterMathfRandf34 = 0x15d3a8, kAfterMathfRandf35 = 0x15d3c0, kAfterMathfRandf36 = 0x15d3d8, kAfterMathfRandf37 = 0x15d3f8, kAfterParticleCreateFx15 = 0x15d410, kAfterMathfRandf38 = 0x15d428, kAfterParticleCreateFx16 = 0x15d440, kAfterMathfRand20 = 0x15d44c, kAfterMathfRand21 = 0x15d460, kAfterPlayDestructibleSound7 = 0x15d478, kAfterMathfRand22 = 0x15d484, kAfterMathfRandf39 = 0x15d4b0, kAfterMathfRandf40 = 0x15d4c8, kAfterMathfRandf41 = 0x15d4e4, kAfterMathfRandf42 = 0x15d504, kAfterParticleCreateFx17 = 0x15d51c, kAfterMathfRandf43 = 0x15d534, kAfterParticleCreateFx18 = 0x15d54c, kAfterMathfRand23 = 0x15d558, kAfterMathfRand24 = 0x15d570, kAfterPlayDestructibleSound8 = 0x15d588, kAfterParticleCreateFx19 = 0x15d5c4, kAfterMathfRandf44 = 0x15d5d0, kAfterMathfRandf45 = 0x15d5ec, kAfterMathfRandf46 = 0x15d614, kAfterParticleCreateFx20 = 0x15d62c, kAfterTimerGetFieldsLastFrame3 = 0x15d6ac, kAfterTimerGetCurTics3 = 0x15d6c8, kAfterMathfRandInit3 = 0x15d6d0, kAfterMathfRand25 = 0x15d710, kAfterMathfRand26 = 0x15d724, kAfterMathfRandf47 = 0x15d738, kAfterMathfRandf48 = 0x15d750, kAfterMathfRandf49 = 0x15d770, kAfterMathfRandf50 = 0x15d790, kAfterParticleCreateFx21 = 0x15d7a8, kAfterMathfRandf51 = 0x15d7c0, kAfterParticleCreateFx22 = 0x15d7d8, kAfterMathfRand27 = 0x15d7e4, kAfterMathfRand28 = 0x15d7f8, kAfterPlayDestructibleSound9 = 0x15d810, kAfterMathfRandf52 = 0x15d820, kAfterMathfRandf53 = 0x15d838, kAfterMathfRandf54 = 0x15d858, kAfterMathfRandf55 = 0x15d878, kAfterParticleCreateFx23 = 0x15d890, kAfterMathfRandf56 = 0x15d8a8, kAfterParticleCreateFx24 = 0x15d8c0, kAfterMathfRand29 = 0x15d8cc, kAfterMathfRand30 = 0x15d8e0, kAfterPlayDestructibleSound10 = 0x15d8f8, kAfterMathfRand31 = 0x15d924, kAfterMathfRandf57 = 0x15d950, kAfterMathfRandf58 = 0x15d968, kAfterMathfRandf59 = 0x15d984, kAfterMathfRandf60 = 0x15d9a4, kAfterParticleCreateFx25 = 0x15d9bc, kAfterMathfRandf61 = 0x15d9d4, kAfterParticleCreateFx26 = 0x15d9ec, kAfterMathfRand32 = 0x15d9f8, kAfterMathfRand33 = 0x15da0c, kAfterPlayDestructibleSound11 = 0x15da24, kAfterMathfRand34 = 0x15da30, kAfterMathfRandf62 = 0x15da5c, kAfterMathfRandf63 = 0x15da74, kAfterMathfRandf64 = 0x15da90, kAfterMathfRandf65 = 0x15dab0, kAfterParticleCreateFx27 = 0x15dac8, kAfterMathfRandf66 = 0x15dae0, kAfterParticleCreateFx28 = 0x15daf8, kAfterMathfRand35 = 0x15db04, kAfterMathfRand36 = 0x15db1c, kAfterPlayDestructibleSound12 = 0x15db34, kAfterParticleCreateFx29 = 0x15db70, kAfterMathfRandf67 = 0x15db80, kAfterMathfRandf68 = 0x15db9c, kAfterMathfRandf69 = 0x15dbc4, kAfterParticleCreateFx30 = 0x15dbdc, kAfterRand1 = 0x15dbf8, kAfterRand2 = 0x15dc10, kAfterParticleElectricArcPairs = 0x15dc3c, kAfterRand3 = 0x15dc58, kAfterRand4 = 0x15dcbc, kAfterParticleElectricArcAddPair = 0x15dcd0, kAfterParticleGetParticle = 0x15dcd8, kAfterArcColor = 0x15dcfc, kAfterPlayRooftopSparkySound = 0x15dd04, kAfterArcUpdate = 0x15dd78, kCopyPoints1 = 0x15cafc, kFirePoint1 = 0x15cb98, kCopyPoints2 = 0x15d0c4, kFirePoint2 = 0x15d160, kBurst2 = 0x15d5c8, kCopyPoints3 = 0x15d670, kFirePoint3 = 0x15d708, kBurst3 = 0x15db78, kUpdateArc = 0x15dd38
     };
+    uint32_t rooftop1ConstPage = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t clutOffsTable = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t rooftop2ConstPage = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -566,8 +573,11 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
         call.leave(s2, flameXAt);
         call.leave(s5, firePointsAt);
         call.leave(s6, 0x4e0000);
+        rooftop1ConstPage = call.reg(s6);
         call.leave(s7, clutOffsAt);
+        clutOffsTable = call.reg(s7);
         call.leave(fp, 0x4e0000);
+        rooftop2ConstPage = call.reg(fp);
     }
     // type: s6 GameConst -0x4780
     // type: fp GameConst -0x4780
@@ -1040,8 +1050,11 @@ inactive1:
     call.leave(s5, call.sp() + offsetof(RoofTopUpdateFrame, firePoints));
     call.leave(s2, call.sp() + offsetof(RoofTopUpdateFrame, flameX));
     call.leave(s6, 0x4e0000);
+    rooftop1ConstPage = call.reg(s6);
     call.leave(s7, sym::clutOffs);
+    clutOffsTable = call.reg(s7);
     call.leave(fp, 0x4e0000);
+    rooftop2ConstPage = call.reg(fp);
     // type: s6 GameConst -0x4780
     // type: fp GameConst -0x4780
 rooftop2:
@@ -1052,14 +1065,14 @@ checkRooftop2:
         const uint32_t rooftop1ActiveBase = call.reg(a0) + static_cast<uint32_t>(highOffsetCheck1);
         rooftop1Active = fieldAt<&TheGame::rooftop1Active>(rooftop1ActiveBase + 0x29e0);
         // type: s6 GameConst -0x4780
-        const uint32_t rooftop1CentreAt = call.reg(s6) + 0x79a0;
+        const uint32_t rooftop1CentreAt = rooftop1ConstPage + 0x79a0;
         call.leave(v0, rooftop1CentreAt);
         call.leave(v1, rooftop1Active);
     }
     if (wide(rooftop1Active) == 0)
         goto rooftop3;
     {
-        const uint64_t rooftop1Centre = element<&GameConst::rooftop1Centre>(call.reg(s6) + 0x79a0);
+        const uint64_t rooftop1Centre = element<&GameConst::rooftop1Centre>(rooftop1ConstPage + 0x79a0);
         const uint64_t rooftop1Centre2 = element<&GameConst::rooftop1Centre>(call.reg(v0) + 0x8);
         as<RoofTopUpdateFrame>(call.sp())->centre = rooftop1Centre;
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop1Centre2;
@@ -1545,14 +1558,14 @@ rooftop3:
         const uint32_t rooftop2ActiveBase = call.reg(a0) + 0x1a8000u;
         rooftop2Active = fieldAt<&TheGame::rooftop2Active>(rooftop2ActiveBase + 0x29ec);
         // type: fp GameConst -0x4780
-        const uint32_t rooftop2CentreAt = call.reg(fp) + 0x7a10;
+        const uint32_t rooftop2CentreAt = rooftop2ConstPage + 0x7a10;
         call.leave(v0, rooftop2CentreAt);
         call.leave(v1, rooftop2Active);
     }
     if (wide(rooftop2Active) == 0)
         goto arcs;
     {
-        const uint64_t rooftop2Centre = element<&GameConst::rooftop2Centre>(call.reg(fp) + 0x7a10);
+        const uint64_t rooftop2Centre = element<&GameConst::rooftop2Centre>(rooftop2ConstPage + 0x7a10);
         const uint64_t rooftop2Centre2 = element<&GameConst::rooftop2Centre>(call.reg(v0) + 0x8);
         as<RoofTopUpdateFrame>(call.sp())->centre = rooftop2Centre;
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop2Centre2;
@@ -2086,13 +2099,13 @@ afterRand1:
         {
             const uint64_t randByte = call.reg64(v0) & 0xffull;
             randBelow16 = static_cast<int64_t>(randByte) < 16;
-            slotClutAt = call.reg(s2) + call.reg(s7);
+            slotClutAt = call.reg(s2) + clutOffsTable;
             call.leave(v0, randBelow16);
             call.leave(v1, slotClutAt);
         }
         if (wide(randBelow16) == 0)
         {
-            call.leave(v0, call.reg(s2) + call.reg(s7));
+            call.leave(v0, call.reg(s2) + clutOffsTable);
             call.write<uint8_t>(call.reg(v0), 0);
         }
         else
@@ -2132,7 +2145,7 @@ afterRand1:
         if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle, {argIn64(a0, call.reg64(s3))})) return;
     afterParticleGetParticle:
         {
-            const uint32_t arcClutAt = call.reg(s2) + call.reg(s7);
+            const uint32_t arcClutAt = call.reg(s2) + clutOffsTable;
             as<Fx>(call.reg(v0))->colorCount = 8u;
             const uint64_t type2 = call.reg64(v0);
             const uint64_t clutIndex = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(arcClutAt)));
@@ -2171,7 +2184,7 @@ updateArc:
     {
         const uint64_t updateSlot = call.reg64(v0) & 0x7ull;
         const uint32_t updateHandleOffset = static_cast<uint32_t>(updateSlot) << 2;
-        updateClutAt = static_cast<uint32_t>(updateSlot) + call.reg(s7);
+        updateClutAt = static_cast<uint32_t>(updateSlot) + clutOffsTable;
         const uint32_t updateHandleAt = updateHandleOffset + call.reg(s3);
         handle2 = element<&GameBss::handle>(updateHandleAt);
         const uint32_t nextArcCount = call.reg(s0) + 1;

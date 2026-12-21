@@ -102,6 +102,8 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
     {
         kF203b80 = 0x203b80, kF204a68 = 0x204a68, kAfterF203b80 = 0x1fc5f4, kAfterF204a68 = 0x1fc608, kClearWeight = 0x1fc5b8, kClearRow = 0x1fc5a8, kFillSection0 = 0x1fc648, kFillSection2 = 0x1fc750, kFillSection3 = 0x1fc7a0, kFillSection4 = 0x1fc830, kSumWeights = 0x1fc870
     };
+    uint32_t partWeightPage = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t portionWeightPage = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t partsTimes = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t section0PartsSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t section3PartsSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
@@ -167,6 +169,7 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
         partsTimes = call.reg(s2);
         call.leave(s3, bytesRounded);
         call.leave(s4, 0x750000);
+        partWeightPage = call.reg(s4);
         call.leave(s5, section0Parts);
         section0PartsSaved = call.reg(s5);
         call.leave(s6, section3Parts);
@@ -174,6 +177,7 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
         call.leave64(s7, total);
         totalSaved = call.reg(s7);
         call.leave(fp, 0x750000);
+        portionWeightPage = call.reg(fp);
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, 0u, 0x50u));
 clearRow:
@@ -227,12 +231,12 @@ afterF204a68:
         asFloat3 = bozo::ps2f::fromInt(section0Divisor);
         f[1] = asFloat3;
         const uint32_t section0Weight = twiceSection0Parts + section0PartsSaved;
-        call.write<uint32_t>(call.reg(fp) - 0x7820, section0Weight);
+        call.write<uint32_t>(portionWeightPage - 0x7820, section0Weight);
         call.write<uint32_t>(0x750000u - 0x7678, section0PartsSaved);
         // numSections;
         quotient2 = bozo::fdiv(ctx, 0x43c80000u, asFloat3);
         f[0] = quotient2;
-        call.write<uint32_t>(call.reg(s4) - 0x7808, quotient2);
+        call.write<uint32_t>(partWeightPage - 0x7808, quotient2);
         call.leave(at, 0x43c80000);
         call.leave(v0, section0Weight);
         call.leave(v1, section0Divisor);
@@ -250,7 +254,7 @@ afterF204a68:
                 const uint32_t partIndexNext = call.reg(t4) + 1;
                 asFloat4 = bozo::ps2f::fromInt(section0Divisor2);
                 f[1] = asFloat4;
-                const uint32_t partWeightBase2 = call.reg(s4) - 0x7808;
+                const uint32_t partWeightBase2 = partWeightPage - 0x7808;
                 const uint32_t partOffset = partIndexNext << 2;
                 const uint32_t partWeightAt = partOffset + partWeightBase2;
                 moreSection0 = static_cast<int64_t>(wide(partIndexNext)) < static_cast<int64_t>(call.reg64(s0));
@@ -292,14 +296,14 @@ afterF204a68:
         {
              // numSections;
             const uint32_t c0_95 = 0x3f733333u; // 0.95f
-            partWeightBase = call.reg(s4) - 0x7808;
+            partWeightBase = partWeightPage - 0x7808;
             element<&GameBss::numSections>(sym::numSections.address + 0x4) = 2u;
             kilobytes = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> 10);
             element<&GameBss::partWeight>(partWeightBase + 0x50) = c0_95;
             const uint32_t f0Value = kilobytes;
             asFloat = bozo::ps2f::fromInt(f0Value);
             const uint32_t c0_05 = 0x3d4ccccdu; // 0.05f
-            portionWeightBase = call.reg(fp) - 0x7820;
+            portionWeightBase = portionWeightPage - 0x7820;
             element<&GameBss::partWeight>(partWeightBase + 0x54) = c0_05;
             f[2] = c0_05;
         }
@@ -366,7 +370,7 @@ afterF204a68:
         const uint32_t partsTimes4 = as<InitProgressBarFrame>(call.sp())->partsTimes4;
         // numSections;
         const uint32_t portionWeight4 = partsTimes4 + partsSaved;
-        const uint32_t portionWeightBase2 = call.reg(fp) - 0x7820;
+        const uint32_t portionWeightBase2 = portionWeightPage - 0x7820;
         element<&GameBss::portionWeight>(portionWeightBase2 + 0xc) = portionWeight4;
         element<&GameBss::numSections>(sym::numSections.address + 0xc) = section3PartsSaved;
         call.leave(v0, portionWeight4);
@@ -383,7 +387,7 @@ afterF204a68:
 fillSection3:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(s4) - 0x7808);
+        call.leave(v0, partWeightPage - 0x7808);
         if (!c)
         {
             {
@@ -427,7 +431,7 @@ storeSection3:
     call.leave(a1, 0x750000);
 section4:
     {
-        const uint32_t portionWeightBase3 = call.reg(fp) - 0x7820;
+        const uint32_t portionWeightBase3 = portionWeightPage - 0x7820;
         const uint32_t numSectionsBase = call.reg(a1) - 0x7678;
         const uint32_t portionWeight5 = section3PartsSaved + 0x19;
         section4Parts = as<InitProgressBarFrame>(call.sp())->section4Parts;

@@ -2151,6 +2151,8 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     {
         kViewGameIsInRearViewMode = 0x1fdbb0, kRear1 = 0x1fd480, kRear2 = 0x1fd4e4, kRear3 = 0x1fd548
     };
+    uint32_t view = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t worldCtxBase = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2170,7 +2172,8 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
     call.leave(v0, 0xf0);
     call.move(s1, a1);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xf0u));
+    view = call.reg(s1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, view, 0xf0u));
     {
         // worldCtx;
         const uint32_t ctxEntryAt = call.reg(v0) + sym::worldCtx.address;
@@ -2180,6 +2183,7 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         call.leave64(s0, position);
         fvector = call.reg(s0);
         call.leave(s2, sym::worldCtx.address);
+        worldCtxBase = call.reg(s2);
         call.leave(s3, 0x4a0000);
     }
     if (wide(worldCtx2) != 0)
@@ -2203,10 +2207,11 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         if (call.reg64(s1) != 0)
         {
             call.leave(s2, call.reg(s3) + 0x1220);
+            worldCtxBase = call.reg(s2);
             goto secondBase;
         }
         positionX2 = as<HierCsPool>(fvector - 0x10)->positionX;
-        worldCtx = element<&GameData::worldCtx>(call.reg(s2) + 0xf4);
+        worldCtx = element<&GameData::worldCtx>(worldCtxBase + 0xf4);
         as<HierCsPool>(worldCtx)->positionX = positionX2;
         positionY2 = as<HierCsPool>(fvector - 0x10)->positionY;
         f[1] = positionY2;
@@ -2218,10 +2223,11 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     call.leave(v0, 0xf0);
 secondLoaded:
     call.leave(s2, call.reg(s3) + 0x1220);
+    worldCtxBase = call.reg(s2);
 secondBase:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, view, call.reg(v0)));
     {
-        const uint32_t ctxEntryAt2 = call.reg(v0) + call.reg(s2);
+        const uint32_t ctxEntryAt2 = call.reg(v0) + worldCtxBase;
         worldCtx3 = element<&GameData::worldCtx>(ctxEntryAt2 + 0x8);
         call.leave(v0, worldCtx3);
     }
@@ -2249,11 +2255,12 @@ secondBase:
                 if (call.reg64(s1) != 0)
                 {
                     call.leave(s2, call.reg(s3) + 0x1220);
+                    worldCtxBase = call.reg(s2);
                     goto thirdBase;
                 }
                 {
                     positionX4 = as<HierCsPool>(fvector - 0x10)->positionX;
-                    const uint32_t worldCtx4 = element<&GameData::worldCtx>(call.reg(s2) + 0xf8);
+                    const uint32_t worldCtx4 = element<&GameData::worldCtx>(worldCtxBase + 0xf8);
                     as<HierCsPool>(worldCtx4)->positionX = positionX4;
                     positionY4 = as<HierCsPool>(fvector - 0x10)->positionY;
                     f[1] = positionY4;
@@ -2267,10 +2274,11 @@ secondBase:
         }
     }
     call.leave(s2, call.reg(s3) + 0x1220);
+    worldCtxBase = call.reg(s2);
 thirdBase:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, view, call.reg(v0)));
     {
-        const uint32_t ctxEntryAt3 = call.reg(v0) + call.reg(s2);
+        const uint32_t ctxEntryAt3 = call.reg(v0) + worldCtxBase;
         worldCtx5 = element<&GameData::worldCtx>(ctxEntryAt3 + 0xc);
         const uint64_t savedRa = as<ViewSetSkyTransFrame>(call.sp())->savedRa;
         call.leave(v0, worldCtx5);
@@ -2296,7 +2304,7 @@ thirdBase:
                 goto done;
             {
                 positionX6 = as<HierCsPool>(fvector - 0x10)->positionX;
-                const uint32_t worldCtx6 = element<&GameData::worldCtx>(call.reg(s2) + 0xfc);
+                const uint32_t worldCtx6 = element<&GameData::worldCtx>(worldCtxBase + 0xfc);
                 as<HierCsPool>(worldCtx6)->positionX = positionX6;
                 positionY6 = as<HierCsPool>(fvector - 0x10)->positionY;
                 f[1] = positionY6;

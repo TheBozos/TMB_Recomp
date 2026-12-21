@@ -195,6 +195,7 @@ TMB_ROUTINE(0x15b3e8, "_GLOBAL_$I$_11RigidDebris$COLLIS_FUNK", calls, none)
     {
         v0 = 2, a0 = 4, s0 = 16, s1 = 17, s2 = 18, ra = 31
     };
+    uint32_t debrisRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
     enum : uint32_t
     {
         kRigidBodyCtor = 0x1ecf60, // __9RigidBody
@@ -208,6 +209,7 @@ TMB_ROUTINE(0x15b3e8, "_GLOBAL_$I$_11RigidDebris$COLLIS_FUNK", calls, none)
         call.leave(s2, 0xffffffff);
         call.leave(s1, 0x13);
         call.leave(s0, sym::RigidDebris_rigidDebris);
+        debrisRecord = call.reg(s0);
     }
     else if (from != kNext && from != kBuilt)
         return;
@@ -215,13 +217,14 @@ TMB_ROUTINE(0x15b3e8, "_GLOBAL_$I$_11RigidDebris$COLLIS_FUNK", calls, none)
     {
         if (from != kBuilt)
         {
-            call.leave(a0, call.reg(s0) + 0x20);
+            call.leave(a0, debrisRecord + 0x20);
             call.leave(s1, call.reg(s1) - 1);
             if (call.callGuest(8, kRigidBodyCtor, kBuilt))
                 return;
         }
         const bool more = call.reg64(s1) != call.reg64(s2);
-        call.leave(s0, call.reg(s0) + kDebrisSize);
+        call.leave(s0, debrisRecord + kDebrisSize);
+        debrisRecord = call.reg(s0);
         if (!more)
             break;
         if (call.checkpoint(32, kNext))

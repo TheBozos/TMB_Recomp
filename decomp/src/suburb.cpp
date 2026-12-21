@@ -109,6 +109,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
     {
         kCarUnlockInit = 0x1254e8, kFerrisWheelAddEpNode = 0x12aca0, kWaterTowerAddEpNode = 0x1b0d48, kAfterCarUnlockInit = 0x1870dc
     };
+    uint32_t hierNode = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
@@ -136,6 +137,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
         call.leave(a2, 0x136);
         call.leave(s0, nodeId);
         call.leave64(s1, hierhead2);
+        hierNode = call.reg(s1);
     }
     if (call.callGuest(8, kCarUnlockInit, kAfterCarUnlockInit)) return;
 afterCarUnlockInit:
@@ -181,6 +183,7 @@ waterTower:
         call.leave64(a2, atArg);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
+        hierNode = call.reg(s1);
     }
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kWaterTowerAddEpNode);
@@ -202,7 +205,7 @@ ferrisWheel:
 debrisNode:
     {
         const uint32_t game3 = sdata->game;
-        const uint32_t blastNode = call.read<uint32_t>(call.reg(s1) + 0x10);
+        const uint32_t blastNode = call.read<uint32_t>(hierNode + 0x10);
         const uint32_t gameMid = game3 + 0x1a8000u;
         fieldAt<&TheGame::suburbBlastNode>(gameMid + 0x29d0) = blastNode;
         const uint64_t savedS12 = as<SuburbInitFrame>(call.sp())->savedS1;
@@ -210,6 +213,7 @@ debrisNode:
         call.leave64(v1, 0x1a8000ull);
         call.leave(a0, blastNode);
         call.leave64(s1, savedS12);
+        hierNode = call.reg(s1);
     }
     call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
@@ -239,6 +243,7 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
     {
         kBlowDebris = 0x10de38, kCarUnlockUpdate = 0x125530, kPlayDestructibleSound = 0x185f90, kThunderstormUpdate = 0x189160, kMathfSetFVector = 0x1dc008, kMathfRandInit = 0x1dc180, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kTimerGetCurTics = 0x1f6a28, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterThunderstormUpdate = 0x187214, kAfterCarUnlockUpdate = 0x187220, kAfterTimerGetFieldsLastFrame = 0x187264, kAfterTimerGetCurTics = 0x1872e0, kAfterMathfRandInit = 0x1872f4, kAfterPlayDestructibleSound = 0x187344, kAfterMathfRandf1 = 0x187350, kAfterParticleCreateFx1 = 0x187368, kAfterMathfRandf2 = 0x187374, kAfterMathfRandf3 = 0x18738c, kAfterMathfRandf4 = 0x1873ac, kAfterParticleCreateFx2 = 0x1873c4, kAfterMathfRandf5 = 0x1873d0, kAfterMathfRandf6 = 0x1873e8, kAfterMathfRandf7 = 0x187408, kAfterParticleCreateFx3 = 0x187420, kAfterMathfRandf8 = 0x18742c, kAfterMathfRandf9 = 0x187444, kAfterMathfRandf10 = 0x187464, kAfterParticleCreateFx4 = 0x18747c, kAfterMathfSetFVector = 0x18749c, kAfterBlowDebris = 0x1874d0
     };
+    uint32_t gameMidOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -300,6 +305,7 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
         as<SuburbUpdateFrame>(call.sp())->savedF21 = f[21];
         as<SuburbUpdateFrame>(call.sp())->savedF20 = f[20];
         call.leave64(s2, 0x1a8000ull);
+        gameMidOffset = call.reg(s2);
     }
     if (call.callGuest(8, kThunderstormUpdate, kAfterThunderstormUpdate)) return;
 afterThunderstormUpdate:
@@ -309,7 +315,7 @@ afterThunderstormUpdate:
 afterCarUnlockUpdate:
     {
         const uint32_t game = sdata->game;
-        const uint32_t gameMid = game + call.reg(s2);
+        const uint32_t gameMid = game + gameMidOffset;
         levelAnimOn29c0 = fieldAt<&TheGame::levelAnimOn29c0>(gameMid + 0x29c0);
         call.leave(v0, 0x4f0000);
         call.leave(v1, levelAnimOn29c0);
@@ -343,7 +349,7 @@ afterCarUnlockUpdate:
             const uint32_t game2 = sdata->game;
             const uint32_t blastOffset = call.reg(s0) << 2;
             const uint32_t delayAt = call.sp() + blastOffset;
-            const uint32_t gameMid2 = game2 + call.reg(s2);
+            const uint32_t gameMid2 = game2 + gameMidOffset;
             const uint32_t levelAnimWord29c8 = fieldAt<&TheGame::levelAnimWord29c8>(gameMid2 + 0x29c8);
             const uint32_t elapsed = levelAnimWord29c8 + call.reg(v0);
             fieldAt<&TheGame::levelAnimWord29c8>(gameMid2 + 0x29c8) = elapsed;
@@ -546,7 +552,7 @@ afterCarUnlockUpdate:
             const uint64_t vector = call.reg64(s1);
             f[12] = 0xbfc90fdbu; // -1.5708f
             f[13] = f[21];
-            const uint32_t gameMid3 = game3 + call.reg(s2);
+            const uint32_t gameMid3 = game3 + gameMidOffset;
             f[14] = f[21];
             fieldAt<&TheGame::levelAnimOn29c0>(gameMid3 + 0x29c0) = 0;
             call.leave(v1, gameMid3);
@@ -558,7 +564,7 @@ afterCarUnlockUpdate:
             const uint64_t position = call.reg64(s0);
             f[13] = 0x3f400000u;
             const uint64_t rotation = call.reg64(s1);
-            const uint32_t gameMid4 = game4 + call.reg(s2);
+            const uint32_t gameMid4 = game4 + gameMidOffset;
             f[14] = 0x3c23d70au; // 0.01f
             const uint32_t suburbBlastNode = fieldAt<&TheGame::suburbBlastNode>(gameMid4 + 0x29d0);
             f[12] = f[21];

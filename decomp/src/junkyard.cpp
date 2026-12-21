@@ -310,6 +310,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     {
         kAddHeliEpNode = 0x138178, kAddEpNode = 0x143c00, kJunkyardAddToSkyList = 0x144098, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x144214, kAfterHierCsAddToCsList = 0x144228, kAfterMathfSetFVector1 = 0x144264, kAfterMathfSetFVector2 = 0x144284, kCase1441b4 = 0x1441b4, kCase1442dc = 0x1442dc, kCase1441e0 = 0x1441e0, kCase144188 = 0x144188, kCase1442c0 = 0x1442c0
     };
+    uint32_t gameHighOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hierhead2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -422,12 +423,13 @@ flaggedNode:
         goto doneOther;
     }
     call.leave(s0, 0x1b0000);
+    gameHighOffset = call.reg(s0);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
     {
         const uint32_t game3 = sdata->game;
         const uint64_t newCs = call.reg64(v0);
-        const uint32_t csFieldBase = game3 + call.reg(s0);
+        const uint32_t csFieldBase = game3 + gameHighOffset;
         fieldAt<&TheGame::junkyardCs>(csFieldBase + 0x2a3c) = call.reg(v0);
         call.leave(v1, csFieldBase);
         if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, newCs)})) return;
@@ -436,7 +438,7 @@ afterHierCsAddToCsList:
     {
         const uint32_t game4 = sdata->game;
         f[12] = 0x4254cccdu; // 53.2f
-        const uint32_t csFieldBase2 = game4 + call.reg(s0);
+        const uint32_t csFieldBase2 = game4 + gameHighOffset;
         f[13] = 0x445e1333u; // 888.3f
         const uint32_t junkyardCs = fieldAt<&TheGame::junkyardCs>(csFieldBase2 + 0x2a3c);
         f[14] = 0x42800000u;
@@ -444,7 +446,7 @@ afterHierCsAddToCsList:
         const uint32_t junkyardCs2 = fieldAt<&TheGame::junkyardCs>(csFieldBase2 + 0x2a3c);
         as<HierCsPool>(junkyardCs2)->drawMe = call.reg(s2);
         const uint32_t game5 = sdata->game;
-        const uint32_t csFieldBase3 = game5 + call.reg(s0);
+        const uint32_t csFieldBase3 = game5 + gameHighOffset;
         const uint32_t junkyardCs3 = fieldAt<&TheGame::junkyardCs>(csFieldBase3 + 0x2a3c);
         const uint32_t junkyardCs3Plus16 = junkyardCs3 + 0x10;
         call.leave(at, 0x42800000);
@@ -456,7 +458,7 @@ afterMathfSetFVector1:
     {
         const uint32_t game6 = sdata->game;
         f[12] = 0xbf490fdbu; // -0.785398f
-        const uint32_t csFieldBase4 = game6 + call.reg(s0);
+        const uint32_t csFieldBase4 = game6 + gameHighOffset;
         f[13] = 0;
         const uint32_t junkyardCs4 = fieldAt<&TheGame::junkyardCs>(csFieldBase4 + 0x2a3c);
         f[14] = 0x40490fdbu; // 3.14159f
@@ -467,7 +469,7 @@ afterMathfSetFVector1:
 afterMathfSetFVector2:
     {
         const uint32_t game7 = sdata->game;
-        const uint32_t csFieldBase5 = game7 + call.reg(s0);
+        const uint32_t csFieldBase5 = game7 + gameHighOffset;
         const uint32_t junkyardCs5 = fieldAt<&TheGame::junkyardCs>(csFieldBase5 + 0x2a3c);
         const uint32_t csRotAt = junkyardCs5 + 0x60;
         const uint32_t junkyardCs5Plus32 = junkyardCs5 + 0x20;
@@ -887,6 +889,7 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     {
         kPlayTunnelDoorOpenSound = 0x17db38, kPlayTunnelDoorCloseSound = 0x17dcf0, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationIsRunning = 0x1be660, kAfterAnimationGetHandle1 = 0x144728, kAfterAnimationGetHandle2 = 0x14473c, kAfterAnimationStart1 = 0x144760, kAfterPlayTunnelDoorOpenSound = 0x14476c, kAfterAnimationIsRunning1 = 0x144780, kAfterAnimationStart2 = 0x1447b0, kAfterAnimationIsRunning2 = 0x1447cc, kAfterPlayTunnelDoorCloseSound = 0x1447e0, kCase144710 = 0x144710, kCase144748 = 0x144748, kCase144774 = 0x144774, kCase144794 = 0x144794, kCase1447bc = 0x1447bc
     };
+    uint32_t junkyardPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}}); };
     switch (call.from)
     {
@@ -930,6 +933,7 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
         call.leave(v1, stateBelow5);
         call.leave(a0, state);
         call.leave(s1, 0x240000);
+        junkyardPage = call.reg(s1);
     }
     if (wide(stateBelow5) == 0)
         goto afterPlayTunnelDoorCloseSound;
@@ -949,7 +953,7 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
         return;
     }
 getHandles:
-    call.leave(s0, call.reg(s1) - 0x3160);
+    call.leave(s0, junkyardPage - 0x3160);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn(a1, 0x271c), argIn64(a0, call.reg64(s0)), argIn(a2, 0), argIn(a3, 0)})) return;
 afterAnimationGetHandle1:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, call.reg(s0) + 0xc), argIn(a1, 0x271c), argIn(a2, 0), argIn(a3, 1)})) return;
@@ -959,7 +963,7 @@ afterAnimationGetHandle2:
     goto afterPlayTunnelDoorCloseSound;
 closed:
     {
-        const uint32_t doorRecord = call.reg(s1) - 0x3160;
+        const uint32_t doorRecord = junkyardPage - 0x3160;
         doorHalfword = call.read<uint16_t>((doorRecord + 0x1c));
         call.leave(v0, doorHalfword);
         call.leave(a0, doorRecord);
@@ -973,15 +977,15 @@ afterAnimationStart1:
     call.write<uint32_t>(call.reg(s0) + 0x18, 2u);
     if (call.callGuest(8, kPlayTunnelDoorOpenSound, kAfterPlayTunnelDoorOpenSound)) return;
 afterPlayTunnelDoorOpenSound:
-    call.leave(v0, call.reg(s1) - 0x3160);
+    call.leave(v0, junkyardPage - 0x3160);
     goto clearRequests;
 opening:
-    call.leave(s0, call.reg(s1) - 0x3160);
+    call.leave(s0, junkyardPage - 0x3160);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationIsRunning1:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s1) - 0x3160);
+        call.leave(v0, junkyardPage - 0x3160);
         if (c)
             goto clearRequests;
     }
@@ -990,13 +994,13 @@ afterAnimationIsRunning1:
     goto afterPlayTunnelDoorCloseSound;
 open:
     {
-        const uint32_t doorRecord2 = call.reg(s1) - 0x3160;
+        const uint32_t doorRecord2 = junkyardPage - 0x3160;
         doorWord = call.read<uint32_t>(doorRecord2 + 0x1c);
         call.leave(s0, doorRecord2);
     }
     {
         const bool c = wide(doorWord) != 0;
-        call.leave(v0, call.reg(s1) - 0x3160);
+        call.leave(v0, junkyardPage - 0x3160);
         if (c)
             goto clearRequests;
     }
@@ -1016,7 +1020,7 @@ closing:
 afterAnimationIsRunning2:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s1) - 0x3160);
+        call.leave(v0, junkyardPage - 0x3160);
         if (c)
             goto clearRequests;
     }
@@ -1024,7 +1028,7 @@ afterAnimationIsRunning2:
     call.write<uint32_t>(call.reg(s0) + 0xc, 1u);
     if (call.callGuest(8, kPlayTunnelDoorCloseSound, kAfterPlayTunnelDoorCloseSound)) return;
 afterPlayTunnelDoorCloseSound:
-    call.leave(v0, call.reg(s1) - 0x3160);
+    call.leave(v0, junkyardPage - 0x3160);
 clearRequests:
     as<TunnelDoor>(call.reg(v0) + 0x1c)->closeRequest = 0;
     call.write<uint16_t>(call.reg(v0) + 0x1c, 0);
@@ -1678,6 +1682,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     {
         kVehicleInitJump = 0x1abd80, kMathfSubVector = 0x1daf28, kAfterMathfSubVector1 = 0x144e28, kAfterVehicleInitJump1 = 0x144e60, kAfterMathfSubVector2 = 0x144eb8, kAfterVehicleInitJump2 = 0x144ef0, kPlayer = 0x144e08, kAiCar = 0x144e98
     };
+    uint32_t gameHighOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1724,12 +1729,13 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     {
         call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
         call.leave(s3, 0x1b0000);
+        gameHighOffset = call.reg(s3);
         while (true)
         {
     player:
             {
                 const uint32_t slotOffset = index << 2;
-                const uint32_t gameHighBase = call.reg(a3) + call.reg(s3);
+                const uint32_t gameHighBase = call.reg(a3) + gameHighOffset;
                 // type: playerSlotAt TheGame 0x1b0000
                 const uint64_t difference = call.reg64(s2);
                 const uint32_t playerSlotAt = gameHighBase + slotOffset;
@@ -1768,7 +1774,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
             {
                 const uint32_t game2 = sdata->game;
                 const uint32_t nextIndex = index + 1;
-                const uint32_t gameHigh2 = game2 + call.reg(s3);
+                const uint32_t gameHigh2 = game2 + gameHighOffset;
                 const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameHigh2 + 0x3db8);
                 morePlayers = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(wide(playerCount2));
                 call.leave(v0, morePlayers);
@@ -1777,6 +1783,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 call.leave(s1, nextIndex);
                 index = call.reg(s1);
                 call.leave(s3, 0x1b0000);
+                gameHighOffset = call.reg(s3);
             }
             if (wide(morePlayers) == 0)
                 break;
@@ -1795,12 +1802,13 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     {
         call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
         call.leave(s3, 0x1b0000);
+        gameHighOffset = call.reg(s3);
         while (true)
         {
     aiCar:
             {
                 const uint32_t aiSlotOffset = index << 2;
-                const uint32_t gameHighBase2 = call.reg(a3) + call.reg(s3);
+                const uint32_t gameHighBase2 = call.reg(a3) + gameHighOffset;
                 // type: aiSlotAt TheGame 0x1b0000
                 const uint64_t difference2 = call.reg64(s2);
                 const uint32_t aiSlotAt = gameHighBase2 + aiSlotOffset;
@@ -1839,7 +1847,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
             {
                 const uint32_t game3 = sdata->game;
                 const uint32_t nextAiIndex = index + 1;
-                const uint32_t gameHigh4 = game3 + call.reg(s3);
+                const uint32_t gameHigh4 = game3 + gameHighOffset;
                 const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(gameHigh4 + 0x3dcc);
                 moreAi = static_cast<int64_t>(wide(nextAiIndex)) < static_cast<int64_t>(wide(activeAiCount2));
                 call.leave(v0, moreAi);
@@ -1848,6 +1856,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 call.leave(s1, nextAiIndex);
                 index = call.reg(s1);
                 call.leave(s3, 0x1b0000);
+                gameHighOffset = call.reg(s3);
             }
             if (wide(moreAi) == 0)
                 break;

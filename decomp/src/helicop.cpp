@@ -1618,6 +1618,7 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
         kNextByte = 0x137ed8,
     };
     constexpr uint32_t k20 = 0x41a00000u, k40 = 0x42200000u, k50 = 0x42480000u, k60 = 0x42700000u, k120 = 0x42f00000u;
+    uint32_t heliVectorAt = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t cursor = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t helicopter = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t count = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1655,6 +1656,7 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
             call.leave(s1, 2);
             count = call.reg(s1);
             call.leave(s2, heliEndAt);
+            heliVectorAt = call.reg(s2);
             call.leave(s3, self);
             call.leave(s4, epSlotsAt);
             slot = call.reg(s4);
@@ -1704,7 +1706,7 @@ zeroed:
         asFloat = bozo::ps2f::fromInt(cursor);
         f[2] = asFloat;
         const uint32_t game = sdata->game;
-        call.leave(a0, call.reg(s2) - 0x660);
+        call.leave(a0, heliVectorAt - 0x660);
         call.leave(v0, game + 0x1b0000);
         const uint32_t base = call.reg(a0); // this + i * 0x100
         call.write<uint32_t>(base + 0x6cc, f[23]);
@@ -1736,7 +1738,8 @@ zeroed:
         call.write<uint32_t>(base + 0x6c8, f[0]);
         call.leave(s5, cursor + 0xf);
         cursor = call.reg(s5);
-        call.leave(s2, call.reg(s2) + 0x100);
+        call.leave(s2, heliVectorAt + 0x100);
+        heliVectorAt = call.reg(s2);
         call.leave(s4, slot + 4);
         slot = call.reg(s4);
         call.leave(s1, count - 1);

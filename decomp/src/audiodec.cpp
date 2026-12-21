@@ -453,6 +453,7 @@ TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
     {
         kSndGetTransStatus = 0x1bce78, kIopGetArea = 0x201030, kSendToIOP2area = 0x2010d8, kAfterSndGetTransStatus = 0x200f18, kAfterIopGetArea = 0x200f44, kAfterSendToIOP2area = 0x200fd8, kStateAtLeast2 = 0x200ec0, kPreset = 0x200ed8, kPresetDivided = 0x200ee8, kPlaying = 0x200f10, kAreaReady = 0x200f4c, kHaveCount = 0x200f50, kReadDivided = 0x200f7c, kSent = 0x200fe0, kAccount = 0x200fe4, kPositionDivided = 0x201010, kFinish = 0x201018
     };
+    uint32_t sentBytes = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t audioDec10Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -502,6 +503,7 @@ TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
         call.leave64(s0, audioDec10);
         audioDec10Saved = call.reg(s0);
         call.leave(s1, 0);
+        sentBytes = call.reg(s1);
     }
     if (wide(audioDec) != 1ull)
     {
@@ -645,20 +647,21 @@ readDivided:
     afterSendToIOP2area:
         call.leave(a3, element<&GameData::audioDec>(audioDec10Saved + 0x38));
         call.move(s1, v0);
+        sentBytes = call.reg(s1);
     }
 sent:
     call.leave(a0, element<&GameData::audioDec>(audioDec10Saved + 0x4c));
 account:
-    call.leave(a3, call.reg(a3) - call.reg(s1));
+    call.leave(a3, call.reg(a3) - sentBytes);
     audioDec8 = element<&GameData::audioDec>(audioDec10Saved + 0x48);
     call.leave(a1, audioDec8);
     call.move(v0, s1);
-    call.leave(a0, call.reg(a0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + sentBytes);
     audioDec9 = element<&GameData::audioDec>(audioDec10Saved + 0x54);
     call.leave(v1, audioDec9);
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), audioDec8);
     element<&GameData::audioDec>(audioDec10Saved + 0x38) = call.reg(a3);
-    call.leave(v1, audioDec9 + call.reg(s1));
+    call.leave(v1, audioDec9 + sentBytes);
     element<&GameData::audioDec>(audioDec10Saved + 0x54) = call.reg(v1);
     if (wide(audioDec8) == 0)
     {
@@ -812,6 +815,9 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
     {
         kSendToIOP = 0x201238, kAfterSendToIOP1 = 0x201174, kAfterSendToIOP2 = 0x201184, kAfterSendToIOP3 = 0x201198, kAfterSendToIOP4 = 0x2011b8, kAfterSendToIOP5 = 0x2011c8, kAfterSendToIOP6 = 0x2011dc, kAfterSendToIOP7 = 0x2011f0, kAfterSendToIOP8 = 0x201200, kFitsInS1 = 0x201154, kSized = 0x201158, kS0FitsD0 = 0x2011a0, kAllInD0 = 0x2011e4, kFinish = 0x201204
     };
+    uint32_t srcSize0 = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t srcSize1 = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t firstAreaRoom = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t areaSize = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t ps = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t pd = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -866,7 +872,9 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
         call.leave(v0, areaTooSmall);
         call.leave(v1, areaTotal);
         call.leave64(s0, sourceSize0);
+        srcSize0 = call.reg(s0);
         call.leave64(s1, sourceSize1);
+        srcSize1 = call.reg(s1);
         call.leave64(s3, areaSize0);
         areaSize = call.reg(s3);
         call.leave64(s4, ps0);
@@ -890,33 +898,37 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
         if (wide(excessBelowSize1) != 0)
         {
             call.leave(s1, static_cast<uint32_t>(sourceSize1) - excess);
+            srcSize1 = call.reg(s1);
         }
         else
         {
             {
-                const uint32_t excessLeft = excess - call.reg(s1);
+                const uint32_t excessLeft = excess - srcSize1;
                 const uint32_t cutSize0 = static_cast<uint32_t>(sourceSize0) - excessLeft;
                 call.leave(v0, excessLeft);
                 call.leave(s0, cutSize0);
+                srcSize0 = call.reg(s0);
                 call.leave(s1, 0);
+                srcSize1 = call.reg(s1);
                 call.leave(s7, cutSize0);
             }
             goto sized;
         }
     fitsInS1:
-        call.leave(s7, call.reg(s0) + call.reg(s1));
+        call.leave(s7, srcSize0 + srcSize1);
     }
 sized:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s3)));
-    call.leave(s2, areaSize - call.reg(s0));
+    call.leave(s2, areaSize - srcSize0);
+    firstAreaRoom = call.reg(s2);
     if (call.reg64(v0) == 0)
     {
         if (call.callGuest(8, kSendToIOP, kAfterSendToIOP1, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3))})) return;
     afterSendToIOP1:
-        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP2, {argIn(a1, ps + areaSize), argIn64(a0, call.reg64(fp)), argIn(a2, call.reg(s0) - areaSize)})) return;
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP2, {argIn(a1, ps + areaSize), argIn64(a0, call.reg64(fp)), argIn(a2, srcSize0 - areaSize)})) return;
     afterSendToIOP2:
         {
-            const uint32_t area1End = pd1Saved + call.reg(s0);
+            const uint32_t area1End = pd1Saved + srcSize0;
             const uint64_t src2 = call.reg64(s6);
             const uint32_t dst = area1End - areaSize;
             const uint64_t size2 = call.reg64(s1);
@@ -934,12 +946,12 @@ sized:
         {
             if (call.callGuest(8, kSendToIOP, kAfterSendToIOP4, {argIn64(a0, call.reg64(s5)), argIn64(a2, call.reg64(s0))})) return;
         afterSendToIOP4:
-            if (call.callGuest(8, kSendToIOP, kAfterSendToIOP5, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s2))})) return;
+            if (call.callGuest(8, kSendToIOP, kAfterSendToIOP5, {argIn(a0, pd + srcSize0), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s2))})) return;
         afterSendToIOP5:
             {
                 const uint32_t source1End = ps1Saved + areaSize;
-                const uint32_t size = call.reg(s1) - call.reg(s2);
-                const uint32_t src = source1End - call.reg(s0);
+                const uint32_t size = srcSize1 - firstAreaRoom;
+                const uint32_t src = source1End - srcSize0;
                 const uint64_t dst2 = call.reg64(fp);
                 if (call.callGuest(8, kSendToIOP, kAfterSendToIOP6, {argIn64(a0, dst2), argIn(a1, src), argIn(a2, size)})) return;
             }
@@ -950,7 +962,7 @@ sized:
     allInD0:
         if (call.callGuest(8, kSendToIOP, kAfterSendToIOP7, {argIn64(a0, call.reg64(s5)), argIn64(a2, call.reg64(s0))})) return;
     afterSendToIOP7:
-        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP8, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s1))})) return;
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP8, {argIn(a0, pd + srcSize0), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s1))})) return;
     afterSendToIOP8:
         call.move(v0, s7);
     }
@@ -972,6 +984,7 @@ TMB_ROUTINE(0x201238, "sendToIOP__FiPUci", calls, none)
     {
         kFlushCache = 0x223820, kSceSifDmaStat = 0x223940, kSceSifSetDma = 0x223960, kAfterFlushCache = 0x201274, kAfterSceSifSetDma = 0x201280, kAfterSceSifDmaStat = 0x201290, kWaitDma = 0x201288, kSend = 0x20125c, kFinish = 0x201298
     };
+    uint32_t sizeBytes = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -994,6 +1007,7 @@ TMB_ROUTINE(0x201238, "sendToIOP__FiPUci", calls, none)
     call.open64(0x40, {{s1, 0x20}, {ra, 0x30}});
     call.move(v0, a0);
     call.move(s1, a2);
+    sizeBytes = call.reg(s1);
     as<SendToIOPFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (static_cast<int64_t>(call.reg64(s1)) <= 0)
     {
@@ -1004,7 +1018,7 @@ send:
     as<SendToIOPFrame>(call.sp())->dmaData = call.reg(a1);
     call.leave(a0, 0);
     as<SendToIOPFrame>(call.sp())->dmaAddr = call.reg(v0);
-    as<SendToIOPFrame>(call.sp())->dmaSize = call.reg(s1);
+    as<SendToIOPFrame>(call.sp())->dmaSize = sizeBytes;
     as<SendToIOPFrame>(call.sp())->dmaMode = 0;
     if (call.callGuest(8, kFlushCache, kAfterFlushCache)) return;
 afterFlushCache:

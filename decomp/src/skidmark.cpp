@@ -121,6 +121,7 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
     {
         kHierCsAddToCsList = 0x1d4eb8, kHierInitCs = 0x1d4f48, kIlnkListInit = 0x1d6a78, kIlnkListAdd = 0x1d6af8, kUsedListReady = 0x1681cc, kFreeListReady = 0x1681f4, kMarkFreed = 0x16821c, kCsReady = 0x168244, kMark = 0x168208
     };
+    uint32_t skidCsHigh = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x70, {{s2, 0x20}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x60}}); };
     switch (call.from)
@@ -167,6 +168,7 @@ usedListReady:
         call.leave(a2, head2);
         call.leave(s1, 0);
         call.leave(s5, 0x440000);
+        skidCsHigh = call.reg(s5);
     }
     if (call.callGuest(8, kIlnkListInit, kFreeListReady)) return;
 freeListReady:
@@ -198,7 +200,7 @@ mark:
         if (call.checkpoint(32, kMark)) return;
     }
     {
-        const uint32_t skidCs = call.reg(s5) + 0x6770;
+        const uint32_t skidCs = skidCsHigh + 0x6770;
         const uint32_t selfHigh = self + 0x20000u;
         fieldAt<&TheGame::skidMarksNode>(selfHigh + 0x3a0) = 0;
         call.leave(a0, skidCs);
@@ -211,7 +213,7 @@ csReady:
         fieldAt<&TheGame::skidMarksCs>(call.reg(s0) + 0x3a4) = call.reg(s1);
         // skidBuffer;
         const uint64_t skidCsSaved = call.reg64(s1);
-        as<SkidCS>(call.reg(s5) + 0x6770)->epNode = sym::skidBuffer.address;
+        as<SkidCS>(skidCsHigh + 0x6770)->epNode = sym::skidBuffer.address;
         call.leave(v0, sym::skidBuffer.address);
         call.leave64(a0, skidCsSaved);
     }
@@ -239,6 +241,11 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
     {
         kIlnkListAdd = 0x1d6af8, kIlnkListRem = 0x1d6b48, kTimerGetFieldsLastFrame = 0x1f6a50, kAged = 0x168300, kRemoved = 0x168330, kFreed = 0x168340, kMark = 0x1682f8
     };
+    uint32_t markIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t usedListOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t freeHeadOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t freeListOffset = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t usedHeadOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t selfHighSavedSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t ages = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -272,6 +279,7 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
             call.leave(v0, selfHigh);
             call.leave(v1, 0xffffffffu);
             call.leave(s0, skidMarksUsedHead);
+            markIndex = call.reg(s0);
             call.leave64(s1, skidMarksIn);
         }
     }
@@ -281,11 +289,15 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
         const uint64_t selfHighSaved = call.reg64(v0);
         const uint32_t agesAt = static_cast<uint32_t>(selfHighSaved) + 0x1048;
         call.leave64(s2, 0x17700ull);
+        usedListOffset = call.reg(s2);
         call.leave64(s3, selfHighSaved);
         selfHighSavedSaved = call.reg(s3);
         call.leave64(s4, 0x2a7bcull);
+        freeHeadOffset = call.reg(s4);
         call.leave64(s5, 0x1bd50ull);
+        freeListOffset = call.reg(s5);
         call.leave64(s6, 0x2a7b8ull);
+        usedHeadOffset = call.reg(s6);
         call.leave(s7, agesAt);
         ages = call.reg(s7);
         call.leave(fp, 0xffffffffu);
@@ -294,7 +306,7 @@ mark:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAged)) return;
 aged:
     {
-        const uint32_t ageOffset = call.reg(s0) << 2;
+        const uint32_t ageOffset = markIndex << 2;
         const uint32_t ageAt = ages + ageOffset;
         const uint32_t skidMarkAge = element<&TheGame::skidMarkAge>(ageAt);
         const uint32_t skidMarkAge2 = skidMarkAge + call.reg(v0);
@@ -309,9 +321,9 @@ aged:
     }
     else
     {
-        if (call.callGuest(8, kIlnkListRem, kRemoved, {argIn(a0, self + call.reg(s2)), argIn64(a1, call.reg64(s0)), argIn(a2, self + call.reg(s6))})) return;
+        if (call.callGuest(8, kIlnkListRem, kRemoved, {argIn(a0, self + usedListOffset), argIn64(a1, call.reg64(s0)), argIn(a2, self + usedHeadOffset)})) return;
     removed:
-        if (call.callGuest(8, kIlnkListAdd, kFreed, {argIn(a0, self + call.reg(s5)), argIn64(a1, call.reg64(s0)), argIn(a2, self + call.reg(s4))})) return;
+        if (call.callGuest(8, kIlnkListAdd, kFreed, {argIn(a0, self + freeListOffset), argIn64(a1, call.reg64(s0)), argIn(a2, self + freeHeadOffset)})) return;
     freed:
         call.leave(v1, 0xc);
         goto next;
@@ -323,14 +335,15 @@ aged:
         call.leave(v1, 0xc);
     }
 next:
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v1)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, markIndex, call.reg(v1)));
     {
         const uint32_t ilnkList = call.reg(v1) + self;
-        const uint32_t ilnkList2 = ilnkList + call.reg(s2);
+        const uint32_t ilnkList2 = ilnkList + usedListOffset;
         // type: ilnkList2 IlnkList
         next2 = as<IlnkList>(ilnkList2)->next;
         call.leave(v0, ilnkList2);
         call.leave(s0, next2);
+        markIndex = call.reg(s0);
     }
     if (wide(next2) != call.reg64(fp))
     {
@@ -418,6 +431,7 @@ TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
     {
         kSkidmarkAddSkidMark = 0x168a98, kSkidmarkValidSkidMaterial = 0x168e78, kMathfSetFVector = 0x1dc008, kParticleCreateFx = 0x1e67d0, kParticleGetParticle = 0x1e7088, kParticleKillFx = 0x1e70b0, kMemset = 0x21d0b8, kCleared = 0x1683e0, kSprayKilled = 0x16844c, kSprayOffset = 0x1684b8, kSprayMade = 0x168564, kHaveParticle = 0x168588, kMaterialChecked = 0x168678, kMudOffset = 0x1686cc, kMud0Killed = 0x1686ec, kMud0Made = 0x168720, kMud1Killed = 0x168750, kMud1Made = 0x168784, kRear2Marked = 0x1687a0, kRear3Marked = 0x1687ac, kTire0Marked = 0x1687d0, kTire1Marked = 0x1687dc, kTire2Marked = 0x1687e8, kTire3Marked = 0x16880c, kSplashOffset = 0x168830, kSplash8 = 0x1688f4, kSplash4 = 0x168930, kUnusedKilled = 0x168a10, kDust1Killed = 0x168a44, kDust2Killed = 0x168a5c, kSprayTire = 0x168430, kSplashTire = 0x168898, kResetTire = 0x1689c0, kUnusedTire = 0x1689f0
     };
+    uint32_t noFx = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t tire = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -529,6 +543,7 @@ cleared:
         call.leave(s5, 8);
         call.leave(s6, effectOffsetAt);
         call.leave(s7, 0xffffffffu);
+        noFx = call.reg(s7);
         call.leave(fp, 3);
     }
 sprayTire:
@@ -544,7 +559,7 @@ sprayTire:
     sprayKilled:
         material2 = as<Vehicle>(tire - 0x1c70)->tires[2].material;
         call.leave(a0, material2);
-        as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = call.reg(s7);
+        as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = noFx;
         as<Vehicle>(tire - 0x1c70)->tires[2].sprayMaterial = material2;
     }
     {
@@ -1253,6 +1268,7 @@ TMB_ROUTINE(0x168a98, "skidmarkAddSkidMark__7Vehiclei", calls, none)
     {
         kSkidmarkValidSkidMaterial = 0x168e78, kSkidmarkStretchOldSkidMark = 0x168ef0, kIlnkListAdd = 0x1d6af8, kIlnkListRem = 0x1d6b48, kMathfMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kTimerGetOverloadScale = 0x1f6b50, kMaterialChecked = 0x168aec, kLoadChecked = 0x168b08, kTireTurned = 0x168b30, kTirePlaced = 0x168b44, kStretched = 0x168b58, kTakenFromFree = 0x168c38, kAddedToUsed = 0x168c60, kSideTurned = 0x168ca0, kForward0 = 0x168ce4, kForward1 = 0x168cfc, kForward2 = 0x168d14, kForward3 = 0x168d2c, kBack0 = 0x168d64, kBack1 = 0x168d7c, kBack2 = 0x168d94, kBack3 = 0x168dac, kOldest = 0x168ba8
     };
+    uint32_t markWordsHigh = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t markWordOffsetSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t mark = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t tire = call.reg(s6); // what s6 holds (a resume re-enters here)
@@ -1504,6 +1520,7 @@ makeQuad:
         call.leave(s4, markWordOffset);
         markWordOffsetSaved = call.reg(s4);
         call.leave64(fp, 0x188000ull);
+        markWordsHigh = call.reg(fp);
     }
     if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
 sideTurned:
@@ -1511,7 +1528,7 @@ sideTurned:
         game3 = sdata->game;
         f[1] = as<Vehicle>(vehicleSaved)->speed;
         f[0] = 0;
-        const uint32_t markWordsBase = game3 + call.reg(fp);
+        const uint32_t markWordsBase = game3 + markWordsHigh;
         markWordAt = markWordsBase + markWordOffsetSaved;
         call.leave(v0, markWordAt);
         call.leave(a0, game3);
@@ -1563,7 +1580,7 @@ sideTurned:
     forward3:
         {
             const uint32_t game7 = sdata->game;
-            const uint32_t markWordsBase2 = game7 + call.reg(fp);
+            const uint32_t markWordsBase2 = game7 + markWordsHigh;
             // type: markWordAt2 TheGame 0x188000
             const uint32_t markWordAt2 = markWordsBase2 + markWordOffsetSaved;
             element<&TheGame::skidMarkForward>(markWordAt2 + 0x5d34) = 1u;
@@ -1617,7 +1634,7 @@ sideTurned:
     back3:
         {
             const uint32_t game11 = sdata->game;
-            const uint32_t markWordsBase3 = game11 + call.reg(fp);
+            const uint32_t markWordsBase3 = game11 + markWordsHigh;
             // type: markWordAt3 TheGame 0x188000
             const uint32_t markWordAt3 = markWordsBase3 + markWordOffsetSaved;
             element<&TheGame::skidMarkForward>(markWordAt3 + 0x5d34) = 0;

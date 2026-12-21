@@ -151,6 +151,7 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfCopyMatrix = 0x1daff8, kMathfUnitMatrix = 0x1db098, kMathfRotMatrixPRH = 0x1db370, kSkeletonPush = 0x201708, kSkeletonPop = 0x201750, kAfterMathfUnitMatrix1 = 0x201808, kAfterSkeletonPush1 = 0x201818, kAfterAnimationCheckDirty = 0x2018a4, kAfterMathfRotMatrixPRH = 0x201a04, kAfterMathfMulMatrix1 = 0x201a30, kAfterMathfMulMatrix2 = 0x201a40, kAfterMathfMulMatrix3 = 0x201a54, kAfterMathfCopyMatrix1 = 0x201a60, kAfterMathfCopyMatrix2 = 0x201a7c, kAfterMathfMulMatrix4 = 0x201a8c, kAfterMathfAddVector1 = 0x201a9c, kAfterMathfMulMatrix5 = 0x201ac0, kAfterMathfMulMatrix6 = 0x201af8, kAfterAnimationClearDirty = 0x201b04, kAfterMathfCopyMatrix3 = 0x201b38, kAfterMathfMulMatrix7 = 0x201b70, kAfterMathfUnitMatrix2 = 0x201b94, kAfterMathfAddVector2 = 0x201ba4, kAfterMathfMulMatrix8 = 0x201bc0, kAfterMathfMulMatrix9 = 0x201bf8, kAfterMathfMulMatrix10 = 0x201c30, kAfterMathfMulMatrix11 = 0x201c68, kAfterSkeletonPush2 = 0x201c84, kAfterSkeletonPop = 0x201c98, kNextNode = 0x201858
     };
+    uint32_t nodeIndex = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t instSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t skelSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t node = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -231,6 +232,7 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
         call.leave64(s4, inst);
         instSaved = call.reg(s4);
         call.leave(s6, 0);
+        nodeIndex = call.reg(s6);
         call.leave64(fp, skel);
         skelSaved = call.reg(fp);
     }
@@ -525,7 +527,7 @@ afterMathfAddVector1:
 afterMathfMulMatrix5:
     {
         const uint32_t skinIndexBase = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t skeleton2 = skinIndexBase + call.reg(s6);
+        const uint32_t skeleton2 = skinIndexBase + nodeIndex;
         skinIndex = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton2 - 0x8)->skinIndex)));
         call.leave(v0, skeleton2);
         call.leave(v1, skinIndexBase);
@@ -580,7 +582,7 @@ copyParent:
 afterMathfCopyMatrix3:
     {
         const uint32_t skinIndexBase2 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t skeleton3 = skinIndexBase2 + call.reg(s6);
+        const uint32_t skeleton3 = skinIndexBase2 + nodeIndex;
         // type: skeleton3 Skeleton 0x8
         skinIndex2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton3 - 0x8)->skinIndex)));
         call.leave(v0, skeleton3);
@@ -645,7 +647,7 @@ afterMathfAddVector2:
 afterMathfMulMatrix8:
     {
         const uint32_t skinIndexBase3 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t skeleton4 = skinIndexBase3 + call.reg(s6);
+        const uint32_t skeleton4 = skinIndexBase3 + nodeIndex;
         skinIndex3 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton4 - 0x8)->skinIndex)));
         call.leave(v0, skeleton4);
         call.leave(v1, skinIndexBase3);
@@ -701,7 +703,7 @@ multiplyNode:
 afterMathfMulMatrix10:
     {
         const uint32_t skinIndexBase4 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
-        const uint32_t skeleton = skinIndexBase4 + call.reg(s6);
+        const uint32_t skeleton = skinIndexBase4 + nodeIndex;
         skinIndex4 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Skeleton>(skeleton - 0x8)->skinIndex)));
         call.leave(v0, skeleton);
         call.leave(v1, skinIndexBase4);
@@ -742,6 +744,7 @@ push:
     if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush2, {argIn64(a2, call.reg64(s2))})) return;
 afterSkeletonPush2:
     call.move(s6, s5);
+    nodeIndex = call.reg(s6);
     call.leave(s5, call.reg(s5) + 1);
 pop:
     call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);

@@ -124,6 +124,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     {
         kMemcpy = 0x21d008, kAfterMemcpy1 = 0x1ec538, kAfterMemcpy2 = 0x1ec548, kAfterMemcpy3 = 0x1ec55c, kAfterMemcpy4 = 0x1ec57c, kAfterMemcpy5 = 0x1ec58c, kAfterMemcpy6 = 0x1ec5a0, kAfterMemcpy7 = 0x1ec5b4, kAfterMemcpy8 = 0x1ec5c4, kS0FitsD0 = 0x1ec564, kAllInD0 = 0x1ec5a8, kFinish = 0x1ec5c8
     };
+    uint32_t sizeDifference = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t srcSize = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t destSize = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t srcSize1Saved = call.reg(s6); // what s6 holds (a resume re-enters here)
@@ -195,6 +196,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     {
         call.leave(v0, static_cast<int64_t>(srcSize0) < static_cast<int64_t>(destSize0));
         call.leave(s3, static_cast<uint32_t>(destSize0) - static_cast<uint32_t>(srcSize0));
+        sizeDifference = call.reg(s3);
         if (call.reg64(v0) == 0)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
@@ -223,7 +225,7 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         afterMemcpy5:
             {
                 const uint32_t srcEnd1 = ps1Saved + destSize;
-                const uint32_t size = srcSize1Saved - call.reg(s3);
+                const uint32_t size = srcSize1Saved - sizeDifference;
                 const uint32_t source = srcEnd1 - srcSize;
                 const uint64_t destination2 = call.reg64(s7);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, destination2), argIn(a1, source), argIn(a2, size)})) return;

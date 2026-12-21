@@ -1129,6 +1129,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
         kFlame = 0x1b0f98, kFlamed = 0x1b0fa4, kSlot = 0x1b0fc8, kCs1 = 0x1b0fd0, kListed1 = 0x1b0fdc,
         kCs2 = 0x1b0fec, kListed2 = 0x1b0ff8, kCs3 = 0x1b1008, kListed3 = 0x1b1014, kHandled = 0x1b1038
     };
+    uint32_t weaponsHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
     // A shape made (v0) kept at s0 + offset and added to the list.
     const auto keep = [&](uint32_t offset, uint32_t label) {
         call.write<uint32_t>(call.reg(s0) + offset, call.reg(v0));
@@ -1216,6 +1217,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
         call.leave(v0, 0x8000);
         call.leave(a0, 0xb010);
         call.leave(s3, self + 0x8000);
+        weaponsHigh = call.reg(s3);
         call.leave(v1, 0x480000);
         call.leave(s0, self + 0xb010);
         // type: s0 Weapons 0xb010
@@ -1233,7 +1235,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
             return;
         [[fallthrough]];
     case kListed1:
-        model(0xffffff98u, call.reg(s3) + 0x2fa4);
+        model(0xffffff98u, weaponsHigh + 0x2fa4);
         if (call.callGuest(8, kCsCreate, kCs2))
             return;
         [[fallthrough]];
@@ -1254,7 +1256,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
         {
             const uint32_t wreckingBallReticles = element<&Weapons::wreckingBallReticles>(call.reg(s0));
             const uint64_t animHandle = call.reg64(s2);
-            const uint32_t reticleShape3Node = fieldAt<&TheGame::reticleShape3Node>(call.reg(s3) + 0x300c);
+            const uint32_t reticleShape3Node = fieldAt<&TheGame::reticleShape3Node>(weaponsHigh + 0x300c);
             const uint64_t sub = call.reg64(s1);
             // type: wreckingBallReticles HierCsPool
             as<HierCsPool>(wreckingBallReticles)->epNode = reticleShape3Node;
@@ -1314,6 +1316,8 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
         kFlame = 0x1ba7f0, kSounded = 0x1ba824, kKilled = 0x1ba848, kEnded = 0x1ba858, kVehicle = 0x1ba868,
         kMeasured = 0x1ba8b8, kNextVehicle = 0x1ba8ec
     };
+    uint32_t flameSlotsOffset = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t highOffset = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t vehicleIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t slot = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t vehicleCount = call.reg(s6); // what s6 holds (a resume re-enters here)
@@ -1339,7 +1343,9 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
                 slot = call.reg(s4);
                 call.leave64(s5, selfSaved);
                 call.leave(s7, 0xb040);
+                flameSlotsOffset = call.reg(s7);
                 call.leave(fp, 0x8000);
+                highOffset = call.reg(fp);
             }
         }
         call.leave(s6, word(v0, 0x3db4));
@@ -1352,12 +1358,12 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, slot, call.reg(v0)));
         {
             const uint32_t slotBase = self + call.reg(a0);
-            const uint32_t slotHigh = slotBase + call.reg(fp);
+            const uint32_t slotHigh = slotBase + highOffset;
             call.leave(v0, slotBase);
             call.leave(s0, slotHigh);
         }
         call.leave(v1, word(s0, 0x3044));
-        call.leave(v0, call.reg(a0) + call.reg(s7));
+        call.leave(v0, call.reg(a0) + flameSlotsOffset);
         if (call.reg64(v1) == 0)
             goto next;
         call.leave(v1, word(s0, 0x3048));
@@ -1426,7 +1432,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
             call.leave(s0, vehicleAt);
         }
         call.leave(v0, word(s0, 0x2018));
-        call.leave(s1, call.reg(v1) + call.reg(fp));
+        call.leave(s1, call.reg(v1) + highOffset);
         // type: v0 HierCsPool
         drawMe = as<HierCsPool>(call.reg(v0))->drawMe;
         call.leave(v1, drawMe);
@@ -1434,7 +1440,7 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
         vehicleIndex = call.reg(s2);
         if (wide(drawMe) == 0)
             goto counted;
-        call.leave(a1, call.reg(a1) + call.reg(s7));
+        call.leave(a1, call.reg(a1) + flameSlotsOffset);
         call.leave(v1, word(s0, 0x20b0));
         call.leave(a1, self + call.reg(a1));
         call.leave(v0, word(s1, 0x304c));
@@ -1940,6 +1946,8 @@ TMB_ROUTINE(0x1ba510, "CreateWeaponFx__7WeaponsP6Weaponf", calls, none)
         kAfterPlayWeaponExplosion = 0x1ba58c, kLoop1 = 0x1ba5a0, kAfterParticleCreateFlyingFrags = 0x1ba5f4,
         kAfterParticleCreateFx = 0x1ba61c
     };
+    uint32_t fxSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t fxTable = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t weapon = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1971,6 +1979,7 @@ TMB_ROUTINE(0x1ba510, "CreateWeaponFx__7WeaponsP6Weaponf", calls, none)
     as<WeaponsCreateWeaponFxFrame>(call.sp())->savedF22 = f[22];
     as<WeaponsCreateWeaponFxFrame>(call.sp())->savedF20 = f[20];
     call.leave(s1, 0);
+    fxSlot = call.reg(s1);
     if (call.callGuest(8, kTimerGetFrameTime, kAfterTimerGetFrameTime))
         return;
 afterTimerGetFrameTime:
@@ -1997,16 +2006,17 @@ afterTimerGetFrameTime:
 afterPlayWeaponExplosion:
     {
         const uint32_t kind2 = as<Weapon>(weapon)->kind;
-        const uint32_t fxSlotOffset = call.reg(s1) << 2;
+        const uint32_t fxSlotOffset = fxSlot << 2;
         call.leave(v0, fxSlotOffset);
         call.leave(a0, kind2);
         call.leave(s2, sym::fxToPlay_922.address);
+        fxTable = call.reg(s2);
     }
 loop1:
     {
         const uint32_t kindOffset = call.reg(a0) << 4;
         const uint32_t fxEntryOffset = call.reg(v0) + kindOffset;
-        const uint32_t fxEntryAt = fxEntryOffset + call.reg(s2);
+        const uint32_t fxEntryAt = fxEntryOffset + fxTable;
         fxToPlay_922 = element<&GameData::fxToPlay_922>(fxEntryAt);
         call.leave(v0, fxEntryAt);
         call.leave(v1, kindOffset);
@@ -2022,7 +2032,8 @@ loop1:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[22]));
         if (!bozo::fcond(ctx))
         {
-            call.leave(s1, call.reg(s1) + 0x1);
+            call.leave(s1, fxSlot + 0x1);
+            fxSlot = call.reg(s1);
             goto L_1ba624;
         }
     }
@@ -2063,12 +2074,13 @@ loop1:
 afterParticleCreateFx:
     call.leave(a0, as<Weapon>(weapon)->kind);
 L_1ba620:
-    call.leave(s1, call.reg(s1) + 0x1);
+    call.leave(s1, fxSlot + 0x1);
+    fxSlot = call.reg(s1);
 L_1ba624:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 4);
     {
         const bool taken = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s1) << 2);
+        call.leave(v0, fxSlot << 2);
         if (taken)
         {
             if (call.checkpoint(32, kLoop1))
@@ -2111,7 +2123,9 @@ L_1ba634:
             call.leave64(s0, savedS0);
             weapon = call.reg(s0);
             call.leave64(s1, savedS1);
+            fxSlot = call.reg(s1);
             call.leave64(s2, savedS2);
+            fxTable = call.reg(s2);
             call.leave64(s3, savedS3);
             call.leave64(s4, savedS4);
             call.leave64(s5, savedS5);
@@ -3574,6 +3588,11 @@ TMB_ROUTINE(0x1b7590, "CreateStaticWeapon__7WeaponsiP7VehicleT2P8_fvectorT4i", c
         kAfterMathfRotMatrixRPH = 0x1b76c4, kAfterMathfSetFVector = 0x1b76e0, kAfterMathfSetFVector2 = 0x1b76f4,
         kAfterMathfSetFVector3 = 0x1b7708, kAfterInitWeapon = 0x1b7734
     };
+    uint32_t createdWeapon = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t slotIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t ownerVehicle = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t weaponKind = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t noFx = call.reg(s6); // what s6 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -3611,27 +3630,32 @@ TMB_ROUTINE(0x1b7590, "CreateStaticWeapon__7WeaponsiP7VehicleT2P8_fvectorT4i", c
         as<WeaponsCreateStaticWeaponFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, weaponTypeBelow36);
         call.leave(s0, 0);
+        createdWeapon = call.reg(s0);
         call.leave64(s2, position);
         call.leave64(s3, vehicle);
+        ownerVehicle = call.reg(s3);
         call.leave64(s4, weaponType);
+        weaponKind = call.reg(s4);
         call.leave64(s7, angles);
     }
     if (wide(weaponTypeBelow36) == 0)
         goto L_1b77a0;
     {
-        const uint32_t kindOffset = call.reg(s4) << 2;
-        const uint32_t ownerCountsAt = call.reg(s3) + 0x2238;
+        const uint32_t kindOffset = weaponKind << 2;
+        const uint32_t ownerCountsAt = ownerVehicle + 0x2238;
         f[20] = 0;
         const uint32_t ownerCountAt = ownerCountsAt + kindOffset;
         call.leave(v0, 0x1c0);
         call.leave(v1, kindOffset);
         call.leave(a2, ownerCountAt);
         call.leave(s1, 0);
+        slotIndex = call.reg(s1);
         call.leave(s5, 1);
         call.leave(s6, 0xffffffffu);
+        noFx = call.reg(s6);
     }
 loop1:
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, slotIndex, call.reg(v0)));
     {
         const uint32_t weapon2 = call.reg(a0) + call.reg(a1);
         // type: weapon2 Weapon -0xa0
@@ -3641,7 +3665,8 @@ loop1:
     }
     if (wide(inUse) != 0)
     {
-        call.leave(s1, call.reg(s1) + 0x1);
+        call.leave(s1, slotIndex + 0x1);
+        slotIndex = call.reg(s1);
     }
     else
     {
@@ -3651,9 +3676,10 @@ loop1:
             // type: weapon Weapon
             as<Weapon>(weapon)->inUse = call.reg(s5);
             as<Weapon>(weapon)->age = 0;
-            as<Weapon>(weapon)->owner = call.reg(s3);
+            as<Weapon>(weapon)->owner = ownerVehicle;
             call.leave(v0, weaponOffset);
             call.leave(s0, weapon);
+            createdWeapon = call.reg(s0);
         }
         if (call.reg64(a3) != 0)
         {
@@ -3667,7 +3693,7 @@ loop1:
         // type: s0 Weapon
         as<Weapon>(weapon)->targetPoint = 0;
         as<Weapon>(weapon)->homingMode = 0;
-        as<Weapon>(weapon)->kind = call.reg(s4);
+        as<Weapon>(weapon)->kind = weaponKind;
         if (call.reg64(s3) != 0)
         {
             call.leave(v0, call.read<uint32_t>(call.reg(a2)));
@@ -3703,12 +3729,12 @@ loop1:
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
             return;
     afterMathfCopyVector:
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a1, call.reg64(s2)), argIn(a0, call.reg(s0) + 0x80)}))
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a1, call.reg64(s2)), argIn(a0, createdWeapon + 0x80)}))
             return;
     afterMathfCopyVector2:
         // type: s0 Weapon
         {
-            const uint32_t model2 = as<Weapon>(call.reg(s0))->model;
+            const uint32_t model2 = as<Weapon>(createdWeapon)->model;
             const uint64_t anglesArg = call.reg64(s7);
             const uint32_t modelAnglesAt = model2 + 0x60;
             call.leave(a0, modelAnglesAt);
@@ -3719,7 +3745,7 @@ loop1:
     afterMathfCopyVector3:
         // type: s0 Weapon
         {
-            const uint32_t model3 = as<Weapon>(call.reg(s0))->model;
+            const uint32_t model3 = as<Weapon>(createdWeapon)->model;
             const uint32_t modelAnglesAt2 = model3 + 0x60;
             const uint32_t model3Plus32 = model3 + 0x20;
             call.leave(a0, model3Plus32);
@@ -3730,8 +3756,8 @@ loop1:
     afterMathfRotMatrixRPH:
         // type: s0 Weapon
         {
-            const uint32_t model4 = as<Weapon>(call.reg(s0))->model;
-            const uint32_t velocityAt = call.reg(s0) + 0x90;
+            const uint32_t model4 = as<Weapon>(createdWeapon)->model;
+            const uint32_t velocityAt = createdWeapon + 0x90;
             f[12] = f[20];
             f[13] = f[20];
             // type: model4 HierCsPool
@@ -3743,7 +3769,7 @@ loop1:
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector))
             return;
     afterMathfSetFVector:
-        call.leave(a0, call.reg(s0) + 0xa0);
+        call.leave(a0, createdWeapon + 0xa0);
         f[12] = f[20];
         f[13] = f[20];
         f[14] = f[20];
@@ -3751,15 +3777,15 @@ loop1:
             return;
     afterMathfSetFVector2:
         f[12] = f[20];
-        call.leave(a0, call.reg(s0) + 0xb0);
+        call.leave(a0, createdWeapon + 0xb0);
         f[13] = f[12];
         f[14] = f[12];
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3))
             return;
     afterMathfSetFVector3:
         // type: s0 Weapon
-        as<Weapon>(call.reg(s0))->trailFx2 = call.reg(s6);
-        as<Weapon>(call.reg(s0))->trailFx = call.reg(s6);
+        as<Weapon>(createdWeapon)->trailFx2 = noFx;
+        as<Weapon>(createdWeapon)->trailFx = noFx;
         goto L_1b7720;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 100);
@@ -3781,19 +3807,19 @@ L_1b7720:
     if (call.callGuest(8, kInitWeapon, kAfterInitWeapon, {argIn64(a0, call.reg64(s0))}))
         return;
 afterInitWeapon:
-    homingFactor = as<Weapon>(call.reg(s0))->homingFactor;
+    homingFactor = as<Weapon>(createdWeapon)->homingFactor;
     f[0] = homingFactor;
     call.leave(v0, 0xffffffffu);
     f[1] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(homingFactor, 0u));
-    as<Weapon>(call.reg(s0))->createHandle4c = 0xffffffffu;
+    as<Weapon>(createdWeapon)->createHandle4c = 0xffffffffu;
     if (bozo::fcond(ctx))
     {
-        as<Weapon>(call.reg(s0))->homingMode = 0;
+        as<Weapon>(createdWeapon)->homingMode = 0;
     }
     {
-        const uint32_t model5 = as<Weapon>(call.reg(s0))->model;
-        const uint32_t soundAt = call.reg(s0) + 0x13c;
+        const uint32_t model5 = as<Weapon>(createdWeapon)->model;
+        const uint32_t soundAt = createdWeapon + 0x13c;
         const uint64_t ownerSaved = call.reg64(s3);
         const uint64_t kindSaved = call.reg64(s4);
         const uint64_t savedRa = as<WeaponsCreateStaticWeaponFrame>(call.sp())->savedRa;
@@ -3813,12 +3839,17 @@ afterInitWeapon:
         call.leave64(a3, kindSaved);
         call.leave(t0, soundAt);
         call.leave64(s0, savedS0);
+        createdWeapon = call.reg(s0);
         call.leave64(s1, savedS1);
+        slotIndex = call.reg(s1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
+        ownerVehicle = call.reg(s3);
         call.leave64(s4, savedS4);
+        weaponKind = call.reg(s4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
+        noFx = call.reg(s6);
         call.leave64(s7, savedS7);
         call.leave64(ra, savedRa);
     }
@@ -3875,6 +3906,9 @@ TMB_ROUTINE(0x1b4930, "MachineGunHD__6Weapon", calls, none)
         kAfterMathfNormalize = 0x1b4af8, kAfterMathfMatrixFromNormal = 0x1b4b04, kAfterMathfCopyVector = 0x1b4b40,
         kAfterKillWeapon = 0x1b4b50
     };
+    uint32_t particlePosition = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t particleMatrix = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t particle = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t resultSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t self = call.reg(s6); // what s6 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -4049,6 +4083,7 @@ afterParticleCreateFx2:
         return;
 afterParticleGetParticle:
     call.move(s5, v0);
+    particle = call.reg(s5);
     call.leave(s2, call.sp() + offsetof(WeaponMachineGunHDFrame, shotDirection));
     if (call.reg64(s5) != 0)
     {
@@ -4057,16 +4092,18 @@ afterParticleGetParticle:
             const uint64_t rhs2 = call.reg64(s0);
             const uint64_t difference2 = call.reg64(s2);
             const uint32_t model4Plus16 = model4 + 0x10;
-            const uint32_t s4Value = call.reg(s5) + 0x2d10;
+            const uint32_t s4Value = particle + 0x2d10;
             call.leave64(a0, difference2);
             call.leave(a1, model4Plus16);
             call.leave64(a2, rhs2);
             call.leave(s4, s4Value);
+            particleMatrix = call.reg(s4);
         }
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
             return;
     afterMathfSubVector2:
-        call.leave(s3, call.reg(s5) + 0x2cf0);
+        call.leave(s3, particle + 0x2cf0);
+        particlePosition = call.reg(s3);
         call.leave(s0, call.sp() + offsetof(WeaponMachineGunHDFrame, hitNormal));
         if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s0))}))
             return;
@@ -4086,27 +4123,27 @@ afterParticleGetParticle:
         if (call.callGuest(8, kMathfMatrixFromNormal, kAfterMathfMatrixFromNormal, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s4))}))
             return;
     afterMathfMatrixFromNormal:
-        orientRow2X = as<Fx>(call.reg(s5) - 0x10)->orientRow2X;
+        orientRow2X = as<Fx>(particle - 0x10)->orientRow2X;
         call.move(a1, s7);
-        orientRow1Z = call.read<uint32_t>(call.reg(s5) + 0x2d30);
+        orientRow1Z = call.read<uint32_t>(particle + 0x2d30);
         f[2] = orientRow1Z;
         call.move(a0, s3);
-        as<Fx>(call.reg(s5) + 0x8)->orientRow1Z = orientRow2X;
-        f[3] = call.read<uint32_t>(call.reg(s5) + 0x2d24);
-        orientRow1Z2 = as<Fx>(call.reg(s5) + 0xc)->orientRow1Z;
+        as<Fx>(particle + 0x8)->orientRow1Z = orientRow2X;
+        f[3] = call.read<uint32_t>(particle + 0x2d24);
+        orientRow1Z2 = as<Fx>(particle + 0xc)->orientRow1Z;
         f[1] = orientRow1Z2;
-        call.write<uint32_t>(call.reg(s5) + 0x2d34, f[3]);
-        f[3] = call.read<uint32_t>(call.reg(s5) + 0x2d28);
-        f[0] = call.read<uint32_t>(call.reg(s5) + 0x2d38);
-        as<Fx>(call.reg(s5) - 0x8)->orientRow1Z = orientRow1Z;
-        as<Fx>(call.reg(s5) - 0x14)->orientRow2Z = orientRow1Z2;
-        call.write<uint32_t>(call.reg(s5) + 0x2d28, f[0]);
-        call.write<uint32_t>(call.reg(s5) + 0x2d38, f[3]);
+        call.write<uint32_t>(particle + 0x2d34, f[3]);
+        f[3] = call.read<uint32_t>(particle + 0x2d28);
+        f[0] = call.read<uint32_t>(particle + 0x2d38);
+        as<Fx>(particle - 0x8)->orientRow1Z = orientRow1Z;
+        as<Fx>(particle - 0x14)->orientRow2Z = orientRow1Z2;
+        call.write<uint32_t>(particle + 0x2d28, f[0]);
+        call.write<uint32_t>(particle + 0x2d38, f[3]);
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
             return;
     afterMathfCopyVector:
-        call.write<uint32_t>(call.reg(s5) + 0x2d84, call.reg(s4));
-        call.write<uint32_t>(call.reg(s5) + 0x2d80, call.reg(s3));
+        call.write<uint32_t>(particle + 0x2d84, particleMatrix);
+        call.write<uint32_t>(particle + 0x2d80, particlePosition);
     }
 L_1b4b48:
     if (call.callGuest(8, kKillWeapon, kAfterKillWeapon, {argIn64(a0, call.reg64(s6))}))
@@ -6431,6 +6468,8 @@ TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, non
     {
         kActivateWeaponSound = 0x17d0b8, kInitWeapon = 0x1b77d0, kBoundFAngle = 0x1bffc8, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kPositioned = 0x1b73fc, kModelPlaced = 0x1b740c, kStartKept = 0x1b7418, kTurnedRound = 0x1b7458, kAngles = 0x1b7470, kMatrix = 0x1b7480, kCleared90 = 0x1b749c, kClearedA0 = 0x1b74b0, kClearedB0 = 0x1b74c4, kInitialised = 0x1b74f0, kSounded = 0x1b7564, kSlot = 0x1b7350
     };
+    uint32_t createdWeapon = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t noFx = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t index = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t kind = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -6475,6 +6514,7 @@ TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, non
         as<WeaponsCreateWeaponFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, weaponKindBelow36);
         call.leave(s0, 0);
+        createdWeapon = call.reg(s0);
         call.leave64(s1, owner);
         vehicle = call.reg(s1);
         call.leave64(s4, weaponKind);
@@ -6496,6 +6536,7 @@ TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, non
         index = call.reg(s3);
         call.leave(s5, 1);
         call.leave(s6, 0xffffffffu);
+        noFx = call.reg(s6);
     }
 slot:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, index, call.reg(v0)));
@@ -6519,6 +6560,7 @@ slot:
         as<Weapon>(weapon)->owner = vehicle;
         call.leave(v0, weaponOffset);
         call.leave(s0, weapon);
+        createdWeapon = call.reg(s0);
     }
     if (call.reg64(a3) != 0)
     {
@@ -6531,61 +6573,61 @@ slot:
             as<Weapon>(weapon)->targetVehicle = 0;
             goto noPoint;
         }
-        as<Weapon>(call.reg(s0))->targetPoint = call.reg(t0);
-        as<Weapon>(call.reg(s0))->targetVehicle = 0;
+        as<Weapon>(createdWeapon)->targetPoint = call.reg(t0);
+        as<Weapon>(createdWeapon)->targetVehicle = 0;
         goto header;
     }
 noPoint:
-    as<Weapon>(call.reg(s0))->targetPoint = 0;
+    as<Weapon>(createdWeapon)->targetPoint = 0;
 header:
     {
-        as<Weapon>(call.reg(s0))->homingMode = 0;
-        as<Weapon>(call.reg(s0))->kind = kind;
-        const uint32_t destination = call.reg(s0) + 0x120;
-        as<Weapon>(call.reg(s0))->erraticity = 0;
+        as<Weapon>(createdWeapon)->homingMode = 0;
+        as<Weapon>(createdWeapon)->kind = kind;
+        const uint32_t destination = createdWeapon + 0x120;
+        as<Weapon>(createdWeapon)->erraticity = 0;
         const uint32_t source = vehicle + 0x2810;
         const uint32_t weaponVariant = as<Launcher>(call.reg(a2) - 0x154)->weaponVariant[23];
-        as<Weapon>(call.reg(s0))->erraticInterval = 0xfu;
-        as<Weapon>(call.reg(s0))->variant = weaponVariant;
-        as<Weapon>(call.reg(s0))->dropped = 0;
-        as<Weapon>(call.reg(s0))->kindState = 0;
-        as<Weapon>(call.reg(s0))->erraticFrame = 0;
-        as<Weapon>(call.reg(s0))->hugGround = 0;
-        as<Weapon>(call.reg(s0))->ownAngles = 0;
-        as<Weapon>(call.reg(s0))->turnCapped = 0;
-        as<Weapon>(call.reg(s0))->maxHomingChange = 0;
+        as<Weapon>(createdWeapon)->erraticInterval = 0xfu;
+        as<Weapon>(createdWeapon)->variant = weaponVariant;
+        as<Weapon>(createdWeapon)->dropped = 0;
+        as<Weapon>(createdWeapon)->kindState = 0;
+        as<Weapon>(createdWeapon)->erraticFrame = 0;
+        as<Weapon>(createdWeapon)->hugGround = 0;
+        as<Weapon>(createdWeapon)->ownAngles = 0;
+        as<Weapon>(createdWeapon)->turnCapped = 0;
+        as<Weapon>(createdWeapon)->maxHomingChange = 0;
         const uint32_t ownerId = as<Vehicle>(vehicle)->ownerId;
-        as<Weapon>(call.reg(s0))->createCleared28 = 0;
-        as<Weapon>(call.reg(s0))->ownerId = ownerId;
-        as<Weapon>(call.reg(s0))->maxHomingChangeInner = 0;
+        as<Weapon>(createdWeapon)->createCleared28 = 0;
+        as<Weapon>(createdWeapon)->ownerId = ownerId;
+        as<Weapon>(createdWeapon)->maxHomingChangeInner = 0;
         const uint32_t warningShots = as<Vehicle>(vehicle)->warningShots;
-        as<Weapon>(call.reg(s0))->homingRadius = 0;
-        as<Weapon>(call.reg(s0))->warningShot = warningShots;
+        as<Weapon>(createdWeapon)->homingRadius = 0;
+        as<Weapon>(createdWeapon)->warningShot = warningShots;
         call.leave(v0, warningShots);
         call.leave(v1, 0xf);
         if (call.callGuest(8, kMathfCopyVector, kPositioned, {argIn(a0, destination), argIn(a1, source)})) return;
     }
 positioned:
     {
-        const uint32_t model = as<Weapon>(call.reg(s0))->model;
+        const uint32_t model = as<Weapon>(createdWeapon)->model;
         const uint64_t source3 = call.reg64(s2);
         const uint32_t modelPlus16 = model + 0x10;
         if (call.callGuest(8, kMathfCopyVector, kModelPlaced, {argIn(a0, modelPlus16), argIn64(a1, source3)})) return;
     }
 modelPlaced:
-    if (call.callGuest(8, kMathfCopyVector, kStartKept, {argIn64(a1, call.reg64(s2)), argIn(a0, call.reg(s0) + 0x80)})) return;
+    if (call.callGuest(8, kMathfCopyVector, kStartKept, {argIn64(a1, call.reg64(s2)), argIn(a0, createdWeapon + 0x80)})) return;
 startKept:
     launcherFireBackward = as<Vehicle>(vehicle)->launcherFireBackward;
     call.leave(v0, launcherFireBackward);
     if (wide(launcherFireBackward) == 0)
     {
-        call.leave(a0, as<Weapon>(call.reg(s0))->model);
+        call.leave(a0, as<Weapon>(createdWeapon)->model);
     }
     else
     {
         {
             const uint32_t hierCsPool = as<Vehicle>(vehicle)->cs;
-            const uint32_t model2 = as<Weapon>(call.reg(s0))->model;
+            const uint32_t model2 = as<Weapon>(createdWeapon)->model;
             // type: hierCsPool HierCsPool
             pitch = as<HierCsPool>(hierCsPool)->pitch;
             c3_14159 = 0x40490fdbu; // 3.14159f
@@ -6608,7 +6650,7 @@ startKept:
             if (call.callGuest(8, kBoundFAngle, kTurnedRound, {argIn(a0, angle)})) return;
         }
     turnedRound:
-        call.leave(a0, as<Weapon>(call.reg(s0))->model);
+        call.leave(a0, as<Weapon>(createdWeapon)->model);
         goto rotate;
     }
     {
@@ -6618,13 +6660,13 @@ startKept:
         if (call.callGuest(8, kMathfCopyVector, kAngles, {argIn(a0, destination2), argIn(a1, source2)})) return;
     }
 angles:
-    call.leave(a0, as<Weapon>(call.reg(s0))->model);
+    call.leave(a0, as<Weapon>(createdWeapon)->model);
 rotate:
     if (call.callGuest(8, kMathfRotMatrixRPH, kMatrix, {argIn(a1, call.reg(a0) + 0x60), argIn(a0, call.reg(a0) + 0x20)})) return;
 matrix:
     {
-        const uint32_t model3 = as<Weapon>(call.reg(s0))->model;
-        const uint32_t vector = call.reg(s0) + 0x90;
+        const uint32_t model3 = as<Weapon>(createdWeapon)->model;
+        const uint32_t vector = createdWeapon + 0x90;
         f[12] = f[20];
         f[13] = f[20];
         // type: model3 HierCsPool
@@ -6634,20 +6676,20 @@ matrix:
         if (call.callGuest(8, kMathfSetFVector, kCleared90, {argIn(a0, vector)})) return;
     }
 cleared90:
-    call.leave(a0, call.reg(s0) + 0xa0);
+    call.leave(a0, createdWeapon + 0xa0);
     f[12] = f[20];
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kClearedA0)) return;
 clearedA0:
     f[12] = f[20];
-    call.leave(a0, call.reg(s0) + 0xb0);
+    call.leave(a0, createdWeapon + 0xb0);
     f[13] = f[12];
     f[14] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kClearedB0)) return;
 clearedB0:
-    as<Weapon>(call.reg(s0))->trailFx2 = call.reg(s6);
-    as<Weapon>(call.reg(s0))->trailFx = call.reg(s6);
+    as<Weapon>(createdWeapon)->trailFx2 = noFx;
+    as<Weapon>(createdWeapon)->trailFx = noFx;
     goto found;
 nextSlot:
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 100);
@@ -6669,19 +6711,19 @@ found:
 initialised:
     f[2] = 0;
     call.leave(v0, 0xffffffff);
-    homingFactor = as<Weapon>(call.reg(s0))->homingFactor;
+    homingFactor = as<Weapon>(createdWeapon)->homingFactor;
     f[0] = homingFactor;
     bozo::fcompare(ctx, bozo::ps2f::eq(homingFactor, 0u));
-    as<Weapon>(call.reg(s0))->createHandle4c = 0xffffffffu;
+    as<Weapon>(createdWeapon)->createHandle4c = 0xffffffffu;
     if (bozo::fcond(ctx))
     {
-        as<Weapon>(call.reg(s0))->homingMode = 0;
+        as<Weapon>(createdWeapon)->homingMode = 0;
     }
     padDriveByte2 = as<Vehicle>(vehicle)->padDriveByte2;
     call.leave(v0, padDriveByte2);
     if (wide(padDriveByte2) != 0)
     {
-        call.leave(a2, as<Weapon>(call.reg(s0))->model);
+        call.leave(a2, as<Weapon>(createdWeapon)->model);
     }
     else
     {
@@ -6690,26 +6732,26 @@ initialised:
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, speed));
         if (!bozo::fcond(ctx))
         {
-            call.leave(a2, as<Weapon>(call.reg(s0))->model);
+            call.leave(a2, as<Weapon>(createdWeapon)->model);
             goto sound;
         }
-        dropped = as<Weapon>(call.reg(s0))->dropped;
+        dropped = as<Weapon>(createdWeapon)->dropped;
         call.leave(v0, dropped);
         if (wide(dropped) != 0)
         {
-            call.leave(a2, as<Weapon>(call.reg(s0))->model);
+            call.leave(a2, as<Weapon>(createdWeapon)->model);
             goto sound;
         }
         {
-            const uint32_t velocityY = as<Weapon>(call.reg(s0))->velocityY;
+            const uint32_t velocityY = as<Weapon>(createdWeapon)->velocityY;
             const uint32_t sum2 = bozo::fadd(ctx, velocityY, f[1]);
-            as<Weapon>(call.reg(s0))->velocityY = sum2;
+            as<Weapon>(createdWeapon)->velocityY = sum2;
             f[0] = sum2;
         }
-        call.leave(a2, as<Weapon>(call.reg(s0))->model);
+        call.leave(a2, as<Weapon>(createdWeapon)->model);
     }
 sound:
-    call.leave(a0, call.reg(s0) + 0x13c);
+    call.leave(a0, createdWeapon + 0x13c);
     call.move(a1, s1);
     call.move(a3, s4);
     call.leave(a2, call.reg(a2) + 0x10);
@@ -8140,6 +8182,7 @@ TMB_ROUTINE(0x1b1120, "UpdateWeapons__7Weapons", calls, none)
     {
         kAddRadarSignal = 0x1402a0, kUpdateGrimSpecialSound = 0x170c00, kUpdateAxleShockWaveSound = 0x170cb0, kUpdateProjectileSound = 0x170f78, kUpdateWeaponSound = 0x17d0b0, kUpdateRotation = 0x1b1470, kUpdateTranslation = 0x1b25b8, kWeaponHD = 0x1b45f0, kKillWeapon = 0x1b9550, kCreateWeaponFx = 0x1ba510, kUpdateFlames = 0x1ba7a0, kPlightSetPosition = 0x1eb180, kProjectileSounded = 0x1b1234, kWeaponSounded = 0x1b1240, kRotated = 0x1b1248, kMoved = 0x1b1250, kHitTested = 0x1b1258, kLit = 0x1b1278, kFx = 0x1b12b4, kKilled = 0x1b12bc, kSignalled = 0x1b1320, kGrimSounded = 0x1b137c, kShockWaveSounded = 0x1b139c, kMarkAiCar = 0x1b1170, kMarkPlayer = 0x1b11c0, kRadar = 0x1b12f0, kWeapon = 0x1b1200, kClearAiCar = 0x1b13c8, kClearPlayer = 0x1b1410
     };
+    uint32_t cameraHighOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t weapon2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t game3Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -8287,6 +8330,7 @@ players:
     call.leave(s2, 0);
     index = call.reg(s2);
     call.leave(s6, 0x150000);
+    cameraHighOffset = call.reg(s6);
     call.leave(s7, 1);
     call.leave(v0, 0x1c0);
 weapon:
@@ -8373,7 +8417,7 @@ killed:
         {
             const uint32_t game3 = sdata->game;
             const uint32_t model = as<Weapon>(weapon2Saved)->model;
-            const uint32_t gameCameraHigh = game3 + call.reg(s6);
+            const uint32_t gameCameraHigh = game3 + cameraHighOffset;
             // type: gameCameraHigh TheGame 0x150000
             viewCount = element<&TheGame::camera>(gameCameraHigh - 0x3f30).viewCount;
             const uint32_t modelPlus16 = model + 0x10;
@@ -8414,7 +8458,7 @@ killed:
             if (call.callGuest(8, kAddRadarSignal, kSignalled)) return;
         signalled:
             {
-                const uint32_t gameCameraHigh2 = game3Saved + call.reg(s6);
+                const uint32_t gameCameraHigh2 = game3Saved + cameraHighOffset;
                 // type: gameCameraHigh2 TheGame 0x150000
                 const uint32_t viewCount2 = element<&TheGame::camera>(gameCameraHigh2 - 0x3f30).viewCount;
                 moreViews = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(viewCount2));

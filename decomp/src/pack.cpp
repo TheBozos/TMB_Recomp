@@ -371,6 +371,7 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
     {
         kSystemheader = 0x2080c0, kSysbitNext = 0x20f0d0, kSysbitGet = 0x20f188, kSysbitMarker = 0x20f1d8, kAfterSysbitGet1 = 0x207fa8, kAfterSysbitGet2 = 0x207fb4, kAfterSysbitMarker1 = 0x207fc0, kAfterSysbitGet3 = 0x207fcc, kAfterSysbitMarker2 = 0x207fd8, kAfterSysbitGet4 = 0x207fe4, kAfterSysbitMarker3 = 0x207ff0, kAfterSysbitGet5 = 0x207ffc, kAfterSysbitGet6 = 0x20800c, kAfterSysbitGet7 = 0x208018, kAfterSysbitGet8 = 0x208050, kAfterSysbitNext = 0x20806c, kAfterSystemheader = 0x20808c, kSkipStuffing = 0x208048
     };
+    uint32_t stuffingIndex = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t mpegPack = call.reg(s6); // what s6 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -415,6 +416,7 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
         call.leave(a1, 0x22);
         call.leave64(s3, bits2);
         call.leave(s5, 0);
+        stuffingIndex = call.reg(s5);
         call.leave64(s6, pack);
     }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
@@ -467,12 +469,13 @@ afterSysbitGet7:
             if (call.callGuest(8, kSysbitGet, kAfterSysbitGet8, {argIn(a1, 8)})) return;
         afterSysbitGet8:
             {
-                const uint32_t nextIndex = call.reg(s5) + 1;
+                const uint32_t nextIndex = stuffingIndex + 1;
                 indexBelowCount = wide(nextIndex) < call.reg64(s4);
                 const uint64_t bitsArg = call.reg64(s3);
                 call.leave(v0, indexBelowCount);
                 call.leave64(a0, bitsArg);
                 call.leave(s5, nextIndex);
+                stuffingIndex = call.reg(s5);
             }
             if (wide(indexBelowCount) == 0)
                 break;
@@ -518,6 +521,7 @@ done:
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
+        stuffingIndex = call.reg(s5);
         call.leave64(s6, savedS6);
     }
     call.leave(sp, call.sp() + 0x80);

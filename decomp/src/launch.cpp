@@ -366,6 +366,8 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
     constexpr uint32_t kManhatDist = 0x1dbb28, kLoop = 0x14bf08, kMeasured = 0x14bf34;
     constexpr uint32_t kFirst = 1; // the first vehicle, entered from the entry
     constexpr uint32_t kFarthest = 0x461c4000 /* 10000f */, kVehicleSize = 0x2d00, kFifty = 0x42480000;
+    uint32_t otherCar = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t vehicleOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehicleCountSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -406,6 +408,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
             break; // from stays 0: no vehicle to look at
         call.leave(s7, 3);
         call.leave(s2, 0);
+        vehicleOffset = call.reg(s2);
         from = kFirst; // v1 already the game
         break;
     }
@@ -422,11 +425,12 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                 call.leave(v1, sdata->game);
             if (from != kMeasured)
             {
-                call.leave(s0, call.reg(v1) + call.reg(s2));
+                call.leave(s0, call.reg(v1) + vehicleOffset);
+                otherCar = call.reg(s0);
                 bool skip = call.reg64(s0) == call.reg64(s5);
                 if (!skip)
                 {
-                    state = as<Vehicle>(call.reg(s0))->state;
+                    state = as<Vehicle>(otherCar)->state;
                     call.leave(v0, state);
                     skip = wide(state) == call.reg64(s7);
                 }
@@ -438,7 +442,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                 }
                 if (measure)
                 {
-                    if (call.callGuest(8, kManhatDist, kMeasured, {argIn(a1, call.reg(s0) + 0x1d0)}))
+                    if (call.callGuest(8, kManhatDist, kMeasured, {argIn(a1, otherCar + 0x1d0)}))
                         return;
                     from = kMeasured;
                 }
@@ -455,7 +459,8 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
             call.leave(s4, call.reg(s4) + 1);
             const bool more = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s3));
             call.leave(v0, more);
-            call.leave(s2, call.reg(s2) + kVehicleSize);
+            call.leave(s2, vehicleOffset + kVehicleSize);
+            vehicleOffset = call.reg(s2);
             if (!more)
                 break;
             if (call.checkpoint(32, kLoop))
@@ -2197,6 +2202,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
     };
     constexpr int16_t kSpeed = -0x6384, kSpeedPlain = -0x6380; // 1.4f, 1.4f (literals off gp)
     constexpr uint32_t kOverheatMessage = 0x31, kTracked = 30;
+    uint32_t savedState = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t prevPadFlagsAtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -2268,6 +2274,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
         }
         call.leave(v0, field(0xdc) + 1);
         call.leave(s3, field(4));
+        savedState = call.reg(s3);
         call.leave(v1, field(0xe8));
         setField(0xdc, call.reg(v0));
         setField(4, 0);
@@ -2432,7 +2439,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
         [[fallthrough]];
     case kSwitchedPlain:
     restore:
-        setField(4, call.reg(s3));
+        setField(4, savedState);
         break;
     case kPausedIdle:
     pausedIdle:
@@ -5434,6 +5441,7 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     {
         kReverseAnimation = 0x14c958, kInitAnimationSound = 0x16a098, kInitLauncherSound = 0x17b748, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kSlotHandle = 0x145184, kSlotFramed = 0x145194, kWeapon1Reversed = 0x1451bc, kInitVec290 = 0x145270, kInitVec6d0 = 0x1452c0, kKind20Vec3d0 = 0x145468, kKind20Vec3e0 = 0x145480, kKind20Vec3f0 = 0x14549c, kKind20Vec400 = 0x1454b8, kKind20Vec410 = 0x1454d8, kKind20Vec420 = 0x1454ec, kKind20Vec450 = 0x145500, kKind20Vec430 = 0x145514, kKind20Vec460 = 0x145528, kKind20Vec4a0 = 0x14553c, kKind20Vec4b0 = 0x145550, kKind20Vec4c0 = 0x145564, kKind20Vec4d0 = 0x145578, kKind20Vec4e0 = 0x145590, kKind20Vec310 = 0x1455a4, kKind40Vec3d0 = 0x1455d4, kKind40Vec3e0 = 0x1455f8, kKind40Vec400 = 0x145610, kKind40Vec410 = 0x145628, kKind40Vec420 = 0x14563c, kKind40Vec450 = 0x145650, kKind40Vec430 = 0x145664, kKind40Vec460 = 0x145678, kKind40Vec4a0 = 0x14568c, kKind40Vec4b0 = 0x1456a4, kKind40Vec4c0 = 0x1456b8, kKind40Vec4d0 = 0x1456d0, kKind40Vec4e0 = 0x1456e8, kKind40Vec310 = 0x1456fc, kKind60Vec3d0 = 0x145730, kKind60Vec3e0 = 0x145748, kKind60Vec3f0 = 0x145760, kKind60Vec400 = 0x14577c, kKind60Vec410 = 0x145790, kKind60Vec420 = 0x1457a4, kKind60Vec450 = 0x1457b8, kKind60Vec430 = 0x1457cc, kKind60Vec460 = 0x1457e0, kKind60Vec4a0 = 0x1457f4, kKind60Vec4b0 = 0x14580c, kKind60Vec4c0 = 0x145820, kKind60Vec4d0 = 0x14583c, kKind60Vec4e0 = 0x145854, kKind60Vec310 = 0x145868, kKind80Vec3d0 = 0x1458a0, kKind80Vec3e0 = 0x1458b8, kKind80Vec3f0 = 0x1458d0, kKind80Vec400 = 0x1458ec, kKind80Vec410 = 0x145900, kKind80Vec420 = 0x145914, kKind80Vec450 = 0x145928, kKind80Vec430 = 0x14593c, kKind80Vec460 = 0x145950, kKind80Vec4a0 = 0x145964, kKind80Vec4b0 = 0x145978, kKind80Vec4c0 = 0x14598c, kKind80Vec4d0 = 0x1459a4, kKind80Vec4e0 = 0x1459b8, kKind80Vec310 = 0x1459cc, kKindA0Vec3d0 = 0x145a04, kKindA0Vec3e0 = 0x145a1c, kKindA0Vec3f0 = 0x145a34, kKindA0Vec400 = 0x145a4c, kKindA0Vec410 = 0x145a68, kKindA0Vec420 = 0x145a7c, kKindA0Vec450 = 0x145a90, kKindA0Vec430 = 0x145aa4, kKindA0Vec460 = 0x145ab8, kKindA0Vec4a0 = 0x145acc, kKindA0Vec4b0 = 0x145ae0, kKindA0Vec4c0 = 0x145af4, kKindA0Vec4d0 = 0x145b0c, kKindA0Vec4e0 = 0x145b24, kKindA0Vec310 = 0x145b38, kKindC0Vec3d0 = 0x145b68, kKindC0Vec3e0 = 0x145b80, kKindC0Vec3f0 = 0x145b98, kKindC0Vec400 = 0x145bb4, kKindC0Vec410 = 0x145bc8, kKindC0Vec420 = 0x145bdc, kKindC0Vec450 = 0x145bf0, kKindC0Vec430 = 0x145c04, kKindC0Vec460 = 0x145c18, kKindC0Vec4a0 = 0x145c2c, kKindC0Vec4b0 = 0x145c44, kKindC0Vec4c0 = 0x145c58, kKindC0Vec4d0 = 0x145c74, kKindC0Vec4e0 = 0x145c8c, kKindC0Vec310 = 0x145ca0, kKindE0Vec3d0 = 0x145cd8, kKindE0Vec3e0 = 0x145cf4, kKindE0Vec3f0 = 0x145d0c, kKindE0Vec400 = 0x145d28, kKindE0Vec410 = 0x145d44, kKindE0Vec420 = 0x145d58, kKindE0Vec450 = 0x145d6c, kKindE0Vec430 = 0x145d80, kKindE0Vec460 = 0x145d94, kKindE0Vec4a0 = 0x145da8, kKindE0Vec4b0 = 0x145dbc, kKindE0Vec4c0 = 0x145dd0, kKindE0Vec4d0 = 0x145de8, kKindE0Vec4e0 = 0x145e00, kKindE0Vec310 = 0x145e14, kKind100Vec3d0 = 0x145e50, kKind100Vec3e0 = 0x145e6c, kKind100Vec3f0 = 0x145e84, kKind100Vec400 = 0x145ea0, kKind100Vec410 = 0x145ebc, kKind100Vec420 = 0x145ed0, kKind100Vec450 = 0x145ee4, kKind100Vec430 = 0x145ef8, kKind100Vec460 = 0x145f0c, kKind100Vec4a0 = 0x145f20, kKind100Vec4b0 = 0x145f34, kKind100Vec4c0 = 0x145f48, kKind100Vec4d0 = 0x145f60, kKind100Vec4e0 = 0x145f78, kKind100Vec310 = 0x145f8c, kKind100Vec320 = 0x145fa0, kHookCreated = 0x145fcc, kHookListed = 0x145fd8, kHookTurned = 0x14601c, kKind120Vec3d0 = 0x146048, kKind120Vec3e0 = 0x146064, kKind120Vec3f0 = 0x14607c, kKind120Vec400 = 0x14609c, kKind120Vec410 = 0x1460b0, kKind120Vec420 = 0x1460c4, kKind120Vec450 = 0x1460d8, kKind120Vec430 = 0x1460ec, kKind120Vec460 = 0x146100, kKind120Vec4a0 = 0x146114, kKind120Vec4b0 = 0x146128, kKind120Vec4c0 = 0x14613c, kKind120Vec4d0 = 0x146154, kKind120Vec4e0 = 0x14616c, kKind120Vec310 = 0x146180, kKind160Vec3d0 = 0x1461b0, kKind160Vec3e0 = 0x1461cc, kKind160Vec3f0 = 0x1461e4, kKind160Vec400 = 0x1461fc, kKind160Vec410 = 0x146210, kKind160Vec420 = 0x146224, kKind160Vec450 = 0x146238, kKind160Vec430 = 0x14624c, kKind160Vec460 = 0x146260, kKind160Vec4a0 = 0x146274, kKind160Vec4b0 = 0x146290, kKind160Vec4c0 = 0x1462a4, kKind160Vec4d0 = 0x1462c0, kKind160Vec4e0 = 0x1462d4, kKind160Vec310 = 0x1462e8, kKind160Vec320 = 0x1462fc, kKind1a0Vec3d0 = 0x14632c, kKind1a0Vec3e0 = 0x146344, kKind1a0Vec3f0 = 0x14635c, kKind1a0Vec400 = 0x146370, kKind1a0Vec410 = 0x146384, kKind1a0Vec420 = 0x146398, kKind1a0Vec450 = 0x1463ac, kKind1a0Vec430 = 0x1463c0, kKind1a0Vec460 = 0x1463d4, kKind1a0Vec4a0 = 0x1463e8, kKind1a0Vec4b0 = 0x1463fc, kKind1a0Vec4c0 = 0x146410, kKind1a0Vec4d0 = 0x14642c, kKind1a0Vec4e0 = 0x146440, kKind1a0Vec310 = 0x146454, kKind140Vec3d0 = 0x146490, kKind140Vec3e0 = 0x1464ac, kKind140Vec3f0 = 0x1464c4, kKind140Vec400 = 0x1464e4, kKind140Vec410 = 0x1464f8, kKind140Vec420 = 0x14650c, kKind140Vec450 = 0x146520, kKind140Vec430 = 0x146534, kKind140Vec460 = 0x146548, kKind140Vec4a0 = 0x14655c, kKind140Vec4b0 = 0x146574, kKind140Vec4c0 = 0x146588, kKind140Vec4d0 = 0x1465a4, kKind140Vec4e0 = 0x1465b8, kKind140Vec310 = 0x1465cc, kKind140Vec320 = 0x1465e0, kKind1c0Vec3d0 = 0x14660c, kKind1c0Vec3e0 = 0x146624, kKind1c0Vec3f0 = 0x14663c, kKind1c0Vec400 = 0x146658, kKind1c0Vec410 = 0x14666c, kKind1c0Vec420 = 0x146680, kKind1c0Vec450 = 0x146694, kKind1c0Vec430 = 0x1466a8, kKind1c0Vec460 = 0x1466bc, kKind1c0Vec4a0 = 0x1466d0, kKind1c0Vec4b0 = 0x1466e8, kKind1c0Vec4c0 = 0x1466fc, kKind1c0Vec4d0 = 0x146718, kKind1c0Vec4e0 = 0x14672c, kKind1c0Vec310 = 0x146740, kKind1c0Vec320 = 0x146754, kKind180Vec3d0 = 0x146780, kKind180Vec3e0 = 0x146798, kKind180Vec3f0 = 0x1467b0, kKind180Vec400 = 0x1467cc, kKind180Vec410 = 0x1467e4, kKind180Vec420 = 0x1467fc, kKind180Vec450 = 0x146818, kKind180Vec430 = 0x14682c, kKind180Vec460 = 0x146840, kKind180Vec4a0 = 0x146854, kKind180Vec4b0 = 0x146868, kKind180Vec4c0 = 0x14687c, kKind180Vec4d0 = 0x146890, kKind180Vec4e0 = 0x1468a4, kKind180Vec310 = 0x1468b8, kCommonVec320 = 0x1468cc, kKind1e0Vec3d0 = 0x1468f8, kKind1e0Vec3e0 = 0x146910, kKind1e0Vec3f0 = 0x146928, kKind1e0Vec400 = 0x146944, kKind1e0Vec410 = 0x146958, kKind1e0Vec420 = 0x14696c, kKind1e0Vec450 = 0x146980, kKind1e0Vec430 = 0x146994, kKind1e0Vec460 = 0x1469a8, kKind1e0Vec4a0 = 0x1469bc, kKind1e0Vec4b0 = 0x1469d4, kKind1e0Vec4c0 = 0x1469e8, kKind1e0Vec4d0 = 0x146a04, kKind1e0Vec4e0 = 0x146a20, kKind1e0State1Vec3a0 = 0x146a44, kKind1e0State1Vec3b0 = 0x146a58, kKind1e0Vec3a0 = 0x146a70, kKind1e0Vec3b0 = 0x146a84, kKind1e0State1Vec310 = 0x146aac, kKind1e0State1Vec320 = 0x146ac0, kKind1e0Vec310 = 0x146adc, kKind1e0Vec320 = 0x146af0, kKind220Vec3d0 = 0x146b18, kKind220Vec3e0 = 0x146b30, kKind220Vec3f0 = 0x146b48, kKind220Vec400 = 0x146b64, kKind220Vec410 = 0x146b78, kKind220Vec420 = 0x146b8c, kKind220Vec450 = 0x146ba4, kKind220Vec430 = 0x146bb8, kKind220Vec460 = 0x146bcc, kKind220Vec4a0 = 0x146be0, kKind220Vec4b0 = 0x146bf8, kKind220Vec4c0 = 0x146c0c, kKind220Vec4d0 = 0x146c28, kKind220Vec4e0 = 0x146c40, kKind220Vec310 = 0x146c54, kKind220Vec320 = 0x146c68, kKindOtherVec3d0 = 0x146c94, kKindOtherVec3e0 = 0x146cb0, kKindOtherVec400 = 0x146cd4, kKindOtherVec410 = 0x146cf0, kKindOtherVec420 = 0x146d0c, kKindOtherVec450 = 0x146d24, kKindOtherVec430 = 0x146d3c, kKindOtherVec460 = 0x146d54, kKindOtherVec4a0 = 0x146d70, kKindOtherVec4b0 = 0x146d88, kKindOtherVec4c0 = 0x146d9c, kKindOtherVec4d0 = 0x146db4, kKindOtherVec4e0 = 0x146dcc, kKindOtherVec310 = 0x146de8, kKindOtherVec320 = 0x146dfc, kLauncherSound = 0x146e08, kAnimationSound = 0x146e14, kFieldCount = 0x146e1c, kFirstFxKilled = 0x146e30, kSecondFxKilled = 0x146e38, kClearWord = 0x145138, kSlot = 0x145168, kNotState1 = 0x1452d8, kDelays = 0x1452e0, kKindsAbove40 = 0x14536c, kKindsAbove80 = 0x145380, kKindsAboveC0 = 0x1453a4, kKindsAbove100 = 0x1453b8, kKindsAbove140 = 0x1453ec, kKindsAbove180 = 0x145400, kKindsAbove1c0 = 0x145424, kKind20 = 0x145440, kKind40 = 0x1455b0, kKind60 = 0x145708, kKind80 = 0x145874, kKindA0 = 0x1459d8, kKindC0 = 0x145b44, kKindE0 = 0x145cac, kKind100 = 0x145e20, kHookCreate = 0x145fc4, kHookSet = 0x145ff8, kKind120 = 0x146028, kKind160 = 0x14618c, kKind1a0 = 0x146304, kKind140 = 0x146460, kKind1c0 = 0x1465e8, kKind180 = 0x14675c, kCommonVector = 0x1468c0, kKind1e0 = 0x1468d4, kKind1e0Other = 0x146a60, kKind1e0Rear = 0x146a88, kKind1e0OtherRear = 0x146ac8, kKind220 = 0x146af8, kKindOther = 0x146c70, kSounds = 0x146e00
     };
+    uint32_t animSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t slotLoop = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t launcher = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -6150,6 +6158,7 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
         call.leave(a0, 2);
         call.leave(a2, eNERGY_MAX);
         call.leave(s1, 0x22);
+        animSlot = call.reg(s1);
         call.leave(s3, vec3d0Ptr);
         call.leave(s4, vec3e0Ptr);
         call.leave(s5, vec400Ptr);
@@ -6161,7 +6170,8 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     {
 clearWord:
         element<&Launcher::weaponVariant>(call.reg(v0)) = 0;
-        call.leave(s1, call.reg(s1) - 0x1);
+        call.leave(s1, animSlot - 0x1);
+        animSlot = call.reg(s1);
         call.leave(v0, call.reg(v0) - 0x4);
         if (static_cast<int64_t>(call.reg64(s1)) < 0)
             break;
@@ -6176,6 +6186,7 @@ clearWord:
         call.leave(s0, animHandleAt);
         slotLoop = call.reg(s0);
         call.leave(s1, 0x22);
+        animSlot = call.reg(s1);
     }
     while (true)
     {
@@ -6184,7 +6195,7 @@ slot:
             const uint64_t animHandle = call.reg64(s0);
             const uint64_t slotIndex = call.reg64(s1);
             const uint32_t vehicleKind = as<Vehicle>(call.reg(v1))->vehicleKind;
-            const uint32_t nextSlotIndex = call.reg(s1) - 0x1;
+            const uint32_t nextSlotIndex = animSlot - 0x1;
             const uint32_t carId = as<Vehicle>(call.reg(v1))->carId;
             const uint32_t kind = vehicleKind + 6;
             call.leave64(a0, animHandle);
@@ -6192,6 +6203,7 @@ slot:
             call.leave(a2, carId);
             call.leave64(a3, slotIndex);
             call.leave(s1, nextSlotIndex);
+            animSlot = call.reg(s1);
         }
         if (call.callGuest(8, kAnimationGetHandle, kSlotHandle)) return;
     slotHandle:
@@ -8563,6 +8575,7 @@ secondFxKilled:
         call.leave64(s0, savedS0);
         slotLoop = call.reg(s0);
         call.leave64(s1, savedS1);
+        animSlot = call.reg(s1);
         call.leave64(s2, savedS2);
         launcher = call.reg(s2);
         call.leave64(s3, savedS3);
@@ -8747,6 +8760,7 @@ TMB_ROUTINE(0x147260, "UpdateLauncher__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kUpdateWeaponToggle = 0x148210, kFireCurrentWeapon = 0x148af0, kFireMachineGun = 0x14b760, kGetWeaponMapping = 0x14c140, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kUpdateZoomies = 0x14d238, kUpdateEnvWeapon = 0x14d3a0, kUpdateSpecial = 0x14dae0, kUpdateCopSUV = 0x14ff58, kUpdateSpectre = 0x1504c8, kUpdateSweetTooth = 0x150538, kUpdateDerby = 0x150718, kUpdateTowTruck = 0x150b60, kUpdateMinion = 0x151060, kUpdateTanker = 0x151358, kDecrementWeaponCount = 0x1515a8, kShadow2ndOnOff = 0x15e598, kUpdateAnimationSound = 0x16a408, kUpdateDerbySpecialSound = 0x17c030, kUpdateLauncherSound = 0x17c3a8, kTriggerChargerSpecialChargeUpSound = 0x17cab8, kPlayOverchargeSound = 0x17cde0, kUpdateChargerSpecialOverchargeSound = 0x17ce68, kActivateHearseMachineGunPopupSound = 0x17d6a8, kGetSatelliteReticle = 0x1baa48, kClearSatelliteReticle = 0x1bab00, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToFrame = 0x1bdf90, kAnimationPause = 0x1be190, kAnimationIsRunning = 0x1be660, kHdHatTest = 0x1cec90, kHierSetSwitch = 0x1d4ff8, kInputGetInput = 0x1d8770, kTransformVector = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kTimerGetFieldsLastFrame = 0x1f6a50, kLockButton400 = 0x1472c0, kLockButton100 = 0x1472d4, kLockButton800 = 0x1472e8, kLockButton200 = 0x1472fc, kCheckLock = 0x1473f0, kUnlockButton400 = 0x14743c, kUnlockButton100 = 0x147454, kUnlockButton800 = 0x14746c, kUnlockButton200 = 0x147484, kBackToWeapon1 = 0x14757c, kEnergyField = 0x147594, kToggled = 0x1475f0, kSkillCounted = 0x147698, kSkillMessage = 0x1476c0, kSkillSound = 0x1476d0, kSkillStarted = 0x1476fc, kSkillReversed = 0x147718, kSkillEmptyReversed = 0x147734, kChargeSound = 0x1477fc, kCharging = 0x147804, kOverchargeCounted = 0x147858, kOverchargeMessage = 0x14787c, kOverchargeMapped = 0x147888, kOverchargeHidden = 0x14789c, kOverchargeSound = 0x1478b8, kBarrelSwitchedOn = 0x147918, kBlinkField = 0x147934, kBarrelBlinked = 0x147978, kChargeSoundUpdated = 0x1479a0, kReticleGot = 0x147a2c, kReticleHandle = 0x147a54, kReticlePlace = 0x147a60, kReticleOffset = 0x147a78, kReticleTurned = 0x147a8c, kReticlePoint = 0x147a9c, kReticleGround = 0x147aac, kReticleCopied = 0x147ad8, kReticleOffHandle = 0x147b04, kReticleOffFrame = 0x147b10, kKind40Check = 0x147b28, kKind40Message = 0x147bb4, kChargeBarrelSet = 0x147c40, kSkillOffsetCopied = 0x147ca8, kMuzzleTurned = 0x147cc8, kMuzzleTurnedAgain = 0x147cf4, kMuzzlePlaced = 0x147d08, kFired = 0x147d14, kShadowOff = 0x147d44, kFxKilled = 0x147d4c, kMachineGunDone = 0x147d80, kZoomiesDone = 0x147d94, kReloadStarted = 0x147df4, kCopSuvDone = 0x147e30, kSpectreDone = 0x147e4c, kSweetToothDone = 0x147e68, kKindE0PartHandle = 0x147ec4, kKindE0PartStarted = 0x147ed0, kKindE0Mapped = 0x147edc, kKindE0Check60 = 0x147ef0, kKindE0PauseHandle = 0x147f24, kKindE0Paused = 0x147f2c, kKindE0StartHandle = 0x147f40, kKindE0Done = 0x147f4c, kDerbyDone = 0x147f94, kDerbySoundDone = 0x147fb0, kTowTruckDone = 0x147fcc, kMinionDone = 0x147fe8, kTankerDone = 0x148004, kSpecialDone = 0x148030, kWeapon8Mapped = 0x14805c, kWeapon8SlotRunning = 0x148070, kWeapon8ExtraRunning = 0x148084, kWeapon8ExtraStarted = 0x148098, kEnvWeaponDone = 0x1480ac, kDelayedKind1c0 = 0x148124, kDelayedKind100 = 0x148174, kDelayedOther = 0x148190, kDelayedPlain = 0x1481a8, kLauncherSoundDone = 0x1481d8, kAnimationSoundDone = 0x1481e0, kBarrelOn = 0x147900, kBarrelBlink = 0x147960, kChargeBarrel = 0x147c28, kReadFireNoLock = 0x14730c, kReadFire = 0x147310, kFireBlocked = 0x147340, kFireBlockedHeld = 0x147344, kCheckFireLock = 0x147360, kTakeFire = 0x14739c, kCheckHearse = 0x1473a8, kCheckHearseKind = 0x1473ac, kCheckUnlock = 0x1473f4, kCountLock = 0x14748c, kCountA8 = 0x147490, kClearSpecialFlags = 0x1474bc, kCountRefill = 0x1474c8, kCapMachineGun = 0x1474fc, kCheckSpecialsEmpty = 0x147510, kEnergy = 0x14758c, kEnergyTick = 0x1475a4, kEnergyCap = 0x1475c0, kEnergyFull = 0x1475e0, kToggle = 0x1475e8, kCheckAmmo = 0x147624, kSkillSoundCall = 0x1476c4, kSkillEmpty = 0x147720, kCheckCharger = 0x14773c, kCheckChargerKind = 0x147740, kNotCharging = 0x147790, kChargeCleared = 0x147794, kCheckCharge = 0x147798, kOverchargeMap = 0x147880, kChargeBarrels = 0x1478c0, kChargeBarrelCount = 0x1478d0, kChargeBlink = 0x14792c, kChargeBlinkPhase = 0x147944, kChargeNoBarrels = 0x14798c, kChargeSoundUpdate = 0x147994, kChargeRelease = 0x1479a8, kReticleCheck = 0x1479bc, kReticleCheckByte = 0x1479c0, kReticleByte = 0x1479c4, kReticleOn = 0x147a10, kReticleOff = 0x147ae0, kKind40 = 0x147b2c, kKind40Ready = 0x147b64, kKind40Plain = 0x147bbc, kKind40NotReady = 0x147bc8, kKind40Done = 0x147bcc, kKind20Check = 0x147bd0, kKind20Barrels = 0x147bd4, kKind20BarrelCount = 0x147c04, kFireTimer = 0x147c4c, kFireTimerAdd = 0x147c50, kMuzzleTurn = 0x147cb0, kMuzzlePlace = 0x147cf8, kNoAmmo = 0x147d6c, kMachineGun = 0x147d74, kMachineGunCall = 0x147d78, kKindUpdates = 0x147df8, kKind80 = 0x147e38, kKindC0 = 0x147e54, kKindE0 = 0x147e70, kKindE0CountDown = 0x147e9c, kKindE0End = 0x147f50, kKindA0 = 0x147f54, kKindA0Sound = 0x147f9c, kKind100 = 0x147fb8, kKind1e0 = 0x147fd4, kKind220 = 0x147ff0, kCountBc = 0x148008, kSpecial = 0x148020, kEnvWeapon = 0x14809c, kEnvWeaponCall = 0x1480a4, kDelayedKind = 0x1480e8, kDelayedNot1c0 = 0x14812c, kDelayedKind100Start = 0x14815c, kDelayedStart = 0x14817c, kDelayedPlainStart = 0x148198, kCheckC0 = 0x1481ac, kCountC4 = 0x1481b0, kSounds = 0x1481d0
     };
+    uint32_t launchDelays = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t padFlagsAtSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -9686,13 +9700,14 @@ checkCharge:
     chargerCharging3 = as<Launcher>(self)->chargerCharging;
     call.leave(v0, chargerCharging3);
     call.leave(fp, self + 8);
+    launchDelays = call.reg(fp);
     if (wide(chargerCharging3) == 0)
         goto reticleCheck;
     {
         const uint32_t weapon3 = as<Launcher>(self)->weapon;
         const uint32_t fireTimer3 = as<Launcher>(self)->fireTimer;
         const uint32_t weaponOffset3 = weapon3 << 2;
-        const uint32_t delayAt = call.reg(fp) + weaponOffset3;
+        const uint32_t delayAt = launchDelays + weaponOffset3;
         const uint32_t weaponDelay2 = element<&Launcher::weaponDelay>(delayAt);
         delayPassed2 = static_cast<int64_t>(wide(weaponDelay2)) < static_cast<int64_t>(wide(fireTimer3));
         const uint32_t ammoTable2 = as<LauncherUpdateLauncherFrame>(call.sp())->ammoTable;
@@ -10237,7 +10252,7 @@ fireTimerAdd:
     {
         const uint32_t weapon4 = as<Launcher>(self)->weapon;
         const uint32_t ammoOffset = weapon4 << 2;
-        const uint32_t launcher = call.reg(fp) + ammoOffset;
+        const uint32_t launcher = launchDelays + ammoOffset;
         const uint32_t weaponAmmo5 = as<Launcher>(launcher - 0x18c)->weaponAmmo[2];
         ammoBelowNeeded = static_cast<int64_t>(wide(weaponAmmo5)) < static_cast<int64_t>(call.reg64(a0));
         call.leave(v0, 5);
@@ -10342,6 +10357,7 @@ fxKilled:
     goto machineGun;
 noAmmo:
     call.leave(fp, self + 8);
+    launchDelays = call.reg(fp);
     call.leave(s5, self + 0x770);
 machineGun:
     call.move(a0, s1);
@@ -10361,7 +10377,7 @@ zoomiesDone:
         fireTimer4 = as<Launcher>(self)->fireTimer;
         delayOffset = weapon6 << 2;
         // type: fp Launcher 0x8
-        const uint32_t delayAt2 = call.reg(fp) + delayOffset;
+        const uint32_t delayAt2 = launchDelays + delayOffset;
         const uint32_t weaponDelay4 = element<&Launcher::weaponDelay>(delayAt2);
         halfDelay = static_cast<uint32_t>(static_cast<int32_t>(weaponDelay4) >> 1);
         call.leave(v0, halfDelay);
@@ -13146,6 +13162,7 @@ TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
     {
         kGetWeaponMapping = 0x14c140, kRequestAnimation = 0x14c1e0, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kHierSetSwitch = 0x1d4ff8, kMapped = 0x14c9a0, kKind20SpeedSet = 0x14ca54, kKind20Reversed = 0x14ca60, kKind20SkillHidden = 0x14ca98, kKind20Hidden = 0x14cab0, kKind20ExtraSpeedSet = 0x14cad4, kKind20ExtraReversed = 0x14cae0, kKind60SpeedSet = 0x14cb14, kKind60Reversed = 0x14cb20, kKind60SkillHidden = 0x14cb58, kKind60Hidden = 0x14cb70, kKind60PopupSpeedA = 0x14cbcc, kKind60PopupA = 0x14cbd8, kKind60PopupSpeedB = 0x14cbf8, kKind60Weapon2 = 0x14cc04, kKind60Weapon2Speed = 0x14cc30, kKind60Weapon5 = 0x14cc3c, kKindE0SpeedSet = 0x14cc84, kKindE0Reversed = 0x14cc90, kKindE0HandleF9 = 0x14cca8, kKindE0PausedF9 = 0x14ccb0, kKindE0HandleFa = 0x14ccc4, kKindE0Node = 0x14ccd0, kKindE0Mapped1 = 0x14cd08, kKind100SpeedSet = 0x14cd2c, kKind100Reversed = 0x14cd38, kKind100Requested = 0x14cd8c, kKind100HookSpeedSet = 0x14cde0, kKind100HookReversed = 0x14cdec, kKind100EmptySpeedSet = 0x14ce24, kKind100Node = 0x14ce30, kKind120SpeedSet = 0x14ce64, kKind120Reversed = 0x14ce70, kKind140SpeedSet = 0x14cea8, kKind140Reversed = 0x14ceb4, kKind140SkillHidden = 0x14cf00, kKind140Hidden = 0x14cf18, kKind160HookReversed = 0x14cfac, kKind160SpeedSet = 0x14cfcc, kKind160Node = 0x14cfd8, kKind160SkillHidden = 0x14d010, kKind160Hidden = 0x14d028, kKind180Weapon1SpeedSet = 0x14d0c0, kKind180Weapon1Reversed = 0x14d0cc, kKind180SpeedSet = 0x14d0e8, kKind180Node = 0x14d0f4, kKind180SkillHidden = 0x14d12c, kKind180Hidden = 0x14d144, kExtraSpeedSet = 0x14d184, kExtraReversed = 0x14d190, kPlainSpeedSet = 0x14d1ac, kPlainReversed = 0x14d1b8, kNodeHidden = 0x14d1f0, kDone = 0x14d208, kKindsAbove60 = 0x14c9dc, kKindsAbove100 = 0x14c9f8, kKindsAbove140 = 0x14ca1c, kKind20 = 0x14ca38, kKind20Hide = 0x14caa0, kKind20Weapon4 = 0x14cab4, kKind20Weapon7 = 0x14cae4, kKind60 = 0x14caf8, kKind60Hide = 0x14cb60, kKind60Weapon1 = 0x14cb74, kKind60PopupHalf = 0x14cbb8, kKind60PopupStart = 0x14cbc4, kKind60PopupB = 0x14cbdc, kKind60Weapon2Check = 0x14cc08, kKind60Weapon5Check = 0x14cc40, kKindE0 = 0x14cc68, kKindE0KeepNode = 0x14ccec, kKind100 = 0x14cd10, kKind100Request = 0x14cd54, kKind100CheckAmmo = 0x14cd74, kKind100Check4 = 0x14cd90, kKind100Weapon4 = 0x14cd94, kKind100Weapon7 = 0x14cdb8, kKind100HookStart = 0x14cdd8, kKind100Selected = 0x14cdf0, kKind100SelectedCheck = 0x14cdf4, kKind100SelectedIndex = 0x14ce04, kKind100SelectedAmmo = 0x14ce08, kKind120 = 0x14ce4c, kKind140 = 0x14ce8c, kKind140Node = 0x14cec8, kKind140Hide = 0x14cf08, kKind140Weapon2 = 0x14cf1c, kKind140Weapon3 = 0x14cf34, kKind140Weapon4 = 0x14cf50, kKind140Weapon7 = 0x14cf64, kKind160 = 0x14cf84, kKind160Slot = 0x14cfb4, kKind160SlotSpeed = 0x14cfb8, kKind160Hide = 0x14d018, kKind160Weapon2 = 0x14d02c, kKind160Weapon3 = 0x14d044, kKind160Weapon6 = 0x14d060, kKind160Weapon5 = 0x14d074, kKind180 = 0x14d094, kKind180Slot = 0x14d0d4, kKind180Hide = 0x14d134, kKind180Weapon2 = 0x14d148, kKind180Weapon3 = 0x14d160, kExtraUnlessSelected = 0x14d170, kExtraAtSpeed = 0x14d178, kExtraStart = 0x14d17c, kPlainKind = 0x14d198, kCheckSkill = 0x14d1cc, kHideNodeOff = 0x14d1e0, kHideNode = 0x14d1e4, kPlainHide = 0x14d1f8, kRestore = 0x14d20c, kRestoreFromS6 = 0x14d210
     };
+    uint32_t weaponIndex = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t mapping = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -13388,6 +13405,7 @@ TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
     call.move(s5, a1);
     vehicle = call.reg(s5);
     call.move(s3, a2);
+    weaponIndex = call.reg(s3);
     call.move(s1, a0);
     self = call.reg(s1);
     as<LauncherReverseAnimationFrame>(call.sp())->savedF20 = f[20];
@@ -13765,7 +13783,7 @@ kind100SpeedSet:
     if (call.callGuest(8, kAnimationStartReverse, kKind100Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 kind100Reversed:
     {
-        const uint32_t weaponLess2 = call.reg(s3) - 0x2;
+        const uint32_t weaponLess2 = weaponIndex - 0x2;
         weapon2Or3 = wide(weaponLess2) < 0x2ull;
         const uint32_t weapon = as<Launcher>(self)->weapon;
         call.leave(v0, weapon2Or3);
@@ -13938,7 +13956,7 @@ kind140Reversed:
         call.leave(v0, 0x3c);
         if (!c)
         {
-            as<Launcher>(self)->specialRecover = call.reg(s3);
+            as<Launcher>(self)->specialRecover = weaponIndex;
             as<Launcher>(self)->specialRecoverTimer = 0x3cu;
         }
     }

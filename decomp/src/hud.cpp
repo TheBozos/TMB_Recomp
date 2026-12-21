@@ -991,6 +991,8 @@ TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
         kAfterAnimationPause = 0x13d894, kAfterAnimationSetToFrame = 0x13d8a0, kAfterCsCreate3 = 0x13d8a8,
         kAfterHierCsAddToCsList3 = 0x13d8b8, kAfterHierSetCsEpNode3 = 0x13d8d0
     };
+    uint32_t nodeTableOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t nodeOffsetLow = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1170,14 +1172,17 @@ loop1:
     }
     call.move(a0, a3);
     call.leave(s0, 0x190000);
+    nodeTableOffset = call.reg(s0);
     if (call.callGuest(8, kInitHudSound, kAfterInitHudSound))
         return;
 afterInitHudSound:
     call.leave64(s0, call.reg64(s0) | 0xc20ull);
+    nodeTableOffset = call.reg(s0);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate))
         return;
 afterCsCreate:
     call.leave64(s1, 0x8000ull);
+    nodeOffsetLow = call.reg(s1);
     as<Hud>(self)->specialAimCs = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
@@ -1187,9 +1192,9 @@ afterHierCsAddToCsList:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t playerIndex2 = as<Hud>(self)->playerIndex;
-        const uint32_t aimNodeBase = game2 + call.reg(s0);
+        const uint32_t aimNodeBase = game2 + nodeTableOffset;
         const uint32_t specialAimCs = as<Hud>(self)->specialAimCs;
-        const uint32_t aimNodeBase2 = aimNodeBase + call.reg(s1);
+        const uint32_t aimNodeBase2 = aimNodeBase + nodeOffsetLow;
         const uint32_t playerOffset2 = playerIndex2 << 2;
         const uint32_t aimNodeAt = aimNodeBase2 + playerOffset2;
         // type: aimNodeAt TheGame 0x198c20
@@ -1214,8 +1219,8 @@ afterHierCsAddToCsList2:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t specialMarkerCs = as<Hud>(self)->specialMarkerCs;
-        const uint32_t markerNodeBase = game3 + call.reg(s0);
-        const uint32_t markerNodeAt = markerNodeBase + call.reg(s1);
+        const uint32_t markerNodeBase = game3 + nodeTableOffset;
+        const uint32_t markerNodeAt = markerNodeBase + nodeOffsetLow;
         const uint32_t specialMarkerNode = fieldAt<&TheGame::specialMarkerNode>(markerNodeAt + 0x2fd8);
         call.leave(v0, markerNodeAt);
         call.leave(a0, specialMarkerCs);
@@ -1246,8 +1251,8 @@ afterHierCsAddToCsList3:
     {
         const uint32_t game4 = sdata->game;
         const uint32_t spectreLockOnCs = as<Hud>(self)->spectreLockOnCs;
-        const uint32_t lockOnNodeBase = game4 + call.reg(s0);
-        const uint32_t lockOnNodeAt = lockOnNodeBase + call.reg(s1);
+        const uint32_t lockOnNodeBase = game4 + nodeTableOffset;
+        const uint32_t lockOnNodeAt = lockOnNodeBase + nodeOffsetLow;
         const uint32_t spectreLockOnNode = fieldAt<&TheGame::spectreLockOnNode>(lockOnNodeAt + 0x3030);
         call.leave(v0, lockOnNodeAt);
         call.leave(a0, spectreLockOnCs);
@@ -2061,6 +2066,7 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     {
         kGetBlipColor = 0x140808, kTransform = 0x1da1e8, kCosf = 0x2138b0, kSinf = 0x213aa0, kAtan2f = 0x213ca0, kSqrtf = 0x2142d0, kDpadd = 0x217f58, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kPrint = 0x21d1c8, kTransformed = 0x14037c, kSqrtDone = 0x1403c8, kEdgeAngle = 0x140448, kWrapToDouble = 0x140474, kWrapAdded = 0x140480, kWrapAddedTwice = 0x14048c, kWrapped = 0x140494, kAngleToDouble1 = 0x1404b4, kComparedUpTo2355 = 0x1404c4, kAngleToDouble2 = 0x1404dc, kComparedOver2355 = 0x1404ec, kAngleToDouble3 = 0x1404fc, kComparedUpTo3925 = 0x14050c, kAngleToDouble4 = 0x140524, kComparedOver3925 = 0x140534, kAngleToDouble5 = 0x140544, kComparedUpTo5495 = 0x140554, kRimAngle = 0x1405a0, kRimSin = 0x1405b0, kRimCos = 0x1405bc, kColoured = 0x1406b8, kPrinted = 0x1407d0
     };
+    uint32_t shownFlags = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t type2Saved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t hudSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -2185,6 +2191,7 @@ relative:
     offsetX = bozo::fsub(ctx, f[4], f[1]);
     call.leave(a2, call.sp() + offsetof(HudAddRadarSignalFrame, radarX));
     call.leave(s3, hudSaved + 0x534);
+    shownFlags = call.reg(s3);
     {
         as<HudAddRadarSignalFrame>(call.sp())->offsetX = offsetX;
         const uint32_t positionWord4 = as<Vehicle>(call.reg(v1))->positionWord4;
@@ -2209,7 +2216,7 @@ transformed:
         const uint32_t blipCount = as<Hud>(hudSaved)->blipCount;
         product10 = bozo::fmul(ctx, radarY, radarY);
         f[0] = product10;
-        const uint32_t shownAt = call.reg(s3) + blipCount;
+        const uint32_t shownAt = shownFlags + blipCount;
         element<&Hud::blipShown>(shownAt) = 1u;
         sum2 = bozo::fadd(ctx, f[1], product10);
         f[12] = sum2;
@@ -2262,7 +2269,7 @@ transformed:
     f[12] = as<HudAddRadarSignalFrame>(call.sp())->radarX;
     if (call.reg64(s4) != 0)
         goto checkRim;
-    call.leave(v0, call.reg(s3) + call.reg(a2));
+    call.leave(v0, shownFlags + call.reg(a2));
     f[13] = as<HudAddRadarSignalFrame>(call.sp())->radarY;
     element<&Hud::blipShown>(call.reg(v0)) = 0;
     if (call.callGuest(8, kAtan2f, kEdgeAngle)) return;
@@ -2381,7 +2388,7 @@ checkRim:
     {
         {
             f[0] = 0x447a0000u;
-            hud10 = call.reg(s3) + call.reg(a2);
+            hud10 = shownFlags + call.reg(a2);
             call.leave(at, 0x447a0000);
             call.leave(v0, 1);
             call.leave(v1, hud10);
@@ -2511,7 +2518,7 @@ checkRim:
     }
     {
         const bool c = blipBlinkOn2 == 0;
-        call.leave(v1, call.reg(s3) + call.reg(a2));
+        call.leave(v1, shownFlags + call.reg(a2));
         if (c)
             goto hide;
     }
@@ -2541,7 +2548,7 @@ checkFade:
     if (call.reg64(s4) == call.reg64(v0))
     {
         {
-            const uint32_t hud8 = call.reg(s3) + blipCount14;
+            const uint32_t hud8 = shownFlags + blipCount14;
             blipShown = static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(hud8 - 0x53b)->blipShown[7]));
             const uint32_t nextCount = blipCount14 + 1;
             call.leave(v0, nextCount);
@@ -2691,6 +2698,10 @@ TMB_ROUTINE(0x13c5f0, "updateWeaponDisplay__3Hud", calls, none)
     {
         kRow = 0x13c670, kHideIcon = 0x13c980, kSeekNext = 0x13cad0, kSeekPrevious = 0x13cb30
     };
+    uint32_t nameColumn = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t onesColumn = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t selectedWeaponOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t tensColumn = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -2732,13 +2743,17 @@ TMB_ROUTINE(0x13c5f0, "updateWeaponDisplay__3Hud", calls, none)
         goto icons;
     }
     call.leave(s2, call.reg(t3) + 0x8e8);
+    onesColumn = call.reg(s2);
     call.leave(s4, call.reg(t3) + 0x8ec);
+    tensColumn = call.reg(s4);
     call.leave(s1, call.reg(t3) + 0x8e4);
+    nameColumn = call.reg(s1);
     call.move(t6, s2);
     call.move(t0, s4);
     call.move(t7, s1);
     call.leave(a0, 0);
     call.leave(s3, call.reg(t4) << 2);
+    selectedWeaponOffset = call.reg(s3);
     call.leave(s5, 0x63);
     call.leave(t1, 0xa);
     call.leave(s0, 0);
@@ -2915,7 +2930,7 @@ nextRow:
     }
     {
         const uint32_t vehicle2 = as<Hud>(call.reg(t3))->vehicle;
-        const uint32_t selectedAmmoBase = vehicle2 + call.reg(s3);
+        const uint32_t selectedAmmoBase = vehicle2 + selectedWeaponOffset;
         // type: vehicle2 Vehicle
         flags488Byte4 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle2)->flags488Byte4));
         const uint32_t weaponAmmo2 = element<&Vehicle::weaponAmmo>(selectedAmmoBase + 0x22c4);
@@ -2970,8 +2985,8 @@ nextRow:
             f[1] = blueSelected;
             alphaSelected = sdata->alphaSelected;
             f[0] = alphaSelected;
-            const uint32_t weaponRow13 = call.reg(s1) + call.reg(a3);
-            const uint32_t weaponRow3 = call.reg(s2) + call.reg(a3);
+            const uint32_t weaponRow13 = nameColumn + call.reg(a3);
+            const uint32_t weaponRow3 = onesColumn + call.reg(a3);
             // type: weaponRow3 WeaponRow 4
             // type: weaponRow13 WeaponRow 0
             const uint32_t hierswitch9 = as<WeaponRow>(weaponRow13)->name;
@@ -2999,7 +3014,7 @@ nextRow:
         if (call.reg64(t2) == 0)
             goto hideExtras;
         {
-            const uint32_t weaponRow6 = call.reg(s4) + call.reg(a3);
+            const uint32_t weaponRow6 = tensColumn + call.reg(a3);
             const uint32_t tensOffset2 = call.reg(t2) << 2;
             // type: weaponRow6 WeaponRow 8
             const uint32_t name5 = as<WeaponRow>(weaponRow6)->name;
@@ -3066,7 +3081,7 @@ hideExtrasRead:
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
     {
-        const uint32_t weaponRow7 = call.reg(v1) + call.reg(s1);
+        const uint32_t weaponRow7 = call.reg(v1) + nameColumn;
         // type: weaponRow7 WeaponRow 0
         const uint32_t hierswitch12 = as<WeaponRow>(weaponRow7)->name;
         // type: hierswitch12 hierswitch

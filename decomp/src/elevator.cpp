@@ -242,6 +242,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         kOverload = 0x129358, kOverloaded = 0x129270
     };
     constexpr uint32_t kModeOffset = 0x1b3db0;
+    uint32_t slotWordOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t slotOffsetSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t elevator = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -277,6 +278,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
             call.leave(s0, slotOffset);
             slotOffsetSaved = call.reg(s0);
             call.leave(s2, slotOffset);
+            slotWordOffset = call.reg(s2);
         }
         if (wide(carInSlot) == 0)
             call.write<uint32_t>(carSlotAt, call.arg(2));
@@ -306,7 +308,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
         // type: self Elevator
         const uint32_t statesAt = self + offsetof(Elevator, states[0]);
         // type: statesAt Elevator 0x1d0
-        stateAt = statesAt + call.reg(s2);
+        stateAt = statesAt + slotWordOffset;
         states = element<&Elevator::states>(stateAt);
         call.leave(v0, 3);
         call.leave(v1, states);
@@ -367,6 +369,14 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
     {
         kInitElevatorSound = 0x17ddb8, kAnimationGetHandle = 0x1bdc20, kMathfSetFVector = 0x1dc008, kAfterAnimationGetHandle1 = 0x128b88, kAfterAnimationGetHandle2 = 0x128b9c, kAfterAnimationGetHandle3 = 0x128bb0, kAfterAnimationGetHandle4 = 0x128bc4, kAfterMathfSetFVector1 = 0x128bd8, kAfterMathfSetFVector2 = 0x128bec, kAfterMathfSetFVector3 = 0x128c00, kAfterAnimationGetHandle5 = 0x128c24, kAfterAnimationGetHandle6 = 0x128c38, kAfterMathfSetFVector4 = 0x128c4c, kAfterAnimationGetHandle7 = 0x128c64, kAfterAnimationGetHandle8 = 0x128c78, kAfterAnimationGetHandle9 = 0x128c8c, kAfterAnimationGetHandle10 = 0x128ca0, kAfterMathfSetFVector5 = 0x128cb4, kAfterMathfSetFVector6 = 0x128cc8, kNextElevator = 0x128b18
     };
+    uint32_t liftHandleCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t secondFrame = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t firstFrame = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t carSlotCursor = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t timerCursor = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t stateCursor = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t handleB0Cursor = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t handleE0Cursor = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -439,24 +449,32 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
         as<ElevatorInitFrame>(call.sp())->elevatorsLeft = 3u;
         call.leave(at, 0x42be0000);
         call.leave(s0, liftHandleAt);
+        liftHandleCursor = call.reg(s0);
         call.leave64(s1, selfWide);
         self = call.reg(s1);
         call.leave(s2, 2);
+        secondFrame = call.reg(s2);
         call.leave(s3, 1);
+        firstFrame = call.reg(s3);
         call.leave(s4, carSlotAt);
+        carSlotCursor = call.reg(s4);
         call.leave(s5, timerAt);
+        timerCursor = call.reg(s5);
         call.leave(s6, stateAt);
+        stateCursor = call.reg(s6);
         call.leave(s7, handleB0At);
+        handleB0Cursor = call.reg(s7);
         call.leave(fp, handleE0At);
+        handleE0Cursor = call.reg(fp);
     }
 nextElevator:
     {
         const uint32_t game = sdata->game;
-        element<&Elevator::timers>(call.reg(s5)) = 0;
+        element<&Elevator::timers>(timerCursor) = 0;
         const uint32_t gameHigh = game + 0x1b0000u;
-        element<&Elevator::cars>(call.reg(s4)) = 0;
+        element<&Elevator::cars>(carSlotCursor) = 0;
         level = fieldAt<&TheGame::level>(gameHigh + 0x3db0);
-        element<&Elevator::states>(call.reg(s6)) = 0;
+        element<&Elevator::states>(stateCursor) = 0;
         call.leave(v0, gameHigh);
         call.leave(v1, level);
         call.leave(a0, 7);
@@ -472,7 +490,7 @@ nextElevator:
                 call.move(a0, s0);
                 if (wide(level) == 5ull)
                     goto level5;
-                as<AnimHandle>(call.reg(s7))->charInstance = 0;
+                as<AnimHandle>(handleB0Cursor)->charInstance = 0;
                 goto next;
             }
         }
@@ -485,16 +503,16 @@ nextElevator:
         call.move(a0, s0);
         if (call.reg64(v1) == call.reg64(v0))
             goto level5;
-        as<AnimHandle>(call.reg(s7))->charInstance = 0;
+        as<AnimHandle>(handleB0Cursor)->charInstance = 0;
         goto next;
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle1:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, call.reg(s0) + 0x30), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle2:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, call.reg(s0) + 0xc0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, liftHandleCursor + 0xc0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle3:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn(a0, call.reg(s0) + 0xf0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle4:
     call.move(a0, s1);
     f[12] = f[24];
@@ -521,7 +539,7 @@ afterMathfSetFVector3:
 level10:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle5, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle5:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6, {argIn(a0, call.reg(s0) + 0x30), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle6:
     call.move(a0, s1);
     f[12] = f[20];
@@ -530,16 +548,16 @@ lastPoint:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    as<AnimHandle>(call.reg(s7))->charInstance = 0;
+    as<AnimHandle>(handleB0Cursor)->charInstance = 0;
     goto next;
 level5:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle7, {argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle7:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle8, {argIn(a0, call.reg(s0) + 0x30), argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle8, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle8:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle9, {argIn(a0, call.reg(s0) + 0xc0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle9, {argIn(a0, liftHandleCursor + 0xc0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle9:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10, {argIn(a0, call.reg(s0) + 0xf0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle10:
     f[12] = 0xc3c17831u; // -386.939f
     f[13] = 0xc44fba1du; // -830.908f
@@ -551,20 +569,20 @@ afterMathfSetFVector5:
     f[14] = 0xc0c43127u; // -6.131f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, self + 0x10)})) return;
 afterMathfSetFVector6:
-    as<AnimHandle>(call.reg(s7))->charInstance = 0;
+    as<AnimHandle>(handleB0Cursor)->charInstance = 0;
 next:
     {
-        const uint32_t nextLiftHandle = call.reg(s0) + 0xc;
-        as<AnimHandle>(call.reg(fp))->charInstance = 0;
-        const uint32_t nextHandleB0 = call.reg(s7) + 0xc;
-        const uint32_t nextHandleE0 = call.reg(fp) + 0xc;
-        const uint32_t nextState = call.reg(s6) + 4;
+        const uint32_t nextLiftHandle = liftHandleCursor + 0xc;
+        as<AnimHandle>(handleE0Cursor)->charInstance = 0;
+        const uint32_t nextHandleB0 = handleB0Cursor + 0xc;
+        const uint32_t nextHandleE0 = handleE0Cursor + 0xc;
+        const uint32_t nextState = stateCursor + 4;
         const uint32_t clearCursor170 = as<ElevatorInitFrame>(call.sp())->clearCursor170;
-        const uint32_t nextTimer = call.reg(s5) + 4;
-        const uint32_t nextCarSlot = call.reg(s4) + 4;
-        const uint32_t nextS2 = call.reg(s2) + 2;
+        const uint32_t nextTimer = timerCursor + 4;
+        const uint32_t nextCarSlot = carSlotCursor + 4;
+        const uint32_t nextS2 = secondFrame + 2;
         as<AnimHandle>(clearCursor170)->charInstance = 0;
-        const uint32_t nextS3 = call.reg(s3) + 2;
+        const uint32_t nextS3 = firstFrame + 2;
         const uint32_t animHandle = as<ElevatorInitFrame>(call.sp())->clearCursor1a0;
         // type: animHandle AnimHandle
         as<AnimHandle>(animHandle)->charInstance = 0;
@@ -579,13 +597,21 @@ next:
         as<ElevatorInitFrame>(call.sp())->elevatorsLeft = elevatorsLeft2;
         call.leave(v0, elevatorsLeft2);
         call.leave(s0, nextLiftHandle);
+        liftHandleCursor = call.reg(s0);
         call.leave(s2, nextS2);
+        secondFrame = call.reg(s2);
         call.leave(s3, nextS3);
+        firstFrame = call.reg(s3);
         call.leave(s4, nextCarSlot);
+        carSlotCursor = call.reg(s4);
         call.leave(s5, nextTimer);
+        timerCursor = call.reg(s5);
         call.leave(s6, nextState);
+        stateCursor = call.reg(s6);
         call.leave(s7, nextHandleB0);
+        handleB0Cursor = call.reg(s7);
         call.leave(fp, nextHandleE0);
+        handleE0Cursor = call.reg(fp);
     }
     if (static_cast<int64_t>(wide(elevatorsLeft2)) >= 0)
     {
@@ -651,6 +677,8 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     {
         kElevatorSuckCar = 0x1294a0, kStartElevatorSound = 0x17ddc8, kUpdateElevatorSound = 0x17df18, kUpdateElevatorLoweringSound = 0x17e218, kPlayElevatorRisingSound = 0x17e458, kPlayElevatorFallingSound = 0x17e4e0, kPlayElevatorStoppedSound = 0x17e568, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationGetCurrentPercent = 0x1be128, kAnimationResume = 0x1be210, kAnimationIsRunning = 0x1be660, kTimerGetFieldsLastFrame = 0x1f6a50, kDpcmp = 0x218540, kFptodp = 0x219b38, kPrintf21d1c8 = 0x21d1c8, kAfterTimerGetFieldsLastFrame1 = 0x128e40, kAfterAnimationStart1 = 0x128e68, kAfterAnimationStart2 = 0x128e78, kAfterPlayElevatorRisingSound = 0x128eb8, kAfterStartElevatorSound1 = 0x128ed0, kAfterAnimationIsRunning = 0x128ef8, kAfterPlayElevatorStoppedSound = 0x128f44, kAfterAnimationGetCurrentPercent = 0x128f7c, kAfterFptodp = 0x128f84, kAfterDpcmp = 0x128f94, kAfterElevatorSuckCar1 = 0x128fa4, kAfterUpdateElevatorSound = 0x128fac, kAfterElevatorSuckCar2 = 0x128fc0, kAfterTimerGetFieldsLastFrame2 = 0x128fd0, kAfterAnimationStart3 = 0x128ff8, kAfterAnimationStart4 = 0x129008, kAfterPlayElevatorFallingSound = 0x12904c, kAfterStartElevatorSound2 = 0x129064, kAfterTimerGetFieldsLastFrame3 = 0x129074, kAfterUpdateElevatorLoweringSound = 0x1290c0, kAfterTimerGetFieldsLastFrame4 = 0x1290ec, kAfterAnimationStartReverse1 = 0x129124, kAfterAnimationStartReverse2 = 0x129134, kAfterAnimationResume1 = 0x129158, kAfterAnimationResume2 = 0x129164, kAfterReport = 0x129188, kNextElevator = 0x128df8, kNext = 0x129194, kStateCalled = 0x128e28, kStateRising = 0x128ee4, kStateTop = 0x128fc8, kStateFalling = 0x12906c, kStateOverload = 0x1290c8
     };
+    uint32_t timerSlotAt = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t elevatorOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t statesBaseSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t timersBaseSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t carsBaseSaved = call.reg(fp); // what fp holds (a resume re-enters here)
@@ -749,6 +777,7 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
             const uint64_t selfCopy = selfWide;
             self = static_cast<uint32_t>(selfCopy);
             call.leave(s2, 0x0u);
+            elevatorOffset = call.reg(s2);
             call.leave64(s3, selfCopy);
             call.leave(s4, 0);
             index = call.reg(s4);
@@ -763,7 +792,7 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     }
 nextElevator:
     {
-        const uint32_t stateAt = statesBaseSaved + call.reg(s2);
+        const uint32_t stateAt = statesBaseSaved + elevatorOffset;
         const uint32_t states = element<&Elevator::states>(stateAt);
         statesBelow7 = wide(states) < 0x7ull;
         const uint64_t indexOffset = call.reg64(s2);
@@ -799,17 +828,18 @@ stateCalled:
     }
     {
         const bool c = wide(cars) == 0;
-        call.leave(v1, timersBaseSaved + call.reg(s2));
+        call.leave(v1, timersBaseSaved + elevatorOffset);
         if (c)
             goto notCalled;
     }
-    call.leave(s1, timersBaseSaved + call.reg(s2));
+    call.leave(s1, timersBaseSaved + elevatorOffset);
+    timerSlotAt = call.reg(s1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
     {
-        const uint32_t timers = element<&Elevator::timers>(call.reg(s1));
+        const uint32_t timers = element<&Elevator::timers>(timerSlotAt);
         timers5 = timers - call.reg(v0);
-        element<&Elevator::timers>(call.reg(s1)) = timers5;
+        element<&Elevator::timers>(timerSlotAt) = timers5;
         call.leave(v1, timers5);
     }
     if (static_cast<int64_t>(wide(timers5)) > 0)
@@ -834,8 +864,8 @@ afterAnimationStart1:
 afterAnimationStart2:
     {
         const uint32_t game = sdata->game;
-        element<&Elevator::timers>(call.reg(s1)) = 0;
-        const uint32_t stateAt2 = statesBaseSaved + call.reg(s2);
+        element<&Elevator::timers>(timerSlotAt) = 0;
+        const uint32_t stateAt2 = statesBaseSaved + elevatorOffset;
         const uint32_t gameHigh = game + 0x1b0000u;
         level = fieldAt<&TheGame::level>(gameHigh + 0x3db0);
         element<&Elevator::states>(stateAt2) = 2u;
@@ -862,7 +892,7 @@ afterStartElevatorSound1:
     call.move(a0, s3);
     goto suckCar;
 notCalled:
-    call.leave(v0, statesBaseSaved + call.reg(s2));
+    call.leave(v0, statesBaseSaved + elevatorOffset);
     element<&Elevator::states>(call.reg(v0)) = 0;
     goto clearState;
 stateRising:
@@ -961,12 +991,13 @@ afterElevatorSuckCar2:
     goto checkEnd;
 stateTop:
     call.leave(s1, timersBaseSaved + call.reg(s0));
+    timerSlotAt = call.reg(s1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
 afterTimerGetFieldsLastFrame2:
     {
-        const uint32_t timers2 = element<&Elevator::timers>(call.reg(s1));
+        const uint32_t timers2 = element<&Elevator::timers>(timerSlotAt);
         timers6 = timers2 - call.reg(v0);
-        element<&Elevator::timers>(call.reg(s1)) = timers6;
+        element<&Elevator::timers>(timerSlotAt) = timers6;
         call.leave(v1, timers6);
     }
     if (static_cast<int64_t>(wide(timers6)) > 0)
@@ -991,9 +1022,9 @@ afterAnimationStart3:
 afterAnimationStart4:
     {
         const uint32_t game2 = sdata->game;
-        element<&Elevator::timers>(call.reg(s1)) = 0x78u;
+        element<&Elevator::timers>(timerSlotAt) = 0x78u;
         const uint32_t gameHigh4 = game2 + 0x1b0000u;
-        const uint32_t stateAt4 = statesBaseSaved + call.reg(s2);
+        const uint32_t stateAt4 = statesBaseSaved + elevatorOffset;
         level4 = fieldAt<&TheGame::level>(gameHigh4 + 0x3db0);
         element<&Elevator::states>(stateAt4) = 4u;
         call.leave(v0, 4);
@@ -1035,7 +1066,7 @@ afterTimerGetFieldsLastFrame3:
     }
     if (static_cast<int64_t>(wide(timers7)) <= 0)
     {
-        call.leave(v0, statesBaseSaved + call.reg(s2));
+        call.leave(v0, statesBaseSaved + elevatorOffset);
         element<&Elevator::timers>(timerAt2) = 0;
         element<&Elevator::states>(call.reg(v0)) = 0;
     }
@@ -1069,7 +1100,7 @@ stateOverload:
     }
     {
         const bool c = wide(cars2) == 0;
-        call.leave(v1, timersBaseSaved + call.reg(s2));
+        call.leave(v1, timersBaseSaved + elevatorOffset);
         if (!c)
         {
             call.leave(v0, 0x3c);
@@ -1077,13 +1108,14 @@ stateOverload:
             goto next;
         }
     }
-    call.leave(s1, timersBaseSaved + call.reg(s2));
+    call.leave(s1, timersBaseSaved + elevatorOffset);
+    timerSlotAt = call.reg(s1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame4)) return;
 afterTimerGetFieldsLastFrame4:
     {
-        const uint32_t timers4 = element<&Elevator::timers>(call.reg(s1));
+        const uint32_t timers4 = element<&Elevator::timers>(timerSlotAt);
         timers8 = timers4 - call.reg(v0);
-        element<&Elevator::timers>(call.reg(s1)) = timers8;
+        element<&Elevator::timers>(timerSlotAt) = timers8;
         call.leave(v1, timers8);
     }
     if (static_cast<int64_t>(wide(timers8)) > 0)
@@ -1109,7 +1141,7 @@ afterTimerGetFieldsLastFrame4:
             if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse2, {argIn(a0, handle3), argIn(a1, 0)})) return;
         }
     afterAnimationStartReverse2:
-        call.leave(a0, statesBaseSaved + call.reg(s2));
+        call.leave(a0, statesBaseSaved + elevatorOffset);
     }
     else
     {
@@ -1132,11 +1164,11 @@ afterTimerGetFieldsLastFrame4:
             if (call.callGuest(8, kAnimationResume, kAfterAnimationResume2, {argIn(a0, handle4)})) return;
         }
     afterAnimationResume2:
-        call.leave(a0, statesBaseSaved + call.reg(s2));
+        call.leave(a0, statesBaseSaved + elevatorOffset);
     }
     {
         call.write<uint32_t>(call.reg(a0), 4u);
-        element<&Elevator::timers>(call.reg(s1)) = 0x78u;
+        element<&Elevator::timers>(timerSlotAt) = 0x78u;
         call.leave(v0, 4);
         call.leave(v1, 0x78);
     }
@@ -1147,8 +1179,8 @@ free:
         if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e5060u)})) return;
     }
 afterReport:
-    call.leave(v1, statesBaseSaved + call.reg(s2));
-    element<&Elevator::timers>(call.reg(s1)) = 0;
+    call.leave(v1, statesBaseSaved + elevatorOffset);
+    element<&Elevator::timers>(timerSlotAt) = 0;
 clearState:
     call.write<uint32_t>(call.reg(v1), 0);
 next:
@@ -1157,6 +1189,7 @@ next:
 checkEnd:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
     call.leave(s2, index << 2);
+    elevatorOffset = call.reg(s2);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextElevator)) return;
@@ -1182,6 +1215,7 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
     {
         kAnimationPause = 0x1be190, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning1 = 0x1293a8, kAfterAnimationPause1 = 0x1293e8, kAfterAnimationIsRunning2 = 0x129400, kAfterAnimationPause2 = 0x129440, kAfterAnimationPause3 = 0x12944c
     };
+    uint32_t handleOffset = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t statesBaseSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t indexOffsetSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1228,8 +1262,9 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
     if (wide(states) == 5ull)
         goto done;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    handleOffset = call.reg(s0);
     {
-        const uint32_t liftOffset = call.reg(s0) + 0x50;
+        const uint32_t liftOffset = handleOffset + 0x50;
         const uint32_t animHandle2 = self + liftOffset;
         call.leave(v1, liftOffset);
         call.leave(a0, animHandle2);
@@ -1239,7 +1274,7 @@ TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
 afterAnimationIsRunning1:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(s0) + self);
+        call.leave(v0, handleOffset + self);
         if (c)
             goto checkDrop;
     }
@@ -1261,11 +1296,11 @@ afterAnimationIsRunning1:
         if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1, {argIn64(a0, handle), argIn(a1, indexWord2)})) return;
     }
 afterAnimationPause1:
-    call.leave(a0, call.reg(s0) + 0x110);
+    call.leave(a0, handleOffset + 0x110);
     goto pauseSecond;
 checkDrop:
     {
-        const uint32_t handle80Offset = call.reg(s0) + 0x80;
+        const uint32_t handle80Offset = handleOffset + 0x80;
         const uint32_t animHandle3 = self + handle80Offset;
         call.leave(v0, handle80Offset);
         call.leave(a0, animHandle3);
@@ -1275,7 +1310,7 @@ checkDrop:
 afterAnimationIsRunning2:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(s0) + self);
+        call.leave(v0, handleOffset + self);
         if (c)
             goto noLift;
     }
@@ -1297,7 +1332,7 @@ afterAnimationIsRunning2:
         if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2, {argIn64(a0, handle2), argIn(a1, indexWord4)})) return;
     }
 afterAnimationPause2:
-    call.leave(a0, call.reg(s0) + 0x140);
+    call.leave(a0, handleOffset + 0x140);
 pauseSecond:
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause3, {argIn(a0, self + call.reg(a0))})) return;
 afterAnimationPause3:
@@ -1305,7 +1340,7 @@ afterAnimationPause3:
     goto overloaded;
 noLift:
     {
-        const uint32_t animHandle = self + call.reg(s0);
+        const uint32_t animHandle = self + handleOffset;
         as<AnimHandle>(animHandle + 0xb0)->charInstance = 0;
         as<AnimHandle>(animHandle + 0xe0)->charInstance = 0;
         as<AnimHandle>(animHandle + 0x170)->charInstance = 0;

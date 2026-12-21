@@ -35,6 +35,9 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     {
         kMathfAddVector = 0x1daef0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleElectricArc = 0x1e74c0, kRand21d228 = 0x21d228, kAfterRand1 = 0x1200f8, kAfterParticleElectricArc1 = 0x120130, kAfterMathfRandf1 = 0x120168, kAfterMathfRandf2 = 0x120178, kAfterMathfRandf3 = 0x120188, kAfterMathfRand = 0x120198, kAfterMathfAddVector = 0x1201b8, kAfterRand2 = 0x1201c0, kAfterParticleElectricArc2 = 0x1201f8, kNextArc = 0x1200d8
     };
+    uint32_t pointIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t fromPointCursor = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t conductorBase = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -82,25 +85,29 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             f[20] = 0;
             call.leave64(v0, 3ull);
             call.leave(s1, 0);
+            pointIndex = call.reg(s1);
             call.leave(s2, sym::conductorPos.address);
+            fromPointCursor = call.reg(s2);
             call.leave(s3, sym::conductorPos.address);
+            conductorBase = call.reg(s3);
             call.leave(s4, 4);
         }
         while (true)
         {
     nextArc:
-            call.leave(s0, call.reg(s1) + 1);
+            call.leave(s0, pointIndex + 1);
             call.leave64(v1, call.reg64(s1) ^ 0xbull);
             if (call.reg64(v0) == 0)
                 call.leave64(s0, 0);
             if (call.reg64(v1) == 0)
                 call.leave64(s0, call.reg64(s4));
             {
-                const uint32_t pointIndexNext = call.reg(s1) + 1;
+                const uint32_t pointIndexNext = pointIndex + 1;
                 const uint32_t pointOffset = call.reg(s0) << 4;
-                const uint32_t nextPointAt = pointOffset + call.reg(s3);
+                const uint32_t nextPointAt = pointOffset + conductorBase;
                 call.leave(s0, nextPointAt);
                 call.leave(s1, pointIndexNext);
+                pointIndex = call.reg(s1);
             }
             if (call.callGuest(8, kRand21d228, kAfterRand1)) return;
         afterRand1:
@@ -113,7 +120,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
                 const uint64_t seed = call.reg64(v0);
                 f[12] = f[20];
                 f[14] = f[20];
-                const uint32_t arcFromNext = call.reg(s2) + 0x10;
+                const uint32_t arcFromNext = fromPointCursor + 0x10;
                 call.leave(at, 0x41200000);
                 call.leave64(a0, from2);
                 call.leave64(a1, arcTo);
@@ -123,6 +130,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
                 call.leave64(t1, seed);
                 call.leave(t2, 1);
                 call.leave(s2, arcFromNext);
+                fromPointCursor = call.reg(s2);
             }
             if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
         afterParticleElectricArc1:

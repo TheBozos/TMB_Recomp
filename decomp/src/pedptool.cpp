@@ -62,6 +62,8 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     {
         kFileReadf = 0x1c21d0, kMathfSetFVector = 0x1dc008, kMemcpy = 0x21d008, kPrintf = 0x21d1c8, kStrcpy = 0x21dcd0, kNamed = 0x153a78, kRead = 0x153a84, kMissingVec1 = 0x153ac4, kMissingVec2 = 0x153adc, kMissingReported = 0x153af4, kConversionReported = 0x153b38, kWrongVec1 = 0x153b6c, kWrongVec2 = 0x153b84, kWrongReported = 0x153ba8, kGroupsTrimmed = 0x153be4, kPointsTrimmed = 0x153c2c, kSpawnTrimmed = 0x153c5c, kPointsCopied = 0x153cc8, kOldSpawnCopied = 0x153d04, kSpawnCopied = 0x153d44, kClearMissing = 0x153aa8, kClearWrong = 0x153b50, kOldSpawnLoop = 0x153cf0, kGroupLoop = 0x153c08, kCheckVersion = 0x153afc, kWrongVersion = 0x153b40, kGroups = 0x153bb0, kGroupCount = 0x153bec, kSpawnCount = 0x153c34, kCopyGroup = 0x153c64, kSpawnCopy = 0x153d20, kNoSpawn = 0x153d4c, kNextGroup = 0x153d54, kDone = 0x153d5c, kEpilogue = 0x153d60
     };
+    uint32_t spawnMsgPage = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t pointsMsgPage = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t pedWorldManager = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t pedPointFileGroup = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t copyTarget = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -291,7 +293,9 @@ groupCount:
     if (call.reg64(groupsLeft) == 0)
         goto done;
     call.leave(s7, 0x4e0000);
+    pointsMsgPage = call.reg(s7);
     call.leave(s6, 0x4e0000);
+    spawnMsgPage = call.reg(s6);
     call.leave(v1, as<PedPointFileGroup>(pedPointFileGroup)->pointCount);
 groupLoop:
     {
@@ -305,7 +309,7 @@ groupLoop:
     }
     if (wide(below49) == 0)
     {
-        if (call.callGuest(8, kPrintf, kPointsTrimmed, {argIn64(a1, call.reg64(v1) & 0xffull), argIn(a0, call.reg(s7) + 0x7548), argIn(a2, 0x30)})) return;
+        if (call.callGuest(8, kPrintf, kPointsTrimmed, {argIn64(a1, call.reg64(v1) & 0xffull), argIn(a0, pointsMsgPage + 0x7548), argIn(a2, 0x30)})) return;
     pointsTrimmed:
         // type: s1 TheGame 0x19e2e0
         fieldAt<&PedAttractGroup::pointCount>(pedWorldManager) = 0x30u;
@@ -323,7 +327,7 @@ spawnCount:
     }
     if (wide(spawnCount2Below19) == 0)
     {
-        if (call.callGuest(8, kPrintf, kSpawnTrimmed, {argIn64(a1, wide(spawnCount2) & 0xffull), argIn(a0, call.reg(s6) + 0x7580), argIn(a2, 0x12)})) return;
+        if (call.callGuest(8, kPrintf, kSpawnTrimmed, {argIn64(a1, wide(spawnCount2) & 0xffull), argIn(a0, spawnMsgPage + 0x7580), argIn(a2, 0x12)})) return;
     spawnTrimmed:
         call.leave(v1, 0x12);
         // type: s1 TheGame 0x19e2e0

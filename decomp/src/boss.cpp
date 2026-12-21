@@ -136,6 +136,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     {
         kManhatDist = 0x1dbb28, kFirstMeasured = 0x1119b4, kNextPoint = 0x1119c0, kMeasured = 0x1119d0
     };
+    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -165,6 +166,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
                 call.leave64(s0, s0Value);
                 call.leave(s1, s1Value);
                 call.leave(s2, 1);
+                index = call.reg(s2);
             }
         }
         position();
@@ -192,11 +194,12 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         if (bozo::fcond(ctx))
         {
             // type: s0 FinalBoss
-            as<FinalBoss>(self)->waypoint = call.reg(s2);
+            as<FinalBoss>(self)->waypoint = index;
             f[20] = f[0];
         }
-        call.leave(s2, call.reg(s2) + 1);
-        const bool more = static_cast<int32_t>(call.reg(s2)) < 8;
+        call.leave(s2, index + 1);
+        index = call.reg(s2);
+        const bool more = static_cast<int32_t>(index) < 8;
         call.leave(v0, more);
         call.leave(s1, call.reg(s1) + 0x30);
         if (!more)

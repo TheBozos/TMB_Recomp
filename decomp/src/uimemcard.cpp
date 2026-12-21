@@ -1327,6 +1327,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
     constexpr uint32_t kNone = 0x15, kLevel = 0x2354; // shell + 0x18000 + kLevel
     constexpr uint32_t kTitle = 0x4f1688;               // "CHOOSE A LEVEL"
     constexpr uint32_t kFrame = 0x70;
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t names = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t uiMemCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1358,6 +1359,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
                 call.leave(a2, a2Value);
                 call.leave64(s0, s0Value);
                 call.leave(s1, 0x18000);
+                index = call.reg(s1);
             }
         }
         if (wide(firstNext) == kNone || (call.move(a0, s0), wide(secondNext) == kNone))
@@ -1379,7 +1381,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
         call.leave(v0, 0x420000);
         if (one)
         {
-            const uint32_t level = sdata->shell + call.reg(s1);
+            const uint32_t level = sdata->shell + index;
             // type: level ShellInfo 0x18000
             call.leave(v1, level);
             call.leave(v0, 1);
@@ -1388,6 +1390,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
             goto done;
         }
         call.leave(s1, 0);
+        index = call.reg(s1);
         call.leave(s4, sym::Shell_m_levelScreenName);
         names = call.reg(s4);
         call.leave(s3, 0x4f0000);
@@ -1429,7 +1432,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
             call.leave(a0, 0);
             textY = std::bit_cast<int32_t>(as<UiMemCard>(self)->textY);
             call.leave(a2, textY);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, lineHeight, call.reg(s1)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, lineHeight, index));
             if (call.callGuest(8, memo_kFontSetCursor, kCursor, {argIn(a1, static_cast<uint32_t>(std::bit_cast<int32_t>(as<UiMemCard>(self)->textX)) << 4), argIn(a2, (textY + call.reg(v0)) << 4)}))
                 return;
             [[fallthrough]];
@@ -1458,7 +1461,8 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
                 return;
             [[fallthrough]];
         case 3:
-            call.leave(s1, call.reg(s1) + 1);
+            call.leave(s1, index + 1);
+            index = call.reg(s1);
             break;
         case 4:
         name:
@@ -1466,7 +1470,8 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
                 return;
             [[fallthrough]];
         case 5:
-            call.leave(s1, call.reg(s1) + 1);
+            call.leave(s1, index + 1);
+            index = call.reg(s1);
             break;
         }
         step = 0;
@@ -1541,6 +1546,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
     };
     constexpr uint32_t kSelectPrompt = 0x4f17a8; // "X BUTTON - SELECT"
     constexpr uint32_t kFrame = 0x50;
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t uiMemCard = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     int step = 0; // 0 the size, 1 the cursor, 2 the line, 3 after it
@@ -1581,6 +1587,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
                 call.leave(t2, 0x480000);
                 call.leave64(s0, s0Value);
                 call.leave(s1, 0);
+                index = call.reg(s1);
                 call.leave(s3, a2Value);
             }
         }
@@ -1642,7 +1649,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
             call.leave(a0, 0);
             textY = std::bit_cast<int32_t>(as<UiMemCard>(self)->textY);
             call.leave(a2, textY);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, lineHeight, call.reg(s1)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, lineHeight, index));
             if (call.callGuest(8, memo_kFontSetCursor, kCursor, {argIn(a1, static_cast<uint32_t>(std::bit_cast<int32_t>(as<UiMemCard>(self)->textX)) << 4), argIn(a2, (textY + call.reg(v0)) << 4)}))
                 return;
         }
@@ -1657,7 +1664,8 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
                 return;
         }
         step = 0;
-        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s1, index + 1);
+        index = call.reg(s1);
         call.leave(s3, call.reg(s3) + 4);
         const bool more = static_cast<int64_t>(call.reg64(s1)) < 4;
         call.leave(v0, more);
@@ -6735,6 +6743,7 @@ TMB_ROUTINE(0x1a1318, "checkSizeOnAllCards__9UiMemCard", calls, none)
     {
         kDoesGlobalDataExist = 0x18bef8, kTextSize = 0x19f118, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kInputUpdate = 0x1d7208, kInputGetPlayerPad = 0x1d8658, kInputIsMtapConnected = 0x1d86b8, kInputGetPadPort = 0x1d91c0, kInputGetPadSlot = 0x1d91d8, kGetCardInfo = 0x1dcfe0, kSetSlot = 0x1de350, kSprintf = 0x21d6f0, kMtapChecked = 0x1a1368, kInputUpdated = 0x1a1384, kSlot2Set = 0x1a13b8, kScanPad = 0x1a13c8, kScanPort = 0x1a13dc, kScanSlot = 0x1a13e8, kSlotSet = 0x1a13f8, kInfoRead = 0x1a1414, kRoomRead = 0x1a1428, kGlobalChecked = 0x1a1460, kGlobalSlot2Named = 0x1a1480, kGlobalMtapNamed = 0x1a14a4, kGlobalSlotNamed = 0x1a14bc, kRoomPort = 0x1a1564, kRoomSlot = 0x1a1570, kRoomSlotSet = 0x1a1580, kRoomSlot2Named = 0x1a1598, kRoomMtapNamed = 0x1a15b4, kRoomSlotNamed = 0x1a15cc, kPromptMtap = 0x1a15e4, kSpaceEndSized = 0x1a1640, kSpaceLineSized = 0x1a1658, kSpaceCursor = 0x1a1680, kSpacePrinted = 0x1a1690, kNoCardTitleSized = 0x1a16d0, kNoCardLineSized = 0x1a16e8, kNoCardCursor = 0x1a1710, kNoCardPrinted = 0x1a1720, kInfo = 0x1a1408, kPort = 0x1a13a0, kSpaceLine = 0x1a1628, kNoCardLine = 0x1a16b8
     };
+    uint32_t index = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t linePointer = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -6838,6 +6847,7 @@ mtapChecked:
     if (wide(cardsScanned) != 0)
         goto prompt;
     call.leave(s3, 0);
+    index = call.reg(s3);
     if (call.callGuest(8, kInputUpdate, kInputUpdated)) return;
 inputUpdated:
     call.leave(v0, 1);
@@ -6955,7 +6965,7 @@ notSlot2:
     }
     {
         const uint32_t buffer2 = self + 0x148;
-        const uint32_t a2Value = call.reg(s3) + 0xa;
+        const uint32_t a2Value = index + 0xa;
         call.leave(v0, 0x4f0000);
         if (call.callGuest(8, kSprintf, kGlobalMtapNamed, {argIn(a0, buffer2), argIn(a1, 0x4f12c8u), argIn(a2, a2Value)})) return;
     }
@@ -6963,7 +6973,7 @@ globalMtapNamed:
     call.leave(v0, 1);
     goto done;
 noMtap:
-    if (call.callGuest(8, kSprintf, kGlobalSlotNamed, {argIn(a0, self + 0x148), argIn(a1, call.reg(v0) + 0x12e0), argIn(a2, call.reg(s3) + 1)})) return;
+    if (call.callGuest(8, kSprintf, kGlobalSlotNamed, {argIn(a0, self + 0x148), argIn(a1, call.reg(v0) + 0x12e0), argIn(a2, index + 1)})) return;
 globalSlotNamed:
     call.leave(v0, 1);
     goto done;
@@ -6983,7 +6993,8 @@ noGlobal:
     {
         if (call.reg64(s6) != call.reg64(fp))
         {
-            call.leave(s3, call.reg(s3) + 1);
+            call.leave(s3, index + 1);
+            index = call.reg(s3);
             goto portDone;
         }
         {
@@ -6997,11 +7008,12 @@ noGlobal:
     {
         if (call.reg64(v0) == call.reg64(fp))
         {
-            sdata->firstFullCard_987 = call.reg(s3);
+            sdata->firstFullCard_987 = index;
         }
     }
 nextPort:
-    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s3, index + 1);
+    index = call.reg(s3);
 portDone:
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s7)));
     {
@@ -7049,6 +7061,7 @@ checkRoom:
             call.leave64(a0, pad);
             call.leave(s0, s0Value2);
             call.leave(s3, 4);
+            index = call.reg(s3);
         }
         if (call.callGuest(8, kInputGetPadPort, kRoomPort)) return;
     roomPort:

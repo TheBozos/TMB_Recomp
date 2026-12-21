@@ -2073,6 +2073,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     {
         kIsIntersectionClear = 0x12cb70, kGetHalfLaneWidth = 0x12cd30, kMathfDotProduct = 0x1da710, kMathfSubVector = 0x1daf28, kHalfLane1 = 0x12c998, kHalfLane2 = 0x12c9a8, kOffset = 0x12ca54, kAcross = 0x12ca68, kFacing = 0x12caa0, kChecked = 0x12cb1c, kCar = 0x12ca18, kLink = 0x12c9d0
     };
+    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fodderDriver2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2113,6 +2114,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
         call.leave64(s1, fodderDriver2);
         fodderDriver2Saved = call.reg(s1);
         call.leave(s2, 0);
+        index = call.reg(s2);
         call.leave64(s3, right);
     }
     if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane1)) return;
@@ -2141,7 +2143,7 @@ halfLane2:
     }
     if (static_cast<int64_t>(linkCount) <= 0)
         goto intersection;
-    call.leave(v1, call.reg(s2) << 1);
+    call.leave(v1, index << 1);
 link:
     // type: t0 AttractPoint
     {
@@ -2176,7 +2178,8 @@ link:
     // type: s0 Vehicle
     if (wide(occupants) == 0)
     {
-        call.leave(s2, call.reg(s2) + 1);
+        call.leave(s2, index + 1);
+        index = call.reg(s2);
         goto linkCounted;
     }
     {
@@ -2294,13 +2297,14 @@ nextCar:
     call.move(t0, a3);
     // type: t0 AttractPoint
 nextLink:
-    call.leave(s2, call.reg(s2) + 1);
+    call.leave(s2, index + 1);
+    index = call.reg(s2);
 linkCounted:
     // type: t0 AttractPoint
     {
         const uint64_t linkCount2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(t0))->linkCount)));
         v0Value2 = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(linkCount2);
-        const uint32_t v1Value2 = call.reg(s2) << 1;
+        const uint32_t v1Value2 = index << 1;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value2);
     }

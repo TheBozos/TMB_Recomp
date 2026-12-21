@@ -723,6 +723,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     {
         kPlayBlimpExplosion = 0x1859c8, kSetCarOnFire = 0x1b0560, kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kRand21d228 = 0x21d228, kAfterHdHatTest = 0x10ee5c, kAfterSmoothEasyIn = 0x10ee8c, kAfterMathfRotMatrixRPH = 0x10eecc, kAfterTransform1 = 0x10eee0, kAfterMathfAddVector1 = 0x10eef4, kAfterMathfRand = 0x10ef18, kAfterRand = 0x10ef28, kAfterMathfRandf1 = 0x10ef70, kAfterMathfRandf2 = 0x10ef88, kAfterTransform2 = 0x10efa0, kAfterMathfAddVector2 = 0x10efb4, kAfterMathfRandf3 = 0x10efcc, kAfterParticleCreateFx1 = 0x10efe4, kAfterPlayBlimpExplosion = 0x10effc, kAfterMathfManhatDist2D1 = 0x10f040, kAfterSetCarOnFire1 = 0x10f058, kAfterMathfManhatDist2D2 = 0x10f0a8, kAfterSetCarOnFire2 = 0x10f0c0, kAfterParticleCreateFx2 = 0x10f0fc, kAfterParticleKillFx = 0x10f104, kAfterMathfSetFVector1 = 0x10f12c, kAfterMathfSetFVector2 = 0x10f144, kAfterMathfSetFVector3 = 0x10f15c, kAfterMathfCopyVector = 0x10f16c, kNextCar = 0x10f020, kNextCar2 = 0x10f088
     };
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t blimpSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -843,6 +844,7 @@ afterHdHatTest:
             call.leave(s0, sym::tmpVec_801.address);
             fVector = call.reg(s0);
             call.leave(s1, 0x500000);
+            index = call.reg(s1);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:
@@ -890,17 +892,17 @@ afterHdHatTest:
             {
                 call.leave(at, 0x42a00000); // 80.0f
                 f[0] = 0x42a00000u;
-                call.write<uint32_t>(call.reg(s1) - 0x3e00, 0x42a00000u);
+                call.write<uint32_t>(index - 0x3e00, 0x42a00000u);
             }
             else
             {
                 f[0] = 0xc2a00000u;
-                call.write<uint32_t>(call.reg(s1) - 0x3e00, 0xc2a00000u);
+                call.write<uint32_t>(index - 0x3e00, 0xc2a00000u);
             }
             {
                 f[12] = 0xc3480000u;
                 f[13] = 0x43480000u;
-                const uint32_t s0Value3 = call.reg(s1) - 0x3e00;
+                const uint32_t s0Value3 = index - 0x3e00;
                 call.leave(at, 0x43480000);
                 call.leave(s0, s0Value3);
                 fVector = call.reg(s0);
@@ -959,6 +961,7 @@ afterHdHatTest:
             aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value4 + 0x3dc0);
             call.leave(v0, v0Value4);
             call.leave(s1, 0);
+            index = call.reg(s1);
             call.leave(s3, aiCarCount);
         }
         if (static_cast<int64_t>(wide(aiCarCount)) > 0)
@@ -974,7 +977,7 @@ afterHdHatTest:
                 {
                     const uint32_t v0Value5 = call.reg(v1) + call.reg(s4);
                     const uint32_t cs7 = as<Blimp>(blimpSaved)->cs;
-                    const uint32_t v1Value = call.reg(s1) << 2;
+                    const uint32_t v1Value = index << 2;
                     const uint32_t v0Value6 = v0Value5 + v1Value;
                     const uint32_t cs7Plus16 = cs7 + 0x10;
                     // type: v0Value6 TheGame 0x1b0000
@@ -992,13 +995,15 @@ afterHdHatTest:
                 bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
                 if (!bozo::fcond(ctx))
                 {
-                    call.leave(s1, call.reg(s1) + 1);
+                    call.leave(s1, index + 1);
+                    index = call.reg(s1);
                 }
                 else
                 {
                     if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire1, {argIn64(a0, call.reg64(s0))})) return;
                 afterSetCarOnFire1:
-                    call.leave(s1, call.reg(s1) + 1);
+                    call.leave(s1, index + 1);
+                    index = call.reg(s1);
                 }
                 call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
                 call.leave(v1, sdata->game);
@@ -1013,6 +1018,7 @@ afterHdHatTest:
             playerCount = fieldAt<&TheGame::playerCount>(v0Value7 + 0x3db8);
             call.leave(v0, v0Value7);
             call.leave(s1, 0);
+            index = call.reg(s1);
             call.leave(s3, playerCount);
         }
         if (static_cast<int64_t>(wide(playerCount)) <= 0)
@@ -1028,7 +1034,7 @@ afterHdHatTest:
             {
                 const uint32_t v0Value8 = call.reg(v1) + call.reg(s4);
                 const uint32_t cs8 = as<Blimp>(blimpSaved)->cs;
-                const uint32_t v1Value2 = call.reg(s1) << 2;
+                const uint32_t v1Value2 = index << 2;
                 const uint32_t v0Value9 = v0Value8 + v1Value2;
                 const uint32_t cs8Plus16 = cs8 + 0x10;
                 // type: v0Value9 TheGame 0x1b0000
@@ -1046,13 +1052,15 @@ afterHdHatTest:
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
             if (!bozo::fcond(ctx))
             {
-                call.leave(s1, call.reg(s1) + 1);
+                call.leave(s1, index + 1);
+                index = call.reg(s1);
             }
             else
             {
                 if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire2, {argIn64(a0, call.reg64(s0))})) return;
             afterSetCarOnFire2:
-                call.leave(s1, call.reg(s1) + 1);
+                call.leave(s1, index + 1);
+                index = call.reg(s1);
             }
             call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
             call.leave(v1, sdata->game);

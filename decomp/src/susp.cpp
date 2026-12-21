@@ -1535,6 +1535,7 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
     {
         kTankCarUpdateTrack = 0x188ca8, kBoundFAngle = 0x1bffc8, kMathfCopyMatrixNoTrans = 0x1db048, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSteerEased1 = 0x1881fc, kSteerEased2 = 0x188234, kSteerEased3 = 0x188278, kSteerEased4 = 0x1882a8, kSteerEased5 = 0x18832c, kSteerEased6 = 0x18836c, kSteerEased7 = 0x188398, kSpinEased = 0x1883b4, kTrackUpdated = 0x1883d0, kTurnBounded = 0x1884dc, kTireSteerEased = 0x188564, kTireMatrix = 0x188578, kCopiedTo1ec0 = 0x188598, kCopiedTo1ec4 = 0x1885c0, kAxleEased = 0x188670, kAxleAngles = 0x188688, kAxleMatrix = 0x188698, kBodyMatrix = 0x1886ec, kTire = 0x1883f8
     };
+    uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t vehicle2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1788,6 +1789,7 @@ spinEased:
     call.leave(v1, vehicleKind);
     call.leave(v0, 0x180);
     call.leave(s4, 0);
+    index = call.reg(s4);
     if (wide(vehicleKind) == 0x180ull)
     {
         if (call.callGuest(8, kTankCarUpdateTrack, kTrackUpdated, {argIn64(a0, call.reg64(s1))})) return;
@@ -1803,7 +1805,7 @@ spinEased:
     call.leave(s6, 0x140);
     call.leave(v0, 0xf0);
 tire:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index, call.reg(v0)));
     {
         const uint32_t v0Value = call.reg(v0) + 0x1a90;
         const uint32_t vehicle2 = vehicleSaved + v0Value;
@@ -1998,14 +2000,16 @@ L1885a0:
 copiedTo1ec4:
     if (call.reg64(s4) != 0)
     {
-        call.leave(s4, call.reg(s4) + 1);
+        call.leave(s4, index + 1);
+        index = call.reg(s4);
         goto L1886f0;
     }
     turretNode_1ec83 = as<Vehicle>(vehicleSaved)->turretNode_1ec8;
     call.leave(v0, turretNode_1ec83);
     if (wide(turretNode_1ec83) == 0)
     {
-        call.leave(s4, call.reg(s4) + 1);
+        call.leave(s4, index + 1);
+        index = call.reg(s4);
         goto L1886f0;
     }
     steerRatio4 = as<Vehicle>(vehicleSaved)->steerRatio;
@@ -2080,12 +2084,14 @@ axleAngles:
         if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kAxleMatrix, {argIn(a0, angles), argIn64(a1, angles3)})) return;
     }
 axleMatrix:
-    call.leave(s4, call.reg(s4) + 1);
+    call.leave(s4, index + 1);
+    index = call.reg(s4);
     goto L1886f0;
 L1886a0:
     if (call.reg64(s4) != 0)
     {
-        call.leave(s4, call.reg(s4) + 1);
+        call.leave(s4, index + 1);
+        index = call.reg(s4);
     }
     else
     {
@@ -2093,7 +2099,8 @@ L1886a0:
         call.leave(v0, vehicleKind3);
         if (wide(vehicleKind3) != call.reg64(s6))
         {
-            call.leave(s4, call.reg(s4) + 1);
+            call.leave(s4, index + 1);
+            index = call.reg(s4);
             goto L1886f0;
         }
         {
@@ -2117,7 +2124,8 @@ L1886a0:
             if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kBodyMatrix, {argIn(a0, angles2), argIn64(a1, angles4)})) return;
         }
     bodyMatrix:
-        call.leave(s4, call.reg(s4) + 1);
+        call.leave(s4, index + 1);
+        index = call.reg(s4);
     }
 L1886f0:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);

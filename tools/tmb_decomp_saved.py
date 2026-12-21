@@ -264,6 +264,22 @@ def process(path, stats):
                     if REGNO[src] == 4 and own and k_ == own:
                         cands.append('self')
                     cands.append(camel(k_.lstrip('_')))
+            # a counter or cursor: every write a constant or the register itself plus/minus a constant
+            if many:
+                steps = set()
+                okc = True
+                for w_ in ws:
+                    we = WRITE.search(code[w_])[2].strip()
+                    if re.fullmatch(r'(?:0x[0-9a-fA-F]+|\d+)u?(?:ll)?', we):
+                        continue
+                    sm = re.fullmatch(r'call\.reg(?:64)?\((?:%s)\) ([+-]) (0x[0-9a-fA-F]+|\d+)u?(?:ll)?' % toks, we)
+                    if not sm:
+                        okc = False
+                        break
+                    steps.add((sm[1], int(sm[2], 0)))
+                if okc and len(steps) == 1:
+                    sign, step = next(iter(steps))
+                    cands.append(('index' if step == 1 else 'cursor') if sign == '+' else 'remaining')
             # the record it is read as: `as<Vehicle>(call.reg(s1))` everywhere -> vehicle
             kinds = set()
             for k in range(o + 1, b):

@@ -262,6 +262,7 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     {
         kSetDMAscTag = 0x1c15d8, kSetGIFtag = 0x1c1630, kSetBITBLTBUF = 0x1c16b8, kSetTRXPOS = 0x1c16e8, kSetTRXREG = 0x1c1718, kSetTRXDIR = 0x1c1748, kAfterSetDMAscTag1 = 0x1c1428, kAfterSetGIFtag1 = 0x1c144c, kAfterSetBITBLTBUF = 0x1c1460, kAfterSetTRXREG = 0x1c1470, kAfterSetDMAscTag2 = 0x1c14b0, kAfterSetGIFtag2 = 0x1c14d4, kAfterSetTRXPOS = 0x1c14e8, kAfterSetTRXDIR = 0x1c14f8, kAfterSetGIFtag3 = 0x1c151c, kAfterSetDMAscTag3 = 0x1c1548, kAfterSetDMAscTag4 = 0x1c1590, kNextBlock = 0x1c1498, kNextRow = 0x1c1480
     };
+    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -329,6 +330,7 @@ afterSetTRXREG:
         goto finish;
 nextRow:
     call.leave(s0, 0);
+    index = call.reg(s0);
     if (static_cast<int64_t>(call.reg64(s4)) > 0)
     {
         call.leave(s2, call.reg(a2) + 1);
@@ -341,9 +343,10 @@ nextRow:
         afterSetDMAscTag2:
             if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag2, {argIn64(a0, call.reg64(v0)), argIn(a1, 0xe), argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0), argIn(t3, 2)})) return;
         afterSetGIFtag2:
-            if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS, {argIn(a3, call.reg(s0) << 4), argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn64(a2, call.reg64(s3))})) return;
+            if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS, {argIn(a3, index << 4), argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn64(a2, call.reg64(s3))})) return;
         afterSetTRXPOS:
-            call.leave(s0, call.reg(s0) + 1);
+            call.leave(s0, index + 1);
+            index = call.reg(s0);
             if (call.callGuest(8, kSetTRXDIR, kAfterSetTRXDIR, {argIn64(a0, call.reg64(v0)), argIn(a1, 0)})) return;
         afterSetTRXDIR:
             if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3, {argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn(a2, 0), argIn(a3, 2), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0), argIn(t3, 0x40)})) return;

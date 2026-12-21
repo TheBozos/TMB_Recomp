@@ -1057,6 +1057,7 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
     {
         kMathfMulVec = 0x1da1e8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAngleSet = 0x108d24, kRotated = 0x108d30, kLocal = 0x108d6c, kGroup = 0x108cb8
     };
+    uint32_t index = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1088,6 +1089,7 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
         call.leave64(s3, point);
         fvector = call.reg(s3);
         call.leave(s5, 0);
+        index = call.reg(s5);
         call.leave(s6, 0);
     }
     if (static_cast<int64_t>(wide(attractNumGroups)) <= 0)
@@ -1095,7 +1097,7 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
     call.leave(fp, self + 0x128);
     call.leave(s7, self + 8);
     // type: s7 AttractorPoints 0x8
-    call.leave(v0, call.reg(s5) << 2);
+    call.leave(v0, index << 2);
 group:
     {
         f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
@@ -1114,7 +1116,8 @@ group:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s5, call.reg(s5) + 1);
+        call.leave(s5, index + 1);
+        index = call.reg(s5);
         goto checkCount;
     }
     rotation = as<AttractGroup>(call.reg(v1))->rotation;
@@ -1206,7 +1209,8 @@ group:
     bozo::fcompare(ctx, bozo::ps2f::lt(x2, f[2]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s5, call.reg(s5) + 1);
+        call.leave(s5, index + 1);
+        index = call.reg(s5);
         goto checkCount;
     }
     {
@@ -1215,7 +1219,8 @@ group:
         bozo::fcompare(ctx, bozo::ps2f::le(f[2], sum));
         f[0] = sum;
     }
-    call.leave(s5, call.reg(s5) + 1);
+    call.leave(s5, index + 1);
+    index = call.reg(s5);
     if (!bozo::fcond(ctx))
         goto checkCount;
     y2 = as<AttractGroup>(call.reg(v1))->y;
@@ -1238,13 +1243,14 @@ group:
 reloadCount:
     call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
 nextGroup:
-    call.leave(s5, call.reg(s5) + 1);
+    call.leave(s5, index + 1);
+    index = call.reg(s5);
 checkCount:
     call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(a0)));
 loopTest:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(s5) << 2);
+        call.leave(v0, index << 2);
         if (c)
         {
             if (call.checkpoint(32, kGroup)) return;

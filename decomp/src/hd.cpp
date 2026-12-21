@@ -896,6 +896,8 @@ TMB_ROUTINE(0x1c70c0, "hdTerrain__Fv", calls, none)
                        kCopied = 0x1c7210, kRaised = 0x1c7234, kCollided = 0x1c724c, kOneCleared = 0x1c72f8,
                        kOneCollided = 0x1c7308;
     constexpr uint32_t kFive = 0x40a00000, kTen = 0x41200000, kSign = 0x80000000u;
+    uint32_t index = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t cursor = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -945,15 +947,17 @@ TMB_ROUTINE(0x1c70c0, "hdTerrain__Fv", calls, none)
         call.leave(a0, hdCsTestPts_4fbe48);
         call.leave(a1, hdCsTestPts_4fbe48);
         call.leave(s3, 0);
+        index = call.reg(s3);
     }
     if (static_cast<int64_t>(wide(pointCount)) <= 0)
         goto exit;
     f[20] = 0;
     call.leave(s5, call.sp() + offsetof(HdTerrainFrame, raisedPrevPt));
     call.leave(s4, 0x70);
+    cursor = call.reg(s4);
 point:
     // a1 hdCsTestPts.
-    call.leave(v0, call.reg(a1) + call.reg(s3));
+    call.leave(v0, call.reg(a1) + index);
     call.leave(v1, drv_hdByte(call, call.reg(v0) + 0x8));
     if (call.reg64(v1) != 0)
     {
@@ -961,14 +965,14 @@ point:
         goto next;
     }
     // type: a1 HdCsTestPts
-    if (call.callGuest(8, kMulTransVec, kLocalPt, {argIn(a0, as<HdCsTestPts>(call.reg(a1))->cs + 0x20), argIn64(a2, call.reg64(sp)), argIn(a1, call.reg(a1) + call.reg(s4))}))
+    if (call.callGuest(8, kMulTransVec, kLocalPt, {argIn(a0, as<HdCsTestPts>(call.reg(a1))->cs + 0x20), argIn64(a2, call.reg64(sp)), argIn(a1, call.reg(a1) + cursor)}))
         return;
 localPt:
     call.leave(s2, sym::hdWsTestPt);
     if (call.callGuest(8, kAddVector, kWsPt, {argIn(a1, sdata->hdTestPt_4fbe4c), argIn64(a2, call.reg64(sp)), argIn64(a0, call.reg64(s2))}))
         return;
 wsPt:
-    if (call.callGuest(8, kMulTransVec, kLocalPrev, {argIn64(a2, call.reg64(sp)), argIn(a0, sdata->hdPrevMat_4fbe54), argIn(a1, sdata->hdCsTestPts_4fbe48 + call.reg(s4))}))
+    if (call.callGuest(8, kMulTransVec, kLocalPrev, {argIn64(a2, call.reg64(sp)), argIn(a0, sdata->hdPrevMat_4fbe54), argIn(a1, sdata->hdCsTestPts_4fbe48 + cursor)}))
         return;
 localPrev:
     call.leave(s1, sym::hdWsPrevPt);
@@ -979,7 +983,7 @@ wsPrev:
     if (call.callGuest(8, kMemset, kCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s0)), argIn(a2, 0x40)}))
         return;
 cleared:
-    call.leave(v1, sdata->hdCsTestPts_4fbe48 + call.reg(s3));
+    call.leave(v1, sdata->hdCsTestPts_4fbe48 + index);
     call.leave(v0, drv_hdByte(call, call.reg(v1) + 0x3a));
     call.move(a0, s2);
     if (call.reg64(v0) != 0)
@@ -1044,7 +1048,7 @@ hit:
         if (none)
             goto reload;
         {
-            const uint32_t v1Value = call.reg(s3) << 6;
+            const uint32_t v1Value = index << 6;
             const uint32_t a1Value = v1Value + call.reg(v0);
             call.leave(v1, v1Value);
             call.leave(a1, a1Value);
@@ -1070,12 +1074,14 @@ keep:
     call.move(a1, a0);
 next:
     {
-        call.leave(s3, call.reg(s3) + 1);
+        call.leave(s3, index + 1);
+        index = call.reg(s3);
         // type: a1 HdCsTestPts
         pointCount2 = as<HdCsTestPts>(call.reg(a1))->pointCount;
         const bool more = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(pointCount2));
         call.leave(v0, more);
-        call.leave(s4, call.reg(s4) + 0x10);
+        call.leave(s4, cursor + 0x10);
+        cursor = call.reg(s4);
         if (more)
         {
             if (call.checkpoint(32, kPoint))

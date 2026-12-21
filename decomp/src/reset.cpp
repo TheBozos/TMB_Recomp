@@ -93,6 +93,7 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     {
         kCsColorSave = 0x1c0170, kMathfCopyMatrixNotAligned = 0x1dafa8, kMathfUnitMatrix = 0x1db098, kResetcomWriteKeys = 0x1ec790, kAfterWriteKeys = 0x15bdfc, kAfterMathfCopyMatrixNotAligned = 0x15be64, kAfterMathfUnitMatrix = 0x15be80, kAfterSave = 0x15beb8, kNextPlayer = 0x15be28, kNoVehicle = 0x15be6c, kPlayerDone = 0x15be84
     };
+    uint32_t index = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t resetObj4Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -121,6 +122,7 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     call.open64(0x80, {{s4, 0x40}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
     call.move(s4, a1);
     call.leave(s5, 0);
+    index = call.reg(s5);
     call.leave(s6, 0x1b0000);
     if (call.callGuest(8, kResetcomWriteKeys, kAfterWriteKeys)) return;
 afterWriteKeys:
@@ -145,7 +147,7 @@ afterWriteKeys:
 nextPlayer:
         {
             const uint32_t game = sdata->game;
-            const uint32_t v1Value = call.reg(s5) << 2;
+            const uint32_t v1Value = index << 2;
             const uint32_t v0Value2 = game + call.reg(s6);
             const uint32_t v0Value3 = v0Value2 + v1Value;
             // type: v0Value3 TheGame 0x1b0000
@@ -169,7 +171,8 @@ nextPlayer:
             element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = positionWord8;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
         afterMathfCopyMatrixNotAligned:
-            call.leave(s5, call.reg(s5) + 1);
+            call.leave(s5, index + 1);
+            index = call.reg(s5);
         }
         else
         {
@@ -180,7 +183,8 @@ nextPlayer:
             element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = 0;
             if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
         afterMathfUnitMatrix:
-            call.leave(s5, call.reg(s5) + 1);
+            call.leave(s5, index + 1);
+            index = call.reg(s5);
         }
     playerDone:
         call.leave(s0, call.reg(s0) + 0x10);

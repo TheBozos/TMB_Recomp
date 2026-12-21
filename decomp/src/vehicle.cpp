@@ -3753,6 +3753,7 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
     {
         kShadowRestoreVp = 0x15e320, kTerminateShieldSound = 0x172318, kTerminateFlameSound = 0x17a070, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kHierSetSwitch = 0x1d4ff8, kParticleKillFx = 0x1e70b0, kFirstHandle = 0x1a8054, kFirstFrame = 0x1a8060, kFirstOff = 0x1a806c, kSecondOff = 0x1a8080, kSecondHandle = 0x1a8098, kSecondFrame = 0x1a80a4, kFireKilled = 0x1a80cc, kFireSilenced = 0x1a80dc, kFirstFxKilled = 0x1a80e8, kSecondFxKilled = 0x1a80f4, kShieldOff = 0x1a8114, kShieldOff2 = 0x1a8120, kShieldSilenced = 0x1a8128, kThirdFxKilled = 0x1a8154, kAnimationHandle = 0x1a8178, kAnimationFrame = 0x1a8184, kHandle30 = 0x1a81a8, kFrame30 = 0x1a81b4, kHandle31 = 0x1a81cc, kFrame31 = 0x1a81d8, kShadowRestored = 0x1a820c, kAnimation = 0x1a8160
     };
+    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -3891,14 +3892,15 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
         call.leave(a0, as<Vehicle>(self)->tires[2].sprayFx);
     }
     call.leave(s0, 0xffffffff);
+    index = call.reg(s0);
     if (call.callGuest(8, kParticleKillFx, kFirstFxKilled)) return;
 firstFxKilled:
-    as<Vehicle>(self)->tires[2].sprayFx = call.reg(s0);
+    as<Vehicle>(self)->tires[2].sprayFx = index;
     if (call.callGuest(8, kParticleKillFx, kSecondFxKilled, {argIn(a0, as<Vehicle>(self)->tires[3].sprayFx)})) return;
 secondFxKilled:
     shieldUp = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(self)->shieldUp)));
     call.leave64(v0, shieldUp);
-    as<Vehicle>(self)->tires[3].sprayFx = call.reg(s0);
+    as<Vehicle>(self)->tires[3].sprayFx = index;
     if (shieldUp != 0)
     {
         // type: s1 Vehicle
@@ -3924,6 +3926,7 @@ secondFxKilled:
     as<Vehicle>(self)->cloakTime = 0;
 rest:
     call.leave(s0, 0);
+    index = call.reg(s0);
     as<Vehicle>(self)->uncloakCountdown = 0;
     as<Vehicle>(self)->cloaked = 0;
     if (call.callGuest(8, kParticleKillFx, kThirdFxKilled, {argIn(a0, as<Vehicle>(self)->cloakFx)})) return;
@@ -3941,7 +3944,8 @@ animation:
         call.leave(a2, as<Vehicle>(self)->carId);
         call.move(a0, sp);
         call.leave(a1, call.reg(a1) + 6);
-        call.leave(s0, call.reg(s0) + 1);
+        call.leave(s0, index + 1);
+        index = call.reg(s0);
         if (call.callGuest(8, kAnimationGetHandle, kAnimationHandle)) return;
     animationHandle:
         f[12] = 0;
@@ -4936,6 +4940,7 @@ TMB_ROUTINE(0x1abd80, "vehicleInitJump__7Vehicle9_jumpType", calls, none)
     {
         kTireInitJump = 0x18ad58, kVehicleCheckFreeHealth = 0x1abfd0, kInputSetActuator = 0x1d80b8, kMathfRotMatrixRPH = 0x1db230, kMathfRotationFromVector = 0x1dbd98, kCosf = 0x2138b0, kHealthChecked = 0x1abe6c, kTireJumped = 0x1abf10, kCosine = 0x1abf2c, kRotationMade = 0x1abf44, kMatrixMade = 0x1abf54, kActuated = 0x1abf88, kTire = 0x1abed8
     };
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5085,6 +5090,7 @@ checkNoLift:
     }
     f[21] = 0;
     call.leave(s1, 0);
+    index = call.reg(s1);
     call.leave(s6, 3);
     call.leave(s5, 4);
     call.leave(s2, self + 0x220);
@@ -5093,19 +5099,20 @@ checkNoLift:
 tire:
     if (call.reg64(v0) == call.reg64(s6))
     {
-        call.leave(v0, call.reg(s1) - 0x1);
+        call.leave(v0, index - 0x1);
     }
     else
     {
         call.move(a0, s0);
         if (call.reg64(v0) != call.reg64(s5))
             goto jumpTire;
-        call.leave(v0, call.reg(s1) - 0x2);
+        call.leave(v0, index - 0x2);
     }
     call.leave(v0, call.reg64(v0) < 0x2ull);
     if (call.reg64(v0) != 0)
     {
-        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s1, index + 1);
+        index = call.reg(s1);
         goto nextTire;
     }
     call.move(a0, s0);
@@ -5141,7 +5148,8 @@ tireJumped:
     }
     if (call.reg64(v0) != call.reg64(s4))
     {
-        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s1, index + 1);
+        index = call.reg(s1);
     }
     else
     {
@@ -5149,7 +5157,8 @@ tireJumped:
         call.leave(a0, controller);
         if (wide(controller) == 0)
         {
-            call.leave(s1, call.reg(s1) + 1);
+            call.leave(s1, index + 1);
+            index = call.reg(s1);
             goto nextTire;
         }
         padPort = as<Combo>(call.reg(a0))->padPort;
@@ -5160,7 +5169,8 @@ tireJumped:
             if (call.callGuest(8, kInputSetActuator, kActuated, {argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
         }
     actuated:
-        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s1, index + 1);
+        index = call.reg(s1);
     }
 nextTire:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 4);

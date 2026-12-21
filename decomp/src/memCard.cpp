@@ -1081,6 +1081,7 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kHeader = 0x1dcdf8, kName = 0x1dce08, kPrinted = 0x1dce18 };
+    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1089,6 +1090,7 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
         call.move(s3, a2);
         call.move(s1, a1);
         call.leave(s0, 0);
+        index = call.reg(s0);
         if (call.callGuest(8, memp_printf, kHeader))
             return;
         [[fallthrough]];
@@ -1096,13 +1098,14 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
         call.leave(s2, 0x500000);
         if (static_cast<int64_t>(call.reg64(s1)) <= 0)
             goto done;
-        call.leave(a1, call.reg(s0) << 5);
+        call.leave(a1, index << 5);
         [[fallthrough]];
     case kName:
     name:
         call.leave(a0, memp_strLine);
         call.leave(a1, call.reg(s3) + call.reg(a1));
-        call.leave(s0, call.reg(s0) + 1);
+        call.leave(s0, index + 1);
+        index = call.reg(s0);
         if (call.callGuest(8, memp_printf, kPrinted))
             return;
         [[fallthrough]];
@@ -1110,7 +1113,7 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
     {
         const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1));
         call.leave(v1, more);
-        call.leave(a1, call.reg(s0) << 5);
+        call.leave(a1, index << 5);
         if (more)
         {
             if (call.checkpoint(32, kName))

@@ -4586,6 +4586,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
         v0 = 2, a0 = 4, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
     };
     constexpr uint32_t kSlot = 0x185ce8, kStopped = 0x185d10;
+    uint32_t remaining = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t slot = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
@@ -4603,6 +4604,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
             goto done;
         call.leave(s2, 0xffffffffu);
         call.leave(s3, 0x31);
+        remaining = call.reg(s3);
         break;
     }
     case kSlot:
@@ -4620,12 +4622,14 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
             call.leave(a0, loop);
             if (loop == 0)
             {
-                call.leave(s3, call.reg(s3) - 1);
+                call.leave(s3, remaining - 1);
+                remaining = call.reg(s3);
                 goto next;
             }
             const uint32_t handle = as<SoundHandleSlot>(loop)->handle;
             call.leave(v0, handle);
-            call.leave(s3, call.reg(s3) - 1);
+            call.leave(s3, remaining - 1);
+            remaining = call.reg(s3);
             if (handle == 0xffffffffu || handle == 0)
                 goto next;
             if (call.callGuest(8, drab_kStopSoundAt, kStopped))
@@ -4638,7 +4642,7 @@ TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
     next:
         call.leave(s0, slot + 4);
         slot = call.reg(s0);
-        if (static_cast<int32_t>(call.reg(s3)) < 0)
+        if (static_cast<int32_t>(remaining) < 0)
             break;
         if (call.checkpoint(32, kSlot))
             return;

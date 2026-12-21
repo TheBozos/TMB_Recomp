@@ -2522,6 +2522,7 @@ TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdRead = 0x2116d8, kSceCdSync = 0x211f50, kSceCdGetError = 0x2128b8, kPrintf = 0x21d1c8, kSearched = 0x1c221c, kNotFoundPrinted = 0x1c2238, kSynced = 0x1c2248, kReadIssued = 0x1c2278, kReadSynced = 0x1c2288, kErrorChecked = 0x1c2290, kErrorFetched = 0x1c22a0, kErrorPrinted = 0x1c22ac, kRetry = 0x1c22e0, kRead = 0x1c2260, kFound = 0x1c2240, kNotIssued = 0x1c22b4, kRemainder = 0x1c22cc, kPrintNotIssued = 0x1c22d8, kDone = 0x1c22ec, kNotFoundText = 0x4f20d0, kErrorText = 0x4f20f8, kNotIssuedText = 0x4f2108, kRetryEvery = 200
     };
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t kRetryEverySaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -2568,6 +2569,7 @@ TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
     call.move(s3, a1);
     call.move(s0, a0);
     call.leave(s1, 0);
+    index = call.reg(s1);
     call.move(a0, sp);
     call.move(a1, s0);
     as<FileReadfFrame>(call.sp())->cdFileLsn = 0;
@@ -2627,11 +2629,12 @@ readIssued:
          goto retry;
     }
 notIssued:
-    call.leave(s1, call.reg(s1) + 1);
+    call.leave(s1, index + 1);
+    index = call.reg(s1);
     call.leave(s0, 0);
     if (call.reg64(s1) != call.reg64(s5))
     {
-        bozo::div(ctx->hi, ctx->lo, call.reg(s1), kRetryEverySaved);
+        bozo::div(ctx->hi, ctx->lo, index, kRetryEverySaved);
         if (call.reg64(s2) == 0)
         {
             ctx->pc = 0x1c22c8;

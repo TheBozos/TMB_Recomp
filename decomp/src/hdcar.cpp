@@ -264,6 +264,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     };
     constexpr uint32_t kSubVector = 0x1daf28, kDot = 0x1da710;
     constexpr uint32_t kDifference = 0x1cafd4, kSquared = 0x1cafe0, kLoop = 0x1caff8;
+    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t lod = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t hierHeadRef = call.reg(s2); // what s2 holds (a resume re-enters here)
     const uint32_t stack = sym::hdCurStack_527a00;
@@ -289,6 +290,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
                 call.leave(a1, pointAt);
                 call.leave(a2, rhs);
                 call.leave(s0, 0);
+                index = call.reg(s0);
                 call.leave64(s1, s1Value);
                 lod = call.reg(s1);
                 call.leave64(s2, s2Value);
@@ -309,7 +311,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         if (count == 0)
             break;
         call.leave(v1, lod + 0x24);
-        call.leave(a2, call.reg(s0) << 4);
+        call.leave(a2, index << 4);
         [[fallthrough]];
     }
     case kLoop:
@@ -324,10 +326,11 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
                 found = true;
                 break;
             }
-            call.leave(s0, call.reg(s0) + 1);
+            call.leave(s0, index + 1);
+            index = call.reg(s0);
             const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a0));
             call.leave(v0, more);
-            call.leave(a2, call.reg(s0) << 4);
+            call.leave(a2, index << 4);
             if (!more)
                 break;
             if (call.checkpoint(32, kLoop))

@@ -3214,6 +3214,7 @@ TMB_ROUTINE(0x11c478, "collisCheckDrivableSlopeHit__7Vehicle", calls, none)
         kLoop1 = 0x11c508, kAfterTireIsDrivableSlope = 0x11c51c, kAfterMathfSubVector = 0x11c530,
         kAfterMulVec = 0x11c540, kAfterMathfAddVector = 0x11c554, kAfterMathfScaleVector = 0x11c58c
     };
+    uint32_t index = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -3272,6 +3273,7 @@ afterMathfSetFVector:
         call.leave(v0, v0Value);
         call.leave(a0, testPointCount);
         call.leave(s6, 0);
+        index = call.reg(s6);
     }
     if (wide(v0Value) == 0)
         goto L_11c564;
@@ -3312,7 +3314,8 @@ loop1:
         call.move(a0, s5);
         call.move(a1, s5);
         call.move(a2, sp);
-        call.leave(s6, call.reg(s6) + 0x1);
+        call.leave(s6, index + 0x1);
+        index = call.reg(s6);
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector))
             return;
     }
@@ -3331,7 +3334,7 @@ L_11c564:
     if (call.reg64(s6) == 0)
         goto L_11c6c8;
     {
-        f[0] = call.reg(s6);
+        f[0] = index;
         asFloat = bozo::ps2f::fromInt(f[0]);
         f[0] = asFloat;
         const uint64_t out = call.reg64(sp);

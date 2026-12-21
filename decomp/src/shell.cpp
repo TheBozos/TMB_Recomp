@@ -5422,6 +5422,7 @@ TMB_ROUTINE(0x15eeb0, "InitPlayers__5Shell", calls, none)
     {
         kSetCameraPOV = 0x113180, kInitTypeOfVehicles = 0x12f1b8, kSetPlayerCar = 0x131268, kSetAICar = 0x131360, kInitializeFodderCars = 0x131600, kTypes = 0x15ef28, kCameraReset = 0x15f000, kPlayerCarAgain = 0x15f030, kPlayerCarNew = 0x15f050, kAICarAgain = 0x15f158, kAICarNew = 0x15f178, kFodder = 0x15f1a8, kClear = 0x15ef00, kPlayerLookup = 0x15ef90, kPlayer = 0x15ef78, kAILookup = 0x15f0d8, kAI = 0x15f0c0
     };
+    uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t cars = call.reg(s6); // what s6 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x120, {{fp, 0x100}, {s7, 0xf0}, {s4, 0xc0}, {ra, 0x110}, {s6, 0xe0}, {s5, 0xd0}, {s3, 0xb0}, {s2, 0xa0}, {s1, 0x90}, {s0, 0x80}}); };
     switch (call.from)
@@ -5464,6 +5465,7 @@ TMB_ROUTINE(0x15eeb0, "InitPlayers__5Shell", calls, none)
         call.leave(v0, v0Value2);
         call.leave(v1, 0xd);
         call.leave(s4, 0);
+        index = call.reg(s4);
         call.leave(s7, 0);
         call.leave(fp, 0);
     }
@@ -5502,7 +5504,7 @@ types:
     {
         const uint32_t a0Value3 = as<ShellInitPlayersFrame>(call.sp())->self;
         const uint64_t s5Value = call.reg64(s5) | 0x8000ull;
-        const uint32_t v0Value4 = call.reg(s4) << 3;
+        const uint32_t v0Value4 = index << 3;
         const uint32_t v1Value = a0Value3 + static_cast<uint32_t>(s5Value);
         const uint32_t s3Value = v0Value4 + call.sp();
         const uint32_t s6Value = v1Value + 0x1da4;
@@ -5607,7 +5609,8 @@ playerLooked:
         call.move(a2, s1);
         call.leave(a3, 0);
         call.move(t0, a1);
-        call.leave(s4, call.reg(s4) + 1);
+        call.leave(s4, index + 1);
+        index = call.reg(s4);
         if (call.callGuest(8, kSetPlayerCar, kPlayerCarNew)) return;
     playerCarNew:
         call.write<uint32_t>(call.reg(s3), call.reg(s1));
@@ -5649,7 +5652,7 @@ aiCars:
         goto toFodder;
     {
         const uint32_t a0Value6 = as<ShellInitPlayersFrame>(call.sp())->self;
-        const uint32_t v0Value10 = call.reg(s4) << 3;
+        const uint32_t v0Value10 = index << 3;
         const uint32_t v1Value7 = a0Value6 + 0x18000u;
         const uint32_t s5Value2 = v0Value10 + call.sp();
         const uint32_t s1Value2 = v1Value7 + 0x1db4;
@@ -5741,7 +5744,8 @@ aiLooked:
         call.leave(a2, element<&ShellInfo::aiCar>(call.reg(s0)));
         call.move(a1, t0);
         call.leave(a3, 0);
-        call.leave(s4, call.reg(s4) + 1);
+        call.leave(s4, index + 1);
+        index = call.reg(s4);
         if (call.callGuest(8, kSetAICar, kAICarNew)) return;
     aICarNew:
         {

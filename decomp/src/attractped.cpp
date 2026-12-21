@@ -2035,6 +2035,7 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
         kInactiveAsked = 0x10d7a8, kDeactivated = 0x10d7b8
     };
     constexpr uint32_t kFrame = 0xa0;
+    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t vehicleSize = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     switch (call.from)
@@ -2088,6 +2089,7 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
 group:
     call.leave(s4, 0);
     call.leave(s1, 0);
+    index = call.reg(s1);
     call.leave(s5, call.reg(s0) + 1);
     call.leave(s6, call.reg(s2) + 0x670);
 player:
@@ -2098,7 +2100,7 @@ player:
         if (!more)
             goto decided;
         {
-            const uint32_t a2Value = call.reg(s1) << 2;
+            const uint32_t a2Value = index << 2;
             const uint64_t s2Value2 = call.reg64(s2);
             const uint32_t v0Value2 = call.reg(a1) + 0x1b0000u + a2Value;
             viewVehicle = element<&TheGame::viewVehicle>(v0Value2 + 0x3dd4);
@@ -2120,7 +2122,8 @@ player:
 checked:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s1, index + 1);
+        index = call.reg(s1);
         if (call.checkpoint(32, kPlayer))
             return;
         goto player;

@@ -649,6 +649,7 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
     {
         kElevatorSuckCar = 0x1294a0, kStartElevatorSound = 0x17ddc8, kUpdateElevatorSound = 0x17df18, kUpdateElevatorLoweringSound = 0x17e218, kPlayElevatorRisingSound = 0x17e458, kPlayElevatorFallingSound = 0x17e4e0, kPlayElevatorStoppedSound = 0x17e568, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationGetCurrentPercent = 0x1be128, kAnimationResume = 0x1be210, kAnimationIsRunning = 0x1be660, kTimerGetFieldsLastFrame = 0x1f6a50, kDpcmp = 0x218540, kFptodp = 0x219b38, kPrintf21d1c8 = 0x21d1c8, kAfterTimerGetFieldsLastFrame1 = 0x128e40, kAfterAnimationStart1 = 0x128e68, kAfterAnimationStart2 = 0x128e78, kAfterPlayElevatorRisingSound = 0x128eb8, kAfterStartElevatorSound1 = 0x128ed0, kAfterAnimationIsRunning = 0x128ef8, kAfterPlayElevatorStoppedSound = 0x128f44, kAfterAnimationGetCurrentPercent = 0x128f7c, kAfterFptodp = 0x128f84, kAfterDpcmp = 0x128f94, kAfterElevatorSuckCar1 = 0x128fa4, kAfterUpdateElevatorSound = 0x128fac, kAfterElevatorSuckCar2 = 0x128fc0, kAfterTimerGetFieldsLastFrame2 = 0x128fd0, kAfterAnimationStart3 = 0x128ff8, kAfterAnimationStart4 = 0x129008, kAfterPlayElevatorFallingSound = 0x12904c, kAfterStartElevatorSound2 = 0x129064, kAfterTimerGetFieldsLastFrame3 = 0x129074, kAfterUpdateElevatorLoweringSound = 0x1290c0, kAfterTimerGetFieldsLastFrame4 = 0x1290ec, kAfterAnimationStartReverse1 = 0x129124, kAfterAnimationStartReverse2 = 0x129134, kAfterAnimationResume1 = 0x129158, kAfterAnimationResume2 = 0x129164, kAfterReport = 0x129188, kNextElevator = 0x128df8, kNext = 0x129194, kStateCalled = 0x128e28, kStateRising = 0x128ee4, kStateTop = 0x128fc8, kStateFalling = 0x12906c, kStateOverload = 0x1290c8
     };
+    uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -745,6 +746,7 @@ TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
             call.leave(s2, 0x0u);
             call.leave64(s3, s3Value);
             call.leave(s4, 0);
+            index = call.reg(s4);
             call.leave(s5, s5Value);
             call.leave(s6, s6Value);
             call.leave(s7, s7Value);
@@ -806,7 +808,7 @@ afterTimerGetFieldsLastFrame1:
         goto waiting;
     call.leave(s0, 0xc);
     call.leave(a1, 1);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, index, 0xcu));
     {
         const uint32_t a0Value2 = call.reg(s0) + 0x50;
         const uint32_t handle5 = self + a0Value2;
@@ -839,7 +841,7 @@ afterAnimationStart2:
     if (wide(level) != 5ull)
     {
         call.leave(v0, 0x11);
-        call.leave(a1, call.reg(s4) << 4);
+        call.leave(a1, index << 4);
         if (wide(level) == 0x11ull)
             goto risingSound;
         if (call.callGuest(8, kPlayElevatorRisingSound, kAfterPlayElevatorRisingSound, {argIn64(a0, call.reg64(s6)), argIn(a1, self + call.reg(a1))})) return;
@@ -858,7 +860,7 @@ notCalled:
     goto clearState;
 stateRising:
     call.leave(a0, 0xc);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, index, 0xcu));
     {
         const uint32_t a0Value5 = call.reg(a0) + 0x50;
         const uint32_t animHandle3 = self + a0Value5;
@@ -890,7 +892,7 @@ afterAnimationIsRunning:
         if (call.reg64(a2) == 0x11ull)
             goto checkSuck;
         {
-            const uint32_t a1Value3 = call.reg(s4) << 4;
+            const uint32_t a1Value3 = index << 4;
             const uint32_t where = self + a1Value3;
             if (call.callGuest(8, kPlayElevatorStoppedSound, kAfterPlayElevatorStoppedSound, {argIn(a1, where)})) return;
         }
@@ -916,7 +918,7 @@ checkSuck:
     }
 suck:
     call.leave(a0, 0xc);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, index, 0xcu));
     {
         const uint32_t a0Value8 = call.reg(a0) + 0x50;
         const uint32_t handle7 = self + a0Value8;
@@ -941,14 +943,16 @@ afterDpcmp:
 afterElevatorSuckCar1:
     if (call.callGuest(8, kUpdateElevatorSound, kAfterUpdateElevatorSound, {argIn64(a0, call.reg64(s6))})) return;
 afterUpdateElevatorSound:
-    call.leave(s4, call.reg(s4) + 1);
+    call.leave(s4, index + 1);
+    index = call.reg(s4);
     goto checkEnd;
 waiting:
     call.move(a0, s3);
 suckCar:
     if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar2, {argIn64(a1, call.reg64(s4))})) return;
 afterElevatorSuckCar2:
-    call.leave(s4, call.reg(s4) + 1);
+    call.leave(s4, index + 1);
+    index = call.reg(s4);
     goto checkEnd;
 stateTop:
     call.leave(s1, call.reg(s7) + call.reg(s0));
@@ -964,7 +968,7 @@ afterTimerGetFieldsLastFrame2:
         goto next;
     call.leave(s0, 0xc);
     call.leave(a1, 1);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, index, 0xcu));
     {
         const uint32_t a0Value10 = call.reg(s0) + 0x80;
         const uint32_t handle = self + a0Value10;
@@ -998,19 +1002,21 @@ afterAnimationStart4:
         call.leave(v0, 0x11);
         {
             const bool c = wide(level4) == 0x11ull;
-            call.leave(a1, call.reg(s4) << 4);
+            call.leave(a1, index << 4);
             if (c)
                 goto fallingSound;
         }
         if (call.callGuest(8, kPlayElevatorFallingSound, kAfterPlayElevatorFallingSound, {argIn64(a0, call.reg64(s6)), argIn(a1, self + call.reg(a1))})) return;
     afterPlayElevatorFallingSound:
-        call.leave(s4, call.reg(s4) + 1);
+        call.leave(s4, index + 1);
+        index = call.reg(s4);
         goto checkEnd;
     }
 fallingSound:
     if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound2, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s4)), argIn(a2, 1)})) return;
 afterStartElevatorSound2:
-    call.leave(s4, call.reg(s4) + 1);
+    call.leave(s4, index + 1);
+    index = call.reg(s4);
     goto checkEnd;
 stateFalling:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
@@ -1042,13 +1048,15 @@ afterTimerGetFieldsLastFrame3:
     {
         if (wide(level5) != 0x11ull)
         {
-            call.leave(s4, call.reg(s4) + 1);
+            call.leave(s4, index + 1);
+            index = call.reg(s4);
             goto checkEnd;
         }
     }
     if (call.callGuest(8, kUpdateElevatorLoweringSound, kAfterUpdateElevatorLoweringSound, {argIn64(a0, call.reg64(s6))})) return;
 afterUpdateElevatorLoweringSound:
-    call.leave(s4, call.reg(s4) + 1);
+    call.leave(s4, index + 1);
+    index = call.reg(s4);
     goto checkEnd;
 stateOverload:
     {
@@ -1078,7 +1086,7 @@ afterTimerGetFieldsLastFrame4:
     if (static_cast<int64_t>(wide(timers8)) > 0)
         goto next;
     call.leave(v0, 0xc);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, index, 0xcu));
     {
         const uint32_t savedLift = as<ElevatorElevatorCheckFrame>(call.sp())->savedLift;
         const uint32_t animHandle2 = savedLift + call.reg(s0);
@@ -1141,10 +1149,11 @@ afterReport:
 clearState:
     call.write<uint32_t>(call.reg(v1), 0);
 next:
-    call.leave(s4, call.reg(s4) + 1);
+    call.leave(s4, index + 1);
+    index = call.reg(s4);
 checkEnd:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
-    call.leave(s2, call.reg(s4) << 2);
+    call.leave(s2, index << 2);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextElevator)) return;

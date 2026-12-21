@@ -1367,6 +1367,7 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     {
         kTodActive = 0x1f7c00, kCosf = 0x2138b0, kSinf = 0x213aa0, kAfterTodActive1 = 0x1ebc44, kAfterTodActive2 = 0x1ebd78, kAfterSinf1 = 0x1ebdc4, kAfterCosf1 = 0x1ebdd4, kAfterCosf2 = 0x1ebde4, kAfterCosf3 = 0x1ebdf0, kAfterSinf2 = 0x1ebe00, kNextDirection = 0x1ebd70
     };
+    uint32_t cursor = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -1400,6 +1401,7 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF20 = f[20];
         call.leave(s0, 0x2336d8u);
         call.leave(s1, 0x230000u);
+        cursor = call.reg(s1);
     }
     if (call.callGuest(8, kTodActive, kAfterTodActive1)) return;
 afterTodActive1:
@@ -1491,7 +1493,7 @@ afterTodActive1:
             const uint32_t product12 = bozo::fmul(ctx, f[7], f[0]);
             as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[2].z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
             const uint32_t product13 = bozo::fmul(ctx, f[9], f[0]);
-            as<Vu1Constants>(call.reg(s1))->paraLightColors[0].x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+            as<Vu1Constants>(cursor)->paraLightColors[0].x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
             const uint32_t product14 = bozo::fmul(ctx, f[5], f[0]);
             as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[1].x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
             as<Vu1Constants>(call.reg(s0) - 0x36d8)->paraLightColors[2].x = std::bit_cast<float>(static_cast<uint32_t>(f[6]));
@@ -1520,6 +1522,7 @@ afterTodActive1:
         call.leave(a0, 0x4d0000);
         call.leave(a1, 0x4d0000);
         call.leave(s1, 0);
+        cursor = call.reg(s1);
         call.leave(s2, sym::paraL.address);
         call.leave(s3, sym::paraTODLightP.address);
         call.leave(s4, sym::paraLightP.address);
@@ -1533,14 +1536,14 @@ nextDirection:
 afterTodActive2:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(s1) + call.reg(fp));
+        call.leave(v0, cursor + call.reg(fp));
         if (!c)
         {
             f[0] = element<&GameData::paraTODLightP>(call.reg(s3));
             goto angles;
         }
     }
-    call.leave(v0, call.reg(s1) + call.reg(s7));
+    call.leave(v0, cursor + call.reg(s7));
     f[0] = element<&GameData::paraLightP>(call.reg(s4));
 angles:
     {
@@ -1557,8 +1560,9 @@ angles:
         f[1] = quotient2;
         f[12] = headingRad;
     }
-    call.leave(s0, call.reg(s1) + call.reg(s5));
-    call.leave(s1, call.reg(s1) + 4);
+    call.leave(s0, cursor + call.reg(s5));
+    call.leave(s1, cursor + 4);
+    cursor = call.reg(s1);
     call.leave(s4, call.reg(s4) + 4);
     if (call.callGuest(8, kSinf, kAfterSinf1)) return;
 afterSinf1:

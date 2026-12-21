@@ -70,6 +70,7 @@ namespace tmb::widescreen
 namespace tmb::meshes
 {
     void install(tmb::Registry &runtime);
+    void hierView(uint32_t view);
 }
 
 namespace tmb::particles
@@ -406,6 +407,7 @@ namespace
         tmb::native::setGuestMemory(rdram); // the native frame reads the game's fog packet
         const auto start = std::chrono::steady_clock::now();
         timelineEvent('H');
+        tmb::meshes::hierView(getRegU32(ctx, 4));
         hier__Fi_0x1d2ea0(rdram, ctx, runtime);
         timelineEvent('h');
         if (g_traceFrames)

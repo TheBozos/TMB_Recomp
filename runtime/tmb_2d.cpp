@@ -1113,26 +1113,40 @@ namespace tmb::twod
     // Online (bozo::net::live()), in a match split between the players: this PC's player's view (left, top, width,
     // height in GS pixels), so that each PC shows only its own player's part of the screen, as large as the window. Only
     // what the window shows changes: the game, its memory and its views are the same on every PC, so the games stay in
-    // step. Player n's view is the game's view n (the split screen's order). TMB_OWN_VIEW=0: the whole split screen.
-    bool ownView(float (&rect)[4])
+    // step. Player n's view is the game's view n (the split screen's order). TMB_OWN_VIEW=0: the whole split screen;
+    // TMB_OWN_VIEW_AS=n: player n's view without a session (a test of the picture alone).
+    int ownViewIndex()
     {
         static const bool s_on = []
         {
             const char *value = std::getenv("TMB_OWN_VIEW");
             return !(value && *value == '0');
         }();
-        const int local = bozo::net::localPlayer();
+        static const int s_as = []
+        {
+            const char *value = std::getenv("TMB_OWN_VIEW_AS");
+            return value && *value ? std::atoi(value) : -1;
+        }();
+        const int local = s_as >= 0 ? s_as : bozo::net::localPlayer();
         if (!s_on || local < 0)
-            return false;
+            return -1;
         const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);
         const uint32_t gp = g_gp.load(std::memory_order_relaxed);
         if (!rdram || gp == 0u)
-            return false;
+            return -1;
         // A match of two players or more, each with a view (a rear view over one player's is not a player's).
         const int players = tmb::cheats::matchPlayers();
         const uint32_t views = word(rdram, gp + kGpNumViews);
         if (players < 2 || local >= players || views < static_cast<uint32_t>(players) || views > 4u)
+            return -1;
+        return local;
+    }
+    bool ownView(float (&rect)[4])
+    {
+        const int local = ownViewIndex();
+        if (local < 0)
             return false;
+        const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);
         const View v = viewOf(rdram, static_cast<uint32_t>(local));
         if (v.w <= 0 || v.h <= 0)
             return false;

@@ -355,9 +355,10 @@ TMB_ROUTINE(0x200e10, "audioDecIsPreset__FP8AudioDec", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4
     };
+    const RegVar decoder{call, a0}; // a0, role 0
     {
-        const uint32_t audioDec = element<&GameData::audioDec>(call.reg(a0) + 0x48);
-        const uint32_t audioDec2 = element<&GameData::audioDec>(call.reg(a0) + 0x54);
+        const uint32_t audioDec = element<&GameData::audioDec>(decoder + 0x48);
+        const uint32_t audioDec2 = element<&GameData::audioDec>(decoder + 0x54);
         const uint32_t sentBelowSize = static_cast<int64_t>(wide(audioDec2)) < static_cast<int64_t>(wide(audioDec));
         const uint64_t isPreset = wide(sentBelowSize) ^ 0x1ull;
         call.leave64(v0, isPreset);

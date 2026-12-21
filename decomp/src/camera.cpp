@@ -243,6 +243,7 @@ TMB_ROUTINE(0x114d38, "cameraCheckForcePOV__6Camerai", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10
     };
     constexpr uint32_t kSetCameraPOV = 0x113180; // SetCameraPOV__6Camerai10_cameraPOV
+    const RegVar cameraView{call, v0}; // v0, role 7
     const RegVar viewByteOffset{call, a3}; // a3
     {
         cameraArg = call.reg64(a0);
@@ -309,14 +310,14 @@ TMB_ROUTINE(0x114d38, "cameraCheckForcePOV__6Camerai", calls, none)
     forceRequest2 = element<&Camera::forceRequest>(call.reg(v0));
     call.leave(v1, forceRequest2);
     const bool requested = wide(forceRequest2) != 0;
-    call.leave(v0, call.reg(t0) + viewByteOffset);
+    cameraView = call.reg(t0) + viewByteOffset;
     if (requested)
         return;
     {
         forcedPovAt3 = call.reg(t1) + viewByteOffset;
-        const uint64_t camera2 = call.reg64(v0);
+        const uint64_t camera2 = cameraView.full();
         // type: v0 Camera
-        savedPov = element<&Camera::savedPov>(call.reg(v0) + 0x10);
+        savedPov = element<&Camera::savedPov>(cameraView + 0x10);
         // type: camera2 Camera
         pov2 = element<&Camera::pov>(static_cast<uint32_t>(camera2));
         call.leave(v0, pov2);
@@ -609,6 +610,7 @@ TMB_ROUTINE(0x112e50, "Init__6Camera", calls, none)
     {
         kSetCameraPOV = 0x113180, kSetEnable = 0x1bd318, kMathfSetFVector = 0x1dc008, kViewGetViewCs = 0x1fd238, kHaveCs = 0x112f00, kPovSet = 0x112f58, kVectorCleared = 0x112fb8, kBlurOff = 0x113008, kView = 0x112ef8
     };
+    const RegVar enabled{call, s1}; // s1, role 1
     const RegVar viewCs{call, v0}; // v0, role 3
     const RegVar viewRow{call, v1}; // v1, role 3
     const RegVar viewSlot{call, s0}; // s0, role 1
@@ -705,7 +707,7 @@ view:
     viewSlot = viewIndex << 2;
     if (call.callGuest(8, kViewGetViewCs, kHaveCs)) return;
 haveCs:
-    call.leave(s1, 1);
+    enabled = 1;
     call.leave(a0, 0x390);
     csArray2 = as<CameraInitFrame>(call.sp())->csArray;
     call.leave(a1, csArray2);
@@ -739,7 +741,7 @@ povSet:
         const uint32_t collisionAAt = collisionAArray + viewSlot;
         collisionX = 0x3c9374bcu; // 0.018f
         f[1] = collisionX;
-        element<&Camera::collisionA>(collisionAAt) = call.reg(s1);
+        element<&Camera::collisionA>(collisionAAt) = enabled;
         const uint32_t vectorOffset = viewIndex << 4;
         const uint32_t vectorFieldOffset = vectorOffset + 0x4260;
         f[14] = zero;
@@ -775,10 +777,10 @@ vectorCleared:
         const uint32_t allowPov4At = allowPov4ArraySaved + viewSlot;
         const uint32_t blurAlphaAt = blurAlphaArraySaved + viewSlot;
         const uint32_t slopeAdjustAt = slopeAdjustArraySaved + viewSlot;
-        element<&Camera::allowPov4>(allowPov4At) = call.reg(s1);
+        element<&Camera::allowPov4>(allowPov4At) = enabled;
         const uint32_t blurEnlargeAt = blurEnlargeArraySaved + viewSlot;
         element<&Camera::blurAlpha>(blurAlphaAt) = zero;
-        element<&Camera::slopeAdjust>(slopeAdjustAt) = call.reg(s1);
+        element<&Camera::slopeAdjust>(slopeAdjustAt) = enabled;
         element<&Camera::blurEnlarge>(blurEnlargeAt) = zero;
         call.leave(v0, blurAlphaAt);
         call.leave(v1, allowPov4At);
@@ -849,6 +851,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
     {
         kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kViewGetScreenDisplay = 0x1fe510, kSqrtf = 0x2142d0, kLayoutFull = 0x1131e0, kLayoutTwo = 0x1132a0, kLayoutOther = 0x1132fc, kTargetCopied = 0x113370, kVectorCleared = 0x113410, kRooted = 0x113450
     };
+    const RegVar displayMode{call, v1}; // v1, role 6
     const RegVar screenDisplay{call, v0}; // v0, role 2,11
     const RegVar gameAddr{call, v0}; // v0, role 3
     const RegVar povBelow3{call, v0}; // v0, role 5,8,12,17
@@ -1071,9 +1074,9 @@ twoPov3Set:
 notTwo:
      if (call.callGuest(8, kViewGetScreenDisplay, kLayoutOther)) return;
 layoutOther:
-    call.move(v1, v0);
+    displayMode.setFull(call.reg64(v0));
     call.leave(v0, 1);
-    if (call.reg64(v1) != 1ull)
+    if (displayMode.full() != 1ull)
     {
         call.leave(s3, viewIndex << 4);
         goto setTarget;
@@ -1088,7 +1091,7 @@ layoutOther:
         {
             offsetPair = povVehicle + 0x1fc4;
             camFullPov = offsetPair;
-            if (requestedPov.full() == call.reg64(v1))
+            if (requestedPov.full() == displayMode.full())
                 goto otherPov1;
             call.leave(s3, viewIndex << 4);
             goto setTarget;
@@ -2357,6 +2360,21 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     {
         kCameraCheckForcePOV = 0x114d38, kUpdateMotionBlur = 0x114de0, kUpdateDeathPullBack = 0x115078, kCameraIsValidLOSResult = 0x1150d0, kTireIsDrivableSlope = 0x18b6b8, kHdHatTest = 0x1cec90, kHdLosTest = 0x1d02b8, kMathfMulTransVec = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfDist3 = 0x1dba40, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRotationFromVector = 0x1dbd98, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kViewSetSkyTrans = 0x1fd428, kViewSetRearViewPos = 0x1fdc90, kSqrtf = 0x2142d0, kAfterCameraCheckForcePOV = 0x113690, kAfterUpdateMotionBlur = 0x11369c, kAfterUpdateDeathPullBack = 0x1136a8, kAfterMathfCopyVector1 = 0x1136d4, kAfterMathfRotationFromPointToPoint1 = 0x113708, kAfterSmoothEasyInAngle1 = 0x11372c, kAfterSmoothEasyInAngle2 = 0x113744, kAfterSmoothEasyInAngle3 = 0x11375c, kAfterMathfRotMatrixRPH1 = 0x113774, kAfterF1da2981 = 0x1137cc, kAfterMathfAddVector1 = 0x1137dc, kAfterHdHatTest1 = 0x1137f0, kAfterSmoothEasyIn1 = 0x11384c, kAfterSmoothEasyIn2 = 0x113868, kAfterHdLosTest1 = 0x1138b4, kAfterCameraIsValidLOSResult1 = 0x1138d4, kAfterMathfCopyVector2 = 0x1138e4, kAfterMathfMulMatrix = 0x113978, kAfterF1da2982 = 0x11398c, kAfterMathfSetFVector1 = 0x113a0c, kAfterMathfRotMatrixRPH2 = 0x113a20, kAfterMathfSetFVector2 = 0x113a50, kAfterF1da2983 = 0x113a78, kAfterMathfAddVector2 = 0x113a90, kAfterMathfCopyVector3 = 0x113aa0, kAfterMathfCopyVector4 = 0x113ab0, kAfterF1da2984 = 0x113b28, kAfterMathfAddVector3 = 0x113b50, kAfterMathfRotationFromPointToPoint2 = 0x113b6c, kAfterSmoothEasyInAngle4 = 0x113b88, kAfterSmoothEasyInAngle5 = 0x113ba0, kAfterMathfRotMatrixRPH3 = 0x113bb0, kAfterMathfSubVector1 = 0x113bc8, kAfterMathfAddVector4 = 0x113bd8, kAfterMathfCopyVector5 = 0x113be4, kAfterMathfSubVector2 = 0x113bf4, kAfterMathfSetFVector3 = 0x113c1c, kAfterF1da2985 = 0x113c2c, kAfterMathfAddVector5 = 0x113c3c, kAfterSmoothEasyIn3 = 0x113c50, kAfterSmoothEasyIn4 = 0x113c68, kAfterSmoothEasyIn5 = 0x113c80, kAfterMathfCopyVector6 = 0x113c98, kAfterMathfCopyVector7 = 0x113ca8, kAfterMathfSetFVector4 = 0x113cdc, kAfterSmoothEasyIn6 = 0x113d98, kAfterMathfRotMatrixRPH4 = 0x113db0, kAfterSmoothEasyIn7 = 0x113df0, kAfterSqrtf1 = 0x113e2c, kAfterSmoothEasyIn8 = 0x113e7c, kAfterSqrtf2 = 0x113eb0, kAfterF1da2986 = 0x113f28, kAfterMathfAddVector6 = 0x113f38, kAfterMathfSubVector3 = 0x113f84, kAfterMathfAddVector7 = 0x113f9c, kAfterMathfCopyVector8 = 0x113fa8, kAfterSmoothEasyIn9 = 0x114068, kAfterSmoothEasyIn10 = 0x114080, kAfterSmoothEasyIn11 = 0x114098, kAfterSmoothEasyIn12 = 0x114130, kAfterMathfCopyVector9 = 0x11415c, kAfterHdLosTest2 = 0x1141a0, kAfterCameraIsValidLOSResult2 = 0x1141b8, kAfterMathfDist31 = 0x1141d8, kAfterHdLosTest3 = 0x114258, kAfterCameraIsValidLOSResult3 = 0x114270, kAfterMathfDist32 = 0x114280, kAfterMathfSetFVector5 = 0x1142c4, kAfterF1da2987 = 0x1142d8, kAfterMathfAddVector8 = 0x1142e8, kAfterHdLosTest4 = 0x114304, kAfterCameraIsValidLOSResult4 = 0x11431c, kAfterMathfDist33 = 0x11432c, kAfterMathfDist34 = 0x114344, kAfterMathfSetFVector6 = 0x114380, kAfterF1da2988 = 0x114394, kAfterMathfAddVector9 = 0x1143a4, kAfterHdLosTest5 = 0x1143c0, kAfterCameraIsValidLOSResult5 = 0x1143d8, kAfterMathfDist35 = 0x1143e8, kAfterMathfDist36 = 0x114400, kAfterSmoothEasyIn13 = 0x1144a4, kAfterMathfCopyVector10 = 0x1144e8, kAfterMathfSubVector4 = 0x114508, kAfterMathfNormalize = 0x11451c, kAfterMathfScaleVector = 0x11452c, kAfterMathfAddVector10 = 0x11453c, kAfterMathfCopyVector11 = 0x1145c8, kAfterHdHatTest2 = 0x11461c, kAfterTireIsDrivableSlope = 0x114640, kAfterSmoothEasyIn14 = 0x1146e0, kAfterMathfSubVector5 = 0x11474c, kAfterSmoothEasyIn15 = 0x1147ac, kAfterSmoothEasyIn16 = 0x114824, kAfterMathfRotationFromVector = 0x114890, kCopyViewMatrix = 0x1148ac, kViewDone = 0x1148c4, kAfterViewSetRearViewPos = 0x1148d8, kAfterViewSetSkyTrans = 0x1148e4, kNextView = 0x113638, kMode6Angles = 0x11374c, kOrbitMatrix = 0x113760, kOrbitGround = 0x1137e0, kOrbitMode = 0x11381c, kOrbitLos = 0x113880, kNotOrbit = 0x11392c, kChaseModes = 0x1139cc, kNoReset = 0x113ae0, kChase = 0x113cbc, kPitchTarget = 0x113d10, kPitchUp = 0x113d34, kPitchClamp = 0x113d44, kPitchEase = 0x113d4c, kPitchSlow = 0x113d7c, kPitchStore = 0x113d8c, kChaseMatrix = 0x113da0, kHeightSteady = 0x113e34, kDistance = 0x113e40, kDistanceStored = 0x113eb4, kCameraPoint = 0x113eb8, kLookSpeedFromPoints = 0x113fd8, kLookSpeedLimit = 0x11400c, kLookSpeedFull = 0x11403c, kEaseLook = 0x114044, kZoomRate = 0x114110, kZoomRateClamped = 0x114114, kZoomEase = 0x114118, kCentreProbeDone = 0x114214, kCentreBlocked = 0x11421c, kCentreHit = 0x114230, kSideProbes = 0x114238, kLeftProbeDone = 0x114294, kRightProbe = 0x114298, kRightProbeDone = 0x114358, kThirdProbe = 0x11435c, kThirdProbeDone = 0x114414, kProbesDone = 0x114418, kShorten = 0x114430, kLengthen = 0x114454, kNoProbeHit = 0x114470, kEaseDistance = 0x114498, kPullCamera = 0x1144ac, kPullAlongLook = 0x1144f0, kLiftBySpeed = 0x11457c, kLift = 0x114580, kNoLosTests = 0x1145b0, kGround = 0x1145d0, kGroundFlags = 0x1145d4, kGroundTest = 0x114608, kGroundHat = 0x114610, kAboveGround = 0x114690, kNoGroundTest = 0x1146a0, kGroundEase = 0x1146ac, kGroundEaseStore = 0x1146d8, kNotDrivable = 0x1146e8, kGroundBump = 0x1146ec, kBumpUp = 0x1146fc, kLookVector = 0x11471c, kZoomByPitch = 0x1147d8, kZoomScaled = 0x1147fc, kZoomEase2 = 0x114810, kZoomDefault = 0x11482c, kAngles = 0x114838, kRearView = 0x1148c8, kSkipView = 0x1148e8, kNextIndex = 0x1148ec, kLoopTest = 0x1148f0, kRestore = 0x1148fc
     };
+    const RegVar viewCsMatrix{call, s0}; // s0, role 1
+    const RegVar losBuffer{call, s0}; // s0, role 2,23
+    const RegVar probePointAt{call, s0}; // s0, role 3,24
+    const RegVar cameraPointAt{call, s0}; // s0, role 6,10,17
+    const RegVar lastPositionAt{call, s0}; // s0, role 8,19
+    const RegVar rearProbePointAt{call, s0}; // s0, role 25
+    const RegVar chaseRangeSlot{call, s1}; // s1, role 6
+    const RegVar viewVectorBase{call, s1}; // s1, role 7,8
+    const RegVar viewVectorOffset{call, s2}; // s2, role 2
+    const RegVar offsetYArray{call, s2}; // s2, role 5
+    const RegVar slopeAdjustArray{call, s2}; // s2, role 7
+    const RegVar viewSlotOffset{call, s3}; // s3, role 4
+    const RegVar wantedOffsetZArray{call, s3}; // s3, role 6
+    const RegVar losClearArray{call, s3}; // s3, role 7
+    const RegVar viewCs{call, s7}; // s7, role 1
     const RegVar resetArray{call, v0}; // v0, role 15
     const RegVar viewSlot{call, v0}; // v0, role 21,52,65,74,77
     const RegVar viewRow{call, v0}; // v0, role 27,115
@@ -2378,6 +2396,8 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t camera = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &angleEaseRate = f[21]; // f21, role 2
+    uint32_t &angleTolerance = f[22]; // f22, role 1
     uint32_t &easedAngleX = f[0]; // f0, role 7,9,43
     uint32_t &easedAngleZ = f[0]; // f0, role 8,44
     uint32_t &hatHeight = f[0]; // f0, role 14,130
@@ -2803,7 +2823,7 @@ nextView:
         call.leave(v1, csFollowed);
         call.leave(a1, vehicleArrayLoop);
         call.leave(s5, viewOffset);
-        call.leave(s7, cs);
+        viewCs = cs;
         viewWord = viewOffset;
         viewOffsetSaved = viewWord;
     }
@@ -2856,7 +2876,7 @@ afterUpdateDeathPullBack:
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     {
-        const uint32_t csPosition8 = call.reg(s7) + 0x10;
+        const uint32_t csPosition8 = viewCs + 0x10;
         const uint32_t vehicle2 = as<CameraUpdateFrame>(call.sp())->vehicle;
         as<CameraUpdateFrame>(call.sp())->csPosition = csPosition8;
         const uint32_t angles3 = call.sp() + offsetof(CameraUpdateFrame, angleX);
@@ -2881,7 +2901,7 @@ afterMathfRotationFromPointToPoint1:
     pov2 = element<&Camera::pov>(camera);
     call.leave(v1, pov2);
     call.leave(v0, 5);
-    f[12] = call.read<uint32_t>(call.reg(s7) + 0x60);
+    f[12] = call.read<uint32_t>(viewCs + 0x60);
     if (wide(pov2) == 5ull)
     {
         c0_001 = 0x3a83126fu; // 0.001f
@@ -2891,14 +2911,14 @@ afterMathfRotationFromPointToPoint1:
         f[15] = c0_001;
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
     afterSmoothEasyInAngle1:
-        call.write<uint32_t>(call.reg(s7) + 0x60, easedAngleX);
+        call.write<uint32_t>(viewCs + 0x60, easedAngleX);
         f[15] = f[20];
-        f[12] = call.read<uint32_t>(call.reg(s7) + 0x68);
+        f[12] = call.read<uint32_t>(viewCs + 0x68);
         f[14] = 0x3d4ccccdu; // 0.05f
         f[13] = as<CameraUpdateFrame>(call.sp())->angleZ;
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
     afterSmoothEasyInAngle2:
-        call.write<uint32_t>(call.reg(s7) + 0x68, easedAngleZ);
+        call.write<uint32_t>(viewCs + 0x68, easedAngleZ);
     }
     else
     {
@@ -2908,13 +2928,13 @@ afterMathfRotationFromPointToPoint1:
         f[13] = as<CameraUpdateFrame>(call.sp())->angleX;
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle3)) return;
     afterSmoothEasyInAngle3:
-        call.write<uint32_t>(call.reg(s7) + 0x60, easedAngleX);
+        call.write<uint32_t>(viewCs + 0x60, easedAngleX);
     }
 orbitMatrix:
-    call.write<uint32_t>(call.reg(s7) + 0x64, 0);
-    call.leave(s0, call.reg(s7) + 0x20);
-    hdResult = call.reg(s0);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(s7) + 0x60)})) return;
+    call.write<uint32_t>(viewCs + 0x64, 0);
+    viewCsMatrix = viewCs + 0x20;
+    hdResult = viewCsMatrix;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn64(a0, viewCsMatrix.full()), argIn(a1, viewCs + 0x60)})) return;
 afterMathfRotMatrixRPH1:
     resetArray = thisCamera + 0x4404;
     {
@@ -2941,7 +2961,7 @@ afterMathfRotMatrixRPH1:
         }
         {
             f[0] = 0xc1c80000u;
-            const uint64_t matrix2 = call.reg64(s0);
+            const uint64_t matrix2 = viewCsMatrix.full();
             f[1] = 0x40e00000u;
             const uint64_t vector5 = call.reg64(s2);
             as<CameraUpdateFrame>(call.sp())->workY = 0xc1c80000u;
@@ -2968,9 +2988,9 @@ afterHdHatTest1:
     {
         {
             const uint32_t hatShortfall = bozo::fsub(ctx, 0x40e00000u, hatHeight);
-            const uint32_t orbitZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
+            const uint32_t orbitZ = std::bit_cast<uint32_t>(as<FVector>(viewCs + 0x10)->z);
             const uint32_t liftedOrbitZ = bozo::fadd(ctx, orbitZ, hatShortfall);
-            as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(liftedOrbitZ));
+            as<FVector>(viewCs + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(liftedOrbitZ));
             f[0] = liftedOrbitZ;
             f[1] = hatShortfall;
         }
@@ -2991,16 +3011,16 @@ orbitMode:
     f[20] = c0_1;
     c0_01 = 0x3c23d70au; // 0.01f
     f[21] = c0_01;
-    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(viewCs + 0x10)->x);
     f[14] = c0_1;
     // type: a1 Vehicle
     f[13] = as<Vehicle>(vehicle18)->positionWord;
     f[15] = c0_01;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(easedX));
+    as<FVector>(viewCs + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(easedX));
     f[14] = f[20];
-    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(viewCs + 0x10)->y);
     f[15] = f[21];
     vehicle19 = as<CameraUpdateFrame>(call.sp())->vehicle;
     call.leave(v0, vehicle19);
@@ -3009,11 +3029,11 @@ afterSmoothEasyIn1:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     {
-        const uint32_t orbitZ2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
+        const uint32_t orbitZ2 = std::bit_cast<uint32_t>(as<FVector>(viewCs + 0x10)->z);
         const uint32_t c0_15 = 0x3e19999au; // 0.15f
-        as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(easedY));
+        as<FVector>(viewCs + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(easedY));
         const uint32_t raisedOrbitZ = bozo::fadd(ctx, orbitZ2, c0_15);
-        as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(raisedOrbitZ));
+        as<FVector>(viewCs + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(raisedOrbitZ));
         f[1] = raisedOrbitZ;
         f[2] = c0_15;
     }
@@ -3035,9 +3055,9 @@ orbitLos:
     viewRow.setFull(bozo::mult(ctx->hi, ctx->lo, viewIndex5, 0xc80u));
     call.leave(a1, as<CameraUpdateFrame>(call.sp())->csPosition);
     call.leave(v0, viewRow + 0xe60);
-    call.leave(s0, thisCamera + call.reg(v0));
-    hdResult = call.reg(s0);
-    if (call.callGuest(8, kHdLosTest, kAfterHdLosTest1, {argIn64(a2, call.reg64(s0))})) return;
+    losBuffer = thisCamera + call.reg(v0);
+    hdResult = losBuffer;
+    if (call.callGuest(8, kHdLosTest, kAfterHdLosTest1, {argIn64(a2, losBuffer.full())})) return;
 afterHdLosTest1:
     call.leave(v1, thisCamera + call.reg(s5));
     losFlag = losBlocked.full() < 0x1ull;
@@ -3053,25 +3073,25 @@ afterCameraIsValidLOSResult1:
     call.leave(a0, as<CameraUpdateFrame>(call.sp())->csPosition);
     if (validLos.full() == 0)
         goto viewDone;
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a1, losBuffer.full())})) return;
 afterMathfCopyVector2:
     normalX = as<HdResult>(hdResult)->normalX;
     call.leave(at, 0x41c80000); // 25.0f
     {
-        const uint32_t orbitX = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
+        const uint32_t orbitX = std::bit_cast<uint32_t>(as<FVector>(viewCs + 0x10)->x);
         const uint32_t pushX = bozo::fmul(ctx, normalX, 0x41c80000u);
-        const uint32_t orbitY = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
-        const uint32_t orbitZ3 = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
+        const uint32_t orbitY = std::bit_cast<uint32_t>(as<FVector>(viewCs + 0x10)->y);
+        const uint32_t orbitZ3 = std::bit_cast<uint32_t>(as<FVector>(viewCs + 0x10)->z);
         const uint32_t pushedX = bozo::fadd(ctx, orbitX, pushX);
-        as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(pushedX));
+        as<FVector>(viewCs + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(pushedX));
         const uint32_t normalY = as<HdResult>(hdResult)->normalY;
         const uint32_t pushY = bozo::fmul(ctx, normalY, 0x41c80000u);
         const uint32_t pushedY = bozo::fadd(ctx, orbitY, pushY);
-        as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(pushedY));
+        as<FVector>(viewCs + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(pushedY));
         const uint32_t normalZ = as<HdResult>(hdResult)->normalZ;
         const uint32_t pushZ = bozo::fmul(ctx, normalZ, 0x41c80000u);
         const uint32_t pushedZ = bozo::fadd(ctx, orbitZ3, pushZ);
-        as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(pushedZ));
+        as<FVector>(viewCs + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(pushedZ));
         f[0] = pushZ;
         f[1] = pushedX;
         f[2] = pushedY;
@@ -3084,10 +3104,10 @@ notOrbit:
     if (call.reg64(v1) == 0)
     {
         {
-            const uint32_t hoodMatrix = call.reg(s7) + 0x20;
+            const uint32_t hoodMatrix = viewCs + 0x20;
             const uint64_t cameraHoodOffset = element<&GameConst::cameraHoodOffset>(0x4e0000u + 0x4ca0);
             const uint64_t cameraHoodOffset2 = element<&GameConst::cameraHoodOffset>(0x4e4ca0u + 0x8);
-            const uint32_t csPosition4 = call.reg(s7) + 0x10;
+            const uint32_t csPosition4 = viewCs + 0x10;
             as<CameraUpdateFrame>(call.sp())->offsetXY = cameraHoodOffset;
             as<CameraUpdateFrame>(call.sp())->offsetZW = cameraHoodOffset2;
             const uint32_t vehicle3 = as<CameraUpdateFrame>(call.sp())->vehicle;
@@ -3107,9 +3127,9 @@ notOrbit:
         }
         if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix)) return;
     afterMathfMulMatrix:
-        call.leave(s0, call.sp() + offsetof(CameraUpdateFrame, probePoint));
-        hdResult = call.reg(s0);
-        if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2982, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn(a1, call.sp() + offsetof(CameraUpdateFrame, offsetXY))})) return;
+        probePointAt = call.sp() + offsetof(CameraUpdateFrame, probePoint);
+        hdResult = probePointAt;
+        if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2982, {argIn64(a0, call.reg64(s1)), argIn64(a2, probePointAt.full()), argIn(a1, call.sp() + offsetof(CameraUpdateFrame, offsetXY))})) return;
     afterF1da2982:
         {
             const uint32_t vehicle4 = as<CameraUpdateFrame>(call.sp())->vehicle;
@@ -3183,7 +3203,7 @@ afterMathfSetFVector1:
         call.leave(v0, viewIndex2);
         call.leave(a0, csMatrix);
         call.leave64(a1, angles4);
-        call.leave(s2, vectorOffset);
+        viewVectorOffset = vectorOffset;
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
@@ -3230,19 +3250,19 @@ afterMathfSetFVector2:
     }
     if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2983)) return;
 afterF1da2983:
-    call.leave(s0, call.reg(s2) + 0x4160);
+    call.leave(s0, viewVectorOffset + 0x4160);
     hdResult = call.reg(s0);
     call.move(a2, s1);
-    call.leave(s0, thisCamera + hdResult);
-    hdResult = call.reg(s0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a1, call.reg64(s5)), argIn64(a0, call.reg64(s0))})) return;
+    cameraPointAt = thisCamera + hdResult;
+    hdResult = cameraPointAt;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a1, call.reg64(s5)), argIn64(a0, cameraPointAt.full())})) return;
 afterMathfAddVector2:
-    call.leave(a0, call.reg(s2) + 0x41a0);
+    call.leave(a0, viewVectorOffset + 0x41a0);
     call.move(a1, s0);
     call.leave(a0, thisCamera + call.reg(a0));
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
 afterMathfCopyVector3:
-    call.leave(s2, call.reg(s2) + 0x4220);
+    call.leave(s2, viewVectorOffset + 0x4220);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector4, {argIn64(a1, call.reg64(s5)), argIn(a0, thisCamera + call.reg(s2))})) return;
 afterMathfCopyVector4:
     viewSlot = thisCamera + viewOffsetSaved;
@@ -3303,7 +3323,7 @@ noReset:
             const uint64_t rhs = call.reg64(s1);
             const uint32_t lhs2 = vehicle7 + 0x1d0;
             as<CameraUpdateFrame>(call.sp())->csPosition = csPosition5;
-            f[21] = 0x3e19999au; // 0.15f
+            angleEaseRate = 0x3e19999au; // 0.15f
             call.leave(v0, csPosition5);
             call.leave(v1, vehicle7);
             call.leave64(a0, sum21);
@@ -3314,7 +3334,7 @@ noReset:
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
     afterMathfAddVector3:
         {
-            f[22] = 0x3ca3d70au; // 0.02f
+            angleTolerance = 0x3ca3d70au; // 0.02f
             const uint32_t csMatrix6 = call.reg(s7) + 0x20;
             const uint32_t csPosition2 = as<CameraUpdateFrame>(call.sp())->csPosition;
             const uint64_t angles2 = call.reg64(s1);
@@ -3332,7 +3352,7 @@ noReset:
             f[14] = 0x3db851ecu; // 0.09f
             const uint32_t vectorOffset2 = viewIndex3 << 4;
             call.leave(a0, viewIndex3);
-            call.leave(s3, vectorOffset2);
+            viewSlotOffset = vectorOffset2;
         }
         if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle4)) return;
     afterSmoothEasyInAngle4:
@@ -3346,19 +3366,19 @@ noReset:
         call.write<uint32_t>(call.reg(s7) + 0x68, easedAngleZ);
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH3, {argIn(a1, call.reg(s7) + 0x60), argIn(a0, as<CameraUpdateFrame>(call.sp())->csMatrix)})) return;
     afterMathfRotMatrixRPH3:
-        call.leave(s0, call.reg(s3) + 0x4220);
+        call.leave(s0, viewSlotOffset + 0x4220);
         hdResult = call.reg(s0);
         call.move(a0, s1);
-        call.leave(s0, thisCamera + hdResult);
-        hdResult = call.reg(s0);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
+        lastPositionAt = thisCamera + hdResult;
+        hdResult = lastPositionAt;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a1, call.reg64(s2)), argIn64(a2, lastPositionAt.full())})) return;
     afterMathfSubVector1:
         call.leave(a0, as<CameraUpdateFrame>(call.sp())->csPosition);
         call.move(a2, s1);
         call.move(a1, a0);
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4)) return;
     afterMathfAddVector4:
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector5, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector5, {argIn64(a0, lastPositionAt.full()), argIn64(a1, call.reg64(s2))})) return;
     afterMathfCopyVector5:
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn(a2, as<CameraUpdateFrame>(call.sp())->csPosition), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfSubVector2:
@@ -3386,34 +3406,34 @@ noReset:
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5)) return;
     afterMathfAddVector5:
         f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
-        f[14] = f[21];
+        f[14] = angleEaseRate;
         f[13] = as<CameraUpdateFrame>(call.sp())->angleX;
-        f[15] = f[22];
+        f[15] = angleTolerance;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
     afterSmoothEasyIn3:
         as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(easedX));
-        f[15] = f[22];
+        f[15] = angleTolerance;
         f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
-        f[14] = f[21];
+        f[14] = angleEaseRate;
         f[13] = as<CameraUpdateFrame>(call.sp())->angleY;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
     afterSmoothEasyIn4:
         as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(easedY));
-        f[14] = f[21];
+        f[14] = angleEaseRate;
         f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
         f[15] = 0x3c23d70au; // 0.01f
         f[13] = as<CameraUpdateFrame>(call.sp())->angleZ;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
     afterSmoothEasyIn5:
         as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(easedZ));
-        call.leave(s0, call.reg(s3) + 0x4160);
+        call.leave(s0, viewSlotOffset + 0x4160);
         hdResult = call.reg(s0);
-        call.leave(s0, thisCamera + hdResult);
-        hdResult = call.reg(s0);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector6, {argIn(a1, as<CameraUpdateFrame>(call.sp())->csPosition), argIn64(a0, call.reg64(s0))})) return;
+        cameraPointAt = thisCamera + hdResult;
+        hdResult = cameraPointAt;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector6, {argIn(a1, as<CameraUpdateFrame>(call.sp())->csPosition), argIn64(a0, cameraPointAt.full())})) return;
     afterMathfCopyVector6:
-        call.leave(s3, call.reg(s3) + 0x41a0);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector7, {argIn64(a1, call.reg64(s0)), argIn(a0, thisCamera + call.reg(s3))})) return;
+        call.leave(s3, viewSlotOffset + 0x41a0);
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector7, {argIn64(a1, cameraPointAt.full()), argIn(a0, thisCamera + call.reg(s3))})) return;
     afterMathfCopyVector7:
         viewSlot = thisCamera + viewOffsetSaved;
         // type: v0 Camera
@@ -3540,10 +3560,10 @@ afterSmoothEasyIn6:
 chaseMatrix:
     call.leave(a1, as<CameraUpdateFrame>(call.sp())->workVector);
     call.move(a0, sp);
-    call.leave(s2, thisCamera + 0x43c0);
+    offsetYArray = thisCamera + 0x43c0;
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH4)) return;
 afterMathfRotMatrixRPH4:
-    call.leave(s0, call.reg(s2) + viewOffsetSaved);
+    call.leave(s0, offsetYArray + viewOffsetSaved);
     hdResult = call.reg(s0);
     call.leave(v0, thisCamera + 0x42d0);
     as<CameraUpdateFrame>(call.sp())->wantedOffsetYArray = call.reg(v0);
@@ -3604,10 +3624,10 @@ afterMathfRotMatrixRPH4:
 distance:
     offsetZArray4 = as<CameraUpdateFrame>(call.sp())->offsetZArray;
     call.leave(v0, offsetZArray4);
-    call.leave(s3, thisCamera + 0x4300);
+    wantedOffsetZArray = thisCamera + 0x4300;
     {
         const uint32_t offsetZAt2 = offsetZArray4 + viewOffsetSaved;
-        const uint32_t wantedOffsetZAt2 = call.reg(s3) + viewOffsetSaved;
+        const uint32_t wantedOffsetZAt2 = wantedOffsetZArray + viewOffsetSaved;
         offsetZNow = element<&Camera::offsetZ>(offsetZAt2);
         targetOffsetZ = element<&Camera::wantedOffsetZ>(wantedOffsetZAt2);
         call.leave(v0, wantedOffsetZAt2);
@@ -3624,13 +3644,13 @@ distance:
             f[15] = 0x3dcccccdu; // 0.1f
             const uint32_t chaseRangeAt = chaseRangeArray2 + call.reg(s5);
             call.leave(v1, chaseRangeArray2);
-            call.leave(s1, chaseRangeAt);
+            chaseRangeSlot = chaseRangeAt;
         }
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn8)) return;
     afterSmoothEasyIn8:
         // type: s0 Camera 0x43d0
         element<&Camera::offsetZ>(hdResult) = easedOffsetZ;
-        call.leave(v0, call.reg(s2) + call.reg(s5));
+        call.leave(v0, offsetYArray + call.reg(s5));
         {
             const uint32_t easedZSquared = bozo::fmul(ctx, easedOffsetZ, easedOffsetZ);
              // type: v0 Camera 0x43c0
@@ -3646,21 +3666,21 @@ distance:
         if (bozo::fcond(ctx))
         {
             // type: s1 Camera 0x42e0
-            element<&Camera::chaseRange>(call.reg(s1)) = f[0];
+            element<&Camera::chaseRange>(chaseRangeSlot) = f[0];
         }
         else
         {
             if (call.callGuest(8, kSqrtf, kAfterSqrtf2)) return;
         afterSqrtf2:
             // type: s1 Camera 0x42e0
-            element<&Camera::chaseRange>(call.reg(s1)) = sqrtRange;
+            element<&Camera::chaseRange>(chaseRangeSlot) = sqrtRange;
         }
     distanceStored:
         viewNumber = as<CameraUpdateFrame>(call.sp())->viewIndex;
     }
 cameraPoint:
     {
-        offsetYAt = call.reg(s2) + viewOffsetSaved;
+        offsetYAt = offsetYArray + viewOffsetSaved;
         offsetZArray2 = as<CameraUpdateFrame>(call.sp())->offsetZArray;
         viewOffset168 = viewNumber << 4;
         as<CameraUpdateFrame>(call.sp())->viewOffset16 = viewOffset168;
@@ -3668,22 +3688,22 @@ cameraPoint:
         call.leave(a0, viewOffset168);
         call.leave(a1, offsetZArray2);
     }
-    call.leave(s1, thisCamera + viewOffset168);
+    viewVectorBase = thisCamera + viewOffset168;
     call.leave(v1, offsetZArray2 + viewOffsetSaved);
     call.leave(s0, viewOffset168 + 0x4160);
     hdResult = call.reg(s0);
     offsetY3 = element<&Camera::offsetY>(offsetYAt);
-    call.leave(s0, thisCamera + hdResult);
-    hdResult = call.reg(s0);
+    cameraPointAt = thisCamera + hdResult;
+    hdResult = cameraPointAt;
     {
         {
-            blurY = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).y);
+            blurY = std::bit_cast<uint32_t>(element<&Camera::blur>(viewVectorBase + 0x4260).y);
             const uint64_t a0Value4 = wide(viewOffset168);
             const uint32_t vehicle9 = as<CameraUpdateFrame>(call.sp())->vehicle;
-            const uint64_t s0Value7 = call.reg64(s0);
-            blurZ = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).z);
+            const uint64_t s0Value7 = cameraPointAt.full();
+            blurZ = std::bit_cast<uint32_t>(element<&Camera::blur>(viewVectorBase + 0x4260).z);
             blurredOffsetY = bozo::fadd(ctx, offsetY3, blurY);
-            blurX = std::bit_cast<uint32_t>(element<&Camera::blur>(call.reg(s1) + 0x4260).x);
+            blurX = std::bit_cast<uint32_t>(element<&Camera::blur>(viewVectorBase + 0x4260).x);
             const uint32_t vehiclePositionChase4 = vehicle9 + 0x1d0;
             as<CameraUpdateFrame>(call.sp())->vehiclePositionChase = vehiclePositionChase4;
             const uint64_t matrixAt = call.reg64(sp);
@@ -3721,7 +3741,7 @@ afterMathfAddVector6:
         as<CameraUpdateFrame>(call.sp())->angleVector = angleVector6;
         const uint32_t groundLiftArray = as<CameraUpdateFrame>(call.sp())->groundLiftArray;
         topHeightMid4 = as<Vehicle>(vehicle10)->topHeightMid;
-        eyeTargetZ = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).z);
+        eyeTargetZ = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(viewVectorBase + 0x4160).z);
         groundLiftAt = groundLiftArray + viewOffsetSaved;
         const uint32_t viewOffset16 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
         raisedEyeZ = bozo::fadd(ctx, eyeTargetZ, topHeightMid4);
@@ -3735,14 +3755,14 @@ afterMathfAddVector6:
         call.leave(s0, destinationOffset);
         hdResult = call.reg(s0);
     }
-    call.leave(s0, thisCamera + destinationOffset);
-    hdResult = call.reg(s0);
-    element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).z = std::bit_cast<float>(static_cast<uint32_t>(raisedEyeZ));
+    lastPositionAt = thisCamera + destinationOffset;
+    hdResult = lastPositionAt;
+    element<&Camera::eyeTarget>(viewVectorBase + 0x4160).z = std::bit_cast<float>(static_cast<uint32_t>(raisedEyeZ));
     call.move(a2, s0);
     {
         const uint32_t groundLift = element<&Camera::groundLift>(groundLiftAt);
         const uint32_t liftedEyeZ = bozo::fadd(ctx, raisedEyeZ, groundLift);
-        element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).z = std::bit_cast<float>(static_cast<uint32_t>(liftedEyeZ));
+        element<&Camera::eyeTarget>(viewVectorBase + 0x4160).z = std::bit_cast<float>(static_cast<uint32_t>(liftedEyeZ));
         f[0] = groundLift;
         f[1] = liftedEyeZ;
     }
@@ -3760,7 +3780,7 @@ afterMathfSubVector3:
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector7)) return;
 afterMathfAddVector7:
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector8, {argIn(a1, as<CameraUpdateFrame>(call.sp())->vehiclePositionChase), argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector8, {argIn(a1, as<CameraUpdateFrame>(call.sp())->vehiclePositionChase), argIn64(a0, lastPositionAt.full())})) return;
 afterMathfCopyVector8:
     {
         vehicle11 = as<CameraUpdateFrame>(call.sp())->vehicle;
@@ -3791,10 +3811,10 @@ afterMathfCopyVector8:
     }
 lookSpeedFromPoints:
     {
-        const uint32_t eyeY = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).y);
-        const uint32_t eyeTargetX = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).x);
-        const uint32_t eyeX = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).x);
-        const uint32_t eyeTargetY = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).y);
+        const uint32_t eyeY = std::bit_cast<uint32_t>(element<&Camera::eye>(viewVectorBase + 0x41a0).y);
+        const uint32_t eyeTargetX = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(viewVectorBase + 0x4160).x);
+        const uint32_t eyeX = std::bit_cast<uint32_t>(element<&Camera::eye>(viewVectorBase + 0x41a0).x);
+        const uint32_t eyeTargetY = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(viewVectorBase + 0x4160).y);
         const uint32_t lookDeltaX = bozo::fsub(ctx, eyeTargetX, eyeX);
         const uint32_t lookDeltaY = bozo::fsub(ctx, eyeTargetY, eyeY);
         const uint32_t absLookDeltaX = lookDeltaX & 0x7FFFFFFFu;
@@ -3845,7 +3865,7 @@ easeLook:
     hdResult = call.reg(s0);
     f[14] = 0x3d23d70au; // 0.04f
     f[15] = 0x38d1b717u; // 0.0001f
-    call.leave(s1, thisCamera + viewOffset169);
+    viewVectorBase = thisCamera + viewOffset169;
     f[20] = 0x3c23d70au; // 0.01f
     f[12] = element<&Camera::lookEaseRate>(hdResult);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn9)) return;
@@ -3853,20 +3873,20 @@ afterSmoothEasyIn9:
     element<&Camera::lookEaseRate>(hdResult) = easedLookRate;
     f[15] = f[20];
     f[14] = easedLookRate;
-    f[12] = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).x);
-    f[13] = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).x);
+    f[12] = std::bit_cast<uint32_t>(element<&Camera::eye>(viewVectorBase + 0x41a0).x);
+    f[13] = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(viewVectorBase + 0x4160).x);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn10)) return;
 afterSmoothEasyIn10:
-    element<&Camera::eye>(call.reg(s1) + 0x41a0).x = std::bit_cast<float>(static_cast<uint32_t>(easedEyeX));
+    element<&Camera::eye>(viewVectorBase + 0x41a0).x = std::bit_cast<float>(static_cast<uint32_t>(easedEyeX));
     f[15] = f[20];
-    f[12] = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).y);
+    f[12] = std::bit_cast<uint32_t>(element<&Camera::eye>(viewVectorBase + 0x41a0).y);
     f[14] = element<&Camera::lookEaseRate>(hdResult);
-    f[13] = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).y);
+    f[13] = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(viewVectorBase + 0x4160).y);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn11)) return;
 afterSmoothEasyIn11:
     {
-        element<&Camera::eye>(call.reg(s1) + 0x41a0).y = std::bit_cast<float>(static_cast<uint32_t>(easedEyeY));
-        const uint32_t offsetYAt2 = call.reg(s2) + viewOffsetSaved;
+        element<&Camera::eye>(viewVectorBase + 0x41a0).y = std::bit_cast<float>(static_cast<uint32_t>(easedEyeY));
+        const uint32_t offsetYAt2 = offsetYArray + viewOffsetSaved;
         const uint32_t wantedOffsetYArray = as<CameraUpdateFrame>(call.sp())->wantedOffsetYArray;
         currentOffsetY = element<&Camera::offsetY>(offsetYAt2);
         const uint32_t wantedOffsetYAt2 = wantedOffsetYArray + viewOffsetSaved;
@@ -3881,7 +3901,7 @@ afterSmoothEasyIn11:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t wantedOffsetZAt3 = call.reg(s3) + call.reg(s5);
+            const uint32_t wantedOffsetZAt3 = wantedOffsetZArray + call.reg(s5);
             wantedZ = element<&Camera::wantedOffsetZ>(wantedOffsetZAt3);
             const uint32_t offsetZAt3 = offsetZArray5 + call.reg(s5);
             currentOffsetZ = element<&Camera::offsetZ>(offsetZAt3);
@@ -3892,8 +3912,8 @@ afterSmoothEasyIn11:
         if (!bozo::fcond(ctx))
             goto zoomRate;
         {
-            const uint32_t eyeZ = std::bit_cast<uint32_t>(element<&Camera::eye>(call.reg(s1) + 0x41a0).z);
-            const uint32_t targetEyeZ = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(call.reg(s1) + 0x4160).z);
+            const uint32_t eyeZ = std::bit_cast<uint32_t>(element<&Camera::eye>(viewVectorBase + 0x41a0).z);
+            const uint32_t targetEyeZ = std::bit_cast<uint32_t>(element<&Camera::eyeTarget>(viewVectorBase + 0x4160).z);
             c0_05 = 0x3d4ccccdu; // 0.05f
             const uint32_t eyeDeltaZ = bozo::fsub(ctx, targetEyeZ, eyeZ);
             const uint32_t absEyeDeltaZ = eyeDeltaZ & 0x7FFFFFFFu;
@@ -3961,8 +3981,8 @@ afterMathfCopyVector9:
     offsetZ4 = bozo::fadd(ctx, offsetZ3, topHeightMid5);
     f[1] = offsetZ4;
     call.leave(v0, viewRow + 0xe60);
-    call.leave(s0, thisCamera + call.reg(v0));
-    hdResult = call.reg(s0);
+    losBuffer = thisCamera + call.reg(v0);
+    hdResult = losBuffer;
     call.leave(a1, thisCamera + call.reg(a1));
     call.move(a2, s0);
     as<CameraUpdateFrame>(call.sp())->offsetZ = offsetZ4;
@@ -3976,12 +3996,12 @@ afterHdLosTest2:
         call.move(a2, s0);
         if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult2)) return;
     afterCameraIsValidLOSResult2:
-        call.leave(s3, thisCamera + 0x4444);
+        losClearArray = thisCamera + 0x4444;
         if (validLos.full() != 0)
         {
             {
-                const uint32_t losClearAt = call.reg(s3) + call.reg(s5);
-                const uint64_t pointA3 = call.reg64(s0);
+                const uint32_t losClearAt = losClearArray + call.reg(s5);
+                const uint64_t pointA3 = losBuffer.full();
                 element<&Camera::losClear>(losClearAt) = 1u;
                 const uint64_t pointB3 = call.reg64(s2);
                 call.leave(v0, losClearAt);
@@ -4016,7 +4036,7 @@ afterHdLosTest2:
     centreBlocked:
         call.leave(v1, thisCamera + 0x42f0);
         as<CameraUpdateFrame>(call.sp())->clippedChaseRangeArray = call.reg(v1);
-        call.leave(v0, call.reg(s3) + call.reg(s5));
+        call.leave(v0, losClearArray + call.reg(s5));
         // type: v0 Camera 0x4444
         element<&Camera::losClear>(call.reg(v0)) = 0;
     }
@@ -4086,15 +4106,15 @@ rightProbe:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.leave(s0, call.sp() + offsetof(CameraUpdateFrame, probePoint));
-    hdResult = call.reg(s0);
-    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2987, {argIn(a1, as<CameraUpdateFrame>(call.sp())->workVector), argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
+    probePointAt = call.sp() + offsetof(CameraUpdateFrame, probePoint);
+    hdResult = probePointAt;
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2987, {argIn(a1, as<CameraUpdateFrame>(call.sp())->workVector), argIn64(a0, call.reg64(s4)), argIn64(a2, probePointAt.full())})) return;
 afterF1da2987:
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector8, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector8, {argIn64(a0, probePointAt.full()), argIn64(a1, probePointAt.full()), argIn64(a2, call.reg64(s2))})) return;
 afterMathfAddVector8:
     {
         const uint32_t viewOffset164 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
-        const uint64_t from = call.reg64(s0);
+        const uint64_t from = probePointAt.full();
         const uint32_t probeLosResult = call.sp() + offsetof(CameraUpdateFrame, losResult);
         losTargetOffset2 = viewOffset164 + 0x4160;
         call.leave(v0, viewOffset164);
@@ -4116,12 +4136,12 @@ afterHdLosTest4:
         call.move(a0, s1);
         if (validLos.full() != 0)
         {
-            if (call.callGuest(8, kMathfDist3, kAfterMathfDist33, {argIn64(a1, call.reg64(s0))})) return;
+            if (call.callGuest(8, kMathfDist3, kAfterMathfDist33, {argIn64(a1, probePointAt.full())})) return;
         afterMathfDist33:
             {
                 probeLength = probeSpan;
                 as<CameraUpdateFrame>(call.sp())->losHit = 1u;
-                const uint64_t pointA = call.reg64(s0);
+                const uint64_t pointA = probePointAt.full();
                 const uint32_t pointB = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
                 call.leave(v1, 1);
                 if (call.callGuest(8, kMathfDist3, kAfterMathfDist34, {argIn64(a0, pointA), argIn(a1, pointB)})) return;
@@ -4151,16 +4171,16 @@ thirdProbe:
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, workVector2), argIn(a1, vehicle13)})) return;
     }
 afterMathfSetFVector6:
-    call.leave(s0, call.sp() + offsetof(CameraUpdateFrame, rearProbePoint));
-    hdResult = call.reg(s0);
-    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2988, {argIn(a1, as<CameraUpdateFrame>(call.sp())->workVector), argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
+    rearProbePointAt = call.sp() + offsetof(CameraUpdateFrame, rearProbePoint);
+    hdResult = rearProbePointAt;
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2988, {argIn(a1, as<CameraUpdateFrame>(call.sp())->workVector), argIn64(a0, call.reg64(s4)), argIn64(a2, rearProbePointAt.full())})) return;
 afterF1da2988:
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector9, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector9, {argIn64(a0, rearProbePointAt.full()), argIn64(a1, rearProbePointAt.full()), argIn64(a2, call.reg64(s2))})) return;
 afterMathfAddVector9:
     {
         const uint32_t viewOffset165 = as<CameraUpdateFrame>(call.sp())->viewOffset16;
         const uint32_t probeLosResult2 = call.sp() + offsetof(CameraUpdateFrame, losResult);
-        const uint64_t from2 = call.reg64(s0);
+        const uint64_t from2 = rearProbePointAt.full();
         losTargetOffset3 = viewOffset165 + 0x4160;
         call.leave(v0, viewOffset165);
         call.leave64(a0, from2);
@@ -4184,12 +4204,12 @@ afterCameraIsValidLOSResult5:
     call.move(a0, s1);
     if (validLos.full() != 0)
     {
-        if (call.callGuest(8, kMathfDist3, kAfterMathfDist35, {argIn64(a1, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfDist3, kAfterMathfDist35, {argIn64(a1, rearProbePointAt.full())})) return;
     afterMathfDist35:
         {
             probeLength = probeSpan;
             as<CameraUpdateFrame>(call.sp())->losHit = 1u;
-            const uint64_t pointA2 = call.reg64(s0);
+            const uint64_t pointA2 = rearProbePointAt.full();
             const uint32_t pointB2 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
             call.leave(v1, 1);
             if (call.callGuest(8, kMathfDist3, kAfterMathfDist36, {argIn64(a0, pointA2), argIn(a1, pointB2)})) return;
@@ -4393,11 +4413,11 @@ ground:
 groundFlags:
     collisionB = element<&Camera::collisionB>(call.reg(v0) + 0x43f4);
     call.leave(v1, collisionB);
-    call.leave(s2, thisCamera + 0x4464);
+    slopeAdjustArray = thisCamera + 0x4464;
     if (wide(collisionB) == 0)
     {
         {
-            const uint32_t slopeAdjustAt = call.reg(s2) + call.reg(s5);
+            const uint32_t slopeAdjustAt = slopeAdjustArray + call.reg(s5);
             slopeAdjust = element<&Camera::slopeAdjust>(slopeAdjustAt);
             call.leave(v0, slopeAdjustAt);
             call.leave(v1, slopeAdjust);
@@ -4563,7 +4583,7 @@ afterMathfSubVector5:
         f[2] = 0x3f800000u;
         topHeightMid6 = as<Vehicle>(vehicle16)->topHeightMid;
         workZ5 = as<CameraUpdateFrame>(call.sp())->workZ;
-        const uint32_t slopeAdjustAt2 = call.reg(s2) + viewOffsetSaved;
+        const uint32_t slopeAdjustAt2 = slopeAdjustArray + viewOffsetSaved;
         {
             const uint32_t topHeightLift = bozo::fadd(ctx, topHeightMid6, 0x3f800000u);
             slopeAdjust2 = element<&Camera::slopeAdjust>(slopeAdjustAt2);

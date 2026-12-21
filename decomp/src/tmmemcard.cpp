@@ -1460,6 +1460,7 @@ TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
     {
         kDoesTwistedDirectoryExist = 0x18bd68, kCreateUserDirectory = 0x1dd070, kCheckMemoryCardStatus = 0x1de0d0, kMcSeek = 0x1de310, kMcClose = 0x1deb80, kMcOpen = 0x1debd8, kMcWrite = 0x1dec70, kMcRead = 0x1decb8, kStrcpy = 0x21dcd0, kStrncat = 0x21df20, kStatusChecked = 0x18c06c, kDirectoryChecked = 0x18c094, kDirectoryCreated = 0x18c0bc, kPathDirectory = 0x18c0d8, kPathSlash = 0x18c0ec, kPathName = 0x18c100, kOldOpened = 0x18c13c, kOldRead = 0x18c154, kOldClosed = 0x18c34c, kOpened = 0x18c3a0, kFirstWord = 0x18c3b8, kSecondWord = 0x18c3d0, kUnlocksWritten = 0x18c3f0, kUnlockCountWritten = 0x18c408, kUnlocksSkipped = 0x18c428, kRecordsWritten = 0x18c448, kRecordFlagsWritten = 0x18c460, kClosed = 0x18c474, kMergeMasks = 0x18c1f8, kFail = 0x18c0c4
     };
+    const RegVar storedLockBits{call, a1}; // a1, role 15
     const RegVar dirExists{call, v0}; // v0, role 4
     const RegVar createResult{call, v0}; // v0, role 6
     const RegVar oldLockWord{call, t4}; // t4, role 9
@@ -1772,7 +1773,7 @@ oldOpened:
             const uint64_t lockBits12 = lockBits5 | lockBit36Mask;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits12;
             const uint64_t lockBits6 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
-            call.leave64(a1, lockBits6);
+            storedLockBits.setFull(lockBits6);
         }
         {
             const uint64_t lockHigh = oldLockWord.full() >> 37;
@@ -1780,9 +1781,9 @@ oldOpened:
             const uint64_t lowMaskStep2 = lowMaskStep1 | 0xffffull;
             const uint64_t lowMaskStep3 = lowMaskStep2 << 16;
             const uint64_t lockLowMask = lowMaskStep3 | 0xffffull;
-            const uint64_t lockMaskShifted = call.reg64(a1) >> 37;
+            const uint64_t lockMaskShifted = storedLockBits.full() >> 37;
             const uint64_t lockHighMasked = lockHigh & lockMaskShifted;
-            const uint64_t lockBitsLow = call.reg64(a1) & lockLowMask;
+            const uint64_t lockBitsLow = storedLockBits.full() & lockLowMask;
             const uint64_t lockHigh23 = lockHighMasked & 0x7fffffull;
             const uint64_t cardPort3 = thisCard.full();
             const uint64_t lockHighBits = lockHigh23 << 37;

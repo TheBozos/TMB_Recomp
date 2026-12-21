@@ -689,6 +689,7 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     uint32_t envHeliSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &chaseEaseRate = f[21]; // f21, role 2
     uint32_t &pointHeading = f[0]; // f0, role 1
     uint32_t &easedTurnRate = f[0]; // f0, role 5,29
     uint32_t &easedYaw = f[0]; // f0, role 6,30
@@ -1055,7 +1056,7 @@ afterMathfRotationFromPointToPoint:
             as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff = chaseYawError;
             f[0] = chaseYawError;
             easeEpsilon = c0_0001;
-            f[21] = c0_01;
+            chaseEaseRate = c0_01;
             f[22] = c0_02;
             nearPointRadius = c650;
         }
@@ -1068,7 +1069,7 @@ afterBoundFAngle2:
     yawDiff5 = as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff;
     f[13] = f[22];
     f[12] = as<EnvHeli>(envHeliSaved)->turnRate;
-    f[14] = f[21];
+    f[14] = chaseEaseRate;
     yawDiff6 = yawDiff5 & 0x7FFFFFFFu;
     f[0] = yawDiff6;
     f[15] = easeEpsilon;
@@ -1088,7 +1089,7 @@ afterSmoothEasyInAngleTC2:
     cs16 = as<EnvHeli>(envHeliSaved)->cs;
     call.leave(v0, cs16);
     // type: v0 HierCsPool
-    f[14] = f[21];
+    f[14] = chaseEaseRate;
     f[15] = easeEpsilon;
     as<HierCsPool>(cs16)->yaw = easedYaw;
     f[12] = as<HierCsPool>(cs16)->pitch;
@@ -1149,7 +1150,7 @@ afterMathfManhatDist2D4:
     {
         {
             const uint32_t attackSpeed = as<EnvHeli>(envHeliSaved)->attackSpeed;
-            const uint32_t f14Value2 = f[21];
+            const uint32_t f14Value2 = chaseEaseRate;
             const uint32_t mphToFrameSpeed2 = 0x3cc83fb7u; // 0.0244444f
             const uint32_t f15Value2 = easeEpsilon;
             const uint32_t attackTargetSpeed = bozo::fmul(ctx, attackSpeed, mphToFrameSpeed2);

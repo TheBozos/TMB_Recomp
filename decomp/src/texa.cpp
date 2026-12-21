@@ -69,6 +69,10 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     {
         kMipLoop = 0x1fbab4, kMipNext = 0x1fbb0c, kMipsResident = 0x1fba94, kSlotSearch = 0x1fbc34, kSkip = 0x1fba20, kDisplayBuffer = 0x1fba28, kActivate = 0x1fba54, kResidentMarked = 0x1fba84, kMipSlotTaken = 0x1fbad4, kMipResident = 0x1fbb3c, kMarkUsed = 0x1fbb64, kNotResident = 0x1fbb8c, kSlotTaken = 0x1fbba4, kTakeSlot = 0x1fbbec, kSlotUsed = 0x1fbc4c, kSlotNext = 0x1fbc64, kSlotFound = 0x1fbc6c, kSlotFreed = 0x1fbcac
     };
+    const RegVar dmaCursor{call, t2}; // t2, role 10
+    const RegVar bankNumber{call, t3}; // t3, role 14
+    const RegVar tex0Bits{call, t5}; // t5, role 1
+    const RegVar texVramBase{call, t6}; // t6, role 12
     const RegVar bankOffset{call, v0}; // v0, role 9
     const RegVar binTableAt{call, v1}; // v1, role 11
     const RegVar slotBankOffset{call, a3}; // a3, role 9
@@ -134,13 +138,13 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     default:
         return;
     }
-    call.leave(t5, as<Tex0Qword>(tex0Qword)->tex0);
+    tex0Bits = as<Tex0Qword>(tex0Qword)->tex0;
     if (call.reg64(a0) == 0)
         goto displayBuffer;
     {
         // type: s0 HierScratchpad
         const uint32_t useCounter = as<HierScratchpad>(hierScratch)->useCounter;
-        texFormat = 0x3f00000ull & call.reg64(t5);
+        texFormat = 0x3f00000ull & tex0Bits.full();
         call.leave(t2, 0x3f00000);
         call.leave(t3, 0x1b00000);
         call.leave64(t4, texFormat);
@@ -240,7 +244,7 @@ activate:
     if (static_cast<int64_t>(wide(vramWord)) >= 0)
         goto notResident;
     {
-        const uint64_t highBits = call.reg64(t5) & 0xc000ull;
+        const uint64_t highBits = tex0Bits.full() & 0xc000ull;
         const uint64_t lowBits3 = call.reg64(t4) & 0x7ull;
         const uint32_t slot = as<TexInfo>(texInfoEntry)->slot;
         const uint32_t returnSite = call.reg(ra) + 0;
@@ -472,13 +476,13 @@ slotTaken:
     tmb::decomp::lifted::ld128(call, (hierScratch + 0xf0), &call.ctx->r[t8]);
     tmb::decomp::lifted::st128(call, call.reg(t2), &call.ctx->r[t8]);
     {
-        as<TexRecord>(call.reg(t3) - 0x10)->bitbltDbp = call.reg(t6);
+        as<TexRecord>(call.reg(t3) - 0x10)->bitbltDbp = texVramBase;
         const uint64_t lowBits3b = call.reg64(t4) & 0x7ull;
-        as<QwData>(call.reg(t2))->word1 = call.reg(t3);
-        const uint32_t cursor2 = call.reg(t2) + 0x10;
+        as<QwData>(dmaCursor)->word1 = call.reg(t3);
+        const uint32_t cursor2 = dmaCursor + 0x10;
         as<Vu1DmaPkt>(dmaPacket)->cursor = cursor2;
         // type: a1 Tex0Qword
-        as<Tex0Qword>(tex0Qword)->basePointer = call.reg(t6);
+        as<Tex0Qword>(tex0Qword)->basePointer = texVramBase;
         const uint32_t useCounter2 = as<HierScratchpad>(hierScratch)->useCounter;
         call.leave(t2, cursor2);
         call.leave64(t4, lowBits3b);
@@ -504,11 +508,11 @@ takeSlot:
     binTableAt = as<HierScratchpad>(hierScratch)->binTable;
     call.leave(a3, 0x960);
     binSlotsAt = as<HierScratchpad>(hierScratch)->binSlots;
-    call.leave64(t3, call.reg64(t3) & 0x1full);
-    slotBankOffset.setFull(bozo::mult(ctx->hi, ctx->lo, 0x960u, call.reg(t3)));
+    bankNumber.setFull(call.reg64(t3) & 0x1full);
+    slotBankOffset.setFull(bozo::mult(ctx->hi, ctx->lo, 0x960u, bankNumber));
     {
         as<HierScratchpad>(hierScratch)->savedS1 = slotUseCounter;
-        const uint32_t binOffset = call.reg(t3) << 3;
+        const uint32_t binOffset = bankNumber << 3;
         as<HierScratchpad>(hierScratch)->savedS2 = call.reg(s2);
         const uint32_t allBinsAt = binTableAt + binOffset;
         const uint32_t bankSlots2 = binSlotsAt + slotBankOffset;

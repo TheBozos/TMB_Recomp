@@ -2303,6 +2303,8 @@ TMB_ROUTINE(0x1a8c28, "vehicleUpdateFires__7Vehicle", calls, none)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &oldHealth = f[0]; // f0, role 5
+    uint32_t &oldTurbo = f[0]; // f0, role 9
     const auto restore = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     const auto flag = [&](uint32_t offset) {
         call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.read<int8_t>(self + offset))));
@@ -2364,9 +2366,9 @@ sounded:
             // type: s0 Vehicle
             f[0] = as<Vehicle>(self)->health;
             draa_vehicleFloat(call, 1, kOne);
-            if (!less(f[1], f[0]) || flag(0x475))
+            if (!less(f[1], oldHealth) || flag(0x475))
                 goto timed;
-            health = bozo::fsub(ctx, f[0], f[1]);
+            health = bozo::fsub(ctx, oldHealth, f[1]);
             f[0] = health;
             as<Vehicle>(self)->health = health;
         }
@@ -2410,11 +2412,11 @@ boosting:
         const uint32_t vehicle = self;
         f[0] = as<Vehicle>(vehicle)->turbo;
         draa_vehicleFloat(call, 1, kTwoAndHalf);
-        if (!less(f[1], f[0]) && !flag(0x48e))
+        if (!less(f[1], oldTurbo) && !flag(0x48e))
             return restore();
         if (flag(0x48b) && !flag(0x489))
         {
-            turbo = bozo::fsub(ctx, f[0], f[1]);
+            turbo = bozo::fsub(ctx, oldTurbo, f[1]);
             f[0] = turbo;
             as<Vehicle>(vehicle)->turbo = turbo;
         }
@@ -2466,6 +2468,7 @@ TMB_ROUTINE(0x1ae0c8, "vehicleRestoreHealth__7Vehiclef", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &healthCap = f[1]; // f1, role 4
     uint32_t &healthCeil = f[0]; // f0, role 5
     uint32_t &oldHealth = f[2]; // f2
     const auto finish = [&] {
@@ -2523,19 +2526,19 @@ cleared:
         oldHealth = as<Vehicle>(vehicle)->health;
         f[1] = as<Vehicle>(vehicle)->maxHealth;
         draa_vehicleFloat(call, 0, kOne);
-        bozo::fcompare(ctx, bozo::ps2f::le(f[1], oldHealth));
+        bozo::fcompare(ctx, bozo::ps2f::le(healthCap, oldHealth));
         as<VehicleVehicleRestoreHealthFrame>(call.sp())->hitRecordWord4 = f[0];
         if (bozo::fcond(ctx)) // full already
             return finish();
         {
-            const uint32_t healthGain = bozo::fmul(ctx, f[1], f[20]);
+            const uint32_t healthGain = bozo::fmul(ctx, healthCap, f[20]);
             const uint32_t restoredHealth = bozo::fadd(ctx, oldHealth, healthGain);
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], restoredHealth));
+            bozo::fcompare(ctx, bozo::ps2f::lt(healthCap, restoredHealth));
             as<Vehicle>(vehicle)->health = restoredHealth;
             f[0] = restoredHealth;
         }
         if (bozo::fcond(ctx))
-            as<Vehicle>(vehicle)->health = f[1];
+            as<Vehicle>(vehicle)->health = healthCap;
         destructible0 = as<Vehicle>(vehicle)->destructible0;
         call.leave(v0, destructible0);
         if (wide(destructible0) == 0)
@@ -3320,6 +3323,8 @@ TMB_ROUTINE(0x1aa5f0, "vehicleUpdatePitch__7Vehicle", calls, none)
     {
         kSmoothEasyIn = 0x1ee1c8, kEased = 0x1aa73c, kLevelled = 0x1aa7cc, kFollowed = 0x1aa808
     };
+    const RegVar pitchInput{call, v1}; // v1, role 2
+    const RegVar downInput{call, v1}; // v1, role 5
     const RegVar car{call, s0}; // s0
     uint32_t self = car; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3371,9 +3376,9 @@ TMB_ROUTINE(0x1aa5f0, "vehicleUpdatePitch__7Vehicle", calls, none)
             call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->pitchBoost)));
             goto rate;
         }
-        call.leave(v1, as<Vehicle>(self)->padDriveByte7);
+        pitchInput = as<Vehicle>(self)->padDriveByte7;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
+    call.leave(v0, static_cast<int64_t>(pitchInput.full()) < 2);
     if (call.reg64(v0) != 0)
     {
         {
@@ -3388,7 +3393,7 @@ TMB_ROUTINE(0x1aa5f0, "vehicleUpdatePitch__7Vehicle", calls, none)
         }
     }
     call.leave(v0, 0x7f);
-    if (call.reg64(v1) == 0)
+    if (pitchInput.full() == 0)
     {
         padButtonsByte3 = as<Vehicle>(self)->padButtonsByte;
         call.leave(v1, padButtonsByte3);
@@ -3451,10 +3456,10 @@ rate:
         easeFrom = as<Vehicle>(self)->angularStepWord;
         goto follow;
     }
-    call.move(v1, v0);
+    downInput.setFull(call.reg64(v0));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
+        call.leave(v0, static_cast<int64_t>(downInput.full()) < 2);
         if (call.reg64(v0) != 0)
         {
             easeTo = easeTo ^ 0x80000000;
@@ -3462,7 +3467,7 @@ rate:
         else
         {
             {
-                const uint32_t downInputInt = call.reg(v1);
+                const uint32_t downInputInt = downInput;
                 const uint32_t downInputFloat = bozo::ps2f::fromInt(downInputInt);
                 const uint32_t c0_007874022 = 0x3c010204u; // 0.00787402f
                 const uint32_t downInputRate = bozo::fmul(ctx, downInputFloat, easeTo);
@@ -4492,6 +4497,8 @@ TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls,
     {
         kCollisSlideVehicle = 0x11a260, kTireInitJump = 0x18ad58, kTransform = 0x1da1e8, kMathfNormalize = 0x1da778, kMathfMatrixFromNormal = 0x1dbef0, kTransformed = 0x1af120, kMatrixMade = 0x1af134, kTransformedByNormal = 0x1af148, kNormalized = 0x1af16c, kJumped = 0x1af258, kDirNormalized = 0x1af2d4, kSlid = 0x1af2f0, kTire = 0x1af1a0
     };
+    const RegVar scaleFlag{call, s6}; // s6, role 1
+    const RegVar damageArg{call, a2}; // a2, role 0
     const RegVar localDir{call, s0}; // s0, role 1,2
     const RegVar tireIndex{call, s0}; // s0, role 3,4,5,6
     const RegVar damageDir{call, s2}; // s2, role 1
@@ -4532,19 +4539,19 @@ TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls,
         return;
     }
     call.open64(0x110, {{s4, 0x90}, {s6, 0xb0}, {s3, 0x80}, {s2, 0x70}, {ra, 0xe0}, {fp, 0xd0}, {s7, 0xc0}, {s5, 0xa0}, {s1, 0x60}, {s0, 0x50}});
-    call.leave64(v0, call.reg64(a2) ^ 0x3e8ull);
+    call.leave64(v0, damageArg.full() ^ 0x3e8ull);
     damageStrength = 0x32;
     if (call.reg64(v0) != 0)
-        damageStrength.setFull(call.reg64(a2));
+        damageStrength.setFull(damageArg.full());
     thisVehicle.setFull(call.reg64(a0));
     self = thisVehicle;
     damageDir.setFull(call.reg64(a1));
     fvector = damageDir;
-    call.move(s6, a3);
+    scaleFlag.setFull(call.reg64(a3));
     as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->savedF22 = f[22];
     as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->savedF21 = f[21];
     as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->savedF20 = f[20];
-    if (call.reg64(s6) != 0)
+    if (scaleFlag.full() != 0)
     {
         {
             const uint32_t damageInt = damageStrength;
@@ -4705,7 +4712,7 @@ nextTire:
     call.leave(v0, 0x32);
     if (call.reg64(s5) == 0)
         damageStrength.setFull(0x32ull);
-    if (call.reg64(s6) != 0)
+    if (scaleFlag.full() != 0)
     {
         hitX = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
         f[1] = 0;
@@ -5421,6 +5428,7 @@ TMB_ROUTINE(0x1a8db8, "vehicleUpdateAnimations__7Vehicle", calls, none)
     {
         kAxleUpdate = 0x10e280, kAddMessage = 0x112358, kGrimUpdate = 0x136618, kPlayIceThawedSound = 0x16cfc0, kTerminateChargerSpecialChargeUpSound = 0x17cdb0, kAnimationGetHandle = 0x1bdc20, kAnimationStartReverse = 0x1bdee0, kAnimationPause = 0x1be190, kAnimationIsRunning = 0x1be660, kHierSetSwitch = 0x1d4ff8, kParticleCreateFx = 0x1e6610, kClear = 0x21d0b8, kCleared = 0x1a8dfc, kPaused = 0x1a8e24, kHandle1 = 0x1a8e4c, kRunningChecked = 0x1a8e54, kReversed1 = 0x1a8e68, kHandle2 = 0x1a8e88, kReversed2 = 0x1a8e94, kHandle3 = 0x1a8ebc, kReversed3 = 0x1a8ec8, kHandle4 = 0x1a8ee8, kReversed4 = 0x1a8ef4, kMessageAdded = 0x1a8f2c, kFxCreated = 0x1a8f4c, kThawSounded = 0x1a8f54, kSwitch2044Off = 0x1a8f6c, kSwitch2048Off = 0x1a8f78, kSwitch2774Off = 0x1a8fac, kChargeSoundEnded = 0x1a8fb4, kListSwitchOff = 0x1a8fd0, kGrimUpdated = 0x1a8ff4, kAxleUpdated = 0x1a900c, kListSwitch = 0x1a8fb8
     };
+    const RegVar freezeCount{call, v1}; // v1, role 4
     const RegVar animRunning{call, v0}; // v0, role 10
     const RegVar buttonsByte2{call, s0}; // s0, role 1
     const RegVar switchIndex{call, s0}; // s0, role 2,3
@@ -5526,12 +5534,12 @@ cleared:
     paused:
         call.leave(a1, as<Vehicle>(vehicleSaved)->vehicleKind);
     }
-    call.leave(v1, as<Vehicle>(vehicleSaved)->freezeFrame);
+    freezeCount = as<Vehicle>(vehicleSaved)->freezeFrame;
 checkFrames:
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 171);
+    call.leave(v0, static_cast<int64_t>(freezeCount.full()) < 171);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 241);
+        call.leave(v0, static_cast<int64_t>(freezeCount.full()) < 241);
         if (c)
             goto lateChecked;
     }
@@ -5738,6 +5746,7 @@ TMB_ROUTINE(0x1a3c68, "vehicleSetToPosition__7VehicleP8_fvectorf", calls, none)
     {
         kCollisSlideVehicle = 0x11a260, kTireInitializeFreeFall = 0x18ace0, kTireUpdateRotationFromPlane = 0x18b570, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kClear = 0x21d0b8, kPositionSet = 0x1a3cb0, kAnglesSet = 0x1a3cc8, kMatrixMade = 0x1a3cd8, kGroundFound = 0x1a3d54, kTiresTurned = 0x1a3db4, kReparented = 0x1a3dbc, kCopied1d0 = 0x1a3dcc, kCopiedD0 = 0x1a3ddc, kCopied250 = 0x1a3de8, kCopied260 = 0x1a3df8, kCopied50 = 0x1a3e08, kZeroed1e0 = 0x1a3e24, kTire1 = 0x1a3e34, kTire2 = 0x1a3e40, kTire3 = 0x1a3e4c, kTire4 = 0x1a3e58, kSlid = 0x1a3e6c, kTire1Again = 0x1a3e88, kZeroed1f0 = 0x1a3eb4, kCleared = 0x1a3ec4, kRaise = 0x1a3d30
     };
+    const RegVar carCs{call, a3}; // a3, role 5
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar targetPosition{call, s1}; // s1, role 1
     const RegVar tireIndex{call, s2}; // s2, role 1,2
@@ -5888,7 +5897,7 @@ groundFound:
         defaultGround = fieldAt<&TheGame::defaultGroundHeight>(groundHeightBase + 0x3d78);
         call.leave(v0, groundHeightBase);
         call.leave(v1, 0x1b0000);
-        call.leave(a3, hierCsPool2);
+        carCs = hierCsPool2;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(defaultGround, heightAbove));
     call.move(a0, a3);
@@ -5903,13 +5912,13 @@ groundFound:
         }
     }
     bottomZ = as<Vehicle>(vehicleSaved)->bottomZ;
-    call.leave(a1, call.reg(a3) + 0x20);
+    call.leave(a1, carCs + 0x20);
     call.move(a0, s0);
     call.move(a2, sp);
     {
         const uint32_t groundGap = bozo::fadd(ctx, hatHeight, bottomZ);
         const uint32_t groundedZ = bozo::fsub(ctx, modelZ, groundGap);
-        as<HierCsPool>(call.reg(a3))->positionZ = groundedZ;
+        as<HierCsPool>(carCs)->positionZ = groundedZ;
         f[0] = groundedZ;
         f[20] = 0u;
     }
@@ -6034,6 +6043,7 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
     {
         kMathfSetFVector = 0x1dc018, kParticleCreateFx = 0x1e67d0, kOffset3 = 0x1b0718, kOffset6 = 0x1b075c, kOffset9 = 0x1b079c, kOffset9Kind1e0 = 0x1b0808, kOffset15 = 0x1b0844, kFxStarted = 0x1b0874
     };
+    const RegVar carKind{call, v1}; // v1, role 1
     const RegVar thisVehicle{call, s0}; // s0, role 1
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -6070,7 +6080,7 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
     }
     if (onFire != 1ull)
     {
-        call.leave(v1, as<Vehicle>(static_cast<uint32_t>(vehicle))->vehicleKind);
+        carKind = as<Vehicle>(static_cast<uint32_t>(vehicle))->vehicleKind;
     }
     else
     {
@@ -6078,8 +6088,8 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
         goto burning;
     }
     {
-        const bool c = call.reg64(v1) == 0x100ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 257);
+        const bool c = carKind.full() == 0x100ull;
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 257);
         if (c)
             goto fireAt3;
     }
@@ -6089,8 +6099,8 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == 0x80ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 129);
+                const bool c = carKind.full() == 0x80ull;
+                call.leave(v0, static_cast<int64_t>(carKind.full()) < 129);
                 if (c)
                     goto plainFire;
             }
@@ -6100,8 +6110,8 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(v1) == 0x40ull;
-                        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 65);
+                        const bool c = carKind.full() == 0x40ull;
+                        call.leave(v0, static_cast<int64_t>(carKind.full()) < 65);
                         if (c)
                             goto plainFire;
                     }
@@ -6111,7 +6121,7 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
                         if (!c)
                         {
                             call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-                            if (call.reg64(v1) == 0x20ull)
+                            if (carKind.full() == 0x20ull)
                                 goto plainFire;
                             call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
                             goto done;
@@ -6119,15 +6129,15 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
                     }
                     call.leave(v0, 0x60);
                     call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-                    if (call.reg64(v1) == 0x60ull)
+                    if (carKind.full() == 0x60ull)
                         goto fireAt3;
                     call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
                     goto done;
                 }
             }
             {
-                const bool c = call.reg64(v1) == 0xc0ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 193);
+                const bool c = carKind.full() == 0xc0ull;
+                call.leave(v0, static_cast<int64_t>(carKind.full()) < 193);
                 if (c)
                     goto fireAt3;
             }
@@ -6137,7 +6147,7 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
                 if (!c)
                 {
                     call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-                    if (call.reg64(v1) == 0xa0ull)
+                    if (carKind.full() == 0xa0ull)
                         goto plainFire;
                     call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
                     goto done;
@@ -6145,15 +6155,15 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
             }
             call.leave(v0, 0xe0);
             call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-            if (call.reg64(v1) == 0xe0ull)
+            if (carKind.full() == 0xe0ull)
                 goto plainFire;
             call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
             goto done;
         }
     }
     {
-        const bool c = call.reg64(v1) == 0x180ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 385);
+        const bool c = carKind.full() == 0x180ull;
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 385);
         if (c)
             goto fireAt3;
     }
@@ -6163,8 +6173,8 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
         if (!c)
         {
             {
-                const bool c = call.reg64(v1) == 0x140ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 321);
+                const bool c = carKind.full() == 0x140ull;
+                call.leave(v0, static_cast<int64_t>(carKind.full()) < 321);
                 if (c)
                     goto smallFire;
             }
@@ -6174,7 +6184,7 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
                 if (!c)
                 {
                     call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-                    if (call.reg64(v1) == 0x120ull)
+                    if (carKind.full() == 0x120ull)
                         goto plainFire;
                     call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
                     goto done;
@@ -6182,15 +6192,15 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
             }
             call.leave(v0, 0x160);
             call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-            if (call.reg64(v1) == 0x160ull)
+            if (carKind.full() == 0x160ull)
                 goto plainFire;
             call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
             goto done;
         }
     }
     {
-        const bool c = call.reg64(v1) == 0x1c0ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 449);
+        const bool c = carKind.full() == 0x1c0ull;
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 449);
         if (c)
             goto fireAt9;
     }
@@ -6200,20 +6210,20 @@ TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
         if (!c)
         {
             call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-            if (call.reg64(v1) == 0x1a0ull)
+            if (carKind.full() == 0x1a0ull)
                 goto fireAt6;
             call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
             goto done;
         }
     }
     {
-        const bool c = call.reg64(v1) == 0x1e0ull;
+        const bool c = carKind.full() == 0x1e0ull;
         call.leave(v0, 0x220);
         if (c)
             goto kind1e0;
     }
     call.leave64(ra, as<VehicleSetCarOnFireFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) == call.reg64(v0))
+    if (carKind.full() == call.reg64(v0))
         goto fireAt9;
     call.leave64(s1, as<VehicleSetCarOnFireFrame>(call.sp())->savedS1);
     goto done;
@@ -6980,6 +6990,7 @@ TMB_ROUTINE(0x1a3ef8, "vehicleInit__7Vehicle", calls, none)
     {
         kAxleInit = 0x10e0d0, kCollisInitPoints = 0x115b78, kVehicleTakeHit = 0x125430, kGrimInit = 0x136468, kSetInteractive = 0x142d70, kInitLauncher = 0x144ff0, kShadow2ndOnOff = 0x15e598, kInitVehicleSound = 0x16a868, kInitShieldSound = 0x172310, kInitFlameSound = 0x17a068, kTankCarInit = 0x188bb0, kVehicleInitDynamics = 0x1a4238, kVehicleRecomputeDeltas = 0x1a8228, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kMathfSetFVector = 0x1dc008, kPlightCreatePlayerLight = 0x1eb7f0, kPlightCreateCarLight = 0x1eb878, kCeilf = 0x2137d8, kClear = 0x21d0b8, kCleared300 = 0x1a3f48, kCleared474 = 0x1a3f60, kDynamicsInit = 0x1a3fcc, kZeroed1f0 = 0x1a3ff4, kModelUnit = 0x1a4000, kUnitD0 = 0x1a4008, kZeroed220 = 0x1a401c, kUnit190 = 0x1a4024, kUp280 = 0x1a4038, kDeltasDone = 0x1a4044, kInteractiveSet = 0x1a4088, kModelDrawn = 0x1a40a0, kShadowDrawn = 0x1a40b4, kShadowOn = 0x1a40c0, kHitCleared = 0x1a40d8, kCeiled = 0x1a40ec, kHitTaken = 0x1a4110, kPointsInit = 0x1a4118, kLauncherInit = 0x1a4130, kPlayerLit = 0x1a4178, kCarLit = 0x1a4188, kSoundInit = 0x1a4198, kFlameSoundInit = 0x1a41a0, kShieldSoundInit = 0x1a41a8, kTankInit = 0x1a41c0, kGrimInitDone = 0x1a41d8, kKindInit = 0x1a41f0, kResetWord = 0x1a4058
     };
+    const RegVar vehicleState{call, a1}; // a1, role 22
     const RegVar fxIdCursor{call, v0}; // v0, role 12
     const RegVar fxSlotsLeft{call, v1}; // v1, role 13
     const RegVar vehiclePosition{call, s1}; // s1, role 1
@@ -7215,10 +7226,10 @@ pointsInit:
     {
         if (call.callGuest(8, kInitLauncher, kLauncherInit, {argIn64(a1, car.full())})) return;
     launcherInit:
-        call.leave(a1, as<Vehicle>(self)->state);
+        vehicleState = as<Vehicle>(self)->state;
     }
     {
-        const uint32_t stateMinus1 = call.reg(a1) - 0x1;
+        const uint32_t stateMinus1 = vehicleState - 0x1;
         isPlayerOrAi = wide(stateMinus1) < 0x2ull;
         const uint64_t vehicleSoundSaved = call.reg64(s3);
         call.leave(v0, isPlayerOrAi);
@@ -7245,7 +7256,7 @@ pointsInit:
             call.move(a0, s3);
             goto sounds;
         }
-        if (call.reg64(a1) == call.reg64(v0))
+        if (vehicleState.full() == call.reg64(v0))
         {
             if (call.callGuest(8, kPlightCreatePlayerLight, kPlayerLit, {argIn(a0, as<Vehicle>(self)->cs)})) return;
         playerLit:
@@ -7875,11 +7886,14 @@ TMB_ROUTINE(0x1aa158, "vehicleUpdateTurn__7Vehicle", calls, none)
     {
         kInputUsingUSB = 0x1d8d70, kSmoothEasyIn = 0x1ee1c8, kRightUsb = 0x1aa38c, kLeftUsb = 0x1aa410, kSteered = 0x1aa458, kCentred = 0x1aa51c, kSnapCheck = 0x1aa53c
     };
+    const RegVar leftInput{call, v1}; // v1, role 9
+    const RegVar rightInput{call, a1}; // a1, role 2
     const RegVar usingUsb{call, v0}; // v0, role 25,30
     const RegVar thisVehicle{call, s0}; // s0, role 1
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &leftTurnTarget = f[20]; // f20, role 5
     uint32_t &driftScale = f[0]; // f0, role 7
     uint32_t &easedSteer = f[0]; // f0, role 18
     uint32_t &negDeadZone = f[0]; // f0, role 24
@@ -8006,13 +8020,13 @@ noSteering:
 readRight:
     call.leave(a0, as<Vehicle>(vehicleSaved)->padDriveByte6);
 readAmount:
-    call.leave(a1, as<Vehicle>(vehicleSaved)->padDriveByte6);
+    rightInput = as<Vehicle>(vehicleSaved)->padDriveByte6;
 checkAmount:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 2);
+    call.leave(v0, static_cast<int64_t>(rightInput.full()) < 2);
     call.move(a2, a1);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.reg64(a1) < 0x32ull);
+        call.leave(v0, rightInput.full() < 0x32ull);
     }
     else
     {
@@ -8137,7 +8151,7 @@ slowBlend:
     }
     else
     {
-        f[0] = call.reg(a1);
+        f[0] = rightInput;
         rightAmountFloat = bozo::ps2f::fromInt(f[0]);
         c0_00787402 = 0x3c010204u; // 0.00787402f
         f[1] = c0_00787402;
@@ -8184,17 +8198,17 @@ easeRight:
 notRight:
     padDriveByte53 = as<Vehicle>(vehicleSaved)->padDriveByte5;
     call.leave(v0, padDriveByte53);
-    call.move(v1, v0);
+    leftInput.setFull(call.reg64(v0));
     if (wide(padDriveByte53) == 0)
         goto centre;
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
+    call.leave(v0, static_cast<int64_t>(leftInput.full()) < 2);
     if (call.reg64(v0) != 0)
     {
         easeTo = f[20] ^ 0x80000000;
     }
     else
     {
-        f[0] = call.reg(v1);
+        f[0] = leftInput;
         leftAmountFloat = bozo::ps2f::fromInt(f[0]);
         c0_007874022 = 0x3c010204u; // 0.00787402f
         f[1] = c0_007874022;
@@ -8203,7 +8217,7 @@ notRight:
         call.leave(v0, 1);
         leftAmountRate = bozo::fmul(ctx, leftAmountFloat, f[20]);
         f[0] = leftAmountRate;
-        f[20] = bozo::fmul(ctx, leftAmountRate, c0_007874022);
+        leftTurnTarget = bozo::fmul(ctx, leftAmountRate, c0_007874022);
         if (wide(state2) == 1ull)
         {
             {
@@ -8213,7 +8227,7 @@ notRight:
                 if (call.callGuest(8, kInputUsingUSB, kLeftUsb, {argIn(a0, padPort2)})) return;
             }
         leftUsb:
-            easeTo = f[20] ^ 0x80000000;
+            easeTo = leftTurnTarget ^ 0x80000000;
             if (usingUsb.full() == 0)
                 goto leftTarget;
             angularStepWord83 = as<Vehicle>(vehicleSaved)->angularStepWord8;
@@ -8228,7 +8242,7 @@ notRight:
             easeRate = 0x3f000000u;
             goto leftEpsilon;
         }
-        easeTo = f[20] ^ 0x80000000;
+        easeTo = leftTurnTarget ^ 0x80000000;
     }
 leftTarget:
     easeFrom = as<Vehicle>(vehicleSaved)->angularStepWord8;
@@ -10814,6 +10828,8 @@ TMB_ROUTINE(0x1aca78, "vehicleUpdateRollingCar__7Vehicle", calls, none)
     {
         kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kTireInitializeFreeFall = 0x18ace0, kVehicleUpdateBrakeLight = 0x1a9460, kVehicleBringBackRotChange = 0x1ad178, kVehicleSlowDown = 0x1ae268, kMathfRand = 0x1dc248, kSmoothEasyIn = 0x1ee1c8, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kBrakeLight = 0x1acab4, kTimedBack1 = 0x1acae8, kTimedBack2 = 0x1acaf8, kTimedBack3 = 0x1acb08, kSlowFlipBack1 = 0x1acbf0, kSlowFlipBack2 = 0x1acc00, kSlowSideBack1 = 0x1acc64, kSlowSideBack2 = 0x1acc74, kSlowSideEased = 0x1accc4, kKindEased = 0x1acd00, kRolledDice = 0x1acd54, kHitInfo = 0x1acd78, kHitDispatched = 0x1acd9c, kDownTire1 = 0x1acea4, kDownTire2 = 0x1aceb0, kUpTire1 = 0x1acf44, kUpTire2 = 0x1acf50, kRateEased1 = 0x1acf88, kRateEased2 = 0x1acfa0, kAllBack1 = 0x1acfc0, kAllBack2 = 0x1acfd0, kAllBack3 = 0x1acfe0, kAllBack4 = 0x1acff0, kAllBack5 = 0x1ad000, kAllBack6 = 0x1ad010, kFastFlipBack1 = 0x1ad044, kFastFlipBack2 = 0x1ad054, kFastEased = 0x1ad0a4, kFastBack1 = 0x1ad0bc, kFastBack2 = 0x1ad0cc, kAnglesDone = 0x1ad0dc, kToDouble = 0x1ad118, kQuartered = 0x1ad128, kToFloat = 0x1ad130
     };
+    const RegVar contactState{call, v1}; // v1, role 8
+    const RegVar carKind{call, v1}; // v1, role 17
     const RegVar diceRoll{call, v0}; // v0, role 33
     const RegVar takeHitInfo{call, v0}; // v0, role 35
     const RegVar thisVehicle{call, s0}; // s0, role 1
@@ -10969,7 +10985,7 @@ brakeLight:
             const uint32_t contactMode2 = as<Vehicle>(vehicleSaved)->contactMode;
             contactBelow7b = static_cast<int64_t>(wide(contactMode2)) < 7;
             call.leave(v0, contactBelow7b);
-            call.leave(v1, contactMode2);
+            contactState = contactMode2;
         }
         if (wide(contactBelow7b) == 0)
         {
@@ -11012,7 +11028,7 @@ bySpeed:
     c1_34444 = 0x3fac16c1u; // 1.34444f
     f[0] = c1_34444;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], c1_34444));
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(v0, static_cast<int64_t>(contactState.full()) < 3);
     if (!bozo::fcond(ctx))
         goto atSpeed;
     if (call.reg64(v0) == 0)
@@ -11039,7 +11055,7 @@ bySpeed:
         goto slowDown;
     }
     {
-        const uint32_t contactMinus7 = call.reg(v1) - 0x7;
+        const uint32_t contactMinus7 = contactState - 0x7;
         contact7or8 = wide(contactMinus7) < 0x2ull;
         const uint64_t thisSaved = thisVehicle.full();
         call.leave(v0, contact7or8);
@@ -11129,14 +11145,14 @@ sideCompared:
          if (call.callGuest(8, kSmoothEasyIn, kSlowSideEased)) return;
     slowSideEased:
         as<Vehicle>(vehicleSaved)->rollRateY = easedRateY;
-        call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
+        carKind = as<Vehicle>(vehicleSaved)->vehicleKind;
     }
     {
-        const bool c = call.reg64(v1) == 0x140ull;
+        const bool c = carKind.full() == 0x140ull;
         call.leave(v0, 0xc0);
         if (!c)
         {
-            if (call.reg64(v1) != 0xc0ull)
+            if (carKind.full() != 0xc0ull)
             {
                 f[1] = as<Vehicle>(vehicleSaved)->speed;
                 goto slowDown;
@@ -12504,6 +12520,8 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
     {
         kAddMessage = 0x112358, kTakeHit = 0x125430, kIsInteractiveAVehicle = 0x133e00, kShadow2ndOnOff = 0x15e598, kPlayShieldImpactSound = 0x16d200, kMinionTakeHit = 0x1ad9a0, kTankerTakeHit = 0x1adf68, kVehicleBlowUpCar = 0x1ae2f0, kVehicleReactToWeaponDamage = 0x1af088, kHierSetCsDrawMe = 0x1d4f28, kInputSetActuator = 0x1d80b8, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kCeilf = 0x2137d8, kPrint = 0x21d1c8, kUnusedPrinted = 0x1ad258, kShielded = 0x1ad290, kAttackerChecked = 0x1ad2a0, kMinionHit = 0x1ad350, kReacted50 = 0x1ad450, kReacted = 0x1ad484, kRumbleOn = 0x1ad4b8, kRumbleSet = 0x1ad4f4, kAttackerFound = 0x1ad59c, kClampPrinted = 0x1ad694, kDoubleClampPrinted = 0x1ad6fc, kHealthRounded = 0x1ad738, kOtherHit = 0x1ad75c, kBlownUp = 0x1ad780, kFx1Killed = 0x1ad7a8, kFx2Killed = 0x1ad7b0, kScored = 0x1ad848, kHidden = 0x1ad878, kShadowOff = 0x1ad884, kHitRecorded = 0x1ad93c, kTankerHit = 0x1ad974, kReact50 = 0x1ad43c
     };
+    const RegVar rumbleLevel{call, a2}; // a2, role 14
+    const RegVar killCount{call, a2}; // a2, role 24
     const RegVar attackerIsVehicle{call, v0}; // v0, role 6,45
     const RegVar aiRecord{call, v0}; // v0, role 10
     const RegVar minionResult{call, v0}; // v0, role 17
@@ -12920,9 +12938,9 @@ rumble:
             call.leave(a1, 0);
         }
         if (wide(damageBelow256) == 0)
-            call.leave64(a2, 0xffull);
-        bozo::div(ctx->hi, ctx->lo, call.reg(a2), 0xau);
-        if (call.callGuest(8, kInputSetActuator, kRumbleSet, {argIn64(a3, ctx->lo), argIn64(a2, call.reg64(a2) & 0xffull)})) return;
+            rumbleLevel.setFull(0xffull);
+        bozo::div(ctx->hi, ctx->lo, rumbleLevel, 0xau);
+        if (call.callGuest(8, kInputSetActuator, kRumbleSet, {argIn64(a3, ctx->lo), argIn64(a2, rumbleLevel.full() & 0xffull)})) return;
     rumbleSet:
         call.leave(a0, sdata->game);
         goto findAttacker;
@@ -13228,7 +13246,7 @@ score:
         }
         if (wide(ownerId2) == wide(ownerId))
         {
-            call.leave(a2, as<Vehicle>(vehicleSaved)->kills);
+            killCount = as<Vehicle>(vehicleSaved)->kills;
         }
         else
         {
@@ -13242,7 +13260,7 @@ score:
         }
         shell = sdata->shell;
         call.leave(a1, shell);
-        if (call.reg64(a2) != 0)
+        if (killCount.full() != 0)
         {
             {
                 const uint32_t shellHigh = shell + 0x18000u;
@@ -13268,7 +13286,7 @@ score:
                 goto dead;
             }
             {
-                const uint32_t kills3 = call.reg(a2) - 0x1;
+                const uint32_t kills3 = killCount - 0x1;
                 const uint32_t viewIndex = as<Vehicle>(vehicleSaved)->viewIndex;
                 as<Vehicle>(vehicleSaved)->kills = kills3;
                 const uint32_t game5 = sdata->game;
@@ -13541,10 +13559,14 @@ TMB_ROUTINE(0x1a96b0, "vehicleUpdateSpeed__7Vehicle", calls, none)
     {
         kPlayUniversalEmptySound = 0x16d078, kVehicleDecrementTurbo = 0x1aaa58, kCosf = 0x2138b0, kStuckTurboBurnt = 0x1a9764, kTurboBurnt = 0x1a99a8, kTurboEmpty = 0x1a99c4, kTurnCosine = 0x1aa024
     };
+    const RegVar driftFrames{call, v1}; // v1, role 9,12
+    const RegVar driveInput{call, v1}; // v1, role 11
+    const RegVar flagsByte7{call, a0}; // a0, role 7
     const RegVar thisVehicle{call, s0}; // s0, role 1
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &slopeScale = f[20]; // f20, role 7,8,13,19
     uint32_t &absSteer = f[0]; // f0, role 8
     uint32_t &turboTop = f[0]; // f0, role 21
     uint32_t &slipSquared = f[0]; // f0, role 65
@@ -13736,24 +13758,24 @@ checkGrip:
         f[20] = 0x3c23d70au; // 0.01f
          goto backward;
     }
-    f[20] = 0x3f800000u;
+    slopeScale = 0x3f800000u;
 backward:
     f[2] = 0;
     call.leave(at, 0x40000000); // 2.0f
     f[0] = 0x40000000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], 0u));
-    swappedSlope = bozo::fsub(ctx, 0x40000000u, f[20]);
+    swappedSlope = bozo::fsub(ctx, 0x40000000u, slopeScale);
     otherSlope = swappedSlope;
     if (bozo::fcond(ctx))
     {
-        f[0] = f[20];
-        f[20] = swappedSlope;
+        f[0] = slopeScale;
+        slopeScale = swappedSlope;
         otherSlope = f[0];
     }
     {
         const uint32_t topSpeed = as<Vehicle>(vehicleSaved)->topSpeed;
         const uint32_t topSpeedScale = as<Vehicle>(vehicleSaved)->topSpeedScale;
-        const uint32_t slopedTopSpeed = bozo::fmul(ctx, topSpeed, f[20]);
+        const uint32_t slopedTopSpeed = bozo::fmul(ctx, topSpeed, slopeScale);
         c0_195556 = 0x3e483fb7u; // 0.195556f
         const uint32_t scaledTopSpeed = bozo::fmul(ctx, slopedTopSpeed, topSpeedScale);
         bozo::fcompare(ctx, bozo::ps2f::lt(scaledTopSpeed, c0_195556));
@@ -13829,7 +13851,7 @@ checkTurbo:
     }
     call.move(a0, s0);
     {
-        const uint32_t turboTopSloped = bozo::fmul(ctx, turboTop, f[20]);
+        const uint32_t turboTopSloped = bozo::fmul(ctx, turboTop, slopeScale);
         const uint32_t turboTarget = bozo::fmul(ctx, turboTopSloped, f[4]);
         as<Vehicle>(vehicleSaved)->targetSpeed = turboTarget;
         f[0] = turboTarget;
@@ -14030,7 +14052,7 @@ reverseBackward:
     otherSlope = swappedSlope2;
     if (bozo::fcond(ctx))
     {
-        f[20] = swappedSlope2;
+        slopeScale = swappedSlope2;
     }
     padDriveByte32 = as<Vehicle>(vehicleSaved)->padDriveByte3;
     call.leave(v1, padDriveByte32);
@@ -14047,7 +14069,7 @@ reverseBackward:
             const uint32_t c1_32 = 0x3fa66666u; // 1.3f
             const uint32_t turboAccel = bozo::fmul(ctx, accelTimes82, c0_8);
             const uint32_t boostedTopSpeed = bozo::fmul(ctx, frameTopSpeed, c1_32);
-            const uint32_t turboAccelSloped = bozo::fmul(ctx, turboAccel, f[20]);
+            const uint32_t turboAccelSloped = bozo::fmul(ctx, turboAccel, slopeScale);
             const uint32_t turboPush = bozo::fmul(ctx, turboAccelSloped, f[6]);
             const uint32_t negTurboPush = turboPush ^ 0x80000000;
             f[0] = turboPush;
@@ -14061,7 +14083,7 @@ reverseBackward:
     {
         {
             const uint32_t speedRatio = as<Vehicle>(vehicleSaved)->speedRatio;
-            const uint32_t accelSloped = bozo::fmul(ctx, f[0], f[20]);
+            const uint32_t accelSloped = bozo::fmul(ctx, f[0], slopeScale);
             padDriveByte2 = as<Vehicle>(vehicleSaved)->padDriveByte2;
             driveBelow2 = static_cast<int64_t>(wide(padDriveByte2)) < 2;
             const uint32_t accelPush2 = bozo::fmul(ctx, accelSloped, f[6]);
@@ -14116,7 +14138,7 @@ reverseSlip:
         bozo::fcompare(ctx, bozo::ps2f::lt(absSlip, c0_97));
         if (!bozo::fcond(ctx))
         {
-            call.leave(v1, as<Vehicle>(vehicleSaved)->driftTime);
+            driftFrames = as<Vehicle>(vehicleSaved)->driftTime;
             goto reverseDrift;
         }
         speedChange = 0;
@@ -14124,11 +14146,11 @@ reverseSlip:
     f[4] = as<Vehicle>(vehicleSaved)->turboTopSpeed;
     goto applySlip;
 reverseDrift:
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 180);
+    call.leave(v0, static_cast<int64_t>(driftFrames.full()) < 180);
     f[4] = as<Vehicle>(vehicleSaved)->turboTopSpeed;
     if (call.reg64(v0) == 0)
         goto applySlip;
-    f[0] = call.reg(v1);
+    f[0] = driftFrames;
     driftFramesF = bozo::ps2f::fromInt(f[0]);
     call.leave(at, 0x43340000); // 180.0f
     f[1] = 0x43340000u;
@@ -14139,7 +14161,7 @@ checkBrake:
         goto coast;
     flags488Byte7 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags488Byte7));
     call.leave64(v0, flags488Byte7);
-    call.leave(a0, as<Vehicle>(vehicleSaved)->flags488Byte7);
+    flagsByte7 = as<Vehicle>(vehicleSaved)->flags488Byte7;
     if (flags488Byte7 != 0)
     {
         {
@@ -14173,14 +14195,14 @@ checkBrake:
         call.leave(v0, padDriveByte33);
         if (wide(padDriveByte33) == 0)
         {
-            call.leave(v1, as<Vehicle>(vehicleSaved)->padDriveByte);
+            driveInput = as<Vehicle>(vehicleSaved)->padDriveByte;
             goto brakeAmount;
         }
         f[4] = as<Vehicle>(vehicleSaved)->turboTopSpeed;
     }
     {
         const uint32_t topSpeedScale2 = as<Vehicle>(vehicleSaved)->topSpeedScale;
-        const uint32_t turboTopSloped2 = bozo::fmul(ctx, f[4], f[20]);
+        const uint32_t turboTopSloped2 = bozo::fmul(ctx, f[4], slopeScale);
         targetSpeed = as<Vehicle>(vehicleSaved)->targetSpeed;
         const uint32_t turboTopTarget = bozo::fmul(ctx, turboTopSloped2, topSpeedScale2);
         bozo::fcompare(ctx, bozo::ps2f::lt(targetSpeed, turboTopTarget));
@@ -14196,20 +14218,20 @@ checkBrake:
     as<Vehicle>(vehicleSaved)->targetSpeed = f[0];
     goto belowTop;
 brakeAmount:
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
+    call.leave(v0, static_cast<int64_t>(driveInput.full()) < 2);
     if (call.reg64(v0) != 0)
     {
         f[4] = as<Vehicle>(vehicleSaved)->turboTopSpeed;
         goto belowTop;
     }
-    call.leave(v0, call.reg64(v1) < 0x5full);
+    call.leave(v0, driveInput.full() < 0x5full);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x7f);
         if (!c)
         {
             {
-                const uint32_t accelInputInt = call.reg(v1);
+                const uint32_t accelInputInt = driveInput;
                 const uint32_t accelInputF = bozo::ps2f::fromInt(accelInputInt);
                 const uint32_t c1_33333 = 0x3faaaaabu; // 1.33333f
                 const uint32_t boostedInput = bozo::fmul(ctx, accelInputF, c1_33333);
@@ -14291,16 +14313,16 @@ brakeBackward:
     otherSlope = swappedSlope3;
     if (bozo::fcond(ctx))
     {
-        f[20] = swappedSlope3;
+        slopeScale = swappedSlope3;
         bozo::fcompare(ctx, bozo::ps2f::lt(curSpeed, 0u));
     }
-    call.leave(v0, call.reg(a0) << 24);
+    call.leave(v0, flagsByte7 << 24);
     if (bozo::fcond(ctx))
     {
         {
             const uint32_t brakeDecel3 = as<Vehicle>(vehicleSaved)->brakeDecel;
             const uint32_t brakeScale4 = as<Vehicle>(vehicleSaved)->brakeScale;
-            const uint32_t accelBrakeSloped = bozo::fmul(ctx, brakeDecel3, f[20]);
+            const uint32_t accelBrakeSloped = bozo::fmul(ctx, brakeDecel3, slopeScale);
             const uint32_t accelTimes84 = as<Vehicle>(vehicleSaved)->accelTimes8;
             const uint32_t accelBrakePull = bozo::fmul(ctx, accelBrakeSloped, brakeScale4);
             f[0] = accelBrakeSloped;
@@ -14316,7 +14338,7 @@ brakeBackward:
     }
     else
     {
-        pushSloped = bozo::fmul(ctx, f[3], f[20]);
+        pushSloped = bozo::fmul(ctx, f[3], slopeScale);
         f[0] = pushSloped;
         f[2] = as<Vehicle>(vehicleSaved)->accelTimes8;
         f[3] = bozo::fmul(ctx, pushSloped, f[6]);
@@ -14330,7 +14352,7 @@ brakeBackward:
     {
         {
             const uint32_t accelTimes85 = as<Vehicle>(vehicleSaved)->accelTimes8;
-            const uint32_t accel8Sloped = bozo::fmul(ctx, accelTimes85, f[20]);
+            const uint32_t accel8Sloped = bozo::fmul(ctx, accelTimes85, slopeScale);
             const uint32_t accel8Push = bozo::fmul(ctx, accel8Sloped, f[6]);
             f[0] = accel8Sloped;
             f[2] = accelTimes85;
@@ -14339,9 +14361,9 @@ brakeBackward:
         goto readAuto;
     }
     {
-        const uint32_t pushSlopedB = bozo::fmul(ctx, f[3], f[20]);
+        const uint32_t pushSlopedB = bozo::fmul(ctx, f[3], slopeScale);
         const uint32_t speedRatio2 = as<Vehicle>(vehicleSaved)->speedRatio;
-        const uint32_t accelSlopedB = bozo::fmul(ctx, f[0], f[20]);
+        const uint32_t accelSlopedB = bozo::fmul(ctx, f[0], slopeScale);
         const uint32_t accelTimes86 = as<Vehicle>(vehicleSaved)->accelTimes8;
         const uint32_t pushGap2 = bozo::fsub(ctx, pushSlopedB, accelSlopedB);
         const uint32_t pushGapScaled2 = bozo::fmul(ctx, pushGap2, speedRatio2);
@@ -14352,7 +14374,7 @@ brakeBackward:
         f[3] = forwardPush;
     }
 readAuto:
-    call.leave(v0, call.reg(a0) << 24);
+    call.leave(v0, flagsByte7 << 24);
 checkAuto:
     if (call.reg64(v0) == 0)
     {
@@ -14387,7 +14409,7 @@ checkAuto:
     bozo::fcompare(ctx, bozo::ps2f::lt(slipScale, c0_972));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, as<Vehicle>(vehicleSaved)->driftTime);
+        driftFrames = as<Vehicle>(vehicleSaved)->driftTime;
     }
     else
     {
@@ -14395,13 +14417,13 @@ checkAuto:
         f[0] = bozo::fmul(ctx, 0u, slipScale);
         goto applyChange;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 180);
+    call.leave(v0, static_cast<int64_t>(driftFrames.full()) < 180);
     if (call.reg64(v0) == 0)
     {
         f[0] = bozo::fmul(ctx, speedChange, slipScale);
         goto applyChange;
     }
-    f[0] = call.reg(v1);
+    f[0] = driftFrames;
     driftFramesF2 = bozo::ps2f::fromInt(f[0]);
     call.leave(at, 0x43340000); // 180.0f
     f[1] = 0x43340000u;
@@ -14770,6 +14792,11 @@ TMB_ROUTINE(0x1af4c0, "vehicleCheckForCombos__7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kGetLockOn = 0x14ba40, kReverseAnimation = 0x14c958, kCreateWeapon = 0x1515b8, kShadow2ndOnOff = 0x15e598, kPlayCloakingSound = 0x16cc70, kPlayEnergyForHealthSound = 0x16d020, kPlayUniversalEmptySound = 0x16d078, kTriggerSweettoothFoldingInSound = 0x17be30, kTerminateChargerSpecialChargeUpSound = 0x17cdb0, kActivateHearseMachineGunPopupSound = 0x17d6a8, kPlayUniversalYouDidGoodSound = 0x1867c0, kPlayFoundGodModeSound = 0x186880, kVehicleRestoreHealth = 0x1ae0c8, kClearSatelliteReticle = 0x1bab00, kAnimationGetHandle = 0x1bdc20, kAnimationStartReverse = 0x1bdee0, kAnimationSetSpeed = 0x1be2e0, kHierSetSwitch = 0x1d4ff8, kTransformVector = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSetFVector = 0x1dc008, kParticleCreateFx = 0x1e67d0, kFreezeLocked = 0x1af6d0, kFreezePoint = 0x1af6ec, kFreezeTurned = 0x1af700, kFreezePlaced = 0x1af710, kFreezeFired = 0x1af728, kMinionLocked = 0x1af760, kMinionPoint = 0x1af77c, kMinionTurned = 0x1af790, kMinionPlaced = 0x1af7a0, kMinionFired = 0x1af7c0, kMinionFired2 = 0x1af7dc, kMinionFired3 = 0x1af7f4, kMinionFired4 = 0x1af80c, kBigMineTurned = 0x1af890, kBigMinePlaced = 0x1af8a0, kBigMineDropped = 0x1af8c0, kMineTurned = 0x1af8fc, kMinePlaced = 0x1af90c, kMineDropped = 0x1af924, kMineDone = 0x1af940, kBigMine5Turned = 0x1af980, kBigMine5Placed = 0x1af990, kBigMine5Dropped = 0x1af9b0, kShieldOn1 = 0x1afa10, kShieldOn2 = 0x1afa1c, kCloakShadowOff = 0x1afa88, kCloakFx = 0x1afac4, kCloakSound = 0x1afad0, kNoEnergy = 0x1afae0, kHearseGun = 0x1afbf0, kCheat489On = 0x1afcec, kCheat489Off = 0x1afd54, kCheat489Sound = 0x1afdb8, kCheat48aOn = 0x1afde8, kCheat48aOff = 0x1afe08, kCheat48dOn = 0x1afe88, kCheat48dOff = 0x1afea8, kCheat48cOn = 0x1aff24, kCheat48cOff = 0x1aff78, kHealthRestored = 0x1b0050, kAnimationReversed = 0x1b006c, kHealthMessage = 0x1b0084, kChargeStopped = 0x1b00cc, kFold1Handle = 0x1b00f8, kFold1Speed = 0x1b0104, kFold1Started = 0x1b0110, kFold2Handle = 0x1b0128, kFold2Speed = 0x1b0134, kFold2Started = 0x1b0140, kFold3Handle = 0x1b0158, kFold3Speed = 0x1b0164, kFold3Started = 0x1b0170, kFolded = 0x1b0188, kReticleCleared = 0x1b01a8, kHealthSound = 0x1b01d4, kCheat2234On = 0x1b0204, kCheat2234Off = 0x1b0224, kRegenMessage = 0x1b02a0, kCheatSound = 0x1b037c, kGodModeSound = 0x1b04a8, kDone = 0x1b04c0, kCount = 0x1b0008, kShellTable = 0x1b03b8, kShellEntry = 0x1b0418, kShellGroup = 0x1b0400, kShellWord = 0x1b0468
     };
+    const RegVar comboState{call, v1}; // v1, role 126,129
+    const RegVar entryCursor{call, v1}; // v1, role 131
+    const RegVar movieIndex{call, a3}; // a3, role 60
+    const RegVar buttonId{call, a3}; // a3, role 62
+    const RegVar shellRecord{call, t1}; // t1, role 60
     const RegVar lockedCursor{call, v0}; // v0, role 197
     const RegVar ammoCursor{call, a0}; // a0, role 63
     const RegVar launcherBase{call, s0}; // s0, role 1
@@ -16350,14 +16377,14 @@ clearInputs50505:
 combo7010701:
     // type: s1 Vehicle
     controller4 = as<Vehicle>(self)->controller;
-    call.leave(v1, controller4);
+    comboState = controller4;
     // type: v1 Combo
     call.leave(v0, 1);
     if (wide(controller4) == 0)
         goto done;
     {
-        as<Combo>(call.reg(v1))->framesSinceInit = 0;
-        as<Combo>(call.reg(v1))->unlockCodeArmed = call.reg(v0);
+        as<Combo>(comboState)->framesSinceInit = 0;
+        as<Combo>(comboState)->unlockCodeArmed = call.reg(v0);
         game12 = sdata->game;
         playerIndex = as<Vehicle>(self)->playerIndex;
         hudBase = 0x1abe50ull;
@@ -16383,18 +16410,18 @@ cheatSound:
 godMode:
     // type: s1 Vehicle
     controller5 = as<Vehicle>(self)->controller;
-    call.leave(v1, controller5);
+    comboState = controller5;
     // type: v1 Combo
-    call.leave(a3, 0);
+    movieIndex = 0;
     if (wide(controller5) == 0)
         goto done;
-    unlockCodeArmed = as<Combo>(call.reg(v1))->unlockCodeArmed;
+    unlockCodeArmed = as<Combo>(comboState)->unlockCodeArmed;
     call.leave(v0, unlockCodeArmed);
     call.leave64(ra, as<VehicleVehicleCheckForCombosFrame>(call.sp())->savedRa);
     if (wide(unlockCodeArmed) == 0)
         goto restoreRa;
     {
-        const uint32_t framesSinceInit = as<Combo>(call.reg(v1))->framesSinceInit;
+        const uint32_t framesSinceInit = as<Combo>(comboState)->framesSinceInit;
         recentInit = static_cast<int64_t>(wide(framesSinceInit)) < 601;
         call.leave(v0, recentInit);
     }
@@ -16406,14 +16433,14 @@ godMode:
         goto restore;
     }
     call.leave(t3, sdata->game);
-    call.leave(t1, sdata->shell);
+    shellRecord = sdata->shell;
     while (true)
     {
 shellTable:
         {
-            const uint32_t movieOffset = call.reg(a3) << 2;
-            const uint32_t nextMovie = call.reg(a3) + 1;
-            const uint32_t shellHigh = call.reg(t1) + 0x18000u;
+            const uint32_t movieOffset = movieIndex << 2;
+            const uint32_t nextMovie = movieIndex + 1;
+            const uint32_t shellHigh = shellRecord + 0x18000u;
             // type: movieStateAt ShellInfo 0x18000
             moreMovies = static_cast<int64_t>(wide(nextMovie)) < 14;
             const uint32_t movieStateAt = shellHigh + movieOffset;
@@ -16433,36 +16460,36 @@ shellTable:
     }
     {
         call.leave64(a2, 0x1a220ull);
-        call.leave(a3, 0x20);
+        buttonId = 0x20;
         call.leave(t2, 0x200);
     }
 shellGroup:
-    call.leave(a1, call.reg(a3) + 0x20);
-    if (call.reg64(a3) != call.reg64(t2))
+    call.leave(a1, buttonId + 0x20);
+    if (buttonId.full() != call.reg64(t2))
     {
         call.leave(t0, 1);
-        call.leave(v1, call.reg(t1) + call.reg(a2));
+        entryCursor = shellRecord + call.reg(a2);
         call.leave(a0, 0xf);
         while (true)
         {
     shellEntry:
-            carSelectId = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+            carSelectId = element<&ShellInfo::carSelectId>(entryCursor + 0xa8);
             call.leave(v0, carSelectId);
-            if (wide(carSelectId) != call.reg64(a3))
+            if (wide(carSelectId) != buttonId.full())
             {
                 call.leave(a0, call.reg(a0) - 0x1);
             }
             else
             {
-                call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-                call.write<uint32_t>(call.reg(v1) - 0x94, 0);
+                call.leave(v0, call.read<uint32_t>(entryCursor));
+                call.write<uint32_t>(entryCursor - 0x94, 0);
                 if (call.reg64(v0) == call.reg64(t0))
                 {
-                    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+                    element<&ShellInfo::storyMovie1State>(entryCursor) = 0;
                 }
                 call.leave(a0, call.reg(a0) - 0x1);
             }
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, entryCursor + 4);
             if (static_cast<int64_t>(call.reg64(a0)) < 0)
                 break;
             if (call.checkpoint(32, kShellEntry)) return;
@@ -16486,7 +16513,7 @@ shellGroup:
     {
         const uint32_t playerIndex2 = as<Vehicle>(self)->playerIndex;
         const uint64_t lockedOffset = call.reg64(v0) | 0xa21cull;
-        const uint32_t lastLockedAt = call.reg(t1) + static_cast<uint32_t>(lockedOffset);
+        const uint32_t lastLockedAt = shellRecord + static_cast<uint32_t>(lockedOffset);
         lockedCursor = lastLockedAt;
         call.leave(v1, 0x14);
         call.leave(a1, playerIndex2);
@@ -16544,6 +16571,7 @@ TMB_ROUTINE(0x1ab250, "vehicleSetCsMat__7Vehicle", calls, none)
     {
         kVu0MulMatrix3x3 = 0x1dcc08, kAfterFirstProduct = 0x1ab270, kAfterSecondProduct = 0x1ab284
     };
+    const RegVar carCs{call, a1}; // a1, role 9
     const RegVar car{call, self}; // self
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -16587,9 +16615,9 @@ afterSecondProduct:
         tmb::decomp::lifted::st128(call, call.reg(a0), &vf[13]);
     {
         const uint32_t suspHeight = as<Vehicle>(car)->suspHeight;
-        const uint32_t positionZ = as<HierCsPool>(call.reg(a1))->positionZ;
+        const uint32_t positionZ = as<HierCsPool>(carCs)->positionZ;
         const uint32_t raisedZ = bozo::fadd(ctx, positionZ, suspHeight);
-        as<HierCsPool>(call.reg(a1))->positionZ = raisedZ;
+        as<HierCsPool>(carCs)->positionZ = raisedZ;
         f[0] = raisedZ;
         f[1] = suspHeight;
     }
@@ -17212,6 +17240,9 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     {
         kForceFieldCreate = 0x12ce88, kForceFieldSetState = 0x12d030, kHierSetSwitch = 0x1d4ff8, kSmoothInit = 0x1ee1a8, kAfterHierSetSwitch1 = 0x1a6eb4, kAfterHierSetSwitch2 = 0x1a6ec8, kAfterHierSetSwitch3 = 0x1a6ed8, kAfterHierSetSwitch4 = 0x1a6ee8, kAfterHierSetSwitch5 = 0x1a6f04, kAfterHierSetSwitch6 = 0x1a6f1c, kAfterHierSetSwitch7 = 0x1a6f2c, kAfterHierSetSwitch8 = 0x1a6f3c, kAfterForceFieldCreate = 0x1a705c, kAfterForceFieldSetState = 0x1a7064
     };
+    const RegVar carCs{call, a0}; // a0, role 16
+    const RegVar gameRecord{call, a1}; // a1, role 1
+    const RegVar carKind{call, a2}; // a2, role 1,12
     const RegVar baseStrength{call, s0}; // s0, role 1,2
     const RegVar car{call, s1}; // s1
     uint32_t shieldStrength = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -17289,21 +17320,21 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
         call.leave(v0, 2);
         call.leave(v1, 0x160);
         call.leave(a0, vehicleKind);
-        call.leave(a2, vehicleKind);
+        carKind = vehicleKind;
         car.setFull(vehicle);
         self = car;
     }
     if (wide(vehicleKind) == 0x160ull)
         goto L1a61ac;
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 353);
+    call.leave(v0, static_cast<int64_t>(carKind.full()) < 353);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0xa0);
         if (!c)
         {
             {
-                const bool c = call.reg64(a2) == 0xa0ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 161);
+                const bool c = carKind.full() == 0xa0ull;
+                call.leave(v0, static_cast<int64_t>(carKind.full()) < 161);
                 if (c)
                     goto L1a4fbc;
             }
@@ -17313,8 +17344,8 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a2) == 0x40ull;
-                        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 65);
+                        const bool c = carKind.full() == 0x40ull;
+                        call.leave(v0, static_cast<int64_t>(carKind.full()) < 65);
                         if (c)
                             goto L1a46e4;
                     }
@@ -17323,25 +17354,25 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
                         call.leave(v0, 0x20);
                         if (!c)
                         {
-                            if (call.reg64(a2) == 0x20ull)
+                            if (carKind.full() == 0x20ull)
                                 goto L1a442c;
                              goto L1a7b84;
                         }
                     }
                     {
-                        const bool c = call.reg64(a2) == 0x60ull;
+                        const bool c = carKind.full() == 0x60ull;
                         call.leave(v0, 0x80);
                         if (c)
                             goto L1a49a8;
                     }
-                    if (call.reg64(a2) == call.reg64(v0))
+                    if (carKind.full() == call.reg64(v0))
                         goto L1a4cb4;
                      goto L1a7b84;
                 }
             }
             {
-                const bool c = call.reg64(a2) == 0x100ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 257);
+                const bool c = carKind.full() == 0x100ull;
+                call.leave(v0, static_cast<int64_t>(carKind.full()) < 257);
                 if (c)
                     goto L1a5888;
             }
@@ -17351,31 +17382,31 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a2) == 0xc0ull;
+                        const bool c = carKind.full() == 0xc0ull;
                         call.leave(v0, 0xe0);
                         if (c)
                             goto L1a52a0;
                     }
-                    if (call.reg64(a2) == call.reg64(v0))
+                    if (carKind.full() == call.reg64(v0))
                         goto L1a5588;
                      goto L1a7b84;
                 }
             }
             {
-                const bool c = call.reg64(a2) == 0x120ull;
+                const bool c = carKind.full() == 0x120ull;
                 call.leave(v0, 0x140);
                 if (c)
                     goto L1a5b7c;
             }
-            call.leave(a1, sdata->game);
-            if (call.reg64(a2) == call.reg64(v0))
+            gameRecord = sdata->game;
+            if (carKind.full() == call.reg64(v0))
                 goto L1a5e54;
              goto L1a7b84;
         }
     }
     {
-        const bool c = call.reg64(a2) == 0x200ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 513);
+        const bool c = carKind.full() == 0x200ull;
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 513);
         if (c)
             goto L1a725c;
     }
@@ -17385,8 +17416,8 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
         if (!c)
         {
             {
-                const bool c = call.reg64(a2) == 0x1a0ull;
-                call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 417);
+                const bool c = carKind.full() == 0x1a0ull;
+                call.leave(v0, static_cast<int64_t>(carKind.full()) < 417);
                 if (c)
                     goto L1a6794;
             }
@@ -17396,7 +17427,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a2) == 0x180ull;
+                        const bool c = carKind.full() == 0x180ull;
                         call.leave(v0, 1);
                         if (c)
                             goto L1a64ac;
@@ -17405,12 +17436,12 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
                 }
             }
             {
-                const bool c = call.reg64(a2) == 0x1c0ull;
+                const bool c = carKind.full() == 0x1c0ull;
                 call.leave(v0, 0x1e0);
                 if (c)
                     goto L1a6a9c;
             }
-            if (call.reg64(a2) == call.reg64(v0))
+            if (carKind.full() == call.reg64(v0))
             {
                 call.leave(v1, as<Vehicle>(self)->state);
                 goto L1a6da8;
@@ -17419,8 +17450,8 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
         }
     }
     {
-        const bool c = call.reg64(a2) == 0x910ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 2321);
+        const bool c = carKind.full() == 0x910ull;
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 2321);
         if (c)
             goto L1a75cc;
     }
@@ -17430,23 +17461,23 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
         if (!c)
         {
             {
-                const bool c = call.reg64(a2) == 0x220ull;
+                const bool c = carKind.full() == 0x220ull;
                 call.leave(v0, 0x8f0);
                 if (c)
                     goto L1a729c;
             }
-            if (call.reg64(a2) == call.reg64(v0))
+            if (carKind.full() == call.reg64(v0))
                 goto L1a75cc;
              goto L1a7b84;
         }
     }
     {
-        const bool c = call.reg64(a2) == 0x930ull;
+        const bool c = carKind.full() == 0x930ull;
         call.leave(v0, 0x950);
         if (c)
             goto L1a75cc;
     }
-    if (call.reg64(a2) == call.reg64(v0))
+    if (carKind.full() == call.reg64(v0))
         goto L1a78a8;
      goto L1a7b84;
 L1a442c:
@@ -18810,7 +18841,7 @@ L1a5b7c:
     goto L1a7eb8;
 L1a5e54:
     {
-        const uint32_t levelBase = call.reg(a1) + 0x1b0000u;
+        const uint32_t levelBase = gameRecord + 0x1b0000u;
         level = fieldAt<&TheGame::level>(levelBase + 0x3db0);
         call.leave(v0, 0x1a0000);
         call.leave(v1, level);
@@ -18819,7 +18850,7 @@ L1a5e54:
     if (wide(level) == 0x14ull)
     {
         {
-            const uint32_t gameModeBase = call.reg(a1) + 0x1a8000u;
+            const uint32_t gameModeBase = gameRecord + 0x1a8000u;
             gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
             call.leave(v0, 4);
             call.leave(v1, 1);
@@ -19752,7 +19783,7 @@ L1a6da8:
             }
             if (wide(level2) == 0xeull)
             {
-                call.leave(a0, as<Vehicle>(self)->cs);
+                carCs = as<Vehicle>(self)->cs;
                 goto L1a6fcc;
             }
         }
@@ -19796,10 +19827,10 @@ L1a6fcc:
         f[0] = topHeightRear10;
         bottomZ15 = 0xc10ae560u; // -8.681f
         f[7] = bottomZ15;
-        const uint32_t pos = call.reg(a0) + 0x10;
+        const uint32_t pos = carCs + 0x10;
         tireOffsetX15 = 0x411a8f5cu; // 9.66f
         f[9] = tireOffsetX15;
-        const uint32_t mat = call.reg(a0) + 0x20;
+        const uint32_t mat = carCs + 0x20;
         frontAxleY14 = 0x416570a4u; // 14.34f
         f[8] = frontAxleY14;
         rearAxleY13 = 0xc23345a2u; // -44.818f
@@ -19932,7 +19963,7 @@ afterForceFieldSetState:
         as<Vehicle>(self)->camFullPovs[0].camLayout1PovOtherAngle = 0;
         const uint32_t vehicleKind2 = as<Vehicle>(self)->vehicleKind;
         call.leave(at, 0xc2dc0000u);
-        call.leave(a2, vehicleKind2);
+        carKind = vehicleKind2;
     }
     goto L1a7ebc;
 L1a725c:
@@ -20496,10 +20527,10 @@ L1a7b84:
     }
     else
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 2161);
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 2161);
         {
             const bool c = call.reg64(v0) == 0;
-            call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 2257);
+            call.leave(v0, static_cast<int64_t>(carKind.full()) < 2257);
             if (!c)
             {
                 call.leave(at, 0x40400000); // 3.0f
@@ -20630,7 +20661,7 @@ L1a7eb8:
     as<Vehicle>(self)->camFullPovs[0].camLayout1PovOtherAngle = 0;
 L1a7ebc:
     call.leave(v0, 0x140);
-    if (call.reg64(a2) != 0x140ull)
+    if (carKind.full() != 0x140ull)
     {
         f[0] = as<Vehicle>(self)->bodyWidth;
     }
@@ -20811,6 +20842,9 @@ TMB_ROUTINE(0x1aacd0, "vehicleUpdatePosition__7Vehicle", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kHierSetSwitch = 0x1d4ff8, kHierSetCameraVehiclePos = 0x1d5028, kMathfRotMatrixRPH = 0x1db230, kMathfRPHFromMatrix = 0x1dbc60, kMathfRotationFromVector = 0x1dbd98, kMathfSetFVector = 0x1dc008, kMathfOrthonormalizeOverTime = 0x1dc0b8, kVu0MulMatrix3x3 = 0x1dcc08, kPlightSetPosition = 0x1eb180, kPlightSetDirection = 0x1eb1a0, kCosf = 0x2138b0, kAfterCosf = 0x1aad48, kAfterDriveAngles = 0x1aad60, kAfterDriveMatrix = 0x1aad70, kAfterStepMatrix = 0x1aae84, kAfterRotate = 0x1aae94, kAfterOrthonormalize = 0x1aaec0, kAfterHeading = 0x1aaed8, kAfterDriveOrthonormalize = 0x1aaf00, kAfterDriveAnglesAgain = 0x1aaf0c, kAfterForward = 0x1aafdc, kAfterSwitchOn1 = 0x1ab0e4, kAfterSwitchOn2 = 0x1ab0f8, kAfterLightOffset = 0x1ab120, kAfterPlightSetPosition = 0x1ab168, kAfterLightMatrix = 0x1ab1ac, kAfterPlightSetDirection = 0x1ab1c0, kAfterSwitchOff1 = 0x1ab1d8, kAfterSwitchOff2 = 0x1ab1ec, kAfterHdReparentCsGrid = 0x1ab200, kAfterHierSetCameraVehiclePos = 0x1ab218, kSumSteps = 0x1aae38, kSaveRest = 0x1aace0, kNoDriveReset = 0x1aad7c, kAttachment = 0x1aad80, kAttachmentIndex = 0x1aad84, kAttachmentPlace = 0x1aadd0, kNoAttachment = 0x1aade8, kAngularStep = 0x1aadf8, kSingleStep = 0x1aae68, kTurn = 0x1aae7c, kCopyOrientation = 0x1aaf14, kKeepAttachment = 0x1aaf54, kMove = 0x1aafc8, kCountTime = 0x1ab098, kLights = 0x1ab0a4, kSwitchOn2 = 0x1ab0e8, kHeadlight = 0x1ab0fc, kLightsOff = 0x1ab1c8, kSwitchOff2 = 0x1ab1dc, kHeadlightOff = 0x1ab1f0, kReparent = 0x1ab1f8, kRestore = 0x1ab21c
     };
+    const RegVar pivotIndex{call, v1}; // v1, role 5,51
+    const RegVar carLamp{call, v1}; // v1, role 98
+    const RegVar bodyCs{call, a1}; // a1, role 33
     const RegVar carCs{call, v0}; // v0, role 121
     const RegVar stepMatrix{call, s0}; // s0, role 1,2
     const RegVar lightPos{call, s0}; // s0, role 3
@@ -20977,16 +21011,16 @@ saveRest:
         driveMatrixAt = car + 0x190;
     }
 attachment:
-    call.leave(v1, as<Vehicle>(car)->pivotTire);
+    pivotIndex = as<Vehicle>(car)->pivotTire;
 attachmentIndex:
     {
-        const bool c = call.reg64(v1) == 0xffffffffffffffffull;
+        const bool c = pivotIndex.full() == 0xffffffffffffffffull;
         call.leave(v0, 0xf0);
         if (c)
             goto noAttachment;
     }
     orientationAt = car + 0xd0;
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, pivotIndex, call.reg(v0)));
     attachOffsetAt = call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, attachOffset);
     call.leave(v0, call.reg(v0) + 0x1a90);
     call.leave(v0, car + call.reg(v0));
@@ -21095,11 +21129,11 @@ afterRotate:
     call.move(a0, orientation);
     if (call.callGuest(8, kMathfOrthonormalizeOverTime, kAfterOrthonormalize)) return;
 afterOrthonormalize:
-    call.leave(a1, as<Vehicle>(car)->cs);
+    bodyCs = as<Vehicle>(car)->cs;
     // type: a1 HierCsPool
     call.move(a0, orientation);
-    currentPitch = as<HierCsPool>(call.reg(a1))->pitch;
-    call.leave(a1, call.reg(a1) + 0x60);
+    currentPitch = as<HierCsPool>(bodyCs)->pitch;
+    call.leave(a1, bodyCs + 0x60);
     as<Vehicle>(car)->prevPitch = currentPitch;
     if (call.callGuest(8, kMathfRPHFromMatrix, kAfterHeading)) return;
 afterHeading:
@@ -21140,15 +21174,15 @@ afterHeading:
         call.leave(v1, as<VehicleVehicleUpdatePositionFrame>(call.sp())->summedStepPtr);
         tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
         tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
-        call.leave(v1, as<Vehicle>(car)->pivotTire);
+        pivotIndex = as<Vehicle>(car)->pivotTire;
     }
 keepAttachment:
     {
-        const bool c = call.reg64(v1) == 0xffffffffffffffffull;
+        const bool c = pivotIndex.full() == 0xffffffffffffffffull;
         call.leave(v0, 0xf0);
         if (!c)
         {
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0xf0u));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, pivotIndex, 0xf0u));
             call.leave(v0, call.reg(v0) + 0x1a90);
             call.leave(v0, car + call.reg(v0));
             call.leave(v1, call.reg(v0) + 0x20);
@@ -21322,19 +21356,19 @@ lights:
         {
             if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOn2, {argIn(a1, 1)})) return;
         afterSwitchOn2:
-            call.leave(v1, as<Vehicle>(car)->carLight);
+            carLamp = as<Vehicle>(car)->carLight;
         }
     headlight:
         // type: v1 PointLight
         lightPos = call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightPosX);
-        if (call.reg64(v1) == 0)
+        if (carLamp.full() == 0)
             goto reparent;
         {
             f[12] = 0;
             const uint64_t vector = lightPos.full();
             f[13] = sdata->carLightOffY;
             f[14] = sdata->carLightOffZ;
-            as<PointLight>(call.reg(v1))->positional = 1u;
+            as<PointLight>(carLamp)->positional = 1u;
             call.leave(v0, 1);
             if (call.callGuest(8, kMathfSetFVector, kAfterLightOffset, {argIn64(a0, vector)})) return;
         }

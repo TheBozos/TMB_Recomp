@@ -396,6 +396,7 @@ TMB_ROUTINE(0x12c790, "getClosestCarInPath__12FodderDriverPf", calls, none)
     {
         kAtCurrent = 0x12c7b0, kAtNext = 0x12c7c8, kAtAfter = 0x12c7e0
     };
+    const RegVar carInPath{call, v0}; // v0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto ask = [&](uint32_t point, uint32_t back) {
         return call.callGuest(8, kClosestCarInPathAt, back, {argIn(a2, call.read<uint32_t>(self + point)), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))});
@@ -415,13 +416,13 @@ TMB_ROUTINE(0x12c790, "getClosestCarInPath__12FodderDriverPf", calls, none)
             return;
         [[fallthrough]];
     case kAtCurrent:
-        if (call.reg64(v0) != 0)
+        if (carInPath.full() != 0)
             break;
         if (ask(0x14, kAtNext))
             return;
         [[fallthrough]];
     case kAtNext:
-        if (call.reg64(v0) != 0)
+        if (carInPath.full() != 0)
             break;
         if (ask(0x18, kAtAfter))
             return;
@@ -2155,6 +2156,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     {
         kIsIntersectionClear = 0x12cb70, kGetHalfLaneWidth = 0x12cd30, kMathfDotProduct = 0x1da710, kMathfSubVector = 0x1daf28, kHalfLane1 = 0x12c998, kHalfLane2 = 0x12c9a8, kOffset = 0x12ca54, kAcross = 0x12ca68, kFacing = 0x12caa0, kChecked = 0x12cb1c, kCar = 0x12ca18, kLink = 0x12c9d0
     };
+    const RegVar linkAttractPoint{call, a0}; // a0, role 3
     const RegVar thisDriver{call, s1}; // s1, role 1
     const RegVar occupantCar{call, s0}; // s0
     const RegVar linkIndex{call, s2}; // s2
@@ -2250,7 +2252,7 @@ link:
         linkPoint = points + linkPointOffset;
         call.leave(v0, linkPointOffset);
         call.leave(v1, linkEntryAt);
-        call.leave(a0, linkPoint);
+        linkAttractPoint = linkPoint;
         call.leave(a1, attractorPoints);
         call.leave(a2, currentPoint);
     }
@@ -2261,12 +2263,12 @@ link:
         goto nextLink;
     }
     {
-        const bool c = call.reg64(a0) == call.reg64(t0);
+        const bool c = linkAttractPoint.full() == call.reg64(t0);
         call.move(t0, a3);
         if (c)
             goto nextLink;
     }
-    occupants = as<AttractPoint>(call.reg(a0))->occupants;
+    occupants = as<AttractPoint>(linkAttractPoint)->occupants;
     occupantCar = occupants;
     carAtPoint = occupantCar;
     // type: s0 Vehicle

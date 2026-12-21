@@ -399,6 +399,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     {
         kMatrix1db0f0 = 0x1db0f0, kAfterMatrixReset = 0x108ab8
     };
+    const RegVar turboNode{call, a1}; // a1, role 0
     const RegVar turboSlot{call, s0}; // s0, role 1
     const RegVar childRecord{call, a3}; // a3
     const RegVar car{call, s1}; // s1
@@ -435,12 +436,12 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         vehicle4 = call.reg64(a0);
         const uint32_t turboSwitchBase = static_cast<uint32_t>(vehicle4) + 0x203c;
         const uint32_t turboSwitch = as<Vehicle>(static_cast<uint32_t>(vehicle4))->turboSwitch[0];
-        children = as<hierswitch>(call.reg(a1))->children[1];
+        children = as<hierswitch>(turboNode)->children[1];
         slot = 0 < wide(turboSwitch);
         const uint32_t slotOffset = slot << 2;
         const uint32_t turboSwitchAt = turboSwitchBase + slotOffset;
         // type: turboSwitchAt Vehicle 0x203c
-        element<&Vehicle::turboSwitch>(turboSwitchAt) = call.reg(a1);
+        element<&Vehicle::turboSwitch>(turboSwitchAt) = turboNode;
         const uint32_t childWord = as<hierhead>(children)->word;
         childOpcode = wide(childWord) & 0x3full;
         call.leave(v0, 4);

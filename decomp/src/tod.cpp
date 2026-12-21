@@ -697,6 +697,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
     {
         kLoop = 0x1f84c8
     };
+    const RegVar dataPage{call, t4}; // t4, role 1
     const RegVar newSkyCount{call, v0}; // v0, role 4
     const RegVar skyOffset{call, v0}; // v0, role 8
     const RegVar childSlot{call, v0}; // v0, role 11
@@ -743,7 +744,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
         const bool room = static_cast<int32_t>(skyCount) < 10;
         call.leave(v0, room);
         call.leave(v1, 1);
-        call.leave(t4, 0x4d0000);
+        dataPage = 0x4d0000;
         if (!room)
             return checkFound();
         const uint32_t sky = call.reg(a0);
@@ -758,9 +759,9 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
         skyIndex = (call.reg(a1) >> 7) & 0x7ff;
         skyOffset.setFull(bozo::mult(ctx->hi, ctx->lo, skyIndex, drw_kTodSkySize));
         {
-            const uint32_t skyRecords = call.reg(t4) + 0x1480;
+            const uint32_t skyRecords = dataPage + 0x1480;
             childCount = as<hiergroup>(sky)->childCount;
-            const uint64_t gameData64 = call.reg64(t4);
+            const uint64_t gameData64 = dataPage.full();
             const uint32_t skyRecordAt = skyOffset + skyRecords;
             element<&GameData::todSky>(skyRecordAt) = sky;
             call.leave(v0, skyRecordAt);
@@ -2236,6 +2237,8 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     uint32_t viewportSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &backIntensityNow = f[0]; // f0, role 26
+    uint32_t &fromBackIntensity = f[1]; // f1, role 26
     uint32_t &rawHour = f[2]; // f2, role 7
     uint32_t &timeOfDay = f[2]; // f2, role 8
     uint32_t &entryHour = f[3]; // f3, role 8
@@ -2716,16 +2719,16 @@ afterPlightSetTODParaLight1:
     {
         backIntensity4 = as<TodInfo14>(toBackIntensityAt - 0x4c)->backIntensity;
         bozo::fcompare(ctx, bozo::ps2f::eq(backIntensity4, f[20]));
-        f[0] = sdata->todBackIntensity;
+        backIntensityNow = sdata->todBackIntensity;
         if (bozo::fcond(ctx))
             goto checkIntensity;
         {
             const uint32_t todDirRed = sdata->todDirRed;
             const uint32_t todDirGreen = sdata->todDirGreen;
             const uint32_t todDirBlue = sdata->todDirBlue;
-            const uint32_t scaledBackRed = bozo::fmul(ctx, todDirRed, f[0]);
-            const uint32_t scaledBackGreen = bozo::fmul(ctx, todDirGreen, f[0]);
-            const uint32_t scaledBackBlue = bozo::fmul(ctx, todDirBlue, f[0]);
+            const uint32_t scaledBackRed = bozo::fmul(ctx, todDirRed, backIntensityNow);
+            const uint32_t scaledBackGreen = bozo::fmul(ctx, todDirGreen, backIntensityNow);
+            const uint32_t scaledBackBlue = bozo::fmul(ctx, todDirBlue, backIntensityNow);
             sdata->todBackRed = scaledBackRed;
             sdata->todBackGreen = scaledBackGreen;
             sdata->todBackBlue = scaledBackBlue;
@@ -2741,12 +2744,12 @@ checkIntensity:
         backIntensityBase2 = call.reg(a2) + 0x4c;
         const uint32_t todInfo1460 = fromSlotOffset + backIntensityBase2;
         // type: todInfo1460 TodInfo14 0x4c
-        f[1] = as<TodInfo14>(todInfo1460 - 0x4c)->backIntensity;
+        fromBackIntensity = as<TodInfo14>(todInfo1460 - 0x4c)->backIntensity;
         call.leave(at, 0xbf800000u);
         call.leave(v0, todInfo1460);
         call.leave(v1, backIntensityBase2);
     }
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], 0xbf800000u));
+    bozo::fcompare(ctx, bozo::ps2f::eq(fromBackIntensity, 0xbf800000u));
     if (bozo::fcond(ctx))
     {
         call.leave(a2, todInfoPage + 0xe70);
@@ -2767,7 +2770,7 @@ checkIntensity:
                 // type: todInfo1461 TodInfo14
                 const uint64_t todInfo1449 = slotInfo.full();
                 // type: todInfo1449 TodInfo14
-                fromIntensityScale = bozo::fdiv(ctx, f[1], 0x42c80000u);
+                fromIntensityScale = bozo::fdiv(ctx, fromBackIntensity, 0x42c80000u);
                 f[4] = fromIntensityScale;
                 dirGreen4 = as<TodInfo14>(static_cast<uint32_t>(todInfo1461))->dirGreen;
                 dirRed3 = as<TodInfo14>(slotInfo)->dirRed;

@@ -215,6 +215,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     const RegVar portFx{call, a3}; // a3, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &rockSine = f[21]; // f21, role 1
     uint32_t &waveSize = f[0]; // f0, role 2
     uint32_t &sinA = f[0]; // f0, role 7
     uint32_t &sinB = f[0]; // f0, role 8
@@ -391,12 +392,12 @@ sines:
     f[20] = bozo::fmul(ctx, f[0], c0_0145782);
     if (call.callGuest(8, kSinf, kAfterSinf1)) return;
 afterSinf1:
-    f[21] = sinA;
+    rockSine = sinA;
     f[12] = f[20];
     if (call.callGuest(8, kSinf, kAfterSinf2)) return;
 afterSinf2:
     {
-        sinSum = bozo::fadd(ctx, f[21], sinB);
+        sinSum = bozo::fadd(ctx, rockSine, sinB);
         c0_03 = 0x3cf5c28fu; // 0.03f
         f[3] = c0_03;
         c0_04 = 0x3d23d70au; // 0.04f
@@ -404,7 +405,7 @@ afterSinf2:
         const uint64_t angles3 = call.reg64(sp);
         c0_012 = 0x3c449ba6u; // 0.012f
         f[4] = c0_012;
-        rockRoll = bozo::fmul(ctx, f[21], c0_03);
+        rockRoll = bozo::fmul(ctx, rockSine, c0_03);
         f[21] = rockRoll;
         rockPitch = bozo::fmul(ctx, sinB, c0_04);
         f[0] = rockPitch;

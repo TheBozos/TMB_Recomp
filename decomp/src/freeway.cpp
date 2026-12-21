@@ -330,6 +330,7 @@ TMB_ROUTINE(0x12e008, "triggerCarUnlock__7Freeway", calls, none)
     {
         kAddMessage = 0x112358, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount = 0x12e01c, kAfterAddMessage1 = 0x12e054, kAfterAddMessage2 = 0x12e06c, kNextSlot = 0x12e088
     };
+    const RegVar shellSlot{call, v1}; // v1, role 5
     const RegVar fieldCount{call, v0}; // v0, role 1
     const RegVar freeway{call, s0}; // s0
     uint32_t self = freeway; // what s0 holds (a resume re-enters here)
@@ -381,7 +382,7 @@ afterTimerGetFieldCount:
         {
             const uint32_t shell = sdata->shell;
             const uint32_t shellSlotsAt = shell + 0x1a220u;
-            call.leave(v1, shellSlotsAt);
+            shellSlot = shellSlotsAt;
             call.leave(a0, 0xf);
             call.leave(a1, 1);
             call.leave(a2, 0x160);
@@ -390,7 +391,7 @@ afterTimerGetFieldCount:
         while (true)
         {
     nextSlot:
-            carSelectId = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+            carSelectId = element<&ShellInfo::carSelectId>(shellSlot + 0xa8);
             call.leave(v0, carSelectId);
             if (wide(carSelectId) != call.reg64(a2))
             {
@@ -398,16 +399,16 @@ afterTimerGetFieldCount:
             }
             else
             {
-                storyMovie1State = element<&ShellInfo::storyMovie1State>(call.reg(v1));
+                storyMovie1State = element<&ShellInfo::storyMovie1State>(shellSlot);
                 call.leave(v0, storyMovie1State);
-                call.write<uint32_t>(call.reg(v1) - 0x94, 0);
+                call.write<uint32_t>(shellSlot - 0x94, 0);
                 if (wide(storyMovie1State) == call.reg64(a1))
                 {
-                    element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+                    element<&ShellInfo::storyMovie1State>(shellSlot) = 0;
                 }
                 call.leave(a0, call.reg(a0) - 0x1);
             }
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, shellSlot + 4);
             if (static_cast<int64_t>(call.reg64(a0)) < 0)
                 break;
             if (call.checkpoint(32, kNextSlot)) return;
@@ -448,6 +449,7 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
     {
         kParticleCreateFx = 0x1e6610, kPlightSetPosition = 0x1eb180, kPlightSetRange = 0x1eb2d8, kPlightCreateWeapLight = 0x1eb990, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount = 0x12d978, kAfterPlightCreateWeapLight = 0x12d9a4, kAfterPlightSetPosition = 0x12d9d0, kAfterPlightSetRange1 = 0x12d9e0, kAfterParticleCreateFx = 0x12d9fc, kAfterPlightSetRange2 = 0x12da1c
     };
+    const RegVar dustLight{call, v0}; // v0, role 4
     const RegVar thisFreeway{call, s1}; // s1, role 1
     uint32_t freewaySaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -512,10 +514,10 @@ afterPlightCreateWeapLight:
         f[12] = std::bit_cast<uint32_t>(as<FVector>(0x230000u + 0x52a0)->x);
         // s_craneDustPos;
         f[14] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->z);
-        const uint64_t light = call.reg64(v0);
+        const uint64_t light = dustLight.full();
         f[13] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->y);
         f[14] = bozo::fadd(ctx, f[14], 0x42480000u);
-        as<Freeway>(freewaySaved)->craneLight = call.reg(v0);
+        as<Freeway>(freewaySaved)->craneLight = dustLight;
         call.leave(at, 0x42480000);
         call.leave(v1, 0x230000);
         call.leave64(a0, light);

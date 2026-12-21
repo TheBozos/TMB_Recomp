@@ -509,6 +509,7 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
     {
         kCheckPlayed = 0x1c1780, kNot0x170 = 0x1c17a0, kHaveOffset = 0x1c17a8, kModeNot0 = 0x1c17c8, kMode2 = 0x1c17d8, kWrite = 0x1c17dc, kDone = 0x1c1884
     };
+    const RegVar videoDecPage{call, a2}; // a2, role 1
     const RegVar pmodeReg{call, v0}; // v0, role 5
     const RegVar dispFbValue{call, v0}; // v0, role 7
     const RegVar display1Value{call, v0}; // v0, role 9
@@ -554,7 +555,7 @@ checkPlayed:
     {
         height = as<VideoDec>(sym::videoDec.address)->height;
         call.leave(v1, 0x170);
-        call.leave(a2, 0x4c0000);
+        videoDecPage = 0x4c0000;
     }
     {
         const bool c = wide(height) != 0x170ull;
@@ -596,11 +597,11 @@ write:
     {
         const uint32_t chan2 = sdata->chan2;
         const uint32_t chan1 = sdata->chan1;
-        const uint32_t videoDec = call.reg(a2) + 0x4a30;
+        const uint32_t videoDec = videoDecPage + 0x4a30;
         const uint64_t chan2Bits = wide(chan2) << 1;
         const uint32_t height2 = as<VideoDec>(videoDec)->height;
         const uint64_t chanBits = wide(chan1) | chan2Bits;
-        const uint32_t width = as<VideoDec>(call.reg(a2) + 0x4a30)->width;
+        const uint32_t width = as<VideoDec>(videoDecPage + 0x4a30)->width;
         const uint64_t pmodeValue = chanBits | 0xff00ull;
         pmodeReg = 0x12000000;
         pmodeBits.setFull(pmodeValue);

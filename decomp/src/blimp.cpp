@@ -195,6 +195,7 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     {
         kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitBlimpSound = 0x178f30, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x10e93c, kAfterMathfSetFVector2 = 0x10e958, kAfterMathfSetFVector3 = 0x10e970, kAfterMathfSetFVector4 = 0x10e98c, kAfterMathfSetFVector5 = 0x10e9a0, kAfterMathfSetFVector6 = 0x10e9b4, kAfterMathfSetFVector7 = 0x10e9c8, kAfterCsCreate = 0x10e9dc, kAfterHierCsAddToCsList = 0x10e9ec, kAfterMathfSetFVector8 = 0x10ea04, kAfterMathfSetFVector9 = 0x10ea1c, kAfterMathfRotMatrixRPH = 0x10ea2c, kAfterAdd = 0x10ea5c, kAfterRegisterFodderLock = 0x10ea94
     };
+    const RegVar enabled{call, s1}; // s1, role 1
     const RegVar newCs{call, v0}; // v0, role 8
     const RegVar interactiveId{call, v0}; // v0, role 14
     const RegVar blimpCs{call, a0}; // a0, role 16
@@ -264,7 +265,7 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
         call.leave(a0, blimpPlus16);
         thisBlimp.setFull(blimp);
         blimpSaved = thisBlimp;
-        call.leave(s1, 1);
+        enabled = 1;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -353,11 +354,11 @@ afterMathfRotMatrixRPH:
         const uint64_t interactive = thisBlimp.full();
         const uint32_t hier = as<Blimp>(blimpSaved)->hier;
         // type: cs3 HierCsPool
-        as<HierCsPool>(cs3)->drawMe = call.reg(s1);
+        as<HierCsPool>(cs3)->drawMe = enabled;
         as<HierCsPool>(cs3)->epNode = hier;
         const uint32_t hierCsPool = as<Blimp>(blimpSaved)->cs;
         // type: hierCsPool HierCsPool
-        as<HierCsPool>(hierCsPool)->collideMe = call.reg(s1);
+        as<HierCsPool>(hierCsPool)->collideMe = enabled;
         const uint32_t cs4 = as<Blimp>(blimpSaved)->cs;
         const uint32_t interactives = sdata->interactives;
         const uint32_t cs4Plus16 = cs4 + 0x10;

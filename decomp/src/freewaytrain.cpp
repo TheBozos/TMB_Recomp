@@ -574,6 +574,7 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     {
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x12e98c, kAfterHierCsAddToCsList = 0x12e99c, kAfterMathfSetFVector = 0x12e9d4
     };
+    const RegVar newCs{call, v0}; // v0, role 1
     const RegVar trainNode{call, v1}; // v1, role 4
     const RegVar carCs{call, a1}; // a1, role 4
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -613,10 +614,10 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
-        as<FreewayTrainCar>(self)->hier = call.reg(v0);
-        if (call.reg64(v0) == 0)
+        as<FreewayTrainCar>(self)->hier = newCs;
+        if (newCs.full() == 0)
             goto noHier;
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, newCs.full())})) return;
     afterHierCsAddToCsList:
         carCs = as<FreewayTrainCar>(self)->hier;
         trainNode = as<FreewayTrainCar>(self)->node;

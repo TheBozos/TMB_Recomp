@@ -1278,6 +1278,7 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         kObjectRotated = 0x1394a8,
         kRotated = 0x1394b8,
     };
+    const RegVar enabled{call, s1}; // s1, role 1
     const RegVar pointOffset{call, a1}; // a1, role 4
     const RegVar thisHeli{call, s0}; // s0, role 1
     uint32_t helicopter = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -1308,7 +1309,7 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         const uint32_t self = helicopter;
         lives2 = static_cast<int8_t>(as<Helicopter>(self)->lives);
         call.leave(v0, lives2);
-        call.leave(s1, 1);
+        enabled = 1;
         if (static_cast<int64_t>(wide(lives2)) <= 0)
         {
             model2 = as<Helicopter>(self)->model;
@@ -1403,7 +1404,7 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         const uint32_t self = helicopter;
         {
             const uint32_t model = as<Helicopter>(self)->model;
-            as<HierCsPool>(model)->drawMe = static_cast<uint8_t>(call.reg(s1));
+            as<HierCsPool>(model)->drawMe = static_cast<uint8_t>(enabled);
             kind = static_cast<int8_t>(as<Helicopter>(self)->kind);
             call.leave(v0, kind);
             call.leave(v1, model);
@@ -1415,7 +1416,7 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
                 const uint32_t pickupSlot = as<Helicopter>(self)->cablePickupRecord;
                 // type: pickupSlot PickupSlot
                 const uint32_t cs = as<PickupSlot>(pickupSlot)->cs;
-                as<HierCsPool>(cs)->drawMe = static_cast<uint8_t>(call.reg(s1));
+                as<HierCsPool>(cs)->drawMe = static_cast<uint8_t>(enabled);
                 call.leave(v0, pickupSlot);
                 call.leave(v1, cs);
             }
@@ -1876,6 +1877,7 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         kRegened = 0x138088,
         kSounded = 0x138090,
     };
+    const RegVar enabled{call, s5}; // s5, role 1
     const RegVar createdModel{call, v0}; // v0, role 2
     const RegVar interactiveId{call, v0}; // v0, role 5
     const RegVar epSlotCursor{call, s0}; // s0, role 1
@@ -1927,7 +1929,7 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         helicopter = heliCursor;
         if (static_cast<int64_t>(wide(count)) <= 0)
             goto pickups;
-        call.leave(s5, 1);
+        enabled = 1;
         heliEntry.setFull(call.reg64(s1));
     }
 nextHeli:
@@ -1956,10 +1958,10 @@ listed:
             const uint32_t model = as<Helicopter>(heli)->model;
             const uint32_t epNode2 = call.read<uint32_t>(epSlotAt);
             const uint64_t interactive = heliEntry.full();
-            as<HierCsPool>(model)->drawMe = static_cast<uint8_t>(call.reg(s5));
+            as<HierCsPool>(model)->drawMe = static_cast<uint8_t>(enabled);
             as<HierCsPool>(model)->epNode = epNode2;
             const uint32_t model2 = as<Helicopter>(heli)->model;
-            as<HierCsPool>(model2)->collideMe = static_cast<uint8_t>(call.reg(s5));
+            as<HierCsPool>(model2)->collideMe = static_cast<uint8_t>(enabled);
             const uint32_t modelPlus162 = as<Helicopter>(heli)->model + 0x10;
             const uint32_t interactives = sdata->interactives;
             call.leave(v0, model2);
@@ -2788,6 +2790,7 @@ TMB_ROUTINE(0x138980, "UpdateTrans__10Helicopter", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &altitudeFloor = f[21]; // f21, role 4
     uint32_t &progressDot = f[0]; // f0, role 3
     uint32_t &easedClimbRate = f[0]; // f0, role 14,19,20
     uint32_t &easedHeight = f[0]; // f0, role 15,21
@@ -3026,7 +3029,7 @@ ground:
         {
             f[13] = f[1];
         }
-        f[21] = f[13];
+        altitudeFloor = f[13];
     }
 byState:
     {
@@ -3055,10 +3058,10 @@ byState:
         }
         else
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[21]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[13], altitudeFloor));
             if (bozo::fcond(ctx))
             {
-                f[13] = f[21];
+                f[13] = altitudeFloor;
             }
         }
         f[14] = 0x3ba3d70au; // 0.005f
@@ -3074,10 +3077,10 @@ byState:
         }
         positionZ5 = as<HierCsPool>(call.reg(v1))->positionZ;
         f[0] = positionZ5;
-        bozo::fcompare(ctx, bozo::ps2f::le(f[21], positionZ5));
+        bozo::fcompare(ctx, bozo::ps2f::le(altitudeFloor, positionZ5));
         if (!bozo::fcond(ctx))
         {
-            f[1] = bozo::fsub(ctx, f[21], positionZ5);
+            f[1] = bozo::fsub(ctx, altitudeFloor, positionZ5);
         }
         else
         {
@@ -3090,7 +3093,7 @@ byState:
             if (call.callGuest(8, kSmoothEasyInTC, kClimbRateEased)) return;
         climbRateEased:
             as<Helicopter>(self)->climbRate = easedClimbRate;
-            f[13] = f[21];
+            f[13] = altitudeFloor;
             model8 = as<Helicopter>(self)->model;
             call.leave(v0, model8);
             f[15] = easeEpsilon;
@@ -3126,7 +3129,7 @@ byState:
         positionZ6 = as<HierCsPool>(heliModel)->positionZ;
         call.leave(at, 0x3f400000); // 0.75f
         {
-            const uint32_t climbNeeded = bozo::fsub(ctx, f[21], positionZ6);
+            const uint32_t climbNeeded = bozo::fsub(ctx, altitudeFloor, positionZ6);
             bozo::fcompare(ctx, bozo::ps2f::lt(0x3f400000u, climbNeeded));
             f[0] = climbNeeded;
             f[13] = 0x3f400000u;
@@ -3154,7 +3157,7 @@ byState:
         if (call.callGuest(8, kSmoothEasyInTC, kLevelRateEased)) return;
     levelRateEased:
         as<Helicopter>(self)->climbRate = easedClimbRate;
-        f[13] = f[21];
+        f[13] = altitudeFloor;
         model10 = as<Helicopter>(self)->model;
         call.leave(v0, model10);
         f[15] = easeEpsilon;

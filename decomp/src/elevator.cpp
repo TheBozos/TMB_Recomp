@@ -47,20 +47,21 @@ TMB_ROUTINE(0x128d70, "ElevatorClearHits__8Elevator", calls, none)
         v0 = 2, a0 = 4
     };
     constexpr uint32_t kNext = 0x128d78;
+    const RegVar hitSlot{call, a0}; // a0, role 1
     const RegVar hitsLeft{call, v0}; // v0, role 2
     if (call.from == 0)
     {
         // type: a0 Elevator
-        call.leave(a0, elevator + 0x4c);
+        hitSlot = elevator + 0x4c;
         call.leave(v0, 3);
     }
     else if (call.from != kNext)
         return;
     for (;;)
     {
-        call.write<uint32_t>(call.reg(a0), 0);
+        call.write<uint32_t>(hitSlot, 0);
         hitsLeft = call.reg(v0) - 1;
-        call.leave(a0, call.reg(a0) - 4);
+        call.leave(a0, hitSlot - 4);
         if (static_cast<int64_t>(hitsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kNext))

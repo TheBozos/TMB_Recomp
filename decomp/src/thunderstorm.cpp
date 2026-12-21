@@ -228,6 +228,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     uint32_t cloudPage = cloudBase; // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &cloudPosX = f[3]; // f3, role 15
     uint32_t &lightningX = f[0]; // f0, role 16
     uint32_t &bobCosine = f[0]; // f0, role 30
     switch (call.from)
@@ -452,7 +453,7 @@ afterMathfAddVector2:
             {
                 const uint32_t targetBase = targetPage + 0x61f0;
                 const uint32_t targetAt = call.reg(v1) + targetBase;
-                f[3] = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
+                cloudPosX = as<ThunderstormUpdateFrame>(call.sp())->cloudX;
                 lightningTarget = element<&GameData::lightningTarget>(targetAt);
                 f[5] = 0x3e4ccccdu; // 0.2f
                 lcgMultiplier = 0x41c64e6dull;
@@ -465,7 +466,7 @@ afterMathfAddVector2:
             {
                 cloudY = as<ThunderstormUpdateFrame>(call.sp())->cloudY;
                 const uint64_t targetArg = wide(lightningTarget);
-                targetDeltaX = bozo::fsub(ctx, lightningX, f[3]);
+                targetDeltaX = bozo::fsub(ctx, lightningX, cloudPosX);
                 cloudZ = as<ThunderstormUpdateFrame>(call.sp())->cloudZ;
                 f[4] = 0x42480000u;
                 const uint64_t slot = particleSlot.full();
@@ -476,7 +477,7 @@ afterMathfAddVector2:
                 f[1] = targetZ;
                 const uint32_t targetPlusOne = targetIndex + 1;
                 {
-                    const uint32_t arcTargetX = bozo::fadd(ctx, f[3], targetOffsetX);
+                    const uint32_t arcTargetX = bozo::fadd(ctx, cloudPosX, targetOffsetX);
                     as<ThunderstormUpdateFrame>(call.sp())->targetX = arcTargetX;
                     const uint32_t strikeTargetY = std::bit_cast<uint32_t>(as<FVector>(lightningTarget)->y);
                     as<ThunderstormUpdateFrame>(call.sp())->targetZ = targetZ;

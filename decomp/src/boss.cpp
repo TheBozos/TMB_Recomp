@@ -1531,6 +1531,7 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     uint32_t finalBossSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &climbTolerance = f[20]; // f20, role 1,2
     uint32_t &bossZ = f[0]; // f0, role 1,5
     uint32_t &easedClimb = f[0]; // f0, role 2,4,7
     uint32_t &easedZ = f[0]; // f0, role 6
@@ -1657,7 +1658,7 @@ checkState3:
     climbEaseRate = c0_02;
     easeTarget = easeTarget ^ 0x80000000;
     c0_001 = 0x3a83126fu; // 0.001f
-    f[20] = c0_001;
+    climbTolerance = c0_001;
     easeCurrent = as<FinalBoss>(finalBossSaved)->climbSpeed;
     easeRate = c0_02;
     f[15] = c0_001;
@@ -1679,13 +1680,13 @@ afterSmoothEasyIn1:
     if (bozo::fcond(ctx))
     {
         easeRate = climbEaseRate;
-        f[15] = f[20];
+        f[15] = climbTolerance;
         easeTarget = deltaVertical2 ^ 0x80000000;
         goto easeClimbRate;
     }
     easeTarget = 0;
     easeRate = 0x3d23d70au; // 0.04f
-    f[15] = f[20];
+    f[15] = climbTolerance;
     goto easeClimbRate;
 checkState7:
     if (call.reg64(v1) == call.reg64(v0))
@@ -1699,7 +1700,7 @@ checkState7:
         climbEaseRate = c0_022;
         easeTarget = easeTarget ^ 0x80000000;
         c0_0012 = 0x3a83126fu; // 0.001f
-        f[20] = c0_0012;
+        climbTolerance = c0_0012;
         easeCurrent = as<FinalBoss>(finalBossSaved)->climbSpeed;
         easeRate = c0_022;
         f[15] = c0_0012;
@@ -1722,13 +1723,13 @@ checkState7:
         if (bozo::fcond(ctx))
         {
             easeRate = climbEaseRate;
-            f[15] = f[20];
+            f[15] = climbTolerance;
             easeTarget = deltaVertical3 ^ 0x80000000;
             goto easeClimbRate;
         }
         easeTarget = 0;
         easeRate = 0x3d23d70au; // 0.04f
-        f[15] = f[20];
+        f[15] = climbTolerance;
         goto easeClimbRate;
     }
     call.leave(v0, 1);
@@ -2341,6 +2342,7 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
     {
         kForceFieldCreate = 0x12ce88, kForceFieldSetState = 0x12d030, kGetVehicleFromName = 0x130e48, kRegisterFodderLock = 0x133eb0, kInteractivesAdd = 0x142d40, kInitFinalBossSound = 0x171c10, kInitHelicopterSound = 0x178838, kAnimationGetHandle = 0x1bdc20, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kPlightSetDirection = 0x1eb1a0, kPlightCreateBossLight = 0x1eb900, kAfterGetVehicleFromName = 0x10f308, kAfterMathfSetFVector1 = 0x10f32c, kAfterMathfSetFVector2 = 0x10f350, kAfterMathfSetFVector3 = 0x10f378, kAfterMathfSetFVector4 = 0x10f39c, kAfterMathfSetFVector5 = 0x10f3c0, kAfterMathfSetFVector6 = 0x10f3e4, kAfterMathfSetFVector7 = 0x10f408, kAfterMathfSetFVector8 = 0x10f42c, kAfterMathfSetFVector9 = 0x10f454, kAfterCsCreate = 0x10f464, kAfterHierCsAddToCsList = 0x10f478, kAfterInteractivesAdd = 0x10f4c0, kAfterMathfCopyVector = 0x10f504, kAfterPlightCreateBossLight = 0x10f50c, kAfterPlightSetDirection = 0x10f528, kAfterForceFieldCreate = 0x10f568, kAfterForceFieldSetState = 0x10f570, kAfterMathfSetFVector10 = 0x10f584, kAfterMathfSetFVector11 = 0x10f598, kAfterMathfSetFVector12 = 0x10f5ac, kAfterMathfSetFVector13 = 0x10f5c0, kAfterMathfSetFVector14 = 0x10f5d4, kAfterMathfSetFVector15 = 0x10f5e8, kAfterMathfSetFVector16 = 0x10f600, kAfterMathfSetFVector17 = 0x10f614, kAfterMathfSetFVector18 = 0x10f628, kAfterRegisterFodderLock = 0x10f638, kAfterInitFinalBossSound = 0x10f694, kAfterInitHelicopterSound = 0x10f69c, kAfterAnimationGetHandle1 = 0x10f70c, kAfterAnimationGetHandle2 = 0x10f720
     };
+    const RegVar difficultyLevel{call, v1}; // v1, role 36
     const RegVar newCs{call, v0}; // v0, role 12
     const RegVar waypointCursor{call, s2}; // s2
     const RegVar boss{call, s3}; // s3
@@ -2351,6 +2353,13 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
     uint32_t vehicle = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &waypointZ = f[20]; // f20, role 1
+    uint32_t &waypointMaxY = f[21]; // f21, role 1
+    uint32_t &waypointMinX = f[22]; // f22, role 1
+    uint32_t &waypointMaxX = f[22]; // f22, role 2
+    uint32_t &waypointMidX = f[23]; // f23, role 1
+    uint32_t &waypointMinY = f[24]; // f24, role 1
+    uint32_t &waypointMidY = f[25]; // f25, role 1
     uint32_t &initialHealth = f[0]; // f0, role 30
     uint32_t &vectorX = f[12]; // f12
     uint32_t &vectorY = f[13]; // f13
@@ -2434,9 +2443,9 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
         as<FinalBossInitBossAfterFrame>(call.sp())->savedF22 = f[22];
         as<FinalBossInitBossAfterFrame>(call.sp())->savedF20 = f[20];
         const uint32_t game = sdata->game;
-        f[20] = 0xc2c80000u;
-        f[22] = 0x446b8000u; // 942.0f
-        f[24] = 0xc4cb2000u; // -1625.0f
+        waypointZ = 0xc2c80000u;
+        waypointMinX = 0x446b8000u; // 942.0f
+        waypointMinY = 0xc4cb2000u; // -1625.0f
         as<FinalBossInitBossAfterFrame>(call.sp())->savedF25 = f[25];
         as<FinalBossInitBossAfterFrame>(call.sp())->savedF23 = f[23];
         const uint32_t secondAttractPt = static_cast<uint32_t>(bossArg) + 0x130;
@@ -2461,13 +2470,13 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
 afterGetVehicleFromName:
     {
         {
-            f[25] = 0xc42a0000u;
-            vectorX = f[22];
+            waypointMidY = 0xc42a0000u;
+            vectorX = waypointMinX;
             const uint64_t razorVehicle = call.reg64(v0);
             const uint64_t attractPtArg = attractPtStart.full();
-            vectorY = f[24];
-            f[21] = 0x43838000u; // 263.0f
-            vectorZ = f[20];
+            vectorY = waypointMinY;
+            waypointMaxY = 0x43838000u; // 263.0f
+            vectorZ = waypointZ;
             const uint64_t vector2 = attractPtArg;
             const uint64_t vehicleSaved = razorVehicle;
             vehicle = static_cast<uint32_t>(vehicleSaved);
@@ -2478,82 +2487,82 @@ afterGetVehicleFromName:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    f[23] = 0x44ed4000u; // 1898.0f
+    waypointMidX = 0x44ed4000u; // 1898.0f
     element<&FinalBoss::waypoints>(firstWaypoint).nextCount = call.reg(s0);
     call.move(a0, s2);
     element<&FinalBoss::waypoints>(firstWaypoint).next[0] = call.reg(s0);
-    vectorX = f[22];
+    vectorX = waypointMinX;
     element<&FinalBoss::waypoints>(firstWaypoint).next[1] = call.reg(s1);
-    vectorY = f[25];
-    vectorZ = f[20];
+    vectorY = waypointMidY;
+    vectorZ = waypointZ;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s0);
-    vectorX = f[22];
+    vectorX = waypointMinX;
     element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
-    vectorY = f[21];
+    vectorY = waypointMaxY;
     element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
-    vectorZ = f[20];
+    vectorZ = waypointZ;
     waypointCursor = self + 0x160;
     waypointAt = waypointCursor;
-    f[22] = 0x45326000u; // 2854.0f
+    waypointMaxX = 0x45326000u; // 2854.0f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector3:
     element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s6);
-    vectorX = f[23];
+    vectorX = waypointMidX;
     element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
-    vectorY = f[21];
+    vectorY = waypointMaxY;
     element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
-    vectorZ = f[20];
+    vectorZ = waypointZ;
     waypointCursor = self + 0x190;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector4:
     element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s6);
-    vectorY = f[21];
+    vectorY = waypointMaxY;
     element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
-    vectorX = f[22];
+    vectorX = waypointMaxX;
     element<&FinalBoss::waypoints>(waypointAt).next[0] = call.reg(s0);
-    vectorZ = f[20];
+    vectorZ = waypointZ;
     waypointCursor = self + 0x1c0;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector5:
     element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s1);
-    vectorX = f[22];
+    vectorX = waypointMaxX;
     element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
-    vectorY = f[25];
+    vectorY = waypointMidY;
     element<&FinalBoss::waypoints>(waypointAt).next[0] = call.reg(s0);
-    vectorZ = f[20];
+    vectorZ = waypointZ;
     waypointCursor = self + 0x1f0;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector6:
     element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s1);
-    vectorX = f[22];
+    vectorX = waypointMaxX;
     element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
-    vectorY = f[24];
+    vectorY = waypointMinY;
     element<&FinalBoss::waypoints>(waypointAt).next[0] = call.reg(s6);
-    vectorZ = f[20];
+    vectorZ = waypointZ;
     waypointCursor = self + 0x220;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector7:
     element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s6);
-    vectorY = f[24];
+    vectorY = waypointMinY;
     element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
-    vectorZ = f[20];
+    vectorZ = waypointZ;
     element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
-    vectorX = f[23];
+    vectorX = waypointMidX;
     waypointCursor = self + 0x250;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector8:
     {
         element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s1);
-        vectorX = f[23];
+        vectorX = waypointMidX;
         element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
-        vectorY = f[25];
+        vectorY = waypointMidY;
         element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
         const uint32_t vector3 = self + 0x280;
         vectorZ = 0x43570000u;
@@ -2760,7 +2769,7 @@ afterInitHelicopterSound:
         difficulty = fieldAt<&TheGame::difficulty>(difficultyBase + 0x6654);
         const uint32_t isEasy = static_cast<int64_t>(wide(difficulty)) < 2;
         call.leave(v0, isEasy);
-        call.leave(v1, difficulty);
+        difficultyLevel = difficulty;
         call.leave(a0, 1);
     }
     if (wide(difficulty) == 1ull)
@@ -2771,13 +2780,13 @@ afterInitHelicopterSound:
         if (!c)
         {
             call.leave(a0, self + 0x9fc);
-            if (call.reg64(v1) == 0)
+            if (difficultyLevel.full() == 0)
                 goto easy;
             call.leave(a1, 0x206);
             goto firstHandle;
         }
     }
-    if (call.reg64(v1) == call.reg64(v0))
+    if (difficultyLevel.full() == call.reg64(v0))
     {
         call.write<uint32_t>(sym::o_fbss, call.reg(a0));
         goto handles;

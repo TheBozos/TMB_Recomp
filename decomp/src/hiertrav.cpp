@@ -161,6 +161,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     const RegVar parentContext{call, s7}; // s7
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &lodDistance = f[0]; // f0, role 26
     uint32_t &objectRadius = f[0]; // f0, role 8,18
     uint32_t &nearOffset = f[9]; // f9, role 26
     uint32_t &rangeSpan = f[10]; // f10, role 26
@@ -1066,10 +1067,10 @@ lodRanges:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d584c))
         call.leaveQuad(v0, &vf[6]);
     call.leave(t6, currentNode + 0x20);
-    f[0] = call.reg(v0);
+    lodDistance = call.reg(v0);
 lodLoop:
     // type: s0 HierScratchpad
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], rangeFar));
+    bozo::fcompare(ctx, bozo::ps2f::lt(lodDistance, rangeFar));
     currentNode = call.reg(t5) + 0;
     if (bozo::fcond(ctx))
     {
@@ -1077,10 +1078,10 @@ lodLoop:
         nodeBounds = call.reg(t4) + 0;
         call.leave(t3, call.reg(t2) + 1);
         if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-        bozo::fcompare(ctx, bozo::ps2f::le(f[0], rangeNear));
+        bozo::fcompare(ctx, bozo::ps2f::le(lodDistance, rangeNear));
         call.leave(v0, static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(call.reg64(t1)));
         if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-        nearOffset = bozo::fsub(ctx, f[0], rangeNear);
+        nearOffset = bozo::fsub(ctx, lodDistance, rangeNear);
         call.leave(a3, call.reg(t6) + 0x18);
         rangeSpan = bozo::fsub(ctx, rangeFar, rangeNear);
         call.leave(t7, call.reg(t6) + 0x18);

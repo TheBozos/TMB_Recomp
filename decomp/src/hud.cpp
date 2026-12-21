@@ -767,6 +767,7 @@ TMB_ROUTINE(0x140098, "updateClosestEnemyInfo__3Hudi", calls, none)
         kAfterViewIsRearLargeActive = 0x1401bc, kAfterFontSetCharSizesInPixels2 = 0x140220,
         kAfterFontSetColor = 0x140240
     };
+    const RegVar playerIndex{call, s0}; // s0, role 1
     const RegVar vehicleOffset{call, v0}; // v0, role 3
     const RegVar rearLarge{call, v0}; // v0, role 15
     auto *ctx = call.ctx;
@@ -786,17 +787,17 @@ TMB_ROUTINE(0x140098, "updateClosestEnemyInfo__3Hudi", calls, none)
         break;
     }
     call.open64(0x40, {{s0, 0x0}, {s1, 0x10}, {ra, 0x30}, {s2, 0x20}});
-    call.move(s0, a1);
+    playerIndex.setFull(call.reg64(a1));
     if (call.callGuest(8, kViewGetScreenDisplay, kAfterViewGetScreenDisplay))
         return;
 afterViewGetScreenDisplay:
     call.move(s1, v0);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    if (static_cast<int64_t>(playerIndex.full()) >= 0)
     {
         call.leave(v0, 0x2d00);
         game3 = sdata->game;
         call.leave(v1, game3);
-        vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x2d00u));
+        vehicleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, playerIndex, 0x2d00u));
         {
             const uint32_t vehicle = game3 + vehicleOffset;
             const uint32_t vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
@@ -9172,6 +9173,7 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
     const RegVar barWidth{call, s5}; // s5
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &currentHealth = f[12]; // f12, role 1
     uint32_t &healthMax = f[3]; // f3
     uint32_t &fraction = f[20]; // f20
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -9295,14 +9297,14 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
 health:
     call.leave(v1, barWidth - 0x4);
 healthLength:
-    f[12] = as<Vehicle>(healthVehicle)->health;
+    currentHealth = as<Vehicle>(healthVehicle)->health;
     f[0] = call.reg(v1);
     f[0] = bozo::ps2f::fromInt(f[0]);
     healthMax = as<Vehicle>(healthVehicle)->maxHealth;
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = 0x3f800000u;
-    f[0] = bozo::fmul(ctx, f[0], f[12]);
-    bozo::fcompare(ctx, bozo::ps2f::le(f[12], 0u));
+    f[0] = bozo::fmul(ctx, f[0], currentHealth);
+    bozo::fcompare(ctx, bozo::ps2f::le(currentHealth, 0u));
     {
         {
             const uint32_t scaledLength = bozo::fdiv(ctx, f[0], healthMax);
@@ -9323,7 +9325,7 @@ healthLength:
         fillLength = 0;
     }
 healthFraction:
-    fraction = bozo::fdiv(ctx, f[12], healthMax);
+    fraction = bozo::fdiv(ctx, currentHealth, healthMax);
 color:
     f[12] = fraction;
     if (call.callGuest(8, kFloatToDouble, kQuarterConverted)) return;

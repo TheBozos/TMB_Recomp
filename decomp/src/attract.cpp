@@ -417,10 +417,11 @@ TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint32_t kNext = 0x108b20;
+    const RegVar removedVehicle{call, a1}; // a1, role 0
     const RegVar occupant{call, v1}; // v1, role 1
     const RegVar linkAt{call, a0}; // a0, role 1,2
     const RegVar steps{call, a2}; // a2, role 1,2
-    const uint32_t vehicle = call.reg(a1);
+    const uint32_t vehicle = removedVehicle;
     if (call.from == 0)
     {
         const uint32_t point = attractPoint;
@@ -439,7 +440,7 @@ TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
         return;
     for (;;)
     {
-        const bool found = occupant.full() == call.reg64(a1);
+        const bool found = occupant.full() == removedVehicle.full();
         steps = steps + 1;
         if (found)
         {
@@ -805,6 +806,7 @@ TMB_ROUTINE(0x109a10, "attractGetRandomTransPoint__15AttractorPointsi", calls, v
     {
         kRand = 0x1dc248, kPicked = 0x109a4c
     };
+    const RegVar pointIndex{call, a1}; // a1, role 0
     const RegVar pointOffset{call, s0}; // s0, role 1
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
@@ -821,9 +823,9 @@ TMB_ROUTINE(0x109a10, "attractGetRandomTransPoint__15AttractorPointsi", calls, v
                 call.leave64(s1, selfCopy);
             }
         }
-        const bool point = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(attractNumPoints));
+        const bool point = static_cast<int64_t>(pointIndex.full()) < static_cast<int64_t>(wide(attractNumPoints));
         call.leave(v0, point);
-        pointOffset = call.reg(a1) << 5;
+        pointOffset = pointIndex << 5;
         if (!point)
             break;
         {

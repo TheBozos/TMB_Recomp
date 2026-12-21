@@ -3211,6 +3211,10 @@ TMB_ROUTINE(0x18dcc0, "update__15HighwayDirectorP7VehicleT1", calls, none)
     {
         kGetVehicleSegment = 0x18d920, kNotifyOfOncoming = 0x18e1d0, kGetSegmentDensityMask = 0x18e4b8, kPopulateSegment = 0x18e648, kSpawn = 0x18e768, kPruneAllVehicles = 0x18e7e8, kPruneSegment = 0x18e890, kMathfRandf = 0x1dc1d0, kMemset = 0x21d0b8, kSegment = 0x18dd04, kSegment2 = 0x18dd14, kPrunedAll = 0x18dd70, kPrunedBehind = 0x18ddb0, kPrunedBetween = 0x18de08, kPrunedAhead = 0x18de38, kNotified = 0x18de58, kNotified2 = 0x18de68, kMasksCleared = 0x18de78, kMasked = 0x18def0, kPopulated = 0x18dfe4, kCredited = 0x18e01c, kSpawned = 0x18e12c, kPruneBehind = 0x18dda8, kPruneBetween = 0x18de00, kPruneAhead = 0x18de30, kMask = 0x18ded8, kCarMask = 0x18de80, kLane = 0x18e0c0, kCar = 0x18df70
     };
+    const RegVar secondCarSegment{call, a0}; // a0, role 5
+    const RegVar currentCarSegment{call, a0}; // a0, role 18
+    const RegVar spawnSegment{call, a0}; // a0, role 23
+    const RegVar nextSegmentIndex{call, a1}; // a1, role 26
     const RegVar segmentOfCar{call, v0}; // v0, role 1
     const RegVar segmentOfCar2{call, v0}; // v0, role 2
     const RegVar segmentCount{call, v0}; // v0, role 14
@@ -3336,16 +3340,16 @@ checkFirst:
             carOffHighway = static_cast<int64_t>(wide(numSegments)) < static_cast<int64_t>(call.reg64(a0));
             const uint32_t car2Segment = as<HighwayDirectorUpdate2Frame>(call.sp())->car2Segment;
             call.leave(v0, carOffHighway);
-            call.leave(a0, car2Segment);
+            secondCarSegment = car2Segment;
         }
         if (wide(carOffHighway) == 0)
             goto onHighway;
     }
-    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    if (static_cast<int64_t>(secondCarSegment.full()) >= 0)
     {
         {
             const uint32_t numSegments2 = as<HighwayDirector>(self)->numSegments;
-            car2OffHighway = static_cast<int64_t>(wide(numSegments2)) < static_cast<int64_t>(call.reg64(a0));
+            car2OffHighway = static_cast<int64_t>(wide(numSegments2)) < static_cast<int64_t>(secondCarSegment.full());
             const uint32_t pruneEnd = call.reg(a1) - 0x2;
             call.leave(v0, car2OffHighway);
             behindEnd = pruneEnd;
@@ -3615,23 +3619,23 @@ car:
         const uint32_t isCarZero = carNumber.full() < 0x1ull;
         call.leave(v0, carSegmentAt2);
         call.leave(v1, segment3);
-        call.leave(a0, currentSegment);
+        currentCarSegment = currentSegment;
         call.leave(a2, isCarZero);
     }
     if (wide(currentSegment) == wide(segment3))
         goto sameSegment;
     {
-        const uint32_t segmentDelta = call.reg(a0) - call.reg(v1);
-        nextSegment = call.reg(a0) + segmentDelta;
+        const uint32_t segmentDelta = currentCarSegment - call.reg(v1);
+        nextSegment = currentCarSegment + segmentDelta;
         call.leave(v0, segmentDelta);
-        call.leave(a1, nextSegment);
+        nextSegmentIndex = nextSegment;
     }
     recordOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carIndex, call.reg(s7)));
     if (static_cast<int64_t>(wide(nextSegment)) < 0)
         goto newSegment;
     {
         const uint32_t numSegments5 = as<HighwayDirector>(self)->numSegments;
-        nextValid = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(numSegments5));
+        nextValid = static_cast<int64_t>(nextSegmentIndex.full()) < static_cast<int64_t>(wide(numSegments5));
     }
     {
         const bool c = wide(nextValid) == 0;
@@ -3642,7 +3646,7 @@ car:
                 const uint32_t otherSegmentAt = call.sp() + otherSlot;
                 otherSegment = call.read<uint32_t>(otherSegmentAt);
                 const uint32_t otherMinus1 = otherSegment - 0x1;
-                belowOther = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(otherMinus1));
+                belowOther = static_cast<int64_t>(nextSegmentIndex.full()) < static_cast<int64_t>(wide(otherMinus1));
                 call.leave(v1, otherSegment);
             }
             {
@@ -3652,7 +3656,7 @@ car:
                 {
                     {
                         const uint32_t otherPlus1 = otherSegment + 1;
-                        aboveOther = static_cast<int64_t>(wide(otherPlus1)) < static_cast<int64_t>(call.reg64(a1));
+                        aboveOther = static_cast<int64_t>(wide(otherPlus1)) < static_cast<int64_t>(nextSegmentIndex.full());
                     }
                     {
                         const bool c = wide(aboveOther) == 0;
@@ -3713,14 +3717,14 @@ sameSegment:
         call.leave(a1, isFirstSegment);
     }
     if (wide(isFirstSegment) != 0)
-        call.leave64(a0, 0);
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(wide(otherSegment2)));
+        spawnSegment.setFull(0);
+    call.leave(v0, static_cast<int64_t>(spawnSegment.full()) < static_cast<int64_t>(wide(otherSegment2)));
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
     {
         {
             const uint32_t otherPlus1b = otherSegment2 + 1;
-            farFromOther = static_cast<int64_t>(wide(otherPlus1b)) < static_cast<int64_t>(call.reg64(a0));
+            farFromOther = static_cast<int64_t>(wide(otherPlus1b)) < static_cast<int64_t>(spawnSegment.full());
             call.leave(v0, farFromOther);
         }
         if (wide(farFromOther) == 0)
@@ -3732,7 +3736,7 @@ spawnCheck:
     if (call.reg64(a1) == 0)
         goto notOwn;
     call.leave(s4, carIndex - 0x1);
-    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+    if (static_cast<int64_t>(spawnSegment.full()) <= 0)
         goto tick;
     call.leave(at, 0x42680000); // 58.0f
     f[1] = 0x42680000u;
@@ -3749,7 +3753,7 @@ spawnCheck:
     call.leave(v0, rowsPerSegment);
     highway = as<HighwayDirector>(self)->highway;
     call.leave(a2, highway);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), rowsPerSegment));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, spawnSegment, rowsPerSegment));
     // type: a2 Highway
     lanes = as<Highway>(highway)->lanes;
     call.leave(v1, lanes);

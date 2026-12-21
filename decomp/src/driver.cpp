@@ -4921,6 +4921,7 @@ TMB_ROUTINE(0x128638, "driverCheckDrivingLOS__6Driver", calls, none)
         kAfterMulVec2 = 0x1288c4, kAfterMathfRand = 0x1288f4, kAfterTireIsDrivableSlope2 = 0x12894c,
         kAfterMathfCopyVector = 0x128980, kAfterMathfCopyVector2 = 0x128998
     };
+    const RegVar blockedMask{call, v1}; // v1, role 25
     const RegVar losHit{call, v0}; // v0, role 21
     const RegVar slopeOk{call, v0}; // v0, role 23,34
     const RegVar sideBlocked{call, v0}; // v0, role 25
@@ -5204,17 +5205,17 @@ afterHdLosTest:
             call.leave(v1, 1);
             if (slopeOk.full() != 0)
                 probeResult.setFull(1ull);
-            call.leave(v1, as<Driver>(driverSaved)->losBlockedMask);
+            blockedMask = as<Driver>(driverSaved)->losBlockedMask;
         }
         as<Driver>(driverSaved)->losProbeResult = probeResult;
-        if (call.reg64(v1) != 0)
+        if (blockedMask.full() != 0)
         {
             losBothSidesBlocked = as<Driver>(driverSaved)->losBothSidesBlocked;
             call.leave(v0, losBothSidesBlocked);
             call.leave64(ra, as<DriverDriverCheckDrivingLOSFrame>(call.sp())->savedRa);
             if (wide(losBothSidesBlocked) != 0)
                 goto L_12899c;
-            sideBlocked.setFull(call.reg64(v1) & 0x9ull);
+            sideBlocked.setFull(blockedMask.full() & 0x9ull);
             call.move(a2, s3);
             if (sideBlocked.full() == 0)
                 goto L_12899c;
@@ -6020,6 +6021,7 @@ TMB_ROUTINE(0x127708, "driverCalcNextPointTurn__6Driver", calls, none)
         kBoundFAngle = 0x1bffc8, kCosf = 0x2138b0, kSinf = 0x213aa0, kAfterBoundFAngle = 0x1277e0,
         kAfterSinf = 0x127bb4, kAfterCosf = 0x127bd8
     };
+    const RegVar driverVehicle{call, v0}; // v0, role 4
     const RegVar boostHigh{call, v1}; // v1, role 1
     const RegVar driverArg{call, a0}; // a0, role 0
     const RegVar thisDriver{call, s0}; // s0
@@ -6072,16 +6074,16 @@ TMB_ROUTINE(0x127708, "driverCalcNextPointTurn__6Driver", calls, none)
         cornerBoostLow = as<Driver>(self)->cornerBoostLow;
         {
             const bool taken = wide(cornerBoostLow) == 0;
-            call.leave(v0, as<Driver>(self)->vehicle);
+            driverVehicle = as<Driver>(self)->vehicle;
             if (taken)
                 goto L_127750;
         }
     }
     // type: v0 Vehicle
-    f[0] = as<Vehicle>(call.reg(v0))->turboTopSpeed;
+    f[0] = as<Vehicle>(driverVehicle)->turboTopSpeed;
     goto L_127754;
 L_127750:
-    maxSpeed = as<Vehicle>(call.reg(v0))->topSpeed;
+    maxSpeed = as<Vehicle>(driverVehicle)->topSpeed;
 L_127754:
     as<Driver>(self)->speedLimit = maxSpeed;
     nextLegLength = as<Driver>(self)->nextLegLength;

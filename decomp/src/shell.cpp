@@ -5185,6 +5185,7 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
     {
         kMathfRand = 0x1dc248, kPicked = 0x15ee30, kPlayerId = 0x15eca4, kPlayer = 0x15ec98, kUnlocked = 0x15ed70, kChosenId = 0x15edcc, kChosen = 0x15edc0, kPick = 0x15ee28
     };
+    const RegVar noCar{call, s2}; // s2, role 1
     const RegVar idInRange{call, v0}; // v0, role 33
     const RegVar underTryLimit{call, v0}; // v0, role 51
     const RegVar lastPick{call, s3}; // s3, role 1
@@ -5472,8 +5473,8 @@ toPick:
             call.leave(a0, 0);
             aiSlot = firstSlot;
             slot = aiSlot;
-            call.leave(s2, 0xffffffffu);
-            struckId = call.reg(s2);
+            noCar = 0xffffffffu;
+            struckId = noCar;
             call.leave(s5, 0x20);
             fallbackId = call.reg(s5);
         }
@@ -5492,7 +5493,7 @@ toPick:
                 missCount = missesNext;
                 misses = missCount;
             }
-            if (wide(aiCar2) != call.reg64(s2))
+            if (wide(aiCar2) != noCar.full())
             {
                 element<&ShellInfo::aiCar>(slot) = aiCar2;
                 const uint32_t nextIndex = index + 1;

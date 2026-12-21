@@ -662,6 +662,7 @@ TMB_ROUTINE(0x1d0538, "hdWalkColGrid__Fv", calls, none)
     const RegVar pieceCount{call, s2}; // s2, role 3,4
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &pieceEndFrac = f[20]; // f20, role 4,5
     uint32_t &absDeltaX = f[0]; // f0, role 4
     uint32_t &gridMinX = f[0]; // f0, role 6
     uint32_t &gridMaxX = f[0]; // f0, role 7
@@ -999,30 +1000,30 @@ pieceStart:
     if (!bozo::fcond(ctx))
     {
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
-        f[20] = f[2];
+        pieceEndFrac = f[2];
         if (bozo::fcond(ctx))
         {
-            nextEdgeY = f[20];
+            nextEdgeY = pieceEndFrac;
             goto capPiece;
         }
-        nextEdgeY = f[20];
+        nextEdgeY = pieceEndFrac;
     }
-    nextEdgeX = f[20];
+    nextEdgeX = pieceEndFrac;
 capPiece:
-    bozo::fcompare(ctx, bozo::ps2f::lt(exitFrac, f[20]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(exitFrac, pieceEndFrac));
     if (bozo::fcond(ctx))
     {
-        f[20] = exitFrac;
+        pieceEndFrac = exitFrac;
     }
     {
         const uint32_t deltaX2 = as<HdWalkColGridFrame>(call.sp())->deltaX;
         const uint32_t pieceStartDy = bozo::fmul(ctx, f[4], segmentDeltaY);
          // type: v1 FVector
         pieceStartBaseX = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
-        const uint32_t pieceEndDy = bozo::fmul(ctx, f[20], segmentDeltaY);
+        const uint32_t pieceEndDy = bozo::fmul(ctx, pieceEndFrac, segmentDeltaY);
         const uint32_t pieceStartDx = bozo::fmul(ctx, f[4], deltaX2);
         deltaZ = as<HdWalkColGridFrame>(call.sp())->deltaZ;
-        const uint32_t pieceEndDx = bozo::fmul(ctx, f[20], deltaX2);
+        const uint32_t pieceEndDx = bozo::fmul(ctx, pieceEndFrac, deltaX2);
         f[0] = pieceStartDx;
         f[2] = pieceEndDx;
         f[5] = pieceStartDy;
@@ -1034,7 +1035,7 @@ capPiece:
     call.move(a1, s0);
     {
         const uint32_t startPosX = bozo::fadd(ctx, pieceStartBaseX, f[0]);
-        const uint32_t pieceEndDz = bozo::fmul(ctx, f[20], deltaZ);
+        const uint32_t pieceEndDz = bozo::fmul(ctx, pieceEndFrac, deltaZ);
         as<HdWalkColGridFrame>(call.sp())->pieceStartX = startPosX;
         const uint32_t pieceStartBaseY = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
         const uint32_t startPosY = bozo::fadd(ctx, pieceStartBaseY, f[5]);
@@ -1061,10 +1062,10 @@ pieceTested:
     if (pieceHit.full() == 0)
     {
         morePieces = static_cast<int64_t>(pieceCount.full()) < 1001;
-        f[4] = f[20];
+        f[4] = pieceEndFrac;
         if (morePieces.full() == 0)
             goto done;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], exitFrac));
+        bozo::fcompare(ctx, bozo::ps2f::lt(pieceEndFrac, exitFrac));
         call.leave(v1, sdata->hdPrevPt_4fbed0);
         if (bozo::fcond(ctx))
         {

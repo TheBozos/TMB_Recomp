@@ -379,6 +379,7 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
     {
         kSystemheader = 0x2080c0, kSysbitNext = 0x20f0d0, kSysbitGet = 0x20f188, kSysbitMarker = 0x20f1d8, kAfterSysbitGet1 = 0x207fa8, kAfterSysbitGet2 = 0x207fb4, kAfterSysbitMarker1 = 0x207fc0, kAfterSysbitGet3 = 0x207fcc, kAfterSysbitMarker2 = 0x207fd8, kAfterSysbitGet4 = 0x207fe4, kAfterSysbitMarker3 = 0x207ff0, kAfterSysbitGet5 = 0x207ffc, kAfterSysbitGet6 = 0x20800c, kAfterSysbitGet7 = 0x208018, kAfterSysbitGet8 = 0x208050, kAfterSysbitNext = 0x20806c, kAfterSystemheader = 0x20808c, kSkipStuffing = 0x208048
     };
+    const RegVar scrTop{call, s0}; // s0, role 1
     const RegVar scrExtensionBits{call, v0}; // v0, role 8
     const RegVar nextCode{call, v0}; // v0, role 14
     const RegVar bitStream{call, s3}; // s3, role 1
@@ -436,7 +437,7 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
 afterSysbitGet1:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet2, {argIn64(a0, bitStream.full()), argIn(a1, 3)})) return;
 afterSysbitGet2:
-    call.move(s0, v0);
+    scrTop.setFull(call.reg64(v0));
     if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker1, {argIn64(a0, bitStream.full())})) return;
 afterSysbitMarker1:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet3, {argIn64(a0, bitStream.full()), argIn(a1, 0xf)})) return;
@@ -460,8 +461,8 @@ afterSysbitGet7:
     {
         readResult = call.reg64(v0);
         const uint32_t scrMidShifted = call.reg(s1) << 15;
-        const uint32_t scrTopAt30 = call.reg(s0) << 30;
-        const uint32_t scrTopShifted = call.reg(s0) >> 2;
+        const uint32_t scrTopAt30 = scrTop << 30;
+        const uint32_t scrTopShifted = scrTop >> 2;
         const uint64_t scrHighMid = wide(scrTopAt30) | wide(scrMidShifted);
         const uint64_t scrHigh = wide(scrTopShifted) & 0x1ull;
         const uint64_t scrLow = scrHighMid | call.reg64(s2);
@@ -585,6 +586,9 @@ TMB_ROUTINE(0x208130, "_PES_packet", calls, none)
     {
         kError = 0x209470, kSysbitGet = 0x20f188, kSysbitMarker = 0x20f1d8, kSysbitJump = 0x20f220, kAfterSysbitGet1 = 0x208174, kAfterSysbitGet2 = 0x208180, kAfterSysbitGet3 = 0x208194, kAfterSysbitGet4 = 0x208234, kAfterSysbitGet5 = 0x208240, kAfterSysbitGet6 = 0x208250, kAfterSysbitGet7 = 0x20825c, kAfterSysbitGet8 = 0x20826c, kAfterSysbitGet9 = 0x20827c, kAfterSysbitGet10 = 0x20828c, kAfterSysbitGet11 = 0x20829c, kAfterSysbitGet12 = 0x2082c4, kAfterSysbitGet13 = 0x2082d0, kAfterSysbitMarker1 = 0x2082dc, kAfterSysbitGet14 = 0x2082e8, kAfterSysbitMarker2 = 0x2082f4, kAfterSysbitGet15 = 0x208300, kAfterSysbitMarker3 = 0x20830c, kAfterSysbitGet16 = 0x208350, kAfterSysbitGet17 = 0x20835c, kAfterSysbitMarker4 = 0x208368, kAfterSysbitGet18 = 0x208374, kAfterSysbitMarker5 = 0x208380, kAfterSysbitGet19 = 0x20838c, kAfterSysbitMarker6 = 0x208398, kAfterSysbitGet20 = 0x2083dc, kAfterSysbitGet21 = 0x2083f8, kAfterSysbitGet22 = 0x20840c, kAfterSysbitGet23 = 0x20841c, kAfterSysbitGet24 = 0x20842c, kAfterSysbitGet25 = 0x20843c, kAfterSysbitGet26 = 0x20844c, kAfterSysbitGet27 = 0x208458, kAfterSysbitGet28 = 0x20846c, kAfterSysbitGet29 = 0x208478, kAfterSysbitGet30 = 0x208484, kAfterError = 0x208494, kAfterSysbitGet31 = 0x2084ac, kAfterSysbitGet32 = 0x2084bc, kAfterSysbitMarker7 = 0x2084d0, kAfterSysbitGet33 = 0x2084dc, kAfterSysbitGet34 = 0x2084f8, kAfterSysbitJump1 = 0x208538, kAfterSysbitGet35 = 0x208570, kAfterSysbitJump2 = 0x208598, kAfterSysbitGet36 = 0x20862c, kAfterSysbitJump3 = 0x208658, kAfterSysbitJump4 = 0x208684, kSkipExtension = 0x2084f0
     };
+    const RegVar ptsTop{call, s0}; // s0, role 1
+    const RegVar dtsTop{call, s0}; // s0, role 3
+    const RegVar ptsDtsFlags{call, s7}; // s7, role 1
     const RegVar packetLength{call, v0}; // v0, role 5
     const RegVar scramblingBits{call, v0}; // v0, role 15
     const RegVar escrBit{call, v0}; // v0, role 18
@@ -796,7 +800,7 @@ afterSysbitGet5:
 afterSysbitGet6:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet7, {argIn64(a0, bitReader.full()), argIn(a1, 2)})) return;
 afterSysbitGet7:
-    call.move(s7, v0);
+    ptsDtsFlags.setFull(call.reg64(v0));
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet8, {argIn64(a0, bitReader.full()), argIn(a1, 1)})) return;
 afterSysbitGet8:
     as<_PES_packetFrame>(call.sp())->escrFlag = escrBit;
@@ -810,7 +814,7 @@ afterSysbitGet10:
 afterSysbitGet11:
     {
         as<_PES_packetFrame>(call.sp())->headerDataLength = headerLength;
-        ptsFlagBit = call.reg64(s7) & 0x2ull;
+        ptsFlagBit = ptsDtsFlags.full() & 0x2ull;
         // type: s3 Sysbit
         const uint64_t position = as<Sysbit>(sysbit)->position;
         const uint64_t positionShifted = position << 32;
@@ -825,7 +829,7 @@ afterSysbitGet11:
     afterSysbitGet12:
         if (call.callGuest(8, kSysbitGet, kAfterSysbitGet13, {argIn64(a0, bitReader.full()), argIn(a1, 3)})) return;
     afterSysbitGet13:
-        call.move(s0, v0);
+        ptsTop.setFull(call.reg64(v0));
         if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker1, {argIn64(a0, bitReader.full())})) return;
     afterSysbitMarker1:
         if (call.callGuest(8, kSysbitGet, kAfterSysbitGet14, {argIn64(a0, bitReader.full()), argIn(a1, 0xf)})) return;
@@ -839,10 +843,10 @@ afterSysbitGet11:
         if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker3, {argIn64(a0, bitReader.full())})) return;
     afterSysbitMarker3:
         {
-            const uint32_t ptsTopAt30 = call.reg(s0) << 30;
+            const uint32_t ptsTopAt30 = ptsTop << 30;
             const uint32_t ptsMidShifted = call.reg(s1) << 15;
             const uint64_t ptsHighMid = wide(ptsTopAt30) | wide(ptsMidShifted);
-            const uint32_t ptsTopShifted = call.reg(s0) >> 2;
+            const uint32_t ptsTopShifted = ptsTop >> 2;
             const uint64_t ptsLow32 = ptsHighMid | call.reg64(s2);
             const uint64_t ptsBit32 = wide(ptsTopShifted) & 0x1ull;
             const uint64_t ptsLowShifted = ptsLow32 << 32;
@@ -857,7 +861,7 @@ afterSysbitGet11:
         }
     }
     {
-        const bool c = call.reg64(s7) != call.reg64(v0);
+        const bool c = ptsDtsFlags.full() != call.reg64(v0);
         call.leave(v0, as<_PES_packetFrame>(call.sp())->escrFlag);
         if (c)
             goto checkEscr;
@@ -866,7 +870,7 @@ afterSysbitGet11:
 afterSysbitGet16:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet17, {argIn64(a0, bitReader.full()), argIn(a1, 3)})) return;
 afterSysbitGet17:
-    call.move(s0, v0);
+    dtsTop.setFull(call.reg64(v0));
     if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker4, {argIn64(a0, bitReader.full())})) return;
 afterSysbitMarker4:
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet18, {argIn64(a0, bitReader.full()), argIn(a1, 0xf)})) return;
@@ -880,10 +884,10 @@ afterSysbitGet19:
     if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker6, {argIn64(a0, bitReader.full())})) return;
 afterSysbitMarker6:
     {
-        const uint32_t dtsTopAt30 = call.reg(s0) << 30;
+        const uint32_t dtsTopAt30 = dtsTop << 30;
         const uint32_t dtsMidShifted = call.reg(s1) << 15;
         const uint64_t dtsHighMid = wide(dtsTopAt30) | wide(dtsMidShifted);
-        const uint32_t dtsTopShifted = call.reg(s0) >> 2;
+        const uint32_t dtsTopShifted = dtsTop >> 2;
         const uint64_t dtsLow32 = dtsHighMid | call.reg64(s2);
         const uint64_t dtsBit32 = wide(dtsTopShifted) & 0x1ull;
         const uint64_t dtsLowShifted = dtsLow32 << 32;

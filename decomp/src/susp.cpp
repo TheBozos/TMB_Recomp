@@ -1087,6 +1087,7 @@ TMB_ROUTINE(0x187db8, "suspCheckTireHeight__7Vehicle", calls, none)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &negBounceLimit = f[0]; // f0, role 18
     uint32_t &easedTravel = f[0]; // f0, role 5
     uint32_t &easedBounce = f[0]; // f0, role 6
     uint32_t &amplitude = f[0]; // f0, role 12
@@ -1350,8 +1351,8 @@ bumpSine:
         element<&Vehicle::tires>(tireDat).bounce = suspTravelMax3;
         goto nextTire;
     }
-    f[0] = f[0] ^ 0x80000000;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    negBounceLimit = f[0] ^ 0x80000000;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], negBounceLimit));
     if (!bozo::fcond(ctx))
     {
         tireNumber = tireIndex + 1;
@@ -1362,7 +1363,7 @@ bumpSine:
     tireNumber = tireIndex + 1;
     tireIndex = tireNumber;
 storeBounce:
-    as<TireDat>(tireDat)->bounce = f[0];
+    as<TireDat>(tireDat)->bounce = negBounceLimit;
     goto nextTire;
 halveBounce:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[20]));
@@ -2621,6 +2622,7 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
     {
         kMathfRandf = 0x1dc1d0, kBumpRandom = 0x188ac0, kTimerRandom = 0x188b30
     };
+    const RegVar tireSlot{call, v1}; // v1, role 4
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar thisTire{call, s1}; // s1, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -2687,13 +2689,13 @@ TMB_ROUTINE(0x188a50, "suspCheckRandomBump__7VehicleiP8_tireDat", calls, none)
             bumpSizeBase = bozo::fadd(ctx, randomBumpSize, c0_01);
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0xf0u));
             newBump = bozo::fadd(ctx, bumpSizeBase, bumpExtra);
-            call.leave(v1, call.reg(v0) + self);
+            tireSlot = call.reg(v0) + self;
             element<&Vehicle::tires>(tireSaved).randomBump = newBump;
             cornerLength2 = as<Vehicle>(self)->cornerLength;
             f[0] = cornerLength2;
-            as<Vehicle>(call.reg(v1) - 0x1e0)->tires[2].randomBumpTimer = cornerLength2;
+            as<Vehicle>(tireSlot - 0x1e0)->tires[2].randomBumpTimer = cornerLength2;
             randomBump = element<&Vehicle::tires>(tireSaved).randomBump;
-            as<Vehicle>(call.reg(v1) - 0x1e0)->tires[2].randomBump = randomBump;
+            as<Vehicle>(tireSlot - 0x1e0)->tires[2].randomBump = randomBump;
             bumpTimer = element<&Vehicle::tires>(tireSaved).randomBumpTimer;
             goto checkBump;
         }

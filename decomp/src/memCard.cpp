@@ -1024,6 +1024,7 @@ TMB_ROUTINE(0x1dce68, "__10MemoryCard", calls, v0)
 {
     using namespace memp_reg;
     enum : uint32_t { kInfo0 = 0x1dcec0, kSynced0 = 0x1dcee0, kInfo1 = 0x1dcef8, kSynced1 = 0x1dcf08 };
+    const RegVar syncCommand{call, s1}; // s1, role 1
     switch (call.from)
     {
     case 0:
@@ -1056,10 +1057,10 @@ TMB_ROUTINE(0x1dce68, "__10MemoryCard", calls, v0)
         [[fallthrough]];
     }
     case kInfo0:
-        call.leave(s1, call.sp() + 0xc);
+        syncCommand = call.sp() + 0xc;
         call.leave(s2, call.sp() + 0x10);
         call.move(a2, s2);
-        if (memp_sync(call, v0, 1, call.reg(s1), kSynced0))
+        if (memp_sync(call, v0, 1, syncCommand, kSynced0))
             return;
         [[fallthrough]];
     case kSynced0:
@@ -1067,7 +1068,7 @@ TMB_ROUTINE(0x1dce68, "__10MemoryCard", calls, v0)
             return;
         [[fallthrough]];
     case kInfo1:
-        if (call.callGuest(8, memp_sceMcSync, kSynced1, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn(a0, 0)}))
+        if (call.callGuest(8, memp_sceMcSync, kSynced1, {argIn64(a1, syncCommand.full()), argIn64(a2, call.reg64(s2)), argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kSynced1:
@@ -1307,6 +1308,7 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1deaf4, kNext = 0x1deb00, kConverted = 0x1deb10 };
+    const RegVar asciiLength{call, s2}; // s2, role 1
     const RegVar asciiIn{call, s3}; // s3, role 1
     const RegVar sjisDest{call, s4}; // s4, role 1
     const RegVar charIndex{call, s0}; // s0
@@ -1329,10 +1331,10 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
             return;
         [[fallthrough]];
     case kLength:
-        call.move(s2, v0);
+        asciiLength.setFull(call.reg64(v0));
         call.move(s1, s4);
         output = sjisOut;
-        if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        if (static_cast<int64_t>(asciiLength.full()) <= 0)
             break;
         [[fallthrough]];
     case kNext:
@@ -1353,7 +1355,7 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
     {
         const uint32_t code = call.reg(v0);
         const uint32_t swapped = ((code >> 8) & 0xffu) | ((code & 0xffu) << 8);
-        const bool more = static_cast<int64_t>(charIndex.full()) < static_cast<int64_t>(call.reg64(s2));
+        const bool more = static_cast<int64_t>(charIndex.full()) < static_cast<int64_t>(asciiLength.full());
         call.leave(a0, more);
         call.leave(v0, (code & 0xffu) << 8);
         call.leave(v1, swapped);
@@ -1823,6 +1825,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         kSpace = 0x1de744, kWritten = 0x1de75c, kWriteSynced = 0x1de774, kClosedAgain = 0x1de798,
         kCloseSyncedAgain = 0x1de7b0
     };
+    const RegVar openStatus{call, s2}; // s2, role 1
     const RegVar fillerName{call, s1}; // s1, role 1
     const RegVar thisCard{call, s0}; // s0
     switch (call.from)
@@ -1835,8 +1838,8 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
             return;
         [[fallthrough]];
     case kStatus:
-        call.move(s2, v0);
-        if (call.reg64(s2) != 1)
+        openStatus.setFull(call.reg64(v0));
+        if (openStatus.full() != 1)
         {
             call.move(v0, s2);
             break;
@@ -1920,7 +1923,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         const uint32_t sp = call.sp();
         const int32_t fd = memp_word(call, thisCard + memp_fd);
         call.leave(v1, static_cast<uint32_t>(fd));
-        call.write<uint32_t>(thisCard + memp_fileOpen, call.reg(s2));
+        call.write<uint32_t>(thisCard + memp_fileOpen, openStatus);
         call.leave(v0, 0);
         if (fd < 0)
             break;
@@ -2183,6 +2186,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         kCopiedDir = 0x1de05c, kCopiedOwn = 0x1de068, kClosed = 0x1de070, kCloseSynced = 0x1de088
     };
     constexpr uint32_t kFrame = 0x4d0;
+    const RegVar syncCommand{call, s3}; // s3, role 1
     const RegVar cardStatus{call, v1}; // v1, role 2
     const RegVar dirBuffer{call, s0}; // s0, role 1
     const RegVar thisCard{call, s2}; // s2
@@ -2218,7 +2222,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
             return;
         [[fallthrough]];
     case kListed:
-        call.leave(s3, call.sp() + 0x410);
+        syncCommand = call.sp() + 0x410;
         call.leave(a2, call.sp() + 0x414);
         if (memp_sync(call, v0, 0xd, call.sp() + 0x410, kListSynced))
             return;
@@ -2293,7 +2297,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
     case kRead:
         call.leave(s1, call.sp() + 0x41c);
         call.move(a2, s1);
-        if (memp_sync(call, v0, 5, call.reg(s3), kReadSynced))
+        if (memp_sync(call, v0, 5, syncCommand, kReadSynced))
             return;
         [[fallthrough]];
     case kReadSynced:
@@ -2334,7 +2338,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         [[fallthrough]];
     case kClosed:
         call.move(a2, s1);
-        if (memp_sync(call, v1, 3, call.reg(s3), kCloseSynced))
+        if (memp_sync(call, v1, 3, syncCommand, kCloseSynced))
             return;
         [[fallthrough]];
     case kCloseSynced:
@@ -2903,6 +2907,7 @@ TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
     {
         kFileReadf = 0x1c21d0, kAsciiString2Sjis = 0x1deac8, kMcClose = 0x1deb80, kMcOpen = 0x1debd8, kMcWrite = 0x1dec70, kMemset = 0x21d0b8, kStrcpy = 0x21dcd0, kStrlen = 0x21dde4, kStrncat = 0x21df20, kDirectoryLength = 0x1dd1b0, kIconSysDirectory = 0x1dd298, kIconSysPath = 0x1dd2ac, kIconSysOpened = 0x1dd2c0, kTitleConverted = 0x1dd2dc, kBlockCleared = 0x1dd2f4, kTitleCopied = 0x1dd318, kListIcon = 0x1dd3e4, kCopyIcon = 0x1dd3f0, kDeleteIcon = 0x1dd3fc, kIconSysWritten = 0x1dd40c, kIconSysClosed = 0x1dd420, kSourceDirectory = 0x1dd434, kSourceName = 0x1dd444, kSourceVersion = 0x1dd458, kIconRead = 0x1dd464, kIconDirectory = 0x1dd478, kIconPath = 0x1dd498, kIconOpened = 0x1dd4ac, kIconWritten = 0x1dd4c4, kIconClosed = 0x1dd4e0
     };
+    const RegVar nameString{call, s7}; // s7, role 2
     const RegVar prefixString{call, v0}; // v0, role 1,2,3
     const RegVar dirLength{call, v0}; // v0, role 6
     const RegVar bytesRead{call, v0}; // v0, role 27
@@ -3081,7 +3086,7 @@ iconSysOpened:
             if (call.callGuest(8, kAsciiString2Sjis, kTitleConverted, {argIn(a0, sym::MemoryCard_m_gameName.address), argIn64(a1, sjis)})) return;
         }
     titleConverted:
-        call.leave(s7, self + 0xc);
+        nameString = self + 0xc;
         iconSys = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysMagic);
         if (call.callGuest(8, kMemset, kBlockCleared, {argIn(a1, 0), argIn64(a0, iconSys.full()), argIn(a2, 0x3c4)})) return;
     blockCleared:
@@ -3103,7 +3108,7 @@ iconSysOpened:
             const uint64_t lightsCopy30 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy30;
             const uint32_t destination2 = call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysListIcon);
             const uint64_t lightsCopy38 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy38;
-            const uint64_t source2 = call.reg64(s7);
+            const uint64_t source2 = nameString.full();
             const uint64_t lightsCopy40 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy40;
             const uint64_t lightsCopy00 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy00;
             const uint64_t lightsCopy08 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy08;
@@ -3169,9 +3174,9 @@ iconSysOpened:
         }
         if (call.callGuest(8, kStrcpy, kListIcon)) return;
     listIcon:
-        if (call.callGuest(8, kStrcpy, kCopyIcon, {argIn(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysCopyIcon)), argIn64(a1, call.reg64(s7))})) return;
+        if (call.callGuest(8, kStrcpy, kCopyIcon, {argIn(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysCopyIcon)), argIn64(a1, nameString.full())})) return;
     copyIcon:
-        if (call.callGuest(8, kStrcpy, kDeleteIcon, {argIn(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysDeleteIcon)), argIn64(a1, call.reg64(s7))})) return;
+        if (call.callGuest(8, kStrcpy, kDeleteIcon, {argIn(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysDeleteIcon)), argIn64(a1, nameString.full())})) return;
     deleteIcon:
         if (call.callGuest(8, kMcWrite, kIconSysWritten, {argIn64(a1, iconSys.full()), argIn64(a0, memoryCard.full()), argIn(a2, 0x3c4)})) return;
     iconSysWritten:
@@ -3189,7 +3194,7 @@ iconSysOpened:
             goto failed;
         if (call.callGuest(8, kStrcpy, kSourceDirectory, {argIn64(a0, call.reg64(sp))})) return;
     sourceDirectory:
-        if (call.callGuest(8, kStrncat, kSourceName, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s7)), argIn(a2, 0x20)})) return;
+        if (call.callGuest(8, kStrncat, kSourceName, {argIn64(a0, call.reg64(sp)), argIn64(a1, nameString.full()), argIn(a2, 0x20)})) return;
     sourceName:
         {
             const uint64_t pathAt = call.reg64(sp);
@@ -3213,7 +3218,7 @@ iconSysOpened:
             const uint32_t directoryLength2 = as<MemoryCardCreateIconFilesFrame>(call.sp())->directoryLength;
             const uint32_t path4PlusDirectoryLength2 = path4 + directoryLength2;
             call.write<uint8_t>(path4PlusDirectoryLength2, 0x2fu);
-            const uint64_t source3 = call.reg64(s7);
+            const uint64_t source3 = nameString.full();
             const uint32_t destination3 = path4PlusDirectoryLength2 + 1;
             call.leave(v0, 0x2f);
             if (call.callGuest(8, kStrcpy, kIconPath, {argIn(a0, destination3), argIn64(a1, source3), argIn(a2, directoryLength2)})) return;

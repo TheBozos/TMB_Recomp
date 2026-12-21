@@ -85,6 +85,9 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdDiskReady = 0x2124b8, kSceCdStInit = 0x213070, kSceCdStStart = 0x2130a0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kStrlen = 0x21dde4, kSceSifInitIopHeap = 0x2279c0, kSceSifAllocIopHeap = 0x227a48, kAfterStrlen = 0x1ee910, kAfterSprintf = 0x1ee9c4, kAfterSceSifInitIopHeap = 0x1ee9d8, kAfterSceCdDiskReady = 0x1ee9e8, kAfterSceSifAllocIopHeap = 0x1ee9fc, kAfterSceCdStInit = 0x1eea18, kAfterFileCdSearchFile = 0x1eea24, kAfterPrintf = 0x1eea3c, kAfterSceCdStStart = 0x1eea60, kNextChar = 0x1ee938, kInitIopHeap = 0x1ee9d0, kNotSlash = 0x1ee95c, kCharDone = 0x1ee980, kEmptyName = 0x1ee998, kTerminate = 0x1ee9b0, kAllocIopBuf = 0x1ee9f4, kFound = 0x1eea44, kFinish = 0x1eea64
     };
+    const RegVar nameChar{call, t1}; // t1, role 2
+    const RegVar charIndex{call, t2}; // t2, role 2
+    const RegVar nameLength{call, t3}; // t3, role 2
     const RegVar heapStatus{call, v0}; // v0, role 10
     const RegVar iopBuffer{call, v0}; // v0, role 12
     const RegVar fileFound{call, v0}; // v0, role 14
@@ -161,20 +164,20 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     }
     if (call.callGuest(8, kStrlen, kAfterStrlen)) return;
 afterStrlen:
-    call.move(t3, v0);
-    call.leave(t2, 0);
-    if (static_cast<int64_t>(call.reg64(t3)) <= 0)
+    nameLength.setFull(call.reg64(v0));
+    charIndex = 0;
+    if (static_cast<int64_t>(nameLength.full()) <= 0)
         goto emptyName;
     nameBuffer = call.sp() + offsetof(StrFileOpenFrame, discName);
     call.leave(t4, 0x500000);
     call.leave(a2, call.sp() + offsetof(StrFileOpenFrame, backslashPrefix));
     call.leave(t0, 0x500000);
     call.leave(s3, strFile + 4);
-    call.leave(v0, nameArgSaved + call.reg(t2));
+    call.leave(v0, nameArgSaved + charIndex);
 nextChar:
-    call.leave64(t1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    nameChar.setFull(static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
     {
-        const bool c = call.reg64(t1) != 0x2full;
+        const bool c = nameChar.full() != 0x2full;
         call.leave(v1, 0x4f0000);
         if (!c)
         {
@@ -192,10 +195,10 @@ nextChar:
     }
 notSlash:
     {
-        const uint32_t upperChar = call.reg(t1) - 0x20;
+        const uint32_t upperChar = nameChar - 0x20;
         const uint32_t ctypeBase = call.reg(v1) + 0x6211;
         charAt = nameBuffer + outIndex;
-        const uint32_t ctypeAt = call.reg(t1) + ctypeBase;
+        const uint32_t ctypeAt = nameChar + ctypeBase;
         const uint32_t nextOut2 = outIndex + 1;
         const uint32_t ctype = element<&GameConst::ctype>(ctypeAt);
         isLower = wide(ctype) & 0x2ull;
@@ -207,12 +210,12 @@ notSlash:
         outIndex = nameOut;
     }
     if (isLower == 0)
-        call.leave64(a0, call.reg64(t1));
+        call.leave64(a0, nameChar.full());
     call.write<uint8_t>(charAt, call.reg(a0));
 charDone:
     {
-        nextIndex = call.reg(t2) + 1;
-        moreChars = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(call.reg64(t3));
+        nextIndex = charIndex + 1;
+        moreChars = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(nameLength.full());
         call.leave(t2, nextIndex);
     }
     {

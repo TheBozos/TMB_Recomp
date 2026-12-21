@@ -664,6 +664,8 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     {
         kClapperClearHits = 0x115490, kAnimationSetSpeed = 0x1be2e0, kDpadd = 0x217f58, kDpsub = 0x217fb0, kDpcmp = 0x218540, kFptodp = 0x219b38, kAfterFptodp1 = 0x115750, kAfterDpcmp1 = 0x115760, kAfterDpsub1 = 0x115770, kAfterFptodp2 = 0x11577c, kAfterDpcmp2 = 0x11578c, kAfterDpsub2 = 0x1157a0, kAfterDpadd1 = 0x1157b0, kAfterDpcmp3 = 0x1157c0, kAfterAnimationSetSpeed1 = 0x1157ec, kAfterFptodp3 = 0x115818, kAfterDpcmp4 = 0x115828, kAfterDpsub3 = 0x115838, kAfterFptodp4 = 0x115844, kAfterDpcmp5 = 0x115854, kAfterDpsub4 = 0x115868, kAfterDpadd2 = 0x115878, kAfterDpcmp6 = 0x115888, kAfterAnimationSetSpeed2 = 0x1158b8, kAfterClearHits = 0x1158d0
     };
+    const RegVar sideDeltaDouble{call, s0}; // s0, role 1,3
+    const RegVar clapStage{call, s3}; // s3, role 1
     const RegVar cmpResult{call, v0}; // v0, role 6,9,12,19,22,25
     const RegVar hitResult{call, a1}; // a1, role 0
     const RegVar clapperSet{call, s1}; // s1, role 1
@@ -744,7 +746,7 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         const uint32_t stage = as<Clappers>(clappersSaved)->stage;
         stageBelow2 = static_cast<int64_t>(wide(stage)) < 2;
         call.leave(v0, stageBelow2);
-        call.leave(s3, stage);
+        clapStage = stage;
         call.leave(s4, stage);
     }
     if (wide(stageBelow2) != 0)
@@ -783,8 +785,8 @@ afterDpcmp1:
     f[12] = sideDeltaY;
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
-    call.move(s0, v0);
-    if (call.callGuest(8, kDpcmp, kAfterDpcmp2, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s0))})) return;
+    sideDeltaDouble.setFull(call.reg64(v0));
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp2, {argIn64(a1, call.reg64(s4)), argIn64(a0, sideDeltaDouble.full())})) return;
 afterDpcmp2:
     if (static_cast<int64_t>(cmpResult.full()) >= 0)
     {
@@ -792,7 +794,7 @@ afterDpcmp2:
     }
     else
     {
-        if (call.callGuest(8, kDpsub, kAfterDpsub2, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s4))})) return;
+        if (call.callGuest(8, kDpsub, kAfterDpsub2, {argIn64(a1, sideDeltaDouble.full()), argIn64(a0, call.reg64(s4))})) return;
     afterDpsub2:
         call.move(s0, v0);
         call.move(a0, s2);
@@ -813,12 +815,12 @@ afterDpcmp3:
             goto closed;
     }
     {
-        const bool c = call.reg64(s3) == call.reg64(v0);
+        const bool c = clapStage.full() == call.reg64(v0);
         call.leave(v0, 5);
         if (!c)
         {
             f[12] = f[21];
-            if (call.reg64(s3) != 5ull)
+            if (clapStage.full() != 5ull)
                 goto firstSlow;
         }
     }
@@ -862,8 +864,8 @@ afterDpcmp4:
     f[12] = sideDeltaY;
     if (call.callGuest(8, kFptodp, kAfterFptodp4)) return;
 afterFptodp4:
-    call.move(s0, v0);
-    if (call.callGuest(8, kDpcmp, kAfterDpcmp5, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0))})) return;
+    sideDeltaDouble.setFull(call.reg64(v0));
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp5, {argIn64(a1, call.reg64(s3)), argIn64(a0, sideDeltaDouble.full())})) return;
 afterDpcmp5:
     if (static_cast<int64_t>(cmpResult.full()) >= 0)
     {
@@ -871,7 +873,7 @@ afterDpcmp5:
     }
     else
     {
-        if (call.callGuest(8, kDpsub, kAfterDpsub4, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3))})) return;
+        if (call.callGuest(8, kDpsub, kAfterDpsub4, {argIn64(a1, sideDeltaDouble.full()), argIn64(a0, call.reg64(s3))})) return;
     afterDpsub4:
         call.move(s0, v0);
         call.move(a0, s2);

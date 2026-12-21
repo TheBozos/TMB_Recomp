@@ -1723,6 +1723,7 @@ TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
     {
         kFileStringCompare = 0x1c3570, kPrintf = 0x21d1c8, kComponentCompared = 0x1c3224, kRestCompared = 0x1c32f8, kMissPrinted = 0x1c339c, kComponentChar = 0x1c31b8, kClearName = 0x1c3260, kCopyName = 0x1c3288, kChild = 0x1c3210, kClearName2 = 0x1c3320, kCopyName2 = 0x1c3348, kRestChild = 0x1c32e8
     };
+    const RegVar clearCursor{call, a2}; // a2, role 2,6
     const RegVar componentMatch{call, v0}; // v0, role 5
     const RegVar restMatch{call, v0}; // v0, role 12
     const RegVar fileOut{call, a0}; // a0, role 0
@@ -1904,15 +1905,15 @@ componentCompared:
                 call.leave(v1, extent);
                 call.leave(a0, size);
                 call.leave(a1, 7);
-                call.leave(a2, sceCdlFILEPlus31);
+                clearCursor = sceCdlFILEPlus31;
                 call.leave(a3, fileNameAt);
             }
             while (true)
             {
         clearName:
-                element<&SceCdlFile::date>(call.reg(a2)) = 0;
+                element<&SceCdlFile::date>(clearCursor) = 0;
                 clearLeft = call.reg(a1) - 0x1;
-                call.leave(a2, call.reg(a2) - 0x1);
+                call.leave(a2, clearCursor - 0x1);
                 if (static_cast<int64_t>(clearLeft.full()) < 0)
                     break;
                 if (call.checkpoint(32, kClearName)) return;
@@ -1992,7 +1993,7 @@ restChild:
     }
     if (call.callGuest(8, kFileStringCompare, kRestCompared)) return;
 restCompared:
-    call.leave(a2, sceCdlFILE + 0x1f);
+    clearCursor = sceCdlFILE + 0x1f;
     if (restMatch.full() != 0)
     {
         {
@@ -2012,9 +2013,9 @@ restCompared:
         while (true)
         {
     clearName2:
-            element<&SceCdlFile::date>(call.reg(a2)) = 0;
+            element<&SceCdlFile::date>(clearCursor) = 0;
             clearLeft = call.reg(a1) - 0x1;
-            call.leave(a2, call.reg(a2) - 0x1);
+            call.leave(a2, clearCursor - 0x1);
             if (static_cast<int64_t>(clearLeft.full()) < 0)
                 break;
             if (call.checkpoint(32, kClearName2)) return;
@@ -2093,6 +2094,7 @@ TMB_ROUTINE(0x1c35c0, "fileTrimPath__FPc", calls, none)
     {
         kClear = 0x1c35d0, kSkipDirectory = 0x1c3600, kCopy = 0x1c3650
     };
+    const RegVar clearCursor{call, v0}; // v0, role 1
     const RegVar secondChar{call, v1}; // v1, role 1
     const RegVar charsLeft{call, a3}; // a3, role 2
     const RegVar pathText{call, a0}; // a0
@@ -2112,16 +2114,16 @@ TMB_ROUTINE(0x1c35c0, "fileTrimPath__FPc", calls, none)
     }
     {
         // shortFileName_126;
-        call.leave(v0, (sym::shortFileName_126.address + 0x8));
+        clearCursor = (sym::shortFileName_126.address + 0x8);
         call.leave(a3, 8);
         call.leave(t4, 0x500000);
     }
     while (true)
     {
 clear:
-        element<&GameBss::shortFileName_126>(call.reg(v0)) = 0;
+        element<&GameBss::shortFileName_126>(clearCursor) = 0;
         charsLeft = call.reg(a3) - 0x1;
-        call.leave(v0, call.reg(v0) - 0x1);
+        call.leave(v0, clearCursor - 0x1);
         if (static_cast<int64_t>(charsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClear)) return;

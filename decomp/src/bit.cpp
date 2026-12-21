@@ -83,6 +83,7 @@ TMB_ROUTINE(0x20f0d0, "_sysbitNext", leaf, v0)
 TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
 {
     constexpr uint32_t kRefill = 0x20f120;
+    const RegVar flushCount{call, a1}; // a1, role 0
     const RegVar bufferEnd{call, t0}; // t0, role 1
     const RegVar bitsWanted{call, t1}; // t1, role 2
     const RegVar oldPosition{call, t2}; // t2, role 2
@@ -105,7 +106,7 @@ TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
         {
             {
                 const uint64_t bitPosition = call.read<uint64_t>(bs + kPosition);
-                const uint64_t bitCountWide = call.reg64(a1);
+                const uint64_t bitCountWide = flushCount.full();
                 const uint64_t newPosition = bitPosition + bitCountWide;
                 call.write<uint64_t>(bs + kPosition, newPosition);
                 call.leave64(v0, newPosition);
@@ -115,7 +116,7 @@ TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
             return;
         }
         bufferEnd = call.read<uint32_t>(bs + kBufferEnd);
-        bitsWanted.setFull(call.reg64(a1));
+        bitsWanted.setFull(flushCount.full());
         oldPosition.setFull(call.read<uint64_t>(bs + kPosition));
     }
     bs = call.reg(a2);

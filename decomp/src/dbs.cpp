@@ -240,6 +240,7 @@ TMB_ROUTINE(0x1c1030, "dbsRelocateFileZero__F10_vramAddrsb", calls, none)
     {
         kReadFile1c21d0 = 0x1c21d0, kGetNextNgpLoadAddr = 0x1c25c0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kMemset21d0b8 = 0x21d0b8, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kStrcmp21db8c = 0x21db8c, kAfterGetNextNgpLoadAddr1 = 0x1c1050, kAfterClearName = 0x1c107c, kAfterGetNgpAddr = 0x1c1084, kAfterGetGenericName1 = 0x1c1090, kAfterCompareLower = 0x1c10a0, kAfterGetGenericName2 = 0x1c10b0, kAfterCompareUpper = 0x1c10c0, kAfterShellName = 0x1c10d8, kAfterGetGenericName3 = 0x1c10ec, kAfterLevelName = 0x1c10fc, kAfterGetNextNgpLoadAddr2 = 0x1c1104, kAfterRead = 0x1c1110, kAfterReport = 0x1c1128, kNextPointer = 0x1c1178
     };
+    const RegVar pairCursor{call, a2}; // a2, role 15
     const RegVar nextLoadAddr{call, v0}; // v0, role 1
     const RegVar fileZeroAddr{call, v0}; // v0, role 4
     const RegVar genericName{call, v0}; // v0, role 5,7
@@ -380,7 +381,7 @@ afterRead:
         const uint32_t ptrPairsAt = ptrFileTail + 8;
         call.leave(v0, ptrFileTail);
         call.leave(a0, pairCount);
-        call.leave(a2, ptrPairsAt);
+        pairCursor = ptrPairsAt;
     }
     if (static_cast<int64_t>(wide(pairCount)) > 0)
     {
@@ -407,7 +408,7 @@ afterRead:
         while (true)
         {
     nextPointer:
-            offset = as<PtrFilePair>(call.reg(a2))->offset;
+            offset = as<PtrFilePair>(pairCursor)->offset;
             {
                 const bool c = wide(offset) == 0;
                 texWordAt = offset + fileZeroAt;
@@ -427,7 +428,7 @@ afterRead:
                 }
             }
             wordsLeft = call.reg(a1) - 0x1;
-            call.leave(a2, call.reg(a2) + 8);
+            call.leave(a2, pairCursor + 8);
             if (wordsLeft.full() == 0)
                 break;
             if (call.checkpoint(32, kNextPointer)) return;

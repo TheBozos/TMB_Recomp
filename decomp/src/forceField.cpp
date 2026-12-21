@@ -277,6 +277,8 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     {
         kGetVehicleFromName = 0x130e48, kAfterGetVehicleFromName1 = 0x12cf08, kAfterGetVehicleFromName2 = 0x12cf3c, kResetClut = 0x12cfb8
     };
+    const RegVar clutCursor{call, v0}; // v0, role 8
+    const RegVar fxHandleCursor{call, v1}; // v1, role 8
     const RegVar fieldMatrix{call, s0}; // s0, role 1
     const RegVar fieldPos{call, s1}; // s1, role 1
     uint32_t matSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -386,19 +388,19 @@ checkBoss:
             // listCLUTstates;
             sdata->restAmplitude = f[0];
             const uint32_t fxHandlesAt = 0x500000u - 0x3c50;
-            call.leave(v0, sym::listCLUTstates.address);
-            call.leave(v1, fxHandlesAt);
+            clutCursor = sym::listCLUTstates.address;
+            fxHandleCursor = fxHandlesAt;
             call.leave(a0, 0xf);
             call.leave(a1, 0xffffffffu);
         }
         while (true)
         {
     resetClut:
-            call.write<uint32_t>(call.reg(v1), call.reg(a1));
+            call.write<uint32_t>(fxHandleCursor, call.reg(a1));
             call.leave(a0, call.reg(a0) - 0x1);
-            call.write<uint32_t>(call.reg(v0), 0);
-            call.leave(v1, call.reg(v1) + 4);
-            call.leave(v0, call.reg(v0) + 4);
+            call.write<uint32_t>(clutCursor, 0);
+            call.leave(v1, fxHandleCursor + 4);
+            call.leave(v0, clutCursor + 4);
             if (static_cast<int64_t>(call.reg64(a0)) < 0)
                 break;
             if (call.checkpoint(32, kResetClut)) return;
@@ -526,6 +528,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     {
         kElectricArcPacketUpdate = 0x1e2670, kParticleElectricArcOnSphere = 0x1e78e8, kSinf = 0x213aa0, kDpadd = 0x217f58, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kRand = 0x21d228, kAfterAmplitudeToDouble = 0x12d2c4, kAfterGapToDouble = 0x12d2d8, kAfterDpmul = 0x12d2e8, kAfterDpadd = 0x12d2f4, kAfterDptofp = 0x12d2fc, kAfterSinX = 0x12d308, kAfterSinY = 0x12d318, kAfterRandState = 0x12d420, kAfterRandHit = 0x12d658, kAfterRandHit7 = 0x12d698, kAfterRandArc = 0x12d6d0, kAfterSpawnArc = 0x12d728, kAfterArcUpdate = 0x12d7d4, kSetClutMod = 0x12d494, kMoveOldArc = 0x12d788, kState2or3 = 0x12d450, kState4 = 0x12d478, kState5 = 0x12d49c, kState6 = 0x12d4e8, kState7 = 0x12d584, kPhaseBoss1Big = 0x12d258, kPhaseBoss1 = 0x12d270, kPhaseOther = 0x12d27c, kPhaseOtherBig = 0x12d298, kPhaseOtherScale = 0x12d2b0, kAmplitude = 0x12d2b8, kXNotUnderY = 0x12d38c, kMaxOfXY = 0x12d3a0, kByBoss = 0x12d3b8, kInterval = 0x12d40c, kClutMod200 = 0x12d504, kState6Low = 0x12d510, kState6Lower = 0x12d540, kFlash = 0x12d568, kClutMod800 = 0x12d574, kState7NoClut = 0x12d5a8, kOtherState = 0x12d5b0, kClearClutMod = 0x12d5bc, kOtherBoss = 0x12d5c4, kOtherBossState = 0x12d5fc, kOtherBossState2 = 0x12d60c, kHitClut = 0x12d63c, kOtherBossState7 = 0x12d670, kClut400 = 0x12d6a8, kClutLowThirds = 0x12d6b4, kClutPick = 0x12d6b8, kArcs = 0x12d6c0, kNoHitDir = 0x12d6f0, kSpawnArc = 0x12d6f4, kNoArc = 0x12d748, kKeepClut = 0x12d768, kHitMemoryDown = 0x12d7f0, kIntervalDown = 0x12d800, kModCountDown = 0x12d810, kModCountOut = 0x12d824, kClearTrueHitDir = 0x12d828, kRestore = 0x12d82c
     };
+    const RegVar clutInterval{call, a2}; // a2, role 19,20
     const RegVar arcFxHandle{call, v0}; // v0, role 70
     const RegVar moreArcs{call, v0}; // v0, role 74
     const RegVar arcIndex{call, s0}; // s0, role 3,4
@@ -537,6 +540,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     uint32_t fxHandlesPage = fxPageBase; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &sineY = f[0]; // f0, role 18
     uint32_t &sineX = f[20]; // f20, role 1
     uint32_t &newScaleY = f[4]; // f4
     uint32_t &newScaleX = f[5]; // f5
@@ -786,7 +790,7 @@ afterSinX:
     if (call.callGuest(8, kSinf, kAfterSinY)) return;
 afterSinY:
     {
-        sineSum = bozo::fadd(ctx, sineX, f[0]);
+        sineSum = bozo::fadd(ctx, sineX, sineY);
         amplitude3 = sdata->amplitude;
         f[3] = 0x3f800000u;
         const uint32_t scaleAt = dataPage - 0x3c70; // scale
@@ -795,7 +799,7 @@ afterSinY:
             const uint32_t scale2 = element<&GameBss::scale>(scaleAt + 0x4);
             const uint32_t negSineSum = sineSum ^ 0x80000000;
             const uint32_t baseScaleX = call.read<uint32_t>(dataPage - 0x3c70);
-            const uint32_t ampSineY = bozo::fmul(ctx, amplitude3, f[0]);
+            const uint32_t ampSineY = bozo::fmul(ctx, amplitude3, sineY);
             const uint32_t scale3 = element<&GameBss::scale>(scaleAt + 0x8);
             const uint32_t wobbleX = bozo::fadd(ctx, ampSineX, 0x3f800000u);
             const uint32_t ampSineZ = bozo::fmul(ctx, amplitude3, negSineSum);
@@ -971,7 +975,7 @@ state5:
         sdata->interval_926 = interval_926;
         call.leave(v0, randBelow10001);
         call.leave(v1, 4);
-        call.leave(a2, interval_926);
+        clutInterval = interval_926;
     }
     if (wide(randBelow10001) != 0)
     {
@@ -984,7 +988,7 @@ state5:
         }
         {
             theCLUT2 = sdata->theCLUT;
-            intervalAbove15 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
+            intervalAbove15 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(clutInterval.full());
             sdata->modCount_925 = 0x10u;
             call.leave(v0, 0x10);
             call.leave(v1, intervalAbove15);
@@ -992,7 +996,7 @@ state5:
             call.leave(a1, 0x10);
         }
         if (wide(intervalAbove15) != 0)
-            call.leave64(v0, call.reg64(a2));
+            call.leave64(v0, clutInterval.full());
         call.leave(a0, theCLUT2 + 0x400);
         goto flash;
     state6:
@@ -1004,7 +1008,7 @@ state5:
             sdata->interval_926 = interval_9262;
             call.leave(v0, randBelow14001);
             call.leave(v1, 4);
-            call.leave(a2, interval_9262);
+            clutInterval = interval_9262;
         }
         if (wide(randBelow14001) != 0)
             goto state6Low;
@@ -1026,7 +1030,7 @@ state6Low:
         {
             {
                 theCLUT4 = sdata->theCLUT;
-                intervalAbove15b = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
+                intervalAbove15b = static_cast<int64_t>(0xfull) < static_cast<int64_t>(clutInterval.full());
                 sdata->modCount_925 = 0x10u;
                 call.leave(v0, 0x10);
                 call.leave(v1, intervalAbove15b);
@@ -1034,7 +1038,7 @@ state6Low:
                 call.leave(a1, 0x10);
             }
             if (wide(intervalAbove15b) != 0)
-                call.leave64(v0, call.reg64(a2));
+                call.leave64(v0, clutInterval.full());
             call.leave(a0, theCLUT4 + 0x400);
             goto flash;
         }
@@ -1048,7 +1052,7 @@ state6Lower:
     }
     {
         theCLUT5 = sdata->theCLUT;
-        intervalAbove15c = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
+        intervalAbove15c = static_cast<int64_t>(0xfull) < static_cast<int64_t>(clutInterval.full());
         sdata->modCount_925 = 0x10u;
         call.leave(v0, 0x10);
         call.leave(v1, intervalAbove15c);
@@ -1056,7 +1060,7 @@ state6Lower:
         call.leave(a1, 0x10);
     }
     if (wide(intervalAbove15c) != 0)
-        call.leave64(v0, call.reg64(a2));
+        call.leave64(v0, clutInterval.full());
     call.leave(a0, theCLUT5 + 0x600);
 flash:
     sdata->interval_926 = call.reg(v0);

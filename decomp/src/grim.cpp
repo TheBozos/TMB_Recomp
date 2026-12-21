@@ -809,6 +809,8 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     {
         kGrimForceAirborne = 0x1368e8, kGrimCheckAirborneStart = 0x136998, kGrimForceLanding = 0x136a90, kAnimationSetToPercent = 0x1be078, kAnimationIsRunning = 0x1be660, kSmoothEasyIn = 0x1ee1c8, kAfterAnimationIsRunning1 = 0x13668c, kAfterAnimationIsRunning2 = 0x1366ac, kAfterSmoothEasyIn = 0x136748, kAfterAnimationSetToPercent = 0x136770, kAfterGrimForceAirborne = 0x136804, kAfterGrimCheckAirborneStart = 0x136814, kAfterGrimForceLanding = 0x136858
     };
+    const RegVar grimSlotOffset{call, a0}; // a0, role 11
+    const RegVar handleOffset{call, a1}; // a1, role 1
     const RegVar animRunning{call, v0}; // v0, role 5,7
     const RegVar handleStride{call, s0}; // s0, role 1
     const RegVar headingTable{call, s0}; // s0, role 2
@@ -861,11 +863,11 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     carSlot = carId3;
     handleStride = 0xc;
     call.leave(s2, 0x500000);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, carId3, 0xcu));
+    handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId3, 0xcu));
     {
         const uint32_t handlebarOffset = 0x500000u - 0x3bc0;
         // grimHandlebar;
-        const uint32_t grimHandlebar2 = call.reg(a1) + handlebarOffset;
+        const uint32_t grimHandlebar2 = handleOffset + handlebarOffset;
         animSet = as<GrimHandlebar>(grimHandlebar2)->animSet;
         call.leave(v0, grimHandlebar2);
         call.leave(v1, animSet);
@@ -880,7 +882,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     {
         {
             const uint32_t landingOffset = 0x500000u - 0x3ad0;
-            const uint32_t animHandle = call.reg(a1) + landingOffset;
+            const uint32_t animHandle = handleOffset + landingOffset;
             if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, animHandle)})) return;
         }
     afterAnimationIsRunning1:
@@ -988,9 +990,9 @@ resetHeading:
 checkJump:
     call.leave(v1, 0xc);
     call.leave(v0, call.reg(s3) - 0x3b48);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carSlot, 0xcu));
+    grimSlotOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carSlot, 0xcu));
     {
-        const uint32_t grimAirborne2 = call.reg(a0) + call.reg(v0);
+        const uint32_t grimAirborne2 = grimSlotOffset + call.reg(v0);
         animSet2 = as<GrimAirborne>(grimAirborne2)->animSet;
         call.leave(v0, 0x500000);
         call.leave(v1, animSet2);
@@ -999,7 +1001,7 @@ checkJump:
         goto afterGrimForceLanding;
     {
         const uint32_t landingBase = call.reg(v0) - 0x3ad0;
-        const uint32_t grimLanding = call.reg(a0) + landingBase;
+        const uint32_t grimLanding = grimSlotOffset + landingBase;
         animSet3 = as<GrimLanding>(grimLanding)->animSet;
         const uint64_t savedRa2 = as<VehicleGrimUpdateFrame>(call.sp())->savedRa;
         call.leave(v0, grimLanding);

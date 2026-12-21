@@ -230,6 +230,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     {
         kTransform1da298 = 0x1da298, kDpsub = 0x217fb0, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterTransform = 0x1d9cac, kAfterFptodp1 = 0x1d9e44, kAfterDpcmp1 = 0x1d9e54, kAfterDpsub1 = 0x1d9e64, kAfterDpsub2 = 0x1d9e7c, kAfterDptofp1 = 0x1d9e84, kAfterFptodp2 = 0x1d9eac, kAfterDpcmp2 = 0x1d9ebc, kAfterDpsub3 = 0x1d9ed0, kAfterDpsub4 = 0x1d9ee0, kAfterDptofp2 = 0x1d9ee8, kReadTexel = 0x1d9dc0, kBlendTexel = 0x1d9f10
     };
+    const RegVar texelBuffer{call, s5}; // s5, role 1
     const RegVar texelIndex{call, v0}; // v0, role 8
     const RegVar fracXOrder{call, v0}; // v0, role 13
     const RegVar fracYOrder{call, v0}; // v0, role 19
@@ -260,6 +261,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     uint32_t texelBase = texelData; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &sampleX = f[0]; // f0, role 3
     uint32_t &uFraction = f[0]; // f0, role 2
     uint32_t &fracWeightX = f[0]; // f0, role 9
     uint32_t &texelWeight = f[1]; // f1, role 17
@@ -409,14 +411,14 @@ afterTransform:
         ctx->pc = 0x1d9d6c;
         bozo_break(rdram, ctx, rt, 0x7);
     }
-    call.leave(s5, call.sp() + offsetof(SetColorFrame, texels));
-    f[0] = f[2];
+    texelBuffer = call.sp() + offsetof(SetColorFrame, texels);
+    sampleX = f[2];
     sampleY = f[1];
     corner = 0;
     columnEntries = call.sp() + offsetof(SetColorFrame, column0);
     call.leave(t2, 4);
     rowEntries = call.sp() + offsetof(SetColorFrame, row0);
-    texelOut.setFull(call.reg64(s5));
+    texelOut.setFull(texelBuffer.full());
     hi = ctx->hi;
     call.leave64(a0, hi);
     hi1 = ctx->hi1;
@@ -480,13 +482,13 @@ readTexel:
         if (call.checkpoint(32, kReadTexel)) return;
     }
     {
-        sampleXInt = bozo::ps2f::toInt(f[0]);
+        sampleXInt = bozo::ps2f::toInt(sampleX);
         f[1] = sampleXInt;
         const uint32_t fracInt = sampleXInt;
         {
             const uint32_t sampleXIntBits = fracInt;
             const uint32_t sampleXIntF = bozo::ps2f::fromInt(sampleXIntBits);
-            const uint32_t sampleXFrac = bozo::fsub(ctx, f[0], sampleXIntF);
+            const uint32_t sampleXFrac = bozo::fsub(ctx, sampleX, sampleXIntF);
             const uint32_t sampleXCentered = bozo::fsub(ctx, sampleXFrac, 0x3f000000u);
             f[12] = sampleXCentered;
             f[20] = 0x3f000000u;
@@ -553,7 +555,7 @@ afterDptofp2:
         greenSum = 0;
         fracWeightY = f[0];
         one = 0x3f800000u;
-        const uint64_t texelStart = call.reg64(s5);
+        const uint64_t texelStart = texelBuffer.full();
         alphaSum = 0u;
         redSum = 0u;
         blueSum = 0u;

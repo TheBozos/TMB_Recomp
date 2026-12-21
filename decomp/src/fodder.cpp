@@ -1419,6 +1419,7 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
     {
         kInitToPoint = 0x12bde8, kVehicleInit = 0x1a3ef8, kAfterVehicleInit = 0x12b39c
     };
+    const RegVar pointTotal{call, a1}; // a1, role 2
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1459,7 +1460,7 @@ afterVehicleInit:
         call.leave(v0, morePoints);
         call.leave(v1, gameHi);
         call.leave(a0, fodderCount);
-        call.leave(a1, pointCount);
+        pointTotal = pointCount;
     }
     if (wide(morePoints) == 0)
     {
@@ -1480,12 +1481,12 @@ afterVehicleInit:
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, playerIndex, static_cast<uint32_t>(lo)));
         goto place;
     }
-    if (call.reg64(a1) == 0)
+    if (pointTotal.full() == 0)
     {
         ctx->pc = 0x12b3f0;
         bozo_break(rdram, ctx, rt, 0x7);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), pointTotal);
     call.leave64(v1, ctx->hi);
 place:
     call.leave(a0, as<Vehicle>(self)->fodderDriver);

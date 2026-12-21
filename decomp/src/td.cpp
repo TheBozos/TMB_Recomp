@@ -883,6 +883,7 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     {
         kTdPop = 0x1eeba0, kTdPush = 0x1eec38, kTdSphereTest = 0x1eeed8, kTdLodNode = 0x1eef40, kTdColTriggerNode = 0x1eeff0, kTdAnimTransNode = 0x1ef090, kAfterTdSphereTest = 0x1eed1c, kAfterTdPush1 = 0x1eed6c, kAfterTdLodNode = 0x1eed80, kAfterTdPush2 = 0x1eee10, kAfterTdColTriggerNode = 0x1eee68, kAfterTdAnimTransNode = 0x1eee7c, kAfterTdPush3 = 0x1eeea4, kAfterTdPop = 0x1eeeb0, kNextFromSp = 0x1eecc8, kNextNode = 0x1eeccc, kSphereGroup = 0x1eecfc, kLevelOfDetail = 0x1eed74, kTranslateGroup = 0x1eed90, kSwitchNode = 0x1eee18, kCollisionTrigger = 0x1eee58, kAnimTransform = 0x1eee70, kPointerNode = 0x1eee8c
     };
+    const RegVar traversePoint{call, a1}; // a1, role 5
     const RegVar insideSphere{call, v0}; // v0, role 5
     const RegVar stackEntry{call, s1}; // s1, role 1
     const RegVar tdStackPage{call, s2}; // s2, role 1
@@ -1054,23 +1055,23 @@ translateGroup:
     // type: a2 hiertranslate
     childCountHalf2 = as<hiertranslate>(call.reg(a2))->childCountHalf;
     call.leave(v0, childCountHalf2);
-    call.leave(a1, tdStackHigh - 0x7b40);
+    traversePoint = tdStackHigh - 0x7b40;
     if (wide(childCountHalf2) == 0)
         goto afterTdPush3;
     {
         {
             const uint32_t translateX = std::bit_cast<uint32_t>(as<hiertranslate>(node)->x);
             const uint32_t pointX = call.read<uint32_t>(tdStackHigh - 0x7b40);
-            const uint32_t pointY = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
+            const uint32_t pointY = std::bit_cast<uint32_t>(as<FVector>(traversePoint)->y);
             const uint32_t movedX = bozo::fsub(ctx, pointX, translateX);
-            const uint32_t pointZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
+            const uint32_t pointZ = std::bit_cast<uint32_t>(as<FVector>(traversePoint)->z);
             call.write<uint32_t>(tdStackHigh - 0x7b40, movedX);
             const uint32_t translateY = std::bit_cast<uint32_t>(as<hiertranslate>(node)->y);
             const uint32_t movedY = bozo::fsub(ctx, pointY, translateY);
-            as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(movedY));
+            as<FVector>(traversePoint)->y = std::bit_cast<float>(static_cast<uint32_t>(movedY));
             const uint32_t translateZ = std::bit_cast<uint32_t>(as<hiertranslate>(node)->z);
             const uint32_t movedZ = bozo::fsub(ctx, pointZ, translateZ);
-            as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(movedZ));
+            as<FVector>(traversePoint)->z = std::bit_cast<float>(static_cast<uint32_t>(movedZ));
             f[0] = translateZ;
             f[1] = movedX;
             f[2] = movedY;
@@ -1084,10 +1085,10 @@ translateGroup:
     }
     if (triggerIdBits2 != 0)
     {
-        call.write<uint16_t>(call.reg(a1) + 0x1a, triggerId2);
+        call.write<uint16_t>(traversePoint + 0x1a, triggerId2);
         const uint32_t translateWord2 = as<hiertranslate>(node)->word;
         const uint32_t triggerKind2 = translateWord2 >> 7;
-        call.write<uint8_t>(call.reg(a1) + 0x1e, triggerKind2);
+        call.write<uint8_t>(traversePoint + 0x1e, triggerKind2);
     }
     // type: s0 hiertranslate
     {
@@ -1104,7 +1105,7 @@ translateGroup:
         if (call.checkpoint(32, kNextFromSp)) return;
         goto nextFromSp;
     }
-    if (call.callGuest(8, kTdPush, kAfterTdPush2, {argIn(a3, call.read<uint32_t>(call.reg(a1) + 0x20)), argIn(a0, node + 0x20)})) return;
+    if (call.callGuest(8, kTdPush, kAfterTdPush2, {argIn(a3, call.read<uint32_t>(traversePoint + 0x20)), argIn(a0, node + 0x20)})) return;
 afterTdPush2:
     nextNode5 = as<TdTraverseFrame>(call.sp())->nextNode;
     currentNode = nextNode5;

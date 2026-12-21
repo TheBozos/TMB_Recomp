@@ -1844,6 +1844,7 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
+    uint32_t &absPointX = f[3]; // f3, role 1
     uint32_t &bodyLength = f[0]; // f0, role 1
     uint32_t &absPointY = f[0]; // f0, role 5
     uint32_t &driftHigh = f[0]; // f0, role 9
@@ -1906,11 +1907,11 @@ TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
             }
             else
             {
-                f[3] = f[1] & 0x7fffffffu;
-                if (lt(f[3], f[2]))
+                absPointX = f[1] & 0x7fffffffu;
+                if (lt(absPointX, f[2]))
                 {
                     absPointY = pointY & 0x7fffffffu;
-                    if (lt(f[3], absPointY))
+                    if (lt(absPointX, absPointY))
                         zone = 2;
                     else
                         zone = lt(zero, pointY) ? 4 : 5;
@@ -2203,6 +2204,8 @@ TMB_ROUTINE(0x1172e0, "collisTestForCollisions__7Vehicle", calls, none)
         kSetupHitPoints = 0x115f30, kCheapTires = 0x117470, kCheckTires = 0x1177a0,
         kSetUp = 0x117408, kCheap = 0x117418, kSetUpAgain = 0x117430, kTires = 0x117450
     };
+    const RegVar recentCarHit{call, v0}; // v0, role 4
+    const RegVar frameStep{call, a0}; // a0, role 1
     const RegVar isRolledOver{call, v1}; // v1, role 1
     const RegVar thisCar{call, s0}; // s0, role 1
     const RegVar cheapMode{call, s2}; // s2, role 1,2,3,4
@@ -2229,10 +2232,10 @@ TMB_ROUTINE(0x1172e0, "collisTestForCollisions__7Vehicle", calls, none)
         }
         const uint32_t self = vehicle;
         call.leave(v0, vehicleWord(0x17c8));
-        call.leave(a0, vehicleWord(0x20c8));
+        frameStep = vehicleWord(0x20c8);
         oldTestMode = vehicleWord(0x1a44);
         savedTireState = oldTestMode;
-        call.leave(v0, call.reg(v0) + call.reg(a0));
+        call.leave(v0, call.reg(v0) + frameStep);
         isRolledOver.setFull(static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int8_t>(as<Vehicle>(self)->rolledOver))));
         call.leave(a2, as<Vehicle>(self)->rolledOver);
         call.move(a1, s3);
@@ -2244,22 +2247,22 @@ TMB_ROUTINE(0x1172e0, "collisTestForCollisions__7Vehicle", calls, none)
         }
         else
         {
-            call.leave(v0, vehicleWord(0x17c0) + call.reg(a0));
-            call.leave(v1, vehicleWord(0x17c4) + call.reg(a0));
+            call.leave(v0, vehicleWord(0x17c0) + frameStep);
+            call.leave(v1, vehicleWord(0x17c4) + frameStep);
             put(0x17c0, call.reg(v0));
             put(0x17c4, call.reg(v1));
         }
         const bool fresh = static_cast<int32_t>(vehicleWord(0x17c0)) < 601;
         call.leave(v1, vehicleWord(0x17c8));
-        call.leave(v0, static_cast<int32_t>(call.reg(v1)) < 601);
-        if (!fresh && call.reg64(v0) == 0)
+        recentCarHit = static_cast<int32_t>(call.reg(v1)) < 601;
+        if (!fresh && recentCarHit.full() == 0)
         {
             put(0x1a54, 0);
             put(0x17d4, 0);
         }
-        if (call.reg64(v0) != 0)
+        if (recentCarHit.full() != 0)
         {
-            call.leave(v0, vehicleWord(0x18a8) + call.reg(a0));
+            call.leave(v0, vehicleWord(0x18a8) + frameStep);
             put(0x18a8, call.reg(v0));
         }
         else
@@ -4989,6 +4992,7 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
     {
         kTireInitializeFreeFall = 0x18ace0, kTireUpdateRotationFromPlane = 0x18b570, kTireIsDrivableSlope = 0x18b6b8, kHdHatTest = 0x1cec90, kTransform = 0x1da298, kMathfCopyVector = 0x1daf88, kMathfMatrixFromNormal = 0x1dbef0, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kGround = 0x1174b8, kSlopeChecked = 0x1174e8, kNormalCopied = 0x117538, kLandedRotation = 0x117554, kLanded = 0x117560, kFallStarted = 0x1175ac, kFallNormal = 0x1176f0, kFallMatrix = 0x117700, kFallTurned = 0x117710, kEasedX = 0x11772c, kEasedY = 0x117744, kEasedZ = 0x11775c, kDone = 0x117770
     };
+    const RegVar frameTicks{call, v1}; // v1, role 8
     const RegVar drivable{call, v0}; // v0, role 2
     const RegVar fallMatrixAt{call, s0}; // s0, role 2
     const RegVar thisCar{call, s1}; // s1, role 1
@@ -5158,12 +5162,12 @@ falling:
         as<Vehicle>(vehicleSaved)->falling = groundResult;
         as<Vehicle>(vehicleSaved)->airborne = groundResult;
         as<Vehicle>(vehicleSaved)->drifting = groundResult;
-        call.leave(v1, as<Vehicle>(vehicleSaved)->frameTime);
+        frameTicks = as<Vehicle>(vehicleSaved)->frameTime;
     }
     call.leave(v0, 4);
     {
         const uint32_t fallTime = element<&Vehicle::tires>(tire0AtSaved).fallTime;
-        const uint32_t frameStepInt = call.reg(v1);
+        const uint32_t frameStepInt = frameTicks;
         const uint32_t frameStepFloat = bozo::ps2f::fromInt(frameStepInt);
         const uint32_t deltaZ = element<&Vehicle::tires>(tire0AtSaved).deltaZ;
         as<Vehicle>(vehicleSaved)->tiresInAir = 4u;
@@ -5224,7 +5228,7 @@ falling:
     }
 fallFromRest:
     {
-        const uint32_t restStepInt = call.reg(v1);
+        const uint32_t restStepInt = frameTicks;
         const uint32_t restStepFloat = bozo::ps2f::fromInt(restStepInt);
         fallTime2 = element<&Vehicle::tires>(tire0AtSaved).fallTime;
         grip = as<Vehicle>(vehicleSaved)->grip;
@@ -6606,6 +6610,7 @@ TMB_ROUTINE(0x11b7d0, "collisSetCar2CarFlags__7VehiclebP7VehicleP8_fvector", cal
     {
         kAddMessage = 0x112358, kCollisCar2CarMorph = 0x11c318, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kBoundFAngle = 0x1bffc8, kInputSetActuator = 0x1d80b8, kTransform = 0x1da1e8, kTransformPoint = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfRotMatrixRPH = 0x1db230, kMathfHeadingFromVector = 0x1dbe58, kDpcmp = 0x218540, kFptodp = 0x219b38, kMatrixSet = 0x11b858, kMorphed = 0x11b860, kRumbleThis = 0x11b8fc, kRumbleThisLong = 0x11b928, kRumbleOther = 0x11b958, kRumbled = 0x11b97c, kVelocityTurned = 0x11b9a8, kHitInfo = 0x11b9b0, kToThis = 0x11bafc, kHeading = 0x11bb04, kAngle = 0x11bb20, kOffsetTurned = 0x11bba8, kOffsetTurnedRight = 0x11bbe8, kRamPoint = 0x11bc04, kSpeedAsDouble = 0x11bc38, kSpeedCompared = 0x11bc48, kMessaged = 0x11bc94, kDispatched = 0x11bcbc
     };
+    const RegVar carState{call, s4}; // s4, role 1
     const RegVar semiRamDamage{call, v0}; // v0, role 38
     const RegVar speedCmp{call, v0}; // v0, role 41
     const RegVar turboRamDamage{call, v0}; // v0, role 42
@@ -6719,8 +6724,8 @@ matrixSet:
     if (call.callGuest(8, kCollisCar2CarMorph, kMorphed, {argIn64(a0, thisCar.full())})) return;
 morphed:
     state2 = as<Vehicle>(self)->state;
-    call.leave(s4, state2);
-    takeHitDat = call.reg(s4);
+    carState = state2;
+    takeHitDat = carState;
     if (wide(state2) != call.reg64(s0))
     {
         call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
@@ -6800,7 +6805,7 @@ morphed:
     rumbleThisLong:
         state3 = as<Vehicle>(vehicle)->state;
         call.leave(v0, state3);
-        if (wide(state3) != call.reg64(s4))
+        if (wide(state3) != carState.full())
         {
             call.leave(v0, as<Vehicle>(vehicle)->vehicleKind);
             goto record;
@@ -7242,6 +7247,8 @@ TMB_ROUTINE(0x118178, "collisCheckBodyResult__7Vehiclei", calls, none)
     {
         kClapperHit = 0x1156c0, kElevatorCollisionHit = 0x1292f0, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kTakeHit = 0x155c10, kSmasherHit = 0x169d48, kTireIsDrivableSlope = 0x18b6b8, kTireFixDrivableSlope = 0x18b788, kVehicleStunCar = 0x1af4b8, kMathfDotProduct = 0x1da710, kMathfSubVector = 0x1daf28, kDoubleAdd = 0x217f58, kDoubleMul = 0x218018, kDoubleToFloat = 0x2187e8, kFloatToDouble = 0x219b38, kOffsetFound = 0x118204, kDistanceFound = 0x118214, kSpeedDouble = 0x118274, kSpeedScaled = 0x118284, kSpinDouble = 0x118294, kSpinScaled = 0x1182a4, kStrengthSummed = 0x1182b0, kStrengthFound = 0x1182b8, kHitRecord = 0x1182c4, kGroundTested = 0x1182e8, kGroundFixed = 0x118304, kResultDropped = 0x118394, kElevatorHit = 0x1183fc, kTakeHitDone = 0x118428, kInteractiveHit = 0x118484, kClapperHitDone = 0x11856c, kSmasherHitDone = 0x1185e8, kSmasherStunned = 0x1185f8, kStunned = 0x118624, kOtherHit = 0x1186ec, kSlopeTested = 0x118734, kSlopeFixed = 0x118758, kCheckLive = 0x118230, kStrength = 0x118260, kGroundFix = 0x1182f8, kCode3000 = 0x118328, kCode4000 = 0x118344, kDispatchCode4000 = 0x118364, kCode4800 = 0x11839c, kElevator = 0x1183e4, kCode5090 = 0x118404, kCode7000 = 0x118430, kDispatchCode7000 = 0x118458, kNoRecordHit = 0x1184b4, kCheckHitFlag = 0x1184e4, kCode7200 = 0x118514, kClapperGame = 0x118550, kClapper = 0x118554, kCode10011 = 0x1185b4, kNotSmashed = 0x118604, kCode10500 = 0x11862c, kReloadLive = 0x118664, kCode10500Live = 0x118668, kCode10401 = 0x11868c, kCountHit = 0x1186b0, kOtherCode = 0x1186c0, kOtherSlope = 0x118728, kOtherFix = 0x11874c, kCountSlopeHit = 0x11875c, kDone = 0x11877c, kRestore = 0x118780
     };
+    const RegVar scaledSpeed{call, s0}; // s0, role 1
+    const RegVar pointIndex{call, a1}; // a1, role 0
     const RegVar drivable{call, v0}; // v0, role 13,69
     const RegVar gameAddr{call, v0}; // v0, role 30,32
     const RegVar clapperHitResult{call, v0}; // v0, role 50
@@ -7381,7 +7388,7 @@ TMB_ROUTINE(0x118178, "collisCheckBodyResult__7Vehiclei", calls, none)
     call.open64(0xd0, {{s1, 0x30}, {s3, 0x50}, {s7, 0x90}, {s4, 0x60}, {fp, 0xa0}, {s6, 0x80}, {s2, 0x40}, {ra, 0xb0}, {s5, 0x70}, {s0, 0x20}});
     {
         const uint64_t selfIn = call.reg64(a0);
-        const uint32_t pointWordOffset = call.reg(a1) << 2;
+        const uint32_t pointWordOffset = pointIndex << 2;
         const uint32_t flagsBase = static_cast<uint32_t>(selfIn) + 0x18ac;
         as<VehicleCollisCheckBodyResultFrame>(call.sp())->flagsBase = flagsBase;
         const uint32_t vehicle4 = flagsBase + pointWordOffset;
@@ -7389,7 +7396,7 @@ TMB_ROUTINE(0x118178, "collisCheckBodyResult__7Vehiclei", calls, none)
         const uint32_t countedBase = static_cast<uint32_t>(selfIn) + 0x1974;
         const uint32_t vehicle3 = surfaceCodesBase + pointWordOffset;
         const uint32_t vehicle2 = countedBase + pointWordOffset;
-        const uint32_t recordIndexOffset = call.reg(a1) << 6;
+        const uint32_t recordIndexOffset = pointIndex << 6;
         const uint32_t recordOffset = recordIndexOffset + 0xb10;
         as<VehicleCollisCheckBodyResultFrame>(call.sp())->savedF21 = f[21];
         const uint32_t hdResult = static_cast<uint32_t>(selfIn) + recordOffset;
@@ -7468,8 +7475,8 @@ speedDouble:
     }
 speedScaled:
     speedRatio = as<Vehicle>(car)->speedRatio;
-    call.move(s0, v0);
-    takeHitDat = call.reg(s0);
+    scaledSpeed.setFull(call.reg64(v0));
+    takeHitDat = scaledSpeed;
     f[12] = bozo::fmul(ctx, speedRatio, f[20]);
     if (call.callGuest(8, kFloatToDouble, kSpinDouble)) return;
 spinDouble:
@@ -7479,7 +7486,7 @@ spinDouble:
         if (call.callGuest(8, kDoubleMul, kSpinScaled, {argIn64(a0, spinAsDouble), argIn64(a1, spinScaleDouble)})) return;
     }
 spinScaled:
-    if (call.callGuest(8, kDoubleAdd, kStrengthSummed, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
+    if (call.callGuest(8, kDoubleAdd, kStrengthSummed, {argIn64(a0, scaledSpeed.full()), argIn64(a1, call.reg64(v0))})) return;
 strengthSummed:
     if (call.callGuest(8, kDoubleToFloat, kStrengthFound, {argIn64(a0, call.reg64(v0))})) return;
 strengthFound:
@@ -8168,6 +8175,7 @@ TMB_ROUTINE(0x1195d8, "collisReflectOffCollision__7VehicleP8_fvectorT1", calls, 
     {
         kCollisCheckSolidAICollision = 0x119f88, kCollisReverseHeadingMatrix = 0x11a948, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kTireInitializeFreeFall = 0x18ace0, kVehicleSlowDown = 0x1ae268, kVehicleReactToWeaponDamage = 0x1af088, kInputSetActuator = 0x1d80b8, kInput1d9568 = 0x1d9568, kInputStartLgCollisionEffect = 0x1d9678, kTransform = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfMatrixFromNormal = 0x1dbef0, kMathfRand = 0x1dc248, kDoubleAdd = 0x217f58, kDoubleMul = 0x218018, kDoubleToFloat = 0x2187e8, kFloatToDouble = 0x219b38, kRolled = 0x1196a0, kHitRecord = 0x1196b4, kSelfHit = 0x1196d8, kAiChecked = 0x1196f4, kTireFalling = 0x119740, kOffsetFound = 0x1197d4, kOffsetNormalized = 0x1197e4, kMatrixFromOffset = 0x1197f0, kReversed = 0x119840, kNormalTurned = 0x11985c, kNormalTurnedSlow = 0x119870, kHeadingFromNormal = 0x1198cc, kSideOffset = 0x119990, kHeadingCopied = 0x1199d8, kRumbled = 0x119bd0, kSpinDouble = 0x119d38, kSpinScaled = 0x119d48, kSpinSpeedDouble = 0x119d60, kSpinSummed = 0x119d6c, kSpinDone = 0x119d74, kEffectSet = 0x119de4, kEffectStarted = 0x119df0, kSlowedOnly = 0x119e14, kSpinMatrix = 0x119e34, kHeadingTurned = 0x119e48, kHeadingKept = 0x119e54, kForwardTurned = 0x119e64, kSlowed = 0x119e80, kDamaged = 0x119f58, kTire = 0x119718, kCheckState = 0x119684, kState = 0x119688, kNotState3 = 0x1196e0, kTires = 0x1196f8, kClampSpin = 0x11978c, kClearHeadOn = 0x119794, kNextTire = 0x119798, kTireDone = 0x11979c, kHeading = 0x1197bc, kNotFixed = 0x1197fc, kOwnHeading = 0x11984c, kTurnNormal = 0x119854, kSlowHeading = 0x119864, kCheckHeadOn = 0x119878, kHeadOn = 0x1198ac, kHeadOnSpeed = 0x1198b0, kHeadOnHit = 0x1198d0, kHeadOnSlow = 0x11990c, kHeadOnRumble = 0x119928, kHeadOnDone = 0x119968, kNotHeadOn = 0x119978, kGlancing = 0x11997c, kLimitSide = 0x1199b4, kSideNotSmall = 0x1199e0, kSideSpeed = 0x1199f4, kSideSpeedFound = 0x1199f8, kCheckSlide = 0x119a20, kCheckForward = 0x119a44, kCheckBackward = 0x119a70, kIntoWall = 0x119a94, kNotIntoWall = 0x119afc, kReloadState = 0x119b04, kCheckPedals = 0x119b08, kCheckBrake = 0x119b2c, kPedalSpeed = 0x119b48, kSideRumble = 0x119b5c, kRumble = 0x119b7c, kRumbleLimit = 0x119bb0, kRumbleSet = 0x119bbc, kSteerRight = 0x119bd4, kSteerLeft = 0x119bf4, kSteerGear = 0x119c1c, kCheckSpin = 0x119c38, kSpin = 0x119c3c, kSpinBackward = 0x119c94, kSpinNegative = 0x119ce0, kSpinLimit = 0x119cec, kSpinFound = 0x119cf0, kSpinScale = 0x119d30, kEffectArgs = 0x119db4, kEffect = 0x119ddc, kSlowOnly = 0x119df8, kKeepSpin = 0x119e1c, kTurn = 0x119e20, kCheckBounce = 0x119e84, kCheckRecent = 0x119eac, kDamage = 0x119eb8, kDamageScale = 0x119ebc, kDamageFactor = 0x119f24, kCheckDamage = 0x119f28, kRestore = 0x119f5c
     };
+    const RegVar padController{call, a0}; // a0, role 22
     const RegVar diceRoll{call, v0}; // v0, role 4
     const RegVar hitInfo{call, v0}; // v0, role 6
     const RegVar moreTires{call, v0}; // v0, role 15
@@ -8184,6 +8192,7 @@ TMB_ROUTINE(0x1195d8, "collisReflectOffCollision__7VehicleP8_fvectorT1", calls, 
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &impactSpeed = f[3]; // f3, role 35
     uint32_t &absSideX = f[0]; // f0, role 25
     uint32_t &absYawStep = f[0]; // f0, role 49
     uint32_t &turnedX = f[0]; // f0, role 50
@@ -8943,13 +8952,13 @@ rumble:
         goto steerRight;
     }
     controller2 = as<Vehicle>(vehicleSaved)->controller;
-    call.leave(a0, controller2);
+    padController = controller2;
     if (wide(controller2) == 0)
     {
         call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte6);
         goto steerRight;
     }
-    padPort2 = as<Combo>(call.reg(a0))->padPort;
+    padPort2 = as<Combo>(padController)->padPort;
     {
         const bool c = static_cast<int64_t>(wide(padPort2)) < 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 256);
@@ -8971,7 +8980,7 @@ rumbleLimit:
     if (call.reg64(v0) == 0)
         call.leave64(s2, 0xaull);
 rumbleSet:
-    if (call.callGuest(8, kInputSetActuator, kRumbled, {argIn(a0, as<Combo>(call.reg(a0))->padPort), argIn(a1, 0), argIn64(a2, call.reg64(s2) & 0xffull), argIn(a3, 0x3c)})) return;
+    if (call.callGuest(8, kInputSetActuator, kRumbled, {argIn(a0, as<Combo>(padController)->padPort), argIn(a1, 0), argIn64(a2, call.reg64(s2) & 0xffull), argIn(a3, 0x3c)})) return;
 rumbled:
     call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte6);
 steerRight:
@@ -9257,17 +9266,17 @@ checkRecent:
     if (reactedRecently.full() != 0)
         goto restore;
 damage:
-    f[3] = as<Vehicle>(vehicleSaved)->lastSpeed;
+    impactSpeed = as<Vehicle>(vehicleSaved)->lastSpeed;
 damageScale:
     {
         turnedNormalX4 = as<VehicleCollisReflectOffCollisionFrame>(call.sp())->turnedNormalX;
         f[4] = 0x3f800000u;
-        absLastSpeed = f[3] & 0x7FFFFFFFu;
+        absLastSpeed = impactSpeed & 0x7FFFFFFFu;
         absTurnedX = turnedNormalX4 & 0x7FFFFFFFu;
         f[1] = 0x3e800000u;
         call.leave(at, 0x3e800000);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, f[3]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(0x3f800000u, impactSpeed));
     lastSpeedDamage = bozo::fmul(ctx, absLastSpeed, 0x40f00000u);
     f[5] = lastSpeedDamage;
     sideDamageFactor = bozo::fmul(ctx, absTurnedX, 0x3e800000u);
@@ -9386,6 +9395,9 @@ TMB_ROUTINE(0x118a10, "collisAverageEnvironmentCollisions__7VehicleP8_fvectorPf"
     {
         kCollisCheckSolidAICollision = 0x119f88, kCollisSlideVehicle = 0x11a260, kCollisGetOutOfCollisionVolume = 0x11a798, kCollisCalcHitLocation = 0x11c0e0, kTransform = 0x1da1e8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kDoubleMul = 0x218018, kDoubleToFloat = 0x2187e8, kFloatToDouble = 0x219b38, kPushedOut = 0x118b90, kSlid = 0x118bc4, kSlidOut = 0x118bec, kUpSet = 0x118c04, kUpDot = 0x118c14, kSlopeNormalized = 0x118c68, kSlopeDouble = 0x118c74, kSlopeHalved = 0x118c84, kSlopeFound = 0x118c8c, kEased = 0x118ca0, kAiChecked = 0x118dfc, kAverageCleared = 0x118e54, kNormalAdded = 0x118eb8, kMergedAdded = 0x118f90, kHitOffset = 0x119080, kHitOffsetTurned = 0x119090, kHitLocated = 0x11909c, kNormalCleared = 0x1191dc, kFacing = 0x119230, kSideOffset = 0x11926c, kSideTurned = 0x11927c, kNextResult = 0x119348, kNormalized = 0x1193b8, kModelPosition = 0x1193d4, kModelMatrix = 0x119448, kFreeSlot = 0x118ad0, kTire = 0x118a70, kOtherResult = 0x118ef0, kResult = 0x118e78, kFinalResult = 0x1191f8, kCheckPushOut = 0x118aa0, kCopyOrPush = 0x118ab4, kCopyResult = 0x118af4, kNextSlot = 0x118b64, kGetOut = 0x118b7c, kPushOut = 0x118b98, kCheckSpin = 0x118ce0, kSpin = 0x118ce4, kTireOne = 0x118d14, kCheckTireOne = 0x118d18, kCheckTireTwo = 0x118d34, kCheckTireThree = 0x118d5c, kSpinNegative = 0x118d78, kSpinSet = 0x118d84, kSpinLimit = 0x118d8c, kSpinSmallNegative = 0x118dbc, kSlowDown = 0x118dc4, kCheckAi = 0x118de4, kNoTireHit = 0x118e04, kNextTire = 0x118e08, kCheckTire = 0x118e0c, kNoTires = 0x118e20, kAverage = 0x118e2c, kKeepFirst = 0x118f74, kCheckOpposite = 0x118f98, kCheckOppositeX = 0x118fc8, kNextOther = 0x119000, kCheckOther = 0x119004, kNoResult = 0x119018, kSkipResult = 0x11901c, kCheckResult = 0x119020, kResultsDone = 0x119030, kLocation1 = 0x1190e8, kLocation2 = 0x1190f0, kLocation3 = 0x1190fc, kLocation4 = 0x119104, kLocation5 = 0x119110, kLocation6 = 0x11911c, kLocation7 = 0x119124, kLocation8 = 0x119130, kLowerTires = 0x119134, kSecondTire = 0x119178, kSecondTireSet = 0x1191b4, kCheckSettled = 0x1191b8, kSettled = 0x1191bc, kSpinLeftForward = 0x1192b4, kSpinLeftSet = 0x1192c0, kSpinRight = 0x1192cc, kSpinRightBackward = 0x1192ec, kSpinRightSet = 0x119300, kDepth = 0x119314, kDepthSet = 0x119330, kCheckFinalResult = 0x11934c, kDivide = 0x119360, kCheckFacing = 0x1193bc, kRestore = 0x11944c
     };
+    const RegVar laterIndex{call, s4}; // s4, role 3
+    const RegVar resultSlot{call, a0}; // a0, role 1
+    const RegVar countedCursor{call, a1}; // a1, role 1
     const RegVar resultsBelow50{call, v0}; // v0, role 13
     const RegVar moreTires{call, v0}; // v0, role 36
     const RegVar tireRow{call, v0}; // v0, role 62,64
@@ -9398,6 +9410,7 @@ TMB_ROUTINE(0x118a10, "collisAverageEnvironmentCollisions__7VehicleP8_fvectorPf"
     const RegVar resultsSummed{call, s6}; // s6
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &carSpeed = f[2]; // f2, role 13
     uint32_t &upDotNormal = f[0]; // f0, role 7
     uint32_t &pushTarget = f[0]; // f0, role 12
     uint32_t &easedPush = f[0]; // f0, role 13
@@ -9674,14 +9687,14 @@ copyOrPush:
         goto getOut;
     call.leave(s7, call.reg(s3) + 1);
     call.leave(a2, 1);
-    call.leave(a1, car + 0x19b0);
+    countedCursor = car + 0x19b0;
     call.leave(v1, car + 0xed0);
 freeSlot:
     {
         const uint64_t hitResult = call.reg64(v1);
         hit = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(static_cast<uint32_t>(hitResult))->hit));
         call.leave64(v0, hit);
-        call.leave64(a0, hitResult);
+        resultSlot.setFull(hitResult);
     }
     if (hit == 0)
     {
@@ -9703,22 +9716,22 @@ freeSlot:
     }
 copyResult:
     {
-        as<HitResult>(call.reg(a0))->pointXY = call.reg64(v0);
+        as<HitResult>(resultSlot)->pointXY = call.reg64(v0);
         const uint64_t pointZW = element<&Vehicle::steepHitResult>(resultRecord).pointZW;
-        as<HitResult>(call.reg(a0))->pointZW = pointZW;
+        as<HitResult>(resultSlot)->pointZW = pointZW;
         const uint64_t normalXY = element<&Vehicle::steepHitResult>(resultRecord).normalXY;
-        as<HitResult>(call.reg(a0))->normalXY = normalXY;
+        as<HitResult>(resultSlot)->normalXY = normalXY;
         const uint64_t normalZW = element<&Vehicle::steepHitResult>(resultRecord).normalZW;
-        as<HitResult>(call.reg(a0))->normalZW = normalZW;
+        as<HitResult>(resultSlot)->normalZW = normalZW;
         const uint64_t otherCsDepth = element<&Vehicle::steepHitResult>(resultRecord).otherCsDepth;
-        as<HitResult>(call.reg(a0))->otherCsDepth = otherCsDepth;
+        as<HitResult>(resultSlot)->otherCsDepth = otherCsDepth;
         const uint64_t handleSurface = element<&Vehicle::steepHitResult>(resultRecord).handleSurface;
-        as<HitResult>(call.reg(a0))->handleSurface = handleSurface;
+        as<HitResult>(resultSlot)->handleSurface = handleSurface;
         const uint64_t flags = element<&Vehicle::steepHitResult>(resultRecord).flags;
-        as<HitResult>(call.reg(a0))->flags = flags;
+        as<HitResult>(resultSlot)->flags = flags;
         const uint64_t tail38 = element<&Vehicle::steepHitResult>(resultRecord).tail38;
-        as<HitResult>(call.reg(a0))->tail38 = tail38;
-        element<&Vehicle::pointCounted>(call.reg(a1)) = call.reg(a2);
+        as<HitResult>(resultSlot)->tail38 = tail38;
+        element<&Vehicle::pointCounted>(countedCursor) = call.reg(a2);
         const uint32_t envHitCount = as<Vehicle>(car)->envHitCount;
         const uint32_t testPointCount2 = as<Vehicle>(car)->testPointCount;
         const uint32_t envHitCount6 = envHitCount + 1;
@@ -9736,9 +9749,9 @@ copyResult:
     as<Vehicle>(car)->testPointCount = call.reg(v0);
     goto checkSpin;
 nextSlot:
-    call.leave(v1, call.reg(a0) + 0x40);
+    call.leave(v1, resultSlot + 0x40);
     resultsBelow50 = static_cast<int64_t>(call.reg64(s4)) < 50;
-    call.leave(a1, call.reg(a1) + 4);
+    call.leave(a1, countedCursor + 4);
     if (resultsBelow50.full() != 0)
     {
         if (call.checkpoint(32, kFreeSlot)) return;
@@ -9868,12 +9881,12 @@ eased:
 checkSpin:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->steering)));
 spin:
-    f[2] = as<Vehicle>(car)->speed;
+    carSpeed = as<Vehicle>(car)->speed;
     if (call.reg64(v0) != 0)
         goto slowDown;
     if (call.reg64(s3) == 0)
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[2]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(zero, carSpeed));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto checkTireOne;
@@ -9894,7 +9907,7 @@ checkTireOne:
         call.leave(v0, 2);
         if (!c)
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[2]));
+            bozo::fcompare(ctx, bozo::ps2f::lt(zero, carSpeed));
             if (bozo::fcond(ctx))
             {
                 f[0] = as<Vehicle>(car)->yawRate;
@@ -9909,7 +9922,7 @@ checkTireTwo:
         call.leave(v0, 3);
         if (!c)
         {
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], zero));
+            bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, zero));
             if (!bozo::fcond(ctx))
                 goto checkTireThree;
             {
@@ -9928,7 +9941,7 @@ checkTireThree:
         f[1] = as<Vehicle>(car)->angularStepWord8;
         goto spinLimit;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], zero));
+    bozo::fcompare(ctx, bozo::ps2f::lt(carSpeed, zero));
     if (!bozo::fcond(ctx))
     {
         f[1] = as<Vehicle>(car)->angularStepWord8;
@@ -9963,7 +9976,7 @@ spinLimit:
         as<Vehicle>(car)->angularStepWord8 = 0xbc23d70au;
     }
 slowDown:
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[2], zero));
+    bozo::fcompare(ctx, bozo::ps2f::eq(carSpeed, zero));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, as<Vehicle>(car)->state);
@@ -9972,7 +9985,7 @@ slowDown:
     {
         {
             const uint32_t c0_85 = 0x3f59999au; // 0.85f
-            const uint32_t dampedSpeed = bozo::fmul(ctx, f[2], c0_85);
+            const uint32_t dampedSpeed = bozo::fmul(ctx, carSpeed, c0_85);
             as<Vehicle>(car)->speed = dampedSpeed;
             f[0] = dampedSpeed;
         }
@@ -10073,15 +10086,15 @@ result:
         call.leave(a1, averageNormal2);
         call.leave(a2, rhs4);
         resultRecord = rhs4;
-        call.leave(s4, nextLater);
+        laterIndex = nextLater;
         resultsSummed = summedCount;
     }
     if (call.callGuest(8, kMathfAddVector, kNormalAdded)) return;
 normalAdded:
     {
         const uint32_t endResult2 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->endResult;
-        moreLater = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(wide(endResult2));
-        const uint64_t laterIndexSaved = call.reg64(s4);
+        moreLater = static_cast<int64_t>(laterIndex.full()) < static_cast<int64_t>(wide(endResult2));
+        const uint64_t laterIndexSaved = laterIndex.full();
         call.leave(v0, moreLater);
         call.leave(v1, endResult2);
         call.leave64(s7, laterIndexSaved);
@@ -10089,15 +10102,15 @@ normalAdded:
     if (wide(moreLater) == 0)
         goto checkResult;
     {
-        const uint32_t laterIndexOffset = call.reg(s4) << 6;
-        const uint32_t laterWordOffset = call.reg(s4) << 2;
+        const uint32_t laterIndexOffset = laterIndex << 6;
+        const uint32_t laterWordOffset = laterIndex << 2;
         const uint32_t laterOffset = laterIndexOffset + 0xb10;
         const uint32_t laterCountedAt = laterWordOffset + resultFlagBase;
         const uint32_t laterResult = laterOffset + car;
         const uint64_t resultFlagSaved = call.reg64(s5);
         const uint32_t endResult3 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->endResult;
         const uint32_t averageNormal3 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal;
-        const uint32_t laterLeft = endResult3 - call.reg(s4);
+        const uint32_t laterLeft = endResult3 - laterIndex;
         call.leave64(v1, resultFlagSaved);
         laterResultAt = laterResult;
         call.leave(s3, laterCountedAt);
@@ -10840,6 +10853,7 @@ TMB_ROUTINE(0x115f30, "collisSetupHitPoints__7Vehicleb", calls, none)
     {
         kCollisShouldBeOnTires = 0x11c040, kCollisShouldBeOnTop = 0x11c098, kTireInitializeFreeFall = 0x18ace0, kTransform = 0x1da1e8, kTransformPoint = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kOnTiresTested = 0x11607c, kTiresCopy7f0 = 0x116098, kTiresCopy800 = 0x1160a4, kTiresCopy810 = 0x1160b0, kTiresCopy820 = 0x1160bc, kTiresSet830 = 0x116100, kTiresSet840 = 0x116120, kTiresSet850 = 0x116140, kTiresSet860 = 0x116164, kTiresSet870 = 0x11617c, kOnTopTested = 0x1161b8, kTopUp = 0x1161dc, kTopUpTurned = 0x1161f4, kTopCopy7f0 = 0x116228, kTopCopy800 = 0x116234, kTopCopy810 = 0x116240, kTopCopy820 = 0x11624c, kTopSet830 = 0x116278, kTopSet840 = 0x11629c, kTopSet850 = 0x1162c0, kTopSet860 = 0x1162e0, kTopSet870 = 0x1162f8, kTopSet880 = 0x116310, kNoseDownCopy7f0 = 0x116370, kNoseDownCopy800 = 0x11637c, kNoseDownCopy810 = 0x116388, kNoseDownCopy820 = 0x116394, kNoseDownSet830 = 0x1163d8, kNoseDownSet840 = 0x1163f8, kNoseDownSet850 = 0x116418, kNoseDownSet860 = 0x11643c, kNoseDownSet870 = 0x116454, kNoseUpCopy7f0 = 0x116494, kNoseUpCopy800 = 0x1164a0, kNoseUpCopy810 = 0x1164ac, kNoseUpCopy820 = 0x1164b8, kNoseUpSet830 = 0x116500, kNoseUpSet840 = 0x116524, kNoseUpSet850 = 0x116548, kNoseUpSet860 = 0x116570, kNoseUpSet870 = 0x11658c, kSet880 = 0x1165ac, kSideAxis = 0x116608, kSideAxisTurned = 0x116618, kSideACopy7f0 = 0x116640, kSideACopy800 = 0x11664c, kSideACopy810 = 0x116658, kSideACopy820 = 0x116664, kSideASet830 = 0x11669c, kSideASet840 = 0x1166c0, kSideASet850 = 0x1166e4, kSideASet860 = 0x116708, kSideASet870 = 0x116724, kSideASet880 = 0x116740, kSideBCopy7f0 = 0x116760, kSideBCopy800 = 0x11676c, kSideBCopy810 = 0x116778, kSideBCopy820 = 0x116784, kSideBSet830 = 0x1167bc, kSideBSet840 = 0x1167e0, kSideBSet850 = 0x116804, kSideBSet860 = 0x116828, kSideBSet870 = 0x116848, kSideBSet880 = 0x116868, kSettledSet830 = 0x116980, kSettledSet840 = 0x11699c, kSettledSet850 = 0x1169b8, kSettledSet860 = 0x1169d8, kSettledSet870 = 0x1169f0, kSettledSet880 = 0x116a08, kMode10Copy830 = 0x116a88, kMode10Copy840 = 0x116a94, kMode10Copy850 = 0x116aa0, kMode10Copy860 = 0x116aac, kMode10Copy870 = 0x116ab8, kMode8Copy830 = 0x116b08, kMode8Copy840 = 0x116b14, kMode8Copy850 = 0x116b20, kMode8Copy860 = 0x116b2c, kMode8Copy870 = 0x116b38, kMode7Copy830 = 0x116b88, kMode7Copy840 = 0x116b94, kMode7Copy850 = 0x116ba0, kMode7Copy860 = 0x116bac, kMode7Copy870 = 0x116bb8, kMode9Copy830 = 0x116bdc, kMode9Copy840 = 0x116be8, kMode9Copy850 = 0x116bf4, kMode9Copy860 = 0x116c00, kMode9Copy870 = 0x116c0c, kMode3Copy830 = 0x116c5c, kMode3Copy840 = 0x116c68, kMode3Copy850 = 0x116c74, kMode3Copy860 = 0x116c80, kMode3Copy870 = 0x116c8c, kMode2Copy830 = 0x116cb0, kMode2Copy840 = 0x116cbc, kMode2Copy850 = 0x116cc8, kMode2Copy860 = 0x116cd4, kMode2Copy870 = 0x116ce0, kMode6Copy830 = 0x116d30, kMode6Copy840 = 0x116d3c, kMode6Copy850 = 0x116d48, kMode6Copy860 = 0x116d54, kMode6Copy870 = 0x116d60, kMode4Copy830 = 0x116d84, kMode4Copy840 = 0x116d90, kMode4Copy850 = 0x116d9c, kMode4Copy860 = 0x116da8, kMode4Copy870 = 0x116db4, kMode5Copy830 = 0x116dd8, kMode5Copy840 = 0x116de4, kMode5Copy850 = 0x116df0, kMode5Copy860 = 0x116dfc, kMode5Copy870 = 0x116e08, kLowerCopy880 = 0x116e18, kTireSaved = 0x116e98, kTireCorner = 0x116eb0, kTireBase = 0x116ec0, kTireFreeFall = 0x116ed8, kKind160Short830 = 0x116f50, kKind160Short840 = 0x116f6c, kKind160Short850 = 0x116f88, kKind160Short860 = 0x116fa8, kKind160Long830 = 0x11701c, kKind160Long840 = 0x117038, kKind160Long850 = 0x117054, kKind160Long860 = 0x117074, kTireTurned = 0x11708c, kTirePlaced = 0x11709c, kTireDownTurned = 0x1170fc, kCornerPlaced = 0x117110, kFrontSpan = 0x117138, kRearSpan = 0x117148, kPositionKept = 0x117154, kModelMatrix = 0x117168, kSetResetFlags = 0x115fb8, kClearResetFlags = 0x116028, kClearLowFlags = 0x116900, kSetBodyFlags = 0x116928, kKind140Points = 0x116a30, kSetLowerFlags = 0x116e30, kTire = 0x116e78, kExtraFlag = 0x117190, kNotReset = 0x115fe0, kPointers = 0x11604c, kChooseMode = 0x116074, kNotOnTires = 0x116194, kCheckTop = 0x1161b0, kTopMode5 = 0x116210, kTopMode = 0x116218, kNotOnTop = 0x116344, kCheckNoseUp = 0x11646c, kLastPoint = 0x1165a4, kSide = 0x1165e8, kSideMode6 = 0x116748, kResetPointers = 0x116870, kModeChosen = 0x11689c, kLowerPoints = 0x1168a0, kLowerByLean = 0x116a58, kCheckLean07 = 0x116ac4, kCheckLean03 = 0x116b44, kLowerMode9 = 0x116bc4, kCheckLeanM03 = 0x116c18, kLowerMode2 = 0x116c98, kCheckLeanM07 = 0x116cec, kLowerMode4 = 0x116d6c, kLowerMode5Reload = 0x116dc0, kLowerMode5 = 0x116dc4, kLowerLastPoint = 0x116e10, kNoLowerPoints = 0x116e20, kTires = 0x116e50, kTiresSetup = 0x116e54, kSameMode = 0x116ee4, kCheckKind160 = 0x116ee8, kWidenOut = 0x116fb8, kWidenIn = 0x116fc4, kKind160Long = 0x116fcc, kSetTireX = 0x117078, kPlaceTire = 0x117080, kTireDown = 0x1170d8, kCheckExtra = 0x1171c0, kCheckSizeExtra = 0x117230, kSizeExtra = 0x117234, kExtraDone = 0x11729c, kRestore = 0x1172a0
     };
+    const RegVar currentTire{call, s1}; // s1, role 18
     const RegVar onTires{call, v0}; // v0, role 9
     const RegVar onTop{call, v0}; // v0, role 24
     const RegVar moreTires{call, v0}; // v0, role 198
@@ -12602,8 +12616,8 @@ tire:
         call.leave(v0, tireOffset);
         call.leave(a0, destination);
         call.leave(a1, source);
-        call.leave(s1, tireAt);
-        tireDat = call.reg(s1);
+        currentTire = tireAt;
+        tireDat = currentTire;
         call.leave(s6, source);
     }
     if (call.callGuest(8, kMathfCopyVector, kTireSaved)) return;
@@ -12626,7 +12640,7 @@ tireSaved:
         if (wide(jumping) == 0)
             goto checkKind160;
         as<TireDat>(tireDat)->jumping = 0;
-        if (call.callGuest(8, kTireInitializeFreeFall, kTireFreeFall, {argIn64(a1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kTireInitializeFreeFall, kTireFreeFall, {argIn64(a1, currentTire.full())})) return;
     tireFreeFall:
         deltaZ = 0xbc23d70au; // -0.01f
         f[0] = deltaZ;
@@ -13068,6 +13082,7 @@ TMB_ROUTINE(0x117d48, "collisCheckHdResults__7Vehicle", calls, none)
     {
         kSpecialKind = 0x160, kNoMaterial = 0x2914, kArcMaterial = 0x27df, kCollisCheckExtraPoints = 0x1180f8, kCollisCheckBodyResult = 0x118178, kCollisCheckSkidPlateResult = 0x1187b8, kCollisCheckDrivableSlopeHit = 0x11c478, kParticleScrapeSparks = 0x1e6da8, kParticleFlatArcs = 0x1e7c00, kFptodp = 0x219b38, kPrintf = 0x21d1c8, kRand = 0x21d228, kExtraChecked = 0x117e08, kGotRandom = 0x117ea0, kArcsMade = 0x117ee4, kSparksMade = 0x117f0c, kBodyChecked = 0x117f4c, kDistanceConverted = 0x117fc0, kDistancePrinted = 0x117fd4, kNextSkidPoint = 0x117ff4, kAllBodyChecked = 0x118044, kSlopeChecked = 0x118084, kClearSpecial = 0x117dc8, kFound = 0x117dec, kTopPoint = 0x117e30, kBodyPoint = 0x117f28, kSkidPoint = 0x117fa0, kAnyPoint = 0x118028, kNotSpecial = 0x117df4, kExtra = 0x117df8, kPoints = 0x117e0c, kNotHit = 0x117e60, kMaterial = 0x117e64, kNextTop = 0x117e74, kEffects = 0x117e88, kSparks = 0x117eec, kBodyPoints = 0x117f10, kNextBody = 0x117f54, kNextBodySkipped = 0x117f58, kSkidPlate = 0x117f68, kSkidHit = 0x117fd8, kSkidStep = 0x118000, kSkidDone = 0x118004, kAllPoints = 0x11800c, kAnyBody = 0x118038, kResult = 0x118054, kHitCheck = 0x118058, kSlope = 0x118074, kLastHit = 0x118088, kClearLast = 0x1180a4, kCountLast = 0x1180ac, kDone = 0x1180c0
     };
+    const RegVar resultCursor{call, a0}; // a0, role 2
     const RegVar pointBelow8{call, v0}; // v0, role 11
     const RegVar pointsBelow26{call, v0}; // v0, role 12
     const RegVar pointsLeft{call, v0}; // v0, role 21,25
@@ -13245,10 +13260,10 @@ points:
     call.leave(fp, vehicleSaved + 0xd10);
     call.leave(a2, 1);
     call.leave(a1, kNoMaterial);
-    call.leave(a0, vehicleSaved + 0xc10);
+    resultCursor = vehicleSaved + 0xc10;
 topPoint:
     {
-        vehicle2 = call.reg64(a0);
+        vehicle2 = resultCursor.full();
         resultHit = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(static_cast<uint32_t>(vehicle2) - 0xc10)->hitResults[4].hit));
         const uint32_t resultHitWord = as<Vehicle>(static_cast<uint32_t>(vehicle2) - 0xc10)->hitResults[4].hit;
         call.leave64(v0, resultHit);
@@ -13289,7 +13304,7 @@ nextTop:
         goto found;
     }
     pointBelow8 = static_cast<int64_t>(pointNumber.full()) < 8;
-    call.leave(a0, call.reg(a0) + 0x40);
+    call.leave(a0, resultCursor + 0x40);
     if (pointBelow8.full() != 0)
     {
         if (call.checkpoint(32, kTopPoint)) return;

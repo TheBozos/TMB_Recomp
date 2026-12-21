@@ -452,6 +452,7 @@ TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
     {
         kSkidmarkAddSkidMark = 0x168a98, kSkidmarkValidSkidMaterial = 0x168e78, kMathfSetFVector = 0x1dc008, kParticleCreateFx = 0x1e67d0, kParticleGetParticle = 0x1e7088, kParticleKillFx = 0x1e70b0, kMemset = 0x21d0b8, kCleared = 0x1683e0, kSprayKilled = 0x16844c, kSprayOffset = 0x1684b8, kSprayMade = 0x168564, kHaveParticle = 0x168588, kMaterialChecked = 0x168678, kMudOffset = 0x1686cc, kMud0Killed = 0x1686ec, kMud0Made = 0x168720, kMud1Killed = 0x168750, kMud1Made = 0x168784, kRear2Marked = 0x1687a0, kRear3Marked = 0x1687ac, kTire0Marked = 0x1687d0, kTire1Marked = 0x1687dc, kTire2Marked = 0x1687e8, kTire3Marked = 0x16880c, kSplashOffset = 0x168830, kSplash8 = 0x1688f4, kSplash4 = 0x168930, kUnusedKilled = 0x168a10, kDust1Killed = 0x168a44, kDust2Killed = 0x168a5c, kSprayTire = 0x168430, kSplashTire = 0x168898, kResetTire = 0x1689c0, kUnusedTire = 0x1689f0
     };
+    const RegVar fxNone{call, s7}; // s7, role 1
     const RegVar vehicleCs{call, v0}; // v0, role 15
     const RegVar newFx{call, v0}; // v0, role 20,43,47
     const RegVar moreSprayTires{call, v0}; // v0, role 26
@@ -590,8 +591,8 @@ cleared:
         sprayFlagCursor = tire2SprayAt;
         call.leave(s5, 8);
         effectOffsetBase = effectOffsetAt;
-        call.leave(s7, 0xffffffffu);
-        noFx = call.reg(s7);
+        fxNone = 0xffffffffu;
+        noFx = fxNone;
         call.leave(fp, 3);
     }
 sprayTire:
@@ -635,7 +636,7 @@ sprayTire:
     sprayFx2 = element<&Vehicle::tires>(tire).sprayFx;
     call.leave(v1, sprayFx2);
     as<Vehicle>(sprayFlagCursor - 0x1d18)->tires[2].sprayFx = call.reg(v0);
-    if (wide(sprayFx2) != call.reg64(s7))
+    if (wide(sprayFx2) != fxNone.full())
         goto sizeParticle;
     sprayEffectOffset = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffset;
     f[12] = as<Vehicle>(self)->tireOffsetX;
@@ -730,7 +731,7 @@ sprayMade:
 checkEffect:
     call.leave(v0, element<&Vehicle::tires>(tire).sprayFx);
 checkEffectLoaded:
-    if (call.reg64(v0) == call.reg64(s7))
+    if (call.reg64(v0) == fxNone.full())
     {
         sprayTireIndex = sprayTireIndex + 1;
         goto nextSprayTire;

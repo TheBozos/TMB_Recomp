@@ -1129,6 +1129,7 @@ TMB_ROUTINE(0x1fe2c0, "viewComputeNormal__FP8_fvectorT0T0T0", calls, none)
         kMathfSubVector = 0x1daf28, kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778,
         kFirst = 0x1fe2f4, kSecond = 0x1fe308, kCrossed = 0x1fe31c, kNormalized = 0x1fe328
     };
+    const RegVar crossResult{call, s1}; // s1, role 2
     const RegVar edgeVec{call, s0}; // s0, role 1
     switch (call.from)
     {
@@ -1148,12 +1149,12 @@ TMB_ROUTINE(0x1fe2c0, "viewComputeNormal__FP8_fvectorT0T0T0", calls, none)
             return;
         [[fallthrough]];
     case kSecond:
-        call.leave(s1, call.sp() + 0x20);
-        if (call.callGuest(8, kMathfCrossProduct, kCrossed, {argIn64(a2, edgeVec.full()), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(sp))}))
+        crossResult = call.sp() + 0x20;
+        if (call.callGuest(8, kMathfCrossProduct, kCrossed, {argIn64(a2, edgeVec.full()), argIn64(a0, crossResult.full()), argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kCrossed:
-        if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s1))}))
+        if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(s3)), argIn64(a1, crossResult.full())}))
             return;
         [[fallthrough]];
     case kNormalized:
@@ -1249,6 +1250,10 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
     {
         kCsCreate = 0x1d4e58, kIeGsSetDefDBuffDc = 0x1d61e8, kIeGsInitAA = 0x1d6a38, kTodActive = 0x1f7c00, kViewSetFov = 0x1fdfc8, kCsMade = 0x1fca4c, kAaOn = 0x1fca9c, kAaOff = 0x1fcaac, kDbSet = 0x1fcacc, kTodChecked = 0x1fcafc
     };
+    const RegVar bgRed{call, v1}; // v1, role 9
+    const RegVar bgAlpha{call, t0}; // t0, role 7
+    const RegVar bgBlue{call, t1}; // t1, role 7
+    const RegVar qOneMask{call, t2}; // t2, role 7
     const RegVar newCs{call, v0}; // v0, role 2
     const RegVar todOn{call, v0}; // v0, role 10
     const RegVar viewportArg{call, a0}; // a0, role 0
@@ -1376,7 +1381,7 @@ dbSet:
                 call.leave(a2, viewBgB);
                 call.leave(a3, viewBgG);
                 call.leave(t0, viewBgA);
-                call.leave(t1, viewBgB);
+                bgBlue = viewBgB;
                 call.leave64(t2, qOneBits);
             }
         }
@@ -1385,29 +1390,29 @@ dbSet:
             const uint64_t qOneBits2 = 0xfe00ull << 46;
             const uint32_t viewTODBgG = sdata->viewTODBgG;
             const uint32_t viewTODBgR = sdata->viewTODBgR;
-            const uint64_t todBlue = call.reg64(t1);
+            const uint64_t todBlue = bgBlue.full();
             const uint32_t viewTODBgA = sdata->viewTODBgA;
-            call.leave(v1, viewTODBgR);
+            bgRed = viewTODBgR;
             call.leave(a1, viewTODBgG);
             call.leave64(a2, todBlue);
             call.leave(a3, viewTODBgG);
-            call.leave(t0, viewTODBgA);
-            call.leave64(t2, qOneBits2);
+            bgAlpha = viewTODBgA;
+            qOneMask.setFull(qOneBits2);
         }
         {
-            const uint64_t red1 = call.reg64(v1);
-            const uint64_t blue0Shifted = call.reg64(t1) << 16;
+            const uint64_t red1 = bgRed.full();
+            const uint64_t blue0Shifted = bgBlue.full() << 16;
             const uint64_t green0Shifted = call.reg64(a1) << 8;
             const uint64_t blue1Shifted = call.reg64(a2) << 16;
             const uint64_t green1Shifted = call.reg64(a3) << 8;
-            const uint64_t alpha1 = call.reg64(t0);
+            const uint64_t alpha1 = bgAlpha.full();
             const uint64_t blueGreen0 = blue0Shifted | green0Shifted;
-            const uint64_t redQ1 = red1 | call.reg64(t2);
+            const uint64_t redQ1 = red1 | qOneMask.full();
             const uint64_t blueGreen1 = blue1Shifted | green1Shifted;
-            const uint64_t redQ0 = call.reg64(v1) | call.reg64(t2);
+            const uint64_t redQ0 = bgRed.full() | qOneMask.full();
             const uint64_t rgbq0 = redQ0 | blueGreen0;
             const uint64_t rgbq1 = redQ1 | blueGreen1;
-            const uint64_t alpha0Shifted = call.reg64(t0) << 24;
+            const uint64_t alpha0Shifted = bgAlpha.full() << 24;
             const uint64_t alpha1Shifted = alpha1 << 24;
             const uint64_t clear0Rgbaq = rgbq0 | alpha0Shifted;
             const uint64_t clear1Rgbaq2 = rgbq1 | alpha1Shifted;

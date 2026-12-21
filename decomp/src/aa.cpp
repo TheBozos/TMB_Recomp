@@ -392,6 +392,8 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     {
         kViewGetDef = 0x1fe560, kHaveDef = 0x1bcf7c, kViewLoop = 0x1bcf50, kDone = 0x1bd280
     };
+    const RegVar fb0PacketEndC0{call, t0}; // t0, role 6
+    const RegVar fb1PacketEndE0{call, t2}; // t2, role 5
     const RegVar fb0PacketBase{call, v0}; // v0, role 3
     const RegVar viewDef{call, v0}; // v0, role 4,6
     const RegVar dmaTag{call, v1}; // v1, role 8
@@ -594,7 +596,7 @@ haveDef:
     as<Fb1Packet>(fb1Cursor)->tex1 = 0x60ull;
     fb1PacketEnd = fb1Cursor + 0xc0;
     as<Fb1Packet>(fb1Cursor)->tex1Reg = 0x14ull;
-    call.leave(t0, fb0Cursor + 0xc0);
+    fb0PacketEndC0 = fb0Cursor + 0xc0;
     // type: t0 MotionBlurPacket 0xc0
     as<Fb1Packet>(fb1Cursor)->test = 0;
     call.leave(a3, 0x2710);
@@ -602,7 +604,7 @@ haveDef:
     fb0PacketEnd = fb0Cursor + 0xe0;
     // type: s5 MotionBlurPacket 0xe0
     as<Fb1Packet>(fb1Cursor)->testReg = 0x47ull;
-    call.leave(t2, fb1Cursor + 0xe0);
+    fb1PacketEndE0 = fb1Cursor + 0xe0;
     as<Fb1Packet>(fb1Cursor)->alpha = tex1Reg2;
     as<Fb1Packet>(fb1Cursor)->alphaReg = 0x42ull;
     as<Fb1Packet>(fb1Cursor)->texa = tex1Reg;
@@ -674,9 +676,9 @@ haveDef:
         const uint32_t highHalf3Half = highHalf3 << 3;
         const uint32_t xyz0Y = word2Fixed - highHalf3Half;
         as<Fb1Packet>(fb1PacketEnd - 0xc0)->xyz0Y = xyz0Y;
-        as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Y = xyz0Y;
+        as<MotionBlurPacket>(fb0PacketEndC0 - 0xc0)->xyz0Y = xyz0Y;
         as<Fb1Packet>(fb1PacketEnd - 0xc0)->xyz0Z = 0x2710u;
-        as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Z = 0x2710u;
+        as<MotionBlurPacket>(fb0PacketEndC0 - 0xc0)->xyz0Z = 0x2710u;
         gNumViews = sdata->gNumViews;
         highHalf4 = as<ViewDefRec>(viewDef + 0x2)->highHalf;
         highHalf5 = as<ViewDefRec>(viewDef + 0xa)->highHalf;
@@ -745,10 +747,10 @@ haveDef:
         as<MotionBlurPacket>(fb0PacketEnd - 0xe0)->xyz1Z = 0x2710u;
         const uint32_t highHalf11Half = highHalf11 << 3;
         const uint32_t word4Fixed = viewOffsetY2 << 4;
-        as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Z = 0x2710u;
+        as<Fb1Packet>(fb1PacketEndE0 - 0xe0)->xyz1Z = 0x2710u;
         const uint32_t xyz1Y = word4Fixed + highHalf11Half;
         as<MotionBlurPacket>(fb0PacketEnd - 0xe0)->xyz1Y = xyz1Y;
-        as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Y = xyz1Y;
+        as<Fb1Packet>(fb1PacketEndE0 - 0xe0)->xyz1Y = xyz1Y;
         call.leave(v1, xyz1Y);
         call.leave(a1, highHalf11Half);
     }

@@ -96,6 +96,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
     {
         kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitJetSound = 0x1781f8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x143160, kAfterMathfSetFVector2 = 0x14317c, kAfterMathfSetFVector3 = 0x143194, kAfterMathfSetFVector4 = 0x1431ac, kAfterMathfSetFVector5 = 0x1431c4, kAfterMathfSetFVector6 = 0x1431d8, kAfterMathfSetFVector7 = 0x1431f4, kAfterMathfSetFVector8 = 0x143210, kAfterCsCreate = 0x143218, kAfterHierCsAddToCsList = 0x143228, kAfterMathfSetFVector9 = 0x143244, kAfterMathfSetFVector10 = 0x14325c, kAfterMathfRotMatrixRPH = 0x14326c, kAfterAdd = 0x14329c, kAfterRegisterFodderLock = 0x1432d4
     };
+    const RegVar enabled{call, s1}; // s1, role 1
     const RegVar createdCs{call, v0}; // v0, role 9
     const RegVar addedHandle{call, v0}; // v0, role 15
     const RegVar thisJet{call, s0}; // s0, role 1
@@ -165,7 +166,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
         call.leave(a0, vector2);
         thisJet.setFull(junkJet);
         self = thisJet;
-        call.leave(s1, 1);
+        enabled = 1;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -267,10 +268,10 @@ afterCsCreate:
             const uint32_t cs4 = fieldAt<&JunkJet::cs>(self + 0x70);
             const uint64_t interactive = thisJet.full();
             const uint32_t jetNode = std::bit_cast<uint32_t>(fieldAt<&JunkJet::jetNode>(self + 0xf0));
-            as<HierCsPool>(cs4)->drawMe = call.reg(s1);
+            as<HierCsPool>(cs4)->drawMe = enabled;
             as<HierCsPool>(cs4)->epNode = jetNode;
             const uint32_t cs5 = fieldAt<&JunkJet::cs>(self + 0x70);
-            as<HierCsPool>(cs5)->collideMe = call.reg(s1);
+            as<HierCsPool>(cs5)->collideMe = enabled;
             const uint32_t cs6 = fieldAt<&JunkJet::cs>(self + 0x70);
             const uint32_t interactives = sdata->interactives;
             const uint32_t cs6Plus16 = cs6 + 0x10;

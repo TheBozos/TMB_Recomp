@@ -102,6 +102,7 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     {
         kAnimationSetInstance = 0x1bfc50, kAnimationSetGlobal = 0x1bfe50, kDbsTraverse = 0x1c0300, kDbsRelocateViaPtrListFile = 0x1c0c28, kGetNgpFilesLoaded = 0x1c25a0, kGetNgpAddr = 0x1c2620, kHdSaveColGrid = 0x1c8780, kAfterHdSaveColGrid = 0x11f91c, kAfterGetNgpAddr = 0x11f930, kAfterDbsRelocateViaPtrListFile = 0x11f940, kAfterAnimationSetGlobal = 0x11f980, kAfterAnimationSetInstance = 0x11fa04, kAfterDbsTraverse = 0x11fa14, kAfterGetNgpFilesLoaded = 0x11fa30, kNextGlobal = 0x11f958, kNextNode = 0x11f9b0, kNextFile = 0x11f928
     };
+    const RegVar nodeByteOffset{call, a0}; // a0, role 7
     const RegVar ngpAddr{call, v0}; // v0, role 2
     const RegVar moreInList{call, v0}; // v0, role 7,13
     const RegVar filesLoaded{call, v0}; // v0, role 14
@@ -218,13 +219,13 @@ instances:
     }
     nodeList = ngpFile + 4;
     fileNodes = nodeList;
-    call.leave(a0, nodeIndex << 2);
+    nodeByteOffset = nodeIndex << 2;
 nextNode:
     {
         as<DbInitDbFrame>(call.sp())->traverseX = 0;
         as<DbInitDbFrame>(call.sp())->traverseY = 0;
-        const uint32_t hierHeadRef2 = fileNodes + call.reg(a0);
-        const uint32_t nodeRefOffset = call.reg(a0) + 4;
+        const uint32_t hierHeadRef2 = fileNodes + nodeByteOffset;
+        const uint32_t nodeRefOffset = nodeByteOffset + 4;
         const uint32_t nextNodeIndex2 = nodeIndex + 1;
         const uint32_t head2 = as<HierHeadRef>(hierHeadRef2)->head;
         const uint32_t nodeRefAt = ngpFile + nodeRefOffset;
@@ -327,6 +328,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     {
         kCityInit = 0x115110, kPrisonAddNode = 0x120010, kAddDestruct = 0x1212d0, kFreewayAddNode = 0x12e0c8, kVehicleParse = 0x130bc0, kFodderParse = 0x130fc8, kAddStand = 0x1372d0, kParseHudElements = 0x13acb0, kHighwayLoopAddNode = 0x142cf0, kJunkyardInit = 0x144140, kAddPedEpNode = 0x153470, kAddPickupEpNode = 0x1556a0, kPrisonShipParseNode = 0x159950, kAddEpNode = 0x1628d0, kSuburbInit = 0x1870a0, kAddWeaponEpNode = 0x1ba2e8, kParticleParseTexture = 0x1dfa68, kTdSetEpNode = 0x1eeb28, kViewSetWorldEpNode = 0x1fd268, kViewSetSkyEntry = 0x1fd318, kAfterViewSetWorldEpNode = 0x11fc58, kAfterViewSetSkyEntry1 = 0x11fc74, kAfterViewSetSkyEntry2 = 0x11fc80, kAfterViewSetSkyEntry3 = 0x11fc8c, kAfterViewSetSkyEntry4 = 0x11fc98, kAfterTdSetEpNode = 0x11fcc0, kAfterVehicleParse = 0x11fce0, kAfterFodderParse = 0x11fcfc, kAfterAddPedEpNode = 0x11fd14, kAfterAddWeaponEpNode = 0x11fd3c, kAfterAddPickupEpNode = 0x11fd68, kAfterAddStand = 0x11fd9c, kAfterAddDestruct = 0x11fdb8, kAfterParticleParseTexture = 0x11fdd8, kAfterParseHudElements = 0x11fe64, kAfterAddEpNode = 0x11fe84, kAfterJunkyardInit = 0x11fea8, kAfterPrisonAddNode = 0x11fed4, kAfterFreewayAddNode = 0x11ff00, kAfterSuburbInit = 0x11ff1c, kAfterCityInit = 0x11ff38, kAfterHighwayLoopAddNode = 0x11ff60, kAfterPrisonShipParseNode = 0x11ffa8, kFindCar180 = 0x11fb20, kFindCar1c0 = 0x11fb88, kFindCar40 = 0x11fbf0
     };
+    const RegVar levelId{call, a3}; // a3, role 3
     const RegVar belowIdLimit{call, v0}; // v0, role 36,51,54,58,63,65,67,68,70,71,73,76,78,83
     const RegVar gameBase{call, v0}; // v0, role 43,45,74,81
     const RegVar alignMask{call, v0}; // v0, role 56
@@ -448,7 +450,7 @@ checkId13:
         call.leave(v1, levelPage);
         call.leave(a0, 1);
         call.leave(a1, gameMode);
-        call.leave(a3, level);
+        levelId = level;
     }
     if (wide(gameMode) != 1ull)
     {
@@ -460,7 +462,7 @@ checkId13:
         }
     }
     call.leave(v0, 3);
-    if (call.reg64(a3) == 0)
+    if (levelId.full() == 0)
     {
         {
             const uint32_t shell = sdata->shell;
@@ -511,7 +513,7 @@ checkId13:
         call.leave(v0, 3);
     }
     {
-        const bool c = call.reg64(a3) != call.reg64(v0);
+        const bool c = levelId.full() != call.reg64(v0);
         call.leave(v0, 1);
         if (c)
             goto checkOnePlayer;
@@ -565,7 +567,7 @@ findCar1c0:
     call.leave(v0, 1);
 checkOnePlayer:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    if (call.reg64(a3) != call.reg64(v0))
+    if (levelId.full() != call.reg64(v0))
     {
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
         call.leave(sp, call.sp() + 0x20);

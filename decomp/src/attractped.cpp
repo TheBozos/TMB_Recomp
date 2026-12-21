@@ -588,6 +588,7 @@ TMB_ROUTINE(0x10caa0, "setState__10AttractPedi", calls, none)
         kAnimationLoop = 0x1be2c0, kTransitionInto = 0x1bd530, kLooped = 0x10cad8
     };
     constexpr uint32_t kFrame = 0x20, k256 = 0x43800000;
+    const RegVar newState{call, a1}; // a1, role 0
     const RegVar stateAnimOffset{call, v0}; // v0, role 2
     auto *ctx = call.ctx;
     if (call.from != kLooped)
@@ -595,8 +596,8 @@ TMB_ROUTINE(0x10caa0, "setState__10AttractPedi", calls, none)
         call.open64(kFrame, {{ra, 0x10}, {s0, 0}});
         {
             const uint32_t self = call.reg(a0);
-            as<AttractPed>(self)->state = call.reg(a1);
-            const uint32_t attractPed = self + call.reg(a1);
+            as<AttractPed>(self)->state = newState;
+            const uint32_t attractPed = self + newState;
             pedestrian = as<AttractPed>(self)->pedestrian;
             stateAnim = as<AttractPed>(attractPed)->stateAnim[0];
             call.leave(v0, stateAnim);
@@ -639,6 +640,7 @@ TMB_ROUTINE(0x10df80, "getAnimConfigForState__10AttractPedi", calls, v0)
         kGetDbId = 0x10e0b8, kGotId = 0x10df9c
     };
     constexpr uint32_t kFrame = 0x20;
+    const RegVar thisPed{call, a0}; // a0, role 0
     const RegVar dbId{call, v0}; // v0, role 1
     uint32_t stateAnimSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -647,9 +649,9 @@ TMB_ROUTINE(0x10df80, "getAnimConfigForState__10AttractPedi", calls, v0)
         call.open64(kFrame, {{ra, 0x10}, {s0, 0}});
         {
             {
-                const uint32_t stateAnimAt = call.reg(a0) + call.reg(a1);
+                const uint32_t stateAnimAt = thisPed + call.reg(a1);
                 const uint32_t stateAnim = element<&AttractPed::stateAnim>(stateAnimAt + 0x80);
-                const uint32_t pedestrian = as<AttractPed>(call.reg(a0))->pedestrian;
+                const uint32_t pedestrian = as<AttractPed>(thisPed)->pedestrian;
                 stateAnimSaved = stateAnim;
                 call.leave(a0, pedestrian);
                 call.leave(a1, stateAnimAt);
@@ -2315,6 +2317,7 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
         kSpawn = 0x10d880, kAllocated = 0x10d888, kStolen = 0x10d8a0, kInitialised = 0x10d8fc, kIndexed = 0x10d908
     };
     constexpr uint32_t kFrame = 0xa0, kAttractPeds = 0x80d0;
+    const RegVar groupNumber{call, a1}; // a1, role 1
     const RegVar pedOffset{call, v0}; // v0, role 10
     const RegVar pedIndex{call, v0}; // v0, role 12
     const RegVar groupCounts{call, v1}; // v1, role 2
@@ -2350,7 +2353,7 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
                 const uint64_t managerIn = manager;
                 self = static_cast<uint32_t>(managerIn);
                 call.leave(v0, 0x8000);
-                call.leave64(a1, groupIndex);
+                groupNumber.setFull(groupIndex);
                 managerUpper = managerHigh;
                 pedWorld.setFull(managerIn);
             }
@@ -2383,9 +2386,9 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
             goto done;
         call.leave(v0, 0x18);
         groupCounts = managerUpper + 0x3740;
-        groupPedRow.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), 0x18u));
+        groupPedRow.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, groupNumber, 0x18u));
         groupIdsOffset = groupPedRow;
-        groupCountAt = groupCounts + call.reg(a1);
+        groupCountAt = groupCounts + groupNumber;
         groupPedCountAt = groupCountAt;
         pedIdsBase = managerUpper + 0x3754;
         pedIdsAt = pedIdsBase;

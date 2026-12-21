@@ -1186,6 +1186,7 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     {
         kParticleCreateFx = 0x1e6610, kAfterParticleCreateFx1 = 0x1363e4, kAfterParticleCreateFx2 = 0x136400, kAfterParticleCreateFx3 = 0x13641c
     };
+    const RegVar newHitPoints{call, v0}; // v0, role 1
     const RegVar damage{call, a2}; // a2, role 0
     const RegVar thisTank{call, s0}; // s0
     uint32_t self = thisTank; // what s0 holds (a resume re-enters here)
@@ -1217,12 +1218,12 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     }
     {
         const bool c = static_cast<int64_t>(wide(hitPoints)) <= 0;
-        call.leave(v0, hitPoints - damage);
+        newHitPoints = hitPoints - damage;
         if (c)
             goto done;
     }
-    as<GasTank>(self)->hitPoints = call.reg(v0);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    as<GasTank>(self)->hitPoints = newHitPoints;
+    if (static_cast<int64_t>(newHitPoints.full()) <= 0)
     {
         {
             fxSize = 0x41200000u;

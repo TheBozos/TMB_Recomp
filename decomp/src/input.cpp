@@ -2925,6 +2925,7 @@ TMB_ROUTINE(0x1d8c58, "inputGetShellAnalogInput__Fii", calls, none)
     {
         kInputGetCtlPadAnalogAxis = 0x1d8b98, kAxis2 = 0x1d8cc0, kAxis3 = 0x1d8cd4, kAxis0 = 0x1d8ce4, kAxis1 = 0x1d8cf0
     };
+    const RegVar stickNeutral{call, s2}; // s2, role 1
     const RegVar rawStickX{call, v0}; // v0, role 3
     const RegVar rawStickY{call, v0}; // v0, role 4
     const RegVar padNumber{call, s0}; // s0, role 1
@@ -2984,8 +2985,8 @@ axis2:
         const uint64_t pad = padNumber.full();
         call.leave(a0, 3);
         call.leave64(a1, pad);
-        call.leave(s2, 0x80);
-        stickCentre = call.reg(s2);
+        stickNeutral = 0x80;
+        stickCentre = stickNeutral;
         stickXDelta = stickX;
     }
     if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis3)) return;
@@ -3021,7 +3022,7 @@ axis1:
             goto result;
         }
         call.move(v0, s5);
-        if (stickDirection.full() != call.reg64(s2))
+        if (stickDirection.full() != stickNeutral.full())
             goto resultAt;
         {
             const uint32_t xBelow121 = static_cast<int64_t>(stickXDelta.full()) < 121;

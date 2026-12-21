@@ -540,6 +540,9 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     {
         kFogCalcFogValues = 0x1c3b60, kFogGetFogValues = 0x1c3b90, kTodGetCurrentTOD = 0x1f83f8, kViewSetBgColor = 0x1fd950, kFlushCache = 0x223820, kCalculated = 0x1c39ec, kHaveValues = 0x1c39f4, kBgSet = 0x1c3a58, kFlushed = 0x1c3a94, kHaveTod = 0x1c3b30, kChanged = 0x1c38b4, kClear = 0x1c38c4, kCalc = 0x1c39dc, kNotSlaved = 0x1c3a60, kFogcol = 0x1c3a6c, kClip = 0x1c3acc, kUnsignedCount = 0x1c3af0, kSetClip = 0x1c3b0c, kDone = 0x1c3b34
     };
+    const RegVar fogBlueValue{call, s3}; // s3, role 1
+    const RegVar fogVolume{call, a0}; // a0, role 0
+    const RegVar changedSlot{call, t0}; // t0, role 1
     const RegVar fogBlue{call, s0}; // s0, role 2,3
     const RegVar fogColorAt{call, s0}; // s0, role 4
     const RegVar fogGreen{call, s1}; // s1, role 1
@@ -603,7 +606,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     if (wide(fogChanged) == 0)
     {
         {
-            const uint32_t volumeOffset = call.reg(a0) << 2;
+            const uint32_t volumeOffset = fogVolume << 2;
             const uint32_t changedAt = volumeOffset + sym::s_fogVolChanged.address;
             s_fogVolChanged2 = element<&GameBss::s_fogVolChanged>(changedAt);
             maxRange = sdata->fogMaxRange;
@@ -619,7 +622,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     }
 changed:
     {
-        const uint32_t volumeOffset2 = call.reg(a0) << 2;
+        const uint32_t volumeOffset2 = fogVolume << 2;
         maxRange = sdata->fogMaxRange;
         call.leave(v0, sym::s_fogVolChanged.address);
         call.leave(a1, 0x500000);
@@ -629,10 +632,10 @@ clear:
     // type: v0 GameBss 0x8468
     fogMinRange = sdata->fogMinRange;
     f[11] = fogMinRange;
-    call.leave(t0, volOffset + call.reg(v0));
+    changedSlot = volOffset + call.reg(v0);
     sdata->fogChanged = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(maxRange, fogMinRange));
-    element<&GameBss::s_fogVolChanged>(call.reg(t0)) = 0;
+    element<&GameBss::s_fogVolChanged>(changedSlot) = 0;
     if (bozo::fcond(ctx))
         goto done;
     {
@@ -709,12 +712,12 @@ clear:
     fogGreen = greenInt;
     blueInt = bozo::ps2f::toInt(blueBlend);
     f[0] = blueInt;
-    call.leave(s3, blueInt);
+    fogBlueValue = blueInt;
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
         element<&GameBss::s_fogVolBlend>(blendAt) = zero2;
-        element<&GameBss::s_fogVolChanged>(call.reg(t0)) = 1u;
+        element<&GameBss::s_fogVolChanged>(changedSlot) = 1u;
     }
 calc:
     call.leave(a0, sym::fogFA);
@@ -753,7 +756,7 @@ haveValues:
     if (wide(fogBackgroundColorIsSlaved) != 0)
     {
         fogRed.setFull(call.reg64(s0));
-        fogBlue.setFull(call.reg64(s3));
+        fogBlue.setFull(fogBlueValue.full());
         if (call.callGuest(8, kViewSetBgColor, kBgSet, {argIn64(a0, fogRed.full()), argIn64(a1, fogGreen.full()), argIn64(a2, fogBlue.full()), argIn(a3, 0)})) return;
     bgSet:
         call.leave64(v0, fogGreen.full() << 8);
@@ -762,7 +765,7 @@ haveValues:
     {
     notSlaved:
         fogRed.setFull(call.reg64(s0));
-        fogBlue.setFull(call.reg64(s3));
+        fogBlue.setFull(fogBlueValue.full());
         call.leave64(v0, fogGreen.full() << 8);
     }
 fogcol:

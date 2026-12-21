@@ -1140,6 +1140,7 @@ TMB_ROUTINE(0x11e2f8, "CheckGasCanCombo__5Combo", calls, none)
     {
         kClearCombo = 0x11f840, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterTimerGetFieldsLastFrame = 0x11e33c, kAfterClearCombo = 0x11e43c, kSearchDown1 = 0x11e370, kSearchDown2 = 0x11e3e8, kSearchLeft1 = 0x11e478, kSearchLeft2 = 0x11e4f0, kSearchLeft3 = 0x11e560
     };
+    const RegVar lookBack{call, a1}; // a1, role 3,5,8,10,12
     const RegVar fieldsLastFrame{call, v0}; // v0, role 3
     const RegVar inSearchWindow{call, v0}; // v0, role 5,11,19,24,29
     const RegVar searchOpen{call, v0}; // v0, role 14,32
@@ -1220,11 +1221,11 @@ afterTimerGetFieldsLastFrame:
         ringIndex.setFull(wide(historyFrame2Plus59));
     as<Combo>(self)->dropMineCharge = dropMineCharge2;
     call.leave(v0, ringIndex << 2);
-    call.leave(a1, 1);
+    lookBack = 1;
     goto testDown1;
 searchDown1:
-    inSearchWindow = static_cast<int64_t>(call.reg64(a1)) < 20;
-    ringIndex = call.reg(a3) - call.reg(a1);
+    inSearchWindow = static_cast<int64_t>(lookBack.full()) < 20;
+    ringIndex = call.reg(a3) - lookBack;
     if (inSearchWindow.full() == 0)
         goto checkDown1;
     {
@@ -1248,7 +1249,7 @@ testDown1:
     }
     if (wide(dpadUpHistory) == 0)
     {
-        call.leave(a1, call.reg(a1) + 1);
+        call.leave(a1, lookBack + 1);
         if (call.checkpoint(32, kSearchDown1)) return;
         goto searchDown1;
     }
@@ -1277,15 +1278,15 @@ checkDown1:
         call.leave(v0, dpadDownAt);
         call.leave(v1, dpadDownHistory);
         call.leave(a0, dpadDownRing);
-        call.leave(a1, 1);
+        lookBack = 1;
         searchedFrames = framesLooked;
         framesSearched = searchedFrames;
         comboFound = 0;
     }
     goto testDown2;
 searchDown2:
-    inSearchWindow = static_cast<int64_t>(call.reg64(a1)) < 20;
-    ringIndex = frameFound - call.reg(a1);
+    inSearchWindow = static_cast<int64_t>(lookBack.full()) < 20;
+    ringIndex = frameFound - lookBack;
     if (inSearchWindow.full() == 0)
         goto downFound;
     {
@@ -1310,7 +1311,7 @@ searchDown2:
 testDown2:
     if (call.reg64(v1) == 0)
     {
-        call.leave(a1, call.reg(a1) + 1);
+        call.leave(a1, lookBack + 1);
         if (call.checkpoint(32, kSearchDown2)) return;
         goto searchDown2;
     }
@@ -1349,7 +1350,7 @@ checkLeft:
         const uint32_t framesLooked3 = framesSearched + 1;
         call.leave(v1, stickDownPrevInRange);
         call.leave(a0, historyFrame3Plus59);
-        call.leave(a1, 1);
+        lookBack = 1;
         ringIndex = historyFrame3Minus1;
         call.leave(a3, historyFrame3);
         ringBase = stickDownRing;
@@ -1360,8 +1361,8 @@ checkLeft:
         ringIndex.setFull(wide(historyFrame3Plus59));
     goto testLeft1;
 searchLeft1:
-    inSearchWindow = static_cast<int64_t>(call.reg64(a1)) < 15;
-    ringIndex = call.reg(a3) - call.reg(a1);
+    inSearchWindow = static_cast<int64_t>(lookBack.full()) < 15;
+    ringIndex = call.reg(a3) - lookBack;
     if (inSearchWindow.full() == 0)
         goto checkLeft1;
     {
@@ -1385,7 +1386,7 @@ testLeft1:
     }
     if (wide(stickDownHistory) == 0)
     {
-        call.leave(a1, call.reg(a1) + 1);
+        call.leave(a1, lookBack + 1);
         if (call.checkpoint(32, kSearchLeft1)) return;
         goto searchLeft1;
     }
@@ -1414,15 +1415,15 @@ checkLeft1:
         call.leave(v0, stickUpAt);
         call.leave(v1, stickUpHistory);
         call.leave(a0, stickUpRing);
-        call.leave(a1, 1);
+        lookBack = 1;
         searchedFrames = framesLooked4;
         framesSearched = searchedFrames;
         comboFound = 0;
     }
     goto testLeft2;
 searchLeft2:
-    inSearchWindow = static_cast<int64_t>(call.reg64(a1)) < 15;
-    ringIndex = frameFound - call.reg(a1);
+    inSearchWindow = static_cast<int64_t>(lookBack.full()) < 15;
+    ringIndex = frameFound - lookBack;
     if (inSearchWindow.full() == 0)
         goto checkLeft2;
     {
@@ -1447,7 +1448,7 @@ searchLeft2:
 testLeft2:
     if (call.reg64(v1) == 0)
     {
-        call.leave(a1, call.reg(a1) + 1);
+        call.leave(a1, lookBack + 1);
         if (call.checkpoint(32, kSearchLeft2)) return;
         goto searchLeft2;
     }
@@ -1471,15 +1472,15 @@ checkLeft2:
         const uint32_t stickDownAt2 = ringBase + stickDownOffset2;
         const uint32_t framesLooked6 = framesSearched + 1;
         call.leave(v0, stickDownAt2);
-        call.leave(a1, 1);
+        lookBack = 1;
         searchedFrames = framesLooked6;
         framesSearched = searchedFrames;
         comboFound = 0;
     }
     goto testLeft3;
 searchLeft3:
-    inSearchWindow = static_cast<int64_t>(call.reg64(a1)) < 20;
-    ringIndex = frameFound - call.reg(a1);
+    inSearchWindow = static_cast<int64_t>(lookBack.full()) < 20;
+    ringIndex = frameFound - lookBack;
     if (inSearchWindow.full() == 0)
         goto leftFound;
     {
@@ -1504,7 +1505,7 @@ testLeft3:
     call.leave(v1, stickDownHistory2);
     if (wide(stickDownHistory2) == 0)
     {
-        call.leave(a1, call.reg(a1) + 1);
+        call.leave(a1, lookBack + 1);
         if (call.checkpoint(32, kSearchLeft3)) return;
         goto searchLeft3;
     }

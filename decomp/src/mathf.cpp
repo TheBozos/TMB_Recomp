@@ -2446,6 +2446,8 @@ TMB_ROUTINE(0x1dc958, "mathfDeConcatQuaternions__FP8_fvectorT0T0", calls, none)
     constexpr uint32_t kQuaternionToMatrix = 0x1dc9c8, kMatricesToRotAxis = 0x1dab78,
                        kRotAxisToQuaternion = 0x1dc5c8;
     constexpr uint32_t kFirst = 0x1dc97c, kSecond = 0x1dc98c, kAxis = 0x1dc9a0, kDone = 0x1dc9ac;
+    const RegVar secondMatrix{call, s0}; // s0, role 1
+    const RegVar rotAxis{call, s1}; // s1, role 2
     switch (call.from)
     {
     case 0:
@@ -2456,17 +2458,17 @@ TMB_ROUTINE(0x1dc958, "mathfDeConcatQuaternions__FP8_fvectorT0T0", calls, none)
             return;
         [[fallthrough]];
     case kFirst:
-        call.leave(s0, call.sp() + 0x40);
-        if (call.callGuest(8, kQuaternionToMatrix, kSecond, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
+        secondMatrix = call.sp() + 0x40;
+        if (call.callGuest(8, kQuaternionToMatrix, kSecond, {argIn64(a1, call.reg64(s1)), argIn64(a0, secondMatrix.full())}))
             return;
         [[fallthrough]];
     case kSecond:
-        call.leave(s1, call.sp() + 0x80);
-        if (call.callGuest(8, kMatricesToRotAxis, kAxis, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s1)), argIn(a1, call.sp())}))
+        rotAxis = call.sp() + 0x80;
+        if (call.callGuest(8, kMatricesToRotAxis, kAxis, {argIn64(a2, secondMatrix.full()), argIn64(a0, rotAxis.full()), argIn(a1, call.sp())}))
             return;
         [[fallthrough]];
     case kAxis:
-        if (call.callGuest(8, kRotAxisToQuaternion, kDone, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1))}))
+        if (call.callGuest(8, kRotAxisToQuaternion, kDone, {argIn64(a0, call.reg64(s2)), argIn64(a1, rotAxis.full())}))
             return;
         break;
     case kDone:
@@ -4098,6 +4100,10 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
     uint32_t clipMatrix = clipOut; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &nearDistance = f[20]; // f20, role 1
+    uint32_t &depthScale = f[24]; // f24, role 1
+    uint32_t &farTimesNear = f[25]; // f25, role 1
+    uint32_t &twoNear = f[26]; // f26, role 1
     uint32_t &argScrZ = f[12]; // f12, role 0
     uint32_t &argAx = f[13]; // f13, role 0
     uint32_t &argAy = f[14]; // f14, role 0
@@ -4146,18 +4152,18 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
             screenZ = argScrZ;
             negNear = nearPlane ^ 0x80000000;
             f[17] = zMinFar;
-            f[20] = nearPlane;
+            nearDistance = nearPlane;
             f[21] = zRange;
             f[22] = negZMaxNear;
             farClip = argFar;
-            f[25] = farNear;
+            farTimesNear = farNear;
             scrz = screenZ;
         }
         const uint32_t matrix3 = call.sp() + offsetof(MathfViewScreenMatrixFrame, screenScrz0);
         near1024 = bozo::fmul(ctx, nearPlane, c1024);
         f[1] = near1024;
         const uint64_t view = call.reg64(a0);
-        farNearZRange = bozo::fmul(ctx, f[25], f[21]);
+        farNearZRange = bozo::fmul(ctx, farTimesNear, f[21]);
         farMinusNear = bozo::fadd(ctx, negNear, argFar);
         f[0] = farMinusNear;
         depthOffsetNumer = bozo::fadd(ctx, f[22], f[17]);
@@ -4177,7 +4183,7 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
         f[22] = bozo::fdiv(ctx, depthOffsetNumer, farMinusNear);
         as<MathfViewScreenMatrixFrame>(call.sp())->cy = argCy;
         f[23] = as<MathfViewScreenMatrixFrame>(call.sp())->argY;
-        f[26] = bozo::fadd(ctx, nearPlane, nearPlane);
+        twoNear = bozo::fadd(ctx, nearPlane, nearPlane);
         call.leave(at, 0x44800000);
         call.leave(a0, matrix3);
         projOut.setFull(proj);
@@ -4219,9 +4225,9 @@ viewDone:
 projectionUnit:
     {
         {
-            const uint32_t depthSpan = bozo::fsub(ctx, farClip, f[20]);
-            const uint32_t farPlusNear = bozo::fadd(ctx, farClip, f[20]);
-            const uint32_t negTwoFarNear = bozo::fmul(ctx, f[25], 0xc0000000u);
+            const uint32_t depthSpan = bozo::fsub(ctx, farClip, nearDistance);
+            const uint32_t farPlusNear = bozo::fadd(ctx, farClip, nearDistance);
+            const uint32_t negTwoFarNear = bozo::fmul(ctx, farTimesNear, 0xc0000000u);
             element<&GameData::viewClipMats>(projMatrix + 0x3c) = 0;
             element<&GameData::viewClipMats>(projMatrix + 0x38) = 0x3f800000u;
             const uint32_t projWidth = bozo::fadd(ctx, f[31], f[31]);
@@ -4229,18 +4235,18 @@ projectionUnit:
             f[0] = projWidth;
             f[1] = depthSpan;
             f[2] = 0x3f800000u;
-            f[24] = projZScale;
+            depthScale = projZScale;
             f[25] = negTwoFarNear;
         }
         const uint64_t matrix2 = clipOut.full();
         {
             const uint32_t projZOffset = bozo::fdiv(ctx, f[25], f[1]);
             const uint32_t argX = as<MathfViewScreenMatrixFrame>(call.sp())->argX;
-            const uint32_t nearY = bozo::fmul(ctx, f[20], f[23]);
-            const uint32_t projXYScale = bozo::fdiv(ctx, f[26], f[0]);
-            const uint32_t nearX = bozo::fmul(ctx, f[20], argX);
+            const uint32_t nearY = bozo::fmul(ctx, nearDistance, f[23]);
+            const uint32_t projXYScale = bozo::fdiv(ctx, twoNear, f[0]);
+            const uint32_t nearX = bozo::fmul(ctx, nearDistance, argX);
             const uint32_t clipHalfHeight = bozo::fdiv(ctx, nearY, scrz);
-            element<&GameData::viewClipMats>(projMatrix + 0x28) = f[24];
+            element<&GameData::viewClipMats>(projMatrix + 0x28) = depthScale;
             const uint32_t clipHalfWidth = bozo::fdiv(ctx, nearX, scrz);
             element<&GameData::viewClipMats>(projMatrix + 0x2c) = projZOffset;
             element<&GameData::viewClipMats>(projMatrix + 0x14) = projXYScale;
@@ -4260,12 +4266,12 @@ clipUnit:
         {
             const uint32_t clipHeight = bozo::fadd(ctx, f[23], f[23]);
             const uint32_t clipWidth = bozo::fadd(ctx, f[31], f[31]);
-            element<&GameData::viewFovMats>(clipMatrix + 0x28) = f[24];
+            element<&GameData::viewFovMats>(clipMatrix + 0x28) = depthScale;
             element<&GameData::viewFovMats>(clipMatrix + 0x2c) = f[25];
             element<&GameData::viewFovMats>(clipMatrix + 0x38) = 0x3f800000u;
-            const uint32_t clipXScale = bozo::fdiv(ctx, f[26], clipWidth);
+            const uint32_t clipXScale = bozo::fdiv(ctx, twoNear, clipWidth);
             element<&GameData::viewFovMats>(clipMatrix + 0x3c) = 0;
-            const uint32_t clipYScale = bozo::fdiv(ctx, f[26], clipHeight);
+            const uint32_t clipYScale = bozo::fdiv(ctx, twoNear, clipHeight);
             f[0] = clipXScale;
             f[2] = 0x3f800000u;
             f[26] = clipYScale;
@@ -4316,6 +4322,7 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
     {
         kFptodp = 0x219b38, kPrintf = 0x21d1c8, kRow0X = 0x1db8a8, kRow0Y = 0x1db8b4, kRow0Z = 0x1db8c0, kRow0W = 0x1db8cc, kRow0Printed = 0x1db8e4, kRow1X = 0x1db8ec, kRow1Y = 0x1db8f8, kRow1Z = 0x1db904, kRow1W = 0x1db910, kRow1Printed = 0x1db928, kRow2X = 0x1db930, kRow2Y = 0x1db93c, kRow2Z = 0x1db948, kRow2W = 0x1db954, kRow2Printed = 0x1db96c, kRow3X = 0x1db97c, kRow3Y = 0x1db988, kRow3Z = 0x1db994, kRow3W = 0x1db9a0
     };
+    const RegVar rowFormat{call, s3}; // s3, role 1
     const RegVar wAsDouble{call, v0}; // v0, role 4,9,14
     const RegVar dumpedMatrix{call, s0}; // s0
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -4373,7 +4380,7 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
         // type: matrix4 Matrix4
         matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(static_cast<uint32_t>(matrix4))->m00);
         dumpedMatrix.setFull(matrix4);
-        call.leave(s3, 0x4f2d30u);
+        rowFormat = 0x4f2d30u;
     }
     if (call.callGuest(8, kFptodp, kRow0X)) return;
 row0X:
@@ -4389,7 +4396,7 @@ row0Z:
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow0W)) return;
 row0W:
-    if (call.callGuest(8, kPrintf, kRow0Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, wAsDouble.full())})) return;
+    if (call.callGuest(8, kPrintf, kRow0Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, rowFormat.full()), argIn64(t0, wAsDouble.full())})) return;
 row0Printed:
     matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m10);
     if (call.callGuest(8, kFptodp, kRow1X)) return;
@@ -4406,7 +4413,7 @@ row1Z:
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow1W)) return;
 row1W:
-    if (call.callGuest(8, kPrintf, kRow1Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, wAsDouble.full())})) return;
+    if (call.callGuest(8, kPrintf, kRow1Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, rowFormat.full()), argIn64(t0, wAsDouble.full())})) return;
 row1Printed:
     matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m20);
     if (call.callGuest(8, kFptodp, kRow2X)) return;
@@ -4423,7 +4430,7 @@ row2Z:
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow2W)) return;
 row2W:
-    if (call.callGuest(8, kPrintf, kRow2Printed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(t0, wAsDouble.full())})) return;
+    if (call.callGuest(8, kPrintf, kRow2Printed, {argIn64(a0, rowFormat.full()), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(t0, wAsDouble.full())})) return;
 row2Printed:
     {
         matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m30);

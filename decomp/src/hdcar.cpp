@@ -11228,6 +11228,7 @@ TMB_ROUTINE(0x1cc7a0, "hdTerrain__Fv", calls, none)
     uint32_t startPtPage = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
+    uint32_t &endPointHeight = f[20]; // f20, role 2
     uint32_t &resultHeight = f[0]; // f0, role 13,40,51
     uint32_t &endHeight = f[0]; // f0, role 36
     uint32_t &testHeight = f[1]; // f1, role 11,37,41,46
@@ -11669,7 +11670,7 @@ afterStartHeight:
     startHeight = f[0];
     if (call.callGuest(8, kTerrainGetQuickHAT, kAfterEndHeight, {argIn64(a0, edgeEndPoint.full())})) return;
 afterEndHeight:
-    f[20] = endHeight;
+    endPointHeight = endHeight;
     call.leave(at, 0xc1200000); // -10.0f
     f[0] = 0xc1200000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(startHeight, 0xc1200000u));
@@ -11678,7 +11679,7 @@ afterEndHeight:
         pointIndex = pointIndex + 1;
         goto edgeNext;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(endPointHeight, f[0]));
     if (bozo::fcond(ctx))
     {
         pointIndex = pointIndex + 1;
@@ -11747,7 +11748,7 @@ edgeFlags:
     sdata->hdEndPtOut = 0;
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0u));
+        bozo::fcompare(ctx, bozo::ps2f::lt(endPointHeight, 0u));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto startOver;
@@ -11758,7 +11759,7 @@ startOver:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], startHeight));
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(endPointHeight, f[0]));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -11772,7 +11773,7 @@ endOver:
     bozo::fcompare(ctx, bozo::ps2f::lt(startHeight, f[0]));
     if (bozo::fcond(ctx))
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], endPointHeight));
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto byFlags;

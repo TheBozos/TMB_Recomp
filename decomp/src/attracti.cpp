@@ -866,6 +866,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     {
         kAttractiCountStartPoints = 0x109ff0, kAttractiCheckGroups = 0x10a130, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109c34, kAfterRead = 0x109c44, kAfterReport = 0x109c54, kAfterCopyPoints = 0x109c64, kAfterCopyStarts = 0x109ca0, kAfterAttractiCountStartPoints1 = 0x109cd4, kAfterAttractiCountStartPoints2 = 0x109d90, kAfterCopyGroups = 0x109da4, kAfterCopyGroupIndex = 0x109ddc, kAfterCopyGroupData = 0x109e18, kAfterAttractiCheckGroups = 0x109e20, kClearPoint = 0x109c70, kClearStart = 0x109cb0, kShiftStart = 0x109d30, kCompareStart = 0x109d08, kNextStart = 0x109cf0, kClearGroup = 0x109db0, kResetIndex = 0x109de8
     };
+    const RegVar groupIndexTable{call, s4}; // s4, role 1
     const RegVar startEntryAt{call, v0}; // v0, role 7
     const RegVar moveOffset{call, v0}; // v0, role 11
     const RegVar pairInTable{call, v0}; // v0, role 17
@@ -960,7 +961,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
         pointsTable = pointsBase;
-        call.leave(s4, groupIndex);
+        groupIndexTable = groupIndex;
         groupDataAt = groupData;
     }
     if (wide(levelBelow22) != 0)
@@ -1146,10 +1147,10 @@ clearGroup:
             break;
         if (call.checkpoint(32, kClearGroup)) return;
     }
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex, {argIn64(a1, groupIndexSource.full()), argIn64(a0, call.reg64(s4)), argIn(a2, 0xc0)})) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex, {argIn64(a1, groupIndexSource.full()), argIn64(a0, groupIndexTable.full()), argIn(a2, 0xc0)})) return;
 afterCopyGroupIndex:
     call.leave(v1, 0xffffffff);
-    indexCursor.setFull(call.reg64(s4));
+    indexCursor.setFull(groupIndexTable.full());
     pairIndex = 0;
     while (true)
     {

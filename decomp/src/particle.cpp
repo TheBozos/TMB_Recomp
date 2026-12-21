@@ -7422,14 +7422,14 @@ rainPlaced:
             const uint32_t sum8 = bozo::fadd(ctx, product8, f8Value);
             const uint32_t f1Value3 = cellIndexZLess;
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f1Value3);
-            as<Fx>(rainPos - 0xa0)->packet[10].x = sum8;
+            element<&Fx::packet>(rainPos).x = sum8;
             const uint32_t product5 = bozo::fmul(ctx, asFloat3, 0x42a00000u);
             const uint32_t modRainPos4 = element<&GameData::modRainPos>(rainPosTable + 0x4);
             const uint32_t sum9 = bozo::fadd(ctx, product9, modRainPos4);
-            as<Fx>(rainPos - 0xa0)->packet[10].y = sum9;
+            element<&Fx::packet>(rainPos).y = sum9;
             const uint32_t modRainPos5 = element<&GameData::modRainPos>(rainPosTable + 0x8);
             const uint32_t sum10 = bozo::fadd(ctx, product5, modRainPos5);
-            as<Fx>(rainPos - 0xa0)->packet[10].z = sum10;
+            element<&Fx::packet>(rainPos).z = sum10;
             f[0] = modRainPos5;
             f[1] = sum10;
             f[2] = sum9;
@@ -7473,17 +7473,17 @@ thresholds:
             const uint32_t rainPointX3 = as<ParticleUpdateRainViewportFrame>(call.sp())->rainPointX;
             const uint32_t difference6 = bozo::fsub(ctx, rainPointX3, x);
             const uint32_t difference7 = bozo::fsub(ctx, difference6, 0x42200000u);
-            as<Fx>(rainThresholds - 0xb0)->packet[11].x = difference7;
+            element<&Fx::packet>(rainThresholds).x = difference7;
             const uint32_t y = as<Fx>(call.reg(a2) - 0xa0)->packet[10].y;
             const uint32_t rainPointY2 = as<ParticleUpdateRainViewportFrame>(call.sp())->rainPointY;
             const uint32_t difference8 = bozo::fsub(ctx, rainPointY2, y);
             const uint32_t difference9 = bozo::fsub(ctx, difference8, 0x42200000u);
-            as<Fx>(rainThresholds - 0xb0)->packet[11].y = difference9;
+            element<&Fx::packet>(rainThresholds).y = difference9;
             const uint32_t z = as<Fx>(call.reg(a2) - 0xa0)->packet[10].z;
             const uint32_t rainPointZ2 = as<ParticleUpdateRainViewportFrame>(call.sp())->rainPointZ;
             const uint32_t difference10 = bozo::fsub(ctx, rainPointZ2, z);
             const uint32_t difference11 = bozo::fsub(ctx, difference10, 0x42200000u);
-            as<Fx>(rainThresholds - 0xb0)->packet[11].z = difference11;
+            element<&Fx::packet>(rainThresholds).z = difference11;
             f[0] = difference11;
             f[1] = difference9;
             f[2] = z;
@@ -11658,7 +11658,7 @@ TMB_ROUTINE(0x1e22f0, "electricArcPacketBuild__FP13_ParticleTypebPUi", calls, no
         const uint32_t texIdBase = sym::texId;
         const uint32_t fxQuadword = positions + call.reg(v0);
         as<FxQuadword>(fxQuadword)->x = 0x11000000u;
-        as<Fx>(fxQuadword - 0x40)->packet[4].w = static_cast<uint32_t>(dmaCallTag);
+        element<&Fx::packet>(fxQuadword).w = static_cast<uint32_t>(dmaCallTag);
         const uint64_t w = call.reg64(a1);
         as<FxQuadword>(fxQuadword)->y = 0;
         as<FxQuadword>(fxQuadword)->z = 0;
@@ -11751,10 +11751,10 @@ colorsDone:
         fx4 = packetCursor + 4;
         const uint32_t count3 = as<Fx>(particleType)->count;
         const uint32_t colorCount4 = as<Fx>(particleType)->colorCount;
-        as<Fx>(fx4 - 0x10)->packet[1].y = 0x503e4000u;
+        element<&Fx::packet>(fx4).y = 0x503e4000u;
         as<Fx>(fx4 - 0x2e70)->count = colorCount4;
         as<Fx>(fx4 - 0x14)->packet[1].w = 0x42412u;
-        as<Fx>(fx4 - 0x10)->packet[1].w = count3;
+        element<&Fx::packet>(fx4).w = count3;
         const uint32_t colorCount5 = as<Fx>(particleType)->colorCount;
         colorCount5Minus1 = colorCount5 - 0x1;
         const uint32_t countMinus1Half = colorCount5Minus1 >> 1;
@@ -11897,10 +11897,10 @@ end:
     {
         const uint32_t packetBytes = packetCursor - packetStart;
         const uint32_t packetQwords = static_cast<uint32_t>(static_cast<int32_t>(packetBytes) >> 4);
-        as<Fx>(packetCursor - 0x120)->packet[18].y = 0;
+        element<&Fx::packet>(packetCursor).y = 0;
         const uint64_t dmaRetTag = wide(packetQwords) | 0x60000000ull;
         as<Fx>(packetCursor - 0x124)->packet[18].w = 0;
-        as<Fx>(packetCursor - 0x120)->packet[18].w = 0;
+        element<&Fx::packet>(packetCursor).w = 0;
         const uint64_t savedS0 = as<ElectricArcPacketBuildFrame>(call.sp())->savedS0;
         as<Fx>(packetStart)->packet[0].x = static_cast<uint32_t>(dmaRetTag);
         call.leave64(v0, dmaRetTag);
@@ -12078,13 +12078,13 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
             const uint32_t tex0Entry = call.reg(a2) + tex0OffsetCopy;
             const uint32_t texIdOffset = textureInfo << 1;
             as<Fx>(rainEffect)->texList = packetCursor;
-            as<Fx>(packetCursor - 0x20)->packet[2].x = tEX0;
+            element<&Fx::packet>(packetCursor).x = tEX0;
             const uint32_t texIdAt = texIdOffset + texIdBase;
             const uint32_t texId = element<&GameBss::texId>(texIdAt);
             const uint32_t tEX02 = element<&GameBss::TEX0>(tex0Entry + 0x4);
-            as<Fx>(packetCursor - 0x20)->packet[2].z = 6u;
-            as<Fx>(packetCursor - 0x20)->packet[2].y = tEX02;
-            as<Fx>(packetCursor - 0x20)->packet[2].w = 0;
+            element<&Fx::packet>(packetCursor).z = 6u;
+            element<&Fx::packet>(packetCursor).y = tEX02;
+            element<&Fx::packet>(packetCursor).w = 0;
             as<Fx>(rainEffect)->frameTexIds[0] = texId;
             const uint32_t alpha = as<Fx>(rainEffect)->alpha;
             as<Fx>(packetCursor - 0x20)->packet[3].z = 0x42u;
@@ -12110,8 +12110,8 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
             const uint32_t rainThresholds = rainPos + 0x10;
             sdata->rainThresholds = rainThresholds;
             fx5 = rainThresholds + 0x10;
-            as<Fx>(fx5 - 0xc0)->packet[12].x = cminus0_03;
-            as<Fx>(fx5 - 0xc0)->packet[12].y = cminus0_02;
+            element<&Fx::packet>(fx5).x = cminus0_03;
+            element<&Fx::packet>(fx5).y = cminus0_02;
             sdata->rainVel = fx5;
             call.leave(v0, alpha);
             call.leave(v1, texId);
@@ -12130,18 +12130,18 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
         {
             cminus1_3 = 0xbfa66666u; // -1.3f
             f[0] = cminus1_3;
-            as<Fx>(fx5 - 0xc0)->packet[12].z = cminus1_3;
+            element<&Fx::packet>(fx5).z = cminus1_3;
         }
         else
         {
         snowFall:
             cminus0_12 = 0xbdf5c28fu; // -0.12f
             f[0] = cminus0_12;
-            as<Fx>(packetCursor - 0xc0)->packet[12].z = cminus0_12;
+            element<&Fx::packet>(packetCursor).z = cminus0_12;
         }
     fallSet:
         {
-            as<Fx>(packetCursor - 0xc0)->packet[12].w = 0;
+            element<&Fx::packet>(packetCursor).w = 0;
             c0_11 = 0x3de147aeu; // 0.11f
             f[3] = c0_11;
             const uint32_t fx6 = packetCursor + 0x10;
@@ -12150,10 +12150,10 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
             c0_543211 = 0x3f0b0fe0u; // 0.543211f
             f[1] = c0_543211;
             f[2] = 0x42a00000u;
-            as<Fx>(fx6 - 0xd0)->packet[13].x = c0_11;
-            as<Fx>(fx6 - 0xd0)->packet[13].y = c0_21;
-            as<Fx>(fx6 - 0xd0)->packet[13].z = c0_543211;
-            as<Fx>(fx6 - 0xd0)->packet[13].w = 0x42a00000u;
+            element<&Fx::packet>(fx6).x = c0_11;
+            element<&Fx::packet>(fx6).y = c0_21;
+            element<&Fx::packet>(fx6).z = c0_543211;
+            element<&Fx::packet>(fx6).w = 0x42a00000u;
             const uint32_t rainCsMat = fx6 + 0x10;
             sdata->rainCsMat = rainCsMat;
             fx9 = rainCsMat + 0x40;
@@ -12166,10 +12166,10 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
         if (wantRain.full() != 0)
         {
             {
-                as<Fx>(fx9 - 0x120)->packet[18].z = 0x51512u;
-                as<Fx>(fx9 - 0x120)->packet[18].y = 0x502cc000u;
-                as<Fx>(fx9 - 0x120)->packet[18].w = 0x64u;
-                as<Fx>(fx9 - 0x120)->packet[18].x = 0x64u;
+                element<&Fx::packet>(fx9).z = 0x51512u;
+                element<&Fx::packet>(fx9).y = 0x502cc000u;
+                element<&Fx::packet>(fx9).w = 0x64u;
+                element<&Fx::packet>(fx9).x = 0x64u;
                 call.leave64(v0, 0x51512ull);
                 call.leave64(v1, 0x502cc000ull);
                 call.leave(a0, 0x64);
@@ -12179,10 +12179,10 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
         {
         snowTag:
             {
-                as<Fx>(packetCursor - 0x120)->packet[18].x = 0x3eu;
-                as<Fx>(packetCursor - 0x120)->packet[18].y = 0x802dc000u;
-                as<Fx>(packetCursor - 0x120)->packet[18].z = 0x51252512u;
-                as<Fx>(packetCursor - 0x120)->packet[18].w = 0x64u;
+                element<&Fx::packet>(packetCursor).x = 0x3eu;
+                element<&Fx::packet>(packetCursor).y = 0x802dc000u;
+                element<&Fx::packet>(packetCursor).z = 0x51252512u;
+                element<&Fx::packet>(packetCursor).w = 0x64u;
                 call.leave64(v1, 0x51252512ull);
                 call.leave(a0, 0x3e);
                 call.leave(a1, 0x64);
@@ -12197,12 +12197,12 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
             f[2] = c1_76543;
             f[0] = 0x3f800000u;
             f[1] = 0x43f00000u;
-            as<Fx>(fx7 - 0x130)->packet[19].x = c1_87654;
-            as<Fx>(fx7 - 0x130)->packet[19].y = c1_76543;
-            as<Fx>(fx7 - 0x130)->packet[19].z = 0x3f800000u;
-            as<Fx>(fx7 - 0x130)->packet[19].w = 0x43f00000u;
+            element<&Fx::packet>(fx7).x = c1_87654;
+            element<&Fx::packet>(fx7).y = c1_76543;
+            element<&Fx::packet>(fx7).z = 0x3f800000u;
+            element<&Fx::packet>(fx7).w = 0x43f00000u;
             const uint32_t fx8 = fx7 + 0x10;
-            as<Fx>(fx8 - 0x140)->packet[20].x = 0x13000000u;
+            element<&Fx::packet>(fx8).x = 0x13000000u;
             call.leave(at, 0x43f00000);
             call.leave(v0, 0x13000000);
             packetCursor = fx8;
@@ -12224,22 +12224,22 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
         {
             const uint32_t mscalProgram = call.reg(v0) >> 3;
             const uint64_t mscalCode = wide(mscalProgram) | 0x14000000ull;
-            as<Fx>(packetCursor - 0x140)->packet[20].y = static_cast<uint32_t>(mscalCode);
-            as<Fx>(packetCursor - 0x140)->packet[20].z = 0x11000000u;
-            as<Fx>(packetCursor - 0x140)->packet[20].w = 0x50000002u;
+            element<&Fx::packet>(packetCursor).y = static_cast<uint32_t>(mscalCode);
+            element<&Fx::packet>(packetCursor).z = 0x11000000u;
+            element<&Fx::packet>(packetCursor).w = 0x50000002u;
             const uint32_t fx3 = packetCursor + 0x10;
-            as<Fx>(fx3 - 0x150)->packet[21].x = 0x8001u;
-            as<Fx>(fx3 - 0x150)->packet[21].y = 0x10000000u;
-            as<Fx>(fx3 - 0x150)->packet[21].z = 0xeu;
-            as<Fx>(fx3 - 0x150)->packet[21].w = 0;
+            element<&Fx::packet>(fx3).x = 0x8001u;
+            element<&Fx::packet>(fx3).y = 0x10000000u;
+            element<&Fx::packet>(fx3).z = 0xeu;
+            element<&Fx::packet>(fx3).w = 0;
             const uint32_t fx4 = fx3 + 0x10;
             const uint32_t packetBytes = fx4 - effect;
-            as<Fx>(fx4 - 0x160)->packet[22].z = 8u;
+            element<&Fx::packet>(fx4).z = 8u;
             const uint32_t packetQwords = static_cast<uint32_t>(static_cast<int32_t>(packetBytes) >> 4);
-            as<Fx>(fx4 - 0x160)->packet[22].x = 0;
+            element<&Fx::packet>(fx4).x = 0;
             const uint64_t dmaRetTag = wide(packetQwords) | 0x60000000ull;
-            as<Fx>(fx4 - 0x160)->packet[22].y = 0;
-            as<Fx>(fx4 - 0x160)->packet[22].w = 0;
+            element<&Fx::packet>(fx4).y = 0;
+            element<&Fx::packet>(fx4).w = 0;
             as<Fx>(effect)->packet[0].x = static_cast<uint32_t>(dmaRetTag);
             call.leave64(v0, dmaRetTag);
             call.leave(v1, 0x10000000);
@@ -13823,9 +13823,9 @@ TMB_ROUTINE(0x1e09b8, "linePacketInit__FP13_ParticleType", calls, none)
         as<Fx>(static_cast<uint32_t>(fx))->packet[0].w = 0x50000002u;
         const uint32_t fx2 = static_cast<uint32_t>(fx) + 0x10;
         as<Fx>(static_cast<uint32_t>(fx))->packet[1].x = 0x8001u;
-        as<Fx>(fx2 - 0x10)->packet[1].z = 0xeu;
-        as<Fx>(fx2 - 0x10)->packet[1].y = 0x10000000u;
-        as<Fx>(fx2 - 0x10)->packet[1].w = 0;
+        element<&Fx::packet>(fx2).z = 0xeu;
+        element<&Fx::packet>(fx2).y = 0x10000000u;
+        element<&Fx::packet>(fx2).w = 0;
         call.leave(v0, fx2);
         call.leave(v1, 0x42);
         call.leave(a0, 0x6c000000);
@@ -14548,7 +14548,7 @@ end:
     call.leave(v1, 0x60000000);
     call.leave(v0, packetCursor - packetStart);
     call.write<uint32_t>(packetCursor + 8, 0);
-    as<Fx>(packetCursor - 0x10c0)->packet[268].w = 0;
+    element<&Fx::packet>(packetCursor).w = 0;
     {
         const uint32_t packetQwords = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4);
         const uint64_t dmaRetTag = wide(packetQwords) | 0x60000000ull;
@@ -14706,34 +14706,34 @@ TMB_ROUTINE(0x1e19d8, "kitePacketInit__FP13_ParticleType", calls, none)
     }
     packetCursor = packetCursor + capacityBytes;
     call.leave(t3, 0x35310000);
-    as<Fx>(packetCursor - 0x1010)->packet[257].w = static_cast<uint32_t>(directCode);
+    element<&Fx::packet>(packetCursor).w = static_cast<uint32_t>(directCode);
     call.leave(v1, 0xe);
-    as<Fx>(packetCursor - 0x1010)->packet[257].x = 0x11000000u;
+    element<&Fx::packet>(packetCursor).x = 0x11000000u;
     call.leave64(t4, 0x5350000ull | 0x3535ull);
-    as<Fx>(packetCursor - 0x1010)->packet[257].y = 0;
+    element<&Fx::packet>(packetCursor).y = 0;
     call.leave64(t3, 0x35310000ull | 0x5310ull);
-    as<Fx>(packetCursor - 0x1010)->packet[257].z = 0;
+    element<&Fx::packet>(packetCursor).z = 0;
     call.leave(s1, 0xf0000000);
     packetCursor = packetCursor + 0x10;
     call.leave(t2, 0x82);
-    as<Fx>(packetCursor - 0x1020)->packet[258].x = 0x8003u;
+    element<&Fx::packet>(packetCursor).x = 0x8003u;
     call.leave(t7, 0x80);
-    as<Fx>(packetCursor - 0x1020)->packet[258].z = 0xeu;
+    element<&Fx::packet>(packetCursor).z = 0xeu;
     call.leave(t5, 0x90);
-    as<Fx>(packetCursor - 0x1020)->packet[258].y = 0x10000000u;
+    element<&Fx::packet>(packetCursor).y = 0x10000000u;
     call.move(a1, a0);
-    as<Fx>(packetCursor - 0x1020)->packet[258].w = 0;
+    element<&Fx::packet>(packetCursor).w = 0;
     call.leave(a2, 0);
     packetCursor = packetCursor + 0x10;
     call.leave(at, 0xbfc00000); // -1.5f
     f[3] = 0xbfc00000u;
-    as<Fx>(packetCursor - 0x1030)->packet[259].z = 6u;
+    element<&Fx::packet>(packetCursor).z = 6u;
     call.leave(v1, packetCursor + 0x34);
-    as<Fx>(packetCursor - 0x1030)->packet[259].x = 0;
+    element<&Fx::packet>(packetCursor).x = 0;
     call.leave(t6, 0x15d);
-    as<Fx>(packetCursor - 0x1030)->packet[259].y = 0;
+    element<&Fx::packet>(packetCursor).y = 0;
     call.leave(a3, 1);
-    as<Fx>(packetCursor - 0x1030)->packet[259].w = 0;
+    element<&Fx::packet>(packetCursor).w = 0;
     call.leave64(t1, ctx->lo);
     as<Fx>(packetCursor - 0x1030)->packet[260].z = 8u;
     as<Fx>(packetCursor - 0x1030)->packet[260].w = 0;
@@ -14811,7 +14811,7 @@ matrixAdded:
     packetCursor = packetCursor + 4;
     if (matrixWordsAdded.full() == 0)
     {
-        as<Fx>(packetCursor - 0x10d0)->packet[269].x = 0;
+        element<&Fx::packet>(packetCursor).x = 0;
         packetCursor = packetCursor + 4;
         as<Fx>(packetCursor - 0x10d4)->packet[269].y = 0;
         packetCursor = packetCursor + 4;
@@ -14828,16 +14828,16 @@ tail:
     as<Fx>(packetCursor - 0x10dc)->packet[269].w = static_cast<uint32_t>(tailDirectCode);
     packetCursor = packetCursor + 4;
     call.leave(v0, 0xe);
-    as<Fx>(packetCursor - 0x10e0)->packet[270].y = call.reg(s7);
-    as<Fx>(packetCursor - 0x10e0)->packet[270].z = 0xeu;
-    as<Fx>(packetCursor - 0x10e0)->packet[270].x = 0x8001u;
-    as<Fx>(packetCursor - 0x10e0)->packet[270].w = 0;
+    element<&Fx::packet>(packetCursor).y = call.reg(s7);
+    element<&Fx::packet>(packetCursor).z = 0xeu;
+    element<&Fx::packet>(packetCursor).x = 0x8001u;
+    element<&Fx::packet>(packetCursor).w = 0;
     packetCursor = packetCursor + 0x10;
     call.leave64(ra, as<KitePacketInitFrame>(call.sp())->savedRa);
-    as<Fx>(packetCursor - 0x10f0)->packet[271].z = call.reg(fp);
-    as<Fx>(packetCursor - 0x10f0)->packet[271].x = 0;
-    as<Fx>(packetCursor - 0x10f0)->packet[271].y = 0;
-    as<Fx>(packetCursor - 0x10f0)->packet[271].w = 0;
+    element<&Fx::packet>(packetCursor).z = call.reg(fp);
+    element<&Fx::packet>(packetCursor).x = 0;
+    element<&Fx::packet>(packetCursor).y = 0;
+    element<&Fx::packet>(packetCursor).w = 0;
     packetCursor = packetCursor + 0xc;
     call.leave64(fp, as<KitePacketInitFrame>(call.sp())->savedFp);
     call.leave(v0, packetCursor - packetHeader);
@@ -15004,22 +15004,22 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     }
     packetCursor = packetCursor + capacityBytes;
     call.leave(t3, 6);
-    as<Fx>(packetCursor - 0x1010)->packet[257].x = 0x11000000u;
+    element<&Fx::packet>(packetCursor).x = 0x11000000u;
     call.leave(v0, particleType + 0x190c);
-    as<Fx>(packetCursor - 0x1010)->packet[257].w = static_cast<uint32_t>(directCode);
+    element<&Fx::packet>(packetCursor).w = static_cast<uint32_t>(directCode);
     call.leave64(v0, call.reg64(v0) & alignMask.full());
-    as<Fx>(packetCursor - 0x1010)->packet[257].y = 0;
+    element<&Fx::packet>(packetCursor).y = 0;
     call.leave(a1, 0x680000);
-    as<Fx>(packetCursor - 0x1010)->packet[257].z = 0;
+    element<&Fx::packet>(packetCursor).z = 0;
     tex0Table = 0x680000u + 0x79c0; // TEX0
     packetCursor = packetCursor + 0x10;
     as<Fx>(particleType)->velocities = call.reg(v0);
-    as<Fx>(packetCursor - 0x1020)->packet[258].x = 0x8002u;
+    element<&Fx::packet>(packetCursor).x = 0x8002u;
     call.leave(a3, 4);
-    as<Fx>(packetCursor - 0x1020)->packet[258].y = 0x10000000u;
+    element<&Fx::packet>(packetCursor).y = 0x10000000u;
     call.leave(t0, 0x42);
-    as<Fx>(packetCursor - 0x1020)->packet[258].w = 0;
-    as<Fx>(packetCursor - 0x1020)->packet[258].z = 0xeu;
+    element<&Fx::packet>(packetCursor).w = 0;
+    element<&Fx::packet>(packetCursor).z = 0xeu;
     packetCursor = packetCursor + 0x10;
     texture = as<Fx>(particleType)->texture;
     call.leave(v1, texture);
@@ -15048,18 +15048,18 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
         call.leave(a0, tex0OffsetCopy);
         call.leave(a1, tex0Entry);
     }
-    as<Fx>(packetCursor - 0x1030)->packet[259].x = tEX0;
+    element<&Fx::packet>(packetCursor).x = tEX0;
     call.leave(v0, element<&GameBss::TEX0>(tex0Entry + 0x4));
-    as<Fx>(packetCursor - 0x1030)->packet[259].z = 6u;
-    as<Fx>(packetCursor - 0x1030)->packet[259].w = 0;
-    as<Fx>(packetCursor - 0x1030)->packet[259].y = call.reg(v0);
+    element<&Fx::packet>(packetCursor).z = 6u;
+    element<&Fx::packet>(packetCursor).w = 0;
+    element<&Fx::packet>(packetCursor).y = call.reg(v0);
     packetCursor = packetCursor + 0x10;
     alpha = as<Fx>(particleType)->alpha;
     call.leave(v0, alpha);
     call.write<uint32_t>(packetCursor, alpha);
-    as<Fx>(packetCursor - 0x1040)->packet[260].y = 0;
-    as<Fx>(packetCursor - 0x1040)->packet[260].z = 0x42u;
-    as<Fx>(packetCursor - 0x1040)->packet[260].w = 4u;
+    element<&Fx::packet>(packetCursor).y = 0;
+    element<&Fx::packet>(packetCursor).z = 0x42u;
+    element<&Fx::packet>(packetCursor).w = 4u;
     colorCount = as<Fx>(particleType)->colorCount;
     call.leave(v1, colorCount);
     atMostOneColor = wide(colorCount) < 0x2ull;
@@ -15120,7 +15120,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
             call.leave64(a0, colorUnpackBase);
             call.leave(a3, colorSequenceMap2);
         }
-        as<Fx>(packetCursor - 0x1050)->packet[261].x = static_cast<uint32_t>(colorUnpackCode);
+        element<&Fx::packet>(packetCursor).x = static_cast<uint32_t>(colorUnpackCode);
         packetCursor = packetCursor + 4;
         colorSequence = as<Fx>(particleType)->colorSequence;
         call.leave(a1, colorSequence);
@@ -15579,7 +15579,7 @@ unpack:
     call.move(cursor, a1);
     call.leave64(v0, constUnpackNum | constUnpackBase);
     call.leave(a0, call.reg(a3) - 0x8);
-    as<Fx>(packetCursor - 0xe0)->packet[14].x = call.reg(v0);
+    element<&Fx::packet>(packetCursor).x = call.reg(v0);
     call.leave(v1, call.reg(a2) - 0x8);
     call.leave(a0, call.reg(a0) << 16);
     packetCursor = packetCursor + 4;
@@ -15597,7 +15597,7 @@ unpack:
     call.move(a1, type);
     packetCursor = packetCursor + 4;
     call.leave(a2, 7);
-    as<Fx>(packetCursor - 0xf0)->packet[15].x = call.reg(a0);
+    element<&Fx::packet>(packetCursor).x = call.reg(a0);
     call.leave(a3, 1);
     packetCursor = packetCursor + 4;
     as<Fx>(packetCursor - 0xf4)->packet[15].y = call.reg(a0);
@@ -15606,7 +15606,7 @@ unpack:
     packetCursor = packetCursor + 4;
     as<Fx>(packetCursor - 0xfc)->packet[15].w = call.reg(t0);
     packetCursor = packetCursor + 4;
-    as<Fx>(packetCursor - 0x100)->packet[16].x = call.reg(t1);
+    element<&Fx::packet>(packetCursor).x = call.reg(t1);
     packetCursor = packetCursor + 4;
     call.move(a0, cursor);
     if (call.callGuest(8, kLoadMatrixIfNecessary, kMatrixAdded)) return;
@@ -16245,47 +16245,47 @@ packet:
     call.leave(t0, 0x10000000);
     packetCursor = packetCursor + 0x10;
     call.leave(t3, 0x48);
-    as<Fx>(packetCursor - 0x10)->packet[1].x = 2u;
+    element<&Fx::packet>(packetCursor).x = 2u;
     call.leave(t4, 0x42);
-    as<Fx>(packetCursor - 0x10)->packet[1].y = 0x10000000u;
+    element<&Fx::packet>(packetCursor).y = 0x10000000u;
     call.leave(t6, 0x3f8);
-    as<Fx>(packetCursor - 0x10)->packet[1].z = 0xeu;
+    element<&Fx::packet>(packetCursor).z = 0xeu;
     call.leave(t5, 0x7f8);
-    as<Fx>(packetCursor - 0x10)->packet[1].w = 0x1f8u;
+    element<&Fx::packet>(packetCursor).w = 0x1f8u;
     call.leave(v0, 6);
     packetCursor = packetCursor + 0x10;
     call.leave(a1, 0x50000);
-    as<Fx>(packetCursor - 0x20)->packet[2].x = 0x48u;
+    element<&Fx::packet>(packetCursor).x = 0x48u;
     call.leave(a0, 0x50ab0000);
-    as<Fx>(packetCursor - 0x20)->packet[2].y = 0;
+    element<&Fx::packet>(packetCursor).y = 0;
     call.leave64(a1, 0x50000ull | 0x3531ull);
-    as<Fx>(packetCursor - 0x20)->packet[2].z = 0x42u;
+    element<&Fx::packet>(packetCursor).z = 0x42u;
     call.leave(t1, 0x8000);
-    as<Fx>(packetCursor - 0x20)->packet[2].w = 0x3f8u;
+    element<&Fx::packet>(packetCursor).w = 0x3f8u;
     call.leave64(a0, 0x50ab0000ull | 0x4000ull);
     packetCursor = packetCursor + 0x10;
     call.leave(v1, 0x6c040000);
-    as<Fx>(packetCursor - 0x30)->packet[3].z = 6u;
+    element<&Fx::packet>(packetCursor).z = 6u;
     call.leave64(v1, 0x6c040000ull | 0x288ull);
-    as<Fx>(packetCursor - 0x30)->packet[3].x = 0;
+    element<&Fx::packet>(packetCursor).x = 0;
     call.move(t7, fp);
-    as<Fx>(packetCursor - 0x30)->packet[3].y = 0;
+    element<&Fx::packet>(packetCursor).y = 0;
     call.move(fp, s6);
-    as<Fx>(packetCursor - 0x30)->packet[3].w = 0x7f8u;
+    element<&Fx::packet>(packetCursor).w = 0x7f8u;
     call.move(s6, s2);
     packetCursor = packetCursor + 0x10;
     call.move(s2, s1);
-    as<Fx>(packetCursor - 0x40)->packet[4].x = 0x8000u;
+    element<&Fx::packet>(packetCursor).x = 0x8000u;
     call.move(s1, t9);
-    as<Fx>(packetCursor - 0x40)->packet[4].y = call.reg(a0);
+    element<&Fx::packet>(packetCursor).y = call.reg(a0);
     call.leave(a2, 0x6c250000);
-    as<Fx>(packetCursor - 0x40)->packet[4].z = call.reg(a1);
+    element<&Fx::packet>(packetCursor).z = call.reg(a1);
     call.leave64(a2, 0x6c250000ull | 0x8ull);
-    as<Fx>(packetCursor - 0x40)->packet[4].w = 0;
+    element<&Fx::packet>(packetCursor).w = 0;
     call.leave(v0, 0x680000);
     packetCursor = packetCursor + 0x10;
     call.leave(s3, 0xffff0000);
-    as<Fx>(packetCursor - 0x50)->packet[5].x = call.reg(v1);
+    element<&Fx::packet>(packetCursor).x = call.reg(v1);
     call.leave(s5, 0x680000u + 0x79c0); // TEX0
     tex0Base = call.reg(s5);
     packetCursor = packetCursor + 4;

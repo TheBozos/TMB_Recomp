@@ -1583,10 +1583,10 @@ afterTodActive1:
             const uint32_t product14 = bozo::fmul(ctx, f[5], inv128);
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[2].x = std::bit_cast<float>(static_cast<uint32_t>(f[6]));
-            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[0].y = std::bit_cast<float>(static_cast<uint32_t>(product12));
+            element<&Vu1Constants::paraLightColors>(lightBlock).y = std::bit_cast<float>(static_cast<uint32_t>(product12));
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].y = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[2].y = std::bit_cast<float>(static_cast<uint32_t>(product11));
-            as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[0].z = std::bit_cast<float>(static_cast<uint32_t>(product13));
+            element<&Vu1Constants::paraLightColors>(lightBlock).z = std::bit_cast<float>(static_cast<uint32_t>(product13));
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].z = std::bit_cast<float>(static_cast<uint32_t>(product14));
              // paraL;
             const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f

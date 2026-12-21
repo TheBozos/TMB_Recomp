@@ -4,6 +4,7 @@
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::element;
 using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::TheGame;
@@ -468,7 +469,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         f[13] = 0x41c80000; // 25
         call.leave(at, 0x42480000);
         f[14] = 0x42480000; // 50
-        as<TimberDebris>(body - 0x10)->body[0].frame = debrisCs;
+        element<&TimberDebris::body>(body).frame = debrisCs;
         if (call.callGuest(8, kInitCylindrical, kShaped))
             return;
         [[fallthrough]];

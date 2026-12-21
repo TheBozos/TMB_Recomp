@@ -13,6 +13,7 @@ from tmb_decomp_locals import REGNO, CXX  # noqa: E402
 
 GENERIC = re.compile(r'^(?:[a-z]\d|at|fp|s8|gp|ra)Value\d*$')
 NAME = re.compile(r'^[a-z][A-Za-z0-9]{2,40}$')
+ANY = False  # --any: oldName may be any local (a misleading name), not only a generic one
 
 
 def process(path, spec, stats):
@@ -36,7 +37,7 @@ def process(path, spec, stats):
         used = set(re.findall(r'(?<![\w.>:])[A-Za-z_]\w*\b', body)) | CXX | set(REGNO)
         final = {}
         for old, base in want.items():
-            if not GENERIC.match(old) or not re.search(r'(?<![\w.>:])%s\b' % re.escape(old), body):
+            if not (ANY or GENERIC.match(old)) or not re.search(r'(?<![\w.>:])%s\b' % re.escape(old), body):
                 stats['missing'] += 1
                 continue
             if not NAME.match(base) or base in CXX:
@@ -64,6 +65,9 @@ def process(path, spec, stats):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
+    if '--any' in args:
+        args.remove('--any')
+        ANY = True
     files = []
     if '--' in args:
         files = args[args.index('--') + 1:]

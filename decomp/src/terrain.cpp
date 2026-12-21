@@ -2286,7 +2286,7 @@ material:
         call.move(v0, s2);
         return finish();
     }
-    as<Vehicle>(hdResult - 0x1190)->hitResults[26].csHit = 0;
+    element<&Vehicle::hitResults>(hdResult).csHit = 0;
     if (bspHit.full() == call.reg64(v0))
     {
         const uint32_t stack = call.sp(), result = hdResult;
@@ -2321,8 +2321,8 @@ material:
     else
     {
         call.leave(v0, 1);
-        as<Vehicle>(hdResult - 0x1190)->hitResults[26].volumeKind = static_cast<uint8_t>(hit);
-        as<Vehicle>(hdResult - 0x1190)->hitResults[26].terrainHit = 1;
+        element<&Vehicle::hitResults>(hdResult).volumeKind = static_cast<uint8_t>(hit);
+        element<&Vehicle::hitResults>(hdResult).terrainHit = 1;
         if (call.callGuest(8, kGetHATflat, kFlat))
             return;
     flat:

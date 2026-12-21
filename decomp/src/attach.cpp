@@ -167,12 +167,12 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
                 as<VehicleAttachInitFrame>(call.sp())->savedF20 = f[20];
                 const uint64_t vehicleArg = call.reg64(a0);
                 const uint32_t wordsEnd = static_cast<uint32_t>(vehicleArg) + 0x2770;
-                const uint32_t vehicle = static_cast<uint32_t>(vehicleArg) + 0x1a90;
+                const uint32_t firstTireAt = static_cast<uint32_t>(vehicleArg) + 0x1a90;
                 zero = 0;
-                as<Vehicle>(vehicle - 0x1a90)->tires[0].node = 0;
+                element<&Vehicle::tires>(firstTireAt).node = 0;
                 const uint64_t vehicleSaved = vehicleArg;
                 self = static_cast<uint32_t>(vehicleSaved);
-                tireRecord = vehicle;
+                tireRecord = firstTireAt;
                 record = tireRecord;
                 tiresLeft = 3;
                 call.leave64(s2, vehicleSaved);
@@ -204,7 +204,7 @@ set:
     tiresLeft = tiresLeft - 1;
     if (static_cast<int64_t>(tiresLeft.full()) >= 0)
     {
-        as<Vehicle>(record - 0x1a90)->tires[0].node = 0;
+        element<&Vehicle::tires>(record).node = 0;
         if (call.checkpoint(32, kTire))
             return;
         goto tire;
@@ -215,7 +215,7 @@ set:
 clear:
     for (;;)
     {
-        as<Vehicle>(wordCursor - 0x27f8)->weaponNode[34] = 0;
+        element<&Vehicle::weaponNode>(wordCursor) = 0;
         wordsLeft = wordsLeft - 1;
         call.leave(v0, wordCursor - 4);
         if (static_cast<int64_t>(wordsLeft.full()) < 0)

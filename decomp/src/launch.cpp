@@ -9774,7 +9774,7 @@ checkAmmo:
         as<LauncherUpdateLauncherFrame>(call.sp())->ammoTable = ammoTable4;
         const uint32_t weaponOffset = weapon << 2;
         const uint32_t launcher4 = ammoTable4 + weaponOffset;
-        weaponAmmo2 = as<Launcher>(launcher4 - 0x188)->weaponAmmo[1];
+        weaponAmmo2 = element<&Launcher::weaponAmmo>(launcher4);
         const uint32_t soundStampsAt = self + 0x6e0;
         call.leave(v0, launcher4);
         call.leave(v1, weaponAmmo2);
@@ -10480,7 +10480,7 @@ fireTimerAdd:
         const uint32_t weapon4 = as<Launcher>(self)->weapon;
         const uint32_t ammoOffset = weapon4 << 2;
         const uint32_t launcher = launchDelays + ammoOffset;
-        const uint32_t weaponAmmo5 = as<Launcher>(launcher - 0x18c)->weaponAmmo[2];
+        const uint32_t weaponAmmo5 = element<&Launcher::weaponAmmo>(launcher);
         ammoBelowNeeded = static_cast<int64_t>(wide(weaponAmmo5)) < static_cast<int64_t>(call.reg64(a0));
         call.leave(v0, 5);
         call.leave(v1, ammoBelowNeeded);
@@ -10622,7 +10622,7 @@ zoomiesDone:
         {
             const uint32_t ammoTable3 = as<LauncherUpdateLauncherFrame>(call.sp())->ammoTable;
             const uint32_t launcher2 = ammoTable3 + delayOffset;
-            weaponAmmo6 = as<Launcher>(launcher2 - 0x18c)->weaponAmmo[2];
+            weaponAmmo6 = element<&Launcher::weaponAmmo>(launcher2);
             call.leave(v0, launcher2);
             call.leave(v1, weaponAmmo6);
         }
@@ -11577,7 +11577,7 @@ backPicked:
         {
             const uint32_t backAmmoTable = self + 0x184;
             const uint32_t launcher4 = backAmmoTable + backAmmoOffset;
-            weaponAmmo = as<Launcher>(launcher4 - 0x188)->weaponAmmo[1];
+            weaponAmmo = element<&Launcher::weaponAmmo>(launcher4);
             call.leave(v0, launcher4);
             call.leave(v1, weaponAmmo);
             call.leave(a0, backAmmoTable);
@@ -11607,7 +11607,7 @@ backPicked:
                 goto backSameIndex;
             {
                 const uint32_t launcher5 = call.reg(a1) + call.reg(v0);
-                weaponAmmo2 = as<Launcher>(launcher5 - 0x190)->weaponAmmo[3];
+                weaponAmmo2 = element<&Launcher::weaponAmmo>(launcher5);
                 const uint32_t newWeaponMinus1 = newWeapon - 0x1;
                 call.leave(v0, newWeaponMinus1);
                 call.leave(v1, weaponAmmo2);
@@ -11626,7 +11626,7 @@ backSameIndex:
 backLoadCount:
     {
         const uint32_t launcher6 = call.reg(a0) + call.reg(v0);
-        weaponAmmo3 = as<Launcher>(launcher6 - 0x190)->weaponAmmo[3];
+        weaponAmmo3 = element<&Launcher::weaponAmmo>(launcher6);
         call.leave(v0, launcher6);
         call.leave(v1, weaponAmmo3);
     }
@@ -11987,7 +11987,7 @@ fwdPicked:
         {
             const uint32_t fwdAmmoTable = self + 0x184;
             const uint32_t launcher = fwdAmmoTable + fwdAmmoOffset;
-            weaponAmmo5 = as<Launcher>(launcher - 0x18c)->weaponAmmo[2];
+            weaponAmmo5 = element<&Launcher::weaponAmmo>(launcher);
             const uint32_t nextWeapon = weapon5 + 1;
             call.leave(v0, nextWeapon);
             call.leave(v1, weaponAmmo5);
@@ -12018,7 +12018,7 @@ fwdPicked:
                     goto fwdSameIndex;
                 {
                     const uint32_t launcher2 = call.reg(a1) + call.reg(v0);
-                    weaponAmmo6 = as<Launcher>(launcher2 - 0x188)->weaponAmmo[1];
+                    weaponAmmo6 = element<&Launcher::weaponAmmo>(launcher2);
                     const uint32_t nextWeapon2 = newWeapon + 1;
                     call.leave(v0, nextWeapon2);
                     call.leave(v1, weaponAmmo6);
@@ -12044,7 +12044,7 @@ fwdSameIndex:
 fwdLoadCount:
     {
         const uint32_t launcher3 = call.reg(a0) + call.reg(v0);
-        weaponAmmo7 = as<Launcher>(launcher3 - 0x188)->weaponAmmo[1];
+        weaponAmmo7 = element<&Launcher::weaponAmmo>(launcher3);
         call.leave(v0, launcher3);
         call.leave(v1, weaponAmmo7);
     }
@@ -12981,7 +12981,7 @@ kind100Check2:
             const uint32_t nodesAt = self + 0x630;
             const uint32_t nodeOffset5 = mappedSlot << 2;
             const uint32_t launcher2 = nodesAt + nodeOffset5;
-            const uint32_t weaponNode4 = as<Launcher>(launcher2 - 0x638)->weaponNode[2];
+            const uint32_t weaponNode4 = element<&Launcher::weaponNode>(launcher2);
             call.leave(v0, launcher2);
             call.leave(a0, weaponNode4);
             call.leave(a1, 1);
@@ -13019,7 +13019,7 @@ kind100Check3:
         {
             const uint32_t nodeOffset7 = mappedSlot << 2;
             const uint32_t launcher3 = call.reg(s0) + nodeOffset7;
-            const uint32_t weaponNode6 = as<Launcher>(launcher3 - 0x63c)->weaponNode[3];
+            const uint32_t weaponNode6 = element<&Launcher::weaponNode>(launcher3);
             call.leave(v0, launcher3);
             if (call.callGuest(8, kHierSetSwitch, kKind100Shown3, {argIn(a0, weaponNode6), argIn(a1, 1)})) return;
         }
@@ -13139,7 +13139,7 @@ kind100MappedOff:
 kind100Switch:
     {
         const uint32_t launcher4 = call.reg(s0) + call.reg(v0);
-        const uint32_t weaponNode10 = as<Launcher>(launcher4 - 0x64c)->weaponNode[7];
+        const uint32_t weaponNode10 = element<&Launcher::weaponNode>(launcher4);
         call.leave(v0, launcher4);
         if (call.callGuest(8, kHierSetSwitch, kKind100Switched, {argIn(a0, weaponNode10)})) return;
     }

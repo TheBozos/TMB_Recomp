@@ -1535,7 +1535,7 @@ checked:
     if (call.callGuest(8, kLevelSound, kSounded, {argIn64(a2, call.reg64(s0)), argIn(a1, as<Prison>(self)->state), argIn64(a3, call.reg64(s1)), argIn64(t0, call.reg64(v0)), argIn64(a0, levelSound.full())}))
         return;
 sounded:
-    if (call.callGuest(8, kElectrocutionSound, kElectrocutionSounded, {argIn(a1, as<Prison>(electrocutionPedsAtSaved - 0xd4)->electrocutionPeds[0].timer), argIn64(a0, levelSound.full())}))
+    if (call.callGuest(8, kElectrocutionSound, kElectrocutionSounded, {argIn(a1, element<&Prison::electrocutionPeds>(electrocutionPedsAtSaved).timer), argIn64(a0, levelSound.full())}))
         return;
 electrocutionSounded:
     {
@@ -2766,38 +2766,38 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     // type: attractSystem AttractSystem
                     const uint32_t attractPoint = attractSystem + 0x260;
                     // type: attractPoint AttractPoint
-                    as<AttractSystem>(attractPoint - 0x260)->points[0].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
-                    as<AttractSystem>(attractPoint - 0x260)->points[0].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5cu));
+                    element<&AttractSystem::points>(attractPoint).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
+                    element<&AttractSystem::points>(attractPoint).links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5cu));
                     const uint32_t attractPoint2 = attractSystem + 0x280;
                     // type: attractPoint2 AttractPoint
-                    as<AttractSystem>(attractPoint2 - 0x280)->points[1].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                    as<AttractSystem>(attractPoint2 - 0x280)->points[1].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5du));
+                    element<&AttractSystem::points>(attractPoint2).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    element<&AttractSystem::points>(attractPoint2).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5du));
                     const uint32_t attractPoint3 = attractSystem + 0x600;
                     // type: attractPoint3 AttractPoint
-                    as<AttractSystem>(attractPoint3 - 0x600)->points[29].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                    as<AttractSystem>(attractPoint3 - 0x600)->points[29].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1cu));
+                    element<&AttractSystem::points>(attractPoint3).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    element<&AttractSystem::points>(attractPoint3).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1cu));
                     const uint32_t attractPoint4 = attractSystem + 0x620;
                     // type: attractPoint4 AttractPoint
-                    as<AttractSystem>(attractPoint4 - 0x620)->points[30].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                    as<AttractSystem>(attractPoint4 - 0x620)->points[30].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1fu));
+                    element<&AttractSystem::points>(attractPoint4).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    element<&AttractSystem::points>(attractPoint4).links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1fu));
                     const uint32_t attractPoint5 = attractSystem + 0xdc0;
                     // type: attractPoint5 AttractPoint
-                    as<AttractSystem>(attractPoint5 - 0xdc0)->points[91].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
-                    as<AttractSystem>(attractPoint5 - 0xdc0)->points[91].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5au));
+                    element<&AttractSystem::points>(attractPoint5).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
+                    element<&AttractSystem::points>(attractPoint5).links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5au));
                     const uint32_t attractPoint6 = attractSystem + 0xe20;
                     // type: attractPoint6 AttractPoint
-                    as<AttractSystem>(attractPoint6 - 0xe20)->points[94].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
-                    as<AttractSystem>(attractPoint6 - 0xe20)->points[94].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5fu));
+                    element<&AttractSystem::points>(attractPoint6).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
+                    element<&AttractSystem::points>(attractPoint6).links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5fu));
                     const uint32_t game2 = sdata->game;
                     const uint32_t groupsBase = game2 + 0x15ba50u;
                     const uint32_t attractGroup = groupsBase + 0x4650;
                     // type: attractGroup AttractGroup
-                    as<AttractSystem>(attractGroup - 0xae10)->groups[45].tailFlags[2] = 0x31u;
-                    as<AttractSystem>(attractGroup - 0xae10)->groups[45].tailFlags[1] = 0x17u;
+                    element<&AttractSystem::groups>(attractGroup).tailFlags[2] = 0x31u;
+                    element<&AttractSystem::groups>(attractGroup).tailFlags[1] = 0x17u;
                     const uint32_t attractGroup2 = groupsBase + 0x47e0;
                     // type: attractGroup2 AttractGroup
-                    as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[2] = 0x30u;
-                    as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[1] = 0x17u;
+                    element<&AttractSystem::groups>(attractGroup2).tailFlags[2] = 0x30u;
+                    element<&AttractSystem::groups>(attractGroup2).tailFlags[1] = 0x17u;
                     call.leave(v0, groupsBase);
                     call.leave64(v1, 0x15ba50ull);
                     call.leave(a0, 3);
@@ -2823,104 +2823,104 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     // type: attractSystem2 AttractSystem
                     const uint32_t attractPoint7 = attractSystem2 + 0x2a0;
                     // type: attractPoint7 AttractPoint
-                    as<AttractSystem>(attractPoint7 - 0x2a0)->points[2].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                    as<AttractSystem>(attractPoint7 - 0x2a0)->points[2].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x3au));
+                    element<&AttractSystem::points>(attractPoint7).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    element<&AttractSystem::points>(attractPoint7).links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x3au));
                     const uint32_t attractPoint8 = attractSystem2 + 0x2c0;
                     // type: attractPoint8 AttractPoint
-                    as<AttractSystem>(attractPoint8 - 0x2c0)->points[3].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                    as<AttractSystem>(attractPoint8 - 0x2c0)->points[3].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
+                    element<&AttractSystem::points>(attractPoint8).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    element<&AttractSystem::points>(attractPoint8).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
                     const uint32_t attractPoint9 = attractSystem2 + 0x660;
                     // type: attractPoint9 AttractPoint
-                    as<AttractSystem>(attractPoint9 - 0x660)->points[32].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(6u));
-                    as<AttractSystem>(attractPoint9 - 0x660)->points[32].links[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
+                    element<&AttractSystem::points>(attractPoint9).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(6u));
+                    element<&AttractSystem::points>(attractPoint9).links[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
                     const uint32_t attractPoint10 = attractSystem2 + 0x680;
                     // type: attractPoint10 AttractPoint
-                    as<AttractSystem>(attractPoint10 - 0x680)->points[33].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                    as<AttractSystem>(attractPoint10 - 0x680)->points[33].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
+                    element<&AttractSystem::points>(attractPoint10).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    element<&AttractSystem::points>(attractPoint10).links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
                     const uint32_t attractPoint11 = attractSystem2 + 0x6a0;
                     // type: attractPoint11 AttractPoint
-                    as<AttractSystem>(attractPoint11 - 0x6a0)->points[34].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                    as<AttractSystem>(attractPoint11 - 0x6a0)->points[34].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
+                    element<&AttractSystem::points>(attractPoint11).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    element<&AttractSystem::points>(attractPoint11).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
                     const uint32_t attractPoint12 = attractSystem2 + 0xf00;
                     // type: attractPoint12 AttractPoint
-                    as<AttractSystem>(attractPoint12 - 0xf00)->points[101].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                    as<AttractSystem>(attractPoint12 - 0xf00)->points[101].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
-                    as<AttractSystem>(attractPoint12 - 0xf00)->points[101].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
+                    element<&AttractSystem::points>(attractPoint12).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    element<&AttractSystem::points>(attractPoint12).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
+                    element<&AttractSystem::points>(attractPoint12).links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
                     const uint32_t attractPoint13 = attractSystem2 + 0xf80;
                     // type: attractPoint13 AttractPoint
-                    as<AttractSystem>(attractPoint13 - 0xf80)->points[105].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                    as<AttractSystem>(attractPoint13 - 0xf80)->points[105].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
-                    as<AttractSystem>(attractPoint13 - 0xf80)->points[105].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
+                    element<&AttractSystem::points>(attractPoint13).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    element<&AttractSystem::points>(attractPoint13).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
+                    element<&AttractSystem::points>(attractPoint13).links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
                     const uint32_t attractPoint14 = attractSystem2 + 0x1040;
                     // type: attractPoint14 AttractPoint
-                    as<AttractSystem>(attractPoint14 - 0x1040)->points[111].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                    as<AttractSystem>(attractPoint14 - 0x1040)->points[111].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
+                    element<&AttractSystem::points>(attractPoint14).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    element<&AttractSystem::points>(attractPoint14).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
                     const uint32_t attractPoint15 = attractSystem2 + 0x2400;
                     // type: attractPoint15 AttractPoint
-                    as<AttractSystem>(attractPoint15 - 0x2400)->points[269].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                    as<AttractSystem>(attractPoint15 - 0x2400)->points[269].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
+                    element<&AttractSystem::points>(attractPoint15).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    element<&AttractSystem::points>(attractPoint15).links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
                     const uint32_t game3 = sdata->game;
                     const uint32_t groupsBase2 = game3 + 0x15ba50u;
                     const uint32_t attractGroup3 = groupsBase2 + 0x23f0;
                     // type: attractGroup3 AttractGroup
-                    as<AttractSystem>(attractGroup3 - 0x8bb0)->groups[23].tailFlags[2] = 0x1du;
-                    as<AttractSystem>(attractGroup3 - 0x8bb0)->groups[23].tailFlags[1] = 0x1bu;
+                    element<&AttractSystem::groups>(attractGroup3).tailFlags[2] = 0x1du;
+                    element<&AttractSystem::groups>(attractGroup3).tailFlags[1] = 0x1bu;
                     const uint32_t attractGroup4 = groupsBase2 + 0x3840;
                     // type: attractGroup4 AttractGroup
-                    as<AttractSystem>(attractGroup4 - 0xa000)->groups[36].tailFlags[3] = 0x35u;
-                    as<AttractSystem>(attractGroup4 - 0xa000)->groups[36].tailFlags[2] = 0x11u;
+                    element<&AttractSystem::groups>(attractGroup4).tailFlags[3] = 0x35u;
+                    element<&AttractSystem::groups>(attractGroup4).tailFlags[2] = 0x11u;
                     const uint32_t attractGroup5 = groupsBase2 + 0x39d0;
                     // type: attractGroup5 AttractGroup
-                    as<AttractSystem>(attractGroup5 - 0xa190)->groups[37].tailFlags[3] = 0x11u;
-                    as<AttractSystem>(attractGroup5 - 0xa190)->groups[37].tailFlags[2] = 0x1au;
+                    element<&AttractSystem::groups>(attractGroup5).tailFlags[3] = 0x11u;
+                    element<&AttractSystem::groups>(attractGroup5).tailFlags[2] = 0x1au;
                     const uint32_t attractGroup6 = groupsBase2 + 0x3b60;
                     // type: attractGroup6 AttractGroup
-                    as<AttractSystem>(attractGroup6 - 0xa320)->groups[38].tailFlags[3] = 0x11u;
-                    as<AttractSystem>(attractGroup6 - 0xa320)->groups[38].tailFlags[2] = 0x1au;
+                    element<&AttractSystem::groups>(attractGroup6).tailFlags[3] = 0x11u;
+                    element<&AttractSystem::groups>(attractGroup6).tailFlags[2] = 0x1au;
                     const uint32_t attractGroup7 = groupsBase2 + 0x3cf0;
                     // type: attractGroup7 AttractGroup
-                    as<AttractSystem>(attractGroup7 - 0xa4b0)->groups[39].tailFlags[3] = 0x1cu;
-                    as<AttractSystem>(attractGroup7 - 0xa4b0)->groups[39].tailFlags[2] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup7).tailFlags[3] = 0x1cu;
+                    element<&AttractSystem::groups>(attractGroup7).tailFlags[2] = 0x1eu;
                     const uint32_t attractGroup8 = groupsBase2 + 0x3e80;
                     // type: attractGroup8 AttractGroup
-                    as<AttractSystem>(attractGroup8 - 0xa640)->groups[40].tailFlags[3] = 0x1au;
-                    as<AttractSystem>(attractGroup8 - 0xa640)->groups[40].tailFlags[2] = 0x1cu;
+                    element<&AttractSystem::groups>(attractGroup8).tailFlags[3] = 0x1au;
+                    element<&AttractSystem::groups>(attractGroup8).tailFlags[2] = 0x1cu;
                     const uint32_t attractGroup9 = groupsBase2 + 0x4010;
                     // type: attractGroup9 AttractGroup
-                    as<AttractSystem>(attractGroup9 - 0xa7d0)->groups[41].tailFlags[2] = 0x1cu;
-                    as<AttractSystem>(attractGroup9 - 0xa7d0)->groups[41].tailFlags[3] = 0x1au;
+                    element<&AttractSystem::groups>(attractGroup9).tailFlags[2] = 0x1cu;
+                    element<&AttractSystem::groups>(attractGroup9).tailFlags[3] = 0x1au;
                     const uint32_t attractGroup10 = groupsBase2 + 0x41a0;
                     // type: attractGroup10 AttractGroup
-                    as<AttractSystem>(attractGroup10 - 0xa960)->groups[42].tailFlags[3] = 0x1au;
-                    as<AttractSystem>(attractGroup10 - 0xa960)->groups[42].tailFlags[2] = 0x1cu;
+                    element<&AttractSystem::groups>(attractGroup10).tailFlags[3] = 0x1au;
+                    element<&AttractSystem::groups>(attractGroup10).tailFlags[2] = 0x1cu;
                     const uint32_t attractGroup11 = groupsBase2 + 0x4330;
                     // type: attractGroup11 AttractGroup
-                    as<AttractSystem>(attractGroup11 - 0xaaf0)->groups[43].tailFlags[3] = 0x1fu;
-                    as<AttractSystem>(attractGroup11 - 0xaaf0)->groups[43].tailFlags[2] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup11).tailFlags[3] = 0x1fu;
+                    element<&AttractSystem::groups>(attractGroup11).tailFlags[2] = 0x1eu;
                     const uint32_t attractGroup12 = groupsBase2 + 0x44c0;
                     // type: attractGroup12 AttractGroup
-                    as<AttractSystem>(attractGroup12 - 0xac80)->groups[44].tailFlags[3] = 0x1fu;
-                    as<AttractSystem>(attractGroup12 - 0xac80)->groups[44].tailFlags[2] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup12).tailFlags[3] = 0x1fu;
+                    element<&AttractSystem::groups>(attractGroup12).tailFlags[2] = 0x1eu;
                     const uint32_t attractGroup13 = groupsBase2 + 0x4650;
                     // type: attractGroup13 AttractGroup
-                    as<AttractSystem>(attractGroup13 - 0xae10)->groups[45].tailFlags[3] = 0x1eu;
-                    as<AttractSystem>(attractGroup13 - 0xae10)->groups[45].tailFlags[2] = 0x12u;
+                    element<&AttractSystem::groups>(attractGroup13).tailFlags[3] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup13).tailFlags[2] = 0x12u;
                     const uint32_t attractGroup14 = groupsBase2 + 0x47e0;
                     // type: attractGroup14 AttractGroup
-                    as<AttractSystem>(attractGroup14 - 0xafa0)->groups[46].tailFlags[2] = 0x12u;
-                    as<AttractSystem>(attractGroup14 - 0xafa0)->groups[46].tailFlags[3] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup14).tailFlags[2] = 0x12u;
+                    element<&AttractSystem::groups>(attractGroup14).tailFlags[3] = 0x1eu;
                     const uint32_t attractGroup15 = groupsBase2 + 0x4970;
                     // type: attractGroup15 AttractGroup
-                    as<AttractSystem>(attractGroup15 - 0xb130)->groups[47].tailFlags[3] = 0x1fu;
-                    as<AttractSystem>(attractGroup15 - 0xb130)->groups[47].tailFlags[2] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup15).tailFlags[3] = 0x1fu;
+                    element<&AttractSystem::groups>(attractGroup15).tailFlags[2] = 0x1eu;
                     const uint32_t attractGroup16 = groupsBase2 + 0x4b00;
                     // type: attractGroup16 AttractGroup
-                    as<AttractSystem>(attractGroup16 - 0xb2c0)->groups[48].tailFlags[3] = 0x1fu;
-                    as<AttractSystem>(attractGroup16 - 0xb2c0)->groups[48].tailFlags[2] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup16).tailFlags[3] = 0x1fu;
+                    element<&AttractSystem::groups>(attractGroup16).tailFlags[2] = 0x1eu;
                     const uint32_t attractGroup17 = groupsBase2 + 0x4c90;
                     // type: attractGroup17 AttractGroup
-                    as<AttractSystem>(attractGroup17 - 0xb450)->groups[49].tailFlags[3] = 0x1fu;
-                    as<AttractSystem>(attractGroup17 - 0xb450)->groups[49].tailFlags[2] = 0x1eu;
+                    element<&AttractSystem::groups>(attractGroup17).tailFlags[3] = 0x1fu;
+                    element<&AttractSystem::groups>(attractGroup17).tailFlags[2] = 0x1eu;
                     call.leave(v0, groupsBase2);
                     call.leave(v1, 0x1e);
                     call.leave(a0, 0x1a);
@@ -2950,13 +2950,13 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             const uint32_t attractPoint16 = attractSystem3 + 0x2e0;
             // type: attractPoint16 AttractPoint
             const uint32_t pointsAt = attractSystem3 + offsetof(AttractSystem, points[27]);
-            as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
+            element<&AttractSystem::points>(attractPoint16).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
             const uint32_t pointsAt2 = attractSystem3 + offsetof(AttractSystem, points[26]);
-            as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7du));
+            element<&AttractSystem::points>(attractPoint16).links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7du));
             const uint32_t attractPoint17 = attractSystem3 + 0x300;
             // type: attractPoint17 AttractPoint
-            as<AttractSystem>(attractPoint17 - 0x300)->points[5].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
-            as<AttractSystem>(attractPoint17 - 0x300)->points[5].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7eu));
+            element<&AttractSystem::points>(attractPoint17).linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
+            element<&AttractSystem::points>(attractPoint17).links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7eu));
             const uint32_t game4 = sdata->game;
             const uint32_t groupsBase3 = game4 + 0x15ba50u;
             const uint32_t group31 = groupsBase3 + 0x3070;

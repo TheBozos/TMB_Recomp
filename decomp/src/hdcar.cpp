@@ -1883,7 +1883,7 @@ markResult:
             const uint32_t hdResult2 = hdCsPtIndex2 << 6;
             const uint32_t hdResult3 = hdResult2 + hdResult_4fbe882;
             // type: hdResult3 HdResult
-            as<Vehicle>(hdResult3 - 0xb10)->hitResults[0].csHit = 1u;
+            element<&Vehicle::hitResults>(hdResult3).csHit = 1u;
             const uint32_t hdCsPtIndex3 = sdata->hdCsPtIndex;
             const uint32_t hdResult_4fbe883 = sdata->hdResult_4fbe88;
             const uint32_t resultOffset = hdCsPtIndex3 << 6;
@@ -1914,7 +1914,7 @@ markResult:
         hitDepth = hdEndPtDot ^ 0x80000000;
         const uint32_t vehicle2Plus16 = vehicle2 + 0x10;
         const uint64_t matrix = puntMatrix.full();
-        as<Vehicle>(vehicle2 - 0xb10)->hitResults[0].depth = hitDepth;
+        element<&Vehicle::hitResults>(vehicle2).depth = hitDepth;
         call.leave(v0, vehicle2);
         call.leave64(a0, matrix);
         call.leave(a1, vector);
@@ -2010,12 +2010,12 @@ added:
         const uint64_t nodeIdHigh = nodeId << 32;
         const uint64_t nodeIdLow = static_cast<uint64_t>(static_cast<int64_t>(nodeIdHigh) >> 32);
         const uint64_t stackSurface = nodeIdLow & 0x3fffull;
-        as<Vehicle>(hdResult8 - 0xb10)->hitResults[0].surface = static_cast<uint32_t>(stackSurface);
+        element<&Vehicle::hitResults>(hdResult8).surface = static_cast<uint32_t>(stackSurface);
         const uint64_t nodeFields = as<HdCurStack>(sym::hdCurStack_527a00.address)->nodeFields;
         const uint64_t nodeFieldsShifted = nodeFields << 16;
         const uint64_t nodeFieldsHigh = static_cast<uint64_t>(static_cast<int64_t>(nodeFieldsShifted) >> 32);
         const uint64_t stackHandle = nodeFieldsHigh & 0x7ffull;
-        as<Vehicle>(hdResult8 - 0xb10)->hitResults[0].handle = static_cast<uint32_t>(stackHandle);
+        element<&Vehicle::hitResults>(hdResult8).handle = static_cast<uint32_t>(stackHandle);
         call.leave(a0, hdResult8);
         call.leave(a1, sym::hdCurStack_527a00.address);
         resultBase = hdResult_4fbe886;
@@ -2024,7 +2024,7 @@ added:
         const uint32_t volumeKind = as<hiercollisionvolume>(volume)->volumeKind;
         const uint32_t resultOffset4 = hdCsPtIndex5 << 6;
         const uint32_t vehicle = resultOffset4 + resultBase;
-        as<Vehicle>(vehicle - 0xb10)->hitResults[0].volumeKind = volumeKind;
+        element<&Vehicle::hitResults>(vehicle).volumeKind = volumeKind;
         call.leave(v0, vehicle);
         call.leave(v1, volumeKind);
     }
@@ -2656,14 +2656,14 @@ cleared:
             f[0] = 0;
             hdResult2 = resultOffsetSaved + hdResult_4fbe883;
             // type: hdResult2 HdResult
-            resultDepth = as<Vehicle>(hdResult2 - 0x1190)->hitResults[26].depth;
+            resultDepth = element<&Vehicle::hitResults>(hdResult2).depth;
             call.leave(v0, hdResult_4fbe883);
             call.leave(v1, hdResult2);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(resultDepth, 0u));
         if (!bozo::fcond(ctx))
         {
-            as<Vehicle>(hdResult2 - 0x1190)->hitResults[26].hit = 0;
+            element<&Vehicle::hitResults>(hdResult2).hit = 0;
         }
         else
         {
@@ -2674,16 +2674,16 @@ cleared:
             if (bozo::fcond(ctx))
             {
                 {
-                    as<Vehicle>(hdResult2 - 0x1190)->hitResults[26].hit = 0;
+                    element<&Vehicle::hitResults>(hdResult2).hit = 0;
                     const uint32_t hdResult_4fbe884 = sdata->hdResult_4fbe88;
                     const uint32_t pointResult = resultOffsetSaved + hdResult_4fbe884;
                     resultSlot = pointResult;
                 }
                 // type: v0 HdResult
             }
-            depth2 = as<Vehicle>(resultSlot - 0x1190)->hitResults[26].depth;
+            depth2 = element<&Vehicle::hitResults>(resultSlot).depth;
             negDepth = depth2 ^ 0x80000000;
-            as<Vehicle>(resultSlot - 0x1190)->hitResults[26].depth = negDepth;
+            element<&Vehicle::hitResults>(resultSlot).depth = negDepth;
         }
         printDebug = sdata->printDebug;
         call.leave(v1, printDebug);
@@ -4158,7 +4158,7 @@ tested:
     {
         const uint32_t hdResult2 = pointResultOffset + resultBase;
         // type: hdResult2 HdResult
-        as<Vehicle>(hdResult2 - 0x1150)->hitResults[25].testPass = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
+        element<&Vehicle::hitResults>(hdResult2).testPass = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         printDebug = sdata->printDebug;
         const uint32_t hdCsTestPts_4fbe783 = sdata->hdCsTestPts_4fbe78;
         call.leave(v0, hdCsTestPts_4fbe783);
@@ -4317,7 +4317,7 @@ dot:
         const uint32_t hdResult5 = pointResultOffset + hdResult_4fbe882;
         // type: hdResult5 HdResult
         hitDepth = difference ^ 0x80000000;
-        as<Vehicle>(hdResult5 - 0x1150)->hitResults[25].depth = hitDepth;
+        element<&Vehicle::hitResults>(hdResult5).depth = hitDepth;
         call.leave(v0, hdResult5);
         call.leave(v1, printDebug3);
         call.leave(a2, hdResult_4fbe882);
@@ -4430,7 +4430,7 @@ hitPlaced:
         const uint64_t nodeIdLow = static_cast<uint64_t>(static_cast<int64_t>(nodeIdHigh) >> 32);
         const uint32_t vehicle = pointResultBase + hdResult_4fbe885;
         const uint64_t stackSurface = nodeIdLow & 0x3fffull;
-        as<Vehicle>(vehicle - 0x1150)->hitResults[25].surface = static_cast<uint32_t>(stackSurface);
+        element<&Vehicle::hitResults>(vehicle).surface = static_cast<uint32_t>(stackSurface);
         const uint64_t nodeFields = as<HdCurStack>(hdCurStack)->nodeFields;
         const uint64_t nodeFieldsShifted = nodeFields << 16;
         const uint64_t nodeFieldsHigh = static_cast<uint64_t>(static_cast<int64_t>(nodeFieldsShifted) >> 32);
@@ -4442,7 +4442,7 @@ hitPlaced:
         as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].handle = static_cast<uint32_t>(handleId);
         const uint32_t hitKindLow = as<HdBspNodeCheckPtFrame>(call.sp())->hitKindLow;
         const uint32_t vehicle2 = pointResultOffset + hdResult_4fbe885;
-        as<Vehicle>(vehicle2 - 0x1150)->hitResults[25].volumeKind = hitKindLow;
+        element<&Vehicle::hitResults>(vehicle2).volumeKind = hitKindLow;
         call.leave(v0, vehicle2);
         call.leave(v1, hitKindLow);
     }
@@ -5395,7 +5395,7 @@ record:
             const uint32_t hdResult3 = hdCsPtIndex2 << 6;
             const uint32_t hdResult4 = hdResult3 + hdResult_4fbe882;
             // type: hdResult4 HdResult
-            as<Vehicle>(hdResult4 - 0x1150)->hitResults[25].csHit = 1u;
+            element<&Vehicle::hitResults>(hdResult4).csHit = 1u;
             const uint32_t hdCsPtIndex3 = sdata->hdCsPtIndex;
             const uint32_t hdResult_4fbe883 = sdata->hdResult_4fbe88;
             const uint32_t resultOffset = hdCsPtIndex3 << 6;
@@ -5424,7 +5424,7 @@ depth:
         f[0] = hdEndPtDot3;
         printDebug = sdata->printDebug;
         hitDepth = hdEndPtDot3 ^ 0x80000000;
-        as<Vehicle>(vehicle2 - 0x1150)->hitResults[25].depth = hitDepth;
+        element<&Vehicle::hitResults>(vehicle2).depth = hitDepth;
         call.leave(v0, planeEndDotAt);
         call.leave(v1, vehicle2);
         call.leave(a0, printDebug);
@@ -5524,12 +5524,12 @@ transform:
     }
     if (surfaceBits != 0)
     {
-        as<Vehicle>(hitResult - 0x1150)->hitResults[25].surface = volumeSurface;
+        element<&Vehicle::hitResults>(hitResult).surface = volumeSurface;
         volumeWord = call.read<uint32_t>(volume);
         {
             const uint32_t handleBits = volumeWord >> 7;
             const uint64_t volumeHandle = wide(handleBits) & 0x7ffull;
-            as<Vehicle>(hitResult - 0x1150)->hitResults[25].handle = static_cast<uint32_t>(volumeHandle);
+            element<&Vehicle::hitResults>(hitResult).handle = static_cast<uint32_t>(volumeHandle);
             call.leave64(v0, volumeHandle);
         }
     }
@@ -5541,12 +5541,12 @@ transform:
             const uint64_t nodeIdHigh = nodeId << 32;
             const uint64_t nodeIdLow = static_cast<uint64_t>(static_cast<int64_t>(nodeIdHigh) >> 32);
             const uint64_t stackSurface = nodeIdLow & 0x3fffull;
-            as<Vehicle>(hitResult - 0x1150)->hitResults[25].surface = static_cast<uint32_t>(stackSurface);
+            element<&Vehicle::hitResults>(hitResult).surface = static_cast<uint32_t>(stackSurface);
             const uint64_t nodeFields = as<HdCurStack>(sym::hdCurStack_527a00.address)->nodeFields;
             const uint64_t nodeFieldsShifted = nodeFields << 16;
             const uint64_t nodeFieldsHigh = static_cast<uint64_t>(static_cast<int64_t>(nodeFieldsShifted) >> 32);
             const uint64_t stackHandle = nodeFieldsHigh & 0x7ffull;
-            as<Vehicle>(hitResult - 0x1150)->hitResults[25].handle = static_cast<uint32_t>(stackHandle);
+            element<&Vehicle::hitResults>(hitResult).handle = static_cast<uint32_t>(stackHandle);
             call.leave(v0, sym::hdCurStack_527a00.address);
             call.leave64(v1, stackSurface);
             call.leave64(a0, stackHandle);
@@ -5575,7 +5575,7 @@ volumeByte:
     f[22] = as<HdRayTest2Frame>(call.sp())->savedF22;
     f[21] = as<HdRayTest2Frame>(call.sp())->savedF21;
     f[20] = as<HdRayTest2Frame>(call.sp())->savedF20;
-    as<Vehicle>(vehicle - 0x1150)->hitResults[25].volumeKind = kindByte;
+    element<&Vehicle::hitResults>(vehicle).volumeKind = kindByte;
     call.leave(sp, call.sp() + 0x210);
     return;
 }
@@ -6787,7 +6787,7 @@ tireTested:
     {
         const uint32_t hdResult2 = tireResultByte + resultBase;
         // type: hdResult2 HdResult
-        as<Vehicle>(hdResult2 - 0xb50)->hitResults[1].testPass = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
+        element<&Vehicle::hitResults>(hdResult2).testPass = std::bit_cast<int8_t>(static_cast<uint8_t>(1u));
         printDebug = sdata->printDebug;
         call.leave(v0, hdResult2);
         call.leave(v1, printDebug);
@@ -6924,10 +6924,10 @@ tireDepth:
         call.leave(a2, hdResult_4fbe882);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(tireHitDepth, 0u));
-    as<Vehicle>(hdResult5 - 0xb10)->hitResults[0].depth = tireHitDepth;
+    element<&Vehicle::hitResults>(hdResult5).depth = tireHitDepth;
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(hdResult5 - 0xb10)->hitResults[0].hit = 0;
+        element<&Vehicle::hitResults>(hdResult5).hit = 0;
         resultTable = sdata->hdResult_4fbe88;
     }
 tireHitNormal:
@@ -7010,7 +7010,7 @@ tireHitPoint:
             const uint64_t nodeIdLow = static_cast<uint64_t>(static_cast<int64_t>(nodeIdHigh) >> 32);
             const uint32_t vehicle = tireResultByte + resultTable;
             const uint64_t stackSurface = nodeIdLow & 0x3fffull;
-            as<Vehicle>(vehicle - 0xb10)->hitResults[0].surface = static_cast<uint32_t>(stackSurface);
+            element<&Vehicle::hitResults>(vehicle).surface = static_cast<uint32_t>(stackSurface);
             const uint64_t nodeFields = as<HdCurStack>(hdCurStack)->nodeFields;
             const uint64_t nodeFieldsShifted = nodeFields << 16;
             const uint64_t nodeFieldsHigh = static_cast<uint64_t>(static_cast<int64_t>(nodeFieldsShifted) >> 32);
@@ -7024,7 +7024,7 @@ material:
         as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].handle = static_cast<uint32_t>(handleId);
         const uint32_t hitKindLow = as<HdBspNode2Frame>(call.sp())->hitKindLow;
         const uint32_t vehicle3 = tireResultCursor + resultTable;
-        as<Vehicle>(vehicle3 - 0xb10)->hitResults[0].volumeKind = hitKindLow;
+        element<&Vehicle::hitResults>(vehicle3).volumeKind = hitKindLow;
         call.leave(v1, hitKindLow);
     }
 tireDone:
@@ -7447,7 +7447,7 @@ hit:
             // type: hdResult10 HdResult
             const uint32_t vehicle2 = hitVehicleOffset + hdResult10;
             pushDepth = difference2 ^ 0x80000000;
-            as<Vehicle>(vehicle2 - 0xc10)->hitResults[4].depth = pushDepth;
+            element<&Vehicle::hitResults>(vehicle2).depth = pushDepth;
             call.leave(v0, vehicle2);
             if (call.callGuest(8, kMathfSubVector, kHitOffset, {argIn64(a0, difference3), argIn64(a1, lhs2), argIn64(a2, rhs3)})) return;
         }
@@ -11465,7 +11465,7 @@ mergePoint:
     {
         hdResult = call.reg(v1) + call.reg(v0);
         // type: hdResult HdResult
-        pointResultHit = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(hdResult - 0xb10)->hitResults[0].hit));
+        pointResultHit = static_cast<uint64_t>(static_cast<int8_t>(element<&Vehicle::hitResults>(hdResult).hit));
         testHeight = as<HdTerrain2Frame>(call.sp())->hitHeight;
         call.leave64(a0, pointResultHit);
         pointResult = hdResult;
@@ -11484,21 +11484,21 @@ copyPoint:
     call.leave64(v0, as<HdTerrain2Frame>(call.sp())->hitPointXY);
 storePoint:
     {
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].pointXY = call.reg64(v0);
+        element<&Vehicle::hitResults>(pointResult).pointXY = call.reg64(v0);
         const uint64_t hitPointZW = as<HdTerrain2Frame>(call.sp())->hitPointZW;
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].pointZW = hitPointZW;
+        element<&Vehicle::hitResults>(pointResult).pointZW = hitPointZW;
         const uint64_t hitNormalXY = as<HdTerrain2Frame>(call.sp())->hitNormalXY;
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].normalXY = hitNormalXY;
+        element<&Vehicle::hitResults>(pointResult).normalXY = hitNormalXY;
         const uint64_t hitNormalZW = as<HdTerrain2Frame>(call.sp())->hitNormalZW;
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].normalZW = hitNormalZW;
+        element<&Vehicle::hitResults>(pointResult).normalZW = hitNormalZW;
         const uint64_t hitOtherDepth = as<HdTerrain2Frame>(call.sp())->hitOtherDepth;
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].otherCsDepth = hitOtherDepth;
+        element<&Vehicle::hitResults>(pointResult).otherCsDepth = hitOtherDepth;
         const uint64_t hitHandleSurface = as<HdTerrain2Frame>(call.sp())->hitHandleSurface;
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].handleSurface = hitHandleSurface;
+        element<&Vehicle::hitResults>(pointResult).handleSurface = hitHandleSurface;
         const uint64_t hitFlags = as<HdTerrain2Frame>(call.sp())->hitFlags;
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].flags = hitFlags;
+        element<&Vehicle::hitResults>(pointResult).flags = hitFlags;
         const uint64_t hitTail = as<HdTerrain2Frame>(call.sp())->hitTail;
-        as<Vehicle>(pointResult - 0xb10)->hitResults[0].tail38 = hitTail;
+        element<&Vehicle::hitResults>(pointResult).tail38 = hitTail;
         call.leave64(v0, hitFlags);
         call.leave64(v1, hitTail);
     }
@@ -11699,7 +11699,7 @@ afterEdgeCollision:
     {
         hdResult2 = call.reg(v1) + hdResult_4fbe88;
         // type: hdResult2 HdResult
-        edgeResultHit = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(hdResult2 - 0xc10)->hitResults[4].hit));
+        edgeResultHit = static_cast<uint64_t>(static_cast<int8_t>(element<&Vehicle::hitResults>(hdResult2).hit));
         testHeight = as<HdTerrain2Frame>(call.sp())->hitHeight;
         call.leave64(a0, edgeResultHit);
         edgeResultAt = hdResult2;
@@ -11719,21 +11719,21 @@ copyEdge:
     call.leave64(v0, as<HdTerrain2Frame>(call.sp())->hitPointXY);
 storeEdge:
     {
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].pointXY = call.reg64(v0);
+        element<&Vehicle::hitResults>(edgeResultAt).pointXY = call.reg64(v0);
         const uint64_t hitPointZW2 = as<HdTerrain2Frame>(call.sp())->hitPointZW;
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].pointZW = hitPointZW2;
+        element<&Vehicle::hitResults>(edgeResultAt).pointZW = hitPointZW2;
         const uint64_t hitNormalXY2 = as<HdTerrain2Frame>(call.sp())->hitNormalXY;
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].normalXY = hitNormalXY2;
+        element<&Vehicle::hitResults>(edgeResultAt).normalXY = hitNormalXY2;
         const uint64_t hitNormalZW2 = as<HdTerrain2Frame>(call.sp())->hitNormalZW;
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].normalZW = hitNormalZW2;
+        element<&Vehicle::hitResults>(edgeResultAt).normalZW = hitNormalZW2;
         const uint64_t hitOtherDepth2 = as<HdTerrain2Frame>(call.sp())->hitOtherDepth;
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].otherCsDepth = hitOtherDepth2;
+        element<&Vehicle::hitResults>(edgeResultAt).otherCsDepth = hitOtherDepth2;
         const uint64_t hitHandleSurface2 = as<HdTerrain2Frame>(call.sp())->hitHandleSurface;
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].handleSurface = hitHandleSurface2;
+        element<&Vehicle::hitResults>(edgeResultAt).handleSurface = hitHandleSurface2;
         const uint64_t hitFlags2 = as<HdTerrain2Frame>(call.sp())->hitFlags;
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].flags = hitFlags2;
+        element<&Vehicle::hitResults>(edgeResultAt).flags = hitFlags2;
         const uint64_t hitTail2 = as<HdTerrain2Frame>(call.sp())->hitTail;
-        as<Vehicle>(edgeResultAt - 0xc10)->hitResults[4].tail38 = hitTail2;
+        element<&Vehicle::hitResults>(edgeResultAt).tail38 = hitTail2;
         const uint32_t hit = as<HdTerrain2Frame>(call.sp())->hit;
         call.leave64(v0, hitFlags2);
         call.leave64(v1, hitTail2);
@@ -11891,7 +11891,7 @@ afterEndOutCollision:
         const uint32_t hdResult4 = call.reg(v1) + call.reg(v0);
         // type: hdResult4 HdResult
         vehicle = hdResult4 + 0x180;
-        reverseResultHit = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle - 0xe10)->hitResults[12].hit));
+        reverseResultHit = static_cast<uint64_t>(static_cast<int8_t>(element<&Vehicle::hitResults>(vehicle).hit));
         testHeight = as<HdTerrain2Frame>(call.sp())->hitHeight;
         call.leave64(v0, reverseResultHit);
         call.leave(v1, hdResult4);
@@ -11913,19 +11913,19 @@ storeEndOut:
     {
         as<Vehicle>(call.reg(v1) - 0xc90)->hitResults[12].pointXY = call.reg64(v0);
         const uint64_t hitPointZW4 = as<HdTerrain2Frame>(call.sp())->hitPointZW;
-        as<Vehicle>(outResult - 0xe10)->hitResults[12].pointZW = hitPointZW4;
+        element<&Vehicle::hitResults>(outResult).pointZW = hitPointZW4;
         const uint64_t hitNormalXY4 = as<HdTerrain2Frame>(call.sp())->hitNormalXY;
-        as<Vehicle>(outResult - 0xe10)->hitResults[12].normalXY = hitNormalXY4;
+        element<&Vehicle::hitResults>(outResult).normalXY = hitNormalXY4;
         const uint64_t hitNormalZW4 = as<HdTerrain2Frame>(call.sp())->hitNormalZW;
-        as<Vehicle>(outResult - 0xe10)->hitResults[12].normalZW = hitNormalZW4;
+        element<&Vehicle::hitResults>(outResult).normalZW = hitNormalZW4;
         const uint64_t hitOtherDepth4 = as<HdTerrain2Frame>(call.sp())->hitOtherDepth;
-        as<Vehicle>(outResult - 0xe10)->hitResults[12].otherCsDepth = hitOtherDepth4;
+        element<&Vehicle::hitResults>(outResult).otherCsDepth = hitOtherDepth4;
         const uint64_t hitHandleSurface4 = as<HdTerrain2Frame>(call.sp())->hitHandleSurface;
-        as<Vehicle>(outResult - 0xe10)->hitResults[12].handleSurface = hitHandleSurface4;
+        element<&Vehicle::hitResults>(outResult).handleSurface = hitHandleSurface4;
         const uint64_t hitFlags4 = as<HdTerrain2Frame>(call.sp())->hitFlags;
-        as<Vehicle>(outResult - 0xe10)->hitResults[12].flags = hitFlags4;
+        element<&Vehicle::hitResults>(outResult).flags = hitFlags4;
         const uint64_t hitTail4 = as<HdTerrain2Frame>(call.sp())->hitTail;
-        as<Vehicle>(outResult - 0xe10)->hitResults[12].tail38 = hitTail4;
+        element<&Vehicle::hitResults>(outResult).tail38 = hitTail4;
         call.leave64(v0, hitFlags4);
         call.leave64(v1, hitTail4);
     }

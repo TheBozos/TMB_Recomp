@@ -739,7 +739,7 @@ TMB_ROUTINE(0x1627b8, "CreateMenuItem__5ShelliiP8_fvector", calls, none)
         {
             const uint32_t cs = as<MenuItemEntry>(menuEntry)->cs;
             const uint32_t menuSwitchRow = selfShell + ((itemIndex << 2) + nodes);
-            const uint32_t item = as<MenuSwitchRow>(menuSwitchRow - 0x4)->item[1];
+            const uint32_t item = element<&MenuSwitchRow::item>(menuSwitchRow);
             call.leave(v0, menuSwitchRow);
             call.leave(v1, nodes);
             call.leave(a0, cs);

@@ -1379,7 +1379,7 @@ zeroed:
             as<AttractPed>(self)->currentPoint = 0;
             attractPed_s_behaviorInit2 = entryOffset + sym::AttractPed_s_behaviorInit;
             as<AttractPed>(self)->nextPoint = 0;
-            memberIndex = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPed_s_behaviorInit>(attractPed_s_behaviorInit2 - 0x8)->behaviors[1].index));
+            memberIndex = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPed_s_behaviorInit::behaviors>(attractPed_s_behaviorInit2).index));
             const uint32_t behaviorInitEntryAt = sym::AttractPed_s_behaviorInit + entryOffset;
             call.leave(v0, behaviorInitEntryAt);
             call.leave(v1, attractPed_s_behaviorInit2);
@@ -1410,7 +1410,7 @@ zeroed:
             behaviorFn = as<AttractPed_s_behaviorInit>(call.reg(v0) - 0x8)->behaviors[1].function;
         {
             const uint32_t attractPed_s_behaviorInit = entryOffset + sym::AttractPed_s_behaviorInit;
-            memberDelta = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPed_s_behaviorInit>(attractPed_s_behaviorInit - 0x8)->behaviors[1].delta));
+            memberDelta = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPed_s_behaviorInit::behaviors>(attractPed_s_behaviorInit).delta));
             call.leave(v0, attractPed_s_behaviorInit);
             call.leave(t0, memberDelta);
         }

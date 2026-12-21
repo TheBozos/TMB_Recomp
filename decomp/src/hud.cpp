@@ -2464,7 +2464,7 @@ checkRim:
             call.leave(v1, hud10);
         }
         bozo::fcompare(ctx, bozo::ps2f::le(0x447a0000u, blipDistance));
-        as<Hud>(hud10 - 0x53b)->blipShown[7] = 1u;
+        element<&Hud::blipShown>(hud10) = 1u;
         if (bozo::fcond(ctx))
         {
             f[12] = as<HudAddRadarSignalFrame>(call.sp())->radarX;
@@ -2571,12 +2571,12 @@ checkRim:
     if (wide(counterBelow16) == 0)
     {
         const uint32_t hud5 = blinkOns + blipCount5;
-        const uint32_t blipBlinkOn = as<Hud>(hud5 - 0x46d)->blipBlinkOn[1];
+        const uint32_t blipBlinkOn = element<&Hud::blipBlinkOn>(hud5);
         const uint64_t blipBlinkOn3 = wide(blipBlinkOn) ^ 0x1ull;
-        as<Hud>(hud5 - 0x46d)->blipBlinkOn[1] = static_cast<uint32_t>(blipBlinkOn3);
+        element<&Hud::blipBlinkOn>(hud5) = static_cast<uint32_t>(blipBlinkOn3);
         const uint32_t blipCount6 = as<Hud>(hudSaved)->blipCount;
         const uint32_t hud2 = blinkCounters + blipCount6;
-        as<Hud>(hud2 - 0x4d1)->blipBlinkCounter[1] = 0;
+        element<&Hud::blipBlinkCounter>(hud2) = 0;
         const uint32_t blipCount7 = as<Hud>(hudSaved)->blipCount;
         call.leave(a0, hud2);
         blipIndex = blipCount7;
@@ -2619,7 +2619,7 @@ checkFade:
     {
         {
             const uint32_t hud8 = shownFlags + blipCount14;
-            blipShown = static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(hud8 - 0x53b)->blipShown[7]));
+            blipShown = static_cast<uint64_t>(static_cast<int8_t>(element<&Hud::blipShown>(hud8)));
             const uint32_t nextCount = blipCount14 + 1;
             call.leave(v0, nextCount);
             call.leave64(v1, blipShown);
@@ -3361,7 +3361,7 @@ wrapNext:
         const uint32_t vehicle7 = as<Hud>(self)->vehicle;
         const uint32_t ammoCounts = vehicle7 + 0x22c4;
         const uint32_t launcher3 = ammoCounts + call.reg(v0);
-        weaponAmmo5 = as<Launcher>(launcher3 - 0x18c)->weaponAmmo[2];
+        weaponAmmo5 = element<&Launcher::weaponAmmo>(launcher3);
         call.leave(v0, launcher3);
         call.leave(v1, weaponAmmo5);
         call.leave(a1, ammoCounts);
@@ -3383,7 +3383,7 @@ seekNext:
         goto haveNext;
     {
         const uint32_t launcher4 = call.reg(a1) + call.reg(v0);
-        weaponAmmo6 = as<Launcher>(launcher4 - 0x188)->weaponAmmo[1];
+        weaponAmmo6 = element<&Launcher::weaponAmmo>(launcher4);
         call.leave(v0, launcher4);
         call.leave(v1, weaponAmmo6);
     }
@@ -13073,13 +13073,13 @@ markerDiamond:
         as<Hud>(self)->qwCount = qwCount91;
         const uint32_t qwData = qwOffset91 + radarPacket;
         const uint32_t radarScreenY4 = as<HudBuildRadarStuffFrame>(call.sp())->radarScreenY;
-        const uint32_t blipRed2 = as<Hud>(hud2 - 0x347)->blipRed[7];
+        const uint32_t blipRed2 = element<&Hud::blipRed>(hud2);
         const uint32_t radarScreenX4 = as<HudBuildRadarStuffFrame>(call.sp())->radarScreenX;
         const uint32_t originYFixed3 = radarScreenY4 << 4;
         as<QwData>(qwData)->word0 = blipRed2;
         const uint32_t originXFixed3 = radarScreenX4 << 4;
         const uint32_t qwCount35 = as<Hud>(self)->qwCount;
-        const uint32_t blipGreen2 = as<Hud>(hud3 - 0x3ab)->blipGreen[7];
+        const uint32_t blipGreen2 = element<&Hud::blipGreen>(hud3);
         const uint32_t qwOffset35 = qwCount35 << 4;
         const uint32_t qwData37 = qwOffset35 + radarPacket;
         const uint64_t tagHigh5 = 0x3000c000ull << 32;
@@ -13087,7 +13087,7 @@ markerDiamond:
         as<QwData>(qwData37)->word1 = blipGreen2;
         const uint32_t tagRegs5 = kGifRegsRgbaXyz;
         const uint32_t qwCount36 = as<Hud>(self)->qwCount;
-        const uint32_t blipBlue2 = as<Hud>(hud4 - 0x40f)->blipBlue[7];
+        const uint32_t blipBlue2 = element<&Hud::blipBlue>(hud4);
         const uint32_t qwOffset36 = qwCount36 << 4;
         const uint32_t qwData38 = qwOffset36 + radarPacket;
         as<QwData>(qwData38)->word2 = blipBlue2;
@@ -13209,10 +13209,10 @@ markerDiamondHalf:
             const uint32_t qwOffset89 = qwCount89 << 4;
             as<Hud>(self)->qwCount = qwCount89;
             const uint32_t qwData2 = qwOffset89 + radarPacket;
-            const uint32_t blipRed3 = as<Hud>(redBase - 0x347)->blipRed[7];
+            const uint32_t blipRed3 = element<&Hud::blipRed>(redBase);
             as<QwData>(qwData2)->word0 = blipRed3;
             const uint32_t qwCount45 = as<Hud>(self)->qwCount;
-            const uint32_t blipGreen3 = as<Hud>(greenBase - 0x3ab)->blipGreen[7];
+            const uint32_t blipGreen3 = element<&Hud::blipGreen>(greenBase);
             const uint32_t qwOffset45 = qwCount45 << 4;
             const uint32_t qwData47 = qwOffset45 + radarPacket;
             as<QwData>(qwData47)->word1 = blipGreen3;

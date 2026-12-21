@@ -2479,82 +2479,82 @@ afterGetVehicleFromName:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     f[23] = 0x44ed4000u; // 1898.0f
-    as<FinalBoss>(firstWaypoint - 0x100)->waypoints[0].nextCount = call.reg(s0);
+    element<&FinalBoss::waypoints>(firstWaypoint).nextCount = call.reg(s0);
     call.move(a0, s2);
-    as<FinalBoss>(firstWaypoint - 0x100)->waypoints[0].next[0] = call.reg(s0);
+    element<&FinalBoss::waypoints>(firstWaypoint).next[0] = call.reg(s0);
     vectorX = f[22];
-    as<FinalBoss>(firstWaypoint - 0x100)->waypoints[0].next[1] = call.reg(s1);
+    element<&FinalBoss::waypoints>(firstWaypoint).next[1] = call.reg(s1);
     vectorY = f[25];
     vectorZ = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    as<FinalBoss>(waypointAt - 0x130)->waypoints[1].next[1] = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s0);
     vectorX = f[22];
-    as<FinalBoss>(waypointAt - 0x130)->waypoints[1].nextCount = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
     vectorY = f[21];
-    as<FinalBoss>(waypointAt - 0x130)->waypoints[1].next[0] = 0;
+    element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
     vectorZ = f[20];
     waypointCursor = self + 0x160;
     waypointAt = waypointCursor;
     f[22] = 0x45326000u; // 2854.0f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector3:
-    as<FinalBoss>(waypointAt - 0x160)->waypoints[2].next[1] = call.reg(s6);
+    element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s6);
     vectorX = f[23];
-    as<FinalBoss>(waypointAt - 0x160)->waypoints[2].nextCount = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
     vectorY = f[21];
-    as<FinalBoss>(waypointAt - 0x160)->waypoints[2].next[0] = 0;
+    element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
     vectorZ = f[20];
     waypointCursor = self + 0x190;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector4:
-    as<FinalBoss>(waypointAt - 0x190)->waypoints[3].next[1] = call.reg(s6);
+    element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s6);
     vectorY = f[21];
-    as<FinalBoss>(waypointAt - 0x190)->waypoints[3].nextCount = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
     vectorX = f[22];
-    as<FinalBoss>(waypointAt - 0x190)->waypoints[3].next[0] = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).next[0] = call.reg(s0);
     vectorZ = f[20];
     waypointCursor = self + 0x1c0;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector5:
-    as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].next[1] = call.reg(s1);
+    element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s1);
     vectorX = f[22];
-    as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].nextCount = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
     vectorY = f[25];
-    as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].next[0] = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).next[0] = call.reg(s0);
     vectorZ = f[20];
     waypointCursor = self + 0x1f0;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector6:
-    as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].next[1] = call.reg(s1);
+    element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s1);
     vectorX = f[22];
-    as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].nextCount = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
     vectorY = f[24];
-    as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].next[0] = call.reg(s6);
+    element<&FinalBoss::waypoints>(waypointAt).next[0] = call.reg(s6);
     vectorZ = f[20];
     waypointCursor = self + 0x220;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector7:
-    as<FinalBoss>(waypointAt - 0x220)->waypoints[6].next[1] = call.reg(s6);
+    element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s6);
     vectorY = f[24];
-    as<FinalBoss>(waypointAt - 0x220)->waypoints[6].nextCount = call.reg(s0);
+    element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
     vectorZ = f[20];
-    as<FinalBoss>(waypointAt - 0x220)->waypoints[6].next[0] = 0;
+    element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
     vectorX = f[23];
     waypointCursor = self + 0x250;
     waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector8:
     {
-        as<FinalBoss>(waypointAt - 0x250)->waypoints[7].next[1] = call.reg(s1);
+        element<&FinalBoss::waypoints>(waypointAt).next[1] = call.reg(s1);
         vectorX = f[23];
-        as<FinalBoss>(waypointAt - 0x250)->waypoints[7].nextCount = call.reg(s0);
+        element<&FinalBoss::waypoints>(waypointAt).nextCount = call.reg(s0);
         vectorY = f[25];
-        as<FinalBoss>(waypointAt - 0x250)->waypoints[7].next[0] = 0;
+        element<&FinalBoss::waypoints>(waypointAt).next[0] = 0;
         const uint32_t vector3 = self + 0x280;
         vectorZ = 0x43570000u;
         call.leave(at, 0x43570000);
@@ -2564,7 +2564,7 @@ afterMathfSetFVector8:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
-    as<FinalBoss>(waypointAt - 0x280)->waypoints[8].nextCount = 0;
+    element<&FinalBoss::waypoints>(waypointAt).nextCount = 0;
     call.leave(v0, 9);
     call.write<uint32_t>(self + 0xec, 9u);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;

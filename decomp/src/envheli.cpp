@@ -503,11 +503,11 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[3] = self;
-    as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbourCount = self;
-    as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[0] = call.reg(s5);
-    as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[1] = call.reg(s2);
-    as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[2] = call.reg(s0);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[3] = self;
+    element<&EnvHeli::attractPoints>(attractPoint).neighbourCount = self;
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[0] = call.reg(s5);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[1] = call.reg(s2);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[2] = call.reg(s0);
     pointCursor = envHeli + 0xd0;
     attractPoint = pointCursor;
     pointX = 0xc47d8000u; // -1014.0f
@@ -517,10 +517,10 @@ afterMathfSetFVector1:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     {
-        as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbours[2] = self;
-        as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbourCount = call.reg(s0);
-        as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbours[0] = call.reg(s2);
-        as<EnvHeli>(attractPoint - 0xd0)->attractPoints[1].neighbours[1] = call.reg(s0);
+        element<&EnvHeli::attractPoints>(attractPoint).neighbours[2] = self;
+        element<&EnvHeli::attractPoints>(attractPoint).neighbourCount = call.reg(s0);
+        element<&EnvHeli::attractPoints>(attractPoint).neighbours[0] = call.reg(s2);
+        element<&EnvHeli::attractPoints>(attractPoint).neighbours[1] = call.reg(s0);
         const uint32_t vector2 = envHeli + 0x100;
         pointX = 0xc4970000u;
         pointY = 0x448ee000u; // 1143.0f
@@ -532,10 +532,10 @@ afterMathfSetFVector2:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbours[2] = self;
-    as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbourCount = call.reg(s0);
-    as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbours[0] = call.reg(s5);
-    as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbours[1] = call.reg(s0);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[2] = self;
+    element<&EnvHeli::attractPoints>(attractPoint).neighbourCount = call.reg(s0);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[0] = call.reg(s5);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[1] = call.reg(s0);
     pointCursor = envHeli + 0x130;
     attractPoint = pointCursor;
     pointX = 0x448c2000u; // 1121.0f
@@ -545,10 +545,10 @@ afterMathfSetFVector3:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
-        as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbours[2] = self;
-        as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbourCount = call.reg(s0);
-        as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbours[0] = call.reg(s5);
-        as<EnvHeli>(attractPoint - 0x130)->attractPoints[3].neighbours[1] = call.reg(s2);
+        element<&EnvHeli::attractPoints>(attractPoint).neighbours[2] = self;
+        element<&EnvHeli::attractPoints>(attractPoint).neighbourCount = call.reg(s0);
+        element<&EnvHeli::attractPoints>(attractPoint).neighbours[0] = call.reg(s5);
+        element<&EnvHeli::attractPoints>(attractPoint).neighbours[1] = call.reg(s2);
         const uint32_t vector3 = envHeli + 0x160;
         pointX = 0x44998000u; // 1228.0f
         pointY = 0xc3520000u;
@@ -560,10 +560,10 @@ afterMathfSetFVector4:
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    as<EnvHeli>(attractPoint - 0x160)->attractPoints[4].neighbours[2] = call.reg(s0);
-    as<EnvHeli>(attractPoint - 0x160)->attractPoints[4].neighbours[1] = call.reg(s2);
-    as<EnvHeli>(attractPoint - 0x160)->attractPoints[4].neighbourCount = call.reg(s0);
-    as<EnvHeli>(attractPoint - 0x160)->attractPoints[4].neighbours[0] = call.reg(s5);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[2] = call.reg(s0);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[1] = call.reg(s2);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbourCount = call.reg(s0);
+    element<&EnvHeli::attractPoints>(attractPoint).neighbours[0] = call.reg(s5);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
     as<EnvHeli>(envHeli)->cs = newCs;

@@ -1087,7 +1087,7 @@ TMB_ROUTINE(0x105648, "aiPickBestHomingWeapon__7Vehicle", calls, none)
         // type: ai AiRecord
         const uint32_t weaponOffset = as<AiRecord>(ai)->chosenWeapon << 2;
         launcher = self + 0x22c4 + weaponOffset;
-        weaponAmmo = as<Launcher>(launcher - 0x190)->weaponAmmo[3];
+        weaponAmmo = element<&Launcher::weaponAmmo>(launcher);
         call.leave(v0, weaponOffset);
         call.leave(v1, weaponAmmo);
         call.leave(a0, launcher);
@@ -1095,7 +1095,7 @@ TMB_ROUTINE(0x105648, "aiPickBestHomingWeapon__7Vehicle", calls, none)
     if (static_cast<int64_t>(wide(weaponAmmo)) <= 0)
     {
         call.leave(v0, 1);
-        as<Launcher>(launcher - 0x190)->weaponAmmo[3] = 1;
+        element<&Launcher::weaponAmmo>(launcher) = 1;
     }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
@@ -1327,7 +1327,7 @@ TMB_ROUTINE(0x101348, "aiInitWeapons__7Vehicle", calls, none)
                 call.write<uint32_t>(slot + 0x4bc, 0);
                 const uint32_t product = bozo::fmul(ctx, weaponShare, ammoPerShare);
                 const uint32_t asInt = bozo::ps2f::toInt(product);
-                as<Launcher>(ammunitionSlot - 0x188)->weaponAmmo[1] = asInt;
+                element<&Launcher::weaponAmmo>(ammunitionSlot) = asInt;
                 f[0] = product;
                 f[1] = asInt;
             }
@@ -2830,7 +2830,7 @@ TMB_ROUTINE(0x1053c0, "aiPickForwardWeapon__7Vehicle", calls, none)
     {
         const uint32_t weaponOffset2 = call.reg(v0) << 2;
         launcher = ammoBase + weaponOffset2;
-        weaponAmmo = as<Launcher>(launcher - 0x188)->weaponAmmo[1];
+        weaponAmmo = element<&Launcher::weaponAmmo>(launcher);
         call.leave(v0, weaponOffset2);
         call.leave(v1, weaponAmmo);
         call.leave(a0, launcher);
@@ -2838,7 +2838,7 @@ TMB_ROUTINE(0x1053c0, "aiPickForwardWeapon__7Vehicle", calls, none)
     if (static_cast<int64_t>(wide(weaponAmmo)) <= 0)
     {
         call.leave(v0, 1);
-        as<Launcher>(launcher - 0x1a0)->weaponAmmo[7] = 1;
+        element<&Launcher::weaponAmmo>(launcher) = 1;
     }
     finish();
 }
@@ -3726,9 +3726,9 @@ TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
         as<AiRecord>(ai)->rearShotTotal = rearShotTotal2;
         const uint32_t rearOffset = rearWeapon2 << 2;
         const uint32_t aiRecord = rearShotCountsAt + rearOffset;
-        const uint32_t rearShotCount = as<AiRecord>(aiRecord - 0x550)->rearShotCount[1];
+        const uint32_t rearShotCount = element<&AiRecord::rearShotCount>(aiRecord);
         const uint32_t rearShotCount2 = rearShotCount + 1;
-        as<AiRecord>(aiRecord - 0x550)->rearShotCount[1] = rearShotCount2;
+        element<&AiRecord::rearShotCount>(aiRecord) = rearShotCount2;
         call.leave64(v0, vehicleSaved);
         call.leave(v1, rearShotCount2);
         call.leave(a0, rearOffset);
@@ -4697,7 +4697,7 @@ TMB_ROUTINE(0x1054d8, "aiPickRearWeapon__7Vehicle", calls, none)
         const uint32_t chosenWeapon = as<AiRecord>(ai4)->chosenWeapon;
         const uint32_t weaponOffset2 = chosenWeapon << 2;
         launcher = weaponAmmoAt + weaponOffset2;
-        weaponAmmo = as<Launcher>(launcher - 0x188)->weaponAmmo[1];
+        weaponAmmo = element<&Launcher::weaponAmmo>(launcher);
         call.leave(v0, weaponOffset2);
         call.leave(v1, weaponAmmo);
         call.leave(a0, launcher);
@@ -4705,7 +4705,7 @@ TMB_ROUTINE(0x1054d8, "aiPickRearWeapon__7Vehicle", calls, none)
     if (static_cast<int64_t>(wide(weaponAmmo)) <= 0)
     {
         call.leave(v0, 1);
-        as<Launcher>(launcher - 0x194)->weaponAmmo[4] = 1;
+        element<&Launcher::weaponAmmo>(launcher) = 1;
     }
     finish();
 }
@@ -5017,9 +5017,9 @@ worth:
         // type: a1 AiRecord
         // type: v0 AiRecord 0x298
         // type: v1 Vehicle 0x22c8
-        weaponAmmo = as<Vehicle>(countCursor - 0x22c8)->weaponAmmo[1];
+        weaponAmmo = element<&Vehicle::weaponAmmo>(countCursor);
         asFloat = bozo::ps2f::fromInt(weaponAmmo);
-        weaponWorth = as<AiRecord>(worthCursor - 0x298)->weaponWorth[1];
+        weaponWorth = element<&AiRecord::weaponWorth>(worthCursor);
         f[1] = weaponWorth;
         call.leave(v0, worthCursor + 4);
         call.leave(v1, countCursor + 4);
@@ -7879,9 +7879,9 @@ attackSet:
         as<AiRecord>(ai4)->fwdShotTotal = fwdShotTotal2;
         const uint32_t weaponOffset = chosenWeapon3 << 2;
         const uint32_t aiRecord4 = fwdShotCountAt + weaponOffset;
-        const uint32_t fwdShotCount = as<AiRecord>(aiRecord4 - 0x4c0)->fwdShotCount[1];
+        const uint32_t fwdShotCount = element<&AiRecord::fwdShotCount>(aiRecord4);
         const uint32_t fwdShotCount2 = fwdShotCount + 1;
-        as<AiRecord>(aiRecord4 - 0x4c0)->fwdShotCount[1] = fwdShotCount2;
+        element<&AiRecord::fwdShotCount>(aiRecord4) = fwdShotCount2;
         call.leave(v0, fwdShotCount2);
         call.leave(v1, fwdShotTotal2);
         call.leave(a0, weaponOffset);
@@ -8519,7 +8519,7 @@ checkCount:
             {
                 const uint32_t launchersAt = vehicleSaved + 0x22c4;
                 const uint32_t launcher = launchersAt + launcherOffset;
-                weaponAmmo = as<Launcher>(launcher - 0x190)->weaponAmmo[3];
+                weaponAmmo = element<&Launcher::weaponAmmo>(launcher);
                 const uint64_t savedRa = as<VehicleAiPickBestWeaponToFireNowFrame>(call.sp())->savedRa;
                 launcherAt = launcher;
                 call.leave(a0, weaponAmmo);
@@ -8528,7 +8528,7 @@ checkCount:
             if (static_cast<int64_t>(wide(weaponAmmo)) > 0)
                 goto restore;
             call.leave(v0, 1);
-            as<Launcher>(launcherAt - 0x190)->weaponAmmo[3] = 1u;
+            element<&Launcher::weaponAmmo>(launcherAt) = 1u;
         }
     }
     call.leave64(ra, as<VehicleAiPickBestWeaponToFireNowFrame>(call.sp())->savedRa);
@@ -13639,7 +13639,7 @@ checkFiringState:
             const uint32_t launchersAt = vehicleSaved + 0x22c4;
             const uint32_t weaponOffset = call.reg(v0) << 2;
             launcher = launchersAt + weaponOffset;
-            weaponAmmo = as<Launcher>(launcher - 0x188)->weaponAmmo[1];
+            weaponAmmo = element<&Launcher::weaponAmmo>(launcher);
             call.leave(v0, weaponOffset);
             call.leave(v1, weaponAmmo);
             call.leave(a0, launcher);
@@ -13651,7 +13651,7 @@ checkFiringState:
         else
         {
             call.leave(v0, 1);
-            as<Launcher>(launcher - 0x188)->weaponAmmo[1] = 1u;
+            element<&Launcher::weaponAmmo>(launcher) = 1u;
             targetDist = as<AiRecord>(aiRec)->targetDistance;
         }
         call.leave(at, 0x43960000); // 300.0f

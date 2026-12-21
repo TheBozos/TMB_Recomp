@@ -7126,9 +7126,9 @@ TMB_ROUTINE(0x1ba050, "DecrementWeaponCount__7WeaponsP7Vehiclei", calls, none)
     {
         const uint32_t weaponCountsAt = vehicleSaved + 0x22c4;
         launcher4 = weaponCountsAt + countOffset;
-        const uint32_t weaponAmmo = as<Launcher>(launcher4 - 0x188)->weaponAmmo[1];
+        const uint32_t weaponAmmo = element<&Launcher::weaponAmmo>(launcher4);
         weaponAmmo5 = weaponAmmo - 0x1;
-        as<Launcher>(launcher4 - 0x188)->weaponAmmo[1] = weaponAmmo5;
+        element<&Launcher::weaponAmmo>(launcher4) = weaponAmmo5;
         call.leave(v0, weaponAmmo5);
         call.leave(v1, launcher4);
         weaponCounts = weaponCountsAt;
@@ -7136,9 +7136,9 @@ TMB_ROUTINE(0x1ba050, "DecrementWeaponCount__7WeaponsP7Vehiclei", calls, none)
     }
     if (static_cast<int64_t>(wide(weaponAmmo5)) < 0)
     {
-        as<Launcher>(launcher4 - 0x188)->weaponAmmo[1] = 0;
+        element<&Launcher::weaponAmmo>(launcher4) = 0;
     }
-    weaponAmmo6 = as<Launcher>(launcher4 - 0x188)->weaponAmmo[1];
+    weaponAmmo6 = element<&Launcher::weaponAmmo>(launcher4);
     call.leave(v0, weaponAmmo6);
     call.leave(a0, vehicleSaved + 0x2140);
     if (static_cast<int64_t>(wide(weaponAmmo6)) > 0)
@@ -7208,7 +7208,7 @@ selection:
         const uint32_t launcherWeapon3 = as<Vehicle>(vehicleSaved)->launcherWeapon;
         const uint32_t selectionOffset = launcherWeapon3 << 2;
         const uint32_t launcher2 = weaponCountsAtSaved + selectionOffset;
-        weaponAmmo2 = as<Launcher>(launcher2 - 0x19c)->weaponAmmo[6];
+        weaponAmmo2 = element<&Launcher::weaponAmmo>(launcher2);
         call.leave(v0, launcher2);
         call.leave(v1, weaponAmmo2);
         call.leave(a1, launcherWeapon3);
@@ -7233,7 +7233,7 @@ nextKind:
             const uint32_t launcherWeapon4 = as<Vehicle>(vehicleSaved)->launcherWeapon;
             const uint32_t selectionOffset2 = launcherWeapon4 << 2;
             const uint32_t launcher3 = call.reg(a2) + selectionOffset2;
-            weaponAmmo3 = as<Launcher>(launcher3 - 0x198)->weaponAmmo[5];
+            weaponAmmo3 = element<&Launcher::weaponAmmo>(launcher3);
             call.leave(v0, launcher3);
             call.leave(v1, weaponAmmo3);
             call.leave(a0, launcherWeapon4);

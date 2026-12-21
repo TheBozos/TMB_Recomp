@@ -4518,17 +4518,17 @@ specialFullMessage:
         goto notTaken;
     {
         launcher = ammoSlots + call.reg(v0);
-        const uint32_t weaponAmmo6 = as<Launcher>(launcher - 0x198)->weaponAmmo[5];
+        const uint32_t weaponAmmo6 = element<&Launcher::weaponAmmo>(launcher);
         const uint32_t weaponAmmo11 = weaponAmmo6 + self;
         specialAmmoBelow2 = static_cast<int64_t>(wide(weaponAmmo11)) < 2;
-        as<Launcher>(launcher - 0x198)->weaponAmmo[5] = weaponAmmo11;
+        element<&Launcher::weaponAmmo>(launcher) = weaponAmmo11;
         call.leave(v0, specialAmmoBelow2);
         call.leave(v1, weaponAmmo11);
         call.leave(a0, launcher);
     }
     if (wide(specialAmmoBelow2) == 0)
     {
-        as<Launcher>(launcher - 0x198)->weaponAmmo[5] = 1u;
+        element<&Launcher::weaponAmmo>(launcher) = 1u;
     }
     {
         game = sdata->game;

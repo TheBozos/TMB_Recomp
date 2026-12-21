@@ -2059,7 +2059,7 @@ fieldsCompared:
             goto nextHitCount;
     }
     {
-        const uint32_t velocityX = as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].velocityX;
+        const uint32_t velocityX = element<&CorpseStrategy_s_corpsePool::corpses>(corpseSlotSaved).velocityX;
         const uint32_t velocityY = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityY;
         const uint32_t product = bozo::fmul(ctx, velocityX, velocityX);
         velocityZ = as<CorpseStrategy_s_corpsePool>(call.reg(v0) - 0x590)->corpses[1].velocityZ;
@@ -2084,7 +2084,7 @@ fieldsCompared:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kImpactStamped)) return;
 impactStamped:
-    as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].lastImpactField = fieldCount;
+    element<&CorpseStrategy_s_corpsePool::corpses>(corpseSlotSaved).lastImpactField = fieldCount;
     if (call.callGuest(8, kPlayPedImpactSound, kNextHitCount, {argIn64(a0, modelCentre.full())})) return;
 nextHitCount:
     call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);

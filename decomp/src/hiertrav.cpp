@@ -945,7 +945,7 @@ switchNode4:
         const uint32_t childrenAt = currentNode + 0xc;
         const uint32_t childOffset = static_cast<uint32_t>(selected) << 2;
         const uint32_t hierswitch2 = childOffset + childrenAt;
-        const uint32_t children = as<hierswitch>(hierswitch2 - 0xc)->children[0];
+        const uint32_t children = element<&hierswitch::children>(hierswitch2);
         call.leave(a1, hierswitch2);
         call.leave(t2, childrenAt);
         currentNode = children;
@@ -960,7 +960,7 @@ switchNode20:
     choiceOffset.setFull(bozo::mult(ctx->hi, ctx->lo, selectedChild, 0x14u));
     {
         const uint32_t hierswitch3 = choiceOffset + switchChoices;
-        const uint32_t children2 = as<hierswitch>(hierswitch3 - 0xc)->children[0];
+        const uint32_t children2 = element<&hierswitch::children>(hierswitch3);
         call.leave(a1, hierswitch3);
         currentNode = children2;
     }

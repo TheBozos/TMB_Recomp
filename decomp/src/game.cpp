@@ -2174,7 +2174,7 @@ TMB_ROUTINE(0x134d58, "SavePlayerState__7TheGame", calls, none)
                 call.write<uint32_t>(recordWordAt - 0x24, pairedWord);
                 const uint32_t weaponVariant = call.read<uint32_t>(call.reg(a0));
                 const uint32_t nextVariantAt = call.reg(a0) + 4;
-                as<SavedPlayerCodes>(recordWordAt - 0x2c)->weaponVariant[0] = weaponVariant;
+                element<&SavedPlayerCodes::weaponVariant>(recordWordAt) = weaponVariant;
                 call.leave(v0, pairedWord);
                 call.leave(v1, weaponVariant);
                 call.leave(a0, nextVariantAt);
@@ -4449,15 +4449,15 @@ asylum180f:
         as<AttractSystem>(call.reg(a0) - 0x2ca0)->points[338].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
         const uint32_t attractGroup = pathNodesBase + 0x3200;
         // type: attractGroup AttractGroup
-        as<AttractSystem>(attractGroup - 0x99c0)->groups[32].pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-        as<AttractSystem>(attractGroup - 0x99c0)->groups[32].pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x152u));
+        element<&AttractSystem::groups>(attractGroup).pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+        element<&AttractSystem::groups>(attractGroup).pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x152u));
         const uint32_t attractGroup2 = pathNodesBase + 0x36b0;
         // type: attractGroup2 AttractGroup
-        as<AttractSystem>(attractGroup2 - 0x9e70)->groups[35].pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7au));
+        element<&AttractSystem::groups>(attractGroup2).pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7au));
         attractGroup3 = pathNodesBase + 0x3520;
         // type: attractGroup3 AttractGroup
-        as<AttractSystem>(attractGroup2 - 0x9e70)->groups[35].pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x20u));
-        group34NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractSystem>(attractGroup3 - 0x9ce0)->groups[34].pathNextGroup[5])));
+        element<&AttractSystem::groups>(attractGroup2).pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x20u));
+        group34NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractSystem::groups>(attractGroup3).pathNextGroup[5])));
         call.leave(v1, 0x20);
         call.leave(a0, attractGroup2);
         call.leave(a1, attractGroup3);
@@ -4469,14 +4469,14 @@ asylum180f:
         call.leave(v0, 0x7c);
         if (!c)
         {
-            as<AttractSystem>(attractGroup3 - 0x9ce0)->groups[34].pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x20u));
-            as<AttractSystem>(attractGroup3 - 0x9ce0)->groups[34].pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7cu));
+            element<&AttractSystem::groups>(attractGroup3).pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x20u));
+            element<&AttractSystem::groups>(attractGroup3).pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7cu));
         }
     }
     {
         const uint32_t attractGroup4 = pathNodesBase + 0x960;
         // type: attractGroup4 AttractGroup
-        group6NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractSystem>(attractGroup4 - 0x7120)->groups[6].pathNextGroup[5])));
+        group6NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractSystem::groups>(attractGroup4).pathNextGroup[5])));
         call.leave(a1, attractGroup4);
     }
     {
@@ -4507,11 +4507,11 @@ asylum1810:
         as<AttractPoint>(attractPoint)->linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
         const uint32_t attractGroup5 = pathNodesBase + 0x960;
         // type: attractGroup5 AttractGroup
-        as<AttractSystem>(attractGroup5 - 0x7120)->groups[6].pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-        as<AttractSystem>(attractGroup5 - 0x7120)->groups[6].pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x105u));
+        element<&AttractSystem::groups>(attractGroup5).pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+        element<&AttractSystem::groups>(attractGroup5).pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x105u));
         attractGroup6 = pathNodesBase + 0x3200;
         // type: attractGroup6 AttractGroup
-        group32NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractSystem>(attractGroup6 - 0x99c0)->groups[32].pathNextGroup[5])));
+        group32NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractSystem::groups>(attractGroup6).pathNextGroup[5])));
         call.leave(v1, 0x105);
         call.leave(a0, attractPoint);
         call.leave(a1, attractGroup6);
@@ -4522,19 +4522,19 @@ asylum1810:
         call.leave(v0, 0x7a);
         if (!c)
         {
-            as<AttractSystem>(attractGroup6 - 0x99c0)->groups[32].pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-            as<AttractSystem>(attractGroup6 - 0x99c0)->groups[32].pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7au));
+            element<&AttractSystem::groups>(attractGroup6).pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            element<&AttractSystem::groups>(attractGroup6).pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7au));
             const uint32_t attractGroup7 = pathNodesBase + 0x36b0;
             // type: attractGroup7 AttractGroup
-            as<AttractSystem>(attractGroup7 - 0x9e70)->groups[35].pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(6u));
-            as<AttractSystem>(attractGroup7 - 0x9e70)->groups[35].pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7au));
+            element<&AttractSystem::groups>(attractGroup7).pathNextGroup[5] = std::bit_cast<int8_t>(static_cast<uint8_t>(6u));
+            element<&AttractSystem::groups>(attractGroup7).pathPoint[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7au));
             call.leave(a0, 6);
         }
     }
     {
         const uint32_t attractGroup8 = pathNodesBase + 0x3390;
         // type: attractGroup8 AttractGroup
-        group33NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractSystem>(attractGroup8 - 0x9b50)->groups[33].pathNextGroup[5])));
+        group33NextKind = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractSystem::groups>(attractGroup8).pathNextGroup[5])));
         call.leave64(v0, group33NextKind);
         call.leave(v1, 0x78);
         call.leave(a1, attractGroup8);

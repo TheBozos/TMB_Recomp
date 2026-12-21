@@ -3675,7 +3675,7 @@ choiceSwitch:
         const uint32_t choiceOffset = menuChoice2 << 2;
         const uint32_t switchOffset = choiceOffset + call.reg(a0);
         const uint32_t menuSwitchRow = call.reg(a2) + switchOffset;
-        const uint32_t item = as<MenuSwitchRow>(menuSwitchRow - 0xc)->item[3];
+        const uint32_t item = element<&MenuSwitchRow::item>(menuSwitchRow);
         call.leave(v0, menuSwitchRow);
         call.leave(v1, choiceAt);
         call.leave(a0, item);
@@ -4983,7 +4983,7 @@ screen:
                 const uint32_t nextSlot = screenSlot + 1;
                 const uint32_t slotRowOffset = slotOffset + rowBytesOffset;
                 const uint32_t menuSwitchRow = call.reg(a0) + slotRowOffset;
-                const uint32_t item2 = as<MenuSwitchRow>(menuSwitchRow - 0x4)->item[1];
+                const uint32_t item2 = element<&MenuSwitchRow::item>(menuSwitchRow);
                 call.leave(v0, menuSwitchRow);
                 call.leave(a0, item2);
                 call.leave(a1, 0);
@@ -8808,7 +8808,7 @@ showChoice:
         const uint64_t savedS0 = as<UiTitle_MainFrame>(call.sp())->savedS0;
         const uint32_t switchOffset = call.reg(v0) + call.reg(v1);
         const uint32_t menuSwitchRow = call.reg(t0) + switchOffset;
-        const uint32_t item = as<MenuSwitchRow>(menuSwitchRow - 0xc)->item[3];
+        const uint32_t item = element<&MenuSwitchRow::item>(menuSwitchRow);
         call.leave(v0, menuSwitchRow);
         call.leave(a0, item);
         call.leave(a1, 1);

@@ -234,7 +234,7 @@ afterMathfRotMatrixRPH:
         const uint32_t hierhead3 = as<HierCsPool>(hierCsPool5)->epNode;
         // type: hierhead3 hierhead
         const uint32_t word2 = as<hierhead>(hierhead3)->word;
-        as<LoopTank>(body - 0x90)->body[0].frame = hierCsPool5;
+        element<&LoopTank::body>(body).frame = hierCsPool5;
         const uint32_t idShifted = word2 >> 7;
         const uint64_t bodyInteractive = wide(idShifted) & 0x7ffull;
         as<LoopTank>(loopTankSaved)->bodyInteractive = static_cast<uint32_t>(bodyInteractive);

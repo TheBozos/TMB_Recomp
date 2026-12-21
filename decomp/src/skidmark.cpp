@@ -596,19 +596,19 @@ cleared:
     }
 sprayTire:
     as<Vehicle>(sprayFlagCursor - 0x1d18)->tires[2].sprayFx = 0;
-    material = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
+    material = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
     call.leave64(v1, material);
-    sprayMaterial = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].sprayMaterial));
+    sprayMaterial = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).sprayMaterial));
     call.leave64(v0, sprayMaterial);
-    call.leave(a0, as<Vehicle>(tire - 0x1c70)->tires[2].material);
+    call.leave(a0, element<&Vehicle::tires>(tire).material);
     if (material != sprayMaterial)
     {
-        if (call.callGuest(8, kParticleKillFx, kSprayKilled, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
+        if (call.callGuest(8, kParticleKillFx, kSprayKilled, {argIn(a0, element<&Vehicle::tires>(tire).sprayFx)})) return;
     sprayKilled:
-        material2 = as<Vehicle>(tire - 0x1c70)->tires[2].material;
+        material2 = element<&Vehicle::tires>(tire).material;
         call.leave(a0, material2);
-        as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = noFx;
-        as<Vehicle>(tire - 0x1c70)->tires[2].sprayMaterial = material2;
+        element<&Vehicle::tires>(tire).sprayFx = noFx;
+        element<&Vehicle::tires>(tire).sprayMaterial = material2;
     }
     {
         const uint32_t materialShifted = call.reg(a0) << 16;
@@ -620,7 +620,7 @@ sprayTire:
     {
         if (wide(materialSigned) != 4ull)
         {
-            call.leave(v0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx);
+            call.leave(v0, element<&Vehicle::tires>(tire).sprayFx);
             goto checkEffectLoaded;
         }
     }
@@ -632,7 +632,7 @@ sprayTire:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto checkEffect;
-    sprayFx2 = as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx;
+    sprayFx2 = element<&Vehicle::tires>(tire).sprayFx;
     call.leave(v1, sprayFx2);
     as<Vehicle>(sprayFlagCursor - 0x1d18)->tires[2].sprayFx = call.reg(v0);
     if (wide(sprayFx2) != call.reg64(s7))
@@ -656,14 +656,14 @@ sprayOffset:
             as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = 0;
             goto pickFx;
         }
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material)));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material)));
         goto pickFxLoaded;
     }
     sprayOffsetX2 = sprayX ^ 0x80000000;
     f[0] = sprayOffsetX2;
     as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->sprayOffsetX = sprayOffsetX2;
 pickFx:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1d60)->tires[3].material)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material)));
 pickFxLoaded:
     {
         const bool c = call.reg64(v0) != call.reg64(s5);
@@ -726,9 +726,9 @@ mudSprayFx:
 createSpray:
     if (call.callGuest(8, kParticleCreateFx, kSprayMade, {argIn(t1, 0)})) return;
 sprayMade:
-    as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = newFx;
+    element<&Vehicle::tires>(tire).sprayFx = newFx;
 checkEffect:
-    call.leave(v0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx);
+    call.leave(v0, element<&Vehicle::tires>(tire).sprayFx);
 checkEffectLoaded:
     if (call.reg64(v0) == call.reg64(s7))
     {
@@ -744,14 +744,14 @@ sizeParticle:
     }
     else
     {
-        if (call.callGuest(8, kParticleGetParticle, kHaveParticle, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
+        if (call.callGuest(8, kParticleGetParticle, kHaveParticle, {argIn(a0, element<&Vehicle::tires>(tire).sprayFx)})) return;
     haveParticle:
         call.move(a0, v0);
         carSpeed = as<Vehicle>(self)->absSpeed;
-        material3 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
+        material3 = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
         call.leave64(v0, material3);
         f[0] = 0x3d99999au; // 0.075f
-        call.leave(v1, as<Vehicle>(tire - 0x1c70)->tires[2].material);
+        call.leave(v1, element<&Vehicle::tires>(tire).material);
         if (material3 == call.reg64(s5))
         {
             f[0] = 0x3dcccccdu; // 0.1f
@@ -855,7 +855,7 @@ materialChecked:
     if (wide(nearPlayer) != 0)
     {
         call.leave(v1, 0xffffffff);
-        sprayFx4 = as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx;
+        sprayFx4 = element<&Vehicle::tires>(tire).sprayFx;
         call.leave(v0, sprayFx4);
         if (wide(sprayFx4) != 0xffffffffffffffffull)
         {
@@ -863,7 +863,7 @@ materialChecked:
             goto addMarksLoaded;
         }
         {
-            const uint64_t tire2Material = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
+            const uint64_t tire2Material = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
             // smc2fx;
             const uint32_t smc2fxEntryAt = static_cast<uint32_t>(tire2Material) + sym::smc2fx.address;
             smc2fx2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::smc2fx>(smc2fxEntryAt)));
@@ -891,10 +891,10 @@ materialChecked:
         call.leave(v0, tire2Spray2);
         if (wide(tire2Spray2) == 0)
         {
-            if (call.callGuest(8, kParticleKillFx, kMud0Killed, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
+            if (call.callGuest(8, kParticleKillFx, kMud0Killed, {argIn(a0, element<&Vehicle::tires>(tire).sprayFx)})) return;
         mud0Killed:
             {
-                const uint64_t mud0Material = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
+                const uint64_t mud0Material = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
                 const uint64_t offset = effectOffsetBase.full();
                 const uint32_t cs2 = as<Vehicle>(self)->cs;
                 const uint32_t mud0FxEntryAt = static_cast<uint32_t>(mud0Material) + smc2fxTable;
@@ -908,7 +908,7 @@ materialChecked:
                 if (call.callGuest(8, kParticleCreateFx, kMud0Made, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn64(a2, smc2fx3), argIn64(a3, offset), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         mud0Made:
-            as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = newFx;
+            element<&Vehicle::tires>(tire).sprayFx = newFx;
             call.leave(v1, as<Vehicle>(self)->vehicleKind);
         }
         tire3Spray = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire3Spray;
@@ -923,7 +923,7 @@ materialChecked:
             {
                 effectOffsetX2 = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
                 const uint32_t vehicle = self + 0x1d60;
-                const uint32_t handle = as<Vehicle>(vehicle - 0x1d60)->tires[3].sprayFx;
+                const uint32_t handle = element<&Vehicle::tires>(vehicle).sprayFx;
                 effectOffsetX3 = effectOffsetX2 ^ 0x80000000;
                 f[0] = effectOffsetX3;
                 as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = effectOffsetX3;
@@ -934,7 +934,7 @@ materialChecked:
             if (call.callGuest(8, kParticleKillFx, kMud1Killed)) return;
         mud1Killed:
             {
-                const uint64_t mud1Material = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1d60)->tires[3].material));
+                const uint64_t mud1Material = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
                 const uint64_t offset2 = effectOffsetBase.full();
                 const uint32_t cs3 = as<Vehicle>(self)->cs;
                 const uint32_t mud1FxEntryAt = static_cast<uint32_t>(mud1Material) + smc2fxTable;
@@ -948,7 +948,7 @@ materialChecked:
                 if (call.callGuest(8, kParticleCreateFx, kMud1Made, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus32), argIn64(a2, smc2fx4), argIn64(a3, offset2), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         mud1Made:
-            as<Vehicle>(tire - 0x1d60)->tires[3].sprayFx = newFx;
+            element<&Vehicle::tires>(tire).sprayFx = newFx;
         }
     }
 addMarks:
@@ -1067,21 +1067,21 @@ splashTire:
         if (c)
             goto checkTire1;
     }
-    inAir = as<Vehicle>(tire - 0x1a90)->tires[0].inAir;
+    inAir = element<&Vehicle::tires>(tire).inAir;
     {
         const bool c = wide(inAir) != 0;
         call.leave(v0, 1);
         if (c)
             goto checkTire1;
     }
-    wasInAir = as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir;
+    wasInAir = element<&Vehicle::tires>(tire).wasInAir;
     {
         const bool c = wide(wasInAir) == 0;
         call.leave(v0, 1);
         if (c)
             goto checkTire1;
     }
-    material4 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1a90)->tires[0].material));
+    material4 = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
     call.leave64(v1, material4);
     call.leave(v0, 4);
     if (material4 == call.reg64(s5))
@@ -1098,13 +1098,13 @@ splashTire:
             if (call.callGuest(8, kParticleCreateFx, kSplash8, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus32), argIn(a2, 0x54), argIn64(a3, offset3), argIn(t0, splashMatForTire_8012), argIn(t1, 0)})) return;
         }
     splash8:
-        as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir = 0;
+        element<&Vehicle::tires>(tire).wasInAir = 0;
     }
     else
     {
         if (call.reg64(v1) != call.reg64(v0))
         {
-            as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir = 0;
+            element<&Vehicle::tires>(tire).wasInAir = 0;
             goto splashDone;
         }
         {
@@ -1119,7 +1119,7 @@ splashTire:
             if (call.callGuest(8, kParticleCreateFx, kSplash4, {argIn(a0, cs5Plus16), argIn(a1, cs5Plus32), argIn(a2, 0x55), argIn64(a3, offset4), argIn(t0, vehicleKind), argIn(t1, 0)})) return;
         }
     splash4:
-        as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir = 0;
+        element<&Vehicle::tires>(tire).wasInAir = 0;
     }
 splashDone:
     call.leave(v0, 1);
@@ -1186,10 +1186,10 @@ checkMarkedLoaded:
             while (true)
             {
         resetTire:
-                as<Vehicle>(tire - 0x1a90)->tires[0].skidMark = call.reg(v0);
+                element<&Vehicle::tires>(tire).skidMark = call.reg(v0);
                 tiresToReset = tiresToReset - 0x1;
-                as<Vehicle>(tire - 0x1a90)->tires[0].skidFrontStuck = 0;
-                as<Vehicle>(tire - 0x1a90)->tires[0].skidBackStuck = 0;
+                element<&Vehicle::tires>(tire).skidFrontStuck = 0;
+                element<&Vehicle::tires>(tire).skidBackStuck = 0;
                 tireCursor = tire + 0xf0;
                 tire = tireCursor;
                 if (static_cast<int64_t>(tiresToReset.full()) < 0)
@@ -1223,10 +1223,10 @@ unusedTire:
             self = unusedFlagAt;
             goto nextUnusedTire;
         }
-        if (call.callGuest(8, kParticleKillFx, kUnusedKilled, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
+        if (call.callGuest(8, kParticleKillFx, kUnusedKilled, {argIn(a0, element<&Vehicle::tires>(tire).sprayFx)})) return;
     unusedKilled:
-        as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = call.reg(s2);
-        as<Vehicle>(tire - 0x1c70)->tires[2].sprayMaterial = call.reg(s2);
+        element<&Vehicle::tires>(tire).sprayFx = call.reg(s2);
+        element<&Vehicle::tires>(tire).sprayMaterial = call.reg(s2);
         unusedFlagAt = self + 4;
         self = unusedFlagAt;
     }
@@ -1418,7 +1418,7 @@ materialChecked:
         if (c)
             goto storeMark;
     }
-    inAir = as<Vehicle>(tire - 0x1a90)->tires[0].inAir;
+    inAir = element<&Vehicle::tires>(tire).inAir;
     {
         const bool c = wide(inAir) != 0;
         call.leave(v0, 0xffffffff);
@@ -1449,7 +1449,7 @@ tireTurned:
         if (call.callGuest(8, kMathfAddVector, kTirePlaced, {argIn64(a0, sum5), argIn(a1, cs2Plus16), argIn64(a2, rhs9)})) return;
     }
 tirePlaced:
-    skidMark = as<Vehicle>(tire - 0x1a90)->tires[0].skidMark;
+    skidMark = element<&Vehicle::tires>(tire).skidMark;
     markSlot = skidMark;
     mark = markSlot;
     call.move(a0, s3);
@@ -1715,9 +1715,9 @@ sideTurned:
         const uint32_t headingWordAt = headingBase + markWordOffsetSaved;
         element<&TheGame::skidMarkHeading>(headingWordAt + 0x3918) = yaw;
         const uint32_t markWordsBase4 = gameBase + 0x188000u;
-        as<Vehicle>(tire - 0x1a90)->tires[0].skidMark = mark;
+        element<&Vehicle::tires>(tire).skidMark = mark;
         const uint32_t materialWordAt = markWordsBase4 + markWordOffsetSaved;
-        const uint64_t skidMarkMaterial = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1a90)->tires[0].material));
+        const uint64_t skidMarkMaterial = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
         element<&TheGame::skidMarkHeadingTurn>(headingWordAt + 0x5088) = 0;
         const uint32_t colourWordAt = markWordsBase4 + markWordOffsetSaved;
         element<&TheGame::skidMarkMaterial>(materialWordAt + 0x2e48) = static_cast<uint32_t>(skidMarkMaterial);
@@ -1745,7 +1745,7 @@ sideTurned:
 noMark:
     call.leave(v0, 0xffffffff);
 storeMark:
-    as<Vehicle>(tire - 0x1b80)->tires[1].skidMark = call.reg(v0);
+    element<&Vehicle::tires>(tire).skidMark = call.reg(v0);
 marked:
     call.leave64(ra, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedRa);
 done:
@@ -1889,7 +1889,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     {
         {
             const uint32_t game = sdata->game;
-            const uint32_t curMark = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+            const uint32_t curMark = element<&Vehicle::tires>(tireDat).skidMark;
             const uint32_t markWordsBase = game + 0x188000u;
             // type: markWordAt TheGame 0x188000
             const uint32_t markWordOffset = curMark << 2;
@@ -1904,7 +1904,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         }
         if (wide(skidMarkAged) != 0)
             goto checkStretch;
-        material = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tireDat - 0x1a90)->tires[0].material));
+        material = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tireDat).material));
         call.leave64(a0, material);
         skidMarkMaterial = element<&TheGame::skidMarkMaterial>(call.reg(v0) + 0x2e48);
         call.leave(v1, skidMarkMaterial);
@@ -1981,7 +1981,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         if (!bozo::fcond(ctx))
             goto checkStretch;
         {
-            const uint32_t curMark2 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+            const uint32_t curMark2 = element<&Vehicle::tires>(tireDat).skidMark;
             const uint32_t headingBase = gameBase + 0x180000u;
             const uint32_t cs = as<Vehicle>(vehicleSaved)->cs;
             const uint32_t markWordOffset2 = curMark2 << 2;
@@ -2038,7 +2038,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     }
     {
         const uint32_t game2 = sdata->game;
-        const uint32_t tire2Mark = as<Vehicle>(tireDat - 0x1c70)->tires[2].skidMark;
+        const uint32_t tire2Mark = element<&Vehicle::tires>(tireDat).skidMark;
         const uint32_t agedBase = game2 + 0x18f4a4u;
         // type: agedAt TheGame 0x18f4a4
         const uint32_t markWordOffset3 = tire2Mark << 2;
@@ -2052,7 +2052,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     }
     if (wide(skidMarkAged2) == 0)
     {
-        as<Vehicle>(tireDat - 0x1c70)->tires[2].skidFrontStuck = 0;
+        element<&Vehicle::tires>(tireDat).skidFrontStuck = 0;
         goto clearBack;
     }
     skidFrontStuck2 = as<TireDat>(tireDat)->skidFrontStuck;
@@ -2284,7 +2284,7 @@ storeHeight:
     }
     goto checkStretch;
 clearBack:
-    as<Vehicle>(tireDat - 0x1c70)->tires[2].skidBackStuck = 0;
+    element<&Vehicle::tires>(tireDat).skidBackStuck = 0;
 checkStretch:
     call.move(v0, s5);
     if (stretchResult.full() != 0)
@@ -2321,7 +2321,7 @@ checkStretch:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t curMark3 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+                const uint32_t curMark3 = element<&Vehicle::tires>(tireDat).skidMark;
                 const uint32_t game6 = sdata->game;
                 const uint32_t quadIndexOffset9 = curMark3 << 6;
                 const uint32_t tireDatPlus485 = tireDat + 0x30;
@@ -2338,7 +2338,7 @@ checkStretch:
             if (call.callGuest(8, kMathfSubVector, kForwardLeft)) return;
         forwardLeft:
             {
-                const uint32_t curMark4 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+                const uint32_t curMark4 = element<&Vehicle::tires>(tireDat).skidMark;
                 const uint64_t lhs8 = turnedVectorAt.full();
                 const uint32_t game7 = sdata->game;
                 const uint64_t rhs = tirePosition.full();
@@ -2389,7 +2389,7 @@ checkStretch:
             vehicleCs = as<Vehicle>(vehicleSaved)->cs;
         }
         {
-            const uint32_t curMark5 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+            const uint32_t curMark5 = element<&Vehicle::tires>(tireDat).skidMark;
             const uint32_t game10 = sdata->game;
             const uint32_t markWordOffset7 = curMark5 << 2;
             yaw2 = as<HierCsPool>(vehicleCs)->yaw;

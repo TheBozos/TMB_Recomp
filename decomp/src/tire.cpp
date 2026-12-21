@@ -11,6 +11,7 @@ using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::element;
 using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
@@ -395,8 +396,8 @@ TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
     const RegVar otherRecordOffset{call, a2}; // a2, role 1
     const RegVar thisTire{call, s0}; // s0, role 1
     const RegVar otherTire{call, s1}; // s1, role 1
-    uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t vehicle2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t thisTireSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t otherTireSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     R5900Context *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &randomValue = f[0]; // f0, role 5
@@ -412,16 +413,16 @@ TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
         {
             const uint32_t tireOffsetA = tireRecordOffset + 0x1a90;
             const uint32_t tireOffsetB = otherRecordOffset + 0x1a90;
-            const uint32_t vehicle2 = self + tireOffsetB;
-            const uint32_t vehicle = self + tireOffsetA;
-            f[1] = as<Vehicle>(vehicle - 0x1a90)->tires[0].fallTime;
-            f[0] = as<Vehicle>(vehicle2 - 0x1a90)->tires[0].fallTime;
+            const uint32_t otherTireAt = self + tireOffsetB;
+            const uint32_t thisTireAt = self + tireOffsetA;
+            f[1] = element<&Vehicle::tires>(thisTireAt).fallTime;
+            f[0] = element<&Vehicle::tires>(otherTireAt).fallTime;
             call.leave(a1, tireOffsetA);
             call.leave(a2, tireOffsetB);
-            thisTire = vehicle;
-            vehicleSaved = thisTire;
-            otherTire = vehicle2;
-            vehicle2Saved = otherTire;
+            thisTire = thisTireAt;
+            thisTireSaved = thisTire;
+            otherTire = otherTireAt;
+            otherTireSaved = otherTire;
         }
         bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
         call.leave(v0, kKind140);
@@ -449,17 +450,17 @@ TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
     }
     else if (call.from != kRandom)
         return;
-    difference2 = bozo::fsub(ctx, as<Vehicle>(vehicle2Saved - 0x1a90)->tires[0].fallTime, randomValue);
+    difference2 = bozo::fsub(ctx, element<&Vehicle::tires>(otherTireSaved).fallTime, randomValue);
     f[1] = difference2;
-    as<Vehicle>(vehicleSaved - 0x1a90)->tires[0].fallTime = difference2;
+    element<&Vehicle::tires>(thisTireSaved).fallTime = difference2;
 deltaZ:
-    deltaZ2 = as<Vehicle>(vehicle2Saved - 0x1a90)->tires[0].deltaZ;
+    deltaZ2 = element<&Vehicle::tires>(otherTireSaved).deltaZ;
     f[1] = deltaZ2;
-    deltaZ3 = as<Vehicle>(vehicleSaved - 0x1a90)->tires[0].deltaZ;
+    deltaZ3 = element<&Vehicle::tires>(thisTireSaved).deltaZ;
     f[0] = deltaZ3;
     bozo::fcompare(ctx, bozo::ps2f::lt(deltaZ3, deltaZ2));
     if (bozo::fcond(ctx))
-        as<Vehicle>(vehicleSaved - 0x1c70)->tires[2].deltaZ = deltaZ2;
+        element<&Vehicle::tires>(thisTireSaved).deltaZ = deltaZ2;
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x18b960, 0x18b9d4u);
@@ -845,11 +846,11 @@ TMB_ROUTINE(0x18bab0, "tireCheckInitialDeltaZ__7Vehicle", calls, none)
     while (true)
     {
 rangeTire:
-        inAir = as<Vehicle>(tireCursor - 0x1a90)->tires[0].inAir;
+        inAir = element<&Vehicle::tires>(tireCursor).inAir;
         call.leave(v0, inAir);
         if (wide(inAir) != 0)
         {
-            f[0] = as<Vehicle>(tireCursor - 0x1a90)->tires[0].deltaZ;
+            f[0] = element<&Vehicle::tires>(tireCursor).deltaZ;
         }
         else
         {
@@ -913,18 +914,18 @@ rangeTire:
     while (true)
     {
 clampTire:
-        deltaZ = as<Vehicle>(clampCursor - 0x1a90)->tires[0].deltaZ;
+        deltaZ = element<&Vehicle::tires>(clampCursor).deltaZ;
         f[0] = deltaZ;
         bozo::fcompare(ctx, bozo::ps2f::lt(deltaZ, lowDeltaZ));
         if (bozo::fcond(ctx))
         {
-            as<Vehicle>(clampCursor - 0x1a90)->tires[0].deltaZ = lowDeltaZ;
+            element<&Vehicle::tires>(clampCursor).deltaZ = lowDeltaZ;
             f[0] = lowDeltaZ;
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(highDeltaZ, f[0]));
         if (bozo::fcond(ctx))
         {
-            as<Vehicle>(clampCursor - 0x1a90)->tires[0].deltaZ = highDeltaZ;
+            element<&Vehicle::tires>(clampCursor).deltaZ = highDeltaZ;
         }
         tiresLeft = tiresLeft - 0x1;
         call.leave(a0, clampCursor + 0xf0);
@@ -1142,7 +1143,7 @@ pivotPicked:
 tire:
         positionZ = as<Vehicle>(tireCursor - 0x1bb8)->tires[1].positionZ;
         f[1] = positionZ;
-        positionZ2 = as<Vehicle>(lowestTire - 0x1a90)->tires[0].positionZ;
+        positionZ2 = element<&Vehicle::tires>(lowestTire).positionZ;
         f[0] = positionZ2;
         bozo::fcompare(ctx, bozo::ps2f::lt(positionZ, positionZ2));
         if (bozo::fcond(ctx))
@@ -1157,16 +1158,16 @@ tire:
             break;
         if (call.checkpoint(32, kTire)) return;
     }
-    offsetX = as<Vehicle>(lowestTire - 0x1a90)->tires[0].offsetX;
+    offsetX = element<&Vehicle::tires>(lowestTire).offsetX;
     call.move(a1, sp);
     call.move(a2, s3);
     negOffsetX = offsetX ^ 0x80000000;
     as<VehicleTireUpdateCarHeightFrame>(call.sp())->negOffsetX = negOffsetX;
-    offsetY = as<Vehicle>(lowestTire - 0x1a90)->tires[0].offsetY;
+    offsetY = element<&Vehicle::tires>(lowestTire).offsetY;
     negOffsetY = offsetY ^ 0x80000000;
     f[0] = negOffsetY;
     as<VehicleTireUpdateCarHeightFrame>(call.sp())->negOffsetY = negOffsetY;
-    offsetZ = as<Vehicle>(lowestTire - 0x1a90)->tires[0].offsetZ;
+    offsetZ = element<&Vehicle::tires>(lowestTire).offsetZ;
     negOffsetZ = offsetZ ^ 0x80000000;
     f[1] = negOffsetZ;
     as<VehicleTireUpdateCarHeightFrame>(call.sp())->negOffsetZ = negOffsetZ;
@@ -1698,15 +1699,15 @@ rowsSet:
         while (true)
         {
     averageTire:
-            inAir = as<Vehicle>(tireCursor - 0x1a90)->tires[0].inAir;
+            inAir = element<&Vehicle::tires>(tireCursor).inAir;
             call.leave(v0, inAir);
             tiresLeft = tiresLeft - 0x1;
             if (wide(inAir) != 0)
             {
                 {
-                    const uint32_t fallTime = as<Vehicle>(tireCursor - 0x1a90)->tires[0].fallTime;
+                    const uint32_t fallTime = element<&Vehicle::tires>(tireCursor).fallTime;
                     const uint32_t sum = bozo::fadd(ctx, tireCount, f[5]);
-                    const uint32_t deltaZ = as<Vehicle>(tireCursor - 0x1a90)->tires[0].deltaZ;
+                    const uint32_t deltaZ = element<&Vehicle::tires>(tireCursor).deltaZ;
                     const uint32_t sum2 = bozo::fadd(ctx, fallTimeSum, fallTime);
                     const uint32_t sum3 = bozo::fadd(ctx, deltaZSum, deltaZ);
                     f[0] = deltaZ;
@@ -1736,13 +1737,13 @@ rowsSet:
             while (true)
             {
         setTire:
-                inAir2 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].inAir;
+                inAir2 = element<&Vehicle::tires>(tireCursor).inAir;
                 call.leave(v0, inAir2);
                 tiresLeft = tiresLeft - 0x1;
                 if (wide(inAir2) != 0)
                 {
-                    as<Vehicle>(tireCursor - 0x1a90)->tires[0].fallTime = averageFallTime;
-                    as<Vehicle>(tireCursor - 0x1a90)->tires[0].deltaZ = averageDeltaZ;
+                    element<&Vehicle::tires>(tireCursor).fallTime = averageFallTime;
+                    element<&Vehicle::tires>(tireCursor).deltaZ = averageDeltaZ;
                 }
                 call.leave(v1, tireCursor + 0xf0);
                 if (static_cast<int64_t>(tiresLeft.full()) < 0)
@@ -2254,7 +2255,7 @@ TMB_ROUTINE(0x189c90, "tireUpdateTires__7Vehicle", calls, none)
     uint32_t airborne3;
     uint32_t oldAirborne;
     uint64_t rolledOver2;
-    uint32_t vehicle2;
+    uint32_t tireRecordAt;
     uint32_t skidPlateContact;
     uint64_t hasHighBits;
     uint32_t isSteepSurface;
@@ -2461,34 +2462,34 @@ tire:
     tireBytes.setFull(bozo::mult(ctx->hi, ctx->lo, tireIndex, 0xf0u));
     {
         const uint32_t tireOffset = tireBytes + 0x1a90;
-        vehicle2 = vehicleSaved + tireOffset;
-        const uint32_t testOnlyFlag = as<Vehicle>(vehicle2 - 0x1a90)->tires[0].testOnly;
-        as<Vehicle>(vehicle2 - 0x1a90)->tires[0].steepContact = 0;
-        as<Vehicle>(vehicle2 - 0x1a90)->tires[0].wasTestOnly = testOnlyFlag;
-        as<Vehicle>(vehicle2 - 0x1a90)->tires[0].testOnly = 0;
-        testPassValue = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(groundHitInfo - 0xb10)->hitResults[0].testPass)));
+        tireRecordAt = vehicleSaved + tireOffset;
+        const uint32_t testOnlyFlag = element<&Vehicle::tires>(tireRecordAt).testOnly;
+        element<&Vehicle::tires>(tireRecordAt).steepContact = 0;
+        element<&Vehicle::tires>(tireRecordAt).wasTestOnly = testOnlyFlag;
+        element<&Vehicle::tires>(tireRecordAt).testOnly = 0;
+        testPassValue = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&Vehicle::hitResults>(groundHitInfo).testPass)));
         call.leave64(v0, testPassValue);
         call.leave(v1, testOnlyFlag);
         call.leave(a0, 2);
-        call.leave(s0, vehicle2);
+        call.leave(s0, tireRecordAt);
     }
     if (testPassValue != 2ull)
     {
-        call.leave(v1, as<Vehicle>(groundHitInfo - 0xb10)->hitResults[0].surface);
+        call.leave(v1, element<&Vehicle::hitResults>(groundHitInfo).surface);
     }
     else
     {
         simpleTireTest = as<Vehicle>(vehicleSaved)->simpleTireTest;
         call.leave(v0, simpleTireTest);
-        call.leave(a0, vehicle2 + 0x30);
+        call.leave(a0, tireRecordAt + 0x30);
         if (wide(simpleTireTest) != 0)
         {
-            f[0] = std::bit_cast<uint32_t>(as<FVector>(vehicle2 + 0x30)->z);
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(tireRecordAt + 0x30)->z);
             call.move(a1, sp);
             call.leave(a2, 0);
             sum23 = bozo::fadd(ctx, f[0], oneFloat);
             f[0] = sum23;
-            as<FVector>(vehicle2 + 0x30)->z = std::bit_cast<float>(static_cast<uint32_t>(sum23));
+            as<FVector>(tireRecordAt + 0x30)->z = std::bit_cast<float>(static_cast<uint32_t>(sum23));
             if (call.callGuest(8, kHdHatTest, kHatTested)) return;
         hatTested:
             {
@@ -2588,9 +2589,9 @@ L189e88:
     if (bozo::fcond(ctx))
     {
         as<Vehicle>(vehicleSaved)->onDefaultHeight = 1u;
-        hit = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(groundInfo - 0xb10)->hitResults[0].hit));
+        hit = static_cast<uint64_t>(static_cast<int8_t>(element<&Vehicle::hitResults>(groundInfo).hit));
         call.leave64(v0, hit);
-        call.leave(a0, as<Vehicle>(groundInfo - 0xb10)->hitResults[0].hit);
+        call.leave(a0, element<&Vehicle::hitResults>(groundInfo).hit);
         if (hit == 0)
             goto L18a254;
         {
@@ -2633,7 +2634,7 @@ L189e88:
     }
     if (call.callGuest(8, kMathfCopyVector, kRestartPointSaved, {argIn(a0, vehicleSaved + 0x1e70), argIn(a1, vehicleSaved + 0x1d0)})) return;
 restartPointSaved:
-    call.leave(a0, as<Vehicle>(groundInfo - 0xb10)->hitResults[0].hit);
+    call.leave(a0, element<&Vehicle::hitResults>(groundInfo).hit);
 L189f48:
     call.move(s1, s4);
     if (call.reg64(a0) == 0)
@@ -3253,7 +3254,7 @@ L18a510:
     call.leave(a0, 0xf0);
     tireCursor = vehicleSaved + 0x1a90;
 extremeTire:
-    inAir4 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].inAir;
+    inAir4 = element<&Vehicle::tires>(tireCursor).inAir;
     call.leave(v0, inAir4);
     if (wide(inAir4) == 0)
     {
@@ -3267,7 +3268,7 @@ extremeTire:
         const uint32_t highestTire = as<Vehicle>(vehicleSaved)->highestTire;
         call.leave(v0, highestTire);
     }
-    positionZ11 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].positionZ;
+    positionZ11 = element<&Vehicle::tires>(tireCursor).positionZ;
     f[1] = positionZ11;
     extremeOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     extremeTireAt = extremeOffset + vehicleSaved;
@@ -3341,7 +3342,7 @@ countTire:
     }
     if (call.reg64(t2) != 1ull)
         goto L18a68c;
-    inAir5 = as<Vehicle>(countedTire - 0x1a90)->tires[0].inAir;
+    inAir5 = element<&Vehicle::tires>(countedTire).inAir;
     call.leave(v0, inAir5);
     if (wide(inAir5) == 0)
     {
@@ -3380,7 +3381,7 @@ L18a674:
         const uint32_t frameTime5 = as<Vehicle>(vehicleSaved)->frameTime;
         const uint32_t asFloat3 = bozo::ps2f::fromInt(frameTime5);
         const uint32_t c0_15 = 0x3e19999au; // 0.15f
-        const uint32_t fallTime = as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime;
+        const uint32_t fallTime = element<&Vehicle::tires>(countedTire).fallTime;
         const uint32_t product14 = bozo::fmul(ctx, asFloat3, c0_15);
         f[0] = product14;
         f[1] = fallTime;
@@ -3394,7 +3395,7 @@ L18a68c:
         if (c)
             goto L18a724;
     }
-    inAir6 = as<Vehicle>(countedTire - 0x1a90)->tires[0].inAir;
+    inAir6 = element<&Vehicle::tires>(countedTire).inAir;
     call.leave(v0, inAir6);
     if (wide(inAir6) == 0)
     {
@@ -3434,7 +3435,7 @@ L18a704:
     {
         const uint32_t frameTime6 = as<Vehicle>(vehicleSaved)->frameTime;
         const uint32_t asFloat4 = bozo::ps2f::fromInt(frameTime6);
-        const uint32_t fallTime2 = as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime;
+        const uint32_t fallTime2 = element<&Vehicle::tires>(countedTire).fallTime;
         const uint32_t product15 = bozo::fmul(ctx, asFloat4, f[5]);
         f[0] = product15;
         f[1] = fallTime2;
@@ -3443,7 +3444,7 @@ L18a714:
     {
         const uint32_t sum18 = bozo::fadd(ctx, f[0], f[3]);
         const uint32_t sum19 = bozo::fadd(ctx, f[1], sum18);
-        as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime = sum19;
+        element<&Vehicle::tires>(countedTire).fallTime = sum19;
         f[0] = sum18;
         f[1] = sum19;
     }
@@ -3451,11 +3452,11 @@ L18a714:
 L18a724:
     if (call.reg64(a3) != call.reg64(v0))
     {
-        f[0] = as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime;
+        f[0] = element<&Vehicle::tires>(countedTire).fallTime;
     }
     else
     {
-        inAir7 = as<Vehicle>(countedTire - 0x1a90)->tires[0].inAir;
+        inAir7 = element<&Vehicle::tires>(countedTire).inAir;
         call.leave(v0, inAir7);
         if (wide(inAir7) == 0)
         {
@@ -3468,13 +3469,13 @@ L18a724:
         f[4] = speedRatio6;
         call.leave(at, 0x3f000000); // 0.5f
         {
-            const uint32_t fallTime3 = as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime;
+            const uint32_t fallTime3 = element<&Vehicle::tires>(countedTire).fallTime;
             const uint32_t product16 = bozo::fmul(ctx, asFloat10, f[5]);
             const uint32_t product17 = bozo::fmul(ctx, asFloat10, 0x3f000000u);
             const uint32_t product18 = bozo::fmul(ctx, product16, speedRatio6);
             const uint32_t difference7 = bozo::fsub(ctx, product17, product18);
             const uint32_t sum20 = bozo::fadd(ctx, fallTime3, difference7);
-            as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime = sum20;
+            element<&Vehicle::tires>(countedTire).fallTime = sum20;
             f[0] = product18;
             f[1] = difference7;
             f[2] = sum20;
@@ -3485,10 +3486,10 @@ L18a724:
     frameTime8 = as<Vehicle>(vehicleSaved)->frameTime;
     asFloat11 = bozo::ps2f::fromInt(frameTime8);
     f[1] = asFloat11;
-    call.leave(v0, as<Vehicle>(countedTire - 0x1a90)->tires[0].inAir);
+    call.leave(v0, element<&Vehicle::tires>(countedTire).inAir);
     sum24 = bozo::fadd(ctx, f[0], asFloat11);
     f[0] = sum24;
-    as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime = sum24;
+    element<&Vehicle::tires>(countedTire).fallTime = sum24;
 L18a780:
     f[0] = as<Vehicle>(vehicleSaved)->grip;
 L18a784:
@@ -3500,7 +3501,7 @@ L18a784:
     }
     if (call.reg64(v0) != 0)
     {
-        f[1] = as<Vehicle>(countedTire - 0x1a90)->tires[0].fallTime;
+        f[1] = element<&Vehicle::tires>(countedTire).fallTime;
     }
     else
     {
@@ -3509,12 +3510,12 @@ L18a784:
         call.leave(v0, 0xffffffff);
         if (wide(suspSmcSetting2) != 0xffffffffffffffffull)
         {
-            call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(countedTire - 0x1b80)->tires[1].material)));
+            call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(countedTire).material)));
         }
         else
         {
             {
-                const uint64_t suspSmcSetting = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(countedTire - 0x1a90)->tires[0].material));
+                const uint64_t suspSmcSetting = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(countedTire).material));
                 as<Vehicle>(vehicleSaved)->suspSmcSetting = static_cast<uint32_t>(suspSmcSetting);
                 call.leave64(v0, suspSmcSetting);
                 call.leave(a1, 1);
@@ -3643,13 +3644,13 @@ L18a844:
     while (true)
     {
 flatTire:
-        inAir8 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].inAir;
+        inAir8 = element<&Vehicle::tires>(tireCursor).inAir;
         call.leave(v0, inAir8);
         tireNumber = tireIndex - 0x1;
         tireIndex = tireNumber;
         if (wide(inAir8) == 0)
         {
-            planePitch = as<Vehicle>(tireCursor - 0x1a90)->tires[0].planePitch;
+            planePitch = element<&Vehicle::tires>(tireCursor).planePitch;
             f[0] = planePitch;
             f[3] = bozo::fadd(ctx, f[3], planePitch);
         }
@@ -3725,20 +3726,20 @@ L18a970:
         while (true)
         {
     springTire:
-            inAir9 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].inAir;
+            inAir9 = element<&Vehicle::tires>(tireCursor).inAir;
             call.leave(v0, inAir9);
             tireNumber = tireIndex - 0x1;
             tireIndex = tireNumber;
             if (wide(inAir9) != 0)
             {
                 {
-                    const uint32_t fallTime4 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].fallTime;
-                    const uint32_t positionZ6 = as<Vehicle>(tireCursor - 0x1a90)->tires[0].positionZ;
+                    const uint32_t fallTime4 = element<&Vehicle::tires>(tireCursor).fallTime;
+                    const uint32_t positionZ6 = element<&Vehicle::tires>(tireCursor).positionZ;
                     const uint32_t product23 = bozo::fmul(ctx, fallTime4, f[2]);
-                    as<Vehicle>(tireCursor - 0x1a90)->tires[0].deltaZ = 0;
+                    element<&Vehicle::tires>(tireCursor).deltaZ = 0;
                     const uint32_t sum22 = bozo::fadd(ctx, positionZ6, maxHeightDiff);
-                    as<Vehicle>(tireCursor - 0x1a90)->tires[0].fallTime = product23;
-                    as<Vehicle>(tireCursor - 0x1a90)->tires[0].positionZ = sum22;
+                    element<&Vehicle::tires>(tireCursor).fallTime = product23;
+                    element<&Vehicle::tires>(tireCursor).positionZ = sum22;
                     f[0] = product23;
                     f[1] = sum22;
                 }

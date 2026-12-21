@@ -365,7 +365,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
         if (part == 0)
         {
             const uint32_t stand = standCursor;
-            const int32_t state = std::bit_cast<int32_t>(as<HealthStands>(stand - 0x10)->stands[0].state);
+            const int32_t state = std::bit_cast<int32_t>(element<&HealthStands::stands>(stand).state);
             call.leave(v0, static_cast<uint32_t>(state));
             standsLeft = standsLeft - 1;
             call.leave(v1, state < 2);
@@ -374,10 +374,10 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
                 inertFrames.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), framesPerSecond));
                 if (state == 2)
                 {
-                    as<HealthStands>(stand - 0x10)->stands[0].car = 0;
-                    as<HealthStands>(stand - 0x10)->stands[0].state = inertState;
-                    call.leave(a0, as<HealthStands>(stand - 0x10)->stands[0].id);
-                    as<HealthStands>(stand - 0x10)->stands[0].timer = inertFrames;
+                    element<&HealthStands::stands>(stand).car = 0;
+                    element<&HealthStands::stands>(stand).state = inertState;
+                    call.leave(a0, element<&HealthStands::stands>(stand).id);
+                    element<&HealthStands::stands>(stand).timer = inertFrames;
                     if (call.callGuest(8, kSetInert, kInert))
                         return;
                     part = 1;

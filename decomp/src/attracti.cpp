@@ -497,7 +497,7 @@ TMB_ROUTINE(0x10a640, "attractiInitGroupInfo__FP8GroupDat", calls, none)
             const uint32_t j = static_cast<uint32_t>(slot), own = ownByteAt;
             {
                 // type: a2 AttractGroup 0x20
-                as<AttractGroup>(pathPointAt - 0x20)->pathPoint[0] = std::bit_cast<int16_t>(static_cast<uint16_t>(0xffff));
+                element<&AttractGroup::pathPoint>(pathPointAt) = std::bit_cast<int16_t>(static_cast<uint16_t>(0xffff));
                 call.write<uint8_t>(fillRun + j, 0xff);
                 const uint32_t runByteAt = clearRun + j;
                 call.write<uint8_t>(runByteAt, 0);

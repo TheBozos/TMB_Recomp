@@ -1067,81 +1067,81 @@ group:
     }
     call.leave(v0, as<AttractGroup>(call.reg(v1))->rotation);
     call.leave(s0, call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, vecX));
-    if (call.reg64(v0) == 0)
-        goto unrotated;
+    if (call.reg64(v0) != 0)
     {
-        f[14] = call.reg(v0);
-        f[14] = bozo::ps2f::fromInt(f[14]);
-        f[0] = call.read<uint32_t>(0x4f725c); // 3.14159f
-        f[1] = 0x43340000u;
-        f[20] = 0;
-        const uint64_t s0Value = call.reg64(s0);
-        f[14] = bozo::fmul(ctx, f[14], f[0]);
-        f[12] = f[20];
-        f[13] = f[20];
-        f[14] = bozo::fdiv(ctx, f[14], f[1]);
-        call.leave(at, 0x43340000);
-        call.leave64(a0, s0Value);
+        {
+            f[14] = call.reg(v0);
+            f[14] = bozo::ps2f::fromInt(f[14]);
+            f[0] = call.read<uint32_t>(0x4f725c); // 3.14159f
+            f[1] = 0x43340000u;
+            f[20] = 0;
+            const uint64_t s0Value = call.reg64(s0);
+            f[14] = bozo::fmul(ctx, f[14], f[0]);
+            f[12] = f[20];
+            f[13] = f[20];
+            f[14] = bozo::fdiv(ctx, f[14], f[1]);
+            call.leave(at, 0x43340000);
+            call.leave64(a0, s0Value);
+        }
+        if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
+    angleSet:
+        call.move(a0, sp);
+        call.move(a1, s0);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
+    rotated:
+        {
+            const uint32_t groups = element<&AttractorPoints::groups>(call.reg(s1));
+            const uint64_t s0Value2 = call.reg64(s0);
+            f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
+            const uint64_t a0Value2 = call.reg64(sp);
+            // type: groups AttractGroup
+            f[0] = as<AttractGroup>(groups)->x;
+            const uint32_t a2Value = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
+            f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
+            f[1] = bozo::fsub(ctx, f[1], f[0]);
+            f[3] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
+            as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecX = f[1];
+            f[0] = as<AttractGroup>(groups)->y;
+            as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecZ = f[3];
+            f[2] = bozo::fsub(ctx, f[2], f[0]);
+            as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecY = f[2];
+            call.leave(v0, groups);
+            call.leave64(a0, a0Value2);
+            call.leave64(a1, s0Value2);
+            call.leave(a2, a2Value);
+        }
+        if (call.callGuest(8, kMathfMulVec, kLocal)) return;
+    local:
+        f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
+            goto nextGroup;
+        }
+        call.leave(v0, element<&AttractorPoints::groups>(call.reg(s1)));
+        // type: v0 AttractGroup
+        f[0] = as<AttractGroup>(call.reg(v0))->width;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localY;
+        if (!bozo::fcond(ctx))
+            goto reloadCount;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
+            goto nextGroup;
+        }
+        f[0] = as<AttractGroup>(call.reg(v0))->depth;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
+            goto nextGroup;
+        }
+        call.move(s6, s4);
+        goto done;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
-angleSet:
-    call.move(a0, sp);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
-rotated:
-    {
-        const uint32_t groups = element<&AttractorPoints::groups>(call.reg(s1));
-        const uint64_t s0Value2 = call.reg64(s0);
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
-        const uint64_t a0Value2 = call.reg64(sp);
-        // type: groups AttractGroup
-        f[0] = as<AttractGroup>(groups)->x;
-        const uint32_t a2Value = call.sp() + offsetof(AttractorPointsAttractGetGroupTestPointIsInFrame, localX);
-        f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
-        f[1] = bozo::fsub(ctx, f[1], f[0]);
-        f[3] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
-        as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecX = f[1];
-        f[0] = as<AttractGroup>(groups)->y;
-        as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecZ = f[3];
-        f[2] = bozo::fsub(ctx, f[2], f[0]);
-        as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecY = f[2];
-        call.leave(v0, groups);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, s0Value2);
-        call.leave(a2, a2Value);
-    }
-    if (call.callGuest(8, kMathfMulVec, kLocal)) return;
-local:
-    f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
-        goto nextGroup;
-    }
-    call.leave(v0, element<&AttractorPoints::groups>(call.reg(s1)));
-    // type: v0 AttractGroup
-    f[0] = as<AttractGroup>(call.reg(v0))->width;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    f[1] = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localY;
-    if (!bozo::fcond(ctx))
-        goto reloadCount;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
-        goto nextGroup;
-    }
-    f[0] = as<AttractGroup>(call.reg(v0))->depth;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, fieldAt<&TheGame::attractNumGroups>(self + 0x250));
-        goto nextGroup;
-    }
-    call.move(s6, s4);
-    goto done;
-unrotated:
     // type: v1 AttractGroup
     f[1] = as<AttractGroup>(call.reg(v1))->x;
     f[2] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
@@ -1596,20 +1596,20 @@ offset:
     f[20] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
     call.move(a0, sp);
-    if (!bozo::fcond(ctx))
-        goto reloadCount;
-    call.move(a1, s5);
-    if (call.callGuest(8, kMathfDotProduct, kDot)) return;
-dot:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
-    if (!bozo::fcond(ctx))
+    if (bozo::fcond(ctx))
     {
-        call.leave(v1, fieldAt<&TheGame::attractNumPoints>(self + 0x248));
-        goto next;
+        call.move(a1, s5);
+        if (call.callGuest(8, kMathfDotProduct, kDot)) return;
+    dot:
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, fieldAt<&TheGame::attractNumPoints>(self + 0x248));
+            goto next;
+        }
+        f[21] = f[20];
+        call.move(s4, s1);
     }
-    f[21] = f[20];
-    call.move(s4, s1);
-reloadCount:
     call.leave(v1, fieldAt<&TheGame::attractNumPoints>(self + 0x248));
 next:
     call.leave(s1, call.reg(s1) + 1);
@@ -1705,37 +1705,39 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
         call.move(a0, s0);
         call.leave(a1, 0);
         call.leave(a2, 3);
-        goto pick;
     }
+    else
     {
-        const uint64_t prison = call.reg64(v0) | 0x2ee0ull;
-        const uint32_t prison2 = call.reg(a1) + static_cast<uint32_t>(prison);
-        // type: prison2 Prison
-        attractStartPoints = fieldAt<&TheGame::attractStartPoints>(prison2 + 0xf8);
-    }
-    {
-        const bool c = wide(attractStartPoints) != 0;
-        call.leave(v0, static_cast<int64_t>(wide(attractStartPoints)) < 3);
-        if (!c)
         {
-            call.move(a0, s0);
-            call.leave(a1, 0);
-            call.leave(a2, 1);
+            const uint64_t prison = call.reg64(v0) | 0x2ee0ull;
+            const uint32_t prison2 = call.reg(a1) + static_cast<uint32_t>(prison);
+            // type: prison2 Prison
+            attractStartPoints = fieldAt<&TheGame::attractStartPoints>(prison2 + 0xf8);
+        }
+        {
+            const bool c = wide(attractStartPoints) != 0;
+            call.leave(v0, static_cast<int64_t>(wide(attractStartPoints)) < 3);
+            if (!c)
+            {
+                call.move(a0, s0);
+                call.leave(a1, 0);
+                call.leave(a2, 1);
+                goto pick;
+            }
+        }
+        call.move(a0, s0);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a1, 2);
+            call.leave(a2, 3);
             goto pick;
         }
-    }
-    call.move(a0, s0);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(a1, 2);
-        call.leave(a2, 3);
-        goto pick;
-    }
-    {
-        const uint32_t numStartPoints = as<AttractorPoints>(self)->numStartPoints;
-        const uint32_t a2Value = numStartPoints - 0x1;
-        call.leave(a1, 4);
-        call.leave(a2, a2Value);
+        {
+            const uint32_t numStartPoints = as<AttractorPoints>(self)->numStartPoints;
+            const uint32_t a2Value = numStartPoints - 0x1;
+            call.leave(a1, 4);
+            call.leave(a2, a2Value);
+        }
     }
 pick:
      if (call.callGuest(8, kAttractGetStartPointInRange, kModeThreePicked)) return;
@@ -1826,30 +1828,31 @@ entry:
     if (taken != 0)
     {
         call.leave(s1, call.reg(s1) + 1);
-        goto loopTest;
     }
+    else
     {
-        const uint64_t point = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->point));
-        const uint64_t s4Value = call.reg64(s4);
-        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(self);
-        const uint32_t a1Value2 = static_cast<uint32_t>(point) << 5;
-        const uint32_t a1Value3 = attractPoints + a1Value2;
-        call.leave(v0, attractPoints);
-        call.leave64(a0, s4Value);
-        call.leave(a1, a1Value3);
-        call.leave64(s0, point);
+        {
+            const uint64_t point = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(call.reg(v1))->point));
+            const uint64_t s4Value = call.reg64(s4);
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(self);
+            const uint32_t a1Value2 = static_cast<uint32_t>(point) << 5;
+            const uint32_t a1Value3 = attractPoints + a1Value2;
+            call.leave(v0, attractPoints);
+            call.leave64(a0, s4Value);
+            call.leave(a1, a1Value3);
+            call.leave64(s0, point);
+        }
+        if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+    measured:
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        call.leave(a1, fieldAt<&TheGame::attractNumStartPoints>(self + 0x24c));
+        if (bozo::fcond(ctx))
+        {
+            call.move(s3, s0);
+            f[20] = f[0];
+        }
+        call.leave(s1, call.reg(s1) + 1);
     }
-    if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
-measured:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    call.leave(a1, fieldAt<&TheGame::attractNumStartPoints>(self + 0x24c));
-    if (bozo::fcond(ctx))
-    {
-        call.move(s3, s0);
-        f[20] = f[0];
-    }
-    call.leave(s1, call.reg(s1) + 1);
-loopTest:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) != 0)
     {
@@ -2101,22 +2104,22 @@ drawAfterClear:
 singleEntry:
     call.leave(a1, as<AttractorPoints>(self)->numPoints);
     call.move(s0, s3);
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0)
-        goto noPoints;
-    call.leave(a0, 0);
-    if (call.callGuest(8, kMathfRand, kPointDrawn)) return;
-pointDrawn:
+    if (static_cast<int64_t>(call.reg64(a1)) > 0)
     {
-        const uint32_t startPoints = as<AttractorPoints>(self)->startPoints;
-        const uint32_t startPointEntry5 = call.reg(s0) << 2;
-        const uint32_t startPointEntry6 = startPointEntry5 + startPoints;
-        // type: startPointEntry6 StartPointEntry
-        as<StartPointEntry>(startPointEntry6)->point = call.reg(v0);
-        call.leave(v1, startPointEntry6);
-        call.leave(a0, startPoints);
+        call.leave(a0, 0);
+        if (call.callGuest(8, kMathfRand, kPointDrawn)) return;
+    pointDrawn:
+        {
+            const uint32_t startPoints = as<AttractorPoints>(self)->startPoints;
+            const uint32_t startPointEntry5 = call.reg(s0) << 2;
+            const uint32_t startPointEntry6 = startPointEntry5 + startPoints;
+            // type: startPointEntry6 StartPointEntry
+            as<StartPointEntry>(startPointEntry6)->point = call.reg(v0);
+            call.leave(v1, startPointEntry6);
+            call.leave(a0, startPoints);
+        }
     }
-    goto result;
-noPoints:
+    else
     {
         const uint32_t startPoints2 = as<AttractorPoints>(self)->startPoints;
         const uint32_t v1Value2 = call.reg(s0) << 2;
@@ -2207,58 +2210,59 @@ depthDrawn:
     // type: s1 AttractGroup
     call.leave(v0, as<AttractGroup>(attractGroupSaved)->rotation);
     f[22] = f[0];
-    if (call.reg64(v0) == 0)
-        goto unrotated;
+    if (call.reg64(v0) != 0)
     {
-        f[14] = call.reg(v0);
-        f[14] = bozo::ps2f::fromInt(f[14]);
-        f[0] = call.read<uint32_t>(0x4f7278); // 3.14159f
-        f[1] = 0x43340000u;
-        const uint32_t s0Value = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
-        f[12] = f[20];
-        f[14] = bozo::fmul(ctx, f[14], f[0]);
-        f[13] = f[20];
-        f[14] = bozo::fdiv(ctx, f[14], f[1]);
-        call.leave(at, 0x43340000);
-        call.leave(a0, s0Value);
-        call.leave(s0, s0Value);
+        {
+            f[14] = call.reg(v0);
+            f[14] = bozo::ps2f::fromInt(f[14]);
+            f[0] = call.read<uint32_t>(0x4f7278); // 3.14159f
+            f[1] = 0x43340000u;
+            const uint32_t s0Value = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
+            f[12] = f[20];
+            f[14] = bozo::fmul(ctx, f[14], f[0]);
+            f[13] = f[20];
+            f[14] = bozo::fdiv(ctx, f[14], f[1]);
+            call.leave(at, 0x43340000);
+            call.leave(a0, s0Value);
+            call.leave(s0, s0Value);
+        }
+        if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
+    angleSet:
+        call.move(a0, sp);
+        call.move(a1, s0);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
+    rotated:
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetX = f[21];
+        call.move(a1, s0);
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetY = f[22];
+        call.move(a0, sp);
+        as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetZ = f[20];
+        call.leave(a2, call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, rotatedX));
+        if (call.callGuest(8, kMathfMulVec, kTurned)) return;
+    turned:
+        f[0] = as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->rotatedX;
+        f[1] = element<&TheGame::attractGroups>(attractGroupSaved).x;
+        f[2] = as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->rotatedY;
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        f[0] = element<&TheGame::attractGroups>(attractGroupSaved).y;
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        f[1] = element<&TheGame::attractGroups>(attractGroupSaved).z;
+        as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     }
-    if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
-angleSet:
-    call.move(a0, sp);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
-rotated:
-    as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetX = f[21];
-    call.move(a1, s0);
-    as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetY = f[22];
-    call.move(a0, sp);
-    as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetZ = f[20];
-    call.leave(a2, call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, rotatedX));
-    if (call.callGuest(8, kMathfMulVec, kTurned)) return;
-turned:
-    f[0] = as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->rotatedX;
-    f[1] = element<&TheGame::attractGroups>(attractGroupSaved).x;
-    f[2] = as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->rotatedY;
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = element<&TheGame::attractGroups>(attractGroupSaved).y;
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    f[1] = element<&TheGame::attractGroups>(attractGroupSaved).z;
-    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    goto done;
-unrotated:
-    // type: s1 AttractGroup
-    f[0] = as<AttractGroup>(attractGroupSaved)->x;
-    f[0] = bozo::fadd(ctx, f[0], f[21]);
-    as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    f[1] = as<AttractGroup>(attractGroupSaved)->y;
-    f[1] = bozo::fadd(ctx, f[1], f[22]);
-    as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = as<AttractGroup>(attractGroupSaved)->z;
-    as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-done:
+    else
+    {
+        // type: s1 AttractGroup
+        f[0] = as<AttractGroup>(attractGroupSaved)->x;
+        f[0] = bozo::fadd(ctx, f[0], f[21]);
+        as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        f[1] = as<AttractGroup>(attractGroupSaved)->y;
+        f[1] = bozo::fadd(ctx, f[1], f[22]);
+        as<FVector>(fvector)->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+        f[0] = as<AttractGroup>(attractGroupSaved)->z;
+        as<FVector>(fvector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    }
     call.leave64(ra, as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedRa);
     call.leave64(s2, as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedS2);
     call.leave64(s1, as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->savedS1);

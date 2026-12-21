@@ -158,14 +158,15 @@ clearRow:
         call.leave(v1, v1Value2);
         call.leave(a0, 0x13);
     }
-clearWeight:
-    element<&GameBss::partWeight>(call.reg(v0)) = 0;
-    call.leave(a0, call.reg(a0) - 0x1);
-    call.leave(v0, call.reg(v0) - 0x4);
-    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    while (true)
     {
+clearWeight:
+        element<&GameBss::partWeight>(call.reg(v0)) = 0;
+        call.leave(a0, call.reg(a0) - 0x1);
+        call.leave(v0, call.reg(v0) - 0x4);
+        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+            break;
         if (call.checkpoint(32, kClearWeight)) return;
-        goto clearWeight;
     }
     {
         v1Value3 = call.reg64(v1);
@@ -180,18 +181,19 @@ clearWeight:
         goto clearRow;
     }
     sdata->updateWithVSyncCallback = call.reg(a3);
-    if (call.reg64(a3) == 0)
-        goto afterF204a68;
-    call.leave(a0, 0);
-    if (call.callGuest(8, kF203b80, kAfterF203b80)) return;
-afterF203b80:
+    if (call.reg64(a3) != 0)
     {
-        const uint32_t evenOdd = call.reg64(v0) < 0x1ull;
-        sdata->evenOdd = evenOdd;
-        call.leave(v0, evenOdd);
-        call.leave(a0, 0x202238u);
+        call.leave(a0, 0);
+        if (call.callGuest(8, kF203b80, kAfterF203b80)) return;
+    afterF203b80:
+        {
+            const uint32_t evenOdd = call.reg64(v0) < 0x1ull;
+            sdata->evenOdd = evenOdd;
+            call.leave(v0, evenOdd);
+            call.leave(a0, 0x202238u);
+        }
+        if (call.callGuest(8, kF204a68, kAfterF204a68)) return;
     }
-    if (call.callGuest(8, kF204a68, kAfterF204a68)) return;
 afterF204a68:
     {
         const uint32_t v1Value4 = call.reg(s2) - call.reg(s0);
@@ -212,34 +214,35 @@ afterF204a68:
         call.leave(a1, 0x750000);
         call.leave(t4, 0);
     }
-    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
-        goto section1;
-fillSection0:
+    if (static_cast<int64_t>(call.reg64(s0)) > 0)
     {
-        const uint32_t v0Value8 = call.reg(s2) - call.reg(s0);
-        f[0] = 0x41700000u;
-        const uint32_t v0Value9 = v0Value8 + 0x190;
-        const uint32_t v1Value6 = call.reg(t4) + 1;
-        f[1] = v0Value9;
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        const uint32_t a0Value2 = call.reg(s4) - 0x7808;
-        const uint32_t v0Value10 = v1Value6 << 2;
-        const uint32_t v0Value11 = v0Value10 + a0Value2;
-        v1Value7 = static_cast<int64_t>(wide(v1Value6)) < static_cast<int64_t>(call.reg64(s0));
-        f[0] = bozo::fdiv(ctx, f[0], f[1]);
-        element<&GameBss::partWeight>(v0Value11) = f[0];
-        call.leave(at, 0x41700000);
-        call.leave(v0, v0Value11);
-        call.leave(v1, v1Value7);
-        call.leave(a0, a0Value2);
-        call.leave(t4, v1Value6);
+        while (true)
+        {
+    fillSection0:
+            {
+                const uint32_t v0Value8 = call.reg(s2) - call.reg(s0);
+                f[0] = 0x41700000u;
+                const uint32_t v0Value9 = v0Value8 + 0x190;
+                const uint32_t v1Value6 = call.reg(t4) + 1;
+                f[1] = v0Value9;
+                f[1] = bozo::ps2f::fromInt(f[1]);
+                const uint32_t a0Value2 = call.reg(s4) - 0x7808;
+                const uint32_t v0Value10 = v1Value6 << 2;
+                const uint32_t v0Value11 = v0Value10 + a0Value2;
+                v1Value7 = static_cast<int64_t>(wide(v1Value6)) < static_cast<int64_t>(call.reg64(s0));
+                f[0] = bozo::fdiv(ctx, f[0], f[1]);
+                element<&GameBss::partWeight>(v0Value11) = f[0];
+                call.leave(at, 0x41700000);
+                call.leave(v0, v0Value11);
+                call.leave(v1, v1Value7);
+                call.leave(a0, a0Value2);
+                call.leave(t4, v1Value6);
+            }
+            if (wide(v1Value7) == 0)
+                break;
+            if (call.checkpoint(32, kFillSection0)) return;
+        }
     }
-    if (wide(v1Value7) != 0)
-    {
-        if (call.checkpoint(32, kFillSection0)) return;
-        goto fillSection0;
-    }
-section1:
     {
         a1Value2 = 0 | 0xea60ull;
         a0Value3 = 0x30000ull | 0x2000ull;
@@ -302,31 +305,32 @@ section2:
         call.leave(a2, a2Value2);
         call.leave(a3, portionWeight3);
     }
-    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
-        goto section3;
+    if (static_cast<int64_t>(call.reg64(s0)) > 0)
     {
-        f[0] = 0x43480000u;
-        const uint32_t v1Value9 = call.reg(t5) + 0xa4;
-        f[0] = bozo::fdiv(ctx, f[0], f[1]);
-        call.leave(at, 0x43480000);
-        call.leave(v1, v1Value9);
+        {
+            f[0] = 0x43480000u;
+            const uint32_t v1Value9 = call.reg(t5) + 0xa4;
+            f[0] = bozo::fdiv(ctx, f[0], f[1]);
+            call.leave(at, 0x43480000);
+            call.leave(v1, v1Value9);
+        }
+        while (true)
+        {
+    fillSection2:
+            {
+                element<&GameBss::partWeight>(call.reg(v1)) = f[0];
+                const uint32_t t4Value = call.reg(t4) + 1;
+                const uint32_t v1Value10 = call.reg(v1) + 4;
+                v0Value12 = static_cast<int64_t>(wide(t4Value)) < static_cast<int64_t>(call.reg64(s0));
+                call.leave(v0, v0Value12);
+                call.leave(v1, v1Value10);
+                call.leave(t4, t4Value);
+            }
+            if (wide(v0Value12) == 0)
+                break;
+            if (call.checkpoint(32, kFillSection2)) return;
+        }
     }
-fillSection2:
-    {
-        element<&GameBss::partWeight>(call.reg(v1)) = f[0];
-        const uint32_t t4Value = call.reg(t4) + 1;
-        const uint32_t v1Value10 = call.reg(v1) + 4;
-        v0Value12 = static_cast<int64_t>(wide(t4Value)) < static_cast<int64_t>(call.reg64(s0));
-        call.leave(v0, v0Value12);
-        call.leave(v1, v1Value10);
-        call.leave(t4, t4Value);
-    }
-    if (wide(v0Value12) != 0)
-    {
-        if (call.checkpoint(32, kFillSection2)) return;
-        goto fillSection2;
-    }
-section3:
     {
         const uint32_t partsTimes4 = as<InitProgressBarFrame>(call.sp())->partsTimes4;
         // numSections;
@@ -402,33 +406,34 @@ section4:
         call.leave(a1, section4Parts);
         call.leave(t4, 0);
     }
-    if (static_cast<int64_t>(wide(section4Parts)) <= 0)
-        goto total;
+    if (static_cast<int64_t>(wide(section4Parts)) > 0)
     {
-        f[1] = 0x3f800000u;
-        // partWeight;
-        call.leave(at, 0x3f800000);
-        call.leave(v1, (sym::partWeight.address + 0x140));
+        {
+            f[1] = 0x3f800000u;
+            // partWeight;
+            call.leave(at, 0x3f800000);
+            call.leave(v1, (sym::partWeight.address + 0x140));
+        }
+        while (true)
+        {
+    fillSection4:
+            {
+                f[0] = call.reg(a1);
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                const uint32_t t4Value3 = call.reg(t4) + 1;
+                v0Value17 = static_cast<int64_t>(wide(t4Value3)) < static_cast<int64_t>(call.reg64(a1));
+                f[0] = bozo::fdiv(ctx, f[1], f[0]);
+                element<&GameBss::partWeight>(call.reg(v1)) = f[0];
+                const uint32_t v1Value15 = call.reg(v1) + 4;
+                call.leave(v0, v0Value17);
+                call.leave(v1, v1Value15);
+                call.leave(t4, t4Value3);
+            }
+            if (wide(v0Value17) == 0)
+                break;
+            if (call.checkpoint(32, kFillSection4)) return;
+        }
     }
-fillSection4:
-    {
-        f[0] = call.reg(a1);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        const uint32_t t4Value3 = call.reg(t4) + 1;
-        v0Value17 = static_cast<int64_t>(wide(t4Value3)) < static_cast<int64_t>(call.reg64(a1));
-        f[0] = bozo::fdiv(ctx, f[1], f[0]);
-        element<&GameBss::partWeight>(call.reg(v1)) = f[0];
-        const uint32_t v1Value15 = call.reg(v1) + 4;
-        call.leave(v0, v0Value17);
-        call.leave(v1, v1Value15);
-        call.leave(t4, t4Value3);
-    }
-    if (wide(v0Value17) != 0)
-    {
-        if (call.checkpoint(32, kFillSection4)) return;
-        goto fillSection4;
-    }
-total:
     {
         sdata->totalWeight = 0;
         // portionWeight;
@@ -436,22 +441,23 @@ total:
         call.leave(a0, sym::portionWeight.address);
         call.leave(t4, 5);
     }
+    while (true)
+    {
 sumWeights:
-    {
-        const uint32_t portionWeight2 = element<&GameBss::portionWeight>(call.reg(a0));
-        t4Value4 = call.reg(t4) - 0x1;
-        const uint32_t a0Value5 = call.reg(a0) + 4;
-        const uint32_t totalWeight = call.reg(v1) + portionWeight2;
-        sdata->totalWeight = totalWeight;
-        call.leave(v0, portionWeight2);
-        call.leave(v1, totalWeight);
-        call.leave(a0, a0Value5);
-        call.leave(t4, t4Value4);
-    }
-    if (static_cast<int64_t>(wide(t4Value4)) >= 0)
-    {
+        {
+            const uint32_t portionWeight2 = element<&GameBss::portionWeight>(call.reg(a0));
+            t4Value4 = call.reg(t4) - 0x1;
+            const uint32_t a0Value5 = call.reg(a0) + 4;
+            const uint32_t totalWeight = call.reg(v1) + portionWeight2;
+            sdata->totalWeight = totalWeight;
+            call.leave(v0, portionWeight2);
+            call.leave(v1, totalWeight);
+            call.leave(a0, a0Value5);
+            call.leave(t4, t4Value4);
+        }
+        if (static_cast<int64_t>(wide(t4Value4)) < 0)
+            break;
         if (call.checkpoint(32, kSumWeights)) return;
-        goto sumWeights;
     }
     call.leave(v0, 1);
     sdata->gWhichMacroSection = 0;
@@ -522,33 +528,35 @@ clamped:
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(a1, 0);
-    if (static_cast<int64_t>(call.reg64(t0)) <= 0)
-        goto noPortions;
-    call.leave(a3, sdata->gWhichMicroSection);
-    call.leave(t3, 0x750000);
-    call.leave(t1, sdata->totalWeight);
-    call.leave(a2, 0x750000);
-portion:
+    if (static_cast<int64_t>(call.reg64(t0)) > 0)
     {
-        const uint32_t v1Value = call.reg(a1) << 2;
-        const uint32_t v0Value = call.reg(t3) - 0x7820; // portionWeight
-        const uint32_t v1Value2 = v1Value + v0Value;
-        const uint32_t a1Value = call.reg(a1) + 1;
-        const uint32_t portionWeight2 = element<&GameBss::portionWeight>(v1Value2);
-        a0Value = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(t0));
-        const uint32_t t2Value = call.reg(t2) + portionWeight2;
-        call.leave(v0, portionWeight2);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
-        call.leave(t2, t2Value);
+        call.leave(a3, sdata->gWhichMicroSection);
+        call.leave(t3, 0x750000);
+        call.leave(t1, sdata->totalWeight);
+        call.leave(a2, 0x750000);
+        while (true)
+        {
+    portion:
+            {
+                const uint32_t v1Value = call.reg(a1) << 2;
+                const uint32_t v0Value = call.reg(t3) - 0x7820; // portionWeight
+                const uint32_t v1Value2 = v1Value + v0Value;
+                const uint32_t a1Value = call.reg(a1) + 1;
+                const uint32_t portionWeight2 = element<&GameBss::portionWeight>(v1Value2);
+                a0Value = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(t0));
+                const uint32_t t2Value = call.reg(t2) + portionWeight2;
+                call.leave(v0, portionWeight2);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value);
+                call.leave(a1, a1Value);
+                call.leave(t2, t2Value);
+            }
+            if (wide(a0Value) == 0)
+                break;
+            if (call.checkpoint(32, kPortion)) return;
+        }
+         goto parts;
     }
-    if (wide(a0Value) != 0)
-    {
-        if (call.checkpoint(32, kPortion)) return;
-        goto portion;
-    }
-     goto parts;
 noPortions:
     call.leave(a3, sdata->gWhichMicroSection);
     call.leave(t3, 0x750000);
@@ -556,27 +564,29 @@ noPortions:
     call.leave(a2, 0x750000);
 parts:
     call.leave(v1, 0x50);
-    if (static_cast<int64_t>(call.reg64(a3)) <= 0)
-        goto current;
-    call.leave(v0, 0x750000);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(v1)));
+    if (static_cast<int64_t>(call.reg64(a3)) > 0)
     {
-        const uint32_t v0Value2 = 0x750000u - 0x7808; // partWeight
-        const uint64_t a3Value = call.reg64(a3);
-        const uint32_t v1Value3 = call.reg(v1) + v0Value2;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value3);
-        call.leave64(a1, a3Value);
-    }
-part:
-    f[0] = element<&GameBss::partWeight>(call.reg(v1));
-    call.leave(a1, call.reg(a1) - 0x1);
-    call.leave(v1, call.reg(v1) + 4);
-    f[2] = bozo::fadd(ctx, f[2], f[0]);
-    if (call.reg64(a1) != 0)
-    {
-        if (call.checkpoint(32, kPart)) return;
-        goto part;
+        call.leave(v0, 0x750000);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(v1)));
+        {
+            const uint32_t v0Value2 = 0x750000u - 0x7808; // partWeight
+            const uint64_t a3Value = call.reg64(a3);
+            const uint32_t v1Value3 = call.reg(v1) + v0Value2;
+            call.leave(v0, v0Value2);
+            call.leave(v1, v1Value3);
+            call.leave64(a1, a3Value);
+        }
+        while (true)
+        {
+    part:
+            f[0] = element<&GameBss::partWeight>(call.reg(v1));
+            call.leave(a1, call.reg(a1) - 0x1);
+            call.leave(v1, call.reg(v1) + 4);
+            f[2] = bozo::fadd(ctx, f[2], f[0]);
+            if (call.reg64(a1) == 0)
+                break;
+            if (call.checkpoint(32, kPart)) return;
+        }
     }
 current:
     call.leave(a1, 0x50);
@@ -1014,11 +1024,13 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
             call.leave(v1, 0x12000000);
             call.leave(a0, 0x23);
         }
-        goto setPmode;
     }
-noInterlace:
-    call.leave(v1, 0x12000000);
-    call.leave(v0, 0xff03);
+    else
+    {
+    noInterlace:
+        call.leave(v1, 0x12000000);
+        call.leave(v0, 0xff03);
+    }
 setPmode:
     tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(v0));
     {
@@ -1374,11 +1386,13 @@ tag:
             call.leave(t6, t6Value);
             call.leave(s0, 4);
         }
-        goto bar;
     }
-noFrame:
-    call.leave(t6, call.reg(t7) << 4);
-    call.leave(t5, call.reg(t8) << 4);
+    else
+    {
+    noFrame:
+        call.leave(t6, call.reg(t7) << 4);
+        call.leave(t5, call.reg(t8) << 4);
+    }
 bar:
     {
         width2 = as<BuildProgressBarFrame>(call.sp())->width;
@@ -1423,13 +1437,15 @@ bar:
     if (call.reg64(t9) != 0)
     {
         call.leave(v0, call.reg(t8) + call.reg(s1));
-        goto barEnd;
     }
-halfHeight:
+    else
     {
-        const uint32_t v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s1)) >> 1);
-        const uint32_t v0Value9 = call.reg(t8) + v0Value8;
-        call.leave(v0, v0Value9);
+    halfHeight:
+        {
+            const uint32_t v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(s1)) >> 1);
+            const uint32_t v0Value9 = call.reg(t8) + v0Value8;
+            call.leave(v0, v0Value9);
+        }
     }
 barEnd:
     {
@@ -1452,40 +1468,41 @@ barEnd:
 flushed:
     call.leave(v0, sdata->updateWithVSyncCallback);
     call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
-        goto done;
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSend)) return;
-send:
+    if (call.reg64(v0) == 0)
     {
-        const uint64_t v1Value8 = 0x10000000ull | 0xa020ull; // kD2Qwc
-        const uint64_t a0Value8 = 0x10000000ull | 0xa010ull; // kD2Madr
-        call.leave64(v1, v1Value8);
-        call.leave64(a0, a0Value8);
+        call.leave(a0, 0);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kSceGsSyncPath, kSend)) return;
+    send:
+        {
+            const uint64_t v1Value8 = 0x10000000ull | 0xa020ull; // kD2Qwc
+            const uint64_t a0Value8 = 0x10000000ull | 0xa010ull; // kD2Madr
+            call.leave64(v1, v1Value8);
+            call.leave64(a0, a0Value8);
+        }
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4bc))
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(s0));
+        call.leave(v0, 0x10000000);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4c4))
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(s1));
+        call.leave64(v0, call.reg64(v0) | 0xa030ull); // kD2Tadr
+        call.leave(v1, 0x10000000);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4d0))
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Tadr, 0);
+        call.leave64(v1, call.reg64(v1) | 0xe010ull); // kDStat
+        call.leave(a0, kGifStatClear);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4dc))
+            tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(a0));
+        call.leave(v0, kD2Chcr);
+        call.leave(v1, kNormalStart);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4ec))
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
+        call.leave(a0, 0);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
+    sent:
+        call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
     }
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4bc))
-        tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(s0));
-    call.leave(v0, 0x10000000);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4c4))
-        tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(s1));
-    call.leave64(v0, call.reg64(v0) | 0xa030ull); // kD2Tadr
-    call.leave(v1, 0x10000000);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4d0))
-        tmb::decomp::lifted::st<uint32_t>(call, kD2Tadr, 0);
-    call.leave64(v1, call.reg64(v1) | 0xe010ull); // kDStat
-    call.leave(a0, kGifStatClear);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4dc))
-        tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(a0));
-    call.leave(v0, kD2Chcr);
-    call.leave(v1, kNormalStart);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4ec))
-        tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
-sent:
-    call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
 done:
     call.close64(0x70, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     return;

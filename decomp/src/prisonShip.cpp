@@ -238,14 +238,15 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         f[7] = call.reg(v0);
         f[7] = bozo::ps2f::fromInt(f[7]);
         f[3] = bozo::fmul(ctx, f[7], f[7]);
-        goto waves;
     }
-    call.leave(v0, call.reg(v0) >> 1);
-    f[7] = call.reg(v0);
-    f[7] = bozo::ps2f::fromInt(f[7]);
-    f[7] = bozo::fadd(ctx, f[7], f[7]);
-    f[3] = bozo::fmul(ctx, f[7], f[7]);
-waves:
+    else
+    {
+        call.leave(v0, call.reg(v0) >> 1);
+        f[7] = call.reg(v0);
+        f[7] = bozo::ps2f::fromInt(f[7]);
+        f[7] = bozo::fadd(ctx, f[7], f[7]);
+        f[3] = bozo::fmul(ctx, f[7], f[7]);
+    }
     {
         f[0] = call.read<uint32_t>(0x4f8dd0); // 0.15f
         f[1] = call.read<uint32_t>(0x4f8dd4); // 6.5e-05f

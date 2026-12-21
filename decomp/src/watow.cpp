@@ -109,18 +109,18 @@ afterMathfSetFVector1:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
-    if (call.reg64(a0) != 0)
-        goto haveCs;
-     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
-afterCsCreate:
-    as<WaterTower>(call.reg(s0))->cs = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto noCs;
-    call.move(a0, v0);
-    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
-afterHierCsAddToCsList:
-    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
-haveCs:
+    if (call.reg64(a0) == 0)
+    {
+         if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
+    afterCsCreate:
+        as<WaterTower>(call.reg(s0))->cs = call.reg(v0);
+        if (call.reg64(v0) == 0)
+            goto noCs;
+        call.move(a0, v0);
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+    afterHierCsAddToCsList:
+        call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
+    }
     {
         f[12] = 0xc5160000u;
         f[13] = 0xc4080000u;
@@ -231,21 +231,22 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     if (call.reg64(a1) == 0)
     {
         call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
-        goto leg1;
     }
-    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
+    else
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 1);
-        if (!c)
+        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
         {
-            f[0] = call.read<uint32_t>(0x4fa2bc); // 0.0174533f
-            as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-            goto spinZ;
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 1);
+            if (!c)
+            {
+                f[0] = call.read<uint32_t>(0x4fa2bc); // 0.0174533f
+                as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+                goto spinZ;
+            }
         }
+        call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
     }
-    call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
-leg1:
     if (call.reg64(v1) == 0)
         goto checkLegs03;
     call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
@@ -299,17 +300,18 @@ checkLegs01:
     if (call.reg64(a1) == 0)
     {
         call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
-        goto checkLegs23;
     }
-    call.leave(v0, 1);
-    if (call.reg64(v1) != 0)
+    else
     {
-        f[0] = call.read<uint32_t>(0x4fa2d0); // -0.0174533f
-        as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
-        goto spinX;
+        call.leave(v0, 1);
+        if (call.reg64(v1) != 0)
+        {
+            f[0] = call.read<uint32_t>(0x4fa2d0); // -0.0174533f
+            as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
+            goto spinX;
+        }
+        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
     }
-    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
-checkLegs23:
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
@@ -482,17 +484,18 @@ afterMathfRotMatrixRPH:
     {
         f[1] = call.read<uint32_t>(0x4fa2e4); // 0.959931f
         f[0] = as<HierCsPool>(call.reg(a0))->pitch;
-        goto checkLimit;
     }
-    // type: a0 HierCsPool
-    call.leave(v0, as<WaterTower>(self)->tipCorner);
-    f[1] = call.read<uint32_t>(0x4fa2e8); // 1.39626f
-    f[0] = as<HierCsPool>(call.reg(a0))->pitch;
-    if (call.reg64(v0) != 0)
+    else
     {
-        f[1] = call.read<uint32_t>(0x4fa2ec); // 0.610865f
+        // type: a0 HierCsPool
+        call.leave(v0, as<WaterTower>(self)->tipCorner);
+        f[1] = call.read<uint32_t>(0x4fa2e8); // 1.39626f
+        f[0] = as<HierCsPool>(call.reg(a0))->pitch;
+        if (call.reg64(v0) != 0)
+        {
+            f[1] = call.read<uint32_t>(0x4fa2ec); // 0.610865f
+        }
     }
-checkLimit:
     // type: v1 HierCsPool
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
@@ -515,56 +518,59 @@ afterMathfSetFVector:
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<WaterTower>(self)->legHit1);
-        goto checkLeg1;
     }
-    call.leave(a0, sdata->interactives);
-    call.move(a1, sp);
-    call.leave(t0, as<WaterTower>(self)->legId0);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
-afterDispatchHit1:
-    call.leave(v0, as<WaterTower>(self)->legHit1);
-checkLeg1:
+    else
+    {
+        call.leave(a0, sdata->interactives);
+        call.move(a1, sp);
+        call.leave(t0, as<WaterTower>(self)->legId0);
+        call.leave(a2, 0x64);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+    afterDispatchHit1:
+        call.leave(v0, as<WaterTower>(self)->legHit1);
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<WaterTower>(self)->legHit2);
-        goto checkLeg2;
     }
-    call.leave(a0, sdata->interactives);
-    call.move(a1, sp);
-    call.leave(t0, as<WaterTower>(self)->legId1);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
-afterDispatchHit2:
-    call.leave(v0, as<WaterTower>(self)->legHit2);
-checkLeg2:
+    else
+    {
+        call.leave(a0, sdata->interactives);
+        call.move(a1, sp);
+        call.leave(t0, as<WaterTower>(self)->legId1);
+        call.leave(a2, 0x64);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
+    afterDispatchHit2:
+        call.leave(v0, as<WaterTower>(self)->legHit2);
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<WaterTower>(self)->legHit3);
-        goto checkLeg3;
+    }
+    else
+    {
+        call.leave(a0, sdata->interactives);
+        call.move(a1, sp);
+        call.leave(t0, as<WaterTower>(self)->legId2);
+        call.leave(a2, 0x64);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
+    afterDispatchHit3:
+        call.leave(v0, as<WaterTower>(self)->legHit3);
     }
     call.leave(a0, sdata->interactives);
-    call.move(a1, sp);
-    call.leave(t0, as<WaterTower>(self)->legId2);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
-afterDispatchHit3:
-    call.leave(v0, as<WaterTower>(self)->legHit3);
-checkLeg3:
-    call.leave(a0, sdata->interactives);
-    if (call.reg64(v0) != 0)
-        goto base;
-    call.move(a1, sp);
-    call.leave(t0, as<WaterTower>(self)->legId3);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
-afterDispatchHit4:
-    call.leave(a0, sdata->interactives);
-base:
+    if (call.reg64(v0) == 0)
+    {
+        call.move(a1, sp);
+        call.leave(t0, as<WaterTower>(self)->legId3);
+        call.leave(a2, 0x64);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
+    afterDispatchHit4:
+        call.leave(a0, sdata->interactives);
+    }
     call.move(a1, sp);
     call.leave(t0, as<WaterTower>(self)->baseId);
     call.leave(a2, 0x64);

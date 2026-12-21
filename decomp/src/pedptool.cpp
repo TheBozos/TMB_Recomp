@@ -201,18 +201,20 @@ checkVersion:
     if (call.reg64(version) != call.reg64(v0))
     {
         fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = 0;
-        goto wrongVersion;
     }
+    else
     {
-        const uint64_t a1Value3 = 0x7150000ull | 0x2000ull;
-        const uint64_t a2Value = 0x10240000ull | 0x2000ull;
-        call.leave(a0, 0x4e74a0u);
-        call.leave64(a1, a1Value3);
-        call.leave64(a2, a2Value);
+        {
+            const uint64_t a1Value3 = 0x7150000ull | 0x2000ull;
+            const uint64_t a2Value = 0x10240000ull | 0x2000ull;
+            call.leave(a0, 0x4e74a0u);
+            call.leave64(a1, a1Value3);
+            call.leave64(a2, a2Value);
+        }
+        if (call.callGuest(8, kPrintf, kConversionReported)) return;
+    conversionReported:
+        goto groups;
     }
-    if (call.callGuest(8, kPrintf, kConversionReported)) return;
-conversionReported:
-    goto groups;
 wrongVersion:
     call.leave(s0, call.reg(s1) + 0x10);
     f[20] = 0;
@@ -259,19 +261,20 @@ groups:
         call.leave(v1, groupCount2);
         call.leave64(s2, s2Value);
     }
-    if (wide(v0Value2) != 0)
-        goto groupCount;
+    if (wide(v0Value2) == 0)
     {
-        const uint64_t a1Value4 = call.reg64(v1) & 0xffull;
-        call.leave(a0, 0x4e7510u);
-        call.leave64(a1, a1Value4);
-        call.leave(a2, 0x14);
+        {
+            const uint64_t a1Value4 = call.reg64(v1) & 0xffull;
+            call.leave(a0, 0x4e7510u);
+            call.leave64(a1, a1Value4);
+            call.leave(a2, 0x14);
+        }
+        if (call.callGuest(8, kPrintf, kGroupsTrimmed)) return;
+    groupsTrimmed:
+        call.leave(v1, 0x14);
+        // type: s1 TheGame 0x19e2d0
+        fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = 0x14u;
     }
-    if (call.callGuest(8, kPrintf, kGroupsTrimmed)) return;
-groupsTrimmed:
-    call.leave(v1, 0x14);
-    // type: s1 TheGame 0x19e2d0
-    fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = 0x14u;
 groupCount:
     call.leave(groupsLeft, fieldAt<&PedWorldManager::groupCount>(call.reg(s1)));
     call.leave(s1, call.reg(s1) + 0x10);
@@ -289,15 +292,16 @@ groupLoop:
         call.leave(v0, v0Value3);
         call.leave(s2, s2Value2);
     }
-    if (wide(v0Value3) != 0)
-        goto spawnCount;
-    call.leave64(a1, call.reg64(v1) & 0xffull);
-    call.leave(a0, call.reg(s7) + 0x7548);
-    call.leave(a2, 0x30);
-    if (call.callGuest(8, kPrintf, kPointsTrimmed)) return;
-pointsTrimmed:
-    // type: s1 TheGame 0x19e2e0
-    fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = 0x30u;
+    if (wide(v0Value3) == 0)
+    {
+        call.leave64(a1, call.reg64(v1) & 0xffull);
+        call.leave(a0, call.reg(s7) + 0x7548);
+        call.leave(a2, 0x30);
+        if (call.callGuest(8, kPrintf, kPointsTrimmed)) return;
+    pointsTrimmed:
+        // type: s1 TheGame 0x19e2e0
+        fieldAt<&PedAttractGroup::pointCount>(call.reg(s1)) = 0x30u;
+    }
 spawnCount:
     {
         const uint32_t spawnCount2 = as<PedPointFileGroup>(call.reg(s2) - 0x1)->spawnCount;
@@ -308,16 +312,17 @@ spawnCount:
         call.leave(v1, spawnCount2);
         call.leave(s2, s2Value3);
     }
-    if (wide(v0Value4) != 0)
-        goto copyGroup;
-    call.leave64(a1, call.reg64(v1) & 0xffull);
-    call.leave(a0, call.reg(s6) + 0x7580);
-    call.leave(a2, 0x12);
-    if (call.callGuest(8, kPrintf, kSpawnTrimmed)) return;
-spawnTrimmed:
-    call.leave(v1, 0x12);
-    // type: s1 TheGame 0x19e2e0
-    fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = 0x12u;
+    if (wide(v0Value4) == 0)
+    {
+        call.leave64(a1, call.reg64(v1) & 0xffull);
+        call.leave(a0, call.reg(s6) + 0x7580);
+        call.leave(a2, 0x12);
+        if (call.callGuest(8, kPrintf, kSpawnTrimmed)) return;
+    spawnTrimmed:
+        call.leave(v1, 0x12);
+        // type: s1 TheGame 0x19e2e0
+        fieldAt<&PedAttractGroup::spawnCount>(call.reg(s1) + 0x1) = 0x12u;
+    }
 copyGroup:
     {
         const uint64_t v0Value6 = tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(v0));

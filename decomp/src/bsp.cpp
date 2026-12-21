@@ -299,17 +299,18 @@ haveDistances:
     f[0] = call.read<uint32_t>(0x4fa884); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     f[2] = as<BspVecTestInFrame>(call.sp())->distanceTo;
-    if (!bozo::fcond(ctx))
-        goto snapD1;
-    f[0] = call.read<uint32_t>(0x4fa888); // -0.001f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     if (bozo::fcond(ctx))
     {
-        as<BspVecTestInFrame>(call.sp())->distanceFrom = f[2];
-        f[3] = f[2];
+        f[0] = call.read<uint32_t>(0x4fa888); // -0.001f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+        if (bozo::fcond(ctx))
+        {
+            as<BspVecTestInFrame>(call.sp())->distanceFrom = f[2];
+            f[3] = f[2];
+        }
+    d0Snapped:
+        f[0] = call.read<uint32_t>(0x4fa88c); // 0.001f
     }
-d0Snapped:
-    f[0] = call.read<uint32_t>(0x4fa88c); // 0.001f
 snapD1:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
@@ -327,11 +328,13 @@ pickSide:
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
-        goto backSide;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
-    call.leave(a0, as<hierbsp>(call.reg(node))->front);
-    goto sameSide;
+    else
+    {
+        call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
+        call.leave(a0, as<hierbsp>(call.reg(node))->front);
+        goto sameSide;
+    }
 backSide:
     call.leave(a0, as<hierbsp>(call.reg(node))->back);
 sameSide:
@@ -388,16 +391,18 @@ crossing:
         call.write<uint16_t>(call.reg(result) + 0x28, 0);
         call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
         call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
-        goto nearTraced;
     }
-recurseNear:
-    call.move(a1, s2);
-    call.leave(ra, 0x201490);
-    call.leave(a2, call.sp() + offsetof(BspVecTestInFrame, crossXY));
-    recursed = true;
-    ++innerDepth;
-    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x201490);
-    goto entry;
+    else
+    {
+    recurseNear:
+        call.move(a1, s2);
+        call.leave(ra, 0x201490);
+        call.leave(a2, call.sp() + offsetof(BspVecTestInFrame, crossXY));
+        recursed = true;
+        ++innerDepth;
+        bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x201490);
+        goto entry;
+    }
 nearTraced:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(result) + 0x28))));
     call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
@@ -409,11 +414,13 @@ nearTraced:
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
-        goto farIsFront;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
-    call.leave(a0, as<hierbsp>(call.reg(node))->back);
-    goto farSide;
+    else
+    {
+        call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
+        call.leave(a0, as<hierbsp>(call.reg(node))->back);
+        goto farSide;
+    }
 farIsFront:
     call.leave(a0, as<hierbsp>(call.reg(node))->front);
 farSide:
@@ -424,16 +431,18 @@ farSide:
         call.write<uint16_t>(call.reg(result) + 0x28, 0);
         call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
         call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
-        goto farTraced;
     }
-recurseFar:
-    call.move(a2, to);
-    call.leave(ra, 0x2014f0);
-    call.leave(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY));
-    recursed = true;
-    ++innerDepth;
-    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x2014f0);
-    goto entry;
+    else
+    {
+    recurseFar:
+        call.move(a2, to);
+        call.leave(ra, 0x2014f0);
+        call.leave(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY));
+        recursed = true;
+        ++innerDepth;
+        bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x2014f0);
+        goto entry;
+    }
 farTraced:
     call.leave64(v0, call.reg64(s2) ^ 0x200ull);
     call.leave(a0, call.read<uint16_t>((call.reg(result) + 0x2c)));
@@ -476,16 +485,19 @@ hit:
     call.write<uint32_t>(call.reg(result) + 0x20, f[1]);
     f[0] = as<BspVecTestInFrame>(call.sp())->distanceTo;
     call.write<uint32_t>(call.reg(result) + 0x24, f[0]);
-    if (call.reg64(a0) == 0)
-        goto backContents;
-    call.leave(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY));
-    if (call.callGuest(8, kBspPointTest, kPointTested)) return;
-pointTested:
-    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
-    goto orient;
-backContents:
-    call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
-    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+    if (call.reg64(a0) != 0)
+    {
+        call.leave(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY));
+        if (call.callGuest(8, kBspPointTest, kPointTested)) return;
+    pointTested:
+        call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+    }
+    else
+    {
+    backContents:
+        call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
+        call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+    }
 orient:
     f[1] = as<BspVecTestInFrame>(call.sp())->distanceFrom;
     f[0] = 0;

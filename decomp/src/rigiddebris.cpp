@@ -2094,26 +2094,28 @@ afterMathfSetFVector7:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
     call.leave(v0, as<RigidDebris>(rigidDebrisSaved)->pointCount);
-    if (call.reg64(s3) == 0)
-        goto clearFlags;
-    call.move(s1, s0);
-    call.move(s0, v0);
-    if (call.reg64(v0) == 0)
-        goto clearFlags;
-offsetPoint:
-    call.move(a0, s1);
-    call.move(a1, s1);
-    call.move(a2, s3);
-    call.leave(s0, call.reg(s0) - 0x1);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
-afterMathfAddVector:
-    call.leave(s1, call.reg(s1) + 0x10);
-    if (call.reg64(s0) != 0)
+    if (call.reg64(s3) != 0)
     {
-        if (call.checkpoint(32, kOffsetPoint)) return;
-        goto offsetPoint;
+        call.move(s1, s0);
+        call.move(s0, v0);
+        if (call.reg64(v0) == 0)
+            goto clearFlags;
+        while (true)
+        {
+    offsetPoint:
+            call.move(a0, s1);
+            call.move(a1, s1);
+            call.move(a2, s3);
+            call.leave(s0, call.reg(s0) - 0x1);
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+        afterMathfAddVector:
+            call.leave(s1, call.reg(s1) + 0x10);
+            if (call.reg64(s0) == 0)
+                break;
+            if (call.checkpoint(32, kOffsetPoint)) return;
+        }
+        call.leave(v0, as<RigidDebris>(rigidDebrisSaved)->pointCount);
     }
-    call.leave(v0, as<RigidDebris>(rigidDebrisSaved)->pointCount);
 clearFlags:
     call.leave(a0, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -2464,60 +2466,62 @@ nextContact:
         call.leave(v0, v0Value3);
         call.leave(a0, interactives);
     }
-    if (wide(v0Value3) == 0)
-        goto bounce;
-    call.leave(a1, as<HdResult>(hdResult)->handle);
-    if (call.callGuest(8, kGetInteractive, kAfterGetInteractive)) return;
-afterGetInteractive:
-    // type: s1 HdResult
-    call.leave(a0, as<HdResult>(hdResult)->handle);
-    call.move(s3, v0);
-    if (call.callGuest(8, kGetExistingInstance, kAfterGetExistingInstance)) return;
-afterGetExistingInstance:
-    call.move(s0, v0);
-    if (call.reg64(s0) != 0)
-        goto afterInitFromDestructible;
-     if (call.callGuest(8, kCreateInstance, kAfterCreateInstance)) return;
-afterCreateInstance:
-    call.move(s0, v0);
-    call.move(a1, s3);
-    call.move(a0, s0);
-    if (call.callGuest(8, kInitFromDestructible, kAfterInitFromDestructible)) return;
-afterInitFromDestructible:
+    if (wide(v0Value3) != 0)
     {
-        f[12] = call.read<uint32_t>(0x4f8eb8); // 0.6f
-        const uint64_t s6Value3 = call.reg64(s6);
-        f[13] = 0x3f000000u;
-        const uint32_t a1Value4 = call.reg(s0) + 0x20;
-        f[14] = 0x3e800000u;
-        const uint64_t s1Value2 = call.reg64(s1);
-        const uint32_t a3Value = hdResult + 0x10;
-        call.leave(at, 0x3e800000);
-        call.leave64(a0, s6Value3);
-        call.leave(a1, a1Value4);
-        call.leave64(a2, s1Value2);
-        call.leave(a3, a3Value);
+        call.leave(a1, as<HdResult>(hdResult)->handle);
+        if (call.callGuest(8, kGetInteractive, kAfterGetInteractive)) return;
+    afterGetInteractive:
+        // type: s1 HdResult
+        call.leave(a0, as<HdResult>(hdResult)->handle);
+        call.move(s3, v0);
+        if (call.callGuest(8, kGetExistingInstance, kAfterGetExistingInstance)) return;
+    afterGetExistingInstance:
+        call.move(s0, v0);
+        if (call.reg64(s0) == 0)
+        {
+             if (call.callGuest(8, kCreateInstance, kAfterCreateInstance)) return;
+        afterCreateInstance:
+            call.move(s0, v0);
+            call.move(a1, s3);
+            call.move(a0, s0);
+            if (call.callGuest(8, kInitFromDestructible, kAfterInitFromDestructible)) return;
+        }
+    afterInitFromDestructible:
+        {
+            f[12] = call.read<uint32_t>(0x4f8eb8); // 0.6f
+            const uint64_t s6Value3 = call.reg64(s6);
+            f[13] = 0x3f000000u;
+            const uint32_t a1Value4 = call.reg(s0) + 0x20;
+            f[14] = 0x3e800000u;
+            const uint64_t s1Value2 = call.reg64(s1);
+            const uint32_t a3Value = hdResult + 0x10;
+            call.leave(at, 0x3e800000);
+            call.leave64(a0, s6Value3);
+            call.leave(a1, a1Value4);
+            call.leave64(a2, s1Value2);
+            call.leave(a3, a3Value);
+        }
+        if (call.callGuest(8, kResolveCollisionBodies, kAfterResolveCollisionBodies)) return;
+    afterResolveCollisionBodies:
+        call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+        call.leave(v0, 1);
+        call.write<uint32_t>(call.reg(s0) + 8, 1u);
+        goto afterResolveCollisionWorld;
     }
-    if (call.callGuest(8, kResolveCollisionBodies, kAfterResolveCollisionBodies)) return;
-afterResolveCollisionBodies:
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
-    call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 8, 1u);
-    goto afterResolveCollisionWorld;
-bounce:
     call.leave(v0, as<RigidDebris>(call.reg(s2))->restCount);
     if (call.reg64(v0) != 0)
     {
         f[13] = std::bit_cast<uint32_t>(as<RigidDebris>(call.reg(s2))->friction);
-        goto moving;
     }
-    call.move(a0, s6);
-    call.move(a1, s1);
-    call.leave(a2, hdResult + 0x10);
-    f[13] = f[12];
-    f[14] = f[12];
-    goto resolve;
-moving:
+    else
+    {
+        call.move(a0, s6);
+        call.move(a1, s1);
+        call.leave(a2, hdResult + 0x10);
+        f[13] = f[12];
+        f[14] = f[12];
+        goto resolve;
+    }
     call.move(a0, s6);
     f[14] = std::bit_cast<uint32_t>(as<RigidDebris>(call.reg(s2))->friction2);
     call.move(a1, s1);

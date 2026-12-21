@@ -195,19 +195,21 @@ TMB_ROUTINE(0x1d6a78, "ilnkListInit__FP9_ilnklistiPi", calls, none)
         return;
     }
     call.leave(v0, 0xffffffff);
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0)
-        goto setHead;
-nextNode:
-    // type: a0 IlnkList
-    as<IlnkList>(call.reg(a0))->inUse = 0;
-    call.leave(a1, call.reg(a1) - 0x1);
-    as<IlnkList>(call.reg(a0))->next = call.reg(v0);
-    as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
-    call.leave(a0, call.reg(a0) + 0xc);
-    if (call.reg64(a1) != 0)
+    if (static_cast<int64_t>(call.reg64(a1)) > 0)
     {
-        if (call.checkpoint(32, kNextNode)) return;
-        goto nextNode;
+        while (true)
+        {
+    nextNode:
+            // type: a0 IlnkList
+            as<IlnkList>(call.reg(a0))->inUse = 0;
+            call.leave(a1, call.reg(a1) - 0x1);
+            as<IlnkList>(call.reg(a0))->next = call.reg(v0);
+            as<IlnkList>(call.reg(a0))->prev = call.reg(v0);
+            call.leave(a0, call.reg(a0) + 0xc);
+            if (call.reg64(a1) == 0)
+                break;
+            if (call.checkpoint(32, kNextNode)) return;
+        }
     }
 setHead:
     call.leave(v0, 0xffffffff);
@@ -243,26 +245,28 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
     }
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(t0, 0);
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0)
-        goto lastNode;
-nextNode:
+    if (static_cast<int64_t>(call.reg64(a1)) > 0)
     {
-        const uint32_t next = call.reg(t0) - 0x1;
-        const uint32_t prev = call.reg(t0) + 1;
-        as<IlnkList>(call.reg(a0))->next = next;
-        as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
-        v1Value2 = static_cast<int64_t>(wide(prev)) < static_cast<int64_t>(call.reg64(a1));
-        as<IlnkList>(call.reg(a0))->prev = prev;
-        const uint32_t a0Value = call.reg(a0) + 0xc;
-        call.leave(v0, prev);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value);
-        call.leave(t0, prev);
-    }
-    if (wide(v1Value2) != 0)
-    {
-        if (call.checkpoint(32, kNextNode)) return;
-        goto nextNode;
+        while (true)
+        {
+    nextNode:
+            {
+                const uint32_t next = call.reg(t0) - 0x1;
+                const uint32_t prev = call.reg(t0) + 1;
+                as<IlnkList>(call.reg(a0))->next = next;
+                as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
+                v1Value2 = static_cast<int64_t>(wide(prev)) < static_cast<int64_t>(call.reg64(a1));
+                as<IlnkList>(call.reg(a0))->prev = prev;
+                const uint32_t a0Value = call.reg(a0) + 0xc;
+                call.leave(v0, prev);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value);
+                call.leave(t0, prev);
+            }
+            if (wide(v1Value2) == 0)
+                break;
+            if (call.checkpoint(32, kNextNode)) return;
+        }
     }
 lastNode:
     {

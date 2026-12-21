@@ -188,16 +188,17 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
         call.leave(v1, v1Value);
         call.leave(a0, 0x13);
     }
-nextQuad:
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-    call.leave(a0, call.reg(a0) - 0x1);
-    call.leave(a1, call.reg(a1) + 0x10);
-    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v1, call.reg(v1) + 0x10);
-    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    while (true)
     {
+nextQuad:
+        tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
+        call.leave(a0, call.reg(a0) - 0x1);
+        call.leave(a1, call.reg(a1) + 0x10);
+        tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+        call.leave(v1, call.reg(v1) + 0x10);
+        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+            break;
         if (call.checkpoint(32, kNextQuad)) return;
-        goto nextQuad;
     }
     {
         const uint32_t shadowCs = as<Vehicle>(call.reg(a2))->shadowCs;
@@ -281,91 +282,93 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
         call.leave64(s1, hierhead2);
         call.leave64(s2, a0Value);
     }
-    if (v0Value != 1ull)
-        goto done;
-    call.move(a0, s1);
-    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
-afterDbGetCSForModel:
+    if (v0Value == 1ull)
     {
-        const uint32_t carId = as<Vehicle>(call.reg(s2))->carId;
-        // shadowRocky;
-        const uint32_t firstChild = as<hiergroup>(call.reg(s1))->firstChild;
-        const uint32_t a3Value = carId << 2;
-        const uint32_t v1Value = a3Value + sym::shadowRocky.address;
-        element<&GameData::shadowRocky>(v1Value) = call.reg(v0);
-        const uint32_t word2 = as<hierhead>(firstChild)->word;
-        v0Value2 = wide(word2) & 0x3full;
-        call.leave64(v0, v0Value2);
-        call.leave(v1, v1Value);
-        call.leave(a1, carId);
-        call.leave(a2, firstChild);
-        call.leave(a3, a3Value);
-        call.leave(s0, 0x250000);
+        call.move(a0, s1);
+        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
+    afterDbGetCSForModel:
+        {
+            const uint32_t carId = as<Vehicle>(call.reg(s2))->carId;
+            // shadowRocky;
+            const uint32_t firstChild = as<hiergroup>(call.reg(s1))->firstChild;
+            const uint32_t a3Value = carId << 2;
+            const uint32_t v1Value = a3Value + sym::shadowRocky.address;
+            element<&GameData::shadowRocky>(v1Value) = call.reg(v0);
+            const uint32_t word2 = as<hierhead>(firstChild)->word;
+            v0Value2 = wide(word2) & 0x3full;
+            call.leave64(v0, v0Value2);
+            call.leave(v1, v1Value);
+            call.leave(a1, carId);
+            call.leave(a2, firstChild);
+            call.leave(a3, a3Value);
+            call.leave(s0, 0x250000);
+        }
+        if (v0Value2 != 0)
+        {
+            call.leave(s0, 0x250000u + 0x7ad8);
+        }
+        else
+        {
+            call.leave(a0, 0x140);
+            call.leave(v0, 0x250000);
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x140u));
+            {
+                const uint32_t v0Value3 = 0x250000u + 0x7ab0;
+                // shadowRockyObj;
+                const uint32_t v0Value4 = call.reg(a3) + v0Value3;
+                // shadow2ndCopy;
+                element<&GameData::shadowRockyObj>(v0Value4) = call.reg(a2);
+                const uint32_t vuData = as<hierobject>(call.reg(a2))->vuData;
+                const uint32_t a0Value2 = call.reg(a0) + sym::shadow2ndCopy.address;
+                call.leave(v0, v0Value4);
+                call.leave(v1, sym::shadow2ndCopy.address);
+                call.leave(a0, a0Value2);
+                call.leave(a1, vuData);
+                call.leave(a2, 0x13);
+            }
+            while (true)
+            {
+        nextQuad:
+                tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
+                call.leave(a2, call.reg(a2) - 0x1);
+                call.leave(a1, call.reg(a1) + 0x10);
+                tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
+                call.leave(a0, call.reg(a0) + 0x10);
+                if (static_cast<int64_t>(call.reg64(a2)) < 0)
+                    break;
+                if (call.checkpoint(32, kNextQuad)) return;
+            }
+            call.leave(a1, as<Vehicle>(call.reg(s2))->carId);
+            call.leave(s0, call.reg(s0) + 0x7ad8);
+        }
+        {
+            const uint32_t v0Value5 = call.reg(a1) << 2;
+            const uint32_t v0Value6 = v0Value5 + call.reg(s0);
+            const uint32_t shadowRocky2 = element<&GameData::shadowRocky>(v0Value6);
+            call.leave(v0, v0Value6);
+            call.leave(a0, shadowRocky2);
+            call.leave(a1, 1);
+        }
+        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
+    afterHierSetCsDrawMe:
+        {
+            const uint32_t carId2 = as<Vehicle>(call.reg(s2))->carId;
+            const uint32_t v0Value7 = carId2 << 2;
+            const uint32_t v0Value8 = v0Value7 + call.reg(s0);
+            const uint32_t shadowRocky3 = element<&GameData::shadowRocky>(v0Value8);
+            const uint32_t a0Value3 = shadowRocky3 + 0x20;
+            call.leave(v0, v0Value8);
+            call.leave(a0, a0Value3);
+        }
+        if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
+    afterMathfUnitMatrix:
+        {
+            const uint32_t flags = as<hiergroup>(call.reg(s1))->flags;
+            const uint64_t flags2 = wide(flags) | 0x4ull;
+            as<hiergroup>(call.reg(s1))->flags = static_cast<uint32_t>(flags2);
+            call.leave64(v0, flags2);
+        }
     }
-    if (v0Value2 != 0)
-    {
-        call.leave(s0, 0x250000u + 0x7ad8);
-        goto show;
-    }
-    call.leave(a0, 0x140);
-    call.leave(v0, 0x250000);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x140u));
-    {
-        const uint32_t v0Value3 = 0x250000u + 0x7ab0;
-        // shadowRockyObj;
-        const uint32_t v0Value4 = call.reg(a3) + v0Value3;
-        // shadow2ndCopy;
-        element<&GameData::shadowRockyObj>(v0Value4) = call.reg(a2);
-        const uint32_t vuData = as<hierobject>(call.reg(a2))->vuData;
-        const uint32_t a0Value2 = call.reg(a0) + sym::shadow2ndCopy.address;
-        call.leave(v0, v0Value4);
-        call.leave(v1, sym::shadow2ndCopy.address);
-        call.leave(a0, a0Value2);
-        call.leave(a1, vuData);
-        call.leave(a2, 0x13);
-    }
-nextQuad:
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-    call.leave(a2, call.reg(a2) - 0x1);
-    call.leave(a1, call.reg(a1) + 0x10);
-    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
-    call.leave(a0, call.reg(a0) + 0x10);
-    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
-    {
-        if (call.checkpoint(32, kNextQuad)) return;
-        goto nextQuad;
-    }
-    call.leave(a1, as<Vehicle>(call.reg(s2))->carId);
-    call.leave(s0, call.reg(s0) + 0x7ad8);
-show:
-    {
-        const uint32_t v0Value5 = call.reg(a1) << 2;
-        const uint32_t v0Value6 = v0Value5 + call.reg(s0);
-        const uint32_t shadowRocky2 = element<&GameData::shadowRocky>(v0Value6);
-        call.leave(v0, v0Value6);
-        call.leave(a0, shadowRocky2);
-        call.leave(a1, 1);
-    }
-    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
-afterHierSetCsDrawMe:
-    {
-        const uint32_t carId2 = as<Vehicle>(call.reg(s2))->carId;
-        const uint32_t v0Value7 = carId2 << 2;
-        const uint32_t v0Value8 = v0Value7 + call.reg(s0);
-        const uint32_t shadowRocky3 = element<&GameData::shadowRocky>(v0Value8);
-        const uint32_t a0Value3 = shadowRocky3 + 0x20;
-        call.leave(v0, v0Value8);
-        call.leave(a0, a0Value3);
-    }
-    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
-afterMathfUnitMatrix:
-    {
-        const uint32_t flags = as<hiergroup>(call.reg(s1))->flags;
-        const uint64_t flags2 = wide(flags) | 0x4ull;
-        as<hiergroup>(call.reg(s1))->flags = static_cast<uint32_t>(flags2);
-        call.leave64(v0, flags2);
-    }
-done:
     return finish();
 }
 TMB_RESUMES(0x15e388, 0x15e3bcu, 0x15e418u, 0x15e450u, 0x15e468u);
@@ -414,96 +417,98 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
         call.leave64(s1, hierhead3);
         call.leave64(s2, a0Value);
     }
-    if (v0Value != 1ull)
-        goto done;
-    call.move(a0, s1);
-    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
-afterDbGetCSForModel:
+    if (v0Value == 1ull)
     {
-        const uint32_t carId = as<Vehicle>(call.reg(s2))->carId;
-        // shadowMinion;
-        const uint32_t hierhead2 = call.read<uint32_t>(call.reg(s1) + 0x20);
-        // type: hierhead2 hierhead
-        const uint32_t a3Value = carId << 2;
-        const uint32_t v1Value = a3Value + sym::shadowMinion.address;
-        element<&GameData::shadowMinion>(v1Value) = call.reg(v0);
-        const uint32_t word2 = as<hierhead>(hierhead2)->word;
-        v0Value2 = wide(word2) & 0x3full;
-        call.leave64(v0, v0Value2);
-        call.leave(v1, v1Value);
-        call.leave(a1, carId);
-        call.leave(a2, hierhead2);
-        call.leave(a3, a3Value);
-        call.leave(s0, 0x250000);
-    }
-    if (v0Value2 != 0)
-    {
-        call.leave(s0, 0x250000u + 0x7b28);
+        call.move(a0, s1);
+        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
+    afterDbGetCSForModel:
+        {
+            const uint32_t carId = as<Vehicle>(call.reg(s2))->carId;
+            // shadowMinion;
+            const uint32_t hierhead2 = call.read<uint32_t>(call.reg(s1) + 0x20);
+            // type: hierhead2 hierhead
+            const uint32_t a3Value = carId << 2;
+            const uint32_t v1Value = a3Value + sym::shadowMinion.address;
+            element<&GameData::shadowMinion>(v1Value) = call.reg(v0);
+            const uint32_t word2 = as<hierhead>(hierhead2)->word;
+            v0Value2 = wide(word2) & 0x3full;
+            call.leave64(v0, v0Value2);
+            call.leave(v1, v1Value);
+            call.leave(a1, carId);
+            call.leave(a2, hierhead2);
+            call.leave(a3, a3Value);
+            call.leave(s0, 0x250000);
+        }
+        if (v0Value2 != 0)
+        {
+            call.leave(s0, 0x250000u + 0x7b28);
+            // type: s0 GameData 0x22e28
+        }
+        else
+        {
+            call.leave(a0, 0x140);
+            call.leave(v0, 0x250000);
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x140u));
+            {
+                const uint32_t v0Value3 = 0x250000u + 0x7b00;
+                // shadowMinionObj;
+                const uint32_t v0Value4 = call.reg(a3) + v0Value3;
+                // shadow2ndMinionCopy;
+                element<&GameData::shadowMinionObj>(v0Value4) = call.reg(a2);
+                const uint32_t word4 = as<hierhead>(call.reg(a2))->word4;
+                const uint32_t a0Value2 = call.reg(a0) + sym::shadow2ndMinionCopy.address;
+                call.leave(v0, v0Value4);
+                call.leave(v1, sym::shadow2ndMinionCopy.address);
+                call.leave(a0, a0Value2);
+                call.leave(a1, word4);
+                call.leave(a2, 0x13);
+            }
+            while (true)
+            {
+        nextQuad:
+                tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
+                call.leave(a2, call.reg(a2) - 0x1);
+                call.leave(a1, call.reg(a1) + 0x10);
+                tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
+                call.leave(a0, call.reg(a0) + 0x10);
+                if (static_cast<int64_t>(call.reg64(a2)) < 0)
+                    break;
+                if (call.checkpoint(32, kNextQuad)) return;
+            }
+            call.leave(a1, as<Vehicle>(call.reg(s2))->carId);
+            call.leave(s0, call.reg(s0) + 0x7b28);
+            // type: s0 GameData 0x22e28
+        }
         // type: s0 GameData 0x22e28
-        goto show;
+        {
+            const uint32_t v0Value5 = call.reg(a1) << 2;
+            const uint32_t v0Value6 = v0Value5 + call.reg(s0);
+            const uint32_t shadowMinion2 = element<&GameData::shadowMinion>(v0Value6);
+            call.leave(v0, v0Value6);
+            call.leave(a0, shadowMinion2);
+            call.leave(a1, 1);
+        }
+        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
+    afterHierSetCsDrawMe:
+        // type: s0 GameData 0x22e28
+        {
+            const uint32_t carId2 = as<Vehicle>(call.reg(s2))->carId;
+            const uint32_t v0Value7 = carId2 << 2;
+            const uint32_t v0Value8 = v0Value7 + call.reg(s0);
+            const uint32_t shadowMinion3 = element<&GameData::shadowMinion>(v0Value8);
+            const uint32_t a0Value3 = shadowMinion3 + 0x20;
+            call.leave(v0, v0Value8);
+            call.leave(a0, a0Value3);
+        }
+        if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
+    afterMathfUnitMatrix:
+        {
+            const uint32_t v0Value9 = call.read<uint16_t>((call.reg(s1) + 0xa));
+            const uint64_t v0Value10 = wide(v0Value9) | 0x4ull;
+            call.write<uint16_t>(call.reg(s1) + 0xa, static_cast<uint32_t>(v0Value10));
+            call.leave64(v0, v0Value10);
+        }
     }
-    call.leave(a0, 0x140);
-    call.leave(v0, 0x250000);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x140u));
-    {
-        const uint32_t v0Value3 = 0x250000u + 0x7b00;
-        // shadowMinionObj;
-        const uint32_t v0Value4 = call.reg(a3) + v0Value3;
-        // shadow2ndMinionCopy;
-        element<&GameData::shadowMinionObj>(v0Value4) = call.reg(a2);
-        const uint32_t word4 = as<hierhead>(call.reg(a2))->word4;
-        const uint32_t a0Value2 = call.reg(a0) + sym::shadow2ndMinionCopy.address;
-        call.leave(v0, v0Value4);
-        call.leave(v1, sym::shadow2ndMinionCopy.address);
-        call.leave(a0, a0Value2);
-        call.leave(a1, word4);
-        call.leave(a2, 0x13);
-    }
-nextQuad:
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-    call.leave(a2, call.reg(a2) - 0x1);
-    call.leave(a1, call.reg(a1) + 0x10);
-    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
-    call.leave(a0, call.reg(a0) + 0x10);
-    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
-    {
-        if (call.checkpoint(32, kNextQuad)) return;
-        goto nextQuad;
-    }
-    call.leave(a1, as<Vehicle>(call.reg(s2))->carId);
-    call.leave(s0, call.reg(s0) + 0x7b28);
-    // type: s0 GameData 0x22e28
-show:
-    // type: s0 GameData 0x22e28
-    {
-        const uint32_t v0Value5 = call.reg(a1) << 2;
-        const uint32_t v0Value6 = v0Value5 + call.reg(s0);
-        const uint32_t shadowMinion2 = element<&GameData::shadowMinion>(v0Value6);
-        call.leave(v0, v0Value6);
-        call.leave(a0, shadowMinion2);
-        call.leave(a1, 1);
-    }
-    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
-afterHierSetCsDrawMe:
-    // type: s0 GameData 0x22e28
-    {
-        const uint32_t carId2 = as<Vehicle>(call.reg(s2))->carId;
-        const uint32_t v0Value7 = carId2 << 2;
-        const uint32_t v0Value8 = v0Value7 + call.reg(s0);
-        const uint32_t shadowMinion3 = element<&GameData::shadowMinion>(v0Value8);
-        const uint32_t a0Value3 = shadowMinion3 + 0x20;
-        call.leave(v0, v0Value8);
-        call.leave(a0, a0Value3);
-    }
-    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
-afterMathfUnitMatrix:
-    {
-        const uint32_t v0Value9 = call.read<uint16_t>((call.reg(s1) + 0xa));
-        const uint64_t v0Value10 = wide(v0Value9) | 0x4ull;
-        call.write<uint16_t>(call.reg(s1) + 0xa, static_cast<uint32_t>(v0Value10));
-        call.leave64(v0, v0Value10);
-    }
-done:
     return finish();
 }
 TMB_RESUMES(0x15e490, 0x15e4c4u, 0x15e520u, 0x15e558u, 0x15e570u);
@@ -676,16 +681,17 @@ nextRow:
         call.leave(a2, a2Value);
         call.leave(a3, a3Value);
     }
-nextColumn:
-    f[0] = call.read<uint32_t>(call.reg(v0));
-    call.leave(a0, call.reg(a0) - 0x1);
-    call.leave(v0, call.reg(v0) + 4);
-    call.write<uint32_t>(call.reg(v1), f[0]);
-    call.leave(v1, call.reg(v1) + 4);
-    if (call.reg64(a0) != call.reg64(t1))
+    while (true)
     {
+nextColumn:
+        f[0] = call.read<uint32_t>(call.reg(v0));
+        call.leave(a0, call.reg(a0) - 0x1);
+        call.leave(v0, call.reg(v0) + 4);
+        call.write<uint32_t>(call.reg(v1), f[0]);
+        call.leave(v1, call.reg(v1) + 4);
+        if (call.reg64(a0) == call.reg64(t1))
+            break;
         if (call.checkpoint(32, kNextColumn)) return;
-        goto nextColumn;
     }
     call.move(t0, a3);
     call.move(a0, a1);
@@ -707,16 +713,17 @@ place:
     if (wide(viewBits) != 0)
     {
         call.leave(v1, as<Vehicle>(self)->state);
-        goto checkPlayer;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(s1))->viewBits);
-    if (call.reg64(v0) == 0)
+    else
     {
-        call.leave64(fp, as<VehicleShadowUpdateFrame>(call.sp())->savedFp);
-        goto hidden;
+        call.leave(v0, as<HierCsPool>(call.reg(s1))->viewBits);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave64(fp, as<VehicleShadowUpdateFrame>(call.sp())->savedFp);
+            goto hidden;
+        }
+        call.leave(v1, as<Vehicle>(self)->state);
     }
-    call.leave(v1, as<Vehicle>(self)->state);
-checkPlayer:
     call.leave(v0, 1);
     if (call.reg64(v1) != 1ull)
     {
@@ -767,111 +774,113 @@ checkPlayer:
         call.leave(s1, s1Value);
         call.leave(fp, vertexCount);
     }
-    if (wide(steepContact) != 0)
-        goto vertices;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->rolledOver)));
-    if (call.reg64(v0) != 0)
-        goto vertices;
-    f[0] = as<Vehicle>(self)->tires[2].normalZ;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[20] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
-    if (!bozo::fcond(ctx))
-        goto vertices;
-    f[0] = as<Vehicle>(self)->tires[3].normalZ;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
-    call.leave(a0, self + 0x1d0);
-    if (!bozo::fcond(ctx))
-        goto vertices;
-    call.move(a1, sp);
-    call.leave(a2, 0);
-    as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex = 0;
-    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest1)) return;
-afterHdHatTest1:
-    f[21] = bozo::fsub(ctx, f[0], f[20]);
+    if (wide(steepContact) == 0)
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->rolledOver)));
+        if (call.reg64(v0) != 0)
+            goto vertices;
+        f[0] = as<Vehicle>(self)->tires[2].normalZ;
+        call.leave(at, 0x3f800000); // 1.0f
+        f[20] = 0x3f800000u;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+        if (!bozo::fcond(ctx))
+            goto vertices;
+        f[0] = as<Vehicle>(self)->tires[3].normalZ;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+        call.leave(a0, self + 0x1d0);
+        if (!bozo::fcond(ctx))
+            goto vertices;
+        call.move(a1, sp);
+        call.leave(a2, 0);
+        as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex = 0;
+        if (call.callGuest(8, kHdHatTest, kAfterHdHatTest1)) return;
+    afterHdHatTest1:
+        f[21] = bozo::fsub(ctx, f[0], f[20]);
+    }
 vertices:
     call.leave(s3, 0);
-    if (call.reg64(fp) == 0)
-        goto setCenter;
-    call.leave(s7, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexInX));
-    call.leave(s4, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexOutX));
-nextVertex:
-    f[1] = element<&GameData::shadowVpCopy>(call.reg(s2));
-    call.move(a0, s5);
-    call.move(a1, s7);
-    call.move(a2, s4);
-    as<VehicleShadowUpdateFrame>(call.sp())->vertexInX = f[1];
-    f[0] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x4);
-    as<VehicleShadowUpdateFrame>(call.sp())->vertexInY = f[0];
-    f[1] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x8);
-    as<VehicleShadowUpdateFrame>(call.sp())->vertexInZ = f[1];
-    if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
-afterTransform:
-    f[3] = as<Vehicle>(self)->positionWord;
-    f[4] = as<Vehicle>(self)->positionWord4;
-    f[5] = as<Vehicle>(self)->positionWord8;
-    f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
-    f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
-    f[2] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
-    f[0] = bozo::fadd(ctx, f[0], f[3]);
-    f[1] = bozo::fadd(ctx, f[1], f[4]);
-    call.leave(v0, as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex);
-    f[2] = bozo::fadd(ctx, f[2], f[5]);
-    as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX = f[0];
-    as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY = f[1];
-    as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = f[2];
-    if (call.reg64(v0) == 0)
-        goto checkDrop;
-    call.move(a0, s4);
-    call.move(a1, sp);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2)) return;
-afterHdHatTest2:
-    f[1] = as<Vehicle>(self)->prevPitch;
-    f[2] = call.read<uint32_t>(0x4f8ed4); // -0.2f
-    call.leave(at, 0x3f800000); // 1.0f
-    f[3] = 0x3f800000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
-    f[21] = bozo::fsub(ctx, f[0], f[3]);
-    if (bozo::fcond(ctx))
+    if (call.reg64(fp) != 0)
     {
-        call.leave(at, 0x3f000000); // 0.5f
-        f[0] = 0x3f000000u;
-        f[21] = bozo::fadd(ctx, f[21], f[0]);
+        call.leave(s7, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexInX));
+        call.leave(s4, call.sp() + offsetof(VehicleShadowUpdateFrame, vertexOutX));
+        while (true)
+        {
+    nextVertex:
+            f[1] = element<&GameData::shadowVpCopy>(call.reg(s2));
+            call.move(a0, s5);
+            call.move(a1, s7);
+            call.move(a2, s4);
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexInX = f[1];
+            f[0] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x4);
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexInY = f[0];
+            f[1] = element<&GameData::shadowVpCopy>(call.reg(s2) + 0x8);
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexInZ = f[1];
+            if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
+        afterTransform:
+            f[3] = as<Vehicle>(self)->positionWord;
+            f[4] = as<Vehicle>(self)->positionWord4;
+            f[5] = as<Vehicle>(self)->positionWord8;
+            f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
+            f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
+            f[2] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
+            f[0] = bozo::fadd(ctx, f[0], f[3]);
+            f[1] = bozo::fadd(ctx, f[1], f[4]);
+            call.leave(v0, as<VehicleShadowUpdateFrame>(call.sp())->measurePerVertex);
+            f[2] = bozo::fadd(ctx, f[2], f[5]);
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX = f[0];
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY = f[1];
+            as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = f[2];
+            if (call.reg64(v0) != 0)
+            {
+                call.move(a0, s4);
+                call.move(a1, sp);
+                call.leave(a2, 0);
+                if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2)) return;
+            afterHdHatTest2:
+                f[1] = as<Vehicle>(self)->prevPitch;
+                f[2] = call.read<uint32_t>(0x4f8ed4); // -0.2f
+                call.leave(at, 0x3f800000); // 1.0f
+                f[3] = 0x3f800000u;
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+                f[21] = bozo::fsub(ctx, f[0], f[3]);
+                if (bozo::fcond(ctx))
+                {
+                    call.leave(at, 0x3f000000); // 0.5f
+                    f[0] = 0x3f000000u;
+                    f[21] = bozo::fadd(ctx, f[21], f[0]);
+                }
+            }
+            f[0] = 0;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+            f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
+            if (bozo::fcond(ctx))
+            {
+                call.leave(at, 0x40000000); // 2.0f
+                f[21] = 0x40000000u;
+            }
+            {
+                const uint32_t s3Value = call.reg(s3) + 1;
+                f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
+                const uint32_t s2Value3 = call.reg(s2) + 0xc;
+                f[0] = bozo::fsub(ctx, f[0], f[21]);
+                v0Value9 = wide(s3Value) < call.reg64(fp);
+                as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = f[0];
+                as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+                f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
+                as<PackedVec3>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
+                as<PackedVec3>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+                const uint32_t s1Value2 = call.reg(s1) + 0xc;
+                call.leave(v0, v0Value9);
+                call.leave(s1, s1Value2);
+                call.leave(s2, s2Value3);
+                call.leave(s3, s3Value);
+            }
+            if (wide(v0Value9) == 0)
+                break;
+            if (call.checkpoint(32, kNextVertex)) return;
+        }
     }
-checkDrop:
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
-    f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
-    if (bozo::fcond(ctx))
-    {
-        call.leave(at, 0x40000000); // 2.0f
-        f[21] = 0x40000000u;
-    }
-    {
-        const uint32_t s3Value = call.reg(s3) + 1;
-        f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
-        const uint32_t s2Value3 = call.reg(s2) + 0xc;
-        f[0] = bozo::fsub(ctx, f[0], f[21]);
-        v0Value9 = wide(s3Value) < call.reg64(fp);
-        as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = f[0];
-        as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        f[0] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
-        as<PackedVec3>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        f[1] = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ;
-        as<PackedVec3>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        const uint32_t s1Value2 = call.reg(s1) + 0xc;
-        call.leave(v0, v0Value9);
-        call.leave(s1, s1Value2);
-        call.leave(s2, s2Value3);
-        call.leave(s3, s3Value);
-    }
-    if (wide(v0Value9) != 0)
-    {
-        if (call.checkpoint(32, kNextVertex)) return;
-        goto nextVertex;
-    }
-setCenter:
     f[0] = as<Vehicle>(self)->positionWord;
     as<hierobject>(call.reg(s6))->posX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = as<Vehicle>(self)->positionWord4;

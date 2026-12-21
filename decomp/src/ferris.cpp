@@ -185,18 +185,18 @@ afterMathfSetFVector5:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     call.leave(a0, as<FerrisWheel>(ferrisWheelSaved)->cs);
-    if (call.reg64(a0) != 0)
-        goto placeCs;
-     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
-afterCsCreate:
-    as<FerrisWheel>(ferrisWheelSaved)->cs = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto noCs;
-    call.move(a0, v0);
-    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
-afterHierCsAddToCsList:
-    call.leave(a0, as<FerrisWheel>(ferrisWheelSaved)->cs);
-placeCs:
+    if (call.reg64(a0) == 0)
+    {
+         if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
+    afterCsCreate:
+        as<FerrisWheel>(ferrisWheelSaved)->cs = call.reg(v0);
+        if (call.reg64(v0) == 0)
+            goto noCs;
+        call.move(a0, v0);
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+    afterHierCsAddToCsList:
+        call.leave(a0, as<FerrisWheel>(ferrisWheelSaved)->cs);
+    }
     f[12] = call.read<uint32_t>(0x4f7e08); // -3654.77f
     call.leave(a0, call.reg(a0) + 0x10);
     f[13] = call.read<uint32_t>(0x4f7e0c); // 765.26f
@@ -250,16 +250,16 @@ afterAnimationGetHandle:
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
 afterAnimationIsRunning:
     call.leave(a0, ferrisWheelSaved + 0xa8);
-    if (call.reg64(v0) != 0)
-        goto startSound;
-    call.move(a0, s1);
-    if (call.callGuest(8, kAnimationResume, kAfterAnimationResume)) return;
-afterAnimationResume:
-    call.move(a0, s1);
-    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
-afterAnimationResetSpeed:
-    call.leave(a0, ferrisWheelSaved + 0xa8);
-startSound:
+    if (call.reg64(v0) == 0)
+    {
+        call.move(a0, s1);
+        if (call.callGuest(8, kAnimationResume, kAfterAnimationResume)) return;
+    afterAnimationResume:
+        call.move(a0, s1);
+        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+    afterAnimationResetSpeed:
+        call.leave(a0, ferrisWheelSaved + 0xa8);
+    }
     call.leave64(ra, as<FerrisWheelInitFerrisWheelAfterFrame>(call.sp())->savedRa);
     call.leave64(s1, as<FerrisWheelInitFerrisWheelAfterFrame>(call.sp())->savedS1);
     call.leave64(s0, as<FerrisWheelInitFerrisWheelAfterFrame>(call.sp())->savedS0);
@@ -365,54 +365,56 @@ afterMathfAddVector:
     }
     call.leave64(v0, call.reg64(v1) & 0x1ull);
     call.move(a0, v1);
-    if (call.reg64(v0) != 0)
-        goto oddState;
-    if (call.reg64(v1) != 0)
+    if (call.reg64(v0) == 0)
     {
-        call.leave(v0, 2);
-        goto stateTwo;
-    }
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    call.leave(v1, 1);
-    if (bozo::fcond(ctx))
-    {
+        if (call.reg64(v1) != 0)
+        {
+            call.leave(v0, 2);
+        }
+        else
+        {
+            bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+            call.leave(v1, 1);
+            if (bozo::fcond(ctx))
+            {
+                sdata->state_798 = call.reg(v1);
+                goto afterPlayLevelSpecificSound;
+            }
+            call.leave(v0, 2);
+        }
+        if (call.reg64(a0) != call.reg64(v0))
+        {
+            call.leave(v0, 4);
+        }
+        else
+        {
+            // type: a3 HierCsPool
+            f[1] = as<HierCsPool>(call.reg(a3))->positionZ;
+            call.leave(at, 0xc2b40000); // -90.0f
+            f[0] = 0xc2b40000u;
+            bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+            call.leave(v1, 3);
+            if (bozo::fcond(ctx))
+            {
+                sdata->state_798 = call.reg(v1);
+                goto afterPlayLevelSpecificSound;
+            }
+            call.leave(v0, 4);
+        }
+        call.leave64(ra, as<FerrisWheelUpdateFallingFrame>(call.sp())->savedRa);
+        if (call.reg64(a0) != call.reg64(v0))
+            goto done;
+        // type: a3 HierCsPool
+        f[1] = as<HierCsPool>(call.reg(a3))->positionZ;
+        call.leave(at, 0xc33e0000); // -190.0f
+        f[0] = 0xc33e0000u;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+        call.leave(v1, 5);
+        if (!bozo::fcond(ctx))
+            goto done;
         sdata->state_798 = call.reg(v1);
-        goto afterPlayLevelSpecificSound;
-    }
-    call.leave(v0, 2);
-stateTwo:
-    if (call.reg64(a0) != call.reg64(v0))
-    {
-        call.leave(v0, 4);
-        goto stateFour;
-    }
-    // type: a3 HierCsPool
-    f[1] = as<HierCsPool>(call.reg(a3))->positionZ;
-    call.leave(at, 0xc2b40000); // -90.0f
-    f[0] = 0xc2b40000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    call.leave(v1, 3);
-    if (bozo::fcond(ctx))
-    {
-        sdata->state_798 = call.reg(v1);
-        goto afterPlayLevelSpecificSound;
-    }
-    call.leave(v0, 4);
-stateFour:
-    call.leave64(ra, as<FerrisWheelUpdateFallingFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) != call.reg64(v0))
         goto done;
-    // type: a3 HierCsPool
-    f[1] = as<HierCsPool>(call.reg(a3))->positionZ;
-    call.leave(at, 0xc33e0000); // -190.0f
-    f[0] = 0xc33e0000u;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    call.leave(v1, 5);
-    if (!bozo::fcond(ctx))
-        goto done;
-    sdata->state_798 = call.reg(v1);
-    goto done;
-oddState:
+    }
     // type: a3 HierCsPool
     {
         f[0] = as<HierCsPool>(call.reg(a3))->positionX;
@@ -813,36 +815,37 @@ afterMathfManhatDist2D:
     call.leave(at, 0x42480000); // 50.0f
     f[1] = 0x42480000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-        goto afterTerminateFerrisWheelSound;
+    if (bozo::fcond(ctx))
     {
-        const uint32_t stage5 = as<FerrisWheel>(self)->stage;
-        const uint32_t stage6 = stage5 + 1;
-        v1Value = static_cast<int64_t>(wide(stage6)) < 4;
-        as<FerrisWheel>(self)->stage = stage6;
-        call.leave(v0, stage6);
-        call.leave(v1, v1Value);
+        {
+            const uint32_t stage5 = as<FerrisWheel>(self)->stage;
+            const uint32_t stage6 = stage5 + 1;
+            v1Value = static_cast<int64_t>(wide(stage6)) < 4;
+            as<FerrisWheel>(self)->stage = stage6;
+            call.leave(v0, stage6);
+            call.leave(v1, v1Value);
+        }
+        if (wide(v1Value) != 0)
+            goto afterTerminateFerrisWheelSound;
+        {
+            const uint32_t cs9 = as<FerrisWheel>(self)->cs;
+            f[0] = 0x3f800000u;
+            as<FerrisWheel>(self)->falling = 1u;
+            const uint32_t a0Value8 = cs9 + 0x10;
+            as<FerrisWheel>(self)->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+            call.leave(at, 0x3f800000);
+            call.leave(v0, 1);
+            call.leave(a0, a0Value8);
+            call.leave(a1, 4);
+            call.leave(a2, 0xf);
+            call.leave(a3, 0x1f4);
+            call.leave(t0, 0x3e8);
+        }
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
+    afterPlayDestructibleSound:
+        call.move(a0, s1);
+        if (call.callGuest(8, kTerminateFerrisWheelSound, kAfterTerminateFerrisWheelSound)) return;
     }
-    if (wide(v1Value) != 0)
-        goto afterTerminateFerrisWheelSound;
-    {
-        const uint32_t cs9 = as<FerrisWheel>(self)->cs;
-        f[0] = 0x3f800000u;
-        as<FerrisWheel>(self)->falling = 1u;
-        const uint32_t a0Value8 = cs9 + 0x10;
-        as<FerrisWheel>(self)->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(at, 0x3f800000);
-        call.leave(v0, 1);
-        call.leave(a0, a0Value8);
-        call.leave(a1, 4);
-        call.leave(a2, 0xf);
-        call.leave(a3, 0x1f4);
-        call.leave(t0, 0x3e8);
-    }
-    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
-afterPlayDestructibleSound:
-    call.move(a0, s1);
-    if (call.callGuest(8, kTerminateFerrisWheelSound, kAfterTerminateFerrisWheelSound)) return;
 afterTerminateFerrisWheelSound:
     call.leave(a0, as<FerrisWheel>(self)->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
@@ -1042,76 +1045,77 @@ afterDispatchHit1:
 secondPoint:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     call.leave(a1, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, secondPoint));
-    if (call.reg64(v0) == 0)
-        goto afterDispatchHit2;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t cs13 = as<FerrisWheel>(self)->cs;
-        const uint64_t a2Value5 = call.reg64(sp);
-        const uint32_t a0Value12 = cs13 + 0x20;
-        call.leave(a0, a0Value12);
-        call.leave64(a2, a2Value5);
+        {
+            const uint32_t cs13 = as<FerrisWheel>(self)->cs;
+            const uint64_t a2Value5 = call.reg64(sp);
+            const uint32_t a0Value12 = cs13 + 0x20;
+            call.leave(a0, a0Value12);
+            call.leave64(a2, a2Value5);
+        }
+        if (call.callGuest(8, kTransform1da298, kAfterTransform3)) return;
+    afterTransform3:
+        {
+            const uint32_t cs14 = as<FerrisWheel>(self)->cs;
+            const uint64_t a0Value13 = call.reg64(sp);
+            const uint64_t a2Value6 = call.reg64(sp);
+            const uint32_t a1Value10 = cs14 + 0x10;
+            call.leave64(a0, a0Value13);
+            call.leave(a1, a1Value10);
+            call.leave64(a2, a2Value6);
+        }
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
+    afterMathfAddVector3:
+        call.move(a2, s1);
+        call.move(a0, sp);
+        call.move(a1, s2);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2)) return;
+    afterHdPntSphereTest2:
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound)));
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
+            if (c)
+                goto afterDispatchHit2;
+        }
+        call.leave64(ra, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) == 0)
+            goto done;
+        call.leave(a0, sdata->game);
+        if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo3)) return;
+    afterInitTakeHitInfo3:
+        // type: v0 TakeHitDat
+        {
+            const uint32_t cs15 = as<FerrisWheel>(self)->cs;
+            const uint64_t s2Value3 = call.reg64(s2);
+            as<TakeHitDat>(call.reg(v0))->special = 0;
+            const uint64_t a0Value14 = call.reg64(sp);
+            const uint32_t point2 = cs15 + 0x10;
+            as<TakeHitDat>(call.reg(v0))->point = point2;
+            call.leave(v1, point2);
+            call.leave64(a0, a0Value14);
+            call.leave(a1, point2);
+            call.leave64(a2, s2Value3);
+        }
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+    afterMathfSubVector2:
+        call.leave(a0, sdata->game);
+        call.leave(a2, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, secondVehicleIndex));
+        call.leave(a1, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
+        if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2)) return;
+    afterIsInteractiveAVehicle2:
+        call.leave(v1, 0x64);
+        call.leave(a2, 1);
+        call.leave(a0, sdata->interactives);
+        if (call.reg64(v0) == 0)
+            call.leave64(a2, 0x64ull);
+        call.leave(t0, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
+        call.move(a1, sp);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
     }
-    if (call.callGuest(8, kTransform1da298, kAfterTransform3)) return;
-afterTransform3:
-    {
-        const uint32_t cs14 = as<FerrisWheel>(self)->cs;
-        const uint64_t a0Value13 = call.reg64(sp);
-        const uint64_t a2Value6 = call.reg64(sp);
-        const uint32_t a1Value10 = cs14 + 0x10;
-        call.leave64(a0, a0Value13);
-        call.leave(a1, a1Value10);
-        call.leave64(a2, a2Value6);
-    }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
-afterMathfAddVector3:
-    call.move(a2, s1);
-    call.move(a0, sp);
-    call.move(a1, s2);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2)) return;
-afterHdPntSphereTest2:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound)));
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
-        if (c)
-            goto afterDispatchHit2;
-    }
-    call.leave64(ra, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
-        goto done;
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo3)) return;
-afterInitTakeHitInfo3:
-    // type: v0 TakeHitDat
-    {
-        const uint32_t cs15 = as<FerrisWheel>(self)->cs;
-        const uint64_t s2Value3 = call.reg64(s2);
-        as<TakeHitDat>(call.reg(v0))->special = 0;
-        const uint64_t a0Value14 = call.reg64(sp);
-        const uint32_t point2 = cs15 + 0x10;
-        as<TakeHitDat>(call.reg(v0))->point = point2;
-        call.leave(v1, point2);
-        call.leave64(a0, a0Value14);
-        call.leave(a1, point2);
-        call.leave64(a2, s2Value3);
-    }
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
-afterMathfSubVector2:
-    call.leave(a0, sdata->game);
-    call.leave(a2, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, secondVehicleIndex));
-    call.leave(a1, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2)) return;
-afterIsInteractiveAVehicle2:
-    call.leave(v1, 0x64);
-    call.leave(a2, 1);
-    call.leave(a0, sdata->interactives);
-    if (call.reg64(v0) == 0)
-        call.leave64(a2, 0x64ull);
-    call.leave(t0, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitInteractive);
-    call.move(a1, sp);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
 afterDispatchHit2:
     call.leave64(ra, as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedRa);
 done:

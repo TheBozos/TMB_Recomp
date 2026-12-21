@@ -178,25 +178,26 @@ freeListReady:
         call.leave64(s3, s3Value);
         call.leave64(s4, s4Value);
     }
+    while (true)
+    {
 mark:
-    fieldAt<&TheGame::skidMarksNode>(call.reg(s0)) = 0;
-    call.move(a1, s1);
-    call.leave(a0, self + call.reg(s4));
-    call.leave(a2, self + call.reg(s3));
-    if (call.callGuest(8, kIlnkListAdd, kMarkFreed)) return;
-markFreed:
-    {
-        const uint32_t s1Value = call.reg(s1) + 1;
-        v0Value3 = static_cast<int64_t>(wide(s1Value)) < 1500;
-        const uint32_t s0Value2 = call.reg(s0) + 4;
-        call.leave(v0, v0Value3);
-        call.leave(s0, s0Value2);
-        call.leave(s1, s1Value);
-    }
-    if (wide(v0Value3) != 0)
-    {
+        fieldAt<&TheGame::skidMarksNode>(call.reg(s0)) = 0;
+        call.move(a1, s1);
+        call.leave(a0, self + call.reg(s4));
+        call.leave(a2, self + call.reg(s3));
+        if (call.callGuest(8, kIlnkListAdd, kMarkFreed)) return;
+    markFreed:
+        {
+            const uint32_t s1Value = call.reg(s1) + 1;
+            v0Value3 = static_cast<int64_t>(wide(s1Value)) < 1500;
+            const uint32_t s0Value2 = call.reg(s0) + 4;
+            call.leave(v0, v0Value3);
+            call.leave(s0, s0Value2);
+            call.leave(s1, s1Value);
+        }
+        if (wide(v0Value3) == 0)
+            break;
         if (call.checkpoint(32, kMark)) return;
-        goto mark;
     }
     {
         const uint32_t s1Value2 = call.reg(s5) + 0x6770;
@@ -309,21 +310,22 @@ aged:
     if (wide(v1Value2) != 0)
     {
         call.leave(v0, fieldAt<&TheGame::skidMarksVisible>(call.reg(s3) + 0x27c0));
-        goto stillVisible;
     }
-    call.leave(a0, self + call.reg(s2));
-    call.move(a1, s0);
-    call.leave(a2, self + call.reg(s6));
-    if (call.callGuest(8, kIlnkListRem, kRemoved)) return;
-removed:
-    call.leave(a0, self + call.reg(s5));
-    call.move(a1, s0);
-    call.leave(a2, self + call.reg(s4));
-    if (call.callGuest(8, kIlnkListAdd, kFreed)) return;
-freed:
-    call.leave(v1, 0xc);
-    goto next;
-stillVisible:
+    else
+    {
+        call.leave(a0, self + call.reg(s2));
+        call.move(a1, s0);
+        call.leave(a2, self + call.reg(s6));
+        if (call.callGuest(8, kIlnkListRem, kRemoved)) return;
+    removed:
+        call.leave(a0, self + call.reg(s5));
+        call.move(a1, s0);
+        call.leave(a2, self + call.reg(s4));
+        if (call.callGuest(8, kIlnkListAdd, kFreed)) return;
+    freed:
+        call.leave(v1, 0xc);
+        goto next;
+    }
     {
         const uint32_t v0Value4 = call.reg(v0) + 1;
         fieldAt<&TheGame::skidMarksVisible>(call.reg(s3) + 0x27c0) = v0Value4;
@@ -495,15 +497,15 @@ sprayTire:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayMaterial)));
     call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material);
-    if (call.reg64(v1) == call.reg64(v0))
-        goto checkMaterial;
-    call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
-    if (call.callGuest(8, kParticleKillFx, kSprayKilled)) return;
-sprayKilled:
-    call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material);
-    as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx = call.reg(s7);
-    as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayMaterial = call.reg(a0);
-checkMaterial:
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
+        if (call.callGuest(8, kParticleKillFx, kSprayKilled)) return;
+    sprayKilled:
+        call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material);
+        as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx = call.reg(s7);
+        as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayMaterial = call.reg(a0);
+    }
     {
         const uint32_t v0Value2 = call.reg(a0) << 16;
         v1Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 16);
@@ -632,36 +634,38 @@ sizeParticle:
     if (call.reg64(v0) == 0)
     {
         call.leave(s3, call.reg(s3) + 1);
-        goto nextSprayTire;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
-    if (call.callGuest(8, kParticleGetParticle, kHaveParticle)) return;
-haveParticle:
-    call.move(a0, v0);
-    f[1] = as<Vehicle>(call.reg(s1))->absSpeed;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
-    f[0] = call.read<uint32_t>(0x4f8ed8); // 0.075f
-    call.leave(v1, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material);
-    if (call.reg64(v0) == call.reg64(s5))
+    else
     {
-        f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
-    }
-    {
-        f[0] = bozo::fmul(ctx, f[1], f[0]);
-        as<Fx>(call.reg(a0))->speedMin = f[0];
-        const uint32_t v0Value3 = call.reg(v1) << 16;
-        v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 16);
-        f[0] = call.read<uint32_t>(0x4f8ee0); // 0.3f
+        call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
+        if (call.callGuest(8, kParticleGetParticle, kHaveParticle)) return;
+    haveParticle:
+        call.move(a0, v0);
         f[1] = as<Vehicle>(call.reg(s1))->absSpeed;
-        call.leave(v0, v0Value4);
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material)));
+        f[0] = call.read<uint32_t>(0x4f8ed8); // 0.075f
+        call.leave(v1, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material);
+        if (call.reg64(v0) == call.reg64(s5))
+        {
+            f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
+        }
+        {
+            f[0] = bozo::fmul(ctx, f[1], f[0]);
+            as<Fx>(call.reg(a0))->speedMin = f[0];
+            const uint32_t v0Value3 = call.reg(v1) << 16;
+            v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(v0Value3) >> 16);
+            f[0] = call.read<uint32_t>(0x4f8ee0); // 0.3f
+            f[1] = as<Vehicle>(call.reg(s1))->absSpeed;
+            call.leave(v0, v0Value4);
+        }
+        if (wide(v0Value4) == call.reg64(s5))
+        {
+            f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
+        }
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        as<Fx>(call.reg(a0))->speedMax = f[0];
+        call.leave(s3, call.reg(s3) + 1);
     }
-    if (wide(v0Value4) == call.reg64(s5))
-    {
-        f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
-    }
-    f[0] = bozo::fmul(ctx, f[1], f[0]);
-    as<Fx>(call.reg(a0))->speedMax = f[0];
-    call.leave(s3, call.reg(s3) + 1);
 nextSprayTire:
     call.leave(s4, call.reg(s4) + 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 4);
@@ -767,126 +771,129 @@ mudOffset:
     }
 mud0:
     call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire2Spray);
-    if (call.reg64(v0) != 0)
-        goto mud1;
-    call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
-    if (call.callGuest(8, kParticleKillFx, kMud0Killed)) return;
-mud0Killed:
+    if (call.reg64(v0) == 0)
     {
-        const uint64_t v0Value5 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material));
-        const uint64_t s6Value3 = call.reg64(s6);
-        const uint32_t cs2 = as<Vehicle>(call.reg(s1))->cs;
-        const uint32_t v0Value6 = static_cast<uint32_t>(v0Value5) + call.reg(s2);
-        f[12] = 0x3f800000u;
-        const uint32_t a1Value = cs2 + 0x20;
-        const uint64_t smc2fx3 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::smc2fx>(v0Value6)));
-        f[13] = 0;
-        const uint32_t a0Value = cs2 + 0x10;
-        call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value6);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
-        call.leave64(a2, smc2fx3);
-        call.leave64(a3, s6Value3);
-        call.leave(t0, 0);
-        call.leave(t1, 0);
+        call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
+        if (call.callGuest(8, kParticleKillFx, kMud0Killed)) return;
+    mud0Killed:
+        {
+            const uint64_t v0Value5 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].material));
+            const uint64_t s6Value3 = call.reg64(s6);
+            const uint32_t cs2 = as<Vehicle>(call.reg(s1))->cs;
+            const uint32_t v0Value6 = static_cast<uint32_t>(v0Value5) + call.reg(s2);
+            f[12] = 0x3f800000u;
+            const uint32_t a1Value = cs2 + 0x20;
+            const uint64_t smc2fx3 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::smc2fx>(v0Value6)));
+            f[13] = 0;
+            const uint32_t a0Value = cs2 + 0x10;
+            call.leave(at, 0x3f800000);
+            call.leave(v0, v0Value6);
+            call.leave(a0, a0Value);
+            call.leave(a1, a1Value);
+            call.leave64(a2, smc2fx3);
+            call.leave64(a3, s6Value3);
+            call.leave(t0, 0);
+            call.leave(t1, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kMud0Made)) return;
+    mud0Made:
+        as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx = call.reg(v0);
+        call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
     }
-    if (call.callGuest(8, kParticleCreateFx, kMud0Made)) return;
-mud0Made:
-    as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx = call.reg(v0);
-    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
-mud1:
     call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire3Spray);
-    if (call.reg64(v1) == call.reg64(s3))
-        goto addMarks;
-    if (call.reg64(v0) != 0)
+    if (call.reg64(v1) != call.reg64(s3))
     {
-        call.leave(v1, as<Vehicle>(call.reg(s1))->skidTireMode);
-        goto addMarksLoaded;
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v1, as<Vehicle>(call.reg(s1))->skidTireMode);
+            goto addMarksLoaded;
+        }
+        {
+            f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
+            const uint32_t vehicle = call.reg(s1) + 0x1d60;
+            const uint32_t a0Value2 = as<Vehicle>(vehicle - 0x1d60)->tires[3].sprayFx;
+            f[0] = f[0] ^ 0x80000000;
+            as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
+            call.leave(a0, a0Value2);
+            call.leave(s0, vehicle);
+        }
+        if (call.callGuest(8, kParticleKillFx, kMud1Killed)) return;
+    mud1Killed:
+        {
+            const uint64_t v0Value7 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].material));
+            const uint64_t s6Value4 = call.reg64(s6);
+            const uint32_t cs3 = as<Vehicle>(call.reg(s1))->cs;
+            const uint32_t v0Value8 = static_cast<uint32_t>(v0Value7) + call.reg(s2);
+            f[12] = 0x3f800000u;
+            const uint32_t a1Value2 = cs3 + 0x20;
+            const uint64_t smc2fx4 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::smc2fx>(v0Value8)));
+            f[13] = 0;
+            const uint32_t a0Value3 = cs3 + 0x10;
+            call.leave(at, 0x3f800000);
+            call.leave(v0, v0Value8);
+            call.leave(a0, a0Value3);
+            call.leave(a1, a1Value2);
+            call.leave64(a2, smc2fx4);
+            call.leave64(a3, s6Value4);
+            call.leave(t0, 0);
+            call.leave(t1, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kMud1Made)) return;
+    mud1Made:
+        as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].sprayFx = call.reg(v0);
     }
-    {
-        f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
-        const uint32_t vehicle = call.reg(s1) + 0x1d60;
-        const uint32_t a0Value2 = as<Vehicle>(vehicle - 0x1d60)->tires[3].sprayFx;
-        f[0] = f[0] ^ 0x80000000;
-        as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
-        call.leave(a0, a0Value2);
-        call.leave(s0, vehicle);
-    }
-    if (call.callGuest(8, kParticleKillFx, kMud1Killed)) return;
-mud1Killed:
-    {
-        const uint64_t v0Value7 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].material));
-        const uint64_t s6Value4 = call.reg64(s6);
-        const uint32_t cs3 = as<Vehicle>(call.reg(s1))->cs;
-        const uint32_t v0Value8 = static_cast<uint32_t>(v0Value7) + call.reg(s2);
-        f[12] = 0x3f800000u;
-        const uint32_t a1Value2 = cs3 + 0x20;
-        const uint64_t smc2fx4 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::smc2fx>(v0Value8)));
-        f[13] = 0;
-        const uint32_t a0Value3 = cs3 + 0x10;
-        call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value8);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, smc2fx4);
-        call.leave64(a3, s6Value4);
-        call.leave(t0, 0);
-        call.leave(t1, 0);
-    }
-    if (call.callGuest(8, kParticleCreateFx, kMud1Made)) return;
-mud1Made:
-    as<Vehicle>(call.reg(s0) - 0x1d60)->tires[3].sprayFx = call.reg(v0);
 addMarks:
     call.leave(v1, as<Vehicle>(call.reg(s1))->skidTireMode);
 addMarksLoaded:
     call.leave(v0, 1);
     call.move(a0, s1);
-    if (call.reg64(v1) != 1ull)
-        goto allTires;
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSkidmarkAddSkidMark, kRear2Marked)) return;
-rear2Marked:
-    call.move(a0, s1);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kSkidmarkAddSkidMark, kRear3Marked)) return;
-rear3Marked:
-    call.leave(v0, 1);
-    goto marked;
-allTires:
-    call.leave(v0, 0x140);
-    if (call.reg64(s4) != 0)
-        goto tire2;
-    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
-    if (call.reg64(v1) == call.reg64(v0))
-        goto tire1;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSkidmarkAddSkidMark, kTire0Marked)) return;
-tire0Marked:
-    call.move(a0, s1);
-tire1:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSkidmarkAddSkidMark, kTire1Marked)) return;
-tire1Marked:
-    call.move(a0, s1);
-tire2:
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSkidmarkAddSkidMark, kTire2Marked)) return;
-tire2Marked:
-    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
-    call.leave(v0, 0x140);
-    call.move(a0, s1);
-    if (call.reg64(v1) == 0x140ull)
+    if (call.reg64(v1) == 1ull)
     {
-        call.leave(v0, 1);
-        if (call.reg64(s4) != 0)
-            goto marked;
+        call.leave(a1, 2);
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kRear2Marked)) return;
+    rear2Marked:
         call.move(a0, s1);
+        call.leave(a1, 3);
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kRear3Marked)) return;
+    rear3Marked:
+        call.leave(v0, 1);
     }
-    call.leave(a1, 3);
-    if (call.callGuest(8, kSkidmarkAddSkidMark, kTire3Marked)) return;
-tire3Marked:
-    call.leave(v0, 1);
+    else
+    {
+        call.leave(v0, 0x140);
+        if (call.reg64(s4) == 0)
+        {
+            call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
+            if (call.reg64(v1) != call.reg64(v0))
+            {
+                call.leave(a1, 0);
+                if (call.callGuest(8, kSkidmarkAddSkidMark, kTire0Marked)) return;
+            tire0Marked:
+                call.move(a0, s1);
+            }
+            call.leave(a1, 1);
+            if (call.callGuest(8, kSkidmarkAddSkidMark, kTire1Marked)) return;
+        tire1Marked:
+            call.move(a0, s1);
+        }
+        call.leave(a1, 2);
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kTire2Marked)) return;
+    tire2Marked:
+        call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
+        call.leave(v0, 0x140);
+        call.move(a0, s1);
+        if (call.reg64(v1) == 0x140ull)
+        {
+            call.leave(v0, 1);
+            if (call.reg64(s4) != 0)
+                goto marked;
+            call.move(a0, s1);
+        }
+        call.leave(a1, 3);
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kTire3Marked)) return;
+    tire3Marked:
+        call.leave(v0, 1);
+    }
 marked:
     as<Vehicle>(call.reg(s1))->skidMarkLaid = call.reg(v0);
 splashes:
@@ -968,53 +975,55 @@ splashTire:
     }
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].material)));
     call.leave(v0, 4);
-    if (call.reg64(v1) != call.reg64(s5))
-        goto trySplash4;
+    if (call.reg64(v1) == call.reg64(s5))
     {
-        const uint32_t cs4 = as<Vehicle>(call.reg(s1))->cs;
-        f[12] = 0x3f800000u;
-        const uint64_t s6Value5 = call.reg64(s6);
-        const uint32_t a1Value3 = cs4 + 0x20;
-        const uint32_t splashMatForTire_8012 = element<&GameData::splashMatForTire_801>(call.reg(s2));
-        f[13] = 0;
-        const uint32_t a0Value4 = cs4 + 0x10;
-        call.leave(at, 0x3f800000);
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value3);
-        call.leave(a2, 0x54);
-        call.leave64(a3, s6Value5);
-        call.leave(t0, splashMatForTire_8012);
-        call.leave(t1, 0);
-    }
-    if (call.callGuest(8, kParticleCreateFx, kSplash8)) return;
-splash8:
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].wasInAir = 0;
-    goto splashDone;
-trySplash4:
-    if (call.reg64(v1) != call.reg64(v0))
-    {
+        {
+            const uint32_t cs4 = as<Vehicle>(call.reg(s1))->cs;
+            f[12] = 0x3f800000u;
+            const uint64_t s6Value5 = call.reg64(s6);
+            const uint32_t a1Value3 = cs4 + 0x20;
+            const uint32_t splashMatForTire_8012 = element<&GameData::splashMatForTire_801>(call.reg(s2));
+            f[13] = 0;
+            const uint32_t a0Value4 = cs4 + 0x10;
+            call.leave(at, 0x3f800000);
+            call.leave(a0, a0Value4);
+            call.leave(a1, a1Value3);
+            call.leave(a2, 0x54);
+            call.leave64(a3, s6Value5);
+            call.leave(t0, splashMatForTire_8012);
+            call.leave(t1, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kSplash8)) return;
+    splash8:
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].wasInAir = 0;
-        goto splashDone;
     }
+    else
     {
-        const uint32_t cs5 = as<Vehicle>(call.reg(s1))->cs;
-        f[12] = 0x3f800000u;
-        const uint64_t s6Value6 = call.reg64(s6);
-        const uint32_t a1Value4 = cs5 + 0x20;
-        const uint32_t vehicleKind = as<Vehicle>(call.reg(s2) - 0x20a8)->vehicleKind;
-        f[13] = 0;
-        const uint32_t a0Value5 = cs5 + 0x10;
-        call.leave(at, 0x3f800000);
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value4);
-        call.leave(a2, 0x55);
-        call.leave64(a3, s6Value6);
-        call.leave(t0, vehicleKind);
-        call.leave(t1, 0);
+        if (call.reg64(v1) != call.reg64(v0))
+        {
+            as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].wasInAir = 0;
+            goto splashDone;
+        }
+        {
+            const uint32_t cs5 = as<Vehicle>(call.reg(s1))->cs;
+            f[12] = 0x3f800000u;
+            const uint64_t s6Value6 = call.reg64(s6);
+            const uint32_t a1Value4 = cs5 + 0x20;
+            const uint32_t vehicleKind = as<Vehicle>(call.reg(s2) - 0x20a8)->vehicleKind;
+            f[13] = 0;
+            const uint32_t a0Value5 = cs5 + 0x10;
+            call.leave(at, 0x3f800000);
+            call.leave(a0, a0Value5);
+            call.leave(a1, a1Value4);
+            call.leave(a2, 0x55);
+            call.leave64(a3, s6Value6);
+            call.leave(t0, vehicleKind);
+            call.leave(t1, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kSplash4)) return;
+    splash4:
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].wasInAir = 0;
     }
-    if (call.callGuest(8, kParticleCreateFx, kSplash4)) return;
-splash4:
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].wasInAir = 0;
 splashDone:
     call.leave(v0, 1);
 checkTire1:
@@ -1061,29 +1070,30 @@ checkMarked:
     call.leave(v0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag);
 checkMarkedLoaded:
     call.leave(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
-    if (call.reg64(v0) != 0)
-        goto killUnusedLoaded;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->skidMarkLaid)));
-    call.leave(s0, call.reg(s1) + 0x1a90);
     if (call.reg64(v0) == 0)
-        goto killUnused;
-    call.leave(v0, 0xffffffff);
-    call.leave(s3, 3);
-resetTire:
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].skidMark = call.reg(v0);
-    call.leave(s3, call.reg(s3) - 0x1);
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].skidFrontStuck = 0;
-    as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].skidBackStuck = 0;
-    call.leave(s0, call.reg(s0) + 0xf0);
-    if (static_cast<int64_t>(call.reg64(s3)) >= 0)
     {
-        if (call.checkpoint(32, kResetTire)) return;
-        goto resetTire;
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->skidMarkLaid)));
+        call.leave(s0, call.reg(s1) + 0x1a90);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, 0xffffffff);
+            call.leave(s3, 3);
+            while (true)
+            {
+        resetTire:
+                as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].skidMark = call.reg(v0);
+                call.leave(s3, call.reg(s3) - 0x1);
+                as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].skidFrontStuck = 0;
+                as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].skidBackStuck = 0;
+                call.leave(s0, call.reg(s0) + 0xf0);
+                if (static_cast<int64_t>(call.reg64(s3)) < 0)
+                    break;
+                if (call.checkpoint(32, kResetTire)) return;
+            }
+            as<Vehicle>(call.reg(s1))->skidMarkLaid = 0;
+        }
+        call.leave(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
     }
-    as<Vehicle>(call.reg(s1))->skidMarkLaid = 0;
-killUnused:
-    call.leave(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
-killUnusedLoaded:
     call.leave(s2, 0xffffffff);
     call.leave(s1, call.sp() + offsetof(VehicleSkidmarkUpdateVehicleSkidmarksFrame, tire2Spray));
     call.leave(s3, 1);
@@ -1092,20 +1102,22 @@ unusedTire:
     if (call.reg64(v0) != 0)
     {
         call.leave(s1, call.reg(s1) + 4);
-        goto nextUnusedTire;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
-    if (call.reg64(v0) != 0)
+    else
     {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(s1, call.reg(s1) + 4);
+            goto nextUnusedTire;
+        }
+        call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
+        if (call.callGuest(8, kParticleKillFx, kUnusedKilled)) return;
+    unusedKilled:
+        as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx = call.reg(s2);
+        as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayMaterial = call.reg(s2);
         call.leave(s1, call.reg(s1) + 4);
-        goto nextUnusedTire;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx);
-    if (call.callGuest(8, kParticleKillFx, kUnusedKilled)) return;
-unusedKilled:
-    as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayFx = call.reg(s2);
-    as<Vehicle>(call.reg(s0) - 0x1c70)->tires[2].sprayMaterial = call.reg(s2);
-    call.leave(s1, call.reg(s1) + 4);
 nextUnusedTire:
     call.leave(s3, call.reg(s3) - 0x1);
     call.leave(s0, call.reg(s0) + 0xf0);
@@ -1121,20 +1133,21 @@ out:
     if (call.reg64(a0) == 0xffffffffffffffffull)
     {
         call.leave(a0, as<Vehicle>(call.reg(s1))->tires[3].sprayFx);
-        goto dust2;
     }
-     if (call.callGuest(8, kParticleKillFx, kDust1Killed)) return;
-dust1Killed:
-    as<Vehicle>(call.reg(s1))->tires[2].sprayFx = call.reg(s0);
-    call.leave(a0, as<Vehicle>(call.reg(s1))->tires[3].sprayFx);
-dust2:
+    else
+    {
+         if (call.callGuest(8, kParticleKillFx, kDust1Killed)) return;
+    dust1Killed:
+        as<Vehicle>(call.reg(s1))->tires[2].sprayFx = call.reg(s0);
+        call.leave(a0, as<Vehicle>(call.reg(s1))->tires[3].sprayFx);
+    }
     as<Vehicle>(call.reg(s1))->tires[2].sprayMaterial = call.reg(s0);
-    if (call.reg64(a0) == call.reg64(s0))
-        goto dust2Cleared;
-     if (call.callGuest(8, kParticleKillFx, kDust2Killed)) return;
-dust2Killed:
-    as<Vehicle>(call.reg(s1))->tires[3].sprayFx = call.reg(s0);
-dust2Cleared:
+    if (call.reg64(a0) != call.reg64(s0))
+    {
+         if (call.callGuest(8, kParticleKillFx, kDust2Killed)) return;
+    dust2Killed:
+        as<Vehicle>(call.reg(s1))->tires[3].sprayFx = call.reg(s0);
+    }
     as<Vehicle>(call.reg(s1))->tires[3].sprayMaterial = call.reg(s0);
     call.leave64(ra, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedRa);
 done:
@@ -1299,13 +1312,13 @@ tireTurned:
 tirePlaced:
     call.leave(s1, as<Vehicle>(call.reg(s6) - 0x1a90)->tires[0].skidMark);
     call.move(a0, s3);
-    if (static_cast<int64_t>(call.reg64(s1)) < 0)
-        goto checkStretched;
-    call.move(a1, s6);
-    if (call.callGuest(8, kSkidmarkStretchOldSkidMark, kStretched)) return;
-stretched:
-    call.move(s0, v0);
-checkStretched:
+    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+    {
+        call.move(a1, s6);
+        if (call.callGuest(8, kSkidmarkStretchOldSkidMark, kStretched)) return;
+    stretched:
+        call.move(s0, v0);
+    }
     call.leave64(ra, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedRa);
     if (call.reg64(s0) != 0)
         goto done;
@@ -1321,99 +1334,103 @@ checkStretched:
         call.leave(s1, skidMarksFreeHead);
     }
     // type: t1 TheGame
-    if (wide(skidMarksFreeHead) != 0xffffffffffffffffull)
-        goto takeFree;
-    call.leave(s1, as<Vehicle>(call.reg(v0) + 0x5a00)->brakeBase);
-    call.leave(t0, 0);
-    call.leave(a3, 0);
-    if (call.reg64(s1) == call.reg64(v1))
-        goto noneUsed;
-    f[1] = as<Vehicle>(vehicleSaved)->tireWidth;
-    call.leave(a2, vehicleSaved + 0x190);
-    call.leave(s2, call.sp() + 0x10);
-    call.leave(s5, call.reg(s6) + 0x40);
-    call.leave(v0, 0x180000);
-oldest:
-    // type: t1 TheGame
+    if (wide(skidMarksFreeHead) == 0xffffffffffffffffull)
     {
-        const uint32_t v1Value = call.reg(s1) << 2;
-        const uint64_t v0Value3 = call.reg64(v0) | 0xc5b8ull;
-        const uint32_t v0Value4 = call.reg(t1) + static_cast<uint32_t>(v0Value3);
-        // type: v0Value4 TheGame 0x18c5b8
-        const uint32_t v0Value5 = v0Value4 + v1Value;
-        const uint32_t skidMarkAge = element<&TheGame::skidMarkAge>(v0Value5);
-        v1Value2 = static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(wide(skidMarkAge));
-        call.leave(v0, skidMarkAge);
-        call.leave(v1, v1Value2);
+        call.leave(s1, as<Vehicle>(call.reg(v0) + 0x5a00)->brakeBase);
+        call.leave(t0, 0);
+        call.leave(a3, 0);
+        if (call.reg64(s1) != call.reg64(v1))
+        {
+            f[1] = as<Vehicle>(vehicleSaved)->tireWidth;
+            call.leave(a2, vehicleSaved + 0x190);
+            call.leave(s2, call.sp() + 0x10);
+            call.leave(s5, call.reg(s6) + 0x40);
+            call.leave(v0, 0x180000);
+            while (true)
+            {
+        oldest:
+                // type: t1 TheGame
+                {
+                    const uint32_t v1Value = call.reg(s1) << 2;
+                    const uint64_t v0Value3 = call.reg64(v0) | 0xc5b8ull;
+                    const uint32_t v0Value4 = call.reg(t1) + static_cast<uint32_t>(v0Value3);
+                    // type: v0Value4 TheGame 0x18c5b8
+                    const uint32_t v0Value5 = v0Value4 + v1Value;
+                    const uint32_t skidMarkAge = element<&TheGame::skidMarkAge>(v0Value5);
+                    v1Value2 = static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(wide(skidMarkAge));
+                    call.leave(v0, skidMarkAge);
+                    call.leave(v1, v1Value2);
+                }
+                if (wide(v1Value2) == 0)
+                {
+                    call.leave(v0, 0xc);
+                }
+                else
+                {
+                    call.move(a3, v0);
+                    call.move(t0, s1);
+                    call.leave(v0, 0xc);
+                }
+                call.leave(v1, 0x170000);
+                call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+                {
+                    const uint64_t v1Value3 = 0x170000ull | 0xac70ull;
+                    const uint32_t ilnkList = call.reg(a0) + call.reg(a1);
+                    const uint32_t ilnkList2 = ilnkList + static_cast<uint32_t>(v1Value3);
+                    // type: ilnkList2 IlnkList
+                    next = as<IlnkList>(ilnkList2)->next;
+                    call.leave(v0, 0x180000);
+                    call.leave64(v1, v1Value3);
+                    call.leave(a0, 0xffffffffu);
+                    call.leave(s1, next);
+                }
+                if (wide(next) == 0xffffffffffffffffull)
+                    break;
+                if (call.checkpoint(32, kOldest)) return;
+            }
+            call.move(s1, t0);
+            goto makeQuad;
+        }
+        f[1] = as<Vehicle>(vehicleSaved)->tireWidth;
+        call.leave(a2, vehicleSaved + 0x190);
+        call.leave(s2, call.sp() + 0x10);
+        call.leave(s5, call.reg(s6) + 0x40);
+        call.move(s1, t0);
     }
-    if (wide(v1Value2) == 0)
+    else
     {
-        call.leave(v0, 0xc);
-        goto nextOldest;
+        {
+            const uint64_t a0Value3 = 0x170000ull | 0xf2c0ull;
+            const uint64_t a2Value = 0x180000ull | 0xdd2cull;
+            const uint32_t a2Value2 = call.reg(a1) + static_cast<uint32_t>(a2Value);
+            const uint32_t a0Value4 = call.reg(a1) + static_cast<uint32_t>(a0Value3);
+            const uint64_t s1Value = call.reg64(s1);
+            call.leave(a0, a0Value4);
+            call.leave64(a1, s1Value);
+            call.leave(a2, a2Value2);
+        }
+        if (call.callGuest(8, kIlnkListRem, kTakenFromFree)) return;
+    takenFromFree:
+        {
+            const uint32_t s5Value = call.reg(s6) + 0x40;
+            const uint32_t game2 = sdata->game;
+            const uint64_t a0Value5 = 0x170000ull | 0xac70ull;
+            const uint64_t a2Value3 = 0x180000ull | 0xdd28ull;
+            const uint32_t a0Value6 = game2 + static_cast<uint32_t>(a0Value5);
+            const uint32_t a2Value4 = game2 + static_cast<uint32_t>(a2Value3);
+            const uint64_t s1Value2 = call.reg64(s1);
+            call.leave(v0, game2);
+            call.leave(a0, a0Value6);
+            call.leave64(a1, s1Value2);
+            call.leave(a2, a2Value4);
+            call.leave(s5, s5Value);
+        }
+        if (call.callGuest(8, kIlnkListAdd, kAddedToUsed)) return;
+    addedToUsed:
+        f[1] = as<Vehicle>(vehicleSaved)->tireWidth;
+        call.leave(a2, vehicleSaved + 0x190);
+        call.leave(s2, call.sp() + 0x10);
     }
-    call.move(a3, v0);
-    call.move(t0, s1);
-    call.leave(v0, 0xc);
-nextOldest:
-    call.leave(v1, 0x170000);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
-    {
-        const uint64_t v1Value3 = 0x170000ull | 0xac70ull;
-        const uint32_t ilnkList = call.reg(a0) + call.reg(a1);
-        const uint32_t ilnkList2 = ilnkList + static_cast<uint32_t>(v1Value3);
-        // type: ilnkList2 IlnkList
-        next = as<IlnkList>(ilnkList2)->next;
-        call.leave(v0, 0x180000);
-        call.leave64(v1, v1Value3);
-        call.leave(a0, 0xffffffffu);
-        call.leave(s1, next);
-    }
-    if (wide(next) != 0xffffffffffffffffull)
-    {
-        if (call.checkpoint(32, kOldest)) return;
-        goto oldest;
-    }
-    call.move(s1, t0);
-    goto makeQuad;
-noneUsed:
-    f[1] = as<Vehicle>(vehicleSaved)->tireWidth;
-    call.leave(a2, vehicleSaved + 0x190);
-    call.leave(s2, call.sp() + 0x10);
-    call.leave(s5, call.reg(s6) + 0x40);
-    call.move(s1, t0);
-    goto makeQuad;
-takeFree:
-    {
-        const uint64_t a0Value3 = 0x170000ull | 0xf2c0ull;
-        const uint64_t a2Value = 0x180000ull | 0xdd2cull;
-        const uint32_t a2Value2 = call.reg(a1) + static_cast<uint32_t>(a2Value);
-        const uint32_t a0Value4 = call.reg(a1) + static_cast<uint32_t>(a0Value3);
-        const uint64_t s1Value = call.reg64(s1);
-        call.leave(a0, a0Value4);
-        call.leave64(a1, s1Value);
-        call.leave(a2, a2Value2);
-    }
-    if (call.callGuest(8, kIlnkListRem, kTakenFromFree)) return;
-takenFromFree:
-    {
-        const uint32_t s5Value = call.reg(s6) + 0x40;
-        const uint32_t game2 = sdata->game;
-        const uint64_t a0Value5 = 0x170000ull | 0xac70ull;
-        const uint64_t a2Value3 = 0x180000ull | 0xdd28ull;
-        const uint32_t a0Value6 = game2 + static_cast<uint32_t>(a0Value5);
-        const uint32_t a2Value4 = game2 + static_cast<uint32_t>(a2Value3);
-        const uint64_t s1Value2 = call.reg64(s1);
-        call.leave(v0, game2);
-        call.leave(a0, a0Value6);
-        call.leave64(a1, s1Value2);
-        call.leave(a2, a2Value4);
-        call.leave(s5, s5Value);
-    }
-    if (call.callGuest(8, kIlnkListAdd, kAddedToUsed)) return;
-addedToUsed:
-    f[1] = as<Vehicle>(vehicleSaved)->tireWidth;
-    call.leave(a2, vehicleSaved + 0x190);
-    call.leave(s2, call.sp() + 0x10);
 makeQuad:
     {
         f[0] = 0x3f000000u;
@@ -1447,131 +1464,132 @@ sideTurned:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     element<&TheGame::skidMarkAged>(v0Value7 + 0x74a4) = 0;
-    if (!bozo::fcond(ctx))
-        goto backward;
+    if (bozo::fcond(ctx))
     {
-        const uint32_t s0Value = call.reg(s1) << 6;
-        const uint64_t v0Value8 = 0x160000ull | 0x3570ull;
-        const uint64_t s7Value4 = call.reg64(s7);
-        const uint32_t s0Value2 = s0Value + static_cast<uint32_t>(v0Value8);
-        const uint64_t s2Value2 = call.reg64(s2);
-        const uint32_t a0Value7 = call.reg(a0) + s0Value2;
-        call.leave64(v0, v0Value8);
-        call.leave(a0, a0Value7);
-        call.leave64(a1, s7Value4);
-        call.leave64(a2, s2Value2);
-        call.leave(s0, s0Value2);
+        {
+            const uint32_t s0Value = call.reg(s1) << 6;
+            const uint64_t v0Value8 = 0x160000ull | 0x3570ull;
+            const uint64_t s7Value4 = call.reg64(s7);
+            const uint32_t s0Value2 = s0Value + static_cast<uint32_t>(v0Value8);
+            const uint64_t s2Value2 = call.reg64(s2);
+            const uint32_t a0Value7 = call.reg(a0) + s0Value2;
+            call.leave64(v0, v0Value8);
+            call.leave(a0, a0Value7);
+            call.leave64(a1, s7Value4);
+            call.leave64(a2, s2Value2);
+            call.leave(s0, s0Value2);
+        }
+        if (call.callGuest(8, kMathfSubVector, kForward0)) return;
+    forward0:
+        {
+            const uint32_t game4 = sdata->game;
+            const uint64_t s7Value5 = call.reg64(s7);
+            const uint64_t s2Value3 = call.reg64(s2);
+            const uint32_t a0Value8 = game4 + call.reg(s0);
+            const uint32_t a0Value9 = a0Value8 + 0x10;
+            call.leave(a0, a0Value9);
+            call.leave64(a1, s7Value5);
+            call.leave64(a2, s2Value3);
+        }
+        if (call.callGuest(8, kMathfAddVector, kForward1)) return;
+    forward1:
+        {
+            const uint32_t game5 = sdata->game;
+            const uint64_t s5Value2 = call.reg64(s5);
+            const uint64_t s2Value4 = call.reg64(s2);
+            const uint32_t a0Value10 = game5 + call.reg(s0);
+            const uint32_t a0Value11 = a0Value10 + 0x20;
+            call.leave(a0, a0Value11);
+            call.leave64(a1, s5Value2);
+            call.leave64(a2, s2Value4);
+        }
+        if (call.callGuest(8, kMathfSubVector, kForward2)) return;
+    forward2:
+        {
+            const uint32_t game6 = sdata->game;
+            const uint64_t s5Value3 = call.reg64(s5);
+            const uint64_t s2Value5 = call.reg64(s2);
+            const uint32_t a0Value12 = game6 + call.reg(s0);
+            const uint32_t a0Value13 = a0Value12 + 0x30;
+            call.leave(a0, a0Value13);
+            call.leave64(a1, s5Value3);
+            call.leave64(a2, s2Value5);
+        }
+        if (call.callGuest(8, kMathfAddVector, kForward3)) return;
+    forward3:
+        {
+            const uint32_t game7 = sdata->game;
+            const uint32_t v0Value9 = game7 + call.reg(fp);
+            // type: v0Value9 TheGame 0x188000
+            const uint32_t v0Value10 = v0Value9 + call.reg(s4);
+            element<&TheGame::skidMarkForward>(v0Value10 + 0x5d34) = 1u;
+            call.leave(v0, v0Value10);
+            call.leave(v1, 1);
+            call.leave(a1, game7);
+        }
     }
-    if (call.callGuest(8, kMathfSubVector, kForward0)) return;
-forward0:
+    else
     {
-        const uint32_t game4 = sdata->game;
-        const uint64_t s7Value5 = call.reg64(s7);
-        const uint64_t s2Value3 = call.reg64(s2);
-        const uint32_t a0Value8 = game4 + call.reg(s0);
-        const uint32_t a0Value9 = a0Value8 + 0x10;
-        call.leave(a0, a0Value9);
-        call.leave64(a1, s7Value5);
-        call.leave64(a2, s2Value3);
+        {
+            const uint32_t s0Value3 = call.reg(s1) << 6;
+            const uint64_t v0Value11 = 0x160000ull | 0x3570ull;
+            const uint64_t s5Value4 = call.reg64(s5);
+            const uint32_t s0Value4 = s0Value3 + static_cast<uint32_t>(v0Value11);
+            const uint64_t s2Value6 = call.reg64(s2);
+            const uint32_t a0Value14 = call.reg(a0) + s0Value4;
+            call.leave64(v0, v0Value11);
+            call.leave(a0, a0Value14);
+            call.leave64(a1, s5Value4);
+            call.leave64(a2, s2Value6);
+            call.leave(s0, s0Value4);
+        }
+        if (call.callGuest(8, kMathfSubVector, kBack0)) return;
+    back0:
+        {
+            const uint32_t game8 = sdata->game;
+            const uint64_t s5Value5 = call.reg64(s5);
+            const uint64_t s2Value7 = call.reg64(s2);
+            const uint32_t a0Value15 = game8 + call.reg(s0);
+            const uint32_t a0Value16 = a0Value15 + 0x10;
+            call.leave(a0, a0Value16);
+            call.leave64(a1, s5Value5);
+            call.leave64(a2, s2Value7);
+        }
+        if (call.callGuest(8, kMathfAddVector, kBack1)) return;
+    back1:
+        {
+            const uint32_t game9 = sdata->game;
+            const uint64_t s7Value6 = call.reg64(s7);
+            const uint64_t s2Value8 = call.reg64(s2);
+            const uint32_t a0Value17 = game9 + call.reg(s0);
+            const uint32_t a0Value18 = a0Value17 + 0x20;
+            call.leave(a0, a0Value18);
+            call.leave64(a1, s7Value6);
+            call.leave64(a2, s2Value8);
+        }
+        if (call.callGuest(8, kMathfSubVector, kBack2)) return;
+    back2:
+        {
+            const uint32_t game10 = sdata->game;
+            const uint64_t s7Value7 = call.reg64(s7);
+            const uint64_t s2Value9 = call.reg64(s2);
+            const uint32_t a0Value19 = game10 + call.reg(s0);
+            const uint32_t a0Value20 = a0Value19 + 0x30;
+            call.leave(a0, a0Value20);
+            call.leave64(a1, s7Value7);
+            call.leave64(a2, s2Value9);
+        }
+        if (call.callGuest(8, kMathfAddVector, kBack3)) return;
+    back3:
+        {
+            const uint32_t game11 = sdata->game;
+            const uint32_t v0Value12 = game11 + call.reg(fp);
+            // type: v0Value12 TheGame 0x188000
+            const uint32_t v0Value13 = v0Value12 + call.reg(s4);
+            element<&TheGame::skidMarkForward>(v0Value13 + 0x5d34) = 0;
+            call.leave(a1, game11);
+        }
     }
-    if (call.callGuest(8, kMathfAddVector, kForward1)) return;
-forward1:
-    {
-        const uint32_t game5 = sdata->game;
-        const uint64_t s5Value2 = call.reg64(s5);
-        const uint64_t s2Value4 = call.reg64(s2);
-        const uint32_t a0Value10 = game5 + call.reg(s0);
-        const uint32_t a0Value11 = a0Value10 + 0x20;
-        call.leave(a0, a0Value11);
-        call.leave64(a1, s5Value2);
-        call.leave64(a2, s2Value4);
-    }
-    if (call.callGuest(8, kMathfSubVector, kForward2)) return;
-forward2:
-    {
-        const uint32_t game6 = sdata->game;
-        const uint64_t s5Value3 = call.reg64(s5);
-        const uint64_t s2Value5 = call.reg64(s2);
-        const uint32_t a0Value12 = game6 + call.reg(s0);
-        const uint32_t a0Value13 = a0Value12 + 0x30;
-        call.leave(a0, a0Value13);
-        call.leave64(a1, s5Value3);
-        call.leave64(a2, s2Value5);
-    }
-    if (call.callGuest(8, kMathfAddVector, kForward3)) return;
-forward3:
-    {
-        const uint32_t game7 = sdata->game;
-        const uint32_t v0Value9 = game7 + call.reg(fp);
-        // type: v0Value9 TheGame 0x188000
-        const uint32_t v0Value10 = v0Value9 + call.reg(s4);
-        element<&TheGame::skidMarkForward>(v0Value10 + 0x5d34) = 1u;
-        call.leave(v0, v0Value10);
-        call.leave(v1, 1);
-        call.leave(a1, game7);
-    }
-    goto fillMark;
-backward:
-    {
-        const uint32_t s0Value3 = call.reg(s1) << 6;
-        const uint64_t v0Value11 = 0x160000ull | 0x3570ull;
-        const uint64_t s5Value4 = call.reg64(s5);
-        const uint32_t s0Value4 = s0Value3 + static_cast<uint32_t>(v0Value11);
-        const uint64_t s2Value6 = call.reg64(s2);
-        const uint32_t a0Value14 = call.reg(a0) + s0Value4;
-        call.leave64(v0, v0Value11);
-        call.leave(a0, a0Value14);
-        call.leave64(a1, s5Value4);
-        call.leave64(a2, s2Value6);
-        call.leave(s0, s0Value4);
-    }
-    if (call.callGuest(8, kMathfSubVector, kBack0)) return;
-back0:
-    {
-        const uint32_t game8 = sdata->game;
-        const uint64_t s5Value5 = call.reg64(s5);
-        const uint64_t s2Value7 = call.reg64(s2);
-        const uint32_t a0Value15 = game8 + call.reg(s0);
-        const uint32_t a0Value16 = a0Value15 + 0x10;
-        call.leave(a0, a0Value16);
-        call.leave64(a1, s5Value5);
-        call.leave64(a2, s2Value7);
-    }
-    if (call.callGuest(8, kMathfAddVector, kBack1)) return;
-back1:
-    {
-        const uint32_t game9 = sdata->game;
-        const uint64_t s7Value6 = call.reg64(s7);
-        const uint64_t s2Value8 = call.reg64(s2);
-        const uint32_t a0Value17 = game9 + call.reg(s0);
-        const uint32_t a0Value18 = a0Value17 + 0x20;
-        call.leave(a0, a0Value18);
-        call.leave64(a1, s7Value6);
-        call.leave64(a2, s2Value8);
-    }
-    if (call.callGuest(8, kMathfSubVector, kBack2)) return;
-back2:
-    {
-        const uint32_t game10 = sdata->game;
-        const uint64_t s7Value7 = call.reg64(s7);
-        const uint64_t s2Value9 = call.reg64(s2);
-        const uint32_t a0Value19 = game10 + call.reg(s0);
-        const uint32_t a0Value20 = a0Value19 + 0x30;
-        call.leave(a0, a0Value20);
-        call.leave64(a1, s7Value7);
-        call.leave64(a2, s2Value9);
-    }
-    if (call.callGuest(8, kMathfAddVector, kBack3)) return;
-back3:
-    {
-        const uint32_t game11 = sdata->game;
-        const uint32_t v0Value12 = game11 + call.reg(fp);
-        // type: v0Value12 TheGame 0x188000
-        const uint32_t v0Value13 = v0Value12 + call.reg(s4);
-        element<&TheGame::skidMarkForward>(v0Value13 + 0x5d34) = 0;
-        call.leave(a1, game11);
-    }
-fillMark:
     {
         const uint32_t cs3 = as<Vehicle>(vehicleSaved)->cs;
         const uint32_t a0Value21 = call.reg(a1) + 0x180000u;
@@ -1717,145 +1735,146 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     call.move(s2, a1);
     tireDat = call.reg(s2);
-    if (bozo::fcond(ctx))
-        goto stopped;
-    {
-        const uint32_t game = sdata->game;
-        const uint32_t a1Value = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-        const uint64_t v0Value = 0x180000ull | 0x8000ull;
-        const uint32_t a3Value = game + static_cast<uint32_t>(v0Value);
-        // type: a3Value TheGame 0x188000
-        const uint32_t a2Value = a1Value << 2;
-        const uint32_t v0Value2 = a3Value + a2Value;
-        skidMarkAged = element<&TheGame::skidMarkAged>(v0Value2 + 0x74a4);
-        call.leave(v0, v0Value2);
-        call.leave(v1, skidMarkAged);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
-        call.leave(t0, game);
-    }
-    if (wide(skidMarkAged) != 0)
-        goto checkStretch;
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tireDat - 0x1a90)->tires[0].material)));
-    call.leave(v1, element<&TheGame::skidMarkMaterial>(call.reg(v0) + 0x2e48));
-    call.leave(v0, call.reg(a3) + 0x5d34);
-    if (call.reg64(v1) != call.reg64(a0))
-        goto checkStretch;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.leave(v1, 1);
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, 0);
-    }
-    call.leave(v0, element<&TheGame::skidMarkForward>(call.reg(v0)));
-    if (call.reg64(v0) != call.reg64(v1))
-        goto checkStretch;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, 0x160000);
-    if (!bozo::fcond(ctx))
-        goto measureBack;
-    {
-        const uint32_t a1Value2 = call.reg(a1) << 6;
-        const uint64_t v0Value3 = call.reg64(v0) | 0x3570ull;
-        const uint32_t s0Value = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
-        const uint32_t a1Value3 = a1Value2 + static_cast<uint32_t>(v0Value3);
-        const uint32_t a1Value4 = call.reg(t0) + a1Value3;
-        const uint32_t a2Value2 = tireDat + 0x30;
-        const uint32_t a1Value5 = a1Value4 + 0x30;
-        call.leave64(v0, v0Value3);
-        call.leave(a0, s0Value);
-        call.leave(a1, a1Value5);
-        call.leave(a2, a2Value2);
-        call.leave(s0, s0Value);
-    }
-    if (call.callGuest(8, kMathfSubVector, kFromFront)) return;
-fromFront:
-    call.move(a0, s0);
-    goto measure;
-measureBack:
-    {
-        const uint32_t a1Value6 = call.reg(a1) << 6;
-        const uint64_t v0Value4 = call.reg64(v0) | 0x3570ull;
-        const uint32_t s0Value2 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
-        const uint32_t a1Value7 = a1Value6 + static_cast<uint32_t>(v0Value4);
-        const uint32_t a1Value8 = call.reg(t0) + a1Value7;
-        const uint32_t a2Value3 = tireDat + 0x30;
-        const uint32_t a1Value9 = a1Value8 + 0x10;
-        call.leave64(v0, v0Value4);
-        call.leave(a0, s0Value2);
-        call.leave(a1, a1Value9);
-        call.leave(a2, a2Value3);
-        call.leave(s0, s0Value2);
-    }
-    if (call.callGuest(8, kMathfSubVector, kFromBack)) return;
-fromBack:
-    call.move(a0, s0);
-measure:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
-measured:
-    f[1] = f[0];
-    call.leave(at, 0x40400000); // 3.0f
-    f[0] = 0x40400000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (bozo::fcond(ctx))
-    {
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t a1Value = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+            const uint64_t v0Value = 0x180000ull | 0x8000ull;
+            const uint32_t a3Value = game + static_cast<uint32_t>(v0Value);
+            // type: a3Value TheGame 0x188000
+            const uint32_t a2Value = a1Value << 2;
+            const uint32_t v0Value2 = a3Value + a2Value;
+            skidMarkAged = element<&TheGame::skidMarkAged>(v0Value2 + 0x74a4);
+            call.leave(v0, v0Value2);
+            call.leave(v1, skidMarkAged);
+            call.leave(a1, a1Value);
+            call.leave(a2, a2Value);
+            call.leave(a3, a3Value);
+            call.leave(t0, game);
+        }
+        if (wide(skidMarkAged) != 0)
+            goto checkStretch;
+        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tireDat - 0x1a90)->tires[0].material)));
+        call.leave(v1, element<&TheGame::skidMarkMaterial>(call.reg(v0) + 0x2e48));
+        call.leave(v0, call.reg(a3) + 0x5d34);
+        if (call.reg64(v1) != call.reg64(a0))
+            goto checkStretch;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave(v0, call.reg(v0) + call.reg(a2));
+        call.leave(v1, 1);
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, 0);
+        }
+        call.leave(v0, element<&TheGame::skidMarkForward>(call.reg(v0)));
+        if (call.reg64(v0) != call.reg64(v1))
+            goto checkStretch;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave(v0, 0x160000);
+        if (bozo::fcond(ctx))
+        {
+            {
+                const uint32_t a1Value2 = call.reg(a1) << 6;
+                const uint64_t v0Value3 = call.reg64(v0) | 0x3570ull;
+                const uint32_t s0Value = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+                const uint32_t a1Value3 = a1Value2 + static_cast<uint32_t>(v0Value3);
+                const uint32_t a1Value4 = call.reg(t0) + a1Value3;
+                const uint32_t a2Value2 = tireDat + 0x30;
+                const uint32_t a1Value5 = a1Value4 + 0x30;
+                call.leave64(v0, v0Value3);
+                call.leave(a0, s0Value);
+                call.leave(a1, a1Value5);
+                call.leave(a2, a2Value2);
+                call.leave(s0, s0Value);
+            }
+            if (call.callGuest(8, kMathfSubVector, kFromFront)) return;
+        fromFront:
+            call.move(a0, s0);
+        }
+        else
+        {
+            {
+                const uint32_t a1Value6 = call.reg(a1) << 6;
+                const uint64_t v0Value4 = call.reg64(v0) | 0x3570ull;
+                const uint32_t s0Value2 = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
+                const uint32_t a1Value7 = a1Value6 + static_cast<uint32_t>(v0Value4);
+                const uint32_t a1Value8 = call.reg(t0) + a1Value7;
+                const uint32_t a2Value3 = tireDat + 0x30;
+                const uint32_t a1Value9 = a1Value8 + 0x10;
+                call.leave64(v0, v0Value4);
+                call.leave(a0, s0Value2);
+                call.leave(a1, a1Value9);
+                call.leave(a2, a2Value3);
+                call.leave(s0, s0Value2);
+            }
+            if (call.callGuest(8, kMathfSubVector, kFromBack)) return;
+        fromBack:
+            call.move(a0, s0);
+        }
+        call.leave(a1, 0);
+        if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+    measured:
+        f[1] = f[0];
+        call.leave(at, 0x40400000); // 3.0f
+        f[0] = 0x40400000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(s5, 1);
+            goto checkStretch;
+        }
+        call.leave(at, 0x41700000); // 15.0f
+        f[0] = 0x41700000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave(v1, sdata->game);
+        if (!bozo::fcond(ctx))
+            goto checkStretch;
+        {
+            const uint32_t a0Value2 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+            const uint32_t a1Value10 = call.reg(v1) + 0x180000u;
+            const uint32_t cs = as<Vehicle>(vehicleSaved)->cs;
+            const uint32_t a0Value3 = a0Value2 << 2;
+            const uint32_t v1Value = a1Value10 + 0x5088;
+            const uint32_t v0Value5 = a1Value10 + a0Value3;
+            f[0] = as<HierCsPool>(cs)->yaw;
+            f[2] = element<&TheGame::skidMarkHeading>(v0Value5 + 0x3918);
+            hierCsPool = v1Value + a0Value3;
+            f[1] = as<HierCsPool>(hierCsPool - 0x60)->pitch;
+            f[0] = bozo::fsub(ctx, f[0], f[2]);
+            f[3] = call.read<uint32_t>(0x4f8ef4); // 0.10472f
+            f[0] = f[0] & 0x7FFFFFFFu;
+            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            call.leave(v0, v0Value5);
+            call.leave(v1, hierCsPool);
+            call.leave(a0, a0Value3);
+            call.leave(a1, a1Value10);
+            call.leave(a2, cs);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
+        element<&TheGame::skidMarkHeadingTurn>(hierCsPool) = f[1];
+        if (!bozo::fcond(ctx))
+            goto checkStretch;
+        {
+            const uint64_t v0Value6 = call.reg64(v0);
+            f[1] = as<HierCsPool>(call.reg(a2))->pitch;
+            f[2] = element<&TheGame::skidMarkPitch>(static_cast<uint32_t>(v0Value6) + 0x67f8);
+            const uint32_t v0Value7 = call.reg(a1) + 0x7f68;
+            v0Value8 = v0Value7 + call.reg(a0);
+            f[1] = bozo::fsub(ctx, f[1], f[2]);
+            f[0] = element<&TheGame::skidMarkPitchTurn>(v0Value8);
+            f[1] = f[1] & 0x7FFFFFFFu;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            call.leave(v0, v0Value8);
+            call.leave64(v1, v0Value6);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+        element<&TheGame::skidMarkPitchTurn>(v0Value8) = f[0];
+        if (!bozo::fcond(ctx))
+            goto checkStretch;
         call.leave(s5, 1);
         goto checkStretch;
     }
-    call.leave(at, 0x41700000); // 15.0f
-    f[0] = 0x41700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v1, sdata->game);
-    if (!bozo::fcond(ctx))
-        goto checkStretch;
-    {
-        const uint32_t a0Value2 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-        const uint32_t a1Value10 = call.reg(v1) + 0x180000u;
-        const uint32_t cs = as<Vehicle>(vehicleSaved)->cs;
-        const uint32_t a0Value3 = a0Value2 << 2;
-        const uint32_t v1Value = a1Value10 + 0x5088;
-        const uint32_t v0Value5 = a1Value10 + a0Value3;
-        f[0] = as<HierCsPool>(cs)->yaw;
-        f[2] = element<&TheGame::skidMarkHeading>(v0Value5 + 0x3918);
-        hierCsPool = v1Value + a0Value3;
-        f[1] = as<HierCsPool>(hierCsPool - 0x60)->pitch;
-        f[0] = bozo::fsub(ctx, f[0], f[2]);
-        f[3] = call.read<uint32_t>(0x4f8ef4); // 0.10472f
-        f[0] = f[0] & 0x7FFFFFFFu;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        call.leave(v0, v0Value5);
-        call.leave(v1, hierCsPool);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value10);
-        call.leave(a2, cs);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
-    element<&TheGame::skidMarkHeadingTurn>(hierCsPool) = f[1];
-    if (!bozo::fcond(ctx))
-        goto checkStretch;
-    {
-        const uint64_t v0Value6 = call.reg64(v0);
-        f[1] = as<HierCsPool>(call.reg(a2))->pitch;
-        f[2] = element<&TheGame::skidMarkPitch>(static_cast<uint32_t>(v0Value6) + 0x67f8);
-        const uint32_t v0Value7 = call.reg(a1) + 0x7f68;
-        v0Value8 = v0Value7 + call.reg(a0);
-        f[1] = bozo::fsub(ctx, f[1], f[2]);
-        f[0] = element<&TheGame::skidMarkPitchTurn>(v0Value8);
-        f[1] = f[1] & 0x7FFFFFFFu;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        call.leave(v0, v0Value8);
-        call.leave64(v1, v0Value6);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
-    element<&TheGame::skidMarkPitchTurn>(v0Value8) = f[0];
-    if (!bozo::fcond(ctx))
-        goto checkStretch;
-    call.leave(s5, 1);
-    goto checkStretch;
-stopped:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t a1Value11 = as<Vehicle>(tireDat - 0x1c70)->tires[2].skidMark;
@@ -1959,15 +1978,16 @@ upTurned:
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<TireDat>(tireDat)->skidBackStuck);
-        goto checkBackFlag;
     }
-    call.leave(v0, as<TireDat>(tireDat)->skidFrontStuck);
-    call.leave(a3, sdata->game);
-    if (call.reg64(v0) == 0)
-        goto stretchBack;
-    call.leave(v0, 0x180000);
-    goto stretchFrontLoaded;
-checkBackFlag:
+    else
+    {
+        call.leave(v0, as<TireDat>(tireDat)->skidFrontStuck);
+        call.leave(a3, sdata->game);
+        if (call.reg64(v0) == 0)
+            goto stretchBack;
+        call.leave(v0, 0x180000);
+        goto stretchFrontLoaded;
+    }
     call.leave(a3, sdata->game);
     if (call.reg64(v0) == 0)
         goto stretchFront;
@@ -1989,38 +2009,38 @@ stretchBack:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s0, 0x160000);
-    if (!bozo::fcond(ctx))
-        goto backDone;
+    if (bozo::fcond(ctx))
     {
-        const uint32_t a0Value5 = call.reg(a0) << 6;
-        const uint64_t s0Value5 = call.reg64(s0) | 0x3570ull;
-        const uint64_t s1Value3 = call.reg64(s1);
-        const uint32_t a0Value6 = a0Value5 + static_cast<uint32_t>(s0Value5);
-        const uint64_t s3Value2 = call.reg64(s3);
-        const uint32_t a0Value7 = call.reg(a3) + a0Value6;
-        call.leave(a0, a0Value7);
-        call.leave64(a1, s1Value3);
-        call.leave64(a2, s3Value2);
-        call.leave64(s0, s0Value5);
+        {
+            const uint32_t a0Value5 = call.reg(a0) << 6;
+            const uint64_t s0Value5 = call.reg64(s0) | 0x3570ull;
+            const uint64_t s1Value3 = call.reg64(s1);
+            const uint32_t a0Value6 = a0Value5 + static_cast<uint32_t>(s0Value5);
+            const uint64_t s3Value2 = call.reg64(s3);
+            const uint32_t a0Value7 = call.reg(a3) + a0Value6;
+            call.leave(a0, a0Value7);
+            call.leave64(a1, s1Value3);
+            call.leave64(a2, s3Value2);
+            call.leave64(s0, s0Value5);
+        }
+        if (call.callGuest(8, kMathfSubVector, kBackLower)) return;
+    backLower:
+        {
+            const uint32_t skidMark2 = as<TireDat>(tireDat)->skidMark;
+            const uint64_t s3Value3 = call.reg64(s3);
+            const uint32_t game4 = sdata->game;
+            const uint64_t s1Value4 = call.reg64(s1);
+            const uint32_t v0Value17 = skidMark2 << 6;
+            const uint32_t v0Value18 = v0Value17 + call.reg(s0);
+            const uint32_t a0Value8 = game4 + v0Value18;
+            const uint32_t a0Value9 = a0Value8 + 0x10;
+            call.leave(v0, v0Value18);
+            call.leave(a0, a0Value9);
+            call.leave64(a1, s3Value3);
+            call.leave64(a2, s1Value4);
+        }
+        goto raise;
     }
-    if (call.callGuest(8, kMathfSubVector, kBackLower)) return;
-backLower:
-    {
-        const uint32_t skidMark2 = as<TireDat>(tireDat)->skidMark;
-        const uint64_t s3Value3 = call.reg64(s3);
-        const uint32_t game4 = sdata->game;
-        const uint64_t s1Value4 = call.reg64(s1);
-        const uint32_t v0Value17 = skidMark2 << 6;
-        const uint32_t v0Value18 = v0Value17 + call.reg(s0);
-        const uint32_t a0Value8 = game4 + v0Value18;
-        const uint32_t a0Value9 = a0Value8 + 0x10;
-        call.leave(v0, v0Value18);
-        call.leave(a0, a0Value9);
-        call.leave64(a1, s3Value3);
-        call.leave64(a2, s1Value4);
-    }
-    goto raise;
-backDone:
     {
         const uint32_t skidBackStuck = as<TireDat>(tireDat)->skidBackStuck;
         as<TireDat>(tireDat)->skidFrontStuck = 1u;
@@ -2110,134 +2130,135 @@ clearBack:
     as<Vehicle>(tireDat - 0x1c70)->tires[2].skidBackStuck = 0;
 checkStretch:
     call.move(v0, s5);
-    if (call.reg64(s5) == 0)
-        goto done;
-    f[0] = as<Vehicle>(vehicleSaved)->speed;
-    f[20] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
-    call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
-    if (bozo::fcond(ctx))
-        goto doneStopped;
-    f[12] = as<Vehicle>(vehicleSaved)->tireWidth;
-    if (call.callGuest(8, kFptodp, kWidthDouble)) return;
-widthDouble:
+    if (call.reg64(s5) != 0)
     {
-        const uint64_t a1Value21 = 0 | 0xff80ull;
-        const uint64_t a1Value22 = a1Value21 << 46;
-        const uint64_t v0Value27 = call.reg64(v0);
-        call.leave64(a0, v0Value27);
-        call.leave64(a1, a1Value22);
+        f[0] = as<Vehicle>(vehicleSaved)->speed;
+        f[20] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+        call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
+        if (bozo::fcond(ctx))
+            goto doneStopped;
+        f[12] = as<Vehicle>(vehicleSaved)->tireWidth;
+        if (call.callGuest(8, kFptodp, kWidthDouble)) return;
+    widthDouble:
+        {
+            const uint64_t a1Value21 = 0 | 0xff80ull;
+            const uint64_t a1Value22 = a1Value21 << 46;
+            const uint64_t v0Value27 = call.reg64(v0);
+            call.leave64(a0, v0Value27);
+            call.leave64(a1, a1Value22);
+        }
+        if (call.callGuest(8, kDpmul, kHalfWidth)) return;
+    halfWidth:
+        call.move(a0, v0);
+        if (call.callGuest(8, kDptofp, kHalfWidthFloat)) return;
+    halfWidthFloat:
+        call.leave(s3, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector));
+        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = f[0];
+        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = f[20];
+        call.leave(a0, vehicleSaved + 0x190);
+        as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = f[20];
+        call.move(a1, sp);
+        call.move(a2, s3);
+        if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
+    sideTurned:
+        f[0] = as<Vehicle>(vehicleSaved)->speed;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        call.leave(s0, 0x160000);
+        if (bozo::fcond(ctx))
+        {
+            {
+                const uint32_t a0Value16 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+                const uint64_t s0Value7 = call.reg64(s0) | 0x3570ull;
+                const uint32_t game6 = sdata->game;
+                const uint32_t a0Value17 = a0Value16 << 6;
+                const uint32_t s1Value7 = tireDat + 0x30;
+                const uint32_t a0Value18 = a0Value17 + static_cast<uint32_t>(s0Value7);
+                const uint32_t a0Value19 = game6 + a0Value18;
+                const uint64_t s3Value6 = call.reg64(s3);
+                call.leave(v0, game6);
+                call.leave(a0, a0Value19);
+                call.leave(a1, s1Value7);
+                call.leave64(a2, s3Value6);
+                call.leave64(s0, s0Value7);
+                call.leave(s1, s1Value7);
+            }
+            if (call.callGuest(8, kMathfSubVector, kForwardLeft)) return;
+        forwardLeft:
+            {
+                const uint32_t v0Value28 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+                const uint64_t s3Value7 = call.reg64(s3);
+                const uint32_t game7 = sdata->game;
+                const uint64_t s1Value8 = call.reg64(s1);
+                const uint32_t v0Value29 = v0Value28 << 6;
+                const uint32_t v0Value30 = v0Value29 + call.reg(s0);
+                const uint32_t a0Value20 = game7 + v0Value30;
+                const uint32_t a0Value21 = a0Value20 + 0x10;
+                call.leave(v0, v0Value30);
+                call.leave(a0, a0Value21);
+                call.leave64(a1, s3Value7);
+                call.leave64(a2, s1Value8);
+            }
+            if (call.callGuest(8, kMathfAddVector, kForwardRight)) return;
+        forwardRight:
+            call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
+        }
+        else
+        {
+            {
+                const uint32_t skidMark5 = as<TireDat>(tireDat)->skidMark;
+                const uint64_t s0Value8 = call.reg64(s0) | 0x3570ull;
+                const uint32_t game8 = sdata->game;
+                const uint32_t v0Value31 = skidMark5 << 6;
+                const uint32_t s1Value9 = tireDat + 0x30;
+                const uint32_t v0Value32 = v0Value31 + static_cast<uint32_t>(s0Value8);
+                const uint32_t a0Value22 = game8 + v0Value32;
+                const uint64_t s3Value8 = call.reg64(s3);
+                const uint32_t a0Value23 = a0Value22 + 0x20;
+                call.leave(v0, v0Value32);
+                call.leave(a0, a0Value23);
+                call.leave(a1, s1Value9);
+                call.leave64(a2, s3Value8);
+                call.leave64(s0, s0Value8);
+                call.leave(s1, s1Value9);
+            }
+            if (call.callGuest(8, kMathfSubVector, kBackLeft)) return;
+        backLeft:
+            {
+                const uint32_t skidMark6 = as<TireDat>(tireDat)->skidMark;
+                const uint64_t s1Value10 = call.reg64(s1);
+                const uint32_t game9 = sdata->game;
+                const uint64_t s3Value9 = call.reg64(s3);
+                const uint32_t v0Value33 = skidMark6 << 6;
+                const uint32_t v0Value34 = v0Value33 + call.reg(s0);
+                const uint32_t a0Value24 = game9 + v0Value34;
+                const uint32_t a0Value25 = a0Value24 + 0x30;
+                call.leave(v0, v0Value34);
+                call.leave(a0, a0Value25);
+                call.leave64(a1, s1Value10);
+                call.leave64(a2, s3Value9);
+            }
+            if (call.callGuest(8, kMathfAddVector, kBackRight)) return;
+        backRight:
+            call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
+        }
+        {
+            const uint32_t v1Value7 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
+            const uint32_t game10 = sdata->game;
+            const uint32_t v1Value8 = v1Value7 << 2;
+            f[1] = as<HierCsPool>(call.reg(a2))->yaw;
+            const uint32_t v0Value35 = game10 + 0x180000u;
+            const uint32_t a0Value26 = v0Value35 + v1Value8;
+            element<&TheGame::skidMarkHeading>(a0Value26 + 0x3918) = f[1];
+            f[0] = as<HierCsPool>(call.reg(a2))->pitch;
+            element<&TheGame::skidMarkPitch>(a0Value26 + 0x67f8) = f[0];
+            const uint64_t s5Value = call.reg64(s5);
+            call.leave64(v0, s5Value);
+            call.leave(v1, v1Value8);
+            call.leave(a0, a0Value26);
+            call.leave(a1, 0x180000);
+        }
     }
-    if (call.callGuest(8, kDpmul, kHalfWidth)) return;
-halfWidth:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kHalfWidthFloat)) return;
-halfWidthFloat:
-    call.leave(s3, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector));
-    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = f[0];
-    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = f[20];
-    call.leave(a0, vehicleSaved + 0x190);
-    as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = f[20];
-    call.move(a1, sp);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
-sideTurned:
-    f[0] = as<Vehicle>(vehicleSaved)->speed;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.leave(s0, 0x160000);
-    if (!bozo::fcond(ctx))
-        goto backward;
-    {
-        const uint32_t a0Value16 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-        const uint64_t s0Value7 = call.reg64(s0) | 0x3570ull;
-        const uint32_t game6 = sdata->game;
-        const uint32_t a0Value17 = a0Value16 << 6;
-        const uint32_t s1Value7 = tireDat + 0x30;
-        const uint32_t a0Value18 = a0Value17 + static_cast<uint32_t>(s0Value7);
-        const uint32_t a0Value19 = game6 + a0Value18;
-        const uint64_t s3Value6 = call.reg64(s3);
-        call.leave(v0, game6);
-        call.leave(a0, a0Value19);
-        call.leave(a1, s1Value7);
-        call.leave64(a2, s3Value6);
-        call.leave64(s0, s0Value7);
-        call.leave(s1, s1Value7);
-    }
-    if (call.callGuest(8, kMathfSubVector, kForwardLeft)) return;
-forwardLeft:
-    {
-        const uint32_t v0Value28 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-        const uint64_t s3Value7 = call.reg64(s3);
-        const uint32_t game7 = sdata->game;
-        const uint64_t s1Value8 = call.reg64(s1);
-        const uint32_t v0Value29 = v0Value28 << 6;
-        const uint32_t v0Value30 = v0Value29 + call.reg(s0);
-        const uint32_t a0Value20 = game7 + v0Value30;
-        const uint32_t a0Value21 = a0Value20 + 0x10;
-        call.leave(v0, v0Value30);
-        call.leave(a0, a0Value21);
-        call.leave64(a1, s3Value7);
-        call.leave64(a2, s1Value8);
-    }
-    if (call.callGuest(8, kMathfAddVector, kForwardRight)) return;
-forwardRight:
-    call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
-    goto storeAngles;
-backward:
-    {
-        const uint32_t skidMark5 = as<TireDat>(tireDat)->skidMark;
-        const uint64_t s0Value8 = call.reg64(s0) | 0x3570ull;
-        const uint32_t game8 = sdata->game;
-        const uint32_t v0Value31 = skidMark5 << 6;
-        const uint32_t s1Value9 = tireDat + 0x30;
-        const uint32_t v0Value32 = v0Value31 + static_cast<uint32_t>(s0Value8);
-        const uint32_t a0Value22 = game8 + v0Value32;
-        const uint64_t s3Value8 = call.reg64(s3);
-        const uint32_t a0Value23 = a0Value22 + 0x20;
-        call.leave(v0, v0Value32);
-        call.leave(a0, a0Value23);
-        call.leave(a1, s1Value9);
-        call.leave64(a2, s3Value8);
-        call.leave64(s0, s0Value8);
-        call.leave(s1, s1Value9);
-    }
-    if (call.callGuest(8, kMathfSubVector, kBackLeft)) return;
-backLeft:
-    {
-        const uint32_t skidMark6 = as<TireDat>(tireDat)->skidMark;
-        const uint64_t s1Value10 = call.reg64(s1);
-        const uint32_t game9 = sdata->game;
-        const uint64_t s3Value9 = call.reg64(s3);
-        const uint32_t v0Value33 = skidMark6 << 6;
-        const uint32_t v0Value34 = v0Value33 + call.reg(s0);
-        const uint32_t a0Value24 = game9 + v0Value34;
-        const uint32_t a0Value25 = a0Value24 + 0x30;
-        call.leave(v0, v0Value34);
-        call.leave(a0, a0Value25);
-        call.leave64(a1, s1Value10);
-        call.leave64(a2, s3Value9);
-    }
-    if (call.callGuest(8, kMathfAddVector, kBackRight)) return;
-backRight:
-    call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
-storeAngles:
-    {
-        const uint32_t v1Value7 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-        const uint32_t game10 = sdata->game;
-        const uint32_t v1Value8 = v1Value7 << 2;
-        f[1] = as<HierCsPool>(call.reg(a2))->yaw;
-        const uint32_t v0Value35 = game10 + 0x180000u;
-        const uint32_t a0Value26 = v0Value35 + v1Value8;
-        element<&TheGame::skidMarkHeading>(a0Value26 + 0x3918) = f[1];
-        f[0] = as<HierCsPool>(call.reg(a2))->pitch;
-        element<&TheGame::skidMarkPitch>(a0Value26 + 0x67f8) = f[0];
-        const uint64_t s5Value = call.reg64(s5);
-        call.leave64(v0, s5Value);
-        call.leave(v1, v1Value8);
-        call.leave(a0, a0Value26);
-        call.leave(a1, 0x180000);
-    }
-done:
     call.leave64(ra, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedRa);
 doneStopped:
     call.leave64(s5, as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->savedS5);
@@ -2365,18 +2386,19 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
         call.leave(v0, 0x440000);
         call.leave(s2, skidMarksVisible);
     }
-    if (wide(skidMarksVisible) != 0)
-        goto visible;
-    call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetCsEpNode, kHidden)) return;
-hidden:
-    call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetCsDrawMe, kHiddenDone)) return;
-hiddenDone:
-    call.leave64(ra, as<SkidMarksDrawFrame>(call.sp())->savedRa);
-    goto restore;
+    if (wide(skidMarksVisible) == 0)
+    {
+        call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
+        call.leave(a1, 0);
+        if (call.callGuest(8, kHierSetCsEpNode, kHidden)) return;
+    hidden:
+        call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
+        call.leave(a1, 0);
+        if (call.callGuest(8, kHierSetCsDrawMe, kHiddenDone)) return;
+    hiddenDone:
+        call.leave64(ra, as<SkidMarksDrawFrame>(call.sp())->savedRa);
+        goto restore;
+    }
 visible:
     call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
     call.leave(s0, call.reg(v0) + 0x6810);
@@ -2389,25 +2411,26 @@ shown:
 copyMatrix:
     call.move(a1, s1);
     call.leave(t0, 0);
+    while (true)
+    {
 matrixRow:
-    {
-        const uint32_t skidMarksNode2 = fieldAt<&TheGame::skidMarksNode>(call.reg(a1) + 0x3a0);
-        const uint32_t v1Value = call.reg(t0) << 4;
-        const uint32_t t0Value = call.reg(t0) + 1;
-        const uint32_t v1Value2 = v1Value + skidMarksNode2;
-        const uint32_t a0Value2 = static_cast<int64_t>(wide(t0Value)) < 9;
-        call.leave(v0, skidMarksNode2);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value2);
-        call.leave(t0, t0Value);
-    }
-    tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
-    tmb::decomp::lifted::st128(call, call.reg(s0), &call.ctx->r[v0]);
-    call.leave(s0, call.reg(s0) + 0x10);
-    if (call.reg64(a0) != 0)
-    {
+        {
+            const uint32_t skidMarksNode2 = fieldAt<&TheGame::skidMarksNode>(call.reg(a1) + 0x3a0);
+            const uint32_t v1Value = call.reg(t0) << 4;
+            const uint32_t t0Value = call.reg(t0) + 1;
+            const uint32_t v1Value2 = v1Value + skidMarksNode2;
+            const uint32_t a0Value2 = static_cast<int64_t>(wide(t0Value)) < 9;
+            call.leave(v0, skidMarksNode2);
+            call.leave(v1, v1Value2);
+            call.leave(a0, a0Value2);
+            call.leave(t0, t0Value);
+        }
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
+        tmb::decomp::lifted::st128(call, call.reg(s0), &call.ctx->r[v0]);
+        call.leave(s0, call.reg(s0) + 0x10);
+        if (call.reg64(a0) == 0)
+            break;
         if (call.checkpoint(32, kMatrixRow)) return;
-        goto matrixRow;
     }
     {
         as<SkidBuffer>(sym::skidBuffer.address)->headerTag0 = 0x44ull;
@@ -2445,10 +2468,12 @@ batch:
     {
         call.leave(s3, kBatchSize);
         call.leave(s2, call.reg(s2) - kBatchSize);
-        goto batchTag;
     }
-lastBatch:
-    call.leave(s2, 0);
+    else
+    {
+    lastBatch:
+        call.leave(s2, 0);
+    }
 batchTag:
     {
         const uint64_t v0Value7 = 0x68000000ull | 0x40b5ull;
@@ -2489,23 +2514,24 @@ corners:
         call.leave(t0, 3);
         call.leave(t7, t7Value);
     }
-corner:
-    // type: v0 FVector
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
-    call.leave(t1, call.reg(t1) + 0xc);
-    call.leave(t3, call.reg(t3) + 3);
-    call.leave(t0, call.reg(t0) - 0x1);
-    call.write<uint32_t>(call.reg(v1), f[0]);
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
-    call.write<uint32_t>(call.reg(v1) + 4, f[1]);
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
-    call.leave(v0, call.reg(v0) + 0x10);
-    call.write<uint32_t>(call.reg(v1) + 8, f[0]);
-    call.leave(v1, call.reg(v1) + 0xc);
-    if (static_cast<int64_t>(call.reg64(t0)) >= 0)
+    while (true)
     {
+corner:
+        // type: v0 FVector
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
+        call.leave(t1, call.reg(t1) + 0xc);
+        call.leave(t3, call.reg(t3) + 3);
+        call.leave(t0, call.reg(t0) - 0x1);
+        call.write<uint32_t>(call.reg(v1), f[0]);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
+        call.write<uint32_t>(call.reg(v1) + 4, f[1]);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->z);
+        call.leave(v0, call.reg(v0) + 0x10);
+        call.write<uint32_t>(call.reg(v1) + 8, f[0]);
+        call.leave(v1, call.reg(v1) + 0xc);
+        if (static_cast<int64_t>(call.reg64(t0)) < 0)
+            break;
         if (call.checkpoint(32, kCorner)) return;
-        goto corner;
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t9), call.reg(a1)));
     // type: a2 TheGame 0x17ac78
@@ -2594,27 +2620,28 @@ mark:
         call.leave(t3, t3Value3);
         call.leave(t7, t7Value3);
     }
+    while (true)
+    {
 index:
-    {
-        call.write<uint32_t>(call.reg(v0), call.reg(a1));
-        t0Value2 = call.reg(t0) - 0x1;
-        const uint32_t a1Value7 = call.reg(a1) + 0x1000000u;
-        const uint32_t v0Value14 = call.reg(v0) + 4;
-        const uint32_t a3Value3 = call.reg(a3) + 4;
-        const uint32_t t1Value5 = call.reg(t1) + 4;
-        const uint32_t t3Value4 = call.reg(t3) + 1;
-        call.leave(v0, v0Value14);
-        call.leave(v1, 0x1000000);
-        call.leave(a1, a1Value7);
-        call.leave(a3, a3Value3);
-        call.leave(t0, t0Value2);
-        call.leave(t1, t1Value5);
-        call.leave(t3, t3Value4);
-    }
-    if (static_cast<int64_t>(wide(t0Value2)) >= 0)
-    {
+        {
+            call.write<uint32_t>(call.reg(v0), call.reg(a1));
+            t0Value2 = call.reg(t0) - 0x1;
+            const uint32_t a1Value7 = call.reg(a1) + 0x1000000u;
+            const uint32_t v0Value14 = call.reg(v0) + 4;
+            const uint32_t a3Value3 = call.reg(a3) + 4;
+            const uint32_t t1Value5 = call.reg(t1) + 4;
+            const uint32_t t3Value4 = call.reg(t3) + 1;
+            call.leave(v0, v0Value14);
+            call.leave(v1, 0x1000000);
+            call.leave(a1, a1Value7);
+            call.leave(a3, a3Value3);
+            call.leave(t0, t0Value2);
+            call.leave(t1, t1Value5);
+            call.leave(t3, t3Value4);
+        }
+        if (static_cast<int64_t>(wide(t0Value2)) < 0)
+            break;
         if (call.checkpoint(32, kIndex)) return;
-        goto index;
     }
     {
         const uint32_t v1Value8 = call.reg(s7) + 0x6168;
@@ -2641,48 +2668,49 @@ index:
         call.leave(s0, s0Value);
         call.leave(s1, (sym::smcSkidColors.address + 0x3));
     }
+    while (true)
+    {
 color:
-    {
-        const uint32_t a0Value5 = call.read<uint32_t>(call.reg(t4));
-        t0Value3 = call.reg(t0) - 0x1;
-        const uint32_t v1Value10 = call.read<uint32_t>(call.reg(t5));
-        const uint32_t a3Value5 = call.reg(a3) + 4;
-        const uint32_t a0Value6 = a0Value5 << 2;
-        a2Value2 = call.read<uint32_t>(call.reg(t6));
-        const uint32_t v1Value11 = call.reg(s0) - v1Value10;
-        const uint32_t a0Value7 = a0Value6 + call.reg(s1);
-        const uint32_t v0Value16 = v1Value11 >> 31;
-        smcSkidColors2 = element<&GameData::smcSkidColors>(a0Value7);
-        const uint32_t v1Value12 = v1Value11 + v0Value16;
-        const uint32_t t1Value7 = call.reg(t1) + 4;
-        const uint32_t v1Value13 = static_cast<uint32_t>(static_cast<int32_t>(v1Value12) >> 1);
-        const uint32_t t3Value6 = call.reg(t3) + 1;
-        v0Value17 = static_cast<int64_t>(wide(smcSkidColors2)) < static_cast<int64_t>(wide(v1Value13));
-        call.leave(v0, v0Value17);
-        call.leave(v1, v1Value13);
-        call.leave(a0, a0Value7);
-        call.leave(a1, smcSkidColors2);
-        call.leave(a2, a2Value2);
-        call.leave(a3, a3Value5);
-        call.leave(t0, t0Value3);
-        call.leave(t1, t1Value7);
-        call.leave(t3, t3Value6);
-    }
-    if (wide(v0Value17) != 0)
-        call.leave64(v1, wide(smcSkidColors2));
-    {
-        const uint32_t v1Value14 = call.reg(v1) << 24;
-        const uint64_t a2Value3 = wide(a2Value2) | wide(v1Value14);
-        call.write<uint32_t>(call.reg(t2), static_cast<uint32_t>(a2Value3));
-        const uint32_t t2Value2 = call.reg(t2) + 4;
-        call.leave(v1, v1Value14);
-        call.leave64(a2, a2Value3);
-        call.leave(t2, t2Value2);
-    }
-    if (static_cast<int64_t>(wide(t0Value3)) >= 0)
-    {
+        {
+            const uint32_t a0Value5 = call.read<uint32_t>(call.reg(t4));
+            t0Value3 = call.reg(t0) - 0x1;
+            const uint32_t v1Value10 = call.read<uint32_t>(call.reg(t5));
+            const uint32_t a3Value5 = call.reg(a3) + 4;
+            const uint32_t a0Value6 = a0Value5 << 2;
+            a2Value2 = call.read<uint32_t>(call.reg(t6));
+            const uint32_t v1Value11 = call.reg(s0) - v1Value10;
+            const uint32_t a0Value7 = a0Value6 + call.reg(s1);
+            const uint32_t v0Value16 = v1Value11 >> 31;
+            smcSkidColors2 = element<&GameData::smcSkidColors>(a0Value7);
+            const uint32_t v1Value12 = v1Value11 + v0Value16;
+            const uint32_t t1Value7 = call.reg(t1) + 4;
+            const uint32_t v1Value13 = static_cast<uint32_t>(static_cast<int32_t>(v1Value12) >> 1);
+            const uint32_t t3Value6 = call.reg(t3) + 1;
+            v0Value17 = static_cast<int64_t>(wide(smcSkidColors2)) < static_cast<int64_t>(wide(v1Value13));
+            call.leave(v0, v0Value17);
+            call.leave(v1, v1Value13);
+            call.leave(a0, a0Value7);
+            call.leave(a1, smcSkidColors2);
+            call.leave(a2, a2Value2);
+            call.leave(a3, a3Value5);
+            call.leave(t0, t0Value3);
+            call.leave(t1, t1Value7);
+            call.leave(t3, t3Value6);
+        }
+        if (wide(v0Value17) != 0)
+            call.leave64(v1, wide(smcSkidColors2));
+        {
+            const uint32_t v1Value14 = call.reg(v1) << 24;
+            const uint64_t a2Value3 = wide(a2Value2) | wide(v1Value14);
+            call.write<uint32_t>(call.reg(t2), static_cast<uint32_t>(a2Value3));
+            const uint32_t t2Value2 = call.reg(t2) + 4;
+            call.leave(v1, v1Value14);
+            call.leave64(a2, a2Value3);
+            call.leave(t2, t2Value2);
+        }
+        if (static_cast<int64_t>(wide(t0Value3)) < 0)
+            break;
         if (call.checkpoint(32, kColor)) return;
-        goto color;
     }
     call.leave(v1, as<SkidMarksDrawFrame>(call.sp())->nextLinks);
     call.leave(v0, 0xc);
@@ -2707,46 +2735,47 @@ color:
         call.leave(t2, 0x1000);
         call.leave(s4, next2);
     }
+    while (true)
+    {
 texCoord:
-    {
-        const uint32_t v1Value16 = call.reg(t0) >> 31;
-        v0Value18 = call.reg64(t0) & 0x1ull;
-        v1Value17 = call.reg(t0) + v1Value16;
-        const uint64_t t2Value3 = call.reg64(t2);
-        call.leave64(v0, v0Value18);
-        call.leave(v1, v1Value17);
-        call.leave64(a0, t2Value3);
-    }
-    if (v0Value18 != 0)
-        call.leave64(a0, 0);
-    {
-        const uint32_t v1Value18 = static_cast<uint32_t>(static_cast<int32_t>(v1Value17) >> 1);
-        v0Value19 = call.reg64(a0) | call.reg64(a2);
-        v1Value19 = 0 < static_cast<int64_t>(wide(v1Value18));
-        call.leave64(v0, v0Value19);
-        call.leave(v1, v1Value19);
-    }
-    if (wide(v1Value19) == 0)
-        call.leave64(a0, v0Value19);
-    {
-        const uint32_t t0Value4 = call.reg(t0) + 1;
-        call.write<uint32_t>(call.reg(a1), call.reg(a0));
-        const uint32_t a3Value7 = call.reg(a3) + 4;
-        const uint32_t a1Value9 = call.reg(a1) + 4;
-        const uint32_t t1Value9 = call.reg(t1) + 4;
-        v0Value20 = static_cast<int64_t>(wide(t0Value4)) < 4;
-        const uint32_t t3Value7 = call.reg(t3) + 1;
-        call.leave(v0, v0Value20);
-        call.leave(a1, a1Value9);
-        call.leave(a3, a3Value7);
-        call.leave(t0, t0Value4);
-        call.leave(t1, t1Value9);
-        call.leave(t3, t3Value7);
-    }
-    if (wide(v0Value20) != 0)
-    {
+        {
+            const uint32_t v1Value16 = call.reg(t0) >> 31;
+            v0Value18 = call.reg64(t0) & 0x1ull;
+            v1Value17 = call.reg(t0) + v1Value16;
+            const uint64_t t2Value3 = call.reg64(t2);
+            call.leave64(v0, v0Value18);
+            call.leave(v1, v1Value17);
+            call.leave64(a0, t2Value3);
+        }
+        if (v0Value18 != 0)
+            call.leave64(a0, 0);
+        {
+            const uint32_t v1Value18 = static_cast<uint32_t>(static_cast<int32_t>(v1Value17) >> 1);
+            v0Value19 = call.reg64(a0) | call.reg64(a2);
+            v1Value19 = 0 < static_cast<int64_t>(wide(v1Value18));
+            call.leave64(v0, v0Value19);
+            call.leave(v1, v1Value19);
+        }
+        if (wide(v1Value19) == 0)
+            call.leave64(a0, v0Value19);
+        {
+            const uint32_t t0Value4 = call.reg(t0) + 1;
+            call.write<uint32_t>(call.reg(a1), call.reg(a0));
+            const uint32_t a3Value7 = call.reg(a3) + 4;
+            const uint32_t a1Value9 = call.reg(a1) + 4;
+            const uint32_t t1Value9 = call.reg(t1) + 4;
+            v0Value20 = static_cast<int64_t>(wide(t0Value4)) < 4;
+            const uint32_t t3Value7 = call.reg(t3) + 1;
+            call.leave(v0, v0Value20);
+            call.leave(a1, a1Value9);
+            call.leave(a3, a3Value7);
+            call.leave(t0, t0Value4);
+            call.leave(t1, t1Value9);
+            call.leave(t3, t3Value7);
+        }
+        if (wide(v0Value20) == 0)
+            break;
         if (call.checkpoint(32, kTexCoord)) return;
-        goto texCoord;
     }
     {
         call.write<uint32_t>(call.reg(a3), 0x17000000u);
@@ -2800,20 +2829,21 @@ align:
             goto ret;
     }
     call.leave(a0, call.reg(v0) + call.reg(s5));
+    while (true)
+    {
 pad:
-    {
-        call.write<uint32_t>(call.reg(a0), 0);
-        const uint32_t t3Value10 = call.reg(t3) + 1;
-        const uint32_t a0Value8 = call.reg(a0) + 4;
-        v0Value23 = wide(t3Value10) & 0x3ull;
-        call.leave64(v0, v0Value23);
-        call.leave(a0, a0Value8);
-        call.leave(t3, t3Value10);
-    }
-    if (v0Value23 != 0)
-    {
+        {
+            call.write<uint32_t>(call.reg(a0), 0);
+            const uint32_t t3Value10 = call.reg(t3) + 1;
+            const uint32_t a0Value8 = call.reg(a0) + 4;
+            v0Value23 = wide(t3Value10) & 0x3ull;
+            call.leave64(v0, v0Value23);
+            call.leave(a0, a0Value8);
+            call.leave(t3, t3Value10);
+        }
+        if (v0Value23 == 0)
+            break;
         if (call.checkpoint(32, kPad)) return;
-        goto pad;
     }
 ret:
     {

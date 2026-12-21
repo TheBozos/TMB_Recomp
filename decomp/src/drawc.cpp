@@ -52,22 +52,23 @@ TMB_ROUTINE(0x1c2070, "drawcRenderLinesAsm__FiP6QwData", calls, none)
         return;
     }
     call.move(left, a0); // count
+    while (true)
+    {
 nextVertex:
-    call.leaveQuad(v1, &vf[26]);
-    call.leaveQuad(a0, &vf[27]);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c2080))
-    {
-        ctx->pc = 0x1c2080;
-        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x438);
-    }
-    tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[v1]);
-    tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x10), &call.ctx->r[a0]);
-    call.leave(left, call.reg(left) - 0x1);
-    call.leave(a1, call.reg(a1) + 0x20);
-    if (call.reg64(left) != 0)
-    {
+        call.leaveQuad(v1, &vf[26]);
+        call.leaveQuad(a0, &vf[27]);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c2080))
+        {
+            ctx->pc = 0x1c2080;
+            bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x438);
+        }
+        tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[v1]);
+        tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x10), &call.ctx->r[a0]);
+        call.leave(left, call.reg(left) - 0x1);
+        call.leave(a1, call.reg(a1) + 0x20);
+        if (call.reg64(left) == 0)
+            break;
         if (call.checkpoint(32, kNextVertex)) return;
-        goto nextVertex;
     }
     call.leaveQuad(v1, &vf[26]);
     call.leaveQuad(a0, &vf[27]);
@@ -132,39 +133,40 @@ TMB_ROUTINE(0x1c20d8, "drawcRenderAsm__FiP6QwData", calls, none)
     }
     call.move(left, a0); // count
     call.move(dst, a1); // out
+    while (true)
+    {
 nextVertex:
-    call.leaveQuad(v1, &vf[31]);
-    call.leaveQuad(a0, &vf[17]);
-    call.leave64(clipped, ctx->vi[11] & 0xFFFFu);
-    tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x20), &call.ctx->r[v1]);
-    tmb::decomp::lifted::st128(call, call.reg(dst), &vf[28]);
-    tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x30), &vf[29]);
-    tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x10), &vf[10]);
-    tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x40), &vf[12]);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c2104))
-    {
-        ctx->pc = 0x1c2104;
-        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x5e0);
-    }
-    tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x50), &call.ctx->r[a0]);
-    call.leave64(a1, call.reg64(left) & 0x1ull);
-    call.leave64(a1, call.reg64(clipped) | call.reg64(a1));
-    call.leave(left, call.reg(left) - 0x1);
-    if (static_cast<int64_t>(call.reg64(a1)) > 0)
-    {
-        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x2c))));
-        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x5c))));
-        call.leave64(v1, call.reg64(v1) | 0x8000ull);
-        call.leave64(a0, call.reg64(a0) | 0x8000ull);
-        call.write<uint16_t>(call.reg(dst) + 0x2c, call.reg(v1));
-        call.write<uint16_t>(call.reg(dst) + 0x5c, call.reg(a0));
-    }
-advance:
-    call.leave(dst, call.reg(dst) + 0x60);
-    if (call.reg64(left) != 0)
-    {
+        call.leaveQuad(v1, &vf[31]);
+        call.leaveQuad(a0, &vf[17]);
+        call.leave64(clipped, ctx->vi[11] & 0xFFFFu);
+        tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x20), &call.ctx->r[v1]);
+        tmb::decomp::lifted::st128(call, call.reg(dst), &vf[28]);
+        tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x30), &vf[29]);
+        tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x10), &vf[10]);
+        tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x40), &vf[12]);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c2104))
+        {
+            ctx->pc = 0x1c2104;
+            bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x5e0);
+        }
+        tmb::decomp::lifted::st128(call, (call.reg(dst) + 0x50), &call.ctx->r[a0]);
+        call.leave64(a1, call.reg64(left) & 0x1ull);
+        call.leave64(a1, call.reg64(clipped) | call.reg64(a1));
+        call.leave(left, call.reg(left) - 0x1);
+        if (static_cast<int64_t>(call.reg64(a1)) > 0)
+        {
+            call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x2c))));
+            call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(dst) + 0x5c))));
+            call.leave64(v1, call.reg64(v1) | 0x8000ull);
+            call.leave64(a0, call.reg64(a0) | 0x8000ull);
+            call.write<uint16_t>(call.reg(dst) + 0x2c, call.reg(v1));
+            call.write<uint16_t>(call.reg(dst) + 0x5c, call.reg(a0));
+        }
+    advance:
+        call.leave(dst, call.reg(dst) + 0x60);
+        if (call.reg64(left) == 0)
+            break;
         if (call.checkpoint(32, kNextVertex)) return;
-        goto nextVertex;
     }
     call.leaveQuad(v1, &vf[31]);
     call.leaveQuad(a0, &vf[17]);

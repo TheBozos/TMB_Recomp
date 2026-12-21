@@ -986,71 +986,72 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
     if (call.reg(v1) != 0)
     {
         call.leave(v0, 0);
-        goto done;
-    }
-    if (flags != 0)
-    {
-        call.leave(a0, as<Prison>(self)->craneSwitch);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kSwitched))
-            return;
-    switched:
-        call.leave(a0, as<Prison>(self)->craneFlags);
-    }
-    if (call.reg(s1) == 0)
-    {
-        {
-            const uint32_t craneFlags = call.reg(a0) | 1u;
-            const uint32_t a0Value3 = call.sp();
-            as<Prison>(self)->craneFlags = craneFlags;
-            call.leave(v0, craneFlags);
-            call.leave(a0, a0Value3);
-            call.leave(a1, 10209);
-            call.leave(a2, 0);
-            call.leave(a3, 2);
-        }
-        if (call.callGuest(8, kAnimationGetHandle, kGotFirst))
-            return;
-    gotFirst:
-        call.leave(a0, call.sp());
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kStartedFirst))
-            return;
-    startedFirst:
-        call.leave(a0, call.sp() + offsetof(PrisonPrisonTriggerCraneDestructFrame, firstSoundX));
     }
     else
     {
+        if (flags != 0)
         {
-            const uint32_t craneFlags2 = call.reg(a0) | 2u;
-            const uint32_t a0Value4 = call.sp();
-            // type: s0 Prison
-            as<Prison>(self)->craneFlags = craneFlags2;
-            call.leave(v0, craneFlags2);
-            call.leave(a0, a0Value4);
-            call.leave(a1, 10209);
-            call.leave(a2, 0);
-            call.leave(a3, 1);
+            call.leave(a0, as<Prison>(self)->craneSwitch);
+            call.leave(a1, 1);
+            if (call.callGuest(8, kHierSetSwitch, kSwitched))
+                return;
+        switched:
+            call.leave(a0, as<Prison>(self)->craneFlags);
         }
-        if (call.callGuest(8, kAnimationGetHandle, kGotSecond))
+        if (call.reg(s1) == 0)
+        {
+            {
+                const uint32_t craneFlags = call.reg(a0) | 1u;
+                const uint32_t a0Value3 = call.sp();
+                as<Prison>(self)->craneFlags = craneFlags;
+                call.leave(v0, craneFlags);
+                call.leave(a0, a0Value3);
+                call.leave(a1, 10209);
+                call.leave(a2, 0);
+                call.leave(a3, 2);
+            }
+            if (call.callGuest(8, kAnimationGetHandle, kGotFirst))
+                return;
+        gotFirst:
+            call.leave(a0, call.sp());
+            call.leave(a1, 1);
+            if (call.callGuest(8, kAnimationStart, kStartedFirst))
+                return;
+        startedFirst:
+            call.leave(a0, call.sp() + offsetof(PrisonPrisonTriggerCraneDestructFrame, firstSoundX));
+        }
+        else
+        {
+            {
+                const uint32_t craneFlags2 = call.reg(a0) | 2u;
+                const uint32_t a0Value4 = call.sp();
+                // type: s0 Prison
+                as<Prison>(self)->craneFlags = craneFlags2;
+                call.leave(v0, craneFlags2);
+                call.leave(a0, a0Value4);
+                call.leave(a1, 10209);
+                call.leave(a2, 0);
+                call.leave(a3, 1);
+            }
+            if (call.callGuest(8, kAnimationGetHandle, kGotSecond))
+                return;
+        gotSecond:
+            call.leave(a0, call.sp());
+            call.leave(a1, 1);
+            if (call.callGuest(8, kAnimationStart, kStartedSecond))
+                return;
+        startedSecond:
+            call.leave(a0, call.sp() + offsetof(PrisonPrisonTriggerCraneDestructFrame, secondSoundX));
+        }
+        call.leave(a1, 0);
+        call.leave(a2, 0x41);
+        call.leave(a3, 300);
+        call.leave(t0, 1200);
+        if (call.callGuest(8, kPlaySound, kSounded))
             return;
-    gotSecond:
-        call.leave(a0, call.sp());
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kStartedSecond))
-            return;
-    startedSecond:
-        call.leave(a0, call.sp() + offsetof(PrisonPrisonTriggerCraneDestructFrame, secondSoundX));
+    sounded:
+        call.leave(v0, 1);
     }
-    call.leave(a1, 0);
-    call.leave(a2, 0x41);
-    call.leave(a3, 300);
-    call.leave(t0, 1200);
-    if (call.callGuest(8, kPlaySound, kSounded))
-        return;
-sounded:
-    call.leave(v0, 1);
-done:
     call.close64(0x60, {{ra, 0x50}, {s1, 0x40}, {s0, 0x30}});
 }
 TMB_RESUMES(0x159010, 0x159094u, 0x1590bcu, 0x1590c8u, 0x1590e8u, 0x1590f4u, 0x15910cu);
@@ -1154,59 +1155,61 @@ moved:
     // The first switch (+0xc).
     sw = as<Prison>(self)->doorSwitchNodeA;
     call.leave(v0, sw);
-    if (sw == 0)
-        goto second;
-    call.leave(v0, call.read<uint8_t>(sw + 8));
-    if (call.reg(v0) != 0)
-        goto second;
-    if (as<Prison>(self)->firstDoorAnim[0].charInstance == 0)
-        goto second;
-    call.leave(v0, 2);
-    call.leave(v1, as<Prison>(self)->state);
-    if (call.reg(v1) != 2)
+    if (sw != 0)
     {
-        call.leave(a0, self + 0x14);
-        if (call.callGuest(8, kAnimationIsRunning, kCheckedFirst))
-            return;
-    checkedFirst:
+        call.leave(v0, call.read<uint8_t>(sw + 8));
         if (call.reg(v0) != 0)
             goto second;
+        if (as<Prison>(self)->firstDoorAnim[0].charInstance == 0)
+            goto second;
+        call.leave(v0, 2);
+        call.leave(v1, as<Prison>(self)->state);
+        if (call.reg(v1) != 2)
+        {
+            call.leave(a0, self + 0x14);
+            if (call.callGuest(8, kAnimationIsRunning, kCheckedFirst))
+                return;
+        checkedFirst:
+            if (call.reg(v0) != 0)
+                goto second;
+        }
+        call.leave(a0, as<Prison>(self)->doorSwitchNodeA);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kHierSetSwitch, kSwitchedFirst))
+            return;
+    switchedFirst:
     }
-    call.leave(a0, as<Prison>(self)->doorSwitchNodeA);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetSwitch, kSwitchedFirst))
-        return;
-switchedFirst:
 second:
     // The second switch (+0x10).
     sw = as<Prison>(self)->doorSwitchNodeB;
     call.leave(v0, sw);
-    if (sw == 0)
-        goto done;
-    call.leave(v0, call.read<uint8_t>(sw + 8));
-    if (call.reg(v0) != 0)
-        goto done;
-    if (as<Prison>(self)->firstDoorAnim[0].charInstance == 0)
+    if (sw != 0)
     {
-        call.leave(v0, 2);
-        goto done;
-    }
-    call.leave(v0, 2);
-    call.leave(v1, as<Prison>(self)->state);
-    if (call.reg(v1) != 2)
-    {
-        call.leave(a0, self + 0x14);
-        if (call.callGuest(8, kAnimationIsRunning, kCheckedSecond))
-            return;
-    checkedSecond:
+        call.leave(v0, call.read<uint8_t>(sw + 8));
         if (call.reg(v0) != 0)
             goto done;
+        if (as<Prison>(self)->firstDoorAnim[0].charInstance == 0)
+        {
+            call.leave(v0, 2);
+            goto done;
+        }
+        call.leave(v0, 2);
+        call.leave(v1, as<Prison>(self)->state);
+        if (call.reg(v1) != 2)
+        {
+            call.leave(a0, self + 0x14);
+            if (call.callGuest(8, kAnimationIsRunning, kCheckedSecond))
+                return;
+        checkedSecond:
+            if (call.reg(v0) != 0)
+                goto done;
+        }
+        call.leave(a0, as<Prison>(self)->doorSwitchNodeB);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kHierSetSwitch, kSwitchedSecond))
+            return;
+    switchedSecond:
     }
-    call.leave(a0, as<Prison>(self)->doorSwitchNodeB);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetSwitch, kSwitchedSecond))
-        return;
-switchedSecond:
 done:
     call.leave(a0, self + 0x11c);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -2024,44 +2027,45 @@ switch8Loaded:
     }
 switched8:
     call.leave(v0, as<Prison>(self)->sideGatesAnim[0].charInstance);
-    if (call.reg(v0) == 0)
-        goto done;
-    call.leave(a0, self + 0x20);
-    if (call.callGuest(8, kAnimationIsRunning, kSideGatesChecked))
-        return;
-sideGatesChecked:
-    if (call.reg(v0) != 0)
-        goto done;
-    call.leave(v0, as<Prison>(self)->gateLeftAnim[0].charInstance);
-    call.leave(s0, self + 0x50);
     if (call.reg(v0) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kAnimationIsRunning, kGate50Checked))
+        call.leave(a0, self + 0x20);
+        if (call.callGuest(8, kAnimationIsRunning, kSideGatesChecked))
             return;
-    gate50Checked:
+    sideGatesChecked:
+        if (call.reg(v0) != 0)
+            goto done;
+        call.leave(v0, as<Prison>(self)->gateLeftAnim[0].charInstance);
+        call.leave(s0, self + 0x50);
         if (call.reg(v0) != 0)
         {
             call.move(a0, s0);
-            if (call.callGuest(8, kAnimationPause, kGate50Paused))
+            if (call.callGuest(8, kAnimationIsRunning, kGate50Checked))
                 return;
+        gate50Checked:
+            if (call.reg(v0) != 0)
+            {
+                call.move(a0, s0);
+                if (call.callGuest(8, kAnimationPause, kGate50Paused))
+                    return;
+            }
         }
-    }
-gate50Paused:
-    call.leave(v0, as<Prison>(self)->gateRightAnim[0].charInstance);
-    call.leave(s0, self + 0x5c);
-    if (call.reg(v0) == 0)
-        goto done;
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationIsRunning, kGate5cChecked))
-        return;
-gate5cChecked:
-    if (call.reg(v0) != 0)
-    {
+    gate50Paused:
+        call.leave(v0, as<Prison>(self)->gateRightAnim[0].charInstance);
+        call.leave(s0, self + 0x5c);
+        if (call.reg(v0) == 0)
+            goto done;
         call.move(a0, s0);
-        call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.jumpGuest(kAnimationPause);
-        return;
+        if (call.callGuest(8, kAnimationIsRunning, kGate5cChecked))
+            return;
+    gate5cChecked:
+        if (call.reg(v0) != 0)
+        {
+            call.move(a0, s0);
+            call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+            call.jumpGuest(kAnimationPause);
+            return;
+        }
     }
 done:
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -2204,18 +2208,19 @@ handle9:
     if (call.reg64(v0) == 0)
     {
         call.leave(s0, self + 0x74);
-        goto takeHandle10;
     }
+    else
     {
-        f[12] = 0x3f800000u;
-        const uint64_t s0Value2 = call.reg64(s0);
-        call.leave(at, 0x3f800000);
-        call.leave64(a0, s0Value2);
+        {
+            f[12] = 0x3f800000u;
+            const uint64_t s0Value2 = call.reg64(s0);
+            call.leave(at, 0x3f800000);
+            call.leave64(a0, s0Value2);
+        }
+        if (call.callGuest(8, kAnimationSetToFrame, kFrame9)) return;
+    frame9:
+        call.leave(s0, self + 0x74);
     }
-    if (call.callGuest(8, kAnimationSetToFrame, kFrame9)) return;
-frame9:
-    call.leave(s0, self + 0x74);
-takeHandle10:
     call.leave(a1, 0x1450);
     call.move(a0, s0);
     call.leave(a2, 0);
@@ -2227,55 +2232,58 @@ handle10:
     {
         call.leave(s0, self + 0x80);
         // type: s0 Prison 0x80
-        goto setUpSix;
     }
+    else
     {
-        f[12] = 0x3f800000u;
-        const uint64_t s0Value3 = call.reg64(s0);
-        call.leave(at, 0x3f800000);
-        call.leave64(a0, s0Value3);
+        {
+            f[12] = 0x3f800000u;
+            const uint64_t s0Value3 = call.reg64(s0);
+            call.leave(at, 0x3f800000);
+            call.leave64(a0, s0Value3);
+        }
+        if (call.callGuest(8, kAnimationSetToFrame, kFrame10)) return;
+    frame10:
+        call.leave(s0, self + 0x80);
+        // type: s0 Prison 0x80
     }
-    if (call.callGuest(8, kAnimationSetToFrame, kFrame10)) return;
-frame10:
-    call.leave(s0, self + 0x80);
-    // type: s0 Prison 0x80
-setUpSix:
     call.leave(s3, 0);
     call.leave(s4, self + 0xc8);
     call.leave(s5, self + 0xd4);
     call.leave(s6, self + 0x11c);
     call.move(s2, s0);
     // type: s2 Prison 0x80
+    while (true)
+    {
 sixHandles:
-    call.move(a0, s0);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, call.reg(s3) + 0xb);
-    if (call.callGuest(8, kAnimationGetHandle, kHandleOfSix)) return;
-handleOfSix:
-    call.leave(v0, as<AnimHandle>(call.reg(s2))->charInstance);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(s3, call.reg(s3) + 1);
-        goto nextOfSix;
-    }
-    {
-        f[12] = 0x3f800000u;
-        const uint64_t s0Value4 = call.reg64(s0);
-        call.leave(at, 0x3f800000);
-        call.leave64(a0, s0Value4);
-    }
-    if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix)) return;
-frameOfSix:
-    call.leave(s3, call.reg(s3) + 1);
-nextOfSix:
-    call.leave(s2, call.reg(s2) + 0xc);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 6);
-    call.leave(s0, call.reg(s0) + 0xc);
-    if (call.reg64(v0) != 0)
-    {
+        call.move(a0, s0);
+        call.leave(a1, 0x1450);
+        call.leave(a2, 0);
+        call.leave(a3, call.reg(s3) + 0xb);
+        if (call.callGuest(8, kAnimationGetHandle, kHandleOfSix)) return;
+    handleOfSix:
+        call.leave(v0, as<AnimHandle>(call.reg(s2))->charInstance);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(s3, call.reg(s3) + 1);
+        }
+        else
+        {
+            {
+                f[12] = 0x3f800000u;
+                const uint64_t s0Value4 = call.reg64(s0);
+                call.leave(at, 0x3f800000);
+                call.leave64(a0, s0Value4);
+            }
+            if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix)) return;
+        frameOfSix:
+            call.leave(s3, call.reg(s3) + 1);
+        }
+        call.leave(s2, call.reg(s2) + 0xc);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 6);
+        call.leave(s0, call.reg(s0) + 0xc);
+        if (call.reg64(v0) == 0)
+            break;
         if (call.checkpoint(32, kSixHandles)) return;
-        goto sixHandles;
     }
     call.move(a0, s4);
     call.leave(a1, 0x1450);
@@ -2409,53 +2417,54 @@ clocked:
     if (call.callGuest(8, kInputGetInput, kButton1000)) return;
 button1000:
     call.leave(a0, 0x1000);
-    if (call.reg64(v0) == 0)
-        goto readGame;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kButton2000)) return;
-button2000:
-    call.leave(a0, 0x2000);
-    if (call.reg64(v0) == 0)
-        goto readGame;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kButton8000)) return;
-button8000:
-    call.leave64(a0, 0 | 0x8000ull);
-    if (call.reg64(v0) == 0)
-        goto readGame;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kButton100)) return;
-button100:
-    call.leave(a0, 0x100);
-    if (call.reg64(v0) == 0)
-        goto readGame;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kButton400)) return;
-button400:
-    call.leave(a0, 0x400);
-    if (call.reg64(v0) == 0)
-        goto readGame;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kButton800)) return;
-button800:
-    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
-        goto mode;
-    call.leave(a0, 0x800);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kButton200)) return;
-button200:
-    call.leave(v1, sdata->game);
-    if (call.reg64(v0) != 0)
-        goto mode;
-    call.leave(a0, 0x200);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kCheatChecked)) return;
-cheatChecked:
-    call.leave(v1, sdata->game);
-    if (call.reg64(v0) != 0)
-        goto mode;
-    as<Prison>(self)->innerDoorClock = 0xe10u;
+    {
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kButton2000)) return;
+    button2000:
+        call.leave(a0, 0x2000);
+        if (call.reg64(v0) == 0)
+            goto readGame;
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kButton8000)) return;
+    button8000:
+        call.leave64(a0, 0 | 0x8000ull);
+        if (call.reg64(v0) == 0)
+            goto readGame;
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kButton100)) return;
+    button100:
+        call.leave(a0, 0x100);
+        if (call.reg64(v0) == 0)
+            goto readGame;
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kButton400)) return;
+    button400:
+        call.leave(a0, 0x400);
+        if (call.reg64(v0) == 0)
+            goto readGame;
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kButton800)) return;
+    button800:
+        call.leave(v1, sdata->game);
+        if (call.reg64(v0) != 0)
+            goto mode;
+        call.leave(a0, 0x800);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kButton200)) return;
+    button200:
+        call.leave(v1, sdata->game);
+        if (call.reg64(v0) != 0)
+            goto mode;
+        call.leave(a0, 0x200);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kCheatChecked)) return;
+    cheatChecked:
+        call.leave(v1, sdata->game);
+        if (call.reg64(v0) != 0)
+            goto mode;
+        as<Prison>(self)->innerDoorClock = 0xe10u;
+    }
 readGame:
     call.leave(v1, sdata->game);
 mode:
@@ -2470,59 +2479,62 @@ mode:
     if (wide(gameMode) == 0)
     {
         call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
-        goto openMain;
     }
+    else
     {
-        const uint32_t innerDoorClock2 = as<Prison>(self)->innerDoorClock;
-        v0Value3 = static_cast<int64_t>(wide(innerDoorClock2)) < 3601;
-    }
-    {
-        const bool c = wide(v0Value3) == 0;
-        call.leave(v0, 0x1b0000);
-        if (c)
-            goto open;
-    }
-    {
-        v1Value2 = call.reg(v1) + call.reg(v0);
-        // type: v1Value2 TheGame 0x1b0000
-        aiListCount = fieldAt<&TheGame::aiListCount>(v1Value2 + 0x3dc4);
-        call.leave(v1, v1Value2);
-        call.leave(a1, aiListCount);
-    }
-    if (wide(aiListCount) != 0)
-    {
-        // type: v1 TheGame 0x1b0000
-        call.leave(v1, fieldAt<&TheGame::aliveAiCount>(v1Value2 + 0x3dd0));
-        goto aiCount;
-    }
-    call.leave(v0, 2);
-    if (call.reg64(a0) == 2ull)
-    {
+        {
+            const uint32_t innerDoorClock2 = as<Prison>(self)->innerDoorClock;
+            v0Value3 = static_cast<int64_t>(wide(innerDoorClock2)) < 3601;
+        }
+        {
+            const bool c = wide(v0Value3) == 0;
+            call.leave(v0, 0x1b0000);
+            if (!c)
+            {
+                {
+                    v1Value2 = call.reg(v1) + call.reg(v0);
+                    // type: v1Value2 TheGame 0x1b0000
+                    aiListCount = fieldAt<&TheGame::aiListCount>(v1Value2 + 0x3dc4);
+                    call.leave(v1, v1Value2);
+                    call.leave(a1, aiListCount);
+                }
+                if (wide(aiListCount) != 0)
+                {
+                    // type: v1 TheGame 0x1b0000
+                    call.leave(v1, fieldAt<&TheGame::aliveAiCount>(v1Value2 + 0x3dd0));
+                }
+                else
+                {
+                    call.leave(v0, 2);
+                    if (call.reg64(a0) == 2ull)
+                    {
+                        call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
+                        goto openMain;
+                    }
+                    // type: v1 TheGame 0x1b0000
+                    call.leave(v1, fieldAt<&TheGame::aliveAiCount>(call.reg(v1) + 0x3dd0));
+                }
+                call.leave(v0, call.reg(a1) - 0x1);
+                if (call.reg64(v1) != 0)
+                {
+                    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
+                    call.leave64(ra, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa);
+                    if (call.reg64(v0) == 0)
+                        goto stayClosed;
+                }
+                {
+                    const uint32_t v0Value4 = call.reg(a0) - 0x1;
+                    v0Value5 = wide(v0Value4) < 0x4ull;
+                    const uint64_t savedRa = as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa;
+                    call.leave(v0, v0Value5);
+                    call.leave64(ra, savedRa);
+                }
+                if (wide(v0Value5) == 0)
+                    goto stayClosed;
+            }
+        }
         call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
-        goto openMain;
     }
-    // type: v1 TheGame 0x1b0000
-    call.leave(v1, fieldAt<&TheGame::aliveAiCount>(call.reg(v1) + 0x3dd0));
-aiCount:
-    call.leave(v0, call.reg(a1) - 0x1);
-    if (call.reg64(v1) != 0)
-    {
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
-        call.leave64(ra, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) == 0)
-            goto stayClosed;
-    }
-    {
-        const uint32_t v0Value4 = call.reg(a0) - 0x1;
-        v0Value5 = wide(v0Value4) < 0x4ull;
-        const uint64_t savedRa = as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value5);
-        call.leave64(ra, savedRa);
-    }
-    if (wide(v0Value5) == 0)
-        goto stayClosed;
-open:
-    call.leave(v0, as<Prison>(self)->firstDoorAnim[0].charInstance);
 openMain:
     call.leave(a0, self + 0x14);
     if (call.reg64(v0) != 0)
@@ -2533,17 +2545,18 @@ openMain:
 mainDoorStarted:
     call.leave(s0, self + 0x80);
     call.leave(s1, 5);
-door:
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAnimationStart, kDoorStarted)) return;
-doorStarted:
-    call.leave(s1, call.reg(s1) - 0x1);
-    call.leave(s0, call.reg(s0) + 0xc);
-    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+    while (true)
     {
+door:
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kAnimationStart, kDoorStarted)) return;
+    doorStarted:
+        call.leave(s1, call.reg(s1) - 0x1);
+        call.leave(s0, call.reg(s0) + 0xc);
+        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+            break;
         if (call.checkpoint(32, kDoor)) return;
-        goto door;
     }
     {
         const uint32_t game = sdata->game;
@@ -2558,56 +2571,57 @@ doorStarted:
         call.leave(a1, game);
         call.leave(s0, 0x1b0000);
     }
-    if (wide(gameMode2) == 0)
-        goto transitions;
+    if (wide(gameMode2) != 0)
     {
-        const uint32_t v0Value8 = call.reg(a1) + call.reg(s0);
-        // type: v0Value8 TheGame 0x1b0000
-        aiVehicles = element<&TheGame::aiVehicles>(v0Value8 + 0x28c8);
-        const uint64_t a1Value = call.reg64(a1);
-        call.leave(v0, aiVehicles);
-        call.leave64(a0, a1Value);
+        {
+            const uint32_t v0Value8 = call.reg(a1) + call.reg(s0);
+            // type: v0Value8 TheGame 0x1b0000
+            aiVehicles = element<&TheGame::aiVehicles>(v0Value8 + 0x28c8);
+            const uint64_t a1Value = call.reg64(a1);
+            call.leave(v0, aiVehicles);
+            call.leave64(a0, a1Value);
+        }
+        if (wide(aiVehicles) == 0)
+            goto transitions;
+        // type: v0 Vehicle
+        call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
+        // type: v0 Vehicle
+        call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
+        call.leave(a1, 2);
+        if (call.callGuest(8, kSetAICar, kCar2Set)) return;
+    car2Set:
+        {
+            const uint32_t game2 = sdata->game;
+            const uint32_t v1Value3 = game2 + call.reg(s0);
+            // type: v1Value3 TheGame 0x1b0000
+            aiVehicles2 = element<&TheGame::aiVehicles>(v1Value3 + 0x28cc);
+            call.leave(v0, aiVehicles2);
+            call.leave(v1, v1Value3);
+            call.leave(a0, game2);
+            call.leave(a1, 3);
+        }
+        if (wide(aiVehicles2) != 0)
+        {
+            // type: v0 Vehicle
+            call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
+            // type: v0 Vehicle
+            call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
+            if (call.callGuest(8, kSetAICar, kCar3Set)) return;
+        car3Set:
+            {
+                const uint32_t game3 = sdata->game;
+                const uint32_t v0Value9 = game3 + call.reg(s0);
+                // type: v0Value9 TheGame 0x1b0000
+                fieldAt<&TheGame::aiCarCount>(v0Value9 + 0x3dc0) = 4u;
+                call.leave(v0, v0Value9);
+                call.leave(v1, 4);
+            }
+            goto transitions;
+        }
+        // type: v1 TheGame 0x1b0000
+        call.leave(v0, 3);
+        fieldAt<&TheGame::aiCarCount>(call.reg(v1) + 0x3dc0) = 3u;
     }
-    if (wide(aiVehicles) == 0)
-        goto transitions;
-    // type: v0 Vehicle
-    call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
-    // type: v0 Vehicle
-    call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSetAICar, kCar2Set)) return;
-car2Set:
-    {
-        const uint32_t game2 = sdata->game;
-        const uint32_t v1Value3 = game2 + call.reg(s0);
-        // type: v1Value3 TheGame 0x1b0000
-        aiVehicles2 = element<&TheGame::aiVehicles>(v1Value3 + 0x28cc);
-        call.leave(v0, aiVehicles2);
-        call.leave(v1, v1Value3);
-        call.leave(a0, game2);
-        call.leave(a1, 3);
-    }
-    if (wide(aiVehicles2) == 0)
-        goto noThirdCar;
-    // type: v0 Vehicle
-    call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
-    // type: v0 Vehicle
-    call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
-    if (call.callGuest(8, kSetAICar, kCar3Set)) return;
-car3Set:
-    {
-        const uint32_t game3 = sdata->game;
-        const uint32_t v0Value9 = game3 + call.reg(s0);
-        // type: v0Value9 TheGame 0x1b0000
-        fieldAt<&TheGame::aiCarCount>(v0Value9 + 0x3dc0) = 4u;
-        call.leave(v0, v0Value9);
-        call.leave(v1, 4);
-    }
-    goto transitions;
-noThirdCar:
-    // type: v1 TheGame 0x1b0000
-    call.leave(v0, 3);
-    fieldAt<&TheGame::aiCarCount>(call.reg(v1) + 0x3dc0) = 3u;
 transitions:
     call.move(a0, s2);
     call.leave64(ra, as<PrisonPrisonUpdateInnerDoorsClosedFrame>(call.sp())->savedRa);
@@ -2682,487 +2696,494 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
         call.leave(v1, aiCarCount);
         call.leave(a3, game);
     }
-    if (wide(aiCarCount) == 0)
-        goto done;
-    call.leave(a0, as<Prison>(call.reg(a0))->state);
+    if (wide(aiCarCount) != 0)
     {
-        const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 5);
-        if (!c)
+        call.leave(a0, as<Prison>(call.reg(a0))->state);
         {
+            const bool c = call.reg64(a0) != call.reg64(v0);
+            call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 5);
+            if (!c)
             {
-                const uint64_t v0Value2 = 0x150000ull | 0x5290ull;
-                const uint32_t attractSystem = call.reg(a3) + static_cast<uint32_t>(v0Value2);
-                // type: attractSystem AttractSystem
-                const uint32_t attractPoint = attractSystem + 0x260;
-                // type: attractPoint AttractPoint
-                as<AttractSystem>(attractPoint - 0x260)->points[0].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
-                as<AttractSystem>(attractPoint - 0x260)->points[0].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5cu));
-                const uint32_t attractPoint2 = attractSystem + 0x280;
-                // type: attractPoint2 AttractPoint
-                as<AttractSystem>(attractPoint2 - 0x280)->points[1].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                as<AttractSystem>(attractPoint2 - 0x280)->points[1].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5du));
-                const uint32_t attractPoint3 = attractSystem + 0x600;
-                // type: attractPoint3 AttractPoint
-                const uint64_t v1Value = 0x150000ull | 0xba50ull;
-                as<AttractSystem>(attractPoint3 - 0x600)->points[29].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                as<AttractSystem>(attractPoint3 - 0x600)->points[29].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1cu));
-                const uint32_t attractPoint4 = attractSystem + 0x620;
-                // type: attractPoint4 AttractPoint
-                as<AttractSystem>(attractPoint4 - 0x620)->points[30].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                as<AttractSystem>(attractPoint4 - 0x620)->points[30].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1fu));
-                const uint32_t attractPoint5 = attractSystem + 0xdc0;
-                // type: attractPoint5 AttractPoint
-                as<AttractSystem>(attractPoint5 - 0xdc0)->points[91].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
-                as<AttractSystem>(attractPoint5 - 0xdc0)->points[91].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5au));
-                const uint32_t attractPoint6 = attractSystem + 0xe20;
-                // type: attractPoint6 AttractPoint
-                as<AttractSystem>(attractPoint6 - 0xe20)->points[94].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
-                as<AttractSystem>(attractPoint6 - 0xe20)->points[94].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5fu));
-                const uint32_t game2 = sdata->game;
-                const uint32_t v0Value3 = game2 + static_cast<uint32_t>(v1Value);
-                // type: v0Value3 AttractSystem 0x67c0
-                const uint32_t attractGroup = v0Value3 + 0x4650;
-                // type: attractGroup AttractGroup
-                as<AttractSystem>(attractGroup - 0xae10)->groups[45].tailFlags[2] = 0x31u;
-                as<AttractSystem>(attractGroup - 0xae10)->groups[45].tailFlags[1] = 0x17u;
-                const uint32_t attractGroup2 = v0Value3 + 0x47e0;
-                // type: attractGroup2 AttractGroup
-                as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[2] = 0x30u;
-                as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[1] = 0x17u;
-                call.leave(v0, v0Value3);
-                call.leave64(v1, v1Value);
-                call.leave(a0, 3);
-                call.leave(a1, 0x17);
-                call.leave(a2, 0x31);
-                call.leave(a3, 0x30);
-                call.leave(t0, attractGroup2);
-                call.leave(t1, 0x5f);
-                call.leave(t2, 0x5a);
-                call.leave(t3, 0x1f);
-                call.leave(t8, attractPoint6);
+                {
+                    const uint64_t v0Value2 = 0x150000ull | 0x5290ull;
+                    const uint32_t attractSystem = call.reg(a3) + static_cast<uint32_t>(v0Value2);
+                    // type: attractSystem AttractSystem
+                    const uint32_t attractPoint = attractSystem + 0x260;
+                    // type: attractPoint AttractPoint
+                    as<AttractSystem>(attractPoint - 0x260)->points[0].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
+                    as<AttractSystem>(attractPoint - 0x260)->points[0].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5cu));
+                    const uint32_t attractPoint2 = attractSystem + 0x280;
+                    // type: attractPoint2 AttractPoint
+                    as<AttractSystem>(attractPoint2 - 0x280)->points[1].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    as<AttractSystem>(attractPoint2 - 0x280)->points[1].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5du));
+                    const uint32_t attractPoint3 = attractSystem + 0x600;
+                    // type: attractPoint3 AttractPoint
+                    const uint64_t v1Value = 0x150000ull | 0xba50ull;
+                    as<AttractSystem>(attractPoint3 - 0x600)->points[29].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    as<AttractSystem>(attractPoint3 - 0x600)->points[29].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1cu));
+                    const uint32_t attractPoint4 = attractSystem + 0x620;
+                    // type: attractPoint4 AttractPoint
+                    as<AttractSystem>(attractPoint4 - 0x620)->points[30].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    as<AttractSystem>(attractPoint4 - 0x620)->points[30].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1fu));
+                    const uint32_t attractPoint5 = attractSystem + 0xdc0;
+                    // type: attractPoint5 AttractPoint
+                    as<AttractSystem>(attractPoint5 - 0xdc0)->points[91].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
+                    as<AttractSystem>(attractPoint5 - 0xdc0)->points[91].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5au));
+                    const uint32_t attractPoint6 = attractSystem + 0xe20;
+                    // type: attractPoint6 AttractPoint
+                    as<AttractSystem>(attractPoint6 - 0xe20)->points[94].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
+                    as<AttractSystem>(attractPoint6 - 0xe20)->points[94].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5fu));
+                    const uint32_t game2 = sdata->game;
+                    const uint32_t v0Value3 = game2 + static_cast<uint32_t>(v1Value);
+                    // type: v0Value3 AttractSystem 0x67c0
+                    const uint32_t attractGroup = v0Value3 + 0x4650;
+                    // type: attractGroup AttractGroup
+                    as<AttractSystem>(attractGroup - 0xae10)->groups[45].tailFlags[2] = 0x31u;
+                    as<AttractSystem>(attractGroup - 0xae10)->groups[45].tailFlags[1] = 0x17u;
+                    const uint32_t attractGroup2 = v0Value3 + 0x47e0;
+                    // type: attractGroup2 AttractGroup
+                    as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[2] = 0x30u;
+                    as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[1] = 0x17u;
+                    call.leave(v0, v0Value3);
+                    call.leave64(v1, v1Value);
+                    call.leave(a0, 3);
+                    call.leave(a1, 0x17);
+                    call.leave(a2, 0x31);
+                    call.leave(a3, 0x30);
+                    call.leave(t0, attractGroup2);
+                    call.leave(t1, 0x5f);
+                    call.leave(t2, 0x5a);
+                    call.leave(t3, 0x1f);
+                    call.leave(t8, attractPoint6);
+                }
+                goto done;
             }
-            goto done;
         }
-    }
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x150000);
-        if (!c)
         {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x150000);
+            if (!c)
             {
-                const uint64_t v0Value4 = call.reg64(v0) | 0x5290ull;
-                const uint32_t attractSystem2 = call.reg(a3) + static_cast<uint32_t>(v0Value4);
-                // type: attractSystem2 AttractSystem
-                const uint32_t attractPoint7 = attractSystem2 + 0x2a0;
-                // type: attractPoint7 AttractPoint
-                as<AttractSystem>(attractPoint7 - 0x2a0)->points[2].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                as<AttractSystem>(attractPoint7 - 0x2a0)->points[2].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x3au));
-                const uint32_t attractPoint8 = attractSystem2 + 0x2c0;
-                // type: attractPoint8 AttractPoint
-                as<AttractSystem>(attractPoint8 - 0x2c0)->points[3].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                as<AttractSystem>(attractPoint8 - 0x2c0)->points[3].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
-                const uint32_t attractPoint9 = attractSystem2 + 0x660;
-                // type: attractPoint9 AttractPoint
-                const uint64_t t0Value = 0x150000ull | 0xba50ull;
-                as<AttractSystem>(attractPoint9 - 0x660)->points[32].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(6u));
-                as<AttractSystem>(attractPoint9 - 0x660)->points[32].links[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
-                const uint32_t attractPoint10 = attractSystem2 + 0x680;
-                // type: attractPoint10 AttractPoint
-                as<AttractSystem>(attractPoint10 - 0x680)->points[33].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                as<AttractSystem>(attractPoint10 - 0x680)->points[33].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
-                const uint32_t attractPoint11 = attractSystem2 + 0x6a0;
-                // type: attractPoint11 AttractPoint
-                as<AttractSystem>(attractPoint11 - 0x6a0)->points[34].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                as<AttractSystem>(attractPoint11 - 0x6a0)->points[34].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
-                const uint32_t attractPoint12 = attractSystem2 + 0xf00;
-                // type: attractPoint12 AttractPoint
-                as<AttractSystem>(attractPoint12 - 0xf00)->points[101].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                as<AttractSystem>(attractPoint12 - 0xf00)->points[101].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
-                as<AttractSystem>(attractPoint12 - 0xf00)->points[101].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
-                const uint32_t attractPoint13 = attractSystem2 + 0xf80;
-                // type: attractPoint13 AttractPoint
-                as<AttractSystem>(attractPoint13 - 0xf80)->points[105].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
-                as<AttractSystem>(attractPoint13 - 0xf80)->points[105].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
-                as<AttractSystem>(attractPoint13 - 0xf80)->points[105].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
-                const uint32_t attractPoint14 = attractSystem2 + 0x1040;
-                // type: attractPoint14 AttractPoint
-                as<AttractSystem>(attractPoint14 - 0x1040)->points[111].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                as<AttractSystem>(attractPoint14 - 0x1040)->points[111].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
-                const uint32_t attractPoint15 = attractSystem2 + 0x2400;
-                // type: attractPoint15 AttractPoint
-                as<AttractSystem>(attractPoint15 - 0x2400)->points[269].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-                as<AttractSystem>(attractPoint15 - 0x2400)->points[269].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
-                const uint32_t game3 = sdata->game;
-                const uint32_t v0Value5 = game3 + static_cast<uint32_t>(t0Value);
-                // type: v0Value5 AttractSystem 0x67c0
-                const uint32_t attractGroup3 = v0Value5 + 0x23f0;
-                // type: attractGroup3 AttractGroup
-                as<AttractSystem>(attractGroup3 - 0x8bb0)->groups[23].tailFlags[2] = 0x1du;
-                as<AttractSystem>(attractGroup3 - 0x8bb0)->groups[23].tailFlags[1] = 0x1bu;
-                const uint32_t attractGroup4 = v0Value5 + 0x3840;
-                // type: attractGroup4 AttractGroup
-                as<AttractSystem>(attractGroup4 - 0xa000)->groups[36].tailFlags[3] = 0x35u;
-                as<AttractSystem>(attractGroup4 - 0xa000)->groups[36].tailFlags[2] = 0x11u;
-                const uint32_t attractGroup5 = v0Value5 + 0x39d0;
-                // type: attractGroup5 AttractGroup
-                as<AttractSystem>(attractGroup5 - 0xa190)->groups[37].tailFlags[3] = 0x11u;
-                as<AttractSystem>(attractGroup5 - 0xa190)->groups[37].tailFlags[2] = 0x1au;
-                const uint32_t attractGroup6 = v0Value5 + 0x3b60;
-                // type: attractGroup6 AttractGroup
-                as<AttractSystem>(attractGroup6 - 0xa320)->groups[38].tailFlags[3] = 0x11u;
-                as<AttractSystem>(attractGroup6 - 0xa320)->groups[38].tailFlags[2] = 0x1au;
-                const uint32_t attractGroup7 = v0Value5 + 0x3cf0;
-                // type: attractGroup7 AttractGroup
-                as<AttractSystem>(attractGroup7 - 0xa4b0)->groups[39].tailFlags[3] = 0x1cu;
-                as<AttractSystem>(attractGroup7 - 0xa4b0)->groups[39].tailFlags[2] = 0x1eu;
-                const uint32_t attractGroup8 = v0Value5 + 0x3e80;
-                // type: attractGroup8 AttractGroup
-                as<AttractSystem>(attractGroup8 - 0xa640)->groups[40].tailFlags[3] = 0x1au;
-                as<AttractSystem>(attractGroup8 - 0xa640)->groups[40].tailFlags[2] = 0x1cu;
-                const uint32_t attractGroup9 = v0Value5 + 0x4010;
-                // type: attractGroup9 AttractGroup
-                as<AttractSystem>(attractGroup9 - 0xa7d0)->groups[41].tailFlags[2] = 0x1cu;
-                as<AttractSystem>(attractGroup9 - 0xa7d0)->groups[41].tailFlags[3] = 0x1au;
-                const uint32_t attractGroup10 = v0Value5 + 0x41a0;
-                // type: attractGroup10 AttractGroup
-                as<AttractSystem>(attractGroup10 - 0xa960)->groups[42].tailFlags[3] = 0x1au;
-                as<AttractSystem>(attractGroup10 - 0xa960)->groups[42].tailFlags[2] = 0x1cu;
-                const uint32_t attractGroup11 = v0Value5 + 0x4330;
-                // type: attractGroup11 AttractGroup
-                as<AttractSystem>(attractGroup11 - 0xaaf0)->groups[43].tailFlags[3] = 0x1fu;
-                as<AttractSystem>(attractGroup11 - 0xaaf0)->groups[43].tailFlags[2] = 0x1eu;
-                const uint32_t attractGroup12 = v0Value5 + 0x44c0;
-                // type: attractGroup12 AttractGroup
-                as<AttractSystem>(attractGroup12 - 0xac80)->groups[44].tailFlags[3] = 0x1fu;
-                as<AttractSystem>(attractGroup12 - 0xac80)->groups[44].tailFlags[2] = 0x1eu;
-                const uint32_t attractGroup13 = v0Value5 + 0x4650;
-                // type: attractGroup13 AttractGroup
-                as<AttractSystem>(attractGroup13 - 0xae10)->groups[45].tailFlags[3] = 0x1eu;
-                as<AttractSystem>(attractGroup13 - 0xae10)->groups[45].tailFlags[2] = 0x12u;
-                const uint32_t attractGroup14 = v0Value5 + 0x47e0;
-                // type: attractGroup14 AttractGroup
-                as<AttractSystem>(attractGroup14 - 0xafa0)->groups[46].tailFlags[2] = 0x12u;
-                as<AttractSystem>(attractGroup14 - 0xafa0)->groups[46].tailFlags[3] = 0x1eu;
-                const uint32_t attractGroup15 = v0Value5 + 0x4970;
-                // type: attractGroup15 AttractGroup
-                as<AttractSystem>(attractGroup15 - 0xb130)->groups[47].tailFlags[3] = 0x1fu;
-                as<AttractSystem>(attractGroup15 - 0xb130)->groups[47].tailFlags[2] = 0x1eu;
-                const uint32_t attractGroup16 = v0Value5 + 0x4b00;
-                // type: attractGroup16 AttractGroup
-                as<AttractSystem>(attractGroup16 - 0xb2c0)->groups[48].tailFlags[3] = 0x1fu;
-                as<AttractSystem>(attractGroup16 - 0xb2c0)->groups[48].tailFlags[2] = 0x1eu;
-                const uint32_t attractGroup17 = v0Value5 + 0x4c90;
-                // type: attractGroup17 AttractGroup
-                as<AttractSystem>(attractGroup17 - 0xb450)->groups[49].tailFlags[3] = 0x1fu;
-                as<AttractSystem>(attractGroup17 - 0xb450)->groups[49].tailFlags[2] = 0x1eu;
-                call.leave(v0, v0Value5);
-                call.leave(v1, 0x1e);
-                call.leave(a0, 0x1a);
-                call.leave(a1, 5);
-                call.leave(a2, 0x50);
-                call.leave(a3, 0x1c);
-                call.leave(t0, attractGroup17);
-                call.leave(t1, 4);
-                call.leave(t2, 0x11);
-                call.leave(t3, 0x1f);
-                call.leave(t4, 0x4f);
-                call.leave(t5, 0x4d);
-                call.leave(t6, 0x4e);
-                call.leave(t7, 0x35);
-                call.leave(s0, 0x1d);
-                call.leave(s1, 0x12);
-                call.leave(s2, 0x1b);
-                call.leave(t8, attractPoint15);
+                {
+                    const uint64_t v0Value4 = call.reg64(v0) | 0x5290ull;
+                    const uint32_t attractSystem2 = call.reg(a3) + static_cast<uint32_t>(v0Value4);
+                    // type: attractSystem2 AttractSystem
+                    const uint32_t attractPoint7 = attractSystem2 + 0x2a0;
+                    // type: attractPoint7 AttractPoint
+                    as<AttractSystem>(attractPoint7 - 0x2a0)->points[2].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    as<AttractSystem>(attractPoint7 - 0x2a0)->points[2].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x3au));
+                    const uint32_t attractPoint8 = attractSystem2 + 0x2c0;
+                    // type: attractPoint8 AttractPoint
+                    as<AttractSystem>(attractPoint8 - 0x2c0)->points[3].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    as<AttractSystem>(attractPoint8 - 0x2c0)->points[3].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
+                    const uint32_t attractPoint9 = attractSystem2 + 0x660;
+                    // type: attractPoint9 AttractPoint
+                    const uint64_t t0Value = 0x150000ull | 0xba50ull;
+                    as<AttractSystem>(attractPoint9 - 0x660)->points[32].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(6u));
+                    as<AttractSystem>(attractPoint9 - 0x660)->points[32].links[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
+                    const uint32_t attractPoint10 = attractSystem2 + 0x680;
+                    // type: attractPoint10 AttractPoint
+                    as<AttractSystem>(attractPoint10 - 0x680)->points[33].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    as<AttractSystem>(attractPoint10 - 0x680)->points[33].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
+                    const uint32_t attractPoint11 = attractSystem2 + 0x6a0;
+                    // type: attractPoint11 AttractPoint
+                    as<AttractSystem>(attractPoint11 - 0x6a0)->points[34].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    as<AttractSystem>(attractPoint11 - 0x6a0)->points[34].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
+                    const uint32_t attractPoint12 = attractSystem2 + 0xf00;
+                    // type: attractPoint12 AttractPoint
+                    as<AttractSystem>(attractPoint12 - 0xf00)->points[101].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    as<AttractSystem>(attractPoint12 - 0xf00)->points[101].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4du));
+                    as<AttractSystem>(attractPoint12 - 0xf00)->points[101].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
+                    const uint32_t attractPoint13 = attractSystem2 + 0xf80;
+                    // type: attractPoint13 AttractPoint
+                    as<AttractSystem>(attractPoint13 - 0xf80)->points[105].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(5u));
+                    as<AttractSystem>(attractPoint13 - 0xf80)->points[105].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
+                    as<AttractSystem>(attractPoint13 - 0xf80)->points[105].links[4] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
+                    const uint32_t attractPoint14 = attractSystem2 + 0x1040;
+                    // type: attractPoint14 AttractPoint
+                    as<AttractSystem>(attractPoint14 - 0x1040)->points[111].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    as<AttractSystem>(attractPoint14 - 0x1040)->points[111].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x50u));
+                    const uint32_t attractPoint15 = attractSystem2 + 0x2400;
+                    // type: attractPoint15 AttractPoint
+                    as<AttractSystem>(attractPoint15 - 0x2400)->points[269].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+                    as<AttractSystem>(attractPoint15 - 0x2400)->points[269].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
+                    const uint32_t game3 = sdata->game;
+                    const uint32_t v0Value5 = game3 + static_cast<uint32_t>(t0Value);
+                    // type: v0Value5 AttractSystem 0x67c0
+                    const uint32_t attractGroup3 = v0Value5 + 0x23f0;
+                    // type: attractGroup3 AttractGroup
+                    as<AttractSystem>(attractGroup3 - 0x8bb0)->groups[23].tailFlags[2] = 0x1du;
+                    as<AttractSystem>(attractGroup3 - 0x8bb0)->groups[23].tailFlags[1] = 0x1bu;
+                    const uint32_t attractGroup4 = v0Value5 + 0x3840;
+                    // type: attractGroup4 AttractGroup
+                    as<AttractSystem>(attractGroup4 - 0xa000)->groups[36].tailFlags[3] = 0x35u;
+                    as<AttractSystem>(attractGroup4 - 0xa000)->groups[36].tailFlags[2] = 0x11u;
+                    const uint32_t attractGroup5 = v0Value5 + 0x39d0;
+                    // type: attractGroup5 AttractGroup
+                    as<AttractSystem>(attractGroup5 - 0xa190)->groups[37].tailFlags[3] = 0x11u;
+                    as<AttractSystem>(attractGroup5 - 0xa190)->groups[37].tailFlags[2] = 0x1au;
+                    const uint32_t attractGroup6 = v0Value5 + 0x3b60;
+                    // type: attractGroup6 AttractGroup
+                    as<AttractSystem>(attractGroup6 - 0xa320)->groups[38].tailFlags[3] = 0x11u;
+                    as<AttractSystem>(attractGroup6 - 0xa320)->groups[38].tailFlags[2] = 0x1au;
+                    const uint32_t attractGroup7 = v0Value5 + 0x3cf0;
+                    // type: attractGroup7 AttractGroup
+                    as<AttractSystem>(attractGroup7 - 0xa4b0)->groups[39].tailFlags[3] = 0x1cu;
+                    as<AttractSystem>(attractGroup7 - 0xa4b0)->groups[39].tailFlags[2] = 0x1eu;
+                    const uint32_t attractGroup8 = v0Value5 + 0x3e80;
+                    // type: attractGroup8 AttractGroup
+                    as<AttractSystem>(attractGroup8 - 0xa640)->groups[40].tailFlags[3] = 0x1au;
+                    as<AttractSystem>(attractGroup8 - 0xa640)->groups[40].tailFlags[2] = 0x1cu;
+                    const uint32_t attractGroup9 = v0Value5 + 0x4010;
+                    // type: attractGroup9 AttractGroup
+                    as<AttractSystem>(attractGroup9 - 0xa7d0)->groups[41].tailFlags[2] = 0x1cu;
+                    as<AttractSystem>(attractGroup9 - 0xa7d0)->groups[41].tailFlags[3] = 0x1au;
+                    const uint32_t attractGroup10 = v0Value5 + 0x41a0;
+                    // type: attractGroup10 AttractGroup
+                    as<AttractSystem>(attractGroup10 - 0xa960)->groups[42].tailFlags[3] = 0x1au;
+                    as<AttractSystem>(attractGroup10 - 0xa960)->groups[42].tailFlags[2] = 0x1cu;
+                    const uint32_t attractGroup11 = v0Value5 + 0x4330;
+                    // type: attractGroup11 AttractGroup
+                    as<AttractSystem>(attractGroup11 - 0xaaf0)->groups[43].tailFlags[3] = 0x1fu;
+                    as<AttractSystem>(attractGroup11 - 0xaaf0)->groups[43].tailFlags[2] = 0x1eu;
+                    const uint32_t attractGroup12 = v0Value5 + 0x44c0;
+                    // type: attractGroup12 AttractGroup
+                    as<AttractSystem>(attractGroup12 - 0xac80)->groups[44].tailFlags[3] = 0x1fu;
+                    as<AttractSystem>(attractGroup12 - 0xac80)->groups[44].tailFlags[2] = 0x1eu;
+                    const uint32_t attractGroup13 = v0Value5 + 0x4650;
+                    // type: attractGroup13 AttractGroup
+                    as<AttractSystem>(attractGroup13 - 0xae10)->groups[45].tailFlags[3] = 0x1eu;
+                    as<AttractSystem>(attractGroup13 - 0xae10)->groups[45].tailFlags[2] = 0x12u;
+                    const uint32_t attractGroup14 = v0Value5 + 0x47e0;
+                    // type: attractGroup14 AttractGroup
+                    as<AttractSystem>(attractGroup14 - 0xafa0)->groups[46].tailFlags[2] = 0x12u;
+                    as<AttractSystem>(attractGroup14 - 0xafa0)->groups[46].tailFlags[3] = 0x1eu;
+                    const uint32_t attractGroup15 = v0Value5 + 0x4970;
+                    // type: attractGroup15 AttractGroup
+                    as<AttractSystem>(attractGroup15 - 0xb130)->groups[47].tailFlags[3] = 0x1fu;
+                    as<AttractSystem>(attractGroup15 - 0xb130)->groups[47].tailFlags[2] = 0x1eu;
+                    const uint32_t attractGroup16 = v0Value5 + 0x4b00;
+                    // type: attractGroup16 AttractGroup
+                    as<AttractSystem>(attractGroup16 - 0xb2c0)->groups[48].tailFlags[3] = 0x1fu;
+                    as<AttractSystem>(attractGroup16 - 0xb2c0)->groups[48].tailFlags[2] = 0x1eu;
+                    const uint32_t attractGroup17 = v0Value5 + 0x4c90;
+                    // type: attractGroup17 AttractGroup
+                    as<AttractSystem>(attractGroup17 - 0xb450)->groups[49].tailFlags[3] = 0x1fu;
+                    as<AttractSystem>(attractGroup17 - 0xb450)->groups[49].tailFlags[2] = 0x1eu;
+                    call.leave(v0, v0Value5);
+                    call.leave(v1, 0x1e);
+                    call.leave(a0, 0x1a);
+                    call.leave(a1, 5);
+                    call.leave(a2, 0x50);
+                    call.leave(a3, 0x1c);
+                    call.leave(t0, attractGroup17);
+                    call.leave(t1, 4);
+                    call.leave(t2, 0x11);
+                    call.leave(t3, 0x1f);
+                    call.leave(t4, 0x4f);
+                    call.leave(t5, 0x4d);
+                    call.leave(t6, 0x4e);
+                    call.leave(t7, 0x35);
+                    call.leave(s0, 0x1d);
+                    call.leave(s1, 0x12);
+                    call.leave(s2, 0x1b);
+                    call.leave(t8, attractPoint15);
+                }
+                goto done;
             }
-            goto done;
         }
-    }
-    {
-        const uint64_t v0Value6 = call.reg64(v0) | 0x5290ull;
-        const uint32_t attractSystem3 = call.reg(a3) + static_cast<uint32_t>(v0Value6);
-        // type: attractSystem3 AttractSystem
-        const uint32_t attractPoint16 = attractSystem3 + 0x2e0;
-        // type: attractPoint16 AttractPoint
-        const uint32_t s2Value = attractSystem3 + 0x5c0;
-        as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
-        const uint32_t s0Value = attractSystem3 + 0x5a0;
-        as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7du));
-        const uint32_t attractPoint17 = attractSystem3 + 0x300;
-        // type: attractPoint17 AttractPoint
-        const uint64_t v1Value2 = 0x150000ull | 0xba50ull;
-        as<AttractSystem>(attractPoint17 - 0x300)->points[5].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
-        as<AttractSystem>(attractPoint17 - 0x300)->points[5].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7eu));
-        const uint32_t game4 = sdata->game;
-        const uint32_t v0Value7 = game4 + static_cast<uint32_t>(v1Value2);
-        // type: v0Value7 AttractSystem 0x67c0
-        const uint32_t a1Value = v0Value7 + 0x3070;
-        const uint32_t a3Value = v0Value7 + 0x3200;
-        const uint32_t t2Value = v0Value7 + 0x3390;
-        const uint32_t t3Value = v0Value7 + 0x3520;
-        const uint32_t t6Value = v0Value7 + 0x36b0;
-        const uint32_t t7Value = v0Value7 + 0x4330;
-        const uint32_t s1Value = v0Value7 + 0x44c0;
-        const uint32_t a0Value = v0Value7 + 0x2f90;
-        const uint32_t v1Value3 = v0Value7 + 0x2f38;
-        call.leave(v1, v1Value3);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
-        call.leave(a2, 0x20);
-        call.leave(a3, a3Value);
-        call.leave(t0, 0x23);
-        call.leave(t1, 0x1c);
-        call.leave(t2, t2Value);
-        call.leave(t3, t3Value);
-        call.leave(t6, t6Value);
-        call.leave(t7, t7Value);
-        call.leave(s0, s0Value);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-        call.leave(t8, attractPoint17);
-    }
-node30:
-    {
-        const uint32_t v0Value8 = call.reg(a0) + call.reg(t1);
-        as<AttractGroup>(call.reg(v1) - 0x58)->pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t0)));
-        const uint32_t t1Value = call.reg(t1) + 1;
-        element<&AttractGroup::pathNextGroup>(v0Value8) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
-        const uint32_t v1Value4 = call.reg(v1) + 2;
-        v0Value9 = static_cast<int64_t>(wide(t1Value)) < 36;
-        call.leave(v0, v0Value9);
-        call.leave(v1, v1Value4);
-        call.leave(t1, t1Value);
-    }
-    if (wide(v0Value9) != 0)
-    {
-        if (call.checkpoint(32, kNode30)) return;
-        goto node30;
-    }
-    {
-        const uint64_t attractGroup18 = call.reg64(a1);
-        // type: attractGroup18 AttractGroup
-        const uint32_t a0Value2 = static_cast<uint32_t>(attractGroup18) + 0xb0;
-        const uint32_t v1Value5 = static_cast<uint32_t>(attractGroup18) + 0x60;
-        call.leave(v1, v1Value5);
-        call.leave(a0, a0Value2);
-        call.leave(a1, 0x21);
-        call.leave(a2, 0x28);
-        call.leave64(t0, attractGroup18);
-        call.leave(t1, 0x20);
-    }
-node31:
-    {
-        const uint32_t v0Value10 = call.reg(a0) + call.reg(t1);
-        as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
-        const uint32_t t1Value2 = call.reg(t1) + 1;
-        element<&AttractGroup::pathNextGroup>(v0Value10) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
-        const uint32_t v1Value6 = call.reg(v1) + 2;
-        v0Value11 = static_cast<int64_t>(wide(t1Value2)) < 36;
-        call.leave(v0, v0Value11);
-        call.leave(v1, v1Value6);
-        call.leave(t1, t1Value2);
-    }
-    if (wide(v0Value11) != 0)
-    {
-        if (call.checkpoint(32, kNode31)) return;
-        goto node31;
-    }
-    {
-        const uint64_t attractGroup19 = call.reg64(a3);
-        // type: attractGroup19 AttractGroup
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[52] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[17] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[28] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[29] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[31] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[33] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[35] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[52] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[17] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[29] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[31] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[33] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[35] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
-        const uint64_t attractGroup21 = call.reg64(t2);
-        // type: attractGroup21 AttractGroup
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[53] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[16] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[26] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[27] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[30] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[34] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[53] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[16] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[26] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[27] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[30] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[32] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[34] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        const uint64_t attractGroup22 = call.reg64(t3);
-        // type: attractGroup22 AttractGroup
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[17] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        const uint32_t a1Value3 = static_cast<uint32_t>(attractGroup22) + 0xb0;
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[17] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        const uint32_t a0Value3 = static_cast<uint32_t>(attractGroup22) + 0x68;
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[23] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x2bu));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[52] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[52] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[23] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[28] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[29] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[29] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[31] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[31] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[33] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[33] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
-        call.leave(v1, 0x23);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value3);
-        call.leave(a2, 0x25);
-        call.leave(a3, 0x2b);
-        call.leave64(t0, attractGroup22);
-        call.leave(t1, 0x24);
-        call.leave(t4, 0x2b);
-        call.leave(t5, 0x25);
-    }
-node34:
-    {
-        const uint32_t v0Value12 = call.reg(a1) + call.reg(t1);
-        as<AttractGroup>(call.reg(a0) - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t5)));
-        const uint32_t t1Value3 = call.reg(t1) + 1;
-        element<&AttractGroup::pathNextGroup>(v0Value12) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t4)));
-        const uint32_t a0Value4 = call.reg(a0) + 2;
-        v0Value13 = static_cast<int64_t>(wide(t1Value3)) < 50;
-        call.leave(v0, v0Value13);
-        call.leave(a0, a0Value4);
-        call.leave(t1, t1Value3);
-    }
-    if (wide(v0Value13) != 0)
-    {
-        if (call.checkpoint(32, kNode34)) return;
-        goto node34;
-    }
-    {
-        const uint64_t attractGroup23 = call.reg64(t6);
-        // type: attractGroup23 AttractGroup
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[23] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x2cu));
-        const uint32_t a1Value4 = static_cast<uint32_t>(attractGroup23) + 0xb0;
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[53] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        const uint32_t a0Value5 = static_cast<uint32_t>(attractGroup23) + 0x68;
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[53] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[16] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[16] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[23] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[26] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[26] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[27] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[27] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[30] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[30] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[32] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
-        call.leave(v1, 0x22);
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value4);
-        call.leave(a2, 0x2c);
-        call.leave(a3, 0x26);
-        call.leave64(t0, attractGroup23);
-        call.leave(t1, 0x24);
-    }
-node35:
-    {
-        const uint32_t v0Value14 = call.reg(a1) + call.reg(t1);
-        as<AttractGroup>(call.reg(a0) - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a3)));
-        const uint32_t t1Value4 = call.reg(t1) + 1;
-        element<&AttractGroup::pathNextGroup>(v0Value14) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
-        const uint32_t a0Value6 = call.reg(a0) + 2;
-        v0Value15 = static_cast<int64_t>(wide(t1Value4)) < 50;
-        call.leave(v0, v0Value15);
-        call.leave(a0, a0Value6);
-        call.leave(t1, t1Value4);
-    }
-    if (wide(v0Value15) != 0)
-    {
-        if (call.checkpoint(32, kNode35)) return;
-        goto node35;
-    }
-    {
-        const uint64_t attractPoint18 = call.reg64(s0);
-        // type: attractPoint18 AttractPoint
-        as<AttractSystem>(static_cast<uint32_t>(attractPoint18) - 0x5a0)->points[26].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-        as<AttractSystem>(static_cast<uint32_t>(attractPoint18) - 0x5a0)->points[26].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
-        const uint64_t attractPoint19 = call.reg64(s2);
-        // type: attractPoint19 AttractPoint
-        const uint64_t attractGroup24 = call.reg64(t7);
-        // type: attractGroup24 AttractGroup
-        as<AttractSystem>(static_cast<uint32_t>(attractPoint19) - 0x5c0)->points[27].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
-        const uint32_t a1Value5 = static_cast<uint32_t>(attractGroup24) + 0xb0;
-        as<AttractSystem>(static_cast<uint32_t>(attractPoint19) - 0x5c0)->points[27].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
-        const uint32_t v1Value7 = static_cast<uint32_t>(attractGroup24) + 0x60;
-        call.leave(v1, v1Value7);
-        call.leave(a0, 0x22);
-        call.leave(a1, a1Value5);
-        call.leave(a2, 0x1b);
-        call.leave64(t0, attractGroup24);
-        call.leave(t1, 0x20);
-        call.leave64(t8, attractPoint19);
-    }
-node43:
-    {
-        const uint32_t v0Value16 = call.reg(a1) + call.reg(t1);
-        as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
-        const uint32_t t1Value5 = call.reg(t1) + 1;
-        element<&AttractGroup::pathNextGroup>(v0Value16) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
-        const uint32_t v1Value8 = call.reg(v1) + 2;
-        v0Value17 = static_cast<int64_t>(wide(t1Value5)) < 36;
-        call.leave(v0, v0Value17);
-        call.leave(v1, v1Value8);
-        call.leave(t1, t1Value5);
-    }
-    if (wide(v0Value17) != 0)
-    {
-        if (call.checkpoint(32, kNode43)) return;
-        goto node43;
-    }
-    {
-        const uint64_t attractGroup20 = call.reg64(s1);
-        // type: attractGroup20 AttractGroup
-        const uint32_t a0Value7 = static_cast<uint32_t>(attractGroup20) + 0xb0;
-        const uint32_t v1Value9 = static_cast<uint32_t>(attractGroup20) + 0x60;
-        call.leave(v1, v1Value9);
-        call.leave(a0, a0Value7);
-        call.leave(a1, 0x23);
-        call.leave(a2, 0x1a);
-        call.leave64(t0, attractGroup20);
-        call.leave(t1, 0x20);
-    }
-node44:
-    {
-        const uint32_t v0Value18 = call.reg(a0) + call.reg(t1);
-        as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
-        const uint32_t t1Value6 = call.reg(t1) + 1;
-        element<&AttractGroup::pathNextGroup>(v0Value18) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
-        const uint32_t v1Value10 = call.reg(v1) + 2;
-        v0Value19 = static_cast<int64_t>(wide(t1Value6)) < 36;
-        call.leave(v0, v0Value19);
-        call.leave(v1, v1Value10);
-        call.leave(t1, t1Value6);
-    }
-    if (wide(v0Value19) != 0)
-    {
-        if (call.checkpoint(32, kNode44)) return;
-        goto node44;
+        {
+            const uint64_t v0Value6 = call.reg64(v0) | 0x5290ull;
+            const uint32_t attractSystem3 = call.reg(a3) + static_cast<uint32_t>(v0Value6);
+            // type: attractSystem3 AttractSystem
+            const uint32_t attractPoint16 = attractSystem3 + 0x2e0;
+            // type: attractPoint16 AttractPoint
+            const uint32_t s2Value = attractSystem3 + 0x5c0;
+            as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
+            const uint32_t s0Value = attractSystem3 + 0x5a0;
+            as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7du));
+            const uint32_t attractPoint17 = attractSystem3 + 0x300;
+            // type: attractPoint17 AttractPoint
+            const uint64_t v1Value2 = 0x150000ull | 0xba50ull;
+            as<AttractSystem>(attractPoint17 - 0x300)->points[5].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
+            as<AttractSystem>(attractPoint17 - 0x300)->points[5].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7eu));
+            const uint32_t game4 = sdata->game;
+            const uint32_t v0Value7 = game4 + static_cast<uint32_t>(v1Value2);
+            // type: v0Value7 AttractSystem 0x67c0
+            const uint32_t a1Value = v0Value7 + 0x3070;
+            const uint32_t a3Value = v0Value7 + 0x3200;
+            const uint32_t t2Value = v0Value7 + 0x3390;
+            const uint32_t t3Value = v0Value7 + 0x3520;
+            const uint32_t t6Value = v0Value7 + 0x36b0;
+            const uint32_t t7Value = v0Value7 + 0x4330;
+            const uint32_t s1Value = v0Value7 + 0x44c0;
+            const uint32_t a0Value = v0Value7 + 0x2f90;
+            const uint32_t v1Value3 = v0Value7 + 0x2f38;
+            call.leave(v1, v1Value3);
+            call.leave(a0, a0Value);
+            call.leave(a1, a1Value);
+            call.leave(a2, 0x20);
+            call.leave(a3, a3Value);
+            call.leave(t0, 0x23);
+            call.leave(t1, 0x1c);
+            call.leave(t2, t2Value);
+            call.leave(t3, t3Value);
+            call.leave(t6, t6Value);
+            call.leave(t7, t7Value);
+            call.leave(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave(s2, s2Value);
+            call.leave(t8, attractPoint17);
+        }
+        while (true)
+        {
+    node30:
+            {
+                const uint32_t v0Value8 = call.reg(a0) + call.reg(t1);
+                as<AttractGroup>(call.reg(v1) - 0x58)->pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t0)));
+                const uint32_t t1Value = call.reg(t1) + 1;
+                element<&AttractGroup::pathNextGroup>(v0Value8) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
+                const uint32_t v1Value4 = call.reg(v1) + 2;
+                v0Value9 = static_cast<int64_t>(wide(t1Value)) < 36;
+                call.leave(v0, v0Value9);
+                call.leave(v1, v1Value4);
+                call.leave(t1, t1Value);
+            }
+            if (wide(v0Value9) == 0)
+                break;
+            if (call.checkpoint(32, kNode30)) return;
+        }
+        {
+            const uint64_t attractGroup18 = call.reg64(a1);
+            // type: attractGroup18 AttractGroup
+            const uint32_t a0Value2 = static_cast<uint32_t>(attractGroup18) + 0xb0;
+            const uint32_t v1Value5 = static_cast<uint32_t>(attractGroup18) + 0x60;
+            call.leave(v1, v1Value5);
+            call.leave(a0, a0Value2);
+            call.leave(a1, 0x21);
+            call.leave(a2, 0x28);
+            call.leave64(t0, attractGroup18);
+            call.leave(t1, 0x20);
+        }
+        while (true)
+        {
+    node31:
+            {
+                const uint32_t v0Value10 = call.reg(a0) + call.reg(t1);
+                as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+                const uint32_t t1Value2 = call.reg(t1) + 1;
+                element<&AttractGroup::pathNextGroup>(v0Value10) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
+                const uint32_t v1Value6 = call.reg(v1) + 2;
+                v0Value11 = static_cast<int64_t>(wide(t1Value2)) < 36;
+                call.leave(v0, v0Value11);
+                call.leave(v1, v1Value6);
+                call.leave(t1, t1Value2);
+            }
+            if (wide(v0Value11) == 0)
+                break;
+            if (call.checkpoint(32, kNode31)) return;
+        }
+        {
+            const uint64_t attractGroup19 = call.reg64(a3);
+            // type: attractGroup19 AttractGroup
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[52] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[17] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[28] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[29] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[31] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[33] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[35] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[52] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathNextGroup[17] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[29] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[31] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[33] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[35] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup19) - 0x99c0)->groups[32].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x24u));
+            const uint64_t attractGroup21 = call.reg64(t2);
+            // type: attractGroup21 AttractGroup
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[53] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[16] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[26] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[27] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[30] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[34] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x27u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[53] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[16] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[26] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[27] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[30] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[32] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[34] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup21) - 0x9b50)->groups[33].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            const uint64_t attractGroup22 = call.reg64(t3);
+            // type: attractGroup22 AttractGroup
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[17] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            const uint32_t a1Value3 = static_cast<uint32_t>(attractGroup22) + 0xb0;
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[17] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            const uint32_t a0Value3 = static_cast<uint32_t>(attractGroup22) + 0x68;
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[23] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x2bu));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[52] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[52] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[23] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[28] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[29] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[29] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[31] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[31] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[33] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[33] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
+            call.leave(v1, 0x23);
+            call.leave(a0, a0Value3);
+            call.leave(a1, a1Value3);
+            call.leave(a2, 0x25);
+            call.leave(a3, 0x2b);
+            call.leave64(t0, attractGroup22);
+            call.leave(t1, 0x24);
+            call.leave(t4, 0x2b);
+            call.leave(t5, 0x25);
+        }
+        while (true)
+        {
+    node34:
+            {
+                const uint32_t v0Value12 = call.reg(a1) + call.reg(t1);
+                as<AttractGroup>(call.reg(a0) - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t5)));
+                const uint32_t t1Value3 = call.reg(t1) + 1;
+                element<&AttractGroup::pathNextGroup>(v0Value12) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t4)));
+                const uint32_t a0Value4 = call.reg(a0) + 2;
+                v0Value13 = static_cast<int64_t>(wide(t1Value3)) < 50;
+                call.leave(v0, v0Value13);
+                call.leave(a0, a0Value4);
+                call.leave(t1, t1Value3);
+            }
+            if (wide(v0Value13) == 0)
+                break;
+            if (call.checkpoint(32, kNode34)) return;
+        }
+        {
+            const uint64_t attractGroup23 = call.reg64(t6);
+            // type: attractGroup23 AttractGroup
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[23] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x2cu));
+            const uint32_t a1Value4 = static_cast<uint32_t>(attractGroup23) + 0xb0;
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[53] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            const uint32_t a0Value5 = static_cast<uint32_t>(attractGroup23) + 0x68;
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[53] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[16] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[16] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[23] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[26] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[26] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[27] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[27] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[30] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[30] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[32] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
+            call.leave(v1, 0x22);
+            call.leave(a0, a0Value5);
+            call.leave(a1, a1Value4);
+            call.leave(a2, 0x2c);
+            call.leave(a3, 0x26);
+            call.leave64(t0, attractGroup23);
+            call.leave(t1, 0x24);
+        }
+        while (true)
+        {
+    node35:
+            {
+                const uint32_t v0Value14 = call.reg(a1) + call.reg(t1);
+                as<AttractGroup>(call.reg(a0) - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a3)));
+                const uint32_t t1Value4 = call.reg(t1) + 1;
+                element<&AttractGroup::pathNextGroup>(v0Value14) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
+                const uint32_t a0Value6 = call.reg(a0) + 2;
+                v0Value15 = static_cast<int64_t>(wide(t1Value4)) < 50;
+                call.leave(v0, v0Value15);
+                call.leave(a0, a0Value6);
+                call.leave(t1, t1Value4);
+            }
+            if (wide(v0Value15) == 0)
+                break;
+            if (call.checkpoint(32, kNode35)) return;
+        }
+        {
+            const uint64_t attractPoint18 = call.reg64(s0);
+            // type: attractPoint18 AttractPoint
+            as<AttractSystem>(static_cast<uint32_t>(attractPoint18) - 0x5a0)->points[26].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+            as<AttractSystem>(static_cast<uint32_t>(attractPoint18) - 0x5a0)->points[26].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
+            const uint64_t attractPoint19 = call.reg64(s2);
+            // type: attractPoint19 AttractPoint
+            const uint64_t attractGroup24 = call.reg64(t7);
+            // type: attractGroup24 AttractGroup
+            as<AttractSystem>(static_cast<uint32_t>(attractPoint19) - 0x5c0)->points[27].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
+            const uint32_t a1Value5 = static_cast<uint32_t>(attractGroup24) + 0xb0;
+            as<AttractSystem>(static_cast<uint32_t>(attractPoint19) - 0x5c0)->points[27].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
+            const uint32_t v1Value7 = static_cast<uint32_t>(attractGroup24) + 0x60;
+            call.leave(v1, v1Value7);
+            call.leave(a0, 0x22);
+            call.leave(a1, a1Value5);
+            call.leave(a2, 0x1b);
+            call.leave64(t0, attractGroup24);
+            call.leave(t1, 0x20);
+            call.leave64(t8, attractPoint19);
+        }
+        while (true)
+        {
+    node43:
+            {
+                const uint32_t v0Value16 = call.reg(a1) + call.reg(t1);
+                as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+                const uint32_t t1Value5 = call.reg(t1) + 1;
+                element<&AttractGroup::pathNextGroup>(v0Value16) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
+                const uint32_t v1Value8 = call.reg(v1) + 2;
+                v0Value17 = static_cast<int64_t>(wide(t1Value5)) < 36;
+                call.leave(v0, v0Value17);
+                call.leave(v1, v1Value8);
+                call.leave(t1, t1Value5);
+            }
+            if (wide(v0Value17) == 0)
+                break;
+            if (call.checkpoint(32, kNode43)) return;
+        }
+        {
+            const uint64_t attractGroup20 = call.reg64(s1);
+            // type: attractGroup20 AttractGroup
+            const uint32_t a0Value7 = static_cast<uint32_t>(attractGroup20) + 0xb0;
+            const uint32_t v1Value9 = static_cast<uint32_t>(attractGroup20) + 0x60;
+            call.leave(v1, v1Value9);
+            call.leave(a0, a0Value7);
+            call.leave(a1, 0x23);
+            call.leave(a2, 0x1a);
+            call.leave64(t0, attractGroup20);
+            call.leave(t1, 0x20);
+        }
+        while (true)
+        {
+    node44:
+            {
+                const uint32_t v0Value18 = call.reg(a0) + call.reg(t1);
+                as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+                const uint32_t t1Value6 = call.reg(t1) + 1;
+                element<&AttractGroup::pathNextGroup>(v0Value18) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
+                const uint32_t v1Value10 = call.reg(v1) + 2;
+                v0Value19 = static_cast<int64_t>(wide(t1Value6)) < 36;
+                call.leave(v0, v0Value19);
+                call.leave(v1, v1Value10);
+                call.leave(t1, t1Value6);
+            }
+            if (wide(v0Value19) == 0)
+                break;
+            if (call.checkpoint(32, kNode44)) return;
+        }
     }
 done:
     return finish();
@@ -3265,14 +3286,14 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     self = call.reg(s2);
     as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF21 = f[21];
     as<ElectrocutionPedsUpdateFrame>(call.sp())->savedF20 = f[20];
-    if (call.reg64(v0) == 0)
-        goto timer;
-    as<ElectrocutionPeds>(self)->state = 0;
-    sdata->s_restartShock = 0;
-    if (call.callGuest(8, kStartShocking, kRestarted)) return;
-restarted:
-    sdata->sparkLight_844 = 0;
-timer:
+    if (call.reg64(v0) != 0)
+    {
+        as<ElectrocutionPeds>(self)->state = 0;
+        sdata->s_restartShock = 0;
+        if (call.callGuest(8, kStartShocking, kRestarted)) return;
+    restarted:
+        sdata->sparkLight_844 = 0;
+    }
     call.leave(a0, as<ElectrocutionPeds>(self)->state);
     call.leave(v1, as<ElectrocutionPeds>(self)->timer);
     if (call.reg64(a0) == 0)
@@ -3522,55 +3543,57 @@ sparkRoll:
     f[1] = bozo::fdiv(ctx, f[1], f[21]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(a0, call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX));
-    if (!bozo::fcond(ctx))
-        goto jolt;
-    f[12] = call.read<uint32_t>(0x4f8db8); // 0.3f
-    f[13] = 0;
-    call.leave(a1, 0x3e);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kSparkMade)) return;
-sparkMade:
+    if (bozo::fcond(ctx))
     {
-        const uint32_t sparkLight_844 = sdata->sparkLight_844;
-        const uint32_t s_sparkLight = sdata->s_sparkLight;
-        const uint32_t sparkLight_8442 = sparkLight_844 + s_sparkLight;
-        sdata->sparkLight_844 = sparkLight_8442;
+        f[12] = call.read<uint32_t>(0x4f8db8); // 0.3f
+        f[13] = 0;
+        call.leave(a1, 0x3e);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kSparkMade)) return;
+    sparkMade:
+        {
+            const uint32_t sparkLight_844 = sdata->sparkLight_844;
+            const uint32_t s_sparkLight = sdata->s_sparkLight;
+            const uint32_t sparkLight_8442 = sparkLight_844 + s_sparkLight;
+            sdata->sparkLight_844 = sparkLight_8442;
+        }
     }
-jolt:
     call.leave(v1, element<&ElectrocutionPeds::chairShockTimes>(call.reg(s5)));
     call.leave(v0, as<ElectrocutionPeds>(self)->timer);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(s3, call.reg(s3) + 1);
-        goto nextChair;
     }
+    else
     {
-        const uint32_t v0Value7 = self + call.reg(s1);
-        const uint32_t peds = element<&ElectrocutionPeds::peds>(v0Value7);
-        const uint32_t s0Value2 = peds + 0x7c;
-        call.leave(v0, v0Value7);
-        call.leave(a0, s0Value2);
-        call.leave(a1, 1);
-        call.leave(s0, s0Value2);
+        {
+            const uint32_t v0Value7 = self + call.reg(s1);
+            const uint32_t peds = element<&ElectrocutionPeds::peds>(v0Value7);
+            const uint32_t s0Value2 = peds + 0x7c;
+            call.leave(v0, v0Value7);
+            call.leave(a0, s0Value2);
+            call.leave(a1, 1);
+            call.leave(s0, s0Value2);
+        }
+        if (call.callGuest(8, kAnimationStart, kJoltStarted)) return;
+    joltStarted:
+        call.move(a0, s0);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kAnimationLoop, kJoltOnce)) return;
+    joltOnce:
+        {
+            f[12] = 0x3f800000u;
+            f[13] = 0x3fc00000u;
+            const uint32_t s3Value = call.reg(s3) + 1;
+            call.leave(at, 0x3fc00000);
+            call.leave(s3, s3Value);
+        }
+        if (call.callGuest(8, kMathfRandf, kJoltSpeed)) return;
+    joltSpeed:
+        call.move(a0, s0);
+        f[12] = f[0];
+        if (call.callGuest(8, kAnimationSetSpeed, kNextChair)) return;
     }
-    if (call.callGuest(8, kAnimationStart, kJoltStarted)) return;
-joltStarted:
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kAnimationLoop, kJoltOnce)) return;
-joltOnce:
-    {
-        f[12] = 0x3f800000u;
-        f[13] = 0x3fc00000u;
-        const uint32_t s3Value = call.reg(s3) + 1;
-        call.leave(at, 0x3fc00000);
-        call.leave(s3, s3Value);
-    }
-    if (call.callGuest(8, kMathfRandf, kJoltSpeed)) return;
-joltSpeed:
-    call.move(a0, s0);
-    f[12] = f[0];
-    if (call.callGuest(8, kAnimationSetSpeed, kNextChair)) return;
 nextChair:
     call.leave(s5, call.reg(s5) + 4);
     call.leave(s7, call.reg(s7) + 4);
@@ -3640,14 +3663,14 @@ ended:
     f[12] = bozo::fsub(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[2]));
     sdata->s_plightIntensity_843 = f[12];
-    if (!bozo::fcond(ctx))
-        goto dimmer;
-    call.leave(a0, as<ElectrocutionPeds>(self)->light);
-    if (call.callGuest(8, kPlightDestroy, kLightDestroyed)) return;
-lightDestroyed:
-    call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
-    goto restore;
-dimmer:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(a0, as<ElectrocutionPeds>(self)->light);
+        if (call.callGuest(8, kPlightDestroy, kLightDestroyed)) return;
+    lightDestroyed:
+        call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
+        goto restore;
+    }
     call.leave(a0, as<ElectrocutionPeds>(self)->light);
     if (call.callGuest(8, kPlightSetRange, kDone)) return;
 done:

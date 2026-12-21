@@ -1481,18 +1481,19 @@ divide:
     if (call.reg64(v0) != 0)
     {
         f[0] = as<Vehicle>(call.reg(s2) - 0x300)->yawRate;
-        goto steerLeft;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte6);
-    if (call.reg64(v0) == 0)
+    else
     {
-        as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8 = 0;
-        goto straight;
+        call.leave(v0, as<Vehicle>(call.reg(s3) - 0x584)->padDriveByte6);
+        if (call.reg64(v0) == 0)
+        {
+            as<Vehicle>(call.reg(s0) - 0x10)->angularStepWord8 = 0;
+            goto straight;
+        }
+        f[1] = call.read<uint32_t>(0x4f7e60); // 0.45f
+        f[0] = as<Vehicle>(call.reg(s2) - 0x300)->yawRate;
+        goto turn;
     }
-    f[1] = call.read<uint32_t>(0x4f7e60); // 0.45f
-    f[0] = as<Vehicle>(call.reg(s2) - 0x300)->yawRate;
-    goto turn;
-steerLeft:
     f[1] = call.read<uint32_t>(0x4f7e64); // -0.45f
 turn:
     {
@@ -1548,59 +1549,59 @@ eased:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[0]));
     call.leave64(ra, as<FodderDriverUpdatePositionFrame>(call.sp())->savedRa);
-    if (bozo::fcond(ctx))
-        goto done;
+    if (!bozo::fcond(ctx))
     {
-        const uint32_t cs = as<FodderDriver>(fodderDriverSaved)->cs;
-        f[12] = bozo::fmul(ctx, f[12], f[20]);
-        const uint64_t a0Value4 = call.reg64(sp);
-        const uint32_t a1Value = cs + 0x30;
-        call.leave64(a0, a0Value4);
-        call.leave(a1, a1Value);
+        {
+            const uint32_t cs = as<FodderDriver>(fodderDriverSaved)->cs;
+            f[12] = bozo::fmul(ctx, f[12], f[20]);
+            const uint64_t a0Value4 = call.reg64(sp);
+            const uint32_t a1Value = cs + 0x30;
+            call.leave64(a0, a0Value4);
+            call.leave(a1, a1Value);
+        }
+        if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
+    scaled:
+        {
+            const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
+            const uint64_t a2Value = call.reg64(sp);
+            const uint32_t a0Value5 = cs2 + 0x10;
+            call.leave(a0, a0Value5);
+            call.leave(a1, a0Value5);
+            call.leave64(a2, a2Value);
+        }
+        if (call.callGuest(8, kMathfAddVector, kMoved)) return;
+    moved:
+        {
+            const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
+            const uint64_t s1Value = call.reg64(s1);
+            const uint32_t a1Value2 = cs3 + 0x10;
+            call.leave64(a0, s1Value);
+            call.leave(a1, a1Value2);
+        }
+        if (call.callGuest(8, kGetDistFromPrev, kMeasured)) return;
+    measured:
+        {
+            f[2] = as<FodderDriver>(fodderDriverSaved)->laneDirZ;
+            const uint32_t a0Value6 = call.reg(s0) + 0x1c0;
+            f[1] = as<FodderDriver>(fodderDriverSaved)->laneStartZ;
+            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            f[3] = as<Vehicle>(call.reg(s2) - 0x300)->bottomZ;
+            const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
+            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            const uint32_t a1Value3 = cs4 + 0x10;
+            f[1] = bozo::fsub(ctx, f[1], f[3]);
+            as<FVector>(cs4 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+            call.leave(v0, cs4);
+            call.leave(a0, a0Value6);
+            call.leave(a1, a1Value3);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
+    copied:
+        call.leave(a0, as<FodderDriver>(fodderDriverSaved)->cs);
+        if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+    reparented:
+        call.leave64(ra, as<FodderDriverUpdatePositionFrame>(call.sp())->savedRa);
     }
-    if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
-scaled:
-    {
-        const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
-        const uint64_t a2Value = call.reg64(sp);
-        const uint32_t a0Value5 = cs2 + 0x10;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a0Value5);
-        call.leave64(a2, a2Value);
-    }
-    if (call.callGuest(8, kMathfAddVector, kMoved)) return;
-moved:
-    {
-        const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
-        const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a1Value2 = cs3 + 0x10;
-        call.leave64(a0, s1Value);
-        call.leave(a1, a1Value2);
-    }
-    if (call.callGuest(8, kGetDistFromPrev, kMeasured)) return;
-measured:
-    {
-        f[2] = as<FodderDriver>(fodderDriverSaved)->laneDirZ;
-        const uint32_t a0Value6 = call.reg(s0) + 0x1c0;
-        f[1] = as<FodderDriver>(fodderDriverSaved)->laneStartZ;
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
-        f[3] = as<Vehicle>(call.reg(s2) - 0x300)->bottomZ;
-        const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        const uint32_t a1Value3 = cs4 + 0x10;
-        f[1] = bozo::fsub(ctx, f[1], f[3]);
-        as<FVector>(cs4 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-        call.leave(v0, cs4);
-        call.leave(a0, a0Value6);
-        call.leave(a1, a1Value3);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
-copied:
-    call.leave(a0, as<FodderDriver>(fodderDriverSaved)->cs);
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
-reparented:
-    call.leave64(ra, as<FodderDriverUpdatePositionFrame>(call.sp())->savedRa);
-done:
     call.leave64(s3, as<FodderDriverUpdatePositionFrame>(call.sp())->savedS3);
     call.leave64(s2, as<FodderDriverUpdatePositionFrame>(call.sp())->savedS2);
     call.leave64(s1, as<FodderDriverUpdatePositionFrame>(call.sp())->savedS1);
@@ -1711,14 +1712,14 @@ measured:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[21]));
     call.move(a0, sp);
-    if (!bozo::fcond(ctx))
-        goto onSegment;
-    call.move(a0, s1);
-    if (call.callGuest(8, kNextSegment, kNextSegmentTaken)) return;
-nextSegmentTaken:
-    call.leave64(ra, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedRa);
-    goto done;
-onSegment:
+    if (bozo::fcond(ctx))
+    {
+        call.move(a0, s1);
+        if (call.callGuest(8, kNextSegment, kNextSegmentTaken)) return;
+    nextSegmentTaken:
+        call.leave64(ra, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedRa);
+        goto done;
+    }
     call.leave(a1, fodderDriverSaved + 0x40);
     f[12] = f[21];
     if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
@@ -1773,16 +1774,17 @@ side:
     if (bozo::fcond(ctx))
     {
         as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
-        goto steered;
     }
-    // type: s2 Vehicle 0x584
-    f[0] = call.read<uint32_t>(0x4f7e70); // -0.075f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
-    call.move(a0, s1);
-    if (!bozo::fcond(ctx))
-        goto findClosest;
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte5 = call.reg(v0);
-steered:
+    else
+    {
+        // type: s2 Vehicle 0x584
+        f[0] = call.read<uint32_t>(0x4f7e70); // -0.075f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
+        call.move(a0, s1);
+        if (!bozo::fcond(ctx))
+            goto findClosest;
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte5 = call.reg(v0);
+    }
     call.move(a0, s1);
 findClosest:
     call.leave(a1, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, closestDist));
@@ -1791,195 +1793,197 @@ closest:
     call.move(s0, v0);
     // type: s0 Vehicle
     f[1] = as<FodderDriverUpdateSteeringFrame>(call.sp())->closestDist;
-    if (call.reg64(s0) == 0)
-        goto noCar;
-    call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
-    // type: a0 Vehicle
-    f[3] = call.read<uint32_t>(0x4f7e74); // 10000.0f
-    f[0] = as<Vehicle>(call.reg(a0))->speed;
-    f[2] = call.read<uint32_t>(0x4f7e78); // 2500.0f
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[0] = bozo::fmul(ctx, f[0], f[3]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
+    if (call.reg64(s0) != 0)
     {
-        call.leave(v1, as<FodderDriver>(fodderDriverSaved)->attachedPoint);
-        goto segmentEnd;
-    }
-    {
-        const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
-        const uint32_t cs5 = as<Vehicle>(call.reg(s0))->cs;
-        const uint32_t a0Value4 = cs4 + 0x30;
-        const uint32_t a1Value4 = cs5 + 0x30;
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value4);
-    }
-    if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
-facing:
-    // type: s0 Vehicle
-    // type: s2 Vehicle 0x584
-    call.leave(v0, as<FodderDriver>(fodderDriverSaved)->vehicle);
-    // type: v0 Vehicle
-    f[2] = f[0];
-    f[1] = 0;
-    f[0] = as<Vehicle>(call.reg(v0))->speed;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto setBrake;
-    f[0] = as<Vehicle>(call.reg(s0))->speed;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+        call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
+        // type: a0 Vehicle
+        f[3] = call.read<uint32_t>(0x4f7e74); // 10000.0f
+        f[0] = as<Vehicle>(call.reg(a0))->speed;
+        f[2] = call.read<uint32_t>(0x4f7e78); // 2500.0f
+        f[0] = bozo::fmul(ctx, f[0], f[0]);
+        f[0] = bozo::fmul(ctx, f[0], f[3]);
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<FodderDriver>(fodderDriverSaved)->attachedPoint);
+            goto segmentEnd;
+        }
+        {
+            const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
+            const uint32_t cs5 = as<Vehicle>(call.reg(s0))->cs;
+            const uint32_t a0Value4 = cs4 + 0x30;
+            const uint32_t a1Value4 = cs5 + 0x30;
+            call.leave(a0, a0Value4);
+            call.leave(a1, a1Value4);
+        }
+        if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
+    facing:
+        // type: s0 Vehicle
+        // type: s2 Vehicle 0x584
+        call.leave(v0, as<FodderDriver>(fodderDriverSaved)->vehicle);
+        // type: v0 Vehicle
+        f[2] = f[0];
+        f[1] = 0;
+        f[0] = as<Vehicle>(call.reg(v0))->speed;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        call.leave(v0, 1);
+        if (!bozo::fcond(ctx))
+            goto setBrake;
+        f[0] = as<Vehicle>(call.reg(s0))->speed;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+            goto restore;
+        }
+        f[0] = call.read<uint32_t>(0x4f7e7c); // -0.7f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
+            goto restore;
+        }
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte2 = call.reg(v0);
         goto restore;
     }
-    f[0] = call.read<uint32_t>(0x4f7e7c); // -0.7f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte4 = call.reg(v0);
-        goto restore;
-    }
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte2 = call.reg(v0);
-    goto restore;
-noCar:
     call.leave(v1, as<FodderDriver>(fodderDriverSaved)->attachedPoint);
 segmentEnd:
     call.leave(v0, as<FodderDriver>(fodderDriverSaved)->currentPoint);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
-        goto gasSide;
     }
+    else
     {
-        const uint32_t attractPoint = as<FodderDriver>(fodderDriverSaved)->nextPoint;
-        // type: attractPoint AttractPoint
-        const uint64_t linkCount = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint)->linkCount)));
-        v0Value2 = static_cast<int64_t>(linkCount) < 3;
-        call.leave(v0, v0Value2);
-        call.leave(v1, attractPoint);
-    }
-    if (wide(v0Value2) != 0)
-    {
-        call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
-        goto gasSide;
-    }
-    call.leave(s0, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, sideVector));
-    call.move(a0, s1);
-    call.move(a1, s0);
-    call.leave(a2, fodderDriverSaved + 0x60);
-    if (call.callGuest(8, kVectorCrossUp, kCrossed)) return;
-crossed:
-    call.move(a0, s0);
-    call.leave(a1, fodderDriverSaved + 0x50);
-    if (call.callGuest(8, kMathfDotProduct, kTurn)) return;
-turn:
-    call.leave(a1, as<FodderDriver>(fodderDriverSaved)->nextPoint);
-    f[20] = f[0];
-    call.move(a0, s1);
-    if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane)) return;
-halfLane:
-    {
-        f[2] = 0x40400000u;
-        const uint32_t vehicle3 = as<FodderDriver>(fodderDriverSaved)->vehicle;
-        // type: vehicle3 Vehicle
-        f[2] = bozo::fadd(ctx, f[20], f[2]);
-        f[1] = 0x41a00000u;
-        f[3] = as<Vehicle>(vehicle3)->speed;
-        const uint32_t attractPoint2 = as<FodderDriver>(fodderDriverSaved)->nextPoint;
-        // type: attractPoint2 AttractPoint
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
-        f[1] = bozo::fmul(ctx, f[3], f[1]);
-        linkCount2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint2)->linkCount)));
-        f[12] = bozo::fadd(ctx, f[0], f[1]);
-        call.leave(at, 0x41a00000);
-        call.leave(v0, attractPoint2);
-        call.leave(v1, 3);
-        call.leave(a0, vehicle3);
-        call.leave64(a1, linkCount2);
-    }
-    if (linkCount2 != 3ull)
-        goto fourLinks;
-    f[1] = f[20] & 0x7FFFFFFFu;
-    f[0] = call.read<uint32_t>(0x4f7e80); // 0.3f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        f[3] = f[22] & 0x7FFFFFFFu;
-        goto gas;
-    }
-    f[1] = bozo::fadd(ctx, f[21], f[12]);
-    f[0] = as<FodderDriver>(fodderDriverSaved)->laneLength;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        f[3] = f[22] & 0x7FFFFFFFu;
-        goto gas;
-    }
-    f[0] = as<Vehicle>(call.reg(a0))->topSpeed;
-    call.leave(at, 0x3f000000); // 0.5f
-    f[1] = 0x3f000000u;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-    call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
+        {
+            const uint32_t attractPoint = as<FodderDriver>(fodderDriverSaved)->nextPoint;
+            // type: attractPoint AttractPoint
+            const uint64_t linkCount = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint)->linkCount)));
+            v0Value2 = static_cast<int64_t>(linkCount) < 3;
+            call.leave(v0, v0Value2);
+            call.leave(v1, attractPoint);
+        }
+        if (wide(v0Value2) != 0)
+        {
+            call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
+            goto gasSide;
+        }
+        call.leave(s0, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, sideVector));
+        call.move(a0, s1);
+        call.move(a1, s0);
+        call.leave(a2, fodderDriverSaved + 0x60);
+        if (call.callGuest(8, kVectorCrossUp, kCrossed)) return;
+    crossed:
+        call.move(a0, s0);
+        call.leave(a1, fodderDriverSaved + 0x50);
+        if (call.callGuest(8, kMathfDotProduct, kTurn)) return;
+    turn:
+        call.leave(a1, as<FodderDriver>(fodderDriverSaved)->nextPoint);
+        f[20] = f[0];
+        call.move(a0, s1);
+        if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane)) return;
+    halfLane:
+        {
+            f[2] = 0x40400000u;
+            const uint32_t vehicle3 = as<FodderDriver>(fodderDriverSaved)->vehicle;
+            // type: vehicle3 Vehicle
+            f[2] = bozo::fadd(ctx, f[20], f[2]);
+            f[1] = 0x41a00000u;
+            f[3] = as<Vehicle>(vehicle3)->speed;
+            const uint32_t attractPoint2 = as<FodderDriver>(fodderDriverSaved)->nextPoint;
+            // type: attractPoint2 AttractPoint
+            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            f[1] = bozo::fmul(ctx, f[3], f[1]);
+            linkCount2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint2)->linkCount)));
+            f[12] = bozo::fadd(ctx, f[0], f[1]);
+            call.leave(at, 0x41a00000);
+            call.leave(v0, attractPoint2);
+            call.leave(v1, 3);
+            call.leave(a0, vehicle3);
+            call.leave64(a1, linkCount2);
+        }
+        if (linkCount2 == 3ull)
+        {
+            f[1] = f[20] & 0x7FFFFFFFu;
+            f[0] = call.read<uint32_t>(0x4f7e80); // 0.3f
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            if (!bozo::fcond(ctx))
+            {
+                f[3] = f[22] & 0x7FFFFFFFu;
+                goto gas;
+            }
+            f[1] = bozo::fadd(ctx, f[21], f[12]);
+            f[0] = as<FodderDriver>(fodderDriverSaved)->laneLength;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            if (!bozo::fcond(ctx))
+            {
+                f[3] = f[22] & 0x7FFFFFFFu;
+                goto gas;
+            }
+            f[0] = as<Vehicle>(call.reg(a0))->topSpeed;
+            call.leave(at, 0x3f000000); // 0.5f
+            f[1] = 0x3f000000u;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+            call.leave(v0, 1);
+            if (!bozo::fcond(ctx))
+                goto setBrake;
+            f[0] = 0;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+            call.leave(a1, 1);
+            if (!bozo::fcond(ctx))
+            {
+                call.leave(a1, 0);
+            }
+            call.move(a0, s1);
+            if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay)) return;
+        threeWay:
+            call.move(a0, s1);
+            if (call.reg64(v0) == 0)
+                goto brakeOn;
+            call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
+            if (call.callGuest(8, kReattach, kReattachedThree)) return;
+        reattachedThree:
+            call.leave(v0, 1);
+            goto setBrake;
+        }
+        call.leave(v0, 4);
+        if (call.reg64(a1) != 4ull)
+        {
+            f[3] = f[22] & 0x7FFFFFFFu;
+            goto gas;
+        }
+        f[1] = bozo::fadd(ctx, f[21], f[12]);
+        f[0] = as<FodderDriver>(fodderDriverSaved)->laneLength;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            f[3] = f[22] & 0x7FFFFFFFu;
+            goto gas;
+        }
+        // type: a0 Vehicle
+        f[0] = as<Vehicle>(call.reg(a0))->topSpeed;
+        call.leave(at, 0x3e800000); // 0.25f
+        f[1] = 0x3e800000u;
+        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+        call.leave(v0, 1);
+        if (!bozo::fcond(ctx))
+            goto setBrake;
+        call.move(a0, s1);
+        if (call.callGuest(8, kIsFourWayIntersectionClear, kFourWay)) return;
+    fourWay:
+        call.move(a0, s1);
+        if (call.reg64(v0) == 0)
+            goto brakeOn;
+        call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
+        if (call.callGuest(8, kReattach, kReattachedFour)) return;
+    reattachedFour:
+        call.leave(v0, 1);
         goto setBrake;
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    call.leave(a1, 1);
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a1, 0);
     }
-    call.move(a0, s1);
-    if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay)) return;
-threeWay:
-    call.move(a0, s1);
-    if (call.reg64(v0) == 0)
-        goto brakeOn;
-    call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
-    if (call.callGuest(8, kReattach, kReattachedThree)) return;
-reattachedThree:
-    call.leave(v0, 1);
-    goto setBrake;
-fourLinks:
-    call.leave(v0, 4);
-    if (call.reg64(a1) != 4ull)
-    {
-        f[3] = f[22] & 0x7FFFFFFFu;
-        goto gas;
-    }
-    f[1] = bozo::fadd(ctx, f[21], f[12]);
-    f[0] = as<FodderDriver>(fodderDriverSaved)->laneLength;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        f[3] = f[22] & 0x7FFFFFFFu;
-        goto gas;
-    }
-    // type: a0 Vehicle
-    f[0] = as<Vehicle>(call.reg(a0))->topSpeed;
-    call.leave(at, 0x3e800000); // 0.25f
-    f[1] = 0x3e800000u;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-    call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto setBrake;
-    call.move(a0, s1);
-    if (call.callGuest(8, kIsFourWayIntersectionClear, kFourWay)) return;
-fourWay:
-    call.move(a0, s1);
-    if (call.reg64(v0) == 0)
-        goto brakeOn;
-    call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
-    if (call.callGuest(8, kReattach, kReattachedFour)) return;
-reattachedFour:
-    call.leave(v0, 1);
-    goto setBrake;
 gasSide:
     f[3] = f[22] & 0x7FFFFFFFu;
 gas:

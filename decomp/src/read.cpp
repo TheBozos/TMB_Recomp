@@ -183,73 +183,76 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
         call.leave64(s7, a2Value);
         call.leave(fp, fpValue);
     }
-    if (wide(a3Value2) != 0)
-        goto finish;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
-    call.leave(s3, call.reg(s1) - call.reg(s0));
-    if (call.reg64(v0) != 0)
-        goto s0FitsD0;
-    call.move(a0, s4);
-    call.move(a1, s2);
-    call.move(a2, s1);
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy1)) return;
-afterMemcpy1:
-    call.leave(a1, call.reg(s2) + call.reg(s1));
-    call.move(a0, s7);
-    call.leave(a2, call.reg(s0) - call.reg(s1));
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy2)) return;
-afterMemcpy2:
+    if (wide(a3Value2) == 0)
     {
-        const uint32_t a0Value2 = call.reg(s7) + call.reg(s0);
-        const uint64_t s5Value = call.reg64(s5);
-        const uint32_t a0Value3 = a0Value2 - call.reg(s1);
-        const uint64_t s6Value = call.reg64(s6);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, s5Value);
-        call.leave64(a2, s6Value);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
+        call.leave(s3, call.reg(s1) - call.reg(s0));
+        if (call.reg64(v0) == 0)
+        {
+            call.move(a0, s4);
+            call.move(a1, s2);
+            call.move(a2, s1);
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy1)) return;
+        afterMemcpy1:
+            call.leave(a1, call.reg(s2) + call.reg(s1));
+            call.move(a0, s7);
+            call.leave(a2, call.reg(s0) - call.reg(s1));
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy2)) return;
+        afterMemcpy2:
+            {
+                const uint32_t a0Value2 = call.reg(s7) + call.reg(s0);
+                const uint64_t s5Value = call.reg64(s5);
+                const uint32_t a0Value3 = a0Value2 - call.reg(s1);
+                const uint64_t s6Value = call.reg64(s6);
+                call.leave(a0, a0Value3);
+                call.leave64(a1, s5Value);
+                call.leave64(a2, s6Value);
+            }
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy3)) return;
+        afterMemcpy3:
+            call.move(v0, fp);
+            goto finish;
+        }
+    s0FitsD0:
+        call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < static_cast<int64_t>(call.reg64(s3)));
+        call.move(a1, s2);
+        if (call.reg64(v0) == 0)
+        {
+            call.move(a0, s4);
+            call.move(a2, s0);
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy4)) return;
+        afterMemcpy4:
+            call.leave(a0, call.reg(s4) + call.reg(s0));
+            call.move(a1, s5);
+            call.move(a2, s3);
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy5)) return;
+        afterMemcpy5:
+            {
+                const uint32_t a1Value2 = call.reg(s5) + call.reg(s1);
+                const uint32_t a2Value2 = call.reg(s6) - call.reg(s3);
+                const uint32_t a1Value3 = a1Value2 - call.reg(s0);
+                const uint64_t s7Value = call.reg64(s7);
+                call.leave64(a0, s7Value);
+                call.leave(a1, a1Value3);
+                call.leave(a2, a2Value2);
+            }
+            if (call.callGuest(8, kMemcpy, kAfterMemcpy6)) return;
+        afterMemcpy6:
+            call.move(v0, fp);
+            goto finish;
+        }
+    allInD0:
+        call.move(a0, s4);
+        call.move(a2, s0);
+        if (call.callGuest(8, kMemcpy, kAfterMemcpy7)) return;
+    afterMemcpy7:
+        call.leave(a0, call.reg(s4) + call.reg(s0));
+        call.move(a1, s5);
+        call.move(a2, s6);
+        if (call.callGuest(8, kMemcpy, kAfterMemcpy8)) return;
+    afterMemcpy8:
+        call.move(v0, fp);
     }
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy3)) return;
-afterMemcpy3:
-    call.move(v0, fp);
-    goto finish;
-s0FitsD0:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < static_cast<int64_t>(call.reg64(s3)));
-    call.move(a1, s2);
-    if (call.reg64(v0) != 0)
-        goto allInD0;
-    call.move(a0, s4);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy4)) return;
-afterMemcpy4:
-    call.leave(a0, call.reg(s4) + call.reg(s0));
-    call.move(a1, s5);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy5)) return;
-afterMemcpy5:
-    {
-        const uint32_t a1Value2 = call.reg(s5) + call.reg(s1);
-        const uint32_t a2Value2 = call.reg(s6) - call.reg(s3);
-        const uint32_t a1Value3 = a1Value2 - call.reg(s0);
-        const uint64_t s7Value = call.reg64(s7);
-        call.leave64(a0, s7Value);
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value2);
-    }
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy6)) return;
-afterMemcpy6:
-    call.move(v0, fp);
-    goto finish;
-allInD0:
-    call.move(a0, s4);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy7)) return;
-afterMemcpy7:
-    call.leave(a0, call.reg(s4) + call.reg(s0));
-    call.move(a1, s5);
-    call.move(a2, s6);
-    if (call.callGuest(8, kMemcpy, kAfterMemcpy8)) return;
-afterMemcpy8:
-    call.move(v0, fp);
 finish:
     return finish();
 }

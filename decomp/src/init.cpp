@@ -797,41 +797,42 @@ afterNextBit2:
     if (call.callGuest(8, kNextBit, kAfterNextBit3)) return;
 afterNextBit3:
     fieldAt<&GameData::load_intra_quantizer_matrix>(call.reg(s0) + 0x2960) = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto defaultIntra;
-     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle1)) return;
-afterWaitIpuIdle1:
-    call.leave(a0, 0x50000000);
-    if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand1)) return;
-afterSendIpuCommand1:
-     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle2)) return;
-afterWaitIpuIdle2:
-    call.leave(a0, 1);
-    goto nonIntra;
-defaultIntra:
+    if (call.reg64(v0) != 0)
     {
+         if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle1)) return;
+    afterWaitIpuIdle1:
         call.leave(a0, 0x50000000);
-        call.leave(a1, sym::defIQM.address);
+        if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand1)) return;
+    afterSendIpuCommand1:
+         if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle2)) return;
+    afterWaitIpuIdle2:
+        call.leave(a0, 1);
     }
-    if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM1)) return;
-afterSetDefaultQM1:
-    call.leave(a0, 1);
-nonIntra:
+    else
+    {
+        {
+            call.leave(a0, 0x50000000);
+            call.leave(a1, sym::defIQM.address);
+        }
+        if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM1)) return;
+    afterSetDefaultQM1:
+        call.leave(a0, 1);
+    }
     call.leave(s0, 0x4e0000);
     if (call.callGuest(8, kNextBit, kAfterNextBit4)) return;
 afterNextBit4:
     fieldAt<&GameData::load_non_intra_quantizer_matrix>(call.reg(s0) + 0x2964) = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto defaultNonIntra;
-     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle3)) return;
-afterWaitIpuIdle3:
-    call.leave(a0, 0x58000000);
-    if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand2)) return;
-afterSendIpuCommand2:
-     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle4)) return;
-afterWaitIpuIdle4:
-     goto afterSetDefaultQM2;
-defaultNonIntra:
+    if (call.reg64(v0) != 0)
+    {
+         if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle3)) return;
+    afterWaitIpuIdle3:
+        call.leave(a0, 0x58000000);
+        if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand2)) return;
+    afterSendIpuCommand2:
+         if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle4)) return;
+    afterWaitIpuIdle4:
+         goto afterSetDefaultQM2;
+    }
     {
         call.leave(a0, 0x58000000);
         call.leave(a1, sym::defNIQM.address);

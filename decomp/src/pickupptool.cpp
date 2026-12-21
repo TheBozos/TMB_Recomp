@@ -90,68 +90,70 @@ afterRead:
         call.leave(a0, 0x4e0000);
         call.leave(a1, version);
     }
-    if (wide(version) == v0Value2)
-        goto readPoints;
+    if (wide(version) != v0Value2)
     {
-        const uint32_t a0Value2 = call.reg(a0) + 0x76e8;
-        const uint64_t a2Value = 0x8150000ull | 0x2000ull;
-        call.leave(a0, a0Value2);
-        call.leave64(a2, a2Value);
+        {
+            const uint32_t a0Value2 = call.reg(a0) + 0x76e8;
+            const uint64_t a2Value = 0x8150000ull | 0x2000ull;
+            call.leave(a0, a0Value2);
+            call.leave64(a2, a2Value);
+        }
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
+    afterReport:
+        call.leave64(ra, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
     }
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
-afterReport:
-    call.leave64(ra, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
-    goto badVersion;
-readPoints:
+    else
     {
-        count = as<PickupPointFile>(0x900000u)->count;
-        const uint64_t s0Value = 0x900000ull | 0x8ull;
-        call.leave64(s0, s0Value);
-        call.leave(s1, 0);
-        call.leave(s3, count);
+        {
+            count = as<PickupPointFile>(0x900000u)->count;
+            const uint64_t s0Value = 0x900000ull | 0x8ull;
+            call.leave64(s0, s0Value);
+            call.leave(s1, 0);
+            call.leave(s3, count);
+        }
+        if (static_cast<int64_t>(wide(count)) > 0)
+        {
+            call.leave(s2, call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point));
+            while (true)
+            {
+        nextPoint:
+                {
+                    const uint64_t v0Value3 = tmb::decomp::lifted::lwl(call, (call.reg(s0) + 3), call.reg64(v0));
+                    const uint64_t v0Value4 = tmb::decomp::lifted::lwr(call, call.reg(s0), v0Value3);
+                    tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupTypeSwlEnd)), v0Value4);
+                    tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupType)), v0Value4);
+                    const uint64_t s2Value = call.reg64(s2);
+                    const uint32_t s0Value2 = call.reg(s0) + 4;
+                    const uint64_t s4Value = call.reg64(s4);
+                    const uint64_t a3Value = tmb::decomp::lifted::ldl(call, (s0Value2 + 7), call.reg64(a3));
+                    const uint64_t a3Value2 = tmb::decomp::lifted::ldr(call, s0Value2, a3Value);
+                    const uint64_t v0Value5 = tmb::decomp::lifted::ldl(call, (s0Value2 + 0xf), v0Value4);
+                    const uint64_t v0Value6 = tmb::decomp::lifted::ldr(call, (s0Value2 + 8), v0Value5);
+                    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl0)), a3Value2);
+                    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point)), a3Value2);
+                    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl1)), v0Value6);
+                    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointHigh)), v0Value6);
+                    const uint32_t s1Value = call.reg(s1) + 1;
+                    const uint32_t s0Value3 = s0Value2 + 0x10;
+                    const uint32_t pickupType2 = as<PickupPToolReadPointsFromDiskFrame>(call.sp())->pickupType;
+                    call.leave64(v0, v0Value6);
+                    call.leave64(a0, s4Value);
+                    call.leave(a1, pickupType2);
+                    call.leave64(a2, s2Value);
+                    call.leave64(a3, a3Value2);
+                    call.leave(s0, s0Value3);
+                    call.leave(s1, s1Value);
+                }
+                if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
+            afterCreatePickup:
+                call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
+                if (call.reg64(v1) == 0)
+                    break;
+                if (call.checkpoint(32, kNextPoint)) return;
+            }
+        }
+        call.leave64(ra, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
     }
-    if (static_cast<int64_t>(wide(count)) <= 0)
-        goto done;
-    call.leave(s2, call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point));
-nextPoint:
-    {
-        const uint64_t v0Value3 = tmb::decomp::lifted::lwl(call, (call.reg(s0) + 3), call.reg64(v0));
-        const uint64_t v0Value4 = tmb::decomp::lifted::lwr(call, call.reg(s0), v0Value3);
-        tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupTypeSwlEnd)), v0Value4);
-        tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupType)), v0Value4);
-        const uint64_t s2Value = call.reg64(s2);
-        const uint32_t s0Value2 = call.reg(s0) + 4;
-        const uint64_t s4Value = call.reg64(s4);
-        const uint64_t a3Value = tmb::decomp::lifted::ldl(call, (s0Value2 + 7), call.reg64(a3));
-        const uint64_t a3Value2 = tmb::decomp::lifted::ldr(call, s0Value2, a3Value);
-        const uint64_t v0Value5 = tmb::decomp::lifted::ldl(call, (s0Value2 + 0xf), v0Value4);
-        const uint64_t v0Value6 = tmb::decomp::lifted::ldr(call, (s0Value2 + 8), v0Value5);
-        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl0)), a3Value2);
-        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point)), a3Value2);
-        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl1)), v0Value6);
-        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointHigh)), v0Value6);
-        const uint32_t s1Value = call.reg(s1) + 1;
-        const uint32_t s0Value3 = s0Value2 + 0x10;
-        const uint32_t pickupType2 = as<PickupPToolReadPointsFromDiskFrame>(call.sp())->pickupType;
-        call.leave64(v0, v0Value6);
-        call.leave64(a0, s4Value);
-        call.leave(a1, pickupType2);
-        call.leave64(a2, s2Value);
-        call.leave64(a3, a3Value2);
-        call.leave(s0, s0Value3);
-        call.leave(s1, s1Value);
-    }
-    if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
-afterCreatePickup:
-    call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
-    if (call.reg64(v1) != 0)
-    {
-        if (call.checkpoint(32, kNextPoint)) return;
-        goto nextPoint;
-    }
-done:
-    call.leave64(ra, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
-badVersion:
     call.leave64(s4, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS4);
     call.leave64(s3, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS3);
     call.leave64(s2, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS2);

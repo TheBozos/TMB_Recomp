@@ -910,22 +910,23 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
         call.leave(v0, sym::plightOut.address);
         call.leave(v1, 3);
     }
-clearOut:
-    // type: v0 GameData 0x295550
-    element<&GameData::plightOut>(call.reg(v0)) = 0;
-    call.leave(v1, call.reg(v1) - 0x1);
-    element<&GameData::plightOut>(call.reg(v0) + 0x10) = 0;
-    element<&GameData::plightOut>(call.reg(v0) + 0x20) = 0;
-    element<&GameData::plightOut>(call.reg(v0) + 0x30) = 0;
-    element<&GameData::plightOut>(call.reg(v0) + 0x70) = 0;
-    element<&GameData::plightOut>(call.reg(v0) + 0x80) = 0;
-    element<&GameData::plightOut>(call.reg(v0) + 0x90) = 0;
-    element<&GameData::plightOut>(call.reg(v0) + 0xa0) = 0;
-    call.leave(v0, call.reg(v0) + 4);
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    while (true)
     {
+clearOut:
+        // type: v0 GameData 0x295550
+        element<&GameData::plightOut>(call.reg(v0)) = 0;
+        call.leave(v1, call.reg(v1) - 0x1);
+        element<&GameData::plightOut>(call.reg(v0) + 0x10) = 0;
+        element<&GameData::plightOut>(call.reg(v0) + 0x20) = 0;
+        element<&GameData::plightOut>(call.reg(v0) + 0x30) = 0;
+        element<&GameData::plightOut>(call.reg(v0) + 0x70) = 0;
+        element<&GameData::plightOut>(call.reg(v0) + 0x80) = 0;
+        element<&GameData::plightOut>(call.reg(v0) + 0x90) = 0;
+        element<&GameData::plightOut>(call.reg(v0) + 0xa0) = 0;
+        call.leave(v0, call.reg(v0) + 4);
+        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+            break;
         if (call.checkpoint(32, kClearOut)) return;
-        goto clearOut;
     }
     {
         // plightOut+0x30;
@@ -1053,148 +1054,151 @@ afterInverseTransform1:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[6]));
     as<PlightInObjectFrame>(call.sp())->reachZ = f[0];
-    if (!bozo::fcond(ctx))
-        goto kept;
-    call.leave(s1, call.sp() + offsetof(PlightInObjectFrame, spotDirX));
-    call.leave(a0, as<PlightInObjectFrame>(call.sp())->matrix);
-    call.leave(a1, call.reg(s0) + 0x10);
-    call.move(a2, s1);
-    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2)) return;
-afterInverseTransform2:
-    f[20] = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x38));
+    if (bozo::fcond(ctx))
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(s2) + call.reg(s3));
-        // type: v0 GameData 0x295550
-        if (c)
-            goto spot;
-    }
-    {
-        v1Value2 = static_cast<int64_t>(call.reg64(s4)) < 3;
-        element<&GameData::plightOut>(call.reg(v0)) = f[20];
-        const uint32_t out10Cursor = as<PlightInObjectFrame>(call.sp())->out10Cursor;
-        // type: out10Cursor GameData 0x295560
-        element<&GameData::plightOut>(out10Cursor) = f[20];
-        const uint32_t out20Cursor = as<PlightInObjectFrame>(call.sp())->out20Cursor;
-        // type: out20Cursor GameData 0x295570
-        element<&GameData::plightOut>(out20Cursor) = f[20];
-        const uint32_t out30Cursor = as<PlightInObjectFrame>(call.sp())->out30Cursor;
-        // type: out30Cursor GameData 0x295580
-        element<&GameData::plightOut>(out30Cursor) = f[22];
-        call.leave(v0, out20Cursor);
-        call.leave(v1, v1Value2);
-        call.leave(a0, out30Cursor);
-    }
-    if (wide(v1Value2) != 0)
-    {
+        call.leave(s1, call.sp() + offsetof(PlightInObjectFrame, spotDirX));
+        call.leave(a0, as<PlightInObjectFrame>(call.sp())->matrix);
+        call.leave(a1, call.reg(s0) + 0x10);
+        call.move(a2, s1);
+        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2)) return;
+    afterInverseTransform2:
+        f[20] = 0;
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x38));
         {
-            f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
-            const uint32_t v0Value4 = call.reg(s4) << 4;
-            f[3] = call.read<uint32_t>(call.reg(s0) + 0x24);
-            const uint32_t v0Value5 = v0Value4 + call.reg(s3);
-            // type: v0Value5 GameData 0x295550
-            f[0] = call.read<uint32_t>(call.reg(s0) + 0x28);
-            f[1] = call.read<uint32_t>(call.reg(s0) + 0x2c);
-            element<&GameData::plightOut>(v0Value5 + 0x78) = f[0];
-            element<&GameData::plightOut>(v0Value5 + 0x70) = f[2];
-            element<&GameData::plightOut>(v0Value5 + 0x74) = f[3];
-            const uint32_t outA0Cursor = as<PlightInObjectFrame>(call.sp())->outA0Cursor;
-            // type: outA0Cursor GameData 0x2955f0
-            element<&GameData::plightOut>(outA0Cursor) = f[1];
-            call.leave(v0, outA0Cursor);
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, call.reg(s2) + call.reg(s3));
+            // type: v0 GameData 0x295550
+            if (!c)
+            {
+                {
+                    v1Value2 = static_cast<int64_t>(call.reg64(s4)) < 3;
+                    element<&GameData::plightOut>(call.reg(v0)) = f[20];
+                    const uint32_t out10Cursor = as<PlightInObjectFrame>(call.sp())->out10Cursor;
+                    // type: out10Cursor GameData 0x295560
+                    element<&GameData::plightOut>(out10Cursor) = f[20];
+                    const uint32_t out20Cursor = as<PlightInObjectFrame>(call.sp())->out20Cursor;
+                    // type: out20Cursor GameData 0x295570
+                    element<&GameData::plightOut>(out20Cursor) = f[20];
+                    const uint32_t out30Cursor = as<PlightInObjectFrame>(call.sp())->out30Cursor;
+                    // type: out30Cursor GameData 0x295580
+                    element<&GameData::plightOut>(out30Cursor) = f[22];
+                    call.leave(v0, out20Cursor);
+                    call.leave(v1, v1Value2);
+                    call.leave(a0, out30Cursor);
+                }
+                if (wide(v1Value2) != 0)
+                {
+                    {
+                        f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
+                        const uint32_t v0Value4 = call.reg(s4) << 4;
+                        f[3] = call.read<uint32_t>(call.reg(s0) + 0x24);
+                        const uint32_t v0Value5 = v0Value4 + call.reg(s3);
+                        // type: v0Value5 GameData 0x295550
+                        f[0] = call.read<uint32_t>(call.reg(s0) + 0x28);
+                        f[1] = call.read<uint32_t>(call.reg(s0) + 0x2c);
+                        element<&GameData::plightOut>(v0Value5 + 0x78) = f[0];
+                        element<&GameData::plightOut>(v0Value5 + 0x70) = f[2];
+                        element<&GameData::plightOut>(v0Value5 + 0x74) = f[3];
+                        const uint32_t outA0Cursor = as<PlightInObjectFrame>(call.sp())->outA0Cursor;
+                        // type: outA0Cursor GameData 0x2955f0
+                        element<&GameData::plightOut>(outA0Cursor) = f[1];
+                        call.leave(v0, outA0Cursor);
+                    }
+                }
+                else
+                {
+                    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2c);
+                    f[1] = call.read<uint32_t>(call.reg(s0) + 0x20);
+                    f[2] = call.read<uint32_t>(call.reg(s0) + 0x24);
+                    f[3] = call.read<uint32_t>(call.reg(s0) + 0x28);
+                    element<&GameData::plightOut>(call.reg(s3) + 0xac) = f[0];
+                    element<&GameData::plightOut>(call.reg(s3) + 0x7c) = f[1];
+                    element<&GameData::plightOut>(call.reg(s3) + 0x8c) = f[2];
+                    element<&GameData::plightOut>(call.reg(s3) + 0x9c) = f[3];
+                }
+                call.leave(v1, 1);
+                sdata->plightRender = 1u;
+                goto kept;
+            }
         }
-        goto directionalDone;
-    }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2c);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x20);
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0x24);
-    f[3] = call.read<uint32_t>(call.reg(s0) + 0x28);
-    element<&GameData::plightOut>(call.reg(s3) + 0xac) = f[0];
-    element<&GameData::plightOut>(call.reg(s3) + 0x7c) = f[1];
-    element<&GameData::plightOut>(call.reg(s3) + 0x8c) = f[2];
-    element<&GameData::plightOut>(call.reg(s3) + 0x9c) = f[3];
-directionalDone:
-    call.leave(v1, 1);
-    sdata->plightRender = 1u;
-    goto kept;
-spot:
-    call.move(a0, s1);
-    call.leave(a1, call.sp() + offsetof(PlightInObjectFrame, reachX));
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
-afterMathfDotProduct:
-    f[0] = bozo::fadd(ctx, f[0], f[21]);
-    f[1] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, 0x4d0000);
-    if (!bozo::fcond(ctx))
-        goto kept;
-    {
-        f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x10)->w);
-        f[4] = as<PlightInObjectFrame>(call.sp())->spotDirX;
-        const uint32_t v0Value6 = call.reg(v0) - 0x5d90;
-        f[0] = bozo::fsub(ctx, f[22], f[2]);
-        f[3] = as<PlightInObjectFrame>(call.sp())->spotDirY;
-        f[1] = as<PlightInObjectFrame>(call.sp())->spotDirZ;
-        f[2] = f[2] ^ 0x80000000;
-        const uint32_t v1Value3 = call.reg(s2) + v0Value6;
-        f[4] = bozo::fdiv(ctx, f[4], f[0]);
-        // plightOut+0x10;
-        f[3] = bozo::fdiv(ctx, f[3], f[0]);
-        const uint32_t a2Value2 = call.reg(s2) + call.reg(s3);
-        f[1] = bozo::fdiv(ctx, f[1], f[0]);
-        const uint32_t a1Value2 = call.reg(s2) + (sym::plightOut.address + 0x10);
-        f[2] = bozo::fdiv(ctx, f[2], f[0]);
-        // plightOut+0x30;
-        const uint32_t a0Value = call.reg(s2) + (sym::plightOut.address + 0x30);
-        // type: a0Value GameData 0x295580
-        // type: a1Value2 GameData 0x295560
-        // type: a2Value2 GameData 0x295550
-        // type: v1Value3 GameData 0x295570
-        element<&GameData::plightOut>(a2Value2) = f[4];
-        v0Value7 = static_cast<int64_t>(call.reg64(s4)) < 3;
-        element<&GameData::plightOut>(a1Value2) = f[3];
-        element<&GameData::plightOut>(v1Value3) = f[1];
-        element<&GameData::plightOut>(a0Value) = f[2];
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value3);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value2);
-    }
-    if (wide(v0Value7) != 0)
-    {
+        call.move(a0, s1);
+        call.leave(a1, call.sp() + offsetof(PlightInObjectFrame, reachX));
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
+    afterMathfDotProduct:
+        f[0] = bozo::fadd(ctx, f[0], f[21]);
+        f[1] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave(v0, 0x4d0000);
+        if (!bozo::fcond(ctx))
+            goto kept;
         {
-            f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
-            const uint32_t v0Value8 = call.reg(s4) << 4;
-            f[3] = call.read<uint32_t>(call.reg(s0) + 0x24);
-            f[0] = call.read<uint32_t>(call.reg(s0) + 0x28);
-            const uint32_t v0Value9 = v0Value8 + call.reg(s3);
-            // type: v0Value9 GameData 0x295550
-            f[1] = call.read<uint32_t>(call.reg(s0) + 0x2c);
-            // plightOut+0xa0;
-            const uint32_t v1Value4 = call.reg(s2) + (sym::plightOut.address + 0xa0);
-            // type: v1Value4 GameData 0x2955f0
-            element<&GameData::plightOut>(v0Value9 + 0x78) = f[0];
-            element<&GameData::plightOut>(v0Value9 + 0x70) = f[2];
-            element<&GameData::plightOut>(v0Value9 + 0x74) = f[3];
-            element<&GameData::plightOut>(v1Value4) = f[1];
-            call.leave(v0, v0Value9);
-            call.leave(v1, v1Value4);
-            call.leave(a0, (sym::plightOut.address + 0xa0));
+            f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x10)->w);
+            f[4] = as<PlightInObjectFrame>(call.sp())->spotDirX;
+            const uint32_t v0Value6 = call.reg(v0) - 0x5d90;
+            f[0] = bozo::fsub(ctx, f[22], f[2]);
+            f[3] = as<PlightInObjectFrame>(call.sp())->spotDirY;
+            f[1] = as<PlightInObjectFrame>(call.sp())->spotDirZ;
+            f[2] = f[2] ^ 0x80000000;
+            const uint32_t v1Value3 = call.reg(s2) + v0Value6;
+            f[4] = bozo::fdiv(ctx, f[4], f[0]);
+            // plightOut+0x10;
+            f[3] = bozo::fdiv(ctx, f[3], f[0]);
+            const uint32_t a2Value2 = call.reg(s2) + call.reg(s3);
+            f[1] = bozo::fdiv(ctx, f[1], f[0]);
+            const uint32_t a1Value2 = call.reg(s2) + (sym::plightOut.address + 0x10);
+            f[2] = bozo::fdiv(ctx, f[2], f[0]);
+            // plightOut+0x30;
+            const uint32_t a0Value = call.reg(s2) + (sym::plightOut.address + 0x30);
+            // type: a0Value GameData 0x295580
+            // type: a1Value2 GameData 0x295560
+            // type: a2Value2 GameData 0x295550
+            // type: v1Value3 GameData 0x295570
+            element<&GameData::plightOut>(a2Value2) = f[4];
+            v0Value7 = static_cast<int64_t>(call.reg64(s4)) < 3;
+            element<&GameData::plightOut>(a1Value2) = f[3];
+            element<&GameData::plightOut>(v1Value3) = f[1];
+            element<&GameData::plightOut>(a0Value) = f[2];
+            call.leave(v0, v0Value7);
+            call.leave(v1, v1Value3);
+            call.leave(a0, a0Value);
+            call.leave(a1, a1Value2);
+            call.leave(a2, a2Value2);
         }
-        goto spotDone;
+        if (wide(v0Value7) != 0)
+        {
+            {
+                f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
+                const uint32_t v0Value8 = call.reg(s4) << 4;
+                f[3] = call.read<uint32_t>(call.reg(s0) + 0x24);
+                f[0] = call.read<uint32_t>(call.reg(s0) + 0x28);
+                const uint32_t v0Value9 = v0Value8 + call.reg(s3);
+                // type: v0Value9 GameData 0x295550
+                f[1] = call.read<uint32_t>(call.reg(s0) + 0x2c);
+                // plightOut+0xa0;
+                const uint32_t v1Value4 = call.reg(s2) + (sym::plightOut.address + 0xa0);
+                // type: v1Value4 GameData 0x2955f0
+                element<&GameData::plightOut>(v0Value9 + 0x78) = f[0];
+                element<&GameData::plightOut>(v0Value9 + 0x70) = f[2];
+                element<&GameData::plightOut>(v0Value9 + 0x74) = f[3];
+                element<&GameData::plightOut>(v1Value4) = f[1];
+                call.leave(v0, v0Value9);
+                call.leave(v1, v1Value4);
+                call.leave(a0, (sym::plightOut.address + 0xa0));
+            }
+        }
+        else
+        {
+            f[0] = call.read<uint32_t>(call.reg(s0) + 0x2c);
+            f[1] = call.read<uint32_t>(call.reg(s0) + 0x20);
+            f[2] = call.read<uint32_t>(call.reg(s0) + 0x24);
+            f[3] = call.read<uint32_t>(call.reg(s0) + 0x28);
+            element<&GameData::plightOut>(call.reg(s3) + 0xac) = f[0];
+            element<&GameData::plightOut>(call.reg(s3) + 0x7c) = f[1];
+            element<&GameData::plightOut>(call.reg(s3) + 0x8c) = f[2];
+            element<&GameData::plightOut>(call.reg(s3) + 0x9c) = f[3];
+        }
+        sdata->plightRender = 1u;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2c);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x20);
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0x24);
-    f[3] = call.read<uint32_t>(call.reg(s0) + 0x28);
-    element<&GameData::plightOut>(call.reg(s3) + 0xac) = f[0];
-    element<&GameData::plightOut>(call.reg(s3) + 0x7c) = f[1];
-    element<&GameData::plightOut>(call.reg(s3) + 0x8c) = f[2];
-    element<&GameData::plightOut>(call.reg(s3) + 0x9c) = f[3];
-spotDone:
-    sdata->plightRender = 1u;
 kept:
     {
         const uint32_t out30Cursor2 = as<PlightInObjectFrame>(call.sp())->out30Cursor;
@@ -1347,34 +1351,35 @@ afterTodActive1:
             call.leave(a2, sym::paraTODLightG.address);
             call.leave(a3, a3Value);
         }
-        goto storeColours;
     }
+    else
     {
-        f[0] = 0x3c000000u;
+        {
+            f[0] = 0x3c000000u;
+            // paraLightB;
+            f[1] = element<&GameData::paraLightB>(sym::paraLightB.address + 0x8);
+            f[3] = call.read<uint32_t>(0x4d0000u - 0x5e70);
+            // paraLightR;
+            // paraLightR;
+            // paraLightG;
+            f[6] = element<&GameData::paraLightR>(sym::paraLightR.address + 0x8);
+            f[8] = element<&GameData::paraLightG>(sym::paraLightG.address + 0x8);
+            f[1] = bozo::fmul(ctx, f[1], f[0]);
+            f[2] = element<&GameData::paraLightR>(sym::paraLightR.address + 0x4);
+            f[3] = bozo::fmul(ctx, f[3], f[0]);
+            f[4] = element<&GameData::paraLightG>(sym::paraLightG.address + 0x4);
+            f[6] = bozo::fmul(ctx, f[6], f[0]);
+            f[5] = element<&GameData::paraLightB>(sym::paraLightB.address + 0x4);
+            f[2] = bozo::fmul(ctx, f[2], f[0]);
+            f[7] = call.read<uint32_t>(0x4d0000u - 0x5e60);
+            // paraLightG;
+            f[4] = bozo::fmul(ctx, f[4], f[0]);
+            f[9] = call.read<uint32_t>(0x4d0000u - 0x5e50);
+            call.leave(a2, sym::paraLightG.address);
+            call.leave(a3, sym::paraLightB.address);
+        }
         // paraLightB;
-        f[1] = element<&GameData::paraLightB>(sym::paraLightB.address + 0x8);
-        f[3] = call.read<uint32_t>(0x4d0000u - 0x5e70);
-        // paraLightR;
-        // paraLightR;
-        // paraLightG;
-        f[6] = element<&GameData::paraLightR>(sym::paraLightR.address + 0x8);
-        f[8] = element<&GameData::paraLightG>(sym::paraLightG.address + 0x8);
-        f[1] = bozo::fmul(ctx, f[1], f[0]);
-        f[2] = element<&GameData::paraLightR>(sym::paraLightR.address + 0x4);
-        f[3] = bozo::fmul(ctx, f[3], f[0]);
-        f[4] = element<&GameData::paraLightG>(sym::paraLightG.address + 0x4);
-        f[6] = bozo::fmul(ctx, f[6], f[0]);
-        f[5] = element<&GameData::paraLightB>(sym::paraLightB.address + 0x4);
-        f[2] = bozo::fmul(ctx, f[2], f[0]);
-        f[7] = call.read<uint32_t>(0x4d0000u - 0x5e60);
-        // paraLightG;
-        f[4] = bozo::fmul(ctx, f[4], f[0]);
-        f[9] = call.read<uint32_t>(0x4d0000u - 0x5e50);
-        call.leave(a2, sym::paraLightG.address);
-        call.leave(a3, sym::paraLightB.address);
     }
-    // paraLightB;
-storeColours:
     {
         f[8] = bozo::fmul(ctx, f[8], f[0]);
         f[7] = bozo::fmul(ctx, f[7], f[0]);
@@ -1626,10 +1631,12 @@ distanceLoop:
         call.write<uint32_t>(call.reg(t1) - 0x5dd0, call.reg(a1));
         call.leave(omniMask, 0 < call.reg64(v0));
         sdata->omniDirMask = call.reg(omniMask);
-        goto nextLight;
     }
-off:
-    call.write<uint32_t>(call.reg(a0), f[4]);
+    else
+    {
+    off:
+        call.write<uint32_t>(call.reg(a0), f[4]);
+    }
 nextLight:
     {
         const uint32_t a1Value = call.reg(a1) + 1;
@@ -1685,24 +1692,26 @@ compared:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {
         call.leave(light, call.reg(light) + 1);
-        goto nextCandidate;
     }
-    f[0] = call.read<uint32_t>(call.reg(distance));
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (!bozo::fcond(ctx))
+    else
     {
+        f[0] = call.read<uint32_t>(call.reg(distance));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(light, call.reg(light) + 1);
+            goto nextCandidate;
+        }
+        call.leave(v0, call.read<uint32_t>(call.reg(taken)));
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(light, call.reg(light) + 1);
+            goto nextCandidate;
+        }
+        element<&GameData::closestLights>(call.reg(slotEntry)) = call.reg(light);
+        f[20] = f[0];
         call.leave(light, call.reg(light) + 1);
-        goto nextCandidate;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(taken)));
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(light, call.reg(light) + 1);
-        goto nextCandidate;
-    }
-    element<&GameData::closestLights>(call.reg(slotEntry)) = call.reg(light);
-    f[20] = f[0];
-    call.leave(light, call.reg(light) + 1);
 nextCandidate:
     call.leave(taken, call.reg(taken) + 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(light)) < 30);

@@ -297,52 +297,56 @@ start:
     if (call.reg64(v0) == 0)
     {
         as<Clappers>(self)->stage = 0;
-        goto clearSlots;
     }
-    call.leave(v0, fieldAt<&AnimHandle::charInstance>(self + 0x4c));
-    if (call.reg64(v0) == 0)
+    else
     {
-        as<Clappers>(self)->stage = 0;
-        goto clearSlots;
-    }
-    f[12] = 0;
-    call.move(a0, s1);
-    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame)) return;
-afterAnimationSetToFrame:
-    call.move(a0, s1);
-    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
-afterAnimationResetSpeed:
-    call.move(a0, s1);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
-afterAnimationStart:
-    {
-        fieldAt<&Clappers::timer>(self + 0x6c) = 0x78u;
-        fieldAt<&Clappers::stage>(self + 0x58) = 1u;
+        call.leave(v0, fieldAt<&AnimHandle::charInstance>(self + 0x4c));
+        if (call.reg64(v0) == 0)
+        {
+            as<Clappers>(self)->stage = 0;
+            goto clearSlots;
+        }
+        f[12] = 0;
+        call.move(a0, s1);
+        if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame)) return;
+    afterAnimationSetToFrame:
+        call.move(a0, s1);
+        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+    afterAnimationResetSpeed:
+        call.move(a0, s1);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
+    afterAnimationStart:
+        {
+            fieldAt<&Clappers::timer>(self + 0x6c) = 0x78u;
+            fieldAt<&Clappers::stage>(self + 0x58) = 1u;
+        }
     }
 clearSlots:
     call.leave(v1, self + 0x2c);
     call.leave(a0, self + 0x30);
     call.leave(v0, 3);
-clearCamera:
-    element<&Clappers::cameraSlots>(call.reg(v1)) = 0;
-    call.leave(v0, call.reg(v0) - 0x1);
-    call.leave(v1, call.reg(v1) - 0x4);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    while (true)
     {
+clearCamera:
+        element<&Clappers::cameraSlots>(call.reg(v1)) = 0;
+        call.leave(v0, call.reg(v0) - 0x1);
+        call.leave(v1, call.reg(v1) - 0x4);
+        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+            break;
         if (call.checkpoint(32, kClearCamera)) return;
-        goto clearCamera;
     }
     call.leave(a0, call.reg(a0) + 0xc);
     call.leave(v0, 3);
-clearHit:
-    element<&Clappers::hitSlots>(call.reg(a0)) = 0;
-    call.leave(v0, call.reg(v0) - 0x1);
-    call.leave(a0, call.reg(a0) - 0x4);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    while (true)
     {
+clearHit:
+        element<&Clappers::hitSlots>(call.reg(a0)) = 0;
+        call.leave(v0, call.reg(v0) - 0x1);
+        call.leave(a0, call.reg(a0) - 0x4);
+        if (static_cast<int64_t>(call.reg64(v0)) < 0)
+            break;
         if (call.checkpoint(32, kClearHit)) return;
-        goto clearHit;
     }
     call.leave64(ra, as<ClappersInitFrame>(call.sp())->savedRa);
     call.leave64(s1, as<ClappersInitFrame>(call.sp())->savedS1);
@@ -452,68 +456,70 @@ afterTimerGetFieldsLastFrame1:
         fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = v1Value4;
         call.leave(v1, v1Value4);
     }
-    if (static_cast<int64_t>(wide(v1Value4)) > 0)
-        goto giveBack;
-    call.leave(s0, call.reg(s2) + 0x40);
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
-afterAnimationResetSpeed:
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
-afterAnimationStart1:
+    if (static_cast<int64_t>(wide(v1Value4)) <= 0)
     {
-        fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = 0x78u;
-        fieldAt<&Clappers::stage>(call.reg(s2) + 0x58) = 2u;
-        call.leave(v0, 0x78);
-        call.leave(v1, 2);
+        call.leave(s0, call.reg(s2) + 0x40);
+        call.move(a0, s0);
+        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+    afterAnimationResetSpeed:
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
+    afterAnimationStart1:
+        {
+            fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = 0x78u;
+            fieldAt<&Clappers::stage>(call.reg(s2) + 0x58) = 2u;
+            call.leave(v0, 0x78);
+            call.leave(v1, 2);
+        }
+        finish();
+        call.jumpGuest(kPlayClapperSound);
+        return;
     }
-    finish();
-    call.jumpGuest(kPlayClapperSound);
-    return;
-giveBack:
     call.leave(s0, call.reg(s2) + 0x20);
     call.leave(s1, 0);
     call.leave(s2, call.reg(s2) + 0x30);
+    while (true)
+    {
 nextCamera:
-    call.leave(v0, element<&Clappers::cameraSlots>(call.reg(s0)));
-    call.leave(a0, sdata->game);
-    if (call.reg64(v0) == 0)
-        goto cameraDone;
-    call.move(a1, s1);
-    if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
-afterReattachCamera:
-    element<&Clappers::cameraSlots>(call.reg(s0)) = 0;
-cameraDone:
-    {
-        const uint32_t s1Value = call.reg(s1) + 1;
-        v0Value2 = static_cast<int64_t>(wide(s1Value)) < 4;
-        const uint32_t s0Value = call.reg(s0) + 4;
-        call.leave(v0, v0Value2);
-        call.leave(s0, s0Value);
-        call.leave(s1, s1Value);
-    }
-    if (wide(v0Value2) != 0)
-    {
+        call.leave(v0, element<&Clappers::cameraSlots>(call.reg(s0)));
+        call.leave(a0, sdata->game);
+        if (call.reg64(v0) != 0)
+        {
+            call.move(a1, s1);
+            if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
+        afterReattachCamera:
+            element<&Clappers::cameraSlots>(call.reg(s0)) = 0;
+        }
+        {
+            const uint32_t s1Value = call.reg(s1) + 1;
+            v0Value2 = static_cast<int64_t>(wide(s1Value)) < 4;
+            const uint32_t s0Value = call.reg(s0) + 4;
+            call.leave(v0, v0Value2);
+            call.leave(s0, s0Value);
+            call.leave(s1, s1Value);
+        }
+        if (wide(v0Value2) == 0)
+            break;
         if (call.checkpoint(32, kNextCamera)) return;
-        goto nextCamera;
     }
     call.move(a0, s2);
     call.leave(s1, 3);
+    while (true)
+    {
 nextHit:
-    call.leave(v0, element<&Clappers::hitSlots>(call.reg(a0)));
-    call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(v0) != 0)
-    {
-        // type: v0 Vehicle
-        as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        element<&Clappers::hitSlots>(call.reg(a0)) = 0;
-    }
-    call.leave(a0, call.reg(a0) + 4);
-    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
-    {
+        call.leave(v0, element<&Clappers::hitSlots>(call.reg(a0)));
+        call.leave(s1, call.reg(s1) - 0x1);
+        if (call.reg64(v0) != 0)
+        {
+            // type: v0 Vehicle
+            as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
+            element<&Clappers::hitSlots>(call.reg(a0)) = 0;
+        }
+        call.leave(a0, call.reg(a0) + 4);
+        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+            break;
         if (call.checkpoint(32, kNextHit)) return;
-        goto nextHit;
     }
     call.leave64(ra, as<ClappersClapperCheckFrame>(call.sp())->savedRa);
     goto running;
@@ -600,20 +606,21 @@ afterAnimationIsRunning3:
         call.leave(a0, a0Value3);
         call.leave(s1, 3);
     }
+    while (true)
+    {
 releaseHit:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
-    call.leave(s1, call.reg(s1) - 0x1);
-    if (call.reg64(v0) != 0)
-    {
-        // type: v0 Vehicle
-        as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        call.write<uint32_t>(call.reg(a0), 0);
-    }
-    call.leave(a0, call.reg(a0) + 4);
-    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
-    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        call.leave(s1, call.reg(s1) - 0x1);
+        if (call.reg64(v0) != 0)
+        {
+            // type: v0 Vehicle
+            as<Vehicle>(call.reg(v0))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
+            call.write<uint32_t>(call.reg(a0), 0);
+        }
+        call.leave(a0, call.reg(a0) + 4);
+        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+            break;
         if (call.checkpoint(32, kReleaseHit)) return;
-        goto releaseHit;
     }
 done:
     call.leave64(ra, as<ClappersClapperCheckFrame>(call.sp())->savedRa);
@@ -743,13 +750,13 @@ afterFptodp1:
     if (call.callGuest(8, kDpcmp, kAfterDpcmp1)) return;
 afterDpcmp1:
     call.move(a1, s2);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
-        goto firstDy;
-    call.move(a0, s4);
-    if (call.callGuest(8, kDpsub, kAfterDpsub1)) return;
-afterDpsub1:
-    call.move(s2, v0);
-firstDy:
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    {
+        call.move(a0, s4);
+        if (call.callGuest(8, kDpsub, kAfterDpsub1)) return;
+    afterDpsub1:
+        call.move(s2, v0);
+    }
     f[12] = f[20];
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
@@ -761,15 +768,16 @@ afterDpcmp2:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         call.move(a0, s2);
-        goto firstSum;
     }
-    call.move(a1, s0);
-    call.move(a0, s4);
-    if (call.callGuest(8, kDpsub, kAfterDpsub2)) return;
-afterDpsub2:
-    call.move(s0, v0);
-    call.move(a0, s2);
-firstSum:
+    else
+    {
+        call.move(a1, s0);
+        call.move(a0, s4);
+        if (call.callGuest(8, kDpsub, kAfterDpsub2)) return;
+    afterDpsub2:
+        call.move(s0, v0);
+        call.move(a0, s2);
+    }
     call.move(a1, s0);
     if (call.callGuest(8, kDpadd, kAfterDpadd1)) return;
 afterDpadd1:
@@ -826,13 +834,13 @@ afterFptodp3:
     if (call.callGuest(8, kDpcmp, kAfterDpcmp4)) return;
 afterDpcmp4:
     call.move(a1, s2);
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
-        goto otherDy;
-    call.move(a0, s3);
-    if (call.callGuest(8, kDpsub, kAfterDpsub3)) return;
-afterDpsub3:
-    call.move(s2, v0);
-otherDy:
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    {
+        call.move(a0, s3);
+        if (call.callGuest(8, kDpsub, kAfterDpsub3)) return;
+    afterDpsub3:
+        call.move(s2, v0);
+    }
     f[12] = f[20];
     if (call.callGuest(8, kFptodp, kAfterFptodp4)) return;
 afterFptodp4:
@@ -844,15 +852,16 @@ afterDpcmp5:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         call.move(a0, s2);
-        goto otherSum;
     }
-    call.move(a1, s0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kDpsub, kAfterDpsub4)) return;
-afterDpsub4:
-    call.move(s0, v0);
-    call.move(a0, s2);
-otherSum:
+    else
+    {
+        call.move(a1, s0);
+        call.move(a0, s3);
+        if (call.callGuest(8, kDpsub, kAfterDpsub4)) return;
+    afterDpsub4:
+        call.move(s0, v0);
+        call.move(a0, s2);
+    }
     call.move(a1, s0);
     if (call.callGuest(8, kDpadd, kAfterDpadd2)) return;
 afterDpadd2:
@@ -1001,22 +1010,24 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
-        goto checkSlot;
     }
-    call.leave(a0, call.reg(s0) + 0x40);
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
-afterAnimationIsRunning:
-    if (call.reg64(v0) != 0)
+    else
     {
-        call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
-        goto checkSlot;
-    }
-    {
-        as<Clappers>(call.reg(s0))->stage = 5u;
-        as<Clappers>(call.reg(s0))->timer = 0x78u;
-        const uint32_t hitSlots = as<Clappers>(call.reg(s0))->hitSlots[0];
-        call.leave(v0, hitSlots);
-        call.leave(v1, 0x78);
+        call.leave(a0, call.reg(s0) + 0x40);
+        if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
+    afterAnimationIsRunning:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, as<Clappers>(call.reg(s0))->hitSlots[0]);
+            goto checkSlot;
+        }
+        {
+            as<Clappers>(call.reg(s0))->stage = 5u;
+            as<Clappers>(call.reg(s0))->timer = 0x78u;
+            const uint32_t hitSlots = as<Clappers>(call.reg(s0))->hitSlots[0];
+            call.leave(v0, hitSlots);
+            call.leave(v1, 0x78);
+        }
     }
 checkSlot:
     call.leave(a1, 0);
@@ -1084,34 +1095,37 @@ placed:
     if (call.reg64(a1) != 0)
     {
         call.leave(v0, as<Vehicle>(vehicle)->hasCamera);
-        goto camera;
     }
-    call.leave(a2, 0);
-    call.move(a0, s2);
-    call.move(a1, s2);
-freeSlot:
+    else
     {
-        v0Value3 = call.read<uint32_t>(call.reg(a0));
-        const uint32_t a2Value = call.reg(a2) + 1;
-        const uint32_t a0Value2 = call.reg(a0) + 4;
-        const uint32_t v1Value2 = static_cast<int64_t>(wide(a2Value)) < 4;
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value2);
-        call.leave(a2, a2Value);
+        call.leave(a2, 0);
+        call.move(a0, s2);
+        call.move(a1, s2);
+        while (true)
+        {
+    freeSlot:
+            {
+                v0Value3 = call.read<uint32_t>(call.reg(a0));
+                const uint32_t a2Value = call.reg(a2) + 1;
+                const uint32_t a0Value2 = call.reg(a0) + 4;
+                const uint32_t v1Value2 = static_cast<int64_t>(wide(a2Value)) < 4;
+                call.leave(v0, v0Value3);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value2);
+                call.leave(a2, a2Value);
+            }
+            if (wide(v0Value3) == 0)
+            {
+                if (call.checkpoint(32, kTakeSlot)) return;
+                goto takeSlot;
+            }
+            call.leave(a1, call.reg(a1) + 4);
+            if (call.reg64(v1) == 0)
+                break;
+            if (call.checkpoint(32, kFreeSlot)) return;
+        }
+        call.leave(v0, as<Vehicle>(vehicle)->hasCamera);
     }
-    if (wide(v0Value3) == 0)
-    {
-        if (call.checkpoint(32, kTakeSlot)) return;
-        goto takeSlot;
-    }
-    call.leave(a1, call.reg(a1) + 4);
-    if (call.reg64(v1) != 0)
-    {
-        if (call.checkpoint(32, kFreeSlot)) return;
-        goto freeSlot;
-    }
-    call.leave(v0, as<Vehicle>(vehicle)->hasCamera);
 camera:
     // type: s5 Clappers 0x20
     if (call.reg64(v0) == 0)
@@ -1137,15 +1151,15 @@ camera:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     element<&Clappers::cameraSlots>(call.reg(v0)) = vehicle;
-    if (!bozo::fcond(ctx))
-        goto otherPoint;
-    call.leave(a0, sdata->game);
-    call.move(a2, s0);
-    if (call.callGuest(8, kDetachCamera, kAfterDetachCamera1)) return;
-afterDetachCamera1:
-    call.move(s0, s2);
-    goto stun;
-otherPoint:
+    if (bozo::fcond(ctx))
+    {
+        call.leave(a0, sdata->game);
+        call.move(a2, s0);
+        if (call.callGuest(8, kDetachCamera, kAfterDetachCamera1)) return;
+    afterDetachCamera1:
+        call.move(s0, s2);
+        goto stun;
+    }
     call.leave(a0, sdata->game);
     call.move(a2, s6);
     if (call.callGuest(8, kDetachCamera, kAfterDetachCamera2)) return;

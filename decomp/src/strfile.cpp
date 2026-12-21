@@ -270,17 +270,19 @@ afterFileCdSearchFile:
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<Infile>(strFile)->fileSize);
-        goto found;
     }
+    else
     {
-        const uint64_t a1Value3 = call.reg64(sp);
-        call.leave(a0, 0x4f33d0u);
-        call.leave64(a1, a1Value3);
+        {
+            const uint64_t a1Value3 = call.reg64(sp);
+            call.leave(a0, 0x4f33d0u);
+            call.leave64(a1, a1Value3);
+        }
+        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+    afterPrintf:
+        call.leave(v0, 0);
+        goto finish;
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
-afterPrintf:
-    call.leave(v0, 0);
-    goto finish;
 found:
     call.leave(a1, call.sp() + offsetof(StrFileOpenFrame, modeTryCount));
     call.leave(a0, as<Infile>(strFile)->lsn);

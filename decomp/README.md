@@ -354,6 +354,20 @@ leaving a body that another path joins after (an `if` the write sits in, a brace
 past both, and the check caught them in `AddEpNode` and `uiFadeCSAlpha`. A name whose reads lie outside its block is
 declared at the routine's top with no initialiser (a goto or case may jump past it) and assigned where it was.
 
+`tools/tmb_decomp_rename.py` names the generic locals (`v0Value12`) from their use: the record a type fact gives
+one, the record it is read as (`as<Vehicle>(x)`), or the field it is stored to (`->idleTime = x`).
+
+`tools/tmb_decomp_structure.py` turns the lifted gotos into blocks. `if (c) goto L; S; L:` becomes
+`if (!c) { S }` (the comparison turned), also from inside a generated block (S moves into it, when none of the
+block's own names appear in S). `if (c) { ...; goto B; } S; B:` becomes `if (c) { ... } else { S }`. Only where S
+sits in the same block, holds no label or `case` (nothing jumps into it) and declares nothing. The label goes
+when no other goto or resume names it. A label whose one goto from below closes a run makes a loop: `L: S; if (c)
+goto L;` becomes `do { L: S } while (c);`, or `while (true) { L: S; if (!c) break; checkpoint }` with a checkpoint on
+the back edge. A resume's label (named only by `case kSite: goto site;`) may sit inside the new block: the jump from
+the resume switch lands at the same statement and runs the same path. The `if` must start a statement (not be the
+body of a `for` without braces): v65's first run missed that in `uiFlashButtonLegend`, and the check caught it. The rest of the gotos are mostly the resumes' (`case kSite: goto site;`,
+18.7k), which the verification model needs: a resume re-enters at the routine's top.
+
 | Pass | What | Verify |
 |---|---|---|
 | locals | 12,751 runs, 44,918 register writes as locals (16,780 constants folded) | v54 |
@@ -363,6 +377,11 @@ declared at the routine's top with no initialiser (a goto or case may jump past 
 | locals, deadregs again | 439 more runs (across the unaligned memory helpers), 43 dead writes | v58 |
 | saved, more than one write | 220 more saved registers (669 in all) | v59 |
 | forward | 9,589 reads after a write named (5,626 locals declared at the top) | v60 |
+| all of them again | reads 75.7k to 75.4k | v61 |
+| rename | 3,717 of 27,047 generic locals named from their use (`v0Value` to `idleTime`) | v62 |
+| saved, frame reloads | 370 more saved registers (1,039 in all) | v63 |
+| structure, `if` | 2,850 skipping gotos as `if` blocks, 1,530 labels gone | v64 |
+| structure, `else`, loops | 1,709 more `if`s, 1,664 `if`/`else`, 547 loops, 1,819 labels gone; non-resume gotos about 20.9k to 13.9k | v65 |
 
 ## Done
 

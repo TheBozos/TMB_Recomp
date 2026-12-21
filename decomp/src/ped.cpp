@@ -2059,96 +2059,97 @@ spin:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     call.move(a0, s4);
-    if (!bozo::fcond(ctx))
-        goto afterSpin;
-    f[20] = call.read<uint32_t>(0x4f8d00); // 0.85f
-    call.move(a1, a0);
-    f[12] = f[20];
-    if (call.callGuest(8, kMathfScaleVector, kSpinDamped)) return;
-spinDamped:
-    call.leave(a0, corpseSlotSaved + 0x60);
-    f[12] = f[20];
-    call.move(a1, a0);
-    if (call.callGuest(8, kMathfScaleVector, kAfterSpin)) return;
-afterSpin:
-    call.leave(a1, as<UpdateFrame>(call.sp())->pushPtr);
-    if (call.reg64(s6) == 0)
-        goto unresolved;
-    call.move(a0, s0);
-    if (call.callGuest(8, kDeltaTrans, kPushed)) return;
-pushed:
-    call.leave(a0, corpseSlotSaved + 0x50);
-    f[12] = call.read<uint32_t>(0x4f8d04); // 0.65f
-    call.move(a1, a0);
-    if (call.callGuest(8, kMathfScaleVector, kVelocityDamped)) return;
-velocityDamped:
-    call.leave(v0, corpseSlotSaved + 0xb0);
-    f[0] = as<CorpseSlot>(corpseSlotSaved)->velocityX;
-    f[2] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityY;
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[3] = call.read<uint32_t>(0x4f8d08); // 1.7f
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
-    if (!bozo::fcond(ctx))
-    {
-        f[2] = as<HierCsPool>(frameSaved)->m12;
-        goto righting;
-    }
-    {
-        const uint32_t restTicks = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks);
-        const uint32_t v0Value5 = restTicks + 1;
-        as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(v0Value5));
-        f[2] = as<HierCsPool>(frameSaved)->m12;
-        call.leave(v0, v0Value5);
-    }
-righting:
-    {
-        const uint32_t s1Value = call.sp() + offsetof(UpdateFrame, hitPushX);
-        f[3] = 0;
-        f[1] = f[2] & 0x7FFFFFFFu;
-        f[0] = 0x3f800000u;
-        call.leave(at, 0x3f800000);
-        call.leave(s1, s1Value);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
-    {
-        f[12] = bozo::fsub(ctx, f[0], f[1]);
-        f[0] = 0x43fa0000u;
-        const uint32_t a1Value4 = frameSaved + 0x30;
-        call.leave(at, 0x43fa0000);
-        call.leave(a1, a1Value4);
-    }
     if (bozo::fcond(ctx))
     {
-        call.leave(at, 0xc3fa0000); // -500.0f
-        f[0] = 0xc3fa0000u;
+        f[20] = call.read<uint32_t>(0x4f8d00); // 0.85f
+        call.move(a1, a0);
+        f[12] = f[20];
+        if (call.callGuest(8, kMathfScaleVector, kSpinDamped)) return;
+    spinDamped:
+        call.leave(a0, corpseSlotSaved + 0x60);
+        f[12] = f[20];
+        call.move(a1, a0);
+        if (call.callGuest(8, kMathfScaleVector, kAfterSpin)) return;
     }
-    f[12] = bozo::fmul(ctx, f[12], f[0]);
-    call.move(a0, s1);
-    if (call.callGuest(8, kMathfScaleVector, kRightingScaled)) return;
-rightingScaled:
-    call.move(a1, s1);
-    call.move(a0, s0);
-    if (call.callGuest(8, kApplyWorldForce, kRighted)) return;
-righted:
-    call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
-    goto copyBack;
-unresolved:
-    call.leave(v0, std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks));
+afterSpin:
+    call.leave(a1, as<UpdateFrame>(call.sp())->pushPtr);
+    if (call.reg64(s6) != 0)
     {
-        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-        call.leave(v0, call.reg(v0) - 0x1);
-        if (!c)
+        call.move(a0, s0);
+        if (call.callGuest(8, kDeltaTrans, kPushed)) return;
+    pushed:
+        call.leave(a0, corpseSlotSaved + 0x50);
+        f[12] = call.read<uint32_t>(0x4f8d04); // 0.65f
+        call.move(a1, a0);
+        if (call.callGuest(8, kMathfScaleVector, kVelocityDamped)) return;
+    velocityDamped:
+        call.leave(v0, corpseSlotSaved + 0xb0);
+        f[0] = as<CorpseSlot>(corpseSlotSaved)->velocityX;
+        f[2] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityY;
+        f[0] = bozo::fmul(ctx, f[0], f[0]);
+        f[1] = as<CorpseSlot>(call.reg(v0) - 0xb0)->velocityZ;
+        f[2] = bozo::fmul(ctx, f[2], f[2]);
+        f[3] = call.read<uint32_t>(0x4f8d08); // 1.7f
+        f[1] = bozo::fmul(ctx, f[1], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+        if (!bozo::fcond(ctx))
         {
-            as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
+            f[2] = as<HierCsPool>(frameSaved)->m12;
         }
+        else
+        {
+            const uint32_t restTicks = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks);
+            const uint32_t v0Value5 = restTicks + 1;
+            as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(v0Value5));
+            f[2] = as<HierCsPool>(frameSaved)->m12;
+            call.leave(v0, v0Value5);
+        }
+        {
+            const uint32_t s1Value = call.sp() + offsetof(UpdateFrame, hitPushX);
+            f[3] = 0;
+            f[1] = f[2] & 0x7FFFFFFFu;
+            f[0] = 0x3f800000u;
+            call.leave(at, 0x3f800000);
+            call.leave(s1, s1Value);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
+        {
+            f[12] = bozo::fsub(ctx, f[0], f[1]);
+            f[0] = 0x43fa0000u;
+            const uint32_t a1Value4 = frameSaved + 0x30;
+            call.leave(at, 0x43fa0000);
+            call.leave(a1, a1Value4);
+        }
+        if (bozo::fcond(ctx))
+        {
+            call.leave(at, 0xc3fa0000); // -500.0f
+            f[0] = 0xc3fa0000u;
+        }
+        f[12] = bozo::fmul(ctx, f[12], f[0]);
+        call.move(a0, s1);
+        if (call.callGuest(8, kMathfScaleVector, kRightingScaled)) return;
+    rightingScaled:
+        call.move(a1, s1);
+        call.move(a0, s0);
+        if (call.callGuest(8, kApplyWorldForce, kRighted)) return;
+    righted:
+        call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
     }
-    call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
-copyBack:
+    else
+    {
+        call.leave(v0, std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks));
+        {
+            const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+            call.leave(v0, call.reg(v0) - 0x1);
+            if (!c)
+            {
+                as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
+            }
+        }
+        call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
+    }
     call.move(a1, s5);
     if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
 positionCopied:
@@ -2185,50 +2186,52 @@ soundClock:
     if (wide(v0Value8) != 0)
     {
         call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
-        goto soundFollow;
     }
-    f[1] = as<HierCsPool>(frameSaved)->positionZ;
-    call.leave(at, 0x43000000); // 128.0f
-    f[0] = 0x43000000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
+    else
     {
+        f[1] = as<HierCsPool>(frameSaved)->positionZ;
+        call.leave(at, 0x43000000); // 128.0f
+        f[0] = 0x43000000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
+            goto soundFollow;
+        }
+        f[0] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, 0x1b0000);
+        if (bozo::fcond(ctx))
+        {
+            {
+                const uint64_t positionXY = as<HierCsPool>(frameSaved)->positionXY;
+                const uint64_t v0Value9 = call.reg64(v0) | 0x2ff0ull;
+                const uint32_t streamingSound = call.reg(a2) + static_cast<uint32_t>(v0Value9);
+                as<StreamingSound>(streamingSound)->positionXY = positionXY;
+                const uint64_t positionZW = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
+                as<StreamingSound>(streamingSound)->positionZW = positionZW;
+                call.leave(v0, streamingSound);
+                call.leave64(v1, positionZW);
+                call.leave(a0, streamingSound);
+                call.leave(a1, 3);
+            }
+            if (call.callGuest(8, kSetState, kSoundStarted)) return;
+        soundStarted:
+            call.leave(v0, 1);
+            as<CorpseSlot>(corpseSlotSaved)->screaming = 1u;
+            if (call.callGuest(8, kTimerGetFieldCount, kSoundStamped)) return;
+        soundStamped:
+            {
+                const uint32_t game2 = sdata->game;
+                const uint32_t v1Value2 = game2 + call.reg(s1);
+                // type: v1Value2 TheGame 0x1b0000
+                element<&TheGame::ambientSound>(v1Value2 + 0x2a50).lastCorpseScreamField = call.reg(v0);
+                call.leave(v1, v1Value2);
+                call.leave(a2, game2);
+            }
+        }
         call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
-        goto soundFollow;
     }
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, 0x1b0000);
-    if (!bozo::fcond(ctx))
-        goto soundOn;
-    {
-        const uint64_t positionXY = as<HierCsPool>(frameSaved)->positionXY;
-        const uint64_t v0Value9 = call.reg64(v0) | 0x2ff0ull;
-        const uint32_t streamingSound = call.reg(a2) + static_cast<uint32_t>(v0Value9);
-        as<StreamingSound>(streamingSound)->positionXY = positionXY;
-        const uint64_t positionZW = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
-        as<StreamingSound>(streamingSound)->positionZW = positionZW;
-        call.leave(v0, streamingSound);
-        call.leave64(v1, positionZW);
-        call.leave(a0, streamingSound);
-        call.leave(a1, 3);
-    }
-    if (call.callGuest(8, kSetState, kSoundStarted)) return;
-soundStarted:
-    call.leave(v0, 1);
-    as<CorpseSlot>(corpseSlotSaved)->screaming = 1u;
-    if (call.callGuest(8, kTimerGetFieldCount, kSoundStamped)) return;
-soundStamped:
-    {
-        const uint32_t game2 = sdata->game;
-        const uint32_t v1Value2 = game2 + call.reg(s1);
-        // type: v1Value2 TheGame 0x1b0000
-        element<&TheGame::ambientSound>(v1Value2 + 0x2a50).lastCorpseScreamField = call.reg(v0);
-        call.leave(v1, v1Value2);
-        call.leave(a2, game2);
-    }
-soundOn:
-    call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
 soundFollow:
     {
         const bool c = call.reg64(v0) == 0;
@@ -2412,19 +2415,19 @@ foundCar:
     f[20] = as<Vehicle>(call.reg(s1))->speed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.move(a1, s0);
-    if (!bozo::fcond(ctx))
-        goto copyPush;
+    if (bozo::fcond(ctx))
     {
-        f[12] = 0xbf800000u;
-        f[20] = f[20] & 0x7FFFFFFFu;
-        const uint64_t a0Value2 = call.reg64(sp);
-        call.leave(at, 0xbf800000u);
-        call.leave64(a0, a0Value2);
+        {
+            f[12] = 0xbf800000u;
+            f[20] = f[20] & 0x7FFFFFFFu;
+            const uint64_t a0Value2 = call.reg64(sp);
+            call.leave(at, 0xbf800000u);
+            call.leave64(a0, a0Value2);
+        }
+        if (call.callGuest(8, kMathfScaleVector, kPushReversed)) return;
+    pushReversed:
+         goto pushCopied;
     }
-    if (call.callGuest(8, kMathfScaleVector, kPushReversed)) return;
-pushReversed:
-     goto pushCopied;
-copyPush:
     call.move(a0, sp);
     if (call.callGuest(8, kMathfCopyVector, kPushCopied)) return;
 pushCopied:

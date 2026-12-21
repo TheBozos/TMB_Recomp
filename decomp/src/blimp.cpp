@@ -127,45 +127,46 @@ afterIsInteractiveAVehicle:
     }
     call.leave(v0, as<Blimp>(self)->dying);
     call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
-        goto done;
+    if (call.reg64(v0) == 0)
     {
-        const uint32_t cs = as<Blimp>(self)->cs;
-        f[21] = 0x41200000u;
-        f[20] = 0;
-        const uint32_t a1Value = cs + 0x20;
-        as<Blimp>(self)->dying = 1u;
-        const uint32_t a0Value = cs + 0x10;
-        f[12] = f[21];
-        f[13] = f[20];
-        call.leave(at, 0x41200000);
-        call.leave(v0, 1);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
-        call.leave(a2, 0x17);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
-        call.leave(t1, 0);
+        {
+            const uint32_t cs = as<Blimp>(self)->cs;
+            f[21] = 0x41200000u;
+            f[20] = 0;
+            const uint32_t a1Value = cs + 0x20;
+            as<Blimp>(self)->dying = 1u;
+            const uint32_t a0Value = cs + 0x10;
+            f[12] = f[21];
+            f[13] = f[20];
+            call.leave(at, 0x41200000);
+            call.leave(v0, 1);
+            call.leave(a0, a0Value);
+            call.leave(a1, a1Value);
+            call.leave(a2, 0x17);
+            call.leave(a3, 0);
+            call.leave(t0, 0);
+            call.leave(t1, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame1)) return;
+    afterFlame1:
+        {
+            const uint32_t cs2 = as<Blimp>(self)->cs;
+            f[12] = f[21];
+            f[13] = f[20];
+            const uint32_t a1Value2 = cs2 + 0x20;
+            const uint32_t a0Value2 = cs2 + 0x10;
+            call.leave(a0, a0Value2);
+            call.leave(a1, a1Value2);
+            call.leave(a2, 0x1f);
+            call.leave(a3, 0);
+            call.leave(t0, 0);
+            call.leave(t1, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame2)) return;
+    afterFlame2:
+        as<Blimp>(self)->flameFx = call.reg(v0);
+        call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
     }
-    if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame1)) return;
-afterFlame1:
-    {
-        const uint32_t cs2 = as<Blimp>(self)->cs;
-        f[12] = f[21];
-        f[13] = f[20];
-        const uint32_t a1Value2 = cs2 + 0x20;
-        const uint32_t a0Value2 = cs2 + 0x10;
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
-        call.leave(a2, 0x1f);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
-        call.leave(t1, 0);
-    }
-    if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame2)) return;
-afterFlame2:
-    as<Blimp>(self)->flameFx = call.reg(v0);
-    call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
 done:
     call.leave64(s0, as<BlimpTakeHitFrame>(call.sp())->savedS0);
     f[21] = as<BlimpTakeHitFrame>(call.sp())->savedF21;
@@ -305,19 +306,19 @@ afterMathfSetFVector6:
 afterMathfSetFVector7:
     call.leave(a0, as<Blimp>(blimpSaved)->cs);
     f[12] = f[24];
-    if (call.reg64(a0) != 0)
-        goto haveCs;
-     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
-afterCsCreate:
-    as<Blimp>(blimpSaved)->cs = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto noCs;
-    call.move(a0, v0);
-    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
-afterHierCsAddToCsList:
-    call.leave(a0, as<Blimp>(blimpSaved)->cs);
-    f[12] = f[24];
-haveCs:
+    if (call.reg64(a0) == 0)
+    {
+         if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
+    afterCsCreate:
+        as<Blimp>(blimpSaved)->cs = call.reg(v0);
+        if (call.reg64(v0) == 0)
+            goto noCs;
+        call.move(a0, v0);
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+    afterHierCsAddToCsList:
+        call.leave(a0, as<Blimp>(blimpSaved)->cs);
+        f[12] = f[24];
+    }
     f[14] = f[23];
     f[13] = f[22];
     call.leave(a0, call.reg(a0) + 0x10);
@@ -502,12 +503,13 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x34));
-        goto fly;
     }
-     if (call.callGuest(8, kUpdateDeath, kAfterUpdateDeath)) return;
-afterUpdateDeath:
-     goto reparent;
-fly:
+    else
+    {
+         if (call.callGuest(8, kUpdateDeath, kAfterUpdateDeath)) return;
+    afterUpdateDeath:
+         goto reparent;
+    }
     // type: v1 HierCsPool
     {
         f[3] = as<HierCsPool>(call.reg(v1))->positionY;
@@ -552,22 +554,23 @@ afterBoundFAngle2:
     if (!bozo::fcond(ctx))
     {
         call.write<uint32_t>(call.reg(s0) + 0x18, f[20]);
-        goto turnToHeading;
     }
-    f[13] = call.read<uint32_t>(0x4f73fc); // 0.003f
-    f[14] = call.read<uint32_t>(0x4f7400); // 0.01f
-    f[15] = call.read<uint32_t>(0x4f7404); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x18);
-    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
-afterSmoothEasyIn1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
-    call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
-    // type: a0 HierCsPool
-    f[1] = as<HierCsPool>(call.reg(a0))->yaw;
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(a0))->yaw = f[1];
-    goto boundAngle;
-turnToHeading:
+    else
+    {
+        f[13] = call.read<uint32_t>(0x4f73fc); // 0.003f
+        f[14] = call.read<uint32_t>(0x4f7400); // 0.01f
+        f[15] = call.read<uint32_t>(0x4f7404); // 0.001f
+        f[12] = call.read<uint32_t>(call.reg(s0) + 0x18);
+        if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
+    afterSmoothEasyIn1:
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+        call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+        // type: a0 HierCsPool
+        f[1] = as<HierCsPool>(call.reg(a0))->yaw;
+        f[1] = bozo::fsub(ctx, f[1], f[0]);
+        as<HierCsPool>(call.reg(a0))->yaw = f[1];
+        goto boundAngle;
+    }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
     f[13] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
     f[14] = call.read<uint32_t>(0x4f7408); // 0.01f
@@ -595,42 +598,43 @@ afterMathfRotMatrixRPH:
     f[1] = as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta;
     f[0] = call.read<uint32_t>(0x4f7410); // -0.523599f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-        goto slowDown;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[13] = 0x3f800000u;
-    f[14] = call.read<uint32_t>(0x4f7414); // 0.005f
-    f[15] = call.read<uint32_t>(0x4f7418); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
-    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
-afterSmoothEasyIn2:
-    call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
-    goto move;
-slowDown:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
-    if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
-afterFptodp:
-    {
-        const uint64_t a1Value2 = call.read<uint64_t>(0x4e0000u + 0x4c18);
-        const uint64_t v0Value3 = call.reg64(v0);
-        call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value3);
-        call.leave64(a1, a1Value2);
-    }
-    if (call.callGuest(8, kDpsub, kAfterDpsub)) return;
-afterDpsub:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
-afterDptofp:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[1] = 0x3f000000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x24, f[1]);
+        call.leave(at, 0x3f800000); // 1.0f
+        f[13] = 0x3f800000u;
+        f[14] = call.read<uint32_t>(0x4f7414); // 0.005f
+        f[15] = call.read<uint32_t>(0x4f7418); // 0.001f
+        f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
+        if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
+    afterSmoothEasyIn2:
+        call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
     }
-move:
+    else
+    {
+        f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
+        if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
+    afterFptodp:
+        {
+            const uint64_t a1Value2 = call.read<uint64_t>(0x4e0000u + 0x4c18);
+            const uint64_t v0Value3 = call.reg64(v0);
+            call.leave(at, 0x4e0000);
+            call.leave64(a0, v0Value3);
+            call.leave64(a1, a1Value2);
+        }
+        if (call.callGuest(8, kDpsub, kAfterDpsub)) return;
+    afterDpsub:
+        call.move(a0, v0);
+        if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
+    afterDptofp:
+        call.leave(at, 0x3f000000); // 0.5f
+        f[1] = 0x3f000000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
+        if (bozo::fcond(ctx))
+        {
+            call.write<uint32_t>(call.reg(s0) + 0x24, f[1]);
+        }
+    }
     {
         const uint32_t a0Value5 = call.read<uint32_t>(call.reg(s0) + 0x30);
         const uint32_t a1Value3 = call.reg(s0) + 0x20;
@@ -814,265 +818,270 @@ afterHdHatTest:
     f[1] = 0x42c80000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(a1, 0x17);
-    if (!bozo::fcond(ctx))
-        goto landed;
-    f[13] = call.read<uint32_t>(0x4f741c); // 0.1f
-    f[14] = call.read<uint32_t>(0x4f7420); // 0.03f
-    f[15] = call.read<uint32_t>(0x4f7424); // 0.001f
-    f[12] = as<Blimp>(blimpSaved)->speed;
-    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
-afterSmoothEasyIn:
-    call.leave(a0, as<Blimp>(blimpSaved)->cs);
-    as<Blimp>(blimpSaved)->speed = f[0];
-    f[1] = call.read<uint32_t>(0x4f7428); // 0.002f
-    // type: a0 HierCsPool
-    f[0] = as<HierCsPool>(call.reg(a0))->pitch;
-    f[2] = call.read<uint32_t>(0x4f742c); // 0.349066f
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    as<HierCsPool>(call.reg(a0))->pitch = f[0];
     if (bozo::fcond(ctx))
     {
-        as<HierCsPool>(call.reg(a0))->pitch = f[2];
+        f[13] = call.read<uint32_t>(0x4f741c); // 0.1f
+        f[14] = call.read<uint32_t>(0x4f7420); // 0.03f
+        f[15] = call.read<uint32_t>(0x4f7424); // 0.001f
+        f[12] = as<Blimp>(blimpSaved)->speed;
+        if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
+    afterSmoothEasyIn:
+        call.leave(a0, as<Blimp>(blimpSaved)->cs);
+        as<Blimp>(blimpSaved)->speed = f[0];
+        f[1] = call.read<uint32_t>(0x4f7428); // 0.002f
+        // type: a0 HierCsPool
+        f[0] = as<HierCsPool>(call.reg(a0))->pitch;
+        f[2] = call.read<uint32_t>(0x4f742c); // 0.349066f
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        as<HierCsPool>(call.reg(a0))->pitch = f[0];
+        if (bozo::fcond(ctx))
+        {
+            as<HierCsPool>(call.reg(a0))->pitch = f[2];
+        }
+        {
+            const uint32_t a1Value = call.reg(a0) + 0x60;
+            const uint32_t a0Value3 = call.reg(a0) + 0x20;
+            call.leave(a0, a0Value3);
+            call.leave(a1, a1Value);
+            call.leave(s0, sym::tmpVec_801.address);
+            call.leave(s1, 0x500000);
+        }
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
+    afterMathfRotMatrixRPH:
+        {
+            const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
+            const uint32_t a1Value2 = blimpSaved + 0x20;
+            const uint64_t s0Value = call.reg64(s0);
+            const uint32_t a0Value4 = cs2 + 0x20;
+            call.leave(a0, a0Value4);
+            call.leave(a1, a1Value2);
+            call.leave64(a2, s0Value);
+        }
+        if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
+    afterTransform1:
+        {
+            const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
+            const uint64_t s0Value2 = call.reg64(s0);
+            const uint32_t a0Value5 = cs3 + 0x10;
+            call.leave(a0, a0Value5);
+            call.leave(a1, a0Value5);
+            call.leave64(a2, s0Value2);
+        }
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+    afterMathfAddVector1:
+        {
+            const uint32_t cs4 = as<Blimp>(blimpSaved)->cs;
+            f[1] = 0x3f000000u;
+            // type: cs4 HierCsPool
+            f[0] = as<HierCsPool>(cs4)->positionZ;
+            f[0] = bozo::fsub(ctx, f[0], f[1]);
+            as<HierCsPool>(cs4)->positionZ = f[0];
+            call.leave(at, 0x3f000000);
+            call.leave(v0, cs4);
+            call.leave(a0, 0);
+            call.leave(a1, 8);
+        }
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
+    afterMathfRand:
+        call.leave(v1, sdata->game);
+        if (call.reg64(v0) == 0)
+        {
+             if (call.callGuest(8, kRand21d228, kAfterRand)) return;
+        afterRand:
+            {
+                const uint64_t v0Value2 = call.reg64(v0) & 0xffffull;
+                v0Value3 = static_cast<int64_t>(v0Value2) < 32767;
+                call.leave(v0, v0Value3);
+            }
+            if (wide(v0Value3) != 0)
+            {
+                call.leave(at, 0x42a00000); // 80.0f
+                f[0] = 0x42a00000u;
+                call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
+            }
+            else
+            {
+                f[0] = 0xc2a00000u;
+                call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
+            }
+            {
+                f[12] = 0xc3480000u;
+                f[13] = 0x43480000u;
+                const uint32_t s0Value3 = call.reg(s1) - 0x3e00;
+                call.leave(at, 0x43480000);
+                call.leave(s0, s0Value3);
+            }
+            if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
+        afterMathfRandf1:
+            {
+                f[12] = 0xc2200000u;
+                f[13] = 0x42480000u;
+                as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                call.leave(at, 0x42480000);
+            }
+            if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
+        afterMathfRandf2:
+            {
+                const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
+                const uint64_t s0Value4 = call.reg64(s0);
+                as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                const uint64_t s0Value5 = call.reg64(s0);
+                const uint32_t a0Value6 = cs5 + 0x20;
+                call.leave(a0, a0Value6);
+                call.leave64(a1, s0Value4);
+                call.leave64(a2, s0Value5);
+            }
+            if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
+        afterTransform2:
+            {
+                const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
+                const uint64_t s0Value6 = call.reg64(s0);
+                const uint64_t s0Value7 = call.reg64(s0);
+                const uint32_t a1Value3 = cs6 + 0x10;
+                call.leave64(a0, s0Value6);
+                call.leave(a1, a1Value3);
+                call.leave64(a2, s0Value7);
+            }
+            if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+        afterMathfAddVector2:
+            {
+                f[12] = 0x41000000u;
+                f[13] = 0x41700000u;
+                call.leave(at, 0x41700000);
+            }
+             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
+        afterMathfRandf3:
+            f[13] = 0;
+            f[12] = f[0];
+            call.move(a0, s0);
+            call.leave(a1, 0x17);
+            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
+        afterParticleCreateFx1:
+            {
+                const uint32_t game = sdata->game;
+                const uint64_t a0Value7 = 0x1b0000ull | 0x37b0ull;
+                const uint64_t s0Value8 = call.reg64(s0);
+                const uint32_t a0Value8 = game + static_cast<uint32_t>(a0Value7);
+                call.leave(v1, game);
+                call.leave(a0, a0Value8);
+                call.leave64(a1, s0Value8);
+            }
+            if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion)) return;
+        afterPlayBlimpExplosion:
+            call.leave(v1, sdata->game);
+        }
+        {
+            const uint32_t v0Value4 = call.reg(v1) + 0x1b0000u;
+            // type: v0Value4 TheGame 0x1b0000
+            aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value4 + 0x3dc0);
+            call.leave(v0, v0Value4);
+            call.leave(s1, 0);
+            call.leave(s3, aiCarCount);
+        }
+        if (static_cast<int64_t>(wide(aiCarCount)) > 0)
+        {
+            {
+                f[20] = 0x43160000u;
+                call.leave(at, 0x43160000);
+                call.leave(s4, 0x1b0000);
+            }
+            while (true)
+            {
+        nextCar:
+                {
+                    const uint32_t v0Value5 = call.reg(v1) + call.reg(s4);
+                    const uint32_t cs7 = as<Blimp>(blimpSaved)->cs;
+                    const uint32_t v1Value = call.reg(s1) << 2;
+                    const uint32_t v0Value6 = v0Value5 + v1Value;
+                    const uint32_t a0Value9 = cs7 + 0x10;
+                    // type: v0Value6 TheGame 0x1b0000
+                    const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value6 + 0x28c0);
+                    const uint32_t a1Value4 = aiVehicles + 0x1d0;
+                    call.leave(v0, v0Value6);
+                    call.leave(v1, v1Value);
+                    call.leave(a0, a0Value9);
+                    call.leave(a1, a1Value4);
+                    call.leave(s0, aiVehicles);
+                }
+                if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
+            afterMathfManhatDist2D1:
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+                if (!bozo::fcond(ctx))
+                {
+                    call.leave(s1, call.reg(s1) + 1);
+                }
+                else
+                {
+                    call.move(a0, s0);
+                    if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire1)) return;
+                afterSetCarOnFire1:
+                    call.leave(s1, call.reg(s1) + 1);
+                }
+                call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
+                call.leave(v1, sdata->game);
+                if (call.reg64(v0) == 0)
+                    break;
+                if (call.checkpoint(32, kNextCar)) return;
+            }
+        }
+        {
+            const uint32_t v0Value7 = call.reg(v1) + 0x1b0000u;
+            // type: v0Value7 TheGame 0x1b0000
+            playerCount = fieldAt<&TheGame::playerCount>(v0Value7 + 0x3db8);
+            call.leave(v0, v0Value7);
+            call.leave(s1, 0);
+            call.leave(s3, playerCount);
+        }
+        if (static_cast<int64_t>(wide(playerCount)) <= 0)
+            goto done;
+        {
+            f[20] = 0x43160000u;
+            call.leave(at, 0x43160000);
+            call.leave(s4, 0x1b0000);
+        }
+        while (true)
+        {
+    nextCar2:
+            {
+                const uint32_t v0Value8 = call.reg(v1) + call.reg(s4);
+                const uint32_t cs8 = as<Blimp>(blimpSaved)->cs;
+                const uint32_t v1Value2 = call.reg(s1) << 2;
+                const uint32_t v0Value9 = v0Value8 + v1Value2;
+                const uint32_t a0Value10 = cs8 + 0x10;
+                // type: v0Value9 TheGame 0x1b0000
+                const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value9 + 0x28b0);
+                const uint32_t a1Value5 = playerVehicles + 0x1d0;
+                call.leave(v0, v0Value9);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value10);
+                call.leave(a1, a1Value5);
+                call.leave(s0, playerVehicles);
+            }
+            if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
+        afterMathfManhatDist2D2:
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+            if (!bozo::fcond(ctx))
+            {
+                call.leave(s1, call.reg(s1) + 1);
+            }
+            else
+            {
+                call.move(a0, s0);
+                if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire2)) return;
+            afterSetCarOnFire2:
+                call.leave(s1, call.reg(s1) + 1);
+            }
+            call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
+            call.leave(v1, sdata->game);
+            if (call.reg64(v0) == 0)
+                break;
+            if (call.checkpoint(32, kNextCar2)) return;
+        }
+        call.leave64(ra, as<BlimpUpdateDeathFrame>(call.sp())->savedRa);
+        goto exit;
     }
-    {
-        const uint32_t a1Value = call.reg(a0) + 0x60;
-        const uint32_t a0Value3 = call.reg(a0) + 0x20;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value);
-        call.leave(s0, sym::tmpVec_801.address);
-        call.leave(s1, 0x500000);
-    }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
-afterMathfRotMatrixRPH:
-    {
-        const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
-        const uint32_t a1Value2 = blimpSaved + 0x20;
-        const uint64_t s0Value = call.reg64(s0);
-        const uint32_t a0Value4 = cs2 + 0x20;
-        call.leave(a0, a0Value4);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, s0Value);
-    }
-    if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
-afterTransform1:
-    {
-        const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t s0Value2 = call.reg64(s0);
-        const uint32_t a0Value5 = cs3 + 0x10;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a0Value5);
-        call.leave64(a2, s0Value2);
-    }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
-afterMathfAddVector1:
-    {
-        const uint32_t cs4 = as<Blimp>(blimpSaved)->cs;
-        f[1] = 0x3f000000u;
-        // type: cs4 HierCsPool
-        f[0] = as<HierCsPool>(cs4)->positionZ;
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
-        as<HierCsPool>(cs4)->positionZ = f[0];
-        call.leave(at, 0x3f000000);
-        call.leave(v0, cs4);
-        call.leave(a0, 0);
-        call.leave(a1, 8);
-    }
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
-afterMathfRand:
-    call.leave(v1, sdata->game);
-    if (call.reg64(v0) != 0)
-        goto burnCars;
-     if (call.callGuest(8, kRand21d228, kAfterRand)) return;
-afterRand:
-    {
-        const uint64_t v0Value2 = call.reg64(v0) & 0xffffull;
-        v0Value3 = static_cast<int64_t>(v0Value2) < 32767;
-        call.leave(v0, v0Value3);
-    }
-    if (wide(v0Value3) != 0)
-    {
-        call.leave(at, 0x42a00000); // 80.0f
-        f[0] = 0x42a00000u;
-        call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
-        goto explode;
-    }
-    f[0] = 0xc2a00000u;
-    call.write<uint32_t>(call.reg(s1) - 0x3e00, f[0]);
-explode:
-    {
-        f[12] = 0xc3480000u;
-        f[13] = 0x43480000u;
-        const uint32_t s0Value3 = call.reg(s1) - 0x3e00;
-        call.leave(at, 0x43480000);
-        call.leave(s0, s0Value3);
-    }
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
-afterMathfRandf1:
-    {
-        f[12] = 0xc2200000u;
-        f[13] = 0x42480000u;
-        as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(at, 0x42480000);
-    }
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
-afterMathfRandf2:
-    {
-        const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t s0Value4 = call.reg64(s0);
-        as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        const uint64_t s0Value5 = call.reg64(s0);
-        const uint32_t a0Value6 = cs5 + 0x20;
-        call.leave(a0, a0Value6);
-        call.leave64(a1, s0Value4);
-        call.leave64(a2, s0Value5);
-    }
-    if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
-afterTransform2:
-    {
-        const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t s0Value6 = call.reg64(s0);
-        const uint64_t s0Value7 = call.reg64(s0);
-        const uint32_t a1Value3 = cs6 + 0x10;
-        call.leave64(a0, s0Value6);
-        call.leave(a1, a1Value3);
-        call.leave64(a2, s0Value7);
-    }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
-afterMathfAddVector2:
-    {
-        f[12] = 0x41000000u;
-        f[13] = 0x41700000u;
-        call.leave(at, 0x41700000);
-    }
-     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
-afterMathfRandf3:
-    f[13] = 0;
-    f[12] = f[0];
-    call.move(a0, s0);
-    call.leave(a1, 0x17);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
-afterParticleCreateFx1:
-    {
-        const uint32_t game = sdata->game;
-        const uint64_t a0Value7 = 0x1b0000ull | 0x37b0ull;
-        const uint64_t s0Value8 = call.reg64(s0);
-        const uint32_t a0Value8 = game + static_cast<uint32_t>(a0Value7);
-        call.leave(v1, game);
-        call.leave(a0, a0Value8);
-        call.leave64(a1, s0Value8);
-    }
-    if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion)) return;
-afterPlayBlimpExplosion:
-    call.leave(v1, sdata->game);
-burnCars:
-    {
-        const uint32_t v0Value4 = call.reg(v1) + 0x1b0000u;
-        // type: v0Value4 TheGame 0x1b0000
-        aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value4 + 0x3dc0);
-        call.leave(v0, v0Value4);
-        call.leave(s1, 0);
-        call.leave(s3, aiCarCount);
-    }
-    if (static_cast<int64_t>(wide(aiCarCount)) <= 0)
-        goto burnCars2;
-    {
-        f[20] = 0x43160000u;
-        call.leave(at, 0x43160000);
-        call.leave(s4, 0x1b0000);
-    }
-nextCar:
-    {
-        const uint32_t v0Value5 = call.reg(v1) + call.reg(s4);
-        const uint32_t cs7 = as<Blimp>(blimpSaved)->cs;
-        const uint32_t v1Value = call.reg(s1) << 2;
-        const uint32_t v0Value6 = v0Value5 + v1Value;
-        const uint32_t a0Value9 = cs7 + 0x10;
-        // type: v0Value6 TheGame 0x1b0000
-        const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value6 + 0x28c0);
-        const uint32_t a1Value4 = aiVehicles + 0x1d0;
-        call.leave(v0, v0Value6);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value9);
-        call.leave(a1, a1Value4);
-        call.leave(s0, aiVehicles);
-    }
-    if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
-afterMathfManhatDist2D1:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(s1, call.reg(s1) + 1);
-        goto carDone;
-    }
-    call.move(a0, s0);
-    if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire1)) return;
-afterSetCarOnFire1:
-    call.leave(s1, call.reg(s1) + 1);
-carDone:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
-    call.leave(v1, sdata->game);
-    if (call.reg64(v0) != 0)
-    {
-        if (call.checkpoint(32, kNextCar)) return;
-        goto nextCar;
-    }
-burnCars2:
-    {
-        const uint32_t v0Value7 = call.reg(v1) + 0x1b0000u;
-        // type: v0Value7 TheGame 0x1b0000
-        playerCount = fieldAt<&TheGame::playerCount>(v0Value7 + 0x3db8);
-        call.leave(v0, v0Value7);
-        call.leave(s1, 0);
-        call.leave(s3, playerCount);
-    }
-    if (static_cast<int64_t>(wide(playerCount)) <= 0)
-        goto done;
-    {
-        f[20] = 0x43160000u;
-        call.leave(at, 0x43160000);
-        call.leave(s4, 0x1b0000);
-    }
-nextCar2:
-    {
-        const uint32_t v0Value8 = call.reg(v1) + call.reg(s4);
-        const uint32_t cs8 = as<Blimp>(blimpSaved)->cs;
-        const uint32_t v1Value2 = call.reg(s1) << 2;
-        const uint32_t v0Value9 = v0Value8 + v1Value2;
-        const uint32_t a0Value10 = cs8 + 0x10;
-        // type: v0Value9 TheGame 0x1b0000
-        const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value9 + 0x28b0);
-        const uint32_t a1Value5 = playerVehicles + 0x1d0;
-        call.leave(v0, v0Value9);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value10);
-        call.leave(a1, a1Value5);
-        call.leave(s0, playerVehicles);
-    }
-    if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
-afterMathfManhatDist2D2:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(s1, call.reg(s1) + 1);
-        goto car2Done;
-    }
-    call.move(a0, s0);
-    if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire2)) return;
-afterSetCarOnFire2:
-    call.leave(s1, call.reg(s1) + 1);
-car2Done:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
-    call.leave(v1, sdata->game);
-    if (call.reg64(v0) != 0)
-    {
-        if (call.checkpoint(32, kNextCar2)) return;
-        goto nextCar2;
-    }
-    call.leave64(ra, as<BlimpUpdateDeathFrame>(call.sp())->savedRa);
-    goto exit;
-landed:
     {
         f[20] = 0;
         const uint32_t cs9 = as<Blimp>(blimpSaved)->cs;

@@ -4496,19 +4496,20 @@ driverRead:
         goto stay;
     call.leave(v0, as<Vehicle>(call.reg(s0))->recentHit);
     call.move(a0, s0);
-    if (call.reg64(v0) != 0)
-        goto flee;
-    f[0] = as<AiRecord>(call.reg(a3))->targetYaw;
-    f[1] = call.read<uint32_t>(0x4f7230); // 0.785398f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-        goto flee;
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiPerformBeadOnHuntCs, kBeaded)) return;
-beaded:
-    call.leave(a1, as<Vehicle>(call.reg(s0))->ai);
-    goto restore;
+    if (call.reg64(v0) == 0)
+    {
+        f[0] = as<AiRecord>(call.reg(a3))->targetYaw;
+        f[1] = call.read<uint32_t>(0x4f7230); // 0.785398f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+            goto flee;
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiPerformBeadOnHuntCs, kBeaded)) return;
+    beaded:
+        call.leave(a1, as<Vehicle>(call.reg(s0))->ai);
+        goto restore;
+    }
 flee:
     call.leave(a1, 0);
     if (call.callGuest(8, kAiGetFleeSpot, kFled)) return;
@@ -4615,23 +4616,24 @@ TMB_ROUTINE(0x107500, "aiUpdatePickupGameMode__7Vehicle", calls, none)
             call.leave64(s0, s0Value);
         }
     }
-worth:
-    // type: a2 Driver
-    // type: a1 AiRecord
-    // type: v0 AiRecord 0x298
-    // type: v1 Vehicle 0x22c8
-    f[0] = as<Vehicle>(call.reg(v1) - 0x22c8)->weaponAmmo[1];
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = as<AiRecord>(call.reg(v0) - 0x298)->weaponWorth[1];
-    call.leave(v0, call.reg(v0) + 4);
-    call.leave(v1, call.reg(v1) + 4);
-    call.leave(a0, call.reg(a0) - 0x1);
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    f[4] = bozo::fadd(ctx, f[4], f[0]);
-    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    while (true)
     {
+worth:
+        // type: a2 Driver
+        // type: a1 AiRecord
+        // type: v0 AiRecord 0x298
+        // type: v1 Vehicle 0x22c8
+        f[0] = as<Vehicle>(call.reg(v1) - 0x22c8)->weaponAmmo[1];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = as<AiRecord>(call.reg(v0) - 0x298)->weaponWorth[1];
+        call.leave(v0, call.reg(v0) + 4);
+        call.leave(v1, call.reg(v1) + 4);
+        call.leave(a0, call.reg(a0) - 0x1);
+        f[0] = bozo::fmul(ctx, f[0], f[1]);
+        f[4] = bozo::fadd(ctx, f[4], f[0]);
+        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+            break;
         if (call.checkpoint(32, kWorth)) return;
-        goto worth;
     }
     call.leave(v1, as<Driver>(call.reg(a2))->drivingMode);
     call.leave(v0, 5);
@@ -5079,20 +5081,21 @@ widen:
     if (!bozo::fcond(ctx))
     {
         f[1] = bozo::fsub(ctx, f[2], f[4]);
-        goto widenFar;
     }
+    else
     {
-        f[0] = 0x3f400000u;
-        f[1] = 0x3e800000u;
-        f[0] = bozo::fmul(ctx, f[3], f[0]);
-        f[1] = bozo::fmul(ctx, f[3], f[1]);
-        f[0] = bozo::fmul(ctx, f[0], f[2]);
-        f[0] = bozo::fdiv(ctx, f[0], f[4]);
-        f[3] = bozo::fadd(ctx, f[1], f[0]);
-        call.leave(at, 0x3e800000);
+        {
+            f[0] = 0x3f400000u;
+            f[1] = 0x3e800000u;
+            f[0] = bozo::fmul(ctx, f[3], f[0]);
+            f[1] = bozo::fmul(ctx, f[3], f[1]);
+            f[0] = bozo::fmul(ctx, f[0], f[2]);
+            f[0] = bozo::fdiv(ctx, f[0], f[4]);
+            f[3] = bozo::fadd(ctx, f[1], f[0]);
+            call.leave(at, 0x3e800000);
+        }
+        goto reach;
     }
-    goto reach;
-widenFar:
     call.leave(at, 0x40400000); // 3.0f
     f[0] = 0x40400000u;
     f[0] = bozo::fmul(ctx, f[3], f[0]);
@@ -5205,17 +5208,18 @@ TMB_ROUTINE(0x103dd0, "aiCheckForPickup__7Vehicle", calls, none)
     if (wide(lookingForPickups) != 0)
     {
         call.leave(v1, 1);
-        goto looking;
     }
-    call.leave(v0, as<AiRecord>(call.reg(a2))->facedByTargetLatch);
-    if (call.reg64(v0) != 0)
+    else
     {
-        const uint32_t recentHit = as<Vehicle>(self)->recentHit;
-        const uint32_t v1Value = wide(recentHit) < 0x1ull;
-        call.leave(v0, recentHit);
-        call.leave(v1, v1Value);
+        call.leave(v0, as<AiRecord>(call.reg(a2))->facedByTargetLatch);
+        if (call.reg64(v0) != 0)
+        {
+            const uint32_t recentHit = as<Vehicle>(self)->recentHit;
+            const uint32_t v1Value = wide(recentHit) < 0x1ull;
+            call.leave(v0, recentHit);
+            call.leave(v1, v1Value);
+        }
     }
-looking:
     call.leave(s1, self + 0x1d0);
     if (call.reg64(v1) == 0)
         goto answer;
@@ -5283,82 +5287,83 @@ closest:
     if (call.callGuest(8, kAiNeedThisPickup, kNeeded)) return;
 needed:
     call.move(a2, s1);
-    if (call.reg64(v0) == 0)
-        goto notTaken;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t ai3 = as<Vehicle>(self)->ai;
-        const uint64_t a0Value6 = call.reg64(sp);
-        const uint32_t pickupTarget = as<AiRecord>(ai3)->pickupTarget;
-        const uint32_t a1Value4 = pickupTarget + 0x10;
-        call.leave(v0, ai3);
-        call.leave64(a0, a0Value6);
-        call.leave(a1, a1Value4);
-    }
-    if (call.callGuest(8, kMathfSubVector, kOffset)) return;
-offset:
-    call.move(a0, sp);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
-measured:
-    call.leave(v0, as<Vehicle>(self)->driver);
-    f[1] = as<Driver>(call.reg(v0))->distToTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    f[12] = as<VehicleAiCheckForPickupFrame>(call.sp())->pointX;
-    if (!bozo::fcond(ctx))
-        goto notTaken;
-    f[13] = as<VehicleAiCheckForPickupFrame>(call.sp())->pointY;
-    if (call.callGuest(8, kAtan2f, kAimed)) return;
-aimed:
-    {
-        const uint32_t hierCsPool = as<Vehicle>(self)->cs;
-        // type: hierCsPool HierCsPool
-        const uint32_t a0Value7 = call.sp() + offsetof(VehicleAiCheckForPickupFrame, angleOff);
-        f[1] = as<HierCsPool>(hierCsPool)->yaw;
-        f[1] = bozo::fsub(ctx, f[1], f[0]);
-        as<VehicleAiCheckForPickupFrame>(call.sp())->angleOff = f[1];
-        call.leave(v0, hierCsPool);
-        call.leave(a0, a0Value7);
-    }
-    if (call.callGuest(8, kBoundFAngle, kBounded)) return;
-bounded:
-    f[0] = as<VehicleAiCheckForPickupFrame>(call.sp())->angleOff;
-    f[1] = call.read<uint32_t>(0x4f7158); // 0.523599f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a2, as<Vehicle>(self)->ai);
+        {
+            const uint32_t ai3 = as<Vehicle>(self)->ai;
+            const uint64_t a0Value6 = call.reg64(sp);
+            const uint32_t pickupTarget = as<AiRecord>(ai3)->pickupTarget;
+            const uint32_t a1Value4 = pickupTarget + 0x10;
+            call.leave(v0, ai3);
+            call.leave64(a0, a0Value6);
+            call.leave(a1, a1Value4);
+        }
+        if (call.callGuest(8, kMathfSubVector, kOffset)) return;
+    offset:
+        call.move(a0, sp);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+    measured:
+        call.leave(v0, as<Vehicle>(self)->driver);
+        f[1] = as<Driver>(call.reg(v0))->distToTarget;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        f[12] = as<VehicleAiCheckForPickupFrame>(call.sp())->pointX;
+        if (!bozo::fcond(ctx))
+            goto notTaken;
+        f[13] = as<VehicleAiCheckForPickupFrame>(call.sp())->pointY;
+        if (call.callGuest(8, kAtan2f, kAimed)) return;
+    aimed:
+        {
+            const uint32_t hierCsPool = as<Vehicle>(self)->cs;
+            // type: hierCsPool HierCsPool
+            const uint32_t a0Value7 = call.sp() + offsetof(VehicleAiCheckForPickupFrame, angleOff);
+            f[1] = as<HierCsPool>(hierCsPool)->yaw;
+            f[1] = bozo::fsub(ctx, f[1], f[0]);
+            as<VehicleAiCheckForPickupFrame>(call.sp())->angleOff = f[1];
+            call.leave(v0, hierCsPool);
+            call.leave(a0, a0Value7);
+        }
+        if (call.callGuest(8, kBoundFAngle, kBounded)) return;
+    bounded:
+        f[0] = as<VehicleAiCheckForPickupFrame>(call.sp())->angleOff;
+        f[1] = call.read<uint32_t>(0x4f7158); // 0.523599f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a2, as<Vehicle>(self)->ai);
+            goto answer;
+        }
+        {
+            const uint32_t aiRecord = as<Vehicle>(self)->ai;
+            // type: aiRecord AiRecord
+            const uint32_t driver2 = as<Vehicle>(self)->driver;
+            // type: driver2 Driver
+            const uint32_t pickupTarget2 = as<AiRecord>(aiRecord)->pickupTarget;
+            const uint32_t attractorPoints = as<Driver>(driver2)->attractorPoints;
+            const uint32_t a1Value5 = pickupTarget2 + 0x10;
+            call.leave(v0, aiRecord);
+            call.leave(v1, driver2);
+            call.leave(a0, attractorPoints);
+            call.leave(a1, a1Value5);
+        }
+        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGrouped)) return;
+    grouped:
+        {
+            const uint32_t driver3 = as<Vehicle>(self)->driver;
+            // type: driver3 Driver
+            const uint32_t ai4 = as<Vehicle>(self)->ai;
+            const uint32_t currentGroup = as<Driver>(driver3)->currentGroup;
+            const uint64_t v0Value2 = call.reg64(v0) ^ wide(currentGroup);
+            const uint32_t s2Value = v0Value2 < 0x1ull;
+            call.leave64(v0, v0Value2);
+            call.leave(v1, currentGroup);
+            call.leave(a0, driver3);
+            call.leave(a2, ai4);
+            call.leave(s2, s2Value);
+        }
         goto answer;
     }
-    {
-        const uint32_t aiRecord = as<Vehicle>(self)->ai;
-        // type: aiRecord AiRecord
-        const uint32_t driver2 = as<Vehicle>(self)->driver;
-        // type: driver2 Driver
-        const uint32_t pickupTarget2 = as<AiRecord>(aiRecord)->pickupTarget;
-        const uint32_t attractorPoints = as<Driver>(driver2)->attractorPoints;
-        const uint32_t a1Value5 = pickupTarget2 + 0x10;
-        call.leave(v0, aiRecord);
-        call.leave(v1, driver2);
-        call.leave(a0, attractorPoints);
-        call.leave(a1, a1Value5);
-    }
-    if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGrouped)) return;
-grouped:
-    {
-        const uint32_t driver3 = as<Vehicle>(self)->driver;
-        // type: driver3 Driver
-        const uint32_t ai4 = as<Vehicle>(self)->ai;
-        const uint32_t currentGroup = as<Driver>(driver3)->currentGroup;
-        const uint64_t v0Value2 = call.reg64(v0) ^ wide(currentGroup);
-        const uint32_t s2Value = v0Value2 < 0x1ull;
-        call.leave64(v0, v0Value2);
-        call.leave(v1, currentGroup);
-        call.leave(a0, driver3);
-        call.leave(a2, ai4);
-        call.leave(s2, s2Value);
-    }
-    goto answer;
 notTaken:
     call.leave(a2, as<Vehicle>(self)->ai);
 answer:
@@ -5451,16 +5456,16 @@ kind20:
     // type: a1 AiRecord
     call.leave(v0, as<AiRecord>(call.reg(a1))->turningToShoot);
     call.leave(a0, 1);
-    if (call.reg64(v0) != 0)
-        goto armed;
-    call.move(a0, s0);
-    call.leave(a1, 0x78);
-    call.leave(a2, 1);
-    if (call.callGuest(8, kAiInitTurnAndShoot, kTurningA)) return;
-turningA:
-    call.leave(a1, as<Vehicle>(vehicleSaved)->ai);
-    call.leave(a0, 1);
-armed:
+    if (call.reg64(v0) == 0)
+    {
+        call.move(a0, s0);
+        call.leave(a1, 0x78);
+        call.leave(a2, 1);
+        if (call.callGuest(8, kAiInitTurnAndShoot, kTurningA)) return;
+    turningA:
+        call.leave(a1, as<Vehicle>(vehicleSaved)->ai);
+        call.leave(a0, 1);
+    }
     // type: a1 AiRecord
     {
         as<Vehicle>(vehicleSaved)->padButtonsByte3 = 1u;
@@ -5483,14 +5488,15 @@ armed:
     if (call.reg64(v0) != 0)
     {
         f[0] = as<AiRecord>(call.reg(a1))->targetYaw;
-        goto nearRule;
     }
-    f[0] = as<AiRecord>(call.reg(a1))->targetYawFromTarget;
-    f[1] = as<AiRecord>(call.reg(a1))->weaponYawLimit[1];
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-     goto farRule;
-nearRule:
+    else
+    {
+        f[0] = as<AiRecord>(call.reg(a1))->targetYawFromTarget;
+        f[1] = as<AiRecord>(call.reg(a1))->weaponYawLimit[1];
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+         goto farRule;
+    }
     // type: a1 AiRecord
     f[1] = as<AiRecord>(call.reg(a1))->weaponYawLimit[1];
     f[0] = f[0] & 0x7FFFFFFFu;
@@ -5699,155 +5705,157 @@ TMB_ROUTINE(0x1076c8, "aiSeekPointAndStop__7Vehicle", calls, none)
             call.leave64(s1, s1Value);
         }
     }
-    if (wide(v0Value) != 0)
-        goto approach;
-    call.leave(v1, as<Driver>(call.reg(a2))->drivingMode);
-    call.leave(v0, 2);
-    if (call.reg64(v1) != 2ull)
+    if (wide(v0Value) == 0)
     {
-        f[12] = as<Driver>(call.reg(a1))->distToTarget;
-        goto approachRead;
-    }
-    f[1] = as<Vehicle>(self)->speed;
-    f[0] = call.read<uint32_t>(0x4f7240); // 0.1f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        f[0] = as<Driver>(call.reg(a2))->legHeading;
-        goto turnStop;
-    }
-    {
-        const uint64_t driver4 = call.reg64(a2);
-        const uint32_t goalPoint = as<Driver>(static_cast<uint32_t>(driver4))->goalPoint;
-        call.leave64(a0, driver4);
-        call.leave(a1, goalPoint);
-    }
-    if (call.callGuest(8, kDriverGetNextPoint, kNextPoint)) return;
-nextPoint:
-    call.leave(a0, as<Vehicle>(self)->driver);
-    if (call.callGuest(8, kDriverCalcNextPointTurn, kNextTurn)) return;
-nextTurn:
-    call.leave(a0, as<Vehicle>(self)->driver);
-    if (call.callGuest(8, kDriverGetOffsetFromPoint, kNextOffset)) return;
-nextOffset:
-    {
+        call.leave(v1, as<Driver>(call.reg(a2))->drivingMode);
+        call.leave(v0, 2);
+        if (call.reg64(v1) != 2ull)
         {
-            const uint32_t driver2 = as<Vehicle>(self)->driver;
-            // type: driver2 Driver
-            const uint32_t aiRecord = as<Vehicle>(self)->ai;
-            // type: aiRecord AiRecord
-            const uint32_t targetVehicle = as<Driver>(driver2)->targetVehicle;
-            const uint64_t savedRa = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedRa;
-            const uint64_t savedS1 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS1;
-            const uint32_t a1Value = targetVehicle + 0x1d0;
-            const uint64_t savedS0 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS0;
-            f[20] = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedF20;
-            as<Driver>(driver2)->performing = 1u;
-            as<AiRecord>(aiRecord)->recentDamage = 0;
-            as<Driver>(driver2)->turnInitPending = 1u;
-            as<Driver>(driver2)->turning = 0;
-            as<Driver>(driver2)->movingBetweenPoints = 0;
-            as<AiRecord>(aiRecord)->snipeTime = 0;
-            const uint64_t s0Value = savedS0;
-            const uint64_t s1Value2 = savedS1;
-            self = static_cast<uint32_t>(s1Value2);
-            const uint64_t raValue = savedRa;
-            call.leave(v0, driver2);
-            call.leave(v1, aiRecord);
-            call.leave(a0, aiRecord);
-            call.leave(a1, a1Value);
-            call.leave(a2, 1);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, s1Value2);
-            call.leave64(ra, raValue);
+            f[12] = as<Driver>(call.reg(a1))->distToTarget;
+            goto approachRead;
         }
+        f[1] = as<Vehicle>(self)->speed;
+        f[0] = call.read<uint32_t>(0x4f7240); // 0.1f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            f[0] = as<Driver>(call.reg(a2))->legHeading;
+        }
+        else
+        {
+            {
+                const uint64_t driver4 = call.reg64(a2);
+                const uint32_t goalPoint = as<Driver>(static_cast<uint32_t>(driver4))->goalPoint;
+                call.leave64(a0, driver4);
+                call.leave(a1, goalPoint);
+            }
+            if (call.callGuest(8, kDriverGetNextPoint, kNextPoint)) return;
+        nextPoint:
+            call.leave(a0, as<Vehicle>(self)->driver);
+            if (call.callGuest(8, kDriverCalcNextPointTurn, kNextTurn)) return;
+        nextTurn:
+            call.leave(a0, as<Vehicle>(self)->driver);
+            if (call.callGuest(8, kDriverGetOffsetFromPoint, kNextOffset)) return;
+        nextOffset:
+            {
+                {
+                    const uint32_t driver2 = as<Vehicle>(self)->driver;
+                    // type: driver2 Driver
+                    const uint32_t aiRecord = as<Vehicle>(self)->ai;
+                    // type: aiRecord AiRecord
+                    const uint32_t targetVehicle = as<Driver>(driver2)->targetVehicle;
+                    const uint64_t savedRa = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedRa;
+                    const uint64_t savedS1 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS1;
+                    const uint32_t a1Value = targetVehicle + 0x1d0;
+                    const uint64_t savedS0 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS0;
+                    f[20] = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedF20;
+                    as<Driver>(driver2)->performing = 1u;
+                    as<AiRecord>(aiRecord)->recentDamage = 0;
+                    as<Driver>(driver2)->turnInitPending = 1u;
+                    as<Driver>(driver2)->turning = 0;
+                    as<Driver>(driver2)->movingBetweenPoints = 0;
+                    as<AiRecord>(aiRecord)->snipeTime = 0;
+                    const uint64_t s0Value = savedS0;
+                    const uint64_t s1Value2 = savedS1;
+                    self = static_cast<uint32_t>(s1Value2);
+                    const uint64_t raValue = savedRa;
+                    call.leave(v0, driver2);
+                    call.leave(v1, aiRecord);
+                    call.leave(a0, aiRecord);
+                    call.leave(a1, a1Value);
+                    call.leave(a2, 1);
+                    call.leave64(s0, s0Value);
+                    call.leave64(s1, s1Value2);
+                    call.leave64(ra, raValue);
+                }
+            }
+            call.leave(sp, call.sp() + 0x40);
+            call.jumpGuest(kMathfCopyVector);
+            return;
+        }
+        // type: s1 Vehicle
+        {
+            f[1] = call.read<uint32_t>(0x4f7244); // 1.5708f
+            const uint32_t aiRecord2 = as<Vehicle>(self)->ai;
+            // type: aiRecord2 AiRecord
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            const uint32_t a0Value2 = aiRecord2 + 0x40;
+            as<AiRecord>(aiRecord2)->seekStopHeading = f[0];
+            call.leave(v0, aiRecord2);
+            call.leave(a0, a0Value2);
+        }
+        if (call.callGuest(8, kBoundFAngle, kBounded)) return;
+    bounded:
+        {
+            const uint64_t s1Value3 = call.reg64(s1);
+            const uint64_t savedRa3 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedRa;
+            const uint64_t savedS13 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS1;
+            self = static_cast<uint32_t>(savedS13);
+            const uint64_t savedS03 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS0;
+            f[20] = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedF20;
+            call.leave64(a0, s1Value3);
+            call.leave64(s0, savedS03);
+            call.leave64(s1, savedS13);
+            call.leave64(ra, savedRa3);
+        }
+        call.leave(sp, call.sp() + 0x40);
+        call.jumpGuest(kAiPerformTStop);
+        return;
     }
-    call.leave(sp, call.sp() + 0x40);
-    call.jumpGuest(kMathfCopyVector);
-    return;
-turnStop:
-    // type: s1 Vehicle
-    {
-        f[1] = call.read<uint32_t>(0x4f7244); // 1.5708f
-        const uint32_t aiRecord2 = as<Vehicle>(self)->ai;
-        // type: aiRecord2 AiRecord
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        const uint32_t a0Value2 = aiRecord2 + 0x40;
-        as<AiRecord>(aiRecord2)->seekStopHeading = f[0];
-        call.leave(v0, aiRecord2);
-        call.leave(a0, a0Value2);
-    }
-    if (call.callGuest(8, kBoundFAngle, kBounded)) return;
-bounded:
-    {
-        const uint64_t s1Value3 = call.reg64(s1);
-        const uint64_t savedRa3 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedRa;
-        const uint64_t savedS13 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS1;
-        self = static_cast<uint32_t>(savedS13);
-        const uint64_t savedS03 = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedS0;
-        f[20] = as<VehicleAiSeekPointAndStopFrame>(call.sp())->savedF20;
-        call.leave64(a0, s1Value3);
-        call.leave64(s0, savedS03);
-        call.leave64(s1, savedS13);
-        call.leave64(ra, savedRa3);
-    }
-    call.leave(sp, call.sp() + 0x40);
-    call.jumpGuest(kAiPerformTStop);
-    return;
-approach:
     f[12] = as<Driver>(call.reg(a1))->distToTarget;
 approachRead:
     call.leave(at, 0x41200000); // 10.0f
     f[0] = 0x41200000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     as<Driver>(call.reg(a1))->desiredSpeed = 0;
-    if (!bozo::fcond(ctx))
-        goto far;
-    f[0] = as<Vehicle>(self)->speed;
-    f[20] = as<Driver>(call.reg(a2))->desiredSpeed;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
-    call.leave(s0, 1);
-    if (!bozo::fcond(ctx))
-        goto stopped;
-    call.move(a0, a2);
-    as<Driver>(call.reg(a2))->turnInitPending = call.reg(s0);
-    call.leave(a1, 0xffffffff);
-    as<Driver>(call.reg(a2))->movingBetweenPoints = 0;
-    if (call.callGuest(8, kDriverGetNextPoint, kNearPoint)) return;
-nearPoint:
-    call.leave(a0, as<Vehicle>(self)->driver);
-    if (call.callGuest(8, kDriverCalcNextPointTurn, kNearTurn)) return;
-nearTurn:
-    call.leave(a0, as<Vehicle>(self)->driver);
-    if (call.callGuest(8, kDriverGetOffsetFromPoint, kNearOffset)) return;
-nearOffset:
+    if (bozo::fcond(ctx))
     {
-        const uint32_t driver3 = as<Vehicle>(self)->driver;
-        const uint32_t ai = as<Vehicle>(self)->ai;
-        const uint32_t targetVehicle2 = as<Driver>(driver3)->targetVehicle;
-        as<Driver>(driver3)->performing = call.reg(s0);
-        as<AiRecord>(ai)->recentDamage = f[20];
-        const uint32_t a1Value2 = targetVehicle2 + 0x1d0;
-        call.leave(v0, driver3);
-        call.leave(v1, ai);
-        call.leave(a0, ai);
-        call.leave(a1, a1Value2);
+        f[0] = as<Vehicle>(self)->speed;
+        f[20] = as<Driver>(call.reg(a2))->desiredSpeed;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+        call.leave(s0, 1);
+        if (bozo::fcond(ctx))
+        {
+            call.move(a0, a2);
+            as<Driver>(call.reg(a2))->turnInitPending = call.reg(s0);
+            call.leave(a1, 0xffffffff);
+            as<Driver>(call.reg(a2))->movingBetweenPoints = 0;
+            if (call.callGuest(8, kDriverGetNextPoint, kNearPoint)) return;
+        nearPoint:
+            call.leave(a0, as<Vehicle>(self)->driver);
+            if (call.callGuest(8, kDriverCalcNextPointTurn, kNearTurn)) return;
+        nearTurn:
+            call.leave(a0, as<Vehicle>(self)->driver);
+            if (call.callGuest(8, kDriverGetOffsetFromPoint, kNearOffset)) return;
+        nearOffset:
+            {
+                const uint32_t driver3 = as<Vehicle>(self)->driver;
+                const uint32_t ai = as<Vehicle>(self)->ai;
+                const uint32_t targetVehicle2 = as<Driver>(driver3)->targetVehicle;
+                as<Driver>(driver3)->performing = call.reg(s0);
+                as<AiRecord>(ai)->recentDamage = f[20];
+                const uint32_t a1Value2 = targetVehicle2 + 0x1d0;
+                call.leave(v0, driver3);
+                call.leave(v1, ai);
+                call.leave(a0, ai);
+                call.leave(a1, a1Value2);
+            }
+            if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
+        targetCopied:
+            call.leave(a2, as<Vehicle>(self)->driver);
+        }
+        call.leave(v0, 1);
+        as<Vehicle>(self)->padDriveByte3 = 0;
+        as<Vehicle>(self)->padDriveByte4 = 1u;
+        as<Vehicle>(self)->padDriveByte = 0;
     }
-    if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
-targetCopied:
-    call.leave(a2, as<Vehicle>(self)->driver);
-stopped:
-    call.leave(v0, 1);
-    as<Vehicle>(self)->padDriveByte3 = 0;
-    as<Vehicle>(self)->padDriveByte4 = 1u;
-    as<Vehicle>(self)->padDriveByte = 0;
-    goto turn;
-far:
-    call.move(a0, s1);
-    if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked)) return;
-speedChecked:
-    call.leave(a2, as<Vehicle>(self)->driver);
-turn:
+    else
+    {
+        call.move(a0, s1);
+        if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked)) return;
+    speedChecked:
+        call.leave(a2, as<Vehicle>(self)->driver);
+    }
     {
         {
             const uint64_t driver5 = call.reg64(a2);
@@ -5939,140 +5947,145 @@ TMB_ROUTINE(0x1059b8, "aiLineUpShot__7Vehicle", calls, none)
     if (wide(drivingMode) != 3ull)
     {
         call.leave(a1, as<Vehicle>(static_cast<uint32_t>(vehicle))->ai);
-        goto otherMode;
     }
+    else
     {
-        ai = as<Vehicle>(call.reg(s0))->ai;
-        rearWeapon = as<AiRecord>(ai)->rearWeapon;
-        call.leave(v0, rearWeapon);
-        call.leave(v1, ai);
-    }
-    if (wide(rearWeapon) != 0)
-    {
-        f[0] = as<AiRecord>(ai)->targetYaw;
-        goto rearShot;
-    }
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAiSetAttackState, kNoTarget)) return;
-noTarget:
-    call.leave64(ra, as<VehicleAiLineUpShotFrame>(call.sp())->savedRa);
-    goto done;
-rearShot:
-    call.move(a0, sp);
-    f[1] = call.read<uint32_t>(0x4f71c8); // 3.14159f
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<VehicleAiLineUpShotFrame>(call.sp())->yawOff = f[0];
-    if (call.callGuest(8, kBoundFAngle, kFirstBounded)) return;
-firstBounded:
-    {
-        f[0] = as<VehicleAiLineUpShotFrame>(call.sp())->yawOff;
-        const uint64_t a0Value2 = call.reg64(sp) | 0x4ull;
-        const uint32_t ai2 = as<Vehicle>(call.reg(s0))->ai;
-        f[0] = f[0] & 0x7FFFFFFFu;
-        const uint32_t hierCsPool = as<Vehicle>(call.reg(s0))->cs;
-        // type: hierCsPool HierCsPool
-        as<VehicleAiLineUpShotFrame>(call.sp())->yawOff = f[0];
-        f[1] = as<HierCsPool>(hierCsPool)->pitch;
-        f[0] = as<AiRecord>(ai2)->targetPitch;
+        {
+            ai = as<Vehicle>(call.reg(s0))->ai;
+            rearWeapon = as<AiRecord>(ai)->rearWeapon;
+            call.leave(v0, rearWeapon);
+            call.leave(v1, ai);
+        }
+        if (wide(rearWeapon) != 0)
+        {
+            f[0] = as<AiRecord>(ai)->targetYaw;
+        }
+        else
+        {
+            call.move(a0, s0);
+            call.leave(a1, 1);
+            if (call.callGuest(8, kAiSetAttackState, kNoTarget)) return;
+        noTarget:
+            call.leave64(ra, as<VehicleAiLineUpShotFrame>(call.sp())->savedRa);
+            goto done;
+        }
+        call.move(a0, sp);
+        f[1] = call.read<uint32_t>(0x4f71c8); // 3.14159f
         f[0] = bozo::fadd(ctx, f[0], f[1]);
-        f[0] = f[0] ^ 0x80000000;
-        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<VehicleAiLineUpShotFrame>(call.sp())->yawOff = f[0];
+        if (call.callGuest(8, kBoundFAngle, kFirstBounded)) return;
+    firstBounded:
+        {
+            f[0] = as<VehicleAiLineUpShotFrame>(call.sp())->yawOff;
+            const uint64_t a0Value2 = call.reg64(sp) | 0x4ull;
+            const uint32_t ai2 = as<Vehicle>(call.reg(s0))->ai;
+            f[0] = f[0] & 0x7FFFFFFFu;
+            const uint32_t hierCsPool = as<Vehicle>(call.reg(s0))->cs;
+            // type: hierCsPool HierCsPool
+            as<VehicleAiLineUpShotFrame>(call.sp())->yawOff = f[0];
+            f[1] = as<HierCsPool>(hierCsPool)->pitch;
+            f[0] = as<AiRecord>(ai2)->targetPitch;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            f[0] = f[0] ^ 0x80000000;
+            f[0] = bozo::fsub(ctx, f[0], f[1]);
+            as<VehicleAiLineUpShotFrame>(call.sp())->pitchOff = f[0];
+            call.leave(v0, hierCsPool);
+            call.leave(v1, ai2);
+            call.leave64(a0, a0Value2);
+        }
+        if (call.callGuest(8, kBoundFAngle, kSecondBounded)) return;
+    secondBounded:
+        f[0] = as<VehicleAiLineUpShotFrame>(call.sp())->pitchOff;
+        call.move(a0, s0);
+        f[12] = as<VehicleAiLineUpShotFrame>(call.sp())->yawOff;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        f[13] = f[0];
         as<VehicleAiLineUpShotFrame>(call.sp())->pitchOff = f[0];
-        call.leave(v0, hierCsPool);
-        call.leave(v1, ai2);
-        call.leave64(a0, a0Value2);
+        if (call.callGuest(8, kAiCheckForGoodRearShot, kRearChecked)) return;
+    rearChecked:
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 1);
+            if (c)
+                goto gaveUp;
+        }
+        call.leave(v1, as<Vehicle>(call.reg(s0))->ai);
+        as<AiRecord>(call.reg(v1))->fireRearNow = call.reg(v0);
+        goto gaveUp;
     }
-    if (call.callGuest(8, kBoundFAngle, kSecondBounded)) return;
-secondBounded:
-    f[0] = as<VehicleAiLineUpShotFrame>(call.sp())->pitchOff;
-    call.move(a0, s0);
-    f[12] = as<VehicleAiLineUpShotFrame>(call.sp())->yawOff;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    f[13] = f[0];
-    as<VehicleAiLineUpShotFrame>(call.sp())->pitchOff = f[0];
-    if (call.callGuest(8, kAiCheckForGoodRearShot, kRearChecked)) return;
-rearChecked:
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 1);
-        if (c)
-            goto gaveUp;
-    }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->ai);
-    as<AiRecord>(call.reg(v1))->fireRearNow = call.reg(v0);
-    goto gaveUp;
-otherMode:
     call.leave(v0, as<AiRecord>(call.reg(a1))->targetSeenAhead);
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<AiRecord>(call.reg(a1))->turningToShoot);
-        goto armed;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiUsingNonLOSWeapon, kNonLOS)) return;
-nonLOS:
-    call.leave64(ra, as<VehicleAiLineUpShotFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
-        goto done;
+    else
     {
-        const uint32_t aiRecord = as<Vehicle>(call.reg(s0))->ai;
-        // type: aiRecord AiRecord
-        const uint32_t turningToShoot = as<AiRecord>(aiRecord)->turningToShoot;
-        call.leave(v0, turningToShoot);
-        call.leave(a1, aiRecord);
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiUsingNonLOSWeapon, kNonLOS)) return;
+    nonLOS:
+        call.leave64(ra, as<VehicleAiLineUpShotFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) == 0)
+            goto done;
+        {
+            const uint32_t aiRecord = as<Vehicle>(call.reg(s0))->ai;
+            // type: aiRecord AiRecord
+            const uint32_t turningToShoot = as<AiRecord>(aiRecord)->turningToShoot;
+            call.leave(v0, turningToShoot);
+            call.leave(a1, aiRecord);
+        }
     }
-armed:
     if (call.reg64(v0) != 0)
     {
         f[0] = as<AiRecord>(call.reg(a1))->targetYaw;
-        goto inSights;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiIsPlayerLookingAtAIEnoughForAIToShoot, kLooked)) return;
-looked:
-    if (call.reg64(v0) == 0)
+    else
     {
-        call.leave(v1, as<Vehicle>(call.reg(s0))->ai);
-        goto notLooked;
-    }
-    {
-        ai3 = as<Vehicle>(call.reg(s0))->ai;
-        turningToShoot2 = as<AiRecord>(ai3)->turningToShoot;
-        call.leave(v0, turningToShoot2);
-        call.leave(a1, ai3);
-    }
-    if (wide(turningToShoot2) != 0)
-    {
-        f[0] = as<AiRecord>(ai3)->targetYaw;
-        goto inSights;
-    }
-    {
-        const uint32_t driver2 = as<Vehicle>(call.reg(s0))->driver;
-        drivingMode2 = as<Driver>(driver2)->drivingMode;
-        call.leave(v0, driver2);
-        call.leave(v1, drivingMode2);
-    }
-    {
-        const bool c = wide(drivingMode2) == 5ull;
         call.move(a0, s0);
-        if (!c)
+        if (call.callGuest(8, kAiIsPlayerLookingAtAIEnoughForAIToShoot, kLooked)) return;
+    looked:
+        if (call.reg64(v0) == 0)
         {
-            call.leave(v0, as<AiRecord>(call.reg(a1))->firedSinceNear);
-            if (call.reg64(v0) != 0)
-            {
-                f[0] = as<AiRecord>(call.reg(a1))->targetYaw;
-                goto inSights;
-            }
-            call.move(a0, s0);
+            call.leave(v1, as<Vehicle>(call.reg(s0))->ai);
+            goto notLooked;
         }
+        {
+            ai3 = as<Vehicle>(call.reg(s0))->ai;
+            turningToShoot2 = as<AiRecord>(ai3)->turningToShoot;
+            call.leave(v0, turningToShoot2);
+            call.leave(a1, ai3);
+        }
+        if (wide(turningToShoot2) != 0)
+        {
+            f[0] = as<AiRecord>(ai3)->targetYaw;
+            goto inSights;
+        }
+        {
+            const uint32_t driver2 = as<Vehicle>(call.reg(s0))->driver;
+            drivingMode2 = as<Driver>(driver2)->drivingMode;
+            call.leave(v0, driver2);
+            call.leave(v1, drivingMode2);
+        }
+        {
+            const bool c = wide(drivingMode2) == 5ull;
+            call.move(a0, s0);
+            if (!c)
+            {
+                call.leave(v0, as<AiRecord>(call.reg(a1))->firedSinceNear);
+                if (call.reg64(v0) != 0)
+                {
+                    f[0] = as<AiRecord>(call.reg(a1))->targetYaw;
+                    goto inSights;
+                }
+                call.move(a0, s0);
+            }
+        }
+        call.leave(a1, 0x78);
+        call.leave(a2, 1);
+        if (call.callGuest(8, kAiInitTurnAndShoot, kTurning)) return;
+    turning:
+        call.leave(a1, as<Vehicle>(call.reg(s0))->ai);
+        f[0] = as<AiRecord>(call.reg(a1))->targetYaw;
     }
-    call.leave(a1, 0x78);
-    call.leave(a2, 1);
-    if (call.callGuest(8, kAiInitTurnAndShoot, kTurning)) return;
-turning:
-    call.leave(a1, as<Vehicle>(call.reg(s0))->ai);
-    f[0] = as<AiRecord>(call.reg(a1))->targetYaw;
 inSights:
     {
         const uint32_t chosenWeapon = as<AiRecord>(call.reg(a1))->chosenWeapon;
@@ -6215,36 +6228,38 @@ skill11:
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<Vehicle>(vehicle2Saved)->skillReticleTimer);
-        goto skill11Set;
     }
+    else
     {
-        const uint32_t aiRecord = as<Vehicle>(vehicle2Saved)->ai;
-        // type: aiRecord AiRecord
-        const uint32_t attackStateTime = as<AiRecord>(aiRecord)->attackStateTime;
-        v0Value = static_cast<int64_t>(wide(attackStateTime)) < 301;
-        call.leave(v0, v0Value);
-        call.leave(v1, aiRecord);
-    }
-    if (wide(v0Value) != 0)
-    {
-        call.leave(v0, as<Vehicle>(vehicle2Saved)->padButtonsByte3);
-        goto special;
-    }
-    as<AiRecord>(call.reg(v1))->specialAttackActive = 0;
-    goto fire;
-special:
-    if (call.reg64(v0) != 0)
-        goto fire;
-    call.leave(v0, as<Vehicle>(vehicle2Saved)->prevMask100);
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 1);
-        if (c)
+        {
+            const uint32_t aiRecord = as<Vehicle>(vehicle2Saved)->ai;
+            // type: aiRecord AiRecord
+            const uint32_t attackStateTime = as<AiRecord>(aiRecord)->attackStateTime;
+            v0Value = static_cast<int64_t>(wide(attackStateTime)) < 301;
+            call.leave(v0, v0Value);
+            call.leave(v1, aiRecord);
+        }
+        if (wide(v0Value) != 0)
+        {
+            call.leave(v0, as<Vehicle>(vehicle2Saved)->padButtonsByte3);
+        }
+        else
+        {
+            as<AiRecord>(call.reg(v1))->specialAttackActive = 0;
             goto fire;
+        }
+        if (call.reg64(v0) != 0)
+            goto fire;
+        call.leave(v0, as<Vehicle>(vehicle2Saved)->prevMask100);
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 1);
+            if (c)
+                goto fire;
+        }
+        as<Vehicle>(vehicle2Saved)->padButtonsByte3 = call.reg(v0);
+        goto fire;
     }
-    as<Vehicle>(vehicle2Saved)->padButtonsByte3 = call.reg(v0);
-    goto fire;
-skill11Set:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 10);
     if (call.reg64(v0) != 0)
     {
@@ -6264,16 +6279,17 @@ skill11Set:
     if (wide(aimClosing) == 0)
     {
         call.leave(a0, as<Vehicle>(vehicle2Saved)->skillInsideTime);
-        goto counted;
     }
-    f[1] = as<AiRecord>(call.reg(a1))->targetDistance;
-    call.leave(at, 0x43480000); // 200.0f
-    f[0] = 0x43480000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-        goto fire;
-    call.leave(a0, as<Vehicle>(vehicle2Saved)->skillInsideTime);
-counted:
+    else
+    {
+        f[1] = as<AiRecord>(call.reg(a1))->targetDistance;
+        call.leave(at, 0x43480000); // 200.0f
+        f[0] = 0x43480000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+            goto fire;
+        call.leave(a0, as<Vehicle>(vehicle2Saved)->skillInsideTime);
+    }
     {
         const uint32_t skillInsideTimeMax = as<Vehicle>(vehicle2Saved)->skillInsideTimeMax;
         const uint32_t v0Value2 = call.reg(a0) << 2;
@@ -6471,27 +6487,29 @@ TMB_ROUTINE(0x107228, "aiUpdateHuntMode__7Vehicle", calls, none)
     if (wide(gameMode) == 0)
     {
         call.leave(a2, as<Vehicle>(self)->ai);
-        goto enough;
     }
+    else
     {
-        const uint32_t driver = as<Vehicle>(self)->driver;
-        targetVehicle = as<Driver>(driver)->targetVehicle;
-        call.leave(v0, targetVehicle);
-    }
-    if (wide(targetVehicle) == 0)
-    {
+        {
+            const uint32_t driver = as<Vehicle>(self)->driver;
+            targetVehicle = as<Driver>(driver)->targetVehicle;
+            call.leave(v0, targetVehicle);
+        }
+        if (wide(targetVehicle) == 0)
+        {
+            call.leave(a2, as<Vehicle>(self)->ai);
+            goto enough;
+        }
+        f[1] = as<Vehicle>(call.reg(v0))->health;
+        f[0] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Vehicle>(self)->driver);
+            goto toCruise;
+        }
         call.leave(a2, as<Vehicle>(self)->ai);
-        goto enough;
     }
-    f[1] = as<Vehicle>(call.reg(v0))->health;
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Vehicle>(self)->driver);
-        goto toCruise;
-    }
-    call.leave(a2, as<Vehicle>(self)->ai);
 enough:
     f[1] = as<AiRecord>(call.reg(a2))->huntDamageTaken;
     f[0] = as<AiRecord>(call.reg(a2))->damageTolerance;
@@ -6536,76 +6554,79 @@ zoneCleared:
         call.leave(v0, targetGroupVisible);
         call.leave(a0, driver3);
     }
-    if (wide(targetGroupVisible) == 0)
-        goto snipe;
+    if (wide(targetGroupVisible) != 0)
     {
-        const uint32_t ai2 = as<Vehicle>(self)->ai;
-        ramming = as<AiRecord>(ai2)->ramming;
-        call.leave(v0, ramming);
-        call.leave(a1, ai2);
+        {
+            const uint32_t ai2 = as<Vehicle>(self)->ai;
+            ramming = as<AiRecord>(ai2)->ramming;
+            call.leave(v0, ramming);
+            call.leave(a1, ai2);
+        }
+        if (wide(ramming) != 0)
+            goto snipe;
+        call.leave(v0, as<Driver>(call.reg(a0))->turning);
+        if (call.reg64(v0) != 0)
+            goto snipe;
+        call.leave(v0, as<Driver>(call.reg(a0))->targetPos);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a1))->ramming);
+            goto rangeRead;
+        }
+        {
+            const uint32_t drivingState = as<Driver>(call.reg(a0))->drivingState;
+            v0Value2 = static_cast<int64_t>(wide(drivingState)) < 4;
+            call.leave(v0, v0Value2);
+        }
+        if (wide(v0Value2) != 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a1))->ramming);
+            goto rangeRead;
+        }
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiCheckForBeadOnHuntCs, kBeaded)) return;
+    beaded:
+        call.leave(a0, as<Vehicle>(self)->driver);
+        goto afterHunt;
     }
-    if (wide(ramming) != 0)
-        goto snipe;
-    call.leave(v0, as<Driver>(call.reg(a0))->turning);
-    if (call.reg64(v0) != 0)
-        goto snipe;
-    call.leave(v0, as<Driver>(call.reg(a0))->targetPos);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a1))->ramming);
-        goto rangeRead;
-    }
-    {
-        const uint32_t drivingState = as<Driver>(call.reg(a0))->drivingState;
-        v0Value2 = static_cast<int64_t>(wide(drivingState)) < 4;
-        call.leave(v0, v0Value2);
-    }
-    if (wide(v0Value2) != 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a1))->ramming);
-        goto rangeRead;
-    }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiCheckForBeadOnHuntCs, kBeaded)) return;
-beaded:
-    call.leave(a0, as<Vehicle>(self)->driver);
-    goto afterHunt;
 snipe:
     call.leave(a0, as<Vehicle>(self)->driver);
     if (call.callGuest(8, kDriverMustSnipe, kSnipeAsked)) return;
 snipeAsked:
     call.leave(a0, as<Vehicle>(self)->driver);
-    if (call.reg64(v0) == 0)
-        goto afterHunt;
-    call.leave(v0, as<Driver>(call.reg(a0))->sniping);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, as<Driver>(call.reg(a0))->currentPoint);
-        goto atPoint;
-    }
-     if (call.callGuest(8, kDriverGetSnipePoint, kSnipePoint)) return;
-snipePoint:
-    {
-        const uint32_t driver4 = as<Vehicle>(self)->driver;
-        as<Driver>(driver4)->sniping = 1u;
-        const uint32_t currentPoint = as<Driver>(driver4)->currentPoint;
-        call.leave(v1, currentPoint);
-        call.leave(a0, driver4);
-    }
-atPoint:
-    call.leave(v0, as<Driver>(call.reg(a0))->goalPoint);
-    call.leave(a1, as<Vehicle>(self)->ai);
-    // type: a1 AiRecord
-    if (call.reg64(v1) != call.reg64(v0))
+        call.leave(v0, as<Driver>(call.reg(a0))->sniping);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v1, as<Driver>(call.reg(a0))->currentPoint);
+        }
+        else
+        {
+             if (call.callGuest(8, kDriverGetSnipePoint, kSnipePoint)) return;
+        snipePoint:
+            {
+                const uint32_t driver4 = as<Vehicle>(self)->driver;
+                as<Driver>(driver4)->sniping = 1u;
+                const uint32_t currentPoint = as<Driver>(driver4)->currentPoint;
+                call.leave(v1, currentPoint);
+                call.leave(a0, driver4);
+            }
+        }
+        call.leave(v0, as<Driver>(call.reg(a0))->goalPoint);
+        call.leave(a1, as<Vehicle>(self)->ai);
+        // type: a1 AiRecord
+        if (call.reg64(v1) != call.reg64(v0))
+            goto range;
+        call.leave(v0, as<Driver>(call.reg(a0))->drivingState);
+        call.leave(v1, 1);
+        if (call.reg64(v0) == 1ull)
+            goto range;
+        as<Driver>(call.reg(a0))->drivingState = call.reg(v1);
+        as<AiRecord>(call.reg(a1))->modeFlag5e8 = 0;
+        as<AiRecord>(call.reg(a1))->snipeTime = 0;
         goto range;
-    call.leave(v0, as<Driver>(call.reg(a0))->drivingState);
-    call.leave(v1, 1);
-    if (call.reg64(v0) == 1ull)
-        goto range;
-    as<Driver>(call.reg(a0))->drivingState = call.reg(v1);
-    as<AiRecord>(call.reg(a1))->modeFlag5e8 = 0;
-    as<AiRecord>(call.reg(a1))->snipeTime = 0;
-    goto range;
+    }
 afterHunt:
     call.leave(a1, as<Vehicle>(self)->ai);
 range:
@@ -6642,55 +6663,55 @@ target:
     call.leave(v0, as<Driver>(call.reg(a0))->targetVehicle);
 targetRead:
     call.leave64(ra, as<VehicleAiUpdateHuntModeFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
-        goto done;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t idleTime = as<Vehicle>(call.reg(v0))->idleTime;
-        const uint64_t v0Value4 = 0x4f0000ull | 0x1a00ull;
-        v0Value5 = static_cast<int64_t>(v0Value4) < static_cast<int64_t>(wide(idleTime));
-        call.leave(v0, v0Value5);
-        call.leave(v1, idleTime);
-    }
-    if (wide(v0Value5) == 0)
-    {
-        call.leave64(s0, as<VehicleAiUpdateHuntModeFrame>(call.sp())->savedS0);
-        self = call.reg(s0);
-        goto doneTwo;
-    }
-    call.leave(a1, 2);
-    if (call.callGuest(8, kDriverSetDrivingMode, kChasing)) return;
-chasing:
-    // type: s0 Vehicle
-    {
-        const uint32_t aiRecord = as<Vehicle>(self)->ai;
-        // type: aiRecord AiRecord
-        characterFlag5e0 = as<AiRecord>(aiRecord)->characterFlag5e0;
-        call.leave(a2, aiRecord);
-    }
-    {
-        const bool c = wide(characterFlag5e0) == 0;
-        call.leave(v0, 1);
-        if (!c)
         {
-            as<AiRecord>(call.reg(a2))->baitWaitClock = 0;
-            as<AiRecord>(call.reg(a2))->huntBaitFlag = call.reg(v0);
+            const uint32_t idleTime = as<Vehicle>(call.reg(v0))->idleTime;
+            const uint64_t v0Value4 = 0x4f0000ull | 0x1a00ull;
+            v0Value5 = static_cast<int64_t>(v0Value4) < static_cast<int64_t>(wide(idleTime));
+            call.leave(v0, v0Value5);
+            call.leave(v1, idleTime);
+        }
+        if (wide(v0Value5) == 0)
+        {
+            call.leave64(s0, as<VehicleAiUpdateHuntModeFrame>(call.sp())->savedS0);
+            self = call.reg(s0);
+            goto doneTwo;
+        }
+        call.leave(a1, 2);
+        if (call.callGuest(8, kDriverSetDrivingMode, kChasing)) return;
+    chasing:
+        // type: s0 Vehicle
+        {
+            const uint32_t aiRecord = as<Vehicle>(self)->ai;
+            // type: aiRecord AiRecord
+            characterFlag5e0 = as<AiRecord>(aiRecord)->characterFlag5e0;
+            call.leave(a2, aiRecord);
+        }
+        {
+            const bool c = wide(characterFlag5e0) == 0;
+            call.leave(v0, 1);
+            if (!c)
+            {
+                as<AiRecord>(call.reg(a2))->baitWaitClock = 0;
+                as<AiRecord>(call.reg(a2))->huntBaitFlag = call.reg(v0);
+            }
+        }
+        // type: s0 Vehicle
+        // type: a2 AiRecord
+        {
+            const uint32_t driver5 = as<Vehicle>(self)->driver;
+            // type: driver5 Driver
+            as<AiRecord>(call.reg(a2))->facedByTargetTime = 0;
+            const uint32_t targetCs = as<Driver>(driver5)->targetCs;
+            const uint32_t targetPos = targetCs + 0x10;
+            as<Driver>(driver5)->targetPos = targetPos;
+            const uint64_t savedRa = as<VehicleAiUpdateHuntModeFrame>(call.sp())->savedRa;
+            call.leave(v0, targetPos);
+            call.leave(v1, driver5);
+            call.leave64(ra, savedRa);
         }
     }
-    // type: s0 Vehicle
-    // type: a2 AiRecord
-    {
-        const uint32_t driver5 = as<Vehicle>(self)->driver;
-        // type: driver5 Driver
-        as<AiRecord>(call.reg(a2))->facedByTargetTime = 0;
-        const uint32_t targetCs = as<Driver>(driver5)->targetCs;
-        const uint32_t targetPos = targetCs + 0x10;
-        as<Driver>(driver5)->targetPos = targetPos;
-        const uint64_t savedRa = as<VehicleAiUpdateHuntModeFrame>(call.sp())->savedRa;
-        call.leave(v0, targetPos);
-        call.leave(v1, driver5);
-        call.leave64(ra, savedRa);
-    }
-done:
     call.leave64(s0, as<VehicleAiUpdateHuntModeFrame>(call.sp())->savedS0);
     self = call.reg(s0);
 doneTwo:
@@ -6754,13 +6775,14 @@ TMB_ROUTINE(0x1064b8, "aiDelayAfterFireWeapon__7Vehicle", calls, none)
     if (call.reg64(a1) != 4ull)
     {
         call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
-        goto notGasCan;
     }
-    call.move(a0, s0);
-    finish();
-    call.jumpGuest(kAiCheckGasCanDetonation);
-    return;
-notGasCan:
+    else
+    {
+        call.move(a0, s0);
+        finish();
+        call.jumpGuest(kAiCheckGasCanDetonation);
+        return;
+    }
     {
         const bool c = call.reg64(v1) != 0x100ull;
         call.leave(v0, 0x120);
@@ -6902,41 +6924,42 @@ compare:
         call.leave(v1, attackStateTime);
         call.leave64(a0, s0Value);
     }
-    if (wide(v0Value6) == 0)
-        goto done;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAiSetAttackState, kAttackSet)) return;
-attackSet:
-    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
-    call.leave(v0, 0x140);
-    call.leave64(ra, as<VehicleAiDelayAfterFireWeaponFrame>(call.sp())->savedRa);
-    if (call.reg64(v1) != 0x140ull)
-        goto doneTwo;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
-    // type: v0 AiRecord
-    f[1] = call.read<uint32_t>(0x4f7200); // 1.5708f
-    f[0] = as<AiRecord>(call.reg(v0))->targetYawFromTarget;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
+    if (wide(v0Value6) != 0)
     {
-        call.leave64(s0, as<VehicleAiDelayAfterFireWeaponFrame>(call.sp())->savedS0);
-        goto doneThree;
+        call.leave(a1, 1);
+        if (call.callGuest(8, kAiSetAttackState, kAttackSet)) return;
+    attackSet:
+        call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
+        call.leave(v0, 0x140);
+        call.leave64(ra, as<VehicleAiDelayAfterFireWeaponFrame>(call.sp())->savedRa);
+        if (call.reg64(v1) != 0x140ull)
+            goto doneTwo;
+        call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
+        // type: v0 AiRecord
+        f[1] = call.read<uint32_t>(0x4f7200); // 1.5708f
+        f[0] = as<AiRecord>(call.reg(v0))->targetYawFromTarget;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave64(s0, as<VehicleAiDelayAfterFireWeaponFrame>(call.sp())->savedS0);
+            goto doneThree;
+        }
+        call.leave(a0, as<Vehicle>(call.reg(s0))->driver);
+        call.leave(a1, 3);
+        if (call.callGuest(8, kDriverSetDrivingMode, kCruising)) return;
+    cruising:
+        call.leave(a0, sdata->game);
+        call.move(a1, s0);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kGamePickCruiseZone, kZoned)) return;
+    zoned:
+        call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
+        // type: v0 AiRecord
+        as<AiRecord>(call.reg(v0))->huntDamageTaken = 0;
+        as<AiRecord>(call.reg(v0))->otherDamageTaken = 0;
+        as<AiRecord>(call.reg(v0))->modeClock = 0;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s0))->driver);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kDriverSetDrivingMode, kCruising)) return;
-cruising:
-    call.leave(a0, sdata->game);
-    call.move(a1, s0);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kGamePickCruiseZone, kZoned)) return;
-zoned:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
-    // type: v0 AiRecord
-    as<AiRecord>(call.reg(v0))->huntDamageTaken = 0;
-    as<AiRecord>(call.reg(v0))->otherDamageTaken = 0;
-    as<AiRecord>(call.reg(v0))->modeClock = 0;
 done:
     call.leave64(ra, as<VehicleAiDelayAfterFireWeaponFrame>(call.sp())->savedRa);
 doneTwo:
@@ -7013,47 +7036,50 @@ TMB_ROUTINE(0x106168, "aiFireWeapon__7Vehicle", calls, none)
     if (call.reg64(v0) == 0)
     {
         call.leave(v1, as<AiRecord>(call.reg(a1))->fireMode);
-        goto aimStateRead;
     }
+    else
     {
-        const uint32_t driver = as<Vehicle>(self)->driver;
-        // type: driver Driver
-        performing = as<Driver>(driver)->performing;
-        call.leave(v0, driver);
-        call.leave(v1, performing);
-    }
-    if (wide(performing) == 0)
-    {
-        call.leave(v1, as<AiRecord>(call.reg(a1))->fireMode);
-        goto aimStateRead;
-    }
-    {
-        shotsLeft = as<AiRecord>(call.reg(a0))->shotsLeft;
-        v0Value = static_cast<int64_t>(wide(shotsLeft)) < 2;
-        call.leave(v1, shotsLeft);
-    }
-    {
-        const bool c = wide(v0Value) == 0;
-        call.leave(v0, shotsLeft + 1);
-        if (!c)
         {
-            as<AiRecord>(call.reg(a0))->shotsLeft = call.reg(v0);
+            const uint32_t driver = as<Vehicle>(self)->driver;
+            // type: driver Driver
+            performing = as<Driver>(driver)->performing;
+            call.leave(v0, driver);
+            call.leave(v1, performing);
         }
+        if (wide(performing) == 0)
+        {
+            call.leave(v1, as<AiRecord>(call.reg(a1))->fireMode);
+            goto aimStateRead;
+        }
+        {
+            shotsLeft = as<AiRecord>(call.reg(a0))->shotsLeft;
+            v0Value = static_cast<int64_t>(wide(shotsLeft)) < 2;
+            call.leave(v1, shotsLeft);
+        }
+        {
+            const bool c = wide(v0Value) == 0;
+            call.leave(v0, shotsLeft + 1);
+            if (!c)
+            {
+                as<AiRecord>(call.reg(a0))->shotsLeft = call.reg(v0);
+            }
+        }
+        call.leave(v1, as<AiRecord>(call.reg(a1))->fireMode);
     }
-    call.leave(v1, as<AiRecord>(call.reg(a1))->fireMode);
 aimStateRead:
     call.leave(v0, 3);
     if (call.reg64(v1) != 3ull)
     {
         call.leave(v0, as<AiRecord>(call.reg(a0))->afterFireDelay);
-        goto keepDelay;
     }
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    finish();
-    call.jumpGuest(kAiSetAttackState);
-    return;
-keepDelay:
+    else
+    {
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        finish();
+        call.jumpGuest(kAiSetAttackState);
+        return;
+    }
     // type: a0 AiRecord
     as<AiRecord>(call.reg(a0))->attackStateTime = call.reg(v0);
     goto done;
@@ -7069,29 +7095,29 @@ aimed:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(a0, 0);
-    if (!bozo::fcond(ctx))
-        goto fire;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kMathfRand, kRolled)) return;
-rolled:
-    if (call.reg64(v0) == 0)
+    if (bozo::fcond(ctx))
     {
-        call.leave(v0, as<Vehicle>(self)->prevMask100);
-        goto fireRead;
-    }
-    {
-        const uint32_t aiRecord3 = as<Vehicle>(self)->ai;
-        // type: aiRecord3 AiRecord
-        const uint64_t s0Value = call.reg64(s0);
-        as<AiRecord>(aiRecord3)->chosenWeapon = 0;
-        call.leave(v0, aiRecord3);
-        call.leave64(a0, s0Value);
         call.leave(a1, 1);
+        if (call.callGuest(8, kMathfRand, kRolled)) return;
+    rolled:
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<Vehicle>(self)->prevMask100);
+            goto fireRead;
+        }
+        {
+            const uint32_t aiRecord3 = as<Vehicle>(self)->ai;
+            // type: aiRecord3 AiRecord
+            const uint64_t s0Value = call.reg64(s0);
+            as<AiRecord>(aiRecord3)->chosenWeapon = 0;
+            call.leave(v0, aiRecord3);
+            call.leave64(a0, s0Value);
+            call.leave(a1, 1);
+        }
+        finish();
+        call.jumpGuest(kAiSetAttackState);
+        return;
     }
-    finish();
-    call.jumpGuest(kAiSetAttackState);
-    return;
-fire:
     call.leave(v0, as<Vehicle>(self)->prevMask100);
 fireRead:
     call.move(a0, s0);
@@ -7116,14 +7142,15 @@ fireRead:
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<Vehicle>(self)->padButtonsByte3);
-        goto fired;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiFireRearWeapon, kRearFired)) return;
-rearFired:
-    as<Vehicle>(self)->padButtonsByte3 = call.reg(v0);
-    call.leave(v0, as<Vehicle>(self)->padButtonsByte3);
-fired:
+    else
+    {
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiFireRearWeapon, kRearFired)) return;
+    rearFired:
+        as<Vehicle>(self)->padButtonsByte3 = call.reg(v0);
+        call.leave(v0, as<Vehicle>(self)->padButtonsByte3);
+    }
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 4);
@@ -7195,9 +7222,11 @@ otherWeapon:
     if (call.reg64(v1) != call.reg64(v0))
     {
         as<AiRecord>(call.reg(a0))->specialAttackActive = 0;
-        goto count;
     }
-    as<AiRecord>(call.reg(a0))->specialAttackActive = call.reg(v1);
+    else
+    {
+        as<AiRecord>(call.reg(a0))->specialAttackActive = call.reg(v1);
+    }
 count:
     call.move(a0, s0);
     call.leave(a1, 8);
@@ -7313,31 +7342,33 @@ needChecked:
     if (call.reg64(v0) != 0)
     {
         call.leave(s2, 1);
-        goto decide;
     }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->prevBrake);
-    if (call.reg64(v0) != 0)
+    else
     {
+        call.leave(v0, as<Vehicle>(vehicleSaved)->prevBrake);
+        if (call.reg64(v0) != 0)
         {
-            const uint32_t ai = as<Vehicle>(vehicleSaved)->ai;
-            ramming = as<AiRecord>(ai)->ramming;
-            call.leave(v0, ai);
-            call.leave(v1, ramming);
-        }
-        if (wide(ramming) != 0)
-            goto decide;
-        call.leave(v0, as<Vehicle>(vehicleSaved)->driver);
-        f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
-        f[0] = as<Driver>(call.reg(v0))->desiredSpeed;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-        f[0] = as<VehicleAiCheckSpeedFrame>(call.sp())->slowDist;
-        if (bozo::fcond(ctx))
-            goto decide;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-        if (bozo::fcond(ctx))
-        {
-            call.leave(s2, 1);
-            goto decide;
+            {
+                const uint32_t ai = as<Vehicle>(vehicleSaved)->ai;
+                ramming = as<AiRecord>(ai)->ramming;
+                call.leave(v0, ai);
+                call.leave(v1, ramming);
+            }
+            if (wide(ramming) != 0)
+                goto decide;
+            call.leave(v0, as<Vehicle>(vehicleSaved)->driver);
+            f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
+            f[0] = as<Driver>(call.reg(v0))->desiredSpeed;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            f[0] = as<VehicleAiCheckSpeedFrame>(call.sp())->slowDist;
+            if (bozo::fcond(ctx))
+                goto decide;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+            if (bozo::fcond(ctx))
+            {
+                call.leave(s2, 1);
+                goto decide;
+            }
         }
     }
 decide:
@@ -7396,36 +7427,39 @@ compareLimit:
     if (bozo::fcond(ctx))
     {
         call.leave(s1, 1);
-        goto readFlag47e;
     }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->prevAccelerate);
-    if (call.reg64(v0) == 0)
+    else
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte6)));
-        goto checkFlag47e;
-    }
-    f[0] = call.read<uint32_t>(0x4f7100); // 1.1f
-    f[0] = bozo::fmul(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v0, as<Vehicle>(vehicleSaved)->prevTurbo);
-        goto checkTarget;
-    }
-    call.leave(s1, 1);
-    goto readFlag47e;
-checkTarget:
-    if (call.reg64(v0) == 0)
-    {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte6)));
-        goto checkFlag47e;
-    }
-    {
-        const uint32_t ai2 = as<Vehicle>(vehicleSaved)->ai;
-        const uint32_t turboTime = as<AiRecord>(ai2)->turboTime;
-        const uint32_t s1Value = static_cast<int64_t>(wide(turboTime)) < 120;
-        call.leave(v1, turboTime);
-        call.leave(s1, s1Value);
+        call.leave(v0, as<Vehicle>(vehicleSaved)->prevAccelerate);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte6)));
+            goto checkFlag47e;
+        }
+        f[0] = call.read<uint32_t>(0x4f7100); // 1.1f
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v0, as<Vehicle>(vehicleSaved)->prevTurbo);
+        }
+        else
+        {
+            call.leave(s1, 1);
+            goto readFlag47e;
+        }
+        if (call.reg64(v0) == 0)
+        {
+            call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte6)));
+            goto checkFlag47e;
+        }
+        {
+            const uint32_t ai2 = as<Vehicle>(vehicleSaved)->ai;
+            const uint32_t turboTime = as<AiRecord>(ai2)->turboTime;
+            const uint32_t s1Value = static_cast<int64_t>(wide(turboTime)) < 120;
+            call.leave(v1, turboTime);
+            call.leave(s1, s1Value);
+        }
     }
 readFlag47e:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte6)));
@@ -7445,46 +7479,45 @@ checkFlag47e:
         goto restoreRa;
     }
 checkTooFast:
-    if (call.reg64(s1) == 0)
-        goto noSlowDown;
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiGoingTooFast, kTooFastChecked)) return;
-tooFastChecked:
-    if (call.reg64(v0) != 0)
+    if (call.reg64(s1) != 0)
     {
-        call.leave(v0, as<Vehicle>(vehicleSaved)->ai);
-        goto target5c0;
-    }
-    {
-        as<Vehicle>(vehicleSaved)->padDriveByte = 1u;
-        const uint32_t ai3 = as<Vehicle>(vehicleSaved)->ai;
-        call.leave(v0, ai3);
-    }
-target5c0:
-    call.leave(v1, as<AiRecord>(call.reg(v0))->useTurbo);
-    call.leave(v0, 1);
-    if (call.reg64(v1) != 0)
-    {
-        as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
-    }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte3);
-    call.leave64(ra, as<VehicleAiCheckSpeedFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
-        goto restoreS2;
-    f[0] = as<Vehicle>(vehicleSaved)->angularStepWord8;
-    f[1] = as<Vehicle>(vehicleSaved)->yawRate;
-    call.leave(at, 0x3e800000); // 0.25f
-    f[2] = 0x3e800000u;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    f[1] = bozo::fmul(ctx, f[1], f[2]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave64(s2, as<VehicleAiCheckSpeedFrame>(call.sp())->savedS2);
-    if (!bozo::fcond(ctx))
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiGoingTooFast, kTooFastChecked)) return;
+    tooFastChecked:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, as<Vehicle>(vehicleSaved)->ai);
+        }
+        else
+        {
+            as<Vehicle>(vehicleSaved)->padDriveByte = 1u;
+            const uint32_t ai3 = as<Vehicle>(vehicleSaved)->ai;
+            call.leave(v0, ai3);
+        }
+        call.leave(v1, as<AiRecord>(call.reg(v0))->useTurbo);
+        call.leave(v0, 1);
+        if (call.reg64(v1) != 0)
+        {
+            as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
+        }
+        call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte3);
+        call.leave64(ra, as<VehicleAiCheckSpeedFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) == 0)
+            goto restoreS2;
+        f[0] = as<Vehicle>(vehicleSaved)->angularStepWord8;
+        f[1] = as<Vehicle>(vehicleSaved)->yawRate;
+        call.leave(at, 0x3e800000); // 0.25f
+        f[2] = 0x3e800000u;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        f[1] = bozo::fmul(ctx, f[1], f[2]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave64(s2, as<VehicleAiCheckSpeedFrame>(call.sp())->savedS2);
+        if (!bozo::fcond(ctx))
+            goto restoreS1;
+        as<Vehicle>(vehicleSaved)->padDriveByte = 0;
+        as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
         goto restoreS1;
-    as<Vehicle>(vehicleSaved)->padDriveByte = 0;
-    as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
-    goto restoreS1;
-noSlowDown:
+    }
     call.leave64(ra, as<VehicleAiCheckSpeedFrame>(call.sp())->savedRa);
     if (call.reg64(s2) == 0)
         goto restoreS2;
@@ -7632,25 +7665,26 @@ askedBack3:
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->ai);
-        goto pickMode;
     }
-    call.move(a0, s0);
-    call.leave(a1, 4);
-    if (call.callGuest(8, kAiIsGoodWeaponChoice, kAskedBack4)) return;
-askedBack4:
-    if (call.reg64(v0) != 0)
+    else
     {
+        call.move(a0, s0);
+        call.leave(a1, 4);
+        if (call.callGuest(8, kAiIsGoodWeaponChoice, kAskedBack4)) return;
+    askedBack4:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v1, as<Vehicle>(vehicleSaved)->ai);
+            goto pick4;
+        }
+        call.move(a0, s0);
+        call.leave(a1, 2);
+        if (call.callGuest(8, kAiIsGoodWeaponChoice, kAskedBack2)) return;
+    askedBack2:
         call.leave(v1, as<Vehicle>(vehicleSaved)->ai);
-        goto pick4;
+        if (call.reg64(v0) != 0)
+            goto pick2;
     }
-    call.move(a0, s0);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kAiIsGoodWeaponChoice, kAskedBack2)) return;
-askedBack2:
-    call.leave(v1, as<Vehicle>(vehicleSaved)->ai);
-    if (call.reg64(v0) != 0)
-        goto pick2;
-pickMode:
     // type: v1 AiRecord
     as<AiRecord>(call.reg(v1))->chosenWeapon = drivingModeSaved;
     goto checkCount;
@@ -7890,22 +7924,23 @@ TMB_ROUTINE(0x1045e0, "aiUpdateDrivingMode__7Vehicle", calls, none)
     }
     call.leave(v0, as<Driver>(call.reg(a0))->targetVehicle);
     // type: v0 Vehicle
-    if (call.reg64(v0) == 0)
-        goto baitMode;
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t idleTime = as<Vehicle>(call.reg(v0))->idleTime;
-        const uint64_t v0Value = 0x4f0000ull | 0x1a00ull;
-        v0Value2 = static_cast<int64_t>(v0Value) < static_cast<int64_t>(wide(idleTime));
-        call.leave(v0, v0Value2);
-        call.leave(v1, idleTime);
+        {
+            const uint32_t idleTime = as<Vehicle>(call.reg(v0))->idleTime;
+            const uint64_t v0Value = 0x4f0000ull | 0x1a00ull;
+            v0Value2 = static_cast<int64_t>(v0Value) < static_cast<int64_t>(wide(idleTime));
+            call.leave(v0, v0Value2);
+            call.leave(v1, idleTime);
+        }
+        if (wide(v0Value2) == 0)
+            goto baitMode;
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiUpdateBaitModeOld, kBaitOldDone)) return;
+    baitOldDone:
+        call.leave(a1, as<Vehicle>(call.reg(s0))->ai);
+        goto readModeRecord;
     }
-    if (wide(v0Value2) == 0)
-        goto baitMode;
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiUpdateBaitModeOld, kBaitOldDone)) return;
-baitOldDone:
-    call.leave(a1, as<Vehicle>(call.reg(s0))->ai);
-    goto readModeRecord;
 baitMode:
     call.move(a0, s0);
     if (call.callGuest(8, kAiUpdateBaitMode, kBaitDone)) return;
@@ -7985,41 +8020,42 @@ checkModeChange:
     if (call.reg64(v1) != call.reg64(v0))
     {
         f[0] = as<Driver>(call.reg(a0))->laneOffsetScale;
-        goto notFleeChange;
     }
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAiGetFleeSpot, kFleeSpotFound)) return;
-fleeSpotFound:
+    else
     {
-        const uint32_t driver2 = as<Vehicle>(call.reg(s0))->driver;
-        goalPoint = as<Driver>(driver2)->goalPoint;
-        call.leave(a0, driver2);
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kAiGetFleeSpot, kFleeSpotFound)) return;
+    fleeSpotFound:
+        {
+            const uint32_t driver2 = as<Vehicle>(call.reg(s0))->driver;
+            goalPoint = as<Driver>(driver2)->goalPoint;
+            call.leave(a0, driver2);
+        }
+        {
+            const bool c = wide(goalPoint) == 0;
+            call.leave(v0, goalPoint << 5);
+            if (c)
+                goto noGroup;
+        }
+        {
+            const uint32_t attractorPoints = as<Driver>(call.reg(a0))->attractorPoints;
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
+            const uint32_t a1Value = attractPoints + call.reg(v0);
+            call.leave(a0, attractorPoints);
+            call.leave(a1, a1Value);
+        }
+        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGroupFound)) return;
+    groupFound:
+        {
+            const uint32_t driver3 = as<Vehicle>(call.reg(s0))->driver;
+            const uint32_t ai2 = as<Vehicle>(call.reg(s0))->ai;
+            as<Driver>(driver3)->goalGroup = call.reg(v0);
+            call.leave(a0, driver3);
+            call.leave(a1, ai2);
+        }
+        goto readMode;
     }
-    {
-        const bool c = wide(goalPoint) == 0;
-        call.leave(v0, goalPoint << 5);
-        if (c)
-            goto noGroup;
-    }
-    {
-        const uint32_t attractorPoints = as<Driver>(call.reg(a0))->attractorPoints;
-        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
-        const uint32_t a1Value = attractPoints + call.reg(v0);
-        call.leave(a0, attractorPoints);
-        call.leave(a1, a1Value);
-    }
-    if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGroupFound)) return;
-groupFound:
-    {
-        const uint32_t driver3 = as<Vehicle>(call.reg(s0))->driver;
-        const uint32_t ai2 = as<Vehicle>(call.reg(s0))->ai;
-        as<Driver>(driver3)->goalGroup = call.reg(v0);
-        call.leave(a0, driver3);
-        call.leave(a1, ai2);
-    }
-    goto readMode;
-notFleeChange:
     f[1] = call.read<uint32_t>(0x4f717c); // 0.33f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -8219,31 +8255,33 @@ TMB_ROUTINE(0x1069f8, "aiUpdateBaitModeOld__7Vehicle", calls, none)
     if (call.reg64(v0) == 0)
     {
         call.leave(v1, as<AiRecord>(call.reg(a2))->baitWaitClock);
-        goto checkFirstPass;
     }
+    else
     {
-        const uint32_t notFacedTime = as<AiRecord>(call.reg(a2))->notFacedTime;
-        const uint32_t v0Value3 = static_cast<int64_t>(wide(notFacedTime)) < 601;
-        call.leave(v0, v0Value3);
+        {
+            const uint32_t notFacedTime = as<AiRecord>(call.reg(a2))->notFacedTime;
+            const uint32_t v0Value3 = static_cast<int64_t>(wide(notFacedTime)) < 601;
+            call.leave(v0, v0Value3);
+        }
+        goto endUnlessUnder;
     }
-    goto endUnlessUnder;
-checkFirstPass:
     // type: a2 AiRecord
     // type: a1 Driver
     if (call.reg64(v1) != 0)
     {
         call.leave(a3, as<Driver>(call.reg(a1))->targetVehicle);
         // type: a3 Vehicle
-        goto checkTargetClock;
     }
+    else
     {
-        as<Driver>(call.reg(a1))->goalPoint = 0xffffffffu;
-        as<AiRecord>(call.reg(a2))->baitWaitClock = 1u;
-        call.leave(v0, 0xffffffffu);
-        call.leave(v1, 1);
+        {
+            as<Driver>(call.reg(a1))->goalPoint = 0xffffffffu;
+            as<AiRecord>(call.reg(a2))->baitWaitClock = 1u;
+            call.leave(v0, 0xffffffffu);
+            call.leave(v1, 1);
+        }
+        goto checkEnd;
     }
-    goto checkEnd;
-checkTargetClock:
     // type: a1 Driver
     // type: a3 Vehicle
     call.leave(v0, as<Vehicle>(call.reg(a3))->idleTime);
@@ -8376,81 +8414,82 @@ endUnlessUnder:
     call.leave64(s2, call.reg64(v0) ^ 0x1ull);
 checkEnd:
     call.leave64(ra, as<VehicleAiUpdateBaitModeOldFrame>(call.sp())->savedRa);
-    if (call.reg64(s2) == 0)
-        goto restore;
-    call.leave(a0, as<Vehicle>(vehicle2Saved)->driver);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kDriverSetDrivingMode, kModeSet)) return;
-modeSet:
-    call.leave(a0, sdata->game);
-    call.move(a1, s1);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kGamePickCruiseZone, kZonePicked)) return;
-zonePicked:
+    if (call.reg64(s2) != 0)
     {
-        const uint32_t aiRecord3 = as<Vehicle>(vehicle2Saved)->ai;
-        // type: aiRecord3 AiRecord
-        const uint32_t driver6 = as<Vehicle>(vehicle2Saved)->driver;
-        // type: driver6 Driver
-        // type: aiRecord3 AiRecord
-        as<AiRecord>(aiRecord3)->modeClock = 0;
-        as<AiRecord>(aiRecord3)->notFacedTime = 0;
-        characterFlag5e0 = as<AiRecord>(aiRecord3)->characterFlag5e0;
-        as<Driver>(driver6)->goalGroup = 0xffffffffu;
-        as<AiRecord>(aiRecord3)->otherDamageTaken = 0;
-        call.leave(v0, characterFlag5e0);
-        call.leave(v1, 0xffffffffu);
-        call.leave(a0, aiRecord3);
-        call.leave(a1, driver6);
+        call.leave(a0, as<Vehicle>(vehicle2Saved)->driver);
+        call.leave(a1, 3);
+        if (call.callGuest(8, kDriverSetDrivingMode, kModeSet)) return;
+    modeSet:
+        call.leave(a0, sdata->game);
+        call.move(a1, s1);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kGamePickCruiseZone, kZonePicked)) return;
+    zonePicked:
+        {
+            const uint32_t aiRecord3 = as<Vehicle>(vehicle2Saved)->ai;
+            // type: aiRecord3 AiRecord
+            const uint32_t driver6 = as<Vehicle>(vehicle2Saved)->driver;
+            // type: driver6 Driver
+            // type: aiRecord3 AiRecord
+            as<AiRecord>(aiRecord3)->modeClock = 0;
+            as<AiRecord>(aiRecord3)->notFacedTime = 0;
+            characterFlag5e0 = as<AiRecord>(aiRecord3)->characterFlag5e0;
+            as<Driver>(driver6)->goalGroup = 0xffffffffu;
+            as<AiRecord>(aiRecord3)->otherDamageTaken = 0;
+            call.leave(v0, characterFlag5e0);
+            call.leave(v1, 0xffffffffu);
+            call.leave(a0, aiRecord3);
+            call.leave(a1, driver6);
+        }
+        if (wide(characterFlag5e0) != 0)
+        {
+            as<AiRecord>(call.reg(a0))->baitWaitClock = 1u;
+        }
+        // type: a1 Driver
+        // type: a0 AiRecord
+        {
+            const uint32_t targetCs = as<Driver>(call.reg(a1))->targetCs;
+            performing = as<Driver>(call.reg(a1))->performing;
+            const uint32_t targetPos2 = targetCs + 0x10;
+            as<Driver>(call.reg(a1))->targetPos = targetPos2;
+            call.leave(v0, targetPos2);
+            call.leave(v1, performing);
+        }
+        if (wide(performing) != 0)
+        {
+            call.move(a0, s1);
+            call.leave(a1, 0x78);
+            call.leave(a2, 1);
+            if (call.callGuest(8, kAiInitTurnAndShoot, kTurnStarted)) return;
+        turnStarted:
+            call.leave(v0, as<Vehicle>(vehicle2Saved)->ai);
+            // type: v0 AiRecord
+            f[1] = 0;
+            f[0] = as<AiRecord>(call.reg(v0))->recentDamage;
+            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+            call.leave64(ra, as<VehicleAiUpdateBaitModeOldFrame>(call.sp())->savedRa);
+            if (!bozo::fcond(ctx))
+                goto restore;
+            call.leave(a0, as<Vehicle>(vehicle2Saved)->driver);
+            call.move(a1, s1);
+            if (call.callGuest(8, kDriverGetNewPointInFrontOfVehicle, kPointInFront)) return;
+        pointInFront:
+            {
+                const uint32_t driver7 = as<Vehicle>(vehicle2Saved)->driver;
+                // type: driver7 Driver
+                const uint32_t aiRecord4 = as<Vehicle>(vehicle2Saved)->ai;
+                // type: aiRecord4 AiRecord
+                // type: driver7 Driver
+                as<Driver>(driver7)->performing = 1u;
+                as<Driver>(driver7)->turning = 0;
+                as<AiRecord>(aiRecord4)->turnShootTurning = 1u;
+                call.leave(v0, driver7);
+                call.leave(v1, 1);
+                call.leave(a0, aiRecord4);
+            }
+        }
+        call.leave64(ra, as<VehicleAiUpdateBaitModeOldFrame>(call.sp())->savedRa);
     }
-    if (wide(characterFlag5e0) != 0)
-    {
-        as<AiRecord>(call.reg(a0))->baitWaitClock = 1u;
-    }
-    // type: a1 Driver
-    // type: a0 AiRecord
-    {
-        const uint32_t targetCs = as<Driver>(call.reg(a1))->targetCs;
-        performing = as<Driver>(call.reg(a1))->performing;
-        const uint32_t targetPos2 = targetCs + 0x10;
-        as<Driver>(call.reg(a1))->targetPos = targetPos2;
-        call.leave(v0, targetPos2);
-        call.leave(v1, performing);
-    }
-    if (wide(performing) == 0)
-        goto restoreRa;
-    call.move(a0, s1);
-    call.leave(a1, 0x78);
-    call.leave(a2, 1);
-    if (call.callGuest(8, kAiInitTurnAndShoot, kTurnStarted)) return;
-turnStarted:
-    call.leave(v0, as<Vehicle>(vehicle2Saved)->ai);
-    // type: v0 AiRecord
-    f[1] = 0;
-    f[0] = as<AiRecord>(call.reg(v0))->recentDamage;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
-    call.leave64(ra, as<VehicleAiUpdateBaitModeOldFrame>(call.sp())->savedRa);
-    if (!bozo::fcond(ctx))
-        goto restore;
-    call.leave(a0, as<Vehicle>(vehicle2Saved)->driver);
-    call.move(a1, s1);
-    if (call.callGuest(8, kDriverGetNewPointInFrontOfVehicle, kPointInFront)) return;
-pointInFront:
-    {
-        const uint32_t driver7 = as<Vehicle>(vehicle2Saved)->driver;
-        // type: driver7 Driver
-        const uint32_t aiRecord4 = as<Vehicle>(vehicle2Saved)->ai;
-        // type: aiRecord4 AiRecord
-        // type: driver7 Driver
-        as<Driver>(driver7)->performing = 1u;
-        as<Driver>(driver7)->turning = 0;
-        as<AiRecord>(aiRecord4)->turnShootTurning = 1u;
-        call.leave(v0, driver7);
-        call.leave(v1, 1);
-        call.leave(a0, aiRecord4);
-    }
-restoreRa:
-    call.leave64(ra, as<VehicleAiUpdateBaitModeOldFrame>(call.sp())->savedRa);
 restore:
     call.leave64(s2, as<VehicleAiUpdateBaitModeOldFrame>(call.sp())->savedS2);
     call.leave64(s1, as<VehicleAiUpdateBaitModeOldFrame>(call.sp())->savedS1);
@@ -8583,85 +8622,88 @@ checkCount:
     if (wide(v0Value3) == 0)
     {
         call.leave(v1, fieldAt<&TheGame::level>(call.reg(v1) + 0x3db0));
-        goto checkBait;
     }
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    call.leave(a1, 5);
-    if (call.callGuest(8, kDriverSetDrivingMode, kHuntSet)) return;
-huntSet:
-     goto checkEnd;
-checkBait:
+    else
+    {
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        call.leave(a1, 5);
+        if (call.callGuest(8, kDriverSetDrivingMode, kHuntSet)) return;
+    huntSet:
+         goto checkEnd;
+    }
     call.leave(v0, 4);
-    if (call.reg64(v1) != 4ull)
-        goto checkEnd;
+    if (call.reg64(v1) == 4ull)
     {
-        const uint32_t driver = as<Vehicle>(vehicleSaved)->driver;
-        // type: driver Driver
-        const uint32_t targetPos = as<Driver>(driver)->targetPos;
-        const uint32_t attractorPoints = as<Driver>(driver)->attractorPoints;
-        const uint32_t currentGroup = as<Driver>(driver)->currentGroup;
-        call.leave(v0, driver);
-        call.leave(a0, attractorPoints);
-        call.leave(a1, currentGroup);
-        call.leave(a2, targetPos);
+        {
+            const uint32_t driver = as<Vehicle>(vehicleSaved)->driver;
+            // type: driver Driver
+            const uint32_t targetPos = as<Driver>(driver)->targetPos;
+            const uint32_t attractorPoints = as<Driver>(driver)->attractorPoints;
+            const uint32_t currentGroup = as<Driver>(driver)->currentGroup;
+            call.leave(v0, driver);
+            call.leave(a0, attractorPoints);
+            call.leave(a1, currentGroup);
+            call.leave(a2, targetPos);
+        }
+        if (call.callGuest(8, kAttractGetNumGroupsFromPlayer, kGroupsCounted)) return;
+    groupsCounted:
+        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+        if (call.reg64(v0) == 0)
+            goto checkEnd;
+        call.leave(a0, sdata->game);
+        if (call.callGuest(8, kGetNumAIsHunting, kHuntersCounted)) return;
+    huntersCounted:
+        call.leave(a0, sdata->game);
+        call.move(s0, v0);
+        if (call.callGuest(8, kGetNumAIInBaitMode, kBaitersCounted)) return;
+    baitersCounted:
+        {
+            const uint32_t s0Value = call.reg(s0) + call.reg(v0);
+            s0Value2 = static_cast<int64_t>(wide(s0Value)) < 2;
+            call.leave(s0, s0Value2);
+        }
+        if (wide(s0Value2) == 0)
+            goto checkEnd;
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        call.leave(a1, 2);
+        if (call.callGuest(8, kDriverSetDrivingMode, kBaitSet)) return;
+    baitSet:
+        call.leave(v0, as<Vehicle>(vehicleSaved)->ai);
+        // type: v0 AiRecord
+        f[12] = call.read<uint32_t>(0x4f7238); // 0.3f
+        f[13] = as<AiRecord>(call.reg(v0))->damageToleranceFraction;
+        as<AiRecord>(call.reg(v0))->huntDamageTaken = 0;
+        f[12] = bozo::fmul(ctx, f[13], f[12]);
+        if (call.callGuest(8, kMathfRandf, kBaitTimed)) return;
+    baitTimed:
+        f[1] = as<Vehicle>(vehicleSaved)->health;
+        call.leave(v0, as<Vehicle>(vehicleSaved)->ai);
+        // type: v0 AiRecord
+        f[1] = bozo::fmul(ctx, f[1], f[0]);
+        as<AiRecord>(call.reg(v0))->damageTolerance = f[1];
     }
-    if (call.callGuest(8, kAttractGetNumGroupsFromPlayer, kGroupsCounted)) return;
-groupsCounted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
-    if (call.reg64(v0) == 0)
-        goto checkEnd;
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kGetNumAIsHunting, kHuntersCounted)) return;
-huntersCounted:
-    call.leave(a0, sdata->game);
-    call.move(s0, v0);
-    if (call.callGuest(8, kGetNumAIInBaitMode, kBaitersCounted)) return;
-baitersCounted:
-    {
-        const uint32_t s0Value = call.reg(s0) + call.reg(v0);
-        s0Value2 = static_cast<int64_t>(wide(s0Value)) < 2;
-        call.leave(s0, s0Value2);
-    }
-    if (wide(s0Value2) == 0)
-        goto checkEnd;
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kDriverSetDrivingMode, kBaitSet)) return;
-baitSet:
-    call.leave(v0, as<Vehicle>(vehicleSaved)->ai);
-    // type: v0 AiRecord
-    f[12] = call.read<uint32_t>(0x4f7238); // 0.3f
-    f[13] = as<AiRecord>(call.reg(v0))->damageToleranceFraction;
-    as<AiRecord>(call.reg(v0))->huntDamageTaken = 0;
-    f[12] = bozo::fmul(ctx, f[13], f[12]);
-    if (call.callGuest(8, kMathfRandf, kBaitTimed)) return;
-baitTimed:
-    f[1] = as<Vehicle>(vehicleSaved)->health;
-    call.leave(v0, as<Vehicle>(vehicleSaved)->ai);
-    // type: v0 AiRecord
-    f[1] = bozo::fmul(ctx, f[1], f[0]);
-    as<AiRecord>(call.reg(v0))->damageTolerance = f[1];
 checkEnd:
     if (call.reg64(s2) == 0)
     {
         call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
-        goto keepCruising;
     }
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kDriverSetDrivingMode, kCruiseEnded)) return;
-cruiseEnded:
-    call.leave(a0, sdata->game);
-    call.move(a1, s1);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kGamePickCruiseZone, kZonePicked)) return;
-zonePicked:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
-    as<AiRecord>(call.reg(a0))->modeClock = 0;
-    as<AiRecord>(call.reg(a0))->otherDamageTaken = 0;
-    as<AiRecord>(call.reg(a0))->facedByTargetTime = 0;
-    goto restoreRa;
-keepCruising:
+    else
+    {
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        call.leave(a1, 3);
+        if (call.callGuest(8, kDriverSetDrivingMode, kCruiseEnded)) return;
+    cruiseEnded:
+        call.leave(a0, sdata->game);
+        call.move(a1, s1);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kGamePickCruiseZone, kZonePicked)) return;
+    zonePicked:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
+        as<AiRecord>(call.reg(a0))->modeClock = 0;
+        as<AiRecord>(call.reg(a0))->otherDamageTaken = 0;
+        as<AiRecord>(call.reg(a0))->facedByTargetTime = 0;
+        goto restoreRa;
+    }
     call.leave(t1, 0);
     f[1] = as<AiRecord>(call.reg(a0))->modeClock;
     f[1] = bozo::ps2f::fromInt(f[1]);
@@ -8706,28 +8748,30 @@ checkZoneEnd:
         if (call.reg64(v0) != call.reg64(v1))
             goto restoreS2;
     }
-    if (call.reg64(t1) == 0)
-        goto notWanted;
-    call.move(a0, s1);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kAiGetFleeSpot, kSpotFound)) return;
-spotFound:
-    call.move(a0, s1);
-    if (call.callGuest(8, kAiStartTurnToNewCruisePoint, kTurnStarted)) return;
-turnStarted:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
-    goto restoreRa;
-notWanted:
-    call.leave64(ra, as<VehicleAiUpdateCruiseModeFrame>(call.sp())->savedRa);
-    if (call.reg64(a2) != call.reg64(v1))
-        goto restoreS2;
-    call.leave(v0, as<Driver>(call.reg(a1))->drivingState);
-    call.leave64(s2, as<VehicleAiUpdateCruiseModeFrame>(call.sp())->savedS2);
-    if (call.reg64(v0) == call.reg64(a3))
-        goto restore;
-    as<Driver>(call.reg(a1))->drivingState = call.reg(a3);
-    as<AiRecord>(call.reg(t0))->snipeTime = 0;
-    as<AiRecord>(call.reg(t0))->modeFlag5e8 = 0;
+    if (call.reg64(t1) != 0)
+    {
+        call.move(a0, s1);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kAiGetFleeSpot, kSpotFound)) return;
+    spotFound:
+        call.move(a0, s1);
+        if (call.callGuest(8, kAiStartTurnToNewCruisePoint, kTurnStarted)) return;
+    turnStarted:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
+    }
+    else
+    {
+        call.leave64(ra, as<VehicleAiUpdateCruiseModeFrame>(call.sp())->savedRa);
+        if (call.reg64(a2) != call.reg64(v1))
+            goto restoreS2;
+        call.leave(v0, as<Driver>(call.reg(a1))->drivingState);
+        call.leave64(s2, as<VehicleAiUpdateCruiseModeFrame>(call.sp())->savedS2);
+        if (call.reg64(v0) == call.reg64(a3))
+            goto restore;
+        as<Driver>(call.reg(a1))->drivingState = call.reg(a3);
+        as<AiRecord>(call.reg(t0))->snipeTime = 0;
+        as<AiRecord>(call.reg(t0))->modeFlag5e8 = 0;
+    }
 restoreRa:
     call.leave64(ra, as<VehicleAiUpdateCruiseModeFrame>(call.sp())->savedRa);
 restoreS2:
@@ -8863,40 +8907,43 @@ afterDivide100:
             call.leave(a2, fireDelay498);
             call.leave(a3, rearFireDelay);
         }
-        goto scale588;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 60);
-    if (call.reg64(v0) == 0)
+    else
     {
-        call.leave(v0, as<AiRecord>(call.reg(t2))->reactionDelay);
-        goto bold;
-    }
-    f[0] = as<Vehicle>(self)->accelTimes4;
-    call.leave(at, 0x3f400000); // 0.75f
-    f[1] = 0x3f400000u;
-    f[0] = bozo::fmul(ctx, f[0], f[1]);
-    as<Vehicle>(self)->accelTimes4 = f[0];
-    goto scale588;
-bold:
-    {
-        const uint32_t aimedFireDelay2 = as<AiRecord>(call.reg(t2))->aimedFireDelay;
-        const uint32_t fireDelay4982 = as<AiRecord>(call.reg(t2))->fireDelay498;
-        const uint32_t a1Value3 = call.reg(v0) >> 31;
-        const uint32_t a3Value = aimedFireDelay2 >> 31;
-        const uint32_t v0Value4 = call.reg(v0) + a1Value3;
-        const uint32_t a2Value = fireDelay4982 >> 31;
-        const uint32_t v1Value3 = aimedFireDelay2 + a3Value;
-        const uint32_t a0Value5 = fireDelay4982 + a2Value;
-        const uint32_t reactionDelay = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 1);
-        const uint32_t aimedFireDelay5 = static_cast<uint32_t>(static_cast<int32_t>(v1Value3) >> 1);
-        const uint32_t fireDelay4985 = static_cast<uint32_t>(static_cast<int32_t>(a0Value5) >> 1);
-        as<AiRecord>(call.reg(t2))->reactionDelay = reactionDelay;
-        as<AiRecord>(call.reg(t2))->aimedFireDelay = aimedFireDelay5;
-        as<AiRecord>(call.reg(t2))->fireDelay498 = fireDelay4985;
-        call.leave(a0, fireDelay4985);
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 60);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(t2))->reactionDelay);
+        }
+        else
+        {
+            f[0] = as<Vehicle>(self)->accelTimes4;
+            call.leave(at, 0x3f400000); // 0.75f
+            f[1] = 0x3f400000u;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            as<Vehicle>(self)->accelTimes4 = f[0];
+            goto scale588;
+        }
+        {
+            const uint32_t aimedFireDelay2 = as<AiRecord>(call.reg(t2))->aimedFireDelay;
+            const uint32_t fireDelay4982 = as<AiRecord>(call.reg(t2))->fireDelay498;
+            const uint32_t a1Value3 = call.reg(v0) >> 31;
+            const uint32_t a3Value = aimedFireDelay2 >> 31;
+            const uint32_t v0Value4 = call.reg(v0) + a1Value3;
+            const uint32_t a2Value = fireDelay4982 >> 31;
+            const uint32_t v1Value3 = aimedFireDelay2 + a3Value;
+            const uint32_t a0Value5 = fireDelay4982 + a2Value;
+            const uint32_t reactionDelay = static_cast<uint32_t>(static_cast<int32_t>(v0Value4) >> 1);
+            const uint32_t aimedFireDelay5 = static_cast<uint32_t>(static_cast<int32_t>(v1Value3) >> 1);
+            const uint32_t fireDelay4985 = static_cast<uint32_t>(static_cast<int32_t>(a0Value5) >> 1);
+            as<AiRecord>(call.reg(t2))->reactionDelay = reactionDelay;
+            as<AiRecord>(call.reg(t2))->aimedFireDelay = aimedFireDelay5;
+            as<AiRecord>(call.reg(t2))->fireDelay498 = fireDelay4985;
+            call.leave(a0, fireDelay4985);
+            call.leave(a1, a1Value3);
+            call.leave(a2, a2Value);
+            call.leave(a3, a3Value);
+        }
     }
 scale588:
     call.leave(v1, as<AiRecord>(call.reg(t0))->turnShootSeedRange);
@@ -8916,53 +8963,54 @@ afterDivideLevel:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 61);
     call.leave64(a1, ctx->lo);
     as<AiRecord>(call.reg(t2))->turnShootSeedRange = call.reg(a1);
-    if (call.reg64(v0) != 0)
-        goto scale3f0;
-    call.leave(a0, 0);
-    if (call.callGuest(8, kMathfRand, kFirstRand)) return;
-firstRand:
+    if (call.reg64(v0) == 0)
     {
-        const uint32_t aiRecord = as<Vehicle>(self)->ai;
-        // type: aiRecord AiRecord
-        v1Value5 = static_cast<int64_t>(call.reg64(s0)) < 86;
-        as<AiRecord>(aiRecord)->turnShootClock = call.reg(v0);
-        call.leave(v1, v1Value5);
-        call.leave(t2, aiRecord);
-    }
-    if (wide(v1Value5) != 0)
-        goto scale3f0;
-    call.leave(a1, as<AiRecord>(call.reg(t2))->turnShootSeedRange);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kMathfRand, kSecondRand)) return;
-secondRand:
-    {
-        const uint32_t aiRecord2 = as<Vehicle>(self)->ai;
-        // type: aiRecord2 AiRecord
-        const uint32_t aimedFireDelay3 = as<AiRecord>(aiRecord2)->aimedFireDelay;
-        const uint32_t fireDelay4983 = as<AiRecord>(aiRecord2)->fireDelay498;
-        const uint32_t rearFireDelay2 = as<AiRecord>(aiRecord2)->rearFireDelay;
-        const uint32_t t1Value = aimedFireDelay3 >> 31;
-        const uint32_t turnShootClock = as<AiRecord>(aiRecord2)->turnShootClock;
-        const uint32_t a3Value2 = fireDelay4983 >> 31;
-        const uint32_t t0Value = rearFireDelay2 >> 31;
-        const uint32_t v1Value6 = aimedFireDelay3 + t1Value;
-        const uint32_t a0Value7 = fireDelay4983 + a3Value2;
-        const uint32_t a1Value4 = rearFireDelay2 + t0Value;
-        const uint32_t turnShootClock2 = turnShootClock + call.reg(v0);
-        const uint32_t aimedFireDelay6 = static_cast<uint32_t>(static_cast<int32_t>(v1Value6) >> 1);
-        const uint32_t fireDelay4986 = static_cast<uint32_t>(static_cast<int32_t>(a0Value7) >> 1);
-        const uint32_t rearFireDelay3 = static_cast<uint32_t>(static_cast<int32_t>(a1Value4) >> 1);
-        as<AiRecord>(aiRecord2)->turnShootClock = turnShootClock2;
-        as<AiRecord>(aiRecord2)->aimedFireDelay = aimedFireDelay6;
-        as<AiRecord>(aiRecord2)->fireDelay498 = fireDelay4986;
-        as<AiRecord>(aiRecord2)->rearFireDelay = rearFireDelay3;
-        call.leave(a0, fireDelay4986);
-        call.leave(a1, rearFireDelay3);
-        call.leave(a2, turnShootClock2);
-        call.leave(a3, a3Value2);
-        call.leave(t0, t0Value);
-        call.leave(t1, t1Value);
-        call.leave(t2, aiRecord2);
+        call.leave(a0, 0);
+        if (call.callGuest(8, kMathfRand, kFirstRand)) return;
+    firstRand:
+        {
+            const uint32_t aiRecord = as<Vehicle>(self)->ai;
+            // type: aiRecord AiRecord
+            v1Value5 = static_cast<int64_t>(call.reg64(s0)) < 86;
+            as<AiRecord>(aiRecord)->turnShootClock = call.reg(v0);
+            call.leave(v1, v1Value5);
+            call.leave(t2, aiRecord);
+        }
+        if (wide(v1Value5) != 0)
+            goto scale3f0;
+        call.leave(a1, as<AiRecord>(call.reg(t2))->turnShootSeedRange);
+        call.leave(a0, 0);
+        if (call.callGuest(8, kMathfRand, kSecondRand)) return;
+    secondRand:
+        {
+            const uint32_t aiRecord2 = as<Vehicle>(self)->ai;
+            // type: aiRecord2 AiRecord
+            const uint32_t aimedFireDelay3 = as<AiRecord>(aiRecord2)->aimedFireDelay;
+            const uint32_t fireDelay4983 = as<AiRecord>(aiRecord2)->fireDelay498;
+            const uint32_t rearFireDelay2 = as<AiRecord>(aiRecord2)->rearFireDelay;
+            const uint32_t t1Value = aimedFireDelay3 >> 31;
+            const uint32_t turnShootClock = as<AiRecord>(aiRecord2)->turnShootClock;
+            const uint32_t a3Value2 = fireDelay4983 >> 31;
+            const uint32_t t0Value = rearFireDelay2 >> 31;
+            const uint32_t v1Value6 = aimedFireDelay3 + t1Value;
+            const uint32_t a0Value7 = fireDelay4983 + a3Value2;
+            const uint32_t a1Value4 = rearFireDelay2 + t0Value;
+            const uint32_t turnShootClock2 = turnShootClock + call.reg(v0);
+            const uint32_t aimedFireDelay6 = static_cast<uint32_t>(static_cast<int32_t>(v1Value6) >> 1);
+            const uint32_t fireDelay4986 = static_cast<uint32_t>(static_cast<int32_t>(a0Value7) >> 1);
+            const uint32_t rearFireDelay3 = static_cast<uint32_t>(static_cast<int32_t>(a1Value4) >> 1);
+            as<AiRecord>(aiRecord2)->turnShootClock = turnShootClock2;
+            as<AiRecord>(aiRecord2)->aimedFireDelay = aimedFireDelay6;
+            as<AiRecord>(aiRecord2)->fireDelay498 = fireDelay4986;
+            as<AiRecord>(aiRecord2)->rearFireDelay = rearFireDelay3;
+            call.leave(a0, fireDelay4986);
+            call.leave(a1, rearFireDelay3);
+            call.leave(a2, turnShootClock2);
+            call.leave(a3, a3Value2);
+            call.leave(t0, t0Value);
+            call.leave(t1, t1Value);
+            call.leave(t2, aiRecord2);
+        }
     }
 scale3f0:
     {
@@ -9093,44 +9141,44 @@ TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
         f[20] = call.read<uint32_t>(0x4f71d0); // 0.7f
         f[1] = call.read<uint32_t>(0x4f71d4); // 0.3f
         f[0] = as<Vehicle>(self)->steerRatio;
-        goto checkAim;
     }
+    else
     {
         f[20] = 0x40400000u;
         f[1] = 0x3f400000u;
         f[0] = as<Vehicle>(self)->steerRatio;
         call.leave(at, 0x3f400000);
     }
-checkAim:
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-        goto checkHold;
-    {
-        const uint32_t driver = as<Vehicle>(self)->driver;
-        const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
-        f[0] = as<Vehicle>(targetVehicle)->absSpeed;
-        call.leave(v0, driver);
-        call.leave(a1, targetVehicle);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     if (bozo::fcond(ctx))
     {
-        call.leave(s1, 0);
-        goto checkHold;
-    }
-    call.leave(a1, call.reg(a1) + 0x1e0);
-    call.leave(a0, self + 0xd0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kTransformVector, kTransformed)) return;
-transformed:
-    f[0] = as<VehicleAiCheckForGoodShotFrame>(call.sp())->targetX;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (bozo::fcond(ctx))
-    {
-        call.leave(s1, 0);
-        goto checkHold;
+        {
+            const uint32_t driver = as<Vehicle>(self)->driver;
+            const uint32_t targetVehicle = as<Driver>(driver)->targetVehicle;
+            f[0] = as<Vehicle>(targetVehicle)->absSpeed;
+            call.leave(v0, driver);
+            call.leave(a1, targetVehicle);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(s1, 0);
+            goto checkHold;
+        }
+        call.leave(a1, call.reg(a1) + 0x1e0);
+        call.leave(a0, self + 0xd0);
+        call.move(a2, sp);
+        if (call.callGuest(8, kTransformVector, kTransformed)) return;
+    transformed:
+        f[0] = as<VehicleAiCheckForGoodShotFrame>(call.sp())->targetX;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(s1, 0);
+            goto checkHold;
+        }
     }
 checkHold:
     call.leave(a0, as<Vehicle>(self)->ai);
@@ -9144,10 +9192,11 @@ checkHold:
                 goto restoreRa;
         }
         call.leave(v0, as<AiRecord>(call.reg(a0))->chosenWeapon);
-        goto checkRange;
     }
-    call.leave(v0, as<AiRecord>(call.reg(a0))->chosenWeapon);
-checkRange:
+    else
+    {
+        call.leave(v0, as<AiRecord>(call.reg(a0))->chosenWeapon);
+    }
     {
         f[1] = as<AiRecord>(call.reg(a0))->targetDistance;
         f[0] = 0x42480000u;
@@ -9179,45 +9228,47 @@ checkRange:
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<AiRecord>(call.reg(a0))->turningToShoot);
-        goto decide;
     }
-    call.leave(at, 0x3e800000); // 0.25f
-    f[0] = 0x3e800000u;
-    f[0] = bozo::fmul(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
-    if (bozo::fcond(ctx))
+    else
     {
+        call.leave(at, 0x3e800000); // 0.25f
+        f[0] = 0x3e800000u;
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a0))->turningToShoot);
+            goto decide;
+        }
+        call.leave(v0, as<AiRecord>(call.reg(a0))->aimClosing);
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.move(v0, s2);
+            if (c)
+                goto restoreS2;
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave64(s2, as<VehicleAiCheckForGoodShotFrame>(call.sp())->savedS2);
+            goto restore;
+        }
         call.leave(v0, as<AiRecord>(call.reg(a0))->turningToShoot);
-        goto decide;
     }
-    call.leave(v0, as<AiRecord>(call.reg(a0))->aimClosing);
-    {
-        const bool c = call.reg64(v0) != 0;
-        call.move(v0, s2);
-        if (c)
-            goto restoreS2;
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave64(s2, as<VehicleAiCheckForGoodShotFrame>(call.sp())->savedS2);
-        goto restore;
-    }
-    call.leave(v0, as<AiRecord>(call.reg(a0))->turningToShoot);
 decide:
     call.leave(s1, 0);
     as<Vehicle>(self)->warningShots = 0;
-    if (call.reg64(v0) != 0)
-        goto shoot;
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiIsPlayerLookingAtAIEnoughForAIToShoot, kLookChecked)) return;
-lookChecked:
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, as<Vehicle>(self)->ai);
-        goto byWeapon;
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiIsPlayerLookingAtAIEnoughForAIToShoot, kLookChecked)) return;
+    lookChecked:
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a0, as<Vehicle>(self)->ai);
+            goto byWeapon;
+        }
     }
-shoot:
     call.leave(s1, 1);
     goto checkKind40;
 byWeapon:
@@ -9229,21 +9280,22 @@ byWeapon:
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
-        goto checkWeapon4;
     }
+    else
     {
-        const uint32_t chosenWeapon = as<AiRecord>(call.reg(a0))->chosenWeapon;
-        const uint32_t v0Value3 = chosenWeapon - 0x2;
-        v0Value4 = wide(v0Value3) < 0x2ull;
+        {
+            const uint32_t chosenWeapon = as<AiRecord>(call.reg(a0))->chosenWeapon;
+            const uint32_t v0Value3 = chosenWeapon - 0x2;
+            v0Value4 = wide(v0Value3) < 0x2ull;
+        }
+        {
+            const bool c = wide(v0Value4) != 0;
+            call.leave(v0, 1);
+            if (c)
+                goto setFlag;
+        }
+        call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
     }
-    {
-        const bool c = wide(v0Value4) != 0;
-        call.leave(v0, 1);
-        if (c)
-            goto setFlag;
-    }
-    call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
-checkWeapon4:
     // type: a0 AiRecord
     {
         const bool c = call.reg64(v1) == 4ull;
@@ -9254,23 +9306,24 @@ checkWeapon4:
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
-        goto checkWeapon5;
     }
-    call.leave(v1, as<Vehicle>(self)->vehicleKind);
+    else
     {
-        const bool c = call.reg64(v1) == 0x100ull;
-        call.leave(v0, 0x120);
-        if (c)
-            goto shootFlagged;
+        call.leave(v1, as<Vehicle>(self)->vehicleKind);
+        {
+            const bool c = call.reg64(v1) == 0x100ull;
+            call.leave(v0, 0x120);
+            if (c)
+                goto shootFlagged;
+        }
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, 1);
+            if (c)
+                goto setFlag;
+        }
+        call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
     }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 1);
-        if (c)
-            goto setFlag;
-    }
-    call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
-checkWeapon5:
     call.leave(v0, 5);
     if (call.reg64(v1) != 5ull)
         goto checkKind40;
@@ -9326,12 +9379,13 @@ checkKind40:
     }
 attack:
     call.move(a0, s0);
-    if (call.reg64(s1) == 0)
-        goto result;
-    call.leave(a1, 7);
-    if (call.callGuest(8, kAiSetAttackState, kAttackSet)) return;
-attackSet:
-    call.leave(s2, 1);
+    if (call.reg64(s1) != 0)
+    {
+        call.leave(a1, 7);
+        if (call.callGuest(8, kAiSetAttackState, kAttackSet)) return;
+    attackSet:
+        call.leave(s2, 1);
+    }
 result:
     call.move(v0, s2);
 restoreRa:
@@ -9428,26 +9482,27 @@ losChecked:
     if (wide(losBlockedMask) != 0)
     {
         call.leave(a1, as<Vehicle>(vehicleSaved)->cs);
-        goto blocked;
     }
+    else
     {
-        const uint32_t hierCsPool = as<Vehicle>(vehicleSaved)->cs;
-        // type: hierCsPool HierCsPool
-        const uint32_t a0Value2 = call.sp() + offsetof(VehicleAiHuntUsingLOSFrame, heading);
-        const uint32_t ai = as<Vehicle>(vehicleSaved)->ai;
-        f[0] = as<HierCsPool>(hierCsPool)->yaw;
-        f[1] = as<AiRecord>(ai)->targetYaw;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<VehicleAiHuntUsingLOSFrame>(call.sp())->heading = f[0];
-        call.leave(v0, ai);
-        call.leave(v1, hierCsPool);
-        call.leave(a0, a0Value2);
+        {
+            const uint32_t hierCsPool = as<Vehicle>(vehicleSaved)->cs;
+            // type: hierCsPool HierCsPool
+            const uint32_t a0Value2 = call.sp() + offsetof(VehicleAiHuntUsingLOSFrame, heading);
+            const uint32_t ai = as<Vehicle>(vehicleSaved)->ai;
+            f[0] = as<HierCsPool>(hierCsPool)->yaw;
+            f[1] = as<AiRecord>(ai)->targetYaw;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            as<VehicleAiHuntUsingLOSFrame>(call.sp())->heading = f[0];
+            call.leave(v0, ai);
+            call.leave(v1, hierCsPool);
+            call.leave(a0, a0Value2);
+        }
+        if (call.callGuest(8, kBoundFAngle, kOpenBounded)) return;
+    openBounded:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        goto turn;
     }
-    if (call.callGuest(8, kBoundFAngle, kOpenBounded)) return;
-openBounded:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    goto turn;
-blocked:
     // type: a1 HierCsPool
     call.leave(v0, as<Driver>(call.reg(a0))->losBothSidesBlocked);
     f[0] = as<HierCsPool>(call.reg(a1))->yaw;
@@ -9516,23 +9571,24 @@ pickProbes:
             goto checkProbes;
         }
         call.leave64(v0, call.reg64(v1) & 0x8ull);
-        goto lastProbe;
     }
-    call.leave64(v0, call.reg64(v1) & 0x2ull);
+    else
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave64(v0, call.reg64(v1) & 0x4ull);
-        if (c)
-            goto probe2Clear;
+        call.leave64(v0, call.reg64(v1) & 0x2ull);
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave64(v0, call.reg64(v1) & 0x4ull);
+            if (c)
+                goto probe2Clear;
+        }
+        call.leave(a2, call.reg(a0) + 0xd0);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a1, call.reg(a0) + 0xe0);
+            goto checkProbes;
+        }
+        call.leave64(v0, call.reg64(v1) & 0x8ull);
     }
-    call.leave(a2, call.reg(a0) + 0xd0);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(a1, call.reg(a0) + 0xe0);
-        goto checkProbes;
-    }
-    call.leave64(v0, call.reg64(v1) & 0x8ull);
-lastProbe:
     call.leave(a1, call.reg(a0) + 0xf0);
     if (call.reg64(v0) == 0)
         call.leave64(a1, 0);
@@ -9628,13 +9684,14 @@ turnOffBounded:
     if (!bozo::fcond(ctx))
     {
         f[1] = as<Vehicle>(vehicleSaved)->topSpeed;
-        goto scaleLimit;
     }
-    call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
-    f[0] = call.read<uint32_t>(0x4f7128); // 1.17333f
-    as<Driver>(call.reg(v1))->speedLimit = f[0];
-    goto checkTwoStage;
-scaleLimit:
+    else
+    {
+        call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
+        f[0] = call.read<uint32_t>(0x4f7128); // 1.17333f
+        as<Driver>(call.reg(v1))->speedLimit = f[0];
+        goto checkTwoStage;
+    }
     f[2] = call.read<uint32_t>(0x4f712c); // 1.17333f
     f[0] = bozo::fmul(ctx, f[1], f[0]);
     call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
@@ -9835,11 +9892,12 @@ offsetPicked:
     if (!bozo::fcond(ctx))
     {
         f[0] = f[2] ^ 0x80000000;
-        goto setNegative;
     }
-    as<AiRecord>(call.reg(v0))->sideOffset = f[2];
-    goto turned;
-setNegative:
+    else
+    {
+        as<AiRecord>(call.reg(v0))->sideOffset = f[2];
+        goto turned;
+    }
     as<AiRecord>(call.reg(v0))->sideOffset = f[0];
     goto turned;
 inRange:
@@ -9909,19 +9967,20 @@ adjustOffset:
     if (wide(v0Value) == 0)
     {
         f[2] = as<AiRecord>(call.reg(v1))->sideOffset;
-        goto shrinkOffset;
     }
-    f[1] = as<AiRecord>(call.reg(v1))->sideOffset;
-    call.leave(at, 0x41f00000); // 30.0f
-    f[0] = 0x41f00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-        goto makePoint;
-    call.leave(at, 0x3fc00000); // 1.5f
-    f[0] = 0x3fc00000u;
-    f[0] = bozo::fmul(ctx, f[1], f[0]);
-    goto setOffset;
-shrinkOffset:
+    else
+    {
+        f[1] = as<AiRecord>(call.reg(v1))->sideOffset;
+        call.leave(at, 0x41f00000); // 30.0f
+        f[0] = 0x41f00000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+            goto makePoint;
+        call.leave(at, 0x3fc00000); // 1.5f
+        f[0] = 0x3fc00000u;
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        goto setOffset;
+    }
     // type: a3 AiRecord
     // type: v1 AiRecord
     f[1] = as<AiRecord>(call.reg(v1))->maxSideOffset;
@@ -10013,28 +10072,29 @@ headingFound:
         call.leave(v0, driver4);
         call.leave(v1, vehicle);
     }
-    if (wide(vehicle) == 0)
-        goto driveToRange;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->frozen)));
-    if (call.reg64(v0) == 0)
-        goto driveToRange;
-    call.leave(v0, as<Vehicle>(call.reg(s1))->ai);
-    // type: v0 AiRecord
-    f[1] = as<Vehicle>(call.reg(v1))->baseMass;
-    f[0] = as<AiRecord>(call.reg(v0))->ramMassLimit;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-        goto driveToRange;
+    if (wide(vehicle) != 0)
     {
-        f[12] = 0x447a0000u;
-        const uint64_t s1Value = call.reg64(s1);
-        call.leave(at, 0x447a0000);
-        call.leave64(a0, s1Value);
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->frozen)));
+        if (call.reg64(v0) == 0)
+            goto driveToRange;
+        call.leave(v0, as<Vehicle>(call.reg(s1))->ai);
+        // type: v0 AiRecord
+        f[1] = as<Vehicle>(call.reg(v1))->baseMass;
+        f[0] = as<AiRecord>(call.reg(v0))->ramMassLimit;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+            goto driveToRange;
+        {
+            f[12] = 0x447a0000u;
+            const uint64_t s1Value = call.reg64(s1);
+            call.leave(at, 0x447a0000);
+            call.leave64(a0, s1Value);
+        }
+        if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked)) return;
+    speedChecked:
+        call.leave(a0, as<Vehicle>(call.reg(s1))->driver);
+        goto turn;
     }
-    if (call.callGuest(8, kAiCheckSpeed, kSpeedChecked)) return;
-speedChecked:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->driver);
-    goto turn;
 driveToRange:
     call.move(a0, s1);
     if (call.callGuest(8, kAiDriveToAttackRange, kRangeDriven)) return;
@@ -10148,14 +10208,15 @@ angleBounded:
     {
         f[21] = call.read<uint32_t>(0x4f7134); // 1.17333f
         as<Driver>(call.reg(v1))->lineSteerAngle = 0;
-        goto checkBrake;
     }
-    f[1] = as<Driver>(call.reg(v1))->speedLimit;
-    f[0] = bozo::fmul(ctx, f[1], f[0]);
-    f[0] = bozo::fdiv(ctx, f[0], f[2]);
-    f[21] = bozo::fsub(ctx, f[1], f[0]);
-    as<Driver>(call.reg(v1))->lineSteerAngle = 0;
-checkBrake:
+    else
+    {
+        f[1] = as<Driver>(call.reg(v1))->speedLimit;
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        f[0] = bozo::fdiv(ctx, f[0], f[2]);
+        f[21] = bozo::fsub(ctx, f[1], f[0]);
+        as<Driver>(call.reg(v1))->lineSteerAngle = 0;
+    }
     call.leave(v0, as<Vehicle>(vehicleSaved)->prevAccelerate);
     f[0] = call.read<uint32_t>(0x4f7138); // 0.95f
     f[1] = as<Vehicle>(vehicleSaved)->speed;
@@ -10191,33 +10252,33 @@ offsetMeasured:
         call.leave(v0, nextPointChosen);
         call.leave(v1, driver2);
     }
-    if (wide(nextPointChosen) != 0)
-        goto readPointDist;
-    f[0] = as<Driver>(call.reg(v1))->turnForward90;
-    f[3] = as<Vehicle>(vehicleSaved)->absSpeed;
-    call.leave(at, 0x41f00000); // 30.0f
-    f[2] = 0x41f00000u;
-    f[0] = bozo::fmul(ctx, f[0], f[3]);
-    f[1] = as<Driver>(call.reg(v1))->distToTarget;
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
+    if (wide(nextPointChosen) == 0)
     {
-        f[4] = as<Driver>(call.reg(v1))->turnStartDist;
-        goto checkPoint;
+        f[0] = as<Driver>(call.reg(v1))->turnForward90;
+        f[3] = as<Vehicle>(vehicleSaved)->absSpeed;
+        call.leave(at, 0x41f00000); // 30.0f
+        f[2] = 0x41f00000u;
+        f[0] = bozo::fmul(ctx, f[0], f[3]);
+        f[1] = as<Driver>(call.reg(v1))->distToTarget;
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            f[4] = as<Driver>(call.reg(v1))->turnStartDist;
+            goto checkPoint;
+        }
+        call.move(a0, v1);
+        call.leave(a1, 0xffffffff);
+        if (call.callGuest(8, kDriverGetNextPoint, kNextPoint)) return;
+    nextPoint:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        if (call.callGuest(8, kDriverCalcNextPointTurn, kTurnCalculated)) return;
+    turnCalculated:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        if (call.callGuest(8, kDriverGetOffsetFromPoint, kOffsetFound)) return;
+    offsetFound:
+        call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
     }
-    call.move(a0, v1);
-    call.leave(a1, 0xffffffff);
-    if (call.callGuest(8, kDriverGetNextPoint, kNextPoint)) return;
-nextPoint:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverCalcNextPointTurn, kTurnCalculated)) return;
-turnCalculated:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverGetOffsetFromPoint, kOffsetFound)) return;
-offsetFound:
-    call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
-readPointDist:
     // type: v1 Driver
     f[3] = as<Vehicle>(vehicleSaved)->absSpeed;
     f[4] = as<Driver>(call.reg(v1))->turnStartDist;
@@ -10240,35 +10301,39 @@ checkPoint:
     if (bozo::fcond(ctx))
     {
         call.leave(s1, 1);
-        goto checkNextPoint;
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[4]));
-    call.leave(v0, 1);
-    if (bozo::fcond(ctx))
+    else
     {
-        call.leave(s1, 1);
-        goto checkNextPoint;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[4]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+        {
+            call.leave(s1, 1);
+            goto checkNextPoint;
+        }
+        as<Vehicle>(vehicleSaved)->padDriveByte = 0;
+        as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
     }
-    as<Vehicle>(vehicleSaved)->padDriveByte = 0;
-    as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
 checkNextPoint:
     if (call.reg64(s1) == 0)
     {
         f[1] = f[20] & 0x7FFFFFFFu;
-        goto checkOffset;
     }
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kDriverUpdateNextPoint, kPointUpdated)) return;
-pointUpdated:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kDriverCalcDistFromRoadCenter, kOffsetRemeasured)) return;
-offsetRemeasured:
-    call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
-    // type: v1 Driver
-    f[20] = as<Driver>(call.reg(v1))->distFromRoadCenter;
-    f[1] = f[20] & 0x7FFFFFFFu;
+    else
+    {
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kDriverUpdateNextPoint, kPointUpdated)) return;
+    pointUpdated:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kDriverCalcDistFromRoadCenter, kOffsetRemeasured)) return;
+    offsetRemeasured:
+        call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
+        // type: v1 Driver
+        f[20] = as<Driver>(call.reg(v1))->distFromRoadCenter;
+        f[1] = f[20] & 0x7FFFFFFFu;
+    }
 checkOffset:
     // type: v1 Driver
     call.leave(at, 0x3f800000); // 1.0f
@@ -10302,19 +10367,20 @@ checkOffset:
         f[0] = call.read<uint32_t>(0x4f7148); // -0.0174533f
         f[0] = bozo::fmul(ctx, f[20], f[0]);
         f[0] = bozo::fdiv(ctx, f[0], f[1]);
-        goto setSteer;
     }
-    // type: v1 Driver
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[20]));
-    if (bozo::fcond(ctx))
+    else
     {
-        f[0] = call.read<uint32_t>(0x4f714c); // -1.0472f
-        as<Driver>(call.reg(v1))->lineSteerAngle = f[0];
-        goto limitSteer;
+        // type: v1 Driver
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            f[0] = call.read<uint32_t>(0x4f714c); // -1.0472f
+            as<Driver>(call.reg(v1))->lineSteerAngle = f[0];
+            goto limitSteer;
+        }
+        // type: v1 Driver
+        f[0] = call.read<uint32_t>(0x4f7150); // 1.0472f
     }
-    // type: v1 Driver
-    f[0] = call.read<uint32_t>(0x4f7150); // 1.0472f
-setSteer:
     // type: v1 Driver
     as<Driver>(call.reg(v1))->lineSteerAngle = f[0];
 limitSteer:
@@ -10346,11 +10412,12 @@ clampSteer:
     if (!bozo::fcond(ctx))
     {
         f[0] = f[1] ^ 0x80000000;
-        goto setSteerNegative;
     }
-    as<Driver>(call.reg(v1))->lineSteerAngle = f[1];
-    goto readSteer;
-setSteerNegative:
+    else
+    {
+        as<Driver>(call.reg(v1))->lineSteerAngle = f[1];
+        goto readSteer;
+    }
     // type: v1 Driver
     as<Driver>(call.reg(v1))->lineSteerAngle = f[0];
 readSteer:
@@ -10457,29 +10524,30 @@ doneChecked:
     {
         as<Vehicle>(vehicleSaved)->flags478Byte2 = call.reg(s1);
         as<Vehicle>(vehicleSaved)->driftButton = call.reg(s1);
-        goto readRecord;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->drifting)));
-    as<Vehicle>(vehicleSaved)->flags478Byte2 = 0;
-    if (call.reg64(v0) != 0)
+    else
     {
-        f[0] = as<Vehicle>(vehicleSaved)->topSpeed;
-        call.leave(at, 0x3f000000); // 0.5f
-        f[1] = 0x3f000000u;
-        f[2] = as<Driver>(call.reg(a0))->desiredSpeed;
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-        if (!bozo::fcond(ctx))
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->drifting)));
+        as<Vehicle>(vehicleSaved)->flags478Byte2 = 0;
+        if (call.reg64(v0) != 0)
         {
-            call.move(a0, v1);
-            goto turn;
+            f[0] = as<Vehicle>(vehicleSaved)->topSpeed;
+            call.leave(at, 0x3f000000); // 0.5f
+            f[1] = 0x3f000000u;
+            f[2] = as<Driver>(call.reg(a0))->desiredSpeed;
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+            if (!bozo::fcond(ctx))
+            {
+                call.move(a0, v1);
+                goto turn;
+            }
+            f[0] = as<Vehicle>(vehicleSaved)->speedCap;
+            f[1] = call.read<uint32_t>(0x4f7090); // 0.95f
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            as<Driver>(call.reg(a0))->desiredSpeed = f[0];
         }
-        f[0] = as<Vehicle>(vehicleSaved)->speedCap;
-        f[1] = call.read<uint32_t>(0x4f7090); // 0.95f
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<Driver>(call.reg(a0))->desiredSpeed = f[0];
     }
-readRecord:
     call.move(a0, v1);
 turn:
     f[12] = as<Driver>(call.reg(a0))->headingToTarget;
@@ -10571,22 +10639,23 @@ checkOnLine:
     if (call.reg64(v0) != 0)
     {
         f[2] = as<Vehicle>(vehicleSaved)->speedCapScale;
-        goto lessTurn;
     }
-    f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
-    f[0] = call.read<uint32_t>(0x4f7094); // 0.366667f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, 1);
-    if (bozo::fcond(ctx))
+    else
     {
-        as<Vehicle>(vehicleSaved - 0x1)->padDriveByte6 = 0;
-        as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
-        as<Vehicle>(vehicleSaved + 0x3)->padDriveByte3 = 0;
-        as<Vehicle>(vehicleSaved)->padDriveByte = 0;
-        as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
+        f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
+        f[0] = call.read<uint32_t>(0x4f7094); // 0.366667f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+        {
+            as<Vehicle>(vehicleSaved - 0x1)->padDriveByte6 = 0;
+            as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
+            as<Vehicle>(vehicleSaved + 0x3)->padDriveByte3 = 0;
+            as<Vehicle>(vehicleSaved)->padDriveByte = 0;
+            as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
+        }
+        f[2] = as<Vehicle>(vehicleSaved)->speedCapScale;
     }
-    f[2] = as<Vehicle>(vehicleSaved)->speedCapScale;
-lessTurn:
     f[0] = as<Vehicle>(vehicleSaved)->brakeBase;
     f[1] = as<Driver>(call.reg(v1))->cornerOverspeed;
     f[0] = bozo::fmul(ctx, f[0], f[2]);
@@ -10598,11 +10667,12 @@ lessTurn:
     if (!bozo::fcond(ctx))
     {
         f[0] = as<Driver>(call.reg(a0))->desiredSpeed;
-        goto minimumSpeed;
     }
-    as<Driver>(call.reg(a0))->desiredSpeed = f[0];
-    goto readAiRecord;
-minimumSpeed:
+    else
+    {
+        as<Driver>(call.reg(a0))->desiredSpeed = f[0];
+        goto readAiRecord;
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     if (!bozo::fcond(ctx))
     {
@@ -10656,30 +10726,31 @@ checkCorner:
     if (!bozo::fcond(ctx))
     {
         f[2] = as<Driver>(call.reg(a0))->desiredSpeed;
-        goto compareSpeed;
     }
-    f[0] = as<Vehicle>(vehicleSaved)->absSpeed;
-    f[2] = call.read<uint32_t>(0x4f709c); // 0.366667f
-    f[1] = f[0];
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    call.leave(v0, 1);
-    if (bozo::fcond(ctx))
+    else
     {
-        as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
-    }
-    f[0] = as<Driver>(call.reg(a0))->desiredSpeed;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
+        f[0] = as<Vehicle>(vehicleSaved)->absSpeed;
+        f[2] = call.read<uint32_t>(0x4f709c); // 0.366667f
+        f[1] = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+        {
+            as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
+        }
+        f[0] = as<Driver>(call.reg(a0))->desiredSpeed;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+            goto checkDone;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            as<Driver>(call.reg(a0))->desiredSpeed = f[2];
+            goto checkDone;
+        }
+        as<Driver>(call.reg(a0))->desiredSpeed = f[1];
         goto checkDone;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        as<Driver>(call.reg(a0))->desiredSpeed = f[2];
-        goto checkDone;
     }
-    as<Driver>(call.reg(a0))->desiredSpeed = f[1];
-    goto checkDone;
-compareSpeed:
     f[0] = call.read<uint32_t>(0x4f70a0); // 1.1f
     f[1] = as<Vehicle>(vehicleSaved)->speed;
     f[0] = bozo::fmul(ctx, f[2], f[0]);
@@ -10688,14 +10759,16 @@ compareSpeed:
     if (bozo::fcond(ctx))
     {
         as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
-        goto checkDone;
     }
-    f[0] = call.read<uint32_t>(0x4f70a4); // 0.98f
-    f[0] = bozo::fmul(ctx, f[2], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (bozo::fcond(ctx))
+    else
     {
-        as<Vehicle>(vehicleSaved)->padDriveByte = call.reg(v0);
+        f[0] = call.read<uint32_t>(0x4f70a4); // 0.98f
+        f[0] = bozo::fmul(ctx, f[2], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            as<Vehicle>(vehicleSaved)->padDriveByte = call.reg(v0);
+        }
     }
 checkDone:
     if (call.reg64(s1) != 0)
@@ -10961,10 +11034,11 @@ losChecked:
             call.leave(v0, facedByTargetTime2);
             call.leave(v1, frameTime);
         }
-        goto hiddenClock;
     }
-    as<AiRecord>(call.reg(a2))->facedByTargetTime = 0;
-hiddenClock:
+    else
+    {
+        as<AiRecord>(call.reg(a2))->facedByTargetTime = 0;
+    }
     call.leave(v0, as<AiRecord>(call.reg(a0))->facedByTargetLatch);
     if (call.reg64(v0) != 0)
     {
@@ -10978,19 +11052,21 @@ hiddenClock:
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<AiRecord>(call.reg(a0))->notFacedTime);
-        goto countHidden;
     }
-    f[0] = as<AiRecord>(call.reg(a2))->targetYawFromTarget;
-    f[1] = call.read<uint32_t>(0x4f7168); // 0.785398f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
+    else
     {
-        call.leave(v0, as<AiRecord>(call.reg(a0))->notFacedTime);
-        goto countHidden;
+        f[0] = as<AiRecord>(call.reg(a2))->targetYawFromTarget;
+        f[1] = call.read<uint32_t>(0x4f7168); // 0.785398f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a0))->notFacedTime);
+            goto countHidden;
+        }
+        as<AiRecord>(call.reg(a2))->notFacedTime = 0;
+        goto checkFade;
     }
-    as<AiRecord>(call.reg(a2))->notFacedTime = 0;
-    goto checkFade;
 countHidden:
     {
         const uint32_t frameTime2 = as<Vehicle>(call.reg(s0))->frameTime;
@@ -11006,27 +11082,29 @@ checkFade:
     if (bozo::fcond(ctx))
     {
         call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
-        goto findGroup;
     }
+    else
     {
-        const uint32_t timeSinceHit = as<AiRecord>(call.reg(a2))->timeSinceHit;
-        v0Value3 = static_cast<int64_t>(wide(timeSinceHit)) < 901;
-        call.leave(v0, v0Value3);
-    }
-    if (wide(v0Value3) != 0)
-    {
+        {
+            const uint32_t timeSinceHit = as<AiRecord>(call.reg(a2))->timeSinceHit;
+            v0Value3 = static_cast<int64_t>(wide(timeSinceHit)) < 901;
+            call.leave(v0, v0Value3);
+        }
+        if (wide(v0Value3) != 0)
+        {
+            call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
+            goto findGroup;
+        }
+        f[0] = call.read<uint32_t>(0x4f716c); // 0.05f
+        f[0] = bozo::fsub(ctx, f[1], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        as<AiRecord>(call.reg(a2))->recentDamage = f[0];
+        if (bozo::fcond(ctx))
+        {
+            as<AiRecord>(call.reg(a2))->recentDamage = f[2];
+        }
         call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
-        goto findGroup;
     }
-    f[0] = call.read<uint32_t>(0x4f716c); // 0.05f
-    f[0] = bozo::fsub(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-    as<AiRecord>(call.reg(a2))->recentDamage = f[0];
-    if (bozo::fcond(ctx))
-    {
-        as<AiRecord>(call.reg(a2))->recentDamage = f[2];
-    }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
 findGroup:
     call.move(a1, s1);
     call.leave(a0, as<Driver>(call.reg(v0))->attractorPoints);
@@ -11040,92 +11118,93 @@ ownGroupFound:
         call.leave(v1, v1Value);
         call.leave(a0, driver4);
     }
-    if (wide(v1Value) != 0)
-        goto lowMode;
-    call.leave(v0, as<Driver>(call.reg(a0))->targetVehicle);
-    if (call.reg64(v0) == 0)
+    if (wide(v1Value) == 0)
     {
-        call.leave(a2, as<Vehicle>(call.reg(s0))->ai);
-        goto noRange;
-    }
-    call.leave(a1, as<Driver>(call.reg(a0))->targetPos);
-    call.leave(a0, as<Driver>(call.reg(a0))->attractorPoints);
-    if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kPointGroupFound)) return;
-pointGroupFound:
-    {
-        const uint32_t driver5 = as<Vehicle>(call.reg(s0))->driver;
-        currentGroup = as<Driver>(driver5)->currentGroup;
-        const uint32_t attractorPoints = as<Driver>(driver5)->attractorPoints;
-        call.leave(v1, driver5);
-        call.leave(a0, attractorPoints);
-        call.leave(a1, currentGroup);
-    }
-    if (wide(currentGroup) == call.reg64(v0))
-    {
+        call.leave(v0, as<Driver>(call.reg(a0))->targetVehicle);
+        if (call.reg64(v0) == 0)
         {
-            const uint32_t currentPoint = as<Driver>(call.reg(v1))->currentPoint;
-            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(a0));
-            const uint32_t v1Value2 = currentPoint << 5;
-            const uint32_t ai7 = as<Vehicle>(call.reg(s0))->ai;
-            const uint32_t attractPoint = v1Value2 + attractPoints;
-            // type: attractPoint AttractPoint
-            const uint64_t group = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint)->group)));
-            const uint32_t v0Value4 = static_cast<uint32_t>(group) << 2;
-            const uint32_t attractorPoints2 = call.reg(a0) + v0Value4;
-            // type: attractorPoints2 AttractorPoints
-            const uint32_t attractGroup = as<AttractorPoints>(attractorPoints2)->groups[0];
-            // type: attractGroup AttractGroup
-            f[0] = as<AttractGroup>(attractGroup)->maxBeadRange;
-            call.leave(v0, v0Value4);
-            call.leave(v1, attractGroup);
-            call.leave(a0, attractorPoints2);
-            call.leave(a1, attractPoints);
-            call.leave(a2, ai7);
+            call.leave(a2, as<Vehicle>(call.reg(s0))->ai);
+            goto noRange;
         }
-        goto setRange;
+        call.leave(a1, as<Driver>(call.reg(a0))->targetPos);
+        call.leave(a0, as<Driver>(call.reg(a0))->attractorPoints);
+        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kPointGroupFound)) return;
+    pointGroupFound:
+        {
+            const uint32_t driver5 = as<Vehicle>(call.reg(s0))->driver;
+            currentGroup = as<Driver>(driver5)->currentGroup;
+            const uint32_t attractorPoints = as<Driver>(driver5)->attractorPoints;
+            call.leave(v1, driver5);
+            call.leave(a0, attractorPoints);
+            call.leave(a1, currentGroup);
+        }
+        if (wide(currentGroup) == call.reg64(v0))
+        {
+            {
+                const uint32_t currentPoint = as<Driver>(call.reg(v1))->currentPoint;
+                const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(a0));
+                const uint32_t v1Value2 = currentPoint << 5;
+                const uint32_t ai7 = as<Vehicle>(call.reg(s0))->ai;
+                const uint32_t attractPoint = v1Value2 + attractPoints;
+                // type: attractPoint AttractPoint
+                const uint64_t group = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint)->group)));
+                const uint32_t v0Value4 = static_cast<uint32_t>(group) << 2;
+                const uint32_t attractorPoints2 = call.reg(a0) + v0Value4;
+                // type: attractorPoints2 AttractorPoints
+                const uint32_t attractGroup = as<AttractorPoints>(attractorPoints2)->groups[0];
+                // type: attractGroup AttractGroup
+                f[0] = as<AttractGroup>(attractGroup)->maxBeadRange;
+                call.leave(v0, v0Value4);
+                call.leave(v1, attractGroup);
+                call.leave(a0, attractorPoints2);
+                call.leave(a1, attractPoints);
+                call.leave(a2, ai7);
+            }
+        }
+        else
+        {
+            call.move(a2, v0);
+            if (call.callGuest(8, kAttractGetMaxRangeForBeadBetweenGroups, kRangeFound)) return;
+        rangeFound:
+            call.leave(a2, as<Vehicle>(call.reg(s0))->ai);
+        }
+        as<AiRecord>(call.reg(a2))->beadRange = f[0];
+        call.leave(v0, as<AiRecord>(call.reg(a2))->ramming);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v1, as<Vehicle>(call.reg(s0))->frameTime);
+            goto countClock;
+        }
+        call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
+        f[3] = as<AiRecord>(call.reg(a2))->targetDistance;
+        f[0] = as<Driver>(call.reg(v0))->distToTarget;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<Vehicle>(call.reg(s0))->frameTime);
+            goto countClock;
+        }
+        {
+            const uint32_t vehicle = as<Driver>(call.reg(v0))->targetVehicle;
+            // type: vehicle Vehicle
+            f[0] = as<Vehicle>(call.reg(s0))->positionWord8;
+            f[2] = as<Vehicle>(vehicle)->positionWord8;
+            f[1] = 0x3f000000u;
+            f[0] = bozo::fsub(ctx, f[0], f[2]);
+            f[1] = bozo::fmul(ctx, f[3], f[1]);
+            f[0] = f[0] & 0x7FFFFFFFu;
+            call.leave(at, 0x3f000000);
+            call.leave(v0, vehicle);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<Vehicle>(call.reg(s0))->frameTime);
+            goto countClock;
+        }
+        as<AiRecord>(call.reg(a2))->beadRange = 0;
+        goto readStep;
     }
-    call.move(a2, v0);
-    if (call.callGuest(8, kAttractGetMaxRangeForBeadBetweenGroups, kRangeFound)) return;
-rangeFound:
-    call.leave(a2, as<Vehicle>(call.reg(s0))->ai);
-setRange:
-    as<AiRecord>(call.reg(a2))->beadRange = f[0];
-    call.leave(v0, as<AiRecord>(call.reg(a2))->ramming);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v1, as<Vehicle>(call.reg(s0))->frameTime);
-        goto countClock;
-    }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
-    f[3] = as<AiRecord>(call.reg(a2))->targetDistance;
-    f[0] = as<Driver>(call.reg(v0))->distToTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v1, as<Vehicle>(call.reg(s0))->frameTime);
-        goto countClock;
-    }
-    {
-        const uint32_t vehicle = as<Driver>(call.reg(v0))->targetVehicle;
-        // type: vehicle Vehicle
-        f[0] = as<Vehicle>(call.reg(s0))->positionWord8;
-        f[2] = as<Vehicle>(vehicle)->positionWord8;
-        f[1] = 0x3f000000u;
-        f[0] = bozo::fsub(ctx, f[0], f[2]);
-        f[1] = bozo::fmul(ctx, f[3], f[1]);
-        f[0] = f[0] & 0x7FFFFFFFu;
-        call.leave(at, 0x3f000000);
-        call.leave(v0, vehicle);
-    }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v1, as<Vehicle>(call.reg(s0))->frameTime);
-        goto countClock;
-    }
-    as<AiRecord>(call.reg(a2))->beadRange = 0;
-    goto readStep;
-lowMode:
     call.leave(a2, as<Vehicle>(call.reg(s0))->ai);
 noRange:
     as<AiRecord>(call.reg(a2))->beadRange = 0;
@@ -11316,25 +11395,26 @@ notTurning:
     if (!bozo::fcond(ctx))
     {
         call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-        goto checkTarget;
     }
-    f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
-    f[0] = call.read<uint32_t>(0x4f70b4); // 0.366667f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto readModeRecord;
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
-    as<Vehicle>(vehicleSaved)->padDriveByte = 0;
-    f[12] = as<Driver>(call.reg(a0))->headingToTarget;
-    if (call.callGuest(8, kDriverSmoothlyTurn, kTurnedClose)) return;
-turnedClose:
-    call.leave64(ra, as<VehicleAiTurnAndShootFrame>(call.sp())->savedRa);
-    goto restore;
-readModeRecord:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-checkTarget:
+    else
+    {
+        f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
+        f[0] = call.read<uint32_t>(0x4f70b4); // 0.366667f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
+            as<Vehicle>(vehicleSaved)->padDriveByte = 0;
+            f[12] = as<Driver>(call.reg(a0))->headingToTarget;
+            if (call.callGuest(8, kDriverSmoothlyTurn, kTurnedClose)) return;
+        turnedClose:
+            call.leave64(ra, as<VehicleAiTurnAndShootFrame>(call.sp())->savedRa);
+            goto restore;
+        }
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+    }
     // type: a1 AiRecord
     {
         const uint32_t targetVehicle = as<Driver>(call.reg(a0))->targetVehicle;
@@ -11349,51 +11429,53 @@ checkTarget:
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<AiRecord>(call.reg(a1))->ramming);
-        goto checkDrive;
     }
-    call.leave(a1, 1);
-    if (call.callGuest(8, kDriverCalcDistFromRoadCenter, kOffsetMeasured)) return;
-offsetMeasured:
+    else
     {
-        const uint32_t ai3 = as<Vehicle>(vehicleSaved)->ai;
-        f[1] = 0x42c80000u;
-        f[0] = as<AiRecord>(ai3)->beadRange;
-        call.leave(at, 0x42c80000);
-        call.leave(a1, ai3);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kDriverCalcDistFromRoadCenter, kOffsetMeasured)) return;
+    offsetMeasured:
+        {
+            const uint32_t ai3 = as<Vehicle>(vehicleSaved)->ai;
+            f[1] = 0x42c80000u;
+            f[0] = as<AiRecord>(ai3)->beadRange;
+            call.leave(at, 0x42c80000);
+            call.leave(a1, ai3);
+        }
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+        {
+            as<Vehicle>(vehicleSaved)->padDriveByte = 0;
+            as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
+        }
+        call.leave(v0, as<AiRecord>(call.reg(a1))->ramming);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, 1);
-    if (bozo::fcond(ctx))
-    {
-        as<Vehicle>(vehicleSaved)->padDriveByte = 0;
-        as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
-    }
-    call.leave(v0, as<AiRecord>(call.reg(a1))->ramming);
-checkDrive:
     call.leave(s1, 0);
-    if (call.reg64(v0) != 0)
-        goto driveThis;
-    call.leave(v0, as<AiRecord>(call.reg(a1))->mayRam);
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.reg64(v0) != 0)
+    if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Driver>(call.reg(a0))->targetGroupVisible);
+        call.leave(v0, as<AiRecord>(call.reg(a1))->mayRam);
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
         if (call.reg64(v0) != 0)
         {
-            call.move(a0, s0);
-            goto drive;
+            call.leave(v0, as<Driver>(call.reg(a0))->targetGroupVisible);
+            if (call.reg64(v0) != 0)
+            {
+                call.move(a0, s0);
+                goto drive;
+            }
+            f[0] = as<Driver>(call.reg(a0))->distFromRoadCenter;
         }
-        f[0] = as<Driver>(call.reg(a0))->distFromRoadCenter;
-        goto checkOffset;
+        else
+        {
+            f[0] = as<Driver>(call.reg(a0))->distFromRoadCenter;
+        }
+        f[1] = as<Driver>(call.reg(a0))->roadWidth;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+            goto speedUp;
     }
-    f[0] = as<Driver>(call.reg(a0))->distFromRoadCenter;
-checkOffset:
-    f[1] = as<Driver>(call.reg(a0))->roadWidth;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-        goto speedUp;
-driveThis:
     call.move(a0, s0);
 drive:
     call.leave(s1, 1);
@@ -11411,10 +11493,11 @@ speedUp:
         as<Vehicle>(vehicleSaved)->flags478Byte2 = call.reg(v0);
         as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
         as<Vehicle>(vehicleSaved)->driftButton = call.reg(v0);
-        goto checkWeaponRange;
     }
-    as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
-checkWeaponRange:
+    else
+    {
+        as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
+    }
     {
         const uint32_t chosenWeapon = as<AiRecord>(call.reg(a1))->chosenWeapon;
         f[1] = as<AiRecord>(call.reg(a1))->targetDistance;
@@ -11434,18 +11517,19 @@ checkTurn:
     if (call.reg64(s1) != 0)
     {
         call.leave(v0, as<Vehicle>(vehicleSaved)->cs);
-        goto turnToTarget;
     }
-    f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
-    f[0] = call.read<uint32_t>(0x4f70b8); // 0.0733333f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
+    else
     {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->launcherWeapon);
-        goto checkReload;
+        f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
+        f[0] = call.read<uint32_t>(0x4f70b8); // 0.0733333f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->launcherWeapon);
+            goto checkReload;
+        }
+        call.leave(v0, as<Vehicle>(vehicleSaved)->cs);
     }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->cs);
-turnToTarget:
     // type: v0 HierCsPool
     call.leave64(a0, call.reg64(sp) | 0x4ull);
     f[1] = as<AiRecord>(call.reg(a1))->targetYaw;
@@ -11465,17 +11549,18 @@ checkReload:
     if (call.reg64(a0) != 5ull)
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
-        goto checkKindC0;
     }
-    call.leave(v1, as<Vehicle>(vehicleSaved)->weaponVariant[5]);
-    call.leave(v0, 0xd);
-    if (call.reg64(v1) == 0xdull)
+    else
     {
-        call.leave(v0, as<AiRecord>(call.reg(a1))->shotClock);
-        goto reload;
+        call.leave(v1, as<Vehicle>(vehicleSaved)->weaponVariant[5]);
+        call.leave(v0, 0xd);
+        if (call.reg64(v1) == 0xdull)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a1))->shotClock);
+            goto reload;
+        }
+        call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
     }
-    call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
-checkKindC0:
     call.leave(v0, 0xc0);
     if (call.reg64(v1) != 0xc0ull)
     {
@@ -11703,32 +11788,33 @@ TMB_ROUTINE(0x104818, "aiUpdateAttack__7Vehicle", calls, none)
         if (call.reg64(v0) == 0)
             goto checkFiringState;
         call.leave(a1, 0);
-        goto setState;
     }
+    else
     {
-        const uint32_t targetVehicle = as<Driver>(call.reg(a3))->targetVehicle;
-        cloaked = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(targetVehicle)->cloaked));
-        call.leave(v0, targetVehicle);
-        call.leave64(v1, cloaked);
+        {
+            const uint32_t targetVehicle = as<Driver>(call.reg(a3))->targetVehicle;
+            cloaked = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(targetVehicle)->cloaked));
+            call.leave(v0, targetVehicle);
+            call.leave64(v1, cloaked);
+        }
+        if (cloaked == 0)
+        {
+            call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
+            goto checkHoldKinds;
+        }
+        {
+            const uint32_t attackState = as<AiRecord>(call.reg(a2))->attackState;
+            v0Value2 = static_cast<int64_t>(wide(attackState)) < 2;
+            call.leave(v0, v0Value2);
+        }
+        if (wide(v0Value2) != 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
+            goto checkFiringState;
+        }
+        call.move(a0, s0);
+        call.leave(a1, 1);
     }
-    if (cloaked == 0)
-    {
-        call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
-        goto checkHoldKinds;
-    }
-    {
-        const uint32_t attackState = as<AiRecord>(call.reg(a2))->attackState;
-        v0Value2 = static_cast<int64_t>(wide(attackState)) < 2;
-        call.leave(v0, v0Value2);
-    }
-    if (wide(v0Value2) != 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
-        goto checkFiringState;
-    }
-    call.move(a0, s0);
-    call.leave(a1, 1);
-setState:
      if (call.callGuest(8, kAiSetAttackState, kStateReset)) return;
 stateReset:
     call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
@@ -11844,154 +11930,157 @@ gunsChecked:
         call.leave(t0, ai2);
         call.leave(t1, game2);
     }
-    if (static_cast<int64_t>(wide(difficulty)) <= 0)
-        goto readModeRecord;
+    if (static_cast<int64_t>(wide(difficulty)) > 0)
     {
-        const uint32_t driver2 = as<Vehicle>(vehicleSaved)->driver;
-        targetVehicle2 = as<Driver>(driver2)->targetVehicle;
-        call.leave(a0, targetVehicle2);
-        call.leave(a1, driver2);
-        call.leave(a3, driver2);
-    }
-    if (wide(targetVehicle2) == 0)
-        goto readMode;
-    {
-        as<AiRecord>(call.reg(a2))->mayRam = 1u;
-        targetGroupVisible = as<Driver>(call.reg(a3))->targetGroupVisible;
-        call.leave(v0, 1);
-        call.leave(v1, targetGroupVisible);
-    }
-    if (wide(targetGroupVisible) == 0)
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->cloaked)));
-    if (call.reg64(v0) != 0)
-    {
-        as<AiRecord>(call.reg(a2))->mayRam = 0;
-        goto readTarget;
-    }
-    call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
-    call.leave(v0, 0x140);
-    if (call.reg64(v1) != 0x140ull)
-    {
-        call.leave(a0, as<Driver>(call.reg(a1))->targetVehicle);
-        goto checkTargetFlag483;
-    }
-    f[0] = as<AiRecord>(call.reg(a2))->targetYawFromTarget;
-    f[1] = call.read<uint32_t>(0x4f7188); // 1.0472f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (bozo::fcond(ctx))
-    {
-        as<AiRecord>(call.reg(a2))->mayRam = 0;
-        goto readTarget;
-    }
-    call.leave(a0, as<Driver>(call.reg(a1))->targetVehicle);
-checkTargetFlag483:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->frozen)));
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    {
-        const uint32_t ramHitFramesLimit = as<AiRecord>(call.reg(t0))->ramHitFramesLimit;
-        const uint32_t recentCarHitFrames = as<Vehicle>(vehicleSaved)->recentCarHitFrames;
-        v0Value9 = static_cast<int64_t>(wide(ramHitFramesLimit)) < static_cast<int64_t>(wide(recentCarHitFrames));
-        call.leave(v0, v0Value9);
-        call.leave(v1, recentCarHitFrames);
-    }
-    if (wide(v0Value9) == 0)
-    {
-        call.leave(v0, as<Vehicle>(vehicleSaved)->prevMask100);
-        goto checkFlag5a5;
-    }
-    f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
-    call.leave(at, 0x42480000); // 50.0f
-    f[0] = 0x42480000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    as<AiRecord>(call.reg(a2))->mayRam = 0;
-    goto readTarget;
-checkFlag5a5:
-    {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0x1a0000);
-        if (c)
+        {
+            const uint32_t driver2 = as<Vehicle>(vehicleSaved)->driver;
+            targetVehicle2 = as<Driver>(driver2)->targetVehicle;
+            call.leave(a0, targetVehicle2);
+            call.leave(a1, driver2);
+            call.leave(a3, driver2);
+        }
+        if (wide(targetVehicle2) == 0)
+            goto readMode;
+        {
+            as<AiRecord>(call.reg(a2))->mayRam = 1u;
+            targetGroupVisible = as<Driver>(call.reg(a3))->targetGroupVisible;
+            call.leave(v0, 1);
+            call.leave(v1, targetGroupVisible);
+        }
+        if (wide(targetGroupVisible) == 0)
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            goto checkMode5;
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->cloaked)));
+        if (call.reg64(v0) != 0)
+        {
+            as<AiRecord>(call.reg(a2))->mayRam = 0;
             goto readTarget;
-    }
-    {
-        const uint64_t v0Value10 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value11 = call.reg(t1) + static_cast<uint32_t>(v0Value10);
-        gameMode = fieldAt<&TheGame::gameMode>(v0Value11 + 0x6650);
-        call.leave(v0, v0Value11);
-        call.leave(v1, gameMode);
-    }
-    if (wide(gameMode) == 0)
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    f[0] = as<AiRecord>(call.reg(a2))->targetYawFromTarget;
-    f[1] = call.read<uint32_t>(0x4f718c); // 0.523599f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    f[0] = as<AiRecord>(call.reg(a2))->targetYaw;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
-    call.leave(at, 0x42c80000); // 100.0f
-    f[0] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->recentHit);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        // type: a0 Vehicle
-        goto checkMode5;
-    }
-    f[1] = as<Vehicle>(call.reg(a0))->baseMass;
-    f[0] = as<AiRecord>(call.reg(a2))->ramMassLimit;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
-        goto checkMode5;
-    }
-    f[12] = 0;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[13] = 0x3f800000u;
-     if (call.callGuest(8, kMathfRandf, kRamRolled)) return;
-ramRolled:
-    call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
-    // type: a2 AiRecord
-    f[1] = as<AiRecord>(call.reg(a2))->ramChance;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (bozo::fcond(ctx))
-    {
-        as<AiRecord>(call.reg(a2))->mayRam = 0;
-        goto readModeRecord;
+        }
+        call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
+        call.leave(v0, 0x140);
+        if (call.reg64(v1) != 0x140ull)
+        {
+            call.leave(a0, as<Driver>(call.reg(a1))->targetVehicle);
+        }
+        else
+        {
+            f[0] = as<AiRecord>(call.reg(a2))->targetYawFromTarget;
+            f[1] = call.read<uint32_t>(0x4f7188); // 1.0472f
+            f[0] = f[0] & 0x7FFFFFFFu;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            if (bozo::fcond(ctx))
+            {
+                as<AiRecord>(call.reg(a2))->mayRam = 0;
+                goto readTarget;
+            }
+            call.leave(a0, as<Driver>(call.reg(a1))->targetVehicle);
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->frozen)));
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            goto checkMode5;
+        }
+        {
+            const uint32_t ramHitFramesLimit = as<AiRecord>(call.reg(t0))->ramHitFramesLimit;
+            const uint32_t recentCarHitFrames = as<Vehicle>(vehicleSaved)->recentCarHitFrames;
+            v0Value9 = static_cast<int64_t>(wide(ramHitFramesLimit)) < static_cast<int64_t>(wide(recentCarHitFrames));
+            call.leave(v0, v0Value9);
+            call.leave(v1, recentCarHitFrames);
+        }
+        if (wide(v0Value9) == 0)
+        {
+            call.leave(v0, as<Vehicle>(vehicleSaved)->prevMask100);
+        }
+        else
+        {
+            f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
+            call.leave(at, 0x42480000); // 50.0f
+            f[0] = 0x42480000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            if (!bozo::fcond(ctx))
+            {
+                call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+                goto checkMode5;
+            }
+            as<AiRecord>(call.reg(a2))->mayRam = 0;
+            goto readTarget;
+        }
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0x1a0000);
+            if (c)
+                goto readTarget;
+        }
+        {
+            const uint64_t v0Value10 = call.reg64(v0) | 0x8000ull;
+            const uint32_t v0Value11 = call.reg(t1) + static_cast<uint32_t>(v0Value10);
+            gameMode = fieldAt<&TheGame::gameMode>(v0Value11 + 0x6650);
+            call.leave(v0, v0Value11);
+            call.leave(v1, gameMode);
+        }
+        if (wide(gameMode) == 0)
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            goto checkMode5;
+        }
+        f[0] = as<AiRecord>(call.reg(a2))->targetYawFromTarget;
+        f[1] = call.read<uint32_t>(0x4f718c); // 0.523599f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            goto checkMode5;
+        }
+        f[0] = as<AiRecord>(call.reg(a2))->targetYaw;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            goto checkMode5;
+        }
+        f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
+        call.leave(at, 0x42c80000); // 100.0f
+        f[0] = 0x42c80000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            goto checkMode5;
+        }
+        call.leave(v0, as<Vehicle>(vehicleSaved)->recentHit);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            // type: a0 Vehicle
+            goto checkMode5;
+        }
+        f[1] = as<Vehicle>(call.reg(a0))->baseMass;
+        f[0] = as<AiRecord>(call.reg(a2))->ramMassLimit;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
+            goto checkMode5;
+        }
+        f[12] = 0;
+        call.leave(at, 0x3f800000); // 1.0f
+        f[13] = 0x3f800000u;
+         if (call.callGuest(8, kMathfRandf, kRamRolled)) return;
+    ramRolled:
+        call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
+        // type: a2 AiRecord
+        f[1] = as<AiRecord>(call.reg(a2))->ramChance;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            as<AiRecord>(call.reg(a2))->mayRam = 0;
+            goto readModeRecord;
+        }
     }
 readModeRecord:
     call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
@@ -11999,79 +12088,81 @@ readTarget:
     call.leave(a0, as<Driver>(call.reg(a3))->targetVehicle);
 checkMode5:
     call.leave(v0, 5);
-    if (call.reg64(a0) == 0)
-        goto readMode;
-    call.leave(v1, as<Driver>(call.reg(a3))->drivingMode);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(a0) != 0)
     {
-        call.leave(a0, as<Driver>(call.reg(a3))->drivingMode);
-        goto checkMode4;
-    }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->frozen)));
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<Driver>(call.reg(a3))->performing);
-        goto checkWeaponChoice;
-    }
-    call.leave(v0, as<Driver>(call.reg(a3))->targetGroupVisible);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
-        goto checkRam;
-    }
-    call.leave(v0, as<AiRecord>(call.reg(a2))->mayRam);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
-        goto checkRam;
-    }
-    f[1] = std::bit_cast<uint32_t>(as<Vehicle>(call.reg(a0))->mass);
-    f[0] = as<AiRecord>(call.reg(a2))->ramMassLimit;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
-        goto checkRam;
-    }
-    call.leave(v0, as<AiRecord>(call.reg(a2))->ramming);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
-        goto checkRam;
-    }
-    call.leave(v0, 1);
-    as<AiRecord>(call.reg(a2))->ramming = 1u;
-    as<Driver>(call.reg(a3))->performing = 1u;
-    as<Driver>(call.reg(a3))->turning = 0;
-    as<Driver>(call.reg(a3))->movingBetweenPoints = 0;
-    as<AiRecord>(call.reg(a2))->targetRammable = 1u;
-    goto readRamFlag;
-checkWeaponChoice:
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
-        goto checkRam;
-    }
-    call.leave(v0, as<Driver>(call.reg(a3))->sniping);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
-        goto checkRam;
-    }
-    call.leave(a1, as<AiRecord>(call.reg(a2))->chosenWeapon);
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiIsGoodWeaponChoice, kWeaponChecked)) return;
-weaponChecked:
-    if (call.reg64(v0) != 0)
-    {
+        call.leave(v1, as<Driver>(call.reg(a3))->drivingMode);
+        if (call.reg64(v1) != call.reg64(v0))
+        {
+            call.leave(a0, as<Driver>(call.reg(a3))->drivingMode);
+            goto checkMode4;
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a0))->frozen)));
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<Driver>(call.reg(a3))->performing);
+        }
+        else
+        {
+            call.leave(v0, as<Driver>(call.reg(a3))->targetGroupVisible);
+            if (call.reg64(v0) == 0)
+            {
+                call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
+                goto checkRam;
+            }
+            call.leave(v0, as<AiRecord>(call.reg(a2))->mayRam);
+            if (call.reg64(v0) == 0)
+            {
+                call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
+                goto checkRam;
+            }
+            f[1] = std::bit_cast<uint32_t>(as<Vehicle>(call.reg(a0))->mass);
+            f[0] = as<AiRecord>(call.reg(a2))->ramMassLimit;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            if (!bozo::fcond(ctx))
+            {
+                call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
+                goto checkRam;
+            }
+            call.leave(v0, as<AiRecord>(call.reg(a2))->ramming);
+            if (call.reg64(v0) != 0)
+            {
+                call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
+                goto checkRam;
+            }
+            call.leave(v0, 1);
+            as<AiRecord>(call.reg(a2))->ramming = 1u;
+            as<Driver>(call.reg(a3))->performing = 1u;
+            as<Driver>(call.reg(a3))->turning = 0;
+            as<Driver>(call.reg(a3))->movingBetweenPoints = 0;
+            as<AiRecord>(call.reg(a2))->targetRammable = 1u;
+            goto readRamFlag;
+        }
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
+            goto checkRam;
+        }
+        call.leave(v0, as<Driver>(call.reg(a3))->sniping);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
+            goto checkRam;
+        }
+        call.leave(a1, as<AiRecord>(call.reg(a2))->chosenWeapon);
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiIsGoodWeaponChoice, kWeaponChecked)) return;
+    weaponChecked:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
+            goto readRamFlag;
+        }
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiPickBestWeaponToFireNow, kWeaponPicked)) return;
+    weaponPicked:
         call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
         goto readRamFlag;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiPickBestWeaponToFireNow, kWeaponPicked)) return;
-weaponPicked:
-    call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
-    goto readRamFlag;
 readMode:
     // type: a3 Driver
     call.leave(a0, as<Driver>(call.reg(a3))->drivingMode);
@@ -12125,13 +12216,14 @@ checkAngle:
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.move(a0, s0);
-    if (!bozo::fcond(ctx))
-        goto readRamFlag;
-    call.leave(a1, 0x78);
-    call.leave(a2, 1);
-    if (call.callGuest(8, kAiInitTurnAndShoot, kTurnStarted)) return;
-turnStarted:
-    call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
+    if (bozo::fcond(ctx))
+    {
+        call.leave(a1, 0x78);
+        call.leave(a2, 1);
+        if (call.callGuest(8, kAiInitTurnAndShoot, kTurnStarted)) return;
+    turnStarted:
+        call.leave(a2, as<Vehicle>(vehicleSaved)->ai);
+    }
 readRamFlag:
     call.leave(v0, as<AiRecord>(call.reg(a2))->beadChecked);
 checkRam:
@@ -12158,52 +12250,54 @@ checkRam:
     {
         as<AiRecord>(call.reg(a2))->huntBeadClock = 0;
         as<AiRecord>(call.reg(a2))->beadChecked = 0;
-        goto readState;
     }
+    else
     {
-        const uint32_t driver3 = as<Vehicle>(vehicleSaved)->driver;
-        // type: driver3 Driver
-        turning = as<Driver>(driver3)->turning;
-        call.leave(v0, turning);
-        call.leave(v1, driver3);
-    }
-    if (wide(turning) != 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
-        goto checkFiringState;
-    }
-    {
-        const uint32_t unseenTime2 = as<AiRecord>(call.reg(a2))->unseenTime;
-        v0Value15 = static_cast<int64_t>(wide(unseenTime2)) < 10;
-        call.leave(v0, v0Value15);
-    }
-    if (wide(v0Value15) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
-        goto checkFiringState;
-    }
-    call.leave(v0, as<Driver>(call.reg(v1))->targetGroupVisible);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
-        goto checkFiringState;
-    }
-    call.leave(v0, as<AiRecord>(call.reg(a2))->mayRam);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
-        goto checkFiringState;
-    }
-    f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
-    f[0] = as<AiRecord>(call.reg(a2))->beadRange;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, 1);
-    if (bozo::fcond(ctx))
-    {
-        as<AiRecord>(call.reg(a2))->ramming = call.reg(v0);
-        as<Driver>(call.reg(v1))->performing = call.reg(v0);
-        as<Driver>(call.reg(v1))->turning = 0;
-        as<Driver>(call.reg(v1))->movingBetweenPoints = 0;
+        {
+            const uint32_t driver3 = as<Vehicle>(vehicleSaved)->driver;
+            // type: driver3 Driver
+            turning = as<Driver>(driver3)->turning;
+            call.leave(v0, turning);
+            call.leave(v1, driver3);
+        }
+        if (wide(turning) != 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
+            goto checkFiringState;
+        }
+        {
+            const uint32_t unseenTime2 = as<AiRecord>(call.reg(a2))->unseenTime;
+            v0Value15 = static_cast<int64_t>(wide(unseenTime2)) < 10;
+            call.leave(v0, v0Value15);
+        }
+        if (wide(v0Value15) == 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
+            goto checkFiringState;
+        }
+        call.leave(v0, as<Driver>(call.reg(v1))->targetGroupVisible);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
+            goto checkFiringState;
+        }
+        call.leave(v0, as<AiRecord>(call.reg(a2))->mayRam);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->attackState);
+            goto checkFiringState;
+        }
+        f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
+        f[0] = as<AiRecord>(call.reg(a2))->beadRange;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+        {
+            as<AiRecord>(call.reg(a2))->ramming = call.reg(v0);
+            as<Driver>(call.reg(v1))->performing = call.reg(v0);
+            as<Driver>(call.reg(v1))->turning = 0;
+            as<Driver>(call.reg(v1))->movingBetweenPoints = 0;
+        }
     }
 readState:
     // type: a2 AiRecord
@@ -12217,113 +12311,117 @@ checkFiringState:
     if (wide(v0Value17) == 0)
     {
         call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
-        goto dispatch;
     }
-    {
-        const uint32_t chosenWeapon = as<AiRecord>(call.reg(a2))->chosenWeapon;
-        const uint32_t v0Value18 = chosenWeapon - 0x1;
-        v0Value19 = wide(v0Value18) < 0x8ull;
-        call.leave(v0, v0Value19);
-    }
-    if (wide(v0Value19) != 0)
-    {
-        call.leave(v0, as<AiRecord>(call.reg(a2))->chosenWeapon);
-        goto checkCount;
-    }
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAiSetAttackState, kBadWeaponReset)) return;
-badWeaponReset:
-    {
-        const uint32_t aiRecord = as<Vehicle>(vehicleSaved)->ai;
-        // type: aiRecord AiRecord
-        const uint32_t chosenWeapon2 = as<AiRecord>(aiRecord)->chosenWeapon;
-        call.leave(v0, chosenWeapon2);
-        call.leave(a2, aiRecord);
-    }
-checkCount:
-    {
-        const uint32_t a0Value3 = vehicleSaved + 0x22c4;
-        const uint32_t v0Value20 = call.reg(v0) << 2;
-        const uint32_t launcher = a0Value3 + v0Value20;
-        weaponAmmo = as<Launcher>(launcher - 0x188)->weaponAmmo[1];
-        call.leave(v0, v0Value20);
-        call.leave(v1, weaponAmmo);
-        call.leave(a0, launcher);
-    }
-    if (static_cast<int64_t>(wide(weaponAmmo)) > 0)
-    {
-        f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
-        goto checkCloseShot;
-    }
-    call.leave(v0, 1);
-    as<Launcher>(call.reg(a0) - 0x188)->weaponAmmo[1] = 1u;
-    f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
-checkCloseShot:
-    call.leave(at, 0x43960000); // 300.0f
-    f[0] = 0x43960000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
-        goto dispatch;
-    }
-    f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
-    f[1] = call.read<uint32_t>(0x4f7198); // 0.4f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
-        goto dispatch;
-    }
-    {
-        const uint32_t aimedFireClock2 = as<AiRecord>(call.reg(a2))->aimedFireClock;
-        const uint32_t aimedFireDelay = as<AiRecord>(call.reg(a2))->aimedFireDelay;
-        v0Value21 = static_cast<int64_t>(wide(aimedFireDelay)) < static_cast<int64_t>(wide(aimedFireClock2));
-        call.leave(v0, v0Value21);
-        call.leave(v1, aimedFireClock2);
-    }
-    if (wide(v0Value21) == 0)
-    {
-        call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
-        goto dispatch;
-    }
-    f[0] = as<AiRecord>(call.reg(a2))->targetYaw;
-    f[1] = call.read<uint32_t>(0x4f719c); // 0.174533f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
-        goto dispatch;
-    }
-    f[0] = as<AiRecord>(call.reg(a2))->targetPitch;
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, sdata->game);
-    if (bozo::fcond(ctx))
+    else
     {
         {
-            f[2] = 0x3e800000u;
-            const uint32_t v0Value22 = call.reg(v0) + 0x1b0000u;
-            // type: v0Value22 TheGame 0x1b0000
-            f[0] = fieldAt<&TheGame::aiHealthRatio>(v0Value22 + 0x3d80);
-            f[1] = fieldAt<&TheGame::lowestPlayerHealthRatio>(v0Value22 + 0x3d84);
-            f[0] = bozo::fmul(ctx, f[0], f[2]);
-            call.leave(at, 0x3e800000);
-            call.leave(v0, v0Value22);
-            call.leave(v1, 0x1b0000);
+            const uint32_t chosenWeapon = as<AiRecord>(call.reg(a2))->chosenWeapon;
+            const uint32_t v0Value18 = chosenWeapon - 0x1;
+            v0Value19 = wide(v0Value18) < 0x8ull;
+            call.leave(v0, v0Value19);
         }
+        if (wide(v0Value19) != 0)
+        {
+            call.leave(v0, as<AiRecord>(call.reg(a2))->chosenWeapon);
+        }
+        else
+        {
+            call.move(a0, s0);
+            call.leave(a1, 1);
+            if (call.callGuest(8, kAiSetAttackState, kBadWeaponReset)) return;
+        badWeaponReset:
+            {
+                const uint32_t aiRecord = as<Vehicle>(vehicleSaved)->ai;
+                // type: aiRecord AiRecord
+                const uint32_t chosenWeapon2 = as<AiRecord>(aiRecord)->chosenWeapon;
+                call.leave(v0, chosenWeapon2);
+                call.leave(a2, aiRecord);
+            }
+        }
+        {
+            const uint32_t a0Value3 = vehicleSaved + 0x22c4;
+            const uint32_t v0Value20 = call.reg(v0) << 2;
+            const uint32_t launcher = a0Value3 + v0Value20;
+            weaponAmmo = as<Launcher>(launcher - 0x188)->weaponAmmo[1];
+            call.leave(v0, v0Value20);
+            call.leave(v1, weaponAmmo);
+            call.leave(a0, launcher);
+        }
+        if (static_cast<int64_t>(wide(weaponAmmo)) > 0)
+        {
+            f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
+        }
+        else
+        {
+            call.leave(v0, 1);
+            as<Launcher>(call.reg(a0) - 0x188)->weaponAmmo[1] = 1u;
+            f[1] = as<AiRecord>(call.reg(a2))->targetDistance;
+        }
+        call.leave(at, 0x43960000); // 300.0f
+        f[0] = 0x43960000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
+            goto dispatch;
+        }
+        f[0] = as<Vehicle>(vehicleSaved)->steerRatio;
+        f[1] = call.read<uint32_t>(0x4f7198); // 0.4f
+        f[0] = f[0] & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-        call.leave(v0, 1);
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
+            goto dispatch;
+        }
+        {
+            const uint32_t aimedFireClock2 = as<AiRecord>(call.reg(a2))->aimedFireClock;
+            const uint32_t aimedFireDelay = as<AiRecord>(call.reg(a2))->aimedFireDelay;
+            v0Value21 = static_cast<int64_t>(wide(aimedFireDelay)) < static_cast<int64_t>(wide(aimedFireClock2));
+            call.leave(v0, v0Value21);
+            call.leave(v1, aimedFireClock2);
+        }
+        if (wide(v0Value21) == 0)
+        {
+            call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
+            goto dispatch;
+        }
+        f[0] = as<AiRecord>(call.reg(a2))->targetYaw;
+        f[1] = call.read<uint32_t>(0x4f719c); // 0.174533f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
+            goto dispatch;
+        }
+        f[0] = as<AiRecord>(call.reg(a2))->targetPitch;
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, sdata->game);
         if (bozo::fcond(ctx))
         {
-            as<AiRecord>(call.reg(a2))->fireMode = call.reg(v0);
+            {
+                f[2] = 0x3e800000u;
+                const uint32_t v0Value22 = call.reg(v0) + 0x1b0000u;
+                // type: v0Value22 TheGame 0x1b0000
+                f[0] = fieldAt<&TheGame::aiHealthRatio>(v0Value22 + 0x3d80);
+                f[1] = fieldAt<&TheGame::lowestPlayerHealthRatio>(v0Value22 + 0x3d84);
+                f[0] = bozo::fmul(ctx, f[0], f[2]);
+                call.leave(at, 0x3e800000);
+                call.leave(v0, v0Value22);
+                call.leave(v1, 0x1b0000);
+            }
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            call.leave(v0, 1);
+            if (bozo::fcond(ctx))
+            {
+                as<AiRecord>(call.reg(a2))->fireMode = call.reg(v0);
+            }
+            as<AiRecord>(call.reg(a2))->aimedFireClock = 0;
         }
-        as<AiRecord>(call.reg(a2))->aimedFireClock = 0;
+        call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
     }
-    call.leave(v1, as<AiRecord>(call.reg(a2))->attackState);
 dispatch:
     call.leave(v0, call.reg64(v1) < 0x9ull);
     {
@@ -12935,19 +13033,21 @@ offsetRolled:
     f[2] = as<AiRecord>(call.reg(a0))->minSideOffset;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     as<AiRecord>(call.reg(a0))->sideOffset = f[1];
-    if (!bozo::fcond(ctx))
-        goto done;
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
+    if (bozo::fcond(ctx))
     {
-        f[0] = f[2] ^ 0x80000000;
-        goto setNegative;
+        f[0] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            f[0] = f[2] ^ 0x80000000;
+        }
+        else
+        {
+            as<AiRecord>(call.reg(a0))->sideOffset = f[2];
+            goto done;
+        }
+        as<AiRecord>(call.reg(a0))->sideOffset = f[0];
     }
-    as<AiRecord>(call.reg(a0))->sideOffset = f[2];
-    goto done;
-setNegative:
-    as<AiRecord>(call.reg(a0))->sideOffset = f[0];
 done:
     return finish();
 }
@@ -13125,51 +13225,51 @@ TMB_ROUTINE(0x102108, "aiMoveBetweenPoints__7Vehicle", calls, none)
         call.leave(s7, 0);
         call.leave(fp, 1);
     }
-    if (wide(specialAttackActive) == 0)
-        goto readModeRecord;
-    call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
-    call.leave(v0, 5);
-    if (call.reg64(v1) != 5ull)
+    if (wide(specialAttackActive) != 0)
     {
-        if (call.reg64(v1) != call.reg64(fp))
+        call.leave(v1, as<AiRecord>(call.reg(a0))->chosenWeapon);
+        call.leave(v0, 5);
+        if (call.reg64(v1) != 5ull)
         {
-            call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-            goto checkSeek;
+            if (call.reg64(v1) != call.reg64(fp))
+            {
+                call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+                goto checkSeek;
+            }
+            call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
+            call.leave(v0, 0xc0);
+            if (call.reg64(v1) != 0xc0ull)
+            {
+                call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+                goto checkSeek;
+            }
         }
-        call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
-        call.leave(v0, 0xc0);
-        if (call.reg64(v1) != 0xc0ull)
-        {
-            call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-            goto checkSeek;
-        }
+        call.move(a0, s2);
+        if (call.callGuest(8, kAiUpdateControlPadForTwoStageAttack, kTwoStageDone)) return;
+    twoStageDone:
+        call.leave64(ra, as<VehicleAiMoveBetweenPointsFrame>(call.sp())->savedRa);
+        goto restore;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kAiUpdateControlPadForTwoStageAttack, kTwoStageDone)) return;
-twoStageDone:
-    call.leave64(ra, as<VehicleAiMoveBetweenPointsFrame>(call.sp())->savedRa);
-    goto restore;
-readModeRecord:
     call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
 checkSeek:
     call.leave(v1, 1);
     call.leave(v0, as<Driver>(call.reg(a3))->drivingState);
     call.move(a0, a3);
-    if (call.reg64(v0) != 1ull)
-        goto readMode;
-    call.leave(v1, as<Driver>(call.reg(a3))->goalPoint);
-    call.leave(v0, as<Driver>(call.reg(a3))->currentPoint);
-    if (call.reg64(v1) != call.reg64(v0))
+    if (call.reg64(v0) == 1ull)
     {
-        call.leave(v1, as<Driver>(call.reg(a0))->drivingMode);
-        goto checkPickupMode;
+        call.leave(v1, as<Driver>(call.reg(a3))->goalPoint);
+        call.leave(v0, as<Driver>(call.reg(a3))->currentPoint);
+        if (call.reg64(v1) != call.reg64(v0))
+        {
+            call.leave(v1, as<Driver>(call.reg(a0))->drivingMode);
+            goto checkPickupMode;
+        }
+        call.move(a0, s2);
+        if (call.callGuest(8, kAiSeekPointAndStop, kSeekDone)) return;
+    seekDone:
+        call.leave64(ra, as<VehicleAiMoveBetweenPointsFrame>(call.sp())->savedRa);
+        goto restore;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kAiSeekPointAndStop, kSeekDone)) return;
-seekDone:
-    call.leave64(ra, as<VehicleAiMoveBetweenPointsFrame>(call.sp())->savedRa);
-    goto restore;
-readMode:
     call.leave(v1, as<Driver>(call.reg(a0))->drivingMode);
 checkPickupMode:
     // type: a1 AiRecord
@@ -13180,111 +13280,112 @@ checkPickupMode:
             goto checkGoingForPickup;
     }
     call.leave(v1, as<Driver>(call.reg(a3))->drivingState);
-    if (call.reg64(v1) != call.reg64(v0))
-        goto checkGoingForPickup;
+    if (call.reg64(v1) == call.reg64(v0))
     {
-        const uint32_t pickupTarget = as<AiRecord>(call.reg(a1))->pickupTarget;
-        const uint32_t attractorPoints = as<Driver>(call.reg(a3))->attractorPoints;
-        const uint32_t a1Value = pickupTarget + 0x10;
-        call.leave(a0, attractorPoints);
-        call.leave(a1, a1Value);
-    }
-    if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kPickupGroupFound)) return;
-pickupGroupFound:
-    {
-        const uint32_t driver = as<Vehicle>(vehicleSaved)->driver;
-        // type: driver Driver
-        currentGroup = as<Driver>(driver)->currentGroup;
-        const uint32_t s0Value = vehicleSaved + 0x1d0;
-        call.leave(v1, currentGroup);
-        call.leave(a3, driver);
-        call.leave(s0, s0Value);
-    }
-    if (wide(currentGroup) != call.reg64(v0))
-        goto checkGoingForPickup;
-    call.leave(a0, as<Driver>(call.reg(a3))->targetPos);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfManhatDist, kPickupDistFound)) return;
-pickupDistFound:
-    call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-    // type: a3 Driver
-    f[20] = f[0];
-    f[0] = as<Driver>(call.reg(a3))->distToTarget;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.move(a2, s0);
-    if (!bozo::fcond(ctx))
-        goto checkGoingForPickup;
-    call.leave(a1, as<Driver>(call.reg(a3))->targetPos);
-    call.move(a0, sp);
-    if (call.callGuest(8, kMathfSubVector, kPickupVector)) return;
-pickupVector:
-    f[12] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupX;
-    f[13] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupY;
-    if (call.callGuest(8, kAtan2f, kPickupHeading)) return;
-pickupHeading:
-    {
-        const uint32_t driver2 = as<Vehicle>(vehicleSaved)->driver;
-        // type: driver2 Driver
-        nearPlayer = as<Vehicle>(vehicleSaved)->nearPlayer;
-        as<Driver>(driver2)->headingToTarget = f[0];
-        as<Driver>(driver2)->distToTarget = f[20];
-        call.leave(v0, nearPlayer);
-        call.leave(a3, driver2);
-    }
-    if (wide(nearPlayer) == 0)
-        goto checkGoingForPickup;
-    {
-        const uint32_t aiRecord = as<Vehicle>(vehicleSaved)->ai;
-        // type: aiRecord AiRecord
-        pickupChecked2 = as<AiRecord>(aiRecord)->pickupChecked;
-        call.leave(v0, aiRecord);
-        call.leave(v1, pickupChecked2);
-    }
-    if (wide(pickupChecked2) != 0)
-        goto checkGoingForPickup;
-    call.move(a0, s2);
-    if (call.callGuest(8, kAiCheckForPickup, kPickupChecked)) return;
-pickupChecked:
-    {
-        const uint32_t aiRecord2 = as<Vehicle>(vehicleSaved)->ai;
-        // type: aiRecord2 AiRecord
-        const uint64_t v0Value = call.reg64(v0);
-        const uint32_t driver3 = as<Vehicle>(vehicleSaved)->driver;
-        as<AiRecord>(aiRecord2)->pickupSeen = call.reg(v0);
-        call.leave(v1, aiRecord2);
-        call.leave(a3, driver3);
-        call.leave64(s6, v0Value);
+        {
+            const uint32_t pickupTarget = as<AiRecord>(call.reg(a1))->pickupTarget;
+            const uint32_t attractorPoints = as<Driver>(call.reg(a3))->attractorPoints;
+            const uint32_t a1Value = pickupTarget + 0x10;
+            call.leave(a0, attractorPoints);
+            call.leave(a1, a1Value);
+        }
+        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kPickupGroupFound)) return;
+    pickupGroupFound:
+        {
+            const uint32_t driver = as<Vehicle>(vehicleSaved)->driver;
+            // type: driver Driver
+            currentGroup = as<Driver>(driver)->currentGroup;
+            const uint32_t s0Value = vehicleSaved + 0x1d0;
+            call.leave(v1, currentGroup);
+            call.leave(a3, driver);
+            call.leave(s0, s0Value);
+        }
+        if (wide(currentGroup) != call.reg64(v0))
+            goto checkGoingForPickup;
+        call.leave(a0, as<Driver>(call.reg(a3))->targetPos);
+        call.move(a1, s0);
+        if (call.callGuest(8, kMathfManhatDist, kPickupDistFound)) return;
+    pickupDistFound:
+        call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+        // type: a3 Driver
+        f[20] = f[0];
+        f[0] = as<Driver>(call.reg(a3))->distToTarget;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        call.move(a2, s0);
+        if (!bozo::fcond(ctx))
+            goto checkGoingForPickup;
+        call.leave(a1, as<Driver>(call.reg(a3))->targetPos);
+        call.move(a0, sp);
+        if (call.callGuest(8, kMathfSubVector, kPickupVector)) return;
+    pickupVector:
+        f[12] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupX;
+        f[13] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupY;
+        if (call.callGuest(8, kAtan2f, kPickupHeading)) return;
+    pickupHeading:
+        {
+            const uint32_t driver2 = as<Vehicle>(vehicleSaved)->driver;
+            // type: driver2 Driver
+            nearPlayer = as<Vehicle>(vehicleSaved)->nearPlayer;
+            as<Driver>(driver2)->headingToTarget = f[0];
+            as<Driver>(driver2)->distToTarget = f[20];
+            call.leave(v0, nearPlayer);
+            call.leave(a3, driver2);
+        }
+        if (wide(nearPlayer) == 0)
+            goto checkGoingForPickup;
+        {
+            const uint32_t aiRecord = as<Vehicle>(vehicleSaved)->ai;
+            // type: aiRecord AiRecord
+            pickupChecked2 = as<AiRecord>(aiRecord)->pickupChecked;
+            call.leave(v0, aiRecord);
+            call.leave(v1, pickupChecked2);
+        }
+        if (wide(pickupChecked2) != 0)
+            goto checkGoingForPickup;
+        call.move(a0, s2);
+        if (call.callGuest(8, kAiCheckForPickup, kPickupChecked)) return;
+    pickupChecked:
+        {
+            const uint32_t aiRecord2 = as<Vehicle>(vehicleSaved)->ai;
+            // type: aiRecord2 AiRecord
+            const uint64_t v0Value = call.reg64(v0);
+            const uint32_t driver3 = as<Vehicle>(vehicleSaved)->driver;
+            as<AiRecord>(aiRecord2)->pickupSeen = call.reg(v0);
+            call.leave(v1, aiRecord2);
+            call.leave(a3, driver3);
+            call.leave64(s6, v0Value);
+        }
     }
 checkGoingForPickup:
     // type: a3 Driver
     call.leave(v0, 1);
-    if (call.reg64(s6) == 0)
-        goto checkFollowTarget;
+    if (call.reg64(s6) != 0)
     {
-        const uint32_t targetPos = as<Driver>(call.reg(a3))->targetPos;
-        as<Driver>(call.reg(a3))->nextPointChosen = call.reg(v0);
-        const uint32_t a1Value2 = vehicleSaved + 0x1d0;
-        as<Driver>(call.reg(a3))->aimPos = targetPos;
-        as<Driver>(call.reg(a3))->passedPoint = 0;
-        call.leave(a0, targetPos);
-        call.leave(a1, a1Value2);
-    }
-    if (call.callGuest(8, kMathfManhatDist2D, kPickupDist2D)) return;
-pickupDist2D:
-    call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-    // type: a3 Driver
-    f[2] = call.read<uint32_t>(0x4f70bc); // 0.366667f
-    f[1] = as<Driver>(call.reg(a3))->speedLimit;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
-    as<Driver>(call.reg(a3))->distToTarget = f[0];
-    if (bozo::fcond(ctx))
-    {
-        as<Driver>(call.reg(a3))->desiredSpeed = f[1];
+        {
+            const uint32_t targetPos = as<Driver>(call.reg(a3))->targetPos;
+            as<Driver>(call.reg(a3))->nextPointChosen = call.reg(v0);
+            const uint32_t a1Value2 = vehicleSaved + 0x1d0;
+            as<Driver>(call.reg(a3))->aimPos = targetPos;
+            as<Driver>(call.reg(a3))->passedPoint = 0;
+            call.leave(a0, targetPos);
+            call.leave(a1, a1Value2);
+        }
+        if (call.callGuest(8, kMathfManhatDist2D, kPickupDist2D)) return;
+    pickupDist2D:
+        call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+        // type: a3 Driver
+        f[2] = call.read<uint32_t>(0x4f70bc); // 0.366667f
+        f[1] = as<Driver>(call.reg(a3))->speedLimit;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
+        as<Driver>(call.reg(a3))->distToTarget = f[0];
+        if (bozo::fcond(ctx))
+        {
+            as<Driver>(call.reg(a3))->desiredSpeed = f[1];
+            goto checkEndLeg;
+        }
+        as<Driver>(call.reg(a3))->desiredSpeed = f[2];
         goto checkEndLeg;
     }
-    as<Driver>(call.reg(a3))->desiredSpeed = f[2];
-    goto checkEndLeg;
-checkFollowTarget:
     {
         const uint32_t ai2 = as<Vehicle>(vehicleSaved)->ai;
         losCheckThisFrame = as<AiRecord>(ai2)->losCheckThisFrame;
@@ -13292,45 +13393,46 @@ checkFollowTarget:
         call.leave(a2, ai2);
         call.leave(s5, 0);
     }
-    if (wide(losCheckThisFrame) == 0)
-        goto checkShortcut;
+    if (wide(losCheckThisFrame) != 0)
     {
-        const uint32_t targetVehicle = as<Driver>(call.reg(a3))->targetVehicle;
-        const uint32_t s0Value2 = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
-        const uint32_t a1Value3 = targetVehicle + 0x1d0;
-        call.leave(a0, s0Value2);
-        call.leave(a1, a1Value3);
-        call.leave(s0, s0Value2);
-    }
-    if (call.callGuest(8, kMathfSubVector, kTargetVector)) return;
-targetVector:
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMathfManhatDist2D, kTargetDist)) return;
-targetDist:
-    call.leave(at, 0x41a00000); // 20.0f
-    f[1] = 0x41a00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
+        {
+            const uint32_t targetVehicle = as<Driver>(call.reg(a3))->targetVehicle;
+            const uint32_t s0Value2 = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
+            const uint32_t a1Value3 = targetVehicle + 0x1d0;
+            call.leave(a0, s0Value2);
+            call.leave(a1, a1Value3);
+            call.leave(s0, s0Value2);
+        }
+        if (call.callGuest(8, kMathfSubVector, kTargetVector)) return;
+    targetVector:
+        call.move(a0, s0);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kMathfManhatDist2D, kTargetDist)) return;
+    targetDist:
+        call.leave(at, 0x41a00000); // 20.0f
+        f[1] = 0x41a00000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+            goto checkShortcut;
+        }
+        {
+            const uint32_t driver4 = as<Vehicle>(vehicleSaved)->driver;
+            const uint32_t ai3 = as<Vehicle>(vehicleSaved)->ai;
+            const uint32_t targetVehicle2 = as<Driver>(driver4)->targetVehicle;
+            const uint32_t a1Value4 = targetVehicle2 + 0x1d0;
+            call.leave(v0, driver4);
+            call.leave(a0, ai3);
+            call.leave(a1, a1Value4);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
+    targetCopied:
+        call.move(a0, s2);
+        if (call.callGuest(8, kAiGetBestPointToBeDrivingNow, kBestPointFound)) return;
+    bestPointFound:
         call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-        goto checkShortcut;
     }
-    {
-        const uint32_t driver4 = as<Vehicle>(vehicleSaved)->driver;
-        const uint32_t ai3 = as<Vehicle>(vehicleSaved)->ai;
-        const uint32_t targetVehicle2 = as<Driver>(driver4)->targetVehicle;
-        const uint32_t a1Value4 = targetVehicle2 + 0x1d0;
-        call.leave(v0, driver4);
-        call.leave(a0, ai3);
-        call.leave(a1, a1Value4);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
-targetCopied:
-    call.move(a0, s2);
-    if (call.callGuest(8, kAiGetBestPointToBeDrivingNow, kBestPointFound)) return;
-bestPointFound:
-    call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
 checkShortcut:
     {
         f[1] = as<Driver>(call.reg(a3))->distToTarget;
@@ -13340,162 +13442,162 @@ checkShortcut:
         f[22] = bozo::fsub(ctx, f[1], f[0]);
         call.leave(v0, v0Value2);
     }
-    if (wide(v0Value2) == 0)
-        goto noShortcut;
-    call.leave(v0, as<Driver>(call.reg(a3))->holdFire);
-    call.leave(s4, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, angleOff));
-    if (call.reg64(v0) == 0)
-        goto checkLegDone;
+    if (wide(v0Value2) != 0)
     {
-        const uint32_t ai4 = as<Vehicle>(vehicleSaved)->ai;
-        losCheckThisFrame2 = as<AiRecord>(ai4)->losCheckThisFrame;
-        call.leave(v0, ai4);
-        call.leave(v1, losCheckThisFrame2);
-    }
-    if (wide(losCheckThisFrame2) == 0)
-        goto checkLegDone;
-    call.leave(v0, as<Vehicle>(vehicleSaved)->reactedToCollision);
-    if (call.reg64(v0) != 0)
-        goto checkLegDone;
-    f[1] = as<Driver>(call.reg(a3))->straightDistance;
-    call.leave(at, 0x42c80000); // 100.0f
-    f[0] = 0x42c80000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.move(a0, s4);
-    if (!bozo::fcond(ctx))
-        goto checkLegDone;
-    call.leave(v0, as<Vehicle>(vehicleSaved)->cs);
-    // type: v0 HierCsPool
-    f[1] = as<Driver>(call.reg(a3))->headingToTarget;
-    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff = f[0];
-    if (call.callGuest(8, kBoundFAngle, kShortcutAngleBounded)) return;
-shortcutAngleBounded:
-    f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
-    f[1] = call.read<uint32_t>(0x4f70c0); // 0.0523599f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
+        call.leave(v0, as<Driver>(call.reg(a3))->holdFire);
+        call.leave(s4, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, angleOff));
+        if (call.reg64(v0) == 0)
+            goto checkLegDone;
+        {
+            const uint32_t ai4 = as<Vehicle>(vehicleSaved)->ai;
+            losCheckThisFrame2 = as<AiRecord>(ai4)->losCheckThisFrame;
+            call.leave(v0, ai4);
+            call.leave(v1, losCheckThisFrame2);
+        }
+        if (wide(losCheckThisFrame2) == 0)
+            goto checkLegDone;
+        call.leave(v0, as<Vehicle>(vehicleSaved)->reactedToCollision);
+        if (call.reg64(v0) != 0)
+            goto checkLegDone;
+        f[1] = as<Driver>(call.reg(a3))->straightDistance;
+        call.leave(at, 0x42c80000); // 100.0f
+        f[0] = 0x42c80000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.move(a0, s4);
+        if (!bozo::fcond(ctx))
+            goto checkLegDone;
+        call.leave(v0, as<Vehicle>(vehicleSaved)->cs);
+        // type: v0 HierCsPool
+        f[1] = as<Driver>(call.reg(a3))->headingToTarget;
+        f[0] = as<HierCsPool>(call.reg(v0))->yaw;
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff = f[0];
+        if (call.callGuest(8, kBoundFAngle, kShortcutAngleBounded)) return;
+    shortcutAngleBounded:
+        f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
+        f[1] = call.read<uint32_t>(0x4f70c0); // 0.0523599f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+            goto checkLegDone;
+        }
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        if (call.callGuest(8, kDriverGetInitialGuessNextPoint, kGuessFound)) return;
+    guessFound:
+        {
+            const uint32_t driver5 = as<Vehicle>(vehicleSaved)->driver;
+            const uint32_t attractorPoints2 = as<Driver>(driver5)->attractorPoints;
+            const uint32_t nextPoint2 = as<Driver>(driver5)->nextPoint;
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints2);
+            const uint32_t v0Value3 = nextPoint2 << 5;
+            const uint32_t s3Value = attractPoints + v0Value3;
+            const uint64_t v1Value = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(s3Value + 0x1c)));
+            v1Value2 = static_cast<int64_t>(v1Value) < 2;
+            call.leave(v0, v0Value3);
+            call.leave(v1, v1Value2);
+            call.leave(a0, attractPoints);
+            call.leave(a1, 0xffffffffu);
+            call.leave(a2, attractorPoints2);
+            call.leave(a3, driver5);
+            call.leave(s3, s3Value);
+        }
+        if (wide(v1Value2) != 0)
+            goto checkLegDone;
+        {
+            const uint32_t currentGroup2 = as<Driver>(call.reg(a3))->currentGroup;
+            const uint64_t a0Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s3) + 0x1d)));
+            const uint32_t attractorPoints3 = currentGroup2 << 2;
+            const uint32_t attractorPoints4 = call.reg(a2) + attractorPoints3;
+            // type: attractorPoints4 AttractorPoints
+            const uint32_t groups = as<AttractorPoints>(attractorPoints4)->groups[0];
+            const uint32_t v0Value4 = groups + static_cast<uint32_t>(a0Value2);
+            pathNextGroup = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractGroup::pathNextGroup>(v0Value4 + 0xb0))));
+            call.leave(v0, v0Value4);
+            call.leave64(v1, pathNextGroup);
+            call.leave64(a0, a0Value2);
+        }
+        if (pathNextGroup != call.reg64(a1))
+            goto checkLegDone;
+        call.leave(a0, as<Driver>(call.reg(a3))->targetPos);
+        call.move(a1, s3);
+        if (call.callGuest(8, kMathfManhatDist2D, kGuessDist)) return;
+    guessDist:
+        {
+            const uint32_t driver6 = as<Vehicle>(vehicleSaved)->driver;
+            f[20] = f[0];
+            const uint32_t attractorPoints5 = as<Driver>(driver6)->attractorPoints;
+            const uint32_t currentPoint = as<Driver>(driver6)->currentPoint;
+            const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(attractorPoints5);
+            const uint32_t a1Value5 = currentPoint << 5;
+            const uint32_t targetPos2 = as<Driver>(driver6)->targetPos;
+            const uint32_t a1Value6 = attractPoints2 + a1Value5;
+            call.leave(v0, driver6);
+            call.leave(v1, attractorPoints5);
+            call.leave(a0, targetPos2);
+            call.leave(a1, a1Value6);
+            call.leave(a2, attractPoints2);
+        }
+        if (call.callGuest(8, kMathfManhatDist2D, kLastPointDist)) return;
+    lastPointDist:
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        call.leave(s1, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX));
+        if (!bozo::fcond(ctx))
+            goto shortcutFar;
+        {
+            const uint32_t a1Value7 = vehicleSaved + 0x1d0;
+            f[20] = 0x40a00000u;
+            const uint64_t s1Value = call.reg64(s1);
+            call.leave(at, 0x40a00000);
+            call.leave64(a0, s1Value);
+            call.leave(a1, a1Value7);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kLosFromSet)) return;
+    losFromSet:
+        f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losFromZ;
+        call.leave(s0, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, losTo));
+        f[1] = as<Vehicle>(vehicleSaved)->bottomZ;
+        call.move(a1, s3);
+        call.move(a0, s0);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], f[20]);
+        as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losFromZ = f[0];
+        if (call.callGuest(8, kMathfCopyVector, kLosToSet)) return;
+    losToSet:
+        f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losToZ;
+        call.move(a0, s1);
+        call.move(a1, s0);
+        call.leave(a2, 0);
+        f[0] = bozo::fadd(ctx, f[0], f[20]);
+        call.leave(a3, 0);
+        as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losToZ = f[0];
+        if (call.callGuest(8, kHdLosTest, kLosTested)) return;
+    losTested:
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+            goto checkLegDone;
+        }
+        {
+            const uint32_t driver7 = as<Vehicle>(vehicleSaved)->driver;
+            const uint32_t nextPoint3 = as<Driver>(driver7)->nextPoint;
+            call.leave(a0, driver7);
+            call.leave(a1, nextPoint3);
+            call.leave(s7, 1);
+        }
+        if (call.callGuest(8, kDriverGetNextPoint, kShortcutPoint)) return;
+    shortcutPoint:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        if (call.callGuest(8, kDriverCalcNextPointTurn, kShortcutTurn)) return;
+    shortcutTurn:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        if (call.callGuest(8, kDriverGetOffsetFromPoint, kShortcutOffset)) return;
+    shortcutOffset:
         call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+        as<Driver>(call.reg(a3))->straightDistance = 0;
         goto checkLegDone;
     }
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverGetInitialGuessNextPoint, kGuessFound)) return;
-guessFound:
-    {
-        const uint32_t driver5 = as<Vehicle>(vehicleSaved)->driver;
-        const uint32_t attractorPoints2 = as<Driver>(driver5)->attractorPoints;
-        const uint32_t nextPoint2 = as<Driver>(driver5)->nextPoint;
-        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints2);
-        const uint32_t v0Value3 = nextPoint2 << 5;
-        const uint32_t s3Value = attractPoints + v0Value3;
-        const uint64_t v1Value = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(s3Value + 0x1c)));
-        v1Value2 = static_cast<int64_t>(v1Value) < 2;
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value2);
-        call.leave(a0, attractPoints);
-        call.leave(a1, 0xffffffffu);
-        call.leave(a2, attractorPoints2);
-        call.leave(a3, driver5);
-        call.leave(s3, s3Value);
-    }
-    if (wide(v1Value2) != 0)
-        goto checkLegDone;
-    {
-        const uint32_t currentGroup2 = as<Driver>(call.reg(a3))->currentGroup;
-        const uint64_t a0Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s3) + 0x1d)));
-        const uint32_t attractorPoints3 = currentGroup2 << 2;
-        const uint32_t attractorPoints4 = call.reg(a2) + attractorPoints3;
-        // type: attractorPoints4 AttractorPoints
-        const uint32_t groups = as<AttractorPoints>(attractorPoints4)->groups[0];
-        const uint32_t v0Value4 = groups + static_cast<uint32_t>(a0Value2);
-        pathNextGroup = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(element<&AttractGroup::pathNextGroup>(v0Value4 + 0xb0))));
-        call.leave(v0, v0Value4);
-        call.leave64(v1, pathNextGroup);
-        call.leave64(a0, a0Value2);
-    }
-    if (pathNextGroup != call.reg64(a1))
-        goto checkLegDone;
-    call.leave(a0, as<Driver>(call.reg(a3))->targetPos);
-    call.move(a1, s3);
-    if (call.callGuest(8, kMathfManhatDist2D, kGuessDist)) return;
-guessDist:
-    {
-        const uint32_t driver6 = as<Vehicle>(vehicleSaved)->driver;
-        f[20] = f[0];
-        const uint32_t attractorPoints5 = as<Driver>(driver6)->attractorPoints;
-        const uint32_t currentPoint = as<Driver>(driver6)->currentPoint;
-        const uint32_t attractPoints2 = fieldAt<&TheGame::attractPoints>(attractorPoints5);
-        const uint32_t a1Value5 = currentPoint << 5;
-        const uint32_t targetPos2 = as<Driver>(driver6)->targetPos;
-        const uint32_t a1Value6 = attractPoints2 + a1Value5;
-        call.leave(v0, driver6);
-        call.leave(v1, attractorPoints5);
-        call.leave(a0, targetPos2);
-        call.leave(a1, a1Value6);
-        call.leave(a2, attractPoints2);
-    }
-    if (call.callGuest(8, kMathfManhatDist2D, kLastPointDist)) return;
-lastPointDist:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.leave(s1, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX));
-    if (!bozo::fcond(ctx))
-        goto shortcutFar;
-    {
-        const uint32_t a1Value7 = vehicleSaved + 0x1d0;
-        f[20] = 0x40a00000u;
-        const uint64_t s1Value = call.reg64(s1);
-        call.leave(at, 0x40a00000);
-        call.leave64(a0, s1Value);
-        call.leave(a1, a1Value7);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kLosFromSet)) return;
-losFromSet:
-    f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losFromZ;
-    call.leave(s0, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, losTo));
-    f[1] = as<Vehicle>(vehicleSaved)->bottomZ;
-    call.move(a1, s3);
-    call.move(a0, s0);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    f[0] = bozo::fadd(ctx, f[0], f[20]);
-    as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losFromZ = f[0];
-    if (call.callGuest(8, kMathfCopyVector, kLosToSet)) return;
-losToSet:
-    f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losToZ;
-    call.move(a0, s1);
-    call.move(a1, s0);
-    call.leave(a2, 0);
-    f[0] = bozo::fadd(ctx, f[0], f[20]);
-    call.leave(a3, 0);
-    as<VehicleAiMoveBetweenPointsFrame>(call.sp())->losToZ = f[0];
-    if (call.callGuest(8, kHdLosTest, kLosTested)) return;
-losTested:
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-        goto checkLegDone;
-    }
-    {
-        const uint32_t driver7 = as<Vehicle>(vehicleSaved)->driver;
-        const uint32_t nextPoint3 = as<Driver>(driver7)->nextPoint;
-        call.leave(a0, driver7);
-        call.leave(a1, nextPoint3);
-        call.leave(s7, 1);
-    }
-    if (call.callGuest(8, kDriverGetNextPoint, kShortcutPoint)) return;
-shortcutPoint:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverCalcNextPointTurn, kShortcutTurn)) return;
-shortcutTurn:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverGetOffsetFromPoint, kShortcutOffset)) return;
-shortcutOffset:
-    call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-    as<Driver>(call.reg(a3))->straightDistance = 0;
-    goto checkLegDone;
-noShortcut:
     call.leave(s4, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, angleOff));
     goto checkLegDone;
 shortcutFar:
@@ -13511,69 +13613,71 @@ checkLegDone:
     if (call.reg64(v0) != 0)
     {
         call.leave(s5, 1);
-        goto nearPoint;
     }
-    f[2] = as<Vehicle>(vehicleSaved)->speedRatio;
-    f[1] = as<Driver>(call.reg(a3))->stoppingDist;
-    f[0] = as<Driver>(call.reg(a3))->turnForward90;
-    f[1] = bozo::fmul(ctx, f[1], f[2]);
-    f[3] = call.read<uint32_t>(0x4f70c4); // 1.2f
-    f[4] = as<Driver>(call.reg(a3))->distToTarget;
-    f[0] = bozo::fmul(ctx, f[0], f[3]);
-    f[2] = as<Vehicle>(vehicleSaved)->absSpeed;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[1]));
-    f[0] = bozo::fmul(ctx, f[0], f[2]);
-    if (!bozo::fcond(ctx))
+    else
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[0]));
+        f[2] = as<Vehicle>(vehicleSaved)->speedRatio;
+        f[1] = as<Driver>(call.reg(a3))->stoppingDist;
+        f[0] = as<Driver>(call.reg(a3))->turnForward90;
+        f[1] = bozo::fmul(ctx, f[1], f[2]);
+        f[3] = call.read<uint32_t>(0x4f70c4); // 1.2f
+        f[4] = as<Driver>(call.reg(a3))->distToTarget;
+        f[0] = bozo::fmul(ctx, f[0], f[3]);
+        f[2] = as<Vehicle>(vehicleSaved)->absSpeed;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[1]));
+        f[0] = bozo::fmul(ctx, f[0], f[2]);
         if (!bozo::fcond(ctx))
-            goto nearPoint;
-    }
-    call.move(a0, a3);
-    call.leave(a1, 0xffffffff);
-    if (call.callGuest(8, kDriverGetNextPoint, kNextPoint)) return;
-nextPoint:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverCalcNextPointTurn, kNextTurn)) return;
-nextTurn:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverGetOffsetFromPoint, kNextOffset)) return;
-nextOffset:
-    f[12] = f[22];
-    call.move(a0, s2);
-    call.leave(a1, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, stoppingDistance));
-    if (call.callGuest(8, kAiNeedToSlowDown, kSlowChecked)) return;
-slowChecked:
-    call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(at, 0x41200000); // 10.0f
-        f[1] = 0x41200000u;
-        f[0] = as<Driver>(call.reg(a3))->distToTarget;
-        f[20] = bozo::fadd(ctx, f[0], f[1]);
-    }
-    call.leave(v0, as<Driver>(call.reg(a3))->offGroupTurns);
-    call.leave(s5, 1);
-    if (call.reg64(v0) != 0)
-    {
         {
-            const uint32_t attractorPoints6 = as<Driver>(call.reg(a3))->attractorPoints;
-            const uint32_t currentPoint2 = as<Driver>(call.reg(a3))->currentPoint;
-            const uint32_t attractPoints3 = fieldAt<&TheGame::attractPoints>(attractorPoints6);
-            const uint32_t v0Value5 = currentPoint2 << 5;
-            currentGroup3 = as<Driver>(call.reg(a3))->currentGroup;
-            const uint32_t attractPoint = attractPoints3 + v0Value5;
-            // type: attractPoint AttractPoint
-            group = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint)->group)));
-            call.leave(v0, v0Value5);
-            call.leave(v1, attractPoint);
-            call.leave64(a0, group);
-            call.leave(a1, currentGroup3);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[0]));
+            if (!bozo::fcond(ctx))
+                goto nearPoint;
         }
-        if (wide(currentGroup3) == group)
+        call.move(a0, a3);
+        call.leave(a1, 0xffffffff);
+        if (call.callGuest(8, kDriverGetNextPoint, kNextPoint)) return;
+    nextPoint:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        if (call.callGuest(8, kDriverCalcNextPointTurn, kNextTurn)) return;
+    nextTurn:
+        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+        if (call.callGuest(8, kDriverGetOffsetFromPoint, kNextOffset)) return;
+    nextOffset:
+        f[12] = f[22];
+        call.move(a0, s2);
+        call.leave(a1, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, stoppingDistance));
+        if (call.callGuest(8, kAiNeedToSlowDown, kSlowChecked)) return;
+    slowChecked:
+        call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+        if (call.reg64(v0) != 0)
         {
-            as<Driver>(call.reg(a3))->offGroupTurns = 0;
-            goto nearPoint;
+            call.leave(at, 0x41200000); // 10.0f
+            f[1] = 0x41200000u;
+            f[0] = as<Driver>(call.reg(a3))->distToTarget;
+            f[20] = bozo::fadd(ctx, f[0], f[1]);
+        }
+        call.leave(v0, as<Driver>(call.reg(a3))->offGroupTurns);
+        call.leave(s5, 1);
+        if (call.reg64(v0) != 0)
+        {
+            {
+                const uint32_t attractorPoints6 = as<Driver>(call.reg(a3))->attractorPoints;
+                const uint32_t currentPoint2 = as<Driver>(call.reg(a3))->currentPoint;
+                const uint32_t attractPoints3 = fieldAt<&TheGame::attractPoints>(attractorPoints6);
+                const uint32_t v0Value5 = currentPoint2 << 5;
+                currentGroup3 = as<Driver>(call.reg(a3))->currentGroup;
+                const uint32_t attractPoint = attractPoints3 + v0Value5;
+                // type: attractPoint AttractPoint
+                group = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint)->group)));
+                call.leave(v0, v0Value5);
+                call.leave(v1, attractPoint);
+                call.leave64(a0, group);
+                call.leave(a1, currentGroup3);
+            }
+            if (wide(currentGroup3) == group)
+            {
+                as<Driver>(call.reg(a3))->offGroupTurns = 0;
+                goto nearPoint;
+            }
         }
     }
 nearPoint:
@@ -13606,24 +13710,26 @@ nearPoint:
     if (wide(facedByTargetLatch) == 0)
     {
         f[20] = as<Driver>(call.reg(a3))->turnStartDist;
-        goto readRecordForOffset;
     }
-    call.leave(v0, as<Driver>(call.reg(a3))->speedCapped);
-    if (call.reg64(v0) != 0)
+    else
     {
-        f[20] = as<Driver>(call.reg(a3))->turnStartDist;
-        goto readRecordForOffset;
+        call.leave(v0, as<Driver>(call.reg(a3))->speedCapped);
+        if (call.reg64(v0) != 0)
+        {
+            f[20] = as<Driver>(call.reg(a3))->turnStartDist;
+            goto readRecordForOffset;
+        }
+        call.leave(v0, as<Driver>(call.reg(a3))->pointSpeedCapped);
+        if (call.reg64(v0) != 0)
+        {
+            f[20] = as<Driver>(call.reg(a3))->turnStartDist;
+            goto readRecordForOffset;
+        }
+        f[0] = as<Driver>(call.reg(a3))->turnForward90;
+        f[1] = as<Vehicle>(vehicleSaved)->targetSpeed;
+        f[20] = bozo::fmul(ctx, f[0], f[2]);
+        as<Driver>(call.reg(a3))->desiredSpeed = f[1];
     }
-    call.leave(v0, as<Driver>(call.reg(a3))->pointSpeedCapped);
-    if (call.reg64(v0) != 0)
-    {
-        f[20] = as<Driver>(call.reg(a3))->turnStartDist;
-        goto readRecordForOffset;
-    }
-    f[0] = as<Driver>(call.reg(a3))->turnForward90;
-    f[1] = as<Vehicle>(vehicleSaved)->targetSpeed;
-    f[20] = bozo::fmul(ctx, f[0], f[2]);
-    as<Driver>(call.reg(a3))->desiredSpeed = f[1];
 readRecordForOffset:
     call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
 measureOffset:
@@ -13666,23 +13772,25 @@ roadOffsetMeasured:
     if (bozo::fcond(ctx))
     {
         call.leave(a0, as<Driver>(call.reg(t0))->attractorPoints);
-        goto checkJump;
     }
-    call.leave(at, 0x41700000); // 15.0f
-    f[0] = 0x41700000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
-    if (bozo::fcond(ctx))
+    else
     {
+        call.leave(at, 0x41700000); // 15.0f
+        f[0] = 0x41700000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Driver>(call.reg(t0))->attractorPoints);
+            goto checkJump;
+        }
+        call.leave(v0, as<Driver>(call.reg(a3))->passedPoint);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
+            goto heading;
+        }
         call.leave(a0, as<Driver>(call.reg(t0))->attractorPoints);
-        goto checkJump;
     }
-    call.leave(v0, as<Driver>(call.reg(a3))->passedPoint);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
-        goto heading;
-    }
-    call.leave(a0, as<Driver>(call.reg(t0))->attractorPoints);
 checkJump:
     // type: a0 AttractorPoints
     {
@@ -13793,21 +13901,22 @@ drive:
     if (wide(pickupChecked3) != 0)
     {
         call.leave(v0, as<AiRecord>(ai6)->pickupSeen);
-        goto checkPickupFound;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kAiCheckForPickup, kPickupRechecked)) return;
-pickupRechecked:
+    else
     {
-        const uint32_t ai7 = as<Vehicle>(vehicleSaved)->ai;
-        const uint32_t driver10 = as<Vehicle>(vehicleSaved)->driver;
-        as<AiRecord>(ai7)->pickupSeen = call.reg(v0);
-        const uint32_t pickupSeen = as<AiRecord>(ai7)->pickupSeen;
-        call.leave(v0, pickupSeen);
-        call.leave(a0, ai7);
-        call.leave(a3, driver10);
+        call.move(a0, s2);
+        if (call.callGuest(8, kAiCheckForPickup, kPickupRechecked)) return;
+    pickupRechecked:
+        {
+            const uint32_t ai7 = as<Vehicle>(vehicleSaved)->ai;
+            const uint32_t driver10 = as<Vehicle>(vehicleSaved)->driver;
+            as<AiRecord>(ai7)->pickupSeen = call.reg(v0);
+            const uint32_t pickupSeen = as<AiRecord>(ai7)->pickupSeen;
+            call.leave(v0, pickupSeen);
+            call.leave(a0, ai7);
+            call.leave(a3, driver10);
+        }
     }
-checkPickupFound:
     // type: a3 Driver
     // type: a0 AiRecord
     if (call.reg64(v0) == 0)
@@ -13823,43 +13932,44 @@ checkPickupFound:
         call.leave(v0, v0Value6);
         call.leave(a1, pickupTarget2);
     }
-    if (wide(v0Value6) == 0)
-        goto dropPickup;
-    call.leave(a1, call.reg(a1) + 0x10);
-    call.move(a0, sp);
-    call.leave(a2, vehicleSaved + 0x1d0);
-    if (call.callGuest(8, kMathfSubVector, kPickupVector2)) return;
-pickupVector2:
-    f[12] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupX;
-    f[13] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupY;
-    if (call.callGuest(8, kAtan2f, kPickupHeading2)) return;
-pickupHeading2:
+    if (wide(v0Value6) != 0)
     {
-        const uint32_t hierCsPool3 = as<Vehicle>(vehicleSaved)->cs;
-        // type: hierCsPool3 HierCsPool
-        f[21] = f[0];
-        const uint64_t s4Value2 = call.reg64(s4);
-        f[0] = as<HierCsPool>(hierCsPool3)->yaw;
-        f[0] = bozo::fsub(ctx, f[0], f[21]);
-        as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff = f[0];
-        call.leave(v0, hierCsPool3);
-        call.leave64(a0, s4Value2);
+        call.leave(a1, call.reg(a1) + 0x10);
+        call.move(a0, sp);
+        call.leave(a2, vehicleSaved + 0x1d0);
+        if (call.callGuest(8, kMathfSubVector, kPickupVector2)) return;
+    pickupVector2:
+        f[12] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupX;
+        f[13] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->pickupY;
+        if (call.callGuest(8, kAtan2f, kPickupHeading2)) return;
+    pickupHeading2:
+        {
+            const uint32_t hierCsPool3 = as<Vehicle>(vehicleSaved)->cs;
+            // type: hierCsPool3 HierCsPool
+            f[21] = f[0];
+            const uint64_t s4Value2 = call.reg64(s4);
+            f[0] = as<HierCsPool>(hierCsPool3)->yaw;
+            f[0] = bozo::fsub(ctx, f[0], f[21]);
+            as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff = f[0];
+            call.leave(v0, hierCsPool3);
+            call.leave64(a0, s4Value2);
+        }
+        if (call.callGuest(8, kBoundFAngle, kPickupOffBounded)) return;
+    pickupOffBounded:
+        f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
+        f[1] = call.read<uint32_t>(0x4f70c8); // 0.523599f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
+            goto dropPickup;
+        }
+        call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
+        // type: a3 Driver
+        as<Driver>(call.reg(a3))->headingToTarget = f[21];
+        goto checkStopped;
     }
-    if (call.callGuest(8, kBoundFAngle, kPickupOffBounded)) return;
-pickupOffBounded:
-    f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->angleOff;
-    f[1] = call.read<uint32_t>(0x4f70c8); // 0.523599f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->ai);
-        goto dropPickup;
-    }
-    call.leave(a3, as<Vehicle>(vehicleSaved)->driver);
-    // type: a3 Driver
-    as<Driver>(call.reg(a3))->headingToTarget = f[21];
-    goto checkStopped;
 dropPickup:
     // type: a0 AiRecord
     as<AiRecord>(call.reg(a0))->pickupSeen = 0;
@@ -13874,51 +13984,54 @@ checkStopped:
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
-        goto checkSpeed;
     }
-    call.leave(at, 0x41200000); // 10.0f
-    f[0] = 0x41200000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
-    if (!bozo::fcond(ctx))
+    else
     {
-        call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
-        goto checkSpeed;
+        call.leave(at, 0x41200000); // 10.0f
+        f[0] = 0x41200000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<Vehicle>(vehicleSaved)->driver);
+            goto checkSpeed;
+        }
+        f[0] = as<Vehicle>(vehicleSaved)->speed;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
+        call.leave(a1, 0xffffffff);
+        if (bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            call.leave(fp, 0);
+            if (call.callGuest(8, kDriverGetNextPoint, kStopPoint)) return;
+        stopPoint:
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            if (call.callGuest(8, kDriverCalcNextPointTurn, kStopTurn)) return;
+        stopTurn:
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            if (call.callGuest(8, kDriverGetOffsetFromPoint, kStopOffset)) return;
+        stopOffset:
+            {
+                const uint32_t driver11 = as<Vehicle>(vehicleSaved)->driver;
+                // type: driver11 Driver
+                const uint32_t ai8 = as<Vehicle>(vehicleSaved)->ai;
+                const uint32_t targetVehicle3 = as<Driver>(driver11)->targetVehicle;
+                as<Driver>(driver11)->performing = 1u;
+                as<AiRecord>(ai8 - 0x1e4)->weapon4MinRange = f[21];
+                const uint32_t a1Value9 = targetVehicle3 + 0x1d0;
+                call.leave(v0, driver11);
+                call.leave(v1, ai8);
+                call.leave(a0, ai8);
+                call.leave(a1, a1Value9);
+            }
+            if (call.callGuest(8, kMathfCopyVector, kStopTargetCopied)) return;
+        }
+    stopTargetCopied:
+        call.leave(v0, 1);
+        as<Vehicle>(vehicleSaved)->padDriveByte = 0;
+        as<Vehicle>(vehicleSaved)->padDriveByte4 = 1u;
+        as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
+        goto speedChecked;
     }
-    f[0] = as<Vehicle>(vehicleSaved)->speed;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
-    call.leave(a1, 0xffffffff);
-    if (!bozo::fcond(ctx))
-        goto stopTargetCopied;
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    call.leave(fp, 0);
-    if (call.callGuest(8, kDriverGetNextPoint, kStopPoint)) return;
-stopPoint:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverCalcNextPointTurn, kStopTurn)) return;
-stopTurn:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-    if (call.callGuest(8, kDriverGetOffsetFromPoint, kStopOffset)) return;
-stopOffset:
-    {
-        const uint32_t driver11 = as<Vehicle>(vehicleSaved)->driver;
-        // type: driver11 Driver
-        const uint32_t ai8 = as<Vehicle>(vehicleSaved)->ai;
-        const uint32_t targetVehicle3 = as<Driver>(driver11)->targetVehicle;
-        as<Driver>(driver11)->performing = 1u;
-        as<AiRecord>(ai8 - 0x1e4)->weapon4MinRange = f[21];
-        const uint32_t a1Value9 = targetVehicle3 + 0x1d0;
-        call.leave(v0, driver11);
-        call.leave(v1, ai8);
-        call.leave(a0, ai8);
-        call.leave(a1, a1Value9);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kStopTargetCopied)) return;
-stopTargetCopied:
-    call.leave(v0, 1);
-    as<Vehicle>(vehicleSaved)->padDriveByte = 0;
-    as<Vehicle>(vehicleSaved)->padDriveByte4 = 1u;
-    as<Vehicle>(vehicleSaved)->padDriveByte3 = 0;
-    goto speedChecked;
 checkSpeed:
     call.leave(v0, as<Driver>(call.reg(v1))->nextPointChosen);
     f[12] = f[22];
@@ -13945,74 +14058,75 @@ heading:
     f[0] = as<Driver>(call.reg(a3))->headingToTarget;
     call.leave(v0, as<AiRecord>(call.reg(a0))->mayRam);
     as<VehicleAiMoveBetweenPointsFrame>(call.sp())->heading = f[0];
-    if (call.reg64(v0) == 0)
-        goto headingBounded;
-    call.leave(v0, as<Driver>(call.reg(a3))->targetGroupVisible);
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-        goto turn;
-    }
-    call.leave(v0, as<Vehicle>(vehicleSaved)->recentHit);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-        goto turn;
-    }
-    call.leave(v1, as<Driver>(call.reg(a3))->drivingMode);
-    call.leave(v0, 5);
-    if (call.reg64(v1) == 5ull)
-    {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-        goto turn;
-    }
-    f[0] = as<AiRecord>(call.reg(a0))->targetYawFromTarget;
-    f[2] = call.read<uint32_t>(0x4f70cc); // 0.785398f
-    f[0] = f[0] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-        goto turn;
-    }
-    f[1] = as<AiRecord>(call.reg(a0))->targetDistance;
-    call.leave(at, 0x442f0000); // 700.0f
-    f[0] = 0x442f0000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
-        goto turn;
-    }
-    f[1] = as<AiRecord>(call.reg(a0))->targetYaw;
-    f[0] = f[1] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-    call.leave(a0, vehicleSaved + 0xd0);
-    if (!bozo::fcond(ctx))
-        goto headingBounded;
-    {
-        const uint32_t hierCsPool4 = as<Vehicle>(vehicleSaved)->cs;
-        // type: hierCsPool4 HierCsPool
-        const uint32_t targetVehicle4 = as<Driver>(call.reg(a3))->targetVehicle;
-        const uint32_t a2Value = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
-        f[0] = as<HierCsPool>(hierCsPool4)->yaw;
-        const uint32_t a1Value10 = targetVehicle4 + 0x1e0;
+        call.leave(v0, as<Driver>(call.reg(a3))->targetGroupVisible);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            goto turn;
+        }
+        call.leave(v0, as<Vehicle>(vehicleSaved)->recentHit);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            goto turn;
+        }
+        call.leave(v1, as<Driver>(call.reg(a3))->drivingMode);
+        call.leave(v0, 5);
+        if (call.reg64(v1) == 5ull)
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            goto turn;
+        }
+        f[0] = as<AiRecord>(call.reg(a0))->targetYawFromTarget;
+        f[2] = call.read<uint32_t>(0x4f70cc); // 0.785398f
+        f[0] = f[0] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            goto turn;
+        }
+        f[1] = as<AiRecord>(call.reg(a0))->targetDistance;
+        call.leave(at, 0x442f0000); // 700.0f
+        f[0] = 0x442f0000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
+            goto turn;
+        }
+        f[1] = as<AiRecord>(call.reg(a0))->targetYaw;
+        f[0] = f[1] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        call.leave(a0, vehicleSaved + 0xd0);
+        if (!bozo::fcond(ctx))
+            goto headingBounded;
+        {
+            const uint32_t hierCsPool4 = as<Vehicle>(vehicleSaved)->cs;
+            // type: hierCsPool4 HierCsPool
+            const uint32_t targetVehicle4 = as<Driver>(call.reg(a3))->targetVehicle;
+            const uint32_t a2Value = call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, vectorX);
+            f[0] = as<HierCsPool>(hierCsPool4)->yaw;
+            const uint32_t a1Value10 = targetVehicle4 + 0x1e0;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            as<VehicleAiMoveBetweenPointsFrame>(call.sp())->heading = f[0];
+            call.leave(v0, hierCsPool4);
+            call.leave(a1, a1Value10);
+            call.leave(a2, a2Value);
+        }
+        if (call.callGuest(8, kTransformVector, kTargetTransformed)) return;
+    targetTransformed:
+        f[1] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->vectorX;
+        call.leave(a0, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, heading));
+        f[2] = call.read<uint32_t>(0x4f70d0); // 0.174533f
+        f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->heading;
+        f[1] = bozo::fmul(ctx, f[1], f[2]);
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         as<VehicleAiMoveBetweenPointsFrame>(call.sp())->heading = f[0];
-        call.leave(v0, hierCsPool4);
-        call.leave(a1, a1Value10);
-        call.leave(a2, a2Value);
+        if (call.callGuest(8, kBoundFAngle, kHeadingBounded)) return;
     }
-    if (call.callGuest(8, kTransformVector, kTargetTransformed)) return;
-targetTransformed:
-    f[1] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->vectorX;
-    call.leave(a0, call.sp() + offsetof(VehicleAiMoveBetweenPointsFrame, heading));
-    f[2] = call.read<uint32_t>(0x4f70d0); // 0.174533f
-    f[0] = as<VehicleAiMoveBetweenPointsFrame>(call.sp())->heading;
-    f[1] = bozo::fmul(ctx, f[1], f[2]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<VehicleAiMoveBetweenPointsFrame>(call.sp())->heading = f[0];
-    if (call.callGuest(8, kBoundFAngle, kHeadingBounded)) return;
 headingBounded:
     call.leave(a0, as<Vehicle>(vehicleSaved)->driver);
 turn:
@@ -14089,13 +14203,14 @@ legOffBounded:
     if (bozo::fcond(ctx))
     {
         as<Driver>(call.reg(a3))->cornerOverspeed = 0;
-        goto raiseLimit;
     }
-    f[0] = as<Vehicle>(vehicleSaved)->absSpeed;
-    f[1] = as<Driver>(call.reg(a3))->desiredSpeed;
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<Driver>(call.reg(a3))->cornerOverspeed = f[0];
-raiseLimit:
+    else
+    {
+        f[0] = as<Vehicle>(vehicleSaved)->absSpeed;
+        f[1] = as<Driver>(call.reg(a3))->desiredSpeed;
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<Driver>(call.reg(a3))->cornerOverspeed = f[0];
+    }
     f[0] = as<Driver>(call.reg(a3))->desiredSpeed;
     f[1] = as<Vehicle>(vehicleSaved)->absSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -14240,31 +14355,33 @@ TMB_ROUTINE(0x100a38, "aiInitWeaponPreferences__7Vehicle", calls, none)
         call.leave64(t4, vehicle);
         call.leave(t5, game);
     }
-initWeapon:
-    // type: a0 AiRecord 0x320
-    call.write<uint32_t>(call.reg(a0) - 0x118, 0);
-    call.leave(a2, call.reg(a2) - 0x1);
-    call.write<uint32_t>(call.reg(a0) - 0x1a4, f[2]);
-    call.write<uint32_t>(call.reg(a0) - 0x2bc, f[1]);
-    call.write<uint32_t>(call.reg(a0) - 0x230, f[0]);
-    call.write<uint32_t>(call.reg(a0) - 0x8c, 0);
-    element<&AiRecord::fwdWeaponWeight>(call.reg(a0)) = 0;
-    call.leave(a0, call.reg(a0) + 4);
-    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
+    while (true)
     {
+initWeapon:
+        // type: a0 AiRecord 0x320
+        call.write<uint32_t>(call.reg(a0) - 0x118, 0);
+        call.leave(a2, call.reg(a2) - 0x1);
+        call.write<uint32_t>(call.reg(a0) - 0x1a4, f[2]);
+        call.write<uint32_t>(call.reg(a0) - 0x2bc, f[1]);
+        call.write<uint32_t>(call.reg(a0) - 0x230, f[0]);
+        call.write<uint32_t>(call.reg(a0) - 0x8c, 0);
+        element<&AiRecord::fwdWeaponWeight>(call.reg(a0)) = 0;
+        call.leave(a0, call.reg(a0) + 4);
+        if (static_cast<int64_t>(call.reg64(a2)) < 0)
+            break;
         if (call.checkpoint(32, kInitWeapon)) return;
-        goto initWeapon;
     }
     call.leave(a2, 0xb);
     call.leave(a0, call.reg(a1) + 0x3d8);
-clearPreference:
-    element<&AiRecord::rearWeaponWeight>(call.reg(a0)) = 0;
-    call.leave(a2, call.reg(a2) - 0x1);
-    call.leave(a0, call.reg(a0) - 0x4);
-    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
+    while (true)
     {
+clearPreference:
+        element<&AiRecord::rearWeaponWeight>(call.reg(a0)) = 0;
+        call.leave(a2, call.reg(a2) - 0x1);
+        call.leave(a0, call.reg(a0) - 0x4);
+        if (static_cast<int64_t>(call.reg64(a2)) < 0)
+            break;
         if (call.checkpoint(32, kClearPreference)) return;
-        goto clearPreference;
     }
     {
         f[16] = call.reg(t3);
@@ -14913,72 +15030,79 @@ gotPadButton:
 gotPovButton:
     call.leave(v1, 0 < call.reg64(v0));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->flags478Byte1)));
-    if (call.reg64(v0) == 0)
-        goto povUnlatched;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->padMask1)));
-    if (call.reg64(v1) == 0)
-        goto split;
-    if (call.reg64(v0) == 0)
-    {
-        call.leave(a2, as<Vehicle>(self)->ai);
-        goto drive;
-    }
-    call.leave(a0, sdata->game);
-    call.leave(a1, as<Vehicle>(self)->viewIndex);
-    if (call.callGuest(8, kTogglePOV, kPovToggled)) return;
-povToggled:
-    as<Vehicle>(self)->flags478Byte1 = 0;
-    goto reloadPadButton;
-povUnlatched:
-    if (call.reg64(v1) != 0)
+    if (call.reg64(v0) != 0)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->padMask1)));
-        goto split;
+        if (call.reg64(v1) == 0)
+            goto split;
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a2, as<Vehicle>(self)->ai);
+            goto drive;
+        }
+        call.leave(a0, sdata->game);
+        call.leave(a1, as<Vehicle>(self)->viewIndex);
+        if (call.callGuest(8, kTogglePOV, kPovToggled)) return;
+    povToggled:
+        as<Vehicle>(self)->flags478Byte1 = 0;
     }
-    as<Vehicle>(self)->flags478Byte1 = 1u;
+    else
+    {
+    povUnlatched:
+        if (call.reg64(v1) != 0)
+        {
+            call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->padMask1)));
+            goto split;
+        }
+        as<Vehicle>(self)->flags478Byte1 = 1u;
+    }
 reloadPadButton:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->padMask1)));
 split:
     if (call.reg64(v0) == 0)
     {
         call.leave(a2, as<Vehicle>(self)->ai);
-        goto drive;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->padButtonsByte7)));
-    if (call.reg64(v0) != 0)
+    else
     {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->padButtonsByte7)));
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a2, as<Vehicle>(self)->ai);
+            goto drive;
+        }
+        call.leave(a0, kSplitButton);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kGotSplitButton)) return;
+    gotSplitButton:
+        if (call.reg64(v0) == 0)
+        {
+            as<Vehicle>(self)->padMask1 = 0;
+        }
+        else
+        {
+            call.leave(a0, 1);
+            call.leave(a1, 0);
+            if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled)) return;
+        splitToggled:
+             if (call.callGuest(8, kViewGetNumViews, kGotViewsAgain)) return;
+        gotViewsAgain:
+            {
+                const uint32_t game2 = sdata->game;
+                const uint64_t v1Value5 = 0x140000ull | 0xc0d0ull;
+                const uint32_t ai2 = as<Vehicle>(self)->ai;
+                const uint32_t a0Value3 = game2 + static_cast<uint32_t>(v1Value5);
+                // type: a0Value3 TheGame 0x14c0d0
+                element<&TheGame::camera>(a0Value3).viewCount = call.reg(v0);
+                call.leave64(v1, v1Value5);
+                call.leave(a0, a0Value3);
+                call.leave(a2, ai2);
+            }
+            goto drive;
+        }
+    reloadControls:
         call.leave(a2, as<Vehicle>(self)->ai);
-        goto drive;
     }
-    call.leave(a0, kSplitButton);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kGotSplitButton)) return;
-gotSplitButton:
-    if (call.reg64(v0) == 0)
-    {
-        as<Vehicle>(self)->padMask1 = 0;
-        goto reloadControls;
-    }
-    call.leave(a0, 1);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled)) return;
-splitToggled:
-     if (call.callGuest(8, kViewGetNumViews, kGotViewsAgain)) return;
-gotViewsAgain:
-    {
-        const uint32_t game2 = sdata->game;
-        const uint64_t v1Value5 = 0x140000ull | 0xc0d0ull;
-        const uint32_t ai2 = as<Vehicle>(self)->ai;
-        const uint32_t a0Value3 = game2 + static_cast<uint32_t>(v1Value5);
-        // type: a0Value3 TheGame 0x14c0d0
-        element<&TheGame::camera>(a0Value3).viewCount = call.reg(v0);
-        call.leave64(v1, v1Value5);
-        call.leave(a0, a0Value3);
-        call.leave(a2, ai2);
-    }
-    goto drive;
-reloadControls:
-    call.leave(a2, as<Vehicle>(self)->ai);
 drive:
     {
         const uint32_t timeSinceHit = as<AiRecord>(call.reg(a2))->timeSinceHit;
@@ -15033,27 +15157,29 @@ huntChecked:
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<Vehicle>(self)->driver);
-        goto noHunt;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiHuntUsingLOS, kHunted)) return;
-hunted:
+    else
     {
-        const uint32_t driver3 = as<Vehicle>(self)->driver;
-        const uint32_t frameTime2 = as<Vehicle>(self)->frameTime;
-        const uint32_t modeTime = as<Driver>(driver3)->modeTime;
-        const uint32_t repathTimer = as<Driver>(driver3)->repathTimer;
-        const uint32_t modeTime2 = modeTime + frameTime2;
-        as<Driver>(driver3)->modeTime = modeTime2;
-        const uint32_t frameTime3 = as<Vehicle>(self)->frameTime;
-        const uint32_t repathTimer2 = repathTimer + frameTime3;
-        as<Driver>(driver3)->repathTimer = repathTimer2;
-        call.leave(v0, modeTime2);
-        call.leave(v1, frameTime3);
-        call.leave(a0, repathTimer2);
-        call.leave(a1, driver3);
+        call.move(a0, s0);
+        if (call.callGuest(8, kAiHuntUsingLOS, kHunted)) return;
+    hunted:
+        {
+            const uint32_t driver3 = as<Vehicle>(self)->driver;
+            const uint32_t frameTime2 = as<Vehicle>(self)->frameTime;
+            const uint32_t modeTime = as<Driver>(driver3)->modeTime;
+            const uint32_t repathTimer = as<Driver>(driver3)->repathTimer;
+            const uint32_t modeTime2 = modeTime + frameTime2;
+            as<Driver>(driver3)->modeTime = modeTime2;
+            const uint32_t frameTime3 = as<Vehicle>(self)->frameTime;
+            const uint32_t repathTimer2 = repathTimer + frameTime3;
+            as<Driver>(driver3)->repathTimer = repathTimer2;
+            call.leave(v0, modeTime2);
+            call.leave(v1, frameTime3);
+            call.leave(a0, repathTimer2);
+            call.leave(a1, driver3);
+        }
+        goto driverUpdated;
     }
-    goto driverUpdated;
 noHunt:
     f[1] = call.read<uint32_t>(0x4f7084); // 0.366667f
     f[0] = as<Driver>(call.reg(v0))->desiredSpeed;
@@ -15073,44 +15199,48 @@ flags:
     if (call.reg64(v0) != 0)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->drifting)));
-        goto recover;
     }
+    else
     {
-        const uint32_t rollOverTime = as<Vehicle>(self)->rollOverTime;
-        v0Value5 = static_cast<int64_t>(wide(rollOverTime)) < 60;
-        call.leave(v0, v0Value5);
-    }
-    if (wide(v0Value5) == 0)
-    {
-        call.leave(v0, as<Vehicle>(self)->airborne);
-        goto startFlags;
-    }
-    as<Vehicle>(self)->padDriveByte6 = 0;
-    as<Vehicle>(self + 0x2)->padDriveByte3 = 0;
-    as<Vehicle>(self)->padDriveByte = 0;
-    as<Vehicle>(self)->padDriveByte3 = 0;
-    goto flagsCleared;
-startFlags:
-    call.leave(a2, as<Vehicle>(self)->ai);
-    if (call.reg64(v0) != 0)
+        {
+            const uint32_t rollOverTime = as<Vehicle>(self)->rollOverTime;
+            v0Value5 = static_cast<int64_t>(wide(rollOverTime)) < 60;
+            call.leave(v0, v0Value5);
+        }
+        if (wide(v0Value5) == 0)
+        {
+            call.leave(v0, as<Vehicle>(self)->airborne);
+        }
+        else
+        {
+            as<Vehicle>(self)->padDriveByte6 = 0;
+            as<Vehicle>(self + 0x2)->padDriveByte3 = 0;
+            as<Vehicle>(self)->padDriveByte = 0;
+            as<Vehicle>(self)->padDriveByte3 = 0;
+            goto flagsCleared;
+        }
+    startFlags:
+        call.leave(a2, as<Vehicle>(self)->ai);
+        if (call.reg64(v0) != 0)
+            goto countdown;
+        {
+            const uint32_t driver4 = as<Vehicle>(self)->driver;
+            const uint32_t turnRightByte = as<Driver>(driver4)->turnRightByte;
+            as<Vehicle>(self)->driftButton = 1u;
+            as<Vehicle>(self + 0x2)->padDriveByte4 = turnRightByte;
+            const uint32_t turnRight = as<Driver>(driver4)->turnRight;
+            as<Vehicle>(self + 0x1)->padDriveByte3 = 1u;
+            const uint64_t padDriveByte5 = wide(turnRight) ^ 0x1ull;
+            as<Vehicle>(self - 0x3)->padDriveByte3 = 0;
+            as<Vehicle>(self)->padDriveByte5 = static_cast<uint32_t>(padDriveByte5);
+            as<Vehicle>(self)->padDriveByte3 = 0;
+            call.leave64(v0, padDriveByte5);
+            call.leave(v1, turnRightByte);
+            call.leave(a0, driver4);
+            call.leave(a1, 1);
+        }
         goto countdown;
-    {
-        const uint32_t driver4 = as<Vehicle>(self)->driver;
-        const uint32_t turnRightByte = as<Driver>(driver4)->turnRightByte;
-        as<Vehicle>(self)->driftButton = 1u;
-        as<Vehicle>(self + 0x2)->padDriveByte4 = turnRightByte;
-        const uint32_t turnRight = as<Driver>(driver4)->turnRight;
-        as<Vehicle>(self + 0x1)->padDriveByte3 = 1u;
-        const uint64_t padDriveByte5 = wide(turnRight) ^ 0x1ull;
-        as<Vehicle>(self - 0x3)->padDriveByte3 = 0;
-        as<Vehicle>(self)->padDriveByte5 = static_cast<uint32_t>(padDriveByte5);
-        as<Vehicle>(self)->padDriveByte3 = 0;
-        call.leave64(v0, padDriveByte5);
-        call.leave(v1, turnRightByte);
-        call.leave(a0, driver4);
-        call.leave(a1, 1);
     }
-    goto countdown;
 recover:
     call.leave(a2, as<Vehicle>(self)->ai);
     if (call.reg64(v0) == 0)
@@ -15149,11 +15279,13 @@ speedCheck:
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<AiRecord>(call.reg(a2))->driftRecoverClock);
-        goto countDown;
     }
-    as<Vehicle>(self)->padDriveByte = 0;
-    as<Vehicle>(self)->padDriveByte3 = 0;
-    call.leave(v0, as<AiRecord>(call.reg(a2))->driftRecoverClock);
+    else
+    {
+        as<Vehicle>(self)->padDriveByte = 0;
+        as<Vehicle>(self)->padDriveByte3 = 0;
+        call.leave(v0, as<AiRecord>(call.reg(a2))->driftRecoverClock);
+    }
 countDown:
     {
         const uint32_t frameTime4 = as<Vehicle>(self)->frameTime;
@@ -15172,8 +15304,8 @@ boostCheck:
     if (call.reg64(v0) == 0)
     {
         as<AiRecord>(call.reg(a2))->turboTime = 0;
-        goto done;
     }
+    else
     {
         const uint32_t turboTime = as<AiRecord>(call.reg(a2))->turboTime;
         const uint32_t frameTime5 = as<Vehicle>(self)->frameTime;

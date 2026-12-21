@@ -1272,12 +1272,12 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
         call.leave64(s1, a0Value);
         call.leave64(s2, a1Value);
     }
-    if (wide(viewInfo3) != 0)
-        goto haveCs;
-     if (call.callGuest(8, kCsCreate, kCsMade)) return;
-csMade:
-    element<&GameData::viewInfo>(call.reg(s0)) = call.reg(v0);
-haveCs:
+    if (wide(viewInfo3) == 0)
+    {
+         if (call.callGuest(8, kCsCreate, kCsMade)) return;
+    csMade:
+        element<&GameData::viewInfo>(call.reg(s0)) = call.reg(v0);
+    }
     call.leave(a0, 0xb0);
     call.leave(a1, 0x360);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xb0u));
@@ -1301,16 +1301,17 @@ haveCs:
             call.leave(s4, s4Value);
         }
     }
-    if (wide(a2Value) == 0)
-        goto noAa;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 5);
-    if (call.reg64(v0) != 0)
-        goto noAa;
-    call.leave(a0, 1);
-    if (call.callGuest(8, kIeGsInitAA, kAaOn)) return;
-aaOn:
-    call.leave64(a1, call.reg64(s1) ^ 0x9ull);
-    goto setDb;
+    if (wide(a2Value) != 0)
+    {
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 5);
+        if (call.reg64(v0) != 0)
+            goto noAa;
+        call.leave(a0, 1);
+        if (call.callGuest(8, kIeGsInitAA, kAaOn)) return;
+    aaOn:
+        call.leave64(a1, call.reg64(s1) ^ 0x9ull);
+        goto setDb;
+    }
 noAa:
     call.leave(a0, 0);
     if (call.callGuest(8, kIeGsInitAA, kAaOff)) return;
@@ -1336,66 +1337,66 @@ dbSet:
             as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = clear1Rgbaq;
             call.leave64(v0, clear1Rgbaq);
         }
-        goto rectangles;
     }
-     if (call.callGuest(8, kTodActive, kTodChecked)) return;
-todChecked:
-    call.leave(t1, sdata->viewTODBgB);
-    if (call.reg64(v0) == 0)
+    else
     {
+         if (call.callGuest(8, kTodActive, kTodChecked)) return;
+    todChecked:
+        call.leave(t1, sdata->viewTODBgB);
+        if (call.reg64(v0) == 0)
         {
-            const uint32_t viewBgB = sdata->viewBgB;
-            const uint64_t t2Value = 0 | 0xfe00ull;
-            const uint64_t t2Value2 = t2Value << 46;
-            const uint32_t viewBgG = sdata->viewBgG;
-            const uint32_t viewBgR = sdata->viewBgR;
-            const uint32_t viewBgA = sdata->viewBgA;
-            call.leave(v1, viewBgR);
-            call.leave(a1, viewBgG);
-            call.leave(a2, viewBgB);
-            call.leave(a3, viewBgG);
-            call.leave(t0, viewBgA);
-            call.leave(t1, viewBgB);
-            call.leave64(t2, t2Value2);
+            {
+                const uint32_t viewBgB = sdata->viewBgB;
+                const uint64_t t2Value = 0 | 0xfe00ull;
+                const uint64_t t2Value2 = t2Value << 46;
+                const uint32_t viewBgG = sdata->viewBgG;
+                const uint32_t viewBgR = sdata->viewBgR;
+                const uint32_t viewBgA = sdata->viewBgA;
+                call.leave(v1, viewBgR);
+                call.leave(a1, viewBgG);
+                call.leave(a2, viewBgB);
+                call.leave(a3, viewBgG);
+                call.leave(t0, viewBgA);
+                call.leave(t1, viewBgB);
+                call.leave64(t2, t2Value2);
+            }
         }
-        goto storeBackground;
+        else
+        {
+            const uint64_t t2Value3 = 0 | 0xfe00ull;
+            const uint64_t t2Value4 = t2Value3 << 46;
+            const uint32_t viewTODBgG = sdata->viewTODBgG;
+            const uint32_t viewTODBgR = sdata->viewTODBgR;
+            const uint64_t t1Value = call.reg64(t1);
+            const uint32_t viewTODBgA = sdata->viewTODBgA;
+            call.leave(v1, viewTODBgR);
+            call.leave(a1, viewTODBgG);
+            call.leave64(a2, t1Value);
+            call.leave(a3, viewTODBgG);
+            call.leave(t0, viewTODBgA);
+            call.leave64(t2, t2Value4);
+        }
+        {
+            const uint64_t v1Value2 = call.reg64(v1);
+            const uint64_t t1Value2 = call.reg64(t1) << 16;
+            const uint64_t a1Value2 = call.reg64(a1) << 8;
+            const uint64_t a2Value2 = call.reg64(a2) << 16;
+            const uint64_t a3Value = call.reg64(a3) << 8;
+            const uint64_t t0Value = call.reg64(t0);
+            const uint64_t t1Value3 = t1Value2 | a1Value2;
+            const uint64_t v0Value4 = v1Value2 | call.reg64(t2);
+            const uint64_t a2Value3 = a2Value2 | a3Value;
+            const uint64_t v1Value3 = call.reg64(v1) | call.reg64(t2);
+            const uint64_t v1Value4 = v1Value3 | t1Value3;
+            const uint64_t v0Value5 = v0Value4 | a2Value3;
+            const uint64_t t0Value2 = call.reg64(t0) << 24;
+            const uint64_t a0Value2 = t0Value << 24;
+            const uint64_t clear0Rgbaq = v1Value4 | t0Value2;
+            const uint64_t clear1Rgbaq2 = v0Value5 | a0Value2;
+            as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = clear0Rgbaq;
+            as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = clear1Rgbaq2;
+        }
     }
-    {
-        const uint64_t t2Value3 = 0 | 0xfe00ull;
-        const uint64_t t2Value4 = t2Value3 << 46;
-        const uint32_t viewTODBgG = sdata->viewTODBgG;
-        const uint32_t viewTODBgR = sdata->viewTODBgR;
-        const uint64_t t1Value = call.reg64(t1);
-        const uint32_t viewTODBgA = sdata->viewTODBgA;
-        call.leave(v1, viewTODBgR);
-        call.leave(a1, viewTODBgG);
-        call.leave64(a2, t1Value);
-        call.leave(a3, viewTODBgG);
-        call.leave(t0, viewTODBgA);
-        call.leave64(t2, t2Value4);
-    }
-storeBackground:
-    {
-        const uint64_t v1Value2 = call.reg64(v1);
-        const uint64_t t1Value2 = call.reg64(t1) << 16;
-        const uint64_t a1Value2 = call.reg64(a1) << 8;
-        const uint64_t a2Value2 = call.reg64(a2) << 16;
-        const uint64_t a3Value = call.reg64(a3) << 8;
-        const uint64_t t0Value = call.reg64(t0);
-        const uint64_t t1Value3 = t1Value2 | a1Value2;
-        const uint64_t v0Value4 = v1Value2 | call.reg64(t2);
-        const uint64_t a2Value3 = a2Value2 | a3Value;
-        const uint64_t v1Value3 = call.reg64(v1) | call.reg64(t2);
-        const uint64_t v1Value4 = v1Value3 | t1Value3;
-        const uint64_t v0Value5 = v0Value4 | a2Value3;
-        const uint64_t t0Value2 = call.reg64(t0) << 24;
-        const uint64_t a0Value2 = t0Value << 24;
-        const uint64_t clear0Rgbaq = v1Value4 | t0Value2;
-        const uint64_t clear1Rgbaq2 = v0Value5 | a0Value2;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = clear0Rgbaq;
-        as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = clear1Rgbaq2;
-    }
-rectangles:
     {
         const uint32_t highHalf = as<ViewDefRec>(viewportDefSaved + 0x4)->highHalf;
         const uint64_t s2Value = call.reg64(s2);
@@ -1577,69 +1578,70 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
         call.leave(s0, viewInfo3);
         call.leave(s1, s1Value);
     }
-    if (wide(v1Value3) == 0)
-        goto notRear;
+    if (wide(v1Value3) != 0)
     {
-        f[0] = call.read<uint32_t>(0x4fa86c); // 0.0349066f
-        f[1] = call.read<uint32_t>(0x4e0000u - 0x2e0);
-        // rearViewRot;
-        const uint32_t s2Value = call.reg(s0) + 0x20;
-        as<HierCsPool>(call.reg(s0))->roll = 0;
-        // rearViewRot;
-        f[1] = bozo::fadd(ctx, f[1], f[0]);
-        f[2] = call.read<uint32_t>(0x4fa870); // 3.14159f
-        const uint32_t a1Value = call.reg(s0) + 0x60;
-        f[1] = f[1] ^ 0x80000000;
-        as<HierCsPool>(call.reg(s0))->pitch = f[1];
-        f[0] = element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8);
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
-        as<HierCsPool>(call.reg(s0))->yaw = f[0];
-        call.leave(v0, sym::rearViewRot.address);
-        call.leave(a0, s2Value);
-        call.leave(a1, a1Value);
-        call.leave(s2, s2Value);
+        {
+            f[0] = call.read<uint32_t>(0x4fa86c); // 0.0349066f
+            f[1] = call.read<uint32_t>(0x4e0000u - 0x2e0);
+            // rearViewRot;
+            const uint32_t s2Value = call.reg(s0) + 0x20;
+            as<HierCsPool>(call.reg(s0))->roll = 0;
+            // rearViewRot;
+            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            f[2] = call.read<uint32_t>(0x4fa870); // 3.14159f
+            const uint32_t a1Value = call.reg(s0) + 0x60;
+            f[1] = f[1] ^ 0x80000000;
+            as<HierCsPool>(call.reg(s0))->pitch = f[1];
+            f[0] = element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8);
+            f[0] = bozo::fadd(ctx, f[0], f[2]);
+            as<HierCsPool>(call.reg(s0))->yaw = f[0];
+            call.leave(v0, sym::rearViewRot.address);
+            call.leave(a0, s2Value);
+            call.leave(a1, a1Value);
+            call.leave(s2, s2Value);
+        }
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRearRotated)) return;
+    rearRotated:
+        {
+            f[2] = 0x40800000u;
+            f[0] = call.read<uint32_t>(0x4e0000u - 0x2f0);
+            // rearViewPos;
+            // rearViewPos;
+            viewInfo4 = element<&GameData::viewInfo>(call.reg(s7) + 0x8);
+            as<HierCsPool>(call.reg(s0))->positionX = f[0];
+            f[1] = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4);
+            as<HierCsPool>(call.reg(s0))->positionY = f[1];
+            f[0] = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x8);
+            f[0] = bozo::fadd(ctx, f[0], f[2]);
+            as<HierCsPool>(call.reg(s0))->positionZ = f[0];
+            call.leave(at, 0x40800000);
+            call.leave(v0, sym::rearViewPos.address);
+            call.leave(v1, 0xe);
+            call.leave(a0, viewInfo4);
+        }
+        if (wide(viewInfo4) == 0xeull)
+        {
+            f[0] = as<HierCsPool>(call.reg(s0) + 0x8)->positionZ;
+            f[1] = as<HierCsPool>(call.reg(s0) + 0x10)->positionY;
+            f[2] = as<HierCsPool>(call.reg(s0) + 0x10)->positionZ;
+            f[0] = f[0] ^ 0x80000000;
+            f[1] = f[1] ^ 0x80000000;
+            f[2] = f[2] ^ 0x80000000;
+            element<&GameData::worldCtx>(call.reg(s0) + 0x20) = f[0];
+            element<&GameData::worldCtx>(call.reg(s0) + 0x24) = f[1];
+            call.write<uint32_t>(call.reg(s0) + 0x28, f[2]);
+        }
+        call.leave(a0, call.reg(s0) + 0x10);
+        call.move(a1, fp);
+        if (call.callGuest(8, kHierSetCameraVehiclePos, kRearPlaced)) return;
+    rearPlaced:
+        call.leave(s4, call.reg(s1) + 0x30);
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kRearRotated)) return;
-rearRotated:
+    else
     {
-        f[2] = 0x40800000u;
-        f[0] = call.read<uint32_t>(0x4e0000u - 0x2f0);
-        // rearViewPos;
-        // rearViewPos;
-        viewInfo4 = element<&GameData::viewInfo>(call.reg(s7) + 0x8);
-        as<HierCsPool>(call.reg(s0))->positionX = f[0];
-        f[1] = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x4);
-        as<HierCsPool>(call.reg(s0))->positionY = f[1];
-        f[0] = element<&GameData::rearViewPos>(sym::rearViewPos.address + 0x8);
-        f[0] = bozo::fadd(ctx, f[0], f[2]);
-        as<HierCsPool>(call.reg(s0))->positionZ = f[0];
-        call.leave(at, 0x40800000);
-        call.leave(v0, sym::rearViewPos.address);
-        call.leave(v1, 0xe);
-        call.leave(a0, viewInfo4);
+        call.leave(s2, call.reg(s0) + 0x20);
+        call.leave(s4, call.reg(s1) + 0x30);
     }
-    if (wide(viewInfo4) == 0xeull)
-    {
-        f[0] = as<HierCsPool>(call.reg(s0) + 0x8)->positionZ;
-        f[1] = as<HierCsPool>(call.reg(s0) + 0x10)->positionY;
-        f[2] = as<HierCsPool>(call.reg(s0) + 0x10)->positionZ;
-        f[0] = f[0] ^ 0x80000000;
-        f[1] = f[1] ^ 0x80000000;
-        f[2] = f[2] ^ 0x80000000;
-        element<&GameData::worldCtx>(call.reg(s0) + 0x20) = f[0];
-        element<&GameData::worldCtx>(call.reg(s0) + 0x24) = f[1];
-        call.write<uint32_t>(call.reg(s0) + 0x28, f[2]);
-    }
-    call.leave(a0, call.reg(s0) + 0x10);
-    call.move(a1, fp);
-    if (call.callGuest(8, kHierSetCameraVehiclePos, kRearPlaced)) return;
-rearPlaced:
-    call.leave(s4, call.reg(s1) + 0x30);
-    goto swap;
-notRear:
-    call.leave(s2, call.reg(s0) + 0x20);
-    call.leave(s4, call.reg(s1) + 0x30);
-swap:
     call.move(a1, s2);
     call.move(a0, s4);
     call.leave(s3, viewCurViewSaved << 6);
@@ -1843,14 +1845,14 @@ packetSet:
     }
     if (call.callGuest(8, kTodActive, kTodChecked)) return;
 todChecked:
-    if (call.reg64(v0) != 0)
-        goto timeOfDay;
-     if (call.callGuest(8, kTodSetTimeActive, kTodTimeChecked)) return;
-todTimeChecked:
-    call.leave64(ra, as<ViewUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
-        goto done;
-timeOfDay:
+    {
+         if (call.callGuest(8, kTodSetTimeActive, kTodTimeChecked)) return;
+    todTimeChecked:
+        call.leave64(ra, as<ViewUpdateFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) == 0)
+            goto done;
+    }
      if (call.callGuest(8, kTodGetCurrentTOD, kHaveTod)) return;
 haveTod:
     call.leave(a0, sym::viewTODAmbientRed);
@@ -1960,33 +1962,35 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
         call.leave(s0, s0Value);
         call.leave64(s1, a0Value);
     }
-    if (wide(worldCtx2) != 0)
-        goto haveSkyCs;
-     if (call.callGuest(8, kCsCreate, kSkyCs)) return;
-skyCs:
-    element<&GameData::worldCtx>(call.reg(s0) + 0x4) = call.reg(v0);
-haveSkyCs:
+    if (wide(worldCtx2) == 0)
+    {
+         if (call.callGuest(8, kCsCreate, kSkyCs)) return;
+    skyCs:
+        element<&GameData::worldCtx>(call.reg(s0) + 0x4) = call.reg(v0);
+    }
     call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0x8));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0xc));
-        goto checkThird;
     }
-     if (call.callGuest(8, kCsCreate, kSecondCs)) return;
-secondCs:
-    element<&GameData::worldCtx>(call.reg(s0) + 0x8) = call.reg(v0);
-    call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0xc));
-checkThird:
+    else
+    {
+         if (call.callGuest(8, kCsCreate, kSecondCs)) return;
+    secondCs:
+        element<&GameData::worldCtx>(call.reg(s0) + 0x8) = call.reg(v0);
+        call.leave(v0, element<&GameData::worldCtx>(call.reg(s0) + 0xc));
+    }
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<hierhead>(call.reg(s1))->word);
-        goto classify;
     }
-     if (call.callGuest(8, kCsCreate, kThirdCs)) return;
-thirdCs:
-    element<&GameData::worldCtx>(call.reg(s0) + 0xc) = call.reg(v0);
-    call.leave(v1, as<hierhead>(call.reg(s1))->word);
-classify:
+    else
+    {
+         if (call.callGuest(8, kCsCreate, kThirdCs)) return;
+    thirdCs:
+        element<&GameData::worldCtx>(call.reg(s0) + 0xc) = call.reg(v0);
+        call.leave(v1, as<hierhead>(call.reg(s1))->word);
+    }
     {
         const uint64_t a0Value2 = 0x30000ull | 0xff80ull;
         v0Value = call.reg64(v1) & a0Value2;
@@ -2079,35 +2083,35 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         call.leave(s2, sym::worldCtx.address);
         call.leave(s3, 0x4a0000);
     }
-    if (wide(worldCtx2) == 0)
-        goto second;
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-    as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-    if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
-rear1:
+    if (wide(worldCtx2) != 0)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xf0);
-        if (c)
-            goto secondLoaded;
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
+        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
+        as<HierCsPool>(call.reg(v0))->positionY = f[1];
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
+        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+        if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
+    rear1:
+        {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0xf0);
+            if (c)
+                goto secondLoaded;
+        }
+        if (call.reg64(s1) != 0)
+        {
+            call.leave(s2, call.reg(s3) + 0x1220);
+            goto secondBase;
+        }
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
+        call.leave(v0, element<&GameData::worldCtx>(call.reg(s2) + 0xf4));
+        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
+        as<HierCsPool>(call.reg(v0))->positionY = f[1];
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
+        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     }
-    if (call.reg64(s1) != 0)
-    {
-        call.leave(s2, call.reg(s3) + 0x1220);
-        goto secondBase;
-    }
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-    call.leave(v0, element<&GameData::worldCtx>(call.reg(s2) + 0xf4));
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-    as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-second:
     call.leave(v0, 0xf0);
 secondLoaded:
     call.leave(s2, call.reg(s3) + 0x1220);
@@ -2121,39 +2125,40 @@ secondBase:
     if (wide(worldCtx3) == 0)
     {
         call.leave(v0, 0xf0);
-        goto third;
     }
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-    as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-    if (call.callGuest(8, kViewGameIsInRearViewMode, kRear2)) return;
-rear2:
+    else
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 0xf0);
-        if (!c)
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
+        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
+        as<HierCsPool>(call.reg(v0))->positionY = f[1];
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
+        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+        if (call.callGuest(8, kViewGameIsInRearViewMode, kRear2)) return;
+    rear2:
         {
-            if (call.reg64(s1) != 0)
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 0xf0);
+            if (!c)
             {
-                call.leave(s2, call.reg(s3) + 0x1220);
-                goto thirdBase;
-            }
-            {
-                f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-                const uint32_t worldCtx4 = element<&GameData::worldCtx>(call.reg(s2) + 0xf8);
-                as<HierCsPool>(worldCtx4)->positionX = f[0];
-                f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-                as<HierCsPool>(worldCtx4)->positionY = f[1];
-                f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-                as<HierCsPool>(worldCtx4)->positionZ = f[0];
-                call.leave(v0, 0xf0);
+                if (call.reg64(s1) != 0)
+                {
+                    call.leave(s2, call.reg(s3) + 0x1220);
+                    goto thirdBase;
+                }
+                {
+                    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
+                    const uint32_t worldCtx4 = element<&GameData::worldCtx>(call.reg(s2) + 0xf8);
+                    as<HierCsPool>(worldCtx4)->positionX = f[0];
+                    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
+                    as<HierCsPool>(worldCtx4)->positionY = f[1];
+                    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
+                    as<HierCsPool>(worldCtx4)->positionZ = f[0];
+                    call.leave(v0, 0xf0);
+                }
             }
         }
     }
-third:
     call.leave(s2, call.reg(s3) + 0x1220);
 thirdBase:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
@@ -2164,36 +2169,36 @@ thirdBase:
         call.leave(v0, worldCtx5);
         call.leave64(ra, savedRa);
     }
-    if (wide(worldCtx5) == 0)
-        goto noThird;
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-    as<HierCsPool>(call.reg(v0))->positionX = f[0];
-    f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-    as<HierCsPool>(call.reg(v0))->positionY = f[1];
-    f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-    if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
-rear3:
-    call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
+    if (wide(worldCtx5) != 0)
     {
-        call.leave64(s3, as<ViewSetSkyTransFrame>(call.sp())->savedS3);
-        if (call.reg64(s1) != 0)
-            goto done;
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
+        as<HierCsPool>(call.reg(v0))->positionX = f[0];
+        f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
+        as<HierCsPool>(call.reg(v0))->positionY = f[1];
+        f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
+        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+        if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
+    rear3:
+        call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) != 0)
         {
-            f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
-            const uint32_t worldCtx6 = element<&GameData::worldCtx>(call.reg(s2) + 0xfc);
-            as<HierCsPool>(worldCtx6)->positionX = f[0];
-            f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
-            as<HierCsPool>(worldCtx6)->positionY = f[1];
-            f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
-            as<HierCsPool>(worldCtx6)->positionZ = f[0];
-            const uint64_t savedRa2 = as<ViewSetSkyTransFrame>(call.sp())->savedRa;
-            call.leave(v0, worldCtx6);
-            call.leave64(ra, savedRa2);
+            call.leave64(s3, as<ViewSetSkyTransFrame>(call.sp())->savedS3);
+            if (call.reg64(s1) != 0)
+                goto done;
+            {
+                f[0] = as<HierCsPool>(fvector - 0x10)->positionX;
+                const uint32_t worldCtx6 = element<&GameData::worldCtx>(call.reg(s2) + 0xfc);
+                as<HierCsPool>(worldCtx6)->positionX = f[0];
+                f[1] = as<HierCsPool>(fvector - 0x10)->positionY;
+                as<HierCsPool>(worldCtx6)->positionY = f[1];
+                f[0] = as<HierCsPool>(fvector - 0x10)->positionZ;
+                as<HierCsPool>(worldCtx6)->positionZ = f[0];
+                const uint64_t savedRa2 = as<ViewSetSkyTransFrame>(call.sp())->savedRa;
+                call.leave(v0, worldCtx6);
+                call.leave64(ra, savedRa2);
+            }
         }
     }
-noThird:
     call.leave64(s3, as<ViewSetSkyTransFrame>(call.sp())->savedS3);
 done:
     call.leave64(s2, as<ViewSetSkyTransFrame>(call.sp())->savedS2);
@@ -2255,20 +2260,21 @@ cleared:
     if (call.reg64(v1) != 1ull)
     {
         f[0] = bozo::fadd(ctx, f[20], f[20]);
-        goto configNormal;
     }
+    else
     {
-        f[2] = 0;
-        f[1] = 0x40800000u;
-        f[20] = bozo::fsub(ctx, f[2], f[20]);
-        f[0] = 0x40000000u;
-        as<ViewSetRearViewPosFrame>(call.sp())->offsetZ = f[0];
-        f[1] = bozo::fmul(ctx, f[20], f[1]);
-        as<ViewSetRearViewPosFrame>(call.sp())->offsetY = f[1];
-        call.leave(at, 0x40000000);
+        {
+            f[2] = 0;
+            f[1] = 0x40800000u;
+            f[20] = bozo::fsub(ctx, f[2], f[20]);
+            f[0] = 0x40000000u;
+            as<ViewSetRearViewPosFrame>(call.sp())->offsetZ = f[0];
+            f[1] = bozo::fmul(ctx, f[20], f[1]);
+            as<ViewSetRearViewPosFrame>(call.sp())->offsetY = f[1];
+            call.leave(at, 0x40000000);
+        }
+        goto rotate;
     }
-    goto rotate;
-configNormal:
     as<ViewSetRearViewPosFrame>(call.sp())->offsetY = f[0];
 rotate:
     f[0] = as<HierCsPool>(hierCsPool)->pitch;
@@ -2671,42 +2677,44 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
     }
     sdata->viewRearLargeActive = 0;
     sdata->viewRearSmallActive = 0;
-    if (call.reg64(v1) != call.reg64(a0))
-        goto toSingle;
+    if (call.reg64(v1) == call.reg64(a0))
     {
-        viewRearViewConfig = sdata->viewRearViewConfig;
-        sdata->viewNumViews = 2u;
-        call.leave(v0, 2);
-        call.leave(v1, viewRearViewConfig);
+        {
+            viewRearViewConfig = sdata->viewRearViewConfig;
+            sdata->viewNumViews = 2u;
+            call.leave(v0, 2);
+            call.leave(v1, viewRearViewConfig);
+        }
+        if (wide(viewRearViewConfig) == 0)
+        {
+            sdata->viewRearSmallActive = call.reg(a0);
+            call.leave(a1, 1);
+            call.leave(a0, 0xe);
+            if (call.callGuest(8, kViewCreate, kSmallRear)) return;
+        smallRear:
+            call.leave(a0, sdata->viewNumViews);
+            goto blurInit;
+        }
+        sdata->viewRearLargeActive = call.reg(a0);
+        call.leave(a1, 0);
+        call.leave(a0, 0x10);
+        if (call.callGuest(8, kViewCreate, kLargeRearMain)) return;
+    largeRearMain:
+        call.leave(a0, 0xf);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kViewCreate, kLargeRear)) return;
+    largeRear:
+        call.leave(a0, sdata->viewNumViews);
     }
-    if (wide(viewRearViewConfig) != 0)
-        goto makeLargeRear;
-    sdata->viewRearSmallActive = call.reg(a0);
-    call.leave(a1, 1);
-    call.leave(a0, 0xe);
-    if (call.callGuest(8, kViewCreate, kSmallRear)) return;
-smallRear:
-    call.leave(a0, sdata->viewNumViews);
-    goto blurInit;
-makeLargeRear:
-    sdata->viewRearLargeActive = call.reg(a0);
-    call.leave(a1, 0);
-    call.leave(a0, 0x10);
-    if (call.callGuest(8, kViewCreate, kLargeRearMain)) return;
-largeRearMain:
-    call.leave(a0, 0xf);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewCreate, kLargeRear)) return;
-largeRear:
-    call.leave(a0, sdata->viewNumViews);
-    goto blurInit;
-toSingle:
-    sdata->viewNumViews = call.reg(a0);
-    call.leave(a1, 0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kViewCreate, kSingle)) return;
-single:
-    call.leave(a0, sdata->viewNumViews);
+    else
+    {
+        sdata->viewNumViews = call.reg(a0);
+        call.leave(a1, 0);
+        call.leave(a0, 0);
+        if (call.callGuest(8, kViewCreate, kSingle)) return;
+    single:
+        call.leave(a0, sdata->viewNumViews);
+    }
 blurInit:
     {
         f[12] = 0x42200000u;
@@ -2726,15 +2734,15 @@ split:
         call.leave(v1, 1);
         call.leave(a0, a0Value);
     }
-    if (wide(a0Value) != 1ull)
-        goto split2;
-    call.leave(a0, 3);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom1)) return;
-from1:
-    call.leave(a0, 4);
-    goto createSecond;
-split2:
+    if (wide(a0Value) == 1ull)
+    {
+        call.leave(a0, 3);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kViewCreate, kFrom1)) return;
+    from1:
+        call.leave(a0, 4);
+        goto createSecond;
+    }
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
         call.leave(v0, 3);

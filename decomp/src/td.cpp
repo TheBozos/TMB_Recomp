@@ -363,42 +363,43 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[2] = bozo::fmul(ctx, f[0], f[0]);
     as<TdLodNodeFrame>(call.sp())->offsetZ = f[0];
     f[3] = bozo::fadd(ctx, f[3], f[2]);
-    if (call.reg64(t0) == 0)
-        goto none;
-    call.leave(v1, call.reg(a3) + 0x24);
-    call.leave(a0, call.reg(a2) << 4);
-nextLevel:
-    call.leave(v0, call.reg(v1) + call.reg(a0));
-    // type: v0 hierlod 0x24
-    f[0] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0) - 0x24)->levelRangeSq);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
-    call.leave(a0, call.reg(a3) + call.reg(a0));
-    // type: a0 hierlod
-    if (bozo::fcond(ctx))
+    if (call.reg64(t0) != 0)
     {
+        call.leave(v1, call.reg(a3) + 0x24);
+        call.leave(a0, call.reg(a2) << 4);
+        while (true)
         {
-            const uint32_t levelHead = as<hierlod>(call.reg(a0))->levelHead;
-            // type: a1 HierHeadRef
-            as<HierHeadRef>(call.reg(a1))->head = levelHead;
-            call.leave(v0, 1);
-            call.leave(v1, levelHead);
+    nextLevel:
+            call.leave(v0, call.reg(v1) + call.reg(a0));
+            // type: v0 hierlod 0x24
+            f[0] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(v0) - 0x24)->levelRangeSq);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+            call.leave(a0, call.reg(a3) + call.reg(a0));
+            // type: a0 hierlod
+            if (bozo::fcond(ctx))
+            {
+                {
+                    const uint32_t levelHead = as<hierlod>(call.reg(a0))->levelHead;
+                    // type: a1 HierHeadRef
+                    as<HierHeadRef>(call.reg(a1))->head = levelHead;
+                    call.leave(v0, 1);
+                    call.leave(v1, levelHead);
+                }
+                goto done;
+            }
+            {
+                const uint32_t a2Value = call.reg(a2) + 1;
+                v0Value = wide(a2Value) < call.reg64(t0);
+                const uint32_t a0Value2 = a2Value << 4;
+                call.leave(v0, v0Value);
+                call.leave(a0, a0Value2);
+                call.leave(a2, a2Value);
+            }
+            if (wide(v0Value) == 0)
+                break;
+            if (call.checkpoint(32, kNextLevel)) return;
         }
-        goto done;
     }
-    {
-        const uint32_t a2Value = call.reg(a2) + 1;
-        v0Value = wide(a2Value) < call.reg64(t0);
-        const uint32_t a0Value2 = a2Value << 4;
-        call.leave(v0, v0Value);
-        call.leave(a0, a0Value2);
-        call.leave(a2, a2Value);
-    }
-    if (wide(v0Value) != 0)
-    {
-        if (call.checkpoint(32, kNextLevel)) return;
-        goto nextLevel;
-    }
-none:
     call.leave(v0, 0);
 done:
     call.leave(sp, call.sp() + 0x10);
@@ -502,12 +503,13 @@ afterAnimationCheckDirty:
     {
         // type: s0 animCharInstance 4
         call.leave(v1, as<animCharInstance>(call.reg(s0))->flags);
-        goto readWeight;
     }
-    call.leave(at, 0x3f800000); // 1.0f
-    f[1] = 0x3f800000u;
-     goto checkWeight;
-readWeight:
+    else
+    {
+        call.leave(at, 0x3f800000); // 1.0f
+        f[1] = 0x3f800000u;
+         goto checkWeight;
+    }
     {
         const uint32_t animChannelArray = call.reg(a0) << 2;
         const uint32_t animChannelArray2 = animChannelArray + call.reg(v1);
@@ -663,21 +665,21 @@ afterMathfRotMatrixPRH:
     }
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(s0, call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix));
-    if (call.reg64(v0) == 0)
-        goto firstOnly;
-    call.leave(a1, call.reg(s1) + 0x40);
-    call.move(a0, s0);
-    call.move(a2, s2);
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1)) return;
-afterMathfMulMatrix1:
-    call.move(a1, s0);
-    call.move(a0, s2);
-    call.leave(a2, call.reg(s1) + 0x80);
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
-afterMathfMulMatrix2:
-    call.leave(a0, matrix4 + 0x30);
-    goto addOffset;
-firstOnly:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, call.reg(s1) + 0x40);
+        call.move(a0, s0);
+        call.move(a2, s2);
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1)) return;
+    afterMathfMulMatrix1:
+        call.move(a1, s0);
+        call.move(a0, s2);
+        call.leave(a2, call.reg(s1) + 0x80);
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
+    afterMathfMulMatrix2:
+        call.leave(a0, matrix4 + 0x30);
+        goto addOffset;
+    }
     call.leave(a1, call.reg(s1) + 0x40);
     call.move(a0, s0);
     call.move(a2, s2);
@@ -692,16 +694,17 @@ afterMathfCopyMatrix1:
 checkSecond:
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(s0, call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix));
-    if (call.reg64(v0) == 0)
-        goto afterMathfMulMatrix4;
-    call.move(a1, s2);
-    call.move(a0, s0);
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
-afterMathfCopyMatrix2:
-    call.move(a1, s0);
-    call.move(a0, s2);
-    call.leave(a2, call.reg(s1) + 0x80);
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4)) return;
+    if (call.reg64(v0) != 0)
+    {
+        call.move(a1, s2);
+        call.move(a0, s0);
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
+    afterMathfCopyMatrix2:
+        call.move(a1, s0);
+        call.move(a0, s2);
+        call.leave(a2, call.reg(s1) + 0x80);
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4)) return;
+    }
 afterMathfMulMatrix4:
     call.leave(a0, matrix4 + 0x30);
 addOffset:
@@ -752,8 +755,8 @@ afterInverseTransform:
     if (v0Value5 == 0)
     {
         call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
-        goto pushChildren;
     }
+    else
     {
         const uint64_t v0Value6 = call.reg64(v1) << 14;
         const uint64_t v0Value7 = static_cast<uint64_t>(static_cast<int64_t>(v0Value6) >> 32);
@@ -766,7 +769,6 @@ afterInverseTransform:
         const uint32_t firstChild = as<animtransform>(call.reg(s1))->firstChild;
         call.leave(v0, firstChild);
     }
-pushChildren:
     {
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
         a2Value = childCount - 0x1;

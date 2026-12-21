@@ -105,22 +105,23 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     if (call.reg64(a0) == 0)
     {
         call.leave(v1, as<DriveIn>(call.reg(a2))->legHit1);
-        goto rightLeg;
     }
-    call.leave(v0, as<DriveIn>(call.reg(a2))->legHit2);
+    else
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 1);
-        if (!c)
+        call.leave(v0, as<DriveIn>(call.reg(a2))->legHit2);
         {
-            f[0] = call.read<uint32_t>(0x4f7be0); // 0.0174533f
-            f[1] = call.read<uint32_t>(0x4f7be4); // -0.00349066f
-            call.leave(a1, 1);
-            goto startFall;
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 1);
+            if (!c)
+            {
+                f[0] = call.read<uint32_t>(0x4f7be0); // 0.0174533f
+                f[1] = call.read<uint32_t>(0x4f7be4); // -0.00349066f
+                call.leave(a1, 1);
+                goto startFall;
+            }
         }
+        call.leave(v1, as<DriveIn>(call.reg(a2))->legHit1);
     }
-    call.leave(v1, as<DriveIn>(call.reg(a2))->legHit1);
-rightLeg:
     if (call.reg64(v1) == 0)
         goto checkBothFront;
     call.leave(v0, as<DriveIn>(call.reg(a2))->legHit2);
@@ -241,18 +242,18 @@ afterMathfSetFVector1:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(a0, as<DriveIn>(driveInSaved)->cs);
-    if (call.reg64(a0) != 0)
-        goto haveCs;
-     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
-afterCsCreate:
-    as<DriveIn>(driveInSaved)->cs = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto afterHierSetSwitch;
-    call.move(a0, v0);
-    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
-afterHierCsAddToCsList:
-    call.leave(a0, as<DriveIn>(driveInSaved)->cs);
-haveCs:
+    if (call.reg64(a0) == 0)
+    {
+         if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
+    afterCsCreate:
+        as<DriveIn>(driveInSaved)->cs = call.reg(v0);
+        if (call.reg64(v0) == 0)
+            goto afterHierSetSwitch;
+        call.move(a0, v0);
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+    afterHierCsAddToCsList:
+        call.leave(a0, as<DriveIn>(driveInSaved)->cs);
+    }
     {
         f[12] = 0x42c00000u;
         f[13] = call.read<uint32_t>(0x4f7bd8); // 782.041f
@@ -465,129 +466,132 @@ afterMathfRotMatrixRPH:
     if (!bozo::fcond(ctx))
     {
         f[1] = as<HierCsPool>(hierCsPool)->pitch;
-        goto checkTilt;
     }
-    f[0] = call.read<uint32_t>(0x4f7bfc); // 0.15f
-    f[0] = bozo::fsub(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
-    f[1] = as<HierCsPool>(call.reg(v0))->pitch;
-checkTilt:
+    else
+    {
+        f[0] = call.read<uint32_t>(0x4f7bfc); // 0.15f
+        f[0] = bozo::fsub(ctx, f[1], f[0]);
+        as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+        f[1] = as<HierCsPool>(call.reg(v0))->pitch;
+    }
     f[0] = call.read<uint32_t>(0x4f7c00); // 0.872665f
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.leave(a0, 0);
-    if (!bozo::fcond(ctx))
-        goto checkDown;
-    call.leave(a1, 3);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
-afterMathfRand:
-    if (call.reg64(v0) != 0)
+    if (bozo::fcond(ctx))
     {
-        call.leave(v0, as<DriveIn>(self)->cs);
-        goto checkDown;
-    }
-    {
-        f[12] = 0xc2c80000u;
-        f[13] = 0x42c80000u;
-        f[20] = 0;
-        call.leave(at, 0x42c80000);
-    }
-     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
-afterMathfRandf1:
-    {
-        f[1] = 0x42f00000u;
+        call.leave(a1, 3);
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
+    afterMathfRand:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, as<DriveIn>(self)->cs);
+            goto checkDown;
+        }
+        {
+            f[12] = 0xc2c80000u;
+            f[13] = 0x42c80000u;
+            f[20] = 0;
+            call.leave(at, 0x42c80000);
+        }
+         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
+    afterMathfRandf1:
+        {
+            f[1] = 0x42f00000u;
+            f[13] = f[20];
+            f[12] = 0xc2480000u;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            as<DriveInUpdateFallingFrame>(call.sp())->pointX = f[0];
+            call.leave(at, 0xc2480000u);
+        }
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
+    afterMathfRandf2:
+        {
+            f[1] = 0x44320000u;
+            f[12] = 0x41700000u;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            f[13] = 0x41f00000u;
+            as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
+            as<DriveInUpdateFallingFrame>(call.sp())->pointY = f[0];
+            call.leave(at, 0x41f00000);
+        }
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
+    afterMathfRandf3:
+        f[12] = f[0];
         f[13] = f[20];
-        f[12] = 0xc2480000u;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<DriveInUpdateFallingFrame>(call.sp())->pointX = f[0];
-        call.leave(at, 0xc2480000u);
+        call.move(a0, sp);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
+    afterParticleCreateFx:
+        call.leave(v0, as<DriveIn>(self)->cs);
     }
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
-afterMathfRandf2:
-    {
-        f[1] = 0x44320000u;
-        f[12] = 0x41700000u;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        f[13] = 0x41f00000u;
-        as<DriveInUpdateFallingFrame>(call.sp())->pointZ = f[20];
-        as<DriveInUpdateFallingFrame>(call.sp())->pointY = f[0];
-        call.leave(at, 0x41f00000);
-    }
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
-afterMathfRandf3:
-    f[12] = f[0];
-    f[13] = f[20];
-    call.move(a0, sp);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
-afterParticleCreateFx:
-    call.leave(v0, as<DriveIn>(self)->cs);
 checkDown:
     f[1] = as<HierCsPool>(call.reg(v0))->pitch;
     // type: v0 HierCsPool
     f[0] = call.read<uint32_t>(0x4f7c04); // 1.39626f
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     call.move(a0, s1);
-    if (!bozo::fcond(ctx))
-        goto done;
-    f[12] = 0;
-    f[13] = f[12];
-    f[14] = f[12];
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
-afterMathfSetFVector:
+    if (bozo::fcond(ctx))
     {
-        legHit0 = as<DriveIn>(self)->legHit0;
-        as<DriveIn>(self)->fallen = 1u;
-        as<DriveIn>(self)->falling = 0;
-        call.leave(v0, 1);
-        call.leave(v1, legHit0);
-    }
-    if (wide(legHit0) == 0)
-    {
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
+    afterMathfSetFVector:
+        {
+            legHit0 = as<DriveIn>(self)->legHit0;
+            as<DriveIn>(self)->fallen = 1u;
+            as<DriveIn>(self)->falling = 0;
+            call.leave(v0, 1);
+            call.leave(v1, legHit0);
+        }
+        if (wide(legHit0) == 0)
+        {
+            call.leave(a0, sdata->interactives);
+            call.move(a1, sp);
+            call.leave(t0, as<DriveIn>(self)->legId0);
+            call.leave(a2, 0x64);
+            call.leave(a3, 0);
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+        }
+    afterDispatchHit1:
+        call.leave(v0, as<DriveIn>(self)->legHit1);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, as<DriveIn>(self)->legHit2);
+        }
+        else
+        {
+            call.leave(a0, sdata->interactives);
+            call.move(a1, sp);
+            call.leave(t0, as<DriveIn>(self)->legId1);
+            call.leave(a2, 0x64);
+            call.leave(a3, 0);
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
+        afterDispatchHit2:
+            call.leave(v0, as<DriveIn>(self)->legHit2);
+        }
         call.leave(a0, sdata->interactives);
+        if (call.reg64(v0) == 0)
+        {
+            call.move(a1, sp);
+            call.leave(t0, as<DriveIn>(self)->legId2);
+            call.leave(a2, 0x64);
+            call.leave(a3, 0);
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
+        afterDispatchHit3:
+            call.leave(a0, sdata->interactives);
+        }
         call.move(a1, sp);
-        call.leave(t0, as<DriveIn>(self)->legId0);
+        call.leave(t0, as<DriveIn>(self)->baseId);
         call.leave(a2, 0x64);
         call.leave(a3, 0);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
+    afterDispatchHit4:
+        call.leave(v0, as<DriveIn>(self)->cs);
+        // type: v0 HierCsPool
+        as<HierCsPool>(call.reg(v0))->drawMe = 0;
     }
-afterDispatchHit1:
-    call.leave(v0, as<DriveIn>(self)->legHit1);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(v0, as<DriveIn>(self)->legHit2);
-        goto checkLeg3;
-    }
-    call.leave(a0, sdata->interactives);
-    call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(self)->legId1);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
-afterDispatchHit2:
-    call.leave(v0, as<DriveIn>(self)->legHit2);
-checkLeg3:
-    call.leave(a0, sdata->interactives);
-    if (call.reg64(v0) != 0)
-        goto leg4;
-    call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(self)->legId2);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
-afterDispatchHit3:
-    call.leave(a0, sdata->interactives);
-leg4:
-    call.move(a1, sp);
-    call.leave(t0, as<DriveIn>(self)->baseId);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
-afterDispatchHit4:
-    call.leave(v0, as<DriveIn>(self)->cs);
-    // type: v0 HierCsPool
-    as<HierCsPool>(call.reg(v0))->drawMe = 0;
-done:
     call.leave64(ra, as<DriveInUpdateFallingFrame>(call.sp())->savedRa);
     call.leave64(s1, as<DriveInUpdateFallingFrame>(call.sp())->savedS1);
     call.leave64(s0, as<DriveInUpdateFallingFrame>(call.sp())->savedS0);

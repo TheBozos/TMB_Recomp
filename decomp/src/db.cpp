@@ -161,12 +161,12 @@ nextGlobal:
         call.leave64(a1, s3Value);
         call.leave(s0, s0Value);
     }
-    if (v0Value2 != 7ull)
-        goto globalDone;
-     if (call.callGuest(8, kAnimationSetGlobal, kAfterAnimationSetGlobal)) return;
-afterAnimationSetGlobal:
-    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
-globalDone:
+    if (v0Value2 == 7ull)
+    {
+         if (call.callGuest(8, kAnimationSetGlobal, kAfterAnimationSetGlobal)) return;
+    afterAnimationSetGlobal:
+        call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -212,27 +212,29 @@ nextNode:
         call.leave(a3, head2);
         call.leave(s0, s0Value2);
     }
-    if (v0Value4 != 7ull)
-        goto traverse;
-    call.leave(v1, 0x1b0000);
-    call.move(a0, a3);
-    if (call.reg64(s3) == 0)
-        goto nodeDone;
+    if (v0Value4 == 7ull)
     {
-        const uint32_t game = sdata->game;
-        const uint32_t v0Value5 = game + call.reg(v1);
-        const uint32_t vehicleAnimInstance = fieldAt<&TheGame::vehicleAnimInstance>(v0Value5 + 0x3fd8);
-        call.leave(v0, v0Value5);
-        call.leave(a1, vehicleAnimInstance);
+        call.leave(v1, 0x1b0000);
+        call.move(a0, a3);
+        if (call.reg64(s3) == 0)
+            goto nodeDone;
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v0Value5 = game + call.reg(v1);
+            const uint32_t vehicleAnimInstance = fieldAt<&TheGame::vehicleAnimInstance>(v0Value5 + 0x3fd8);
+            call.leave(v0, v0Value5);
+            call.leave(a1, vehicleAnimInstance);
+        }
+        if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
+    afterAnimationSetInstance:
+        call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
     }
-    if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
-afterAnimationSetInstance:
-    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
-    goto nodeDone;
-traverse:
-     if (call.callGuest(8, kDbsTraverse, kAfterDbsTraverse)) return;
-afterDbsTraverse:
-    call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
+    else
+    {
+         if (call.callGuest(8, kDbsTraverse, kAfterDbsTraverse)) return;
+    afterDbsTraverse:
+        call.leave(t0, as<NgpFile>(call.reg(s1))->rootCount);
+    }
 nodeDone:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
     call.leave(a0, call.reg(s0) << 2);
@@ -418,57 +420,58 @@ checkId13:
         }
     }
     call.leave(v0, 3);
-    if (call.reg64(a3) != 0)
-        goto checkThreePlayers;
+    if (call.reg64(a3) == 0)
     {
-        const uint32_t shell = sdata->shell;
-        const uint64_t v0Value3 = 0x10000ull | 0xa2c8ull;
-        const uint32_t a1Value2 = shell + static_cast<uint32_t>(v0Value3);
-        call.leave(v1, 0);
-        call.leave(a0, 0);
-        call.leave(a1, a1Value2);
-        call.leave(a2, shell);
+        {
+            const uint32_t shell = sdata->shell;
+            const uint64_t v0Value3 = 0x10000ull | 0xa2c8ull;
+            const uint32_t a1Value2 = shell + static_cast<uint32_t>(v0Value3);
+            call.leave(v1, 0);
+            call.leave(a0, 0);
+            call.leave(a1, a1Value2);
+            call.leave(a2, shell);
+        }
+        while (true)
+        {
+    findCar180:
+            // type: a1 ShellInfo 0x1a2c8
+            {
+                const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(a1));
+                const uint32_t a1Value3 = call.reg(a1) + 4;
+                v0Value4 = wide(carSelectId) ^ 0x180ull;
+                call.leave64(v0, v0Value4);
+                call.leave(a1, a1Value3);
+            }
+            if (v0Value4 == 0)
+                call.leave64(a0, call.reg64(v1));
+            {
+                const uint32_t v1Value2 = call.reg(v1) + 1;
+                v0Value5 = static_cast<int64_t>(wide(v1Value2)) < 16;
+                call.leave(v0, v0Value5);
+                call.leave(v1, v1Value2);
+            }
+            if (wide(v0Value5) == 0)
+                break;
+            if (call.checkpoint(32, kFindCar180)) return;
+        }
+        {
+            const uint32_t a0Value2 = call.reg(a0) << 2;
+            const uint64_t v0Value6 = 0x10000ull | 0xa18cull;
+            const uint32_t v0Value7 = call.reg(a2) + static_cast<uint32_t>(v0Value6);
+            const uint32_t v0Value8 = v0Value7 + a0Value2;
+            // type: v0Value8 ShellInfo 0x1a18c
+            carLocked = element<&ShellInfo::carLocked>(v0Value8);
+            call.leave(v0, v0Value8);
+            call.leave(v1, carLocked);
+            call.leave(a0, a0Value2);
+        }
+        if (wide(carLocked) == 0)
+        {
+            call.leave(v0, as<hierhead>(hierhead2Saved)->word);
+            goto keepNode;
+        }
+        call.leave(v0, 3);
     }
-findCar180:
-    // type: a1 ShellInfo 0x1a2c8
-    {
-        const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(a1));
-        const uint32_t a1Value3 = call.reg(a1) + 4;
-        v0Value4 = wide(carSelectId) ^ 0x180ull;
-        call.leave64(v0, v0Value4);
-        call.leave(a1, a1Value3);
-    }
-    if (v0Value4 == 0)
-        call.leave64(a0, call.reg64(v1));
-    {
-        const uint32_t v1Value2 = call.reg(v1) + 1;
-        v0Value5 = static_cast<int64_t>(wide(v1Value2)) < 16;
-        call.leave(v0, v0Value5);
-        call.leave(v1, v1Value2);
-    }
-    if (wide(v0Value5) != 0)
-    {
-        if (call.checkpoint(32, kFindCar180)) return;
-        goto findCar180;
-    }
-    {
-        const uint32_t a0Value2 = call.reg(a0) << 2;
-        const uint64_t v0Value6 = 0x10000ull | 0xa18cull;
-        const uint32_t v0Value7 = call.reg(a2) + static_cast<uint32_t>(v0Value6);
-        const uint32_t v0Value8 = v0Value7 + a0Value2;
-        // type: v0Value8 ShellInfo 0x1a18c
-        carLocked = element<&ShellInfo::carLocked>(v0Value8);
-        call.leave(v0, v0Value8);
-        call.leave(v1, carLocked);
-        call.leave(a0, a0Value2);
-    }
-    if (wide(carLocked) == 0)
-    {
-        call.leave(v0, as<hierhead>(hierhead2Saved)->word);
-        goto keepNode;
-    }
-    call.leave(v0, 3);
-checkThreePlayers:
     {
         const bool c = call.reg64(a3) != call.reg64(v0);
         call.leave(v0, 1);
@@ -484,27 +487,28 @@ checkThreePlayers:
         call.leave(a1, a1Value4);
         call.leave(a2, shell2);
     }
+    while (true)
+    {
 findCar1c0:
-    // type: a1 ShellInfo 0x1a2c8
-    {
-        const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(call.reg(a1));
-        const uint32_t a1Value5 = call.reg(a1) + 4;
-        v0Value10 = wide(carSelectId2) ^ 0x1c0ull;
-        call.leave64(v0, v0Value10);
-        call.leave(a1, a1Value5);
-    }
-    if (v0Value10 == 0)
-        call.leave64(a0, call.reg64(v1));
-    {
-        const uint32_t v1Value3 = call.reg(v1) + 1;
-        v0Value11 = static_cast<int64_t>(wide(v1Value3)) < 16;
-        call.leave(v0, v0Value11);
-        call.leave(v1, v1Value3);
-    }
-    if (wide(v0Value11) != 0)
-    {
+        // type: a1 ShellInfo 0x1a2c8
+        {
+            const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(call.reg(a1));
+            const uint32_t a1Value5 = call.reg(a1) + 4;
+            v0Value10 = wide(carSelectId2) ^ 0x1c0ull;
+            call.leave64(v0, v0Value10);
+            call.leave(a1, a1Value5);
+        }
+        if (v0Value10 == 0)
+            call.leave64(a0, call.reg64(v1));
+        {
+            const uint32_t v1Value3 = call.reg(v1) + 1;
+            v0Value11 = static_cast<int64_t>(wide(v1Value3)) < 16;
+            call.leave(v0, v0Value11);
+            call.leave(v1, v1Value3);
+        }
+        if (wide(v0Value11) == 0)
+            break;
         if (call.checkpoint(32, kFindCar1c0)) return;
-        goto findCar1c0;
     }
     {
         const uint32_t a0Value3 = call.reg(a0) << 2;
@@ -536,27 +540,28 @@ checkOnePlayer:
         call.leave(a1, a1Value6);
         call.leave(a2, shell3);
     }
+    while (true)
+    {
 findCar40:
-    // type: a1 ShellInfo 0x1a2c8
-    {
-        const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(call.reg(a1));
-        const uint32_t a1Value7 = call.reg(a1) + 4;
-        v0Value16 = wide(carSelectId3) ^ 0x40ull;
-        call.leave64(v0, v0Value16);
-        call.leave(a1, a1Value7);
-    }
-    if (v0Value16 == 0)
-        call.leave64(a0, call.reg64(v1));
-    {
-        const uint32_t v1Value4 = call.reg(v1) + 1;
-        v0Value17 = static_cast<int64_t>(wide(v1Value4)) < 16;
-        call.leave(v0, v0Value17);
-        call.leave(v1, v1Value4);
-    }
-    if (wide(v0Value17) != 0)
-    {
+        // type: a1 ShellInfo 0x1a2c8
+        {
+            const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(call.reg(a1));
+            const uint32_t a1Value7 = call.reg(a1) + 4;
+            v0Value16 = wide(carSelectId3) ^ 0x40ull;
+            call.leave64(v0, v0Value16);
+            call.leave(a1, a1Value7);
+        }
+        if (v0Value16 == 0)
+            call.leave64(a0, call.reg64(v1));
+        {
+            const uint32_t v1Value4 = call.reg(v1) + 1;
+            v0Value17 = static_cast<int64_t>(wide(v1Value4)) < 16;
+            call.leave(v0, v0Value17);
+            call.leave(v1, v1Value4);
+        }
+        if (wide(v0Value17) == 0)
+            break;
         if (call.checkpoint(32, kFindCar40)) return;
-        goto findCar40;
     }
     {
         const uint32_t a0Value4 = call.reg(a0) << 2;
@@ -750,15 +755,15 @@ afterAddStand:
     goto done;
 checkDestruct:
     call.move(a1, a2);
-    if (call.reg64(v0) == 0)
-        goto checkTexture;
-    call.leave(a0, sdata->destructibles);
-    call.move(a2, s0);
-    if (call.callGuest(8, kAddDestruct, kAfterAddDestruct)) return;
-afterAddDestruct:
-    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
-checkTexture:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, sdata->destructibles);
+        call.move(a2, s0);
+        if (call.callGuest(8, kAddDestruct, kAfterAddDestruct)) return;
+    afterAddDestruct:
+        call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
+        goto done;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7200);
     {
         const bool c = call.reg64(v0) == 0;
@@ -824,27 +829,27 @@ setOpcode9:
 checkHud:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 9000);
     call.leave(a1, call.reg(a0) >> 7);
-    if (call.reg64(v0) == 0)
-        goto checkShell;
-    call.move(a0, a2);
-    call.leave64(a1, call.reg64(a1) & 0x7ffull);
-    call.move(a2, s0);
-    if (call.callGuest(8, kParseHudElements, kAfterParseHudElements)) return;
-afterParseHudElements:
-    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
-checkShell:
+    if (call.reg64(v0) != 0)
+    {
+        call.move(a0, a2);
+        call.leave64(a1, call.reg64(a1) & 0x7ffull);
+        call.move(a2, s0);
+        if (call.callGuest(8, kParseHudElements, kAfterParseHudElements)) return;
+    afterParseHudElements:
+        call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
+        goto done;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10000);
     call.leave(a1, call.reg(a2) - 0x2328);
-    if (call.reg64(v0) == 0)
-        goto checkLevels;
-    call.leave(a0, sdata->shell);
-    call.move(a2, s0);
-    if (call.callGuest(8, kAddEpNode, kAfterAddEpNode)) return;
-afterAddEpNode:
-    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
-checkLevels:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, sdata->shell);
+        call.move(a2, s0);
+        if (call.callGuest(8, kAddEpNode, kAfterAddEpNode)) return;
+    afterAddEpNode:
+        call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
+        goto done;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16000);
     {
         const bool c = call.reg64(v0) == 0;
@@ -853,29 +858,29 @@ checkLevels:
             goto afterPrisonShipParseNode;
     }
     call.move(a0, s0);
-    if (call.reg64(v0) == 0)
-        goto checkPrison;
-    call.move(a1, a3);
-    if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit)) return;
-afterJunkyardInit:
-    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
-checkPrison:
+    if (call.reg64(v0) != 0)
+    {
+        call.move(a1, a3);
+        if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit)) return;
+    afterJunkyardInit:
+        call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
+        goto done;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10111);
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10221);
     call.move(a1, a2);
-    if (call.reg64(v0) == 0)
-        goto checkFreeway;
-    call.leave(a0, sdata->game);
-    call.move(a2, s0);
-    if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode)) return;
-afterPrisonAddNode:
-    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
-checkFreeway:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, sdata->game);
+        call.move(a2, s0);
+        if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode)) return;
+    afterPrisonAddNode:
+        call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
+        goto done;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10400);
     {
         const bool c = call.reg64(v0) == 0;
@@ -899,14 +904,14 @@ afterFreewayAddNode:
 checkSuburb:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10450);
     call.move(a0, s0);
-    if (call.reg64(v0) == 0)
-        goto checkCity;
-    call.move(a1, a3);
-    if (call.callGuest(8, kSuburbInit, kAfterSuburbInit)) return;
-afterSuburbInit:
-    call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
-checkCity:
+    if (call.reg64(v0) != 0)
+    {
+        call.move(a1, a3);
+        if (call.callGuest(8, kSuburbInit, kAfterSuburbInit)) return;
+    afterSuburbInit:
+        call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
+        goto done;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10500);
     {
         const bool c = call.reg64(v0) == 0;

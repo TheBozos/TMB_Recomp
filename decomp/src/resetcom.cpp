@@ -253,35 +253,36 @@ afterFogGetFogParms:
         call.leave(s5, s5Value);
         call.leave(s6, s6Value2);
     }
+    while (true)
+    {
 nextLight:
-    call.move(a0, fp);
-    call.move(a1, s1);
-    call.move(a2, s2);
-    call.move(a3, s3);
-    call.move(t0, s4);
-    call.move(t1, s5);
-    if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight)) return;
-afterPlightGetParaLight:
-    {
-        const uint32_t fpValue = call.reg(fp) + 1;
-        const uint32_t s5Value2 = call.reg(s5) + 4;
-        const uint32_t s4Value2 = call.reg(s4) + 4;
-        const uint32_t s3Value2 = call.reg(s3) + 4;
-        const uint32_t s2Value2 = call.reg(s2) + 4;
-        v0Value = static_cast<int64_t>(wide(fpValue)) < 3;
-        const uint32_t s1Value2 = call.reg(s1) + 4;
-        call.leave(v0, v0Value);
-        call.leave(s1, s1Value2);
-        call.leave(s2, s2Value2);
-        call.leave(s3, s3Value2);
-        call.leave(s4, s4Value2);
-        call.leave(s5, s5Value2);
-        call.leave(fp, fpValue);
-    }
-    if (wide(v0Value) != 0)
-    {
+        call.move(a0, fp);
+        call.move(a1, s1);
+        call.move(a2, s2);
+        call.move(a3, s3);
+        call.move(t0, s4);
+        call.move(t1, s5);
+        if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight)) return;
+    afterPlightGetParaLight:
+        {
+            const uint32_t fpValue = call.reg(fp) + 1;
+            const uint32_t s5Value2 = call.reg(s5) + 4;
+            const uint32_t s4Value2 = call.reg(s4) + 4;
+            const uint32_t s3Value2 = call.reg(s3) + 4;
+            const uint32_t s2Value2 = call.reg(s2) + 4;
+            v0Value = static_cast<int64_t>(wide(fpValue)) < 3;
+            const uint32_t s1Value2 = call.reg(s1) + 4;
+            call.leave(v0, v0Value);
+            call.leave(s1, s1Value2);
+            call.leave(s2, s2Value2);
+            call.leave(s3, s3Value2);
+            call.leave(s4, s4Value2);
+            call.leave(s5, s5Value2);
+            call.leave(fp, fpValue);
+        }
+        if (wide(v0Value) == 0)
+            break;
         if (call.checkpoint(32, kNextLight)) return;
-        goto nextLight;
     }
     // type: s0 ResetKey
     {
@@ -590,43 +591,45 @@ afterHoserGetHoserInfo1:
     call.move(v1, v0);
     call.leave(a0, call.reg(s0) + 0x1350);
     call.leave(v0, call.reg(s0) + 0x10);
+    while (true)
+    {
 copyHoser:
-    {
-        const uint64_t a1Value2 = call.read<uint64_t>(call.reg(v0)); // block copy
-        const uint64_t a2Value = call.read<uint64_t>(call.reg(v0) + 8); // block copy
-        const uint64_t a3Value = call.read<uint64_t>(call.reg(v0) + 0x10); // block copy
-        const uint64_t t0Value = call.read<uint64_t>(call.reg(v0) + 0x18); // block copy
-        call.write<uint64_t>(call.reg(v1), a1Value2); // block copy
-        call.write<uint64_t>(call.reg(v1) + 8, a2Value); // block copy
-        call.write<uint64_t>(call.reg(v1) + 0x10, a3Value); // block copy
-        call.write<uint64_t>(call.reg(v1) + 0x18, t0Value); // block copy
-        v0Value = call.reg(v0) + 0x20;
-        const uint32_t v1Value4 = call.reg(v1) + 0x20;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value4);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, a2Value);
-        call.leave64(a3, a3Value);
-        call.leave64(t0, t0Value);
-    }
-    if (wide(v0Value) != call.reg64(a0))
-    {
+        {
+            const uint64_t a1Value2 = call.read<uint64_t>(call.reg(v0)); // block copy
+            const uint64_t a2Value = call.read<uint64_t>(call.reg(v0) + 8); // block copy
+            const uint64_t a3Value = call.read<uint64_t>(call.reg(v0) + 0x10); // block copy
+            const uint64_t t0Value = call.read<uint64_t>(call.reg(v0) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v1), a1Value2); // block copy
+            call.write<uint64_t>(call.reg(v1) + 8, a2Value); // block copy
+            call.write<uint64_t>(call.reg(v1) + 0x10, a3Value); // block copy
+            call.write<uint64_t>(call.reg(v1) + 0x18, t0Value); // block copy
+            v0Value = call.reg(v0) + 0x20;
+            const uint32_t v1Value4 = call.reg(v1) + 0x20;
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value4);
+            call.leave64(a1, a1Value2);
+            call.leave64(a2, a2Value);
+            call.leave64(a3, a3Value);
+            call.leave64(t0, t0Value);
+        }
+        if (wide(v0Value) == call.reg64(a0))
+            break;
         if (call.checkpoint(32, kCopyHoser)) return;
-        goto copyHoser;
     }
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
     // type: v0 HoserInfo
     call.leave(v1, as<HoserInfo>(call.reg(v0))->settings[1]);
     call.leave(a1, 0x1750);
-    if (call.reg64(v1) != 0)
-        goto finish;
-     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
-afterHoserGetHoserInfo3:
-    call.move(a0, v0);
-    if (call.callGuest(8, kHoserInfoInit, kAfterHoserInfoInit)) return;
-afterHoserInfoInit:
-    call.leave(a1, 0x1750);
+    if (call.reg64(v1) == 0)
+    {
+         if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
+    afterHoserGetHoserInfo3:
+        call.move(a0, v0);
+        if (call.callGuest(8, kHoserInfoInit, kAfterHoserInfoInit)) return;
+    afterHoserInfoInit:
+        call.leave(a1, 0x1750);
+    }
 finish:
     call.move(v0, a1);
     return finish();
@@ -713,96 +716,104 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     f[0] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[12]));
     f[1] = f[12];
-    if (!bozo::fcond(ctx))
-        goto below1;
-    call.leave(at, 0x40000000); // 2.0f
-    f[0] = 0x40000000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
-    call.leave(s6, 0x4f0000);
-    if (!bozo::fcond(ctx))
-        goto isVersion2;
+    if (bozo::fcond(ctx))
     {
-        const uint32_t vt_reset = as<ResetCom>(call.reg(s1))->vtable;
-        // type: vt_reset Vt_reset
-        oldStyleReadDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->oldStyleReadDelta));
-        oldStyleReadFn = as<Vt_reset>(vt_reset)->oldStyleReadFn;
-        call.leave(v0, oldStyleReadFn);
-        call.leave(v1, vt_reset);
+        call.leave(at, 0x40000000); // 2.0f
+        f[0] = 0x40000000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+        call.leave(s6, 0x4f0000);
+        if (!bozo::fcond(ctx))
+            goto isVersion2;
+        {
+            const uint32_t vt_reset = as<ResetCom>(call.reg(s1))->vtable;
+            // type: vt_reset Vt_reset
+            oldStyleReadDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vt_reset)->oldStyleReadDelta));
+            oldStyleReadFn = as<Vt_reset>(vt_reset)->oldStyleReadFn;
+            call.leave(v0, oldStyleReadFn);
+            call.leave(v1, vt_reset);
+        }
+        {
+            const uint32_t target = oldStyleReadFn;
+            call.leave(a0, call.reg(s1) + static_cast<uint32_t>(oldStyleReadDelta));
+            if (call.callGuest(8, target, 0x1ecc4c)) return;
+        }
+    afterOldStyleRead:
+        // type: s2 ResetObj
+        f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
+        goto report;
     }
-    {
-        const uint32_t target = oldStyleReadFn;
-        call.leave(a0, call.reg(s1) + static_cast<uint32_t>(oldStyleReadDelta));
-        if (call.callGuest(8, target, 0x1ecc4c)) return;
-    }
-afterOldStyleRead:
-    // type: s2 ResetObj
-    f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
-    goto report;
 below1:
     call.leave(at, 0x40000000); // 2.0f
     f[0] = 0x40000000u;
 isVersion2:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(v0, 1);
-    if (!bozo::fcond(ctx))
-        goto illegalVersion;
-    call.leave(v1, as<ResetObj>(call.reg(s2))->bgKeyType);
-    call.leave(s0, call.reg(s2) + 0xc);
-    if (call.reg64(v1) == call.reg64(v0))
-        goto noKeys;
-    call.move(a1, s0);
-    call.leave(s6, 0x4f0000);
-nextKey:
+    if (bozo::fcond(ctx))
     {
-        const uint32_t vtable = as<ResetObj>(call.reg(s1))->vtable;
-        readKeyDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vtable)->readKeyDelta));
-        readKeyFn = as<Vt_reset>(vtable)->readKeyFn;
-        call.leave(v0, readKeyFn);
-        call.leave(v1, vtable);
+        call.leave(v1, as<ResetObj>(call.reg(s2))->bgKeyType);
+        call.leave(s0, call.reg(s2) + 0xc);
+        if (call.reg64(v1) != call.reg64(v0))
+        {
+            call.move(a1, s0);
+            call.leave(s6, 0x4f0000);
+            while (true)
+            {
+        nextKey:
+                {
+                    const uint32_t vtable = as<ResetObj>(call.reg(s1))->vtable;
+                    readKeyDelta = static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(vtable)->readKeyDelta));
+                    readKeyFn = as<Vt_reset>(vtable)->readKeyFn;
+                    call.leave(v0, readKeyFn);
+                    call.leave(v1, vtable);
+                }
+                {
+                    const uint32_t target = readKeyFn;
+                    call.leave(a0, call.reg(s1) + static_cast<uint32_t>(readKeyDelta));
+                    if (call.callGuest(8, target, 0x1ecc9c)) return;
+                }
+            afterReadKey:
+                if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+                {
+                    call.leave(s5, call.reg(s5) + 1);
+                }
+                else
+                {
+                    call.leave(s4, call.reg(s4) + 1);
+                }
+            counted:
+                // type: s0 ResetKey
+                {
+                    const uint32_t size = as<ResetKey>(call.reg(s0))->size;
+                    const uint32_t s3Value = call.reg(s3) + size;
+                    const uint32_t resetKey = call.reg(s2) + s3Value;
+                    // type: resetKey ResetKey
+                    type2 = as<ResetKey>(resetKey)->type;
+                    call.leave(v0, type2);
+                    call.leave(v1, 1);
+                    call.leave(a1, resetKey);
+                    call.leave(s0, resetKey);
+                    call.leave(s3, s3Value);
+                }
+                if (wide(type2) == 1ull)
+                    break;
+                if (call.checkpoint(32, kNextKey)) return;
+            }
+            f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
+        }
+        else
+        {
+        noKeys:
+            call.leave(s6, 0x4f0000);
+        }
+    endKey:
+        {
+            const uint32_t endKeySize = as<ResetObj>(call.reg(s0) - 0x10f8)->endKeySize;
+            const uint32_t s3Value2 = call.reg(s3) + endKeySize;
+            call.leave(v0, endKeySize);
+            call.leave(s3, s3Value2);
+        }
+        goto report;
     }
-    {
-        const uint32_t target = readKeyFn;
-        call.leave(a0, call.reg(s1) + static_cast<uint32_t>(readKeyDelta));
-        if (call.callGuest(8, target, 0x1ecc9c)) return;
-    }
-afterReadKey:
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
-    {
-        call.leave(s5, call.reg(s5) + 1);
-        goto counted;
-    }
-    call.leave(s4, call.reg(s4) + 1);
-counted:
-    // type: s0 ResetKey
-    {
-        const uint32_t size = as<ResetKey>(call.reg(s0))->size;
-        const uint32_t s3Value = call.reg(s3) + size;
-        const uint32_t resetKey = call.reg(s2) + s3Value;
-        // type: resetKey ResetKey
-        type2 = as<ResetKey>(resetKey)->type;
-        call.leave(v0, type2);
-        call.leave(v1, 1);
-        call.leave(a1, resetKey);
-        call.leave(s0, resetKey);
-        call.leave(s3, s3Value);
-    }
-    if (wide(type2) != 1ull)
-    {
-        if (call.checkpoint(32, kNextKey)) return;
-        goto nextKey;
-    }
-    f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
-    goto endKey;
-noKeys:
-    call.leave(s6, 0x4f0000);
-endKey:
-    {
-        const uint32_t endKeySize = as<ResetObj>(call.reg(s0) - 0x10f8)->endKeySize;
-        const uint32_t s3Value2 = call.reg(s3) + endKeySize;
-        call.leave(v0, endKeySize);
-        call.leave(s3, s3Value2);
-    }
-    goto report;
 illegalVersion:
     {
         call.leave(a0, 0x4f3250u);
@@ -1007,15 +1018,17 @@ afterFileReadf:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         call.leave(a1, as<ResetObj>(self)->buffer);
-        goto readIt;
     }
+    else
     {
-        call.leave(a0, 0x4f3358u);
+        {
+            call.leave(a0, 0x4f3358u);
+        }
+        if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
+    afterPrintf1:
+        call.leave(v0, as<ResetObj>(self)->writePending);
+        goto readDone;
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
-afterPrintf1:
-    call.leave(v0, as<ResetObj>(self)->writePending);
-    goto readDone;
 readIt:
     call.move(a0, s0);
     if (call.callGuest(8, kRead, kAfterRead)) return;

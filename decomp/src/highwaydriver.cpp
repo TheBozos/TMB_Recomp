@@ -754,13 +754,14 @@ divide:
         f[1] = 0xbe800000u;
         // type: v1 Vehicle
         f[0] = as<Vehicle>(call.reg(v1))->yawRate;
-        goto turn;
     }
-    // type: v1 Vehicle
-    f[0] = as<Vehicle>(call.reg(v1))->yawRate;
-    call.leave(at, 0x3e800000); // 0.25f
-    f[1] = 0x3e800000u;
-turn:
+    else
+    {
+        // type: v1 Vehicle
+        f[0] = as<Vehicle>(call.reg(v1))->yawRate;
+        call.leave(at, 0x3e800000); // 0.25f
+        f[1] = 0x3e800000u;
+    }
     {
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         // type: v1 Vehicle
@@ -805,21 +806,23 @@ speed:
     {
         // type: v1 Vehicle
         f[14] = as<Vehicle>(call.reg(v1))->brakeBase;
-        goto coast;
     }
-    // type: s1 Vehicle 0x584
-    call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte);
-    if (call.reg64(v0) == 0)
+    else
     {
+        // type: s1 Vehicle 0x584
+        call.leave(v0, as<Vehicle>(call.reg(s1) - 0x584)->padDriveByte);
+        if (call.reg64(v0) == 0)
+        {
+            // type: v1 Vehicle
+            f[14] = as<Vehicle>(call.reg(v1))->brakeBase;
+            goto coast;
+        }
         // type: v1 Vehicle
-        f[14] = as<Vehicle>(call.reg(v1))->brakeBase;
-        goto coast;
+        f[14] = as<Vehicle>(call.reg(v1))->accelBase;
+        // type: v1 Vehicle
+        f[13] = as<Vehicle>(call.reg(v1))->topSpeed;
+        goto ease;
     }
-    // type: v1 Vehicle
-    f[14] = as<Vehicle>(call.reg(v1))->accelBase;
-    // type: v1 Vehicle
-    f[13] = as<Vehicle>(call.reg(v1))->topSpeed;
-    goto ease;
 coast:
     f[13] = 0;
 ease:
@@ -834,38 +837,38 @@ eased:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[0]));
     call.leave64(ra, as<HighwayDriverUpdatePositionFrame>(call.sp())->savedRa);
-    if (bozo::fcond(ctx))
-        goto done;
-    f[12] = bozo::fmul(ctx, f[12], f[20]);
-    call.move(a0, sp);
-    call.leave(a1, highwayDriverSaved + 0x20);
-    if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
-scaled:
+    if (!bozo::fcond(ctx))
     {
-        const uint32_t cs = as<HighwayDriver>(highwayDriverSaved)->cs;
-        const uint64_t a2Value = call.reg64(sp);
-        const uint32_t a0Value4 = cs + 0x10;
-        call.leave(a0, a0Value4);
-        call.leave(a1, a0Value4);
-        call.leave64(a2, a2Value);
+        f[12] = bozo::fmul(ctx, f[12], f[20]);
+        call.move(a0, sp);
+        call.leave(a1, highwayDriverSaved + 0x20);
+        if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
+    scaled:
+        {
+            const uint32_t cs = as<HighwayDriver>(highwayDriverSaved)->cs;
+            const uint64_t a2Value = call.reg64(sp);
+            const uint32_t a0Value4 = cs + 0x10;
+            call.leave(a0, a0Value4);
+            call.leave(a1, a0Value4);
+            call.leave64(a2, a2Value);
+        }
+        if (call.callGuest(8, kMathfAddVector, kMoved)) return;
+    moved:
+        {
+            const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
+            const uint32_t cs2 = as<HighwayDriver>(highwayDriverSaved)->cs;
+            const uint32_t a0Value5 = vehicle2 + 0x1d0;
+            const uint32_t a1Value = cs2 + 0x10;
+            call.leave(a0, a0Value5);
+            call.leave(a1, a1Value);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
+    copied:
+        call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->cs);
+        if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+    reparented:
+        call.leave64(ra, as<HighwayDriverUpdatePositionFrame>(call.sp())->savedRa);
     }
-    if (call.callGuest(8, kMathfAddVector, kMoved)) return;
-moved:
-    {
-        const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
-        const uint32_t cs2 = as<HighwayDriver>(highwayDriverSaved)->cs;
-        const uint32_t a0Value5 = vehicle2 + 0x1d0;
-        const uint32_t a1Value = cs2 + 0x10;
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
-copied:
-    call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->cs);
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
-reparented:
-    call.leave64(ra, as<HighwayDriverUpdatePositionFrame>(call.sp())->savedRa);
-done:
     call.leave64(s1, as<HighwayDriverUpdatePositionFrame>(call.sp())->savedS1);
     call.leave64(s0, as<HighwayDriverUpdatePositionFrame>(call.sp())->savedS0);
     f[20] = as<HighwayDriverUpdatePositionFrame>(call.sp())->savedF20;
@@ -968,13 +971,13 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
         highwayDriverSaved = call.reg(s1);
         call.leave(s2, s2Value);
     }
-    if (wide(v0Value) == 0)
-        goto laneMode;
-     if (call.callGuest(8, kUpdateCurrentWaypointInArea, kInArea)) return;
-inArea:
-    call.leave(v0, 1);
-    goto setBrake;
-laneMode:
+    if (wide(v0Value) != 0)
+    {
+         if (call.callGuest(8, kUpdateCurrentWaypointInArea, kInArea)) return;
+    inArea:
+        call.leave(v0, 1);
+        goto setBrake;
+    }
     call.move(a0, s1);
     call.leave(s5, 1);
     if (call.callGuest(8, kUpdateCurrentWaypointInLane, kInLane)) return;
@@ -1084,72 +1087,73 @@ noExits:
 byState:
     call.leave(v1, as<HighwayDriver>(highwayDriverSaved)->state);
     call.leave(v0, 6);
-    if (call.reg64(v1) != 0)
-        goto notState0;
-    call.leave(v0, 2);
-    if (call.reg64(s4) != 0)
-        goto setState;
-    call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->highway);
-    call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->roadblockRow);
-    if (call.callGuest(8, kIsRoadblockSet, kRoadblock)) return;
-roadblock:
-    if (call.reg64(v0) != 0)
+    if (call.reg64(v1) == 0)
     {
-        call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->targetWaypoint);
-        goto steerAt;
+        call.leave(v0, 2);
+        if (call.reg64(s4) != 0)
+            goto setState;
+        call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->highway);
+        call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->roadblockRow);
+        if (call.callGuest(8, kIsRoadblockSet, kRoadblock)) return;
+    roadblock:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->targetWaypoint);
+            goto steerAt;
+        }
+        call.leave(v0, 2);
+        goto setState;
     }
-    call.leave(v0, 2);
-    goto setState;
-notState0:
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v0, call.reg(v1) - 0x3);
         goto notState6;
     }
     call.leave(v0, 1);
-    if (call.reg64(s5) == 0)
-        goto brakeAndStop;
-    call.leave(a2, as<HighwayDriver>(highwayDriverSaved)->dodgeSide);
-    call.move(a0, s1);
-    if (call.reg64(a2) == 0)
-        goto brakeAndStop;
-    call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
-    call.leave(a3, 0);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kIsLaneClear, kChangeClear)) return;
-changeClear:
+    if (call.reg64(s5) != 0)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 1);
-        if (!c)
+        call.leave(a2, as<HighwayDriver>(highwayDriverSaved)->dodgeSide);
+        call.move(a0, s1);
+        if (call.reg64(a2) == 0)
+            goto brakeAndStop;
+        call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
+        call.leave(a3, 0);
+        call.leave(t0, 1);
+        if (call.callGuest(8, kIsLaneClear, kChangeClear)) return;
+    changeClear:
         {
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 1);
+            if (!c)
             {
-                const uint32_t highway2 = as<HighwayDriver>(highwayDriverSaved)->highway;
-                const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
-                const uint32_t lanes = as<Highway>(highway2)->lanes;
-                const uint32_t dodgeSide = as<HighwayDriver>(highwayDriverSaved)->dodgeSide;
-                // type: vehicle2 Vehicle
-                f[1] = as<Vehicle>(vehicle2)->speed;
-                a0Value2 = lanes << 4;
-                const uint32_t waypoint = as<HighwayDriver>(highwayDriverSaved)->waypoint;
-                const uint32_t v1Value2 = dodgeSide << 4;
-                f[0] = call.read<uint32_t>(0x4f80e0); // 0.8f
-                v0Value8 = waypoint + v1Value2;
-                call.leave(v0, v0Value8);
-                call.leave(v1, v1Value2);
-                call.leave(a0, a0Value2);
-                call.leave(a1, vehicle2);
-            }
-            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-            call.leave(v0, v0Value8 + a0Value2);
-            as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(v0);
-            if (bozo::fcond(ctx))
-            {
-                call.leave(v0, 3);
+                {
+                    const uint32_t highway2 = as<HighwayDriver>(highwayDriverSaved)->highway;
+                    const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
+                    const uint32_t lanes = as<Highway>(highway2)->lanes;
+                    const uint32_t dodgeSide = as<HighwayDriver>(highwayDriverSaved)->dodgeSide;
+                    // type: vehicle2 Vehicle
+                    f[1] = as<Vehicle>(vehicle2)->speed;
+                    a0Value2 = lanes << 4;
+                    const uint32_t waypoint = as<HighwayDriver>(highwayDriverSaved)->waypoint;
+                    const uint32_t v1Value2 = dodgeSide << 4;
+                    f[0] = call.read<uint32_t>(0x4f80e0); // 0.8f
+                    v0Value8 = waypoint + v1Value2;
+                    call.leave(v0, v0Value8);
+                    call.leave(v1, v1Value2);
+                    call.leave(a0, a0Value2);
+                    call.leave(a1, vehicle2);
+                }
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+                call.leave(v0, v0Value8 + a0Value2);
+                as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(v0);
+                if (bozo::fcond(ctx))
+                {
+                    call.leave(v0, 3);
+                    goto setState;
+                }
+                call.leave(v0, 4);
                 goto setState;
             }
-            call.leave(v0, 4);
-            goto setState;
         }
     }
 brakeAndStop:
@@ -1161,27 +1165,27 @@ brakeAndStop:
 notState6:
     call.leave(v0, call.reg64(v0) < 0x2ull);
     call.move(a0, s1);
-    if (call.reg64(v0) == 0)
-        goto notChanging;
-    call.move(a1, sp);
-    if (call.callGuest(8, kGetClosestVehicleInLane, kClosestChanging)) return;
-closestChanging:
-    f[1] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->laneChangeDistance;
     if (call.reg64(v0) != 0)
     {
-        call.leave(at, 0x43610000); // 225.0f
-        f[0] = 0x43610000u;
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-        call.leave(v0, 1);
-        if (bozo::fcond(ctx))
-            goto brake;
-    }
-    call.leave(v0, 5);
-    if (call.reg64(s4) == 0)
+        call.move(a1, sp);
+        if (call.callGuest(8, kGetClosestVehicleInLane, kClosestChanging)) return;
+    closestChanging:
+        f[1] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->laneChangeDistance;
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(at, 0x43610000); // 225.0f
+            f[0] = 0x43610000u;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            call.leave(v0, 1);
+            if (bozo::fcond(ctx))
+                goto brake;
+        }
+        call.leave(v0, 5);
+        if (call.reg64(s4) == 0)
+            goto gas;
+        as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
         goto gas;
-    as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
-    goto gas;
-notChanging:
+    }
     {
         const bool c = call.reg64(v1) != 5ull;
         call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->vehicle);
@@ -1282,19 +1286,20 @@ leftClear:
     if (call.reg64(v0) == 0)
     {
         call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
-        goto tryRight;
     }
+    else
     {
-        const uint32_t highway3 = as<HighwayDriver>(highwayDriverSaved)->highway;
-        const uint32_t waypoint2 = as<HighwayDriver>(highwayDriverSaved)->waypoint;
-        const uint32_t lanes2 = as<Highway>(highway3)->lanes;
-        const uint32_t a0Value3 = waypoint2 - 0x10;
-        call.leave(v0, highway3);
-        call.leave(v1, lanes2);
-        call.leave(a0, a0Value3);
+        {
+            const uint32_t highway3 = as<HighwayDriver>(highwayDriverSaved)->highway;
+            const uint32_t waypoint2 = as<HighwayDriver>(highwayDriverSaved)->waypoint;
+            const uint32_t lanes2 = as<Highway>(highway3)->lanes;
+            const uint32_t a0Value3 = waypoint2 - 0x10;
+            call.leave(v0, highway3);
+            call.leave(v1, lanes2);
+            call.leave(a0, a0Value3);
+        }
+        goto target;
     }
-    goto target;
-tryRight:
     call.move(a0, s1);
     call.leave(a2, 1);
     call.leave(a3, 1);
@@ -1321,31 +1326,31 @@ target:
     }
 checkEntering:
     call.move(a0, s1);
-    if (call.reg64(s0) == 0)
-        goto blocked;
-    call.move(a1, s0);
-    if (call.callGuest(8, kIsAnyoneEntering, kEntering)) return;
-entering:
+    if (call.reg64(s0) != 0)
     {
-        const bool c = call.reg64(v0) != 0;
-        call.leave(v0, 7);
-        if (c)
-            goto setState;
+        call.move(a1, s0);
+        if (call.callGuest(8, kIsAnyoneEntering, kEntering)) return;
+    entering:
+        {
+            const bool c = call.reg64(v0) != 0;
+            call.leave(v0, 7);
+            if (c)
+                goto setState;
+        }
+        call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->vehicle);
+        f[1] = call.read<uint32_t>(0x4f80ec); // 0.8f
+        // type: v0 Vehicle
+        f[0] = as<Vehicle>(call.reg(v0))->speed;
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        call.leave(v0, 4);
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v0, 3);
+        }
+        as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
+        as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(s0);
+        goto steer;
     }
-    call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->vehicle);
-    f[1] = call.read<uint32_t>(0x4f80ec); // 0.8f
-    // type: v0 Vehicle
-    f[0] = as<Vehicle>(call.reg(v0))->speed;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    call.leave(v0, 4);
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v0, 3);
-    }
-    as<HighwayDriver>(highwayDriverSaved)->state = call.reg(v0);
-    as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = call.reg(s0);
-    goto steer;
-blocked:
     call.leave(v0, 7);
     goto setState;
 tooSlow:
@@ -1397,18 +1402,19 @@ angleBounded:
     {
         // type: s2 Vehicle 0x584
         as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte6 = call.reg(v0);
-        goto turned;
     }
-    f[0] = call.read<uint32_t>(0x4f80f8); // -0.0174533f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    if (!bozo::fcond(ctx))
+    else
     {
-        f[0] = f[1] & 0x7FFFFFFFu;
-        goto throttle;
+        f[0] = call.read<uint32_t>(0x4f80f8); // -0.0174533f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            f[0] = f[1] & 0x7FFFFFFFu;
+            goto throttle;
+        }
+        // type: s2 Vehicle 0x584
+        as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte5 = call.reg(v0);
     }
-    // type: s2 Vehicle 0x584
-    as<Vehicle>(call.reg(s2) - 0x584)->padDriveByte5 = call.reg(v0);
-turned:
     f[1] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[0] = f[1] & 0x7FFFFFFFu;
 throttle:
@@ -1646,29 +1652,30 @@ scan:
         call.leave(v1, v1Value);
         call.leave(a0, a0Value3);
     }
-    if (wide(v1Value) != 0)
-        goto clear;
-    call.move(a1, a2);
-row:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
-    call.leave(s2, call.reg(s2) + 1);
-    if (call.reg64(v0) != 0)
-        goto notClear;
+    if (wide(v1Value) == 0)
     {
-        const uint32_t lanes3 = as<Highway>(call.reg(a1))->lanes;
-        v1Value2 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2));
-        const uint32_t v0Value4 = lanes3 << 4;
-        const uint32_t a0Value4 = call.reg(a0) + v0Value4;
-        call.leave(v0, v0Value4);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value4);
+        call.move(a1, a2);
+        while (true)
+        {
+    row:
+            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+            call.leave(s2, call.reg(s2) + 1);
+            if (call.reg64(v0) != 0)
+                goto notClear;
+            {
+                const uint32_t lanes3 = as<Highway>(call.reg(a1))->lanes;
+                v1Value2 = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2));
+                const uint32_t v0Value4 = lanes3 << 4;
+                const uint32_t a0Value4 = call.reg(a0) + v0Value4;
+                call.leave(v0, v0Value4);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value4);
+            }
+            if (wide(v1Value2) != 0)
+                break;
+            if (call.checkpoint(32, kRow)) return;
+        }
     }
-    if (wide(v1Value2) == 0)
-    {
-        if (call.checkpoint(32, kRow)) return;
-        goto row;
-    }
-clear:
     call.leave(v0, 1);
     goto done;
 notClear:
@@ -1786,11 +1793,12 @@ row:
     if (static_cast<int64_t>(call.reg64(a0)) >= 0)
     {
         call.leave(v1, as<HighwayDriver>(self)->highway);
-        goto scan;
     }
-    call.leave(v0, 0);
-    goto done;
-scan:
+    else
+    {
+        call.leave(v0, 0);
+        goto done;
+    }
     call.leave(s2, call.reg(s1) - call.reg(s3));
     call.leave(v0, as<Highway>(call.reg(v1))->lanes);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
@@ -1942,13 +1950,13 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
         goto done;
     f[1] = bozo::fsqrt(ctx, f[12]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[1]));
-    if (bozo::fcond(ctx))
-        goto unit;
-     if (call.callGuest(8, kSqrtf, kRooted)) return;
-rooted:
-    call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->cs);
-    f[1] = f[0];
-unit:
+    if (!bozo::fcond(ctx))
+    {
+         if (call.callGuest(8, kSqrtf, kRooted)) return;
+    rooted:
+        call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->cs);
+        f[1] = f[0];
+    }
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
     // type: a0 HierCsPool
@@ -1988,17 +1996,19 @@ unit:
     if (bozo::fcond(ctx))
     {
         as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
-        goto honk;
     }
-    f[0] = call.read<uint32_t>(0x4f8120); // 0.01f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-    call.leave(v0, 0xffffffff);
-    if (bozo::fcond(ctx))
+    else
     {
-        as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
-        goto honk;
+        f[0] = call.read<uint32_t>(0x4f8120); // 0.01f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        call.leave(v0, 0xffffffff);
+        if (bozo::fcond(ctx))
+        {
+            as<HighwayDriver>(highwayDriverSaved)->dodgeSide = call.reg(v0);
+            goto honk;
+        }
+        as<HighwayDriver>(highwayDriverSaved)->dodgeSide = 0;
     }
-    as<HighwayDriver>(highwayDriverSaved)->dodgeSide = 0;
 honk:
     {
         const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
@@ -2075,40 +2085,42 @@ currentCar:
     {
         call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
         // type: v1 Vehicle
-        goto nextCurrent;
     }
-    call.leave(v0, as<Vehicle>(call.reg(v1))->cs);
-    // type: v0 HierCsPool
-    f[2] = as<HierCsPool>(call.reg(a2))->positionX;
-    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
-    f[1] = as<HierCsPool>(call.reg(a2))->positionY;
-    f[3] = as<HierCsPool>(call.reg(v0))->positionY;
-    f[4] = bozo::fsub(ctx, f[0], f[2]);
-    f[2] = 0;
-    f[3] = bozo::fsub(ctx, f[3], f[1]);
-    f[0] = bozo::fmul(ctx, f[4], f[7]);
-    f[1] = bozo::fmul(ctx, f[3], f[6]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-    if (bozo::fcond(ctx))
+    else
     {
+        call.leave(v0, as<Vehicle>(call.reg(v1))->cs);
+        // type: v0 HierCsPool
+        f[2] = as<HierCsPool>(call.reg(a2))->positionX;
+        f[0] = as<HierCsPool>(call.reg(v0))->positionX;
+        f[1] = as<HierCsPool>(call.reg(a2))->positionY;
+        f[3] = as<HierCsPool>(call.reg(v0))->positionY;
+        f[4] = bozo::fsub(ctx, f[0], f[2]);
+        f[2] = 0;
+        f[3] = bozo::fsub(ctx, f[3], f[1]);
+        f[0] = bozo::fmul(ctx, f[4], f[7]);
+        f[1] = bozo::fmul(ctx, f[3], f[6]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+            // type: v1 Vehicle
+            goto nextCurrent;
+        }
+        f[1] = bozo::fmul(ctx, f[4], f[4]);
+        f[0] = bozo::fmul(ctx, f[3], f[3]);
+        f[0] = bozo::fadd(ctx, f[1], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+            // type: v1 Vehicle
+            goto nextCurrent;
+        }
+        f[5] = f[0];
+        call.move(t0, v1);
         call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
-        // type: v1 Vehicle
-        goto nextCurrent;
     }
-    f[1] = bozo::fmul(ctx, f[4], f[4]);
-    f[0] = bozo::fmul(ctx, f[3], f[3]);
-    f[0] = bozo::fadd(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
-    if (!bozo::fcond(ctx))
-    {
-        call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
-        // type: v1 Vehicle
-        goto nextCurrent;
-    }
-    f[5] = f[0];
-    call.move(t0, v1);
-    call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
 nextCurrent:
     // type: v1 Vehicle
     if (call.reg64(v1) != 0)
@@ -2156,21 +2168,23 @@ targetCar:
     {
         call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
         // type: v1 Vehicle
-        goto nextTarget;
     }
-    f[1] = bozo::fmul(ctx, f[4], f[4]);
-    f[0] = bozo::fmul(ctx, f[3], f[3]);
-    f[0] = bozo::fadd(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
-    if (!bozo::fcond(ctx))
+    else
     {
+        f[1] = bozo::fmul(ctx, f[4], f[4]);
+        f[0] = bozo::fmul(ctx, f[3], f[3]);
+        f[0] = bozo::fadd(ctx, f[1], f[0]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
+            // type: v1 Vehicle
+            goto nextTarget;
+        }
+        f[5] = f[0];
+        call.move(t0, v1);
         call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
-        // type: v1 Vehicle
-        goto nextTarget;
     }
-    f[5] = f[0];
-    call.move(t0, v1);
-    call.leave(v1, as<Vehicle>(call.reg(v1))->nextAtPoint);
 nextTarget:
     // type: v1 Vehicle
     if (call.reg64(v1) != 0)
@@ -2380,30 +2394,31 @@ noRows:
     call.leave(t3, as<HighwayDriver>(highwayDriverSaved)->waypoint);
 compare:
     call.move(a1, s3);
-    if (call.reg64(s3) == call.reg64(t3))
-        goto ended;
-    call.move(a0, s1);
-    if (call.callGuest(8, kChangeWaypoints, kChanged)) return;
-changed:
+    if (call.reg64(s3) != call.reg64(t3))
     {
-        const uint32_t highway2 = as<HighwayDriver>(highwayDriverSaved)->highway;
-        const uint32_t waypoint2 = as<HighwayDriver>(highwayDriverSaved)->waypoint;
-        const uint32_t lanes2 = as<Highway>(highway2)->lanes;
-        const uint32_t v0Value6 = lanes2 << 4;
-        const uint32_t targetWaypoint = waypoint2 + v0Value6;
-        as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = targetWaypoint;
-        call.leave(v0, v0Value6);
-        call.leave(v1, targetWaypoint);
-        call.leave(a0, highway2);
-        call.leave(a1, targetWaypoint);
+        call.move(a0, s1);
+        if (call.callGuest(8, kChangeWaypoints, kChanged)) return;
+    changed:
+        {
+            const uint32_t highway2 = as<HighwayDriver>(highwayDriverSaved)->highway;
+            const uint32_t waypoint2 = as<HighwayDriver>(highwayDriverSaved)->waypoint;
+            const uint32_t lanes2 = as<Highway>(highway2)->lanes;
+            const uint32_t v0Value6 = lanes2 << 4;
+            const uint32_t targetWaypoint = waypoint2 + v0Value6;
+            as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = targetWaypoint;
+            call.leave(v0, v0Value6);
+            call.leave(v1, targetWaypoint);
+            call.leave(a0, highway2);
+            call.leave(a1, targetWaypoint);
+        }
+        if (call.callGuest(8, kIsValid, kValidated)) return;
+    validated:
+        call.leave64(ra, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) != 0)
+            goto done;
+        call.move(a0, s1);
+        if (call.callGuest(8, kHandleEndOfHighway, kEnded)) return;
     }
-    if (call.callGuest(8, kIsValid, kValidated)) return;
-validated:
-    call.leave64(ra, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
-        goto done;
-    call.move(a0, s1);
-    if (call.callGuest(8, kHandleEndOfHighway, kEnded)) return;
 ended:
     call.leave64(ra, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedRa);
 done:

@@ -357,80 +357,82 @@ afterSetTRXREG:
         goto finish;
 nextRow:
     call.leave(s0, 0);
-    if (static_cast<int64_t>(call.reg64(s4)) <= 0)
-        goto emptyRow;
-    call.leave(s2, call.reg(a2) + 1);
-    call.leave(s3, call.reg(a2) << 4);
-    call.leave(a1, 0);
-nextBlock:
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    call.leave(t0, 1);
-    call.leave(t1, 0);
-    call.leave(t2, 4);
-    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag2)) return;
-afterSetDMAscTag2:
-    call.move(a0, v0);
-    call.leave(a1, 0xe);
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    call.leave(t2, 0);
-    call.leave(t3, 2);
-    if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag2)) return;
-afterSetGIFtag2:
-    call.leave(a3, call.reg(s0) << 4);
-    call.move(a0, v0);
-    call.leave(a1, 0);
-    call.move(a2, s3);
-    if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS)) return;
-afterSetTRXPOS:
-    call.leave(s0, call.reg(s0) + 1);
-    call.move(a0, v0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSetTRXDIR, kAfterSetTRXDIR)) return;
-afterSetTRXDIR:
-    call.move(a0, v0);
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.leave(a3, 2);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    call.leave(t2, 0);
-    call.leave(t3, 0x40);
-    if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3)) return;
-afterSetGIFtag3:
+    if (static_cast<int64_t>(call.reg64(s4)) > 0)
     {
-        const uint64_t v0Value2 = call.reg64(v0);
-        const uint64_t a2Value2 = 0xfff0000ull | 0xffffull;
-        const uint64_t a2Value3 = call.reg64(s1) & a2Value2;
-        const uint32_t s1Value = call.reg(s1) + 0x400;
-        call.leave64(a0, v0Value2);
+        call.leave(s2, call.reg(a2) + 1);
+        call.leave(s3, call.reg(a2) << 4);
         call.leave(a1, 0);
-        call.leave64(a2, a2Value3);
-        call.leave(a3, 0);
-        call.leave(t0, 3);
-        call.leave(t1, 0);
-        call.leave(t2, 0x40);
-        call.leave(s1, s1Value);
+        while (true)
+        {
+    nextBlock:
+            call.leave(a2, 0);
+            call.leave(a3, 0);
+            call.leave(t0, 1);
+            call.leave(t1, 0);
+            call.leave(t2, 4);
+            if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag2)) return;
+        afterSetDMAscTag2:
+            call.move(a0, v0);
+            call.leave(a1, 0xe);
+            call.leave(a2, 1);
+            call.leave(a3, 0);
+            call.leave(t0, 0);
+            call.leave(t1, 0);
+            call.leave(t2, 0);
+            call.leave(t3, 2);
+            if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag2)) return;
+        afterSetGIFtag2:
+            call.leave(a3, call.reg(s0) << 4);
+            call.move(a0, v0);
+            call.leave(a1, 0);
+            call.move(a2, s3);
+            if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS)) return;
+        afterSetTRXPOS:
+            call.leave(s0, call.reg(s0) + 1);
+            call.move(a0, v0);
+            call.leave(a1, 0);
+            if (call.callGuest(8, kSetTRXDIR, kAfterSetTRXDIR)) return;
+        afterSetTRXDIR:
+            call.move(a0, v0);
+            call.leave(a1, 0);
+            call.leave(a2, 0);
+            call.leave(a3, 2);
+            call.leave(t0, 0);
+            call.leave(t1, 0);
+            call.leave(t2, 0);
+            call.leave(t3, 0x40);
+            if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3)) return;
+        afterSetGIFtag3:
+            {
+                const uint64_t v0Value2 = call.reg64(v0);
+                const uint64_t a2Value2 = 0xfff0000ull | 0xffffull;
+                const uint64_t a2Value3 = call.reg64(s1) & a2Value2;
+                const uint32_t s1Value = call.reg(s1) + 0x400;
+                call.leave64(a0, v0Value2);
+                call.leave(a1, 0);
+                call.leave64(a2, a2Value3);
+                call.leave(a3, 0);
+                call.leave(t0, 3);
+                call.leave(t1, 0);
+                call.leave(t2, 0x40);
+                call.leave(s1, s1Value);
+            }
+            if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
+        afterSetDMAscTag3:
+            call.move(a0, v0);
+            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s4)));
+            call.leave(a1, 0);
+            if (call.reg64(v0) == 0)
+                break;
+            if (call.checkpoint(32, kNextBlock)) return;
+        }
+        call.move(a2, s2);
     }
-    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
-afterSetDMAscTag3:
-    call.move(a0, v0);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s4)));
-    call.leave(a1, 0);
-    if (call.reg64(v0) != 0)
+    else
     {
-        if (call.checkpoint(32, kNextBlock)) return;
-        goto nextBlock;
+        call.leave(s2, call.reg(a2) + 1);
+        call.move(a2, s2);
     }
-    call.move(a2, s2);
-    goto checkRow;
-emptyRow:
-    call.leave(s2, call.reg(a2) + 1);
-    call.move(a2, s2);
-checkRow:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s5)));
     if (call.reg64(v0) != 0)
     {
@@ -496,14 +498,15 @@ TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
     call.open64(0x10, {});
     call.leave(v0, sdata->isFrameEnd);
     as<Handler_endimageFrame>(call.sp())->savedRa = call.reg64(ra);
-    if (call.reg64(v0) == 0)
-        goto enableInterrupts;
+    if (call.reg64(v0) != 0)
     {
-        call.leave(a0, sym::voBuf.address);
+        {
+            call.leave(a0, sym::voBuf.address);
+        }
+        if (call.callGuest(8, kVoBufDecCount, kCounted)) return;
+    counted:
+        sdata->isFrameEnd = 0;
     }
-    if (call.callGuest(8, kVoBufDecCount, kCounted)) return;
-counted:
-    sdata->isFrameEnd = 0;
 enableInterrupts:
     /* no caches, no pipeline to drain */
     ctx->pc = 0x1c19fc;
@@ -596,17 +599,19 @@ haveOffset:
     {
         sdata->chan2 = 0;
         sdata->chan1 = call.reg(v0);
-        goto write;
     }
-modeNot0:
-    sdata->chan2 = call.reg(v0);
-    if (call.reg64(a0) == call.reg64(v0))
+    else
     {
-        sdata->chan1 = call.reg(v0);
-        goto write;
+    modeNot0:
+        sdata->chan2 = call.reg(v0);
+        if (call.reg64(a0) == call.reg64(v0))
+        {
+            sdata->chan1 = call.reg(v0);
+            goto write;
+        }
+    mode2:
+        sdata->chan1 = 0;
     }
-mode2:
-    sdata->chan1 = 0;
 write:
     {
         const uint32_t chan2 = sdata->chan2;
@@ -908,30 +913,31 @@ divide:
     call.leave(a1, sdata->isUp);
     call.leave64(a0, ctx->hi);
     sdata->lastWriteValue = call.reg(a0);
-    if (call.reg64(a1) != 0)
-        goto oddField;
-    // type: s0 VoTag
-    call.leave(v1, as<VoTag>(call.reg(s0))->status);
-    call.leave(v0, 2);
-    call.leave(a0, 0x10000);
-    if (call.reg64(v1) != 2ull)
-        goto oddField;
+    if (call.reg64(a1) == 0)
     {
-        const uint64_t a0Value = call.reg64(a0) | 0xab40ull; // kSecondImage
-        const uint32_t a0Value2 = call.reg(s0) + static_cast<uint32_t>(a0Value);
-        call.leave(a0, a0Value2);
-        call.leave(s2, 1);
+        // type: s0 VoTag
+        call.leave(v1, as<VoTag>(call.reg(s0))->status);
+        call.leave(v0, 2);
+        call.leave(a0, 0x10000);
+        if (call.reg64(v1) != 2ull)
+            goto oddField;
+        {
+            const uint64_t a0Value = call.reg64(a0) | 0xab40ull; // kSecondImage
+            const uint32_t a0Value2 = call.reg(s0) + static_cast<uint32_t>(a0Value);
+            call.leave(a0, a0Value2);
+            call.leave(s2, 1);
+        }
+        if (call.callGuest(8, kLoadImage, kSecondSent)) return;
+    secondSent:
+        call.leave(a0, 0);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kSceGsSyncPath, kSecondDone)) return;
+    secondDone:
+        call.leave(v1, 1);
+        // type: s0 VoTag
+        as<VoTag>(call.reg(s0))->status = 1u;
+        goto playing;
     }
-    if (call.callGuest(8, kLoadImage, kSecondSent)) return;
-secondSent:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSecondDone)) return;
-secondDone:
-    call.leave(v1, 1);
-    // type: s0 VoTag
-    as<VoTag>(call.reg(s0))->status = 1u;
-    goto playing;
 oddField:
     call.leave(v0, sdata->isUp);
     {
@@ -943,18 +949,19 @@ oddField:
     // type: s0 VoTag
     call.leave(s1, as<VoTag>(call.reg(s0))->status);
     call.leave(a0, call.reg(s0) + kFirstImage);
-    if (call.reg64(s1) != call.reg64(v0))
-        goto playing;
-    call.leave(s2, 1);
-    if (call.callGuest(8, kLoadImage, kFirstSent)) return;
-firstSent:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kFirstDone)) return;
-firstDone:
-    // type: s0 VoTag
-    as<VoTag>(call.reg(s0))->status = 0;
-    sdata->isFrameEnd = call.reg(s1);
+    if (call.reg64(s1) == call.reg64(v0))
+    {
+        call.leave(s2, 1);
+        if (call.callGuest(8, kLoadImage, kFirstSent)) return;
+    firstSent:
+        call.leave(a0, 0);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kSceGsSyncPath, kFirstDone)) return;
+    firstDone:
+        // type: s0 VoTag
+        as<VoTag>(call.reg(s0))->status = 0;
+        sdata->isFrameEnd = call.reg(s1);
+    }
 playing:
     call.leave(v0, 1);
     if (call.reg64(s2) != 0)

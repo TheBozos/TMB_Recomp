@@ -948,15 +948,16 @@ afterReport:
 afterCopyPoints:
     call.leave(s0, call.reg(s0) + 0x3e4c);
     call.leave(a1, 0x1df);
-clearPoint:
-    // type: s0 AttractPoint 0xc
-    as<AttractPoint>(call.reg(s0) - 0xc)->occupants = 0;
-    call.leave(a1, call.reg(a1) - 0x1);
-    call.leave(s0, call.reg(s0) - 0x20);
-    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    while (true)
     {
+clearPoint:
+        // type: s0 AttractPoint 0xc
+        as<AttractPoint>(call.reg(s0) - 0xc)->occupants = 0;
+        call.leave(a1, call.reg(a1) - 0x1);
+        call.leave(s0, call.reg(s0) - 0x20);
+        if (static_cast<int64_t>(call.reg64(a1)) < 0)
+            break;
         if (call.checkpoint(32, kClearPoint)) return;
-        goto clearPoint;
     }
     {
         const uint64_t s2Value = call.reg64(s2);
@@ -974,15 +975,16 @@ afterCopyStarts:
         call.leave(a1, 0x2f);
         call.leave64(s0, s0Value2);
     }
-clearStart:
-    // type: v0 StartPoint 0xbe
-    element<&StartPoint::entries>(call.reg(v0) - 0x2).taken = 0;
-    call.leave(a1, call.reg(a1) - 0x1);
-    call.leave(v0, call.reg(v0) - 0x4);
-    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    while (true)
     {
+clearStart:
+        // type: v0 StartPoint 0xbe
+        element<&StartPoint::entries>(call.reg(v0) - 0x2).taken = 0;
+        call.leave(a1, call.reg(a1) - 0x1);
+        call.leave(v0, call.reg(v0) - 0x4);
+        if (static_cast<int64_t>(call.reg64(a1)) < 0)
+            break;
         if (call.checkpoint(32, kClearStart)) return;
-        goto clearStart;
     }
     call.move(a0, s2);
     if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints1)) return;
@@ -1020,39 +1022,40 @@ compareStart:
             goto different;
     }
     call.move(a0, a2);
-    if (call.reg64(a3) == 0)
-        goto different;
-    call.leave(a1, call.reg(a2) + 1);
-shiftStart:
-    call.leave(v0, call.reg(a0) << 2);
-    if (call.reg64(a0) == call.reg64(t4))
+    if (call.reg64(a3) != 0)
     {
-        as<StartPoint>(call.reg(s2))->entries[47].point = call.reg(t3);
-        goto shifted;
+        call.leave(a1, call.reg(a2) + 1);
+        while (true)
+        {
+    shiftStart:
+            call.leave(v0, call.reg(a0) << 2);
+            if (call.reg64(a0) == call.reg64(t4))
+            {
+                as<StartPoint>(call.reg(s2))->entries[47].point = call.reg(t3);
+            }
+            else
+            {
+                const uint32_t startPoint2 = call.reg(v0) + call.reg(s2);
+                // type: startPoint2 StartPoint
+                const uint32_t v1Value3 = as<StartPoint>(startPoint2)->entries[1].point;
+                as<StartPoint>(startPoint2)->entries[0].point = v1Value3;
+                call.leave(v1, v1Value3);
+            }
+            {
+                const uint32_t a0Value4 = call.reg(a0) + 1;
+                v0Value5 = static_cast<int64_t>(wide(a0Value4)) < static_cast<int64_t>(call.reg64(t0));
+                const uint64_t a1Value5 = call.reg64(a1);
+                call.leave(v0, v0Value5);
+                call.leave(a0, a0Value4);
+                call.leave64(a2, a1Value5);
+            }
+            if (wide(v0Value5) == 0)
+                break;
+            if (call.checkpoint(32, kShiftStart)) return;
+        }
+        call.leave(a3, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(t0)));
+        goto nextCompare;
     }
-    {
-        const uint32_t startPoint2 = call.reg(v0) + call.reg(s2);
-        // type: startPoint2 StartPoint
-        const uint32_t v1Value3 = as<StartPoint>(startPoint2)->entries[1].point;
-        as<StartPoint>(startPoint2)->entries[0].point = v1Value3;
-        call.leave(v1, v1Value3);
-    }
-shifted:
-    {
-        const uint32_t a0Value4 = call.reg(a0) + 1;
-        v0Value5 = static_cast<int64_t>(wide(a0Value4)) < static_cast<int64_t>(call.reg64(t0));
-        const uint64_t a1Value5 = call.reg64(a1);
-        call.leave(v0, v0Value5);
-        call.leave(a0, a0Value4);
-        call.leave64(a2, a1Value5);
-    }
-    if (wide(v0Value5) != 0)
-    {
-        if (call.checkpoint(32, kShiftStart)) return;
-        goto shiftStart;
-    }
-    call.leave(a3, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(t0)));
-    goto nextCompare;
 different:
     {
         const uint64_t a1Value6 = call.reg64(a1);
@@ -1097,15 +1100,16 @@ afterAttractiCountStartPoints2:
 afterCopyGroups:
     call.leave(v1, call.reg(s3) + 0x256c);
     call.leave(a1, 0x12b);
-clearGroup:
-    // type: v1 AttractPoint 0xc
-    as<AttractPoint>(call.reg(v1) - 0xc)->occupants = 0;
-    call.leave(a1, call.reg(a1) - 0x1);
-    call.leave(v1, call.reg(v1) - 0x20);
-    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    while (true)
     {
+clearGroup:
+        // type: v1 AttractPoint 0xc
+        as<AttractPoint>(call.reg(v1) - 0xc)->occupants = 0;
+        call.leave(a1, call.reg(a1) - 0x1);
+        call.leave(v1, call.reg(v1) - 0x20);
+        if (static_cast<int64_t>(call.reg64(a1)) < 0)
+            break;
         if (call.checkpoint(32, kClearGroup)) return;
-        goto clearGroup;
     }
     call.move(a1, s0);
     call.move(a0, s4);
@@ -1242,15 +1246,16 @@ afterName:
 afterCopyPoints:
     call.leave(s0, call.reg(s0) + 0x3f1e);
     call.leave(v1, 0x2f);
-clearStart:
-    // type: s0 StartPoint 0xbe
-    element<&StartPoint::entries>(call.reg(s0) - 0x2).taken = 0;
-    call.leave(v1, call.reg(v1) - 0x1);
-    call.leave(s0, call.reg(s0) - 0x4);
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    while (true)
     {
+clearStart:
+        // type: s0 StartPoint 0xbe
+        element<&StartPoint::entries>(call.reg(s0) - 0x2).taken = 0;
+        call.leave(v1, call.reg(v1) - 0x1);
+        call.leave(s0, call.reg(s0) - 0x4);
+        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+            break;
         if (call.checkpoint(32, kClearStart)) return;
-        goto clearStart;
     }
     {
         const uint64_t s1Value = call.reg64(s1);
@@ -1280,14 +1285,15 @@ afterCopyGroups:
         call.leave64(s0, s0Value2);
         call.leave64(s1, s1Value2);
     }
-clearIndex:
-    call.write<uint16_t>(call.reg(v0), 0);
-    call.leave(v1, call.reg(v1) - 0x1);
-    call.leave(v0, call.reg(v0) - 0x4);
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    while (true)
     {
+clearIndex:
+        call.write<uint16_t>(call.reg(v0), 0);
+        call.leave(v1, call.reg(v1) - 0x1);
+        call.leave(v0, call.reg(v0) - 0x4);
+        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+            break;
         if (call.checkpoint(32, kClearIndex)) return;
-        goto clearIndex;
     }
     call.move(a0, s1);
     call.move(a1, s3);
@@ -1663,14 +1669,15 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
         call.leave64(s0, a0Value);
         call.leave64(s1, a1Value);
     }
-setIndex:
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
-    call.leave(v0, call.reg(v0) - 0x4);
-    call.leave(v1, call.reg(v1) - 0x1);
-    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    while (true)
     {
+setIndex:
+        call.write<uint32_t>(call.reg(v0), call.reg(v1));
+        call.leave(v0, call.reg(v0) - 0x4);
+        call.leave(v1, call.reg(v1) - 0x1);
+        if (static_cast<int64_t>(call.reg64(v1)) < 0)
+            break;
         if (call.checkpoint(32, kSetIndex)) return;
-        goto setIndex;
     }
     {
         const uint32_t v0Value2 = call.reg(a0) + 0x1b0000u;

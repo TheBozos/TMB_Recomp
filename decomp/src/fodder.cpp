@@ -1588,105 +1588,112 @@ afterVehicleSaveAndClearPadFlags:
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput1)) return;
 afterInputGetInput1:
     call.leave(a0, 0x20);
-    if (call.reg64(v0) == 0)
-        goto checkLeft;
-    call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
-    call.move(a0, s0);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
+        call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
+        call.move(a0, s0);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a1, 0);
+            if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
+        }
+    afterFodderRightTurnSignal1:
+        call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
+        call.leave(a0, 0x2000);
+        if (call.reg64(v0) != 0)
+            goto checkBrake;
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal1)) return;
+    afterFodderLeftTurnSignal1:
+        call.leave(a0, 0x2000);
     }
-afterFodderRightTurnSignal1:
-    call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
-    call.leave(a0, 0x2000);
-    if (call.reg64(v0) != 0)
-        goto checkBrake;
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal1)) return;
-afterFodderLeftTurnSignal1:
-    call.leave(a0, 0x2000);
-    goto checkBrake;
-checkLeft:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2)) return;
-afterInputGetInput2:
-    if (call.reg64(v0) == 0)
+    else
     {
-        as<Vehicle>(self)->blinking = 0;
-        goto noBlinkerButton;
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2)) return;
+    afterInputGetInput2:
+        if (call.reg64(v0) == 0)
+        {
+            as<Vehicle>(self)->blinking = 0;
+        }
+        else
+        {
+            call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
+            call.move(a0, s0);
+            if (call.reg64(v0) != 0)
+            {
+                call.leave(a1, 0);
+                if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
+            }
+        afterFodderLeftTurnSignal2:
+            call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
+            call.leave(a0, 0x2000);
+            if (call.reg64(v0) != 0)
+                goto checkBrake;
+            call.move(a0, s0);
+            call.leave(a1, 1);
+            if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal2)) return;
+        afterFodderRightTurnSignal2:
+            call.leave(a0, 0x2000);
+            goto checkBrake;
+        }
+        call.leave(a0, 0x2000);
     }
-    call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
-    call.move(a0, s0);
-    if (call.reg64(v0) != 0)
-    {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
-    }
-afterFodderLeftTurnSignal2:
-    call.leave(v0, as<Vehicle>(self)->rightBlinkTimer);
-    call.leave(a0, 0x2000);
-    if (call.reg64(v0) != 0)
-        goto checkBrake;
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal2)) return;
-afterFodderRightTurnSignal2:
-    call.leave(a0, 0x2000);
-    goto checkBrake;
-noBlinkerButton:
-    call.leave(a0, 0x2000);
 checkBrake:
     call.leave(a1, 1);
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput3)) return;
 afterInputGetInput3:
     call.move(a0, s0);
-    if (call.reg64(v0) == 0)
-        goto noBrake;
-    call.leave(a1, 1);
-    if (call.callGuest(8, kFodderBrakeLights, kAfterFodderBrakeLights)) return;
-afterFodderBrakeLights:
-    call.leave(a0, 0x1000);
-    goto checkLightsOn;
-noBrake:
-    as<Vehicle>(self)->braking = 0;
-    call.leave(a0, 0x1000);
-checkLightsOn:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, 1);
+        if (call.callGuest(8, kFodderBrakeLights, kAfterFodderBrakeLights)) return;
+    afterFodderBrakeLights:
+        call.leave(a0, 0x1000);
+    }
+    else
+    {
+        as<Vehicle>(self)->braking = 0;
+        call.leave(a0, 0x1000);
+    }
     call.leave(a1, 1);
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput4)) return;
 afterInputGetInput4:
     call.leave(a0, 0x4000);
-    if (call.reg64(v0) == 0)
-        goto checkLightsOff;
-    call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-    if (call.reg64(a0) == 0)
+    if (call.reg64(v0) != 0)
     {
+        call.leave(a0, as<Vehicle>(self)->headlightSwitch);
+        if (call.reg64(a0) == 0)
+        {
+            call.leave64(a0, 0 | 0x8000ull);
+            goto checkCycle;
+        }
+        call.leave(a1, 1);
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+    afterHierSetSwitch1:
         call.leave64(a0, 0 | 0x8000ull);
-        goto checkCycle;
     }
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
-afterHierSetSwitch1:
-    call.leave64(a0, 0 | 0x8000ull);
-    goto checkCycle;
-checkLightsOff:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5)) return;
-afterInputGetInput5:
-    call.leave64(a0, 0 | 0x8000ull);
-    if (call.reg64(v0) == 0)
-        goto checkCycle;
-    call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-    if (call.reg64(a0) == 0)
+    else
     {
+        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5)) return;
+    afterInputGetInput5:
         call.leave64(a0, 0 | 0x8000ull);
-        goto checkCycle;
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a0, as<Vehicle>(self)->headlightSwitch);
+            if (call.reg64(a0) == 0)
+            {
+                call.leave64(a0, 0 | 0x8000ull);
+                goto checkCycle;
+            }
+            call.leave(a1, 0);
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+        afterHierSetSwitch2:
+            call.leave64(a0, 0 | 0x8000ull);
+        }
     }
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
-afterHierSetSwitch2:
-    call.leave64(a0, 0 | 0x8000ull);
 checkCycle:
     call.leave(a1, 1);
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput6)) return;
@@ -1776,18 +1783,20 @@ showSwitch:
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-        goto showHeadlights;
     }
-    call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
-    if (call.reg64(a0) == 0)
+    else
     {
+        call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
+        if (call.reg64(a0) == 0)
+        {
+            call.leave(a0, as<Vehicle>(self)->headlightSwitch);
+            goto showHeadlights;
+        }
+        call.leave(a1, 0);
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+    afterHierSetSwitch3:
         call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-        goto showHeadlights;
     }
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
-afterHierSetSwitch3:
-    call.leave(a0, as<Vehicle>(self)->headlightSwitch);
 showHeadlights:
     if (call.reg64(a0) == 0)
     {
@@ -1819,18 +1828,20 @@ checkRightSwitch:
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
-        goto showRight;
     }
-    call.leave(a0, as<Vehicle>(self)->headlightSwitch);
-    if (call.reg64(a0) == 0)
+    else
     {
+        call.leave(a0, as<Vehicle>(self)->headlightSwitch);
+        if (call.reg64(a0) == 0)
+        {
+            call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
+            goto showRight;
+        }
+        call.leave(a1, 0);
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+    afterHierSetSwitch5:
         call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
-        goto showRight;
     }
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
-afterHierSetSwitch5:
-    call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
 showRight:
     if (call.reg64(a0) == 0)
     {
@@ -1867,18 +1878,20 @@ checkLeftSwitch:
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
-        goto showLeft;
     }
-    call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
-    if (call.reg64(a0) == 0)
+    else
     {
+        call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
+        if (call.reg64(a0) == 0)
+        {
+            call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
+            goto showLeft;
+        }
+        call.leave(a1, 0);
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+    afterHierSetSwitch7:
         call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
-        goto showLeft;
     }
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
-afterHierSetSwitch7:
-    call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
 showLeft:
     if (call.reg64(a0) == 0)
     {
@@ -1946,13 +1959,14 @@ brakes:
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<Vehicle>(self)->wallSpin);
-        goto checkHold;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kFodderUpdateBrakeLights, kAfterFodderUpdateBrakeLights)) return;
-afterFodderUpdateBrakeLights:
-    call.leave(v0, as<Vehicle>(self)->wallSpin);
-checkHold:
+    else
+    {
+        call.move(a0, s0);
+        if (call.callGuest(8, kFodderUpdateBrakeLights, kAfterFodderUpdateBrakeLights)) return;
+    afterFodderUpdateBrakeLights:
+        call.leave(v0, as<Vehicle>(self)->wallSpin);
+    }
     if (call.reg64(v0) != 0)
     {
         {

@@ -316,242 +316,243 @@ afterCarUnlockUpdate:
         call.leave(v1, levelAnimOn29c0);
         call.leave(a0, a0Value);
     }
-    if (wide(levelAnimOn29c0) == 0)
-        goto afterBlowDebris;
+    if (wide(levelAnimOn29c0) != 0)
     {
-        const uint32_t a3Value = call.reg(v0) - 0x53e0;
-        const uint64_t v1Value4 = tmb::decomp::lifted::ldl(call, (a3Value + 7), call.reg64(v1));
-        const uint64_t v1Value5 = tmb::decomp::lifted::ldr(call, a3Value, v1Value4);
-        const uint64_t a1Value2 = tmb::decomp::lifted::ldl(call, (a3Value + 0xf), call.reg64(a1));
-        const uint64_t a1Value3 = tmb::decomp::lifted::ldr(call, (a3Value + 8), a1Value2);
-        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop0)), v1Value5);
-        tmb::decomp::lifted::sdr(call, call.sp(), v1Value5);
-        tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop1)), a1Value3);
-        tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysHigh)), a1Value3);
-        call.leave64(a1, a1Value3);
-        call.leave(a3, a3Value);
-    }
-    // type: a0 TheGame 0x1a8000
-    {
-        const uint32_t levelAnimIndex29cc = fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc);
-        const uint32_t s0Value = levelAnimIndex29cc - 0x1;
-        call.leave(v1, levelAnimIndex29cc);
-        call.leave(s0, s0Value);
-    }
-    if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
-afterTimerGetFieldsLastFrame:
-    {
-        const uint32_t game2 = sdata->game;
-        const uint32_t v1Value = call.reg(s0) << 2;
-        const uint32_t a1Value = call.sp() + v1Value;
-        const uint32_t a0Value2 = game2 + call.reg(s2);
-        // type: a0Value2 TheGame 0x1a8000
-        const uint32_t levelAnimWord29c8 = fieldAt<&TheGame::levelAnimWord29c8>(a0Value2 + 0x29c8);
-        const uint32_t v1Value2 = levelAnimWord29c8 + call.reg(v0);
-        // type: a0Value2 TheGame 0x1a8000
-        fieldAt<&TheGame::levelAnimWord29c8>(a0Value2 + 0x29c8) = v1Value2;
-        const uint32_t v0Value = call.read<uint32_t>(a1Value);
-        v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(v1Value2));
-        call.leave(v0, v0Value2);
-        call.leave(v1, 0x4f0000);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
-    }
-    if (wide(v0Value2) == 0)
-        goto afterBlowDebris;
-    {
-        f[24] = 0x41200000u;
-        const uint32_t v0Value3 = call.reg(v1) - 0x53d0;
-        const uint64_t blastPoints02 = call.read<uint64_t>(call.reg(v1) - 0x53d0);
-        const uint64_t suburbBlastPoints = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x38);
-        const uint64_t suburbBlastPoints2 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x8);
-        const uint64_t suburbBlastPoints3 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x10);
-        const uint64_t suburbBlastPoints4 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x18);
-        const uint64_t suburbBlastPoints5 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x20);
-        const uint64_t suburbBlastPoints6 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x28);
-        const uint64_t suburbBlastPoints7 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x30);
-        as<SuburbUpdateFrame>(call.sp())->blastPoints0 = blastPoints02;
-        as<SuburbUpdateFrame>(call.sp())->blastPoints8 = suburbBlastPoints2;
-        as<SuburbUpdateFrame>(call.sp())->blastPoints10 = suburbBlastPoints3;
-        as<SuburbUpdateFrame>(call.sp())->blastPoints18 = suburbBlastPoints4;
-        as<SuburbUpdateFrame>(call.sp())->blastPoints20 = suburbBlastPoints5;
-        as<SuburbUpdateFrame>(call.sp())->blastPoints28 = suburbBlastPoints6;
-        as<SuburbUpdateFrame>(call.sp())->blastPoints30 = suburbBlastPoints7;
-        as<SuburbUpdateFrame>(call.sp())->blastPoints38 = suburbBlastPoints;
-        call.leave(at, 0x41200000);
-        call.leave(v0, v0Value3);
-        call.leave64(v1, suburbBlastPoints2);
-        call.leave64(a0, suburbBlastPoints3);
-        call.leave64(a1, suburbBlastPoints4);
-        call.leave64(a2, suburbBlastPoints5);
-        call.leave64(a3, suburbBlastPoints6);
-        call.leave64(t0, suburbBlastPoints7);
-        call.leave64(t1, blastPoints02);
-        call.leave64(t2, suburbBlastPoints);
-    }
-    if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics)) return;
-afterTimerGetCurTics:
-    {
-        f[23] = 0x41700000u;
-        f[21] = 0;
-        const uint64_t v0Value4 = call.reg64(v0);
-        call.leave(at, 0x41700000);
-        call.leave64(a0, v0Value4);
-    }
-    if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit)) return;
-afterMathfRandInit:
-    {
-        f[22] = 0xc1f00000u;
-        const uint32_t v0Value5 = call.reg(s0) << 4;
-        const uint32_t s1Value = call.sp() + offsetof(SuburbUpdateFrame, effectX);
-        const uint32_t s0Value2 = call.sp() + offsetof(SuburbUpdateFrame, blastPoints0);
-        const uint32_t fVector = s0Value2 + v0Value5;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
-        as<SuburbUpdateFrame>(call.sp())->effectX = f[0];
-        f[20] = 0x41f00000u;
-        f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
-        as<SuburbUpdateFrame>(call.sp())->effectY = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
-        as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
-        call.leave(at, 0x41f00000);
-        call.leave(v0, v0Value5);
-        call.leave(a0, s1Value);
-        call.leave(a1, 0);
-        call.leave(a2, 0x41);
-        call.leave(a3, 0x15e);
-        call.leave(t0, 0x3e8);
-        call.leave(s0, fVector);
-        call.leave(s1, s1Value);
-    }
-    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
-afterPlayDestructibleSound:
-    f[12] = f[24];
-    f[13] = f[23];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
-afterMathfRandf1:
-    f[12] = f[0];
-    call.move(a0, s1);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
-    f[13] = f[21];
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
-afterParticleCreateFx1:
-    f[12] = f[22];
-    f[13] = f[20];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
-afterMathfRandf2:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-    f[12] = f[22];
-    f[13] = f[20];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
-afterMathfRandf3:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    f[12] = f[24];
-    f[13] = f[23];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
-afterMathfRandf4:
-    f[12] = f[0];
-    call.move(a0, s1);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
-    f[13] = f[21];
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
-afterParticleCreateFx2:
-    f[12] = f[22];
-    f[13] = f[20];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
-afterMathfRandf5:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-    f[12] = f[22];
-    f[13] = f[20];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
-afterMathfRandf6:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    f[12] = f[24];
-    f[13] = f[23];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
-afterMathfRandf7:
-    f[12] = f[0];
-    call.move(a0, s1);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
-    f[13] = f[21];
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
-afterParticleCreateFx3:
-    f[12] = f[22];
-    f[13] = f[20];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
-afterMathfRandf8:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
-    f[12] = f[22];
-    f[13] = f[20];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
-afterMathfRandf9:
-    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
-    f[12] = f[24];
-    f[13] = f[23];
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
-    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
-    as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
-afterMathfRandf10:
-    f[12] = f[0];
-    call.move(a0, s1);
-    call.leave(a1, 0x3f);
-    call.leave(a2, 0);
-    f[13] = f[21];
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
-afterParticleCreateFx4:
-    {
-        const uint32_t game3 = sdata->game;
-        const uint64_t s1Value2 = call.reg64(s1);
-        f[12] = call.read<uint32_t>(0x4f91e4); // -1.5708f
+        {
+            const uint32_t a3Value = call.reg(v0) - 0x53e0;
+            const uint64_t v1Value4 = tmb::decomp::lifted::ldl(call, (a3Value + 7), call.reg64(v1));
+            const uint64_t v1Value5 = tmb::decomp::lifted::ldr(call, a3Value, v1Value4);
+            const uint64_t a1Value2 = tmb::decomp::lifted::ldl(call, (a3Value + 0xf), call.reg64(a1));
+            const uint64_t a1Value3 = tmb::decomp::lifted::ldr(call, (a3Value + 8), a1Value2);
+            tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop0)), v1Value5);
+            tmb::decomp::lifted::sdr(call, call.sp(), v1Value5);
+            tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysTop1)), a1Value3);
+            tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SuburbUpdateFrame, animDelaysHigh)), a1Value3);
+            call.leave64(a1, a1Value3);
+            call.leave(a3, a3Value);
+        }
+        // type: a0 TheGame 0x1a8000
+        {
+            const uint32_t levelAnimIndex29cc = fieldAt<&TheGame::levelAnimIndex29cc>(call.reg(a0) + 0x29cc);
+            const uint32_t s0Value = levelAnimIndex29cc - 0x1;
+            call.leave(v1, levelAnimIndex29cc);
+            call.leave(s0, s0Value);
+        }
+        if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
+    afterTimerGetFieldsLastFrame:
+        {
+            const uint32_t game2 = sdata->game;
+            const uint32_t v1Value = call.reg(s0) << 2;
+            const uint32_t a1Value = call.sp() + v1Value;
+            const uint32_t a0Value2 = game2 + call.reg(s2);
+            // type: a0Value2 TheGame 0x1a8000
+            const uint32_t levelAnimWord29c8 = fieldAt<&TheGame::levelAnimWord29c8>(a0Value2 + 0x29c8);
+            const uint32_t v1Value2 = levelAnimWord29c8 + call.reg(v0);
+            // type: a0Value2 TheGame 0x1a8000
+            fieldAt<&TheGame::levelAnimWord29c8>(a0Value2 + 0x29c8) = v1Value2;
+            const uint32_t v0Value = call.read<uint32_t>(a1Value);
+            v0Value2 = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(wide(v1Value2));
+            call.leave(v0, v0Value2);
+            call.leave(v1, 0x4f0000);
+            call.leave(a0, a0Value2);
+            call.leave(a1, a1Value);
+        }
+        if (wide(v0Value2) == 0)
+            goto afterBlowDebris;
+        {
+            f[24] = 0x41200000u;
+            const uint32_t v0Value3 = call.reg(v1) - 0x53d0;
+            const uint64_t blastPoints02 = call.read<uint64_t>(call.reg(v1) - 0x53d0);
+            const uint64_t suburbBlastPoints = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x38);
+            const uint64_t suburbBlastPoints2 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x8);
+            const uint64_t suburbBlastPoints3 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x10);
+            const uint64_t suburbBlastPoints4 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x18);
+            const uint64_t suburbBlastPoints5 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x20);
+            const uint64_t suburbBlastPoints6 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x28);
+            const uint64_t suburbBlastPoints7 = element<&GameConst::suburbBlastPoints>(v0Value3 + 0x30);
+            as<SuburbUpdateFrame>(call.sp())->blastPoints0 = blastPoints02;
+            as<SuburbUpdateFrame>(call.sp())->blastPoints8 = suburbBlastPoints2;
+            as<SuburbUpdateFrame>(call.sp())->blastPoints10 = suburbBlastPoints3;
+            as<SuburbUpdateFrame>(call.sp())->blastPoints18 = suburbBlastPoints4;
+            as<SuburbUpdateFrame>(call.sp())->blastPoints20 = suburbBlastPoints5;
+            as<SuburbUpdateFrame>(call.sp())->blastPoints28 = suburbBlastPoints6;
+            as<SuburbUpdateFrame>(call.sp())->blastPoints30 = suburbBlastPoints7;
+            as<SuburbUpdateFrame>(call.sp())->blastPoints38 = suburbBlastPoints;
+            call.leave(at, 0x41200000);
+            call.leave(v0, v0Value3);
+            call.leave64(v1, suburbBlastPoints2);
+            call.leave64(a0, suburbBlastPoints3);
+            call.leave64(a1, suburbBlastPoints4);
+            call.leave64(a2, suburbBlastPoints5);
+            call.leave64(a3, suburbBlastPoints6);
+            call.leave64(t0, suburbBlastPoints7);
+            call.leave64(t1, blastPoints02);
+            call.leave64(t2, suburbBlastPoints);
+        }
+        if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics)) return;
+    afterTimerGetCurTics:
+        {
+            f[23] = 0x41700000u;
+            f[21] = 0;
+            const uint64_t v0Value4 = call.reg64(v0);
+            call.leave(at, 0x41700000);
+            call.leave64(a0, v0Value4);
+        }
+        if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit)) return;
+    afterMathfRandInit:
+        {
+            f[22] = 0xc1f00000u;
+            const uint32_t v0Value5 = call.reg(s0) << 4;
+            const uint32_t s1Value = call.sp() + offsetof(SuburbUpdateFrame, effectX);
+            const uint32_t s0Value2 = call.sp() + offsetof(SuburbUpdateFrame, blastPoints0);
+            const uint32_t fVector = s0Value2 + v0Value5;
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
+            as<SuburbUpdateFrame>(call.sp())->effectX = f[0];
+            f[20] = 0x41f00000u;
+            f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->y);
+            as<SuburbUpdateFrame>(call.sp())->effectY = f[0];
+            f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
+            as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
+            call.leave(at, 0x41f00000);
+            call.leave(v0, v0Value5);
+            call.leave(a0, s1Value);
+            call.leave(a1, 0);
+            call.leave(a2, 0x41);
+            call.leave(a3, 0x15e);
+            call.leave(t0, 0x3e8);
+            call.leave(s0, fVector);
+            call.leave(s1, s1Value);
+        }
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
+    afterPlayDestructibleSound:
+        f[12] = f[24];
+        f[13] = f[23];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
+    afterMathfRandf1:
+        f[12] = f[0];
+        call.move(a0, s1);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
         f[13] = f[21];
-        const uint32_t v1Value3 = game3 + call.reg(s2);
-        f[14] = f[21];
-        // type: v1Value3 TheGame 0x1a8000
-        fieldAt<&TheGame::levelAnimOn29c0>(v1Value3 + 0x29c0) = 0;
-        call.leave(v1, v1Value3);
-        call.leave64(a0, s1Value2);
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
+    afterParticleCreateFx1:
+        f[12] = f[22];
+        f[13] = f[20];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
+    afterMathfRandf2:
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+        f[12] = f[22];
+        f[13] = f[20];
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
+    afterMathfRandf3:
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+        f[12] = f[24];
+        f[13] = f[23];
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+        as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
+    afterMathfRandf4:
+        f[12] = f[0];
+        call.move(a0, s1);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        f[13] = f[21];
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
+    afterParticleCreateFx2:
+        f[12] = f[22];
+        f[13] = f[20];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
+    afterMathfRandf5:
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+        f[12] = f[22];
+        f[13] = f[20];
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
+    afterMathfRandf6:
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+        f[12] = f[24];
+        f[13] = f[23];
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+        as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
+    afterMathfRandf7:
+        f[12] = f[0];
+        call.move(a0, s1);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        f[13] = f[21];
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
+    afterParticleCreateFx3:
+        f[12] = f[22];
+        f[13] = f[20];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
+    afterMathfRandf8:
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+        f[12] = f[22];
+        f[13] = f[20];
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<SuburbUpdateFrame>(call.sp())->effectX = f[1];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
+    afterMathfRandf9:
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+        f[12] = f[24];
+        f[13] = f[23];
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        as<SuburbUpdateFrame>(call.sp())->effectY = f[1];
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+        as<SuburbUpdateFrame>(call.sp())->effectZ = f[0];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
+    afterMathfRandf10:
+        f[12] = f[0];
+        call.move(a0, s1);
+        call.leave(a1, 0x3f);
+        call.leave(a2, 0);
+        f[13] = f[21];
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
+    afterParticleCreateFx4:
+        {
+            const uint32_t game3 = sdata->game;
+            const uint64_t s1Value2 = call.reg64(s1);
+            f[12] = call.read<uint32_t>(0x4f91e4); // -1.5708f
+            f[13] = f[21];
+            const uint32_t v1Value3 = game3 + call.reg(s2);
+            f[14] = f[21];
+            // type: v1Value3 TheGame 0x1a8000
+            fieldAt<&TheGame::levelAnimOn29c0>(v1Value3 + 0x29c0) = 0;
+            call.leave(v1, v1Value3);
+            call.leave64(a0, s1Value2);
+        }
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
+    afterMathfSetFVector:
+        {
+            const uint32_t game4 = sdata->game;
+            const uint64_t s0Value4 = call.reg64(s0);
+            f[13] = 0x3f400000u;
+            const uint64_t s1Value3 = call.reg64(s1);
+            const uint32_t v0Value6 = game4 + call.reg(s2);
+            f[14] = call.read<uint32_t>(0x4f91e8); // 0.01f
+            // type: v0Value6 TheGame 0x1a8000
+            const uint32_t suburbBlastNode = fieldAt<&TheGame::suburbBlastNode>(v0Value6 + 0x29d0);
+            f[12] = f[21];
+            f[15] = call.read<uint32_t>(0x4f91ec); // 0.02f
+            call.leave(at, 0x3f400000);
+            call.leave(v0, v0Value6);
+            call.leave(a0, game4);
+            call.leave(a1, suburbBlastNode);
+            call.leave64(a2, s0Value4);
+            call.leave64(a3, s1Value3);
+            call.leave(t0, 0);
+            call.leave(t1, 0x168);
+        }
+        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
-afterMathfSetFVector:
-    {
-        const uint32_t game4 = sdata->game;
-        const uint64_t s0Value4 = call.reg64(s0);
-        f[13] = 0x3f400000u;
-        const uint64_t s1Value3 = call.reg64(s1);
-        const uint32_t v0Value6 = game4 + call.reg(s2);
-        f[14] = call.read<uint32_t>(0x4f91e8); // 0.01f
-        // type: v0Value6 TheGame 0x1a8000
-        const uint32_t suburbBlastNode = fieldAt<&TheGame::suburbBlastNode>(v0Value6 + 0x29d0);
-        f[12] = f[21];
-        f[15] = call.read<uint32_t>(0x4f91ec); // 0.02f
-        call.leave(at, 0x3f400000);
-        call.leave(v0, v0Value6);
-        call.leave(a0, game4);
-        call.leave(a1, suburbBlastNode);
-        call.leave64(a2, s0Value4);
-        call.leave64(a3, s1Value3);
-        call.leave(t0, 0);
-        call.leave(t1, 0x168);
-    }
-    if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
     call.leave64(ra, as<SuburbUpdateFrame>(call.sp())->savedRa);
     call.leave64(s2, as<SuburbUpdateFrame>(call.sp())->savedS2);

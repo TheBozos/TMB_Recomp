@@ -127,95 +127,99 @@ checkVersion:
         call.leave(a1, version);
         call.leave(s4, s4Value);
     }
-    if (wide(version) == a0Value2)
-        goto readPoints;
+    if (wide(version) != a0Value2)
     {
-        const uint64_t a2Value = 0x1020000ull | 0x2001ull;
-        call.leave(a0, 0x4e5728u);
-        call.leave64(a2, a2Value);
+        {
+            const uint64_t a2Value = 0x1020000ull | 0x2001ull;
+            call.leave(a0, 0x4e5728u);
+            call.leave64(a2, a2Value);
+        }
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion)) return;
+    afterReportVersion:
+        call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     }
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion)) return;
-afterReportVersion:
-    call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
-    goto done;
-readPoints:
+    else
     {
-        const uint32_t heliPointFile = 0x900000u;
-        // type: heliPointFile HeliPointFile
-        const uint32_t pointCount = as<HeliPointFile>(heliPointFile)->pointCount;
-        fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
-        s0Value2 = 0x900000ull | 0x5ull;
-        const uint32_t a0Value3 = call.reg(s4) + 0x20;
-        const uint64_t a1Value = 0x900000ull | 0x5ull;
-        v0Value3 = wide(pointCount) & 0xffull;
-        const uint32_t s5Value = call.reg(s4) + 4;
-        call.leave64(v0, v0Value3);
-        call.leave(v1, 0x30);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, a1Value);
-        call.leave64(s0, s0Value2);
-        call.leave(s5, s5Value);
+        {
+            const uint32_t heliPointFile = 0x900000u;
+            // type: heliPointFile HeliPointFile
+            const uint32_t pointCount = as<HeliPointFile>(heliPointFile)->pointCount;
+            fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
+            s0Value2 = 0x900000ull | 0x5ull;
+            const uint32_t a0Value3 = call.reg(s4) + 0x20;
+            const uint64_t a1Value = 0x900000ull | 0x5ull;
+            v0Value3 = wide(pointCount) & 0xffull;
+            const uint32_t s5Value = call.reg(s4) + 4;
+            call.leave64(v0, v0Value3);
+            call.leave(v1, 0x30);
+            call.leave(a0, a0Value3);
+            call.leave64(a1, a1Value);
+            call.leave64(s0, s0Value2);
+            call.leave(s5, s5Value);
+        }
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(v0Value3), 0x30u));
+        call.leave(s3, call.reg(s4) + 0x630);
+        call.leave(s0, call.reg(v0) + static_cast<uint32_t>(s0Value2));
+        call.move(a2, v0);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
+    afterCopyPoints:
+        {
+            const uint32_t width = as<HeliPointGrid>(call.reg(s0))->width;
+            const uint64_t s5Value2 = call.reg64(s5);
+            const uint32_t heliPointGrid = call.reg(s0) + 1;
+            const uint32_t height = as<HeliPointGrid>(heliPointGrid - 0x1)->height;
+            const uint32_t s0Value4 = heliPointGrid + 1;
+            call.leave64(a0, s5Value2);
+            call.leave(a1, s0Value4);
+            call.leave(a2, width);
+            call.leave(s0, s0Value4);
+            call.leave(s1, width);
+            widthSaved = call.reg(s1);
+            call.leave(s2, height);
+            heightSaved = call.reg(s2);
+        }
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyRow)) return;
+    afterCopyRow:
+        bozo::mult(ctx->hi, ctx->lo, widthSaved, heightSaved);
+        call.leave(a1, call.reg(s0) + widthSaved);
+        call.leave64(a2, ctx->lo);
+        call.leave(a0, call.reg(s4) + 7);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;
+    afterCopyGrid:
+        call.leave(s0, fieldAt<&Helicopters::count>(call.reg(s4) + 0x930));
+        call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
+        if (call.reg64(s0) != 0)
+        {
+            while (true)
+            {
+        nextHeli:
+                {
+                    const uint64_t kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s3))->kind));
+                    const uint64_t s3Value = call.reg64(s3);
+                    const uint32_t s0Value5 = call.reg(s0) - 0x1;
+                    const uint32_t v1Value2 = static_cast<uint32_t>(kind) << 2;
+                    const uint32_t v0Value4 = call.reg(s5) + static_cast<uint32_t>(kind);
+                    const uint32_t v1Value3 = v1Value2 + 7;
+                    const uint32_t lives = call.read<uint8_t>(v0Value4);
+                    const uint32_t startPoints = call.reg(s4) + v1Value3;
+                    as<Helicopter>(call.reg(s3))->startPoints = startPoints;
+                    as<Helicopter>(call.reg(s3))->lives = lives;
+                    call.leave(v0, v0Value4);
+                    call.leave(v1, startPoints);
+                    call.leave64(a0, s3Value);
+                    call.leave(a1, lives);
+                    call.leave(s0, s0Value5);
+                }
+                if (call.callGuest(8, kRegen, kAfterRegen)) return;
+            afterRegen:
+                call.leave(s3, call.reg(s3) + 0x100);
+                if (call.reg64(s0) == 0)
+                    break;
+                if (call.checkpoint(32, kNextHeli)) return;
+            }
+            call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
+        }
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(v0Value3), 0x30u));
-    call.leave(s3, call.reg(s4) + 0x630);
-    call.leave(s0, call.reg(v0) + static_cast<uint32_t>(s0Value2));
-    call.move(a2, v0);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
-afterCopyPoints:
-    {
-        const uint32_t width = as<HeliPointGrid>(call.reg(s0))->width;
-        const uint64_t s5Value2 = call.reg64(s5);
-        const uint32_t heliPointGrid = call.reg(s0) + 1;
-        const uint32_t height = as<HeliPointGrid>(heliPointGrid - 0x1)->height;
-        const uint32_t s0Value4 = heliPointGrid + 1;
-        call.leave64(a0, s5Value2);
-        call.leave(a1, s0Value4);
-        call.leave(a2, width);
-        call.leave(s0, s0Value4);
-        call.leave(s1, width);
-        widthSaved = call.reg(s1);
-        call.leave(s2, height);
-        heightSaved = call.reg(s2);
-    }
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyRow)) return;
-afterCopyRow:
-    bozo::mult(ctx->hi, ctx->lo, widthSaved, heightSaved);
-    call.leave(a1, call.reg(s0) + widthSaved);
-    call.leave64(a2, ctx->lo);
-    call.leave(a0, call.reg(s4) + 7);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;
-afterCopyGrid:
-    call.leave(s0, fieldAt<&Helicopters::count>(call.reg(s4) + 0x930));
-    call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
-    if (call.reg64(s0) == 0)
-        goto done;
-nextHeli:
-    {
-        const uint64_t kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s3))->kind));
-        const uint64_t s3Value = call.reg64(s3);
-        const uint32_t s0Value5 = call.reg(s0) - 0x1;
-        const uint32_t v1Value2 = static_cast<uint32_t>(kind) << 2;
-        const uint32_t v0Value4 = call.reg(s5) + static_cast<uint32_t>(kind);
-        const uint32_t v1Value3 = v1Value2 + 7;
-        const uint32_t lives = call.read<uint8_t>(v0Value4);
-        const uint32_t startPoints = call.reg(s4) + v1Value3;
-        as<Helicopter>(call.reg(s3))->startPoints = startPoints;
-        as<Helicopter>(call.reg(s3))->lives = lives;
-        call.leave(v0, v0Value4);
-        call.leave(v1, startPoints);
-        call.leave64(a0, s3Value);
-        call.leave(a1, lives);
-        call.leave(s0, s0Value5);
-    }
-    if (call.callGuest(8, kRegen, kAfterRegen)) return;
-afterRegen:
-    call.leave(s3, call.reg(s3) + 0x100);
-    if (call.reg64(s0) != 0)
-    {
-        if (call.checkpoint(32, kNextHeli)) return;
-        goto nextHeli;
-    }
-    call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
 done:
     call.leave64(s5, as<HeliPToolLoadPointsFrame>(call.sp())->savedS5);
     call.leave64(s4, as<HeliPToolLoadPointsFrame>(call.sp())->savedS4);

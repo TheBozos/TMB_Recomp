@@ -234,16 +234,19 @@ gotTics:
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[13]));
     sdata->lastFrameTics = lastFrameTics;
-    if (!bozo::fcond(ctx))
-        goto drop;
-    f[14] = call.read<uint32_t>(0x4fa83c); // 0.08f
-    f[15] = call.read<uint32_t>(0x4fa840); // 0.0005f
-     if (call.callGuest(8, kSmoothEasyIn, kEased)) return;
-eased:
-    sdata->overloadScaleValue = f[0];
-    goto done;
-drop:
-    sdata->overloadScaleValue = f[13];
+    if (bozo::fcond(ctx))
+    {
+        f[14] = call.read<uint32_t>(0x4fa83c); // 0.08f
+        f[15] = call.read<uint32_t>(0x4fa840); // 0.0005f
+         if (call.callGuest(8, kSmoothEasyIn, kEased)) return;
+    eased:
+        sdata->overloadScaleValue = f[0];
+    }
+    else
+    {
+    drop:
+        sdata->overloadScaleValue = f[13];
+    }
 done:
     return finish();
 }
@@ -428,17 +431,20 @@ waitLoop:
         if (c)
             goto addTics;
     }
-    if (call.reg64(vsyncOdd) == 0)
-        goto syncPlain;
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSceGsSyncV, kSyncedOdd)) return;
-syncedOdd:
-    call.leave(v0, call.reg64(v0) < 0x1ull);
-    call.write<uint32_t>(call.reg(vsyncOdd), call.reg(v0));
-    goto synced;
-syncPlain:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSceGsSyncV, kSynced)) return;
+    if (call.reg64(vsyncOdd) != 0)
+    {
+        call.leave(a0, 0);
+        if (call.callGuest(8, kSceGsSyncV, kSyncedOdd)) return;
+    syncedOdd:
+        call.leave(v0, call.reg64(v0) < 0x1ull);
+        call.write<uint32_t>(call.reg(vsyncOdd), call.reg(v0));
+    }
+    else
+    {
+    syncPlain:
+        call.leave(a0, 0);
+        if (call.callGuest(8, kSceGsSyncV, kSynced)) return;
+    }
 synced:
     call.leave(v0, sdata->fieldsLastFrame);
     call.leave(waitsLeft, call.reg(waitsLeft) - 0x1);
@@ -520,17 +526,20 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     tmb::decomp::lifted::st<uint32_t>(call, kT0Count, 0);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     sdata->totalTics = call.reg(v0);
-    if (call.reg64(s2) == 0)
-        goto noWoke;
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSceGsSyncV, kGotField)) return;
-gotField:
-    call.leave(v0, call.reg64(v0) < 0x1ull);
-    as<IntCell>(call.reg(s2))->value = call.reg(v0);
-    goto count;
-noWoke:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSceGsSyncV, kCount)) return;
+    if (call.reg64(s2) != 0)
+    {
+        call.leave(a0, 0);
+        if (call.callGuest(8, kSceGsSyncV, kGotField)) return;
+    gotField:
+        call.leave(v0, call.reg64(v0) < 0x1ull);
+        as<IntCell>(call.reg(s2))->value = call.reg(v0);
+    }
+    else
+    {
+    noWoke:
+        call.leave(a0, 0);
+        if (call.callGuest(8, kSceGsSyncV, kCount)) return;
+    }
 count:
     call.leave(v0, sdata->fieldCount);
 field:

@@ -1400,114 +1400,117 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
     call.leave(v0, sdata->previousGifTagType);
     as<FontDmaFontDataFrame>(call.sp())->savedRa = call.reg64(ra);
     as<FontDmaFontDataFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(v0) == 0)
-        goto done;
-    call.leave(v0, sdata->fontFirstFrame);
-    call.leave(a0, 0);
-    if (call.reg64(v0) == 0)
-        goto sync;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSyncedForTexture)) return;
-syncedForTexture:
+    if (call.reg64(v0) != 0)
     {
-        call.leave(a0, sym::fontLoadImage.address);
-        call.leave(a1, 0x22aba0u);
-    }
-    if (call.callGuest(8, kSceGsExecLoadImage, kTextureSent)) return;
-textureSent:
-    call.leave(a0, 0);
-sync:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
-synced:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
-flushed:
-    call.leave(v0, sdata->fontFirstFrame);
-    call.leave(a0, 0x500000);
-    if (call.reg64(v0) == 0)
-        goto patchTag;
-    {
-        const uint32_t a0Value = call.reg(a0) + 0x44e0; // fontLoadClut
-        call.leave(a0, a0Value);
-        call.leave(a1, 0x22ab60u);
-    }
-    if (call.callGuest(8, kSceGsExecLoadImage, kClutSent)) return;
-clutSent:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kClutDone)) return;
-clutDone:
-    sdata->fontFirstFrame = 0;
-patchTag:
-    call.leave(v1, sdata->previousGifTagType);
-    call.leave(v0, 2);
-    call.leave(s0, 0x500000);
-    if (call.reg64(v1) == 2ull)
-    {
-        const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
-        const uint32_t v1Value = call.reg(s0) + 0x4580; // kFontPacket
-        const uint32_t half0 = call.read<uint16_t>(sym::numFontSprites);
-        const uint32_t qwData = previousGifTagLocation << 4;
-        const uint32_t qwData2 = qwData + v1Value;
-        // type: qwData2 QwData
-        as<QwData>(qwData2)->half0 = half0;
-    }
-closePacket:
-    {
-        const uint32_t quadCnt = sdata->QuadCnt;
-        const uint32_t s0Value = call.reg(s0) + 0x4580; // kFontPacket
-        const uint64_t a2Value = 0x10000000ull << 32;
-        const uint64_t dword0 = a2Value | 0x8001ull;
-        const uint32_t v0Value = quadCnt << 4;
-        const uint32_t v1Value2 = quadCnt + 1;
-        const uint32_t qwData3 = v0Value + s0Value;
-        const uint32_t quadCnt2 = quadCnt + 2;
-        // type: qwData3 QwData
-        as<QwData>(qwData3)->dword1 = 0xeull;
-        const uint32_t v1Value3 = v1Value2 << 4;
-        as<QwData>(qwData3)->dword0 = dword0;
-        const uint32_t qwData4 = v1Value3 + s0Value;
-        sdata->QuadCnt = quadCnt2;
-        const uint32_t v0Value2 = kGsFinish;
-        // type: qwData4 QwData
-        as<QwData>(qwData4)->dword1 = wide(v0Value2);
-        as<QwData>(qwData4)->dword0 = 0;
-        call.leave(v0, v0Value2);
-        call.leave(v1, qwData4);
+        call.leave(v0, sdata->fontFirstFrame);
         call.leave(a0, 0);
-        call.leave(a1, 0xe);
-        call.leave64(a2, dword0);
-        call.leave(s0, s0Value);
-    }
-    if (call.callGuest(8, kFlushCache, kSend)) return;
-send:
-    call.leave(a0, sdata->QuadCnt);
-    call.leave(v0, kD2Qwc);
-    call.leave(v1, 0x10000000);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40bc))
-        tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(a0));
-    call.leave64(v1, call.reg64(v1) | 0xa010ull); // kD2Madr
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40c4))
-        tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(s0));
-    call.leave(a0, kDStat);
-    call.leave(v1, kGifStatClear);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40d4))
-        tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(v1));
-    call.leave(v0, kD2Chcr);
-    call.leave(v1, kNormalStart);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40e4))
-        tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
-    {
-        sdata->previousGifTagType = 1u;
-        const uint32_t endContext = sdata->EndContext;
-        sdata->numFontSprites = 0;
-        const uint32_t previousGifTagLocation2 = endContext - 0x2;
-        sdata->QuadCnt = endContext;
-        sdata->previousGifTagLocation = previousGifTagLocation2;
-        call.leave(v0, endContext);
-        call.leave(v1, previousGifTagLocation2);
-        call.leave(a0, 1);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a1, 0);
+            if (call.callGuest(8, kSceGsSyncPath, kSyncedForTexture)) return;
+        syncedForTexture:
+            {
+                call.leave(a0, sym::fontLoadImage.address);
+                call.leave(a1, 0x22aba0u);
+            }
+            if (call.callGuest(8, kSceGsExecLoadImage, kTextureSent)) return;
+        textureSent:
+            call.leave(a0, 0);
+        }
+    sync:
+        call.leave(a1, 0);
+        if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    synced:
+        call.leave(a0, 0);
+        if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    flushed:
+        call.leave(v0, sdata->fontFirstFrame);
+        call.leave(a0, 0x500000);
+        if (call.reg64(v0) != 0)
+        {
+            {
+                const uint32_t a0Value = call.reg(a0) + 0x44e0; // fontLoadClut
+                call.leave(a0, a0Value);
+                call.leave(a1, 0x22ab60u);
+            }
+            if (call.callGuest(8, kSceGsExecLoadImage, kClutSent)) return;
+        clutSent:
+            call.leave(a0, 0);
+            call.leave(a1, 0);
+            if (call.callGuest(8, kSceGsSyncPath, kClutDone)) return;
+        clutDone:
+            sdata->fontFirstFrame = 0;
+        }
+    patchTag:
+        call.leave(v1, sdata->previousGifTagType);
+        call.leave(v0, 2);
+        call.leave(s0, 0x500000);
+        if (call.reg64(v1) == 2ull)
+        {
+            const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
+            const uint32_t v1Value = call.reg(s0) + 0x4580; // kFontPacket
+            const uint32_t half0 = call.read<uint16_t>(sym::numFontSprites);
+            const uint32_t qwData = previousGifTagLocation << 4;
+            const uint32_t qwData2 = qwData + v1Value;
+            // type: qwData2 QwData
+            as<QwData>(qwData2)->half0 = half0;
+        }
+    closePacket:
+        {
+            const uint32_t quadCnt = sdata->QuadCnt;
+            const uint32_t s0Value = call.reg(s0) + 0x4580; // kFontPacket
+            const uint64_t a2Value = 0x10000000ull << 32;
+            const uint64_t dword0 = a2Value | 0x8001ull;
+            const uint32_t v0Value = quadCnt << 4;
+            const uint32_t v1Value2 = quadCnt + 1;
+            const uint32_t qwData3 = v0Value + s0Value;
+            const uint32_t quadCnt2 = quadCnt + 2;
+            // type: qwData3 QwData
+            as<QwData>(qwData3)->dword1 = 0xeull;
+            const uint32_t v1Value3 = v1Value2 << 4;
+            as<QwData>(qwData3)->dword0 = dword0;
+            const uint32_t qwData4 = v1Value3 + s0Value;
+            sdata->QuadCnt = quadCnt2;
+            const uint32_t v0Value2 = kGsFinish;
+            // type: qwData4 QwData
+            as<QwData>(qwData4)->dword1 = wide(v0Value2);
+            as<QwData>(qwData4)->dword0 = 0;
+            call.leave(v0, v0Value2);
+            call.leave(v1, qwData4);
+            call.leave(a0, 0);
+            call.leave(a1, 0xe);
+            call.leave64(a2, dword0);
+            call.leave(s0, s0Value);
+        }
+        if (call.callGuest(8, kFlushCache, kSend)) return;
+    send:
+        call.leave(a0, sdata->QuadCnt);
+        call.leave(v0, kD2Qwc);
+        call.leave(v1, 0x10000000);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40bc))
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(a0));
+        call.leave64(v1, call.reg64(v1) | 0xa010ull); // kD2Madr
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40c4))
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(s0));
+        call.leave(a0, kDStat);
+        call.leave(v1, kGifStatClear);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40d4))
+            tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(v1));
+        call.leave(v0, kD2Chcr);
+        call.leave(v1, kNormalStart);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40e4))
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
+        {
+            sdata->previousGifTagType = 1u;
+            const uint32_t endContext = sdata->EndContext;
+            sdata->numFontSprites = 0;
+            const uint32_t previousGifTagLocation2 = endContext - 0x2;
+            sdata->QuadCnt = endContext;
+            sdata->previousGifTagLocation = previousGifTagLocation2;
+            call.leave(v0, endContext);
+            call.leave(v1, previousGifTagLocation2);
+            call.leave(a0, 1);
+        }
     }
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});

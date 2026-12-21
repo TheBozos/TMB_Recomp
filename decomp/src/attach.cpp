@@ -313,13 +313,14 @@ checkMinion:
         call.leave64(v0, v0Value4);
         call.leave64(a0, s0Value);
     }
-    if (v0Value4 == 0)
-        goto plainShadow;
-    call.move(a1, s1);
-    if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd)) return;
-afterShadowMinion2nd:
-    call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
-    goto done;
+    if (v0Value4 != 0)
+    {
+        call.move(a1, s1);
+        if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd)) return;
+    afterShadowMinion2nd:
+        call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
+        goto done;
+    }
 plainShadow:
     call.move(a0, s1);
     if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
@@ -335,10 +336,11 @@ afterDbGetCSForModel:
     if (v0Value5 != 0)
     {
         as<Vehicle>(call.reg(s0))->shadowNode = 0;
-        goto hide;
     }
-    as<Vehicle>(call.reg(s0))->shadowNode = call.reg(a0);
-hide:
+    else
+    {
+        as<Vehicle>(call.reg(s0))->shadowNode = call.reg(a0);
+    }
     call.leave(a0, as<Vehicle>(call.reg(s0))->shadowCs);
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
@@ -427,60 +429,61 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     if (call.reg64(a1) != call.reg64(v0))
     {
         call.leave(s0, call.reg(s0) << 6);
-        goto otherOpcode;
     }
+    else
     {
-        const uint32_t v1Value6 = call.reg(s0) << 4;
-        const uint32_t a1Value2 = call.reg(a3) + 0x40;
-        const uint32_t v1Value7 = v1Value6 + 0x2cd0;
-        const uint32_t v1Value8 = call.reg(s1) + v1Value7;
-        call.leave(v1, v1Value8);
-        call.leave(a1, a1Value2);
+        {
+            const uint32_t v1Value6 = call.reg(s0) << 4;
+            const uint32_t a1Value2 = call.reg(a3) + 0x40;
+            const uint32_t v1Value7 = v1Value6 + 0x2cd0;
+            const uint32_t v1Value8 = call.reg(s1) + v1Value7;
+            call.leave(v1, v1Value8);
+            call.leave(a1, a1Value2);
+        }
+        tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
+        tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+        {
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m00);
+            const uint32_t vehicle = call.reg(s0) << 6;
+            const uint32_t vehicle2 = call.reg(s1) + vehicle;
+            // type: vehicle2 Vehicle
+            f[3] = 0x3f800000u;
+            as<Vehicle>(vehicle2)->turbo0Matrix0 = f[1];
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m01);
+            as<Vehicle>(vehicle2)->turbo0Matrix1 = f[0];
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m02);
+            as<Vehicle>(vehicle2)->turbo0Matrix2 = f[1];
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m03);
+            as<Vehicle>(vehicle2)->turbo0Matrix3 = f[0];
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m20);
+            as<Vehicle>(vehicle2)->turbo0Matrix4 = f[1];
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m21);
+            as<Vehicle>(vehicle2)->turbo0Matrix5 = f[0];
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m22);
+            as<Vehicle>(vehicle2)->turbo0Matrix6 = f[1];
+            f[2] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m23);
+            as<Vehicle>(vehicle2)->turbo0Matrix7 = f[2];
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m10);
+            f[0] = f[0] ^ 0x80000000;
+            as<Vehicle>(vehicle2)->turbo0Matrix8 = f[0];
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m11);
+            f[1] = f[1] ^ 0x80000000;
+            as<Vehicle>(vehicle2)->turbo0Matrix9 = f[1];
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m12);
+            f[0] = f[0] ^ 0x80000000;
+            as<Vehicle>(vehicle2)->turbo0Matrix10 = f[0];
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m13);
+            as<Vehicle>(vehicle2)->turbo0Matrix15 = f[3];
+            f[1] = f[1] ^ 0x80000000;
+            as<Vehicle>(vehicle2)->turbo0Matrix12 = 0;
+            as<Vehicle>(vehicle2)->turbo0Matrix13 = 0;
+            as<Vehicle>(vehicle2)->turbo0Matrix14 = 0;
+            as<Vehicle>(vehicle2)->turbo0Matrix11 = f[1];
+            call.leave(at, 0x3f800000);
+            call.leave(a0, vehicle2);
+        }
+        goto done;
     }
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
-    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    {
-        f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m00);
-        const uint32_t vehicle = call.reg(s0) << 6;
-        const uint32_t vehicle2 = call.reg(s1) + vehicle;
-        // type: vehicle2 Vehicle
-        f[3] = 0x3f800000u;
-        as<Vehicle>(vehicle2)->turbo0Matrix0 = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m01);
-        as<Vehicle>(vehicle2)->turbo0Matrix1 = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m02);
-        as<Vehicle>(vehicle2)->turbo0Matrix2 = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m03);
-        as<Vehicle>(vehicle2)->turbo0Matrix3 = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m20);
-        as<Vehicle>(vehicle2)->turbo0Matrix4 = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m21);
-        as<Vehicle>(vehicle2)->turbo0Matrix5 = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m22);
-        as<Vehicle>(vehicle2)->turbo0Matrix6 = f[1];
-        f[2] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m23);
-        as<Vehicle>(vehicle2)->turbo0Matrix7 = f[2];
-        f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m10);
-        f[0] = f[0] ^ 0x80000000;
-        as<Vehicle>(vehicle2)->turbo0Matrix8 = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m11);
-        f[1] = f[1] ^ 0x80000000;
-        as<Vehicle>(vehicle2)->turbo0Matrix9 = f[1];
-        f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m12);
-        f[0] = f[0] ^ 0x80000000;
-        as<Vehicle>(vehicle2)->turbo0Matrix10 = f[0];
-        f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m13);
-        as<Vehicle>(vehicle2)->turbo0Matrix15 = f[3];
-        f[1] = f[1] ^ 0x80000000;
-        as<Vehicle>(vehicle2)->turbo0Matrix12 = 0;
-        as<Vehicle>(vehicle2)->turbo0Matrix13 = 0;
-        as<Vehicle>(vehicle2)->turbo0Matrix14 = 0;
-        as<Vehicle>(vehicle2)->turbo0Matrix11 = f[1];
-        call.leave(at, 0x3f800000);
-        call.leave(a0, vehicle2);
-    }
-    goto done;
-otherOpcode:
     {
         const uint32_t a0Value3 = call.reg(s0) + 0x2c50;
         const uint32_t a0Value4 = call.reg(s1) + a0Value3;

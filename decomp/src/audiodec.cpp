@@ -276,34 +276,36 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
     if (wide(state) != 0)
     {
         call.leave(v0, as<AudioDec>(static_cast<uint32_t>(audioDec))->put);
-        goto advance;
     }
+    else
     {
-        hdrCount = as<AudioDec>(call.reg(a2))->hdrCount;
-        const uint32_t v0Value = 0x28u - hdrCount;
-        v1Value = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(call.reg64(a1));
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
-        call.leave(a0, hdrCount);
+        {
+            hdrCount = as<AudioDec>(call.reg(a2))->hdrCount;
+            const uint32_t v0Value = 0x28u - hdrCount;
+            v1Value = static_cast<int64_t>(wide(v0Value)) < static_cast<int64_t>(call.reg64(a1));
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave(a0, hdrCount);
+        }
+        if (wide(v1Value) == 0)
+            call.leave64(v0, call.reg64(a1));
+        {
+            const uint64_t v0Value2 = call.reg64(v0);
+            const uint32_t hdrCount2 = hdrCount + static_cast<uint32_t>(v0Value2);
+            v0Value3 = static_cast<int64_t>(wide(hdrCount2)) < 40;
+            as<AudioDec>(call.reg(a2))->hdrCount = hdrCount2;
+            call.leave(v0, v0Value3);
+            call.leave64(v1, v0Value2);
+            call.leave(a0, hdrCount2);
+        }
+        if (wide(v0Value3) == 0)
+        {
+            as<AudioDec>(call.reg(a2))->state = 1u;
+        }
+    headerCounted:
+        call.leave(a1, call.reg(a1) - call.reg(v1));
+        call.leave(v0, as<AudioDec>(call.reg(a2))->put);
     }
-    if (wide(v1Value) == 0)
-        call.leave64(v0, call.reg64(a1));
-    {
-        const uint64_t v0Value2 = call.reg64(v0);
-        const uint32_t hdrCount2 = hdrCount + static_cast<uint32_t>(v0Value2);
-        v0Value3 = static_cast<int64_t>(wide(hdrCount2)) < 40;
-        as<AudioDec>(call.reg(a2))->hdrCount = hdrCount2;
-        call.leave(v0, v0Value3);
-        call.leave64(v1, v0Value2);
-        call.leave(a0, hdrCount2);
-    }
-    if (wide(v0Value3) == 0)
-    {
-        as<AudioDec>(call.reg(a2))->state = 1u;
-    }
-headerCounted:
-    call.leave(a1, call.reg(a1) - call.reg(v1));
-    call.leave(v0, as<AudioDec>(call.reg(a2))->put);
 advance:
     call.leave(v1, as<AudioDec>(call.reg(a2))->size);
     call.leave(v0, call.reg(v0) + call.reg(a1));
@@ -487,36 +489,37 @@ TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
         call.leave64(s0, a0Value);
         call.leave(s1, 0);
     }
-    if (wide(audioDec) == 1ull)
-        goto preset;
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
+    if (wide(audioDec) != 1ull)
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, 2);
-        if (!c)
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
         {
-            call.leave(v0, 0);
-            if (call.reg64(v1) == 0)
-                goto finish;
-            call.leave(a3, as<AudioDec>(call.reg(s0))->count);
-            goto haveCount;
+            const bool c = call.reg64(v0) == 0;
+            call.leave(v0, 2);
+            if (!c)
+            {
+                call.leave(v0, 0);
+                if (call.reg64(v1) == 0)
+                    goto finish;
+                call.leave(a3, as<AudioDec>(call.reg(s0))->count);
+                goto haveCount;
+            }
         }
+    stateAtLeast2:
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, 3);
+            if (c)
+                goto playing;
+        }
+        {
+            const bool c = call.reg64(v1) == call.reg64(v0);
+            call.leave(v0, 0);
+            if (c)
+                goto finish;
+        }
+        call.leave(a3, element<&GameData::audioDec>(call.reg(s0) + 0x38));
+        goto haveCount;
     }
-stateAtLeast2:
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 3);
-        if (c)
-            goto playing;
-    }
-    {
-        const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, 0);
-        if (c)
-            goto finish;
-    }
-    call.leave(a3, element<&GameData::audioDec>(call.reg(s0) + 0x38));
-    goto haveCount;
 preset:
     call.leave(v0, element<&GameData::audioDec>(call.reg(s0) + 0x48));
     call.leave(v1, element<&GameData::audioDec>(call.reg(s0) + 0x54));
@@ -618,26 +621,27 @@ readDivided:
     if (wide(v0Value5) != 0)
         call.leave64(t1, wide(v1Value4));
     call.leave(t3, v1Value4 - call.reg(t1));
-    if (wide(a0Value5) != 0)
-        goto sent;
+    if (wide(a0Value5) == 0)
     {
-        const uint32_t v0Value6 = call.reg(t1) + call.reg(t3);
-        v0Value7 = static_cast<int64_t>(wide(v0Value6)) < 1024;
-        call.leave(v0, v0Value7);
+        {
+            const uint32_t v0Value6 = call.reg(t1) + call.reg(t3);
+            v0Value7 = static_cast<int64_t>(wide(v0Value6)) < 1024;
+            call.leave(v0, v0Value7);
+        }
+        if (wide(v0Value7) != 0)
+        {
+            call.leave(a0, as<AudioDec>(call.reg(s0))->iopLastPos);
+            goto account;
+        }
+        call.leave(a2, as<AudioDecSendToIOPFrame>(call.sp())->iopArea1);
+        call.move(a1, t4);
+        call.leave(a0, as<AudioDecSendToIOPFrame>(call.sp())->iopArea0);
+        call.move(a3, t5);
+        if (call.callGuest(8, kSendToIOP2area, kAfterSendToIOP2area)) return;
+    afterSendToIOP2area:
+        call.leave(a3, element<&GameData::audioDec>(call.reg(s0) + 0x38));
+        call.move(s1, v0);
     }
-    if (wide(v0Value7) != 0)
-    {
-        call.leave(a0, as<AudioDec>(call.reg(s0))->iopLastPos);
-        goto account;
-    }
-    call.leave(a2, as<AudioDecSendToIOPFrame>(call.sp())->iopArea1);
-    call.move(a1, t4);
-    call.leave(a0, as<AudioDecSendToIOPFrame>(call.sp())->iopArea0);
-    call.move(a3, t5);
-    if (call.callGuest(8, kSendToIOP2area, kAfterSendToIOP2area)) return;
-afterSendToIOP2area:
-    call.leave(a3, element<&GameData::audioDec>(call.reg(s0) + 0x38));
-    call.move(s1, v0);
 sent:
     call.leave(a0, element<&GameData::audioDec>(call.reg(s0) + 0x4c));
 account:
@@ -853,96 +857,103 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
         call.leave(s7, s7Value);
         call.leave64(fp, a2Value);
     }
-    if (wide(v0Value) == 0)
-        goto sized;
+    if (wide(v0Value) != 0)
     {
-        v1Value2 = call.reg(s7) - call.reg(v1);
-        v0Value2 = static_cast<int64_t>(wide(v1Value2)) < static_cast<int64_t>(call.reg64(s1));
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value2);
+        {
+            v1Value2 = call.reg(s7) - call.reg(v1);
+            v0Value2 = static_cast<int64_t>(wide(v1Value2)) < static_cast<int64_t>(call.reg64(s1));
+            call.leave(v0, v0Value2);
+            call.leave(v1, v1Value2);
+        }
+        if (wide(v0Value2) != 0)
+        {
+            call.leave(s1, call.reg(s1) - v1Value2);
+        }
+        else
+        {
+            {
+                const uint32_t v0Value3 = call.reg(v1) - call.reg(s1);
+                const uint32_t s0Value = call.reg(s0) - v0Value3;
+                call.leave(v0, v0Value3);
+                call.leave(s0, s0Value);
+                call.leave(s1, 0);
+                call.leave(s7, s0Value);
+            }
+            goto sized;
+        }
+    fitsInS1:
+        call.leave(s7, call.reg(s0) + call.reg(s1));
     }
-    if (wide(v0Value2) != 0)
-    {
-        call.leave(s1, call.reg(s1) - v1Value2);
-        goto fitsInS1;
-    }
-    {
-        const uint32_t v0Value3 = call.reg(v1) - call.reg(s1);
-        const uint32_t s0Value = call.reg(s0) - v0Value3;
-        call.leave(v0, v0Value3);
-        call.leave(s0, s0Value);
-        call.leave(s1, 0);
-        call.leave(s7, s0Value);
-    }
-    goto sized;
-fitsInS1:
-    call.leave(s7, call.reg(s0) + call.reg(s1));
 sized:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s3)));
     call.leave(s2, call.reg(s3) - call.reg(s0));
-    if (call.reg64(v0) != 0)
-        goto s0FitsD0;
-    call.move(a0, s5);
-    call.move(a1, s4);
-    call.move(a2, s3);
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP1)) return;
-afterSendToIOP1:
-    call.leave(a1, call.reg(s4) + call.reg(s3));
-    call.move(a0, fp);
-    call.leave(a2, call.reg(s0) - call.reg(s3));
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP2)) return;
-afterSendToIOP2:
+    if (call.reg64(v0) == 0)
     {
-        const uint32_t a0Value2 = call.reg(fp) + call.reg(s0);
-        const uint64_t s6Value = call.reg64(s6);
-        const uint32_t a0Value3 = a0Value2 - call.reg(s3);
-        const uint64_t s1Value = call.reg64(s1);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, s6Value);
-        call.leave64(a2, s1Value);
+        call.move(a0, s5);
+        call.move(a1, s4);
+        call.move(a2, s3);
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP1)) return;
+    afterSendToIOP1:
+        call.leave(a1, call.reg(s4) + call.reg(s3));
+        call.move(a0, fp);
+        call.leave(a2, call.reg(s0) - call.reg(s3));
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP2)) return;
+    afterSendToIOP2:
+        {
+            const uint32_t a0Value2 = call.reg(fp) + call.reg(s0);
+            const uint64_t s6Value = call.reg64(s6);
+            const uint32_t a0Value3 = a0Value2 - call.reg(s3);
+            const uint64_t s1Value = call.reg64(s1);
+            call.leave(a0, a0Value3);
+            call.leave64(a1, s6Value);
+            call.leave64(a2, s1Value);
+        }
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP3)) return;
+    afterSendToIOP3:
+        call.move(v0, s7);
     }
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP3)) return;
-afterSendToIOP3:
-    call.move(v0, s7);
-    goto finish;
-s0FitsD0:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
-    call.move(a1, s4);
-    if (call.reg64(v0) != 0)
-        goto allInD0;
-    call.move(a0, s5);
-    call.move(a2, s0);
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP4)) return;
-afterSendToIOP4:
-    call.leave(a0, call.reg(s5) + call.reg(s0));
-    call.move(a1, s6);
-    call.move(a2, s2);
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP5)) return;
-afterSendToIOP5:
+    else
     {
-        const uint32_t a1Value2 = call.reg(s6) + call.reg(s3);
-        const uint32_t a2Value2 = call.reg(s1) - call.reg(s2);
-        const uint32_t a1Value3 = a1Value2 - call.reg(s0);
-        const uint64_t fpValue = call.reg64(fp);
-        call.leave64(a0, fpValue);
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value2);
+    s0FitsD0:
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
+        call.move(a1, s4);
+        if (call.reg64(v0) == 0)
+        {
+            call.move(a0, s5);
+            call.move(a2, s0);
+            if (call.callGuest(8, kSendToIOP, kAfterSendToIOP4)) return;
+        afterSendToIOP4:
+            call.leave(a0, call.reg(s5) + call.reg(s0));
+            call.move(a1, s6);
+            call.move(a2, s2);
+            if (call.callGuest(8, kSendToIOP, kAfterSendToIOP5)) return;
+        afterSendToIOP5:
+            {
+                const uint32_t a1Value2 = call.reg(s6) + call.reg(s3);
+                const uint32_t a2Value2 = call.reg(s1) - call.reg(s2);
+                const uint32_t a1Value3 = a1Value2 - call.reg(s0);
+                const uint64_t fpValue = call.reg64(fp);
+                call.leave64(a0, fpValue);
+                call.leave(a1, a1Value3);
+                call.leave(a2, a2Value2);
+            }
+            if (call.callGuest(8, kSendToIOP, kAfterSendToIOP6)) return;
+        afterSendToIOP6:
+            call.move(v0, s7);
+            goto finish;
+        }
+    allInD0:
+        call.move(a0, s5);
+        call.move(a2, s0);
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP7)) return;
+    afterSendToIOP7:
+        call.leave(a0, call.reg(s5) + call.reg(s0));
+        call.move(a1, s6);
+        call.move(a2, s1);
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP8)) return;
+    afterSendToIOP8:
+        call.move(v0, s7);
     }
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP6)) return;
-afterSendToIOP6:
-    call.move(v0, s7);
-    goto finish;
-allInD0:
-    call.move(a0, s5);
-    call.move(a2, s0);
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP7)) return;
-afterSendToIOP7:
-    call.leave(a0, call.reg(s5) + call.reg(s0));
-    call.move(a1, s6);
-    call.move(a2, s1);
-    if (call.callGuest(8, kSendToIOP, kAfterSendToIOP8)) return;
-afterSendToIOP8:
-    call.move(v0, s7);
 finish:
     return finish();
 }

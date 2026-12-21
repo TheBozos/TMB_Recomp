@@ -520,19 +520,21 @@ slotSearch:
     if (wide(lastUse) == 0)
     {
         call.leave(t2, call.reg(t8) + 0);
-        goto slotFound;
     }
-slotUsed:
-    call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s2)));
-    call.leave(t9, call.reg(t9) + 8);
-    call.leave(t8, call.reg(t8) + 1);
-    if (call.reg64(v1) != 0)
+    else
     {
-        call.leave(t2, call.reg(t8) - 0x1);
-        call.leave(a3, call.reg(s2) + 0);
+    slotUsed:
+        call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s2)));
+        call.leave(t9, call.reg(t9) + 8);
+        call.leave(t8, call.reg(t8) + 1);
+        if (call.reg64(v1) != 0)
+        {
+            call.leave(t2, call.reg(t8) - 0x1);
+            call.leave(a3, call.reg(s2) + 0);
+        }
+    slotNext:
+        if (static_cast<int64_t>(call.reg64(s3)) > 0) { if (call.checkpoint(32, kSlotSearch)) { return; } goto slotSearch; }
     }
-slotNext:
-    if (static_cast<int64_t>(call.reg64(s3)) > 0) { if (call.checkpoint(32, kSlotSearch)) { return; } goto slotSearch; }
 slotFound:
     // type: s0 HierScratchpad
     {

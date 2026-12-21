@@ -528,24 +528,25 @@ afterSkeletonTraverse:
     as<HierScratchpad>(call.reg(s0))->savedGp = call.reg64(gp);
     call.leave64(v0, call.reg64(fp) & 0xc000ull);
     call.leave(gp, call.reg(s0) + 0x300);
-    if (call.reg64(v0) == 0)
-        goto objectFlags;
-    call.leave(t1, as<HierScratchpad>(call.reg(s0))->alpCount);
-    if (static_cast<int64_t>(call.reg64(fp)) >= 0)
+    if (call.reg64(v0) != 0)
     {
-        bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
-        if (!bozo::fcond(ctx))
-            goto objectFlags;
-    }
-alphaList:
-    // type: s0 HierScratchpad
-    call.leave(sp, as<HierScratchpad>(call.reg(s0))->alphaPkt[0].cursor);
-    {
-        const uint32_t t1Value = call.reg(t1) << 4;
-        const uint32_t gpValue = call.reg(s0) + 0x290;
-        const uint32_t hierAlpList2 = t1Value + sym::hierAlpList.address;
-        as<HierAlpList>(hierAlpList2)->packetSlots = call.sp();
-        call.leave(gp, gpValue);
+        call.leave(t1, as<HierScratchpad>(call.reg(s0))->alpCount);
+        if (static_cast<int64_t>(call.reg64(fp)) >= 0)
+        {
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
+            if (!bozo::fcond(ctx))
+                goto objectFlags;
+        }
+    alphaList:
+        // type: s0 HierScratchpad
+        call.leave(sp, as<HierScratchpad>(call.reg(s0))->alphaPkt[0].cursor);
+        {
+            const uint32_t t1Value = call.reg(t1) << 4;
+            const uint32_t gpValue = call.reg(s0) + 0x290;
+            const uint32_t hierAlpList2 = t1Value + sym::hierAlpList.address;
+            as<HierAlpList>(hierAlpList2)->packetSlots = call.sp();
+            call.leave(gp, gpValue);
+        }
     }
 objectFlags:
     // type: s0 HierScratchpad
@@ -593,15 +594,17 @@ objectDraw:
     if (t8Value != 0)
     {
         call.leave(s6, 2);
-        goto objectBounds;
     }
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54ec))
-        call.leave64(v1, ctx->vi[2] & 0xFFFFu);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54f0))
-        call.leave64(v0, ctx->vi[5] & 0xFFFFu);
-    call.leave(s6, call.reg(v0) + 1);
-    if (call.reg64(v1) != 0)
-        goto objectDone;
+    else
+    {
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54ec))
+            call.leave64(v1, ctx->vi[2] & 0xFFFFu);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54f0))
+            call.leave64(v0, ctx->vi[5] & 0xFFFFu);
+        call.leave(s6, call.reg(v0) + 1);
+        if (call.reg64(v1) != 0)
+            goto objectDone;
+    }
 objectBounds:
     // type: t3 HierExtraBlock
     // type: s0 HierScratchpad
@@ -636,17 +639,18 @@ objectQueue:
 linkAlpha:
     // type: s0 HierScratchpad
     call.leave(t0, call.reg(t0) + 2);
-    if (static_cast<int64_t>(call.reg64(gp)) <= 0)
-        goto addVu1Obj;
-    call.leave(a3, as<HierScratchpad>(call.reg(s0))->texActivateArg);
-    if (call.callGuest(8, kTexmActivateTextureAsm, kAfterTexmActivateTextureAsm)) return;
-afterTexmActivateTextureAsm:
-    // type: s0 HierScratchpad
-    call.leave(a1, call.reg(a1) + 0x30);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&hierobject::textureIds>(call.reg(t0))))));
-    call.leave(gp, BZ_GP(sym::fb0Packet + 0x4cf));
-    if (call.checkpoint(32, kLinkAlpha)) return;
-    goto linkAlpha;
+    if (static_cast<int64_t>(call.reg64(gp)) > 0)
+    {
+        call.leave(a3, as<HierScratchpad>(call.reg(s0))->texActivateArg);
+        if (call.callGuest(8, kTexmActivateTextureAsm, kAfterTexmActivateTextureAsm)) return;
+    afterTexmActivateTextureAsm:
+        // type: s0 HierScratchpad
+        call.leave(a1, call.reg(a1) + 0x30);
+        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&hierobject::textureIds>(call.reg(t0))))));
+        call.leave(gp, BZ_GP(sym::fb0Packet + 0x4cf));
+        if (call.checkpoint(32, kLinkAlpha)) return;
+        goto linkAlpha;
+    }
 addVu1Obj:
     // type: s0 HierScratchpad
     {
@@ -691,10 +695,12 @@ sameContext:
     if (call.reg64(t0) == call.reg64(t1))
     {
         call.leave(a3, 0 + 0);
-        goto queueObj;
     }
-    call.leave(a3, 1);
-    as<HierScratchpad>(call.reg(s0))->limit0 = call.reg(t1);
+    else
+    {
+        call.leave(a3, 1);
+        as<HierScratchpad>(call.reg(s0))->limit0 = call.reg(t1);
+    }
 queueObj:
     // type: s0 HierScratchpad
     as<HierScratchpad>(call.reg(s0))->queuedObjs = call.reg(t3);
@@ -768,31 +774,34 @@ uploadTextures:
 textureLoop:
     // type: s0 HierScratchpad
     call.leave(a0, call.reg(a0) << 4);
-    if (static_cast<int64_t>(call.reg64(t6)) <= 0)
-        goto texturesQueued;
-    call.leave(t6, call.reg(t6) - 0x1);
-    call.leave(a0, call.reg(a0) + call.reg(a3));
-    tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
+    if (static_cast<int64_t>(call.reg64(t6)) > 0)
     {
-        const uint32_t vramWord = as<TexInfo>(call.reg(a0))->vramWord;
-        const uint32_t t1Value7 = call.reg(t1) + 0x10;
-        const uint32_t t7Value3 = call.reg(t7) + 2;
-        const uint32_t t2Value2 = vramWord >> 25;
-        const uint64_t textureIds2 = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(t7Value3));
-        const uint64_t t2Value3 = wide(t2Value2) & 0x7ull;
-        call.leave64(a0, textureIds2);
-        call.leave(t1, t1Value7);
-        call.leave64(t2, t2Value3);
-        call.leave(t7, t7Value3);
+        call.leave(t6, call.reg(t6) - 0x1);
+        call.leave(a0, call.reg(a0) + call.reg(a3));
+        tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
+        {
+            const uint32_t vramWord = as<TexInfo>(call.reg(a0))->vramWord;
+            const uint32_t t1Value7 = call.reg(t1) + 0x10;
+            const uint32_t t7Value3 = call.reg(t7) + 2;
+            const uint32_t t2Value2 = vramWord >> 25;
+            const uint64_t textureIds2 = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(t7Value3));
+            const uint64_t t2Value3 = wide(t2Value2) & 0x7ull;
+            call.leave64(a0, textureIds2);
+            call.leave(t1, t1Value7);
+            call.leave64(t2, t2Value3);
+            call.leave(t7, t7Value3);
+        }
+        while (true)
+        {
+    mipTagLoop:
+            // type: s0 HierScratchpad
+            if (call.reg64(t2) == 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }
+            tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
+            call.leave(t1, call.reg(t1) + 0x10);
+            call.leave(t2, call.reg(t2) - 0x1);
+            if (call.checkpoint(32, kMipTagLoop)) return;
+        }
     }
-mipTagLoop:
-    // type: s0 HierScratchpad
-    if (call.reg64(t2) == 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }
-    tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
-    call.leave(t1, call.reg(t1) + 0x10);
-    call.leave(t2, call.reg(t2) - 0x1);
-    if (call.checkpoint(32, kMipTagLoop)) return;
-    goto mipTagLoop;
 texturesQueued:
     // type: s0 HierScratchpad
     // type: a2 Vu1DmaPkt
@@ -998,47 +1007,48 @@ lodLoop:
     // type: s0 HierScratchpad
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     call.leave(s5, call.reg(t5) + 0);
-    if (!bozo::fcond(ctx))
-        goto lodNext;
-    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[21]));
-    call.leave(s4, call.reg(t4) + 0);
-    call.leave(t3, call.reg(t2) + 1);
-    if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    call.leave(v0, static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(call.reg64(t1)));
-    if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-    f[9] = bozo::fsub(ctx, f[0], f[1]);
-    call.leave(a3, call.reg(t6) + 0x18);
-    f[10] = bozo::fsub(ctx, f[2], f[1]);
-    call.leave(t7, call.reg(t6) + 0x18);
-    f[10] = bozo::fdiv(ctx, f[9], f[10]);
-    call.leave(a2, 1);
-    f[20] = bozo::fsub(ctx, f[5], f[10]);
-    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[4]));
-    if (call.reg64(v0) == 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-    call.leave(s1, call.reg(s1) + 0x30);
-    // type: s1 HierStack
-    call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(s3));
-    if (!bozo::fcond(ctx))
+    if (bozo::fcond(ctx))
     {
-        f[20] = bozo::fsub(ctx, f[5], f[20]);
-        call.leave(s5, as<hierlod>(call.reg(t7) - 0x38)->range1Child);
-        call.leave(a3, call.reg(t6) + 8);
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[21]));
+        call.leave(s4, call.reg(t4) + 0);
+        call.leave(t3, call.reg(t2) + 1);
+        if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        call.leave(v0, static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(call.reg64(t1)));
+        if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+        f[9] = bozo::fsub(ctx, f[0], f[1]);
+        call.leave(a3, call.reg(t6) + 0x18);
+        f[10] = bozo::fsub(ctx, f[2], f[1]);
+        call.leave(t7, call.reg(t6) + 0x18);
+        f[10] = bozo::fdiv(ctx, f[9], f[10]);
+        call.leave(a2, 1);
+        f[20] = bozo::fsub(ctx, f[5], f[10]);
+        bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[4]));
+        if (call.reg64(v0) == 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+        call.leave(s1, call.reg(s1) + 0x30);
+        // type: s1 HierStack
+        call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(s3));
+        if (!bozo::fcond(ctx))
+        {
+            f[20] = bozo::fsub(ctx, f[5], f[20]);
+            call.leave(s5, as<hierlod>(call.reg(t7) - 0x38)->range1Child);
+            call.leave(a3, call.reg(t6) + 8);
+        }
+    lodPush:
+        // type: s1 HierStack
+        // type: s0 HierScratchpad
+        f[20] = bozo::fadd(ctx, f[20], f[20]);
+        as<HierStack>(call.reg(s1))->eo = call.reg(s4);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d58d0))
+            tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
+        as<HierStack>(call.reg(s1))->fade = f[5];
+        call.leave(s2, call.reg(s2) + 1);
+        as<HierStack>(call.reg(s1))->count = call.reg(a2);
+        as<HierStack>(call.reg(s1))->context = call.reg(s7);
+        as<HierStack>(call.reg(s1))->children = call.reg(a3);
+        if (call.checkpoint(32, kNextNode)) return;
+        goto nextNode;
     }
-lodPush:
-    // type: s1 HierStack
-    // type: s0 HierScratchpad
-    f[20] = bozo::fadd(ctx, f[20], f[20]);
-    as<HierStack>(call.reg(s1))->eo = call.reg(s4);
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d58d0))
-        tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
-    as<HierStack>(call.reg(s1))->fade = f[5];
-    call.leave(s2, call.reg(s2) + 1);
-    as<HierStack>(call.reg(s1))->count = call.reg(a2);
-    as<HierStack>(call.reg(s1))->context = call.reg(s7);
-    as<HierStack>(call.reg(s1))->children = call.reg(a3);
-    if (call.checkpoint(32, kNextNode)) return;
-    goto nextNode;
 lodNext:
     // type: s0 HierScratchpad
     {
@@ -1146,43 +1156,44 @@ popStack:
     // type: s1 HierStack
     // type: s0 HierScratchpad
     call.leave64(t2, call.read<uint64_t>(call.reg(s1) + 0x18));
-    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
-        goto popDone;
-    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5a08))
-        tmb::decomp::lifted::ld128(call, call.reg(s1), &vf[4]);
+    if (static_cast<int64_t>(call.reg64(s2)) > 0)
     {
-        const uint64_t s3Value4 = call.read<uint64_t>(call.reg(s1) + 0x10);
-        const uint64_t t3Value3 = call.reg64(t2) >> 32;
-        const uint32_t hierHeadRef = as<HierStack>(call.reg(s1))->children;
-        const uint64_t t0Value7 = s3Value4 >> 32;
-        // type: hierHeadRef HierHeadRef
-        const uint32_t head2 = as<HierHeadRef>(hierHeadRef)->head;
-        t0Value8 = static_cast<uint32_t>(t0Value7) - 0x1;
-        const uint32_t context = as<HierStack>(call.reg(s1))->context;
-        const uint32_t t4Value4 = hierHeadRef + 4;
-        f[20] = static_cast<uint32_t>(t3Value3);
-        call.leave(t0, t0Value8);
-        call.leave64(t3, t3Value3);
-        call.leave(t4, t4Value4);
-        call.leave64(s3, s3Value4);
-        call.leave(s5, head2);
-        call.leave(s7, context);
-    }
-    if (static_cast<int64_t>(wide(t0Value8)) > 0)
-    {
-        as<HierStack>(call.reg(s1))->children = call.reg(t4);
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5a08))
+            tmb::decomp::lifted::ld128(call, call.reg(s1), &vf[4]);
+        {
+            const uint64_t s3Value4 = call.read<uint64_t>(call.reg(s1) + 0x10);
+            const uint64_t t3Value3 = call.reg64(t2) >> 32;
+            const uint32_t hierHeadRef = as<HierStack>(call.reg(s1))->children;
+            const uint64_t t0Value7 = s3Value4 >> 32;
+            // type: hierHeadRef HierHeadRef
+            const uint32_t head2 = as<HierHeadRef>(hierHeadRef)->head;
+            t0Value8 = static_cast<uint32_t>(t0Value7) - 0x1;
+            const uint32_t context = as<HierStack>(call.reg(s1))->context;
+            const uint32_t t4Value4 = hierHeadRef + 4;
+            f[20] = static_cast<uint32_t>(t3Value3);
+            call.leave(t0, t0Value8);
+            call.leave64(t3, t3Value3);
+            call.leave(t4, t4Value4);
+            call.leave64(s3, s3Value4);
+            call.leave(s5, head2);
+            call.leave(s7, context);
+        }
+        if (static_cast<int64_t>(wide(t0Value8)) > 0)
+        {
+            as<HierStack>(call.reg(s1))->children = call.reg(t4);
+            call.leave(s4, 0 + call.reg(t2));
+            as<HierStack>(call.reg(s1))->count = call.reg(t0);
+            if (call.checkpoint(32, kNextNode)) return;
+            goto nextNode;
+        }
+    popNext:
+        // type: s0 HierScratchpad
+        call.leave(s2, call.reg(s2) - 0x1);
         call.leave(s4, 0 + call.reg(t2));
-        as<HierStack>(call.reg(s1))->count = call.reg(t0);
+        call.leave(s1, call.reg(s1) - 0x30);
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
     }
-popNext:
-    // type: s0 HierScratchpad
-    call.leave(s2, call.reg(s2) - 0x1);
-    call.leave(s4, 0 + call.reg(t2));
-    call.leave(s1, call.reg(s1) - 0x30);
-    if (call.checkpoint(32, kNextNode)) return;
-    goto nextNode;
 popDone:
     // type: s0 HierScratchpad
     call.leave(s2, call.reg(s2) - 0x1);

@@ -201,30 +201,32 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
         as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->zbufPage = 0;
         as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1 = 0x173u;
         as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage0 = 0x173u;
-        goto firstBuffer;
     }
-sized:
+    else
     {
-        const uint32_t a2Value2 = call.reg(a2) << 16;
-        // type: s1 ViewportDef
-        const uint64_t bufferWidth = static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth));
-        const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 16);
-        const uint64_t s0Value = call.reg64(s0);
-        const uint64_t s4Value2 = call.reg64(s4);
-        const uint32_t t0Value2 = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage0);
-        const uint32_t t1Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage1);
-        const uint32_t t2Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, zbufPage);
-        call.leave64(a0, s0Value);
-        call.leave64(a1, bufferWidth);
-        call.leave(a2, a2Value3);
-        call.leave64(a3, s4Value2);
-        call.leave(t0, t0Value2);
-        call.leave(t1, t1Value);
-        call.leave(t2, t2Value);
+    sized:
+        {
+            const uint32_t a2Value2 = call.reg(a2) << 16;
+            // type: s1 ViewportDef
+            const uint64_t bufferWidth = static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth));
+            const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 16);
+            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t s4Value2 = call.reg64(s4);
+            const uint32_t t0Value2 = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage0);
+            const uint32_t t1Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage1);
+            const uint32_t t2Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, zbufPage);
+            call.leave64(a0, s0Value);
+            call.leave64(a1, bufferWidth);
+            call.leave(a2, a2Value3);
+            call.leave64(a3, s4Value2);
+            call.leave(t0, t0Value2);
+            call.leave(t1, t1Value);
+            call.leave(t2, t2Value);
+        }
+        if (call.callGuest(8, kCalcFrameBufferPositions, kAfterCalcFrameBufferPositions)) return;
+    afterCalcFrameBufferPositions:
+        call.leave(a2, as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf);
     }
-    if (call.callGuest(8, kCalcFrameBufferPositions, kAfterCalcFrameBufferPositions)) return;
-afterCalcFrameBufferPositions:
-    call.leave(a2, as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf);
 firstBuffer:
     {
         const uint32_t a3Value2 = call.reg(a2) << 16;
@@ -829,59 +831,60 @@ afterViewGetDef:
     call.leave(s2, static_cast<int64_t>(call.reg64(s2)) < 3);
     if (s1Value != 0)
         call.leave64(s0, wide(v1Value11));
-    if (call.reg64(s2) != 0)
-        goto manyViews;
-    call.leave(v0, 1);
-    if (call.reg64(s5) == 0)
+    if (call.reg64(s2) == 0)
     {
-        // type: s3 ViewportDef
+        call.leave(v0, 1);
+        if (call.reg64(s5) == 0)
         {
-            const uint32_t width = as<ViewportDef>(viewportDef)->width;
-            const uint32_t centerXLow = as<ViewportDef>(viewportDef)->centerXLow;
-            const uint32_t v0Value = width >> 1;
-            const uint32_t highHalf = as<ViewDefRec>(viewportDef + 0x4)->highHalf;
-            const uint32_t v1Value = centerXLow - v0Value;
-            const uint32_t v1Value2 = v1Value << 4;
-            const uint32_t a0Value2 = highHalf >> 1;
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value2);
-            call.leave(a0, a0Value2);
+            // type: s3 ViewportDef
+            {
+                const uint32_t width = as<ViewportDef>(viewportDef)->width;
+                const uint32_t centerXLow = as<ViewportDef>(viewportDef)->centerXLow;
+                const uint32_t v0Value = width >> 1;
+                const uint32_t highHalf = as<ViewDefRec>(viewportDef + 0x4)->highHalf;
+                const uint32_t v1Value = centerXLow - v0Value;
+                const uint32_t v1Value2 = v1Value << 4;
+                const uint32_t a0Value2 = highHalf >> 1;
+                call.leave(v0, v0Value);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value2);
+            }
+            goto storeXY;
         }
-        goto storeXY;
+    view1Or2:
+        {
+            const bool c = call.reg64(s5) == call.reg64(v0);
+            call.leave(v0, 2);
+            if (c)
+                goto centreX;
+        }
+        if (call.reg64(s5) != call.reg64(v0))
+        {
+            // type: s3 ViewportDef
+            call.leave(v0, as<ViewportDef>(viewportDef)->bufferWidth);
+            goto centreXY;
+        }
+        {
+            const uint32_t width2 = as<ViewportDef>(viewportDef)->width;
+            const uint32_t centerXLow2 = as<ViewportDef>(viewportDef)->centerXLow;
+            const uint32_t v1Value3 = width2 >> 1;
+            const uint32_t highHalf2 = as<ViewDefRec>(viewportDef + 0x8)->highHalf;
+            const uint32_t a0Value3 = centerXLow2 - v1Value3;
+            const uint32_t lowHalf = a0Value3 << 4;
+            const uint32_t v0Value2 = highHalf2 >> 1;
+            as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = lowHalf;
+            const uint32_t a1Value2 = 0x800u - v0Value2;
+            const uint32_t half43 = a1Value2 << 4;
+            as<ViewDb>(call.reg(s4) + 0x20)->lowHalf = lowHalf;
+            as<ViewDb>(call.reg(s0) + 0x20)->half4 = half43;
+            as<ViewDb>(call.reg(s4) + 0x20)->half4 = half43;
+            call.leave(v0, v0Value2);
+            call.leave(v1, v1Value3);
+            call.leave(a0, lowHalf);
+            call.leave(a1, half43);
+        }
+        goto halfLine;
     }
-view1Or2:
-    {
-        const bool c = call.reg64(s5) == call.reg64(v0);
-        call.leave(v0, 2);
-        if (c)
-            goto centreX;
-    }
-    if (call.reg64(s5) != call.reg64(v0))
-    {
-        // type: s3 ViewportDef
-        call.leave(v0, as<ViewportDef>(viewportDef)->bufferWidth);
-        goto centreXY;
-    }
-    {
-        const uint32_t width2 = as<ViewportDef>(viewportDef)->width;
-        const uint32_t centerXLow2 = as<ViewportDef>(viewportDef)->centerXLow;
-        const uint32_t v1Value3 = width2 >> 1;
-        const uint32_t highHalf2 = as<ViewDefRec>(viewportDef + 0x8)->highHalf;
-        const uint32_t a0Value3 = centerXLow2 - v1Value3;
-        const uint32_t lowHalf = a0Value3 << 4;
-        const uint32_t v0Value2 = highHalf2 >> 1;
-        as<ViewDb>(call.reg(s0) + 0x20)->lowHalf = lowHalf;
-        const uint32_t a1Value2 = 0x800u - v0Value2;
-        const uint32_t half43 = a1Value2 << 4;
-        as<ViewDb>(call.reg(s4) + 0x20)->lowHalf = lowHalf;
-        as<ViewDb>(call.reg(s0) + 0x20)->half4 = half43;
-        as<ViewDb>(call.reg(s4) + 0x20)->half4 = half43;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value3);
-        call.leave(a0, lowHalf);
-        call.leave(a1, half43);
-    }
-    goto halfLine;
 manyViews:
     if (call.reg64(s5) == 0)
     {
@@ -959,22 +962,23 @@ centreXY:
     }
 halfLine:
     call.leave64(ra, as<IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame>(call.sp())->savedRa);
-    if (call.reg64(s6) == 0)
-        goto finish;
-     if (call.callGuest(8, kTimerGetUpdateRate, kAfterTimerGetUpdateRate)) return;
-afterTimerGetUpdateRate:
-    call.leave(v1, 0x3c);
-    call.leave64(ra, as<IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0x3cull)
+    if (call.reg64(s6) != 0)
     {
-        const uint32_t half4 = as<ViewDb>(call.reg(s4) + 0x20)->half4;
-        const uint32_t half44 = half4 + 8;
-        as<ViewDb>(call.reg(s4) + 0x20)->half4 = half44;
-        const uint32_t half42 = as<ViewDb>(call.reg(s0) + 0x20)->half4;
-        const uint32_t half47 = half42 + 8;
-        as<ViewDb>(call.reg(s0) + 0x20)->half4 = half47;
-        call.leave(v0, half44);
-        call.leave(v1, half47);
+         if (call.callGuest(8, kTimerGetUpdateRate, kAfterTimerGetUpdateRate)) return;
+    afterTimerGetUpdateRate:
+        call.leave(v1, 0x3c);
+        call.leave64(ra, as<IncognitoEntertainmentGSIeGsSetHalfOffsetDcFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) == 0x3cull)
+        {
+            const uint32_t half4 = as<ViewDb>(call.reg(s4) + 0x20)->half4;
+            const uint32_t half44 = half4 + 8;
+            as<ViewDb>(call.reg(s4) + 0x20)->half4 = half44;
+            const uint32_t half42 = as<ViewDb>(call.reg(s0) + 0x20)->half4;
+            const uint32_t half47 = half42 + 8;
+            as<ViewDb>(call.reg(s0) + 0x20)->half4 = half47;
+            call.leave(v0, half44);
+            call.leave(v1, half47);
+        }
     }
 finish:
     call.close64(0x80, {{s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});

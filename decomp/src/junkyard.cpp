@@ -586,8 +586,8 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         f[1] = call.reg(v0);
         f[1] = bozo::ps2f::fromInt(f[1]);
         call.leave(a2, 0x240000);
-        goto interpolate;
     }
+    else
     {
         const uint32_t v1Value = call.reg(v0) >> 1;
         const uint64_t v0Value2 = call.reg64(a0) & 0x1ull;
@@ -599,7 +599,6 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         call.leave(v1, v1Value2);
         call.leave(a2, 0x240000);
     }
-interpolate:
     call.leave(v0, call.reg64(v1) < 0x27ull);
     call.leave(a0, 0x26);
     if (call.reg64(v0) == 0)
@@ -758,35 +757,36 @@ afterParticleRainSetPrecipitation:
         call.leave(a1, numSkyObjects);
         call.leave(a2, sym::skyObjects.address);
     }
-    if (wide(numSkyObjects) == 0)
-        goto noSkyObjects;
-    call.leave(a3, 0x240000);
-skyObject:
+    if (wide(numSkyObjects) != 0)
     {
-        const uint32_t skyObjects = element<&GameData::skyObjects>(call.reg(a2));
-        a1Value4 = call.reg(a1) - 0x1;
-        const uint32_t a2Value5 = call.reg(a2) + 4;
-        const uint64_t word = as<hierobject>(skyObjects)->word;
-        const uint64_t v0Value7 = word << 25;
-        const uint64_t v0Value8 = static_cast<uint64_t>(static_cast<int64_t>(v0Value7) >> 32);
-        const uint64_t v0Value9 = v0Value8 & 0x7ffull;
-        const uint32_t v0Value10 = static_cast<uint32_t>(v0Value9) << 2;
-        const uint32_t v1Value5 = call.sp() + v0Value10;
-        f[0] = call.read<uint32_t>(v1Value5);
-        as<hierobject>(skyObjects)->shade = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        call.leave(v0, v0Value10);
-        call.leave(v1, v1Value5);
-        call.leave(a0, skyObjects);
-        call.leave(a1, a1Value4);
-        call.leave(a2, a2Value5);
+        call.leave(a3, 0x240000);
+        while (true)
+        {
+    skyObject:
+            {
+                const uint32_t skyObjects = element<&GameData::skyObjects>(call.reg(a2));
+                a1Value4 = call.reg(a1) - 0x1;
+                const uint32_t a2Value5 = call.reg(a2) + 4;
+                const uint64_t word = as<hierobject>(skyObjects)->word;
+                const uint64_t v0Value7 = word << 25;
+                const uint64_t v0Value8 = static_cast<uint64_t>(static_cast<int64_t>(v0Value7) >> 32);
+                const uint64_t v0Value9 = v0Value8 & 0x7ffull;
+                const uint32_t v0Value10 = static_cast<uint32_t>(v0Value9) << 2;
+                const uint32_t v1Value5 = call.sp() + v0Value10;
+                f[0] = call.read<uint32_t>(v1Value5);
+                as<hierobject>(skyObjects)->shade = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+                call.leave(v0, v0Value10);
+                call.leave(v1, v1Value5);
+                call.leave(a0, skyObjects);
+                call.leave(a1, a1Value4);
+                call.leave(a2, a2Value5);
+            }
+            if (wide(a1Value4) == 0)
+                break;
+            if (call.checkpoint(32, kSkyObject)) return;
+        }
+         goto rainSound;
     }
-    if (wide(a1Value4) != 0)
-    {
-        if (call.checkpoint(32, kSkyObject)) return;
-        goto skyObject;
-    }
-     goto rainSound;
-noSkyObjects:
     call.leave(a3, 0x240000);
 rainSound:
     f[0] = bozo::ps2f::toInt(f[22]);
@@ -1150,12 +1150,12 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         call.leave(v0, v0Value);
         call.leave(v1, 0x177);
     }
-    if (wide(v0Value) != 0x177ull)
-        goto checkFrame;
-     if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
-afterPlayPizzaManHatSound:
-    call.leave(a1, sdata->game);
-checkFrame:
+    if (wide(v0Value) == 0x177ull)
+    {
+         if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
+    afterPlayPizzaManHatSound:
+        call.leave(a1, sdata->game);
+    }
     {
         const uint32_t v0Value2 = call.reg(a1) + call.reg(s2);
         // type: v0Value2 TheGame 0x1a8000
@@ -1165,142 +1165,143 @@ checkFrame:
         call.leave(v1, v1Value);
         call.leave(a0, pizzaHatFrame2);
     }
-    if (wide(v1Value) == 0)
-        goto checkBlow;
-    call.leave(a0, 0);
-    call.leave(a1, 0xf);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
-afterMathfRand1:
-    if (call.reg64(v0) != 0)
+    if (wide(v1Value) != 0)
     {
         call.leave(a0, 0);
-        goto boxExplosion;
-    }
-    call.leave(a0, 0xffffffc4);
-    call.leave(a1, 0x3c);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand2)) return;
-afterMathfRand2:
-    {
-        f[1] = call.reg(v0);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = call.read<uint32_t>(0x240000u - 0x3270);
-        // pos_810;
-        // pos_810;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
-        call.leave(a0, 0xffffffc4u);
-        call.leave(a1, 0x3c);
-        call.leave(s0, sym::pos_810.address);
-    }
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
-afterMathfRand3:
-    f[1] = call.reg(v0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = element<&GameData::pos_810>(call.reg(s0) + 0x4);
-    call.leave(a0, 0xffffff9c);
-    call.leave(a1, 0x64);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand4)) return;
-afterMathfRand4:
-    {
-        f[1] = call.reg(v0);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = element<&GameData::pos_810>(call.reg(s0) + 0x8);
-        f[12] = 0x40a00000u;
-        f[13] = 0x41400000u;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[0];
-        call.leave(at, 0x41400000);
-    }
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
-afterMathfRandf1:
-    f[13] = 0;
-    f[12] = f[0];
-    call.move(a0, sp);
-    call.leave(a1, 0x17);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
-afterParticleCreateFx1:
-    {
-        const uint32_t game2 = sdata->game;
-        const uint64_t a0Value2 = 0x1b0000ull | 0x37b0ull;
-        const uint64_t a1Value = call.reg64(sp);
-        const uint32_t a0Value3 = game2 + static_cast<uint32_t>(a0Value2);
-        call.leave(v1, game2);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, a1Value);
-    }
-    if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion1)) return;
-afterPlayPizzaManExplosion1:
-    call.leave(a0, 0);
-boxExplosion:
-    call.leave(a1, 0xf);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand5)) return;
-afterMathfRand5:
-    call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != 0)
-        goto done;
-    call.leave(a0, 0xffffffce);
-    call.leave(a1, 0x32);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand6)) return;
-afterMathfRand6:
-    {
-        f[1] = call.reg(v0);
-        f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = call.read<uint32_t>(0x240000u - 0x3260);
-        // pizzaBoxPos_811;
-        // pizzaBoxPos_811;
-        f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
-        call.leave(a0, 0xffffffceu);
+        call.leave(a1, 0xf);
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
+    afterMathfRand1:
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a0, 0);
+        }
+        else
+        {
+            call.leave(a0, 0xffffffc4);
+            call.leave(a1, 0x3c);
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand2)) return;
+        afterMathfRand2:
+            {
+                f[1] = call.reg(v0);
+                f[1] = bozo::ps2f::fromInt(f[1]);
+                f[0] = call.read<uint32_t>(0x240000u - 0x3270);
+                // pos_810;
+                // pos_810;
+                f[0] = bozo::fadd(ctx, f[0], f[1]);
+                as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
+                call.leave(a0, 0xffffffc4u);
+                call.leave(a1, 0x3c);
+                call.leave(s0, sym::pos_810.address);
+            }
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
+        afterMathfRand3:
+            f[1] = call.reg(v0);
+            f[1] = bozo::ps2f::fromInt(f[1]);
+            f[0] = element<&GameData::pos_810>(call.reg(s0) + 0x4);
+            call.leave(a0, 0xffffff9c);
+            call.leave(a1, 0x64);
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand4)) return;
+        afterMathfRand4:
+            {
+                f[1] = call.reg(v0);
+                f[1] = bozo::ps2f::fromInt(f[1]);
+                f[0] = element<&GameData::pos_810>(call.reg(s0) + 0x8);
+                f[12] = 0x40a00000u;
+                f[13] = 0x41400000u;
+                f[0] = bozo::fadd(ctx, f[0], f[1]);
+                as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[0];
+                call.leave(at, 0x41400000);
+            }
+            if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
+        afterMathfRandf1:
+            f[13] = 0;
+            f[12] = f[0];
+            call.move(a0, sp);
+            call.leave(a1, 0x17);
+            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
+        afterParticleCreateFx1:
+            {
+                const uint32_t game2 = sdata->game;
+                const uint64_t a0Value2 = 0x1b0000ull | 0x37b0ull;
+                const uint64_t a1Value = call.reg64(sp);
+                const uint32_t a0Value3 = game2 + static_cast<uint32_t>(a0Value2);
+                call.leave(v1, game2);
+                call.leave(a0, a0Value3);
+                call.leave64(a1, a1Value);
+            }
+            if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion1)) return;
+        afterPlayPizzaManExplosion1:
+            call.leave(a0, 0);
+        }
+        call.leave(a1, 0xf);
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand5)) return;
+    afterMathfRand5:
+        call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) != 0)
+            goto done;
+        call.leave(a0, 0xffffffce);
         call.leave(a1, 0x32);
-        call.leave(s0, sym::pizzaBoxPos_811.address);
-    }
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
-afterMathfRand7:
-    f[1] = call.reg(v0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x4);
-    call.leave(a0, 0xffffffce);
-    call.leave(a1, 0x32);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand8)) return;
-afterMathfRand8:
-    {
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand6)) return;
+    afterMathfRand6:
+        {
+            f[1] = call.reg(v0);
+            f[1] = bozo::ps2f::fromInt(f[1]);
+            f[0] = call.read<uint32_t>(0x240000u - 0x3260);
+            // pizzaBoxPos_811;
+            // pizzaBoxPos_811;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointX = f[0];
+            call.leave(a0, 0xffffffceu);
+            call.leave(a1, 0x32);
+            call.leave(s0, sym::pizzaBoxPos_811.address);
+        }
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
+    afterMathfRand7:
         f[1] = call.reg(v0);
         f[1] = bozo::ps2f::fromInt(f[1]);
-        f[0] = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x8);
-        f[12] = 0x40a00000u;
-        f[13] = 0x41400000u;
+        f[0] = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x4);
+        call.leave(a0, 0xffffffce);
+        call.leave(a1, 0x32);
         f[0] = bozo::fadd(ctx, f[0], f[1]);
-        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[0];
-        call.leave(at, 0x41400000);
+        as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointY = f[0];
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand8)) return;
+    afterMathfRand8:
+        {
+            f[1] = call.reg(v0);
+            f[1] = bozo::ps2f::fromInt(f[1]);
+            f[0] = element<&GameData::pizzaBoxPos_811>(call.reg(s0) + 0x8);
+            f[12] = 0x40a00000u;
+            f[13] = 0x41400000u;
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            as<JunkyardPizzaBoyUpdateFrame>(call.sp())->fxPointZ = f[0];
+            call.leave(at, 0x41400000);
+        }
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
+    afterMathfRandf2:
+        f[13] = 0;
+        f[12] = f[0];
+        call.move(a0, sp);
+        call.leave(a1, 0x17);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
+    afterParticleCreateFx2:
+        {
+            const uint32_t game3 = sdata->game;
+            const uint64_t a0Value4 = 0x1b0000ull | 0x37b0ull;
+            const uint64_t a1Value2 = call.reg64(sp);
+            const uint32_t a0Value5 = game3 + static_cast<uint32_t>(a0Value4);
+            call.leave(v1, game3);
+            call.leave(a0, a0Value5);
+            call.leave64(a1, a1Value2);
+        }
+        if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion2)) return;
+    afterPlayPizzaManExplosion2:
+        call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
+        goto done;
     }
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
-afterMathfRandf2:
-    f[13] = 0;
-    f[12] = f[0];
-    call.move(a0, sp);
-    call.leave(a1, 0x17);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
-afterParticleCreateFx2:
-    {
-        const uint32_t game3 = sdata->game;
-        const uint64_t a0Value4 = 0x1b0000ull | 0x37b0ull;
-        const uint64_t a1Value2 = call.reg64(sp);
-        const uint32_t a0Value5 = game3 + static_cast<uint32_t>(a0Value4);
-        call.leave(v1, game3);
-        call.leave(a0, a0Value5);
-        call.leave64(a1, a1Value2);
-    }
-    if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion2)) return;
-afterPlayPizzaManExplosion2:
-    call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
-    goto done;
-checkBlow:
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
         call.leave(v0, 0x186);
@@ -1658,64 +1659,65 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         call.leave(a3, game);
         call.leave(s1, 0);
     }
-    if (static_cast<int64_t>(wide(playerCount)) <= 0)
-        goto aiCars;
-    call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
-    call.leave(s3, 0x1b0000);
-player:
+    if (static_cast<int64_t>(wide(playerCount)) > 0)
     {
-        const uint32_t v1Value2 = call.reg(s1) << 2;
-        const uint32_t v0Value = call.reg(a3) + call.reg(s3);
-        // type: v0Value TheGame 0x1b0000
-        const uint64_t s2Value = call.reg64(s2);
-        const uint32_t v0Value2 = v0Value + v1Value2;
-        const uint64_t a1Value = call.reg64(sp);
-        const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
-        const uint32_t a2Value = playerVehicles + 0x1d0;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value2);
-        call.leave64(a0, s2Value);
-        call.leave64(a1, a1Value);
-        call.leave(a2, a2Value);
-        call.leave(s0, playerVehicles);
-    }
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
-afterMathfSubVector1:
-    f[1] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
-    f[2] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = bozo::fadd(ctx, f[1], f[2]);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
-    call.move(a0, s0);
-    if (bozo::fcond(ctx))
-    {
-        call.leave(a1, 4);
-        if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump1)) return;
-    }
-afterVehicleInitJump1:
-    {
-        const uint32_t game2 = sdata->game;
-        const uint32_t s1Value = call.reg(s1) + 1;
-        const uint32_t v1Value3 = game2 + call.reg(s3);
-        // type: v1Value3 TheGame 0x1b0000
-        const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value3 + 0x3db8);
-        v0Value3 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(playerCount2));
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value3);
-        call.leave(a3, game2);
-        call.leave(s1, s1Value);
+        call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
         call.leave(s3, 0x1b0000);
+        while (true)
+        {
+    player:
+            {
+                const uint32_t v1Value2 = call.reg(s1) << 2;
+                const uint32_t v0Value = call.reg(a3) + call.reg(s3);
+                // type: v0Value TheGame 0x1b0000
+                const uint64_t s2Value = call.reg64(s2);
+                const uint32_t v0Value2 = v0Value + v1Value2;
+                const uint64_t a1Value = call.reg64(sp);
+                const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
+                const uint32_t a2Value = playerVehicles + 0x1d0;
+                call.leave(v0, v0Value2);
+                call.leave(v1, v1Value2);
+                call.leave64(a0, s2Value);
+                call.leave64(a1, a1Value);
+                call.leave(a2, a2Value);
+                call.leave(s0, playerVehicles);
+            }
+            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
+        afterMathfSubVector1:
+            f[1] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
+            f[2] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
+            f[1] = bozo::fmul(ctx, f[1], f[1]);
+            f[0] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
+            f[2] = bozo::fmul(ctx, f[2], f[2]);
+            f[0] = bozo::fmul(ctx, f[0], f[0]);
+            f[1] = bozo::fadd(ctx, f[1], f[2]);
+            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
+            call.move(a0, s0);
+            if (bozo::fcond(ctx))
+            {
+                call.leave(a1, 4);
+                if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump1)) return;
+            }
+        afterVehicleInitJump1:
+            {
+                const uint32_t game2 = sdata->game;
+                const uint32_t s1Value = call.reg(s1) + 1;
+                const uint32_t v1Value3 = game2 + call.reg(s3);
+                // type: v1Value3 TheGame 0x1b0000
+                const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value3 + 0x3db8);
+                v0Value3 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(playerCount2));
+                call.leave(v0, v0Value3);
+                call.leave(v1, v1Value3);
+                call.leave(a3, game2);
+                call.leave(s1, s1Value);
+                call.leave(s3, 0x1b0000);
+            }
+            if (wide(v0Value3) == 0)
+                break;
+            if (call.checkpoint(32, kPlayer)) return;
+        }
     }
-    if (wide(v0Value3) != 0)
-    {
-        if (call.checkpoint(32, kPlayer)) return;
-        goto player;
-    }
-aiCars:
     {
         const uint32_t v0Value4 = call.reg(a3) + 0x1b0000u;
         // type: v0Value4 TheGame 0x1b0000
@@ -1724,64 +1726,65 @@ aiCars:
         call.leave(v1, activeAiCount);
         call.leave(s1, 0);
     }
-    if (static_cast<int64_t>(wide(activeAiCount)) <= 0)
-        goto done;
-    call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
-    call.leave(s3, 0x1b0000);
-aiCar:
+    if (static_cast<int64_t>(wide(activeAiCount)) > 0)
     {
-        const uint32_t v1Value4 = call.reg(s1) << 2;
-        const uint32_t v0Value5 = call.reg(a3) + call.reg(s3);
-        // type: v0Value5 TheGame 0x1b0000
-        const uint64_t s2Value2 = call.reg64(s2);
-        const uint32_t v0Value6 = v0Value5 + v1Value4;
-        const uint64_t a1Value2 = call.reg64(sp);
-        const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value6 + 0x28c0);
-        const uint32_t a2Value2 = aiVehicles + 0x1d0;
-        call.leave(v0, v0Value6);
-        call.leave(v1, v1Value4);
-        call.leave64(a0, s2Value2);
-        call.leave64(a1, a1Value2);
-        call.leave(a2, a2Value2);
-        call.leave(s0, aiVehicles);
-    }
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
-afterMathfSubVector2:
-    f[1] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
-    f[2] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
-    f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
-    f[2] = bozo::fmul(ctx, f[2], f[2]);
-    f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = bozo::fadd(ctx, f[1], f[2]);
-    f[1] = bozo::fadd(ctx, f[1], f[0]);
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
-    call.move(a0, s0);
-    if (bozo::fcond(ctx))
-    {
-        call.leave(a1, 4);
-        if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump2)) return;
-    }
-afterVehicleInitJump2:
-    {
-        const uint32_t game3 = sdata->game;
-        const uint32_t s1Value2 = call.reg(s1) + 1;
-        const uint32_t v1Value5 = game3 + call.reg(s3);
-        // type: v1Value5 TheGame 0x1b0000
-        const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value5 + 0x3dcc);
-        v0Value7 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(activeAiCount2));
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value5);
-        call.leave(a3, game3);
-        call.leave(s1, s1Value2);
+        call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
         call.leave(s3, 0x1b0000);
+        while (true)
+        {
+    aiCar:
+            {
+                const uint32_t v1Value4 = call.reg(s1) << 2;
+                const uint32_t v0Value5 = call.reg(a3) + call.reg(s3);
+                // type: v0Value5 TheGame 0x1b0000
+                const uint64_t s2Value2 = call.reg64(s2);
+                const uint32_t v0Value6 = v0Value5 + v1Value4;
+                const uint64_t a1Value2 = call.reg64(sp);
+                const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value6 + 0x28c0);
+                const uint32_t a2Value2 = aiVehicles + 0x1d0;
+                call.leave(v0, v0Value6);
+                call.leave(v1, v1Value4);
+                call.leave64(a0, s2Value2);
+                call.leave64(a1, a1Value2);
+                call.leave(a2, a2Value2);
+                call.leave(s0, aiVehicles);
+            }
+            if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+        afterMathfSubVector2:
+            f[1] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffX;
+            f[2] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffY;
+            f[1] = bozo::fmul(ctx, f[1], f[1]);
+            f[0] = as<CheckCarsInPizzaHatFrame>(call.sp())->diffZ;
+            f[2] = bozo::fmul(ctx, f[2], f[2]);
+            f[0] = bozo::fmul(ctx, f[0], f[0]);
+            f[1] = bozo::fadd(ctx, f[1], f[2]);
+            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
+            call.move(a0, s0);
+            if (bozo::fcond(ctx))
+            {
+                call.leave(a1, 4);
+                if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump2)) return;
+            }
+        afterVehicleInitJump2:
+            {
+                const uint32_t game3 = sdata->game;
+                const uint32_t s1Value2 = call.reg(s1) + 1;
+                const uint32_t v1Value5 = game3 + call.reg(s3);
+                // type: v1Value5 TheGame 0x1b0000
+                const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value5 + 0x3dcc);
+                v0Value7 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(activeAiCount2));
+                call.leave(v0, v0Value7);
+                call.leave(v1, v1Value5);
+                call.leave(a3, game3);
+                call.leave(s1, s1Value2);
+                call.leave(s3, 0x1b0000);
+            }
+            if (wide(v0Value7) == 0)
+                break;
+            if (call.checkpoint(32, kAiCar)) return;
+        }
     }
-    if (wide(v0Value7) != 0)
-    {
-        if (call.checkpoint(32, kAiCar)) return;
-        goto aiCar;
-    }
-done:
     call.leave64(ra, as<CheckCarsInPizzaHatFrame>(call.sp())->savedRa);
     call.leave64(s3, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS3);
     call.leave64(s2, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS2);

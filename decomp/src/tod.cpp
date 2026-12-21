@@ -831,14 +831,15 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
         call.leave(v0, (sym::todSky.address + 0x3f0));
         call.leave(s2, 9);
     }
-clearSky:
-    element<&GameData::todSky>(call.reg(v0)) = 0;
-    call.leave(s2, call.reg(s2) - 0x1);
-    call.leave(v0, call.reg(v0) - 0x70);
-    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
+    while (true)
     {
+clearSky:
+        element<&GameData::todSky>(call.reg(v0)) = 0;
+        call.leave(s2, call.reg(s2) - 0x1);
+        call.leave(v0, call.reg(v0) - 0x70);
+        if (static_cast<int64_t>(call.reg64(s2)) < 0)
+            break;
         if (call.checkpoint(32, kClearSky)) return;
-        goto clearSky;
     }
     {
         f[23] = 0x41200000u;
@@ -858,176 +859,177 @@ clearSky:
         call.leave(s2, 0);
         call.leave(s3, (sym::todInfo.address + 0x7c));
     }
+    while (true)
+    {
 nextInfo:
-    call.move(a0, s2);
-    f[12] = f[23];
-    f[13] = f[25];
-    call.leave(s0, call.reg(s2) << 7);
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue1)) return;
-afterTodCalculateValue1:
-    {
-        const uint32_t s4Value = call.reg(s1) + 4;
-        const uint32_t v0Value = call.reg(s0) + s4Value;
-        const uint64_t s2Value = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value) = f[0];
+        call.move(a0, s2);
         f[12] = f[23];
         f[13] = f[25];
-        call.leave(v0, v0Value);
-        call.leave64(a0, s2Value);
-        call.leave(s4, s4Value);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue2)) return;
-afterTodCalculateValue2:
-    {
-        const uint32_t v0Value2 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value2 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value2 + 0x8) = f[0];
-        f[12] = f[23];
-        f[13] = f[25];
-        call.leave(v0, v0Value2);
-        call.leave64(a0, s2Value2);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3)) return;
-afterTodCalculateValue3:
-    {
-        const uint32_t v1Value = call.reg(s1) + call.reg(s0);
-        f[1] = call.read<uint32_t>(0x4fa848); // 3000.0f
-        element<&GameData::todInfo>(v1Value + 0xc) = f[0];
-        element<&GameData::todInfo>(v1Value + 0x10) = f[1];
-        f[0] = 0x437f0000u;
-        const uint64_t s2Value3 = call.reg64(s2);
-        element<&GameData::todInfo>(v1Value + 0x14) = f[29];
-        f[12] = f[20];
-        element<&GameData::todInfo>(v1Value + 0x18) = f[0];
-        f[13] = f[27];
-        element<&GameData::todInfo>(v1Value + 0x1c) = f[29];
-        call.leave(at, 0x437f0000);
-        call.leave(v0, v1Value);
-        call.leave(v1, v1Value);
-        call.leave64(a0, s2Value3);
-        call.leave(a1, v1Value);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue4)) return;
-afterTodCalculateValue4:
-    {
-        const uint32_t v0Value3 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value4 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value3 + 0x20) = f[0];
-        f[12] = f[20];
-        f[13] = f[27];
-        call.leave(v0, v0Value3);
-        call.leave64(a0, s2Value4);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5)) return;
-afterTodCalculateValue5:
-    {
-        const uint32_t v0Value4 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value5 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value4 + 0x24) = f[0];
-        f[12] = f[20];
-        f[13] = f[27];
-        call.leave(v0, v0Value4);
-        call.leave64(a0, s2Value5);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6)) return;
-afterTodCalculateValue6:
-    {
-        const uint32_t v0Value5 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value6 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value5 + 0x28) = f[0];
-        f[12] = f[20];
-        f[13] = f[24];
-        call.leave(v0, v0Value5);
-        call.leave64(a0, s2Value6);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7)) return;
-afterTodCalculateValue7:
-    {
-        const uint32_t v0Value6 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value7 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value6 + 0x2c) = f[0];
-        f[12] = f[20];
-        f[13] = f[24];
-        call.leave(v0, v0Value6);
-        call.leave64(a0, s2Value7);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8)) return;
-afterTodCalculateValue8:
-    {
-        const uint32_t v0Value7 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value8 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value7 + 0x30) = f[0];
-        f[12] = f[20];
-        f[13] = f[24];
-        call.leave(v0, v0Value7);
-        call.leave64(a0, s2Value8);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9)) return;
-afterTodCalculateValue9:
-    {
-        const uint32_t v0Value8 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value9 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value8 + 0x34) = f[0];
-        element<&GameData::todInfo>(v0Value8 + 0x38) = 0;
-        f[12] = f[22];
-        f[13] = f[22];
-        call.leave(v0, v0Value8);
-        call.leave(v1, v0Value8);
-        call.leave64(a0, s2Value9);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10)) return;
-afterTodCalculateValue10:
-    {
-        const uint32_t v0Value9 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value10 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value9 + 0x40) = f[0];
-        f[12] = f[22];
-        f[13] = f[28];
-        call.leave(v0, v0Value9);
-        call.leave64(a0, s2Value10);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11)) return;
-afterTodCalculateValue11:
-    {
-        const uint32_t v0Value10 = call.reg(s1) + call.reg(s0);
-        const uint64_t s2Value11 = call.reg64(s2);
-        element<&GameData::todInfo>(v0Value10 + 0x44) = f[0];
-        f[12] = f[22];
-        f[13] = f[28];
-        const uint32_t s2Value12 = call.reg(s2) + 1;
-        call.leave(v0, v0Value10);
-        call.leave64(a0, s2Value11);
-        call.leave(s2, s2Value12);
-    }
-    if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue12)) return;
-afterTodCalculateValue12:
-    {
-        const uint32_t v0Value11 = call.reg(s1) + call.reg(s0);
-        element<&GameData::todInfo>(v0Value11 + 0x48) = f[0];
-        element<&GameData::todInfo>(v0Value11 + 0x4c) = f[20];
-        element<&GameData::todInfo>(v0Value11 + 0x50) = f[26];
-        element<&GameData::todInfo>(v0Value11 + 0x54) = f[26];
-        element<&GameData::todInfo>(v0Value11 + 0x58) = f[26];
-        element<&GameData::todInfo>(v0Value11 + 0x60) = 0;
-        element<&GameData::todInfo>(v0Value11 + 0x64) = f[21];
-        element<&GameData::todInfo>(v0Value11 + 0x68) = f[21];
-        element<&GameData::todInfo>(v0Value11 + 0x6c) = f[21];
-        element<&GameData::todInfo>(v0Value11 + 0x70) = f[21];
-        element<&GameData::todInfo>(v0Value11 + 0x74) = f[21];
-        v0Value12 = static_cast<int64_t>(call.reg64(s2)) < 12;
-        element<&GameData::todInfo>(v0Value11 + 0x78) = f[21];
-        element<&GameData::todInfo>(call.reg(s3)) = f[21];
-        const uint32_t s3Value = call.reg(s3) + 0x80;
-        call.leave(v0, v0Value12);
-        call.leave(v1, v0Value11);
-        call.leave(a0, v0Value11);
-        call.leave(s0, v0Value11);
-        call.leave(s3, s3Value);
-    }
-    if (wide(v0Value12) != 0)
-    {
+        call.leave(s0, call.reg(s2) << 7);
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue1)) return;
+    afterTodCalculateValue1:
+        {
+            const uint32_t s4Value = call.reg(s1) + 4;
+            const uint32_t v0Value = call.reg(s0) + s4Value;
+            const uint64_t s2Value = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value) = f[0];
+            f[12] = f[23];
+            f[13] = f[25];
+            call.leave(v0, v0Value);
+            call.leave64(a0, s2Value);
+            call.leave(s4, s4Value);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue2)) return;
+    afterTodCalculateValue2:
+        {
+            const uint32_t v0Value2 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value2 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value2 + 0x8) = f[0];
+            f[12] = f[23];
+            f[13] = f[25];
+            call.leave(v0, v0Value2);
+            call.leave64(a0, s2Value2);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3)) return;
+    afterTodCalculateValue3:
+        {
+            const uint32_t v1Value = call.reg(s1) + call.reg(s0);
+            f[1] = call.read<uint32_t>(0x4fa848); // 3000.0f
+            element<&GameData::todInfo>(v1Value + 0xc) = f[0];
+            element<&GameData::todInfo>(v1Value + 0x10) = f[1];
+            f[0] = 0x437f0000u;
+            const uint64_t s2Value3 = call.reg64(s2);
+            element<&GameData::todInfo>(v1Value + 0x14) = f[29];
+            f[12] = f[20];
+            element<&GameData::todInfo>(v1Value + 0x18) = f[0];
+            f[13] = f[27];
+            element<&GameData::todInfo>(v1Value + 0x1c) = f[29];
+            call.leave(at, 0x437f0000);
+            call.leave(v0, v1Value);
+            call.leave(v1, v1Value);
+            call.leave64(a0, s2Value3);
+            call.leave(a1, v1Value);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue4)) return;
+    afterTodCalculateValue4:
+        {
+            const uint32_t v0Value3 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value4 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value3 + 0x20) = f[0];
+            f[12] = f[20];
+            f[13] = f[27];
+            call.leave(v0, v0Value3);
+            call.leave64(a0, s2Value4);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5)) return;
+    afterTodCalculateValue5:
+        {
+            const uint32_t v0Value4 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value5 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value4 + 0x24) = f[0];
+            f[12] = f[20];
+            f[13] = f[27];
+            call.leave(v0, v0Value4);
+            call.leave64(a0, s2Value5);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6)) return;
+    afterTodCalculateValue6:
+        {
+            const uint32_t v0Value5 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value6 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value5 + 0x28) = f[0];
+            f[12] = f[20];
+            f[13] = f[24];
+            call.leave(v0, v0Value5);
+            call.leave64(a0, s2Value6);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7)) return;
+    afterTodCalculateValue7:
+        {
+            const uint32_t v0Value6 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value7 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value6 + 0x2c) = f[0];
+            f[12] = f[20];
+            f[13] = f[24];
+            call.leave(v0, v0Value6);
+            call.leave64(a0, s2Value7);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8)) return;
+    afterTodCalculateValue8:
+        {
+            const uint32_t v0Value7 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value8 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value7 + 0x30) = f[0];
+            f[12] = f[20];
+            f[13] = f[24];
+            call.leave(v0, v0Value7);
+            call.leave64(a0, s2Value8);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9)) return;
+    afterTodCalculateValue9:
+        {
+            const uint32_t v0Value8 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value9 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value8 + 0x34) = f[0];
+            element<&GameData::todInfo>(v0Value8 + 0x38) = 0;
+            f[12] = f[22];
+            f[13] = f[22];
+            call.leave(v0, v0Value8);
+            call.leave(v1, v0Value8);
+            call.leave64(a0, s2Value9);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10)) return;
+    afterTodCalculateValue10:
+        {
+            const uint32_t v0Value9 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value10 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value9 + 0x40) = f[0];
+            f[12] = f[22];
+            f[13] = f[28];
+            call.leave(v0, v0Value9);
+            call.leave64(a0, s2Value10);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11)) return;
+    afterTodCalculateValue11:
+        {
+            const uint32_t v0Value10 = call.reg(s1) + call.reg(s0);
+            const uint64_t s2Value11 = call.reg64(s2);
+            element<&GameData::todInfo>(v0Value10 + 0x44) = f[0];
+            f[12] = f[22];
+            f[13] = f[28];
+            const uint32_t s2Value12 = call.reg(s2) + 1;
+            call.leave(v0, v0Value10);
+            call.leave64(a0, s2Value11);
+            call.leave(s2, s2Value12);
+        }
+        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue12)) return;
+    afterTodCalculateValue12:
+        {
+            const uint32_t v0Value11 = call.reg(s1) + call.reg(s0);
+            element<&GameData::todInfo>(v0Value11 + 0x48) = f[0];
+            element<&GameData::todInfo>(v0Value11 + 0x4c) = f[20];
+            element<&GameData::todInfo>(v0Value11 + 0x50) = f[26];
+            element<&GameData::todInfo>(v0Value11 + 0x54) = f[26];
+            element<&GameData::todInfo>(v0Value11 + 0x58) = f[26];
+            element<&GameData::todInfo>(v0Value11 + 0x60) = 0;
+            element<&GameData::todInfo>(v0Value11 + 0x64) = f[21];
+            element<&GameData::todInfo>(v0Value11 + 0x68) = f[21];
+            element<&GameData::todInfo>(v0Value11 + 0x6c) = f[21];
+            element<&GameData::todInfo>(v0Value11 + 0x70) = f[21];
+            element<&GameData::todInfo>(v0Value11 + 0x74) = f[21];
+            v0Value12 = static_cast<int64_t>(call.reg64(s2)) < 12;
+            element<&GameData::todInfo>(v0Value11 + 0x78) = f[21];
+            element<&GameData::todInfo>(call.reg(s3)) = f[21];
+            const uint32_t s3Value = call.reg(s3) + 0x80;
+            call.leave(v0, v0Value12);
+            call.leave(v1, v0Value11);
+            call.leave(a0, v0Value11);
+            call.leave(s0, v0Value11);
+            call.leave(s3, s3Value);
+        }
+        if (wide(v0Value12) == 0)
+            break;
         if (call.checkpoint(32, kNextInfo)) return;
-        goto nextInfo;
     }
     {
         f[8] = 0x40000000u;
@@ -1170,130 +1172,131 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
         call.leave(t9, sourceCursor);
         call.leave64(fp, a2Value);
     }
+    while (true)
+    {
 nextInfo:
-    // type: fp TodInfo14
-    {
-        const uint32_t todInfo14 = as<TodGetTODFrame>(call.sp())->sourceCursor;
-        // type: todInfo14 TodInfo14
-        const uint32_t infoIndex = as<TodGetTODFrame>(call.sp())->infoIndex;
-        f[0] = as<TodInfo14>(todInfo14)->hour;
-        const uint32_t v0Value = infoIndex << 7;
-        as<TodInfo14>(call.reg(fp))->hour = f[0];
-        const uint32_t todInfo142 = call.reg(t9) + v0Value;
-        // type: todInfo142 TodInfo14
-        f[0] = as<TodInfo14>(todInfo142)->ambientRed;
-        as<TodInfo14>(call.reg(fp))->ambientRed = f[0];
-        f[0] = as<TodInfo14>(todInfo142)->ambientGreen;
-        as<TodInfo14>(call.reg(fp))->ambientGreen = f[0];
-        f[0] = as<TodInfo14>(todInfo142)->ambientBlue;
-        as<TodInfo14>(call.reg(fp))->ambientBlue = f[0];
-        f[0] = as<TodInfo14>(todInfo142)->fogMin;
-        as<TodGetTODFrame>(call.sp())->sourceEntryA = todInfo142;
-        as<TodInfo14>(call.reg(fp))->fogMin = f[0];
-        as<TodGetTODFrame>(call.sp())->sourceEntryB = todInfo142;
-        as<TodGetTODFrame>(call.sp())->sourceEntryC = todInfo142;
-        as<TodGetTODFrame>(call.sp())->sourceEntryD = todInfo142;
-        f[0] = as<TodInfo14>(todInfo142)->fogMax;
-        const uint32_t infoIndex2 = as<TodGetTODFrame>(call.sp())->infoIndex;
-        const uint32_t infoIndex4 = infoIndex2 + 1;
-        as<TodGetTODFrame>(call.sp())->infoIndex = infoIndex4;
-        as<TodInfo14>(call.reg(fp))->fogMax = f[0];
-        f[0] = as<TodInfo14>(todInfo142)->fogMost;
-        const uint32_t infoIndex3 = as<TodGetTODFrame>(call.sp())->infoIndex;
-        as<TodInfo14>(call.reg(fp))->fogMost = f[0];
-        a3Value2 = static_cast<int64_t>(wide(infoIndex3)) < 12;
-        f[1] = as<TodInfo14>(todInfo142)->fogFarClip;
-        as<TodInfo14>(call.reg(fp))->fogFarClip = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->fogRed;
-        as<TodInfo14>(call.reg(fp))->fogRed = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->fogGreen;
-        as<TodInfo14>(call.reg(fp))->fogGreen = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->fogBlue;
-        as<TodInfo14>(call.reg(fp))->fogBlue = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->bgRed;
-        as<TodInfo14>(call.reg(fp))->bgRed = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->bgGreen;
-        as<TodInfo14>(call.reg(fp))->bgGreen = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->bgBlue;
-        as<TodInfo14>(call.reg(fp))->bgBlue = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->dirHeading;
-        as<TodInfo14>(call.reg(fp))->dirHeading = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->dirPitch;
-        as<TodInfo14>(call.reg(fp))->dirPitch = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->dirRed;
-        as<TodInfo14>(call.reg(fp))->dirRed = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->dirGreen;
-        const uint32_t skyMode = as<TodInfo14>(todInfo142)->skyMode;
-        as<TodInfo14>(call.reg(fp))->dirGreen = f[1];
-        as<TodInfo14>(call.reg(fp))->skyMode = skyMode;
-        f[0] = as<TodInfo14>(todInfo142)->dirBlue;
-        as<TodInfo14>(call.reg(fp))->dirBlue = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->backIntensity;
-        as<TodInfo14>(call.reg(fp))->backIntensity = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->backRed;
-        as<TodInfo14>(call.reg(fp))->backRed = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->backGreen;
-        as<TodInfo14>(call.reg(fp))->backGreen = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->backBlue;
-        as<TodInfo14>(call.reg(fp))->backBlue = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->skyMod0;
-        as<TodInfo14>(call.reg(fp))->skyMod0 = f[1];
-        f[0] = as<TodInfo14>(todInfo142)->skyMod1;
-        as<TodInfo14>(call.reg(fp))->skyMod1 = f[0];
-        f[1] = as<TodInfo14>(todInfo142)->skyMod2;
-        as<TodInfo14>(call.reg(fp))->skyMod2 = f[1];
-        const uint32_t todInfo143 = as<TodGetTODFrame>(call.sp())->sourceEntryA;
-        // type: todInfo143 TodInfo14
-        f[0] = as<TodInfo14>(todInfo143)->skyMod3;
-        as<TodInfo14>(call.reg(fp))->skyMod3 = f[0];
-        const uint32_t todInfo144 = as<TodGetTODFrame>(call.sp())->sourceEntryB;
-        // type: todInfo144 TodInfo14
-        f[1] = as<TodInfo14>(todInfo144)->skyMod4;
-        as<TodInfo14>(call.reg(fp))->skyMod4 = f[1];
-        const uint32_t todInfo145 = as<TodGetTODFrame>(call.sp())->sourceEntryC;
-        // type: todInfo145 TodInfo14
-        f[0] = as<TodInfo14>(todInfo145)->skyMod5;
-        as<TodInfo14>(call.reg(fp))->skyMod5 = f[0];
-        const uint32_t todInfo146 = as<TodGetTODFrame>(call.sp())->sourceEntryD;
-        // type: todInfo146 TodInfo14
-        f[1] = as<TodInfo14>(todInfo146)->skyMod6;
-        as<TodInfo14>(call.reg(fp))->skyMod6 = f[1];
-        const uint32_t todInfo147 = as<TodGetTODFrame>(call.sp())->sourceCursor;
-        // type: todInfo147 TodInfo14
-        f[0] = as<TodInfo14>(todInfo147)->skyMod7;
-        const uint32_t sourceCursor3 = todInfo147 + 0x80;
-        as<TodGetTODFrame>(call.sp())->sourceCursor = sourceCursor3;
-        as<TodInfo14>(call.reg(fp))->skyMod7 = f[0];
-        const uint32_t fpValue = call.reg(fp) + 0x80;
-        call.leave(v0, todInfo146);
-        call.leave(v1, sourceCursor3);
-        call.leave(a0, todInfo142);
-        call.leave(a1, todInfo142);
-        call.leave(a2, todInfo142);
-        call.leave(a3, a3Value2);
-        call.leave(t0, todInfo142);
-        call.leave(t1, todInfo142);
-        call.leave(t2, todInfo142);
-        call.leave(t3, todInfo142);
-        call.leave(t4, todInfo142);
-        call.leave(t5, todInfo142);
-        call.leave(t6, todInfo142);
-        call.leave(t7, todInfo142);
-        call.leave(s0, todInfo142);
-        call.leave(s1, todInfo142);
-        call.leave(s2, todInfo142);
-        call.leave(s3, todInfo142);
-        call.leave(s4, todInfo142);
-        call.leave(s5, todInfo142);
-        call.leave(s6, todInfo142);
-        call.leave(s7, todInfo142);
-        call.leave(t8, todInfo145);
-        call.leave(fp, fpValue);
-    }
-    if (wide(a3Value2) != 0)
-    {
+        // type: fp TodInfo14
+        {
+            const uint32_t todInfo14 = as<TodGetTODFrame>(call.sp())->sourceCursor;
+            // type: todInfo14 TodInfo14
+            const uint32_t infoIndex = as<TodGetTODFrame>(call.sp())->infoIndex;
+            f[0] = as<TodInfo14>(todInfo14)->hour;
+            const uint32_t v0Value = infoIndex << 7;
+            as<TodInfo14>(call.reg(fp))->hour = f[0];
+            const uint32_t todInfo142 = call.reg(t9) + v0Value;
+            // type: todInfo142 TodInfo14
+            f[0] = as<TodInfo14>(todInfo142)->ambientRed;
+            as<TodInfo14>(call.reg(fp))->ambientRed = f[0];
+            f[0] = as<TodInfo14>(todInfo142)->ambientGreen;
+            as<TodInfo14>(call.reg(fp))->ambientGreen = f[0];
+            f[0] = as<TodInfo14>(todInfo142)->ambientBlue;
+            as<TodInfo14>(call.reg(fp))->ambientBlue = f[0];
+            f[0] = as<TodInfo14>(todInfo142)->fogMin;
+            as<TodGetTODFrame>(call.sp())->sourceEntryA = todInfo142;
+            as<TodInfo14>(call.reg(fp))->fogMin = f[0];
+            as<TodGetTODFrame>(call.sp())->sourceEntryB = todInfo142;
+            as<TodGetTODFrame>(call.sp())->sourceEntryC = todInfo142;
+            as<TodGetTODFrame>(call.sp())->sourceEntryD = todInfo142;
+            f[0] = as<TodInfo14>(todInfo142)->fogMax;
+            const uint32_t infoIndex2 = as<TodGetTODFrame>(call.sp())->infoIndex;
+            const uint32_t infoIndex4 = infoIndex2 + 1;
+            as<TodGetTODFrame>(call.sp())->infoIndex = infoIndex4;
+            as<TodInfo14>(call.reg(fp))->fogMax = f[0];
+            f[0] = as<TodInfo14>(todInfo142)->fogMost;
+            const uint32_t infoIndex3 = as<TodGetTODFrame>(call.sp())->infoIndex;
+            as<TodInfo14>(call.reg(fp))->fogMost = f[0];
+            a3Value2 = static_cast<int64_t>(wide(infoIndex3)) < 12;
+            f[1] = as<TodInfo14>(todInfo142)->fogFarClip;
+            as<TodInfo14>(call.reg(fp))->fogFarClip = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->fogRed;
+            as<TodInfo14>(call.reg(fp))->fogRed = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->fogGreen;
+            as<TodInfo14>(call.reg(fp))->fogGreen = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->fogBlue;
+            as<TodInfo14>(call.reg(fp))->fogBlue = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->bgRed;
+            as<TodInfo14>(call.reg(fp))->bgRed = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->bgGreen;
+            as<TodInfo14>(call.reg(fp))->bgGreen = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->bgBlue;
+            as<TodInfo14>(call.reg(fp))->bgBlue = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->dirHeading;
+            as<TodInfo14>(call.reg(fp))->dirHeading = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->dirPitch;
+            as<TodInfo14>(call.reg(fp))->dirPitch = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->dirRed;
+            as<TodInfo14>(call.reg(fp))->dirRed = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->dirGreen;
+            const uint32_t skyMode = as<TodInfo14>(todInfo142)->skyMode;
+            as<TodInfo14>(call.reg(fp))->dirGreen = f[1];
+            as<TodInfo14>(call.reg(fp))->skyMode = skyMode;
+            f[0] = as<TodInfo14>(todInfo142)->dirBlue;
+            as<TodInfo14>(call.reg(fp))->dirBlue = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->backIntensity;
+            as<TodInfo14>(call.reg(fp))->backIntensity = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->backRed;
+            as<TodInfo14>(call.reg(fp))->backRed = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->backGreen;
+            as<TodInfo14>(call.reg(fp))->backGreen = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->backBlue;
+            as<TodInfo14>(call.reg(fp))->backBlue = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->skyMod0;
+            as<TodInfo14>(call.reg(fp))->skyMod0 = f[1];
+            f[0] = as<TodInfo14>(todInfo142)->skyMod1;
+            as<TodInfo14>(call.reg(fp))->skyMod1 = f[0];
+            f[1] = as<TodInfo14>(todInfo142)->skyMod2;
+            as<TodInfo14>(call.reg(fp))->skyMod2 = f[1];
+            const uint32_t todInfo143 = as<TodGetTODFrame>(call.sp())->sourceEntryA;
+            // type: todInfo143 TodInfo14
+            f[0] = as<TodInfo14>(todInfo143)->skyMod3;
+            as<TodInfo14>(call.reg(fp))->skyMod3 = f[0];
+            const uint32_t todInfo144 = as<TodGetTODFrame>(call.sp())->sourceEntryB;
+            // type: todInfo144 TodInfo14
+            f[1] = as<TodInfo14>(todInfo144)->skyMod4;
+            as<TodInfo14>(call.reg(fp))->skyMod4 = f[1];
+            const uint32_t todInfo145 = as<TodGetTODFrame>(call.sp())->sourceEntryC;
+            // type: todInfo145 TodInfo14
+            f[0] = as<TodInfo14>(todInfo145)->skyMod5;
+            as<TodInfo14>(call.reg(fp))->skyMod5 = f[0];
+            const uint32_t todInfo146 = as<TodGetTODFrame>(call.sp())->sourceEntryD;
+            // type: todInfo146 TodInfo14
+            f[1] = as<TodInfo14>(todInfo146)->skyMod6;
+            as<TodInfo14>(call.reg(fp))->skyMod6 = f[1];
+            const uint32_t todInfo147 = as<TodGetTODFrame>(call.sp())->sourceCursor;
+            // type: todInfo147 TodInfo14
+            f[0] = as<TodInfo14>(todInfo147)->skyMod7;
+            const uint32_t sourceCursor3 = todInfo147 + 0x80;
+            as<TodGetTODFrame>(call.sp())->sourceCursor = sourceCursor3;
+            as<TodInfo14>(call.reg(fp))->skyMod7 = f[0];
+            const uint32_t fpValue = call.reg(fp) + 0x80;
+            call.leave(v0, todInfo146);
+            call.leave(v1, sourceCursor3);
+            call.leave(a0, todInfo142);
+            call.leave(a1, todInfo142);
+            call.leave(a2, todInfo142);
+            call.leave(a3, a3Value2);
+            call.leave(t0, todInfo142);
+            call.leave(t1, todInfo142);
+            call.leave(t2, todInfo142);
+            call.leave(t3, todInfo142);
+            call.leave(t4, todInfo142);
+            call.leave(t5, todInfo142);
+            call.leave(t6, todInfo142);
+            call.leave(t7, todInfo142);
+            call.leave(s0, todInfo142);
+            call.leave(s1, todInfo142);
+            call.leave(s2, todInfo142);
+            call.leave(s3, todInfo142);
+            call.leave(s4, todInfo142);
+            call.leave(s5, todInfo142);
+            call.leave(s6, todInfo142);
+            call.leave(s7, todInfo142);
+            call.leave(t8, todInfo145);
+            call.leave(fp, fpValue);
+        }
+        if (wide(a3Value2) == 0)
+            break;
         if (call.checkpoint(32, kNextInfo)) return;
-        goto nextInfo;
     }
     call.leave64(fp, as<TodGetTODFrame>(call.sp())->savedFp);
     call.leave64(s7, as<TodGetTODFrame>(call.sp())->savedS7);
@@ -1355,10 +1358,11 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     if (call.reg64(v0) != 0)
     {
         sdata->todSetTimeOfDay = call.reg(a0);
-        goto checkRate;
     }
-    sdata->todSetTimeOfDay = 0;
-checkRate:
+    else
+    {
+        sdata->todSetTimeOfDay = 0;
+    }
     call.leave(at, 0x42700000); // 60.0f
     f[0] = 0x42700000u;
     bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[0]));
@@ -1379,426 +1383,431 @@ version10:
     f[0] = 0x3f800000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[0]));
     call.leave(v0, 0x4d0000);
-    if (!bozo::fcond(ctx))
-        goto version11;
+    if (bozo::fcond(ctx))
     {
-        const uint64_t s2Value = call.reg64(s2);
-        const uint32_t v0Value = call.reg(v0) + 0xe70;
-        const uint32_t a0Value = v0Value + 0x5c;
-        call.leave64(v1, s2Value);
-        call.leave(a0, a0Value);
-        call.leave(t0, 0xb);
+        {
+            const uint64_t s2Value = call.reg64(s2);
+            const uint32_t v0Value = call.reg(v0) + 0xe70;
+            const uint32_t a0Value = v0Value + 0x5c;
+            call.leave64(v1, s2Value);
+            call.leave(a0, a0Value);
+            call.leave(t0, 0xb);
+        }
+        while (true)
+        {
+    next10:
+            // type: v1 TodSave10
+            // type: a0 TodInfo14 0x5c
+            {
+                f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v1) + 0x4);
+                t0Value = call.reg(t0) - 0x1;
+                const uint32_t skyMode = as<TodSave10>(call.reg(v1))->skyMode;
+                call.write<uint32_t>(call.reg(a0) - 0x58, f[0]);
+                as<TodInfo14>(call.reg(a0) - 0x5c)->skyMode = skyMode;
+                f[0] = as<TodSave10>(call.reg(v1))->ambientGreen;
+                call.write<uint32_t>(call.reg(a0) - 0x54, f[0]);
+                f[1] = as<TodSave10>(call.reg(v1))->ambientBlue;
+                call.write<uint32_t>(call.reg(a0) - 0x50, f[1]);
+                f[0] = as<TodSave10>(call.reg(v1))->fogMin;
+                call.write<uint32_t>(call.reg(a0) - 0x4c, f[0]);
+                f[1] = as<TodSave10>(call.reg(v1))->fogRed;
+                call.write<uint32_t>(call.reg(a0) - 0x3c, f[1]);
+                f[0] = as<TodSave10>(call.reg(v1))->fogGreen;
+                call.write<uint32_t>(call.reg(a0) - 0x38, f[0]);
+                f[1] = as<TodSave10>(call.reg(v1))->fogBlue;
+                const uint32_t v1Value = call.reg(v1) + 0x24;
+                call.write<uint32_t>(call.reg(a0) - 0x34, f[1]);
+                const uint32_t a0Value2 = call.reg(a0) + 0x80;
+                call.leave(v0, skyMode);
+                call.leave(v1, v1Value);
+                call.leave(a0, a0Value2);
+                call.leave(t0, t0Value);
+            }
+            if (static_cast<int64_t>(wide(t0Value)) < 0)
+                break;
+            if (call.checkpoint(32, kNext10)) return;
+        }
     }
-next10:
-    // type: v1 TodSave10
-    // type: a0 TodInfo14 0x5c
-    {
-        f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(v1) + 0x4);
-        t0Value = call.reg(t0) - 0x1;
-        const uint32_t skyMode = as<TodSave10>(call.reg(v1))->skyMode;
-        call.write<uint32_t>(call.reg(a0) - 0x58, f[0]);
-        as<TodInfo14>(call.reg(a0) - 0x5c)->skyMode = skyMode;
-        f[0] = as<TodSave10>(call.reg(v1))->ambientGreen;
-        call.write<uint32_t>(call.reg(a0) - 0x54, f[0]);
-        f[1] = as<TodSave10>(call.reg(v1))->ambientBlue;
-        call.write<uint32_t>(call.reg(a0) - 0x50, f[1]);
-        f[0] = as<TodSave10>(call.reg(v1))->fogMin;
-        call.write<uint32_t>(call.reg(a0) - 0x4c, f[0]);
-        f[1] = as<TodSave10>(call.reg(v1))->fogRed;
-        call.write<uint32_t>(call.reg(a0) - 0x3c, f[1]);
-        f[0] = as<TodSave10>(call.reg(v1))->fogGreen;
-        call.write<uint32_t>(call.reg(a0) - 0x38, f[0]);
-        f[1] = as<TodSave10>(call.reg(v1))->fogBlue;
-        const uint32_t v1Value = call.reg(v1) + 0x24;
-        call.write<uint32_t>(call.reg(a0) - 0x34, f[1]);
-        const uint32_t a0Value2 = call.reg(a0) + 0x80;
-        call.leave(v0, skyMode);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
-        call.leave(t0, t0Value);
-    }
-    if (static_cast<int64_t>(wide(t0Value)) >= 0)
-    {
-        if (call.checkpoint(32, kNext10)) return;
-        goto next10;
-    }
-version11:
     f[0] = call.read<uint32_t>(0x4fa854); // 1.1f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[0]));
     call.leave(v0, 0x4d0000);
-    if (!bozo::fcond(ctx))
-        goto version12;
+    if (bozo::fcond(ctx))
     {
-        const uint64_t s2Value2 = call.reg64(s2);
-        const uint32_t v0Value2 = call.reg(v0) + 0xe70;
-        const uint32_t a0Value3 = v0Value2 + 0x6c;
-        call.leave64(v1, s2Value2);
-        call.leave(a0, a0Value3);
-        call.leave(t0, 0xb);
+        {
+            const uint64_t s2Value2 = call.reg64(s2);
+            const uint32_t v0Value2 = call.reg(v0) + 0xe70;
+            const uint32_t a0Value3 = v0Value2 + 0x6c;
+            call.leave64(v1, s2Value2);
+            call.leave(a0, a0Value3);
+            call.leave(t0, 0xb);
+        }
+        while (true)
+        {
+    next11:
+            // type: v1 TodSave11
+            // type: a0 TodInfo14 0x6c
+            {
+                f[0] = as<TodSave11>(call.reg(v1))->ambientRed;
+                t0Value2 = call.reg(t0) - 0x1;
+                const uint32_t skyMode2 = as<TodSave11>(call.reg(v1))->skyMode;
+                call.write<uint32_t>(call.reg(a0) - 0x68, f[0]);
+                call.write<uint32_t>(call.reg(a0) - 0x10, skyMode2);
+                f[0] = as<TodSave11>(call.reg(v1))->ambientGreen;
+                call.write<uint32_t>(call.reg(a0) - 0x64, f[0]);
+                f[1] = as<TodSave11>(call.reg(v1))->ambientBlue;
+                call.write<uint32_t>(call.reg(a0) - 0x60, f[1]);
+                f[0] = as<TodSave11>(call.reg(v1))->fogRed;
+                call.write<uint32_t>(call.reg(a0) - 0x4c, f[0]);
+                f[1] = as<TodSave11>(call.reg(v1))->fogGreen;
+                call.write<uint32_t>(call.reg(a0) - 0x48, f[1]);
+                f[0] = as<TodSave11>(call.reg(v1))->fogBlue;
+                call.write<uint32_t>(call.reg(a0) - 0x44, f[0]);
+                f[1] = as<TodSave11>(call.reg(v1))->fogMin;
+                call.write<uint32_t>(call.reg(a0) - 0x5c, f[1]);
+                f[0] = as<TodSave11>(call.reg(v1))->skyMod0;
+                call.write<uint32_t>(call.reg(a0) - 0xc, f[0]);
+                f[1] = as<TodSave11>(call.reg(v1))->skyMod1;
+                call.write<uint32_t>(call.reg(a0) - 0x8, f[1]);
+                f[0] = as<TodSave11>(call.reg(v1))->skyMod2;
+                call.write<uint32_t>(call.reg(a0) - 0x4, f[0]);
+                f[1] = as<TodSave11>(call.reg(v1))->skyMod3;
+                const uint32_t v1Value2 = call.reg(v1) + 0x3c;
+                as<TodInfo14>(call.reg(a0) - 0x6c)->skyMod3 = f[1];
+                const uint32_t a0Value4 = call.reg(a0) + 0x80;
+                call.leave(v0, skyMode2);
+                call.leave(v1, v1Value2);
+                call.leave(a0, a0Value4);
+                call.leave(t0, t0Value2);
+            }
+            if (static_cast<int64_t>(wide(t0Value2)) < 0)
+                break;
+            if (call.checkpoint(32, kNext11)) return;
+        }
     }
-next11:
-    // type: v1 TodSave11
-    // type: a0 TodInfo14 0x6c
-    {
-        f[0] = as<TodSave11>(call.reg(v1))->ambientRed;
-        t0Value2 = call.reg(t0) - 0x1;
-        const uint32_t skyMode2 = as<TodSave11>(call.reg(v1))->skyMode;
-        call.write<uint32_t>(call.reg(a0) - 0x68, f[0]);
-        call.write<uint32_t>(call.reg(a0) - 0x10, skyMode2);
-        f[0] = as<TodSave11>(call.reg(v1))->ambientGreen;
-        call.write<uint32_t>(call.reg(a0) - 0x64, f[0]);
-        f[1] = as<TodSave11>(call.reg(v1))->ambientBlue;
-        call.write<uint32_t>(call.reg(a0) - 0x60, f[1]);
-        f[0] = as<TodSave11>(call.reg(v1))->fogRed;
-        call.write<uint32_t>(call.reg(a0) - 0x4c, f[0]);
-        f[1] = as<TodSave11>(call.reg(v1))->fogGreen;
-        call.write<uint32_t>(call.reg(a0) - 0x48, f[1]);
-        f[0] = as<TodSave11>(call.reg(v1))->fogBlue;
-        call.write<uint32_t>(call.reg(a0) - 0x44, f[0]);
-        f[1] = as<TodSave11>(call.reg(v1))->fogMin;
-        call.write<uint32_t>(call.reg(a0) - 0x5c, f[1]);
-        f[0] = as<TodSave11>(call.reg(v1))->skyMod0;
-        call.write<uint32_t>(call.reg(a0) - 0xc, f[0]);
-        f[1] = as<TodSave11>(call.reg(v1))->skyMod1;
-        call.write<uint32_t>(call.reg(a0) - 0x8, f[1]);
-        f[0] = as<TodSave11>(call.reg(v1))->skyMod2;
-        call.write<uint32_t>(call.reg(a0) - 0x4, f[0]);
-        f[1] = as<TodSave11>(call.reg(v1))->skyMod3;
-        const uint32_t v1Value2 = call.reg(v1) + 0x3c;
-        as<TodInfo14>(call.reg(a0) - 0x6c)->skyMod3 = f[1];
-        const uint32_t a0Value4 = call.reg(a0) + 0x80;
-        call.leave(v0, skyMode2);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value4);
-        call.leave(t0, t0Value2);
-    }
-    if (static_cast<int64_t>(wide(t0Value2)) >= 0)
-    {
-        if (call.checkpoint(32, kNext11)) return;
-        goto next11;
-    }
-version12:
     f[0] = call.read<uint32_t>(0x4fa858); // 1.2f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[0]));
     call.leave(v0, 0x4d0000);
-    if (!bozo::fcond(ctx))
-        goto version13;
+    if (bozo::fcond(ctx))
     {
-        const uint32_t v0Value3 = call.reg(v0) + 0xe70;
-        const uint64_t s2Value3 = call.reg64(s2);
-        const uint32_t a2Value = v0Value3 + 0x68;
-        const uint32_t a1Value = v0Value3 + 0x6c;
-        call.leave64(a0, s2Value3);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value);
-        call.leave(t0, 0);
+        {
+            const uint32_t v0Value3 = call.reg(v0) + 0xe70;
+            const uint64_t s2Value3 = call.reg64(s2);
+            const uint32_t a2Value = v0Value3 + 0x68;
+            const uint32_t a1Value = v0Value3 + 0x6c;
+            call.leave64(a0, s2Value3);
+            call.leave(a1, a1Value);
+            call.leave(a2, a2Value);
+            call.leave(t0, 0);
+        }
+        while (true)
+        {
+    next12:
+            // type: a0 TodSave12
+            // type: a2 TodInfo14 0x68
+            // type: a1 TodInfo14 0x6c
+            {
+                f[0] = as<TodSave12>(call.reg(a0))->ambientRed;
+                const uint32_t t0Value3 = call.reg(t0) + 1;
+                const uint32_t skyMode3 = as<TodSave12>(call.reg(a0))->skyMode;
+                v1Value3 = static_cast<int64_t>(wide(t0Value3)) < 12;
+                call.write<uint32_t>(call.reg(a1) - 0x68, f[0]);
+                call.write<uint32_t>(call.reg(a2) - 0xc, skyMode3);
+                f[0] = as<TodSave12>(call.reg(a0))->ambientGreen;
+                call.write<uint32_t>(call.reg(a1) - 0x64, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->ambientBlue;
+                call.write<uint32_t>(call.reg(a1) - 0x60, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->fogMin;
+                call.write<uint32_t>(call.reg(a1) - 0x5c, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->fogMax;
+                call.write<uint32_t>(call.reg(a1) - 0x58, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->fogMost;
+                call.write<uint32_t>(call.reg(a1) - 0x54, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->fogFarClip;
+                call.write<uint32_t>(call.reg(a1) - 0x50, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->fogRed;
+                call.write<uint32_t>(call.reg(a1) - 0x4c, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->fogGreen;
+                call.write<uint32_t>(call.reg(a1) - 0x48, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->fogBlue;
+                call.write<uint32_t>(call.reg(a1) - 0x44, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->dirHeading;
+                call.write<uint32_t>(call.reg(a1) - 0x34, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->dirPitch;
+                call.write<uint32_t>(call.reg(a2) - 0x2c, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->dirRed;
+                call.write<uint32_t>(call.reg(a2) - 0x28, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->dirGreen;
+                call.write<uint32_t>(call.reg(a2) - 0x24, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->dirBlue;
+                call.write<uint32_t>(call.reg(a2) - 0x20, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->skyMod0;
+                call.write<uint32_t>(call.reg(a2) - 0x8, f[0]);
+                f[1] = as<TodSave12>(call.reg(a0))->skyMod1;
+                call.write<uint32_t>(call.reg(a2) - 0x4, f[1]);
+                f[0] = as<TodSave12>(call.reg(a0))->skyMod2;
+                as<TodInfo14>(call.reg(a2) - 0x68)->skyMod2 = f[0];
+                const uint32_t a2Value2 = call.reg(a2) + 0x80;
+                f[0] = as<TodSave12>(call.reg(a0))->skyMod3;
+                const uint32_t a0Value5 = call.reg(a0) + 0x5c;
+                as<TodInfo14>(call.reg(a1) - 0x6c)->skyMod3 = f[0];
+                const uint32_t a1Value2 = call.reg(a1) + 0x80;
+                call.leave(v0, skyMode3);
+                call.leave(v1, v1Value3);
+                call.leave(a0, a0Value5);
+                call.leave(a1, a1Value2);
+                call.leave(a2, a2Value2);
+                call.leave(t0, t0Value3);
+            }
+            if (wide(v1Value3) == 0)
+                break;
+            if (call.checkpoint(32, kNext12)) return;
+        }
     }
-next12:
-    // type: a0 TodSave12
-    // type: a2 TodInfo14 0x68
-    // type: a1 TodInfo14 0x6c
-    {
-        f[0] = as<TodSave12>(call.reg(a0))->ambientRed;
-        const uint32_t t0Value3 = call.reg(t0) + 1;
-        const uint32_t skyMode3 = as<TodSave12>(call.reg(a0))->skyMode;
-        v1Value3 = static_cast<int64_t>(wide(t0Value3)) < 12;
-        call.write<uint32_t>(call.reg(a1) - 0x68, f[0]);
-        call.write<uint32_t>(call.reg(a2) - 0xc, skyMode3);
-        f[0] = as<TodSave12>(call.reg(a0))->ambientGreen;
-        call.write<uint32_t>(call.reg(a1) - 0x64, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->ambientBlue;
-        call.write<uint32_t>(call.reg(a1) - 0x60, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->fogMin;
-        call.write<uint32_t>(call.reg(a1) - 0x5c, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->fogMax;
-        call.write<uint32_t>(call.reg(a1) - 0x58, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->fogMost;
-        call.write<uint32_t>(call.reg(a1) - 0x54, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->fogFarClip;
-        call.write<uint32_t>(call.reg(a1) - 0x50, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->fogRed;
-        call.write<uint32_t>(call.reg(a1) - 0x4c, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->fogGreen;
-        call.write<uint32_t>(call.reg(a1) - 0x48, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->fogBlue;
-        call.write<uint32_t>(call.reg(a1) - 0x44, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->dirHeading;
-        call.write<uint32_t>(call.reg(a1) - 0x34, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->dirPitch;
-        call.write<uint32_t>(call.reg(a2) - 0x2c, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->dirRed;
-        call.write<uint32_t>(call.reg(a2) - 0x28, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->dirGreen;
-        call.write<uint32_t>(call.reg(a2) - 0x24, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->dirBlue;
-        call.write<uint32_t>(call.reg(a2) - 0x20, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->skyMod0;
-        call.write<uint32_t>(call.reg(a2) - 0x8, f[0]);
-        f[1] = as<TodSave12>(call.reg(a0))->skyMod1;
-        call.write<uint32_t>(call.reg(a2) - 0x4, f[1]);
-        f[0] = as<TodSave12>(call.reg(a0))->skyMod2;
-        as<TodInfo14>(call.reg(a2) - 0x68)->skyMod2 = f[0];
-        const uint32_t a2Value2 = call.reg(a2) + 0x80;
-        f[0] = as<TodSave12>(call.reg(a0))->skyMod3;
-        const uint32_t a0Value5 = call.reg(a0) + 0x5c;
-        as<TodInfo14>(call.reg(a1) - 0x6c)->skyMod3 = f[0];
-        const uint32_t a1Value2 = call.reg(a1) + 0x80;
-        call.leave(v0, skyMode3);
-        call.leave(v1, v1Value3);
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value2);
-        call.leave(t0, t0Value3);
-    }
-    if (wide(v1Value3) != 0)
-    {
-        if (call.checkpoint(32, kNext12)) return;
-        goto next12;
-    }
-version13:
     f[0] = call.read<uint32_t>(0x4fa85c); // 1.3f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[0]));
     call.leave(v0, 0x4d0000);
-    if (!bozo::fcond(ctx))
-        goto version14;
+    if (bozo::fcond(ctx))
     {
-        const uint32_t t7Value = call.reg(v0) + 0xe70;
-        const uint64_t s2Value4 = call.reg64(s2);
-        const uint32_t s0Value = t7Value + 0x7c;
-        const uint32_t t6Value = t7Value + 0x48;
-        call.leave(t0, 0);
-        call.leave64(t5, s2Value4);
-        call.leave(t6, t6Value);
-        call.leave(t7, t7Value);
-        call.leave(s0, s0Value);
+        {
+            const uint32_t t7Value = call.reg(v0) + 0xe70;
+            const uint64_t s2Value4 = call.reg64(s2);
+            const uint32_t s0Value = t7Value + 0x7c;
+            const uint32_t t6Value = t7Value + 0x48;
+            call.leave(t0, 0);
+            call.leave64(t5, s2Value4);
+            call.leave(t6, t6Value);
+            call.leave(t7, t7Value);
+            call.leave(s0, s0Value);
+        }
+        while (true)
+        {
+    next13:
+            // type: t5 TodSave13
+            // type: t6 TodInfo14 0x48
+            // type: s0 TodInfo14 0x7c
+            {
+                f[0] = as<TodSave13>(call.reg(t5))->ambientRed;
+                const uint32_t v0Value4 = call.reg(t0) << 7;
+                const uint32_t todInfo14 = call.reg(t7) + v0Value4;
+                // type: todInfo14 TodInfo14
+                const uint32_t skyMode4 = as<TodSave13>(call.reg(t5))->skyMode;
+                call.write<uint32_t>(call.reg(s0) - 0x78, f[0]);
+                f[0] = as<TodSave13>(call.reg(t5))->ambientGreen;
+                call.write<uint32_t>(call.reg(s0) - 0x74, f[0]);
+                const uint32_t t0Value4 = call.reg(t0) + 1;
+                f[1] = as<TodSave13>(call.reg(t5))->ambientBlue;
+                t4Value = static_cast<int64_t>(wide(t0Value4)) < 12;
+                call.write<uint32_t>(call.reg(s0) - 0x70, f[1]);
+                f[0] = as<TodSave13>(call.reg(t5))->fogMin;
+                call.write<uint32_t>(call.reg(s0) - 0x6c, f[0]);
+                f[1] = as<TodSave13>(call.reg(t5))->fogMax;
+                call.write<uint32_t>(call.reg(t6) - 0x34, f[1]);
+                f[0] = as<TodSave13>(call.reg(t5))->fogMost;
+                call.write<uint32_t>(call.reg(t6) - 0x30, f[0]);
+                f[1] = as<TodSave13>(call.reg(t5))->fogFarClip;
+                call.write<uint32_t>(call.reg(t6) - 0x2c, f[1]);
+                f[0] = as<TodSave13>(call.reg(t5))->fogRed;
+                call.write<uint32_t>(call.reg(t6) - 0x28, f[0]);
+                f[1] = as<TodSave13>(call.reg(t5))->fogGreen;
+                call.write<uint32_t>(call.reg(t6) - 0x24, f[1]);
+                f[0] = as<TodSave13>(call.reg(t5))->fogBlue;
+                call.write<uint32_t>(call.reg(t6) - 0x20, f[0]);
+                f[1] = as<TodSave13>(call.reg(t5))->dirHeading;
+                call.write<uint32_t>(call.reg(t6) - 0x10, f[1]);
+                f[0] = as<TodSave13>(call.reg(t5))->dirPitch;
+                call.write<uint32_t>(call.reg(t6) - 0xc, f[0]);
+                f[1] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(t5) + 0x34);
+                call.write<uint32_t>(call.reg(t6) - 0x8, f[1]);
+                f[0] = as<TodSave13>(call.reg(t5))->dirGreen;
+                call.write<uint32_t>(call.reg(t6) - 0x4, f[0]);
+                f[1] = as<TodSave13>(call.reg(t5))->dirBlue;
+                as<TodInfo14>(call.reg(t6) - 0x48)->dirBlue = f[1];
+                const uint32_t t6Value2 = call.reg(t6) + 0x80;
+                f[0] = as<TodSave13>(call.reg(t5))->backIntensity;
+                as<TodInfo14>(todInfo14)->backIntensity = f[0];
+                as<TodInfo14>(todInfo14)->skyMode = skyMode4;
+                f[0] = as<TodSave13>(call.reg(t5))->skyMod0;
+                as<TodInfo14>(todInfo14)->skyMod0 = f[0];
+                f[1] = as<TodSave13>(call.reg(t5))->skyMod1;
+                as<TodInfo14>(todInfo14)->skyMod1 = f[1];
+                f[0] = as<TodSave13>(call.reg(t5))->skyMod2;
+                as<TodInfo14>(todInfo14)->skyMod2 = f[0];
+                f[1] = as<TodSave13>(call.reg(t5))->skyMod3;
+                as<TodInfo14>(todInfo14)->skyMod3 = f[1];
+                f[0] = as<TodSave13>(call.reg(t5))->skyMod4;
+                as<TodInfo14>(todInfo14)->skyMod4 = f[0];
+                f[1] = as<TodSave13>(call.reg(t5))->skyMod5;
+                as<TodInfo14>(todInfo14)->skyMod5 = f[1];
+                f[0] = as<TodSave13>(call.reg(t5))->skyMod6;
+                as<TodInfo14>(todInfo14)->skyMod6 = f[0];
+                f[1] = as<TodSave13>(call.reg(t5))->skyMod7;
+                const uint32_t t5Value = call.reg(t5) + 0x68;
+                as<TodInfo14>(call.reg(s0) - 0x7c)->skyMod7 = f[1];
+                const uint32_t s0Value2 = call.reg(s0) + 0x80;
+                call.leave(v0, todInfo14);
+                call.leave(v1, todInfo14);
+                call.leave(a0, todInfo14);
+                call.leave(a1, todInfo14);
+                call.leave(a2, todInfo14);
+                call.leave(a3, todInfo14);
+                call.leave(t0, t0Value4);
+                call.leave(t1, todInfo14);
+                call.leave(t2, todInfo14);
+                call.leave(t3, todInfo14);
+                call.leave(t4, t4Value);
+                call.leave(t5, t5Value);
+                call.leave(t6, t6Value2);
+                call.leave(s0, s0Value2);
+                call.leave(s1, skyMode4);
+            }
+            if (wide(t4Value) == 0)
+                break;
+            if (call.checkpoint(32, kNext13)) return;
+        }
     }
-next13:
-    // type: t5 TodSave13
-    // type: t6 TodInfo14 0x48
-    // type: s0 TodInfo14 0x7c
-    {
-        f[0] = as<TodSave13>(call.reg(t5))->ambientRed;
-        const uint32_t v0Value4 = call.reg(t0) << 7;
-        const uint32_t todInfo14 = call.reg(t7) + v0Value4;
-        // type: todInfo14 TodInfo14
-        const uint32_t skyMode4 = as<TodSave13>(call.reg(t5))->skyMode;
-        call.write<uint32_t>(call.reg(s0) - 0x78, f[0]);
-        f[0] = as<TodSave13>(call.reg(t5))->ambientGreen;
-        call.write<uint32_t>(call.reg(s0) - 0x74, f[0]);
-        const uint32_t t0Value4 = call.reg(t0) + 1;
-        f[1] = as<TodSave13>(call.reg(t5))->ambientBlue;
-        t4Value = static_cast<int64_t>(wide(t0Value4)) < 12;
-        call.write<uint32_t>(call.reg(s0) - 0x70, f[1]);
-        f[0] = as<TodSave13>(call.reg(t5))->fogMin;
-        call.write<uint32_t>(call.reg(s0) - 0x6c, f[0]);
-        f[1] = as<TodSave13>(call.reg(t5))->fogMax;
-        call.write<uint32_t>(call.reg(t6) - 0x34, f[1]);
-        f[0] = as<TodSave13>(call.reg(t5))->fogMost;
-        call.write<uint32_t>(call.reg(t6) - 0x30, f[0]);
-        f[1] = as<TodSave13>(call.reg(t5))->fogFarClip;
-        call.write<uint32_t>(call.reg(t6) - 0x2c, f[1]);
-        f[0] = as<TodSave13>(call.reg(t5))->fogRed;
-        call.write<uint32_t>(call.reg(t6) - 0x28, f[0]);
-        f[1] = as<TodSave13>(call.reg(t5))->fogGreen;
-        call.write<uint32_t>(call.reg(t6) - 0x24, f[1]);
-        f[0] = as<TodSave13>(call.reg(t5))->fogBlue;
-        call.write<uint32_t>(call.reg(t6) - 0x20, f[0]);
-        f[1] = as<TodSave13>(call.reg(t5))->dirHeading;
-        call.write<uint32_t>(call.reg(t6) - 0x10, f[1]);
-        f[0] = as<TodSave13>(call.reg(t5))->dirPitch;
-        call.write<uint32_t>(call.reg(t6) - 0xc, f[0]);
-        f[1] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(call.reg(t5) + 0x34);
-        call.write<uint32_t>(call.reg(t6) - 0x8, f[1]);
-        f[0] = as<TodSave13>(call.reg(t5))->dirGreen;
-        call.write<uint32_t>(call.reg(t6) - 0x4, f[0]);
-        f[1] = as<TodSave13>(call.reg(t5))->dirBlue;
-        as<TodInfo14>(call.reg(t6) - 0x48)->dirBlue = f[1];
-        const uint32_t t6Value2 = call.reg(t6) + 0x80;
-        f[0] = as<TodSave13>(call.reg(t5))->backIntensity;
-        as<TodInfo14>(todInfo14)->backIntensity = f[0];
-        as<TodInfo14>(todInfo14)->skyMode = skyMode4;
-        f[0] = as<TodSave13>(call.reg(t5))->skyMod0;
-        as<TodInfo14>(todInfo14)->skyMod0 = f[0];
-        f[1] = as<TodSave13>(call.reg(t5))->skyMod1;
-        as<TodInfo14>(todInfo14)->skyMod1 = f[1];
-        f[0] = as<TodSave13>(call.reg(t5))->skyMod2;
-        as<TodInfo14>(todInfo14)->skyMod2 = f[0];
-        f[1] = as<TodSave13>(call.reg(t5))->skyMod3;
-        as<TodInfo14>(todInfo14)->skyMod3 = f[1];
-        f[0] = as<TodSave13>(call.reg(t5))->skyMod4;
-        as<TodInfo14>(todInfo14)->skyMod4 = f[0];
-        f[1] = as<TodSave13>(call.reg(t5))->skyMod5;
-        as<TodInfo14>(todInfo14)->skyMod5 = f[1];
-        f[0] = as<TodSave13>(call.reg(t5))->skyMod6;
-        as<TodInfo14>(todInfo14)->skyMod6 = f[0];
-        f[1] = as<TodSave13>(call.reg(t5))->skyMod7;
-        const uint32_t t5Value = call.reg(t5) + 0x68;
-        as<TodInfo14>(call.reg(s0) - 0x7c)->skyMod7 = f[1];
-        const uint32_t s0Value2 = call.reg(s0) + 0x80;
-        call.leave(v0, todInfo14);
-        call.leave(v1, todInfo14);
-        call.leave(a0, todInfo14);
-        call.leave(a1, todInfo14);
-        call.leave(a2, todInfo14);
-        call.leave(a3, todInfo14);
-        call.leave(t0, t0Value4);
-        call.leave(t1, todInfo14);
-        call.leave(t2, todInfo14);
-        call.leave(t3, todInfo14);
-        call.leave(t4, t4Value);
-        call.leave(t5, t5Value);
-        call.leave(t6, t6Value2);
-        call.leave(s0, s0Value2);
-        call.leave(s1, skyMode4);
-    }
-    if (wide(t4Value) != 0)
-    {
-        if (call.checkpoint(32, kNext13)) return;
-        goto next13;
-    }
-version14:
     f[0] = call.read<uint32_t>(0x4fa860); // 1.4f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[0]));
     call.leave(v0, 0x4d0000);
-    if (!bozo::fcond(ctx))
-        goto done;
+    if (bozo::fcond(ctx))
     {
         {
-            const uint64_t s2Value5 = call.reg64(s2);
-            const uint32_t t9Value = call.reg(v0) + 0xe70;
-            const uint32_t skyMod7Cursor4 = t9Value + 0x7c;
-            const uint32_t ambientCursor3 = t9Value + 4;
-            as<TodSetTODFrame>(call.sp())->skyMod7Cursor = skyMod7Cursor4;
-            as<TodSetTODFrame>(call.sp())->ambientCursor = ambientCursor3;
-            const uint64_t fpValue2 = s2Value5;
-            resetTodSlot = static_cast<uint32_t>(fpValue2);
-            call.leave(t0, 0);
-            call.leave(t9, t9Value);
+            {
+                const uint64_t s2Value5 = call.reg64(s2);
+                const uint32_t t9Value = call.reg(v0) + 0xe70;
+                const uint32_t skyMod7Cursor4 = t9Value + 0x7c;
+                const uint32_t ambientCursor3 = t9Value + 4;
+                as<TodSetTODFrame>(call.sp())->skyMod7Cursor = skyMod7Cursor4;
+                as<TodSetTODFrame>(call.sp())->ambientCursor = ambientCursor3;
+                const uint64_t fpValue2 = s2Value5;
+                resetTodSlot = static_cast<uint32_t>(fpValue2);
+                call.leave(t0, 0);
+                call.leave(t9, t9Value);
+            }
         }
-    }
-next14:
-    // type: fp ResetTodSlot
-    {
+        while (true)
         {
-            f[0] = as<ResetTodSlot>(resetTodSlot)->ambientRed;
-            const uint32_t v0Value6 = call.reg(t0) << 7;
-            const uint32_t ambientCursor = as<TodSetTODFrame>(call.sp())->ambientCursor;
-            const uint32_t slotSaved2 = call.reg(t9) + v0Value6;
-            element<&GameData::todInfo>(ambientCursor) = f[0];
-            f[0] = as<ResetTodSlot>(resetTodSlot)->ambientGreen;
-            const uint32_t t0Value5 = call.reg(t0) + 1;
-            as<TodSetTODFrame>(call.sp())->slotSaved = slotSaved2;
-            element<&GameData::todInfo>(slotSaved2 + 0x8) = f[0];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x1c)->fogBlue;
-            element<&GameData::todInfo>(slotSaved2 + 0xc) = f[0];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x28)->dirHeading;
-            element<&GameData::todInfo>(slotSaved2 + 0x10) = f[0];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x34)->dirBlue;
-            as<TodSetTODFrame>(call.sp())->slotCopy4 = slotSaved2;
-            as<TodSetTODFrame>(call.sp())->slotCopy8 = slotSaved2;
-            element<&GameData::todInfo>(slotSaved2 + 0x14) = f[0];
-            as<TodSetTODFrame>(call.sp())->slotCopyC = slotSaved2;
-            const uint32_t ambientCursor2 = as<TodSetTODFrame>(call.sp())->ambientCursor;
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x38)->backRed;
-            const uint32_t ambientCursor4 = ambientCursor2 + 0x80;
-            as<TodSetTODFrame>(call.sp())->ambientCursor = ambientCursor4;
-            const uint32_t moreSlots2 = static_cast<int64_t>(wide(t0Value5)) < 12;
-            as<TodSetTODFrame>(call.sp())->moreSlots = moreSlots2;
-            element<&GameData::todInfo>(slotSaved2 + 0x18) = f[1];
-            const uint32_t slotSaved = as<TodSetTODFrame>(call.sp())->slotSaved;
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogRed;
-            element<&GameData::todInfo>(slotSaved + 0x1c) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogGreen;
-            element<&GameData::todInfo>(slotSaved2 + 0x20) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogBlue;
-            element<&GameData::todInfo>(slotSaved2 + 0x24) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgRed;
-            element<&GameData::todInfo>(slotSaved2 + 0x28) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgGreen;
-            element<&GameData::todInfo>(slotSaved2 + 0x2c) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgBlue;
-            element<&GameData::todInfo>(slotSaved2 + 0x30) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirHeading;
-            element<&GameData::todInfo>(slotSaved2 + 0x34) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirPitch;
-            element<&GameData::todInfo>(slotSaved2 + 0x38) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirRed;
-            element<&GameData::todInfo>(slotSaved2 + 0x3c) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirGreen;
-            element<&GameData::todInfo>(slotSaved2 + 0x40) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirBlue;
-            element<&GameData::todInfo>(slotSaved2 + 0x44) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot)->dirBlue;
-            const uint32_t skyMode5 = as<ResetTodSlot>(resetTodSlot)->skyMode;
-            element<&GameData::todInfo>(slotSaved2 + 0x48) = f[1];
-            element<&GameData::todInfo>(slotSaved2 + 0x5c) = skyMode5;
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->backRed;
-            element<&GameData::todInfo>(slotSaved2 + 0x4c) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->backGreen;
-            element<&GameData::todInfo>(slotSaved2 + 0x50) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->backBlue;
-            element<&GameData::todInfo>(slotSaved2 + 0x54) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x8)->skyMod0;
-            element<&GameData::todInfo>(slotSaved2 + 0x58) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod1;
-            element<&GameData::todInfo>(slotSaved2 + 0x60) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod2;
-            element<&GameData::todInfo>(slotSaved2 + 0x64) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod3;
-            element<&GameData::todInfo>(slotSaved2 + 0x68) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod3;
-            const uint32_t slotCopy4 = as<TodSetTODFrame>(call.sp())->slotCopy4;
-            element<&GameData::todInfo>(slotCopy4 + 0x6c) = f[1];
-            f[0] = as<ResetTodSlot>(resetTodSlot)->skyMod4;
-            const uint32_t slotCopy8 = as<TodSetTODFrame>(call.sp())->slotCopy8;
-            element<&GameData::todInfo>(slotCopy8 + 0x70) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod5;
-            element<&GameData::todInfo>(slotSaved2 + 0x74) = f[1];
-            const uint32_t slotCopyC = as<TodSetTODFrame>(call.sp())->slotCopyC;
-            f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod7;
-            element<&GameData::todInfo>(slotCopyC + 0x78) = f[0];
-            f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod7;
-            const uint32_t skyMod7Cursor = as<TodSetTODFrame>(call.sp())->skyMod7Cursor;
-            const uint32_t fpValue = resetTodSlot + 0x80;
-            element<&GameData::todInfo>(skyMod7Cursor) = f[1];
-            const uint32_t skyMod7Cursor2 = as<TodSetTODFrame>(call.sp())->skyMod7Cursor;
-            moreSlots = as<TodSetTODFrame>(call.sp())->moreSlots;
-            const uint32_t skyMod7Cursor3 = skyMod7Cursor2 + 0x80;
-            as<TodSetTODFrame>(call.sp())->skyMod7Cursor = skyMod7Cursor3;
-            const uint32_t a3Value = moreSlots;
-            resetTodSlot = fpValue;
-            call.leave(v0, slotCopyC);
-            call.leave(v1, skyMode5);
-            call.leave(a0, slotSaved2);
-            call.leave(a1, skyMod7Cursor3);
-            call.leave(a2, slotSaved2);
-            call.leave(a3, a3Value);
-            call.leave(t0, t0Value5);
-            call.leave(t1, slotCopy4);
-            call.leave(t2, slotSaved2);
-            call.leave(t3, slotSaved2);
-            call.leave(t4, slotSaved2);
-            call.leave(t5, slotSaved2);
-            call.leave(t6, slotSaved2);
-            call.leave(t7, slotSaved2);
-            call.leave(s0, slotSaved2);
-            call.leave(s1, slotSaved2);
-            call.leave(s2, slotSaved2);
-            call.leave(s3, slotSaved2);
-            call.leave(s4, slotSaved2);
-            call.leave(s5, slotSaved2);
-            call.leave(s6, slotSaved2);
-            call.leave(s7, slotSaved2);
-            call.leave(t8, slotCopy8);
-            call.leave(fp, fpValue);
+    next14:
+            // type: fp ResetTodSlot
+            {
+                {
+                    f[0] = as<ResetTodSlot>(resetTodSlot)->ambientRed;
+                    const uint32_t v0Value6 = call.reg(t0) << 7;
+                    const uint32_t ambientCursor = as<TodSetTODFrame>(call.sp())->ambientCursor;
+                    const uint32_t slotSaved2 = call.reg(t9) + v0Value6;
+                    element<&GameData::todInfo>(ambientCursor) = f[0];
+                    f[0] = as<ResetTodSlot>(resetTodSlot)->ambientGreen;
+                    const uint32_t t0Value5 = call.reg(t0) + 1;
+                    as<TodSetTODFrame>(call.sp())->slotSaved = slotSaved2;
+                    element<&GameData::todInfo>(slotSaved2 + 0x8) = f[0];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x1c)->fogBlue;
+                    element<&GameData::todInfo>(slotSaved2 + 0xc) = f[0];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x28)->dirHeading;
+                    element<&GameData::todInfo>(slotSaved2 + 0x10) = f[0];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x34)->dirBlue;
+                    as<TodSetTODFrame>(call.sp())->slotCopy4 = slotSaved2;
+                    as<TodSetTODFrame>(call.sp())->slotCopy8 = slotSaved2;
+                    element<&GameData::todInfo>(slotSaved2 + 0x14) = f[0];
+                    as<TodSetTODFrame>(call.sp())->slotCopyC = slotSaved2;
+                    const uint32_t ambientCursor2 = as<TodSetTODFrame>(call.sp())->ambientCursor;
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x38)->backRed;
+                    const uint32_t ambientCursor4 = ambientCursor2 + 0x80;
+                    as<TodSetTODFrame>(call.sp())->ambientCursor = ambientCursor4;
+                    const uint32_t moreSlots2 = static_cast<int64_t>(wide(t0Value5)) < 12;
+                    as<TodSetTODFrame>(call.sp())->moreSlots = moreSlots2;
+                    element<&GameData::todInfo>(slotSaved2 + 0x18) = f[1];
+                    const uint32_t slotSaved = as<TodSetTODFrame>(call.sp())->slotSaved;
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogRed;
+                    element<&GameData::todInfo>(slotSaved + 0x1c) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogGreen;
+                    element<&GameData::todInfo>(slotSaved2 + 0x20) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->fogBlue;
+                    element<&GameData::todInfo>(slotSaved2 + 0x24) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgRed;
+                    element<&GameData::todInfo>(slotSaved2 + 0x28) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgGreen;
+                    element<&GameData::todInfo>(slotSaved2 + 0x2c) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->bgBlue;
+                    element<&GameData::todInfo>(slotSaved2 + 0x30) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirHeading;
+                    element<&GameData::todInfo>(slotSaved2 + 0x34) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirPitch;
+                    element<&GameData::todInfo>(slotSaved2 + 0x38) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirRed;
+                    element<&GameData::todInfo>(slotSaved2 + 0x3c) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirGreen;
+                    element<&GameData::todInfo>(slotSaved2 + 0x40) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->dirBlue;
+                    element<&GameData::todInfo>(slotSaved2 + 0x44) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot)->dirBlue;
+                    const uint32_t skyMode5 = as<ResetTodSlot>(resetTodSlot)->skyMode;
+                    element<&GameData::todInfo>(slotSaved2 + 0x48) = f[1];
+                    element<&GameData::todInfo>(slotSaved2 + 0x5c) = skyMode5;
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->backRed;
+                    element<&GameData::todInfo>(slotSaved2 + 0x4c) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->backGreen;
+                    element<&GameData::todInfo>(slotSaved2 + 0x50) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->backBlue;
+                    element<&GameData::todInfo>(slotSaved2 + 0x54) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x8)->skyMod0;
+                    element<&GameData::todInfo>(slotSaved2 + 0x58) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod1;
+                    element<&GameData::todInfo>(slotSaved2 + 0x60) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod2;
+                    element<&GameData::todInfo>(slotSaved2 + 0x64) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod3;
+                    element<&GameData::todInfo>(slotSaved2 + 0x68) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod3;
+                    const uint32_t slotCopy4 = as<TodSetTODFrame>(call.sp())->slotCopy4;
+                    element<&GameData::todInfo>(slotCopy4 + 0x6c) = f[1];
+                    f[0] = as<ResetTodSlot>(resetTodSlot)->skyMod4;
+                    const uint32_t slotCopy8 = as<TodSetTODFrame>(call.sp())->slotCopy8;
+                    element<&GameData::todInfo>(slotCopy8 + 0x70) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod5;
+                    element<&GameData::todInfo>(slotSaved2 + 0x74) = f[1];
+                    const uint32_t slotCopyC = as<TodSetTODFrame>(call.sp())->slotCopyC;
+                    f[0] = as<ResetTodSlot>(resetTodSlot - 0x4)->skyMod7;
+                    element<&GameData::todInfo>(slotCopyC + 0x78) = f[0];
+                    f[1] = as<ResetTodSlot>(resetTodSlot)->skyMod7;
+                    const uint32_t skyMod7Cursor = as<TodSetTODFrame>(call.sp())->skyMod7Cursor;
+                    const uint32_t fpValue = resetTodSlot + 0x80;
+                    element<&GameData::todInfo>(skyMod7Cursor) = f[1];
+                    const uint32_t skyMod7Cursor2 = as<TodSetTODFrame>(call.sp())->skyMod7Cursor;
+                    moreSlots = as<TodSetTODFrame>(call.sp())->moreSlots;
+                    const uint32_t skyMod7Cursor3 = skyMod7Cursor2 + 0x80;
+                    as<TodSetTODFrame>(call.sp())->skyMod7Cursor = skyMod7Cursor3;
+                    const uint32_t a3Value = moreSlots;
+                    resetTodSlot = fpValue;
+                    call.leave(v0, slotCopyC);
+                    call.leave(v1, skyMode5);
+                    call.leave(a0, slotSaved2);
+                    call.leave(a1, skyMod7Cursor3);
+                    call.leave(a2, slotSaved2);
+                    call.leave(a3, a3Value);
+                    call.leave(t0, t0Value5);
+                    call.leave(t1, slotCopy4);
+                    call.leave(t2, slotSaved2);
+                    call.leave(t3, slotSaved2);
+                    call.leave(t4, slotSaved2);
+                    call.leave(t5, slotSaved2);
+                    call.leave(t6, slotSaved2);
+                    call.leave(t7, slotSaved2);
+                    call.leave(s0, slotSaved2);
+                    call.leave(s1, slotSaved2);
+                    call.leave(s2, slotSaved2);
+                    call.leave(s3, slotSaved2);
+                    call.leave(s4, slotSaved2);
+                    call.leave(s5, slotSaved2);
+                    call.leave(s6, slotSaved2);
+                    call.leave(s7, slotSaved2);
+                    call.leave(t8, slotCopy8);
+                    call.leave(fp, fpValue);
+                }
+            }
+            if (wide(moreSlots) == 0)
+                break;
+            if (call.checkpoint(32, kNext14)) return;
         }
     }
-    if (wide(moreSlots) != 0)
-    {
-        if (call.checkpoint(32, kNext14)) return;
-        goto next14;
-    }
-done:
     {
         const uint64_t savedFp = as<TodSetTODFrame>(call.sp())->savedFp;
         resetTodSlot = static_cast<uint32_t>(savedFp);
@@ -1950,54 +1959,55 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
                 goto advance;
         }
         sdata->todTimeOfDayOn = call.reg(v0);
-        goto checkOn;
     }
-    call.leave(v0, sdata->todTimeOfDayOn);
-    call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
-        goto done;
-    call.leave(at, 0x3f800000); // 1.0f
-    f[20] = 0x3f800000u;
-    sdata->todTimeOfDayOn = 0;
-    if (call.callGuest(8, kFogSetChanged, kAfterFogSetChanged)) return;
-afterFogSetChanged:
-    f[21] = 0;
-    call.leave(s0, 0x4d0000);
-    if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights1)) return;
-afterPlightUpdateParaLights1:
-    call.leave(a0, 0);
-    f[12] = f[20];
-    f[13] = f[21];
-    f[14] = f[20];
-    f[15] = f[20];
-    f[16] = f[20];
-    f[17] = f[20];
-    if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects1)) return;
-afterTodSetSkyObjects1:
-    call.leave(a1, 0);
-    call.leave(a0, element<&GameData::todSky>(call.reg(s0) + 0x1480));
-    call.leave(s0, call.reg(s0) + 0x1480);
-    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode1)) return;
-afterViewSetSkyNode1:
-    call.leave(a0, 0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2)) return;
-afterViewSetSkyNode2:
-    call.leave(v0, element<&GameData::todSky>(call.reg(s0) + 0x1c0));
-    f[12] = f[20];
-    if (call.reg64(v0) != 0)
+    else
     {
+        call.leave(v0, sdata->todTimeOfDayOn);
+        call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
+        if (call.reg64(v0) == 0)
+            goto done;
+        call.leave(at, 0x3f800000); // 1.0f
+        f[20] = 0x3f800000u;
+        sdata->todTimeOfDayOn = 0;
+        if (call.callGuest(8, kFogSetChanged, kAfterFogSetChanged)) return;
+    afterFogSetChanged:
+        f[21] = 0;
+        call.leave(s0, 0x4d0000);
+        if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights1)) return;
+    afterPlightUpdateParaLights1:
+        call.leave(a0, 0);
+        f[12] = f[20];
         f[13] = f[21];
-        call.leave(a0, 4);
-        f[14] = f[12];
-        f[15] = f[12];
-        f[16] = f[12];
-        f[17] = f[12];
-        if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects2)) return;
+        f[14] = f[20];
+        f[15] = f[20];
+        f[16] = f[20];
+        f[17] = f[20];
+        if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects1)) return;
+    afterTodSetSkyObjects1:
+        call.leave(a1, 0);
+        call.leave(a0, element<&GameData::todSky>(call.reg(s0) + 0x1480));
+        call.leave(s0, call.reg(s0) + 0x1480);
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode1)) return;
+    afterViewSetSkyNode1:
+        call.leave(a0, 0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2)) return;
+    afterViewSetSkyNode2:
+        call.leave(v0, element<&GameData::todSky>(call.reg(s0) + 0x1c0));
+        f[12] = f[20];
+        if (call.reg64(v0) != 0)
+        {
+            f[13] = f[21];
+            call.leave(a0, 4);
+            f[14] = f[12];
+            f[15] = f[12];
+            f[16] = f[12];
+            f[17] = f[12];
+            if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects2)) return;
+        }
+    afterTodSetSkyObjects2:
+        call.leave(v0, sdata->todTimeOfDayOn);
     }
-afterTodSetSkyObjects2:
-    call.leave(v0, sdata->todTimeOfDayOn);
-checkOn:
     call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
         goto done;
@@ -2038,8 +2048,8 @@ advance:
     {
         call.leave(s7, 0x4d0000);
         call.leave(s5, 0);
-        goto blend;
     }
+    else
     {
         const uint32_t s5Value = call.reg(v1) << 7;
         // todInfo;
@@ -2049,7 +2059,6 @@ advance:
         call.leave(s5, s5Value);
         call.leave(s7, 0x4d0000);
     }
-blend:
     {
         const uint32_t s4Value = call.reg(a0) << 7;
         const uint32_t s0Value = call.reg(s7) + 0xe70;
@@ -2300,61 +2309,62 @@ checkIntensity:
     if (bozo::fcond(ctx))
     {
         call.leave(a2, call.reg(s7) + 0xe70);
-        goto nextIntensity;
     }
-    call.leave(v0, call.reg(s5) + call.reg(v1));
-    // type: v0 TodInfo14 0x4c
-    f[0] = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
-    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
-    call.leave(v0, call.reg(a2) + call.reg(s4));
-    // type: v0 TodInfo14
-    if (bozo::fcond(ctx))
+    else
     {
+        call.leave(v0, call.reg(s5) + call.reg(v1));
+        // type: v0 TodInfo14 0x4c
+        f[0] = as<TodInfo14>(call.reg(v0) - 0x4c)->backIntensity;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
+        call.leave(v0, call.reg(a2) + call.reg(s4));
+        // type: v0 TodInfo14
+        if (bozo::fcond(ctx))
         {
-            f[4] = 0x42c80000u;
-            const uint64_t todInfo1461 = call.reg64(v0);
-            // type: todInfo1461 TodInfo14
-            const uint64_t todInfo1449 = call.reg64(v0);
-            // type: todInfo1449 TodInfo14
-            f[4] = bozo::fdiv(ctx, f[1], f[4]);
-            f[2] = as<TodInfo14>(static_cast<uint32_t>(todInfo1461))->dirGreen;
-            f[1] = as<TodInfo14>(call.reg(v0))->dirRed;
-            const uint32_t todInfo143 = call.reg(a2) + call.reg(s5);
-            // type: todInfo143 TodInfo14
-            f[0] = as<TodInfo14>(static_cast<uint32_t>(todInfo1449))->dirBlue;
-            // type: todInfo143 TodInfo14
-            // type: todInfo143 TodInfo14
-            f[5] = as<TodInfo14>(todInfo143)->backRed;
-            f[6] = as<TodInfo14>(todInfo143)->backGreen;
-            f[3] = as<TodInfo14>(todInfo143)->backBlue;
-            f[0] = bozo::fmul(ctx, f[0], f[4]);
-            f[1] = bozo::fmul(ctx, f[1], f[4]);
-            f[2] = bozo::fmul(ctx, f[2], f[4]);
-            f[3] = bozo::fsub(ctx, f[3], f[0]);
-            sdata->todDirBlue = f[0];
-            f[5] = bozo::fsub(ctx, f[5], f[1]);
-            sdata->todDirRed = f[1];
-            f[6] = bozo::fsub(ctx, f[6], f[2]);
-            sdata->todDirGreen = f[2];
-            f[3] = bozo::fmul(ctx, f[22], f[3]);
-            f[5] = bozo::fmul(ctx, f[22], f[5]);
-            f[6] = bozo::fmul(ctx, f[22], f[6]);
-            f[0] = bozo::fadd(ctx, f[0], f[3]);
-            f[1] = bozo::fadd(ctx, f[1], f[5]);
-            f[2] = bozo::fadd(ctx, f[2], f[6]);
-            sdata->todBackBlue = f[0];
-            sdata->todBackRed = f[1];
-            sdata->todBackGreen = f[2];
-            call.leave(at, 0x42c80000);
-            call.leave(v0, todInfo143);
-            call.leave(v1, todInfo143);
-            call.leave64(a0, todInfo1449);
-            call.leave(a1, todInfo143);
+            {
+                f[4] = 0x42c80000u;
+                const uint64_t todInfo1461 = call.reg64(v0);
+                // type: todInfo1461 TodInfo14
+                const uint64_t todInfo1449 = call.reg64(v0);
+                // type: todInfo1449 TodInfo14
+                f[4] = bozo::fdiv(ctx, f[1], f[4]);
+                f[2] = as<TodInfo14>(static_cast<uint32_t>(todInfo1461))->dirGreen;
+                f[1] = as<TodInfo14>(call.reg(v0))->dirRed;
+                const uint32_t todInfo143 = call.reg(a2) + call.reg(s5);
+                // type: todInfo143 TodInfo14
+                f[0] = as<TodInfo14>(static_cast<uint32_t>(todInfo1449))->dirBlue;
+                // type: todInfo143 TodInfo14
+                // type: todInfo143 TodInfo14
+                f[5] = as<TodInfo14>(todInfo143)->backRed;
+                f[6] = as<TodInfo14>(todInfo143)->backGreen;
+                f[3] = as<TodInfo14>(todInfo143)->backBlue;
+                f[0] = bozo::fmul(ctx, f[0], f[4]);
+                f[1] = bozo::fmul(ctx, f[1], f[4]);
+                f[2] = bozo::fmul(ctx, f[2], f[4]);
+                f[3] = bozo::fsub(ctx, f[3], f[0]);
+                sdata->todDirBlue = f[0];
+                f[5] = bozo::fsub(ctx, f[5], f[1]);
+                sdata->todDirRed = f[1];
+                f[6] = bozo::fsub(ctx, f[6], f[2]);
+                sdata->todDirGreen = f[2];
+                f[3] = bozo::fmul(ctx, f[22], f[3]);
+                f[5] = bozo::fmul(ctx, f[22], f[5]);
+                f[6] = bozo::fmul(ctx, f[22], f[6]);
+                f[0] = bozo::fadd(ctx, f[0], f[3]);
+                f[1] = bozo::fadd(ctx, f[1], f[5]);
+                f[2] = bozo::fadd(ctx, f[2], f[6]);
+                sdata->todBackBlue = f[0];
+                sdata->todBackRed = f[1];
+                sdata->todBackGreen = f[2];
+                call.leave(at, 0x42c80000);
+                call.leave(v0, todInfo143);
+                call.leave(v1, todInfo143);
+                call.leave64(a0, todInfo1449);
+                call.leave(a1, todInfo143);
+            }
+            goto setLights;
         }
-        goto setLights;
+        call.leave(a2, call.reg(s7) + 0xe70);
     }
-    call.leave(a2, call.reg(s7) + 0xe70);
-nextIntensity:
     {
         f[1] = 0xbf800000u;
         v1Value9 = call.reg(a2) + 0x4c;
@@ -2783,40 +2793,41 @@ afterTodSetSkyObjects3:
     if (wide(skyMode2) != wide(skyMode))
     {
         f[12] = bozo::fsub(ctx, f[23], f[22]);
-        goto crossFade;
     }
-    f[14] = sdata->todSkyFogBurnThru;
-    f[12] = f[23];
-    f[15] = sdata->todSkyRedMod;
-    f[13] = f[24];
-    f[16] = sdata->todSkyGreenMod;
-    call.move(a0, s0);
-    f[17] = sdata->todSkyBlueMod;
-    if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects4)) return;
-afterTodSetSkyObjects4:
-    call.leave(v1, 0x70);
-    call.leave(v0, 0x4d0000);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x70u));
+    else
     {
-        const uint32_t v0Value25 = 0x4d0000u + 0x1480;
-        // todSky;
-        const uint32_t todSky2 = call.reg(v1) + v0Value25;
-        // type: todSky2 TodSky
-        hier = as<TodSky>(todSky2)->hier;
-        const uint64_t savedRa = as<TodUpdateFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value25);
-        call.leave(v1, todSky2);
-        call.leave(a0, hier);
-        call.leave64(ra, savedRa);
+        f[14] = sdata->todSkyFogBurnThru;
+        f[12] = f[23];
+        f[15] = sdata->todSkyRedMod;
+        f[13] = f[24];
+        f[16] = sdata->todSkyGreenMod;
+        call.move(a0, s0);
+        f[17] = sdata->todSkyBlueMod;
+        if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects4)) return;
+    afterTodSetSkyObjects4:
+        call.leave(v1, 0x70);
+        call.leave(v0, 0x4d0000);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x70u));
+        {
+            const uint32_t v0Value25 = 0x4d0000u + 0x1480;
+            // todSky;
+            const uint32_t todSky2 = call.reg(v1) + v0Value25;
+            // type: todSky2 TodSky
+            hier = as<TodSky>(todSky2)->hier;
+            const uint64_t savedRa = as<TodUpdateFrame>(call.sp())->savedRa;
+            call.leave(v0, v0Value25);
+            call.leave(v1, todSky2);
+            call.leave(a0, hier);
+            call.leave64(ra, savedRa);
+        }
+        if (wide(hier) == 0)
+            goto done;
+        call.leave(a1, 0);
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode3)) return;
+    afterViewSetSkyNode3:
+        call.leave(a0, 0);
+        goto setSkyNode;
     }
-    if (wide(hier) == 0)
-        goto done;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode3)) return;
-afterViewSetSkyNode3:
-    call.leave(a0, 0);
-    goto setSkyNode;
-crossFade:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[24]));
     if (bozo::fcond(ctx))
     {
@@ -2846,18 +2857,19 @@ fadeSkies:
         call.leave(s1, todSky3);
         call.leave(s2, s2Value3);
     }
-    if (wide(hier2) == 0)
-        goto afterViewSetSkyNode4;
-    f[13] = call.read<uint32_t>(0x4fa850); // 2.98e-07f
-    f[15] = sdata->todSkyRedMod;
-    f[16] = sdata->todSkyGreenMod;
-    f[17] = sdata->todSkyBlueMod;
-    if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects5)) return;
-afterTodSetSkyObjects5:
-    // type: s1 TodSky
-    call.leave(a0, as<TodSky>(call.reg(s1))->hier);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode4)) return;
+    if (wide(hier2) != 0)
+    {
+        f[13] = call.read<uint32_t>(0x4fa850); // 2.98e-07f
+        f[15] = sdata->todSkyRedMod;
+        f[16] = sdata->todSkyGreenMod;
+        f[17] = sdata->todSkyBlueMod;
+        if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects5)) return;
+    afterTodSetSkyObjects5:
+        // type: s1 TodSky
+        call.leave(a0, as<TodSky>(call.reg(s1))->hier);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode4)) return;
+    }
 afterViewSetSkyNode4:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s3)));
     {
@@ -2904,21 +2916,21 @@ clearSkies:
     }
 clearSky:
     call.leave(v1, call.reg(v1) + 0x70);
-    if (call.reg64(a0) == 0)
-        goto nextSky;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode6)) return;
-afterViewSetSkyNode6:
-    call.leave(a0, 0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode7)) return;
-afterViewSetSkyNode7:
+    if (call.reg64(a0) != 0)
     {
-        const uint32_t v1Value25 = call.reg(s1) + 0x460;
-        const uint32_t v1Value26 = v1Value25 + 0x70;
-        call.leave(v1, v1Value26);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode6)) return;
+    afterViewSetSkyNode6:
+        call.leave(a0, 0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode7)) return;
+    afterViewSetSkyNode7:
+        {
+            const uint32_t v1Value25 = call.reg(s1) + 0x460;
+            const uint32_t v1Value26 = v1Value25 + 0x70;
+            call.leave(v1, v1Value26);
+        }
     }
-nextSky:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s0)));
     if (call.reg64(v0) != 0)
     {

@@ -131,49 +131,53 @@ afterWriteKeys:
         call.leave(s3, resetObj4);
         resetObj4Saved = call.reg(s3);
     }
+    while (true)
+    {
 nextPlayer:
-    {
-        const uint32_t game = sdata->game;
-        const uint32_t v1Value = call.reg(s5) << 2;
-        const uint32_t v0Value2 = game + call.reg(s6);
-        const uint32_t v0Value3 = v0Value2 + v1Value;
-        // type: v0Value3 TheGame 0x1b0000
-        vehicle = element<&TheGame::playerVehicles>(v0Value3 + 0x28b0);
-        // type: vehicle Vehicle
-        const uint32_t a1Value = vehicle + 0xd0;
-        call.leave(v0, vehicle);
-        call.leave(v1, v1Value);
-        call.leave(a1, a1Value);
-    }
-    if (wide(vehicle) == 0)
-        goto noVehicle;
-    f[0] = as<Vehicle>(call.reg(v0))->positionWord;
-    call.move(a0, s1);
-    element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = f[0];
-    f[1] = as<Vehicle>(call.reg(v0))->positionWord4;
-    element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = f[1];
-    f[0] = as<Vehicle>(call.reg(v0))->positionWord8;
-    element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = f[0];
-    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
-afterMathfCopyMatrixNotAligned:
-    call.leave(s5, call.reg(s5) + 1);
-    goto playerDone;
-noVehicle:
-    element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = 0;
-    call.move(a0, s1);
-    element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = 0;
-    element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = 0;
-    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
-afterMathfUnitMatrix:
-    call.leave(s5, call.reg(s5) + 1);
-playerDone:
-    call.leave(s0, call.reg(s0) + 0x10);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 4);
-    call.leave(s1, call.reg(s1) + 0x40);
-    if (call.reg64(v0) != 0)
-    {
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v1Value = call.reg(s5) << 2;
+            const uint32_t v0Value2 = game + call.reg(s6);
+            const uint32_t v0Value3 = v0Value2 + v1Value;
+            // type: v0Value3 TheGame 0x1b0000
+            vehicle = element<&TheGame::playerVehicles>(v0Value3 + 0x28b0);
+            // type: vehicle Vehicle
+            const uint32_t a1Value = vehicle + 0xd0;
+            call.leave(v0, vehicle);
+            call.leave(v1, v1Value);
+            call.leave(a1, a1Value);
+        }
+        if (wide(vehicle) != 0)
+        {
+            f[0] = as<Vehicle>(call.reg(v0))->positionWord;
+            call.move(a0, s1);
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = f[0];
+            f[1] = as<Vehicle>(call.reg(v0))->positionWord4;
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = f[1];
+            f[0] = as<Vehicle>(call.reg(v0))->positionWord8;
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = f[0];
+            if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
+        afterMathfCopyMatrixNotAligned:
+            call.leave(s5, call.reg(s5) + 1);
+        }
+        else
+        {
+        noVehicle:
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x10) = 0;
+            call.move(a0, s1);
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x14) = 0;
+            element<&ResetObj::playerPosition>(call.reg(s0) + 0x18) = 0;
+            if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
+        afterMathfUnitMatrix:
+            call.leave(s5, call.reg(s5) + 1);
+        }
+    playerDone:
+        call.leave(s0, call.reg(s0) + 0x10);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 4);
+        call.leave(s1, call.reg(s1) + 0x40);
+        if (call.reg64(v0) == 0)
+            break;
         if (call.checkpoint(32, kNextPlayer)) return;
-        goto nextPlayer;
     }
     {
         const uint32_t playersKeySize = as<ResetObj>(resetObj4Saved - 0xb14)->playersKeySize;
@@ -368,46 +372,47 @@ players:
     call.leave(s2, 0);
     call.leave(s3, 0x1b0000);
     call.leave(s1, call.reg(s1) + 0x50);
+    while (true)
+    {
 nextPlayer:
-    {
-        const uint32_t game = sdata->game;
-        const uint32_t v1Value = call.reg(s2) << 2;
-        const uint32_t v0Value = game + call.reg(s3);
-        const uint32_t v0Value2 = v0Value + v1Value;
-        // type: v0Value2 TheGame 0x1b0000
-        vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
-        // type: vehicle Vehicle
-        const uint32_t a0Value = vehicle + 0xd0;
-        call.leave(v0, vehicle);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value);
-    }
-    if (wide(vehicle) != 0)
-    {
-        f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
-        call.move(a1, s1);
-        as<Vehicle>(call.reg(v0))->positionWord = f[0];
-        f[1] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
-        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-        f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
-        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
-    }
-afterMathfCopyMatrixNotAligned:
-    {
-        const uint32_t s2Value = call.reg(s2) + 1;
-        const uint32_t s1Value = call.reg(s1) + 0x40;
-        v0Value3 = static_cast<int64_t>(wide(s2Value)) < 2;
-        const uint32_t s0Value = call.reg(s0) + 0x10;
-        call.leave(v0, v0Value3);
-        call.leave(s0, s0Value);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-    }
-    if (wide(v0Value3) != 0)
-    {
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v1Value = call.reg(s2) << 2;
+            const uint32_t v0Value = game + call.reg(s3);
+            const uint32_t v0Value2 = v0Value + v1Value;
+            // type: v0Value2 TheGame 0x1b0000
+            vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
+            // type: vehicle Vehicle
+            const uint32_t a0Value = vehicle + 0xd0;
+            call.leave(v0, vehicle);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value);
+        }
+        if (wide(vehicle) != 0)
+        {
+            f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x10);
+            call.move(a1, s1);
+            as<Vehicle>(call.reg(v0))->positionWord = f[0];
+            f[1] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x14);
+            as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+            f[0] = element<&ResetObj::playerPosition>(call.reg(s0) + 0x18);
+            as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+            if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
+        }
+    afterMathfCopyMatrixNotAligned:
+        {
+            const uint32_t s2Value = call.reg(s2) + 1;
+            const uint32_t s1Value = call.reg(s1) + 0x40;
+            v0Value3 = static_cast<int64_t>(wide(s2Value)) < 2;
+            const uint32_t s0Value = call.reg(s0) + 0x10;
+            call.leave(v0, v0Value3);
+            call.leave(s0, s0Value);
+            call.leave(s1, s1Value);
+            call.leave(s2, s2Value);
+        }
+        if (wide(v0Value3) == 0)
+            break;
         if (call.checkpoint(32, kNextPlayer)) return;
-        goto nextPlayer;
     }
     call.leave(s0, 0x590);
     goto returnSize;
@@ -686,46 +691,47 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
         call.leave(s7, s7Value);
         call.leave(fp, fpValue);
     }
+    while (true)
+    {
 v10Player:
-    {
-        const uint32_t game = sdata->game;
-        const uint32_t v1Value = call.reg(s3) << 2;
-        const uint32_t v0Value = game + call.reg(s5);
-        const uint32_t v0Value2 = v0Value + v1Value;
-        // type: v0Value2 TheGame 0x1b0000
-        vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
-        // type: vehicle Vehicle
-        const uint32_t a0Value2 = vehicle + 0xd0;
-        call.leave(v0, vehicle);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
-    }
-    if (wide(vehicle) != 0)
-    {
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-        call.move(a1, s2);
-        as<Vehicle>(call.reg(v0))->positionWord = f[0];
-        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
-    }
-afterMathfCopyMatrixNotAligned1:
-    {
-        const uint32_t s3Value = call.reg(s3) + 1;
-        const uint32_t s2Value2 = call.reg(s2) + 0x40;
-        v0Value3 = static_cast<int64_t>(wide(s3Value)) < 2;
-        const uint32_t s1Value = call.reg(s1) + 0x10;
-        call.leave(v0, v0Value3);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value2);
-        call.leave(s3, s3Value);
-    }
-    if (wide(v0Value3) != 0)
-    {
+        {
+            const uint32_t game = sdata->game;
+            const uint32_t v1Value = call.reg(s3) << 2;
+            const uint32_t v0Value = game + call.reg(s5);
+            const uint32_t v0Value2 = v0Value + v1Value;
+            // type: v0Value2 TheGame 0x1b0000
+            vehicle = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
+            // type: vehicle Vehicle
+            const uint32_t a0Value2 = vehicle + 0xd0;
+            call.leave(v0, vehicle);
+            call.leave(v1, v1Value);
+            call.leave(a0, a0Value2);
+        }
+        if (wide(vehicle) != 0)
+        {
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            call.move(a1, s2);
+            as<Vehicle>(call.reg(v0))->positionWord = f[0];
+            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+            as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+            as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+            if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
+        }
+    afterMathfCopyMatrixNotAligned1:
+        {
+            const uint32_t s3Value = call.reg(s3) + 1;
+            const uint32_t s2Value2 = call.reg(s2) + 0x40;
+            v0Value3 = static_cast<int64_t>(wide(s3Value)) < 2;
+            const uint32_t s1Value = call.reg(s1) + 0x10;
+            call.leave(v0, v0Value3);
+            call.leave(s1, s1Value);
+            call.leave(s2, s2Value2);
+            call.leave(s3, s3Value);
+        }
+        if (wide(v0Value3) == 0)
+            break;
         if (call.checkpoint(32, kV10Player)) return;
-        goto v10Player;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
     call.move(s6, s4);
@@ -842,46 +848,47 @@ notV10:
         call.leave(s7, s7Value2);
         call.leave(fp, fpValue2);
     }
+    while (true)
+    {
 v11Player:
-    {
-        const uint32_t game4 = sdata->game;
-        const uint32_t v1Value2 = call.reg(s3) << 2;
-        const uint32_t v0Value5 = game4 + call.reg(s5);
-        const uint32_t v0Value6 = v0Value5 + v1Value2;
-        // type: v0Value6 TheGame 0x1b0000
-        vehicle2 = element<&TheGame::playerVehicles>(v0Value6 + 0x28b0);
-        // type: vehicle2 Vehicle
-        const uint32_t a0Value8 = vehicle2 + 0xd0;
-        call.leave(v0, vehicle2);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value8);
-    }
-    if (wide(vehicle2) != 0)
-    {
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-        call.move(a1, s2);
-        as<Vehicle>(call.reg(v0))->positionWord = f[0];
-        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
-    }
-afterMathfCopyMatrixNotAligned2:
-    {
-        const uint32_t s3Value2 = call.reg(s3) + 1;
-        const uint32_t s2Value4 = call.reg(s2) + 0x40;
-        v0Value7 = static_cast<int64_t>(wide(s3Value2)) < 2;
-        const uint32_t s1Value2 = call.reg(s1) + 0x10;
-        call.leave(v0, v0Value7);
-        call.leave(s1, s1Value2);
-        call.leave(s2, s2Value4);
-        call.leave(s3, s3Value2);
-    }
-    if (wide(v0Value7) != 0)
-    {
+        {
+            const uint32_t game4 = sdata->game;
+            const uint32_t v1Value2 = call.reg(s3) << 2;
+            const uint32_t v0Value5 = game4 + call.reg(s5);
+            const uint32_t v0Value6 = v0Value5 + v1Value2;
+            // type: v0Value6 TheGame 0x1b0000
+            vehicle2 = element<&TheGame::playerVehicles>(v0Value6 + 0x28b0);
+            // type: vehicle2 Vehicle
+            const uint32_t a0Value8 = vehicle2 + 0xd0;
+            call.leave(v0, vehicle2);
+            call.leave(v1, v1Value2);
+            call.leave(a0, a0Value8);
+        }
+        if (wide(vehicle2) != 0)
+        {
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            call.move(a1, s2);
+            as<Vehicle>(call.reg(v0))->positionWord = f[0];
+            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+            as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+            as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+            if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
+        }
+    afterMathfCopyMatrixNotAligned2:
+        {
+            const uint32_t s3Value2 = call.reg(s3) + 1;
+            const uint32_t s2Value4 = call.reg(s2) + 0x40;
+            v0Value7 = static_cast<int64_t>(wide(s3Value2)) < 2;
+            const uint32_t s1Value2 = call.reg(s1) + 0x10;
+            call.leave(v0, v0Value7);
+            call.leave(s1, s1Value2);
+            call.leave(s2, s2Value4);
+            call.leave(s3, s3Value2);
+        }
+        if (wide(v0Value7) == 0)
+            break;
         if (call.checkpoint(32, kV11Player)) return;
-        goto v11Player;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
     call.move(s6, s4);
@@ -950,30 +957,31 @@ afterViewSetTOD2:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
 afterHoserGetHoserInfo1:
     call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV11);
+    while (true)
+    {
 v11Hoser:
-    {
-        const uint64_t a2Value = call.read<uint64_t>(call.reg(v1)); // block copy
-        const uint64_t a3Value2 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-        const uint64_t a0Value9 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-        const uint64_t a1Value4 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-        call.write<uint64_t>(call.reg(v0), a2Value); // block copy
-        call.write<uint64_t>(call.reg(v0) + 8, a3Value2); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x10, a0Value9); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x18, a1Value4); // block copy
-        hoserEndV11 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11;
-        v1Value3 = call.reg(v1) + 0x20;
-        const uint32_t v0Value8 = call.reg(v0) + 0x20;
-        call.leave(v0, v0Value8);
-        call.leave(v1, v1Value3);
-        call.leave64(a0, a0Value9);
-        call.leave64(a1, a1Value4);
-        call.leave(a2, hoserEndV11);
-        call.leave64(a3, a3Value2);
-    }
-    if (wide(v1Value3) != wide(hoserEndV11))
-    {
+        {
+            const uint64_t a2Value = call.read<uint64_t>(call.reg(v1)); // block copy
+            const uint64_t a3Value2 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+            const uint64_t a0Value9 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
+            const uint64_t a1Value4 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v0), a2Value); // block copy
+            call.write<uint64_t>(call.reg(v0) + 8, a3Value2); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x10, a0Value9); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x18, a1Value4); // block copy
+            hoserEndV11 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV11;
+            v1Value3 = call.reg(v1) + 0x20;
+            const uint32_t v0Value8 = call.reg(v0) + 0x20;
+            call.leave(v0, v0Value8);
+            call.leave(v1, v1Value3);
+            call.leave64(a0, a0Value9);
+            call.leave64(a1, a1Value4);
+            call.leave(a2, hoserEndV11);
+            call.leave64(a3, a3Value2);
+        }
+        if (wide(v1Value3) == wide(hoserEndV11))
+            break;
         if (call.checkpoint(32, kV11Hoser)) return;
-        goto v11Hoser;
     }
     call.leave(v0, 1);
     goto finish;
@@ -1007,46 +1015,47 @@ notV11:
         call.leave(s7, s7Value3);
         call.leave(fp, fpValue3);
     }
+    while (true)
+    {
 v12Player:
-    {
-        const uint32_t game5 = sdata->game;
-        const uint32_t v1Value4 = call.reg(s3) << 2;
-        const uint32_t v0Value10 = game5 + call.reg(s6);
-        const uint32_t v0Value11 = v0Value10 + v1Value4;
-        // type: v0Value11 TheGame 0x1b0000
-        vehicle3 = element<&TheGame::playerVehicles>(v0Value11 + 0x28b0);
-        // type: vehicle3 Vehicle
-        const uint32_t a0Value11 = vehicle3 + 0xd0;
-        call.leave(v0, vehicle3);
-        call.leave(v1, v1Value4);
-        call.leave(a0, a0Value11);
-    }
-    if (wide(vehicle3) != 0)
-    {
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-        call.move(a1, s2);
-        as<Vehicle>(call.reg(v0))->positionWord = f[0];
-        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
-    }
-afterMathfCopyMatrixNotAligned3:
-    {
-        const uint32_t s3Value3 = call.reg(s3) + 1;
-        const uint32_t s2Value6 = call.reg(s2) + 0x40;
-        v0Value12 = static_cast<int64_t>(wide(s3Value3)) < 2;
-        const uint32_t s1Value3 = call.reg(s1) + 0x10;
-        call.leave(v0, v0Value12);
-        call.leave(s1, s1Value3);
-        call.leave(s2, s2Value6);
-        call.leave(s3, s3Value3);
-    }
-    if (wide(v0Value12) != 0)
-    {
+        {
+            const uint32_t game5 = sdata->game;
+            const uint32_t v1Value4 = call.reg(s3) << 2;
+            const uint32_t v0Value10 = game5 + call.reg(s6);
+            const uint32_t v0Value11 = v0Value10 + v1Value4;
+            // type: v0Value11 TheGame 0x1b0000
+            vehicle3 = element<&TheGame::playerVehicles>(v0Value11 + 0x28b0);
+            // type: vehicle3 Vehicle
+            const uint32_t a0Value11 = vehicle3 + 0xd0;
+            call.leave(v0, vehicle3);
+            call.leave(v1, v1Value4);
+            call.leave(a0, a0Value11);
+        }
+        if (wide(vehicle3) != 0)
+        {
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            call.move(a1, s2);
+            as<Vehicle>(call.reg(v0))->positionWord = f[0];
+            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+            as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+            as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+            if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
+        }
+    afterMathfCopyMatrixNotAligned3:
+        {
+            const uint32_t s3Value3 = call.reg(s3) + 1;
+            const uint32_t s2Value6 = call.reg(s2) + 0x40;
+            v0Value12 = static_cast<int64_t>(wide(s3Value3)) < 2;
+            const uint32_t s1Value3 = call.reg(s1) + 0x10;
+            call.leave(v0, v0Value12);
+            call.leave(s1, s1Value3);
+            call.leave(s2, s2Value6);
+            call.leave(s3, s3Value3);
+        }
+        if (wide(v0Value12) == 0)
+            break;
         if (call.checkpoint(32, kV12Player)) return;
-        goto v12Player;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
     call.move(s6, s5);
@@ -1115,30 +1124,31 @@ afterViewSetTOD3:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
     call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV12);
+    while (true)
+    {
 v12Hoser:
-    {
-        const uint64_t a2Value2 = call.read<uint64_t>(call.reg(v1)); // block copy
-        const uint64_t a3Value3 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-        const uint64_t a0Value12 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-        const uint64_t a1Value6 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-        call.write<uint64_t>(call.reg(v0), a2Value2); // block copy
-        call.write<uint64_t>(call.reg(v0) + 8, a3Value3); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x10, a0Value12); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x18, a1Value6); // block copy
-        hoserEndV12 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12;
-        v1Value5 = call.reg(v1) + 0x20;
-        const uint32_t v0Value13 = call.reg(v0) + 0x20;
-        call.leave(v0, v0Value13);
-        call.leave(v1, v1Value5);
-        call.leave64(a0, a0Value12);
-        call.leave64(a1, a1Value6);
-        call.leave(a2, hoserEndV12);
-        call.leave64(a3, a3Value3);
-    }
-    if (wide(v1Value5) != wide(hoserEndV12))
-    {
+        {
+            const uint64_t a2Value2 = call.read<uint64_t>(call.reg(v1)); // block copy
+            const uint64_t a3Value3 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+            const uint64_t a0Value12 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
+            const uint64_t a1Value6 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v0), a2Value2); // block copy
+            call.write<uint64_t>(call.reg(v0) + 8, a3Value3); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x10, a0Value12); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x18, a1Value6); // block copy
+            hoserEndV12 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV12;
+            v1Value5 = call.reg(v1) + 0x20;
+            const uint32_t v0Value13 = call.reg(v0) + 0x20;
+            call.leave(v0, v0Value13);
+            call.leave(v1, v1Value5);
+            call.leave64(a0, a0Value12);
+            call.leave64(a1, a1Value6);
+            call.leave(a2, hoserEndV12);
+            call.leave64(a3, a3Value3);
+        }
+        if (wide(v1Value5) == wide(hoserEndV12))
+            break;
         if (call.checkpoint(32, kV12Hoser)) return;
-        goto v12Hoser;
     }
     call.leave(v0, 1);
     goto finish;
@@ -1172,46 +1182,47 @@ notV12:
         call.leave(s7, s7Value4);
         call.leave(fp, fpValue4);
     }
+    while (true)
+    {
 v13Player:
-    {
-        const uint32_t game6 = sdata->game;
-        const uint32_t v1Value6 = call.reg(s3) << 2;
-        const uint32_t v0Value15 = game6 + call.reg(s6);
-        const uint32_t v0Value16 = v0Value15 + v1Value6;
-        // type: v0Value16 TheGame 0x1b0000
-        vehicle4 = element<&TheGame::playerVehicles>(v0Value16 + 0x28b0);
-        // type: vehicle4 Vehicle
-        const uint32_t a0Value14 = vehicle4 + 0xd0;
-        call.leave(v0, vehicle4);
-        call.leave(v1, v1Value6);
-        call.leave(a0, a0Value14);
-    }
-    if (wide(vehicle4) != 0)
-    {
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-        call.move(a1, s2);
-        as<Vehicle>(call.reg(v0))->positionWord = f[0];
-        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
-    }
-afterMathfCopyMatrixNotAligned4:
-    {
-        const uint32_t s3Value4 = call.reg(s3) + 1;
-        const uint32_t s2Value8 = call.reg(s2) + 0x40;
-        v0Value17 = static_cast<int64_t>(wide(s3Value4)) < 2;
-        const uint32_t s1Value4 = call.reg(s1) + 0x10;
-        call.leave(v0, v0Value17);
-        call.leave(s1, s1Value4);
-        call.leave(s2, s2Value8);
-        call.leave(s3, s3Value4);
-    }
-    if (wide(v0Value17) != 0)
-    {
+        {
+            const uint32_t game6 = sdata->game;
+            const uint32_t v1Value6 = call.reg(s3) << 2;
+            const uint32_t v0Value15 = game6 + call.reg(s6);
+            const uint32_t v0Value16 = v0Value15 + v1Value6;
+            // type: v0Value16 TheGame 0x1b0000
+            vehicle4 = element<&TheGame::playerVehicles>(v0Value16 + 0x28b0);
+            // type: vehicle4 Vehicle
+            const uint32_t a0Value14 = vehicle4 + 0xd0;
+            call.leave(v0, vehicle4);
+            call.leave(v1, v1Value6);
+            call.leave(a0, a0Value14);
+        }
+        if (wide(vehicle4) != 0)
+        {
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            call.move(a1, s2);
+            as<Vehicle>(call.reg(v0))->positionWord = f[0];
+            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+            as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+            as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+            if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
+        }
+    afterMathfCopyMatrixNotAligned4:
+        {
+            const uint32_t s3Value4 = call.reg(s3) + 1;
+            const uint32_t s2Value8 = call.reg(s2) + 0x40;
+            v0Value17 = static_cast<int64_t>(wide(s3Value4)) < 2;
+            const uint32_t s1Value4 = call.reg(s1) + 0x10;
+            call.leave(v0, v0Value17);
+            call.leave(s1, s1Value4);
+            call.leave(s2, s2Value8);
+            call.leave(s3, s3Value4);
+        }
+        if (wide(v0Value17) == 0)
+            break;
         if (call.checkpoint(32, kV13Player)) return;
-        goto v13Player;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x190));
     call.move(s6, s4);
@@ -1279,30 +1290,31 @@ afterViewSetTOD4:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
 afterHoserGetHoserInfo3:
     call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV13);
+    while (true)
+    {
 v13Hoser:
-    {
-        const uint64_t a2Value3 = call.read<uint64_t>(call.reg(v1)); // block copy
-        const uint64_t a3Value4 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-        const uint64_t a0Value15 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-        const uint64_t a1Value8 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-        call.write<uint64_t>(call.reg(v0), a2Value3); // block copy
-        call.write<uint64_t>(call.reg(v0) + 8, a3Value4); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x10, a0Value15); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x18, a1Value8); // block copy
-        hoserEndV13 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13;
-        v1Value7 = call.reg(v1) + 0x20;
-        const uint32_t v0Value18 = call.reg(v0) + 0x20;
-        call.leave(v0, v0Value18);
-        call.leave(v1, v1Value7);
-        call.leave64(a0, a0Value15);
-        call.leave64(a1, a1Value8);
-        call.leave(a2, hoserEndV13);
-        call.leave64(a3, a3Value4);
-    }
-    if (wide(v1Value7) != wide(hoserEndV13))
-    {
+        {
+            const uint64_t a2Value3 = call.read<uint64_t>(call.reg(v1)); // block copy
+            const uint64_t a3Value4 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+            const uint64_t a0Value15 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
+            const uint64_t a1Value8 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v0), a2Value3); // block copy
+            call.write<uint64_t>(call.reg(v0) + 8, a3Value4); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x10, a0Value15); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x18, a1Value8); // block copy
+            hoserEndV13 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV13;
+            v1Value7 = call.reg(v1) + 0x20;
+            const uint32_t v0Value18 = call.reg(v0) + 0x20;
+            call.leave(v0, v0Value18);
+            call.leave(v1, v1Value7);
+            call.leave64(a0, a0Value15);
+            call.leave64(a1, a1Value8);
+            call.leave(a2, hoserEndV13);
+            call.leave64(a3, a3Value4);
+        }
+        if (wide(v1Value7) == wide(hoserEndV13))
+            break;
         if (call.checkpoint(32, kV13Hoser)) return;
-        goto v13Hoser;
     }
     call.leave(v0, 1);
     goto finish;
@@ -1338,46 +1350,47 @@ notV13:
         call.leave(s7, s7Value5);
         call.leave(fp, fpValue5);
     }
+    while (true)
+    {
 v14Player:
-    {
-        const uint32_t game7 = sdata->game;
-        const uint32_t v1Value8 = call.reg(s3) << 2;
-        const uint32_t v0Value19 = game7 + call.reg(s6);
-        const uint32_t v0Value20 = v0Value19 + v1Value8;
-        // type: v0Value20 TheGame 0x1b0000
-        vehicle5 = element<&TheGame::playerVehicles>(v0Value20 + 0x28b0);
-        // type: vehicle5 Vehicle
-        const uint32_t a0Value17 = vehicle5 + 0xd0;
-        call.leave(v0, vehicle5);
-        call.leave(v1, v1Value8);
-        call.leave(a0, a0Value17);
-    }
-    if (wide(vehicle5) != 0)
-    {
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
-        call.move(a1, s2);
-        as<Vehicle>(call.reg(v0))->positionWord = f[0];
-        f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
-        as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
-        as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
-        if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
-    }
-afterMathfCopyMatrixNotAligned5:
-    {
-        const uint32_t s3Value5 = call.reg(s3) + 1;
-        const uint32_t s2Value10 = call.reg(s2) + 0x40;
-        v0Value21 = static_cast<int64_t>(wide(s3Value5)) < 2;
-        const uint32_t s1Value5 = call.reg(s1) + 0x10;
-        call.leave(v0, v0Value21);
-        call.leave(s1, s1Value5);
-        call.leave(s2, s2Value10);
-        call.leave(s3, s3Value5);
-    }
-    if (wide(v0Value21) != 0)
-    {
+        {
+            const uint32_t game7 = sdata->game;
+            const uint32_t v1Value8 = call.reg(s3) << 2;
+            const uint32_t v0Value19 = game7 + call.reg(s6);
+            const uint32_t v0Value20 = v0Value19 + v1Value8;
+            // type: v0Value20 TheGame 0x1b0000
+            vehicle5 = element<&TheGame::playerVehicles>(v0Value20 + 0x28b0);
+            // type: vehicle5 Vehicle
+            const uint32_t a0Value17 = vehicle5 + 0xd0;
+            call.leave(v0, vehicle5);
+            call.leave(v1, v1Value8);
+            call.leave(a0, a0Value17);
+        }
+        if (wide(vehicle5) != 0)
+        {
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+            call.move(a1, s2);
+            as<Vehicle>(call.reg(v0))->positionWord = f[0];
+            f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+            as<Vehicle>(call.reg(v0))->positionWord4 = f[1];
+            f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+            as<Vehicle>(call.reg(v0))->positionWord8 = f[0];
+            if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
+        }
+    afterMathfCopyMatrixNotAligned5:
+        {
+            const uint32_t s3Value5 = call.reg(s3) + 1;
+            const uint32_t s2Value10 = call.reg(s2) + 0x40;
+            v0Value21 = static_cast<int64_t>(wide(s3Value5)) < 2;
+            const uint32_t s1Value5 = call.reg(s1) + 0x10;
+            call.leave(v0, v0Value21);
+            call.leave(s1, s1Value5);
+            call.leave(s2, s2Value10);
+            call.leave(s3, s3Value5);
+        }
+        if (wide(v0Value21) == 0)
+            break;
         if (call.checkpoint(32, kV14Player)) return;
-        goto v14Player;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x190));
     call.move(s6, s4);
@@ -1445,30 +1458,31 @@ afterViewSetTOD5:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo4)) return;
 afterHoserGetHoserInfo4:
     call.leave(v1, as<ResetOldStyleReadFrame>(call.sp())->hoserSourceV14);
+    while (true)
+    {
 v14Hoser:
-    {
-        const uint64_t a3Value5 = call.read<uint64_t>(call.reg(v1)); // block copy
-        const uint64_t a0Value18 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
-        const uint64_t a1Value10 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
-        const uint64_t a2Value5 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
-        call.write<uint64_t>(call.reg(v0), a3Value5); // block copy
-        call.write<uint64_t>(call.reg(v0) + 8, a0Value18); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x10, a1Value10); // block copy
-        call.write<uint64_t>(call.reg(v0) + 0x18, a2Value5); // block copy
-        hoserEndV14 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14;
-        v1Value9 = call.reg(v1) + 0x20;
-        const uint32_t v0Value22 = call.reg(v0) + 0x20;
-        call.leave(v0, v0Value22);
-        call.leave(v1, v1Value9);
-        call.leave64(a0, a0Value18);
-        call.leave64(a1, a1Value10);
-        call.leave64(a2, a2Value5);
-        call.leave(a3, hoserEndV14);
-    }
-    if (wide(v1Value9) != wide(hoserEndV14))
-    {
+        {
+            const uint64_t a3Value5 = call.read<uint64_t>(call.reg(v1)); // block copy
+            const uint64_t a0Value18 = call.read<uint64_t>(call.reg(v1) + 8); // block copy
+            const uint64_t a1Value10 = call.read<uint64_t>(call.reg(v1) + 0x10); // block copy
+            const uint64_t a2Value5 = call.read<uint64_t>(call.reg(v1) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v0), a3Value5); // block copy
+            call.write<uint64_t>(call.reg(v0) + 8, a0Value18); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x10, a1Value10); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x18, a2Value5); // block copy
+            hoserEndV14 = as<ResetOldStyleReadFrame>(call.sp())->hoserEndV14;
+            v1Value9 = call.reg(v1) + 0x20;
+            const uint32_t v0Value22 = call.reg(v0) + 0x20;
+            call.leave(v0, v0Value22);
+            call.leave(v1, v1Value9);
+            call.leave64(a0, a0Value18);
+            call.leave64(a1, a1Value10);
+            call.leave64(a2, a2Value5);
+            call.leave(a3, hoserEndV14);
+        }
+        if (wide(v1Value9) == wide(hoserEndV14))
+            break;
         if (call.checkpoint(32, kV14Hoser)) return;
-        goto v14Hoser;
     }
     call.leave(a0, as<ResetOldStyleReadFrame>(call.sp())->colorsV14);
     if (call.callGuest(8, kCsColorLoad, kAfterLoad)) return;
@@ -1528,18 +1542,19 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
         call.leave(v1, 0x750000);
         call.leave(s0, sym::o__ti5reset.address);
     }
-    if (wide(ti5reset) != 0)
-        goto afterRttisi;
-     if (call.callGuest(8, kTf8resetcom, kAfterTf8resetcom)) return;
-afterTf8resetcom:
+    if (wide(ti5reset) == 0)
     {
-        const uint64_t s0Value = call.reg64(s0);
-        const uint32_t a2Value = sym::o__ti8resetcom;
-        call.leave64(a0, s0Value);
-        call.leave(a1, 0x4fac60u);
-        call.leave(a2, a2Value);
+         if (call.callGuest(8, kTf8resetcom, kAfterTf8resetcom)) return;
+    afterTf8resetcom:
+        {
+            const uint64_t s0Value = call.reg64(s0);
+            const uint32_t a2Value = sym::o__ti8resetcom;
+            call.leave64(a0, s0Value);
+            call.leave(a1, 0x4fac60u);
+            call.leave(a2, a2Value);
+        }
+        if (call.callGuest(8, kRttisi, kAfterRttisi)) return;
     }
-    if (call.callGuest(8, kRttisi, kAfterRttisi)) return;
 afterRttisi:
     call.move(v0, s0);
     call.leave64(ra, as<Ctor3Frame>(call.sp())->savedRa);

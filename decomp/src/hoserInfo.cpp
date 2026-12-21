@@ -257,25 +257,26 @@ firstMatrix:
     as<HoserInfo>(hoserInfo)->bookmarks[0].positionX = 0;
     as<HoserInfo>(hoserInfo)->bookmarks[0].positionY = 0;
     as<HoserInfo>(hoserInfo)->bookmarks[0].positionZ = 0;
-bookmark:
-    // type: s1 HoserBookmark -0x80
-    as<HoserBookmark>(call.reg(s1) + 0x80)->used = call.reg(s3);
-    call.move(a0, s2);
-    as<HoserBookmark>(call.reg(s1) + 0x80)->next = call.reg(s3);
-    as<HoserBookmark>(call.reg(s1) + 0x80)->prev = call.reg(s3);
-    call.leave(s1, call.reg(s1) + 0x60);
-    if (call.callGuest(8, kMathfUnitMatrix, kMatrixCleared)) return;
-matrixCleared:
-    // type: s2 HoserBookmark 0x10
-    as<HoserBookmark>(call.reg(s2) - 0x10)->positionX = 0;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s4)));
-    as<HoserBookmark>(call.reg(s2) - 0x10)->positionY = 0;
-    as<HoserBookmark>(call.reg(s2) - 0x10)->positionZ = 0;
-    call.leave(s2, call.reg(s2) + 0x60);
-    if (call.reg64(v0) != 0)
+    while (true)
     {
+bookmark:
+        // type: s1 HoserBookmark -0x80
+        as<HoserBookmark>(call.reg(s1) + 0x80)->used = call.reg(s3);
+        call.move(a0, s2);
+        as<HoserBookmark>(call.reg(s1) + 0x80)->next = call.reg(s3);
+        as<HoserBookmark>(call.reg(s1) + 0x80)->prev = call.reg(s3);
+        call.leave(s1, call.reg(s1) + 0x60);
+        if (call.callGuest(8, kMathfUnitMatrix, kMatrixCleared)) return;
+    matrixCleared:
+        // type: s2 HoserBookmark 0x10
+        as<HoserBookmark>(call.reg(s2) - 0x10)->positionX = 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s4)));
+        as<HoserBookmark>(call.reg(s2) - 0x10)->positionY = 0;
+        as<HoserBookmark>(call.reg(s2) - 0x10)->positionZ = 0;
+        call.leave(s2, call.reg(s2) + 0x60);
+        if (call.reg64(v0) == 0)
+            break;
         if (call.checkpoint(32, kBookmark)) return;
-        goto bookmark;
     }
     sdata->nextBookmark = 0;
     sdata->prevBookmark = 0;
@@ -333,66 +334,66 @@ TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, no
 found:
     call.move(s2, v0);
     call.leave(t0, 0x60);
-    if (static_cast<int64_t>(call.reg64(s2)) < 0)
-        goto done;
-    call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
-    call.leave(a0, 0xffffffff);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t0)));
+    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
     {
-        const uint32_t hoserBookmark = call.reg(v1) + hoserInfo;
-        // type: hoserBookmark HoserBookmark -0x80
-        next = as<HoserBookmark>(hoserBookmark + 0x80)->next;
-        const uint32_t prev = as<HoserBookmark>(hoserBookmark + 0x80)->prev;
-        sdata->nextBookmark = next;
-        sdata->prevBookmark = prev;
-        call.leave(v0, hoserBookmark);
-        call.leave(v1, prev);
-        call.leave(a1, next);
+        call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
+        call.leave(a0, 0xffffffff);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t0)));
+        {
+            const uint32_t hoserBookmark = call.reg(v1) + hoserInfo;
+            // type: hoserBookmark HoserBookmark -0x80
+            next = as<HoserBookmark>(hoserBookmark + 0x80)->next;
+            const uint32_t prev = as<HoserBookmark>(hoserBookmark + 0x80)->prev;
+            sdata->nextBookmark = next;
+            sdata->prevBookmark = prev;
+            call.leave(v0, hoserBookmark);
+            call.leave(v1, prev);
+            call.leave(a1, next);
+        }
+        if (wide(next) != 0xffffffffffffffffull)
+        {
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
+            call.leave(v0, call.reg(v1) + hoserInfo);
+            // type: v0 HoserBookmark -0x80
+            as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(s2);
+        }
+        call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(t0)));
+        call.leave(a3, sdata->nextBookmark);
+        call.move(a1, s0);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
+        {
+            const uint32_t s0Value = call.reg(v0) + 0x80;
+            const uint32_t hoserBookmark2 = hoserInfo + call.reg(v0);
+            // type: hoserBookmark2 HoserBookmark -0x80
+            const uint32_t s0Value2 = hoserInfo + s0Value;
+            const uint32_t hoserBookmark3 = call.reg(a0) + hoserInfo;
+            // type: hoserBookmark3 HoserBookmark -0x80
+            as<HoserBookmark>(hoserBookmark3 + 0x80)->next = call.reg(s2);
+            const uint32_t a0Value = s0Value2 + 0x50;
+            const uint32_t currentBookmark = as<HoserInfo>(hoserInfo)->currentBookmark;
+            as<HoserBookmark>(hoserBookmark2 + 0x80)->used = 1u;
+            as<HoserBookmark>(hoserBookmark2 + 0x80)->prev = currentBookmark;
+            as<HoserBookmark>(hoserBookmark2 + 0x80)->next = call.reg(a3);
+            call.leave(v0, hoserBookmark2);
+            call.leave(v1, currentBookmark);
+            call.leave(a0, a0Value);
+            call.leave(a2, 1);
+            call.leave(s0, s0Value2);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
+    positionCopied:
+        call.leave(a0, call.reg(s0) + 0x10);
+        call.move(a1, s3);
+        if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
+    matrixCopied:
+        {
+            const uint32_t bookmarkCount = as<HoserInfo>(hoserInfo)->bookmarkCount;
+            as<HoserInfo>(hoserInfo)->currentBookmark = call.reg(s2);
+            const uint32_t bookmarkCount2 = bookmarkCount + 1;
+            as<HoserInfo>(hoserInfo)->bookmarkCount = bookmarkCount2;
+        }
     }
-    if (wide(next) != 0xffffffffffffffffull)
-    {
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
-        call.leave(v0, call.reg(v1) + hoserInfo);
-        // type: v0 HoserBookmark -0x80
-        as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(s2);
-    }
-    call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(t0)));
-    call.leave(a3, sdata->nextBookmark);
-    call.move(a1, s0);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
-    {
-        const uint32_t s0Value = call.reg(v0) + 0x80;
-        const uint32_t hoserBookmark2 = hoserInfo + call.reg(v0);
-        // type: hoserBookmark2 HoserBookmark -0x80
-        const uint32_t s0Value2 = hoserInfo + s0Value;
-        const uint32_t hoserBookmark3 = call.reg(a0) + hoserInfo;
-        // type: hoserBookmark3 HoserBookmark -0x80
-        as<HoserBookmark>(hoserBookmark3 + 0x80)->next = call.reg(s2);
-        const uint32_t a0Value = s0Value2 + 0x50;
-        const uint32_t currentBookmark = as<HoserInfo>(hoserInfo)->currentBookmark;
-        as<HoserBookmark>(hoserBookmark2 + 0x80)->used = 1u;
-        as<HoserBookmark>(hoserBookmark2 + 0x80)->prev = currentBookmark;
-        as<HoserBookmark>(hoserBookmark2 + 0x80)->next = call.reg(a3);
-        call.leave(v0, hoserBookmark2);
-        call.leave(v1, currentBookmark);
-        call.leave(a0, a0Value);
-        call.leave(a2, 1);
-        call.leave(s0, s0Value2);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
-positionCopied:
-    call.leave(a0, call.reg(s0) + 0x10);
-    call.move(a1, s3);
-    if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
-matrixCopied:
-    {
-        const uint32_t bookmarkCount = as<HoserInfo>(hoserInfo)->bookmarkCount;
-        as<HoserInfo>(hoserInfo)->currentBookmark = call.reg(s2);
-        const uint32_t bookmarkCount2 = bookmarkCount + 1;
-        as<HoserInfo>(hoserInfo)->bookmarkCount = bookmarkCount2;
-    }
-done:
     call.move(v0, s2);
     return finish();
 }
@@ -443,97 +444,98 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
             call.leave64(s0, s0Value);
         }
     }
-    if (wide(currentBookmark) == 0)
-        goto done;
-    call.leave(s1, 0x60);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x60u));
+    if (wide(currentBookmark) != 0)
     {
-        const uint32_t hoserBookmark = call.reg(v1) + hoserInfo;
-        // type: hoserBookmark HoserBookmark -0x80
-        const uint32_t prev = as<HoserBookmark>(hoserBookmark + 0x80)->prev;
-        next = as<HoserBookmark>(hoserBookmark + 0x80)->next;
-        sdata->prevBookmark = prev;
-        sdata->nextBookmark = next;
-        call.leave(v0, next);
-        call.leave(v1, prev);
+        call.leave(s1, 0x60);
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x60u));
+        {
+            const uint32_t hoserBookmark = call.reg(v1) + hoserInfo;
+            // type: hoserBookmark HoserBookmark -0x80
+            const uint32_t prev = as<HoserBookmark>(hoserBookmark + 0x80)->prev;
+            next = as<HoserBookmark>(hoserBookmark + 0x80)->next;
+            sdata->prevBookmark = prev;
+            sdata->nextBookmark = next;
+            call.leave(v0, next);
+            call.leave(v1, prev);
+        }
+        if (wide(next) != call.reg64(a1))
+        {
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+            call.leave(v0, call.reg(a0) + hoserInfo);
+            // type: v0 HoserBookmark -0x80
+            as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(v1);
+        }
+        call.leave(v0, sdata->prevBookmark);
+        if (call.reg64(v0) == call.reg64(a1))
+        {
+            call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
+        }
+        else
+        {
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+            {
+                const uint32_t nextBookmark = sdata->nextBookmark;
+                const uint32_t hoserBookmark4 = call.reg(a0) + hoserInfo;
+                // type: hoserBookmark4 HoserBookmark -0x80
+                as<HoserBookmark>(hoserBookmark4 + 0x80)->next = nextBookmark;
+                const uint32_t currentBookmark2 = as<HoserInfo>(hoserInfo)->currentBookmark;
+                call.leave(v0, currentBookmark2);
+                call.leave(v1, hoserBookmark4);
+            }
+        }
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+        {
+            const uint32_t hoserBookmark2 = call.reg(v1) + hoserInfo;
+            // type: hoserBookmark2 HoserBookmark -0x80
+            as<HoserBookmark>(hoserBookmark2 + 0x80)->used = call.reg(a1);
+            currentBookmark3 = as<HoserInfo>(hoserInfo)->currentBookmark;
+            call.leave(v0, hoserBookmark2);
+            call.leave(v1, currentBookmark3);
+        }
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark3, call.reg(s1)));
+        {
+            const uint32_t hoserBookmark5 = call.reg(v0) + hoserInfo;
+            // type: hoserBookmark5 HoserBookmark -0x80
+            as<HoserBookmark>(hoserBookmark5 + 0x80)->next = call.reg(a1);
+            currentBookmark4 = as<HoserInfo>(hoserInfo)->currentBookmark;
+            call.leave(v0, currentBookmark4);
+            call.leave(v1, hoserBookmark5);
+        }
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, currentBookmark4, call.reg(s1)));
+        {
+            const uint32_t hoserBookmark3 = call.reg(v1) + hoserInfo;
+            // type: hoserBookmark3 HoserBookmark -0x80
+            as<HoserBookmark>(hoserBookmark3 + 0x80)->prev = call.reg(a1);
+            currentBookmark5 = as<HoserInfo>(hoserInfo)->currentBookmark;
+            call.leave(v0, hoserBookmark3);
+            call.leave(a0, currentBookmark5);
+        }
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark5, call.reg(s1)));
+        {
+            const uint32_t a0Value2 = call.reg(v0) + hoserInfo;
+            const uint32_t a0Value3 = a0Value2 + 0x90;
+            call.leave(a0, a0Value3);
+        }
+        if (call.callGuest(8, kMathfUnitMatrix, kCleared)) return;
+    cleared:
+        call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
+        call.leave(a1, 1);
+        call.leave(v0, as<HoserInfo>(hoserInfo)->bookmarkCount);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
+        {
+            const uint32_t bookmarkCount = call.reg(v0) - 0x1;
+            const uint32_t hoserBookmark6 = call.reg(a0) + hoserInfo;
+            // type: hoserBookmark6 HoserBookmark -0x80
+            const uint32_t prevBookmark = sdata->prevBookmark;
+            as<HoserInfo>(hoserInfo)->bookmarkCount = bookmarkCount;
+            as<HoserInfo>(hoserInfo)->currentBookmark = prevBookmark;
+            as<HoserBookmark>(hoserBookmark6 + 0x80)->positionZ = 0;
+            as<HoserBookmark>(hoserBookmark6 + 0x80)->positionX = 0;
+            as<HoserBookmark>(hoserBookmark6 + 0x80)->positionY = 0;
+            call.leave(v1, hoserBookmark6);
+            call.leave(a0, prevBookmark);
+        }
     }
-    if (wide(next) != call.reg64(a1))
-    {
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
-        call.leave(v0, call.reg(a0) + hoserInfo);
-        // type: v0 HoserBookmark -0x80
-        as<HoserBookmark>(call.reg(v0) + 0x80)->prev = call.reg(v1);
-    }
-    call.leave(v0, sdata->prevBookmark);
-    if (call.reg64(v0) == call.reg64(a1))
-    {
-        call.leave(v0, as<HoserInfo>(hoserInfo)->currentBookmark);
-        goto clear;
-    }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
-    {
-        const uint32_t nextBookmark = sdata->nextBookmark;
-        const uint32_t hoserBookmark4 = call.reg(a0) + hoserInfo;
-        // type: hoserBookmark4 HoserBookmark -0x80
-        as<HoserBookmark>(hoserBookmark4 + 0x80)->next = nextBookmark;
-        const uint32_t currentBookmark2 = as<HoserInfo>(hoserInfo)->currentBookmark;
-        call.leave(v0, currentBookmark2);
-        call.leave(v1, hoserBookmark4);
-    }
-clear:
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
-    {
-        const uint32_t hoserBookmark2 = call.reg(v1) + hoserInfo;
-        // type: hoserBookmark2 HoserBookmark -0x80
-        as<HoserBookmark>(hoserBookmark2 + 0x80)->used = call.reg(a1);
-        currentBookmark3 = as<HoserInfo>(hoserInfo)->currentBookmark;
-        call.leave(v0, hoserBookmark2);
-        call.leave(v1, currentBookmark3);
-    }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark3, call.reg(s1)));
-    {
-        const uint32_t hoserBookmark5 = call.reg(v0) + hoserInfo;
-        // type: hoserBookmark5 HoserBookmark -0x80
-        as<HoserBookmark>(hoserBookmark5 + 0x80)->next = call.reg(a1);
-        currentBookmark4 = as<HoserInfo>(hoserInfo)->currentBookmark;
-        call.leave(v0, currentBookmark4);
-        call.leave(v1, hoserBookmark5);
-    }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, currentBookmark4, call.reg(s1)));
-    {
-        const uint32_t hoserBookmark3 = call.reg(v1) + hoserInfo;
-        // type: hoserBookmark3 HoserBookmark -0x80
-        as<HoserBookmark>(hoserBookmark3 + 0x80)->prev = call.reg(a1);
-        currentBookmark5 = as<HoserInfo>(hoserInfo)->currentBookmark;
-        call.leave(v0, hoserBookmark3);
-        call.leave(a0, currentBookmark5);
-    }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, currentBookmark5, call.reg(s1)));
-    {
-        const uint32_t a0Value2 = call.reg(v0) + hoserInfo;
-        const uint32_t a0Value3 = a0Value2 + 0x90;
-        call.leave(a0, a0Value3);
-    }
-    if (call.callGuest(8, kMathfUnitMatrix, kCleared)) return;
-cleared:
-    call.leave(v1, as<HoserInfo>(hoserInfo)->currentBookmark);
-    call.leave(a1, 1);
-    call.leave(v0, as<HoserInfo>(hoserInfo)->bookmarkCount);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
-    {
-        const uint32_t bookmarkCount = call.reg(v0) - 0x1;
-        const uint32_t hoserBookmark6 = call.reg(a0) + hoserInfo;
-        // type: hoserBookmark6 HoserBookmark -0x80
-        const uint32_t prevBookmark = sdata->prevBookmark;
-        as<HoserInfo>(hoserInfo)->bookmarkCount = bookmarkCount;
-        as<HoserInfo>(hoserInfo)->currentBookmark = prevBookmark;
-        as<HoserBookmark>(hoserBookmark6 + 0x80)->positionZ = 0;
-        as<HoserBookmark>(hoserBookmark6 + 0x80)->positionX = 0;
-        as<HoserBookmark>(hoserBookmark6 + 0x80)->positionY = 0;
-        call.leave(v1, hoserBookmark6);
-        call.leave(a0, prevBookmark);
-    }
-done:
     call.move(v0, a1);
     return finish();
 }
@@ -601,25 +603,26 @@ firstMatrix:
     as<HoserInfo>(hoserInfo)->bookmarks[0].positionX = 0;
     as<HoserInfo>(hoserInfo)->bookmarks[0].positionY = 0;
     as<HoserInfo>(hoserInfo)->bookmarks[0].positionZ = 0;
-bookmark:
-    // type: s1 HoserBookmark -0x80
-    as<HoserBookmark>(call.reg(s1) + 0x80)->used = call.reg(s3);
-    call.move(a0, s2);
-    as<HoserBookmark>(call.reg(s1) + 0x80)->next = call.reg(s3);
-    as<HoserBookmark>(call.reg(s1) + 0x80)->prev = call.reg(s3);
-    call.leave(s1, call.reg(s1) + 0x60);
-    if (call.callGuest(8, kMathfUnitMatrix, kMatrixCleared)) return;
-matrixCleared:
-    // type: s2 HoserBookmark 0x10
-    as<HoserBookmark>(call.reg(s2) - 0x10)->positionX = 0;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s4)));
-    as<HoserBookmark>(call.reg(s2) - 0x10)->positionY = 0;
-    as<HoserBookmark>(call.reg(s2) - 0x10)->positionZ = 0;
-    call.leave(s2, call.reg(s2) + 0x60);
-    if (call.reg64(v0) != 0)
+    while (true)
     {
+bookmark:
+        // type: s1 HoserBookmark -0x80
+        as<HoserBookmark>(call.reg(s1) + 0x80)->used = call.reg(s3);
+        call.move(a0, s2);
+        as<HoserBookmark>(call.reg(s1) + 0x80)->next = call.reg(s3);
+        as<HoserBookmark>(call.reg(s1) + 0x80)->prev = call.reg(s3);
+        call.leave(s1, call.reg(s1) + 0x60);
+        if (call.callGuest(8, kMathfUnitMatrix, kMatrixCleared)) return;
+    matrixCleared:
+        // type: s2 HoserBookmark 0x10
+        as<HoserBookmark>(call.reg(s2) - 0x10)->positionX = 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s4)));
+        as<HoserBookmark>(call.reg(s2) - 0x10)->positionY = 0;
+        as<HoserBookmark>(call.reg(s2) - 0x10)->positionZ = 0;
+        call.leave(s2, call.reg(s2) + 0x60);
+        if (call.reg64(v0) == 0)
+            break;
         if (call.checkpoint(32, kBookmark)) return;
-        goto bookmark;
     }
     call.leave(v0, 1);
     sdata->nextBookmark = 0;
@@ -683,20 +686,20 @@ bookmark:
     // type: s0 HoserBookmark
     call.leave(v0, as<HoserBookmark>(hoserBookmark)->used);
     call.move(a0, s5);
-    if (call.reg64(v0) == call.reg64(s6))
-        goto next;
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfDist3, kMeasured)) return;
-measured:
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    if (!bozo::fcond(ctx))
+    if (call.reg64(v0) != call.reg64(s6))
     {
-        call.leave(s2, call.reg(s2) + 1);
-        goto advance;
+        call.move(a1, s1);
+        if (call.callGuest(8, kMathfDist3, kMeasured)) return;
+    measured:
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        if (!bozo::fcond(ctx))
+        {
+            call.leave(s2, call.reg(s2) + 1);
+            goto advance;
+        }
+        f[20] = f[0];
+        call.move(s4, s2);
     }
-    f[20] = f[0];
-    call.move(s4, s2);
-next:
     call.leave(s2, call.reg(s2) + 1);
 advance:
     {

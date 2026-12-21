@@ -658,22 +658,25 @@ haveValues:
     call.write<uint32_t>(call.reg(constants) + 0xc, f[5]);
     call.write<uint32_t>(call.reg(constants) + 4, f[4]);
     call.write<uint32_t>(call.reg(constants) + 8, f[20]);
-    if (wide(fogBackgroundColorIsSlaved) == 0)
-        goto notSlaved;
-    call.move(s2, s0);
-    call.move(s0, s3);
-    call.move(a0, s2);
-    call.move(a1, s1);
-    call.move(a2, s0);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kViewSetBgColor, kBgSet)) return;
-bgSet:
-    call.leave64(v0, call.reg64(s1) << 8);
-    goto fogcol;
-notSlaved:
-    call.move(s2, s0);
-    call.move(s0, s3);
-    call.leave64(v0, call.reg64(s1) << 8);
+    if (wide(fogBackgroundColorIsSlaved) != 0)
+    {
+        call.move(s2, s0);
+        call.move(s0, s3);
+        call.move(a0, s2);
+        call.move(a1, s1);
+        call.move(a2, s0);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kViewSetBgColor, kBgSet)) return;
+    bgSet:
+        call.leave64(v0, call.reg64(s1) << 8);
+    }
+    else
+    {
+    notSlaved:
+        call.move(s2, s0);
+        call.move(s0, s3);
+        call.leave64(v0, call.reg64(s1) << 8);
+    }
 fogcol:
     {
         const uint64_t v1Value4 = call.reg64(s0) << 16;
@@ -721,18 +724,20 @@ clip:
     {
         f[2] = call.reg(v1);
         f[2] = bozo::ps2f::fromInt(f[2]);
-        goto setClip;
     }
-unsignedCount:
+    else
     {
-        const uint64_t v0Value8 = call.reg64(v0) & 0x1ull;
-        const uint32_t v1Value7 = call.reg(v1) >> 1;
-        const uint64_t v0Value9 = v0Value8 | wide(v1Value7);
-        f[2] = static_cast<uint32_t>(v0Value9);
-        f[2] = bozo::ps2f::fromInt(f[2]);
-        f[2] = bozo::fadd(ctx, f[2], f[2]);
-        call.leave64(v0, v0Value9);
-        call.leave(v1, v1Value7);
+    unsignedCount:
+        {
+            const uint64_t v0Value8 = call.reg64(v0) & 0x1ull;
+            const uint32_t v1Value7 = call.reg(v1) >> 1;
+            const uint64_t v0Value9 = v0Value8 | wide(v1Value7);
+            f[2] = static_cast<uint32_t>(v0Value9);
+            f[2] = bozo::ps2f::fromInt(f[2]);
+            f[2] = bozo::fadd(ctx, f[2], f[2]);
+            call.leave64(v0, v0Value9);
+            call.leave(v1, v1Value7);
+        }
     }
 setClip:
     {

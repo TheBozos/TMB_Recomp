@@ -565,22 +565,22 @@ take:
 afterInit:
     call.leave(v0, as<TakeHitDat>(takeHitDat)->contact);
     call.move(a0, s1);
-    if (call.reg64(v0) != 0)
-        goto hitForce;
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
-afterMathfNormalize:
-    call.leave(at, 0x3f000000); // 0.5f
-    f[1] = 0x3f000000u;
-    f[20] = f[0];
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
-    if (bozo::fcond(ctx))
+    if (call.reg64(v0) == 0)
     {
-        f[20] = f[1];
-        goto kick;
+        call.move(a1, s1);
+        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
+    afterMathfNormalize:
+        call.leave(at, 0x3f000000); // 0.5f
+        f[1] = 0x3f000000u;
+        f[20] = f[0];
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = f[1];
+            goto kick;
+        }
+         goto kick;
     }
-     goto kick;
-hitForce:
     call.leave(at, 0x3fc00000); // 1.5f
     f[0] = 0x3fc00000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -841,14 +841,14 @@ afterTestHAT2:
         call.leave(a0, hierswitch2);
         call.leave(a1, 9);
     }
-    if (v0Value2 == 9ull)
-        goto bounce;
-    call.move(a0, s1);
-    if (call.callGuest(8, kDeactivate, kAfterDeactivate)) return;
-afterDeactivate:
-    call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
-    goto done;
-bounce:
+    if (v0Value2 != 9ull)
+    {
+        call.move(a0, s1);
+        if (call.callGuest(8, kDeactivate, kAfterDeactivate)) return;
+    afterDeactivate:
+        call.leave64(ra, as<TimberDebrisUpdateFrame>(call.sp())->savedRa);
+        goto done;
+    }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     if (bozo::fcond(ctx))
     {
@@ -889,8 +889,8 @@ afterMathfScaleVector3:
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<TimberDebris>(timberDebrisSaved)->sourceType);
-        goto checkPole;
     }
+    else
     {
         const uint32_t state2 = as<TimberDebris>(timberDebrisSaved)->state;
         const uint32_t state3 = state2 + 1;
@@ -898,7 +898,6 @@ afterMathfScaleVector3:
         const uint32_t sourceType = as<TimberDebris>(timberDebrisSaved)->sourceType;
         call.leave(v1, sourceType);
     }
-checkPole:
     call.leave(v0, 0x1775);
     call.leave(a0, timberDebrisSaved + 0x104);
     if (call.reg64(v1) == 0x1775ull)

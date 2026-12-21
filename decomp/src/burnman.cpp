@@ -234,180 +234,181 @@ afterHdHatTest:
     if (call.callGuest(8, kAllocPedDbId, kAfterAllocPedDbId)) return;
 afterAllocPedDbId:
     fieldAt<&BurnMan::ped>(self + 0x30) = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto afterRequestScream;
-    call.leave(s0, self + 4);
-    call.move(a1, v0);
-    call.move(a0, s0);
-    if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
-corpseReady:
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t ped = fieldAt<&BurnMan::ped>(self + 0x30);
-        word = as<PedPimp_s_ped>(ped + 0x4)->word;
-        as<PedPimp_s_ped>(ped + 0x88)->word = call.reg(s0);
-        call.leave(v0, ped);
-        call.leave(s6, word);
-        wordSaved = call.reg(s6);
-    }
-    if (wide(word) == 0)
-        goto afterRequestScream;
-    call.move(a0, s6);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
-afterHierSetCsDrawMe:
-    {
-        f[20] = 0;
-        as<HierCsPool>(wordSaved)->collideMe = call.reg(s1);
-        const uint32_t s1Value = call.sp() + offsetof(BurnManSpawnFrame, offsetX);
-        f[12] = 0x3f800000u;
-        f[13] = f[20];
-        const uint32_t s4Value = wordSaved + 0x20;
-        call.leave(at, 0x3f800000);
-        call.leave(a0, s1Value);
-        call.leave(a1, 0x46);
-        call.leave(a2, 0);
-        call.leave(s1, s1Value);
-        call.leave(s4, s4Value);
-    }
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
-afterParticleCreateFx:
-    {
-        const uint32_t s3Value = self + 0x20;
-        const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint64_t s4Value2 = call.reg64(s4);
-        as<HierCsPool>(wordSaved)->pitch = f[20];
-        const uint32_t a1Value3 = wordSaved + 0x60;
-        const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
-        const uint32_t s2Value = wordSaved + 0x10;
-        as<HierCsPool>(wordSaved)->roll = f[20];
-        fieldAt<&BurnMan::fireFx>(self + 0x1c) = call.reg(v0);
-        f[0] = as<HierCsPool>(cs2)->yaw;
-        as<HierCsPool>(wordSaved)->yaw = f[0];
-        call.leave(v1, vehicle);
-        call.leave64(a0, s4Value2);
-        call.leave(a1, a1Value3);
-        call.leave(a2, cs2);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
-    }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
-afterMathfRotMatrixRPH:
-    {
-        const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x150000ull | 0x5290ull;
-        const uint32_t vehicle2 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint32_t s0Value = game + static_cast<uint32_t>(v0Value);
-        const uint32_t a1Value4 = vehicle2 + 0x1d0;
-        call.leave64(v0, v0Value);
-        call.leave(a0, s0Value);
-        call.leave(a1, a1Value4);
-        call.leave(s0, s0Value);
-    }
-    if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
-afterAttractGetClosestPoint:
-    {
-        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s0));
-        const uint32_t a1Value5 = call.reg(v0) << 5;
-        fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
-        const uint64_t s3Value2 = call.reg64(s3);
-        const uint32_t a1Value6 = attractPoints + a1Value5;
-        call.leave(v1, attractPoints);
-        call.leave64(a0, s3Value2);
-        call.leave(a1, a1Value6);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
-afterMathfCopyVector:
-    {
-        const uint32_t vehicle3 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint64_t s3Value3 = call.reg64(s3);
-        const uint64_t s1Value2 = call.reg64(s1);
-        const uint32_t a1Value7 = vehicle3 + 0x1d0;
-        call.leave64(a0, s1Value2);
-        call.leave(a1, a1Value7);
-        call.leave64(a2, s3Value3);
-    }
-    if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint)) return;
-afterMathfRotationFromPointToPoint:
-    f[0] = as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ;
-    f[12] = call.read<uint32_t>(0x4f763c); // 0.00523599f
-    f[13] = call.read<uint32_t>(0x4f7640); // 0.0122173f
-    as<HierCsPool>(wordSaved)->yaw = f[0];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
-afterMathfRandf:
-    {
-        fieldAt<&BurnMan::turnRate>(self + 0x3c) = f[0];
-        const uint64_t s4Value3 = call.reg64(s4);
-        const uint32_t vehicle4 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint64_t s1Value3 = call.reg64(s1);
-        f[1] = 0x3f000000u;
-        const uint64_t s2Value2 = call.reg64(s2);
-        f[0] = as<Vehicle>(vehicle4)->bodyWidth;
-        as<BurnManSpawnFrame>(call.sp())->offsetY = f[20];
-        f[0] = f[0] ^ 0x80000000;
-        as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = f[20];
-        f[0] = bozo::fmul(ctx, f[0], f[1]);
-        as<BurnManSpawnFrame>(call.sp())->offsetX = f[0];
-        call.leave(at, 0x3f000000);
-        call.leave(v0, vehicle4);
-        call.leave64(a0, s4Value3);
-        call.leave64(a1, s1Value3);
-        call.leave64(a2, s2Value2);
-    }
-    if (call.callGuest(8, kMathfMulTransVec, kOffsetRotated)) return;
-offsetRotated:
-    {
-        const uint32_t vehicle5 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint64_t s2Value3 = call.reg64(s2);
-        const uint64_t s2Value4 = call.reg64(s2);
-        const uint32_t cs3 = as<Vehicle>(vehicle5)->cs;
-        const uint32_t a2Value = cs3 + 0x10;
-        call.leave(v0, vehicle5);
-        call.leave64(a0, s2Value3);
-        call.leave64(a1, s2Value4);
-        call.leave(a2, a2Value);
-    }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
-afterMathfAddVector:
-    call.move(a0, s6);
-    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
-afterHdReparentCsGrid:
-    {
-        f[0] = as<HierCsPool>(wordSaved)->positionZ;
-        const uint32_t ped2 = fieldAt<&BurnMan::ped>(self + 0x30);
-        f[0] = bozo::fsub(ctx, f[0], f[21]);
-        f[1] = call.read<uint32_t>(0x4f7644); // 0.4f
-        f[12] = 0x3fc00000u;
-        const uint32_t a0Value3 = ped2 + 0x34;
-        as<HierCsPool>(wordSaved)->positionZ = f[0];
-        fieldAt<&BurnMan::fallTime>(self + 0x38) = f[20];
-        fieldAt<&BurnMan::speed>(self + 0x44) = f[1];
-        call.leave(at, 0x3fc00000);
-        call.leave(a0, a0Value3);
-    }
-    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
-afterAnimationSetSpeed:
-    {
-        const uint32_t ped3 = fieldAt<&BurnMan::ped>(self + 0x30);
-        const uint32_t a0Value4 = ped3 + 0x34;
-        call.leave(a0, a0Value4);
+        call.leave(s0, self + 4);
+        call.move(a1, v0);
+        call.move(a0, s0);
+        if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
+    corpseReady:
+        {
+            const uint32_t ped = fieldAt<&BurnMan::ped>(self + 0x30);
+            word = as<PedPimp_s_ped>(ped + 0x4)->word;
+            as<PedPimp_s_ped>(ped + 0x88)->word = call.reg(s0);
+            call.leave(v0, ped);
+            call.leave(s6, word);
+            wordSaved = call.reg(s6);
+        }
+        if (wide(word) == 0)
+            goto afterRequestScream;
+        call.move(a0, s6);
         call.leave(a1, 1);
+        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
+    afterHierSetCsDrawMe:
+        {
+            f[20] = 0;
+            as<HierCsPool>(wordSaved)->collideMe = call.reg(s1);
+            const uint32_t s1Value = call.sp() + offsetof(BurnManSpawnFrame, offsetX);
+            f[12] = 0x3f800000u;
+            f[13] = f[20];
+            const uint32_t s4Value = wordSaved + 0x20;
+            call.leave(at, 0x3f800000);
+            call.leave(a0, s1Value);
+            call.leave(a1, 0x46);
+            call.leave(a2, 0);
+            call.leave(s1, s1Value);
+            call.leave(s4, s4Value);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
+    afterParticleCreateFx:
+        {
+            const uint32_t s3Value = self + 0x20;
+            const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
+            const uint64_t s4Value2 = call.reg64(s4);
+            as<HierCsPool>(wordSaved)->pitch = f[20];
+            const uint32_t a1Value3 = wordSaved + 0x60;
+            const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
+            const uint32_t s2Value = wordSaved + 0x10;
+            as<HierCsPool>(wordSaved)->roll = f[20];
+            fieldAt<&BurnMan::fireFx>(self + 0x1c) = call.reg(v0);
+            f[0] = as<HierCsPool>(cs2)->yaw;
+            as<HierCsPool>(wordSaved)->yaw = f[0];
+            call.leave(v1, vehicle);
+            call.leave64(a0, s4Value2);
+            call.leave(a1, a1Value3);
+            call.leave(a2, cs2);
+            call.leave(s2, s2Value);
+            call.leave(s3, s3Value);
+        }
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
+    afterMathfRotMatrixRPH:
+        {
+            const uint32_t game = sdata->game;
+            const uint64_t v0Value = 0x150000ull | 0x5290ull;
+            const uint32_t vehicle2 = fieldAt<&BurnMan::vehicle>(self + 0x34);
+            const uint32_t s0Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t a1Value4 = vehicle2 + 0x1d0;
+            call.leave64(v0, v0Value);
+            call.leave(a0, s0Value);
+            call.leave(a1, a1Value4);
+            call.leave(s0, s0Value);
+        }
+        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
+    afterAttractGetClosestPoint:
+        {
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s0));
+            const uint32_t a1Value5 = call.reg(v0) << 5;
+            fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
+            const uint64_t s3Value2 = call.reg64(s3);
+            const uint32_t a1Value6 = attractPoints + a1Value5;
+            call.leave(v1, attractPoints);
+            call.leave64(a0, s3Value2);
+            call.leave(a1, a1Value6);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
+    afterMathfCopyVector:
+        {
+            const uint32_t vehicle3 = fieldAt<&BurnMan::vehicle>(self + 0x34);
+            const uint64_t s3Value3 = call.reg64(s3);
+            const uint64_t s1Value2 = call.reg64(s1);
+            const uint32_t a1Value7 = vehicle3 + 0x1d0;
+            call.leave64(a0, s1Value2);
+            call.leave(a1, a1Value7);
+            call.leave64(a2, s3Value3);
+        }
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint)) return;
+    afterMathfRotationFromPointToPoint:
+        f[0] = as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ;
+        f[12] = call.read<uint32_t>(0x4f763c); // 0.00523599f
+        f[13] = call.read<uint32_t>(0x4f7640); // 0.0122173f
+        as<HierCsPool>(wordSaved)->yaw = f[0];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
+    afterMathfRandf:
+        {
+            fieldAt<&BurnMan::turnRate>(self + 0x3c) = f[0];
+            const uint64_t s4Value3 = call.reg64(s4);
+            const uint32_t vehicle4 = fieldAt<&BurnMan::vehicle>(self + 0x34);
+            const uint64_t s1Value3 = call.reg64(s1);
+            f[1] = 0x3f000000u;
+            const uint64_t s2Value2 = call.reg64(s2);
+            f[0] = as<Vehicle>(vehicle4)->bodyWidth;
+            as<BurnManSpawnFrame>(call.sp())->offsetY = f[20];
+            f[0] = f[0] ^ 0x80000000;
+            as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ = f[20];
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            as<BurnManSpawnFrame>(call.sp())->offsetX = f[0];
+            call.leave(at, 0x3f000000);
+            call.leave(v0, vehicle4);
+            call.leave64(a0, s4Value3);
+            call.leave64(a1, s1Value3);
+            call.leave64(a2, s2Value2);
+        }
+        if (call.callGuest(8, kMathfMulTransVec, kOffsetRotated)) return;
+    offsetRotated:
+        {
+            const uint32_t vehicle5 = fieldAt<&BurnMan::vehicle>(self + 0x34);
+            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t s2Value4 = call.reg64(s2);
+            const uint32_t cs3 = as<Vehicle>(vehicle5)->cs;
+            const uint32_t a2Value = cs3 + 0x10;
+            call.leave(v0, vehicle5);
+            call.leave64(a0, s2Value3);
+            call.leave64(a1, s2Value4);
+            call.leave(a2, a2Value);
+        }
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+    afterMathfAddVector:
+        call.move(a0, s6);
+        if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
+    afterHdReparentCsGrid:
+        {
+            f[0] = as<HierCsPool>(wordSaved)->positionZ;
+            const uint32_t ped2 = fieldAt<&BurnMan::ped>(self + 0x30);
+            f[0] = bozo::fsub(ctx, f[0], f[21]);
+            f[1] = call.read<uint32_t>(0x4f7644); // 0.4f
+            f[12] = 0x3fc00000u;
+            const uint32_t a0Value3 = ped2 + 0x34;
+            as<HierCsPool>(wordSaved)->positionZ = f[0];
+            fieldAt<&BurnMan::fallTime>(self + 0x38) = f[20];
+            fieldAt<&BurnMan::speed>(self + 0x44) = f[1];
+            call.leave(at, 0x3fc00000);
+            call.leave(a0, a0Value3);
+        }
+        if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
+    afterAnimationSetSpeed:
+        {
+            const uint32_t ped3 = fieldAt<&BurnMan::ped>(self + 0x30);
+            const uint32_t a0Value4 = ped3 + 0x34;
+            call.leave(a0, a0Value4);
+            call.leave(a1, 1);
+        }
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
+    afterAnimationStart:
+        {
+            const uint32_t vehicle6 = fieldAt<&BurnMan::vehicle>(self + 0x34);
+            const uint32_t game2 = sdata->game;
+            const uint64_t a0Value5 = 0x1b0000ull | 0x2a50ull;
+            const uint32_t vehicleKind = as<Vehicle>(vehicle6)->vehicleKind;
+            const uint64_t s2Value5 = call.reg64(s2);
+            const uint32_t a0Value6 = game2 + static_cast<uint32_t>(a0Value5);
+            call.leave(v0, vehicle6);
+            call.leave(v1, game2);
+            call.leave(a0, a0Value6);
+            call.leave(a1, vehicleKind);
+            call.leave64(a2, s2Value5);
+        }
+        if (call.callGuest(8, kRequestScream, kAfterRequestScream)) return;
     }
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
-afterAnimationStart:
-    {
-        const uint32_t vehicle6 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint32_t game2 = sdata->game;
-        const uint64_t a0Value5 = 0x1b0000ull | 0x2a50ull;
-        const uint32_t vehicleKind = as<Vehicle>(vehicle6)->vehicleKind;
-        const uint64_t s2Value5 = call.reg64(s2);
-        const uint32_t a0Value6 = game2 + static_cast<uint32_t>(a0Value5);
-        call.leave(v0, vehicle6);
-        call.leave(v1, game2);
-        call.leave(a0, a0Value6);
-        call.leave(a1, vehicleKind);
-        call.leave64(a2, s2Value5);
-    }
-    if (call.callGuest(8, kRequestScream, kAfterRequestScream)) return;
 afterRequestScream:
     call.leave64(ra, as<BurnManSpawnFrame>(call.sp())->savedRa);
 tooHigh:
@@ -500,112 +501,113 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
     if (call.callGuest(8, kAllocPedDbId, kAfterAllocPedDbId)) return;
 afterAllocPedDbId:
     as<BurnMan>(burnManSaved)->ped = call.reg(v0);
-    if (call.reg64(v0) == 0)
-        goto afterAnimationStart;
-    call.leave(s0, burnManSaved + 4);
-    call.move(a1, v0);
-    call.move(a0, s0);
-    if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
-corpseReady:
+    if (call.reg64(v0) != 0)
     {
-        const uint32_t pedestrian = as<BurnMan>(burnManSaved)->ped;
-        // type: pedestrian Pedestrian
-        cs = as<Pedestrian>(pedestrian)->cs;
-        as<Pedestrian>(pedestrian)->strategy = call.reg(s0);
-        call.leave(v0, pedestrian);
-        call.leave(s3, cs);
-        csSaved = call.reg(s3);
-    }
-    if (wide(cs) == 0)
-        goto afterAnimationStart;
-    call.move(a0, s3);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
-afterHierSetCsDrawMe:
-    {
-        f[20] = 0;
-        as<HierCsPool>(csSaved)->collideMe = call.reg(s1);
-        const uint64_t a0Value2 = call.reg64(sp);
-        f[12] = 0x3f800000u;
-        f[13] = f[20];
-        call.leave(at, 0x3f800000);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, 0x46);
-        call.leave(a2, 0);
-    }
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
-afterParticleCreateFx:
-    call.leave(s1, burnManSaved + 0x20);
-    as<HierCsPool>(csSaved)->pitch = f[20];
-    call.leave(a0, csSaved + 0x20);
-    as<HierCsPool>(csSaved)->roll = f[20];
-    call.leave(a1, csSaved + 0x60);
-    as<HierCsPool>(csSaved)->yaw = f[20];
-    as<BurnMan>(burnManSaved)->fireFx = call.reg(v0);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
-afterMathfRotMatrixRPH:
-    {
-        const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x150000ull | 0x5290ull;
-        const uint64_t s4Value = call.reg64(s4);
-        const uint32_t s0Value = game + static_cast<uint32_t>(v0Value);
-        call.leave64(v0, v0Value);
-        call.leave(a0, s0Value);
-        call.leave64(a1, s4Value);
-        call.leave(s0, s0Value);
-    }
-    if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
-afterAttractGetClosestPoint:
-    {
-        const uint32_t points = as<AttractorPoints>(call.reg(s0))->points;
-        const uint32_t a1Value = call.reg(v0) << 5;
-        as<BurnMan>(burnManSaved)->attractPoint = call.reg(v0);
-        const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a1Value2 = points + a1Value;
-        call.leave(v1, points);
-        call.leave64(a0, s1Value);
-        call.leave(a1, a1Value2);
-    }
-    if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
-targetCopied:
-    call.move(a2, s1);
-    call.move(a0, sp);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint)) return;
-afterMathfRotationFromPointToPoint:
-    f[0] = as<BurnManSpawnLocFrame>(call.sp())->directionHeading;
-    f[12] = call.read<uint32_t>(0x4f7648); // 0.00523599f
-    f[13] = call.read<uint32_t>(0x4f764c); // 0.0122173f
-    as<HierCsPool>(csSaved)->yaw = f[0];
-    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
-afterMathfRandf:
-    as<BurnMan>(burnManSaved)->turnRate = f[0];
-    call.move(a1, s4);
-    call.leave(a0, csSaved + 0x10);
-    if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
-positionCopied:
-    call.move(a0, s3);
-    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
-afterHdReparentCsGrid:
-    {
-        const uint32_t ped = as<BurnMan>(burnManSaved)->ped;
-        f[0] = call.read<uint32_t>(0x4f7650); // 0.4f
-        as<BurnMan>(burnManSaved)->fallTime = f[20];
-        const uint32_t a0Value3 = ped + 0x34;
-        f[12] = 0x3fc00000u;
-        as<BurnMan>(burnManSaved)->speed = f[0];
-        call.leave(at, 0x3fc00000);
-        call.leave(a0, a0Value3);
-    }
-    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
-afterAnimationSetSpeed:
-    {
-        const uint32_t ped2 = as<BurnMan>(burnManSaved)->ped;
-        const uint32_t a0Value4 = ped2 + 0x34;
-        call.leave(a0, a0Value4);
+        call.leave(s0, burnManSaved + 4);
+        call.move(a1, v0);
+        call.move(a0, s0);
+        if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
+    corpseReady:
+        {
+            const uint32_t pedestrian = as<BurnMan>(burnManSaved)->ped;
+            // type: pedestrian Pedestrian
+            cs = as<Pedestrian>(pedestrian)->cs;
+            as<Pedestrian>(pedestrian)->strategy = call.reg(s0);
+            call.leave(v0, pedestrian);
+            call.leave(s3, cs);
+            csSaved = call.reg(s3);
+        }
+        if (wide(cs) == 0)
+            goto afterAnimationStart;
+        call.move(a0, s3);
         call.leave(a1, 1);
+        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
+    afterHierSetCsDrawMe:
+        {
+            f[20] = 0;
+            as<HierCsPool>(csSaved)->collideMe = call.reg(s1);
+            const uint64_t a0Value2 = call.reg64(sp);
+            f[12] = 0x3f800000u;
+            f[13] = f[20];
+            call.leave(at, 0x3f800000);
+            call.leave64(a0, a0Value2);
+            call.leave(a1, 0x46);
+            call.leave(a2, 0);
+        }
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
+    afterParticleCreateFx:
+        call.leave(s1, burnManSaved + 0x20);
+        as<HierCsPool>(csSaved)->pitch = f[20];
+        call.leave(a0, csSaved + 0x20);
+        as<HierCsPool>(csSaved)->roll = f[20];
+        call.leave(a1, csSaved + 0x60);
+        as<HierCsPool>(csSaved)->yaw = f[20];
+        as<BurnMan>(burnManSaved)->fireFx = call.reg(v0);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
+    afterMathfRotMatrixRPH:
+        {
+            const uint32_t game = sdata->game;
+            const uint64_t v0Value = 0x150000ull | 0x5290ull;
+            const uint64_t s4Value = call.reg64(s4);
+            const uint32_t s0Value = game + static_cast<uint32_t>(v0Value);
+            call.leave64(v0, v0Value);
+            call.leave(a0, s0Value);
+            call.leave64(a1, s4Value);
+            call.leave(s0, s0Value);
+        }
+        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
+    afterAttractGetClosestPoint:
+        {
+            const uint32_t points = as<AttractorPoints>(call.reg(s0))->points;
+            const uint32_t a1Value = call.reg(v0) << 5;
+            as<BurnMan>(burnManSaved)->attractPoint = call.reg(v0);
+            const uint64_t s1Value = call.reg64(s1);
+            const uint32_t a1Value2 = points + a1Value;
+            call.leave(v1, points);
+            call.leave64(a0, s1Value);
+            call.leave(a1, a1Value2);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
+    targetCopied:
+        call.move(a2, s1);
+        call.move(a0, sp);
+        call.move(a1, s4);
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint)) return;
+    afterMathfRotationFromPointToPoint:
+        f[0] = as<BurnManSpawnLocFrame>(call.sp())->directionHeading;
+        f[12] = call.read<uint32_t>(0x4f7648); // 0.00523599f
+        f[13] = call.read<uint32_t>(0x4f764c); // 0.0122173f
+        as<HierCsPool>(csSaved)->yaw = f[0];
+        if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
+    afterMathfRandf:
+        as<BurnMan>(burnManSaved)->turnRate = f[0];
+        call.move(a1, s4);
+        call.leave(a0, csSaved + 0x10);
+        if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
+    positionCopied:
+        call.move(a0, s3);
+        if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
+    afterHdReparentCsGrid:
+        {
+            const uint32_t ped = as<BurnMan>(burnManSaved)->ped;
+            f[0] = call.read<uint32_t>(0x4f7650); // 0.4f
+            as<BurnMan>(burnManSaved)->fallTime = f[20];
+            const uint32_t a0Value3 = ped + 0x34;
+            f[12] = 0x3fc00000u;
+            as<BurnMan>(burnManSaved)->speed = f[0];
+            call.leave(at, 0x3fc00000);
+            call.leave(a0, a0Value3);
+        }
+        if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
+    afterAnimationSetSpeed:
+        {
+            const uint32_t ped2 = as<BurnMan>(burnManSaved)->ped;
+            const uint32_t a0Value4 = ped2 + 0x34;
+            call.leave(a0, a0Value4);
+            call.leave(a1, 1);
+        }
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
     }
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
 afterAnimationStart:
     call.leave64(ra, as<BurnManSpawnLocFrame>(call.sp())->savedRa);
     call.leave64(s4, as<BurnManSpawnLocFrame>(call.sp())->savedS4);
@@ -679,21 +681,21 @@ counted:
     if (call.reg64(v0) == 0)
         goto noPed;
     call.leave(a0, fieldAt<&CorpseStrategy::corpse>(call.reg(s1) + 0x8));
-    if (call.reg64(a0) == 0)
-        goto move;
-     if (call.callGuest(8, kCorpseIsResting, kRestChecked)) return;
-restChecked:
-    if (call.reg64(v0) != 0)
+    if (call.reg64(a0) != 0)
     {
-        fieldAt<&BurnMan::active>(self) = 0;
-        goto moved;
+         if (call.callGuest(8, kCorpseIsResting, kRestChecked)) return;
+    restChecked:
+        if (call.reg64(v0) != 0)
+        {
+            fieldAt<&BurnMan::active>(self) = 0;
+            goto moved;
+        }
+        call.move(a0, s1);
+        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated)) return;
+    corpseUpdated:
+        call.leave(v1, fieldAt<&BurnMan::ped>(self + 0x30));
+        goto scream;
     }
-    call.move(a0, s1);
-    if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated)) return;
-corpseUpdated:
-    call.leave(v1, fieldAt<&BurnMan::ped>(self + 0x30));
-    goto scream;
-move:
     call.move(a0, s0);
     if (call.callGuest(8, kMove, kMoved)) return;
 moved:
@@ -876,130 +878,132 @@ afterHdHatTest:
     {
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<HierCsPool>(wordSaved)->positionZ = f[0];
-        goto checkSpeed;
     }
-     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFallCounted)) return;
-fallCounted:
-    f[1] = call.reg(v0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = as<BurnMan>(self)->fallTime;
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<BurnMan>(self)->fallTime = f[0];
-    if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames1)) return;
-frames1:
-    call.move(s1, v0);
-    if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames2)) return;
-frames2:
-    call.move(s0, v0);
-    if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames3)) return;
-frames3:
-    f[1] = call.reg(s0);
-    f[1] = bozo::ps2f::fromInt(f[1]);
-    f[2] = as<BurnMan>(self)->fallTime;
-    f[3] = call.reg(v0);
-    f[3] = bozo::ps2f::fromInt(f[3]);
-    f[6] = call.read<uint32_t>(0x4f7654); // -16.1f
-    f[0] = bozo::fadd(ctx, f[2], f[2]);
-    call.leave(at, 0x45610000); // 3600.0f
-    f[7] = 0x45610000u;
-    f[1] = bozo::fadd(ctx, f[2], f[1]);
-    f[5] = as<HierCsPool>(wordSaved)->positionZ;
-    f[3] = bozo::fadd(ctx, f[2], f[3]);
-    f[4] = bozo::fmul(ctx, f[0], f[6]);
-    f[1] = bozo::fadd(ctx, f[1], f[1]);
-    f[3] = bozo::fadd(ctx, f[3], f[3]);
-    f[4] = bozo::fmul(ctx, f[4], f[0]);
-    f[1] = bozo::fmul(ctx, f[1], f[6]);
-    f[0] = call.reg(s1);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    f[4] = bozo::fdiv(ctx, f[4], f[7]);
-    f[1] = bozo::fmul(ctx, f[1], f[3]);
-    f[0] = bozo::fadd(ctx, f[2], f[0]);
-    f[3] = 0;
-    f[1] = bozo::fdiv(ctx, f[1], f[7]);
-    f[0] = bozo::fmul(ctx, f[0], f[3]);
-    f[2] = bozo::fmul(ctx, f[2], f[3]);
-    f[2] = bozo::fadd(ctx, f[2], f[4]);
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    f[0] = bozo::fsub(ctx, f[0], f[2]);
-    f[5] = bozo::fadd(ctx, f[5], f[0]);
-    as<HierCsPool>(wordSaved)->positionZ = f[5];
-checkSpeed:
+    else
+    {
+         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFallCounted)) return;
+    fallCounted:
+        f[1] = call.reg(v0);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+        f[0] = as<BurnMan>(self)->fallTime;
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        as<BurnMan>(self)->fallTime = f[0];
+        if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames1)) return;
+    frames1:
+        call.move(s1, v0);
+        if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames2)) return;
+    frames2:
+        call.move(s0, v0);
+        if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames3)) return;
+    frames3:
+        f[1] = call.reg(s0);
+        f[1] = bozo::ps2f::fromInt(f[1]);
+        f[2] = as<BurnMan>(self)->fallTime;
+        f[3] = call.reg(v0);
+        f[3] = bozo::ps2f::fromInt(f[3]);
+        f[6] = call.read<uint32_t>(0x4f7654); // -16.1f
+        f[0] = bozo::fadd(ctx, f[2], f[2]);
+        call.leave(at, 0x45610000); // 3600.0f
+        f[7] = 0x45610000u;
+        f[1] = bozo::fadd(ctx, f[2], f[1]);
+        f[5] = as<HierCsPool>(wordSaved)->positionZ;
+        f[3] = bozo::fadd(ctx, f[2], f[3]);
+        f[4] = bozo::fmul(ctx, f[0], f[6]);
+        f[1] = bozo::fadd(ctx, f[1], f[1]);
+        f[3] = bozo::fadd(ctx, f[3], f[3]);
+        f[4] = bozo::fmul(ctx, f[4], f[0]);
+        f[1] = bozo::fmul(ctx, f[1], f[6]);
+        f[0] = call.reg(s1);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[4] = bozo::fdiv(ctx, f[4], f[7]);
+        f[1] = bozo::fmul(ctx, f[1], f[3]);
+        f[0] = bozo::fadd(ctx, f[2], f[0]);
+        f[3] = 0;
+        f[1] = bozo::fdiv(ctx, f[1], f[7]);
+        f[0] = bozo::fmul(ctx, f[0], f[3]);
+        f[2] = bozo::fmul(ctx, f[2], f[3]);
+        f[2] = bozo::fadd(ctx, f[2], f[4]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fsub(ctx, f[0], f[2]);
+        f[5] = bozo::fadd(ctx, f[5], f[0]);
+        as<HierCsPool>(wordSaved)->positionZ = f[5];
+    }
     {
         const uint32_t fields = fieldAt<&BurnMan::fields>(self + 0x48);
         v0Value = static_cast<int64_t>(wide(fields)) < 601;
         f[12] = fieldAt<&BurnMan::speed>(self + 0x44);
         call.leave(v0, v0Value);
     }
-    if (wide(v0Value) != 0)
-        goto step;
-    f[20] = 0;
-    f[14] = call.read<uint32_t>(0x4f7658); // 0.02f
-    f[15] = call.read<uint32_t>(0x4f765c); // 0.001f
-    f[13] = f[20];
-    if (call.callGuest(8, kSmoothEasyIn, kSlowed)) return;
-slowed:
-    f[1] = f[0];
-    f[0] = call.read<uint32_t>(0x4f7660); // 0.15f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    as<BurnMan>(self)->speed = f[1];
-    if (!bozo::fcond(ctx))
-        goto running;
-    as<BurnMan>(self)->speed = f[20];
-    call.move(a1, s4);
-    call.move(a0, s2);
-    if (call.callGuest(8, kUpdateTippingOver, kTipped)) return;
-tipped:
+    if (wide(v0Value) == 0)
     {
-        const uint32_t ped2 = as<BurnMan>(self)->ped;
-        const uint32_t a0Value3 = ped2 + 0x4c;
-        call.leave(a0, a0Value3);
-    }
-    if (call.callGuest(8, kAnimationIsRunning, kTipChecked)) return;
-tipChecked:
-    if (call.reg64(v0) != 0)
-    {
+        f[20] = 0;
+        f[14] = call.read<uint32_t>(0x4f7658); // 0.02f
+        f[15] = call.read<uint32_t>(0x4f765c); // 0.001f
+        f[13] = f[20];
+        if (call.callGuest(8, kSmoothEasyIn, kSlowed)) return;
+    slowed:
+        f[1] = f[0];
+        f[0] = call.read<uint32_t>(0x4f7660); // 0.15f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        as<BurnMan>(self)->speed = f[1];
+        if (bozo::fcond(ctx))
+        {
+            as<BurnMan>(self)->speed = f[20];
+            call.move(a1, s4);
+            call.move(a0, s2);
+            if (call.callGuest(8, kUpdateTippingOver, kTipped)) return;
+        tipped:
+            {
+                const uint32_t ped2 = as<BurnMan>(self)->ped;
+                const uint32_t a0Value3 = ped2 + 0x4c;
+                call.leave(a0, a0Value3);
+            }
+            if (call.callGuest(8, kAnimationIsRunning, kTipChecked)) return;
+        tipChecked:
+            if (call.reg64(v0) != 0)
+            {
+                f[12] = as<BurnMan>(self)->speed;
+                goto step;
+            }
+            {
+                const uint32_t ped3 = as<BurnMan>(self)->ped;
+                const uint32_t a0Value4 = ped3 + 0x34;
+                call.leave(a0, a0Value4);
+            }
+            if (call.callGuest(8, kAnimationPause, kRunPaused)) return;
+        runPaused:
+            {
+                const uint32_t ped4 = as<BurnMan>(self)->ped;
+                const uint32_t a0Value5 = ped4 + 0x4c;
+                call.leave(a0, a0Value5);
+                call.leave(a1, 1);
+            }
+            if (call.callGuest(8, kAnimationStart, kTipStarted)) return;
+        tipStarted:
+            {
+                const uint32_t ped5 = as<BurnMan>(self)->ped;
+                f[12] = 0x3f800000u;
+                const uint32_t a0Value6 = ped5 + 0x4c;
+                call.leave(at, 0x3f800000);
+                call.leave(a0, a0Value6);
+            }
+            if (call.callGuest(8, kAnimationSetSpeed, kTipSpeedSet)) return;
+        tipSpeedSet:
+            f[12] = as<BurnMan>(self)->speed;
+            goto step;
+        }
+        {
+            f[12] = 0x40a00000u;
+            const uint32_t ped6 = as<BurnMan>(self)->ped;
+            f[12] = bozo::fmul(ctx, f[1], f[12]);
+            const uint32_t a0Value7 = ped6 + 0x34;
+            call.leave(at, 0x40a00000);
+            call.leave(a0, a0Value7);
+        }
+        if (call.callGuest(8, kAnimationSetSpeed, kRunSpeedSet)) return;
+    runSpeedSet:
         f[12] = as<BurnMan>(self)->speed;
-        goto step;
     }
-    {
-        const uint32_t ped3 = as<BurnMan>(self)->ped;
-        const uint32_t a0Value4 = ped3 + 0x34;
-        call.leave(a0, a0Value4);
-    }
-    if (call.callGuest(8, kAnimationPause, kRunPaused)) return;
-runPaused:
-    {
-        const uint32_t ped4 = as<BurnMan>(self)->ped;
-        const uint32_t a0Value5 = ped4 + 0x4c;
-        call.leave(a0, a0Value5);
-        call.leave(a1, 1);
-    }
-    if (call.callGuest(8, kAnimationStart, kTipStarted)) return;
-tipStarted:
-    {
-        const uint32_t ped5 = as<BurnMan>(self)->ped;
-        f[12] = 0x3f800000u;
-        const uint32_t a0Value6 = ped5 + 0x4c;
-        call.leave(at, 0x3f800000);
-        call.leave(a0, a0Value6);
-    }
-    if (call.callGuest(8, kAnimationSetSpeed, kTipSpeedSet)) return;
-tipSpeedSet:
-    f[12] = as<BurnMan>(self)->speed;
-    goto step;
-running:
-    {
-        f[12] = 0x40a00000u;
-        const uint32_t ped6 = as<BurnMan>(self)->ped;
-        f[12] = bozo::fmul(ctx, f[1], f[12]);
-        const uint32_t a0Value7 = ped6 + 0x34;
-        call.leave(at, 0x40a00000);
-        call.leave(a0, a0Value7);
-    }
-    if (call.callGuest(8, kAnimationSetSpeed, kRunSpeedSet)) return;
-runSpeedSet:
-    f[12] = as<BurnMan>(self)->speed;
 step:
     call.move(a0, sp);
     call.leave(a1, wordSaved + 0x30);
@@ -1127,71 +1131,73 @@ measured:
     if (!bozo::fcond(ctx))
     {
         call.move(a1, s3);
-        goto steer;
     }
-    call.leave(a1, fieldAt<&BurnMan::attractPoint>(self + 0x4c));
-    call.move(a0, s4);
-    if (call.callGuest(8, kAttractGetRandomTransPoint, kNewPoint)) return;
-newPoint:
+    else
     {
-        const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s4));
-        const uint32_t a1Value = call.reg(v0) << 5;
-        fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
-        const uint64_t s1Value2 = call.reg64(s1);
-        const uint32_t a1Value2 = attractPoints + a1Value;
-        call.leave(v1, attractPoints);
-        call.leave64(a0, s1Value2);
-        call.leave(a1, a1Value2);
+        call.leave(a1, fieldAt<&BurnMan::attractPoint>(self + 0x4c));
+        call.move(a0, s4);
+        if (call.callGuest(8, kAttractGetRandomTransPoint, kNewPoint)) return;
+    newPoint:
+        {
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s4));
+            const uint32_t a1Value = call.reg(v0) << 5;
+            fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
+            const uint64_t s1Value2 = call.reg64(s1);
+            const uint32_t a1Value2 = attractPoints + a1Value;
+            call.leave(v1, attractPoints);
+            call.leave64(a0, s1Value2);
+            call.leave(a1, a1Value2);
+        }
+        if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
+    targetCopied:
+        {
+            const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
+            const uint64_t s1Value3 = call.reg64(s1);
+            const uint64_t a0Value3 = call.reg64(sp);
+            const uint32_t a1Value3 = vehicle + 0x1d0;
+            call.leave64(a0, a0Value3);
+            call.leave(a1, a1Value3);
+            call.leave64(a2, s1Value3);
+        }
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kNewDirection)) return;
+    newDirection:
+        f[0] = as<HierCsPool>(wordSaved)->yaw;
+        call.leave(a0, call.sp() + offsetof(BurnManUpdateHeadingFrame, angle));
+        f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        as<BurnManUpdateHeadingFrame>(call.sp())->angle = f[0];
+        if (call.callGuest(8, kBoundFAngle, kNewAngleBounded)) return;
+    newAngleBounded:
+        f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
+        f[2] = call.read<uint32_t>(0x4f7664); // 0.349066f
+        f[0] = f[1] & 0x7FFFFFFFu;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            f[0] = 0;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            f[0] = as<HierCsPool>(wordSaved)->yaw;
+            if (bozo::fcond(ctx))
+            {
+                f[0] = bozo::fsub(ctx, f[0], f[2]);
+            }
+            else
+            {
+                f[0] = bozo::fadd(ctx, f[0], f[2]);
+            }
+            as<HierCsPool>(wordSaved)->yaw = f[0];
+        }
+        f[12] = call.read<uint32_t>(0x4f7668); // 0.00523599f
+        f[13] = call.read<uint32_t>(0x4f766c); // 0.0122173f
+         if (call.callGuest(8, kMathfRandf, kNewRate)) return;
+    newRate:
+        f[2] = f[0];
+        f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
+        f[0] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        fieldAt<&BurnMan::turnRate>(self + 0x3c) = f[2];
+        goto checkSign;
     }
-    if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
-targetCopied:
-    {
-        const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint64_t s1Value3 = call.reg64(s1);
-        const uint64_t a0Value3 = call.reg64(sp);
-        const uint32_t a1Value3 = vehicle + 0x1d0;
-        call.leave64(a0, a0Value3);
-        call.leave(a1, a1Value3);
-        call.leave64(a2, s1Value3);
-    }
-    if (call.callGuest(8, kMathfRotationFromPointToPoint, kNewDirection)) return;
-newDirection:
-    f[0] = as<HierCsPool>(wordSaved)->yaw;
-    call.leave(a0, call.sp() + offsetof(BurnManUpdateHeadingFrame, angle));
-    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->directionHeading;
-    f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<BurnManUpdateHeadingFrame>(call.sp())->angle = f[0];
-    if (call.callGuest(8, kBoundFAngle, kNewAngleBounded)) return;
-newAngleBounded:
-    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
-    f[2] = call.read<uint32_t>(0x4f7664); // 0.349066f
-    f[0] = f[1] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    if (!bozo::fcond(ctx))
-        goto pickRate;
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    f[0] = as<HierCsPool>(wordSaved)->yaw;
-    if (bozo::fcond(ctx))
-    {
-        f[0] = bozo::fsub(ctx, f[0], f[2]);
-        goto storeHeading;
-    }
-    f[0] = bozo::fadd(ctx, f[0], f[2]);
-storeHeading:
-    as<HierCsPool>(wordSaved)->yaw = f[0];
-pickRate:
-    f[12] = call.read<uint32_t>(0x4f7668); // 0.00523599f
-    f[13] = call.read<uint32_t>(0x4f766c); // 0.0122173f
-     if (call.callGuest(8, kMathfRandf, kNewRate)) return;
-newRate:
-    f[2] = f[0];
-    f[1] = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
-    f[0] = 0;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    fieldAt<&BurnMan::turnRate>(self + 0x3c) = f[2];
-    goto checkSign;
-steer:
     call.move(a2, s1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kDirection)) return;
@@ -1332,24 +1338,24 @@ groundBounded:
     f[0] = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s0, csSaved + 0x60);
-    if (!bozo::fcond(ctx))
-        goto landed;
-    f[1] = as<BurnMan>(self)->tipSpeed;
-    f[0] = call.read<uint32_t>(0x4f7678); // 0.00174533f
-    call.move(a0, s0);
-    f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<BurnMan>(self)->tipSpeed = f[1];
-    f[0] = as<HierCsPool>(csSaved)->pitch;
-    f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<HierCsPool>(csSaved)->pitch = f[0];
-    if (call.callGuest(8, kBoundFAngle, kPitchBounded)) return;
-pitchBounded:
-    call.move(a0, s4);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
-rotated:
-     goto lift;
-landed:
+    if (bozo::fcond(ctx))
+    {
+        f[1] = as<BurnMan>(self)->tipSpeed;
+        f[0] = call.read<uint32_t>(0x4f7678); // 0.00174533f
+        call.move(a0, s0);
+        f[1] = bozo::fsub(ctx, f[1], f[0]);
+        as<BurnMan>(self)->tipSpeed = f[1];
+        f[0] = as<HierCsPool>(csSaved)->pitch;
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        as<HierCsPool>(csSaved)->pitch = f[0];
+        if (call.callGuest(8, kBoundFAngle, kPitchBounded)) return;
+    pitchBounded:
+        call.move(a0, s4);
+        call.move(a1, s0);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
+    rotated:
+         goto lift;
+    }
     {
         const uint32_t fields = as<BurnMan>(self)->fields;
         v0Value = static_cast<int64_t>(wide(fields)) < 1180;

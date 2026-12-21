@@ -1293,59 +1293,59 @@ afterMathfDotProduct1:
     f[0] = call.read<uint32_t>(0x4fa7c0); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     call.leave64(ra, as<RigidBodyResolveCollisionFrame>(call.sp())->savedRa);
-    if (bozo::fcond(ctx))
-        goto separating;
-    f[0] = call.read<uint32_t>(0x4fa7c4); // -0.001f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    if (bozo::fcond(ctx))
+    if (!bozo::fcond(ctx))
     {
-        call.leave64(s5, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS5);
-        goto resting;
+        f[0] = call.read<uint32_t>(0x4fa7c4); // -0.001f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave64(s5, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS5);
+            goto resting;
+        }
+        {
+            f[20] = 0x3f800000u;
+            const uint64_t s2Value = call.reg64(s2);
+            f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
+            const uint64_t a1Value2 = call.reg64(sp);
+            f[20] = bozo::fadd(ctx, f[22], f[20]);
+            const uint64_t s4Value = call.reg64(s4);
+            f[20] = f[20] ^ 0x80000000;
+            f[20] = bozo::fmul(ctx, f[20], f[12]);
+            call.leave(at, 0x3f800000);
+            call.leave64(a0, s2Value);
+            call.leave64(a1, a1Value2);
+            call.leave64(a2, s4Value);
+        }
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
+    afterMathfCrossProduct2:
+        call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollisionFrame, inertiaRCrossN));
+        call.leave(a0, self + 0x70);
+        call.move(a1, s2);
+        call.move(a2, s0);
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia)) return;
+    afterInverseInertia:
+        call.move(a1, s0);
+        call.move(a0, s2);
+        call.move(a2, sp);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+    afterMathfCrossProduct3:
+        call.move(a0, s4);
+        call.move(a1, s2);
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+    afterMathfDotProduct2:
+        f[21] = bozo::fadd(ctx, f[21], f[0]);
+        call.move(a1, s4);
+        call.move(a0, s2);
+        f[12] = bozo::fdiv(ctx, f[20], f[21]);
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
+    afterMathfScaleVector:
+        call.move(a0, s3);
+        call.move(a1, s2);
+        call.move(a2, s5);
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse)) return;
+    afterApplyWorldImpulse:
+        call.leave64(ra, as<RigidBodyResolveCollisionFrame>(call.sp())->savedRa);
     }
-    {
-        f[20] = 0x3f800000u;
-        const uint64_t s2Value = call.reg64(s2);
-        f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
-        const uint64_t a1Value2 = call.reg64(sp);
-        f[20] = bozo::fadd(ctx, f[22], f[20]);
-        const uint64_t s4Value = call.reg64(s4);
-        f[20] = f[20] ^ 0x80000000;
-        f[20] = bozo::fmul(ctx, f[20], f[12]);
-        call.leave(at, 0x3f800000);
-        call.leave64(a0, s2Value);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, s4Value);
-    }
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
-afterMathfCrossProduct2:
-    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollisionFrame, inertiaRCrossN));
-    call.leave(a0, self + 0x70);
-    call.move(a1, s2);
-    call.move(a2, s0);
-    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia)) return;
-afterInverseInertia:
-    call.move(a1, s0);
-    call.move(a0, s2);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
-afterMathfCrossProduct3:
-    call.move(a0, s4);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
-afterMathfDotProduct2:
-    f[21] = bozo::fadd(ctx, f[21], f[0]);
-    call.move(a1, s4);
-    call.move(a0, s2);
-    f[12] = bozo::fdiv(ctx, f[20], f[21]);
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
-afterMathfScaleVector:
-    call.move(a0, s3);
-    call.move(a1, s2);
-    call.move(a2, s5);
-    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse)) return;
-afterApplyWorldImpulse:
-    call.leave64(ra, as<RigidBodyResolveCollisionFrame>(call.sp())->savedRa);
-separating:
     call.leave64(s5, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS5);
 resting:
     call.leave64(s4, as<RigidBodyResolveCollisionFrame>(call.sp())->savedS4);
@@ -1670,149 +1670,149 @@ afterMathfDotProduct1:
     f[0] = call.read<uint32_t>(0x4fa7b8); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     call.leave64(ra, as<RigidBodyResolveCollision2Frame>(call.sp())->savedRa);
-    if (bozo::fcond(ctx))
-        goto separating;
-    f[0] = call.read<uint32_t>(0x4fa7bc); // -0.001f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    if (bozo::fcond(ctx))
+    if (!bozo::fcond(ctx))
     {
-        call.leave64(fp, as<RigidBodyResolveCollision2Frame>(call.sp())->savedFp);
-        goto resting;
-    }
-    {
-        f[26] = 0x3f800000u;
-        const uint32_t s3Value = call.sp() + offsetof(RigidBodyResolveCollision2Frame, impulse);
+        f[0] = call.read<uint32_t>(0x4fa7bc); // -0.001f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave64(fp, as<RigidBodyResolveCollision2Frame>(call.sp())->savedFp);
+            goto resting;
+        }
+        {
+            f[26] = 0x3f800000u;
+            const uint32_t s3Value = call.sp() + offsetof(RigidBodyResolveCollision2Frame, impulse);
+            f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
+            const uint32_t inverseInertia = self + 0x70;
+            f[20] = bozo::fadd(ctx, f[20], f[26]);
+            const uint64_t a1Value2 = call.reg64(sp);
+            const uint64_t s1Value = call.reg64(s1);
+            as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia = inverseInertia;
+            f[20] = f[20] ^ 0x80000000;
+            f[23] = 0xbf800000u;
+            f[20] = bozo::fmul(ctx, f[20], f[12]);
+            call.leave(at, 0xbf800000u);
+            call.leave(v0, inverseInertia);
+            call.leave(a0, s3Value);
+            call.leave64(a1, a1Value2);
+            call.leave64(a2, s1Value);
+            call.leave(s3, s3Value);
+        }
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
+    afterMathfCrossProduct2:
+        call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollision2Frame, tangent));
+        call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
+        call.move(a1, s3);
+        call.move(a2, s2);
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
+    afterInverseInertia1:
+        call.move(a0, s3);
+        call.move(a1, s2);
+        call.move(a2, sp);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+    afterMathfCrossProduct3:
+        call.move(a0, s1);
+        call.move(a1, s3);
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+    afterMathfDotProduct2:
+        f[21] = bozo::fadd(ctx, f[21], f[0]);
+        call.move(a0, s3);
+        call.move(a1, s1);
+        f[12] = bozo::fdiv(ctx, f[20], f[21]);
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
+    afterMathfScaleVector1:
+        call.move(a0, s4);
+        call.move(a1, s3);
+        call.move(a2, s5);
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
+    afterApplyWorldImpulse1:
+        call.move(a2, s6);
+        call.move(a0, sp);
+        call.move(a1, s5);
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+    afterMathfSubVector2:
+        call.move(a1, s7);
+        call.move(a0, s0);
+        call.move(a2, sp);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
+    afterMathfCrossProduct4:
+        call.move(a2, fp);
+        call.move(a0, s0);
+        call.move(a1, s0);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+    afterMathfAddVector2:
+        call.move(a0, s1);
+        call.move(a1, s0);
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
+    afterMathfDotProduct3:
+        call.move(a1, s1);
+        f[12] = f[0];
+        call.move(a0, s2);
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
+    afterMathfScaleVector2:
+        call.move(a1, s0);
+        call.move(a0, s2);
+        call.move(a2, s2);
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
+    afterMathfSubVector3:
+        call.move(a0, s2);
+        call.move(a1, s2);
+        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
+    afterMathfNormalize:
+        f[22] = f[0];
+        call.move(a0, s2);
+        call.move(a1, s2);
+        f[12] = f[23];
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
+    afterMathfScaleVector3:
+        call.leave(at, 0x40d00000); // 6.5f
+        f[0] = 0x40d00000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
+        f[13] = f[24];
+        if (bozo::fcond(ctx))
+        {
+            f[13] = f[25];
+        }
+        f[20] = bozo::fadd(ctx, f[13], f[23]);
+        call.leave(s1, call.sp() + offsetof(RigidBodyResolveCollision2Frame, rCrossTangent));
         f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
-        const uint32_t inverseInertia = self + 0x70;
+        call.move(a0, s1);
+        call.move(a1, sp);
+        call.move(a2, s2);
         f[20] = bozo::fadd(ctx, f[20], f[26]);
-        const uint64_t a1Value2 = call.reg64(sp);
-        const uint64_t s1Value = call.reg64(s1);
-        as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia = inverseInertia;
         f[20] = f[20] ^ 0x80000000;
-        f[23] = 0xbf800000u;
-        f[20] = bozo::fmul(ctx, f[20], f[12]);
-        call.leave(at, 0xbf800000u);
-        call.leave(v0, inverseInertia);
-        call.leave(a0, s3Value);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, s1Value);
-        call.leave(s3, s3Value);
+        f[20] = bozo::fmul(ctx, f[20], f[22]);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
+    afterMathfCrossProduct5:
+        call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision2Frame, inertiaRCrossT));
+        call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
+        call.move(a1, s1);
+        call.move(a2, s0);
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
+    afterInverseInertia2:
+        call.move(a1, s0);
+        call.move(a0, s1);
+        call.move(a2, sp);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
+    afterMathfCrossProduct6:
+        call.move(a1, s1);
+        call.move(a0, s2);
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct4)) return;
+    afterMathfDotProduct4:
+        f[21] = bozo::fadd(ctx, f[21], f[0]);
+        call.move(a1, s2);
+        call.move(a0, s3);
+        f[20] = bozo::fdiv(ctx, f[20], f[21]);
+        f[12] = f[20] ^ 0x80000000;
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector4)) return;
+    afterMathfScaleVector4:
+        call.move(a0, s4);
+        call.move(a1, s3);
+        call.move(a2, s5);
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
+    afterApplyWorldImpulse2:
+        call.leave64(ra, as<RigidBodyResolveCollision2Frame>(call.sp())->savedRa);
     }
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
-afterMathfCrossProduct2:
-    call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollision2Frame, tangent));
-    call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
-    call.move(a1, s3);
-    call.move(a2, s2);
-    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
-afterInverseInertia1:
-    call.move(a0, s3);
-    call.move(a1, s2);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
-afterMathfCrossProduct3:
-    call.move(a0, s1);
-    call.move(a1, s3);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
-afterMathfDotProduct2:
-    f[21] = bozo::fadd(ctx, f[21], f[0]);
-    call.move(a0, s3);
-    call.move(a1, s1);
-    f[12] = bozo::fdiv(ctx, f[20], f[21]);
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
-afterMathfScaleVector1:
-    call.move(a0, s4);
-    call.move(a1, s3);
-    call.move(a2, s5);
-    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
-afterApplyWorldImpulse1:
-    call.move(a2, s6);
-    call.move(a0, sp);
-    call.move(a1, s5);
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
-afterMathfSubVector2:
-    call.move(a1, s7);
-    call.move(a0, s0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
-afterMathfCrossProduct4:
-    call.move(a2, fp);
-    call.move(a0, s0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
-afterMathfAddVector2:
-    call.move(a0, s1);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
-afterMathfDotProduct3:
-    call.move(a1, s1);
-    f[12] = f[0];
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
-afterMathfScaleVector2:
-    call.move(a1, s0);
-    call.move(a0, s2);
-    call.move(a2, s2);
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
-afterMathfSubVector3:
-    call.move(a0, s2);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
-afterMathfNormalize:
-    f[22] = f[0];
-    call.move(a0, s2);
-    call.move(a1, s2);
-    f[12] = f[23];
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
-afterMathfScaleVector3:
-    call.leave(at, 0x40d00000); // 6.5f
-    f[0] = 0x40d00000u;
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
-    f[13] = f[24];
-    if (bozo::fcond(ctx))
-    {
-        f[13] = f[25];
-    }
-    f[20] = bozo::fadd(ctx, f[13], f[23]);
-    call.leave(s1, call.sp() + offsetof(RigidBodyResolveCollision2Frame, rCrossTangent));
-    f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
-    call.move(a0, s1);
-    call.move(a1, sp);
-    call.move(a2, s2);
-    f[20] = bozo::fadd(ctx, f[20], f[26]);
-    f[20] = f[20] ^ 0x80000000;
-    f[20] = bozo::fmul(ctx, f[20], f[22]);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
-afterMathfCrossProduct5:
-    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision2Frame, inertiaRCrossT));
-    call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
-    call.move(a1, s1);
-    call.move(a2, s0);
-    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
-afterInverseInertia2:
-    call.move(a1, s0);
-    call.move(a0, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
-afterMathfCrossProduct6:
-    call.move(a1, s1);
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct4)) return;
-afterMathfDotProduct4:
-    f[21] = bozo::fadd(ctx, f[21], f[0]);
-    call.move(a1, s2);
-    call.move(a0, s3);
-    f[20] = bozo::fdiv(ctx, f[20], f[21]);
-    f[12] = f[20] ^ 0x80000000;
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector4)) return;
-afterMathfScaleVector4:
-    call.move(a0, s4);
-    call.move(a1, s3);
-    call.move(a2, s5);
-    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
-afterApplyWorldImpulse2:
-    call.leave64(ra, as<RigidBodyResolveCollision2Frame>(call.sp())->savedRa);
-separating:
     call.leave64(fp, as<RigidBodyResolveCollision2Frame>(call.sp())->savedFp);
 resting:
     call.leave64(s7, as<RigidBodyResolveCollision2Frame>(call.sp())->savedS7);
@@ -1968,96 +1968,96 @@ afterMathfDotProduct1:
     f[0] = call.read<uint32_t>(0x4fa7b0); // 0.001f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
     call.leave64(ra, as<RigidBodyResolveCollision3Frame>(call.sp())->savedRa);
-    if (bozo::fcond(ctx))
-        goto separating;
-    f[0] = call.read<uint32_t>(0x4fa7b4); // -0.001f
-    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    if (bozo::fcond(ctx))
+    if (!bozo::fcond(ctx))
     {
-        call.leave64(s7, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS7);
-        goto resting;
-    }
-    {
-        f[21] = 0x3f800000u;
-        const uint64_t s2Value = call.reg64(s2);
-        f[20] = as<RigidBody>(self)->invMass;
-        const uint64_t a1Value2 = call.reg64(sp);
-        f[21] = bozo::fadd(ctx, f[22], f[21]);
-        f[0] = as<RigidBody>(rigidBody)->invMass;
-        const uint64_t s3Value = call.reg64(s3);
+        f[0] = call.read<uint32_t>(0x4fa7b4); // -0.001f
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave64(s7, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS7);
+            goto resting;
+        }
+        {
+            f[21] = 0x3f800000u;
+            const uint64_t s2Value = call.reg64(s2);
+            f[20] = as<RigidBody>(self)->invMass;
+            const uint64_t a1Value2 = call.reg64(sp);
+            f[21] = bozo::fadd(ctx, f[22], f[21]);
+            f[0] = as<RigidBody>(rigidBody)->invMass;
+            const uint64_t s3Value = call.reg64(s3);
+            f[20] = bozo::fadd(ctx, f[20], f[0]);
+            f[21] = f[21] ^ 0x80000000;
+            f[21] = bozo::fmul(ctx, f[21], f[12]);
+            call.leave(at, 0x3f800000);
+            call.leave64(a0, s2Value);
+            call.leave64(a1, a1Value2);
+            call.leave64(a2, s3Value);
+        }
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+    afterMathfCrossProduct3:
+        call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision3Frame, inertiaRCrossN));
+        call.leave(a0, self + 0x70);
+        call.move(a1, s2);
+        call.move(a2, s0);
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
+    afterInverseInertia1:
+        call.move(a0, s2);
+        call.move(a1, s0);
+        call.move(a2, sp);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
+    afterMathfCrossProduct4:
+        call.move(a0, s3);
+        call.move(a1, s2);
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+    afterMathfDotProduct2:
         f[20] = bozo::fadd(ctx, f[20], f[0]);
-        f[21] = f[21] ^ 0x80000000;
-        f[21] = bozo::fmul(ctx, f[21], f[12]);
-        call.leave(at, 0x3f800000);
-        call.leave64(a0, s2Value);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, s3Value);
+        call.move(a0, s2);
+        call.move(a1, s4);
+        call.move(a2, s3);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
+    afterMathfCrossProduct5:
+        call.leave(a0, rigidBody + 0x70);
+        call.move(a1, s2);
+        call.move(a2, s0);
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
+    afterInverseInertia2:
+        call.move(a1, s0);
+        call.move(a2, s4);
+        call.move(a0, s2);
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
+    afterMathfCrossProduct6:
+        call.move(a0, s3);
+        call.move(a1, s2);
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
+    afterMathfDotProduct3:
+        f[20] = bozo::fadd(ctx, f[20], f[0]);
+        call.move(a1, s3);
+        call.move(a0, s2);
+        f[12] = bozo::fdiv(ctx, f[21], f[20]);
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
+    afterMathfScaleVector1:
+        call.move(a0, s5);
+        call.move(a1, s2);
+        call.move(a2, s7);
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
+    afterApplyWorldImpulse1:
+        {
+            f[12] = 0xbf800000u;
+            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t s2Value3 = call.reg64(s2);
+            call.leave(at, 0xbf800000u);
+            call.leave64(a0, s2Value2);
+            call.leave64(a1, s2Value3);
+        }
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
+    afterMathfScaleVector2:
+        call.move(a0, s6);
+        call.move(a1, s2);
+        call.move(a2, s7);
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
+    afterApplyWorldImpulse2:
+        call.leave64(ra, as<RigidBodyResolveCollision3Frame>(call.sp())->savedRa);
     }
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
-afterMathfCrossProduct3:
-    call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision3Frame, inertiaRCrossN));
-    call.leave(a0, self + 0x70);
-    call.move(a1, s2);
-    call.move(a2, s0);
-    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
-afterInverseInertia1:
-    call.move(a0, s2);
-    call.move(a1, s0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
-afterMathfCrossProduct4:
-    call.move(a0, s3);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
-afterMathfDotProduct2:
-    f[20] = bozo::fadd(ctx, f[20], f[0]);
-    call.move(a0, s2);
-    call.move(a1, s4);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
-afterMathfCrossProduct5:
-    call.leave(a0, rigidBody + 0x70);
-    call.move(a1, s2);
-    call.move(a2, s0);
-    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
-afterInverseInertia2:
-    call.move(a1, s0);
-    call.move(a2, s4);
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
-afterMathfCrossProduct6:
-    call.move(a0, s3);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
-afterMathfDotProduct3:
-    f[20] = bozo::fadd(ctx, f[20], f[0]);
-    call.move(a1, s3);
-    call.move(a0, s2);
-    f[12] = bozo::fdiv(ctx, f[21], f[20]);
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
-afterMathfScaleVector1:
-    call.move(a0, s5);
-    call.move(a1, s2);
-    call.move(a2, s7);
-    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
-afterApplyWorldImpulse1:
-    {
-        f[12] = 0xbf800000u;
-        const uint64_t s2Value2 = call.reg64(s2);
-        const uint64_t s2Value3 = call.reg64(s2);
-        call.leave(at, 0xbf800000u);
-        call.leave64(a0, s2Value2);
-        call.leave64(a1, s2Value3);
-    }
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
-afterMathfScaleVector2:
-    call.move(a0, s6);
-    call.move(a1, s2);
-    call.move(a2, s7);
-    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
-afterApplyWorldImpulse2:
-    call.leave64(ra, as<RigidBodyResolveCollision3Frame>(call.sp())->savedRa);
-separating:
     call.leave64(s7, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS7);
 resting:
     call.leave64(s6, as<RigidBodyResolveCollision3Frame>(call.sp())->savedS6);

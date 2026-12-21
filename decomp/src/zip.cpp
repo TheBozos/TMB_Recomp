@@ -87,144 +87,148 @@ haveBuf:
         call.leave64(a0, a0Value);
         call.leave(t7, sym::crc_32_tab.address);
     }
-    if (wide(v0Value) != 0)
-        goto tail;
-    call.leave(t8, call.reg(t5) + 7);
-    call.leave(t4, call.reg(t5) + 1);
-eightBytes:
+    if (wide(v0Value) == 0)
     {
-        const uint32_t v1Value2 = call.read<uint8_t>((call.reg(t8) - 0x7));
-        const uint64_t v0Value2 = call.reg64(a0) << 32;
-        const uint64_t v0Value3 = static_cast<uint64_t>(static_cast<int64_t>(v0Value2) >> 32);
-        const uint64_t a0Value2 = call.reg64(a0) >> 8;
-        const uint32_t a1Value = call.read<uint8_t>(call.reg(t4));
-        const uint64_t v0Value4 = v0Value3 ^ wide(v1Value2);
-        const uint32_t a2Value = call.read<uint8_t>((call.reg(t4) + 1));
-        const uint64_t v0Value5 = v0Value4 & 0xffull;
-        const uint32_t a3Value = call.read<uint8_t>((call.reg(t4) + 2));
-        const uint32_t v0Value6 = static_cast<uint32_t>(v0Value5) << 3;
-        const uint32_t t0Value = call.read<uint8_t>((call.reg(t4) + 3));
-        const uint32_t v0Value7 = v0Value6 + call.reg(t7);
-        const uint32_t t1Value = call.read<uint8_t>((call.reg(t4) + 4));
-        const uint64_t crc_32_tab2 = element<&GameConst::crc_32_tab>(v0Value7);
-        const uint32_t t5Value = call.reg(t5) + 8;
-        const uint32_t t2Value = call.read<uint8_t>((call.reg(t4) + 5));
-        const uint64_t t6Value = call.reg64(t6) + 0xfffffffffffffff8ull;
-        const uint64_t a0Value3 = crc_32_tab2 ^ a0Value2;
-        const uint32_t t3Value = call.read<uint8_t>(call.reg(t8));
-        const uint64_t v0Value8 = a0Value3 << 32;
-        const uint64_t v0Value9 = static_cast<uint64_t>(static_cast<int64_t>(v0Value8) >> 32);
-        const uint32_t t8Value = call.reg(t8) + 8;
-        const uint64_t v0Value10 = v0Value9 ^ wide(a1Value);
-        const uint64_t a0Value4 = a0Value3 >> 8;
-        const uint64_t v0Value11 = v0Value10 & 0xffull;
-        const uint32_t t4Value = t5Value + 1;
-        const uint32_t v0Value12 = static_cast<uint32_t>(v0Value11) << 3;
-        a1Value2 = static_cast<int64_t>(t6Value) < 8;
-        const uint32_t v0Value13 = v0Value12 + call.reg(t7);
-        const uint64_t crc_32_tab3 = element<&GameConst::crc_32_tab>(v0Value13);
-        const uint64_t a0Value5 = crc_32_tab3 ^ a0Value4;
-        const uint64_t v0Value14 = a0Value5 << 32;
-        const uint64_t v0Value15 = static_cast<uint64_t>(static_cast<int64_t>(v0Value14) >> 32);
-        const uint64_t v0Value16 = v0Value15 ^ wide(a2Value);
-        const uint64_t a0Value6 = a0Value5 >> 8;
-        const uint64_t v0Value17 = v0Value16 & 0xffull;
-        const uint32_t v0Value18 = static_cast<uint32_t>(v0Value17) << 3;
-        const uint32_t v0Value19 = v0Value18 + call.reg(t7);
-        const uint64_t crc_32_tab4 = element<&GameConst::crc_32_tab>(v0Value19);
-        const uint64_t a0Value7 = crc_32_tab4 ^ a0Value6;
-        const uint64_t v0Value20 = a0Value7 << 32;
-        const uint64_t v0Value21 = static_cast<uint64_t>(static_cast<int64_t>(v0Value20) >> 32);
-        const uint64_t v0Value22 = v0Value21 ^ wide(a3Value);
-        const uint64_t a0Value8 = a0Value7 >> 8;
-        const uint64_t v0Value23 = v0Value22 & 0xffull;
-        const uint32_t v0Value24 = static_cast<uint32_t>(v0Value23) << 3;
-        const uint32_t v0Value25 = v0Value24 + call.reg(t7);
-        const uint64_t crc_32_tab5 = element<&GameConst::crc_32_tab>(v0Value25);
-        const uint64_t a0Value9 = crc_32_tab5 ^ a0Value8;
-        const uint64_t v0Value26 = a0Value9 << 32;
-        const uint64_t v0Value27 = static_cast<uint64_t>(static_cast<int64_t>(v0Value26) >> 32);
-        const uint64_t v0Value28 = v0Value27 ^ wide(t0Value);
-        const uint64_t a0Value10 = a0Value9 >> 8;
-        const uint64_t v0Value29 = v0Value28 & 0xffull;
-        const uint32_t v0Value30 = static_cast<uint32_t>(v0Value29) << 3;
-        const uint32_t v0Value31 = v0Value30 + call.reg(t7);
-        const uint64_t crc_32_tab6 = element<&GameConst::crc_32_tab>(v0Value31);
-        const uint64_t a0Value11 = crc_32_tab6 ^ a0Value10;
-        const uint64_t v0Value32 = a0Value11 << 32;
-        const uint64_t v0Value33 = static_cast<uint64_t>(static_cast<int64_t>(v0Value32) >> 32);
-        const uint64_t v0Value34 = v0Value33 ^ wide(t1Value);
-        const uint64_t a0Value12 = a0Value11 >> 8;
-        const uint64_t v0Value35 = v0Value34 & 0xffull;
-        const uint32_t v0Value36 = static_cast<uint32_t>(v0Value35) << 3;
-        const uint32_t v0Value37 = v0Value36 + call.reg(t7);
-        const uint64_t crc_32_tab7 = element<&GameConst::crc_32_tab>(v0Value37);
-        const uint64_t a0Value13 = crc_32_tab7 ^ a0Value12;
-        const uint64_t v0Value38 = a0Value13 << 32;
-        const uint64_t v0Value39 = static_cast<uint64_t>(static_cast<int64_t>(v0Value38) >> 32);
-        const uint64_t v0Value40 = v0Value39 ^ wide(t2Value);
-        const uint64_t a0Value14 = a0Value13 >> 8;
-        const uint64_t v0Value41 = v0Value40 & 0xffull;
-        const uint32_t v0Value42 = static_cast<uint32_t>(v0Value41) << 3;
-        const uint32_t v0Value43 = v0Value42 + call.reg(t7);
-        const uint64_t crc_32_tab8 = element<&GameConst::crc_32_tab>(v0Value43);
-        const uint64_t a0Value15 = crc_32_tab8 ^ a0Value14;
-        const uint64_t v0Value44 = a0Value15 << 32;
-        const uint64_t v0Value45 = static_cast<uint64_t>(static_cast<int64_t>(v0Value44) >> 32);
-        const uint64_t v0Value46 = v0Value45 ^ wide(t3Value);
-        const uint64_t a0Value16 = a0Value15 >> 8;
-        const uint64_t v0Value47 = v0Value46 & 0xffull;
-        const uint32_t v0Value48 = static_cast<uint32_t>(v0Value47) << 3;
-        const uint32_t v0Value49 = v0Value48 + call.reg(t7);
-        const uint64_t crc_32_tab9 = element<&GameConst::crc_32_tab>(v0Value49);
-        const uint64_t a0Value17 = crc_32_tab9 ^ a0Value16;
-        call.leave(v0, v0Value49);
-        call.leave64(v1, crc_32_tab9);
-        call.leave64(a0, a0Value17);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
-        call.leave(t0, t0Value);
-        call.leave(t1, t1Value);
-        call.leave(t2, t2Value);
-        call.leave(t3, t3Value);
-        call.leave(t4, t4Value);
-        call.leave(t5, t5Value);
-        call.leave64(t6, t6Value);
-        call.leave(t8, t8Value);
-    }
-    if (wide(a1Value2) == 0)
-    {
-        if (call.checkpoint(32, kEightBytes)) return;
-        goto eightBytes;
+        call.leave(t8, call.reg(t5) + 7);
+        call.leave(t4, call.reg(t5) + 1);
+        while (true)
+        {
+    eightBytes:
+            {
+                const uint32_t v1Value2 = call.read<uint8_t>((call.reg(t8) - 0x7));
+                const uint64_t v0Value2 = call.reg64(a0) << 32;
+                const uint64_t v0Value3 = static_cast<uint64_t>(static_cast<int64_t>(v0Value2) >> 32);
+                const uint64_t a0Value2 = call.reg64(a0) >> 8;
+                const uint32_t a1Value = call.read<uint8_t>(call.reg(t4));
+                const uint64_t v0Value4 = v0Value3 ^ wide(v1Value2);
+                const uint32_t a2Value = call.read<uint8_t>((call.reg(t4) + 1));
+                const uint64_t v0Value5 = v0Value4 & 0xffull;
+                const uint32_t a3Value = call.read<uint8_t>((call.reg(t4) + 2));
+                const uint32_t v0Value6 = static_cast<uint32_t>(v0Value5) << 3;
+                const uint32_t t0Value = call.read<uint8_t>((call.reg(t4) + 3));
+                const uint32_t v0Value7 = v0Value6 + call.reg(t7);
+                const uint32_t t1Value = call.read<uint8_t>((call.reg(t4) + 4));
+                const uint64_t crc_32_tab2 = element<&GameConst::crc_32_tab>(v0Value7);
+                const uint32_t t5Value = call.reg(t5) + 8;
+                const uint32_t t2Value = call.read<uint8_t>((call.reg(t4) + 5));
+                const uint64_t t6Value = call.reg64(t6) + 0xfffffffffffffff8ull;
+                const uint64_t a0Value3 = crc_32_tab2 ^ a0Value2;
+                const uint32_t t3Value = call.read<uint8_t>(call.reg(t8));
+                const uint64_t v0Value8 = a0Value3 << 32;
+                const uint64_t v0Value9 = static_cast<uint64_t>(static_cast<int64_t>(v0Value8) >> 32);
+                const uint32_t t8Value = call.reg(t8) + 8;
+                const uint64_t v0Value10 = v0Value9 ^ wide(a1Value);
+                const uint64_t a0Value4 = a0Value3 >> 8;
+                const uint64_t v0Value11 = v0Value10 & 0xffull;
+                const uint32_t t4Value = t5Value + 1;
+                const uint32_t v0Value12 = static_cast<uint32_t>(v0Value11) << 3;
+                a1Value2 = static_cast<int64_t>(t6Value) < 8;
+                const uint32_t v0Value13 = v0Value12 + call.reg(t7);
+                const uint64_t crc_32_tab3 = element<&GameConst::crc_32_tab>(v0Value13);
+                const uint64_t a0Value5 = crc_32_tab3 ^ a0Value4;
+                const uint64_t v0Value14 = a0Value5 << 32;
+                const uint64_t v0Value15 = static_cast<uint64_t>(static_cast<int64_t>(v0Value14) >> 32);
+                const uint64_t v0Value16 = v0Value15 ^ wide(a2Value);
+                const uint64_t a0Value6 = a0Value5 >> 8;
+                const uint64_t v0Value17 = v0Value16 & 0xffull;
+                const uint32_t v0Value18 = static_cast<uint32_t>(v0Value17) << 3;
+                const uint32_t v0Value19 = v0Value18 + call.reg(t7);
+                const uint64_t crc_32_tab4 = element<&GameConst::crc_32_tab>(v0Value19);
+                const uint64_t a0Value7 = crc_32_tab4 ^ a0Value6;
+                const uint64_t v0Value20 = a0Value7 << 32;
+                const uint64_t v0Value21 = static_cast<uint64_t>(static_cast<int64_t>(v0Value20) >> 32);
+                const uint64_t v0Value22 = v0Value21 ^ wide(a3Value);
+                const uint64_t a0Value8 = a0Value7 >> 8;
+                const uint64_t v0Value23 = v0Value22 & 0xffull;
+                const uint32_t v0Value24 = static_cast<uint32_t>(v0Value23) << 3;
+                const uint32_t v0Value25 = v0Value24 + call.reg(t7);
+                const uint64_t crc_32_tab5 = element<&GameConst::crc_32_tab>(v0Value25);
+                const uint64_t a0Value9 = crc_32_tab5 ^ a0Value8;
+                const uint64_t v0Value26 = a0Value9 << 32;
+                const uint64_t v0Value27 = static_cast<uint64_t>(static_cast<int64_t>(v0Value26) >> 32);
+                const uint64_t v0Value28 = v0Value27 ^ wide(t0Value);
+                const uint64_t a0Value10 = a0Value9 >> 8;
+                const uint64_t v0Value29 = v0Value28 & 0xffull;
+                const uint32_t v0Value30 = static_cast<uint32_t>(v0Value29) << 3;
+                const uint32_t v0Value31 = v0Value30 + call.reg(t7);
+                const uint64_t crc_32_tab6 = element<&GameConst::crc_32_tab>(v0Value31);
+                const uint64_t a0Value11 = crc_32_tab6 ^ a0Value10;
+                const uint64_t v0Value32 = a0Value11 << 32;
+                const uint64_t v0Value33 = static_cast<uint64_t>(static_cast<int64_t>(v0Value32) >> 32);
+                const uint64_t v0Value34 = v0Value33 ^ wide(t1Value);
+                const uint64_t a0Value12 = a0Value11 >> 8;
+                const uint64_t v0Value35 = v0Value34 & 0xffull;
+                const uint32_t v0Value36 = static_cast<uint32_t>(v0Value35) << 3;
+                const uint32_t v0Value37 = v0Value36 + call.reg(t7);
+                const uint64_t crc_32_tab7 = element<&GameConst::crc_32_tab>(v0Value37);
+                const uint64_t a0Value13 = crc_32_tab7 ^ a0Value12;
+                const uint64_t v0Value38 = a0Value13 << 32;
+                const uint64_t v0Value39 = static_cast<uint64_t>(static_cast<int64_t>(v0Value38) >> 32);
+                const uint64_t v0Value40 = v0Value39 ^ wide(t2Value);
+                const uint64_t a0Value14 = a0Value13 >> 8;
+                const uint64_t v0Value41 = v0Value40 & 0xffull;
+                const uint32_t v0Value42 = static_cast<uint32_t>(v0Value41) << 3;
+                const uint32_t v0Value43 = v0Value42 + call.reg(t7);
+                const uint64_t crc_32_tab8 = element<&GameConst::crc_32_tab>(v0Value43);
+                const uint64_t a0Value15 = crc_32_tab8 ^ a0Value14;
+                const uint64_t v0Value44 = a0Value15 << 32;
+                const uint64_t v0Value45 = static_cast<uint64_t>(static_cast<int64_t>(v0Value44) >> 32);
+                const uint64_t v0Value46 = v0Value45 ^ wide(t3Value);
+                const uint64_t a0Value16 = a0Value15 >> 8;
+                const uint64_t v0Value47 = v0Value46 & 0xffull;
+                const uint32_t v0Value48 = static_cast<uint32_t>(v0Value47) << 3;
+                const uint32_t v0Value49 = v0Value48 + call.reg(t7);
+                const uint64_t crc_32_tab9 = element<&GameConst::crc_32_tab>(v0Value49);
+                const uint64_t a0Value17 = crc_32_tab9 ^ a0Value16;
+                call.leave(v0, v0Value49);
+                call.leave64(v1, crc_32_tab9);
+                call.leave64(a0, a0Value17);
+                call.leave(a1, a1Value2);
+                call.leave(a2, a2Value);
+                call.leave(a3, a3Value);
+                call.leave(t0, t0Value);
+                call.leave(t1, t1Value);
+                call.leave(t2, t2Value);
+                call.leave(t3, t3Value);
+                call.leave(t4, t4Value);
+                call.leave(t5, t5Value);
+                call.leave64(t6, t6Value);
+                call.leave(t8, t8Value);
+            }
+            if (wide(a1Value2) != 0)
+                break;
+            if (call.checkpoint(32, kEightBytes)) return;
+        }
     }
 tail:
-    if (call.reg64(t6) == 0)
-        goto finish;
-oneByte:
+    if (call.reg64(t6) != 0)
     {
-        const uint32_t v1Value3 = call.read<uint8_t>(call.reg(t5));
-        const uint64_t v0Value50 = call.reg64(a0) << 32;
-        const uint64_t v0Value51 = static_cast<uint64_t>(static_cast<int64_t>(v0Value50) >> 32);
-        const uint64_t a0Value18 = call.reg64(a0) >> 8;
-        const uint32_t t5Value2 = call.reg(t5) + 1;
-        const uint64_t v0Value52 = v0Value51 ^ wide(v1Value3);
-        t6Value2 = call.reg64(t6) + 0xffffffffffffffffull;
-        const uint64_t v0Value53 = v0Value52 & 0xffull;
-        const uint32_t v0Value54 = static_cast<uint32_t>(v0Value53) << 3;
-        const uint32_t v0Value55 = v0Value54 + call.reg(t7);
-        const uint64_t crc_32_tab10 = element<&GameConst::crc_32_tab>(v0Value55);
-        const uint64_t a0Value19 = crc_32_tab10 ^ a0Value18;
-        call.leave(v0, v0Value55);
-        call.leave64(v1, crc_32_tab10);
-        call.leave64(a0, a0Value19);
-        call.leave(t5, t5Value2);
-        call.leave64(t6, t6Value2);
-    }
-    if (t6Value2 != 0)
-    {
-        if (call.checkpoint(32, kOneByte)) return;
-        goto oneByte;
+        while (true)
+        {
+    oneByte:
+            {
+                const uint32_t v1Value3 = call.read<uint8_t>(call.reg(t5));
+                const uint64_t v0Value50 = call.reg64(a0) << 32;
+                const uint64_t v0Value51 = static_cast<uint64_t>(static_cast<int64_t>(v0Value50) >> 32);
+                const uint64_t a0Value18 = call.reg64(a0) >> 8;
+                const uint32_t t5Value2 = call.reg(t5) + 1;
+                const uint64_t v0Value52 = v0Value51 ^ wide(v1Value3);
+                t6Value2 = call.reg64(t6) + 0xffffffffffffffffull;
+                const uint64_t v0Value53 = v0Value52 & 0xffull;
+                const uint32_t v0Value54 = static_cast<uint32_t>(v0Value53) << 3;
+                const uint32_t v0Value55 = v0Value54 + call.reg(t7);
+                const uint64_t crc_32_tab10 = element<&GameConst::crc_32_tab>(v0Value55);
+                const uint64_t a0Value19 = crc_32_tab10 ^ a0Value18;
+                call.leave(v0, v0Value55);
+                call.leave64(v1, crc_32_tab10);
+                call.leave64(a0, a0Value19);
+                call.leave(t5, t5Value2);
+                call.leave64(t6, t6Value2);
+            }
+            if (t6Value2 == 0)
+                break;
+            if (call.checkpoint(32, kOneByte)) return;
+        }
     }
 finish:
     {
@@ -331,52 +335,55 @@ afterHierGetBigBufAddr:
         call.leave(a1, head);
         call.leave64(t0, hierObjPkt2);
     }
-    if (wide(head) == v0Value2)
-        goto signatureOk;
+    if (wide(head) != v0Value2)
     {
-        call.leave(a0, 0x4f3630u);
+        {
+            call.leave(a0, 0x4f3630u);
+        }
+        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+    afterPrintf:
+        call.leave(v0, 0);
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
-afterPrintf:
-    call.leave(v0, 0);
-    goto finish;
-signatureOk:
+    else
     {
-        const uint32_t hierObjPkt3 = call.reg(t0) + 0x12;
-        const uint32_t hierObjPkt = call.reg(t0) + 0x16;
-        sdata->zipFileBuf = hierObjPkt3;
-        const uint32_t zipNameLength = as<HierObjPkt>(call.reg(t0))->zipNameLength;
-        const uint32_t zipCompressedSize1 = as<HierObjPkt>(hierObjPkt3 - 0x12)->zipCompressedSize1;
-        const uint32_t zipCompressedSize3 = as<HierObjPkt>(hierObjPkt3 - 0x12)->zipCompressedSize3;
-        const uint32_t a2Value = call.reg(t0) + zipNameLength;
-        const uint32_t zipCompressedSize2 = as<HierObjPkt>(hierObjPkt3 - 0x12)->zipCompressedSize2;
-        const uint32_t a1Value = zipCompressedSize1 << 8;
-        const uint32_t zipCompressedSize0 = as<HierObjPkt>(call.reg(t0))->zipCompressedSize0;
-        const uint32_t a0Value = zipCompressedSize3 << 24;
-        const uint32_t v0Value3 = zipCompressedSize2 << 16;
-        sdata->zipFileBuf = hierObjPkt;
-        const uint32_t v0Value4 = v0Value3 + a1Value;
-        const uint32_t v1Value2 = zipCompressedSize0 + a0Value;
-        const uint32_t value2 = v1Value2 + v0Value4;
-        const uint32_t zipFileBuf = a2Value + 0x1e;
-        as<IntCell>(intCell)->value = value2;
-        const uint32_t zipSize1 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize1;
-        const uint32_t zipSize3 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize3;
-        const uint32_t zipSize2 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize2;
-        const uint32_t a1Value2 = zipSize1 << 8;
-        const uint32_t zipSize0 = as<HierObjPkt>(call.reg(t0))->zipSize0;
-        const uint32_t a0Value2 = zipSize3 << 24;
-        const uint32_t v0Value5 = zipSize2 << 16;
-        sdata->zipFileBuf = zipFileBuf;
-        const uint32_t v1Value4 = zipSize0 + a0Value2;
-        const uint32_t v0Value6 = v0Value5 + a1Value2;
-        const uint32_t v0Value7 = v1Value4 + v0Value6;
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value4);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
-        call.leave(a2, zipFileBuf);
-        call.leave(a3, hierObjPkt);
+    signatureOk:
+        {
+            const uint32_t hierObjPkt3 = call.reg(t0) + 0x12;
+            const uint32_t hierObjPkt = call.reg(t0) + 0x16;
+            sdata->zipFileBuf = hierObjPkt3;
+            const uint32_t zipNameLength = as<HierObjPkt>(call.reg(t0))->zipNameLength;
+            const uint32_t zipCompressedSize1 = as<HierObjPkt>(hierObjPkt3 - 0x12)->zipCompressedSize1;
+            const uint32_t zipCompressedSize3 = as<HierObjPkt>(hierObjPkt3 - 0x12)->zipCompressedSize3;
+            const uint32_t a2Value = call.reg(t0) + zipNameLength;
+            const uint32_t zipCompressedSize2 = as<HierObjPkt>(hierObjPkt3 - 0x12)->zipCompressedSize2;
+            const uint32_t a1Value = zipCompressedSize1 << 8;
+            const uint32_t zipCompressedSize0 = as<HierObjPkt>(call.reg(t0))->zipCompressedSize0;
+            const uint32_t a0Value = zipCompressedSize3 << 24;
+            const uint32_t v0Value3 = zipCompressedSize2 << 16;
+            sdata->zipFileBuf = hierObjPkt;
+            const uint32_t v0Value4 = v0Value3 + a1Value;
+            const uint32_t v1Value2 = zipCompressedSize0 + a0Value;
+            const uint32_t value2 = v1Value2 + v0Value4;
+            const uint32_t zipFileBuf = a2Value + 0x1e;
+            as<IntCell>(intCell)->value = value2;
+            const uint32_t zipSize1 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize1;
+            const uint32_t zipSize3 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize3;
+            const uint32_t zipSize2 = as<HierObjPkt>(hierObjPkt - 0x16)->zipSize2;
+            const uint32_t a1Value2 = zipSize1 << 8;
+            const uint32_t zipSize0 = as<HierObjPkt>(call.reg(t0))->zipSize0;
+            const uint32_t a0Value2 = zipSize3 << 24;
+            const uint32_t v0Value5 = zipSize2 << 16;
+            sdata->zipFileBuf = zipFileBuf;
+            const uint32_t v1Value4 = zipSize0 + a0Value2;
+            const uint32_t v0Value6 = v0Value5 + a1Value2;
+            const uint32_t v0Value7 = v1Value4 + v0Value6;
+            call.leave(v0, v0Value7);
+            call.leave(v1, v1Value4);
+            call.leave(a0, a0Value2);
+            call.leave(a1, a1Value2);
+            call.leave(a2, zipFileBuf);
+            call.leave(a3, hierObjPkt);
+        }
     }
 finish:
     return finish();
@@ -664,35 +671,36 @@ resume1ff3e4:
     call.leave(v1, 0x10);
     call.leave(s2, call.reg(s2) - call.reg(v0));
     call.leave64(s3, call.reg64(s3) >> (call.reg(v0) & 63u));
-    if (call.reg64(s0) != 0x10ull)
-        goto resume1ff428;
+    if (call.reg64(s0) == 0x10ull)
     {
-        const uint32_t zipWindow = sdata->outFileBuf;
-        // type: zipWindow ZipWindow
-        // type: s4 huft
-        const uint32_t literal = as<huft>(call.reg(s4))->literal;
-        const uint32_t v0Value18 = zipWindow + call.reg(s5);
-        s5Value = call.reg(s5) + 1;
-        element<&ZipWindow::bytes>(v0Value18) = literal;
-        call.leave(v0, v0Value18);
-        call.leave(v1, literal);
+        {
+            const uint32_t zipWindow = sdata->outFileBuf;
+            // type: zipWindow ZipWindow
+            // type: s4 huft
+            const uint32_t literal = as<huft>(call.reg(s4))->literal;
+            const uint32_t v0Value18 = zipWindow + call.reg(s5);
+            s5Value = call.reg(s5) + 1;
+            element<&ZipWindow::bytes>(v0Value18) = literal;
+            call.leave(v0, v0Value18);
+            call.leave(v1, literal);
+            call.leave(a0, 0x80000);
+            call.leave(s5, s5Value);
+        }
+        if (wide(s5Value) != 0x80000ull)
+        {
+            if (call.checkpoint(32, kLoop1ff2f0)) return;
+            goto loop1ff2f0;
+        }
         call.leave(a0, 0x80000);
-        call.leave(s5, s5Value);
-    }
-    if (wide(s5Value) != 0x80000ull)
-    {
+        if (call.callGuest(8, kZipFlush, kAfterZipFlush1)) return;
+    afterZipFlush1:
+        as<ZipInflateCodesFrame>(call.sp())->flushResult = call.reg(v0);
+        if (call.reg64(v0) != 0)
+            goto resume1ff6f4;
+        call.leave(s5, 0);
         if (call.checkpoint(32, kLoop1ff2f0)) return;
         goto loop1ff2f0;
     }
-    call.leave(a0, 0x80000);
-    if (call.callGuest(8, kZipFlush, kAfterZipFlush1)) return;
-afterZipFlush1:
-    as<ZipInflateCodesFrame>(call.sp())->flushResult = call.reg(v0);
-    if (call.reg64(v0) != 0)
-        goto resume1ff6f4;
-    call.leave(s5, 0);
-    if (call.checkpoint(32, kLoop1ff2f0)) return;
-    goto loop1ff2f0;
 resume1ff428:
     {
         const bool c = call.reg64(s0) == 0xfull;
@@ -945,10 +953,12 @@ loop1ff620:
     {
         call.leave(v0, call.reg(a2) + call.reg(fp));
         sdata->outFileWindow = call.reg(v0);
-        goto resume1ff63c;
     }
-resume1ff638:
-    sdata->outFileWindow = call.reg(a2);
+    else
+    {
+    resume1ff638:
+        sdata->outFileWindow = call.reg(a2);
+    }
 resume1ff63c:
     call.leave(v1, call.reg64(s5) < call.reg64(s1));
     call.move(v0, s1);
@@ -1010,15 +1020,16 @@ resume1ff68c:
         goto loop1ff688;
     }
 resume1ff6b0:
-    if (call.reg64(s5) != call.reg64(s7))
-        goto resume1ff6cc;
-    call.leave(a0, 0x80000);
-    if (call.callGuest(8, kZipFlush, kAfterZipFlush2)) return;
-afterZipFlush2:
-    as<ZipInflateCodesFrame>(call.sp())->flushResult = call.reg(v0);
-    if (call.reg64(v0) != 0)
-        goto resume1ff6f4;
-    call.leave(s5, 0);
+    if (call.reg64(s5) == call.reg64(s7))
+    {
+        call.leave(a0, 0x80000);
+        if (call.callGuest(8, kZipFlush, kAfterZipFlush2)) return;
+    afterZipFlush2:
+        as<ZipInflateCodesFrame>(call.sp())->flushResult = call.reg(v0);
+        if (call.reg64(v0) != 0)
+            goto resume1ff6f4;
+        call.leave(s5, 0);
+    }
 resume1ff6cc:
     call.leave64(s1, call.reg64(s1) & call.reg64(s4));
     if (call.reg64(s6) != 0)
@@ -1294,49 +1305,52 @@ TMB_ROUTINE(0x1ff768, "zipBuildHuffmanTable__FPCUiUiUiPCUsT3PP4huftPi", calls, n
 resume1ff7cc:
     call.leave(s5, 0);
     call.move(v1, sp);
+    while (true)
+    {
 loop1ff7d8:
-    {
-        call.write<uint32_t>(call.reg(v1), 0);
-        const uint32_t s5Value = call.reg(s5) + 1;
-        const uint32_t v1Value = call.reg(v1) + 4;
-        v0Value3 = wide(s5Value) < 0x11ull;
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value);
-        call.leave(s5, s5Value);
-    }
-    if (wide(v0Value3) != 0)
-    {
+        {
+            call.write<uint32_t>(call.reg(v1), 0);
+            const uint32_t s5Value = call.reg(s5) + 1;
+            const uint32_t v1Value = call.reg(v1) + 4;
+            v0Value3 = wide(s5Value) < 0x11ull;
+            call.leave(v0, v0Value3);
+            call.leave(v1, v1Value);
+            call.leave(s5, s5Value);
+        }
+        if (wide(v0Value3) == 0)
+            break;
         if (call.checkpoint(32, kLoop1ff7d8)) return;
-        goto loop1ff7d8;
     }
     call.move(s4, s1);
     call.leave(s5, call.reg(a1) - 0x1);
-    if (call.reg64(a1) == 0)
-        goto resume1ff82c;
+    if (call.reg64(a1) != 0)
     {
-        const uint64_t a2Value = 0xffffffffffff0000ull | 0xffffull;
-        call.leave64(a2, a2Value);
-    }
-loop1ff808:
-    {
-        const uint32_t v0Value4 = call.read<uint32_t>(call.reg(s4));
-        s5Value2 = call.reg(s5) - 0x1;
-        const uint32_t s4Value = call.reg(s4) + 4;
-        const uint32_t v0Value5 = v0Value4 << 2;
-        const uint32_t a0Value2 = call.sp() + v0Value5;
-        const uint32_t v1Value2 = call.read<uint32_t>(a0Value2);
-        const uint32_t v1Value3 = v1Value2 + 1;
-        call.write<uint32_t>(a0Value2, v1Value3);
-        call.leave(v0, v0Value5);
-        call.leave(v1, v1Value3);
-        call.leave(a0, a0Value2);
-        call.leave(s4, s4Value);
-        call.leave(s5, s5Value2);
-    }
-    if (wide(s5Value2) != call.reg64(a2))
-    {
-        if (call.checkpoint(32, kLoop1ff808)) return;
-        goto loop1ff808;
+        {
+            const uint64_t a2Value = 0xffffffffffff0000ull | 0xffffull;
+            call.leave64(a2, a2Value);
+        }
+        while (true)
+        {
+    loop1ff808:
+            {
+                const uint32_t v0Value4 = call.read<uint32_t>(call.reg(s4));
+                s5Value2 = call.reg(s5) - 0x1;
+                const uint32_t s4Value = call.reg(s4) + 4;
+                const uint32_t v0Value5 = v0Value4 << 2;
+                const uint32_t a0Value2 = call.sp() + v0Value5;
+                const uint32_t v1Value2 = call.read<uint32_t>(a0Value2);
+                const uint32_t v1Value3 = v1Value2 + 1;
+                call.write<uint32_t>(a0Value2, v1Value3);
+                call.leave(v0, v0Value5);
+                call.leave(v1, v1Value3);
+                call.leave(a0, a0Value2);
+                call.leave(s4, s4Value);
+                call.leave(s5, s5Value2);
+            }
+            if (wide(s5Value2) == call.reg64(a2))
+                break;
+            if (call.checkpoint(32, kLoop1ff808)) return;
+        }
     }
 resume1ff82c:
     call.leave(v0, as<ZipBuildHuffmanTableFrame>(call.sp())->lengthCount0);
@@ -1363,44 +1377,46 @@ afterPrintf1:
     goto resume1ffec4;
 resume1ff85c:
     call.leave(s0, 1);
-    if (call.reg64(v0) != 0)
-        goto resume1ff898;
+    if (call.reg64(v0) == 0)
     {
-        const uint32_t intCell2 = as<ZipBuildHuffmanTableFrame>(call.sp())->bitsOut;
-        // type: intCell2 IntCell
-        const uint32_t lengthCount162 = as<ZipBuildHuffmanTableFrame>(call.sp())->lengthCount16;
-        const uint32_t a3Value = as<IntCell>(intCell2)->value;
-        call.leave(a2, lengthCount162);
-        call.leave(a3, a3Value);
-        call.leave(t3, intCell2);
+        {
+            const uint32_t intCell2 = as<ZipBuildHuffmanTableFrame>(call.sp())->bitsOut;
+            // type: intCell2 IntCell
+            const uint32_t lengthCount162 = as<ZipBuildHuffmanTableFrame>(call.sp())->lengthCount16;
+            const uint32_t a3Value = as<IntCell>(intCell2)->value;
+            call.leave(a2, lengthCount162);
+            call.leave(a3, a3Value);
+            call.leave(t3, intCell2);
+        }
+        while (true)
+        {
+    loop1ff870:
+            {
+                s0Value = call.reg(s0) + 1;
+                v0Value6 = wide(s0Value) < 0x11ull;
+                call.leave(s0, s0Value);
+            }
+            {
+                const bool c = wide(v0Value6) == 0;
+                call.leave(v0, s0Value << 2);
+                if (c)
+                    goto resume1ff8a4;
+            }
+            {
+                const uint32_t v1Value4 = call.sp() + call.reg(v0);
+                a0Value3 = call.read<uint32_t>(v1Value4);
+                const uint64_t s0Value2 = call.reg64(s0);
+                call.leave(v1, v1Value4);
+                call.leave(a0, a0Value3);
+                call.leave64(t1, s0Value2);
+            }
+            if (wide(a0Value3) != 0)
+                break;
+            if (call.checkpoint(32, kLoop1ff870)) return;
+        }
+        call.leave(v0, call.reg64(a3) < call.reg64(t1));
+        goto resume1ff8ac;
     }
-loop1ff870:
-    {
-        s0Value = call.reg(s0) + 1;
-        v0Value6 = wide(s0Value) < 0x11ull;
-        call.leave(s0, s0Value);
-    }
-    {
-        const bool c = wide(v0Value6) == 0;
-        call.leave(v0, s0Value << 2);
-        if (c)
-            goto resume1ff8a4;
-    }
-    {
-        const uint32_t v1Value4 = call.sp() + call.reg(v0);
-        a0Value3 = call.read<uint32_t>(v1Value4);
-        const uint64_t s0Value2 = call.reg64(s0);
-        call.leave(v1, v1Value4);
-        call.leave(a0, a0Value3);
-        call.leave64(t1, s0Value2);
-    }
-    if (wide(a0Value3) == 0)
-    {
-        if (call.checkpoint(32, kLoop1ff870)) return;
-        goto loop1ff870;
-    }
-    call.leave(v0, call.reg64(a3) < call.reg64(t1));
-    goto resume1ff8ac;
 resume1ff898:
     {
         const uint32_t intCell3 = as<ZipBuildHuffmanTableFrame>(call.sp())->bitsOut;
@@ -1467,32 +1483,34 @@ resume1ff8f8:
         call.leave(v1, v1Value5);
         call.leave(t4, t4Value);
     }
-    if (wide(v1Value5) == 0)
-        goto resume1ff930;
+    if (wide(v1Value5) != 0)
     {
-        const uint32_t v0Value9 = call.reg(s0) << 2;
-        const uint32_t v1Value6 = v0Value9 + call.sp();
-        call.leave(v0, v0Value9);
-        call.leave(v1, v1Value6);
-    }
-loop1ff910:
-    {
-        const uint32_t a2Value2 = call.read<uint32_t>(call.reg(v1));
-        t4Value2 = call.reg(t4) - a2Value2;
-        const uint32_t s0Value4 = call.reg(s0) + 1;
-        call.leave(a2, a2Value2);
-        call.leave(t4, t4Value2);
-        call.leave(s0, s0Value4);
-    }
-    if (static_cast<int64_t>(wide(t4Value2)) < 0)
-        goto resume1ff9c8;
-    call.leave(t4, call.reg(t4) << 1);
-    call.leave(v0, call.reg64(s0) < call.reg64(s5));
-    call.leave(v1, call.reg(v1) + 4);
-    if (call.reg64(v0) != 0)
-    {
-        if (call.checkpoint(32, kLoop1ff910)) return;
-        goto loop1ff910;
+        {
+            const uint32_t v0Value9 = call.reg(s0) << 2;
+            const uint32_t v1Value6 = v0Value9 + call.sp();
+            call.leave(v0, v0Value9);
+            call.leave(v1, v1Value6);
+        }
+        while (true)
+        {
+    loop1ff910:
+            {
+                const uint32_t a2Value2 = call.read<uint32_t>(call.reg(v1));
+                t4Value2 = call.reg(t4) - a2Value2;
+                const uint32_t s0Value4 = call.reg(s0) + 1;
+                call.leave(a2, a2Value2);
+                call.leave(t4, t4Value2);
+                call.leave(s0, s0Value4);
+            }
+            if (static_cast<int64_t>(wide(t4Value2)) < 0)
+                goto resume1ff9c8;
+            call.leave(t4, call.reg(t4) << 1);
+            call.leave(v0, call.reg64(s0) < call.reg64(s5));
+            call.leave(v1, call.reg(v1) + 4);
+            if (call.reg64(v0) == 0)
+                break;
+            if (call.checkpoint(32, kLoop1ff910)) return;
+        }
     }
 resume1ff930:
     {
@@ -1507,23 +1525,25 @@ resume1ff930:
     if (static_cast<int64_t>(wide(t4Value3)) >= 0)
     {
         call.leave(v0, v0Value11 + t4Value3);
-        goto resume1ff96c;
     }
+    else
     {
-        const uint32_t v0Value12 = call.reg(s0) << 2;
-        const uint32_t v1Value8 = call.sp() + v0Value12;
-        const uint32_t a2Value3 = call.read<uint32_t>(v1Value8);
-        const uint64_t t4Value4 = call.reg64(t4);
-        call.leave(v0, v0Value12);
-        call.leave(v1, v1Value8);
-        call.leave(a0, 0x4f36c8u);
-        call.leave64(a1, t4Value4);
-        call.leave(a2, a2Value3);
+        {
+            const uint32_t v0Value12 = call.reg(s0) << 2;
+            const uint32_t v1Value8 = call.sp() + v0Value12;
+            const uint32_t a2Value3 = call.read<uint32_t>(v1Value8);
+            const uint64_t t4Value4 = call.reg64(t4);
+            call.leave(v0, v0Value12);
+            call.leave(v1, v1Value8);
+            call.leave(a0, 0x4f36c8u);
+            call.leave64(a1, t4Value4);
+            call.leave(a2, a2Value3);
+        }
+        if (call.callGuest(8, kPrintf, kAfterPrintf2)) return;
+    afterPrintf2:
+        call.leave(v0, 2);
+        goto resume1ffec4;
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf2)) return;
-afterPrintf2:
-    call.leave(v0, 2);
-    goto resume1ffec4;
 resume1ff96c:
     call.leave(s0, 0);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
@@ -1547,24 +1567,25 @@ resume1ff96c:
         call.leave(t6, t6Value);
         call.leave(t7, t7Value);
     }
+    while (true)
+    {
 loop1ff9a0:
-    {
-        const uint32_t v0Value13 = call.read<uint32_t>(call.reg(s4));
-        s5Value4 = call.reg(s5) - 0x1;
-        const uint32_t s4Value2 = call.reg(s4) + 4;
-        const uint32_t s0Value5 = call.reg(s0) + v0Value13;
-        call.write<uint32_t>(call.reg(a2), s0Value5);
-        const uint32_t a2Value4 = call.reg(a2) + 4;
-        call.leave(v0, v0Value13);
-        call.leave(a2, a2Value4);
-        call.leave(s0, s0Value5);
-        call.leave(s4, s4Value2);
-        call.leave(s5, s5Value4);
-    }
-    if (wide(s5Value4) != 0)
-    {
+        {
+            const uint32_t v0Value13 = call.read<uint32_t>(call.reg(s4));
+            s5Value4 = call.reg(s5) - 0x1;
+            const uint32_t s4Value2 = call.reg(s4) + 4;
+            const uint32_t s0Value5 = call.reg(s0) + v0Value13;
+            call.write<uint32_t>(call.reg(a2), s0Value5);
+            const uint32_t a2Value4 = call.reg(a2) + 4;
+            call.leave(v0, v0Value13);
+            call.leave(a2, a2Value4);
+            call.leave(s0, s0Value5);
+            call.leave(s4, s4Value2);
+            call.leave(s5, s5Value4);
+        }
+        if (wide(s5Value4) == 0)
+            break;
         if (call.checkpoint(32, kLoop1ff9a0)) return;
-        goto loop1ff9a0;
     }
     call.leave(s5, 0);
     goto resume1ff9fc;
@@ -1596,20 +1617,21 @@ resume1ff9e0:
     }
 resume1ff9fc:
     call.move(v1, a3);
+    while (true)
+    {
 loop1ffa00:
-    {
-        call.write<uint32_t>(call.reg(v1), 0);
-        const uint32_t s5Value5 = call.reg(s5) + 1;
-        const uint32_t v1Value9 = call.reg(v1) + 4;
-        v0Value14 = wide(s5Value5) < 0x120ull;
-        call.leave(v0, v0Value14);
-        call.leave(v1, v1Value9);
-        call.leave(s5, s5Value5);
-    }
-    if (wide(v0Value14) != 0)
-    {
+        {
+            call.write<uint32_t>(call.reg(v1), 0);
+            const uint32_t s5Value5 = call.reg(s5) + 1;
+            const uint32_t v1Value9 = call.reg(v1) + 4;
+            v0Value14 = wide(s5Value5) < 0x120ull;
+            call.leave(v0, v0Value14);
+            call.leave(v1, v1Value9);
+            call.leave(s5, s5Value5);
+        }
+        if (wide(v0Value14) == 0)
+            break;
         if (call.checkpoint(32, kLoop1ffa00)) return;
-        goto loop1ffa00;
     }
     call.move(s4, s1);
     call.leave(s5, 0);
@@ -1841,21 +1863,22 @@ afterMalloc:
     tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, mallocSpillT6)), &call.ctx->r[t6]);
     tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, mallocSpillT7)), &call.ctx->r[t7]);
     tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, mallocSpillT9)), &call.ctx->r[t9]);
-    if (call.reg64(t0) != 0)
-        goto resume1ffc54;
+    if (call.reg64(t0) == 0)
     {
-        call.leave(a0, 0x4f3710u);
-    }
-    if (call.callGuest(8, kPrintf, kAfterPrintf4)) return;
-afterPrintf4:
-    call.leave(v0, 3);
-    if (call.reg64(fp) == 0)
+        {
+            call.leave(a0, 0x4f3710u);
+        }
+        if (call.callGuest(8, kPrintf, kAfterPrintf4)) return;
+    afterPrintf4:
+        call.leave(v0, 3);
+        if (call.reg64(fp) == 0)
+            goto resume1ffec4;
+        call.leave(a0, as<ZipBuildHuffmanTableFrame>(call.sp())->tableStack0);
+        if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable)) return;
+    afterZipFreeHuffmanTable:
+        call.leave(v0, 3);
         goto resume1ffec4;
-    call.leave(a0, as<ZipBuildHuffmanTableFrame>(call.sp())->tableStack0);
-    if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable)) return;
-afterZipFreeHuffmanTable:
-    call.leave(v0, 3);
-    goto resume1ffec4;
+    }
 resume1ffc54:
     {
         const uint32_t ptrCell2 = as<ZipBuildHuffmanTableFrame>(call.sp())->tableOut;
@@ -1997,38 +2020,42 @@ resume1ffd88:
         call.leave(s0, s0Value9);
         call.leave(s6, 1);
     }
-    if (wide(v0Value50) == 0)
-        goto resume1ffdd8;
-    call.leave(a3, call.reg(s7) - 0x1);
-    call.leave(a0, call.reg(t1) - 0x1);
-loop1ffda8:
+    if (wide(v0Value50) != 0)
     {
-        const uint32_t v0Value51 = call.reg(s0) << 3;
-        const uint32_t v0Value52 = v0Value51 + call.reg(t0);
-        const uint32_t s0Value10 = call.reg(s0) + call.reg(a1);
-        const uint32_t v1Value23 = wide(s0Value10) < call.reg64(t2);
-        call.leave(v0, v0Value52);
-        call.leave(v1, v1Value23);
-        call.leave(s0, s0Value10);
+        call.leave(a3, call.reg(s7) - 0x1);
+        call.leave(a0, call.reg(t1) - 0x1);
+        while (true)
+        {
+    loop1ffda8:
+            {
+                const uint32_t v0Value51 = call.reg(s0) << 3;
+                const uint32_t v0Value52 = v0Value51 + call.reg(t0);
+                const uint32_t s0Value10 = call.reg(s0) + call.reg(a1);
+                const uint32_t v1Value23 = wide(s0Value10) < call.reg64(t2);
+                call.leave(v0, v0Value52);
+                call.leave(v1, v1Value23);
+                call.leave(s0, s0Value10);
+            }
+            {
+                const uint64_t s7Value3 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(s7));
+                const uint64_t s7Value4 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), s7Value3);
+                tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), s7Value4);
+                tmb::decomp::lifted::sdr(call, call.reg(v0), s7Value4);
+                call.leave64(s7, s7Value4);
+            }
+            if (call.reg64(v1) == 0)
+                break;
+            if (call.checkpoint(32, kLoop1ffda8)) return;
+        }
+        call.leave(s7, 1);
     }
+    else
     {
-        const uint64_t s7Value3 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entrySdlEnd)), call.reg64(s7));
-        const uint64_t s7Value4 = tmb::decomp::lifted::ldr(call, (call.sp() + offsetof(ZipBuildHuffmanTableFrame, entryExtra)), s7Value3);
-        tmb::decomp::lifted::sdl(call, (call.reg(v0) + 7), s7Value4);
-        tmb::decomp::lifted::sdr(call, call.reg(v0), s7Value4);
-        call.leave64(s7, s7Value4);
+    resume1ffdd8:
+        call.leave(a3, call.reg(s7) - 0x1);
+        call.leave(a0, call.reg(t1) - 0x1);
+        call.leave(s7, 1);
     }
-    if (call.reg64(v1) != 0)
-    {
-        if (call.checkpoint(32, kLoop1ffda8)) return;
-        goto loop1ffda8;
-    }
-    call.leave(s7, 1);
-    goto resume1ffde4;
-resume1ffdd8:
-    call.leave(a3, call.reg(s7) - 0x1);
-    call.leave(a0, call.reg(t1) - 0x1);
-    call.leave(s7, 1);
 resume1ffde4:
     {
         const uint32_t s0Value11 = call.reg(s7) << (call.reg(a0) & 31u);
@@ -2037,23 +2064,25 @@ resume1ffde4:
         call.leave(v1, 1);
         call.leave(s0, s0Value11);
     }
-    if (v0Value53 == 0)
-        goto resume1ffe18;
-loop1ffdf8:
+    if (v0Value53 != 0)
     {
-        const uint64_t s5Value7 = call.reg64(s5) ^ call.reg64(s0);
-        const uint32_t s0Value12 = call.reg(s0) >> 1;
-        v0Value54 = s5Value7 & wide(s0Value12);
-        call.leave64(v0, v0Value54);
-        call.leave(s0, s0Value12);
-        call.leave64(s5, s5Value7);
+        while (true)
+        {
+    loop1ffdf8:
+            {
+                const uint64_t s5Value7 = call.reg64(s5) ^ call.reg64(s0);
+                const uint32_t s0Value12 = call.reg(s0) >> 1;
+                v0Value54 = s5Value7 & wide(s0Value12);
+                call.leave64(v0, v0Value54);
+                call.leave(s0, s0Value12);
+                call.leave64(s5, s5Value7);
+            }
+            if (v0Value54 == 0)
+                break;
+            if (call.checkpoint(32, kLoop1ffdf8)) return;
+        }
+        call.leave(v1, 1);
     }
-    if (v0Value54 != 0)
-    {
-        if (call.checkpoint(32, kLoop1ffdf8)) return;
-        goto loop1ffdf8;
-    }
-    call.leave(v1, 1);
 resume1ffe18:
     {
         const uint32_t a0Value10 = call.reg(t7) + call.reg(t6);
@@ -2069,41 +2098,43 @@ resume1ffe18:
         call.leave64(s5, s5Value8);
         call.leave(s6, levelBits4);
     }
-    if (v0Value57 == wide(v1Value24))
-        goto resume1ffe80;
-    call.move(a2, s1);
-    call.leave(t3, 1);
-    call.leave(a1, call.reg(s1) + call.reg(t7));
-    call.leave(a0, call.reg(s1) + call.reg(s6));
-loop1ffe48:
+    if (v0Value57 != wide(v1Value24))
     {
-        const uint32_t a0Value11 = call.reg(a0) - 0x4;
-        const uint32_t a1Value10 = call.reg(a1) - 0x4;
-        const uint32_t v0Value58 = call.read<uint32_t>(a0Value11);
-        const uint32_t a2Value9 = call.reg(a2) - 0x4;
-        v1Value25 = call.read<uint32_t>(a1Value10);
-        const uint32_t t6Value4 = call.reg(t6) - 0x4;
-        const uint32_t s3Value2 = call.reg(s3) - v0Value58;
-        const uint32_t s2Value3 = call.reg(s2) - 0x4;
-        const uint32_t v0Value59 = call.reg(t3) << (s3Value2 & 31u);
-        const uint32_t fpValue2 = call.reg(fp) - 0x1;
-        const uint32_t v0Value60 = v0Value59 - 0x1;
-        v0Value61 = call.reg64(s5) & wide(v0Value60);
-        call.leave64(v0, v0Value61);
-        call.leave(v1, v1Value25);
-        call.leave(a0, a0Value11);
-        call.leave(a1, a1Value10);
-        call.leave(a2, a2Value9);
-        call.leave(t6, t6Value4);
-        call.leave(s1, a2Value9);
-        call.leave(s2, s2Value3);
-        call.leave(s3, s3Value2);
-        call.leave(fp, fpValue2);
-    }
-    if (v0Value61 != wide(v1Value25))
-    {
-        if (call.checkpoint(32, kLoop1ffe48)) return;
-        goto loop1ffe48;
+        call.move(a2, s1);
+        call.leave(t3, 1);
+        call.leave(a1, call.reg(s1) + call.reg(t7));
+        call.leave(a0, call.reg(s1) + call.reg(s6));
+        while (true)
+        {
+    loop1ffe48:
+            {
+                const uint32_t a0Value11 = call.reg(a0) - 0x4;
+                const uint32_t a1Value10 = call.reg(a1) - 0x4;
+                const uint32_t v0Value58 = call.read<uint32_t>(a0Value11);
+                const uint32_t a2Value9 = call.reg(a2) - 0x4;
+                v1Value25 = call.read<uint32_t>(a1Value10);
+                const uint32_t t6Value4 = call.reg(t6) - 0x4;
+                const uint32_t s3Value2 = call.reg(s3) - v0Value58;
+                const uint32_t s2Value3 = call.reg(s2) - 0x4;
+                const uint32_t v0Value59 = call.reg(t3) << (s3Value2 & 31u);
+                const uint32_t fpValue2 = call.reg(fp) - 0x1;
+                const uint32_t v0Value60 = v0Value59 - 0x1;
+                v0Value61 = call.reg64(s5) & wide(v0Value60);
+                call.leave64(v0, v0Value61);
+                call.leave(v1, v1Value25);
+                call.leave(a0, a0Value11);
+                call.leave(a1, a1Value10);
+                call.leave(a2, a2Value9);
+                call.leave(t6, t6Value4);
+                call.leave(s1, a2Value9);
+                call.leave(s2, s2Value3);
+                call.leave(s3, s3Value2);
+                call.leave(fp, fpValue2);
+            }
+            if (v0Value61 == wide(v1Value25))
+                break;
+            if (call.checkpoint(32, kLoop1ffe48)) return;
+        }
     }
 resume1ffe80:
     call.leave(v0, as<ZipBuildHuffmanTableFrame>(call.sp())->minusOne);
@@ -2294,13 +2325,14 @@ haveLength:
         call.leave64(v0, v0Value14);
         call.leave(a0, 0x4f0000);
     }
-    if (call.reg64(s3) == v0Value14)
-        goto lengthOk;
-    call.leave(a0, call.reg(a0) + 0x3740);
-    if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
-afterPrintf:
-    call.leave(v0, 1);
-    goto finish;
+    if (call.reg64(s3) != v0Value14)
+    {
+        call.leave(a0, call.reg(a0) + 0x3740);
+        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+    afterPrintf:
+        call.leave(v0, 1);
+        goto finish;
+    }
 lengthOk:
     {
         const uint64_t s1Value5 = call.reg64(s1) >> 16;
@@ -2359,15 +2391,16 @@ store:
         call.leave(v0, v0Value19);
         call.leave64(s4, s2Value);
     }
-    if (s2Value != call.reg64(s7))
-        goto byteDone;
-    call.leave(a0, 0x80000);
-    if (call.callGuest(8, kZipFlush, kAfterZipFlush)) return;
-afterZipFlush:
-    call.move(s6, v0);
-    call.leave(s4, 0);
-    if (call.reg64(s6) != 0)
-        goto flushFailed;
+    if (s2Value == call.reg64(s7))
+    {
+        call.leave(a0, 0x80000);
+        if (call.callGuest(8, kZipFlush, kAfterZipFlush)) return;
+    afterZipFlush:
+        call.move(s6, v0);
+        call.leave(s4, 0);
+        if (call.reg64(s6) != 0)
+            goto flushFailed;
+    }
 byteDone:
     call.leave64(s1, call.reg64(s1) >> 8);
     call.leave(s3, call.reg(s3) - 0x1);
@@ -2453,44 +2486,47 @@ TMB_ROUTINE(0x2000c0, "zipInflateBlockFixed__Fv", calls, none)
     call.leave(v1, 8);
     call.leave(s0, 0x8f);
     call.leave(v0, call.sp() + offsetof(ZipInflateBlockFixedFrame, lengths143));
-loop2000e0:
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
-    call.leave(s0, call.reg(s0) - 0x1);
-    call.leave(v0, call.reg(v0) - 0x4);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    while (true)
     {
+loop2000e0:
+        call.write<uint32_t>(call.reg(v0), call.reg(v1));
+        call.leave(s0, call.reg(s0) - 0x1);
+        call.leave(v0, call.reg(v0) - 0x4);
+        if (static_cast<int64_t>(call.reg64(s0)) < 0)
+            break;
         if (call.checkpoint(32, kLoop2000e0)) return;
-        goto loop2000e0;
     }
     call.leave(v1, 9);
     call.leave(v0, call.sp() + offsetof(ZipInflateBlockFixedFrame, lengths144));
     call.leave(s0, 0x6f);
-loop200108:
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
-    call.leave(s0, call.reg(s0) - 0x1);
-    call.leave(v0, call.reg(v0) + 4);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    while (true)
     {
+loop200108:
+        call.write<uint32_t>(call.reg(v0), call.reg(v1));
+        call.leave(s0, call.reg(s0) - 0x1);
+        call.leave(v0, call.reg(v0) + 4);
+        if (static_cast<int64_t>(call.reg64(s0)) < 0)
+            break;
         if (call.checkpoint(32, kLoop200108)) return;
-        goto loop200108;
     }
     call.leave(s0, 0x100);
     call.leave(a0, 7);
     call.leave(v1, call.sp() + offsetof(ZipInflateBlockFixedFrame, lengths256));
+    while (true)
+    {
 loop200130:
-    {
-        call.write<uint32_t>(call.reg(v1), call.reg(a0));
-        const uint32_t s0Value = call.reg(s0) + 1;
-        const uint32_t v1Value = call.reg(v1) + 4;
-        v0Value = static_cast<int64_t>(wide(s0Value)) < 280;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
-        call.leave(s0, s0Value);
-    }
-    if (wide(v0Value) != 0)
-    {
+        {
+            call.write<uint32_t>(call.reg(v1), call.reg(a0));
+            const uint32_t s0Value = call.reg(s0) + 1;
+            const uint32_t v1Value = call.reg(v1) + 4;
+            v0Value = static_cast<int64_t>(wide(s0Value)) < 280;
+            call.leave(v0, v0Value);
+            call.leave(v1, v1Value);
+            call.leave(s0, s0Value);
+        }
+        if (wide(v0Value) == 0)
+            break;
         if (call.checkpoint(32, kLoop200130)) return;
-        goto loop200130;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 288);
     {
@@ -2501,20 +2537,21 @@ loop200130:
     }
     call.leave(a0, 8);
     call.leave(v1, call.reg(v0) + call.sp());
+    while (true)
+    {
 loop200160:
-    {
-        call.write<uint32_t>(call.reg(v1), call.reg(a0));
-        const uint32_t s0Value2 = call.reg(s0) + 1;
-        const uint32_t v1Value2 = call.reg(v1) + 4;
-        v0Value2 = static_cast<int64_t>(wide(s0Value2)) < 288;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value2);
-        call.leave(s0, s0Value2);
-    }
-    if (wide(v0Value2) != 0)
-    {
+        {
+            call.write<uint32_t>(call.reg(v1), call.reg(a0));
+            const uint32_t s0Value2 = call.reg(s0) + 1;
+            const uint32_t v1Value2 = call.reg(v1) + 4;
+            v0Value2 = static_cast<int64_t>(wide(s0Value2)) < 288;
+            call.leave(v0, v0Value2);
+            call.leave(v1, v1Value2);
+            call.leave(s0, s0Value2);
+        }
+        if (wide(v0Value2) == 0)
+            break;
         if (call.checkpoint(32, kLoop200160)) return;
-        goto loop200160;
     }
 resume20017c:
     {
@@ -2542,20 +2579,21 @@ afterZipBuildHuffmanTable1:
     }
 resume2001c0:
     call.move(v1, sp);
+    while (true)
+    {
 loop2001c8:
-    {
-        call.write<uint32_t>(call.reg(v1), call.reg(a0));
-        const uint32_t s0Value3 = call.reg(s0) + 1;
-        const uint32_t v1Value3 = call.reg(v1) + 4;
-        v0Value3 = static_cast<int64_t>(wide(s0Value3)) < 30;
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value3);
-        call.leave(s0, s0Value3);
-    }
-    if (wide(v0Value3) != 0)
-    {
+        {
+            call.write<uint32_t>(call.reg(v1), call.reg(a0));
+            const uint32_t s0Value3 = call.reg(s0) + 1;
+            const uint32_t v1Value3 = call.reg(v1) + 4;
+            v0Value3 = static_cast<int64_t>(wide(s0Value3)) < 30;
+            call.leave(v0, v0Value3);
+            call.leave(v1, v1Value3);
+            call.leave(s0, s0Value3);
+        }
+        if (wide(v0Value3) == 0)
+            break;
         if (call.checkpoint(32, kLoop2001c8)) return;
-        goto loop2001c8;
     }
     {
         sdata->G_fixedBdist = 5u;
@@ -3012,26 +3050,27 @@ resume20047c:
             goto resume2004b4;
     }
     call.leave(s6, 0x4f0000);
+    while (true)
+    {
 loop200488:
-    {
-        const uint32_t v1Value9 = call.reg(a2) << 2;
-        const uint32_t v0Value22 = call.reg(s6) + 0x3848;
-        const uint32_t v1Value10 = v1Value9 + v0Value22;
-        const uint32_t a2Value = call.reg(a2) + 1;
-        const uint32_t c_border2 = element<&GameConst::c_border>(v1Value10);
-        a0Value6 = wide(a2Value) < 0x13ull;
-        const uint32_t v0Value23 = c_border2 << 2;
-        const uint32_t v1Value11 = call.sp() + v0Value23;
-        call.write<uint32_t>(v1Value11, 0);
-        call.leave(v0, v0Value23);
-        call.leave(v1, v1Value11);
-        call.leave(a0, a0Value6);
-        call.leave(a2, a2Value);
-    }
-    if (wide(a0Value6) != 0)
-    {
+        {
+            const uint32_t v1Value9 = call.reg(a2) << 2;
+            const uint32_t v0Value22 = call.reg(s6) + 0x3848;
+            const uint32_t v1Value10 = v1Value9 + v0Value22;
+            const uint32_t a2Value = call.reg(a2) + 1;
+            const uint32_t c_border2 = element<&GameConst::c_border>(v1Value10);
+            a0Value6 = wide(a2Value) < 0x13ull;
+            const uint32_t v0Value23 = c_border2 << 2;
+            const uint32_t v1Value11 = call.sp() + v0Value23;
+            call.write<uint32_t>(v1Value11, 0);
+            call.leave(v0, v0Value23);
+            call.leave(v1, v1Value11);
+            call.leave(a0, a0Value6);
+            call.leave(a2, a2Value);
+        }
+        if (wide(a0Value6) == 0)
+            break;
         if (call.checkpoint(32, kLoop200488)) return;
-        goto loop200488;
     }
     call.leave(v0, 7);
 resume2004b4:
@@ -3053,24 +3092,28 @@ afterZipBuildHuffmanTable1:
     if (call.reg64(s2) == 0)
     {
         call.leave(v1, call.reg(s7) + 0x3820);
-        goto resume200518;
     }
-    if (call.reg64(s2) != call.reg64(v1))
+    else
     {
-        call.leave(a0, 0x4f0000);
-        goto resume200504;
+        if (call.reg64(s2) != call.reg64(v1))
+        {
+            call.leave(a0, 0x4f0000);
+        }
+        else
+        {
+            call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
+            if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable1)) return;
+        afterZipFreeHuffmanTable1:
+            call.leave(a0, 0x4f0000);
+        }
+    resume200504:
+        call.move(a1, s2);
+        call.leave(a0, call.reg(a0) + 0x3770);
+        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+    afterPrintf:
+        call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->bl);
+        call.leave(v1, call.reg(s7) + 0x3820);
     }
-    call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
-    if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable1)) return;
-afterZipFreeHuffmanTable1:
-    call.leave(a0, 0x4f0000);
-resume200504:
-    call.move(a1, s2);
-    call.leave(a0, call.reg(a0) + 0x3770);
-    if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
-afterPrintf:
-    call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->bl);
-    call.leave(v1, call.reg(s7) + 0x3820);
 resume200518:
     {
         const uint32_t v0Value24 = call.reg(a0) << 1;
@@ -3221,16 +3264,17 @@ resume20060c:
         call.leave(v0, v0Value39);
         call.leave64(v1, v1Value15);
     }
-loop200650:
-    call.write<uint32_t>(call.reg(v0), call.reg(s6));
-    call.leave(s3, call.reg(s3) + 4);
-    call.leave(v0, call.reg(v0) + 4);
-    call.leave(s2, call.reg(s2) + 1);
-    call.leave(a2, call.reg(a2) - 0x1);
-    if (call.reg64(a2) != call.reg64(v1))
+    while (true)
     {
+loop200650:
+        call.write<uint32_t>(call.reg(v0), call.reg(s6));
+        call.leave(s3, call.reg(s3) + 4);
+        call.leave(v0, call.reg(v0) + 4);
+        call.leave(s2, call.reg(s2) + 1);
+        call.leave(a2, call.reg(a2) - 0x1);
+        if (call.reg64(a2) == call.reg64(v1))
+            break;
         if (call.checkpoint(32, kLoop200650)) return;
-        goto loop200650;
     }
     call.leave(s4, call.reg64(s2) < call.reg64(s5));
     goto resume2007a4;
@@ -3295,16 +3339,17 @@ resume2006ac:
         call.leave(v0, v0Value45);
         call.leave64(v1, v1Value18);
     }
-loop2006f0:
-    call.write<uint32_t>(call.reg(v0), 0);
-    call.leave(s3, call.reg(s3) + 4);
-    call.leave(v0, call.reg(v0) + 4);
-    call.leave(s2, call.reg(s2) + 1);
-    call.leave(a2, call.reg(a2) - 0x1);
-    if (call.reg64(a2) != call.reg64(v1))
+    while (true)
     {
+loop2006f0:
+        call.write<uint32_t>(call.reg(v0), 0);
+        call.leave(s3, call.reg(s3) + 4);
+        call.leave(v0, call.reg(v0) + 4);
+        call.leave(s2, call.reg(s2) + 1);
+        call.leave(a2, call.reg(a2) - 0x1);
+        if (call.reg64(a2) == call.reg64(v1))
+            break;
         if (call.checkpoint(32, kLoop2006f0)) return;
-        goto loop2006f0;
     }
     call.leave(s4, call.reg64(s2) < call.reg64(s5));
     goto resume2007a0;
@@ -3352,26 +3397,28 @@ resume200734:
         goto resume20088c;
     call.leave(a2, call.reg(a2) - 0x1);
     call.leave(v0, call.reg(s2) << 2);
-    if (call.reg64(a2) == call.reg64(s7))
-        goto resume2007a0;
+    if (call.reg64(a2) != call.reg64(s7))
     {
-        const uint32_t v0Value52 = call.reg(v0) + call.sp();
-        const uint64_t v1Value21 = 0xffffffffffff0000ull | 0xffffull;
-        call.leave(v0, v0Value52);
-        call.leave64(v1, v1Value21);
+        {
+            const uint32_t v0Value52 = call.reg(v0) + call.sp();
+            const uint64_t v1Value21 = 0xffffffffffff0000ull | 0xffffull;
+            call.leave(v0, v0Value52);
+            call.leave64(v1, v1Value21);
+        }
+        while (true)
+        {
+    loop200780:
+            call.write<uint32_t>(call.reg(v0), 0);
+            call.leave(s3, call.reg(s3) + 4);
+            call.leave(v0, call.reg(v0) + 4);
+            call.leave(s2, call.reg(s2) + 1);
+            call.leave(a2, call.reg(a2) - 0x1);
+            if (call.reg64(a2) == call.reg64(v1))
+                break;
+            if (call.checkpoint(32, kLoop200780)) return;
+        }
+        call.leave(s4, call.reg64(s2) < call.reg64(s5));
     }
-loop200780:
-    call.write<uint32_t>(call.reg(v0), 0);
-    call.leave(s3, call.reg(s3) + 4);
-    call.leave(v0, call.reg(v0) + 4);
-    call.leave(s2, call.reg(s2) + 1);
-    call.leave(a2, call.reg(a2) - 0x1);
-    if (call.reg64(a2) != call.reg64(v1))
-    {
-        if (call.checkpoint(32, kLoop200780)) return;
-        goto loop200780;
-    }
-    call.leave(s4, call.reg64(s2) < call.reg64(s5));
 resume2007a0:
     call.leave(s6, 0);
 resume2007a4:
@@ -3413,16 +3460,17 @@ afterZipBuildHuffmanTable2:
     if (call.reg64(v1) != 0)
         call.leave64(s2, call.reg64(v0));
     call.leave(v0, 6);
-    if (call.reg64(s2) == 0)
-        goto resume200824;
-    call.move(v0, s2);
-    if (call.reg64(s2) != call.reg64(s3))
+    if (call.reg64(s2) != 0)
+    {
+        call.move(v0, s2);
+        if (call.reg64(s2) != call.reg64(s3))
+            goto resume2008bc;
+        call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
+        if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable3)) return;
+    afterZipFreeHuffmanTable3:
+        call.move(v0, s2);
         goto resume2008bc;
-    call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
-    if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable3)) return;
-afterZipFreeHuffmanTable3:
-    call.move(v0, s2);
-    goto resume2008bc;
+    }
 resume200824:
     {
         const uint32_t a0Value9 = call.reg(fp) << 2;
@@ -3629,12 +3677,13 @@ haveType:
         call.leave(a1, mask_bits3);
         call.leave(s0, g_bitCount2);
     }
-    if (v1Value4 != 0)
-        goto notStored;
-     if (call.callGuest(8, kZipInflateBlockStored, kAfterZipInflateBlockStored)) return;
-afterZipInflateBlockStored:
-    call.leave64(ra, as<ZipInflateBlockFrame>(call.sp())->savedRa);
-    goto finish;
+    if (v1Value4 == 0)
+    {
+         if (call.callGuest(8, kZipInflateBlockStored, kAfterZipInflateBlockStored)) return;
+    afterZipInflateBlockStored:
+        call.leave64(ra, as<ZipInflateBlockFrame>(call.sp())->savedRa);
+        goto finish;
+    }
 notStored:
     {
         const bool c = call.reg64(v1) != 1ull;
@@ -3755,18 +3804,19 @@ afterHierGetBigBufAddr1:
     if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
 afterFileReads:
     call.leave(s0, 0x4f0000);
-    if (call.reg64(v0) != 0)
-        goto read;
-    call.leave(s0, call.reg(s0) + 0x37a8);
-    if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
-afterHierGetBigBufAddr2:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.move(a2, v0);
-    if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
-afterPrintf1:
-    call.leave(v0, 0);
-    goto finish;
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(s0, call.reg(s0) + 0x37a8);
+        if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
+    afterHierGetBigBufAddr2:
+        call.move(a0, s0);
+        call.move(a1, s1);
+        call.move(a2, v0);
+        if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
+    afterPrintf1:
+        call.leave(v0, 0);
+        goto finish;
+    }
 read:
     call.move(a0, sp);
     if (call.callGuest(8, kZipCheckHeader, kAfterZipCheckHeader)) return;
@@ -3806,31 +3856,32 @@ blocks:
     sdata->howManyBlocks = 0;
     call.leave64(v0, ctx->lo);
     call.leave(s1, call.reg(v0) + 1);
+    while (true)
+    {
 nextBlock:
-    call.move(a0, s2);
-    if (call.callGuest(8, kZipInflateBlock, kAfterZipInflateBlock)) return;
-afterZipInflateBlock:
-    call.move(s0, v0);
-    call.leave(v0, sdata->howManyBlocks);
-    if (call.reg64(s0) != 0)
-    {
-        if (call.checkpoint(32, kBlockFailed)) return;
-        goto blockFailed;
-    }
-    f[0] = call.reg(s1);
-    f[0] = bozo::ps2f::fromInt(f[0]);
-    call.leave(v0, call.reg(v0) + 1);
-    f[12] = call.reg(v0);
-    f[12] = bozo::ps2f::fromInt(f[12]);
-    sdata->howManyBlocks = call.reg(v0);
-    f[12] = bozo::fdiv(ctx, f[12], f[0]);
-    if (call.callGuest(8, kInformProgressBar, kAfterInformProgressBar)) return;
-afterInformProgressBar:
-    call.leave(v0, as<ZipInflateAllFrame>(call.sp())->lastBlock);
-    if (call.reg64(v0) == 0)
-    {
+        call.move(a0, s2);
+        if (call.callGuest(8, kZipInflateBlock, kAfterZipInflateBlock)) return;
+    afterZipInflateBlock:
+        call.move(s0, v0);
+        call.leave(v0, sdata->howManyBlocks);
+        if (call.reg64(s0) != 0)
+        {
+            if (call.checkpoint(32, kBlockFailed)) return;
+            goto blockFailed;
+        }
+        f[0] = call.reg(s1);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        call.leave(v0, call.reg(v0) + 1);
+        f[12] = call.reg(v0);
+        f[12] = bozo::ps2f::fromInt(f[12]);
+        sdata->howManyBlocks = call.reg(v0);
+        f[12] = bozo::fdiv(ctx, f[12], f[0]);
+        if (call.callGuest(8, kInformProgressBar, kAfterInformProgressBar)) return;
+    afterInformProgressBar:
+        call.leave(v0, as<ZipInflateAllFrame>(call.sp())->lastBlock);
+        if (call.reg64(v0) != 0)
+            break;
         if (call.checkpoint(32, kNextBlock)) return;
-        goto nextBlock;
     }
     call.leave64(a0, sdata->G_windowPos);
     if (call.callGuest(8, kZipFlush, kAfterZipFlush)) return;
@@ -3891,31 +3942,33 @@ afterHierGetBigBufAddr1:
     if (wide(v0Value2) == 0)
     {
         call.leave(v0, call.read<uint8_t>(zipFileBuf));
-        goto take;
     }
-     if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
-afterHierGetBigBufAddr2:
+    else
     {
-        const uint64_t v0Value3 = call.reg64(v0);
-        const uint32_t g_FileName = sdata->G_FileName;
-        const uint32_t whichHalfMeg = sdata->whichHalfMeg;
-        const uint32_t whichHalfMeg2 = whichHalfMeg + 1;
-        sdata->whichHalfMeg = whichHalfMeg2;
-        call.leave(v0, whichHalfMeg2);
-        call.leave(a0, g_FileName);
-        call.leave64(a1, v0Value3);
-        call.leave(a2, whichHalfMeg);
-    }
-    if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
-afterFileReads:
-     if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr3)) return;
-afterHierGetBigBufAddr3:
-    {
-        const uint64_t zipFileBuf2 = call.reg64(v0);
-        sdata->zipFileBuf = static_cast<uint32_t>(zipFileBuf2);
-        const uint32_t v0Value6 = call.read<uint8_t>(static_cast<uint32_t>(zipFileBuf2));
-        call.leave(v0, v0Value6);
-        call.leave64(a0, zipFileBuf2);
+         if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
+    afterHierGetBigBufAddr2:
+        {
+            const uint64_t v0Value3 = call.reg64(v0);
+            const uint32_t g_FileName = sdata->G_FileName;
+            const uint32_t whichHalfMeg = sdata->whichHalfMeg;
+            const uint32_t whichHalfMeg2 = whichHalfMeg + 1;
+            sdata->whichHalfMeg = whichHalfMeg2;
+            call.leave(v0, whichHalfMeg2);
+            call.leave(a0, g_FileName);
+            call.leave64(a1, v0Value3);
+            call.leave(a2, whichHalfMeg);
+        }
+        if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
+    afterFileReads:
+         if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr3)) return;
+    afterHierGetBigBufAddr3:
+        {
+            const uint64_t zipFileBuf2 = call.reg64(v0);
+            sdata->zipFileBuf = static_cast<uint32_t>(zipFileBuf2);
+            const uint32_t v0Value6 = call.read<uint8_t>(static_cast<uint32_t>(zipFileBuf2));
+            call.leave(v0, v0Value6);
+            call.leave64(a0, zipFileBuf2);
+        }
     }
 take:
     call.leave(a0, call.reg(a0) + 1);

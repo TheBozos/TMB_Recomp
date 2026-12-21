@@ -3363,7 +3363,7 @@ afterIsInteractiveAVehicle1:
             const uint32_t hitCar = as<DestructibleDoEffectFrame>(call.sp())->hitCar;
             const uint64_t angle = call.reg64(sp);
             {
-                const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
+                const uint32_t piRadians = 0x40490fdbu; // 3.14159f
                 const uint32_t absHitSpeed = hitSpeed & 0x7FFFFFFFu;
                  // type: hitCar Vehicle
                 const uint32_t driveAnglesWord = as<Vehicle>(hitCar)->driveAnglesWord;
@@ -3372,11 +3372,11 @@ afterIsInteractiveAVehicle1:
                 const uint32_t driveAnglesWord4 = as<Vehicle>(hitCar)->driveAnglesWord4;
                 as<DestructibleDoEffectFrame>(call.sp())->pushY = driveAnglesWord4;
                 const uint32_t driveAnglesWord8 = as<Vehicle>(hitCar)->driveAnglesWord8;
-                const uint32_t reversedHeading = bozo::fadd(ctx, driveAnglesWord8, c3_14159);
+                const uint32_t reversedHeading = bozo::fadd(ctx, driveAnglesWord8, piRadians);
                 as<DestructibleDoEffectFrame>(call.sp())->pushZ = reversedHeading;
                 f[0] = reversedHeading;
                 f[1] = driveAnglesWord4;
-                f[2] = c3_14159;
+                f[2] = piRadians;
                 hitSpeed = absHitSpeed;
             }
             if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn64(a0, angle), argIn(a3, hitCar)})) return;

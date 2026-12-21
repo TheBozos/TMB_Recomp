@@ -2472,9 +2472,9 @@ checkRim:
             if (call.callGuest(8, kAtan2f, kRimAngle)) return;
         rimAngle:
             {
-                const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
-                const uint32_t bearingPlusQuarter = bozo::fadd(ctx, rimBearing, c1_5708);
-                f[1] = c1_5708;
+                const uint32_t halfPi = 0x3fc90fdbu; // 1.5708f
+                const uint32_t bearingPlusQuarter = bozo::fadd(ctx, rimBearing, halfPi);
+                f[1] = halfPi;
                 f[12] = bearingPlusQuarter;
                 f[21] = bearingPlusQuarter;
             }

@@ -2097,16 +2097,16 @@ TMB_ROUTINE(0x1382a0, "Update__10Helicopter", calls, none)
 {
     uint32_t headingError2;
     uint32_t headingError3;
-    uint32_t c0_523599;
-    uint32_t c0_5235992;
-    uint32_t c0_5235993;
+    uint32_t rad30;
+    uint32_t rad302;
+    uint32_t rad303;
     uint32_t c0_0052;
     uint32_t c0_001;
     uint32_t turnRate;
     uint32_t facingPitch;
     uint32_t facingPitch2;
     uint32_t headingError4;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t headingError5;
     uint32_t speed3;
     uint32_t c0_366667;
@@ -2363,9 +2363,9 @@ pointDistance:
     turnError = as<HelicopterUpdateFrame>(call.sp())->headingError;
     if (!bozo::fcond(ctx))
         goto far;
-    c0_523599 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_523599;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, turnError));
+    rad30 = 0x3f060a92u; // 0.523599f
+    f[0] = rad30;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad30, turnError));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Helicopter>(self)->model);
@@ -2409,9 +2409,9 @@ pitchEasedNear:
     f[12] = as<Helicopter>(self)->speed;
     goto easeSpeed;
 far:
-    c0_5235992 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_5235992;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_5235992, turnError));
+    rad302 = 0x3f060a92u; // 0.523599f
+    f[0] = rad302;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad302, turnError));
     tooLow3 = as<Helicopter>(self)->tooLow;
     call.leave(v0, tooLow3);
     if (bozo::fcond(ctx))
@@ -2465,13 +2465,13 @@ pitchEasedCruise:
     call.leave(v0, model13);
     {
         const uint32_t frameScale = f[21];
-        const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+        const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
         as<HierCsPool>(model13)->pitch = easedPitch;
         const uint32_t c0_005 = 0x3ba3d70au; // 0.005f
         const uint32_t topSpeed = as<Helicopter>(self)->topSpeed;
         const uint32_t speed = as<Helicopter>(self)->speed;
-        const uint32_t cruiseSpeed = bozo::fmul(ctx, topSpeed, c0_0244444);
-        f[1] = c0_0244444;
+        const uint32_t cruiseSpeed = bozo::fmul(ctx, topSpeed, mphToFrameSpeed);
+        f[1] = mphToFrameSpeed;
         f[12] = speed;
         f[13] = cruiseSpeed;
         f[14] = c0_005;
@@ -2484,9 +2484,9 @@ speedEased:
 checkError:
     turnError = as<HelicopterUpdateFrame>(call.sp())->headingError;
 checkErrorLoaded:
-    c0_5235993 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_5235993;
-    bozo::fcompare(ctx, bozo::ps2f::lt(turnError, c0_5235993));
+    rad303 = 0x3f060a92u; // 0.523599f
+    f[0] = rad303;
+    bozo::fcompare(ctx, bozo::ps2f::lt(turnError, rad303));
     if (!bozo::fcond(ctx))
     {
         call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(self)->kind)));
@@ -2568,11 +2568,11 @@ facing:
     }
 errorBounded:
     headingError4 = as<HelicopterUpdateFrame>(call.sp())->headingError;
-    c1_5708 = 0x3fc90fdbu; // 1.5708f
-    f[1] = c1_5708;
+    halfPi = 0x3fc90fdbu; // 1.5708f
+    f[1] = halfPi;
     headingError5 = headingError4 & 0x7FFFFFFFu;
     f[0] = headingError5;
-    bozo::fcompare(ctx, bozo::ps2f::lt(headingError5, c1_5708));
+    bozo::fcompare(ctx, bozo::ps2f::lt(headingError5, halfPi));
     as<HelicopterUpdateFrame>(call.sp())->headingError = headingError5;
     if (!bozo::fcond(ctx))
     {
@@ -3187,13 +3187,13 @@ climb:
         topSpeed = as<Helicopter>(self)->topSpeed;
         call.leave(v0, 1);
         {
-            const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+            const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
             sdata->o__tmp_0_817 = 1u;
-            const uint32_t maxVertSpeed = bozo::fmul(ctx, topSpeed, c0_0244444);
+            const uint32_t maxVertSpeed = bozo::fmul(ctx, topSpeed, mphToFrameSpeed);
             sdata->MAX_V_816 = maxVertSpeed;
             const uint32_t positionZ4 = as<HierCsPool>(call.reg(v1))->positionZ;
             f[0] = positionZ4;
-            f[1] = c0_0244444;
+            f[1] = mphToFrameSpeed;
         }
     }
     call.move(a0, sp);

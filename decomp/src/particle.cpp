@@ -5380,7 +5380,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
     uint32_t x;
     uint32_t x2;
     uint32_t lightningStart_805;
-    uint32_t c6_28319;
+    uint32_t twoPi;
     uint32_t coneX2;
     uint32_t coneY;
     uint32_t fxActiveTop;
@@ -5732,8 +5732,8 @@ pair:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, seed, healthStand));
     {
         f[0] = 0x3fc00000u;
-        c6_28319 = 0x40c90fdbu; // 6.28319f
-        f[1] = c6_28319;
+        twoPi = 0x40c90fdbu; // 6.28319f
+        f[1] = twoPi;
         const uint32_t seedStep3 = call.reg(v1) + 0x3039;
         const uint32_t angleBits = seedStep3 >> 9;
         const uint64_t angleMantissa = wide(angleBits) & call.reg64(s2);
@@ -5741,7 +5741,7 @@ pair:
         {
             const uint32_t angleRandFloat = static_cast<uint32_t>(angleRandom);
             const uint32_t centeredAngleRand = bozo::fsub(ctx, angleRandFloat, 0x3fc00000u);
-            const uint32_t coneAngle = bozo::fmul(ctx, centeredAngleRand, c6_28319);
+            const uint32_t coneAngle = bozo::fmul(ctx, centeredAngleRand, twoPi);
             f[12] = coneAngle;
             f[20] = coneAngle;
         }
@@ -5897,7 +5897,7 @@ TMB_ROUTINE(0x1e6980, "particleCreateModeledFx__FP8_fvectorP19HierParticleEmitte
 {
     uint32_t dragRampFloat;
     uint32_t growRate;
-    uint32_t c0_0244444;
+    uint32_t mphToFrameSpeed;
     uint32_t zAxisX;
     uint32_t zAxisY;
     uint32_t colorCycle;
@@ -6227,15 +6227,15 @@ slotTaken:
     }
     else
     {
-        c0_0244444 = 0x3cc83fb7u; // 0.0244444f
-        f[2] = c0_0244444;
+        mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
+        f[2] = mphToFrameSpeed;
         call.leave(at, 0x3f000000); // 0.5f
         {
-            const uint32_t speedScaled = bozo::fmul(ctx, emitterSpeed, c0_0244444);
+            const uint32_t speedScaled = bozo::fmul(ctx, emitterSpeed, mphToFrameSpeed);
             const uint32_t halfSpeed = bozo::fmul(ctx, speedScaled, 0x3f000000u);
             as<Fx>(particle)->speedMin = halfSpeed;
             const uint32_t speedSetting = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->speed);
-            const uint32_t fullSpeed = bozo::fmul(ctx, speedSetting, c0_0244444);
+            const uint32_t fullSpeed = bozo::fmul(ctx, speedSetting, mphToFrameSpeed);
             as<Fx>(particle)->speedMax = fullSpeed;
             const uint32_t emitterSpread = std::bit_cast<uint32_t>(as<HierParticleEmitter>(hierParticleEmitterSaved)->spread);
             f[0] = halfSpeed;

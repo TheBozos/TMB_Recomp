@@ -1024,7 +1024,7 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     uint32_t c0_125;
     uint32_t baseLiftZ2;
     uint32_t anglesX;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t randomTurnPi;
     uint32_t anglesZ;
     uint32_t positionX3;
@@ -1800,11 +1800,11 @@ afterHierSetCsEpNode3:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
     {
-        c3_14159 = 0x40490fdbu; // 3.14159f
-        f[1] = c3_14159;
+        piRadians = 0x40490fdbu; // 3.14159f
+        f[1] = piRadians;
         const uint32_t angles6 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
         f[2] = 0x43340000u;
-        randomTurnPi = bozo::fmul(ctx, randomTurn, c3_14159);
+        randomTurnPi = bozo::fmul(ctx, randomTurn, piRadians);
         const uint64_t angles7 = call.reg64(sp);
         anglesZ = bozo::fdiv(ctx, randomTurnPi, 0x43340000u);
         f[0] = anglesZ;

@@ -1589,7 +1589,7 @@ afterTodActive1:
             element<&Vu1Constants::paraLightColors>(lightBlock).z = std::bit_cast<float>(static_cast<uint32_t>(blue0Scaled));
             as<Vu1Constants>(lightBlock - 0x36d8)->paraLightColors[1].z = std::bit_cast<float>(static_cast<uint32_t>(blue1Scaled));
              // paraL;
-            const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
+            const uint32_t piRadians = 0x40490fdbu; // 3.14159f
              // paraTODLightH;
              // paraLightH;
              // paraLightP;
@@ -1599,7 +1599,7 @@ afterTodActive1:
             f[8] = green2Scaled;
             f[9] = blue0Scaled;
             halfTurnDegrees = 0x43340000u;
-            piConst = c3_14159;
+            piConst = piRadians;
         }
         call.leave(at, 0x43340000);
         call.leave(v0, 0x4d0000);

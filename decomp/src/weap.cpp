@@ -3094,7 +3094,7 @@ TMB_ROUTINE(0x1b1470, "UpdateRotation__6Weapon", calls, none)
 {
     uint32_t erraticFrame3;
     uint32_t erraticFrameF;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t c0_05;
     uint32_t c0_001;
     uint32_t spinRoll;
@@ -3209,12 +3209,12 @@ L_1b14cc:
         }
         erraticFrame3 = as<Weapon>(thisWeapon)->erraticFrame;
         erraticFrameF = bozo::ps2f::fromInt(erraticFrame3);
-        c3_14159 = 0x40490fdbu; // 3.141593f
-        piConst = c3_14159;
+        piRadians = 0x40490fdbu; // 3.141593f
+        piConst = piRadians;
         call.leave(at, 0x43340000); // 180.0f
         {
             const uint32_t c0_143 = 0x3e126e98u; // 0.143f
-            const uint32_t framePiDeg = bozo::fmul(ctx, erraticFrameF, c3_14159);
+            const uint32_t framePiDeg = bozo::fmul(ctx, erraticFrameF, piRadians);
             const uint32_t frameRad = bozo::fdiv(ctx, framePiDeg, 0x43340000u);
             f[12] = frameRad;
             halfTurn = 0x43340000u;
@@ -4679,12 +4679,12 @@ TMB_WAITS(0x1b6388);
 TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
 {
     uint32_t erraticity;
-    uint32_t c3_14159;
-    uint32_t c3_141592;
+    uint32_t piRadians;
+    uint32_t piRadians2;
     uint32_t erraticPitch;
     uint32_t erraticity2;
-    uint32_t c3_141593;
-    uint32_t c3_141594;
+    uint32_t piRadians3;
+    uint32_t piRadians4;
     uint32_t erraticHeading;
     uint32_t c0_08;
     uint32_t c0_001;
@@ -4797,11 +4797,11 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
         f[13] = erraticity;
         if (coinFlip.full() != 0)
         {
-            c3_14159 = 0x40490fdbu; // 3.141593f
-            f[0] = c3_14159;
+            piRadians = 0x40490fdbu; // 3.141593f
+            f[0] = piRadians;
             call.leave(at, 0x43340000); // 180.0f
             {
-                const uint32_t pitchPiDeg = bozo::fmul(ctx, erraticity, c3_14159);
+                const uint32_t pitchPiDeg = bozo::fmul(ctx, erraticity, piRadians);
                 const uint32_t maxPitchRad = bozo::fdiv(ctx, pitchPiDeg, 0x43340000u);
                 f[1] = 0x43340000u;
                 f[12] = 0u;
@@ -4814,11 +4814,11 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
         }
         else
         {
-            c3_141592 = 0x40490fdbu; // 3.141593f
-            f[0] = c3_141592;
+            piRadians2 = 0x40490fdbu; // 3.141593f
+            f[0] = piRadians2;
             call.leave(at, 0x43340000); // 180.0f
             {
-                const uint32_t pitchPiDeg2 = bozo::fmul(ctx, f[13], c3_141592);
+                const uint32_t pitchPiDeg2 = bozo::fmul(ctx, f[13], piRadians2);
                 const uint32_t maxPitchRad2 = bozo::fdiv(ctx, pitchPiDeg2, 0x43340000u);
                 f[1] = 0x43340000u;
                 f[12] = 0u;
@@ -4838,11 +4838,11 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
         f[13] = erraticity2;
         if (coinFlip.full() != 0)
         {
-            c3_141593 = 0x40490fdbu; // 3.141593f
-            f[0] = c3_141593;
+            piRadians3 = 0x40490fdbu; // 3.141593f
+            f[0] = piRadians3;
             call.leave(at, 0x43340000); // 180.0f
             {
-                const uint32_t headingPiDeg = bozo::fmul(ctx, erraticity2, c3_141593);
+                const uint32_t headingPiDeg = bozo::fmul(ctx, erraticity2, piRadians3);
                 const uint32_t maxHeadingRad = bozo::fdiv(ctx, headingPiDeg, 0x43340000u);
                 f[1] = 0x43340000u;
                 f[12] = 0u;
@@ -4854,11 +4854,11 @@ TMB_ROUTINE(0x1b2350, "UpdateErraticity__6Weapon", calls, none)
             as<Weapon>(weaponSaved)->erraticHeading = randomHeading;
             goto L_1b2474;
         }
-        c3_141594 = 0x40490fdbu; // 3.141593f
-        f[0] = c3_141594;
+        piRadians4 = 0x40490fdbu; // 3.141593f
+        f[0] = piRadians4;
         call.leave(at, 0x43340000); // 180.0f
         {
-            const uint32_t headingPiDeg2 = bozo::fmul(ctx, f[13], c3_141594);
+            const uint32_t headingPiDeg2 = bozo::fmul(ctx, f[13], piRadians4);
             const uint32_t maxHeadingRad2 = bozo::fdiv(ctx, headingPiDeg2, 0x43340000u);
             f[1] = 0x43340000u;
             f[12] = 0u;
@@ -5166,14 +5166,14 @@ afterIsInteractiveAVehicle:
             heading2 = as<Weapon>(self)->heading;
             call.leave(a0, self + 0xd0);
             {
-                const uint32_t c0_261799 = 0x3e860a92u; // 0.2617994f
+                const uint32_t rad15 = 0x3e860a92u; // 0.2617994f
                 as<Weapon>(self)->kindState = 0;
-                const uint32_t newHeading = bozo::fadd(ctx, heading2, c0_261799);
+                const uint32_t newHeading = bozo::fadd(ctx, heading2, rad15);
                 as<Weapon>(self)->targetVehicle = 0;
-                as<Weapon>(self)->pitch = c0_261799;
+                as<Weapon>(self)->pitch = rad15;
                 as<Weapon>(self)->heading = newHeading;
                 f[0] = newHeading;
-                f[1] = c0_261799;
+                f[1] = rad15;
             }
             if (call.callGuest(8, kMathfRotMatrixPH, kAfterMathfRotMatrixPH))
                 return;
@@ -6062,12 +6062,12 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
     {
         {
             const uint32_t mph = as<Weapon>(weaponSaved)->mph;
-            const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+            const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
             const uint32_t velocityY = as<Weapon>(weaponSaved)->velocityY;
-            const uint32_t targetSpeed = bozo::fmul(ctx, mph, c0_0244444);
+            const uint32_t targetSpeed = bozo::fmul(ctx, mph, mphToFrameSpeed);
             bozo::fcompare(ctx, bozo::ps2f::lt(targetSpeed, velocityY));
             const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
-            f[0] = c0_0244444;
+            f[0] = mphToFrameSpeed;
             f[1] = mph;
             f[12] = velocityY;
             f[13] = targetSpeed;
@@ -6675,7 +6675,7 @@ TMB_WAITS(0x1b5938);
 TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, none)
 {
     uint32_t pitch;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t homingFactor;
     uint32_t speed;
     uint32_t launcherFireBackward;
@@ -6870,8 +6870,8 @@ startKept:
             const uint32_t model2 = as<Weapon>(createdWeapon)->model;
             // type: hierCsPool HierCsPool
             pitch = as<HierCsPool>(hierCsPool)->pitch;
-            c3_14159 = 0x40490fdbu; // 3.14159f
-            f[2] = c3_14159;
+            piRadians = 0x40490fdbu; // 3.14159f
+            f[2] = piRadians;
             const uint32_t angle = model2 + 0x68;
             {
                 const uint32_t pitch2 = pitch ^ 0x80000000;
@@ -6880,7 +6880,7 @@ startKept:
                 const uint32_t roll = as<HierCsPool>(hierCsPool)->roll;
                 as<HierCsPool>(model2)->roll = roll;
                 const uint32_t yaw = as<HierCsPool>(hierCsPool)->yaw;
-                const uint32_t turnedYaw = bozo::fadd(ctx, yaw, c3_14159);
+                const uint32_t turnedYaw = bozo::fadd(ctx, yaw, piRadians);
                 as<HierCsPool>(model2)->yaw = turnedYaw;
                 f[0] = turnedYaw;
                 f[1] = roll;
@@ -7697,7 +7697,7 @@ TMB_WAITS(0x1b6bf0);
 // Weapons, f20 10, f23 the height over ground, f22..f21 0 / 0.02 / 0.001.
 TMB_ROUTINE(0x1b3e28, "UpdateRockTrans__6Weapon", calls, none)
 {
-    uint32_t c0_0244444;
+    uint32_t mphToFrameSpeed;
     uint32_t mph;
     uint32_t fieldsZF;
     uint32_t velocityZ;
@@ -7783,8 +7783,8 @@ TMB_ROUTINE(0x1b3e28, "UpdateRockTrans__6Weapon", calls, none)
     }
     call.open64(0x60, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
     {
-        c0_0244444 = 0x3cc83fb7u; // 0.0244444f
-        f[1] = c0_0244444;
+        mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
+        f[1] = mphToFrameSpeed;
         weaponsOffset = 0x190c20ull;
         const uint64_t weapon = call.reg64(a0);
         as<WeaponUpdateRockTransFrame>(call.sp())->savedF23 = f[23];
@@ -7795,7 +7795,7 @@ TMB_ROUTINE(0x1b3e28, "UpdateRockTrans__6Weapon", calls, none)
         mph = as<Weapon>(static_cast<uint32_t>(weapon))->mph;
         f[0] = mph;
         currentSpeed = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
-        mphSpeed = bozo::fmul(ctx, mph, c0_0244444);
+        mphSpeed = bozo::fmul(ctx, mph, mphToFrameSpeed);
         call.leave64(v0, weaponsOffset);
         call.leave(v1, game);
         thisWeapon.setFull(weapon);
@@ -8935,7 +8935,7 @@ TMB_WAITS(0x1b1120);
 // f26 0, f27 5000, f28 10.
 TMB_ROUTINE(0x1b41d0, "UpdateShadowTrans__6Weapon", calls, none)
 {
-    uint32_t c0_0244444;
+    uint32_t mphToFrameSpeed;
     uint32_t fieldsZF;
     uint32_t velocityZ;
     uint32_t stepZ;
@@ -9038,8 +9038,8 @@ TMB_ROUTINE(0x1b41d0, "UpdateShadowTrans__6Weapon", calls, none)
         return;
     }
     call.open64(0x130, {{s0, 0x70}, {ra, 0xd0}, {s5, 0xc0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}});
-    c0_0244444 = 0x3cc83fb7u; // 0.0244444f
-    f[1] = c0_0244444;
+    mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
+    f[1] = mphToFrameSpeed;
     call.move(s0, a0);
     {
         weapon = thisWeapon;
@@ -9054,7 +9054,7 @@ TMB_ROUTINE(0x1b41d0, "UpdateShadowTrans__6Weapon", calls, none)
         as<WeaponUpdateShadowTransFrame>(call.sp())->savedF20 = f[20];
         const uint32_t mph = as<Weapon>(weapon)->mph;
         const uint32_t velocityY = as<Weapon>(weapon)->velocityY;
-        const uint32_t targetSpeed = bozo::fmul(ctx, mph, c0_0244444);
+        const uint32_t targetSpeed = bozo::fmul(ctx, mph, mphToFrameSpeed);
         bozo::fcompare(ctx, bozo::ps2f::lt(targetSpeed, velocityY));
         const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
         f[0] = mph;
@@ -10164,9 +10164,9 @@ TMB_ROUTINE(0x1b3350, "UpdateSkillSatTrans__6Weapon", calls, none)
 matrix1:
     {
         const uint32_t mph = as<Weapon>(weaponSaved)->mph;
-        const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+        const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
         const uint32_t velocityY = as<Weapon>(weaponSaved)->velocityY;
-        const uint32_t targetSpeed = bozo::fmul(ctx, mph, c0_0244444);
+        const uint32_t targetSpeed = bozo::fmul(ctx, mph, mphToFrameSpeed);
         f[0] = mph;
         f[12] = velocityY;
         f[13] = targetSpeed;
@@ -10305,9 +10305,9 @@ state3:
 matrix3:
     {
         const uint32_t mph3 = as<Weapon>(weaponSaved)->mph;
-        const uint32_t c0_02444442 = 0x3cc83fb7u; // 0.0244444f
+        const uint32_t mphToFrameSpeed2 = 0x3cc83fb7u; // 0.0244444f
         const uint32_t velocityY3 = as<Weapon>(weaponSaved)->velocityY;
-        const uint32_t targetSpeed2 = bozo::fmul(ctx, mph3, c0_02444442);
+        const uint32_t targetSpeed2 = bozo::fmul(ctx, mph3, mphToFrameSpeed2);
         const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
         const uint32_t transFactor = as<Weapon>(weaponSaved)->transFactor;
         f[0] = mph3;
@@ -10411,7 +10411,7 @@ TMB_ROUTINE(0x1b1f70, "UpdateLockOnFodder__6Weapon", calls, none)
     uint32_t headingTurn;
     uint32_t erraticity;
     uint32_t headingTurn2;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t heading2;
     uint32_t yaw2;
     uint32_t turn;
@@ -10425,7 +10425,7 @@ TMB_ROUTINE(0x1b1f70, "UpdateLockOnFodder__6Weapon", calls, none)
     uint32_t maxHomingChangeInner;
     uint32_t pitchTurn;
     uint32_t erraticity2;
-    uint32_t c1_57082;
+    uint32_t halfPi2;
     uint32_t erraticity3;
     uint32_t spinRoll2;
     uint32_t spinHeading2;
@@ -10592,10 +10592,10 @@ headingBounded:
     f[2] = headingTurn2;
     if (bozo::fcond(ctx))
     {
-        c1_5708 = 0x3fc90fdbu; // 1.5708f
-        f[1] = c1_5708;
+        halfPi = 0x3fc90fdbu; // 1.5708f
+        f[1] = halfPi;
         absTurn = headingTurn2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absTurn));
+        bozo::fcompare(ctx, bozo::ps2f::lt(halfPi, absTurn));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -10761,10 +10761,10 @@ pitchBounded:
     f[2] = as<WeaponUpdateLockOnFodderFrame>(call.sp())->pitchTurn;
     if (!bozo::fcond(ctx))
         goto easePitch;
-    c1_57082 = 0x3fc90fdbu; // 1.5708f
-    f[1] = c1_57082;
+    halfPi2 = 0x3fc90fdbu; // 1.5708f
+    f[1] = halfPi2;
     absPitchTurn = f[2] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, absPitchTurn));
+    bozo::fcompare(ctx, bozo::ps2f::lt(halfPi2, absPitchTurn));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -11451,7 +11451,7 @@ TMB_WAITS(0x1b9798);
 // reflection, s3 the matrix +0xd0, f20 10 / 1, f21 the height over ground / 0.
 TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
 {
-    uint32_t c0_0244444;
+    uint32_t mphToFrameSpeed;
     uint32_t mph;
     uint32_t fieldsXF;
     uint32_t velocityX;
@@ -11560,8 +11560,8 @@ TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
     }
     call.open64(0xd0, {{s2, 0x90}, {s0, 0x70}, {ra, 0xb0}, {s3, 0xa0}, {s1, 0x80}});
     {
-        c0_0244444 = 0x3cc83fb7u; // 0.0244444f
-        f[1] = c0_0244444;
+        mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
+        f[1] = mphToFrameSpeed;
         const uint64_t weapon = call.reg64(a0);
         weaponsOffset = 0x190c20ull;
         as<WeaponUpdateRicoTransFrame>(call.sp())->savedF21 = f[21];
@@ -11570,7 +11570,7 @@ TMB_ROUTINE(0x1b2ee0, "UpdateRicoTrans__6Weapon", calls, none)
         mph = as<Weapon>(static_cast<uint32_t>(weapon))->mph;
         f[0] = mph;
         currentSpeed = as<Weapon>(static_cast<uint32_t>(weapon))->velocityY;
-        mphSpeed = bozo::fmul(ctx, mph, c0_0244444);
+        mphSpeed = bozo::fmul(ctx, mph, mphToFrameSpeed);
         call.leave64(v0, weaponsOffset);
         call.leave(v1, game);
         thisWeapon.setFull(weapon);
@@ -12974,7 +12974,7 @@ TMB_ROUTINE(0x1b1ae0, "UpdateLockAheadOfVehicle__6Weapon", calls, none)
     uint32_t headingTurn2;
     uint32_t erraticity;
     uint32_t headingTurn3;
-    uint32_t c0_785398;
+    uint32_t quarterPi;
     uint32_t heading2;
     uint32_t yaw;
     uint32_t turn2;
@@ -12988,7 +12988,7 @@ TMB_ROUTINE(0x1b1ae0, "UpdateLockAheadOfVehicle__6Weapon", calls, none)
     uint32_t maxHomingChangeInner;
     uint32_t pitchTurn2;
     uint32_t erraticity2;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t erraticity3;
     uint32_t spinRoll;
     uint32_t spinHeading;
@@ -13144,9 +13144,9 @@ leadDistance:
     {
         {
             const uint32_t mph = as<Weapon>(weaponSaved)->mph;
-            const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+            const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
             targetVehicle2 = as<Weapon>(weaponSaved)->targetVehicle;
-            const uint32_t speedUnits = bozo::fmul(ctx, mph, c0_0244444);
+            const uint32_t speedUnits = bozo::fmul(ctx, mph, mphToFrameSpeed);
             const uint32_t c0_33 = 0x3ea8f5c3u; // 0.33f
              // type: targetVehicle2 Vehicle
             const uint32_t orientationForwardWord = as<Vehicle>(targetVehicle2)->orientationForwardWord;
@@ -13226,10 +13226,10 @@ headingBounded:
     f[2] = headingTurn3;
     if (bozo::fcond(ctx))
     {
-        c0_785398 = 0x3f490fdbu; // 0.785398f
-        f[1] = c0_785398;
+        quarterPi = 0x3f490fdbu; // 0.785398f
+        f[1] = quarterPi;
         absTurn = headingTurn3 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_785398, absTurn));
+        bozo::fcompare(ctx, bozo::ps2f::lt(quarterPi, absTurn));
         if (!bozo::fcond(ctx))
         {
             call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -13395,10 +13395,10 @@ pitchBounded:
     f[2] = as<WeaponUpdateLockAheadOfVehicleFrame>(call.sp())->pitchTurn;
     if (!bozo::fcond(ctx))
         goto easePitch;
-    c1_5708 = 0x3fc90fdbu; // 1.5708f
-    f[1] = c1_5708;
+    halfPi = 0x3fc90fdbu; // 1.5708f
+    f[1] = halfPi;
     absPitchTurn = f[2] & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absPitchTurn));
+    bozo::fcompare(ctx, bozo::ps2f::lt(halfPi, absPitchTurn));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Weapon>(weaponSaved)->ownAngles);
@@ -14027,12 +14027,12 @@ notShadow:
     }
 flying:
     {
-        const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+        const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
         const uint32_t velocityY = as<Weapon>(thisWeapon)->velocityY;
-        const uint32_t targetSpeed = bozo::fmul(ctx, f[1], c0_0244444);
+        const uint32_t targetSpeed = bozo::fmul(ctx, f[1], mphToFrameSpeed);
         bozo::fcompare(ctx, bozo::ps2f::lt(targetSpeed, velocityY));
         const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
-        f[0] = c0_0244444;
+        f[0] = mphToFrameSpeed;
         f[12] = velocityY;
         f[13] = targetSpeed;
         easeRate = c0_0001;
@@ -14454,7 +14454,7 @@ TMB_ROUTINE(0x1b3778, "UpdateHalTrans__6Weapon", calls, none)
     uint32_t fieldsZF;
     uint32_t velocityZ3;
     uint32_t pointZ3;
-    uint32_t c1_57082;
+    uint32_t halfPi;
     uint32_t roll;
     uint32_t kindState;
     uint32_t homingMode;
@@ -14661,12 +14661,12 @@ saveF20:
     flying:
         {
             const uint32_t mph = as<Weapon>(self)->mph;
-            const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+            const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
             const uint32_t velocityY = as<Weapon>(self)->velocityY;
-            const uint32_t targetSpeed = bozo::fmul(ctx, mph, c0_0244444);
+            const uint32_t targetSpeed = bozo::fmul(ctx, mph, mphToFrameSpeed);
             bozo::fcompare(ctx, bozo::ps2f::lt(targetSpeed, velocityY));
             const uint32_t c0_0001 = 0x38d1b717u; // 0.0001f
-            f[0] = c0_0244444;
+            f[0] = mphToFrameSpeed;
             f[1] = mph;
             f[12] = velocityY;
             f[13] = targetSpeed;
@@ -14854,12 +14854,12 @@ killed:
         call.leave(a1, vehicle3);
     }
 ride:
-    c1_57082 = 0x3fc90fdbu; // 1.5708f
-    f[24] = c1_57082;
+    halfPi = 0x3fc90fdbu; // 1.5708f
+    f[24] = halfPi;
     // type: a0 HierCsPool
     roll = as<HierCsPool>(rideCs)->roll;
     absRoll = roll & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_57082, absRoll));
+    bozo::fcompare(ctx, bozo::ps2f::lt(halfPi, absRoll));
     call.leave(a0, rideCs + 0x20);
     if (bozo::fcond(ctx))
     {
@@ -14932,12 +14932,12 @@ ride:
             // type: targetVehicle4 Vehicle
             const uint32_t hierCsPool = as<Vehicle>(targetVehicle4)->cs;
             {
-                const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
+                const uint32_t piRadians = 0x40490fdbu; // 3.14159f
                  // type: hierCsPool HierCsPool
                 const uint32_t roll4 = as<HierCsPool>(hierCsPool)->roll;
                 const uint32_t roll5 = as<HierCsPool>(model4)->roll;
-                const uint32_t flippedRoll = bozo::fadd(ctx, roll4, c3_14159);
-                f[0] = c3_14159;
+                const uint32_t flippedRoll = bozo::fadd(ctx, roll4, piRadians);
+                f[0] = piRadians;
                 f[12] = roll5;
                 f[13] = flippedRoll;
             }
@@ -15051,14 +15051,14 @@ yEased:
         const uint32_t cs3 = as<Vehicle>(targetVehicle6)->cs;
         {
             const uint32_t pointZ2 = as<WeaponUpdateHalTransFrame>(call.sp())->pointZ;
-            const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
+            const uint32_t halfPi2 = 0x3fc90fdbu; // 1.5708f
             as<HierCsPool>(model5)->positionZ = pointZ2;
             const uint32_t pitch3 = as<HierCsPool>(model5)->pitch;
              // type: cs3 HierCsPool
             const uint32_t pitch4 = as<HierCsPool>(cs3)->pitch;
-            const uint32_t targetPitch2 = bozo::fsub(ctx, pitch4, c1_5708);
+            const uint32_t targetPitch2 = bozo::fsub(ctx, pitch4, halfPi2);
             f[0] = pointZ2;
-            f[1] = c1_5708;
+            f[1] = halfPi2;
             f[12] = pitch3;
             f[13] = targetPitch2;
         }
@@ -17441,17 +17441,17 @@ TMB_ROUTINE(0x1b77d0, "InitWeapon__6Weapon", calls, none)
     uint32_t rETICLE_HOMING_FACTOR;
     uint32_t rETICLE_MPH;
     uint32_t rETICLE_ERRATICITY;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t pitchOffsetDeg;
-    uint32_t c3_141592;
+    uint32_t piRadians2;
     uint32_t headingPiDeg;
-    uint32_t c3_141593;
+    uint32_t piRadians3;
     uint32_t headingPiDeg2;
-    uint32_t c3_141594;
+    uint32_t piRadians4;
     uint32_t pitchOffsetDeg2;
-    uint32_t c3_141595;
+    uint32_t piRadians5;
     uint32_t headingPiDeg3;
-    uint32_t c3_141596;
+    uint32_t piRadians6;
     uint32_t headingPiDeg4;
     uint32_t pitchPiDeg3;
     uint32_t headingPiDeg5;
@@ -17499,7 +17499,7 @@ TMB_ROUTINE(0x1b77d0, "InitWeapon__6Weapon", calls, none)
     uint32_t sCYTHE_TRANS_FACTOR;
     uint32_t sCYTHE_MPH;
     uint32_t velocityY2;
-    uint32_t c1_57082;
+    uint32_t halfPi2;
     uint32_t roll3;
     uint32_t roll4;
     uint32_t rOCK_TRANS_FACTOR;
@@ -19135,13 +19135,13 @@ reticleCarKick:
      if (call.callGuest(8, kMathfRandf, kReticleCarPitch)) return;
 reticleCarPitch:
     {
-        c3_14159 = 0x40490fdbu; // 3.14159f
-        f[2] = c3_14159;
+        piRadians = 0x40490fdbu; // 3.14159f
+        f[2] = piRadians;
         pitchOffsetDeg = bozo::fadd(ctx, randomValue, 0x41200000u);
         f[3] = 0x43340000u;
         const uint32_t hierCsPool2 = as<Weapon>(weaponSaved)->model;
         {
-            const uint32_t pitchPiDeg = bozo::fmul(ctx, pitchOffsetDeg, c3_14159);
+            const uint32_t pitchPiDeg = bozo::fmul(ctx, pitchOffsetDeg, piRadians);
              // type: hierCsPool2 HierCsPool
             const uint32_t pitch2 = as<HierCsPool>(hierCsPool2)->pitch;
             const uint32_t pitchOffsetRad = bozo::fdiv(ctx, pitchPiDeg, 0x43340000u);
@@ -19168,9 +19168,9 @@ reticleCarSide:
          if (call.callGuest(8, kMathfRandf, kReticleCarLeft)) return;
     reticleCarLeft:
         {
-            c3_141592 = 0x40490fdbu; // 3.14159f
+            piRadians2 = 0x40490fdbu; // 3.14159f
             f[2] = 0x43340000u;
-            headingPiDeg = bozo::fmul(ctx, randomValue, c3_141592);
+            headingPiDeg = bozo::fmul(ctx, randomValue, piRadians2);
             const uint32_t hierCsPool3 = as<Weapon>(weaponSaved)->model;
             {
                  // type: hierCsPool3 HierCsPool
@@ -19192,9 +19192,9 @@ reticleCarRightArgs:
      if (call.callGuest(8, kMathfRandf, kReticleCarRight)) return;
 reticleCarRight:
     {
-        c3_141593 = 0x40490fdbu; // 3.14159f
+        piRadians3 = 0x40490fdbu; // 3.14159f
         f[2] = 0x43340000u;
-        headingPiDeg2 = bozo::fmul(ctx, randomValue, c3_141593);
+        headingPiDeg2 = bozo::fmul(ctx, randomValue, piRadians3);
         const uint32_t hierCsPool4 = as<Weapon>(weaponSaved)->model;
         // type: hierCsPool4 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool4)->yaw;
@@ -19245,13 +19245,13 @@ reticlePointKick:
      if (call.callGuest(8, kMathfRandf, kReticlePointPitch)) return;
 reticlePointPitch:
     {
-        c3_141594 = 0x40490fdbu; // 3.14159f
-        f[2] = c3_141594;
+        piRadians4 = 0x40490fdbu; // 3.14159f
+        f[2] = piRadians4;
         pitchOffsetDeg2 = bozo::fadd(ctx, randomValue, 0x41200000u);
         f[3] = 0x43340000u;
         const uint32_t hierCsPool5 = as<Weapon>(weaponSaved)->model;
         {
-            const uint32_t pitchPiDeg2 = bozo::fmul(ctx, pitchOffsetDeg2, c3_141594);
+            const uint32_t pitchPiDeg2 = bozo::fmul(ctx, pitchOffsetDeg2, piRadians4);
              // type: hierCsPool5 HierCsPool
             const uint32_t pitch3 = as<HierCsPool>(hierCsPool5)->pitch;
             const uint32_t pitchOffsetRad2 = bozo::fdiv(ctx, pitchPiDeg2, 0x43340000u);
@@ -19278,9 +19278,9 @@ reticlePointSide:
          if (call.callGuest(8, kMathfRandf, kReticlePointLeft)) return;
     reticlePointLeft:
         {
-            c3_141595 = 0x40490fdbu; // 3.14159f
+            piRadians5 = 0x40490fdbu; // 3.14159f
             f[2] = 0x43340000u;
-            headingPiDeg3 = bozo::fmul(ctx, randomValue, c3_141595);
+            headingPiDeg3 = bozo::fmul(ctx, randomValue, piRadians5);
             const uint32_t hierCsPool6 = as<Weapon>(weaponSaved)->model;
             {
                  // type: hierCsPool6 HierCsPool
@@ -19302,9 +19302,9 @@ reticlePointRightArgs:
      if (call.callGuest(8, kMathfRandf, kReticlePointRight)) return;
 reticlePointRight:
     {
-        c3_141596 = 0x40490fdbu; // 3.14159f
+        piRadians6 = 0x40490fdbu; // 3.14159f
         f[2] = 0x43340000u;
-        headingPiDeg4 = bozo::fmul(ctx, randomValue, c3_141596);
+        headingPiDeg4 = bozo::fmul(ctx, randomValue, piRadians6);
         const uint32_t hierCsPool7 = as<Weapon>(weaponSaved)->model;
         // type: hierCsPool7 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool7)->yaw;
@@ -19468,11 +19468,11 @@ satellite:
             as<Weapon>(weaponSaved)->velocityX = satVelocityX;
              // type: model15 HierCsPool
             as<HierCsPool>(model15)->roll = 0;
-            const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
+            const uint32_t halfPi = 0x3fc90fdbu; // 1.5708f
             const uint32_t roll = as<HierCsPool>(model15)->roll;
             const uint32_t yaw4 = as<HierCsPool>(model15)->yaw;
-            as<HierCsPool>(model15)->pitch = c1_5708;
-            f[0] = c1_5708;
+            as<HierCsPool>(model15)->pitch = halfPi;
+            f[0] = halfPi;
             f[1] = satVelocityZ;
             f[12] = roll;
             f[13] = roll;
@@ -20380,12 +20380,12 @@ scytheMatrix:
     else
     {
         const uint32_t hierCsPool10 = as<Vehicle>(vehicle4)->cs;
-        c1_57082 = 0x3fc90fdbu; // 1.5708f
+        halfPi2 = 0x3fc90fdbu; // 1.5708f
         // type: hierCsPool10 HierCsPool
         roll3 = as<HierCsPool>(hierCsPool10)->roll;
         f[1] = roll3;
         const uint32_t hierCsPool11 = as<Weapon>(weaponSaved)->model;
-        roll4 = bozo::fsub(ctx, c1_57082, roll3);
+        roll4 = bozo::fsub(ctx, halfPi2, roll3);
         f[0] = roll4;
         // type: hierCsPool11 HierCsPool
         as<HierCsPool>(hierCsPool11)->roll = roll4;
@@ -20809,15 +20809,15 @@ fireBallValues:
         as<Weapon>(weaponSaved)->mph = 0x43960000u;
         const uint32_t hierCsPool12 = as<Weapon>(weaponSaved)->model;
         {
-            const uint32_t c0_261799 = 0x3e860a92u; // 0.261799f
+            const uint32_t rad15 = 0x3e860a92u; // 0.261799f
              // type: hierCsPool12 HierCsPool
             const uint32_t pitch6 = as<HierCsPool>(hierCsPool12)->pitch;
             as<Weapon>(weaponSaved)->hugGround = 1u;
-            const uint32_t raisedPitch4 = bozo::fadd(ctx, pitch6, c0_261799);
+            const uint32_t raisedPitch4 = bozo::fadd(ctx, pitch6, rad15);
             as<Weapon>(weaponSaved)->damage = 0xau;
             as<HierCsPool>(hierCsPool12)->pitch = raisedPitch4;
             f[0] = raisedPitch4;
-            f[1] = c0_261799;
+            f[1] = rad15;
             f[12] = 0xbf000000u;
             f[13] = 0x3f000000u;
         }

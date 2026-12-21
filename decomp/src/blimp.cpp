@@ -737,7 +737,7 @@ TMB_WAITS(0x10eae8);
 // s2 this, s0 the point / the car, s1 the car index (0x500000 base before), s3 the car count, f20 150 or zero.
 TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
 {
-    uint32_t c0_349066;
+    uint32_t rad20;
     uint32_t cs12;
     uint32_t cs13;
     uint32_t aiCarCount;
@@ -870,17 +870,17 @@ afterHdHatTest:
             const uint32_t c0_002 = 0x3b03126fu; // 0.002f
              // type: a0 HierCsPool
             const uint32_t pitch = as<HierCsPool>(cs12)->pitch;
-            c0_349066 = 0x3eb2b8c3u; // 0.349066f
+            rad20 = 0x3eb2b8c3u; // 0.349066f
             const uint32_t newPitch = bozo::fadd(ctx, pitch, c0_002);
-            bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, newPitch));
+            bozo::fcompare(ctx, bozo::ps2f::lt(rad20, newPitch));
             as<HierCsPool>(cs12)->pitch = newPitch;
             f[0] = newPitch;
             f[1] = c0_002;
-            f[2] = c0_349066;
+            f[2] = rad20;
         }
         if (bozo::fcond(ctx))
         {
-            as<HierCsPool>(cs12)->pitch = c0_349066;
+            as<HierCsPool>(cs12)->pitch = rad20;
         }
         {
             const uint32_t rotationAt = cs12 + offsetof(HierCsPool, rotation);

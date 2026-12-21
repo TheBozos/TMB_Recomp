@@ -3903,7 +3903,7 @@ TMB_WAITS(0x11ac30);
 // (+0x17b4, +0x17b8, +0x17c8, +0x340); the result in the yaw rate +0x1f8, +0x17b4 and +0x1a40. s2 this.
 TMB_ROUTINE(0x11b580, "collisCheckCar2CarSpinout__7Vehiclef", calls, none)
 {
-    uint32_t c0_785398;
+    uint32_t quarterPi;
     uint32_t carPushReceived;
     uint32_t spinFactor;
     uint32_t angularStepWord8;
@@ -4017,10 +4017,10 @@ afterDpmul2:
         return;
 afterDptofp:
     spinAngle = rawSpinAngle;
-    c0_785398 = 0x3f490fdbu; // 0.7853982f
-    f[1] = c0_785398;
+    quarterPi = 0x3f490fdbu; // 0.7853982f
+    f[1] = quarterPi;
     absSpinAngle = spinAngle & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_785398, absSpinAngle));
+    bozo::fcompare(ctx, bozo::ps2f::lt(quarterPi, absSpinAngle));
     if (!bozo::fcond(ctx))
     {
         vehicleState = as<Vehicle>(vehicleSaved)->state;
@@ -4033,7 +4033,7 @@ afterDptofp:
         spinAngle = 0xbf490fdbu; // -0.7853982f
         if (bozo::fcond(ctx))
         {
-            spinAngle = c0_785398;
+            spinAngle = quarterPi;
             goto L_11b6d8;
         }
         f[1] = as<Vehicle>(vehicleSaved)->carPushReceived;
@@ -6571,11 +6571,11 @@ TMB_ROUTINE(0x11b7d0, "collisSetCar2CarFlags__7VehiclebP7VehicleP8_fvector", cal
 {
     uint32_t lastSpeed;
     uint32_t headingAngle2;
-    uint32_t c0_523599;
+    uint32_t rad30;
     uint32_t c2_61799;
     uint32_t cminus1_0472;
     uint32_t cminus2_0944;
-    uint32_t c1_0472;
+    uint32_t rad60;
     uint32_t c2_0944;
     uint32_t driftVectorY;
     uint32_t thisStrengthInt;
@@ -7019,10 +7019,10 @@ heading:
 angle:
     headingAngle2 = as<VehicleCollisSetCar2CarFlagsFrame>(call.sp())->headingAngle;
     f[1] = headingAngle2;
-    c0_523599 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_523599;
+    rad30 = 0x3f060a92u; // 0.523599f
+    f[0] = rad30;
     absHeadingAngle = headingAngle2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absHeadingAngle, c0_523599));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absHeadingAngle, rad30));
     f[3] = headingAngle2;
     if (bozo::fcond(ctx))
     {
@@ -7062,9 +7062,9 @@ offsetTurned:
     call.leave(a1, as<Vehicle>(self)->cs);
     goto addPoint;
 rightSide:
-    c1_0472 = 0x3f860a92u; // 1.0472f
-    f[0] = c1_0472;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, f[3]));
+    rad60 = 0x3f860a92u; // 1.0472f
+    f[0] = rad60;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad60, f[3]));
     ramPointAt = call.sp() + offsetof(VehicleCollisSetCar2CarFlagsFrame, ramPoint);
     if (bozo::fcond(ctx))
     {

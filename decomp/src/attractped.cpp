@@ -3031,8 +3031,8 @@ TMB_WAITS(0x10d960);
 // off the heading is.
 TMB_ROUTINE(0x10b3c0, "testBehaviorUpdate__10AttractPed", calls, none)
 {
-    uint32_t c0_349066;
-    uint32_t c0_785398;
+    uint32_t rad20;
+    uint32_t quarterPi;
     uint32_t pointDistSq;
     uint32_t c2500;
     uint32_t c0_436332;
@@ -3189,9 +3189,9 @@ heading:
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
     headingOff = relHeading & 0x7FFFFFFFu;
-    c0_349066 = 0x3eb2b8c3u; // 0.349066f
-    f[0] = c0_349066;
-    bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, c0_349066));
+    rad20 = 0x3eb2b8c3u; // 0.349066f
+    f[0] = rad20;
+    bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, rad20));
     easeTarget = pointHeading;
     if (bozo::fcond(ctx))
     {
@@ -3200,9 +3200,9 @@ offBy:
     }
     else
     {
-        c0_785398 = 0x3f490fdbu; // 0.785398f
-        f[0] = c0_785398;
-        bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, c0_785398));
+        quarterPi = 0x3f490fdbu; // 0.785398f
+        f[0] = quarterPi;
+        bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, quarterPi));
         f[12] = call.read<uint32_t>(call.reg(s0) + 0x68);
         if (bozo::fcond(ctx))
         {
@@ -3279,8 +3279,8 @@ TMB_WAITS(0x10b3c0);
 TMB_ROUTINE(0x10b750, "runnerUpdate__10AttractPed", calls, none)
 {
     uint32_t c0_7853;
-    uint32_t c0_349066;
-    uint32_t c0_785398;
+    uint32_t rad20;
+    uint32_t quarterPi;
     uint32_t c0_436332;
     uint32_t moveSpeed;
     uint32_t animSpeed;
@@ -3519,9 +3519,9 @@ heading:
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
     headingOff = relHeading & 0x7FFFFFFFu;
-    c0_349066 = 0x3eb2b8c3u; // 0.349066f
-    f[0] = c0_349066;
-    bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, c0_349066));
+    rad20 = 0x3eb2b8c3u; // 0.349066f
+    f[0] = rad20;
+    bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, rad20));
     easeTarget = pointHeading;
     if (bozo::fcond(ctx))
     {
@@ -3530,9 +3530,9 @@ offBy:
     }
     else
     {
-        c0_785398 = 0x3f490fdbu; // 0.785398f
-        f[0] = c0_785398;
-        bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, c0_785398));
+        quarterPi = 0x3f490fdbu; // 0.785398f
+        f[0] = quarterPi;
+        bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, quarterPi));
         f[12] = as<HierCsPool>(node)->yaw;
         if (bozo::fcond(ctx))
         {
@@ -4084,8 +4084,8 @@ TMB_WAITS(0x10b9e0);
 TMB_ROUTINE(0x10bdc8, "guardUpdate__10AttractPed", calls, none)
 {
     uint32_t c0_7853;
-    uint32_t c0_349066;
-    uint32_t c0_785398;
+    uint32_t rad20;
+    uint32_t quarterPi;
     uint32_t c0_436332;
     uint32_t moveSpeed;
     uint32_t animSpeed;
@@ -4328,9 +4328,9 @@ heading:
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
     headingOff = relHeading & 0x7FFFFFFFu;
-    c0_349066 = 0x3eb2b8c3u; // 0.349066f
-    f[0] = c0_349066;
-    bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, c0_349066));
+    rad20 = 0x3eb2b8c3u; // 0.349066f
+    f[0] = rad20;
+    bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, rad20));
     easeTarget = pointHeading;
     if (bozo::fcond(ctx))
     {
@@ -4339,9 +4339,9 @@ offBy:
     }
     else
     {
-        c0_785398 = 0x3f490fdbu; // 0.785398f
-        f[0] = c0_785398;
-        bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, c0_785398));
+        quarterPi = 0x3f490fdbu; // 0.785398f
+        f[0] = quarterPi;
+        bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, quarterPi));
         f[12] = call.read<uint32_t>(node + 0x68);
         if (bozo::fcond(ctx))
         {

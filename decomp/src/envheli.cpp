@@ -642,8 +642,8 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     uint32_t yawDiff2;
     uint32_t yawDiff3;
     uint32_t yawDiff4;
-    uint32_t c0_523599;
-    uint32_t c0_5235992;
+    uint32_t rad30;
+    uint32_t rad302;
     uint32_t c0_005;
     uint32_t turnRate;
     uint32_t chasePitch;
@@ -652,7 +652,7 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     uint32_t yawDiff5;
     uint32_t yawDiff6;
     uint32_t yawDiff7;
-    uint32_t c0_785398;
+    uint32_t quarterPi;
     uint32_t attractPoint;
     uint32_t cs5;
     uint32_t cs6;
@@ -885,9 +885,9 @@ afterMathfManhatDist2D1:
     f[1] = yawDiff4;
     if (bozo::fcond(ctx))
     {
-        c0_523599 = 0x3f060a92u; // 0.523599f
-        f[0] = c0_523599;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, yawDiff4));
+        rad30 = 0x3f060a92u; // 0.523599f
+        f[0] = rad30;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad30, yawDiff4));
         f[15] = f[21];
         if (bozo::fcond(ctx))
         {
@@ -928,9 +928,9 @@ afterMathfManhatDist2D1:
     }
     else
     {
-        c0_5235992 = 0x3f060a92u; // 0.523599f
-        f[0] = c0_5235992;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_5235992, f[1]));
+        rad302 = 0x3f060a92u; // 0.523599f
+        f[0] = rad302;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad302, f[1]));
         f[15] = f[21];
         if (bozo::fcond(ctx))
         {
@@ -967,13 +967,13 @@ afterMathfManhatDist2D1:
         {
              // type: v0 HierCsPool
             const uint32_t f14Value = f[20];
-            const uint32_t c0_0244444 = 0x3cc83fb7u; // 0.0244444f
+            const uint32_t mphToFrameSpeed = 0x3cc83fb7u; // 0.0244444f
             const uint32_t f15Value = f[21];
             as<HierCsPool>(cs14)->pitch = easedPitch;
             const uint32_t patrolSpeed = as<EnvHeli>(envHeliSaved)->patrolSpeed;
             const uint32_t speed = as<EnvHeli>(envHeliSaved)->speed;
-            const uint32_t patrolTargetSpeed = bozo::fmul(ctx, patrolSpeed, c0_0244444);
-            f[1] = c0_0244444;
+            const uint32_t patrolTargetSpeed = bozo::fmul(ctx, patrolSpeed, mphToFrameSpeed);
+            f[1] = mphToFrameSpeed;
             f[12] = speed;
             f[13] = patrolTargetSpeed;
             f[14] = f14Value;
@@ -1150,9 +1150,9 @@ afterMathfManhatDist2D4:
         {
             const uint32_t attackSpeed = as<EnvHeli>(envHeliSaved)->attackSpeed;
             const uint32_t f14Value2 = f[21];
-            const uint32_t c0_02444442 = 0x3cc83fb7u; // 0.0244444f
+            const uint32_t mphToFrameSpeed2 = 0x3cc83fb7u; // 0.0244444f
             const uint32_t f15Value2 = easeEpsilon;
-            const uint32_t attackTargetSpeed = bozo::fmul(ctx, attackSpeed, c0_02444442);
+            const uint32_t attackTargetSpeed = bozo::fmul(ctx, attackSpeed, mphToFrameSpeed2);
             f[0] = attackSpeed;
             f[13] = attackTargetSpeed;
             f[14] = f14Value2;
@@ -1170,9 +1170,9 @@ afterSmoothEasyInTC8:
     as<EnvHeli>(envHeliSaved)->speed = easedSpeed;
     yawDiff7 = as<EnvHeliUpdateEnvHeliFrame>(call.sp())->yawDiff;
     f[1] = yawDiff7;
-    c0_785398 = 0x3f490fdbu; // 0.785398f
-    f[0] = c0_785398;
-    bozo::fcompare(ctx, bozo::ps2f::lt(yawDiff7, c0_785398));
+    quarterPi = 0x3f490fdbu; // 0.785398f
+    f[0] = quarterPi;
+    bozo::fcompare(ctx, bozo::ps2f::lt(yawDiff7, quarterPi));
     call.leave(v0, 0x1e);
     if (bozo::fcond(ctx))
     {
@@ -1261,9 +1261,9 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     uint32_t speed;
     uint32_t c0_733333;
     uint32_t turn;
-    uint32_t c0_174533;
+    uint32_t rad10;
     uint32_t cminus0_174533;
-    uint32_t c0_261799;
+    uint32_t rad15;
     uint32_t cminus0_261799;
     uint32_t cs;
     enum
@@ -1343,9 +1343,9 @@ afterBoundFAngle:
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, turn));
         if (bozo::fcond(ctx))
         {
-            c0_174533 = 0x3e32b8c3u; // 0.174533f
-            f[0] = c0_174533;
-            bozo::fcompare(ctx, bozo::ps2f::lt(c0_174533, turn));
+            rad10 = 0x3e32b8c3u; // 0.174533f
+            f[0] = rad10;
+            bozo::fcompare(ctx, bozo::ps2f::lt(rad10, turn));
             heliCs = as<EnvHeli>(envHeliSaved)->cs;
             // type: v0 HierCsPool
             if (!bozo::fcond(ctx))
@@ -1371,9 +1371,9 @@ afterBoundFAngle:
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, turnAngle));
     if (bozo::fcond(ctx))
     {
-        c0_261799 = 0x3e860a92u; // 0.261799f
-        f[0] = c0_261799;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, turnAngle));
+        rad15 = 0x3e860a92u; // 0.261799f
+        f[0] = rad15;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad15, turnAngle));
         heliCs = as<EnvHeli>(envHeliSaved)->cs;
         // type: v0 HierCsPool
         if (!bozo::fcond(ctx))

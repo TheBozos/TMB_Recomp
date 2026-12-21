@@ -1518,7 +1518,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
 {
     uint32_t c0_0349066;
     uint32_t rearPitchRaw;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t positionZ;
     uint32_t positionY;
     uint32_t positionZ2;
@@ -1661,14 +1661,14 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             as<HierCsPool>(viewInfo3)->roll = 0;
             // rearViewRot;
             rearPitchRaw = bozo::fadd(ctx, f[1], c0_0349066);
-            c3_14159 = 0x40490fdbu; // 3.14159f
-            f[2] = c3_14159;
+            piRadians = 0x40490fdbu; // 3.14159f
+            f[2] = piRadians;
             const uint32_t rotationAt = viewInfo3 + offsetof(HierCsPool, rotation);
             {
                 const uint32_t pitch = rearPitchRaw ^ 0x80000000;
                 as<HierCsPool>(viewInfo3)->pitch = pitch;
                 const uint32_t rearViewRot2 = element<&GameData::rearViewRot>(sym::rearViewRot.address + 0x8);
-                const uint32_t rearYaw = bozo::fadd(ctx, rearViewRot2, c3_14159);
+                const uint32_t rearYaw = bozo::fadd(ctx, rearViewRot2, piRadians);
                 as<HierCsPool>(viewInfo3)->yaw = rearYaw;
                 f[0] = rearYaw;
                 f[1] = pitch;
@@ -2551,7 +2551,7 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     uint32_t viewDegrees;
     uint32_t heightF;
     uint32_t negHalfWidthF2;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -2754,10 +2754,10 @@ halfAngle:
         {
             as<ViewSetFovFrame>(call.sp())->screenScale = 0x46800000u;
             const uint32_t halfAngleScaled = bozo::fmul(ctx, atanHalf, 0x43340000u);
-            c3_14159 = 0x40490fdbu; // 3.14159f
+            piRadians = 0x40490fdbu; // 3.14159f
             f[0] = halfAngleScaled;
             f[2] = 0x43340000u;
-            f[3] = c3_14159;
+            f[3] = piRadians;
         }
         const uint32_t width6 = as<ViewportDef>(definition)->width;
         const uint32_t viewMatOffset = viewIndex << 6;
@@ -2765,7 +2765,7 @@ halfAngle:
         // viewScreenMats;
         const uint32_t halfWidth6 = width6 >> 1;
         {
-            const uint32_t halfAngleDeg = bozo::fdiv(ctx, f[0], c3_14159);
+            const uint32_t halfAngleDeg = bozo::fdiv(ctx, f[0], piRadians);
             const uint32_t halfWidthInt2 = halfWidth6;
             const uint32_t halfWidthF2 = bozo::ps2f::fromInt(halfWidthInt2);
              // viewClipMats;

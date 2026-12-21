@@ -2659,14 +2659,14 @@ afterMathfRotationFromVector:
             const uint32_t backPitchRad2 = as<TodUpdateFrame>(call.sp())->backPitchRad;
             const uint32_t dirRedStep = bozo::fmul(ctx, blend, dirRedDelta);
             const uint32_t backHeadingTimes180 = bozo::fmul(ctx, backHeadingRad, 0x43340000u);
-            const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
+            const uint32_t piRadians = 0x40490fdbu; // 3.14159f
             const uint32_t backPitchTimes180 = bozo::fmul(ctx, backPitchRad2, 0x43340000u);
             const uint32_t dirGreenStep = bozo::fmul(ctx, blend, dirGreenDelta);
             const uint32_t todDirHeading2 = sdata->todDirHeading;
             const uint32_t backIntensityScale = bozo::fdiv(ctx, blendedBackIntensity, 0x42c80000u);
             const uint32_t todDirPitch = sdata->todDirPitch;
-            const uint32_t backPitchDegrees = bozo::fdiv(ctx, backPitchTimes180, c3_14159);
-            const uint32_t backHeadingDegrees = bozo::fdiv(ctx, backHeadingTimes180, c3_14159);
+            const uint32_t backPitchDegrees = bozo::fdiv(ctx, backPitchTimes180, piRadians);
+            const uint32_t backHeadingDegrees = bozo::fdiv(ctx, backHeadingTimes180, piRadians);
             const uint32_t dirBlueStep = bozo::fmul(ctx, blend, dirBlueDelta);
             const uint32_t blendedDirRed = bozo::fadd(ctx, dirRed, dirRedStep);
             const uint32_t blendedDirGreen = bozo::fadd(ctx, dirGreen, dirGreenStep);
@@ -2684,7 +2684,7 @@ afterMathfRotationFromVector:
             f[4] = dirGreenStep;
             f[5] = backHeadingDegrees;
             f[6] = 0x43340000u;
-            f[7] = c3_14159;
+            f[7] = piRadians;
             f[8] = blendedDirGreen;
             f[9] = blendedDirBlue;
             f[10] = backIntensityScale;

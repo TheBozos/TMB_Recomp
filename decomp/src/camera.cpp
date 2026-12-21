@@ -2251,7 +2251,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t grip;
     uint32_t topHeightMid3;
     uint32_t chaseRange3;
-    uint32_t c0_0174533;
+    uint32_t degToRad;
     uint32_t offsetY2;
     uint32_t wantedOffsetY2;
     uint32_t offsetY3;
@@ -2281,7 +2281,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     uint32_t topHeightMid6;
     uint32_t workZ5;
     uint32_t pitch2;
-    uint32_t c0_349066;
+    uint32_t rad20;
     uint32_t zoomRatio;
     uint32_t offsetZ5;
     uint32_t zoomedOffsetZ;
@@ -3470,10 +3470,10 @@ pitchTarget:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t c0_0872665 = 0x3db2b8c3u; // 0.0872665f
-            const uint32_t pitchTargetDown = bozo::fsub(ctx, f[13], c0_0872665);
+            const uint32_t rad5 = 0x3db2b8c3u; // 0.0872665f
+            const uint32_t pitchTargetDown = bozo::fsub(ctx, f[13], rad5);
             bozo::fcompare(ctx, bozo::ps2f::lt(pitchTargetDown, zero));
-            f[0] = c0_0872665;
+            f[0] = rad5;
             f[13] = pitchTargetDown;
         }
     }
@@ -3481,10 +3481,10 @@ pitchTarget:
     {
     pitchUp:
         {
-            const uint32_t c0_08726652 = 0x3db2b8c3u; // 0.0872665f
-            const uint32_t pitchTargetUp = bozo::fadd(ctx, f[13], c0_08726652);
+            const uint32_t rad52 = 0x3db2b8c3u; // 0.0872665f
+            const uint32_t pitchTargetUp = bozo::fadd(ctx, f[13], rad52);
             bozo::fcompare(ctx, bozo::ps2f::lt(zero, pitchTargetUp));
-            f[0] = c0_08726652;
+            f[0] = rad52;
             f[13] = pitchTargetUp;
         }
     }
@@ -3496,14 +3496,14 @@ pitchClamp:
 pitchEase:
     call.leave(s0, thisCamera + 0x4330);
     hdResult = call.reg(s0);
-    c0_0174533 = 0x3c8efa35u; // 0.0174533f
-    f[14] = c0_0174533;
+    degToRad = 0x3c8efa35u; // 0.0174533f
+    f[14] = degToRad;
     call.leave(v0, hdResult + viewOffsetSaved);
     {
          // type: v0 Camera 0x4330
         const uint32_t pitch = element<&Camera::pitch>(call.reg(v0));
         const uint32_t pitchError = bozo::fsub(ctx, f[13], pitch);
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_0174533, pitchError));
+        bozo::fcompare(ctx, bozo::ps2f::lt(degToRad, pitchError));
         f[0] = pitchError;
     }
     if (!bozo::fcond(ctx))
@@ -4616,9 +4616,9 @@ afterSmoothEasyIn15:
     else
     {
     zoomByPitch:
-        c0_349066 = 0x3eb2b8c3u; // 0.349066f
-        f[0] = c0_349066;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, f[1]));
+        rad20 = 0x3eb2b8c3u; // 0.349066f
+        f[0] = rad20;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad20, f[1]));
         call.leave(s0, thisCamera + 0x43b0);
         hdResult = call.reg(s0);
         if (bozo::fcond(ctx))

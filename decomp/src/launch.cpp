@@ -2978,10 +2978,10 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
     uint32_t positionWord;
     uint32_t positionX2;
     uint32_t heading3;
-    uint32_t c3_141592;
+    uint32_t piRadians2;
     uint32_t positionWord2;
     uint32_t positionWord42;
-    uint32_t c3_141593;
+    uint32_t piRadians3;
     uint32_t pitch3;
     uint32_t pitch5;
     uint32_t fireBackward;
@@ -3228,11 +3228,11 @@ notMate:
             call.leave(v0, cs5);
             {
                  // type: v0 HierCsPool
-                const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
+                const uint32_t piRadians = 0x40490fdbu; // 3.14159f
                 const uint32_t yaw = as<HierCsPool>(cs5)->yaw;
-                const uint32_t flippedYaw = bozo::fadd(ctx, yaw, c3_14159);
+                const uint32_t flippedYaw = bozo::fadd(ctx, yaw, piRadians);
                 f[1] = flippedYaw;
-                f[2] = c3_14159;
+                f[2] = piRadians;
             }
         }
         else
@@ -3265,10 +3265,10 @@ notMate:
             if (call.callGuest(8, kBoundFAngle, kCarPitchBound, {argIn64(a0, angle)})) return;
         }
     carPitchBound:
-        c3_141592 = 0x40490fdbu; // 3.14159f
+        piRadians2 = 0x40490fdbu; // 3.14159f
         call.leave(at, 0x43340000); // 180.0f
         {
-            const uint32_t coneTimesPi = bozo::fmul(ctx, coneDegrees, c3_141592);
+            const uint32_t coneTimesPi = bozo::fmul(ctx, coneDegrees, piRadians2);
             const uint32_t heading = as<LauncherGetLockOnFrame>(call.sp())->heading;
             const uint32_t absHeading = heading & 0x7FFFFFFFu;
             const uint32_t coneRadians = bozo::fdiv(ctx, coneTimesPi, 0x43340000u);
@@ -3444,10 +3444,10 @@ pointPitch:
         if (call.callGuest(8, kBoundFAngle, kPointPitchBound, {argIn64(a0, angle3)})) return;
     }
 pointPitchBound:
-    c3_141593 = 0x40490fdbu; // 3.14159f
+    piRadians3 = 0x40490fdbu; // 3.14159f
     call.leave(at, 0x43340000); // 180.0f
     {
-        const uint32_t coneTimesPi2 = bozo::fmul(ctx, coneDegrees, c3_141593);
+        const uint32_t coneTimesPi2 = bozo::fmul(ctx, coneDegrees, piRadians3);
         const uint32_t heading2 = as<LauncherGetLockOnFrame>(call.sp())->heading;
         const uint32_t absPointHeading = heading2 & 0x7FFFFFFFu;
         const uint32_t coneRadians2 = bozo::fdiv(ctx, coneTimesPi2, 0x43340000u);
@@ -3543,17 +3543,17 @@ TMB_ROUTINE(0x14ff58, "UpdateCopSUV__8LauncherP7Vehicle", calls, none)
     uint32_t tipZ;
     uint32_t tipZ2;
     uint32_t boundedPitch2;
-    uint32_t c0_785398;
+    uint32_t quarterPi;
     uint32_t cminus0_174533;
     uint32_t boundedHeading2;
-    uint32_t c0_261799;
+    uint32_t rad15;
     uint32_t tipZ3;
     uint32_t tipZ4;
     uint32_t boundedPitch3;
-    uint32_t c0_523599;
+    uint32_t rad30;
     uint32_t cminus0_1745332;
     uint32_t boundedHeading3;
-    uint32_t c0_2617992;
+    uint32_t rad152;
     uint32_t c0_02;
     uint32_t c0_00013;
     uint32_t x;
@@ -3838,9 +3838,9 @@ aimed:
 pitchBound:
     boundedPitch2 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedPitch;
     f[1] = boundedPitch2;
-    c0_785398 = 0x3f490fdbu; // 0.785398f
-    f[2] = c0_785398;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_785398, boundedPitch2));
+    quarterPi = 0x3f490fdbu; // 0.785398f
+    f[2] = quarterPi;
+    bozo::fcompare(ctx, bozo::ps2f::lt(quarterPi, boundedPitch2));
     call.move(a0, sp);
     if (bozo::fcond(ctx))
     {
@@ -3849,7 +3849,7 @@ pitchBound:
         {
              // type: v0 HierCsPool
             const uint32_t pitch2 = as<HierCsPool>(cs9)->pitch;
-            const uint32_t gunMaxPitch = bozo::fadd(ctx, pitch2, c0_785398);
+            const uint32_t gunMaxPitch = bozo::fadd(ctx, pitch2, quarterPi);
             as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = gunMaxPitch;
             f[0] = gunMaxPitch;
         }
@@ -3868,12 +3868,12 @@ pitchBound:
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t c0_174533 = 0x3e32b8c3u; // 0.174533f
+                const uint32_t rad10 = 0x3e32b8c3u; // 0.174533f
                 const uint32_t pitch3 = as<HierCsPool>(cs10)->pitch;
-                const uint32_t gunMinPitch = bozo::fsub(ctx, pitch3, c0_174533);
+                const uint32_t gunMinPitch = bozo::fsub(ctx, pitch3, rad10);
                 as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = gunMinPitch;
                 f[0] = gunMinPitch;
-                f[1] = c0_174533;
+                f[1] = rad10;
             }
             if (call.callGuest(8, kBoundFAngle, kPitchLow)) return;
         pitchLow:
@@ -3893,10 +3893,10 @@ pitchBound:
     if (call.callGuest(8, kBoundFAngle, kHeadingBound)) return;
 headingBound:
     boundedHeading2 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedHeading;
-    c0_261799 = 0x3e860a92u; // 0.261799f
-    f[1] = c0_261799;
+    rad15 = 0x3e860a92u; // 0.261799f
+    f[1] = rad15;
     absHeading = boundedHeading2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absHeading, c0_261799));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absHeading, rad15));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -4049,9 +4049,9 @@ closest2:
     pitchBound2:
         boundedPitch3 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedPitch;
         f[1] = boundedPitch3;
-        c0_523599 = 0x3f060a92u; // 0.523599f
-        f[2] = c0_523599;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, boundedPitch3));
+        rad30 = 0x3f060a92u; // 0.523599f
+        f[2] = rad30;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad30, boundedPitch3));
         call.move(a0, sp);
         if (bozo::fcond(ctx))
         {
@@ -4060,7 +4060,7 @@ closest2:
             {
                  // type: v0 HierCsPool
                 const uint32_t pitch6 = as<HierCsPool>(cs11)->pitch;
-                const uint32_t gunMaxPitch2 = bozo::fadd(ctx, pitch6, c0_523599);
+                const uint32_t gunMaxPitch2 = bozo::fadd(ctx, pitch6, rad30);
                 as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = gunMaxPitch2;
                 f[0] = gunMaxPitch2;
             }
@@ -4078,12 +4078,12 @@ closest2:
             if (bozo::fcond(ctx))
             {
                 {
-                    const uint32_t c0_1745332 = 0x3e32b8c3u; // 0.174533f
+                    const uint32_t rad102 = 0x3e32b8c3u; // 0.174533f
                     const uint32_t pitch7 = as<HierCsPool>(cs12)->pitch;
-                    const uint32_t gunMinPitch2 = bozo::fsub(ctx, pitch7, c0_1745332);
+                    const uint32_t gunMinPitch2 = bozo::fsub(ctx, pitch7, rad102);
                     as<LauncherUpdateCopSUVFrame>(call.sp())->aimPitch = gunMinPitch2;
                     f[0] = gunMinPitch2;
-                    f[1] = c0_1745332;
+                    f[1] = rad102;
                 }
                 if (call.callGuest(8, kBoundFAngle, kPitchLow2)) return;
             pitchLow2:
@@ -4102,10 +4102,10 @@ closest2:
         if (call.callGuest(8, kBoundFAngle, kHeadingBound2)) return;
     headingBound2:
         boundedHeading3 = as<LauncherUpdateCopSUVFrame>(call.sp())->boundedHeading;
-        c0_2617992 = 0x3e860a92u; // 0.261799f
-        f[1] = c0_2617992;
+        rad152 = 0x3e860a92u; // 0.261799f
+        f[1] = rad152;
         absHeading = boundedHeading3 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(absHeading, c0_2617992));
+        bozo::fcompare(ctx, bozo::ps2f::lt(absHeading, rad152));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {
@@ -16157,32 +16157,32 @@ TMB_ROUTINE(0x149718, "FireSpecial__8LauncherP7Vehicle", calls, none)
     uint32_t taxiLaunchRot;
     uint32_t scratch48;
     uint32_t spikeHeading2;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t roll2;
-    uint32_t c3_14159;
-    uint32_t c1_57082;
-    uint32_t c1_57083;
+    uint32_t piRadians;
+    uint32_t halfPi2;
+    uint32_t halfPi3;
     uint32_t dERBY_ARC_DIST;
     uint32_t hitHeadingA2;
-    uint32_t c0_523599;
+    uint32_t rad30;
     uint32_t c2_61799;
     uint32_t cminus1_0472;
     uint32_t cminus2_0944;
-    uint32_t c1_0472;
+    uint32_t rad60;
     uint32_t c2_0944;
     uint32_t hitHeadingB2;
-    uint32_t c0_5235992;
+    uint32_t rad302;
     uint32_t c2_617992;
     uint32_t cminus1_04722;
     uint32_t cminus2_09442;
-    uint32_t c1_04722;
+    uint32_t rad602;
     uint32_t c2_09442;
     uint32_t hitHeadingC2;
-    uint32_t c0_5235993;
+    uint32_t rad303;
     uint32_t c2_617993;
     uint32_t cminus1_04723;
     uint32_t cminus2_09443;
-    uint32_t c1_04723;
+    uint32_t rad603;
     uint32_t c2_09443;
     uint32_t orientationForwardWord8;
     uint32_t c0_62;
@@ -16192,11 +16192,11 @@ TMB_ROUTINE(0x149718, "FireSpecial__8LauncherP7Vehicle", calls, none)
     uint32_t absSpeed;
     uint32_t baseMass;
     uint32_t doubledMass;
-    uint32_t c1_57084;
+    uint32_t halfPi4;
     uint32_t roll3;
     uint32_t tankFlame21;
     uint32_t tankFlame22;
-    uint32_t c1_57085;
+    uint32_t halfPi5;
     uint32_t roll4;
     uint32_t turretAngleX2;
     uint32_t minionFlame21;
@@ -17757,11 +17757,11 @@ hearse:
         cs35 = as<Vehicle>(vehicle13Saved)->cs;
         call.leave(v0, cs35);
         // type: v0 HierCsPool
-        c1_5708 = 0x3fc90fdbu; // 1.5708f
-        f[1] = c1_5708;
+        halfPi = 0x3fc90fdbu; // 1.5708f
+        f[1] = halfPi;
         roll2 = as<HierCsPool>(cs35)->roll;
         absRoll = roll2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(absRoll, c1_5708));
+        bozo::fcompare(ctx, bozo::ps2f::lt(absRoll, halfPi));
         call.leave(v0, 0xa0);
         if (!bozo::fcond(ctx))
             goto clearFiring;
@@ -17928,8 +17928,8 @@ derby:
     }
     if (call.reg64(a1) == 2ull)
     {
-        c3_14159 = 0x40490fdbu; // 3.14159f
-        f[0] = bozo::fadd(ctx, carYaw, c3_14159);
+        piRadians = 0x40490fdbu; // 3.14159f
+        f[0] = bozo::fadd(ctx, carYaw, piRadians);
     }
     else
     {
@@ -17939,16 +17939,16 @@ derby:
             call.leave(v0, 4);
             if (!c)
             {
-                c1_57082 = 0x3fc90fdbu; // 1.5708f
-                f[0] = bozo::fsub(ctx, carYaw, c1_57082);
+                halfPi2 = 0x3fc90fdbu; // 1.5708f
+                f[0] = bozo::fsub(ctx, carYaw, halfPi2);
                 goto derbySetHeading;
             }
         }
     derbyDirection4:
         if (call.reg64(a1) != call.reg64(v0))
             goto derbyBoundHeading;
-        c1_57083 = 0x3fc90fdbu; // 1.5708f
-        f[0] = bozo::fadd(ctx, carYaw, c1_57083);
+        halfPi3 = 0x3fc90fdbu; // 1.5708f
+        f[0] = bozo::fadd(ctx, carYaw, halfPi3);
     }
 derbySetHeading:
     as<HierCsPool>(call.reg(a0))->yaw = f[0];
@@ -18219,10 +18219,10 @@ derbyMathfHeadingFromVector1:
 derbyBoundFAngle2:
     hitHeadingA2 = as<LauncherFireSpecialFrame>(call.sp())->hitHeadingA;
     f[1] = hitHeadingA2;
-    c0_523599 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_523599;
+    rad30 = 0x3f060a92u; // 0.523599f
+    f[0] = rad30;
     absHitHeading = hitHeadingA2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absHitHeading, c0_523599));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absHitHeading, rad30));
     f[3] = hitHeadingA2;
     if (bozo::fcond(ctx))
     {
@@ -18269,9 +18269,9 @@ derbyTransformed1:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyFxPlace;
 derbyFxRight:
-    c1_0472 = 0x3f860a92u; // 1.0472f
-    f[0] = c1_0472;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, f[3]));
+    rad60 = 0x3f860a92u; // 1.0472f
+    f[0] = rad60;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad60, f[3]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
@@ -18440,10 +18440,10 @@ derbyMathfHeadingFromVector2:
 derbyBoundFAngle3:
     hitHeadingB2 = as<LauncherFireSpecialFrame>(call.sp())->hitHeadingB;
     f[1] = hitHeadingB2;
-    c0_5235992 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_5235992;
+    rad302 = 0x3f060a92u; // 0.523599f
+    f[0] = rad302;
     absHitHeading = hitHeadingB2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absHitHeading, c0_5235992));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absHitHeading, rad302));
     f[3] = hitHeadingB2;
     if (bozo::fcond(ctx))
     {
@@ -18490,9 +18490,9 @@ derbyTransformed3:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyPlainPlace;
 derbyPlainRight:
-    c1_04722 = 0x3f860a92u; // 1.0472f
-    f[0] = c1_04722;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_04722, f[3]));
+    rad602 = 0x3f860a92u; // 1.0472f
+    f[0] = rad602;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad602, f[3]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
@@ -18663,10 +18663,10 @@ derbyMathfHeadingFromVector3:
 derbyBoundFAngle4:
     hitHeadingC2 = as<LauncherFireSpecialFrame>(call.sp())->hitHeadingC;
     f[1] = hitHeadingC2;
-    c0_5235993 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_5235993;
+    rad303 = 0x3f060a92u; // 0.523599f
+    f[0] = rad303;
     absHitHeading = hitHeadingC2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absHitHeading, c0_5235993));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absHitHeading, rad303));
     f[3] = hitHeadingC2;
     if (bozo::fcond(ctx))
     {
@@ -18714,9 +18714,9 @@ derbyTransformed5:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyHitPlace;
 derbyHitRight:
-    c1_04723 = 0x3f860a92u; // 1.0472f
-    f[0] = c1_04723;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_04723, f[3]));
+    rad603 = 0x3f860a92u; // 1.0472f
+    f[0] = rad603;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad603, f[3]));
     call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, scratch40));
     if (bozo::fcond(ctx))
     {
@@ -19292,11 +19292,11 @@ towTruck:
         cs37 = as<Vehicle>(vehicle13Saved)->cs;
         call.leave(v0, cs37);
         // type: v0 HierCsPool
-        c1_57084 = 0x3fc90fdbu; // 1.5708f
-        f[1] = c1_57084;
+        halfPi4 = 0x3fc90fdbu; // 1.5708f
+        f[1] = halfPi4;
         roll3 = as<HierCsPool>(cs37)->roll;
         absRoll = roll3 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(absRoll, c1_57084));
+        bozo::fcompare(ctx, bozo::ps2f::lt(absRoll, halfPi4));
         call.leave(s0, 1);
         if (!bozo::fcond(ctx))
         {
@@ -19533,11 +19533,11 @@ minion:
     cs38 = as<Vehicle>(vehicle13Saved)->cs;
     call.leave(v0, cs38);
     // type: v0 HierCsPool
-    c1_57085 = 0x3fc90fdbu; // 1.5708f
-    f[1] = c1_57085;
+    halfPi5 = 0x3fc90fdbu; // 1.5708f
+    f[1] = halfPi5;
     roll4 = as<HierCsPool>(cs38)->roll;
     absRoll = roll4 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absRoll, c1_57085));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absRoll, halfPi5));
     call.leave(s1, 1);
     if (!bozo::fcond(ctx))
         goto decrementedExit;
@@ -19999,18 +19999,18 @@ TMB_ROUTINE(0x14dae0, "UpdateSpecial__8LauncherP7Vehicle", calls, none)
     uint32_t dERBY_ARC_DIST;
     uint32_t dERBY_ARC_DIST2;
     uint32_t arcHeadingA2;
-    uint32_t c0_523599;
+    uint32_t rad30;
     uint32_t c2_61799;
     uint32_t cminus1_0472;
     uint32_t cminus2_0944;
-    uint32_t c1_0472;
+    uint32_t rad60;
     uint32_t c2_0944;
     uint32_t arcHeadingB2;
-    uint32_t c0_5235992;
+    uint32_t rad302;
     uint32_t c2_617992;
     uint32_t cminus1_04722;
     uint32_t cminus2_09442;
-    uint32_t c1_04722;
+    uint32_t rad602;
     uint32_t c2_09442;
     uint32_t endX4;
     uint32_t endY4;
@@ -21902,10 +21902,10 @@ derbyMathfHeadingFromVector1:
 derbyBoundFAngle1:
     arcHeadingA2 = as<LauncherUpdateSpecialFrame>(call.sp())->arcHeadingA;
     f[1] = arcHeadingA2;
-    c0_523599 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_523599;
+    rad30 = 0x3f060a92u; // 0.523599f
+    f[0] = rad30;
     absArcHeading = arcHeadingA2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absArcHeading, c0_523599));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absArcHeading, rad30));
     f[3] = arcHeadingA2;
     if (bozo::fcond(ctx))
     {
@@ -21950,9 +21950,9 @@ derbyTransformed3:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyArcPlace;
 derbyArcRight:
-    c1_0472 = 0x3f860a92u; // 1.0472f
-    f[0] = c1_0472;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, f[3]));
+    rad60 = 0x3f860a92u; // 1.0472f
+    f[0] = rad60;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad60, f[3]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
@@ -22096,10 +22096,10 @@ derbyMathfHeadingFromVector2:
 derbyBoundFAngle2:
     arcHeadingB2 = as<LauncherUpdateSpecialFrame>(call.sp())->arcHeadingB;
     f[1] = arcHeadingB2;
-    c0_5235992 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_5235992;
+    rad302 = 0x3f060a92u; // 0.523599f
+    f[0] = rad302;
     absArcHeading = arcHeadingB2 & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(absArcHeading, c0_5235992));
+    bozo::fcompare(ctx, bozo::ps2f::lt(absArcHeading, rad302));
     f[3] = arcHeadingB2;
     if (bozo::fcond(ctx))
     {
@@ -22144,9 +22144,9 @@ derbyTransformed5:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
     goto derbyFrontPlace;
 derbyFrontRight:
-    c1_04722 = 0x3f860a92u; // 1.0472f
-    f[0] = c1_04722;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_04722, f[3]));
+    rad602 = 0x3f860a92u; // 1.0472f
+    f[0] = rad602;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad602, f[3]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v0, as<Launcher>(launcherSaved)->specialTarget);
@@ -22545,13 +22545,13 @@ towTruck:
     if (call.reg64(v0) == 0)
     {
         {
-            const uint32_t c0_261799 = 0x3e860a92u; // 0.261799f
+            const uint32_t rad15 = 0x3e860a92u; // 0.261799f
             tOW_TRUCK_MAX_PITCH = sdata->TOW_TRUCK_MAX_PITCH;
-            const uint32_t loweredPitch = bozo::fsub(ctx, turretAngleX4, c0_261799);
+            const uint32_t loweredPitch = bozo::fsub(ctx, turretAngleX4, rad15);
             bozo::fcompare(ctx, bozo::ps2f::lt(loweredPitch, tOW_TRUCK_MAX_PITCH));
             as<Launcher>(launcherSaved)->turretAngleX = loweredPitch;
             f[0] = loweredPitch;
-            f[1] = c0_261799;
+            f[1] = rad15;
             f[2] = tOW_TRUCK_MAX_PITCH;
         }
         if (bozo::fcond(ctx))
@@ -22634,11 +22634,11 @@ towTruck:
         towTruckDeltaPitch = sdata->towTruckDeltaPitch;
         call.leave(a0, sym::towTruckDeltaPitch);
         {
-            const uint32_t c0_349066 = 0x3eb2b8c3u; // 0.349066f
-            const uint32_t reducedDeltaPitch = bozo::fsub(ctx, towTruckDeltaPitch, c0_349066);
+            const uint32_t rad20 = 0x3eb2b8c3u; // 0.349066f
+            const uint32_t reducedDeltaPitch = bozo::fsub(ctx, towTruckDeltaPitch, rad20);
             sdata->towTruckDeltaPitch = reducedDeltaPitch;
             f[0] = reducedDeltaPitch;
-            f[1] = c0_349066;
+            f[1] = rad20;
         }
         if (call.callGuest(8, kBoundFAngle, kTowTruckBoundFAngle1)) return;
     towTruckBoundFAngle1:

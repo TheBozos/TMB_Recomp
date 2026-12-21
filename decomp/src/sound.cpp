@@ -11605,7 +11605,7 @@ TMB_WAITS(0x16ac80);
 // mathfRand(0, 0x7fff). s1 car, s0 muzzle, then the speed as a double / the bank base.
 TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", calls, none)
 {
-    uint32_t c40_9091;
+    uint32_t frameSpeedToMph;
     uint32_t machineGunOverheated;
     uint32_t weaponAmmo;
     uint32_t hasCamera;
@@ -11725,8 +11725,8 @@ kindZero:
         otherShotPlayed:
             carSpeed = as<Vehicle>(vehicle)->speed;
         }
-        c40_9091 = 0x4223a2e9u; // 40.9091f
-        f[12] = bozo::fmul(ctx, carSpeed, c40_9091);
+        frameSpeedToMph = 0x4223a2e9u; // 40.9091f
+        f[12] = bozo::fmul(ctx, carSpeed, frameSpeedToMph);
         if (call.callGuest(8, kFptodp, kSpeedToDouble)) return;
     speedToDouble:
         f[12] = as<Vehicle>(vehicle)->topSpeedBase;
@@ -12204,7 +12204,7 @@ TMB_WAITS(0x179b10);
 // pitch)); +0xfc = rpm. s0 this, s1 pan, f22 volume, f21 boost, f20 the rpm (saved at sp+0x30..0x40).
 TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
 {
-    uint32_t c40_90912;
+    uint32_t frameSpeedToMph;
     uint32_t soundRpm;
     uint32_t startVolume;
     uint32_t startVolumeInt;
@@ -12251,8 +12251,8 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
     }
     call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        c40_90912 = 0x4223a2e9u; // 40.9091f
-        f[1] = c40_90912;
+        frameSpeedToMph = 0x4223a2e9u; // 40.9091f
+        f[1] = frameSpeedToMph;
         const uint64_t pan3 = call.reg64(a1);
         as<VehicleSoundUpdateAIVehicleEngineFrame>(call.sp())->savedF22 = f[22];
         const uint64_t vehicleSound = call.reg64(a0);
@@ -12266,7 +12266,7 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
         {
             const uint32_t speed = as<Vehicle>(vehicle)->speed;
             soundEngineCheckCountdown2 = soundEngineCheckCountdown - 0x1;
-            const uint32_t speedRpm = bozo::fmul(ctx, speed, c40_90912);
+            const uint32_t speedRpm = bozo::fmul(ctx, speed, frameSpeedToMph);
             as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundEngineCheckCountdown = soundEngineCheckCountdown2;
             const uint32_t absSpeedRpm = speedRpm & 0x7FFFFFFFu;
             const uint32_t aimedRpm = bozo::fadd(ctx, absSpeedRpm, boost);
@@ -12310,11 +12310,11 @@ cap:
 capRead:
     {
         const uint32_t rpmPlusBoost = bozo::fadd(ctx, rpm, boost);
-        const uint32_t c40_9091 = 0x4223a2e9u; // 40.9091f
-        const uint32_t topSpeedRpm = bozo::fmul(ctx, topSpeed, c40_9091);
+        const uint32_t frameSpeedToMph2 = 0x4223a2e9u; // 40.9091f
+        const uint32_t topSpeedRpm = bozo::fmul(ctx, topSpeed, frameSpeedToMph2);
         bozo::fcompare(ctx, bozo::ps2f::lt(topSpeedRpm, rpmPlusBoost));
         f[0] = topSpeedRpm;
-        f[1] = c40_9091;
+        f[1] = frameSpeedToMph2;
         f[2] = rpmPlusBoost;
     }
     if (bozo::fcond(ctx))
@@ -17645,15 +17645,15 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
             {
                 const uint32_t turboTopSpeed = as<Vehicle>(call.reg(v0))->turboTopSpeed;
                 const uint32_t speedOverTop = bozo::fsub(ctx, speedFloat, topSpeed);
-                const uint32_t c40_9091 = 0x4223a2e9u; // 40.9091f
-                const uint32_t turboTopRpm = bozo::fmul(ctx, turboTopSpeed, c40_9091);
+                const uint32_t frameSpeedToMph = 0x4223a2e9u; // 40.9091f
+                const uint32_t turboTopRpm = bozo::fmul(ctx, turboTopSpeed, frameSpeedToMph);
                 const uint32_t overTimesTen = bozo::fmul(ctx, speedOverTop, 0x41200000u);
                 const uint32_t turboRange = bozo::fsub(ctx, turboTopRpm, topSpeed);
                 const uint32_t overTarget = bozo::fdiv(ctx, overTimesTen, turboRange);
                 const uint32_t overTopTarget = bozo::fadd(ctx, overTarget, 0x42b40000u);
                 f[0] = overTopTarget;
                 f[1] = turboRange;
-                f[2] = c40_9091;
+                f[2] = frameSpeedToMph;
                 f[3] = 0x41200000u;
                 f[4] = 0x42b40000u;
             }
@@ -18476,17 +18476,17 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
         const uint32_t vehicle = as<VehicleSound>(vehicleSound)->soundVehicle;
         {
              // type: vehicle Vehicle
-            const uint32_t c40_9091 = 0x4223a2e9u; // 40.9091f
+            const uint32_t frameSpeedToMph = 0x4223a2e9u; // 40.9091f
             const uint32_t speed = as<Vehicle>(vehicle)->speed;
             const uint32_t lastSpeed = as<Vehicle>(vehicle)->lastSpeed;
-            const uint32_t speedRpm = bozo::fmul(ctx, speed, c40_9091);
+            const uint32_t speedRpm = bozo::fmul(ctx, speed, frameSpeedToMph);
             padDriveByte = as<Vehicle>(vehicle)->padDriveByte;
-            const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, c40_9091);
+            const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, frameSpeedToMph);
             const uint32_t absSpeedRpm = speedRpm & 0x7FFFFFFFu;
             const uint32_t absLastSpeedRpm = lastSpeedRpm & 0x7FFFFFFFu;
             f[0] = absLastSpeedRpm;
             f[1] = speedRpm;
-            f[2] = c40_9091;
+            f[2] = frameSpeedToMph;
             f[3] = speed;
             carSpeed = absSpeedRpm;
         }
@@ -18807,12 +18807,12 @@ total:
     {
         const uint32_t turboTopSpeed = as<Vehicle>(motionVehicle)->turboTopSpeed;
         const uint32_t soundAirFudge = as<VehicleSound>(vehicleSound)->soundAirFudge;
-        const uint32_t c40_90912 = 0x4223a2e9u; // 40.9091f
+        const uint32_t frameSpeedToMph2 = 0x4223a2e9u; // 40.9091f
         const uint32_t resultSpeed = bozo::fadd(ctx, fudgedSpeed, soundAirFudge);
-        const uint32_t turboTopRpm = bozo::fmul(ctx, turboTopSpeed, c40_90912);
+        const uint32_t turboTopRpm = bozo::fmul(ctx, turboTopSpeed, frameSpeedToMph2);
         bozo::fcompare(ctx, bozo::ps2f::lt(turboTopRpm, resultSpeed));
         f[0] = resultSpeed;
-        f[1] = c40_90912;
+        f[1] = frameSpeedToMph2;
         f[2] = turboTopRpm;
         f[4] = soundAirFudge;
     }
@@ -24374,7 +24374,7 @@ TMB_WAITS(0x171f50);
 // jumps with the pitch bend mathfRand(0, 0x7fff), skipped for a volume of 0 or less. t0 this, s1 volume, s2 pan.
 TMB_ROUTINE(0x170670, "playCollisionSound__12VehicleSoundii", calls, none)
 {
-    uint32_t c40_9091;
+    uint32_t frameSpeedToMph;
     uint32_t padDriveByte3;
     uint64_t volumeWide;
     uint64_t shieldUp;
@@ -24457,13 +24457,13 @@ TMB_ROUTINE(0x170670, "playCollisionSound__12VehicleSoundii", calls, none)
     {
         const uint64_t vehicleSound = call.reg64(a0);
         volumeWide = call.reg64(a1);
-        c40_9091 = 0x4223a2e9u; // 40.9091f
+        frameSpeedToMph = 0x4223a2e9u; // 40.9091f
         const uint32_t vehicle = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundVehicle;
         {
              // type: vehicle Vehicle
             const uint32_t lastSpeed = as<Vehicle>(vehicle)->lastSpeed;
             shieldUp = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(vehicle)->shieldUp)));
-            const uint32_t scaledSpeed = bozo::fmul(ctx, lastSpeed, c40_9091);
+            const uint32_t scaledSpeed = bozo::fmul(ctx, lastSpeed, frameSpeedToMph);
             const uint32_t scaledSpeedInt = bozo::ps2f::toInt(scaledSpeed);
             speedInt = scaledSpeedInt;
             f[0] = scaledSpeed;
@@ -33585,7 +33585,7 @@ TMB_WAITS(0x178848);
 // s3 this.
 TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
 {
-    uint32_t c40_9091;
+    uint32_t frameSpeedToMph;
     uint32_t soundRpm;
     uint32_t soundTopSpeed2;
     uint32_t idleFraction;
@@ -33609,7 +33609,7 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
     uint32_t highFraction;
     uint32_t highFullVolume;
     uint32_t highFullVolumeInt;
-    uint32_t c40_90912;
+    uint32_t frameSpeedToMph2;
     uint32_t turboTopSpeed2;
     uint32_t c327672;
     uint32_t soundHighFirstCFVel2;
@@ -33618,7 +33618,7 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
     uint32_t highFullVolumeInt2;
     uint32_t soundHighFirstCFVel3;
     uint32_t highFirstVelFloat3;
-    uint32_t c40_90913;
+    uint32_t frameSpeedToMph3;
     uint32_t turboTopSpeed3;
     uint32_t rpmPastHigh2;
     uint32_t c327673;
@@ -33626,7 +33626,7 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
     uint32_t revVolumeFloat;
     uint32_t revVolumeInt;
     uint32_t speed2;
-    uint32_t c40_90914;
+    uint32_t frameSpeedToMph4;
     uint32_t idleVelFloat;
     uint32_t midFirstVelFloat;
     uint32_t idleVolumeInt;
@@ -33781,8 +33781,8 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
     }
     call.open64(0x70, {{s3, 0x30}, {s0, 0}, {ra, 0x40}, {s2, 0x20}, {s1, 0x10}});
     {
-        c40_9091 = 0x4223a2e9u; // 40.9091f
-        f[3] = c40_9091;
+        frameSpeedToMph = 0x4223a2e9u; // 40.9091f
+        f[3] = frameSpeedToMph;
         const uint64_t vehicleSound = call.reg64(a0);
         as<VehicleSoundUpdateVehicleEngineFrame>(call.sp())->savedF23 = f[23];
         const uint64_t pan10 = call.reg64(a1);
@@ -33797,10 +33797,10 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
             const uint32_t soundBoost = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundBoost;
             const uint32_t speed = as<Vehicle>(vehicle)->speed;
             const uint32_t lastSpeed = as<Vehicle>(vehicle)->lastSpeed;
-            const uint32_t speedRpm = bozo::fmul(ctx, speed, c40_9091);
+            const uint32_t speedRpm = bozo::fmul(ctx, speed, frameSpeedToMph);
             const uint32_t turboTopSpeed = as<Vehicle>(vehicle)->turboTopSpeed;
-            const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, c40_9091);
-            const uint32_t topSpeedRpm = bozo::fmul(ctx, turboTopSpeed, c40_9091);
+            const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, frameSpeedToMph);
+            const uint32_t topSpeedRpm = bozo::fmul(ctx, turboTopSpeed, frameSpeedToMph);
             const uint32_t absSpeedRpm = speedRpm & 0x7FFFFFFFu;
             const uint32_t revSpeed = bozo::fadd(ctx, lastSpeedRpm, soundBoost);
             const uint32_t aimedRpm = bozo::fadd(ctx, absSpeedRpm, boost);
@@ -34298,8 +34298,8 @@ high:
                 // type: v0 Vehicle
             }
             call.leave(a1, 0x10);
-            c40_90912 = 0x4223a2e9u; // 40.9091f
-            f[2] = c40_90912;
+            frameSpeedToMph2 = 0x4223a2e9u; // 40.9091f
+            f[2] = frameSpeedToMph2;
             call.leave(a2, 0);
             // type: v0 Vehicle
             turboTopSpeed2 = as<Vehicle>(engineCar)->turboTopSpeed;
@@ -34307,7 +34307,7 @@ high:
             c327672 = 0x46fffe00u; // 32767.0f
             call.leave(t0, 0);
             {
-                const uint32_t turboTopRpm = bozo::fmul(ctx, turboTopSpeed2, c40_90912);
+                const uint32_t turboTopRpm = bozo::fmul(ctx, turboTopSpeed2, frameSpeedToMph2);
                 const uint32_t highPitchFraction = bozo::fdiv(ctx, rpm, turboTopRpm);
                 const uint32_t highPitch = bozo::fmul(ctx, highPitchFraction, c327672);
                 highPitchInt = bozo::ps2f::toInt(highPitch);
@@ -34393,15 +34393,15 @@ high:
             soundHighFirstCFVel3 = as<VehicleSound>(vehicleSoundSaved)->soundHighFirstCFVel;
             highFirstVelFloat3 = bozo::ps2f::fromInt(soundHighFirstCFVel3);
             f[4] = highFirstVelFloat3;
-            c40_90913 = 0x4223a2e9u; // 40.9091f
-            f[2] = c40_90913;
+            frameSpeedToMph3 = 0x4223a2e9u; // 40.9091f
+            f[2] = frameSpeedToMph3;
             call.leave(a1, 0x10);
             turboTopSpeed3 = as<Vehicle>(engineCar)->turboTopSpeed;
             call.leave(a2, 0);
             rpmPastHigh2 = bozo::fsub(ctx, rpm, highFirstVelFloat3);
             c327673 = 0x46fffe00u; // 32767.0f
             f[3] = c327673;
-            turboTopRpm2 = bozo::fmul(ctx, turboTopSpeed3, c40_90913);
+            turboTopRpm2 = bozo::fmul(ctx, turboTopSpeed3, frameSpeedToMph3);
             call.leave(a0, as<VehicleSound>(vehicleSoundSaved)->soundHighLoop);
             call.leave(a3, 0);
             {
@@ -34643,8 +34643,8 @@ storeSpeed:
         speed2 = as<Vehicle>(engineVehicle)->speed;
         f[0] = speed2;
         call.move(s2, v0);
-        c40_90914 = 0x4223a2e9u; // 40.9091f
-        f[12] = bozo::fmul(ctx, speed2, c40_90914);
+        frameSpeedToMph4 = 0x4223a2e9u; // 40.9091f
+        f[12] = bozo::fmul(ctx, speed2, frameSpeedToMph4);
         if (call.callGuest(8, kFptodp, kRawSpeedToDouble)) return;
     rawSpeedToDouble:
         call.move(s1, v0);
@@ -51264,7 +51264,7 @@ TMB_WAITS(0x182f48);
 //  - this->+0x84 = the state. s2 this.
 TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, none)
 {
-    uint32_t c40_9091;
+    uint32_t frameSpeedToMph;
     uint32_t speed;
     uint32_t signedSpeed;
     uint32_t frameInt;
@@ -51274,7 +51274,7 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     uint32_t driftVectorX;
     uint32_t c0_17;
     uint32_t lastSpeed;
-    uint32_t c40_90912;
+    uint32_t frameSpeedToMph2;
     uint32_t stopFieldsFloat;
     uint32_t volumeFloat;
     uint32_t turboPitchInt;
@@ -51654,8 +51654,8 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     }
     call.open64(0xa0, {{s6, 0x60}, {s4, 0x40}, {s2, 0x20}, {ra, 0x80}, {s7, 0x70}, {s5, 0x50}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
     {
-        c40_9091 = 0x4223a2e9u; // 40.9091f
-        f[1] = c40_9091;
+        frameSpeedToMph = 0x4223a2e9u; // 40.9091f
+        f[1] = frameSpeedToMph;
         const uint64_t volume = call.reg64(a1);
         const uint64_t pan8 = call.reg64(a2);
         as<VehicleSoundUpdateGeneralVehicleSoundsFrame>(call.sp())->savedF20 = f[20];
@@ -51666,7 +51666,7 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
         soundRoofLoop = as<VehicleSound>(static_cast<uint32_t>(vehicleSound))->soundRoofLoop;
         speed = as<Vehicle>(vehicle)->speed;
         const uint32_t testPointCount = as<Vehicle>(vehicle)->testPointCount;
-        signedSpeed = bozo::fmul(ctx, speed, c40_9091);
+        signedSpeed = bozo::fmul(ctx, speed, frameSpeedToMph);
         f[0] = signedSpeed;
         carSpeed = signedSpeed & 0x7FFFFFFFu;
         call.leave64(v0, noHandle);
@@ -52467,11 +52467,11 @@ skidFlags:
                 goto skidOtherFlags;
             }
             lastSpeed = as<Vehicle>(soundCar)->lastSpeed;
-            c40_90912 = 0x4223a2e9u; // 40.9091f
-            f[1] = c40_90912;
+            frameSpeedToMph2 = 0x4223a2e9u; // 40.9091f
+            f[1] = frameSpeedToMph2;
             call.leave(at, 0x423c0000); // 47.0f
             {
-                const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, c40_90912);
+                const uint32_t lastSpeedRpm = bozo::fmul(ctx, lastSpeed, frameSpeedToMph2);
                 bozo::fcompare(ctx, bozo::ps2f::lt(0x423c0000u, lastSpeedRpm));
                 f[0] = lastSpeedRpm;
                 f[2] = 0x423c0000u;

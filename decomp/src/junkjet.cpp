@@ -330,7 +330,7 @@ TMB_WAITS(0x143108);
 TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
 {
     uint32_t positionY;
-    uint32_t c0_174533;
+    uint32_t rad10;
     uint32_t turn2;
     uint32_t crashing;
     uint32_t cs13;
@@ -493,12 +493,12 @@ afterBoundFAngle2:
 afterSmoothEasyInAngle:
     cs14 = fieldAt<&JunkJet::cs>(self + 0x70);
     call.leave(v0, cs14);
-    c0_174533 = 0x3e32b8c3u; // 0.174533f
-    f[1] = c0_174533;
+    rad10 = 0x3e32b8c3u; // 0.174533f
+    f[1] = rad10;
     as<HierCsPool>(cs14)->yaw = easedYaw;
     turn2 = as<JunkJetUpdateJetFrame>(call.sp())->turn;
     f[0] = turn2;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_174533, turn2));
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad10, turn2));
     f[12] = as<HierCsPool>(cs14)->roll;
     if (bozo::fcond(ctx))
     {
@@ -656,7 +656,7 @@ TMB_WAITS(0x143310);
 TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
 {
     uint32_t turn;
-    uint32_t c0_349066;
+    uint32_t rad20;
     uint32_t shotDown;
     uint32_t shooterIndex;
     uint32_t game;
@@ -787,10 +787,10 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         }
     afterBoundFAngle2:
         turn = as<JunkJetTakeHitFrame>(call.sp())->turn;
-        c0_349066 = 0x3eb2b8c3u; // 0.349066f
-        f[1] = c0_349066;
+        rad20 = 0x3eb2b8c3u; // 0.349066f
+        f[1] = rad20;
         absTurn = turn & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(absTurn, c0_349066));
+        bozo::fcompare(ctx, bozo::ps2f::lt(absTurn, rad20));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
         {

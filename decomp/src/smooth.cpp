@@ -350,7 +350,7 @@ TMB_WAITS(0x1ee828);
 // (and the speed zeroed) when it reaches or passes it; angles are bounded again (boundFAngle, tail call).
 TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
 {
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t angleValue;
     uint32_t target3;
     uint32_t cminus1_5708;
@@ -441,11 +441,11 @@ afterBoundFAngle:
     valueCell = as<SmoothDat>(smoothDatSaved)->value;
     call.leave(v0, valueCell);
     // type: v0 FloatCell
-    c1_5708 = 0x3fc90fdbu; // 1.5708f
-    f[3] = c1_5708;
+    halfPi = 0x3fc90fdbu; // 1.5708f
+    f[3] = halfPi;
     angleValue = as<FloatCell>(valueCell)->value;
     f[2] = angleValue;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, angleValue));
+    bozo::fcompare(ctx, bozo::ps2f::lt(halfPi, angleValue));
     if (bozo::fcond(ctx))
     {
         target3 = as<SmoothDat>(smoothDatSaved)->target;

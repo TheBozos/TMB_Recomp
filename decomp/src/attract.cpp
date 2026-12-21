@@ -1084,7 +1084,7 @@ TMB_RESUMES(0x109ae8, 0x109b28u, 0x109b60u);
 TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector", calls, none)
 {
     uint32_t rotationF;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t rotationPi;
     uint32_t x;
     uint32_t localX2;
@@ -1197,12 +1197,12 @@ group:
     {
         {
             rotationF = bozo::ps2f::fromInt(rotation);
-            c3_14159 = 0x40490fdbu; // 3.14159f
-            f[0] = c3_14159;
+            piRadians = 0x40490fdbu; // 3.14159f
+            f[0] = piRadians;
             f[1] = 0x43340000u;
             zero = 0;
             const uint64_t vector = workVector.full();
-            rotationPi = bozo::fmul(ctx, rotationF, c3_14159);
+            rotationPi = bozo::fmul(ctx, rotationF, piRadians);
             f[12] = 0u;
             f[13] = 0u;
             f[14] = bozo::fdiv(ctx, rotationPi, 0x43340000u);
@@ -2382,7 +2382,7 @@ TMB_RESUMES(0x1095f0, 0x10962cu, 0x109658u, 0x109660u, 0x1096c8u, 0x109724u, 0x1
 TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvectori", calls, none)
 {
     uint32_t rotationF;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t rotationPi;
     uint32_t rotation;
     enum
@@ -2458,12 +2458,12 @@ depthDrawn:
     {
         {
             rotationF = bozo::ps2f::fromInt(rotation);
-            c3_14159 = 0x40490fdbu; // 3.14159f
-            f[0] = c3_14159;
+            piRadians = 0x40490fdbu; // 3.14159f
+            f[0] = piRadians;
             f[1] = 0x43340000u;
             const uint32_t vector = call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, offsetX);
             f[12] = zero;
-            rotationPi = bozo::fmul(ctx, rotationF, c3_14159);
+            rotationPi = bozo::fmul(ctx, rotationF, piRadians);
             f[13] = zero;
             f[14] = bozo::fdiv(ctx, rotationPi, 0x43340000u);
             call.leave(at, 0x43340000);

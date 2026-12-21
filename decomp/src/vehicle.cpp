@@ -3607,7 +3607,7 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
     uint32_t angularStepWord4;
     uint32_t c0_98;
     uint32_t c0_01;
-    uint32_t c1_0472;
+    uint32_t rad60;
     uint64_t rolledOver;
     uint64_t steering;
     uint32_t padDriveByte7;
@@ -3742,15 +3742,15 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
         goto easeCheck;
     }
     {
-        c1_0472 = 0x3f860a92u; // 1.0472f
-        const uint32_t rawRollAim = bozo::fmul(ctx, f[0], c1_0472);
-        bozo::fcompare(ctx, bozo::ps2f::lt(c1_0472, rawRollAim));
-        f[1] = c1_0472;
+        rad60 = 0x3f860a92u; // 1.0472f
+        const uint32_t rawRollAim = bozo::fmul(ctx, f[0], rad60);
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad60, rawRollAim));
+        f[1] = rad60;
         rollAim = rawRollAim;
     }
     if (bozo::fcond(ctx))
     {
-        rollAim = c1_0472;
+        rollAim = rad60;
     }
     else
     {
@@ -3773,15 +3773,15 @@ bounded:
         const uint32_t rollDelta2 = as<VehicleVehicleUpdateRollFrame>(call.sp())->rollDelta;
         const uint32_t c0_07 = 0x3d8f5c29u; // 0.07f
         const uint32_t absRollDelta = rollDelta2 & 0x7FFFFFFFu;
-        const uint32_t c1_04722 = 0x3f860a92u; // 1.0472f
+        const uint32_t rad602 = 0x3f860a92u; // 1.0472f
         const uint32_t c0_08 = 0x3da3d70au; // 0.08f
         c0_01 = 0x3c23d70au; // 0.01f
         const uint32_t deltaSlowdown = bozo::fmul(ctx, absRollDelta, c0_07);
-        const uint32_t rateSlowdown = bozo::fdiv(ctx, deltaSlowdown, c1_04722);
+        const uint32_t rateSlowdown = bozo::fdiv(ctx, deltaSlowdown, rad602);
         const uint32_t rawRollRate = bozo::fsub(ctx, c0_08, rateSlowdown);
         bozo::fcompare(ctx, bozo::ps2f::lt(rawRollRate, c0_01));
         f[0] = rateSlowdown;
-        f[1] = c1_04722;
+        f[1] = rad602;
         f[2] = c0_08;
         f[3] = c0_07;
         f[4] = c0_01;
@@ -4189,7 +4189,7 @@ TMB_ROUTINE(0x1abb18, "vehicleUpdatePeelingOut__7Vehicleb", calls, none)
     uint32_t c1_8;
     uint32_t swayScale;
     uint32_t swayX;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t airborne;
     uint64_t flags488Byte7;
     enum
@@ -4349,19 +4349,19 @@ rateEased:
         const uint32_t frameTimeFloat = bozo::ps2f::fromInt(frameTime2);
         as<Vehicle>(vehicleSaved)->peelSwingRate = easedRate;
         const uint32_t peelSwing = as<Vehicle>(vehicleSaved)->peelSwing;
-        c1_5708 = 0x3fc90fdbu; // 1.5708f
+        halfPi = 0x3fc90fdbu; // 1.5708f
         const uint32_t swingStep = bozo::fmul(ctx, easedRate, frameTimeFloat);
         const uint32_t grownSwing = bozo::fadd(ctx, peelSwing, swingStep);
-        bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, grownSwing));
+        bozo::fcompare(ctx, bozo::ps2f::lt(halfPi, grownSwing));
         as<Vehicle>(vehicleSaved)->peelSwing = grownSwing;
         f[0] = swingStep;
         f[1] = frameTimeFloat;
         f[2] = grownSwing;
-        f[3] = c1_5708;
+        f[3] = halfPi;
     }
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(vehicleSaved)->peelSwing = c1_5708;
+        as<Vehicle>(vehicleSaved)->peelSwing = halfPi;
     }
     else
     {
@@ -4775,12 +4775,12 @@ TMB_ROUTINE(0x1ac7e8, "vehicleInitRollOver__7VehicleP8_fvector", calls, none)
     uint32_t c0_707;
     uint32_t localHitY5;
     uint32_t c0_9;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t angularStepWord;
     uint32_t angularStepWord8;
     uint32_t angularStepWord2;
     uint32_t rollRateY;
-    uint32_t c0_174533;
+    uint32_t rad10;
     uint32_t speedRatio3;
     uint32_t rollSpinBase;
     uint32_t angularStepWord4;
@@ -4789,7 +4789,7 @@ TMB_ROUTINE(0x1ac7e8, "vehicleInitRollOver__7VehicleP8_fvector", calls, none)
     uint32_t localHitY6;
     uint32_t c0_8;
     uint32_t localHitX3;
-    uint32_t c1_57083;
+    uint32_t halfPi3;
     uint32_t angularStepWord3;
     uint32_t angularStepWord82;
     uint32_t angularStepWord5;
@@ -4902,9 +4902,9 @@ hitTurned:
         f[0] = as<VehicleVehicleInitRollOverFrame>(call.sp())->localHitX;
         if (!bozo::fcond(ctx))
             goto notSteep;
-        c1_5708 = 0x3fc90fdbu; // 1.5708f
+        halfPi = 0x3fc90fdbu; // 1.5708f
         minusHalfPi = 0xbfc90fdbu; // -1.5708f
-        trigAngle = bozo::fmul(ctx, f[0], c1_5708);
+        trigAngle = bozo::fmul(ctx, f[0], halfPi);
         if (call.callGuest(8, kCosf, kSteepCos1)) return;
     steepCos1:
         {
@@ -4965,18 +4965,18 @@ hitTurned:
 notSteep:
     {
         const uint32_t localHitX2 = as<VehicleVehicleInitRollOverFrame>(call.sp())->localHitX;
-        const uint32_t c1_57082 = 0x3fc90fdbu; // 1.5708f
-        const uint32_t hitXAngle = bozo::fmul(ctx, localHitX2, c1_57082);
+        const uint32_t halfPi2 = 0x3fc90fdbu; // 1.5708f
+        const uint32_t hitXAngle = bozo::fmul(ctx, localHitX2, halfPi2);
         f[0] = localHitX2;
         trigAngle = hitXAngle;
     }
     if (call.callGuest(8, kSinf, kRollSin)) return;
 rollSin:
-    c0_174533 = 0x3e32b8c3u; // 0.174533f
-    f[2] = c0_174533;
+    rad10 = 0x3e32b8c3u; // 0.174533f
+    f[2] = rad10;
     call.leave(v1, 3);
     speedRatio3 = as<Vehicle>(vehicleSaved)->speedRatio;
-    rollSpinBase = bozo::fmul(ctx, rollSine, c0_174533);
+    rollSpinBase = bozo::fmul(ctx, rollSine, rad10);
     f[0] = rollSpinBase;
     state = as<Vehicle>(vehicleSaved)->state;
     call.leave(v0, state);
@@ -4994,10 +4994,10 @@ rollSin:
     }
     angularStepWord42 = as<Vehicle>(vehicleSaved)->angularStepWord4;
     f[0] = angularStepWord42;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_174533, angularStepWord42));
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad10, angularStepWord42));
     if (bozo::fcond(ctx))
     {
-        as<Vehicle>(vehicleSaved)->angularStepWord4 = c0_174533;
+        as<Vehicle>(vehicleSaved)->angularStepWord4 = rad10;
     }
     else
     {
@@ -5017,9 +5017,9 @@ rollSin:
     f[0] = localHitX3;
     if (bozo::fcond(ctx))
     {
-        c1_57083 = 0x3fc90fdbu; // 1.5708f
+        halfPi3 = 0x3fc90fdbu; // 1.5708f
         minusHalfPi = 0xbfc90fdbu; // -1.5708f
-        trigAngle = bozo::fmul(ctx, localHitX3, c1_57083);
+        trigAngle = bozo::fmul(ctx, localHitX3, halfPi3);
         if (call.callGuest(8, kCosf, kFlatCos1)) return;
     flatCos1:
         {
@@ -8273,18 +8273,18 @@ centre:
     {
         {
             const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
-            const uint32_t c0_0872665 = 0x3db2b8c3u; // 0.0872665f
+            const uint32_t rad5 = 0x3db2b8c3u; // 0.0872665f
             const uint32_t absSteerRatio = steerRatio & 0x7FFFFFFFu;
-            const uint32_t c3_14159 = 0x40490fdbu; // 3.14159f
+            const uint32_t piRadians = 0x40490fdbu; // 3.14159f
             const uint32_t driftAngle2 = as<Vehicle>(vehicleSaved)->driftAngle;
-            const uint32_t steerAngle = bozo::fmul(ctx, absSteerRatio, c0_0872665);
+            const uint32_t steerAngle = bozo::fmul(ctx, absSteerRatio, rad5);
             const uint32_t absDriftAngle = driftAngle2 & 0x7FFFFFFFu;
-            const uint32_t driftAngleLimit = bozo::fsub(ctx, c3_14159, steerAngle);
+            const uint32_t driftAngleLimit = bozo::fsub(ctx, piRadians, steerAngle);
             bozo::fcompare(ctx, bozo::ps2f::lt(driftAngleLimit, absDriftAngle));
             f[0] = steerAngle;
             f[1] = driftAngleLimit;
             f[2] = absDriftAngle;
-            f[3] = c0_0872665;
+            f[3] = rad5;
         }
         if (bozo::fcond(ctx))
             goto fastCentre;
@@ -13500,7 +13500,7 @@ TMB_ROUTINE(0x1a96b0, "vehicleUpdateSpeed__7Vehicle", calls, none)
     uint32_t brakeDecel;
     uint32_t brakeScale2;
     uint32_t c0_195556;
-    uint32_t c0_261799;
+    uint32_t rad15;
     uint32_t c0_66;
     uint32_t c1_3;
     uint32_t negSlopePullMag;
@@ -14478,13 +14478,13 @@ coast:
         }
         call.leave(at, 0x41200000); // 10.0f
         {
-            c0_261799 = 0x3e860a92u; // 0.261799f
+            rad15 = 0x3e860a92u; // 0.261799f
             const uint32_t turnAngle10 = bozo::fmul(ctx, f[12], 0x41200000u);
             const uint32_t absTurnAngle = turnAngle10 & 0x7FFFFFFFu;
-            bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, absTurnAngle));
+            bozo::fcompare(ctx, bozo::ps2f::lt(rad15, absTurnAngle));
             f[0] = absTurnAngle;
             f[1] = turnAngle10;
-            f[3] = c0_261799;
+            f[3] = rad15;
         }
         if (!bozo::fcond(ctx))
         {
@@ -14496,7 +14496,7 @@ coast:
             f[1] = 0xbe860a92u; // -0.261799f
             if (bozo::fcond(ctx))
             {
-                f[1] = c0_261799;
+                f[1] = rad15;
             }
             f[12] = as<Vehicle>(vehicleSaved)->speedRatio;
         }
@@ -16637,7 +16637,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     uint32_t camFull3pPov1Angle;
     uint32_t bodyWidth;
     uint32_t camFull3pPov3Angle;
-    uint32_t c0_0174533;
+    uint32_t degToRad;
     uint32_t camFullPovOtherAngle;
     uint32_t camFull3pPov2Height;
     uint32_t camFull3pPov3Height;
@@ -16760,7 +16760,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     uint32_t bodyRearY6;
     uint32_t camFull3pPov3Angle5;
     uint32_t camLayout2Pov1Angle4;
-    uint32_t c0_01745332;
+    uint32_t degToRad2;
     uint32_t bodyWidth5;
     uint32_t camFull3pPov1Height3;
     uint32_t c0_0523599;
@@ -16788,7 +16788,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     uint32_t tireRadius6;
     uint32_t bodyRearY7;
     uint32_t bodyWidth6;
-    uint32_t c0_01745333;
+    uint32_t degToRad3;
     uint32_t bodyHeight;
     uint32_t camFull3pPov1Angle2;
     uint32_t camFullPovOtherAngle6;
@@ -16881,7 +16881,7 @@ TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
     uint32_t bodyWidth9;
     uint32_t camFull3pPov3Angle7;
     uint32_t camLayout2Pov1Angle8;
-    uint32_t c0_01745334;
+    uint32_t degToRad4;
     uint32_t c5_3;
     uint32_t c7_4;
     uint32_t camFullPovOtherAngle9;
@@ -17524,8 +17524,8 @@ L1a442c:
         camFull3pPov3Angle = 0x3d8efa35u; // 0.0698132f
         f[16] = camFull3pPov3Angle;
         f[26] = 0x425c0000u;
-        c0_0174533 = 0x3c8efa35u; // 0.0174533f
-        f[17] = c0_0174533;
+        degToRad = 0x3c8efa35u; // 0.0174533f
+        f[17] = degToRad;
         camFullPovOtherAngle = 0x3d0efa35u; // 0.0349066f
         f[18] = camFullPovOtherAngle;
         f[20] = 0xc30c0000u;
@@ -17552,7 +17552,7 @@ L1a442c:
         as<Vehicle>(self)->camFull3pPov3Angle = camFull3pPov3Angle;
         as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherDist = 0xc2890000u;
         as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherHeight = c7_7;
-        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = c0_0174533;
+        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = degToRad;
         as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherDist = 0xc2aa0000u;
         as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherHeight = 0x41800000u;
         as<Vehicle>(self)->camFullPovOtherAngle = camFullPovOtherAngle;
@@ -17565,7 +17565,7 @@ L1a442c:
         as<Vehicle>(self)->camFull3pPov2Angle = camFull3pPov3Angle;
         as<Vehicle>(self)->camFull3pPovOtherHeight = 0x425c0000u;
         as<Vehicle>(self)->camFull3pPovOtherAngle = 0;
-        as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherAngle = c0_0174533;
+        as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherAngle = degToRad;
         as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherAngle = camFullPovOtherAngle;
         as<Vehicle>(self)->camFullPovOtherDist = 0xc30c0000u;
         as<Vehicle>(self)->camFullPovOtherHeight = 0x42340000u;
@@ -18124,8 +18124,8 @@ L1a4fbc:
         f[17] = 0xc2a00000u;
         f[22] = 0x425c0000u;
         f[18] = 0x40a00000u;
-        c0_01745332 = 0x3c8efa35u; // 0.0174533f
-        f[19] = c0_01745332;
+        degToRad2 = 0x3c8efa35u; // 0.0174533f
+        f[19] = degToRad2;
         f[21] = 0x42340000u;
         bodyWidth5 = 0x4100f5c3u; // 8.06f
         camFull3pPov1Height3 = 0x408ccccdu; // 4.4f
@@ -18154,7 +18154,7 @@ L1a4fbc:
         as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherDist = 0xc28c0000u;
         as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherDist = 0xc2a00000u;
         as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherHeight = 0x41900000u;
-        as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherAngle = c0_01745332;
+        as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherAngle = degToRad2;
         as<Vehicle>(self)->camFullPovOtherDist = 0xc30c0000u;
         as<Vehicle>(self)->camFullPovOtherAngle = camFullPovOtherAngle5;
         as<Vehicle>(self)->camLayout2Pov1Dist = 0xc2140000u;
@@ -18167,7 +18167,7 @@ L1a4fbc:
         as<Vehicle>(self)->camFull3pPovOtherAngle = 0;
         as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherHeight = 0x40a00000u;
         as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherHeight = 0x41000000u;
-        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = c0_01745332;
+        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = degToRad2;
         as<Vehicle>(self)->camFullPovOtherHeight = 0x42340000u;
         as<Vehicle>(self)->camLayout2Pov1Angle = camLayout2Pov1Angle4;
         as<Vehicle>(self)->camLayout2Pov2Dist = 0xc25c0000u;
@@ -18266,7 +18266,7 @@ L1a52a0:
         as<Vehicle>(self)->bodyFrontY = bodyFrontY7;
         as<Vehicle>(self)->bodyRearY = bodyRearY7;
         as<Vehicle>(self)->bodyWidth = bodyWidth6;
-        c0_01745333 = 0x3c8efa35u; // 0.0174533f
+        degToRad3 = 0x3c8efa35u; // 0.0174533f
         bodyHeight = 0x40733333u; // 3.8f
         camFull3pPov1Angle2 = 0x3c0efa35u; // 0.00872665f
         f[5] = camFull3pPov1Angle2;
@@ -18293,11 +18293,11 @@ L1a52a0:
         as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherHeight = 0x41300000u;
         as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherDist = 0xc3090000u;
         as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherHeight = 0x41880000u;
-        as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherAngle = c0_01745333;
+        as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherAngle = degToRad3;
         as<Vehicle>(self)->camFull3pPov2Height = 0x41300000u;
         as<Vehicle>(self)->camFull3pPov3Height = 0x41300000u;
-        as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherAngle = c0_01745333;
-        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = c0_01745333;
+        as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherAngle = degToRad3;
+        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = degToRad3;
         camLayout2Pov1Angle5 = 0x3cd67750u; // 0.0261799f
         f[20] = camLayout2Pov1Angle5;
         as<Vehicle>(self)->camModelValue34 = 0xc1500000u;
@@ -18723,7 +18723,7 @@ L1a5b7c:
         as<Vehicle>(self)->bodyWidth = bodyWidth9;
         camLayout2Pov1Angle8 = 0x3c0efa35u; // 0.00872665f
         f[6] = camLayout2Pov1Angle8;
-        c0_01745334 = 0x3c8efa35u; // 0.0174533f
+        degToRad4 = 0x3c8efa35u; // 0.0174533f
         f[21] = 0xc1500000u;
         f[24] = 0x425c0000u;
         f[22] = 0x42340000u;
@@ -18753,9 +18753,9 @@ L1a5b7c:
         as<Vehicle>(self)->camFull3pPov1Dist = 0xc1f00000u;
         as<Vehicle>(self)->camFull3pPov1Height = 0x40800000u;
         as<Vehicle>(self)->camFull3pPov2Dist = 0xc21c0000u;
-        as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherAngle = c0_01745334;
-        as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherAngle = c0_01745334;
-        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = c0_01745334;
+        as<Vehicle>(self)->camFullPovs[3].camLayout1PovOtherAngle = degToRad4;
+        as<Vehicle>(self)->camFullPovs[1].camLayout1PovOtherAngle = degToRad4;
+        as<Vehicle>(self)->camFullPovs[2].camLayout1PovOtherAngle = degToRad4;
         as<Vehicle>(self)->bodyHeight = 0x40400000u;
         as<Vehicle>(self)->camModelValue34 = 0xc1500000u;
         as<Vehicle>(self)->camModelValue38 = 0x40000000u;

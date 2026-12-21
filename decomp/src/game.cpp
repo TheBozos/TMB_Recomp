@@ -7869,7 +7869,7 @@ TMB_ROUTINE(0x132e50, "gameCheckNewAIToHuntPlayer__7TheGamei", calls, none)
     uint32_t c10000;
     uint32_t targetYawFromTarget;
     uint32_t targetDistance;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t targetYawFromTarget2;
     uint32_t targetDistance2;
     uint32_t targetDistance3;
@@ -8081,11 +8081,11 @@ chosen:
     {
         ai = as<Vehicle>(hunter)->ai;
         call.leave(v0, ai);
-        c1_5708 = 0x3fc90fdbu; // 1.5708f
-        f[2] = c1_5708;
+        halfPi = 0x3fc90fdbu; // 1.5708f
+        f[2] = halfPi;
         targetYawFromTarget2 = as<AiRecord>(ai)->targetYawFromTarget;
         absYawFromTarget = targetYawFromTarget2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, absYawFromTarget));
+        bozo::fcompare(ctx, bozo::ps2f::lt(halfPi, absYawFromTarget));
         if (!bozo::fcond(ctx))
         {
             targetDistance2 = as<AiRecord>(ai)->targetDistance;
@@ -9298,7 +9298,7 @@ TMB_ROUTINE(0x130578, "gameInitFirstFrame__7TheGame", calls, none)
 {
     uint32_t toPlayer1Y;
     uint32_t toPlayer1Y2;
-    uint32_t c0_785398;
+    uint32_t quarterPi;
     uint32_t yaw;
     uint32_t yaw2;
     uint32_t toPlayer1Y3;
@@ -9800,11 +9800,11 @@ toPlayer1:
     if (call.callGuest(8, kAtan2f, kHeading0)) return;
 heading0:
     {
-        c0_785398 = 0x3f490fdbu; // 0.785398f
-        f[20] = c0_785398;
+        quarterPi = 0x3f490fdbu; // 0.785398f
+        f[20] = quarterPi;
         const uint32_t playerVehicles6 = element<&TheGame::playerVehicles>(playerCountBlock + 0x28b0);
         f[12] = negQuarterPi;
-        f[13] = c0_785398;
+        f[13] = quarterPi;
         const uint32_t hierCsPool = as<Vehicle>(playerVehicles6)->cs;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->yaw = startHeading;

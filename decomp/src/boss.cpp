@@ -2894,7 +2894,7 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     uint32_t headingError2;
     uint32_t headingError3;
     uint32_t headingError4;
-    uint32_t c0_523599;
+    uint32_t rad30;
     uint32_t headingError5;
     uint32_t headingError6;
     uint32_t c0_00013;
@@ -2907,14 +2907,14 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     uint32_t bankTurn3;
     uint32_t dhClamp;
     uint32_t c0_00014;
-    uint32_t c0_5235992;
+    uint32_t rad302;
     uint32_t missileLauncher;
     uint32_t facingPitch;
     uint32_t facingPitch2;
     uint32_t headingError11;
     uint32_t headingError12;
     uint32_t headingError13;
-    uint32_t c0_785398;
+    uint32_t quarterPi;
     uint32_t pitch;
     uint32_t c0_00015;
     uint32_t missileLauncher2;
@@ -2926,11 +2926,11 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     uint32_t bankTurn4;
     uint32_t bankTurn5;
     uint32_t dhClamp2;
-    uint32_t c0_261799;
+    uint32_t rad15;
     uint32_t c0_00017;
     uint32_t c0_00018;
     uint32_t headingError16;
-    uint32_t c1_0472;
+    uint32_t rad60;
     uint32_t missileLauncher4;
     uint32_t missileLauncher5;
     uint32_t c0_00019;
@@ -2942,12 +2942,12 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     uint32_t bankTurn6;
     uint32_t bankTurn7;
     uint32_t dhClamp3;
-    uint32_t c0_2617992;
+    uint32_t rad152;
     uint32_t c0_000110;
     uint32_t c0_000111;
     uint32_t missileLauncher6;
     uint32_t missileLauncher7;
-    uint32_t c1_5708;
+    uint32_t halfPi;
     uint32_t c0_000112;
     uint32_t ramPosX2;
     uint32_t ramPosY;
@@ -3570,9 +3570,9 @@ afterMathfManhatDist2D1:
     {
         headingError4 = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
         f[1] = headingError4;
-        c0_523599 = 0x3f060a92u; // 0.523599f
-        f[0] = c0_523599;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_523599, headingError4));
+        rad30 = 0x3f060a92u; // 0.523599f
+        f[0] = rad30;
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad30, headingError4));
         f[12] = as<FinalBoss>(finalBossSaved)->speed;
         if (!bozo::fcond(ctx))
             goto state0Part4;
@@ -4002,9 +4002,9 @@ afterMathfManhatDist2D2:
         call.leave(s2, finalBossSaved + 0x9e4);
         goto state3Part9;
     }
-    c0_5235992 = 0x3f060a92u; // 0.523599f
-    f[0] = c0_5235992;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_5235992, f[1]));
+    rad302 = 0x3f060a92u; // 0.523599f
+    f[0] = rad302;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad302, f[1]));
     call.leave(s2, finalBossSaved + 0x9e4);
     if (bozo::fcond(ctx))
     {
@@ -4266,9 +4266,9 @@ afterUpdateTrans4:
     }
     headingError13 = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     f[1] = headingError13;
-    c0_785398 = 0x3f490fdbu; // 0.785398f
-    f[0] = c0_785398;
-    bozo::fcompare(ctx, bozo::ps2f::lt(headingError13, c0_785398));
+    quarterPi = 0x3f490fdbu; // 0.785398f
+    f[0] = quarterPi;
+    bozo::fcompare(ctx, bozo::ps2f::lt(headingError13, quarterPi));
     if (!bozo::fcond(ctx))
     {
         call.write<uint32_t>(finalBossSaved + 0x30, 0);
@@ -4880,9 +4880,9 @@ afterBoundFAngle8:
         as<HierCsPool>(cs49)->yaw = clampedYaw;
         headingErr = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     }
-    c0_261799 = 0x3e860a92u; // 0.261799f
-    f[0] = c0_261799;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, headingErr));
+    rad15 = 0x3e860a92u; // 0.261799f
+    f[0] = rad15;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad15, headingErr));
     call.leave(v0, 2);
     if (bozo::fcond(ctx))
     {
@@ -4963,9 +4963,9 @@ afterUpdateTrans6:
     }
     headingError16 = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     f[1] = headingError16;
-    c1_0472 = 0x3f860a92u; // 1.0472f
-    f[0] = c1_0472;
-    bozo::fcompare(ctx, bozo::ps2f::lt(headingError16, c1_0472));
+    rad60 = 0x3f860a92u; // 1.0472f
+    f[0] = rad60;
+    bozo::fcompare(ctx, bozo::ps2f::lt(headingError16, rad60));
     call.leave(a1, call.reg(v1) + 0x10);
     if (!bozo::fcond(ctx))
         goto state6Part16;
@@ -5427,9 +5427,9 @@ afterBoundFAngle10:
         as<HierCsPool>(cs53)->yaw = clampedYaw;
         headingErr = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     }
-    c0_2617992 = 0x3e860a92u; // 0.261799f
-    f[0] = c0_2617992;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_2617992, headingErr));
+    rad152 = 0x3e860a92u; // 0.261799f
+    f[0] = rad152;
+    bozo::fcompare(ctx, bozo::ps2f::lt(rad152, headingErr));
     call.leave(v0, 2);
     if (bozo::fcond(ctx))
     {
@@ -5737,9 +5737,9 @@ afterUpdateTrans7:
         as<FVector>(cs57 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
         headingErr = as<FinalBossUpdateBossFrame>(call.sp())->headingError;
     }
-    c1_5708 = 0x3fc90fdbu; // 1.5708f
-    f[0] = c1_5708;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c1_5708, headingErr));
+    halfPi = 0x3fc90fdbu; // 1.5708f
+    f[0] = halfPi;
+    bozo::fcompare(ctx, bozo::ps2f::lt(halfPi, headingErr));
     call.leave(a0, cs57 + 0x10);
     if (!bozo::fcond(ctx))
         goto collide;

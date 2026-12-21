@@ -977,15 +977,15 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
     uint32_t c0_8;
     uint32_t speed4;
     uint32_t steerAngle2;
-    uint32_t c0_0174533;
+    uint32_t degToRad;
     uint32_t cminus0_0174533;
     uint32_t steerAngle3;
     uint32_t steerAngle4;
-    uint32_t c0_0872665;
+    uint32_t rad5;
     uint32_t steerAngle5;
-    uint32_t c0_349066;
+    uint32_t rad20;
     uint32_t steerAngle6;
-    uint32_t c0_261799;
+    uint32_t rad15;
     uint32_t c1_71111;
     uint32_t speed5;
     uint32_t lanes4;
@@ -1530,9 +1530,9 @@ aimed:
 angleBounded:
     steerAngle2 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle2;
-    c0_0174533 = 0x3c8efa35u; // 0.0174533f
-    f[0] = c0_0174533;
-    bozo::fcompare(ctx, bozo::ps2f::lt(c0_0174533, steerAngle2));
+    degToRad = 0x3c8efa35u; // 0.0174533f
+    f[0] = degToRad;
+    bozo::fcompare(ctx, bozo::ps2f::lt(degToRad, steerAngle2));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
     {
@@ -1582,16 +1582,16 @@ throttle:
 state4:
     steerAngle4 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle4;
-    c0_0872665 = 0x3db2b8c3u; // 0.0872665f
-    f[0] = c0_0872665;
-    bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle4, c0_0872665));
+    rad5 = 0x3db2b8c3u; // 0.0872665f
+    f[0] = rad5;
+    bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle4, rad5));
      goto gasIf;
 state3or5:
     steerAngle5 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle5;
-    c0_349066 = 0x3eb2b8c3u; // 0.349066f
-    f[0] = c0_349066;
-    bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle5, c0_349066));
+    rad20 = 0x3eb2b8c3u; // 0.349066f
+    f[0] = rad20;
+    bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle5, rad20));
     if (bozo::fcond(ctx))
     {
         call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->vehicle);
@@ -1602,9 +1602,9 @@ state3or5:
 otherState:
     steerAngle6 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle6;
-    c0_261799 = 0x3e860a92u; // 0.261799f
-    f[0] = c0_261799;
-    bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle6, c0_261799));
+    rad15 = 0x3e860a92u; // 0.261799f
+    f[0] = rad15;
+    bozo::fcompare(ctx, bozo::ps2f::lt(steerAngle6, rad15));
     if (!bozo::fcond(ctx))
         goto wide;
     call.leave(v0, as<HighwayDriver>(highwayDriverSaved)->vehicle);

@@ -1090,7 +1090,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
 {
     uint32_t yaw;
     uint32_t angle2;
-    uint32_t c0_349066;
+    uint32_t rad20;
     uint32_t yaw2;
     uint32_t turnRate;
     uint32_t angle3;
@@ -1229,10 +1229,10 @@ measured:
     newAngleBounded:
         angle2 = as<BurnManUpdateHeadingFrame>(call.sp())->angle;
         f[1] = angle2;
-        c0_349066 = 0x3eb2b8c3u; // 0.349066f
-        f[2] = c0_349066;
+        rad20 = 0x3eb2b8c3u; // 0.349066f
+        f[2] = rad20;
         absAngle = angle2 & 0x7FFFFFFFu;
-        bozo::fcompare(ctx, bozo::ps2f::lt(c0_349066, absAngle));
+        bozo::fcompare(ctx, bozo::ps2f::lt(rad20, absAngle));
         if (bozo::fcond(ctx))
         {
             bozo::fcompare(ctx, bozo::ps2f::lt(0u, angle2));
@@ -1240,11 +1240,11 @@ measured:
             f[0] = yaw2;
             if (bozo::fcond(ctx))
             {
-                f[0] = bozo::fsub(ctx, yaw2, c0_349066);
+                f[0] = bozo::fsub(ctx, yaw2, rad20);
             }
             else
             {
-                turnedYaw = bozo::fadd(ctx, f[0], c0_349066);
+                turnedYaw = bozo::fadd(ctx, f[0], rad20);
             }
             as<HierCsPool>(wordSaved)->yaw = turnedYaw;
         }
@@ -1405,11 +1405,11 @@ groundRotation:
     savedF02 = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     call.move(a0, s0);
     {
-        const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
-        const uint32_t wantedPitch = bozo::fsub(ctx, savedF02, c1_5708);
+        const uint32_t halfPi = 0x3fc90fdbu; // 1.5708f
+        const uint32_t wantedPitch = bozo::fsub(ctx, savedF02, halfPi);
         as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0 = wantedPitch;
         f[0] = wantedPitch;
-        f[1] = c1_5708;
+        f[1] = halfPi;
     }
     if (call.callGuest(8, kBoundFAngle, kGroundBounded)) return;
 groundBounded:

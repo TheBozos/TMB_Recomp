@@ -725,11 +725,11 @@ rotationMade:
     f[0] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
     call.move(a0, s0);
     {
-        const uint32_t c1_5708 = 0x3fc90fdbu; // 1.5708f
-        const uint32_t tiltedX = bozo::fsub(ctx, f[0], c1_5708);
+        const uint32_t halfPi = 0x3fc90fdbu; // 1.5708f
+        const uint32_t tiltedX = bozo::fsub(ctx, f[0], halfPi);
         as<FVector>(fvector)->x = std::bit_cast<float>(static_cast<uint32_t>(tiltedX));
         f[0] = tiltedX;
-        f[1] = c1_5708;
+        f[1] = halfPi;
     }
     if (call.callGuest(8, kBoundFAngle, kXBounded)) return;
 xBounded:
@@ -1399,7 +1399,7 @@ TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
     uint32_t fixedPitch2;
     uint32_t fixedPitch3;
     uint32_t orientationRightWord82;
-    uint32_t c6_28319;
+    uint32_t twoPi;
     uint32_t rollFeedback;
     uint32_t rollFeedbackInt;
     uint32_t diagonalZ;
@@ -2113,8 +2113,8 @@ checkPlayer:
         }
         else
         {
-            c6_28319 = 0x40c90fdbu; // 6.28319f
-            f[1] = bozo::fadd(ctx, f[1], c6_28319);
+            twoPi = 0x40c90fdbu; // 6.28319f
+            f[1] = bozo::fadd(ctx, f[1], twoPi);
             f[0] = as<Vehicle>(vehicleSaved)->speedRatio;
         }
         rollFeedback = bozo::fmul(ctx, f[1], f[0]);

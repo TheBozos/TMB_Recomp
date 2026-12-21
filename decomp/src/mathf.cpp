@@ -3724,7 +3724,7 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     uint32_t rowLenSq02;
     uint32_t rowLenSq1;
     uint32_t c1eminus06;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t root;
     uint32_t rotationAngle;
     uint32_t diffZ;
@@ -3991,9 +3991,9 @@ rowLength:
         }
         if (bozo::fcond(ctx))
         {
-            c3_14159 = 0x40490fdbu; // 3.14159f
-            f[0] = c3_14159;
-            as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(c3_14159));
+            piRadians = 0x40490fdbu; // 3.14159f
+            f[0] = piRadians;
+            as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(piRadians));
             goto done;
         }
         sideVector = call.sp() + offsetof(MathfMatricesToRotAxisFrame, sideX);

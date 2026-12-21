@@ -3535,7 +3535,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     uint32_t positionX;
     uint32_t positionY;
     uint32_t positionZ;
-    uint32_t c3_14159;
+    uint32_t piRadians;
     uint32_t degreesFloat;
     uint32_t cs3;
     uint32_t suppressed;
@@ -3709,14 +3709,14 @@ added:
 randomised:
     {
         const uint64_t randomDegrees = randValue.full() & 0x1ffull;
-        c3_14159 = 0x40490fdbu; // 3.14159f
-        f[2] = c3_14159;
+        piRadians = 0x40490fdbu; // 3.14159f
+        f[2] = piRadians;
         f[0] = static_cast<uint32_t>(randomDegrees);
         degreesFloat = bozo::ps2f::fromInt(f[0]);
         f[1] = 0x43340000u;
         const uint64_t angle = call.reg64(sp) | 0x8ull;
         {
-            const uint32_t degreesTimesPi = bozo::fmul(ctx, degreesFloat, c3_14159);
+            const uint32_t degreesTimesPi = bozo::fmul(ctx, degreesFloat, piRadians);
             const uint32_t headingRadians = bozo::fdiv(ctx, degreesTimesPi, 0x43340000u);
             as<PickupsCreatePickupFrame>(call.sp())->heading = headingRadians;
             f[0] = headingRadians;

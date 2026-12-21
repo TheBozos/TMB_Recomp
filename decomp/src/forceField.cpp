@@ -4,6 +4,7 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -70,6 +71,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     {
         kMathfMulVec = 0x1da1e8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kSqrtf = 0x2142d0, kAfterMulVec = 0x12d0b0, kAfterMathfNormalize = 0x12d114, kAfterDotHitO = 0x12d120, kAfterDotOO = 0x12d134, kAfterSqrtf = 0x12d164, kScaleDir = 0x12d168, kNoDirection = 0x12d198, kSetAmplitude = 0x12d19c
     };
+    const RegVar hitDirAt{call, dir}; // dir
     uint32_t dataPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -128,11 +130,11 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         if (call.reg64(a0) == 0)
             goto noDirection;
         call.leave(v0, sdata->pos);
-        call.leave(dir, dataPage - 0x3c60); // hitDir
+        hitDirAt = dataPage - 0x3c60; // hitDir
         tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
         tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[12]);
         bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
-        tmb::decomp::lifted::st128(call, call.reg(dir), &vf[13]);
+        tmb::decomp::lifted::st128(call, hitDirAt, &vf[13]);
         call.leave(a0, sdata->mat);
         call.move(a2, dir);
         call.move(a1, dir);
@@ -150,9 +152,9 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         f[2] = quotient3;
         scale = element<&GameBss::scale>(call.reg(v1) + 0x4);
         f[3] = scale;
-        f[0] = call.read<uint32_t>(call.reg(dir) + 4);
+        f[0] = call.read<uint32_t>(hitDirAt + 4);
         call.move(a1, dir);
-        f[1] = call.read<uint32_t>(call.reg(dir) + 8);
+        f[1] = call.read<uint32_t>(hitDirAt + 8);
         quotient4 = bozo::fdiv(ctx, f[0], scale);
         as<ForceFieldTakeHitFrame>(call.sp())->originX = 0;
         quotient5 = bozo::fdiv(ctx, f[1], f[4]);
@@ -160,8 +162,8 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         {
              // type: v0 hierscale
             call.write<uint32_t>(dataPage - 0x3c60, quotient3);
-            call.write<uint32_t>(call.reg(dir) + 4, quotient4);
-            call.write<uint32_t>(call.reg(dir) + 8, quotient5);
+            call.write<uint32_t>(hitDirAt + 4, quotient4);
+            call.write<uint32_t>(hitDirAt + 8, quotient5);
             const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetY);
             const uint32_t quotient = bozo::fdiv(ctx, f0Value, scale);
             as<ForceFieldTakeHitFrame>(call.sp())->originY = quotient;
@@ -207,17 +209,17 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         }
     scaleDir:
         f[2] = call.read<uint32_t>(dataPage - 0x3c60);
-        f[3] = call.read<uint32_t>(call.reg(dir) + 4);
+        f[3] = call.read<uint32_t>(hitDirAt + 4);
         call.leave(v0, 1);
         {
-            const uint32_t f0Value2 = call.read<uint32_t>(call.reg(dir) + 8);
+            const uint32_t f0Value2 = call.read<uint32_t>(hitDirAt + 8);
             const uint32_t product2 = bozo::fmul(ctx, f[2], f[1]);
             sdata->isTrueHitDir = 1u;
             const uint32_t product3 = bozo::fmul(ctx, f0Value2, f[1]);
             const uint32_t product4 = bozo::fmul(ctx, f[3], f[1]);
             call.write<uint32_t>(dataPage - 0x3c60, product2);
-            call.write<uint32_t>(call.reg(dir) + 8, product3);
-            call.write<uint32_t>(call.reg(dir) + 4, product4);
+            call.write<uint32_t>(hitDirAt + 8, product3);
+            call.write<uint32_t>(hitDirAt + 4, product4);
             f[0] = product3;
             f[2] = product2;
             f[3] = product4;
@@ -506,7 +508,9 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     {
         kElectricArcPacketUpdate = 0x1e2670, kParticleElectricArcOnSphere = 0x1e78e8, kSinf = 0x213aa0, kDpadd = 0x217f58, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kRand = 0x21d228, kAfterAmplitudeToDouble = 0x12d2c4, kAfterGapToDouble = 0x12d2d8, kAfterDpmul = 0x12d2e8, kAfterDpadd = 0x12d2f4, kAfterDptofp = 0x12d2fc, kAfterSinX = 0x12d308, kAfterSinY = 0x12d318, kAfterRandState = 0x12d420, kAfterRandHit = 0x12d658, kAfterRandHit7 = 0x12d698, kAfterRandArc = 0x12d6d0, kAfterSpawnArc = 0x12d728, kAfterArcUpdate = 0x12d7d4, kSetClutMod = 0x12d494, kMoveOldArc = 0x12d788, kState2or3 = 0x12d450, kState4 = 0x12d478, kState5 = 0x12d49c, kState6 = 0x12d4e8, kState7 = 0x12d584, kPhaseBoss1Big = 0x12d258, kPhaseBoss1 = 0x12d270, kPhaseOther = 0x12d27c, kPhaseOtherBig = 0x12d298, kPhaseOtherScale = 0x12d2b0, kAmplitude = 0x12d2b8, kXNotUnderY = 0x12d38c, kMaxOfXY = 0x12d3a0, kByBoss = 0x12d3b8, kInterval = 0x12d40c, kClutMod200 = 0x12d504, kState6Low = 0x12d510, kState6Lower = 0x12d540, kFlash = 0x12d568, kClutMod800 = 0x12d574, kState7NoClut = 0x12d5a8, kOtherState = 0x12d5b0, kClearClutMod = 0x12d5bc, kOtherBoss = 0x12d5c4, kOtherBossState = 0x12d5fc, kOtherBossState2 = 0x12d60c, kHitClut = 0x12d63c, kOtherBossState7 = 0x12d670, kClut400 = 0x12d6a8, kClutLowThirds = 0x12d6b4, kClutPick = 0x12d6b8, kArcs = 0x12d6c0, kNoHitDir = 0x12d6f0, kSpawnArc = 0x12d6f4, kNoArc = 0x12d748, kKeepClut = 0x12d768, kHitMemoryDown = 0x12d7f0, kIntervalDown = 0x12d800, kModCountDown = 0x12d810, kModCountOut = 0x12d824, kClearTrueHitDir = 0x12d828, kRestore = 0x12d82c
     };
-    uint32_t fxHandlesPage = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar pickedClut{call, clut}; // clut
+    const RegVar fxPageBase{call, s4}; // s4
+    uint32_t fxHandlesPage = fxPageBase; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &newScaleY = f[4]; // f4
@@ -819,7 +823,7 @@ maxOfXY:
 byBoss:
     theBoss2 = sdata->theBoss;
     call.leave(v0, theBoss2);
-    call.leave(clut, 0);
+    pickedClut = 0;
     call.leave(s0, 1);
     as<ForceFieldUpdateFrame>(call.sp())->largestScale = f[1];
     if (wide(theBoss2) != 1ull)
@@ -845,10 +849,10 @@ byBoss:
     }
     if (wide(state2) != 0)
     {
-        call.leave(clut, sdata->theCLUT);
+        pickedClut = sdata->theCLUT;
         hitMemory = sdata->hitMemory;
         call.leave(v1, hitMemory);
-        call.leave(v0, call.reg(clut) + 0x800);
+        call.leave(v0, pickedClut + 0x800);
         if (wide(hitMemory) != 0)
             call.leave64(clut, call.reg64(v0));
     }
@@ -1058,17 +1062,17 @@ state7:
     {
         theCLUT8 = sdata->theCLUT;
         call.leave(v0, theCLUT8);
-        call.leave(clut, theCLUT8 + 0x800);
+        pickedClut = theCLUT8 + 0x800;
         goto clearClutMod;
     }
 state7NoClut:
-    call.leave(clut, 0);
+    pickedClut = 0;
     goto clearClutMod;
 otherState:
     bossShieldModelSwitch = sdata->bossShieldModelSwitch;
     call.leave(v0, bossShieldModelSwitch);
     // type: v0 hierswitch
-    call.leave(clut, 0);
+    pickedClut = 0;
     as<hierswitch>(bossShieldModelSwitch)->selected = call.reg(s0);
 clearClutMod:
     sdata->clutMod_924 = 0;
@@ -1123,7 +1127,7 @@ otherBoss:
             call.leave(v1, hierscale4);
             call.leave(s3, 1);
         }
-        call.leave(clut, theCLUT6 + 0x400);
+        pickedClut = theCLUT6 + 0x400;
         scaleY4 = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
         f[0] = scaleY4;
         as<hierscale>(hierscale4)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(scaleY4));
@@ -1152,7 +1156,7 @@ afterRandHit:
         call.leave(v0, randBelowThird);
         call.leave64(a1, randValue2);
     }
-    call.leave(clut, sdata->theCLUT);
+    pickedClut = sdata->theCLUT;
     if (wide(randBelowThird) == 0)
         goto clut400;
     call.leave(v1, call.reg64(a1) < 0x2aabull);
@@ -1163,7 +1167,7 @@ otherBossState7:
     call.leave(s3, 1);
     hitMemory3 = sdata->hitMemory;
     call.leave(v0, hitMemory3);
-    call.leave(clut, theCLUT9 + 0x600);
+    pickedClut = theCLUT9 + 0x600;
     if (wide(hitMemory3) == 0)
         goto arcs;
     isHit = sdata->isHit;
@@ -1180,18 +1184,18 @@ afterRandHit7:
         call.leave(v0, randBelowThird2);
         call.leave64(a1, randValue3);
     }
-    call.leave(clut, sdata->theCLUT);
+    pickedClut = sdata->theCLUT;
     if (wide(randBelowThird2) != 0)
         goto clutLowThirds;
 clut400:
     theCLUT10 = sdata->theCLUT;
     call.leave(v0, theCLUT10);
-    call.leave(clut, theCLUT10 + 0x400);
+    pickedClut = theCLUT10 + 0x400;
     goto arcs;
 clutLowThirds:
     call.leave(v1, call.reg64(a1) < 0x2aabull);
 clutPick:
-    call.leave(v0, call.reg(clut) + 0x200);
+    call.leave(v0, pickedClut + 0x200);
     if (call.reg64(v1) == 0)
         call.leave64(clut, call.reg64(v0));
 arcs:
@@ -1241,8 +1245,8 @@ afterSpawnArc:
         call.leave(v1, fxHandleAt);
         call.leave(a0, sym::listFxHandles.address);
         call.leave(a1, count_4fb9c8);
-        call.leave(s4, 0x500000);
-        fxHandlesPage = call.reg(s4);
+        fxPageBase = 0x500000;
+        fxHandlesPage = fxPageBase;
     }
     goto keepClut;
 noArc:
@@ -1254,8 +1258,8 @@ noArc:
         element<&GameBss::listFxHandles>(fxHandleAt2) = 0xffffffffu;
         call.leave(a0, 0xffffffffu);
         call.leave(s2, scaleXAt);
-        call.leave(s4, 0x500000);
-        fxHandlesPage = call.reg(s4);
+        fxPageBase = 0x500000;
+        fxHandlesPage = fxPageBase;
     }
 keepClut:
     {
@@ -1267,7 +1271,7 @@ keepClut:
         call.leave(s0, 1);
         call.leave(s3, 0x500000);
     }
-    element<&GameBss::listCLUTstates>(clutStateAt) = call.reg(clut);
+    element<&GameBss::listCLUTstates>(clutStateAt) = pickedClut;
 moveOldArc:
     {
         const uint32_t oldArcIndex = call.reg(a1) - call.reg(s0);

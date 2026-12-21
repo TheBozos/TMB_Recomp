@@ -411,6 +411,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | fregs (agents) | float registers named by reference (`uint32_t &targetRpm = f[20];` after `f`'s declaration: the same storage, reads and writes; frame save/restore lines keep `f[N]`), one role through the routine, agents' specs\fregnames-*.txt: 611 | v92 |
 | fregs (agents) | the remaining batches: 467 more; MotionBlurAA::init's prototype fixed (alpha is the first float, f12: it goes to ALPHA_1's FIX; shift the second) | v93 |
 | regvars (agents) | registers the code still read raw named as the register itself: `const RegVar vehicleCursor{call, a0};` (guest.h: reads call.reg, `=` writes call.leave; not copyable, so nothing holds it by mistake), each `call.reg(a0)` -> the name, each `call.leave(a0, x);` -> `name = x;`; one role through the routine, agents' specs\regvarnames-*.txt: 624 | v94 |
+| regvars (agents) | the remaining batches: 655 more (1,279 RegVars in all) | v95 |
 
 ## Done
 

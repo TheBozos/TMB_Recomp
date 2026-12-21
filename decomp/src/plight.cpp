@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "records/GameData.h"
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
 using tmb::decomp::argIn64;
@@ -908,12 +909,17 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     {
         kInverseTransform1da1e8 = 0x1da1e8, kMathfDotProduct = 0x1da710, kAfterInverseTransform1 = 0x1eb4d4, kAfterInverseTransform2 = 0x1eb58c, kAfterMathfDotProduct = 0x1eb628, kClearOut = 0x1eb3c0, kNextLight = 0x1eb450
     };
+    const RegVar outRow60{call, fp}; // fp
+    const RegVar outIndex{call, s4}; // s4
+    const RegVar closestSlot{call, s5}; // s5
+    const RegVar outRow40{call, s6}; // s6
+    const RegVar outRow50{call, s7}; // s7
     uint32_t plightOutBase = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t outSlot = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t closestIndex = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t out40At = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t out50At = call.reg(s7); // what s7 holds (a resume re-enters here)
-    uint32_t out60At = call.reg(fp); // what fp holds (a resume re-enters here)
+    uint32_t outSlot = outIndex; // what s4 holds (a resume re-enters here)
+    uint32_t closestIndex = closestSlot; // what s5 holds (a resume re-enters here)
+    uint32_t out40At = outRow40; // what s6 holds (a resume re-enters here)
+    uint32_t out50At = outRow50; // what s7 holds (a resume re-enters here)
+    uint32_t out60At = outRow60; // what fp holds (a resume re-enters here)
     uint32_t lightRecordSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t outOffsetSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1009,16 +1015,16 @@ clearOut:
         as<PlightInObjectFrame>(call.sp())->out40Cursor = (sym::plightOut.address + 0x40);
         as<PlightInObjectFrame>(call.sp())->outA0Cursor = (sym::plightOut.address + 0xa0);
         call.leave(at, 0x3f800000);
-        call.leave(s4, 0);
-        outSlot = call.reg(s4);
-        call.leave(s5, 0);
-        closestIndex = call.reg(s5);
-        call.leave(s6, (sym::plightOut.address + 0x40));
-        out40At = call.reg(s6);
-        call.leave(s7, (sym::plightOut.address + 0x50));
-        out50At = call.reg(s7);
-        call.leave(fp, (sym::plightOut.address + 0x60));
-        out60At = call.reg(fp);
+        outIndex = 0;
+        outSlot = outIndex;
+        closestSlot = 0;
+        closestIndex = closestSlot;
+        outRow40 = (sym::plightOut.address + 0x40);
+        out40At = outRow40;
+        outRow50 = (sym::plightOut.address + 0x50);
+        out50At = outRow50;
+        outRow60 = (sym::plightOut.address + 0x60);
+        out60At = outRow60;
     }
 nextLight:
     {
@@ -1326,8 +1332,8 @@ kept:
         as<PlightInObjectFrame>(call.sp())->outA0Cursor = outA0Cursor3;
         call.leave(v1, outA0Cursor3);
         call.leave(a0, out50Cursor3);
-        call.leave(s4, nextOutSlot);
-        outSlot = call.reg(s4);
+        outIndex = nextOutSlot;
+        outSlot = outIndex;
     }
 lightDone:
     {
@@ -1337,14 +1343,14 @@ lightDone:
         moreClosest = static_cast<int64_t>(wide(nextClosest)) < 8;
         const uint32_t nextOut40At = out40At + 4;
         call.leave(v0, moreClosest);
-        call.leave(s5, nextClosest);
-        closestIndex = call.reg(s5);
-        call.leave(s6, nextOut40At);
-        out40At = call.reg(s6);
-        call.leave(s7, nextOut50At);
-        out50At = call.reg(s7);
-        call.leave(fp, nextOut60At);
-        out60At = call.reg(fp);
+        closestSlot = nextClosest;
+        closestIndex = closestSlot;
+        outRow40 = nextOut40At;
+        out40At = outRow40;
+        outRow50 = nextOut50At;
+        out50At = outRow50;
+        outRow60 = nextOut60At;
+        out60At = outRow60;
     }
     if (wide(moreClosest) != 0)
     {
@@ -1389,9 +1395,12 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     {
         kTodActive = 0x1f7c00, kCosf = 0x2138b0, kSinf = 0x213aa0, kAfterTodActive1 = 0x1ebc44, kAfterTodActive2 = 0x1ebd78, kAfterSinf1 = 0x1ebdc4, kAfterCosf1 = 0x1ebdd4, kAfterCosf2 = 0x1ebde4, kAfterCosf3 = 0x1ebdf0, kAfterSinf2 = 0x1ebe00, kNextDirection = 0x1ebd70
     };
-    uint32_t paraLAt = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t todPitchAt = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t pitchAt = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar paraLCursor{call, s2}; // s2
+    const RegVar todPitchCursor{call, s3}; // s3
+    const RegVar pitchCursor{call, s4}; // s4
+    uint32_t paraLAt = paraLCursor; // what s2 holds (a resume re-enters here)
+    uint32_t todPitchAt = todPitchCursor; // what s3 holds (a resume re-enters here)
+    uint32_t pitchAt = pitchCursor; // what s4 holds (a resume re-enters here)
     uint32_t paraLYBase = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t paraLBase = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t headingBase = call.reg(s7); // what s7 holds (a resume re-enters here)
@@ -1554,12 +1563,12 @@ afterTodActive1:
         call.leave(a1, 0x4d0000);
         call.leave(s1, 0);
         cursor = call.reg(s1);
-        call.leave(s2, sym::paraL.address);
-        paraLAt = call.reg(s2);
-        call.leave(s3, sym::paraTODLightP.address);
-        todPitchAt = call.reg(s3);
-        call.leave(s4, sym::paraLightP.address);
-        pitchAt = call.reg(s4);
+        paraLCursor = sym::paraL.address;
+        paraLAt = paraLCursor;
+        todPitchCursor = sym::paraTODLightP.address;
+        todPitchAt = todPitchCursor;
+        pitchCursor = sym::paraLightP.address;
+        pitchAt = pitchCursor;
         call.leave(s5, (sym::paraL.address + 0x10));
         paraLYBase = call.reg(s5);
         call.leave(s6, sym::paraL.address);
@@ -1601,12 +1610,12 @@ angles:
     call.leave(s0, cursor + paraLYBase);
     call.leave(s1, cursor + 4);
     cursor = call.reg(s1);
-    call.leave(s4, pitchAt + 4);
-    pitchAt = call.reg(s4);
+    pitchCursor = pitchAt + 4;
+    pitchAt = pitchCursor;
     if (call.callGuest(8, kSinf, kAfterSinf1)) return;
 afterSinf1:
-    call.leave(s3, todPitchAt + 4);
-    todPitchAt = call.reg(s3);
+    todPitchCursor = todPitchAt + 4;
+    todPitchAt = todPitchCursor;
     trigAngle = as<PlightUpdateParaLightsFrame>(call.sp())->pitchRad;
     f[20] = f[0];
     if (call.callGuest(8, kCosf, kAfterCosf1)) return;
@@ -1634,8 +1643,8 @@ afterSinf2:
         moreParaL = static_cast<int64_t>(wide(nextParaLAt)) < static_cast<int64_t>(wide(paraLEnd));
         const uint64_t savedRa = as<PlightUpdateParaLightsFrame>(call.sp())->savedRa;
         call.leave(v0, moreParaL);
-        call.leave(s2, nextParaLAt);
-        paraLAt = call.reg(s2);
+        paraLCursor = nextParaLAt;
+        paraLAt = paraLCursor;
         call.leave64(ra, savedRa);
     }
     if (wide(moreParaL) != 0)
@@ -1684,6 +1693,11 @@ TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
     {
         kViewGetWeTrans = 0x1fd2e8, kDpcmp = 0x218540, kFptodp = 0x219b38, kHaveEye = 0x1ebfbc, kHaveDouble = 0x1ec110, kCompared = 0x1ec11c, kDistanceLoop = 0x1ec000, kSearchLoop = 0x1ec108, kSlotLoop = 0x1ec0e8, kUploadLoop = 0x1ec220, kOff = 0x1ec088, kNextLight = 0x1ec08c, kFirstFound = 0x1ec0c4, kNextCandidate = 0x1ec150, kNotOmni = 0x1ec19c, kSlotTaken = 0x1ec1a0, kNextSlot = 0x1ec1d0, kNextUpload = 0x1ec254, kDone = 0x1ec260, kEpilogue = 0x1ec264
     };
+    const RegVar distanceAt{call, distance}; // distance
+    const RegVar lightIndex{call, light}; // light
+    const RegVar omniBits{call, omniMask}; // omniMask
+    const RegVar slotOffset{call, s4}; // s4
+    const RegVar slotIndex{call, slot}; // slot
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &noDistance = f[4]; // f4
@@ -1800,8 +1814,8 @@ distanceLoop:
         call.leave(v0, element<&GameData::pLights>(call.reg(v1) + 0x38));
         bestDistance = f[2];
         call.write<uint32_t>(call.reg(t1) - 0x5dd0, call.reg(a1));
-        call.leave(omniMask, 0 < call.reg64(v0));
-        sdata->omniDirMask = call.reg(omniMask);
+        omniBits = 0 < call.reg64(v0);
+        sdata->omniDirMask = omniBits;
     }
     else
     {
@@ -1839,55 +1853,55 @@ firstFound:
     call.leave(a0, 1);
     call.leave(count, 1);
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(slot, 1);
+    slotIndex = 1;
     call.write<uint32_t>(call.reg(v0), 1u);
-    call.leave(omniMask, sdata->omniDirMask);
+    omniBits = sdata->omniDirMask;
     call.leave(a0, 0x4d0000);
 slotLoop:
-    call.leave(s4, call.reg(slot) << 2);
+    slotOffset = slotIndex << 2;
     call.leave(a0, call.reg(a0) - 0x5dd0);
     bestDistance = 0x4d189680u; // 1.6e+08f
     call.leave(taken, as<PlightClosestPtsFrame>(call.sp())->takenFlags);
-    call.leave(slotEntry, call.reg(s4) + call.reg(a0));
-    call.leave(distance, as<PlightClosestPtsFrame>(call.sp())->distances);
-    call.leave(light, 0);
-    call.leave(s7, call.reg(slot) + 1);
+    call.leave(slotEntry, slotOffset + call.reg(a0));
+    distanceAt = as<PlightClosestPtsFrame>(call.sp())->distances;
+    lightIndex = 0;
+    call.leave(s7, slotIndex + 1);
 searchLoop:
-    f[12] = call.read<uint32_t>(call.reg(distance));
+    f[12] = call.read<uint32_t>(distanceAt);
     if (call.callGuest(8, kFptodp, kHaveDouble)) return;
 haveDouble:
     if (call.callGuest(8, kDpcmp, kCompared, {argIn64(a0, call.reg64(v0)), argIn(a1, 0)})) return;
 compared:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {
-        call.leave(light, call.reg(light) + 1);
+        lightIndex = lightIndex + 1;
     }
     else
     {
-        f[0] = call.read<uint32_t>(call.reg(distance));
+        f[0] = call.read<uint32_t>(distanceAt);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
         if (!bozo::fcond(ctx))
         {
-            call.leave(light, call.reg(light) + 1);
+            lightIndex = lightIndex + 1;
             goto nextCandidate;
         }
         call.leave(v0, call.read<uint32_t>(call.reg(taken)));
         if (call.reg64(v0) != 0)
         {
-            call.leave(light, call.reg(light) + 1);
+            lightIndex = lightIndex + 1;
             goto nextCandidate;
         }
-        element<&GameData::closestLights>(call.reg(slotEntry)) = call.reg(light);
+        element<&GameData::closestLights>(call.reg(slotEntry)) = lightIndex;
         bestDistance = f[0];
-        call.leave(light, call.reg(light) + 1);
+        lightIndex = lightIndex + 1;
     }
 nextCandidate:
     call.leave(taken, call.reg(taken) + 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(light)) < 30);
-    call.leave(distance, call.reg(distance) + 4);
+    distanceAt = distanceAt + 4;
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kSearchLoop)) { return; } goto searchLoop; }
     {
-        const uint32_t closestSlotAt = call.reg(s4) + sym::closestLights.address;
+        const uint32_t closestSlotAt = slotOffset + sym::closestLights.address;
         const uint32_t closestLights2 = element<&GameData::closestLights>(closestSlotAt);
         call.leave(v0, closestLights2);
         call.leave(v1, sym::closestLights.address);
@@ -1908,7 +1922,7 @@ nextCandidate:
         call.leave(v1, 1);
         if (!c)
         {
-            call.leave(v0, 1u << (call.reg(slot) & 31u));
+            call.leave(v0, 1u << (slotIndex & 31u));
             call.leave64(v0, call.reg64(omniMask) | call.reg64(v0));
             goto slotTaken;
         }
@@ -1921,7 +1935,7 @@ slotTaken:
     call.leave(a0, 0x4d0000u - 0x5dd0); // closestLights
     call.leave(count, call.reg(count) + 1);
     {
-        const uint32_t closestSlotAt2 = call.reg(s4) + call.reg(a0);
+        const uint32_t closestSlotAt2 = slotOffset + call.reg(a0);
         const uint32_t closestLights3 = element<&GameData::closestLights>(closestSlotAt2);
         takenFlags2 = as<PlightClosestPtsFrame>(call.sp())->takenFlags;
         takenOffset = closestLights3 << 2;
@@ -1929,7 +1943,7 @@ slotTaken:
         call.leave(v1, takenFlags2);
         call.leave(a0, 1);
     }
-    sdata->omniDirMask = call.reg(omniMask);
+    sdata->omniDirMask = omniBits;
     call.leave(v0, takenFlags2 + takenOffset);
     call.write<uint32_t>(call.reg(v0), 1u);
 nextSlot:
@@ -1942,7 +1956,7 @@ nextSlot:
     call.leave(a0, 0x11000000);
     call.leave(at, 0x11000000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec1f0))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) + 0x4094), call.reg(omniMask)); // VU0 data memory +0x94
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) + 0x4094), omniBits); // VU0 data memory +0x94
     call.leave64(a2, call.reg64(a2) | 0x4160ull);
     call.leave64(a1, call.reg64(a1) | 0x41e0ull);
     call.leave(at, 0x11000000);

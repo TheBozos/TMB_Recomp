@@ -4,6 +4,7 @@
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::ResetObj;
 using tmb::decomp::records::Vehicle;
@@ -93,11 +94,14 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     {
         kCsColorSave = 0x1c0170, kMathfCopyMatrixNotAligned = 0x1dafa8, kMathfUnitMatrix = 0x1db098, kResetcomWriteKeys = 0x1ec790, kAfterWriteKeys = 0x15bdfc, kAfterMathfCopyMatrixNotAligned = 0x15be64, kAfterMathfUnitMatrix = 0x15be80, kAfterSave = 0x15beb8, kNextPlayer = 0x15be28, kNoVehicle = 0x15be6c, kPlayerDone = 0x15be84
     };
-    uint32_t writeCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t bytesWritten = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar keyWriteAt{call, s0}; // s0
+    const RegVar byteTotal{call, s2}; // s2
+    const RegVar playerNumber{call, s5}; // s5
+    uint32_t writeCursor = keyWriteAt; // what s0 holds (a resume re-enters here)
+    uint32_t bytesWritten = byteTotal; // what s2 holds (a resume re-enters here)
     uint32_t buffer = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t gameHighOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t index = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t index = playerNumber; // what s5 holds (a resume re-enters here)
     uint32_t resetObj4Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -126,8 +130,8 @@ TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
     call.open64(0x80, {{s4, 0x40}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
     call.move(s4, a1);
     buffer = call.reg(s4);
-    call.leave(s5, 0);
-    index = call.reg(s5);
+    playerNumber = 0;
+    index = playerNumber;
     call.leave(s6, 0x1b0000);
     gameHighOffset = call.reg(s6);
     if (call.callGuest(8, kResetcomWriteKeys, kAfterWriteKeys)) return;
@@ -142,11 +146,11 @@ afterWriteKeys:
         as<ResetObj>(resetObj4 - 0xb14)->playersKeyScale = 0x3f800000u;
         const uint32_t matrixAt = resetObj4 + 0x50;
         call.leave(at, 0x3f800000);
-        call.leave(s0, resetObj4);
-        writeCursor = call.reg(s0);
+        keyWriteAt = resetObj4;
+        writeCursor = keyWriteAt;
         call.leave(s1, matrixAt);
         call.leave64(s2, commonSize);
-        bytesWritten = call.reg(s2);
+        bytesWritten = byteTotal;
         call.leave(s3, resetObj4);
         resetObj4Saved = call.reg(s3);
     }
@@ -179,8 +183,8 @@ nextPlayer:
             element<&ResetObj::playerPosition>(writeCursor + 0x18) = positionWord8;
             if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
         afterMathfCopyMatrixNotAligned:
-            call.leave(s5, index + 1);
-            index = call.reg(s5);
+            playerNumber = index + 1;
+            index = playerNumber;
         }
         else
         {
@@ -191,12 +195,12 @@ nextPlayer:
             element<&ResetObj::playerPosition>(writeCursor + 0x18) = 0;
             if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
         afterMathfUnitMatrix:
-            call.leave(s5, index + 1);
-            index = call.reg(s5);
+            playerNumber = index + 1;
+            index = playerNumber;
         }
     playerDone:
-        call.leave(s0, writeCursor + 0x10);
-        writeCursor = call.reg(s0);
+        keyWriteAt = writeCursor + 0x10;
+        writeCursor = keyWriteAt;
         call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 4);
         call.leave(s1, call.reg(s1) + 0x40);
         if (call.reg64(v0) == 0)
@@ -215,10 +219,10 @@ nextPlayer:
         call.leave(v1, 0x7d0);
         call.leave(a0, colorsAt);
         call.leave(a1, 0x14);
-        call.leave(s0, resetObj3);
-        writeCursor = call.reg(s0);
-        call.leave(s2, writtenAfterPlayers);
-        bytesWritten = call.reg(s2);
+        keyWriteAt = resetObj3;
+        writeCursor = keyWriteAt;
+        byteTotal = writtenAfterPlayers;
+        bytesWritten = byteTotal;
     }
     if (call.callGuest(8, kCsColorSave, kAfterSave)) return;
 afterSave:
@@ -270,8 +274,8 @@ afterSave:
         call.leave(t1, 0x7d4);
         call.leave(t2, 0xc);
         call.leave(t3, resetObj6);
-        call.leave(s2, writtenAfterGround);
-        bytesWritten = call.reg(s2);
+        byteTotal = writtenAfterGround;
+        bytesWritten = byteTotal;
     }
     return finish();
 }
@@ -299,7 +303,8 @@ TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
     {
         kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kMathfCopyMatrixNotAligned = 0x1dafa8, kResetcomReadKey = 0x1ec9e0, kAfterMathfCopyMatrixNotAligned = 0x15c04c, kAfterLoad = 0x15c070, kAfterSetGravity = 0x15c088, kAfterSetDefaultGroundHeight = 0x15c09c, kAfterSetTrafficDensity1 = 0x15c0b8, kAfterSetTrafficDensity2 = 0x15c0d0, kAfterReadKey = 0x15c0e0, kNextPlayer = 0x15c010, kAbove2001 = 0x15bfd8, kPlayers = 0x15c000, kColors = 0x15c068, kGravitySize = 0x15c078, kGravity = 0x15c080, kGroundHeight = 0x15c090, kTraffic = 0x15c0a4, kCommon = 0x15c0d8, kReturnSize = 0x15c0e4, kFinish = 0x15c0e8
     };
-    uint32_t playerIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar playerNumber{call, s2}; // s2
+    uint32_t playerIndex = playerNumber; // what s2 holds (a resume re-enters here)
     uint32_t gameHighOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -401,8 +406,8 @@ above2001:
 players:
     call.move(s0, s1);
     // type: s0 ResetObj 0xb14
-    call.leave(s2, 0);
-    playerIndex = call.reg(s2);
+    playerNumber = 0;
+    playerIndex = playerNumber;
     call.leave(s3, 0x1b0000);
     gameHighOffset = call.reg(s3);
     call.leave(s1, call.reg(s1) + 0x50);
@@ -444,8 +449,8 @@ nextPlayer:
             call.leave(v0, morePlayers);
             call.leave(s0, nextPositionAt);
             call.leave(s1, nextMatrixAt);
-            call.leave(s2, nextIndex);
-            playerIndex = call.reg(s2);
+            playerNumber = nextIndex;
+            playerIndex = playerNumber;
         }
         if (wide(morePlayers) == 0)
             break;

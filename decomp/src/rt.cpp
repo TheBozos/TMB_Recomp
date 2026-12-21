@@ -4,6 +4,7 @@
 #include "records/GameData.h"
 using tmb::decomp::records::GameData;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
@@ -90,8 +91,10 @@ TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
     {
         kCleanUpVehicles = 0x12fca8, kGameUpdate = 0x12fe28, kGameUpdateShadow = 0x130af8, kSavePlayerCodes = 0x134e58, kRtPauseRT = 0x15ba28, kRtTimeToReturnToShell = 0x15bb80, kHudUpdateHUDPosition = 0x15bd20, kHudUpdate = 0x15bd40, kCameraReset = 0x15bd60, kSkidMarksDraw = 0x169490, kUpdateLevelObjectSound = 0x17b380, kSoundUpdate = 0x1869b8, kMotionBlurInit = 0x1bcec8, kMotionBlurDrawOverlay = 0x1bd478, kAnimationRunGlobal = 0x1bfcb0, kFontDmaFontData = 0x1c3fb8, kHier2pFlushDma = 0x1d28f0, kHier2p = 0x1d29b0, kHier = 0x1d2ea0, kIeGsPutDrawEnv = 0x1d67a8, kIeGsSwapDBuffDc = 0x1d67f0, kIeGsSetHalfOffsetDc = 0x1d6848, kIeGs2CircuitOnOff = 0x1d6a68, kIeGsHalfTexelOffsetOnOff = 0x1d6a70, kInputUpdate = 0x1d7208, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kInputSetSpringSaturation = 0x1d91f0, kParticleUpdateRainViewport = 0x1e87a0, kParticlePrepDraw = 0x1e9178, kParticleClearBuffers = 0x1e92d8, kParticleDraw = 0x1e9540, kTimerEndOfRealTimeProcessing = 0x1f67f0, kTimerSetFrameStart = 0x1f6868, kTimer1Handler = 0x1f6888, kTimerWaitForMinUpdateRate = 0x1f6918, kTimerSetFieldsLastFrame = 0x1f6a58, kTexmPrepTexInfoZero = 0x1f91d0, kViewUpdate = 0x1fccb8, kViewGetDb = 0x1fdb68, kViewGetNumViews = 0x1fdb80, kViewGameIsInRearViewMode = 0x1fdbb0, kSceGsSyncV = 0x203b80, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kAfterViewGetNumViews1 = 0x15b48c, kAfterViewGetNumViews2 = 0x15b494, kAfterInit = 0x15b4a8, kAfterSceGsSyncV = 0x15b4c8, kAfterCameraReset = 0x15b4fc, kAfterTimerEndOfRealTimeProcessing1 = 0x15b510, kAfterTimer1Handler1 = 0x15b518, kAfterTimerWaitForMinUpdateRate1 = 0x15b520, kAfterTimerSetFieldsLastFrame = 0x15b528, kAfterTimerSetFrameStart = 0x15b538, kAfterInputUpdate1 = 0x15b540, kAfterInputGetPlayerPad = 0x15b584, kAfterInputGetInput = 0x15b590, kAfterViewGameIsInRearViewMode1 = 0x15b5d0, kAfterInputSetSpringSaturation = 0x15b600, kAfterViewGetDb1 = 0x15b634, kAfterViewGetDb2 = 0x15b644, kAfterTexmPrepTexInfoZero = 0x15b650, kAfterViewGetNumViews3 = 0x15b658, kAfterViewGetDb3 = 0x15b678, kAfterFlushCache = 0x15b684, kAfterSceGsSyncPath1 = 0x15b690, kAfterIeGsPutDrawEnv = 0x15b6b4, kAfterIeGs2CircuitOnOff = 0x15b6c4, kAfterIeGsSwapDBuffDc = 0x15b6d8, kAfterSceGsSyncPath2 = 0x15b6e4, kAfterIeGsHalfTexelOffsetOnOff = 0x15b700, kAfterIeGsSetHalfOffsetDc1 = 0x15b724, kAfterIeGsSetHalfOffsetDc2 = 0x15b748, kAfterViewUpdate1 = 0x15b750, kAfterHudUpdateHUDPosition1 = 0x15b76c, kAfterHier2pFlushDma = 0x15b788, kAfterHier = 0x15b798, kAfterParticlePrepDraw = 0x15b7a8, kAfterParticleClearBuffers = 0x15b7b0, kAfterViewUpdate2 = 0x15b7cc, kAfterHudUpdateHUDPosition2 = 0x15b7e4, kAfterHier2p1 = 0x15b7ec, kAfterViewUpdate3 = 0x15b7f4, kAfterViewUpdate4 = 0x15b818, kAfterHudUpdateHUDPosition3 = 0x15b830, kAfterHier2p2 = 0x15b838, kAfterViewUpdate5 = 0x15b840, kAfterAnimationRunGlobal1 = 0x15b858, kAfterSoundUpdate = 0x15b860, kAfterUpdateLevelObjectSound = 0x15b874, kAfterRtPauseRT = 0x15b890, kAfterRtTimeToReturnToShell1 = 0x15b898, kAfterUpdate = 0x15b8a8, kAfterParticleUpdateRainViewport = 0x15b8e0, kAfterParticleDraw = 0x15b8e8, kAfterUpdateShadow = 0x15b8f8, kAfterDraw = 0x15b90c, kAfterInputUpdate2 = 0x15b91c, kAfterViewGameIsInRearViewMode2 = 0x15b924, kAfterHudUpdate = 0x15b944, kAfterFontDmaFontData = 0x15b94c, kAfterDrawOverlay = 0x15b958, kAfterSceGsSyncPath3 = 0x15b98c, kAfterTimerEndOfRealTimeProcessing2 = 0x15b994, kAfterTimer1Handler2 = 0x15b99c, kAfterTimerWaitForMinUpdateRate2 = 0x15b9a4, kAfterRtTimeToReturnToShell2 = 0x15b9ac, kAfterSavePlayerCodes = 0x15b9d8, kAfterCleanUpVehicles = 0x15b9e0, kAfterAnimationRunGlobal2 = 0x15b9e8, kResetCamera = 0x15b4f0, kNextPlayerInput = 0x15b568, kNextSpring = 0x15b5f8, kNextView = 0x15b670, kNextFrame = 0x15b620, kPrimeTimer = 0x15b508, kInputChecked = 0x15b5a8, kNextPlayer = 0x15b5b0, kSpringViews = 0x15b5c8, kSpringPads = 0x15b5ec, kStartLoop = 0x15b610, kEvenFrameDb = 0x15b63c, kPrepTex = 0x15b648, kSwapBuffers = 0x15b6bc, kSwapped = 0x15b6dc, kHalfOffset = 0x15b6f8, kWholeOffset = 0x15b72c, kHudPosition = 0x15b764, kScene = 0x15b770, kFlushPair = 0x15b780, kDrawHier = 0x15b790, kParticlesPrepped = 0x15b7b4, kHudPosition1 = 0x15b7dc, kSecondPair = 0x15b7fc, kHudPosition3 = 0x15b828, kViewDrawn = 0x15b844, kAfterScene = 0x15b848, kUpdateGame = 0x15b8a0, kViewParticles = 0x15b8ac, kViewCounted = 0x15b938, kHud = 0x15b93c, kSkipView = 0x15b960, kViewDone = 0x15b964, kNoViews = 0x15b978, kFrameEnd = 0x15b984, kLeave = 0x15b9ec
     };
-    uint32_t frameCount = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t cameraArrayOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
+    const RegVar frameCounter{call, s3}; // s3
+    const RegVar cameraOffset{call, s6}; // s6
+    uint32_t frameCount = frameCounter; // what s3 holds (a resume re-enters here)
+    uint32_t cameraArrayOffset = cameraOffset; // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -307,8 +310,8 @@ TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
     }
     call.open64(0xb0, {{s7, 0x80}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0xa0}, {fp, 0x90}, {s6, 0x70}, {s5, 0x60}});
     call.move(s7, a0);
-    call.leave(s3, 0);
-    frameCount = call.reg(s3);
+    frameCounter = 0;
+    frameCount = frameCounter;
     call.leave(s0, 0);
     as<RtMainFrame>(call.sp())->savedS4 = call.reg64(s4);
     if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews1)) return;
@@ -485,7 +488,7 @@ springPads:
 startLoop:
     {
         call.leave64(s6, 0x14c0d0ull);
-        cameraArrayOffset = call.reg(s6);
+        cameraArrayOffset = cameraOffset;
     }
     goto afterTimerWaitForMinUpdateRate2;
 nextFrame:
@@ -800,14 +803,14 @@ noViews:
         const uint32_t nextFrameCount = frameCount + 1;
         as<RtMainFrame>(call.sp())->nextFrameCount = nextFrameCount;
         call.leave(a0, 0);
-        call.leave(s3, nextFrameCount);
-        frameCount = call.reg(s3);
+        frameCounter = nextFrameCount;
+        frameCount = frameCounter;
     }
 frameEnd:
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3, {argIn(a1, 0)})) return;
 afterSceGsSyncPath3:
-    call.leave(s3, as<RtMainFrame>(call.sp())->nextFrameCount);
-    frameCount = call.reg(s3);
+    frameCounter = as<RtMainFrame>(call.sp())->nextFrameCount;
+    frameCount = frameCounter;
     if (call.callGuest(8, kTimerEndOfRealTimeProcessing, kAfterTimerEndOfRealTimeProcessing2)) return;
 afterTimerEndOfRealTimeProcessing2:
     if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler2, {argIn64(a0, call.reg64(sp))})) return;
@@ -866,11 +869,11 @@ leave:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
-        frameCount = call.reg(s3);
+        frameCount = frameCounter;
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
-        cameraArrayOffset = call.reg(s6);
+        cameraArrayOffset = cameraOffset;
         call.leave64(s7, savedS7);
         call.leave64(fp, savedFp);
         call.leave64(ra, savedRa);
@@ -898,8 +901,10 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
     {
         kRtReturnToShell = 0x15bb58, kShellSetPlayerThatPaused = 0x168148, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kAfterInputGetPlayerPad = 0x15ba70, kAfterInputGetInput = 0x15ba7c, kAfterShellSetPlayerThatPaused = 0x15baa4, kNextPlayer = 0x15ba68, kCount = 0x15ba50, kReleased = 0x15baac, kReloadGame = 0x15babc, kPlayerDone = 0x15bac0, kPlayersDone = 0x15bae0, kReturnReason2 = 0x15bb1c, kFinish = 0x15bb3c
     };
-    uint32_t playerIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t pausePressed = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar playerNumber{call, s1}; // s1
+    const RegVar pauseWanted{call, s2}; // s2
+    uint32_t playerIndex = playerNumber; // what s1 holds (a resume re-enters here)
+    uint32_t pausePressed = pauseWanted; // what s2 holds (a resume re-enters here)
     uint32_t pauseSelectHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t pauseSelectAtSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s0, 0}}); };
@@ -938,14 +943,14 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
         const uint32_t cameraAt = game + 0x14c0d0u;
         call.leave(v0, cameraAt);
         call.leave(a0, game);
-        call.leave(s1, 0);
-        playerIndex = call.reg(s1);
+        playerNumber = 0;
+        playerIndex = playerNumber;
     }
 count:
     as<RtPauseRTFrame>(call.sp())->savedS0 = call.reg64(s0); // s0's save sits after the resume label, as in the original
     call.leave(v1, fieldAt<&Camera::viewCount>(call.reg(v0) + 0x43e0));
-    call.leave(s2, 0);
-    pausePressed = call.reg(s2);
+    pauseWanted = 0;
+    pausePressed = pauseWanted;
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto playersDone;
     call.leave(s3, 0x250000);
@@ -976,8 +981,8 @@ afterInputGetInput:
             goto playerDone;
     }
     call.move(a0, s1);
-    call.leave(s2, 1);
-    pausePressed = call.reg(s2);
+    pauseWanted = 1;
+    pausePressed = pauseWanted;
     if (call.callGuest(8, kShellSetPlayerThatPaused, kAfterShellSetPlayerThatPaused)) return;
 afterShellSetPlayerThatPaused:
     element<&GameData::pauseSelect>(pauseSelectAtSaved) = pausePressed;
@@ -999,8 +1004,8 @@ playerDone:
         playersLeft = static_cast<int64_t>(wide(playerPlusOne)) < static_cast<int64_t>(wide(viewCount));
         call.leave(v0, playersLeft);
         call.leave(v1, cameraAt2);
-        call.leave(s1, playerPlusOne);
-        playerIndex = call.reg(s1);
+        playerNumber = playerPlusOne;
+        playerIndex = playerNumber;
     }
     if (wide(playersLeft) != 0)
     {
@@ -1059,6 +1064,7 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     {
         kInputSetActuator = 0x1d80b8, kInputGetPlayerPad = 0x1d8658, kInputSetSpringSaturation = 0x1d91f0, kInputStopLgSmallActuatorEffect = 0x1d9900, kInputStopLgLargeActuatorEffect = 0x1d9ac8, kAfterInputGetPlayerPad = 0x15bbf0, kAfterInputSetActuator = 0x15bc0c, kAfterInputStopLgLargeActuatorEffect = 0x15bc14, kAfterInputStopLgSmallActuatorEffect = 0x15bc1c, kAfterInputSetSpringSaturation = 0x15bc28, kNextPad = 0x15bbe8, kCheckDelay = 0x15bbb8, kFirstPad = 0x15bbd8, kPads = 0x15bbdc, kReturn1 = 0x15bc40, kReturn0 = 0x15bc48, kFinish = 0x15bc4c
     };
+    const RegVar rtReturnBase{call, a1}; // a1
     uint32_t cameraArrayOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -1095,20 +1101,20 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     call.leave(sp, call.sp() - 0x40);
     gRtReturn = element<&GameData::gRtReturn>(0x250000u + 0x5b10);
     call.leave(v0, gRtReturn);
-    call.leave(a1, 0x250000u + 0x5b10); // gRtReturn
+    rtReturnBase = 0x250000u + 0x5b10; // gRtReturn
     as<RtTimeToReturnToShellFrame>(call.sp())->savedRa = call.reg64(ra);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS1 = call.reg64(s1);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (wide(gRtReturn) == 0)
         goto return0;
-    gRtReturn4 = element<&GameData::gRtReturn>(call.reg(a1) + 0x4);
+    gRtReturn4 = element<&GameData::gRtReturn>(rtReturnBase + 0x4);
     call.leave(v0, gRtReturn4);
     if (call.reg64(a0) != 0)
     {
         const uint32_t gRtReturn3 = gRtReturn4 - 0x1;
-        element<&GameData::gRtReturn>(call.reg(a1) + 0x4) = gRtReturn3;
-        const uint32_t gRtReturn2 = element<&GameData::gRtReturn>(call.reg(a1) + 0x4);
+        element<&GameData::gRtReturn>(rtReturnBase + 0x4) = gRtReturn3;
+        const uint32_t gRtReturn2 = element<&GameData::gRtReturn>(rtReturnBase + 0x4);
         call.leave(v0, gRtReturn2);
     }
 checkDelay:

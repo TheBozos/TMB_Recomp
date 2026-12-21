@@ -8,6 +8,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierAlpList;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/HierLight.h"
 #include "records/HierParticleEmitter.h"
@@ -492,6 +493,7 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
     constexpr uint32_t kNext = 0x1d4448;
+    const RegVar slotCursor{call, a1}; // a1
     if (call.from != kNext)
     {
         {
@@ -500,7 +502,7 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
             const uint32_t firstValue = call.read<uint32_t>(firstSlot);
             call.leave(v0, 0x4c0000);
             call.leave(a0, firstValue);
-            call.leave(a1, firstSlot);
+            slotCursor = firstSlot;
             call.leave(a2, 0xffffffffu);
             call.leave(a3, 0x3ffff);
             call.leave(t0, slotsEnd);
@@ -522,15 +524,15 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
             }
         }
         {
-            call.write<uint32_t>(call.reg(a1), call.reg(a2));
-            const uint32_t nextSlot = call.reg(a1) + 4;
+            call.write<uint32_t>(slotCursor, call.reg(a2));
+            const uint32_t nextSlot = slotCursor + 4;
             moreSlots = static_cast<int32_t>(nextSlot) < static_cast<int32_t>(call.reg(t0));
             call.leave(v0, moreSlots);
-            call.leave(a1, nextSlot);
+            slotCursor = nextSlot;
         }
         if (wide(moreSlots) == 0)
             return;
-        call.leave(a0, call.read<uint32_t>(call.reg(a1)));
+        call.leave(a0, call.read<uint32_t>(slotCursor));
         if (call.checkpoint(32, kNext))
             return;
     }
@@ -1712,19 +1714,20 @@ TMB_ROUTINE(0x1d47f8, "vu0HierRotateAsm__FPA3_A3_fi", leaf, none)
     {
         v0 = 2, a0 = 4, a1 = 5, m = 6
     };
+    const RegVar rotMatrix{call, m}; // m
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.move(m, a0);
     call.leave(v0, 0xc); // 12 quadwords a matrix-stack entry
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xcu));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4804))
-        tmb::decomp::lifted::ld128(call, (call.reg(m) + 0x30), &vf[5]);
+        tmb::decomp::lifted::ld128(call, (rotMatrix + 0x30), &vf[5]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4808))
-        tmb::decomp::lifted::ld128(call, call.reg(m), &vf[1]);
+        tmb::decomp::lifted::ld128(call, rotMatrix, &vf[1]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d480c))
-        tmb::decomp::lifted::ld128(call, (call.reg(m) + 0x10), &vf[2]);
+        tmb::decomp::lifted::ld128(call, (rotMatrix + 0x10), &vf[2]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4810))
-        tmb::decomp::lifted::ld128(call, (call.reg(m) + 0x20), &vf[3]);
+        tmb::decomp::lifted::ld128(call, (rotMatrix + 0x20), &vf[3]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4814))
         ctx->vi[10] = call.reg(v0) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d481c))
@@ -1784,16 +1787,17 @@ TMB_ROUTINE(0x1d4840, "vu0MulEoForTerObj__FPA3_f", leaf, none)
     {
         a0 = 4
     };
+    const RegVar objectMatrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4840))
-        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[1]);
+        tmb::decomp::lifted::ld128(call, objectMatrix, &vf[1]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4844))
-        tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[2]);
+        tmb::decomp::lifted::ld128(call, (objectMatrix + 0x10), &vf[2]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4848))
-        tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[3]);
+        tmb::decomp::lifted::ld128(call, (objectMatrix + 0x20), &vf[3]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4850))
-        tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x30), &vf[6]);
+        tmb::decomp::lifted::ld128(call, (objectMatrix + 0x30), &vf[6]);
     return;
 }
 
@@ -1862,6 +1866,8 @@ TMB_ROUTINE(0x1d48b0, "hierPop__FP14_hierstackinfoPP9_hierhead", leaf, none)
     {
         kNextChild = 0x1d491c, kEmpty = 0x1d4928, kSetDepth = 0x1d4930, kReturnDepth = 0x1d4934
     };
+    const RegVar topEntry{call, entry}; // entry
+    const RegVar stackInfo{call, info}; // info
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
@@ -1881,50 +1887,50 @@ TMB_ROUTINE(0x1d48b0, "hierPop__FP14_hierstackinfoPP9_hierhead", leaf, none)
         return;
     }
     call.move(info, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x30));
-    call.leave(v1, call.read<uint32_t>(call.reg(info) + 0x34));
-    call.leave(entry, call.reg(v0) - 0x30); // the top entry
+    call.leave(v0, call.read<uint32_t>(stackInfo + 0x30));
+    call.leave(v1, call.read<uint32_t>(stackInfo + 0x34));
+    topEntry = call.reg(v0) - 0x30; // the top entry
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
     {
-        call.leave(children, call.read<uint32_t>(call.reg(entry) + 0xc));
+        call.leave(children, call.read<uint32_t>(topEntry + 0xc));
         call.leave(v0, call.read<uint32_t>(call.reg(children)));
         // type: a1 HierHeadRef
         as<HierHeadRef>(call.reg(a1))->head = call.reg(v0);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d48d0))
-            tmb::decomp::lifted::ld128(call, call.reg(entry), &vf[4]);
-        call.leave(v0, call.read<uint16_t>((call.reg(entry) + 0x10)));
-        call.leave(v1, call.read<uint32_t>(call.reg(entry) + 0x14));
-        call.write<uint16_t>(call.reg(info) + 0x10, call.reg(v0));
-        call.leave(a1, call.read<uint32_t>(call.reg(entry) + 0x18));
+            tmb::decomp::lifted::ld128(call, topEntry, &vf[4]);
+        call.leave(v0, call.read<uint16_t>((topEntry + 0x10)));
+        call.leave(v1, call.read<uint32_t>(topEntry + 0x14));
+        call.write<uint16_t>(stackInfo + 0x10, call.reg(v0));
+        call.leave(a1, call.read<uint32_t>(topEntry + 0x18));
         call.leave(v1, call.reg(v1) - 0x1);
-        call.leave(v0, call.read<uint16_t>((call.reg(entry) + 0x12)));
-        f[0] = call.read<uint32_t>(call.reg(entry) + 0x1c);
-        call.leave(a0, call.read<uint32_t>(call.reg(entry) + 0x20));
-        call.write<uint16_t>(call.reg(info) + 0x12, call.reg(v0));
-        call.write<uint32_t>(call.reg(info) + 0x18, call.reg(a1));
-        call.write<uint32_t>(call.reg(info) + 0x1c, f[0]);
-        call.write<uint32_t>(call.reg(info) + 0x20, call.reg(a0));
-        call.write<uint32_t>(call.reg(entry) + 0x14, call.reg(v1));
+        call.leave(v0, call.read<uint16_t>((topEntry + 0x12)));
+        f[0] = call.read<uint32_t>(topEntry + 0x1c);
+        call.leave(a0, call.read<uint32_t>(topEntry + 0x20));
+        call.write<uint16_t>(stackInfo + 0x12, call.reg(v0));
+        call.write<uint32_t>(stackInfo + 0x18, call.reg(a1));
+        call.write<uint32_t>(stackInfo + 0x1c, f[0]);
+        call.write<uint32_t>(stackInfo + 0x20, call.reg(a0));
+        call.write<uint32_t>(topEntry + 0x14, call.reg(v1));
         if (call.reg64(v1) == 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x34));
-            call.write<uint32_t>(call.reg(info) + 0x30, call.reg(entry));
+            call.leave(v0, call.read<uint32_t>(stackInfo + 0x34));
+            call.write<uint32_t>(stackInfo + 0x30, topEntry);
             call.leave(v0, call.reg(v0) - 0x1);
             goto setDepth;
         }
     nextChild:
         call.leave(v0, call.reg(children) + 4);
-        call.write<uint32_t>(call.reg(entry) + 0xc, call.reg(v0));
-        call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x34));
+        call.write<uint32_t>(topEntry + 0xc, call.reg(v0));
+        call.leave(v0, call.read<uint32_t>(stackInfo + 0x34));
         return;
     }
 empty:
     call.leave(v0, call.reg(v1) - 0x1);
-    call.write<uint32_t>(call.reg(info) + 0x30, call.reg(entry));
+    call.write<uint32_t>(stackInfo + 0x30, topEntry);
 setDepth:
-    call.write<uint32_t>(call.reg(info) + 0x34, call.reg(v0));
+    call.write<uint32_t>(stackInfo + 0x34, call.reg(v0));
 returnDepth:
-    call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x34));
+    call.leave(v0, call.read<uint32_t>(stackInfo + 0x34));
     return;
 }
 TMB_RESUMES(0x1d48b0, 0x1d491cu, 0x1d4928u, 0x1d4930u, 0x1d4934u);
@@ -2069,6 +2075,8 @@ TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
     {
         kMathfMulVec = 0x1da1e8, kBspVecTest = 0x201310, kBspPointTest = 0x2015c8, kHierGetMatStackAsm = 0x201eec, kAfterGetMat = 0x1d4b48, kAfterMulVec = 0x1d4b94, kAfterBspVecTest = 0x1d4be0, kAfterBspPointTest = 0x1d4c18, kNextTest = 0x1d4b38, kPointTest = 0x1d4c08, kTestDone = 0x1d4c20, kPick = 0x1d4c3c, kFailed = 0x1d4c4c, kSetNext = 0x1d4c50, kEnd = 0x1d4c58
     };
+    const RegVar testIndex{call, index}; // index
+    const RegVar ctrlNode{call, node}; // node
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
@@ -2106,7 +2114,7 @@ TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
     call.move(next, a1);
     call.move(entry, a2);
     call.leave(passed, 1);
-    call.leave(index, 0);
+    testIndex = 0;
     call.move(node, a0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4af4))
         tmb::decomp::lifted::st128(call, call.sp(), &vf[4]);
@@ -2117,7 +2125,7 @@ TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
     f[0] = pointX2;
     pointY = eoY ^ 0x80000000;
     f[1] = pointY;
-    call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xc)));
+    call.leave(v0, call.read<uint8_t>((ctrlNode + 0xc)));
     pointZ = eoZ ^ 0x80000000;
     f[2] = pointZ;
     as<HierCtrlNodeFrame>(call.sp())->pointX = pointX2;
@@ -2126,13 +2134,13 @@ TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
     as<HierCtrlNodeFrame>(call.sp())->pointZ = pointZ;
     if (call.reg64(v0) == 0)
         goto pick;
-    call.leave(trees, call.reg(node) + 0x10);
+    call.leave(trees, ctrlNode + 0x10);
     call.leave(point, call.sp() + offsetof(HierCtrlNodeFrame, pointX));
-    call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xe)));
+    call.leave(v0, call.read<uint8_t>((ctrlNode + 0xe)));
 nextTest:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(index) << 2);
+        call.leave(v0, testIndex << 2);
         if (c)
             goto pointTest;
     }
@@ -2166,7 +2174,7 @@ afterGetMat:
     if (call.callGuest(8, kMathfMulVec, kAfterMulVec)) return;
 afterMulVec:
     turnedX2 = as<HierCtrlNodeFrame>(call.sp())->turnedX;
-    call.leave(v0, call.reg(index) << 2);
+    call.leave(v0, testIndex << 2);
     pointX3 = as<HierCtrlNodeFrame>(call.sp())->pointX;
     call.leave(v0, call.reg(trees) + call.reg(v0));
     pointY2 = as<HierCtrlNodeFrame>(call.sp())->pointY;
@@ -2213,28 +2221,28 @@ afterBspPointTest:
     if (call.reg64(v0) != 0)
         call.leave64(passed, 0);
 testDone:
-    call.leave(v0, call.reg(index) + 1);
+    call.leave(v0, testIndex + 1);
     call.leave64(index, call.reg64(v0) & 0xffull);
     if (call.reg64(passed) == 0)
         goto failed;
-    call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xc)));
+    call.leave(v0, call.read<uint8_t>((ctrlNode + 0xc)));
     call.leave(v0, call.reg64(index) < call.reg64(v0));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xe)));
+        call.leave(v0, call.read<uint8_t>((ctrlNode + 0xe)));
         if (call.checkpoint(32, kNextTest)) return;
         goto nextTest;
     }
 pick:
     if (call.reg64(passed) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
+        call.leave(a0, call.read<uint32_t>(ctrlNode + 8));
         goto setNext;
     }
-    call.leave(a0, as<hierctrl>(call.reg(node))->passNext);
+    call.leave(a0, as<hierctrl>(ctrlNode)->passNext);
     goto setNext;
 failed:
-    call.leave(a0, as<hierctrl>(call.reg(node))->failNext);
+    call.leave(a0, as<hierctrl>(ctrlNode)->failNext);
 setNext:
     if (call.reg64(a0) != 0)
     {
@@ -2304,6 +2312,7 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
     {
         kFogUpdate = 0x1c3850, kFogGetFarClipRange = 0x1c3cc8, kFogAdjust = 0x1c3da8, kHierCsGetList = 0x1d4f20, kHierTraverseAsm = 0x1d51e0, kParticleGetLensFlareInfo = 0x1dfc10, kParticleSetLensFlareNumEntries = 0x1dfc58, kPktInitVu1Dma = 0x1e9ad8, kPktInitReverseAlphaOT = 0x1ea710, kPktAttachAlphaOT = 0x1ea760, kPktCacheForAsm = 0x1ea778, kPlightIsActive = 0x1eb170, kPlightGetParaLight = 0x1eb318, kPlightClosestPts = 0x1ebf88, kTexmGetTextureAddrs = 0x1f90b0, kTexmCacheForAsm = 0x1fa7f0, kTexmRestoreCache = 0x1fa820, kViewGetNumViews = 0x1fdb80, kViewIsRearView = 0x1fdb90, kCtxGetDefaultGSCtx = 0x201d60, kHierCsUpdateAsm = 0x201e98, kHierCacheForAsm = 0x2020e4, kAfterViewIsRearView1 = 0x1d2a18, kAfterFogRear = 0x1d2a2c, kAfterViewGetNumViews1 = 0x1d2a3c, kFogReady = 0x1d2a54, kAfterFogUpdate = 0x1d2a5c, kAfterParticleGetLensFlareInfo = 0x1d2a6c, kAfterPlightIsActive1 = 0x1d2a74, kAfterPlightClosestPts = 0x1d2a84, kAfterOpaqueDma = 0x1d2a9c, kAfterAlphaDma = 0x1d2ab4, kAfterPktInitReverseAlphaOT = 0x1d2ad0, kAfterPktCacheForAsm = 0x1d2ad8, kAfterTexmCacheForAsm = 0x1d2ae0, kAfterPlightGetParaLight = 0x1d2b08, kAfterFogGetFarClipRange = 0x1d2b10, kAfterHierCacheForAsm = 0x1d2b24, kAfterCtxGetDefaultGSCtx = 0x1d2b2c, kAfterPlightIsActive2 = 0x1d2b3c, kAfterTree1Update = 0x1d2b90, kAfterTree1 = 0x1d2ba0, kAfterTree2Update = 0x1d2bcc, kAfterTree2 = 0x1d2bdc, kAfterTree3Update = 0x1d2c08, kAfterTree3 = 0x1d2c18, kCsObjects = 0x1d2c3c, kAfterHierCsGetList = 0x1d2c44, kAfterObjectUpdate = 0x1d2c84, kAfterObject = 0x1d2ccc, kAfterOverrideTexture = 0x1d2d84, kAfterObjectTexture = 0x1d2db8, kFogBack = 0x1d2e18, kAfterViewIsRearView2 = 0x1d2e20, kAfterFogBackRear = 0x1d2e38, kAfterViewGetNumViews2 = 0x1d2e48, kAfterFogBackViews = 0x1d2e64, kAfterParticleSetLensFlareNumEntries = 0x1d2e70, kAfterTexmRestoreCache = 0x1d2e78, kNextCsObject = 0x1d2c68, kNextTexture = 0x1d2d48, kNextAlphaEntry = 0x1d2d20, kNotRearView = 0x1d2a34, kPackets = 0x1d2a88, kTree2 = 0x1d2ba8, kTree3 = 0x1d2be4, kRoot = 0x1d2c20, kObjectLod = 0x1d2ca4, kTraverseObject = 0x1d2cac, kObjectLinked = 0x1d2cd0, kAlphaList = 0x1d2cd8, kAlphaCount = 0x1d2d00, kAlphaEntries = 0x1d2d08, kObjectTexture = 0x1d2d8c, kTextureDone = 0x1d2dbc, kEmptyEntry = 0x1d2df0, kEntryDone = 0x1d2df8, kAttachAlpha = 0x1d2e04, kFogBackViews = 0x1d2e40, kLensFlares = 0x1d2e68
     };
+    const RegVar viewIndex{call, view}; // view
     uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2435,7 +2444,7 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
         call.leave(v0, sym::cameraVehiclePos.address);
     }
     call.move(view, a0);
-    call.leave(v1, call.reg(view) << 4);
+    call.leave(v1, viewIndex << 4);
     {
         const uint32_t gCameraVehicle = call.reg(v1) + call.reg(v0);
         as<Hier2pFrame>(call.sp())->savedF20 = f[20];
@@ -2512,7 +2521,7 @@ afterPktCacheForAsm:
 afterTexmCacheForAsm:
     call.leave(a0, 0xf0);
     call.leave(v1, 0x4a0000);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(view), 0xf0u));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, viewIndex, 0xf0u));
     {
         const uint32_t worldCtxBase = sym::worldCtx.address; // worldCtx
         // type: hierScratchpad15 HierScratchpad
@@ -2697,7 +2706,7 @@ afterHierCsGetList:
         goto alphaList;
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = 0x3f800000u;
-    call.leave(v0, call.reg(v0) << (call.reg(view) & 31u));
+    call.leave(v0, call.reg(v0) << (viewIndex & 31u));
     call.leave64(s2, ~(0 | call.reg64(v0)));
     call.leave(v0, as<HierCsPool>(hierCsPool)->drawMe);
 nextCsObject:
@@ -2721,7 +2730,7 @@ nextCsObject:
     }
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterObjectUpdate, {argIn64(a0, call.reg64(s0))})) return;
 afterObjectUpdate:
-    call.leave(v0, hierCsPool + call.reg(view));
+    call.leave(v0, hierCsPool + viewIndex);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
     if (call.reg64(v1) != call.reg64(view))
     {
@@ -3002,6 +3011,7 @@ TMB_ROUTINE(0x1d4d28, "hierSetVu1Regs__Fv", calls, none)
     {
         kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kFlushed = 0x1d4d70, kSynced = 0x1d4d80, kVif1Sent = 0x1d4de0
     };
+    const RegVar scratchpadBase{call, spr}; // spr
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -3027,7 +3037,7 @@ TMB_ROUTINE(0x1d4d28, "hierSetVu1Regs__Fv", calls, none)
     call.leave(chcr, 0x101);
     call.leave(qwc, 2);
     call.leave(dStat, 0x10000000);
-    call.leave(spr, 0x70000000);
+    scratchpadBase = 0x70000000;
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
     call.leave64(dStat, call.reg64(dStat) | 0xe010ull);
@@ -3039,19 +3049,19 @@ synced:
         call.leave(a0, 0x10000000);
         call.leave(a1, 0x1000);
     }
-    call.write<uint32_t>(call.reg(spr) + 0x10, 0x1000u);
+    call.write<uint32_t>(scratchpadBase + 0x10, 0x1000u);
     call.leave64(a0, 0x10000000ull | 0x9020ull);
-    call.write<uint32_t>(call.reg(spr) + 0x18, static_cast<uint32_t>(vifMask));
+    call.write<uint32_t>(scratchpadBase + 0x18, static_cast<uint32_t>(vifMask));
     call.leave(v1, 0x10000000);
-    call.write<uint32_t>(call.reg(spr), call.reg(s6));
+    call.write<uint32_t>(scratchpadBase, call.reg(s6));
     call.leave64(v1, 0x10000000ull | 0x9010ull);
-    call.write<uint32_t>(call.reg(spr) + 0xc, 0x1000u);
+    call.write<uint32_t>(scratchpadBase + 0xc, 0x1000u);
     call.leave(v0, 0x10000000);
-    call.write<uint32_t>(call.reg(spr) + 0x14, call.reg(s5));
+    call.write<uint32_t>(scratchpadBase + 0x14, call.reg(s5));
     call.leave64(v0, 0x10000000ull | 0x9000ull);
-    call.write<uint32_t>(call.reg(spr) + 4, 0);
-    call.write<uint32_t>(call.reg(spr) + 8, 0);
-    call.write<uint32_t>(call.reg(spr) + 0x1c, 0);
+    call.write<uint32_t>(scratchpadBase + 4, 0);
+    call.write<uint32_t>(scratchpadBase + 8, 0);
+    call.write<uint32_t>(scratchpadBase + 0x1c, 0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4dc4))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(qwc)); // D1_QWC
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4dc8))
@@ -3064,8 +3074,8 @@ synced:
     if (call.callGuest(8, kSceGsSyncPath, kVif1Sent, {argIn(a1, 0)})) return;
 vif1Sent:
     call.leave(a0, 0x10000000);
-    call.write<uint32_t>(call.reg(spr) + 0x14, call.reg(s5));
-    call.write<uint32_t>(call.reg(spr), call.reg(s6));
+    call.write<uint32_t>(scratchpadBase + 0x14, call.reg(s5));
+    call.write<uint32_t>(scratchpadBase, call.reg(s6));
     call.leave64(a0, 0x10000000ull | 0x8020ull);
     call.leave(v1, 0x10000000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4df4))
@@ -3111,6 +3121,7 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     {
         kVu0GetEoAsm = 0x1d5090, kVu0LoadEoAsm = 0x1d50a8, kMathfMulMatrix3x3 = 0x1da428, kMathfNormalizeColumns = 0x1da840, kMathfUnitMatrix = 0x1db098, kHierGetMatStackAsm = 0x201eec, kHierGetFovMatAsm = 0x201f28, kHierGetFov1MatAsm = 0x201f64, kHierGetLightDirMatAsm = 0x201fa0, kHierPutMatStackAsm = 0x201fdc, kHierPutFovMatAsm = 0x202018, kHierPutFov1MatAsm = 0x202054, kHierPutLightDirMatAsm = 0x202090, kUnit = 0x1d4604, kHaveEo = 0x1d462c, kEoScaled = 0x1d4688, kHaveModel = 0x1d4694, kModelScaled = 0x1d46a4, kModelStored = 0x1d46b0, kFovCopyGot = 0x1d46c4, kFovCopied = 0x1d46d0, kFov1CopyGot = 0x1d46d8, kFov1Copied = 0x1d46e4, kLightCopyGot = 0x1d46ec, kLightCopied = 0x1d46f8, kHaveFov = 0x1d4708, kFovScaled = 0x1d4718, kFovNormalised = 0x1d4720, kFovStored = 0x1d472c, kHaveFov1 = 0x1d4734, kFov1Scaled = 0x1d4744, kFov1Normalised = 0x1d474c, kFov1Stored = 0x1d4758, kHaveLight = 0x1d4784, kLightScaled = 0x1d4794, kLightNormalised = 0x1d479c, kDone = 0x1d47a8, kScaleViews = 0x1d4700, kEpilogue = 0x1d47ac
     };
+    const RegVar scaleNode{call, node}; // node
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &one = f[20]; // f20
@@ -3176,7 +3187,7 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
     call.open64(0xf0, {{depth, 0xb0}, {node, 0xa0}, {ra, 0xd0}, {nextDepth, 0xc0}, {s0, 0x90}});
     call.move(node, a0);
     as<HierScaleNodeFrame>(call.sp())->savedF20 = f[20];
-    call.leave(v0, call.read<uint16_t>((call.reg(node) + 8)));
+    call.leave(v0, call.read<uint16_t>((scaleNode + 8)));
     call.move(depth, a1);
     if (call.reg64(v0) != 0)
     {
@@ -3188,30 +3199,30 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
         }
     unit:
         call.leave(nextDepth, call.reg(depth) + 1);
-        scaleX = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
+        scaleX = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleX);
         f[2] = scaleX;
         call.leave(s0, call.sp() + offsetof(HierScaleNodeFrame, eyeOffsetX));
-        scaleY = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
+        scaleY = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleY);
         f[1] = scaleY;
         call.move(a0, s0);
-        scaleZ = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
+        scaleZ = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleZ);
         f[0] = scaleZ;
         as<HierScaleNodeFrame>(call.sp())->scaleX = scaleX;
         as<HierScaleNodeFrame>(call.sp())->scaleY = scaleY;
         as<HierScaleNodeFrame>(call.sp())->scaleZ = scaleZ;
         if (call.callGuest(8, kVu0GetEoAsm, kHaveEo)) return;
     haveEo:
-        f[8] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
+        f[8] = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleX);
         call.move(a0, s0);
         {
-            const uint32_t f6Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
-            const uint32_t f7Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
+            const uint32_t f6Value = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleY);
+            const uint32_t f7Value = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleZ);
             const uint32_t quotient = bozo::fdiv(ctx, one, f[8]);
             const uint32_t quotient2 = bozo::fdiv(ctx, one, f6Value);
-            const uint32_t f3Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetX);
+            const uint32_t f3Value = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->offsetX);
             const uint32_t quotient3 = bozo::fdiv(ctx, one, f7Value);
-            const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetY);
-            const uint32_t f5Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->offsetZ);
+            const uint32_t f4Value = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->offsetY);
+            const uint32_t f5Value = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->offsetZ);
             const uint32_t eyeOffsetX2 = as<HierScaleNodeFrame>(call.sp())->eyeOffsetX;
             const uint32_t eyeOffsetY = as<HierScaleNodeFrame>(call.sp())->eyeOffsetY;
             const uint32_t eyeOffsetZ = as<HierScaleNodeFrame>(call.sp())->eyeOffsetZ;
@@ -3246,7 +3257,7 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
         call.move(a1, nextDepth);
         if (call.callGuest(8, kHierPutMatStackAsm, kModelStored)) return;
     modelStored:
-        keepViews = as<hierscale>(call.reg(node))->keepViews;
+        keepViews = as<hierscale>(scaleNode)->keepViews;
         call.leave(v0, keepViews);
         if (wide(keepViews) != 0)
         {
@@ -3297,11 +3308,11 @@ TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
         call.move(a1, nextDepth);
         if (call.callGuest(8, kHierPutFov1MatAsm, kFov1Stored)) return;
     fov1Stored:
-        f[0] = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleZ);
+        f[0] = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleZ);
         call.move(a0, depth);
         {
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleX);
-            const uint32_t f2Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(node))->scaleY);
+            const uint32_t f1Value = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleX);
+            const uint32_t f2Value = std::bit_cast<uint32_t>(as<hierscale>(scaleNode)->scaleY);
             const uint32_t quotient4 = bozo::fdiv(ctx, one, f[0]);
             const uint32_t quotient5 = bozo::fdiv(ctx, one, f1Value);
             const uint32_t quotient6 = bozo::fdiv(ctx, one, f2Value);
@@ -3917,6 +3928,10 @@ TMB_ROUTINE(0x1d3978, "hierObjectNode__FP11_hierobjectP14_hierstackinfoP10_hiers
     {
         kHierCheckVifComplete = 0x1d47c8, kVu0FovTestResAsm = 0x1d4820, kVu0GetNearRangeAsm = 0x1d5078, kVu0GetEoAsm = 0x1d5090, kPktAddVu1Obj = 0x1e9bc0, kPktAddPlaceHolderTex = 0x1ea608, kPktFlushVu1Objs = 0x1ea628, kPktLinkAlphaObj = 0x1ea658, kPlightIsActive = 0x1eb170, kPlightInObject = 0x1eb328, kTexmGetTextureAddrs = 0x1f90b0, kTexmGetMipLevels = 0x1f9a10, kSkeletonTraverse = 0x2017b8, kHierFovTest2Asm = 0x201ed0, kHierGetMatStackAsm = 0x201eec, kHierMulEoForObjAsm = 0x2020cc, kFlushCache = 0x223820, kSkeletonDone = 0x1d39c8, kFovTested = 0x1d39dc, kHaveVisibility = 0x1d3a7c, kHaveNearRange = 0x1d3a88, kEoMultiplied = 0x1d3ab8, kTextureAdded = 0x1d3afc, kPlaceholderAdded = 0x1d3b30, kHaveMips = 0x1d3b40, kMipPlaceholderAdded = 0x1d3b58, kLightsKnown = 0x1d3b84, kHaveEo = 0x1d3b94, kHaveMatrix = 0x1d3b9c, kLightsDone = 0x1d3bbc, kAlphaAdded = 0x1d3bf0, kAlphaLinked = 0x1d3c1c, kOpaqueAdded = 0x1d3c70, kVifChecked = 0x1d3ca0, kFlushed = 0x1d3cb8, kHaveChain = 0x1d3cd0, kTextureLoop = 0x1d3ad8, kMipLoop = 0x1d3b50, kPlaceholderLoop = 0x1d3b28, kAlpha = 0x1d3a24, kOpaqueNoAlpha = 0x1d3a58, kOpaque = 0x1d3a5c, kVisibility = 0x1d3a60, kNearRange = 0x1d3a80, kVisible = 0x1d3aac, kAlphaTextures = 0x1d3b14, kNoMips = 0x1d3b6c, kNextTexture = 0x1d3b70, kLights = 0x1d3b7c, kOpaqueCtx = 0x1d3bcc, kAddObject = 0x1d3bdc, kAddOpaque = 0x1d3c44, kFlushCheck = 0x1d3c84, kSetLastDepth = 0x1d3d0c, kCount = 0x1d3d10, kEpilogue = 0x1d3d28
     };
+    const RegVar stackInfo{call, info}; // info
+    const RegVar hierObject{call, obj}; // obj
+    const RegVar textureIndex{call, s2}; // s2
+    const RegVar hierStack{call, stack}; // stack
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -4010,18 +4025,18 @@ TMB_ROUTINE(0x1d3978, "hierObjectNode__FP11_hierobjectP14_hierstackinfoP10_hiers
     call.move(info, a1);
     call.move(stack, a2);
     call.move(obj, a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(obj) + 0x64));
+    call.leave(a0, call.read<uint32_t>(hierObject + 0x64));
     call.move(s1, t0);
     if (call.reg64(a0) != 0)
     {
-        if (call.callGuest(8, kSkeletonTraverse, kSkeletonDone, {argIn(a1, call.read<uint32_t>(call.reg(obj) + 0x68)), argIn(a2, call.read<uint32_t>(call.reg(stack) + 0x20))})) return;
+        if (call.callGuest(8, kSkeletonTraverse, kSkeletonDone, {argIn(a1, call.read<uint32_t>(hierObject + 0x68)), argIn(a2, call.read<uint32_t>(hierStack + 0x20))})) return;
     }
 skeletonDone:
-    call.leave(v0, call.reg(obj) + 0x10);
+    call.leave(v0, hierObject + 0x10);
     as<HierObjectNodeFrame>(call.sp())->bounds = call.reg(v0);
-    if (call.callGuest(8, kHierFovTest2Asm, kFovTested, {argIn64(a0, call.reg64(v0)), argIn(a1, call.read<uint16_t>((call.reg(stack) + 0x10)))})) return;
+    if (call.callGuest(8, kHierFovTest2Asm, kFovTested, {argIn64(a0, call.reg64(v0)), argIn(a1, call.read<uint16_t>((hierStack + 0x10)))})) return;
 fovTested:
-    call.leave64(v1, call.read<uint64_t>(call.reg(obj) + 8));
+    call.leave64(v1, call.read<uint64_t>(hierObject + 8));
     {
         const uint64_t forceAlphaBit = 0x8000ull << 32;
         forcesAlpha = call.reg64(v1) & forceAlphaBit;
@@ -4037,7 +4052,7 @@ fovTested:
         call.leave(packet, 0x70000000);
         if (fadesAlpha == 0)
             goto opaqueNoAlpha;
-        f[1] = call.read<uint32_t>(call.reg(stack) + 0x1c);
+        f[1] = call.read<uint32_t>(hierStack + 0x1c);
         f[0] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[1]));
         call.leave(alphaPacket, 0);
@@ -4059,7 +4074,7 @@ alpha:
     call.leave64(packet, call.reg64(packet) | 0x290ull);
     // type: v0 HierAlpList
     as<HierAlpList>(call.reg(v0))->packetSlots = call.reg(alphaPacket);
-    call.leave64(v1, call.read<uint64_t>(call.reg(obj) + 8));
+    call.leave64(v1, call.read<uint64_t>(hierObject + 8));
     goto visibility;
 opaqueNoAlpha:
     call.leave(alphaPacket, 0);
@@ -4085,7 +4100,7 @@ haveNearRange:
     call.leave64(ra, as<HierObjectNodeFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == 0)
         goto epilogue;
-    call.leave(a0, call.read<uint32_t>(call.reg(info) + 0x38));
+    call.leave(a0, call.read<uint32_t>(stackInfo + 0x38));
     call.leave(v0, 1);
     if (call.reg64(a0) != 0)
     {
@@ -4098,22 +4113,22 @@ haveNearRange:
         call.leave64(v1, viewBits2);
     }
 visible:
-    call.write<uint32_t>(call.reg(info) + 0x3c, call.reg(s0));
-    if (call.callGuest(8, kHierMulEoForObjAsm, kEoMultiplied, {argIn(a0, call.read<uint16_t>((call.reg(stack) + 0x10)))})) return;
+    call.write<uint32_t>(stackInfo + 0x3c, call.reg(s0));
+    if (call.callGuest(8, kHierMulEoForObjAsm, kEoMultiplied, {argIn(a0, call.read<uint16_t>((hierStack + 0x10)))})) return;
 eoMultiplied:
-    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+    call.leave(v0, call.read<uint16_t>((hierObject + 0x5a)));
     if (call.reg64(alphaPacket) != 0)
         goto alphaTextures;
     call.leave(v0, static_cast<int64_t>(call.reg64(alphaPacket)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(s2, 0);
+    textureIndex = 0;
     if (call.reg64(v0) == 0)
         goto lights;
-    call.leave(s3, call.reg(obj) + 0x50);
+    call.leave(s3, hierObject + 0x50);
     call.leave(a1, 0x30);
 textureLoop:
     // type: s3 hierobject 0x50
-    call.leave(v0, call.reg(s2) << 1);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
+    call.leave(v0, textureIndex << 1);
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, textureIndex, call.reg(a1)));
     {
         const uint32_t textureIdAt = call.reg(s3) + call.reg(v0);
         const uint32_t textureIds = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(textureIdAt));
@@ -4121,21 +4136,21 @@ textureLoop:
         call.leave(a0, textureIds);
     }
     call.move(a2, packet);
-    call.leave(s2, call.reg(s2) + 1);
+    textureIndex = textureIndex + 1;
     call.leave(a1, call.reg(a1) + 0x70);
-    call.leave(a1, call.reg(obj) + call.reg(a1));
+    call.leave(a1, hierObject + call.reg(a1));
     if (call.callGuest(8, kTexmGetTextureAddrs, kTextureAdded)) return;
 textureAdded:
-    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+    call.leave(v0, call.read<uint16_t>((hierObject + 0x5a)));
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(a1, 0x30);
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }
     goto lights;
 alphaTextures:
-    call.leave(s2, 0);
+    textureIndex = 0;
     if (call.reg64(v0) == 0)
         goto lights;
-    call.leave(s3, call.reg(obj) + 0x50);
+    call.leave(s3, hierObject + 0x50);
     call.move(a0, packet);
 placeholderLoop:
     call.leave(s0, 0);
@@ -4143,7 +4158,7 @@ placeholderLoop:
 placeholderAdded:
     // type: s3 hierobject 0x50
     {
-        const uint32_t textureIdOffset = call.reg(s2) << 1;
+        const uint32_t textureIdOffset = textureIndex << 1;
         const uint32_t mipTextureIdAt = call.reg(s3) + textureIdOffset;
         const uint32_t textureIds2 = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(mipTextureIdAt));
         call.leave(v0, mipTextureIdAt);
@@ -4151,7 +4166,7 @@ placeholderAdded:
     }
 haveMips:
     call.move(s1, v0);
-    call.leave(s2, call.reg(s2) + 1);
+    textureIndex = textureIndex + 1;
     if (static_cast<int64_t>(call.reg64(s1)) <= 0)
         goto noMips;
     call.move(a0, packet);
@@ -4162,10 +4177,10 @@ mipPlaceholderAdded:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
     call.move(a0, packet);
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kMipLoop)) { return; } goto mipLoop; }
-    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+    call.leave(v0, call.read<uint16_t>((hierObject + 0x5a)));
     goto nextTexture;
 noMips:
-    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+    call.leave(v0, call.read<uint16_t>((hierObject + 0x5a)));
 nextTexture:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     call.move(a0, packet);
@@ -4179,24 +4194,24 @@ lightsKnown:
     {
         if (call.callGuest(8, kVu0GetEoAsm, kHaveEo, {argIn64(a0, call.reg64(s0))})) return;
     haveEo:
-        if (call.callGuest(8, kHierGetMatStackAsm, kHaveMatrix, {argIn(a0, call.read<uint16_t>((call.reg(stack) + 0x10)))})) return;
+        if (call.callGuest(8, kHierGetMatStackAsm, kHaveMatrix, {argIn(a0, call.read<uint16_t>((hierStack + 0x10)))})) return;
     haveMatrix:
         world = sdata->world;
         call.leave(a3, world);
         call.move(a0, v0);
-        f[12] = call.read<uint32_t>(call.reg(obj) + 0x1c);
-        if (call.callGuest(8, kPlightInObject, kLightsDone, {argIn64(a2, call.reg64(s0)), argIn(a1, as<HierObjectNodeFrame>(call.sp())->bounds), argIn(a3, world + 0x20), argIn(t0, call.read<uint32_t>(call.reg(info) + 0x38))})) return;
+        f[12] = call.read<uint32_t>(hierObject + 0x1c);
+        if (call.callGuest(8, kPlightInObject, kLightsDone, {argIn64(a2, call.reg64(s0)), argIn(a1, as<HierObjectNodeFrame>(call.sp())->bounds), argIn(a3, world + 0x20), argIn(t0, call.read<uint32_t>(stackInfo + 0x38))})) return;
     }
 lightsDone:
     call.leave(v0, sdata->lastGsCtx);
     if (call.reg64(alphaPacket) != 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(stack) + 0x18));
+        call.leave(a1, call.read<uint32_t>(hierStack + 0x18));
     }
     else
     {
     opaqueCtx:
-        call.leave(a1, call.read<uint32_t>(call.reg(stack) + 0x18));
+        call.leave(a1, call.read<uint32_t>(hierStack + 0x18));
         if (call.reg64(v0) == call.reg64(a1))
         {
             call.leave(a1, 0);
@@ -4240,7 +4255,7 @@ addObject:
             call.leave(v1, hierAlpList);
         }
         // type: v1 HierAlpList
-        as<HierAlpList>(hierAlpList)->object = call.reg(obj);
+        as<HierAlpList>(hierAlpList)->object = hierObject;
         as<HierAlpList>(hierAlpList)->textureOverrideId = 0;
     }
     else
@@ -4252,7 +4267,7 @@ addObject:
             call.leave(v0, queuedObjs);
         }
         call.move(a2, obj);
-        call.leave(v1, call.read<uint16_t>((call.reg(stack) + 0x12)));
+        call.leave(v1, call.read<uint16_t>((hierStack + 0x12)));
         {
             const uint32_t queuedObjs3 = queuedObjs + 1;
             // type: hierScratchpad2 HierScratchpad
@@ -4260,7 +4275,7 @@ addObject:
             call.leave(at, 0x70000000u);
             call.leave(v0, queuedObjs3);
         }
-        call.leave(a3, call.read<uint32_t>(call.reg(info) + 0x4c));
+        call.leave(a3, call.read<uint32_t>(stackInfo + 0x4c));
         {
             const uint64_t depthChanged = call.reg64(a3) ^ call.reg64(v1);
             const uint32_t matrices = 0 < depthChanged;
@@ -4295,7 +4310,7 @@ addObject:
     vifChecked:
         if (call.reg64(v0) != 0)
         {
-            call.leave(v0, call.read<uint16_t>((call.reg(stack) + 0x12)));
+            call.leave(v0, call.read<uint16_t>((hierStack + 0x12)));
         }
         else
         {
@@ -4333,10 +4348,10 @@ addObject:
             call.leave(v0, 0x145);
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3d04))
                 tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D1_CHCR
-            call.leave(v0, call.read<uint16_t>((call.reg(stack) + 0x12)));
+            call.leave(v0, call.read<uint16_t>((hierStack + 0x12)));
         }
     setLastDepth:
-        call.write<uint32_t>(call.reg(info) + 0x4c, call.reg(v0));
+        call.write<uint32_t>(stackInfo + 0x4c, call.reg(v0));
     }
 count:
     {
@@ -4497,6 +4512,7 @@ TMB_ROUTINE(0x1d2ea0, "hier__Fi", calls, none)
     {
         kD0Chcr = 0x10008000, kD0Qwc = 0x10008020, kD0Tadr = 0x10008030, kD1Chcr = 0x10009000, kD1Qwc = 0x10009020, kD1Tadr = 0x10009030, kDStat = 0x1000e010, kFogUpdate = 0x1c3850, kFogGetFarClipRange = 0x1c3cc8, kFogAdjust = 0x1c3da8, kHierCheckVifComplete = 0x1d47c8, kHierCsGetList = 0x1d4f20, kHierFlushObjQ = 0x1d50b0, kHierTraverseAsm = 0x1d51e0, kParticleGetLensFlareInfo = 0x1dfc10, kParticleSetLensFlareNumEntries = 0x1dfc58, kPktInitVu1Dma = 0x1e9ad8, kPktInitReverseAlphaOT = 0x1ea710, kPktAttachAlphaOT = 0x1ea760, kPktCacheForAsm = 0x1ea778, kPlightIsActive = 0x1eb170, kPlightGetParaLight = 0x1eb318, kPlightClosestPts = 0x1ebf88, kTexmGetTextureAddrs = 0x1f90b0, kTexmCacheForAsm = 0x1fa7f0, kTexmRestoreCache = 0x1fa820, kViewGetNumViews = 0x1fdb80, kViewIsRearView = 0x1fdb90, kCtxGetDefaultGSCtx = 0x201d60, kHierCsUpdateAsm = 0x201e98, kHierCacheForAsm = 0x2020e4, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kDisableDmac = 0x2240f8, kEnableDmac = 0x224160, kDmacOff = 0x1d2ed0, kRearViewChecked = 0x1d2f1c, kRearFog = 0x1d2f30, kGotViews = 0x1d2f40, kFogSet = 0x1d2f58, kFogUpdated = 0x1d2f60, kGotFlares = 0x1d2f70, kLightChecked = 0x1d2f78, kLightPoints = 0x1d2f88, kFlushed = 0x1d2f94, kSynced = 0x1d2fa4, kVif1Started = 0x1d2ff4, kObjPacket = 0x1d3048, kAlphaPacket = 0x1d3060, kAlphaOT = 0x1d307c, kPktCached = 0x1d3084, kTexmCached = 0x1d308c, kGotParaLight = 0x1d30a8, kGotFarClip = 0x1d30b0, kHierCached = 0x1d30c4, kGotGsCtx = 0x1d30cc, kLightFlag = 0x1d30dc, kTree1Updated = 0x1d3124, kTree1Drawn = 0x1d3134, kTree2Updated = 0x1d3160, kTree2Drawn = 0x1d3170, kTree3Updated = 0x1d319c, kTree3Drawn = 0x1d31ac, kRootDrawn = 0x1d31d0, kGotList = 0x1d31d8, kNodeUpdated = 0x1d3214, kNodeDrawn = 0x1d325c, kGotTexture = 0x1d330c, kGotTextureById = 0x1d3340, kKick = 0x1d33a4, kKickFlushed = 0x1d33f8, kVifChecked = 0x1d3400, kQueueFlushed = 0x1d3410, kFogBack = 0x1d3420, kRearViewChecked2 = 0x1d3428, kRearFogBack = 0x1d3440, kGotViews2 = 0x1d3450, kFogBackSet = 0x1d346c, kFlaresSet = 0x1d3478, kRestored = 0x1d3480, kNode = 0x1d31f8, kTexture = 0x1d32d0, kBin = 0x1d32a8, kNotRearView = 0x1d2f38, kFlush = 0x1d2f8c, kTree2 = 0x1d313c, kTree3 = 0x1d3178, kRoot = 0x1d31b4, kNodeOtherView = 0x1d3234, kNodeDraw = 0x1d323c, kNextNode = 0x1d3260, kCounts = 0x1d3268, kAlpha = 0x1d328c, kTextureById = 0x1d3314, kNextTexture = 0x1d3344, kEmptyBin = 0x1d3370, kNextBin = 0x1d3378, kNoBins = 0x1d3390, kAttachOT = 0x1d3394, kEnable = 0x1d3418, kNotRearView2 = 0x1d3448, kFlareCount = 0x1d3470
     };
+    const RegVar viewIndex{call, s4}; // s4
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4647,7 +4663,7 @@ TMB_ROUTINE(0x1d2ea0, "hier__Fi", calls, none)
     if (call.callGuest(8, kDisableDmac, kDmacOff)) return;
 dmacOff:
     {
-        const uint32_t viewOffset = call.reg(s4) << 4;
+        const uint32_t viewOffset = viewIndex << 4;
         sdata->eoCnt = 0;
         const uint32_t gCameraVehicle = viewOffset + sym::cameraVehiclePos.address;
         sdata->lastGsCtx = 0;
@@ -4774,7 +4790,7 @@ pktCached:
 texmCached:
     call.leave(v1, 0xf0);
     call.leave(v0, 0x4a0000);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xf0u));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewIndex, 0xf0u));
     {
         const uint32_t worldCtxBase = sym::worldCtx.address; // worldCtx
         const uint32_t world4 = call.reg(v1) + worldCtxBase;
@@ -4954,7 +4970,7 @@ gotList:
         goto counts;
     {
         f[20] = 0x3f800000u;
-        const uint32_t viewBit = call.reg(v0) << (call.reg(s4) & 31u);
+        const uint32_t viewBit = call.reg(v0) << (viewIndex & 31u);
         const uint64_t otherViewsMask = ~(0 | wide(viewBit));
         const uint32_t drawMe = as<HierCsPool>(call.reg(s0))->drawMe;
         call.leave(at, 0x3f800000);
@@ -4979,7 +4995,7 @@ node:
 nodeUpdated:
     // type: s0 HierCsPool
     {
-        const uint32_t ownerViewAt = call.reg(s0) + call.reg(s4);
+        const uint32_t ownerViewAt = call.reg(s0) + viewIndex;
         ownerView = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(ownerViewAt + 0x9c)));
         call.leave(v0, ownerViewAt);
         call.leave64(v1, ownerView);

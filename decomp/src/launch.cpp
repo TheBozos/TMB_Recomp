@@ -6,6 +6,7 @@
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/Combo.h"
 using tmb::decomp::records::Combo;
@@ -370,8 +371,9 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
     constexpr uint32_t kManhatDist = 0x1dbb28, kLoop = 0x14bf08, kMeasured = 0x14bf34;
     constexpr uint32_t kFirst = 1; // the first vehicle, entered from the entry
     constexpr uint32_t kFarthest = 0x461c4000 /* 10000f */, kVehicleSize = 0x2d00, kFifty = 0x42480000;
+    const RegVar carOffset{call, s2}; // s2
     uint32_t otherCar = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t vehicleOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t vehicleOffset = carOffset; // what s2 holds (a resume re-enters here)
     uint32_t vehicleCountSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -412,8 +414,8 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
         if (static_cast<int32_t>(vehicleCountSaved) <= 0)
             break; // from stays 0: no vehicle to look at
         call.leave(s7, 3);
-        call.leave(s2, 0);
-        vehicleOffset = call.reg(s2);
+        carOffset = 0;
+        vehicleOffset = carOffset;
         from = kFirst; // v1 already the game
         break;
     }
@@ -464,8 +466,8 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
             call.leave(s4, call.reg(s4) + 1);
             const bool more = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s3));
             call.leave(v0, more);
-            call.leave(s2, vehicleOffset + kVehicleSize);
-            vehicleOffset = call.reg(s2);
+            carOffset = vehicleOffset + kVehicleSize;
+            vehicleOffset = carOffset;
             if (!more)
                 break;
             if (call.checkpoint(32, kLoop))
@@ -2512,8 +2514,10 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
     {
         kInitAnimationSound = 0x16a098, kInitLauncherSound = 0x17b748, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kHandle = 0x146f90, kFramed = 0x146fa0, kAimZeroed = 0x147060, kVectorZeroed = 0x1470b0, kHookTurned = 0x147128, kOffsetA1 = 0x147154, kOffsetB1 = 0x147168, kOffsetC1 = 0x14717c, kOffsetD1 = 0x147190, kOffsetA = 0x1471a8, kOffsetB = 0x1471bc, kOffsetC = 0x1471d0, kKindDone = 0x1471e4, kLauncherSound = 0x1471f0, kAnimationSound = 0x1471fc, kFieldCount = 0x147204, kFirstFxKilled = 0x147218, kSecondFxKilled = 0x147220, kClearWord = 0x146f48, kSlot = 0x146f78
     };
-    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t car = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar thisLauncher{call, s0}; // s0
+    const RegVar replayCar{call, s3}; // s3
+    uint32_t self = thisLauncher; // what s0 holds (a resume re-enters here)
+    uint32_t car = replayCar; // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &vecY = f[13]; // f13
@@ -2612,10 +2616,10 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
         call.leave(v0, lastVariantAt);
         call.leave(a0, 2);
         call.leave64(s0, launcher);
-        self = call.reg(s0);
+        self = thisLauncher;
         call.leave(s2, 0x22);
         call.leave64(s3, car2);
-        car = call.reg(s3);
+        car = replayCar;
         call.leave(s4, turretAnglesAt);
         call.leave(s5, aimPointAt);
         call.leave(s6, soundStampsAt);
@@ -2868,11 +2872,11 @@ secondFxKilled:
         f[20] = as<LauncherInitForReplayFrame>(call.sp())->savedF20;
         call.leave(v0, 0xffffffffu);
         call.leave64(s0, savedS0);
-        self = call.reg(s0);
+        self = thisLauncher;
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
-        car = call.reg(s3);
+        car = replayCar;
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
@@ -2932,8 +2936,10 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
     {
         kComputeWarningShot = 0x14bfc0, kBoundFAngle = 0x1bffc8, kMathfManhatDist = 0x1dbb28, kMathfSetFVector = 0x1dc008, kAtan2f = 0x213ca0, kCarDistance = 0x14bb90, kCarHeading = 0x14bbc8, kCarHeadingBound = 0x14bc00, kCarPitch = 0x14bc0c, kCarPitchBound = 0x14bc28, kAimZeroed = 0x14bcbc, kWarned = 0x14bce0, kPointDistance = 0x14bd50, kPointHeading = 0x14bd88, kPointHeadingBound = 0x14bda4, kPointPitch = 0x14bdb0, kPointPitchBound = 0x14bdcc, kVehicle = 0x14bac0, kPoint = 0x14bd10
     };
+    const RegVar candidateIndex{call, s1}; // s1
+    const RegVar gameBase{call, t0}; // t0
     uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t index = candidateIndex; // what s1 holds (a resume re-enters here)
     uint32_t launcher = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t ptrCell = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3000,11 +3006,11 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
         keptHeading = 0;
         coneDegrees = f[12];
         call.leave(v0, gameHigh);
-        call.leave(t0, game);
+        gameBase = game;
         call.leave64(s0, vehicle3);
         car = call.reg(s0);
-        call.leave(s1, 0);
-        index = call.reg(s1);
+        candidateIndex = 0;
+        index = candidateIndex;
         call.leave64(s3, thisIn);
         launcher = call.reg(s3);
         call.leave64(s4, target);
@@ -3019,7 +3025,7 @@ vehicle:
     call.leave(v0, 0x2d00);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, index, 0x2d00u));
     {
-        const uint32_t vehicle2 = call.reg(v1) + call.reg(t0);
+        const uint32_t vehicle2 = call.reg(v1) + gameBase;
         state = as<Vehicle>(vehicle2)->state;
         call.leave(v0, 3);
         call.leave(v1, state);
@@ -3034,7 +3040,7 @@ vehicle:
     if (call.reg64(v1) == call.reg64(a1))
     {
         {
-            const uint32_t gameModeBase = call.reg(t0) + 0x1a8000u;
+            const uint32_t gameModeBase = gameBase + 0x1a8000u;
             gameMode = fieldAt<&TheGame::gameMode>(gameModeBase + 0x6650);
             call.leave(v0, 0x1b0000);
             call.leave(v1, gameMode);
@@ -3044,7 +3050,7 @@ vehicle:
             goto nextVehicle;
     }
     {
-        const uint32_t playerCountBase = call.reg(t0) + call.reg(v0);
+        const uint32_t playerCountBase = gameBase + call.reg(v0);
         const uint32_t playerCount = fieldAt<&TheGame::playerCount>(playerCountBase + 0x3db8);
         underThreePlayers = static_cast<int64_t>(wide(playerCount)) < 3;
         shell = sdata->shell;
@@ -3081,8 +3087,8 @@ vehicle:
         }
         if (wide(playerTeam) == wide(playerTeam2))
         {
-            call.leave(s1, index + 1);
-            index = call.reg(s1);
+            candidateIndex = index + 1;
+            index = candidateIndex;
             goto nextVehicleCounted;
         }
     }
@@ -3198,8 +3204,8 @@ notMate:
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
             if (!bozo::fcond(ctx))
             {
-                call.leave(s1, index + 1);
-                index = call.reg(s1);
+                candidateIndex = index + 1;
+                index = candidateIndex;
                 goto nextVehicleCounted;
             }
             bozo::fcompare(ctx, bozo::ps2f::lt(lockDistance, nearestDistance));
@@ -3213,11 +3219,11 @@ notMate:
         }
     }
 nextVehicle:
-    call.leave(s1, index + 1);
-    index = call.reg(s1);
+    candidateIndex = index + 1;
+    index = candidateIndex;
 nextVehicleCounted:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s6)));
-    call.leave(t0, sdata->game);
+    gameBase = sdata->game;
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kVehicle)) return;
@@ -3261,8 +3267,8 @@ aimZeroed:
         call.leave(v0, pointCountBase);
         call.leave(v1, lockOnPointCount);
         call.leave(a0, game2);
-        call.leave(s1, 0);
-        index = call.reg(s1);
+        candidateIndex = 0;
+        index = candidateIndex;
     }
     if (static_cast<int64_t>(wide(lockOnPointCount)) <= 0)
         goto done;
@@ -3374,11 +3380,11 @@ pointPitchBound:
     {
         f[0] = pitch5 & 0x7FFFFFFFu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-        call.leave(t0, sdata->game);
+        gameBase = sdata->game;
         if (!bozo::fcond(ctx))
             goto nextPoint;
         bozo::fcompare(ctx, bozo::ps2f::lt(lockDistance, nearestDistance));
-        call.leave(v0, call.reg(t0) + call.reg(s5));
+        call.leave(v0, gameBase + call.reg(s5));
         if (!bozo::fcond(ctx))
             goto nextPoint;
         {
@@ -3393,7 +3399,7 @@ pointPitchBound:
     }
     else
     {
-        call.leave(t0, sdata->game);
+        gameBase = sdata->game;
     }
 nextPoint:
     {
@@ -3405,8 +3411,8 @@ nextPoint:
         call.leave(v0, morePoints);
         call.leave(v1, pointCountBase2);
         call.leave64(a0, gameKept);
-        call.leave(s1, nextIndex);
-        index = call.reg(s1);
+        candidateIndex = nextIndex;
+        index = candidateIndex;
         call.leave(s5, 0x1b0000);
     }
     if (wide(morePoints) != 0)
@@ -4158,7 +4164,8 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
     {
         kDecrementWeaponCount = 0x1515a8, kUpdateBlimpWeaponState = 0x1759a0, kCreateStaticWeapon = 0x1b7590, kAnimationGetHandle = 0x1bdc20, kAnimationPause = 0x1be190, kBoundFAngle = 0x1bffc8, kHierSetSwitch = 0x1d4ff8, kTransform = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kMathfManhatDist2D = 0x1dbbf0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleElectricArc = 0x1e74c0, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kRand = 0x21d228, kTurretDistance = 0x14d498, kBearing = 0x14d4e4, kBearingBound = 0x14d4f0, kElevation = 0x14d568, kElevationBound = 0x14d574, kPitchEased = 0x14d594, kHeadingEased = 0x14d5bc, kTurretTurned = 0x14d5dc, kLeftTurned = 0x14d62c, kLeftPlaced = 0x14d648, kRightTurned = 0x14d678, kRightPlaced = 0x14d694, kFired = 0x14d6d4, kHandle = 0x14d6f8, kPaused = 0x14d700, kSwitched = 0x14d718, kBlimpDistance = 0x14d7b4, kBlimpRoll = 0x14d7e8, kBlimpFx = 0x14d808, kBlimpSeed = 0x14d810, kBlimpArc = 0x14d844, kBlimpState = 0x14d88c, kBlimpBelow = 0x14d8b4, kIdleSeed = 0x14d8d4, kIdleArc = 0x14d90c, kPointDistance = 0x14d978, kPointRoll = 0x14d9a4, kPointFx = 0x14d9c4, kPointSeed = 0x14d9cc, kPointArc = 0x14da00, kPointAbove = 0x14da48, kDecremented = 0x14da94, kTurretVehicle = 0x14d468, kBlimpVehicle = 0x14d780, kPointVehicle = 0x14d948, kIdle = 0x14d8cc
     };
-    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar vehicleIndex{call, s2}; // s2
+    uint32_t index = vehicleIndex; // what s2 holds (a resume re-enters here)
     uint32_t car = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t launcherSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -4296,8 +4303,8 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
         return;
     }
 turret:
-    call.leave(s2, 0);
-    index = call.reg(s2);
+    vehicleIndex = 0;
+    index = vehicleIndex;
     if (static_cast<int64_t>(call.reg64(s5)) <= 0)
         goto aim;
     {
@@ -4319,8 +4326,8 @@ turretCar:
     }
     if (wide(turretVehicleState) == 0)
     {
-        call.leave(s2, index + 1);
-        index = call.reg(s2);
+        vehicleIndex = index + 1;
+        index = vehicleIndex;
         goto nextTurretCounted;
     }
     call.leave(s1, 0x1b0000);
@@ -4370,15 +4377,15 @@ turretCar:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[0]));
         if (!bozo::fcond(ctx))
         {
-            call.leave(s2, index + 1);
-            index = call.reg(s2);
+            vehicleIndex = index + 1;
+            index = vehicleIndex;
             goto nextTurretCounted;
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
         if (!bozo::fcond(ctx))
         {
-            call.leave(s2, index + 1);
-            index = call.reg(s2);
+            vehicleIndex = index + 1;
+            index = vehicleIndex;
             goto nextTurretCounted;
         }
         f[21] = f[20];
@@ -4386,8 +4393,8 @@ turretCar:
         nearestBearing = f[1];
     }
 nextTurretVehicle:
-    call.leave(s2, index + 1);
-    index = call.reg(s2);
+    vehicleIndex = index + 1;
+    index = vehicleIndex;
 nextTurretCounted:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s5)));
     call.leave(s3, call.reg(s3) + 0x2d00);
@@ -4610,8 +4617,8 @@ blimp:
         call.leave(at, 0x42480000);
         call.leave(v0, blimpBase);
         call.leave(v1, hierCsPool9);
-        call.leave(s2, 0);
-        index = call.reg(s2);
+        vehicleIndex = 0;
+        index = vehicleIndex;
         call.leave(s6, 0);
     }
     if (static_cast<int64_t>(call.reg64(s5)) <= 0)
@@ -4713,8 +4720,8 @@ nextBlimpVehicle:
     {
         const uint32_t nextIndex = index + 1;
         moreVehicles = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(call.reg64(s5));
-        call.leave(s2, nextIndex);
-        index = call.reg(s2);
+        vehicleIndex = nextIndex;
+        index = vehicleIndex;
     }
     {
         const bool c = wide(moreVehicles) != 0;
@@ -4785,8 +4792,8 @@ point:
         call.leave(v1, 0x4e7080u);
         call.leave64(a0, arcStartXY2);
         call.leave64(a1, arcStartZW);
-        call.leave(s2, 0);
-        index = call.reg(s2);
+        vehicleIndex = 0;
+        index = vehicleIndex;
         call.leave(s6, 0);
     }
     if (static_cast<int64_t>(call.reg64(s5)) <= 0)
@@ -4810,8 +4817,8 @@ pointCar:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(pointVehicleAt + 0x488))));
         if (call.reg64(v0) == 0)
         {
-            call.leave(s2, index + 1);
-            index = call.reg(s2);
+            vehicleIndex = index + 1;
+            index = vehicleIndex;
             goto nextPointVehicle;
         }
     }
@@ -4863,8 +4870,8 @@ pointDistance:
     pointArc:
         call.leave(a0, as<Launcher>(launcherSaved)->envAttackTimer);
     }
-    call.leave(s2, index + 1);
-    index = call.reg(s2);
+    vehicleIndex = index + 1;
+    index = vehicleIndex;
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
     {
         const uint32_t game11 = sdata->game;
@@ -5479,9 +5486,11 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     {
         kReverseAnimation = 0x14c958, kInitAnimationSound = 0x16a098, kInitLauncherSound = 0x17b748, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kSlotHandle = 0x145184, kSlotFramed = 0x145194, kWeapon1Reversed = 0x1451bc, kInitVec290 = 0x145270, kInitVec6d0 = 0x1452c0, kKind20Vec3d0 = 0x145468, kKind20Vec3e0 = 0x145480, kKind20Vec3f0 = 0x14549c, kKind20Vec400 = 0x1454b8, kKind20Vec410 = 0x1454d8, kKind20Vec420 = 0x1454ec, kKind20Vec450 = 0x145500, kKind20Vec430 = 0x145514, kKind20Vec460 = 0x145528, kKind20Vec4a0 = 0x14553c, kKind20Vec4b0 = 0x145550, kKind20Vec4c0 = 0x145564, kKind20Vec4d0 = 0x145578, kKind20Vec4e0 = 0x145590, kKind20Vec310 = 0x1455a4, kKind40Vec3d0 = 0x1455d4, kKind40Vec3e0 = 0x1455f8, kKind40Vec400 = 0x145610, kKind40Vec410 = 0x145628, kKind40Vec420 = 0x14563c, kKind40Vec450 = 0x145650, kKind40Vec430 = 0x145664, kKind40Vec460 = 0x145678, kKind40Vec4a0 = 0x14568c, kKind40Vec4b0 = 0x1456a4, kKind40Vec4c0 = 0x1456b8, kKind40Vec4d0 = 0x1456d0, kKind40Vec4e0 = 0x1456e8, kKind40Vec310 = 0x1456fc, kKind60Vec3d0 = 0x145730, kKind60Vec3e0 = 0x145748, kKind60Vec3f0 = 0x145760, kKind60Vec400 = 0x14577c, kKind60Vec410 = 0x145790, kKind60Vec420 = 0x1457a4, kKind60Vec450 = 0x1457b8, kKind60Vec430 = 0x1457cc, kKind60Vec460 = 0x1457e0, kKind60Vec4a0 = 0x1457f4, kKind60Vec4b0 = 0x14580c, kKind60Vec4c0 = 0x145820, kKind60Vec4d0 = 0x14583c, kKind60Vec4e0 = 0x145854, kKind60Vec310 = 0x145868, kKind80Vec3d0 = 0x1458a0, kKind80Vec3e0 = 0x1458b8, kKind80Vec3f0 = 0x1458d0, kKind80Vec400 = 0x1458ec, kKind80Vec410 = 0x145900, kKind80Vec420 = 0x145914, kKind80Vec450 = 0x145928, kKind80Vec430 = 0x14593c, kKind80Vec460 = 0x145950, kKind80Vec4a0 = 0x145964, kKind80Vec4b0 = 0x145978, kKind80Vec4c0 = 0x14598c, kKind80Vec4d0 = 0x1459a4, kKind80Vec4e0 = 0x1459b8, kKind80Vec310 = 0x1459cc, kKindA0Vec3d0 = 0x145a04, kKindA0Vec3e0 = 0x145a1c, kKindA0Vec3f0 = 0x145a34, kKindA0Vec400 = 0x145a4c, kKindA0Vec410 = 0x145a68, kKindA0Vec420 = 0x145a7c, kKindA0Vec450 = 0x145a90, kKindA0Vec430 = 0x145aa4, kKindA0Vec460 = 0x145ab8, kKindA0Vec4a0 = 0x145acc, kKindA0Vec4b0 = 0x145ae0, kKindA0Vec4c0 = 0x145af4, kKindA0Vec4d0 = 0x145b0c, kKindA0Vec4e0 = 0x145b24, kKindA0Vec310 = 0x145b38, kKindC0Vec3d0 = 0x145b68, kKindC0Vec3e0 = 0x145b80, kKindC0Vec3f0 = 0x145b98, kKindC0Vec400 = 0x145bb4, kKindC0Vec410 = 0x145bc8, kKindC0Vec420 = 0x145bdc, kKindC0Vec450 = 0x145bf0, kKindC0Vec430 = 0x145c04, kKindC0Vec460 = 0x145c18, kKindC0Vec4a0 = 0x145c2c, kKindC0Vec4b0 = 0x145c44, kKindC0Vec4c0 = 0x145c58, kKindC0Vec4d0 = 0x145c74, kKindC0Vec4e0 = 0x145c8c, kKindC0Vec310 = 0x145ca0, kKindE0Vec3d0 = 0x145cd8, kKindE0Vec3e0 = 0x145cf4, kKindE0Vec3f0 = 0x145d0c, kKindE0Vec400 = 0x145d28, kKindE0Vec410 = 0x145d44, kKindE0Vec420 = 0x145d58, kKindE0Vec450 = 0x145d6c, kKindE0Vec430 = 0x145d80, kKindE0Vec460 = 0x145d94, kKindE0Vec4a0 = 0x145da8, kKindE0Vec4b0 = 0x145dbc, kKindE0Vec4c0 = 0x145dd0, kKindE0Vec4d0 = 0x145de8, kKindE0Vec4e0 = 0x145e00, kKindE0Vec310 = 0x145e14, kKind100Vec3d0 = 0x145e50, kKind100Vec3e0 = 0x145e6c, kKind100Vec3f0 = 0x145e84, kKind100Vec400 = 0x145ea0, kKind100Vec410 = 0x145ebc, kKind100Vec420 = 0x145ed0, kKind100Vec450 = 0x145ee4, kKind100Vec430 = 0x145ef8, kKind100Vec460 = 0x145f0c, kKind100Vec4a0 = 0x145f20, kKind100Vec4b0 = 0x145f34, kKind100Vec4c0 = 0x145f48, kKind100Vec4d0 = 0x145f60, kKind100Vec4e0 = 0x145f78, kKind100Vec310 = 0x145f8c, kKind100Vec320 = 0x145fa0, kHookCreated = 0x145fcc, kHookListed = 0x145fd8, kHookTurned = 0x14601c, kKind120Vec3d0 = 0x146048, kKind120Vec3e0 = 0x146064, kKind120Vec3f0 = 0x14607c, kKind120Vec400 = 0x14609c, kKind120Vec410 = 0x1460b0, kKind120Vec420 = 0x1460c4, kKind120Vec450 = 0x1460d8, kKind120Vec430 = 0x1460ec, kKind120Vec460 = 0x146100, kKind120Vec4a0 = 0x146114, kKind120Vec4b0 = 0x146128, kKind120Vec4c0 = 0x14613c, kKind120Vec4d0 = 0x146154, kKind120Vec4e0 = 0x14616c, kKind120Vec310 = 0x146180, kKind160Vec3d0 = 0x1461b0, kKind160Vec3e0 = 0x1461cc, kKind160Vec3f0 = 0x1461e4, kKind160Vec400 = 0x1461fc, kKind160Vec410 = 0x146210, kKind160Vec420 = 0x146224, kKind160Vec450 = 0x146238, kKind160Vec430 = 0x14624c, kKind160Vec460 = 0x146260, kKind160Vec4a0 = 0x146274, kKind160Vec4b0 = 0x146290, kKind160Vec4c0 = 0x1462a4, kKind160Vec4d0 = 0x1462c0, kKind160Vec4e0 = 0x1462d4, kKind160Vec310 = 0x1462e8, kKind160Vec320 = 0x1462fc, kKind1a0Vec3d0 = 0x14632c, kKind1a0Vec3e0 = 0x146344, kKind1a0Vec3f0 = 0x14635c, kKind1a0Vec400 = 0x146370, kKind1a0Vec410 = 0x146384, kKind1a0Vec420 = 0x146398, kKind1a0Vec450 = 0x1463ac, kKind1a0Vec430 = 0x1463c0, kKind1a0Vec460 = 0x1463d4, kKind1a0Vec4a0 = 0x1463e8, kKind1a0Vec4b0 = 0x1463fc, kKind1a0Vec4c0 = 0x146410, kKind1a0Vec4d0 = 0x14642c, kKind1a0Vec4e0 = 0x146440, kKind1a0Vec310 = 0x146454, kKind140Vec3d0 = 0x146490, kKind140Vec3e0 = 0x1464ac, kKind140Vec3f0 = 0x1464c4, kKind140Vec400 = 0x1464e4, kKind140Vec410 = 0x1464f8, kKind140Vec420 = 0x14650c, kKind140Vec450 = 0x146520, kKind140Vec430 = 0x146534, kKind140Vec460 = 0x146548, kKind140Vec4a0 = 0x14655c, kKind140Vec4b0 = 0x146574, kKind140Vec4c0 = 0x146588, kKind140Vec4d0 = 0x1465a4, kKind140Vec4e0 = 0x1465b8, kKind140Vec310 = 0x1465cc, kKind140Vec320 = 0x1465e0, kKind1c0Vec3d0 = 0x14660c, kKind1c0Vec3e0 = 0x146624, kKind1c0Vec3f0 = 0x14663c, kKind1c0Vec400 = 0x146658, kKind1c0Vec410 = 0x14666c, kKind1c0Vec420 = 0x146680, kKind1c0Vec450 = 0x146694, kKind1c0Vec430 = 0x1466a8, kKind1c0Vec460 = 0x1466bc, kKind1c0Vec4a0 = 0x1466d0, kKind1c0Vec4b0 = 0x1466e8, kKind1c0Vec4c0 = 0x1466fc, kKind1c0Vec4d0 = 0x146718, kKind1c0Vec4e0 = 0x14672c, kKind1c0Vec310 = 0x146740, kKind1c0Vec320 = 0x146754, kKind180Vec3d0 = 0x146780, kKind180Vec3e0 = 0x146798, kKind180Vec3f0 = 0x1467b0, kKind180Vec400 = 0x1467cc, kKind180Vec410 = 0x1467e4, kKind180Vec420 = 0x1467fc, kKind180Vec450 = 0x146818, kKind180Vec430 = 0x14682c, kKind180Vec460 = 0x146840, kKind180Vec4a0 = 0x146854, kKind180Vec4b0 = 0x146868, kKind180Vec4c0 = 0x14687c, kKind180Vec4d0 = 0x146890, kKind180Vec4e0 = 0x1468a4, kKind180Vec310 = 0x1468b8, kCommonVec320 = 0x1468cc, kKind1e0Vec3d0 = 0x1468f8, kKind1e0Vec3e0 = 0x146910, kKind1e0Vec3f0 = 0x146928, kKind1e0Vec400 = 0x146944, kKind1e0Vec410 = 0x146958, kKind1e0Vec420 = 0x14696c, kKind1e0Vec450 = 0x146980, kKind1e0Vec430 = 0x146994, kKind1e0Vec460 = 0x1469a8, kKind1e0Vec4a0 = 0x1469bc, kKind1e0Vec4b0 = 0x1469d4, kKind1e0Vec4c0 = 0x1469e8, kKind1e0Vec4d0 = 0x146a04, kKind1e0Vec4e0 = 0x146a20, kKind1e0State1Vec3a0 = 0x146a44, kKind1e0State1Vec3b0 = 0x146a58, kKind1e0Vec3a0 = 0x146a70, kKind1e0Vec3b0 = 0x146a84, kKind1e0State1Vec310 = 0x146aac, kKind1e0State1Vec320 = 0x146ac0, kKind1e0Vec310 = 0x146adc, kKind1e0Vec320 = 0x146af0, kKind220Vec3d0 = 0x146b18, kKind220Vec3e0 = 0x146b30, kKind220Vec3f0 = 0x146b48, kKind220Vec400 = 0x146b64, kKind220Vec410 = 0x146b78, kKind220Vec420 = 0x146b8c, kKind220Vec450 = 0x146ba4, kKind220Vec430 = 0x146bb8, kKind220Vec460 = 0x146bcc, kKind220Vec4a0 = 0x146be0, kKind220Vec4b0 = 0x146bf8, kKind220Vec4c0 = 0x146c0c, kKind220Vec4d0 = 0x146c28, kKind220Vec4e0 = 0x146c40, kKind220Vec310 = 0x146c54, kKind220Vec320 = 0x146c68, kKindOtherVec3d0 = 0x146c94, kKindOtherVec3e0 = 0x146cb0, kKindOtherVec400 = 0x146cd4, kKindOtherVec410 = 0x146cf0, kKindOtherVec420 = 0x146d0c, kKindOtherVec450 = 0x146d24, kKindOtherVec430 = 0x146d3c, kKindOtherVec460 = 0x146d54, kKindOtherVec4a0 = 0x146d70, kKindOtherVec4b0 = 0x146d88, kKindOtherVec4c0 = 0x146d9c, kKindOtherVec4d0 = 0x146db4, kKindOtherVec4e0 = 0x146dcc, kKindOtherVec310 = 0x146de8, kKindOtherVec320 = 0x146dfc, kLauncherSound = 0x146e08, kAnimationSound = 0x146e14, kFieldCount = 0x146e1c, kFirstFxKilled = 0x146e30, kSecondFxKilled = 0x146e38, kClearWord = 0x145138, kSlot = 0x145168, kNotState1 = 0x1452d8, kDelays = 0x1452e0, kKindsAbove40 = 0x14536c, kKindsAbove80 = 0x145380, kKindsAboveC0 = 0x1453a4, kKindsAbove100 = 0x1453b8, kKindsAbove140 = 0x1453ec, kKindsAbove180 = 0x145400, kKindsAbove1c0 = 0x145424, kKind20 = 0x145440, kKind40 = 0x1455b0, kKind60 = 0x145708, kKind80 = 0x145874, kKindA0 = 0x1459d8, kKindC0 = 0x145b44, kKindE0 = 0x145cac, kKind100 = 0x145e20, kHookCreate = 0x145fc4, kHookSet = 0x145ff8, kKind120 = 0x146028, kKind160 = 0x14618c, kKind1a0 = 0x146304, kKind140 = 0x146460, kKind1c0 = 0x1465e8, kKind180 = 0x14675c, kCommonVector = 0x1468c0, kKind1e0 = 0x1468d4, kKind1e0Other = 0x146a60, kKind1e0Rear = 0x146a88, kKind1e0OtherRear = 0x146ac8, kKind220 = 0x146af8, kKindOther = 0x146c70, kSounds = 0x146e00
     };
-    uint32_t animSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar slotCounter{call, s1}; // s1
+    const RegVar thisLauncher{call, s2}; // s2
+    uint32_t animSlot = slotCounter; // what s1 holds (a resume re-enters here)
     uint32_t slotLoop = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t launcher = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t launcher = thisLauncher; // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &vecY = f[13]; // f13
@@ -6127,7 +6136,7 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     call.leave(v1, sdata->MACHINE_GUN_OVERHEAT);
     call.leave(v0, 0x3c);
     call.move(s2, a0);
-    launcher = call.reg(s2);
+    launcher = thisLauncher;
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x3cu));
     {
         const uint32_t turretAnglesPtr2 = launcher + 0x290;
@@ -6197,8 +6206,8 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
         call.leave(v0, lastVariantAt);
         call.leave(a0, 2);
         call.leave(a2, eNERGY_MAX);
-        call.leave(s1, 0x22);
-        animSlot = call.reg(s1);
+        slotCounter = 0x22;
+        animSlot = slotCounter;
         call.leave(s3, vec3d0Ptr);
         call.leave(s4, vec3e0Ptr);
         call.leave(s5, vec400Ptr);
@@ -6210,8 +6219,8 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     {
 clearWord:
         element<&Launcher::weaponVariant>(call.reg(v0)) = 0;
-        call.leave(s1, animSlot - 0x1);
-        animSlot = call.reg(s1);
+        slotCounter = animSlot - 0x1;
+        animSlot = slotCounter;
         call.leave(v0, call.reg(v0) - 0x4);
         if (static_cast<int64_t>(call.reg64(s1)) < 0)
             break;
@@ -6225,8 +6234,8 @@ clearWord:
         call.leave(v1, car);
         call.leave(s0, animHandleAt);
         slotLoop = call.reg(s0);
-        call.leave(s1, 0x22);
-        animSlot = call.reg(s1);
+        slotCounter = 0x22;
+        animSlot = slotCounter;
     }
     while (true)
     {
@@ -6242,8 +6251,8 @@ slot:
             call.leave(a1, kind);
             call.leave(a2, carId);
             call.leave64(a3, slotIndex);
-            call.leave(s1, nextSlotIndex);
-            animSlot = call.reg(s1);
+            slotCounter = nextSlotIndex;
+            animSlot = slotCounter;
         }
         if (call.callGuest(8, kAnimationGetHandle, kSlotHandle)) return;
     slotHandle:
@@ -8615,9 +8624,9 @@ secondFxKilled:
         call.leave64(s0, savedS0);
         slotLoop = call.reg(s0);
         call.leave64(s1, savedS1);
-        animSlot = call.reg(s1);
+        animSlot = slotCounter;
         call.leave64(s2, savedS2);
-        launcher = call.reg(s2);
+        launcher = thisLauncher;
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
@@ -8800,7 +8809,8 @@ TMB_ROUTINE(0x147260, "UpdateLauncher__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kUpdateWeaponToggle = 0x148210, kFireCurrentWeapon = 0x148af0, kFireMachineGun = 0x14b760, kGetWeaponMapping = 0x14c140, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kUpdateZoomies = 0x14d238, kUpdateEnvWeapon = 0x14d3a0, kUpdateSpecial = 0x14dae0, kUpdateCopSUV = 0x14ff58, kUpdateSpectre = 0x1504c8, kUpdateSweetTooth = 0x150538, kUpdateDerby = 0x150718, kUpdateTowTruck = 0x150b60, kUpdateMinion = 0x151060, kUpdateTanker = 0x151358, kDecrementWeaponCount = 0x1515a8, kShadow2ndOnOff = 0x15e598, kUpdateAnimationSound = 0x16a408, kUpdateDerbySpecialSound = 0x17c030, kUpdateLauncherSound = 0x17c3a8, kTriggerChargerSpecialChargeUpSound = 0x17cab8, kPlayOverchargeSound = 0x17cde0, kUpdateChargerSpecialOverchargeSound = 0x17ce68, kActivateHearseMachineGunPopupSound = 0x17d6a8, kGetSatelliteReticle = 0x1baa48, kClearSatelliteReticle = 0x1bab00, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToFrame = 0x1bdf90, kAnimationPause = 0x1be190, kAnimationIsRunning = 0x1be660, kHdHatTest = 0x1cec90, kHierSetSwitch = 0x1d4ff8, kInputGetInput = 0x1d8770, kTransformVector = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kTimerGetFieldsLastFrame = 0x1f6a50, kLockButton400 = 0x1472c0, kLockButton100 = 0x1472d4, kLockButton800 = 0x1472e8, kLockButton200 = 0x1472fc, kCheckLock = 0x1473f0, kUnlockButton400 = 0x14743c, kUnlockButton100 = 0x147454, kUnlockButton800 = 0x14746c, kUnlockButton200 = 0x147484, kBackToWeapon1 = 0x14757c, kEnergyField = 0x147594, kToggled = 0x1475f0, kSkillCounted = 0x147698, kSkillMessage = 0x1476c0, kSkillSound = 0x1476d0, kSkillStarted = 0x1476fc, kSkillReversed = 0x147718, kSkillEmptyReversed = 0x147734, kChargeSound = 0x1477fc, kCharging = 0x147804, kOverchargeCounted = 0x147858, kOverchargeMessage = 0x14787c, kOverchargeMapped = 0x147888, kOverchargeHidden = 0x14789c, kOverchargeSound = 0x1478b8, kBarrelSwitchedOn = 0x147918, kBlinkField = 0x147934, kBarrelBlinked = 0x147978, kChargeSoundUpdated = 0x1479a0, kReticleGot = 0x147a2c, kReticleHandle = 0x147a54, kReticlePlace = 0x147a60, kReticleOffset = 0x147a78, kReticleTurned = 0x147a8c, kReticlePoint = 0x147a9c, kReticleGround = 0x147aac, kReticleCopied = 0x147ad8, kReticleOffHandle = 0x147b04, kReticleOffFrame = 0x147b10, kKind40Check = 0x147b28, kKind40Message = 0x147bb4, kChargeBarrelSet = 0x147c40, kSkillOffsetCopied = 0x147ca8, kMuzzleTurned = 0x147cc8, kMuzzleTurnedAgain = 0x147cf4, kMuzzlePlaced = 0x147d08, kFired = 0x147d14, kShadowOff = 0x147d44, kFxKilled = 0x147d4c, kMachineGunDone = 0x147d80, kZoomiesDone = 0x147d94, kReloadStarted = 0x147df4, kCopSuvDone = 0x147e30, kSpectreDone = 0x147e4c, kSweetToothDone = 0x147e68, kKindE0PartHandle = 0x147ec4, kKindE0PartStarted = 0x147ed0, kKindE0Mapped = 0x147edc, kKindE0Check60 = 0x147ef0, kKindE0PauseHandle = 0x147f24, kKindE0Paused = 0x147f2c, kKindE0StartHandle = 0x147f40, kKindE0Done = 0x147f4c, kDerbyDone = 0x147f94, kDerbySoundDone = 0x147fb0, kTowTruckDone = 0x147fcc, kMinionDone = 0x147fe8, kTankerDone = 0x148004, kSpecialDone = 0x148030, kWeapon8Mapped = 0x14805c, kWeapon8SlotRunning = 0x148070, kWeapon8ExtraRunning = 0x148084, kWeapon8ExtraStarted = 0x148098, kEnvWeaponDone = 0x1480ac, kDelayedKind1c0 = 0x148124, kDelayedKind100 = 0x148174, kDelayedOther = 0x148190, kDelayedPlain = 0x1481a8, kLauncherSoundDone = 0x1481d8, kAnimationSoundDone = 0x1481e0, kBarrelOn = 0x147900, kBarrelBlink = 0x147960, kChargeBarrel = 0x147c28, kReadFireNoLock = 0x14730c, kReadFire = 0x147310, kFireBlocked = 0x147340, kFireBlockedHeld = 0x147344, kCheckFireLock = 0x147360, kTakeFire = 0x14739c, kCheckHearse = 0x1473a8, kCheckHearseKind = 0x1473ac, kCheckUnlock = 0x1473f4, kCountLock = 0x14748c, kCountA8 = 0x147490, kClearSpecialFlags = 0x1474bc, kCountRefill = 0x1474c8, kCapMachineGun = 0x1474fc, kCheckSpecialsEmpty = 0x147510, kEnergy = 0x14758c, kEnergyTick = 0x1475a4, kEnergyCap = 0x1475c0, kEnergyFull = 0x1475e0, kToggle = 0x1475e8, kCheckAmmo = 0x147624, kSkillSoundCall = 0x1476c4, kSkillEmpty = 0x147720, kCheckCharger = 0x14773c, kCheckChargerKind = 0x147740, kNotCharging = 0x147790, kChargeCleared = 0x147794, kCheckCharge = 0x147798, kOverchargeMap = 0x147880, kChargeBarrels = 0x1478c0, kChargeBarrelCount = 0x1478d0, kChargeBlink = 0x14792c, kChargeBlinkPhase = 0x147944, kChargeNoBarrels = 0x14798c, kChargeSoundUpdate = 0x147994, kChargeRelease = 0x1479a8, kReticleCheck = 0x1479bc, kReticleCheckByte = 0x1479c0, kReticleByte = 0x1479c4, kReticleOn = 0x147a10, kReticleOff = 0x147ae0, kKind40 = 0x147b2c, kKind40Ready = 0x147b64, kKind40Plain = 0x147bbc, kKind40NotReady = 0x147bc8, kKind40Done = 0x147bcc, kKind20Check = 0x147bd0, kKind20Barrels = 0x147bd4, kKind20BarrelCount = 0x147c04, kFireTimer = 0x147c4c, kFireTimerAdd = 0x147c50, kMuzzleTurn = 0x147cb0, kMuzzlePlace = 0x147cf8, kNoAmmo = 0x147d6c, kMachineGun = 0x147d74, kMachineGunCall = 0x147d78, kKindUpdates = 0x147df8, kKind80 = 0x147e38, kKindC0 = 0x147e54, kKindE0 = 0x147e70, kKindE0CountDown = 0x147e9c, kKindE0End = 0x147f50, kKindA0 = 0x147f54, kKindA0Sound = 0x147f9c, kKind100 = 0x147fb8, kKind1e0 = 0x147fd4, kKind220 = 0x147ff0, kCountBc = 0x148008, kSpecial = 0x148020, kEnvWeapon = 0x14809c, kEnvWeaponCall = 0x1480a4, kDelayedKind = 0x1480e8, kDelayedNot1c0 = 0x14812c, kDelayedKind100Start = 0x14815c, kDelayedStart = 0x14817c, kDelayedPlainStart = 0x148198, kCheckC0 = 0x1481ac, kCountC4 = 0x1481b0, kSounds = 0x1481d0
     };
-    uint32_t launchDelays = call.reg(fp); // what fp holds (a resume re-enters here)
+    const RegVar delayTableAt{call, fp}; // fp
+    uint32_t launchDelays = delayTableAt; // what fp holds (a resume re-enters here)
     uint32_t padFlagsAtSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -9739,8 +9749,8 @@ chargeCleared:
 checkCharge:
     chargerCharging3 = as<Launcher>(self)->chargerCharging;
     call.leave(v0, chargerCharging3);
-    call.leave(fp, self + 8);
-    launchDelays = call.reg(fp);
+    delayTableAt = self + 8;
+    launchDelays = delayTableAt;
     if (wide(chargerCharging3) == 0)
         goto reticleCheck;
     {
@@ -10396,8 +10406,8 @@ fxKilled:
     as<HierCsPool>(towHook)->drawMe = call.reg(s0);
     goto machineGun;
 noAmmo:
-    call.leave(fp, self + 8);
-    launchDelays = call.reg(fp);
+    delayTableAt = self + 8;
+    launchDelays = delayTableAt;
     call.leave(s5, self + 0x770);
 machineGun:
     call.move(a0, s1);
@@ -14489,7 +14499,8 @@ TMB_ROUTINE(0x148af0, "FireCurrentWeapon__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kFireSpecial = 0x149718, kGetLockOn = 0x14ba40, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kDecrementWeaponCount = 0x1515a8, kGameCreateWeapon = 0x1515b8, kTriggerCloudEnvironmentWeaponSound = 0x173900, kPlayDeath3EnvWeaponSound = 0x17bcb0, kPlayGasCanDroppedSound = 0x17c8a8, kPlayGasCanLaunchedSound = 0x17c920, kTriggerSkillIncomingSound = 0x17cfc0, kPlayGasCanDropDetonationSound = 0x17d788, kThunderstormHitInit = 0x1890f8, kThunderstormHit = 0x189118, kThunderstormGetCloudPos = 0x189150, kVehicleInitJump = 0x1abd80, kWeaponsCreateWeapon = 0x1b72f0, kDetonateAtReticle = 0x1b9798, kDetonateWeapon = 0x1b9b68, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationPause = 0x1be190, kHdHatTest = 0x1cec90, kHierSetSwitch = 0x1d4ff8, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixPH = 0x1db180, kMathfManhatDist2D = 0x1dbbf0, kParticleCreateFx = 0x1e6610, kParticleCreateFx2 = 0x1e67d0, kParticleKillFx = 0x1e70b0, kTimerGetCurTics = 0x1f6a28, kMemset = 0x21d0b8, kFireMissileLocked = 0x148b84, kHomingMissileLocked = 0x148ba0, kMissileCreated = 0x148bb8, kKind6Created = 0x148be0, kCanAnimationStarted = 0x148c1c, kCanDetonated = 0x148c40, kCanHeight = 0x148c68, kCanTurned = 0x148cc0, kMatrixCleared = 0x148cf0, kCanFx = 0x148d28, kCanFxKilled = 0x148d34, kCanFx2 = 0x148d68, kDropSound = 0x148d7c, kCanDropped = 0x148d98, kCanAnimation = 0x148dbc, kDroppedSound = 0x148dc8, kLaunchedSound = 0x148ddc, kCanCreated = 0x148df4, kCanMessage = 0x148e18, kCanReversed = 0x148e34, kBusyMessage = 0x148e7c, kEnvironmentTime = 0x148eb8, kEnvironmentPaused = 0x148ec8, kEnvironmentAnimation = 0x148ed4, kLightningInit = 0x148f20, kCloud = 0x148f2c, kLightningDistance = 0x148f80, kLightningJump = 0x148f9c, kLightningHit = 0x148fa4, kLightningInfo = 0x148fac, kLightningCopied = 0x148fcc, kLightningOffset = 0x148fe8, kLightningDispatched = 0x149000, kLightningNext = 0x14900c, kArena1Handle = 0x149048, kArena1Animation = 0x149054, kArena1Switched = 0x14906c, kArena9Distance = 0x149138, kArena9Jump = 0x149160, kArena9Info = 0x149168, kArena9Copied = 0x149190, kArena9Offset = 0x1491b8, kArena9Dispatched = 0x1491d4, kArena9Next = 0x1491e4, kEnvironmentMessaged = 0x14921c, kArena3Distance = 0x149288, kArena3Jump = 0x1492ac, kArena3Info = 0x1492b4, kArena3Copied = 0x1492dc, kArena3Offset = 0x149304, kArena3Next = 0x149320, kArena3Messaged = 0x149358, kSatHandle = 0x1493c0, kSatPaused = 0x1493c8, kSatDetonated = 0x1493f8, kSatCreated = 0x149448, kSatLaunchHandle = 0x149480, kSatAnimation = 0x14948c, kSatMessage = 0x1494b4, kSatDone = 0x1494c0, kSkillLocked = 0x1494f4, kSkillCount = 0x149518, kSkillShotCreated = 0x149580, kSkillMessage = 0x1495bc, kSkillDecremented = 0x1495cc, kSkillReversed = 0x149610, kZoomieTime = 0x149634, kZoomieLocked = 0x149654, kZoomieCreated = 0x14966c, kKind7Created = 0x149694, kDecremented = 0x1496a8, kFired = 0x1496c4, kDone = 0x1496dc, kLightningVehicle = 0x148f58, kArena9Vehicle = 0x149118, kArena3Vehicle = 0x149260, kSatDetonate = 0x1493e0, kSatCreate = 0x149428, kSkillShot = 0x149568, kMissile = 0x148b60, kHomingMissile = 0x148b8c, kCreateMissile = 0x148ba4, kKind6 = 0x148bc8, kGasCan = 0x148bf0, kDropCan = 0x148c48, kCanLow = 0x148c94, kCanTurn = 0x148ca4, kNewCan = 0x148da0, kLaunchCan = 0x148dd0, kCreateCan = 0x148de0, kEnvironment = 0x148e40, kEnvironmentBusy = 0x148e54, kEnvironmentCheck = 0x148e8c, kEnvironmentStart = 0x148e90, kLightning = 0x148f0c, kLightningStep = 0x149010, kLightningDone = 0x149018, kArena1 = 0x149034, kArena5 = 0x149088, kArena9 = 0x1490c0, kArena9Test = 0x14911c, kArena9Done = 0x1491f4, kEnvironmentMessage = 0x14920c, kEnvironmentMessageGame = 0x149210, kArena3 = 0x149224, kArena3Test = 0x149264, kArena3Done = 0x149330, kSpecial = 0x149360, kSatLaunch = 0x149408, kSatSound = 0x1494b8, kSkillOrZoomie = 0x1494c8, kSkillTime = 0x149510, kSkillDivide = 0x149540, kSkillShotsDone = 0x14958c, kSkillDecrement = 0x1495c0, kSkillDecrementCar = 0x1495c4, kSkillArm = 0x149618, kZoomie = 0x149624, kKind7 = 0x14967c, kDecrement = 0x1496a0, kClearFiring = 0x1496c8, kKind1 = 0x1496d0, kRestore = 0x1496e0
     };
-    uint32_t cursor = call.reg(s7); // what s7 holds (a resume re-enters here)
+    const RegVar vehicleCursor{call, s7}; // s7
+    uint32_t cursor = vehicleCursor; // what s7 holds (a resume re-enters here)
     uint32_t kind = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t car = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t launcherSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -15130,8 +15141,8 @@ cloud:
         call.leave64(s1, strikesLeft);
         call.leave(s4, fxColorAt);
         call.leave64(s6, cloudSoundOffset);
-        call.leave(s7, 0);
-        cursor = call.reg(s7);
+        vehicleCursor = 0;
+        cursor = vehicleCursor;
     }
 lightningVehicle:
     {
@@ -15193,8 +15204,8 @@ lightningVehicle:
 lightningNext:
     call.leave(s1, call.reg(s1) - 0x1);
 lightningStep:
-    call.leave(s7, cursor + 0x2d00);
-    cursor = call.reg(s7);
+    vehicleCursor = cursor + 0x2d00;
+    cursor = vehicleCursor;
     if (call.reg64(s1) != 0)
     {
         if (call.checkpoint(32, kLightningVehicle)) return;
@@ -16044,6 +16055,7 @@ TMB_ROUTINE(0x149718, "FireSpecial__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kInitTakeHitInfo = 0x133dc0, kGrimPauseAll = 0x136878, kDispatchHit = 0x142d98, kGetLockOn = 0x14ba40, kGetClosestCar = 0x14bea0, kGetWeaponMapping = 0x14c140, kReverseAnimation = 0x14c958, kDecrementWeaponCount = 0x1515a8, kGameCreateWeapon = 0x1515b8, kSetCameraPOV = 0x1515c8, kPlayAxleAnimationSound = 0x16a0b8, kTriggerAxleShockWaveSound = 0x170e28, kTriggerDerbySpecialPulseSound = 0x17bd10, kTriggerSweettoothFoldingOutSound = 0x17bda8, kTriggerSweetSpecialFireSound = 0x17bf48, kTriggerTaxiSpecialFireSound = 0x17bfd0, kTriggerSemiSpecialHornSound = 0x17c998, kTriggerDumpSpecialLaunchSound = 0x17c9f8, kTriggerTowTruckSpecialLaunchSound = 0x17ca58, kTerminateChargerSpecialChargeUpSound = 0x17cdb0, kActivateSUVMachineGunPopupSound = 0x17d648, kPlayWreckingBallDropDetonationSound = 0x17d868, kWeaponsCreateWeapon = 0x1b72f0, kDetonateAtReticle = 0x1b9798, kDetonateWeapon = 0x1b9b68, kAnimationTransitionInto = 0x1bd530, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToPercent = 0x1be078, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kAnimationIsRunning = 0x1be660, kBoundFAngle = 0x1bffc8, kHdHatTest = 0x1cec90, kHierSetSwitch = 0x1d4ff8, kTransform = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPH = 0x1db180, kMathfRotMatrixRPH = 0x1db230, kMathfDist3 = 0x1dba40, kMathfManhatDist = 0x1dbb28, kMathfRPHFromMatrix = 0x1dbc60, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfHeadingFromVector = 0x1dbe58, kMathfSetFVector = 0x1dc008, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleCreateFx2 = 0x1e67d0, kTimerGetCurTics = 0x1f6a28, kAtan2f = 0x213ca0, kMemset = 0x21d0b8, kChargerMessaged = 0x1498f4, kChargerTime = 0x1498fc, kChargerLocked1 = 0x149960, kChargerLocked2 = 0x14997c, kChargerMathfCopyVector1 = 0x149998, kChargerTransformed = 0x1499d4, kChargerMathfAddVector = 0x1499e4, kChargerBoundFAngle1 = 0x149a44, kChargerBoundFAngle2 = 0x149a50, kChargerBoundFAngle3 = 0x149a5c, kChargerCreated = 0x149a74, kChargerMathfCopyVector2 = 0x149aa0, kChargerDecremented = 0x149ab0, kChargerGetWeaponMapping = 0x149ac0, kChargerHierSetSwitch = 0x149ad4, kChargerTerminateChargerSpecialChargeUpSound = 0x149adc, kChargerReverseAnimation = 0x149af8, kTaxiMemset = 0x149b14, kTaxiTime = 0x149b28, kTaxiTriggerTaxiSpecialFireSound = 0x149b3c, kTaxiMathfCopyVector1 = 0x149b50, kTaxiMathfRotMatrixPH = 0x149b64, kTaxiMathfCopyVector2 = 0x149ba0, kTaxiTransformed1 = 0x149bb8, kTaxiMathfDist = 0x149bc8, kTaxiAtan2f = 0x149bd4, kTaxiBoundFAngle1 = 0x149be0, kTaxiBoundFAngle2 = 0x149bfc, kTaxiMathfSetFVector = 0x149c14, kTaxiTransformed2 = 0x149c28, kTaxiMathfAddVector = 0x149c38, kTaxiLocked = 0x149c50, kTaxiCreated = 0x149c68, kTaxiMathfCopyVector3 = 0x149c84, kTaxiDecremented = 0x149c94, kTaxiReverseAnimation = 0x149cb0, kCopSuvAnimationTransitionInto = 0x149cf0, kCopSuvGetWeaponMapping = 0x149cfc, kCopSuvAnimationSetToPercent = 0x149d18, kCopSuvTime = 0x149d24, kCopSuvMessaged = 0x149d54, kCopSuvActivateSUVMachineGunPopupSound = 0x149d5c, kCopSuvTransformed1 = 0x149d8c, kCopSuvMathfAddVector1 = 0x149da0, kCopSuvBoundFAngle1 = 0x149de0, kCopSuvBoundFAngle2 = 0x149de8, kCopSuvBoundFAngle3 = 0x149df0, kCopSuvMathfRotMatrixRPH = 0x149e00, kCopSuvTransformed2 = 0x149e14, kCopSuvMathfAddVector2 = 0x149e24, kCopSuvLocked1 = 0x149e80, kCopSuvLocked2 = 0x149e9c, kCopSuvMathfRotationFromPointToPoint1 = 0x149eb4, kCopSuvMathfRotationFromPointToPoint2 = 0x149ed0, kCopSuvMathfCopyVector1 = 0x149ee4, kCopSuvMathfCopyVector2 = 0x149ef4, kCopSuvCreated = 0x149f0c, kCopSuvMathfCopyVector3 = 0x149f1c, kHearseAnimationStart = 0x149f80, kHearseTime = 0x149f8c, kHearseHierSetSwitch1 = 0x149fa0, kHearseHierSetSwitch2 = 0x149fb4, kHearseHierSetSwitch3 = 0x149fc4, kHearseLocked = 0x149fe8, kHearseCreated = 0x14a000, kHearseMessaged = 0x14a028, kHearseDetonateWeapon = 0x14a04c, kSpectreLocked1 = 0x14a0b0, kSpectreLocked2 = 0x14a0cc, kSpectreCreated = 0x14a0e4, kSpectreDecremented = 0x14a0f4, kSpectreReverseAnimation = 0x14a110, kDerbyBoundFAngle1 = 0x14a1a8, kDerbyLocked = 0x14a1c4, kDerbyGetClosestCar = 0x14a1e0, kDerbyMathfManhatDist1 = 0x14a1f8, kDerbyMathfManhatDist2 = 0x14a29c, kDerbyMessaged1 = 0x14a2fc, kDerbyMessaged2 = 0x14a33c, kDerbyTriggerDerbySpecialPulseSound1 = 0x14a358, kDerbyMemset1 = 0x14a3a4, kDerbyMathfSubVector1 = 0x14a424, kDerbyMathfHeadingFromVector1 = 0x14a42c, kDerbyBoundFAngle2 = 0x14a44c, kDerbyTransformed1 = 0x14a4d4, kDerbyTransformed2 = 0x14a518, kDerbyMathfAddVector1 = 0x14a53c, kDerbyParticleCreateFx1 = 0x14a554, kDerbyParticleCreateFx2 = 0x14a56c, kDerbyParticleCreateFx3 = 0x14a5a4, kDerbyParticleCreateFx4 = 0x14a5c0, kDerbyMemset2 = 0x14a60c, kDerbyMathfSubVector2 = 0x14a68c, kDerbyMathfHeadingFromVector2 = 0x14a694, kDerbyBoundFAngle3 = 0x14a6b4, kDerbyTransformed3 = 0x14a73c, kDerbyTransformed4 = 0x14a780, kDerbyMathfAddVector2 = 0x14a79c, kDerbyParticleCreateFx5 = 0x14a7bc, kDerbyParticleCreateFx6 = 0x14a7d8, kDerbyParticleCreateFx7 = 0x14a804, kDerbyParticleCreateFx8 = 0x14a824, kDerbyInitTakeHitInfo1 = 0x14a82c, kDerbyMathfSubVector3 = 0x14a8d8, kDerbyMathfHeadingFromVector3 = 0x14a8e0, kDerbyBoundFAngle4 = 0x14a900, kDerbyTransformed5 = 0x14a98c, kDerbyTransformed6 = 0x14a9d0, kDerbyMathfAddVector3 = 0x14a9f0, kDerbyDispatchHit1 = 0x14aa38, kDerbyTriggerDerbySpecialPulseSound2 = 0x14aa54, kDerbyParticleCreateFx9 = 0x14aa94, kDerbyParticleCreateFx10 = 0x14aab0, kDerbyParticleCreateFx11 = 0x14aacc, kDerbyParticleCreateFx12 = 0x14ab00, kDerbyParticleCreateFx13 = 0x14ab1c, kDerbyInitTakeHitInfo2 = 0x14ab24, kDerbyDispatchHit2 = 0x14ab70, kDerbyDispatchHit3 = 0x14ab9c, kSweettoothSetCameraPOV = 0x14abf8, kSweettoothAnimationIsRunning = 0x14ac04, kSweettoothTriggerSweettoothFoldingOutSound = 0x14ac14, kSweettoothAnimationSetSpeed1 = 0x14ac30, kSweettoothAnimationStart1 = 0x14ac3c, kSweettoothAnimationSetSpeed2 = 0x14ac48, kSweettoothAnimationStart2 = 0x14ac54, kSweettoothAnimationSetSpeed3 = 0x14ac60, kSweettoothAnimationStart3 = 0x14ac6c, kSweettoothHierSetSwitch = 0x14ac78, kSweettoothTime = 0x14ac94, kSweettoothAnimationTransitionInto = 0x14acb8, kSweettoothAnimationSetToPercent1 = 0x14acc4, kSweettoothAnimationSetToPercent2 = 0x14acd0, kSweettoothAnimationSetToPercent3 = 0x14acdc, kSweettoothTransformed = 0x14acf0, kSweettoothMathfAddVector = 0x14ad00, kSweettoothLocked = 0x14ad18, kSweettoothCreated = 0x14ad34, kSweettoothTriggerSweetSpecialFireSound = 0x14ad4c, kHalLocked = 0x14ad8c, kHalCreated = 0x14ada4, kHalDecremented = 0x14adb4, kHalGetWeaponMapping = 0x14adc0, kHalHierSetSwitch = 0x14add4, kHalAnimationGetHandle1 = 0x14adec, kHalAnimationPause = 0x14adf4, kHalAnimationGetHandle2 = 0x14ae08, kHalAnimationStart = 0x14ae14, kAxleAnimationStart = 0x14ae54, kAxlePlayAxleAnimationSound = 0x14ae5c, kAxleCreated = 0x14ae7c, kAxleTriggerAxleShockWaveSound = 0x14ae88, kAxleDecremented = 0x14ae98, kSemiDecremented = 0x14aecc, kSemiMathfCopyVector = 0x14afa8, kSemiMathfCopyMatrix = 0x14afb4, kSemiMathfSetFVector = 0x14afd8, kSemiTransformed = 0x14aff4, kClear94Exit = 0x14b000, kTowTruckTriggerTowTruckSpecialLaunchSound = 0x14b05c, kTowTruckMessaged = 0x14b080, kTowTruckHdHatTest = 0x14b0bc, kTowTruckMathfRotMatrixPH = 0x14b110, kTowTruckDetonateAtReticle = 0x14b12c, kTowTruckPlayWreckingBallDropDetonationSound = 0x14b154, kDumpAnimationStart1 = 0x14b18c, kDumpAnimationStart2 = 0x14b1a0, kDumpTime = 0x14b1a8, kDumpTriggerDumpSpecialLaunchSound = 0x14b1bc, kGrimGrimPauseAll = 0x14b1ec, kGrimAnimationStart1 = 0x14b200, kGrimAnimationStart2 = 0x14b214, kTankcarMemset = 0x14b23c, kTankcarParticleCreateFx = 0x14b2a8, kMinionGetClosestCar = 0x14b300, kMinionMathfManhatDist1 = 0x14b31c, kMinionMathfManhatDist2 = 0x14b36c, kMinionMathfRPHFromMatrix = 0x14b3b0, kMinionBoundFAngle = 0x14b3cc, kMinionMathfRotMatrixRPH = 0x14b3dc, kMinionTransformed1 = 0x14b3ec, kMinionMathfAddVector1 = 0x14b3fc, kMinionMathfMulMatrix = 0x14b414, kMinionTransformed2 = 0x14b424, kMinionMathfAddVector2 = 0x14b434, kMinionMathfRotMatrixPH = 0x14b470, kMinionMathfManhatDist3 = 0x14b480, kMinionMemset = 0x14b4ac, kMinionParticleCreateFx = 0x14b504, kMinionMathfRand = 0x14b51c, kMinionMathfCopyVector1 = 0x14b534, kMinionMathfCopyVector2 = 0x14b544, kMinionCreated = 0x14b56c, kMinionMathfCopyVector3 = 0x14b57c, kTankerGetClosestCar = 0x14b5b4, kTankerMathfCopyVector = 0x14b5d8, kTankerBoundFAngle = 0x14b5f4, kTankerMathfRotMatrixRPH = 0x14b604, kTankerTransformed1 = 0x14b618, kTankerMathfAddVector1 = 0x14b628, kTankerMathfRotationFromPointToPoint = 0x14b63c, kTankerMathfRotMatrixPH = 0x14b648, kTankerTransformed2 = 0x14b65c, kTankerTransformed3 = 0x14b670, kTankerMathfAddVector2 = 0x14b680, kTankerMathfSubVector = 0x14b690, kTankerMemset = 0x14b6a4, kTankerParticleCreateFx = 0x14b6f4, kOtherCreated = 0x14b70c, kDecrementedExit = 0x14b71c, kChargerMissile = 0x1499b8, kTaxiSpike = 0x149b98, kKind60Test = 0x1497ac, kKindC0Test = 0x1497c0, kKindE0Test = 0x1497e4, kKind180Test = 0x1497f8, kKind160Test = 0x14982c, kKind1c0Test = 0x149840, kKind1e0Test = 0x149864, kCharger = 0x149880, kChargerCount = 0x14989c, kChargerDoubleAngle = 0x149948, kChargerLock = 0x149968, kChargerLockCar = 0x14996c, kChargerAim = 0x149980, kChargerNoMissiles = 0x149a88, kChargerRestoreAim = 0x149a98, kTaxi = 0x149b00, kCopSuv = 0x149cb8, kCopSuvFire = 0x149d64, kCopSuvDoubleAngle = 0x149e68, kCopSuvLock = 0x149e88, kCopSuvLockCar = 0x149e8c, kCopSuvAimTarget = 0x149ea0, kCopSuvAimPoint = 0x149ebc, kCopSuvShot = 0x149ed4, kHearse = 0x149f24, kHearseSwitchOn = 0x149fbc, kHearseLaunch = 0x149fcc, kHearseDetonate = 0x14a030, kSpectre = 0x14a054, kSpectreDoubleAngle = 0x14a098, kSpectreLock = 0x14a0b8, kSpectreLockCar = 0x14a0bc, kSpectreCreate = 0x14a0d0, kDerby = 0x14a118, kDerbyDirection3 = 0x14a174, kDerbyDirection4 = 0x14a18c, kDerbySetHeading = 0x14a19c, kDerbyBoundHeading = 0x14a1a0, kDerbyClosest = 0x14a1d0, kDerbyTarget = 0x14a1e4, kDerbyTargetKept = 0x14a21c, kDerbyNoTarget = 0x14a250, kDerbyArenaPoint = 0x14a28c, kDerbyPointFar = 0x14a2cc, kDerbyMessage = 0x14a2f4, kDerbyCheckTarget = 0x14a300, kDerbyPulse = 0x14a340, kDerbyHitCar = 0x14a348, kDerbyCarDamage = 0x14a370, kDerbyFxNotFront = 0x14a478, kDerbyFxNotBack = 0x14a498, kDerbyFxOffset = 0x14a4c8, kDerbyFxRight = 0x14a4dc, kDerbyFxPlace = 0x14a51c, kDerbyFxCar = 0x14a580, kDerbyPlainCar = 0x14a5d8, kDerbyPlainNotFront = 0x14a6e0, kDerbyPlainNotBack = 0x14a700, kDerbyPlainOffset = 0x14a730, kDerbyPlainRight = 0x14a744, kDerbyPlainPlace = 0x14a784, kDerbyLastFx = 0x14a7d0, kDerbyPlainCarFx = 0x14a7e0, kDerbyHitNotFront = 0x14a92c, kDerbyHitNotBack = 0x14a94c, kDerbyHitOffset = 0x14a97c, kDerbyHitRight = 0x14a994, kDerbyHitNoOffset = 0x14a9d8, kDerbyHitPlace = 0x14a9dc, kDerbyHitAtCar = 0x14a9fc, kDerbyHitStore = 0x14aa00, kDerbyHitDamage = 0x14aa04, kDerbyHitPartial = 0x14aa24, kDerbyDispatch = 0x14aa30, kDerbyHitPoint = 0x14aa40, kDerbyPointDamage = 0x14aa6c, kDerbyPointPlain = 0x14aad4, kDerbyPointPartial = 0x14ab78, kDerbyDone = 0x14aba0, kSweettooth = 0x14abac, kSweettoothFire = 0x14ac80, kHal = 0x14ad54, kAxle = 0x14ae1c, kAxleShockWave = 0x14ae64, kSemi = 0x14aea0, kSemiStill = 0x14aee4, kSemiReverse = 0x14af2c, kSemiSlow = 0x14af44, kSemiSpin = 0x14af58, kSemiSpinRight = 0x14af74, kSemiSpinBound = 0x14af84, kSemiSpinSet = 0x14af8c, kTowTruck = 0x14b008, kTowTruckActive = 0x14b088, kTowTruckBall = 0x14b094, kTowTruckBallLow = 0x14b0e8, kTowTruckBallTurn = 0x14b0f8, kTowTruckBallState = 0x14b134, kTowTruckBallSound = 0x14b148, kTowTruckBallSoundOnly = 0x14b14c, kDump = 0x14b15c, kDumpOther = 0x14b194, kGrim = 0x14b1c4, kGrimOther = 0x14b208, kTankcar = 0x14b21c, kMinion = 0x14b2b0, kMinionArena = 0x14b320, kMinionArenaPoint = 0x14b35c, kMinionAim = 0x14b38c, kMinionFire = 0x14b390, kMinionFar = 0x14b50c, kTanker = 0x14b584, kOtherKind = 0x14b6fc, kClearFiring = 0x14b720, kRestoreRa = 0x14b724, kRestore = 0x14b728
     };
+    const RegVar derbyVictim{call, t5}; // t5
     uint32_t launcherSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t vehicle13Saved = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -17689,7 +17701,7 @@ derbyTarget:
         specialTarget = as<Launcher>(launcherSaved)->specialTarget;
         const uint32_t targetPositionAt = specialTarget + 0x1d0;
         call.leave(a1, targetPositionAt);
-        call.leave(t5, specialTarget);
+        derbyVictim = specialTarget;
     }
     if (wide(specialTarget) != 0)
     {
@@ -17700,7 +17712,7 @@ derbyTarget:
         bozo::fcompare(ctx, bozo::ps2f::lt(dERBY_ARC_DIST, f[0]));
         if (!bozo::fcond(ctx))
         {
-            call.leave(t5, as<Launcher>(launcherSaved)->specialTarget);
+            derbyVictim = as<Launcher>(launcherSaved)->specialTarget;
         }
         else
         {
@@ -17709,7 +17721,7 @@ derbyTarget:
             as<Launcher>(launcherSaved)->specialTarget = 0;
             as<Vehicle>(vehicle)->targeted = 0;
             const uint32_t specialTarget2 = as<Launcher>(launcherSaved)->specialTarget;
-            call.leave(t5, specialTarget2);
+            derbyVictim = specialTarget2;
         }
     derbyTargetKept:
         call.leave(v0, 1);
@@ -17781,7 +17793,7 @@ derbyMathfManhatDist2:
             as<Launcher>(launcherSaved)->specialAimCs = specialAimCs9;
             call.leave(v0, vehicle15);
             call.leave(v1, specialAimCs9);
-            call.leave(t5, specialTarget3);
+            derbyVictim = specialTarget3;
         }
         goto derbyCheckTarget;
     }
@@ -17803,7 +17815,7 @@ derbyPointFar:
 derbyMessage:
      if (call.callGuest(8, kAddMessage, kDerbyMessaged1)) return;
 derbyMessaged1:
-    call.leave(t5, as<Launcher>(launcherSaved)->specialTarget);
+    derbyVictim = as<Launcher>(launcherSaved)->specialTarget;
 derbyCheckTarget:
     call.leave(v0, 1);
     if (call.reg64(t5) != 0)
@@ -17823,7 +17835,7 @@ derbyCheckTarget:
         goto derbyPulse;
     if (call.callGuest(8, kAddMessage, kDerbyMessaged2, {argIn(a0, sdata->game), argIn(a1, 0x9e), argIn(a3, as<Vehicle>(vehicle13Saved)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
 derbyMessaged2:
-    call.leave(t5, as<Launcher>(launcherSaved)->specialTarget);
+    derbyVictim = as<Launcher>(launcherSaved)->specialTarget;
 derbyPulse:
     call.leave(v0, 1);
     if (call.reg64(t5) == 0)
@@ -17831,7 +17843,7 @@ derbyPulse:
 derbyHitCar:
     call.leave(a0, launcherSaved + 0x6e0);
     // type: t5 Vehicle
-    as<Vehicle>(call.reg(t5))->targeted = call.reg(v0);
+    as<Vehicle>(derbyVictim)->targeted = call.reg(v0);
     if (call.callGuest(8, kTriggerDerbySpecialPulseSound, kDerbyTriggerDerbySpecialPulseSound1, {argIn64(a1, call.reg64(s5))})) return;
 derbyTriggerDerbySpecialPulseSound1:
     derbyArcSide3 = as<Launcher>(launcherSaved)->derbyArcSide;
@@ -17854,11 +17866,11 @@ derbyCarDamage:
         call.leave(v0, vehicleKind2);
         call.leave(v1, 0x1e0);
         call.leave(a0, vehicle2);
-        call.leave(t5, vehicle2);
+        derbyVictim = vehicle2;
     }
     if (wide(vehicleKind2) != 0x1e0ull)
         goto derbyFxCar;
-    state7 = as<Vehicle>(call.reg(t5))->state;
+    state7 = as<Vehicle>(derbyVictim)->state;
     call.leave(v1, state7);
     call.leave(v0, 2);
     call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, scratch40));
@@ -18075,11 +18087,11 @@ derbyPlainCar:
         call.leave(v0, vehicleKind3);
         call.leave(v1, 0x1e0);
         call.leave(a0, vehicle6);
-        call.leave(t5, vehicle6);
+        derbyVictim = vehicle6;
     }
     if (wide(vehicleKind3) != 0x1e0ull)
         goto derbyPlainCarFx;
-    state8 = as<Vehicle>(call.reg(t5))->state;
+    state8 = as<Vehicle>(derbyVictim)->state;
     call.leave(v1, state8);
     call.leave(v0, 2);
     call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, scratch40));
@@ -18301,12 +18313,12 @@ derbyInitTakeHitInfo1:
         call.leave(v0, vehicleKind4);
         call.leave(v1, 0x1e0);
         call.leave(a0, vehicle10);
-        call.leave(t5, vehicle10);
+        derbyVictim = vehicle10;
         call.leave64(s1, takeHitDat);
     }
     if (wide(vehicleKind4) != 0x1e0ull)
         goto derbyHitAtCar;
-    state9 = as<Vehicle>(call.reg(t5))->state;
+    state9 = as<Vehicle>(derbyVictim)->state;
     call.leave(v1, state9);
     {
         const bool c = wide(state9) != 2ull;
@@ -18333,7 +18345,7 @@ derbyInitTakeHitInfo1:
         as<LauncherFireSpecialFrame>(call.sp())->derbySideBLow = derbySideBLow4;
         as<LauncherFireSpecialFrame>(call.sp())->derbySideBHigh = derbySideBHigh3;
         const uint32_t cs21 = as<Vehicle>(vehicle13Saved)->cs;
-        const uint32_t cs22 = as<Vehicle>(call.reg(t5))->cs;
+        const uint32_t cs22 = as<Vehicle>(derbyVictim)->cs;
         const uint32_t cs21Plus16 = cs21 + 0x10;
         const uint32_t cs22Plus16 = cs22 + 0x10;
         call.leave64(v0, derbyFrontHigh);
@@ -18463,7 +18475,7 @@ derbyHitPlace:
 derbyMathfAddVector3:
     // type: s1 TakeHitDat
     as<TakeHitDat>(call.reg(s1))->point = call.reg(s0);
-    call.leave(t5, as<Launcher>(launcherSaved)->specialTarget);
+    derbyVictim = as<Launcher>(launcherSaved)->specialTarget;
     goto derbyHitDamage;
 derbyHitAtCar:
     call.leave(v0, call.reg(a0) + 0x1d0);
@@ -18479,7 +18491,7 @@ derbyHitDamage:
     {
         call.leave(a1, call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow));
         // type: t5 Vehicle
-        call.leave(t0, as<Vehicle>(call.reg(t5))->ownerId);
+        call.leave(t0, as<Vehicle>(derbyVictim)->ownerId);
         call.leave(a2, 5);
     }
     else
@@ -18487,7 +18499,7 @@ derbyHitDamage:
     derbyHitPartial:
         call.move(a2, s2);
         // type: t5 Vehicle
-        call.leave(t0, as<Vehicle>(call.reg(t5))->ownerId);
+        call.leave(t0, as<Vehicle>(derbyVictim)->ownerId);
         call.leave(a1, call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow));
     }
 derbyDispatch:

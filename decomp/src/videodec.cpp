@@ -5,6 +5,7 @@
 #include "records/VideoDec.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::VideoDec;
@@ -635,10 +636,13 @@ TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
     {
         kDispSetTags = 0x1c13c0, kSwitchThread = 0x1df4c0, kErrMessage = 0x1df800, kVideoDecGetState = 0x1fe720, kVoBufIncCount = 0x1fee18, kVoBufGetData = 0x1fee98, kSceMpegGetPicture = 0x2089e0, kSceMpegIsEnd = 0x208af8, kSceMpegReset = 0x208b18, kAfterWaitTag = 0x1fe9a0, kAfterVoBufGetData = 0x1fe9ac, kAfterSceMpegGetPicture = 0x1fe9c0, kAfterErrMessage = 0x1fe9d4, kAfterSetTopTags = 0x1fea78, kAfterSetBottomTags = 0x1feac4, kAfterVoBufIncCount = 0x1feafc, kAfterYield = 0x1feb04, kAfterSceMpegIsEnd = 0x1feb0c, kAfterVideoDecGetState = 0x1feb1c, kAfterSceMpegReset = 0x1feb38, kWaitTag = 0x1fe998, kNextTagPair = 0x1fea30, kNextPicture = 0x1fe9a4, kGotPicture = 0x1fe9d8, kTagsSet = 0x1feaf0, kPictureDone = 0x1feaf4, kStop = 0x1feb30
     };
-    uint32_t entryIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar entryNumber{call, s1}; // s1
+    const RegVar tagByteOffset{call, s4}; // s4
+    const RegVar dataByteOffset{call, s6}; // s6
+    uint32_t entryIndex = entryNumber; // what s1 holds (a resume re-enters here)
     uint32_t fieldTagOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t tagOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t dataOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t tagOffset = tagByteOffset; // what s4 holds (a resume re-enters here)
+    uint32_t dataOffset = dataByteOffset; // what s6 holds (a resume re-enters here)
     uint32_t widthSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t heightSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xc0, {{ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}}); };
@@ -738,8 +742,8 @@ gotPicture:
             call.leave(v1, voBuf2);
             call.leave(a1, sym::voBuf.address);
             call.leave(s0, width);
-            call.leave(s1, 0);
-            entryIndex = call.reg(s1);
+            entryNumber = 0;
+            entryIndex = entryNumber;
             call.leave(s2, height);
             call.leave(s5, offsetX);
             call.leave(s7, offsetY);
@@ -751,10 +755,10 @@ gotPicture:
         {
             call.leave64(s3, 0x1ab40ull);
             fieldTagOffset = call.reg(s3);
-            call.leave(s4, 0);
-            tagOffset = call.reg(s4);
-            call.leave(s6, 0);
-            dataOffset = call.reg(s6);
+            tagByteOffset = 0;
+            tagOffset = tagByteOffset;
+            dataByteOffset = 0;
+            dataOffset = dataByteOffset;
         }
         while (true)
         {
@@ -799,8 +803,8 @@ gotPicture:
                 call.leave64(t1, offsetY3);
                 call.leave64(t2, widthArg2);
                 call.leave64(t3, halfHeight3);
-                call.leave(s1, nextEntry);
-                entryIndex = call.reg(s1);
+                entryNumber = nextEntry;
+                entryIndex = entryNumber;
             }
             if (call.callGuest(8, kDispSetTags, kAfterSetBottomTags)) return;
         afterSetBottomTags:
@@ -813,10 +817,10 @@ gotPicture:
                 call.leave64(v1, 0x85740ull);
                 call.leave(a0, entriesLeft);
                 call.leave(a1, sym::voBuf.address);
-                call.leave(s4, nextTagOffset);
-                tagOffset = call.reg(s4);
-                call.leave(s6, nextData);
-                dataOffset = call.reg(s6);
+                tagByteOffset = nextTagOffset;
+                tagOffset = tagByteOffset;
+                dataByteOffset = nextData;
+                dataOffset = dataByteOffset;
             }
             if (wide(entriesLeft) == 0)
                 break;

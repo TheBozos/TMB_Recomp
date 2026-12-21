@@ -8,6 +8,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::records::Infile;
 using tmb::decomp::records::VideoDec;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/ReadBuf.h"
 using tmb::decomp::as;
@@ -1215,6 +1216,7 @@ TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
     {
         kReadBufCreate = 0x1ec5f8, kStrFileOpen = 0x1ee8d8, kVideoDecCreate = 0x1fe590, kVideoDecSetStream = 0x1fe698, kVoBufCreate = 0x1fed98, kAudioDecCreate = 0x200c08, kSceMpegInit = 0x2086b8, kExit = 0x2231c0, kAddIntcHandler = 0x223280, kAddDmacHandler = 0x2232b0, kCreateThread = 0x2233a0, kStartThread = 0x2233c0, kEnableIntc = 0x224090, kReadBufMade = 0x1df550, kMpegReady = 0x1df558, kVideoDecMade = 0x1df590, kAudioDecMade = 0x1df5ac, kVideoStreamSet = 0x1df5c8, kAudioStreamSet = 0x1df5ec, kVoBufMade = 0x1df618, kDefaultThreadMade = 0x1df660, kDefaultThreadStarted = 0x1df670, kDecoderThreadMade = 0x1df6ac, kDecoderThreadStarted = 0x1df6bc, kOpened = 0x1df6cc, kExited = 0x1df6dc, kVblankHandlerAdded = 0x1df6f0, kVblankEnabled = 0x1df6fc, kDmacHandlerAdded = 0x1df710, kHandlers = 0x1df6e0
     };
+    const RegVar threadGp{call, gpValue}; // gpValue
     const auto finish = [&] { call.close64(0x50, {{file, 0x30}, {videoDecP, 0x20}, {ra, 0x40}, {priority, 0x10}, {gpValue, 0}}); };
     switch (call.from)
     {
@@ -1341,8 +1343,8 @@ voBufMade:
         call.leave(v1, 0x1df7e8u);
         call.leave(a1, sym::defStack.address);
     }
-    call.leave(gpValue, 0x500000);
-    call.leave(gpValue, call.reg(gpValue) - 0x1190); // o_gp
+    threadGp = 0x500000;
+    threadGp = threadGp - 0x1190; // o_gp
     {
         element<&GameData::th_param01>(call.reg(v0) + 0x4) = 0x1df7e8u;
         const uint64_t threadParamAt = call.reg64(v0);
@@ -1352,7 +1354,7 @@ voBufMade:
         call.leave(a2, 0x800);
     }
     element<&GameData::th_param01>(call.reg(v0) + 0x14) = call.reg(priority);
-    element<&GameData::th_param01>(call.reg(v0) + 0x10) = call.reg(gpValue);
+    element<&GameData::th_param01>(call.reg(v0) + 0x10) = threadGp;
     element<&GameData::th_param01>(call.reg(v0) + 0x20) = 0;
     if (call.callGuest(8, kCreateThread, kDefaultThreadMade)) return;
 defaultThreadMade:
@@ -1371,7 +1373,7 @@ defaultThreadStarted:
         call.leave(a1, 0x4000);
     }
     element<&GameData::th_param02>(call.reg(v1) + 0x14) = call.reg(priority);
-    element<&GameData::th_param02>(call.reg(v1) + 0x10) = call.reg(gpValue);
+    element<&GameData::th_param02>(call.reg(v1) + 0x10) = threadGp;
     element<&GameData::th_param02>(call.reg(v1) + 0x20) = 0;
     if (call.callGuest(8, kCreateThread, kDecoderThreadMade)) return;
 decoderThreadMade:

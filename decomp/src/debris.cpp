@@ -7,6 +7,7 @@ using tmb::decomp::records::Fx;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/hiergroup.h"
 #include "records/hierhead.h"
@@ -54,13 +55,14 @@ TMB_ROUTINE(0x120228, "InitBefore__11DebrisStuff", calls, none)
     {
         kRecord = 0x120248, kPiece = 0x120270, kRecordSize = 0xb20
     };
+    const RegVar debrisStuff{call, a0}; // a0
     R5900Context *ctx = call.ctx;
     switch (call.from)
     {
     case 0:
         call.leave(a1, 0);
-        call.leave(t2, call.reg(a0) + 0xa20);
-        call.leave(t1, call.reg(a0) + 0x920);
+        call.leave(t2, debrisStuff + 0xa20);
+        call.leave(t1, debrisStuff + 0x920);
         call.leave(t4, kRecordSize);
         call.leave(t0, 0xffffffffu);
         call.leave(t3, kRecordSize);
@@ -76,14 +78,14 @@ TMB_ROUTINE(0x120228, "InitBefore__11DebrisStuff", calls, none)
 record:
     call.leave(a3, call.reg(a1) + 1);
     call.leave(a2, 0x3f);
-    call.leave(v1, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.reg(v0) + debrisStuff);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t3)));
     // type: v1 Debris
     as<Debris>(call.reg(v1))->frame = 0;
     as<Debris>(call.reg(v1))->inUse = 0;
     call.leave(a1, call.reg(v0) + call.reg(t2));
     call.leave(v1, call.reg(v0) + call.reg(t1));
-    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v0, call.reg(v0) + debrisStuff);
 piece:
     for (;;)
     {
@@ -133,8 +135,9 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kRecord = 0x1202f0, kPiece = 0x120300,
         kCreated = 0x120308, kAdded = 0x120314, kRecordSize = 0xb20
     };
+    const RegVar pieceWordAt{call, s0}; // s0
     uint32_t piecesAtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t word = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t word = pieceWordAt; // what s0 holds (a resume re-enters here)
     uint32_t kRecordSizeSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     R5900Context *ctx = call.ctx;
     switch (call.from)
@@ -166,8 +169,8 @@ TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
 record:
     call.leave(s2, call.reg(v1) + 1);
     call.leave(s1, 0x3f);
-    call.leave(s0, call.reg(v0) + piecesAtSaved);
-    word = call.reg(s0);
+    pieceWordAt = call.reg(v0) + piecesAtSaved;
+    word = pieceWordAt;
 piece:
     call.leave(s1, call.reg(s1) - 1);
     if (call.callGuest(8, kCsCreate, kCreated))
@@ -180,8 +183,8 @@ created:
 added:
     {
         const bool more = static_cast<int64_t>(call.reg64(s1)) >= 0;
-        call.leave(s0, word + 4);
-        word = call.reg(s0);
+        pieceWordAt = word + 4;
+        word = pieceWordAt;
         if (more)
         {
             if (call.checkpoint(32, kPiece))
@@ -216,13 +219,14 @@ TMB_ROUTINE(0x120350, "InitForReplay__11DebrisStuff", calls, none)
     {
         kRecord = 0x120370, kPiece = 0x120398, kRecordSize = 0xb20
     };
+    const RegVar debrisStuff{call, a0}; // a0
     R5900Context *ctx = call.ctx;
     switch (call.from)
     {
     case 0:
         call.leave(a1, 0);
-        call.leave(t3, call.reg(a0) + 0xa20);
-        call.leave(t2, call.reg(a0) + 0x920);
+        call.leave(t3, debrisStuff + 0xa20);
+        call.leave(t2, debrisStuff + 0x920);
         call.leave(t5, kRecordSize);
         call.leave(t1, 0xffffffffu);
         call.leave(t4, kRecordSize);
@@ -238,14 +242,14 @@ TMB_ROUTINE(0x120350, "InitForReplay__11DebrisStuff", calls, none)
 record:
     call.leave(t0, call.reg(a1) + 1);
     call.leave(a3, 0x3f);
-    call.leave(v1, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.reg(v0) + debrisStuff);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t4)));
     // type: v1 Debris
     as<Debris>(call.reg(v1))->frame = 0;
     as<Debris>(call.reg(v1))->inUse = 0;
     call.leave(a2, call.reg(v0) + call.reg(t3));
     call.leave(a1, call.reg(v0) + call.reg(t2));
-    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v0, call.reg(v0) + debrisStuff);
 piece:
     for (;;)
     {
@@ -299,8 +303,9 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
         kTimerGetFrameTime = 0x1f6b38, kDebrisUpdate = 0x120e20, kTimed = 0x12041c, kRecord = 0x120430,
         kUpdated = 0x120450, kRecordSize = 0xb20, k15 = 0x41700000
     };
+    const RegVar debrisRecord{call, s0}; // s0
     uint32_t noGroundMode = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t debris = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t debris = debrisRecord; // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -339,8 +344,8 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
 record:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, debris + kRecordSize);
-        debris = call.reg(s0);
+        debrisRecord = debris + kRecordSize;
+        debris = debrisRecord;
     }
     else
     {
@@ -350,8 +355,8 @@ record:
         if (call.callGuest(8, kDebrisUpdate, kUpdated, {argIn64(a0, call.reg64(s0))}))
             return;
     updated:
-        call.leave(s0, debris + kRecordSize);
-        debris = call.reg(s0);
+        debrisRecord = debris + kRecordSize;
+        debris = debrisRecord;
     }
     {
         const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1));
@@ -410,12 +415,17 @@ TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kHdHatTest = 0x1cec90, kMathfRotMatrixRPH = 0x1db230, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kTerrainGetQuickHAT = 0x1f02b8, kTimerGetFrameTime = 0x1f6b38, kAfterTimerGetFrameTime = 0x120e6c, kAfterParticleKillFx1 = 0x120efc, kAfterBoundFAngle1 = 0x120f90, kAfterBoundFAngle2 = 0x120f9c, kAfterBoundFAngle3 = 0x120fa8, kAfterMathfRotMatrixRPH1 = 0x120fb8, kAfterTerrainGetQuickHAT = 0x120ff8, kAfterHdHatTest = 0x121040, kAfterSmoothEasyIn = 0x12113c, kAfterSmoothEasyInAngle1 = 0x121190, kAfterSmoothEasyInAngle2 = 0x1211c8, kAfterMathfRotMatrixRPH2 = 0x1211e0, kAfterParticleKillFx2 = 0x121238, kNextPiece = 0x120eb0, kClearPiece = 0x121218
     };
+    const RegVar pieceOffsetBytes{call, fp}; // fp
+    const RegVar pieceCursor{call, s3}; // s3
+    const RegVar thisDebris{call, s4}; // s4
+    const RegVar pieceWordOffset{call, s5}; // s5
+    const RegVar pieceTable{call, s7}; // s7
     uint32_t noFx = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t pieceSlot = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t pieceOffset = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t piecesStart = call.reg(s7); // what s7 holds (a resume re-enters here)
-    uint32_t pieceByteOffset = call.reg(fp); // what fp holds (a resume re-enters here)
-    uint32_t debris = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t pieceSlot = pieceCursor; // what s3 holds (a resume re-enters here)
+    uint32_t pieceOffset = pieceWordOffset; // what s5 holds (a resume re-enters here)
+    uint32_t piecesStart = pieceTable; // what s7 holds (a resume re-enters here)
+    uint32_t pieceByteOffset = pieceOffsetBytes; // what fp holds (a resume re-enters here)
+    uint32_t debris = thisDebris; // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -463,7 +473,7 @@ TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
     }
     call.open64(0xe0, {{s4, 0x50}, {ra, 0xa0}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     call.move(s4, a0);
-    debris = call.reg(s4);
+    debris = thisDebris;
     as<DebrisUpdateFrame>(call.sp())->savedF25 = f[25];
     as<DebrisUpdateFrame>(call.sp())->savedF24 = f[24];
     as<DebrisUpdateFrame>(call.sp())->savedF23 = f[23];
@@ -494,13 +504,13 @@ afterTimerGetFrameTime:
             const uint64_t selfCopy = keptS4;
             self = static_cast<uint32_t>(selfCopy);
             call.leave64(s1, selfCopy);
-            call.leave(s3, piecesBase2);
-            pieceSlot = call.reg(s3);
+            pieceCursor = piecesBase2;
+            pieceSlot = pieceCursor;
             call.leave(s6, 0);
-            call.leave(s7, piecesBase2);
-            piecesStart = call.reg(s7);
-            call.leave(fp, 0);
-            pieceByteOffset = call.reg(fp);
+            pieceTable = piecesBase2;
+            piecesStart = pieceTable;
+            pieceOffsetBytes = 0;
+            pieceByteOffset = pieceOffsetBytes;
         }
     }
 nextPiece:
@@ -512,8 +522,8 @@ nextPiece:
     call.leave64(v0, call.reg64(s6) & 0x1ull);
     if (bozo::fcond(ctx))
     {
-        call.leave(s5, call.reg(s6) << 2);
-        pieceOffset = call.reg(s5);
+        pieceWordOffset = call.reg(s6) << 2;
+        pieceOffset = pieceWordOffset;
         if (call.reg64(v0) != 0)
             goto move;
         {
@@ -531,7 +541,7 @@ nextPiece:
             call.leave(s2, 0xffffffffu);
             noFx = call.reg(s2);
             call.leave64(s5, pieceOffsetWide);
-            pieceOffset = call.reg(s5);
+            pieceOffset = pieceWordOffset;
         }
         if (wide(fx) == 0xffffffffffffffffull)
             goto move;
@@ -541,8 +551,8 @@ nextPiece:
     }
     else
     {
-        call.leave(s5, call.reg(s6) << 2);
-        pieceOffset = call.reg(s5);
+        pieceWordOffset = call.reg(s6) << 2;
+        pieceOffset = pieceWordOffset;
     }
 move:
     {
@@ -852,10 +862,10 @@ pieceDone:
         const uint32_t nextPieceOffset = pieceByteOffset + 4;
         call.leave(v0, indexBelow64);
         call.leave(s1, nextVector);
-        call.leave(s3, nextS3);
-        pieceSlot = call.reg(s3);
-        call.leave(fp, nextPieceOffset);
-        pieceByteOffset = call.reg(fp);
+        pieceCursor = nextS3;
+        pieceSlot = pieceCursor;
+        pieceOffsetBytes = nextPieceOffset;
+        pieceByteOffset = pieceOffsetBytes;
     }
     if (wide(indexBelow64) != 0)
     {
@@ -934,16 +944,16 @@ done:
         call.leave64(s2, savedS2);
         noFx = call.reg(s2);
         call.leave64(s3, savedS3);
-        pieceSlot = call.reg(s3);
+        pieceSlot = pieceCursor;
         call.leave64(s4, savedS4);
-        debris = call.reg(s4);
+        debris = thisDebris;
         call.leave64(s5, savedS5);
-        pieceOffset = call.reg(s5);
+        pieceOffset = pieceWordOffset;
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
-        piecesStart = call.reg(s7);
+        piecesStart = pieceTable;
         call.leave64(fp, savedFp);
-        pieceByteOffset = call.reg(fp);
+        pieceByteOffset = pieceOffsetBytes;
     }
     call.leave(sp, call.sp() + 0xe0);
     return;
@@ -1037,7 +1047,8 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     {
         kHierSetCsEpNode = 0x1d4ed8, kTransform1da298 = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfRPHFromMatrix = 0x1dbc60, kMathfRotationFromVector = 0x1dbd98, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e67d0, kParticleGetParticle = 0x1e7088, kParticleKillFx = 0x1e70b0, kTimerGetFrameTime = 0x1f6b38, kAfterParticleKillFx = 0x1205b4, kAfterTimerGetFrameTime = 0x1205d4, kAfterHierSetCsEpNode1 = 0x120758, kAfterMathfRotMatrixRPH1 = 0x120774, kAfterTransform1 = 0x120788, kAfterMathfRotationFromVector1 = 0x1207d0, kAfterMathfRotMatrixRPH2 = 0x1207dc, kAfterMathfRandf1 = 0x1207ec, kAfterMathfRandf2 = 0x12080c, kAfterTransform2 = 0x120838, kAfterMathfCopyVector1 = 0x120848, kAfterHierSetCsEpNode2 = 0x120894, kAfterMathfRotMatrixRPH3 = 0x1208c8, kAfterTransform3 = 0x1208dc, kAfterMathfRotationFromVector2 = 0x120924, kAfterMathfRotMatrixRPH4 = 0x120934, kAfterMathfMulMatrix = 0x120944, kAfterMathfRandf3 = 0x120954, kAfterMathfRandf4 = 0x120974, kAfterTransform4 = 0x1209a0, kAfterMathfRPHFromMatrix = 0x1209b0, kAfterHierSetCsEpNode3 = 0x1209ec, kAfterMathfRandf5 = 0x120a14, kAfterMathfRotMatrixRPH5 = 0x120a40, kAfterMathfRandf6 = 0x120a70, kAfterMathfRand1 = 0x120aa0, kAfterMathfRandf7 = 0x120ab0, kAfterMathfRandf8 = 0x120ac8, kAfterMathfRandf9 = 0x120aec, kAfterTransform5 = 0x120b28, kAfterMathfCopyVector2 = 0x120b44, kAfterParticleCreateFx = 0x120b90, kAfterParticleGetParticle = 0x120ba4, kAfterMathfRotMatrixRPH6 = 0x120c2c, kAfterTransform6 = 0x120c3c, kAfterMathfRand2 = 0x120c94, kAfterMathfRandf10 = 0x120cac, kAfterMathfRandf11 = 0x120cdc, kAfterMathfRand3 = 0x120d08, kAfterMathfRandf12 = 0x120d20, kAfterMathfRandf13 = 0x120d50, kFindFree = 0x120528, kKillFx = 0x1205a0, kNextNode = 0x120660
     };
-    uint32_t pieceVecOffset = call.reg(fp); // what fp holds (a resume re-enters here)
+    const RegVar pieceVectorSlot{call, fp}; // fp
+    uint32_t pieceVecOffset = pieceVectorSlot; // what fp holds (a resume re-enters here)
     uint32_t firstChildSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1438,8 +1449,8 @@ checkOpcode:
         call.leave(a0, pieces2);
         call.leave(a1, firstChild2);
         call.leave(s0, pieceAt);
-        call.leave(fp, pieceVectorOffset);
-        pieceVecOffset = call.reg(fp);
+        pieceVectorSlot = pieceVectorOffset;
+        pieceVecOffset = pieceVectorSlot;
     }
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode1)) return;
 afterHierSetCsEpNode1:
@@ -1564,8 +1575,8 @@ checkOpcode4:
             call.leave(a1, firstChild3);
             call.leave(s1, pieceAt4);
             call.leave(s3, firstChildSavedPlus16);
-            call.leave(fp, pieceVectorOffset2);
-            pieceVecOffset = call.reg(fp);
+            pieceVectorSlot = pieceVectorOffset2;
+            pieceVecOffset = pieceVectorSlot;
         }
         if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode2)) return;
     afterHierSetCsEpNode2:
@@ -1828,8 +1839,8 @@ storeSide:
         call.leave64(a0, matrix);
         call.leave64(a1, vector3);
         call.leave(a2, out3);
-        call.leave(fp, pieceVectorOffset3);
-        pieceVecOffset = call.reg(fp);
+        pieceVectorSlot = pieceVectorOffset3;
+        pieceVecOffset = pieceVectorSlot;
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform5)) return;
 afterTransform5:

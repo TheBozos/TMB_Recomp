@@ -7,6 +7,7 @@
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
@@ -473,9 +474,12 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
         int reg;
         uint32_t offset;
     } kFloats[] = {{22, 0x70}, {21, 0x68}, {20, 0x60}};
-    uint32_t resultCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t tireCursor = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t tiresLeft = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar tireResult{call, s0}; // s0
+    const RegVar tireRecord{call, s1}; // s1
+    const RegVar tiresToGo{call, s2}; // s2
+    uint32_t resultCursor = tireResult; // what s0 holds (a resume re-enters here)
+    uint32_t tireCursor = tireRecord; // what s1 holds (a resume re-enters here)
+    uint32_t tiresLeft = tiresToGo; // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &normalSide = f[20]; // f20
@@ -488,12 +492,12 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         call.leave(s4, 0x1b0000);
         call.leave(s3, 1);
-        call.leave(s2, 3);
-        tiresLeft = call.reg(s2);
-        call.leave(s1, call.reg(a0) + 0x1a90);
-        tireCursor = call.reg(s1);
+        tiresToGo = 3;
+        tiresLeft = tiresToGo;
+        tireRecord = call.reg(a0) + 0x1a90;
+        tireCursor = tireRecord;
         call.move(s0, a1);
-        resultCursor = call.reg(s0);
+        resultCursor = tireResult;
         f[22] = kDepth;
         f[21] = 0;
         normalSide = kSide;
@@ -514,8 +518,8 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
             call.leave64(v0, hit);
             if (hit != 0)
             {
-                call.leave(s0, result + 0x40);
-                resultCursor = call.reg(s0);
+                tireResult = result + 0x40;
+                resultCursor = tireResult;
                 goto counted;
             }
             pointX = call.read<uint32_t>(tire + 0x30);
@@ -550,13 +554,13 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
         }
     set:
         call.leave(v1, sdata->game);
-        call.leave(s0, resultCursor + 0x40);
-        resultCursor = call.reg(s0);
+        tireResult = resultCursor + 0x40;
+        resultCursor = tireResult;
     counted:
-        call.leave(s2, tiresLeft - 1);
-        tiresLeft = call.reg(s2);
-        call.leave(s1, tireCursor + 0xf0);
-        tireCursor = call.reg(s1);
+        tiresToGo = tiresLeft - 1;
+        tiresLeft = tiresToGo;
+        tireRecord = tireCursor + 0xf0;
+        tireCursor = tireRecord;
         if (static_cast<int32_t>(tiresLeft) < 0)
             break;
         if (call.checkpoint(32, kNext))
@@ -627,8 +631,10 @@ TMB_ROUTINE(0x1180f8, "collisCheckExtraPoints__7Vehicle", calls, none)
     {
         kCheckBodyResult = 0x118178, kNext = 0x118130, kChecked = 0x118144
     };
-    uint32_t pointIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t result = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar resultCursor{call, s0}; // s0
+    const RegVar bodyIndex{call, s1}; // s1
+    uint32_t pointIndex = bodyIndex; // what s1 holds (a resume re-enters here)
+    uint32_t result = resultCursor; // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -643,16 +649,16 @@ TMB_ROUTINE(0x1180f8, "collisCheckExtraPoints__7Vehicle", calls, none)
                 const uint64_t selfIn = vehicle;
                 self = static_cast<uint32_t>(selfIn);
                 call.leave(v1, extraPointCountSaved);
-                call.leave(s1, 15);
-                pointIndex = call.reg(s1);
+                bodyIndex = 15;
+                pointIndex = bodyIndex;
                 call.leave64(s2, selfIn);
             }
         }
         if (wide(extraPointCount) == 0)
             return finish();
         call.leave(v0, 15 < static_cast<int32_t>(call.reg(v1) + 15));
-        call.leave(s0, self + 0xf00);
-        result = call.reg(s0);
+        resultCursor = self + 0xf00;
+        result = resultCursor;
         if (call.reg64(v0) == 0)
             return finish();
         break;
@@ -682,10 +688,10 @@ TMB_ROUTINE(0x1180f8, "collisCheckExtraPoints__7Vehicle", calls, none)
             morePoints = static_cast<int32_t>(nextIndex) < static_cast<int32_t>(pointEnd);
             const uint32_t resultPlus64 = result + 0x40;
             call.leave(v0, morePoints);
-            call.leave(s0, resultPlus64);
-            result = call.reg(s0);
-            call.leave(s1, nextIndex);
-            pointIndex = call.reg(s1);
+            resultCursor = resultPlus64;
+            result = resultCursor;
+            bodyIndex = nextIndex;
+            pointIndex = bodyIndex;
         }
         if (wide(morePoints) == 0)
             break;
@@ -794,7 +800,8 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
     {
         kCsToCsCollision = 0x11aa48, kNext = 0x11aa00, kResolved = 0x11aa20
     };
-    uint32_t record = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar recordCursor{call, s0}; // s0
+    uint32_t record = recordCursor; // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     const auto readByte = [&](uint32_t address) {
@@ -830,8 +837,8 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
             const uint32_t recordsLeft = call.reg(a1) - call.reg(s1);
             const uint32_t firstRecord = firstRecordOffset + self;
             call.leave(v0, firstRecordOffset);
-            call.leave(s0, firstRecord);
-            record = call.reg(s0);
+            recordCursor = firstRecord;
+            record = recordCursor;
             call.leave(s1, recordsLeft);
         }
         break;
@@ -856,8 +863,8 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
         }
     counted:
         call.leave(s1, call.reg(s1) - 1);
-        call.leave(s0, record + 0x40);
-        record = call.reg(s0);
+        recordCursor = record + 0x40;
+        record = recordCursor;
         if (call.reg64(s1) == 0)
             break;
         if (call.checkpoint(32, kNext))
@@ -2759,7 +2766,8 @@ TMB_ROUTINE(0x11a058, "collisCheckSolidCollision__7VehicleP8_fvectorT1", calls, 
         kAfterMathfDotProduct2 = 0x11a1c8, kAfterMathfHeadingFromPointToPoint2 = 0x11a1e8,
         kAfterBoundFAngle2 = 0x11a1fc
     };
-    uint32_t attractor = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar attractorList{call, s4}; // s4
+    uint32_t attractor = attractorList; // what s4 holds (a resume re-enters here)
     uint32_t linkBase = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t attractPoint = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -2806,8 +2814,8 @@ TMB_ROUTINE(0x11a058, "collisCheckSolidCollision__7VehicleP8_fvectorT1", calls, 
     call.move(s0, a2);
     if (wide(driver) != 0)
     {
-        call.leave(s4, as<Driver>(driver)->attractorPoints);
-        attractor = call.reg(s4);
+        attractorList = as<Driver>(driver)->attractorPoints;
+        attractor = attractorList;
     }
     else
     {
@@ -2816,8 +2824,8 @@ TMB_ROUTINE(0x11a058, "collisCheckSolidCollision__7VehicleP8_fvectorT1", calls, 
         const uint32_t attractorPoints = element<&TheGame::drivers>(driversHigh + 0x66d0).attractorPoints;
         call.leave(v0, driversHigh);
         call.leave(v1, 0x140000);
-        call.leave(s4, attractorPoints);
-        attractor = call.reg(s4);
+        attractorList = attractorPoints;
+        attractor = attractorList;
     }
     call.leave(s3, call.reg(a0) + 0x1d0);
     if (call.reg64(s4) == 0)
@@ -4422,10 +4430,14 @@ TMB_ROUTINE(0x11bd08, "collisClearAllHitsBetweenCars__7VehicleP7VehicleP8_fvecto
     {
         kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kThisPositionCopied = 0x11bf48, kThisMatrixCopied = 0x11bf84, kOtherPositionCopied = 0x11bfb8, kThisHit = 0x11bd70, kOtherHit = 0x11bde0
     };
-    uint32_t otherDirection = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t fVector = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t other = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar thisCar{call, s0}; // s0
+    const RegVar otherCar{call, s1}; // s1
+    const RegVar thisDirection{call, s2}; // s2
+    const RegVar otherDirVec{call, s3}; // s3
+    uint32_t otherDirection = otherDirVec; // what s3 holds (a resume re-enters here)
+    uint32_t fVector = thisDirection; // what s2 holds (a resume re-enters here)
+    uint32_t self = thisCar; // what s0 holds (a resume re-enters here)
+    uint32_t other = otherCar; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &thisShare = f[21]; // f21
@@ -4463,17 +4475,17 @@ TMB_ROUTINE(0x11bd08, "collisClearAllHitsBetweenCars__7VehicleP7VehicleP8_fvecto
         call.leave(t0, 0xf);
         call.leave(t1, 4);
         call.leave64(s0, vehicle);
-        self = call.reg(s0);
+        self = thisCar;
         call.leave64(s2, dirThis);
-        fVector = call.reg(s2);
+        fVector = thisDirection;
         call.leave64(s3, dirOther);
-        otherDirection = call.reg(s3);
+        otherDirection = otherDirVec;
     }
     if (wide(carCollisionTest) == 0)
         call.leave64(t0, 4ull);
     call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(wide(testPointCount)));
     call.move(s1, a1);
-    other = call.reg(s1);
+    other = otherCar;
     if (call.reg64(v0) == 0)
         goto otherHits;
     {
@@ -4747,13 +4759,13 @@ separate:
             call.leave(a0, otherMatrixAt);
             call.leave(a1, cs2Plus32);
             call.leave64(s0, savedS0);
-            self = call.reg(s0);
+            self = thisCar;
             call.leave64(s1, savedS1);
-            other = call.reg(s1);
+            other = otherCar;
             call.leave64(s2, savedS2);
-            fVector = call.reg(s2);
+            fVector = thisDirection;
             call.leave64(s3, savedS3);
-            otherDirection = call.reg(s3);
+            otherDirection = otherDirVec;
             call.leave64(ra, savedRa);
         }
         call.leave(sp, call.sp() + 0x70);
@@ -4812,8 +4824,9 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
     {
         kTireInitializeFreeFall = 0x18ace0, kTireUpdateRotationFromPlane = 0x18b570, kTireIsDrivableSlope = 0x18b6b8, kHdHatTest = 0x1cec90, kTransform = 0x1da298, kMathfCopyVector = 0x1daf88, kMathfMatrixFromNormal = 0x1dbef0, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kGround = 0x1174b8, kSlopeChecked = 0x1174e8, kNormalCopied = 0x117538, kLandedRotation = 0x117554, kLanded = 0x117560, kFallStarted = 0x1175ac, kFallNormal = 0x1176f0, kFallMatrix = 0x117700, kFallTurned = 0x117710, kEasedX = 0x11772c, kEasedY = 0x117744, kEasedZ = 0x11775c, kDone = 0x117770
     };
+    const RegVar tireOnGround{call, s3}; // s3
     uint32_t tire0AtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t result = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t result = tireOnGround; // what s3 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -4869,8 +4882,8 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
         vehicleSaved = call.reg(s1);
         call.leave(s2, tire0At);
         tire0AtSaved = call.reg(s2);
-        call.leave(s3, 1);
-        result = call.reg(s3);
+        tireOnGround = 1;
+        result = tireOnGround;
     }
     if (call.callGuest(8, kHdHatTest, kGround)) return;
 ground:
@@ -4895,8 +4908,8 @@ ground:
 slopeChecked:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s3, 0);
-        result = call.reg(s3);
+        tireOnGround = 0;
+        result = tireOnGround;
     }
     else
     {
@@ -4950,8 +4963,8 @@ slopeChecked:
             as<Vehicle>(vehicleSaved)->steepContact = 0;
             goto onGround;
         }
-        call.leave(s3, 0);
-        result = call.reg(s3);
+        tireOnGround = 0;
+        result = tireOnGround;
     }
 onGround:
     as<Vehicle>(vehicleSaved)->tiresInAir = 0;
@@ -5540,7 +5553,8 @@ TMB_ROUTINE(0x1177a0, "collisCheckTires__7Vehicle", calls, none)
     {
         kCollisCheckForPunt = 0x117ac8, kCollisCheckForPuntFail = 0x117b28, kCollisCheckDefaultHeight = 0x117b88, kDispatchHit = 0x142d98, kTireUpdateTires = 0x189c90, kHdCsTest = 0x1c4ca8, kHdCarTest = 0x1c8db0, kMathfSubVector = 0x1daf28, kSimpleTested = 0x11783c, kCarTested = 0x117870, kPuntFailChecked = 0x117878, kRetested = 0x117890, kPuntFailAgain = 0x117898, kPuntChecked = 0x1178e8, kPuntTested = 0x117900, kPuntTestFailChecked = 0x117908, kCarTestsDone = 0x117920, kTestsDone = 0x117984, kHitOffset = 0x117a18, kRamDispatched = 0x117a30, kHeightChecked = 0x117a80, kDone = 0x117a98, kClearAfterFail = 0x1178c0, kClearHit = 0x117948, kRamHit = 0x1179c8
     };
-    uint32_t oneHitDispatched = call.reg(s6); // what s6 holds (a resume re-enters here)
+    const RegVar ramWasDispatched{call, s6}; // s6
+    uint32_t oneHitDispatched = ramWasDispatched; // what s6 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -5595,8 +5609,8 @@ TMB_ROUTINE(0x1177a0, "collisCheckTires__7Vehicle", calls, none)
         call.leave(a0, cs);
         call.leave64(s0, vehicle);
         vehicleSaved = call.reg(s0);
-        call.leave(s6, 0);
-        oneHitDispatched = call.reg(s6);
+        ramWasDispatched = 0;
+        oneHitDispatched = ramWasDispatched;
     }
     if (wide(tireTestOnly) != 0)
     {
@@ -5810,8 +5824,8 @@ ramHit:
             const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(a1, cs2Plus16);
             call.leave64(a2, rhs);
-            call.leave(s6, 1);
-            oneHitDispatched = call.reg(s6);
+            ramWasDispatched = 1;
+            oneHitDispatched = ramWasDispatched;
         }
         if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
     hitOffset:
@@ -5922,8 +5936,10 @@ TMB_ROUTINE(0x115b78, "collisInitPoints__7Vehicle", calls, none)
     {
         kTireInitializeFreeFall = 0x18ace0, kMathfSetFVector = 0x1dc008, kPoint5c0 = 0x115bc8, kPoint5d0 = 0x115be0, kPoint5e0 = 0x115bf4, kPoint5f0 = 0x115c0c, kPoint600 = 0x115c28, kPoint610 = 0x115c48, kPoint620 = 0x115c68, kPoint630 = 0x115c80, kPoint640 = 0x115ca8, kPoint650 = 0x115cd0, kPoint660 = 0x115ce8, kPoint670 = 0x115d08, kPoint680 = 0x115d28, kPoint690 = 0x115d44, kPoint6a0 = 0x115d70, kPoint6b0 = 0x115d9c, kPoint6c0 = 0x115db0, kPoint6d0 = 0x115dc8, kPoint6e0 = 0x115de0, kPoint6f0 = 0x115df8, kPoint700 = 0x115e0c, kPoint710 = 0x115e20, kTireReset = 0x115ea4, kMoveBack = 0x115e50, kTire = 0x115e98
     };
-    uint32_t tireRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar tireCursor{call, s0}; // s0
+    const RegVar thisCar{call, s1}; // s1
+    uint32_t tireRecord = tireCursor; // what s0 holds (a resume re-enters here)
+    uint32_t self = thisCar; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &pointX = f[12]; // f12
@@ -6007,7 +6023,7 @@ TMB_ROUTINE(0x115b78, "collisInitPoints__7Vehicle", calls, none)
         call.leave(at, 0x3f000000);
         call.leave(a0, vector);
         call.leave64(s1, vehicle);
-        self = call.reg(s1);
+        self = thisCar;
     }
     if (call.callGuest(8, kMathfSetFVector, kPoint5c0)) return;
 point5c0:
@@ -6272,8 +6288,8 @@ tires:
         f[20] = 0x3f800000u;
         const uint32_t tire0At = self + 0x1a90;
         call.leave(at, 0x3f800000);
-        call.leave(s0, tire0At);
-        tireRecord = call.reg(s0);
+        tireCursor = tire0At;
+        tireRecord = tireCursor;
         call.leave(s2, 3);
     }
     while (true)
@@ -6287,8 +6303,8 @@ tire:
         as<Vehicle>(tireRecord - 0x1a90)->tires[0].normalX = 0;
         as<Vehicle>(tireRecord - 0x1a90)->tires[0].normalY = 0;
         as<Vehicle>(tireRecord - 0x1a90)->tires[0].normalZ = f[20];
-        call.leave(s0, tireRecord + 0xf0);
-        tireRecord = call.reg(s0);
+        tireCursor = tireRecord + 0xf0;
+        tireRecord = tireCursor;
         if (static_cast<int64_t>(call.reg64(s2)) < 0)
             break;
         if (call.checkpoint(32, kTire)) return;
@@ -6320,9 +6336,9 @@ tire:
         call.leave(a1, cs);
         call.leave(a2, 0x259);
         call.leave64(s0, savedS0);
-        tireRecord = call.reg(s0);
+        tireRecord = tireCursor;
         call.leave64(s1, savedS1);
-        self = call.reg(s1);
+        self = thisCar;
         call.leave64(s2, savedS2);
         call.leave64(ra, savedRa);
     }
@@ -7014,14 +7030,22 @@ TMB_ROUTINE(0x118178, "collisCheckBodyResult__7Vehiclei", calls, none)
     {
         kClapperHit = 0x1156c0, kElevatorCollisionHit = 0x1292f0, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kTakeHit = 0x155c10, kSmasherHit = 0x169d48, kTireIsDrivableSlope = 0x18b6b8, kTireFixDrivableSlope = 0x18b788, kVehicleStunCar = 0x1af4b8, kMathfDotProduct = 0x1da710, kMathfSubVector = 0x1daf28, kDoubleAdd = 0x217f58, kDoubleMul = 0x218018, kDoubleToFloat = 0x2187e8, kFloatToDouble = 0x219b38, kOffsetFound = 0x118204, kDistanceFound = 0x118214, kSpeedDouble = 0x118274, kSpeedScaled = 0x118284, kSpinDouble = 0x118294, kSpinScaled = 0x1182a4, kStrengthSummed = 0x1182b0, kStrengthFound = 0x1182b8, kHitRecord = 0x1182c4, kGroundTested = 0x1182e8, kGroundFixed = 0x118304, kResultDropped = 0x118394, kElevatorHit = 0x1183fc, kTakeHitDone = 0x118428, kInteractiveHit = 0x118484, kClapperHitDone = 0x11856c, kSmasherHitDone = 0x1185e8, kSmasherStunned = 0x1185f8, kStunned = 0x118624, kOtherHit = 0x1186ec, kSlopeTested = 0x118734, kSlopeFixed = 0x118758, kCheckLive = 0x118230, kStrength = 0x118260, kGroundFix = 0x1182f8, kCode3000 = 0x118328, kCode4000 = 0x118344, kDispatchCode4000 = 0x118364, kCode4800 = 0x11839c, kElevator = 0x1183e4, kCode5090 = 0x118404, kCode7000 = 0x118430, kDispatchCode7000 = 0x118458, kNoRecordHit = 0x1184b4, kCheckHitFlag = 0x1184e4, kCode7200 = 0x118514, kClapperGame = 0x118550, kClapper = 0x118554, kCode10011 = 0x1185b4, kNotSmashed = 0x118604, kCode10500 = 0x11862c, kReloadLive = 0x118664, kCode10500Live = 0x118668, kCode10401 = 0x11868c, kCountHit = 0x1186b0, kOtherCode = 0x1186c0, kOtherSlope = 0x118728, kOtherFix = 0x11874c, kCountSlopeHit = 0x11875c, kDone = 0x11877c, kRestore = 0x118780
     };
-    uint32_t wordOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t countedFlags = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t hitPoint = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t surfaceSlot = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t slopeSlot = call.reg(s7); // what s7 holds (a resume re-enters here)
-    uint32_t countedSlot = call.reg(fp); // what fp holds (a resume re-enters here)
-    uint32_t car = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t result = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar countedFlagAt{call, fp}; // fp
+    const RegVar thisCar{call, s1}; // s1
+    const RegVar bodyResult{call, s2}; // s2
+    const RegVar flagOffset{call, s3}; // s3
+    const RegVar countedFlagBase{call, s4}; // s4
+    const RegVar hitPointAt{call, s5}; // s5
+    const RegVar surfaceFlagAt{call, s6}; // s6
+    const RegVar slopeFlagSlot{call, s7}; // s7
+    uint32_t wordOffset = flagOffset; // what s3 holds (a resume re-enters here)
+    uint32_t countedFlags = countedFlagBase; // what s4 holds (a resume re-enters here)
+    uint32_t hitPoint = hitPointAt; // what s5 holds (a resume re-enters here)
+    uint32_t surfaceSlot = surfaceFlagAt; // what s6 holds (a resume re-enters here)
+    uint32_t slopeSlot = slopeFlagSlot; // what s7 holds (a resume re-enters here)
+    uint32_t countedSlot = countedFlagAt; // what fp holds (a resume re-enters here)
+    uint32_t car = thisCar; // what s1 holds (a resume re-enters here)
+    uint32_t result = bodyResult; // what s2 holds (a resume re-enters here)
     uint32_t takeHitDat = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -7159,26 +7183,26 @@ TMB_ROUTINE(0x118178, "collisCheckBodyResult__7Vehiclei", calls, none)
         call.leave64(a0, differenceAt);
         call.leave(a1, recordOffset);
         call.leave64(s1, selfIn);
-        car = call.reg(s1);
-        call.leave(s2, hdResult);
-        result = call.reg(s2);
-        call.leave(s3, pointWordOffset);
-        wordOffset = call.reg(s3);
-        call.leave(s4, countedBase);
-        countedFlags = call.reg(s4);
-        call.leave(s6, vehicle3);
-        surfaceSlot = call.reg(s6);
-        call.leave(s7, vehicle4);
-        slopeSlot = call.reg(s7);
-        call.leave(fp, vehicle2);
-        countedSlot = call.reg(fp);
+        car = thisCar;
+        bodyResult = hdResult;
+        result = bodyResult;
+        flagOffset = pointWordOffset;
+        wordOffset = flagOffset;
+        countedFlagBase = countedBase;
+        countedFlags = countedFlagBase;
+        surfaceFlagAt = vehicle3;
+        surfaceSlot = surfaceFlagAt;
+        slopeFlagSlot = vehicle4;
+        slopeSlot = slopeFlagSlot;
+        countedFlagAt = vehicle2;
+        countedSlot = countedFlagAt;
     }
     if (hit == 0)
         goto done;
     call.move(a1, s2);
     call.leave(a2, car + 0x1d0);
-    call.leave(s5, result + 0x10);
-    hitPoint = call.reg(s5);
+    hitPointAt = result + 0x10;
+    hitPoint = hitPointAt;
     if (call.callGuest(8, kMathfSubVector, kOffsetFound)) return;
 offsetFound:
     as<VehicleCollisCheckBodyResultFrame>(call.sp())->resultPoint = hitPoint;
@@ -7791,21 +7815,21 @@ restore:
         f[20] = as<VehicleCollisCheckBodyResultFrame>(call.sp())->savedF20;
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
-        car = call.reg(s1);
+        car = thisCar;
         call.leave64(s2, savedS2);
-        result = call.reg(s2);
+        result = bodyResult;
         call.leave64(s3, savedS3);
-        wordOffset = call.reg(s3);
+        wordOffset = flagOffset;
         call.leave64(s4, savedS4);
-        countedFlags = call.reg(s4);
+        countedFlags = countedFlagBase;
         call.leave64(s5, savedS5);
-        hitPoint = call.reg(s5);
+        hitPoint = hitPointAt;
         call.leave64(s6, savedS6);
-        surfaceSlot = call.reg(s6);
+        surfaceSlot = surfaceFlagAt;
         call.leave64(s7, savedS7);
-        slopeSlot = call.reg(s7);
+        slopeSlot = slopeFlagSlot;
         call.leave64(fp, savedFp);
-        countedSlot = call.reg(fp);
+        countedSlot = countedFlagAt;
     }
     call.leave(sp, call.sp() + 0xd0);
     return;
@@ -9115,6 +9139,9 @@ TMB_ROUTINE(0x118a10, "collisAverageEnvironmentCollisions__7VehicleP8_fvectorPf"
     {
         kCollisCheckSolidAICollision = 0x119f88, kCollisSlideVehicle = 0x11a260, kCollisGetOutOfCollisionVolume = 0x11a798, kCollisCalcHitLocation = 0x11c0e0, kTransform = 0x1da1e8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kDoubleMul = 0x218018, kDoubleToFloat = 0x2187e8, kFloatToDouble = 0x219b38, kPushedOut = 0x118b90, kSlid = 0x118bc4, kSlidOut = 0x118bec, kUpSet = 0x118c04, kUpDot = 0x118c14, kSlopeNormalized = 0x118c68, kSlopeDouble = 0x118c74, kSlopeHalved = 0x118c84, kSlopeFound = 0x118c8c, kEased = 0x118ca0, kAiChecked = 0x118dfc, kAverageCleared = 0x118e54, kNormalAdded = 0x118eb8, kMergedAdded = 0x118f90, kHitOffset = 0x119080, kHitOffsetTurned = 0x119090, kHitLocated = 0x11909c, kNormalCleared = 0x1191dc, kFacing = 0x119230, kSideOffset = 0x11926c, kSideTurned = 0x11927c, kNextResult = 0x119348, kNormalized = 0x1193b8, kModelPosition = 0x1193d4, kModelMatrix = 0x119448, kFreeSlot = 0x118ad0, kTire = 0x118a70, kOtherResult = 0x118ef0, kResult = 0x118e78, kFinalResult = 0x1191f8, kCheckPushOut = 0x118aa0, kCopyOrPush = 0x118ab4, kCopyResult = 0x118af4, kNextSlot = 0x118b64, kGetOut = 0x118b7c, kPushOut = 0x118b98, kCheckSpin = 0x118ce0, kSpin = 0x118ce4, kTireOne = 0x118d14, kCheckTireOne = 0x118d18, kCheckTireTwo = 0x118d34, kCheckTireThree = 0x118d5c, kSpinNegative = 0x118d78, kSpinSet = 0x118d84, kSpinLimit = 0x118d8c, kSpinSmallNegative = 0x118dbc, kSlowDown = 0x118dc4, kCheckAi = 0x118de4, kNoTireHit = 0x118e04, kNextTire = 0x118e08, kCheckTire = 0x118e0c, kNoTires = 0x118e20, kAverage = 0x118e2c, kKeepFirst = 0x118f74, kCheckOpposite = 0x118f98, kCheckOppositeX = 0x118fc8, kNextOther = 0x119000, kCheckOther = 0x119004, kNoResult = 0x119018, kSkipResult = 0x11901c, kCheckResult = 0x119020, kResultsDone = 0x119030, kLocation1 = 0x1190e8, kLocation2 = 0x1190f0, kLocation3 = 0x1190fc, kLocation4 = 0x119104, kLocation5 = 0x119110, kLocation6 = 0x11911c, kLocation7 = 0x119124, kLocation8 = 0x119130, kLowerTires = 0x119134, kSecondTire = 0x119178, kSecondTireSet = 0x1191b4, kCheckSettled = 0x1191b8, kSettled = 0x1191bc, kSpinLeftForward = 0x1192b4, kSpinLeftSet = 0x1192c0, kSpinRight = 0x1192cc, kSpinRightBackward = 0x1192ec, kSpinRightSet = 0x119300, kDepth = 0x119314, kDepthSet = 0x119330, kCheckFinalResult = 0x11934c, kDivide = 0x119360, kCheckFacing = 0x1193bc, kRestore = 0x11944c
     };
+    const RegVar resultFlagBase{call, fp}; // fp
+    const RegVar car{call, s0}; // s0
+    const RegVar resultsSummed{call, s6}; // s6
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &zero = f[20]; // f20
@@ -9310,7 +9337,7 @@ TMB_ROUTINE(0x118a10, "collisAverageEnvironmentCollisions__7VehicleP8_fvectorPf"
     if (wide(steepContact) == 0)
         goto noTires;
     {
-        const uint32_t averageNormal5 = call.reg(s0) + 0x760;
+        const uint32_t averageNormal5 = car + 0x760;
         zero = 0;
         as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal = averageNormal5;
         const uint32_t upAt = call.sp() + offsetof(VehicleCollisAverageEnvironmentCollisionsFrame, upX);
@@ -9321,9 +9348,9 @@ TMB_ROUTINE(0x118a10, "collisAverageEnvironmentCollisions__7VehicleP8_fvectorPf"
 tire:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v0)));
     {
-        const uint32_t vehicle3 = call.reg(v1) + call.reg(s0);
+        const uint32_t vehicle3 = call.reg(v1) + car;
         tireSteepContact = as<Vehicle>(vehicle3)->tires[0].steepContact;
-        const uint32_t steepHitsAt = call.reg(s0) + 0x1e80;
+        const uint32_t steepHitsAt = car + 0x1e80;
         call.leave(v0, vehicle3);
         call.leave(v1, tireSteepContact);
         call.leave(s2, steepHitsAt);
@@ -9343,10 +9370,10 @@ tire:
         goto checkSpin;
     }
 checkPushOut:
-    call.leave(v1, as<Vehicle>(call.reg(s0))->rolledOver);
+    call.leave(v1, as<Vehicle>(car)->rolledOver);
     if (call.reg64(v0) != 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->rolledOver)));
         if (call.reg64(v0) == 0)
         {
             f[1] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].depth;
@@ -9359,8 +9386,8 @@ copyOrPush:
         goto getOut;
     call.leave(s7, call.reg(s3) + 1);
     call.leave(a2, 1);
-    call.leave(a1, call.reg(s0) + 0x19b0);
-    call.leave(v1, call.reg(s0) + 0xed0);
+    call.leave(a1, car + 0x19b0);
+    call.leave(v1, car + 0xed0);
 freeSlot:
     {
         const uint64_t hitResult = call.reg64(v1);
@@ -9375,7 +9402,7 @@ freeSlot:
     else
     {
         {
-            const uint32_t testPointCount = as<Vehicle>(call.reg(s0))->testPointCount;
+            const uint32_t testPointCount = as<Vehicle>(car)->testPointCount;
             belowPointCount = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(wide(testPointCount));
             call.leave(v0, belowPointCount);
         }
@@ -9404,21 +9431,21 @@ copyResult:
         const uint64_t tail38 = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].tail38;
         as<HitResult>(call.reg(a0))->tail38 = tail38;
         element<&Vehicle::pointCounted>(call.reg(a1)) = call.reg(a2);
-        const uint32_t envHitCount = as<Vehicle>(call.reg(s0))->envHitCount;
-        const uint32_t testPointCount2 = as<Vehicle>(call.reg(s0))->testPointCount;
+        const uint32_t envHitCount = as<Vehicle>(car)->envHitCount;
+        const uint32_t testPointCount2 = as<Vehicle>(car)->testPointCount;
         const uint32_t envHitCount6 = envHitCount + 1;
-        as<Vehicle>(call.reg(s0))->hitThisFrame = call.reg(a2);
-        as<Vehicle>(call.reg(s0))->envHitCount = envHitCount6;
+        as<Vehicle>(car)->hitThisFrame = call.reg(a2);
+        as<Vehicle>(car)->envHitCount = envHitCount6;
         belowPointCount2 = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(wide(testPointCount2));
-        as<Vehicle>(call.reg(s0))->envHit = call.reg(a2);
-        as<Vehicle>(call.reg(s0))->reflectHit = call.reg(a2);
+        as<Vehicle>(car)->envHit = call.reg(a2);
+        as<Vehicle>(car)->reflectHit = call.reg(a2);
         call.leave(v0, envHitCount6);
         call.leave(v1, belowPointCount2);
     }
     if (wide(belowPointCount2) != 0)
         goto checkSpin;
     call.leave(v0, call.reg(s4) + 1);
-    as<Vehicle>(call.reg(s0))->testPointCount = call.reg(v0);
+    as<Vehicle>(car)->testPointCount = call.reg(v0);
     goto checkSpin;
 nextSlot:
     call.leave(v1, call.reg(a0) + 0x40);
@@ -9429,16 +9456,16 @@ nextSlot:
         if (call.checkpoint(32, kFreeSlot)) return;
         goto freeSlot;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->steering)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->steering)));
     goto spin;
 getOut:
     f[12] = as<Vehicle>(call.reg(s2) - 0x1e80)->steepHitResult[0].depth;
     call.move(a0, s0);
-    call.leave(a1, call.reg(s0) + 0x1e90);
+    call.leave(a1, car + 0x1e90);
     call.leave(s7, call.reg(s3) + 1);
     if (call.callGuest(8, kCollisGetOutOfCollisionVolume, kPushedOut)) return;
 pushedOut:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->steering)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->steering)));
     goto spin;
 pushOut:
     {
@@ -9451,7 +9478,7 @@ pushOut:
     }
     if (bozo::fcond(ctx))
     {
-        call.leave(s1, call.reg(s0) + 0x1e90);
+        call.leave(s1, car + 0x1e90);
         f[13] = 0x3e4ccccdu; // 0.2f
         if (call.callGuest(8, kCollisSlideVehicle, kSlid, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
     slid:
@@ -9520,7 +9547,7 @@ slopeDouble:
 slopeHalved:
     if (call.callGuest(8, kDoubleToFloat, kSlopeFound, {argIn64(a0, call.reg64(v0))})) return;
 slopeFound:
-    f[12] = as<Vehicle>(call.reg(s0))->envPushEase;
+    f[12] = as<Vehicle>(car)->envPushEase;
     f[14] = 0x3ca3d70au; // 0.02f
     f[15] = 0x3b449ba6u; // 0.003f
     f[13] = f[0];
@@ -9532,17 +9559,17 @@ eased:
         const uint32_t slopeZ2 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->slopeZ;
         const uint32_t product4 = bozo::fmul(ctx, slopeX2, f[0]);
         const uint32_t product5 = bozo::fmul(ctx, slopeY, f[0]);
-        const uint32_t positionWord = as<Vehicle>(call.reg(s0))->positionWord;
+        const uint32_t positionWord = as<Vehicle>(car)->positionWord;
         const uint32_t product6 = bozo::fmul(ctx, slopeZ2, f[0]);
-        const uint32_t positionWord4 = as<Vehicle>(call.reg(s0))->positionWord4;
-        const uint32_t positionWord8 = as<Vehicle>(call.reg(s0))->positionWord8;
+        const uint32_t positionWord4 = as<Vehicle>(car)->positionWord4;
+        const uint32_t positionWord8 = as<Vehicle>(car)->positionWord8;
         const uint32_t sum = bozo::fadd(ctx, positionWord, product4);
         const uint32_t sum2 = bozo::fadd(ctx, positionWord4, product5);
-        as<Vehicle>(call.reg(s0))->envPushEase = f[0];
+        as<Vehicle>(car)->envPushEase = f[0];
         const uint32_t sum3 = bozo::fadd(ctx, positionWord8, product6);
-        as<Vehicle>(call.reg(s0))->positionWord = sum;
-        as<Vehicle>(call.reg(s0))->positionWord4 = sum2;
-        as<Vehicle>(call.reg(s0))->positionWord8 = sum3;
+        as<Vehicle>(car)->positionWord = sum;
+        as<Vehicle>(car)->positionWord4 = sum2;
+        as<Vehicle>(car)->positionWord8 = sum3;
         f[1] = sum2;
         f[2] = sum3;
         f[3] = sum;
@@ -9551,9 +9578,9 @@ eased:
         f[6] = product6;
     }
 checkSpin:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->steering)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(car)->steering)));
 spin:
-    f[2] = as<Vehicle>(call.reg(s0))->speed;
+    f[2] = as<Vehicle>(car)->speed;
     if (call.reg64(v0) != 0)
         goto slowDown;
     if (call.reg64(s3) == 0)
@@ -9563,8 +9590,8 @@ spin:
         if (!bozo::fcond(ctx))
             goto checkTireOne;
         {
-            const uint32_t yawRate = as<Vehicle>(call.reg(s0))->yawRate;
-            const uint32_t speedRatio = as<Vehicle>(call.reg(s0))->speedRatio;
+            const uint32_t yawRate = as<Vehicle>(car)->yawRate;
+            const uint32_t speedRatio = as<Vehicle>(car)->speedRatio;
             const uint32_t product7 = bozo::fmul(ctx, yawRate, speedRatio);
             f[0] = product7;
             f[1] = speedRatio;
@@ -9582,7 +9609,7 @@ checkTireOne:
             bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[2]));
             if (bozo::fcond(ctx))
             {
-                f[0] = as<Vehicle>(call.reg(s0))->yawRate;
+                f[0] = as<Vehicle>(car)->yawRate;
                 goto spinNegative;
             }
             call.leave(v0, 2);
@@ -9598,8 +9625,8 @@ checkTireTwo:
             if (!bozo::fcond(ctx))
                 goto checkTireThree;
             {
-                const uint32_t yawRate2 = as<Vehicle>(call.reg(s0))->yawRate;
-                const uint32_t speedRatio2 = as<Vehicle>(call.reg(s0))->speedRatio;
+                const uint32_t yawRate2 = as<Vehicle>(car)->yawRate;
+                const uint32_t speedRatio2 = as<Vehicle>(car)->speedRatio;
                 const uint32_t product8 = bozo::fmul(ctx, yawRate2, speedRatio2);
                 f[0] = product8;
                 f[1] = speedRatio2;
@@ -9610,27 +9637,27 @@ checkTireTwo:
 checkTireThree:
     if (call.reg64(s3) != call.reg64(v0))
     {
-        f[1] = as<Vehicle>(call.reg(s0))->angularStepWord8;
+        f[1] = as<Vehicle>(car)->angularStepWord8;
         goto spinLimit;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], zero));
     if (!bozo::fcond(ctx))
     {
-        f[1] = as<Vehicle>(call.reg(s0))->angularStepWord8;
+        f[1] = as<Vehicle>(car)->angularStepWord8;
         goto spinLimit;
     }
-    f[0] = as<Vehicle>(call.reg(s0))->yawRate;
+    f[0] = as<Vehicle>(car)->yawRate;
 spinNegative:
     {
-        const uint32_t speedRatio3 = as<Vehicle>(call.reg(s0))->speedRatio;
+        const uint32_t speedRatio3 = as<Vehicle>(car)->speedRatio;
         const uint32_t product9 = bozo::fmul(ctx, f[0], speedRatio3);
         const uint32_t f0Value = product9 ^ 0x80000000;
         f[0] = f0Value;
         f[1] = speedRatio3;
     }
 spinSet:
-    as<Vehicle>(call.reg(s0))->angularStepWord8 = f[0];
-    f[1] = as<Vehicle>(call.reg(s0))->angularStepWord8;
+    as<Vehicle>(car)->angularStepWord8 = f[0];
+    f[1] = as<Vehicle>(car)->angularStepWord8;
 spinLimit:
     f[3] = 0x3c23d70au; // 0.01f
     f[0] = f[1] & 0x7FFFFFFFu;
@@ -9640,28 +9667,28 @@ spinLimit:
         bozo::fcompare(ctx, bozo::ps2f::lt(zero, f[1]));
         if (bozo::fcond(ctx))
         {
-            as<Vehicle>(call.reg(s0))->angularStepWord8 = 0x3c23d70au;
+            as<Vehicle>(car)->angularStepWord8 = 0x3c23d70au;
             goto slowDown;
         }
     spinSmallNegative:
         f[0] = 0xbc23d70au; // -0.01f
-        as<Vehicle>(call.reg(s0))->angularStepWord8 = 0xbc23d70au;
+        as<Vehicle>(car)->angularStepWord8 = 0xbc23d70au;
     }
 slowDown:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[2], zero));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->state);
+        call.leave(v0, as<Vehicle>(car)->state);
     }
     else
     {
         {
             const uint32_t c0_85 = 0x3f59999au; // 0.85f
             const uint32_t product10 = bozo::fmul(ctx, f[2], c0_85);
-            as<Vehicle>(call.reg(s0))->speed = product10;
+            as<Vehicle>(car)->speed = product10;
             f[0] = product10;
         }
-        call.leave(v0, as<Vehicle>(call.reg(s0))->state);
+        call.leave(v0, as<Vehicle>(car)->state);
     }
 checkAi:
     {
@@ -9692,13 +9719,13 @@ checkTire:
             goto tire;
         }
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->testPointCount);
+    call.leave(v1, as<Vehicle>(car)->testPointCount);
     goto average;
 noTires:
     {
-        const uint32_t averageNormal6 = call.reg(s0) + 0x760;
+        const uint32_t averageNormal6 = car + 0x760;
         as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal = averageNormal6;
-        const uint32_t testPointCount3 = as<Vehicle>(call.reg(s0))->testPointCount;
+        const uint32_t testPointCount3 = as<Vehicle>(car)->testPointCount;
         call.leave(v1, testPointCount3);
     }
 average:
@@ -9712,11 +9739,11 @@ average:
         call.leave(v0, 4);
         call.leave(a0, averageNormal);
         call.leave(s3, 0xf);
-        call.leave(s6, 0);
+        resultsSummed = 0;
     }
     if (call.callGuest(8, kMathfSetFVector, kAverageCleared)) return;
 averageCleared:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->carCollisionTest);
+    call.leave(v0, as<Vehicle>(car)->carCollisionTest);
     call.leave(v1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->firstResult);
     if (call.reg64(v0) == 0)
         call.leave64(s3, call.reg64(v1));
@@ -9729,13 +9756,13 @@ averageCleared:
     }
     if (wide(moreResults) == 0)
         goto resultsDone;
-    call.leave(fp, call.reg(s0) + 0x1974);
+    resultFlagBase = car + 0x1974;
     call.leave(v0, call.reg(s3) << 2);
 result:
     {
-        const uint32_t vehicle2 = call.reg(fp) + call.reg(v0);
+        const uint32_t vehicle2 = resultFlagBase + call.reg(v0);
         pointCounted = as<Vehicle>(vehicle2 - 0x19b0)->pointCounted[15];
-        const uint32_t skipByteAt = call.reg(s0) + call.reg(s3);
+        const uint32_t skipByteAt = car + call.reg(s3);
         call.leave(v0, skipByteAt);
         call.leave(v1, pointCounted);
         call.leave(s5, vehicle2);
@@ -9751,15 +9778,15 @@ result:
         const uint32_t averageNormal2 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal;
         const uint32_t resultOffset = resultIndexOffset + 0xb10;
         const uint32_t nextLater = call.reg(s3) + 1;
-        const uint32_t rhs4 = call.reg(s0) + resultOffset;
-        const uint32_t summedCount = call.reg(s6) + 1;
+        const uint32_t rhs4 = car + resultOffset;
+        const uint32_t summedCount = resultsSummed + 1;
         call.leave(v0, resultOffset);
         call.leave(a0, averageNormal2);
         call.leave(a1, averageNormal2);
         call.leave(a2, rhs4);
         call.leave(s2, rhs4);
         call.leave(s4, nextLater);
-        call.leave(s6, summedCount);
+        resultsSummed = summedCount;
     }
     if (call.callGuest(8, kMathfAddVector, kNormalAdded)) return;
 normalAdded:
@@ -9777,8 +9804,8 @@ normalAdded:
         const uint32_t laterIndexOffset = call.reg(s4) << 6;
         const uint32_t laterWordOffset = call.reg(s4) << 2;
         const uint32_t laterOffset = laterIndexOffset + 0xb10;
-        const uint32_t laterCountedAt = laterWordOffset + call.reg(fp);
-        const uint32_t laterResult = laterOffset + call.reg(s0);
+        const uint32_t laterCountedAt = laterWordOffset + resultFlagBase;
+        const uint32_t laterResult = laterOffset + car;
         const uint64_t resultFlagSaved = call.reg64(s5);
         const uint32_t endResult3 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->endResult;
         const uint32_t averageNormal3 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal;
@@ -9814,13 +9841,13 @@ otherResult:
             f[1] = as<Vehicle>(call.reg(s2) - 0x1150)->hitResults[25].depth;
             f[0] = as<Vehicle>(call.reg(s1) - 0x1190)->hitResults[26].depth;
             f[1] = f[1] & 0x7FFFFFFFu;
-            const uint32_t envHitCount2 = as<Vehicle>(call.reg(s0))->envHitCount;
+            const uint32_t envHitCount2 = as<Vehicle>(car)->envHitCount;
             f[0] = f[0] & 0x7FFFFFFFu;
             envHitCount4 = envHitCount2 - 0x1;
             call.leave(v0, envHitCount4);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-        as<Vehicle>(call.reg(s0))->envHitCount = envHitCount4;
+        as<Vehicle>(car)->envHitCount = envHitCount4;
         if (bozo::fcond(ctx))
         {
             as<Vehicle>(call.reg(v1) - 0x19e0)->pointCounted[27] = 0;
@@ -9828,7 +9855,7 @@ otherResult:
         }
     keepFirst:
         as<Vehicle>(call.reg(s3) - 0x19dc)->pointCounted[26] = 0;
-        call.leave(s6, call.reg(s6) + 1);
+        resultsSummed = resultsSummed + 1;
         call.move(a0, s5);
         call.move(a1, s5);
         call.move(a2, s1);
@@ -9877,7 +9904,7 @@ checkOppositeX:
         goto checkOther;
     }
     as<Vehicle>(call.reg(s3) - 0x19dc)->pointCounted[26] = 0;
-    call.leave(s6, call.reg(s6) - 0x1);
+    resultsSummed = resultsSummed - 0x1;
     call.write<uint8_t>(call.reg(a0) + 0x30, 0);
 nextOther:
     call.leave(s1, call.reg(s1) + 0x40);
@@ -9915,21 +9942,21 @@ resultsDone:
     if (call.reg64(s6) == 0)
         goto checkSettled;
     {
-        f[4] = call.reg(s6);
+        f[4] = resultsSummed;
         f[4] = bozo::ps2f::fromInt(f[4]);
-        f[2] = as<Vehicle>(call.reg(s0))->hitNormalX;
-        f[1] = as<Vehicle>(call.reg(s0))->hitNormalY;
-        const uint32_t rhs = call.reg(s0) + 0x1d0;
+        f[2] = as<Vehicle>(car)->hitNormalX;
+        f[1] = as<Vehicle>(car)->hitNormalY;
+        const uint32_t rhs = car + 0x1d0;
         f[3] = bozo::fdiv(ctx, 0x3f800000u, f[4]);
-        f[0] = as<Vehicle>(call.reg(s0))->hitNormalZ;
+        f[0] = as<Vehicle>(car)->hitNormalZ;
         const uint32_t averageNormal4 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal;
         {
             const uint32_t product11 = bozo::fmul(ctx, f[0], f[3]);
             const uint32_t product12 = bozo::fmul(ctx, f[2], f[3]);
             const uint32_t product13 = bozo::fmul(ctx, f[1], f[3]);
-            as<Vehicle>(call.reg(s0))->hitNormalZ = product11;
-            as<Vehicle>(call.reg(s0))->hitNormalX = product12;
-            as<Vehicle>(call.reg(s0))->hitNormalY = product13;
+            as<Vehicle>(car)->hitNormalZ = product11;
+            as<Vehicle>(car)->hitNormalX = product12;
+            as<Vehicle>(car)->hitNormalY = product13;
             f[0] = product11;
             f[1] = product13;
             f[2] = product12;
@@ -9938,18 +9965,18 @@ resultsDone:
         if (call.callGuest(8, kMathfSubVector, kHitOffset, {argIn(a1, averageNormal4), argIn(a2, rhs)})) return;
     }
 hitOffset:
-    if (call.callGuest(8, kTransform, kHitOffsetTurned, {argIn(a2, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal), argIn(a0, call.reg(s0) + 0xd0), argIn64(a1, call.reg64(sp))})) return;
+    if (call.callGuest(8, kTransform, kHitOffsetTurned, {argIn(a2, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal), argIn(a0, car + 0xd0), argIn64(a1, call.reg64(sp))})) return;
 hitOffsetTurned:
     if (call.callGuest(8, kCollisCalcHitLocation, kHitLocated, {argIn(a1, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->averageNormal), argIn64(a0, call.reg64(s0))})) return;
 hitLocated:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
+    call.leave(v0, as<Vehicle>(car)->airborne);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->hitThisFrame);
+        call.leave(v0, as<Vehicle>(car)->hitThisFrame);
         goto settled;
     }
     {
-        const uint32_t contactMode = as<Vehicle>(call.reg(s0))->contactMode;
+        const uint32_t contactMode = as<Vehicle>(car)->contactMode;
         lowContactMode = static_cast<int64_t>(wide(contactMode)) < 3;
         call.leave(v0, lowContactMode);
         call.leave(s3, 0xffffffffu);
@@ -9957,7 +9984,7 @@ hitLocated:
     if (wide(lowContactMode) == 0)
         goto checkSettled;
     {
-        const uint32_t hitLocation = as<Vehicle>(call.reg(s0))->hitLocation;
+        const uint32_t hitLocation = as<Vehicle>(car)->hitLocation;
         const uint32_t hitLocationMinus1 = hitLocation - 0x1;
         hitLocationMinus1Below8 = wide(hitLocationMinus1) < 0x8ull;
         call.leave(v0, hitLocationMinus1Below8);
@@ -10016,7 +10043,7 @@ lowerTires:
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), 0xf0u));
         {
             const uint32_t tireOffset = call.reg(v0) + 0x1a90;
-            const uint32_t vehicle4 = call.reg(s0) + tireOffset;
+            const uint32_t vehicle4 = car + tireOffset;
             {
                 fallTime = as<Vehicle>(vehicle4 - 0x1b80)->tires[1].fallTime;
                 const uint32_t lastFallTime = as<Vehicle>(vehicle4 - 0x1b80)->tires[1].lastFallTime;
@@ -10045,7 +10072,7 @@ lowerTires:
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v1)));
         {
             const uint32_t tire2 = call.reg(v0) + 0x1a90;
-            const uint32_t tire3 = call.reg(s0) + tire2;
+            const uint32_t tire3 = car + tire2;
             {
                  // type: tire3 Tire
                 fallTime2 = as<Tire>(tire3)->fallTime;
@@ -10072,13 +10099,13 @@ lowerTires:
         as<Tire>(call.reg(v0))->fallTime = f[0];
     }
 checkSettled:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->hitThisFrame);
+    call.leave(v0, as<Vehicle>(car)->hitThisFrame);
 settled:
     call.leave(a0, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut);
     if (call.reg64(v0) == 0)
         goto modelMatrix;
     f[12] = 0;
-    as<Vehicle>(call.reg(s0))->wallFacingHit = 0;
+    as<Vehicle>(car)->wallFacingHit = 0;
     f[13] = 0u;
     f[14] = 0u;
     call.leave(s3, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->firstResult);
@@ -10092,16 +10119,16 @@ normalCleared:
     }
     if (wide(moreResults3) == 0)
     {
-        call.leave(v1, as<Vehicle>(call.reg(s0))->envHitCount);
+        call.leave(v1, as<Vehicle>(car)->envHitCount);
         goto divide;
     }
-    call.leave(fp, call.reg(s0) + 0x1974);
+    resultFlagBase = car + 0x1974;
     call.leave(v0, call.reg(s3) << 2);
 finalResult:
     {
-        const uint32_t vehicle5 = call.reg(fp) + call.reg(v0);
+        const uint32_t vehicle5 = resultFlagBase + call.reg(v0);
         pointCounted2 = as<Vehicle>(vehicle5 - 0x19b0)->pointCounted[15];
-        vehicle6 = call.reg(s0) + call.reg(s3);
+        vehicle6 = car + call.reg(s3);
         call.leave(v0, vehicle6);
         call.leave(v1, pointCounted2);
     }
@@ -10118,7 +10145,7 @@ finalResult:
             const uint32_t resultIndexOffset2 = call.reg(s3) << 6;
             const uint32_t normalOut = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
             const uint32_t resultOffset2 = resultIndexOffset2 + 0xb10;
-            const uint32_t resultAt = call.reg(s0) + resultOffset2;
+            const uint32_t resultAt = car + resultOffset2;
             const uint32_t rhs5 = resultAt + 0x10;
             call.leave(v0, resultOffset2);
             call.leave(a0, normalOut);
@@ -10134,19 +10161,19 @@ finalResult:
         if (bozo::fcond(ctx))
         {
             {
-                f[0] = as<Vehicle>(call.reg(s0))->speed;
+                f[0] = as<Vehicle>(car)->speed;
                 f[1] = 0x3e800000u;
                 const uint64_t lhs = call.reg64(s2);
-                as<Vehicle>(call.reg(s0))->wallFacingHit = 1u;
+                as<Vehicle>(car)->wallFacingHit = 1u;
                 const uint64_t difference7 = call.reg64(sp);
                 f[0] = bozo::fmul(ctx, f[0], 0x3e800000u);
-                const uint32_t rhs2 = call.reg(s0) + 0x1d0;
-                as<Vehicle>(call.reg(s0))->speed = f[0];
+                const uint32_t rhs2 = car + 0x1d0;
+                as<Vehicle>(car)->speed = f[0];
                 call.leave(at, 0x3e800000);
                 if (call.callGuest(8, kMathfSubVector, kSideOffset, {argIn64(a0, difference7), argIn64(a1, lhs), argIn(a2, rhs2)})) return;
             }
         sideOffset:
-            if (call.callGuest(8, kTransform, kSideTurned, {argIn(a0, call.reg(s0) + 0xd0), argIn64(a1, call.reg64(sp)), argIn(a2, call.sp() + offsetof(VehicleCollisAverageEnvironmentCollisionsFrame, projectionX))})) return;
+            if (call.callGuest(8, kTransform, kSideTurned, {argIn(a0, car + 0xd0), argIn64(a1, call.reg64(sp)), argIn(a2, call.sp() + offsetof(VehicleCollisAverageEnvironmentCollisionsFrame, projectionX))})) return;
         sideTurned:
             f[1] = 0;
             f[0] = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->projectionX;
@@ -10155,7 +10182,7 @@ finalResult:
             if (bozo::fcond(ctx))
             {
                 bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[0]));
-                f[0] = as<Vehicle>(call.reg(s0))->yawDeadZone;
+                f[0] = as<Vehicle>(car)->yawDeadZone;
                 if (bozo::fcond(ctx))
                 {
                     call.leave(at, 0x40400000); // 3.0f
@@ -10170,12 +10197,12 @@ finalResult:
                 }
             spinLeftSet:
                 f[0] = bozo::fmul(ctx, f[0], f[1]);
-                as<Vehicle>(call.reg(s0))->angularStepWord8 = f[0];
+                as<Vehicle>(car)->angularStepWord8 = f[0];
                 goto nextResult;
             }
         spinRight:
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-            f[0] = as<Vehicle>(call.reg(s0))->yawDeadZone;
+            f[0] = as<Vehicle>(car)->yawDeadZone;
             if (bozo::fcond(ctx))
             {
                 call.leave(at, 0x40400000); // 3.0f
@@ -10195,10 +10222,10 @@ finalResult:
             }
         spinRightSet:
             {
-                as<Vehicle>(call.reg(s0))->angularStepWord8 = f[0];
-                const uint32_t envHitCount3 = as<Vehicle>(call.reg(s0))->envHitCount;
+                as<Vehicle>(car)->angularStepWord8 = f[0];
+                const uint32_t envHitCount3 = as<Vehicle>(car)->envHitCount;
                 const uint32_t envHitCount5 = envHitCount3 - 0x1;
-                as<Vehicle>(call.reg(s0))->envHitCount = envHitCount5;
+                as<Vehicle>(car)->envHitCount = envHitCount5;
                 call.leave(v0, envHitCount5);
             }
             goto nextResult;
@@ -10239,12 +10266,12 @@ checkFinalResult:
             goto finalResult;
         }
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->envHitCount);
+    call.leave(v1, as<Vehicle>(car)->envHitCount);
 divide:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->wallFacingHit);
+        call.leave(v0, as<Vehicle>(car)->wallFacingHit);
     }
     else
     {
@@ -10273,15 +10300,15 @@ divide:
             if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn(a0, normalOut3), argIn(a1, normalOut3)})) return;
         }
     normalized:
-        call.leave(v0, as<Vehicle>(call.reg(s0))->wallFacingHit);
+        call.leave(v0, as<Vehicle>(car)->wallFacingHit);
     }
 checkFacing:
     call.leave64(ra, as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto restore;
     {
-        const uint32_t cs = as<Vehicle>(call.reg(s0))->cs;
-        const uint32_t destination = call.reg(s0) + 0x260;
+        const uint32_t cs = as<Vehicle>(car)->cs;
+        const uint32_t destination = car + 0x260;
         const uint32_t csPlus16 = cs + 0x10;
         if (call.callGuest(8, kMathfCopyVector, kModelPosition, {argIn(a0, destination), argIn(a1, csPlus16)})) return;
     }
@@ -10289,37 +10316,37 @@ modelPosition:
     {
         const uint32_t floatCell = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->depthOut;
         // type: floatCell FloatCell
-        const uint32_t destination2 = call.reg(s0) + 0x50;
+        const uint32_t destination2 = car + 0x50;
         f[5] = 0x40000000u;
         f[0] = as<FloatCell>(floatCell)->value;
         const uint32_t normalOut4 = as<VehicleCollisAverageEnvironmentCollisionsFrame>(call.sp())->normalOut;
         {
             const uint32_t sum5 = bozo::fadd(ctx, f[0], 0x40000000u);
-            testPositionX = as<Vehicle>(call.reg(s0))->testPositionX;
+            testPositionX = as<Vehicle>(car)->testPositionX;
              // type: normalOut4 FVector
             const uint32_t f2Value2 = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->x);
-            testPositionY = as<Vehicle>(call.reg(s0))->testPositionY;
+            testPositionY = as<Vehicle>(car)->testPositionY;
             const uint32_t product18 = bozo::fmul(ctx, f2Value2, sum5);
-            testPositionZ = as<Vehicle>(call.reg(s0))->testPositionZ;
+            testPositionZ = as<Vehicle>(car)->testPositionZ;
             f[2] = product18;
         }
-        const uint32_t cs2 = as<Vehicle>(call.reg(s0))->cs;
+        const uint32_t cs2 = as<Vehicle>(car)->cs;
         f[1] = bozo::fadd(ctx, testPositionX, f[2]);
         const uint32_t cs2Plus32 = cs2 + 0x20;
         {
-            as<Vehicle>(call.reg(s0))->testPositionX = f[1];
+            as<Vehicle>(car)->testPositionX = f[1];
             const uint32_t value2 = as<FloatCell>(floatCell)->value;
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->y);
             const uint32_t sum6 = bozo::fadd(ctx, value2, 0x40000000u);
             const uint32_t product19 = bozo::fmul(ctx, f1Value2, sum6);
             const uint32_t sum7 = bozo::fadd(ctx, testPositionY, product19);
-            as<Vehicle>(call.reg(s0))->testPositionY = sum7;
+            as<Vehicle>(car)->testPositionY = sum7;
             const uint32_t value3 = as<FloatCell>(floatCell)->value;
             const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<FVector>(normalOut4)->z);
             const uint32_t sum8 = bozo::fadd(ctx, value3, 0x40000000u);
             const uint32_t product20 = bozo::fmul(ctx, f1Value3, sum8);
             const uint32_t sum9 = bozo::fadd(ctx, testPositionZ, product20);
-            as<Vehicle>(call.reg(s0))->testPositionZ = sum9;
+            as<Vehicle>(car)->testPositionZ = sum9;
             f[0] = sum8;
             f[1] = product20;
             f[3] = sum7;
@@ -12743,7 +12770,8 @@ TMB_ROUTINE(0x117d48, "collisCheckHdResults__7Vehicle", calls, none)
     {
         kSpecialKind = 0x160, kNoMaterial = 0x2914, kArcMaterial = 0x27df, kCollisCheckExtraPoints = 0x1180f8, kCollisCheckBodyResult = 0x118178, kCollisCheckSkidPlateResult = 0x1187b8, kCollisCheckDrivableSlopeHit = 0x11c478, kParticleScrapeSparks = 0x1e6da8, kParticleFlatArcs = 0x1e7c00, kFptodp = 0x219b38, kPrintf = 0x21d1c8, kRand = 0x21d228, kExtraChecked = 0x117e08, kGotRandom = 0x117ea0, kArcsMade = 0x117ee4, kSparksMade = 0x117f0c, kBodyChecked = 0x117f4c, kDistanceConverted = 0x117fc0, kDistancePrinted = 0x117fd4, kNextSkidPoint = 0x117ff4, kAllBodyChecked = 0x118044, kSlopeChecked = 0x118084, kClearSpecial = 0x117dc8, kFound = 0x117dec, kTopPoint = 0x117e30, kBodyPoint = 0x117f28, kSkidPoint = 0x117fa0, kAnyPoint = 0x118028, kNotSpecial = 0x117df4, kExtra = 0x117df8, kPoints = 0x117e0c, kNotHit = 0x117e60, kMaterial = 0x117e64, kNextTop = 0x117e74, kEffects = 0x117e88, kSparks = 0x117eec, kBodyPoints = 0x117f10, kNextBody = 0x117f54, kNextBodySkipped = 0x117f58, kSkidPlate = 0x117f68, kSkidHit = 0x117fd8, kSkidStep = 0x118000, kSkidDone = 0x118004, kAllPoints = 0x11800c, kAnyBody = 0x118038, kResult = 0x118054, kHitCheck = 0x118058, kSlope = 0x118074, kLastHit = 0x118088, kClearLast = 0x1180a4, kCountLast = 0x1180ac, kDone = 0x1180c0
     };
-    uint32_t pointFlagBase = call.reg(s5); // what s5 holds (a resume re-enters here)
+    const RegVar skidPlateFlags{call, s5}; // s5
+    uint32_t pointFlagBase = skidPlateFlags; // what s5 holds (a resume re-enters here)
     uint32_t pointIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t testPointCount = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -13029,8 +13057,8 @@ bodyPoints:
     call.leave(s0, vehicleSaved + 0xf00);
     if (call.reg64(v0) == 0)
         goto skidPlate;
-    call.leave(s5, vehicleSaved + 0x7ba);
-    pointFlagBase = call.reg(s5);
+    skidPlateFlags = vehicleSaved + 0x7ba;
+    pointFlagBase = skidPlateFlags;
     call.leave(s6, 1);
     call.leave(s3, vehicleSaved + 0x18e8);
 bodyPoint:
@@ -13096,8 +13124,8 @@ skidPlate:
     if (wide(hasBodyPoints) == 0)
         goto result;
     f[20] = 0;
-    call.leave(s5, vehicleSaved + 0x7ba);
-    pointFlagBase = call.reg(s5);
+    skidPlateFlags = vehicleSaved + 0x7ba;
+    pointFlagBase = skidPlateFlags;
     call.leave(s3, vehicleSaved + 0xed0);
 skidPoint:
     call.move(s0, s3);

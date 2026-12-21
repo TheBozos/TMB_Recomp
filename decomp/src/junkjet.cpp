@@ -4,6 +4,7 @@
 #include "records/HierCsPool.h"
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
@@ -1400,9 +1401,12 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kAddMessage = 0x112358, kGameGetStartPoint = 0x133ed8, kDispatchHit = 0x142d98, kMathfSubVector = 0x1daf28, kMemset = 0x21d0b8, kAfterMemset = 0x143cac, kAfterMathfSubVector1 = 0x143d40, kAfterMathfSubVector2 = 0x143d80, kAfterAddMessage1 = 0x143dfc, kAfterAttractGetClosestPoint1 = 0x143e14, kAfterGameGetStartPoint1 = 0x143e24, kAfterAddMessage2 = 0x143e54, kAfterDispatchHit1 = 0x143e80, kAfterMathfSubVector3 = 0x143ef8, kAfterMathfSubVector4 = 0x143f38, kAfterAddMessage3 = 0x143f98, kAfterAttractGetClosestPoint2 = 0x143fb0, kAfterGameGetStartPoint2 = 0x143fc0, kAfterAddMessage4 = 0x143ff0, kAfterDispatchHit2 = 0x14401c, kClearFlags = 0x143cc8, kPlayer = 0x143d00, kAiCar = 0x143eb8
     };
-    uint32_t gameHighOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar thisCar{call, s0}; // s0
+    const RegVar carIndex{call, s4}; // s4
+    const RegVar gameHigh{call, s6}; // s6
+    uint32_t gameHighOffset = gameHigh; // what s6 holds (a resume re-enters here)
+    uint32_t car = thisCar; // what s0 holds (a resume re-enters here)
+    uint32_t index = carIndex; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &secondRangeSq = f[20]; // f20
@@ -1470,8 +1474,8 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
         call.leave(a2, 0x10);
         call.leave64(a3, jetCrashBlastPoints);
         call.leave64(t0, jetCrashBlastPoints2);
-        call.leave(s4, 3);
-        index = call.reg(s4);
+        carIndex = 3;
+        index = carIndex;
         call.leave(s5, destination);
     }
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
@@ -1491,8 +1495,8 @@ afterMemset:
     {
 clearFlags:
         call.write<uint32_t>(call.reg(v0), 0);
-        call.leave(s4, index - 0x1);
-        index = call.reg(s4);
+        carIndex = index - 0x1;
+        index = carIndex;
         call.leave(v0, call.reg(v0) - 0x4);
         if (static_cast<int64_t>(call.reg64(s4)) < 0)
             break;
@@ -1503,13 +1507,13 @@ clearFlags:
         playerCount = fieldAt<&TheGame::playerCount>(gameHi + 0x3db8);
         call.leave(v0, gameHi);
         call.leave(v1, playerCount);
-        call.leave(s4, 0);
-        index = call.reg(s4);
+        carIndex = 0;
+        index = carIndex;
     }
     if (static_cast<int64_t>(wide(playerCount)) <= 0)
         goto aiCars;
-    call.leave(s6, 0x1b0000);
-    gameHighOffset = call.reg(s6);
+    gameHigh = 0x1b0000;
+    gameHighOffset = gameHigh;
     call.leave(v1, index << 2);
 player:
     {
@@ -1521,8 +1525,8 @@ player:
         f[0] = as<Vehicle>(playerVehicles)->positionWord8;
         call.leave(at, 0xc1a00000u);
         call.leave(v0, playerVehicleAt);
-        call.leave(s0, playerVehicles);
-        car = call.reg(s0);
+        thisCar = playerVehicles;
+        car = thisCar;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
@@ -1655,8 +1659,8 @@ nextPlayer:
         const uint32_t nextOffset = playerPlusOne << 2;
         call.leave(v0, playersLeft);
         call.leave(v1, nextOffset);
-        call.leave(s4, playerPlusOne);
-        index = call.reg(s4);
+        carIndex = playerPlusOne;
+        index = carIndex;
     }
     if (wide(playersLeft) != 0)
     {
@@ -1669,13 +1673,13 @@ aiCars:
         activeAiCount = fieldAt<&TheGame::activeAiCount>(gameHi4 + 0x3dcc);
         call.leave(v0, gameHi4);
         call.leave(v1, activeAiCount);
-        call.leave(s4, 0);
-        index = call.reg(s4);
+        carIndex = 0;
+        index = carIndex;
     }
     if (static_cast<int64_t>(wide(activeAiCount)) <= 0)
         goto done;
-    call.leave(s6, 0x1b0000);
-    gameHighOffset = call.reg(s6);
+    gameHigh = 0x1b0000;
+    gameHighOffset = gameHigh;
     call.leave(v1, index << 2);
 aiCar:
     {
@@ -1687,8 +1691,8 @@ aiCar:
         f[0] = as<Vehicle>(aiVehicles)->positionWord8;
         call.leave(at, 0xc1a00000u);
         call.leave(v0, aiVehicleAt);
-        call.leave(s0, aiVehicles);
-        car = call.reg(s0);
+        thisCar = aiVehicles;
+        car = thisCar;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0xc1a00000u));
     call.leave(s1, call.sp() + offsetof(BlowCarsInJetCrashFrame, differenceX));
@@ -1809,8 +1813,8 @@ nextAiCar:
         const uint32_t nextOffset2 = nextAi << 2;
         call.leave(v0, aiLeft);
         call.leave(v1, nextOffset2);
-        call.leave(s4, nextAi);
-        index = call.reg(s4);
+        carIndex = nextAi;
+        index = carIndex;
     }
     if (wide(aiLeft) != 0)
     {

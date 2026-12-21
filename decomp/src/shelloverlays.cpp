@@ -4,6 +4,7 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
@@ -398,11 +399,12 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
     {
         kUpdateMemoryCardInput = 0x166428, kSaveGame = 0x19eb78, kUpdated = 0x1668e4, kSaved = 0x166910
     };
+    const RegVar shellRecord{call, a2}; // a2
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     // Leaving the overlay: v1 0x10000 already.
     const auto quit = [&] {
         {
-            const uint32_t quitShellHigh = call.reg(a2) + 0x18000u;
+            const uint32_t quitShellHigh = shellRecord + 0x18000u;
             const uint32_t shell = quitShellHigh;
             // type: shell ShellInfo 0x18000
             fieldAt<&ShellInfo::backFromGame>(shell + 0x2364) = 0;
@@ -431,7 +433,7 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
             element<&ShellInfo::memCardUi>(shellHigh + 0x1ec0).unlockPrompt = call.reg(s1);
             call.leave(v0, shellHigh);
             call.leave(v1, unlockPending);
-            call.leave(a2, shell2);
+            shellRecord = shell2;
             call.leave(s0, 0x18000);
         }
         if (wide(unlockPending) == 0)
@@ -440,7 +442,7 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
             return quit();
         }
         {
-            const uint32_t uiMemCard = call.reg(a2) + 0x19ec0u;
+            const uint32_t uiMemCard = shellRecord + 0x19ec0u;
             call.leave(a0, uiMemCard);
             call.leave(a1, 0x54);
         }
@@ -450,12 +452,12 @@ TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
     else if (call.from != kSaved)
         return;
     const bool saved = call.reg64(v0) != 0;
-    call.leave(a2, sdata->shell);
+    shellRecord = sdata->shell;
     call.leave(v1, 0x10000);
     if (saved)
         return quit();
     {
-        const uint32_t resultShellHigh = call.reg(a2) + call.reg(s0);
+        const uint32_t resultShellHigh = shellRecord + call.reg(s0);
         // type: resultShellHigh ShellInfo 0x18000
         result = element<&ShellInfo::memCardUi>(resultShellHigh + 0x1ec0).result;
         call.leave(v0, resultShellHigh);
@@ -497,10 +499,12 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
         kAsked10 = 0x1664e4, kCleared10 = 0x1664fc, kAskedStart = 0x166508, kSounded = 0x166528,
         kStartCleared = 0x166530, kAskedSelect = 0x16653c, kSelectCleared = 0x166554
     };
-    uint32_t shellHighPart = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar shellOffset{call, s1}; // s1
+    const RegVar playerNumber{call, s2}; // s2
+    uint32_t shellHighPart = shellOffset; // what s1 holds (a resume re-enters here)
     uint32_t flagValue = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t gameHighPart = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t player = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t player = playerNumber; // what s2 holds (a resume re-enters here)
     const auto finish = [&] {
         call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     };
@@ -531,8 +535,8 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
             call.leave(v0, 0x18000);
             call.leave(v1, shellHigh);
             call.leave(a0, 1);
-            call.leave(s2, 0);
-            player = call.reg(s2);
+            playerNumber = 0;
+            player = playerNumber;
         }
         if (call.callGuest(8, kInputUpdate, kUpdated))
             return;
@@ -547,15 +551,15 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
             call.leave(v0, gameHigh);
             call.leave(v1, 0x1b0000);
             call.leave(a0, playerCount);
-            call.leave(s1, 0x10000);
-            shellHighPart = call.reg(s1);
+            shellOffset = 0x10000;
+            shellHighPart = shellOffset;
         }
         if (static_cast<int32_t>(playerCount) <= 0)
             return finish();
         call.leave(s3, 1);
         flagValue = call.reg(s3);
-        call.leave(s1, 0x18000);
-        shellHighPart = call.reg(s1);
+        shellOffset = 0x18000;
+        shellHighPart = shellOffset;
         call.leave(s4, 0x1b0000);
         gameHighPart = call.reg(s4);
         at = kNextPlayer;
@@ -662,8 +666,8 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
                 const uint32_t nextGameHigh = game2 + gameHighPart;
                 playerCount2 = fieldAt<&TheGame::playerCount>(nextGameHigh + 0x3db8);
                 call.leave(v1, nextGameHigh);
-                call.leave(s2, nextPlayer);
-                player = call.reg(s2);
+                playerNumber = nextPlayer;
+                player = playerNumber;
             }
             const bool more = static_cast<int32_t>(nextPlayer) < static_cast<int32_t>(playerCount2);
             call.leave(v0, more);
@@ -2956,9 +2960,12 @@ TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
     {
         kPlayRTShellSound = 0x179768, kInputGetInput = 0x1d8770, kPlayerDown = 0x167d20, kPlayerDownSound = 0x167dd0, kPlayerUp = 0x167de4, kPlayerUpSound = 0x167ec8, kPadDown = 0x167f0c, kPadDownSound = 0x167fb8, kPadUp = 0x167fcc, kPadUpSound = 0x16809c, kSkipDown = 0x167d80, kSkipUp = 0x167e58, kPlayer = 0x167cf8, kPadSkipDown = 0x167f78, kPadSkipUp = 0x168048, kSkipFlagged = 0x1680e8
     };
+    const RegVar playerNumber{call, s2}; // s2
+    const RegVar levelNumBase{call, s3}; // s3
+    const RegVar menuSelection{call, t0}; // t0
     uint32_t entryCount = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t playerIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t levelNumPage = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t playerIndex = playerNumber; // what s2 holds (a resume re-enters here)
+    uint32_t levelNumPage = levelNumBase; // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -3013,13 +3020,13 @@ TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
         call.leave(v0, gameHigh);
         call.leave(v1, playerCount);
         call.leave(a2, game);
-        call.leave(s2, 0);
-        playerIndex = call.reg(s2);
+        playerNumber = 0;
+        playerIndex = playerNumber;
     }
     if (static_cast<int64_t>(wide(playerCount)) <= 0)
         goto noInput;
-    call.leave(s3, 0x440000);
-    levelNumPage = call.reg(s3);
+    levelNumBase = 0x440000;
+    levelNumPage = levelNumBase;
     call.leave(v0, 0x1b0000);
 player:
     {
@@ -3040,7 +3047,7 @@ player:
     }
     if (call.callGuest(8, kInputGetInput, kPlayerDown)) return;
 playerDown:
-    call.leave(t0, sdata->gCurrentMenuSelection);
+    menuSelection = sdata->gCurrentMenuSelection;
     if (call.reg64(v0) != 0)
     {
         call.leave(t1, levelNumPage + 0x64e8);
@@ -3050,7 +3057,7 @@ playerDown:
             bozo_break(rdram, ctx, rt, 0x7);
         }
         call.leave(a0, 0x10000);
-        call.leave(v0, call.reg(t0) + 1);
+        call.leave(v0, menuSelection + 1);
         shell3 = sdata->shell;
         call.leave(a3, shell3);
         bozo::div(ctx->hi, ctx->lo, call.reg(v0), entryCount);
@@ -3129,7 +3136,7 @@ playerDown:
         if (call.callGuest(8, kInputGetInput, kPlayerUp, {argIn64(a1, call.reg64(s0)), argIn(a0, 0x10)})) return;
     playerUp:
         gCurrentMenuSelection10 = sdata->gCurrentMenuSelection;
-        call.leave(t0, gCurrentMenuSelection10);
+        menuSelection = gCurrentMenuSelection10;
         if (call.reg64(v0) != 0)
         {
             call.leave(v0, gCurrentMenuSelection10 - 0x1);
@@ -3184,7 +3191,7 @@ playerDown:
                 while (true)
                 {
             skipUp:
-                    call.leave(v0, call.reg(t0) - 0x1);
+                    call.leave(v0, menuSelection - 0x1);
                     if (call.reg64(t0) == 0)
                     {
                         const uint64_t gCurrentMenuSelection8 = call.reg64(s1);
@@ -3250,7 +3257,7 @@ nextPlayer:
         call.leave(v1, nextGameHigh);
         call.leave64(a2, nextGame);
         call.leave64(s2, nextPlayerIndex);
-        playerIndex = call.reg(s2);
+        playerIndex = playerNumber;
     }
     {
         const bool c = wide(morePlayers) != 0;
@@ -3261,12 +3268,12 @@ nextPlayer:
             goto player;
         }
     }
-    call.leave(t0, sdata->gCurrentMenuSelection);
+    menuSelection = sdata->gCurrentMenuSelection;
     goto checkFlagged;
 onePad:
     if (call.callGuest(8, kInputGetInput, kPadDown, {argIn(a0, 0x40), argIn64(a1, call.reg64(s0))})) return;
 padDown:
-    call.leave(t0, sdata->gCurrentMenuSelection);
+    menuSelection = sdata->gCurrentMenuSelection;
     if (call.reg64(v0) == 0)
         goto padNotDown;
     if (call.reg64(s1) == 0)
@@ -3274,11 +3281,11 @@ padDown:
         ctx->pc = 0x167f18;
         bozo_break(rdram, ctx, rt, 0x7);
     }
-    call.leave(s3, 0x440000);
-    levelNumPage = call.reg(s3);
+    levelNumBase = 0x440000;
+    levelNumPage = levelNumBase;
     shell4 = sdata->shell;
     call.leave(a0, shell4);
-    call.leave(v1, call.reg(t0) + 1);
+    call.leave(v1, menuSelection + 1);
     call.leave(v0, 0x10000);
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), entryCount);
     {
@@ -3314,7 +3321,7 @@ padDown:
             goto toPadDownSound;
     }
     call.leave(a1, 1);
-    call.leave(v0, call.reg(t0) + 1);
+    call.leave(v0, menuSelection + 1);
 padSkipDown:
     if (call.reg64(s1) == call.reg64(a2))
     {
@@ -3345,17 +3352,17 @@ padSkipDown:
             goto padSkipDown;
         }
     }
-    sdata->gCurrentMenuSelection = call.reg(t0);
+    sdata->gCurrentMenuSelection = menuSelection;
 toPadDownSound:
     if (call.callGuest(8, kPlayRTShellSound, kPadDownSound, {argIn(a0, 0x2c)})) return;
 padDownSound:
-    call.leave(t0, sdata->gCurrentMenuSelection);
+    menuSelection = sdata->gCurrentMenuSelection;
     goto checkFlagged;
 padNotDown:
     if (call.callGuest(8, kInputGetInput, kPadUp, {argIn64(a1, call.reg64(s0)), argIn(a0, 0x10)})) return;
 padUp:
     gCurrentMenuSelection11 = sdata->gCurrentMenuSelection;
-    call.leave(t0, gCurrentMenuSelection11);
+    menuSelection = gCurrentMenuSelection11;
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, gCurrentMenuSelection11 - 0x1);
@@ -3386,8 +3393,8 @@ padUp:
             call.leave(a1, 1);
             call.leave(a2, padUpLockedTable);
             call.leave(a3, sym::mapMenu2LevelNum.address);
-            call.leave(s3, 0x440000);
-            levelNumPage = call.reg(s3);
+            levelNumBase = 0x440000;
+            levelNumPage = levelNumBase;
         }
         hi7 = ctx->hi;
         {
@@ -3417,7 +3424,7 @@ padUp:
                 {
                     call.move(t0, s1);
                 }
-                call.leave(v0, call.reg(t0) - 0x1);
+                call.leave(v0, menuSelection - 0x1);
                 if (call.reg64(s1) == call.reg64(a2))
                 {
                     ctx->pc = 0x168058;
@@ -3447,22 +3454,22 @@ padUp:
                     break;
                 if (call.checkpoint(32, kPadSkipUp)) return;
             }
-            sdata->gCurrentMenuSelection = call.reg(t0);
+            sdata->gCurrentMenuSelection = menuSelection;
         }
         if (call.callGuest(8, kPlayRTShellSound, kPadUpSound, {argIn(a0, 0x2b)})) return;
     padUpSound:
-        call.leave(t0, sdata->gCurrentMenuSelection);
+        menuSelection = sdata->gCurrentMenuSelection;
         goto checkFlagged;
     }
 noInput:
-    call.leave(s3, 0x440000);
-    levelNumPage = call.reg(s3);
-    call.leave(t0, sdata->gCurrentMenuSelection);
+    levelNumBase = 0x440000;
+    levelNumPage = levelNumBase;
+    menuSelection = sdata->gCurrentMenuSelection;
 checkFlagged:
     {
         const uint32_t flaggedLevelNumTable = levelNumPage + 0x64e8;
         const uint32_t shell2 = sdata->shell;
-        const uint32_t flaggedSelectionOffset = call.reg(t0) << 2;
+        const uint32_t flaggedSelectionOffset = menuSelection << 2;
         const uint32_t flaggedLevelNumAt = flaggedSelectionOffset + flaggedLevelNumTable;
         const uint32_t flaggedLockedTable = shell2 + 0x1a1ccu;
         // type: flaggedLevelNumAt GameData 0x2117e8
@@ -3512,7 +3519,7 @@ checkFlagged:
                 break;
             if (call.checkpoint(32, kSkipFlagged)) return;
         }
-        sdata->gCurrentMenuSelection = call.reg(t0);
+        sdata->gCurrentMenuSelection = menuSelection;
     }
     call.leave64(ra, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedRa);
     call.move(v0, t0);
@@ -3553,12 +3560,15 @@ TMB_ROUTINE(0x163bc0, "finishedBestOfBattleLevel__FP13_shellOverlay", calls, non
     {
         kResetMultiPlayerGameStats = 0x160fe0, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kSprintf = 0x21d6f0, kSelected = 0x163c1c, kSized = 0x163c7c, kGrey = 0x163c94, kWinnerText = 0x163cc0, kWinnerShown = 0x163cd4, kHeadingFont = 0x163cdc, kPlayerHeading = 0x163cf4, kWinsHeading = 0x163d0c, kLossesHeading = 0x163d24, kRowColour = 0x163d38, kCarShown = 0x163dc0, kWinsText = 0x163ddc, kWinsShown = 0x163df0, kLossesText = 0x163e0c, kLossesShown = 0x163e20, kFirstItemFont = 0x163e40, kFirstItem = 0x163e54, kSecondItemFont = 0x163e5c, kSecondItem = 0x163e70, kThirdItemFont = 0x163e78, kThirdItem = 0x163e8c, kExitChecked = 0x163e94, kReset = 0x163ebc, kRow = 0x163d58
     };
+    const RegVar shownVehicle{call, s4}; // s4
+    const RegVar rowPlayer{call, s5}; // s5
+    const RegVar menuTextTable{call, t0}; // t0
     uint32_t shellHighPart = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t namedVehicle = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t namedVehicle = shownVehicle; // what s4 holds (a resume re-enters here)
     uint32_t formatPage = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t carNamesPage = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t playerOffsetSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t player = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t player = rowPlayer; // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0xf0, {{fp, 0xd0}, {ra, 0xe0}, {s7, 0xc0}, {s6, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}}); };
@@ -3622,12 +3632,12 @@ TMB_ROUTINE(0x163bc0, "finishedBestOfBattleLevel__FP13_shellOverlay", calls, non
         as<FinishedBestOfBattleLevelFrame>(call.sp())->overlay = call.reg(a0);
         call.leave(v0, 0x4f0000);
         call.leave(a1, 0xffffffffu);
-        call.leave(t0, 0x4e8220u);
+        menuTextTable = 0x4e8220u;
     }
     {
-        const uint64_t textsPartial = tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(v1));
-        const uint64_t textsHead = tmb::decomp::lifted::ldr(call, call.reg(t0), textsPartial);
-        const uint32_t titleText = call.read<uint32_t>(call.reg(t0) + 8);
+        const uint64_t textsPartial = tmb::decomp::lifted::ldl(call, (menuTextTable + 7), call.reg64(v1));
+        const uint64_t textsHead = tmb::decomp::lifted::ldr(call, menuTextTable, textsPartial);
+        const uint32_t titleText = call.read<uint32_t>(menuTextTable + 8);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(FinishedBestOfBattleLevelFrame, item1TextLastByte)), textsHead);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FinishedBestOfBattleLevelFrame, item0Text)), textsHead);
         as<FinishedBestOfBattleLevelFrame>(call.sp())->titleText = titleText;
@@ -3673,8 +3683,8 @@ selected:
         call.leave(a1, game2);
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.leave(s4, call.reg(v0) + call.reg(a1));
-    namedVehicle = call.reg(s4);
+    shownVehicle = call.reg(v0) + call.reg(a1);
+    namedVehicle = shownVehicle;
     if (call.callGuest(8, kFontSetSize, kSized, {argIn(a0, 0), argIn(a1, 0x1e)})) return;
 sized:
     call.leave(s7, 0x440000);
@@ -3695,8 +3705,8 @@ grey:
         call.leave64(a0, buffer);
         call.leave(a1, 0x4e8230u);
         call.leave(a2, carNames);
-        call.leave(s5, 0);
-        player = call.reg(s5);
+        rowPlayer = 0;
+        player = rowPlayer;
     }
     if (call.callGuest(8, kSprintf, kWinnerText)) return;
 winnerText:
@@ -3773,10 +3783,10 @@ rowColour:
                 call.leave64(s1, 0x18000ull);
                 shellHighPart = call.reg(s1);
                 call.leave(s3, numberFormat);
-                call.leave(s4, vehicle);
-                namedVehicle = call.reg(s4);
-                call.leave(s5, nextPlayer);
-                player = call.reg(s5);
+                shownVehicle = vehicle;
+                namedVehicle = shownVehicle;
+                rowPlayer = nextPlayer;
+                player = rowPlayer;
             }
             if (call.callGuest(8, kFontSpritePrintXY, kCarShown)) return;
         carShown:
@@ -3909,10 +3919,13 @@ TMB_ROUTINE(0x1647b8, "display34PlayResults__FP13_shellOverlay", calls, none)
     {
         kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kRank34Players = 0x164ba8, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kSprintf = 0x21d6f0, kHeadingColour = 0x164828, kPlayerHeading = 0x164840, kRankHeading = 0x164858, kKillsHeading = 0x164870, kHitPointsHeading = 0x164888, kDeathsHeading = 0x1648a0, kRanked = 0x1648ac, kRowColour = 0x1648d4, kNameText = 0x164954, kNameShown = 0x164978, kRankText = 0x164988, kRankShown = 0x16499c, kKillsText = 0x1649ac, kKillsShown = 0x1649c0, kHitPointsText = 0x1649d0, kHitPointsShown = 0x1649e4, kDeathsText = 0x1649f4, kDeathsShown = 0x164a08, kSelected = 0x164a20, kFirstItemFont = 0x164a2c, kFirstItem = 0x164a40, kSecondItemFont = 0x164a48, kSecondItem = 0x164a5c, kThirdItemFont = 0x164a64, kThirdItem = 0x164a78, kTitleFont = 0x164a80, kTitle = 0x164a94, kExitChecked = 0x164a9c, kPlayersInitialised = 0x164ab4, kLivesInitialised = 0x164abc, kRow = 0x1648f0, kClearStats = 0x164af0
     };
-    uint32_t playerVehicle = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar rowVehicle{call, s3}; // s3
+    const RegVar rankIndex{call, s5}; // s5
+    const RegVar menuTextTable{call, t2}; // t2
+    uint32_t playerVehicle = rowVehicle; // what s3 holds (a resume re-enters here)
     uint32_t formatPage = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t carNamesPage = call.reg(fp); // what fp holds (a resume re-enters here)
-    uint32_t rank = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t rank = rankIndex; // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x110, {{s6, 0xd0}, {s5, 0xc0}, {ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}, {s0, 0x70}}); };
@@ -3995,21 +4008,21 @@ TMB_ROUTINE(0x1647b8, "display34PlayResults__FP13_shellOverlay", calls, none)
         call.leave(a1, 0x3c);
         call.leave(a2, 0x78);
         call.leave(a3, 0x3c);
-        call.leave(t2, 0x4e8318u);
+        menuTextTable = 0x4e8318u;
     }
     {
-        const uint64_t textsPartial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 7), call.reg64(v1));
-        const uint64_t textsHead = tmb::decomp::lifted::ldr(call, call.reg(t2), textsPartial);
-        const uint64_t textsTailPartial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0xf), call.reg64(t0));
-        const uint64_t textsTail = tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), textsTailPartial);
+        const uint64_t textsPartial = tmb::decomp::lifted::ldl(call, (menuTextTable + 7), call.reg64(v1));
+        const uint64_t textsHead = tmb::decomp::lifted::ldr(call, menuTextTable, textsPartial);
+        const uint64_t textsTailPartial = tmb::decomp::lifted::ldl(call, (menuTextTable + 0xf), call.reg64(t0));
+        const uint64_t textsTail = tmb::decomp::lifted::ldr(call, (menuTextTable + 8), textsTailPartial);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(Display34PlayResultsFrame, item1TextLastByte)), textsHead);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(Display34PlayResultsFrame, item0Text)), textsHead);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(Display34PlayResultsFrame, titleTextLastByte)), textsTail);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(Display34PlayResultsFrame, item2Text)), textsTail);
         call.leave64(v1, textsHead);
         call.leave64(t0, textsTail);
-        call.leave(s5, 0);
-        rank = call.reg(s5);
+        rankIndex = 0;
+        rank = rankIndex;
     }
     if (call.callGuest(8, kFontSetColor, kHeadingColour)) return;
 headingColour:
@@ -4100,8 +4113,8 @@ rowColour:
                 const uint32_t carNames = element<&GameData::carNames>(carNameAt);
                 call.leave(v0, carNameAt);
                 call.leave(a3, carNames);
-                call.leave(s3, vehicle);
-                playerVehicle = call.reg(s3);
+                rowVehicle = vehicle;
+                playerVehicle = rowVehicle;
             }
             if (call.callGuest(8, kSprintf, kNameText)) return;
         nameText:
@@ -4117,7 +4130,7 @@ rowColour:
                 call.leave64(a3, text);
                 call.leave(s0, rowY);
                 call.leave64(s5, nextRankSaved);
-                rank = call.reg(s5);
+                rank = rankIndex;
             }
             if (call.callGuest(8, kFontSpritePrintXY, kNameShown)) return;
         nameShown:
@@ -4218,8 +4231,8 @@ exitChecked:
                 call.leave(a3, nextClearIndex);
             }
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, call.reg(t0)));
-            call.leave(s3, call.reg(v0) + game2);
-            playerVehicle = call.reg(s3);
+            rowVehicle = call.reg(v0) + game2;
+            playerVehicle = rowVehicle;
             // type: s3 Vehicle 0x0
             as<Vehicle>(playerVehicle)->deaths = 0;
             // type: s3 Vehicle 0x0
@@ -4304,11 +4317,14 @@ TMB_ROUTINE(0x164eb8, "twoPBattleEnd__FP13_shellOverlay", calls, none)
     {
         kInitForReplay = 0x12f828, kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kInputGetPlayerPad = 0x1d8658, kSprintf = 0x21d6f0, kGrey = 0x164f24, kNoMatchTitle = 0x164f58, kRoundText = 0x164f7c, kTitled = 0x164f90, kPlayerHeading = 0x164fac, kWinsHeading = 0x164fc4, kLossesHeading = 0x164fdc, kRowColour = 0x164ff0, kCarShown = 0x165080, kWinsText = 0x16509c, kWinsShown = 0x1650b0, kLossesText = 0x1650cc, kLossesShown = 0x1650e0, kWinnerPad = 0x165118, kSelected = 0x165124, kFirstItemFont = 0x165130, kFirstItem = 0x165144, kSecondItemFont = 0x16514c, kSecondItem = 0x165160, kThirdItemFont = 0x165168, kThirdItem = 0x16517c, kTitleFont = 0x165184, kWinnerText = 0x1651a0, kWinnerShown = 0x1651b4, kExitPad = 0x1651c4, kExitChecked = 0x1651cc, kStateThreeReplay = 0x165200, kPlayersInitialised = 0x165224, kReplayInitialised = 0x16522c, kLivesInitialised = 0x165234, kRow = 0x165018
     };
+    const RegVar rowPlayer{call, s4}; // s4
+    const RegVar titleFormatBase{call, s7}; // s7
+    const RegVar menuTextTable{call, t2}; // t2
     uint32_t formatPage = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t carNamesPage = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t titleFormatPage = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t titleFormatPage = titleFormatBase; // what s7 holds (a resume re-enters here)
     uint32_t playerOffsetSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t player = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t player = rowPlayer; // what s4 holds (a resume re-enters here)
     uint32_t shellOverlay = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -4392,15 +4408,15 @@ TMB_ROUTINE(0x164eb8, "twoPBattleEnd__FP13_shellOverlay", calls, none)
             call.leave(a0, 0);
             call.leave(a1, 0x6e);
             call.leave(a2, 0x6e);
-            call.leave(t2, 0x4e8348u);
+            menuTextTable = 0x4e8348u;
             call.leave64(fp, overlayAddress);
         }
     }
     {
-        const uint64_t textsPartial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 7), call.reg64(v1));
-        const uint64_t textsHead = tmb::decomp::lifted::ldr(call, call.reg(t2), textsPartial);
-        const uint64_t textsTailPartial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0xf), call.reg64(t0));
-        const uint64_t textsTail = tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), textsTailPartial);
+        const uint64_t textsPartial = tmb::decomp::lifted::ldl(call, (menuTextTable + 7), call.reg64(v1));
+        const uint64_t textsHead = tmb::decomp::lifted::ldr(call, menuTextTable, textsPartial);
+        const uint64_t textsTailPartial = tmb::decomp::lifted::ldl(call, (menuTextTable + 0xf), call.reg64(t0));
+        const uint64_t textsTail = tmb::decomp::lifted::ldr(call, (menuTextTable + 8), textsTailPartial);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(TwoPBattleEndFrame, item1TextLastByte)), textsHead);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(TwoPBattleEndFrame, item0Text)), textsHead);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(TwoPBattleEndFrame, titleTextLastByte)), textsTail);
@@ -4452,8 +4468,8 @@ headings:
     call.leave(a3, call.reg(a3) - 0x5280);
     call.leave(a1, 0x8c);
     call.leave(a2, 0x28);
-    call.leave(s4, 0);
-    player = call.reg(s4);
+    rowPlayer = 0;
+    player = rowPlayer;
     if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeading)) return;
 playerHeading:
     {
@@ -4480,8 +4496,8 @@ rowColour:
         goto noPlayers;
     call.leave(s5, 0x500000);
     formatPage = call.reg(s5);
-    call.leave(s7, 0x4f0000);
-    titleFormatPage = call.reg(s7);
+    titleFormatBase = 0x4f0000;
+    titleFormatPage = titleFormatBase;
     call.leave(a2, sdata->game);
 row:
     {
@@ -4522,8 +4538,8 @@ row:
         call.leave64(s0, 0x18000ull);
         call.leave(s1, rowY);
         call.leave(s3, numberFormat);
-        call.leave(s4, nextPlayer);
-        player = call.reg(s4);
+        rowPlayer = nextPlayer;
+        player = rowPlayer;
     }
     if (call.callGuest(8, kFontSpritePrintXY, kCarShown)) return;
 carShown:
@@ -4573,8 +4589,8 @@ lossesShown:
     call.leave(s0, 0x10000);
     goto menu;
 noPlayers:
-    call.leave(s7, 0x4f0000);
-    titleFormatPage = call.reg(s7);
+    titleFormatBase = 0x4f0000;
+    titleFormatPage = titleFormatBase;
     call.leave(s0, 0x10000);
 menu:
     {
@@ -4741,6 +4757,7 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     {
         kInitForReplay = 0x12f828, kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kCheckInputForBack = 0x167720, kSetLevelMenuFont = 0x167870, kSetTitleFont = 0x167ac8, kGetCurrentLevelMenuSelection = 0x167cb0, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kSelected = 0x165c3c, kItem1Font = 0x165c48, kItem1 = 0x165c5c, kItem2Font = 0x165c64, kItem2 = 0x165c78, kItem3Font = 0x165c80, kItem3 = 0x165c94, kItem4Font = 0x165c9c, kItem4 = 0x165cb0, kItem5Font = 0x165cb8, kItem5 = 0x165ccc, kItem6Font = 0x165cd4, kItem6 = 0x165ce8, kItem7Font = 0x165cf0, kItem7 = 0x165d04, kItem8Font = 0x165d0c, kItem8 = 0x165d20, kItem9Font = 0x165d28, kItem9 = 0x165d3c, kItem10Font = 0x165d44, kItem10 = 0x165d58, kHelpSize = 0x165d64, kHelpGreen = 0x165d78, kButtonShown = 0x165d90, kHelpGrey = 0x165da4, kBackShown = 0x165dbc, kTitleFont = 0x165dc4, kTitle = 0x165dd8, kBackChecked = 0x165de0, kExitChecked = 0x165e10, kPlayersInitialised = 0x165f34, kReplayInitialised = 0x165f3c, kLivesInitialised = 0x165f44
     };
+    const RegVar itemTextTable{call, t2}; // t2
     uint32_t shellHighPart = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t selection = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t shellOverlay = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -4836,30 +4853,30 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
             call.leave(a1, 0x4f0000);
             call.leave(a2, levelLockedTable);
             call.leave(a3, sym::mapMenu2LevelNum.address);
-            call.leave(t2, 0x4e86d8u);
+            itemTextTable = 0x4e86d8u;
             call.leave64(s0, 0x18000ull);
             shellHighPart = call.reg(s0);
             call.leave64(s2, overlayAddress);
         }
     }
     {
-        const uint64_t texts01Partial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 7), call.reg64(v1));
-        const uint64_t texts01 = tmb::decomp::lifted::ldr(call, call.reg(t2), texts01Partial);
-        const uint64_t texts23Partial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0xf), call.reg64(t0));
-        const uint64_t texts23 = tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), texts23Partial);
-        const uint64_t texts45Partial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x17), call.reg64(t1));
-        const uint64_t texts45 = tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x10), texts45Partial);
+        const uint64_t texts01Partial = tmb::decomp::lifted::ldl(call, (itemTextTable + 7), call.reg64(v1));
+        const uint64_t texts01 = tmb::decomp::lifted::ldr(call, itemTextTable, texts01Partial);
+        const uint64_t texts23Partial = tmb::decomp::lifted::ldl(call, (itemTextTable + 0xf), call.reg64(t0));
+        const uint64_t texts23 = tmb::decomp::lifted::ldr(call, (itemTextTable + 8), texts23Partial);
+        const uint64_t texts45Partial = tmb::decomp::lifted::ldl(call, (itemTextTable + 0x17), call.reg64(t1));
+        const uint64_t texts45 = tmb::decomp::lifted::ldr(call, (itemTextTable + 0x10), texts45Partial);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item1TextLastByte)), texts01);
         tmb::decomp::lifted::sdr(call, call.sp(), texts01);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item3TextLastByte)), texts23);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item2Text)), texts23);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item5TextLastByte)), texts45);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item4Text)), texts45);
-        const uint64_t texts67Partial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x1f), texts01);
-        const uint64_t texts67 = tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x18), texts67Partial);
-        const uint64_t texts89Partial = tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x27), texts23);
-        const uint64_t texts89 = tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x20), texts89Partial);
-        titleText = call.read<uint32_t>(call.reg(t2) + 0x28);
+        const uint64_t texts67Partial = tmb::decomp::lifted::ldl(call, (itemTextTable + 0x1f), texts01);
+        const uint64_t texts67 = tmb::decomp::lifted::ldr(call, (itemTextTable + 0x18), texts67Partial);
+        const uint64_t texts89Partial = tmb::decomp::lifted::ldl(call, (itemTextTable + 0x27), texts23);
+        const uint64_t texts89 = tmb::decomp::lifted::ldr(call, (itemTextTable + 0x20), texts89Partial);
+        titleText = call.read<uint32_t>(itemTextTable + 0x28);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item7TextLastByte)), texts67);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item6Text)), texts67);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SelectNext34PlayLevelFrame, item9TextLastByte)), texts89);
@@ -5236,11 +5253,15 @@ TMB_ROUTINE(0x164078, "display34TeamResults__FP13_shellOverlay", calls, none)
     {
         kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kMemset = 0x21d0b8, kSprintf = 0x21d6f0, kRanksCleared = 0x1640b8, kKillsCleared = 0x16410c, kDeathsCleared = 0x164120, kHitPointsCleared = 0x164134, kTitleSize = 0x16425c, kTieColour = 0x1642a4, kTieGrey = 0x1642c0, kTieShown = 0x1642d8, kWhiteColour = 0x16430c, kWhiteWins = 0x164324, kGreenColour = 0x164340, kGreenWins = 0x164358, kTableSize = 0x16436c, kHeadingColour = 0x164380, kTeamHeading = 0x164394, kRankHeading = 0x1643a8, kKillsHeading = 0x1643bc, kHitPointsHeading = 0x1643d4, kDeathsHeading = 0x1643ec, kRowColour = 0x164400, kFirstWhite = 0x164434, kFirstGreen = 0x164450, kFirstRank = 0x164468, kFirstKillsText = 0x16448c, kFirstKills = 0x1644a0, kFirstHitPointsText = 0x1644bc, kFirstHitPoints = 0x1644d0, kFirstDeathsText = 0x1644ec, kFirstDeaths = 0x164500, kSecondGreen = 0x164534, kSecondWhite = 0x164550, kSecondTied = 0x164574, kSecondRank = 0x164590, kSecondKillsText = 0x1645b4, kSecondKills = 0x1645c8, kSecondHitPointsText = 0x1645e4, kSecondHitPoints = 0x1645f8, kSecondDeathsText = 0x164614, kSecondDeaths = 0x164628, kSelected = 0x164634, kFirstItemFont = 0x164640, kFirstItem = 0x164654, kSecondItemFont = 0x16465c, kSecondItem = 0x164670, kThirdItemFont = 0x164678, kThirdItem = 0x16468c, kTitleFont = 0x164694, kTitle = 0x1646a8, kExitChecked = 0x1646b0, kPlayersInitialised = 0x1646c8, kLivesInitialised = 0x1646d0, kPlayer = 0x164158, kCap = 0x164210, kClearStats = 0x164700
     };
+    const RegVar killsTextBase{call, fp}; // fp
+    const RegVar teamTextBase{call, s6}; // s6
+    const RegVar rankTextBase{call, s7}; // s7
+    const RegVar vehicleRecord{call, t1}; // t1
     uint32_t teamDeaths = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t teamHitPoints = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t teamHeadingPage = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t rankHeadingPage = call.reg(s7); // what s7 holds (a resume re-enters here)
-    uint32_t killsHeadingPage = call.reg(fp); // what fp holds (a resume re-enters here)
+    uint32_t teamHeadingPage = teamTextBase; // what s6 holds (a resume re-enters here)
+    uint32_t rankHeadingPage = rankTextBase; // what s7 holds (a resume re-enters here)
+    uint32_t killsHeadingPage = killsTextBase; // what fp holds (a resume re-enters here)
     uint32_t destinationSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -5412,13 +5433,13 @@ hitPointsCleared:
     if (static_cast<int64_t>(call.reg64(s5)) > 0)
     {
         call.leave(t4, sdata->shell);
-        call.leave(s6, 0x500000);
-        teamHeadingPage = call.reg(s6);
+        teamTextBase = 0x500000;
+        teamHeadingPage = teamTextBase;
         call.leave(t3, sdata->game);
-        call.leave(s7, 0x500000);
-        rankHeadingPage = call.reg(s7);
-        call.leave(fp, 0x500000);
-        killsHeadingPage = call.reg(fp);
+        rankTextBase = 0x500000;
+        rankHeadingPage = rankTextBase;
+        killsTextBase = 0x500000;
+        killsHeadingPage = killsTextBase;
         call.leave(s1, call.sp() + offsetof(Display34TeamResultsFrame, rowText));
         while (true)
         {
@@ -5469,7 +5490,7 @@ hitPointsCleared:
                 call.leave(a2, teamDeathsAt);
                 call.leave(a3, damageDealt);
                 call.leave(t0, morePlayers);
-                call.leave(t1, vehicle);
+                vehicleRecord = vehicle;
                 call.leave(t2, nextPlayer);
             }
             if (wide(morePlayers) == 0)
@@ -5481,12 +5502,12 @@ hitPointsCleared:
     else
     {
         call.leave(t4, sdata->shell);
-        call.leave(s6, 0x500000);
-        teamHeadingPage = call.reg(s6);
-        call.leave(s7, 0x500000);
-        rankHeadingPage = call.reg(s7);
-        call.leave(fp, 0x500000);
-        killsHeadingPage = call.reg(fp);
+        teamTextBase = 0x500000;
+        teamHeadingPage = teamTextBase;
+        rankTextBase = 0x500000;
+        rankHeadingPage = rankTextBase;
+        killsTextBase = 0x500000;
+        killsHeadingPage = killsTextBase;
         call.leave(s1, call.sp() + offsetof(Display34TeamResultsFrame, rowText));
         call.leave(v0, 0x10000);
     }
@@ -5856,13 +5877,13 @@ exitChecked:
                 call.leave(a3, nextClearIndex);
             }
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, call.reg(t0)));
-            call.leave(t1, call.reg(v0) + game);
+            vehicleRecord = call.reg(v0) + game;
             // type: t1 Vehicle 0x0
-            as<Vehicle>(call.reg(t1))->deaths = 0;
+            as<Vehicle>(vehicleRecord)->deaths = 0;
             // type: t1 Vehicle 0x0
-            as<Vehicle>(call.reg(t1))->kills = 0;
+            as<Vehicle>(vehicleRecord)->kills = 0;
             // type: t1 Vehicle 0x0
-            as<Vehicle>(call.reg(t1))->damageDealt = 0;
+            as<Vehicle>(vehicleRecord)->damageDealt = 0;
             if (wide(moreToClear) == 0)
                 break;
             if (call.checkpoint(32, kClearStats)) return;
@@ -5958,6 +5979,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     {
         kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kCheckInputForBack = 0x167720, kSetLevelMenuFont = 0x167870, kSetTitleFont = 0x167ac8, kGetCurrentLevelMenuSelection = 0x167cb0, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kInputGetPlayerPad = 0x1d8658, kSprintf = 0x21d6f0, kTitled = 0x16558c, kWinnerPad = 0x16559c, kSelected = 0x1655a8, kItem1Font = 0x1655b4, kItem1 = 0x1655c8, kItem2Font = 0x1655d0, kItem2 = 0x1655e4, kItem3Font = 0x1655ec, kItem3 = 0x165600, kItem4Font = 0x165608, kItem4 = 0x16561c, kItem5Font = 0x165624, kItem5 = 0x165638, kItem6Font = 0x165640, kItem6 = 0x16565c, kItem7Font = 0x165664, kItem7 = 0x165678, kItem8Font = 0x165680, kItem8 = 0x165694, kItem9Font = 0x16569c, kItem9 = 0x1656b0, kItem10Font = 0x1656b8, kItem10 = 0x1656d4, kItem11Font = 0x1656dc, kItem11 = 0x1656f8, kItem12Font = 0x165700, kItem12 = 0x16571c, kItem13Font = 0x165724, kItem13 = 0x165740, kItem14Font = 0x165748, kItem14 = 0x165764, kItem15Font = 0x16576c, kItem15 = 0x165780, kItem16Font = 0x165788, kItem16 = 0x16579c, kItem17Font = 0x1657a4, kItem17 = 0x1657b8, kItem18Font = 0x1657c0, kItem18 = 0x1657dc, kItem19Font = 0x1657e4, kItem19 = 0x165800, kHelpSize = 0x16580c, kHelpGreen = 0x165820, kButtonShown = 0x165838, kHelpGrey = 0x16584c, kBackShown = 0x165864, kTitleFont = 0x16586c, kTitle = 0x165880, kBackPad = 0x165890, kBackChecked = 0x165898, kExitPad = 0x1658bc, kExitChecked = 0x1658c4, kPlayersInitialised = 0x165a88, kLivesInitialised = 0x165a90, kCopyUnaligned = 0x165320, kCopy = 0x16539c
     };
+    const RegVar shellRecord{call, t1}; // t1
     uint32_t rowSpacing = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fallbackMode = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t twoRowsY = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -6104,7 +6126,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     if (sourceMisalign != 0)
     {
-        call.leave(t1, sdata->shell);
+        shellRecord = sdata->shell;
         call.leave(v0, 0x4e84c8u + 0x40);
         call.leave(v1, 0x440000);
         call.leave(a1, 0x4f0000);
@@ -6153,7 +6175,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     else
     {
-        call.leave(t1, sdata->shell);
+        shellRecord = sdata->shell;
         call.leave(v0, call.reg(a2) + 0x40);
         call.leave(v1, 0x440000);
         call.leave(a1, 0x4f0000);
@@ -6195,7 +6217,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     {
         // type: t0 GameData 0x2117e8
         const uint32_t mapMenu2LevelNum = element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x24);
-        const uint32_t levelLockedTable = call.reg(t1) + 0x1a1ccu;
+        const uint32_t levelLockedTable = shellRecord + 0x1a1ccu;
         call.leave(v1, mapMenu2LevelNum);
         call.leave(a3, levelLockedTable);
     }
@@ -6396,14 +6418,14 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         const uint32_t item18LockedAt = call.reg(a3) + item18LevelOffset;
         // type: item18LockedAt ShellInfo 0x1a1cc
         levelLocked10 = element<&ShellInfo::levelLocked>(item18LockedAt);
-        const uint32_t winnerShellHigh = call.reg(t1) + static_cast<uint32_t>(shellPart);
+        const uint32_t winnerShellHigh = shellRecord + static_cast<uint32_t>(shellPart);
         call.leave(v0, winnerShellHigh);
         call.leave(v1, levelLocked10);
     }
     if (wide(levelLocked10) == 1ull)
     {
         as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item18Text = 0x4e85f0u;
-        const uint32_t lockedWinnerShellHigh = call.reg(t1) + static_cast<uint32_t>(shellPart);
+        const uint32_t lockedWinnerShellHigh = shellRecord + static_cast<uint32_t>(shellPart);
         call.leave(v0, lockedWinnerShellHigh);
     }
     {
@@ -6954,8 +6976,9 @@ TMB_ROUTINE(0x167af8, "getCurrentMenuSelection__Fii", calls, none)
     {
         kPlayRTShellSound = 0x179768, kNextButton = 0x40, kPrevButton = 0x10, kNextSound = 0x2c, kPrevSound = 0x2b, kInputGetInput = 0x1d8770, kPlayerNextChecked = 0x167b60, kPlayerNextPlayed = 0x167b88, kPlayerPrevChecked = 0x167b9c, kNextPlayer = 0x167bdc, kNextChecked = 0x167c10, kNextPlayed = 0x167c38, kPrevChecked = 0x167c4c, kSelection = 0x167c8c, kPlayer = 0x167b40, kPlayerNext = 0x167b70, kPlayerPrev = 0x167b90, kPlayerPrevDivide = 0x167bb8, kPlayerPrevSign = 0x167bc0, kPlayerPrevStore = 0x167bc8, kPlayerDone = 0x167be0, kOnePad = 0x167c04, kNext = 0x167c20, kPrev = 0x167c40, kPrevDivide = 0x167c68, kPrevSign = 0x167c70, kPrevStore = 0x167c78, kDone = 0x167c90
     };
+    const RegVar playerNumber{call, s2}; // s2
     uint32_t entryCount = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t playerIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t playerIndex = playerNumber; // what s2 holds (a resume re-enters here)
     uint32_t gameHighPart = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -7026,8 +7049,8 @@ TMB_ROUTINE(0x167af8, "getCurrentMenuSelection__Fii", calls, none)
         call.leave(v0, gameHigh);
         call.leave(v1, playerCount);
         call.leave(a1, game);
-        call.leave(s2, 0);
-        playerIndex = call.reg(s2);
+        playerNumber = 0;
+        playerIndex = playerNumber;
     }
     if (static_cast<int64_t>(wide(playerCount)) <= 0)
         goto selection;
@@ -7123,8 +7146,8 @@ playerDone:
         morePlayers = static_cast<int64_t>(wide(nextPlayerIndex)) < static_cast<int64_t>(wide(playerCount2));
         call.leave(v1, nextGameHigh);
         call.leave64(a1, nextGame);
-        call.leave(s2, nextPlayerIndex);
-        playerIndex = call.reg(s2);
+        playerNumber = nextPlayerIndex;
+        playerIndex = playerNumber;
     }
     {
         const bool c = wide(morePlayers) != 0;
@@ -7250,9 +7273,11 @@ TMB_ROUTINE(0x166960, "pauseLevelOverlay__Fv", calls, none)
     {
         kMenuStrings = 0x4e88b8, kOnText = 0x4fae48, kOffText = 0x4fae50, kTitleFormat = 0x4e88d0, kVibrationFormat = 0x4e88e8, kUnpluggedText = 0x4e8900, kPlayerText = 0x4fad80, kWinsText = 0x4fad88, kLossesText = 0x4fad90, kNumberFormat = 0x4fad98, kCheckForSurety = 0x1667f0, kSaveOnQuitOverlay = 0x1668c8, kCheckInputForPauseExit = 0x167670, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kSndContinueAllSoundsInGroup = 0x1bba38, kFontSetColor = 0x1c4258, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kInputUsingActuator = 0x1d82c8, kInputSetPlayerActuator = 0x1d82f8, kInputIsCtlAvailable = 0x1d8418, kInputGetPlayerPad = 0x1d8658, kSprintf = 0x21d6f0, kSureAnswered = 0x1669a0, kSaved = 0x166a44, kGotPad = 0x166a68, kTitleMade = 0x166aa0, kGotVibration = 0x166aa8, kVibrationOn = 0x166ac0, kVibrationOff = 0x166ad8, kGotSelection = 0x166ae4, kResumeFont = 0x166af4, kResumeDrawn = 0x166b08, kQuitFont = 0x166b10, kQuitDrawn = 0x166b24, kVibrationFont = 0x166b2c, kVibrationDrawn = 0x166b40, kRearViewFont = 0x166b60, kItemsDrawn = 0x166b74, kTitleFont = 0x166b7c, kTitleDrawn = 0x166b90, kHeaderColor = 0x166bd8, kPlayerHeader = 0x166bf8, kWinsHeader = 0x166c18, kLossesHeader = 0x166c30, kRowColor = 0x166c44, kCarDrawn = 0x166ca4, kWinsMade = 0x166cc0, kWinsDrawn = 0x166cd4, kLossesMade = 0x166cf0, kNextRow = 0x166d04, kGotPadState = 0x166d1c, kUnpluggedColor = 0x166d44, kCheckExit = 0x166d5c, kGotExit = 0x166d64, kVibrationSounds = 0x166dc8, kGotVibrationAgain = 0x166dd0, kVibrationOffSet = 0x166de0, kVibrationOnSet = 0x166df0, kClosed = 0x166e68, kRow = 0x166c58, kMenu = 0x1669b4, kNotQuitting = 0x166a58, kDraw = 0x166a60, kOff = 0x166ac8, kSelect = 0x166adc, kPadCheck = 0x166d14, kClose = 0x166d7c, kNotResume = 0x166da0, kNotQuit = 0x166db4, kActuatorOn = 0x166de8, kOtherItem = 0x166df8, kOtherMode = 0x166e30, kTweaks = 0x166e3c, kContinueSounds = 0x166e5c, kContinueAll = 0x166e60, kStay = 0x166e70, kDone = 0x166e74
     };
-    uint32_t shellHighPart = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar tablePlayer{call, s3}; // s3
+    const RegVar shellPartBase{call, s4}; // s4
+    uint32_t shellHighPart = shellPartBase; // what s4 holds (a resume re-enters here)
     uint32_t carNameTable = call.reg(fp); // what fp holds (a resume re-enters here)
-    uint32_t player = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t player = tablePlayer; // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -7557,18 +7582,18 @@ titleDrawn:
     }
     if (call.callGuest(8, kFontSetColor, kHeaderColor, {argIn(a0, 0), argIn(a1, 0x5a), argIn(a2, 0x5a), argIn(a3, 0x5a)})) return;
 headerColor:
-    call.leave(s4, 0x10000);
-    shellHighPart = call.reg(s4);
+    shellPartBase = 0x10000;
+    shellHighPart = shellPartBase;
     call.leave(a0, 0);
     call.leave(a3, kPlayerText);
     call.leave(a1, 0x8c);
     call.leave(a2, 0x14);
-    call.leave(s3, 0);
-    player = call.reg(s3);
+    tablePlayer = 0;
+    player = tablePlayer;
     if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeader)) return;
 playerHeader:
     call.leave64(s4, call.reg64(s4) | 0x8000ull);
-    shellHighPart = call.reg(s4);
+    shellHighPart = shellPartBase;
     call.leave(a0, 0);
     call.leave(a3, kWinsText);
     call.leave(a1, 0x154);
@@ -7607,8 +7632,8 @@ row:
             call.leave(a3, game4);
             call.leave(t0, 0x1b0000);
             call.leave(s0, playerOffset);
-            call.leave(s3, nextPlayer);
-            player = call.reg(s3);
+            tablePlayer = nextPlayer;
+            player = tablePlayer;
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
         {
@@ -7863,6 +7888,7 @@ TMB_ROUTINE(0x163500, "displayDialog__F13_shellOverlay", calls, none)
     {
         kD2Chcr = 0x1000a000, kD2Qwc = 0x1000a020, kD2Tadr = 0x1000a030, kDStat = 0x1000e010, kSetCameraPOV = 0x113180, kHudUpdateHUDPosition = 0x15bd20, kFinishedBestOfBattleLevel = 0x163bc0, kAllDeadMultPlayBattleLevel = 0x163f18, kDisplay34TeamResults = 0x164078, kDisplay34PlayResults = 0x1647b8, kTwoPBattleEnd = 0x164eb8, kSelectNextMultPlayBattleLevel = 0x1652b8, kSelectNext34PlayLevel = 0x165ae8, kChooseNextLevel = 0x165f88, kWonStoryOverlay = 0x1660d8, kWonLastManStandingLevelOverlay = 0x1661c0, kLostLevelOverlay = 0x166590, kPauseLevelOverlay = 0x166960, kLostEnduranceOverlay = 0x166ea8, kWonEnduranceOverlay = 0x167130, kWonLevelOverlay = 0x167278, kWonChallengeLevelOverlay = 0x167418, kInitMapMenu2LevelNum = 0x167988, kSndStopAllSounds = 0x1bb9f0, kSndPauseAllSoundsInGroup = 0x1bba08, kFontDmaFontData = 0x1c3fb8, kFontSetDefaultColor = 0x1c4320, kFontSetDefaultSize = 0x1c4398, kHier = 0x1d2ea0, kIeGsSwapDBuffDc = 0x1d67f0, kIeGsSetHalfOffsetDc = 0x1d6848, kIeGsHalfTexelOffsetOnOff = 0x1d6a70, kInputUpdate = 0x1d7208, kParticleUpdateRainViewport = 0x1e87a0, kParticleDraw = 0x1e9540, kViewCreate = 0x1fca00, kViewUpdate = 0x1fccb8, kViewGetCurView = 0x1fd230, kViewGetDb = 0x1fdb68, kViewGetNumViews = 0x1fdb80, kViewSetNumViews = 0x1fdb88, kViewIsRearLargeActive = 0x1fdc40, kViewToggleRearViewConfig = 0x1fdc58, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kSceGsSyncV = 0x203b80, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kAfterInitMapMenu2LevelNum = 0x163540, kAfterSceGsSyncV1 = 0x163568, kAfterViewIsRearLargeActive1 = 0x163588, kAfterViewCreate1 = 0x163614, kAfterViewIsRearLargeActive2 = 0x16365c, kAfterViewGetNumViews = 0x163668, kAfterViewSetNumViews1 = 0x163674, kAfterHudUpdateHUDPosition = 0x1636c8, kAfterSndPauseAllSoundsInGroup = 0x1636ec, kAfterSndStopAllSounds = 0x163704, kAfterInputUpdate = 0x163720, kAfterViewGetDb = 0x163728, kAfterFlushCache1 = 0x163734, kAfterSceGsSyncPath1 = 0x163740, kAfterIeGsSwapDBuffDc = 0x163758, kAfterSceGsSyncPath2 = 0x163764, kAfterIeGsHalfTexelOffsetOnOff = 0x16376c, kAfterIeGsSetHalfOffsetDc1 = 0x163788, kAfterIeGsSetHalfOffsetDc2 = 0x1637a4, kAfterViewUpdate = 0x1637ac, kAfterHier = 0x1637b4, kAfterPauseLevelOverlay1 = 0x1637e4, kAfterPauseLevelOverlay2 = 0x1637f4, kAfterLostLevelOverlay = 0x163804, kAfterWonLevelOverlay = 0x163814, kAfterWonChallengeLevelOverlay = 0x163824, kAfterFinishedBestOfBattleLevel = 0x163834, kAfterTwoPBattleEnd = 0x163844, kAfterAllDeadMultPlayBattleLevel = 0x163854, kAfterSelectNextMultPlayBattleLevel = 0x163864, kAfterWonStoryOverlay = 0x163874, kAfterDisplay34PlayResults = 0x163884, kAfterDisplay34TeamResults = 0x163894, kAfterSelectNext34PlayLevel = 0x1638a4, kAfterLostEnduranceOverlay = 0x1638b4, kAfterWonEnduranceOverlay = 0x1638c4, kAfterWonLastManStandingLevelOverlay = 0x1638d4, kAfterChooseNextLevel = 0x1638e4, kAfterParticleUpdateRainViewport = 0x163924, kAfterParticleDraw = 0x16392c, kAfterSceGsSyncPath3 = 0x163938, kAfterFontDmaFontData = 0x163940, kAfterViewGetCurView1 = 0x163960, kAfterViewGetCenter = 0x163970, kAfterViewGetCurView2 = 0x163978, kAfterViewGetWH = 0x163988, kAfterSceGsSyncPath4 = 0x163a10, kAfterFlushCache2 = 0x163a18, kAfterSceGsSyncV2 = 0x163a64, kAfterFontSetDefaultColor = 0x163ad4, kAfterFontSetDefaultSize = 0x163adc, kAfterViewCreate2 = 0x163b30, kAfterSetCameraPOV = 0x163b60, kAfterViewSetNumViews2 = 0x163b78, kAfterViewToggleRearViewConfig = 0x163b8c, kSaveCamera = 0x163628, kSaveHud = 0x163690, kFrame = 0x163718, kRestoreHud = 0x163ab0, kCameraBack = 0x163b40, kRearCheck = 0x163570, kWhichView = 0x163590, kShellPlayer = 0x1635a4, kShellView = 0x1635b4, kFullScreen = 0x1635cc, kRearLarge = 0x163654, kOneView = 0x163660, kSounds = 0x1636d8, kStopSounds = 0x1636f4, kFrames = 0x163708, kNoHalfOffset = 0x163790, kPause = 0x1637dc, kPause2 = 0x1637ec, kLost = 0x1637fc, kWon = 0x16380c, kWonChallenge = 0x16381c, kBestOfBattle = 0x16382c, kTwoPBattle = 0x16383c, kAllDead = 0x16384c, kNextBattle = 0x16385c, kWonStory = 0x16386c, kPlayResults = 0x16387c, kTeamResults = 0x16388c, kNext34Play = 0x16389c, kLostEndurance = 0x1638ac, kWonEndurance = 0x1638bc, kWonLastMan = 0x1638cc, kChooseNext = 0x1638dc, kDrawRest = 0x1638e8, kFrameDone = 0x163a88, kNextHud = 0x163abc, kFontBack = 0x163acc, kViewBack = 0x163af0, kViewsBack = 0x163b70, kDone = 0x163b90
     };
+    const RegVar dialogView{call, s3}; // s3
     [[maybe_unused]] auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -8095,7 +8121,7 @@ rearCheck:
     {
          if (call.callGuest(8, kViewIsRearLargeActive, kAfterViewIsRearLargeActive1)) return;
     afterViewIsRearLargeActive1:
-        call.leave(s3, 0);
+        dialogView = 0;
         if (call.reg64(v0) == 0)
             goto oneView;
     }
@@ -8104,7 +8130,7 @@ whichView:
     call.leave(v0, kNextBattleOverlay);
     if (call.reg64(v1) == 0)
     {
-        call.leave(s3, sdata->gPlayerThatPaused);
+        dialogView = sdata->gPlayerThatPaused;
     }
     else
     {
@@ -8116,7 +8142,7 @@ whichView:
             {
                 if (call.reg64(v1) != call.reg64(v0))
                 {
-                    call.leave(s3, 0);
+                    dialogView = 0;
                     goto fullScreen;
                 }
             }
@@ -8129,14 +8155,14 @@ whichView:
             hasWinner = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(roundWinner));
             call.leave(v0, winnerShellHigh);
             call.leave(v1, hasWinner);
-            call.leave(s3, roundWinner);
+            dialogView = roundWinner;
         }
         if (wide(hasWinner) == 0)
             call.leave64(s3, 0);
     }
 fullScreen:
     {
-        const uint32_t viewOffset = call.reg(s3) << 4;
+        const uint32_t viewOffset = dialogView << 4;
         const uint32_t viewInfoAt = sym::viewInfo.address + viewOffset;
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(viewInfoAt + 0x8);
         const uint32_t viewEntryAt = viewOffset + sym::viewInfo.address;
@@ -8253,12 +8279,12 @@ sounds:
             if (call.callGuest(8, kSndPauseAllSoundsInGroup, kAfterSndPauseAllSoundsInGroup, {argIn64(a0, 0xffffffffffffffffull)})) return;
         }
     afterSndPauseAllSoundsInGroup:
-        call.leave(fp, call.reg(s3) << 2);
+        call.leave(fp, dialogView << 2);
     }
     else
     {
     stopSounds:
-        call.leave(fp, call.reg(s3) << 2);
+        call.leave(fp, dialogView << 2);
         if (call.reg64(v1) != call.reg64(v0))
         {
              if (call.callGuest(8, kSndStopAllSounds, kAfterSndStopAllSounds)) return;
@@ -8611,7 +8637,7 @@ afterFontSetDefaultSize:
     }
 viewBack:
     {
-        const uint32_t restoreViewOffset = call.reg(s3) << 4;
+        const uint32_t restoreViewOffset = dialogView << 4;
         const uint32_t savedViewWord = as<DisplayDialogFrame>(call.sp())->savedViewWord;
         const uint32_t restoreViewAt = restoreViewOffset + sym::viewInfo.address;
         const uint64_t view3 = call.reg64(s3);

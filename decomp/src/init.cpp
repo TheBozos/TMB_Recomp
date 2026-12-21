@@ -14,6 +14,7 @@
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::RegVar;
 using tmb::decomp::fieldAt;
 using tmb::decomp::records::SceMpegSys;
 using tmb::decomp::records::SceMpeg;
@@ -520,9 +521,10 @@ TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
     {
         kError = 0x209470, kIpuSetMPEG1 = 0x20bbd8, kNextBit = 0x20d3d8, kAfterIpuSetMPEG1 = 0x209c38, kAfterNextBit1 = 0x209c40, kAfterError1 = 0x209c7c, kAfterNextBit2 = 0x209ca0, kAfterError2 = 0x209cf4
     };
+    const RegVar extensionBits{call, s1}; // s1
     uint32_t horizontalSizeExtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t verticalSizeExtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t bits = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t bits = extensionBits; // what s1 holds (a resume re-enters here)
     uint32_t bitRateExtension = call.reg(s4); // what s4 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}}); };
     switch (call.from)
@@ -569,7 +571,7 @@ afterNextBit1:
         call.leave(a0, bitsShr13);
         call.leave(a1, 0x4e0000);
         call.leave64(s1, extBits);
-        bits = call.reg(s1);
+        bits = extensionBits;
         call.leave64(s2, horizontalSizeExt);
         horizontalSizeExtSaved = call.reg(s2);
         call.leave64(s3, verticalSizeExt);
@@ -622,7 +624,7 @@ afterNextBit2:
         call.leave(t0, profile_and_level_indication);
         call.leave(s0, vbvSizeExt);
         call.leave64(s1, extBits2);
-        bits = call.reg(s1);
+        bits = extensionBits;
     }
     if (wide(profile_and_level_indication) != 0x48ull)
     {
@@ -696,7 +698,8 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
     {
         kError = 0x209470, kInitSeq = 0x209718, kSetDefaultQM = 0x209b48, kSendIpuCommand = 0x20ce48, kWaitIpuIdle = 0x20ce78, kNextBit = 0x20d3d8, kExtensionAndUserData = 0x20d810, kAfterNextBit1 = 0x2095e8, kAfterError = 0x209638, kAfterNextBit2 = 0x209644, kAfterNextBit3 = 0x209678, kAfterWaitIpuIdle1 = 0x209688, kAfterSendIpuCommand1 = 0x209690, kAfterWaitIpuIdle2 = 0x209698, kAfterSetDefaultQM1 = 0x2096b0, kAfterNextBit4 = 0x2096bc, kAfterWaitIpuIdle3 = 0x2096cc, kAfterSendIpuCommand2 = 0x2096d4, kAfterWaitIpuIdle4 = 0x2096dc, kAfterSetDefaultQM2 = 0x2096f4, kAfterExtensionAndUserData = 0x2096fc
     };
-    uint32_t quantFlagsPage = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar libmpegPage{call, s0}; // s0
+    uint32_t quantFlagsPage = libmpegPage; // what s0 holds (a resume re-enters here)
     uint32_t sceMpegPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}}); };
     switch (call.from)
@@ -783,8 +786,8 @@ afterNextBit1:
     }
 afterError:
     call.leave(a0, 0x1e);
-    call.leave(s0, 0x4e0000);
-    quantFlagsPage = call.reg(s0);
+    libmpegPage = 0x4e0000;
+    quantFlagsPage = libmpegPage;
     if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
 afterNextBit2:
     {
@@ -822,8 +825,8 @@ afterNextBit3:
     afterSetDefaultQM1:
         call.leave(a0, 1);
     }
-    call.leave(s0, 0x4e0000);
-    quantFlagsPage = call.reg(s0);
+    libmpegPage = 0x4e0000;
+    quantFlagsPage = libmpegPage;
     if (call.callGuest(8, kNextBit, kAfterNextBit4)) return;
 afterNextBit4:
     fieldAt<&GameData::load_non_intra_quantizer_matrix>(quantFlagsPage + 0x2964) = call.reg(v0);
@@ -877,8 +880,10 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     {
         kAlalcFree = 0x208d30, kAlalcAlloc = 0x208d40, kRefImageInit = 0x2095a0, kInitRefImages = 0x209a60, kAfterAlalcFree = 0x209860, kAfterAlalcAlloc1 = 0x209870, kAfterAlalcAlloc2 = 0x209884, kAfterAlalcAlloc3 = 0x209898, kAfterInitRefImages = 0x209920, kAfterRefImageInit1 = 0x209930, kAfterRefImageInit2 = 0x209940, kAfterRefImageInit3 = 0x209950, kAfterRefImageInit4 = 0x20996c, kAfterRefImageInit5 = 0x209988, kAfterRefImageInit6 = 0x2099a4, kAfterRefImageInit7 = 0x2099c4, kAfterRefImageInit8 = 0x2099e4
     };
-    uint32_t picWidthPage = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t picHeightPage = call.reg(s7); // what s7 holds (a resume re-enters here)
+    const RegVar widthPage{call, s6}; // s6
+    const RegVar heightPage{call, s7}; // s7
+    uint32_t picWidthPage = widthPage; // what s6 holds (a resume re-enters here)
+    uint32_t picHeightPage = heightPage; // what s7 holds (a resume re-enters here)
     uint32_t sceMpegSys = call.reg(fp); // what fp holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1015,10 +1020,10 @@ storeHeight:
         call.leave(v1, pixelHeight);
         call.leave(a0, width);
         call.leave(a2, pixelWidth);
-        call.leave(s6, 0x4e0000);
-        picWidthPage = call.reg(s6);
-        call.leave(s7, 0x4e0000);
-        picHeightPage = call.reg(s7);
+        widthPage = 0x4e0000;
+        picWidthPage = widthPage;
+        heightPage = 0x4e0000;
+        picHeightPage = heightPage;
     }
     if (wide(pixelWidth) == wide(width))
     {
@@ -1195,9 +1200,9 @@ sameSize:
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
-        picWidthPage = call.reg(s6);
+        picWidthPage = widthPage;
         call.leave64(s7, savedS7);
-        picHeightPage = call.reg(s7);
+        picHeightPage = heightPage;
         call.leave64(fp, savedFp);
     }
     call.leave(sp, call.sp() + 0xc0);

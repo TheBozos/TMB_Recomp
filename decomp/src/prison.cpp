@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
@@ -1259,9 +1260,12 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
         kSwitched = 0x159890,
         kStarted = 0x1598b4,
     };
-    uint32_t pedCursor = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t shockTimeCursor = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t charXCursor = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar pedSlotAt{call, s1}; // s1
+    const RegVar shockTimeAt{call, s2}; // s2
+    const RegVar charXAt{call, s3}; // s3
+    uint32_t pedCursor = pedSlotAt; // what s1 holds (a resume re-enters here)
+    uint32_t shockTimeCursor = shockTimeAt; // what s2 holds (a resume re-enters here)
+    uint32_t charXCursor = charXAt; // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &pedScale = f[20]; // f20
@@ -1294,9 +1298,9 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
         call.leave(a0, 0xc10);
         call.leave64(s0, electrocutionPeds);
         call.leave64(s1, electrocutionPeds);
-        pedCursor = call.reg(s1);
-        call.leave(s2, electrocutionPedsPlus24);
-        shockTimeCursor = call.reg(s2);
+        pedCursor = pedSlotAt;
+        shockTimeAt = electrocutionPedsPlus24;
+        shockTimeCursor = shockTimeAt;
         call.leave(s4, 2);
         call.leave(s5, 1);
     }
@@ -1319,8 +1323,8 @@ allocated2:
     allocPedDbIdResult2 = call.reg(v0);
     as<ElectrocutionPeds>(call.reg(s0))->peds[2] = allocPedDbIdResult2;
     call.leave(v0, 0x4e0000);
-    call.leave(s3, sym::s_electricCharX);
-    charXCursor = call.reg(s3);
+    charXAt = sym::s_electricCharX;
+    charXCursor = charXAt;
     // type: s3 GameConst 0x3060
     call.leave(a0, 0);
 loop:
@@ -1337,14 +1341,14 @@ rolled:
         const uint32_t record = as<Pedestrian>(entry)->cs;
         // type: record HierCsPool
         call.leave(v0, record);
-        call.leave(s2, shockTimeCursor + 4);
-        shockTimeCursor = call.reg(s2);
+        shockTimeAt = shockTimeCursor + 4;
+        shockTimeCursor = shockTimeAt;
         s_electricCharX = element<&GameConst::s_electricCharX>(charXCursor);
         f[0] = s_electricCharX;
         const uint32_t model = as<HierCsPool>(record)->epNode;
         call.leave(v1, model);
-        call.leave(s3, charXCursor + 4);
-        charXCursor = call.reg(s3);
+        charXAt = charXCursor + 4;
+        charXCursor = charXAt;
         as<HierCsPool>(record)->drawMe = static_cast<uint8_t>(call.reg(s5));
         as<HierCsPool>(record)->positionX = s_electricCharX;
         call.leave(s0, call.read<uint32_t>(model + 0x20));
@@ -1362,8 +1366,8 @@ switched:
         call.leave(a1, 1);
         const uint32_t entry = element<&ElectrocutionPeds::peds>(pedCursor);
         as<hierscale>(node)->scaleZ = std::bit_cast<float>(static_cast<uint32_t>(pedScale));
-        call.leave(s1, pedCursor + 4);
-        pedCursor = call.reg(s1);
+        pedSlotAt = pedCursor + 4;
+        pedCursor = pedSlotAt;
         call.leave(a0, entry + 0x64);
         as<hierscale>(node)->scaleX = std::bit_cast<float>(static_cast<uint32_t>(pedScale));
         as<hierscale>(node)->scaleY = std::bit_cast<float>(static_cast<uint32_t>(pedScale));
@@ -1620,7 +1624,8 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
         kCenterLoop = 0x159270,
         kCenterPuffed = 0x159298,
     };
-    uint32_t countDown = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar puffsLeft{call, s0}; // s0
+    uint32_t countDown = puffsLeft; // what s0 holds (a resume re-enters here)
     uint32_t times = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t largerCounter = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1686,8 +1691,8 @@ TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
     call.leave(s2, sym::s_craneDustTimesRight);
     times = call.reg(s2);
     // type: s2 GameData 0x17e50
-    call.leave(s0, 5);
-    countDown = call.reg(s0);
+    puffsLeft = 5;
+    countDown = puffsLeft;
 rightLoop:
     s_craneDustTimesRight = element<&GameData::s_craneDustTimesRight>(times);
     call.leave(v0, s_craneDustTimesRight);
@@ -1700,8 +1705,8 @@ rightLoop:
         call.leave(a2, as<Prison>(self)->craneRightCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
-    call.leave(s0, countDown - 1);
-    countDown = call.reg(s0);
+    puffsLeft = countDown - 1;
+    countDown = puffsLeft;
     call.leave(s2, times + 4);
     times = call.reg(s2);
     if (static_cast<int64_t>(call.reg64(s0)) >= 0)
@@ -1732,8 +1737,8 @@ left:
     call.leave(s2, sym::s_craneDustTimesLeft);
     times = call.reg(s2);
     // type: s2 GameData 0x17ed0
-    call.leave(s0, 5);
-    countDown = call.reg(s0);
+    puffsLeft = 5;
+    countDown = puffsLeft;
 leftLoop:
     s_craneDustTimesLeft = element<&GameData::s_craneDustTimesLeft>(times);
     call.leave(v0, s_craneDustTimesLeft);
@@ -1746,8 +1751,8 @@ leftLoop:
         call.leave(a1, as<Prison>(self)->craneLeftCounter);
     }
     call.leave(s3, call.reg(s3) + 0x10);
-    call.leave(s0, countDown - 1);
-    countDown = call.reg(s0);
+    puffsLeft = countDown - 1;
+    countDown = puffsLeft;
     call.leave(s2, times + 4);
     times = call.reg(s2);
     if (static_cast<int64_t>(call.reg64(s0)) >= 0)
@@ -1772,8 +1777,8 @@ center:
         const uint32_t dustTimes = sym::s_craneDustTimesCenter;
         self = dustTimes;
         call.leave(v1, 0x250000);
-        call.leave(s0, 7);
-        countDown = call.reg(s0);
+        puffsLeft = 7;
+        countDown = puffsLeft;
         call.leave(s1, dustTimes);
         call.leave(s2, dustPoints);
         times = call.reg(s2);
@@ -1793,8 +1798,8 @@ centerPuffed:
         countLeft = countDown - 1;
         const uint32_t nextDustTime = self + 4;
         self = nextDustTime;
-        call.leave(s0, countLeft);
-        countDown = call.reg(s0);
+        puffsLeft = countLeft;
+        countDown = puffsLeft;
         call.leave(s1, nextDustTime);
         call.leave(s2, timesPlus16);
         times = call.reg(s2);
@@ -1869,7 +1874,8 @@ TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
         kGate50Paused = 0x15887c,
         kGate5cChecked = 0x158890,
     };
-    uint32_t slotIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar carSlot{call, s1}; // s1
+    uint32_t slotIndex = carSlot; // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1968,8 +1974,8 @@ transitioned:
         call.leave(v0, cars);
         aiCarCount2 = fieldAt<&TheGame::aiCarCount>(cars + 0x3dc0);
         call.leave(a0, aiCarCount2);
-        call.leave(s1, 4);
-        slotIndex = call.reg(s1);
+        carSlot = 4;
+        slotIndex = carSlot;
         if (aiCarCount2 != 4)
             goto enable;
         aiVehicles = element<&TheGame::aiVehicles>(cars + 0x28d0);
@@ -1985,8 +1991,8 @@ aiLoop:
         const uint32_t slot = call.reg(a2) + call.reg(s0) + call.reg(v1);
         call.leave(v0, slot);
         call.move(a1, s1);
-        call.leave(s1, slotIndex + 1);
-        slotIndex = call.reg(s1);
+        carSlot = slotIndex + 1;
+        slotIndex = carSlot;
         const uint32_t car = call.read<uint32_t>(slot + 0x28c0);
         // type: car Vehicle
         call.leave(v1, car);
@@ -2061,8 +2067,8 @@ enableNext:
         const uint32_t nextSlotOffset = aiIndexNext << 2;
         call.leave(v0, moreAiCars);
         call.leave(v1, nextSlotOffset);
-        call.leave(s1, aiIndexNext);
-        slotIndex = call.reg(s1);
+        carSlot = aiIndexNext;
+        slotIndex = carSlot;
     }
     if (moreAiCars != 0)
     {
@@ -2149,8 +2155,10 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     {
         kHidePickupsOutsideOfBoat = 0x1564d0, kPrisonInitForReplay = 0x157b00, kElectrocutionPedsInitAfter = 0x1597b8, kInitPrisonLevelSound = 0x174d20, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kHandle1 = 0x157ca4, kHandle3 = 0x157cb8, kHandle4 = 0x157ccc, kHandle5 = 0x157ce0, kHandle6 = 0x157cf4, kHandle7 = 0x157d08, kHandle8 = 0x157d1c, kHandle9 = 0x157d30, kFrame9 = 0x157d4c, kHandle10 = 0x157d64, kFrame10 = 0x157d80, kHandleOfSix = 0x157dac, kFrameOfSix = 0x157dc8, kHandle20 = 0x157df0, kFrame20 = 0x157e0c, kReplayInit = 0x157e14, kPedsInit = 0x157e1c, kPickupsHidden = 0x157e34, kSoundInit = 0x157e3c, kSixHandles = 0x157d98
     };
-    uint32_t handleChecked = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t loopIndex = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar handleCursor{call, s2}; // s2
+    const RegVar animIndex{call, s3}; // s3
+    uint32_t handleChecked = handleCursor; // what s2 holds (a resume re-enters here)
+    uint32_t loopIndex = animIndex; // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2276,13 +2284,13 @@ handle10:
         call.leave(s0, self + 0x80);
         // type: s0 Prison 0x80
     }
-    call.leave(s3, 0);
-    loopIndex = call.reg(s3);
+    animIndex = 0;
+    loopIndex = animIndex;
     call.leave(s4, self + 0xc8);
     call.leave(s5, self + 0xd4);
     call.leave(s6, self + 0x11c);
     call.move(s2, s0);
-    handleChecked = call.reg(s2);
+    handleChecked = handleCursor;
     // type: s2 Prison 0x80
     while (true)
     {
@@ -2293,8 +2301,8 @@ sixHandles:
         call.leave(v0, charInstance3);
         if (wide(charInstance3) == 0)
         {
-            call.leave(s3, loopIndex + 1);
-            loopIndex = call.reg(s3);
+            animIndex = loopIndex + 1;
+            loopIndex = animIndex;
         }
         else
         {
@@ -2305,11 +2313,11 @@ sixHandles:
                 if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix, {argIn64(a0, handle11)})) return;
             }
         frameOfSix:
-            call.leave(s3, loopIndex + 1);
-            loopIndex = call.reg(s3);
+            animIndex = loopIndex + 1;
+            loopIndex = animIndex;
         }
-        call.leave(s2, handleChecked + 0xc);
-        handleChecked = call.reg(s2);
+        handleCursor = handleChecked + 0xc;
+        handleChecked = handleCursor;
         call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 6);
         call.leave(s0, call.reg(s0) + 0xc);
         if (call.reg64(v0) == 0)
@@ -3227,10 +3235,12 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     {
         kStartShocking = 0x1592c8, kAnimationStart = 0x1bde30, kAnimationLoop = 0x1be2c0, kAnimationSetSpeed = 0x1be2e0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleElectricArc = 0x1e74c0, kPlightDestroy = 0x1eb130, kPlightSetPosition = 0x1eb180, kPlightSetRange = 0x1eb2d8, kPlightCreateWeapLight = 0x1eb990, kNoSymbol21d228 = 0x21d228, kRestarted = 0x15933c, kSparkHeight = 0x159398, kWarmupSpark = 0x1593bc, kLightMade = 0x1593fc, kLightPlaced = 0x159414, kPedStarted = 0x159438, kPedLooped = 0x159444, kPedSpeed = 0x159458, kPedSpeedSet = 0x159464, kBoltRoll = 0x1594bc, kFromPoint = 0x1594dc, kArcColourCount = 0x15956c, kArcWidth = 0x159584, kArcValue = 0x15958c, kArcMade = 0x1595c8, kSparkRoll = 0x1595f8, kSparkMade = 0x159624, kJoltStarted = 0x15965c, kJoltOnce = 0x159668, kJoltSpeed = 0x159680, kNextChair = 0x15968c, kRangeSet = 0x15971c, kLightDestroyed = 0x15976c, kDone = 0x15977c, kPed = 0x159420, kChair = 0x1594a8
     };
-    uint32_t shockTimeCursor = call.reg(s5); // what s5 holds (a resume re-enters here)
+    const RegVar chairShockTimeAt{call, s5}; // s5
+    const RegVar shockOffsetAt{call, s7}; // s7
+    uint32_t shockTimeCursor = chairShockTimeAt; // what s5 holds (a resume re-enters here)
     uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t pedSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t offset = call.reg(s7); // what s7 holds (a resume re-enters here)
+    uint32_t offset = shockOffsetAt; // what s7 holds (a resume re-enters here)
     uint32_t points = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3366,8 +3376,8 @@ shocking:
     call.leave(s4, 2);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto ended;
-    call.leave(s5, self + 0x18);
-    shockTimeCursor = call.reg(s5);
+    chairShockTimeAt = self + 0x18;
+    shockTimeCursor = chairShockTimeAt;
     // type: s5 ElectrocutionPeds 0x18
     if (call.reg64(a0) == call.reg64(s4))
         goto frame;
@@ -3445,8 +3455,8 @@ frame:
         call.leave(s4, 5);
         call.leave(s6, 0);
         address2 = sym::s_chairShockOffsets.address;
-        call.leave(s7, address2);
-        offset = call.reg(s7);
+        shockOffsetAt = address2;
+        offset = shockOffsetAt;
         address = sym::s_chairShockPoints.address;
         call.leave(fp, address);
         points = call.reg(fp);
@@ -3635,10 +3645,10 @@ chair:
             if (call.callGuest(8, kAnimationSetSpeed, kNextChair)) return;
         }
     nextChair:
-        call.leave(s5, shockTimeCursor + 4);
-        shockTimeCursor = call.reg(s5);
-        call.leave(s7, offset + 4);
-        offset = call.reg(s7);
+        chairShockTimeAt = shockTimeCursor + 4;
+        shockTimeCursor = chairShockTimeAt;
+        shockOffsetAt = offset + 4;
+        offset = shockOffsetAt;
         call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 3);
         call.leave(s6, call.reg(s6) + 4);
         if (call.reg64(v0) == 0)

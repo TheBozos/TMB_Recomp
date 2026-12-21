@@ -5,6 +5,7 @@
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::GameData;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/GsTexWord.h"
 #include "records/HierHeadRef.h"
@@ -452,12 +453,17 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
     {
         kFind = 0x1c12a0, kReadFile1c21d0 = 0x1c21d0, kGetNgpAddr = 0x1c2620, kGetGenericName = 0x1c26b0, kGetMaxTexId = 0x1c26e0, kGetMaxTexAddr = 0x1c26f8, kGetMaxResAddr = 0x1c2710, kPrintf21d1c8 = 0x21d1c8, kSprintf21d6f0 = 0x21d6f0, kAfterGetNgpAddr1 = 0x1c0ce0, kAfterGetGenericName = 0x1c0cfc, kAfterBaseName = 0x1c0d0c, kAfterCarName = 0x1c0d64, kAfterReportName = 0x1c0d78, kAfterRead = 0x1c0dc8, kAfterReportRead = 0x1c0ddc, kAfterGetNgpAddr2 = 0x1c0de4, kAfterGetNgpAddr3 = 0x1c0e30, kAfterGetMaxTexId = 0x1c0ee4, kAfterFind = 0x1c0f00, kAfterGetMaxTexAddr = 0x1c0f50, kAfterGetMaxResAddr = 0x1c0fc0, kNextNameByte = 0x1c0d98, kNextOwnPointer = 0x1c0df8, kNextOffset = 0x1c0e48, kNextTexture = 0x1c0ed0
     };
-    uint32_t fileNumber = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t dupMapHeadSlot = call.reg(s7); // what s7 holds (a resume re-enters here)
-    uint32_t texmPage = call.reg(fp); // what fp holds (a resume re-enters here)
+    const RegVar texmBase{call, fp}; // fp
+    const RegVar listLimit{call, s3}; // s3
+    const RegVar entryIndex{call, s4}; // s4
+    const RegVar fileId{call, s6}; // s6
+    const RegVar dupMapSlot{call, s7}; // s7
+    uint32_t fileNumber = fileId; // what s6 holds (a resume re-enters here)
+    uint32_t dupMapHeadSlot = dupMapSlot; // what s7 holds (a resume re-enters here)
+    uint32_t texmPage = texmBase; // what fp holds (a resume re-enters here)
     uint32_t file = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t listEnd = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t index = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t listEnd = listLimit; // what s3 holds (a resume re-enters here)
+    uint32_t index = entryIndex; // what s4 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -524,7 +530,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         call.leave(t5, frameTop);
         call.leave(s1, nameBufferAt);
         call.leave64(s6, file2);
-        fileNumber = call.reg(s6);
+        fileNumber = fileId;
     }
     {
         const uint64_t nameWord0Left = tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0));
@@ -699,13 +705,13 @@ afterGetNgpAddr2:
         call.leave(s0, call.reg(s1) + 4);
         call.move(a0, s6);
     }
-    call.leave(s4, 1);
-    index = call.reg(s4);
+    entryIndex = 1;
+    index = entryIndex;
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr3)) return;
 afterGetNgpAddr3:
     ptrListCount = as<DbsRelocateViaPtrListFileFrame>(call.sp())->ptrListCount;
-    call.leave(s3, ptrListCount);
-    listEnd = call.reg(s3);
+    listLimit = ptrListCount;
+    listEnd = listLimit;
     call.move(s2, v0);
     file = call.reg(s2);
     if (wide(ptrListCount) == 0)
@@ -728,8 +734,8 @@ offset:
         call.leave(v1, head4);
         call.leave(a0, pastEnd);
         call.leave64(s1, cursorSaved);
-        call.leave(s4, nextIndex2);
-        index = call.reg(s4);
+        entryIndex = nextIndex2;
+        index = entryIndex;
     }
     if (wide(pastEnd) == 0)
     {
@@ -752,10 +758,10 @@ secondList:
         call.leave(v0, entryWord);
         call.leave(v1, entryBelowNext);
         call.leave64(s1, cursorSaved2);
-        call.leave(s3, entryEnd);
-        listEnd = call.reg(s3);
-        call.leave(s4, nextIndex3);
-        index = call.reg(s4);
+        listLimit = entryEnd;
+        listEnd = listLimit;
+        entryIndex = nextIndex3;
+        index = entryIndex;
     }
     if (wide(entryBelowNext) != 0)
         goto done;
@@ -769,10 +775,10 @@ secondList:
         call.leave(a0, 0x10000);
         call.leave(a3, dupMapPtrAt);
         call.leave(s5, nameBufferAt2);
-        call.leave(s7, dupMapHeadAt);
-        dupMapHeadSlot = call.reg(s7);
-        call.leave(fp, 0x4d0000);
-        texmPage = call.reg(fp);
+        dupMapSlot = dupMapHeadAt;
+        dupMapHeadSlot = dupMapSlot;
+        texmBase = 0x4d0000;
+        texmPage = texmBase;
     }
 nextTexture:
     {
@@ -869,8 +875,8 @@ textureWord:
         }
         if (call.reg64(v1) != call.reg64(v0))
         {
-            call.leave(s4, index + 1);
-            index = call.reg(s4);
+            entryIndex = index + 1;
+            index = entryIndex;
             goto checkEnd;
         }
     }
@@ -891,8 +897,8 @@ afterGetMaxResAddr:
         call.leave(a1, 0xffffc000u);
     }
 next:
-    call.leave(s4, index + 1);
-    index = call.reg(s4);
+    entryIndex = index + 1;
+    index = entryIndex;
 checkEnd:
     call.leave(v0, call.reg64(s3) < call.reg64(s4));
     call.leave(s1, call.reg(s1) + 4);
@@ -922,16 +928,16 @@ done:
         call.leave64(s2, restoredS2);
         file = call.reg(s2);
         call.leave64(s3, restoredS3);
-        listEnd = call.reg(s3);
+        listEnd = listLimit;
         call.leave64(s4, restoredS4);
-        index = call.reg(s4);
+        index = entryIndex;
         call.leave64(s5, restoredS5);
         call.leave64(s6, restoredS6);
-        fileNumber = call.reg(s6);
+        fileNumber = fileId;
         call.leave64(s7, restoredS7);
-        dupMapHeadSlot = call.reg(s7);
+        dupMapHeadSlot = dupMapSlot;
         call.leave64(fp, restoredFp);
-        texmPage = call.reg(fp);
+        texmPage = texmBase;
         call.leave64(ra, raValue);
     }
     call.leave(sp, call.sp() + static_cast<uint32_t>(frameSize2));

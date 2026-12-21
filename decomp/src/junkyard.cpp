@@ -8,6 +8,7 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::TunnelDoor;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/hierhead.h"
 #include "records/hierobject.h"
@@ -1686,8 +1687,11 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     {
         kVehicleInitJump = 0x1abd80, kMathfSubVector = 0x1daf28, kAfterMathfSubVector1 = 0x144e28, kAfterVehicleInitJump1 = 0x144e60, kAfterMathfSubVector2 = 0x144eb8, kAfterVehicleInitJump2 = 0x144ef0, kPlayer = 0x144e08, kAiCar = 0x144e98
     };
-    uint32_t gameHighOffset = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar gameBase{call, a3}; // a3
+    const RegVar carIndex{call, s1}; // s1
+    const RegVar highOffset{call, s3}; // s3
+    uint32_t gameHighOffset = highOffset; // what s3 holds (a resume re-enters here)
+    uint32_t index = carIndex; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &hatRadiusSq = f[20]; // f20
@@ -1726,21 +1730,21 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         call.leave(a0, 0x4e7040u);
         call.leave64(a1, pizzaHatPoint);
         call.leave64(a2, pizzaHatPoint2);
-        call.leave(a3, game);
-        call.leave(s1, 0);
-        index = call.reg(s1);
+        gameBase = game;
+        carIndex = 0;
+        index = carIndex;
     }
     if (static_cast<int64_t>(wide(playerCount)) > 0)
     {
         call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
-        call.leave(s3, 0x1b0000);
-        gameHighOffset = call.reg(s3);
+        highOffset = 0x1b0000;
+        gameHighOffset = highOffset;
         while (true)
         {
     player:
             {
                 const uint32_t slotOffset = index << 2;
-                const uint32_t gameHighBase = call.reg(a3) + gameHighOffset;
+                const uint32_t gameHighBase = gameBase + gameHighOffset;
                 // type: playerSlotAt TheGame 0x1b0000
                 const uint64_t difference = call.reg64(s2);
                 const uint32_t playerSlotAt = gameHighBase + slotOffset;
@@ -1784,11 +1788,11 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 morePlayers = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(wide(playerCount2));
                 call.leave(v0, morePlayers);
                 call.leave(v1, gameHigh2);
-                call.leave(a3, game2);
-                call.leave(s1, nextIndex);
-                index = call.reg(s1);
-                call.leave(s3, 0x1b0000);
-                gameHighOffset = call.reg(s3);
+                gameBase = game2;
+                carIndex = nextIndex;
+                index = carIndex;
+                highOffset = 0x1b0000;
+                gameHighOffset = highOffset;
             }
             if (wide(morePlayers) == 0)
                 break;
@@ -1796,24 +1800,24 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         }
     }
     {
-        const uint32_t gameHigh3 = call.reg(a3) + 0x1b0000u;
+        const uint32_t gameHigh3 = gameBase + 0x1b0000u;
         activeAiCount = fieldAt<&TheGame::activeAiCount>(gameHigh3 + 0x3dcc);
         call.leave(v0, gameHigh3);
         call.leave(v1, activeAiCount);
-        call.leave(s1, 0);
-        index = call.reg(s1);
+        carIndex = 0;
+        index = carIndex;
     }
     if (static_cast<int64_t>(wide(activeAiCount)) > 0)
     {
         call.leave(s2, call.sp() + offsetof(CheckCarsInPizzaHatFrame, diffX));
-        call.leave(s3, 0x1b0000);
-        gameHighOffset = call.reg(s3);
+        highOffset = 0x1b0000;
+        gameHighOffset = highOffset;
         while (true)
         {
     aiCar:
             {
                 const uint32_t aiSlotOffset = index << 2;
-                const uint32_t gameHighBase2 = call.reg(a3) + gameHighOffset;
+                const uint32_t gameHighBase2 = gameBase + gameHighOffset;
                 // type: aiSlotAt TheGame 0x1b0000
                 const uint64_t difference2 = call.reg64(s2);
                 const uint32_t aiSlotAt = gameHighBase2 + aiSlotOffset;
@@ -1857,11 +1861,11 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
                 moreAi = static_cast<int64_t>(wide(nextAiIndex)) < static_cast<int64_t>(wide(activeAiCount2));
                 call.leave(v0, moreAi);
                 call.leave(v1, gameHigh4);
-                call.leave(a3, game3);
-                call.leave(s1, nextAiIndex);
-                index = call.reg(s1);
-                call.leave(s3, 0x1b0000);
-                gameHighOffset = call.reg(s3);
+                gameBase = game3;
+                carIndex = nextAiIndex;
+                index = carIndex;
+                highOffset = 0x1b0000;
+                gameHighOffset = highOffset;
             }
             if (wide(moreAi) == 0)
                 break;

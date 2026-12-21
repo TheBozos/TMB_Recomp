@@ -4,6 +4,7 @@
 #include "records/GameBss.h"
 #include "records/GameData.h"
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameData;
@@ -387,6 +388,7 @@ TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
     {
         kFogInitStats = 0x1c3810, kFogCalcFogValues = 0x1c3b60, kFogSet = 0x1c3764, kTodFogSet = 0x1c37a8, kStatsReset = 0x1c37b0
     };
+    const RegVar defaultColor{call, sixty}; // sixty
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &minRange = f[20]; // f20
@@ -416,13 +418,13 @@ TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
         call.leave(v0, 1);
         call.leave(a0, fogFactorA);
     }
-    call.leave(sixty, 0x3c);
+    defaultColor = 0x3c;
     sdata->fogMinRange = 0x43960000u;
-    sdata->fogColorRed = call.reg(sixty);
+    sdata->fogColorRed = defaultColor;
     f[14] = 0x435c0000u;
-    sdata->fogColorGreen = call.reg(sixty);
+    sdata->fogColorGreen = defaultColor;
     call.leave(a1, sym::fogFB);
-    sdata->fogColorBlue = call.reg(sixty);
+    sdata->fogColorBlue = defaultColor;
     sdata->fogChanged = 1u;
     sdata->fogMaxRange = 0x44fa0000u;
     sdata->fogMaxVal = 0x435c0000u;
@@ -438,13 +440,13 @@ fogSet:
         call.leave(at, 0x437f0000);
         call.leave(a0, fogFactorA2);
     }
-    sdata->fogTODColorBlue = call.reg(sixty);
+    sdata->fogTODColorBlue = defaultColor;
     f[12] = 0x45fa0000u;
     sdata->fogTODMinRange = minRange;
     f[14] = 0x437f0000u;
-    sdata->fogTODColorRed = call.reg(sixty);
+    sdata->fogTODColorRed = defaultColor;
     call.leave(a1, sym::fogTODFB);
-    sdata->fogTODColorGreen = call.reg(sixty);
+    sdata->fogTODColorGreen = defaultColor;
     sdata->fogTODMaxRange = 0x45fa0000u;
     sdata->fogTODMaxVal = 0x437f0000u;
     sdata->fogTODFarClip = 0x45fa0000u;
@@ -528,6 +530,8 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     {
         kFogCalcFogValues = 0x1c3b60, kFogGetFogValues = 0x1c3b90, kTodGetCurrentTOD = 0x1f83f8, kViewSetBgColor = 0x1fd950, kFlushCache = 0x223820, kCalculated = 0x1c39ec, kHaveValues = 0x1c39f4, kBgSet = 0x1c3a58, kFlushed = 0x1c3a94, kHaveTod = 0x1c3b30, kChanged = 0x1c38b4, kClear = 0x1c38c4, kCalc = 0x1c39dc, kNotSlaved = 0x1c3a60, kFogcol = 0x1c3a6c, kClip = 0x1c3acc, kUnsignedCount = 0x1c3af0, kSetClip = 0x1c3b0c, kDone = 0x1c3b34
     };
+    const RegVar volOffset{call, a2}; // a2
+    const RegVar vuConstants{call, constants}; // constants
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &blueBlend = f[7]; // f7
@@ -575,7 +579,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.leave(s6, 0x230000);
     // type: s6 Vu1Constants
     call.leave(s5, 0x230000);
-    call.leave(constants, 0x230000u + 0x4040);
+    vuConstants = 0x230000u + 0x4040;
     call.leave(s2, 0x230000u + 0x3720);
     as<FogUpdateFrame>(call.sp())->savedF20 = f[20];
     if (wide(fogChanged) == 0)
@@ -588,7 +592,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
             call.leave(v0, changedAt);
             call.leave(v1, s_fogVolChanged2);
             call.leave(a1, 0x500000);
-            call.leave(a2, volumeOffset);
+            volOffset = volumeOffset;
         }
         if (wide(s_fogVolChanged2) == 0)
             goto clip;
@@ -601,35 +605,35 @@ changed:
         maxRange = sdata->fogMaxRange;
         call.leave(v0, sym::s_fogVolChanged.address);
         call.leave(a1, 0x500000);
-        call.leave(a2, volumeOffset2);
+        volOffset = volumeOffset2;
     }
 clear:
     // type: v0 GameBss 0x8468
     fogMinRange = sdata->fogMinRange;
     f[11] = fogMinRange;
-    call.leave(t0, call.reg(a2) + call.reg(v0));
+    call.leave(t0, volOffset + call.reg(v0));
     sdata->fogChanged = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(maxRange, fogMinRange));
     element<&GameBss::s_fogVolChanged>(call.reg(t0)) = 0;
     if (bozo::fcond(ctx))
         goto done;
     {
-        blendAt = call.reg(a2) + sym::s_fogVolBlend.address;
+        blendAt = volOffset + sym::s_fogVolBlend.address;
         f[20] = 0x3f800000u;
         s_fogVolBlend = element<&GameBss::s_fogVolBlend>(blendAt);
         f[2] = s_fogVolBlend;
-        const uint32_t colorBAt = call.reg(a2) + sym::s_fogVolColorB.address;
+        const uint32_t colorBAt = volOffset + sym::s_fogVolColorB.address;
         f[0] = bozo::fsub(ctx, 0x3f800000u, s_fogVolBlend);
         s_fogVolColorB = element<&GameBss::s_fogVolColorB>(colorBAt);
         blueBlend = bozo::ps2f::fromInt(s_fogVolColorB);
-        const uint32_t colorRAt = call.reg(a2) + sym::s_fogVolColorR.address;
+        const uint32_t colorRAt = volOffset + sym::s_fogVolColorR.address;
         {
             const uint32_t fogColorBlue = sdata->fogColorBlue;
             asFloat = bozo::ps2f::fromInt(fogColorBlue);
             const uint32_t s_fogVolColorR = element<&GameBss::s_fogVolColorR>(colorRAt);
             asFloat2 = bozo::ps2f::fromInt(s_fogVolColorR);
         }
-        const uint32_t colorGAt = call.reg(a2) + sym::s_fogVolColorG.address;
+        const uint32_t colorGAt = volOffset + sym::s_fogVolColorG.address;
         {
             const uint32_t s_fogVolColorG = element<&GameBss::s_fogVolColorG>(colorGAt);
             asFloat3 = bozo::ps2f::fromInt(s_fogVolColorG);
@@ -642,8 +646,8 @@ clear:
             f[1] = product;
             blueBlend = product2;
         }
-        const uint32_t minRangeAt = call.reg(a2) + sym::s_fogVolMinRange.address;
-        const uint32_t maxRangeAt = call.reg(a2) + sym::s_fogVolMaxRange.address;
+        const uint32_t minRangeAt = volOffset + sym::s_fogVolMinRange.address;
+        const uint32_t maxRangeAt = volOffset + sym::s_fogVolMaxRange.address;
         {
             const uint32_t s_fogVolMinRange = element<&GameBss::s_fogVolMinRange>(minRangeAt);
             const uint32_t product3 = bozo::fmul(ctx, f[0], asFloat4);
@@ -725,9 +729,9 @@ haveValues:
         call.leave(v1, 0x230000u);
         call.leave(a0, fogBackgroundColorIsSlaved);
     }
-    call.write<uint32_t>(call.reg(constants) + 0xc, f[5]);
-    call.write<uint32_t>(call.reg(constants) + 4, f[4]);
-    call.write<uint32_t>(call.reg(constants) + 8, f[20]);
+    call.write<uint32_t>(vuConstants + 0xc, f[5]);
+    call.write<uint32_t>(vuConstants + 4, f[4]);
+    call.write<uint32_t>(vuConstants + 8, f[20]);
     if (wide(fogBackgroundColorIsSlaved) != 0)
     {
         call.move(s2, s0);

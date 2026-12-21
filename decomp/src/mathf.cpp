@@ -7,6 +7,7 @@
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::GameData;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/Matrix4.h"
 #include <bit>
@@ -226,6 +227,7 @@ TMB_ROUTINE(0x1db098, "mathfUnitMatrix__FPA3_f", calls, none)
         kRow = 0x1db0a8, kColumn = 0x1db0b8
     };
     constexpr uint32_t kOne = 0x3f800000;
+    const RegVar rowIndex{call, a2}; // a2
     switch (call.from)
     {
     case kRow: goto row;
@@ -234,12 +236,12 @@ TMB_ROUTINE(0x1db098, "mathfUnitMatrix__FPA3_f", calls, none)
     }
     call.leave(at, kOne);
     call.ctx->fu[0] = kOne;
-    call.leave(a2, 0);
+    rowIndex = 0;
     call.leave(v0, 0);
 row:
     call.leave(a1, 0);
     call.leave(v1, call.reg(v0) + call.arg(0));
-    call.leave(a3, call.reg(a2) + 1);
+    call.leave(a3, rowIndex + 1);
 column:
     call.write<uint32_t>(call.reg(v1), call.reg64(a2) != call.reg64(a1) ? 0 : call.ctx->fu[0]);
     step(call, a1, 1);
@@ -253,8 +255,8 @@ column:
     }
     call.move(a2, a3);
     {
-        const bool more = static_cast<int32_t>(call.reg(a2)) < 4;
-        call.leave(v0, call.reg(a2) << 4);
+        const bool more = static_cast<int32_t>(rowIndex) < 4;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -1615,8 +1617,10 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kColumn = 0x1da870, kRooted = 0x1da8ac, kLeast = 0x33d6bf95 /* 1e-07f */;
     constexpr uint32_t kOne = 0x3f800000;
-    uint32_t columnLast = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t columnsLeft = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar columnEnd{call, s0}; // s0
+    const RegVar columnsToDo{call, s1}; // s1
+    uint32_t columnLast = columnEnd; // what s0 holds (a resume re-enters here)
+    uint32_t columnsLeft = columnsToDo; // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &one = f[20]; // f20
@@ -1626,10 +1630,10 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         as<MathfNormalizeColumnsFrame>(call.sp())->savedF21 = f[21];
         as<MathfNormalizeColumnsFrame>(call.sp())->savedF20 = f[20];
-        call.leave(s1, 2);
-        columnsLeft = call.reg(s1);
-        call.leave(s0, call.reg(a0) + 0x20);
-        columnLast = call.reg(s0);
+        columnsToDo = 2;
+        columnsLeft = columnsToDo;
+        columnEnd = call.reg(a0) + 0x20;
+        columnLast = columnEnd;
         f[21] = kLeast;
         call.leave(at, kOne);
         one = kOne;
@@ -1694,10 +1698,10 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
                 }
             }
         }
-        call.leave(s1, columnsLeft - 1);
-        columnsLeft = call.reg(s1);
-        call.leave(s0, columnLast + 4);
-        columnLast = call.reg(s0);
+        columnsToDo = columnsLeft - 1;
+        columnsLeft = columnsToDo;
+        columnEnd = columnLast + 4;
+        columnLast = columnEnd;
         if (static_cast<int32_t>(columnsLeft) < 0)
             break;
         if (call.checkpoint(32, kColumn))
@@ -3988,8 +3992,10 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
     {
         kMathfMulMatrix = 0x1da318, kMathfUnitMatrix = 0x1db098, kScreenUnit = 0x1db73c, kTransformUnit = 0x1db764, kViewDone = 0x1db790, kProjectionUnit = 0x1db798, kClipUnit = 0x1db7f8
     };
-    uint32_t projMatrix = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t clipMatrix = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar projOut{call, s0}; // s0
+    const RegVar clipOut{call, s1}; // s1
+    uint32_t projMatrix = projOut; // what s0 holds (a resume re-enters here)
+    uint32_t clipMatrix = clipOut; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -4065,9 +4071,9 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
         call.leave(at, 0x44800000);
         call.leave(a0, matrix3);
         call.leave64(s0, proj);
-        projMatrix = call.reg(s0);
+        projMatrix = projOut;
         call.leave64(s1, clip);
-        clipMatrix = call.reg(s1);
+        clipMatrix = clipOut;
         call.leave(s2, matrix3);
         call.leave64(s3, view);
     }
@@ -4175,9 +4181,9 @@ clipUnit:
         f[20] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF20;
         call.leave(at, 0x3f800000);
         call.leave64(s0, savedS0);
-        projMatrix = call.reg(s0);
+        projMatrix = projOut;
         call.leave64(s1, savedS1);
-        clipMatrix = call.reg(s1);
+        clipMatrix = clipOut;
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(ra, savedRa);
@@ -4200,6 +4206,7 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
     {
         kFptodp = 0x219b38, kPrintf = 0x21d1c8, kRow0X = 0x1db8a8, kRow0Y = 0x1db8b4, kRow0Z = 0x1db8c0, kRow0W = 0x1db8cc, kRow0Printed = 0x1db8e4, kRow1X = 0x1db8ec, kRow1Y = 0x1db8f8, kRow1Z = 0x1db904, kRow1W = 0x1db910, kRow1Printed = 0x1db928, kRow2X = 0x1db930, kRow2Y = 0x1db93c, kRow2Z = 0x1db948, kRow2W = 0x1db954, kRow2Printed = 0x1db96c, kRow3X = 0x1db97c, kRow3Y = 0x1db988, kRow3Z = 0x1db994, kRow3W = 0x1db9a0
     };
+    const RegVar dumpedMatrix{call, s0}; // s0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &matrixValue = f[12]; // f12
@@ -4259,69 +4266,69 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
     }
     if (call.callGuest(8, kFptodp, kRow0X)) return;
 row0X:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m01);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m01);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow0Y)) return;
 row0Y:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m02);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m02);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow0Z)) return;
 row0Z:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m03);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m03);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow0W)) return;
 row0W:
     if (call.callGuest(8, kPrintf, kRow0Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, call.reg64(v0))})) return;
 row0Printed:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m10);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m10);
     if (call.callGuest(8, kFptodp, kRow1X)) return;
 row1X:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m11);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m11);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow1Y)) return;
 row1Y:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m12);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m12);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow1Z)) return;
 row1Z:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m13);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m13);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow1W)) return;
 row1W:
     if (call.callGuest(8, kPrintf, kRow1Printed, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn64(t0, call.reg64(v0))})) return;
 row1Printed:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m20);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m20);
     if (call.callGuest(8, kFptodp, kRow2X)) return;
 row2X:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m21);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m21);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow2Y)) return;
 row2Y:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m22);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m22);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow2Z)) return;
 row2Z:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m23);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m23);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kRow2W)) return;
 row2W:
     if (call.callGuest(8, kPrintf, kRow2Printed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s1)), argIn64(t0, call.reg64(v0))})) return;
 row2Printed:
     {
-        matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m30);
+        matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m30);
         call.leave(s1, 0x4f2d50u);
     }
     if (call.callGuest(8, kFptodp, kRow3X)) return;
 row3X:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m31);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m31);
     call.move(s4, v0);
     if (call.callGuest(8, kFptodp, kRow3Y)) return;
 row3Y:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m32);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m32);
     call.move(s3, v0);
     if (call.callGuest(8, kFptodp, kRow3Z)) return;
 row3Z:
-    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(call.reg(s0))->m33);
+    matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(dumpedMatrix)->m33);
     call.move(s2, v0);
     if (call.callGuest(8, kFptodp, kRow3W)) return;
 row3W:
@@ -4354,7 +4361,8 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
     {
         kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778, kMathfCopyVector = 0x1daf88, kNormalCopied = 0x1dc4bc, kRow0Crossed = 0x1dc4cc, kRow1FromCs = 0x1dc510, kRow1Normalized = 0x1dc51c, kTempCrossed = 0x1dc52c, kRow0Normalized = 0x1dc540, kRow1Again = 0x1dc550, kRow1Done = 0x1dc55c, kRow0Kept = 0x1dc56c, kTempCrossed2 = 0x1dc57c, kRow1Normalized2 = 0x1dc590, kRow0Again = 0x1dc5a0, kRow0Done = 0x1dc5ac
     };
-    uint32_t coordSystem = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar coordSysPtr{call, s3}; // s3
+    uint32_t coordSystem = coordSysPtr; // what s3 holds (a resume re-enters here)
     uint32_t matrix4 = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -4409,7 +4417,7 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
             call.leave(s1, row1At);
             call.leave(s2, destination);
             call.leave64(s3, csSaved);
-            coordSystem = call.reg(s3);
+            coordSystem = coordSysPtr;
         }
     }
     if (call.callGuest(8, kMathfCopyVector, kNormalCopied)) return;
@@ -4489,7 +4497,7 @@ row0Crossed:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
-        coordSystem = call.reg(s3);
+        coordSystem = coordSysPtr;
     }
     call.leave(sp, call.sp() + 0x60);
     return;
@@ -4526,12 +4534,13 @@ TMB_ROUTINE(0x1da2c0, "mathfMulTransVecOld__FPA3_fP8_fvectorT1", leaf, none)
     {
         m = 4, v = 5, out = 6
     };
+    const RegVar matrixRows{call, m}; // m
     R5900Context *const ctx = call.ctx;
     Vu0Vector *const vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(m), &vf[11]);
+    tmb::decomp::lifted::ld128(call, matrixRows, &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(v), &vf[15]);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x10u, &vf[12]);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x20u, &vf[13]);
+    tmb::decomp::lifted::ld128(call, matrixRows + 0x10u, &vf[12]);
+    tmb::decomp::lifted::ld128(call, matrixRows + 0x20u, &vf[13]);
     bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bc(vf[15], 0), kXYZ);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bc(vf[15], 1), kXYZ);
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bc(vf[15], 2), kXYZ);
@@ -4548,13 +4557,14 @@ TMB_ROUTINE(0x1da2e8, "mathfMulTransVec4x4__FPA3_fP8_fvectorT1", leaf, none)
     {
         m = 4, v = 5, out = 6
     };
+    const RegVar matrixRows{call, m}; // m
     R5900Context *const ctx = call.ctx;
     Vu0Vector *const vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(m), &vf[11]);
+    tmb::decomp::lifted::ld128(call, matrixRows, &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(v), &vf[15]);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x10u, &vf[12]);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x20u, &vf[13]);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x30u, &vf[14]);
+    tmb::decomp::lifted::ld128(call, matrixRows + 0x10u, &vf[12]);
+    tmb::decomp::lifted::ld128(call, matrixRows + 0x20u, &vf[13]);
+    tmb::decomp::lifted::ld128(call, matrixRows + 0x30u, &vf[14]);
     accumulate3(ctx, vf[11], vf[12], vf[13], vf[15], kXYZW);
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[14], bc(vf[0], 3), kXYZW); // + m[3] * 1.0
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
@@ -4569,12 +4579,13 @@ TMB_ROUTINE(0x1da1e8, "mathfMulVec__FPA3_fP8_fvectorT1", leaf, none)
     {
         a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar matrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
+    tmb::decomp::lifted::ld128(call, matrix, &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[15]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[12]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, (matrix + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (matrix + 0x20), &vf[13]);
     // transpose: vf16/vf17 keep rows 0 and 1, the off-diagonal elements swap
     bozo::vu0::move(vf[16], vf[11], 15);
     bozo::vu0::add(ctx, vf[11], vf[0], bozo::vu0::bc(vf[13], 0), 2);
@@ -4604,13 +4615,14 @@ TMB_ROUTINE(0x1da238, "mathfMulVec4x4__FPA3_fP8_fvectorT1", leaf, none)
     {
         a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar matrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
+    tmb::decomp::lifted::ld128(call, matrix, &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[15]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[12]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[13]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x30), &vf[14]);
+    tmb::decomp::lifted::ld128(call, (matrix + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (matrix + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, (matrix + 0x30), &vf[14]);
     // row.xyz *= v.xyz
     bozo::vu0::mul(ctx, vf[11], vf[11], vf[15], 14);
     bozo::vu0::mul(ctx, vf[12], vf[12], vf[15], 14);
@@ -4643,12 +4655,13 @@ TMB_ROUTINE(0x1da298, "mathfMulTransVec__FPA3_A3_fP8_fvectorT1", leaf, none)
     {
         a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar matrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
+    tmb::decomp::lifted::ld128(call, matrix, &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[15]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[12]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, (matrix + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (matrix + 0x20), &vf[13]);
     bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
@@ -4666,6 +4679,7 @@ TMB_ROUTINE(0x1db0f0, "mathfUnitMatrixAsm__FPA3_f", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a3 = 7
     };
+    const RegVar matrix{call, a3}; // a3
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.move(a3, a0);
@@ -4674,10 +4688,10 @@ TMB_ROUTINE(0x1db0f0, "mathfUnitMatrixAsm__FPA3_f", leaf, none)
     call.leaveQuad(v1, &vf[11]);
     call.ctx->r[a0] = bozo::mmi::prot3w(call.ctx->r[v1]);
     call.ctx->r[a1] = bozo::mmi::prot3w(call.ctx->r[a0]);
-    tmb::decomp::lifted::st128(call, (call.reg(a3) + 0x30), &call.ctx->r[v0]);
-    tmb::decomp::lifted::st128(call, (call.reg(a3) + 0x20), &call.ctx->r[v1]);
-    tmb::decomp::lifted::st128(call, (call.reg(a3) + 0x10), &call.ctx->r[a0]);
-    tmb::decomp::lifted::st128(call, call.reg(a3), &call.ctx->r[a1]);
+    tmb::decomp::lifted::st128(call, (matrix + 0x30), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (matrix + 0x20), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (matrix + 0x10), &call.ctx->r[a0]);
+    tmb::decomp::lifted::st128(call, matrix, &call.ctx->r[a1]);
     return;
 }
 TMB_PORT_ORIGINAL(0x1db0f0);

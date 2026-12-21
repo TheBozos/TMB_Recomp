@@ -6,6 +6,7 @@ using tmb::decomp::records::GameData;
 #include "records/VoTag.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::VoTag;
 #include "tmb/decomp/routine.h"
@@ -129,6 +130,7 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
     {
         kClearTag = 0x1fedb8, kDone = 0x1fedd8
     };
+    const RegVar pictureRing{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -141,12 +143,12 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
     default:
         return;
     }
-    element<&GameData::voBuf>(call.reg(a0) + 0xc) = 0;
-    element<&GameData::voBuf>(call.reg(a0)) = call.reg(a1);
+    element<&GameData::voBuf>(pictureRing + 0xc) = 0;
+    element<&GameData::voBuf>(pictureRing) = call.reg(a1);
     call.leave(a1, 0);
-    element<&GameData::voBuf>(call.reg(a0) + 0x8) = 0;
-    element<&GameData::voBuf>(call.reg(a0) + 0x4) = call.reg(a2);
-    element<&GameData::voBuf>(call.reg(a0) + 0x10) = call.reg(a3);
+    element<&GameData::voBuf>(pictureRing + 0x8) = 0;
+    element<&GameData::voBuf>(pictureRing + 0x4) = call.reg(a2);
+    element<&GameData::voBuf>(pictureRing + 0x10) = call.reg(a3);
     if (static_cast<int64_t>(call.reg64(a3)) > 0)
     {
         while (true)
@@ -195,6 +197,7 @@ TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
     {
         kDisableInterrupts = 0x1fee28, kAdvance = 0x1fee78
     };
+    const RegVar pictureRing{call, a1}; // a1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -229,7 +232,7 @@ disableInterrupts:
         if (call.checkpoint(32, kDisableInterrupts)) return;
     }
     {
-        voBuf2 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
+        voBuf2 = element<&GameData::voBuf>(pictureRing + 0x8);
         tagStride = 0x85740ull;
         call.leave64(v0, tagStride);
         call.leave(v1, voBuf2);
@@ -239,10 +242,10 @@ disableInterrupts:
     {
         const uint32_t voTag = call.reg(a3) + call.reg(a2);
         as<VoTag>(voTag)->status = 2u;
-        const uint32_t voBuf3 = element<&GameData::voBuf>(call.reg(a1) + 0xc);
-        voBuf4 = element<&GameData::voBuf>(call.reg(a1) + 0x10);
+        const uint32_t voBuf3 = element<&GameData::voBuf>(pictureRing + 0xc);
+        voBuf4 = element<&GameData::voBuf>(pictureRing + 0x10);
         const uint32_t voBuf6 = voBuf3 + 1;
-        element<&GameData::voBuf>(call.reg(a1) + 0xc) = voBuf6;
+        element<&GameData::voBuf>(pictureRing + 0xc) = voBuf6;
         call.leave(v0, voBuf6);
         call.leave(v1, voTag);
         call.leave(a0, voBuf4);
@@ -254,14 +257,14 @@ disableInterrupts:
     }
 advance:
     {
-        const uint32_t voBuf5 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
+        const uint32_t voBuf5 = element<&GameData::voBuf>(pictureRing + 0x8);
         writeIndexNext = voBuf5 + 1;
         call.leave(v0, writeIndexNext);
     }
     bozo::div(ctx->hi, ctx->lo, writeIndexNext, call.reg(a0));
     hi = ctx->hi;
     call.leave64(v1, hi);
-    element<&GameData::voBuf>(call.reg(a1) + 0x8) = static_cast<uint32_t>(hi);
+    element<&GameData::voBuf>(pictureRing + 0x8) = static_cast<uint32_t>(hi);
     ctx->pc = 0x1fee8c;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
     return;

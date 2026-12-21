@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -1162,7 +1163,8 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     {
         kParticleCreateFx = 0x1e6610, kAfterParticleCreateFx1 = 0x1363e4, kAfterParticleCreateFx2 = 0x136400, kAfterParticleCreateFx3 = 0x13641c
     };
-    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar thisTank{call, s0}; // s0
+    uint32_t self = thisTank; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &zero = f[20]; // f20
@@ -1187,7 +1189,7 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
         as<GasTankTakeHitFrame>(call.sp())->savedF20 = f[20];
         hitPoints = as<GasTank>(static_cast<uint32_t>(gasTank))->hitPoints;
         call.leave64(s0, gasTank);
-        self = call.reg(s0);
+        self = thisTank;
     }
     {
         const bool c = static_cast<int64_t>(wide(hitPoints)) <= 0;
@@ -1243,7 +1245,7 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
             call.leave(a1, 0x35);
             call.leave(a2, 0);
             call.leave64(s0, savedS0);
-            self = call.reg(s0);
+            self = thisTank;
             call.leave64(ra, savedRa);
         }
         call.leave(sp, call.sp() + 0x30);

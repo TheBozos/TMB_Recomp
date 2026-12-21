@@ -4,6 +4,7 @@
 #include "records/GameData.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
 using tmb::decomp::argIn64;
@@ -315,17 +316,19 @@ TMB_ROUTINE(0x15a3a0, "updateAll__11RigidDebris", calls, none)
 {
     using namespace drr_r;
     constexpr uint32_t kLoop = 0x15a3c8, kUpdated = 0x15a3e0, kUpdate = 0x15afe8;
-    uint32_t nextRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t recordsLeft = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar recordAt{call, s0}; // s0
+    const RegVar recordsRemaining{call, s1}; // s1
+    uint32_t nextRecord = recordAt; // what s0 holds (a resume re-enters here)
+    uint32_t recordsLeft = recordsRemaining; // what s1 holds (a resume re-enters here)
     bool next = call.from == kUpdated;
     if (call.from == 0)
     {
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         call.leave(s2, 1);
-        call.leave(s1, drr_kRecords);
-        recordsLeft = call.reg(s1);
-        call.leave(s0, drr_kPool);
-        nextRecord = call.reg(s0);
+        recordsRemaining = drr_kRecords;
+        recordsLeft = recordsRemaining;
+        recordAt = drr_kPool;
+        nextRecord = recordAt;
         call.leave(v0, call.read<uint32_t>(drr_kPool + 0x8));
     }
     else if (call.from != kLoop && !next)
@@ -335,11 +338,11 @@ TMB_ROUTINE(0x15a3a0, "updateAll__11RigidDebris", calls, none)
         if (!next)
         {
             call.move(a0, s0);
-            call.leave(s1, recordsLeft - 1);
-            recordsLeft = call.reg(s1);
+            recordsRemaining = recordsLeft - 1;
+            recordsLeft = recordsRemaining;
             const bool live = call.reg64(v0) == call.reg64(s2);
-            call.leave(s0, nextRecord + drr_kRecord);
-            nextRecord = call.reg(s0);
+            recordAt = nextRecord + drr_kRecord;
+            nextRecord = recordAt;
             if (live && call.callGuest(8, kUpdate, kUpdated))
                 return;
         }
@@ -693,6 +696,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
         kBlocked = 0x15a908, kReset = 0x15a914, kP0 = 0x15a948, kP1 = 0x15a95c, kP2 = 0x15a974, kP3 = 0x15a98c,
         kP4 = 0x15a9a4, kClear = 0x15a9c0
     };
+    const RegVar pointAt{call, s2}; // s2
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -743,7 +747,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
     }
         [[fallthrough]];
     case kBlocked:
-        call.leave(s2, debris() + 0x1f0);
+        pointAt = debris() + 0x1f0;
         if (call.callGuest(8, drr_kReset, kReset, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
@@ -766,21 +770,21 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
             return;
         [[fallthrough]];
     case kP0:
-        if (point(call.reg(s2), 20, 21, 22, kP1))
+        if (point(pointAt, 20, 21, 22, kP1))
             return;
         [[fallthrough]];
     case kP1:
-        call.leave(s2, debris() + 0x200);
-        if (point(call.reg(s2), 20, 20, 22, kP2))
+        pointAt = debris() + 0x200;
+        if (point(pointAt, 20, 20, 22, kP2))
             return;
         [[fallthrough]];
     case kP2:
-        call.leave(s2, debris() + 0x210);
-        if (point(call.reg(s2), 21, 20, 22, kP3))
+        pointAt = debris() + 0x210;
+        if (point(pointAt, 21, 20, 22, kP3))
             return;
         [[fallthrough]];
     case kP3:
-        call.leave(s2, debris() + 0x220);
+        pointAt = debris() + 0x220;
         f[12] = 0;
         call.move(a0, s2);
         f[14] = heightSize;
@@ -1191,7 +1195,8 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         kFound = 0x159d20, kCreated = 0x159d48, kInitialised = 0x159d58, kHit = 0x159d6c, kPlaced = 0x159db0,
         kTurned = 0x159dc0, kDestroyed = 0x159dc8
     };
-    uint32_t record = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar debrisRecord{call, s0}; // s0
+    uint32_t record = debrisRecord; // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -1237,7 +1242,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         const uint32_t hitter = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
         call.leave(v1, hitter);
         call.move(s0, v0);
-        record = call.reg(s0);
+        record = debrisRecord;
         if (hitter == 0)
             goto restore;
         const int32_t health = std::bit_cast<int32_t>(as<Destructible>(self)->health);
@@ -1253,7 +1258,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         [[fallthrough]];
     case kCreated:
         call.move(s0, v0);
-        record = call.reg(s0);
+        record = debrisRecord;
         if (call.callGuest(8, kInitFromDestructible, kInitialised, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
@@ -2271,7 +2276,9 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     {
         kGetInteractive = 0x142d88, kInitFromDestructible = 0x159e90, kCreateInstance = 0x15a2f8, kGetExistingInstance = 0x15a348, kPlayRigidDebrisSoundBounce = 0x186348, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollisionBodies = 0x1ed7a8, kResolveCollisionWorld = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kAfterMathfSetFVector1 = 0x15b048, kAfterApplyWorldForce = 0x15b054, kAfterTimerGetUpdateRate = 0x15b05c, kAfterResolveForces = 0x15b07c, kAfterMathfSetFVector2 = 0x15b0bc, kAfterMathfScaleVector = 0x15b118, kAfterDeltaTrans = 0x15b1b0, kAfterMathfCopyVector1 = 0x15b1c8, kAfterMathfCopyMatrix1 = 0x15b1d8, kAfterGetInteractive = 0x15b22c, kAfterGetExistingInstance = 0x15b238, kAfterCreateInstance = 0x15b24c, kAfterInitFromDestructible = 0x15b25c, kAfterResolveCollisionBodies = 0x15b284, kAfterResolveCollisionWorld = 0x15b2d0, kAfterPlayRigidDebrisSoundBounce = 0x15b330, kAfterMathfCopyVector2 = 0x15b390, kAfterMathfCopyMatrix2 = 0x15b3a0, kAfterHdReparentCsGrid = 0x15b3a8, kAfterClearForces = 0x15b3b0, kAfterCollide = 0x15b0a4, kNextPush = 0x15b0d0, kNextContact = 0x15b1e8
     };
-    uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar thisDebris{call, s2}; // s2
+    const RegVar contactIndex{call, s4}; // s4
+    uint32_t self = thisDebris; // what s2 holds (a resume re-enters here)
     uint32_t hdResult = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2346,9 +2353,9 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
             call.leave64(a0, vector);
             call.leave(s1, hdResultAt);
             call.leave64(s2, selfCopy);
-            self = call.reg(s2);
+            self = thisDebris;
             call.leave(s3, 0);
-            call.leave(s4, 0);
+            contactIndex = 0;
             call.leave(s6, rigidDebrisPlus32);
             call.leave(fp, hdResultAt);
         }
@@ -2405,7 +2412,7 @@ nextPush:
     call.leave64(v0, hit);
     if (hit == 0)
     {
-        call.leave(s4, call.reg(s4) + 1);
+        contactIndex = contactIndex + 1;
     }
     else
     {
@@ -2413,7 +2420,7 @@ nextPush:
         call.leave64(v0, csHit);
         if (csHit != 0)
         {
-            call.leave(s4, call.reg(s4) + 1);
+            contactIndex = contactIndex + 1;
             goto pushDone;
         }
         depth = as<HdResult>(hdResult)->depth;
@@ -2422,7 +2429,7 @@ nextPush:
         bozo::fcompare(ctx, bozo::ps2f::lt(depth, 0u));
         if (bozo::fcond(ctx))
         {
-            call.leave(s4, call.reg(s4) + 1);
+            contactIndex = contactIndex + 1;
             goto pushDone;
         }
         c0_001 = 0x3a83126fu; // 0.001f
@@ -2463,7 +2470,7 @@ nextPush:
         }
         call.leave(v1, as<RigidDebris>(self)->pointCount);
         call.leave(s3, call.reg(s3) + 1);
-        call.leave(s4, call.reg(s4) + 1);
+        contactIndex = contactIndex + 1;
     }
 pushDone:
     {
@@ -2501,7 +2508,7 @@ afterDeltaTrans:
             call.leave64(a0, destination);
             call.leave(a1, csPlus16);
             call.leave64(s1, hdResultCopy);
-            call.leave(s4, 0);
+            contactIndex = 0;
         }
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -2524,7 +2531,7 @@ nextContact:
     call.leave64(v0, hit2);
     if (hit2 == 0)
     {
-        call.leave(s4, call.reg(s4) + 1);
+        contactIndex = contactIndex + 1;
         goto contactDone;
     }
     depth2 = as<HdResult>(hdResult)->depth;
@@ -2533,7 +2540,7 @@ nextContact:
     bozo::fcompare(ctx, bozo::ps2f::lt(0u, depth2));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s4, call.reg(s4) + 1);
+        contactIndex = contactIndex + 1;
         goto contactDone;
     }
     {
@@ -2602,7 +2609,7 @@ resolve:
      if (call.callGuest(8, kResolveCollisionWorld, kAfterResolveCollisionWorld)) return;
 afterResolveCollisionWorld:
     call.leave(v1, as<RigidDebris>(self)->pointCount);
-    call.leave(s4, call.reg(s4) + 1);
+    contactIndex = contactIndex + 1;
 contactDone:
     {
         countBelow2 = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v1));
@@ -2714,7 +2721,7 @@ afterClearForces:
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
-        self = call.reg(s2);
+        self = thisDebris;
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);

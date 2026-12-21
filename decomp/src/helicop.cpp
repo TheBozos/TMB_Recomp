@@ -7,6 +7,7 @@ using tmb::decomp::records::GameBss;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
@@ -245,7 +246,8 @@ TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
         kUpdateDeath = 0x139250, kUpdate = 0x1382a0, kNext = 0x138110, kDeathUpdated = 0x13813c,
         kUpdated = 0x138154
     };
-    uint32_t helicopter = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar heliCursor{call, s0}; // s0
+    uint32_t helicopter = heliCursor; // what s0 holds (a resume re-enters here)
     const auto signedByte = [&](uint32_t address) {
         return static_cast<uint32_t>(static_cast<int32_t>(call.read<int8_t>(address)));
     };
@@ -259,8 +261,8 @@ TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
         if (call.reg64(v0) == 0)
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         call.leave(s1, call.read<uint32_t>(self + 0x930));
-        call.leave(s0, self + 0x630);
-        helicopter = call.reg(s0);
+        heliCursor = self + 0x630;
+        helicopter = heliCursor;
         if (call.reg64(s1) == 0)
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         break;
@@ -300,8 +302,8 @@ TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
         }
     updated:
         call.leave(s1, call.reg(s1) - 1);
-        call.leave(s0, helicopter + 0x100);
-        helicopter = call.reg(s0);
+        heliCursor = helicopter + 0x100;
+        helicopter = heliCursor;
         if (call.reg64(s1) == 0)
             break;
         if (call.checkpoint(32, kNext))
@@ -336,8 +338,10 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
         kMeasured = 0x138f54,
     };
     constexpr uint32_t kGamePage = 0x1b0000, kPlayers = 0x28b0, kPlayerCount = 0x3db8;
-    uint32_t player = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar playerCar{call, s0}; // s0
+    const RegVar playerIndex{call, s2}; // s2
+    uint32_t player = playerCar; // what s0 holds (a resume re-enters here)
+    uint32_t index = playerIndex; // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t kGamePageSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -373,17 +377,17 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
             const uint32_t playerCount = call.read<uint32_t>(game + kGamePage + kPlayerCount);
             call.leave(v0, gamePlusKGamePage);
             call.leave(v1, game);
-            call.leave(s0, firstPlayer);
-            player = call.reg(s0);
+            playerCar = firstPlayer;
+            player = playerCar;
             call.leave64(s1, helicopter);
             call.leave(s3, playerCount);
         }
         if (wide(firstPlayer) == 0)
         {
             call.move(s0, v1);
-            player = call.reg(s0);
-            call.leave(s2, 1);
-            index = call.reg(s2);
+            player = playerCar;
+            playerIndex = 1;
+            index = playerIndex;
             if (call.reg64(s0) == 0)
                 goto compare;
         }
@@ -400,8 +404,8 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
     }
 firstMeasured:
     as<Helicopter>(self)->closestPlayerDist = playerDistance;
-    call.leave(s2, 1);
-    index = call.reg(s2);
+    playerIndex = 1;
+    index = playerIndex;
 compare:
     {
         const bool any = more();
@@ -425,13 +429,13 @@ next:
         dead = static_cast<int8_t>(as<Vehicle>(vehicle)->dead);
         call.leave(v0, playerSlotAt);
         call.leave(v1, dead);
-        call.leave(s0, vehicle);
-        player = call.reg(s0);
+        playerCar = vehicle;
+        player = playerCar;
     }
     if (wide(dead) != 0)
     {
-        call.leave(s2, index + 1);
-        index = call.reg(s2);
+        playerIndex = index + 1;
+        index = playerIndex;
     }
     else
     {
@@ -443,8 +447,8 @@ next:
         closestPlayerDist2 = as<Helicopter>(self)->closestPlayerDist;
         playerDistance = closestPlayerDist2;
         bozo::fcompare(ctx, bozo::ps2f::lt(closestPlayerDist, closestPlayerDist2));
-        call.leave(s2, index + 1);
-        index = call.reg(s2);
+        playerIndex = index + 1;
+        index = playerIndex;
         if (bozo::fcond(ctx))
         {
             as<Helicopter>(self)->closestPlayerDist = closestPlayerDist;
@@ -488,6 +492,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         kNextBack = 0x1381e0,
     };
     constexpr uint32_t kEnvHeli = 0x1aa560;
+    const RegVar epNode{call, a1}; // a1
     const auto toEnvHeli = [&](int game) {
         call.jumpGuest(kAddEpNode, {argIn(a0, call.reg(game) + kEnvHeli)});
     };
@@ -499,7 +504,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
             const uint32_t slotBase = self + (count << 2);
             const uint32_t nextCount = count + 1;
             fieldAt<&Helicopters::count>(self + 0x930) = count + 1;
-            call.write<uint32_t>(slotBase + 0x620, call.reg(a1));
+            call.write<uint32_t>(slotBase + 0x620, epNode);
             call.leave(v0, nextCount);
             call.leave(v1, slotBase);
         }
@@ -516,7 +521,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         return;
     }
     {
-        const uint32_t word = as<hierhead>(call.reg(a1))->word;
+        const uint32_t word = as<hierhead>(epNode)->word;
         call.leave(a2, word);
         const uint32_t type = word & 0xfffc0000u;
         call.leave(v1, type);
@@ -542,7 +547,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
             // type: self TheGame 0x1a9c20
             count2 = self + ((fieldAt<&Helicopters::count>(self + 0x930) - 1) << 8);
             call.leave(v0, count2);
-            as<Helicopter>(count2 + 0x630)->cableSwitchNode = call.reg(a1);
+            as<Helicopter>(count2 + 0x630)->cableSwitchNode = epNode;
             return;
         }
         call.leave(v0, 0x9c7c0000u);
@@ -576,7 +581,7 @@ front:
     // type: v1 Helicopter 0xe0
     // node +0x1c into +0x710 of each helicopter, a0 counting down.
     {
-        const uint32_t debrisNode = call.read<uint32_t>(call.reg(a1) + 0x1c);
+        const uint32_t debrisNode = call.read<uint32_t>(epNode + 0x1c);
         helisLeft = call.reg(a0) - 1;
         as<Helicopter>(call.reg(v1) - 0xe0)->debrisNode = debrisNode;
         const uint32_t nextHeli = call.reg(v1) + 0x100;
@@ -593,7 +598,7 @@ front:
     return toEnvHeli(a2);
 back:
     // the node into +0x910, +0x810, +0x710, v1 counting down.
-    as<Helicopter>(call.reg(v0) - 0xe0)->debrisNode = call.reg(a1);
+    as<Helicopter>(call.reg(v0) - 0xe0)->debrisNode = epNode;
     call.leave(v1, call.reg(v1) - 1);
     call.leave(v0, call.reg(v0) - 0x100);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -1622,11 +1627,16 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
         kNextByte = 0x137ed8,
     };
     constexpr uint32_t k20 = 0x41a00000u, k40 = 0x42200000u, k50 = 0x42480000u, k60 = 0x42700000u, k120 = 0x42f00000u;
-    uint32_t heliVectorAt = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t cursor = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t helicopter = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t count = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t slot = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar heliCursor{call, s0}; // s0
+    const RegVar loopCount{call, s1}; // s1
+    const RegVar headingCursor{call, s2}; // s2
+    const RegVar epSlotCursor{call, s4}; // s4
+    const RegVar heightStep{call, s5}; // s5
+    uint32_t heliVectorAt = headingCursor; // what s2 holds (a resume re-enters here)
+    uint32_t cursor = heightStep; // what s5 holds (a resume re-enters here)
+    uint32_t helicopter = heliCursor; // what s0 holds (a resume re-enters here)
+    uint32_t count = loopCount; // what s1 holds (a resume re-enters here)
+    uint32_t slot = epSlotCursor; // what s4 holds (a resume re-enters here)
     uint32_t selfSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1656,17 +1666,17 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
             const uint32_t heliEndAt = self + 0x660;
             const uint32_t firstHeli = self + 0x630;
             call.leave(v0, 1);
-            call.leave(s0, firstHeli);
-            helicopter = call.reg(s0);
-            call.leave(s1, 2);
-            count = call.reg(s1);
-            call.leave(s2, heliEndAt);
-            heliVectorAt = call.reg(s2);
+            heliCursor = firstHeli;
+            helicopter = heliCursor;
+            loopCount = 2;
+            count = loopCount;
+            headingCursor = heliEndAt;
+            heliVectorAt = headingCursor;
             call.leave(s3, self);
-            call.leave(s4, epSlotsAt);
-            slot = call.reg(s4);
-            call.leave(s5, 0);
-            cursor = call.reg(s5);
+            epSlotCursor = epSlotsAt;
+            slot = epSlotCursor;
+            heightStep = 0;
+            cursor = heightStep;
             call.leave(s6, word4At);
             call.leave(s7, byte7At);
             call.leave(fp, 0xb);
@@ -1741,16 +1751,16 @@ zeroed:
             f[0] = bozo::fadd(ctx, asFloat, f[0]);
         }
         call.write<uint32_t>(base + 0x6c8, f[0]);
-        call.leave(s5, cursor + 0xf);
-        cursor = call.reg(s5);
-        call.leave(s2, heliVectorAt + 0x100);
-        heliVectorAt = call.reg(s2);
-        call.leave(s4, slot + 4);
-        slot = call.reg(s4);
-        call.leave(s1, count - 1);
-        count = call.reg(s1);
-        call.leave(s0, helicopter + 0x100);
-        helicopter = call.reg(s0);
+        heightStep = cursor + 0xf;
+        cursor = heightStep;
+        headingCursor = heliVectorAt + 0x100;
+        heliVectorAt = headingCursor;
+        epSlotCursor = slot + 4;
+        slot = epSlotCursor;
+        loopCount = count - 1;
+        count = loopCount;
+        heliCursor = helicopter + 0x100;
+        helicopter = heliCursor;
         if (static_cast<int64_t>(call.reg64(s1)) >= 0)
         {
             if (call.checkpoint(32, kNextHeli))
@@ -1759,8 +1769,8 @@ zeroed:
         }
         call.move(a0, s6);
         call.move(v1, s7);
-        call.leave(s1, 0);
-        count = call.reg(s1);
+        loopCount = 0;
+        count = loopCount;
     }
 nextByte:
     // the bytes this +4 + i and this +7 + 4i cleared, i < 3.
@@ -1772,8 +1782,8 @@ nextByte:
             element<&Helicopters::kindLives>(kindLivesAt) = 0;
             nextCount = count + 1;
             call.write<uint8_t>(call.reg(v1), 0);
-            call.leave(s1, nextCount);
-            count = call.reg(s1);
+            loopCount = nextCount;
+            count = loopCount;
         }
         const bool more = static_cast<int64_t>(wide(nextCount)) < 3;
         call.leave(v0, more ? 1 : 0);
@@ -1834,9 +1844,11 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         kRegened = 0x138088,
         kSounded = 0x138090,
     };
-    uint32_t index = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar heliCursor{call, s1}; // s1
+    const RegVar heliIndex{call, s3}; // s3
+    uint32_t index = heliIndex; // what s3 holds (a resume re-enters here)
     uint32_t slot = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t helicopter = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t helicopter = heliCursor; // what s1 holds (a resume re-enters here)
     uint32_t helicopters = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] {
         call.close64(0x70, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1866,16 +1878,16 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
     }
     {
         call.open64(0x70, {{s3, 0x30}, {s2, 0x20}});
-        call.leave(s3, 0);
-        index = call.reg(s3);
+        heliIndex = 0;
+        index = heliIndex;
         call.open64(0, {{s1, 0x10}});
         call.move(s2, a0);
         helicopters = call.reg(s2);
         call.open64(0, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s0, 0}});
         count = fieldAt<&Helicopters::count>(helicopters + 0x930);
         call.leave(v1, count);
-        call.leave(s1, helicopters + 0x630);
-        helicopter = call.reg(s1);
+        heliCursor = helicopters + 0x630;
+        helicopter = heliCursor;
         if (static_cast<int64_t>(wide(count)) <= 0)
             goto pickups;
         call.leave(s5, 1);
@@ -1886,8 +1898,8 @@ nextHeli:
     call.leave(v0, model3);
     if (wide(model3) != 0)
     {
-        call.leave(s3, index + 1);
-        index = call.reg(s3);
+        heliIndex = index + 1;
+        index = heliIndex;
         goto step;
     }
     if (call.callGuest(8, kCsCreate, kCreated))
@@ -2001,15 +2013,15 @@ regened:
         return;
 sounded:
     call.leave(v1, fieldAt<&Helicopters::count>(helicopters + 0x930));
-    call.leave(s3, index + 1);
-    index = call.reg(s3);
+    heliIndex = index + 1;
+    index = heliIndex;
 step:
     {
         call.leave(s4, call.reg(s4) + 0x100);
         const bool more = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v1));
         call.leave(v0, more ? 1 : 0);
-        call.leave(s1, helicopter + 0x100);
-        helicopter = call.reg(s1);
+        heliCursor = helicopter + 0x100;
+        helicopter = heliCursor;
         if (more)
         {
             if (call.checkpoint(32, kNextHeli))

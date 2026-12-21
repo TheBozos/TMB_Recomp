@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
@@ -269,6 +270,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         kTurned = 0x129e58, kAdded = 0x129e6c, kEased = 0x129e84, kReparented = 0x129e90
     };
     constexpr uint32_t kEaseRate = 0x3c23d70a /* 0.01f */, kEaseLimit = 0x3a83126f /* 0.001f */;
+    const RegVar thisHeli{call, s0}; // s0
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -289,13 +291,13 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         [[fallthrough]];
     case kTurned:
         call.move(a2, sp);
-        call.leave(a0, as<EnvHeli>(call.reg(s0))->cs + 0x10);
+        call.leave(a0, as<EnvHeli>(thisHeli)->cs + 0x10);
         call.move(a1, a0);
         if (call.callGuest(8, kAddVector, kAdded))
             return;
         [[fallthrough]];
     case kAdded:
-        cs = as<EnvHeli>(call.reg(s0))->cs;
+        cs = as<EnvHeli>(thisHeli)->cs;
         call.leave(v0, cs);
         // type: v0 HierCsPool
         f[13] = sdata->HELI_HEIGHT;
@@ -306,7 +308,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
             return;
         [[fallthrough]];
     case kEased:
-        cs2 = as<EnvHeli>(call.reg(s0))->cs;
+        cs2 = as<EnvHeli>(thisHeli)->cs;
         call.leave(a0, cs2);
         as<HierCsPool>(cs2)->positionZ = f[0];
         if (call.callGuest(8, kReparentCsGrid, kReparented))
@@ -336,8 +338,10 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
         kManhatDist2D = 0x1dbbf0, kLoop = 0x129fc8, kMeasured = 0x129fd4, kNext = 0x129ff0
     };
     constexpr uint32_t kFarthest = 0x461c4000 /* 10000f */;
-    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t bestIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar tryIndex{call, s0}; // s0
+    const RegVar bestSlot{call, s2}; // s2
+    uint32_t index = tryIndex; // what s0 holds (a resume re-enters here)
+    uint32_t bestIndex = bestSlot; // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -360,10 +364,10 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
                 self = static_cast<uint32_t>(envHeliArg);
                 call.leave(a0, cs);
                 call.leave64(s0, 0ull);
-                index = call.reg(s0);
+                index = tryIndex;
                 call.leave64(s1, envHeliArg);
                 call.leave64(s2, 0ull);
-                bestIndex = call.reg(s2);
+                bestIndex = bestSlot;
                 call.leave(s3, attractPoints);
             }
         }
@@ -388,10 +392,10 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
             {
                 bestDistance = f[0];
                 call.move(s2, s0);
-                bestIndex = call.reg(s2);
+                bestIndex = bestSlot;
             }
-            call.leave(s0, index + 1);
-            index = call.reg(s0);
+            tryIndex = index + 1;
+            index = tryIndex;
         }
         const bool more = static_cast<int32_t>(index) < 5;
         call.leave(v0, more);
@@ -426,7 +430,8 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     {
         kRegen = 0x12a228, kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitHelicopterSound = 0x178838, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x129628, kAfterMathfSetFVector2 = 0x129654, kAfterMathfSetFVector3 = 0x129680, kAfterMathfSetFVector4 = 0x1296a8, kAfterMathfSetFVector5 = 0x1296d4, kAfterCsCreate = 0x1296e8, kAfterHierCsAddToCsList = 0x1296f8, kAfterAdd = 0x129728, kAfterRegisterFodderLock = 0x129760, kAfterRegen = 0x12976c
     };
-    uint32_t attractPoint = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar pointCursor{call, s3}; // s3
+    uint32_t attractPoint = pointCursor; // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t envHeli = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -478,8 +483,8 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
             call.leave(s0, 3);
             call.leave(s1, 4);
             call.leave(s2, 2);
-            call.leave(s3, vector);
-            attractPoint = call.reg(s3);
+            pointCursor = vector;
+            attractPoint = pointCursor;
             call.leave64(s4, envHeliArg2);
             call.leave(s5, 1);
         }
@@ -491,8 +496,8 @@ afterMathfSetFVector1:
     as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[0] = call.reg(s5);
     as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[1] = call.reg(s2);
     as<EnvHeli>(attractPoint - 0xa0)->attractPoints[0].neighbours[2] = call.reg(s0);
-    call.leave(s3, envHeli + 0xd0);
-    attractPoint = call.reg(s3);
+    pointCursor = envHeli + 0xd0;
+    attractPoint = pointCursor;
     pointX = 0xc47d8000u; // -1014.0f
     pointY = 0xc3a48000u; // -329.0f
     call.move(a0, s3);
@@ -510,8 +515,8 @@ afterMathfSetFVector2:
         pointZ = sdata->HELI_HEIGHT;
         call.leave(at, 0xc4970000u);
         call.leave(a0, vector2);
-        call.leave(s3, vector2);
-        attractPoint = call.reg(s3);
+        pointCursor = vector2;
+        attractPoint = pointCursor;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
@@ -519,8 +524,8 @@ afterMathfSetFVector3:
     as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbourCount = call.reg(s0);
     as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbours[0] = call.reg(s5);
     as<EnvHeli>(attractPoint - 0x100)->attractPoints[2].neighbours[1] = call.reg(s0);
-    call.leave(s3, envHeli + 0x130);
-    attractPoint = call.reg(s3);
+    pointCursor = envHeli + 0x130;
+    attractPoint = pointCursor;
     pointX = 0x448c2000u; // 1121.0f
     pointY = 0x44a0c000u; // 1286.0f
     call.move(a0, s3);
@@ -538,8 +543,8 @@ afterMathfSetFVector4:
         pointZ = sdata->HELI_HEIGHT;
         call.leave(at, 0xc3520000u);
         call.leave(a0, vector3);
-        call.leave(s3, vector3);
-        attractPoint = call.reg(s3);
+        pointCursor = vector3;
+        attractPoint = pointCursor;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
@@ -1238,6 +1243,7 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kMathfRotMatrixH = 0x1db120, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyInTC = 0x1ee778, kAfterMathfRotMatrixH = 0x129d08, kAfterBoundFAngle = 0x129d20, kAfterSmoothEasyInTC = 0x129e0c, kAfterMathfRotMatrixRPH = 0x129e20
     };
+    const RegVar heliCs{call, v0}; // v0
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1268,7 +1274,7 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
         const uint32_t hierCsPool = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
         // type: hierCsPool HierCsPool
         f[12] = as<HierCsPool>(hierCsPool)->yaw;
-        call.leave(v0, hierCsPool);
+        heliCs = hierCsPool;
         call.leave(a0, envHeliPlus64);
         call.leave64(s0, envHeli);
         envHeliSaved = call.reg(s0);
@@ -1286,7 +1292,7 @@ afterMathfRotMatrixH:
             f[0] = yaw;
             f[20] = difference;
         }
-        call.leave(v0, hierCsPool2);
+        heliCs = hierCsPool2;
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle, {argIn64(a0, angle)})) return;
     }
 afterBoundFAngle:
@@ -1305,25 +1311,25 @@ afterBoundFAngle:
             c0_174533 = 0x3e32b8c3u; // 0.174533f
             f[0] = c0_174533;
             bozo::fcompare(ctx, bozo::ps2f::lt(c0_174533, turn));
-            call.leave(v0, as<EnvHeli>(envHeliSaved)->cs);
+            heliCs = as<EnvHeli>(envHeliSaved)->cs;
             // type: v0 HierCsPool
             if (!bozo::fcond(ctx))
                 goto level;
             targetRoll = 0x3f060a92u; // 0.523599f
             rollRate = 0x3c23d70au; // 0.01f
-            f[12] = as<HierCsPool>(call.reg(v0))->roll;
+            f[12] = as<HierCsPool>(heliCs)->roll;
             goto ease;
         }
         cminus0_174533 = 0xbe32b8c3u; // -0.174533f
         f[0] = cminus0_174533;
         bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, cminus0_174533));
-        call.leave(v0, as<EnvHeli>(envHeliSaved)->cs);
+        heliCs = as<EnvHeli>(envHeliSaved)->cs;
         // type: v0 HierCsPool
         if (!bozo::fcond(ctx))
             goto level;
         targetRoll = 0xbf060a92u; // -0.523599f
         rollRate = 0x3c23d70au; // 0.01f
-        f[12] = as<HierCsPool>(call.reg(v0))->roll;
+        f[12] = as<HierCsPool>(heliCs)->roll;
         goto ease;
     }
     targetRoll = 0;
@@ -1333,20 +1339,20 @@ afterBoundFAngle:
         c0_261799 = 0x3e860a92u; // 0.261799f
         f[0] = c0_261799;
         bozo::fcompare(ctx, bozo::ps2f::lt(c0_261799, turnAngle));
-        call.leave(v0, as<EnvHeli>(envHeliSaved)->cs);
+        heliCs = as<EnvHeli>(envHeliSaved)->cs;
         // type: v0 HierCsPool
         if (!bozo::fcond(ctx))
             goto level;
         targetRoll = 0x3f490fdbu; // 0.785398f
         rollRate = 0x3cf5c28fu; // 0.03f
-        f[12] = as<HierCsPool>(call.reg(v0))->roll;
+        f[12] = as<HierCsPool>(heliCs)->roll;
         goto ease;
     }
     cminus0_261799 = 0xbe860a92u; // -0.261799f
     f[0] = cminus0_261799;
     bozo::fcompare(ctx, bozo::ps2f::lt(turnAngle, cminus0_261799));
     cs = as<EnvHeli>(envHeliSaved)->cs;
-    call.leave(v0, cs);
+    heliCs = cs;
     // type: v0 HierCsPool
     if (bozo::fcond(ctx))
     {
@@ -1358,7 +1364,7 @@ afterBoundFAngle:
 level:
     rollRate = 0x3c23d70au; // 0.01f
     // type: v0 HierCsPool
-    f[12] = as<HierCsPool>(call.reg(v0))->roll;
+    f[12] = as<HierCsPool>(heliCs)->roll;
 ease:
     f[15] = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInTC, kAfterSmoothEasyInTC)) return;
@@ -1808,7 +1814,8 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
     {
         kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfCopyVector = 0x12a27c, kAfterMathfSetFVector1 = 0x12a2a4, kAfterMathfSetFVector2 = 0x12a2bc, kAfterMathfSetFVector3 = 0x12a2d0, kAfterMathfRotMatrixRPH1 = 0x12a2e0, kAfterMathfRotMatrixRPH2 = 0x12a2f0
     };
-    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar thisHeli{call, s0}; // s0
+    uint32_t self = thisHeli; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &vecX = f[12]; // f12
@@ -1854,7 +1861,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
         call.leave(a0, csPlus16);
         call.leave(a1, source);
         call.leave64(s0, envHeli);
-        self = call.reg(s0);
+        self = thisHeli;
         call.leave(s1, 1);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
@@ -1913,7 +1920,7 @@ afterMathfRotMatrixRPH2:
         f[20] = as<EnvHeliRegenFrame>(call.sp())->savedF20;
         call.leave(v0, hierCsPool2);
         call.leave64(s0, savedS0);
-        self = call.reg(s0);
+        self = thisHeli;
         call.leave64(s1, savedS1);
         call.leave64(ra, savedRa);
     }

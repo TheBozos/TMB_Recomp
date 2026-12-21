@@ -2,6 +2,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -109,7 +110,8 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
     {
         kCarUnlockInit = 0x1254e8, kFerrisWheelAddEpNode = 0x12aca0, kWaterTowerAddEpNode = 0x1b0d48, kAfterCarUnlockInit = 0x1870dc
     };
-    uint32_t hierNode = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar suburbNode{call, s1}; // s1
+    uint32_t hierNode = suburbNode; // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
@@ -137,7 +139,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
         call.leave(a2, 0x136);
         call.leave(s0, nodeId);
         call.leave64(s1, hierhead2);
-        hierNode = call.reg(s1);
+        hierNode = suburbNode;
     }
     if (call.callGuest(8, kCarUnlockInit, kAfterCarUnlockInit)) return;
 afterCarUnlockInit:
@@ -183,7 +185,7 @@ waterTower:
         call.leave64(a2, atArg);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
-        hierNode = call.reg(s1);
+        hierNode = suburbNode;
     }
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kWaterTowerAddEpNode);
@@ -213,7 +215,7 @@ debrisNode:
         call.leave64(v1, 0x1a8000ull);
         call.leave(a0, blastNode);
         call.leave64(s1, savedS12);
-        hierNode = call.reg(s1);
+        hierNode = suburbNode;
     }
     call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);

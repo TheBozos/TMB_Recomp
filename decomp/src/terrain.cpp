@@ -5,6 +5,7 @@
 #include "records/Limits.h"
 using tmb::decomp::records::Limits;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/Vehicle.h"
 using tmb::decomp::records::Vehicle;
@@ -1478,6 +1479,7 @@ TMB_ROUTINE(0x1f5798, "terrainRestoreGrid__Fi", calls, none)
         kRow = 0x1f57e8, kCell = 0x1f5800
     };
     constexpr uint32_t kWave = 0x3b0, kColumn = 0x28;
+    const RegVar gridRow{call, t1}; // t1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &columnPos = f[1]; // f1
@@ -1515,7 +1517,7 @@ TMB_ROUTINE(0x1f5798, "terrainRestoreGrid__Fi", calls, none)
             }
             call.leave(v0, terrainWave);
             call.leave(v1, twaveBase);
-            call.leave(t1, 0);
+            gridRow = 0;
         }
         if (!less(columnPos, f[0]))
             return;
@@ -1529,15 +1531,15 @@ row:
     call.leave(a3, 0);
     if (!less(f[3], waveSide))
     {
-        call.leave(t2, call.reg(t1) + 1);
+        call.leave(t2, gridRow + 1);
         call.move(t1, t2);
         goto next;
     }
-    call.leave(t3, call.reg(t1) << 1);
-    call.leave(t2, call.reg(t1) + 1);
+    call.leave(t3, gridRow << 1);
+    call.leave(t2, gridRow + 1);
 cell:
     {
-        const uint32_t wave = call.reg(t0), column = call.reg(a3), row = call.reg(t1);
+        const uint32_t wave = call.reg(t0), column = call.reg(a3), row = gridRow;
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, column, call.reg(t5)));
         const uint32_t grid = as<TerrainWave>(wave)->map;
         {
@@ -1580,7 +1582,7 @@ cell:
     }
     call.move(t1, t2);
 next:
-    asFloat2 = bozo::ps2f::fromInt(call.reg(t1));
+    asFloat2 = bozo::ps2f::fromInt(gridRow);
     f[0] = asFloat2;
     if (less(f[0], waveSide))
     {
@@ -2825,8 +2827,9 @@ TMB_ROUTINE(0x1f5ea0, "terrainUpdateLinearWave__Fi", calls, none)
         kSine = 0x1f5fd4
     };
     constexpr uint32_t kWave = 0x3b0, kWaves = 11;
+    const RegVar gridColumn{call, s4}; // s4
     uint32_t currentWave = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t cellColumn = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t cellColumn = gridColumn; // what s4 holds (a resume re-enters here)
     uint32_t waveOffset = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t savedColumnStride = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t savedHeightBase = call.reg(fp); // what fp holds (a resume re-enters here)
@@ -2895,8 +2898,8 @@ timed:
             const uint32_t columns = firstColumn + std::bit_cast<uint32_t>(as<TerrainWave>(wave)->columns);
             call.leave(v0, startTics);
             call.leave(v1, columns);
-            call.leave(s4, firstColumn);
-            cellColumn = call.reg(s4);
+            gridColumn = firstColumn;
+            cellColumn = gridColumn;
         }
         call.leave(v1, less(s4, v1));
         {
@@ -2999,7 +3002,7 @@ nextColumn:
         call.leave(v0, columns2);
         call.leave(v1, firstColumn2PlusColumns2);
         call.leave64(s4, nextColumnSaved);
-        cellColumn = call.reg(s4);
+        cellColumn = gridColumn;
     }
     call.leave(v1, less(s4, v1));
     call.leave(v0, sdata->terrainForceLineStartsEqual);
@@ -3041,6 +3044,9 @@ TMB_ROUTINE(0x1ef848, "terrainInitialize__Fv", calls, none)
         kClear = 0x1ef878, kNode = 0x1ef8f0, kRow = 0x1ef970, kColumn = 0x1ef980, kSlot = 0x1ef9a0
     };
     constexpr uint32_t kSixteen = 0x41800000, kRoundUp = 0x3f7fff58 /* 0.99999f */, kNodeSize = 0x60, kCells = 16;
+    const RegVar rowOffset{call, a3}; // a3
+    const RegVar nodeNumber{call, t3}; // t3
+    const RegVar terrainMapBase{call, t5}; // t5
     uint32_t nodeLimits = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -3094,7 +3100,7 @@ clear:
         minX2 = as<Limits>(limits)->nodes[0].minX;
         boundsMinX = minX2;
         maxX2 = as<Limits>(limits)->nodes[0].maxX;
-        call.leave(t3, 1);
+        nodeNumber = 1;
         f[1] = as<Limits>(limits)->nodes[0].maxY;
         boundsMinY = as<Limits>(limits)->nodes[0].minY;
         f[0] = bozo::fsub(ctx, maxX2, minX2);
@@ -3113,13 +3119,13 @@ clear:
             return finish();
         call.leave(v0, 0x4d0000);
         roundUp = kRoundUp;
-        call.leave(t5, sym::TerrainMap);
+        terrainMapBase = sym::TerrainMap;
         call.move(s0, v1);
         nodeLimits = call.reg(s0);
         call.move(t8, a0);
         call.leave(t9, kNodeSize);
         call.leave(t7, kCells);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t3), kNodeSize));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, nodeNumber, kNodeSize));
     }
 node:
     {
@@ -3170,11 +3176,11 @@ node:
             call.move(t1, t7);
         if (call.reg64(v0) == 0)
         {
-            call.leave(t4, call.reg(t3) + 1);
+            call.leave(t4, nodeNumber + 1);
             call.move(t3, t4);
             goto nextNode;
         }
-        call.leave(t4, call.reg(t3) + 1);
+        call.leave(t4, nodeNumber + 1);
         call.move(a1, t6);
     }
 row:
@@ -3182,11 +3188,11 @@ row:
     call.leave(t0, call.reg(a0) + 1);
     if (call.reg64(v0) == 0)
         goto nextRow;
-    call.leave(a3, call.reg(a0) << 6);
+    rowOffset = call.reg(a0) << 6;
 column:
     {
         const uint32_t columnOffset = call.reg(a1) << 2;
-        const uint32_t mapCellAt = call.reg(a3) + columnOffset + call.reg(t5);
+        const uint32_t mapCellAt = rowOffset + columnOffset + terrainMapBase;
         firstSlotNode = call.read<uint8_t>(mapCellAt);
         const uint32_t nextColumn = call.reg(a1) + 1;
         call.leave(v0, mapCellAt);
@@ -3201,11 +3207,11 @@ column:
     slot:
         call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 4);
         const bool inCell = call.reg64(v0) != 0;
-        call.leave(v0, call.reg(a3) + call.reg(a0));
+        call.leave(v0, rowOffset + call.reg(a0));
         if (inCell)
         {
             {
-                const uint32_t mapSlotAt = call.reg(v0) + call.reg(a2) + call.reg(t5);
+                const uint32_t mapSlotAt = call.reg(v0) + call.reg(a2) + terrainMapBase;
                 slotNode = call.read<uint8_t>(mapSlotAt);
                 call.leave(v0, mapSlotAt);
                 call.leave(v1, slotNode);
@@ -3217,14 +3223,14 @@ column:
                     return;
                 goto slot;
             }
-            call.leave(v0, call.reg(a3) + call.reg(a0));
+            call.leave(v0, rowOffset + call.reg(a0));
         }
     }
     else
-        call.leave(v0, call.reg(a3) + call.reg(a0));
+        call.leave(v0, rowOffset + call.reg(a0));
     call.leave(v1, less(a1, t1));
-    call.leave(v0, call.reg(v0) + call.reg(a2) + call.reg(t5));
-    call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(t3)));
+    call.leave(v0, call.reg(v0) + call.reg(a2) + terrainMapBase);
+    call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(nodeNumber));
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kColumn))
@@ -3244,7 +3250,7 @@ nextRow:
     call.move(t3, t4);
 nextNode:
     call.leave(v0, less(t8, t3));
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t3), call.reg(t9)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, nodeNumber, call.reg(t9)));
     if (call.reg64(v0) == 0)
     {
         if (call.checkpoint(32, kNode))
@@ -3279,9 +3285,11 @@ TMB_ROUTINE(0x1f5c98, "terrainUpdateSimpleSine__Fi", calls, none)
         kSine = 0x1f5ddc
     };
     constexpr uint32_t kWave = 0x3b0, kWaves = 11, kColumnSize = 0x28;
-    uint32_t row = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar cellRow{call, s3}; // s3
+    const RegVar gridColumn{call, s5}; // s5
+    uint32_t row = cellRow; // what s3 holds (a resume re-enters here)
     uint32_t currentWave = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t cellColumn = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t cellColumn = gridColumn; // what s5 holds (a resume re-enters here)
     uint32_t waveOffset = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t waveTable = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t terrainCell = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -3361,8 +3369,8 @@ timed:
             const uint32_t columns = firstColumn + std::bit_cast<uint32_t>(as<TerrainWave>(wave)->columns);
             call.leave(v0, startTics);
             call.leave(v1, columns);
-            call.leave(s5, firstColumn);
-            cellColumn = call.reg(s5);
+            gridColumn = firstColumn;
+            cellColumn = gridColumn;
         }
         call.leave(v1, less(s5, v1));
         {
@@ -3388,8 +3396,8 @@ column:
         const uint32_t firstRow = std::bit_cast<uint32_t>(as<TerrainWave>(currentWave)->firstRow);
         const uint32_t rows2 = firstRow + std::bit_cast<uint32_t>(as<TerrainWave>(currentWave)->rows);
         call.leave(v0, rows2);
-        call.leave(s3, firstRow);
-        row = call.reg(s3);
+        cellRow = firstRow;
+        row = cellRow;
     }
     call.leave(v0, less(s3, v0));
     call.leave(s6, cellColumn + 1);
@@ -3460,8 +3468,8 @@ sine:
             const uint32_t rowsEnd = std::bit_cast<uint32_t>(as<TerrainWave>(currentWave)->firstRow) + rows3;
             call.leave(v0, rowsEnd);
             call.leave(v1, rows3);
-            call.leave(s3, nextRow);
-            row = call.reg(s3);
+            cellRow = nextRow;
+            row = cellRow;
         }
         call.leave(v0, less(s3, v0));
         call.leave(s2, waveOffset + waveTable);
@@ -3490,7 +3498,7 @@ nextColumn:
         call.leave(v0, firstColumn2PlusColumns2);
         call.leave(v1, columns2);
         call.leave64(s5, nextColumnSaved);
-        cellColumn = call.reg(s5);
+        cellColumn = gridColumn;
     }
     call.leave(v0, less(s5, v0));
     columnStartOffset = phaseOffset;
@@ -3535,9 +3543,11 @@ TMB_ROUTINE(0x1f6060, "terrainUpdateLinearAdaptiveWave__Fi", calls, none)
         kNewSine = 0x1f6188, kOldSine = 0x1f6198
     };
     constexpr uint32_t kWave = 0x3b0, kWaves = 11;
+    const RegVar cellRow{call, s3}; // s3
+    const RegVar gridColumn{call, s4}; // s4
     uint32_t currentWave = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t row = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t cellColumn = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t row = cellRow; // what s3 holds (a resume re-enters here)
+    uint32_t cellColumn = gridColumn; // what s4 holds (a resume re-enters here)
     uint32_t waveIndex = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t terrainCellSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3620,8 +3630,8 @@ timed:
             phaseOffset = 0;
             const uint32_t columns = firstColumn + std::bit_cast<uint32_t>(as<TerrainWave>(wave)->columns);
             call.leave(v0, columns);
-            call.leave(s4, firstColumn);
-            cellColumn = call.reg(s4);
+            gridColumn = firstColumn;
+            cellColumn = gridColumn;
         }
         call.leave(v0, less(s4, v0));
         {
@@ -3640,8 +3650,8 @@ timed:
 column:
     // type: s2 TerrainWave
     firstRow = std::bit_cast<uint32_t>(as<TerrainWave>(currentWave)->firstRow);
-    call.leave(s3, firstRow);
-    row = call.reg(s3);
+    cellRow = firstRow;
+    row = cellRow;
     if (call.reg64(v0) != 0)
         phaseOffset = 0;
     call.leave(v0, firstRow + std::bit_cast<uint32_t>(as<TerrainWave>(currentWave)->rows));
@@ -3669,8 +3679,8 @@ cell:
                 call.leave(v0, cellOffset);
                 call.leave(s0, height);
                 call.leave(s1, terrainCell);
-                call.leave(s3, nextRow);
-                row = call.reg(s3);
+                cellRow = nextRow;
+                row = cellRow;
             }
         }
         if (call.callGuest(8, kSinf, kNewSine))
@@ -3729,7 +3739,7 @@ nextColumn:
         call.leave(v0, columns2);
         call.leave(v1, firstColumn2PlusColumns2);
         call.leave64(s4, nextColumnSaved);
-        cellColumn = call.reg(s4);
+        cellColumn = gridColumn;
     }
     call.leave(v1, less(s4, v1));
     call.leave(v0, sdata->terrainForceLineStartsEqual);
@@ -3769,7 +3779,8 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
         kGetInput = 0x1d8770, kRestoreGrid = 0x1f5798, kTable = 0x4f34f0,
         kLoop = 0x1f6568, kInput = 0x1f658c, kRestored = 0x1f659c
     };
-    uint32_t waveIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar waveNumber{call, s1}; // s1
+    uint32_t waveIndex = waveNumber; // what s1 holds (a resume re-enters here)
     uint32_t terrainWaveSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     // The table's targets (the types 0..5) with their updater and its return address.
     struct Update
@@ -3791,8 +3802,8 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
         call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s0, 0}});
         call.leave(s3, 0x4d0000);
         call.leave(s2, 0x4f0000);
-        call.leave(s1, 0);
-        waveIndex = call.reg(s1);
+        waveNumber = 0;
+        waveIndex = waveNumber;
         call.leave(v0, 0x3b0);
         from = kLoop;
     }
@@ -3894,8 +3905,8 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
             const uint32_t nextWave = waveIndex + 1;
             waveBelow10 = static_cast<int64_t>(wide(nextWave)) < 10;
             call.leave(v0, waveBelow10);
-            call.leave(s1, nextWave);
-            waveIndex = call.reg(s1);
+            waveNumber = nextWave;
+            waveIndex = waveNumber;
         }
         if (wide(waveBelow10) == 0)
             break;
@@ -3932,6 +3943,8 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
     {
         kRow = 0x1f0cb0, kHalf = 0x3f000000, kQuarter = 0x3e800000, kOne = 0x3f800000, kEight = 0x41000000
     };
+    const RegVar thirdHeight{call, a2}; // a2
+    const RegVar cutSlot{call, t0}; // t0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &pointYOffs = f[10]; // f10
@@ -3994,14 +4007,14 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
     for (;;)
     {
         const uint32_t row = call.reg(a3);
-        call.leave(a2, call.read<uint16_t>(row + 0x10));
+        thirdHeight = call.read<uint16_t>(row + 0x10);
         bozo::fcompare(ctx, bozo::ps2f::le(f[9], f[4]));
         {
             const uint32_t secondHeight = call.read<uint16_t>(row + 8);
             const uint32_t firstHeight = call.read<uint16_t>(row);
-            const uint32_t thirdMinusSecond = call.reg(a2) - secondHeight;
+            const uint32_t thirdMinusSecond = thirdHeight - secondHeight;
             const uint32_t fourthHeight = call.read<uint16_t>(row + 0x18);
-            const uint32_t thirdMinusFirst = call.reg(a2) - firstHeight;
+            const uint32_t thirdMinusFirst = thirdHeight - firstHeight;
             const uint32_t thirdMinusSecond8 = thirdMinusSecond << 3;
             call.leave(v0, thirdMinusFirst);
             call.leave(v1, thirdMinusSecond8);
@@ -4028,7 +4041,7 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
                 const uint32_t sum = bozo::fadd(ctx, product, f[5]);
                 const uint32_t product2 = bozo::fmul(ctx, f[3], sum);
                 const uint32_t sum2 = bozo::fadd(ctx, f[1], product2);
-                call.write<uint32_t>(call.reg(t0), sum2);
+                call.write<uint32_t>(cutSlot, sum2);
                 f[0] = product2;
                 f[1] = sum2;
             }
@@ -4038,14 +4051,14 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
             f[7] = bozo::fmul(ctx, f[7], f[4]);
             f[6] = bozo::fmul(ctx, f[6], f[8]);
             f[0] = bozo::fsub(ctx, f[11], f[3]);
-            f[2] = toFloat(call.reg(a2));
+            f[2] = toFloat(thirdHeight);
             {
                 const uint32_t difference2 = bozo::fsub(ctx, f[6], f[7]);
                 const uint32_t product3 = bozo::fmul(ctx, difference2, f[0]);
                 const uint32_t sum3 = bozo::fadd(ctx, product3, f[7]);
                 const uint32_t product4 = bozo::fmul(ctx, f[0], sum3);
                 const uint32_t difference3 = bozo::fsub(ctx, f[2], product4);
-                call.write<uint32_t>(call.reg(t0), difference3);
+                call.write<uint32_t>(cutSlot, difference3);
                 f[0] = product4;
                 f[1] = sum3;
                 f[2] = difference3;
@@ -4053,7 +4066,7 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
         }
         call.leave(a3, row + call.reg(t2));
         call.leave(t1, call.reg(t1) - 1);
-        call.leave(t0, call.reg(t0) + 4);
+        cutSlot = cutSlot + 4;
         if (static_cast<int64_t>(call.reg64(t1)) < 0)
             break;
         if (call.checkpoint(32, kRow))
@@ -4465,7 +4478,8 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         kToIn = 0x1f224c, kClipped = 0x1f2268, kCast = 0x1f2280, kHitLoop = 0x1f22a8,
         kFar = 0x4cbebc20 /* 1e+08f */ // 1e8f (gp - 0x4678)
     };
-    uint32_t nodeIndex = call.reg(s5); // what s5 holds (a resume re-enters here)
+    const RegVar nodeNumber{call, s5}; // s5
+    uint32_t nodeIndex = nodeNumber; // what s5 holds (a resume re-enters here)
     uint32_t terrainNodeLimitsSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hdResult = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -4498,8 +4512,8 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         }
         numParsedNodes2 = sdata->numParsedNodes;
         call.leave(v1, numParsedNodes2);
-        call.leave(s5, 1);
-        nodeIndex = call.reg(s5);
+        nodeNumber = 1;
+        nodeIndex = nodeNumber;
         if (static_cast<int64_t>(wide(numParsedNodes2)) <= 0)
             from = kHitLoop - 1; // the nearest hit
         else
@@ -4621,8 +4635,8 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
             pastLastNode = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(nextNode));
             call.leave(v0, pastLastNode);
             call.leave(v1, numParsedNodes);
-            call.leave(s5, nextNode);
-            nodeIndex = call.reg(s5);
+            nodeNumber = nextNode;
+            nodeIndex = nodeNumber;
         }
         if (wide(pastLastNode) != 0)
         {
@@ -4638,8 +4652,8 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
     {
         f[1] = kFar;
         call.leave(a3, 0);
-        call.leave(s5, 1);
-        nodeIndex = call.reg(s5);
+        nodeNumber = 1;
+        nodeIndex = nodeNumber;
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
             from = 0;
         else
@@ -4686,8 +4700,8 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
             pastLastNode2 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(nextNode2));
             call.leave(v0, pastLastNode2);
             call.leave(a1, 0x4d0000);
-            call.leave(s5, nextNode2);
-            nodeIndex = call.reg(s5);
+            nodeNumber = nextNode2;
+            nodeIndex = nodeNumber;
         }
         if (wide(pastLastNode2) != 0)
             break;
@@ -4742,7 +4756,8 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         kReach = 0x461c4000 /* 10000f */, // 10000.0f (gp - 0x4688)
         kTen = 0x41200000
     };
-    uint32_t nodeIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar nodeNumber{call, s1}; // s1
+    uint32_t nodeIndex = nodeNumber; // what s1 holds (a resume re-enters here)
     uint32_t upperPoint = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t hdResult = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -4776,8 +4791,8 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         numParsedNodes2 = sdata->numParsedNodes;
         call.leave(v0, numParsedNodes2);
         call.leave(s6, 0);
-        call.leave(s1, 1);
-        nodeIndex = call.reg(s1);
+        nodeNumber = 1;
+        nodeIndex = nodeNumber;
         if (static_cast<int64_t>(wide(numParsedNodes2)) <= 0)
             from = kNodeLoop - 1; // the drawing
         else
@@ -4927,8 +4942,8 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             const uint32_t nextNode = nodeIndex + 1;
             pastLastNode = static_cast<int64_t>(wide(numParsedNodes)) < static_cast<int64_t>(wide(nextNode));
             call.leave(v0, pastLastNode);
-            call.leave(s1, nextNode);
-            nodeIndex = call.reg(s1);
+            nodeNumber = nextNode;
+            nodeIndex = nodeNumber;
         }
         if (wide(pastLastNode) != 0)
         {
@@ -5061,7 +5076,8 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
         kStarted = 0x1f62b4, kRow = 0x1f6318, kCell = 0x1f6340, kRooted = 0x1f63ac, kSine = 0x1f646c,
         kWave = 0x3b0, kFields = 0x44100000 // 576.0f
     };
-    uint32_t column = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar cellColumn{call, s2}; // s2
+    uint32_t column = cellColumn; // what s2 holds (a resume re-enters here)
     uint32_t waveIndex = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t waveOffsetSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t terrainWave2Saved = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -5150,8 +5166,8 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
             call.leave(at, fieldsBits);
             call.leave(v0, elapsedTics);
             call.leave(v1, hasColumns);
-            call.leave(s2, firstColumn);
-            column = call.reg(s2);
+            cellColumn = firstColumn;
+            column = cellColumn;
         }
         if (wide(hasColumns) == 0)
         {
@@ -5403,7 +5419,7 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
                 call.leave(v0, columns2);
                 call.leave(v1, columnInRange);
                 call.leave64(s2, nextColumnSaved);
-                column = call.reg(s2);
+                column = cellColumn;
             }
             if (wide(columnInRange) != 0)
             {
@@ -5694,7 +5710,11 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
     {
         kMulVec = 0x1da1e8, kMathfRand = 0x1dc248, kTerrainShockWave = 0x1f5bb0, kTerrainUndulate = 0x1f5c38, kTimerGetCurTics = 0x1f6a28, kPlaced = 0x1f5904, kUndulated = 0x1f596c, kColored = 0x1f5980, kShocked = 0x1f5994, kTimed = 0x1f5a64, kColumn = 0x1f5ae8, kRow = 0x1f5ad0
     };
-    uint32_t waveRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar wavePtr{call, s0}; // s0
+    const RegVar copyColumn{call, t0}; // t0
+    const RegVar recordForCopy{call, t1}; // t1
+    const RegVar copyRow{call, t2}; // t2
+    uint32_t waveRecord = wavePtr; // what s0 holds (a resume re-enters here)
     uint32_t dataHigh = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t twaveBaseSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t waveIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -5751,8 +5771,8 @@ TMB_ROUTINE(0x1f5898, "terrainCreateWave__FP8_fvectoriffi", calls, none)
         call.leave(a0, map2Plus64);
         call.leave64(a1, out);
         call.leave(a2, result);
-        call.leave(s0, terrainWave5);
-        waveRecord = call.reg(s0);
+        wavePtr = terrainWave5;
+        waveRecord = wavePtr;
         call.leave64(s1, type2);
         call.leave(s4, 0x4d0000);
         dataHigh = call.reg(s4);
@@ -5894,8 +5914,8 @@ gridBounds:
             f[1] = asInt4;
         }
         call.leave(v0, sizeCells);
-        call.leave(s0, terrainWave3);
-        waveRecord = call.reg(s0);
+        wavePtr = terrainWave3;
+        waveRecord = wavePtr;
         call.leave(s3, twaveBase);
         twaveBaseSaved = call.reg(s3);
     }
@@ -5925,7 +5945,7 @@ timed:
     }
     if (wide(rowsFit) == 0)
         goto restore;
-    call.leave(t2, 0);
+    copyRow = 0;
     {
         const uint32_t asFloat3 = bozo::ps2f::fromInt(0u);
         bozo::fcompare(ctx, bozo::ps2f::lt(asFloat3, f[21]));
@@ -5942,29 +5962,29 @@ timed:
     call.leave(t6, 0x28);
 row:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
-    call.leave(t0, 0);
+    copyColumn = 0;
     if (bozo::fcond(ctx))
     {
-        call.leave(t4, call.reg(t2) << 1);
-        call.leave(t3, call.reg(t2) + 1);
+        call.leave(t4, copyRow << 1);
+        call.leave(t3, copyRow + 1);
         while (true)
         {
     column:
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(t6)));
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, copyColumn, call.reg(t6)));
             // type: t1 TerrainWave
             {
-                const uint32_t terraincontext2 = as<TerrainWave>(call.reg(t1))->map;
-                const uint32_t firstColumn = std::bit_cast<uint32_t>(as<TerrainWave>(call.reg(t1))->firstColumn);
+                const uint32_t terraincontext2 = as<TerrainWave>(recordForCopy)->map;
+                const uint32_t firstColumn = std::bit_cast<uint32_t>(as<TerrainWave>(recordForCopy)->firstColumn);
                 // type: terraincontext2 terraincontext
                 rowStride = as<terraincontext>(terraincontext2)->rowStride;
-                gridColumn = firstColumn + call.reg(t0);
+                gridColumn = firstColumn + copyColumn;
                 cells = as<terraincontext>(terraincontext2)->cells;
                 const uint32_t columnRowOffset = call.reg(v0) + call.reg(t4);
-                const uint32_t nextColumn = call.reg(t0) + 1;
-                const uint32_t firstRow = std::bit_cast<uint32_t>(as<TerrainWave>(call.reg(t1))->firstRow);
+                const uint32_t nextColumn = copyColumn + 1;
+                const uint32_t firstRow = std::bit_cast<uint32_t>(as<TerrainWave>(recordForCopy)->firstRow);
                 f[0] = bozo::ps2f::fromInt(nextColumn);
                 const uint32_t recordRowOffset = columnRowOffset + call.reg(t5);
-                gridRow = firstRow + call.reg(t2);
+                gridRow = firstRow + copyRow;
                 savedHeightAt = recordRowOffset + call.reg(t7);
                 call.leave(v0, gridRow);
                 call.leave(v1, gridColumn);
@@ -5972,7 +5992,7 @@ row:
                 call.leave(a1, rowStride);
                 call.leave(a2, terraincontext2);
                 call.leave(a3, cells);
-                call.leave(t0, nextColumn);
+                copyColumn = nextColumn;
             }
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, gridRow, rowStride));
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
@@ -5994,11 +6014,11 @@ row:
     }
     else
     {
-        call.leave(t3, call.reg(t2) + 1);
+        call.leave(t3, copyRow + 1);
         call.move(t2, t3);
     }
     {
-        const uint32_t f0Value5 = call.reg(t2);
+        const uint32_t f0Value5 = copyRow;
         const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value5);
         bozo::fcompare(ctx, bozo::ps2f::lt(asFloat4, f[1]));
         f[0] = asFloat4;
@@ -6087,11 +6107,12 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
     {
         kMulVec = 0x1da1e8, kInterpTerrainColor = 0x1f03a8, kBspVecTest = 0x201650, kMuldi3 = 0x217ae8, kTurned = 0x1f06b4, kCellOffset = 0x1f0768, kBspTested = 0x1f080c, kBspColored = 0x1f081c, kColored = 0x1f089c, kMap = 0x1f0610
     };
+    const RegVar mapNumber{call, s6}; // s6
     uint32_t column = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t gridPosAddr = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t dataHigh = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t fVector = call.reg(s7); // what s7 holds (a resume re-enters here)
-    uint32_t mapIndex = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t mapIndex = mapNumber; // what s6 holds (a resume re-enters here)
     uint32_t collisionContext = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t colorUnionType = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -6179,8 +6200,8 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
         const uint32_t mapListOffset2 = call.reg(v1) + columnOffset;
         as<TerrainGetMaterialFrame>(call.sp())->mapListOffset = mapListOffset2;
         call.leave(v0, 0x4d0000);
-        call.leave(s6, 0);
-        mapIndex = call.reg(s6);
+        mapNumber = 0;
+        mapIndex = mapNumber;
         call.leave(fp, 0x4d0000);
         dataHigh = call.reg(fp);
     }
@@ -6209,8 +6230,8 @@ map:
     bozo::fcompare(ctx, bozo::ps2f::le(minX, f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s6, mapIndex + 1);
-        mapIndex = call.reg(s6);
+        mapNumber = mapIndex + 1;
+        mapIndex = mapNumber;
         goto nextMap;
     }
     maxX = as<TerrainNodeLimits>(call.reg(v0))->maxX;
@@ -6218,8 +6239,8 @@ map:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], maxX));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s6, mapIndex + 1);
-        mapIndex = call.reg(s6);
+        mapNumber = mapIndex + 1;
+        mapIndex = mapNumber;
         goto nextMap;
     }
     f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->y);
@@ -6228,8 +6249,8 @@ map:
     bozo::fcompare(ctx, bozo::ps2f::le(minY2, f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(s6, mapIndex + 1);
-        mapIndex = call.reg(s6);
+        mapNumber = mapIndex + 1;
+        mapIndex = mapNumber;
         goto nextMap;
     }
     maxY4 = as<TerrainNodeLimits>(call.reg(v0))->maxY;
@@ -6281,8 +6302,8 @@ turned:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
     if (bozo::fcond(ctx))
     {
-        call.leave(s6, mapIndex + 1);
-        mapIndex = call.reg(s6);
+        mapNumber = mapIndex + 1;
+        mapIndex = mapNumber;
         goto nextMap;
     }
     {
@@ -6294,8 +6315,8 @@ turned:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], gridX));
     if (bozo::fcond(ctx))
     {
-        call.leave(s6, mapIndex + 1);
-        mapIndex = call.reg(s6);
+        mapNumber = mapIndex + 1;
+        mapIndex = mapNumber;
         goto nextMap;
     }
     {
@@ -6307,8 +6328,8 @@ turned:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     if (bozo::fcond(ctx))
     {
-        call.leave(s6, mapIndex + 1);
-        mapIndex = call.reg(s6);
+        mapNumber = mapIndex + 1;
+        mapIndex = mapNumber;
         goto nextMap;
     }
     asInt3 = bozo::ps2f::toInt(f[2]);
@@ -6435,8 +6456,8 @@ upperMaterial:
 lowerMaterial:
     call.leave64(s0, call.reg64(v1) & 0x1full);
 haveMaterial:
-    call.leave(s6, mapIndex + 1);
-    mapIndex = call.reg(s6);
+    mapNumber = mapIndex + 1;
+    mapIndex = mapNumber;
     if (call.reg64(s0) == 0)
         goto nextMap;
     if (call.reg64(s5) == 0)
@@ -6450,8 +6471,8 @@ colored:
     call.move(v0, s0);
     goto done;
 outsideMap:
-    call.leave(s6, mapIndex + 1);
-    mapIndex = call.reg(s6);
+    mapNumber = mapIndex + 1;
+    mapIndex = mapNumber;
 nextMap:
     call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < 4);
     {
@@ -6506,10 +6527,11 @@ TMB_ROUTINE(0x1f4928, "terrainClipLineToBox__FP8_fvectorT0T0T0", calls, none)
     {
         kMathfSubVector = 0x1daf28, kTerrainIsPointInBox = 0x1f4650, kAInBox = 0x1f4960, kBInBox = 0x1f4978, kDelta = 0x1f4990
     };
+    const RegVar boxMin{call, s3}; // s3
     uint32_t endBSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t maxSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t fVector = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t fVector = boxMin; // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &slopeZX = f[2]; // f2
@@ -6894,7 +6916,7 @@ loY:
     {
         savedS3 = as<TerrainClipLineToBoxFrame>(call.sp())->savedS3;
         call.leave64(s3, savedS3);
-        fVector = call.reg(s3);
+        fVector = boxMin;
         goto restore;
     }
     f[0] = bozo::fsub(ctx, f[0], f[5]);
@@ -6920,7 +6942,7 @@ loYCross:
     {
         savedS32 = as<TerrainClipLineToBoxFrame>(call.sp())->savedS3;
         call.leave64(s3, savedS32);
-        fVector = call.reg(s3);
+        fVector = boxMin;
         goto restore;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[6]));
@@ -6960,7 +6982,7 @@ restoreRa:
 restoreS3:
     savedS33 = as<TerrainClipLineToBoxFrame>(call.sp())->savedS3;
     call.leave64(s3, savedS33);
-    fVector = call.reg(s3);
+    fVector = boxMin;
 restore:
     call.leave64(s2, as<TerrainClipLineToBoxFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TerrainClipLineToBoxFrame>(call.sp())->savedS1);
@@ -7018,10 +7040,15 @@ TMB_ROUTINE(0x1efe10, "terrainGetQuickHAT2__FP8_fvector", calls, none)
     {
         kMulVec = 0x1da1e8, kBspVecTest = 0x201650, kMuldi3 = 0x217ae8, kTurned = 0x1efef8, kCellOffset = 0x1effac, kBspTested = 0x1f0064, kBspHit = 0x1efe50, kNode = 0x1efe70
     };
-    uint32_t gridPosAddr = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t dataHigh = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t fVector = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t context = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar nodeContext{call, s1}; // s1
+    const RegVar position{call, s3}; // s3
+    const RegVar gridPosPtr{call, s4}; // s4
+    const RegVar gameHighBase{call, s5}; // s5
+    const RegVar gridCell{call, t0}; // t0
+    uint32_t gridPosAddr = gridPosPtr; // what s4 holds (a resume re-enters here)
+    uint32_t dataHigh = gameHighBase; // what s5 holds (a resume re-enters here)
+    uint32_t fVector = position; // what s3 holds (a resume re-enters here)
+    uint32_t context = nodeContext; // what s1 holds (a resume re-enters here)
     uint32_t bspResult = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -7048,7 +7075,7 @@ TMB_ROUTINE(0x1efe10, "terrainGetQuickHAT2__FP8_fvector", calls, none)
     noTerrain = sdata->noTerrain;
     call.leave(v0, noTerrain);
     call.move(s3, a0);
-    fVector = call.reg(s3);
+    fVector = position;
     as<TerrainGetQuickHAT2Frame>(call.sp())->savedF21 = f[21];
     as<TerrainGetQuickHAT2Frame>(call.sp())->savedF20 = f[20];
     sdata->there = 0;
@@ -7066,8 +7093,8 @@ nodes:
     call.leave(s2, 1);
     if (static_cast<int64_t>(wide(numParsedNodes)) <= 0)
         goto none;
-    call.leave(s5, 0x4d0000);
-    dataHigh = call.reg(s5);
+    gameHighBase = 0x4d0000;
+    dataHigh = gameHighBase;
     call.leave(v0, 0x60);
 node:
     call.leave(v1, dataHigh - 0x1d70);
@@ -7121,16 +7148,16 @@ node:
         call.leave(a0, terraincontext2Plus64);
         call.leave64(a1, out);
         call.leave(a2, result);
-        call.leave(s4, result);
-        gridPosAddr = call.reg(s4);
+        gridPosPtr = result;
+        gridPosAddr = gridPosPtr;
     }
     if (call.callGuest(8, kMulVec, kTurned)) return;
 turned:
     f[21] = 0;
     collisionContext = sdata->collisionContext;
-    call.leave(s1, collisionContext);
+    nodeContext = collisionContext;
     {
-        context = call.reg(s1);
+        context = nodeContext;
         const uint32_t f1Value = call.read<uint32_t>(bspResult - 0x5c70);
         const uint32_t f0Value = std::bit_cast<uint32_t>(as<terraincontext>(context)->invTransX);
         const uint32_t gridPos = element<&GameData::gridPos>(gridPosAddr + 0x4);
@@ -7203,7 +7230,7 @@ cellOffset:
         sdata->there = terrainCell;
         call.leave64(v0, cellMaterial);
         call.leave(v1, flags);
-        call.leave(t0, terrainCell);
+        gridCell = terrainCell;
     }
     if (cellMaterial == 0)
         goto none;
@@ -7218,7 +7245,7 @@ cellOffset:
             f[1] = asFloat2;
             f[2] = gridPos2;
         }
-        const uint32_t cellKind = call.read<uint16_t>((call.reg(t0) + 6));
+        const uint32_t cellKind = call.read<uint16_t>((gridCell + 6));
         {
             const uint32_t difference2 = bozo::fsub(ctx, f[20], asFloat);
             isBspCell = wide(cellKind) & 0x100ull;
@@ -7255,7 +7282,7 @@ cellOffset:
                     f[1] = rayEndY;
                     f[2] = difference4;
                 }
-                const uint32_t flags2 = as<TerrainCell>(call.reg(t0))->flags;
+                const uint32_t flags2 = as<TerrainCell>(gridCell)->flags;
                 const uint32_t bspList = as<terraincontext>(context)->bspList;
                 const uint32_t hierBspSlot = flags2 << 2;
                 const uint32_t hierBspSlot2 = hierBspSlot + bspList;
@@ -7303,14 +7330,14 @@ cellOffset:
             }
             // type: t0 TerrainCell
             {
-                const uint32_t rightHeight = call.read<uint16_t>((call.reg(t0) + 8));
-                const uint32_t height = as<TerrainCell>(call.reg(t0))->height;
+                const uint32_t rightHeight = call.read<uint16_t>((gridCell + 8));
+                const uint32_t height = as<TerrainCell>(gridCell)->height;
                 const uint32_t riseX = rightHeight - height;
                 f[5] = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
                 const uint32_t nextRowOffset = call.reg(v0) << 3;
                 asFloat9 = bozo::ps2f::fromInt(riseX);
                 f[0] = asFloat9;
-                const uint32_t nextRowCell = nextRowOffset + call.reg(t0);
+                const uint32_t nextRowCell = nextRowOffset + gridCell;
                 f[4] = element<&GameData::gridPos>(gridPosAddr + 0x8);
                 const uint32_t diagonalHeight = call.read<uint16_t>((nextRowCell + 8));
                 f[3] = bozo::fmul(ctx, asFloat9, pointXOffs);
@@ -7332,10 +7359,10 @@ cellOffset:
         }
         // type: t0 TerrainCell
         {
-            const uint32_t height2 = as<TerrainCell>(call.reg(t0))->height;
+            const uint32_t height2 = as<TerrainCell>(gridCell)->height;
             const uint32_t nextRowOffset2 = call.reg(v0) << 3;
             f[6] = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
-            const uint32_t terrainCell2 = nextRowOffset2 + call.reg(t0);
+            const uint32_t terrainCell2 = nextRowOffset2 + gridCell;
             // type: terrainCell2 TerrainCell
             const uint32_t height3 = as<TerrainCell>(terrainCell2)->height;
             asFloat10 = bozo::ps2f::fromInt(height2);
@@ -7383,11 +7410,11 @@ cellOffset:
     {
         difference8 = bozo::fsub(ctx, f[3], pointXOffs);
         // type: t0 TerrainCell
-        const uint32_t rightHeight2 = call.read<uint16_t>((call.reg(t0) + 8));
+        const uint32_t rightHeight2 = call.read<uint16_t>((gridCell + 8));
         difference9 = bozo::fsub(ctx, f[3], pointYOffs);
         const uint32_t nextRowOffset3 = call.reg(v0) << 3;
         f[6] = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
-        const uint32_t terrainCell3 = nextRowOffset3 + call.reg(t0);
+        const uint32_t terrainCell3 = nextRowOffset3 + gridCell;
         f[5] = element<&GameData::gridPos>(gridPosAddr + 0x8);
         // type: terrainCell3 TerrainCell
         const uint32_t diagonalHeight3 = call.read<uint16_t>((terrainCell3 + 8));
@@ -7433,12 +7460,12 @@ nearTriangle:
     }
     // type: t0 TerrainCell
     {
-        const uint32_t height5 = as<TerrainCell>(call.reg(t0))->height;
-        const uint32_t rightHeight3 = call.read<uint16_t>((call.reg(t0) + 8));
+        const uint32_t height5 = as<TerrainCell>(gridCell)->height;
+        const uint32_t rightHeight3 = call.read<uint16_t>((gridCell + 8));
         const uint32_t nextRowOffset4 = call.reg(v0) << 3;
         f[5] = std::bit_cast<uint32_t>(as<terraincontext>(context)->scaleZ);
         const uint32_t riseX4 = rightHeight3 - height5;
-        const uint32_t terrainCell4 = nextRowOffset4 + call.reg(t0);
+        const uint32_t terrainCell4 = nextRowOffset4 + gridCell;
         asFloat11 = bozo::ps2f::fromInt(riseX4);
         f[0] = asFloat11;
         // type: terrainCell4 TerrainCell
@@ -7502,14 +7529,14 @@ done:
         f[20] = as<TerrainGetQuickHAT2Frame>(call.sp())->savedF20;
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
-        context = call.reg(s1);
+        context = nodeContext;
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
-        fVector = call.reg(s3);
+        fVector = position;
         call.leave64(s4, savedS4);
-        gridPosAddr = call.reg(s4);
+        gridPosAddr = gridPosPtr;
         call.leave64(s5, savedS5);
-        dataHigh = call.reg(s5);
+        dataHigh = gameHighBase;
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0xa0);
@@ -8133,8 +8160,9 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     {
         kMulVec = 0x1da1e8, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kTerrainLineToBoxIntersect = 0x1f4340, kTerrainIsectLinePoly = 0x1f46e8, kTerrainDrawLine = 0x1f4d60, kTerrainDrawNormal = 0x1f50f0, kTerrainDrawCollisionLines = 0x1f5170, kTerrainDrawGridSpaceLine = 0x1f53e0, kTerrainDrawGridSpaceBox = 0x1f55a0, kBspVecTest = 0x201650, kFromTurned = 0x1f2480, kToTurned = 0x1f24c0, kBspTested = 0x1f2538, kBspPoint = 0x1f2558, kBspNormal = 0x1f256c, kResPoint = 0x1f2590, kResNormal = 0x1f259c, kNormalScaled = 0x1f25b8, kNormalEnd = 0x1f25c8, kNormalDrawn = 0x1f25e4, kRay = 0x1f27e0, kBoxTested = 0x1f27fc, kBoxDrawn = 0x1f2820, kTriA1 = 0x1f286c, kTriA2 = 0x1f2884, kTriA3 = 0x1f2898, kTriA4 = 0x1f28b0, kTriA5 = 0x1f28c4, kVerticalA1 = 0x1f2914, kVerticalA2 = 0x1f2954, kFirstA = 0x1f29b4, kSecondA = 0x1f2a34, kTriB1 = 0x1f2ac4, kTriB2 = 0x1f2adc, kTriB3 = 0x1f2af0, kTriB4 = 0x1f2b08, kTriB5 = 0x1f2b1c, kVerticalB1 = 0x1f2b7c, kVerticalB2 = 0x1f2bbc, kFirstB = 0x1f2c3c, kSecondB = 0x1f2cbc, kBothFirst = 0x1f2d48, kBothSecond = 0x1f2d58, kOnlySecond = 0x1f2db8, kOnlyFirst = 0x1f2df8, kFirstTurned = 0x1f2e4c, kFirstPoint = 0x1f2e8c, kFirstNormalized = 0x1f2ebc, kFirstNormal = 0x1f2ec8, kSecondTurned = 0x1f2ef8, kSecondPoint = 0x1f2f38, kSecondNormalized = 0x1f2f68, kSecondNormal = 0x1f2f74, kHitNormalDrawn = 0x1f2fa8, kCollisionDrawn = 0x1f2fc8, kMissBoxDrawn = 0x1f2fec, kOutlineDrawn = 0x1f3050
     };
+    const RegVar cellRecord{call, s5}; // s5
     uint32_t terrainContext = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t cell = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t cell = cellRecord; // what s5 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t hdResult = call.reg(s7); // what s7 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -8303,8 +8331,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         call.leave64(v0, cellMaterial);
         call.leave(v1, cellOffset);
         call.leave(t2, cells);
-        call.leave(s5, terrainCell);
-        cell = call.reg(s5);
+        cellRecord = terrainCell;
+        cell = cellRecord;
     }
     if (cellMaterial == 0)
     {
@@ -8532,8 +8560,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         call.leave(v0, corner10Offset);
         call.leave(v1, height2);
         call.leave(a0, height);
-        call.leave(s5, terrainCell3);
-        cell = call.reg(s5);
+        cellRecord = terrainCell3;
+        cell = cellRecord;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], corner00Z));
     as<TerrainTestCellFrame>(call.sp())->corner10Z = f[1];
@@ -8574,8 +8602,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         f[0] = bozo::ps2f::fromInt(height3);
         call.leave(v0, corner11Offset);
         call.leave(v1, height3);
-        call.leave(s5, terrainCell4);
-        cell = call.reg(s5);
+        cellRecord = terrainCell4;
+        cell = cellRecord;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], boxMinZ));
     as<TerrainTestCellFrame>(call.sp())->corner11Z = f[0];
@@ -8602,8 +8630,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         f[0] = bozo::ps2f::fromInt(height4);
         call.leave(v0, height4);
         call.leave(v1, corner01Offset);
-        call.leave(s5, terrainCell5);
-        cell = call.reg(s5);
+        cellRecord = terrainCell5;
+        cell = cellRecord;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     as<TerrainTestCellFrame>(call.sp())->corner01Z = f[0];
@@ -8638,8 +8666,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         const uint32_t cellOffset2 = cellIndex2 << 3;
         const uint32_t cellAt = call.reg(t2) + cellOffset2;
         call.leave(v0, cellOffset2);
-        call.leave(s5, cellAt);
-        cell = call.reg(s5);
+        cellRecord = cellAt;
+        cell = cellRecord;
     }
     if (call.callGuest(8, kMathfSubVector, kRay)) return;
 ray:
@@ -9420,7 +9448,8 @@ TMB_ROUTINE(0x1f30a0, "terrainRayTest__FP8_fvectorT0P9_hdResultP15_terraincontex
     {
         kMulVec = 0x1da1e8, kMathfSubVector = 0x1daf28, kTerrainTestCell = 0x1f2370, kTerrainDrawLine = 0x1f4d60, kTerrainDrawGSLine = 0x1f4e50, kTimerGetCurTics = 0x1f6a28, kSqrtf = 0x2142d0, kStarted = 0x1f30f0, kFromTurned = 0x1f3110, kToTurned = 0x1f315c, kDelta = 0x1f31a4, kCrossA = 0x1f338c, kCellA = 0x1f33b0, kCrossB = 0x1f34e4, kCellB = 0x1f3508, kCrossC = 0x1f3648, kCellC = 0x1f366c, kCrossD = 0x1f379c, kCellD = 0x1f37c0, kCrossE = 0x1f391c, kCellE = 0x1f3940, kCrossF = 0x1f3a74, kCellF = 0x1f3a98, kCrossG = 0x1f3bd8, kCellG = 0x1f3bfc, kCrossH = 0x1f3d2c, kCellH = 0x1f3d50, kEndDrawn = 0x1f3dec, kHitLineDrawn = 0x1f3e10, kMissLineDrawn = 0x1f3e28, kHitDelta = 0x1f3e40, kHitLength = 0x1f3e7c, kFinished = 0x1f3e88, kStepXPosYPos = 0x1f32a8, kStepXPosYNeg = 0x1f3400, kStepXNegYPos = 0x1f3570, kStepXNegYNeg = 0x1f36c0, kStepYPosXPos = 0x1f3838, kStepYPosXNeg = 0x1f3990, kStepYNegXPos = 0x1f3b00, kStepYNegXNeg = 0x1f3c50
     };
-    uint32_t column = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar cellColumn{call, s2}; // s2
+    uint32_t column = cellColumn; // what s2 holds (a resume re-enters here)
     uint32_t terrainContext = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t cell = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -9621,8 +9650,8 @@ delta:
         call.leave(a0, prevPointAt);
         call.leave(s0, pointPtr2);
         fVector = call.reg(s0);
-        call.leave(s2, startColumn);
-        column = call.reg(s2);
+        cellColumn = startColumn;
+        column = cellColumn;
         call.leave(s4, endColumn);
         call.leave(s5, endRow);
         call.leave(s6, prevPointAt);
@@ -9777,8 +9806,8 @@ storeZA:
             const uint32_t stepX = as<TerrainRayTestFrame>(call.sp())->stepX;
             const uint64_t cellHit = call.reg64(v0);
             const uint32_t nextColumn = column + stepX;
-            call.leave(s2, nextColumn);
-            column = call.reg(s2);
+            cellColumn = nextColumn;
+            column = cellColumn;
             call.leave64(s3, cellHit);
             hit = call.reg(s3);
         }
@@ -9918,8 +9947,8 @@ storeZB:
             const uint32_t stepX2 = as<TerrainRayTestFrame>(call.sp())->stepX;
             const uint64_t cellHit2 = call.reg64(v0);
             const uint32_t nextColumn2 = column + stepX2;
-            call.leave(s2, nextColumn2);
-            column = call.reg(s2);
+            cellColumn = nextColumn2;
+            column = cellColumn;
             call.leave64(s3, cellHit2);
             hit = call.reg(s3);
         }
@@ -10051,8 +10080,8 @@ storeZC:
             const uint32_t stepX3 = as<TerrainRayTestFrame>(call.sp())->stepX;
             const uint64_t cellHit3 = call.reg64(v0);
             const uint32_t nextColumn3 = column + stepX3;
-            call.leave(s2, nextColumn3);
-            column = call.reg(s2);
+            cellColumn = nextColumn3;
+            column = cellColumn;
             call.leave64(s3, cellHit3);
             hit = call.reg(s3);
         }
@@ -10188,8 +10217,8 @@ storeZD:
             const uint32_t stepX4 = as<TerrainRayTestFrame>(call.sp())->stepX;
             const uint64_t cellHit4 = call.reg64(v0);
             const uint32_t nextColumn4 = column + stepX4;
-            call.leave(s2, nextColumn4);
-            column = call.reg(s2);
+            cellColumn = nextColumn4;
+            column = cellColumn;
             call.leave64(s3, cellHit4);
             hit = call.reg(s3);
         }
@@ -10299,7 +10328,7 @@ storeZE:
         difference30 = bozo::fsub(ctx, asFloat10, gridFromX31);
         call.move(t1, s1);
         call.move(s2, s3);
-        column = call.reg(s2);
+        column = cellColumn;
         {
             const uint32_t product15 = bozo::fmul(ctx, slopeYX, difference30);
             const uint32_t sum24 = bozo::fadd(ctx, gridFromY14, product15);
@@ -10451,8 +10480,8 @@ storeZF:
             call.leave64(a2, res3);
             call.leave64(a3, contextArg3);
             call.leave64(t1, cellRowArg);
-            call.leave(s2, nextColumn5);
-            column = call.reg(s2);
+            cellColumn = nextColumn5;
+            column = cellColumn;
         }
         if (call.callGuest(8, kTerrainTestCell, kCrossF)) return;
     crossF:
@@ -10572,7 +10601,7 @@ storeZG:
         difference32 = bozo::fsub(ctx, asFloat14, gridFromX33);
         call.move(t1, s1);
         call.move(s2, s3);
-        column = call.reg(s2);
+        column = cellColumn;
         {
             const uint32_t product23 = bozo::fmul(ctx, slopeYX, difference32);
             const uint32_t sum32 = bozo::fadd(ctx, gridFromY16, product23);
@@ -10719,8 +10748,8 @@ storeZH:
             call.leave64(a2, res4);
             call.leave64(a3, contextArg4);
             call.leave64(t1, cellRowArg2);
-            call.leave(s2, nextColumn6);
-            column = call.reg(s2);
+            cellColumn = nextColumn6;
+            column = cellColumn;
         }
         if (call.callGuest(8, kTerrainTestCell, kCrossH)) return;
     crossH:
@@ -11017,7 +11046,8 @@ TMB_ROUTINE(0x1f10c0, "terrainGetLOS__FP8_fvectorT0P9_hdResult", calls, none)
     {
         kMulVec = 0x1da1e8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kTerrainLineSegIntersect2 = 0x1f40d8, kTerrainLineToBoxIntersect = 0x1f4340, kTerrainIsectLinePoly = 0x1f46e8, kTerrainDrawLine = 0x1f4d60, kTerrainDrawNormal = 0x1f50f0, kTerrainDrawCollisionLines = 0x1f5170, kTerrainDrawGridSpaceLine = 0x1f53e0, kTerrainDrawGridSpaceBox = 0x1f55a0, kTimerGetCurTics = 0x1f6a28, kBspVecTest = 0x201650, kPrintf = 0x21d1c8, kStarted = 0x1f1118, kFromTurned = 0x1f11a8, kToTurned = 0x1f11ec, kDelta = 0x1f1230, kBspTested = 0x1f1504, kBspPoint = 0x1f1524, kBspNormal = 0x1f153c, kResPoint = 0x1f1564, kResNormal = 0x1f1570, kBspFacing = 0x1f157c, kBspBoxDrawn = 0x1f15b0, kNormalScaled = 0x1f15c4, kNormalEnd = 0x1f15d4, kNormalDrawn = 0x1f15f0, kBspMissDrawn = 0x1f162c, kBoxTested = 0x1f1650, kBoxDrawn = 0x1f1674, kTriA1 = 0x1f16a8, kTriA2 = 0x1f16c4, kTriA3 = 0x1f16e0, kTriA4 = 0x1f16f8, kTriA5 = 0x1f1710, kFirstA = 0x1f1750, kSecondA = 0x1f17e8, kTriB1 = 0x1f1878, kTriB2 = 0x1f1894, kTriB3 = 0x1f18b0, kTriB4 = 0x1f18cc, kTriB5 = 0x1f18e8, kFirstB = 0x1f1928, kSecondB = 0x1f19c0, kBothFirst = 0x1f1a74, kBothSecond = 0x1f1a84, kOnlySecond = 0x1f1ae8, kOnlyFirst = 0x1f1b30, kFirstTurned = 0x1f1b88, kFirstPoint = 0x1f1bc8, kFirstNormalized = 0x1f1c00, kFirstNormal = 0x1f1c0c, kSecondTurned = 0x1f1c38, kSecondPoint = 0x1f1c78, kSecondNormalized = 0x1f1cb0, kSecondNormal = 0x1f1cbc, kHitNormalDrawn = 0x1f1ce8, kCollisionDrawn = 0x1f1d08, kMissBoxDrawn = 0x1f1d2c, kCase1EdgeX = 0x1f1dcc, kCase1EdgeY = 0x1f1e00, kCase2EdgeX = 0x1f1e70, kCase2EdgeY = 0x1f1ea0, kLost2 = 0x1f1ec8, kCase3EdgeX = 0x1f1f20, kCase3EdgeY = 0x1f1f54, kLost3 = 0x1f1f78, kCase4EdgeX = 0x1f1fc8, kCase4EdgeY = 0x1f1ff8, kLost = 0x1f201c, kStepped = 0x1f2030, kHitRayDrawn = 0x1f2060, kRayDrawn = 0x1f2078, kEndDrawn = 0x1f20d8, kFinished = 0x1f20f4, kCell = 0x1f12a0, kNode = 0x1f1160
     };
-    uint32_t currentCell = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar walkCell{call, s4}; // s4
+    uint32_t currentCell = walkCell; // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &tri2DistSq = f[20]; // f20
@@ -11379,8 +11409,8 @@ cell:
         call.leave(v1, height2);
         call.leave(a0, height);
         call.leave(t0, rightColumn);
-        call.leave(s4, terrainCell5);
-        currentCell = call.reg(s4);
+        walkCell = terrainCell5;
+        currentCell = walkCell;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], corner00Z));
     as<TerrainGetLOSFrame>(call.sp())->corner10Z = f[1];
@@ -11432,8 +11462,8 @@ cell:
         f[0] = bozo::ps2f::fromInt(height3);
         call.leave(v0, corner11Offset);
         call.leave(v1, height3);
-        call.leave(s4, terrainCell2);
-        currentCell = call.reg(s4);
+        walkCell = terrainCell2;
+        currentCell = walkCell;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     as<TerrainGetLOSFrame>(call.sp())->corner11Z = f[0];
@@ -11469,8 +11499,8 @@ cell:
         f[0] = bozo::ps2f::fromInt(height4);
         call.leave(v0, corner01Offset);
         call.leave(v1, height4);
-        call.leave(s4, terrainCell3);
-        currentCell = call.reg(s4);
+        walkCell = terrainCell3;
+        currentCell = walkCell;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     as<TerrainGetLOSFrame>(call.sp())->corner01Z = f[0];
@@ -11507,8 +11537,8 @@ cell:
         isBspCell = wide(cellKind) & 0x100ull;
         call.leave(v1, cellOffset);
         call.leave(a0, cellColumn2);
-        call.leave(s4, terrainCell4);
-        currentCell = call.reg(s4);
+        walkCell = terrainCell4;
+        currentCell = walkCell;
     }
     {
         const bool c = isBspCell == 0;

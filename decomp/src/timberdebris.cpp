@@ -4,6 +4,7 @@
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::TheGame;
 using tmb::decomp::argIn64;
@@ -160,7 +161,8 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
         kDebrisUpdate = 0x189948, kNext = 0x189618, kUpdated = 0x189630
     };
     constexpr uint32_t kDebrisSize = 0x110;
-    uint32_t debrisRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar recordCursor{call, s0}; // s0
+    uint32_t debrisRecord = recordCursor; // what s0 holds (a resume re-enters here)
     uint32_t from = call.from;
     if (from == 0)
     {
@@ -170,7 +172,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
             const uint32_t timberDebris0Active = fieldAt<&TheGame::timberDebris0Active>(static_cast<uint32_t>(timberDebrisPool));
             call.leave(v0, timberDebris0Active);
             call.leave64(s0, timberDebrisPool);
-            debrisRecord = call.reg(s0);
+            debrisRecord = recordCursor;
             call.leave(s1, 10);
         }
     }
@@ -183,8 +185,8 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
             call.move(a0, s0);
             call.leave(s1, call.reg(s1) - 1);
             const bool active = call.reg64(v0) != 0;
-            call.leave(s0, debrisRecord + kDebrisSize);
-            debrisRecord = call.reg(s0);
+            recordCursor = debrisRecord + kDebrisSize;
+            debrisRecord = recordCursor;
             if (active && call.callGuest(8, kDebrisUpdate, kUpdated))
                 return;
         }
@@ -502,7 +504,8 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     {
         kInit = 0x1897b8, kDeactivate = 0x189c08, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kAfterDeactivate = 0x1896c4, kAfterInit = 0x1896d8, kAfterMathfNormalize = 0x1896ec, kAfterMathfScaleVector = 0x189748, kAfterResolveCollision = 0x189768, kNextPiece = 0x1896a0
     };
-    uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar debrisPiece{call, s0}; // s0
+    uint32_t timberDebris = debrisPiece; // what s0 holds (a resume re-enters here)
     uint32_t takeHitDat = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -546,14 +549,14 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
         call.leave(v0, firstState);
         call.leave(v1, 0xa);
         call.leave64(s0, timberDebrisPool);
-        timberDebris = call.reg(s0);
+        timberDebris = debrisPiece;
     }
     if (wide(firstState) == 0)
         goto checkFree;
     call.leave(v1, call.reg(v1) - 0x1);
 nextPiece:
-    call.leave(s0, timberDebris + 0x110);
-    timberDebris = call.reg(s0);
+    debrisPiece = timberDebris + 0x110;
+    timberDebris = debrisPiece;
     if (call.reg64(v1) == 0)
         goto reuseFirst;
     state = as<TimberDebris>(timberDebris)->state;
@@ -570,7 +573,7 @@ checkFree:
         goto take;
 reuseFirst:
     call.move(s0, a0);
-    timberDebris = call.reg(s0);
+    timberDebris = debrisPiece;
     if (call.callGuest(8, kDeactivate, kAfterDeactivate)) return;
 afterDeactivate:
     call.leave(v0, 1);

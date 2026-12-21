@@ -3,6 +3,7 @@
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/hiergroup.h"
 #include "records/hierhead.h"
@@ -144,8 +145,9 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     {
         kSetFVector = 0x1dc008, kTire = 0x108388, kSet = 0x1083a0, kClear = 0x1083b8, kTireSize = 0xf0
     };
+    const RegVar tireRecord{call, s0}; // s0
     uint32_t wordsEndSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t record = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t record = tireRecord; // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     uint32_t &zero = f[20]; // f20
@@ -163,8 +165,8 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
                 as<Vehicle>(vehicle - 0x1a90)->tires[0].node = 0;
                 const uint64_t vehicleSaved = vehicleArg;
                 self = static_cast<uint32_t>(vehicleSaved);
-                call.leave(s0, vehicle);
-                record = call.reg(s0);
+                tireRecord = vehicle;
+                record = tireRecord;
                 call.leave(s1, 3);
                 call.leave64(s2, vehicleSaved);
                 call.leave(s3, wordsEnd);
@@ -186,8 +188,8 @@ tire:
     f[12] = zero;
     f[13] = zero;
     f[14] = zero;
-    call.leave(s0, record + kTireSize);
-    record = call.reg(s0);
+    tireRecord = record + kTireSize;
+    record = tireRecord;
     if (call.callGuest(8, kSetFVector, kSet))
         return;
 set:
@@ -242,6 +244,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     {
         kDbGetCSForModel = 0x11ffb8, kShadowRockLoader2nd = 0x15e388, kShadowMinion2nd = 0x15e490, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kAfterShadowRockLoader2nd = 0x108888, kAfterShadowMinion2nd = 0x1088b0, kAfterDbGetCSForModel = 0x1088c0, kAfterHierSetCsDrawMe = 0x1088e8, kAfterMathfUnitMatrix = 0x1088f4
     };
+    const RegVar car{call, s0}; // s0
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -286,7 +289,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         call.tailGuest(0x21d1c8);
         return;
     }
-    vehicleKind2 = as<Vehicle>(call.reg(s0))->vehicleKind;
+    vehicleKind2 = as<Vehicle>(car)->vehicleKind;
     call.leave(a0, vehicleKind2);
     {
         const bool c = wide(vehicleKind2) != 0x1c0ull;
@@ -333,7 +336,7 @@ plainShadow:
 afterDbGetCSForModel:
     {
         firstChild = as<hiergroup>(call.reg(s1))->firstChild;
-        as<Vehicle>(call.reg(s0))->shadowCs = call.reg(v0);
+        as<Vehicle>(car)->shadowCs = call.reg(v0);
         const uint32_t word2 = as<hierhead>(firstChild)->word;
         childOpcode = wide(word2) & 0x3full;
         call.leave64(v0, childOpcode);
@@ -341,16 +344,16 @@ afterDbGetCSForModel:
     }
     if (childOpcode != 0)
     {
-        as<Vehicle>(call.reg(s0))->shadowNode = 0;
+        as<Vehicle>(car)->shadowNode = 0;
     }
     else
     {
-        as<Vehicle>(call.reg(s0))->shadowNode = firstChild;
+        as<Vehicle>(car)->shadowNode = firstChild;
     }
-    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn(a0, as<Vehicle>(call.reg(s0))->shadowCs), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn(a0, as<Vehicle>(car)->shadowCs), argIn(a1, 0)})) return;
 afterHierSetCsDrawMe:
     {
-        const uint32_t shadowCs = as<Vehicle>(call.reg(s0))->shadowCs;
+        const uint32_t shadowCs = as<Vehicle>(car)->shadowCs;
         const uint32_t shadowCsPlus32 = shadowCs + 0x20;
         if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix, {argIn(a0, shadowCsPlus32)})) return;
     }
@@ -384,6 +387,8 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     {
         kMatrix1db0f0 = 0x1db0f0, kAfterMatrixReset = 0x108ab8
     };
+    const RegVar childRecord{call, a3}; // a3
+    const RegVar car{call, s1}; // s1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
@@ -414,7 +419,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         call.leave(a0, turboSwitch);
         call.leave64(a1, childOpcode);
         call.leave(a2, 3);
-        call.leave(a3, children);
+        childRecord = children;
         call.leave(s0, slot);
         call.leave64(s1, vehicle4);
     }
@@ -440,45 +445,45 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     {
         {
             const uint32_t quadOffset2 = call.reg(s0) << 4;
-            const uint32_t childQuad = call.reg(a3) + 0x40;
+            const uint32_t childQuad = childRecord + 0x40;
             const uint32_t quadField2 = quadOffset2 + 0x2cd0;
-            const uint32_t quadAt2 = call.reg(s1) + quadField2;
+            const uint32_t quadAt2 = car + quadField2;
             call.leave(v1, quadAt2);
             call.leave(a1, childQuad);
         }
         tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
         tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
         {
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m00);
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m00);
             const uint32_t vehicle = call.reg(s0) << 6;
-            const uint32_t vehicle2 = call.reg(s1) + vehicle;
+            const uint32_t vehicle2 = car + vehicle;
             // type: vehicle2 Vehicle
             f[3] = 0x3f800000u;
             as<Vehicle>(vehicle2)->turbo0Matrix0 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m01);
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m01);
             as<Vehicle>(vehicle2)->turbo0Matrix1 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m02);
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m02);
             as<Vehicle>(vehicle2)->turbo0Matrix2 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m03);
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m03);
             as<Vehicle>(vehicle2)->turbo0Matrix3 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m20);
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m20);
             as<Vehicle>(vehicle2)->turbo0Matrix4 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m21);
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m21);
             as<Vehicle>(vehicle2)->turbo0Matrix5 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m22);
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m22);
             as<Vehicle>(vehicle2)->turbo0Matrix6 = f[1];
-            f[2] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m23);
+            f[2] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m23);
             as<Vehicle>(vehicle2)->turbo0Matrix7 = f[2];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m10);
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m10);
             f[0] = f[0] ^ 0x80000000;
             as<Vehicle>(vehicle2)->turbo0Matrix8 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m11);
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m11);
             f[1] = f[1] ^ 0x80000000;
             as<Vehicle>(vehicle2)->turbo0Matrix9 = f[1];
-            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m12);
+            f[0] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m12);
             f[0] = f[0] ^ 0x80000000;
             as<Vehicle>(vehicle2)->turbo0Matrix10 = f[0];
-            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(a3))->m13);
+            f[1] = std::bit_cast<uint32_t>(as<hierrotate>(childRecord)->m13);
             as<Vehicle>(vehicle2)->turbo0Matrix15 = 0x3f800000u;
             f[1] = f[1] ^ 0x80000000;
             as<Vehicle>(vehicle2)->turbo0Matrix12 = 0;
@@ -492,13 +497,13 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     }
     {
         const uint32_t matrixField = call.reg(s0) + 0x2c50;
-        const uint32_t matrix = call.reg(s1) + matrixField;
+        const uint32_t matrix = car + matrixField;
         if (call.callGuest(8, kMatrix1db0f0, kAfterMatrixReset, {argIn(a0, matrix)})) return;
     }
 afterMatrixReset:
     {
         f[1] = 0x3f800000u;
-        const uint32_t vehicle3 = call.reg(s1) + call.reg(s0);
+        const uint32_t vehicle3 = car + call.reg(s0);
         // type: vehicle3 Vehicle
         f[0] = 0xbf800000u;
         as<Vehicle>(vehicle3)->turbo0Matrix6 = 0x3f800000u;
@@ -557,7 +562,9 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     {
         kAttachAddTire = 0x108778, kAttachAddShadow = 0x108808, kAttachAddFodderParts = 0x108908, kAttachAddTurbo = 0x108998, kAddVehicleDestruct = 0x1253e0, kAfterAddVehicleDestruct1 = 0x1084c0, kAfterAddVehicleDestruct2 = 0x1084f8
     };
-    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar modelNode{call, a2}; // a2
+    const RegVar car{call, s0}; // s0
+    uint32_t self = car; // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
     {
@@ -602,7 +609,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         if (!c)
         {
             {
-                const uint32_t word = as<hierhead>(call.reg(a2))->word;
+                const uint32_t word = as<hierhead>(modelNode)->word;
                 opcode = wide(word) & 0x3full;
                 const uint64_t savedRa = as<VehicleAttachAddFrame>(call.sp())->savedRa;
                 call.leave64(v0, opcode);
@@ -616,7 +623,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
                 const uint32_t kindBits = call.reg(a0) >> 5;
                 const uint64_t kindOffset = wide(kindBits) & 0x1ffcull;
                 const uint32_t launcher = self + static_cast<uint32_t>(kindOffset);
-                as<Launcher>(launcher + 0x2140)->weaponNode[0] = call.reg(a2);
+                as<Launcher>(launcher + 0x2140)->weaponNode[0] = modelNode;
                 call.leave(v0, launcher);
             }
             goto skip;
@@ -640,7 +647,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
             goto checkKind18;
     }
     {
-        const uint32_t word2 = as<hierhead>(call.reg(a2))->word;
+        const uint32_t word2 = as<hierhead>(modelNode)->word;
         maskedWord = wide(word2) & 0x3ffbfull;
         const uint64_t savedRa2 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
         call.leave64(v0, maskedWord);
@@ -662,7 +669,7 @@ checkKind18:
             goto checkKind19;
     }
     {
-        const uint32_t word3 = as<hierhead>(call.reg(a2))->word;
+        const uint32_t word3 = as<hierhead>(modelNode)->word;
         maskedWord2 = wide(word3) & 0x3ffbfull;
         const uint64_t savedRa3 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
         call.leave64(v0, maskedWord2);
@@ -689,19 +696,19 @@ checkKind19:
             if (wide(vehicleKind) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word4 = as<hierhead>(call.reg(a2))->word;
+                const uint32_t word4 = as<hierhead>(modelNode)->word;
                 opcode4 = wide(word4) & 0x3full;
                 call.leave64(v0, opcode4);
                 call.leave(v1, 6);
             }
             if (opcode4 == 6ull)
             {
-                as<Vehicle>(self)->minionShieldSwitch[0] = call.reg(a2);
+                as<Vehicle>(self)->minionShieldSwitch[0] = modelNode;
                 goto skip;
             }
             savedS0 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS0);
-            self = call.reg(s0);
+            self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
         }
@@ -719,19 +726,19 @@ checkKind19:
             if (wide(vehicleKind2) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word5 = as<hierhead>(call.reg(a2))->word;
+                const uint32_t word5 = as<hierhead>(modelNode)->word;
                 opcode5 = wide(word5) & 0x3full;
                 call.leave64(v0, opcode5);
                 call.leave(v1, 6);
             }
             if (opcode5 == 6ull)
             {
-                as<Vehicle>(self)->minionShieldSwitch[1] = call.reg(a2);
+                as<Vehicle>(self)->minionShieldSwitch[1] = modelNode;
                 goto skip;
             }
             savedS02 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS02);
-            self = call.reg(s0);
+            self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
         }
@@ -749,19 +756,19 @@ checkKind19:
             if (wide(vehicleKind3) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word6 = as<hierhead>(call.reg(a2))->word;
+                const uint32_t word6 = as<hierhead>(modelNode)->word;
                 opcode6 = wide(word6) & 0x3full;
                 call.leave64(v0, opcode6);
                 call.leave(v1, 6);
             }
             if (opcode6 == 6ull)
             {
-                as<Vehicle>(self)->minionShieldSwitch[2] = call.reg(a2);
+                as<Vehicle>(self)->minionShieldSwitch[2] = modelNode;
                 goto skip;
             }
             savedS03 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS03);
-            self = call.reg(s0);
+            self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
         }
@@ -779,19 +786,19 @@ checkKind19:
             if (wide(vehicleKind4) != 0x1e0ull)
                 goto skip;
             {
-                const uint32_t word7 = as<hierhead>(call.reg(a2))->word;
+                const uint32_t word7 = as<hierhead>(modelNode)->word;
                 opcode7 = wide(word7) & 0x3full;
                 call.leave64(v0, opcode7);
                 call.leave(v1, 6);
             }
             if (opcode7 == 6ull)
             {
-                as<Vehicle>(self)->minionShieldSwitch[3] = call.reg(a2);
+                as<Vehicle>(self)->minionShieldSwitch[3] = modelNode;
                 goto skip;
             }
             savedS04 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS04);
-            self = call.reg(s0);
+            self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
         }
@@ -802,14 +809,14 @@ checkKind19:
         if (!c)
         {
             {
-                const uint32_t word8 = as<hierhead>(call.reg(a2))->word;
+                const uint32_t word8 = as<hierhead>(modelNode)->word;
                 opcode8 = wide(word8) & 0x3full;
                 call.leave64(v0, opcode8);
                 call.leave(v1, 6);
             }
             if (opcode8 == 6ull)
             {
-                as<Vehicle>(self)->weaponNode[13] = call.reg(a2);
+                as<Vehicle>(self)->weaponNode[13] = modelNode;
                 goto done;
             }
             call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
@@ -834,7 +841,7 @@ checkKind19:
         if (!c)
         {
             {
-                const uint32_t word9 = as<hierhead>(call.reg(a2))->word;
+                const uint32_t word9 = as<hierhead>(modelNode)->word;
                 flagBits = wide(word9) & 0x3ff80ull;
                 call.leave64(v0, flagBits);
                 call.leave64(v1, 0x3ff80ull);
@@ -842,10 +849,10 @@ checkKind19:
             }
             if (flagBits != 0x80ull)
             {
-                as<Vehicle>(self)->freezeSwitch = call.reg(a2);
+                as<Vehicle>(self)->freezeSwitch = modelNode;
                 goto done;
             }
-            as<Vehicle>(self)->freezeSwitch2 = call.reg(a2);
+            as<Vehicle>(self)->freezeSwitch2 = modelNode;
             goto clearFlagBits;
         }
     }
@@ -856,7 +863,7 @@ checkKind19:
             goto checkKind26;
     }
     {
-        const uint32_t word10 = as<hierhead>(call.reg(a2))->word;
+        const uint32_t word10 = as<hierhead>(modelNode)->word;
         flagBits2 = wide(word10) & 0x3ff80ull;
         call.leave64(v0, flagBits2);
         call.leave64(v1, 0x3ff80ull);
@@ -864,15 +871,15 @@ checkKind19:
     }
     if (flagBits2 != 0x80ull)
     {
-        as<Vehicle>(self)->shieldSwitch = call.reg(a2);
+        as<Vehicle>(self)->shieldSwitch = modelNode;
         goto done;
     }
-    as<Vehicle>(self)->shieldSwitch2 = call.reg(a2);
+    as<Vehicle>(self)->shieldSwitch2 = modelNode;
 clearFlagBits:
     {
-        const uint32_t word11 = as<hierhead>(call.reg(a2))->word;
+        const uint32_t word11 = as<hierhead>(modelNode)->word;
         const uint64_t word12 = wide(word11) & 0xfffffffffffc007full;
-        as<hierhead>(call.reg(a2))->word = static_cast<uint32_t>(word12);
+        as<hierhead>(modelNode)->word = static_cast<uint32_t>(word12);
         call.leave64(v0, word12);
         call.leave64(v1, 0xfffffffffffc007full);
     }
@@ -896,7 +903,7 @@ checkKind26:
                         goto checkKind28;
                 }
             }
-            as<Vehicle>(self)->specialSwitchNode = call.reg(a2);
+            as<Vehicle>(self)->specialSwitchNode = modelNode;
             goto done;
         }
     }
@@ -913,7 +920,7 @@ checkKind28:
                 call.leave(v0, 0x1c);
                 if (!c)
                 {
-                    as<Vehicle>(self)->kind28Node = call.reg(a2);
+                    as<Vehicle>(self)->kind28Node = modelNode;
                     goto done;
                 }
             }
@@ -947,7 +954,7 @@ checkKind28:
         }
     }
 store1ec8:
-    as<Vehicle>(self)->turretNode_1ec8 = call.reg(a2);
+    as<Vehicle>(self)->turretNode_1ec8 = modelNode;
     goto done;
 check23e0:
     {
@@ -965,7 +972,7 @@ check23e0:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
-    as<Vehicle>(self)->turretNode_23e0 = call.reg(a2);
+    as<Vehicle>(self)->turretNode_23e0 = modelNode;
     goto skip;
 checkKind31:
     {
@@ -974,7 +981,7 @@ checkKind31:
         if (!c)
         {
             {
-                const uint32_t debrisId2 = call.read<uint32_t>(call.reg(a2) + 0x10);
+                const uint32_t debrisId2 = call.read<uint32_t>(modelNode + 0x10);
                 as<Vehicle>(self)->debrisId = debrisId2;
                 const uint32_t debrisId = call.read<uint32_t>(debrisId2 + 0x20);
                 as<Vehicle>(self)->debrisId = debrisId;
@@ -994,25 +1001,25 @@ checkKind31:
         call.leave(v0, 0x20);
         if (!c)
         {
-            as<Vehicle>(self)->towCableNode = call.reg(a2);
+            as<Vehicle>(self)->towCableNode = modelNode;
             goto skip;
         }
     }
     if (call.reg64(v1) != call.reg64(v0))
     {
-        as<Vehicle>(self)->turretNode_23e0 = call.reg(a2);
+        as<Vehicle>(self)->turretNode_23e0 = modelNode;
         goto done;
     }
-    as<Vehicle>(self)->kind32Node = call.reg(a2);
+    as<Vehicle>(self)->kind32Node = modelNode;
     goto done;
 store23e0:
-    as<Vehicle>(self)->turretNode_23e0 = call.reg(a2);
+    as<Vehicle>(self)->turretNode_23e0 = modelNode;
 done:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
 skip:
     savedS05 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
     call.leave64(s0, savedS05);
-    self = call.reg(s0);
+    self = car;
     call.leave(sp, call.sp() + 0x20);
     return;
 }

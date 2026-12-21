@@ -3,6 +3,7 @@
 #include "records/GameConst.h"
 using tmb::decomp::records::GameConst;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/GameBss.h"
 #include "records/LeftTrackHandle.h"
@@ -47,7 +48,8 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
     {
         kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationLoop = 0x1be2c0, kAfterAnimationGetHandle1 = 0x188bec, kAfterAnimationLoop1 = 0x188c10, kAfterAnimationStart = 0x188c24, kAfterAnimationGetHandle2 = 0x188c48, kAfterAnimationLoop2 = 0x188c68
     };
-    uint32_t trackHandleTable = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar trackHandles{call, s1}; // s1
+    uint32_t trackHandleTable = trackHandles; // what s1 holds (a resume re-enters here)
     uint32_t handleSize = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -81,8 +83,8 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
         call.leave(a3, 0x1a);
         call.leave64(s0, vehicle);
         vehicleSaved = call.reg(s0);
-        call.leave(s1, sym::leftTrackHandle.address);
-        trackHandleTable = call.reg(s1);
+        trackHandles = sym::leftTrackHandle.address;
+        trackHandleTable = trackHandles;
         call.leave(s2, 0xc);
         handleSize = call.reg(s2);
     }
@@ -125,8 +127,8 @@ afterAnimationGetHandle1:
         call.leave(a1, 0x180);
         call.leave(a2, 0);
         call.leave(a3, 0x1b);
-        call.leave(s1, sym::rightTrackHandle.address);
-        trackHandleTable = call.reg(s1);
+        trackHandles = sym::rightTrackHandle.address;
+        trackHandleTable = trackHandles;
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:

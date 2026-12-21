@@ -5,6 +5,7 @@
 #include "records/GameData.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameData;
@@ -1803,10 +1804,11 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
     {
         kSndGotReturns = 0x1bb058, kSndSendPendingLoadCommand = 0x1bb378, kSndSendCurrentBatch = 0x1bc448, kSndStreamSafeCdSync = 0x1bca70, kReturnsChecked = 0x1bae34, kLoadSent = 0x1baf40, kBatchSent = 0x1baf80, kStreamSynced = 0x1baf94, kLoadCallbackDone = 0x1bae64, kCommandCallbackDone = 0x1baef0, kCdCallbackDone = 0x1bafbc, kCommand = 0x1baeb0
     };
+    const RegVar ssReadBase{call, s5}; // s5
     uint32_t returnDefPage = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t commandBufferPage = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t commBusyPage = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t ssReadPage = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t ssReadPage = ssReadBase; // what s5 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1864,8 +1866,8 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
             }
         loadCallbackDone:
             fieldAt<&GameData::gLoadCB>(call.reg(s0) + 0x7000) = 0;
-            call.leave(s5, 0x480000);
-            ssReadPage = call.reg(s5);
+            ssReadBase = 0x480000;
+            ssReadPage = ssReadBase;
             fieldAt<&GameData::gLoadingFromFS>(call.reg(s1) + 0x6fd8) = 0;
             goto checkBusy;
         }
@@ -1894,8 +1896,8 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
             call.leave(v0, sym::gSndCommandReturnDefPtr.address);
             call.leave(s2, 0x480000);
             returnDefPage = call.reg(s2);
-            call.leave(s5, 0x480000);
-            ssReadPage = call.reg(s5);
+            ssReadBase = 0x480000;
+            ssReadPage = ssReadBase;
         }
         // gSndCommandReturnDefPtr;
         while (true)
@@ -1957,8 +1959,8 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
         goto checkSend;
     }
 idle:
-    call.leave(s5, 0x480000);
-    ssReadPage = call.reg(s5);
+    ssReadBase = 0x480000;
+    ssReadPage = ssReadBase;
 checkBusy:
     call.leave(v0, fieldAt<&GameData::gCommBusy>(commBusyPage + 0x6fc0));
 checkSend:
@@ -2074,11 +2076,14 @@ TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndGotReturns = 0x1bb058, kSndPrepareReturnBuffer = 0x1bb0c0, kSndSendCurrentBatch = 0x1bc448, kPrintf = 0x21d1c8, kStrcpy = 0x21dcd0, kStrlen = 0x21dde4, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kNameCopied = 0x1bb12c, kFlushed = 0x1bb150, kPrepared = 0x1bb17c, kCollisionPrinted = 0x1bb190, kCollisionFlushed = 0x1bb198, kCacheFlushed = 0x1bb1a0, kRpcChecked = 0x1bb1a8, kMeasured = 0x1bb1b8, kAwaitReturns = 0x1bb1e0, kReturnsChecked = 0x1bb1e8, kBatchSent = 0x1bb21c, kWaitIdle = 0x1bb148, kCollision = 0x1bb188
     };
-    uint32_t clientPage = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar slClientBase{call, s1}; // s1
+    const RegVar fillBufferBase{call, s5}; // s5
+    const RegVar commandBufferBase{call, s6}; // s6
+    uint32_t clientPage = slClientBase; // what s1 holds (a resume re-enters here)
     uint32_t syncStringPage = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t syncBufferPage = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t fillBufferPage = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t commandBufferPage = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t fillBufferPage = fillBufferBase; // what s5 holds (a resume re-enters here)
+    uint32_t commandBufferPage = commandBufferBase; // what s6 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2133,12 +2138,12 @@ nameCopied:
     syncBufferPage = call.reg(s4);
     if (call.reg64(v0) == 0)
         goto idle;
-    call.leave(s1, 0x500000);
-    clientPage = call.reg(s1);
-    call.leave(s6, 0x480000);
-    commandBufferPage = call.reg(s6);
-    call.leave(s5, 0x480000);
-    fillBufferPage = call.reg(s5);
+    slClientBase = 0x500000;
+    clientPage = slClientBase;
+    commandBufferBase = 0x480000;
+    commandBufferPage = commandBufferBase;
+    fillBufferBase = 0x480000;
+    fillBufferPage = fillBufferBase;
 waitIdle:
      if (call.callGuest(8, kSndFlushSoundCommands, kFlushed)) return;
 flushed:
@@ -2151,12 +2156,12 @@ flushed:
     }
      goto prepare;
 idle:
-    call.leave(s1, 0x500000);
-    clientPage = call.reg(s1);
-    call.leave(s6, 0x480000);
-    commandBufferPage = call.reg(s6);
-    call.leave(s5, 0x480000);
-    fillBufferPage = call.reg(s5);
+    slClientBase = 0x500000;
+    clientPage = slClientBase;
+    commandBufferBase = 0x480000;
+    commandBufferPage = commandBufferBase;
+    fillBufferBase = 0x480000;
+    fillBufferPage = fillBufferBase;
     call.leave(a0, syncBufferPage + 0x7040);
 prepare:
     if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared, {argIn(a1, 1)})) return;
@@ -2500,12 +2505,18 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndPrepareReturnBuffer = 0x1bb0c0, kSndPostMessage = 0x1bc418, kPrintf = 0x21d1c8, kFlush = 0x223820, kCallRpc = 0x2265e0, kRpcBusy2267d0 = 0x2267d0, kPrepared = 0x1bc208, kCollisionPrinted = 0x1bc218, kCollisionFlushed = 0x1bc220, kCacheFlushed = 0x1bc228, kRpcChecked = 0x1bc230, kFullFlushed = 0x1bc28c, kFullPrinted = 0x1bc2bc, kContinuePrinted = 0x1bc300, kSent = 0x1bc3e8, kCollision = 0x1bc210, kBufferFull = 0x1bc270, kCopyArg = 0x1bc340
     };
-    uint32_t gameDataPage = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t fillBufferPage = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t cachingPage = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t commandCallback = call.reg(s6); // what s6 holds (a resume re-enters here)
-    uint32_t iopCommand = call.reg(s7); // what s7 holds (a resume re-enters here)
-    uint32_t returnDefPage = call.reg(fp); // what fp holds (a resume re-enters here)
+    const RegVar returnDefBase{call, fp}; // fp
+    const RegVar gameDataBase{call, s1}; // s1
+    const RegVar fillBufferBase{call, s2}; // s2
+    const RegVar cachingBase{call, s4}; // s4
+    const RegVar sendCallback{call, s6}; // s6
+    const RegVar rpcCommand{call, s7}; // s7
+    uint32_t gameDataPage = gameDataBase; // what s1 holds (a resume re-enters here)
+    uint32_t fillBufferPage = fillBufferBase; // what s2 holds (a resume re-enters here)
+    uint32_t cachingPage = cachingBase; // what s4 holds (a resume re-enters here)
+    uint32_t commandCallback = sendCallback; // what s6 holds (a resume re-enters here)
+    uint32_t iopCommand = rpcCommand; // what s7 holds (a resume re-enters here)
+    uint32_t returnDefPage = returnDefBase; // what fp holds (a resume re-enters here)
     uint32_t waits = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0xc0, {{s4, 0x60}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s3, 0x50}, {ra, 0xb0}, {fp, 0xa0}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}}); };
     switch (call.from)
@@ -2550,13 +2561,13 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
         as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->userData = call.reg64(t0);
         call.leave(v0, gCaching2);
         call.leave64(s3, count6);
-        call.leave(s4, 0x480000);
-        cachingPage = call.reg(s4);
+        cachingBase = 0x480000;
+        cachingPage = cachingBase;
         call.leave(s5, 0);
         call.leave64(s6, callback);
-        commandCallback = call.reg(s6);
+        commandCallback = sendCallback;
         call.leave64(s7, command);
-        iopCommand = call.reg(s7);
+        iopCommand = rpcCommand;
     }
     if (wide(gCaching2) != 0)
         goto queueCaching;
@@ -2565,13 +2576,13 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
         // gCommBusy;
         call.leave(v0, 0x480000);
         call.leave(v1, gCommBusy2);
-        call.leave(s2, 0x480000);
-        fillBufferPage = call.reg(s2);
+        fillBufferBase = 0x480000;
+        fillBufferPage = fillBufferBase;
     }
     if (wide(gCommBusy2) != 0)
         goto queueBusy;
-    call.leave(s1, 0x480000);
-    gameDataPage = call.reg(s1);
+    gameDataBase = 0x480000;
+    gameDataPage = gameDataBase;
     if (call.reg64(s3) != 0)
         goto queueArgs;
     call.leave(v0, fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8));
@@ -2580,8 +2591,8 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     {
         call.leave(a0, sym::gSyncBuffer.address);
         call.leave(a1, 1);
-        call.leave(s1, 0x480000);
-        gameDataPage = call.reg(s1);
+        gameDataBase = 0x480000;
+        gameDataPage = gameDataBase;
     }
     if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared)) return;
 prepared:
@@ -2606,11 +2617,11 @@ rpcChecked:
     call.leave(a0, waits - 0x1690);
     goto sendNow;
 queueCaching:
-    call.leave(s2, 0x480000);
-    fillBufferPage = call.reg(s2);
+    fillBufferBase = 0x480000;
+    fillBufferPage = fillBufferBase;
 queueBusy:
-    call.leave(s1, 0x480000);
-    gameDataPage = call.reg(s1);
+    gameDataBase = 0x480000;
+    gameDataPage = gameDataBase;
 queueArgs:
     call.leave(v0, fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8));
 queue:
@@ -2630,8 +2641,8 @@ queue:
     }
     if (wide(count) == 0x80ull)
     {
-        call.leave(fp, 0x480000);
-        returnDefPage = call.reg(fp);
+        returnDefBase = 0x480000;
+        returnDefPage = returnDefBase;
         while (true)
         {
     bufferFull:
@@ -2692,8 +2703,8 @@ queue:
         }
          goto waited;
     }
-    call.leave(fp, 0x480000);
-    returnDefPage = call.reg(fp);
+    returnDefBase = 0x480000;
+    returnDefPage = returnDefBase;
 waited:
     call.leave(a0, 0x4f0000);
     if (call.reg64(s0) != 0)
@@ -2779,19 +2790,19 @@ continuePrinted:
         call.leave64(s0, savedS0);
         waits = call.reg(s0);
         call.leave64(s1, savedS1);
-        gameDataPage = call.reg(s1);
+        gameDataPage = gameDataBase;
         call.leave64(s2, savedS2);
-        fillBufferPage = call.reg(s2);
+        fillBufferPage = fillBufferBase;
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
-        cachingPage = call.reg(s4);
+        cachingPage = cachingBase;
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
-        commandCallback = call.reg(s6);
+        commandCallback = sendCallback;
         call.leave64(s7, savedS7);
-        iopCommand = call.reg(s7);
+        iopCommand = rpcCommand;
         call.leave64(fp, savedFp);
-        returnDefPage = call.reg(fp);
+        returnDefPage = returnDefBase;
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0xc0);
@@ -3173,10 +3184,14 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
     {
         kSndFlushSoundCommands = 0x1bae00, kSndGotReturns = 0x1bb058, kSndPrepareReturnBuffer = 0x1bb0c0, kSndSendCurrentBatch = 0x1bc448, kPrintf = 0x21d1c8, kFlushCache = 0x223820, kSceSifCallRpc = 0x2265e0, kSceSifCheckStatRpc = 0x2267d0, kBusyFlushed = 0x1bc060, kBusyCheck = 0x1bc068, kReturnReady = 0x1bc07c, kCollisionPrinted = 0x1bc090, kCollisionFlushed = 0x1bc098, kRpcCheck = 0x1bc0a0, kRpcChecked = 0x1bc0a8, kSentWithArgs = 0x1bc0e0, kWaitReturns = 0x1bc110, kReturnsChecked = 0x1bc118, kBatchSent = 0x1bc158, kCopyArg = 0x1bc010, kWhileBusy = 0x1bc058, kCollision = 0x1bc088, kNoArgs = 0x1bc03c, kBusy = 0x1bc06c, kSendNoArgs = 0x1bc0e8, kDone = 0x1bc15c
     };
-    uint32_t clientPage = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t syncBufferPage = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t fillBufferPage = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t commandBufferPage = call.reg(s6); // what s6 holds (a resume re-enters here)
+    const RegVar slClientBase{call, s2}; // s2
+    const RegVar syncBufBase{call, s4}; // s4
+    const RegVar fillBufferBase{call, s5}; // s5
+    const RegVar commandBufferBase{call, s6}; // s6
+    uint32_t clientPage = slClientBase; // what s2 holds (a resume re-enters here)
+    uint32_t syncBufferPage = syncBufBase; // what s4 holds (a resume re-enters here)
+    uint32_t fillBufferPage = fillBufferBase; // what s5 holds (a resume re-enters here)
+    uint32_t commandBufferPage = commandBufferBase; // what s6 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -3229,14 +3244,14 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
     {
         call.leave(t0, 0x480000);
         call.leave(s1, 0x480000);
-        call.leave(s4, 0x480000);
-        syncBufferPage = call.reg(s4);
-        call.leave(s2, 0x500000);
-        clientPage = call.reg(s2);
-        call.leave(s6, 0x480000);
-        commandBufferPage = call.reg(s6);
-        call.leave(s5, 0x480000);
-        fillBufferPage = call.reg(s5);
+        syncBufBase = 0x480000;
+        syncBufferPage = syncBufBase;
+        slClientBase = 0x500000;
+        clientPage = slClientBase;
+        commandBufferBase = 0x480000;
+        commandBufferPage = commandBufferBase;
+        fillBufferBase = 0x480000;
+        fillBufferPage = fillBufferBase;
         while (true)
         {
     copyArg:
@@ -3264,14 +3279,14 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
     }
 noArgs:
     call.leave(s1, 0x480000);
-    call.leave(s4, 0x480000);
-    syncBufferPage = call.reg(s4);
-    call.leave(s2, 0x500000);
-    clientPage = call.reg(s2);
-    call.leave(s6, 0x480000);
-    commandBufferPage = call.reg(s6);
-    call.leave(s5, 0x480000);
-    fillBufferPage = call.reg(s5);
+    syncBufBase = 0x480000;
+    syncBufferPage = syncBufBase;
+    slClientBase = 0x500000;
+    clientPage = slClientBase;
+    commandBufferBase = 0x480000;
+    commandBufferPage = commandBufferBase;
+    fillBufferBase = 0x480000;
+    fillBufferPage = fillBufferBase;
     goto busyCheck;
 whileBusy:
      if (call.callGuest(8, kSndFlushSoundCommands, kBusyFlushed)) return;

@@ -14,6 +14,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::RegVar;
 using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using tmb::decomp::records::StrmapEntry;
@@ -165,6 +166,8 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
     {
         kNextEntry = 0x207a18
     };
+    const RegVar entryIndex{call, t1}; // t1
+    const RegVar strmapEntry{call, v1}; // v1
     const auto finish = [&] { call.close64(0x80, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -199,9 +202,9 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
         const uint64_t idF000 = 0xf000ull << 24;
         const uint64_t idC000 = 0xc000ull << 24;
         const uint64_t strmap = element<&GameData::strmap>(sym::o_strmap.address + 0x8);
-        call.leave(v1, sym::o_strmap.address);
+        strmapEntry = sym::o_strmap.address;
         call.leave64(a3, strmap);
-        call.leave(t1, 0);
+        entryIndex = 0;
         call.leave(t2, 0);
         call.leave64(t3, maskFfff);
         call.leave64(t4, subSigned);
@@ -228,33 +231,33 @@ nextEntry:
             if (call.reg64(a3) == call.reg64(s7))
             {
                 // type: v1 StrmapEntry
-                call.leave64(t0, call.read<uint64_t>(call.reg(v1)));
+                call.leave64(t0, call.read<uint64_t>(strmapEntry));
                 goto checkVideo;
             }
-            call.leave(t1, call.reg(t1) + 1);
+            entryIndex = entryIndex + 1;
             goto next;
         }
         if (call.reg64(a3) != call.reg64(s6))
         {
-            call.leave(t1, call.reg(t1) + 1);
+            entryIndex = entryIndex + 1;
             goto next;
         }
         // type: v1 StrmapEntry
-        call.leave64(v0, call.read<uint64_t>(call.reg(v1)));
+        call.leave64(v0, call.read<uint64_t>(strmapEntry));
         call.leave64(a3, call.reg64(a2) & call.reg64(s5));
         if (call.reg64(a3) != call.reg64(v0))
         {
-            call.leave(t1, call.reg(t1) + 1);
+            entryIndex = entryIndex + 1;
             goto next;
         }
-        as<IntCell>(call.reg(a0))->value = call.reg(t1);
+        as<IntCell>(call.reg(a0))->value = entryIndex;
         call.leave(t2, 1);
         as<IntCell>(call.reg(a1))->value = call.reg(t4);
         goto stepFound;
     }
     // type: v1 StrmapEntry
     {
-        entryId = call.read<uint64_t>(call.reg(v1));
+        entryId = call.read<uint64_t>(strmapEntry);
         idBd88 = 0xbd88ull << 24;
         call.leave64(t0, entryId);
     }
@@ -293,7 +296,7 @@ mpegWidth:
 compareMasked:
     if (call.reg64(a3) != call.reg64(t0))
     {
-        call.leave(t1, call.reg(t1) + 1);
+        entryIndex = entryIndex + 1;
         goto next;
     }
     call.leave64(v0, call.reg64(t6) & call.reg64(v0));
@@ -322,29 +325,29 @@ checkVideo:
 compareSub:
     if (call.reg64(a3) != call.reg64(t0))
     {
-        call.leave(t1, call.reg(t1) + 1);
+        entryIndex = entryIndex + 1;
         goto next;
     }
     call.leave64(v0, call.reg64(t5) & call.reg64(v0));
 found:
     {
-        as<IntCell>(call.reg(a0))->value = call.reg(t1);
+        as<IntCell>(call.reg(a0))->value = entryIndex;
         const uint64_t resultShifted = call.reg64(v0) << 32;
         const uint64_t value2 = static_cast<uint64_t>(static_cast<int64_t>(resultShifted) >> 32);
         as<IntCell>(call.reg(a1))->value = static_cast<uint32_t>(value2);
         call.leave(t2, 1);
     }
 stepFound:
-    call.leave(t1, call.reg(t1) + 1);
+    entryIndex = entryIndex + 1;
 next:
     call.leave(v0, call.reg64(t1) < 0xaull);
-    call.leave(v1, call.reg(v1) + 0x10);
+    strmapEntry = strmapEntry + 0x10;
     if (call.reg64(v0) != 0)
     {
         if (call.reg64(t2) == 0)
         {
             // type: v1 StrmapEntry
-            call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+            call.leave64(a3, call.read<uint64_t>(strmapEntry + 8));
             if (call.checkpoint(32, kNextEntry)) return;
             goto nextEntry;
         }
@@ -371,7 +374,8 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
     {
         kSystemheader = 0x2080c0, kSysbitNext = 0x20f0d0, kSysbitGet = 0x20f188, kSysbitMarker = 0x20f1d8, kAfterSysbitGet1 = 0x207fa8, kAfterSysbitGet2 = 0x207fb4, kAfterSysbitMarker1 = 0x207fc0, kAfterSysbitGet3 = 0x207fcc, kAfterSysbitMarker2 = 0x207fd8, kAfterSysbitGet4 = 0x207fe4, kAfterSysbitMarker3 = 0x207ff0, kAfterSysbitGet5 = 0x207ffc, kAfterSysbitGet6 = 0x20800c, kAfterSysbitGet7 = 0x208018, kAfterSysbitGet8 = 0x208050, kAfterSysbitNext = 0x20806c, kAfterSystemheader = 0x20808c, kSkipStuffing = 0x208048
     };
-    uint32_t stuffingIndex = call.reg(s5); // what s5 holds (a resume re-enters here)
+    const RegVar stuffingNumber{call, s5}; // s5
+    uint32_t stuffingIndex = stuffingNumber; // what s5 holds (a resume re-enters here)
     uint32_t mpegPack = call.reg(s6); // what s6 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -415,8 +419,8 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
         const uint64_t bits2 = call.reg64(a0);
         call.leave(a1, 0x22);
         call.leave64(s3, bits2);
-        call.leave(s5, 0);
-        stuffingIndex = call.reg(s5);
+        stuffingNumber = 0;
+        stuffingIndex = stuffingNumber;
         call.leave64(s6, pack);
     }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
@@ -474,8 +478,8 @@ afterSysbitGet7:
                 const uint64_t bitsArg = call.reg64(s3);
                 call.leave(v0, indexBelowCount);
                 call.leave64(a0, bitsArg);
-                call.leave(s5, nextIndex);
-                stuffingIndex = call.reg(s5);
+                stuffingNumber = nextIndex;
+                stuffingIndex = stuffingNumber;
             }
             if (wide(indexBelowCount) == 0)
                 break;
@@ -521,7 +525,7 @@ done:
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
-        stuffingIndex = call.reg(s5);
+        stuffingIndex = stuffingNumber;
         call.leave64(s6, savedS6);
     }
     call.leave(sp, call.sp() + 0x80);

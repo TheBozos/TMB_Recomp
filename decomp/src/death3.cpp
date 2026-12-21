@@ -2,6 +2,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -35,8 +36,10 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     {
         kMathfAddVector = 0x1daef0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleElectricArc = 0x1e74c0, kRand21d228 = 0x21d228, kAfterRand1 = 0x1200f8, kAfterParticleElectricArc1 = 0x120130, kAfterMathfRandf1 = 0x120168, kAfterMathfRandf2 = 0x120178, kAfterMathfRandf3 = 0x120188, kAfterMathfRand = 0x120198, kAfterMathfAddVector = 0x1201b8, kAfterRand2 = 0x1201c0, kAfterParticleElectricArc2 = 0x1201f8, kNextArc = 0x1200d8
     };
-    uint32_t pointIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t fromPointCursor = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar conductorIndex{call, s1}; // s1
+    const RegVar conductorAt{call, s2}; // s2
+    uint32_t pointIndex = conductorIndex; // what s1 holds (a resume re-enters here)
+    uint32_t fromPointCursor = conductorAt; // what s2 holds (a resume re-enters here)
     uint32_t conductorBase = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -85,10 +88,10 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         {
             f[20] = 0;
             call.leave64(v0, 3ull);
-            call.leave(s1, 0);
-            pointIndex = call.reg(s1);
-            call.leave(s2, sym::conductorPos.address);
-            fromPointCursor = call.reg(s2);
+            conductorIndex = 0;
+            pointIndex = conductorIndex;
+            conductorAt = sym::conductorPos.address;
+            fromPointCursor = conductorAt;
             call.leave(s3, sym::conductorPos.address);
             conductorBase = call.reg(s3);
             call.leave(s4, 4);
@@ -107,8 +110,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
                 const uint32_t pointOffset = call.reg(s0) << 4;
                 const uint32_t nextPointAt = pointOffset + conductorBase;
                 call.leave(s0, nextPointAt);
-                call.leave(s1, pointIndexNext);
-                pointIndex = call.reg(s1);
+                conductorIndex = pointIndexNext;
+                pointIndex = conductorIndex;
             }
             if (call.callGuest(8, kRand21d228, kAfterRand1)) return;
         afterRand1:
@@ -130,8 +133,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
                 call.leave(t0, 1);
                 call.leave64(t1, seed);
                 call.leave(t2, 1);
-                call.leave(s2, arcFromNext);
-                fromPointCursor = call.reg(s2);
+                conductorAt = arcFromNext;
+                fromPointCursor = conductorAt;
             }
             if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
         afterParticleElectricArc1:

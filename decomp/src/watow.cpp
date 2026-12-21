@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -60,7 +61,8 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x1b093c, kAfterMathfSetFVector2 = 0x1b0950, kAfterCsCreate = 0x1b0964, kAfterHierCsAddToCsList = 0x1b0974, kAfterMathfSetFVector3 = 0x1b0994, kAfterMathfSetFVector4 = 0x1b09ac, kAfterMathfRotMatrixRPH = 0x1b09bc
     };
-    uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar tower{call, s0}; // s0
+    uint32_t self = tower; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &zero = f[20]; // f20
@@ -104,7 +106,7 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
         as<WaterTower>(static_cast<uint32_t>(waterTower))->tipCorner = 0;
         call.leave(a0, waterTowerPlus64);
         call.leave64(s0, waterTower);
-        self = call.reg(s0);
+        self = tower;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -170,7 +172,7 @@ afterMathfRotMatrixRPH:
         call.leave(a0, cs3);
         call.leave(a1, 1);
         call.leave64(s0, savedS0);
-        self = call.reg(s0);
+        self = tower;
         call.leave64(ra, savedRa);
     }
     call.leave(sp, call.sp() + 0x30);
@@ -212,6 +214,7 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     {
         kUpdateFalling = 0x1b0b40, kAfterUpdateFalling = 0x1b0b30
     };
+    const RegVar tower{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &spinTarget = f[0]; // f0
@@ -225,7 +228,7 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
         return;
     }
     call.open64(0x10, {{ra, 0}});
-    fallen = as<WaterTower>(call.reg(a0))->fallen;
+    fallen = as<WaterTower>(tower)->fallen;
     call.leave(v0, fallen);
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (wide(fallen) != 0)
@@ -234,7 +237,7 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
         return;
     }
     {
-        const uint32_t hierCsPool = as<WaterTower>(call.reg(a0))->cs;
+        const uint32_t hierCsPool = as<WaterTower>(tower)->cs;
         // type: hierCsPool HierCsPool
         epNode = as<HierCsPool>(hierCsPool)->epNode;
         call.leave(v0, hierCsPool);
@@ -245,34 +248,34 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
         call.leave(sp, call.sp() + 0x10);
         return;
     }
-    falling2 = as<WaterTower>(call.reg(a0))->falling;
+    falling2 = as<WaterTower>(tower)->falling;
     call.leave(v0, falling2);
     if (wide(falling2) != 0)
         goto falling;
-    legHit0 = as<WaterTower>(call.reg(a0))->legHit0;
+    legHit0 = as<WaterTower>(tower)->legHit0;
     call.leave(a1, legHit0);
     if (wide(legHit0) == 0)
     {
-        call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
+        call.leave(v1, as<WaterTower>(tower)->legHit1);
     }
     else
     {
-        legHit2 = as<WaterTower>(call.reg(a0))->legHit2;
+        legHit2 = as<WaterTower>(tower)->legHit2;
         {
             const bool c = wide(legHit2) == 0;
             call.leave(v0, 1);
             if (!c)
             {
                 spinTarget = 0x3c8efa35u; // 0.0174533f
-                as<WaterTower>(call.reg(a0))->falling = 1u;
+                as<WaterTower>(tower)->falling = 1u;
                 goto spinZ;
             }
         }
-        call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
+        call.leave(v1, as<WaterTower>(tower)->legHit1);
     }
     if (call.reg64(v1) == 0)
         goto checkLegs03;
-    legHit3 = as<WaterTower>(call.reg(a0))->legHit3;
+    legHit3 = as<WaterTower>(tower)->legHit3;
     {
         const bool c = wide(legHit3) == 0;
         call.leave(v0, 1);
@@ -280,16 +283,16 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
             goto checkLegs03;
     }
     spinTarget = 0xbc8efa35u; // -0.0174533f
-    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+    as<WaterTower>(tower)->falling = call.reg(v0);
 spinZ:
-    as<WaterTower>(call.reg(a0))->targetSpinY = spinTarget;
+    as<WaterTower>(tower)->targetSpinY = spinTarget;
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
     return;
 checkLegs03:
     if (call.reg64(a1) != 0)
     {
-        legHit32 = as<WaterTower>(call.reg(a0))->legHit3;
+        legHit32 = as<WaterTower>(tower)->legHit3;
         {
             const bool c = wide(legHit32) == 0;
             call.leave(v0, 1);
@@ -300,10 +303,10 @@ checkLegs03:
         f[1] = targetSpinX;
         targetSpinY = 0x3c8efa35u; // 0.0174533f
         spinTarget = targetSpinY;
-        as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
-        as<WaterTower>(call.reg(a0))->targetSpinX = targetSpinX;
-        as<WaterTower>(call.reg(a0))->targetSpinY = targetSpinY;
-        as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+        as<WaterTower>(tower)->tipCorner = call.reg(v0);
+        as<WaterTower>(tower)->targetSpinX = targetSpinX;
+        as<WaterTower>(tower)->targetSpinY = targetSpinY;
+        as<WaterTower>(tower)->falling = call.reg(v0);
         call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
         call.leave(sp, call.sp() + 0x10);
         return;
@@ -311,7 +314,7 @@ checkLegs03:
 checkLegs12:
     if (call.reg64(v1) != 0)
     {
-        legHit22 = as<WaterTower>(call.reg(a0))->legHit2;
+        legHit22 = as<WaterTower>(tower)->legHit2;
         {
             const bool c = wide(legHit22) == 0;
             call.leave(v0, 1);
@@ -320,10 +323,10 @@ checkLegs12:
         }
         targetSpinY2 = 0xbc8efa35u; // -0.0174533f
         spinTarget = targetSpinY2;
-        as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
-        as<WaterTower>(call.reg(a0))->targetSpinY = targetSpinY2;
-        as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
-        as<WaterTower>(call.reg(a0))->targetSpinX = targetSpinY2;
+        as<WaterTower>(tower)->tipCorner = call.reg(v0);
+        as<WaterTower>(tower)->targetSpinY = targetSpinY2;
+        as<WaterTower>(tower)->falling = call.reg(v0);
+        as<WaterTower>(tower)->targetSpinX = targetSpinY2;
         call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
         call.leave(sp, call.sp() + 0x10);
         return;
@@ -331,7 +334,7 @@ checkLegs12:
 checkLegs01:
     if (call.reg64(a1) == 0)
     {
-        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
+        call.leave(v0, as<WaterTower>(tower)->legHit2);
     }
     else
     {
@@ -339,10 +342,10 @@ checkLegs01:
         if (call.reg64(v1) != 0)
         {
             spinTarget = 0xbc8efa35u; // -0.0174533f
-            as<WaterTower>(call.reg(a0))->tipSide = 1u;
+            as<WaterTower>(tower)->tipSide = 1u;
             goto spinX;
         }
-        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
+        call.leave(v0, as<WaterTower>(tower)->legHit2);
     }
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
@@ -350,7 +353,7 @@ checkLegs01:
         call.leave(sp, call.sp() + 0x10);
         return;
     }
-    legHit33 = as<WaterTower>(call.reg(a0))->legHit3;
+    legHit33 = as<WaterTower>(tower)->legHit3;
     {
         const bool c = wide(legHit33) == 0;
         call.leave(v0, 1);
@@ -361,10 +364,10 @@ checkLegs01:
         }
     }
     spinTarget = 0x3c8efa35u; // 0.0174533f
-    as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
+    as<WaterTower>(tower)->tipSide = call.reg(v0);
 spinX:
-    as<WaterTower>(call.reg(a0))->targetSpinX = spinTarget;
-    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+    as<WaterTower>(tower)->targetSpinX = spinTarget;
+    as<WaterTower>(tower)->falling = call.reg(v0);
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
     return;

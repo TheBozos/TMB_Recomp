@@ -5,6 +5,7 @@
 #include "records/GameBss.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::argIn64;
@@ -630,8 +631,9 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
     };
     constexpr uint32_t kStopped = 0x1d9940;
+    const RegVar effectIds{call, s0}; // s0
     uint32_t padOffsetSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t idTable = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t idTable = effectIds; // what s0 holds (a resume re-enters here)
     if (call.from != kStopped)
     {
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
@@ -646,8 +648,8 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
             call.leave(v0, startedBase);
             call.leave(v1, startedAt);
             call.leave(a1, firstEffectIdAt);
-            call.leave(s0, effectIdTable);
-            idTable = call.reg(s0);
+            effectIds = effectIdTable;
+            idTable = effectIds;
             call.leave64(s1, pad);
             call.leave(s2, padOffset);
             padOffsetSaved = call.reg(s2);
@@ -661,8 +663,8 @@ TMB_ROUTINE(0x1d9900, "inputStopLgSmallActuatorEffect__Fi", calls, none)
         const uint32_t secondEffectIdAt = padOffsetSaved + secondEffectIdBase;
         call.leave64(a0, padSaved);
         call.leave(a1, secondEffectIdAt);
-        call.leave(s0, secondEffectIdBase);
-        idTable = call.reg(s0);
+        effectIds = secondEffectIdBase;
+        idTable = effectIds;
     }
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(dru_kInputStopLgEffect);
@@ -841,7 +843,8 @@ TMB_ROUTINE(0x1d8548, "inputSetInputMode__Fi", calls, none)
     {
         kInputClearInputs = 0x1d7188, kReset = 0x1d8580, kClear = 0x1d85a8, kCleared = 0x1d85b0
     };
-    uint32_t padIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar padNumber{call, s0}; // s0
+    uint32_t padIndex = padNumber; // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -854,8 +857,8 @@ TMB_ROUTINE(0x1d8548, "inputSetInputMode__Fi", calls, none)
         call.leave(v0, sym::keyInterval);
         call.leave(a2, 300);
         call.leave(a1, 1);
-        call.leave(s0, 7);
-        padIndex = call.reg(s0);
+        padNumber = 7;
+        padIndex = padNumber;
         goto reset;
     case kReset:
         goto reset;
@@ -870,8 +873,8 @@ reset:
     for (;;)
     {
         element<&GameBss::keyInterval>(call.reg(v0)) = 0;
-        call.leave(s0, padIndex - 1);
-        padIndex = call.reg(s0);
+        padNumber = padIndex - 1;
+        padIndex = padNumber;
         element<&GameBss::keyRepeatTime>(call.reg(v1)) = call.reg(a2);
         call.leave(v0, call.reg(v0) + 4);
         element<&GameBss::keyWasAlreadyDown>(call.reg(a0)) = call.reg(a1);
@@ -883,8 +886,8 @@ reset:
             return;
     }
 clearAll:
-    call.leave(s0, 0);
-    padIndex = call.reg(s0);
+    padNumber = 0;
+    padIndex = padNumber;
 clear:
     for (;;)
     {
@@ -893,8 +896,8 @@ clear:
     cleared:
         {
             const uint32_t pad = padIndex + 1;
-            call.leave(s0, pad);
-            padIndex = call.reg(s0);
+            padNumber = pad;
+            padIndex = padNumber;
             const bool more = static_cast<int32_t>(pad) < 8;
             call.leave(v0, more);
             call.leave64(ra, as<InputSetInputModeFrame>(call.sp())->savedRa);
@@ -1093,7 +1096,8 @@ TMB_ROUTINE(0x1d7208, "inputUpdate__Fv", calls, none)
     {
         kInputUpdateState = 0x1d73e8, kUpdate1d78d0 = 0x1d78d0, kInputAnyKey = 0x1d8380, kSetActDirect205bb0 = 0x205bb0, kStateUpdated = 0x1d7288, kTimerDone = 0x1d72e0, kUpdated = 0x1d7324, kKeyChecked = 0x1d7360, kTimer = 0x1d72b8, kSlot = 0x1d7250, kPort = 0x1d7240, kKey = 0x1d7358
     };
-    uint32_t portIndex = call.reg(s7); // what s7 holds (a resume re-enters here)
+    const RegVar portNumber{call, s7}; // s7
+    uint32_t portIndex = portNumber; // what s7 holds (a resume re-enters here)
     uint32_t portRowOffsetSaved = call.reg(fp); // what fp holds (a resume re-enters here)
     uint32_t rowOffset = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t offset = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1125,8 +1129,8 @@ TMB_ROUTINE(0x1d7208, "inputUpdate__Fv", calls, none)
     call.open64(0xb0, {{s7, 0x80}, {ra, 0xa0}, {fp, 0x90}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     {
         call.leave(v0, 0x1u);
-        call.leave(s7, 0);
-        portIndex = call.reg(s7);
+        portNumber = 0;
+        portIndex = portNumber;
     }
 port:
     {
@@ -1219,8 +1223,8 @@ nextSlot:
     {
         nextPort = as<InputUpdateFrame>(call.sp())->nextPort;
         portBelow2 = static_cast<int64_t>(wide(nextPort)) < 2;
-        call.leave(s7, nextPort);
-        portIndex = call.reg(s7);
+        portNumber = nextPort;
+        portIndex = portNumber;
     }
     {
         const bool c = wide(portBelow2) != 0;
@@ -1363,8 +1367,9 @@ TMB_ROUTINE(0x1d73e8, "inputUpdateState__Fii", calls, none)
     {
         kPadRead205560 = 0x205560, kPadGetState2055e0 = 0x2055e0, kPadGetReqState2056f8 = 0x2056f8, kPadInfoAct205780 = 0x205780, kPadInfoMode2059c0 = 0x2059c0, kPadSetMainMode205af8 = 0x205af8, kPadSetActAlign205c68 = 0x205c68, kPadInfoPressMode205ea8 = 0x205ea8, kPadEnterPressMode205f08 = 0x205f08, kPrintf = 0x21d1c8, kStateRead = 0x1d7438, kIdRead = 0x1d74d0, kExtIdRead = 0x1d74f8, kAnalogCount = 0x1d7550, kMainModeSet = 0x1d757c, kReq42a = 0x1d7590, kReq42b = 0x1d75b8, kActInfo = 0x1d75e0, kAligned = 0x1d7660, kAlignFailPrinted = 0x1d7674, kReq70 = 0x1d7694, kReq71a = 0x1d76a8, kReq71b = 0x1d76d0, kPress72 = 0x1d76ec, kPress75 = 0x1d772c, kPressEntered = 0x1d774c, kReq77a = 0x1d777c, kReq77b = 0x1d77a4, kPadReadDone = 0x1d7818, kAlignByte = 0x1d7618
     };
+    const RegVar bssPage{call, s5}; // s5
     uint32_t padWordOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t padDataPage = call.reg(s5); // what s5 holds (a resume re-enters here)
+    uint32_t padDataPage = bssPage; // what s5 holds (a resume re-enters here)
     uint32_t padSlotSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1453,14 +1458,14 @@ stateRead:
             const uint32_t padPhaseAt = padSlot + sym::padPhase.address;
             element<&GameBss::padPhase>(padPhaseAt) = 0;
             call.leave(v0, padPhaseAt);
-            call.leave(s5, 0x670000);
-            padDataPage = call.reg(s5);
+            bssPage = 0x670000;
+            padDataPage = bssPage;
         }
     }
     else
     {
-        call.leave(s5, 0x670000);
-        padDataPage = call.reg(s5);
+        bssPage = 0x670000;
+        padDataPage = bssPage;
     }
     {
         const uint32_t padPhaseBase = padDataPage - 0x480;
@@ -2978,6 +2983,7 @@ TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
     {
         kInputGetCtlPadAnalogAxis = 0x1d8b98, kInputUsingUSB = 0x1d8d70, kUsbChecked = 0x1d8dd0, kAxisRead = 0x1d8fa0
     };
+    const RegVar axisValue{call, s0}; // s0
     uint32_t pad = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2999,7 +3005,7 @@ TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
     call.move(s2, a1);
     pad = call.reg(s2);
     call.move(s1, a0);
-    call.leave(s0, 0);
+    axisValue = 0;
     if (call.callGuest(8, kInputUsingUSB, kUsbChecked, {argIn64(a0, call.reg64(s2))})) return;
 usbChecked:
     {
@@ -3022,7 +3028,7 @@ usbChecked:
             call.move(v0, s0);
             if (call.reg64(s1) == 0)
                 goto done;
-            call.leave(s0, 0);
+            axisValue = 0;
             goto result;
         }
     }
@@ -3037,7 +3043,7 @@ usbChecked:
                 if (c)
                     goto done;
             }
-            call.leave(s0, 0);
+            axisValue = 0;
             goto result;
         }
     }
@@ -3050,7 +3056,7 @@ usbChecked:
         call.leave(v0, steerFromCentre);
         call.leave(v1, devicePositionAt);
         call.leave(a1, springForceEffect);
-        call.leave(s0, steerFromCentre);
+        axisValue = steerFromCentre;
     }
     if (static_cast<int64_t>(wide(steerFromCentre)) < 0)
     {
@@ -3059,7 +3065,7 @@ usbChecked:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 10);
     if (call.reg64(v0) != 0)
     {
-        call.leave(s0, 0);
+        axisValue = 0;
         goto result;
     }
     call.leave(a0, 0x75);
@@ -3159,7 +3165,7 @@ storeTurn:
     {
         // turnVal;
         const uint32_t turnValAt = call.reg(a3) + sym::turnVal.address;
-        element<&GameBss::oldTurnVal>(turnValAt) = call.reg(s0);
+        element<&GameBss::oldTurnVal>(turnValAt) = axisValue;
         call.leave(v0, turnValAt);
     }
     goto result;
@@ -3173,7 +3179,7 @@ pedal:
         call.leave(v0, pedalFromCentre);
         call.leave(v1, devicePositionAt2);
         call.leave(a0, springForceEffect2);
-        call.leave(s0, pedalFromCentre);
+        axisValue = pedalFromCentre;
     }
     if (static_cast<int64_t>(wide(pedalFromCentre)) < 0)
     {
@@ -3182,14 +3188,14 @@ pedal:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 30);
     if (call.reg64(v0) != 0)
     {
-        call.leave(s0, 0);
+        axisValue = 0;
         goto result;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < -127);
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < 128);
     if (call.reg64(v0) != 0)
     {
-        call.leave(s0, 0xffffff81);
+        axisValue = 0xffffff81;
         goto result;
     }
     call.leave(v0, 0x7f);
@@ -3253,7 +3259,7 @@ axisRead:
                 call.leave(at, 0x41f00000);
                 call.leave(v0, highBelow128);
                 call.leave(v1, 0x7f);
-                call.leave(s0, highBandValue);
+                axisValue = highBandValue;
             }
             if (wide(highBelow128) == 0)
                 call.leave64(s0, 0x7full);
@@ -3267,7 +3273,7 @@ axisRead:
         {
             {
                 {
-                    const uint32_t f3Value = call.reg(s0);
+                    const uint32_t f3Value = axisValue;
                     const uint32_t asFloat2 = bozo::ps2f::fromInt(f3Value);
                     const uint32_t difference2 = bozo::fsub(ctx, asFloat2, 0x43220000u);
                     const uint32_t product2 = bozo::fmul(ctx, difference2, 0x42800000u);
@@ -3284,7 +3290,7 @@ axisRead:
                 call.leave(at, 0x3c800000);
                 call.leave(v0, midBelow65);
                 call.leave(v1, 0x40);
-                call.leave(s0, midBandValue);
+                axisValue = midBandValue;
             }
             if (wide(midBelow65) == 0)
                 call.leave64(s0, 0x40ull);
@@ -3298,7 +3304,7 @@ axisRead:
         {
             {
                 {
-                    const uint32_t f4Value2 = call.reg(s0);
+                    const uint32_t f4Value2 = axisValue;
                     const uint32_t asFloat3 = bozo::ps2f::fromInt(f4Value2);
                     const uint32_t product4 = bozo::fmul(ctx, asFloat3, 0x42800000u);
                     const uint32_t quotient2 = bozo::fdiv(ctx, product4, 0x41f00000u);
@@ -3323,7 +3329,7 @@ axisRead:
     }
     {
         {
-            const uint32_t f3Value2 = call.reg(s0);
+            const uint32_t f3Value2 = axisValue;
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f3Value2);
             const uint32_t difference3 = bozo::fsub(ctx, 0x42b80000u, asFloat4);
             const uint32_t product5 = bozo::fmul(ctx, difference3, 0xc2800000u);
@@ -3344,13 +3350,13 @@ negativeScaled:
         const uint32_t negativeValue = asInt3;
         aboveFloor = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(wide(negativeValue));
         call.leave(v0, aboveFloor);
-        call.leave(s0, negativeValue);
+        axisValue = negativeValue;
     }
     if (wide(aboveFloor) == 0)
         call.leave64(s0, call.reg64(v1));
     goto clamp;
 deadBand:
-    call.leave(s0, 0);
+    axisValue = 0;
 clamp:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 128);
     {
@@ -3358,7 +3364,7 @@ clamp:
         call.leave(v0, 0xffffff80);
         if (!c)
         {
-            call.leave(s0, 0x7f);
+            axisValue = 0x7f;
             goto smallCheck;
         }
     }
@@ -3935,6 +3941,7 @@ TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
     {
         kInputGetPadButtons = 0x1d8430, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputGetShellAnalogInput = 0x1d8c58, kPad0Done = 0x1d87c4, kPad1Done = 0x1d87d8, kShellAnalog = 0x1d8814, kHaveButtons = 0x1d898c, kHaveAnalog = 0x1d89cc, kEitherPad = 0x1d87e4, kOnePad = 0x1d87ec, kRemap = 0x1d8828, kKeyAbove0x100 = 0x1d886c, kKeyAbove0x800 = 0x1d8880, kKeyAbove0x2000 = 0x1d88a4, kKey0x100 = 0x1d88c0, kKey0x100Layout2 = 0x1d88d0, kKey0x200 = 0x1d88dc, kKey0x200Layout2 = 0x1d88f0, kKey0x400 = 0x1d88fc, kKey0x800 = 0x1d890c, kKey0x1000 = 0x1d8920, kKey0x2000 = 0x1d8930, kKey0x2000Layout2 = 0x1d8944, kKey0x4000 = 0x1d8950, kKey0x4000Layout2 = 0x1d8964, kKey0x8000 = 0x1d8970, kKey0x8000Layout2 = 0x1d8980, kButtons = 0x1d8984, kAnalog = 0x1d89c4, kNotPressed = 0x1d89d8, kReturnA0 = 0x1d89dc, kEpilogue = 0x1d89e0
     };
+    const RegVar padWordOffset{call, padOffset}; // padOffset
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -4011,9 +4018,9 @@ TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
     as<InputGetInputFrame>(call.sp())->savedS3 = call.reg64(padOffset);
     call.move(pad, a1);
     as<InputGetInputFrame>(call.sp())->savedS0 = call.reg64(key);
-    call.leave(padOffset, call.reg(pad) << 2);
+    padWordOffset = call.reg(pad) << 2;
     as<InputGetInputFrame>(call.sp())->savedRa = call.reg64(ra);
-    call.leave(v0, call.reg(padOffset) + call.reg(v0));
+    call.leave(v0, padWordOffset + call.reg(v0));
     as<InputGetInputFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.move(key, a0);
     padReady = element<&GameBss::padReady>(call.reg(v0));
@@ -4062,7 +4069,7 @@ onePad:
     {
         call.leave(v0, sym::keyWasAlreadyDown.address);
     }
-    call.leave(s1, call.reg(padOffset) + call.reg(v0));
+    call.leave(s1, padWordOffset + call.reg(v0));
     keyWasAlreadyDown = element<&GameBss::keyWasAlreadyDown>(call.reg(s1));
     call.leave(v1, keyWasAlreadyDown);
     call.move(a0, key);
@@ -4079,7 +4086,7 @@ shellAnalog:
     goto epilogue;
 remap:
     call.leave(v0, call.reg(v0) - 0x3e0);
-    call.leave(v0, call.reg(padOffset) + call.reg(v0));
+    call.leave(v0, padWordOffset + call.reg(v0));
     alternateButtons = element<&GameBss::alternateButtons>(call.reg(v0));
     call.leave(v1, alternateButtons);
     call.leave(v0, 0x800);
@@ -4275,7 +4282,7 @@ haveButtons:
         {
             call.leave(v0, sym::keyWasAlreadyDown.address);
         }
-        call.leave(v0, call.reg(padOffset) + call.reg(v0));
+        call.leave(v0, padWordOffset + call.reg(v0));
         keyWasAlreadyDown2 = element<&GameBss::keyWasAlreadyDown>(call.reg(v0));
         call.leave(v1, keyWasAlreadyDown2);
         call.leave(a0, 0);

@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
@@ -70,6 +71,7 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     {
         kUpdateFalling = 0x125940, kHierSetSwitch = 0x1d4ff8, kAfterHierSetSwitch1 = 0x1258f4, kAfterHierSetSwitch2 = 0x125924, kAfterUpdateFalling = 0x125934
     };
+    const RegVar thisDriveIn{call, a2}; // a2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &spinX = f[0]; // f0
@@ -102,7 +104,7 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
         return;
     }
     {
-        const uint32_t cs = as<DriveIn>(call.reg(a2))->cs;
+        const uint32_t cs = as<DriveIn>(thisDriveIn)->cs;
         epNode = as<HierCsPool>(cs)->epNode;
         call.leave(v0, cs);
         call.leave(v1, epNode);
@@ -113,19 +115,19 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
         call.leave(sp, call.sp() + 0x10);
         return;
     }
-    falling2 = as<DriveIn>(call.reg(a2))->falling;
+    falling2 = as<DriveIn>(thisDriveIn)->falling;
     call.leave(v0, falling2);
     if (wide(falling2) != 0)
         goto falling;
-    legHit0 = as<DriveIn>(call.reg(a2))->legHit0;
+    legHit0 = as<DriveIn>(thisDriveIn)->legHit0;
     call.leave(a0, legHit0);
     if (wide(legHit0) == 0)
     {
-        call.leave(v1, as<DriveIn>(call.reg(a2))->legHit1);
+        call.leave(v1, as<DriveIn>(thisDriveIn)->legHit1);
     }
     else
     {
-        legHit2 = as<DriveIn>(call.reg(a2))->legHit2;
+        legHit2 = as<DriveIn>(thisDriveIn)->legHit2;
         {
             const bool c = wide(legHit2) == 0;
             call.leave(v0, 1);
@@ -137,11 +139,11 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
                 goto startFall;
             }
         }
-        call.leave(v1, as<DriveIn>(call.reg(a2))->legHit1);
+        call.leave(v1, as<DriveIn>(thisDriveIn)->legHit1);
     }
     if (call.reg64(v1) == 0)
         goto checkBothFront;
-    legHit22 = as<DriveIn>(call.reg(a2))->legHit2;
+    legHit22 = as<DriveIn>(thisDriveIn)->legHit2;
     {
         const bool c = wide(legHit22) == 0;
         call.leave(v0, 1);
@@ -152,10 +154,10 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     spinY = 0x3b64c389u; // 0.00349066f
     call.leave(a1, 1);
 startFall:
-    call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
-    as<DriveIn>(call.reg(a2))->falling = call.reg(v0);
-    as<DriveIn>(call.reg(a2))->targetSpinX = spinX;
-    as<DriveIn>(call.reg(a2))->targetSpinY = spinY;
+    call.leave(a0, as<DriveIn>(thisDriveIn)->switchNode);
+    as<DriveIn>(thisDriveIn)->falling = call.reg(v0);
+    as<DriveIn>(thisDriveIn)->targetSpinX = spinX;
+    as<DriveIn>(thisDriveIn)->targetSpinY = spinY;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
@@ -177,10 +179,10 @@ checkBothFront:
         // type: a2 DriveIn
     targetSpinX = 0x3c8efa35u; // 0.0174533f
     spinX = targetSpinX;
-    call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
+    call.leave(a0, as<DriveIn>(thisDriveIn)->switchNode);
     call.leave(a1, 1);
-    as<DriveIn>(call.reg(a2))->falling = call.reg(v0);
-    as<DriveIn>(call.reg(a2))->targetSpinX = targetSpinX;
+    as<DriveIn>(thisDriveIn)->falling = call.reg(v0);
+    as<DriveIn>(thisDriveIn)->targetSpinX = targetSpinX;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);

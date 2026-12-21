@@ -117,9 +117,10 @@ TMB_ROUTINE(0x1c8780, "hdSaveColGrid__FP18_HierCollisionGrid", leaf, none)
     {
         v0 = 2, a0 = 4
     };
+    const RegVar grid{call, a0}; // a0, role 0
     const uint32_t current = sdata->colGrid;
     call.leave(v0, current);
-    if (call.reg64(a0) == 0)
+    if (grid.full() == 0)
         sdata->colGrid = 0;
     else if (current == 0)
         sdata->colGrid = hierCollisionGrid;
@@ -1734,6 +1735,7 @@ TMB_ROUTINE(0x1c5470, "hdColGrid__Fv", calls, none)
     {
         kHdTraverse = 0x1c60e8, kHdSphereTest = 0x1c6710, kHdPush = 0x1c6818, kHdAnimTransNode = 0x1c73a0, kMulVec = 0x1da1e8, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfUnitMatrix = 0x1db098, kMathfSetFVector = 0x1dc008, kFloorf = 0x2139b8, kCorner1Set = 0x1c5538, kCorner1Moved = 0x1c5550, kCorner1Row = 0x1c55c0, kCorner1Column = 0x1c55e0, kCorner2Set = 0x1c5618, kCorner2Moved = 0x1c5630, kCorner2Row = 0x1c5698, kCorner2Column = 0x1c56b8, kCorner3Set = 0x1c5718, kCorner3Moved = 0x1c5730, kCorner3Row = 0x1c5798, kCorner3Column = 0x1c57b8, kCorner4Set = 0x1c5820, kCorner4Moved = 0x1c5838, kCorner4Row = 0x1c58a0, kCorner4Column = 0x1c58c0, kPointRow = 0x1c5998, kPointColumn = 0x1c59bc, kStackReset = 0x1c5a7c, kPointSet = 0x1c5a88, kSphereTested = 0x1c5b44, kOffsetDone = 0x1c5c90, kTransformCopied = 0x1c5cfc, kTransformApplied = 0x1c5d0c, kMatrixPushed = 0x1c5d40, kAnimDone = 0x1c5f78, kRestPushed = 0x1c6064, kTraversed = 0x1c6078, kNode = 0x1c5ac0, kGridEntry = 0x1c5a28, kCell = 0x1c59f8, kType1 = 0x1c5af8, kNextNode = 0x1c5fb8, kType3 = 0x1c5bf0, kType4 = 0x1c5ca8, kType6 = 0x1c5de8, kType9 = 0x1c5fa4, kType17 = 0x1c5f64, kType25 = 0x1c5f8c, kType31 = 0x1c5ea4
     };
+    const RegVar animResult{call, v0}; // v0, role 97
     const RegVar cornerPtr{call, s0}; // s0, role 1
     const RegVar curStackAt{call, s0}; // s0, role 2,13
     const RegVar groupNode{call, s0}; // s0, role 3
@@ -2949,7 +2951,7 @@ type17:
     }
 animDone:
     call.leave(a2, as<HierGridCell>(hierGridCell)->nodes);
-    if (call.reg64(v0) != 0)
+    if (animResult.full() != 0)
         goto nextNode;
     nodesAborted = 1;
     // type: a2 HierNodeList
@@ -3176,6 +3178,8 @@ TMB_ROUTINE(0x1c60e8, "hdTraverse__FPP9_hierhead", calls, none)
     {
         kHdSphereTest = 0x1c6710, kHdPush = 0x1c6818, kHdPop = 0x1c68b8, kHdLodNode = 0x1c69a0, kHdColNode = 0x1c6ad0, kHdAnimTransNode = 0x1c73a0, kHdBspNode = 0x1c7758, kMulVec = 0x1da1e8, kMathfMulMatrix3x3 = 0x1da428, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kSphereTested = 0x1c61b0, kLodDone = 0x1c6268, kOffsetDone = 0x1c6294, kOffsetChildren = 0x1c633c, kTransformCopied = 0x1c638c, kTransformApplied = 0x1c639c, kMatrixPushed = 0x1c63d0, kChildrenPushed = 0x1c6490, kType8Pushed = 0x1c6664, kColDone = 0x1c6674, kAnimDone = 0x1c6688, kBspDone = 0x1c66a0, kPopNext = 0x1c66c8, kPopped = 0x1c66d4, kSibling = 0x1c6128, kNode = 0x1c612c, kType1 = 0x1c615c, kType2 = 0x1c625c, kType3 = 0x1c6278, kType4 = 0x1c6344, kType6 = 0x1c6498, kType8 = 0x1c65c4, kType10 = 0x1c666c, kType17 = 0x1c667c, kType18 = 0x1c6698, kType25 = 0x1c66a8, kType31 = 0x1c652c
     };
+    const RegVar lodResult{call, v0}; // v0, role 13
+    const RegVar animResult{call, v0}; // v0, role 41
     const RegVar visitNode{call, s0}; // s0, role 1
     const RegVar pushedStack{call, s2}; // s2, role 1
     const RegVar rotateMatrix{call, s3}; // s3, role 1
@@ -3406,7 +3410,7 @@ type2:
 lodDone:
     walkCursor = as<HdTraverseFrame>(call.sp())->nextSibling;
     walkNode = walkCursor;
-    if (call.reg64(v0) != 0)
+    if (lodResult.full() != 0)
     {
         if (call.checkpoint(32, kNode)) return;
         goto node;
@@ -3789,7 +3793,7 @@ type17:
 animDone:
     walkCursor = as<HdTraverseFrame>(call.sp())->nextSibling;
     walkNode = walkCursor;
-    if (call.reg64(v0) != 0)
+    if (animResult.full() != 0)
     {
         if (call.checkpoint(32, kNode)) return;
         goto node;
@@ -3850,6 +3854,7 @@ TMB_ROUTINE(0x1c6818, "hdPush__FPP9_hierheadiP8_fvectorUiP17_animCharInstance", 
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, sp = 29
     };
+    const RegVar position{call, a2}; // a2, role 0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     {
@@ -3868,7 +3873,7 @@ TMB_ROUTINE(0x1c6818, "hdPush__FPP9_hierheadiP8_fvectorUiP17_animCharInstance", 
         call.leave(t1, hdStack);
         call.leave(t2, hdStackIdx_4fbe68);
     }
-    tmb::decomp::lifted::ld128(call, call.reg(a2), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, position, &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
     {
         const uint64_t nodeFields = as<HdStack>(call.reg(t1))->nodeFields;
@@ -4062,6 +4067,7 @@ TMB_ROUTINE(0x1c6ad0, "hdColNode__FP20_hiercollisionvolume", calls, none)
     {
         kHdSphereTest = 0x1c6710, kHdPunt = 0x1c7eb0, kHdRayTest = 0x1c8280, kMulVec = 0x1da1e8, kMulTransVec = 0x1da298, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kSphereTested = 0x1c6b34, kOffsetInPoint = 0x1c6bac, kWorldPoint = 0x1c6bcc, kLocalPoint = 0x1c6bf4, kPointPlaced = 0x1c6c08, kAbovePoint = 0x1c6c3c, kOffsetInPrev = 0x1c6c54, kWorldPrev = 0x1c6c68, kStep = 0x1c6c7c, kLocalStep = 0x1c6c94, kStillPoint = 0x1c6d20, kStepClamped = 0x1c6d34, kClampedPrev = 0x1c6d48, kShortPrev = 0x1c6d64, kPrevPlaced = 0x1c6d74, kPointDot = 0x1c6dac, kPrevDot = 0x1c6ddc, kPunted = 0x1c6e68, kRayTested = 0x1c6e9c, kSingleStep = 0x1c6ee4, kSingleLocalStep = 0x1c6f04, kSinglePrev = 0x1c6f18, kSinglePointDot = 0x1c6f44, kSinglePrevDot = 0x1c6f7c, kSinglePunted = 0x1c6fe8, kSingleRayTested = 0x1c7010, kPlane = 0x1c6d90, kPoint = 0x1c6b70, kSinglePlane = 0x1c6f28
     };
+    const RegVar sphereHit{call, v0}; // v0, role 2
     const RegVar topBitsMask{call, s0}; // s0, role 1
     const RegVar stepPtr{call, s0}; // s0, role 2,4
     const RegVar planePtr{call, s0}; // s0, role 3
@@ -4176,7 +4182,7 @@ TMB_ROUTINE(0x1c6ad0, "hdColNode__FP20_hiercollisionvolume", calls, none)
     if (call.callGuest(8, kHdSphereTest, kSphereTested, {argIn(a0, hiercollisionvolume2Saved + 0x10), argIn64(a1, spherePointAt.full())})) return;
 sphereTested:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = sphereHit.full() == 0;
         call.leave(v0, sdata->sphereOnlyTest);
         if (c)
             goto done;
@@ -5233,6 +5239,7 @@ TMB_ROUTINE(0x1c7758, "hdBspNode__FP12_hierbspnode", calls, none)
     {
         kMulVec = 0x1da1e8, kMulTransVec = 0x1da298, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kBspVecTest = 0x201650, kMemset = 0x21d0b8, kOffsetInPoint = 0x1c7818, kWorldPoint = 0x1c783c, kLocalPoint = 0x1c7860, kPointPlaced = 0x1c7874, kAbovePoint = 0x1c78a8, kOffsetInPrev = 0x1c78c4, kWorldPrev = 0x1c78d8, kStep = 0x1c78ec, kLocalStep = 0x1c7904, kStillPoint = 0x1c7990, kStepClamped = 0x1c79a4, kClampedPrev = 0x1c79b8, kShortPrev = 0x1c79d4, kPrevPlaced = 0x1c79e4, kResultCleared = 0x1c7a28, kTested = 0x1c7a3c, kMirrorOffset = 0x1c7a90, kMirrorWorld = 0x1c7aa4, kMirrorStep = 0x1c7abc, kMirrorLocal = 0x1c7ae4, kMirrorPlaced = 0x1c7af4, kMirrorCleared = 0x1c7b1c, kMirrorTested = 0x1c7b30, kHitDepth = 0x1c7b90, kHitNormal = 0x1c7bc8, kHitOffset = 0x1c7bd8, kHitWorldOffset = 0x1c7bf8, kHitPoint = 0x1c7c10, kRayDir = 0x1c7d00, kRayCleared = 0x1c7d50, kRayTested = 0x1c7d64, kRayDepth = 0x1c7dbc, kRayNormal = 0x1c7de8, kRayOffset = 0x1c7dfc, kRayWorldOffset = 0x1c7e14, kRayHitPoint = 0x1c7e24, kPoint = 0x1c77d8
     };
+    const RegVar bspNode{call, a0}; // a0, role 0
     const RegVar prevPointPtr{call, s0}; // s0, role 2,3,4,5,6
     const RegVar resultNormalAt{call, s0}; // s0, role 8
     const RegVar mirrorAt{call, s0}; // s0, role 9
@@ -5336,8 +5343,8 @@ TMB_ROUTINE(0x1c7758, "hdBspNode__FP12_hierbspnode", calls, none)
     }
     call.open64(0x150, {{s5, 0x100}, {ra, 0x140}, {fp, 0x130}, {s7, 0x120}, {s6, 0x110}, {s4, 0xf0}, {s3, 0xe0}, {s2, 0xd0}, {s1, 0xc0}, {s0, 0xb0}});
     {
-        as<HdBspNodeFrame>(call.sp())->node = call.reg(a0);
-        const uint32_t word = as<hierbspnode>(call.reg(a0))->word;
+        as<HdBspNodeFrame>(call.sp())->node = bspNode;
+        const uint32_t word = as<hierbspnode>(bspNode)->word;
         wordTopBits = wide(word) & 0xfffffffffffc0000ull;
         call.leave(v1, 0x2c0000);
         call.leave(s5, 0xfffc0000u);
@@ -7843,6 +7850,8 @@ TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     {
         kNextLevel = 0x1c6a00, kNoHighBits = 0x1c6a64, kTakeLevel = 0x1c6aa4, kSkipLevel = 0x1c6ab8, kNoLevel = 0x1c6ac4, kEnd = 0x1c6ac8
     };
+    const RegVar nextHead{call, v1}; // v1, role 7
+    const RegVar levelCount{call, a1}; // a1, role 4
     const RegVar nextHeadSlot{call, next}; // next
     const RegVar lodNode{call, node}; // node
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -7892,10 +7901,10 @@ TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         distanceSq = product;
         f[2] = product2;
     }
-    call.leave(a1, call.read<uint16_t>((lodNode + 4)));
+    levelCount = call.read<uint16_t>((lodNode + 4));
     product3 = bozo::fmul(ctx, diffZ, diffZ);
     f[0] = product3;
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(levelCount.full()));
     sum = bozo::fadd(ctx, distanceSq, f[2]);
     distanceSq = bozo::fadd(ctx, sum, product3);
     if (call.reg64(v0) != 0)
@@ -7914,9 +7923,9 @@ TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
             }
             else
             {
-                call.leave(v1, call.read<uint32_t>(nextHeadSlot));
+                nextHead = call.read<uint32_t>(nextHeadSlot);
                 {
-                    word = as<hierhead>(call.reg(v1))->word;
+                    word = as<hierhead>(nextHead)->word;
                     wordTopBits = wide(word) & 0xfffffffffffc0000ull;
                     call.leave64(v0, wordTopBits);
                     call.leave(a0, 0x510000);

@@ -126,9 +126,10 @@ TMB_ROUTINE(0x12e948, "getPos__15FreewayTrainCarP8_fvector", calls, none)
         v0 = 2, a0 = 4, a1 = 5
     };
     constexpr uint32_t kCopyVector = 0x1daf88;
+    const RegVar outPos{call, a1}; // a1, role 0
     const uint32_t node = as<FreewayTrainCar>(freewayTrainCar)->node;
     call.leave(v0, node);
-    call.jumpGuest(kCopyVector, {argIn64(a0, call.reg64(a1)), argIn(a1, node + 0x30)});
+    call.jumpGuest(kCopyVector, {argIn64(a0, outPos.full()), argIn(a1, node + 0x30)});
 }
 
 // void FreewayTrain::getCarPos(int car, _fvector *out): car `car`'s position (the cars are 0x60 bytes from this),
@@ -141,9 +142,12 @@ TMB_ROUTINE(0x12ea00, "getCarPos__12FreewayTrainiP8_fvector", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint32_t kGetPos = 0x12e948, kCarSize = 0x60;
+    const RegVar carOffset{call, v1}; // v1, role 1
+    const RegVar carIndex{call, a1}; // a1, role 0
+    const RegVar outPos{call, a2}; // a2, role 0
     call.leave(v0, kCarSize);
-    call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kCarSize));
-    call.jumpGuest(kGetPos, {argIn64(a1, call.reg64(a2)), argIn(a0, call.reg(v1) + freewayTrain)});
+    carOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, carIndex, kCarSize));
+    call.jumpGuest(kGetPos, {argIn64(a1, outPos.full()), argIn(a0, carOffset + freewayTrain)});
 }
 
 // void FreewayTrain::initBefore(void): FreewayTrainCar::initBefore on each of the four cars (0x60 bytes each, from
@@ -267,15 +271,17 @@ TMB_ROUTINE(0x12ea18, "popCar__12FreewayTraini", calls, none)
         kGetPos = 0x12e948, kFinishExplosion = 0x12e788, kGotPos = 0x12ea3c, kFinished = 0x12ea4c
     };
     constexpr uint32_t kCarSize = 0x60;
+    const RegVar carOffset{call, v1}; // v1, role 1
+    const RegVar carIndex{call, a1}; // a1, role 0
     const RegVar poppedCar{call, s0}; // s0, role 1
     switch (call.from)
     {
     case 0:
         call.leave(v0, kCarSize);
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kCarSize));
+        carOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, carIndex, kCarSize));
         call.leave(a1, call.sp());
-        poppedCar = call.reg(v1) + call.reg(a0);
+        poppedCar = carOffset + call.reg(a0);
         if (call.callGuest(8, kGetPos, kGotPos, {argIn64(a0, poppedCar.full())}))
             return;
         [[fallthrough]];
@@ -568,6 +574,8 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     {
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x12e98c, kAfterHierCsAddToCsList = 0x12e99c, kAfterMathfSetFVector = 0x12e9d4
     };
+    const RegVar trainNode{call, v1}; // v1, role 4
+    const RegVar carCs{call, a1}; // a1, role 4
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -610,20 +618,20 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
             goto noHier;
         if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
     afterHierCsAddToCsList:
-        call.leave(a1, as<FreewayTrainCar>(self)->hier);
-        call.leave(v1, as<FreewayTrainCar>(self)->node);
+        carCs = as<FreewayTrainCar>(self)->hier;
+        trainNode = as<FreewayTrainCar>(self)->node;
     }
     // type: a1 HierCsPool
     {
         const uint32_t vector = self + 0x10;
         f[12] = 0;
-        const uint32_t cs = call.read<uint32_t>(call.reg(v1) + 0xcc);
+        const uint32_t cs = call.read<uint32_t>(trainNode + 0xcc);
         f[13] = 0u;
         f[14] = 0u;
         const uint32_t epNode = call.read<uint32_t>(cs + 0xc);
         as<FreewayTrainCar>(self)->cs = cs;
-        as<HierCsPool>(call.reg(a1))->drawMe = 0;
-        as<HierCsPool>(call.reg(a1))->epNode = epNode;
+        as<HierCsPool>(carCs)->drawMe = 0;
+        as<HierCsPool>(carCs)->epNode = epNode;
         const uint32_t hierCsPool = as<FreewayTrainCar>(self)->hier;
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->collideMe = 0;
@@ -662,6 +670,7 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     {
         kBlowDebris = 0x10de38, kPlayDestructibleSound = 0x185f90, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterMathfSetFVector = 0x12e7d8, kAfterMathfCopyVector = 0x12e7e8, kAfterMathfScaleVector = 0x12e800, kAfterParticleCreateFx = 0x12e81c, kAfterBlowDebris = 0x12e850, kAfterMathfRand = 0x12e85c, kAfterPlayDestructibleSound1 = 0x12e874, kAfterPlayDestructibleSound2 = 0x12e88c
     };
+    const RegVar soundRoll{call, v0}; // v0, role 8
     const RegVar debrisVelocityAt{call, s1}; // s1, role 1
     const RegVar thisCar{call, s2}; // s2, role 1
     const RegVar explodeAt{call, s3}; // s3, role 1
@@ -757,7 +766,7 @@ afterParticleCreateFx:
 afterBlowDebris:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a0, 0), argIn(a1, 0x14)})) return;
 afterMathfRand:
-    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound1, {argIn64(a0, explodeAt.full()), argIn(a2, call.reg(v0) + 3), argIn(a1, 0), argIn(a3, 0x2bc), argIn(t0, 0x7d0)})) return;
+    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound1, {argIn64(a0, explodeAt.full()), argIn(a2, soundRoll + 3), argIn(a1, 0), argIn(a3, 0x2bc), argIn(t0, 0x7d0)})) return;
 afterPlayDestructibleSound1:
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound2, {argIn64(a0, explodeAt.full()), argIn(a1, 0), argIn(a2, 0x41), argIn(a3, 0x2bc), argIn(t0, 0x7d0)})) return;
 afterPlayDestructibleSound2:
@@ -813,6 +822,8 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
     {
         kFinishExplosion = 0x12e788, kPlayDestructibleSound = 0x185f90, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixPRH = 0x1db370, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleCreateFx2 = 0x1e67d0, kAfterMathfSubVector = 0x12e454, kAfterMathfCopyVector1 = 0x12e464, kAfterMathfScaleVector = 0x12e494, kAfterMathfAddVector1 = 0x12e4a8, kAfterMathfAddVector2 = 0x12e4bc, kAfterMathfRotMatrixPRH = 0x12e51c, kAfterMathfMulMatrix1 = 0x12e534, kAfterMathfMulMatrix2 = 0x12e54c, kAfterMathfCopyVector2 = 0x12e560, kAfterMathfRandf1 = 0x12e578, kAfterMathfRandf2 = 0x12e5dc, kAfterMathfRandf3 = 0x12e5f4, kAfterMathfCopyVector3 = 0x12e61c, kAfterParticleCreateFx1 = 0x12e648, kAfterParticleCreateFx2 = 0x12e664, kAfterMathfRand1 = 0x12e670, kAfterPlayDestructibleSound1 = 0x12e688, kAfterMathfRand2 = 0x12e6bc, kAfterMathfRandf4 = 0x12e6e0, kAfterParticleCreateFx3 = 0x12e6f8, kAfterMathfRand3 = 0x12e704, kAfterPlayDestructibleSound2 = 0x12e71c, kAfterFinishExplosion = 0x12e750
     };
+    const RegVar soundRoll{call, v0}; // v0, role 21,27
+    const RegVar chanceRoll{call, v0}; // v0, role 24
     const RegVar riderOffset{call, s0}; // s0, role 1
     const RegVar stepVec{call, s0}; // s0, role 2
     const RegVar explodePos{call, s0}; // s0, role 3
@@ -1104,7 +1115,7 @@ afterMathfRandf1:
     afterParticleCreateFx2:
         if (call.callGuest(8, kMathfRand, kAfterMathfRand1, {argIn(a0, 0), argIn(a1, 0x11)})) return;
     afterMathfRand1:
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound1, {argIn64(a0, explodePos.full()), argIn(a2, call.reg(v0) + 0x18), argIn(a1, 0), argIn(a3, 0x2bc), argIn(t0, 0x7d0)})) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound1, {argIn64(a0, explodePos.full()), argIn(a2, soundRoll + 0x18), argIn(a1, 0), argIn(a3, 0x2bc), argIn(t0, 0x7d0)})) return;
     afterPlayDestructibleSound1:
         call.leave(a1, as<FreewayTrainCar>(freewayTrainCarSaved)->frames);
         goto countFrame;
@@ -1127,7 +1138,7 @@ afterMathfRandf1:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand2, {argIn(a0, 0), argIn(a1, 0x1e)})) return;
 afterMathfRand2:
     call.leave(v1, 0x14);
-    if (call.reg64(v0) != 0x14ull)
+    if (chanceRoll.full() != 0x14ull)
     {
         call.leave(a0, as<FreewayTrainCar>(freewayTrainCarSaved)->carIndex);
     }
@@ -1146,7 +1157,7 @@ afterMathfRand2:
     afterParticleCreateFx3:
         if (call.callGuest(8, kMathfRand, kAfterMathfRand3, {argIn(a0, 0), argIn(a1, 0x11)})) return;
     afterMathfRand3:
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound2, {argIn64(a0, explodePos.full()), argIn(a2, call.reg(v0) + 0x18), argIn(a1, 0), argIn(a3, 0x2bc), argIn(t0, 0x7d0)})) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound2, {argIn64(a0, explodePos.full()), argIn(a2, soundRoll + 0x18), argIn(a1, 0), argIn(a3, 0x2bc), argIn(t0, 0x7d0)})) return;
     afterPlayDestructibleSound2:
         call.leave(a1, as<FreewayTrainCar>(freewayTrainCarSaved)->frames);
         goto countFrame;

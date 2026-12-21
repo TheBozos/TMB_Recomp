@@ -86,6 +86,9 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     {
         kIsInteractiveAVehicle = 0x133e00, kParticleCreateFxMatrix = 0x1e67d0, kAfterIsInteractiveAVehicle = 0x10ed60, kAfterFlame1 = 0x10edd0, kAfterFlame2 = 0x10edf8
     };
+    const RegVar isVehicle{call, v0}; // v0, role 1
+    const RegVar flameHandle{call, v0}; // v0, role 7
+    const RegVar shooterOffset{call, a0}; // a0, role 4
     const RegVar thisBlimp{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -115,15 +118,15 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
 afterIsInteractiveAVehicle:
     shooterCar = as<BlimpTakeHitFrame>(call.sp())->shooterCar;
     call.leave(a0, shooterCar);
-    if (call.reg64(v0) != 0)
+    if (isVehicle.full() != 0)
     {
         call.leave(v1, 0x2d00);
         game = sdata->game;
         call.leave(v0, game);
         call.leave(a1, 1);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, shooterCar, 0x2d00u));
+        shooterOffset.setFull(bozo::mult(ctx->hi, ctx->lo, shooterCar, 0x2d00u));
         {
-            const uint32_t vehicle = game + call.reg(a0);
+            const uint32_t vehicle = game + shooterOffset;
             // type: vehicle Vehicle
             state = as<Vehicle>(vehicle)->state;
             const uint64_t savedRa = as<BlimpTakeHitFrame>(call.sp())->savedRa;
@@ -162,7 +165,7 @@ afterIsInteractiveAVehicle:
             if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame2, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn(a2, 0x1f), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
         }
     afterFlame2:
-        as<Blimp>(self)->flameFx = call.reg(v0);
+        as<Blimp>(self)->flameFx = flameHandle;
         call.leave64(ra, as<BlimpTakeHitFrame>(call.sp())->savedRa);
     }
 done:
@@ -192,6 +195,9 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     {
         kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitBlimpSound = 0x178f30, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x10e93c, kAfterMathfSetFVector2 = 0x10e958, kAfterMathfSetFVector3 = 0x10e970, kAfterMathfSetFVector4 = 0x10e98c, kAfterMathfSetFVector5 = 0x10e9a0, kAfterMathfSetFVector6 = 0x10e9b4, kAfterMathfSetFVector7 = 0x10e9c8, kAfterCsCreate = 0x10e9dc, kAfterHierCsAddToCsList = 0x10e9ec, kAfterMathfSetFVector8 = 0x10ea04, kAfterMathfSetFVector9 = 0x10ea1c, kAfterMathfRotMatrixRPH = 0x10ea2c, kAfterAdd = 0x10ea5c, kAfterRegisterFodderLock = 0x10ea94
     };
+    const RegVar newCs{call, v0}; // v0, role 8
+    const RegVar interactiveId{call, v0}; // v0, role 14
+    const RegVar blimpCs{call, a0}; // a0, role 16
     const RegVar thisBlimp{call, s0}; // s0, role 1
     uint32_t blimpSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -314,17 +320,17 @@ afterMathfSetFVector7:
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
-        as<Blimp>(blimpSaved)->cs = call.reg(v0);
-        if (call.reg64(v0) == 0)
+        as<Blimp>(blimpSaved)->cs = newCs;
+        if (newCs.full() == 0)
             goto noCs;
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, newCs.full())})) return;
     afterHierCsAddToCsList:
-        call.leave(a0, as<Blimp>(blimpSaved)->cs);
+        blimpCs = as<Blimp>(blimpSaved)->cs;
         f[12] = pathStartX;
     }
     f[14] = pathZ;
     f[13] = zero;
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, call.reg(a0) + 0x10)})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, blimpCs + 0x10)})) return;
 afterMathfSetFVector8:
     {
         const uint32_t cs = as<Blimp>(blimpSaved)->cs;
@@ -362,7 +368,7 @@ afterMathfRotMatrixRPH:
 afterAdd:
     {
         const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t nodeId = call.reg64(v0) & 0x7ffull;
+        const uint64_t nodeId = interactiveId.full() & 0x7ffull;
         // type: cs5 HierCsPool
         const uint32_t epNode = as<HierCsPool>(cs5)->epNode;
         const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
@@ -432,6 +438,8 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     {
         kUpdateDeath = 0x10ee18, kUpdateBlimpSound = 0x178f40, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kDpsub = 0x217fb0, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterUpdateDeath = 0x10eb2c, kAfterAtan2f = 0x10eb70, kAfterBoundFAngle1 = 0x10eb7c, kAfterBoundFAngle2 = 0x10eb98, kAfterSmoothEasyIn1 = 0x10ebc4, kAfterSmoothEasyInAngle = 0x10ebf4, kAfterBoundFAngle3 = 0x10ec04, kAfterMathfRotMatrixRPH = 0x10ec14, kAfterSmoothEasyIn2 = 0x10ec44, kAfterFptodp = 0x10ec54, kAfterDpsub = 0x10ec64, kAfterDptofp = 0x10ec6c, kAfterTransform = 0x10eca0, kAfterMathfAddVector = 0x10ecb4, kAfterMathfManhatDist = 0x10ecd0, kAfterHdReparentCsGrid = 0x10ed10, kAfterUpdateBlimpSound = 0x10ed24
     };
+    const RegVar csForYaw{call, v0}; // v0, role 12
+    const RegVar blimpCs{call, a0}; // a0, role 6,8
     const RegVar thisBlimp{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -574,30 +582,30 @@ afterBoundFAngle2:
         f[12] = call.read<uint32_t>(self + 0x18);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
     afterSmoothEasyIn1:
-        call.leave(a0, call.read<uint32_t>(self + 0x30));
+        blimpCs = call.read<uint32_t>(self + 0x30);
         {
             call.write<uint32_t>(self + 0x18, f[0]);
              // type: a0 HierCsPool
-            const uint32_t yaw2 = as<HierCsPool>(call.reg(a0))->yaw;
+            const uint32_t yaw2 = as<HierCsPool>(blimpCs)->yaw;
             const uint32_t difference2 = bozo::fsub(ctx, yaw2, f[0]);
-            as<HierCsPool>(call.reg(a0))->yaw = difference2;
+            as<HierCsPool>(blimpCs)->yaw = difference2;
             f[1] = difference2;
         }
         goto boundAngle;
     }
-    call.leave(v0, call.read<uint32_t>(self + 0x30));
+    csForYaw = call.read<uint32_t>(self + 0x30);
     f[13] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
     easeRate = 0x3c23d70au; // 0.01f
     easeMinStep = 0x3a83126fu; // 0.001f
     // type: v0 HierCsPool
-    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
+    f[12] = as<HierCsPool>(csForYaw)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
-    call.leave(a0, call.read<uint32_t>(self + 0x30));
+    blimpCs = call.read<uint32_t>(self + 0x30);
     // type: a0 HierCsPool
-    as<HierCsPool>(call.reg(a0))->yaw = f[0];
+    as<HierCsPool>(blimpCs)->yaw = f[0];
 boundAngle:
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, call.reg(a0) + 0x68)})) return;
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, blimpCs + 0x68)})) return;
 afterBoundFAngle3:
     {
         const uint32_t csRecord = call.read<uint32_t>(self + 0x30);
@@ -734,6 +742,9 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     {
         kPlayBlimpExplosion = 0x1859c8, kSetCarOnFire = 0x1b0560, kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kRand21d228 = 0x21d228, kAfterHdHatTest = 0x10ee5c, kAfterSmoothEasyIn = 0x10ee8c, kAfterMathfRotMatrixRPH = 0x10eecc, kAfterTransform1 = 0x10eee0, kAfterMathfAddVector1 = 0x10eef4, kAfterMathfRand = 0x10ef18, kAfterRand = 0x10ef28, kAfterMathfRandf1 = 0x10ef70, kAfterMathfRandf2 = 0x10ef88, kAfterTransform2 = 0x10efa0, kAfterMathfAddVector2 = 0x10efb4, kAfterMathfRandf3 = 0x10efcc, kAfterParticleCreateFx1 = 0x10efe4, kAfterPlayBlimpExplosion = 0x10effc, kAfterMathfManhatDist2D1 = 0x10f040, kAfterSetCarOnFire1 = 0x10f058, kAfterMathfManhatDist2D2 = 0x10f0a8, kAfterSetCarOnFire2 = 0x10f0c0, kAfterParticleCreateFx2 = 0x10f0fc, kAfterParticleKillFx = 0x10f104, kAfterMathfSetFVector1 = 0x10f12c, kAfterMathfSetFVector2 = 0x10f144, kAfterMathfSetFVector3 = 0x10f15c, kAfterMathfCopyVector = 0x10f16c, kNextCar = 0x10f020, kNextCar2 = 0x10f088
     };
+    const RegVar diceRoll{call, v0}; // v0, role 8
+    const RegVar moreCars{call, v0}; // v0, role 22,27
+    const RegVar gameAddr{call, v1}; // v1, role 17,21
     const RegVar scratchVector{call, s0}; // s0, role 1,2
     const RegVar aiCar{call, s0}; // s0, role 3
     const RegVar playerCar{call, s0}; // s0, role 4
@@ -899,7 +910,7 @@ afterHdHatTest:
         }
     afterMathfRand:
         call.leave(v1, sdata->game);
-        if (call.reg64(v0) == 0)
+        if (diceRoll.full() == 0)
         {
              if (call.callGuest(8, kRand21d228, kAfterRand)) return;
         afterRand:
@@ -973,10 +984,10 @@ afterHdHatTest:
                 if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion, {argIn(a0, explosionSound), argIn64(a1, where)})) return;
             }
         afterPlayBlimpExplosion:
-            call.leave(v1, sdata->game);
+            gameAddr = sdata->game;
         }
         {
-            const uint32_t gameHi = call.reg(v1) + 0x1b0000u;
+            const uint32_t gameHi = gameAddr + 0x1b0000u;
             aiCarCount = fieldAt<&TheGame::aiCarCount>(gameHi + 0x3dc0);
             call.leave(v0, gameHi);
             carIndex = 0;
@@ -995,7 +1006,7 @@ afterHdHatTest:
             {
         nextCar:
                 {
-                    const uint32_t gameHiBase = call.reg(v1) + gameHighPart;
+                    const uint32_t gameHiBase = gameAddr + gameHighPart;
                     const uint32_t cs7 = as<Blimp>(blimpSaved)->cs;
                     const uint32_t carOffset = index << 2;
                     const uint32_t aiVehicleAt = gameHiBase + carOffset;
@@ -1025,15 +1036,15 @@ afterHdHatTest:
                     carIndex = index + 1;
                     index = carIndex;
                 }
-                call.leave(v0, static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(carCount.full()));
-                call.leave(v1, sdata->game);
-                if (call.reg64(v0) == 0)
+                moreCars = static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(carCount.full());
+                gameAddr = sdata->game;
+                if (moreCars.full() == 0)
                     break;
                 if (call.checkpoint(32, kNextCar)) return;
             }
         }
         {
-            const uint32_t gameHi2 = call.reg(v1) + 0x1b0000u;
+            const uint32_t gameHi2 = gameAddr + 0x1b0000u;
             playerCount = fieldAt<&TheGame::playerCount>(gameHi2 + 0x3db8);
             call.leave(v0, gameHi2);
             carIndex = 0;
@@ -1052,7 +1063,7 @@ afterHdHatTest:
         {
     nextCar2:
             {
-                const uint32_t gameHiBase2 = call.reg(v1) + gameHighPart;
+                const uint32_t gameHiBase2 = gameAddr + gameHighPart;
                 const uint32_t cs8 = as<Blimp>(blimpSaved)->cs;
                 const uint32_t carOffset2 = index << 2;
                 const uint32_t playerVehicleAt = gameHiBase2 + carOffset2;
@@ -1082,9 +1093,9 @@ afterHdHatTest:
                 carIndex = index + 1;
                 index = carIndex;
             }
-            call.leave(v0, static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(carCount.full()));
+            moreCars = static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(carCount.full());
             call.leave(v1, sdata->game);
-            if (call.reg64(v0) == 0)
+            if (moreCars.full() == 0)
                 break;
             if (call.checkpoint(32, kNextCar2)) return;
         }

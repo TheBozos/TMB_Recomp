@@ -35,13 +35,14 @@ TMB_ROUTINE(0x10e4d8, "axlePauseAll__7Vehicle", calls, none)
     {
         kAnimationPause = 0x1be190, kTurningPaused = 0x10e508, kAirbornePaused = 0x10e520
     };
+    const RegVar handleOffset{call, v0}; // v0, role 1
     uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto handle = [&](uint32_t table) {
         // type: s0 Vehicle
         const uint32_t index = as<Vehicle>(self)->carId;
-        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, index, handleStride));
-        return call.reg(v0) + table;
+        handleOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, index, handleStride));
+        return handleOffset + table;
     };
     switch (call.from)
     {
@@ -94,6 +95,9 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
         kIsRunning = 0x1be660, kPauseAll = 0x10e4d8, kStart = 0x1bde30, kLandingAsked = 0x10e57c,
         kAirborneAsked = 0x10e59c, kPaused = 0x10e5ac, kStarted = 0x10e5c0, kSetState = 0x10e5c4, kEnd = 0x10e5e0
     };
+    const RegVar handleOffset{call, v0}; // v0, role 1,7
+    const RegVar carOffset{call, a0}; // a0, role 2
+    const RegVar carIndex{call, a0}; // a0, role 6
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar airborneHandles{call, s2}; // s2, role 1
     uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -113,8 +117,8 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
             call.leave(s1, 0xc);
             handleStride = call.reg(s1);
         }
-        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, index(), handleStride));
-        if (call.callGuest(8, kIsRunning, kLandingAsked, {argIn(a0, call.reg(v0) + sym::axleLanding)}))
+        handleOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, index(), handleStride));
+        if (call.callGuest(8, kIsRunning, kLandingAsked, {argIn(a0, handleOffset + sym::axleLanding)}))
             return;
         [[fallthrough]];
     case kLandingAsked:
@@ -125,8 +129,8 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
         call.leave(v0, 0x500000);
         airborneHandles = sym::axleAirborne;
         airborneTable = airborneHandles;
-        call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, index(), handleStride));
-        call.leave(a0, call.reg(a0) + airborneTable);
+        carOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, index(), handleStride));
+        call.leave(a0, carOffset + airborneTable);
         if (call.callGuest(8, kIsRunning, kAirborneAsked))
             return;
         [[fallthrough]];
@@ -141,10 +145,10 @@ TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kPaused:
-        call.leave(a0, index());
+        carIndex = index();
         call.leave(a1, 1);
-        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), handleStride));
-        if (call.callGuest(8, kStart, kStarted, {argIn(a0, call.reg(v0) + airborneTable)}))
+        handleOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, carIndex, handleStride));
+        if (call.callGuest(8, kStart, kStarted, {argIn(a0, handleOffset + airborneTable)}))
             return;
         [[fallthrough]];
     case kStarted:
@@ -187,6 +191,7 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
         kScaled = 0x10e860, kNarrowed = 0x10e868, kHeld = 0x10e8a4, kSet = 0x10e8a8
     };
     constexpr uint32_t kScale = 0x4e4bf8, kOne = 0x3f800000, kThree = 0x40400000;
+    const RegVar handleOffset{call, v0}; // v0, role 6
     uint32_t carIdSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -239,8 +244,8 @@ TMB_ROUTINE(0x10e828, "axleSetLandingSpeed__7Vehicle", calls, none)
         call.leave(v0, 0xc);
         [[fallthrough]];
     case kSet:
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carIdSaved, call.reg(v0)));
-        call.leave(a0, call.reg(v0) + sym::axleLanding);
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carIdSaved, call.reg(v0)));
+        call.leave(a0, handleOffset + sym::axleLanding);
         f[12] = landingSpeed;
         call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         call.jumpGuest(kSetSpeed);
@@ -270,6 +275,10 @@ TMB_ROUTINE(0x10e5f8, "axleCheckAirborneStart__7Vehicle", calls, none)
     {
         kAxlePauseAll = 0x10e4d8, kAnimationStart = 0x1bde30, kAnimationIsRunning = 0x1be660, kHdHatTest = 0x1cec90, kAfterAnimationIsRunning1 = 0x10e62c, kAfterAnimationIsRunning2 = 0x10e64c, kAfterHdHatTest = 0x10e664, kAfterAxlePauseAll = 0x10e6a8, kAfterAnimationStart = 0x10e6bc
     };
+    const RegVar handleOffset{call, v0}; // v0, role 2,9
+    const RegVar animRunning{call, v0}; // v0, role 3,5
+    const RegVar landingTable{call, a0}; // a0, role 1
+    const RegVar carOffset{call, a0}; // a0, role 4
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar airborneBase{call, s2}; // s2, role 1
     uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -300,17 +309,17 @@ TMB_ROUTINE(0x10e5f8, "axleCheckAirborneStart__7Vehicle", calls, none)
         // axleLanding;
         carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
         call.leave(v0, carId);
-        call.leave(a0, sym::axleLanding.address);
+        landingTable = sym::axleLanding.address;
         thisVehicle.setFull(vehicle);
         vehicleSaved = thisVehicle;
         call.leave(s1, 0xc);
         handleStride = call.reg(s1);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId, 0xcu));
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, call.reg(v0) + call.reg(a0))})) return;
+    handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId, 0xcu));
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, handleOffset + landingTable)})) return;
 afterAnimationIsRunning1:
     call.leave64(ra, as<VehicleAxleCheckAirborneStartFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (animRunning.full() == 0)
     {
         {
             carId2 = as<Vehicle>(vehicleSaved)->carId;
@@ -320,11 +329,11 @@ afterAnimationIsRunning1:
             airborneTable = airborneBase;
         }
         // axleAirborne;
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId2, handleStride));
-        call.leave(a0, call.reg(a0) + airborneTable);
+        carOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId2, handleStride));
+        call.leave(a0, carOffset + airborneTable);
         if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
     afterAnimationIsRunning2:
-        if (call.reg64(v0) != 0)
+        if (animRunning.full() != 0)
         {
             call.leave(v0, as<Vehicle>(vehicleSaved)->carId);
         }
@@ -356,8 +365,8 @@ afterAnimationIsRunning1:
             carId3 = as<Vehicle>(vehicleSaved)->carId;
             call.leave(a0, carId3);
             call.leave(a1, 1);
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
-            if (call.callGuest(8, kAnimationStart, kAfterAnimationStart, {argIn(a0, call.reg(v0) + airborneTable)})) return;
+            handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
+            if (call.callGuest(8, kAnimationStart, kAfterAnimationStart, {argIn(a0, handleOffset + airborneTable)})) return;
         afterAnimationStart:
             call.leave(v0, as<Vehicle>(vehicleSaved)->carId);
         }
@@ -405,6 +414,11 @@ TMB_ROUTINE(0x10e6f0, "axleForceLanding__7Vehicle", calls, none)
     {
         kAxlePauseAll = 0x10e4d8, kAxleSetLandingSpeed = 0x10e828, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationGetCurrentFrame = 0x1be048, kAnimationGetDirection = 0x1be5f0, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning1 = 0x10e724, kAfterAnimationGetCurrentFrame = 0x10e738, kAfterAxlePauseAll1 = 0x10e75c, kAfterAxleSetLandingSpeed1 = 0x10e764, kAfterAnimationStart1 = 0x10e780, kAfterAnimationGetDirection = 0x10e794, kAfterAnimationStartReverse = 0x10e7ac, kAfterAnimationIsRunning2 = 0x10e7c8, kAfterAxlePauseAll2 = 0x10e7d8, kAfterAxleSetLandingSpeed2 = 0x10e7e0, kAfterAnimationStart2 = 0x10e7f4
     };
+    const RegVar animRunning{call, v0}; // v0, role 2,17
+    const RegVar handleOffset{call, v0}; // v0, role 3,8,11,13,21
+    const RegVar direction{call, v0}; // v0, role 12
+    const RegVar carOffset{call, a0}; // a0, role 2
+    const RegVar landingTable{call, a0}; // a0, role 10
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar axleTable{call, s2}; // s2
     uint32_t handleStride = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -460,16 +474,16 @@ TMB_ROUTINE(0x10e6f0, "axleForceLanding__7Vehicle", calls, none)
             animationTable = axleTable;
         }
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, 0xcu));
-    call.leave(a0, call.reg(a0) + animationTable);
+    carOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId, 0xcu));
+    call.leave(a0, carOffset + animationTable);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
     carId3 = as<Vehicle>(self)->carId;
     call.leave(a0, carId3);
-    if (call.reg64(v0) != 0)
+    if (animRunning.full() != 0)
     {
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
-        if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame, {argIn(a0, call.reg(v0) + animationTable)})) return;
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
+        if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame, {argIn(a0, handleOffset + animationTable)})) return;
     afterAnimationGetCurrentFrame:
         call.leave(at, 0x41a00000); // 20.0f
         f[1] = 0x41a00000u;
@@ -488,25 +502,25 @@ afterAnimationIsRunning1:
                 carId2 = as<Vehicle>(self)->carId;
                 // axleLanding;
                 call.leave(v0, carId2);
-                call.leave(a0, sym::axleLanding.address);
+                landingTable = sym::axleLanding.address;
                 call.leave(a1, 1);
             }
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId2, handleStride));
-            if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn(a0, call.reg(v0) + call.reg(a0))})) return;
+            handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId2, handleStride));
+            if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn(a0, handleOffset + landingTable)})) return;
         afterAnimationStart1:
             call.leave(v0, as<Vehicle>(self)->carId);
             goto setLanding;
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), handleStride));
-        if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection, {argIn(a0, call.reg(v0) + animationTable)})) return;
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), handleStride));
+        if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection, {argIn(a0, handleOffset + animationTable)})) return;
     afterAnimationGetDirection:
         call.leave(a1, 0);
-        if (call.reg64(v0) == 0)
+        if (direction.full() == 0)
             goto afterAnimationStart2;
         carId4 = as<Vehicle>(self)->carId;
         call.leave(a0, carId4);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId4, handleStride));
-        if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse, {argIn(a0, call.reg(v0) + animationTable)})) return;
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId4, handleStride));
+        if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse, {argIn(a0, handleOffset + animationTable)})) return;
     afterAnimationStartReverse:
         call.leave(v0, as<Vehicle>(self)->carId);
         goto setLanding;
@@ -522,7 +536,7 @@ afterAnimationIsRunning1:
     call.leave(a0, call.reg(a0) + animationTable);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
 afterAnimationIsRunning2:
-    if (call.reg64(v0) != 0)
+    if (animRunning.full() != 0)
     {
         call.leave(v0, as<Vehicle>(self)->carId);
         goto setLanding;
@@ -534,8 +548,8 @@ afterAxleSetLandingSpeed2:
     carId5 = as<Vehicle>(self)->carId;
     call.leave(a0, carId5);
     call.leave(a1, 1);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId5, handleStride));
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn(a0, call.reg(v0) + animationTable)})) return;
+    handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId5, handleStride));
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn(a0, handleOffset + animationTable)})) return;
 afterAnimationStart2:
     call.leave(v0, as<Vehicle>(self)->carId);
 setLanding:
@@ -584,6 +598,10 @@ TMB_ROUTINE(0x10e0d0, "axleInit__7Vehicle", calls, none)
     {
         kAnimationGetHandle = 0x1bdc20, kAnimationSetToPercent = 0x1be078, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kAfterAnimationGetHandle1 = 0x10e154, kAfterAnimationSetSpeed1 = 0x10e178, kAfterAnimationSetToPercent = 0x10e18c, kAfterAnimationPause1 = 0x10e19c, kAfterAnimationGetHandle2 = 0x10e1bc, kAfterAnimationSetSpeed2 = 0x10e1e4, kAfterAnimationPause2 = 0x10e1f4, kAfterAnimationGetHandle3 = 0x10e214, kAfterAnimationSetSpeed3 = 0x10e23c
     };
+    const RegVar handleOffset{call, v0}; // v0, role 4,7,9,13,16,22
+    const RegVar slotHandleOffset{call, v1}; // v1, role 10
+    const RegVar carOffset{call, a0}; // a0, role 2,11,19
+    const RegVar fallTimeTable{call, a3}; // a3, role 1
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar animTable{call, s1}; // s1
     uint32_t handleStride = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -637,7 +655,7 @@ TMB_ROUTINE(0x10e0d0, "axleInit__7Vehicle", calls, none)
         call.leave(a0, sym::axleHeading.address);
         call.leave(a1, 0x166);
         call.leave(a2, carId2);
-        call.leave(a3, sym::axleFallTime.address);
+        fallTimeTable = sym::axleFallTime.address;
         thisVehicle.setFull(vehicle);
         vehicleSaved = thisVehicle;
         address = sym::axleTurning.address;
@@ -647,21 +665,21 @@ TMB_ROUTINE(0x10e0d0, "axleInit__7Vehicle", calls, none)
         handleStride = call.reg(s2);
     }
     // axleTurning;
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId2, 0xcu));
+    carOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId2, 0xcu));
     {
         const uint32_t slotOffset2 = carId2 << 2;
-        const uint32_t fallTimeAt = slotOffset2 + call.reg(a3);
+        const uint32_t fallTimeAt = slotOffset2 + fallTimeTable;
         element<&GameBss::axleFallTime>(fallTimeAt) = 0;
-        const uint32_t animHandle3 = call.reg(a0) + table;
+        const uint32_t animHandle3 = carOffset + table;
         call.leave(v0, fallTimeAt);
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn(a0, animHandle3), argIn(a3, 0x1a)})) return;
     }
 afterAnimationGetHandle1:
     carId3 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(a2, carId3);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
+    handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
     {
-        const uint32_t turningAt = call.reg(v0) + table;
+        const uint32_t turningAt = handleOffset + table;
         axleTurning2 = element<&GameBss::axleTurning>(turningAt);
         call.leave(v0, axleTurning2);
         call.leave(a0, turningAt);
@@ -678,21 +696,21 @@ afterAnimationGetHandle1:
         carId4 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId4);
         f[12] = f[20];
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId4, handleStride));
-        if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent, {argIn(a0, call.reg(v0) + table)})) return;
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId4, handleStride));
+        if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent, {argIn(a0, handleOffset + table)})) return;
     afterAnimationSetToPercent:
         carId5 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId5);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId5, handleStride));
-        if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1, {argIn(a0, call.reg(v0) + table)})) return;
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId5, handleStride));
+        if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1, {argIn(a0, handleOffset + table)})) return;
     afterAnimationPause1:
         carId6 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a2, carId6);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId6, handleStride));
+        carOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId6, handleStride));
     }
     {
         // axleAirborne;
-        const uint32_t animHandle4 = call.reg(a0) + sym::axleAirborne.address;
+        const uint32_t animHandle4 = carOffset + sym::axleAirborne.address;
         call.leave(v0, 0x500000);
         call.leave(a0, animHandle4);
         call.leave(a1, 0x166);
@@ -705,9 +723,9 @@ afterAnimationGetHandle1:
 afterAnimationGetHandle2:
     carId7 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(a2, carId7);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId7, handleStride));
+    handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId7, handleStride));
     {
-        const uint32_t animHandle = call.reg(v0) + table;
+        const uint32_t animHandle = handleOffset + table;
         charInstance = as<AnimHandle>(animHandle)->charInstance;
         call.leave(v0, charInstance);
         call.leave(a0, animHandle);
@@ -724,16 +742,16 @@ afterAnimationGetHandle2:
     afterAnimationSetSpeed2:
         carId8 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId8);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId8, handleStride));
-        if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2, {argIn(a0, call.reg(v0) + table)})) return;
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId8, handleStride));
+        if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2, {argIn(a0, handleOffset + table)})) return;
     afterAnimationPause2:
         carId9 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a2, carId9);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId9, handleStride));
+        carOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId9, handleStride));
     }
     {
         // axleLanding;
-        const uint32_t animHandle5 = call.reg(a0) + sym::axleLanding.address;
+        const uint32_t animHandle5 = carOffset + sym::axleLanding.address;
         call.leave(v0, 0x500000);
         call.leave(a0, animHandle5);
         call.leave(a1, 0x166);
@@ -746,9 +764,9 @@ afterAnimationGetHandle2:
 afterAnimationGetHandle3:
     carId10 = as<Vehicle>(vehicleSaved)->carId;
     call.leave(v0, carId10);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, carId10, handleStride));
+    slotHandleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId10, handleStride));
     {
-        const uint32_t animHandle2 = call.reg(v1) + table;
+        const uint32_t animHandle2 = slotHandleOffset + table;
         charInstance2 = as<AnimHandle>(animHandle2)->charInstance;
         const uint64_t savedRa = as<VehicleAxleInitFrame>(call.sp())->savedRa;
         call.leave(v1, charInstance2);
@@ -764,11 +782,11 @@ afterAnimationGetHandle3:
         carId11 = as<Vehicle>(vehicleSaved)->carId;
         call.leave(a0, carId11);
         call.leave64(ra, as<VehicleAxleInitFrame>(call.sp())->savedRa);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId11, handleStride));
+        handleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId11, handleStride));
         call.leave64(s0, as<VehicleAxleInitFrame>(call.sp())->savedS0);
         call.leave64(s2, as<VehicleAxleInitFrame>(call.sp())->savedS2);
         f[20] = as<VehicleAxleInitFrame>(call.sp())->savedF20;
-        call.leave(a0, call.reg(v0) + table);
+        call.leave(a0, handleOffset + table);
         animTable.setFull(as<VehicleAxleInitFrame>(call.sp())->savedS1);
         call.leave(sp, call.sp() + 0x50);
         call.jumpGuest(kAnimationPause);
@@ -817,6 +835,12 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     {
         kAxleForceAirborne = 0x10e548, kAxleCheckAirborneStart = 0x10e5f8, kAxleForceLanding = 0x10e6f0, kAnimationSetToPercent = 0x1be078, kAnimationIsRunning = 0x1be660, kSmoothEasyIn = 0x1ee1c8, kAfterAnimationIsRunning1 = 0x10e2f0, kAfterAnimationIsRunning2 = 0x10e310, kAfterSmoothEasyIn = 0x10e3ac, kAfterAnimationSetToPercent = 0x10e3d4, kAfterAxleForceAirborne = 0x10e468, kAfterAxleCheckAirborneStart = 0x10e478, kAfterAxleForceLanding = 0x10e4bc
     };
+    const RegVar landingRunning{call, v0}; // v0, role 5
+    const RegVar airborneBase{call, v0}; // v0, role 6
+    const RegVar airborneRunning{call, v0}; // v0, role 7
+    const RegVar axlePage{call, v0}; // v0, role 14,16,21
+    const RegVar carSlotOffset{call, a0}; // a0, role 4,9,11
+    const RegVar carHandleOffset{call, a1}; // a1, role 1
     const RegVar headingTable{call, s0}; // s0, role 2
     const RegVar thisVehicle{call, s1}; // s1, role 1
     const RegVar dataPage{call, s2}; // s2, role 1
@@ -869,11 +893,11 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     call.leave(s0, 0xc);
     dataPage = 0x500000;
     axleDataPage = dataPage;
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, carId3, 0xcu));
+    carHandleOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId3, 0xcu));
     {
         const uint32_t airborneOffset = 0x500000u - 0x3fe8;
         // axleTurning;
-        const uint32_t airborneAt = call.reg(a1) + airborneOffset;
+        const uint32_t airborneAt = carHandleOffset + airborneOffset;
         handleWord = call.read<uint32_t>(airborneAt);
         call.leave(v0, airborneAt);
         call.leave(v1, handleWord);
@@ -888,11 +912,11 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
     {
         {
             const uint32_t landingOffset = 0x500000u - 0x3ef8;
-            const uint32_t animHandle2 = call.reg(a1) + landingOffset;
+            const uint32_t animHandle2 = carHandleOffset + landingOffset;
             if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, animHandle2)})) return;
         }
     afterAnimationIsRunning1:
-        if (call.reg64(v0) != 0)
+        if (landingRunning.full() != 0)
         {
             axleSlot = as<Vehicle>(vehicleSaved)->carId;
         }
@@ -900,16 +924,16 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
         {
             {
                 carId = as<Vehicle>(vehicleSaved)->carId;
-                call.leave(v0, sym::axleAirborne.address);
+                airborneBase = sym::axleAirborne.address;
                 call.leave(a0, carId);
                 call.leave(s3, 0x500000);
             }
             // axleAirborne;
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, call.reg(s0)));
-            call.leave(a0, call.reg(a0) + call.reg(v0));
+            carSlotOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId, call.reg(s0)));
+            call.leave(a0, carSlotOffset + airborneBase);
             if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
         afterAnimationIsRunning2:
-            if (call.reg64(v0) != 0)
+            if (airborneRunning.full() != 0)
             {
                 axleSlot = as<Vehicle>(vehicleSaved)->carId;
                 goto resetHeading;
@@ -969,12 +993,12 @@ TMB_ROUTINE(0x10e280, "axleUpdate__7Vehicle", calls, none)
             call.leave(a0, 0xc);
             call.leave(v1, axleDataPage - 0x3fe8);
             f[12] = f[0];
-            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId4, 0xcu));
+            carSlotOffset.setFull(bozo::mult(ctx->hi, ctx->lo, carId4, 0xcu));
             {
                 const uint32_t slotOffset2 = carId4 << 2;
                 const uint32_t headingAt2 = slotOffset2 + headingTable;
                 element<&GameBss::axleHeading>(headingAt2) = f[0];
-                const uint32_t handle = call.reg(a0) + call.reg(v1);
+                const uint32_t handle = carSlotOffset + call.reg(v1);
                 call.leave(v0, headingAt2);
                 if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent, {argIn(a0, handle)})) return;
             }
@@ -997,18 +1021,18 @@ checkJump:
     call.leave(v1, 0xc);
     call.leave(v0, call.reg(s3) - 0x3f70);
     // type: v0 GameBss 0x90
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, axleSlot, 0xcu));
+    carSlotOffset.setFull(bozo::mult(ctx->hi, ctx->lo, axleSlot, 0xcu));
     {
-        const uint32_t animHandle = call.reg(a0) + call.reg(v0);
+        const uint32_t animHandle = carSlotOffset + call.reg(v0);
         charInstance = as<AnimHandle>(animHandle)->charInstance;
-        call.leave(v0, 0x500000);
+        axlePage = 0x500000;
         call.leave(v1, charInstance);
     }
     if (wide(charInstance) == 0)
         goto afterAxleForceLanding;
     {
-        const uint32_t landingBase = call.reg(v0) - 0x3ef8;
-        const uint32_t landingAt = call.reg(a0) + landingBase;
+        const uint32_t landingBase = axlePage - 0x3ef8;
+        const uint32_t landingAt = carSlotOffset + landingBase;
         axleLanding = element<&GameBss::axleLanding>(landingAt);
         const uint64_t savedRa2 = as<VehicleAxleUpdateFrame>(call.sp())->savedRa;
         call.leave(v0, landingAt);
@@ -1020,13 +1044,13 @@ checkJump:
     airborne2 = as<Vehicle>(vehicleSaved)->airborne;
     {
         const bool c = wide(airborne2) == 0;
-        call.leave(v0, 0x500000);
+        axlePage = 0x500000;
         if (c)
             goto onGround;
     }
     {
         const uint32_t slotOffset4 = axleSlot << 2;
-        const uint32_t stateBase = call.reg(v0) - 0x3e30;
+        const uint32_t stateBase = axlePage - 0x3e30;
         const uint32_t stateAt = slotOffset4 + stateBase;
         axleState = element<&GameBss::axleState>(stateAt);
         call.leave(v0, 0x500000);
@@ -1050,11 +1074,11 @@ checkJump:
         afterAxleCheckAirborneStart:
             axleSlot = as<Vehicle>(vehicleSaved)->carId;
         }
-        call.leave(v0, 0x500000);
+        axlePage = 0x500000;
     }
     {
         const uint32_t slotOffset5 = axleSlot << 2;
-        const uint32_t fallTimeBase = call.reg(v0) - 0x3e58;
+        const uint32_t fallTimeBase = axlePage - 0x3e58;
         // type: fallTimeAt GameBss 0x1a8
         fallTime = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
         f[0] = fallTime;

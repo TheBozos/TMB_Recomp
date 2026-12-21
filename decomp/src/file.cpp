@@ -302,21 +302,25 @@ TMB_ROUTINE(0x1c3570, "fileStringCompare__FPcT0", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kNext = 0x1c3580;
+    const RegVar firstCursor{call, v0}; // v0, role 1
+    const RegVar secondCursor{call, a0}; // a0, role 1
+    const RegVar secondName{call, a1}; // a1, role 0
+    const RegVar firstBase{call, a3}; // a3, role 1
     const RegVar charIndex{call, a2}; // a2
     if (call.from != kNext)
     {
         {
             const uint64_t first = call.reg64(a0);
             const uint32_t firstName = static_cast<uint32_t>(first);
-            call.leave(v0, firstName);
+            firstCursor = firstName;
             charIndex = 0;
-            call.leave64(a3, first);
+            firstBase.setFull(first);
         }
     }
     for (;;)
     {
-        call.leave(a0, call.reg(a1) + charIndex);
-        const int8_t x = call.read<int8_t>(call.reg(v0)), y = call.read<int8_t>(call.reg(a0));
+        secondCursor = secondName + charIndex;
+        const int8_t x = call.read<int8_t>(firstCursor), y = call.read<int8_t>(secondCursor);
         call.leave(v0, static_cast<uint32_t>(x));
         call.leave(v1, static_cast<uint32_t>(y));
         if (x != y)
@@ -325,7 +329,7 @@ TMB_ROUTINE(0x1c3570, "fileStringCompare__FPcT0", calls, v0)
         if (x == 0)
             return call.ret(1);
         const bool more = static_cast<int32_t>(charIndex) < 16;
-        call.leave(v0, call.reg(a3) + charIndex);
+        call.leave(v0, firstBase + charIndex);
         if (!more)
             return call.ret(0);
         if (call.checkpoint(32, kNext))
@@ -462,6 +466,8 @@ TMB_ROUTINE(0x1c33d0, "fileHierAddrOfSect__FUi", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kLoop = 0x1c33f0;
+    const RegVar wantedSector{call, a0}; // a0, role 0
+    const RegVar recordTable{call, a3}; // a3, role 1
     uint32_t next, count;
     if (call.from == kLoop)
     {
@@ -475,17 +481,17 @@ TMB_ROUTINE(0x1c33d0, "fileHierAddrOfSect__FUi", calls, v0)
         call.leave(a1, 0);
         if (count == 0)
             return call.ret(0);
-        call.leave(a3, sym::cdFileSystemToc + 0x1c);
+        recordTable = sym::cdFileSystemToc + 0x1c;
         next = 0;
     }
     for (;;)
     {
-        const uint32_t record = call.read<uint32_t>(call.reg(a3) + (next << 2));
+        const uint32_t record = call.read<uint32_t>(recordTable + (next << 2));
         // type: record CdFileSystemEntry
         const uint32_t sector = as<CdFileSystemEntry>(record)->extent;
         call.leave(v1, sector);
         call.leave(a1, ++next);
-        if (dru_fileSx(sector) == call.reg64(a0))
+        if (dru_fileSx(sector) == wantedSector.full())
             return call.ret(record);
         const bool more = static_cast<int32_t>(next) < static_cast<int32_t>(count);
         call.leave(v0, next << 2);
@@ -510,6 +516,7 @@ TMB_ROUTINE(0x1c3100, "fileCdRead__FllPc", calls, v0)
     {
         kSceCdRead = 0x2116d8, kSceCdSync = 0x211f50, kRead = 0x1c3128, kSynced = 0x1c3134
     };
+    const RegVar startSector{call, a1}; // a1, role 0
     switch (call.from)
     {
     case 0:
@@ -517,7 +524,7 @@ TMB_ROUTINE(0x1c3100, "fileCdRead__FllPc", calls, v0)
         const uint32_t first = call.reg(a0);
         call.leave(v0, first);
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        if (call.callGuest(8, kSceCdRead, kRead, {argIn(a0, call.reg(a1)), argIn(a3, sym::cdReadMode), argIn(a1, first)}))
+        if (call.callGuest(8, kSceCdRead, kRead, {argIn(a0, startSector), argIn(a3, sym::cdReadMode), argIn(a1, first)}))
             return;
         [[fallthrough]];
     }
@@ -643,6 +650,7 @@ TMB_ROUTINE(0x1c2810, "getIdxOfName__FPc", calls, v0)
         kFileStringCompare = 0x1c3570, kLoop = 0x1c2848, kCompared = 0x1c285c
     };
     constexpr uint32_t kNames = sym::fileStatus + 0xb1, kCount = sym::fileStatus + 0x74;
+    const RegVar compareResult{call, v0}; // v0, role 2
     const RegVar nameTable{call, s1}; // s1, role 1
     const RegVar nameSlot{call, s0}; // s0
     uint32_t nameIndex = nameSlot; // what s0 holds (a resume re-enters here)
@@ -690,7 +698,7 @@ TMB_ROUTINE(0x1c2810, "getIdxOfName__FPc", calls, v0)
             return;
     compared:
         {
-            const bool same = call.reg64(v0) != 0;
+            const bool same = compareResult.full() != 0;
             const uint32_t index = nameIndex;
             call.leave(v0, index << 24);
             if (same)
@@ -729,22 +737,29 @@ TMB_ROUTINE(0x1c2a78, "fileAddName__FPc", calls, none)
         kClear = 0x1c2a90, kCopy = 0x1c2ad0
     };
     constexpr uint32_t kStatus = sym::fileStatus;
+    const RegVar clearIndex{call, a0}; // a0, role 1
+    const RegVar statusBase{call, a0}; // a0, role 3
+    const RegVar statusAt{call, a1}; // a1, role 1
+    const RegVar nameCursor{call, a1}; // a1, role 2
+    const RegVar nameTable{call, a2}; // a2, role 1
+    const RegVar copyIndex{call, a2}; // a2, role 2
+    const RegVar nameText{call, a3}; // a3, role 1
     switch (call.from)
     {
     case 0:
         call.leave(t0, 0x4a0000);
-        call.move(a3, a0);
-        call.leave(a1, kStatus);
+        nameText.setFull(call.reg64(a0));
+        statusAt = kStatus;
         // type: a1 FileStatus -0x74
-        call.leave(a0, 0);
-        call.leave(a2, kStatus + 0xb1);
+        clearIndex = 0;
+        nameTable = kStatus + 0xb1;
         [[fallthrough]];
     case kClear:
         for (;;)
         {
-            const uint32_t last = dru_fileSb(as<FileStatus>(call.reg(a1) + 0x74)->lowByte) - 1;
-            const uint32_t byte = call.reg(a0);
-            const uint32_t at = byte + (last << 3) + last + call.reg(a2);
+            const uint32_t last = dru_fileSb(as<FileStatus>(statusAt + 0x74)->lowByte) - 1;
+            const uint32_t byte = clearIndex;
+            const uint32_t at = byte + (last << 3) + last + nameTable;
             call.leave(v1, at);
             call.leave(a0, byte + 1);
             const bool more = static_cast<int32_t>(byte + 1) < 9;
@@ -756,27 +771,27 @@ TMB_ROUTINE(0x1c2a78, "fileAddName__FPc", calls, none)
                 return;
         }
         {
-            const uint32_t first = dru_fileSb(call.read<int8_t>(call.reg(a3)));
+            const uint32_t first = dru_fileSb(call.read<int8_t>(nameText));
             call.leave(v0, first);
-            call.leave(a2, 0);
+            copyIndex = 0;
             if (first == 0)
                 return;
-            call.move(a1, a3);
-            call.leave(a0, kStatus);
+            nameCursor.setFull(nameText.full());
+            statusBase = kStatus;
         }
         [[fallthrough]];
     case kCopy:
         for (;;)
         {
-            const uint32_t c = call.read<uint8_t>(call.reg(a1));
-            const uint32_t last = dru_fileSb(call.read<int8_t>(call.reg(a0) + 0x74)) - 1;
-            const uint32_t byte = call.reg(a2);
+            const uint32_t c = call.read<uint8_t>(nameCursor);
+            const uint32_t last = dru_fileSb(call.read<int8_t>(statusBase + 0x74)) - 1;
+            const uint32_t byte = copyIndex;
             const uint32_t offset = byte + (last << 3) + last;
-            const uint32_t slot = call.reg(a0) + offset;
+            const uint32_t slot = statusBase + offset;
             call.leave(a0, slot);
             call.leave(a2, byte + 1);
             call.write<uint8_t>(slot + 0xb1, static_cast<uint8_t>(c));
-            const uint32_t next = call.reg(a3) + byte + 1;
+            const uint32_t next = nameText + byte + 1;
             call.leave(a1, next);
             const uint32_t following = dru_fileSb(call.read<int8_t>(next));
             call.leave(v1, following);
@@ -817,6 +832,9 @@ TMB_ROUTINE(0x1c2318, "fileReads__FPcPvUi", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdRead = 0x2116d8, kSceCdSync = 0x211f50, kSceCdGetError = 0x2128b8, kPrintf = 0x21d1c8, kSearched = 0x1c2368, kNotFoundPrinted = 0x1c2380, kIdle = 0x1c23b8, kReadIssued = 0x1c23d4, kReadDone = 0x1c23e4, kErrorChecked = 0x1c23ec, kErrorFetched = 0x1c2400, kErrorPrinted = 0x1c240c, kTryDone = 0x1c244c, kReadTry = 0x1c23c0
     };
+    const RegVar searchResult{call, v0}; // v0, role 1
+    const RegVar readAccepted{call, v0}; // v0, role 8
+    const RegVar cdError{call, v0}; // v0, role 10,11
     const RegVar chunkIndex{call, s0}; // s0, role 1
     const RegVar textPage{call, s0}; // s0, role 2
     const RegVar nameArg{call, s1}; // s1, role 1
@@ -874,7 +892,7 @@ TMB_ROUTINE(0x1c2318, "fileReads__FPcPvUi", calls, none)
     if (call.callGuest(8, kFileCdSearchFile, kSearched)) return;
 searched:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = searchResult.full() != 0;
         call.leave(v0, chunkIndex + 1);
         if (c)
             goto found;
@@ -920,7 +938,7 @@ readTry:
     if (call.callGuest(8, kSceCdRead, kReadIssued, {argIn64(a0, call.reg64(s5)), argIn(a1, roundedBytes >> 11), argIn(a3, sym::cdReadMode), argIn64(a2, call.reg64(s6))})) return;
 readIssued:
     call.leave(a0, 0);
-    if (call.reg64(v0) != 0)
+    if (readAccepted.full() != 0)
     {
         tryFinished = 1;
         if (call.callGuest(8, kSceCdSync, kReadDone)) return;
@@ -928,13 +946,13 @@ readIssued:
          if (call.callGuest(8, kSceCdGetError, kErrorChecked)) return;
     errorChecked:
         textPage = 0x4f0000;
-        if (call.reg64(v0) == 0)
+        if (cdError.full() == 0)
             goto tryDone;
         tryFinished = 0;
         call.leave(s0, textPage + 0x20f8);
         if (call.callGuest(8, kSceCdGetError, kErrorFetched)) return;
     errorFetched:
-        if (call.callGuest(8, kPrintf, kErrorPrinted, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
+        if (call.callGuest(8, kPrintf, kErrorPrinted, {argIn64(a0, call.reg64(s0)), argIn64(a1, cdError.full())})) return;
     errorPrinted:
          goto tryDone;
     }
@@ -987,6 +1005,9 @@ TMB_ROUTINE(0x1c24e8, "fileInitializeCd__Fv", calls, none)
     {
         kFileMakeDirTree = 0x1c2c30, kLib2121d0 = 0x2121d0, kLib2124b8 = 0x2124b8, kLib212b10 = 0x212b10, kLib225d80 = 0x225d80, kLib226f18 = 0x226f18, kLib228648 = 0x228648, kLib228690 = 0x228690, kFirstInit = 0x1c2500, kRebootTry = 0x1c2508, kRebootTried = 0x1c2510, kSyncTried = 0x1c2520, kSecondInit = 0x1c2530, kCdInitDone = 0x1c253c, kModeSet = 0x1c2544, kReset = 0x1c254c, kReadyTried = 0x1c2558, kTreeMade = 0x1c2568, kReadyAgainTried = 0x1c2578, kSyncTry = 0x1c2518, kReadyTry = 0x1c2550, kReadyAgain = 0x1c2570
     };
+    const RegVar rebootResult{call, v0}; // v0, role 3
+    const RegVar syncResult{call, v0}; // v0, role 4
+    const RegVar discState{call, v0}; // v0, role 9,12
     const RegVar textPage{call, s0}; // s0, role 1
     switch (call.from)
     {
@@ -1035,14 +1056,14 @@ rebootTry:
         call.leave(a0, textPage + 0x2150); // "cdrom0:" IOPRP213.IMG;1
         if (call.callGuest(8, kLib228690, kRebootTried)) return;
     rebootTried:
-        if (call.reg64(v0) != 0)
+        if (rebootResult.full() != 0)
             break;
         if (call.checkpoint(32, kRebootTry)) return;
     }
 syncTry:
      if (call.callGuest(8, kLib228648, kSyncTried)) return;
 syncTried:
-    if (call.reg64(v0) == 0)
+    if (syncResult.full() == 0)
     {
         if (call.checkpoint(32, kSyncTry)) return;
         goto syncTry;
@@ -1061,7 +1082,7 @@ reset:
 readyTry:
         if (call.callGuest(8, kLib2124b8, kReadyTried, {argIn(a0, 0)})) return;
     readyTried:
-        if (call.reg64(v0) == call.reg64(s0))
+        if (discState.full() == call.reg64(s0))
             break;
         if (call.checkpoint(32, kReadyTry)) return;
     }
@@ -1076,7 +1097,7 @@ readyAgain:
         if (call.callGuest(8, kLib2124b8, kReadyAgainTried, {argIn(a0, 0)})) return;
     readyAgainTried:
         call.leave64(ra, as<FileInitializeCdFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) == call.reg64(s0))
+        if (discState.full() == call.reg64(s0))
             break;
         if (call.checkpoint(32, kReadyAgain)) return;
     }
@@ -1130,6 +1151,14 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
     {
         kFourCharsToInt = 0x1c3088, kFileCdRead = 0x1c3100, kFileHierAddrOfSect = 0x1c33d0, kPrintf = 0x21d1c8, kVolumeRead = 0x1c2cf8, kRootExtent = 0x1c2d00, kRootSize = 0x1c2d0c, kSectorRead = 0x1c2df8, kExtentRead = 0x1c2e20, kSizeRead = 0x1c2e30, kParentFound = 0x1c2e90, kMissPrinted = 0x1c2eb0, kClearSector = 0x1c2c98, kClearToc = 0x1c2cc0, kNameChar = 0x1c2f90, kReserveSector = 0x1c2fe0, kRecord = 0x1c2e18, kSector = 0x1c2de0, kDirectory = 0x1c2d68
     };
+    const RegVar sectorClearBase{call, v1}; // v1, role 1
+    const RegVar tocBufferAt{call, v1}; // v1, role 2
+    const RegVar queueColumn{call, v1}; // v1, role 8
+    const RegVar queuedTotal{call, v1}; // v1, role 33,41
+    const RegVar reservedCount{call, v1}; // v1, role 37
+    const RegVar nameCursor{call, a1}; // a1, role 19
+    const RegVar nameIndex{call, a2}; // a2, role 17,18
+    const RegVar nameCharCount{call, a3}; // a3, role 16
     const RegVar queueSlot{call, s0}; // s0, role 1
     const RegVar dirSector{call, s0}; // s0, role 2,3,8,9
     const RegVar entryAdded{call, s0}; // s0, role 4,5,6,7
@@ -1205,7 +1234,7 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
         as<FileMakeDirTreeFrame>(call.sp())->queueNext = 0;
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
         as<FileMakeDirTreeFrame>(call.sp())->countColumn = countColumn3;
-        call.leave(v1, sym::cdSectorBuffer.address);
+        sectorClearBase = sym::cdSectorBuffer.address;
         queueSlot = 0;
         tocCursor = sym::cdFileSystemToc.address;
         sectorClearLeft = 0x80f;
@@ -1214,7 +1243,7 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
     {
 clearSector:
         {
-            const uint32_t sectorByteAt = sectorClearLeft + call.reg(v1);
+            const uint32_t sectorByteAt = sectorClearLeft + sectorClearBase;
             element<&GameData::cdSectorBuffer>(sectorByteAt) = 0;
             clearIndex = sectorClearLeft - 0x1;
             call.leave(v0, sectorByteAt);
@@ -1225,7 +1254,7 @@ clearSector:
         if (call.checkpoint(32, kClearSector)) return;
     }
     {
-        call.leave(v1, sym::cdFileSystemToc.address);
+        tocBufferAt = sym::cdFileSystemToc.address;
         tocClearLeft.setFull(0x8000ull);
     }
     // printf;
@@ -1233,7 +1262,7 @@ clearSector:
     {
 clearToc:
         {
-            const uint32_t tocByteAt = tocClearLeft + call.reg(v1);
+            const uint32_t tocByteAt = tocClearLeft + tocBufferAt;
             element<&CdFileSystemEntry::name>(tocByteAt) = 0;
             tocClearIndex = tocClearLeft - 0x1;
             call.leave(v0, tocByteAt);
@@ -1283,13 +1312,13 @@ rootSize:
     }
     {
         const bool c = wide(queueNext) == wide(queuedCount);
-        call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->countColumn);
+        queueColumn = as<FileMakeDirTreeFrame>(call.sp())->countColumn;
         if (c)
             goto done;
     }
     {
         const uint32_t queueOffset = call.reg(v0) << 4;
-        const uint32_t queueEntry4 = queueOffset + call.reg(v1);
+        const uint32_t queueEntry4 = queueOffset + queueColumn;
         as<FileMakeDirTreeFrame>(call.sp())->queueEntry = queueEntry4;
         const uint32_t queueNext2 = as<FileMakeDirTreeFrame>(call.sp())->queueNext;
         call.leave(v1, queueNext2);
@@ -1473,11 +1502,11 @@ entryMade:
     if (wide(flags) == 2ull)
     {
         call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->childAdded);
-        call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
+        queuedTotal = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
         if (call.reg64(v0) == 0)
             goto copyName;
         {
-            const uint32_t queueOffset4 = call.reg(v1) << 4;
+            const uint32_t queueOffset4 = queuedTotal << 4;
             const uint32_t queueSlotAt = call.sp() + queueOffset4;
             const uint64_t sizeRounded = recordBytes.full() + 0x7ffull;
             call.write<uint64_t>(queueSlotAt, entryExtent.full());
@@ -1501,7 +1530,7 @@ copyName:
         nameLength = as<IsoDirRecord>(isoDirRecord3 - 0x20)->nameLength;
         call.leave(v0, nameLength);
         call.leave(v1, isoDirRecord3);
-        call.leave(a2, 0);
+        nameIndex = 0;
     }
     if (wide(nameLength) != 0)
     {
@@ -1511,24 +1540,24 @@ copyName:
             const uint32_t cdSectorBuffer4 = element<&GameData::cdSectorBuffer>(nameLenAt2);
             // cdSectorBuffer+0x21;
             const uint32_t nameSrc = recordOffset + (sym::cdSectorBuffer.address + 0x21);
-            call.leave(a1, nameSrc);
-            call.leave(a3, cdSectorBuffer4);
+            nameCursor = nameSrc;
+            nameCharCount = cdSectorBuffer4;
         }
         while (true)
         {
     nameChar:
             {
-                const uint32_t nameDstAt = tocCursor + call.reg(a2);
-                const uint32_t name = call.read<uint8_t>(call.reg(a1));
-                const uint32_t nameIndexNext = call.reg(a2) + 1;
-                const uint32_t nameSrcNext = call.reg(a1) + 1;
+                const uint32_t nameDstAt = tocCursor + nameIndex;
+                const uint32_t name = call.read<uint8_t>(nameCursor);
+                const uint32_t nameIndexNext = nameIndex + 1;
+                const uint32_t nameSrcNext = nameCursor + 1;
                 element<&CdFileSystemEntry::name>(nameDstAt) = name;
-                moreNameChars = static_cast<int64_t>(wide(nameIndexNext)) < static_cast<int64_t>(call.reg64(a3));
+                moreNameChars = static_cast<int64_t>(wide(nameIndexNext)) < static_cast<int64_t>(nameCharCount.full());
                 call.leave(v0, moreNameChars);
                 call.leave(v1, name);
                 call.leave(a0, nameDstAt);
                 call.leave(a1, nameSrcNext);
-                call.leave(a2, nameIndexNext);
+                nameIndex = nameIndexNext;
             }
             if (wide(moreNameChars) == 0)
                 break;
@@ -1537,7 +1566,7 @@ copyName:
     }
     // type: s3 CdFileSystemEntry
     {
-        const uint32_t nameEndAt = tocCursor + call.reg(a2);
+        const uint32_t nameEndAt = tocCursor + nameIndex;
         element<&CdFileSystemEntry::name>(nameEndAt) = 0;
         flags2 = as<CdFileSystemEntry>(tocCursor)->flags;
         call.leave(v0, 2);
@@ -1555,7 +1584,7 @@ copyName:
             const uint32_t lastSectorIndex = sizeMinus1 >> 11;
             sectorsOfSize = lastSectorIndex + 1;
             call.leave(v0, sectorsOfSize);
-            call.leave(v1, 0);
+            reservedCount = 0;
             call.leave(a0, entrySize);
         }
         if (wide(sectorsOfSize) != 0)
@@ -1565,7 +1594,7 @@ copyName:
         reserveSector:
                 {
                     const uint32_t sizeMinus1b = call.reg(a0) - 0x1;
-                    const uint32_t reservedNext = call.reg(v1) + 1;
+                    const uint32_t reservedNext = reservedCount + 1;
                     const uint32_t lastSectorIndex2 = sizeMinus1b >> 11;
                     const uint32_t tocEntryNext = tocCursor + 0xa0;
                     const uint32_t sectorsOfSize2 = lastSectorIndex2 + 1;
@@ -1627,9 +1656,9 @@ nextSector:
     }
 nextDirectory:
     call.leave(v0, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
-    call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queuedCount);
+    queuedTotal = as<FileMakeDirTreeFrame>(call.sp())->queuedCount;
     {
-        const bool c = call.reg64(v0) != call.reg64(v1);
+        const bool c = call.reg64(v0) != queuedTotal.full();
         call.leave(v1, as<FileMakeDirTreeFrame>(call.sp())->queueNext);
         if (c)
         {

@@ -357,6 +357,7 @@ TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
 {
     using namespace drs_fodder;
     constexpr uint32_t kRightSet = 0x12b98c;
+    const RegVar turnOn{call, a1}; // a1, role 0
     const RegVar thisVehicle{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
@@ -368,8 +369,8 @@ TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
         thisVehicle.setFull(call.reg64(a0));
         self = thisVehicle;
         const uint32_t vehicle = self;
-        as<Vehicle>(vehicle)->braking = call.reg(a1);
-        if (call.reg64(a1) == 0)
+        as<Vehicle>(vehicle)->braking = turnOn;
+        if (turnOn.full() == 0)
             return close();
         call.leave(v0, 30);
         const uint32_t right = as<Vehicle>(vehicle)->rightSignalSwitch;
@@ -535,6 +536,7 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
     {
         kSaved = 0x12b574, kBlinked = 0x12b594, kSteered = 0x12b5c0
     };
+    const RegVar frameLimit{call, a1}; // a1, role 6
     const RegVar thisVehicle{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     bool steered = false;
@@ -638,10 +640,10 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
             call.leave(v1, flag);
             call.leave(v0, 120);
             if (flag != 0)
-                call.leave(a1, 120);
+                frameLimit = 120;
         }
     }
-    const bool under = frames < static_cast<int32_t>(call.reg(a1));
+    const bool under = frames < static_cast<int32_t>(frameLimit);
     call.leave(v0, under);
     if (under)
     {
@@ -746,6 +748,7 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
     static constexpr uint32_t kFodderLabels[4] = {0x12ae6c, 0x12ae7c, 0x12ae84, 0x12ae9c};
     static constexpr uint32_t kHighwayLabels[4] = {0x12af3c, 0x12af4c, 0x12af54, 0x12af6c};
     constexpr uint32_t kFourHundred = 0x43c80000; // 400.0f (lui at)
+    const RegVar isCheap{call, a1}; // a1, role 4,6
     for (int i = 0; i < 4; ++i)
     {
         if (call.from == kFodderLabels[i])
@@ -776,9 +779,9 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
             call.leave(v0, cs);
             const uint32_t flag = as<HierCsPool>(cs)->viewBits;
             call.leave(v1, flag);
-            call.leave(a1, flag < 1);
+            isCheap = flag < 1;
         }
-        return drs_fodderCheapMode(call, call.reg64(a1) != 0, 0x2010, kSetupCheapDriving, kUpdateCheapDriving,
+        return drs_fodderCheapMode(call, isCheap.full() != 0, 0x2010, kSetupCheapDriving, kUpdateCheapDriving,
                                    kRestoreNormalDriving, kFodderLabels);
     }
     if (busy == 0)
@@ -819,9 +822,9 @@ TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
             }
         }
         if (cheap)
-            call.leave(a1, 1);
+            isCheap = 1;
     }
-    drs_fodderCheapMode(call, call.reg64(a1) != 0, 0x200c, kHighwaySetupCheapDriving, kHighwayUpdateCheapDriving,
+    drs_fodderCheapMode(call, isCheap.full() != 0, 0x200c, kHighwaySetupCheapDriving, kHighwayUpdateCheapDriving,
                         kHighwayRestoreNormalDriving, kHighwayLabels);
 }
 TMB_RESUMES(0x12ae20, 0x12ae6cu, 0x12ae7cu, 0x12ae84u, 0x12ae9cu, 0x12af3cu, 0x12af4cu, 0x12af54u, 0x12af6cu);
@@ -1539,6 +1542,8 @@ TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
     {
         kFodderLeftTurnSignal = 0x12b678, kFodderRightTurnSignal = 0x12b710, kFodderUpdateBlinkers = 0x12b7a8, kFodderBrakeLights = 0x12b938, kFodderUpdateBrakeLights = 0x12b9e0, kHighwayFodderSetHeadlights = 0x12bc00, kUpdateSteering = 0x139bc8, kVehicleSaveAndClearPadFlags = 0x1af010, kHierSetSwitch = 0x1d4ff8, kInputGetInput = 0x1d8770, kTimerGetFieldCount = 0x1f6a48, kPrintf21d1c8 = 0x21d1c8, kAfterHighwayFodderSetHeadlights = 0x12afa0, kAfterVehicleSaveAndClearPadFlags = 0x12afa8, kAfterInputGetInput1 = 0x12afb4, kAfterFodderRightTurnSignal1 = 0x12afd0, kAfterFodderLeftTurnSignal1 = 0x12afe8, kAfterInputGetInput2 = 0x12aff8, kAfterFodderLeftTurnSignal2 = 0x12b014, kAfterFodderRightTurnSignal2 = 0x12b02c, kAfterInputGetInput3 = 0x12b040, kAfterFodderBrakeLights = 0x12b050, kAfterInputGetInput4 = 0x12b068, kAfterHierSetSwitch1 = 0x12b084, kAfterInputGetInput5 = 0x12b094, kAfterHierSetSwitch2 = 0x12b0b0, kAfterInputGetInput6 = 0x12b0bc, kAfterTimerGetFieldCount1 = 0x12b0d8, kAfterTimerGetFieldCount2 = 0x12b0ec, kAfterHierSetSwitch3 = 0x12b1ac, kAfterHierSetSwitch4 = 0x12b1c0, kAfterHierSetSwitch5 = 0x12b204, kAfterHierSetSwitch6 = 0x12b218, kAfterPrintBlinker = 0x12b238, kAfterHierSetSwitch7 = 0x12b268, kAfterHierSetSwitch8 = 0x12b27c, kAfterPrintLeft = 0x12b29c, kAfterPrintNewline = 0x12b2b4, kAfterInputGetInput7 = 0x12b2c4, kAfterFodderUpdateBlinkers = 0x12b2f4, kAfterFodderUpdateBrakeLights = 0x12b308, kAfterUpdateSteering = 0x12b334
     };
+    const RegVar buttonDown{call, v0}; // v0, role 3,8,13,15,17,19,51
+    const RegVar fieldCount{call, v0}; // v0, role 21,22
     const RegVar thisVehicle{call, s0}; // s0, role 1
     const RegVar changedField{call, s1}; // s1
     uint32_t changedThisField = changedField; // what s1 holds (a resume re-enters here)
@@ -1621,7 +1626,7 @@ afterVehicleSaveAndClearPadFlags:
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput1, {argIn(a0, 0x80), argIn(a1, 1)})) return;
 afterInputGetInput1:
     call.leave(a0, 0x20);
-    if (call.reg64(v0) != 0)
+    if (buttonDown.full() != 0)
     {
         rightBlinkTimer = as<Vehicle>(self)->rightBlinkTimer;
         call.leave(v0, rightBlinkTimer);
@@ -1644,7 +1649,7 @@ afterInputGetInput1:
     {
         if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2, {argIn(a1, 1)})) return;
     afterInputGetInput2:
-        if (call.reg64(v0) == 0)
+        if (buttonDown.full() == 0)
         {
             as<Vehicle>(self)->blinking = 0;
         }
@@ -1674,7 +1679,7 @@ checkBrake:
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput3, {argIn(a1, 1)})) return;
 afterInputGetInput3:
     call.move(a0, s0);
-    if (call.reg64(v0) != 0)
+    if (buttonDown.full() != 0)
     {
         if (call.callGuest(8, kFodderBrakeLights, kAfterFodderBrakeLights, {argIn(a1, 1)})) return;
     afterFodderBrakeLights:
@@ -1688,7 +1693,7 @@ afterInputGetInput3:
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput4, {argIn(a1, 1)})) return;
 afterInputGetInput4:
     call.leave(a0, 0x4000);
-    if (call.reg64(v0) != 0)
+    if (buttonDown.full() != 0)
     {
         headlightSwitch2 = as<Vehicle>(self)->headlightSwitch;
         call.leave(a0, headlightSwitch2);
@@ -1706,7 +1711,7 @@ afterInputGetInput4:
         if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5, {argIn(a1, 1)})) return;
     afterInputGetInput5:
         call.leave64(a0, 0 | 0x8000ull);
-        if (call.reg64(v0) != 0)
+        if (buttonDown.full() != 0)
         {
             headlightSwitch3 = as<Vehicle>(self)->headlightSwitch;
             call.leave(a0, headlightSwitch3);
@@ -1724,7 +1729,7 @@ checkCycle:
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput6, {argIn(a1, 1)})) return;
 afterInputGetInput6:
     call.leave64(a0, 0 | 0x8000ull);
-    if (call.reg64(v0) == 0)
+    if (buttonDown.full() == 0)
         goto rearm;
     flags478Byte1 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->flags478Byte1));
     call.leave64(v0, flags478Byte1);
@@ -1737,7 +1742,7 @@ afterTimerGetFieldCount1:
     lastChangeField_795 = sdata->lastChangeField_795;
     call.leave(v1, lastChangeField_795);
     call.leave(a1, sdata->whichSwitch_797);
-    if (wide(lastChangeField_795) == call.reg64(v0))
+    if (wide(lastChangeField_795) == fieldCount.full())
         goto showSwitch;
     changedField = 1;
     changedThisField = changedField;
@@ -1745,7 +1750,7 @@ afterTimerGetFieldCount1:
 afterTimerGetFieldCount2:
     whichSwitch_797 = sdata->whichSwitch_797;
     call.leave(a1, whichSwitch_797);
-    sdata->lastChangeField_795 = call.reg(v0);
+    sdata->lastChangeField_795 = fieldCount;
     if (wide(whichSwitch_797) != 0)
     {
         call.leave(v0, sdata->whichChild_796);
@@ -1958,7 +1963,7 @@ afterPrintNewline:
 rearm:
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput7, {argIn(a1, 1)})) return;
 afterInputGetInput7:
-    if (call.reg64(v0) != 0)
+    if (buttonDown.full() != 0)
     {
         call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
         goto blinkers;

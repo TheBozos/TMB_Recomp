@@ -238,6 +238,7 @@ TMB_ROUTINE(0x201318, "bspVecTestIn__FP8_hierbspP8_fvectorT1", calls, none)
     {
         kBspPointTest = 0x2015c8, kBspPlaneTest2Vec = 0x201660, kHaveDistances = 0x20134c, kPointTested = 0x201570, kD0Snapped = 0x201380, kSnapD1 = 0x201384, kPickSide = 0x2013b0, kBackSide = 0x2013d4, kSameSide = 0x2013d8, kRecurseWhole = 0x201410, kWholeTraced = 0x201418, kCrossing = 0x201420, kRecurseNear = 0x201484, kNearTraced = 0x201490, kFarIsFront = 0x2014c4, kFarSide = 0x2014c8, kRecurseFar = 0x2014e4, kFarTraced = 0x2014f0, kFromSolid = 0x201518, kHit = 0x201520, kBackContents = 0x201578, kOrient = 0x201580, kRestoreRa = 0x2015a8, kEpilogue = 0x2015ac
     };
+    const RegVar pointContents{call, v0}; // v0, role 13
     const RegVar fromPoint{call, s2}; // s2, role 1
     const RegVar entryContents{call, s2}; // s2, role 2
     const RegVar bspNode{call, node}; // node
@@ -531,7 +532,7 @@ hit:
     {
         if (call.callGuest(8, kBspPointTest, kPointTested, {argIn(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY))})) return;
     pointTested:
-        call.write<uint16_t>(testResult + 0x2e, call.reg(v0));
+        call.write<uint16_t>(testResult + 0x2e, pointContents);
     }
     else
     {

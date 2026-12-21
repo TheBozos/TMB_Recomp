@@ -71,6 +71,10 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     {
         kMathfMulVec = 0x1da1e8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kSqrtf = 0x2142d0, kAfterMulVec = 0x12d0b0, kAfterMathfNormalize = 0x12d114, kAfterDotHitO = 0x12d120, kAfterDotOO = 0x12d134, kAfterSqrtf = 0x12d164, kScaleDir = 0x12d168, kNoDirection = 0x12d198, kSetAmplitude = 0x12d19c
     };
+    const RegVar repercussionTable{call, v0}; // v0, role 1
+    const RegVar shieldScale{call, v0}; // v0, role 9
+    const RegVar shieldState{call, v1}; // v1, role 1
+    const RegVar hitAt{call, a0}; // a0, role 0
     const RegVar gamePage{call, s1}; // s1, role 1
     const RegVar hitDirAt{call, dir}; // dir
     uint32_t dataPage = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -102,18 +106,18 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     default:
         return;
     }
-    call.leave(v1, sdata->state);
+    shieldState = sdata->state;
     call.leave(sp, call.sp() - 0x50); // the frame (ra, s1, s0, f20, f21 saved below)
     {
         as<ForceFieldTakeHitFrame>(call.sp())->savedRa = call.reg64(ra);
         as<ForceFieldTakeHitFrame>(call.sp())->savedS1 = call.reg64(s1);
-        call.leave(v0, sym::repercussion.address);
+        repercussionTable = sym::repercussion.address;
     }
     as<ForceFieldTakeHitFrame>(call.sp())->savedS0 = hitDirAt.full();
     {
-        const uint32_t stateOffset = call.reg(v1) << 2;
+        const uint32_t stateOffset = shieldState << 2;
         as<ForceFieldTakeHitFrame>(call.sp())->savedF21 = f[21];
-        const uint32_t repercussionAt = stateOffset + call.reg(v0);
+        const uint32_t repercussionAt = stateOffset + repercussionTable;
         as<ForceFieldTakeHitFrame>(call.sp())->savedF20 = f[20];
         theBoss = sdata->theBoss;
         const uint32_t repercussion2 = element<&GameData::repercussion>(repercussionAt);
@@ -129,11 +133,11 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     {
         gamePage = 0x500000;
         dataPage = gamePage;
-        if (call.reg64(a0) == 0)
+        if (hitAt.full() == 0)
             goto noDirection;
         call.leave(v0, sdata->pos);
         hitDirAt = dataPage - 0x3c60; // hitDir
-        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
+        tmb::decomp::lifted::ld128(call, hitAt, &vf[11]);
         tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[12]);
         bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
         tmb::decomp::lifted::st128(call, hitDirAt, &vf[13]);
@@ -160,16 +164,16 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         quotient4 = bozo::fdiv(ctx, f[0], scale);
         as<ForceFieldTakeHitFrame>(call.sp())->originX = 0;
         quotient5 = bozo::fdiv(ctx, f[1], f[4]);
-        call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
+        shieldScale = call.read<uint32_t>(sym::bossShieldModelScale);
         {
              // type: v0 hierscale
             call.write<uint32_t>(dataPage - 0x3c60, quotient3);
             call.write<uint32_t>(hitDirAt + 4, quotient4);
             call.write<uint32_t>(hitDirAt + 8, quotient5);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetY);
+            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetY);
             const uint32_t quotient = bozo::fdiv(ctx, f0Value, scale);
             as<ForceFieldTakeHitFrame>(call.sp())->originY = quotient;
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<hierscale>(call.reg(v0))->offsetZ);
+            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<hierscale>(shieldScale)->offsetZ);
             const uint32_t quotient2 = bozo::fdiv(ctx, f1Value2, f[4]);
             as<ForceFieldTakeHitFrame>(call.sp())->originZ = quotient2;
             f[0] = quotient;
@@ -512,6 +516,8 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     {
         kElectricArcPacketUpdate = 0x1e2670, kParticleElectricArcOnSphere = 0x1e78e8, kSinf = 0x213aa0, kDpadd = 0x217f58, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kRand = 0x21d228, kAfterAmplitudeToDouble = 0x12d2c4, kAfterGapToDouble = 0x12d2d8, kAfterDpmul = 0x12d2e8, kAfterDpadd = 0x12d2f4, kAfterDptofp = 0x12d2fc, kAfterSinX = 0x12d308, kAfterSinY = 0x12d318, kAfterRandState = 0x12d420, kAfterRandHit = 0x12d658, kAfterRandHit7 = 0x12d698, kAfterRandArc = 0x12d6d0, kAfterSpawnArc = 0x12d728, kAfterArcUpdate = 0x12d7d4, kSetClutMod = 0x12d494, kMoveOldArc = 0x12d788, kState2or3 = 0x12d450, kState4 = 0x12d478, kState5 = 0x12d49c, kState6 = 0x12d4e8, kState7 = 0x12d584, kPhaseBoss1Big = 0x12d258, kPhaseBoss1 = 0x12d270, kPhaseOther = 0x12d27c, kPhaseOtherBig = 0x12d298, kPhaseOtherScale = 0x12d2b0, kAmplitude = 0x12d2b8, kXNotUnderY = 0x12d38c, kMaxOfXY = 0x12d3a0, kByBoss = 0x12d3b8, kInterval = 0x12d40c, kClutMod200 = 0x12d504, kState6Low = 0x12d510, kState6Lower = 0x12d540, kFlash = 0x12d568, kClutMod800 = 0x12d574, kState7NoClut = 0x12d5a8, kOtherState = 0x12d5b0, kClearClutMod = 0x12d5bc, kOtherBoss = 0x12d5c4, kOtherBossState = 0x12d5fc, kOtherBossState2 = 0x12d60c, kHitClut = 0x12d63c, kOtherBossState7 = 0x12d670, kClut400 = 0x12d6a8, kClutLowThirds = 0x12d6b4, kClutPick = 0x12d6b8, kArcs = 0x12d6c0, kNoHitDir = 0x12d6f0, kSpawnArc = 0x12d6f4, kNoArc = 0x12d748, kKeepClut = 0x12d768, kHitMemoryDown = 0x12d7f0, kIntervalDown = 0x12d800, kModCountDown = 0x12d810, kModCountOut = 0x12d824, kClearTrueHitDir = 0x12d828, kRestore = 0x12d82c
     };
+    const RegVar arcFxHandle{call, v0}; // v0, role 70
+    const RegVar moreArcs{call, v0}; // v0, role 74
     const RegVar arcIndex{call, s0}; // s0, role 3,4
     const RegVar dataPage{call, s2}; // s2, role 1
     const RegVar arcScale{call, s2}; // s2, role 2,3
@@ -1250,7 +1256,7 @@ afterSpawnArc:
         const uint64_t arcSlot = wide(count_4fb9c8) & 0xfull;
         const uint32_t arcSlotOffset = static_cast<uint32_t>(arcSlot) << 2;
         const uint32_t fxHandleAt = arcSlotOffset + sym::listFxHandles.address;
-        element<&GameBss::listFxHandles>(fxHandleAt) = call.reg(v0);
+        element<&GameBss::listFxHandles>(fxHandleAt) = arcFxHandle;
         call.leave(v1, fxHandleAt);
         call.leave(a0, sym::listFxHandles.address);
         call.leave(a1, count_4fb9c8);
@@ -1310,8 +1316,8 @@ moveOldArc:
     arcIndex = arcIndex + 1;
     if (call.callGuest(8, kElectricArcPacketUpdate, kAfterArcUpdate, {argIn64(t0, arcScale.full()), argIn(a1, call.reg(a1) + arcOffset)})) return;
 afterArcUpdate:
-    call.leave(v0, static_cast<int64_t>(arcIndex.full()) < 16);
-    if (call.reg64(v0) != 0)
+    moreArcs = static_cast<int64_t>(arcIndex.full()) < 16;
+    if (moreArcs.full() != 0)
     {
         call.leave(a1, sdata->count_4fb9c8);
         if (call.checkpoint(32, kMoveOldArc)) return;

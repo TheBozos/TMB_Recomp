@@ -126,15 +126,19 @@ TMB_ROUTINE(0x1c4258, "fontSetColor__Fiiii", calls, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
-    const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    const RegVar fontIndex{call, a0}; // a0, role 0
+    const RegVar redValue{call, a1}; // a1, role 0
+    const RegVar greenValue{call, a2}; // a2, role 0
+    const RegVar blueValue{call, a3}; // a3, role 0
+    const uint32_t font = sym::fontInfo + (fontIndex << 5);
     // type: font FontInfo
     call.leave(v0, sym::fontInfo);
     call.leave(v1, font);
     call.leave(t0, 0x80);
     as<FontInfo>(font)->alpha = 0x80;
-    as<FontInfo>(font)->red = static_cast<uint8_t>(call.reg(a1));
-    as<FontInfo>(font)->green = static_cast<uint8_t>(call.reg(a2));
-    as<FontInfo>(font)->blue = static_cast<uint8_t>(call.reg(a3));
+    as<FontInfo>(font)->red = static_cast<uint8_t>(redValue);
+    as<FontInfo>(font)->green = static_cast<uint8_t>(greenValue);
+    as<FontInfo>(font)->blue = static_cast<uint8_t>(blueValue);
     call.jumpGuest(0x1c4118); // fontSetColorGifTag
 }
 
@@ -152,6 +156,7 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
     {
         kStrchr = 0x21d9fc, kStrlen = 0x21dde4, kFound = 0x1c444c, kMeasured = 0x1c4460
     };
+    const RegVar lineLength{call, a0}; // a0, role 4
     const RegVar lineStart{call, s0}; // s0, role 1
     const RegVar fontId{call, s1}; // s1, role 1
     uint32_t lineText = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -181,10 +186,10 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
         const uint32_t font = sym::fontInfo + (fontIndex << 5);
         // type: font FontInfo
         call.leave(v1, font);
-        call.leave(a0, call.reg(a0) - lineText);
+        lineLength = call.reg(a0) - lineText;
         advance = std::bit_cast<uint16_t>(as<FontInfo>(font)->advance);
         call.leave(v0, advance);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), advance));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, lineLength, advance));
         return finish();
     }
     case kMeasured:
@@ -222,8 +227,9 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
     };
     constexpr uint32_t kColorTag = 1, kPrim = 0x156, kOne = 0x3f800000, kRegs = 0x10;
     constexpr uint64_t kGifTag = 0x2400000000000001ull;
+    const RegVar fontIndex{call, t2}; // t2, role 1
     const uint32_t packet = sym::packetBuf_504580;
-    call.move(t2, a0);
+    fontIndex.setFull(call.reg64(a0));
     uint32_t entry;
     if (sdata->previousGifTagType == kColorTag)
         entry = sdata->QuadCnt - 1;
@@ -241,7 +247,7 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
         entry = count + 1;
     }
     sdata->QuadCnt = entry;
-    const uint32_t font = sym::fontInfo + (call.reg(t2) << 5);
+    const uint32_t font = sym::fontInfo + (fontIndex << 5);
     const uint32_t slot = packet + (entry << 4);
     // type: slot QwData
     // type: font FontInfo
@@ -279,7 +285,8 @@ TMB_ROUTINE(0x1c41e8, "fontDimColor__Fi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kSetColorGifTag = 0x1c4118;
-    const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    const RegVar fontIndex{call, a0}; // a0, role 0
+    const uint32_t font = sym::fontInfo + (fontIndex << 5);
     // type: font FontInfo
     const uint32_t red = as<FontInfo>(font)->red >> 1;
     const uint32_t green = as<FontInfo>(font)->green >> 1;
@@ -302,7 +309,8 @@ TMB_ROUTINE(0x1c4228, "fontSetHilightColor__Fi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint32_t kSetColorGifTag = 0x1c4118;
-    const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    const RegVar fontIndex{call, a0}; // a0, role 0
+    const uint32_t font = sym::fontInfo + (fontIndex << 5);
     // type: font FontInfo
     call.leave(v1, font);
     call.leave(a2, 0x80);
@@ -352,10 +360,11 @@ TMB_ROUTINE(0x1c42c8, "fontSetCutOut__Fi", leaf, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kTest = 0x3000d, kPrim = 0x116;
+    const RegVar fontIndex{call, a0}; // a0, role 0
     const uint32_t packet = sym::packetBuf_504580;
     const uint32_t test = packet + (sdata->spriteTESTlocation << 4);
     const uint32_t fbaIndex = sdata->spriteFBAlocation;
-    const uint64_t testValue = (call.reg64(a0) << 4) | kTest;
+    const uint64_t testValue = (fontIndex.full() << 4) | kTest;
     const uint32_t prim = packet + (sdata->spritePRIMlocation << 4);
     const uint32_t fba = packet + (fbaIndex << 4);
     // type: prim QwData
@@ -475,6 +484,7 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
     {
         kStringWidth = 0x1c4428, kSpritePrint = 0x1c47d8, kMeasured = 0x1c45a0
     };
+    const RegVar textWidth{call, v0}; // v0, role 2
     const RegVar fontEntry{call, s0}; // s0, role 1
     uint32_t fontInfoSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kMeasured)
@@ -496,7 +506,7 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
     }
     const uint32_t font = fontInfoSaved;
     // type: font FontInfo
-    const uint32_t half = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
+    const uint32_t half = static_cast<uint32_t>(static_cast<int32_t>(textWidth) >> 1);
     const uint32_t x = as<FontInfo>(font)->lineStartX - half;
     call.leave(v0, half);
     call.leave(v1, x);
@@ -526,6 +536,7 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
         kGetCurView = 0x1fd230, kGetCenter = 0x1fddb0, kGetWH = 0x1fddd8,
         kView = 0x1c4610, kCentre = 0x1c4620, kView2 = 0x1c4628, kSized = 0x1c4638
     };
+    const RegVar fontIndex{call, a0}; // a0, role 0
     const RegVar fontEntry{call, s0}; // s0, role 1
     const RegVar rowCount{call, s1}; // s1, role 1
     const RegVar columnCount{call, s2}; // s2, role 1
@@ -539,7 +550,7 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
     case 0:
         call.open64(0x60, {{s0, 0x10}, {s2, 0x30}, {s1, 0x20}, {ra, 0x40}});
         call.leave(v0, sym::fontInfo);
-        fontEntry = sym::fontInfo + (call.reg(a0) << 5);
+        fontEntry = sym::fontInfo + (fontIndex << 5);
         fontRecord = fontEntry;
         as<FontSetCharSizesToFitScreenFrame>(call.sp())->savedF21 = f[21];
         columnCount.setFull(call.reg64(a1));
@@ -613,16 +624,21 @@ TMB_ROUTINE(0x1c4730, "fontSetCursorAtColumnRow__Fiii", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar fontIndex{call, a0}; // a0, role 0
+    const RegVar columnIndex{call, a1}; // a1, role 0
+    const RegVar cursorX{call, a1}; // a1, role 1
+    const RegVar rowIndex{call, a2}; // a2, role 0
+    const RegVar cursorY{call, a2}; // a2, role 1
     auto *ctx = call.ctx;
-    const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    const uint32_t font = sym::fontInfo + (fontIndex << 5);
     // type: font FontInfo
     const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(font)->advance);
     const uint32_t line = std::bit_cast<uint16_t>(as<FontInfo>(font)->lineHeight);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), advance));
-    call.leave64(a2, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a2), line));
-    as<FontInfo>(font)->penX = static_cast<uint16_t>(call.reg(a1));
-    as<FontInfo>(font)->penY = static_cast<uint16_t>(call.reg(a2));
-    as<FontInfo>(font)->lineStartX = static_cast<uint16_t>(call.reg(a1));
+    cursorX.setFull(bozo::mult(ctx->hi, ctx->lo, columnIndex, advance));
+    cursorY.setFull(bozo::mult(ctx->hi1, ctx->lo1, rowIndex, line));
+    as<FontInfo>(font)->penX = static_cast<uint16_t>(cursorX);
+    as<FontInfo>(font)->penY = static_cast<uint16_t>(cursorY);
+    as<FontInfo>(font)->lineStartX = static_cast<uint16_t>(cursorX);
 
     // The registers the original leaves.
     call.leave(v0, line);
@@ -638,16 +654,21 @@ TMB_ROUTINE(0x1c4760, "fontSetCursorAtRowColumn__Fiii", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar fontIndex{call, a0}; // a0, role 0
+    const RegVar rowIndex{call, a1}; // a1, role 0
+    const RegVar cursorY{call, a1}; // a1, role 1
+    const RegVar columnIndex{call, a2}; // a2, role 0
+    const RegVar cursorX{call, a2}; // a2, role 1
     auto *ctx = call.ctx;
-    const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    const uint32_t font = sym::fontInfo + (fontIndex << 5);
     // type: font FontInfo
     const uint32_t advance = std::bit_cast<uint16_t>(as<FontInfo>(font)->advance);
     const uint32_t line = std::bit_cast<uint16_t>(as<FontInfo>(font)->lineHeight);
-    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), advance));
-    call.leave64(a1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a1), line));
-    as<FontInfo>(font)->penX = static_cast<uint16_t>(call.reg(a2));
-    as<FontInfo>(font)->penY = static_cast<uint16_t>(call.reg(a1));
-    as<FontInfo>(font)->lineStartX = static_cast<uint16_t>(call.reg(a2));
+    cursorX.setFull(bozo::mult(ctx->hi, ctx->lo, columnIndex, advance));
+    cursorY.setFull(bozo::mult(ctx->hi1, ctx->lo1, rowIndex, line));
+    as<FontInfo>(font)->penX = static_cast<uint16_t>(cursorX);
+    as<FontInfo>(font)->penY = static_cast<uint16_t>(cursorY);
+    as<FontInfo>(font)->lineStartX = static_cast<uint16_t>(cursorX);
 
     // The registers the original leaves.
     call.leave(v0, line);
@@ -748,6 +769,8 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
     {
         kFontStringWidth = 0x1c4428, kFontBuildPrim = 0x1c4918, kAfterFontStringWidth = 0x1c4898, kAfterFontBuildPrim = 0x1c48ec, kNextChar = 0x1c4818
     };
+    const RegVar textWidth{call, v0}; // v0, role 8
+    const RegVar textByte{call, v0}; // v0, role 13
     const RegVar fontEntry{call, s0}; // s0, role 1
     const RegVar textAt{call, s1}; // s1
     uint32_t textCursor = textAt; // what s1 holds (a resume re-enters here)
@@ -853,7 +876,7 @@ carriageReturn:
     if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth, {argIn64(a1, textAt.full())})) return;
 afterFontStringWidth:
     call.leave(v1, as<FontInfo>(fontInfo2Saved)->lineStartX);
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(textWidth) >> 1));
 setX:
     call.leave(v1, call.reg(v1) - call.reg(v0));
     as<FontInfo>(fontInfo2Saved)->penX = call.reg(v1);
@@ -895,9 +918,9 @@ afterFontBuildPrim:
     textAt = textCursor + 1;
     textCursor = textAt;
 next:
-    call.leave(v0, call.read<uint8_t>(textCursor));
+    textByte = call.read<uint8_t>(textCursor);
     call.move(a1, v0);
-    if (call.reg64(v0) != 0)
+    if (textByte.full() != 0)
     {
         if (call.checkpoint(32, kNextChar)) return;
         goto nextChar;
@@ -920,12 +943,15 @@ TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
     {
         kFontSpritePrint = 0x1c47d8
     };
+    const RegVar fontIndex{call, a0}; // a0, role 0
+    const RegVar screenX{call, a1}; // a1, role 0
+    const RegVar screenY{call, a2}; // a2, role 0
     {
-        const uint32_t fontOffset = call.reg(a0) << 5;
+        const uint32_t fontOffset = fontIndex << 5;
         const uint32_t fontInfoBase = sym::fontInfo;
-        const uint32_t penX = call.reg(a1) << 4;
+        const uint32_t penX = screenX << 4;
         const uint32_t fontInfo = fontOffset + fontInfoBase;
-        const uint32_t penY = call.reg(a2) << 4;
+        const uint32_t penY = screenY << 4;
         as<FontInfo>(fontInfo)->penX = penX;
         const uint64_t text = call.reg64(a3);
         as<FontInfo>(fontInfo)->penY = penY;
@@ -953,6 +979,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
     {
         kFontStringWidth = 0x1c4428, kFontSpritePrint = 0x1c47d8, kMeasured = 0x1c4524
     };
+    const RegVar textWidth{call, v0}; // v0, role 2
     const RegVar fontEntry{call, s1}; // s1, role 1
     uint32_t fontInfoSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {s2, 0x20}, {ra, 0x50}}); };
@@ -988,7 +1015,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
 measured:
     {
         const uint32_t lineStartX = call.reg(s0) << 4;
-        const uint32_t halfWidth = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1);
+        const uint32_t halfWidth = static_cast<uint32_t>(static_cast<int32_t>(textWidth) >> 1);
         const uint32_t penX = lineStartX - halfWidth;
         const uint32_t penY = call.reg(s2) << 4;
         as<FontInfo>(fontInfoSaved)->lineStartX = lineStartX;
@@ -1183,6 +1210,11 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     {
         kViewGetCurView = 0x1fd230, kFontTagType = 2, kTagRegs = 0x53d3, kSpriteZ = 0xffffff, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x1c494c, kGotCenter = 0x1c495c, kGotViewAgain = 0x1c4964, kGotSize = 0x1c4974, kTag = 0x1c49b4, kSprite = 0x1c49f4
     };
+    const RegVar curView{call, v0}; // v0, role 2,4
+    const RegVar fontIndex{call, a0}; // a0, role 0
+    const RegVar character{call, a1}; // a1, role 0
+    const RegVar glyphUBase{call, a3}; // a3, role 6
+    const RegVar glyphVBase{call, t0}; // t0, role 6
     const RegVar primPacket{call, s2}; // s2, role 1
     const RegVar charCode{call, s1}; // s1
     uint32_t glyphChar = charCode; // what s1 holds (a resume re-enters here)
@@ -1212,8 +1244,8 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
     {
         {
-            const uint32_t charHigh = call.reg(a1) << 24;
-            const uint32_t fontOffset = call.reg(a0) << 5;
+            const uint32_t charHigh = character << 24;
+            const uint32_t fontOffset = fontIndex << 5;
             const uint32_t fontInfoBase = sym::fontInfo;
             const uint32_t charSigned = static_cast<uint32_t>(static_cast<int32_t>(charHigh) >> 24);
             const uint32_t fontRecord = fontOffset + fontInfoBase;
@@ -1232,11 +1264,11 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, curView.full()), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, curView.full()), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t centerX = as<FontBuildPrimFrame>(call.sp())->centerX;
@@ -1306,15 +1338,15 @@ sprite:
         call.leave(t0, cellStepV);
         call.leave(t2, quadCnt);
     }
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, cellStepV, glyphRow));
-    call.leave64(a3, bozo::mult(ctx->hi1, ctx->lo1, cellStepU, glyphColumn));
+    glyphVBase.setFull(bozo::mult(ctx->hi, ctx->lo, cellStepV, glyphRow));
+    glyphUBase.setFull(bozo::mult(ctx->hi1, ctx->lo1, cellStepU, glyphColumn));
     {
         const uint32_t quadOffset3 = quadCnt << 4;
         const uint32_t qwData3 = quadOffset3 + packetWideSaved;
         const uint32_t numFontSprites = sdata->numFontSprites;
-        const uint32_t glyphV = call.reg(t0) + 8;
+        const uint32_t glyphV = glyphVBase + 8;
         const uint32_t quadCnt3 = quadCnt + 1;
-        const uint32_t half0 = call.reg(a3) + 8;
+        const uint32_t half0 = glyphUBase + 8;
         call.write<uint16_t>(qwData3 + 2, glyphV);
         as<QwData>(qwData3)->half0 = half0;
         const uint32_t quadOffset2 = quadCnt3 << 4;

@@ -193,13 +193,14 @@ TMB_ROUTINE(0x1c3cc8, "fogGetFarClipRange__Fv", calls, f0)
         v0 = 2, ra = 31
     };
     constexpr uint32_t kTodActive = 0x1f7c00, kAsked = 0x1c3cd8;
+    const RegVar todIsActive{call, v0}; // v0, role 1
     if (call.from != kAsked)
     {
         call.open64(0x10, {{ra, 0}});
         if (call.callGuest(8, kTodActive, kAsked))
             return;
     }
-    call.ctx->fu[0] = call.read<uint32_t>(call.reg64(v0) != 0 ? sym::fogTODFarClip : sym::fogFarClip);
+    call.ctx->fu[0] = call.read<uint32_t>(todIsActive.full() != 0 ? sym::fogTODFarClip : sym::fogFarClip);
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1c3cc8, 0x1c3cd8u);
@@ -251,6 +252,7 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
         v0 = 2, a0 = 4, a1 = 5, ra = 31
     };
     constexpr uint32_t kTodActive = 0x1f7c00, kAsked = 0x1c3dbc, kCalcFogValues = 0x1c3b60;
+    const RegVar todIsActive{call, v0}; // v0, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &scale = f[20]; // f20
@@ -263,7 +265,7 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
             return;
     }
     f[2] = sdata->fogMinRange;
-    if (call.reg64(v0) != 0)
+    if (todIsActive.full() != 0)
     {
         fogTODMinRange = sdata->fogTODMinRange;
         call.leave(a0, sym::fogTODFA);
@@ -388,6 +390,9 @@ TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
     {
         kFogInitStats = 0x1c3810, kFogCalcFogValues = 0x1c3b60, kFogSet = 0x1c3764, kTodFogSet = 0x1c37a8, kStatsReset = 0x1c37b0
     };
+    const RegVar fogColorCtxAt{call, a0}; // a0, role 6,7
+    const RegVar volBlendAt{call, a1}; // a1, role 7
+    const RegVar dataPage{call, a3}; // a3, role 4,5
     const RegVar defaultColor{call, sixty}; // sixty
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -455,32 +460,32 @@ todFogSet:
     if (call.callGuest(8, kFogInitStats, kStatsReset))
         return;
 statsReset:
-    call.leave(a3, 0x4a0000);
+    dataPage = 0x4a0000;
     call.leaveCopy(v1, 0);
-    call.leave(a0, call.reg(a3) - 0xa50); // fogColorCtx
+    fogColorCtxAt = dataPage - 0xa50; // fogColorCtx
     call.leave(v0, 0x70000000);
-    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, fogColorCtxAt, &call.ctx->r[v1]);
     {
         const uint64_t dmaTagWord = call.reg64(v0) | 0x2ull;
-        call.write<uint32_t>(call.reg(a3) - 0xa50, static_cast<uint32_t>(dmaTagWord)); // fogColorCtx
+        call.write<uint32_t>(dataPage - 0xa50, static_cast<uint32_t>(dmaTagWord)); // fogColorCtx
         const uint64_t gifTagHigh = 0x10000000ull << 32;
         const uint64_t fogColorCtx2 = gifTagHigh | 0x8001ull;
-        element<&GameData::fogColorCtx>(call.reg(a0) + 0x10) = fogColorCtx2;
-        element<&GameData::fogColorCtx>(call.reg(a0) + 0x18) = 0xeull;
+        element<&GameData::fogColorCtx>(fogColorCtxAt + 0x10) = fogColorCtx2;
+        element<&GameData::fogColorCtx>(fogColorCtxAt + 0x18) = 0xeull;
         element<&GameBss::s_fogVolBlend>(0x500000u + 0x4428) = 0; // s_fogVolBlend
         const uint64_t savedRa = as<FogInitFrame>(call.sp())->savedRa;
         call.leave64(v0, dmaTagWord);
         call.leave(v1, 0xe);
-        call.leave(a1, sym::s_fogVolBlend.address);
+        volBlendAt = sym::s_fogVolBlend.address;
         call.leave64(a2, fogColorCtx2);
         call.leave(t0, 0x500000);
         call.leave64(ra, savedRa);
     }
     defaultColor.setFull(as<FogInitFrame>(call.sp())->savedS0);
     f[20] = as<FogInitFrame>(call.sp())->savedF20;
-    element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0xc) = 0;
-    element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0x4) = 0;
-    element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0x8) = 0;
+    element<&GameBss::s_fogVolBlend>(volBlendAt + 0xc) = 0;
+    element<&GameBss::s_fogVolBlend>(volBlendAt + 0x4) = 0;
+    element<&GameBss::s_fogVolBlend>(volBlendAt + 0x8) = 0;
     call.leave(sp, call.sp() + 0x30);
     return;
 }

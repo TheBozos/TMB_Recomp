@@ -47,10 +47,11 @@ TMB_ROUTINE(0x12e140, "cleanupOnShutdown__7Freeway", calls, none)
     {
         kPlightDestroy = 0x1eb130, kEnd = 0x12e154
     };
+    const RegVar lightHandle{call, a0}; // a0, role 1
     if (call.from == kEnd)
         return;
-    call.leave(a0, as<Freeway>(call.arg(0))->craneLight);
-    if (call.reg64(a0) != 0)
+    lightHandle = as<Freeway>(call.arg(0))->craneLight;
+    if (lightHandle.full() != 0)
         call.jumpGuest(kPlightDestroy);
 }
 TMB_RESUMES(0x12e140, 0x12e154u);
@@ -166,6 +167,7 @@ TMB_ROUTINE(0x12e160, "startBridgeDestruct__7FreewayP11_hierswitchP8_fvectorT2",
     {
         kCopyVector = 0x1daf88, kCopied = 0x12e19c, kEnd = 0x12e1b8
     };
+    const RegVar bridgeSwitch{call, a0}; // a0, role 1
     const RegVar thisFreeway{call, s0}; // s0, role 1
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -176,14 +178,14 @@ TMB_ROUTINE(0x12e160, "startBridgeDestruct__7FreewayP11_hierswitchP8_fvectorT2",
         call.leave(v0, 0xffffffffu);
         call.move(s1, a3);
         thisFreeway.setFull(call.reg64(a0));
-        call.move(a0, a1);
+        bridgeSwitch.setFull(call.reg64(a1));
         const uint32_t self = thisFreeway;
         wreckStep = as<Freeway>(self)->wreckStep;
         call.leave(v1, wreckStep);
         call.move(a1, a2);
         if (wide(wreckStep) != 0xffffffffffffffffull)
             return finish();
-        as<Freeway>(self)->bridge = call.reg(a0);
+        as<Freeway>(self)->bridge = bridgeSwitch;
         as<Freeway>(self)->wreckStep = 0;
         if (call.callGuest(8, kCopyVector, kCopied, {argIn(a0, self + 0x30)}))
             return;
@@ -328,6 +330,7 @@ TMB_ROUTINE(0x12e008, "triggerCarUnlock__7Freeway", calls, none)
     {
         kAddMessage = 0x112358, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount = 0x12e01c, kAfterAddMessage1 = 0x12e054, kAfterAddMessage2 = 0x12e06c, kNextSlot = 0x12e088
     };
+    const RegVar fieldCount{call, v0}; // v0, role 1
     const RegVar freeway{call, s0}; // s0
     uint32_t self = freeway; // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -352,7 +355,7 @@ TMB_ROUTINE(0x12e008, "triggerCarUnlock__7Freeway", calls, none)
 afterTimerGetFieldCount:
     {
         const uint32_t startFieldCount = as<Freeway>(self)->startFieldCount;
-        const uint32_t fieldCountLess400 = call.reg(v0) - 0x190;
+        const uint32_t fieldCountLess400 = fieldCount - 0x190;
         notYetTime = static_cast<int64_t>(wide(fieldCountLess400)) < static_cast<int64_t>(wide(startFieldCount));
         const uint64_t savedRa = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedRa;
         call.leave(v0, notYetTime);
@@ -571,6 +574,8 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     {
         kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kAfterMathfRandf1 = 0x12df88, kAfterMathfRandf2 = 0x12df98, kAfterMathfRandf3 = 0x12dfa8, kAfterMathfSetFVector = 0x12dfbc, kAfterParticleCreateFx = 0x12dfd4, kNextPuff = 0x12df78
     };
+    const RegVar moreDust{call, v1}; // v1, role 6
+    const RegVar isBig{call, a0}; // a0, role 0
     const RegVar dustIndex{call, s1}; // s1, role 1,2
     const RegVar vuPage{call, s3}; // s3, role 1
     const RegVar dustMinMax{call, s0}; // s0
@@ -599,7 +604,7 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     }
     call.open64(0x80, {{s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s3, 0x40}, {s0, 0x10}});
     {
-        notBig = call.reg64(a0) ^ 0x1ull;
+        notBig = isBig.full() ^ 0x1ull;
         puffCount = static_cast<uint32_t>(notBig) + 1;
         call.leave(v0, 0x14);
         call.leave64(a0, notBig);
@@ -657,10 +662,10 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
             f[12] = f[22];
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn(a2, 0)})) return;
         afterParticleCreateFx:
-            call.leave(v1, static_cast<int64_t>(dustIndex.full()) < static_cast<int64_t>(call.reg64(s2)));
+            moreDust = static_cast<int64_t>(dustIndex.full()) < static_cast<int64_t>(call.reg64(s2));
             dustMinMax = dustPage + 0x5310;
             dustBounds = dustMinMax;
-            if (call.reg64(v1) == 0)
+            if (moreDust.full() == 0)
                 break;
             if (call.checkpoint(32, kNextPuff)) return;
         }
@@ -707,6 +712,9 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     {
         kBlowDebris = 0x10de38, kBridgeDust = 0x12df20, kGetCarPos = 0x12ea00, kPopCar = 0x12ea18, kPlayDestructibleSound = 0x185f90, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationGetCurrentFrame = 0x1be048, kAnimationPause = 0x1be190, kHierSetSwitch = 0x1d4ff8, kParticleCreateFx = 0x1e6610, kAfterAnimationGetHandle1 = 0x12da80, kAfterAnimationGetHandle2 = 0x12da94, kAfterBridgeDust1 = 0x12dab4, kAfterBlowDebris = 0x12dae8, kAfterBridgeDust2 = 0x12db20, kAfterHierSetSwitch = 0x12db2c, kAfterAnimationStart1 = 0x12db38, kAfterPlayDestructibleSound = 0x12db50, kAfterAnimationGetCurrentFrame1 = 0x12db70, kAfterParticleCreateFx1 = 0x12dbb8, kAfterAnimationGetCurrentFrame2 = 0x12dbf0, kAfterAnimationGetCurrentFrame3 = 0x12dcfc, kAfterAnimationGetHandle3 = 0x12dd1c, kAfterAnimationPause = 0x12dd80, kAfterAnimationStart2 = 0x12dd8c, kAfterAnimationGetCurrentFrame4 = 0x12dd9c, kAfterGetCarPos1 = 0x12de04, kAfterParticleCreateFx2 = 0x12de20, kAfterPopCar1 = 0x12de44, kAfterGetCarPos2 = 0x12de74, kAfterParticleCreateFx3 = 0x12de90, kAfterPopCar2 = 0x12deb4, kNextChunk = 0x12db88, kNextTrainWindow = 0x12dbe8, kNextCar = 0x12ddd8, kNextTrain = 0x12dce8
     };
+    const RegVar popFrameAt{call, v0}; // v0, role 66,70
+    const RegVar moreCars{call, v0}; // v0, role 72
+    const RegVar moreTrains{call, v0}; // v0, role 73
     const RegVar chunkPosAt{call, s0}; // s0, role 2,3
     const RegVar trainHandleAt{call, s0}; // s0, role 4,5,6
     const RegVar carIndex{call, s0}; // s0, role 7,8,9
@@ -1151,9 +1159,9 @@ nextCar:
             }
         }
     afterParticleCreateFx2:
-        call.leave(v0, popFrameTable + carWordOffset);
+        popFrameAt = popFrameTable + carWordOffset;
         {
-            const uint32_t f0Value2 = call.read<uint32_t>(call.reg(v0));
+            const uint32_t f0Value2 = call.read<uint32_t>(popFrameAt);
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f0Value2);
             bozo::fcompare(ctx, bozo::ps2f::eq(asFloat5, currentFrame));
             f[0] = asFloat5;
@@ -1186,9 +1194,9 @@ nextCar:
         }
     }
 afterParticleCreateFx3:
-    call.leave(v0, popFrameTable + popOffset);
+    popFrameAt = popFrameTable + popOffset;
     {
-        const uint32_t f0Value4 = call.read<uint32_t>(call.reg(v0));
+        const uint32_t f0Value4 = call.read<uint32_t>(popFrameAt);
         const uint32_t asFloat7 = bozo::ps2f::fromInt(f0Value4);
         bozo::fcompare(ctx, bozo::ps2f::eq(asFloat7, currentFrame));
         f[0] = asFloat7;
@@ -1205,10 +1213,10 @@ carDone:
     puffFrameCursor = puffFrameAt;
     trainPuffFrameAt = trainPuffFrameCursor + 4;
     trainPuffFrameCursor = trainPuffFrameAt;
-    call.leave(v0, static_cast<int64_t>(carIndex.full()) < 4);
+    moreCars = static_cast<int64_t>(carIndex.full()) < 4;
     carSlotOffset = carWordOffset + 4;
     carWordOffset = carSlotOffset;
-    if (call.reg64(v0) != 0)
+    if (moreCars.full() != 0)
     {
         if (call.checkpoint(32, kNextCar)) return;
         goto nextCar;
@@ -1222,9 +1230,9 @@ trainAdvance:
     trainIndex.setFull(call.reg64(s6));
     train = trainIndex;
 trainCheck:
-    call.leave(v0, static_cast<int64_t>(trainIndex.full()) < 2);
+    moreTrains = static_cast<int64_t>(trainIndex.full()) < 2;
     call.leave(v1, as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles);
-    if (call.reg64(v0) != 0)
+    if (moreTrains.full() != 0)
     {
         if (call.checkpoint(32, kNextTrain)) return;
         goto nextTrain;

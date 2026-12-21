@@ -104,6 +104,10 @@ TMB_ROUTINE(0x1d1bc0, "hdPush__FPP9_hierheadiP8_fvectorT2UiP17_animCharInstance"
     {
         kFrom = 0x1d1c04, kTo = 0x1d1c10
     };
+    const RegVar pushedNodes{call, a0}; // a0, role 0
+    const RegVar matrixIdx{call, a1}; // a1, role 0
+    const RegVar nodeTotal{call, t0}; // t0, role 0
+    const RegVar animInstance{call, t1}; // t1, role 0
     uint32_t entrySaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -118,11 +122,11 @@ TMB_ROUTINE(0x1d1bc0, "hdPush__FPP9_hierheadiP8_fvectorT2UiP17_animCharInstance"
             // type: entry HdStack
             entrySaved = entry;
             const uint64_t toArg = call.reg64(a3);
-            as<HdStack>(entry)->nodes = call.reg(a0);
-            as<HdStack>(entry)->matrixIndex = static_cast<uint16_t>(call.reg(a1));
-            as<HdStack>(entry)->nodeCount = call.reg(t0);
+            as<HdStack>(entry)->nodes = pushedNodes;
+            as<HdStack>(entry)->matrixIndex = static_cast<uint16_t>(matrixIdx);
+            as<HdStack>(entry)->nodeCount = nodeTotal;
             const uint64_t from = call.reg64(a2);
-            as<HdStack>(entry)->animInst = call.reg(t1);
+            as<HdStack>(entry)->animInst = animInstance;
             call.leave(a0, entry);
             call.leave64(a1, from);
             call.leave64(s0, toArg);
@@ -182,6 +186,7 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         kFrom = 0x1d1ce0, kTo = 0x1d1cec
     };
     constexpr uint32_t kFrame = 0x30;
+    const RegVar headSlot{call, a3}; // a3, role 1
     const RegVar topEntryAt{call, s0}; // s0, role 1
     uint32_t topEntrySaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hdstack = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -206,7 +211,7 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
             const uint64_t head = call.reg64(a1);
             call.leave(v0, stackBaseLess1);
             call.leave(v1, indexOffset);
-            call.leave64(a3, head);
+            headSlot.setFull(head);
             topEntryAt = topEntry;
             topEntrySaved = topEntryAt;
             call.leave64(s1, out2);
@@ -222,7 +227,7 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
             const uint64_t topEntryFrom = topEntryAt.full();
             const uint32_t node = as<HierNodeSlot>(hierNodeSlot)->node;
             // type: a3 HierHeadRef
-            as<HierHeadRef>(call.reg(a3))->head = node;
+            as<HierHeadRef>(headSlot)->head = node;
             call.leave(v0, node);
             call.leave(v1, hierNodeSlot);
             call.leave64(a1, topEntryFrom);
@@ -302,10 +307,11 @@ TMB_ROUTINE(0x1d0288, "hdLosCsTest__FP8_fvectorT0P9_hdResultii", calls, none)
     {
         kLosTest = 0x1d02b8, kTested = 0x1d02a4
     };
+    const RegVar ignoredHandle{call, a3}; // a3, role 0
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        sdata->hdIgnoreInteractive_4fbeec = call.reg(a3);
+        sdata->hdIgnoreInteractive_4fbeec = ignoredHandle;
         call.leave(v0, 1);
         sdata->doCSTest = 1;
         if (call.callGuest(8, kLosTest, kTested, {argIn64(a3, call.reg64(t0))}))
@@ -349,6 +355,11 @@ TMB_ROUTINE(0x1d02b8, "hdLosTest__FP8_fvectorT0P9_hdResulti", calls, none)
     {
         kHdWalkColGrid = 0x1d0538, kMathfDotProduct = 0x1da710, kMathfSubVector = 0x1daf28, kTerrainCollision = 0x1f2140, kSqrtf = 0x2142d0, kMemset = 0x21d0b8, kResultCleared = 0x1d0304, kTerrainCleared = 0x1d0324, kTerrainTested = 0x1d0334, kTerrainOffset = 0x1d0350, kTerrainDistance = 0x1d035c, kObjectsTested = 0x1d0378, kDistanceFixed = 0x1d0508
     };
+    const RegVar resultSlot{call, v1}; // v1, role 13
+    const RegVar closestAt{call, a1}; // a1, role 9
+    const RegVar resultOut{call, a2}; // a2, role 0
+    const RegVar closestSrc{call, a2}; // a2, role 7
+    const RegVar isCameraTest{call, a3}; // a3, role 0
     const RegVar toPoint{call, s0}; // s0, role 1
     const RegVar terrainOffsetAt{call, s0}; // s0, role 2
     const RegVar resultAt{call, s0}; // s0, role 3
@@ -379,12 +390,12 @@ TMB_ROUTINE(0x1d02b8, "hdLosTest__FP8_fvectorT0P9_hdResulti", calls, none)
         return;
     }
     call.open64(0xe0, {{s2, 0xc0}, {s0, 0xa0}, {ra, 0xd0}});
-    sdata->cameraTest = call.reg(a3);
+    sdata->cameraTest = isCameraTest;
     fromPoint.setFull(call.reg64(a0));
     fvector = fromPoint;
     toPoint.setFull(call.reg64(a1));
     as<HdLosTestFrame>(call.sp())->savedS1 = call.reg64(s1);
-    if (call.reg64(a2) == 0)
+    if (resultOut.full() == 0)
     {
         call.leave(v0, 1);
         sdata->hdResult_4fbedc = call.sp();
@@ -392,7 +403,7 @@ TMB_ROUTINE(0x1d02b8, "hdLosTest__FP8_fvectorT0P9_hdResulti", calls, none)
     }
     else
     {
-        sdata->hdResult_4fbedc = call.reg(a2);
+        sdata->hdResult_4fbedc = resultOut;
         sdata->losFirstHit = 0;
     }
     if (call.callGuest(8, kMemset, kResultCleared, {argIn(a0, sdata->hdResult_4fbedc), argIn(a1, 0), argIn(a2, 0x40)})) return;
@@ -439,7 +450,7 @@ objectsTested:
             const uint64_t closestFirstWord = call.read<uint64_t>(0x550000u - 0x780);
             call.leave64(v0, closestHit);
             call.leave64(a0, closestFirstWord);
-            call.leave(a2, closestResult);
+            closestSrc = closestResult;
         }
         if (closestHit == 0)
             goto checkTerrain;
@@ -447,19 +458,19 @@ objectsTested:
             const uint32_t hdResult = sdata->hdResult_4fbedc;
             // type: hdResult HdResult
             call.write<uint64_t>(hdResult, call.reg64(a0));
-            const uint64_t hdClosestResult_54f880 = element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x8);
+            const uint64_t hdClosestResult_54f880 = element<&GameBss::hdClosestResult_54f880>(closestSrc + 0x8);
             call.write<uint64_t>(hdResult + 8, hdClosestResult_54f880);
-            const uint64_t hdClosestResult_54f8802 = element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x10);
+            const uint64_t hdClosestResult_54f8802 = element<&GameBss::hdClosestResult_54f880>(closestSrc + 0x10);
             call.write<uint64_t>(hdResult + 0x10, hdClosestResult_54f8802);
-            const uint64_t hdClosestResult_54f8803 = element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x18);
+            const uint64_t hdClosestResult_54f8803 = element<&GameBss::hdClosestResult_54f880>(closestSrc + 0x18);
             call.write<uint64_t>(hdResult + 0x18, hdClosestResult_54f8803);
-            const uint64_t hdClosestResult_54f8804 = element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x20);
+            const uint64_t hdClosestResult_54f8804 = element<&GameBss::hdClosestResult_54f880>(closestSrc + 0x20);
             call.write<uint64_t>(hdResult + 0x20, hdClosestResult_54f8804);
-            const uint64_t hdClosestResult_54f8805 = element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x28);
+            const uint64_t hdClosestResult_54f8805 = element<&GameBss::hdClosestResult_54f880>(closestSrc + 0x28);
             call.write<uint64_t>(hdResult + 0x28, hdClosestResult_54f8805);
-            const uint64_t hdClosestResult_54f8806 = element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x30);
+            const uint64_t hdClosestResult_54f8806 = element<&GameBss::hdClosestResult_54f880>(closestSrc + 0x30);
             call.write<uint64_t>(hdResult + 0x30, hdClosestResult_54f8806);
-            const uint64_t hdClosestResult_54f8807 = element<&GameBss::hdClosestResult_54f880>(call.reg(a2) + 0x38);
+            const uint64_t hdClosestResult_54f8807 = element<&GameBss::hdClosestResult_54f880>(closestSrc + 0x38);
             call.write<uint64_t>(hdResult + 0x38, hdClosestResult_54f8807);
             call.leave(v0, 0);
             call.leave64(v1, hdClosestResult_54f8807);
@@ -472,7 +483,7 @@ objectsTested:
         hdClosestResult = call.reg(v1) - 0x780;
         // type: hdClosestResult HdClosestResult
         hit = static_cast<uint64_t>(static_cast<int8_t>(as<HdClosestResult>(hdClosestResult)->hit));
-        call.leave(a1, hdClosestResult);
+        closestAt = hdClosestResult;
     }
     {
         const bool c = hit == 0;
@@ -495,20 +506,20 @@ objectsTested:
                 const uint64_t result00 = call.read<uint64_t>(call.reg(v1) - 0x780);
                 const uint32_t hdResult_4fbedc = sdata->hdResult_4fbedc;
                 as<CameraLos>(hdResult_4fbedc)->result00 = result00;
-                const uint64_t hdClosestResult_54f8808 = element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x8);
+                const uint64_t hdClosestResult_54f8808 = element<&GameBss::hdClosestResult_54f880>(closestAt + 0x8);
                 element<&Camera::los>(hdResult_4fbedc).result08 = hdClosestResult_54f8808;
-                const uint64_t hdClosestResult_54f8809 = element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x10);
+                const uint64_t hdClosestResult_54f8809 = element<&GameBss::hdClosestResult_54f880>(closestAt + 0x10);
                 element<&Camera::los>(hdResult_4fbedc).result10 = hdClosestResult_54f8809;
-                const uint64_t hdClosestResult_54f88010 = element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x18);
+                const uint64_t hdClosestResult_54f88010 = element<&GameBss::hdClosestResult_54f880>(closestAt + 0x18);
                 element<&Camera::los>(hdResult_4fbedc).result18 = hdClosestResult_54f88010;
-                const uint64_t hdClosestResult_54f88011 = element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x20);
+                const uint64_t hdClosestResult_54f88011 = element<&GameBss::hdClosestResult_54f880>(closestAt + 0x20);
                 element<&Camera::los>(hdResult_4fbedc).result20 = hdClosestResult_54f88011;
-                const uint64_t hdClosestResult_54f88012 = element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x28);
+                const uint64_t hdClosestResult_54f88012 = element<&GameBss::hdClosestResult_54f880>(closestAt + 0x28);
                 element<&Camera::los>(hdResult_4fbedc).result28 = hdClosestResult_54f88012;
-                const uint64_t hdClosestResult_54f88013 = element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x30);
+                const uint64_t hdClosestResult_54f88013 = element<&GameBss::hdClosestResult_54f880>(closestAt + 0x30);
                 element<&Camera::los>(hdResult_4fbedc).result30 = hdClosestResult_54f88013;
                 // type: a1 HdClosestResult
-                const uint64_t tail38 = as<HdClosestResult>(call.reg(a1))->tail38;
+                const uint64_t tail38 = as<HdClosestResult>(closestAt)->tail38;
                 element<&Camera::los>(hdResult_4fbedc).result38 = tail38;
                 call.leave64(v0, tail38);
                 call.leave64(v1, hdClosestResult_54f88013);
@@ -587,14 +598,14 @@ distance:
         {
             if (call.callGuest(8, kSqrtf, kDistanceFixed)) return;
         distanceFixed:
-            call.leave(v1, sdata->hdResult_4fbedc);
+            resultSlot = sdata->hdResult_4fbedc;
         }
         // type: s0 HdResult
         as<HdResult>(resultAt)->depth = f[0];
     }
     // type: v1 HdResult
     {
-        const uint32_t hit3 = as<HdResult>(call.reg(v1))->hit;
+        const uint32_t hit3 = as<HdResult>(resultSlot)->hit;
         const uint64_t missFlag = wide(hit3) ^ 0x1ull;
         const uint32_t missShifted = static_cast<uint32_t>(missFlag) << 24;
         const uint32_t missResult = static_cast<uint32_t>(static_cast<int32_t>(missShifted) >> 24);
@@ -642,6 +653,9 @@ TMB_ROUTINE(0x1d0538, "hdWalkColGrid__Fv", calls, none)
     {
         kHdColGrid = 0x1d0988, kMathfSubVector = 0x1daf28, kFloorf = 0x2139b8, kMemset = 0x21d0b8, kClosestCleared = 0x1d0594, kDelta = 0x1d05b0, kColumnEdge = 0x1d0790, kRowEdge = 0x1d07fc, kPieceTested = 0x1d0928, kPiece = 0x1d0868
     };
+    const RegVar gridAt{call, v0}; // v0, role 4,6
+    const RegVar pieceHit{call, v0}; // v0, role 9
+    const RegVar morePieces{call, v0}; // v0, role 10
     const RegVar limitsPage{call, s1}; // s1, role 1
     const RegVar pieceStartAt{call, s1}; // s1, role 2
     const RegVar pieceCount{call, s2}; // s2, role 3,4
@@ -708,7 +722,7 @@ delta:
     f[0] = deltaX3 & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(epsilon, f[0]));
     colGrid3 = sdata->colGrid;
-    call.leave(v0, colGrid3);
+    gridAt = colGrid3;
     if (bozo::fcond(ctx))
     {
         hdPrevPt_4fbed0 = sdata->hdPrevPt_4fbed0;
@@ -741,12 +755,12 @@ delta:
         call.leave(v1, hdPrevPt_4fbed02);
         // type: v1 FVector
         f[1] = std::bit_cast<uint32_t>(as<FVector>(hdPrevPt_4fbed02)->x);
-        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
+        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minX);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         call.leave64(ra, as<HdWalkColGridFrame>(call.sp())->savedRa);
         if (bozo::fcond(ctx))
             goto outside;
-        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxX);
+        f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->maxX);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         call.leave64(s2, as<HdWalkColGridFrame>(call.sp())->savedS2);
         if (bozo::fcond(ctx))
@@ -766,8 +780,8 @@ clipY:
     {
         {
             const uint32_t f0Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
-            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
-            const uint32_t f2Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxY);
+            const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minY);
+            const uint32_t f2Value2 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->maxY);
             const uint32_t difference3 = bozo::fsub(ctx, f1Value2, f0Value2);
             const uint32_t difference4 = bozo::fsub(ctx, f2Value2, f0Value2);
             const uint32_t quotient3 = bozo::fdiv(ctx, difference3, deltaY2);
@@ -805,12 +819,12 @@ clipY:
         }
         goto clamp;
     }
-    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(ra, as<HdWalkColGridFrame>(call.sp())->savedRa);
     if (bozo::fcond(ctx))
         goto outside;
-    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxY);
+    f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->maxY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave64(s2, as<HdWalkColGridFrame>(call.sp())->savedS2);
     if (bozo::fcond(ctx))
@@ -856,8 +870,8 @@ clamp:
         {
              // type: v1 FVector
             const uint32_t f12Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
-            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minX);
-            const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
+            const uint32_t f0Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minX);
+            const uint32_t f1Value3 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->cellSize);
             const uint32_t difference5 = bozo::fsub(ctx, f12Value, f0Value3);
             const uint32_t quotient5 = bozo::fdiv(ctx, f1Value3, f[2]);
             const uint32_t quotient6 = bozo::fdiv(ctx, difference5, f1Value3);
@@ -887,7 +901,7 @@ clamp:
                 f[3] = f3Value;
                 nextEdgeX = quotient7;
             }
-            call.leave(v0, colGrid);
+            gridAt = colGrid;
             call.leave(v1, fVector);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], nextEdgeX));
@@ -906,8 +920,8 @@ clamp:
         {
              // type: v1 FVector
             const uint32_t f12Value2 = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
-            const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->minY);
-            const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->cellSize);
+            const uint32_t f0Value4 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minY);
+            const uint32_t f1Value5 = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->cellSize);
             const uint32_t difference7 = bozo::fsub(ctx, f12Value2, f0Value4);
             const uint32_t quotient8 = bozo::fdiv(ctx, difference7, f1Value5);
             f[0] = f0Value4;
@@ -1032,11 +1046,11 @@ capPiece:
     if (call.callGuest(8, kHdColGrid, kPieceTested)) return;
 pieceTested:
     pieceCount = pieceCount + 1;
-    if (call.reg64(v0) == 0)
+    if (pieceHit.full() == 0)
     {
-        call.leave(v0, static_cast<int64_t>(pieceCount.full()) < 1001);
+        morePieces = static_cast<int64_t>(pieceCount.full()) < 1001;
         f[4] = f[20];
-        if (call.reg64(v0) == 0)
+        if (morePieces.full() == 0)
             goto done;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], exitFrac));
         call.leave(v1, sdata->hdPrevPt_4fbed0);
@@ -1164,6 +1178,22 @@ TMB_ROUTINE(0x1d0988, "hdColGrid__FP8_fvectorT0", calls, none)
     {
         kHdTraverse = 0x1d1440, kHdPush = 0x1d1bc0, kHdAnimTransNode = 0x1d2178, kMathfMulVec = 0x1da1e8, kMathfMulMatrix3x3 = 0x1da428, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfUnitMatrix = 0x1db098, kFloorf = 0x2139b8, kMemset = 0x21d0b8, kPrintf = 0x21d1c8, kRowFound = 0x1d0a58, kColumnFound = 0x1d0a78, kMatrixReset = 0x1d0b28, kStartSet = 0x1d0b38, kEndSet = 0x1d0b44, kStartMoved = 0x1d0d20, kEndMoved = 0x1d0d34, kStartCopied = 0x1d0dd0, kStartTurned = 0x1d0de0, kEndCopied = 0x1d0dec, kEndTurned = 0x1d0dfc, kMatrixStacked = 0x1d0e30, kAnimTransDone = 0x1d1068, kItemPushed = 0x1d1158, kResultCleared = 0x1d116c, kItemTraversed = 0x1d1178, kBadCellReported = 0x1d119c, kKeptCleared = 0x1d11b8, kObjectMatrix = 0x1d12b8, kObjectStartMoved = 0x1d12c8, kObjectStartTurned = 0x1d12d8, kObjectEndMoved = 0x1d12e8, kObjectEndTurned = 0x1d12f8, kObjectPushed = 0x1d1354, kObjectTraversed = 0x1d1360, kNode = 0x1d0b68, kItem = 0x1d0ad0, kObject = 0x1d1260, kList = 0x1d1220, kCase1d0ba0 = 0x1d0ba0, kCase1d10a8 = 0x1d10a8, kCase1d0c78 = 0x1d0c78, kCase1d0d4c = 0x1d0d4c, kCase1d0ed8 = 0x1d0ed8, kCase1d1094 = 0x1d1094, kCase1d1054 = 0x1d1054, kCase1d107c = 0x1d107c, kCase1d0f94 = 0x1d0f94
     };
+    const RegVar cellOff{call, v0}; // v0, role 9
+    const RegVar halfChildren{call, v0}; // v0, role 40
+    const RegVar choiceOffset{call, v0}; // v0, role 47
+    const RegVar animTransKept{call, v0}; // v0, role 50
+    const RegVar hasKeptHit{call, v0}; // v0, role 80
+    const RegVar grid{call, v1}; // v1, role 3
+    const RegVar headWord{call, v1}; // v1, role 14,17,29,32,35
+    const RegVar ignoredHandle{call, v1}; // v1, role 49
+    const RegVar traceIdNow{call, v1}; // v1, role 50
+    const RegVar losFrom{call, a0}; // a0, role 0
+    const RegVar kindIndex{call, a0}; // a0, role 8
+    const RegVar cellIdx{call, a0}; // a0, role 44
+    const RegVar losTo{call, a1}; // a1, role 0
+    const RegVar nodeList{call, a2}; // a2, role 7,8,14,20,21,22,24
+    const RegVar groupNode{call, a3}; // a3, role 7
+    const RegVar resultOut{call, a3}; // a3, role 32
     const RegVar curStack{call, s0}; // s0, role 1,2,6
     const RegVar curStackTo{call, s0}; // s0, role 3
     const RegVar localPointAt{call, s0}; // s0, role 4
@@ -1278,14 +1308,14 @@ TMB_ROUTINE(0x1d0988, "hdColGrid__FP8_fvectorT0", calls, none)
     call.open64(0x120, {{ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s5, 0xc0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}, {s0, 0x70}});
     {
         as<HdColGrid3Frame>(call.sp())->savedF20 = f[20];
-        as<HdColGrid3Frame>(call.sp())->fromPoint = call.reg(a0);
-        as<HdColGrid3Frame>(call.sp())->toPoint = call.reg(a1);
+        as<HdColGrid3Frame>(call.sp())->fromPoint = losFrom;
+        as<HdColGrid3Frame>(call.sp())->toPoint = losTo;
         const uint32_t colGrid = sdata->colGrid;
         {
-            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
-            const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->x);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->y);
-            const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
+            const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(losFrom)->x);
+            const uint32_t f3Value = std::bit_cast<uint32_t>(as<FVector>(losTo)->x);
+            const uint32_t f0Value = std::bit_cast<uint32_t>(as<FVector>(losFrom)->y);
+            const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(losTo)->y);
             const uint32_t sum = bozo::fadd(ctx, f1Value, f3Value);
             const uint32_t sum2 = bozo::fadd(ctx, f0Value, f4Value);
             const uint32_t product = bozo::fmul(ctx, sum, 0x3f000000u);
@@ -1372,17 +1402,17 @@ columnFound:
             f[0] = asInt;
             cellNumber = sum3;
         }
-        call.leave(v1, colGrid2);
+        grid = colGrid2;
         call.leave(a0, fromPoint);
     }
     {
         const bool c = static_cast<int64_t>(wide(cellIndex)) < 0;
-        call.leave(v0, cellIndex << 2);
+        cellOff = cellIndex << 2;
         if (c)
             goto badCell;
     }
     {
-        const uint32_t hierCollisionGrid = call.reg(v1) + call.reg(v0);
+        const uint32_t hierCollisionGrid = grid + cellOff;
         cells = as<HierCollisionGrid>(hierCollisionGrid)->cells;
         call.leave(v0, hierCollisionGrid);
         gridCellAt = cells;
@@ -1445,12 +1475,12 @@ node:
         typeInTable = wide(typeIndex) < 0x1full;
         call.leave(v0, 0x4f0000);
         call.leave(v1, typeInTable);
-        call.leave(a0, typeIndex);
+        kindIndex = typeIndex;
     }
     if (wide(typeInTable) == 0)
         goto case1d10a8;
     {
-        const uint32_t typeOffset = call.reg(a0) << 2;
+        const uint32_t typeOffset = kindIndex << 2;
         const uint32_t jumpTable = call.reg(v0) + 0x2890;
         const uint32_t jumpEntryAt = typeOffset + jumpTable;
         hdColGridJumps4 = element<&GameConst::hdColGridJumps4>(jumpEntryAt);
@@ -1466,14 +1496,14 @@ node:
     }
 case1d0ba0:
     {
-        const uint32_t hierNodeList6 = call.reg(a2) + call.reg(a1);
+        const uint32_t hierNodeList6 = nodeList + call.reg(a1);
         const uint32_t nodes3 = as<HierNodeList>(hierNodeList6)->nodes;
         flags = as<hiergroup>(nodes3)->flags;
         skipFlag = wide(flags) & 0x8ull;
         call.leave64(v0, skipFlag);
         call.leave(v1, flags);
         call.leave(a0, 1);
-        call.leave(a3, nodes3);
+        groupNode = nodes3;
     }
     if (skipFlag == 0)
     {
@@ -1491,12 +1521,12 @@ case1d0ba0:
 sphereResult:
     if (call.reg64(a0) == 0)
     {
-        nodeIndex = as<HierNodeList>(call.reg(a2))->count;
+        nodeIndex = as<HierNodeList>(nodeList)->count;
     }
     else
     {
         {
-            word2 = as<hiergroup>(call.reg(a3))->word;
+            word2 = as<hiergroup>(groupNode)->word;
             highIdBits = wide(word2) & 0xfffffffffffc0000ull;
             hdCurStack7 = hdStackPage + 0x1e40;
             call.leave64(v0, highIdBits);
@@ -1516,12 +1546,12 @@ sphereResult:
             const uint64_t fieldsHighCleared = nodeFields2 & idClearMask2;
             const uint64_t nodeFields12 = fieldsHighCleared | highIdShifted;
             as<HdCurStack>(hdCurStack7)->nodeFields = nodeFields12;
-            const uint32_t word3 = as<hiergroup>(call.reg(a3))->word;
-            call.leave(v1, word3);
+            const uint32_t word3 = as<hiergroup>(groupNode)->word;
+            headWord = word3;
             call.leave64(a0, idClearMask2);
         }
         {
-            lowIdBits = call.reg64(v1) & 0x3ff80ull;
+            lowIdBits = headWord.full() & 0x3ff80ull;
             hdCurStack8 = hdStackPage + 0x1e40;
             call.leave64(v0, lowIdBits);
             call.leave(a1, hdCurStack8);
@@ -1529,7 +1559,7 @@ sphereResult:
         // type: a1 HdCurStack
         if (lowIdBits != 0)
         {
-            const uint32_t lowIdRaw = call.reg(v1) >> 7;
+            const uint32_t lowIdRaw = headWord >> 7;
             const uint64_t nodeFields3 = as<HdCurStack>(hdCurStack8)->nodeFields;
             const uint64_t lowId = wide(lowIdRaw) & 0x7ffull;
             const uint64_t lowIdShifted = lowId << 16;
@@ -1539,7 +1569,7 @@ sphereResult:
             call.leave64(v1, nodeFields17);
             call.leave64(a0, 0xfffffffff800ffffull);
         }
-        childCount = as<hiergroup>(call.reg(a3))->childCount;
+        childCount = as<hiergroup>(groupNode)->childCount;
         call.leave(v0, childCount);
         nextNodeIndex = nodeIndex + 1;
         if (wide(childCount) != 0)
@@ -1547,7 +1577,7 @@ sphereResult:
         {
             const uint32_t nodes4 = as<HierGridCell>(hierGridCell)->nodes;
             const uint32_t count2 = as<HierNodeList>(nodes4)->count;
-            call.leave(a2, nodes4);
+            nodeList = nodes4;
             nodeIndex = count2;
             nodeFailed = 1;
         }
@@ -1557,7 +1587,7 @@ sphereResult:
     goto case1d10a8;
 case1d0c78:
     {
-        const uint32_t hierNodeList7 = call.reg(a2) + call.reg(a1);
+        const uint32_t hierNodeList7 = nodeList + call.reg(a1);
         nodes5 = as<HierNodeList>(hierNodeList7)->nodes;
         word4 = as<hiertranslate>(nodes5)->word;
         highIdBits2 = wide(word4) & 0xfffffffffffc0000ull;
@@ -1581,11 +1611,11 @@ case1d0c78:
         const uint64_t nodeFields13 = fieldsHighCleared2 | highIdShifted2;
         as<HdCurStack>(hdCurStack9)->nodeFields = nodeFields13;
         const uint32_t word5 = as<hiertranslate>(nodes5)->word;
-        call.leave(v1, word5);
+        headWord = word5;
         call.leave64(a0, idClearMask3);
     }
     {
-        lowIdBits2 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits2 = headWord.full() & 0x3ff80ull;
         hdCurStack10 = hdStackPage + 0x1e40;
         call.leave64(v0, lowIdBits2);
         call.leave(a1, hdCurStack10);
@@ -1593,7 +1623,7 @@ case1d0c78:
     // type: a1 HdCurStack
     if (lowIdBits2 != 0)
     {
-        const uint32_t lowIdRaw2 = call.reg(v1) >> 7;
+        const uint32_t lowIdRaw2 = headWord >> 7;
         const uint64_t nodeFields5 = as<HdCurStack>(hdCurStack10)->nodeFields;
         const uint64_t lowId2 = wide(lowIdRaw2) & 0x7ffull;
         const uint64_t lowIdShifted2 = lowId2 << 16;
@@ -1627,7 +1657,7 @@ case1d0c78:
     {
         const uint32_t nodes6 = as<HierGridCell>(hierGridCell)->nodes;
         const uint32_t count3 = as<HierNodeList>(nodes6)->count;
-        call.leave(a2, nodes6);
+        nodeList = nodes6;
         nodeIndex = count3;
         nodeFailed = 1;
     }
@@ -1635,7 +1665,7 @@ case1d0c78:
 case1d0d4c:
     {
         {
-            const uint32_t hierNodeList2 = call.reg(a2) + call.reg(a1);
+            const uint32_t hierNodeList2 = nodeList + call.reg(a1);
             // type: s7 HdCurStack -0x1e40
             fromX = as<HdCurStack>(hdStackPage + 0x1e40)->fromX;
             const uint32_t nodes7 = as<HierNodeList>(hierNodeList2)->nodes;
@@ -1744,11 +1774,11 @@ matrixStacked:
         const uint64_t nodeFields19 = fieldsHighCleared3 | highIdShifted3;
         as<HdCurStack>(queryStack)->nodeFields = nodeFields19;
         const uint64_t headWords2 = as<hierrotate>(rotateNode)->headWords;
-        call.leave64(v1, headWords2);
+        headWord.setFull(headWords2);
         call.leave64(a0, idClearMask4);
     }
     {
-        lowIdBits3 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits3 = headWord.full() & 0x3ff80ull;
         call.leave64(v0, lowIdBits3);
     }
     if (lowIdBits3 == 0)
@@ -1757,7 +1787,7 @@ matrixStacked:
     }
     else
     {
-        const uint64_t headShifted2 = call.reg64(v1) << 25;
+        const uint64_t headShifted2 = headWord.full() << 25;
         const uint64_t lowIdRaw3 = static_cast<uint64_t>(static_cast<int64_t>(headShifted2) >> 32);
         // type: s3 HdCurStack
         const uint64_t nodeFields7 = as<HdCurStack>(queryStack)->nodeFields;
@@ -1767,24 +1797,24 @@ matrixStacked:
         const uint64_t nodeFields20 = fieldsLowCleared3 | lowIdShifted3;
         as<HdCurStack>(queryStack)->nodeFields = nodeFields20;
         const uint32_t childCountHalf = as<hierrotate>(rotateNode)->childCountHalf;
-        call.leave(v0, childCountHalf);
+        halfChildren = childCountHalf;
         call.leave64(v1, nodeFields20);
         call.leave64(a0, 0xfffffffff800ffffull);
     }
     nextNodeIndex = nodeIndex + 1;
-    if (call.reg64(v0) != 0)
+    if (halfChildren.full() != 0)
         goto nextReload;
     {
         const uint32_t nodes8 = as<HierGridCell>(hierGridCell)->nodes;
         const uint32_t count4 = as<HierNodeList>(nodes8)->count;
-        call.leave(a2, nodes8);
+        nodeList = nodes8;
         nodeIndex = count4;
         nodeFailed = 1;
     }
     goto case1d10a8;
 case1d0ed8:
     {
-        const uint32_t hierNodeList8 = call.reg(a2) + call.reg(a1);
+        const uint32_t hierNodeList8 = nodeList + call.reg(a1);
         nodes9 = as<HierNodeList>(hierNodeList8)->nodes;
         word6 = as<hierswitch>(nodes9)->word;
         highIdBits4 = wide(word6) & 0xfffffffffffc0000ull;
@@ -1808,11 +1838,11 @@ case1d0ed8:
         const uint64_t nodeFields15 = fieldsHighCleared4 | highIdShifted4;
         as<HdCurStack>(hdCurStack11)->nodeFields = nodeFields15;
         const uint32_t word7 = as<hierswitch>(nodes9)->word;
-        call.leave(v1, word7);
+        headWord = word7;
         call.leave64(a0, idClearMask5);
     }
     {
-        lowIdBits4 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits4 = headWord.full() & 0x3ff80ull;
         hdCurStack4 = hdStackPage + 0x1e40;
         call.leave64(v0, lowIdBits4);
         call.leave(a1, hdCurStack4);
@@ -1820,7 +1850,7 @@ case1d0ed8:
     // type: a1 HdCurStack
     if (lowIdBits4 != 0)
     {
-        const uint32_t lowIdRaw4 = call.reg(v1) >> 7;
+        const uint32_t lowIdRaw4 = headWord >> 7;
         const uint64_t nodeFields9 = as<HdCurStack>(hdCurStack4)->nodeFields;
         const uint64_t lowId4 = wide(lowIdRaw4) & 0x7ffull;
         const uint64_t lowIdShifted4 = lowId4 << 16;
@@ -1842,17 +1872,17 @@ case1d0ed8:
         call.leave(v1, nodes10);
         call.leave(a0, hierNodeList);
         call.leave(a1, children);
-        call.leave(a2, nodes10);
+        nodeList = nodes10;
         nextNodeIndex = nextIndex;
     }
     if (wide(children) == wide(nodes11))
         goto nextNode;
-    nodeIndex = as<HierNodeList>(call.reg(a2))->count;
+    nodeIndex = as<HierNodeList>(nodeList)->count;
     nodeFailed = 1;
     goto case1d10a8;
 case1d0f94:
     {
-        const uint32_t hierNodeList9 = call.reg(a2) + call.reg(a1);
+        const uint32_t hierNodeList9 = nodeList + call.reg(a1);
         nodes12 = as<HierNodeList>(hierNodeList9)->nodes;
         word8 = as<HierTableSwitch>(nodes12)->word;
         highIdBits5 = wide(word8) & 0xfffffffffffc0000ull;
@@ -1876,11 +1906,11 @@ case1d0f94:
         const uint64_t nodeFields16 = fieldsHighCleared5 | highIdShifted5;
         as<HdCurStack>(hdCurStack5)->nodeFields = nodeFields16;
         const uint32_t word9 = as<HierTableSwitch>(nodes12)->word;
-        call.leave(v1, word9);
+        headWord = word9;
         call.leave64(a0, idClearMask6);
     }
     {
-        lowIdBits5 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits5 = headWord.full() & 0x3ff80ull;
         hdCurStack6 = hdStackPage + 0x1e40;
         call.leave64(v0, lowIdBits5);
         call.leave(a1, hdCurStack6);
@@ -1888,7 +1918,7 @@ case1d0f94:
     // type: a1 HdCurStack
     if (lowIdBits5 != 0)
     {
-        const uint32_t lowIdRaw5 = call.reg(v1) >> 7;
+        const uint32_t lowIdRaw5 = headWord >> 7;
         const uint64_t nodeFields11 = as<HdCurStack>(hdCurStack6)->nodeFields;
         const uint64_t lowId5 = wide(lowIdRaw5) & 0x7ffull;
         const uint64_t lowIdShifted5 = lowId5 << 16;
@@ -1903,10 +1933,10 @@ case1d0f94:
     call.leave(v1, 0x14);
     nextNodeIndex = nodeIndex + 1;
     nodes18 = as<HierGridCell>(hierGridCell)->nodes;
-    call.leave(a2, nodes18);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, choice, 0x14u));
+    nodeList = nodes18;
+    choiceOffset.setFull(bozo::mult(ctx->hi, ctx->lo, choice, 0x14u));
     {
-        const uint32_t hierTableSwitch = call.reg(v0) + nodes12;
+        const uint32_t hierTableSwitch = choiceOffset + nodes12;
         const uint32_t nextOffset2 = nextNodeIndex << 2;
         child = as<HierTableSwitch>(hierTableSwitch)->child;
         const uint32_t hierNodeList3 = nodes18 + nextOffset2;
@@ -1921,28 +1951,28 @@ case1d0f94:
         if (c)
             goto nextNode;
     }
-    nodeIndex = as<HierNodeList>(call.reg(a2))->count;
+    nodeIndex = as<HierNodeList>(nodeList)->count;
     nodeFailed = 1;
     goto case1d10a8;
 case1d1054:
     {
-        const uint32_t hierNodeList4 = call.reg(a2) + call.reg(a1);
+        const uint32_t hierNodeList4 = nodeList + call.reg(a1);
         const uint32_t headOffset = call.reg(a1) + 8;
         const uint32_t nodes14 = as<HierNodeList>(hierNodeList4)->nodes;
-        const uint32_t head4 = call.reg(a2) + headOffset;
+        const uint32_t head4 = nodeList + headOffset;
         call.leave(v0, hierNodeList4);
         if (call.callGuest(8, kHdAnimTransNode, kAnimTransDone, {argIn(a0, nodes14), argIn(a1, head4)})) return;
     }
 animTransDone:
-    call.leave(a2, as<HierGridCell>(hierGridCell)->nodes);
-    if (call.reg64(v0) != 0)
+    nodeList = as<HierGridCell>(hierGridCell)->nodes;
+    if (animTransKept.full() != 0)
         goto case1d10a8;
     nodeFailed = 1;
-    nodeIndex = as<HierNodeList>(call.reg(a2))->count;
+    nodeIndex = as<HierNodeList>(nodeList)->count;
     goto case1d10a8;
 case1d107c:
     {
-        const uint32_t hierNodeList5 = call.reg(a2) + call.reg(a1);
+        const uint32_t hierNodeList5 = nodeList + call.reg(a1);
         const uint32_t hdCurStack2 = hdStackPage + 0x1e40;
         // type: hdCurStack2 HdCurStack
         const uint32_t nodes15 = as<HierNodeList>(hierNodeList5)->nodes;
@@ -1955,7 +1985,7 @@ case1d107c:
     }
     goto next;
 case1d1094:
-    nodeIndex = as<HierNodeList>(call.reg(a2))->count;
+    nodeIndex = as<HierNodeList>(nodeList)->count;
     nodeFailed = 1;
     goto case1d10a8;
 nextReload:
@@ -2100,7 +2130,7 @@ keptCleared:
         localToAt = (sym::hdCurStack_551e40.address + 0x10);
     }
 list:
-    call.leave(a0, as<HdColGrid3Frame>(call.sp())->cellIndex);
+    cellIdx = as<HdColGrid3Frame>(call.sp())->cellIndex;
     if (listIndex.full() == 0)
     {
         g_largeCsList = sdata->g_largeCsList;
@@ -2111,7 +2141,7 @@ list:
     {
         {
             const uint32_t colGrid3 = sdata->colGrid;
-            const uint32_t cellOffset = call.reg(a0) << 2;
+            const uint32_t cellOffset = cellIdx << 2;
             const uint32_t csCells = as<HierCollisionGrid>(colGrid3)->csCells;
             const uint32_t csList = cellOffset + csCells;
             // type: csList CsList
@@ -2157,7 +2187,7 @@ object:
     // type: s3 HierCsPool
     epNode = as<HierCsPool>(csObject)->epNode;
     call.leave(v0, epNode);
-    call.leave(v1, sdata->hdIgnoreInteractive_4fbeec);
+    ignoredHandle = sdata->hdIgnoreInteractive_4fbeec;
     if (wide(epNode) != 0)
     {
         // type: v0 hierhead
@@ -2168,18 +2198,18 @@ object:
             call.leave64(v0, objectId);
         }
         {
-            const bool c = objectId == call.reg64(v1);
-            call.leave(v1, sdata->hdTraceId_4fb88c);
+            const bool c = objectId == ignoredHandle.full();
+            traceIdNow = sdata->hdTraceId_4fb88c;
             if (c)
                 goto objectTraversed;
         }
         hdTraceId = as<HierCsPool>(csObject)->hdTraceId;
         call.leave(v0, hdTraceId);
         csMatrixAt = csObject + 0x20;
-        if (wide(hdTraceId) == call.reg64(v1))
+        if (wide(hdTraceId) == traceIdNow.full())
             goto objectTraversed;
         {
-            as<HierCsPool>(csObject)->hdTraceId = call.reg(v1);
+            as<HierCsPool>(csObject)->hdTraceId = traceIdNow;
             const uint64_t source = csMatrixAt.full();
             const uint32_t objectOrigin = csObject + 0x10;
             call.leave(v0, 0x550000);
@@ -2250,7 +2280,7 @@ nextList:
 checkList:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdColGrid3Frame>(call.sp())->keptHit)));
+        hasKeptHit.setFull(static_cast<uint64_t>(static_cast<int8_t>(as<HdColGrid3Frame>(call.sp())->keptHit)));
         if (c)
         {
             if (call.checkpoint(32, kList)) return;
@@ -2258,8 +2288,8 @@ checkList:
         }
     }
     hdResult_4fbedc2 = sdata->hdResult_4fbedc;
-    call.leave(a3, hdResult_4fbedc2);
-    if (call.reg64(v0) != 0)
+    resultOut = hdResult_4fbedc2;
+    if (hasKeptHit.full() != 0)
     {
         // type: a3 HdResult
         hit2 = static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult_4fbedc2)->hit));
@@ -2278,21 +2308,21 @@ checkList:
         {
             const uint64_t keptResult2 = as<HdColGrid3Frame>(call.sp())->keptResult;
             // type: a3 HdResult
-            call.write<uint64_t>(call.reg(a3), keptResult2);
+            call.write<uint64_t>(resultOut, keptResult2);
             const uint64_t keptResultQ1 = as<HdColGrid3Frame>(call.sp())->keptResultQ1;
-            call.write<uint64_t>(call.reg(a3) + 8, keptResultQ1);
+            call.write<uint64_t>(resultOut + 8, keptResultQ1);
             const uint64_t keptResultQ2 = as<HdColGrid3Frame>(call.sp())->keptResultQ2;
-            call.write<uint64_t>(call.reg(a3) + 0x10, keptResultQ2);
+            call.write<uint64_t>(resultOut + 0x10, keptResultQ2);
             const uint64_t keptResultQ3 = as<HdColGrid3Frame>(call.sp())->keptResultQ3;
-            call.write<uint64_t>(call.reg(a3) + 0x18, keptResultQ3);
+            call.write<uint64_t>(resultOut + 0x18, keptResultQ3);
             const uint64_t keptResultQ4 = as<HdColGrid3Frame>(call.sp())->keptResultQ4;
-            call.write<uint64_t>(call.reg(a3) + 0x20, keptResultQ4);
+            call.write<uint64_t>(resultOut + 0x20, keptResultQ4);
             const uint64_t keptResultQ5 = as<HdColGrid3Frame>(call.sp())->keptResultQ5;
-            call.write<uint64_t>(call.reg(a3) + 0x28, keptResultQ5);
+            call.write<uint64_t>(resultOut + 0x28, keptResultQ5);
             const uint64_t keptResultQ6 = as<HdColGrid3Frame>(call.sp())->keptResultQ6;
-            call.write<uint64_t>(call.reg(a3) + 0x30, keptResultQ6);
+            call.write<uint64_t>(resultOut + 0x30, keptResultQ6);
             const uint64_t keptResultQ7 = as<HdColGrid3Frame>(call.sp())->keptResultQ7;
-            call.write<uint64_t>(call.reg(a3) + 0x38, keptResultQ7);
+            call.write<uint64_t>(resultOut + 0x38, keptResultQ7);
             call.leave64(v0, keptResultQ6);
             call.leave64(v1, keptResultQ7);
         }
@@ -2416,6 +2446,19 @@ TMB_ROUTINE(0x1d1440, "hdTraverse__FPP9_hierhead", calls, none)
     {
         kHdPush = 0x1d1bc0, kHdPop = 0x1d1c98, kHdColNode = 0x1d1ee8, kHdAnimTransNode = 0x1d2178, kHdBspNode = 0x1d2560, kMathfMulVec = 0x1da1e8, kMathfMulMatrix3x3 = 0x1da428, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kStartMoved = 0x1d162c, kEndMoved = 0x1d163c, kTranslatePushed = 0x1d16dc, kStartCopied = 0x1d175c, kStartTurned = 0x1d176c, kEndCopied = 0x1d1778, kEndTurned = 0x1d1788, kMatrixStacked = 0x1d17c0, kRestPushed = 0x1d1884, kGroupPushed = 0x1d1a5c, kCollisionDone = 0x1d1a6c, kAnimTransDone = 0x1d1a80, kBspDone = 0x1d1a98, kPop = 0x1d1b84, kPopped = 0x1d1b90, kChild = 0x1d1470, kNode = 0x1d1474, kCase1d14a4 = 0x1d14a4, kCase1d1588 = 0x1d1588, kCase1d1610 = 0x1d1610, kCase1d16e4 = 0x1d16e4, kCase1d188c = 0x1d188c, kCase1d19b8 = 0x1d19b8, kCase1d1a64 = 0x1d1a64, kCase1d1a74 = 0x1d1a74, kCase1d1a90 = 0x1d1a90, kCase1d1b60 = 0x1d1b60, kCase1d1920 = 0x1d1920
     };
+    const RegVar curStackAt{call, v0}; // v0, role 9,48
+    const RegVar animTransKept{call, v0}; // v0, role 42
+    const RegVar bspResult{call, v0}; // v0, role 43
+    const RegVar firstHit{call, v0}; // v0, role 46
+    const RegVar popResult{call, v0}; // v0, role 50
+    const RegVar headWord{call, v1}; // v1, role 9,24,28,31,34
+    const RegVar losPageAt{call, v1}; // v1, role 40
+    const RegVar choiceOffset{call, a0}; // a0, role 36
+    const RegVar losResult{call, a0}; // a0, role 45
+    const RegVar translateWord{call, a1}; // a1, role 10
+    const RegVar closestAt{call, a1}; // a1, role 32
+    const RegVar groupWord{call, a2}; // a2, role 3
+    const RegVar stackTop{call, a2}; // a2, role 8,15
     const RegVar translateVector{call, s0}; // s0, role 1
     const RegVar transformStack{call, s0}; // s0, role 2
     const RegVar translateStack{call, s2}; // s2, role 1
@@ -2595,10 +2638,10 @@ sphereResult:
         const uint32_t word3 = as<animtransform>(walkNode)->word;
         call.leave64(v1, highIdShifted);
         call.leave64(a0, idClearMask);
-        call.leave(a2, word3);
+        groupWord = word3;
     }
     {
-        lowIdBits = call.reg64(a2) & 0x3ff80ull;
+        lowIdBits = groupWord.full() & 0x3ff80ull;
         hdCurStack7 = losDataPage + 0x1e40;
         call.leave64(v0, lowIdBits);
         call.leave(a1, hdCurStack7);
@@ -2606,7 +2649,7 @@ sphereResult:
     // type: a1 HdCurStack
     if (lowIdBits != 0)
     {
-        const uint32_t lowIdRaw = call.reg(a2) >> 7;
+        const uint32_t lowIdRaw = groupWord >> 7;
         const uint64_t nodeFields2 = as<HdCurStack>(hdCurStack7)->nodeFields;
         const uint64_t lowId = wide(lowIdRaw) & 0x7ffull;
         const uint64_t lowIdShifted = lowId << 16;
@@ -2616,7 +2659,7 @@ sphereResult:
         call.leave64(v1, nodeFields28);
         call.leave64(a0, 0xfffffffff800ffffull);
     }
-    call.leave(v0, losDataPage + 0x1e40);
+    curStackAt = losDataPage + 0x1e40;
     // type: v0 HdCurStack
     if (wide(boundsHalfMinus1) == 0)
     {
@@ -2625,8 +2668,8 @@ sphereResult:
     }
     {
         const uint32_t restAt = walkNode + 0x24;
-        const uint64_t hdCurStack6 = call.reg64(v0);
-        const uint32_t matrixIndex = as<HdCurStack>(call.reg(v0))->matrixIndex;
+        const uint64_t hdCurStack6 = curStackAt.full();
+        const uint32_t matrixIndex = as<HdCurStack>(curStackAt)->matrixIndex;
         // type: hdCurStack6 HdCurStack
         const uint32_t animInst = as<HdCurStack>(static_cast<uint32_t>(hdCurStack6))->animInst;
         call.leave(a0, restAt);
@@ -2658,11 +2701,11 @@ case1d1588:
         const uint64_t nodeFields18 = fieldsHighCleared2 | highIdShifted2;
         as<HdCurStack>(hdCurStack10)->nodeFields = nodeFields18;
         const uint32_t word5 = as<animtransform>(dispatchNode)->word;
-        call.leave(v1, word5);
+        headWord = word5;
         call.leave64(a0, idClearMask2);
     }
     {
-        lowIdBits2 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits2 = headWord.full() & 0x3ff80ull;
         hdCurStack11 = losDataPage + 0x1e40;
         call.leave64(v0, lowIdBits2);
         call.leave(a1, hdCurStack11);
@@ -2670,7 +2713,7 @@ case1d1588:
     // type: a1 HdCurStack
     if (lowIdBits2 != 0)
     {
-        const uint32_t lowIdRaw2 = call.reg(v1) >> 7;
+        const uint32_t lowIdRaw2 = headWord >> 7;
         const uint64_t nodeFields4 = as<HdCurStack>(hdCurStack11)->nodeFields;
         const uint64_t lowId2 = wide(lowIdRaw2) & 0x7ffull;
         const uint64_t lowIdShifted2 = lowId2 << 16;
@@ -2735,15 +2778,15 @@ endMoved:
             const uint32_t word7 = as<animtransform>(walkNode)->word;
             call.leave64(v1, highIdShifted3);
             call.leave64(a0, idClearMask3);
-            call.leave(a1, word7);
+            translateWord = word7;
         }
     }
     {
-        lowIdBits3 = call.reg64(a1) & 0x3ff80ull;
+        lowIdBits3 = translateWord.full() & 0x3ff80ull;
     }
     {
         const bool c = lowIdBits3 == 0;
-        call.leave(v0, call.reg(a1) >> 7);
+        call.leave(v0, translateWord >> 7);
         if (!c)
         {
             // type: s2 HdCurStack
@@ -2760,7 +2803,7 @@ endMoved:
             }
         }
     }
-    call.move(a2, s2);
+    stackTop.setFull(call.reg64(s2));
     if (wide(boundsHalf3Minus1) == 0)
     {
         if (call.checkpoint(32, kChild)) return;
@@ -2769,7 +2812,7 @@ endMoved:
     // type: s2 HdCurStack
     call.leave(a1, as<HdCurStack>(translateStack)->matrixIndex);
     // type: a2 HdCurStack
-    if (call.callGuest(8, kHdPush, kTranslatePushed, {argIn(t1, as<HdCurStack>(call.reg(a2))->animInst), argIn(a0, walkNode + 0x20), argIn64(a3, translatePoint.full())})) return;
+    if (call.callGuest(8, kHdPush, kTranslatePushed, {argIn(t1, as<HdCurStack>(stackTop)->animInst), argIn(a0, walkNode + 0x20), argIn64(a3, translatePoint.full())})) return;
 translatePushed:
     nodeAt = as<HdTraverse3Frame>(call.sp())->node;
     walkNode = nodeAt;
@@ -2889,16 +2932,16 @@ matrixStacked:
         const uint64_t nodeFields16 = fieldsHighCleared4 | highIdShifted4;
         as<HdCurStack>(hdCurStack)->nodeFields = nodeFields16;
         const uint64_t headWords2 = as<hierrotate>(walkNode)->headWords;
-        call.leave64(v1, headWords2);
+        headWord.setFull(headWords2);
         call.leave64(a0, nodeFields16);
     }
     {
-        lowIdBits4 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits4 = headWord.full() & 0x3ff80ull;
         call.leave64(v0, lowIdBits4);
     }
     if (lowIdBits4 != 0)
     {
-        const uint64_t headShifted2 = call.reg64(v1) << 25;
+        const uint64_t headShifted2 = headWord.full() << 25;
         const uint64_t lowIdRaw4 = static_cast<uint64_t>(static_cast<int64_t>(headShifted2) >> 32);
         // type: s0 HdCurStack
         const uint64_t nodeFields8 = as<HdCurStack>(hdCurStack)->nodeFields;
@@ -2911,7 +2954,7 @@ matrixStacked:
         call.leave64(v1, 0xfffffffff800ffffull);
         call.leave64(a0, nodeFields17);
     }
-    call.move(a2, s0);
+    stackTop.setFull(call.reg64(s0));
     if (wide(childCountHalfMinus1) == 0)
     {
         if (call.checkpoint(32, kChild)) return;
@@ -2919,7 +2962,7 @@ matrixStacked:
     }
     call.leave(a1, sdata->hdMatIdx_4fbee4);
     // type: a2 HdCurStack
-    call.leave(t1, as<HdCurStack>(call.reg(a2))->animInst);
+    call.leave(t1, as<HdCurStack>(stackTop)->animInst);
     call.leave(a0, walkNode + 0x54);
 pushRest:
     {
@@ -2954,11 +2997,11 @@ case1d188c:
         as<HdCurStack>(hdCurStack12)->nodeFields = nodeFields21;
         // type: s3 hierswitch
         const uint32_t word9 = as<hierswitch>(walkNode)->word;
-        call.leave(v1, word9);
+        headWord = word9;
         call.leave64(a0, idClearMask5);
     }
     {
-        lowIdBits5 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits5 = headWord.full() & 0x3ff80ull;
         hdCurStack13 = losDataPage + 0x1e40;
         call.leave64(v0, lowIdBits5);
         call.leave(a1, hdCurStack13);
@@ -2966,7 +3009,7 @@ case1d188c:
     // type: a1 HdCurStack
     if (lowIdBits5 != 0)
     {
-        const uint32_t lowIdRaw5 = call.reg(v1) >> 7;
+        const uint32_t lowIdRaw5 = headWord >> 7;
         const uint64_t nodeFields10 = as<HdCurStack>(hdCurStack13)->nodeFields;
         const uint64_t lowId5 = wide(lowIdRaw5) & 0x7ffull;
         const uint64_t lowIdShifted5 = lowId5 << 16;
@@ -3012,11 +3055,11 @@ case1d1920:
         as<HdCurStack>(hdCurStack14)->nodeFields = nodeFields22;
         // type: s3 HierTableSwitch
         const uint32_t word11 = as<HierTableSwitch>(walkNode)->word;
-        call.leave(v1, word11);
+        headWord = word11;
         call.leave64(a0, idClearMask6);
     }
     {
-        lowIdBits6 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits6 = headWord.full() & 0x3ff80ull;
         hdCurStack15 = losDataPage + 0x1e40;
         call.leave64(v0, lowIdBits6);
         call.leave(a1, hdCurStack15);
@@ -3024,7 +3067,7 @@ case1d1920:
     // type: a1 HdCurStack
     if (lowIdBits6 != 0)
     {
-        const uint32_t lowIdRaw6 = call.reg(v1) >> 7;
+        const uint32_t lowIdRaw6 = headWord >> 7;
         const uint64_t nodeFields12 = as<HdCurStack>(hdCurStack15)->nodeFields;
         const uint64_t lowId6 = wide(lowIdRaw6) & 0x7ffull;
         const uint64_t lowIdShifted6 = lowId6 << 16;
@@ -3037,9 +3080,9 @@ case1d1920:
     choice = as<HierTableSwitch>(walkNode)->choice;
     call.leave(v0, choice);
     call.leave(v1, 0x14);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, choice, 0x14u));
+    choiceOffset.setFull(bozo::mult(ctx->hi, ctx->lo, choice, 0x14u));
     {
-        const uint32_t hierTableSwitch = call.reg(a0) + walkNode;
+        const uint32_t hierTableSwitch = choiceOffset + walkNode;
         // type: hierTableSwitch HierTableSwitch
         const uint32_t child2 = as<HierTableSwitch>(hierTableSwitch)->child;
         as<HdTraverse3Frame>(call.sp())->node = child2;
@@ -3072,11 +3115,11 @@ case1d19b8:
         as<HdCurStack>(hdCurStack8)->nodeFields = nodeFields23;
         // type: s3 hierhead
         const uint32_t word13 = as<hierhead>(walkNode)->word;
-        call.leave(v1, word13);
+        headWord = word13;
         call.leave64(a0, idClearMask7);
     }
     {
-        lowIdBits7 = call.reg64(v1) & 0x3ff80ull;
+        lowIdBits7 = headWord.full() & 0x3ff80ull;
         hdCurStack9 = losDataPage + 0x1e40;
         call.leave64(v0, lowIdBits7);
         call.leave(a1, hdCurStack9);
@@ -3084,7 +3127,7 @@ case1d19b8:
     // type: a1 HdCurStack
     if (lowIdBits7 != 0)
     {
-        const uint32_t lowIdRaw7 = call.reg(v1) >> 7;
+        const uint32_t lowIdRaw7 = headWord >> 7;
         const uint64_t nodeFields14 = as<HdCurStack>(hdCurStack9)->nodeFields;
         const uint64_t lowId7 = wide(lowIdRaw7) & 0x7ffull;
         const uint64_t lowIdShifted7 = lowId7 << 16;
@@ -3121,7 +3164,7 @@ case1d1a74:
 animTransDone:
     nodeAt = as<HdTraverse3Frame>(call.sp())->node;
     walkNode = nodeAt;
-    if (call.reg64(v0) != 0)
+    if (animTransKept.full() != 0)
     {
         if (call.checkpoint(32, kNode)) return;
         goto node;
@@ -3131,16 +3174,16 @@ animTransDone:
 case1d1a90:
     if (call.callGuest(8, kHdBspNode, kBspDone, {argIn64(a0, typedNode.full())})) return;
 bspDone:
-    call.leave(v1, 0x550000);
-    if (call.reg64(v0) == 0)
+    losPageAt = 0x550000;
+    if (bspResult.full() == 0)
         goto pop;
     {
-        closestResult = call.reg(v1) - 0x780;
+        closestResult = losPageAt - 0x780;
         closestHit = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(closestResult + 0x30)));
         hdResult_4fbedc = sdata->hdResult_4fbedc;
         call.leave64(v0, closestHit);
         call.leave(a0, hdResult_4fbedc);
-        call.leave(a1, closestResult);
+        closestAt = closestResult;
     }
     if (closestHit != 0)
     {
@@ -3152,7 +3195,7 @@ bspDone:
         if (bozo::fcond(ctx))
         {
             const uint64_t result00 = as<CameraLos>(hdResult_4fbedc)->result00;
-            call.write<uint64_t>(call.reg(v1) - 0x780, result00);
+            call.write<uint64_t>(losPageAt - 0x780, result00);
             const uint64_t result08 = element<&Camera::los>(hdResult_4fbedc).result08;
             element<&GameBss::hdClosestResult_54f880>(closestResult + 0x8) = result08;
             const uint64_t result10 = element<&Camera::los>(hdResult_4fbedc).result10;
@@ -3168,31 +3211,31 @@ bspDone:
             const uint64_t result38 = element<&Camera::los>(hdResult_4fbedc).result38;
             element<&GameBss::hdClosestResult_54f880>(closestResult + 0x38) = result38;
             const uint32_t losFirstHit = sdata->losFirstHit;
-            call.leave(v0, losFirstHit);
+            firstHit = losFirstHit;
             call.leave64(v1, result38);
         }
-        call.leave(a0, losDataPage + 0x1e40);
-        if (call.reg64(v0) != 0)
+        losResult = losDataPage + 0x1e40;
+        if (firstHit.full() != 0)
             goto done;
         goto popNext;
     }
     {
-        const uint64_t result002 = as<CameraLos>(call.reg(a0))->result00;
+        const uint64_t result002 = as<CameraLos>(losResult)->result00;
         call.write<uint64_t>(call.reg(v1) - 0x780, result002);
-        const uint64_t result082 = element<&Camera::los>(call.reg(a0)).result08;
-        element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x8) = result082;
-        const uint64_t result102 = element<&Camera::los>(call.reg(a0)).result10;
-        element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x10) = result102;
-        const uint64_t result182 = element<&Camera::los>(call.reg(a0)).result18;
-        element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x18) = result182;
-        const uint64_t result202 = element<&Camera::los>(call.reg(a0)).result20;
-        element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x20) = result202;
-        const uint64_t result282 = element<&Camera::los>(call.reg(a0)).result28;
-        element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x28) = result282;
-        const uint64_t result302 = element<&Camera::los>(call.reg(a0)).result30;
-        element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x30) = result302;
-        const uint64_t result382 = element<&Camera::los>(call.reg(a0)).result38;
-        element<&GameBss::hdClosestResult_54f880>(call.reg(a1) + 0x38) = result382;
+        const uint64_t result082 = element<&Camera::los>(losResult).result08;
+        element<&GameBss::hdClosestResult_54f880>(closestAt + 0x8) = result082;
+        const uint64_t result102 = element<&Camera::los>(losResult).result10;
+        element<&GameBss::hdClosestResult_54f880>(closestAt + 0x10) = result102;
+        const uint64_t result182 = element<&Camera::los>(losResult).result18;
+        element<&GameBss::hdClosestResult_54f880>(closestAt + 0x18) = result182;
+        const uint64_t result202 = element<&Camera::los>(losResult).result20;
+        element<&GameBss::hdClosestResult_54f880>(closestAt + 0x20) = result202;
+        const uint64_t result282 = element<&Camera::los>(losResult).result28;
+        element<&GameBss::hdClosestResult_54f880>(closestAt + 0x28) = result282;
+        const uint64_t result302 = element<&Camera::los>(losResult).result30;
+        element<&GameBss::hdClosestResult_54f880>(closestAt + 0x30) = result302;
+        const uint64_t result382 = element<&Camera::los>(losResult).result38;
+        element<&GameBss::hdClosestResult_54f880>(closestAt + 0x38) = result382;
         call.leave64(v0, result302);
         call.leave64(v1, result382);
     }
@@ -3200,14 +3243,14 @@ bspDone:
 case1d1b60:
     angle22 = std::bit_cast<uint32_t>(as<animtransform>(dispatchNode)->angle2);
     call.leave(t0, angle22);
-    call.leave(v0, losDataPage + 0x1e40);
+    curStackAt = losDataPage + 0x1e40;
     // type: v0 HdCurStack
     if (wide(angle22) != 0)
     {
         {
             const uint64_t instance = nodeAt.full();
-            const uint64_t from = call.reg64(v0);
-            const uint32_t matrixIndex4 = as<HdCurStack>(call.reg(v0))->matrixIndex;
+            const uint64_t from = curStackAt.full();
+            const uint32_t matrixIndex4 = as<HdCurStack>(curStackAt)->matrixIndex;
             const uint32_t head2 = walkNode + 0x2c;
             const uint32_t fromPlus16 = static_cast<uint32_t>(from) + 0x10;
             if (call.callGuest(8, kHdPush, kPop, {argIn(a0, head2), argIn(a1, matrixIndex4), argIn64(a2, from), argIn(a3, fromPlus16), argIn64(t1, instance)})) return;
@@ -3220,7 +3263,7 @@ popNext:
 popped:
     nodeAt = as<HdTraverse3Frame>(call.sp())->node;
     walkNode = nodeAt;
-    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    if (static_cast<int64_t>(popResult.full()) >= 0)
     {
         if (call.checkpoint(32, kNode)) return;
         goto node;
@@ -3405,6 +3448,7 @@ TMB_ROUTINE(0x1d1ee8, "hdColNode__FP20_hiercollisionvolume", calls, none)
     {
         kHdSphereTest = 0x1d1db0, kHdLosResult = 0x1d26f0, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kSphereTested = 0x1d1f4c, kDirection = 0x1d1f6c, kNormalized = 0x1d1f78, kStartCopied = 0x1d1f84, kEndCopied = 0x1d1f94, kStartDistance = 0x1d1fbc, kEndDistance = 0x1d1fd0, kEndClipped = 0x1d2034, kStartClipped = 0x1d2094, kResultSet = 0x1d2130, kPlane = 0x1d1fb0
     };
+    const RegVar sphereHit{call, v0}; // v0, role 2
     const RegVar rayDirAt{call, s0}; // s0, role 1
     const RegVar planeCursor{call, s0}; // s0, role 2,3
     const RegVar collisionVolume{call, s1}; // s1, role 1
@@ -3479,7 +3523,7 @@ TMB_ROUTINE(0x1d1ee8, "hdColNode__FP20_hiercollisionvolume", calls, none)
 sphereTested:
     losPageBase = 0x550000;
     losDataPage = losPageBase;
-    if (call.reg64(v0) == 0)
+    if (sphereHit.full() == 0)
         goto missed;
     call.move(a1, s2);
     rayDirAt = losDataPage - 0x790; // hdRayDir
@@ -3719,6 +3763,13 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     {
         kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kHdPush = 0x1d1bc0, kMathfMulVec = 0x1da1e8, kMathfMulMatrix = 0x1da318, kMathfMulMatrix3x3 = 0x1da428, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPRH = 0x1db370, kDirtyChecked = 0x1d21c4, kRotated = 0x1d2304, kPreApplied = 0x1d2334, kPostApplied = 0x1d2344, kPreMultiplied = 0x1d235c, kPreCopied = 0x1d2368, kRotationCopied = 0x1d2388, kPostOnly = 0x1d2398, kTranslated = 0x1d23ac, kDirtyCleared = 0x1d23cc, kStartMoved = 0x1d23dc, kStartCopied = 0x1d23e8, kStartTurned = 0x1d23f8, kEndMoved = 0x1d2408, kEndCopied = 0x1d2414, kEndTurned = 0x1d2424, kMatrixStacked = 0x1d245c, kPushed = 0x1d2530
     };
+    const RegVar curStackAt{call, v0}; // v0, role 6
+    const RegVar matIdx{call, v0}; // v0, role 35
+    const RegVar channelValuesAt{call, v1}; // v1, role 3
+    const RegVar channelOffset{call, v1}; // v1, role 5,9,10
+    const RegVar nodeFlags{call, v1}; // v1, role 13
+    const RegVar weightIndex{call, a0}; // a0, role 3
+    const RegVar headWord{call, a0}; // a0, role 23
     const RegVar channelValuesPtr{call, s0}; // s0, role 1,2
     const RegVar tempMatrixAt{call, s0}; // s0, role 3,6
     const RegVar translationRow{call, s0}; // s0, role 7,8
@@ -3812,11 +3863,11 @@ TMB_ROUTINE(0x1d2178, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     if (call.callGuest(8, kAnimationCheckDirty, kDirtyChecked)) return;
 dirtyChecked:
     weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->weightChannel)));
-    call.leave64(a0, weightChannel);
+    weightIndex.setFull(weightChannel);
     call.leave(v0, 0xffffffff);
     if (weightChannel != 0xffffffffffffffffull)
     {
-        call.leave(v1, as<animCharInstance>(channelValuesPtr - 0x4)->channelValues);
+        channelValuesAt = as<animCharInstance>(channelValuesPtr - 0x4)->channelValues;
     }
     else
     {
@@ -3825,8 +3876,8 @@ dirtyChecked:
         goto checkWeight;
     }
     {
-        const uint32_t animChannelArray = call.reg(a0) << 2;
-        const uint32_t animChannelArray2 = animChannelArray + call.reg(v1);
+        const uint32_t animChannelArray = weightIndex << 2;
+        const uint32_t animChannelArray2 = animChannelArray + channelValuesAt;
         // type: animChannelArray2 AnimChannelArray
         f[1] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
         call.leave(v0, animChannelArray2);
@@ -3837,12 +3888,12 @@ checkWeight:
     call.leave(v0, 0);
     if (bozo::fcond(ctx))
         goto done;
-    call.leave(v0, hdCurStack + 0x1e40);
+    curStackAt = hdCurStack + 0x1e40;
     if (channelValuesPtr.full() == 0)
         goto noValues;
     {
         const uint32_t matrixIndex = as<animtransform>(nodeForS)->matrixIndex;
-        const uint32_t animInst2 = element<&GameBss::hdCurStack_551e40>(call.reg(v0)).animInst;
+        const uint32_t animInst2 = element<&GameBss::hdCurStack_551e40>(curStackAt).animInst;
         const uint32_t matrixOffset = matrixIndex << 6;
         animated = as<animtransform>(nodeForS)->animated;
         const uint32_t matrices = as<animCharInstance>(animInst2)->matrices;
@@ -3859,11 +3910,11 @@ checkWeight:
     angleChannel0 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->angleChannel0)));
     {
         const bool c = static_cast<int64_t>(angleChannel0) < 0;
-        call.leave(v1, static_cast<uint32_t>(angleChannel0) << 2);
+        channelOffset = static_cast<uint32_t>(angleChannel0) << 2;
         if (!c)
         {
             const uint32_t channelValues = as<animCharInstance>(channelValuesPtr - 0x4)->channelValues;
-            const uint32_t animChannelArray3 = call.reg(v1) + channelValues;
+            const uint32_t animChannelArray3 = channelOffset + channelValues;
             // type: animChannelArray3 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray3)->value);
             as<animtransform>(nodeForS)->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -3919,11 +3970,11 @@ checkWeight:
     moveChannel1 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->moveChannel1)));
     {
         const bool c = static_cast<int64_t>(moveChannel1) < 0;
-        call.leave(v1, static_cast<uint32_t>(moveChannel1) << 2);
+        channelOffset = static_cast<uint32_t>(moveChannel1) << 2;
         if (!c)
         {
             const uint32_t channelValues5 = as<animCharInstance>(channelValuesPtr - 0x4)->channelValues;
-            const uint32_t animChannelArray6 = call.reg(v1) + channelValues5;
+            const uint32_t animChannelArray6 = channelOffset + channelValues5;
             // type: animChannelArray6 AnimChannelArray
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray6)->value);
             as<animtransform>(nodeForS)->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
@@ -3933,11 +3984,11 @@ checkWeight:
     moveChannel2 = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(nodeForS)->moveChannel2)));
     {
         const bool c = static_cast<int64_t>(moveChannel2) < 0;
-        call.leave(v1, static_cast<uint32_t>(moveChannel2) << 2);
+        channelOffset = static_cast<uint32_t>(moveChannel2) << 2;
         if (!c)
         {
             const uint32_t channelValues6 = as<animCharInstance>(channelValuesPtr - 0x4)->channelValues;
-            const uint32_t animChannelArray9 = call.reg(v1) + channelValues6;
+            const uint32_t animChannelArray9 = channelOffset + channelValues6;
             f[0] = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray9)->value);
             as<animtransform>(nodeForS)->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(v0, channelValues6);
@@ -3949,7 +4000,7 @@ rotated:
     {
         const uint64_t flags = as<animtransform>(nodeForS)->flags;
         preFlag = flags & 0x10000ull;
-        call.leave64(v1, flags);
+        nodeFlags.setFull(flags);
     }
     {
         const bool c = preFlag == 0;
@@ -3957,7 +4008,7 @@ rotated:
         if (c)
             goto noPre;
     }
-    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    call.leave64(v0, nodeFlags.full() & call.reg64(v0));
     tempMatrixAt = call.sp() + offsetof(HdAnimTransNode4Frame, productMatrix);
     if (call.reg64(v0) != 0)
     {
@@ -4045,11 +4096,11 @@ matrixStacked:
     tracingGrid_4fbef0 = sdata->tracingGrid_4fbef0;
     {
         const bool c = wide(tracingGrid_4fbef0) == 0;
-        call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbee4));
+        matIdx = call.read<uint16_t>(sym::hdMatIdx_4fbee4);
         if (!c)
         {
             // type: s2 HdCurStack
-            as<HdCurStack>(hdCurStack)->matrixIndex = call.reg(v0);
+            as<HdCurStack>(hdCurStack)->matrixIndex = matIdx;
             goto pushed;
         }
     }
@@ -4086,15 +4137,15 @@ matrixStacked:
         as<HdCurStack>(hdCurStack)->nodeFields = nodeFields3;
         const uint64_t headWords2 = as<animtransform>(nodeForS)->headWords;
         call.leave64(v1, nodeFields3);
-        call.leave64(a0, headWords2);
+        headWord.setFull(headWords2);
     }
     {
-        lowIdBits = call.reg64(a0) & 0x3ff80ull;
+        lowIdBits = headWord.full() & 0x3ff80ull;
         call.leave64(v0, lowIdBits);
     }
     if (lowIdBits != 0)
     {
-        const uint64_t headShifted2 = call.reg64(a0) << 25;
+        const uint64_t headShifted2 = headWord.full() << 25;
         const uint64_t lowIdRaw = static_cast<uint64_t>(static_cast<int64_t>(headShifted2) >> 32);
         // type: s2 HdCurStack
         const uint64_t nodeFields2 = as<HdCurStack>(hdCurStack)->nodeFields;

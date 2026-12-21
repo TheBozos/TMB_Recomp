@@ -107,11 +107,15 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
     constexpr uint32_t kNext = 0x139750;
+    const RegVar nextVehicle{call, v0}; // v0, role 2
+    const RegVar foundVehicle{call, v1}; // v1, role 1
+    const RegVar linkAt{call, a0}; // a0, role 1
+    const RegVar vehicleIn{call, a1}; // a1, role 0
     if (call.from == 0)
     {
         occupants = as<Waypoint>(waypoint)->occupants;
         call.leave(v0, occupants);
-        call.leave(a0, waypoint + 0xc);
+        linkAt = waypoint + 0xc;
         if (wide(occupants) == 0)
             return;
     }
@@ -120,20 +124,20 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
     for (;;)
     {
         {
-            vehicle = call.read<uint32_t>(call.reg(a0));
+            vehicle = call.read<uint32_t>(linkAt);
             // type: vehicle Vehicle
             nextAtPoint = as<Vehicle>(vehicle)->nextAtPoint;
-            call.leave(v0, nextAtPoint);
-            call.leave(v1, vehicle);
+            nextVehicle = nextAtPoint;
+            foundVehicle = vehicle;
         }
-        if (wide(vehicle) == call.reg64(a1))
+        if (wide(vehicle) == vehicleIn.full())
         {
-            call.write<uint32_t>(call.reg(a0), nextAtPoint);
+            call.write<uint32_t>(linkAt, nextAtPoint);
             as<Vehicle>(vehicle)->nextAtPoint = 0;
             return;
         }
-        call.leave(a0, call.reg(v1) + 0x2014);
-        if (call.reg64(v0) == 0)
+        call.leave(a0, foundVehicle + 0x2014);
+        if (nextVehicle.full() == 0)
             return;
         if (call.checkpoint(32, kNext))
             return;
@@ -153,11 +157,13 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
         v0 = 2, v1 = 3, a0 = 4
     };
     constexpr uint32_t kNext = 0x139788;
+    const RegVar occupantCount{call, v0}; // v0, role 1
+    const RegVar curVehicle{call, v1}; // v1, role 1
     if (call.from == 0)
     {
         occupants = as<Waypoint>(waypoint)->occupants;
-        call.leave(v1, occupants);
-        call.leave(v0, 0);
+        curVehicle = occupants;
+        occupantCount = 0;
         if (occupants == 0)
             return;
     }
@@ -166,9 +172,9 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
     for (;;)
     {
         // type: v1 Vehicle
-        nextAtPoint = as<Vehicle>(call.reg(v1))->nextAtPoint;
+        nextAtPoint = as<Vehicle>(curVehicle)->nextAtPoint;
         call.leave(v1, nextAtPoint);
-        call.leave(v0, call.reg(v0) + 1);
+        call.leave(v0, occupantCount + 1);
         if (nextAtPoint == 0)
             return;
         if (call.checkpoint(32, kNext))
@@ -193,6 +199,7 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
     {
         kRemoveOccupant = 0x139740, kWaypoint = 0x1397d8, kRemove = 0x1397f0, kRemoved = 0x1397f8
     };
+    const RegVar highwayIn{call, a0}; // a0, role 0
     const RegVar waypointCursor{call, s0}; // s0
     uint32_t waypointAt = waypointCursor; // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -200,7 +207,7 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
     case 0:
         call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
         {
-            const uint64_t highway = call.reg64(a0);
+            const uint64_t highway = highwayIn.full();
             waypointCount = as<Highway>(static_cast<uint32_t>(highway))->waypointCount;
             call.leave(v1, waypointCount);
             waypointCursor.setFull(highway);
@@ -268,13 +275,17 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
     {
         kIsRoadblockSet = 0x1398e0, kChecked = 0x139854
     };
+    const RegVar roadblockSet{call, v0}; // v0, role 1
+    const RegVar newCount{call, v0}; // v0, role 3
+    const RegVar highwayIn{call, a0}; // a0, role 0
+    const RegVar waypointIn{call, a1}; // a1, role 0
     uint32_t highway = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t waypoint = call.reg64(a1);
-            const uint64_t selfArg = call.reg64(a0);
+            const uint64_t waypoint = waypointIn.full();
+            const uint64_t selfArg = highwayIn.full();
             highway = static_cast<uint32_t>(selfArg);
             call.leave64(s0, selfArg);
             call.leave64(s1, waypoint);
@@ -284,7 +295,7 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
     }
     else if (call.from != kChecked)
         return;
-    if (call.reg64(v0) != 0)
+    if (roadblockSet.full() != 0)
     {
         const uint32_t self = highway;
         // type: self Highway
@@ -292,8 +303,8 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
         call.leave(v0, roadblocks);
         if (wide(roadblocks) == call.reg64(s1))
             as<Highway>(self)->roadblocks[0] = as<Highway>(self)->roadblocks[1];
-        call.leave(v0, as<Highway>(self)->roadblockCount - 1);
-        as<Highway>(self)->roadblockCount = call.reg(v0);
+        newCount = as<Highway>(self)->roadblockCount - 1;
+        as<Highway>(self)->roadblockCount = newCount;
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -311,6 +322,9 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
     {
         kIsRoadblockSet = 0x1398e0, kChecked = 0x1398ac
     };
+    const RegVar roadblockSet{call, v0}; // v0, role 1
+    const RegVar highwayIn{call, a0}; // a0, role 0
+    const RegVar waypointIn{call, a1}; // a1, role 0
     const RegVar highwayObject{call, s0}; // s0, role 1
     const RegVar roadblockWaypoint{call, s1}; // s1, role 1
     uint32_t thisHighway = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -318,16 +332,16 @@ TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        roadblockWaypoint.setFull(call.reg64(a1));
+        roadblockWaypoint.setFull(waypointIn.full());
         waypoint = roadblockWaypoint;
-        highwayObject.setFull(call.reg64(a0));
+        highwayObject.setFull(highwayIn.full());
         thisHighway = highwayObject;
         if (call.callGuest(8, kIsRoadblockSet, kChecked))
             return;
     }
     else if (call.from != kChecked)
         return;
-    if (call.reg64(v0) == 0)
+    if (roadblockSet.full() == 0)
     {
         {
             const uint32_t self = thisHighway;

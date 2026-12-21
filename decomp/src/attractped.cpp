@@ -191,6 +191,11 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kNext = 0x10dd60;
+    const RegVar managerUpper{call, v0}; // v0, role 1
+    const RegVar activeSlotAt{call, v0}; // v0, role 2
+    const RegVar activeGroupsBase{call, a0}; // a0, role 1
+    const RegVar groupWanted{call, a1}; // a1, role 1
+    const RegVar groupCountLimit{call, a3}; // a3, role 1
     const RegVar activeIndex{call, a2}; // a2
     if (call.from != kNext)
     {
@@ -198,30 +203,30 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
             const uint32_t group = call.reg(a1) & 0xff;
             const uint32_t managerHigh = pedWorldManager + 0x8000;
             activeGroupCount = fieldAt<&PedWorldManager::activeGroupCount>(managerHigh + 0x3934);
-            call.leave(v0, managerHigh);
+            managerUpper = managerHigh;
             call.leave(v1, activeGroupCount);
-            call.leave(a1, group);
+            groupWanted = group;
             activeIndex = 0;
         }
         if (static_cast<int32_t>(activeGroupCount) <= 0)
             return call.ret(0);
         {
-            const uint32_t activeGroupsAt = call.reg(v0) + 0x3938;
+            const uint32_t activeGroupsAt = managerUpper + 0x3938;
             const uint64_t activeGroupCountSaved = call.reg64(v1);
-            call.leave(v0, activeGroupsAt);
-            call.leave(a0, activeGroupsAt);
-            call.leave64(a3, activeGroupCountSaved);
+            activeSlotAt = activeGroupsAt;
+            activeGroupsBase = activeGroupsAt;
+            groupCountLimit.setFull(activeGroupCountSaved);
         }
     }
     for (;;)
     {
-        activeGroups = element<&PedWorldManager::activeGroups>(call.reg(v0));
+        activeGroups = element<&PedWorldManager::activeGroups>(activeSlotAt);
         call.leave(v1, activeGroups);
         activeIndex = activeIndex + 1;
-        if (wide(activeGroups) == call.reg64(a1))
+        if (wide(activeGroups) == groupWanted.full())
             return call.ret(1);
-        const bool more = static_cast<int32_t>(activeIndex) < static_cast<int32_t>(call.reg(a3));
-        call.leave(v0, call.reg(a0) + activeIndex);
+        const bool more = static_cast<int32_t>(activeIndex) < static_cast<int32_t>(groupCountLimit);
+        call.leave(v0, activeGroupsBase + activeIndex);
         if (!more)
             return call.ret(0);
         if (call.checkpoint(32, kNext))
@@ -579,6 +584,7 @@ TMB_ROUTINE(0x10caa0, "setState__10AttractPedi", calls, none)
         kAnimationLoop = 0x1be2c0, kTransitionInto = 0x1bd530, kLooped = 0x10cad8
     };
     constexpr uint32_t kFrame = 0x20, k256 = 0x43800000;
+    const RegVar stateAnimOffset{call, v0}; // v0, role 2
     auto *ctx = call.ctx;
     if (call.from != kLooped)
     {
@@ -594,9 +600,9 @@ TMB_ROUTINE(0x10caa0, "setState__10AttractPedi", calls, none)
             call.leave(a1, 1);
             call.leave(s0, pedestrian);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
+        stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
         {
-            const uint32_t handleOffset = call.reg(v0) + 0x10;
+            const uint32_t handleOffset = stateAnimOffset + 0x10;
             const uint32_t animHandle = pedestrian + handleOffset;
             call.leave(v0, handleOffset);
             call.leave(a0, animHandle);
@@ -629,6 +635,7 @@ TMB_ROUTINE(0x10df80, "getAnimConfigForState__10AttractPedi", calls, v0)
         kGetDbId = 0x10e0b8, kGotId = 0x10df9c
     };
     constexpr uint32_t kFrame = 0x20;
+    const RegVar dbId{call, v0}; // v0, role 1
     uint32_t stateAnimSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     if (call.from != kGotId)
@@ -649,7 +656,7 @@ TMB_ROUTINE(0x10df80, "getAnimConfigForState__10AttractPedi", calls, v0)
             return;
     }
     const uint32_t animation = static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, stateAnimSaved, 0xc));
-    const uint32_t kind = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0) - 3000) >> 3);
+    const uint32_t kind = static_cast<uint32_t>(static_cast<int32_t>(dbId - 3000) >> 3);
     const uint32_t offset = static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, kind, 0x78));
     call.leave(v0, offset + animation + sym::Pedestrian_s_animConfig);
     call.leave(v1, sym::Pedestrian_s_animConfig);
@@ -671,6 +678,7 @@ TMB_ROUTINE(0x10e068, "__tf10AttractPed", calls, v0)
         kTfCorpseStrategy = 0x153978, kRttiSi = 0x21ae90, kBase = 0x10e08c, kMade = 0x10e0a4
     };
     constexpr uint32_t kFrame = 0x20, kName = 0x4e4bd0;
+    const RegVar typeInfo{call, v0}; // v0, role 1
     switch (call.from)
     {
     case kBase:
@@ -682,9 +690,9 @@ TMB_ROUTINE(0x10e068, "__tf10AttractPed", calls, v0)
     }
     call.open64(kFrame, {{s0, 0}, {ra, 0x10}});
     call.leave(v1, 0x750000);
-    call.leave(v0, call.read<uint32_t>(sym::o__ti10AttractPed));
+    typeInfo = call.read<uint32_t>(sym::o__ti10AttractPed);
     call.leave(s0, sym::o__ti10AttractPed);
-    if (call.reg64(v0) == 0)
+    if (typeInfo.full() == 0)
     {
         if (call.callGuest(8, kTfCorpseStrategy, kBase))
             return;
@@ -711,6 +719,10 @@ TMB_ROUTINE(0x10d538, "init__15PedWorldManager", calls, none)
     {
         kClear = 0x10d548, kNumber = 0x10d588
     };
+    const RegVar countCursor{call, v0}; // v0, role 1
+    const RegVar freeCursor{call, v0}; // v0, role 3
+    const RegVar managerBase{call, a1}; // a1, role 1
+    const RegVar freePedsAt{call, a1}; // a1, role 2
     const RegVar slotIndex{call, v1}; // v1
     switch (call.from)
     {
@@ -724,14 +736,14 @@ TMB_ROUTINE(0x10d538, "init__15PedWorldManager", calls, none)
     {
         const uint64_t manager = call.reg64(a0);
         const uint32_t lastPedCountAt = static_cast<uint32_t>(manager) + 0xb753;
-        call.leave(v0, lastPedCountAt);
+        countCursor = lastPedCountAt;
         slotIndex = 0x13;
-        call.leave64(a1, manager);
+        managerBase.setFull(manager);
     }
 clear:
-    element<&PedWorldManager::groupPedCount>(call.reg(v0)) = 0;
+    element<&PedWorldManager::groupPedCount>(countCursor) = 0;
     slotIndex = slotIndex - 1;
-    call.leave(v0, call.reg(v0) - 1);
+    call.leave(v0, countCursor - 1);
     if (static_cast<int64_t>(slotIndex.full()) >= 0)
     {
         if (call.checkpoint(32, kClear))
@@ -739,19 +751,19 @@ clear:
         goto clear;
     }
     {
-        const uint32_t managerHigh = call.reg(a1) + 0x8000;
-        const uint32_t freePedsBase = call.reg(a1) + 0x80d0;
+        const uint32_t managerHigh = managerBase + 0x8000;
+        const uint32_t freePedsBase = managerBase + 0x80d0;
         fieldAt<&PedWorldManager::on>(managerHigh + 0x3944) = 1;
         fieldAt<&PedWorldManager::activeGroupCount>(managerHigh + 0x3934) = 0;
         const uint32_t lastFreePedAt = freePedsBase + 0x365f;
-        call.leave(v0, lastFreePedAt);
+        freeCursor = lastFreePedAt;
         slotIndex = 0x5f;
         call.leave(a0, 1);
-        call.leave(a1, freePedsBase);
+        freePedsAt = freePedsBase;
     }
 number:
-    element<&PedWorldManager::freeAttractPeds>(call.reg(v0)) = static_cast<uint8_t>(slotIndex);
-    call.leave(v0, call.reg(v0) - 1);
+    element<&PedWorldManager::freeAttractPeds>(freeCursor) = static_cast<uint8_t>(slotIndex);
+    call.leave(v0, freeCursor - 1);
     slotIndex = slotIndex - 1;
     if (static_cast<int64_t>(slotIndex.full()) >= 0)
     {
@@ -759,7 +771,7 @@ number:
             return;
         goto number;
     }
-    fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
+    fieldAt<&PedWorldManager::freeAttractPedCount>(freePedsAt + 0x3660) = 0;
 }
 TMB_RESUMES(0x10d538, 0x10d548u, 0x10d588u);
 
@@ -834,6 +846,7 @@ TMB_ROUTINE(0x10de80, "behaviorUpdate__10AttractPed", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, ra = 31
     };
     constexpr uint32_t kUpdated = 0x10dee4, kFrame = 0x10;
+    const RegVar updateFn{call, a3}; // a3, role 2
     if (call.from != kUpdated)
     {
         call.open64(kFrame, {{ra, 0}});
@@ -864,12 +877,12 @@ TMB_ROUTINE(0x10de80, "behaviorUpdate__10AttractPed", calls, none)
         }
         else
         {
-            call.leave(a3, as<AttractPed>(self)->behaviorUpdateWord4);
+            updateFn = as<AttractPed>(self)->behaviorUpdateWord4;
             call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPed>(self)->behaviorUpdateHalf)));
             call.move(v0, v1);
         }
         call.leave(a0, self + call.reg(v0));
-        if (call.callGuest(8, call.reg(a3), kUpdated))
+        if (call.callGuest(8, updateFn, kUpdated))
             return;
     }
     call.close64(kFrame, {{ra, 0}});
@@ -893,6 +906,9 @@ TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
         kRegenPed = 0x10d2a0, kUpdateDeath = 0x10d1a8, kUpdated = 0x10b37c
     };
     constexpr uint32_t kFrame = 0x10;
+    const RegVar timerDone{call, v0}; // v0, role 2
+    const RegVar dying{call, v0}; // v0, role 5
+    const RegVar updateFn{call, a3}; // a3, role 4
     if (call.from != kUpdated)
     {
         call.open64(kFrame, {{ra, 0}});
@@ -902,9 +918,9 @@ TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
         call.leave(v1, down);
         call.leave(v0, 0);
         if (wide(down) != 0)
-            call.leave(v0, as<AttractPed>(self)->deathTimer < 1);
+            timerDone = as<AttractPed>(self)->deathTimer < 1;
         call.move(a0, a1);
-        if (call.reg64(v0) != 0)
+        if (timerDone.full() != 0)
         {
             call.close64(kFrame, {{ra, 0}});
             call.jumpGuest(kRegenPed, {argIn(a1, 1)});
@@ -912,8 +928,8 @@ TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
         }
         call.leave(v0, 0);
         if (call.reg64(v1) != 0)
-            call.leave(v0, 0 < as<AttractPed>(self)->deathTimer);
-        if (call.reg64(v0) != 0)
+            dying = 0 < as<AttractPed>(self)->deathTimer;
+        if (dying.full() != 0)
         {
             call.close64(kFrame, {{ra, 0}});
             call.jumpGuest(kUpdateDeath, {argIn64(a0, call.reg64(a1))});
@@ -945,12 +961,12 @@ TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
         }
         else
         {
-            call.leave(a3, as<AttractPed>(self)->behaviorUpdateWord4);
+            updateFn = as<AttractPed>(self)->behaviorUpdateWord4;
             call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(as<AttractPed>(self)->behaviorUpdateHalf)));
             call.move(v0, v1);
         }
         call.leave(a0, self + call.reg(v0));
-        if (call.callGuest(8, call.reg(a3), kUpdated))
+        if (call.callGuest(8, updateFn, kUpdated))
             return;
     }
     call.close64(kFrame, {{ra, 0}});
@@ -973,6 +989,7 @@ TMB_ROUTINE(0x10ca00, "changePts__10AttractPedP15PedAttractPointT1", calls, none
         kSubVector = 0x1daf28, kNormalize = 0x1da778, kSubtracted = 0x10ca78, kNormalised = 0x10ca84
     };
     constexpr uint32_t kFrame = 0x30;
+    const RegVar oldPoint{call, a3}; // a3, role 1
     const RegVar thisPed{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -994,14 +1011,14 @@ TMB_ROUTINE(0x10ca00, "changePts__10AttractPedP15PedAttractPointT1", calls, none
         const uint32_t difference = static_cast<uint32_t>(attractPed) + 0x50;
         call.leave64(v0, nextPoint);
         call.leave(a0, difference);
-        call.leave(a3, currentPoint);
+        oldPoint = currentPoint;
         call.leave64(t0, current);
         call.leave(t1, 0xfffffff8u);
         thisPed.setFull(attractPed);
         self = thisPed;
         call.leave(s1, difference);
     }
-    attractped_stepPointCount(call, call.reg(a3), -1);
+    attractped_stepPointCount(call, oldPoint, -1);
     as<AttractPed>(self)->currentPoint = call.reg(t0);
     attractped_stepPointCount(call, call.reg(t0), 1);
     if (call.callGuest(8, kSubVector, kSubtracted))
@@ -1033,6 +1050,9 @@ TMB_ROUTINE(0x10d1a8, "updateDeath__10AttractPed", calls, none)
         kCorpseUpdate = 0x1532b8, kIsResting = 0x152c28, kKillPed = 0x10d220, kUpdated = 0x10d1bc, kRested = 0x10d1d0
     };
     constexpr uint32_t kFrame = 0x20;
+    const RegVar resting{call, v0}; // v0, role 3
+    const RegVar restingFlag{call, v0}; // v0, role 4
+    const RegVar corpseAt{call, v0}; // v0, role 7
     const RegVar thisPed{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -1058,9 +1078,9 @@ updated:
         if (call.callGuest(8, kIsResting, kRested))
             return;
     rested:
-        call.leave(v0, call.reg64(v0) != 0);
+        restingFlag = resting.full() != 0;
     }
-    if (call.reg64(v0) == 0)
+    if (restingFlag.full() == 0)
     {
         call.leave(v0, as<AttractPed>(self)->corpse);
     }
@@ -1078,9 +1098,9 @@ updated:
             if (clear)
                 goto kill;
         }
-        call.leave(v0, as<AttractPed>(self)->corpse);
+        corpseAt = as<AttractPed>(self)->corpse;
     }
-    if (call.reg64(v0) != 0)
+    if (corpseAt.full() != 0)
         return call.close64(kFrame, {{ra, 0x10}, {s0, 0}});
     call.move(a0, s0);
 kill:
@@ -1105,6 +1125,7 @@ TMB_ROUTINE(0x10d220, "killPed__10AttractPed", calls, none)
         kDeactivate = 0x153318, kDeactivated = 0x10d244
     };
     constexpr uint32_t kFrame = 0x20;
+    const RegVar csPoolAt{call, v1}; // v1, role 3
     const RegVar thisPed{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kDeactivated)
@@ -1137,11 +1158,11 @@ dead:
         const uint32_t pedestrian = as<AttractPed>(self)->pedestrian;
         const uint32_t word = as<PedPimp_s_ped>(pedestrian + 0x4)->word;
         call.leave(v0, pedestrian);
-        call.leave(v1, word);
+        csPoolAt = word;
     }
     call.close64(kFrame, {{ra, 0x10}, {s0, 0}});
-    as<HierCsPool>(call.reg(v1))->collideMe = 0;
-    as<HierCsPool>(call.reg(v1))->drawMe = 0;
+    as<HierCsPool>(csPoolAt)->collideMe = 0;
+    as<HierCsPool>(csPoolAt)->drawMe = 0;
 }
 TMB_RESUMES(0x10d220, 0x10d244u);
 TMB_WAITS(0x10d220);
@@ -1155,10 +1176,11 @@ TMB_ROUTINE(0x10dd88, "handleDestruct__15PedWorldManagerUii", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar levelNumber{call, v1}; // v1, role 1
     call.leave(a2, 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(sdata->game + 0x1b3db0));
+    levelNumber = call.read<uint32_t>(sdata->game + 0x1b3db0);
     call.leave(v0, 0x1789);
-    if (call.reg64(v1) != 0)
+    if (levelNumber.full() != 0)
         return;
     const uint64_t id = call.reg64(a1);
     uint32_t field;
@@ -1205,6 +1227,7 @@ TMB_ROUTINE(0x10def0, "behaviorInit__10AttractPedQ210AttractPed8Behavior", calls
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, ra = 31
     };
     constexpr uint32_t kInited = 0x10df70, kFrame = 0x10;
+    const RegVar initFn{call, v1}; // v1, role 3
     if (call.from != kInited)
     {
         call.open64(kFrame, {{ra, 0}});
@@ -1246,7 +1269,7 @@ TMB_ROUTINE(0x10def0, "behaviorInit__10AttractPedQ210AttractPed8Behavior", calls
                 const uint32_t gccMemberFnPtr2 = call.reg(v0) + entryOffset;
                 // type: gccMemberFnPtr2 GccMemberFnPtr
                 const uint32_t function = as<GccMemberFnPtr>(gccMemberFnPtr2)->function;
-                call.leave(v1, function);
+                initFn = function;
             }
         }
         {
@@ -1260,7 +1283,7 @@ TMB_ROUTINE(0x10def0, "behaviorInit__10AttractPedQ210AttractPed8Behavior", calls
         else
             call.move(v0, a1);
         call.leave(a0, static_cast<uint32_t>(selfIn) + call.reg(v0));
-        if (call.callGuest(8, call.reg(v1), kInited))
+        if (call.callGuest(8, initFn, kInited))
             return;
     }
     call.close64(kFrame, {{ra, 0}});
@@ -1288,6 +1311,7 @@ TMB_ROUTINE(0x10b1b0, "init__10AttractPedP10PedestrianP15PedAttractGroupiQ210Att
         kBehaved = 0x10b29c
     };
     constexpr uint32_t kFrame = 0x60;
+    const RegVar behaviorFn{call, v1}; // v1, role 5
     const RegVar pointIndex{call, s1}; // s1, role 1
     const RegVar pedBehavior{call, s3}; // s3, role 1
     const RegVar vtableWord{call, s4}; // s4, role 1
@@ -1379,7 +1403,7 @@ zeroed:
             }
         }
         else
-            call.leave(v1, as<AttractPed_s_behaviorInit>(call.reg(v0) - 0x8)->behaviors[1].function);
+            behaviorFn = as<AttractPed_s_behaviorInit>(call.reg(v0) - 0x8)->behaviors[1].function;
         {
             const uint32_t attractPed_s_behaviorInit = entryOffset + sym::AttractPed_s_behaviorInit;
             memberDelta = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPed_s_behaviorInit>(attractPed_s_behaviorInit - 0x8)->behaviors[1].delta));
@@ -1391,7 +1415,7 @@ zeroed:
         else
             call.move(v0, t0);
         call.leave(a0, self + call.reg(v0));
-        if (call.callGuest(8, call.reg(v1), kBehaved))
+        if (call.callGuest(8, behaviorFn, kBehaved))
             return;
     }
 behaved:
@@ -1428,6 +1452,10 @@ TMB_ROUTINE(0x10b600, "standerUpdate__10AttractPed", calls, none)
         kGotId = 0x10b6a8, kDone = 0x10b6f4
     };
     constexpr uint32_t kFrame = 0x50, kNear = 0x44992000 /* 1225f */, kFov = 0x3fb2b8c3 /* 1.39626f */;
+    const RegVar seesTarget{call, v0}; // v0, role 3
+    const RegVar dbId{call, v0}; // v0, role 8
+    const RegVar kindConfigOffset{call, v0}; // v0, role 9
+    const RegVar stateAnimOffset{call, a0}; // a0, role 8
     const RegVar pedNode{call, s0}; // s0, role 1
     const RegVar stateAnimBytes{call, s0}; // s0, role 2,3,4
     const RegVar stateAnimSlot{call, s0}; // s0, role 5
@@ -1493,7 +1521,7 @@ found:
         return;
 seen:
     {
-        const bool inView = call.reg64(v0) != 0;
+        const bool inView = seesTarget.full() != 0;
         call.leave(v0, 1);
         if (!inView)
             goto stand;
@@ -1547,20 +1575,20 @@ gotId:
             stateAnimSlot = nodePlusState;
             node = stateAnimSlot;
         }
-        const uint32_t kind = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0) - 3000) >> 3);
+        const uint32_t kind = static_cast<uint32_t>(static_cast<int32_t>(dbId - 3000) >> 3);
         stateAnim2 = element<&AttractPed::stateAnim>(nodePlusState);
         call.leave(a0, stateAnim2);
         animationOffset.setFull(bozo::mult(ctx->hi, ctx->lo, animation, 0xc));
         animation = animationOffset;
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, kind, 0x78));
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xc));
+        kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, kind, 0x78));
+        stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xc));
         {
             const uint32_t animConfigTable = sym::Pedestrian_s_animConfig;
             const uint32_t pedestrian3 = as<AttractPed>(self)->pedestrian;
             const uint32_t animConfigOffset = animation + animConfigTable;
-            const uint32_t pedestrian_s_animConfig = call.reg(v0) + animConfigOffset;
+            const uint32_t pedestrian_s_animConfig = kindConfigOffset + animConfigOffset;
             // type: pedestrian_s_animConfig Pedestrian_s_animConfig
-            const uint32_t handleOffset = call.reg(a0) + 0x10;
+            const uint32_t handleOffset = stateAnimOffset + 0x10;
             f[12] = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed;
             const uint32_t handle = pedestrian3 + handleOffset;
             call.leave(v0, pedestrian_s_animConfig);
@@ -1602,6 +1630,10 @@ TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
         kGotPed = 0x10d648, kUpdated = 0x10d668
     };
     constexpr uint32_t kFrame = 0xa0;
+    const RegVar groupCount{call, v0}; // v0, role 3
+    const RegVar groupRowOffset{call, v0}; // v0, role 5
+    const RegVar pedPointer{call, v0}; // v0, role 7
+    const RegVar nextGroupIndex{call, a1}; // a1, role 6
     const RegVar managerUpper{call, s0}; // s0, role 1
     const RegVar pedsLeft{call, s0}; // s0, role 2,3,4
     const RegVar groupManagerHigh{call, s3}; // s3, role 1
@@ -1652,9 +1684,9 @@ TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
     if (call.callGuest(8, kManage, kManaged))
         return;
 managed:
-    call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(managerUpper + 0x3934));
+    groupCount = fieldAt<&PedWorldManager::activeGroupCount>(managerUpper + 0x3934);
     call.leave(a1, 0);
-    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    if (static_cast<int64_t>(groupCount.full()) <= 0)
         goto done;
     {
         const uint64_t managerHighSaved = managerUpper.full();
@@ -1676,11 +1708,11 @@ managed:
 group:
     activeGroups = element<&PedWorldManager::activeGroups>(call.reg(v0));
     call.leave(v1, activeGroups);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, activeGroups, groupStride));
+    groupRowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, activeGroups, groupStride));
     {
         const uint32_t countsPlusActiveGroups = counts + activeGroups;
         groupPedCount = element<&PedWorldManager::groupPedCount>(countsPlusActiveGroups);
-        const uint32_t groupPedsOffset = call.reg(v0) + pedIdsOffset;
+        const uint32_t groupPedsOffset = groupRowOffset + pedIdsOffset;
         const uint32_t groupPedIdsAt = self + groupPedsOffset;
         call.leave(v1, countsPlusActiveGroups);
         call.leave(a0, groupPedsOffset);
@@ -1699,7 +1731,7 @@ ped:
     if (call.callGuest(8, kGetPedPointer, kGotPed, {argIn(a0, call.read<uint8_t>(pedIdCursor))}))
         return;
 gotPed:
-    word = as<PedPimp_s_ped>(call.reg(v0) + 0x88)->word;
+    word = as<PedPimp_s_ped>(pedPointer + 0x88)->word;
     call.leave(a1, word);
     if (wide(word) == 0)
     {
@@ -1734,10 +1766,10 @@ gotPed:
     }
     call.leave(v0, fieldAt<&PedWorldManager::activeGroupCount>(managerHighSavedSaved + 0x3934));
 nextGroup:
-    call.move(a1, s2);
+    nextGroupIndex.setFull(call.reg64(s2));
     {
-        const bool more = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0));
-        call.leave(v0, indices + call.reg(a1));
+        const bool more = static_cast<int64_t>(nextGroupIndex.full()) < static_cast<int64_t>(call.reg64(v0));
+        call.leave(v0, indices + nextGroupIndex);
         if (more)
         {
             if (call.checkpoint(32, kGroup))
@@ -1910,6 +1942,13 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, ra = 31
     };
     enum : uint32_t { kRand = 0x1dc248, kRegenPed = 0x10d2a0, kRandom = 0x10c908, kRegenerated = 0x10c954, kNext = 0x10c97c };
+    const RegVar pointBits{call, v0}; // v0, role 8
+    const RegVar neighbourTotal{call, v0}; // v0, role 9
+    const RegVar groupBase{call, a0}; // a0, role 3
+    const RegVar candidatePoint{call, a1}; // a1, role 5
+    const RegVar turn{call, a2}; // a2, role 3
+    const RegVar turnLimit{call, t0}; // t0, role 3
+    const RegVar nextPointAt{call, t1}; // t1, role 3
     const RegVar thisPed{call, s0}; // s0, role 1
     const RegVar attractPoint{call, a3}; // a3
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -1977,9 +2016,9 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
             neighbourEnd = wide(turnEnd) & 0xff;
             call.leave(v0, turnEnd);
             call.leave64(v1, neighbourCount);
-            call.leave64(a2, randomStart);
+            turn.setFull(randomStart);
             attractPoint = pedAttractPoint;
-            call.leave64(t0, neighbourEnd);
+            turnLimit.setFull(neighbourEnd);
             call.leave(t2, 0);
             call.leave(s1, 0xff);
         }
@@ -1988,9 +2027,9 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
             call.leave(v0, randomStart < neighbourEnd ? 1 : 0);
             goto best;
         }
-        call.leave(t1, as<AttractPed>(self)->nextPoint);
-        call.leave(a0, as<AttractPed>(self)->group);
-        call.leave64(v0, as<PedAttractPoint>(attractPoint)->bits);
+        nextPointAt = as<AttractPed>(self)->nextPoint;
+        groupBase = as<AttractPed>(self)->group;
+        pointBits.setFull(as<PedAttractPoint>(attractPoint)->bits);
         break;
     case kNext:
         break;
@@ -2001,21 +2040,21 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
     }
     for (;;)
     {
-        call.leave64(v0, neighbours(call.reg64(v0)));
-        bozo::divu(call.ctx->hi, call.ctx->lo, call.reg(a2), call.reg(v0));
-        if (call.reg64(v0) == 0)
+        neighbourTotal.setFull(neighbours(pointBits.full()));
+        bozo::divu(call.ctx->hi, call.ctx->lo, turn, neighbourTotal);
+        if (neighbourTotal.full() == 0)
         {
             call.ctx->pc = 0x10c990u;
             bozo_break(call.ram, call.ctx, call.rt, 0x7u); // the original's division-by-zero trap
         }
         hi = call.ctx->hi;
         call.leave(v1, attractPoint + static_cast<uint32_t>(hi));
-        call.leave(a1, pointOf(call.reg(a0), call.reg(v1) + 0x18));
-        if (call.reg64(a1) != call.reg64(t1))
+        candidatePoint = pointOf(groupBase, call.reg(v1) + 0x18);
+        if (candidatePoint.full() != nextPointAt.full())
         {
             // type: a1 PedAttractPoint
             {
-                const uint64_t candidatePeds = as<PedAttractPoint>(call.reg(a1))->bitsLow & 7u;
+                const uint64_t candidatePeds = as<PedAttractPoint>(candidatePoint)->bitsLow & 7u;
                 fewerPeds = candidatePeds < call.reg64(s1) ? 1 : 0;
                 call.leave64(v0, candidatePeds);
                 call.leave(v1, fewerPeds);
@@ -2027,9 +2066,9 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
             }
         }
         {
-            const uint32_t nextTurn = call.reg(a2) + 1;
+            const uint32_t nextTurn = turn + 1;
             const uint64_t nextTurnByte = wide(nextTurn) & 0xff;
-            moreTurns = nextTurnByte < call.reg64(t0) ? 1 : 0;
+            moreTurns = nextTurnByte < turnLimit.full() ? 1 : 0;
             call.leave(v0, nextTurn);
             call.leave(v1, moreTurns);
             call.leave64(a2, nextTurnByte);
@@ -2076,6 +2115,10 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
         kInactiveAsked = 0x10d7a8, kDeactivated = 0x10d7b8
     };
     constexpr uint32_t kFrame = 0xa0;
+    const RegVar vehicleOffset{call, v0}; // v0, role 4
+    const RegVar isInside{call, v0}; // v0, role 5
+    const RegVar groupActive{call, v0}; // v0, role 7
+    const RegVar gameAddr{call, a1}; // a1, role 1
     const RegVar pedManager{call, s3}; // s3, role 1
     const RegVar groupNumber{call, s0}; // s0
     const RegVar playerIndex{call, s1}; // s1
@@ -2145,22 +2188,22 @@ player:
     {
         const bool more = static_cast<int64_t>(playerIndex.full()) < static_cast<int64_t>(call.reg64(s7));
         call.leave(v0, more ? 1 : 0);
-        call.leave(a1, sdata->game);
+        gameAddr = sdata->game;
         if (!more)
             goto decided;
         {
             const uint32_t viewWordOffset = index << 2;
             const uint64_t groupSaved = currentGroup.full();
-            const uint32_t viewVehicleAt = call.reg(a1) + 0x1b0000u + viewWordOffset;
+            const uint32_t viewVehicleAt = gameAddr + 0x1b0000u + viewWordOffset;
             viewVehicle = element<&TheGame::viewVehicle>(viewVehicleAt + 0x3dd4);
             call.leave(v0, viewVehicleAt);
             call.leave(v1, viewVehicle);
             call.leave64(a0, groupSaved);
             call.leave(a2, viewWordOffset);
         }
-        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, viewVehicle, vehicleSize));
+        vehicleOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, viewVehicle, vehicleSize));
         {
-            const uint32_t vehicle = call.reg(v0) + call.reg(a1);
+            const uint32_t vehicle = vehicleOffset + gameAddr;
             const uint32_t point = as<Vehicle>(vehicle)->cs + 0x10;
             call.leave(v1, vehicle);
             call.leave(a1, point);
@@ -2169,7 +2212,7 @@ player:
             return;
     }
 checked:
-    if (call.reg64(v0) == 0)
+    if (isInside.full() == 0)
     {
         playerIndex = index + 1;
         index = playerIndex;
@@ -2191,7 +2234,7 @@ decided:
         if (call.callGuest(8, kIsGroupActive, kActiveAsked))
             return;
     activeAsked:
-        if (call.reg64(v0) == 0)
+        if (groupActive.full() == 0)
         {
             if (call.callGuest(8, kActivateGroup, kActivated, {argIn64(a1, groupNumber.full()), argIn64(a0, pedManager.full())}))
                 return;
@@ -2268,6 +2311,11 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
         kSpawn = 0x10d880, kAllocated = 0x10d888, kStolen = 0x10d8a0, kInitialised = 0x10d8fc, kIndexed = 0x10d908
     };
     constexpr uint32_t kFrame = 0xa0, kAttractPeds = 0x80d0;
+    const RegVar pedOffset{call, v0}; // v0, role 10
+    const RegVar pedIndex{call, v0}; // v0, role 12
+    const RegVar groupCounts{call, v1}; // v1, role 2
+    const RegVar groupRecordOffset{call, a0}; // a0, role 1
+    const RegVar managerUpper{call, a2}; // a2, role 1
     const RegVar attractPed{call, s0}; // s0, role 1,2
     const RegVar groupCountAt{call, s4}; // s4, role 1
     const RegVar pedWorld{call, s5}; // s5, role 1
@@ -2299,14 +2347,14 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
                 self = static_cast<uint32_t>(managerIn);
                 call.leave(v0, 0x8000);
                 call.leave64(a1, groupIndex);
-                call.leave(a2, managerHigh);
+                managerUpper = managerHigh;
                 pedWorld.setFull(managerIn);
             }
         }
-        call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(groupIndex), 0x670));
+        groupRecordOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(groupIndex), 0x670));
         {
             {
-                const uint32_t groupOffset = call.reg(a0) + 0x10;
+                const uint32_t groupOffset = groupRecordOffset + 0x10;
                 const uint32_t pedAttractGroup = self + groupOffset;
                 // type: pedAttractGroup PedAttractGroup
                 const uint32_t activeGroupCount = fieldAt<&PedWorldManager::activeGroupCount>(managerHigh + 0x3934);
@@ -2330,12 +2378,12 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
         if (spawnCount == 0)
             goto done;
         call.leave(v0, 0x18);
-        call.leave(v1, call.reg(a2) + 0x3740);
+        groupCounts = managerUpper + 0x3740;
         groupPedRow.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), 0x18u));
         groupIdsOffset = groupPedRow;
-        groupCountAt = call.reg(v1) + call.reg(a1);
+        groupCountAt = groupCounts + call.reg(a1);
         groupPedCountAt = groupCountAt;
-        pedIdsBase = call.reg(a2) + 0x3754;
+        pedIdsBase = managerUpper + 0x3754;
         pedIdsAt = pedIdsBase;
         goto spawn;
     }
@@ -2395,8 +2443,8 @@ allocated:
                 call.leave64(v1, freeAttractPeds);
                 call.leave(a0, pedWorldManager);
             }
-            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(freeAttractPeds), 0x90u));
-            attractPed = call.reg(v0) + attractPedsBase;
+            pedOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, static_cast<uint32_t>(freeAttractPeds), 0x90u));
+            attractPed = pedOffset + attractPedsBase;
         }
         else
             attractPed = 0;
@@ -2417,7 +2465,7 @@ indexed:
         element<&PedWorldManager::groupPedCount>(groupPedCountAt) = static_cast<uint8_t>(groupPedCount2);
         const uint32_t pedIdAt = pedIdsAt + pedIdOffset;
         // type: pedIdAt PedWorldManager 0xb754
-        element<&PedWorldManager::groupPedIds>(pedIdAt) = static_cast<uint8_t>(call.reg(v0));
+        element<&PedWorldManager::groupPedIds>(pedIdAt) = static_cast<uint8_t>(pedIndex);
         call.leave(v1, groupPedCount2);
         call.leave(a0, pedIdAt);
     }
@@ -2468,6 +2516,10 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
         kPed = 0x10dc50, kPointed = 0x10dc5c, kShut = 0x10dc6c, kFreed = 0x10dc98
     };
     constexpr uint32_t kFrame = 0xa0;
+    const RegVar groupCount{call, v1}; // v1, role 1
+    const RegVar groupRowOffset{call, a0}; // a0, role 5
+    const RegVar managerUpper{call, a2}; // a2, role 1
+    const RegVar activeTotal{call, a3}; // a3, role 1
     const RegVar attractPed{call, s0}; // s0, role 1
     const RegVar attractOffset{call, s0}; // s0, role 2
     const RegVar attractProduct{call, s0}; // s0, role 3
@@ -2498,25 +2550,25 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
                 const uint64_t managerIn = manager;
                 self = static_cast<uint32_t>(managerIn);
                 call.leave(v0, 0x8000);
-                call.leave(a2, managerHigh);
+                managerUpper = managerHigh;
                 call.leave64(s6, managerIn);
             }
         }
-        call.leave(v1, activeCount(a2));
-        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2 ? 1 : 0);
+        groupCount = activeCount(a2);
+        call.leave(v0, static_cast<int64_t>(groupCount.full()) < 2 ? 1 : 0);
         groupIndex.setFull(call.reg64(a1) & 0xff);
         groupId = groupIndex;
         if (call.reg64(v0) != 0)
             goto removed;
         call.leave(a0, 0);
-        if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        if (static_cast<int64_t>(groupCount.full()) <= 0)
             goto found;
-        activeGroups = as<PedWorldManager>(call.reg(a2) - 0x8000)->activeGroups[0];
+        activeGroups = as<PedWorldManager>(managerUpper - 0x8000)->activeGroups[0];
         call.leave64(v0, activeGroups);
-        call.leave(a1, call.reg(a2) + 0x3938);
+        call.leave(a1, managerUpper + 0x3938);
         if (activeGroups == groupIndex.full())
             goto found;
-        call.move(a3, v1);
+        activeTotal.setFull(call.reg64(v1));
         call.leave(a0, call.reg(a0) + 1);
         goto find;
     }
@@ -2537,7 +2589,7 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
     }
 find:
     // The group's entry in the active list (a0 its index).
-    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a3)) ? 1 : 0);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(activeTotal.full()) ? 1 : 0);
     {
         const bool more = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a1) + call.reg(a0));
@@ -2591,13 +2643,13 @@ move:
     }
 removed:
     call.leave(v1, self + 0x8000);
-    call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, groupId, 0x18));
+    groupRowOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, groupId, 0x18));
     call.leave(v0, activeCount(v1));
     {
         const uint32_t groupCountBase = call.reg(v1) + groupId;
         const uint32_t activeCountLess = call.reg(v0) - 1;
         fieldAt<&PedWorldManager::activeGroupCount>(call.reg(v1) + 0x3934) = activeCountLess;
-        const uint32_t pedIdsOffset = call.reg(a0) + 0xb754u;
+        const uint32_t pedIdsOffset = groupRowOffset + 0xb754u;
         groupPedCount = element<&PedWorldManager::groupPedCount>(groupCountBase + 0x3740);
         const uint32_t pedIdsAt = self + pedIdsOffset;
         call.leave(v0, activeCountLess);
@@ -2709,6 +2761,13 @@ TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
         kPointed = 0x10da28, kIdentified = 0x10da34, kShut = 0x10da64, kMove = 0x10dab0
     };
     constexpr uint32_t kFrame = 0xc0;
+    const RegVar groupPedCounts{call, v0}; // v0, role 3
+    const RegVar stolenDbId{call, v0}; // v0, role 8
+    const RegVar dbIdOffset{call, v0}; // v0, role 9
+    const RegVar pedKindId{call, v0}; // v0, role 10
+    const RegVar moreGroups{call, v0}; // v0, role 22
+    const RegVar managerUpper{call, v1}; // v1, role 1
+    const RegVar groupRowOffset{call, v1}; // v1, role 4
     const RegVar groupIndex{call, s0}; // s0, role 1,6
     const RegVar attractPedAt{call, s0}; // s0, role 2
     const RegVar pedByteOffset{call, s0}; // s0, role 3
@@ -2746,7 +2805,7 @@ TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
                 const uint64_t managerIn = manager;
                 self = static_cast<uint32_t>(managerIn);
                 call.leave(v0, 0x8000);
-                call.leave(v1, managerBase8000);
+                managerUpper = managerBase8000;
                 call.leave64(fp, managerIn);
             }
         }
@@ -2755,10 +2814,10 @@ TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
         activeIndex = groupIndex;
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
             goto none;
-        as<PedWorldManagerStealPedFromOldGroupFrame>(call.sp())->managerHigh = call.reg(v1);
-        call.leave(v0, call.reg(v1) + 0x3740);
-        as<PedWorldManagerStealPedFromOldGroupFrame>(call.sp())->groupPedCountsForGroup = call.reg(v0);
-        as<PedWorldManagerStealPedFromOldGroupFrame>(call.sp())->groupPedCountsBase = call.reg(v0);
+        as<PedWorldManagerStealPedFromOldGroupFrame>(call.sp())->managerHigh = managerUpper;
+        groupPedCounts = managerUpper + 0x3740;
+        as<PedWorldManagerStealPedFromOldGroupFrame>(call.sp())->groupPedCountsForGroup = groupPedCounts;
+        as<PedWorldManagerStealPedFromOldGroupFrame>(call.sp())->groupPedCountsBase = groupPedCounts;
         call.leave(v1, local(4));
         call.leave(a1, 0xb754);
         goto group;
@@ -2793,12 +2852,12 @@ group:
             call.leave64(s7, activeGroup);
         }
     }
-    call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, activeGroupsSaved, 0x18u));
+    groupRowOffset.setFull(bozo::mult(call.ctx->hi, call.ctx->lo, activeGroupsSaved, 0x18u));
     {
         const uint32_t groupPedCountAt = call.reg(a0) + activeGroupsSaved;
         // type: groupPedCountAt PedWorldManager 0xb740
         groupPedCount = element<&PedWorldManager::groupPedCount>(groupPedCountAt);
-        const uint32_t pedIdsOffset = call.reg(v1) + call.reg(a1);
+        const uint32_t pedIdsOffset = groupRowOffset + call.reg(a1);
         const uint32_t pedIdsAt = self + pedIdsOffset;
         call.leave(v0, groupPedCountAt);
         call.leave(v1, pedIdsOffset);
@@ -2834,10 +2893,10 @@ pointed:
     if (call.callGuest(8, kGetDbId, kIdentified, {argIn64(a0, stolenPed.full())}))
         return;
 identified:
-    call.leave(v0, call.reg(v0) + 0xfffff448u); // - 3000
+    dbIdOffset = stolenDbId + 0xfffff448u; // - 3000
     call.leave(a0, local(0));
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
-    if (call.reg64(v0) != call.reg64(a0))
+    pedKindId = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
+    if (pedKindId.full() != call.reg64(a0))
     {
         call.leave64(v0, element<&PedWorldManager::groupPedCount>(pedCountAt));
         goto nextPed;
@@ -2939,9 +2998,9 @@ nextGroup:
     groupIndex = activeIndex + 1;
     activeIndex = groupIndex;
     lastGroups();
-    call.leave(v0, static_cast<int64_t>(groupIndex.full()) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+    moreGroups = static_cast<int64_t>(groupIndex.full()) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0;
     call.leave(a1, 0xb754);
-    if (call.reg64(v0) != 0)
+    if (moreGroups.full() != 0)
     {
         if (call.checkpoint(32, kGroup))
             return;
@@ -2985,6 +3044,9 @@ TMB_ROUTINE(0x10b3c0, "testBehaviorUpdate__10AttractPed", calls, none)
     {
         kGetRandNeighbor = 0x10c8c8, kChangePts = 0x10ca00, kGetHeadingToTarget = 0x10cb70, kGetRelativeHeading = 0x10cbc8, kUpdateTrans = 0x10cbf0, kGetDbId = 0x10e0b8, kAnimationSetSpeed = 0x1be2e0, kMathfRotMatrixH = 0x1db120, kMathfDist2Squared = 0x1dbac0, kSmoothEasyInAngleTC = 0x1ee828, kGotId = 0x10b3fc, kMeasured = 0x10b488, kPicked = 0x10b4ac, kNextPoint = 0x10b4bc, kHeading = 0x10b4cc, kOffBy = 0x10b4e0, kTurned = 0x10b538, kRotated = 0x10b548
     };
+    const RegVar dbId{call, v0}; // v0, role 2
+    const RegVar kindConfigOffset{call, v0}; // v0, role 4
+    const RegVar animSlotOffset{call, a1}; // a1, role 3
     const RegVar stateAnimTable{call, s0}; // s0, role 1
     const RegVar stateAnimId{call, s1}; // s1, role 1
     const RegVar stateAnimOffset{call, s1}; // s1, role 2
@@ -3044,7 +3106,7 @@ TMB_ROUTINE(0x10b3c0, "testBehaviorUpdate__10AttractPed", calls, none)
 gotId:
     {
         state2 = as<AttractPed>(attractPedSaved)->state;
-        const uint32_t dbIdLess3000 = call.reg(v0) - 0xbb8;
+        const uint32_t dbIdLess3000 = dbId - 0xbb8;
         const uint32_t stateAnimAt2 = stateAnimTable + state2;
         pedKind = static_cast<uint32_t>(static_cast<int32_t>(dbIdLess3000) >> 3);
         stateAnim2 = element<&AttractPed::stateAnim>(stateAnimAt2);
@@ -3057,9 +3119,9 @@ gotId:
     }
     stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, config, 0xcu));
     config = stateAnimOffset;
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, pedKind, 0x78u));
+    kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedKind, 0x78u));
     call.leave(a0, 0x240000);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
+    animSlotOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
     {
         const uint32_t animConfigTable = 0x240000u - 0x2d90;
         // Pedestrian_s_animConfig;
@@ -3067,9 +3129,9 @@ gotId:
         // type: pedestrian2 Pedestrian
         const uint32_t animConfigOffset = config + animConfigTable;
         const uint32_t cs = as<Pedestrian>(pedestrian2)->cs;
-        const uint32_t pedestrian_s_animConfig = call.reg(v0) + animConfigOffset;
+        const uint32_t pedestrian_s_animConfig = kindConfigOffset + animConfigOffset;
         // type: pedestrian_s_animConfig Pedestrian_s_animConfig
-        const uint32_t handleOffset = call.reg(a1) + 0x10;
+        const uint32_t handleOffset = animSlotOffset + 0x10;
         const uint32_t animHandle = pedestrian2 + handleOffset;
         call.leave(v1, pedestrian2);
         call.leave(a0, animHandle);
@@ -3227,6 +3289,12 @@ TMB_ROUTINE(0x10b750, "runnerUpdate__10AttractPed", calls, none)
     {
         kRunnerUpdateState = 0x10b9e0, kGetRandNeighbor = 0x10c8c8, kChangePts = 0x10ca00, kSetState = 0x10caa0, kGetHeadingToTarget = 0x10cb70, kGetRelativeHeading = 0x10cbc8, kUpdateTrans = 0x10cbf0, kGetDbId = 0x10e0b8, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kSmoothEasyInAngleTC = 0x1ee828, kStateUpdated = 0x10b774, kGotId = 0x10b788, kFacing = 0x10b868, kFacingRotated = 0x10b878, kPicked = 0x10b890, kNextPoint = 0x10b8a0, kHeading = 0x10b8d8, kOffBy = 0x10b8ec, kTurned = 0x10b944, kRotated = 0x10b954, kSped = 0x10b998
     };
+    const RegVar dbId{call, v0}; // v0, role 3
+    const RegVar dbIdOffset{call, v0}; // v0, role 4
+    const RegVar pedKindId{call, v0}; // v0, role 5
+    const RegVar kindConfigOffset{call, v0}; // v0, role 6
+    const RegVar pointBits{call, a1}; // a1, role 5
+    const RegVar pedState{call, a2}; // a2, role 3
     const RegVar configOffset{call, s0}; // s0, role 2
     const RegVar thisPed{call, s1}; // s1
     const RegVar pedNode{call, s2}; // s2
@@ -3291,13 +3359,13 @@ stateUpdated:
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     call.leave(a0, 0xc);
-    call.leave(v0, call.reg(v0) - 0xbb8);
+    dbIdOffset = dbId - 0xbb8;
     configOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedestrian_s_animConfig, 0xcu));
     pedestrian_s_animConfig = configOffset;
     call.leave(v1, 0x78);
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
+    pedKindId = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
     call.leave(a0, 0x240000);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x78u));
+    kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedKindId, 0x78u));
     {
         {
             const uint32_t state2 = as<AttractPed>(self)->state;
@@ -3307,13 +3375,13 @@ gotId:
             const uint32_t animConfigOffset = pedestrian_s_animConfig + animConfigTable;
             state2Below5 = wide(state2) < 0x5ull;
             const uint32_t word = as<PedPimp_s_ped>(pedestrian2 + 0x4)->word;
-            const uint32_t animConfigAt = call.reg(v0) + animConfigOffset;
+            const uint32_t animConfigAt = kindConfigOffset + animConfigOffset;
             const uint32_t stateInTable = state2Below5;
             pedestrian_s_animConfig = animConfigAt;
             call.leave(v1, pedestrian2);
             call.leave(a0, animConfigTable);
             call.leave(a1, stateInTable);
-            call.leave(a2, state2);
+            pedState = state2;
             call.leave(s0, animConfigAt);
             pedNode = word;
             node = pedNode;
@@ -3322,7 +3390,7 @@ gotId:
     if (wide(state2Below5) == 0)
         goto done;
     {
-        const uint32_t jumpOffset = call.reg(a2) << 2;
+        const uint32_t jumpOffset = pedState << 2;
         const uint32_t jumpAt = jumpOffset + 0x4e4b80u;
         runnerUpdateJumps = element<&GameConst::runnerUpdateJumps>(jumpAt);
         call.leave(v0, 0x4e4b80u);
@@ -3345,7 +3413,7 @@ atTurn:
         call.leave(v0, currentPoint);
         call.leave64(v1, turnBits);
         call.leave(a0, 0x80);
-        call.leave64(a1, bits);
+        pointBits.setFull(bits);
     }
     if (turnBits != 0x80ull)
         goto leavePoint;
@@ -3357,7 +3425,7 @@ atTurn:
     if (wide(underFrameLimit) == 0)
         goto leavePoint;
     {
-        const uint64_t pointHigh = static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a1)) >> 32);
+        const uint64_t pointHigh = static_cast<uint64_t>(static_cast<int64_t>(pointBits.full()) >> 32);
         pointDirection = pointHigh & 0x7ull;
         const uint64_t directionLow = pointHigh & 0x1ull;
         call.leave64(v0, directionLow);
@@ -3575,6 +3643,17 @@ TMB_ROUTINE(0x10b9e0, "runnerUpdateState__10AttractPed", calls, none)
     {
         kGetRandNeighbor = 0x10c8c8, kChangePts = 0x10ca00, kSetState = 0x10caa0, kIsTargetInFOV = 0x10caf8, kGetClosestVehicle = 0x10cde8, kAnimationLoop = 0x1be2c0, kAnimationIsRunning = 0x1be660, kMathfDist2Squared = 0x1dbac0, kClosest = 0x10ba10, kSeen = 0x10ba30, kStood = 0x10ba4c, kSeenNear = 0x10ba78, kRunning = 0x10ba98, kLooped = 0x10bac0, kLeftPoint = 0x10baec, kRunCheck = 0x10bb18, kFleeing = 0x10bb2c, kInReach = 0x10bb78, kSeenByVehicle = 0x10bb94, kPickedFlee = 0x10bbcc, kFleePoint = 0x10bbdc, kFled = 0x10bbe8, kCalmed = 0x10bc28, kMeasured = 0x10bc40, kTurning = 0x10bcbc, kToNeighbour = 0x10bd10, kPickedNext = 0x10bd20, kNextPoint = 0x10bd30, kPickedLast = 0x10bd44, kArrived = 0x10bd54
     };
+    const RegVar inView{call, v0}; // v0, role 3
+    const RegVar nearInView{call, v0}; // v0, role 6
+    const RegVar animRunning{call, v0}; // v0, role 14
+    const RegVar reachable{call, v0}; // v0, role 16
+    const RegVar vehicleSeesPed{call, v0}; // v0, role 17
+    const RegVar calmFlag{call, v0}; // v0, role 24
+    const RegVar pedState{call, v1}; // v1, role 16
+    const RegVar stateAnimOffset{call, a0}; // a0, role 10,15
+    const RegVar pointBits{call, a0}; // a0, role 27
+    const RegVar nextPointAt{call, a1}; // a1, role 10
+    const RegVar stateNow{call, a1}; // a1, role 31
     const RegVar thisPed{call, s0}; // s0, role 1
     const RegVar pedNode{call, s1}; // s1, role 1
     const RegVar nodePosition{call, s1}; // s1, role 8
@@ -3664,7 +3743,7 @@ closest:
     if (call.callGuest(8, kIsTargetInFOV, kSeen, {argIn64(a0, thisPed.full()), argIn64(a1, pedNode.full()), argIn64(a2, vehiclePosition.full())})) return;
 seen:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = inView.full() != 0;
         call.leave(v0, 4);
         if (!c)
         {
@@ -3689,7 +3768,7 @@ stood:
     fov = 0x4032b8c3u; // 2.79253f
     if (call.callGuest(8, kIsTargetInFOV, kSeenNear, {argIn64(a1, pedNode.full()), argIn64(a2, vehiclePosition.full())})) return;
 seenNear:
-    if (call.reg64(v0) == 0)
+    if (nearInView.full() == 0)
         goto notNear;
     {
         const uint32_t state = as<AttractPed>(attractPedSaved)->state;
@@ -3714,9 +3793,9 @@ seenNear:
             call.leave(a1, 0);
             call.leave(a2, pedestrian2);
         }
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
+        stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
         {
-            const uint32_t handleOffset = call.reg(a0) + 0x10;
+            const uint32_t handleOffset = stateAnimOffset + 0x10;
             const uint32_t animHandle = pedestrian2 + handleOffset;
             if (call.callGuest(8, kAnimationLoop, kLooped, {argIn(a0, animHandle)})) return;
         }
@@ -3731,10 +3810,10 @@ seenNear:
             if (c)
                 goto notRunning;
         }
-        call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
+        nextPointAt = as<AttractPed>(attractPedSaved)->nextPoint;
     }
     call.move(a0, s0);
-    if (call.reg64(a1) == 0)
+    if (nextPointAt.full() == 0)
         goto measureNext;
     call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
     call.leave(s1, pedNode + 0x10);
@@ -3753,14 +3832,14 @@ notRunning:
     call.leave(v0, 0xc);
     pedestrian3 = as<AttractPed>(attractPedSaved)->pedestrian;
     call.leave(v1, pedestrian3);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
+    stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
     {
-        const uint32_t handleOffset2 = call.reg(a0) + 0x10;
+        const uint32_t handleOffset2 = stateAnimOffset + 0x10;
         const uint32_t animHandle2 = pedestrian3 + handleOffset2;
         if (call.callGuest(8, kAnimationIsRunning, kRunCheck, {argIn(a0, animHandle2)})) return;
     }
 runCheck:
-    if (call.reg64(v0) != 0)
+    if (animRunning.full() != 0)
     {
         call.leave(s1, call.reg(s1) + 0x10);
         goto measure;
@@ -3796,18 +3875,18 @@ notNear:
         if (call.callGuest(8, kIsTargetInFOV, kInReach)) return;
     inReach:
         fov = f[20];
-        if (call.reg64(v0) == 0)
+        if (reachable.full() == 0)
             goto noVehicle;
         call.leave(s1, call.reg(s1) + 0x10);
         if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle, {argIn(a1, as<Vehicle>(vehicle)->cs), argIn64(a0, thisPed.full()), argIn64(a2, call.reg64(s1))})) return;
     seenByVehicle:
-        if (call.reg64(v0) == 0)
+        if (vehicleSeesPed.full() == 0)
         {
             call.leave(v0, as<AttractPed>(attractPedSaved)->state);
             goto calm;
         }
         state4 = as<AttractPed>(attractPedSaved)->state;
-        call.leave(v1, state4);
+        pedState = state4;
         call.leave(v0, 1);
         if (wide(state4) == 0)
         {
@@ -3822,7 +3901,7 @@ notNear:
         }
         else
         {
-            if (call.reg64(v1) != call.reg64(v0))
+            if (pedState.full() != call.reg64(v0))
             {
                 call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
                 goto measureTo;
@@ -3843,8 +3922,8 @@ noVehicle:
     call.leave(s1, call.reg(s1) + 0x10);
     call.leave(v0, as<AttractPed>(attractPedSaved)->state);
 calm:
-    call.leave(v0, call.reg64(v0) < 0x2ull);
-    if (call.reg64(v0) != 0)
+    calmFlag = call.reg64(v0) < 0x2ull;
+    if (calmFlag.full() != 0)
     {
         call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
         goto measureTo;
@@ -3872,7 +3951,7 @@ measured:
     pointDistSq = f[0];
     f[1] = pointDistSq;
     state5 = as<AttractPed>(attractPedSaved)->state;
-    call.leave(a1, state5);
+    stateNow = state5;
     as<AttractPed>(attractPedSaved)->pointDistSq = pointDistSq;
     if (wide(state5) != 0)
     {
@@ -3893,7 +3972,7 @@ measured:
         const uint64_t bits = as<PedAttractPoint>(pedAttractPoint)->bits;
         pointKind = bits & 0x7c0ull;
         call.leave64(v1, pointKind);
-        call.leave64(a0, bits);
+        pointBits.setFull(bits);
         call.leave(a2, pedAttractPoint);
         call.leave(a3, 1);
     }
@@ -3901,12 +3980,12 @@ measured:
     {
         call.leave(v0, 4);
         call.leave(v1, 1);
-        if (call.reg64(a1) == 4ull)
+        if (stateNow.full() == 4ull)
             goto maybeRandom;
         {
             const uint64_t bit35High = 8ull << 32;
             const uint64_t turnMask = bit35High | 0x7ull;
-            turnFlags = call.reg64(a0) & turnMask;
+            turnFlags = pointBits.full() & turnMask;
             call.leave64(v0, turnFlags);
         }
         if (turnFlags != call.reg64(v1))
@@ -4008,6 +4087,12 @@ TMB_ROUTINE(0x10bdc8, "guardUpdate__10AttractPed", calls, none)
     {
         kGuardUpdateState = 0x10c058, kGetRandNeighbor = 0x10c8c8, kChangePts = 0x10ca00, kSetState = 0x10caa0, kGetHeadingToTarget = 0x10cb70, kGetRelativeHeading = 0x10cbc8, kUpdateTrans = 0x10cbf0, kGetDbId = 0x10e0b8, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kSmoothEasyInAngleTC = 0x1ee828, kStateUpdated = 0x10bdec, kGotId = 0x10be00, kFacing = 0x10bee0, kFacingRotated = 0x10bef0, kPicked = 0x10bf08, kNextPoint = 0x10bf18, kHeading = 0x10bf50, kOffBy = 0x10bf64, kTurned = 0x10bfbc, kRotated = 0x10bfcc, kSped = 0x10c010
     };
+    const RegVar dbId{call, v0}; // v0, role 3
+    const RegVar dbIdOffset{call, v0}; // v0, role 4
+    const RegVar pedKindId{call, v0}; // v0, role 5
+    const RegVar kindConfigOffset{call, v0}; // v0, role 6
+    const RegVar pointBits{call, a1}; // a1, role 5
+    const RegVar pedState{call, a2}; // a2, role 3
     const RegVar animRowOffset{call, s0}; // s0, role 2
     const RegVar thisPed{call, s1}; // s1
     const RegVar pedNode{call, s2}; // s2
@@ -4072,13 +4157,13 @@ stateUpdated:
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     call.leave(a0, 0xc);
-    call.leave(v0, call.reg(v0) - 0xbb8);
+    dbIdOffset = dbId - 0xbb8;
     animRowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedestrian_s_animConfig, 0xcu));
     pedestrian_s_animConfig = animRowOffset;
     call.leave(v1, 0x78);
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
+    pedKindId = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
     call.leave(a0, 0x240000);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x78u));
+    kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedKindId, 0x78u));
     {
         {
             const uint32_t state2 = as<AttractPed>(self)->state;
@@ -4090,13 +4175,13 @@ gotId:
             state2Below6 = wide(state2) < 0x6ull;
             const uint32_t hierCsPool = as<Pedestrian>(pedestrian2)->cs;
             // type: hierCsPool HierCsPool
-            const uint32_t animConfigAt = call.reg(v0) + animConfigOffset;
+            const uint32_t animConfigAt = kindConfigOffset + animConfigOffset;
             const uint32_t stateInTable = state2Below6;
             pedestrian_s_animConfig = animConfigAt;
             call.leave(v1, pedestrian2);
             call.leave(a0, animConfigTable);
             call.leave(a1, stateInTable);
-            call.leave(a2, state2);
+            pedState = state2;
             call.leave(s0, animConfigAt);
             pedNode = hierCsPool;
             node = pedNode;
@@ -4105,7 +4190,7 @@ gotId:
     if (wide(state2Below6) == 0)
         goto done;
     {
-        const uint32_t jumpOffset = call.reg(a2) << 2;
+        const uint32_t jumpOffset = pedState << 2;
         const uint32_t jumpAt = jumpOffset + 0x4e4ba0u;
         guardUpdateJumps = element<&GameConst::guardUpdateJumps>(jumpAt);
         call.leave(v0, 0x4e4ba0u);
@@ -4129,7 +4214,7 @@ atTurn:
         call.leave(v0, pedAttractPoint);
         call.leave64(v1, turnBits);
         call.leave(a0, 0x80);
-        call.leave64(a1, bits);
+        pointBits.setFull(bits);
     }
     if (turnBits != 0x80ull)
         goto leavePoint;
@@ -4141,7 +4226,7 @@ atTurn:
     if (wide(underFrameLimit) == 0)
         goto leavePoint;
     {
-        const uint64_t pointHigh = static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a1)) >> 32);
+        const uint64_t pointHigh = static_cast<uint64_t>(static_cast<int64_t>(pointBits.full()) >> 32);
         pointDirection = pointHigh & 0x7ull;
         const uint64_t directionLow = pointHigh & 0x1ull;
         call.leave64(v0, directionLow);
@@ -4361,6 +4446,16 @@ TMB_ROUTINE(0x10c058, "guardUpdateState__10AttractPed", calls, none)
     {
         kGetRandNeighbor = 0x10c8c8, kChangePts = 0x10ca00, kSetState = 0x10caa0, kIsTargetInFOV = 0x10caf8, kGetClosestVehicle = 0x10cde8, kAnimationLoop = 0x1be2c0, kAnimationIsRunning = 0x1be660, kMathfDist2Squared = 0x1dbac0, kMathfRand = 0x1dc248, kClosest = 0x10c084, kSeenNear = 0x10c0b4, kDrawn = 0x10c0d4, kAiming = 0x10c0e4, kAimLooped = 0x10c10c, kStanding = 0x10c11c, kStandLooped = 0x10c144, kLeftPoint = 0x10c15c, kAnimCheck = 0x10c190, kAlert = 0x10c1a4, kInReach = 0x10c1f0, kSeenByVehicle = 0x10c20c, kLeftForNext = 0x10c23c, kDrawnAgain = 0x10c248, kDrew = 0x10c25c, kDrewLooped = 0x10c284, kAnimCheck2 = 0x10c2b4, kAlert2 = 0x10c2c8, kCalmed = 0x10c2f0, kMeasured = 0x10c308, kTurning = 0x10c384, kToNeighbour = 0x10c3d8, kPickedNext = 0x10c3e8, kNextPoint = 0x10c3f8, kPickedLast = 0x10c40c, kArrived = 0x10c41c
     };
+    const RegVar nearInView{call, v0}; // v0, role 3
+    const RegVar coinFlip{call, v0}; // v0, role 5,21
+    const RegVar animRunning{call, v0}; // v0, role 14,27
+    const RegVar reachable{call, v0}; // v0, role 16
+    const RegVar vehicleSeesPed{call, v0}; // v0, role 17
+    const RegVar calmFlag{call, v0}; // v0, role 30
+    const RegVar stateAnimOffset{call, a0}; // a0, role 9,13,18,30,33
+    const RegVar pointBits{call, a0}; // a0, role 38
+    const RegVar nextPointAt{call, a1}; // a1, role 12
+    const RegVar stateNow{call, a1}; // a1, role 40
     const RegVar guard{call, s0}; // s0, role 1
     const RegVar closestVehicle{call, s1}; // s1, role 1
     const RegVar guardNode{call, s2}; // s2, role 1
@@ -4458,7 +4553,7 @@ closest:
         fov = 0x4032b8c3u; // 2.79253f
         if (call.callGuest(8, kIsTargetInFOV, kSeenNear, {argIn64(a1, guardNode.full()), argIn(a2, vehicle + 0x1d0)})) return;
     seenNear:
-        if (call.reg64(v0) == 0)
+        if (nearInView.full() == 0)
             goto notNear;
         {
             const uint32_t state = as<AttractPed>(attractPedSaved)->state;
@@ -4472,7 +4567,7 @@ closest:
             if (call.callGuest(8, kMathfRand, kDrawn, {argIn(a1, 1)})) return;
         drawn:
             call.move(a0, s0);
-            if (call.reg64(v0) == 0)
+            if (coinFlip.full() == 0)
             {
                 if (call.callGuest(8, kSetState, kAiming, {argIn(a1, 3)})) return;
             aiming:
@@ -4487,9 +4582,9 @@ closest:
                     call.leave(a1, 0);
                     call.leave(a2, pedestrian2);
                 }
-                call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
+                stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim, 0xcu));
                 {
-                    const uint32_t handleOffset = call.reg(a0) + 0x10;
+                    const uint32_t handleOffset = stateAnimOffset + 0x10;
                     const uint32_t animHandle2 = pedestrian2 + handleOffset;
                     if (call.callGuest(8, kAnimationLoop, kAimLooped, {argIn(a0, animHandle2)})) return;
                 }
@@ -4511,17 +4606,17 @@ closest:
                     call.leave(a1, 0);
                     call.leave(a2, pedestrian3);
                 }
-                call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
+                stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
                 {
-                    const uint32_t handleOffset2 = call.reg(a0) + 0x10;
+                    const uint32_t handleOffset2 = stateAnimOffset + 0x10;
                     const uint32_t animHandle3 = pedestrian3 + handleOffset2;
                     if (call.callGuest(8, kAnimationLoop, kStandLooped, {argIn(a0, animHandle3)})) return;
                 }
             standLooped:
-                call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
+                nextPointAt = as<AttractPed>(attractPedSaved)->nextPoint;
             }
             call.move(a0, s0);
-            if (call.reg64(a1) == 0)
+            if (nextPointAt.full() == 0)
                 goto measureNext;
             call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
             call.leave(s2, guardNode + 0x10);
@@ -4545,14 +4640,14 @@ closest:
         stateAnim4 = element<&AttractPed::stateAnim>(call.reg(v0) + 0x80);
         call.leave(a0, stateAnim4);
         call.leave(v1, 0xc);
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim4, 0xcu));
+        stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim4, 0xcu));
         {
-            const uint32_t handleOffset3 = call.reg(a0) + 0x10;
+            const uint32_t handleOffset3 = stateAnimOffset + 0x10;
             const uint32_t animHandle4 = pedestrian5 + handleOffset3;
             if (call.callGuest(8, kAnimationIsRunning, kAnimCheck, {argIn(a0, animHandle4)})) return;
         }
     animCheck:
-        if (call.reg64(v0) != 0)
+        if (animRunning.full() != 0)
         {
             call.leave(s2, call.reg(s2) + 0x10);
             goto measure;
@@ -4588,12 +4683,12 @@ notNear:
     if (call.callGuest(8, kIsTargetInFOV, kInReach)) return;
 inReach:
     fov = f[20];
-    if (call.reg64(v0) == 0)
+    if (reachable.full() == 0)
         goto noVehicle;
     call.leave(s2, call.reg(s2) + 0x10);
     if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle, {argIn(a1, call.read<uint32_t>(vehicle + 0x2018)), argIn64(a0, guard.full()), argIn64(a2, call.reg64(s2))})) return;
 seenByVehicle:
-    if (call.reg64(v0) == 0)
+    if (vehicleSeesPed.full() == 0)
     {
         call.leave(v0, as<AttractPed>(attractPedSaved)->state);
         goto calm;
@@ -4622,7 +4717,7 @@ seenByVehicle:
 drawnAgain:
     call.leave(v1, 2);
     call.leave(a1, 3);
-    if (call.reg64(v0) == 0)
+    if (coinFlip.full() == 0)
         call.leave64(a1, 2ull);
     if (call.callGuest(8, kSetState, kDrew, {argIn64(a0, guard.full())})) return;
 drew:
@@ -4637,9 +4732,9 @@ drew:
         call.leave(a1, 0);
         call.leave(a2, pedestrian4);
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim3, 0xcu));
+    stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim3, 0xcu));
     {
-        const uint32_t handleOffset4 = call.reg(a0) + 0x10;
+        const uint32_t handleOffset4 = stateAnimOffset + 0x10;
         const uint32_t animHandle5 = pedestrian4 + handleOffset4;
         if (call.callGuest(8, kAnimationLoop, kDrewLooped, {argIn(a0, animHandle5)})) return;
     }
@@ -4659,14 +4754,14 @@ notStarting2:
     stateAnim5 = element<&AttractPed::stateAnim>(call.reg(v0) + 0x80);
     call.leave(a0, stateAnim5);
     call.leave(v1, 0xc);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim5, 0xcu));
+    stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim5, 0xcu));
     {
-        const uint32_t handleOffset5 = call.reg(a0) + 0x10;
+        const uint32_t handleOffset5 = stateAnimOffset + 0x10;
         const uint32_t animHandle = pedestrian6 + handleOffset5;
         if (call.callGuest(8, kAnimationIsRunning, kAnimCheck2, {argIn(a0, animHandle)})) return;
     }
 animCheck2:
-    if (call.reg64(v0) != 0)
+    if (animRunning.full() != 0)
     {
         call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
         goto measureTo;
@@ -4679,8 +4774,8 @@ noVehicle:
     call.leave(s2, call.reg(s2) + 0x10);
     call.leave(v0, as<AttractPed>(attractPedSaved)->state);
 calm:
-    call.leave(v0, call.reg64(v0) < 0x2ull);
-    if (call.reg64(v0) != 0)
+    calmFlag = call.reg64(v0) < 0x2ull;
+    if (calmFlag.full() != 0)
     {
         call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
         goto measureTo;
@@ -4699,7 +4794,7 @@ measured:
     pointDistSq = f[0];
     f[1] = pointDistSq;
     state6 = as<AttractPed>(attractPedSaved)->state;
-    call.leave(a1, state6);
+    stateNow = state6;
     as<AttractPed>(attractPedSaved)->pointDistSq = pointDistSq;
     if (wide(state6) != 0)
     {
@@ -4720,7 +4815,7 @@ measured:
         const uint64_t bits = as<PedAttractPoint>(pedAttractPoint)->bits;
         pointKind = bits & 0x7c0ull;
         call.leave64(v1, pointKind);
-        call.leave64(a0, bits);
+        pointBits.setFull(bits);
         call.leave(a2, pedAttractPoint);
         call.leave(a3, 1);
     }
@@ -4728,12 +4823,12 @@ measured:
     {
         call.leave(v0, 5);
         call.leave(v1, 1);
-        if (call.reg64(a1) == 5ull)
+        if (stateNow.full() == 5ull)
             goto maybeRandom;
         {
             const uint64_t bit35High = 8ull << 32;
             const uint64_t turnMask = bit35High | 0x7ull;
-            turnFlags = call.reg64(a0) & turnMask;
+            turnFlags = pointBits.full() & turnMask;
             call.leave64(v0, turnFlags);
         }
         if (turnFlags != call.reg64(v1))
@@ -4829,6 +4924,12 @@ TMB_ROUTINE(0x10c478, "skaterUpdate__10AttractPed", calls, none)
     {
         kSkaterUpdateState = 0x10c660, kGetHeadingToTarget = 0x10cb70, kGetRelativeHeading = 0x10cbc8, kUpdateTrans = 0x10cbf0, kGetDbId = 0x10e0b8, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kSmoothEasyInAngleTC = 0x1ee828, kStateUpdated = 0x10c49c, kGotId = 0x10c4b0, kHeading = 0x10c4f0, kOffBy = 0x10c504, kTurned = 0x10c544, kRotated = 0x10c554, kSped = 0x10c570, kTurned3 = 0x10c5c0, kRotated3 = 0x10c5d0, kSped3 = 0x10c618
     };
+    const RegVar dbId{call, v0}; // v0, role 3
+    const RegVar dbIdOffset{call, v0}; // v0, role 4
+    const RegVar pedKindId{call, v0}; // v0, role 5
+    const RegVar kindConfigOffset{call, v0}; // v0, role 6
+    const RegVar stateBelow3{call, v0}; // v0, role 9
+    const RegVar pedState{call, v1}; // v1, role 7
     const RegVar configOffset{call, s0}; // s0, role 2
     const RegVar thisPed{call, s1}; // s1, role 1
     const RegVar pedNode{call, s2}; // s2
@@ -4888,16 +4989,16 @@ stateUpdated:
     }
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
-    call.leave(v0, call.reg(v0) - 0xbb8);
+    dbIdOffset = dbId - 0xbb8;
     call.leave(a0, 0xc);
     configOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedestrian_s_animConfig, 0xcu));
     pedestrian_s_animConfig = configOffset;
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
+    pedKindId = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
     call.leave(v1, 0x78);
     pedestrian2 = as<AttractPed>(self)->pedestrian;
     call.leave(a1, pedestrian2);
     // type: a1 Pedestrian
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x78u));
+    kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedKindId, 0x78u));
     {
         {
             const uint32_t currentPoint = as<AttractPed>(self)->currentPoint;
@@ -4907,7 +5008,7 @@ gotId:
             const uint64_t selfSaved = thisPed.full();
             const uint32_t animConfigOffset = pedestrian_s_animConfig + sym::Pedestrian_s_animConfig.address;
             const uint32_t positionAt = hierCsPool + offsetof(HierCsPool, position);
-            const uint32_t animConfigAt = call.reg(v0) + animConfigOffset;
+            const uint32_t animConfigAt = kindConfigOffset + animConfigOffset;
             const uint64_t selfArg = selfSaved;
             pedestrian_s_animConfig = animConfigAt;
             call.leave(v1, sym::Pedestrian_s_animConfig.address);
@@ -4928,12 +5029,12 @@ heading:
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
 offBy:
     state2 = as<AttractPed>(self)->state;
-    call.leave(v1, state2);
+    pedState = state2;
     f[1] = f[0] & 0x7FFFFFFFu;
     if (static_cast<int64_t>(wide(state2)) < 0)
         goto done;
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
-    if (call.reg64(v0) != 0)
+    stateBelow3 = static_cast<int64_t>(pedState.full()) < 3;
+    if (stateBelow3.full() != 0)
     {
         easeTarget = pointHeading;
     }
@@ -4941,7 +5042,7 @@ offBy:
     {
         call.leave(v0, 3);
         call.leave64(ra, as<AttractPedSkaterUpdateFrame>(call.sp())->savedRa);
-        if (call.reg64(v1) == 3ull)
+        if (pedState.full() == 3ull)
             goto stateThree;
         pedNode.setFull(as<AttractPedSkaterUpdateFrame>(call.sp())->savedS2);
         goto restore;
@@ -5105,6 +5206,15 @@ TMB_ROUTINE(0x10c660, "skaterUpdateState__10AttractPed", calls, none)
     {
         kGetRandNeighbor = 0x10c8c8, kChangePts = 0x10ca00, kSetState = 0x10caa0, kIsTargetInFOV = 0x10caf8, kGetClosestVehicle = 0x10cde8, kGetDbId = 0x10e0b8, kMathfDist2Squared = 0x1dbac0, kGotId = 0x10c698, kClosest = 0x10c6cc, kSeenNear = 0x10c6fc, kInReach = 0x10c770, kSeenByVehicle = 0x10c78c, kLeftPoint = 0x10c7b8, kFleeing = 0x10c7c4, kCalmed = 0x10c7ec, kStopped = 0x10c82c, kStarted = 0x10c864, kMeasured = 0x10c870, kPicked = 0x10c894, kArrived = 0x10c8a4
     };
+    const RegVar dbId{call, v0}; // v0, role 2
+    const RegVar dbIdOffset{call, v0}; // v0, role 3
+    const RegVar pedKindId{call, v0}; // v0, role 4
+    const RegVar kindConfigOffset{call, v0}; // v0, role 5
+    const RegVar nearInView{call, v0}; // v0, role 7
+    const RegVar reachable{call, v0}; // v0, role 9
+    const RegVar vehicleSeesPed{call, v0}; // v0, role 10
+    const RegVar stateBelow2{call, v0}; // v0, role 11
+    const RegVar pedState{call, v1}; // v1, role 10,14
     const RegVar stateAnimId{call, s0}; // s0, role 1
     const RegVar stateAnimOffset{call, s0}; // s0, role 2
     const RegVar configRowBase{call, s0}; // s0, role 3
@@ -5169,14 +5279,14 @@ TMB_ROUTINE(0x10c660, "skaterUpdateState__10AttractPed", calls, none)
     }
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
-    call.leave(v0, call.reg(v0) - 0xbb8);
+    dbIdOffset = dbId - 0xbb8;
     call.leave(v1, 0xc);
     stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, vehicle, 0xcu));
     vehicle = stateAnimOffset;
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
+    pedKindId = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
     call.leave(a0, 0x78);
     call.leave(v1, 0x240000);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x78u));
+    kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedKindId, 0x78u));
     {
         {
             const uint32_t animConfigTable = 0x240000u - 0x2d90;
@@ -5184,7 +5294,7 @@ gotId:
             const uint64_t selfSaved = thisPed.full();
             const uint64_t distanceSlot = call.reg64(sp);
             const uint32_t animConfigOffset = vehicle + animConfigTable;
-            const uint32_t animConfigAt = call.reg(v0) + animConfigOffset;
+            const uint32_t animConfigAt = kindConfigOffset + animConfigOffset;
             const uint64_t selfArg = selfSaved;
             const uint64_t distance = distanceSlot;
             pedestrian_s_animConfig = animConfigAt;
@@ -5213,7 +5323,7 @@ closest:
         fov = 0x4032b8c3u; // 2.79253f
         if (call.callGuest(8, kIsTargetInFOV, kSeenNear, {argIn64(a1, pedCoordSys.full()), argIn(a2, vehicle + 0x1d0)})) return;
     seenNear:
-        if (call.reg64(v0) != 0)
+        if (nearInView.full() != 0)
         {
             {
                 const uint32_t state2 = as<AttractPed>(self)->state;
@@ -5261,17 +5371,17 @@ closest:
     if (call.callGuest(8, kIsTargetInFOV, kInReach)) return;
 inReach:
     fov = f[20];
-    if (call.reg64(v0) == 0)
+    if (reachable.full() == 0)
         goto noVehicle;
     call.leave(s2, call.reg(s2) + 0x10);
     if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle, {argIn(a1, call.read<uint32_t>(vehicle + 0x2018)), argIn64(a0, thisPed.full()), argIn64(a2, call.reg64(s2))})) return;
 seenByVehicle:
-    call.leave(v1, as<AttractPed>(self)->state);
-    if (call.reg64(v0) == 0)
+    pedState = as<AttractPed>(self)->state;
+    if (vehicleSeesPed.full() == 0)
         goto calm;
-    call.leave(v0, call.reg64(v1) < 0x2ull);
+    stateBelow2 = pedState.full() < 0x2ull;
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = stateBelow2.full() == 0;
         call.leave(v0, 1);
         if (c)
             goto pace;
@@ -5291,10 +5401,10 @@ fleeing:
     goto paceOne;
 noVehicle:
     call.leave(s2, call.reg(s2) + 0x10);
-    call.leave(v1, as<AttractPed>(self)->state);
+    pedState = as<AttractPed>(self)->state;
 calm:
     {
-        const uint32_t stateLess2 = call.reg(v1) - 0x2;
+        const uint32_t stateLess2 = pedState - 0x2;
         runningState = wide(stateLess2) < 0x2ull;
         const uint64_t selfSaved2 = thisPed.full();
         call.leave(v0, runningState);
@@ -5422,6 +5532,10 @@ TMB_ROUTINE(0x10cbf0, "updateTrans__10AttractPed", calls, none)
     {
         kGetDbId = 0x10e0b8, kAnimationSetSpeed = 0x1be2e0, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kTransformVector = 0x1da298, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRate = 0x10cc20, kScaled = 0x10cc60, kTransformed = 0x10cc7c, kMoved = 0x10cc8c, kGround = 0x10cca8, kLanded = 0x10cd0c, kGotId = 0x10cd34, kAnimated = 0x10cd88, kDriftScaled = 0x10cda4, kDrifted = 0x10cdb4, kReparented = 0x10cdc0
     };
+    const RegVar updateRate{call, v0}; // v0, role 2
+    const RegVar dbId{call, v0}; // v0, role 11
+    const RegVar kindConfigOffset{call, v0}; // v0, role 13
+    const RegVar stateAnimOffset{call, a0}; // a0, role 14
     const RegVar turnedVelocity{call, s0}; // s0, role 1
     const RegVar pedPosition{call, s1}; // s1, role 1
     const RegVar stateAnimBase{call, s1}; // s1, role 2
@@ -5482,12 +5596,12 @@ TMB_ROUTINE(0x10cbf0, "updateTrans__10AttractPed", calls, none)
     if (call.callGuest(8, kTimerGetUpdateRate, kRate)) return;
 rate:
     call.leave(v1, 0x3c);
-    if (call.reg64(v0) == 0)
+    if (updateRate.full() == 0)
     {
         ctx->pc = 0x10cc28;
         bozo_break(rdram, ctx, rt, 0x7);
     }
-    bozo::div(ctx->hi, ctx->lo, 0x3cu, call.reg(v0));
+    bozo::div(ctx->hi, ctx->lo, 0x3cu, updateRate);
     viewBits = as<HierCsPool>(wordSaved)->viewBits;
     call.leave(v0, viewBits);
     lo = ctx->lo;
@@ -5591,7 +5705,7 @@ animate:
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     {
-        const uint32_t dbIdLess3000 = call.reg(v0) - 0xbb8;
+        const uint32_t dbIdLess3000 = dbId - 0xbb8;
         pedKind = static_cast<uint32_t>(static_cast<int32_t>(dbIdLess3000) >> 3);
         call.leave(v0, pedKind);
         call.leave(a1, 0xc);
@@ -5599,7 +5713,7 @@ gotId:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xcu));
     call.leave(a0, 0x78);
     call.leave(v1, 0x240000);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, pedKind, 0x78u));
+    kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedKind, 0x78u));
     {
         const uint32_t animConfigTable = 0x240000u - 0x2d90;
         // Pedestrian_s_animConfig;
@@ -5608,7 +5722,7 @@ gotId:
         f[0] = as<AttractPed>(attractPedSaved)->speed;
         const uint32_t positionPlusState2 = position + state2;
         pedestrian3 = as<AttractPed>(attractPedSaved)->pedestrian;
-        const uint32_t pedestrian_s_animConfig = call.reg(v0) + animEntryAt;
+        const uint32_t pedestrian_s_animConfig = kindConfigOffset + animEntryAt;
         // type: pedestrian_s_animConfig Pedestrian_s_animConfig
         stateAnim2 = element<&AttractPed::stateAnim>(positionPlusState2);
         f[12] = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->moveSpeed;
@@ -5619,10 +5733,10 @@ gotId:
         stateAnimSlot = positionPlusState2;
         position = stateAnimSlot;
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
+    stateAnimOffset.setFull(bozo::mult(ctx->hi, ctx->lo, stateAnim2, 0xcu));
     {
         f[12] = bozo::fdiv(ctx, f[0], f[12]);
-        const uint32_t handleOffset = call.reg(a0) + 0x10;
+        const uint32_t handleOffset = stateAnimOffset + 0x10;
         const uint32_t handle = pedestrian3 + handleOffset;
         if (call.callGuest(8, kAnimationSetSpeed, kAnimated, {argIn(a0, handle)})) return;
     }
@@ -5684,6 +5798,12 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
     {
         kKillPed = 0x10d220, kBlowDebris = 0x10de38, kIsInteractiveAVehicle = 0x133e00, kSpawnBurningPed = 0x134c50, kCorpseTakeHit = 0x152ee8, kMathfSetFVector = 0x1dc018, kParticleCreateFx = 0x1e67d0, kModeOne = 0x10cf40, kModeTwo = 0x10cfa4, kKilled = 0x10cfd8, kBurning = 0x10cff0, kPush = 0x10d018, kHit = 0x10d02c, kEffect = 0x10d058, kDebrisCheck = 0x10d0f8, kKilledDebris = 0x10d108, kBlown = 0x10d150, kHitPlain = 0x10d168, kDone = 0x10d180
     };
+    const RegVar isVehicle{call, v0}; // v0, role 3,9,34
+    const RegVar shooterSlot{call, v0}; // v0, role 4
+    const RegVar shooterOffset{call, v0}; // v0, role 5
+    const RegVar shooterNumber{call, v1}; // v1, role 8
+    const RegVar shooterVehOffset{call, v1}; // v1, role 9
+    const RegVar hitInfoBase{call, a1}; // a1, role 1
     const RegVar thisPed{call, s0}; // s0, role 1
     const RegVar shooter{call, s2}; // s2, role 1
     const RegVar hitFrom{call, s3}; // s3, role 1
@@ -5735,7 +5855,7 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
         call.leave64(v0, 0x150560ull);
         call.leave(v1, down);
         call.leave(a0, game);
-        call.leave(a1, hitInfoAt);
+        hitInfoBase = hitInfoAt;
         thisPed.setFull(attractPed);
         attractPedSaved = thisPed;
         shooter.setFull(who);
@@ -5747,7 +5867,7 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
     {
         as<AttractPed>(attractPedSaved)->deathTimer = std::bit_cast<int32_t>(static_cast<uint32_t>(0x12cu));
         as<AttractPed>(attractPedSaved)->down = 1u;
-        hitInfoWeaponKind = fieldAt<&TheGame::hitInfoWeaponKind>(call.reg(a1) + 0x10);
+        hitInfoWeaponKind = fieldAt<&TheGame::hitInfoWeaponKind>(hitInfoBase + 0x10);
         call.leave(v0, 0x12c);
         call.leave(a1, hitInfoWeaponKind);
     }
@@ -5760,8 +5880,8 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
     if (call.callGuest(8, kIsInteractiveAVehicle, kModeOne, {argIn64(a1, shooter.full()), argIn(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex))})) return;
 modeOne:
     {
-        const bool c = call.reg64(v0) == 0;
-        call.leave(v0, as<AttractPedTakeHitFrame>(call.sp())->shooterIndex);
+        const bool c = isVehicle.full() == 0;
+        shooterSlot = as<AttractPedTakeHitFrame>(call.sp())->shooterIndex;
         if (c)
             goto done;
     }
@@ -5769,9 +5889,9 @@ modeOne:
     game4 = sdata->game;
     call.leave(a1, game4);
     call.leave(a0, 0x180);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x2d00u));
+    shooterOffset.setFull(bozo::mult(ctx->hi, ctx->lo, shooterSlot, 0x2d00u));
     {
-        const uint32_t vehicle = game4 + call.reg(v0);
+        const uint32_t vehicle = game4 + shooterOffset;
         vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
         call.leave(v0, 0x1e0);
         call.leave(v1, vehicleKind);
@@ -5798,18 +5918,18 @@ notModeOne:
         goto otherModes;
     if (call.callGuest(8, kIsInteractiveAVehicle, kModeTwo, {argIn64(a1, shooter.full()), argIn(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex))})) return;
 modeTwo:
-    call.leave(v1, as<AttractPedTakeHitFrame>(call.sp())->shooterIndex);
-    if (call.reg64(v0) == 0)
+    shooterNumber = as<AttractPedTakeHitFrame>(call.sp())->shooterIndex;
+    if (isVehicle.full() == 0)
         goto toHit;
     call.leave(a0, 0x2d00);
     game5 = sdata->game;
     call.leave(a1, game5);
     call.leave(v0, 0x1a0000);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x2d00u));
+    shooterVehOffset.setFull(bozo::mult(ctx->hi, ctx->lo, shooterNumber, 0x2d00u));
     {
         const uint32_t burnManBase2 = game5 + 0x1a8000u;
         active2 = fieldAt<&BurnMan::active>(burnManBase2 + 0x2ce0);
-        const uint32_t shooterVehicle = game5 + call.reg(v1);
+        const uint32_t shooterVehicle = game5 + shooterVehOffset;
         call.leave(v0, burnManBase2);
         call.leave(a0, active2);
         call.leave(s1, shooterVehicle);
@@ -5958,7 +6078,7 @@ debrisAskWho:
     if (call.callGuest(8, kIsInteractiveAVehicle, kDebrisCheck, {argIn(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex))})) return;
 debrisCheck:
     call.move(a0, s0);
-    if (call.reg64(v0) != 0)
+    if (isVehicle.full() != 0)
     {
         if (call.callGuest(8, kKillPed, kKilledDebris, {argIn64(a0, thisPed.full())})) return;
     killedDebris:
@@ -6034,6 +6154,13 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
     {
         kSetState = 0x10caa0, kIsTargetInFOV = 0x10caf8, kGetDbId = 0x10e0b8, kSnapToGround = 0x1524e0, kHdReparentCsGrid = 0x1c89e8, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kMathfDist2Squared = 0x1dbac0, kSetVector = 0x1dc008, kSetVectorW = 0x1dc018, kMathfRandf = 0x1dc1d0, kPicked = 0x10d2f0, kMeasured = 0x10d37c, kSeen = 0x10d39c, kUp = 0x10d40c, kStood = 0x10d448, kGotId = 0x10d45c, kVelocity = 0x10d4a0, kNodeCleared = 0x10d4b4, kCleared = 0x10d4c8, kRotated = 0x10d4d4, kPlaced = 0x10d4e0, kSnapped = 0x10d4e8, kVehicle = 0x10d368
     };
+    const RegVar targetInView{call, v0}; // v0, role 7
+    const RegVar pedestrianAt{call, v0}; // v0, role 13
+    const RegVar dbId{call, v0}; // v0, role 16
+    const RegVar dbIdOffset{call, v0}; // v0, role 17
+    const RegVar pedKindId{call, v0}; // v0, role 18
+    const RegVar kindConfigOffset{call, v0}; // v0, role 19
+    const RegVar gameAddr{call, a0}; // a0, role 3
     const RegVar wantVehicleCheck{call, s0}; // s0, role 1
     const RegVar vehicleCs{call, s0}; // s0, role 2
     const RegVar pedStateAnim{call, s0}; // s0, role 3
@@ -6135,11 +6262,11 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
     }
     if (pointKindBits == blockedKindBits)
         goto restore;
-    call.leave(a0, sdata->game);
+    gameAddr = sdata->game;
     if (wantVehicleCheck.full() == 0)
         goto regen;
     {
-        const uint32_t cameraBase = call.reg(a0) + 0x14c0d0u;
+        const uint32_t cameraBase = gameAddr + 0x14c0d0u;
         viewCount = fieldAt<&Camera::viewCount>(cameraBase + 0x43e0);
         call.leave(v0, cameraBase);
         call.leave(v1, viewCount);
@@ -6150,7 +6277,7 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
         goto regen;
     {
         regenRangeSq = 0x47afc800u; // 90000.0f
-        const uint32_t cameraBase2 = call.reg(a0) + 0x14c0d0u;
+        const uint32_t cameraBase2 = gameAddr + 0x14c0d0u;
         const uint32_t vehicleWordOffset = hierCsPool << 2;
         call.leave(v0, vehicleWordOffset);
         call.leave(v1, cameraBase2);
@@ -6178,7 +6305,7 @@ measured:
     if (call.callGuest(8, kIsTargetInFOV, kSeen, {argIn64(a0, thisPed.full()), argIn64(a2, targetPoint.full())})) return;
 seen:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = targetInView.full() != 0;
         call.leave(v0, sdata->game);
         if (c)
             goto cancelled;
@@ -6240,10 +6367,10 @@ up:
     if (wide(word) != 0)
     {
         as<hierswitch>(word)->selected = 1u;
-        call.leave(v0, as<AttractPed>(attractPedSaved)->pedestrian);
+        pedestrianAt = as<AttractPed>(attractPedSaved)->pedestrian;
     }
     {
-        const uint32_t word2 = as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word;
+        const uint32_t word2 = as<PedPimp_s_ped>(pedestrianAt + 0x4)->word;
         const uint64_t selfSaved = thisPed.full();
         as<HierCsPool>(word2)->collideMe = 1u;
         as<HierCsPool>(word2)->drawMe = 1u;
@@ -6265,13 +6392,13 @@ stood:
     }
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
-    call.leave(v0, call.reg(v0) - 0xbb8);
+    dbIdOffset = dbId - 0xbb8;
     call.leave(v1, 0xc);
     animRowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedStateAnim, 0xcu));
-    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
+    pedKindId = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
     call.leave(a0, 0x78);
     call.leave(v1, 0x240000);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x78u));
+    kindConfigOffset.setFull(bozo::mult(ctx->hi, ctx->lo, pedKindId, 0x78u));
     {
         const uint32_t animConfigTable = 0x240000u - 0x2d90;
         // Pedestrian_s_animConfig;
@@ -6279,7 +6406,7 @@ gotId:
         f[12] = f[20];
         const uint32_t animEntryAt = animRowOffset + animConfigTable;
         f[14] = f[20];
-        const uint32_t pedestrian_s_animConfig = call.reg(v0) + animEntryAt;
+        const uint32_t pedestrian_s_animConfig = kindConfigOffset + animEntryAt;
         {
              // type: pedestrian_s_animConfig Pedestrian_s_animConfig
             const uint32_t moveSpeed = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->moveSpeed;

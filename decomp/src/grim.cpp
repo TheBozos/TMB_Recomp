@@ -390,6 +390,8 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
     {
         kGrimPauseAll = 0x136878, kGrimSetLandingSpeed = 0x136bc8, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationGetCurrentFrame = 0x1be048, kAnimationGetDirection = 0x1be5f0, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning1 = 0x136ac4, kAfterAnimationGetCurrentFrame = 0x136ad8, kAfterGrimPauseAll1 = 0x136afc, kAfterGrimSetLandingSpeed1 = 0x136b04, kAfterAnimationStart1 = 0x136b20, kAfterAnimationGetDirection = 0x136b34, kAfterAnimationStartReverse = 0x136b4c, kAfterAnimationIsRunning2 = 0x136b68, kAfterGrimPauseAll2 = 0x136b78, kAfterGrimSetLandingSpeed2 = 0x136b80, kAfterAnimationStart2 = 0x136b94
     };
+    const RegVar animRunning{call, v0}; // v0, role 2,17
+    const RegVar animDirection{call, v0}; // v0, role 12
     const RegVar grimVehicle{call, s0}; // s0, role 1
     const RegVar strideBytes{call, s1}; // s1, role 1
     const RegVar animTable{call, s2}; // s2
@@ -452,7 +454,7 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
 afterAnimationIsRunning1:
     carId3 = as<Vehicle>(self)->carId;
     call.leave(a0, carId3);
-    if (call.reg64(v0) != 0)
+    if (animRunning.full() != 0)
     {
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, carId3, handleStride));
         if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame, {argIn(a0, call.reg(v0) + animationTable)})) return;
@@ -487,7 +489,7 @@ afterAnimationIsRunning1:
         if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection, {argIn(a0, call.reg(v0) + animationTable)})) return;
     afterAnimationGetDirection:
         call.leave(a1, 0);
-        if (call.reg64(v0) == 0)
+        if (animDirection.full() == 0)
             goto afterAnimationStart2;
         carId4 = as<Vehicle>(self)->carId;
         call.leave(a0, carId4);
@@ -508,7 +510,7 @@ afterAnimationIsRunning1:
     call.leave(a0, call.reg(a0) + animationTable);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
 afterAnimationIsRunning2:
-    if (call.reg64(v0) != 0)
+    if (animRunning.full() != 0)
     {
         call.leave(v0, as<Vehicle>(self)->carId);
         goto setLanding;
@@ -805,6 +807,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     {
         kGrimForceAirborne = 0x1368e8, kGrimCheckAirborneStart = 0x136998, kGrimForceLanding = 0x136a90, kAnimationSetToPercent = 0x1be078, kAnimationIsRunning = 0x1be660, kSmoothEasyIn = 0x1ee1c8, kAfterAnimationIsRunning1 = 0x13668c, kAfterAnimationIsRunning2 = 0x1366ac, kAfterSmoothEasyIn = 0x136748, kAfterAnimationSetToPercent = 0x136770, kAfterGrimForceAirborne = 0x136804, kAfterGrimCheckAirborneStart = 0x136814, kAfterGrimForceLanding = 0x136858
     };
+    const RegVar animRunning{call, v0}; // v0, role 5,7
     const RegVar handleStride{call, s0}; // s0, role 1
     const RegVar headingTable{call, s0}; // s0, role 2
     const RegVar grimVehicle{call, s1}; // s1, role 1
@@ -878,7 +881,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
             if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, animHandle)})) return;
         }
     afterAnimationIsRunning1:
-        if (call.reg64(v0) != 0)
+        if (animRunning.full() != 0)
         {
             carSlot = as<Vehicle>(vehicleSaved)->carId;
         }
@@ -895,7 +898,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
             call.leave(a0, call.reg(a0) + call.reg(v0));
             if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
         afterAnimationIsRunning2:
-            if (call.reg64(v0) != 0)
+            if (animRunning.full() != 0)
             {
                 carSlot = as<Vehicle>(vehicleSaved)->carId;
                 goto resetHeading;

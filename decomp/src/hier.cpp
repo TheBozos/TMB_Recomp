@@ -58,14 +58,17 @@ TMB_ROUTINE(0x201ed0, "hierFovTest2Asm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
+    const RegVar entryQuad{call, v0}; // v0, role 1
+    const RegVar bounds{call, a0}; // a0, role 0
+    const RegVar slotIndex{call, a1}; // a1, role 0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords a matrix-stack entry
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xcu));
+    entryQuad.setFull(bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201ed8))
-        ctx->vi[10] = call.reg(v0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201edc))
-        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[5]);
+        tmb::decomp::lifted::ld128(call, bounds, &vf[5]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201ee0))
     {
         ctx->pc = 0x201ee0;
@@ -84,14 +87,17 @@ TMB_ROUTINE(0x201eec, "hierGetMatStackAsm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, t0 = 8
     };
+    const RegVar scratchBase{call, v0}; // v0, role 1,2,3,4
+    const RegVar slotIndex{call, a0}; // a0, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords a matrix-stack entry
-    call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+    scratchBase = 0x70000000;
+    entryQuad.setFull(bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     call.leave(v1, 0x3b); // the matrix stack's first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201efc))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f00))
         ctx->vi[11] = 0x3bu & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f04))
@@ -112,12 +118,12 @@ TMB_ROUTINE(0x201eec, "hierGetMatStackAsm", leaf, none)
         ctx->vi[10] = (ctx->vi[10] + 1u) & 0xFFFFu;
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f14))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x2c0), &vf[10]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x2c0), &vf[10]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f18))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x2d0), &vf[11]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x2d0), &vf[11]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f1c))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x2e0), &vf[12]);
-    call.leave(v0, call.reg(v0) + 0x2c0);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x2e0), &vf[12]);
+    call.leave(v0, scratchBase + 0x2c0);
     return;
 }
 TMB_WAITS(0x201eec);
@@ -130,14 +136,17 @@ TMB_ROUTINE(0x201f28, "hierGetFovMatAsm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, t0 = 8
     };
+    const RegVar scratchBase{call, v0}; // v0, role 1,2,3,4
+    const RegVar slotIndex{call, a0}; // a0, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
-    call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+    scratchBase = 0x70000000;
+    entryQuad.setFull(bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     call.leave(v1, 0x32); // the field-of-view matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f38))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f3c))
         ctx->vi[11] = 0x32u & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f40))
@@ -158,12 +167,12 @@ TMB_ROUTINE(0x201f28, "hierGetFovMatAsm", leaf, none)
         ctx->vi[10] = (ctx->vi[10] + 1u) & 0xFFFFu;
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f50))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x320), &vf[10]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x320), &vf[10]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f54))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x330), &vf[11]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x330), &vf[11]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f58))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x340), &vf[12]);
-    call.leave(v0, call.reg(v0) + 0x320);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x340), &vf[12]);
+    call.leave(v0, scratchBase + 0x320);
     return;
 }
 TMB_WAITS(0x201f28);
@@ -176,14 +185,17 @@ TMB_ROUTINE(0x201f64, "hierGetFov1MatAsm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, t0 = 8
     };
+    const RegVar scratchBase{call, v0}; // v0, role 1,2,3,4
+    const RegVar slotIndex{call, a0}; // a0, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
-    call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+    scratchBase = 0x70000000;
+    entryQuad.setFull(bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     call.leave(v1, 0x35); // the second field-of-view matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f74))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f78))
         ctx->vi[11] = 0x35u & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f7c))
@@ -204,12 +216,12 @@ TMB_ROUTINE(0x201f64, "hierGetFov1MatAsm", leaf, none)
         ctx->vi[10] = (ctx->vi[10] + 1u) & 0xFFFFu;
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f8c))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x350), &vf[10]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x350), &vf[10]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f90))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x360), &vf[11]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x360), &vf[11]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201f94))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x370), &vf[12]);
-    call.leave(v0, call.reg(v0) + 0x350);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x370), &vf[12]);
+    call.leave(v0, scratchBase + 0x350);
     return;
 }
 TMB_WAITS(0x201f64);
@@ -222,14 +234,17 @@ TMB_ROUTINE(0x201fa0, "hierGetLightDirMatAsm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, t0 = 8
     };
+    const RegVar scratchBase{call, v0}; // v0, role 1,2,3,4
+    const RegVar slotIndex{call, a0}; // a0, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
-    call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+    scratchBase = 0x70000000;
+    entryQuad.setFull(bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     call.leave(v1, 0x38); // the light-direction matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fb0))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fb4))
         ctx->vi[11] = 0x38u & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fb8))
@@ -250,12 +265,12 @@ TMB_ROUTINE(0x201fa0, "hierGetLightDirMatAsm", leaf, none)
         ctx->vi[10] = (ctx->vi[10] + 1u) & 0xFFFFu;
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fc8))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x380), &vf[10]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x380), &vf[10]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fcc))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x390), &vf[11]);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x390), &vf[11]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fd0))
-        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x3a0), &vf[12]);
-    call.leave(v0, call.reg(v0) + 0x380);
+        tmb::decomp::lifted::st128(call, (scratchBase + 0x3a0), &vf[12]);
+    call.leave(v0, scratchBase + 0x380);
     return;
 }
 TMB_WAITS(0x201fa0);
@@ -269,12 +284,15 @@ TMB_ROUTINE(0x201fdc, "hierPutMatStackAsm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, t0 = 8
     };
+    const RegVar vuBase{call, v1}; // v1, role 5
+    const RegVar slotIndex{call, a1}; // a1, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 4
     const RegVar srcMatrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords a matrix-stack entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xcu));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     call.leave(v1, 0x3b); // the matrix stack's first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201fec))
         tmb::decomp::lifted::ld128(call, srcMatrix, &vf[10]);
@@ -283,9 +301,9 @@ TMB_ROUTINE(0x201fdc, "hierPutMatStackAsm", leaf, none)
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201ff4))
         tmb::decomp::lifted::ld128(call, (srcMatrix + 0x20), &vf[12]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201ff8))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x201ffc))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = vuBase & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202000))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202004))
@@ -320,6 +338,10 @@ TMB_ROUTINE(0x202018, "hierPutFovMatAsm", leaf, none)
     {
         kAtMultiply = 0x202020, kAtReturn = 0x20204c
     };
+    const RegVar entryQuads{call, v1}; // v1, role 1
+    const RegVar vuBase{call, v1}; // v1, role 5
+    const RegVar slotIndex{call, a1}; // a1, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 4
     const RegVar srcMatrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
@@ -334,10 +356,10 @@ TMB_ROUTINE(0x202018, "hierPutFovMatAsm", leaf, none)
     default:
         return;
     }
-    call.leave(v1, 0xc); // 12 quadwords an entry
+    entryQuads = 0xc; // 12 quadwords an entry
     call.leave(v0, 0x70000000);
 atMultiply:
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, slotIndex, entryQuads));
     call.leave(v1, 0x32); // the field-of-view matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202028))
         tmb::decomp::lifted::ld128(call, srcMatrix, &vf[10]);
@@ -346,9 +368,9 @@ atMultiply:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202030))
         tmb::decomp::lifted::ld128(call, (srcMatrix + 0x20), &vf[12]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202034))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202038))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = vuBase & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x20203c))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202040))
@@ -384,6 +406,10 @@ TMB_ROUTINE(0x202054, "hierPutFov1MatAsm", leaf, none)
     {
         kAfterEntrySize = 0x202058
     };
+    const RegVar entryQuads{call, v1}; // v1, role 1
+    const RegVar vuBase{call, v1}; // v1, role 5
+    const RegVar slotIndex{call, a1}; // a1, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 4
     const RegVar srcMatrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
@@ -396,10 +422,10 @@ TMB_ROUTINE(0x202054, "hierPutFov1MatAsm", leaf, none)
     default:
         return;
     }
-    call.leave(v1, 0xc); // 12 quadwords an entry
+    entryQuads = 0xc; // 12 quadwords an entry
 afterEntrySize:
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, slotIndex, entryQuads));
     call.leave(v1, 0x35); // the second field-of-view matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202064))
         tmb::decomp::lifted::ld128(call, srcMatrix, &vf[10]);
@@ -408,9 +434,9 @@ afterEntrySize:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x20206c))
         tmb::decomp::lifted::ld128(call, (srcMatrix + 0x20), &vf[12]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202070))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202074))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = vuBase & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202078))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x20207c))
@@ -441,12 +467,15 @@ TMB_ROUTINE(0x202090, "hierPutLightDirMatAsm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, t0 = 8
     };
+    const RegVar vuBase{call, v1}; // v1, role 5
+    const RegVar slotIndex{call, a1}; // a1, role 0
+    const RegVar entryQuad{call, t0}; // t0, role 4
     const RegVar srcMatrix{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
     call.leave(v1, 0xc); // 12 quadwords an entry
     call.leave(v0, 0x70000000);
-    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xcu));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     call.leave(v1, 0x38); // the light-direction matrices' first quadword in VU0 memory
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020a0))
         tmb::decomp::lifted::ld128(call, srcMatrix, &vf[10]);
@@ -455,9 +484,9 @@ TMB_ROUTINE(0x202090, "hierPutLightDirMatAsm", leaf, none)
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020a8))
         tmb::decomp::lifted::ld128(call, (srcMatrix + 0x20), &vf[12]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020ac))
-        ctx->vi[10] = call.reg(t0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020b0))
-        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+        ctx->vi[11] = vuBase & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020b4))
         ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020b8))
@@ -487,11 +516,13 @@ TMB_ROUTINE(0x2020cc, "hierMulEoForObjAsm", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4
     };
+    const RegVar entryQuad{call, v0}; // v0, role 1
+    const RegVar slotIndex{call, a0}; // a0, role 0
     [[maybe_unused]] auto *ctx = call.ctx;
     call.leave(v1, 0xc); // 12 quadwords an entry
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xcu));
+    entryQuad.setFull(bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020d4))
-        ctx->vi[10] = call.reg(v0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020d8))
     {
         ctx->pc = 0x2020d8;

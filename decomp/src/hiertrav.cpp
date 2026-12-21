@@ -101,6 +101,55 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     {
         kHierAnimTransNode = 0x1d3ec8, kHierBurnManKludge = 0x1d4188, kHierLightNode = 0x1d4210, kHierKillLocator = 0x1d4390, kHierParticleNode = 0x1d4498, kHierScaleNode = 0x1d45c8, kHierCtrlNode = 0x1d4ab8, kPktAddVu1ObjAsm = 0x1eaae8, kPktLinkAlphaObjAsm = 0x1eaf84, kTexmActivateTextureAsm = 0x1fb9f0, kSkeletonTraverse = 0x2017b8, kFlushCache = 0x223820, kAfterHierKillLocator = 0x1d5318, kAfterHierBurnManKludge = 0x1d5378, kAfterSkeletonTraverse = 0x1d5430, kAfterTexmActivateTextureAsm = 0x1d553c, kAfterPktAddVu1ObjAsm1 = 0x1d55b0, kAfterFlushCache = 0x1d55d8, kAfterPktAddVu1ObjAsm2 = 0x1d56d0, kAfterPktLinkAlphaObjAsm = 0x1d5708, kAfterHierCtrlNode = 0x1d5a6c, kAfterHierAnimTransNode = 0x1d5a84, kAfterHierLightNode = 0x1d5b28, kAfterHierParticleNode = 0x1d5b40, kAfterHierScaleNode = 0x1d5b9c, kNextNode = 0x1d5278, kLinkAlpha = 0x1d552c, kTextureLoop = 0x1d5644, kMipTagLoop = 0x1d5670, kLodLoop = 0x1d5858, kFinish = 0x1d5320, kPopStack = 0x1d5a00, kSetLodFlag = 0x1d5270, kTransformNode = 0x1d5358, kBurnManMatrixLoaded = 0x1d5370, kTransformCull = 0x1d5380, kTransformVisible = 0x1d53cc, kTransformPush = 0x1d53e4, kObjectNode = 0x1d5418, kAlphaList = 0x1d547c, kObjectFlags = 0x1d549c, kObjectDraw = 0x1d54bc, kObjectBounds = 0x1d54fc, kObjectBoundsSaved = 0x1d5508, kObjectQueue = 0x1d551c, kAddVu1Obj = 0x1d554c, kSameContext = 0x1d5590, kQueueObj = 0x1d55a8, kKickDma = 0x1d55d0, kKickDmaTadr = 0x1d5608, kUploadTextures = 0x1d5638, kTexturesQueued = 0x1d568c, kQueueObjTextured = 0x1d56c8, kObjectDone = 0x1d5728, kSwitchNode4 = 0x1d5738, kSwitchNode20 = 0x1d5750, kMatrixNode = 0x1d5770, kMatrixPush = 0x1d57c0, kLodNode = 0x1d5808, kLodRanges = 0x1d5834, kLodPush = 0x1d58c8, kLodNext = 0x1d58ec, kTranslateNode = 0x1d5914, kTranslatePush = 0x1d593c, kListNode19 = 0x1d5988, kListNode13 = 0x1d59c4, kPopNext = 0x1d5a44, kPopDone = 0x1d5a54, kCtrlNode = 0x1d5a5c, kAnimTransNode = 0x1d5a74, kAnimTransPush = 0x1d5ad8, kLightNode = 0x1d5b18, kLightCall = 0x1d5b20, kParticleNode = 0x1d5b30, kParticleCall = 0x1d5b38, kLoadMatrix = 0x1d5b48, kScaleNode = 0x1d5b84, kScalePush = 0x1d5bc4
     };
+    const RegVar drawBits{call, v0}; // v0, role 16
+    const RegVar clipFlags{call, v0}; // v0, role 19
+    const RegVar matDepthIndex{call, v0}; // v0, role 56
+    const RegVar entryQuad{call, v0}; // v0, role 57
+    const RegVar fovFlags{call, v1}; // v1, role 7
+    const RegVar headRef{call, a0}; // a0, role 0
+    const RegVar skeletonAt{call, a0}; // a0, role 6
+    const RegVar vu1Ctx{call, a1}; // a1, role 0
+    const RegVar selectedChild{call, a1}; // a1, role 24
+    const RegVar choiceOffset{call, a1}; // a1, role 25
+    const RegVar childTotal{call, a1}; // a1, role 27,31,38,39,42,43
+    const RegVar siblingsLeft{call, a1}; // a1, role 32,40,41,53,64
+    const RegVar nodeKind{call, a3}; // a3, role 1
+    const RegVar childList{call, a3}; // a3, role 32
+    const RegVar nodeTag{call, t0}; // t0, role 4
+    const RegVar boundsAt{call, t0}; // t0, role 9
+    const RegVar objMatDepth{call, t0}; // t0, role 12
+    const RegVar curLimit{call, t0}; // t0, role 17
+    const RegVar dmaKickedFlag{call, t0}; // t0, role 19
+    const RegVar dmaChannel{call, t0}; // t0, role 21,22,25
+    const RegVar stackLimit{call, t0}; // t0, role 40,47,48,61,69
+    const RegVar animTransMade{call, t0}; // t0, role 56
+    const RegVar lodFlagValue{call, t1}; // t1, role 2
+    const RegVar visibleBit{call, t1}; // t1, role 8
+    const RegVar alpCountNow{call, t1}; // t1, role 12
+    const RegVar ctxBits{call, t1}; // t1, role 14
+    const RegVar limitNow{call, t1}; // t1, role 16
+    const RegVar clearFlag{call, t1}; // t1, role 18
+    const RegVar bufferNow{call, t1}; // t1, role 21
+    const RegVar pktCursor{call, t1}; // t1, role 30
+    const RegVar listLeft{call, t1}; // t1, role 46
+    const RegVar scaleChildren{call, t1}; // t1, role 63
+    const RegVar groupChildren{call, t2}; // t2, role 5
+    const RegVar groupLeft{call, t2}; // t2, role 6
+    const RegVar lastBoundsAt{call, t2}; // t2, role 10
+    const RegVar chainAddr{call, t2}; // t2, role 17
+    const RegVar vu0Block{call, t2}; // t2, role 26
+    const RegVar switchChoices{call, t2}; // t2, role 30
+    const RegVar limitBits{call, t2}; // t2, role 35
+    const RegVar stackEoWord{call, t2}; // t2, role 49
+    const RegVar queuedCount{call, t3}; // t3, role 11,12
+    const RegVar matrixSlot{call, t3}; // t3, role 31,52,60
+    const RegVar vu1SizeNow{call, t4}; // t4, role 8
+    const RegVar stackFrameNext{call, t4}; // t4, role 36
+    const RegVar vu1Total{call, t5}; // t5, role 13
+    const RegVar dmacRegs{call, t7}; // t7, role 13,14
+    const RegVar moreLodsFlag{call, t7}; // t7, role 32
+    const RegVar fovResult{call, t8}; // t8, role 4
+    const RegVar frameMatrixAt{call, t9}; // t9, role 4
     const RegVar dmacPage{call, s6}; // s6, role 4
     const RegVar nodeDrawFlags{call, fp}; // fp, role 1
     const RegVar scratchpadBase{call, s0}; // s0
@@ -263,7 +312,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     }
     // type: a0 HierHeadRef
     {
-        const uint32_t head = as<HierHeadRef>(call.reg(a0))->head;
+        const uint32_t head = as<HierHeadRef>(headRef)->head;
         // type: hierScratchpad2 HierScratchpad
         as<HierScratchpad>(0x70000000u)->savedF20 = f[20];
         as<HierScratchpad>(0x70000000u)->savedF21 = f[21];
@@ -271,7 +320,7 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
         as<HierScratchpad>(0x70000000u)->savedS5 = currentNode.full();
         zero = 0;
         as<HierScratchpad>(0x70000000u)->savedS0 = scratchpadBase.full();
-        as<HierScratchpad>(0x70000000u)->vu1Context = call.reg(a1);
+        as<HierScratchpad>(0x70000000u)->vu1Context = vu1Ctx;
         call.write<uint64_t>(0x70000000u + 0x228, stackFrame.full());
         f[22] = 0x3f800000u;
         call.write<uint64_t>(0x70000000u + 0x230, nodeDepth.full());
@@ -300,11 +349,11 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     }
     if (wide(hierExtraBlock) != 0)
     {
-        call.leave(t1, as<HierExtraBlock>(hierExtraBlock)->lodFlag);
+        lodFlagValue = as<HierExtraBlock>(hierExtraBlock)->lodFlag;
     }
 setLodFlag:
     // type: s0 HierScratchpad
-    as<HierScratchpad>(scratchpadBase)->lodFlag = call.reg(t1);
+    as<HierScratchpad>(scratchpadBase)->lodFlag = lodFlagValue;
 nextNode:
     // type: s0 HierScratchpad
     {
@@ -313,7 +362,7 @@ nextNode:
         opcode = wide(word) & 0x3full;
         const uint32_t nodeId = word >> 18;
         call.leave(a2, 1);
-        call.leave64(a3, opcode);
+        nodeKind.setFull(opcode);
         call.leave(t0, word);
         call.leave(t1, word4);
         call.leave(t6, nodeId);
@@ -321,46 +370,46 @@ nextNode:
     if (opcode == 0)
         goto objectNode;
     call.leave(v0, 2);
-    if (call.reg64(a3) == call.reg64(a2))
+    if (nodeKind.full() == call.reg64(a2))
         goto transformNode;
     call.leave(a2, 3);
-    if (call.reg64(a3) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
         goto lodNode;
     call.leave(v0, 4);
-    if (call.reg64(a3) == call.reg64(a2))
+    if (nodeKind.full() == call.reg64(a2))
         goto translateNode;
     call.leave(a2, 6);
-    if (call.reg64(a3) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
         goto matrixNode;
     call.leave(v0, 8);
-    if (call.reg64(a3) == call.reg64(a2))
+    if (nodeKind.full() == call.reg64(a2))
         goto switchNode4;
     call.leave(a2, 0x11);
-    if (call.reg64(a3) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
         goto ctrlNode;
     call.leave(v0, 0xd);
-    if (call.reg64(a3) == call.reg64(a2))
+    if (nodeKind.full() == call.reg64(a2))
         goto animTransNode;
     call.leave(a2, 5);
-    if (call.reg64(a3) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
         goto listNode13;
     call.leave(v0, 0x1f);
-    if (call.reg64(a3) == call.reg64(a2))
+    if (nodeKind.full() == call.reg64(a2))
         goto lightNode;
     call.leave(a2, 0x19);
-    if (call.reg64(a3) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
         goto switchNode20;
     call.leave(v0, 0x16);
-    if (call.reg64(a3) == call.reg64(a2))
+    if (nodeKind.full() == call.reg64(a2))
         goto listNode19;
     call.leave(a2, 0x1e);
-    if (call.reg64(a3) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
         goto particleNode;
     call.leave(v0, 9);
-    if (call.reg64(a3) == call.reg64(a2))
+    if (nodeKind.full() == call.reg64(a2))
         goto scaleNode;
     call.leave(a0, call.reg(t6) - 0x1d4c);
-    if (call.reg64(a3) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
     {
         call.leave(v0, call.reg(t6) - 0x1d6b);
         if (static_cast<int64_t>(call.reg64(a0)) < 0)
@@ -429,10 +478,10 @@ finish:
     }
 transformNode:
     // type: s0 HierScratchpad
-    call.leave(t0, call.reg(t0) >> 18);
+    nodeTag = call.reg(t0) >> 18;
     call.leave(t6, 0xbca);
     {
-        const bool c = call.reg64(t0) != 0xbcaull;
+        const bool c = nodeTag.full() != 0xbcaull;
         call.leave(t0, as<hiergroup>(currentNode)->childInfo);
         if (c)
             goto transformCull;
@@ -464,45 +513,45 @@ transformCull:
         ctx->pc = 0x1d5398;
         bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x278);
     }
-    call.leave64(t2, call.reg64(t0) & 0xffffull);
+    groupChildren.setFull(call.reg64(t0) & 0xffffull);
     call.leave64(t4, call.reg64(t1) & 0x1ull);
-    call.leave(t0, as<hiergroup>(currentNode)->boundsWord);
-    if (call.reg64(t2) == 0)
+    boundsAt = as<hiergroup>(currentNode)->boundsWord;
+    if (groupChildren.full() == 0)
         goto popStack;
     call.leave(t3, currentNode + 0x24);
     if (call.reg64(t4) == 0)
         goto popStack;
     currentNode = as<hiergroup>(currentNode)->firstChild;
-    call.leave(t2, call.reg(t2) - 0x1);
-    call.leave64(t1, call.reg64(t1) & 0x4ull);
+    groupLeft = groupChildren - 0x1;
+    visibleBit.setFull(call.reg64(t1) & 0x4ull);
     call.leave(t5, nodeBounds + 0);
-    if (call.reg64(t0) != 0)
+    if (boundsAt.full() != 0)
     {
-        call.leave(t5, call.reg(t0) + 0);
+        call.leave(t5, boundsAt + 0);
     }
 transformVisible:
     // type: s0 HierScratchpad
-    call.leave(t9, stackFrame + 0x30);
-    if (call.reg64(t1) == 0)
+    frameMatrixAt = stackFrame + 0x30;
+    if (visibleBit.full() == 0)
     {
         /* no caches, no pipeline to drain */
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d53d8))
-            call.leave64(t8, ctx->vi[2] & 0xFFFFu);
-        if (call.reg64(t8) != 0)
+            fovResult.setFull(ctx->vi[2] & 0xFFFFu);
+        if (fovResult.full() != 0)
             goto popStack;
     }
 transformPush:
     // type: t9 HierStack
     // type: s0 HierScratchpad
     nodeBounds = call.reg(t5) + 0;
-    if (static_cast<int64_t>(call.reg64(t2)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    if (static_cast<int64_t>(groupLeft.full()) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     {
-        call.write<uint32_t>(call.reg(t9) + 0x10, matrixFlags);
+        call.write<uint32_t>(frameMatrixAt + 0x10, matrixFlags);
         const uint32_t hierStack = stackFrame + 0x30;
         // type: hierStack HierStack
-        as<HierStack>(call.reg(t9))->eo = nodeBounds;
+        as<HierStack>(frameMatrixAt)->eo = nodeBounds;
         const uint32_t stackDepth = nodeDepth + 1;
-        as<HierStack>(hierStack)->count = call.reg(t2);
+        as<HierStack>(hierStack)->count = groupLeft;
         as<HierStack>(hierStack)->fade = nodeFade;
         stackFrame = hierStack;
         nodeDepth = stackDepth;
@@ -515,19 +564,19 @@ transformPush:
     goto nextNode;
 objectNode:
     // type: s0 HierScratchpad
-    call.leave(a0, as<hierobject>(currentNode)->skeleton);
+    skeletonAt = as<hierobject>(currentNode)->skeleton;
     call.move(a2, s7);
     as<HierScratchpad>(scratchpadBase)->savedFp = call.reg64(fp);
-    if (call.reg64(a0) != 0)
+    if (skeletonAt.full() != 0)
     {
         if (call.callGuest(8, kSkeletonTraverse, kAfterSkeletonTraverse, {argIn(a1, as<hierobject>(currentNode)->skeletonSet)})) return;
     }
 afterSkeletonTraverse:
     // type: s0 HierScratchpad
-    call.leave64(t0, matrixFlags.full() & 0xffffull);
+    objMatDepth.setFull(matrixFlags.full() & 0xffffull);
     call.leave(t5, 0xc);
     as<HierScratchpad>(scratchpadBase)->savedSp = call.reg64(sp);
-    call.leave64(t5, bozo::mult(ctx->hi, ctx->lo, 0xcu, call.reg(t0)));
+    call.leave64(t5, bozo::mult(ctx->hi, ctx->lo, 0xcu, objMatDepth));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5440))
         tmb::decomp::lifted::ld128(call, (currentNode + 0x10), &vf[5]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5444))
@@ -541,11 +590,11 @@ afterSkeletonTraverse:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5450))
         call.leave(sp, 0 + 0);
     as<HierScratchpad>(scratchpadBase)->savedGp = call.reg64(gp);
-    call.leave64(v0, nodeDrawFlags.full() & 0xc000ull);
+    drawBits.setFull(nodeDrawFlags.full() & 0xc000ull);
     call.leave(gp, scratchpadBase + 0x300);
-    if (call.reg64(v0) != 0)
+    if (drawBits.full() != 0)
     {
-        call.leave(t1, as<HierScratchpad>(scratchpadBase)->alpCount);
+        alpCountNow = as<HierScratchpad>(scratchpadBase)->alpCount;
         if (static_cast<int64_t>(nodeDrawFlags.full()) >= 0)
         {
             bozo::fcompare(ctx, bozo::ps2f::lt(zero, nodeFade));
@@ -556,7 +605,7 @@ afterSkeletonTraverse:
         // type: s0 HierScratchpad
         call.leave(sp, as<HierScratchpad>(scratchpadBase)->alphaPkt[0].cursor);
         {
-            const uint32_t alpListOffset = call.reg(t1) << 4;
+            const uint32_t alpListOffset = alpCountNow << 4;
             const uint32_t gpValue = scratchpadBase + 0x290;
             const uint32_t hierAlpList2 = alpListOffset + sym::hierAlpList.address;
             as<HierAlpList>(hierAlpList2)->packetSlots = call.sp();
@@ -574,14 +623,14 @@ objectFlags:
         call.leave(v0, vu1Context);
         call.leave(t1, contextBit);
         call.leave(t3, hierExtraBlock2);
-        call.leave64(t4, vu1Size);
+        vu1SizeNow.setFull(vu1Size);
     }
     if (wide(hierExtraBlock2) != 0)
     {
         const uint32_t contextMask = as<HierExtraBlock>(hierExtraBlock2)->contextMask;
         const uint64_t contextBits = wide(contextMask) | wide(contextBit);
         call.leave(v0, contextMask);
-        call.leave64(t1, contextBits);
+        ctxBits.setFull(contextBits);
     }
 objectDraw:
     // type: s0 HierScratchpad
@@ -589,7 +638,7 @@ objectDraw:
         const uint32_t vu1Size2 = as<HierScratchpad>(scratchpadBase)->vu1Size;
         const uint32_t textureIdsAt = currentNode + 0x50;
         const uint32_t lastBounds = as<HierScratchpad>(scratchpadBase)->lastBounds;
-        const uint32_t vu1SizeTotal = vu1Size2 + call.reg(t4);
+        const uint32_t vu1SizeTotal = vu1Size2 + vu1SizeNow;
         const uint32_t lightCount = std::bit_cast<uint16_t>(as<hierobject>(currentNode)->lightCount);
         const uint32_t objectDataAt = currentNode + 0x70;
         const uint64_t textureIds = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&hierobject::textureIds>(textureIdsAt))));
@@ -600,8 +649,8 @@ objectDraw:
         call.leave(a1, objectDataAt);
         call.leave(a2, alphaPktAt);
         call.leave(a3, texActivateArg);
-        call.leave(t2, lastBounds);
-        call.leave(t5, vu1SizeTotal);
+        lastBoundsAt = lastBounds;
+        vu1Total = vu1SizeTotal;
         call.leave(t6, lightCount);
         call.leave(t7, textureIdsAt);
         call.leave64(t8, t8Value);
@@ -613,11 +662,11 @@ objectDraw:
     else
     {
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54ec))
-            call.leave64(v1, ctx->vi[2] & 0xFFFFu);
+            fovFlags.setFull(ctx->vi[2] & 0xFFFFu);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54f0))
-            call.leave64(v0, ctx->vi[5] & 0xFFFFu);
-        call.leave(s6, call.reg(v0) + 1);
-        if (call.reg64(v1) != 0)
+            clipFlags.setFull(ctx->vi[5] & 0xFFFFu);
+        call.leave(s6, clipFlags + 1);
+        if (fovFlags.full() != 0)
             goto objectDone;
     }
 objectBounds:
@@ -630,13 +679,13 @@ objectBounds:
     }
     if (call.reg64(t3) != 0)
     {
-        as<HierExtraBlock>(call.reg(t3))->contextMask = call.reg(t1);
+        as<HierExtraBlock>(call.reg(t3))->contextMask = ctxBits;
     }
 objectBoundsSaved:
     // type: s0 HierScratchpad
     if (call.reg64(sp) == 0)
     {
-        if (call.reg64(t2) == nodeBounds.full())
+        if (lastBoundsAt.full() == nodeBounds.full())
         {
             nodeBounds = 0 + 0;
             goto objectQueue;
@@ -645,7 +694,7 @@ objectBoundsSaved:
     }
 objectQueue:
     // type: s0 HierScratchpad
-    as<HierScratchpad>(scratchpadBase)->vu1Size = call.reg(t5);
+    as<HierScratchpad>(scratchpadBase)->vu1Size = vu1Total;
     if (call.reg64(sp) != 0)
         goto uploadTextures;
     call.move(t0, t7);
@@ -674,9 +723,9 @@ addVu1Obj:
         const uint32_t vu1PktArg = call.reg(a2) + 0;
         const uint32_t queuedObjs = as<HierScratchpad>(hierScratchpad)->queuedObjs;
         call.leave(a0, vu1PktArg);
-        call.leave(t1, matrixLimit);
+        limitNow = matrixLimit;
         call.leave(t2, vu0BlockOn);
-        call.leave(t3, queuedObjs);
+        queuedCount = queuedObjs;
         scratchpadBase = hierScratchpad;
     }
     if (wide(vu0BlockOn) != 0)
@@ -703,30 +752,30 @@ addVu1Obj:
     }
 sameContext:
     // type: s0 HierScratchpad
-    call.leave(t0, as<HierScratchpad>(scratchpadBase)->limit0);
-    call.leave(t3, call.reg(t3) + 1);
-    if (call.reg64(t0) == call.reg64(t1))
+    curLimit = as<HierScratchpad>(scratchpadBase)->limit0;
+    queuedCount = queuedCount + 1;
+    if (curLimit.full() == limitNow.full())
     {
         call.leave(a3, 0 + 0);
     }
     else
     {
         call.leave(a3, 1);
-        as<HierScratchpad>(scratchpadBase)->limit0 = call.reg(t1);
+        as<HierScratchpad>(scratchpadBase)->limit0 = limitNow;
     }
 queueObj:
     // type: s0 HierScratchpad
-    as<HierScratchpad>(scratchpadBase)->queuedObjs = call.reg(t3);
+    as<HierScratchpad>(scratchpadBase)->queuedObjs = queuedCount;
     if (call.callGuest(8, kPktAddVu1ObjAsm, kAfterPktAddVu1ObjAsm1)) return;
 afterPktAddVu1ObjAsm1:
     // type: s0 HierScratchpad
-    call.leave(t1, as<HierScratchpad>(scratchpadBase)->clear70);
+    clearFlag = as<HierScratchpad>(scratchpadBase)->clear70;
     dmacPage = 0x10000000;
-    call.leave(t0, as<HierScratchpad>(scratchpadBase)->dmaKicked);
-    if (call.reg64(t1) != 0)
+    dmaKickedFlag = as<HierScratchpad>(scratchpadBase)->dmaKicked;
+    if (clearFlag.full() != 0)
         goto afterPktLinkAlphaObjAsm;
     as<HierScratchpad>(scratchpadBase)->dmaKicked = scratchpadBase;
-    if (call.reg64(t0) != 0)
+    if (dmaKickedFlag.full() != 0)
     {
         if (!(bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d55c8) || bozo_cop0_condition(call.ctx, call.rt))) // BC0F: DMA busy
             goto afterPktLinkAlphaObjAsm;
@@ -744,7 +793,7 @@ afterFlushCache:
         const uint32_t nextBufferIndex = wide(objBufferIndex) < 0x1ull;
         const uint32_t buffer1 = as<HierScratchpad>(scratchpadBase)->objPkt[0].buffers[1];
         const uint32_t buffer0Copy = buffer0 + 0;
-        call.leave64(t0, dmaChannelBase);
+        dmaChannel.setFull(dmaChannelBase);
         call.leave(t1, objBufferIndex);
         call.leave(t2, buffer0);
         call.leave(t3, buffer1);
@@ -752,30 +801,30 @@ afterFlushCache:
         call.leave(t5, buffer0Copy);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d55fc))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t0) + 0x20), 0); // D1_QWC 0x10009020
-    if (call.reg64(t1) != 0)
+        tmb::decomp::lifted::st<uint32_t>(call, (dmaChannel + 0x20), 0); // D1_QWC 0x10009020
+    if (bufferNow.full() != 0)
     {
-        call.leave(t2, call.reg(t3) + 0);
+        chainAddr = call.reg(t3) + 0;
         call.leave(t3, call.reg(t5) + 0);
     }
 kickDmaTadr:
     // type: s0 HierScratchpad
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5608))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t0) + 0x30), call.reg(t2)); // D1_TADR 0x10009030
+        tmb::decomp::lifted::st<uint32_t>(call, (dmaChannel + 0x30), chainAddr); // D1_TADR 0x10009030
     {
         as<HierScratchpad>(scratchpadBase)->objPkt[0].cursor = call.reg(t3);
         const uint64_t dmacBase = 0xe000ull | dmacPage.full();
         as<HierScratchpad>(scratchpadBase)->objPkt[0].bufferIndex = call.reg(t4);
-        call.leave64(t7, dmacBase);
+        dmacRegs.setFull(dmacBase);
         call.leave(t8, 2);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5620))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t7) + 0x10), call.reg(t8)); // D_STAT 0x1000e010
+        tmb::decomp::lifted::st<uint32_t>(call, (dmacRegs + 0x10), call.reg(t8)); // D_STAT 0x1000e010
     call.leave(t9, 0x145);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5628))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t7) + 0x20), call.reg(t8)); // D_PCR 0x1000e020
+        tmb::decomp::lifted::st<uint32_t>(call, (dmacRegs + 0x20), call.reg(t8)); // D_PCR 0x1000e020
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5634))
-        tmb::decomp::lifted::st<uint32_t>(call, call.reg(t0), call.reg(t9)); // D1_CHCR 0x10009000
+        tmb::decomp::lifted::st<uint32_t>(call, dmaChannel, call.reg(t9)); // D1_CHCR 0x10009000
     goto afterPktLinkAlphaObjAsm;
 uploadTextures:
     // type: s0 HierScratchpad
@@ -809,7 +858,7 @@ textureLoop:
             // type: s0 HierScratchpad
             if (call.reg64(t2) == 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }
             tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
-            call.leave(t1, call.reg(t1) + 0x10);
+            pktCursor = call.reg(t1) + 0x10;
             call.leave(t2, call.reg(t2) - 0x1);
             if (call.checkpoint(32, kMipTagLoop)) return;
         }
@@ -817,10 +866,10 @@ textureLoop:
 texturesQueued:
     // type: s0 HierScratchpad
     // type: a2 Vu1DmaPkt
-    call.leave(t2, as<HierScratchpad>(scratchpadBase)->vu0BlockOn);
+    vu0Block = as<HierScratchpad>(scratchpadBase)->vu0BlockOn;
     call.move(a0, a2);
-    as<Vu1DmaPkt>(call.reg(a2))->cursor = call.reg(t1);
-    if (call.reg64(t2) != 0)
+    as<Vu1DmaPkt>(call.reg(a2))->cursor = pktCursor;
+    if (vu0Block.full() != 0)
     {
         {
             f[0] = std::bit_cast<uint32_t>(as<hierobject>(currentNode)->radius);
@@ -901,12 +950,12 @@ switchNode4:
     goto nextNode;
 switchNode20:
     // type: s0 HierScratchpad
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(as<hierswitch>(currentNode)->selected)));
+    selectedChild.setFull(static_cast<uint64_t>(static_cast<int8_t>(as<hierswitch>(currentNode)->selected)));
     call.leave(t0, 0x14);
-    call.leave(t2, currentNode + 0xc);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x14u));
+    switchChoices = currentNode + 0xc;
+    choiceOffset.setFull(bozo::mult(ctx->hi, ctx->lo, selectedChild, 0x14u));
     {
-        const uint32_t hierswitch3 = call.reg(a1) + call.reg(t2);
+        const uint32_t hierswitch3 = choiceOffset + switchChoices;
         const uint32_t children2 = as<hierswitch>(hierswitch3 - 0xc)->children[0];
         call.leave(a1, hierswitch3);
         currentNode = children2;
@@ -915,10 +964,10 @@ switchNode20:
     goto nextNode;
 matrixNode:
     // type: s0 HierScratchpad
-    call.leave(a1, as<hierrotate>(currentNode)->childCount);
+    childTotal = as<hierrotate>(currentNode)->childCount;
     call.leave64(t3, matrixFlags.full() & 0xffffull);
     call.leave(t6, 0xc);
-    if (call.reg64(a1) == 0)
+    if (childTotal.full() == 0)
         goto popStack;
     call.leave64(t7, bozo::mult(ctx->hi, ctx->lo, call.reg(t6), call.reg(t3)));
     call.leave(t4, currentNode + 0x54);
@@ -939,14 +988,14 @@ matrixNode:
     }
     {
         const uint32_t limit1 = as<HierScratchpad>(scratchpadBase)->limit1;
-        const uint32_t childrenLeft = call.reg(a1) - 0x1;
+        const uint32_t childrenLeft = childTotal - 0x1;
         const uint32_t newLimit = limit1 + 1;
         const uint32_t nextMatrix = call.reg(t3) + 1;
         const uint32_t limitHigh = newLimit << 16;
-        call.leave(a1, childrenLeft);
-        call.leave(t0, newLimit);
-        call.leave(t2, limitHigh);
-        call.leave(t3, nextMatrix);
+        siblingsLeft = childrenLeft;
+        stackLimit = newLimit;
+        limitBits = limitHigh;
+        matrixSlot = nextMatrix;
     }
     if (call.reg64(t1) != 0)
     {
@@ -954,10 +1003,10 @@ matrixNode:
     }
 matrixPush:
     // type: s0 HierScratchpad
-    as<HierScratchpad>(scratchpadBase)->limit1 = call.reg(t0);
-    matrixFlags.setFull(call.reg64(t2) | call.reg64(t3));
+    as<HierScratchpad>(scratchpadBase)->limit1 = stackLimit;
+    matrixFlags.setFull(limitBits.full() | matrixSlot.full());
     currentNode = as<hierrotate>(currentNode)->firstChild;
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    if (static_cast<int64_t>(siblingsLeft.full()) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     {
         as<HierStack>(stackFrame + 0x30)->eo = nodeBounds;
         const uint32_t stackDepth2 = nodeDepth + 1;
@@ -965,7 +1014,7 @@ matrixPush:
         const uint32_t hierStack2 = stackFrame + 0x30;
         // type: hierStack2 HierStack
         as<HierStack>(hierStack2)->context = parentContext;
-        as<HierStack>(hierStack2)->count = call.reg(a1);
+        as<HierStack>(hierStack2)->count = siblingsLeft;
         as<HierStack>(hierStack2)->fade = nodeFade;
         stackFrame = hierStack2;
         nodeDepth = stackDepth2;
@@ -1056,7 +1105,7 @@ lodLoop:
         nodeDepth = nodeDepth + 1;
         as<HierStack>(stackFrame)->count = call.reg(a2);
         as<HierStack>(stackFrame)->context = parentContext;
-        as<HierStack>(stackFrame)->children = call.reg(a3);
+        as<HierStack>(stackFrame)->children = childList;
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
     }
@@ -1072,22 +1121,22 @@ lodNext:
         call.leave(t2, lodIndex);
         call.leave(t5, range1Child);
         call.leave(t6, hierlod2);
-        call.leave(t7, moreLods);
+        moreLodsFlag = moreLods;
     }
-    if (call.reg64(t7) != 0) { if (call.checkpoint(32, kLodLoop)) { return; } goto lodLoop; }
+    if (moreLodsFlag.full() != 0) { if (call.checkpoint(32, kLodLoop)) { return; } goto lodLoop; }
     goto popStack;
 translateNode:
     // type: s0 HierScratchpad
-    call.leave(a1, as<hiertranslate>(currentNode)->childCount);
+    childTotal = as<hiertranslate>(currentNode)->childCount;
     call.leave(t3, currentNode + 0x20);
     call.leave(t0, as<HierScratchpad>(scratchpadBase)->limit1);
-    if (call.reg64(a1) == 0)
+    if (childTotal.full() == 0)
         goto popStack;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5924))
         tmb::decomp::lifted::ld128(call, (currentNode + 0x10), &vf[1]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5928))
         bozo::vu0::add(ctx, vf[4], vf[1], vf[4], 14);
-    call.leave(t0, call.reg(t0) + 1);
+    stackLimit = stackLimit + 1;
     if (call.reg64(t1) != 0)
     {
         nodeBounds = call.reg(t1) + 0;
@@ -1095,28 +1144,28 @@ translateNode:
 translatePush:
     // type: s0 HierScratchpad
     {
-        const uint32_t limitHigh2 = call.reg(t0) << 16;
+        const uint32_t limitHigh2 = stackLimit << 16;
         const uint64_t matrixIndex = matrixFlags.full() & 0xffffull;
         const uint32_t firstChild = as<hiertranslate>(currentNode)->firstChild;
-        const uint32_t childrenLeft2 = call.reg(a1) - 0x1;
+        const uint32_t childrenLeft2 = childTotal - 0x1;
         const uint64_t matrixState = matrixIndex | wide(limitHigh2);
         const uint32_t nextStackAt = stackFrame + 0x30;
-        as<HierScratchpad>(scratchpadBase)->limit1 = call.reg(t0);
-        call.leave(a1, childrenLeft2);
+        as<HierScratchpad>(scratchpadBase)->limit1 = stackLimit;
+        siblingsLeft = childrenLeft2;
         call.leave(t2, limitHigh2);
-        call.leave(t4, nextStackAt);
+        stackFrameNext = nextStackAt;
         matrixFlags.setFull(matrixState);
         currentNode = firstChild;
     }
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
-    as<HierStack>(call.reg(t4))->eo = nodeBounds;
+    if (static_cast<int64_t>(siblingsLeft.full()) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    as<HierStack>(stackFrameNext)->eo = nodeBounds;
     nodeDepth = nodeDepth + 1;
-    as<HierStack>(call.reg(t4))->fade = nodeFade;
-    stackFrame = call.reg(t4) + 0;
+    as<HierStack>(stackFrameNext)->fade = nodeFade;
+    stackFrame = stackFrameNext + 0;
     // type: s1 HierStack
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d596c))
         tmb::decomp::lifted::st128(call, stackFrame, &vf[4]);
-    as<HierStack>(stackFrame)->count = call.reg(a1);
+    as<HierStack>(stackFrame)->count = siblingsLeft;
     call.write<uint32_t>(stackFrame + 0x10, matrixFlags);
     as<HierStack>(stackFrame)->context = parentContext;
     as<HierStack>(stackFrame)->children = call.reg(t3);
@@ -1124,9 +1173,9 @@ translatePush:
     goto nextNode;
 listNode19:
     // type: s0 HierScratchpad
-    call.leave(a1, as<HierChildList>(currentNode)->childCount);
+    childTotal = as<HierChildList>(currentNode)->childCount;
     call.leave(t4, currentNode + 0x2c);
-    if (call.reg64(a1) == 0)
+    if (childTotal.full() == 0)
         goto popStack;
     as<HierStack>(stackFrame + 0x30)->eo = nodeBounds;
     nodeDepth = nodeDepth + 1;
@@ -1137,22 +1186,22 @@ listNode19:
         tmb::decomp::lifted::st128(call, stackFrame, &vf[4]);
     as<HierStack>(stackFrame)->context = currentNode;
     as<HierStack>(stackFrame)->fade = nodeFade;
-    as<HierStack>(stackFrame)->count = call.reg(a1);
+    as<HierStack>(stackFrame)->count = childTotal;
     as<HierStack>(stackFrame)->children = call.reg(t4);
     goto popStack;
 listNode13:
     // type: s0 HierScratchpad
-    call.leave(t1, call.reg(t1) - 0x1);
+    listLeft = call.reg(t1) - 0x1;
     call.leave(t3, currentNode + 0xc0);
     currentNode = as<terrainnode>(currentNode)->firstChild;
-    if (static_cast<int64_t>(call.reg64(t1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    if (static_cast<int64_t>(listLeft.full()) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     {
         const uint32_t hierStack3 = stackFrame + 0x30;
         // type: hierStack3 HierStack
         call.write<uint32_t>(hierStack3 + 0x10, matrixFlags);
         as<HierStack>(hierStack3)->eo = nodeBounds;
         const uint32_t stackDepth3 = nodeDepth + 1;
-        as<HierStack>(hierStack3)->count = call.reg(t1);
+        as<HierStack>(hierStack3)->count = listLeft;
         as<HierStack>(hierStack3)->fade = nodeFade;
         stackFrame = hierStack3;
         nodeDepth = stackDepth3;
@@ -1173,7 +1222,7 @@ popStack:
             tmb::decomp::lifted::ld128(call, stackFrame, &vf[4]);
         {
             const uint64_t stackMatrixState = call.read<uint64_t>(stackFrame + 0x10);
-            const uint64_t stackFade = call.reg64(t2) >> 32;
+            const uint64_t stackFade = stackEoWord.full() >> 32;
             const uint32_t hierHeadRef = as<HierStack>(stackFrame)->children;
             const uint64_t stackCount = stackMatrixState >> 32;
             // type: hierHeadRef HierHeadRef
@@ -1192,7 +1241,7 @@ popStack:
         if (static_cast<int64_t>(wide(count)) > 0)
         {
             as<HierStack>(stackFrame)->children = children3;
-            nodeBounds = 0 + call.reg(t2);
+            nodeBounds = 0 + stackEoWord;
             as<HierStack>(stackFrame)->count = count;
             if (call.checkpoint(32, kNextNode)) return;
             goto nextNode;
@@ -1200,7 +1249,7 @@ popStack:
     popNext:
         // type: s0 HierScratchpad
         nodeDepth = nodeDepth - 0x1;
-        nodeBounds = 0 + call.reg(t2);
+        nodeBounds = 0 + stackEoWord;
         stackFrame = stackFrame - 0x30;
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
@@ -1223,10 +1272,10 @@ animTransNode:
     if (call.callGuest(8, kHierAnimTransNode, kAfterHierAnimTransNode, {argIn(a0, currentNode + 0), argIn(a1, parentContext + 0), argIn(a2, scratchpadBase + 0x98)})) return;
 afterHierAnimTransNode:
     // type: s0 HierScratchpad
-    call.leave(t0, as<HierScratchpad>(scratchpadBase)->animTransOut);
+    animTransMade = as<HierScratchpad>(scratchpadBase)->animTransOut;
     call.leave64(t3, matrixFlags.full() & 0xffffull);
     call.leave(t6, 0xc);
-    if (call.reg64(t0) == 0) { if (call.checkpoint(32, kPopStack)) { return; } goto popStack; }
+    if (animTransMade.full() == 0) { if (call.checkpoint(32, kPopStack)) { return; } goto popStack; }
     call.leave(a1, as<animtransform>(currentNode)->childCount);
     call.leave64(t7, bozo::mult(ctx->hi, ctx->lo, call.reg(t6), call.reg(t3)));
     call.leave(t4, currentNode + 0xd0);
@@ -1252,11 +1301,11 @@ afterHierAnimTransNode:
         const uint32_t newLimit2 = limit12 + 1;
         const uint32_t nextMatrix2 = call.reg(t3) + 1;
         const uint32_t limitHigh3 = newLimit2 << 16;
-        call.leave(a1, childrenLeft3);
-        call.leave(t0, newLimit2);
+        siblingsLeft = childrenLeft3;
+        stackLimit = newLimit2;
         call.leave(t1, boundsWord2);
         call.leave(t2, limitHigh3);
-        call.leave(t3, nextMatrix2);
+        matrixSlot = nextMatrix2;
     }
     if (wide(boundsWord2) != 0)
     {
@@ -1264,17 +1313,17 @@ afterHierAnimTransNode:
     }
 animTransPush:
     // type: s0 HierScratchpad
-    as<HierScratchpad>(scratchpadBase)->limit1 = call.reg(t0);
-    matrixFlags.setFull(call.reg64(t2) | call.reg64(t3));
+    as<HierScratchpad>(scratchpadBase)->limit1 = stackLimit;
+    matrixFlags.setFull(call.reg64(t2) | matrixSlot.full());
     currentNode = as<animtransform>(currentNode)->firstChild;
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    if (static_cast<int64_t>(siblingsLeft.full()) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     {
         as<HierStack>(stackFrame + 0x30)->eo = nodeBounds;
         const uint32_t stackDepth4 = nodeDepth + 1;
         call.write<uint32_t>(stackFrame + 0x40, matrixFlags);
         const uint32_t hierStack4 = stackFrame + 0x30;
         // type: hierStack4 HierStack
-        as<HierStack>(hierStack4)->count = call.reg(a1);
+        as<HierStack>(hierStack4)->count = siblingsLeft;
         as<HierStack>(hierStack4)->fade = nodeFade;
         as<HierStack>(hierStack4)->context = parentContext;
         stackFrame = hierStack4;
@@ -1319,12 +1368,12 @@ afterHierParticleNode:
     goto popStack;
 loadMatrix:
     // type: s0 HierScratchpad
-    call.leave64(v0, matrixFlags.full() & 0xffffull);
+    matDepthIndex.setFull(matrixFlags.full() & 0xffffull);
     call.leave(v1, 0xc);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xcu));
+    entryQuad.setFull(bozo::mult(ctx->hi, ctx->lo, matDepthIndex, 0xcu));
     call.leave(v1, 0x3b);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b58))
-        ctx->vi[10] = call.reg(v0) & 0xFFFFu;
+        ctx->vi[10] = entryQuad & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b5c))
         ctx->vi[11] = 0x3bu & 0xFFFFu;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b60))
@@ -1381,10 +1430,10 @@ loadMatrix:
     }
 scaleNode:
     // type: s0 HierScratchpad
-    call.leave64(t1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierscale>(currentNode)->childCount))));
+    scaleChildren.setFull(static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierscale>(currentNode)->childCount))));
     call.leave(a0, currentNode + 0);
     call.leave64(a1, matrixFlags.full() & 0xffffull);
-    if (call.reg64(t1) == 0) { if (call.checkpoint(32, kPopStack)) { return; } goto popStack; }
+    if (scaleChildren.full() == 0) { if (call.checkpoint(32, kPopStack)) { return; } goto popStack; }
     if (call.callGuest(8, kHierScaleNode, kAfterHierScaleNode))
         return;
 afterHierScaleNode:
@@ -1398,10 +1447,10 @@ afterHierScaleNode:
         const uint32_t newLimit3 = limit13 + 1;
         const uint32_t childCountMinus1 = static_cast<uint32_t>(childCount) - 0x1;
         const uint32_t nextMatrix3 = static_cast<uint32_t>(matrixIndex2) + 1;
-        call.leave(a1, childCountMinus1);
-        call.leave(t0, newLimit3);
+        siblingsLeft = childCountMinus1;
+        stackLimit = newLimit3;
         call.leave(t1, boundsWord3);
-        call.leave(t3, nextMatrix3);
+        matrixSlot = nextMatrix3;
         call.leave(t4, childrenAt2);
     }
     if (wide(boundsWord3) != 0)
@@ -1411,22 +1460,22 @@ afterHierScaleNode:
 scalePush:
     // type: s0 HierScratchpad
     {
-        const uint32_t limitHigh4 = call.reg(t0) << 16;
-        as<HierScratchpad>(scratchpadBase)->limit1 = call.reg(t0);
-        const uint64_t matrixState2 = wide(limitHigh4) | call.reg64(t3);
+        const uint32_t limitHigh4 = stackLimit << 16;
+        as<HierScratchpad>(scratchpadBase)->limit1 = stackLimit;
+        const uint64_t matrixState2 = wide(limitHigh4) | matrixSlot.full();
         const uint32_t firstChild2 = as<hierscale>(currentNode)->firstChild;
         call.leave(t2, limitHigh4);
         matrixFlags.setFull(matrixState2);
         currentNode = firstChild2;
     }
-    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    if (static_cast<int64_t>(siblingsLeft.full()) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
     {
         as<HierStack>(stackFrame + 0x30)->eo = nodeBounds;
         const uint32_t stackDepth5 = nodeDepth + 1;
         call.write<uint32_t>(stackFrame + 0x40, matrixFlags);
         const uint32_t hierStack5 = stackFrame + 0x30;
         // type: hierStack5 HierStack
-        as<HierStack>(hierStack5)->count = call.reg(a1);
+        as<HierStack>(hierStack5)->count = siblingsLeft;
         as<HierStack>(hierStack5)->fade = nodeFade;
         as<HierStack>(hierStack5)->context = parentContext;
         stackFrame = hierStack5;

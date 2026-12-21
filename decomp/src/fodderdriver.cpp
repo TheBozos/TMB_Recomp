@@ -816,6 +816,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         kLoop = 0x12c858, kSubtracted = 0x12c874, kForced = 0x12c8ac, kAhead = 0x12c8bc, kSide = 0x12c8d0
     };
     constexpr uint32_t kF20 = 0x60, kF21 = 0x68, kF22 = 0x70, kF23 = 0x78, kF24 = 0x80, kF25 = 0x88;
+    const RegVar pathPoint{call, a2}; // a2, role 0
     const RegVar thisDriver{call, s1}; // s1, role 1
     const RegVar pathOccupant{call, s0}; // s0
     uint32_t occupantCar = pathOccupant; // what s0 holds (a resume re-enters here)
@@ -853,7 +854,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             call.leave64(s2, 0ull);
             call.leave64(s3, distance);
         }
-        const uint32_t occupant = as<AttractPoint>(call.reg(a2))->occupants;
+        const uint32_t occupant = as<AttractPoint>(pathPoint)->occupants;
         {
             // type: occupant Vehicle
             closestDistSq = call.read<uint32_t>(kFarAway);
@@ -1190,6 +1191,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         kLastNormalized = 0x12c764
     };
     constexpr uint32_t kF20 = 0x70;
+    const RegVar linkSlot{call, v1}; // v1, role 5
     const RegVar thisDriver{call, s0}; // s0, role 1
     const RegVar candidateDirAt{call, s2}; // s2, role 1
     const RegVar linksLeft{call, s3}; // s3, role 1,2
@@ -1310,14 +1312,14 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             // a3: the next point; s1 the link to try.
             const uint32_t driver = self, next = call.reg(a3);
             // type: driver FodderDriver
-            call.leave(v1, next + (linkIndex << 1));
+            linkSlot = next + (linkIndex << 1);
             const uint32_t points = sdata->FodderDriver_s_points;
             // type: points AttractorPoints
             call.leave(a1, points);
             const uint32_t current = as<FodderDriver>(driver)->currentPoint;
             call.leave(a2, current);
             const uint32_t link =
-                static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v1) + 0x10))) << 5;
+                static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(linkSlot + 0x10))) << 5;
             const uint32_t candidate = as<AttractorPoints>(points)->points + link;
             // type: candidate AttractPoint
             call.leave(v0, link);
@@ -1436,6 +1438,7 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     {
         kGetDistFromPrev = 0x12cd80, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x12bff4, kYawBounded = 0x12c064, kRotated = 0x12c074, kEased = 0x12c0bc, kScaled = 0x12c0f0, kMoved = 0x12c104, kMeasured = 0x12c114, kCopied = 0x12c140, kReparented = 0x12c148
     };
+    const RegVar updateRate{call, v0}; // v0, role 2
     const RegVar carModel{call, s0}; // s0, role 1
     const RegVar thisDriver{call, s1}; // s1, role 1
     const RegVar tuning{call, s2}; // s2, role 1
@@ -1495,12 +1498,12 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
 rated:
     call.leave(v1, 0x3c);
-    if (call.reg64(v0) == 0)
+    if (updateRate.full() == 0)
     {
         ctx->pc = 0x12bffc;
         bozo_break(rdram, ctx, rt, 0x7);
     }
-    bozo::div(ctx->hi, ctx->lo, 0x3cu, call.reg(v0));
+    bozo::div(ctx->hi, ctx->lo, 0x3cu, updateRate);
     padDriveByte5 = as<Vehicle>(controls - 0x584)->padDriveByte5;
     call.leave(v0, padDriveByte5);
     lo = ctx->lo;
@@ -1683,6 +1686,8 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
     {
         kReattach = 0x12c540, kNextSegment = 0x12c5a0, kGetClosestCarInPath = 0x12c790, kIsThreeWayIntersectionClear = 0x12c958, kIsFourWayIntersectionClear = 0x12cb50, kVectorCrossUp = 0x12cd10, kGetHalfLaneWidth = 0x12cd30, kGetDistFromPrev = 0x12cd80, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMeasured = 0x12c1b0, kNextSegmentTaken = 0x12c1f4, kScaled = 0x12c208, kAhead = 0x12c218, kAimed = 0x12c22c, kNormalized = 0x12c238, kSide = 0x12c25c, kClosest = 0x12c2a0, kFacing = 0x12c2ec, kCrossed = 0x12c378, kTurn = 0x12c384, kHalfLane = 0x12c394, kThreeWay = 0x12c444, kReattachedThree = 0x12c454, kFourWay = 0x12c4ac, kReattachedFour = 0x12c4bc
     };
+    const RegVar threeWayClear{call, v0}; // v0, role 22
+    const RegVar fourWayClear{call, v0}; // v0, role 27
     const RegVar closestCar{call, s0}; // s0, role 1
     const RegVar sideVectorAt{call, s0}; // s0, role 2
     const RegVar thisDriver{call, s1}; // s1, role 1
@@ -2004,7 +2009,7 @@ segmentEnd:
             if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay, {argIn64(a0, thisDriver.full())})) return;
         threeWay:
             call.move(a0, s1);
-            if (call.reg64(v0) == 0)
+            if (threeWayClear.full() == 0)
                 goto brakeOn;
             if (call.callGuest(8, kReattach, kReattachedThree, {argIn(a1, as<FodderDriver>(call.reg(a0))->nextPoint)})) return;
         reattachedThree:
@@ -2044,7 +2049,7 @@ segmentEnd:
         if (call.callGuest(8, kIsFourWayIntersectionClear, kFourWay, {argIn64(a0, thisDriver.full())})) return;
     fourWay:
         call.move(a0, s1);
-        if (call.reg64(v0) == 0)
+        if (fourWayClear.full() == 0)
             goto brakeOn;
         if (call.callGuest(8, kReattach, kReattachedFour, {argIn(a1, as<FodderDriver>(call.reg(a0))->nextPoint)})) return;
     reattachedFour:

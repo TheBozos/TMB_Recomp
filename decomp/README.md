@@ -417,6 +417,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | regroles (agents) | batches 3, 4, 6, 8: 1,004 registers, 2,298 roles; saved float registers the same way (tools/tmb_decomp_fregroles.py, a `uint32_t &name = f[20];` per role): 68 registers, 193 roles | v98 |
 | regroles (agents) | batches 7, 9, 11: 789 registers, 1,500 roles | v99 |
 | regroles (agents) | batch 10: 240 registers, 567 roles (saved registers: 3,003 named role by role, 6,061 roles) | v100 |
+| vroles (agents) | temporaries (v0, v1, a*, t*) named role by role (`regroles.py --volatile`): a line calling out ends a role too, role 0 (an argument) may be named; callee results (`fieldCount`, `animRunning`), loaded fields, flags tested next, cursors; batches 1, 3, 4: 701 registers, 1,613 roles | v101 |
 
 ## Done
 

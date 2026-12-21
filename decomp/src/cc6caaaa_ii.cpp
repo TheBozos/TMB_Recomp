@@ -38,6 +38,7 @@ TMB_ROUTINE(0x202160, "iLoadbarCB__Fi", calls, none)
     {
         kIeGsSwapDBuffDc = 0x1d67f0, kGetLoadbarPacket = 0x1fc520, kSceGsSyncPath = 0x203c18, kHavePacket = 0x20217c, kSent = 0x2021bc, kSwapped = 0x2021dc, kSynced = 0x2021ec, kEpilogue = 0x202220
     };
+    const RegVar dmaBase{call, at}; // at, role 2,4,6,8
     const RegVar callbackFrame{call, fp}; // fp
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -67,22 +68,22 @@ TMB_ROUTINE(0x202160, "iLoadbarCB__Fi", calls, none)
         return;
 havePacket:
     as<ILoadbarCBFrame>(callbackFrame)->packet = call.reg(v0);
-    call.leave(at, 0x10010000);
+    dmaBase = 0x10010000;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202184))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fe0), 0); // D2_QWC
+        tmb::decomp::lifted::st<uint32_t>(call, (dmaBase - 0x5fe0), 0); // D2_QWC
     packet = as<ILoadbarCBFrame>(callbackFrame)->packet;
     call.leave(v0, packet);
-    call.leave(at, 0x10010000);
+    dmaBase = 0x10010000;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202190))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fd0), call.reg(v0)); // D2_TADR
+        tmb::decomp::lifted::st<uint32_t>(call, (dmaBase - 0x5fd0), call.reg(v0)); // D2_TADR
     call.leave(v0, 4);
-    call.leave(at, 0x10010000);
+    dmaBase = 0x10010000;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x20219c))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x1ff0), call.reg(v0)); // D_STAT
+        tmb::decomp::lifted::st<uint32_t>(call, (dmaBase - 0x1ff0), call.reg(v0)); // D_STAT
     call.leave(v0, 0x145);
-    call.leave(at, 0x10010000);
+    dmaBase = 0x10010000;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2021a8))
-        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x6000), call.reg(v0)); // D2_CHCR
+        tmb::decomp::lifted::st<uint32_t>(call, (dmaBase - 0x6000), call.reg(v0)); // D2_CHCR
     if (call.callGuest(8, kSceGsSyncPath, kSent, {argIn(a0, 0), argIn(a1, 0)}))
         return;
 sent:

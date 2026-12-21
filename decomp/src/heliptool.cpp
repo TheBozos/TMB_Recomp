@@ -50,6 +50,8 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     {
         kRegen = 0x139390, kFormatFilename = 0x162b48, kGetLevelName = 0x162d68, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kAfterGetLevelName = 0x1395b0, kAfterFormatFilename = 0x1395c8, kAfterRead = 0x1395d4, kAfterReportMissing = 0x1395ec, kAfterReportVersion = 0x139628, kAfterCopyPoints = 0x139670, kAfterCopyRow = 0x139690, kAfterCopyGrid = 0x1396a4, kAfterRegen = 0x1396dc, kNextHeli = 0x1396b0
     };
+    const RegVar readResult{call, v0}; // v0, role 3
+    const RegVar pointBytes{call, v0}; // v0, role 8
     const RegVar levelName{call, s0}; // s0, role 1
     const RegVar pointGrid{call, s0}; // s0, role 3
     const RegVar gridSource{call, s0}; // s0, role 4
@@ -113,7 +115,7 @@ afterFormatFilename:
 afterRead:
     call.leave(v1, 0xfffffffe);
     {
-        const bool c = call.reg64(v0) != 0xfffffffffffffffeull;
+        const bool c = readResult.full() != 0xfffffffffffffffeull;
         call.leave(v0, sdata->game);
         if (c)
             goto checkVersion;
@@ -161,11 +163,11 @@ checkVersion:
             livesTable = livesTableAt;
             livesTableAtSaved = livesTable;
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(pointCountByte), 0x30u));
+        pointBytes.setFull(bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(pointCountByte), 0x30u));
         heliCursor = heliPointsAtSaved + 0x630;
         helicopter = heliCursor;
-        pointGrid = call.reg(v0) + static_cast<uint32_t>(fileRecordsAt);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a2, call.reg64(v0))})) return;
+        pointGrid = pointBytes + static_cast<uint32_t>(fileRecordsAt);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a2, pointBytes.full())})) return;
     afterCopyPoints:
         {
             const uint32_t width = as<HeliPointGrid>(pointGrid)->width;

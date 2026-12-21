@@ -6,6 +6,7 @@
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::RegVar;
 using tmb::decomp::as;
 using tmb::decomp::records::Sysbit;
 using tmb::decomp::argIn64;
@@ -82,7 +83,11 @@ TMB_ROUTINE(0x20f0d0, "_sysbitNext", leaf, v0)
 TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
 {
     constexpr uint32_t kRefill = 0x20f120;
+    const RegVar bufferEnd{call, t0}; // t0, role 1
+    const RegVar bitsWanted{call, t1}; // t1, role 2
+    const RegVar oldPosition{call, t2}; // t2, role 2
     uint32_t bs;
+    const RegVar positionAfter{call, v0}; // v0, role 4
     if (call.from != kRefill)
     {
         call.move(a2, a0);
@@ -109,9 +114,9 @@ TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
             }
             return;
         }
-        call.leave(t0, call.read<uint32_t>(bs + kBufferEnd));
-        call.move(t1, a1);
-        call.leave64(t2, call.read<uint64_t>(bs + kPosition));
+        bufferEnd = call.read<uint32_t>(bs + kBufferEnd);
+        bitsWanted.setFull(call.reg64(a1));
+        oldPosition.setFull(call.read<uint64_t>(bs + kPosition));
     }
     bs = call.reg(a2);
     // The refill: t0 the buffer's end, t1 n, t2 the position before.
@@ -122,7 +127,7 @@ TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
         const uint32_t shift = 0x38u - bits;
         const uint64_t byte = static_cast<uint64_t>(call.read<uint8_t>(next)) << (shift & 63);
         const uint64_t window = call.read<uint64_t>(bs + kWindow) | byte;
-        const bool inside = next + 1 < call.reg(t0);
+        const bool inside = next + 1 < bufferEnd;
         call.write<uint64_t>(bs + kWindow, window);
         call.write<uint32_t>(bs + kNext, next + 1);
         if (!inside)
@@ -141,8 +146,8 @@ TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
         if (call.checkpoint(32, kRefill))
             return;
     }
-    call.leave64(v0, call.reg64(t2) + call.reg64(t1));
-    call.write<uint64_t>(bs + kPosition, call.reg64(v0));
+    positionAfter.setFull(oldPosition.full() + bitsWanted.full());
+    call.write<uint64_t>(bs + kPosition, positionAfter.full());
 }
 TMB_RESUMES(0x20f0f0, 0x20f120u);
 

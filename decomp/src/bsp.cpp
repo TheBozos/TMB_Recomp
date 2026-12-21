@@ -238,6 +238,8 @@ TMB_ROUTINE(0x201318, "bspVecTestIn__FP8_hierbspP8_fvectorT1", calls, none)
     {
         kBspPointTest = 0x2015c8, kBspPlaneTest2Vec = 0x201660, kHaveDistances = 0x20134c, kPointTested = 0x201570, kD0Snapped = 0x201380, kSnapD1 = 0x201384, kPickSide = 0x2013b0, kBackSide = 0x2013d4, kSameSide = 0x2013d8, kRecurseWhole = 0x201410, kWholeTraced = 0x201418, kCrossing = 0x201420, kRecurseNear = 0x201484, kNearTraced = 0x201490, kFarIsFront = 0x2014c4, kFarSide = 0x2014c8, kRecurseFar = 0x2014e4, kFarTraced = 0x2014f0, kFromSolid = 0x201518, kHit = 0x201520, kBackContents = 0x201578, kOrient = 0x201580, kRestoreRa = 0x2015a8, kEpilogue = 0x2015ac
     };
+    const RegVar fromPoint{call, s2}; // s2, role 1
+    const RegVar entryContents{call, s2}; // s2, role 2
     const RegVar bspNode{call, node}; // node
     const RegVar testResult{call, result}; // result
     const RegVar toPoint{call, to}; // to
@@ -305,7 +307,7 @@ entry:
     as<BspVecTestInFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.move(to, a2);
     as<BspVecTestInFrame>(call.sp())->savedS1 = bspNode.full();
-    call.move(s2, a1);
+    fromPoint.setFull(call.reg64(a1));
     as<BspVecTestInFrame>(call.sp())->savedS0 = testResult.full();
     call.move(node, a0);
     as<BspVecTestInFrame>(call.sp())->savedRa = call.reg64(ra);
@@ -393,12 +395,12 @@ wholeTraced:
     goto epilogue;
 crossing:
     {
-        const uint32_t fromX = as<HdCurStack>(call.reg(s2))->fromX;
-        const uint32_t fromZ = as<HdCurStack>(call.reg(s2))->fromZ;
+        const uint32_t fromX = as<HdCurStack>(fromPoint)->fromX;
+        const uint32_t fromZ = as<HdCurStack>(fromPoint)->fromZ;
         const uint32_t pointX = as<HdCurStack>(toPoint - 0x10)->pointX;
         const uint32_t quotient = bozo::fdiv(ctx, f[3], f[0]);
         const uint32_t pointZ = as<HdCurStack>(toPoint - 0x10)->pointZ;
-        const uint32_t fromY = as<HdCurStack>(call.reg(s2))->fromY;
+        const uint32_t fromY = as<HdCurStack>(fromPoint)->fromY;
         const uint32_t difference = bozo::fsub(ctx, pointX, fromX);
         const uint32_t pointY = as<HdCurStack>(toPoint - 0x10)->pointY;
         const uint32_t difference2 = bozo::fsub(ctx, pointZ, fromZ);
@@ -460,7 +462,7 @@ nearTraced:
 farIsFront:
     call.leave(a0, as<hierbsp>(bspNode)->front);
 farSide:
-    call.leave(s2, call.read<uint16_t>((testResult + 0x2e)));
+    entryContents = call.read<uint16_t>((testResult + 0x2e));
     if (call.reg64(a0) == 0)
     {
         call.write<uint16_t>(testResult + 0x2c, call.reg(v0));
@@ -480,7 +482,7 @@ farSide:
         goto entry;
     }
 farTraced:
-    call.leave64(v0, call.reg64(s2) ^ 0x200ull);
+    call.leave64(v0, entryContents.full() ^ 0x200ull);
     call.leave(a0, call.read<uint16_t>((testResult + 0x2c)));
     call.leave(v1, 0x200);
     call.leave(v0, call.reg64(v0) < 0x1ull);
@@ -510,7 +512,7 @@ hit:
     call.write<uint64_t>(testResult, crossXY2);
     crossZW = as<BspVecTestInFrame>(call.sp())->crossZW;
     call.leave64(v0, crossZW);
-    call.write<uint16_t>(testResult + 0x2c, call.reg(s2));
+    call.write<uint16_t>(testResult + 0x2c, entryContents);
     call.write<uint64_t>(testResult + 8, crossZW);
     f[0] = std::bit_cast<uint32_t>(as<hierbsp>(bspNode)->planeX);
     pointTree = as<hierbsp>(bspNode)->pointTree;
@@ -546,7 +548,7 @@ orient:
     if (!bozo::fcond(ctx))
         goto epilogue;
     call.leave(v0, call.read<uint16_t>((testResult + 0x2e)));
-    call.write<uint16_t>(testResult + 0x2e, call.reg(s2));
+    call.write<uint16_t>(testResult + 0x2e, entryContents);
     call.write<uint16_t>(testResult + 0x2c, call.reg(v0));
 restoreRa:
     call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);

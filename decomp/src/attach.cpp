@@ -145,6 +145,9 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
     {
         kSetFVector = 0x1dc008, kTire = 0x108388, kSet = 0x1083a0, kClear = 0x1083b8, kTireSize = 0xf0
     };
+    const RegVar tiresLeft{call, s1}; // s1, role 1,2
+    const RegVar wordsLeft{call, s1}; // s1, role 3,4
+    const RegVar clearEnd{call, s3}; // s3, role 1
     const RegVar tireRecord{call, s0}; // s0
     uint32_t wordsEndSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t record = tireRecord; // what s0 holds (a resume re-enters here)
@@ -167,10 +170,10 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
                 self = static_cast<uint32_t>(vehicleSaved);
                 tireRecord = vehicle;
                 record = tireRecord;
-                call.leave(s1, 3);
+                tiresLeft = 3;
                 call.leave64(s2, vehicleSaved);
-                call.leave(s3, wordsEnd);
-                wordsEndSaved = call.reg(s3);
+                clearEnd = wordsEnd;
+                wordsEndSaved = clearEnd;
             }
         }
         break;
@@ -194,8 +197,8 @@ tire:
         return;
 set:
     // type: s0 Vehicle 0x1a90
-    call.leave(s1, call.reg(s1) - 1);
-    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+    tiresLeft = tiresLeft - 1;
+    if (static_cast<int64_t>(tiresLeft.full()) >= 0)
     {
         as<Vehicle>(record - 0x1a90)->tires[0].node = 0;
         if (call.checkpoint(32, kTire))
@@ -204,14 +207,14 @@ set:
     }
     as<Vehicle>(self)->shadowCs = 0;
     call.leave(v0, wordsEndSaved + 0x88);
-    call.leave(s1, 0x22);
+    wordsLeft = 0x22;
 clear:
     for (;;)
     {
         as<Vehicle>(call.reg(v0) - 0x27f8)->weaponNode[34] = 0;
-        call.leave(s1, call.reg(s1) - 1);
+        wordsLeft = wordsLeft - 1;
         call.leave(v0, call.reg(v0) - 4);
-        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+        if (static_cast<int64_t>(wordsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClear))
             return;
@@ -244,6 +247,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     {
         kDbGetCSForModel = 0x11ffb8, kShadowRockLoader2nd = 0x15e388, kShadowMinion2nd = 0x15e490, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kAfterShadowRockLoader2nd = 0x108888, kAfterShadowMinion2nd = 0x1088b0, kAfterDbGetCSForModel = 0x1088c0, kAfterHierSetCsDrawMe = 0x1088e8, kAfterMathfUnitMatrix = 0x1088f4
     };
+    const RegVar shadowHier{call, s1}; // s1, role 1
     const RegVar car{call, s0}; // s0
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
     switch (call.from)
@@ -273,7 +277,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         call.leave(v1, word);
         call.leave64(a1, nodeOpcode);
         car.setFull(vehicle);
-        call.leave64(s1, hierhead2);
+        shadowHier.setFull(hierhead2);
     }
     if (nodeOpcode != 1ull)
     {
@@ -306,7 +310,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         if (c)
             goto checkMinion;
     }
-    if (call.callGuest(8, kShadowRockLoader2nd, kAfterShadowRockLoader2nd, {argIn64(a0, car.full()), argIn64(a1, call.reg64(s1))})) return;
+    if (call.callGuest(8, kShadowRockLoader2nd, kAfterShadowRockLoader2nd, {argIn64(a0, car.full()), argIn64(a1, shadowHier.full())})) return;
 afterShadowRockLoader2nd:
     call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
     goto done;
@@ -326,16 +330,16 @@ checkMinion:
     }
     if (flagMatch != 0)
     {
-        if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd, {argIn64(a1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd, {argIn64(a1, shadowHier.full())})) return;
     afterShadowMinion2nd:
         call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
         goto done;
     }
 plainShadow:
-    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, shadowHier.full())})) return;
 afterDbGetCSForModel:
     {
-        firstChild = as<hiergroup>(call.reg(s1))->firstChild;
+        firstChild = as<hiergroup>(shadowHier)->firstChild;
         as<Vehicle>(car)->shadowCs = call.reg(v0);
         const uint32_t word2 = as<hierhead>(firstChild)->word;
         childOpcode = wide(word2) & 0x3full;
@@ -387,6 +391,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     {
         kMatrix1db0f0 = 0x1db0f0, kAfterMatrixReset = 0x108ab8
     };
+    const RegVar turboSlot{call, s0}; // s0, role 1
     const RegVar childRecord{call, a3}; // a3
     const RegVar car{call, s1}; // s1
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -420,7 +425,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         call.leave64(a1, childOpcode);
         call.leave(a2, 3);
         childRecord = children;
-        call.leave(s0, slot);
+        turboSlot = slot;
         car.setFull(vehicle4);
     }
     if (childOpcode == 3ull)
@@ -439,7 +444,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     }
     if (call.reg64(a1) != call.reg64(v0))
     {
-        call.leave(s0, call.reg(s0) << 6);
+        call.leave(s0, turboSlot << 6);
     }
     else
     {

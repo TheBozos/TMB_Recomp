@@ -152,6 +152,8 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
     {
         kStrchr = 0x21d9fc, kStrlen = 0x21dde4, kFound = 0x1c444c, kMeasured = 0x1c4460
     };
+    const RegVar lineStart{call, s0}; // s0, role 1
+    const RegVar fontId{call, s1}; // s1, role 1
     uint32_t lineText = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fontIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -160,11 +162,11 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s1, a0);
-        fontIndex = call.reg(s1);
-        call.move(s0, a1);
-        lineText = call.reg(s0);
-        if (call.callGuest(8, kStrchr, kFound, {argIn64(a0, call.reg64(s0)), argIn(a1, '\n')}))
+        fontId.setFull(call.reg64(a0));
+        fontIndex = fontId;
+        lineStart.setFull(call.reg64(a1));
+        lineText = lineStart;
+        if (call.callGuest(8, kStrchr, kFound, {argIn64(a0, lineStart.full()), argIn(a1, '\n')}))
             return;
         [[fallthrough]];
     case kFound:
@@ -172,7 +174,7 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
         call.move(a0, v0);
         if (call.reg64(a0) == 0)
         {
-            if (call.callGuest(8, kStrlen, kMeasured, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, kStrlen, kMeasured, {argIn64(a0, lineStart.full())}))
                 return;
             goto measured;
         }
@@ -473,6 +475,7 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
     {
         kStringWidth = 0x1c4428, kSpritePrint = 0x1c47d8, kMeasured = 0x1c45a0
     };
+    const RegVar fontEntry{call, s0}; // s0, role 1
     uint32_t fontInfoSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kMeasured)
     {
@@ -483,8 +486,8 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
             const uint64_t text = call.reg64(a1);
             as<FontInfo>(fontInfo)->centred = 1;
             call.leave(v0, 1);
-            call.leave(s0, fontInfo);
-            fontInfoSaved = call.reg(s0);
+            fontEntry = fontInfo;
+            fontInfoSaved = fontEntry;
             call.leave64(s1, font2);
             call.leave64(s2, text);
         }
@@ -523,6 +526,9 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
         kGetCurView = 0x1fd230, kGetCenter = 0x1fddb0, kGetWH = 0x1fddd8,
         kView = 0x1c4610, kCentre = 0x1c4620, kView2 = 0x1c4628, kSized = 0x1c4638
     };
+    const RegVar fontEntry{call, s0}; // s0, role 1
+    const RegVar rowCount{call, s1}; // s1, role 1
+    const RegVar columnCount{call, s2}; // s2, role 1
     uint32_t fontRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t rows = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t columns = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -533,14 +539,14 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
     case 0:
         call.open64(0x60, {{s0, 0x10}, {s2, 0x30}, {s1, 0x20}, {ra, 0x40}});
         call.leave(v0, sym::fontInfo);
-        call.leave(s0, sym::fontInfo + (call.reg(a0) << 5));
-        fontRecord = call.reg(s0);
+        fontEntry = sym::fontInfo + (call.reg(a0) << 5);
+        fontRecord = fontEntry;
         as<FontSetCharSizesToFitScreenFrame>(call.sp())->savedF21 = f[21];
-        call.move(s2, a1);
-        columns = call.reg(s2);
+        columnCount.setFull(call.reg64(a1));
+        columns = columnCount;
         as<FontSetCharSizesToFitScreenFrame>(call.sp())->savedF20 = f[20];
-        call.move(s1, a2);
-        rows = call.reg(s1);
+        rowCount.setFull(call.reg64(a2));
+        rows = rowCount;
         f[20] = f[12];
         f[21] = f[13];
         if (call.callGuest(8, kGetCurView, kView))
@@ -564,7 +570,7 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
         return;
     }
     const uint32_t sp = call.sp(), font = fontRecord;
-    if (call.reg64(s2) == 0)
+    if (columnCount.full() == 0)
     {
         ctx->pc = 0x1c4640u;
         bozo_break(call.ram, ctx, call.rt, 0x7u); // the original's division-by-zero trap
@@ -742,6 +748,7 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
     {
         kFontStringWidth = 0x1c4428, kFontBuildPrim = 0x1c4918, kAfterFontStringWidth = 0x1c4898, kAfterFontBuildPrim = 0x1c48ec, kNextChar = 0x1c4818
     };
+    const RegVar fontEntry{call, s0}; // s0, role 1
     const RegVar textAt{call, s1}; // s1
     uint32_t textCursor = textAt; // what s1 holds (a resume re-enters here)
     uint32_t fontInfo2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -770,8 +777,8 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
         call.leave(v0, textChar);
         call.leave(v1, fontOffset);
         call.leave(a1, textChar);
-        call.leave(s0, fontInfo2);
-        fontInfo2Saved = call.reg(s0);
+        fontEntry = fontInfo2;
+        fontInfo2Saved = fontEntry;
         textAt.setFull(text);
         textCursor = textAt;
         call.leave64(s2, font2);
@@ -946,6 +953,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
     {
         kFontStringWidth = 0x1c4428, kFontSpritePrint = 0x1c47d8, kMeasured = 0x1c4524
     };
+    const RegVar fontEntry{call, s1}; // s1, role 1
     uint32_t fontInfoSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {s2, 0x20}, {ra, 0x50}}); };
     switch (call.from)
@@ -970,8 +978,8 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
         call.leave(v0, 1);
         call.leave64(a1, text);
         call.leave64(s0, xWide);
-        call.leave(s1, fontInfo);
-        fontInfoSaved = call.reg(s1);
+        fontEntry = fontInfo;
+        fontInfoSaved = fontEntry;
         call.leave64(s2, yWide);
         call.leave64(s3, font);
         call.leave64(s4, text);
@@ -1023,6 +1031,9 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     {
         kFontSetDefaultColor = 0x1c4320, kFontSetDefaultSize = 0x1c4398, kFontInitPacket = 0x1c4ad8, kSceGsSetDefLoadImage = 0x203f30, kFont0Colored = 0x1c3eb8, kFont0Sized = 0x1c3ec4, kFont1Colored = 0x1c3ef0, kFont1Sized = 0x1c3ef8, kTextureSet = 0x1c3f50, kClutSet = 0x1c3f78, kPacketReady = 0x1c3f88
     };
+    const RegVar fontEntry{call, s0}; // s0, role 1,2
+    const RegVar addrBlockAt{call, s0}; // s0, role 5
+    const RegVar vramAddrs{call, s2}; // s2, role 1
     uint32_t cellStep = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t glyphWidth = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t glyphHeight = call.reg(s4); // what s4 holds (a resume re-enters here)
@@ -1065,11 +1076,11 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
         as<FontInfo>(sym::fontInfo.address)->centred = 0;
         call.leave(v0, 1);
         call.leave(a0, 0);
-        call.leave(s0, sym::fontInfo.address);
+        fontEntry = sym::fontInfo.address;
         call.leave(s1, 0x100);
         cellStep = call.reg(s1);
-        call.leave64(s2, addrs);
-        addrsSaved = call.reg(s2);
+        vramAddrs.setFull(addrs);
+        addrsSaved = vramAddrs;
         call.leave(s3, 0xc0);
         glyphWidth = call.reg(s3);
         call.leave(s4, 0xf0);
@@ -1079,19 +1090,19 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     }
     if (call.callGuest(8, kFontSetDefaultColor, kFont0Colored)) return;
 font0Colored:
-    call.leave(s0, call.reg(s0) + 0x20);
+    fontEntry = fontEntry + 0x20;
     if (call.callGuest(8, kFontSetDefaultSize, kFont0Sized, {argIn(a0, 0)})) return;
 font0Sized:
-    as<FontInfo>(call.reg(s0))->cellStepV = cellStep;
+    as<FontInfo>(fontEntry)->cellStepV = cellStep;
     call.leave(a0, 1);
-    as<FontInfo>(call.reg(s0))->glyphSizeU = glyphWidth;
-    as<FontInfo>(call.reg(s0))->glyphSizeV = glyphHeight;
-    as<FontInfo>(call.reg(s0))->initLimit = limitValue;
-    as<FontInfo>(call.reg(s0))->cellStepU = cellStep;
-    as<FontInfo>(call.reg(s0))->centred = 0;
-    as<FontInfo>(call.reg(s0))->penX = 0;
-    as<FontInfo>(call.reg(s0))->penY = 0;
-    as<FontInfo>(call.reg(s0))->lineStartX = 0;
+    as<FontInfo>(fontEntry)->glyphSizeU = glyphWidth;
+    as<FontInfo>(fontEntry)->glyphSizeV = glyphHeight;
+    as<FontInfo>(fontEntry)->initLimit = limitValue;
+    as<FontInfo>(fontEntry)->cellStepU = cellStep;
+    as<FontInfo>(fontEntry)->centred = 0;
+    as<FontInfo>(fontEntry)->penX = 0;
+    as<FontInfo>(fontEntry)->penY = 0;
+    as<FontInfo>(fontEntry)->lineStartX = 0;
     if (call.callGuest(8, kFontSetDefaultColor, kFont1Colored)) return;
 font1Colored:
     if (call.callGuest(8, kFontSetDefaultSize, kFont1Sized, {argIn(a0, 1)})) return;
@@ -1127,13 +1138,13 @@ font1Sized:
         call.leave(t1, 0);
         call.leave(t2, 0x80);
         call.leave(t3, 0x80);
-        call.leave(s0, addrBlock);
+        addrBlockAt = addrBlock;
     }
     if (call.callGuest(8, kSceGsSetDefLoadImage, kTextureSet)) return;
 textureSet:
-    if (call.callGuest(8, kSceGsSetDefLoadImage, kClutSet, {argIn64(a1, call.reg64(s0)), argIn(a0, sym::fontLoadClut), argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 8), argIn(t3, 2)})) return;
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kClutSet, {argIn64(a1, addrBlockAt.full()), argIn(a0, sym::fontLoadClut), argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 8), argIn(t3, 2)})) return;
 clutSet:
-    if (call.callGuest(8, kFontInitPacket, kPacketReady, {argIn(a0, sym::packetBuf_504580), argIn64(a1, call.reg64(s2))})) return;
+    if (call.callGuest(8, kFontInitPacket, kPacketReady, {argIn(a0, sym::packetBuf_504580), argIn64(a1, vramAddrs.full())})) return;
 packetReady:
     endContext = sdata->EndContext;
     call.leave(v0, endContext);
@@ -1172,6 +1183,7 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     {
         kViewGetCurView = 0x1fd230, kFontTagType = 2, kTagRegs = 0x53d3, kSpriteZ = 0xffffff, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x1c494c, kGotCenter = 0x1c495c, kGotViewAgain = 0x1c4964, kGotSize = 0x1c4974, kTag = 0x1c49b4, kSprite = 0x1c49f4
     };
+    const RegVar primPacket{call, s2}; // s2, role 1
     const RegVar charCode{call, s1}; // s1
     uint32_t glyphChar = charCode; // what s1 holds (a resume re-enters here)
     uint32_t packetWideSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -1214,8 +1226,8 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
             call.leave(s0, fontRecord);
             charCode = charSigned;
             glyphChar = charCode;
-            call.leave64(s2, packetWide);
-            packetWideSaved = call.reg(s2);
+            primPacket.setFull(packetWide);
+            packetWideSaved = primPacket;
         }
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
@@ -1384,6 +1396,8 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
     {
         kD2Chcr = 0x1000a000, kD2Madr = 0x1000a010, kD2Qwc = 0x1000a020, kDStat = 0x1000e010, kSceGsSyncPath = 0x203c18, kSceGsExecLoadImage = 0x204258, kFlushCache = 0x223820, kSyncedForTexture = 0x1c3fe0, kTextureSent = 0x1c3ff4, kSynced = 0x1c4000, kFlushed = 0x1c4008, kClutSent = 0x1c4024, kClutDone = 0x1c4030, kSend = 0x1c40ac, kSync = 0x1c3ff8, kPatchTag = 0x1c4034, kClosePacket = 0x1c405c, kDone = 0x1c4104
     };
+    const RegVar dataPage{call, s0}; // s0, role 1
+    const RegVar fontPacketAt{call, s0}; // s0, role 2
     [[maybe_unused]] auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -1457,7 +1471,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         previousGifTagType2 = sdata->previousGifTagType;
         call.leave(v1, previousGifTagType2);
         call.leave(v0, 2);
-        call.leave(s0, 0x500000);
+        dataPage = 0x500000;
         if (wide(previousGifTagType2) == 2ull)
         {
             const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
@@ -1471,7 +1485,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
     closePacket:
         {
             const uint32_t quadCnt = sdata->QuadCnt;
-            const uint32_t fontPacket = call.reg(s0) + 0x4580; // kFontPacket
+            const uint32_t fontPacket = dataPage + 0x4580; // kFontPacket
             const uint64_t gifTagHigh = 0x10000000ull << 32;
             const uint64_t dword0 = gifTagHigh | 0x8001ull;
             const uint32_t quadOffset = quadCnt << 4;
@@ -1493,7 +1507,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
             call.leave(a0, 0);
             call.leave(a1, 0xe);
             call.leave64(a2, dword0);
-            call.leave(s0, fontPacket);
+            fontPacketAt = fontPacket;
         }
         if (call.callGuest(8, kFlushCache, kSend)) return;
     send:
@@ -1505,7 +1519,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
             tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(a0));
         call.leave64(v1, call.reg64(v1) | 0xa010ull); // kD2Madr
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40c4))
-            tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(s0));
+            tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, fontPacketAt);
         call.leave(a0, kDStat);
         call.leave(v1, kGifStatClear);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40d4))

@@ -207,6 +207,7 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     {
         kSetDoubleBuffer = 0x203538, kSet = 0x1c1398
     };
+    const RegVar displayArg{call, s0}; // s0, role 1
     uint32_t thisDisplay = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
@@ -225,8 +226,8 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
         sdata->isFrameEnd = 0;
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         sdata->isUp = 0;
-        call.move(s0, a0);
-        thisDisplay = call.reg(s0);
+        displayArg.setFull(call.reg64(a0));
+        thisDisplay = displayArg;
         call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11));
         sdata->handler_error = 0;
         const uint32_t display = thisDisplay;
@@ -265,6 +266,8 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     {
         kSetDMAscTag = 0x1c15d8, kSetGIFtag = 0x1c1630, kSetBITBLTBUF = 0x1c16b8, kSetTRXPOS = 0x1c16e8, kSetTRXREG = 0x1c1718, kSetTRXDIR = 0x1c1748, kAfterSetDMAscTag1 = 0x1c1428, kAfterSetGIFtag1 = 0x1c144c, kAfterSetBITBLTBUF = 0x1c1460, kAfterSetTRXREG = 0x1c1470, kAfterSetDMAscTag2 = 0x1c14b0, kAfterSetGIFtag2 = 0x1c14d4, kAfterSetTRXPOS = 0x1c14e8, kAfterSetTRXDIR = 0x1c14f8, kAfterSetGIFtag3 = 0x1c151c, kAfterSetDMAscTag3 = 0x1c1548, kAfterSetDMAscTag4 = 0x1c1590, kNextBlock = 0x1c1498, kNextRow = 0x1c1480
     };
+    const RegVar blockCountX{call, s4}; // s4, role 1
+    const RegVar blockCountY{call, s5}; // s5, role 1
     const RegVar blockIndex{call, s0}; // s0
     const RegVar imageData{call, s1}; // s1
     uint32_t dataCursor = imageData; // what s1 holds (a resume re-enters here)
@@ -318,8 +321,8 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
         call.leave64(a1, tagPhys);
         imageData.setFull(data);
         dataCursor = imageData;
-        call.leave(s4, blocksX);
-        call.leave(s5, blocksY);
+        blockCountX = blocksX;
+        blockCountY = blocksY;
     }
     if (call.reg64(a3) != 0)
         goto finish;
@@ -333,12 +336,12 @@ afterSetBITBLTBUF:
 afterSetTRXREG:
     call.move(a0, v0);
     call.leave(a2, 0);
-    if (static_cast<int64_t>(call.reg64(s5)) <= 0)
+    if (static_cast<int64_t>(blockCountY.full()) <= 0)
         goto finish;
 nextRow:
     blockIndex = 0;
     index = blockIndex;
-    if (static_cast<int64_t>(call.reg64(s4)) > 0)
+    if (static_cast<int64_t>(blockCountX.full()) > 0)
     {
         call.leave(s2, call.reg(a2) + 1);
         call.leave(s3, call.reg(a2) << 4);
@@ -375,7 +378,7 @@ nextRow:
             if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
         afterSetDMAscTag3:
             call.move(a0, v0);
-            call.leave(v0, static_cast<int64_t>(blockIndex.full()) < static_cast<int64_t>(call.reg64(s4)));
+            call.leave(v0, static_cast<int64_t>(blockIndex.full()) < static_cast<int64_t>(blockCountX.full()));
             call.leave(a1, 0);
             if (call.reg64(v0) == 0)
                 break;
@@ -388,7 +391,7 @@ nextRow:
         call.leave(s2, call.reg(a2) + 1);
         call.move(a2, s2);
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s5)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(blockCountY.full()));
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextRow)) return;
@@ -646,6 +649,8 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     {
         kLoadImage = 0x1df838, kVideoDecSetState = 0x1fe728, kVoBufGetTag = 0x1feef0, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kStateSet = 0x1c1ab0, kHaveTag = 0x1c1ab8, kFlushed = 0x1c1adc, kSynced = 0x1c1ae8, kFirstHalf = 0x1c1af8, kSecondHalf = 0x1c1b00, kSyncedAgain = 0x1c1b0c, kFlush = 0x1c1ad4
     };
+    const RegVar voBuffer{call, s0}; // s0, role 1
+    const RegVar voTag{call, s0}; // s0, role 2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -678,7 +683,7 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
         const uint32_t lastWriteValue = sdata->lastWriteValue;
         call.leave64(v1, 0x12001000ull);
         call.leave(a2, lastWriteValue);
-        call.leave(s0, sym::voBuf.address);
+        voBuffer = sym::voBuf.address;
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1a78))
         call.leave64(v0, tmb::decomp::lifted::ld<uint64_t>(call, call.reg(v1))); // GS_CSR
@@ -688,8 +693,8 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
         const uint64_t fieldHigh = fieldBit << 32;
         const uint64_t isUp = static_cast<uint64_t>(static_cast<int64_t>(fieldHigh) >> 32);
         sdata->isUp = static_cast<uint32_t>(isUp);
-        as<VoBuf>(call.reg(s0))->write = call.reg(a2);
-        as<VoBuf>(call.reg(s0))->count = 5u;
+        as<VoBuf>(voBuffer)->write = call.reg(a2);
+        as<VoBuf>(voBuffer)->count = 5u;
         call.leave64(v0, isUp);
         call.leave(v1, 5);
         call.leave(a0, sym::videoDec.address);
@@ -698,9 +703,9 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     if (call.callGuest(8, kVideoDecSetState, kStateSet))
         return;
 stateSet:
-    if (call.callGuest(8, kVoBufGetTag, kHaveTag, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kVoBufGetTag, kHaveTag, {argIn64(a0, voBuffer.full())})) return;
 haveTag:
-    call.move(s0, v0);
+    voTag.setFull(call.reg64(v0));
     tempflag_61 = sdata->tempflag_61;
     {
         const bool c = wide(tempflag_61) != 0;
@@ -709,7 +714,7 @@ haveTag:
         {
             call.leave(v1, 1);
             // type: s0 VoTag
-            as<VoTag>(call.reg(s0))->status = 2u;
+            as<VoTag>(voTag)->status = 2u;
             sdata->tempflag_61 = 1u;
         }
     }
@@ -719,11 +724,11 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
-        const uint32_t chain = call.reg(s0) + 0x1ab40u;
+        const uint32_t chain = voTag + 0x1ab40u;
         if (call.callGuest(8, kLoadImage, kFirstHalf, {argIn(a0, chain)})) return;
     }
 firstHalf:
-    if (call.callGuest(8, kLoadImage, kSecondHalf, {argIn(a0, call.reg(s0) + 0x40)})) return;
+    if (call.callGuest(8, kLoadImage, kSecondHalf, {argIn(a0, voTag + 0x40)})) return;
 secondHalf:
     if (call.callGuest(8, kSceGsSyncPath, kSyncedAgain, {argIn(a0, 0), argIn(a1, 0)})) return;
 syncedAgain:
@@ -765,6 +770,8 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
     {
         kGsCsr = 0x12001000, kLoadImage = 0x1df838, kVoBufGetTag = 0x1feef0, kSceGsSyncPath = 0x203c18, kPathsChecked = 0x1c18dc, kGotTag = 0x1c18f8, kSecondSent = 0x1c195c, kSecondDone = 0x1c1968, kFirstSent = 0x1c1994, kFirstDone = 0x1c19a0, kHaveTag = 0x1c1910, kDivide = 0x1c1928, kOddField = 0x1c1974, kPlaying = 0x1c19a8, kEnable = 0x1c19b4, kDone = 0x1c19c0
     };
+    const RegVar voBuffer{call, s1}; // s1, role 1
+    const RegVar frameEndStatus{call, s1}; // s1, role 2
     const RegVar voTag{call, s0}; // s0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -829,8 +836,8 @@ pathsChecked:
         if (c)
             goto playing;
     }
-    call.leave(s1, call.reg(v0) + 0x4a18); // voBuf
-    if (call.callGuest(8, kVoBufGetTag, kGotTag, {argIn64(a0, call.reg64(s1))})) return;
+    voBuffer = call.reg(v0) + 0x4a18; // voBuf
+    if (call.callGuest(8, kVoBufGetTag, kGotTag, {argIn64(a0, voBuffer.full())})) return;
 gotTag:
     call.move(s0, v0);
     if (voTag.full() == 0)
@@ -842,8 +849,8 @@ gotTag:
     }
 haveTag:
     {
-        const uint32_t write = as<VoBuf>(call.reg(s1))->write;
-        size = as<VoBuf>(call.reg(s1))->size;
+        const uint32_t write = as<VoBuf>(voBuffer)->write;
+        size = as<VoBuf>(voBuffer)->size;
         const uint32_t writeMinus1 = write - 0x1;
         const uint32_t writeMinus1PlusSize = writeMinus1 + size;
         call.leave(v0, writeMinus1PlusSize);
@@ -895,7 +902,7 @@ oddField:
     }
     // type: s0 VoTag
     status2 = as<VoTag>(voTag)->status;
-    call.leave(s1, status2);
+    frameEndStatus = status2;
     call.leave(a0, voTag + kFirstImage);
     if (wide(status2) == call.reg64(v0))
     {
@@ -906,7 +913,7 @@ oddField:
     firstDone:
         // type: s0 VoTag
         as<VoTag>(voTag)->status = 0;
-        sdata->isFrameEnd = call.reg(s1);
+        sdata->isFrameEnd = frameEndStatus;
     }
 playing:
     call.leave(v0, 1);

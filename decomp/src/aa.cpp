@@ -101,6 +101,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     {
         kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1bd394
     };
+    const RegVar packetOffset{call, s1}; // s1, role 2
     const RegVar enlargeAmount{call, s0}; // s0
     const RegVar fb1PacketCursor{call, s2}; // s2
     uint32_t enlarge = enlargeAmount; // what s0 holds (a resume re-enters here)
@@ -132,8 +133,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
             call.leave(s1, 0x140);
         }
     }
-    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), motionBlurPacket));
-    motionBlurPacket = call.reg(s1);
+    packetOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), motionBlurPacket));
+    motionBlurPacket = packetOffset;
     {
         {
             quotient = bozo::fdiv(ctx, enlargement, 0x42c80000u);
@@ -380,6 +381,8 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     {
         kViewGetDef = 0x1fe560, kHaveDef = 0x1bcf7c, kViewLoop = 0x1bcf50, kDone = 0x1bd280
     };
+    const RegVar fb1PacketEnd{call, s4}; // s4, role 1
+    const RegVar fb0PacketEnd{call, s5}; // s5, role 1
     const RegVar shiftNeg{call, fp}; // fp
     const RegVar fb0Cursor{call, packet0}; // packet0
     const RegVar fb1Cursor{call, packet1}; // packet1
@@ -568,14 +571,14 @@ haveDef:
     as<Fb1Packet>(fb1Cursor)->tex0Reg = 6ull;
     call.leave(v1, fb1Cursor + 0xa0);
     as<Fb1Packet>(fb1Cursor)->tex1 = 0x60ull;
-    call.leave(s4, fb1Cursor + 0xc0);
+    fb1PacketEnd = fb1Cursor + 0xc0;
     as<Fb1Packet>(fb1Cursor)->tex1Reg = 0x14ull;
     call.leave(t0, fb0Cursor + 0xc0);
     // type: t0 MotionBlurPacket 0xc0
     as<Fb1Packet>(fb1Cursor)->test = 0;
     call.leave(a3, 0x2710);
     as<Fb1Packet>(fb0Cursor - 0x30)->pabe = 0;
-    call.leave(s5, fb0Cursor + 0xe0);
+    fb0PacketEnd = fb0Cursor + 0xe0;
     // type: s5 MotionBlurPacket 0xe0
     as<Fb1Packet>(fb1Cursor)->testReg = 0x47ull;
     call.leave(t2, fb1Cursor + 0xe0);
@@ -649,9 +652,9 @@ haveDef:
         const uint32_t word2Fixed = word2 << 4;
         const uint32_t highHalf3Half = highHalf3 << 3;
         const uint32_t xyz0Y = word2Fixed - highHalf3Half;
-        as<Fb1Packet>(call.reg(s4) - 0xc0)->xyz0Y = xyz0Y;
+        as<Fb1Packet>(fb1PacketEnd - 0xc0)->xyz0Y = xyz0Y;
         as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Y = xyz0Y;
-        as<Fb1Packet>(call.reg(s4) - 0xc0)->xyz0Z = 0x2710u;
+        as<Fb1Packet>(fb1PacketEnd - 0xc0)->xyz0Z = 0x2710u;
         as<MotionBlurPacket>(call.reg(t0) - 0xc0)->xyz0Z = 0x2710u;
         gNumViews = sdata->gNumViews;
         highHalf4 = as<ViewDefRec>(call.reg(v0) + 0x2)->highHalf;
@@ -718,12 +721,12 @@ haveDef:
     {
         const uint32_t highHalf11 = as<ViewDefRec>(call.reg(v0) + 0x4)->highHalf;
         const uint32_t word4 = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(v0) + 0x1c)->word);
-        as<MotionBlurPacket>(call.reg(s5) - 0xe0)->xyz1Z = 0x2710u;
+        as<MotionBlurPacket>(fb0PacketEnd - 0xe0)->xyz1Z = 0x2710u;
         const uint32_t highHalf11Half = highHalf11 << 3;
         const uint32_t word4Fixed = word4 << 4;
         as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Z = 0x2710u;
         const uint32_t xyz1Y = word4Fixed + highHalf11Half;
-        as<MotionBlurPacket>(call.reg(s5) - 0xe0)->xyz1Y = xyz1Y;
+        as<MotionBlurPacket>(fb0PacketEnd - 0xe0)->xyz1Y = xyz1Y;
         as<Fb1Packet>(call.reg(t2) - 0xe0)->xyz1Y = xyz1Y;
         call.leave(v1, xyz1Y);
         call.leave(a1, highHalf11Half);

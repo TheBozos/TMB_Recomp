@@ -255,18 +255,19 @@ TMB_ROUTINE(0x12bf80, "updateCheapDriving__12FodderDriver", calls, none)
     {
         kSteered = 0x12bf94, kMoved = 0x12bfa0
     };
+    const RegVar thisDriver{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        self = call.reg(s0);
+        thisDriver.setFull(call.reg64(a0));
+        self = thisDriver;
         if (call.callGuest(8, kUpdateSteering, kSteered))
             return;
         [[fallthrough]];
     case kSteered:
-        if (call.callGuest(8, kUpdatePosition, kMoved, {argIn64(a0, call.reg64(s0)), argIn64(a1, 0)}))
+        if (call.callGuest(8, kUpdatePosition, kMoved, {argIn64(a0, thisDriver.full()), argIn64(a1, 0)}))
             return;
         break;
     case kMoved:
@@ -444,6 +445,7 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
     {
         kDirectionCopied = 0x12c5cc, kLaneCopied = 0x12c5d8, kPicked = 0x12c5e0, kLaned = 0x12c5e8
     };
+    const RegVar thisDriver{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -466,7 +468,7 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
                 call.leave(v1, next);
                 call.leave(a0, nextDirXAt);
                 call.leave(a1, afterDirXAt);
-                call.leave64(s0, driverArg);
+                thisDriver.setFull(driverArg);
             }
         }
         if (call.callGuest(8, kMathfCopyVector, kDirectionCopied))
@@ -478,11 +480,11 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kLaneCopied:
-        if (call.callGuest(8, kGetRandomNextPoint, kPicked, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kGetRandomNextPoint, kPicked, {argIn64(a0, thisDriver.full())}))
             return;
         [[fallthrough]];
     case kPicked:
-        if (call.callGuest(8, kComputeLane, kLaned, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kComputeLane, kLaned, {argIn64(a0, thisDriver.full())}))
             return;
         break;
     case kLaned:
@@ -491,7 +493,7 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
         return;
     }
     {
-        const uint64_t fodderDriver = call.reg64(s0);
+        const uint64_t fodderDriver = thisDriver.full();
         const uint32_t currentPoint = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->currentPoint;
         call.leave64(a0, fodderDriver);
         call.leave(a1, currentPoint);
@@ -512,6 +514,9 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         kWidth1 = 0x12cb90, kWidth2 = 0x12cba0, kLoop = 0x12cbc0, kMeasured = 0x12cbcc
     };
     constexpr uint32_t kF20 = 0x30;
+    const RegVar thisDriver{call, s0}; // s0, role 1
+    const RegVar occupantCar{call, s0}; // s0, role 2,3
+    const RegVar intersectionPoint{call, s1}; // s1, role 1
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t attractPoint = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -532,8 +537,8 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
                 const uint64_t driverArg = driverParam;
                 vehicle = static_cast<uint32_t>(driverArg);
                 const uint64_t pointArg = point;
-                call.leave64(s0, driverArg);
-                call.leave64(s1, pointArg);
+                thisDriver.setFull(driverArg);
+                intersectionPoint.setFull(pointArg);
             }
         }
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth1))
@@ -541,7 +546,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         [[fallthrough]];
     case kWidth1:
         clearLimit = f[0];
-        if (call.callGuest(8, kGetHalfLaneWidth, kWidth2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))}))
+        if (call.callGuest(8, kGetHalfLaneWidth, kWidth2, {argIn64(a0, thisDriver.full()), argIn64(a1, intersectionPoint.full())}))
             return;
         [[fallthrough]];
     case kWidth2:
@@ -550,9 +555,9 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         laneFactor = kFive;
         const uint32_t occupant = std::bit_cast<uint32_t>(as<FVector>(attractPoint)->w);
         // type: occupant Vehicle
-        call.leave(s0, occupant);
+        occupantCar = occupant;
         {
-            vehicle = call.reg(s0);
+            vehicle = occupantCar;
              // type: s0 Vehicle
             const uint32_t product = bozo::fmul(ctx, f[0], laneFactor);
             const uint32_t product2 = bozo::fmul(ctx, clearLimit, laneFactor);
@@ -582,7 +587,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         // a1: the occupant's cs.
         if (!measured)
         {
-            if (call.callGuest(8, kMathfDist3Squared, kMeasured, {argIn64(a0, call.reg64(s1)), argIn(a1, call.reg(a1) + 0x10)}))
+            if (call.callGuest(8, kMathfDist3Squared, kMeasured, {argIn64(a0, intersectionPoint.full()), argIn(a1, call.reg(a1) + 0x10)}))
                 return;
         }
         measured = false;
@@ -591,8 +596,8 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         if (bozo::fcond(ctx))
             break;
         const uint32_t occupant = as<Vehicle>(vehicle)->nextAtPoint;
-        call.leave(s0, occupant);
-        vehicle = call.reg(s0);
+        occupantCar = occupant;
+        vehicle = occupantCar;
         // type: s0 Vehicle
         if (occupant == 0)
         {
@@ -619,6 +624,7 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
     {
         kCrossed = 0x12cdf8, kOffset = 0x12ce0c, kDotted = 0x12ce18, kScaled = 0x12ce28, kAcross = 0x12ce38
     };
+    const RegVar residual{call, s1}; // s1, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -647,12 +653,12 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
             return;
         [[fallthrough]];
     case kCrossed:
-        call.leave(s1, call.sp() + offsetof(FodderDriverGetDistFromLaneFrame, residualX));
-        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn(a2, self + 0x20), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))}))
+        residual = call.sp() + offsetof(FodderDriverGetDistFromLaneFrame, residualX);
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn(a2, self + 0x20), argIn64(a0, residual.full()), argIn64(a1, call.reg64(s3))}))
             return;
         [[fallthrough]];
     case kOffset:
-        if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1))}))
+        if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a0, call.reg64(s2)), argIn64(a1, residual.full())}))
             return;
         [[fallthrough]];
     case kDotted:
@@ -706,6 +712,10 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
         kAlong = 0x12cc94, kAdded = 0x12cca4, kStart = 0x12ccb4, kDirection = 0x12ccc4, kNormalized = 0x12ccd0
     };
     constexpr uint32_t kF20 = 0x80;
+    const RegVar thisDriver{call, s0}; // s0, role 1
+    const RegVar laneEnd{call, s1}; // s1, role 1
+    const RegVar nextDir{call, s2}; // s2, role 1
+    const RegVar afterNextDir{call, s3}; // s3, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -727,9 +737,9 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
                 self = static_cast<uint32_t>(driverArg);
                 call.leave64(a1, acrossAt2);
                 call.leave(a2, nextDirAt);
-                call.leave64(s0, driverArg);
-                call.leave(s1, laneStartAt);
-                call.leave(s2, nextDirAt);
+                thisDriver.setFull(driverArg);
+                laneEnd = laneStartAt;
+                nextDir = nextDirAt;
                 call.leave(s4, laneDirAt);
             }
         }
@@ -737,12 +747,12 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kCrossed:
-        call.leave(s3, call.sp() + 0x10);
-        if (call.callGuest(8, kVectorCrossUp, kCrossedAfter, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s3)), argIn(a2, self + 0x60)}))
+        afterNextDir = call.sp() + 0x10;
+        if (call.callGuest(8, kVectorCrossUp, kCrossedAfter, {argIn64(a0, thisDriver.full()), argIn64(a1, afterNextDir.full()), argIn(a2, self + 0x60)}))
             return;
         [[fallthrough]];
     case kCrossedAfter:
-        if (call.callGuest(8, kGetHalfLaneWidth, kWidth, {argIn(a1, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kGetHalfLaneWidth, kWidth, {argIn(a1, as<FodderDriver>(self)->nextPoint), argIn64(a0, thisDriver.full())}))
             return;
         [[fallthrough]];
     case kWidth:
@@ -753,24 +763,24 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kScaled:
-        if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s2))}))
+        if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a1, afterNextDir.full()), argIn64(a0, nextDir.full())}))
             return;
         [[fallthrough]];
     case kDotted:
         f[12] = bozo::fmul(ctx, f[0], halfWidth);
-        if (call.callGuest(8, kMathfScaleVector, kAlong, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s1))}))
+        if (call.callGuest(8, kMathfScaleVector, kAlong, {argIn64(a1, nextDir.full()), argIn64(a0, laneEnd.full())}))
             return;
         [[fallthrough]];
     case kAlong:
-        if (call.callGuest(8, kMathfAddVector, kAdded, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))}))
+        if (call.callGuest(8, kMathfAddVector, kAdded, {argIn64(a0, laneEnd.full()), argIn64(a1, laneEnd.full()), argIn64(a2, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kAdded:
-        if (call.callGuest(8, kMathfAddVector, kStart, {argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1))}))
+        if (call.callGuest(8, kMathfAddVector, kStart, {argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, laneEnd.full()), argIn64(a1, laneEnd.full())}))
             return;
         [[fallthrough]];
     case kStart:
-        if (call.callGuest(8, kMathfSubVector, kDirection, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s4)), argIn(a2, self + 0x20)}))
+        if (call.callGuest(8, kMathfSubVector, kDirection, {argIn64(a1, laneEnd.full()), argIn64(a0, call.reg64(s4)), argIn(a2, self + 0x20)}))
             return;
         [[fallthrough]];
     case kDirection:
@@ -806,6 +816,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         kLoop = 0x12c858, kSubtracted = 0x12c874, kForced = 0x12c8ac, kAhead = 0x12c8bc, kSide = 0x12c8d0
     };
     constexpr uint32_t kF20 = 0x60, kF21 = 0x68, kF22 = 0x70, kF23 = 0x78, kF24 = 0x80, kF25 = 0x88;
+    const RegVar thisDriver{call, s1}; // s1, role 1
     const RegVar pathOccupant{call, s0}; // s0
     uint32_t occupantCar = pathOccupant; // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -850,7 +861,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             self = static_cast<uint32_t>(driverArg);
             pathOccupant = occupant;
             occupantCar = pathOccupant;
-            call.leave64(s1, driverArg);
+            thisDriver.setFull(driverArg);
         }
         if (occupant == 0)
         {
@@ -918,7 +929,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             }
             if (bozo::fcond(ctx))
             {
-                if (call.callGuest(8, kForceFullCollis, kForced, {argIn64(a0, call.reg64(s1))}))
+                if (call.callGuest(8, kForceFullCollis, kForced, {argIn64(a0, thisDriver.full())}))
                     return;
             }
             [[fallthrough]];
@@ -1014,6 +1025,9 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         kNormalized = 0x12bebc, kPicked = 0x12bec8, kCrossed = 0x12bed8, kWidth = 0x12bee4, kScaled = 0x12bef4,
         kAdded = 0x12bf04, kLaned = 0x12bf0c, kHeading = 0x12bf14, kPlaced = 0x12bf24
     };
+    const RegVar thisDriver{call, s1}; // s1, role 1
+    const RegVar laneStart{call, s3}; // s3, role 1
+    const RegVar laneDir{call, s5}; // s5, role 1
     uint32_t attractPoint = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -1028,7 +1042,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             pointParam = call.reg64(a1);
             const uint64_t driverArg = call.reg64(a0);
             self = static_cast<uint32_t>(driverArg);
-            call.leave64(s1, driverArg);
+            thisDriver.setFull(driverArg);
             call.leave64(s2, pointParam);
         }
         const uint32_t driver = self, vehicle = static_cast<uint32_t>(pointParam);
@@ -1038,9 +1052,9 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         call.leave(s4, driver + 0x50);
         const uint32_t cs = call.read<uint32_t>(vehicle + 0x2018);
         call.leave(v0, cs);
-        call.leave(s5, driver + 0x40);
+        laneDir = driver + 0x40;
         as<FodderDriverInitToPointFrame>(call.sp())->startPoint = point;
-        call.leave(s3, driver + 0x20);
+        laneStart = driver + 0x20;
         as<FodderDriver>(driver)->vehicle = vehicle;
         call.leave(a2, 1);
         as<FodderDriver>(driver)->cs = cs;
@@ -1113,15 +1127,15 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         [[fallthrough]];
     case kNormalized:
         as<FodderDriver>(self)->nextDirLength = f[0];
-        if (call.callGuest(8, kGetRandomNextPoint, kPicked, {argIn64(a0, call.reg64(s1))}))
+        if (call.callGuest(8, kGetRandomNextPoint, kPicked, {argIn64(a0, thisDriver.full())}))
             return;
         [[fallthrough]];
     case kPicked:
-        if (call.callGuest(8, kVectorCrossUp, kCrossed, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s5)), argIn64(a1, call.reg64(sp))}))
+        if (call.callGuest(8, kVectorCrossUp, kCrossed, {argIn64(a0, thisDriver.full()), argIn64(a2, laneDir.full()), argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kCrossed:
-        if (call.callGuest(8, kGetHalfLaneWidth, kWidth, {argIn(a1, as<FodderDriver>(self)->currentPoint), argIn64(a0, call.reg64(s1))}))
+        if (call.callGuest(8, kGetHalfLaneWidth, kWidth, {argIn(a1, as<FodderDriver>(self)->currentPoint), argIn64(a0, thisDriver.full())}))
             return;
         [[fallthrough]];
     case kWidth:
@@ -1131,15 +1145,15 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             return;
         [[fallthrough]];
     case kScaled:
-        if (call.callGuest(8, kMathfAddVector, kAdded, {argIn(a2, as<FodderDriver>(self)->currentPoint), argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s3))}))
+        if (call.callGuest(8, kMathfAddVector, kAdded, {argIn(a2, as<FodderDriver>(self)->currentPoint), argIn64(a0, laneStart.full()), argIn64(a1, laneStart.full())}))
             return;
         [[fallthrough]];
     case kAdded:
-        if (call.callGuest(8, kComputeLane, kLaned, {argIn64(a0, call.reg64(s1))}))
+        if (call.callGuest(8, kComputeLane, kLaned, {argIn64(a0, thisDriver.full())}))
             return;
         [[fallthrough]];
     case kLaned:
-        if (call.callGuest(8, kMathfHeadingFromVector, kHeading, {argIn64(a0, call.reg64(s5))}))
+        if (call.callGuest(8, kMathfHeadingFromVector, kHeading, {argIn64(a0, laneDir.full())}))
             return;
         [[fallthrough]];
     case kHeading:
@@ -1176,6 +1190,10 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         kLastNormalized = 0x12c764
     };
     constexpr uint32_t kF20 = 0x70;
+    const RegVar thisDriver{call, s0}; // s0, role 1
+    const RegVar candidateDirAt{call, s2}; // s2, role 1
+    const RegVar linksLeft{call, s3}; // s3, role 1,2
+    const RegVar nextDirAt{call, s4}; // s4, role 1
     const RegVar tryLink{call, s1}; // s1
     const RegVar candidateAt{call, s5}; // s5
     uint32_t linkIndex = tryLink; // what s1 holds (a resume re-enters here)
@@ -1199,8 +1217,8 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
     case 0:
     {
         call.open64(0x80, {{s0, 0}, {ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
-        call.move(s0, a0);
-        self = call.reg(s0);
+        thisDriver.setFull(call.reg64(a0));
+        self = thisDriver;
         call.write<uint32_t>(call.sp() + kF20, zero);
         const uint32_t driver = self;
         const uint32_t next = as<FodderDriver>(driver)->nextPoint;
@@ -1210,7 +1228,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         const uint32_t points = sdata->FodderDriver_s_points;
         // type: points AttractorPoints
         call.leave(a0, points);
-        call.leave(s4, driver + 0x60);
+        nextDirAt = driver + 0x60;
         if (!few)
             break;
         const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(next + 0x10))) << 5;
@@ -1226,7 +1244,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         [[fallthrough]];
     }
     case kFirstSubtracted:
-        if (call.callGuest(8, kMathfNormalize, kFirstNormalized, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4))}))
+        if (call.callGuest(8, kMathfNormalize, kFirstNormalized, {argIn64(a0, nextDirAt.full()), argIn64(a1, nextDirAt.full())}))
             return;
         [[fallthrough]];
     case kFirstNormalized:
@@ -1275,16 +1293,16 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         {
             const uint32_t next = as<FodderDriver>(self)->nextPoint;
             call.leave(a3, next);
-            call.leave(s3, linkCount(next));
+            linksLeft = linkCount(next);
             call.move(s1, v0);
             linkIndex = tryLink;
-            if (call.reg64(s3) == 0)
+            if (linksLeft.full() == 0)
             {
                 stage = kLast;
                 continue;
             }
             zero = 0;
-            call.move(s2, s4);
+            candidateDirAt.setFull(nextDirAt.full());
             [[fallthrough]];
         }
         case kTry:
@@ -1313,17 +1331,17 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             call.move(a2, a3);
             if (occupant != 0)
                 break;
-            if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, call.reg64(s2)), argIn64(a1, candidateAt.full())}))
+            if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, candidateDirAt.full()), argIn64(a1, candidateAt.full())}))
                 return;
             [[fallthrough]];
         }
         case kAfterSub:
-            if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))}))
+            if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, candidateDirAt.full()), argIn64(a1, candidateDirAt.full())}))
                 return;
             [[fallthrough]];
         case kAfterNormalize:
             as<FodderDriver>(self)->afterDirLength = f[0];
-            if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a0, call.reg64(s2)), argIn(a1, self + 0x50)}))
+            if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a0, candidateDirAt.full()), argIn(a1, self + 0x50)}))
                 return;
             [[fallthrough]];
         case kAfterDot:
@@ -1337,7 +1355,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             break;
         case kLast:
             as<FodderDriver>(self)->afterPoint = candidatePoint;
-            if (call.callGuest(8, kMathfSubVector, kLastSubtracted, {argIn64(a1, candidateAt.full()), argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s4))}))
+            if (call.callGuest(8, kMathfSubVector, kLastSubtracted, {argIn64(a1, candidateAt.full()), argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, nextDirAt.full())}))
                 return;
             [[fallthrough]];
         case kAfterLastSub:
@@ -1364,10 +1382,10 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             call.leave(v1, count);
             call.leave(v0, count - 1);
         }
-        call.leave(s3, call.reg(s3) - 1);
+        linksLeft = linksLeft - 1;
         call.move(s1, v0);
         linkIndex = tryLink;
-        if (call.reg64(s3) == 0)
+        if (linksLeft.full() == 0)
         {
             stage = kLast;
             continue;
@@ -1418,6 +1436,10 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
     {
         kGetDistFromPrev = 0x12cd80, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x12bff4, kYawBounded = 0x12c064, kRotated = 0x12c074, kEased = 0x12c0bc, kScaled = 0x12c0f0, kMoved = 0x12c104, kMeasured = 0x12c114, kCopied = 0x12c140, kReparented = 0x12c148
     };
+    const RegVar carModel{call, s0}; // s0, role 1
+    const RegVar thisDriver{call, s1}; // s1, role 1
+    const RegVar tuning{call, s2}; // s2, role 1
+    const RegVar controlBlock{call, s3}; // s3, role 1
     uint32_t tuningAtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehiclePlus = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t controls = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -1461,14 +1483,14 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
         const uint32_t vehiclePlus16 = vehicle + 0x10;
         const uint32_t tuningAt = vehicle + 0x300;
         call.leave(v0, vehicle);
-        call.leave(s0, vehiclePlus16);
-        vehiclePlus = call.reg(s0);
-        call.leave64(s1, fodderDriver);
-        fodderDriverSaved = call.reg(s1);
-        call.leave(s2, tuningAt);
-        tuningAtSaved = call.reg(s2);
-        call.leave(s3, controlsAt);
-        controls = call.reg(s3);
+        carModel = vehiclePlus16;
+        vehiclePlus = carModel;
+        thisDriver.setFull(fodderDriver);
+        fodderDriverSaved = thisDriver;
+        tuning = tuningAt;
+        tuningAtSaved = tuning;
+        controlBlock = controlsAt;
+        controls = controlBlock;
     }
     if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
 rated:
@@ -1579,7 +1601,7 @@ eased:
     moved:
         {
             const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
-            const uint64_t driverSaved = call.reg64(s1);
+            const uint64_t driverSaved = thisDriver.full();
             const uint32_t cs3Plus16 = cs3 + 0x10;
             if (call.callGuest(8, kGetDistFromPrev, kMeasured, {argIn64(a0, driverSaved), argIn(a1, cs3Plus16)})) return;
         }
@@ -1661,6 +1683,10 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
     {
         kReattach = 0x12c540, kNextSegment = 0x12c5a0, kGetClosestCarInPath = 0x12c790, kIsThreeWayIntersectionClear = 0x12c958, kIsFourWayIntersectionClear = 0x12cb50, kVectorCrossUp = 0x12cd10, kGetHalfLaneWidth = 0x12cd30, kGetDistFromPrev = 0x12cd80, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMeasured = 0x12c1b0, kNextSegmentTaken = 0x12c1f4, kScaled = 0x12c208, kAhead = 0x12c218, kAimed = 0x12c22c, kNormalized = 0x12c238, kSide = 0x12c25c, kClosest = 0x12c2a0, kFacing = 0x12c2ec, kCrossed = 0x12c378, kTurn = 0x12c384, kHalfLane = 0x12c394, kThreeWay = 0x12c444, kReattachedThree = 0x12c454, kFourWay = 0x12c4ac, kReattachedFour = 0x12c4bc
     };
+    const RegVar closestCar{call, s0}; // s0, role 1
+    const RegVar sideVectorAt{call, s0}; // s0, role 2
+    const RegVar thisDriver{call, s1}; // s1, role 1
+    const RegVar padControls{call, s2}; // s2, role 1
     uint32_t controls = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t fodderDriverSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1716,8 +1742,8 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
         const uint32_t cs = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->cs;
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(a1, csPlus16);
-        call.leave64(s1, fodderDriver);
-        fodderDriverSaved = call.reg(s1);
+        thisDriver.setFull(fodderDriver);
+        fodderDriverSaved = thisDriver;
     }
     if (call.callGuest(8, kGetDistFromPrev, kMeasured)) return;
 measured:
@@ -1744,7 +1770,7 @@ measured:
     call.move(a0, sp);
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kNextSegment, kNextSegmentTaken, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kNextSegment, kNextSegmentTaken, {argIn64(a0, thisDriver.full())})) return;
     nextSegmentTaken:
         call.leave64(ra, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedRa);
         goto done;
@@ -1773,8 +1799,8 @@ normalized:
         const uint32_t padMask8At = vehicle2 + offsetof(Vehicle, padMask8);
         call.leave(v0, recentlyHit);
         call.leave(v1, vehicle2);
-        call.leave(s2, padMask8At);
-        controls = call.reg(s2);
+        padControls = padMask8At;
+        controls = padControls;
     }
     // type: s2 Vehicle 0x584
     if (wide(recentlyHit) != 0)
@@ -1811,11 +1837,11 @@ side:
 findClosest:
     if (call.callGuest(8, kGetClosestCarInPath, kClosest, {argIn(a1, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, closestDist))})) return;
 closest:
-    call.move(s0, v0);
+    closestCar.setFull(call.reg64(v0));
     // type: s0 Vehicle
     closestDist2 = as<FodderDriverUpdateSteeringFrame>(call.sp())->closestDist;
     f[1] = closestDist2;
-    if (call.reg64(s0) != 0)
+    if (closestCar.full() != 0)
     {
         vehicle4 = as<FodderDriver>(fodderDriverSaved)->vehicle;
         call.leave(a0, vehicle4);
@@ -1839,7 +1865,7 @@ closest:
         }
         {
             const uint32_t cs4 = as<FodderDriver>(fodderDriverSaved)->cs;
-            const uint32_t cs5 = as<Vehicle>(call.reg(s0))->cs;
+            const uint32_t cs5 = as<Vehicle>(closestCar)->cs;
             const uint32_t cs4Plus48 = cs4 + 0x30;
             const uint32_t cs5Plus48 = cs5 + 0x30;
             if (call.callGuest(8, kMathfDotProduct, kFacing, {argIn(a0, cs4Plus48), argIn(a1, cs5Plus48)})) return;
@@ -1858,7 +1884,7 @@ closest:
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto setBrake;
-        speed5 = as<Vehicle>(call.reg(s0))->speed;
+        speed5 = as<Vehicle>(closestCar)->speed;
         f[0] = speed5;
         bozo::fcompare(ctx, bozo::ps2f::le(speed5, f[1]));
         if (!bozo::fcond(ctx))
@@ -1901,14 +1927,14 @@ segmentEnd:
             call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
             goto gasSide;
         }
-        call.leave(s0, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, sideVector));
-        if (call.callGuest(8, kVectorCrossUp, kCrossed, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, fodderDriverSaved + 0x60)})) return;
+        sideVectorAt = call.sp() + offsetof(FodderDriverUpdateSteeringFrame, sideVector);
+        if (call.callGuest(8, kVectorCrossUp, kCrossed, {argIn64(a0, thisDriver.full()), argIn64(a1, sideVectorAt.full()), argIn(a2, fodderDriverSaved + 0x60)})) return;
     crossed:
-        if (call.callGuest(8, kMathfDotProduct, kTurn, {argIn64(a0, call.reg64(s0)), argIn(a1, fodderDriverSaved + 0x50)})) return;
+        if (call.callGuest(8, kMathfDotProduct, kTurn, {argIn64(a0, sideVectorAt.full()), argIn(a1, fodderDriverSaved + 0x50)})) return;
     turn:
         call.leave(a1, as<FodderDriver>(fodderDriverSaved)->nextPoint);
         turnDot = f[0];
-        if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane, {argIn64(a0, thisDriver.full())})) return;
     halfLane:
         {
             const uint32_t vehicle3 = as<FodderDriver>(fodderDriverSaved)->vehicle;
@@ -1975,7 +2001,7 @@ segmentEnd:
             {
                 call.leave(a1, 0);
             }
-            if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay, {argIn64(a0, call.reg64(s1))})) return;
+            if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay, {argIn64(a0, thisDriver.full())})) return;
         threeWay:
             call.move(a0, s1);
             if (call.reg64(v0) == 0)
@@ -2015,7 +2041,7 @@ segmentEnd:
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto setBrake;
-        if (call.callGuest(8, kIsFourWayIntersectionClear, kFourWay, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kIsFourWayIntersectionClear, kFourWay, {argIn64(a0, thisDriver.full())})) return;
     fourWay:
         call.move(a0, s1);
         if (call.reg64(v0) == 0)
@@ -2102,6 +2128,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     {
         kIsIntersectionClear = 0x12cb70, kGetHalfLaneWidth = 0x12cd30, kMathfDotProduct = 0x1da710, kMathfSubVector = 0x1daf28, kHalfLane1 = 0x12c998, kHalfLane2 = 0x12c9a8, kOffset = 0x12ca54, kAcross = 0x12ca68, kFacing = 0x12caa0, kChecked = 0x12cb1c, kCar = 0x12ca18, kLink = 0x12c9d0
     };
+    const RegVar thisDriver{call, s1}; // s1, role 1
     const RegVar occupantCar{call, s0}; // s0
     const RegVar linkIndex{call, s2}; // s2
     uint32_t carAtPoint = occupantCar; // what s0 holds (a resume re-enters here)
@@ -2145,8 +2172,8 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
         as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF21 = f[21];
         const uint32_t nextPoint = as<FodderDriver>(static_cast<uint32_t>(fodderDriver2))->nextPoint;
         call.leave(a1, nextPoint);
-        call.leave64(s1, fodderDriver2);
-        fodderDriver2Saved = call.reg(s1);
+        thisDriver.setFull(fodderDriver2);
+        fodderDriver2Saved = thisDriver;
         linkIndex = 0;
         index = linkIndex;
         call.leave64(s3, right);
@@ -2155,7 +2182,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
 halfLane1:
     call.leave(a1, as<FodderDriver>(fodderDriver2Saved)->nextPoint);
     blockLimit = f[0];
-    if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane2, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane2, {argIn64(a0, thisDriver.full())})) return;
 halfLane2:
     {
         f[1] = 0x40a00000u;
@@ -2353,7 +2380,7 @@ linkCounted:
     }
 intersection:
     {
-        const uint64_t fodderDriver3 = call.reg64(s1);
+        const uint64_t fodderDriver3 = thisDriver.full();
         const uint32_t nextPoint3 = as<FodderDriver>(static_cast<uint32_t>(fodderDriver3))->nextPoint;
         if (call.callGuest(8, kIsIntersectionClear, kChecked, {argIn64(a0, fodderDriver3), argIn(a1, nextPoint3)})) return;
     }

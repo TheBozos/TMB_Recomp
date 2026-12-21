@@ -86,6 +86,7 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     {
         kIsInteractiveAVehicle = 0x133e00, kParticleCreateFxMatrix = 0x1e67d0, kAfterIsInteractiveAVehicle = 0x10ed60, kAfterFlame1 = 0x10edd0, kAfterFlame2 = 0x10edf8
     };
+    const RegVar thisBlimp{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -105,8 +106,8 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     call.open64(0x40, {{s0, 0x10}, {ra, 0x20}});
     call.move(a1, a3);
     call.move(a2, sp);
-    call.move(s0, a0);
-    self = call.reg(s0);
+    thisBlimp.setFull(call.reg64(a0));
+    self = thisBlimp;
     call.leave(a0, sdata->game);
     as<BlimpTakeHitFrame>(call.sp())->savedF21 = f[21];
     as<BlimpTakeHitFrame>(call.sp())->savedF20 = f[20];
@@ -191,6 +192,7 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     {
         kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitBlimpSound = 0x178f30, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x10e93c, kAfterMathfSetFVector2 = 0x10e958, kAfterMathfSetFVector3 = 0x10e970, kAfterMathfSetFVector4 = 0x10e98c, kAfterMathfSetFVector5 = 0x10e9a0, kAfterMathfSetFVector6 = 0x10e9b4, kAfterMathfSetFVector7 = 0x10e9c8, kAfterCsCreate = 0x10e9dc, kAfterHierCsAddToCsList = 0x10e9ec, kAfterMathfSetFVector8 = 0x10ea04, kAfterMathfSetFVector9 = 0x10ea1c, kAfterMathfRotMatrixRPH = 0x10ea2c, kAfterAdd = 0x10ea5c, kAfterRegisterFodderLock = 0x10ea94
     };
+    const RegVar thisBlimp{call, s0}; // s0, role 1
     uint32_t blimpSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -254,8 +256,8 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
         as<Blimp>(static_cast<uint32_t>(blimp))->pathPoint = 1u;
         call.leave(at, 0x43af0000);
         call.leave(a0, blimpPlus16);
-        call.leave64(s0, blimp);
-        blimpSaved = call.reg(s0);
+        thisBlimp.setFull(blimp);
+        blimpSaved = thisBlimp;
         call.leave(s1, 1);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -342,7 +344,7 @@ afterMathfSetFVector9:
 afterMathfRotMatrixRPH:
     {
         const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t interactive = call.reg64(s0);
+        const uint64_t interactive = thisBlimp.full();
         const uint32_t hier = as<Blimp>(blimpSaved)->hier;
         // type: cs3 HierCsPool
         as<HierCsPool>(cs3)->drawMe = call.reg(s1);
@@ -430,6 +432,7 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     {
         kUpdateDeath = 0x10ee18, kUpdateBlimpSound = 0x178f40, kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kDpsub = 0x217fb0, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterUpdateDeath = 0x10eb2c, kAfterAtan2f = 0x10eb70, kAfterBoundFAngle1 = 0x10eb7c, kAfterBoundFAngle2 = 0x10eb98, kAfterSmoothEasyIn1 = 0x10ebc4, kAfterSmoothEasyInAngle = 0x10ebf4, kAfterBoundFAngle3 = 0x10ec04, kAfterMathfRotMatrixRPH = 0x10ec14, kAfterSmoothEasyIn2 = 0x10ec44, kAfterFptodp = 0x10ec54, kAfterDpsub = 0x10ec64, kAfterDptofp = 0x10ec6c, kAfterTransform = 0x10eca0, kAfterMathfAddVector = 0x10ecb4, kAfterMathfManhatDist = 0x10ecd0, kAfterHdReparentCsGrid = 0x10ed10, kAfterUpdateBlimpSound = 0x10ed24
     };
+    const RegVar thisBlimp{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -486,8 +489,8 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
         const uint64_t savedRa = as<BlimpUpdateBlimpFrame>(call.sp())->savedRa;
         call.leave(v0, epNode);
         call.leave(v1, hierCsPool);
-        call.leave64(s0, blimp2);
-        self = call.reg(s0);
+        thisBlimp.setFull(blimp2);
+        self = thisBlimp;
         call.leave64(ra, savedRa);
     }
     if (wide(epNode) == 0)
@@ -731,6 +734,13 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     {
         kPlayBlimpExplosion = 0x1859c8, kSetCarOnFire = 0x1b0560, kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kRand21d228 = 0x21d228, kAfterHdHatTest = 0x10ee5c, kAfterSmoothEasyIn = 0x10ee8c, kAfterMathfRotMatrixRPH = 0x10eecc, kAfterTransform1 = 0x10eee0, kAfterMathfAddVector1 = 0x10eef4, kAfterMathfRand = 0x10ef18, kAfterRand = 0x10ef28, kAfterMathfRandf1 = 0x10ef70, kAfterMathfRandf2 = 0x10ef88, kAfterTransform2 = 0x10efa0, kAfterMathfAddVector2 = 0x10efb4, kAfterMathfRandf3 = 0x10efcc, kAfterParticleCreateFx1 = 0x10efe4, kAfterPlayBlimpExplosion = 0x10effc, kAfterMathfManhatDist2D1 = 0x10f040, kAfterSetCarOnFire1 = 0x10f058, kAfterMathfManhatDist2D2 = 0x10f0a8, kAfterSetCarOnFire2 = 0x10f0c0, kAfterParticleCreateFx2 = 0x10f0fc, kAfterParticleKillFx = 0x10f104, kAfterMathfSetFVector1 = 0x10f12c, kAfterMathfSetFVector2 = 0x10f144, kAfterMathfSetFVector3 = 0x10f15c, kAfterMathfCopyVector = 0x10f16c, kNextCar = 0x10f020, kNextCar2 = 0x10f088
     };
+    const RegVar scratchVector{call, s0}; // s0, role 1,2
+    const RegVar aiCar{call, s0}; // s0, role 3
+    const RegVar playerCar{call, s0}; // s0, role 4
+    const RegVar basePage{call, s1}; // s1, role 1
+    const RegVar carIndex{call, s1}; // s1, role 2,3,4,5,6,7
+    const RegVar thisBlimp{call, s2}; // s2, role 1
+    const RegVar carCount{call, s3}; // s3, role 1,2
     const RegVar gameHighOffset{call, s4}; // s4
     uint32_t gameHighPart = gameHighOffset; // what s4 holds (a resume re-enters here)
     uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -810,8 +820,8 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
         call.leave(a0, point);
         call.leave(a1, 0);
         call.leave(a2, 0);
-        call.leave64(s2, blimp);
-        blimpSaved = call.reg(s2);
+        thisBlimp.setFull(blimp);
+        blimpSaved = thisBlimp;
     }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
@@ -851,24 +861,24 @@ afterHdHatTest:
             const uint32_t matrixRow0At = cs12 + offsetof(HierCsPool, matrixRow0);
             call.leave(a0, matrixRow0At);
             call.leave(a1, rotationAt);
-            call.leave(s0, sym::tmpVec_801.address);
-            fVector = call.reg(s0);
-            call.leave(s1, 0x500000);
-            index = call.reg(s1);
+            scratchVector = sym::tmpVec_801.address;
+            fVector = scratchVector;
+            basePage = 0x500000;
+            index = basePage;
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:
         {
             const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
             const uint32_t blimpSavedPlus322 = blimpSaved + 0x20;
-            const uint64_t out = call.reg64(s0);
+            const uint64_t out = scratchVector.full();
             const uint32_t cs2Plus32 = cs2 + 0x20;
             if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn(a0, cs2Plus32), argIn(a1, blimpSavedPlus322), argIn64(a2, out)})) return;
         }
     afterTransform1:
         {
             const uint32_t cs3 = as<Blimp>(blimpSaved)->cs;
-            const uint64_t rhs = call.reg64(s0);
+            const uint64_t rhs = scratchVector.full();
             const uint32_t cs3Plus16 = cs3 + 0x10;
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus16), argIn64(a2, rhs)})) return;
         }
@@ -914,8 +924,8 @@ afterHdHatTest:
                 f[13] = 0x43480000u;
                 const uint32_t s0Value3 = index - 0x3e00;
                 call.leave(at, 0x43480000);
-                call.leave(s0, s0Value3);
-                fVector = call.reg(s0);
+                scratchVector = s0Value3;
+                fVector = scratchVector;
             }
             if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
         afterMathfRandf1:
@@ -929,17 +939,17 @@ afterHdHatTest:
         afterMathfRandf2:
             {
                 const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
-                const uint64_t vector2 = call.reg64(s0);
+                const uint64_t vector2 = scratchVector.full();
                 as<FVector>(fVector)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-                const uint64_t out2 = call.reg64(s0);
+                const uint64_t out2 = scratchVector.full();
                 const uint32_t cs5Plus32 = cs5 + 0x20;
                 if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn(a0, cs5Plus32), argIn64(a1, vector2), argIn64(a2, out2)})) return;
             }
         afterTransform2:
             {
                 const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
-                const uint64_t sum2 = call.reg64(s0);
-                const uint64_t rhs2 = call.reg64(s0);
+                const uint64_t sum2 = scratchVector.full();
+                const uint64_t rhs2 = scratchVector.full();
                 const uint32_t cs6Plus16 = cs6 + 0x10;
                 if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum2), argIn(a1, cs6Plus16), argIn64(a2, rhs2)})) return;
             }
@@ -953,11 +963,11 @@ afterHdHatTest:
         afterMathfRandf3:
             f[13] = 0;
             f[12] = f[0];
-            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x17), argIn(a2, 0)})) return;
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1, {argIn64(a0, scratchVector.full()), argIn(a1, 0x17), argIn(a2, 0)})) return;
         afterParticleCreateFx1:
             {
                 const uint32_t game = sdata->game;
-                const uint64_t where = call.reg64(s0);
+                const uint64_t where = scratchVector.full();
                 const uint32_t explosionSound = game + 0x1b37b0u;
                 call.leave(v1, game);
                 if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion, {argIn(a0, explosionSound), argIn64(a1, where)})) return;
@@ -969,9 +979,9 @@ afterHdHatTest:
             const uint32_t gameHi = call.reg(v1) + 0x1b0000u;
             aiCarCount = fieldAt<&TheGame::aiCarCount>(gameHi + 0x3dc0);
             call.leave(v0, gameHi);
-            call.leave(s1, 0);
-            index = call.reg(s1);
-            call.leave(s3, aiCarCount);
+            carIndex = 0;
+            index = carIndex;
+            carCount = aiCarCount;
         }
         if (static_cast<int64_t>(wide(aiCarCount)) > 0)
         {
@@ -997,25 +1007,25 @@ afterHdHatTest:
                     call.leave(v1, carOffset);
                     call.leave(a0, cs7Plus16);
                     call.leave(a1, carPosition);
-                    call.leave(s0, aiVehicles);
-                    fVector = call.reg(s0);
+                    aiCar = aiVehicles;
+                    fVector = aiCar;
                 }
                 if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1)) return;
             afterMathfManhatDist2D1:
                 bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
                 if (!bozo::fcond(ctx))
                 {
-                    call.leave(s1, index + 1);
-                    index = call.reg(s1);
+                    carIndex = index + 1;
+                    index = carIndex;
                 }
                 else
                 {
-                    if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire1, {argIn64(a0, call.reg64(s0))})) return;
+                    if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire1, {argIn64(a0, aiCar.full())})) return;
                 afterSetCarOnFire1:
-                    call.leave(s1, index + 1);
-                    index = call.reg(s1);
+                    carIndex = index + 1;
+                    index = carIndex;
                 }
-                call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
+                call.leave(v0, static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(carCount.full()));
                 call.leave(v1, sdata->game);
                 if (call.reg64(v0) == 0)
                     break;
@@ -1026,9 +1036,9 @@ afterHdHatTest:
             const uint32_t gameHi2 = call.reg(v1) + 0x1b0000u;
             playerCount = fieldAt<&TheGame::playerCount>(gameHi2 + 0x3db8);
             call.leave(v0, gameHi2);
-            call.leave(s1, 0);
-            index = call.reg(s1);
-            call.leave(s3, playerCount);
+            carIndex = 0;
+            index = carIndex;
+            carCount = playerCount;
         }
         if (static_cast<int64_t>(wide(playerCount)) <= 0)
             goto done;
@@ -1054,25 +1064,25 @@ afterHdHatTest:
                 call.leave(v1, carOffset2);
                 call.leave(a0, cs8Plus16);
                 call.leave(a1, carPosition2);
-                call.leave(s0, playerVehicles);
-                fVector = call.reg(s0);
+                playerCar = playerVehicles;
+                fVector = playerCar;
             }
             if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2)) return;
         afterMathfManhatDist2D2:
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
             if (!bozo::fcond(ctx))
             {
-                call.leave(s1, index + 1);
-                index = call.reg(s1);
+                carIndex = index + 1;
+                index = carIndex;
             }
             else
             {
-                if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire2, {argIn64(a0, call.reg64(s0))})) return;
+                if (call.callGuest(8, kSetCarOnFire, kAfterSetCarOnFire2, {argIn64(a0, playerCar.full())})) return;
             afterSetCarOnFire2:
-                call.leave(s1, index + 1);
-                index = call.reg(s1);
+                carIndex = index + 1;
+                index = carIndex;
             }
-            call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
+            call.leave(v0, static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(carCount.full()));
             call.leave(v1, sdata->game);
             if (call.reg64(v0) == 0)
                 break;

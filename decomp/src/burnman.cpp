@@ -5,6 +5,7 @@
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::PedPimp_s_ped;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
@@ -60,13 +61,14 @@ TMB_ROUTINE(0x112dd8, "Terminate__7BurnMan", calls, none)
         kHidden = 0x112e08, kFxRead = 0x112e0c, kKilled = 0x112e1c, kFxDone = 0x112e24, kDeactivated = 0x112e2c,
         kFreed = 0x112e34, kDone = 0x112e3c
     };
+    const RegVar man{call, s0}; // s0, role 1
     uint32_t burnMan = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t from = call.from;
     if (from == 0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        burnMan = call.reg(s0);
+        man.setFull(call.reg64(a0));
+        burnMan = man;
         const uint32_t self = burnMan;
         ped = as<BurnMan>(self)->ped;
         call.leave(a0, ped);
@@ -165,6 +167,14 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kCorpseStrategyInit = 0x152ec8, kAllocPedDbId = 0x153548, kRequestScream = 0x184318, kAnimationStart = 0x1bde30, kAnimationSetSpeed = 0x1be2e0, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kHierSetCsDrawMe = 0x1d4f28, kMathfMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kAfterHdHatTest = 0x1123d4, kAfterAllocPedDbId = 0x1123fc, kCorpseReady = 0x112414, kAfterHierSetCsDrawMe = 0x112430, kAfterParticleCreateFx = 0x11245c, kAfterMathfRotMatrixRPH = 0x11248c, kAfterAttractGetClosestPoint = 0x1124ac, kAfterMathfCopyVector = 0x1124c4, kAfterMathfRotationFromPointToPoint = 0x1124d8, kAfterMathfRandf = 0x1124ec, kOffsetRotated = 0x112524, kAfterMathfAddVector = 0x11253c, kAfterHdReparentCsGrid = 0x112544, kAfterAnimationSetSpeed = 0x112570, kAfterAnimationStart = 0x112580, kAfterRequestScream = 0x1125a0
     };
+    const RegVar strategy{call, s0}; // s0, role 1
+    const RegVar attractors{call, s0}; // s0, role 2
+    const RegVar scratchVector{call, s1}; // s1, role 2
+    const RegVar pedPosition{call, s2}; // s2, role 1
+    const RegVar targetSlot{call, s3}; // s3, role 1
+    const RegVar pedMatrix{call, s4}; // s4, role 1
+    const RegVar man{call, s5}; // s5, role 1
+    const RegVar pedCs{call, s6}; // s6, role 1
     uint32_t self = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t wordSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -228,8 +238,8 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
         call.leave64(a1, normal);
         call.leave(a2, 0);
         call.leave(s1, 1);
-        call.leave64(s5, burnManArg);
-        self = call.reg(s5);
+        man.setFull(burnManArg);
+        self = man;
     }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
@@ -245,20 +255,20 @@ afterAllocPedDbId:
     fieldAt<&BurnMan::ped>(self + 0x30) = call.reg(v0);
     if (call.reg64(v0) != 0)
     {
-        call.leave(s0, self + 4);
-        if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(s0))})) return;
+        strategy = self + 4;
+        if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady, {argIn64(a1, call.reg64(v0)), argIn64(a0, strategy.full())})) return;
     corpseReady:
         {
             const uint32_t ped = fieldAt<&BurnMan::ped>(self + 0x30);
             word = as<PedPimp_s_ped>(ped + 0x4)->word;
-            as<PedPimp_s_ped>(ped + 0x88)->word = call.reg(s0);
+            as<PedPimp_s_ped>(ped + 0x88)->word = strategy;
             call.leave(v0, ped);
-            call.leave(s6, word);
-            wordSaved = call.reg(s6);
+            pedCs = word;
+            wordSaved = pedCs;
         }
         if (wide(word) == 0)
             goto afterRequestScream;
-        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn64(a0, call.reg64(s6)), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn64(a0, pedCs.full()), argIn(a1, 1)})) return;
     afterHierSetCsDrawMe:
         {
             zero = 0;
@@ -271,15 +281,15 @@ afterAllocPedDbId:
             call.leave(a0, offsetAt);
             call.leave(a1, 0x46);
             call.leave(a2, 0);
-            call.leave(s1, offsetAt);
-            call.leave(s4, wordSavedPlus32);
+            scratchVector = offsetAt;
+            pedMatrix = wordSavedPlus32;
         }
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
     afterParticleCreateFx:
         {
             const uint32_t targetAt = self + 0x20;
             const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t angles2 = call.reg64(s4);
+            const uint64_t angles2 = pedMatrix.full();
             as<HierCsPool>(wordSaved)->pitch = zero;
             const uint32_t angles3 = wordSaved + 0x60;
             const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
@@ -293,8 +303,8 @@ afterAllocPedDbId:
             call.leave64(a0, angles2);
             call.leave(a1, angles3);
             call.leave(a2, cs2);
-            call.leave(s2, wordSavedPlus16);
-            call.leave(s3, targetAt);
+            pedPosition = wordSavedPlus16;
+            targetSlot = targetAt;
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:
@@ -306,15 +316,15 @@ afterAllocPedDbId:
             call.leave64(v0, 0x155290ull);
             call.leave(a0, attractPointsAt);
             call.leave(a1, point2);
-            call.leave(s0, attractPointsAt);
+            attractors = attractPointsAt;
         }
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
     afterAttractGetClosestPoint:
         {
-            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s0));
+            const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractors);
             const uint32_t pointOffset = call.reg(v0) << 5;
             fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
-            const uint64_t destination = call.reg64(s3);
+            const uint64_t destination = targetSlot.full();
             const uint32_t source = attractPoints + pointOffset;
             call.leave(v1, attractPoints);
             if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn(a1, source)})) return;
@@ -322,8 +332,8 @@ afterAllocPedDbId:
     afterMathfCopyVector:
         {
             const uint32_t vehicle3 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t targetArg = call.reg64(s3);
-            const uint64_t angles = call.reg64(s1);
+            const uint64_t targetArg = targetSlot.full();
+            const uint64_t angles = scratchVector.full();
             const uint32_t from = vehicle3 + 0x1d0;
             if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint, {argIn64(a0, angles), argIn(a1, from), argIn64(a2, targetArg)})) return;
         }
@@ -337,11 +347,11 @@ afterAllocPedDbId:
     afterMathfRandf:
         {
             fieldAt<&BurnMan::turnRate>(self + 0x3c) = f[0];
-            const uint64_t matrix = call.reg64(s4);
+            const uint64_t matrix = pedMatrix.full();
             const uint32_t vehicle4 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t vector = call.reg64(s1);
+            const uint64_t vector = scratchVector.full();
             f[1] = 0x3f000000u;
-            const uint64_t out = call.reg64(s2);
+            const uint64_t out = pedPosition.full();
             {
                 const uint32_t bodyWidth = as<Vehicle>(vehicle4)->bodyWidth;
                 as<BurnManSpawnFrame>(call.sp())->offsetY = zero;
@@ -358,15 +368,15 @@ afterAllocPedDbId:
     offsetRotated:
         {
             const uint32_t vehicle5 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t sum = call.reg64(s2);
-            const uint64_t lhs = call.reg64(s2);
+            const uint64_t sum = pedPosition.full();
+            const uint64_t lhs = pedPosition.full();
             const uint32_t cs3 = as<Vehicle>(vehicle5)->cs;
             const uint32_t cs3Plus16 = cs3 + 0x10;
             call.leave(v0, vehicle5);
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum), argIn64(a1, lhs), argIn(a2, cs3Plus16)})) return;
         }
     afterMathfAddVector:
-        if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn64(a0, call.reg64(s6))})) return;
+        if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn64(a0, pedCs.full())})) return;
     afterHdReparentCsGrid:
         {
             positionZ = as<HierCsPool>(wordSaved)->positionZ;
@@ -394,7 +404,7 @@ afterAllocPedDbId:
             const uint32_t vehicle6 = fieldAt<&BurnMan::vehicle>(self + 0x34);
             const uint32_t game2 = sdata->game;
             const uint32_t vehicleKind = as<Vehicle>(vehicle6)->vehicleKind;
-            const uint64_t where = call.reg64(s2);
+            const uint64_t where = pedPosition.full();
             const uint32_t soundManager = game2 + 0x1b2a50u;
             call.leave(v0, vehicle6);
             call.leave(v1, game2);
@@ -440,6 +450,12 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kCorpseStrategyInit = 0x152ec8, kAllocPedDbId = 0x153548, kAnimationStart = 0x1bde30, kAnimationSetSpeed = 0x1be2e0, kHdReparentCsGrid = 0x1c89e8, kHierSetCsDrawMe = 0x1d4f28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRandf = 0x1dc1d0, kParticleCreateFx = 0x1e6610, kAfterAllocPedDbId = 0x112614, kCorpseReady = 0x11262c, kAfterHierSetCsDrawMe = 0x112648, kAfterParticleCreateFx = 0x11266c, kAfterMathfRotMatrixRPH = 0x11268c, kAfterAttractGetClosestPoint = 0x1126a8, kTargetCopied = 0x1126c0, kAfterMathfRotationFromPointToPoint = 0x1126d0, kAfterMathfRandf = 0x1126e4, kPositionCopied = 0x1126f4, kAfterHdReparentCsGrid = 0x1126fc, kAfterAnimationSetSpeed = 0x11271c, kAfterAnimationStart = 0x11272c
     };
+    const RegVar pedStrategy{call, s0}; // s0, role 1
+    const RegVar attractors{call, s0}; // s0, role 2
+    const RegVar target{call, s1}; // s1, role 2
+    const RegVar thisMan{call, s2}; // s2, role 1
+    const RegVar pedCs{call, s3}; // s3, role 1
+    const RegVar spawnPosition{call, s4}; // s4, role 1
     uint32_t attractorPoints = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t burnManSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t csSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -490,18 +506,18 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
         as<BurnMan>(static_cast<uint32_t>(burnMan))->vehicle = call.reg(a1);
         call.leave(a0, 0xbc8);
         call.leave(s1, 1);
-        call.leave64(s2, burnMan);
-        burnManSaved = call.reg(s2);
-        call.leave64(s4, position);
+        thisMan.setFull(burnMan);
+        burnManSaved = thisMan;
+        spawnPosition.setFull(position);
     }
     if (call.callGuest(8, kAllocPedDbId, kAfterAllocPedDbId)) return;
 afterAllocPedDbId:
     as<BurnMan>(burnManSaved)->ped = call.reg(v0);
     if (call.reg64(v0) != 0)
     {
-        call.leave(s0, burnManSaved + 4);
-        attractorPoints = call.reg(s0);
-        if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(s0))})) return;
+        pedStrategy = burnManSaved + 4;
+        attractorPoints = pedStrategy;
+        if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady, {argIn64(a1, call.reg64(v0)), argIn64(a0, pedStrategy.full())})) return;
     corpseReady:
         {
             const uint32_t pedestrian = as<BurnMan>(burnManSaved)->ped;
@@ -509,12 +525,12 @@ afterAllocPedDbId:
             cs = as<Pedestrian>(pedestrian)->cs;
             as<Pedestrian>(pedestrian)->strategy = attractorPoints;
             call.leave(v0, pedestrian);
-            call.leave(s3, cs);
-            csSaved = call.reg(s3);
+            pedCs = cs;
+            csSaved = pedCs;
         }
         if (wide(cs) == 0)
             goto afterAnimationStart;
-        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn64(a0, pedCs.full()), argIn(a1, 1)})) return;
     afterHierSetCsDrawMe:
         {
             zero = 0;
@@ -526,7 +542,7 @@ afterAllocPedDbId:
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn64(a0, fxPosition), argIn(a1, 0x46), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx:
-        call.leave(s1, burnManSaved + 0x20);
+        target = burnManSaved + 0x20;
         as<HierCsPool>(csSaved)->pitch = zero;
         call.leave(a0, csSaved + 0x20);
         as<HierCsPool>(csSaved)->roll = zero;
@@ -537,13 +553,13 @@ afterAllocPedDbId:
     afterMathfRotMatrixRPH:
         {
             const uint32_t game = sdata->game;
-            const uint64_t point = call.reg64(s4);
+            const uint64_t point = spawnPosition.full();
             const uint32_t attractPoints = game + 0x155290u;
             call.leave64(v0, 0x155290ull);
             call.leave(a0, attractPoints);
             call.leave64(a1, point);
-            call.leave(s0, attractPoints);
-            attractorPoints = call.reg(s0);
+            attractors = attractPoints;
+            attractorPoints = attractors;
         }
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
     afterAttractGetClosestPoint:
@@ -551,13 +567,13 @@ afterAllocPedDbId:
             const uint32_t points = as<AttractorPoints>(attractorPoints)->points;
             const uint32_t pointOffset = call.reg(v0) << 5;
             as<BurnMan>(burnManSaved)->attractPoint = call.reg(v0);
-            const uint64_t destination = call.reg64(s1);
+            const uint64_t destination = target.full();
             const uint32_t source = points + pointOffset;
             call.leave(v1, points);
             if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, destination), argIn(a1, source)})) return;
         }
     targetCopied:
-        if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint, {argIn64(a2, target.full()), argIn64(a0, call.reg64(sp)), argIn64(a1, spawnPosition.full())})) return;
     afterMathfRotationFromPointToPoint:
         directionHeading = as<BurnManSpawnLocFrame>(call.sp())->directionHeading;
         f[0] = directionHeading;
@@ -567,9 +583,9 @@ afterAllocPedDbId:
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
     afterMathfRandf:
         as<BurnMan>(burnManSaved)->turnRate = f[0];
-        if (call.callGuest(8, kMathfCopyVector, kPositionCopied, {argIn64(a1, call.reg64(s4)), argIn(a0, csSaved + 0x10)})) return;
+        if (call.callGuest(8, kMathfCopyVector, kPositionCopied, {argIn64(a1, spawnPosition.full()), argIn(a0, csSaved + 0x10)})) return;
     positionCopied:
-        if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn64(a0, call.reg64(s3))})) return;
+        if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn64(a0, pedCs.full())})) return;
     afterHdReparentCsGrid:
         {
             const uint32_t ped = as<BurnMan>(burnManSaved)->ped;
@@ -622,6 +638,8 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
     {
         kSpawn = 0x112378, kMove = 0x112870, kTerminate = 0x112dd8, kCorpseIsResting = 0x152c28, kCorpseUpdate = 0x1532b8, kUpdateScream = 0x1840f8, kTimerGetFieldsLastFrame = 0x1f6a50, kCounted = 0x112768, kRestChecked = 0x11279c, kCorpseUpdated = 0x1127b4, kMoved = 0x1127c4, kScreamUpdated = 0x1127ec, kSpawned = 0x112830
     };
+    const RegVar burnMan{call, s0}; // s0, role 1
+    const RegVar strategy{call, s1}; // s1, role 1
     uint32_t corpseStrategy = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -647,8 +665,8 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
         return;
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x20}});
-    call.move(s0, a0);
-    self = call.reg(s0);
+    burnMan.setFull(call.reg64(a0));
+    self = burnMan;
     as<BurnManUpdateFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kCounted)) return;
 counted:
@@ -664,8 +682,8 @@ counted:
         goto expired;
     ped = fieldAt<&BurnMan::ped>(self + 0x30);
     call.leave(v0, ped);
-    call.leave(s1, self + 4);
-    corpseStrategy = call.reg(s1);
+    strategy = self + 4;
+    corpseStrategy = strategy;
     if (wide(ped) == 0)
         goto noPed;
     call.leave(a0, fieldAt<&CorpseStrategy::corpse>(corpseStrategy + 0x8));
@@ -678,12 +696,12 @@ counted:
             fieldAt<&BurnMan::active>(self) = 0;
             goto moved;
         }
-        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated, {argIn64(a0, strategy.full())})) return;
     corpseUpdated:
         call.leave(v1, fieldAt<&BurnMan::ped>(self + 0x30));
         goto scream;
     }
-    if (call.callGuest(8, kMove, kMoved, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMove, kMoved, {argIn64(a0, burnMan.full())})) return;
 moved:
     call.leave(v1, fieldAt<&BurnMan::ped>(self + 0x30));
 scream:
@@ -719,7 +737,7 @@ noPed:
         call.leave(v0, as<BurnMan>(self)->active);
         goto checkDone;
     }
-    if (call.callGuest(8, kSpawn, kSpawned, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kSpawn, kSpawned, {argIn64(a0, burnMan.full())})) return;
 spawned:
     call.leave(v0, as<BurnMan>(self)->active);
     goto checkDone;
@@ -779,6 +797,10 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     {
         kUpdateHeading = 0x112ad8, kCheckCollisions = 0x112cb0, kUpdateTippingOver = 0x112cb8, kAnimationStart = 0x1bde30, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kAnimationIsRunning = 0x1be660, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kSmoothEasyIn = 0x1ee1c8, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterMathfCopyVector = 0x1128bc, kAfterHdHatTest = 0x1128dc, kFallCounted = 0x112914, kFrames1 = 0x112930, kFrames2 = 0x112938, kFrames3 = 0x112940, kSlowed = 0x1129ec, kTipped = 0x112a14, kTipChecked = 0x112a20, kRunPaused = 0x112a34, kTipStarted = 0x112a44, kTipSpeedSet = 0x112a58, kRunSpeedSet = 0x112a78, kStepScaled = 0x112a88, kStepped = 0x112a98, kReparented = 0x112aa0, kHeadingUpdated = 0x112aa8, kDone = 0x112ab0
     };
+    const RegVar thirdFields{call, s0}; // s0, role 1
+    const RegVar secondFields{call, s1}; // s1, role 1
+    const RegVar burnMan{call, s2}; // s2, role 1
+    const RegVar manCs{call, s3}; // s3, role 1
     uint32_t thirdFieldCount = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t secondFieldCount = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -836,10 +858,10 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
         word = as<PedPimp_s_ped>(ped + 0x4)->word;
         const uint32_t wordPlus16 = word + 0x10;
         call.leave(v0, ped);
-        call.leave64(s2, burnManArg);
-        self = call.reg(s2);
-        call.leave(s3, word);
-        wordSaved = call.reg(s3);
+        burnMan.setFull(burnManArg);
+        self = burnMan;
+        manCs = word;
+        wordSaved = manCs;
         call.leave(s5, wordPlus16);
     }
     if (wide(word) == 0)
@@ -890,12 +912,12 @@ afterHdHatTest:
         }
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames1)) return;
     frames1:
-        call.move(s1, v0);
-        secondFieldCount = call.reg(s1);
+        secondFields.setFull(call.reg64(v0));
+        secondFieldCount = secondFields;
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames2)) return;
     frames2:
-        call.move(s0, v0);
-        thirdFieldCount = call.reg(s0);
+        thirdFields.setFull(call.reg64(v0));
+        thirdFieldCount = thirdFields;
         if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames3)) return;
     frames3:
         {
@@ -964,7 +986,7 @@ afterHdHatTest:
         if (bozo::fcond(ctx))
         {
             as<BurnMan>(self)->speed = f[20];
-            if (call.callGuest(8, kUpdateTippingOver, kTipped, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s2))})) return;
+            if (call.callGuest(8, kUpdateTippingOver, kTipped, {argIn64(a1, call.reg64(s4)), argIn64(a0, burnMan.full())})) return;
         tipped:
             {
                 const uint32_t ped2 = as<BurnMan>(self)->ped;
@@ -1018,11 +1040,11 @@ stepScaled:
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kStepped)) return;
 stepped:
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn64(a0, manCs.full())})) return;
 reparented:
-    if (call.callGuest(8, kUpdateHeading, kHeadingUpdated, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kUpdateHeading, kHeadingUpdated, {argIn64(a0, burnMan.full())})) return;
 headingUpdated:
-    if (call.callGuest(8, kCheckCollisions, kDone, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kCheckCollisions, kDone, {argIn64(a0, burnMan.full())})) return;
 done:
     call.leave64(ra, as<BurnManMoveFrame>(call.sp())->savedRa);
     call.leave64(s5, as<BurnManMoveFrame>(call.sp())->savedS5);
@@ -1068,6 +1090,8 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     {
         kAttractGetRandomTransPoint = 0x109a10, kBoundFAngle = 0x1bffc8, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfDist2 = 0x1db9d8, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRandf = 0x1dc1d0, kDifference = 0x112b2c, kMeasured = 0x112b38, kNewPoint = 0x112b60, kTargetCopied = 0x112b78, kNewDirection = 0x112b8c, kNewAngleBounded = 0x112ba4, kNewRate = 0x112bf8, kDirection = 0x112c20, kAngleBounded = 0x112c38, kDone = 0x112c90
     };
+    const RegVar targetPoint{call, s1}; // s1, role 1
+    const RegVar attractorPoints{call, s4}; // s4, role 1
     uint32_t attractPointsAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t wordSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -1127,10 +1151,10 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
         call.leave64(a0, difference4);
         call.leave(a1, lhs);
         call.leave(a2, wordSavedPlus16);
-        call.leave(s1, lhs);
+        targetPoint = lhs;
         call.leave(s3, wordSavedPlus16);
-        call.leave(s4, attractPointsAt);
-        attractPointsAtSaved = call.reg(s4);
+        attractorPoints = attractPointsAt;
+        attractPointsAtSaved = attractorPoints;
     }
     if (call.callGuest(8, kMathfSubVector, kDifference)) return;
 difference:
@@ -1145,13 +1169,13 @@ measured:
     }
     else
     {
-        if (call.callGuest(8, kAttractGetRandomTransPoint, kNewPoint, {argIn(a1, fieldAt<&BurnMan::attractPoint>(self + 0x4c)), argIn64(a0, call.reg64(s4))})) return;
+        if (call.callGuest(8, kAttractGetRandomTransPoint, kNewPoint, {argIn(a1, fieldAt<&BurnMan::attractPoint>(self + 0x4c)), argIn64(a0, attractorPoints.full())})) return;
     newPoint:
         {
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractPointsAtSaved);
             const uint32_t pointOffset = call.reg(v0) << 5;
             fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
-            const uint64_t destination = call.reg64(s1);
+            const uint64_t destination = targetPoint.full();
             const uint32_t source = attractPoints + pointOffset;
             call.leave(v1, attractPoints);
             if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, destination), argIn(a1, source)})) return;
@@ -1159,7 +1183,7 @@ measured:
     targetCopied:
         {
             const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t targetArg = call.reg64(s1);
+            const uint64_t targetArg = targetPoint.full();
             const uint64_t angles = call.reg64(sp);
             const uint32_t from = vehicle + 0x1d0;
             if (call.callGuest(8, kMathfRotationFromPointToPoint, kNewDirection, {argIn64(a0, angles), argIn(a1, from), argIn64(a2, targetArg)})) return;
@@ -1210,7 +1234,7 @@ measured:
         fieldAt<&BurnMan::turnRate>(self + 0x3c) = turnRate;
         goto checkSign;
     }
-    if (call.callGuest(8, kMathfRotationFromPointToPoint, kDirection, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfRotationFromPointToPoint, kDirection, {argIn64(a2, targetPoint.full()), argIn64(a0, call.reg64(sp))})) return;
 direction:
     yaw3 = as<HierCsPool>(wordSaved)->yaw;
     call.leave(a0, call.sp() + offsetof(BurnManUpdateHeadingFrame, angle));
@@ -1286,6 +1310,10 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfRotationFromVector = 0x1dbd98, kMathfMatrixFromCsAndPlane = 0x1dc488, kSinf = 0x213aa0, kPositionCopied = 0x112cfc, kMatrixCopied = 0x112d08, kGroundMatrix = 0x112d18, kGroundRotation = 0x112d24, kGroundBounded = 0x112d3c, kPitchBounded = 0x112d78, kRotated = 0x112d84, kSine = 0x112da8
     };
+    const RegVar wantedRotation{call, s0}; // s0, role 1
+    const RegVar csAngles{call, s0}; // s0, role 2
+    const RegVar pedCs{call, s1}; // s1, role 1
+    const RegVar csMatrix{call, s4}; // s4, role 1
     uint32_t csSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1327,24 +1355,24 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
             self = static_cast<uint32_t>(burnManSaved);
             const uint64_t normalSaved = normal;
             call.leave(v0, pedestrian);
-            call.leave(s1, cs);
+            pedCs = cs;
             call.leave64(s2, burnManSaved);
             call.leave64(s3, normalSaved);
         }
     }
     if (wide(cs) == 0)
         goto done;
-    call.leave(s0, call.sp() + offsetof(BurnManUpdateTippingOverFrame, savedF0));
+    wantedRotation = call.sp() + offsetof(BurnManUpdateTippingOverFrame, savedF0);
     call.leave(a1, csSaved + 0x10);
     call.move(a0, s0);
-    call.leave(s4, csSaved + 0x20);
+    csMatrix = csSaved + 0x20;
     if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
 positionCopied:
-    if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied, {argIn64(a0, call.reg64(sp)), argIn64(a1, csMatrix.full())})) return;
 matrixCopied:
-    if (call.callGuest(8, kMathfMatrixFromCsAndPlane, kGroundMatrix, {argIn64(a2, call.reg64(s3)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s1))})) return;
+    if (call.callGuest(8, kMathfMatrixFromCsAndPlane, kGroundMatrix, {argIn64(a2, call.reg64(s3)), argIn64(a0, call.reg64(sp)), argIn64(a1, pedCs.full())})) return;
 groundMatrix:
-    if (call.callGuest(8, kMathfRotationFromVector, kGroundRotation, {argIn64(a0, call.reg64(s0)), argIn(a1, call.sp() + offsetof(BurnManUpdateTippingOverFrame, groundMatrixRow1))})) return;
+    if (call.callGuest(8, kMathfRotationFromVector, kGroundRotation, {argIn64(a0, wantedRotation.full()), argIn(a1, call.sp() + offsetof(BurnManUpdateTippingOverFrame, groundMatrixRow1))})) return;
 groundRotation:
     savedF02 = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     call.move(a0, s0);
@@ -1362,7 +1390,7 @@ groundBounded:
     savedF03 = as<BurnManUpdateTippingOverFrame>(call.sp())->savedF0;
     f[0] = savedF03;
     bozo::fcompare(ctx, bozo::ps2f::lt(savedF03, pitch2));
-    call.leave(s0, csSaved + 0x60);
+    csAngles = csSaved + 0x60;
     if (bozo::fcond(ctx))
     {
         tipSpeed = as<BurnMan>(self)->tipSpeed;
@@ -1379,7 +1407,7 @@ groundBounded:
         }
         if (call.callGuest(8, kBoundFAngle, kPitchBounded)) return;
     pitchBounded:
-        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn64(a0, csMatrix.full()), argIn64(a1, csAngles.full())})) return;
     rotated:
          goto lift;
     }

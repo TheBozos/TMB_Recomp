@@ -71,6 +71,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     {
         kMathfMulVec = 0x1da1e8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kSqrtf = 0x2142d0, kAfterMulVec = 0x12d0b0, kAfterMathfNormalize = 0x12d114, kAfterDotHitO = 0x12d120, kAfterDotOO = 0x12d134, kAfterSqrtf = 0x12d164, kScaleDir = 0x12d168, kNoDirection = 0x12d198, kSetAmplitude = 0x12d19c
     };
+    const RegVar gamePage{call, s1}; // s1, role 1
     const RegVar hitDirAt{call, dir}; // dir
     uint32_t dataPage = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -125,8 +126,8 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     }
     if (wide(theBoss) != 0)
     {
-        call.leave(s1, 0x500000);
-        dataPage = call.reg(s1);
+        gamePage = 0x500000;
+        dataPage = gamePage;
         if (call.reg64(a0) == 0)
             goto noDirection;
         call.leave(v0, sdata->pos);
@@ -261,6 +262,8 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     {
         kGetVehicleFromName = 0x130e48, kAfterGetVehicleFromName1 = 0x12cf08, kAfterGetVehicleFromName2 = 0x12cf3c, kResetClut = 0x12cfb8
     };
+    const RegVar fieldMatrix{call, s0}; // s0, role 1
+    const RegVar fieldPos{call, s1}; // s1, role 1
     uint32_t matSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t posSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -298,10 +301,10 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
         call.leave(v0, 0xe);
         call.leave(v1, level);
         call.leave(a3, 0);
-        call.leave64(s0, mat);
-        matSaved = call.reg(s0);
-        call.leave64(s1, pos);
-        posSaved = call.reg(s1);
+        fieldMatrix.setFull(mat);
+        matSaved = fieldMatrix;
+        fieldPos.setFull(pos);
+        posSaved = fieldPos;
     }
     if (wide(level) == 0xeull)
     {
@@ -508,6 +511,10 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     {
         kElectricArcPacketUpdate = 0x1e2670, kParticleElectricArcOnSphere = 0x1e78e8, kSinf = 0x213aa0, kDpadd = 0x217f58, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kRand = 0x21d228, kAfterAmplitudeToDouble = 0x12d2c4, kAfterGapToDouble = 0x12d2d8, kAfterDpmul = 0x12d2e8, kAfterDpadd = 0x12d2f4, kAfterDptofp = 0x12d2fc, kAfterSinX = 0x12d308, kAfterSinY = 0x12d318, kAfterRandState = 0x12d420, kAfterRandHit = 0x12d658, kAfterRandHit7 = 0x12d698, kAfterRandArc = 0x12d6d0, kAfterSpawnArc = 0x12d728, kAfterArcUpdate = 0x12d7d4, kSetClutMod = 0x12d494, kMoveOldArc = 0x12d788, kState2or3 = 0x12d450, kState4 = 0x12d478, kState5 = 0x12d49c, kState6 = 0x12d4e8, kState7 = 0x12d584, kPhaseBoss1Big = 0x12d258, kPhaseBoss1 = 0x12d270, kPhaseOther = 0x12d27c, kPhaseOtherBig = 0x12d298, kPhaseOtherScale = 0x12d2b0, kAmplitude = 0x12d2b8, kXNotUnderY = 0x12d38c, kMaxOfXY = 0x12d3a0, kByBoss = 0x12d3b8, kInterval = 0x12d40c, kClutMod200 = 0x12d504, kState6Low = 0x12d510, kState6Lower = 0x12d540, kFlash = 0x12d568, kClutMod800 = 0x12d574, kState7NoClut = 0x12d5a8, kOtherState = 0x12d5b0, kClearClutMod = 0x12d5bc, kOtherBoss = 0x12d5c4, kOtherBossState = 0x12d5fc, kOtherBossState2 = 0x12d60c, kHitClut = 0x12d63c, kOtherBossState7 = 0x12d670, kClut400 = 0x12d6a8, kClutLowThirds = 0x12d6b4, kClutPick = 0x12d6b8, kArcs = 0x12d6c0, kNoHitDir = 0x12d6f0, kSpawnArc = 0x12d6f4, kNoArc = 0x12d748, kKeepClut = 0x12d768, kHitMemoryDown = 0x12d7f0, kIntervalDown = 0x12d800, kModCountDown = 0x12d810, kModCountOut = 0x12d824, kClearTrueHitDir = 0x12d828, kRestore = 0x12d82c
     };
+    const RegVar arcIndex{call, s0}; // s0, role 3,4
+    const RegVar dataPage{call, s2}; // s2, role 1
+    const RegVar arcScale{call, s2}; // s2, role 2,3
+    const RegVar clutStatesPage{call, s3}; // s3, role 9
     const RegVar pickedClut{call, clut}; // clut
     const RegVar fxPageBase{call, s4}; // s4
     uint32_t fxHandlesPage = fxPageBase; // what s4 holds (a resume re-enters here)
@@ -730,7 +737,7 @@ phaseOtherScale:
     phase = bozo::fmul(ctx, f[12], c0_314);
 amplitude:
     f[12] = sdata->amplitude;
-    call.leave(s2, 0x500000);
+    dataPage = 0x500000;
     if (call.callGuest(8, kFptodp, kAfterAmplitudeToDouble)) return;
 afterAmplitudeToDouble:
     amplitude2 = sdata->amplitude;
@@ -764,12 +771,12 @@ afterSinY:
         sum6 = bozo::fadd(ctx, f[20], f[0]);
         amplitude3 = sdata->amplitude;
         f[3] = 0x3f800000u;
-        const uint32_t scaleAt = call.reg(s2) - 0x3c70; // scale
+        const uint32_t scaleAt = dataPage - 0x3c70; // scale
         {
             const uint32_t product = bozo::fmul(ctx, amplitude3, f[20]);
             const uint32_t scale2 = element<&GameBss::scale>(scaleAt + 0x4);
             const uint32_t f2Value = sum6 ^ 0x80000000;
-            const uint32_t f5Value = call.read<uint32_t>(call.reg(s2) - 0x3c70);
+            const uint32_t f5Value = call.read<uint32_t>(dataPage - 0x3c70);
             const uint32_t product2 = bozo::fmul(ctx, amplitude3, f[0]);
             const uint32_t scale3 = element<&GameBss::scale>(scaleAt + 0x8);
             const uint32_t sum3 = bozo::fadd(ctx, product, 0x3f800000u);
@@ -907,7 +914,7 @@ afterRandState:
         return;
     }
 state2or3:
-    call.leave(v0, call.reg(s2) - 0x3c70);
+    call.leave(v0, dataPage - 0x3c70);
     scaleY3 = as<ForceFieldUpdateFrame>(call.sp())->scaleY;
     f[1] = scaleY3;
     scale = element<&GameBss::scale>(call.reg(v0) + 0x4);
@@ -1205,7 +1212,7 @@ arcs:
     if (call.callGuest(8, kRand, kAfterRandArc)) return;
 afterRandArc:
     call.move(t2, v0);
-    call.leave(s2, call.sp() + offsetof(ForceFieldUpdateFrame, scaleX));
+    arcScale = call.sp() + offsetof(ForceFieldUpdateFrame, scaleX);
     isTrueHitDir = sdata->isTrueHitDir;
     call.leave(v0, isTrueHitDir);
     call.move(a2, s2);
@@ -1257,7 +1264,7 @@ noArc:
         const uint32_t fxHandleAt2 = arcSlotOffset2 + sym::listFxHandles.address;
         element<&GameBss::listFxHandles>(fxHandleAt2) = 0xffffffffu;
         call.leave(a0, 0xffffffffu);
-        call.leave(s2, scaleXAt);
+        arcScale = scaleXAt;
         fxPageBase = 0x500000;
         fxHandlesPage = fxPageBase;
     }
@@ -1268,14 +1275,14 @@ keepClut:
         clutStateAt = clutSlotOffset + sym::listCLUTstates.address;
         call.leave(v0, clutStateAt);
         call.leave(v1, sym::listCLUTstates.address);
-        call.leave(s0, 1);
-        call.leave(s3, 0x500000);
+        arcIndex = 1;
+        clutStatesPage = 0x500000;
     }
     element<&GameBss::listCLUTstates>(clutStateAt) = pickedClut;
 moveOldArc:
     {
-        const uint32_t oldArcIndex = call.reg(a1) - call.reg(s0);
-        const uint32_t clutStatesBase = call.reg(s3) - 0x3c10;
+        const uint32_t oldArcIndex = call.reg(a1) - arcIndex;
+        const uint32_t clutStatesBase = clutStatesPage - 0x3c10;
         const uint64_t oldArcSlot = wide(oldArcIndex) & 0xfull;
         const uint32_t fxHandlesBase = fxHandlesPage - 0x3c50;
         const uint32_t oldArcOffset = static_cast<uint32_t>(oldArcSlot) << 2;
@@ -1285,7 +1292,7 @@ moveOldArc:
         const uint32_t oldFxHandleAt = oldArcOffset + fxHandlesBase;
         const uint32_t listCLUTstates2 = element<&GameBss::listCLUTstates>(oldClutStateAt);
         const uint32_t listFxHandles2 = element<&GameBss::listFxHandles>(oldFxHandleAt);
-        arcOffset = call.reg(s0) << 5;
+        arcOffset = arcIndex << 5;
         clutStateBelowMod = wide(listCLUTstates2) < wide(clutMod_924);
         const uint32_t sphereCentreAt2 = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
         call.leave(v0, clutStateBelowMod);
@@ -1298,10 +1305,10 @@ moveOldArc:
     }
     if (wide(clutStateBelowMod) != 0)
         call.leave64(a1, wide(clutMod_924));
-    call.leave(s0, call.reg(s0) + 1);
-    if (call.callGuest(8, kElectricArcPacketUpdate, kAfterArcUpdate, {argIn64(t0, call.reg64(s2)), argIn(a1, call.reg(a1) + arcOffset)})) return;
+    arcIndex = arcIndex + 1;
+    if (call.callGuest(8, kElectricArcPacketUpdate, kAfterArcUpdate, {argIn64(t0, arcScale.full()), argIn(a1, call.reg(a1) + arcOffset)})) return;
 afterArcUpdate:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 16);
+    call.leave(v0, static_cast<int64_t>(arcIndex.full()) < 16);
     if (call.reg64(v0) != 0)
     {
         call.leave(a1, sdata->count_4fb9c8);

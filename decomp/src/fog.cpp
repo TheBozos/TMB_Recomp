@@ -530,6 +530,12 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     {
         kFogCalcFogValues = 0x1c3b60, kFogGetFogValues = 0x1c3b90, kTodGetCurrentTOD = 0x1f83f8, kViewSetBgColor = 0x1fd950, kFlushCache = 0x223820, kCalculated = 0x1c39ec, kHaveValues = 0x1c39f4, kBgSet = 0x1c3a58, kFlushed = 0x1c3a94, kHaveTod = 0x1c3b30, kChanged = 0x1c38b4, kClear = 0x1c38c4, kCalc = 0x1c39dc, kNotSlaved = 0x1c3a60, kFogcol = 0x1c3a6c, kClip = 0x1c3acc, kUnsignedCount = 0x1c3af0, kSetClip = 0x1c3b0c, kDone = 0x1c3b34
     };
+    const RegVar fogBlue{call, s0}; // s0, role 2,3
+    const RegVar fogColorAt{call, s0}; // s0, role 4
+    const RegVar fogGreen{call, s1}; // s1, role 1
+    const RegVar fogValuesAt{call, s2}; // s2, role 1
+    const RegVar fogRed{call, s2}; // s2, role 2,3
+    const RegVar vuPage{call, s5}; // s5, role 1
     const RegVar volOffset{call, a2}; // a2
     const RegVar vuConstants{call, constants}; // constants
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -578,9 +584,9 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.leave(v0, fogChanged);
     call.leave(s6, 0x230000);
     // type: s6 Vu1Constants
-    call.leave(s5, 0x230000);
+    vuPage = 0x230000;
     vuConstants = 0x230000u + 0x4040;
-    call.leave(s2, 0x230000u + 0x3720);
+    fogValuesAt = 0x230000u + 0x3720;
     as<FogUpdateFrame>(call.sp())->savedF20 = f[20];
     if (wide(fogChanged) == 0)
     {
@@ -688,7 +694,7 @@ clear:
     f[1] = asInt;
     call.leave(s0, asInt);
     asInt2 = bozo::ps2f::toInt(f[9]);
-    call.leave(s1, asInt2);
+    fogGreen = asInt2;
     asInt3 = bozo::ps2f::toInt(blueBlend);
     f[0] = asInt3;
     call.leave(s3, asInt3);
@@ -704,20 +710,20 @@ calc:
     f[14] = sdata->fogMaxVal;
     if (call.callGuest(8, kFogCalcFogValues, kCalculated)) return;
 calculated:
-    if (call.callGuest(8, kFogGetFogValues, kHaveValues, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kFogGetFogValues, kHaveValues, {argIn64(a0, fogValuesAt.full())})) return;
 haveValues:
     {
         fogFA = sdata->fogFA;
         f[0] = fogFA;
         // type: vu1Constants Vu1Constants
-        f[5] = as<QwData>(call.reg(s2))->word3;
+        f[5] = as<QwData>(fogValuesAt)->word3;
         // type: vu1Constants3 Vu1Constants
-        f[4] = as<QwData>(call.reg(s2))->word1;
+        f[4] = as<QwData>(fogValuesAt)->word1;
         fogFB = sdata->fogFB;
         f[1] = fogFB;
         fogMaxVal = sdata->fogMaxVal;
         f[2] = fogMaxVal;
-        word0 = as<QwData>(call.reg(s5) + 0x3720)->word0;
+        word0 = as<QwData>(vuPage + 0x3720)->word0;
         f[3] = word0;
         as<Vu1Constants>(0x230000u)->fogFA = fogFA;
         // type: vu1Constants2 Vu1Constants
@@ -734,30 +740,30 @@ haveValues:
     call.write<uint32_t>(vuConstants + 8, f[20]);
     if (wide(fogBackgroundColorIsSlaved) != 0)
     {
-        call.move(s2, s0);
-        call.move(s0, s3);
-        if (call.callGuest(8, kViewSetBgColor, kBgSet, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn(a3, 0)})) return;
+        fogRed.setFull(call.reg64(s0));
+        fogBlue.setFull(call.reg64(s3));
+        if (call.callGuest(8, kViewSetBgColor, kBgSet, {argIn64(a0, fogRed.full()), argIn64(a1, fogGreen.full()), argIn64(a2, fogBlue.full()), argIn(a3, 0)})) return;
     bgSet:
-        call.leave64(v0, call.reg64(s1) << 8);
+        call.leave64(v0, fogGreen.full() << 8);
     }
     else
     {
     notSlaved:
-        call.move(s2, s0);
-        call.move(s0, s3);
-        call.leave64(v0, call.reg64(s1) << 8);
+        fogRed.setFull(call.reg64(s0));
+        fogBlue.setFull(call.reg64(s3));
+        call.leave64(v0, fogGreen.full() << 8);
     }
 fogcol:
     {
-        const uint64_t blueBits = call.reg64(s0) << 16;
-        const uint64_t redGreenBits = call.reg64(s2) | call.reg64(v0);
+        const uint64_t blueBits = fogBlue.full() << 16;
+        const uint64_t redGreenBits = fogRed.full() | call.reg64(v0);
         const uint64_t fogColorCtx = redGreenBits | blueBits;
         element<&GameData::fogColorCtx>(sym::fogColorCtx.address + 0x20) = fogColorCtx;
         element<&GameData::fogColorCtx>(sym::fogColorCtx.address + 0x28) = 0x3dull;
         call.leave64(v0, fogColorCtx);
         call.leave(v1, 0x3d);
         call.leave(a0, 0);
-        call.leave(s0, sym::fogColorCtx.address);
+        fogColorAt = sym::fogColorCtx.address;
     }
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
@@ -769,7 +775,7 @@ flushed:
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
     call.leave(a0, 0x10000000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c3aac))
-        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(s0)); // D2_TADR
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), fogColorAt); // D2_TADR
     call.leave64(a0, call.reg64(a0) | 0xe010ull);
     call.leave(v1, 4);
     call.leave(v0, 0x10000000);
@@ -783,7 +789,7 @@ clip:
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
         countLow7 = wide(count_4fb9c8) & 0x7full;
-        const uint32_t fogValues = call.reg(s5) + 0x3720;
+        const uint32_t fogValues = vuPage + 0x3720;
         call.leave(v0, count_4fb9c8);
         call.leave64(v1, countLow7);
         call.leave(a0, fogValues);

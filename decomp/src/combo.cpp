@@ -304,12 +304,13 @@ TMB_ROUTINE(0x11c718, "Init__5Comboi", calls, none)
     {
         kClearSecretCode = 0x11f828, kCleared = 0x11c73c
     };
+    const RegVar thisCombo{call, s0}; // s0, role 1
     uint32_t combo = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from == 0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        combo = call.reg(s0);
+        thisCombo.setFull(call.reg64(a0));
+        combo = thisCombo;
         const uint32_t self = combo;
         as<Combo>(self)->framesSinceClear = 0;
         as<Combo>(self)->unlockCodeArmed = 0;
@@ -629,6 +630,7 @@ TMB_ROUTINE(0x11dfa8, "CheckDropMineCombo__5Combo", calls, none)
     {
         kClearCombo = 0x11f840, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterTimerGetFieldsLastFrame1 = 0x11dfec, kAfterTimerGetFieldsLastFrame2 = 0x11e120, kSearchDown1 = 0x11e03c, kSearchDown2 = 0x11e0b0, kSearchLeft1 = 0x11e158, kSearchLeft2 = 0x11e1d0, kSearchLeft3 = 0x11e248
     };
+    const RegVar comboFound{call, s3}; // s3, role 1,2,3,4,5,6,7,8,9,10
     const RegVar ringIndex{call, a2}; // a2
     const RegVar foundFrame{call, s0}; // s0
     const RegVar searchedFrames{call, s1}; // s1
@@ -669,7 +671,7 @@ TMB_ROUTINE(0x11dfa8, "CheckDropMineCombo__5Combo", calls, none)
         framesSearched = searchedFrames;
         theCombo.setFull(combo);
         self = theCombo;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     if (wide(downPressed) == 0)
         goto noDown;
@@ -713,7 +715,7 @@ afterTimerGetFieldsLastFrame1:
     {
         call.move(s0, a2);
         frameFound = foundFrame;
-        call.leave(s3, 1);
+        comboFound = 1;
         call.leave(t1, sdata->leftButtonPressed);
         goto checkDown1;
     }
@@ -755,11 +757,11 @@ searchDown1:
         }
         call.move(s0, a2);
         frameFound = foundFrame;
-        call.leave(s3, 1);
+        comboFound = 1;
     }
 checkDown1:
     ringIndex = frameFound - 0x1;
-    if (call.reg64(s3) == 0)
+    if (comboFound.full() == 0)
         goto checkLeft;
     {
         dpadRightIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(ringIndex.full());
@@ -782,7 +784,7 @@ checkDown1:
         call.leave(a1, dpadRightRing);
         searchedFrames = framesLooked2;
         framesSearched = searchedFrames;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     goto testDown2;
 searchDown2:
@@ -816,10 +818,10 @@ testDown2:
         if (call.checkpoint(32, kSearchDown2)) return;
         goto searchDown2;
     }
-    call.leave(s3, 1);
+    comboFound = 1;
 downFound:
     call.leave(v0, static_cast<int64_t>(searchedFrames.full()) < 60);
-    if (call.reg64(s3) == 0)
+    if (comboFound.full() == 0)
         goto checkLeft;
     {
         const bool c = call.reg64(v0) == 0;
@@ -901,10 +903,10 @@ testLeft1:
     }
     call.move(s0, a2);
     frameFound = foundFrame;
-    call.leave(s3, 1);
+    comboFound = 1;
 checkLeft1:
     ringIndex = frameFound - 0x1;
-    if (call.reg64(s3) == 0)
+    if (comboFound.full() == 0)
         goto checkArmed;
     {
         stickLeftIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(ringIndex.full());
@@ -927,7 +929,7 @@ checkLeft1:
         call.leave(a1, stickLeftRing);
         searchedFrames = framesLooked4;
         framesSearched = searchedFrames;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     goto testLeft2;
 searchLeft2:
@@ -963,10 +965,10 @@ testLeft2:
     }
     call.move(s0, a2);
     frameFound = foundFrame;
-    call.leave(s3, 1);
+    comboFound = 1;
 checkLeft2:
     ringIndex = frameFound - 0x1;
-    if (call.reg64(s3) == 0)
+    if (comboFound.full() == 0)
         goto checkArmed;
     {
         stickRightIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(ringIndex.full());
@@ -989,7 +991,7 @@ checkLeft2:
         call.leave(a1, stickRightRing);
         searchedFrames = framesLooked6;
         framesSearched = searchedFrames;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     goto testLeft3;
 searchLeft3:
@@ -1023,10 +1025,10 @@ testLeft3:
         if (call.checkpoint(32, kSearchLeft3)) return;
         goto searchLeft3;
     }
-    call.leave(s3, 1);
+    comboFound = 1;
 leftFound:
     call.leave(v0, static_cast<int64_t>(searchedFrames.full()) < 60);
-    if (call.reg64(s3) != 0)
+    if (comboFound.full() != 0)
     {
         {
             const bool c = call.reg64(v0) == 0;
@@ -1131,6 +1133,7 @@ TMB_ROUTINE(0x11e2f8, "CheckGasCanCombo__5Combo", calls, none)
     {
         kClearCombo = 0x11f840, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterTimerGetFieldsLastFrame = 0x11e33c, kAfterClearCombo = 0x11e43c, kSearchDown1 = 0x11e370, kSearchDown2 = 0x11e3e8, kSearchLeft1 = 0x11e478, kSearchLeft2 = 0x11e4f0, kSearchLeft3 = 0x11e560
     };
+    const RegVar comboFound{call, s3}; // s3, role 1,2,3,4,5,6,7,8,9
     const RegVar ringIndex{call, a2}; // a2
     const RegVar foundFrame{call, s0}; // s0
     const RegVar searchedFrames{call, s1}; // s1
@@ -1172,7 +1175,7 @@ TMB_ROUTINE(0x11e2f8, "CheckGasCanCombo__5Combo", calls, none)
         framesSearched = searchedFrames;
         theCombo.setFull(combo);
         self = theCombo;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     if (wide(downPressed) == 0)
         goto afterClearCombo;
@@ -1240,10 +1243,10 @@ testDown1:
     }
     call.move(s0, a2);
     frameFound = foundFrame;
-    call.leave(s3, 1);
+    comboFound = 1;
 checkDown1:
     ringIndex = frameFound - 0x1;
-    if (call.reg64(s3) == 0)
+    if (comboFound.full() == 0)
         goto afterClearCombo;
     {
         dpadDownIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(ringIndex.full());
@@ -1266,7 +1269,7 @@ checkDown1:
         call.leave(a1, 1);
         searchedFrames = framesLooked;
         framesSearched = searchedFrames;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     goto testDown2;
 searchDown2:
@@ -1300,10 +1303,10 @@ testDown2:
         if (call.checkpoint(32, kSearchDown2)) return;
         goto searchDown2;
     }
-    call.leave(s3, 1);
+    comboFound = 1;
 downFound:
     call.leave(v0, static_cast<int64_t>(searchedFrames.full()) < 60);
-    if (call.reg64(s3) != 0)
+    if (comboFound.full() != 0)
     {
         {
             const bool c = call.reg64(v0) == 0;
@@ -1377,10 +1380,10 @@ testLeft1:
     }
     call.move(s0, a2);
     frameFound = foundFrame;
-    call.leave(s3, 1);
+    comboFound = 1;
 checkLeft1:
     ringIndex = frameFound - 0x1;
-    if (call.reg64(s3) == 0)
+    if (comboFound.full() == 0)
         goto notFound;
     {
         stickUpIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(ringIndex.full());
@@ -1403,7 +1406,7 @@ checkLeft1:
         call.leave(a1, 1);
         searchedFrames = framesLooked4;
         framesSearched = searchedFrames;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     goto testLeft2;
 searchLeft2:
@@ -1439,10 +1442,10 @@ testLeft2:
     }
     call.move(s0, a2);
     frameFound = foundFrame;
-    call.leave(s3, 1);
+    comboFound = 1;
 checkLeft2:
     ringIndex = frameFound - 0x1;
-    if (call.reg64(s3) == 0)
+    if (comboFound.full() == 0)
         goto notFound;
     {
         stickDownIndexNonNeg2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(ringIndex.full());
@@ -1460,7 +1463,7 @@ checkLeft2:
         call.leave(a1, 1);
         searchedFrames = framesLooked6;
         framesSearched = searchedFrames;
-        call.leave(s3, 0);
+        comboFound = 0;
     }
     goto testLeft3;
 searchLeft3:
@@ -1494,10 +1497,10 @@ testLeft3:
         if (call.checkpoint(32, kSearchLeft3)) return;
         goto searchLeft3;
     }
-    call.leave(s3, 1);
+    comboFound = 1;
 leftFound:
     call.leave(v0, static_cast<int64_t>(searchedFrames.full()) < 60);
-    if (call.reg64(s3) != 0)
+    if (comboFound.full() != 0)
     {
         call.leave64(ra, as<ComboCheckGasCanComboFrame>(call.sp())->savedRa);
         if (call.reg64(v0) == 0)
@@ -1587,6 +1590,7 @@ TMB_ROUTINE(0x11c750, "Update__5ComboP7Vehicle", calls, none)
     {
         kCheckShieldCombo = 0x11cd88, kCheckCloakCombo = 0x11d3e8, kCheckFreezeCombo = 0x11d9d8, kCheckRearFireCombo = 0x11dcc0, kCheckDropMineCombo = 0x11dfa8, kCheckGasCanCombo = 0x11e2f8, kCheckSpecUpCombo = 0x11e5e8, kCheckSpecDownCombo = 0x11ea78, kCheckSpecLeftCombo = 0x11ef08, kCheckSpecRightCombo = 0x11f398, kClearSecretCode = 0x11f828, kInputGetInput = 0x1d8770, kInputFixAnalogValue = 0x1d8da8, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterInputGetInput1 = 0x11c784, kAfterInputGetInput2 = 0x11c798, kAfterInputGetInput3 = 0x11c7ac, kAfterInputGetInput4 = 0x11c7c0, kAfterInputGetInput5 = 0x11c7d4, kAfterInputGetInput6 = 0x11c7e8, kAfterInputGetInput7 = 0x11c7fc, kAfterInputGetInput8 = 0x11c810, kAfterInputGetInput9 = 0x11c824, kAfterInputGetInput10 = 0x11c838, kAfterInputGetInput11 = 0x11c84c, kAfterInputGetInput12 = 0x11c860, kAfterInputGetInput13 = 0x11c874, kAfterInputGetInput14 = 0x11c888, kAfterInputFixAnalogValue1 = 0x11c8e4, kAfterInputFixAnalogValue2 = 0x11c94c, kAfterClearSecretCode1 = 0x11cb9c, kAfterTimerGetFieldsLastFrame = 0x11cc20, kAfterClearSecretCode2 = 0x11cc3c, kAfterClearSecretCode3 = 0x11cc54, kAfterCheckShieldCombo = 0x11cc68, kAfterCheckCloakCombo = 0x11cc70, kAfterCheckFreezeCombo = 0x11cc78, kAfterCheckRearFireCombo = 0x11cc80, kAfterCheckDropMineCombo = 0x11cc88, kAfterCheckGasCanCombo = 0x11cca0, kAfterCheckSpecUpCombo = 0x11ccb8, kAfterCheckSpecDownCombo = 0x11ccc0, kAfterCheckSpecLeftCombo = 0x11ccc8, kAfterCheckSpecRightCombo = 0x11ccd0
     };
+    const RegVar thisCombo{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}}); };
@@ -1674,7 +1678,7 @@ TMB_ROUTINE(0x11c750, "Update__5ComboP7Vehicle", calls, none)
             call.leave(v0, framesSinceClear2);
             call.leave(a0, 0x10);
             call.leave(a1, inputPad);
-            call.leave64(s0, comboSaved);
+            thisCombo.setFull(comboSaved);
             call.leave64(s1, carSaved);
         }
     }
@@ -2154,7 +2158,7 @@ checkCode:
 codeFound:
     as<Combo>(self)->comboCode = call.reg(v1);
 clearCode:
-    if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode1, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode1, {argIn64(a0, thisCombo.full())})) return;
 afterClearSecretCode1:
      goto codeTime;
 waitRelease:
@@ -2250,7 +2254,7 @@ afterTimerGetFieldsLastFrame:
     }
     if (wide(codeTimeBelow31) == 0)
     {
-        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode2, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode2, {argIn64(a0, thisCombo.full())})) return;
     }
 afterClearSecretCode2:
     {
@@ -2264,7 +2268,7 @@ afterClearSecretCode2:
     }
     else
     {
-        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode3, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode3, {argIn64(a0, thisCombo.full())})) return;
     afterClearSecretCode3:
         call.leave(v0, as<Combo>(self)->combosActive);
     }
@@ -2274,15 +2278,15 @@ afterClearSecretCode2:
         if (c)
             goto checkIdle;
     }
-    if (call.callGuest(8, kCheckShieldCombo, kAfterCheckShieldCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckShieldCombo, kAfterCheckShieldCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckShieldCombo:
-    if (call.callGuest(8, kCheckCloakCombo, kAfterCheckCloakCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckCloakCombo, kAfterCheckCloakCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckCloakCombo:
-    if (call.callGuest(8, kCheckFreezeCombo, kAfterCheckFreezeCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckFreezeCombo, kAfterCheckFreezeCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckFreezeCombo:
-    if (call.callGuest(8, kCheckRearFireCombo, kAfterCheckRearFireCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckRearFireCombo, kAfterCheckRearFireCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckRearFireCombo:
-    if (call.callGuest(8, kCheckDropMineCombo, kAfterCheckDropMineCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckDropMineCombo, kAfterCheckDropMineCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckDropMineCombo:
     launcherWeapon = as<Vehicle>(vehicle)->launcherWeapon;
     call.leave(v1, launcherWeapon);
@@ -2292,7 +2296,7 @@ afterCheckDropMineCombo:
         if (c)
             goto checkSpecial;
     }
-    if (call.callGuest(8, kCheckGasCanCombo, kAfterCheckGasCanCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckGasCanCombo, kAfterCheckGasCanCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckGasCanCombo:
     call.leave(v1, as<Vehicle>(vehicle)->launcherWeapon);
     call.leave(v0, 1);
@@ -2302,13 +2306,13 @@ checkSpecial:
         call.leave(v0, as<Combo>(self)->framesSinceInit);
         goto countFrames;
     }
-    if (call.callGuest(8, kCheckSpecUpCombo, kAfterCheckSpecUpCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckSpecUpCombo, kAfterCheckSpecUpCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckSpecUpCombo:
-    if (call.callGuest(8, kCheckSpecDownCombo, kAfterCheckSpecDownCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckSpecDownCombo, kAfterCheckSpecDownCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckSpecDownCombo:
-    if (call.callGuest(8, kCheckSpecLeftCombo, kAfterCheckSpecLeftCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckSpecLeftCombo, kAfterCheckSpecLeftCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckSpecLeftCombo:
-    if (call.callGuest(8, kCheckSpecRightCombo, kAfterCheckSpecRightCombo, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kCheckSpecRightCombo, kAfterCheckSpecRightCombo, {argIn64(a0, thisCombo.full())})) return;
 afterCheckSpecRightCombo:
     call.leave(v0, as<Combo>(self)->framesSinceInit);
     goto countFrames;

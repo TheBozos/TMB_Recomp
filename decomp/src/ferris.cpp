@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -79,6 +80,8 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
     {
         kInitFerrisWheelSound = 0x1726e0, kAnimationGetHandle = 0x1bdc20, kAnimationResume = 0x1be210, kAnimationResetSpeed = 0x1be3a0, kAnimationIsRunning = 0x1be660, kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x12a404, kAfterMathfSetFVector2 = 0x12a418, kAfterMathfSetFVector3 = 0x12a434, kAfterMathfSetFVector4 = 0x12a450, kAfterMathfSetFVector5 = 0x12a46c, kAfterMathfSetFVector6 = 0x12a488, kAfterCsCreate = 0x12a49c, kAfterHierCsAddToCsList = 0x12a4ac, kAfterMathfSetFVector7 = 0x12a4c8, kAfterMathfSetFVector8 = 0x12a4e0, kAfterMathfRotMatrixRPH = 0x12a4f0, kAfterHdReparentCsGrid = 0x12a514, kAfterAnimationGetHandle = 0x12a528, kAfterAnimationIsRunning = 0x12a530, kAfterAnimationResume = 0x12a540, kAfterAnimationResetSpeed = 0x12a548
     };
+    const RegVar thisWheel{call, s0}; // s0, role 1
+    const RegVar wheelAnim{call, s1}; // s1, role 1
     uint32_t ferrisWheelSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -136,8 +139,8 @@ TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
         f[14] = 0u;
         as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->falling = 0;
         call.leave(a0, ferrisWheelPlus32);
-        call.leave64(s0, ferrisWheel);
-        ferrisWheelSaved = call.reg(s0);
+        thisWheel.setFull(ferrisWheel);
+        ferrisWheelSaved = thisWheel;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -201,7 +204,7 @@ afterMathfSetFVector6:
     call.leave(a0, call.reg(a0) + 0x10);
     f[13] = 0x443f50a4u; // 765.26f
     f[14] = 0x4333e3d7u; // 179.89f
-    call.leave(s1, ferrisWheelSaved + 0x9c);
+    wheelAnim = ferrisWheelSaved + 0x9c;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
     {
@@ -235,16 +238,16 @@ afterMathfRotMatrixRPH:
         if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, cs4), argIn(a1, 1)})) return;
     }
 afterHdReparentCsGrid:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle, {argIn(a2, 0), argIn(a3, 0), argIn64(a0, call.reg64(s1)), argIn(a1, 0x28a4)})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle, {argIn(a2, 0), argIn(a3, 0), argIn64(a0, wheelAnim.full()), argIn(a1, 0x28a4)})) return;
 afterAnimationGetHandle:
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning, {argIn64(a0, wheelAnim.full())})) return;
 afterAnimationIsRunning:
     call.leave(a0, ferrisWheelSaved + 0xa8);
     if (call.reg64(v0) == 0)
     {
-        if (call.callGuest(8, kAnimationResume, kAfterAnimationResume, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kAnimationResume, kAfterAnimationResume, {argIn64(a0, wheelAnim.full())})) return;
     afterAnimationResume:
-        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, wheelAnim.full())})) return;
     afterAnimationResetSpeed:
         call.leave(a0, ferrisWheelSaved + 0xa8);
     }
@@ -292,6 +295,7 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
     {
         kPlayLevelSpecificSound = 0x1862b8, kAnimationPause = 0x1be190, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kParticleCreateFx = 0x1e6610, kParticleGetParticle = 0x1e7088, kAfterTransform = 0x12aad4, kAfterMathfAddVector = 0x12aae8, kAfterParticleCreateFx = 0x12abe4, kAfterParticleGetParticle = 0x12abec, kAfterAnimationPause = 0x12ac5c, kAfterPlayLevelSpecificSound = 0x12ac84
     };
+    const RegVar thisWheel{call, s0}; // s0, role 1
     uint32_t ferrisWheelSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -332,8 +336,8 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
         call.leave(a0, csPlus32);
         call.leave(a1, ferrisWheelPlus48);
         call.leave64(a2, fxPointArg);
-        call.leave64(s0, ferrisWheel);
-        ferrisWheelSaved = call.reg(s0);
+        thisWheel.setFull(ferrisWheel);
+        ferrisWheelSaved = thisWheel;
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
@@ -544,6 +548,10 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     {
         kUpdateFalling = 0x12aa98, kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00, kDispatchHit = 0x142d98, kTerminateFerrisWheelSound = 0x1726e8, kUpdateFerrisWheelSound = 0x1726f0, kPlayDestructibleSound = 0x185f90, kAnimationSetSpeed = 0x1be2e0, kBoundFAngle = 0x1bffc8, kHdPntSphereTest = 0x1c4e70, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfRandf = 0x1dc1d0, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kAfterInitTakeHitInfo1 = 0x12a5d4, kAfterUpdateFerrisWheelSound = 0x12a614, kAfterAtan2f = 0x12a658, kAfterBoundFAngle1 = 0x12a664, kAfterBoundFAngle2 = 0x12a688, kAfterSmoothEasyInAngle = 0x12a6a0, kAfterMathfRotMatrixRPH = 0x12a6b4, kAfterMathfCopyVector = 0x12a6c4, kAfterTransform1 = 0x12a6d8, kAfterMathfAddVector1 = 0x12a6ec, kAfterHdHatTest = 0x12a70c, kAfterMathfManhatDist2D = 0x12a754, kAfterPlayDestructibleSound = 0x12a7b4, kAfterTerminateFerrisWheelSound = 0x12a7bc, kAfterHdReparentCsGrid = 0x12a7c4, kAfterUpdateFalling = 0x12a7d4, kAfterSmoothEasyIn1 = 0x12a81c, kAfterAnimationSetSpeed1 = 0x12a82c, kAfterSmoothEasyIn2 = 0x12a858, kAfterAnimationSetSpeed2 = 0x12a868, kAfterSmoothEasyIn3 = 0x12a894, kAfterAnimationSetSpeed3 = 0x12a8a4, kAfterSmoothEasyIn4 = 0x12a8bc, kAfterSmoothEasyIn5 = 0x12a8dc, kAfterAnimationSetSpeed4 = 0x12a8ec, kAfterMathfRandf1 = 0x12a904, kAfterMathfRandf2 = 0x12a918, kAfterTransform2 = 0x12a930, kAfterMathfAddVector2 = 0x12a944, kAfterHdPntSphereTest1 = 0x12a95c, kAfterInitTakeHitInfo2 = 0x12a978, kAfterMathfSubVector1 = 0x12a998, kAfterIsInteractiveAVehicle1 = 0x12a9a8, kAfterDispatchHit1 = 0x12a9c8, kAfterTransform3 = 0x12a9e8, kAfterMathfAddVector3 = 0x12a9fc, kAfterHdPntSphereTest2 = 0x12aa10, kAfterInitTakeHitInfo3 = 0x12aa2c, kAfterMathfSubVector2 = 0x12aa4c, kAfterIsInteractiveAVehicle2 = 0x12aa5c, kAfterDispatchHit2 = 0x12aa7c
     };
+    const RegVar thisWheel{call, s0}; // s0, role 1
+    const RegVar wheelSound{call, s1}; // s1, role 2
+    const RegVar hitResultAt{call, s1}; // s1, role 3
+    const RegVar wheelPos{call, s2}; // s2, role 2,3
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -657,8 +665,8 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
         call.leave(a2, 0x4e5110u);
         call.leave64(a3, firstPoint2);
         call.leave64(t0, firstPointHigh);
-        call.leave64(s0, ferrisArg);
-        self = call.reg(s0);
+        thisWheel.setFull(ferrisArg);
+        self = thisWheel;
     }
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
 afterInitTakeHitInfo1:
@@ -684,10 +692,10 @@ afterInitTakeHitInfo1:
         goto notRunning;
     falling2 = as<FerrisWheel>(self)->falling;
     call.leave(v0, falling2);
-    call.leave(s1, self + 0xa8);
+    wheelSound = self + 0xa8;
     if (wide(falling2) != 0)
         goto falling;
-    if (call.callGuest(8, kUpdateFerrisWheelSound, kAfterUpdateFerrisWheelSound, {argIn(a1, call.reg(a1) + 0x10), argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateFerrisWheelSound, kAfterUpdateFerrisWheelSound, {argIn(a1, call.reg(a1) + 0x10), argIn64(a0, wheelSound.full())})) return;
 afterUpdateFerrisWheelSound:
     {
         const uint32_t stage = as<FerrisWheel>(self)->stage;
@@ -717,7 +725,7 @@ afterUpdateFerrisWheelSound:
     {
         f[13] = 0x3c23d70au; // 0.01f
     }
-    call.leave(s2, self + 0x40);
+    wheelPos = self + 0x40;
     if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
     as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->targetHeading = f[0];
@@ -761,7 +769,7 @@ afterSmoothEasyInAngle:
 afterMathfRotMatrixRPH:
     {
         const uint32_t cs4 = as<FerrisWheel>(self)->cs;
-        const uint64_t destination = call.reg64(s2);
+        const uint64_t destination = wheelPos.full();
         const uint32_t cs4Plus16 = cs4 + 0x10;
         if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn(a1, cs4Plus16)})) return;
     }
@@ -854,7 +862,7 @@ afterMathfManhatDist2D:
             if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound, {argIn(a0, where), argIn(a1, 4), argIn(a2, 0xf), argIn(a3, 0x1f4), argIn(t0, 0x3e8)})) return;
         }
     afterPlayDestructibleSound:
-        if (call.callGuest(8, kTerminateFerrisWheelSound, kAfterTerminateFerrisWheelSound, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kTerminateFerrisWheelSound, kAfterTerminateFerrisWheelSound, {argIn64(a0, wheelSound.full())})) return;
     }
 afterTerminateFerrisWheelSound:
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, as<FerrisWheel>(self)->cs)})) return;
@@ -862,9 +870,9 @@ afterHdReparentCsGrid:
     call.leave(v1, as<FerrisWheel>(self)->stage);
     goto byStage;
 falling:
-    if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling, {argIn64(a0, thisWheel.full())})) return;
 afterUpdateFalling:
-    call.leave(s2, self + 0x40);
+    wheelPos = self + 0x40;
     call.leave(v1, as<FerrisWheel>(self)->stage);
 byStage:
     call.leave(v0, call.reg64(v1) < 0x5ull);
@@ -994,8 +1002,8 @@ afterTransform2:
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum2), argIn(a1, cs11Plus16), argIn64(a2, rhs2)})) return;
     }
 afterMathfAddVector2:
-    call.leave(s1, call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, hitResult));
-    if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest1, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1)), argIn(a3, 0)})) return;
+    hitResultAt = call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, hitResult);
+    if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest1, {argIn64(a0, call.reg64(sp)), argIn64(a1, wheelPos.full()), argIn64(a2, hitResultAt.full()), argIn(a3, 0)})) return;
 afterHdPntSphereTest1:
     hitFound = static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound));
     {
@@ -1016,7 +1024,7 @@ afterInitTakeHitInfo2:
         const uint32_t cs12 = as<FerrisWheel>(self)->cs;
         const uint64_t difference5 = call.reg64(sp);
         as<TakeHitDat>(call.reg(v0))->special = 0;
-        const uint64_t rhs4 = call.reg64(s2);
+        const uint64_t rhs4 = wheelPos.full();
         const uint32_t point = cs12 + 0x10;
         as<TakeHitDat>(call.reg(v0))->point = point;
         call.leave(v1, point);
@@ -1053,7 +1061,7 @@ secondPoint:
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, sum3), argIn(a1, cs14Plus16), argIn64(a2, rhs3)})) return;
         }
     afterMathfAddVector3:
-        if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn(a3, 0)})) return;
+        if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2, {argIn64(a2, hitResultAt.full()), argIn64(a0, call.reg64(sp)), argIn64(a1, wheelPos.full()), argIn(a3, 0)})) return;
     afterHdPntSphereTest2:
         hitFound2 = static_cast<uint64_t>(static_cast<int8_t>(as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->hitFound));
         {
@@ -1070,7 +1078,7 @@ secondPoint:
         // type: v0 TakeHitDat
         {
             const uint32_t cs15 = as<FerrisWheel>(self)->cs;
-            const uint64_t rhs5 = call.reg64(s2);
+            const uint64_t rhs5 = wheelPos.full();
             as<TakeHitDat>(call.reg(v0))->special = 0;
             const uint64_t difference6 = call.reg64(sp);
             const uint32_t point2 = cs15 + 0x10;

@@ -693,6 +693,8 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1da7c8, kTiny = 0x33d6bf95 /* 1e-07f */;
     constexpr uint32_t kOne = 0x3f800000;
+    const RegVar vectorOut{call, s0}; // s0, role 1
+    const RegVar vectorIn{call, s1}; // s1, role 1
     uint32_t inVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -702,8 +704,8 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     else
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s1, a1);
-        inVector = call.reg(s1);
+        vectorIn.setFull(call.reg64(a1));
+        inVector = vectorIn;
         const uint32_t v = inVector;
         {
             const uint32_t f0Value = call.read<uint32_t>(v);
@@ -722,8 +724,8 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
             f[12] = sum2;
         }
         const bool number = bozo::fcond(ctx);
-        call.move(s0, a0);
-        fvector = call.reg(s0);
+        vectorOut.setFull(call.reg64(a0));
+        fvector = vectorOut;
         if (!number && call.callGuest(8, kSqrtf, kRooted))
             return;
         if (!number)
@@ -1117,6 +1119,7 @@ TMB_ROUTINE(0x1db120, "mathfRotMatrixH__FPA3_ff", calls, none)
     {
         kUnitMatrixAsm = 0x1db0f0, kSinf = 0x213aa0, kCosf = 0x2138b0, kUnit = 0x1db140, kSin = 0x1db148, kCos = 0x1db154
     };
+    const RegVar matrixOut{call, s0}; // s0, role 1
     uint32_t matrix = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     uint32_t &angle = f[12]; // f12
@@ -1126,8 +1129,8 @@ TMB_ROUTINE(0x1db120, "mathfRotMatrixH__FPA3_ff", calls, none)
     {
     case 0:
         call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        matrix = call.reg(s0);
+        matrixOut.setFull(call.reg64(a0));
+        matrix = matrixOut;
         as<MathfRotMatrixHFrame>(call.sp())->savedF20 = f[20];
         as<MathfRotMatrixHFrame>(call.sp())->savedF21 = f[21];
         heading = angle;
@@ -1183,6 +1186,8 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         kTranslation = 0x1dc3d4, kMatrix = 0x1dc3e0, kApplied = 0x1dc438
     };
     constexpr uint32_t kFrame = 0x80, kF20 = 0x70, kOne = 0x3f800000;
+    const RegVar pointIn{call, s1}; // s1, role 1
+    const RegVar screenOut{call, s3}; // s3, role 1
     uint32_t weTrans = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t out2Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1200,9 +1205,9 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
             fvector = static_cast<uint32_t>(point2);
             call.write<uint32_t>(call.sp() + kF20, invW);
             call.leave64(s0, view);
-            call.leave64(s1, point2);
-            call.leave64(s3, out2);
-            out2Saved = call.reg(s3);
+            pointIn.setFull(point2);
+            screenOut.setFull(out2);
+            out2Saved = screenOut;
         }
         if (call.callGuest(8, kGetWeTrans, kTranslation))
             return;
@@ -1215,10 +1220,10 @@ TMB_ROUTINE(0x1dc3a8, "mathfTransform3dTo2d__FiP8_fvectorT1", calls, none)
         [[fallthrough]];
     case kMatrix:
     {
-        if (call.reg64(s1) == 0)
+        if (pointIn.full() == 0)
             break;
         call.move(a0, v0);
-        if (call.reg64(s3) == 0)
+        if (screenOut.full() == 0)
             break;
         const uint32_t sp = call.sp(), point = fvector, translation = weTrans;
         f[0] = call.read<uint32_t>(translation);
@@ -1299,6 +1304,8 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
         kRooted = 0x1dbcb8, kRoll = 0x1dbcc4, kPitch = 0x1dbcd8, kHeading = 0x1dbce8, kFlatHeading = 0x1dbd3c
     };
     constexpr uint32_t kTiny = 0x322bcc77 /* 1e-08f */, kUp = 0x4fa668, kDown = 0x4fa66c, kSign = 0x80000000u;
+    const RegVar matrixIn{call, s0}; // s0, role 1
+    const RegVar anglesOut{call, s1}; // s1, role 1
     uint32_t matrix4 = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1311,8 +1318,8 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         tiny = kTiny;
         f[2] = tiny;
-        call.move(s0, a0);
-        matrix4 = call.reg(s0);
+        matrixIn.setFull(call.reg64(a0));
+        matrix4 = matrixIn;
         const uint32_t m = matrix4;
         {
              // type: m Matrix4
@@ -1327,8 +1334,8 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
             f[12] = sum;
         }
         const bool tilted = bozo::fcond(ctx);
-        call.move(s1, a1);
-        fVector = call.reg(s1);
+        anglesOut.setFull(call.reg64(a1));
+        fVector = anglesOut;
         if (!tilted)
         {
             f[1] = std::bit_cast<uint32_t>(as<Matrix4>(m)->m12);
@@ -1551,6 +1558,8 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
     {
         kSqrtf = 0x2142d0, kAtan2f = 0x213ca0, kRooted = 0x1dbddc, kPitch = 0x1dbde8, kHeading = 0x1dbdfc
     };
+    const RegVar vectorIn{call, s0}; // s0, role 1
+    const RegVar anglesOut{call, s1}; // s1, role 1
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1560,8 +1569,8 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
     case 0:
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s0, a1);
-        fvector = call.reg(s0);
+        vectorIn.setFull(call.reg64(a1));
+        fvector = vectorIn;
         const uint32_t v = fvector;
         {
             const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(v)->x);
@@ -1576,8 +1585,8 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
             f[12] = sum;
         }
         const bool number = bozo::fcond(ctx);
-        call.move(s1, a0);
-        fVector = call.reg(s1);
+        anglesOut.setFull(call.reg64(a0));
+        fVector = anglesOut;
         if (!number && call.callGuest(8, kSqrtf, kRooted))
             return;
         [[fallthrough]];
@@ -2454,13 +2463,14 @@ TMB_ROUTINE(0x1dc180, "mathfRandInit__Fi", calls, none)
     };
     constexpr uint32_t kSceCdReadClock = 0x212c90, kSrand = 0x21d218;
     constexpr uint32_t kClockRead = 0x1dc19c, kSeeded = 0x1dc1bc;
+    const RegVar seedArg{call, s0}; // s0, role 1
     auto *ctx = call.ctx;
     switch (call.from)
     {
     case 0:
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.move(s0, a0);
-        if (call.reg64(s0) != 0)
+        seedArg.setFull(call.reg64(a0));
+        if (seedArg.full() != 0)
             goto seed;
         if (call.callGuest(8, kSceCdReadClock, kClockRead, {argIn(a0, call.sp())}))
             return;
@@ -2662,6 +2672,9 @@ TMB_ROUTINE(0x1dc030, "mathfOrthonormalize__FPA3_f", calls, none)
     constexpr uint32_t kCrossProduct = 0x1da6a8, kNormalize = 0x1da778;
     constexpr uint32_t kCross0 = 0x1dc05c, kNorm0 = 0x1dc068, kCross1 = 0x1dc078, kNorm1 = 0x1dc084,
                        kCross2 = 0x1dc094;
+    const RegVar row0{call, s0}; // s0, role 1
+    const RegVar row1{call, s1}; // s1, role 1
+    const RegVar row2{call, s2}; // s2, role 1
     switch (call.from)
     {
     case 0:
@@ -2672,27 +2685,27 @@ TMB_ROUTINE(0x1dc030, "mathfOrthonormalize__FPA3_f", calls, none)
             const uint32_t lhs = static_cast<uint32_t>(matrix) + 0x10;
             call.leave(a1, lhs);
             call.leave(a2, rhs);
-            call.leave64(s0, matrix);
-            call.leave(s1, lhs);
-            call.leave(s2, rhs);
+            row0.setFull(matrix);
+            row1 = lhs;
+            row2 = rhs;
         }
         if (call.callGuest(8, kCrossProduct, kCross0))
             return;
         [[fallthrough]];
     case kCross0:
-        if (call.callGuest(8, kNormalize, kNorm0, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))}))
+        if (call.callGuest(8, kNormalize, kNorm0, {argIn64(a0, row0.full()), argIn64(a1, row0.full())}))
             return;
         [[fallthrough]];
     case kNorm0:
-        if (call.callGuest(8, kCrossProduct, kCross1, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))}))
+        if (call.callGuest(8, kCrossProduct, kCross1, {argIn64(a0, row1.full()), argIn64(a1, row2.full()), argIn64(a2, row0.full())}))
             return;
         [[fallthrough]];
     case kCross1:
-        if (call.callGuest(8, kNormalize, kNorm1, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1))}))
+        if (call.callGuest(8, kNormalize, kNorm1, {argIn64(a0, row1.full()), argIn64(a1, row1.full())}))
             return;
         [[fallthrough]];
     case kNorm1:
-        if (call.callGuest(8, kCrossProduct, kCross2, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s2))}))
+        if (call.callGuest(8, kCrossProduct, kCross2, {argIn64(a1, row0.full()), argIn64(a2, row1.full()), argIn64(a0, row2.full())}))
             return;
         [[fallthrough]];
     case kCross2:
@@ -2988,6 +3001,8 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{22, 0x40}, {21, 0x38}, {20, 0x30}};
+    const RegVar matrixOut{call, s0}; // s0, role 1
+    const RegVar anglesIn{call, s1}; // s1, role 1
     uint32_t matrix = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -2999,12 +3014,12 @@ TMB_ROUTINE(0x1db180, "mathfRotMatrixPH__FPA3_fP8_fvector", calls, none)
     {
     case 0:
         call.open64(0x50, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
-        call.move(s0, a0);
-        matrix = call.reg(s0);
+        matrixOut.setFull(call.reg64(a0));
+        matrix = matrixOut;
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
-        call.move(s1, a1);
-        fVector = call.reg(s1);
+        anglesIn.setFull(call.reg64(a1));
+        fVector = anglesIn;
         if (call.callGuest(8, kUnitMatrixAsm, kUnit))
             return;
         [[fallthrough]];
@@ -3076,6 +3091,8 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1dc744, kOne = 0x3f800000;
+    const RegVar quatIn{call, s0}; // s0, role 1
+    const RegVar quatOut{call, s1}; // s1, role 1
     uint32_t fVector = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3087,8 +3104,8 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         f[4] = call.read<uint32_t>(call.reg(28) + 0xffffb814u); // 0x4fa684
-        call.move(s0, a1);
-        fVector = call.reg(s0);
+        quatIn.setFull(call.reg64(a1));
+        fVector = quatIn;
         const uint32_t q = fVector;
         {
             const uint32_t f5Value = std::bit_cast<uint32_t>(as<FVector>(q)->x);
@@ -3110,8 +3127,8 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
             quatX = f5Value;
             lengthSquared = sum3;
         }
-        call.move(s1, a0);
-        fvector = call.reg(s1);
+        quatOut.setFull(call.reg64(a0));
+        fvector = quatOut;
         if (!bozo::fcond(ctx))
         {
             f[0] = call.read<uint32_t>(call.reg(28) + 0xffffb818u); // 0x4fa688
@@ -3167,6 +3184,8 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kZRooted = 0x1dc818, kScaleRooted = 0x1dc858, kOne = 0x3f800000;
+    const RegVar quatIn{call, s0}; // s0, role 1
+    const RegVar quatOut{call, s1}; // s1, role 1
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3192,8 +3211,8 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         f[3] = call.read<uint32_t>(call.reg(28) + 0xffffb81cu); // 0x4fa68c
-        call.move(s0, a1);
-        fvector = call.reg(s0);
+        quatIn.setFull(call.reg64(a1));
+        fvector = quatIn;
         const uint32_t q = fvector;
         {
             const uint32_t f4Value = std::bit_cast<uint32_t>(as<FVector>(q)->x);
@@ -3210,8 +3229,8 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
             f[2] = sum2;
             quatX = f4Value;
         }
-        call.move(s1, a0);
-        fVector = call.reg(s1);
+        quatOut.setFull(call.reg64(a0));
+        fVector = quatOut;
         const uint32_t out = fVector;
         if (bozo::fcond(ctx))
         {
@@ -3303,6 +3322,7 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{20, 0x30}, {23, 0x48}, {22, 0x40}, {21, 0x38}};
+    const RegVar mantissaMask{call, s0}; // s0, role 1
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -3318,7 +3338,7 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
             const uint64_t outVector = call.reg64(a0);
             fvector = static_cast<uint32_t>(outVector);
             f[20] = f[12];
-            call.leave(s0, 0x7fffff);
+            mantissaMask = 0x7fffff;
             call.leave64(s1, outVector);
         }
         if (call.callGuest(8, kRand, kFirst))
@@ -3329,7 +3349,7 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
         {
             one = kOne;
             const uint32_t twoBits = kTwo;
-            const uint64_t randIn2To4 = (rand & call.reg64(s0)) | wide(twoBits);
+            const uint64_t randIn2To4 = (rand & mantissaMask.full()) | wide(twoBits);
             const uint32_t fourBits = kFour;
             {
                 const uint32_t four = kFour;
@@ -3374,7 +3394,7 @@ second:
         return;
 angle:
     {
-        const uint64_t randMantissa = call.reg64(v0) & call.reg64(s0);
+        const uint64_t randMantissa = call.reg64(v0) & mantissaMask.full();
         const uint32_t oneBits = kOne;
         const uint64_t randIn1To2 = randMantissa | wide(oneBits);
         {
@@ -3421,6 +3441,8 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
         s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1dbf50, kOne = 0x3f800000;
+    const RegVar matrixOut{call, s0}; // s0, role 1
+    const RegVar normalIn{call, s1}; // s1, role 1
     uint32_t matrix = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t normal = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3429,10 +3451,10 @@ TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.move(s1, a1);
-        normal = call.reg(s1);
-        call.move(s0, a0);
-        matrix = call.reg(s0);
+        normalIn.setFull(call.reg64(a1));
+        normal = normalIn;
+        matrixOut.setFull(call.reg64(a0));
+        matrix = matrixOut;
         const uint32_t m = matrix, n = normal;
         {
              // type: m Matrix4
@@ -3523,6 +3545,7 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
         s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kSinf = 0x213aa0, kCosf = 0x2138b0, kSined = 0x1daa54, kCosined = 0x1daa60, kOne = 0x3f800000;
+    const RegVar axisIn{call, s0}; // s0, role 1
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &one = f[7]; // f7
@@ -3536,14 +3559,14 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
             const uint64_t rotAxis = call.reg64(a0);
             const uint64_t fVector = call.reg64(a1);
             f[12] = std::bit_cast<uint32_t>(as<FVector>(static_cast<uint32_t>(fVector))->w);
-            call.leave64(s0, fVector);
+            axisIn.setFull(fVector);
             call.leave64(s1, rotAxis);
         }
         if (call.callGuest(8, kSinf, kSined))
             return;
         [[fallthrough]];
     case kSined:
-        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->w);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(axisIn)->w);
         sine = f[0];
         if (call.callGuest(8, kCosf, kCosined))
             return;
@@ -3553,7 +3576,7 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
     default:
         return;
     }
-    const uint32_t m = call.reg(s1), axis = call.reg(s0);
+    const uint32_t m = call.reg(s1), axis = axisIn;
     // type: axis FVector
     // type: m Matrix4
     const auto a = [&](uint32_t i) { return call.read<uint32_t>(axis + 4 * i); };
@@ -3651,6 +3674,15 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     {
         kMathfCrossProduct = 0x1da6a8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kAtanf = 0x213530, kSqrtf = 0x2142d0, kAxisCrossed = 0x1dad00, kAxisNormalized = 0x1dad0c, kDotDone = 0x1dad18, kProjected = 0x1dad2c, kRowsAdded = 0x1dad40, kMidpoint = 0x1dad54, kFromMidpoint1 = 0x1dad68, kFromMidpoint2 = 0x1dad7c, kSideCrossed = 0x1dade8, kSideAdded = 0x1dadf8, kRooted = 0x1dae6c, kAngleDone = 0x1dae74, kComponent = 0x1dabd0, kRow = 0x1dabb8, kRowLength = 0x1dac10
     };
+    const RegVar rowsMidpoint{call, s0}; // s0, role 1
+    const RegVar sideVector{call, s0}; // s0, role 2
+    const RegVar toRow{call, s1}; // s1, role 9
+    const RegVar matrixA{call, s2}; // s2, role 1
+    const RegVar currentRow{call, s2}; // s2, role 2
+    const RegVar projection{call, s3}; // s3, role 1
+    const RegVar axisOut{call, s4}; // s4, role 1
+    const RegVar matrixB{call, s5}; // s5, role 1
+    const RegVar projFromMid{call, s5}; // s5, role 2
     uint32_t fvector = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -3702,17 +3734,17 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
         call.leave(v0, 0x0u);
         call.leave(a1, rowLenSqAt);
         call.leave(s1, 0);
-        call.leave64(s2, firstMatrix);
-        call.leave64(s4, axis);
-        fvector = call.reg(s4);
-        call.leave64(s5, secondMatrix);
+        matrixA.setFull(firstMatrix);
+        axisOut.setFull(axis);
+        fvector = axisOut;
+        matrixB.setFull(secondMatrix);
     }
 row:
     call.leave(a2, 2);
-    call.leave(a0, call.reg(v0) + call.reg(s2));
+    call.leave(a0, call.reg(v0) + matrixA);
     call.leave(v1, call.reg(v0) + call.sp());
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.leave(v0, call.reg(v0) + matrixB);
     while (true)
     {
 component:
@@ -3828,39 +3860,39 @@ rowLength:
             const uint32_t otherRowOffset = call.reg(a2) << 4;
             const uint32_t lhs = call.sp() + call.reg(s1);
             const uint32_t rhs = call.sp() + otherRowOffset;
-            const uint64_t result = call.reg64(s4);
-            const uint32_t rowAt = call.reg(s2) + call.reg(s1);
+            const uint64_t result = axisOut.full();
+            const uint32_t rowAt = matrixA + call.reg(s1);
             call.leave64(a0, result);
             call.leave(a1, lhs);
             call.leave(a2, rhs);
-            call.leave(s2, rowAt);
+            currentRow = rowAt;
         }
         if (call.callGuest(8, kMathfCrossProduct, kAxisCrossed)) return;
     axisCrossed:
-        if (call.callGuest(8, kMathfNormalize, kAxisNormalized, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kMathfNormalize, kAxisNormalized, {argIn64(a0, axisOut.full()), argIn64(a1, axisOut.full())})) return;
     axisNormalized:
-        if (call.callGuest(8, kMathfDotProduct, kDotDone, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfDotProduct, kDotDone, {argIn64(a0, axisOut.full()), argIn64(a1, currentRow.full())})) return;
     dotDone:
-        call.leave(s3, call.sp() + offsetof(MathfMatricesToRotAxisFrame, axisProjection));
+        projection = call.sp() + offsetof(MathfMatricesToRotAxisFrame, axisProjection);
         f[12] = f[0];
-        if (call.callGuest(8, kMathfScaleVector, kProjected, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kMathfScaleVector, kProjected, {argIn64(a0, projection.full()), argIn64(a1, axisOut.full())})) return;
     projected:
-        call.leave(s0, call.sp() + offsetof(MathfMatricesToRotAxisFrame, rowMidpoint));
-        if (call.callGuest(8, kMathfAddVector, kRowsAdded, {argIn(a2, call.reg(s5) + call.reg(s1)), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
+        rowsMidpoint = call.sp() + offsetof(MathfMatricesToRotAxisFrame, rowMidpoint);
+        if (call.callGuest(8, kMathfAddVector, kRowsAdded, {argIn(a2, matrixB + call.reg(s1)), argIn64(a0, rowsMidpoint.full()), argIn64(a1, currentRow.full())})) return;
     rowsAdded:
         {
             f[12] = 0x3f000000u;
-            const uint64_t out = call.reg64(s0);
-            const uint64_t source = call.reg64(s0);
+            const uint64_t out = rowsMidpoint.full();
+            const uint64_t source = rowsMidpoint.full();
             call.leave(at, 0x3f000000);
             if (call.callGuest(8, kMathfScaleVector, kMidpoint, {argIn64(a0, out), argIn64(a1, source)})) return;
         }
     midpoint:
-        call.leave(s5, call.sp() + offsetof(MathfMatricesToRotAxisFrame, projFromMidX));
-        if (call.callGuest(8, kMathfSubVector, kFromMidpoint1, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s5)), argIn64(a2, call.reg64(s0))})) return;
+        projFromMid = call.sp() + offsetof(MathfMatricesToRotAxisFrame, projFromMidX);
+        if (call.callGuest(8, kMathfSubVector, kFromMidpoint1, {argIn64(a1, projection.full()), argIn64(a0, projFromMid.full()), argIn64(a2, rowsMidpoint.full())})) return;
     fromMidpoint1:
-        call.leave(s1, call.sp() + offsetof(MathfMatricesToRotAxisFrame, toRowX));
-        if (call.callGuest(8, kMathfSubVector, kFromMidpoint2, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
+        toRow = call.sp() + offsetof(MathfMatricesToRotAxisFrame, toRowX);
+        if (call.callGuest(8, kMathfSubVector, kFromMidpoint2, {argIn64(a1, currentRow.full()), argIn64(a2, rowsMidpoint.full()), argIn64(a0, toRow.full())})) return;
     fromMidpoint2:
         {
             const uint32_t projFromMidX2 = as<MathfMatricesToRotAxisFrame>(call.sp())->projFromMidX;
@@ -3896,8 +3928,8 @@ rowLength:
             as<FVector>(fvector)->w = std::bit_cast<float>(static_cast<uint32_t>(c3_14159));
             goto done;
         }
-        call.leave(s0, call.sp() + offsetof(MathfMatricesToRotAxisFrame, sideX));
-        if (call.callGuest(8, kMathfCrossProduct, kSideCrossed, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
+        sideVector = call.sp() + offsetof(MathfMatricesToRotAxisFrame, sideX);
+        if (call.callGuest(8, kMathfCrossProduct, kSideCrossed, {argIn64(a1, projFromMid.full()), argIn64(a2, toRow.full()), argIn64(a0, sideVector.full())})) return;
     sideCrossed:
         call.move(a0, s0);
         call.move(a2, s4);
@@ -4361,6 +4393,9 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
     {
         kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778, kMathfCopyVector = 0x1daf88, kNormalCopied = 0x1dc4bc, kRow0Crossed = 0x1dc4cc, kRow1FromCs = 0x1dc510, kRow1Normalized = 0x1dc51c, kTempCrossed = 0x1dc52c, kRow0Normalized = 0x1dc540, kRow1Again = 0x1dc550, kRow1Done = 0x1dc55c, kRow0Kept = 0x1dc56c, kTempCrossed2 = 0x1dc57c, kRow1Normalized2 = 0x1dc590, kRow0Again = 0x1dc5a0, kRow0Done = 0x1dc5ac
     };
+    const RegVar row0{call, s0}; // s0, role 1
+    const RegVar row1{call, s1}; // s1, role 1
+    const RegVar row2{call, s2}; // s2, role 1
     const RegVar coordSysPtr{call, s3}; // s3
     uint32_t coordSystem = coordSysPtr; // what s3 holds (a resume re-enters here)
     uint32_t matrix4 = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -4413,16 +4448,16 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
             const uint64_t csSaved = csArg;
             call.leave(a0, destination);
             call.leave64(a1, source);
-            call.leave64(s0, row0At);
-            call.leave(s1, row1At);
-            call.leave(s2, destination);
+            row0.setFull(row0At);
+            row1 = row1At;
+            row2 = destination;
             coordSysPtr.setFull(csSaved);
             coordSystem = coordSysPtr;
         }
     }
     if (call.callGuest(8, kMathfCopyVector, kNormalCopied)) return;
 normalCopied:
-    if (call.callGuest(8, kMathfCrossProduct, kRow0Crossed, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfCrossProduct, kRow0Crossed, {argIn64(a0, row0.full()), argIn64(a1, row1.full()), argIn64(a2, row2.full())})) return;
 row0Crossed:
     {
          // type: s0 Matrix4
@@ -4444,11 +4479,11 @@ row0Crossed:
     call.move(a0, s0);
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kMathfCrossProduct, kRow1FromCs, {argIn(a1, coordSystem + 0x20), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfCrossProduct, kRow1FromCs, {argIn(a1, coordSystem + 0x20), argIn64(a0, row1.full()), argIn64(a2, row2.full())})) return;
     row1FromCs:
-        if (call.callGuest(8, kMathfNormalize, kRow1Normalized, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kMathfNormalize, kRow1Normalized, {argIn64(a0, row1.full()), argIn64(a1, row1.full())})) return;
     row1Normalized:
-        if (call.callGuest(8, kMathfCrossProduct, kTempCrossed, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
+        if (call.callGuest(8, kMathfCrossProduct, kTempCrossed, {argIn64(a0, call.reg64(sp)), argIn64(a1, row2.full()), argIn64(a2, row1.full())})) return;
     tempCrossed:
         crossZ = as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->crossZ;
         f[0] = crossZ;
@@ -4457,7 +4492,7 @@ row0Crossed:
         as<Matrix4>(matrix4)->m02 = std::bit_cast<float>(static_cast<uint32_t>(crossZ));
         if (call.callGuest(8, kMathfNormalize, kRow0Normalized)) return;
     row0Normalized:
-        if (call.callGuest(8, kMathfCrossProduct, kRow1Again, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2)), argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kMathfCrossProduct, kRow1Again, {argIn64(a1, row0.full()), argIn64(a2, row2.full()), argIn64(a0, row1.full())})) return;
     row1Again:
         call.move(a0, s1);
         call.move(a1, a0);
@@ -4467,9 +4502,9 @@ row0Crossed:
     }
     else
     {
-        if (call.callGuest(8, kMathfNormalize, kRow0Kept, {argIn64(a1, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfNormalize, kRow0Kept, {argIn64(a1, row0.full())})) return;
     row0Kept:
-        if (call.callGuest(8, kMathfCrossProduct, kTempCrossed2, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfCrossProduct, kTempCrossed2, {argIn64(a0, call.reg64(sp)), argIn64(a1, row2.full()), argIn64(a2, row0.full())})) return;
     tempCrossed2:
         crossZ2 = as<MathfMatrixFromCsAndPlaneFrame>(call.sp())->crossZ;
         f[0] = crossZ2;
@@ -4479,7 +4514,7 @@ row0Crossed:
         as<Matrix4>(matrix4)->m12 = std::bit_cast<float>(static_cast<uint32_t>(crossZ2));
         if (call.callGuest(8, kMathfNormalize, kRow1Normalized2)) return;
     row1Normalized2:
-        if (call.callGuest(8, kMathfCrossProduct, kRow0Again, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfCrossProduct, kRow0Again, {argIn64(a1, row1.full()), argIn64(a2, row2.full()), argIn64(a0, row0.full())})) return;
     row0Again:
         call.move(a0, s0);
         call.move(a1, a0);

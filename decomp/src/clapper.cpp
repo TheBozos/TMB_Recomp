@@ -123,6 +123,8 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     {
         kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToFrame = 0x1bdf90, kAnimationResetSpeed = 0x1be3a0, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x1152d0, kAfterMathfSetFVector2 = 0x1152ec, kAfterAnimationGetHandle1 = 0x115318, kAfterAnimationGetHandle2 = 0x11532c, kAfterMathfSetFVector3 = 0x115368, kAfterMathfSetFVector4 = 0x115384, kAfterAnimationGetHandle3 = 0x1153b8, kAfterAnimationGetHandle4 = 0x1153cc, kAfterAnimationSetToFrame = 0x115400, kAfterAnimationResetSpeed = 0x115408, kAfterAnimationStart = 0x115414, kClearCamera = 0x115430, kClearHit = 0x115458
     };
+    const RegVar clappers{call, s0}; // s0, role 1
+    const RegVar secondAnimSlot{call, s1}; // s1, role 1,2,3
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -174,8 +176,8 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
         call.leave(v0, levelBelow8);
         call.leave(v1, level);
         call.leave(a0, 7);
-        call.leave64(s0, clappersArg);
-        self = call.reg(s0);
+        clappers.setFull(clappersArg);
+        self = clappers;
     }
     if (wide(level) == 7ull)
         goto level7;
@@ -201,7 +203,7 @@ level1:
         f[20] = 0x42480000u;
         f[12] = 0xc3e00000u;
         vecY = 0xc4408000u; // -770.0f
-        const uint64_t vector3 = call.reg64(s0);
+        const uint64_t vector3 = clappers.full();
         fieldAt<&Clappers::hitId1>(self + 0x70) = 0x2719u;
         vecZ = 0x42480000u;
         fieldAt<&Clappers::hitId2>(self + 0x74) = 0x271au;
@@ -210,7 +212,7 @@ level1:
         call.leave(v0, 0x2719);
         call.leave(v1, 0x271a);
         call.leave64(a0, vector3);
-        call.leave(s1, secondAnim);
+        secondAnimSlot = secondAnim;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -237,7 +239,7 @@ afterMathfSetFVector2:
     fieldAt<&Clappers::side1Y>(self + 0x60) = side2X;
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x13ec), argIn(a2, 0), argIn(a3, 2)})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, secondAnimSlot.full()), argIn(a1, 0x13ec), argIn(a2, 0), argIn(a3, 2)})) return;
 afterAnimationGetHandle2:
     call.leave(v0, fieldAt<&AnimHandle::charInstance>(self + 0x40));
     goto start;
@@ -246,7 +248,7 @@ level7:
         f[20] = 0;
         f[21] = 0x42200000u;
         f[12] = 0xc3390000u;
-        const uint64_t vector4 = call.reg64(s0);
+        const uint64_t vector4 = clappers.full();
         as<Clappers>(self)->hitId1 = 0x2776u;
         vecY = 0u;
         as<Clappers>(self)->hitId2 = 0x2775u;
@@ -265,7 +267,7 @@ afterMathfSetFVector3:
         vecY = f[20];
         call.leave(at, 0x43430000);
         call.leave(a0, vector2);
-        call.leave(s1, secondAnim2);
+        secondAnimSlot = secondAnim2;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
@@ -281,12 +283,12 @@ afterMathfSetFVector4:
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, animHandle), argIn(a1, 0x13ed), argIn(a2, 0), argIn(a3, 0xa)})) return;
     }
 afterAnimationGetHandle3:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x13ed), argIn(a2, 0), argIn(a3, 0xb)})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn64(a0, secondAnimSlot.full()), argIn(a1, 0x13ed), argIn(a2, 0), argIn(a3, 0xb)})) return;
 afterAnimationGetHandle4:
     call.leave(v0, as<Clappers>(self)->anim1[0].charInstance);
     goto start;
 noClapper:
-    call.leave(s1, self + 0x4c);
+    secondAnimSlot = self + 0x4c;
     as<Clappers>(self)->anim2[0].charInstance = 0;
     call.leave(v0, as<Clappers>(self)->anim1[0].charInstance);
 start:
@@ -304,11 +306,11 @@ start:
             goto clearSlots;
         }
         f[12] = 0;
-        if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame, {argIn64(a0, secondAnimSlot.full())})) return;
     afterAnimationSetToFrame:
-        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, secondAnimSlot.full())})) return;
     afterAnimationResetSpeed:
-        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart, {argIn64(a0, secondAnimSlot.full()), argIn(a1, 1)})) return;
     afterAnimationStart:
         {
             fieldAt<&Clappers::timer>(self + 0x6c) = 0x78u;
@@ -377,6 +379,11 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
     {
         kClapperClearHits = 0x115490, kReattachCamera = 0x115b28, kPlayClapperSound = 0x17d988, kAnimationStart = 0x1bde30, kAnimationResetSpeed = 0x1be3a0, kAnimationIsRunning = 0x1be660, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterTimerGetFieldsLastFrame1 = 0x1154ec, kAfterAnimationResetSpeed = 0x115508, kAfterAnimationStart1 = 0x115514, kAfterReattachCamera = 0x11555c, kAfterAnimationIsRunning1 = 0x1155a4, kAfterTimerGetFieldsLastFrame2 = 0x1155c0, kAfterAnimationStart2 = 0x1155dc, kAfterAnimationIsRunning2 = 0x115610, kAfterTimerGetFieldsLastFrame3 = 0x115634, kAfterAnimationStart3 = 0x115650, kAfterAnimationIsRunning3 = 0x115668, kNextCamera = 0x115548, kNextHit = 0x115578, kReleaseHit = 0x115688
     };
+    const RegVar clapAnim{call, s0}; // s0, role 1
+    const RegVar cameraSlotAt{call, s0}; // s0, role 2,3
+    const RegVar cameraIndex{call, s1}; // s1, role 1,2
+    const RegVar hitsLeft{call, s1}; // s1, role 3,4,5,6
+    const RegVar clappers{call, s2}; // s2, role 1
     const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -423,7 +430,7 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
         call.leave(v0, 0x4e0000);
         call.leave(v1, stageMinus1Below6);
         call.leave(a0, stageMinus1);
-        call.leave64(s2, clappersArg);
+        clappers.setFull(clappersArg);
     }
     if (wide(stageMinus1Below6) == 0)
         goto done;
@@ -446,21 +453,21 @@ stage1:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
     {
-        const uint32_t timer = fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c);
+        const uint32_t timer = fieldAt<&Clappers::timer>(clappers + 0x6c);
         timerLeft = timer - call.reg(v0);
-        fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = timerLeft;
+        fieldAt<&Clappers::timer>(clappers + 0x6c) = timerLeft;
         call.leave(v1, timerLeft);
     }
     if (static_cast<int64_t>(wide(timerLeft)) <= 0)
     {
-        call.leave(s0, call.reg(s2) + 0x40);
-        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, call.reg64(s0))})) return;
+        clapAnim = clappers + 0x40;
+        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, clapAnim.full())})) return;
     afterAnimationResetSpeed:
-        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn64(a0, clapAnim.full()), argIn(a1, 1)})) return;
     afterAnimationStart1:
         {
-            fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = 0x78u;
-            fieldAt<&Clappers::stage>(call.reg(s2) + 0x58) = 2u;
+            fieldAt<&Clappers::timer>(clappers + 0x6c) = 0x78u;
+            fieldAt<&Clappers::stage>(clappers + 0x58) = 2u;
             call.leave(v0, 0x78);
             call.leave(v1, 2);
         }
@@ -468,41 +475,41 @@ afterTimerGetFieldsLastFrame1:
         call.jumpGuest(kPlayClapperSound);
         return;
     }
-    call.leave(s0, call.reg(s2) + 0x20);
-    call.leave(s1, 0);
-    call.leave(s2, call.reg(s2) + 0x30);
+    cameraSlotAt = clappers + 0x20;
+    cameraIndex = 0;
+    call.leave(s2, clappers + 0x30);
     while (true)
     {
 nextCamera:
-        cameraSlots = element<&Clappers::cameraSlots>(call.reg(s0));
+        cameraSlots = element<&Clappers::cameraSlots>(cameraSlotAt);
         call.leave(v0, cameraSlots);
         call.leave(a0, sdata->game);
         if (wide(cameraSlots) != 0)
         {
-            if (call.callGuest(8, kReattachCamera, kAfterReattachCamera, {argIn64(a1, call.reg64(s1))})) return;
+            if (call.callGuest(8, kReattachCamera, kAfterReattachCamera, {argIn64(a1, cameraIndex.full())})) return;
         afterReattachCamera:
-            element<&Clappers::cameraSlots>(call.reg(s0)) = 0;
+            element<&Clappers::cameraSlots>(cameraSlotAt) = 0;
         }
         {
-            const uint32_t nextSlot = call.reg(s1) + 1;
+            const uint32_t nextSlot = cameraIndex + 1;
             slotBelow4 = static_cast<int64_t>(wide(nextSlot)) < 4;
-            const uint32_t nextSlotAt = call.reg(s0) + 4;
+            const uint32_t nextSlotAt = cameraSlotAt + 4;
             call.leave(v0, slotBelow4);
-            call.leave(s0, nextSlotAt);
-            call.leave(s1, nextSlot);
+            cameraSlotAt = nextSlotAt;
+            cameraIndex = nextSlot;
         }
         if (wide(slotBelow4) == 0)
             break;
         if (call.checkpoint(32, kNextCamera)) return;
     }
     call.move(a0, s2);
-    call.leave(s1, 3);
+    hitsLeft = 3;
     while (true)
     {
 nextHit:
         hitSlots = element<&Clappers::hitSlots>(call.reg(a0));
         call.leave(v0, hitSlots);
-        call.leave(s1, call.reg(s1) - 0x1);
+        hitsLeft = hitsLeft - 0x1;
         if (wide(hitSlots) != 0)
         {
             // type: v0 Vehicle
@@ -510,7 +517,7 @@ nextHit:
             element<&Clappers::hitSlots>(call.reg(a0)) = 0;
         }
         call.leave(a0, call.reg(a0) + 4);
-        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+        if (static_cast<int64_t>(hitsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kNextHit)) return;
     }
@@ -590,13 +597,13 @@ afterAnimationIsRunning3:
         call.write<uint32_t>(call.reg(s2) + 0x6c, 0xb4u);
         call.leave(v1, 0xb4);
         call.leave(a0, hitSlotsAt);
-        call.leave(s1, 3);
+        hitsLeft = 3;
     }
     while (true)
     {
 releaseHit:
         call.leave(v0, call.read<uint32_t>(call.reg(a0)));
-        call.leave(s1, call.reg(s1) - 0x1);
+        hitsLeft = hitsLeft - 0x1;
         if (call.reg64(v0) != 0)
         {
             // type: v0 Vehicle
@@ -604,7 +611,7 @@ releaseHit:
             call.write<uint32_t>(call.reg(a0), 0);
         }
         call.leave(a0, call.reg(a0) + 4);
-        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+        if (static_cast<int64_t>(hitsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kReleaseHit)) return;
     }
@@ -643,6 +650,7 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     {
         kClapperClearHits = 0x115490, kAnimationSetSpeed = 0x1be2e0, kDpadd = 0x217f58, kDpsub = 0x217fb0, kDpcmp = 0x218540, kFptodp = 0x219b38, kAfterFptodp1 = 0x115750, kAfterDpcmp1 = 0x115760, kAfterDpsub1 = 0x115770, kAfterFptodp2 = 0x11577c, kAfterDpcmp2 = 0x11578c, kAfterDpsub2 = 0x1157a0, kAfterDpadd1 = 0x1157b0, kAfterDpcmp3 = 0x1157c0, kAfterAnimationSetSpeed1 = 0x1157ec, kAfterFptodp3 = 0x115818, kAfterDpcmp4 = 0x115828, kAfterDpsub3 = 0x115838, kAfterFptodp4 = 0x115844, kAfterDpcmp5 = 0x115854, kAfterDpsub4 = 0x115868, kAfterDpadd2 = 0x115878, kAfterDpcmp6 = 0x115888, kAfterAnimationSetSpeed2 = 0x1158b8, kAfterClearHits = 0x1158d0
     };
+    const RegVar clapperSet{call, s1}; // s1, role 1
     uint32_t clappersSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -701,8 +709,8 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         as<ClappersClapperHitFrame>(call.sp())->savedF20 = f[20];
         closed2 = as<Clappers>(static_cast<uint32_t>(clappers))->closed;
         call.leave(v0, closed2);
-        call.leave64(s1, clappers);
-        clappersSaved = call.reg(s1);
+        clapperSet.setFull(clappers);
+        clappersSaved = clapperSet;
         call.leave(s5, 0);
     }
     if (wide(closed2) != 0)
@@ -888,7 +896,7 @@ otherDone:
     as<Clappers>(clappersSaved)->side2Pressed = call.reg(v0);
     goto result;
 closed:
-    if (call.callGuest(8, kClapperClearHits, kAfterClearHits, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kClapperClearHits, kAfterClearHits, {argIn64(a0, clapperSet.full())})) return;
 afterClearHits:
     as<Clappers>(clappersSaved)->side1Pressed = 0;
     as<Clappers>(clappersSaved)->closed = 1u;
@@ -937,6 +945,8 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     {
         kDetachCamera = 0x115b38, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kVehicleStunCar = 0x1af4b8, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning = 0x115970, kAfterInitTakeHitInfo = 0x1159c8, kAfterDispatchHit = 0x1159e8, kAfterDetachCamera1 = 0x115aa8, kAfterDetachCamera2 = 0x115abc, kAfterVehicleStunCar = 0x115af4, kNextSlot = 0x115a08, kTakeSlot = 0x1159b4, kFreeSlot = 0x115a40, kNextStun = 0x115ad8
     };
+    const RegVar clapperSet{call, s0}; // s0, role 1
+    const RegVar hitCar{call, s1}; // s1, role 1
     const RegVar carPosition{call, s4}; // s4
     const RegVar cameraSlotsAt{call, s5}; // s5
     uint32_t vehiclePosition = carPosition; // what s4 holds (a resume re-enters here)
@@ -984,9 +994,9 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
             const uint64_t carArg = car;
             vehicle = static_cast<uint32_t>(carArg);
             call.leave(v0, closed2);
-            call.leave64(s0, clappersArg);
-            self = call.reg(s0);
-            call.leave64(s1, carArg);
+            clapperSet.setFull(clappersArg);
+            self = clapperSet;
+            hitCar.setFull(carArg);
         }
     }
     if (wide(closed2) != 0)
@@ -1029,7 +1039,7 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
 checkSlot:
     call.leave(a1, 0);
     call.leave(a0, 0);
-    if (call.reg64(v0) != call.reg64(s1))
+    if (call.reg64(v0) != hitCar.full())
         goto findSlot;
     call.leave(a1, 1);
     call.leave(s2, self + 0x30);
@@ -1084,7 +1094,7 @@ nextSlot:
     {
         hitSlots2 = element<&Clappers::hitSlots>(hitSlotAt);
         call.leave(v0, hitSlots2);
-        if (wide(hitSlots2) != call.reg64(s1))
+        if (wide(hitSlots2) != hitCar.full())
         {
             call.leave(a0, call.reg(a0) + 1);
             if (call.checkpoint(32, kNextSlot)) return;
@@ -1182,7 +1192,7 @@ nextStun:
     call.leave(s0, self + 4);
     self = call.reg(s0);
     call.leave(s2, call.reg(s2) - 0x1);
-    if (call.reg64(v0) == call.reg64(s1))
+    if (call.reg64(v0) == hitCar.full())
     {
          if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar)) return;
     }

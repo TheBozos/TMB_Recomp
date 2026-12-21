@@ -47,6 +47,7 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
         kCsCreate = 0x1d4e58, kHierSetCsEpNode = 0x1d4ed8, kHierCsAddToCsList = 0x1d4eb8, kCreated = 0x11ffd0,
         kNodeSet = 0x11ffec, kAdded = 0x11fff4
     };
+    const RegVar newCs{call, s0}; // s0, role 1
     uint32_t cs = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
@@ -57,18 +58,18 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
             return;
         [[fallthrough]];
     case kCreated:
-        call.move(s0, v0);
-        cs = call.reg(s0);
+        newCs.setFull(call.reg64(v0));
+        cs = newCs;
         call.leave(v0, 1);
-        if (call.reg64(s0) == 0)
+        if (newCs.full() == 0)
             break;
         call.move(a1, s1);
         as<HierCsPool>(cs)->drawMe = 1;
-        if (call.callGuest(8, kHierSetCsEpNode, kNodeSet, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kHierSetCsEpNode, kNodeSet, {argIn64(a0, newCs.full())}))
             return;
         [[fallthrough]];
     case kNodeSet:
-        if (call.callGuest(8, kHierCsAddToCsList, kAdded, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kHierCsAddToCsList, kAdded, {argIn64(a0, newCs.full())}))
             return;
         [[fallthrough]];
     case kAdded:
@@ -100,6 +101,8 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     {
         kAnimationSetInstance = 0x1bfc50, kAnimationSetGlobal = 0x1bfe50, kDbsTraverse = 0x1c0300, kDbsRelocateViaPtrListFile = 0x1c0c28, kGetNgpFilesLoaded = 0x1c25a0, kGetNgpAddr = 0x1c2620, kHdSaveColGrid = 0x1c8780, kAfterHdSaveColGrid = 0x11f91c, kAfterGetNgpAddr = 0x11f930, kAfterDbsRelocateViaPtrListFile = 0x11f940, kAfterAnimationSetGlobal = 0x11f980, kAfterAnimationSetInstance = 0x11fa04, kAfterDbsTraverse = 0x11fa14, kAfterGetNgpFilesLoaded = 0x11fa30, kNextGlobal = 0x11f958, kNextNode = 0x11f9b0, kNextFile = 0x11f928
     };
+    const RegVar fileList{call, s1}; // s1, role 1
+    const RegVar procCodePage{call, s5}; // s5, role 1
     const RegVar listIndex{call, s0}; // s0
     const RegVar nodeList{call, s2}; // s2
     const RegVar ngpIndex{call, s3}; // s3
@@ -143,16 +146,16 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     file = ngpIndex;
     if (call.callGuest(8, kHdSaveColGrid, kAfterHdSaveColGrid)) return;
 afterHdSaveColGrid:
-    call.leave(s5, 0x120000);
-    procPage = call.reg(s5);
+    procCodePage = 0x120000;
+    procPage = procCodePage;
     goto checkFile;
 nextFile:
     listIndex = 0;
     nodeIndex = listIndex;
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr)) return;
 afterGetNgpAddr:
-    call.move(s1, v0);
-    ngpFile = call.reg(s1);
+    fileList.setFull(call.reg64(v0));
+    ngpFile = fileList;
     if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile, {argIn64(a0, ngpIndex.full()), argIn64(a1, call.reg64(s6))})) return;
 afterDbsRelocateViaPtrListFile:
     rootCount = as<NgpFile>(ngpFile)->rootCount;
@@ -319,6 +322,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     {
         kCityInit = 0x115110, kPrisonAddNode = 0x120010, kAddDestruct = 0x1212d0, kFreewayAddNode = 0x12e0c8, kVehicleParse = 0x130bc0, kFodderParse = 0x130fc8, kAddStand = 0x1372d0, kParseHudElements = 0x13acb0, kHighwayLoopAddNode = 0x142cf0, kJunkyardInit = 0x144140, kAddPedEpNode = 0x153470, kAddPickupEpNode = 0x1556a0, kPrisonShipParseNode = 0x159950, kAddEpNode = 0x1628d0, kSuburbInit = 0x1870a0, kAddWeaponEpNode = 0x1ba2e8, kParticleParseTexture = 0x1dfa68, kTdSetEpNode = 0x1eeb28, kViewSetWorldEpNode = 0x1fd268, kViewSetSkyEntry = 0x1fd318, kAfterViewSetWorldEpNode = 0x11fc58, kAfterViewSetSkyEntry1 = 0x11fc74, kAfterViewSetSkyEntry2 = 0x11fc80, kAfterViewSetSkyEntry3 = 0x11fc8c, kAfterViewSetSkyEntry4 = 0x11fc98, kAfterTdSetEpNode = 0x11fcc0, kAfterVehicleParse = 0x11fce0, kAfterFodderParse = 0x11fcfc, kAfterAddPedEpNode = 0x11fd14, kAfterAddWeaponEpNode = 0x11fd3c, kAfterAddPickupEpNode = 0x11fd68, kAfterAddStand = 0x11fd9c, kAfterAddDestruct = 0x11fdb8, kAfterParticleParseTexture = 0x11fdd8, kAfterParseHudElements = 0x11fe64, kAfterAddEpNode = 0x11fe84, kAfterJunkyardInit = 0x11fea8, kAfterPrisonAddNode = 0x11fed4, kAfterFreewayAddNode = 0x11ff00, kAfterSuburbInit = 0x11ff1c, kAfterCityInit = 0x11ff38, kAfterHighwayLoopAddNode = 0x11ff60, kAfterPrisonShipParseNode = 0x11ffa8, kFindCar180 = 0x11fb20, kFindCar1c0 = 0x11fb88, kFindCar40 = 0x11fbf0
     };
+    const RegVar procNode{call, s0}; // s0, role 1
     uint32_t hierhead2Saved = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
     switch (call.from)
@@ -392,8 +396,8 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
         call.leave64(a3, atArg);
         call.leave64(t0, matrix);
         call.leave(t1, word);
-        call.leave64(s0, hierhead2);
-        hierhead2Saved = call.reg(s0);
+        procNode.setFull(hierhead2);
+        hierhead2Saved = procNode;
     }
     if (wide(nodeId) == 0)
     {

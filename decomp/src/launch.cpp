@@ -371,6 +371,9 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
     constexpr uint32_t kManhatDist = 0x1dbb28, kLoop = 0x14bf08, kMeasured = 0x14bf34;
     constexpr uint32_t kFirst = 1; // the first vehicle, entered from the entry
     constexpr uint32_t kFarthest = 0x461c4000 /* 10000f */, kVehicleSize = 0x2d00, kFifty = 0x42480000;
+    const RegVar candidateCar{call, s0}; // s0, role 1
+    const RegVar carCount{call, s3}; // s3, role 1
+    const RegVar carIndex{call, s4}; // s4, role 1,2
     const RegVar carOffset{call, s2}; // s2
     uint32_t otherCar = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicleOffset = carOffset; // what s2 holds (a resume re-enters here)
@@ -404,8 +407,8 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                 call.leave(v0, gameHigh);
                 call.leave(v1, game);
                 call.leave(s1, 0);
-                call.leave(s3, vehicleCount);
-                call.leave(s4, 0);
+                carCount = vehicleCount;
+                carIndex = 0;
                 call.leave64(s5, skipVehicleKept);
                 call.leave64(s6, positionKept);
                 call.leave64(fp, launcherKept);
@@ -432,9 +435,9 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                 call.leave(v1, sdata->game);
             if (from != kMeasured)
             {
-                call.leave(s0, call.reg(v1) + vehicleOffset);
-                otherCar = call.reg(s0);
-                bool skip = call.reg64(s0) == call.reg64(s5);
+                candidateCar = call.reg(v1) + vehicleOffset;
+                otherCar = candidateCar;
+                bool skip = candidateCar.full() == call.reg64(s5);
                 if (!skip)
                 {
                     state = as<Vehicle>(otherCar)->state;
@@ -463,8 +466,8 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                     call.move(s1, s0);
                 }
             }
-            call.leave(s4, call.reg(s4) + 1);
-            const bool more = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s3));
+            carIndex = carIndex + 1;
+            const bool more = static_cast<int64_t>(carIndex.full()) < static_cast<int64_t>(carCount.full());
             call.leave(v0, more);
             carOffset = vehicleOffset + kVehicleSize;
             vehicleOffset = carOffset;
@@ -504,14 +507,15 @@ TMB_ROUTINE(0x1504c8, "UpdateSpectre__8LauncherP7Vehicle", calls, none)
         v0 = 2, a0 = 4, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
     };
     constexpr uint32_t kGetLockOn = 0x14ba40, kLocked = 0x150514;
+    const RegVar thisLauncher{call, s0}; // s0, role 1
     uint32_t launcher = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t weapon = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
     {
         call.open64(0x40, {{s0, 0x10}, {ra, 0x30}, {s1, 0x20}});
-        call.move(s0, a0);
-        launcher = call.reg(s0);
+        thisLauncher.setFull(call.reg64(a0));
+        launcher = thisLauncher;
         const uint32_t self = launcher;
         const uint32_t locked = as<Launcher>(self)->specialTarget;
         // type: locked Vehicle
@@ -531,7 +535,7 @@ TMB_ROUTINE(0x1504c8, "UpdateSpectre__8LauncherP7Vehicle", calls, none)
         f[12] = sdata->SPECTRE_MISSILE_LOCK_ANGLE;
         if (static_cast<int32_t>(weaponAmmo) <= 0)
             return call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
-        if (call.callGuest(8, kGetLockOn, kLocked, {argIn64(a0, call.reg64(s0)), argIn(a2, self + 0x2f4), argIn(a3, call.sp())}))
+        if (call.callGuest(8, kGetLockOn, kLocked, {argIn64(a0, thisLauncher.full()), argIn(a2, self + 0x2f4), argIn(a3, call.sp())}))
             return;
     }
     else if (call.from != kLocked)
@@ -585,6 +589,7 @@ TMB_ROUTINE(0x14d238, "UpdateZoomies__8LauncherP7Vehicle", calls, none)
     };
     constexpr uint32_t kOne = 0x3f800000, kTwo = 0x40000000;
     constexpr uint32_t kZoomie = 13, kZoomieAnimation = 5;
+    const RegVar thisCar{call, s1}; // s1, role 1
     uint32_t launcher = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -616,8 +621,8 @@ TMB_ROUTINE(0x14d238, "UpdateZoomies__8LauncherP7Vehicle", calls, none)
     case kDivided:
         hi = ctx->hi;
         call.leave64(v1, hi);
-        call.move(s1, a1);
-        vehicle = call.reg(s1);
+        thisCar.setFull(call.reg64(a1));
+        vehicle = thisCar;
         if (hi != 0)
             goto counted;
         if (call.callGuest(8, kMulTransVec, kTransformed, {argIn(a0, as<Vehicle>(vehicle)->cs + 0x20), argIn(a1, launcher + 0x4c0), argIn(a2, call.sp())}))
@@ -629,11 +634,11 @@ TMB_ROUTINE(0x14d238, "UpdateZoomies__8LauncherP7Vehicle", calls, none)
         [[fallthrough]];
     case kAdded:
         f[12] = sdata->ZOOMIE_MISSILE_LOCK_ANGLE;
-        if (call.callGuest(8, kGetLockOn, kLocked, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, call.sp() + offsetof(LauncherUpdateZoomiesFrame, target)), argIn(a3, call.sp() + offsetof(LauncherUpdateZoomiesFrame, lockPoint))}))
+        if (call.callGuest(8, kGetLockOn, kLocked, {argIn64(a0, call.reg64(s0)), argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherUpdateZoomiesFrame, target)), argIn(a3, call.sp() + offsetof(LauncherUpdateZoomiesFrame, lockPoint))}))
             return;
         [[fallthrough]];
     case kLocked:
-        if (call.callGuest(8, kCreateWeapon, kCreated, {argIn(a0, sdata->game), argIn(a1, kZoomie), argIn(a3, as<LauncherUpdateZoomiesFrame>(call.sp())->target), argIn64(a2, call.reg64(s1)), argIn(t0, as<LauncherUpdateZoomiesFrame>(call.sp())->lockPoint)}))
+        if (call.callGuest(8, kCreateWeapon, kCreated, {argIn(a0, sdata->game), argIn(a1, kZoomie), argIn(a3, as<LauncherUpdateZoomiesFrame>(call.sp())->target), argIn64(a2, thisCar.full()), argIn(t0, as<LauncherUpdateZoomiesFrame>(call.sp())->lockPoint)}))
             return;
         [[fallthrough]];
     case kCreated:
@@ -677,14 +682,14 @@ TMB_ROUTINE(0x14d238, "UpdateZoomies__8LauncherP7Vehicle", calls, none)
                 return;
             break;
         }
-        if (call.callGuest(8, kDecrementCount, kDecremented, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s1)), argIn(a2, kZoomieAnimation)}))
+        if (call.callGuest(8, kDecrementCount, kDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, kZoomieAnimation)}))
             return;
     }
         [[fallthrough]];
     case kDecremented:
         call.leave(at, kTwo);
         f[12] = kTwo;
-        if (call.callGuest(8, kReverseAnimation, kReversed, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, kZoomieAnimation), argIn(a3, 0)}))
+        if (call.callGuest(8, kReverseAnimation, kReversed, {argIn64(a0, call.reg64(s0)), argIn64(a1, thisCar.full()), argIn(a2, kZoomieAnimation), argIn(a3, 0)}))
             return;
         break;
     case kStarted:
@@ -1002,6 +1007,9 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
     };
     constexpr int16_t kMaxTurn = -0x61d0;                     // 0.349f (20 degrees; a literal off gp)
     constexpr int16_t kRate = -0x61cc, kTiny = -0x61c8;       // 0.15f, 0.0001f
+    const RegVar aimAngles{call, s0}; // s0, role 1
+    const RegVar gunTipPoint{call, s0}; // s0, role 2
+    const RegVar aimMatrix{call, s1}; // s1, role 1
     uint32_t vehicle = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1041,7 +1049,7 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
         as<Launcher>(self)->specialTarget = static_cast<uint32_t>(closestCar);
         if (closestCar == 0)
             goto rebuild;
-        call.leave(s0, call.sp() + offsetof(LauncherUpdateTankerFrame, frameAngles));
+        aimAngles = call.sp() + offsetof(LauncherUpdateTankerFrame, frameAngles);
         call.move(a0, s0);
         call.leave(a1, cs() + 0x60);
         if (call.callGuest(8, kCopyVector, kCopied))
@@ -1063,21 +1071,21 @@ TMB_ROUTINE(0x151358, "UpdateTanker__8LauncherP7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kBoundTurret:
-        call.leave(s1, call.sp() + offsetof(LauncherUpdateTankerFrame, frameMatrix));
-        if (call.callGuest(8, kRotMatrixRPH, kFramed, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))}))
+        aimMatrix = call.sp() + offsetof(LauncherUpdateTankerFrame, frameMatrix);
+        if (call.callGuest(8, kRotMatrixRPH, kFramed, {argIn64(a1, aimAngles.full()), argIn64(a0, aimMatrix.full())}))
             return;
         [[fallthrough]];
     case kFramed:
-        call.leave(s0, call.sp() + offsetof(LauncherUpdateTankerFrame, gunTip));
-        if (call.callGuest(8, kMulTransVec, kTransformed, {argIn(a1, sym::tankerOriginToRot), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s0))}))
+        gunTipPoint = call.sp() + offsetof(LauncherUpdateTankerFrame, gunTip);
+        if (call.callGuest(8, kMulTransVec, kTransformed, {argIn(a1, sym::tankerOriginToRot), argIn64(a0, aimMatrix.full()), argIn64(a2, gunTipPoint.full())}))
             return;
         [[fallthrough]];
     case kTransformed:
-        if (call.callGuest(8, kAddVector, kAdded, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s0))}))
+        if (call.callGuest(8, kAddVector, kAdded, {argIn64(a1, call.reg64(s4)), argIn64(a0, gunTipPoint.full()), argIn64(a2, gunTipPoint.full())}))
             return;
         [[fallthrough]];
     case kAdded:
-        if (call.callGuest(8, kPointToPoint, kAimed, {argIn(a2, as<Launcher>(self)->specialTarget + 0x1d0), argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(sp))}))
+        if (call.callGuest(8, kPointToPoint, kAimed, {argIn(a2, as<Launcher>(self)->specialTarget + 0x1d0), argIn64(a1, gunTipPoint.full()), argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kAimed:
@@ -1254,6 +1262,8 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
     constexpr int16_t kRate = -0x6230, kTiny = -0x622c;           // 0.03f, 0.0001f
     constexpr int16_t kBackRate = -0x6228, kBackTiny = -0x6224;   // 0.08f, 0.0001f
     constexpr uint32_t kPovTable = 0x14c0d0;                      // TheGame's camera POVs, by player
+    const RegVar thisLauncher{call, s0}; // s0, role 1
+    const RegVar thisCar{call, s1}; // s1, role 1
     uint32_t launcher = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1278,8 +1288,8 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
                 const uint64_t vehicleKept = vehicle2;
                 vehicle = static_cast<uint32_t>(vehicleKept);
                 call.leave(v0, sweetToothArmed);
-                call.leave64(s0, launcherKept);
-                call.leave64(s1, vehicleKept);
+                thisLauncher.setFull(launcherKept);
+                thisCar.setFull(vehicleKept);
             }
         }
         if (wide(sweetToothArmed) == 0)
@@ -1299,7 +1309,7 @@ TMB_ROUTINE(0x150538, "UpdateSweetTooth__8LauncherP7Vehicle", calls, none)
             call.leave(v0, as<LauncherUpdateSweetToothFrame>(call.sp())->target);
             goto target;
         }
-        if (call.callGuest(8, kGetClosestCar, kClosest, {argIn(a1, as<Vehicle>(vehicle)->cs + 0x10), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s1))}))
+        if (call.callGuest(8, kGetClosestCar, kClosest, {argIn(a1, as<Vehicle>(vehicle)->cs + 0x10), argIn64(a0, thisLauncher.full()), argIn64(a2, thisCar.full())}))
             return;
     }
         [[fallthrough]];
@@ -1545,6 +1555,9 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
     constexpr int16_t kRate = -0x6200, kTiny = -0x61fc;       // 0.05f, 0.001f
     constexpr uint32_t kHigh = 0x240000;                      // the tow truck vectors' high half
     constexpr uint32_t kModels = 0x190c20;                    // in the game: the cable's models
+    const RegVar armRotation{call, s0}; // s0, role 2
+    const RegVar tipOffset{call, s0}; // s0, role 3
+    const RegVar thisCar{call, s4}; // s4, role 1
     uint32_t vehicleKeptSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t launcher = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1572,8 +1585,8 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
                 const uint64_t vehicleKept = vehicle2;
                 call.leave(v0, dead);
                 call.leave64(s1, launcherKept);
-                call.leave64(s4, vehicleKept);
-                vehicleKeptSaved = call.reg(s4);
+                thisCar.setFull(vehicleKept);
+                vehicleKeptSaved = thisCar;
             }
         }
         if (wide(dead) != 0)
@@ -1665,10 +1678,10 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
         [[fallthrough]];
     case kCableSet:
     case kCableSetFlipped:
-        call.leave(s0, call.sp() + offsetof(LauncherUpdateTowTruckFrame, armMatrix));
+        armRotation = call.sp() + offsetof(LauncherUpdateTowTruckFrame, armMatrix);
         call.move(a1, s5);
         cableRate = lit(kRate);
-        if (call.callGuest(8, kRotMatrix, kArmMatrix, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kRotMatrix, kArmMatrix, {argIn64(a0, armRotation.full())}))
             return;
         [[fallthrough]];
     case kArmMatrix:
@@ -1727,9 +1740,9 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kEndPlaced:
-        call.leave(s0, call.sp() + offsetof(LauncherUpdateTowTruckFrame, tipVector));
+        tipOffset = call.sp() + offsetof(LauncherUpdateTowTruckFrame, tipVector);
     direction:
-        if (call.callGuest(8, kCopyVector, kTipCopied, {argIn(a1, sym::towTruckRotToTip), argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kCopyVector, kTipCopied, {argIn(a1, sym::towTruckRotToTip), argIn64(a0, tipOffset.full())}))
             return;
         [[fallthrough]];
     case kTipCopied:
@@ -1747,7 +1760,7 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kArmRotated:
-        if (call.callGuest(8, kSubVector, kDirection, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))}))
+        if (call.callGuest(8, kSubVector, kDirection, {argIn64(a2, tipOffset.full()), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kDirection:
@@ -1862,6 +1875,11 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
     constexpr int16_t kRate = -0x61d8, kTiny = -0x61d4;                // 0.15f, 0.0001f
     constexpr uint32_t kMode = 0x1b3db0, kOtherHigh = 0x1a8000;        // in the game
     constexpr uint32_t kOtherState = 0x6650, kOtherCs = 0x3500;        // off the game + kOtherHigh
+    const RegVar aimAngles{call, s0}; // s0, role 2
+    const RegVar gunTipPoint{call, s0}; // s0, role 3
+    const RegVar aimMatrix{call, s1}; // s1, role 1
+    const RegVar thisLauncher{call, s2}; // s2, role 1
+    const RegVar thisCar{call, s3}; // s3, role 1
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1886,7 +1904,7 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
             as<LauncherUpdateMinionFrame>(call.sp())->savedF22 = f[22];
             as<LauncherUpdateMinionFrame>(call.sp())->savedF21 = f[21];
             call.leave(v0, 5);
-            call.leave64(s2, selfIn);
+            thisLauncher.setFull(selfIn);
         }
         f[20] = lit(kFar);
         {
@@ -1894,7 +1912,7 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
             const uint64_t vehicle2 = call.reg64(a1);
             vehicle = static_cast<uint32_t>(vehicle2);
             call.leave(v1, weapon);
-            call.leave64(s3, vehicle2);
+            thisCar.setFull(vehicle2);
         }
         bool resting = wide(weapon) == 5;
         if (resting)
@@ -1920,7 +1938,7 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
                 return;
             goto restedFirst;
         }
-        if (call.callGuest(8, kGetClosestCar, kFound, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3))}))
+        if (call.callGuest(8, kGetClosestCar, kFound, {argIn64(a0, thisLauncher.full()), argIn64(a1, call.reg64(s4)), argIn64(a2, thisCar.full())}))
             return;
     }
         [[fallthrough]];
@@ -1992,7 +2010,7 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
         }
         call.leave(v0, as<Launcher>(self)->specialAimCs);
     aim:
-        call.leave(s0, call.sp() + offsetof(LauncherUpdateMinionFrame, frameAngles));
+        aimAngles = call.sp() + offsetof(LauncherUpdateMinionFrame, frameAngles);
         if (call.reg64(v0) == 0)
             goto rebuild;
         call.leave(a0, cs() + 0x20);
@@ -2016,21 +2034,21 @@ TMB_ROUTINE(0x151060, "UpdateMinion__8LauncherP7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kBoundTurret:
-        call.leave(s1, call.sp() + offsetof(LauncherUpdateMinionFrame, frameMatrix));
-        if (call.callGuest(8, kRotMatrixRPH, kFramed, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))}))
+        aimMatrix = call.sp() + offsetof(LauncherUpdateMinionFrame, frameMatrix);
+        if (call.callGuest(8, kRotMatrixRPH, kFramed, {argIn64(a1, aimAngles.full()), argIn64(a0, aimMatrix.full())}))
             return;
         [[fallthrough]];
     case kFramed:
-        call.leave(s0, call.sp() + offsetof(LauncherUpdateMinionFrame, gunTip));
-        if (call.callGuest(8, kMulTransVec, kTransformed, {argIn64(a0, call.reg64(s1)), argIn(a1, self + 0x3a0), argIn64(a2, call.reg64(s0))}))
+        gunTipPoint = call.sp() + offsetof(LauncherUpdateMinionFrame, gunTip);
+        if (call.callGuest(8, kMulTransVec, kTransformed, {argIn64(a0, aimMatrix.full()), argIn(a1, self + 0x3a0), argIn64(a2, gunTipPoint.full())}))
             return;
         [[fallthrough]];
     case kTransformed:
-        if (call.callGuest(8, kAddVector, kAdded, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s0))}))
+        if (call.callGuest(8, kAddVector, kAdded, {argIn64(a1, call.reg64(s4)), argIn64(a0, gunTipPoint.full()), argIn64(a2, gunTipPoint.full())}))
             return;
         [[fallthrough]];
     case kAdded:
-        if (call.callGuest(8, kPointToPoint, kAimed, {argIn(a2, as<Launcher>(self)->specialAimCs + 0x10), argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(sp))}))
+        if (call.callGuest(8, kPointToPoint, kAimed, {argIn(a2, as<Launcher>(self)->specialAimCs + 0x10), argIn64(a1, gunTipPoint.full()), argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kAimed:
@@ -2227,6 +2245,10 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
     };
     constexpr int16_t kSpeed = -0x6384, kSpeedPlain = -0x6380; // 1.4f, 1.4f (literals off gp)
     constexpr uint32_t kOverheatMessage = 0x31, kTracked = 30;
+    const RegVar thisCar{call, s0}; // s0, role 1
+    const RegVar gunAnim{call, s0}; // s0, role 2
+    const RegVar thisLauncher{call, s1}; // s1, role 1
+    const RegVar prevPadFlags{call, s2}; // s2, role 1
     uint32_t savedState = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t prevPadFlagsAtSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2277,10 +2299,10 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
                 const uint64_t selfKept = thisIn;
                 self = static_cast<uint32_t>(selfKept);
                 call.leave(v0, padButtonsByte4);
-                call.leave64(s0, vehicleKept);
-                call.leave64(s1, selfKept);
-                call.leave(s2, prevPadFlagsAt);
-                prevPadFlagsAtSaved = call.reg(s2);
+                thisCar.setFull(vehicleKept);
+                thisLauncher.setFull(selfKept);
+                prevPadFlags = prevPadFlagsAt;
+                prevPadFlagsAtSaved = prevPadFlags;
             }
         }
         if (wide(padButtonsByte4) == 0)
@@ -2317,7 +2339,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
     }
         [[fallthrough]];
     case kPaused:
-        if (call.callGuest(8, kGetWeaponMapping, kMapped, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)}))
+        if (call.callGuest(8, kGetWeaponMapping, kMapped, {argIn64(a0, thisLauncher.full()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kMapped:
@@ -2334,7 +2356,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
             goto due;
         {
             const uint32_t prevMask200 = as<Vehicle>(prevPadFlagsAtSaved - 0x596)->prevMask200;
-            const uint64_t car = call.reg64(s0);
+            const uint64_t car = thisCar.full();
             const uint32_t muzzle = wide(prevMask200) != 0;
             call.leave64(a1, car);
             call.leave(a2, muzzle);
@@ -2366,27 +2388,27 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
         if (call.reg64(v1) == 0)
             goto heated;
         call.leave(v0, 1);
-        call.leave(v1, as<Vehicle>(call.reg(s0))->state);
+        call.leave(v1, as<Vehicle>(thisCar)->state);
         setField(0xe0, call.reg(a0));
         setField(0xe8, 1);
         if (call.reg64(v1) != 1)
             goto heated;
-        if (call.callGuest(8, kAddMessage, kMessaged, {argIn(a0, sdata->game), argIn(a1, kOverheatMessage), argIn(a3, as<Vehicle>(call.reg(s0))->viewIndex), argIn(a2, 1), argIn(t0, 0)}))
+        if (call.callGuest(8, kAddMessage, kMessaged, {argIn(a0, sdata->game), argIn(a1, kOverheatMessage), argIn(a3, as<Vehicle>(thisCar)->viewIndex), argIn(a2, 1), argIn(t0, 0)}))
             return;
     }
         [[fallthrough]];
     case kMessaged:
     heated:
-        if (call.callGuest(8, kGunSound, kSoundOff, {argIn(a0, self + 0x6e0), argIn64(a1, call.reg64(s0)), argIn(a2, 0)}))
+        if (call.callGuest(8, kGunSound, kSoundOff, {argIn(a0, self + 0x6e0), argIn64(a1, thisCar.full()), argIn(a2, 0)}))
             return;
         [[fallthrough]];
     case kSoundOff:
-        if (call.callGuest(8, kCopyVector, kCopied, {argIn(a0, self + 0x620), argIn(a1, call.reg(s0) + 0x1d0)}))
+        if (call.callGuest(8, kCopyVector, kCopied, {argIn(a0, self + 0x620), argIn(a1, thisCar + 0x1d0)}))
             return;
         [[fallthrough]];
     case kCopied:
         f[12] = sdata->MACHINE_GUN_LOCK_ANGLE;
-        if (call.callGuest(8, kGetLockOn, kLocked, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp)), argIn64(a3, call.reg64(sp) | 4)}))
+        if (call.callGuest(8, kGetLockOn, kLocked, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full()), argIn64(a2, call.reg64(sp)), argIn64(a3, call.reg64(sp) | 4)}))
             return;
         [[fallthrough]];
     case kLocked:
@@ -2405,7 +2427,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
             call.leave(v1, field(0x184));
             goto fired;
         }
-        if (call.callGuest(8, kCreateWeapon, kFired, {argIn(a0, sdata->game), argIn64(a2, call.reg64(s0)), argIn(a3, as<LauncherFireMachineGunFrame>(call.sp())->target), argIn(a1, 0), argIn(t0, 0)}))
+        if (call.callGuest(8, kCreateWeapon, kFired, {argIn(a0, sdata->game), argIn64(a2, thisCar.full()), argIn(a3, as<LauncherFireMachineGunFrame>(call.sp())->target), argIn(a1, 0), argIn(t0, 0)}))
             return;
         [[fallthrough]];
     case kFired:
@@ -2418,7 +2440,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
         call.leave(v0, call.reg64(v1) != 0 ? static_cast<int32_t>(delay) >> 1 : delay);
         setField(8, call.reg(v0));
         setField(0xec, 0);
-        call.leave(s0, self + 0x820);
+        gunAnim = self + 0x820;
         call.move(a0, s0);
         if (call.reg64(v1) != 0)
         {
@@ -2434,11 +2456,11 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
     }
     case kSpedUp:
     spedUp:
-        if (call.callGuest(8, kStart, kStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
+        if (call.callGuest(8, kStart, kStarted, {argIn64(a0, gunAnim.full()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kStarted:
-        if (call.callGuest(8, kGetWeaponMapping, kMappedFire, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)}))
+        if (call.callGuest(8, kGetWeaponMapping, kMappedFire, {argIn64(a0, thisLauncher.full()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kMappedFire:
@@ -2450,11 +2472,11 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
         goto restore;
     case kSpedUpPlain:
     spedUpPlain:
-        if (call.callGuest(8, kStart, kStartedPlain, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
+        if (call.callGuest(8, kStart, kStartedPlain, {argIn64(a0, gunAnim.full()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kStartedPlain:
-        if (call.callGuest(8, kGetWeaponMapping, kMappedPlain, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)}))
+        if (call.callGuest(8, kGetWeaponMapping, kMappedPlain, {argIn64(a0, thisLauncher.full()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kMappedPlain:
@@ -2468,7 +2490,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
         break;
     case kPausedIdle:
     pausedIdle:
-        if (call.callGuest(8, kGetWeaponMapping, kMappedIdle, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)}))
+        if (call.callGuest(8, kGetWeaponMapping, kMappedIdle, {argIn64(a0, thisLauncher.full()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kMappedIdle:
@@ -2514,6 +2536,8 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
     {
         kInitAnimationSound = 0x16a098, kInitLauncherSound = 0x17b748, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kHandle = 0x146f90, kFramed = 0x146fa0, kAimZeroed = 0x147060, kVectorZeroed = 0x1470b0, kHookTurned = 0x147128, kOffsetA1 = 0x147154, kOffsetB1 = 0x147168, kOffsetC1 = 0x14717c, kOffsetD1 = 0x147190, kOffsetA = 0x1471a8, kOffsetB = 0x1471bc, kOffsetC = 0x1471d0, kKindDone = 0x1471e4, kLauncherSound = 0x1471f0, kAnimationSound = 0x1471fc, kFieldCount = 0x147204, kFirstFxKilled = 0x147218, kSecondFxKilled = 0x147220, kClearWord = 0x146f48, kSlot = 0x146f78
     };
+    const RegVar turretAngles{call, s4}; // s4, role 1
+    const RegVar animSound{call, s7}; // s7, role 1
     const RegVar thisLauncher{call, s0}; // s0
     const RegVar replayCar{call, s3}; // s3
     uint32_t self = thisLauncher; // what s0 holds (a resume re-enters here)
@@ -2620,10 +2644,10 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
         call.leave(s2, 0x22);
         replayCar.setFull(car2);
         car = replayCar;
-        call.leave(s4, turretAnglesAt);
+        turretAngles = turretAnglesAt;
         call.leave(s5, aimPointAt);
         call.leave(s6, soundStampsAt);
-        call.leave(s7, animSoundAt);
+        animSound = animSoundAt;
     }
     while (true)
     {
@@ -2764,7 +2788,7 @@ towTruck:
         const uint32_t hierCsPool = as<Launcher>(self)->towHook;
         // type: hierCsPool HierCsPool
         const uint32_t modelsBase = call.reg(v1) + 0x190c20u;
-        const uint64_t angles2 = call.reg64(s4);
+        const uint64_t angles2 = turretAngles.full();
         const uint32_t towHookNode = fieldAt<&TheGame::towHookNode>(modelsBase + 0x60);
         as<HierCsPool>(hierCsPool)->drawMe = call.reg(s1);
         as<HierCsPool>(hierCsPool)->epNode = towHookNode;
@@ -2842,7 +2866,7 @@ kindDone:
 sounds:
     if (call.callGuest(8, kInitLauncherSound, kLauncherSound, {argIn64(a1, thisLauncher.full())})) return;
 launcherSound:
-    if (call.callGuest(8, kInitAnimationSound, kAnimationSound, {argIn64(a0, call.reg64(s7)), argIn64(a1, replayCar.full())})) return;
+    if (call.callGuest(8, kInitAnimationSound, kAnimationSound, {argIn64(a0, animSound.full()), argIn64(a1, replayCar.full())})) return;
 animationSound:
      if (call.callGuest(8, kTimerGetFieldCount, kFieldCount)) return;
 fieldCount:
@@ -2936,6 +2960,10 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
     {
         kComputeWarningShot = 0x14bfc0, kBoundFAngle = 0x1bffc8, kMathfManhatDist = 0x1dbb28, kMathfSetFVector = 0x1dc008, kAtan2f = 0x213ca0, kCarDistance = 0x14bb90, kCarHeading = 0x14bbc8, kCarHeadingBound = 0x14bc00, kCarPitch = 0x14bc0c, kCarPitchBound = 0x14bc28, kAimZeroed = 0x14bcbc, kWarned = 0x14bce0, kPointDistance = 0x14bd50, kPointHeading = 0x14bd88, kPointHeadingBound = 0x14bda4, kPointPitch = 0x14bdb0, kPointPitchBound = 0x14bdcc, kVehicle = 0x14bac0, kPoint = 0x14bd10
     };
+    const RegVar thisCar{call, s0}; // s0, role 1
+    const RegVar thisLauncher{call, s3}; // s3, role 1
+    const RegVar carPosition{call, s4}; // s4, role 2
+    const RegVar lockPointCell{call, s7}; // s7, role 1
     const RegVar candidateIndex{call, s1}; // s1
     const RegVar gameBase{call, t0}; // t0
     uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -3007,16 +3035,16 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
         coneDegrees = f[12];
         call.leave(v0, gameHigh);
         gameBase = game;
-        call.leave64(s0, vehicle3);
-        car = call.reg(s0);
+        thisCar.setFull(vehicle3);
+        car = thisCar;
         candidateIndex = 0;
         index = candidateIndex;
-        call.leave64(s3, thisIn);
-        launcher = call.reg(s3);
+        thisLauncher.setFull(thisIn);
+        launcher = thisLauncher;
         call.leave64(s4, target);
         call.leave(s6, vehicleCount);
-        call.leave64(s7, lockPoint);
-        ptrCell = call.reg(s7);
+        lockPointCell.setFull(lockPoint);
+        ptrCell = lockPointCell;
     }
     if (static_cast<int64_t>(wide(vehicleCount)) <= 0)
         goto noVehicles;
@@ -3094,7 +3122,7 @@ vehicle:
     }
 notMate:
     call.leave(a1, car + 0x1d0);
-    if (call.reg64(s2) != call.reg64(s0))
+    if (call.reg64(s2) != thisCar.full())
     {
         {
             const uint32_t cs = as<Vehicle>(call.reg(s2))->cs;
@@ -3252,7 +3280,7 @@ aimZeroed:
         {
             call.leave(a2, as<Vehicle>(call.reg(s4) - 0x2018)->cs);
             f[12] = keptHeading;
-            if (call.callGuest(8, kComputeWarningShot, kWarned, {argIn64(a1, call.reg64(s0))})) return;
+            if (call.callGuest(8, kComputeWarningShot, kWarned, {argIn64(a1, thisCar.full())})) return;
         }
     warned:
         call.leave(v0, as<Vehicle>(call.reg(s4) - 0x2018)->cs);
@@ -3272,7 +3300,7 @@ aimZeroed:
     }
     if (static_cast<int64_t>(wide(lockOnPointCount)) <= 0)
         goto done;
-    call.leave(s4, car + 0x1d0);
+    carPosition = car + 0x1d0;
     call.leave(s3, call.sp() + offsetof(LauncherGetLockOnFrame, pitch));
     launcher = call.reg(s3);
     call.leave(s5, 0x1b0000);
@@ -3288,7 +3316,7 @@ point:
         positionWord42 = as<Vehicle>(car)->positionWord4;
         f[4] = positionWord42;
         const uint32_t lockOnPoints = element<&TheGame::lockOnPoints>(lockOnPointAt + 0x3be0);
-        const uint64_t carPositionAt = call.reg64(s4);
+        const uint64_t carPositionAt = carPosition.full();
         {
             const uint32_t positionWord82 = as<Vehicle>(car)->positionWord8;
             const uint32_t positionX = as<HierCsPool>(lockOnPoints - 0x10)->positionX;
@@ -3494,6 +3522,9 @@ TMB_ROUTINE(0x14ff58, "UpdateCopSUV__8LauncherP7Vehicle", calls, none)
     {
         kGetClosestCar = 0x14bea0, kStartLaserSound = 0x17baf0, kStopLaserSound = 0x17bba0, kBoundFAngle = 0x1bffc8, kTransform = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfManhatDist = 0x1dbb28, kMathfRotationFromPointToPoint = 0x1dbd58, kSmoothEasyInAngle = 0x1ee258, kClosest = 0x14ffa0, kToCar = 0x150010, kToTarget = 0x15002c, kTip = 0x15006c, kTipTurned = 0x150094, kTipPlaced = 0x1500a4, kAimed = 0x1500b8, kPitchBound = 0x1500d4, kPitchHigh = 0x150100, kPitchLow = 0x150130, kHeadingBound = 0x15014c, kLaserOn = 0x150178, kLaserOff = 0x150188, kRelPitch = 0x1501cc, kRelRoll = 0x1501d4, kRelHeading = 0x1501dc, kPitchEased = 0x1501f0, kHeadingEased = 0x15020c, kGunTurned = 0x150220, kClosest2 = 0x150238, kTargetDistance = 0x15024c, kTargetKept = 0x150278, kTip2 = 0x1502a4, kTipTurned2 = 0x1502cc, kTipPlaced2 = 0x1502dc, kAimed2 = 0x1502f0, kPitchBound2 = 0x15030c, kPitchHigh2 = 0x150338, kPitchLow2 = 0x150368, kHeadingBound2 = 0x150384, kLaserOn2 = 0x1503b0, kLaserOff2 = 0x1503c0, kRelPitch2 = 0x150404, kRelRoll2 = 0x15040c, kRelHeading2 = 0x150414, kPitchEased2 = 0x150428, kPitchRelaxed = 0x150468, kHeadingDone = 0x150488, kDone = 0x15049c
     };
+    const RegVar thisLauncher{call, s1}; // s1, role 1
+    const RegVar thisCar{call, s2}; // s2, role 1
+    const RegVar carPosition{call, s3}; // s3, role 1
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t vehicle3Saved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3596,15 +3627,15 @@ TMB_ROUTINE(0x14ff58, "UpdateCopSUV__8LauncherP7Vehicle", calls, none)
         frozen = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(static_cast<uint32_t>(vehicle3))->frozen));
         const uint64_t thisIn = call.reg64(a0);
         call.leave64(v0, frozen);
-        call.leave64(s1, thisIn);
-        self = call.reg(s1);
-        call.leave64(s2, vehicle3);
-        vehicle3Saved = call.reg(s2);
+        thisLauncher.setFull(thisIn);
+        self = thisLauncher;
+        thisCar.setFull(vehicle3);
+        vehicle3Saved = thisCar;
     }
     if (frozen != 0)
         goto done;
-    call.leave(s3, vehicle3Saved + 0x1d0);
-    if (call.callGuest(8, kGetClosestCar, kClosest, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2))})) return;
+    carPosition = vehicle3Saved + 0x1d0;
+    if (call.callGuest(8, kGetClosestCar, kClosest, {argIn64(a1, carPosition.full()), argIn64(a2, thisCar.full())})) return;
 closest:
     {
         const uint64_t specialTarget2 = call.reg64(v0);
@@ -3612,7 +3643,7 @@ closest:
         as<Launcher>(self)->specialTarget = static_cast<uint32_t>(specialTarget2);
         const uint32_t levelBase = game + 0x1b0000u;
         level = fieldAt<&TheGame::level>(levelBase + 0x3db0);
-        const uint64_t positionKept = call.reg64(s3);
+        const uint64_t positionKept = carPosition.full();
         call.leave(v0, levelBase);
         call.leave(v1, level);
         call.leave(a0, 0x14);
@@ -3809,7 +3840,7 @@ headingBound:
     {
         call.leave(a0, self + 0x6e0);
         as<Launcher>(self)->copLaserOnTarget = 1u;
-        if (call.callGuest(8, kStartLaserSound, kLaserOn, {argIn64(a1, call.reg64(s2))})) return;
+        if (call.callGuest(8, kStartLaserSound, kLaserOn, {argIn64(a1, thisCar.full())})) return;
     laserOn:
         call.leave(v0, as<Vehicle>(vehicle3Saved)->cs);
     }
@@ -3876,12 +3907,12 @@ gunTurned:
 otherKind:
     call.move(a1, s4);
 askAgain:
-    if (call.callGuest(8, kGetClosestCar, kClosest2, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kGetClosestCar, kClosest2, {argIn64(a0, thisLauncher.full()), argIn64(a2, thisCar.full())})) return;
 closest2:
     as<Launcher>(self)->specialTarget = call.reg(v0);
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kMathfManhatDist, kTargetDistance, {argIn(a1, call.reg(v0) + 0x1d0), argIn64(a0, call.reg64(s3))})) return;
+        if (call.callGuest(8, kMathfManhatDist, kTargetDistance, {argIn(a1, call.reg(v0) + 0x1d0), argIn64(a0, carPosition.full())})) return;
     targetDistance:
         call.leave(at, 0x44160000); // 600.0f
         f[1] = 0x44160000u;
@@ -3929,7 +3960,7 @@ closest2:
             if (call.callGuest(8, kTransform, kTipTurned2, {argIn(a0, cs7Plus32), argIn64(a1, vector2), argIn64(a2, out2)})) return;
         }
     tipTurned2:
-        if (call.callGuest(8, kMathfAddVector, kTipPlaced2, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfAddVector, kTipPlaced2, {argIn64(a1, carPosition.full()), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s0))})) return;
     tipPlaced2:
         {
             const uint32_t specialTarget = as<Launcher>(self)->specialTarget;
@@ -4018,7 +4049,7 @@ closest2:
         {
             call.leave(a0, self + 0x6e0);
             as<Launcher>(self)->copLaserOnTarget = 1u;
-            if (call.callGuest(8, kStartLaserSound, kLaserOn2, {argIn64(a1, call.reg64(s2))})) return;
+            if (call.callGuest(8, kStartLaserSound, kLaserOn2, {argIn64(a1, thisCar.full())})) return;
         laserOn2:
             call.leave(v0, as<Vehicle>(vehicle3Saved)->cs);
         }
@@ -4164,6 +4195,13 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
     {
         kDecrementWeaponCount = 0x1515a8, kUpdateBlimpWeaponState = 0x1759a0, kCreateStaticWeapon = 0x1b7590, kAnimationGetHandle = 0x1bdc20, kAnimationPause = 0x1be190, kBoundFAngle = 0x1bffc8, kHierSetSwitch = 0x1d4ff8, kTransform = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist = 0x1dbb28, kMathfManhatDist2D = 0x1dbbf0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleElectricArc = 0x1e74c0, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kRand = 0x21d228, kTurretDistance = 0x14d498, kBearing = 0x14d4e4, kBearingBound = 0x14d4f0, kElevation = 0x14d568, kElevationBound = 0x14d574, kPitchEased = 0x14d594, kHeadingEased = 0x14d5bc, kTurretTurned = 0x14d5dc, kLeftTurned = 0x14d62c, kLeftPlaced = 0x14d648, kRightTurned = 0x14d678, kRightPlaced = 0x14d694, kFired = 0x14d6d4, kHandle = 0x14d6f8, kPaused = 0x14d700, kSwitched = 0x14d718, kBlimpDistance = 0x14d7b4, kBlimpRoll = 0x14d7e8, kBlimpFx = 0x14d808, kBlimpSeed = 0x14d810, kBlimpArc = 0x14d844, kBlimpState = 0x14d88c, kBlimpBelow = 0x14d8b4, kIdleSeed = 0x14d8d4, kIdleArc = 0x14d90c, kPointDistance = 0x14d978, kPointRoll = 0x14d9a4, kPointFx = 0x14d9c4, kPointSeed = 0x14d9cc, kPointArc = 0x14da00, kPointAbove = 0x14da48, kDecremented = 0x14da94, kTurretVehicle = 0x14d468, kBlimpVehicle = 0x14d780, kPointVehicle = 0x14d948, kIdle = 0x14d8cc
     };
+    const RegVar junkyardPage{call, s0}; // s0, role 2,3,4
+    const RegVar animHandleSlot{call, s0}; // s0, role 5
+    const RegVar arcStart{call, s0}; // s0, role 9
+    const RegVar blimpPosition{call, s1}; // s1, role 2
+    const RegVar thisLauncher{call, s4}; // s4, role 1
+    const RegVar carCount{call, s5}; // s5, role 1
+    const RegVar thisCar{call, fp}; // fp, role 1
     const RegVar vehicleIndex{call, s2}; // s2
     uint32_t index = vehicleIndex; // what s2 holds (a resume re-enters here)
     uint32_t car = call.reg(fp); // what fp holds (a resume re-enters here)
@@ -4279,12 +4317,12 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
         call.leave(a0, envAttackTimer2);
         call.leave(a2, game);
         call.leave(a3, game);
-        call.leave64(s4, launcher);
-        launcherSaved = call.reg(s4);
-        call.leave(s5, vehicleCount);
+        thisLauncher.setFull(launcher);
+        launcherSaved = thisLauncher;
+        carCount = vehicleCount;
         call.leave(s6, 0);
-        call.leave64(fp, car2);
-        car = call.reg(fp);
+        thisCar.setFull(car2);
+        car = thisCar;
     }
     if (wide(levelBelow19) == 0)
         goto judge;
@@ -4305,7 +4343,7 @@ TMB_ROUTINE(0x14d3a0, "UpdateEnvWeapon__8LauncherP7Vehicle", calls, none)
 turret:
     vehicleIndex = 0;
     index = vehicleIndex;
-    if (static_cast<int64_t>(call.reg64(s5)) <= 0)
+    if (static_cast<int64_t>(carCount.full()) <= 0)
         goto aim;
     {
         f[25] = 0x44610000u;
@@ -4331,7 +4369,7 @@ turretCar:
         goto nextTurretCounted;
     }
     call.leave(s1, 0x1b0000);
-    if (call.reg64(s0) != call.reg64(fp))
+    if (call.reg64(s0) != thisCar.full())
     {
         {
             const uint32_t target3 = call.reg(s0) + 0x1d0;
@@ -4396,7 +4434,7 @@ nextTurretVehicle:
     vehicleIndex = index + 1;
     index = vehicleIndex;
 nextTurretCounted:
-    call.leave(v0, static_cast<int64_t>(vehicleIndex.full()) < static_cast<int64_t>(call.reg64(s5)));
+    call.leave(v0, static_cast<int64_t>(vehicleIndex.full()) < static_cast<int64_t>(carCount.full()));
     call.leave(s3, call.reg(s3) + 0x2d00);
     if (call.reg64(v0) != 0)
     {
@@ -4428,7 +4466,7 @@ aim:
             call.leave(v0, junkyardBase3);
             call.leave(v1, hierCsPool3);
             call.leave(a0, hierCsPool2);
-            call.leave(s0, 0x1b0000);
+            junkyardPage = 0x1b0000;
         }
         if (call.callGuest(8, kAtan2f, kElevation)) return;
     elevation:
@@ -4440,7 +4478,7 @@ aim:
             f[14] = f[21];
             f[13] = as<LauncherUpdateEnvWeaponFrame>(call.sp())->elevation;
             f[15] = f[20];
-            const uint32_t junkyardBase4 = game2 + call.reg(s0);
+            const uint32_t junkyardBase4 = game2 + junkyardPage;
             const uint32_t hierCsPool4 = fieldAt<&TheGame::junkyardCs>(junkyardBase4 + 0x2a3c);
             // type: hierCsPool4 HierCsPool
             f[12] = as<HierCsPool>(hierCsPool4)->pitch;
@@ -4454,7 +4492,7 @@ aim:
             f[13] = nearestBearing;
             f[14] = f[21];
             f[15] = f[20];
-            const uint32_t junkyardBase5 = game3 + call.reg(s0);
+            const uint32_t junkyardBase5 = game3 + junkyardPage;
             const uint32_t hierCsPool5 = fieldAt<&TheGame::junkyardCs>(junkyardBase5 + 0x2a3c);
             // type: hierCsPool5 HierCsPool
             as<HierCsPool>(hierCsPool5)->pitch = f[0];
@@ -4468,7 +4506,7 @@ aim:
     headingEased:
         {
             const uint32_t game4 = sdata->game;
-            const uint32_t junkyardBase6 = game4 + call.reg(s0);
+            const uint32_t junkyardBase6 = game4 + junkyardPage;
             const uint32_t junkyardCs2 = fieldAt<&TheGame::junkyardCs>(junkyardBase6 + 0x2a3c);
             // type: junkyardCs2 HierCsPool
             const uint32_t rotationAt = junkyardCs2 + offsetof(HierCsPool, rotation);
@@ -4510,7 +4548,7 @@ turretTurned:
         call.leave(a0, junkyardCs3Plus32);
         call.leave(a1, sym::gunTurretLeft_1040.address);
         call.leave64(a2, out);
-        call.leave(s0, 0x1b0000);
+        junkyardPage = 0x1b0000;
     }
     if (call.callGuest(8, kTransform, kLeftTurned)) return;
 leftTurned:
@@ -4518,7 +4556,7 @@ leftTurned:
         const uint32_t game5 = sdata->game;
         const uint64_t sum = call.reg64(sp);
         const uint64_t rhs = call.reg64(sp);
-        const uint32_t junkyardBase8 = game5 + call.reg(s0);
+        const uint32_t junkyardBase8 = game5 + junkyardPage;
         const uint32_t junkyardCs4 = fieldAt<&TheGame::junkyardCs>(junkyardBase8 + 0x2a3c);
         const uint32_t junkyardCs4Plus16 = junkyardCs4 + 0x10;
         call.leave(v0, junkyardBase8);
@@ -4540,7 +4578,7 @@ rightMuzzle:
         call.leave(a0, junkyardCs5Plus32);
         call.leave(a1, sym::gunTurretRight_1041.address);
         call.leave64(a2, out2);
-        call.leave(s0, 0x1b0000);
+        junkyardPage = 0x1b0000;
     }
     if (call.callGuest(8, kTransform, kRightTurned)) return;
 rightTurned:
@@ -4548,7 +4586,7 @@ rightTurned:
         const uint32_t game6 = sdata->game;
         const uint64_t sum2 = call.reg64(sp);
         const uint64_t rhs2 = call.reg64(sp);
-        const uint32_t junkyardBase10 = game6 + call.reg(s0);
+        const uint32_t junkyardBase10 = game6 + junkyardPage;
         const uint32_t junkyardCs6 = fieldAt<&TheGame::junkyardCs>(junkyardBase10 + 0x2a3c);
         const uint32_t junkyardCs6Plus16 = junkyardCs6 + 0x10;
         call.leave(v0, junkyardBase10);
@@ -4565,7 +4603,7 @@ fire:
         const uint32_t ownerId = as<Vehicle>(car)->ownerId;
         const uint64_t target2 = call.reg64(s6);
         const uint32_t rot = junkyardCs7 + 0x60;
-        const uint64_t owner = call.reg64(fp);
+        const uint64_t owner = thisCar.full();
         const uint64_t pos = call.reg64(sp);
         call.leave(v0, junkyardBase11);
         call.leave(v1, 2);
@@ -4575,12 +4613,12 @@ fired:
     as<Launcher>(launcherSaved)->weaponVariant[13] = 0;
     call.leave(a0, as<Launcher>(launcherSaved)->envAttackTimer);
 lastCount:
-    call.leave(s0, call.sp() + offsetof(LauncherUpdateEnvWeaponFrame, animHandle));
+    animHandleSlot = call.sp() + offsetof(LauncherUpdateEnvWeaponFrame, animHandle);
     if (call.reg64(a0) != 0)
         goto judge;
-    if (call.callGuest(8, kAnimationGetHandle, kHandle, {argIn(a1, 0x2717), argIn64(a0, call.reg64(s0)), argIn(a2, 0), argIn(a3, 1)})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle, {argIn(a1, 0x2717), argIn64(a0, animHandleSlot.full()), argIn(a2, 0), argIn(a3, 1)})) return;
 handle:
-    if (call.callGuest(8, kAnimationPause, kPaused, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kAnimationPause, kPaused, {argIn64(a0, animHandleSlot.full())})) return;
 paused:
     {
         const uint32_t game7 = sdata->game;
@@ -4621,7 +4659,7 @@ blimp:
         index = vehicleIndex;
         call.leave(s6, 0);
     }
-    if (static_cast<int64_t>(call.reg64(s5)) <= 0)
+    if (static_cast<int64_t>(carCount.full()) <= 0)
         goto setBlimpState;
     {
         f[20] = 0;
@@ -4657,7 +4695,7 @@ blimpVehicle:
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(a0, csPlus16);
         call.leave(a1, blimpVehiclePosition);
-        call.leave(s1, blimpVehiclePosition);
+        blimpPosition = blimpVehiclePosition;
     }
     if (call.callGuest(8, kMathfManhatDist2D, kBlimpDistance)) return;
 blimpDistance:
@@ -4692,7 +4730,7 @@ blimpDistance:
         blimpSeed:
             {
                 const uint32_t purple_4fab98 = sdata->purple_4fab98;
-                const uint64_t blimpArcTo = call.reg64(s1);
+                const uint64_t blimpArcTo = blimpPosition.full();
                 f[13] = 0x41200000u;
                 const uint64_t seed = call.reg64(v0);
                 f[15] = 0x3dcccccdu; // 0.1f
@@ -4719,7 +4757,7 @@ blimpDistance:
 nextBlimpVehicle:
     {
         const uint32_t nextIndex = index + 1;
-        moreVehicles = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(call.reg64(s5));
+        moreVehicles = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(carCount.full());
         vehicleIndex = nextIndex;
         index = vehicleIndex;
     }
@@ -4796,7 +4834,7 @@ point:
         index = vehicleIndex;
         call.leave(s6, 0);
     }
-    if (static_cast<int64_t>(call.reg64(s5)) <= 0)
+    if (static_cast<int64_t>(carCount.full()) <= 0)
         goto pointIdle;
     f[20] = 0;
     call.leave(s7, 0);
@@ -4881,7 +4919,7 @@ pointDistance:
         call.leave(v1, transformerBase2);
     }
 nextPointVehicle:
-    call.leave(v0, static_cast<int64_t>(vehicleIndex.full()) < static_cast<int64_t>(call.reg64(s5)));
+    call.leave(v0, static_cast<int64_t>(vehicleIndex.full()) < static_cast<int64_t>(carCount.full()));
     call.leave(s7, call.reg(s7) + 0x2d00);
     if (call.reg64(v0) != 0)
     {
@@ -4894,8 +4932,8 @@ pointIdle:
         call.leave(a0, as<Launcher>(launcherSaved)->envAttackTimer);
         goto judge;
     }
-    call.leave(s0, call.sp() + offsetof(LauncherUpdateEnvWeaponFrame, arcStartXY));
-    if (call.callGuest(8, kMathfCopyVector, kPointAbove, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s0))})) return;
+    arcStart = call.sp() + offsetof(LauncherUpdateEnvWeaponFrame, arcStartXY);
+    if (call.callGuest(8, kMathfCopyVector, kPointAbove, {argIn64(a0, call.reg64(sp)), argIn64(a1, arcStart.full())})) return;
 pointAbove:
     arcEndZ2 = as<LauncherUpdateEnvWeaponFrame>(call.sp())->arcEndZ;
     call.leave(at, 0x43160000); // 150.0f
@@ -4973,6 +5011,8 @@ TMB_ROUTINE(0x150718, "UpdateDerby__8LauncherP7Vehicle", calls, none)
     {
         kMathfRand = 0x1dc248, kElectricArcPacketBuild = 0x1e22f0, kParticleGetParticle = 0x1e7088, kParticleElectricArc = 0x1e74c0, kParticleElectricArcPairs = 0x1e7e98, kParticleElectricArcAddPair = 0x1e7f70, kViewGetNumViews = 0x1fdb80, kRand = 0x21d228, kAfterViewGetNumViews = 0x150770, kAfterRandEdge01 = 0x1508cc, kAfterRandEdge23 = 0x1508fc, kAfterArcState12 = 0x150930, kAfterRandEdge30 = 0x150948, kAfterArcState3 = 0x15097c, kAfterRandEdge12 = 0x150994, kAfterArcState4 = 0x1509c8, kAfterParticleElectricArcPairs = 0x150a0c, kAfterRandPair1 = 0x150a24, kAfterParticleElectricArcAddPair1 = 0x150a38, kAfterRandPair2 = 0x150a40, kAfterParticleElectricArcAddPair2 = 0x150a54, kAfterRandPair3 = 0x150a5c, kAfterParticleElectricArcAddPair3 = 0x150a70, kAfterRandPair4 = 0x150a78, kAfterParticleElectricArcAddPair4 = 0x150a8c, kAfterParticleGetParticle = 0x150a94, kAfterPacketBuild = 0x150aa4, kAfterSparkChance = 0x150ab8, kAfterSparkCorner = 0x150acc, kAfterRandSpark = 0x150ad8, kAfterSpark = 0x150b10, kOldFrame = 0x150798, kCorners = 0x15079c, kByState = 0x1508b0, kState2 = 0x1508ec, kEdgeArc = 0x150918, kState3 = 0x150938, kState4 = 0x150984, kState0 = 0x1509d0, kSpark = 0x150aac, kTimer = 0x150b14, kRestoreRa = 0x150b34, kEnd = 0x150b38
     };
+    const RegVar thisCar{call, s1}; // s1, role 1
+    const RegVar cornerPoint{call, s1}; // s1, role 2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
@@ -5067,7 +5107,7 @@ TMB_ROUTINE(0x150718, "UpdateDerby__8LauncherP7Vehicle", calls, none)
         call.leave(v0, matrixOffset);
         call.leave(a1, sym::oldDerbyMat_1057.address);
         call.leave(a2, translationOffset);
-        call.leave64(s1, vehicle);
+        thisCar.setFull(vehicle);
     }
     call.leave(translation, translationOffset + call.reg(v1));
     call.leave(matrix, matrixOffset + call.reg(a1));
@@ -5076,21 +5116,21 @@ afterViewGetNumViews:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, as<Vehicle>(call.reg(s1))->cs);
+        call.leave(a0, as<Vehicle>(thisCar)->cs);
     }
     else
     {
-        call.leave(v0, as<Vehicle>(call.reg(s1))->viewIndex);
+        call.leave(v0, as<Vehicle>(thisCar)->viewIndex);
         call.leave(multiView, 1);
         if (call.reg64(v0) == 0)
         {
-            call.leave(a0, as<Vehicle>(call.reg(s1))->cs);
+            call.leave(a0, as<Vehicle>(thisCar)->cs);
             call.leave(matrix, call.reg(a0) + 0x20);
             call.leave(translation, call.reg(a0) + 0x10);
             goto corners;
         }
     oldFrame:
-        call.leave(a0, as<Vehicle>(call.reg(s1))->cs);
+        call.leave(a0, as<Vehicle>(thisCar)->cs);
     }
 corners:
     {
@@ -5137,7 +5177,7 @@ corners:
     tmb::decomp::lifted::ld128(call, call.reg(corner2), &vf[12]);
     bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
     tmb::decomp::lifted::st128(call, call.reg(corner2), &vf[13]);
-    call.leave(s1, call.sp() + offsetof(LauncherUpdateDerbyFrame, corner3));
+    cornerPoint = call.sp() + offsetof(LauncherUpdateDerbyFrame, corner3);
     call.leave(v0, call.reg(v0) + 0x30); // corner 3
     tmb::decomp::lifted::ld128(call, call.reg(matrix), &vf[11]);
     // corner 0 = M * derbyLaunchPos[0] + T
@@ -5147,11 +5187,11 @@ corners:
     bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
-    tmb::decomp::lifted::st128(call, call.reg(s1), &vf[16]);
+    tmb::decomp::lifted::st128(call, cornerPoint, &vf[16]);
     tmb::decomp::lifted::ld128(call, call.reg(translation), &vf[11]);
-    tmb::decomp::lifted::ld128(call, call.reg(s1), &vf[12]);
+    tmb::decomp::lifted::ld128(call, cornerPoint, &vf[12]);
     bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
-    tmb::decomp::lifted::st128(call, call.reg(s1), &vf[13]);
+    tmb::decomp::lifted::st128(call, cornerPoint, &vf[13]);
     call.leave(a2, call.reg(a0) + 0x10);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.reg64(translation) != call.reg64(a2))
@@ -5209,7 +5249,7 @@ afterRandEdge23:
     call.move(a0, corner2);
     {
         f[13] = 0x40200000u;
-        const uint64_t arcTo = call.reg64(s1);
+        const uint64_t arcTo = cornerPoint.full();
         call.leave(at, 0x40200000);
         call.leave64(a1, arcTo);
     }
@@ -5234,7 +5274,7 @@ state3:
 afterRandEdge30:
     {
         f[12] = 0;
-        const uint64_t from = call.reg64(s1);
+        const uint64_t from = cornerPoint.full();
         const uint32_t purple_4fab982 = sdata->purple_4fab98;
         const uint64_t seed = call.reg64(v0);
         f[13] = 0x40200000u;
@@ -5486,6 +5526,13 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     {
         kReverseAnimation = 0x14c958, kInitAnimationSound = 0x16a098, kInitLauncherSound = 0x17b748, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kSlotHandle = 0x145184, kSlotFramed = 0x145194, kWeapon1Reversed = 0x1451bc, kInitVec290 = 0x145270, kInitVec6d0 = 0x1452c0, kKind20Vec3d0 = 0x145468, kKind20Vec3e0 = 0x145480, kKind20Vec3f0 = 0x14549c, kKind20Vec400 = 0x1454b8, kKind20Vec410 = 0x1454d8, kKind20Vec420 = 0x1454ec, kKind20Vec450 = 0x145500, kKind20Vec430 = 0x145514, kKind20Vec460 = 0x145528, kKind20Vec4a0 = 0x14553c, kKind20Vec4b0 = 0x145550, kKind20Vec4c0 = 0x145564, kKind20Vec4d0 = 0x145578, kKind20Vec4e0 = 0x145590, kKind20Vec310 = 0x1455a4, kKind40Vec3d0 = 0x1455d4, kKind40Vec3e0 = 0x1455f8, kKind40Vec400 = 0x145610, kKind40Vec410 = 0x145628, kKind40Vec420 = 0x14563c, kKind40Vec450 = 0x145650, kKind40Vec430 = 0x145664, kKind40Vec460 = 0x145678, kKind40Vec4a0 = 0x14568c, kKind40Vec4b0 = 0x1456a4, kKind40Vec4c0 = 0x1456b8, kKind40Vec4d0 = 0x1456d0, kKind40Vec4e0 = 0x1456e8, kKind40Vec310 = 0x1456fc, kKind60Vec3d0 = 0x145730, kKind60Vec3e0 = 0x145748, kKind60Vec3f0 = 0x145760, kKind60Vec400 = 0x14577c, kKind60Vec410 = 0x145790, kKind60Vec420 = 0x1457a4, kKind60Vec450 = 0x1457b8, kKind60Vec430 = 0x1457cc, kKind60Vec460 = 0x1457e0, kKind60Vec4a0 = 0x1457f4, kKind60Vec4b0 = 0x14580c, kKind60Vec4c0 = 0x145820, kKind60Vec4d0 = 0x14583c, kKind60Vec4e0 = 0x145854, kKind60Vec310 = 0x145868, kKind80Vec3d0 = 0x1458a0, kKind80Vec3e0 = 0x1458b8, kKind80Vec3f0 = 0x1458d0, kKind80Vec400 = 0x1458ec, kKind80Vec410 = 0x145900, kKind80Vec420 = 0x145914, kKind80Vec450 = 0x145928, kKind80Vec430 = 0x14593c, kKind80Vec460 = 0x145950, kKind80Vec4a0 = 0x145964, kKind80Vec4b0 = 0x145978, kKind80Vec4c0 = 0x14598c, kKind80Vec4d0 = 0x1459a4, kKind80Vec4e0 = 0x1459b8, kKind80Vec310 = 0x1459cc, kKindA0Vec3d0 = 0x145a04, kKindA0Vec3e0 = 0x145a1c, kKindA0Vec3f0 = 0x145a34, kKindA0Vec400 = 0x145a4c, kKindA0Vec410 = 0x145a68, kKindA0Vec420 = 0x145a7c, kKindA0Vec450 = 0x145a90, kKindA0Vec430 = 0x145aa4, kKindA0Vec460 = 0x145ab8, kKindA0Vec4a0 = 0x145acc, kKindA0Vec4b0 = 0x145ae0, kKindA0Vec4c0 = 0x145af4, kKindA0Vec4d0 = 0x145b0c, kKindA0Vec4e0 = 0x145b24, kKindA0Vec310 = 0x145b38, kKindC0Vec3d0 = 0x145b68, kKindC0Vec3e0 = 0x145b80, kKindC0Vec3f0 = 0x145b98, kKindC0Vec400 = 0x145bb4, kKindC0Vec410 = 0x145bc8, kKindC0Vec420 = 0x145bdc, kKindC0Vec450 = 0x145bf0, kKindC0Vec430 = 0x145c04, kKindC0Vec460 = 0x145c18, kKindC0Vec4a0 = 0x145c2c, kKindC0Vec4b0 = 0x145c44, kKindC0Vec4c0 = 0x145c58, kKindC0Vec4d0 = 0x145c74, kKindC0Vec4e0 = 0x145c8c, kKindC0Vec310 = 0x145ca0, kKindE0Vec3d0 = 0x145cd8, kKindE0Vec3e0 = 0x145cf4, kKindE0Vec3f0 = 0x145d0c, kKindE0Vec400 = 0x145d28, kKindE0Vec410 = 0x145d44, kKindE0Vec420 = 0x145d58, kKindE0Vec450 = 0x145d6c, kKindE0Vec430 = 0x145d80, kKindE0Vec460 = 0x145d94, kKindE0Vec4a0 = 0x145da8, kKindE0Vec4b0 = 0x145dbc, kKindE0Vec4c0 = 0x145dd0, kKindE0Vec4d0 = 0x145de8, kKindE0Vec4e0 = 0x145e00, kKindE0Vec310 = 0x145e14, kKind100Vec3d0 = 0x145e50, kKind100Vec3e0 = 0x145e6c, kKind100Vec3f0 = 0x145e84, kKind100Vec400 = 0x145ea0, kKind100Vec410 = 0x145ebc, kKind100Vec420 = 0x145ed0, kKind100Vec450 = 0x145ee4, kKind100Vec430 = 0x145ef8, kKind100Vec460 = 0x145f0c, kKind100Vec4a0 = 0x145f20, kKind100Vec4b0 = 0x145f34, kKind100Vec4c0 = 0x145f48, kKind100Vec4d0 = 0x145f60, kKind100Vec4e0 = 0x145f78, kKind100Vec310 = 0x145f8c, kKind100Vec320 = 0x145fa0, kHookCreated = 0x145fcc, kHookListed = 0x145fd8, kHookTurned = 0x14601c, kKind120Vec3d0 = 0x146048, kKind120Vec3e0 = 0x146064, kKind120Vec3f0 = 0x14607c, kKind120Vec400 = 0x14609c, kKind120Vec410 = 0x1460b0, kKind120Vec420 = 0x1460c4, kKind120Vec450 = 0x1460d8, kKind120Vec430 = 0x1460ec, kKind120Vec460 = 0x146100, kKind120Vec4a0 = 0x146114, kKind120Vec4b0 = 0x146128, kKind120Vec4c0 = 0x14613c, kKind120Vec4d0 = 0x146154, kKind120Vec4e0 = 0x14616c, kKind120Vec310 = 0x146180, kKind160Vec3d0 = 0x1461b0, kKind160Vec3e0 = 0x1461cc, kKind160Vec3f0 = 0x1461e4, kKind160Vec400 = 0x1461fc, kKind160Vec410 = 0x146210, kKind160Vec420 = 0x146224, kKind160Vec450 = 0x146238, kKind160Vec430 = 0x14624c, kKind160Vec460 = 0x146260, kKind160Vec4a0 = 0x146274, kKind160Vec4b0 = 0x146290, kKind160Vec4c0 = 0x1462a4, kKind160Vec4d0 = 0x1462c0, kKind160Vec4e0 = 0x1462d4, kKind160Vec310 = 0x1462e8, kKind160Vec320 = 0x1462fc, kKind1a0Vec3d0 = 0x14632c, kKind1a0Vec3e0 = 0x146344, kKind1a0Vec3f0 = 0x14635c, kKind1a0Vec400 = 0x146370, kKind1a0Vec410 = 0x146384, kKind1a0Vec420 = 0x146398, kKind1a0Vec450 = 0x1463ac, kKind1a0Vec430 = 0x1463c0, kKind1a0Vec460 = 0x1463d4, kKind1a0Vec4a0 = 0x1463e8, kKind1a0Vec4b0 = 0x1463fc, kKind1a0Vec4c0 = 0x146410, kKind1a0Vec4d0 = 0x14642c, kKind1a0Vec4e0 = 0x146440, kKind1a0Vec310 = 0x146454, kKind140Vec3d0 = 0x146490, kKind140Vec3e0 = 0x1464ac, kKind140Vec3f0 = 0x1464c4, kKind140Vec400 = 0x1464e4, kKind140Vec410 = 0x1464f8, kKind140Vec420 = 0x14650c, kKind140Vec450 = 0x146520, kKind140Vec430 = 0x146534, kKind140Vec460 = 0x146548, kKind140Vec4a0 = 0x14655c, kKind140Vec4b0 = 0x146574, kKind140Vec4c0 = 0x146588, kKind140Vec4d0 = 0x1465a4, kKind140Vec4e0 = 0x1465b8, kKind140Vec310 = 0x1465cc, kKind140Vec320 = 0x1465e0, kKind1c0Vec3d0 = 0x14660c, kKind1c0Vec3e0 = 0x146624, kKind1c0Vec3f0 = 0x14663c, kKind1c0Vec400 = 0x146658, kKind1c0Vec410 = 0x14666c, kKind1c0Vec420 = 0x146680, kKind1c0Vec450 = 0x146694, kKind1c0Vec430 = 0x1466a8, kKind1c0Vec460 = 0x1466bc, kKind1c0Vec4a0 = 0x1466d0, kKind1c0Vec4b0 = 0x1466e8, kKind1c0Vec4c0 = 0x1466fc, kKind1c0Vec4d0 = 0x146718, kKind1c0Vec4e0 = 0x14672c, kKind1c0Vec310 = 0x146740, kKind1c0Vec320 = 0x146754, kKind180Vec3d0 = 0x146780, kKind180Vec3e0 = 0x146798, kKind180Vec3f0 = 0x1467b0, kKind180Vec400 = 0x1467cc, kKind180Vec410 = 0x1467e4, kKind180Vec420 = 0x1467fc, kKind180Vec450 = 0x146818, kKind180Vec430 = 0x14682c, kKind180Vec460 = 0x146840, kKind180Vec4a0 = 0x146854, kKind180Vec4b0 = 0x146868, kKind180Vec4c0 = 0x14687c, kKind180Vec4d0 = 0x146890, kKind180Vec4e0 = 0x1468a4, kKind180Vec310 = 0x1468b8, kCommonVec320 = 0x1468cc, kKind1e0Vec3d0 = 0x1468f8, kKind1e0Vec3e0 = 0x146910, kKind1e0Vec3f0 = 0x146928, kKind1e0Vec400 = 0x146944, kKind1e0Vec410 = 0x146958, kKind1e0Vec420 = 0x14696c, kKind1e0Vec450 = 0x146980, kKind1e0Vec430 = 0x146994, kKind1e0Vec460 = 0x1469a8, kKind1e0Vec4a0 = 0x1469bc, kKind1e0Vec4b0 = 0x1469d4, kKind1e0Vec4c0 = 0x1469e8, kKind1e0Vec4d0 = 0x146a04, kKind1e0Vec4e0 = 0x146a20, kKind1e0State1Vec3a0 = 0x146a44, kKind1e0State1Vec3b0 = 0x146a58, kKind1e0Vec3a0 = 0x146a70, kKind1e0Vec3b0 = 0x146a84, kKind1e0State1Vec310 = 0x146aac, kKind1e0State1Vec320 = 0x146ac0, kKind1e0Vec310 = 0x146adc, kKind1e0Vec320 = 0x146af0, kKind220Vec3d0 = 0x146b18, kKind220Vec3e0 = 0x146b30, kKind220Vec3f0 = 0x146b48, kKind220Vec400 = 0x146b64, kKind220Vec410 = 0x146b78, kKind220Vec420 = 0x146b8c, kKind220Vec450 = 0x146ba4, kKind220Vec430 = 0x146bb8, kKind220Vec460 = 0x146bcc, kKind220Vec4a0 = 0x146be0, kKind220Vec4b0 = 0x146bf8, kKind220Vec4c0 = 0x146c0c, kKind220Vec4d0 = 0x146c28, kKind220Vec4e0 = 0x146c40, kKind220Vec310 = 0x146c54, kKind220Vec320 = 0x146c68, kKindOtherVec3d0 = 0x146c94, kKindOtherVec3e0 = 0x146cb0, kKindOtherVec400 = 0x146cd4, kKindOtherVec410 = 0x146cf0, kKindOtherVec420 = 0x146d0c, kKindOtherVec450 = 0x146d24, kKindOtherVec430 = 0x146d3c, kKindOtherVec460 = 0x146d54, kKindOtherVec4a0 = 0x146d70, kKindOtherVec4b0 = 0x146d88, kKindOtherVec4c0 = 0x146d9c, kKindOtherVec4d0 = 0x146db4, kKindOtherVec4e0 = 0x146dcc, kKindOtherVec310 = 0x146de8, kKindOtherVec320 = 0x146dfc, kLauncherSound = 0x146e08, kAnimationSound = 0x146e14, kFieldCount = 0x146e1c, kFirstFxKilled = 0x146e30, kSecondFxKilled = 0x146e38, kClearWord = 0x145138, kSlot = 0x145168, kNotState1 = 0x1452d8, kDelays = 0x1452e0, kKindsAbove40 = 0x14536c, kKindsAbove80 = 0x145380, kKindsAboveC0 = 0x1453a4, kKindsAbove100 = 0x1453b8, kKindsAbove140 = 0x1453ec, kKindsAbove180 = 0x145400, kKindsAbove1c0 = 0x145424, kKind20 = 0x145440, kKind40 = 0x1455b0, kKind60 = 0x145708, kKind80 = 0x145874, kKindA0 = 0x1459d8, kKindC0 = 0x145b44, kKindE0 = 0x145cac, kKind100 = 0x145e20, kHookCreate = 0x145fc4, kHookSet = 0x145ff8, kKind120 = 0x146028, kKind160 = 0x14618c, kKind1a0 = 0x146304, kKind140 = 0x146460, kKind1c0 = 0x1465e8, kKind180 = 0x14675c, kCommonVector = 0x1468c0, kKind1e0 = 0x1468d4, kKind1e0Other = 0x146a60, kKind1e0Rear = 0x146a88, kKind1e0OtherRear = 0x146ac8, kKind220 = 0x146af8, kKindOther = 0x146c70, kSounds = 0x146e00
     };
+    const RegVar animSlotCursor{call, s0}; // s0, role 1,2
+    const RegVar vector3d0{call, s3}; // s3, role 1
+    const RegVar vector3e0{call, s4}; // s4, role 1
+    const RegVar vector400{call, s5}; // s5, role 1
+    const RegVar vector410{call, s6}; // s6, role 1
+    const RegVar vector420{call, s7}; // s7, role 1
+    const RegVar vector450{call, fp}; // fp, role 1
     const RegVar slotCounter{call, s1}; // s1
     const RegVar thisLauncher{call, s2}; // s2
     uint32_t animSlot = slotCounter; // what s1 holds (a resume re-enters here)
@@ -6208,12 +6255,12 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
         call.leave(a2, eNERGY_MAX);
         slotCounter = 0x22;
         animSlot = slotCounter;
-        call.leave(s3, vec3d0Ptr);
-        call.leave(s4, vec3e0Ptr);
-        call.leave(s5, vec400Ptr);
-        call.leave(s6, vec410Ptr);
-        call.leave(s7, vec420Ptr);
-        call.leave(fp, vec450Ptr);
+        vector3d0 = vec3d0Ptr;
+        vector3e0 = vec3e0Ptr;
+        vector400 = vec400Ptr;
+        vector410 = vec410Ptr;
+        vector420 = vec420Ptr;
+        vector450 = vec450Ptr;
     }
     while (true)
     {
@@ -6232,8 +6279,8 @@ clearWord:
         const uint32_t car = as<LauncherInitLauncherFrame>(call.sp())->car;
         call.leave(v0, 0xd);
         call.leave(v1, car);
-        call.leave(s0, animHandleAt);
-        slotLoop = call.reg(s0);
+        animSlotCursor = animHandleAt;
+        slotLoop = animSlotCursor;
         slotCounter = 0x22;
         animSlot = slotCounter;
     }
@@ -6241,7 +6288,7 @@ clearWord:
     {
 slot:
         {
-            const uint64_t animHandle = call.reg64(s0);
+            const uint64_t animHandle = animSlotCursor.full();
             const uint64_t slotIndex = slotCounter.full();
             const uint32_t vehicleKind = as<Vehicle>(call.reg(v1))->vehicleKind;
             const uint32_t nextSlotIndex = animSlot - 0x1;
@@ -6258,8 +6305,8 @@ slot:
     slotHandle:
         call.move(a0, s0);
         f[12] = 0;
-        call.leave(s0, slotLoop - 0xc);
-        slotLoop = call.reg(s0);
+        animSlotCursor = slotLoop - 0xc;
+        slotLoop = animSlotCursor;
         if (call.callGuest(8, kAnimationSetToFrame, kSlotFramed)) return;
     slotFramed:
         call.leave(v1, as<LauncherInitLauncherFrame>(call.sp())->car);
@@ -6551,7 +6598,7 @@ kindsAbove1c0:
      goto kindOther;
 kind20:
     {
-        const uint64_t vector12 = call.reg64(s3);
+        const uint64_t vector12 = vector3d0.full();
         const uint32_t mEDIUM_RECHARGE_MAX = sdata->MEDIUM_RECHARGE_MAX;
         c6_94 = 0x40de147bu; // 6.94f
         f[21] = c6_94;
@@ -6570,7 +6617,7 @@ kind20Vec3d0:
     f[12] = 0x3fc8f5c3u; // 1.57f
     vecY = f[21];
     vecZ = f[22];
-    if (call.callGuest(8, kMathfSetFVector, kKind20Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind20Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind20Vec3e0:
     {
         f[25] = 0x40000000u;
@@ -6596,7 +6643,7 @@ kind20Vec400:
         vecY = 0xc0c1f3b6u; // -6.061f
         vecZ = 0x3ef9db23u; // 0.488f
         f[21] = 0x41000000u;
-        const uint64_t vector27 = call.reg64(s6);
+        const uint64_t vector27 = vector410.full();
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKind20Vec410, {argIn64(a0, vector27)})) return;
     }
@@ -6604,12 +6651,12 @@ kind20Vec410:
     f[12] = 0x407d9168u; // 3.962f
     vecY = 0xc0c71aa0u; // -6.222f
     vecZ = 0x3f01cac1u; // 0.507f
-    if (call.callGuest(8, kMathfSetFVector, kKind20Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind20Vec420, {argIn64(a0, vector420.full())})) return;
 kind20Vec420:
     f[12] = 0x407c5a1du; // 3.943f
     vecY = 0x40bce560u; // 5.903f
     vecZ = 0x3f4e147bu; // 0.805f
-    if (call.callGuest(8, kMathfSetFVector, kKind20Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind20Vec450, {argIn64(a0, vector450.full())})) return;
 kind20Vec450:
     vecY = 0xc0c01893u; // -6.003f
     f[12] = f[20];
@@ -6667,7 +6714,7 @@ kind40:
     {
         c3_624 = 0x4067ef9eu; // 3.624f
         f[21] = c3_624;
-        const uint64_t vector13 = call.reg64(s3);
+        const uint64_t vector13 = vector3d0.full();
         c2_976 = 0x403e76c9u; // 2.976f
         f[22] = c2_976;
         const uint32_t fAST_RECHARGE_MAX = sdata->FAST_RECHARGE_MAX;
@@ -6686,7 +6733,7 @@ kind40Vec3d0:
         vecZ = f[22];
         f[24] = 0x40000000u;
         f[23] = 0x3c84b5ddu; // 0.0162f
-        const uint64_t vector20 = call.reg64(s4);
+        const uint64_t vector20 = vector3e0.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kMathfSetFVector, kKind40Vec3e0, {argIn64(a0, vector20)})) return;
     }
@@ -6702,17 +6749,17 @@ kind40Vec400:
     f[12] = 0x408b9581u; // 4.362f
     vecY = 0xc0ce353fu; // -6.444f
     vecZ = 0x400fced9u; // 2.247f
-    if (call.callGuest(8, kMathfSetFVector, kKind40Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind40Vec410, {argIn64(a0, vector410.full())})) return;
 kind40Vec410:
     f[12] = 0xc08d1687u; // -4.409f
     vecY = 0xc0ce7efau; // -6.453f
     vecZ = 0x40158106u; // 2.336f
-    if (call.callGuest(8, kMathfSetFVector, kKind40Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind40Vec420, {argIn64(a0, vector420.full())})) return;
 kind40Vec420:
     f[12] = 0x4099b22du; // 4.803f
     vecY = 0x3e8ac083u; // 0.271f
     vecZ = 0x3f64dd2fu; // 0.894f
-    if (call.callGuest(8, kMathfSetFVector, kKind40Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind40Vec450, {argIn64(a0, vector450.full())})) return;
 kind40Vec450:
     f[12] = 0x3e570a3du; // 0.21f
     vecY = 0xc13d8937u; // -11.846f
@@ -6773,7 +6820,7 @@ kind40Vec310:
     goto commonVector;
 kind60:
     {
-        const uint64_t vector14 = call.reg64(s3);
+        const uint64_t vector14 = vector3d0.full();
         const uint32_t mEDIUM_RECHARGE_MAX2 = sdata->MEDIUM_RECHARGE_MAX;
         c7_353 = 0x40eb4bc7u; // 7.353f
         f[21] = c7_353;
@@ -6792,7 +6839,7 @@ kind60Vec3d0:
     f[12] = 0x3f795810u; // 0.974f
     vecY = f[21];
     vecZ = f[22];
-    if (call.callGuest(8, kMathfSetFVector, kKind60Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind60Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind60Vec3e0:
     f[23] = 0xbf789375u; // -0.971f
     call.leave(a0, launcher + 0x3f0);
@@ -6806,22 +6853,22 @@ kind60Vec3f0:
     vecY = 0x3f6ac083u; // 0.917f
     vecZ = 0x3f3c6a7fu; // 0.736f
     f[21] = 0x40b38d50u; // 5.611f
-    if (call.callGuest(8, kMathfSetFVector, kKind60Vec400, {argIn64(a0, call.reg64(s5))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind60Vec400, {argIn64(a0, vector400.full())})) return;
 kind60Vec400:
     f[12] = 0x3f9d0e56u; // 1.227f
     vecY = 0xc0e645a2u; // -7.196f
     vecZ = 0x40b7a5e3u; // 5.739f
-    if (call.callGuest(8, kMathfSetFVector, kKind60Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind60Vec410, {argIn64(a0, vector410.full())})) return;
 kind60Vec410:
     f[12] = 0x40aa8f5cu; // 5.33f
     vecY = 0xc0af4396u; // -5.477f
     vecZ = 0x403570a4u; // 2.835f
-    if (call.callGuest(8, kMathfSetFVector, kKind60Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind60Vec420, {argIn64(a0, vector420.full())})) return;
 kind60Vec420:
     f[12] = 0xc0928f5cu; // -4.58f
     vecY = 0xc0b29fbeu; // -5.582f
     vecZ = 0x403f0a3du; // 2.985f
-    if (call.callGuest(8, kMathfSetFVector, kKind60Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind60Vec450, {argIn64(a0, vector450.full())})) return;
 kind60Vec450:
     f[12] = 0x3e87ae14u; // 0.265f
     vecY = 0xc12bd70au; // -10.74f
@@ -6884,7 +6931,7 @@ kind80:
     {
         c2_672 = 0x402b020cu; // 2.672f
         f[21] = c2_672;
-        const uint64_t vector15 = call.reg64(s3);
+        const uint64_t vector15 = vector3d0.full();
         c3_929 = 0x407b74bcu; // 3.929f
         f[22] = c3_929;
         const uint32_t mEDIUM_RECHARGE_MAX3 = sdata->MEDIUM_RECHARGE_MAX;
@@ -6918,7 +6965,7 @@ kind80Vec3f0:
         f[12] = 0x4076e979u; // 3.858f
         vecY = 0x3f6ac083u; // 0.917f
         vecZ = 0x3f3c6a7fu; // 0.736f
-        const uint64_t vector23 = call.reg64(s5);
+        const uint64_t vector23 = vector400.full();
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKind80Vec400, {argIn64(a0, vector23)})) return;
     }
@@ -6926,17 +6973,17 @@ kind80Vec400:
     f[12] = 0x3f75c28fu; // 0.96f
     vecY = 0xbf0978d5u; // -0.537f
     vecZ = 0x4066147bu; // 3.595f
-    if (call.callGuest(8, kMathfSetFVector, kKind80Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind80Vec410, {argIn64(a0, vector410.full())})) return;
 kind80Vec410:
     f[12] = 0xc083a5e3u; // -4.114f
     vecY = 0x40191687u; // 2.392f
     vecZ = 0x3f8147aeu; // 1.01f
-    if (call.callGuest(8, kMathfSetFVector, kKind80Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind80Vec420, {argIn64(a0, vector420.full())})) return;
 kind80Vec420:
     f[12] = 0x407b9581u; // 3.931f
     vecY = 0x401f8d50u; // 2.493f
     vecZ = 0x3f824dd3u; // 1.018f
-    if (call.callGuest(8, kMathfSetFVector, kKind80Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind80Vec450, {argIn64(a0, vector450.full())})) return;
 kind80Vec450:
     f[12] = 0x3ec51eb8u; // 0.385f
     vecY = 0xc1110a3du; // -9.065f
@@ -6991,7 +7038,7 @@ kind80Vec310:
     goto commonVector;
 kindA0:
     {
-        const uint64_t vector16 = call.reg64(s3);
+        const uint64_t vector16 = vector3d0.full();
         cminus3_117 = 0xc0477ceeu; // -3.117f
         f[22] = cminus3_117;
         cminus1_468 = 0xbfbbe76du; // -1.468f
@@ -7012,7 +7059,7 @@ kindA0Vec3d0:
     f[12] = f[22];
     vecY = f[23];
     vecZ = f[21];
-    if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindA0Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kindA0Vec3e0:
     f[23] = 0xc041db23u; // -3.029f
     call.leave(a0, launcher + 0x3f0);
@@ -7031,7 +7078,7 @@ kindA0Vec400:
     {
         f[21] = 0x41000000u;
         vecY = 0xc00ab021u; // -2.167f
-        const uint64_t vector28 = call.reg64(s6);
+        const uint64_t vector28 = vector410.full();
         vecZ = 0x4056a7f0u; // 3.354f
         f[12] = f[20];
         call.leave(at, 0x41000000);
@@ -7041,12 +7088,12 @@ kindA0Vec410:
     f[12] = 0x404d1eb8u; // 3.205f
     vecY = 0x40af74bcu; // 5.483f
     vecZ = 0x3fa70a3du; // 1.305f
-    if (call.callGuest(8, kMathfSetFVector, kKindA0Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindA0Vec420, {argIn64(a0, vector420.full())})) return;
 kindA0Vec420:
     f[12] = 0xc0759168u; // -3.837f
     vecY = 0x40bbe76du; // 5.872f
     vecZ = 0x3f872b02u; // 1.056f
-    if (call.callGuest(8, kMathfSetFVector, kKindA0Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindA0Vec450, {argIn64(a0, vector450.full())})) return;
 kindA0Vec450:
     f[12] = 0x3da5e354u; // 0.081f
     vecY = 0xbf30e560u; // -0.691f
@@ -7107,7 +7154,7 @@ kindC0:
     {
         c9_419 = 0x4116b439u; // 9.419f
         f[21] = c9_419;
-        const uint64_t vector17 = call.reg64(s3);
+        const uint64_t vector17 = vector3d0.full();
         c0_352 = 0x3eb43958u; // 0.352f
         f[22] = c0_352;
         const uint32_t sLOW_RECHARGE_MAX = sdata->SLOW_RECHARGE_MAX;
@@ -7123,7 +7170,7 @@ kindC0Vec3d0:
     f[12] = 0xc09ae979u; // -4.841f
     vecY = f[21];
     vecZ = f[22];
-    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kindC0Vec3e0:
     f[23] = 0xc09c3958u; // -4.882f
     call.leave(a0, launcher + 0x3f0);
@@ -7137,22 +7184,22 @@ kindC0Vec3f0:
     vecY = 0x40c08312u; // 6.016f
     vecZ = 0x410a9fbeu; // 8.664f
     f[21] = 0x40675c29u; // 3.615f
-    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec400, {argIn64(a0, call.reg64(s5))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec400, {argIn64(a0, vector400.full())})) return;
 kindC0Vec400:
     f[12] = 0x40a50e56u; // 5.158f
     vecY = 0xc0aaf1aau; // -5.342f
     vecZ = 0x3f358106u; // 0.709f
-    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec410, {argIn64(a0, vector410.full())})) return;
 kindC0Vec410:
     f[12] = 0xc0ad47aeu; // -5.415f
     vecY = 0xc0a451ecu; // -5.135f
     vecZ = 0x3f36872bu; // 0.713f
-    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec420, {argIn64(a0, vector420.full())})) return;
 kindC0Vec420:
     f[12] = 0x40a3ae14u; // 5.115f
     vecY = 0x3f0ac083u; // 0.542f
     vecZ = 0x402570a4u; // 2.585f
-    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindC0Vec450, {argIn64(a0, vector450.full())})) return;
 kindC0Vec450:
     f[12] = 0xc0b5c28fu; // -5.68f
     vecY = 0xc0234396u; // -2.551f
@@ -7213,7 +7260,7 @@ kindC0Vec310:
     goto commonVector;
 kindE0:
     {
-        const uint64_t vector18 = call.reg64(s3);
+        const uint64_t vector18 = vector3d0.full();
         const uint32_t hAL_LAUNCH_DELAY = sdata->HAL_LAUNCH_DELAY;
         c3_788 = 0x40726e98u; // 3.788f
         f[21] = c3_788;
@@ -7234,7 +7281,7 @@ kindE0Vec3d0:
     f[12] = f[21];
     vecY = f[22];
     vecZ = f[23];
-    if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindE0Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kindE0Vec3e0:
     f[24] = 0x4078c49cu; // 3.887f
     call.leave(a0, launcher + 0x3f0);
@@ -7256,7 +7303,7 @@ kindE0Vec400:
         f[12] = 0xc085374cu; // -4.163f
         vecY = 0x40b353f8u; // 5.604f
         vecZ = 0x3f1df3b6u; // 0.617f
-        const uint64_t vector29 = call.reg64(s6);
+        const uint64_t vector29 = vector410.full();
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKindE0Vec410, {argIn64(a0, vector29)})) return;
     }
@@ -7264,12 +7311,12 @@ kindE0Vec410:
     f[12] = 0xc082353fu; // -4.069f
     vecY = 0xc09178d5u; // -4.546f
     vecZ = 0x3f0353f8u; // 0.513f
-    if (call.callGuest(8, kMathfSetFVector, kKindE0Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindE0Vec420, {argIn64(a0, vector420.full())})) return;
 kindE0Vec420:
     f[12] = 0xc09147aeu; // -4.54f
     vecY = 0xbfc2b021u; // -1.521f
     vecZ = 0xbdd2f1aau; // -0.103f
-    if (call.callGuest(8, kMathfSetFVector, kKindE0Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKindE0Vec450, {argIn64(a0, vector450.full())})) return;
 kindE0Vec450:
     vecY = 0xc0416873u; // -3.022f
     f[12] = f[20];
@@ -7328,7 +7375,7 @@ kindE0Vec310:
 kind100:
     {
         const uint32_t fAST_RECHARGE_MAX2 = sdata->FAST_RECHARGE_MAX;
-        const uint64_t vector19 = call.reg64(s3);
+        const uint64_t vector19 = vector3d0.full();
         const uint32_t tOWTRUCK_SPECIAL_LAUNCH_DELAY = sdata->TOWTRUCK_SPECIAL_LAUNCH_DELAY;
         c12_102 = 0x4141a1cbu; // 12.102f
         f[21] = c12_102;
@@ -7350,7 +7397,7 @@ kind100Vec3d0:
         f[12] = 0x40900000u;
         vecY = f[21];
         vecZ = f[22];
-        const uint64_t vector21 = call.reg64(s4);
+        const uint64_t vector21 = vector3e0.full();
         call.leave(at, 0x40900000);
         if (call.callGuest(8, kMathfSetFVector, kKind100Vec3e0, {argIn64(a0, vector21)})) return;
     }
@@ -7375,7 +7422,7 @@ kind100Vec400:
         f[12] = 0xc077ced9u; // -3.872f
         vecY = 0xc0d8fdf4u; // -6.781f
         vecZ = 0x4096b021u; // 4.709f
-        const uint64_t vector30 = call.reg64(s6);
+        const uint64_t vector30 = vector410.full();
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKind100Vec410, {argIn64(a0, vector30)})) return;
     }
@@ -7383,12 +7430,12 @@ kind100Vec410:
     f[12] = 0xc078e560u; // -3.889f
     vecY = 0xc0d92f1bu; // -6.787f
     vecZ = 0x409753f8u; // 4.729f
-    if (call.callGuest(8, kMathfSetFVector, kKind100Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind100Vec420, {argIn64(a0, vector420.full())})) return;
 kind100Vec420:
     f[12] = 0xc0e2a7f0u; // -7.083f
     vecY = 0xbeb126e9u; // -0.346f
     vecZ = 0xbf97ef9eu; // -1.187f
-    if (call.callGuest(8, kMathfSetFVector, kKind100Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind100Vec450, {argIn64(a0, vector450.full())})) return;
 kind100Vec450:
     f[12] = 0x40edc28fu; // 7.43f
     vecY = 0xc086b021u; // -4.209f
@@ -7499,7 +7546,7 @@ hookTurned:
     goto kindOtherVec320;
 kind120:
     {
-        const uint64_t vector4 = call.reg64(s3);
+        const uint64_t vector4 = vector3d0.full();
         cminus1_144 = 0xbf926e98u; // -1.144f
         f[21] = cminus1_144;
         const uint32_t specialRechargeMax2 = call.reg(v0) + 0x258;
@@ -7516,7 +7563,7 @@ kind120Vec3d0:
     vecY = f[21];
     vecZ = 0x3f79999au; // 0.975f
     f[24] = 0xc08a76c9u; // -4.327f
-    if (call.callGuest(8, kMathfSetFVector, kKind120Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind120Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind120Vec3e0:
     f[23] = 0xc05cdd2fu; // -3.451f
     call.leave(a0, launcher + 0x3f0);
@@ -7528,7 +7575,7 @@ kind120Vec3f0:
     {
         f[22] = 0x402624ddu; // 2.596f
         vecY = 0x411ec49cu; // 9.923f
-        const uint64_t vector24 = call.reg64(s5);
+        const uint64_t vector24 = vector400.full();
         vecZ = 0x3f86c8b4u; // 1.053f
         f[21] = 0x41000000u;
         f[12] = f[20];
@@ -7539,17 +7586,17 @@ kind120Vec400:
     f[12] = 0xc0a6d917u; // -5.214f
     vecY = 0xc0d5e354u; // -6.684f
     vecZ = 0x3f483127u; // 0.782f
-    if (call.callGuest(8, kMathfSetFVector, kKind120Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind120Vec410, {argIn64(a0, vector410.full())})) return;
 kind120Vec410:
     f[12] = 0x40a72b02u; // 5.224f
     vecY = 0xc0d11687u; // -6.534f
     vecZ = 0x3f49fbe7u; // 0.789f
-    if (call.callGuest(8, kMathfSetFVector, kKind120Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind120Vec420, {argIn64(a0, vector420.full())})) return;
 kind120Vec420:
     f[12] = 0x4092d0e5u; // 4.588f
     vecY = 0xbf8e147bu; // -1.11f
     vecZ = 0x3fd851ecu; // 1.69f
-    if (call.callGuest(8, kMathfSetFVector, kKind120Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind120Vec450, {argIn64(a0, vector450.full())})) return;
 kind120Vec450:
     f[12] = 0x3a83126fu; // 0.001f
     vecY = 0xc10e28f6u; // -8.885f
@@ -7608,7 +7655,7 @@ kind120Vec310:
     goto commonVector;
 kind160:
     {
-        const uint64_t vector5 = call.reg64(s3);
+        const uint64_t vector5 = vector3d0.full();
         const uint32_t aXLE_SPECIAL_LAUNCH_DELAY = sdata->AXLE_SPECIAL_LAUNCH_DELAY;
         c3_715 = 0x406dc28fu; // 3.715f
         f[21] = c3_715;
@@ -7626,7 +7673,7 @@ kind160Vec3d0:
     vecY = f[21];
     vecZ = 0xbf9ced91u; // -1.226f
     f[23] = 0x4017ef9eu; // 2.374f
-    if (call.callGuest(8, kMathfSetFVector, kKind160Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind160Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind160Vec3e0:
     f[22] = 0x3ef2b021u; // 0.474f
     call.leave(a0, launcher + 0x3f0);
@@ -7645,17 +7692,17 @@ kind160Vec400:
     f[12] = 0xc01947aeu; // -2.395f
     vecY = 0xbe8d4fdfu; // -0.276f
     vecZ = 0x40b33b64u; // 5.601f
-    if (call.callGuest(8, kMathfSetFVector, kKind160Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind160Vec410, {argIn64(a0, vector410.full())})) return;
 kind160Vec410:
     f[12] = 0xc018f5c3u; // -2.39f
     vecY = 0xbec20c4au; // -0.379f
     vecZ = 0x40b1e354u; // 5.559f
-    if (call.callGuest(8, kMathfSetFVector, kKind160Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind160Vec420, {argIn64(a0, vector420.full())})) return;
 kind160Vec420:
     f[12] = 0x401872b0u; // 2.382f
     vecY = 0xbc8b4396u; // -0.017f
     vecZ = 0x40b1f3b6u; // 5.561f
-    if (call.callGuest(8, kMathfSetFVector, kKind160Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind160Vec450, {argIn64(a0, vector450.full())})) return;
 kind160Vec450:
     f[12] = 0x3eab020cu; // 0.334f
     vecY = 0xc0a2b852u; // -5.085f
@@ -7717,7 +7764,7 @@ kind160Vec320:
     goto kindOtherVec320;
 kind1a0:
     {
-        const uint64_t vector6 = call.reg64(s3);
+        const uint64_t vector6 = vector3d0.full();
         const uint32_t sEMI_LAUNCH_DELAY = sdata->SEMI_LAUNCH_DELAY;
         c14_15 = 0x41626666u; // 14.15f
         f[21] = c14_15;
@@ -7761,12 +7808,12 @@ kind1a0Vec410:
     f[12] = 0xc0df645au; // -6.981f
     vecY = 0xc068f5c3u; // -3.64f
     vecZ = 0x40fc5a1du; // 7.886f
-    if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec420, {argIn64(a0, vector420.full())})) return;
 kind1a0Vec420:
     f[12] = 0xc042c083u; // -3.043f
     vecY = 0xc054cccdu; // -3.325f
     vecZ = 0x4108353fu; // 8.513f
-    if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1a0Vec450, {argIn64(a0, vector450.full())})) return;
 kind1a0Vec450:
     f[12] = 0x40fda9fcu; // 7.927f
     vecY = 0xc1061cacu; // -8.382f
@@ -7818,7 +7865,7 @@ kind1a0Vec310:
 kind140:
     {
         const uint32_t fAST_RECHARGE_MAX3 = sdata->FAST_RECHARGE_MAX;
-        const uint64_t vector7 = call.reg64(s3);
+        const uint64_t vector7 = vector3d0.full();
         const uint32_t mRGRIM_SPECIAL_LAUNCH_DELAY = sdata->MRGRIM_SPECIAL_LAUNCH_DELAY;
         cminus2_279 = 0xc011db23u; // -2.279f
         f[21] = cminus2_279;
@@ -7840,7 +7887,7 @@ kind140Vec3d0:
     f[12] = f[21];
     vecY = f[22];
     vecZ = f[23];
-    if (call.callGuest(8, kMathfSetFVector, kKind140Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind140Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind140Vec3e0:
     f[23] = 0xc0a8bc6au; // -5.273f
     call.leave(a0, launcher + 0x3f0);
@@ -7855,7 +7902,7 @@ kind140Vec3f0:
         vecY = 0x40272b02u; // 2.612f
         vecZ = 0x4026147bu; // 2.595f
         f[21] = 0x3e000000u;
-        const uint64_t vector25 = call.reg64(s5);
+        const uint64_t vector25 = vector400.full();
         call.leave(at, 0x3e000000);
         if (call.callGuest(8, kMathfSetFVector, kKind140Vec400, {argIn64(a0, vector25)})) return;
     }
@@ -7863,17 +7910,17 @@ kind140Vec400:
     f[12] = 0xc0798937u; // -3.899f
     vecY = 0x3df5c28fu; // 0.12f
     vecZ = 0x3fb3f7cfu; // 1.406f
-    if (call.callGuest(8, kMathfSetFVector, kKind140Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind140Vec410, {argIn64(a0, vector410.full())})) return;
 kind140Vec410:
     f[12] = 0xc044ed91u; // -3.077f
     vecY = 0x3eaf1aa0u; // 0.342f
     vecZ = 0x3fb1cac1u; // 1.389f
-    if (call.callGuest(8, kMathfSetFVector, kKind140Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind140Vec420, {argIn64(a0, vector420.full())})) return;
 kind140Vec420:
     f[12] = 0xc0adb22du; // -5.428f
     vecY = 0x3f29ba5eu; // 0.663f
     vecZ = 0xbf4ccccdu; // -0.8f
-    if (call.callGuest(8, kMathfSetFVector, kKind140Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind140Vec450, {argIn64(a0, vector450.full())})) return;
 kind140Vec450:
     f[12] = 0xc06df3b6u; // -3.718f
     vecY = 0xc0978d50u; // -4.736f
@@ -7936,7 +7983,7 @@ kind1c0:
     {
         c10_119 = 0x4121e76du; // 10.119f
         f[21] = c10_119;
-        const uint64_t vector8 = call.reg64(s3);
+        const uint64_t vector8 = vector3d0.full();
         c4_74 = 0x4097ae14u; // 4.74f
         f[22] = c4_74;
         const uint32_t fAST_RECHARGE_MAX4 = sdata->FAST_RECHARGE_MAX;
@@ -7952,7 +7999,7 @@ kind1c0Vec3d0:
     f[12] = 0x40d126e9u; // 6.536f
     vecY = f[21];
     vecZ = f[22];
-    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind1c0Vec3e0:
     f[23] = 0x41231aa0u; // 10.194f
     call.leave(a0, launcher + 0x3f0);
@@ -7972,17 +8019,17 @@ kind1c0Vec400:
     f[12] = 0x40f06a7fu; // 7.513f
     vecY = 0xc153df3bu; // -13.242f
     vecZ = 0x41286a7fu; // 10.526f
-    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec410, {argIn64(a0, vector410.full())})) return;
 kind1c0Vec410:
     f[12] = 0xc0f072b0u; // -7.514f
     vecY = 0xc14e5604u; // -12.896f
     vecZ = 0x4128b852u; // 10.545f
-    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec420, {argIn64(a0, vector420.full())})) return;
 kind1c0Vec420:
     f[12] = 0xc1209375u; // -10.036f
     vecY = 0xc14ed0e5u; // -12.926f
     vecZ = 0x40f80831u; // 7.751f
-    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1c0Vec450, {argIn64(a0, vector450.full())})) return;
 kind1c0Vec450:
     vecY = 0xc1a5d917u; // -20.731f
     f[12] = f[20];
@@ -8046,7 +8093,7 @@ kind180:
     {
         c6_569 = 0x40d2353fu; // 6.569f
         f[21] = c6_569;
-        const uint64_t vector9 = call.reg64(s3);
+        const uint64_t vector9 = vector3d0.full();
         c0_82 = 0x3f51eb85u; // 0.82f
         f[22] = c0_82;
         const uint32_t fAST_RECHARGE_MAX5 = sdata->FAST_RECHARGE_MAX;
@@ -8062,7 +8109,7 @@ kind180Vec3d0:
     f[12] = 0x4089b22du; // 4.303f
     vecY = f[21];
     vecZ = f[22];
-    if (call.callGuest(8, kMathfSetFVector, kKind180Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind180Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind180Vec3e0:
     f[21] = 0x40955810u; // 4.667f
     call.leave(a0, launcher + 0x3f0);
@@ -8098,7 +8145,7 @@ kind180Vec420:
         f[12] = 0xc081d2f2u; // -4.057f
         vecY = 0xc0f90e56u; // -7.783f
         vecZ = 0x40423d71u; // 3.035f
-        const uint64_t vector2 = call.reg64(fp);
+        const uint64_t vector2 = vector450.full();
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKind180Vec450, {argIn64(a0, vector2)})) return;
     }
@@ -8160,7 +8207,7 @@ kind1e0:
     {
         c14_188 = 0x4163020cu; // 14.188f
         f[20] = c14_188;
-        const uint64_t vector10 = call.reg64(s3);
+        const uint64_t vector10 = vector3d0.full();
         c1_343 = 0x3fabe76du; // 1.343f
         f[21] = c1_343;
         const uint32_t sLOW_RECHARGE_MAX2 = sdata->SLOW_RECHARGE_MAX;
@@ -8176,7 +8223,7 @@ kind1e0Vec3d0:
     f[12] = 0x4000a3d7u; // 2.01f
     vecY = f[20];
     vecZ = f[21];
-    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind1e0Vec3e0:
     f[22] = 0x4103eb85u; // 8.245f
     call.leave(a0, launcher + 0x3f0);
@@ -8196,17 +8243,17 @@ kind1e0Vec400:
     f[12] = 0x4103e354u; // 8.243f
     vecY = 0xc11e9375u; // -9.911f
     vecZ = 0x40ffd70au; // 7.995f
-    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec410, {argIn64(a0, vector410.full())})) return;
 kind1e0Vec410:
     f[12] = 0xc1066a7fu; // -8.401f
     vecY = 0xc1280831u; // -10.502f
     vecZ = 0x41019168u; // 8.098f
-    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec420, {argIn64(a0, vector420.full())})) return;
 kind1e0Vec420:
     f[12] = 0xc1065a1du; // -8.397f
     vecY = 0xc0b36c8bu; // -5.607f
     vecZ = 0x4101b646u; // 8.107f
-    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec450, {argIn64(a0, call.reg64(fp))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind1e0Vec450, {argIn64(a0, vector450.full())})) return;
 kind1e0Vec450:
     f[12] = 0xc03d3f7du; // -2.957f
     vecY = 0xc1c78b44u; // -24.943f
@@ -8346,7 +8393,7 @@ kind220Vec3d0:
     f[12] = 0x40d126e9u; // 6.536f
     vecY = f[21];
     vecZ = f[22];
-    if (call.callGuest(8, kMathfSetFVector, kKind220Vec3e0, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind220Vec3e0, {argIn64(a0, vector3e0.full())})) return;
 kind220Vec3e0:
     f[21] = 0x40f80831u; // 7.751f
     call.leave(a0, launcher + 0x3f0);
@@ -8366,16 +8413,16 @@ kind220Vec400:
     f[12] = 0x410672b0u; // 8.403f
     vecY = 0xc14afdf4u; // -12.687f
     vecZ = 0x41286a7fu; // 10.526f
-    if (call.callGuest(8, kMathfSetFVector, kKind220Vec410, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind220Vec410, {argIn64(a0, vector410.full())})) return;
 kind220Vec410:
     f[12] = 0xc0d39581u; // -6.612f
     vecY = 0xc1563958u; // -13.389f
     vecZ = 0x4128b852u; // 10.545f
-    if (call.callGuest(8, kMathfSetFVector, kKind220Vec420, {argIn64(a0, call.reg64(s7))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kKind220Vec420, {argIn64(a0, vector420.full())})) return;
 kind220Vec420:
     {
         f[12] = 0xc1120000u;
-        const uint64_t vector3 = call.reg64(fp);
+        const uint64_t vector3 = vector450.full();
         vecY = 0xc159851fu; // -13.595f
         vecZ = f[21];
         call.leave(at, 0xc1120000u);
@@ -8447,7 +8494,7 @@ kindOther:
     {
         c6_942 = 0x40de147bu; // 6.94f
         f[20] = c6_942;
-        const uint64_t vector11 = call.reg64(s3);
+        const uint64_t vector11 = vector3d0.full();
         c1_732 = 0x3fdd70a4u; // 1.73f
         f[22] = c1_732;
         const uint32_t mEDIUM_RECHARGE_MAX4 = sdata->MEDIUM_RECHARGE_MAX;
@@ -8464,7 +8511,7 @@ kindOtherVec3d0:
         f[12] = 0x3fc8f5c3u; // 1.57f
         vecY = f[20];
         vecZ = f[22];
-        const uint64_t vector22 = call.reg64(s4);
+        const uint64_t vector22 = vector3e0.full();
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec3e0, {argIn64(a0, vector22)})) return;
     }
@@ -8476,7 +8523,7 @@ kindOtherVec3e0:
         f[23] = 0xc0d51eb8u; // -6.66f
         f[12] = 0xc0800000u;
         f[20] = 0;
-        const uint64_t vector26 = call.reg64(s5);
+        const uint64_t vector26 = vector400.full();
         call.leave(at, 0xc0800000u);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec400, {argIn64(a0, vector26)})) return;
     }
@@ -8486,7 +8533,7 @@ kindOtherVec400:
         f[12] = f[22];
         vecY = f[23];
         vecZ = f[21];
-        const uint64_t vector31 = call.reg64(s6);
+        const uint64_t vector31 = vector410.full();
         call.leave(at, 0x41000000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec410, {argIn64(a0, vector31)})) return;
     }
@@ -8496,7 +8543,7 @@ kindOtherVec410:
         f[12] = 0x40800000u;
         vecY = f[23];
         vecZ = f[21];
-        const uint64_t vector32 = call.reg64(s7);
+        const uint64_t vector32 = vector420.full();
         call.leave(at, 0x40800000);
         if (call.callGuest(8, kMathfSetFVector, kKindOtherVec420, {argIn64(a0, vector32)})) return;
     }
@@ -8809,6 +8856,14 @@ TMB_ROUTINE(0x147260, "UpdateLauncher__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kUpdateWeaponToggle = 0x148210, kFireCurrentWeapon = 0x148af0, kFireMachineGun = 0x14b760, kGetWeaponMapping = 0x14c140, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kUpdateZoomies = 0x14d238, kUpdateEnvWeapon = 0x14d3a0, kUpdateSpecial = 0x14dae0, kUpdateCopSUV = 0x14ff58, kUpdateSpectre = 0x1504c8, kUpdateSweetTooth = 0x150538, kUpdateDerby = 0x150718, kUpdateTowTruck = 0x150b60, kUpdateMinion = 0x151060, kUpdateTanker = 0x151358, kDecrementWeaponCount = 0x1515a8, kShadow2ndOnOff = 0x15e598, kUpdateAnimationSound = 0x16a408, kUpdateDerbySpecialSound = 0x17c030, kUpdateLauncherSound = 0x17c3a8, kTriggerChargerSpecialChargeUpSound = 0x17cab8, kPlayOverchargeSound = 0x17cde0, kUpdateChargerSpecialOverchargeSound = 0x17ce68, kActivateHearseMachineGunPopupSound = 0x17d6a8, kGetSatelliteReticle = 0x1baa48, kClearSatelliteReticle = 0x1bab00, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToFrame = 0x1bdf90, kAnimationPause = 0x1be190, kAnimationIsRunning = 0x1be660, kHdHatTest = 0x1cec90, kHierSetSwitch = 0x1d4ff8, kInputGetInput = 0x1d8770, kTransformVector = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kParticleKillFx = 0x1e70b0, kTimerGetFieldCount = 0x1f6a48, kTimerGetFieldsLastFrame = 0x1f6a50, kLockButton400 = 0x1472c0, kLockButton100 = 0x1472d4, kLockButton800 = 0x1472e8, kLockButton200 = 0x1472fc, kCheckLock = 0x1473f0, kUnlockButton400 = 0x14743c, kUnlockButton100 = 0x147454, kUnlockButton800 = 0x14746c, kUnlockButton200 = 0x147484, kBackToWeapon1 = 0x14757c, kEnergyField = 0x147594, kToggled = 0x1475f0, kSkillCounted = 0x147698, kSkillMessage = 0x1476c0, kSkillSound = 0x1476d0, kSkillStarted = 0x1476fc, kSkillReversed = 0x147718, kSkillEmptyReversed = 0x147734, kChargeSound = 0x1477fc, kCharging = 0x147804, kOverchargeCounted = 0x147858, kOverchargeMessage = 0x14787c, kOverchargeMapped = 0x147888, kOverchargeHidden = 0x14789c, kOverchargeSound = 0x1478b8, kBarrelSwitchedOn = 0x147918, kBlinkField = 0x147934, kBarrelBlinked = 0x147978, kChargeSoundUpdated = 0x1479a0, kReticleGot = 0x147a2c, kReticleHandle = 0x147a54, kReticlePlace = 0x147a60, kReticleOffset = 0x147a78, kReticleTurned = 0x147a8c, kReticlePoint = 0x147a9c, kReticleGround = 0x147aac, kReticleCopied = 0x147ad8, kReticleOffHandle = 0x147b04, kReticleOffFrame = 0x147b10, kKind40Check = 0x147b28, kKind40Message = 0x147bb4, kChargeBarrelSet = 0x147c40, kSkillOffsetCopied = 0x147ca8, kMuzzleTurned = 0x147cc8, kMuzzleTurnedAgain = 0x147cf4, kMuzzlePlaced = 0x147d08, kFired = 0x147d14, kShadowOff = 0x147d44, kFxKilled = 0x147d4c, kMachineGunDone = 0x147d80, kZoomiesDone = 0x147d94, kReloadStarted = 0x147df4, kCopSuvDone = 0x147e30, kSpectreDone = 0x147e4c, kSweetToothDone = 0x147e68, kKindE0PartHandle = 0x147ec4, kKindE0PartStarted = 0x147ed0, kKindE0Mapped = 0x147edc, kKindE0Check60 = 0x147ef0, kKindE0PauseHandle = 0x147f24, kKindE0Paused = 0x147f2c, kKindE0StartHandle = 0x147f40, kKindE0Done = 0x147f4c, kDerbyDone = 0x147f94, kDerbySoundDone = 0x147fb0, kTowTruckDone = 0x147fcc, kMinionDone = 0x147fe8, kTankerDone = 0x148004, kSpecialDone = 0x148030, kWeapon8Mapped = 0x14805c, kWeapon8SlotRunning = 0x148070, kWeapon8ExtraRunning = 0x148084, kWeapon8ExtraStarted = 0x148098, kEnvWeaponDone = 0x1480ac, kDelayedKind1c0 = 0x148124, kDelayedKind100 = 0x148174, kDelayedOther = 0x148190, kDelayedPlain = 0x1481a8, kLauncherSoundDone = 0x1481d8, kAnimationSoundDone = 0x1481e0, kBarrelOn = 0x147900, kBarrelBlink = 0x147960, kChargeBarrel = 0x147c28, kReadFireNoLock = 0x14730c, kReadFire = 0x147310, kFireBlocked = 0x147340, kFireBlockedHeld = 0x147344, kCheckFireLock = 0x147360, kTakeFire = 0x14739c, kCheckHearse = 0x1473a8, kCheckHearseKind = 0x1473ac, kCheckUnlock = 0x1473f4, kCountLock = 0x14748c, kCountA8 = 0x147490, kClearSpecialFlags = 0x1474bc, kCountRefill = 0x1474c8, kCapMachineGun = 0x1474fc, kCheckSpecialsEmpty = 0x147510, kEnergy = 0x14758c, kEnergyTick = 0x1475a4, kEnergyCap = 0x1475c0, kEnergyFull = 0x1475e0, kToggle = 0x1475e8, kCheckAmmo = 0x147624, kSkillSoundCall = 0x1476c4, kSkillEmpty = 0x147720, kCheckCharger = 0x14773c, kCheckChargerKind = 0x147740, kNotCharging = 0x147790, kChargeCleared = 0x147794, kCheckCharge = 0x147798, kOverchargeMap = 0x147880, kChargeBarrels = 0x1478c0, kChargeBarrelCount = 0x1478d0, kChargeBlink = 0x14792c, kChargeBlinkPhase = 0x147944, kChargeNoBarrels = 0x14798c, kChargeSoundUpdate = 0x147994, kChargeRelease = 0x1479a8, kReticleCheck = 0x1479bc, kReticleCheckByte = 0x1479c0, kReticleByte = 0x1479c4, kReticleOn = 0x147a10, kReticleOff = 0x147ae0, kKind40 = 0x147b2c, kKind40Ready = 0x147b64, kKind40Plain = 0x147bbc, kKind40NotReady = 0x147bc8, kKind40Done = 0x147bcc, kKind20Check = 0x147bd0, kKind20Barrels = 0x147bd4, kKind20BarrelCount = 0x147c04, kFireTimer = 0x147c4c, kFireTimerAdd = 0x147c50, kMuzzleTurn = 0x147cb0, kMuzzlePlace = 0x147cf8, kNoAmmo = 0x147d6c, kMachineGun = 0x147d74, kMachineGunCall = 0x147d78, kKindUpdates = 0x147df8, kKind80 = 0x147e38, kKindC0 = 0x147e54, kKindE0 = 0x147e70, kKindE0CountDown = 0x147e9c, kKindE0End = 0x147f50, kKindA0 = 0x147f54, kKindA0Sound = 0x147f9c, kKind100 = 0x147fb8, kKind1e0 = 0x147fd4, kKind220 = 0x147ff0, kCountBc = 0x148008, kSpecial = 0x148020, kEnvWeapon = 0x14809c, kEnvWeaponCall = 0x1480a4, kDelayedKind = 0x1480e8, kDelayedNot1c0 = 0x14812c, kDelayedKind100Start = 0x14815c, kDelayedStart = 0x14817c, kDelayedPlainStart = 0x148198, kCheckC0 = 0x1481ac, kCountC4 = 0x1481b0, kSounds = 0x1481d0
     };
+    const RegVar prevPadFlags{call, s0}; // s0, role 1
+    const RegVar barrelIndex{call, s0}; // s0, role 3,4,5,6,10,11
+    const RegVar animHandleSlot{call, s0}; // s0, role 7,13,14
+    const RegVar reticleVector{call, s0}; // s0, role 8
+    const RegVar thisLauncher{call, s1}; // s1, role 1
+    const RegVar barrelTotal{call, s2}; // s2, role 3,4,5,6
+    const RegVar thisCar{call, s3}; // s3, role 1
+    const RegVar padFlags{call, s6}; // s6, role 1
     const RegVar delayTableAt{call, fp}; // fp
     uint32_t launchDelays = delayTableAt; // what fp holds (a resume re-enters here)
     uint32_t padFlagsAtSaved = call.reg(s6); // what s6 holds (a resume re-enters here)
@@ -9165,12 +9220,12 @@ TMB_ROUTINE(0x147260, "UpdateLauncher__8LauncherP7Vehicle", calls, none)
             const uint64_t vehicleKept = vehicle2;
             vehicle = static_cast<uint32_t>(vehicleKept);
             call.leave(v0, 1);
-            call.leave(s0, prevPadFlagsAt);
-            call.leave64(s1, selfKept);
+            prevPadFlags = prevPadFlagsAt;
+            thisLauncher.setFull(selfKept);
             call.leave(s2, state);
-            call.leave64(s3, vehicleKept);
-            call.leave(s6, padFlagsAt);
-            padFlagsAtSaved = call.reg(s6);
+            thisCar.setFull(vehicleKept);
+            padFlags = padFlagsAt;
+            padFlagsAtSaved = padFlags;
         }
     }
     if (wide(state) == 1ull)
@@ -9307,7 +9362,7 @@ checkFireLock:
     }
 takeFire:
     as<LauncherUpdateLauncherFrame>(call.sp())->firePressed = call.reg(v0);
-    prevMask100 = as<Vehicle>(call.reg(s0) - 0x596)->prevMask100;
+    prevMask100 = as<Vehicle>(prevPadFlags - 0x596)->prevMask100;
     as<LauncherUpdateLauncherFrame>(call.sp())->fireHeldBefore = prevMask100;
 checkHearse:
     call.leave(v1, as<Vehicle>(vehicle)->vehicleKind);
@@ -9330,11 +9385,11 @@ checkHearseKind:
                 call.move(a0, s3);
                 as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte3 = 1u;
                 as<LauncherUpdateLauncherFrame>(call.sp())->fireHeldBefore = 0;
-                as<Vehicle>(call.reg(s0) - 0x596)->prevMask100 = 0;
+                as<Vehicle>(prevPadFlags - 0x596)->prevMask100 = 0;
                 as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte1 = 0;
-                as<Vehicle>(call.reg(s0) - 0x596)->prevMask400 = 0;
+                as<Vehicle>(prevPadFlags - 0x596)->prevMask400 = 0;
                 as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte2 = 0;
-                as<Vehicle>(call.reg(s0) - 0x596)->prevMask800 = 0;
+                as<Vehicle>(prevPadFlags - 0x596)->prevMask800 = 0;
                 if (call.callGuest(8, kActivateHearseMachineGunPopupSound, kCheckLock)) return;
             }
         }
@@ -9354,10 +9409,10 @@ checkUnlock:
         as<LauncherUpdateLauncherFrame>(call.sp())->fireHeldBefore = 0;
         as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte3 = 0;
         as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte4 = 0;
-        as<Vehicle>(call.reg(s0) - 0x596)->prevMask200 = 0;
-        as<Vehicle>(call.reg(s0) - 0x596)->prevMask400 = 0;
-        as<Vehicle>(call.reg(s0) - 0x596)->prevMask800 = 0;
-        as<Vehicle>(call.reg(s0) - 0x596)->prevMask100 = 0;
+        as<Vehicle>(prevPadFlags - 0x596)->prevMask200 = 0;
+        as<Vehicle>(prevPadFlags - 0x596)->prevMask400 = 0;
+        as<Vehicle>(prevPadFlags - 0x596)->prevMask800 = 0;
+        as<Vehicle>(prevPadFlags - 0x596)->prevMask100 = 0;
         controller3 = as<Vehicle>(vehicle)->controller;
         call.leave(v0, controller3);
         // type: v0 Combo
@@ -9510,7 +9565,7 @@ countRefill:
         {
             f[12] = 0x3f800000u;
             as<Launcher>(self)->weapon = call.reg(v1);
-            const uint64_t car = call.reg64(s3);
+            const uint64_t car = thisCar.full();
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kBackToWeapon1, {argIn64(a1, car), argIn(a2, 1)})) return;
         }
@@ -9556,7 +9611,7 @@ energyCap:
         {
             const uint32_t energy3 = as<Launcher>(self)->energy;
             overEnergyMax = static_cast<int64_t>(wide(energyMax)) < static_cast<int64_t>(wide(energy3));
-            const uint64_t selfArg = call.reg64(s1);
+            const uint64_t selfArg = thisLauncher.full();
             call.leave(v0, overEnergyMax);
             call.leave64(a0, selfArg);
         }
@@ -9571,7 +9626,7 @@ energyCap:
         call.move(a0, s1);
     }
 toggle:
-    if (call.callGuest(8, kUpdateWeaponToggle, kToggled, {argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateWeaponToggle, kToggled, {argIn64(a1, thisCar.full())})) return;
 toggled:
     flags488Byte42 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle)->flags488Byte4));
     {
@@ -9647,7 +9702,7 @@ checkAmmo:
                 call.leave(s7, self + 0x6e0);
             }
         skillSoundCall:
-            if (call.callGuest(8, kPlayOverchargeSound, kSkillSound, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s7))})) return;
+            if (call.callGuest(8, kPlayOverchargeSound, kSkillSound, {argIn64(a1, thisCar.full()), argIn64(a0, call.reg64(s7))})) return;
         skillSound:
             {
                 const uint32_t weapon2 = as<Launcher>(self)->weapon;
@@ -9656,7 +9711,7 @@ checkAmmo:
                 const uint32_t weaponOffset2 = weapon2 << 2;
                 const uint32_t ammoAt = ammoTable + weaponOffset2;
                 weaponAmmo3 = element<&Launcher::weaponAmmo>(ammoAt);
-                const uint64_t selfArg2 = call.reg64(s1);
+                const uint64_t selfArg2 = thisLauncher.full();
                 call.leave(v0, ammoAt);
                 call.leave(v1, weaponAmmo3);
                 call.leave64(a0, selfArg2);
@@ -9666,15 +9721,15 @@ checkAmmo:
             {
                 {
                     f[12] = 0x3f800000u;
-                    const uint64_t car5 = call.reg64(s3);
+                    const uint64_t car5 = thisCar.full();
                     call.leave(at, 0x3f800000);
                     if (call.callGuest(8, kStartAnimation, kSkillStarted, {argIn64(a1, car5)})) return;
                 }
             skillStarted:
                 {
                     f[12] = 0x40000000u;
-                    const uint64_t selfArg3 = call.reg64(s1);
-                    const uint64_t car6 = call.reg64(s3);
+                    const uint64_t selfArg3 = thisLauncher.full();
+                    const uint64_t car6 = thisCar.full();
                     call.leave(at, 0x40000000);
                     if (call.callGuest(8, kReverseAnimation, kSkillReversed, {argIn64(a0, selfArg3), argIn64(a1, car6), argIn(a2, 5), argIn(a3, 0)})) return;
                 }
@@ -9685,7 +9740,7 @@ checkAmmo:
         skillEmpty:
             {
                 f[12] = 0x40000000u;
-                const uint64_t car7 = call.reg64(s3);
+                const uint64_t car7 = thisCar.full();
                 call.leave(at, 0x40000000);
                 if (call.callGuest(8, kReverseAnimation, kSkillEmptyReversed, {argIn64(a1, car7), argIn(a3, 0)})) return;
             }
@@ -9793,7 +9848,7 @@ checkCharge:
         call.move(a0, s7);
         if (wide(chargerCharge3) != 0)
             goto chargeSound;
-        if (call.callGuest(8, kTriggerChargerSpecialChargeUpSound, kChargeSound, {argIn64(a1, call.reg64(s3))})) return;
+        if (call.callGuest(8, kTriggerChargerSpecialChargeUpSound, kChargeSound, {argIn64(a1, thisCar.full())})) return;
     }
 chargeSound:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kCharging)) return;
@@ -9832,7 +9887,7 @@ charging:
             goto chargeBarrels;
     }
     as<Launcher>(self)->chargerCharge = 0;
-    if (call.callGuest(8, kDecrementWeaponCount, kOverchargeCounted, {argIn64(a1, call.reg64(s3)), argIn(a0, sdata->game), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kOverchargeCounted, {argIn64(a1, thisCar.full()), argIn(a0, sdata->game), argIn(a2, 1)})) return;
 overchargeCounted:
     state5 = as<Vehicle>(vehicle)->state;
     call.leave(v0, state5);
@@ -9863,7 +9918,7 @@ overchargeHidden:
     call.leave(s5, self + 0x770);
     if (wide(vehicleKind5) != call.reg64(s2))
         goto reticleCheckByte;
-    if (call.callGuest(8, kPlayOverchargeSound, kOverchargeSound, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kPlayOverchargeSound, kOverchargeSound, {argIn64(a0, call.reg64(s7)), argIn64(a1, thisCar.full())})) return;
 overchargeSound:
     call.leave(s5, self + 0x770);
     goto reticleCheckByte;
@@ -9887,32 +9942,32 @@ chargeBarrelCount:
         const uint32_t barrelCount = static_cast<uint32_t>(lo) + 1;
         barrelsBelow7 = static_cast<int64_t>(wide(barrelCount)) < 7;
         call.leave(v0, barrelsBelow7);
-        call.leave(s2, barrelCount);
+        barrelTotal = barrelCount;
     }
     if (wide(barrelsBelow7) == 0)
-        call.leave64(s2, call.reg64(a1));
+        barrelTotal.setFull(call.reg64(a1));
     if (wide(chargeOverTime) != 0)
         goto chargeBlink;
-    call.leave(s0, 0);
-    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+    barrelIndex = 0;
+    if (static_cast<int64_t>(barrelTotal.full()) <= 0)
         goto chargeNoBarrels;
     call.leave(s5, self + 0x770);
     call.leave(v0, as<Launcher>(self)->barrelNodes);
 barrelOn:
     {
-        const uint32_t barrelOffset = call.reg(s0) << 2;
-        const uint32_t nextBarrel = call.reg(s0) + 1;
+        const uint32_t barrelOffset = barrelIndex << 2;
+        const uint32_t nextBarrel = barrelIndex + 1;
         const uint32_t barrelAt = call.reg(v0) + barrelOffset;
         const uint32_t switchNode2 = call.read<uint32_t>(barrelAt + 0x20);
         call.leave(v0, barrelAt);
         call.leave(v1, barrelOffset);
         call.leave(a0, switchNode2);
         call.leave(a1, 1);
-        call.leave(s0, nextBarrel);
+        barrelIndex = nextBarrel;
     }
     if (call.callGuest(8, kHierSetSwitch, kBarrelSwitchedOn)) return;
 barrelSwitchedOn:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(barrelIndex.full()) < static_cast<int64_t>(barrelTotal.full()));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<Launcher>(self)->barrelNodes);
@@ -9922,7 +9977,7 @@ barrelSwitchedOn:
     call.leave(a2, as<Launcher>(self)->chargerCharge);
     goto chargeSoundUpdate;
 chargeBlink:
-    call.leave(s0, 0);
+    barrelIndex = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kBlinkField)) return;
 blinkField:
     call.leave(v1, 0x1e);
@@ -9940,26 +9995,26 @@ chargeBlinkPhase:
         call.leave(a0, blinkLow);
         call.leave64(s4, blinkOn);
     }
-    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+    if (static_cast<int64_t>(barrelTotal.full()) <= 0)
         goto chargeNoBarrels;
     call.leave(s5, self + 0x770);
     call.leave(v0, as<Launcher>(self)->barrelNodes);
 barrelBlink:
     {
-        const uint32_t barrelOffset2 = call.reg(s0) << 2;
+        const uint32_t barrelOffset2 = barrelIndex << 2;
         const uint64_t child = call.reg64(s4);
-        const uint32_t nextBarrel2 = call.reg(s0) + 1;
+        const uint32_t nextBarrel2 = barrelIndex + 1;
         const uint32_t barrelAt2 = call.reg(v0) + barrelOffset2;
         const uint32_t switchNode3 = call.read<uint32_t>(barrelAt2 + 0x20);
         call.leave(v0, barrelAt2);
         call.leave(v1, barrelOffset2);
         call.leave(a0, switchNode3);
         call.leave64(a1, child);
-        call.leave(s0, nextBarrel2);
+        barrelIndex = nextBarrel2;
     }
     if (call.callGuest(8, kHierSetSwitch, kBarrelBlinked)) return;
 barrelBlinked:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(barrelIndex.full()) < static_cast<int64_t>(barrelTotal.full()));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<Launcher>(self)->barrelNodes);
@@ -9972,7 +10027,7 @@ chargeNoBarrels:
     call.leave(s5, self + 0x770);
     call.leave(a2, as<Launcher>(self)->chargerCharge);
 chargeSoundUpdate:
-    if (call.callGuest(8, kUpdateChargerSpecialOverchargeSound, kChargeSoundUpdated, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateChargerSpecialOverchargeSound, kChargeSoundUpdated, {argIn64(a0, call.reg64(s7)), argIn64(a1, thisCar.full())})) return;
 chargeSoundUpdated:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle)->dead)));
     goto reticleByte;
@@ -10042,19 +10097,19 @@ reticleOn:
             goto reticlePlace;
     }
     {
-        const uint64_t vehicle3 = call.reg64(s3);
+        const uint64_t vehicle3 = thisCar.full();
         const uint32_t modelsBase = call.reg(v0) + 0x190c20u;
         if (call.callGuest(8, kGetSatelliteReticle, kReticleGot, {argIn(a0, modelsBase), argIn64(a1, vehicle3)})) return;
     }
 reticleGot:
     weaponReticle2 = as<Launcher>(self)->weaponReticle;
     call.leave(v0, weaponReticle2);
-    call.leave(s0, call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle));
+    animHandleSlot = call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle);
     if (wide(weaponReticle2) != 0)
     {
         {
             const uint32_t objectHit = as<Vehicle>(weaponReticle2 - 0x1a4c)->objectHit;
-            const uint64_t animHandle2 = call.reg64(s0);
+            const uint64_t animHandle2 = animHandleSlot.full();
             const uint32_t taxiForceFire = as<Launcher>(objectHit - 0x380)->taxiForceFire;
             const uint32_t kind = taxiForceFire >> 18;
             call.leave(v0, objectHit);
@@ -10062,13 +10117,13 @@ reticleGot:
         }
     reticleHandle:
         f[12] = 0;
-        if (call.callGuest(8, kAnimationSetToFrame, kReticlePlace, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kAnimationSetToFrame, kReticlePlace, {argIn64(a0, animHandleSlot.full())})) return;
     }
 reticlePlace:
     f[12] = 0;
     call.move(a0, sp);
     f[13] = sdata->SKILL_SATELLITE_DISTANCE;
-    call.leave(s0, self + 0x230);
+    reticleVector = self + 0x230;
     f[14] = 0u;
     if (call.callGuest(8, kMathfSetFVector, kReticleOffset)) return;
 reticleOffset:
@@ -10080,9 +10135,9 @@ reticleOffset:
         if (call.callGuest(8, kTransformVector, kReticleTurned, {argIn(a0, csPlus32), argIn64(a1, vector3), argIn64(a2, out)})) return;
     }
 reticleTurned:
-    if (call.callGuest(8, kMathfAddVector, kReticlePoint, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicle + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kReticlePoint, {argIn64(a0, reticleVector.full()), argIn(a1, vehicle + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
 reticlePoint:
-    if (call.callGuest(8, kHdHatTest, kReticleGround, {argIn64(a0, call.reg64(s0)), argIn(a1, 0), argIn(a2, 0)})) return;
+    if (call.callGuest(8, kHdHatTest, kReticleGround, {argIn64(a0, reticleVector.full()), argIn(a1, 0), argIn(a2, 0)})) return;
 reticleGround:
     {
         {
@@ -10099,7 +10154,7 @@ reticleGround:
     }
     if (wide(weaponReticle) == 0)
         goto kind40Check;
-    if (call.callGuest(8, kMathfCopyVector, kReticleCopied, {argIn(a0, call.reg(a0) + 0x10), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfCopyVector, kReticleCopied, {argIn(a0, call.reg(a0) + 0x10), argIn64(a1, reticleVector.full())})) return;
 reticleCopied:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     goto kind40;
@@ -10127,7 +10182,7 @@ reticleOff:
     reticleOffFrame:
         {
             const uint32_t game = sdata->game;
-            const uint64_t vehicle4 = call.reg64(s3);
+            const uint64_t vehicle4 = thisCar.full();
             const uint32_t modelsBase2 = game + 0x190c20u;
             call.leave(v0, game);
             if (call.callGuest(8, kClearSatelliteReticle, kKind40Check, {argIn(a0, modelsBase2), argIn64(a1, vehicle4)})) return;
@@ -10251,29 +10306,29 @@ kind20BarrelCount:
         const uint32_t barrelCount2 = static_cast<uint32_t>(lo2) + 1;
         barrelsBelow7Again = static_cast<int64_t>(wide(barrelCount2)) < 7;
         call.leave(v0, barrelsBelow7Again);
-        call.leave(s2, barrelCount2);
+        barrelTotal = barrelCount2;
     }
     if (wide(barrelsBelow7Again) == 0)
-        call.leave64(s2, 6ull);
-    call.leave(s0, 0);
-    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        barrelTotal.setFull(6ull);
+    barrelIndex = 0;
+    if (static_cast<int64_t>(barrelTotal.full()) <= 0)
         goto fireTimer;
     call.leave(v0, as<Launcher>(self)->barrelNodes);
 chargeBarrel:
     {
-        const uint32_t barrelOffset3 = call.reg(s0) << 2;
-        const uint32_t nextBarrel3 = call.reg(s0) + 1;
+        const uint32_t barrelOffset3 = barrelIndex << 2;
+        const uint32_t nextBarrel3 = barrelIndex + 1;
         const uint32_t barrelAt3 = call.reg(v0) + barrelOffset3;
         const uint32_t switchNode = call.read<uint32_t>(barrelAt3 + 0x20);
         call.leave(v0, barrelAt3);
         call.leave(v1, barrelOffset3);
         call.leave(a0, switchNode);
         call.leave(a1, 2);
-        call.leave(s0, nextBarrel3);
+        barrelIndex = nextBarrel3;
     }
     if (call.callGuest(8, kHierSetSwitch, kChargeBarrelSet)) return;
 chargeBarrelSet:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(barrelIndex.full()) < static_cast<int64_t>(barrelTotal.full()));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<Launcher>(self)->barrelNodes);
@@ -10368,7 +10423,7 @@ muzzlePlace:
     call.leave(s0, 1);
     if (call.callGuest(8, kMathfAddVector, kMuzzlePlaced)) return;
 muzzlePlaced:
-    if (call.callGuest(8, kFireCurrentWeapon, kFired, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kFireCurrentWeapon, kFired, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 fired:
     cloaked = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle)->cloaked));
     call.leave64(v0, cloaked);
@@ -10378,7 +10433,7 @@ fired:
     {
         const uint32_t hierCsPool = as<Vehicle>(vehicle)->cs;
         // type: hierCsPool HierCsPool
-        const uint64_t vehicleKept2 = call.reg64(s3);
+        const uint64_t vehicleKept2 = thisCar.full();
         as<Vehicle>(vehicle)->cloakTime = 0;
         as<Vehicle>(vehicle)->cloaked = 0;
         as<HierCsPool>(hierCsPool)->drawMe = call.reg(s0);
@@ -10412,14 +10467,14 @@ noAmmo:
 machineGun:
     call.move(a0, s1);
 machineGunCall:
-    if (call.callGuest(8, kFireMachineGun, kMachineGunDone, {argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kFireMachineGun, kMachineGunDone, {argIn64(a1, thisCar.full())})) return;
 machineGunDone:
     zoomiesActive3 = as<Launcher>(self)->zoomiesActive;
     call.leave(v0, zoomiesActive3);
     call.move(a0, s1);
     if (wide(zoomiesActive3) != 0)
     {
-        if (call.callGuest(8, kUpdateZoomies, kZoomiesDone, {argIn64(a1, call.reg64(s3))})) return;
+        if (call.callGuest(8, kUpdateZoomies, kZoomiesDone, {argIn64(a1, thisCar.full())})) return;
     }
 zoomiesDone:
     {
@@ -10470,8 +10525,8 @@ zoomiesDone:
         }
         {
             f[12] = 0x3f800000u;
-            const uint64_t selfArg4 = call.reg64(s1);
-            const uint64_t car8 = call.reg64(s3);
+            const uint64_t selfArg4 = thisLauncher.full();
+            const uint64_t car8 = thisCar.full();
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kReloadStarted, {argIn64(a0, selfArg4), argIn64(a1, car8)})) return;
         }
@@ -10502,7 +10557,7 @@ kindUpdates:
         if (c)
             goto kind80;
     }
-    if (call.callGuest(8, kUpdateCopSUV, kCopSuvDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateCopSUV, kCopSuvDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 copSuvDone:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     call.leave(v0, 0x80);
@@ -10513,7 +10568,7 @@ kind80:
         if (c)
             goto kindC0;
     }
-    if (call.callGuest(8, kUpdateSpectre, kSpectreDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateSpectre, kSpectreDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 spectreDone:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     call.leave(v0, 0xc0);
@@ -10524,7 +10579,7 @@ kindC0:
         if (c)
             goto kindE0;
     }
-    if (call.callGuest(8, kUpdateSweetTooth, kSweetToothDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateSweetTooth, kSweetToothDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 sweetToothDone:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     call.leave(v0, 0xe0);
@@ -10564,12 +10619,12 @@ kindE0CountDown:
     as<Launcher>(self)->specialPartDelay = call.reg(v0);
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle));
-        if (call.callGuest(8, kAnimationGetHandle, kKindE0PartHandle, {argIn(a2, as<Vehicle>(vehicle)->carId), argIn64(a0, call.reg64(s0)), argIn(a1, 0xfab), argIn(a3, 4)})) return;
+        animHandleSlot = call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle);
+        if (call.callGuest(8, kAnimationGetHandle, kKindE0PartHandle, {argIn(a2, as<Vehicle>(vehicle)->carId), argIn64(a0, animHandleSlot.full()), argIn(a1, 0xfab), argIn(a3, 4)})) return;
     kindE0PartHandle:
-        if (call.callGuest(8, kAnimationStart, kKindE0PartStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kAnimationStart, kKindE0PartStarted, {argIn64(a0, animHandleSlot.full()), argIn(a1, 1)})) return;
     kindE0PartStarted:
-        if (call.callGuest(8, kGetWeaponMapping, kKindE0Mapped, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
+        if (call.callGuest(8, kGetWeaponMapping, kKindE0Mapped, {argIn64(a0, thisLauncher.full()), argIn(a1, 1)})) return;
     kindE0Mapped:
         {
             const uint32_t nodeOffset2 = call.reg(v0) << 2;
@@ -10595,14 +10650,14 @@ kindE0Check60:
         call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
         goto kindE0End;
     }
-    call.leave(s0, call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle));
-    if (call.callGuest(8, kAnimationGetHandle, kKindE0PauseHandle, {argIn(a2, as<Vehicle>(vehicle)->carId), argIn64(a0, call.reg64(s0)), argIn(a1, 0xfab), argIn(a3, 4)})) return;
+    animHandleSlot = call.sp() + offsetof(LauncherUpdateLauncherFrame, animHandle);
+    if (call.callGuest(8, kAnimationGetHandle, kKindE0PauseHandle, {argIn(a2, as<Vehicle>(vehicle)->carId), argIn64(a0, animHandleSlot.full()), argIn(a1, 0xfab), argIn(a3, 4)})) return;
 kindE0PauseHandle:
-    if (call.callGuest(8, kAnimationPause, kKindE0Paused, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kAnimationPause, kKindE0Paused, {argIn64(a0, animHandleSlot.full())})) return;
 kindE0Paused:
-    if (call.callGuest(8, kAnimationGetHandle, kKindE0StartHandle, {argIn(a2, as<Vehicle>(vehicle)->carId), argIn64(a0, call.reg64(s0)), argIn(a1, 0xfab), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kKindE0StartHandle, {argIn(a2, as<Vehicle>(vehicle)->carId), argIn64(a0, animHandleSlot.full()), argIn(a1, 0xfab), argIn(a3, 0)})) return;
 kindE0StartHandle:
-    if (call.callGuest(8, kAnimationStart, kKindE0Done, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kAnimationStart, kKindE0Done, {argIn64(a0, animHandleSlot.full()), argIn(a1, 1)})) return;
 kindE0Done:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
 kindE0End:
@@ -10639,7 +10694,7 @@ kindA0:
         if (c)
             goto kindA0Sound;
     }
-    if (call.callGuest(8, kUpdateDerby, kDerbyDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateDerby, kDerbyDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 derbyDone:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     call.leave(v0, 0xa0);
@@ -10650,7 +10705,7 @@ kindA0Sound:
         if (c)
             goto kind100;
     }
-    if (call.callGuest(8, kUpdateDerbySpecialSound, kDerbySoundDone, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateDerbySpecialSound, kDerbySoundDone, {argIn64(a0, call.reg64(s7)), argIn64(a1, thisCar.full())})) return;
 derbySoundDone:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     call.leave(v0, 0x100);
@@ -10661,7 +10716,7 @@ kind100:
         if (c)
             goto kind1e0;
     }
-    if (call.callGuest(8, kUpdateTowTruck, kTowTruckDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateTowTruck, kTowTruckDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 towTruckDone:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     call.leave(v0, 0x1e0);
@@ -10672,7 +10727,7 @@ kind1e0:
         if (c)
             goto kind220;
     }
-    if (call.callGuest(8, kUpdateMinion, kMinionDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateMinion, kMinionDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 minionDone:
     call.leave(a0, as<Vehicle>(vehicle)->vehicleKind);
     call.leave(v0, 0x220);
@@ -10683,7 +10738,7 @@ kind220:
     }
     else
     {
-        if (call.callGuest(8, kUpdateTanker, kTankerDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
+        if (call.callGuest(8, kUpdateTanker, kTankerDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
     tankerDone:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle)->frozen)));
     }
@@ -10704,7 +10759,7 @@ special:
     call.move(a0, s1);
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kUpdateSpecial, kSpecialDone, {argIn64(a1, call.reg64(s3))})) return;
+        if (call.callGuest(8, kUpdateSpecial, kSpecialDone, {argIn64(a1, thisCar.full())})) return;
     }
 specialDone:
     weapon17 = as<Launcher>(self)->weapon;
@@ -10759,7 +10814,7 @@ envWeapon:
     if (call.reg64(v0) == 0)
         goto envWeaponDone;
 envWeaponCall:
-    if (call.callGuest(8, kUpdateEnvWeapon, kEnvWeaponDone, {argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateEnvWeapon, kEnvWeaponDone, {argIn64(a1, thisCar.full())})) return;
 envWeaponDone:
     animRequestPending = as<Launcher>(self)->animRequestPending;
     call.leave(v0, animRequestPending);
@@ -10819,8 +10874,8 @@ delayedKind:
     }
     {
         f[12] = 0x3f800000u;
-        const uint64_t selfArg5 = call.reg64(s1);
-        const uint64_t car9 = call.reg64(s3);
+        const uint64_t selfArg5 = thisLauncher.full();
+        const uint64_t car9 = thisCar.full();
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kStartAnimation, kDelayedKind1c0, {argIn64(a0, selfArg5), argIn64(a1, car9), argIn(a2, 0x14)})) return;
     }
@@ -10855,8 +10910,8 @@ delayedNot1c0:
     delayedKind100Start:
         {
             f[12] = 0x3f800000u;
-            const uint64_t selfArg6 = call.reg64(s1);
-            const uint64_t car2 = call.reg64(s3);
+            const uint64_t selfArg6 = thisLauncher.full();
+            const uint64_t car2 = thisCar.full();
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kDelayedKind100, {argIn64(a0, selfArg6), argIn64(a1, car2), argIn(a2, 0x1e)})) return;
         }
@@ -10867,8 +10922,8 @@ delayedNot1c0:
 delayedStart:
     {
         f[12] = 0x3f800000u;
-        const uint64_t selfArg7 = call.reg64(s1);
-        const uint64_t car3 = call.reg64(s3);
+        const uint64_t selfArg7 = thisLauncher.full();
+        const uint64_t car3 = thisCar.full();
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kStartAnimation, kDelayedOther, {argIn64(a0, selfArg7), argIn64(a1, car3)})) return;
     }
@@ -10878,7 +10933,7 @@ delayedOther:
 delayedPlainStart:
     {
         f[12] = 0x3f800000u;
-        const uint64_t car4 = call.reg64(s3);
+        const uint64_t car4 = thisCar.full();
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kStartAnimation, kDelayedPlain, {argIn64(a1, car4)})) return;
     }
@@ -10902,7 +10957,7 @@ countC4:
         call.move(a0, s7);
     }
 sounds:
-    if (call.callGuest(8, kUpdateLauncherSound, kLauncherSoundDone, {argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateLauncherSound, kLauncherSoundDone, {argIn64(a1, thisCar.full())})) return;
 launcherSoundDone:
     if (call.callGuest(8, kUpdateAnimationSound, kAnimationSoundDone, {argIn64(a0, call.reg64(s5))})) return;
 animationSoundDone:
@@ -10994,6 +11049,16 @@ TMB_ROUTINE(0x148210, "UpdateWeaponToggle__8LauncherP7Vehicle", calls, none)
     {
         kGetWeaponMapping = 0x14c140, kRequestAnimation = 0x14c1e0, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kDecrementWeaponCount = 0x1515a8, kStartAnimationSound = 0x16a188, kStopLaserSound = 0x17bba0, kTriggerSweettoothFoldingInSound = 0x17be30, kTriggerSkillSatReticleSound = 0x17c850, kTerminateChargerSpecialChargeUpSound = 0x17cdb0, kPlayOverchargeSound = 0x17cde0, kTriggerSkillReticleSound = 0x17d050, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationSetSpeed = 0x1be2e0, kAnimationIsRunning = 0x1be660, kBackChargeSoundEnded = 0x148300, kBackLaserStopped = 0x148328, kBackSkillCounted = 0x148368, kBackStep = 0x148374, kBackFoldRequested = 0x14842c, kBackFoldRunning = 0x148434, kBackFoldSound = 0x148448, kBackFoldSpeedA = 0x148464, kBackFoldA = 0x148470, kBackFoldSpeedB = 0x14847c, kBackFoldB = 0x148488, kBackFoldSpeedC = 0x148494, kBackFoldC = 0x1484a0, kBackUnfoldRequested = 0x1484d4, kBackUnfoldSpeedA = 0x1484e4, kBackUnfoldA = 0x1484f4, kBackUnfoldSpeedB = 0x148504, kBackUnfoldB = 0x148510, kBackUnfoldSpeedC = 0x14851c, kBackUnfoldC = 0x148528, kBackWeapon4Started = 0x148570, kBackWeapon4Mapped = 0x148580, kBackWeapon4Sound = 0x1485b8, kBackStarted = 0x1485d8, kBackMapped = 0x1485e4, kBackSound = 0x14861c, kBackEmptyReversed = 0x148644, kBackOldReversed = 0x148668, kBackSkillSound = 0x148690, kCheckForward = 0x1486b8, kFwdChargeSoundEnded = 0x1486f8, kFwdLaserStopped = 0x148720, kFwdSkillCounted = 0x148760, kFwdStep = 0x14876c, kFwdFoldRequested = 0x148830, kFwdFoldRunning = 0x148838, kFwdFoldSound = 0x14884c, kFwdFoldSpeedA = 0x148868, kFwdFoldA = 0x148874, kFwdFoldSpeedB = 0x148880, kFwdFoldB = 0x14888c, kFwdFoldSpeedC = 0x148898, kFwdFoldC = 0x1488a4, kFwdUnfoldRequested = 0x1488d8, kFwdUnfoldSpeedA = 0x1488e8, kFwdUnfoldA = 0x1488f8, kFwdUnfoldSpeedB = 0x148908, kFwdUnfoldB = 0x148914, kFwdUnfoldSpeedC = 0x148920, kFwdUnfoldC = 0x14892c, kFwdWeapon4Started = 0x148974, kFwdWeapon4Mapped = 0x148984, kFwdWeapon4Sound = 0x1489bc, kFwdStarted = 0x1489dc, kFwdMapped = 0x1489e8, kFwdSound = 0x148a20, kFwdEmptyReversed = 0x148a48, kFwdOldReversed = 0x148a6c, kFwdSkillSound = 0x148a94, kDone = 0x148abc, kBackSkipEmpty = 0x1483b8, kFwdSkipEmpty = 0x1487b0, kCheckHeldCount = 0x148250, kNotHeld = 0x148274, kCheckState = 0x14827c, kCheckBusy = 0x1482a4, kCheckBack = 0x1482c4, kBackNotKind20 = 0x148308, kBackCheckSkill = 0x14832c, kBackPicked = 0x14838c, kBackWrapped = 0x1483c4, kBackSame = 0x1483e8, kBackSameIndex = 0x1483ec, kBackLoadCount = 0x1483f0, kBackHasAmmo = 0x148400, kBackNotFolding = 0x1484ac, kBackNotUnfolding = 0x148534, kBackStartPlain = 0x1485c0, kBackEmpty = 0x148624, kBackReverseOld = 0x148648, kBackNotSkill = 0x148694, kCheckForwardButton = 0x1486bc, kFwdNotKind20 = 0x148700, kFwdCheckSkill = 0x148724, kFwdPicked = 0x148788, kFwdWrapped = 0x1487c0, kFwdHasAmmo = 0x1487dc, kFwdSame = 0x1487ec, kFwdSameIndex = 0x1487f0, kFwdLoadCount = 0x1487f4, kFwdNotFolding = 0x1488b0, kFwdNotUnfolding = 0x148938, kFwdStartPlain = 0x1489c4, kFwdEmpty = 0x148a28, kFwdReverseOld = 0x148a4c, kFwdNotSkill = 0x148a98, kRestoreFp = 0x148ac0, kRestoreRest = 0x148ac4
     };
+    const RegVar foldHandleB{call, s0}; // s0, role 1,7
+    const RegVar unfoldHandleA{call, s0}; // s0, role 2,8
+    const RegVar unfoldHandleC{call, s0}; // s0, role 3,9
+    const RegVar animSound{call, s0}; // s0, role 4,5,10,11
+    const RegVar foldHandleC{call, s1}; // s1, role 1,3
+    const RegVar unfoldHandleB{call, s1}; // s1, role 2,4
+    const RegVar thisLauncher{call, s2}; // s2, role 1
+    const RegVar thisCar{call, s4}; // s4, role 1
+    const RegVar currentWeapon{call, s5}; // s5, role 1,2
+    const RegVar padFlags{call, s7}; // s7, role 1
     uint32_t padFlagsAtSaved = call.reg(s7); // what s7 holds (a resume re-enters here)
     uint32_t newWeapon = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -11213,12 +11278,12 @@ TMB_ROUTINE(0x148210, "UpdateWeaponToggle__8LauncherP7Vehicle", calls, none)
         as<LauncherUpdateWeaponToggleFrame>(call.sp())->savedF20 = f[20];
         const uint64_t flags478Byte6 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(static_cast<uint32_t>(vehicle))->flags478Byte6));
         call.leave64(v0, flags478Byte6);
-        call.leave64(s2, thisIn);
-        self = call.reg(s2);
-        call.leave64(s4, vehicle);
-        vehicleSaved = call.reg(s4);
-        call.leave(s7, padFlagsAt);
-        padFlagsAtSaved = call.reg(s7);
+        thisLauncher.setFull(thisIn);
+        self = thisLauncher;
+        thisCar.setFull(vehicle);
+        vehicleSaved = thisCar;
+        padFlags = padFlagsAt;
+        padFlagsAtSaved = padFlags;
     }
 checkHeldCount:
     call.leave(fp, vehicleSaved + 0x596);
@@ -11356,7 +11421,7 @@ backCheckSkill:
         as<Launcher>(self)->skillInsideTimeMax = call.reg(v0);
         if (call.callGuest(8, kDecrementWeaponCount, kBackSkillCounted)) return;
     backSkillCounted:
-        if (call.callGuest(8, kPlayOverchargeSound, kBackStep, {argIn(a0, self + 0x6e0), argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kPlayOverchargeSound, kBackStep, {argIn(a0, self + 0x6e0), argIn64(a1, thisCar.full())})) return;
     }
 backStep:
     {
@@ -11364,7 +11429,7 @@ backStep:
         weapon8 = weapon - 0x1;
         as<Launcher>(self)->weapon = weapon8;
         call.leave(v0, weapon8);
-        call.leave(s5, weapon);
+        currentWeapon = weapon;
     }
     if (static_cast<int64_t>(wide(weapon8)) <= 0)
     {
@@ -11378,7 +11443,7 @@ backPicked:
         call.leave(s3, weapon2);
         newWeapon = call.reg(s3);
     }
-    if (call.reg64(s5) != wide(weapon2))
+    if (currentWeapon.full() != wide(weapon2))
     {
         {
             const uint32_t backAmmoTable = self + 0x184;
@@ -11409,7 +11474,7 @@ backPicked:
                 call.leave(s3, weapon3);
                 newWeapon = call.reg(s3);
             }
-            if (call.reg64(s5) == wide(weapon3))
+            if (currentWeapon.full() == wide(weapon3))
                 goto backSameIndex;
             {
                 const uint32_t launcher5 = call.reg(a1) + call.reg(v0);
@@ -11439,7 +11504,7 @@ backLoadCount:
     if (wide(weaponAmmo3) == 0)
         goto backEmpty;
 backHasAmmo:
-    if (call.reg64(s5) == call.reg64(s3))
+    if (currentWeapon.full() == call.reg64(s3))
     {
         call.leave(v0, as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte2);
         goto checkForwardButton;
@@ -11462,7 +11527,7 @@ backHasAmmo:
     backFoldRunning:
         if (call.reg64(v0) == 0)
         {
-            if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kBackFoldSound, {argIn(a0, self + 0x6e0), argIn64(a1, call.reg64(s4))})) return;
+            if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kBackFoldSound, {argIn(a0, self + 0x6e0), argIn64(a1, thisCar.full())})) return;
         }
     backFoldSound:
         {
@@ -11473,8 +11538,8 @@ backHasAmmo:
             animSpeed = 0x40000000u;
             call.leave(at, 0x40000000);
             call.leave64(a0, handle5);
-            call.leave(s0, foldHandleAt);
-            call.leave(s1, foldHandleAt2);
+            foldHandleB = foldHandleAt;
+            foldHandleC = foldHandleAt2;
         }
         if (call.callGuest(8, kAnimationSetSpeed, kBackFoldSpeedA)) return;
     backFoldSpeedA:
@@ -11484,12 +11549,12 @@ backHasAmmo:
         animSpeed = toggleSpeed;
         if (call.callGuest(8, kAnimationSetSpeed, kBackFoldSpeedB)) return;
     backFoldSpeedB:
-        if (call.callGuest(8, kAnimationStartReverse, kBackFoldB, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStartReverse, kBackFoldB, {argIn64(a0, foldHandleB.full()), argIn(a1, 0)})) return;
     backFoldB:
         animSpeed = toggleSpeed;
-        if (call.callGuest(8, kAnimationSetSpeed, kBackFoldSpeedC, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kAnimationSetSpeed, kBackFoldSpeedC, {argIn64(a0, foldHandleC.full())})) return;
     backFoldSpeedC:
-        if (call.callGuest(8, kAnimationStartReverse, kBackFoldC, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStartReverse, kBackFoldC, {argIn64(a0, foldHandleC.full()), argIn(a1, 0)})) return;
     backFoldC:
         as<Launcher>(self)->sweetToothFolding = call.reg(s6);
         as<Launcher>(self)->sweetToothArmed = 0;
@@ -11514,25 +11579,25 @@ backNotFolding:
         if (call.callGuest(8, kRequestAnimation, kBackUnfoldRequested, {argIn(a1, 1), argIn(a2, 0xf0)})) return;
     }
 backUnfoldRequested:
-    call.leave(s0, self + 0x910);
+    unfoldHandleA = self + 0x910;
     call.move(a0, s0);
     animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kBackUnfoldSpeedA)) return;
 backUnfoldSpeedA:
-    call.leave(s1, self + 0x928);
-    if (call.callGuest(8, kAnimationStart, kBackUnfoldA, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    unfoldHandleB = self + 0x928;
+    if (call.callGuest(8, kAnimationStart, kBackUnfoldA, {argIn64(a0, unfoldHandleA.full()), argIn(a1, 0)})) return;
 backUnfoldA:
-    call.leave(s0, self + 0x934);
+    unfoldHandleC = self + 0x934;
     call.move(a0, s1);
     animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kBackUnfoldSpeedB)) return;
 backUnfoldSpeedB:
-    if (call.callGuest(8, kAnimationStart, kBackUnfoldB, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStart, kBackUnfoldB, {argIn64(a0, unfoldHandleB.full()), argIn(a1, 0)})) return;
 backUnfoldB:
     animSpeed = toggleSpeed;
-    if (call.callGuest(8, kAnimationSetSpeed, kBackUnfoldSpeedC, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kAnimationSetSpeed, kBackUnfoldSpeedC, {argIn64(a0, unfoldHandleC.full())})) return;
 backUnfoldSpeedC:
-    if (call.callGuest(8, kAnimationStart, kBackUnfoldC, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStart, kBackUnfoldC, {argIn64(a0, unfoldHandleC.full()), argIn(a1, 0)})) return;
 backUnfoldC:
     as<Launcher>(self)->sweetToothArmed = newWeapon;
     as<Launcher>(self)->sweetToothFolding = 0;
@@ -11555,7 +11620,7 @@ backNotUnfolding:
         {
             const uint32_t weaponAmmo4 = as<Launcher>(self)->weaponAmmo[4];
             backAmmoBelow2 = static_cast<int64_t>(wide(weaponAmmo4)) < 2;
-            const uint64_t selfArg = call.reg64(s2);
+            const uint64_t selfArg = thisLauncher.full();
             call.leave(v0, backAmmoBelow2);
             call.leave64(a0, selfArg);
         }
@@ -11563,19 +11628,19 @@ backNotUnfolding:
             goto backReverseOld;
         {
             animSpeed = 0x3f800000u;
-            const uint64_t car = call.reg64(s4);
+            const uint64_t car = thisCar.full();
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kBackWeapon4Started, {argIn64(a1, car), argIn(a2, 4)})) return;
         }
     backWeapon4Started:
-        call.leave(s0, self + 0x770);
-        if (call.callGuest(8, kGetWeaponMapping, kBackWeapon4Mapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, call.reg64(s2))})) return;
+        animSound = self + 0x770;
+        if (call.callGuest(8, kGetWeaponMapping, kBackWeapon4Mapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, thisLauncher.full())})) return;
     backWeapon4Mapped:
         call.leave(v1, 0xc);
         call.leave(a3, as<Launcher>(self)->weapon);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xcu));
         {
-            const uint64_t car12 = call.reg64(s4);
+            const uint64_t car12 = thisCar.full();
             const uint64_t handle = call.reg64(sp);
             const uint32_t animHandle = call.reg(a0) + self;
             const uint64_t animHeadHigh = tmb::decomp::lifted::ldl(call, (animHandle + 0x827), call.reg64(t0));
@@ -11584,7 +11649,7 @@ backNotUnfolding:
             tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), animHead);
             tmb::decomp::lifted::sdr(call, call.sp(), animHead);
             as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord;
-            const uint64_t animSoundArg = call.reg64(s0);
+            const uint64_t animSoundArg = animSound.full();
             call.leave(v0, animHandle);
             if (call.callGuest(8, kStartAnimationSound, kBackWeapon4Sound, {argIn64(a0, animSoundArg), argIn64(a1, car12), argIn64(a2, handle), argIn64(t0, animHead), argIn(t1, indexWord)})) return;
         }
@@ -11596,24 +11661,24 @@ backNotUnfolding:
     }
 backStartPlain:
     {
-        const uint64_t selfArg2 = call.reg64(s2);
+        const uint64_t selfArg2 = thisLauncher.full();
         animSpeed = 0x3f800000u;
-        const uint64_t car5 = call.reg64(s4);
+        const uint64_t car5 = thisCar.full();
         const uint32_t animSoundAt = self + 0x770;
         call.leave(at, 0x3f800000);
         call.leave64(a0, selfArg2);
         call.leave64(a1, car5);
-        call.leave(s0, animSoundAt);
+        animSound = animSoundAt;
     }
     if (call.callGuest(8, kStartAnimation, kBackStarted)) return;
 backStarted:
-    if (call.callGuest(8, kGetWeaponMapping, kBackMapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kBackMapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, thisLauncher.full())})) return;
 backMapped:
     call.leave(v1, 0xc);
     call.leave(a3, as<Launcher>(self)->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xcu));
     {
-        const uint64_t car2 = call.reg64(s4);
+        const uint64_t car2 = thisCar.full();
         const uint64_t handle2 = call.reg64(sp);
         const uint32_t animHandle2 = call.reg(a0) + self;
         const uint64_t animHeadHigh2 = tmb::decomp::lifted::ldl(call, (animHandle2 + 0x827), call.reg64(t0));
@@ -11622,7 +11687,7 @@ backMapped:
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), animHead2);
         tmb::decomp::lifted::sdr(call, call.sp(), animHead2);
         as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord2;
-        const uint64_t animSoundArg2 = call.reg64(s0);
+        const uint64_t animSoundArg2 = animSound.full();
         call.leave(v0, animHandle2);
         if (call.callGuest(8, kStartAnimationSound, kBackSound, {argIn64(a0, animSoundArg2), argIn64(a1, car2), argIn64(a2, handle2), argIn64(t0, animHead2), argIn(t1, indexWord2)})) return;
     }
@@ -11633,12 +11698,12 @@ backSound:
     goto backReverseOld;
 backEmpty:
     call.move(a2, s3);
-    if (call.reg64(s5) == call.reg64(s3))
+    if (currentWeapon.full() == call.reg64(s3))
         goto checkForward;
     {
         animSpeed = 0x40000000u;
-        const uint64_t selfArg3 = call.reg64(s2);
-        const uint64_t car6 = call.reg64(s4);
+        const uint64_t selfArg3 = thisLauncher.full();
+        const uint64_t car6 = thisCar.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kReverseAnimation, kBackEmptyReversed, {argIn64(a0, selfArg3), argIn64(a1, car6), argIn(a3, 1)})) return;
     }
@@ -11648,12 +11713,12 @@ backEmptyReversed:
     newWeapon = call.reg(s3);
 backReverseOld:
     call.move(a2, s5);
-    if (call.reg64(s5) != call.reg64(s3))
+    if (currentWeapon.full() != call.reg64(s3))
     {
         {
             animSpeed = 0x40000000u;
-            const uint64_t selfArg4 = call.reg64(s2);
-            const uint64_t car7 = call.reg64(s4);
+            const uint64_t selfArg4 = thisLauncher.full();
+            const uint64_t car7 = thisCar.full();
             call.leave(at, 0x40000000);
             if (call.callGuest(8, kReverseAnimation, kBackOldReversed, {argIn64(a0, selfArg4), argIn64(a1, car7), argIn(a3, 1)})) return;
         }
@@ -11671,7 +11736,7 @@ backReverseOld:
         call.leave(a0, self + 0x6e0);
         if (wide(weaponVariant) == 0xbull)
         {
-            if (call.callGuest(8, kTriggerSkillReticleSound, kBackSkillSound, {argIn64(a1, call.reg64(s4))})) return;
+            if (call.callGuest(8, kTriggerSkillReticleSound, kBackSkillSound, {argIn64(a1, thisCar.full())})) return;
         backSkillSound:
             weapon16 = as<Launcher>(self)->weapon;
             call.leave(s3, weapon16);
@@ -11691,7 +11756,7 @@ backReverseOld:
             call.leave(v0, as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte2);
             goto checkForwardButton;
         }
-        if (call.callGuest(8, kTriggerSkillSatReticleSound, kCheckForward, {argIn(a0, self + 0x6e0), argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kTriggerSkillSatReticleSound, kCheckForward, {argIn(a0, self + 0x6e0), argIn64(a1, thisCar.full())})) return;
     }
 checkForward:
     call.leave(v0, as<Vehicle>(padFlagsAtSaved - 0x584)->padButtonsByte2);
@@ -11764,7 +11829,7 @@ fwdCheckSkill:
         as<Launcher>(self)->skillInsideTimeMax = call.reg(v0);
         if (call.callGuest(8, kDecrementWeaponCount, kFwdSkillCounted)) return;
     fwdSkillCounted:
-        if (call.callGuest(8, kPlayOverchargeSound, kFwdStep, {argIn(a0, self + 0x6e0), argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kPlayOverchargeSound, kFwdStep, {argIn(a0, self + 0x6e0), argIn64(a1, thisCar.full())})) return;
     }
 fwdStep:
     {
@@ -11774,7 +11839,7 @@ fwdStep:
         as<Launcher>(self)->weapon = weapon7;
         call.leave(v0, weapon7);
         call.leave(v1, weaponBelow9);
-        call.leave(s5, weapon4);
+        currentWeapon = weapon4;
     }
     if (wide(weaponBelow9) == 0)
     {
@@ -11788,7 +11853,7 @@ fwdPicked:
         call.leave(s3, weapon5);
         newWeapon = call.reg(s3);
     }
-    if (call.reg64(s5) != wide(weapon5))
+    if (currentWeapon.full() != wide(weapon5))
     {
         {
             const uint32_t fwdAmmoTable = self + 0x184;
@@ -11820,7 +11885,7 @@ fwdPicked:
                     call.leave(s3, weapon6);
                     newWeapon = call.reg(s3);
                 }
-                if (call.reg64(s5) == wide(weapon6))
+                if (currentWeapon.full() == wide(weapon6))
                     goto fwdSameIndex;
                 {
                     const uint32_t launcher2 = call.reg(a1) + call.reg(v0);
@@ -11835,7 +11900,7 @@ fwdPicked:
             }
         }
     fwdHasAmmo:
-        if (call.reg64(s5) != call.reg64(s3))
+        if (currentWeapon.full() != call.reg64(s3))
         {
             as<Launcher>(self)->chargerCharge = 0;
             goto fwdSameIndex;
@@ -11857,7 +11922,7 @@ fwdLoadCount:
     if (wide(weaponAmmo7) == 0)
         goto fwdEmpty;
     call.leave64(ra, as<LauncherUpdateWeaponToggleFrame>(call.sp())->savedRa);
-    if (call.reg64(s5) == call.reg64(s3))
+    if (currentWeapon.full() == call.reg64(s3))
         goto restoreFp;
     sweetToothArmed2 = as<Launcher>(self)->sweetToothArmed;
     call.leave(v0, sweetToothArmed2);
@@ -11877,7 +11942,7 @@ fwdLoadCount:
     fwdFoldRunning:
         if (call.reg64(v0) == 0)
         {
-            if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kFwdFoldSound, {argIn(a0, self + 0x6e0), argIn64(a1, call.reg64(s4))})) return;
+            if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kFwdFoldSound, {argIn(a0, self + 0x6e0), argIn64(a1, thisCar.full())})) return;
         }
     fwdFoldSound:
         {
@@ -11888,8 +11953,8 @@ fwdLoadCount:
             animSpeed = 0x40000000u;
             call.leave(at, 0x40000000);
             call.leave64(a0, handle6);
-            call.leave(s0, foldHandleAt3);
-            call.leave(s1, foldHandleAt4);
+            foldHandleB = foldHandleAt3;
+            foldHandleC = foldHandleAt4;
         }
         if (call.callGuest(8, kAnimationSetSpeed, kFwdFoldSpeedA)) return;
     fwdFoldSpeedA:
@@ -11899,12 +11964,12 @@ fwdLoadCount:
         animSpeed = toggleSpeed;
         if (call.callGuest(8, kAnimationSetSpeed, kFwdFoldSpeedB)) return;
     fwdFoldSpeedB:
-        if (call.callGuest(8, kAnimationStartReverse, kFwdFoldB, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStartReverse, kFwdFoldB, {argIn64(a0, foldHandleB.full()), argIn(a1, 0)})) return;
     fwdFoldB:
         animSpeed = toggleSpeed;
-        if (call.callGuest(8, kAnimationSetSpeed, kFwdFoldSpeedC, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kAnimationSetSpeed, kFwdFoldSpeedC, {argIn64(a0, foldHandleC.full())})) return;
     fwdFoldSpeedC:
-        if (call.callGuest(8, kAnimationStartReverse, kFwdFoldC, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStartReverse, kFwdFoldC, {argIn64(a0, foldHandleC.full()), argIn(a1, 0)})) return;
     fwdFoldC:
         as<Launcher>(self)->sweetToothFolding = call.reg(s6);
         as<Launcher>(self)->sweetToothArmed = 0;
@@ -11929,25 +11994,25 @@ fwdNotFolding:
         if (call.callGuest(8, kRequestAnimation, kFwdUnfoldRequested, {argIn(a1, 1), argIn(a2, 0xf0)})) return;
     }
 fwdUnfoldRequested:
-    call.leave(s0, self + 0x910);
+    unfoldHandleA = self + 0x910;
     call.move(a0, s0);
     animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kFwdUnfoldSpeedA)) return;
 fwdUnfoldSpeedA:
-    call.leave(s1, self + 0x928);
-    if (call.callGuest(8, kAnimationStart, kFwdUnfoldA, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    unfoldHandleB = self + 0x928;
+    if (call.callGuest(8, kAnimationStart, kFwdUnfoldA, {argIn64(a0, unfoldHandleA.full()), argIn(a1, 0)})) return;
 fwdUnfoldA:
-    call.leave(s0, self + 0x934);
+    unfoldHandleC = self + 0x934;
     call.move(a0, s1);
     animSpeed = toggleSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kFwdUnfoldSpeedB)) return;
 fwdUnfoldSpeedB:
-    if (call.callGuest(8, kAnimationStart, kFwdUnfoldB, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStart, kFwdUnfoldB, {argIn64(a0, unfoldHandleB.full()), argIn(a1, 0)})) return;
 fwdUnfoldB:
     animSpeed = toggleSpeed;
-    if (call.callGuest(8, kAnimationSetSpeed, kFwdUnfoldSpeedC, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kAnimationSetSpeed, kFwdUnfoldSpeedC, {argIn64(a0, unfoldHandleC.full())})) return;
 fwdUnfoldSpeedC:
-    if (call.callGuest(8, kAnimationStart, kFwdUnfoldC, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStart, kFwdUnfoldC, {argIn64(a0, unfoldHandleC.full()), argIn(a1, 0)})) return;
 fwdUnfoldC:
     as<Launcher>(self)->sweetToothArmed = newWeapon;
     as<Launcher>(self)->sweetToothFolding = 0;
@@ -11970,7 +12035,7 @@ fwdNotUnfolding:
         {
             const uint32_t weaponAmmo8 = as<Launcher>(self)->weaponAmmo[4];
             fwdAmmoBelow2 = static_cast<int64_t>(wide(weaponAmmo8)) < 2;
-            const uint64_t selfArg5 = call.reg64(s2);
+            const uint64_t selfArg5 = thisLauncher.full();
             call.leave(v0, fwdAmmoBelow2);
             call.leave64(a0, selfArg5);
         }
@@ -11978,19 +12043,19 @@ fwdNotUnfolding:
             goto fwdReverseOld;
         {
             animSpeed = 0x3f800000u;
-            const uint64_t car8 = call.reg64(s4);
+            const uint64_t car8 = thisCar.full();
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kFwdWeapon4Started, {argIn64(a1, car8), argIn(a2, 4)})) return;
         }
     fwdWeapon4Started:
-        call.leave(s0, self + 0x770);
-        if (call.callGuest(8, kGetWeaponMapping, kFwdWeapon4Mapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, call.reg64(s2))})) return;
+        animSound = self + 0x770;
+        if (call.callGuest(8, kGetWeaponMapping, kFwdWeapon4Mapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, thisLauncher.full())})) return;
     fwdWeapon4Mapped:
         call.leave(v1, 0xc);
         call.leave(a3, as<Launcher>(self)->weapon);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xcu));
         {
-            const uint64_t car3 = call.reg64(s4);
+            const uint64_t car3 = thisCar.full();
             const uint64_t handle3 = call.reg64(sp);
             const uint32_t animHandle3 = call.reg(a0) + self;
             const uint64_t animHeadHigh3 = tmb::decomp::lifted::ldl(call, (animHandle3 + 0x827), call.reg64(t0));
@@ -11999,7 +12064,7 @@ fwdNotUnfolding:
             tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), animHead3);
             tmb::decomp::lifted::sdr(call, call.sp(), animHead3);
             as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord3;
-            const uint64_t animSoundArg3 = call.reg64(s0);
+            const uint64_t animSoundArg3 = animSound.full();
             call.leave(v0, animHandle3);
             if (call.callGuest(8, kStartAnimationSound, kFwdWeapon4Sound, {argIn64(a0, animSoundArg3), argIn64(a1, car3), argIn64(a2, handle3), argIn64(t0, animHead3), argIn(t1, indexWord3)})) return;
         }
@@ -12011,24 +12076,24 @@ fwdNotUnfolding:
     }
 fwdStartPlain:
     {
-        const uint64_t selfArg6 = call.reg64(s2);
+        const uint64_t selfArg6 = thisLauncher.full();
         animSpeed = 0x3f800000u;
-        const uint64_t car9 = call.reg64(s4);
+        const uint64_t car9 = thisCar.full();
         const uint32_t animSoundAt2 = self + 0x770;
         call.leave(at, 0x3f800000);
         call.leave64(a0, selfArg6);
         call.leave64(a1, car9);
-        call.leave(s0, animSoundAt2);
+        animSound = animSoundAt2;
     }
     if (call.callGuest(8, kStartAnimation, kFwdStarted)) return;
 fwdStarted:
-    if (call.callGuest(8, kGetWeaponMapping, kFwdMapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kFwdMapped, {argIn(a1, as<Launcher>(self)->weapon), argIn64(a0, thisLauncher.full())})) return;
 fwdMapped:
     call.leave(v1, 0xc);
     call.leave(a3, as<Launcher>(self)->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xcu));
     {
-        const uint64_t car4 = call.reg64(s4);
+        const uint64_t car4 = thisCar.full();
         const uint64_t handle4 = call.reg64(sp);
         const uint32_t animHandle4 = call.reg(a0) + self;
         const uint64_t animHeadHigh4 = tmb::decomp::lifted::ldl(call, (animHandle4 + 0x827), call.reg64(t0));
@@ -12037,7 +12102,7 @@ fwdMapped:
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(LauncherUpdateWeaponToggleFrame, animHeadLastByte)), animHead4);
         tmb::decomp::lifted::sdr(call, call.sp(), animHead4);
         as<LauncherUpdateWeaponToggleFrame>(call.sp())->animTail = indexWord4;
-        const uint64_t animSoundArg4 = call.reg64(s0);
+        const uint64_t animSoundArg4 = animSound.full();
         call.leave(v0, animHandle4);
         if (call.callGuest(8, kStartAnimationSound, kFwdSound, {argIn64(a0, animSoundArg4), argIn64(a1, car4), argIn64(a2, handle4), argIn64(t0, animHead4), argIn(t1, indexWord4)})) return;
     }
@@ -12048,12 +12113,12 @@ fwdSound:
     goto fwdReverseOld;
 fwdEmpty:
     call.move(a2, s3);
-    if (call.reg64(s5) == call.reg64(s3))
+    if (currentWeapon.full() == call.reg64(s3))
         goto done;
     {
         animSpeed = 0x40000000u;
-        const uint64_t selfArg7 = call.reg64(s2);
-        const uint64_t car10 = call.reg64(s4);
+        const uint64_t selfArg7 = thisLauncher.full();
+        const uint64_t car10 = thisCar.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kReverseAnimation, kFwdEmptyReversed, {argIn64(a0, selfArg7), argIn64(a1, car10), argIn(a3, 1)})) return;
     }
@@ -12063,12 +12128,12 @@ fwdEmptyReversed:
     newWeapon = call.reg(s3);
 fwdReverseOld:
     call.move(a2, s5);
-    if (call.reg64(s5) != call.reg64(s3))
+    if (currentWeapon.full() != call.reg64(s3))
     {
         {
             animSpeed = 0x40000000u;
-            const uint64_t selfArg8 = call.reg64(s2);
-            const uint64_t car11 = call.reg64(s4);
+            const uint64_t selfArg8 = thisLauncher.full();
+            const uint64_t car11 = thisCar.full();
             call.leave(at, 0x40000000);
             if (call.callGuest(8, kReverseAnimation, kFwdOldReversed, {argIn64(a0, selfArg8), argIn64(a1, car11), argIn(a3, 1)})) return;
         }
@@ -12086,7 +12151,7 @@ fwdReverseOld:
         call.leave(a0, self + 0x6e0);
         if (wide(weaponVariant3) == 0xbull)
         {
-            if (call.callGuest(8, kTriggerSkillReticleSound, kFwdSkillSound, {argIn64(a1, call.reg64(s4))})) return;
+            if (call.callGuest(8, kTriggerSkillReticleSound, kFwdSkillSound, {argIn64(a1, thisCar.full())})) return;
         fwdSkillSound:
             weapon24 = as<Launcher>(self)->weapon;
             call.leave(s3, weapon24);
@@ -12102,7 +12167,7 @@ fwdReverseOld:
         call.leave64(fp, as<LauncherUpdateWeaponToggleFrame>(call.sp())->savedFp);
         if (wide(weaponVariant4) != 0xcull)
             goto restoreRest;
-        if (call.callGuest(8, kTriggerSkillSatReticleSound, kDone, {argIn(a0, self + 0x6e0), argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kTriggerSkillSatReticleSound, kDone, {argIn(a0, self + 0x6e0), argIn64(a1, thisCar.full())})) return;
     }
 done:
     call.leave64(ra, as<LauncherUpdateWeaponToggleFrame>(call.sp())->savedRa);
@@ -12168,6 +12233,12 @@ TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
     {
         kGetWeaponMapping = 0x14c140, kRequestAnimation = 0x14c1e0, kPlayTowTruckAnimationSound = 0x16a748, kActivateSUVMachineGunPopupSound = 0x17d648, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kHierSetSwitch = 0x1d4ff8, kMapped = 0x14c258, kSpeedSet = 0x14c278, kKind20Started = 0x14c314, kKind20Shown = 0x14c328, kKind20NodeHidden = 0x14c358, kKind60Started = 0x14c38c, kKind60Shown = 0x14c3a0, kKind60PopupSpeedA = 0x14c3c8, kKind60PopupA = 0x14c3d4, kKind60PopupSpeedB = 0x14c3e0, kKind60PopupB = 0x14c3ec, kKind60PopupSound = 0x14c3f4, kKind80Started = 0x14c450, kKind80Shown = 0x14c464, kKindE0Started = 0x14c48c, kKindE0HandleF9 = 0x14c4ac, kKindE0StartedF9 = 0x14c4b8, kKindE0HandleFa = 0x14c4cc, kKindE0StartedFa = 0x14c4d8, kKindE0HandlePart0 = 0x14c518, kKindE0PausedPart0 = 0x14c520, kKindE0HandlePart1 = 0x14c534, kKindE0PausedPart1 = 0x14c53c, kKindE0HandlePart2 = 0x14c550, kKindE0PausedPart2 = 0x14c558, kKindE0HandlePart4 = 0x14c56c, kKindE0StartedPart4 = 0x14c578, kKind100Started = 0x14c58c, kKind100Mapped2On = 0x14c5bc, kKind100Shown2 = 0x14c5d4, kKind100Mapped2Off = 0x14c5e4, kKind100Hidden2 = 0x14c5fc, kKind100Mapped3On = 0x14c610, kKind100Shown3 = 0x14c624, kKind100Mapped3Off = 0x14c634, kKind100Hidden3 = 0x14c648, kKind100Mapped5On = 0x14c65c, kKind100HookSpeed = 0x14c694, kKind100HookStarted = 0x14c6a0, kKind100Mapped4On = 0x14c6b4, kKind100Shown4 = 0x14c6cc, kKind100Mapped4Off = 0x14c6dc, kKind100Hidden4 = 0x14c6f4, kKind100Mapped7On = 0x14c708, kKind100MappedOff = 0x14c720, kKind100Switched = 0x14c734, kKind100OtherShown = 0x14c74c, kKind100Sound = 0x14c760, kKind140Started = 0x14c774, kKind140Shown = 0x14c7a0, kKind160Started = 0x14c7d8, kKind160Shown = 0x14c7ec, kKind180Started = 0x14c838, kKind180Shown = 0x14c84c, kExtraSpeedSet = 0x14c86c, kExtraStarted = 0x14c878, kKind1c0Started = 0x14c88c, kKind1c0Requested = 0x14c8a8, kNodeShown = 0x14c8bc, kPlainStarted = 0x14c8d8, kCheckWeapon5 = 0x14c8ec, kNode664Hidden = 0x14c914, kNode664Shown = 0x14c930, kKind20HideNode = 0x14c340, kCheckBusy = 0x14c240, kKindsAbove60 = 0x14c2b0, kKindsAbove100 = 0x14c2cc, kKindsAbove160 = 0x14c2f0, kKind20 = 0x14c30c, kKind20NotWeapon1 = 0x14c368, kKind60 = 0x14c380, kKind60NotWeapon1 = 0x14c3fc, kKind60NotWeapon2 = 0x14c414, kKind60Skill = 0x14c434, kKind80 = 0x14c444, kKindE0 = 0x14c480, kKind100 = 0x14c580, kKind100Check2 = 0x14c5ac, kKind100Off2 = 0x14c5dc, kKind100Check3 = 0x14c600, kKind100Off3 = 0x14c62c, kKind100Check5 = 0x14c64c, kKind100Off5 = 0x14c668, kKind100Not5 = 0x14c670, kKind100Hook = 0x14c680, kKind100Off4 = 0x14c6d4, kKind100Check7 = 0x14c6f8, kKind100Off7 = 0x14c714, kKind100MapOff = 0x14c718, kKind100Switch = 0x14c728, kKind100Other = 0x14c73c, kKind100CheckWeapon1 = 0x14c750, kKind140 = 0x14c768, kKind140Show = 0x14c790, kKind140Second = 0x14c7c4, kKind160 = 0x14c7cc, kKind160NotWeapon6 = 0x14c810, kKind180 = 0x14c82c, kExtraFirst = 0x14c85c, kExtraAtSpeed = 0x14c860, kExtraSetSpeed = 0x14c864, kExtraStart = 0x14c870, kKind1c0 = 0x14c880, kShowNode = 0x14c8ac, kPlainKind = 0x14c8c4, kPlainStart = 0x14c8c8, kCheckSkillNode = 0x14c8f0, kNotSkill11 = 0x14c91c, kRestore = 0x14c934
     };
+    const RegVar hiddenIndex{call, s0}; // s0, role 2,3
+    const RegVar startHandle{call, s0}; // s0, role 5,11
+    const RegVar weaponMapping{call, s1}; // s1, role 1
+    const RegVar thisLauncher{call, s2}; // s2, role 1
+    const RegVar thisCar{call, s3}; // s3, role 1
+    const RegVar weaponArg{call, s4}; // s4, role 1
     uint32_t weaponInSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t mapping = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -12411,12 +12482,12 @@ TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
         weaponBelow9 = static_cast<int64_t>(weaponIn) < 9;
         as<LauncherStartAnimationFrame>(call.sp())->savedS0 = call.reg64(s0);
         call.leave(v0, weaponBelow9);
-        call.leave64(s2, thisIn);
-        self = call.reg(s2);
-        call.leave64(s3, vehicle2);
-        vehicle = call.reg(s3);
-        call.leave64(s4, weaponIn);
-        weaponInSaved = call.reg(s4);
+        thisLauncher.setFull(thisIn);
+        self = thisLauncher;
+        thisCar.setFull(vehicle2);
+        vehicle = thisCar;
+        weaponArg.setFull(weaponIn);
+        weaponInSaved = weaponArg;
     }
     if (wide(weaponBelow9) != 0)
     {
@@ -12432,11 +12503,11 @@ checkBusy:
     call.leave64(ra, as<LauncherStartAnimationFrame>(call.sp())->savedRa);
     if (wide(disabled) != 0)
         goto restore;
-    if (call.callGuest(8, kGetWeaponMapping, kMapped, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s4))})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kMapped, {argIn64(a0, thisLauncher.full()), argIn64(a1, weaponArg.full())})) return;
 mapped:
     call.leave(s5, 0xc);
-    call.move(s1, v0);
-    mapping = call.reg(s1);
+    weaponMapping.setFull(call.reg64(v0));
+    mapping = weaponMapping;
     animSpeed = keptSpeed;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
@@ -12537,28 +12608,28 @@ kind20Started:
     }
 kind20Shown:
     {
-        const bool c = call.reg64(s4) != 1ull;
+        const bool c = weaponArg.full() != 1ull;
         call.leave(v0, 4);
         if (c)
             goto kind20NotWeapon1;
     }
-    call.leave(s0, 0);
+    hiddenIndex = 0;
     call.leave(v0, as<Launcher>(self)->barrelNodes);
 kind20HideNode:
     {
-        const uint32_t hiddenOffset = call.reg(s0) << 2;
-        const uint32_t nextHidden = call.reg(s0) + 1;
+        const uint32_t hiddenOffset = hiddenIndex << 2;
+        const uint32_t nextHidden = hiddenIndex + 1;
         const uint32_t hiddenNodeAt = call.reg(v0) + hiddenOffset;
         const uint32_t switchNode = call.read<uint32_t>(hiddenNodeAt + 0x20);
         call.leave(v0, hiddenNodeAt);
         call.leave(v1, hiddenOffset);
         call.leave(a0, switchNode);
         call.leave(a1, 0);
-        call.leave(s0, nextHidden);
+        hiddenIndex = nextHidden;
     }
     if (call.callGuest(8, kHierSetSwitch, kKind20NodeHidden)) return;
 kind20NodeHidden:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6);
+    call.leave(v0, static_cast<int64_t>(hiddenIndex.full()) < 6);
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, as<Launcher>(self)->barrelNodes);
@@ -12568,13 +12639,13 @@ kind20NodeHidden:
     call.leave(v0, 4);
 kind20NotWeapon1:
     {
-        const bool c = call.reg64(s4) == call.reg64(v0);
+        const bool c = weaponArg.full() == call.reg64(v0);
         call.leave(v0, 7);
         if (c)
             goto extraFirst;
     }
     {
-        const bool c = call.reg64(s4) != call.reg64(v0);
+        const bool c = weaponArg.full() != call.reg64(v0);
         call.leave(v0, 5);
         if (c)
             goto checkSkillNode;
@@ -12593,7 +12664,7 @@ kind60Started:
     }
 kind60Shown:
     {
-        const bool c = call.reg64(s4) != 1ull;
+        const bool c = weaponArg.full() != 1ull;
         call.leave(v0, 2);
         if (c)
             goto kind60NotWeapon1;
@@ -12605,26 +12676,26 @@ kind60Shown:
         animSpeed = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(a0, handle3);
-        call.leave(s0, handle3);
+        startHandle = handle3;
         call.leave(s1, extraSlot2At);
         mapping = call.reg(s1);
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind60PopupSpeedA)) return;
 kind60PopupSpeedA:
-    if (call.callGuest(8, kAnimationStart, kKind60PopupA, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStart, kKind60PopupA, {argIn64(a0, startHandle.full()), argIn(a1, 0)})) return;
 kind60PopupA:
     animSpeed = keptSpeed;
     if (call.callGuest(8, kAnimationSetSpeed, kKind60PopupSpeedB, {argIn64(a0, call.reg64(s1))})) return;
 kind60PopupSpeedB:
     if (call.callGuest(8, kAnimationStart, kKind60PopupB, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
 kind60PopupB:
-    if (call.callGuest(8, kActivateSUVMachineGunPopupSound, kKind60PopupSound, {argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kActivateSUVMachineGunPopupSound, kKind60PopupSound, {argIn64(a0, thisCar.full())})) return;
 kind60PopupSound:
     call.leave(v0, 5);
     goto checkSkillNode;
 kind60NotWeapon1:
     {
-        const bool c = call.reg64(s4) != call.reg64(v0);
+        const bool c = weaponArg.full() != call.reg64(v0);
         call.leave(v0, 5);
         if (!c)
         {
@@ -12639,7 +12710,7 @@ kind60NotWeapon1:
     }
 kind60NotWeapon2:
     call.leave64(ra, as<LauncherStartAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s4) != call.reg64(v0))
+    if (weaponArg.full() != call.reg64(v0))
         goto restore;
     weaponVariant = as<Launcher>(self)->weaponVariant[5];
     call.leave(v1, weaponVariant);
@@ -12674,13 +12745,13 @@ kind80Started:
     }
 kind80Shown:
     {
-        const bool c = call.reg64(s4) == 4ull;
+        const bool c = weaponArg.full() == 4ull;
         call.leave(v0, 7);
         if (c)
             goto extraFirst;
     }
     {
-        const bool c = call.reg64(s4) != call.reg64(v0);
+        const bool c = weaponArg.full() != call.reg64(v0);
         call.leave(v0, 5);
         if (c)
             goto checkSkillNode;
@@ -12691,7 +12762,7 @@ kindE0:
     if (call.callGuest(8, kAnimationStart, kKindE0Started, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 kindE0Started:
     {
-        const bool c = call.reg64(s4) != 1ull;
+        const bool c = weaponArg.full() != 1ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto showNode;
@@ -12762,7 +12833,7 @@ kind100Started:
     else
     {
         {
-            const bool c = call.reg64(s4) != 5ull;
+            const bool c = weaponArg.full() != 5ull;
             call.leave(v0, 4);
             if (c)
                 goto kind100Not5;
@@ -12855,11 +12926,11 @@ kind100Off5:
     goto kind100MapOff;
 kind100Not5:
     {
-        const bool c = call.reg64(s4) == call.reg64(v0);
+        const bool c = weaponArg.full() == call.reg64(v0);
         call.leave(v0, 7);
         if (!c)
         {
-            const bool c = call.reg64(s4) != 7ull;
+            const bool c = weaponArg.full() != 7ull;
             call.leave(v0, mapping << 2);
             if (c)
                 goto kind100Other;
@@ -12871,11 +12942,11 @@ kind100Hook:
         animSpeed = 0x3f800000u;
         call.leave(at, 0x3f800000);
         call.leave(a0, handle4);
-        call.leave(s0, handle4);
+        startHandle = handle4;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind100HookSpeed)) return;
 kind100HookSpeed:
-    if (call.callGuest(8, kAnimationStart, kKind100HookStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStart, kKind100HookStarted, {argIn64(a0, startHandle.full()), argIn(a1, 0)})) return;
 kind100HookStarted:
     weaponAmmo = as<Launcher>(self)->weaponAmmo[4];
     call.leave(v0, weaponAmmo);
@@ -12955,7 +13026,7 @@ kind100OtherShown:
     call.leave(v0, 1);
 kind100CheckWeapon1:
     {
-        const bool c = call.reg64(s4) != call.reg64(v0);
+        const bool c = weaponArg.full() != call.reg64(v0);
         call.leave(v0, 5);
         if (c)
             goto checkSkillNode;
@@ -12968,7 +13039,7 @@ kind140:
     if (call.callGuest(8, kAnimationStart, kKind140Started, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 kind140Started:
     {
-        const bool c = call.reg64(s4) != 1ull;
+        const bool c = weaponArg.full() != 1ull;
         call.leave(v0, mapping << 2);
         if (!c)
         {
@@ -12996,11 +13067,11 @@ kind140Shown:
     if (wide(weapon2Or3b) != 0)
         goto extraStart;
     {
-        const bool c = call.reg64(s4) == 4ull;
+        const bool c = weaponArg.full() == 4ull;
         call.leave(v0, 7);
         if (!c)
         {
-            const bool c = call.reg64(s4) != 7ull;
+            const bool c = weaponArg.full() != 7ull;
             call.leave(v0, 5);
             if (c)
                 goto checkSkillNode;
@@ -13030,7 +13101,7 @@ kind160Shown:
     if (wide(weapon2Or3c) != 0)
         goto extraAtSpeed;
     {
-        const bool c = call.reg64(s4) != 6ull;
+        const bool c = weaponArg.full() != 6ull;
         call.leave(v0, 5);
         if (!c)
         {
@@ -13040,7 +13111,7 @@ kind160Shown:
     }
 kind160NotWeapon6:
     call.leave64(ra, as<LauncherStartAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s4) != call.reg64(v0))
+    if (weaponArg.full() != call.reg64(v0))
         goto restore;
     weaponVariant2 = as<Launcher>(self)->weaponVariant[5];
     call.leave(v0, weaponVariant2);
@@ -13087,12 +13158,12 @@ kind1c0:
     if (call.callGuest(8, kAnimationStart, kKind1c0Started, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 kind1c0Started:
     {
-        const bool c = call.reg64(s4) != 1ull;
+        const bool c = weaponArg.full() != 1ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto showNode;
     }
-    if (call.callGuest(8, kRequestAnimation, kKind1c0Requested, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x14), argIn(a2, 0x50)})) return;
+    if (call.callGuest(8, kRequestAnimation, kKind1c0Requested, {argIn64(a0, thisLauncher.full()), argIn(a1, 0x14), argIn(a2, 0x50)})) return;
 kind1c0Requested:
     call.leave(v0, mapping << 2);
 showNode:
@@ -13126,7 +13197,7 @@ checkWeapon5:
     call.leave(v0, 5);
 checkSkillNode:
     call.leave64(ra, as<LauncherStartAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s4) != call.reg64(v0))
+    if (weaponArg.full() != call.reg64(v0))
         goto restore;
     weaponVariant3 = as<Launcher>(self)->weaponVariant[5];
     call.leave(v1, weaponVariant3);
@@ -13216,6 +13287,15 @@ TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
     {
         kGetWeaponMapping = 0x14c140, kRequestAnimation = 0x14c1e0, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kHierSetSwitch = 0x1d4ff8, kMapped = 0x14c9a0, kKind20SpeedSet = 0x14ca54, kKind20Reversed = 0x14ca60, kKind20SkillHidden = 0x14ca98, kKind20Hidden = 0x14cab0, kKind20ExtraSpeedSet = 0x14cad4, kKind20ExtraReversed = 0x14cae0, kKind60SpeedSet = 0x14cb14, kKind60Reversed = 0x14cb20, kKind60SkillHidden = 0x14cb58, kKind60Hidden = 0x14cb70, kKind60PopupSpeedA = 0x14cbcc, kKind60PopupA = 0x14cbd8, kKind60PopupSpeedB = 0x14cbf8, kKind60Weapon2 = 0x14cc04, kKind60Weapon2Speed = 0x14cc30, kKind60Weapon5 = 0x14cc3c, kKindE0SpeedSet = 0x14cc84, kKindE0Reversed = 0x14cc90, kKindE0HandleF9 = 0x14cca8, kKindE0PausedF9 = 0x14ccb0, kKindE0HandleFa = 0x14ccc4, kKindE0Node = 0x14ccd0, kKindE0Mapped1 = 0x14cd08, kKind100SpeedSet = 0x14cd2c, kKind100Reversed = 0x14cd38, kKind100Requested = 0x14cd8c, kKind100HookSpeedSet = 0x14cde0, kKind100HookReversed = 0x14cdec, kKind100EmptySpeedSet = 0x14ce24, kKind100Node = 0x14ce30, kKind120SpeedSet = 0x14ce64, kKind120Reversed = 0x14ce70, kKind140SpeedSet = 0x14cea8, kKind140Reversed = 0x14ceb4, kKind140SkillHidden = 0x14cf00, kKind140Hidden = 0x14cf18, kKind160HookReversed = 0x14cfac, kKind160SpeedSet = 0x14cfcc, kKind160Node = 0x14cfd8, kKind160SkillHidden = 0x14d010, kKind160Hidden = 0x14d028, kKind180Weapon1SpeedSet = 0x14d0c0, kKind180Weapon1Reversed = 0x14d0cc, kKind180SpeedSet = 0x14d0e8, kKind180Node = 0x14d0f4, kKind180SkillHidden = 0x14d12c, kKind180Hidden = 0x14d144, kExtraSpeedSet = 0x14d184, kExtraReversed = 0x14d190, kPlainSpeedSet = 0x14d1ac, kPlainReversed = 0x14d1b8, kNodeHidden = 0x14d1f0, kDone = 0x14d208, kKindsAbove60 = 0x14c9dc, kKindsAbove100 = 0x14c9f8, kKindsAbove140 = 0x14ca1c, kKind20 = 0x14ca38, kKind20Hide = 0x14caa0, kKind20Weapon4 = 0x14cab4, kKind20Weapon7 = 0x14cae4, kKind60 = 0x14caf8, kKind60Hide = 0x14cb60, kKind60Weapon1 = 0x14cb74, kKind60PopupHalf = 0x14cbb8, kKind60PopupStart = 0x14cbc4, kKind60PopupB = 0x14cbdc, kKind60Weapon2Check = 0x14cc08, kKind60Weapon5Check = 0x14cc40, kKindE0 = 0x14cc68, kKindE0KeepNode = 0x14ccec, kKind100 = 0x14cd10, kKind100Request = 0x14cd54, kKind100CheckAmmo = 0x14cd74, kKind100Check4 = 0x14cd90, kKind100Weapon4 = 0x14cd94, kKind100Weapon7 = 0x14cdb8, kKind100HookStart = 0x14cdd8, kKind100Selected = 0x14cdf0, kKind100SelectedCheck = 0x14cdf4, kKind100SelectedIndex = 0x14ce04, kKind100SelectedAmmo = 0x14ce08, kKind120 = 0x14ce4c, kKind140 = 0x14ce8c, kKind140Node = 0x14cec8, kKind140Hide = 0x14cf08, kKind140Weapon2 = 0x14cf1c, kKind140Weapon3 = 0x14cf34, kKind140Weapon4 = 0x14cf50, kKind140Weapon7 = 0x14cf64, kKind160 = 0x14cf84, kKind160Slot = 0x14cfb4, kKind160SlotSpeed = 0x14cfb8, kKind160Hide = 0x14d018, kKind160Weapon2 = 0x14d02c, kKind160Weapon3 = 0x14d044, kKind160Weapon6 = 0x14d060, kKind160Weapon5 = 0x14d074, kKind180 = 0x14d094, kKind180Slot = 0x14d0d4, kKind180Hide = 0x14d134, kKind180Weapon2 = 0x14d148, kKind180Weapon3 = 0x14d160, kExtraUnlessSelected = 0x14d170, kExtraAtSpeed = 0x14d178, kExtraStart = 0x14d17c, kPlainKind = 0x14d198, kCheckSkill = 0x14d1cc, kHideNodeOff = 0x14d1e0, kHideNode = 0x14d1e4, kPlainHide = 0x14d1f8, kRestore = 0x14d20c, kRestoreFromS6 = 0x14d210
     };
+    const RegVar mappingOffset{call, s0}; // s0, role 6,10,16,19,24,27,34,40,42,46
+    const RegVar reversedHandle{call, s0}; // s0, role 7,11,17,20,25,28,35,41,43,47
+    const RegVar extraHandle{call, s0}; // s0, role 8,12
+    const RegVar extraHandle2{call, s0}; // s0, role 13,14
+    const RegVar thisLauncher{call, s1}; // s1, role 1
+    const RegVar carKind{call, s2}; // s2, role 1
+    const RegVar weaponNumber{call, s3}; // s3, role 1
+    const RegVar weaponMapping{call, s4}; // s4, role 1
+    const RegVar thisCar{call, s5}; // s5, role 1
     uint32_t weaponIndex = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t mapping = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -13458,12 +13538,12 @@ TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
         return;
     }
     call.open64(0xb0, {{s5, 0x60}, {s3, 0x40}, {s1, 0x20}, {s6, 0x70}, {s4, 0x50}, {s2, 0x30}, {ra, 0x90}, {s7, 0x80}});
-    call.move(s5, a1);
-    vehicle = call.reg(s5);
-    call.move(s3, a2);
-    weaponIndex = call.reg(s3);
-    call.move(s1, a0);
-    self = call.reg(s1);
+    thisCar.setFull(call.reg64(a1));
+    vehicle = thisCar;
+    weaponNumber.setFull(call.reg64(a2));
+    weaponIndex = weaponNumber;
+    thisLauncher.setFull(call.reg64(a0));
+    self = thisLauncher;
     as<LauncherReverseAnimationFrame>(call.sp())->savedF20 = f[20];
     call.move(s6, a3);
     keptSpeed = animSpeed;
@@ -13471,10 +13551,10 @@ TMB_ROUTINE(0x14c958, "ReverseAnimation__8LauncherP7Vehicleifi", calls, none)
     as<LauncherReverseAnimationFrame>(call.sp())->savedS0 = call.reg64(s0);
     if (call.callGuest(8, kGetWeaponMapping, kMapped)) return;
 mapped:
-    call.move(s4, v0);
-    mapping = call.reg(s4);
+    weaponMapping.setFull(call.reg64(v0));
+    mapping = weaponMapping;
     vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
-    call.leave(s2, vehicleKind);
+    carKind = vehicleKind;
     {
         const bool c = wide(vehicleKind) == 0x100ull;
         call.leave(v0, static_cast<int64_t>(wide(vehicleKind)) < 257);
@@ -13488,8 +13568,8 @@ mapped:
             goto kindsAbove100;
     }
     {
-        const bool c = call.reg64(s2) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 97);
+        const bool c = carKind.full() == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 97);
         if (c)
             goto kind60;
     }
@@ -13499,7 +13579,7 @@ mapped:
         if (!c)
         {
             call.leave(s0, 0xc);
-            if (call.reg64(s2) == 0x20ull)
+            if (carKind.full() == 0x20ull)
                 goto kind20;
             animSpeed = keptSpeed;
             goto plainKind;
@@ -13507,20 +13587,20 @@ mapped:
     }
 kindsAbove60:
     {
-        const bool c = call.reg64(s2) == 0x80ull;
+        const bool c = carKind.full() == 0x80ull;
         call.leave(v0, 0xe0);
         if (c)
             goto kind20;
     }
     call.leave(s0, 0xc);
-    if (call.reg64(s2) == call.reg64(v0))
+    if (carKind.full() == call.reg64(v0))
         goto kindE0;
     animSpeed = keptSpeed;
     goto plainKind;
 kindsAbove100:
     {
-        const bool c = call.reg64(s2) == 0x140ull;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 321);
+        const bool c = carKind.full() == 0x140ull;
+        call.leave(v0, static_cast<int64_t>(carKind.full()) < 321);
         if (c)
             goto kind140;
     }
@@ -13530,7 +13610,7 @@ kindsAbove100:
         if (!c)
         {
             call.leave(s0, 0xc);
-            if (call.reg64(s2) == 0x120ull)
+            if (carKind.full() == 0x120ull)
                 goto kind120;
             animSpeed = keptSpeed;
             goto plainKind;
@@ -13538,35 +13618,35 @@ kindsAbove100:
     }
 kindsAbove140:
     {
-        const bool c = call.reg64(s2) == 0x160ull;
+        const bool c = carKind.full() == 0x160ull;
         call.leave(v0, 0x180);
         if (c)
             goto kind160;
     }
     call.leave(s0, 0xc);
-    if (call.reg64(s2) == call.reg64(v0))
+    if (carKind.full() == call.reg64(v0))
         goto kind180;
     animSpeed = keptSpeed;
     goto plainKind;
 kind20:
     call.leave(s0, 0xc);
     animSpeed = keptSpeed;
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
-        const uint32_t slotOffset = call.reg(s0) + 0x820;
+        const uint32_t slotOffset = mappingOffset + 0x820;
         const uint32_t handle5 = self + slotOffset;
         call.leave(a0, handle5);
-        call.leave(s0, handle5);
+        reversedHandle = handle5;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind20SpeedSet)) return;
 kind20SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKind20Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind20Reversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kind20Reversed:
     call.leave(v0, 4);
     if (call.reg64(s6) != 0)
         goto kind20Weapon4;
     {
-        const bool c = call.reg64(s3) != 5ull;
+        const bool c = weaponNumber.full() != 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto kind20Hide;
@@ -13600,26 +13680,26 @@ kind20Hidden:
     call.leave(v0, 4);
 kind20Weapon4:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 7);
         if (c)
             goto kind20Weapon7;
     }
     weapon2 = as<Launcher>(self)->weapon;
     call.leave(v1, weapon2);
-    call.leave(s0, self + 0x988);
+    extraHandle = self + 0x988;
     if (wide(weapon2) != call.reg64(v0))
     {
         animSpeed = keptSpeed;
-        if (call.callGuest(8, kAnimationSetSpeed, kKind20ExtraSpeedSet, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kAnimationSetSpeed, kKind20ExtraSpeedSet, {argIn64(a0, extraHandle.full())})) return;
     kind20ExtraSpeedSet:
-        if (call.callGuest(8, kAnimationStartReverse, kKind20ExtraReversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStartReverse, kKind20ExtraReversed, {argIn64(a0, extraHandle.full()), argIn(a1, 0)})) return;
     kind20ExtraReversed:
         call.leave(v0, 7);
     }
 kind20Weapon7:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s3) != call.reg64(v0))
+    if (weaponNumber.full() != call.reg64(v0))
         goto restore;
     call.leave(v1, as<Launcher>(self)->weapon);
     call.leave(v0, 4);
@@ -13627,22 +13707,22 @@ kind20Weapon7:
 kind60:
     call.leave(s0, 0xc);
     animSpeed = keptSpeed;
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
-        const uint32_t slotOffset2 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset2 = mappingOffset + 0x820;
         const uint32_t handle9 = self + slotOffset2;
         call.leave(a0, handle9);
-        call.leave(s0, handle9);
+        reversedHandle = handle9;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind60SpeedSet)) return;
 kind60SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKind60Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind60Reversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kind60Reversed:
     call.leave(v0, 1);
     if (call.reg64(s6) != 0)
         goto kind60Weapon1;
     {
-        const bool c = call.reg64(s3) != 5ull;
+        const bool c = weaponNumber.full() != 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto kind60Hide;
@@ -13676,7 +13756,7 @@ kind60Hidden:
     call.leave(v0, 1);
 kind60Weapon1:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 2);
         if (c)
             goto kind60Weapon2Check;
@@ -13684,9 +13764,9 @@ kind60Weapon1:
     weapon3 = as<Launcher>(self)->weapon;
     call.leave(a1, weapon3);
     call.leave(v0, 5);
-    if (wide(weapon3) == call.reg64(s3))
+    if (wide(weapon3) == weaponNumber.full())
         goto kind60Weapon2;
-    call.leave(s0, self + 0x988);
+    extraHandle = self + 0x988;
     if (call.reg64(a1) == call.reg64(v0))
     {
         weaponVariant3 = as<Launcher>(self)->weaponVariant[5];
@@ -13707,34 +13787,34 @@ kind60Weapon1:
 kind60PopupHalf:
     {
         animSpeed = 0x3f000000u;
-        const uint64_t extraSlotArg = call.reg64(s0);
+        const uint64_t extraSlotArg = extraHandle.full();
         call.leave(at, 0x3f000000);
         call.leave64(a0, extraSlotArg);
     }
 kind60PopupStart:
      if (call.callGuest(8, kAnimationSetSpeed, kKind60PopupSpeedA)) return;
 kind60PopupSpeedA:
-    if (call.callGuest(8, kAnimationStartReverse, kKind60PopupA, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind60PopupA, {argIn64(a0, extraHandle.full()), argIn(a1, 0)})) return;
 kind60PopupA:
     call.leave(a1, as<Launcher>(self)->weapon);
 kind60PopupB:
     call.leave(v0, 2);
-    call.leave(s0, self + 0x994);
+    extraHandle2 = self + 0x994;
     if (call.reg64(a1) == 2ull)
         goto kind60Weapon2Check;
     {
         animSpeed = 0x3f000000u;
-        const uint64_t handle10 = call.reg64(s0);
+        const uint64_t handle10 = extraHandle2.full();
         call.leave(at, 0x3f000000);
         if (call.callGuest(8, kAnimationSetSpeed, kKind60PopupSpeedB, {argIn64(a0, handle10)})) return;
     }
 kind60PopupSpeedB:
-    if (call.callGuest(8, kAnimationStartReverse, kKind60Weapon2, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind60Weapon2, {argIn64(a0, extraHandle2.full()), argIn(a1, 0)})) return;
 kind60Weapon2:
     call.leave(v0, 2);
 kind60Weapon2Check:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 5);
         if (c)
             goto kind60Weapon5Check;
@@ -13742,23 +13822,23 @@ kind60Weapon2Check:
     weapon4 = as<Launcher>(self)->weapon;
     call.leave(v1, weapon4);
     call.leave(v0, 1);
-    call.leave(s0, self + 0x994);
+    extraHandle2 = self + 0x994;
     if (wide(weapon4) != 1ull)
     {
         {
             animSpeed = 0x3f000000u;
-            const uint64_t handle11 = call.reg64(s0);
+            const uint64_t handle11 = extraHandle2.full();
             call.leave(at, 0x3f000000);
             if (call.callGuest(8, kAnimationSetSpeed, kKind60Weapon2Speed, {argIn64(a0, handle11)})) return;
         }
     kind60Weapon2Speed:
-        if (call.callGuest(8, kAnimationStartReverse, kKind60Weapon5, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStartReverse, kKind60Weapon5, {argIn64(a0, extraHandle2.full()), argIn(a1, 0)})) return;
     }
 kind60Weapon5:
     call.leave(v0, 5);
 kind60Weapon5Check:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s3) != call.reg64(v0))
+    if (weaponNumber.full() != call.reg64(v0))
         goto restore;
     weapon5 = as<Launcher>(self)->weapon;
     call.leave(v1, weapon5);
@@ -13771,20 +13851,20 @@ kind60Weapon5Check:
      goto extraStart;
 kindE0:
     animSpeed = keptSpeed;
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
     {
-        const uint32_t slotOffset3 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset3 = mappingOffset + 0x820;
         const uint32_t handle12 = self + slotOffset3;
         call.leave(a0, handle12);
-        call.leave(s0, handle12);
+        reversedHandle = handle12;
         call.leave(s7, 1);
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKindE0SpeedSet)) return;
 kindE0SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKindE0Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKindE0Reversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kindE0Reversed:
     call.move(a0, sp);
-    if (call.reg64(s3) == call.reg64(s7))
+    if (weaponNumber.full() == call.reg64(s7))
     {
         if (call.callGuest(8, kAnimationGetHandle, kKindE0HandleF9, {argIn(a2, as<Vehicle>(vehicle)->carId), argIn(a1, 0xf9), argIn(a3, 0)})) return;
     kindE0HandleF9:
@@ -13802,7 +13882,7 @@ kindE0Node:
     else
     {
         {
-            const bool c = call.reg64(s3) == 5ull;
+            const bool c = weaponNumber.full() == 5ull;
             call.leave(v0, mapping << 2);
             if (c)
                 goto checkSkill;
@@ -13812,31 +13892,31 @@ kindE0Node:
     }
 kindE0KeepNode:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) != call.reg64(s2))
+    if (call.reg64(v0) != carKind.full())
         goto restore;
     {
-        const bool c = call.reg64(s3) != call.reg64(s7);
+        const bool c = weaponNumber.full() != call.reg64(s7);
         call.leave64(s7, as<LauncherReverseAnimationFrame>(call.sp())->savedS7);
         if (c)
             goto restoreFromS6;
     }
-    if (call.callGuest(8, kGetWeaponMapping, kKindE0Mapped1, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kKindE0Mapped1, {argIn64(a0, thisLauncher.full()), argIn(a1, 1)})) return;
 kindE0Mapped1:
     call.leave(v0, call.reg(v0) << 2);
     goto hideNodeOff;
 kind100:
     call.leave(s0, 0xc);
     animSpeed = keptSpeed;
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
-        const uint32_t slotOffset4 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset4 = mappingOffset + 0x820;
         const uint32_t handle = self + slotOffset4;
         call.leave(a0, handle);
-        call.leave(s0, handle);
+        reversedHandle = handle;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind100SpeedSet)) return;
 kind100SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKind100Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind100Reversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kind100Reversed:
     {
         const uint32_t weaponLess2 = weaponIndex - 0x2;
@@ -13848,7 +13928,7 @@ kind100Reversed:
     if (wide(weapon2Or3) == 0)
     {
         call.leave(v0, 5);
-        if (call.reg64(s3) != 5ull)
+        if (weaponNumber.full() != 5ull)
             goto kind100Check4;
     }
 kind100Request:
@@ -13874,7 +13954,7 @@ kind100CheckAmmo:
     {
         const uint32_t launcher = self + call.reg(v0);
         weaponAmmo = as<Launcher>(launcher - 0x8)->weaponAmmo[2];
-        const uint64_t launcherArg = call.reg64(s1);
+        const uint64_t launcherArg = thisLauncher.full();
         call.leave(v0, launcher);
         call.leave(v1, weaponAmmo);
         call.leave64(a0, launcherArg);
@@ -13889,11 +13969,11 @@ kind100Check4:
     call.leave(v0, 4);
 kind100Weapon4:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 7);
         if (!c)
         {
-            if (call.reg64(a1) == call.reg64(s3))
+            if (call.reg64(a1) == weaponNumber.full())
                 goto kind100Weapon7;
             call.leave(s0, self + 0x988);
             if (call.reg64(a1) == call.reg64(v0))
@@ -13905,7 +13985,7 @@ kind100Weapon4:
     }
 kind100Weapon7:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 4);
         if (c)
             goto kind100SelectedCheck;
@@ -13917,7 +13997,7 @@ kind100Weapon7:
             goto kind100SelectedAmmo;
     }
     call.leave(s0, self + 0x988);
-    if (call.reg64(a1) == call.reg64(s3))
+    if (call.reg64(a1) == weaponNumber.full())
         goto kind100Selected;
     animSpeed = 0x3e4ccccdu; // 0.2f
     call.move(a0, s0);
@@ -13962,7 +14042,7 @@ kind100Node:
     if (call.reg64(s6) != 0)
         goto restore;
     {
-        const bool c = call.reg64(s3) == 5ull;
+        const bool c = weaponNumber.full() == 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto checkSkill;
@@ -13971,22 +14051,22 @@ kind100Node:
     goto hideNode;
 kind120:
     animSpeed = keptSpeed;
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
     {
-        const uint32_t slotOffset5 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset5 = mappingOffset + 0x820;
         const uint32_t handle2 = self + slotOffset5;
         call.leave(a0, handle2);
-        call.leave(s0, handle2);
+        reversedHandle = handle2;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind120SpeedSet)) return;
 kind120SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKind120Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind120Reversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kind120Reversed:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
     if (call.reg64(s6) != 0)
         goto restore;
     {
-        const bool c = call.reg64(s3) == 5ull;
+        const bool c = weaponNumber.full() == 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto checkSkill;
@@ -13996,19 +14076,19 @@ kind120Reversed:
 kind140:
     call.leave(s0, 0xc);
     animSpeed = keptSpeed;
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, 0xcu));
     {
-        const uint32_t slotOffset6 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset6 = mappingOffset + 0x820;
         const uint32_t handle3 = self + slotOffset6;
         call.leave(a0, handle3);
-        call.leave(s0, handle3);
+        reversedHandle = handle3;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind140SpeedSet)) return;
 kind140SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKind140Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind140Reversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kind140Reversed:
     {
-        const bool c = call.reg64(s3) != 1ull;
+        const bool c = weaponNumber.full() != 1ull;
         call.leave(v0, 0x3c);
         if (!c)
         {
@@ -14021,7 +14101,7 @@ kind140Node:
     if (call.reg64(s6) != 0)
         goto kind140Weapon2;
     {
-        const bool c = call.reg64(s3) != 5ull;
+        const bool c = weaponNumber.full() != 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto kind140Hide;
@@ -14055,7 +14135,7 @@ kind140Hidden:
     call.leave(v0, 2);
 kind140Weapon2:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 3);
         if (!c)
         {
@@ -14069,7 +14149,7 @@ kind140Weapon2:
     }
 kind140Weapon3:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 4);
         if (!c)
         {
@@ -14084,7 +14164,7 @@ kind140Weapon3:
     }
 kind140Weapon4:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 7);
         if (!c)
         {
@@ -14097,7 +14177,7 @@ kind140Weapon4:
     }
 kind140Weapon7:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s3) != call.reg64(v0))
+    if (weaponNumber.full() != call.reg64(v0))
         goto restore;
     weapon9 = as<Launcher>(self)->weapon;
     call.leave(v1, weapon9);
@@ -14110,7 +14190,7 @@ kind140Weapon7:
 kind160:
     call.leave(v0, 1);
     call.leave(s0, 0xc);
-    if (call.reg64(s3) == 1ull)
+    if (weaponNumber.full() == 1ull)
     {
         axleSpecialState = as<Launcher>(self)->axleSpecialState;
         call.leave(v1, axleSpecialState);
@@ -14126,22 +14206,22 @@ kind160:
 kind160Slot:
     animSpeed = keptSpeed;
 kind160SlotSpeed:
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
     {
-        const uint32_t slotOffset7 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset7 = mappingOffset + 0x820;
         const uint32_t handle4 = self + slotOffset7;
         call.leave(a0, handle4);
-        call.leave(s0, handle4);
+        reversedHandle = handle4;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind160SpeedSet)) return;
 kind160SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKind160Node, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind160Node, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kind160Node:
     call.leave(v0, 2);
     if (call.reg64(s6) != 0)
         goto kind160Weapon2;
     {
-        const bool c = call.reg64(s3) != 5ull;
+        const bool c = weaponNumber.full() != 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto kind160Hide;
@@ -14175,7 +14255,7 @@ kind160Hidden:
     call.leave(v0, 2);
 kind160Weapon2:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 3);
         if (!c)
         {
@@ -14189,7 +14269,7 @@ kind160Weapon2:
     }
 kind160Weapon3:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 6);
         if (!c)
         {
@@ -14204,7 +14284,7 @@ kind160Weapon3:
     }
 kind160Weapon6:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 5);
         if (!c)
         {
@@ -14217,7 +14297,7 @@ kind160Weapon6:
     }
 kind160Weapon5:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s3) != call.reg64(v0))
+    if (weaponNumber.full() != call.reg64(v0))
         goto restore;
     weapon13 = as<Launcher>(self)->weapon;
     call.leave(v1, weapon13);
@@ -14230,42 +14310,42 @@ kind160Weapon5:
 kind180:
     call.leave(v0, 1);
     animSpeed = keptSpeed;
-    if (call.reg64(s3) == 1ull)
+    if (weaponNumber.full() == 1ull)
     {
         specialActive = as<Launcher>(self)->specialActive;
         call.leave(v0, specialActive);
         if (wide(specialActive) != 0)
             goto kind180Node;
-        call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
+        mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
         {
-            const uint32_t slotOffset8 = call.reg(s0) + 0x820;
+            const uint32_t slotOffset8 = mappingOffset + 0x820;
             const uint32_t handle6 = self + slotOffset8;
             call.leave(a0, handle6);
-            call.leave(s0, handle6);
+            reversedHandle = handle6;
         }
         if (call.callGuest(8, kAnimationSetSpeed, kKind180Weapon1SpeedSet)) return;
     kind180Weapon1SpeedSet:
-        if (call.callGuest(8, kAnimationStartReverse, kKind180Weapon1Reversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStartReverse, kKind180Weapon1Reversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
     kind180Weapon1Reversed:
          goto kind180Node;
     }
 kind180Slot:
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, reversedHandle));
     {
-        const uint32_t slotOffset9 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset9 = mappingOffset + 0x820;
         const uint32_t handle7 = self + slotOffset9;
         call.leave(a0, handle7);
-        call.leave(s0, handle7);
+        reversedHandle = handle7;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kKind180SpeedSet)) return;
 kind180SpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kKind180Node, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kKind180Node, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 kind180Node:
     call.leave(v0, 2);
     if (call.reg64(s6) != 0)
         goto kind180Weapon2;
     {
-        const bool c = call.reg64(s3) != 5ull;
+        const bool c = weaponNumber.full() != 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto kind180Hide;
@@ -14299,7 +14379,7 @@ kind180Hidden:
     call.leave(v0, 2);
 kind180Weapon2:
     {
-        const bool c = call.reg64(s3) != call.reg64(v0);
+        const bool c = weaponNumber.full() != call.reg64(v0);
         call.leave(v0, 3);
         if (!c)
         {
@@ -14313,7 +14393,7 @@ kind180Weapon2:
     }
 kind180Weapon3:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
-    if (call.reg64(s3) != call.reg64(v0))
+    if (weaponNumber.full() != call.reg64(v0))
         goto restore;
     call.leave(v1, as<Launcher>(self)->weapon);
     call.leave(v0, 2);
@@ -14331,22 +14411,22 @@ extraReversed:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
     goto restore;
 plainKind:
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
+    mappingOffset.setFull(bozo::mult(ctx->hi, ctx->lo, mapping, call.reg(s0)));
     {
-        const uint32_t slotOffset10 = call.reg(s0) + 0x820;
+        const uint32_t slotOffset10 = mappingOffset + 0x820;
         const uint32_t handle8 = self + slotOffset10;
         call.leave(a0, handle8);
-        call.leave(s0, handle8);
+        reversedHandle = handle8;
     }
     if (call.callGuest(8, kAnimationSetSpeed, kPlainSpeedSet)) return;
 plainSpeedSet:
-    if (call.callGuest(8, kAnimationStartReverse, kPlainReversed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+    if (call.callGuest(8, kAnimationStartReverse, kPlainReversed, {argIn64(a0, reversedHandle.full()), argIn(a1, 0)})) return;
 plainReversed:
     call.leave64(ra, as<LauncherReverseAnimationFrame>(call.sp())->savedRa);
     if (call.reg64(s6) != 0)
         goto restore;
     {
-        const bool c = call.reg64(s3) != 5ull;
+        const bool c = weaponNumber.full() != 5ull;
         call.leave(v0, mapping << 2);
         if (c)
             goto plainHide;
@@ -14499,6 +14579,15 @@ TMB_ROUTINE(0x148af0, "FireCurrentWeapon__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kFireSpecial = 0x149718, kGetLockOn = 0x14ba40, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kDecrementWeaponCount = 0x1515a8, kGameCreateWeapon = 0x1515b8, kTriggerCloudEnvironmentWeaponSound = 0x173900, kPlayDeath3EnvWeaponSound = 0x17bcb0, kPlayGasCanDroppedSound = 0x17c8a8, kPlayGasCanLaunchedSound = 0x17c920, kTriggerSkillIncomingSound = 0x17cfc0, kPlayGasCanDropDetonationSound = 0x17d788, kThunderstormHitInit = 0x1890f8, kThunderstormHit = 0x189118, kThunderstormGetCloudPos = 0x189150, kVehicleInitJump = 0x1abd80, kWeaponsCreateWeapon = 0x1b72f0, kDetonateAtReticle = 0x1b9798, kDetonateWeapon = 0x1b9b68, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationPause = 0x1be190, kHdHatTest = 0x1cec90, kHierSetSwitch = 0x1d4ff8, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixPH = 0x1db180, kMathfManhatDist2D = 0x1dbbf0, kParticleCreateFx = 0x1e6610, kParticleCreateFx2 = 0x1e67d0, kParticleKillFx = 0x1e70b0, kTimerGetCurTics = 0x1f6a28, kMemset = 0x21d0b8, kFireMissileLocked = 0x148b84, kHomingMissileLocked = 0x148ba0, kMissileCreated = 0x148bb8, kKind6Created = 0x148be0, kCanAnimationStarted = 0x148c1c, kCanDetonated = 0x148c40, kCanHeight = 0x148c68, kCanTurned = 0x148cc0, kMatrixCleared = 0x148cf0, kCanFx = 0x148d28, kCanFxKilled = 0x148d34, kCanFx2 = 0x148d68, kDropSound = 0x148d7c, kCanDropped = 0x148d98, kCanAnimation = 0x148dbc, kDroppedSound = 0x148dc8, kLaunchedSound = 0x148ddc, kCanCreated = 0x148df4, kCanMessage = 0x148e18, kCanReversed = 0x148e34, kBusyMessage = 0x148e7c, kEnvironmentTime = 0x148eb8, kEnvironmentPaused = 0x148ec8, kEnvironmentAnimation = 0x148ed4, kLightningInit = 0x148f20, kCloud = 0x148f2c, kLightningDistance = 0x148f80, kLightningJump = 0x148f9c, kLightningHit = 0x148fa4, kLightningInfo = 0x148fac, kLightningCopied = 0x148fcc, kLightningOffset = 0x148fe8, kLightningDispatched = 0x149000, kLightningNext = 0x14900c, kArena1Handle = 0x149048, kArena1Animation = 0x149054, kArena1Switched = 0x14906c, kArena9Distance = 0x149138, kArena9Jump = 0x149160, kArena9Info = 0x149168, kArena9Copied = 0x149190, kArena9Offset = 0x1491b8, kArena9Dispatched = 0x1491d4, kArena9Next = 0x1491e4, kEnvironmentMessaged = 0x14921c, kArena3Distance = 0x149288, kArena3Jump = 0x1492ac, kArena3Info = 0x1492b4, kArena3Copied = 0x1492dc, kArena3Offset = 0x149304, kArena3Next = 0x149320, kArena3Messaged = 0x149358, kSatHandle = 0x1493c0, kSatPaused = 0x1493c8, kSatDetonated = 0x1493f8, kSatCreated = 0x149448, kSatLaunchHandle = 0x149480, kSatAnimation = 0x14948c, kSatMessage = 0x1494b4, kSatDone = 0x1494c0, kSkillLocked = 0x1494f4, kSkillCount = 0x149518, kSkillShotCreated = 0x149580, kSkillMessage = 0x1495bc, kSkillDecremented = 0x1495cc, kSkillReversed = 0x149610, kZoomieTime = 0x149634, kZoomieLocked = 0x149654, kZoomieCreated = 0x14966c, kKind7Created = 0x149694, kDecremented = 0x1496a8, kFired = 0x1496c4, kDone = 0x1496dc, kLightningVehicle = 0x148f58, kArena9Vehicle = 0x149118, kArena3Vehicle = 0x149260, kSatDetonate = 0x1493e0, kSatCreate = 0x149428, kSkillShot = 0x149568, kMissile = 0x148b60, kHomingMissile = 0x148b8c, kCreateMissile = 0x148ba4, kKind6 = 0x148bc8, kGasCan = 0x148bf0, kDropCan = 0x148c48, kCanLow = 0x148c94, kCanTurn = 0x148ca4, kNewCan = 0x148da0, kLaunchCan = 0x148dd0, kCreateCan = 0x148de0, kEnvironment = 0x148e40, kEnvironmentBusy = 0x148e54, kEnvironmentCheck = 0x148e8c, kEnvironmentStart = 0x148e90, kLightning = 0x148f0c, kLightningStep = 0x149010, kLightningDone = 0x149018, kArena1 = 0x149034, kArena5 = 0x149088, kArena9 = 0x1490c0, kArena9Test = 0x14911c, kArena9Done = 0x1491f4, kEnvironmentMessage = 0x14920c, kEnvironmentMessageGame = 0x149210, kArena3 = 0x149224, kArena3Test = 0x149264, kArena3Done = 0x149330, kSpecial = 0x149360, kSatLaunch = 0x149408, kSatSound = 0x1494b8, kSkillOrZoomie = 0x1494c8, kSkillTime = 0x149510, kSkillDivide = 0x149540, kSkillShotsDone = 0x14958c, kSkillDecrement = 0x1495c0, kSkillDecrementCar = 0x1495c4, kSkillArm = 0x149618, kZoomie = 0x149624, kKind7 = 0x14967c, kDecrement = 0x1496a0, kClearFiring = 0x1496c8, kKind1 = 0x1496d0, kRestore = 0x1496e0
     };
+    const RegVar carCount{call, s0}; // s0, role 3
+    const RegVar strikePosition{call, s0}; // s0, role 4
+    const RegVar satelliteCursor{call, s0}; // s0, role 7,8
+    const RegVar weaponsOffset{call, s0}; // s0, role 9
+    const RegVar satIndex{call, s1}; // s1, role 12,13
+    const RegVar thisLauncher{call, s3}; // s3, role 1
+    const RegVar arenaCarCount{call, s4}; // s4, role 2,3
+    const RegVar thisCar{call, s5}; // s5, role 1
+    const RegVar cloudPosition{call, fp}; // fp, role 1
     const RegVar vehicleCursor{call, s7}; // s7
     uint32_t cursor = vehicleCursor; // what s7 holds (a resume re-enters here)
     uint32_t kind = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -14776,10 +14865,10 @@ TMB_ROUTINE(0x148af0, "FireCurrentWeapon__8LauncherP7Vehicle", calls, none)
         call.leave(v1, weaponMinus1);
         call.leave(s2, weapon);
         kind = call.reg(s2);
-        call.leave64(s3, launcher);
-        launcherSaved = call.reg(s3);
-        call.leave64(s5, car5);
-        car = call.reg(s5);
+        thisLauncher.setFull(launcher);
+        launcherSaved = thisLauncher;
+        thisCar.setFull(car5);
+        car = thisCar;
     }
     if (wide(weaponMinus1Below8) == 0)
         goto done;
@@ -14803,26 +14892,26 @@ missile:
     if (call.reg64(s2) == 2ull)
     {
         f[12] = sdata->FIRE_MISSILE_LOCK_ANGLE;
-        if (call.callGuest(8, kGetLockOn, kFireMissileLocked, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, lockPoint))})) return;
+        if (call.callGuest(8, kGetLockOn, kFireMissileLocked, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, lockPoint))})) return;
     fireMissileLocked:
         call.leave(a0, sdata->game);
     }
     else
     {
     homingMissile:
-        if (call.callGuest(8, kGetLockOn, kHomingMissileLocked, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, lockPoint))})) return;
+        if (call.callGuest(8, kGetLockOn, kHomingMissileLocked, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, lockPoint))})) return;
     homingMissileLocked:
         call.leave(a0, sdata->game);
     }
 createMissile:
-    if (call.callGuest(8, kGameCreateWeapon, kMissileCreated, {argIn64(a2, call.reg64(s5)), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, as<LauncherFireCurrentWeaponFrame>(call.sp())->target), argIn(t0, as<LauncherFireCurrentWeaponFrame>(call.sp())->lockPoint)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kMissileCreated, {argIn64(a2, thisCar.full()), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, as<LauncherFireCurrentWeaponFrame>(call.sp())->target), argIn(t0, as<LauncherFireCurrentWeaponFrame>(call.sp())->lockPoint)})) return;
 missileCreated:
     call.leave(a0, sdata->game);
     call.move(a1, s5);
     call.leave(a2, as<Launcher>(launcherSaved)->weapon);
     goto decrement;
 kind6:
-    if (call.callGuest(8, kGameCreateWeapon, kKind6Created, {argIn(a0, sdata->game), argIn64(a2, call.reg64(s5)), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, 0), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kKind6Created, {argIn(a0, sdata->game), argIn64(a2, thisCar.full()), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, 0), argIn(t0, 0)})) return;
 kind6Created:
     call.leave(a0, sdata->game);
     call.move(a1, s5);
@@ -14991,24 +15080,24 @@ newCan:
     {
         {
             f[12] = 0x3f800000u;
-            const uint64_t car2 = call.reg64(s5);
+            const uint64_t car2 = thisCar.full();
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kCanAnimation, {argIn64(a1, car2), argIn(a2, 4)})) return;
         }
     canAnimation:
-        if (call.callGuest(8, kPlayGasCanDroppedSound, kDroppedSound, {argIn(a0, launcherSaved + 0x6e0), argIn64(a1, call.reg64(s5))})) return;
+        if (call.callGuest(8, kPlayGasCanDroppedSound, kDroppedSound, {argIn(a0, launcherSaved + 0x6e0), argIn64(a1, thisCar.full())})) return;
     droppedSound:
         call.leave(a0, sdata->game);
     }
     else
     {
     launchCan:
-        if (call.callGuest(8, kPlayGasCanLaunchedSound, kLaunchedSound, {argIn(a0, launcherSaved + 0x6e0), argIn64(a1, call.reg64(s5))})) return;
+        if (call.callGuest(8, kPlayGasCanLaunchedSound, kLaunchedSound, {argIn(a0, launcherSaved + 0x6e0), argIn64(a1, thisCar.full())})) return;
     launchedSound:
         call.leave(a0, sdata->game);
     }
 createCan:
-    if (call.callGuest(8, kGameCreateWeapon, kCanCreated, {argIn64(a2, call.reg64(s5)), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, 0), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kCanCreated, {argIn64(a2, thisCar.full()), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, 0), argIn(t0, 0)})) return;
 canCreated:
     state4 = as<Vehicle>(car)->state;
     call.leave(v1, state4);
@@ -15021,9 +15110,9 @@ canCreated:
 canMessage:
     {
         f[12] = 0x40000000u;
-        const uint64_t car3 = call.reg64(s5);
+        const uint64_t car3 = thisCar.full();
         const uint64_t weapon6 = call.reg64(s2);
-        const uint64_t launcherArg = call.reg64(s3);
+        const uint64_t launcherArg = thisLauncher.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kReverseAnimation, kCanReversed, {argIn64(a0, launcherArg), argIn64(a1, car3), argIn64(a2, weapon6), argIn(a3, 0)})) return;
     }
@@ -15121,20 +15210,20 @@ lightning:
         const uint32_t vehicleCount = fieldAt<&TheGame::vehicleCount>(vehicleCountBase + 0x3db4);
         call.leave(v0, vehicleCountBase);
         call.leave(a0, 0x78);
-        call.leave(s0, vehicleCount);
+        carCount = vehicleCount;
     }
     if (call.callGuest(8, kThunderstormHitInit, kLightningInit)) return;
 lightningInit:
-    call.leave(fp, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, arcStartXY));
-    if (call.callGuest(8, kThunderstormGetCloudPos, kCloud, {argIn64(a0, call.reg64(fp))})) return;
+    cloudPosition = call.sp() + offsetof(LauncherFireCurrentWeaponFrame, arcStartXY);
+    if (call.callGuest(8, kThunderstormGetCloudPos, kCloud, {argIn64(a0, cloudPosition.full())})) return;
 cloud:
     call.leave(s6, 0x1b0000);
-    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
+    if (static_cast<int64_t>(carCount.full()) <= 0)
         goto lightningDone;
     {
         f[21] = 0x447a0000u;
         f[20] = 0x41a00000u;
-        const uint64_t strikesLeft = call.reg64(s0);
+        const uint64_t strikesLeft = carCount.full();
         const uint32_t fxColorAt = call.sp() + offsetof(LauncherFireCurrentWeaponFrame, fxColor);
         const uint64_t cloudSoundOffset = call.reg64(s6) | 0x3804ull;
         call.leave(at, 0x41a00000);
@@ -15156,10 +15245,10 @@ lightningVehicle:
     }
     if (wide(state2) != 0)
     {
-        call.leave(s0, vehicle2 + 0x1d0);
+        strikePosition = vehicle2 + 0x1d0;
         if (wide(state2) == 3ull)
             goto lightningNext;
-        if (call.callGuest(8, kMathfManhatDist2D, kLightningDistance, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfManhatDist2D, kLightningDistance, {argIn64(a0, cloudPosition.full()), argIn64(a1, strikePosition.full())})) return;
     lightningDistance:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
         if (!bozo::fcond(ctx))
@@ -15169,7 +15258,7 @@ lightningVehicle:
         }
         if (call.callGuest(8, kVehicleInitJump, kLightningJump, {argIn64(a0, call.reg64(s2)), argIn(a1, 4)})) return;
     lightningJump:
-        if (call.callGuest(8, kThunderstormHit, kLightningHit, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kThunderstormHit, kLightningHit, {argIn64(a0, strikePosition.full())})) return;
     lightningHit:
         if (call.callGuest(8, kInitTakeHitInfo, kLightningInfo, {argIn(a0, sdata->game)})) return;
     lightningInfo:
@@ -15177,8 +15266,8 @@ lightningVehicle:
         {
             const uint64_t destination3 = call.reg64(s4);
             as<TakeHitDat>(call.reg(v0))->weaponKind = 8u;
-            const uint64_t source = call.reg64(s0);
-            as<TakeHitDat>(call.reg(v0))->point = call.reg(s0);
+            const uint64_t source = strikePosition.full();
+            as<TakeHitDat>(call.reg(v0))->point = strikePosition;
             as<TakeHitDat>(call.reg(v0))->special = 1u;
             call.leave(v1, 1);
             if (call.callGuest(8, kMathfCopyVector, kLightningCopied, {argIn64(a0, destination3), argIn64(a1, source)})) return;
@@ -15285,7 +15374,7 @@ arena9:
         call.leave(a1, 0x4e7080u);
         call.leave(a2, 0x78);
         call.leave(s1, 0);
-        call.leave(s4, vehicleCount2);
+        arenaCarCount = vehicleCount2;
     }
     if (static_cast<int64_t>(wide(vehicleCount2)) <= 0)
         goto arena9Done;
@@ -15370,7 +15459,7 @@ arena9Test:
 arena9Next:
     {
         const uint32_t nextIndex = call.reg(s1) + 1;
-        moreVehicles = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(call.reg64(s4));
+        moreVehicles = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(arenaCarCount.full());
         const uint32_t nextVehicleOffset = kind + 0x2d00;
         call.leave(v0, moreVehicles);
         call.leave(s1, nextIndex);
@@ -15408,7 +15497,7 @@ arena3:
         call.leave(v0, vehicleCountBase3);
         call.leave(v1, 0x78);
         call.leave(s1, 0);
-        call.leave(s4, vehicleCount3);
+        arenaCarCount = vehicleCount3;
     }
     if (static_cast<int64_t>(wide(vehicleCount3)) <= 0)
         goto arena3Done;
@@ -15498,7 +15587,7 @@ arena3Test:
 arena3Next:
     {
         const uint32_t nextIndex2 = call.reg(s1) + 1;
-        moreVehicles2 = static_cast<int64_t>(wide(nextIndex2)) < static_cast<int64_t>(call.reg64(s4));
+        moreVehicles2 = static_cast<int64_t>(wide(nextIndex2)) < static_cast<int64_t>(arenaCarCount.full());
         const uint32_t nextVehicleOffset2 = call.reg(s6) + 0x2d00;
         call.leave(v0, moreVehicles2);
         call.leave(s1, nextIndex2);
@@ -15573,7 +15662,7 @@ special:
             const uint32_t satellitesAt = launcherSaved + 0x248;
             const uint32_t game7 = sdata->game;
             call.leave(a0, game7);
-            call.leave(s0, satellitesAt);
+            satelliteCursor = satellitesAt;
             call.leave(s1, 2);
             call.leave64(s2, 0x190c20ull);
             kind = call.reg(s2);
@@ -15582,10 +15671,10 @@ special:
         {
     satDetonate:
             call.leave(s1, call.reg(s1) - 0x1);
-            call.leave(a1, element<&Launcher::satellites>(call.reg(s0)));
+            call.leave(a1, element<&Launcher::satellites>(satelliteCursor));
             f[12] = sdata->SAT_RANGE;
             call.leave(a0, call.reg(a0) + kind);
-            call.leave(s0, call.reg(s0) + 4);
+            satelliteCursor = satelliteCursor + 4;
             if (call.callGuest(8, kDetonateAtReticle, kSatDetonated)) return;
         satDetonated:
             call.leave(a0, sdata->game);
@@ -15604,8 +15693,8 @@ satLaunch:
         const uint32_t game8 = sdata->game;
         call.leave(v0, 1);
         call.leave(a0, game8);
-        call.leave64(s0, 0x190c20ull);
-        call.leave(s1, 0);
+        weaponsOffset.setFull(0x190c20ull);
+        satIndex = 0;
         call.leave(s2, soundStampsAt2);
         kind = call.reg(s2);
         call.leave(s4, s4Value3);
@@ -15614,15 +15703,15 @@ satLaunch:
     {
 satCreate:
         call.leave(a1, 0xc);
-        as<Launcher>(launcherSaved)->satelliteIndex = call.reg(s1);
+        as<Launcher>(launcherSaved)->satelliteIndex = satIndex;
         call.move(a2, s5);
-        call.leave(a0, call.reg(a0) + call.reg(s0));
+        call.leave(a0, call.reg(a0) + weaponsOffset);
         call.leave(a3, 0);
         call.leave(t0, 0);
-        call.leave(s1, call.reg(s1) + 1);
+        satIndex = satIndex + 1;
         if (call.callGuest(8, kWeaponsCreateWeapon, kSatCreated)) return;
     satCreated:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 3);
+        call.leave(v0, static_cast<int64_t>(satIndex.full()) < 3);
         call.leave(a0, sdata->game);
         if (call.reg64(v0) == 0)
             break;
@@ -15678,7 +15767,7 @@ skillOrZoomie:
     if (wide(skillShotCharging) == 0)
         goto skillArm;
     f[12] = sdata->RETICLE_MISSILE_LOCK_ANGLE;
-    if (call.callGuest(8, kGetLockOn, kSkillLocked, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, lockPoint))})) return;
+    if (call.callGuest(8, kGetLockOn, kSkillLocked, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, lockPoint))})) return;
 skillLocked:
     state11 = as<Vehicle>(car)->state;
     call.leave(v1, state11);
@@ -15775,7 +15864,7 @@ skillDecremented:
         as<Launcher>(launcherSaved)->skillInsideTime = 0;
         const uint64_t weapon7 = call.reg64(s2);
         f[12] = 0x40000000u;
-        const uint64_t launcherArg2 = call.reg64(s3);
+        const uint64_t launcherArg2 = thisLauncher.full();
         as<Launcher>(launcherSaved)->skillReticleTimer = call.reg(v0);
         as<Launcher>(launcherSaved)->skillInsideTimeMax = call.reg(v1);
         call.leave(at, 0x40000000);
@@ -15803,7 +15892,7 @@ zoomieTime:
     as<Launcher>(launcherSaved)->salvoStamp = call.reg(v0);
     if (call.callGuest(8, kGetLockOn, kZoomieLocked, {argIn(a2, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireCurrentWeaponFrame, lockPoint))})) return;
 zoomieLocked:
-    if (call.callGuest(8, kGameCreateWeapon, kZoomieCreated, {argIn(a0, sdata->game), argIn64(a2, call.reg64(s5)), argIn(a3, as<LauncherFireCurrentWeaponFrame>(call.sp())->target), argIn(a1, 0xd), argIn(t0, as<LauncherFireCurrentWeaponFrame>(call.sp())->lockPoint)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kZoomieCreated, {argIn(a0, sdata->game), argIn64(a2, thisCar.full()), argIn(a3, as<LauncherFireCurrentWeaponFrame>(call.sp())->target), argIn(a1, 0xd), argIn(t0, as<LauncherFireCurrentWeaponFrame>(call.sp())->lockPoint)})) return;
 zoomieCreated:
     call.leave(v0, 1);
     as<Launcher>(launcherSaved)->zoomieFrames = 0;
@@ -15811,7 +15900,7 @@ zoomieCreated:
     if (call.checkpoint(32, kSkillReversed)) return;
     goto skillReversed;
 kind7:
-    if (call.callGuest(8, kGameCreateWeapon, kKind7Created, {argIn(a0, sdata->game), argIn64(a2, call.reg64(s5)), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, 0), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kKind7Created, {argIn(a0, sdata->game), argIn64(a2, thisCar.full()), argIn(a1, as<Launcher>(launcherSaved)->weapon), argIn(a3, 0), argIn(t0, 0)})) return;
 kind7Created:
     call.leave(a0, sdata->game);
     call.move(a1, s5);
@@ -15821,9 +15910,9 @@ decrement:
 decremented:
     {
         f[12] = 0x40000000u;
-        const uint64_t car4 = call.reg64(s5);
+        const uint64_t car4 = thisCar.full();
         const uint64_t weapon8 = call.reg64(s2);
-        const uint64_t launcherArg3 = call.reg64(s3);
+        const uint64_t launcherArg3 = thisLauncher.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kReverseAnimation, kFired, {argIn64(a0, launcherArg3), argIn64(a1, car4), argIn64(a2, weapon8), argIn(a3, 0)})) return;
     }
@@ -15833,7 +15922,7 @@ clearFiring:
     as<Launcher>(launcherSaved)->fireBackward = 0;
     goto done;
 kind1:
-    if (call.callGuest(8, kFireSpecial, kDone, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s5))})) return;
+    if (call.callGuest(8, kFireSpecial, kDone, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 done:
     call.leave64(ra, as<LauncherFireCurrentWeaponFrame>(call.sp())->savedRa);
 restore:
@@ -16055,6 +16144,27 @@ TMB_ROUTINE(0x149718, "FireSpecial__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kInitTakeHitInfo = 0x133dc0, kGrimPauseAll = 0x136878, kDispatchHit = 0x142d98, kGetLockOn = 0x14ba40, kGetClosestCar = 0x14bea0, kGetWeaponMapping = 0x14c140, kReverseAnimation = 0x14c958, kDecrementWeaponCount = 0x1515a8, kGameCreateWeapon = 0x1515b8, kSetCameraPOV = 0x1515c8, kPlayAxleAnimationSound = 0x16a0b8, kTriggerAxleShockWaveSound = 0x170e28, kTriggerDerbySpecialPulseSound = 0x17bd10, kTriggerSweettoothFoldingOutSound = 0x17bda8, kTriggerSweetSpecialFireSound = 0x17bf48, kTriggerTaxiSpecialFireSound = 0x17bfd0, kTriggerSemiSpecialHornSound = 0x17c998, kTriggerDumpSpecialLaunchSound = 0x17c9f8, kTriggerTowTruckSpecialLaunchSound = 0x17ca58, kTerminateChargerSpecialChargeUpSound = 0x17cdb0, kActivateSUVMachineGunPopupSound = 0x17d648, kPlayWreckingBallDropDetonationSound = 0x17d868, kWeaponsCreateWeapon = 0x1b72f0, kDetonateAtReticle = 0x1b9798, kDetonateWeapon = 0x1b9b68, kAnimationTransitionInto = 0x1bd530, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToPercent = 0x1be078, kAnimationPause = 0x1be190, kAnimationSetSpeed = 0x1be2e0, kAnimationIsRunning = 0x1be660, kBoundFAngle = 0x1bffc8, kHdHatTest = 0x1cec90, kHierSetSwitch = 0x1d4ff8, kTransform = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPH = 0x1db180, kMathfRotMatrixRPH = 0x1db230, kMathfDist3 = 0x1dba40, kMathfManhatDist = 0x1dbb28, kMathfRPHFromMatrix = 0x1dbc60, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfHeadingFromVector = 0x1dbe58, kMathfSetFVector = 0x1dc008, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleCreateFx2 = 0x1e67d0, kTimerGetCurTics = 0x1f6a28, kAtan2f = 0x213ca0, kMemset = 0x21d0b8, kChargerMessaged = 0x1498f4, kChargerTime = 0x1498fc, kChargerLocked1 = 0x149960, kChargerLocked2 = 0x14997c, kChargerMathfCopyVector1 = 0x149998, kChargerTransformed = 0x1499d4, kChargerMathfAddVector = 0x1499e4, kChargerBoundFAngle1 = 0x149a44, kChargerBoundFAngle2 = 0x149a50, kChargerBoundFAngle3 = 0x149a5c, kChargerCreated = 0x149a74, kChargerMathfCopyVector2 = 0x149aa0, kChargerDecremented = 0x149ab0, kChargerGetWeaponMapping = 0x149ac0, kChargerHierSetSwitch = 0x149ad4, kChargerTerminateChargerSpecialChargeUpSound = 0x149adc, kChargerReverseAnimation = 0x149af8, kTaxiMemset = 0x149b14, kTaxiTime = 0x149b28, kTaxiTriggerTaxiSpecialFireSound = 0x149b3c, kTaxiMathfCopyVector1 = 0x149b50, kTaxiMathfRotMatrixPH = 0x149b64, kTaxiMathfCopyVector2 = 0x149ba0, kTaxiTransformed1 = 0x149bb8, kTaxiMathfDist = 0x149bc8, kTaxiAtan2f = 0x149bd4, kTaxiBoundFAngle1 = 0x149be0, kTaxiBoundFAngle2 = 0x149bfc, kTaxiMathfSetFVector = 0x149c14, kTaxiTransformed2 = 0x149c28, kTaxiMathfAddVector = 0x149c38, kTaxiLocked = 0x149c50, kTaxiCreated = 0x149c68, kTaxiMathfCopyVector3 = 0x149c84, kTaxiDecremented = 0x149c94, kTaxiReverseAnimation = 0x149cb0, kCopSuvAnimationTransitionInto = 0x149cf0, kCopSuvGetWeaponMapping = 0x149cfc, kCopSuvAnimationSetToPercent = 0x149d18, kCopSuvTime = 0x149d24, kCopSuvMessaged = 0x149d54, kCopSuvActivateSUVMachineGunPopupSound = 0x149d5c, kCopSuvTransformed1 = 0x149d8c, kCopSuvMathfAddVector1 = 0x149da0, kCopSuvBoundFAngle1 = 0x149de0, kCopSuvBoundFAngle2 = 0x149de8, kCopSuvBoundFAngle3 = 0x149df0, kCopSuvMathfRotMatrixRPH = 0x149e00, kCopSuvTransformed2 = 0x149e14, kCopSuvMathfAddVector2 = 0x149e24, kCopSuvLocked1 = 0x149e80, kCopSuvLocked2 = 0x149e9c, kCopSuvMathfRotationFromPointToPoint1 = 0x149eb4, kCopSuvMathfRotationFromPointToPoint2 = 0x149ed0, kCopSuvMathfCopyVector1 = 0x149ee4, kCopSuvMathfCopyVector2 = 0x149ef4, kCopSuvCreated = 0x149f0c, kCopSuvMathfCopyVector3 = 0x149f1c, kHearseAnimationStart = 0x149f80, kHearseTime = 0x149f8c, kHearseHierSetSwitch1 = 0x149fa0, kHearseHierSetSwitch2 = 0x149fb4, kHearseHierSetSwitch3 = 0x149fc4, kHearseLocked = 0x149fe8, kHearseCreated = 0x14a000, kHearseMessaged = 0x14a028, kHearseDetonateWeapon = 0x14a04c, kSpectreLocked1 = 0x14a0b0, kSpectreLocked2 = 0x14a0cc, kSpectreCreated = 0x14a0e4, kSpectreDecremented = 0x14a0f4, kSpectreReverseAnimation = 0x14a110, kDerbyBoundFAngle1 = 0x14a1a8, kDerbyLocked = 0x14a1c4, kDerbyGetClosestCar = 0x14a1e0, kDerbyMathfManhatDist1 = 0x14a1f8, kDerbyMathfManhatDist2 = 0x14a29c, kDerbyMessaged1 = 0x14a2fc, kDerbyMessaged2 = 0x14a33c, kDerbyTriggerDerbySpecialPulseSound1 = 0x14a358, kDerbyMemset1 = 0x14a3a4, kDerbyMathfSubVector1 = 0x14a424, kDerbyMathfHeadingFromVector1 = 0x14a42c, kDerbyBoundFAngle2 = 0x14a44c, kDerbyTransformed1 = 0x14a4d4, kDerbyTransformed2 = 0x14a518, kDerbyMathfAddVector1 = 0x14a53c, kDerbyParticleCreateFx1 = 0x14a554, kDerbyParticleCreateFx2 = 0x14a56c, kDerbyParticleCreateFx3 = 0x14a5a4, kDerbyParticleCreateFx4 = 0x14a5c0, kDerbyMemset2 = 0x14a60c, kDerbyMathfSubVector2 = 0x14a68c, kDerbyMathfHeadingFromVector2 = 0x14a694, kDerbyBoundFAngle3 = 0x14a6b4, kDerbyTransformed3 = 0x14a73c, kDerbyTransformed4 = 0x14a780, kDerbyMathfAddVector2 = 0x14a79c, kDerbyParticleCreateFx5 = 0x14a7bc, kDerbyParticleCreateFx6 = 0x14a7d8, kDerbyParticleCreateFx7 = 0x14a804, kDerbyParticleCreateFx8 = 0x14a824, kDerbyInitTakeHitInfo1 = 0x14a82c, kDerbyMathfSubVector3 = 0x14a8d8, kDerbyMathfHeadingFromVector3 = 0x14a8e0, kDerbyBoundFAngle4 = 0x14a900, kDerbyTransformed5 = 0x14a98c, kDerbyTransformed6 = 0x14a9d0, kDerbyMathfAddVector3 = 0x14a9f0, kDerbyDispatchHit1 = 0x14aa38, kDerbyTriggerDerbySpecialPulseSound2 = 0x14aa54, kDerbyParticleCreateFx9 = 0x14aa94, kDerbyParticleCreateFx10 = 0x14aab0, kDerbyParticleCreateFx11 = 0x14aacc, kDerbyParticleCreateFx12 = 0x14ab00, kDerbyParticleCreateFx13 = 0x14ab1c, kDerbyInitTakeHitInfo2 = 0x14ab24, kDerbyDispatchHit2 = 0x14ab70, kDerbyDispatchHit3 = 0x14ab9c, kSweettoothSetCameraPOV = 0x14abf8, kSweettoothAnimationIsRunning = 0x14ac04, kSweettoothTriggerSweettoothFoldingOutSound = 0x14ac14, kSweettoothAnimationSetSpeed1 = 0x14ac30, kSweettoothAnimationStart1 = 0x14ac3c, kSweettoothAnimationSetSpeed2 = 0x14ac48, kSweettoothAnimationStart2 = 0x14ac54, kSweettoothAnimationSetSpeed3 = 0x14ac60, kSweettoothAnimationStart3 = 0x14ac6c, kSweettoothHierSetSwitch = 0x14ac78, kSweettoothTime = 0x14ac94, kSweettoothAnimationTransitionInto = 0x14acb8, kSweettoothAnimationSetToPercent1 = 0x14acc4, kSweettoothAnimationSetToPercent2 = 0x14acd0, kSweettoothAnimationSetToPercent3 = 0x14acdc, kSweettoothTransformed = 0x14acf0, kSweettoothMathfAddVector = 0x14ad00, kSweettoothLocked = 0x14ad18, kSweettoothCreated = 0x14ad34, kSweettoothTriggerSweetSpecialFireSound = 0x14ad4c, kHalLocked = 0x14ad8c, kHalCreated = 0x14ada4, kHalDecremented = 0x14adb4, kHalGetWeaponMapping = 0x14adc0, kHalHierSetSwitch = 0x14add4, kHalAnimationGetHandle1 = 0x14adec, kHalAnimationPause = 0x14adf4, kHalAnimationGetHandle2 = 0x14ae08, kHalAnimationStart = 0x14ae14, kAxleAnimationStart = 0x14ae54, kAxlePlayAxleAnimationSound = 0x14ae5c, kAxleCreated = 0x14ae7c, kAxleTriggerAxleShockWaveSound = 0x14ae88, kAxleDecremented = 0x14ae98, kSemiDecremented = 0x14aecc, kSemiMathfCopyVector = 0x14afa8, kSemiMathfCopyMatrix = 0x14afb4, kSemiMathfSetFVector = 0x14afd8, kSemiTransformed = 0x14aff4, kClear94Exit = 0x14b000, kTowTruckTriggerTowTruckSpecialLaunchSound = 0x14b05c, kTowTruckMessaged = 0x14b080, kTowTruckHdHatTest = 0x14b0bc, kTowTruckMathfRotMatrixPH = 0x14b110, kTowTruckDetonateAtReticle = 0x14b12c, kTowTruckPlayWreckingBallDropDetonationSound = 0x14b154, kDumpAnimationStart1 = 0x14b18c, kDumpAnimationStart2 = 0x14b1a0, kDumpTime = 0x14b1a8, kDumpTriggerDumpSpecialLaunchSound = 0x14b1bc, kGrimGrimPauseAll = 0x14b1ec, kGrimAnimationStart1 = 0x14b200, kGrimAnimationStart2 = 0x14b214, kTankcarMemset = 0x14b23c, kTankcarParticleCreateFx = 0x14b2a8, kMinionGetClosestCar = 0x14b300, kMinionMathfManhatDist1 = 0x14b31c, kMinionMathfManhatDist2 = 0x14b36c, kMinionMathfRPHFromMatrix = 0x14b3b0, kMinionBoundFAngle = 0x14b3cc, kMinionMathfRotMatrixRPH = 0x14b3dc, kMinionTransformed1 = 0x14b3ec, kMinionMathfAddVector1 = 0x14b3fc, kMinionMathfMulMatrix = 0x14b414, kMinionTransformed2 = 0x14b424, kMinionMathfAddVector2 = 0x14b434, kMinionMathfRotMatrixPH = 0x14b470, kMinionMathfManhatDist3 = 0x14b480, kMinionMemset = 0x14b4ac, kMinionParticleCreateFx = 0x14b504, kMinionMathfRand = 0x14b51c, kMinionMathfCopyVector1 = 0x14b534, kMinionMathfCopyVector2 = 0x14b544, kMinionCreated = 0x14b56c, kMinionMathfCopyVector3 = 0x14b57c, kTankerGetClosestCar = 0x14b5b4, kTankerMathfCopyVector = 0x14b5d8, kTankerBoundFAngle = 0x14b5f4, kTankerMathfRotMatrixRPH = 0x14b604, kTankerTransformed1 = 0x14b618, kTankerMathfAddVector1 = 0x14b628, kTankerMathfRotationFromPointToPoint = 0x14b63c, kTankerMathfRotMatrixPH = 0x14b648, kTankerTransformed2 = 0x14b65c, kTankerTransformed3 = 0x14b670, kTankerMathfAddVector2 = 0x14b680, kTankerMathfSubVector = 0x14b690, kTankerMemset = 0x14b6a4, kTankerParticleCreateFx = 0x14b6f4, kOtherCreated = 0x14b70c, kDecrementedExit = 0x14b71c, kChargerMissile = 0x1499b8, kTaxiSpike = 0x149b98, kKind60Test = 0x1497ac, kKindC0Test = 0x1497c0, kKindE0Test = 0x1497e4, kKind180Test = 0x1497f8, kKind160Test = 0x14982c, kKind1c0Test = 0x149840, kKind1e0Test = 0x149864, kCharger = 0x149880, kChargerCount = 0x14989c, kChargerDoubleAngle = 0x149948, kChargerLock = 0x149968, kChargerLockCar = 0x14996c, kChargerAim = 0x149980, kChargerNoMissiles = 0x149a88, kChargerRestoreAim = 0x149a98, kTaxi = 0x149b00, kCopSuv = 0x149cb8, kCopSuvFire = 0x149d64, kCopSuvDoubleAngle = 0x149e68, kCopSuvLock = 0x149e88, kCopSuvLockCar = 0x149e8c, kCopSuvAimTarget = 0x149ea0, kCopSuvAimPoint = 0x149ebc, kCopSuvShot = 0x149ed4, kHearse = 0x149f24, kHearseSwitchOn = 0x149fbc, kHearseLaunch = 0x149fcc, kHearseDetonate = 0x14a030, kSpectre = 0x14a054, kSpectreDoubleAngle = 0x14a098, kSpectreLock = 0x14a0b8, kSpectreLockCar = 0x14a0bc, kSpectreCreate = 0x14a0d0, kDerby = 0x14a118, kDerbyDirection3 = 0x14a174, kDerbyDirection4 = 0x14a18c, kDerbySetHeading = 0x14a19c, kDerbyBoundHeading = 0x14a1a0, kDerbyClosest = 0x14a1d0, kDerbyTarget = 0x14a1e4, kDerbyTargetKept = 0x14a21c, kDerbyNoTarget = 0x14a250, kDerbyArenaPoint = 0x14a28c, kDerbyPointFar = 0x14a2cc, kDerbyMessage = 0x14a2f4, kDerbyCheckTarget = 0x14a300, kDerbyPulse = 0x14a340, kDerbyHitCar = 0x14a348, kDerbyCarDamage = 0x14a370, kDerbyFxNotFront = 0x14a478, kDerbyFxNotBack = 0x14a498, kDerbyFxOffset = 0x14a4c8, kDerbyFxRight = 0x14a4dc, kDerbyFxPlace = 0x14a51c, kDerbyFxCar = 0x14a580, kDerbyPlainCar = 0x14a5d8, kDerbyPlainNotFront = 0x14a6e0, kDerbyPlainNotBack = 0x14a700, kDerbyPlainOffset = 0x14a730, kDerbyPlainRight = 0x14a744, kDerbyPlainPlace = 0x14a784, kDerbyLastFx = 0x14a7d0, kDerbyPlainCarFx = 0x14a7e0, kDerbyHitNotFront = 0x14a92c, kDerbyHitNotBack = 0x14a94c, kDerbyHitOffset = 0x14a97c, kDerbyHitRight = 0x14a994, kDerbyHitNoOffset = 0x14a9d8, kDerbyHitPlace = 0x14a9dc, kDerbyHitAtCar = 0x14a9fc, kDerbyHitStore = 0x14aa00, kDerbyHitDamage = 0x14aa04, kDerbyHitPartial = 0x14aa24, kDerbyDispatch = 0x14aa30, kDerbyHitPoint = 0x14aa40, kDerbyPointDamage = 0x14aa6c, kDerbyPointPlain = 0x14aad4, kDerbyPointPartial = 0x14ab78, kDerbyDone = 0x14aba0, kSweettooth = 0x14abac, kSweettoothFire = 0x14ac80, kHal = 0x14ad54, kAxle = 0x14ae1c, kAxleShockWave = 0x14ae64, kSemi = 0x14aea0, kSemiStill = 0x14aee4, kSemiReverse = 0x14af2c, kSemiSlow = 0x14af44, kSemiSpin = 0x14af58, kSemiSpinRight = 0x14af74, kSemiSpinBound = 0x14af84, kSemiSpinSet = 0x14af8c, kTowTruck = 0x14b008, kTowTruckActive = 0x14b088, kTowTruckBall = 0x14b094, kTowTruckBallLow = 0x14b0e8, kTowTruckBallTurn = 0x14b0f8, kTowTruckBallState = 0x14b134, kTowTruckBallSound = 0x14b148, kTowTruckBallSoundOnly = 0x14b14c, kDump = 0x14b15c, kDumpOther = 0x14b194, kGrim = 0x14b1c4, kGrimOther = 0x14b208, kTankcar = 0x14b21c, kMinion = 0x14b2b0, kMinionArena = 0x14b320, kMinionArenaPoint = 0x14b35c, kMinionAim = 0x14b38c, kMinionFire = 0x14b390, kMinionFar = 0x14b50c, kTanker = 0x14b584, kOtherKind = 0x14b6fc, kClearFiring = 0x14b720, kRestoreRa = 0x14b724, kRestore = 0x14b728
     };
+    const RegVar missileIndex{call, s0}; // s0, role 1,2
+    const RegVar foldHandle{call, s0}; // s0, role 21
+    const RegVar minionFlameMatrix{call, s0}; // s0, role 29
+    const RegVar launchPoint{call, s0}; // s0, role 31
+    const RegVar missileCount{call, s1}; // s1, role 1,2,3
+    const RegVar rotCursor{call, s1}; // s1, role 4,5
+    const RegVar copLaunchPoint{call, s1}; // s1, role 6
+    const RegVar hitInfo{call, s1}; // s1, role 10
+    const RegVar foldHandle2{call, s1}; // s1, role 12
+    const RegVar turretMatrix{call, s1}; // s1, role 15
+    const RegVar aimAngles{call, s2}; // s2, role 4
+    const RegVar minionLaunchPoint{call, s2}; // s2, role 10
+    const RegVar tankerAngles{call, s2}; // s2, role 11
+    const RegVar spikeCount{call, s3}; // s3, role 3,4
+    const RegVar minionAngles{call, s3}; // s3, role 5
+    const RegVar aimMatrix{call, s3}; // s3, role 6
+    const RegVar thisLauncher{call, s4}; // s4, role 1
+    const RegVar thisCar{call, s5}; // s5, role 1
+    const RegVar carPosition{call, s6}; // s6, role 1,2,3,4
+    const RegVar gunLaunchPoint{call, s7}; // s7, role 1,2
+    const RegVar headingPage{call, fp}; // fp, role 1
     const RegVar derbyVictim{call, t5}; // t5
     uint32_t launcherSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t vehicle13Saved = call.reg(s5); // what s5 holds (a resume re-enters here)
@@ -16739,10 +16849,10 @@ TMB_ROUTINE(0x149718, "FireSpecial__8LauncherP7Vehicle", calls, none)
         call.leave(v0, 0x100);
         call.leave(v1, vehicleKind);
         call.leave(a0, weapon);
-        call.leave64(s4, launcher);
-        launcherSaved = call.reg(s4);
-        call.leave64(s5, vehicle13);
-        vehicle13Saved = call.reg(s5);
+        thisLauncher.setFull(launcher);
+        launcherSaved = thisLauncher;
+        thisCar.setFull(vehicle13);
+        vehicle13Saved = thisCar;
     }
     if (wide(vehicleKind) == 0x100ull)
         goto towTruck;
@@ -16913,13 +17023,13 @@ chargerCount:
         const uint32_t barrelCount = static_cast<uint32_t>(lo) + 1;
         barrelsBelow7 = static_cast<int64_t>(wide(barrelCount)) < 7;
         call.leave(v1, barrelsBelow7);
-        call.leave(s1, barrelCount);
+        missileCount = barrelCount;
     }
     if (wide(barrelsBelow7) == 0)
-        call.leave64(s1, call.reg64(a2));
-    call.leave(a0, static_cast<int64_t>(call.reg64(s1)) < 6);
+        missileCount.setFull(call.reg64(a2));
+    call.leave(a0, static_cast<int64_t>(missileCount.full()) < 6);
     if (call.reg64(a0) == 0)
-        call.leave64(s1, call.reg64(a2));
+        missileCount.setFull(call.reg64(a2));
     if (wide(chargeNearMax) != 0)
     {
         {
@@ -16979,7 +17089,7 @@ chargerTime:
 chargerLock:
     call.move(a0, s4);
 chargerLockCar:
-    if (call.callGuest(8, kGetLockOn, kChargerLocked2, {argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
+    if (call.callGuest(8, kGetLockOn, kChargerLocked2, {argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
 chargerLocked2:
     call.leave(a1, as<Vehicle>(vehicle13Saved)->cs);
 chargerAim:
@@ -16990,15 +17100,15 @@ chargerAim:
         call.leave(v0, anglesPtr);
         call.leave(a0, anglesPtr);
         call.leave(a1, source);
-        call.leave(s0, 0);
+        missileIndex = 0;
     }
     if (call.callGuest(8, kMathfCopyVector, kChargerMathfCopyVector1)) return;
 chargerMathfCopyVector1:
-    call.leave(s7, launcherSaved + 0x620);
-    if (static_cast<int64_t>(call.reg64(s1)) > 0)
+    gunLaunchPoint = launcherSaved + 0x620;
+    if (static_cast<int64_t>(missileCount.full()) > 0)
     {
-        call.leave(s6, vehicle13Saved + 0x1d0);
-        call.leave(fp, 0x240000);
+        carPosition = vehicle13Saved + 0x1d0;
+        headingPage = 0x240000;
         call.leave(s2, launcherSaved + 0x630);
         call.leave(s3, launcherSaved + 0x6e0);
         call.leave(a0, as<Vehicle>(vehicle13Saved)->cs);
@@ -17006,7 +17116,7 @@ chargerMathfCopyVector1:
         {
     chargerMissile:
             {
-                const uint32_t launchPosOffset = call.reg(s0) << 4;
+                const uint32_t launchPosOffset = missileIndex << 4;
                 // chargerLaunchPos;
                 const uint64_t out = call.reg64(sp);
                 const uint32_t vector4 = launchPosOffset + sym::chargerLaunchPos.address;
@@ -17016,11 +17126,11 @@ chargerMathfCopyVector1:
                 if (call.callGuest(8, kTransform, kChargerTransformed, {argIn(a0, matrix), argIn(a1, vector4), argIn64(a2, out)})) return;
             }
         chargerTransformed:
-            if (call.callGuest(8, kMathfAddVector, kChargerMathfAddVector, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(sp))})) return;
+            if (call.callGuest(8, kMathfAddVector, kChargerMathfAddVector, {argIn64(a0, gunLaunchPoint.full()), argIn64(a1, carPosition.full()), argIn64(a2, call.reg64(sp))})) return;
         chargerMathfAddVector:
             {
-                const uint32_t indexSign = call.reg(s0) >> 31;
-                const uint32_t indexRounded = call.reg(s0) + indexSign;
+                const uint32_t indexSign = missileIndex >> 31;
+                const uint32_t indexRounded = missileIndex + indexSign;
                 // deltaPitch_1008;
                 const uint32_t halfIndex = static_cast<uint32_t>(static_cast<int32_t>(indexRounded) >> 1);
                 scratch30 = as<LauncherFireSpecialFrame>(call.sp())->scratch30;
@@ -17028,13 +17138,13 @@ chargerMathfCopyVector1:
                 const uint32_t hierCsPool = as<Vehicle>(vehicle13Saved)->cs;
                 // type: hierCsPool HierCsPool
                 const uint32_t deltaPitchAt = pitchOffset + sym::deltaPitch_1008.address;
-                const uint32_t headingOffset = call.reg(s0) << 2;
+                const uint32_t headingOffset = missileIndex << 2;
                 deltaPitch_1008 = element<&GameData::deltaPitch_1008>(deltaPitchAt);
-                const uint32_t deltaHeadingTable = call.reg(fp) - 0x2de0;
+                const uint32_t deltaHeadingTable = headingPage - 0x2de0;
                 const uint32_t deltaHeadingAt = headingOffset + deltaHeadingTable;
                 const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
                 pitch3 = bozo::fadd(ctx, scratch30, deltaPitch_1008);
-                const uint32_t nextMissile = call.reg(s0) + 1;
+                const uint32_t nextMissile = missileIndex + 1;
                 {
                     as<HierCsPool>(hierCsPool)->pitch = pitch3;
                     const uint32_t anglesY2 = as<LauncherFireSpecialFrame>(call.sp())->anglesY;
@@ -17051,7 +17161,7 @@ chargerMathfCopyVector1:
                 call.leave(a0, rotationAt);
                 call.leave(a1, deltaHeadingAt);
                 call.leave(a2, hierCsPool);
-                call.leave(s0, nextMissile);
+                missileIndex = nextMissile;
             }
             if (call.callGuest(8, kBoundFAngle, kChargerBoundFAngle1)) return;
         chargerBoundFAngle1:
@@ -17067,9 +17177,9 @@ chargerMathfCopyVector1:
                 if (call.callGuest(8, kBoundFAngle, kChargerBoundFAngle3, {argIn(a0, angle5)})) return;
             }
         chargerBoundFAngle3:
-            if (call.callGuest(8, kGameCreateWeapon, kChargerCreated, {argIn(a0, sdata->game), argIn(a1, 0x11), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, call.reg64(s5)), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
+            if (call.callGuest(8, kGameCreateWeapon, kChargerCreated, {argIn(a0, sdata->game), argIn(a1, 0x11), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, thisCar.full()), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
         chargerCreated:
-            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
+            call.leave(v0, static_cast<int64_t>(missileIndex.full()) < static_cast<int64_t>(missileCount.full()));
             call.leave(a0, as<Vehicle>(vehicle13Saved)->cs);
             if (call.reg64(v0) == 0)
                 break;
@@ -17088,10 +17198,10 @@ chargerMathfCopyVector1:
 chargerRestoreAim:
     if (call.callGuest(8, kMathfCopyVector, kChargerMathfCopyVector2, {argIn(a0, call.reg(a0) + 0x60)})) return;
 chargerMathfCopyVector2:
-    if (call.callGuest(8, kDecrementWeaponCount, kChargerDecremented, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s5)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kChargerDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
 chargerDecremented:
     as<Launcher>(launcherSaved)->chargerCharge = 0;
-    if (call.callGuest(8, kGetWeaponMapping, kChargerGetWeaponMapping, {argIn64(a0, call.reg64(s4)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kChargerGetWeaponMapping, {argIn64(a0, thisLauncher.full()), argIn(a1, 1)})) return;
 chargerGetWeaponMapping:
     {
         const uint32_t nodeOffset = call.reg(v0) << 2;
@@ -17105,8 +17215,8 @@ chargerHierSetSwitch:
 chargerTerminateChargerSpecialChargeUpSound:
     {
         f[12] = 0x40000000u;
-        const uint64_t car = call.reg64(s5);
-        const uint64_t launcherArg = call.reg64(s4);
+        const uint64_t car = thisCar.full();
+        const uint64_t launcherArg = thisLauncher.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kReverseAnimation, kChargerReverseAnimation, {argIn64(a0, launcherArg), argIn64(a1, car), argIn(a2, 1), argIn(a3, 1)})) return;
     }
@@ -17117,16 +17227,16 @@ taxi:
     call.leave(s2, call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow));
     if (call.callGuest(8, kMemset, kTaxiMemset, {argIn(a1, 0), argIn64(a0, call.reg64(s2)), argIn(a2, 0x10)})) return;
 taxiMemset:
-    call.leave(s3, 0);
+    spikeCount = 0;
     as<Launcher>(launcherSaved)->fireBackward = 0;
-    call.leave(s7, launcherSaved + 0x620);
-    call.leave(s6, vehicle13Saved + 0x1d0);
+    gunLaunchPoint = launcherSaved + 0x620;
+    carPosition = vehicle13Saved + 0x1d0;
     if (call.callGuest(8, kTimerGetCurTics, kTaxiTime)) return;
 taxiTime:
     as<Launcher>(launcherSaved)->salvoHits = 0;
     call.leave(a0, launcherSaved + 0x6e0);
     as<Launcher>(launcherSaved)->salvoStamp = call.reg(v0);
-    if (call.callGuest(8, kTriggerTaxiSpecialFireSound, kTaxiTriggerTaxiSpecialFireSound, {argIn64(a1, call.reg64(s5))})) return;
+    if (call.callGuest(8, kTriggerTaxiSpecialFireSound, kTaxiTriggerTaxiSpecialFireSound, {argIn64(a1, thisCar.full())})) return;
 taxiTriggerTaxiSpecialFireSound:
     {
         const uint32_t cs4 = as<Vehicle>(vehicle13Saved)->cs;
@@ -17163,14 +17273,14 @@ taxiMathfRotMatrixPH:
         call.leave(v1, 0x240000);
         call.leave(a1, sym::taxiLaunchPos.address);
         call.leave(s0, sym::taxiLaunchPos.address);
-        call.leave(s1, sym::taxiLaunchRot.address);
+        rotCursor = sym::taxiLaunchRot.address;
     }
     while (true)
     {
 taxiSpike:
         if (call.callGuest(8, kMathfCopyVector, kTaxiMathfCopyVector2, {argIn64(a0, call.reg64(sp))})) return;
     taxiMathfCopyVector2:
-        call.leave(s3, call.reg(s3) + 1);
+        spikeCount = spikeCount + 1;
         as<LauncherFireSpecialFrame>(call.sp())->spikeZ = 0;
         if (call.callGuest(8, kTransform, kTaxiTransformed1, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp))})) return;
     taxiTransformed1:
@@ -17185,10 +17295,10 @@ taxiSpike:
         as<LauncherFireSpecialFrame>(call.sp())->spikePitch = f[0];
         if (call.callGuest(8, kBoundFAngle, kTaxiBoundFAngle1)) return;
     taxiBoundFAngle1:
-        taxiLaunchRot = element<&GameData::taxiLaunchRot>(call.reg(s1));
+        taxiLaunchRot = element<&GameData::taxiLaunchRot>(rotCursor);
         f[1] = taxiLaunchRot;
         scratch48 = as<LauncherFireSpecialFrame>(call.sp())->scratch48;
-        call.leave(s1, call.reg(s1) + 4);
+        rotCursor = rotCursor + 4;
         call.leave(a0, as<LauncherFireSpecialFrame>(call.sp())->spikeHeadingPtr);
         spikeHeading2 = bozo::fadd(ctx, scratch48, taxiLaunchRot);
         f[0] = spikeHeading2;
@@ -17210,14 +17320,14 @@ taxiSpike:
         call.leave(s0, call.reg(s0) + 0x10);
         if (call.callGuest(8, kTransform, kTaxiTransformed2)) return;
     taxiTransformed2:
-        if (call.callGuest(8, kMathfAddVector, kTaxiMathfAddVector, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(sp))})) return;
+        if (call.callGuest(8, kMathfAddVector, kTaxiMathfAddVector, {argIn64(a0, gunLaunchPoint.full()), argIn64(a1, carPosition.full()), argIn64(a2, call.reg64(sp))})) return;
     taxiMathfAddVector:
         f[12] = sdata->TAXI_SPIKE_LOCK_ANGLE;
-        if (call.callGuest(8, kGetLockOn, kTaxiLocked, {argIn64(a0, call.reg64(s4)), argIn(a2, as<LauncherFireSpecialFrame>(call.sp())->targetPtr), argIn64(a1, call.reg64(s5)), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->lockPointPtr)})) return;
+        if (call.callGuest(8, kGetLockOn, kTaxiLocked, {argIn64(a0, thisLauncher.full()), argIn(a2, as<LauncherFireSpecialFrame>(call.sp())->targetPtr), argIn64(a1, thisCar.full()), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->lockPointPtr)})) return;
     taxiLocked:
-        if (call.callGuest(8, kGameCreateWeapon, kTaxiCreated, {argIn(a0, sdata->game), argIn(a1, 0x12), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, call.reg64(s5)), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
+        if (call.callGuest(8, kGameCreateWeapon, kTaxiCreated, {argIn(a0, sdata->game), argIn(a1, 0x12), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, thisCar.full()), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
     taxiCreated:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 8);
+        call.leave(v0, static_cast<int64_t>(spikeCount.full()) < 8);
         call.move(a1, s0);
         if (call.reg64(v0) == 0)
             break;
@@ -17230,13 +17340,13 @@ taxiSpike:
         if (call.callGuest(8, kMathfCopyVector, kTaxiMathfCopyVector3, {argIn(a0, destination), argIn(a1, source6)})) return;
     }
 taxiMathfCopyVector3:
-    if (call.callGuest(8, kDecrementWeaponCount, kTaxiDecremented, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s5)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kTaxiDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
 taxiDecremented:
     {
         f[12] = 0x40800000u;
-        const uint64_t car2 = call.reg64(s5);
+        const uint64_t car2 = thisCar.full();
         const uint32_t launcherKind = as<LauncherFireSpecialFrame>(call.sp())->launcherKind;
-        const uint64_t launcherArg2 = call.reg64(s4);
+        const uint64_t launcherArg2 = thisLauncher.full();
         call.leave(at, 0x40800000);
         if (call.callGuest(8, kReverseAnimation, kTaxiReverseAnimation, {argIn64(a0, launcherArg2), argIn64(a1, car2), argIn(a2, launcherKind), argIn(a3, 0)})) return;
     }
@@ -17267,7 +17377,7 @@ copSuv:
     }
     if (call.callGuest(8, kAnimationTransitionInto, kCopSuvAnimationTransitionInto)) return;
 copSuvAnimationTransitionInto:
-    if (call.callGuest(8, kGetWeaponMapping, kCopSuvGetWeaponMapping, {argIn64(a0, call.reg64(s4)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kCopSuvGetWeaponMapping, {argIn64(a0, thisLauncher.full()), argIn(a1, 1)})) return;
 copSuvGetWeaponMapping:
     {
         f[12] = 0x3f800000u;
@@ -17300,7 +17410,7 @@ copSuvTime:
         if (call.callGuest(8, kAddMessage, kCopSuvMessaged, {argIn(a1, 0xa4), argIn(a3, as<Vehicle>(vehicle13Saved)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
     }
 copSuvMessaged:
-    if (call.callGuest(8, kActivateSUVMachineGunPopupSound, kCopSuvActivateSUVMachineGunPopupSound, {argIn64(a0, call.reg64(s5))})) return;
+    if (call.callGuest(8, kActivateSUVMachineGunPopupSound, kCopSuvActivateSUVMachineGunPopupSound, {argIn64(a0, thisCar.full())})) return;
 copSuvActivateSUVMachineGunPopupSound:
     as<Launcher>(launcherSaved)->fireBackward = 0;
     goto restoreRa;
@@ -17320,8 +17430,8 @@ copSuvFire:
         if (call.callGuest(8, kTransform, kCopSuvTransformed1, {argIn(a0, cs8Plus32), argIn(a1, vector6), argIn64(a2, out5)})) return;
     }
 copSuvTransformed1:
-    call.leave(s1, launcherSaved + 0x620);
-    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector1, {argIn64(a0, call.reg64(s1)), argIn(a1, vehicle13Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
+    copLaunchPoint = launcherSaved + 0x620;
+    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector1, {argIn64(a0, copLaunchPoint.full()), argIn(a1, vehicle13Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
 copSuvMathfAddVector1:
     {
         const uint32_t hierCsPool2 = as<Vehicle>(vehicle13Saved)->cs;
@@ -17347,7 +17457,7 @@ copSuvMathfAddVector1:
         }
         call.leave(v0, hierCsPool2);
         call.leave(a0, angle8);
-        call.leave(s2, angle8);
+        aimAngles = angle8;
     }
     if (call.callGuest(8, kBoundFAngle, kCopSuvBoundFAngle1)) return;
 copSuvBoundFAngle1:
@@ -17356,7 +17466,7 @@ copSuvBoundFAngle2:
     if (call.callGuest(8, kBoundFAngle, kCopSuvBoundFAngle3, {argIn(a0, call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstHigh))})) return;
 copSuvBoundFAngle3:
     call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, derbyFrontLow));
-    if (call.callGuest(8, kMathfRotMatrixRPH, kCopSuvMathfRotMatrixRPH, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kCopSuvMathfRotMatrixRPH, {argIn64(a1, aimAngles.full()), argIn64(a0, call.reg64(s0))})) return;
 copSuvMathfRotMatrixRPH:
     {
         const uint64_t matrix2 = call.reg64(s0);
@@ -17365,7 +17475,7 @@ copSuvMathfRotMatrixRPH:
         if (call.callGuest(8, kTransform, kCopSuvTransformed2, {argIn64(a0, matrix2), argIn(a1, sym::copRotToGunTip.address), argIn64(a2, out6)})) return;
     }
 copSuvTransformed2:
-    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector2, {argIn64(a0, copLaunchPoint.full()), argIn64(a1, copLaunchPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 copSuvMathfAddVector2:
     {
         game2 = sdata->game;
@@ -17409,14 +17519,14 @@ copSuvMathfAddVector2:
 copSuvLock:
     call.move(a0, s4);
 copSuvLockCar:
-    if (call.callGuest(8, kGetLockOn, kCopSuvLocked2, {argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
+    if (call.callGuest(8, kGetLockOn, kCopSuvLocked2, {argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
 copSuvLocked2:
     call.leave(a2, as<LauncherFireSpecialFrame>(call.sp())->target);
 copSuvAimTarget:
     call.move(a1, s1);
     if (call.reg64(a2) != 0)
     {
-        if (call.callGuest(8, kMathfRotationFromPointToPoint, kCopSuvMathfRotationFromPointToPoint1, {argIn(a2, call.reg(a2) + 0x1d0), argIn64(a0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kCopSuvMathfRotationFromPointToPoint1, {argIn(a2, call.reg(a2) + 0x1d0), argIn64(a0, aimAngles.full())})) return;
     copSuvMathfRotationFromPointToPoint1:
         call.leave(a1, as<Vehicle>(vehicle13Saved)->cs);
     }
@@ -17430,7 +17540,7 @@ copSuvAimTarget:
             call.leave(a1, as<Vehicle>(vehicle13Saved)->cs);
             goto copSuvShot;
         }
-        if (call.callGuest(8, kMathfRotationFromPointToPoint, kCopSuvMathfRotationFromPointToPoint2, {argIn64(a0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kCopSuvMathfRotationFromPointToPoint2, {argIn64(a0, aimAngles.full())})) return;
     copSuvMathfRotationFromPointToPoint2:
         call.leave(a1, as<Vehicle>(vehicle13Saved)->cs);
     }
@@ -17440,12 +17550,12 @@ copSuvShot:
 copSuvMathfCopyVector1:
     {
         const uint32_t cs9 = as<Vehicle>(vehicle13Saved)->cs;
-        const uint64_t source9 = call.reg64(s2);
+        const uint64_t source9 = aimAngles.full();
         const uint32_t destination2 = cs9 + 0x60;
         if (call.callGuest(8, kMathfCopyVector, kCopSuvMathfCopyVector2, {argIn(a0, destination2), argIn64(a1, source9)})) return;
     }
 copSuvMathfCopyVector2:
-    if (call.callGuest(8, kGameCreateWeapon, kCopSuvCreated, {argIn(a0, sdata->game), argIn(a1, 0x14), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, call.reg64(s5)), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kCopSuvCreated, {argIn(a0, sdata->game), argIn(a1, 0x14), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, thisCar.full()), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
 copSuvCreated:
     {
         const uint32_t cs10 = as<Vehicle>(vehicle13Saved)->cs;
@@ -17523,9 +17633,9 @@ hearse:
 hearseLaunch:
     f[12] = sdata->HEARSE_SHADOW_LOCK_ANGLE;
     as<Launcher>(launcherSaved)->shadowOut = call.reg(s0);
-    if (call.callGuest(8, kGetLockOn, kHearseLocked, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
+    if (call.callGuest(8, kGetLockOn, kHearseLocked, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
 hearseLocked:
-    if (call.callGuest(8, kGameCreateWeapon, kHearseCreated, {argIn(a0, sdata->game), argIn(a1, 0x19), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, call.reg64(s5)), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kHearseCreated, {argIn(a0, sdata->game), argIn(a1, 0x19), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, thisCar.full()), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
 hearseCreated:
     {
         const uint32_t weaponDelay3 = as<Launcher>(launcherSaved)->weaponDelay[1];
@@ -17594,19 +17704,19 @@ spectre:
 spectreLock:
     call.move(a0, s4);
 spectreLockCar:
-    if (call.callGuest(8, kGetLockOn, kSpectreLocked2, {argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
+    if (call.callGuest(8, kGetLockOn, kSpectreLocked2, {argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
 spectreLocked2:
     call.leave(a0, sdata->game);
 spectreCreate:
-    if (call.callGuest(8, kGameCreateWeapon, kSpectreCreated, {argIn(a1, 0x15), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, call.reg64(s5)), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kSpectreCreated, {argIn(a1, 0x15), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, thisCar.full()), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
 spectreCreated:
-    if (call.callGuest(8, kDecrementWeaponCount, kSpectreDecremented, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s5)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kSpectreDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
 spectreDecremented:
     {
         f[12] = 0x40000000u;
-        const uint64_t car3 = call.reg64(s5);
+        const uint64_t car3 = thisCar.full();
         const uint32_t launcherKind2 = as<LauncherFireSpecialFrame>(call.sp())->launcherKind;
-        const uint64_t launcherArg3 = call.reg64(s4);
+        const uint64_t launcherArg3 = thisLauncher.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kReverseAnimation, kSpectreReverseAnimation, {argIn64(a0, launcherArg3), argIn64(a1, car3), argIn(a2, launcherKind2), argIn(a3, 0)})) return;
     }
@@ -17679,8 +17789,8 @@ derbyBoundHeading:
 derbyBoundFAngle1:
     {
         f[12] = 0x42340000u;
-        const uint64_t launcherArg4 = call.reg64(s4);
-        const uint64_t car4 = call.reg64(s5);
+        const uint64_t launcherArg4 = thisLauncher.full();
+        const uint64_t car4 = thisCar.full();
         const uint32_t target3 = launcherSaved + 0x2f4;
         const uint32_t point2 = call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint);
         call.leave(at, 0x42340000);
@@ -17693,7 +17803,7 @@ derbyLocked:
     as<HierCsPool>(cs36)->yaw = f[20];
     goto derbyTarget;
 derbyClosest:
-    if (call.callGuest(8, kGetClosestCar, kDerbyGetClosestCar, {argIn64(a0, call.reg64(s4)), argIn(a1, vehicle13Saved + 0x1d0), argIn64(a2, call.reg64(s5))})) return;
+    if (call.callGuest(8, kGetClosestCar, kDerbyGetClosestCar, {argIn64(a0, thisLauncher.full()), argIn(a1, vehicle13Saved + 0x1d0), argIn64(a2, thisCar.full())})) return;
 derbyGetClosestCar:
     as<Launcher>(launcherSaved)->specialTarget = call.reg(v0);
 derbyTarget:
@@ -17844,7 +17954,7 @@ derbyHitCar:
     call.leave(a0, launcherSaved + 0x6e0);
     // type: t5 Vehicle
     as<Vehicle>(derbyVictim)->targeted = call.reg(v0);
-    if (call.callGuest(8, kTriggerDerbySpecialPulseSound, kDerbyTriggerDerbySpecialPulseSound1, {argIn64(a1, call.reg64(s5))})) return;
+    if (call.callGuest(8, kTriggerDerbySpecialPulseSound, kDerbyTriggerDerbySpecialPulseSound1, {argIn64(a1, thisCar.full())})) return;
 derbyTriggerDerbySpecialPulseSound1:
     derbyArcSide3 = as<Launcher>(launcherSaved)->derbyArcSide;
     {
@@ -18314,7 +18424,7 @@ derbyInitTakeHitInfo1:
         call.leave(v1, 0x1e0);
         call.leave(a0, vehicle10);
         derbyVictim = vehicle10;
-        call.leave64(s1, takeHitDat);
+        hitInfo.setFull(takeHitDat);
     }
     if (wide(vehicleKind4) != 0x1e0ull)
         goto derbyHitAtCar;
@@ -18474,14 +18584,14 @@ derbyHitPlace:
     }
 derbyMathfAddVector3:
     // type: s1 TakeHitDat
-    as<TakeHitDat>(call.reg(s1))->point = call.reg(s0);
+    as<TakeHitDat>(hitInfo)->point = call.reg(s0);
     derbyVictim = as<Launcher>(launcherSaved)->specialTarget;
     goto derbyHitDamage;
 derbyHitAtCar:
     call.leave(v0, call.reg(a0) + 0x1d0);
 derbyHitStore:
     // type: s1 TakeHitDat
-    as<TakeHitDat>(call.reg(s1))->point = call.reg(v0);
+    as<TakeHitDat>(hitInfo)->point = call.reg(v0);
 derbyHitDamage:
     specialTimer2 = as<Launcher>(launcherSaved)->specialTimer;
     call.leave(v1, specialTimer2);
@@ -18513,7 +18623,7 @@ derbyHitPoint:
     call.leave(a0, launcherSaved + 0x6e0);
     if (wide(specialAimCs11) == 0)
         goto derbyDispatchHit3;
-    if (call.callGuest(8, kTriggerDerbySpecialPulseSound, kDerbyTriggerDerbySpecialPulseSound2, {argIn64(a1, call.reg64(s5))})) return;
+    if (call.callGuest(8, kTriggerDerbySpecialPulseSound, kDerbyTriggerDerbySpecialPulseSound2, {argIn64(a1, thisCar.full())})) return;
 derbyTriggerDerbySpecialPulseSound2:
     derbyArcSide4 = as<Launcher>(launcherSaved)->derbyArcSide;
     {
@@ -18691,8 +18801,8 @@ sweettooth:
             f[12] = 0x3f800000u;
             call.leave(at, 0x3f800000);
             call.leave64(a0, handle3);
-            call.leave(s0, foldHandleAt);
-            call.leave(s1, foldHandleAt2);
+            foldHandle = foldHandleAt;
+            foldHandle2 = foldHandleAt2;
         }
         if (call.callGuest(8, kAnimationSetSpeed, kSweettoothAnimationSetSpeed1)) return;
     sweettoothAnimationSetSpeed1:
@@ -18702,12 +18812,12 @@ sweettooth:
         f[12] = f[20];
         if (call.callGuest(8, kAnimationSetSpeed, kSweettoothAnimationSetSpeed2)) return;
     sweettoothAnimationSetSpeed2:
-        if (call.callGuest(8, kAnimationStart, kSweettoothAnimationStart2, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStart, kSweettoothAnimationStart2, {argIn64(a0, foldHandle.full()), argIn(a1, 0)})) return;
     sweettoothAnimationStart2:
         f[12] = f[20];
-        if (call.callGuest(8, kAnimationSetSpeed, kSweettoothAnimationSetSpeed3, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kAnimationSetSpeed, kSweettoothAnimationSetSpeed3, {argIn64(a0, foldHandle2.full())})) return;
     sweettoothAnimationSetSpeed3:
-        if (call.callGuest(8, kAnimationStart, kSweettoothAnimationStart3, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kAnimationStart, kSweettoothAnimationStart3, {argIn64(a0, foldHandle2.full()), argIn(a1, 0)})) return;
     sweettoothAnimationStart3:
         if (call.callGuest(8, kHierSetSwitch, kSweettoothHierSetSwitch, {argIn(a0, as<Launcher>(launcherSaved)->u_2f0), argIn(a1, 1)})) return;
     sweettoothHierSetSwitch:
@@ -18755,16 +18865,16 @@ sweettoothTransformed:
     if (call.callGuest(8, kMathfAddVector, kSweettoothMathfAddVector, {argIn(a0, launcherSaved + 0x620), argIn(a1, vehicle13Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
 sweettoothMathfAddVector:
     f[12] = sdata->SWEETTOOTH_ZOOMIE_LOCK_ANGLE;
-    if (call.callGuest(8, kGetLockOn, kSweettoothLocked, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
+    if (call.callGuest(8, kGetLockOn, kSweettoothLocked, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherFireSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherFireSpecialFrame, lockPoint))})) return;
 sweettoothLocked:
     as<Launcher>(launcherSaved)->weaponVariant[13] = call.reg(s0);
-    if (call.callGuest(8, kGameCreateWeapon, kSweettoothCreated, {argIn(a1, 0xd), argIn(a0, sdata->game), argIn64(a2, call.reg64(s5)), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kSweettoothCreated, {argIn(a1, 0xd), argIn(a0, sdata->game), argIn64(a2, thisCar.full()), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
 sweettoothCreated:
     {
         const uint32_t sKILL_ZOOMIE_LAUNCH_DELAY = sdata->SKILL_ZOOMIE_LAUNCH_DELAY;
         const uint32_t soundStampsAt = launcherSaved + 0x6e0;
         as<Launcher>(launcherSaved)->weaponVariant[13] = 0;
-        const uint64_t vehicle18 = call.reg64(s5);
+        const uint64_t vehicle18 = thisCar.full();
         as<Launcher>(launcherSaved)->specialShotDelay = sKILL_ZOOMIE_LAUNCH_DELAY;
         call.leave(v0, sKILL_ZOOMIE_LAUNCH_DELAY);
         if (call.callGuest(8, kTriggerSweetSpecialFireSound, kSweettoothTriggerSweetSpecialFireSound, {argIn(a0, soundStampsAt), argIn64(a1, vehicle18)})) return;
@@ -18780,9 +18890,9 @@ hal:
         goto restore;
     {
         as<Launcher>(launcherSaved)->chargerCharge = 0;
-        const uint64_t launcherArg5 = call.reg64(s4);
+        const uint64_t launcherArg5 = thisLauncher.full();
         f[12] = sdata->HAL_LOCK_ANGLE;
-        const uint64_t car5 = call.reg64(s5);
+        const uint64_t car5 = thisCar.full();
         as<Launcher>(launcherSaved)->specialActive = 1u;
         const uint32_t target2 = call.sp() + offsetof(LauncherFireSpecialFrame, target);
         as<Launcher>(launcherSaved)->specialTimer = 0x12cu;
@@ -18792,11 +18902,11 @@ hal:
         if (call.callGuest(8, kGetLockOn, kHalLocked, {argIn64(a0, launcherArg5), argIn64(a1, car5), argIn(a2, target2), argIn(a3, point3)})) return;
     }
 halLocked:
-    if (call.callGuest(8, kGameCreateWeapon, kHalCreated, {argIn(a0, sdata->game), argIn(a1, 0x17), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, call.reg64(s5)), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kHalCreated, {argIn(a0, sdata->game), argIn(a1, 0x17), argIn(a3, as<LauncherFireSpecialFrame>(call.sp())->target), argIn64(a2, thisCar.full()), argIn(t0, as<LauncherFireSpecialFrame>(call.sp())->lockPoint)})) return;
 halCreated:
-    if (call.callGuest(8, kDecrementWeaponCount, kHalDecremented, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s5)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kHalDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
 halDecremented:
-    if (call.callGuest(8, kGetWeaponMapping, kHalGetWeaponMapping, {argIn64(a0, call.reg64(s4)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kHalGetWeaponMapping, {argIn64(a0, thisLauncher.full()), argIn(a1, 1)})) return;
 halGetWeaponMapping:
     {
         const uint32_t nodeOffset2 = call.reg(v0) << 2;
@@ -18844,11 +18954,11 @@ axle:
         goto clearFiring;
     }
 axleShockWave:
-    if (call.callGuest(8, kGameCreateWeapon, kAxleCreated, {argIn(a0, sdata->game), argIn(a1, 0x1b), argIn64(a2, call.reg64(s5)), argIn(a3, 0), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kAxleCreated, {argIn(a0, sdata->game), argIn(a1, 0x1b), argIn64(a2, thisCar.full()), argIn(a3, 0), argIn(t0, 0)})) return;
 axleCreated:
     if (call.callGuest(8, kTriggerAxleShockWaveSound, kAxleTriggerAxleShockWaveSound, {argIn(a0, vehicle13Saved + 0x2820), argIn(a1, vehicle13Saved + 0x1d0)})) return;
 axleTriggerAxleShockWaveSound:
-    if (call.callGuest(8, kDecrementWeaponCount, kAxleDecremented, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s5)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kAxleDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
 axleDecremented:
     as<Launcher>(launcherSaved)->fireTimer = 0;
     goto clearFiring;
@@ -18860,7 +18970,7 @@ semi:
         goto restore;
     {
         const uint32_t game6 = sdata->game;
-        const uint64_t vehicle17 = call.reg64(s5);
+        const uint64_t vehicle17 = thisCar.full();
         as<Launcher>(launcherSaved)->specialActive = 1u;
         as<Launcher>(launcherSaved)->specialTimer = 0x3cu;
         call.leave(v0, 1);
@@ -18994,7 +19104,7 @@ semiMathfSetFVector:
     as<Vehicle>(vehicle13Saved)->mass = std::bit_cast<float>(static_cast<uint32_t>(sum11));
     if (call.callGuest(8, kTransform, kSemiTransformed)) return;
 semiTransformed:
-    if (call.callGuest(8, kTriggerSemiSpecialHornSound, kClear94Exit, {argIn64(a1, call.reg64(s5)), argIn(a0, launcherSaved + 0x6e0)})) return;
+    if (call.callGuest(8, kTriggerSemiSpecialHornSound, kClear94Exit, {argIn64(a1, thisCar.full()), argIn(a0, launcherSaved + 0x6e0)})) return;
 clear94Exit:
     as<Launcher>(launcherSaved)->fireTimer = 0;
     goto restoreRa;
@@ -19029,7 +19139,7 @@ towTruck:
             as<Launcher>(launcherSaved)->specialPhase = 0;
             const uint32_t soundStampsAt2 = launcherSaved + 0x6e0;
             as<Launcher>(launcherSaved)->specialActive = call.reg(s0);
-            const uint64_t vehicle19 = call.reg64(s5);
+            const uint64_t vehicle19 = thisCar.full();
             as<Launcher>(launcherSaved)->specialTimer = 0x12cu;
             sdata->towTruckDeltaPitch = 0;
             call.leave(v0, 0x12c);
@@ -19175,7 +19285,7 @@ grim:
         goto restore;
     {
         as<Launcher>(launcherSaved)->grimSpecialFlag = 0;
-        const uint64_t carArg = call.reg64(s5);
+        const uint64_t carArg = thisCar.full();
         as<Launcher>(launcherSaved)->specialActive = 1u;
         as<Launcher>(launcherSaved)->specialTimer = 0x1du;
         call.leave(v0, 1);
@@ -19267,13 +19377,13 @@ minion:
         as<Launcher>(launcherSaved)->specialActive = call.reg(s1);
         const uint32_t position = vehicle13Saved + 0x1d0;
         as<Launcher>(launcherSaved)->specialTimer = 0x12cu;
-        const uint64_t launcherArg6 = call.reg64(s4);
-        const uint64_t carArg2 = call.reg64(s5);
+        const uint64_t launcherArg6 = thisLauncher.full();
+        const uint64_t carArg2 = thisCar.full();
         call.leave(v0, 0x12c);
         call.leave64(a0, launcherArg6);
         call.leave(a1, position);
         call.leave64(a2, carArg2);
-        call.leave(s6, position);
+        carPosition = position;
     }
     if (call.callGuest(8, kGetClosestCar, kMinionGetClosestCar)) return;
 minionGetClosestCar:
@@ -19283,7 +19393,7 @@ minionGetClosestCar:
         // type: v0 Vehicle
         {
             const uint32_t cs29 = as<Vehicle>(call.reg(v0))->cs;
-            const uint64_t origin2 = call.reg64(s6);
+            const uint64_t origin2 = carPosition.full();
             const uint32_t cs29Plus16 = cs29 + 0x10;
             as<Launcher>(launcherSaved)->specialAimCs = cs29;
             call.leave(v0, cs29);
@@ -19327,7 +19437,7 @@ minionArena:
     minionArenaPoint:
         {
             const uint32_t otherCs2 = as<Vehicle>(call.reg(a0) + 0x2d00)->testPoints[1].x;
-            const uint64_t origin3 = call.reg64(s6);
+            const uint64_t origin3 = carPosition.full();
             const uint32_t target5 = otherCs2 + 0x10;
             if (call.callGuest(8, kMathfManhatDist, kMinionMathfManhatDist2, {argIn64(a0, origin3), argIn(a1, target5)})) return;
         }
@@ -19347,18 +19457,18 @@ minionArena:
         call.leave(v0, as<Launcher>(launcherSaved)->specialAimCs);
     }
 minionFire:
-    call.leave(s3, call.sp() + offsetof(LauncherFireSpecialFrame, angleX));
+    minionAngles = call.sp() + offsetof(LauncherFireSpecialFrame, angleX);
     if (call.reg64(v0) == 0)
         goto decrementedExit;
     {
         const uint32_t cs30 = as<Vehicle>(vehicle13Saved)->cs;
-        const uint64_t anglesAt = call.reg64(s3);
+        const uint64_t anglesAt = minionAngles.full();
         const uint32_t launchPointAt = launcherSaved + 0x620;
         const uint32_t angles = cs30 + 0x20;
         const uint32_t vec2b0Ptr = launcherSaved + 0x2b0;
         call.leave(a0, angles);
         call.leave64(a1, anglesAt);
-        call.leave(s2, launchPointAt);
+        minionLaunchPoint = launchPointAt;
         call.leave(s7, vec2b0Ptr);
     }
     if (call.callGuest(8, kMathfRPHFromMatrix, kMinionMathfRPHFromMatrix)) return;
@@ -19379,17 +19489,17 @@ minionMathfRPHFromMatrix:
         if (call.callGuest(8, kBoundFAngle, kMinionBoundFAngle, {argIn(a0, angle6)})) return;
     }
 minionBoundFAngle:
-    call.leave(s1, call.sp() + offsetof(LauncherFireSpecialFrame, minionTurretMatrix));
-    if (call.callGuest(8, kMathfRotMatrixRPH, kMinionMathfRotMatrixRPH, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s1))})) return;
+    turretMatrix = call.sp() + offsetof(LauncherFireSpecialFrame, minionTurretMatrix);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kMinionMathfRotMatrixRPH, {argIn64(a1, minionAngles.full()), argIn64(a0, turretMatrix.full())})) return;
 minionMathfRotMatrixRPH:
-    if (call.callGuest(8, kTransform, kMinionTransformed1, {argIn64(a0, call.reg64(s1)), argIn(a1, launcherSaved + 0x3a0), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kTransform, kMinionTransformed1, {argIn64(a0, turretMatrix.full()), argIn(a1, launcherSaved + 0x3a0), argIn64(a2, minionLaunchPoint.full())})) return;
 minionTransformed1:
-    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector1, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector1, {argIn64(a0, minionLaunchPoint.full()), argIn64(a1, carPosition.full()), argIn64(a2, minionLaunchPoint.full())})) return;
 minionMathfAddVector1:
     {
         const uint32_t turretNode_23e0 = as<Launcher>(launcherSaved)->turretNode_23e0;
         const uint32_t product2 = call.sp() + offsetof(LauncherFireSpecialFrame, scratch40);
-        const uint64_t rhs4 = call.reg64(s1);
+        const uint64_t rhs4 = turretMatrix.full();
         const uint32_t turretNode_23e0Plus16 = turretNode_23e0 + 0x10;
         call.leave(a0, product2);
         call.leave(a1, turretNode_23e0Plus16);
@@ -19400,14 +19510,14 @@ minionMathfAddVector1:
 minionMathfMulMatrix:
     if (call.callGuest(8, kTransform, kMinionTransformed2, {argIn64(a0, call.reg64(s0)), argIn(a1, launcherSaved + 0x3b0), argIn64(a2, call.reg64(sp))})) return;
 minionTransformed2:
-    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector2, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector2, {argIn64(a0, minionLaunchPoint.full()), argIn64(a1, minionLaunchPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 minionMathfAddVector2:
     {
         const uint32_t hierCsPool10 = as<Vehicle>(vehicle13Saved)->cs;
         // type: hierCsPool10 HierCsPool
         const uint64_t angles4 = call.reg64(s7);
         turretAngleX2 = as<Launcher>(launcherSaved)->turretAngleX;
-        const uint64_t angles6 = call.reg64(s3);
+        const uint64_t angles6 = minionAngles.full();
         {
             const uint32_t pitch2 = as<HierCsPool>(hierCsPool10)->pitch;
             as<LauncherFireSpecialFrame>(call.sp())->angleY = 0;
@@ -19430,7 +19540,7 @@ minionMathfAddVector2:
 minionMathfRotMatrixPH:
     {
         const uint32_t specialAimCs6 = as<Launcher>(launcherSaved)->specialAimCs;
-        const uint64_t origin4 = call.reg64(s6);
+        const uint64_t origin4 = carPosition.full();
         const uint32_t specialAimCs6Plus16 = specialAimCs6 + 0x10;
         if (call.callGuest(8, kMathfManhatDist, kMinionMathfManhatDist3, {argIn64(a0, origin4), argIn(a1, specialAimCs6Plus16)})) return;
     }
@@ -19438,21 +19548,21 @@ minionMathfManhatDist3:
     call.leave(at, 0x437a0000); // 250.0f
     f[1] = 0x437a0000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x437a0000u));
-    call.leave(s0, call.sp() + offsetof(LauncherFireSpecialFrame, minionFlame00));
+    minionFlameMatrix = call.sp() + offsetof(LauncherFireSpecialFrame, minionFlame00);
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kMemset, kMinionMemset, {argIn(a1, 0), argIn64(a0, call.reg64(s0)), argIn(a2, 0x40)})) return;
+        if (call.callGuest(8, kMemset, kMinionMemset, {argIn(a1, 0), argIn64(a0, minionFlameMatrix.full()), argIn(a2, 0x40)})) return;
     minionMemset:
         {
             f[1] = 0xbf800000u;
             minionFlame21 = 0x3f7ff972u; // 0.9999f
             f[2] = minionFlame21;
-            const uint64_t position7 = call.reg64(s2);
+            const uint64_t position7 = minionLaunchPoint.full();
             minionFlame22 = 0xbd0b4396u; // -0.034f
             f[3] = minionFlame22;
             const uint64_t matrix6 = call.reg64(s7);
             f[0] = 0x3f800000u;
-            const uint64_t orientation2 = call.reg64(s0);
+            const uint64_t orientation2 = minionFlameMatrix.full();
             as<LauncherFireSpecialFrame>(call.sp())->minionFlame12 = 0xbf800000u;
             as<LauncherFireSpecialFrame>(call.sp())->minionFlame21 = minionFlame21;
             f[12] = 0x3f800000u;
@@ -19486,7 +19596,7 @@ minionMathfRand:
 minionMathfCopyVector1:
     {
         const uint32_t cs32 = as<Vehicle>(vehicle13Saved)->cs;
-        const uint64_t source10 = call.reg64(s3);
+        const uint64_t source10 = minionAngles.full();
         const uint32_t destination5 = cs32 + 0x60;
         if (call.callGuest(8, kMathfCopyVector, kMinionMathfCopyVector2, {argIn(a0, destination5), argIn64(a1, source10)})) return;
     }
@@ -19496,7 +19606,7 @@ minionMathfCopyVector2:
         const uint32_t specialAimCs7 = as<Launcher>(launcherSaved)->specialAimCs;
         const uint32_t modelsBase3 = game9 + 0x190c20u;
         const uint32_t point4 = specialAimCs7 + 0x10;
-        const uint64_t owner = call.reg64(s5);
+        const uint64_t owner = thisCar.full();
         call.leave(v0, game9);
         if (call.callGuest(8, kWeaponsCreateWeapon, kMinionCreated, {argIn(a0, modelsBase3), argIn(a1, 0x1f), argIn64(a2, owner), argIn(a3, 0), argIn(t0, point4)})) return;
     }
@@ -19522,14 +19632,14 @@ tanker:
         const uint32_t position2 = vehicle13Saved + 0x1d0;
         as<Launcher>(launcherSaved)->specialActive = 1u;
         as<Launcher>(launcherSaved)->specialTimer = 0x78u;
-        const uint64_t launcherArg7 = call.reg64(s4);
-        const uint64_t carArg3 = call.reg64(s5);
+        const uint64_t launcherArg7 = thisLauncher.full();
+        const uint64_t carArg3 = thisCar.full();
         call.leave(v0, 1);
         call.leave(v1, 0x78);
         call.leave64(a0, launcherArg7);
         call.leave(a1, position2);
         call.leave64(a2, carArg3);
-        call.leave(s6, position2);
+        carPosition = position2;
     }
     if (call.callGuest(8, kGetClosestCar, kTankerGetClosestCar)) return;
 tankerGetClosestCar:
@@ -19544,9 +19654,9 @@ tankerGetClosestCar:
         const uint32_t vec2b0Ptr2 = launcherSaved + 0x2b0;
         call.leave(a0, destination9);
         call.leave(a1, source4);
-        call.leave(s0, launchPointAt2);
-        call.leave(s2, destination9);
-        call.leave(s3, vec2b0Ptr2);
+        launchPoint = launchPointAt2;
+        tankerAngles = destination9;
+        aimMatrix = vec2b0Ptr2;
     }
     if (call.callGuest(8, kMathfCopyVector, kTankerMathfCopyVector)) return;
 tankerMathfCopyVector:
@@ -19567,26 +19677,26 @@ tankerMathfCopyVector:
     }
 tankerBoundFAngle:
     call.leave(s1, call.sp() + offsetof(LauncherFireSpecialFrame, derbyConstLow));
-    if (call.callGuest(8, kMathfRotMatrixRPH, kTankerMathfRotMatrixRPH, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kTankerMathfRotMatrixRPH, {argIn64(a1, tankerAngles.full()), argIn64(a0, call.reg64(s1))})) return;
 tankerMathfRotMatrixRPH:
     {
         const uint64_t matrix3 = call.reg64(s1);
         // tankerOriginToRot;
-        const uint64_t out7 = call.reg64(s0);
+        const uint64_t out7 = launchPoint.full();
         if (call.callGuest(8, kTransform, kTankerTransformed1, {argIn64(a0, matrix3), argIn(a1, sym::tankerOriginToRot.address), argIn64(a2, out7)})) return;
     }
 tankerTransformed1:
-    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector1, {argIn64(a0, launchPoint.full()), argIn64(a1, carPosition.full()), argIn64(a2, launchPoint.full())})) return;
 tankerMathfAddVector1:
     {
         const uint32_t specialTarget7 = as<Launcher>(launcherSaved)->specialTarget;
-        const uint64_t angles3 = call.reg64(s2);
-        const uint64_t from = call.reg64(s0);
+        const uint64_t angles3 = tankerAngles.full();
+        const uint64_t from = launchPoint.full();
         const uint32_t targetPositionAt7 = specialTarget7 + 0x1d0;
         if (call.callGuest(8, kMathfRotationFromPointToPoint, kTankerMathfRotationFromPointToPoint, {argIn64(a0, angles3), argIn64(a1, from), argIn(a2, targetPositionAt7)})) return;
     }
 tankerMathfRotationFromPointToPoint:
-    if (call.callGuest(8, kMathfRotMatrixPH, kTankerMathfRotMatrixPH, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kMathfRotMatrixPH, kTankerMathfRotMatrixPH, {argIn64(a1, tankerAngles.full()), argIn64(a0, aimMatrix.full())})) return;
 tankerMathfRotMatrixPH:
     {
         const uint64_t matrix4 = call.reg64(s1);
@@ -19603,18 +19713,18 @@ tankerTransformed2:
         if (call.callGuest(8, kTransform, kTankerTransformed3, {argIn(a0, turretNode_23e02Plus16), argIn64(a1, vector5), argIn64(a2, out4)})) return;
     }
 tankerTransformed3:
-    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector2, {argIn64(a0, launchPoint.full()), argIn64(a1, launchPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 tankerMathfAddVector2:
-    if (call.callGuest(8, kMathfSubVector, kTankerMathfSubVector, {argIn64(a2, call.reg64(s6)), argIn(a0, launcherSaved + 0x400), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfSubVector, kTankerMathfSubVector, {argIn64(a2, carPosition.full()), argIn(a0, launcherSaved + 0x400), argIn64(a1, launchPoint.full())})) return;
 tankerMathfSubVector:
     call.leave(s1, call.sp() + offsetof(LauncherFireSpecialFrame, derbySideALow));
     if (call.callGuest(8, kMemset, kTankerMemset, {argIn(a1, 0), argIn64(a0, call.reg64(s1)), argIn(a2, 0x40)})) return;
 tankerMemset:
     {
         f[0] = 0x3f800000u;
-        const uint64_t position6 = call.reg64(s0);
+        const uint64_t position6 = launchPoint.full();
         f[1] = 0xbf800000u;
-        const uint64_t matrix5 = call.reg64(s3);
+        const uint64_t matrix5 = aimMatrix.full();
         tankerFlame21 = 0x3f7ff972u; // 0.9999f
         f[2] = tankerFlame21;
         f[12] = 0x3f800000u;
@@ -19634,9 +19744,9 @@ tankerParticleCreateFx:
     as<Launcher>(launcherSaved)->specialFx = call.reg(v0);
     goto decrementedExit;
 otherKind:
-    if (call.callGuest(8, kGameCreateWeapon, kOtherCreated, {argIn64(a2, call.reg64(s5)), argIn(a3, 0), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kGameCreateWeapon, kOtherCreated, {argIn64(a2, thisCar.full()), argIn(a3, 0), argIn(t0, 0)})) return;
 otherCreated:
-    if (call.callGuest(8, kDecrementWeaponCount, kDecrementedExit, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s5)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kDecrementedExit, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
 decrementedExit:
     as<Launcher>(launcherSaved)->fireTimer = 0;
 clearFiring:
@@ -19867,6 +19977,22 @@ TMB_ROUTINE(0x14dae0, "UpdateSpecial__8LauncherP7Vehicle", calls, none)
     {
         kAddMessage = 0x112358, kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00, kDispatchHit = 0x142d98, kGetLockOn = 0x14ba40, kGetClosestCar = 0x14bea0, kGetWeaponMapping = 0x14c140, kStartAnimation = 0x14c1f8, kReverseAnimation = 0x14c958, kUpdateHearse = 0x150e68, kDecrementWeaponCount = 0x1515a8, kGameCreateWeapon = 0x1515b8, kTerminateAxleSpecial = 0x1726d8, kStopLaserSound = 0x17bba0, kUpdateAxleSpecial = 0x17bba8, kUpdateHearseMachineGunSpecial = 0x17c2d0, kUpdateTankCarTorchSound = 0x17cb40, kUpdateMinionTorchSound = 0x17cc00, kUpdateTankerTorchSound = 0x17ccc0, kTerminateMinionTorchSound = 0x17cd98, kTerminateTankerTorchSound = 0x17cda0, kTerminateTankCarTorchSound = 0x17cda8, kActivateSUVMachineGunSound = 0x17d5a8, kSetCarOnFire = 0x1b0560, kWeaponsCreateWeapon = 0x1b72f0, kCreateStaticWeapon = 0x1b7590, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationSetToFrame = 0x1bdf90, kAnimationGetCurrentFrame = 0x1be048, kAnimationPause = 0x1be190, kAnimationIsRunning = 0x1be660, kBoundFAngle = 0x1bffc8, kHdLosCsTest = 0x1d0288, kHierSetSwitch = 0x1d4ff8, kTransform = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixPH = 0x1db180, kMathfRotMatrixRPH = 0x1db230, kMathfRotMatrixRPHNoTrans = 0x1db4c0, kMathfManhatDist = 0x1dbb28, kMathfManhatDist2D = 0x1dbbf0, kMathfRPHFromMatrix = 0x1dbc60, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfHeadingFromVector = 0x1dbe58, kMathfPitchFromPointToPoint = 0x1dbe78, kMathfMatrixFromNormal = 0x1dbef0, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kParticleElectricArc = 0x1e74c0, kParticleTruncateFlameThrower = 0x1e9060, kSmoothEasyIn = 0x1ee1c8, kTimerGetCurTics = 0x1f6a28, kTimerGetFieldsLastFrame = 0x1f6a50, kCosf = 0x2138b0, kSinf = 0x213aa0, kMemset = 0x21d0b8, kRand = 0x21d228, kCopSuvTransformed1 = 0x14dc44, kCopSuvMathfAddVector1 = 0x14dc58, kCopSuvBoundFAngle1 = 0x14dc98, kCopSuvBoundFAngle2 = 0x14dca0, kCopSuvBoundFAngle3 = 0x14dca8, kCopSuvMathfRotMatrixRPH = 0x14dcb8, kCopSuvTransformed2 = 0x14dccc, kCopSuvMathfAddVector2 = 0x14dcdc, kCopSuvMathfRotationFromPointToPoint1 = 0x14dd28, kCopSuvMathfRotationFromPointToPoint2 = 0x14dd44, kCopSuvMathfCopyVector1 = 0x14dd5c, kCopSuvMathfCopyVector2 = 0x14dd6c, kCopSuvCreated1 = 0x14ddc4, kCopSuvCreated2 = 0x14dde8, kCopSuvMathfCopyVector3 = 0x14ddf8, kCopSuvActivateSUVMachineGunSound = 0x14de08, kCopSuvDecremented = 0x14de30, kCopSuvStopLaserSound = 0x14de38, kCopSuvReverseAnimation = 0x14de54, kHearseUpdateHearse = 0x14de6c, kHearseTransformed1 = 0x14dea8, kHearseMathfAddVector1 = 0x14deb8, kHearseBoundFAngle1 = 0x14def8, kHearseBoundFAngle2 = 0x14df00, kHearseBoundFAngle3 = 0x14df08, kHearseMathfRotMatrixRPH = 0x14df18, kHearseTransformed2 = 0x14df2c, kHearseMathfAddVector2 = 0x14df3c, kHearseMathfRotationFromPointToPoint = 0x14df54, kHearseCreateStaticWeapon = 0x14df80, kHearseActivateSUVMachineGunSound = 0x14df90, kHearseDecremented = 0x14dfc8, kHearseHierSetSwitch = 0x14dfd8, kHearseUpdateHearseMachineGunSpecial = 0x14dfe4, kSweettoothTransformed = 0x14e020, kSweettoothMathfAddVector = 0x14e030, kSweettoothLocked = 0x14e048, kSweettoothCreated = 0x14e068, kSweettoothDecremented = 0x14e098, kSweettoothAnimationPause = 0x14e0a0, kHalStartAnimation = 0x14e0f4, kDerbyMathfManhatDist1 = 0x14e128, kDerbyMessaged1 = 0x14e16c, kDerbyMathfManhatDist2 = 0x14e188, kDerbyMessaged2 = 0x14e1cc, kDerbyGetClosestCar = 0x14e208, kDerbyMathfManhatDist3 = 0x14e21c, kDerbyMathfSetFVector1 = 0x14e2b8, kDerbyTransformed1 = 0x14e2d0, kDerbyMathfAddVector1 = 0x14e2e0, kDerbyMathfSetFVector2 = 0x14e308, kDerbyTransformed2 = 0x14e320, kDerbyMathfAddVector2 = 0x14e330, kDerbyMemset1 = 0x14e374, kDerbyMathfSubVector1 = 0x14e3f0, kDerbyMathfHeadingFromVector1 = 0x14e3f8, kDerbyBoundFAngle1 = 0x14e418, kDerbyTransformed3 = 0x14e498, kDerbyTransformed4 = 0x14e4dc, kDerbyMathfAddVector3 = 0x14e4f8, kDerbyF21d2281 = 0x14e514, kDerbyParticleElectricArc1 = 0x14e548, kDerbyMemset2 = 0x14e584, kDerbyMathfSubVector2 = 0x14e600, kDerbyMathfHeadingFromVector2 = 0x14e608, kDerbyBoundFAngle2 = 0x14e628, kDerbyTransformed5 = 0x14e6a8, kDerbyTransformed6 = 0x14e6ec, kDerbyMathfAddVector4 = 0x14e70c, kDerbyF21d2282 = 0x14e714, kDerbyF21d2283 = 0x14e748, kDerbyCosf = 0x14e790, kDerbySinf = 0x14e7a0, kDerbyMathfAddVector5 = 0x14e7bc, kDerbyF21d2284 = 0x14e7d0, kDerbyParticleElectricArc2 = 0x14e804, kDerbyF21d2285 = 0x14e818, kDerbyParticleElectricArc3 = 0x14e84c, kAxleUpdateAxleSpecial = 0x14e890, kAxleAnimationStartReverse = 0x14e8b8, kAxleDecremented = 0x14e8e0, kAxleTerminateAxleSpecial = 0x14e8e8, kSemiInitTakeHitInfo = 0x14ea38, kSemiDispatchHit = 0x14ea60, kSemiMessaged = 0x14ea88, kTowTruckCreateStaticWeapon = 0x14eb44, kTowTruckAnimationStart = 0x14eb58, kTowTruckMathfRotMatrixRPHNoTrans1 = 0x14eb80, kTowTruckTransformed1 = 0x14eb9c, kTowTruckMathfAddVector1 = 0x14ebb4, kTowTruckBoundFAngle1 = 0x14ebcc, kTowTruckMathfSetFVector = 0x14ebe0, kTowTruckMathfRotMatrixRPH = 0x14ebf0, kTowTruckTransformed2 = 0x14ec04, kTowTruckMathfAddVector2 = 0x14ec14, kTowTruckSmoothEasyIn1 = 0x14ec28, kTowTruckSmoothEasyIn2 = 0x14ec40, kTowTruckSmoothEasyIn3 = 0x14ec58, kTowTruckTransformed3 = 0x14ec70, kTowTruckMathfAddVector3 = 0x14ec84, kTowTruckBoundFAngle2 = 0x14eca4, kTowTruckMathfRotMatrixRPHNoTrans2 = 0x14ecd8, kTowTruckAnimationIsRunning = 0x14ece0, kTowTruckAnimationGetCurrentFrame = 0x14ecf0, kTowTruckSmoothEasyIn4 = 0x14ed4c, kTowTruckSmoothEasyIn5 = 0x14ed64, kTowTruckSmoothEasyIn6 = 0x14ed7c, kTowTruckTransformed4 = 0x14ed94, kTowTruckMathfAddVector4 = 0x14edac, kDumpTime = 0x14edc8, kDumpTransformed1 = 0x14ee10, kDumpTransformed2 = 0x14ee2c, kDumpTransformed3 = 0x14ee48, kDumpMathfAddVector = 0x14ee58, kDumpCreated = 0x14ee7c, kDumpAnimationPause = 0x14ee94, kDumpAnimationSetToFrame1 = 0x14eea0, kDumpGetWeaponMapping = 0x14eeac, kDumpAnimationSetToFrame2 = 0x14eec4, kDumpStartAnimation = 0x14eedc, kDumpDecremented = 0x14eef4, kGrimMathfSetFVector = 0x14ef3c, kGrimTransformed1 = 0x14ef50, kGrimMathfAddVector1 = 0x14ef60, kGrimTransformed2 = 0x14ef80, kGrimMathfAddVector2 = 0x14ef90, kGrimCreated = 0x14efb4, kGrimAnimationStart = 0x14efe8, kGrimDecremented = 0x14eff8, kTankcarMemset = 0x14f014, kTankcarMathfRandf1 = 0x14f038, kTankcarUpdateTankCarTorchSound = 0x14f058, kTankcarLocked = 0x14f074, kTankcarParticleKillFx1 = 0x14f0a4, kTankcarParticleKillFx2 = 0x14f0ac, kTankcarMathfManhatDist2D = 0x14f0d4, kTankcarMathfPitchFromPointToPoint = 0x14f100, kTankcarMathfRotMatrixPH = 0x14f17c, kTankcarTransformed1 = 0x14f190, kTankcarMathfAddVector1 = 0x14f1a0, kTankcarTransformed2 = 0x14f1c4, kTankcarMathfAddVector2 = 0x14f1d4, kTankcarHdLosCsTest = 0x14f1f0, kTankcarMathfMatrixFromNormal = 0x14f204, kTankcarIsInteractiveAVehicle1 = 0x14f244, kTankcarMathfCopyVector = 0x14f278, kTankcarMathfRandf2 = 0x14f284, kTankcarMathfRandf3 = 0x14f29c, kTankcarMathfRandf4 = 0x14f2b4, kTankcarMathfRandf5 = 0x14f2e4, kTankcarMathfRandf6 = 0x14f308, kTankcarMathfRandf7 = 0x14f32c, kTankcarMathfRand1 = 0x14f350, kTankcarParticleCreateFx = 0x14f374, kTankcarParticleTruncateFlameThrower = 0x14f384, kTankcarMathfRand2 = 0x14f390, kTankcarInitTakeHitInfo = 0x14f3ac, kTankcarMathfSetFVector = 0x14f3d4, kTankcarTransformed3 = 0x14f3e8, kTankcarDispatchHit = 0x14f400, kTankcarIsInteractiveAVehicle2 = 0x14f410, kTankcarSetCarOnFire = 0x14f448, kTankcarMathfRand3 = 0x14f454, kTankcarCreated = 0x14f47c, kTankcarParticleKillFx3 = 0x14f48c, kTankcarParticleKillFx4 = 0x14f4ac, kTankcarParticleKillFx5 = 0x14f4b4, kTankcarDecremented = 0x14f4dc, kTankcarTerminateTankCarTorchSound = 0x14f4e4, kMinionGetClosestCar = 0x14f520, kMinionParticleKillFx1 = 0x14f550, kMinionParticleKillFx2 = 0x14f558, kMinionMathfManhatDist1 = 0x14f584, kMinionMathfManhatDist2 = 0x14f5d8, kMinionMathfRPHFromMatrix = 0x14f618, kMinionBoundFAngle = 0x14f634, kMinionMathfRotMatrixRPH = 0x14f644, kMinionTransformed1 = 0x14f654, kMinionMathfAddVector1 = 0x14f664, kMinionMathfMulMatrix = 0x14f67c, kMinionTransformed2 = 0x14f68c, kMinionMathfAddVector2 = 0x14f69c, kMinionMathfRotationFromPointToPoint = 0x14f6b0, kMinionMathfRotMatrixPH = 0x14f6d8, kMinionMathfManhatDist3 = 0x14f6e8, kMinionUpdateMinionTorchSound = 0x14f718, kMinionTransformed3 = 0x14f72c, kMinionMathfAddVector3 = 0x14f73c, kMinionHdLosCsTest = 0x14f758, kMinionMathfMatrixFromNormal = 0x14f770, kMinionIsInteractiveAVehicle1 = 0x14f7b0, kMinionMathfCopyVector1 = 0x14f7e4, kMinionMathfRandf1 = 0x14f7f0, kMinionMathfRandf2 = 0x14f808, kMinionMathfRandf3 = 0x14f820, kMinionMathfRandf4 = 0x14f850, kMinionMathfRandf5 = 0x14f874, kMinionMathfRandf6 = 0x14f898, kMinionMathfRand1 = 0x14f8bc, kMinionParticleCreateFx = 0x14f8e0, kMinionParticleTruncateFlameThrower = 0x14f8f0, kMinionMathfRand2 = 0x14f8fc, kMinionInitTakeHitInfo = 0x14f918, kMinionMathfSetFVector = 0x14f940, kMinionTransformed4 = 0x14f954, kMinionDispatchHit = 0x14f96c, kMinionIsInteractiveAVehicle2 = 0x14f97c, kMinionSetCarOnFire = 0x14f9b4, kMinionParticleKillFx3 = 0x14f9c4, kMinionTimerGetFieldsLastFrame = 0x14f9d8, kMinionMathfRand3 = 0x14f9f4, kMinionMathfCopyVector2 = 0x14fa0c, kMinionMathfCopyVector3 = 0x14fa1c, kMinionCreated = 0x14fa44, kMinionMathfCopyVector4 = 0x14fa54, kMinionParticleKillFx4 = 0x14fa68, kMinionParticleKillFx5 = 0x14fa70, kMinionMathfCopyVector5 = 0x14fa94, kMinionDecremented = 0x14faac, kMinionTerminateMinionTorchSound = 0x14fab4, kTankerGetClosestCar = 0x14fae8, kTankerParticleKillFx1 = 0x14fb04, kTankerParticleKillFx2 = 0x14fb0c, kTankerMathfRPHFromMatrix = 0x14fb3c, kTankerBoundFAngle = 0x14fb58, kTankerMathfRotMatrixRPH = 0x14fb68, kTankerTransformed1 = 0x14fb7c, kTankerMathfAddVector1 = 0x14fb8c, kTankerMathfMulMatrix = 0x14fba4, kTankerTransformed2 = 0x14fbb8, kTankerMathfAddVector2 = 0x14fbc8, kTankerMathfRotationFromPointToPoint = 0x14fbdc, kTankerMathfRotMatrixPH = 0x14fc04, kTankerUpdateTankerTorchSound = 0x14fc10, kTankerTransformed3 = 0x14fc24, kTankerMathfAddVector3 = 0x14fc34, kTankerHdLosCsTest = 0x14fc50, kTankerMathfMatrixFromNormal = 0x14fc68, kTankerIsInteractiveAVehicle1 = 0x14fcac, kTankerMathfCopyVector1 = 0x14fce0, kTankerMathfRandf1 = 0x14fcec, kTankerMathfRandf2 = 0x14fd04, kTankerMathfRandf3 = 0x14fd1c, kTankerMathfRandf4 = 0x14fd4c, kTankerMathfRandf5 = 0x14fd70, kTankerMathfRandf6 = 0x14fd94, kTankerParticleCreateFx = 0x14fdcc, kTankerParticleTruncateFlameThrower = 0x14fddc, kTankerInitTakeHitInfo = 0x14fdf0, kTankerMathfRand = 0x14fe00, kTankerMathfSubVector = 0x14fe2c, kTankerMathfSetFVector = 0x14fe40, kTankerDispatchHit = 0x14fe58, kTankerIsInteractiveAVehicle2 = 0x14fe68, kTankerSetCarOnFire = 0x14fea0, kTankerParticleKillFx3 = 0x14feb0, kTankerParticleKillFx4 = 0x14fecc, kTankerParticleKillFx5 = 0x14fed4, kTankerMathfCopyVector2 = 0x14fef8, kTankerDecremented = 0x14ff10, kExitRestoreRa = 0x14ff18, kDumpRock = 0x14edf8, kKindDispatch = 0x14db38, kKindC0To140 = 0x14db78, kKind120Test = 0x14db9c, kKindOver140 = 0x14dbb0, kKindOver1a0 = 0x14dbdc, kKind220Test = 0x14dc00, kCopSuv = 0x14dc14, kCopSuvAimPoint = 0x14dd30, kCopSuvAimed = 0x14dd48, kCopSuvShotNoTarget = 0x14ddcc, kCopSuvShotDone = 0x14ddec, kHearse = 0x14de5c, kHearseTimer = 0x14df94, kHearseTimerCheck = 0x14dfa4, kHearseSwitchOff = 0x14dfcc, kHearseGunUpdate = 0x14dfdc, kSweettooth = 0x14dfec, kSweettoothTimer = 0x14e074, kHal = 0x14e0a8, kDerby = 0x14e0fc, kDerbyTargetDistance = 0x14e11c, kDerbyPoint = 0x14e174, kDerbyTargetDropped = 0x14e1d4, kDerbyReload = 0x14e1dc, kDerbyHaveTarget = 0x14e1e0, kDerbyClosestKept = 0x14e234, kDerbyStoreModel = 0x14e240, kDerbyReloadPoint = 0x14e244, kDerbyArc = 0x14e248, kDerbyDirection2 = 0x14e278, kDerbyDirection3 = 0x14e294, kDerbySideOffset = 0x14e2ac, kDerbyDirection4 = 0x14e2e8, kDerbyNoOffset = 0x14e338, kDerbyArcTarget = 0x14e33c, kDerbyArcNotFront = 0x14e440, kDerbyArcNotBack = 0x14e45c, kDerbyArcOffset = 0x14e488, kDerbyArcRight = 0x14e4a0, kDerbyArcPlace = 0x14e4e0, kDerbyArcPoint = 0x14e500, kDerbyArcAtPoint = 0x14e504, kDerbyArcDraw = 0x14e50c, kDerbyFront = 0x14e550, kDerbyFrontNotFront = 0x14e650, kDerbyFrontNotBack = 0x14e66c, kDerbyFrontOffset = 0x14e698, kDerbyFrontRight = 0x14e6b0, kDerbyFrontPlace = 0x14e6f0, kDerbyFrontAtPoint = 0x14e73c, kDerbyIdle = 0x14e770, kDerbyDrawArc = 0x14e7f4, kDerbyIdlePlain = 0x14e80c, kDerbyTimer = 0x14e850, kAxle = 0x14e880, kAxleTerminate = 0x14e8cc, kSemi = 0x14e8f0, kSemiStill = 0x14e914, kSemiReverse = 0x14e954, kSemiSlowSpin = 0x14e96c, kSemiMoving = 0x14e984, kSemiMovingReverse = 0x14e9b0, kSemiEase = 0x14e9c8, kSemiSpin = 0x14e9dc, kSemiSpinRight = 0x14e9f8, kSemiSpinBound = 0x14ea08, kSemiSpinSet = 0x14ea10, kSemiOff = 0x14ea90, kSemiDone = 0x14ea9c, kTowTruck = 0x14eaa4, kTowTruckSwing = 0x14eb60, kTowTruckLower = 0x14ec8c, kTowTruckLowered = 0x14ecbc, kTowTruckHookStopped = 0x14ed20, kTowTruckEase = 0x14ed28, kDump = 0x14edb4, kDumpBackRock = 0x14ee18, kDumpRockPlace = 0x14ee30, kGrim = 0x14eefc, kGrimOther = 0x14ef68, kGrimCreate = 0x14ef94, kGrimTimer = 0x14efc0, kDecrementTail = 0x14efec, kTankcar = 0x14f000, kTankcarTarget = 0x14f0bc, kTankcarPitchUp = 0x14f13c, kTankcarPitchBound = 0x14f158, kTankcarAim = 0x14f15c, kTankcarNoTarget = 0x14f1a8, kTankcarAhead = 0x14f1ac, kTankcarLos = 0x14f1d8, kTankcarHitWorld = 0x14f2c4, kTankcarFlame = 0x14f344, kTankcarTruncate = 0x14f37c, kTankcarSpark = 0x14f44c, kTankcarClear = 0x14f484, kTankcarTimer = 0x14f494, kTankcarTimerCheck = 0x14f498, kMinion = 0x14f4ec, kMinionTarget = 0x14f56c, kMinionArena = 0x14f588, kMinionArenaPoint = 0x14f5c8, kMinionPointKept = 0x14f5f8, kMinionAim = 0x14f5fc, kMinionPitch = 0x14f6c8, kMinionHitWorld = 0x14f830, kMinionFlame = 0x14f8b0, kMinionTruncate = 0x14f8e8, kMinionClear = 0x14f9bc, kMinionFar = 0x14f9d0, kMinionTimer = 0x14fa58, kTanker = 0x14fabc, kTankerTarget = 0x14fb20, kTankerPitch = 0x14fbf4, kTankerHitWorld = 0x14fd2c, kTankerFlame = 0x14fdac, kTankerClear = 0x14fea8, kTankerTimer = 0x14feb8, kTankerTimerCheck = 0x14febc, kRestoreFp = 0x14ff1c, kRestore = 0x14ff20
     };
+    const RegVar launchPoint{call, s1}; // s1, role 1,4,11
+    const RegVar derbyCarPosition{call, s1}; // s1, role 5
+    const RegVar flameMatrix{call, s1}; // s1, role 14
+    const RegVar aimMatrix{call, s1}; // s1, role 15,19
+    const RegVar tankerCarPosition{call, s1}; // s1, role 17
+    const RegVar thisLauncher{call, s2}; // s2, role 1
+    const RegVar thisCar{call, s3}; // s3, role 1
+    const RegVar aimAngles{call, s4}; // s4, role 1,2
+    const RegVar minionLaunchPoint{call, s4}; // s4, role 6
+    const RegVar tankerLaunchPoint{call, s4}; // s4, role 7
+    const RegVar carPosition{call, s5}; // s5, role 2,3,4,5
+    const RegVar tankerAngles{call, s5}; // s5, role 6
+    const RegVar soundStamps{call, s6}; // s6, role 3
+    const RegVar minionAngles{call, s6}; // s6, role 4
+    const RegVar rockFrontPos{call, s7}; // s7, role 1,2
+    const RegVar minionOrigin{call, s7}; // s7, role 3
     uint32_t launcherSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t vehicle12Saved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -20657,10 +20783,10 @@ TMB_ROUTINE(0x14dae0, "UpdateSpecial__8LauncherP7Vehicle", calls, none)
         as<Launcher>(static_cast<uint32_t>(launcher))->specialTimer = specialTimer3;
         call.leave(v0, specialTimer3);
         call.leave(v1, frameTime);
-        call.leave64(s2, launcher);
-        launcherSaved = call.reg(s2);
-        call.leave64(s3, vehicle12);
-        vehicle12Saved = call.reg(s3);
+        thisLauncher.setFull(launcher);
+        launcherSaved = thisLauncher;
+        thisCar.setFull(vehicle12);
+        vehicle12Saved = thisCar;
     }
     if (static_cast<int64_t>(wide(specialTimer3)) <= 0)
     {
@@ -20802,12 +20928,12 @@ copSuv:
         call.leave(a0, csPlus32);
         call.leave(a1, sym::copOriginToRot.address);
         call.leave64(a2, out);
-        call.leave(s1, launchPointAt);
+        launchPoint = launchPointAt;
     }
     if (call.callGuest(8, kTransform, kCopSuvTransformed1)) return;
 copSuvTransformed1:
     call.move(s5, s1);
-    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector1, {argIn64(a0, call.reg64(s1)), argIn(a1, vehicle12Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector1, {argIn64(a0, launchPoint.full()), argIn(a1, vehicle12Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
 copSuvMathfAddVector1:
     {
         const uint32_t cs2 = as<Vehicle>(vehicle12Saved)->cs;
@@ -20832,7 +20958,7 @@ copSuvMathfAddVector1:
         }
         call.leave(v0, cs2);
         call.leave(a0, angle5);
-        call.leave(s4, angle5);
+        aimAngles = angle5;
     }
     if (call.callGuest(8, kBoundFAngle, kCopSuvBoundFAngle1)) return;
 copSuvBoundFAngle1:
@@ -20841,7 +20967,7 @@ copSuvBoundFAngle2:
     if (call.callGuest(8, kBoundFAngle, kCopSuvBoundFAngle3, {argIn(a0, call.sp() + offsetof(LauncherUpdateSpecialFrame, scratch38))})) return;
 copSuvBoundFAngle3:
     call.leave(s0, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbyFrontLow));
-    if (call.callGuest(8, kMathfRotMatrixRPH, kCopSuvMathfRotMatrixRPH, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kCopSuvMathfRotMatrixRPH, {argIn64(a1, aimAngles.full()), argIn64(a0, call.reg64(s0))})) return;
 copSuvMathfRotMatrixRPH:
     {
         const uint64_t matrix = call.reg64(s0);
@@ -20850,7 +20976,7 @@ copSuvMathfRotMatrixRPH:
         if (call.callGuest(8, kTransform, kCopSuvTransformed2, {argIn64(a0, matrix), argIn(a1, sym::copRotToGunTip.address), argIn64(a2, out7)})) return;
     }
 copSuvTransformed2:
-    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kCopSuvMathfAddVector2, {argIn64(a0, launchPoint.full()), argIn64(a1, launchPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 copSuvMathfAddVector2:
     {
         game = sdata->game;
@@ -20881,8 +21007,8 @@ copSuvMathfAddVector2:
         }
         {
             const uint32_t otherCs = as<Vehicle>(call.reg(v0) + 0x2d00)->testPoints[1].x;
-            const uint64_t from3 = call.reg64(s1);
-            const uint64_t angles5 = call.reg64(s4);
+            const uint64_t from3 = launchPoint.full();
+            const uint64_t angles5 = aimAngles.full();
             const uint32_t otherPosition = otherCs + 0x10;
             if (call.callGuest(8, kMathfRotationFromPointToPoint, kCopSuvMathfRotationFromPointToPoint1, {argIn64(a0, angles5), argIn64(a1, from3), argIn(a2, otherPosition)})) return;
         }
@@ -20894,7 +21020,7 @@ copSuvAimPoint:
     call.move(a1, s5);
     if (call.reg64(a2) != 0)
     {
-        if (call.callGuest(8, kMathfRotationFromPointToPoint, kCopSuvMathfRotationFromPointToPoint2, {argIn(a2, call.reg(a2) + 0x1d0), argIn64(a0, call.reg64(s4))})) return;
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kCopSuvMathfRotationFromPointToPoint2, {argIn(a2, call.reg(a2) + 0x1d0), argIn64(a0, aimAngles.full())})) return;
     }
 copSuvMathfRotationFromPointToPoint2:
     call.leave(s1, call.sp() + offsetof(LauncherUpdateSpecialFrame, constLow));
@@ -20911,7 +21037,7 @@ copSuvAimed:
 copSuvMathfCopyVector1:
     {
         const uint32_t cs4 = as<Vehicle>(vehicle12Saved)->cs;
-        const uint64_t source8 = call.reg64(s4);
+        const uint64_t source8 = aimAngles.full();
         const uint32_t destination = cs4 + 0x60;
         if (call.callGuest(8, kMathfCopyVector, kCopSuvMathfCopyVector2, {argIn(a0, destination), argIn64(a1, source8)})) return;
     }
@@ -20948,7 +21074,7 @@ copSuvMathfCopyVector2:
         const uint32_t specialTarget = as<Launcher>(launcherSaved)->specialTarget;
         const uint32_t modelsBase = call.reg(a2) + static_cast<uint32_t>(modelsOffset);
         const uint32_t point3 = otherCs2 + 0x10;
-        const uint64_t owner = call.reg64(s3);
+        const uint64_t owner = thisCar.full();
         if (call.callGuest(8, kWeaponsCreateWeapon, kCopSuvCreated1, {argIn(a0, modelsBase), argIn(a1, 0x13), argIn64(a2, owner), argIn(a3, specialTarget), argIn(t0, point3)})) return;
     }
 copSuvCreated1:
@@ -20959,7 +21085,7 @@ copSuvShotNoTarget:
         const uint32_t specialTarget2 = as<Launcher>(launcherSaved)->specialTarget;
         const uint64_t modelsOffset2 = call.reg64(a0) | 0xc20ull;
         const uint32_t modelsBase2 = call.reg(a2) + static_cast<uint32_t>(modelsOffset2);
-        const uint64_t owner4 = call.reg64(s3);
+        const uint64_t owner4 = thisCar.full();
         if (call.callGuest(8, kWeaponsCreateWeapon, kCopSuvCreated2, {argIn(a0, modelsBase2), argIn(a1, 0x13), argIn64(a2, owner4), argIn(a3, specialTarget2), argIn(t0, 0)})) return;
     }
 copSuvCreated2:
@@ -20968,7 +21094,7 @@ copSuvShotDone:
     if (call.callGuest(8, kMathfCopyVector, kCopSuvMathfCopyVector3, {argIn64(a1, call.reg64(s0)), argIn(a0, call.reg(a0) + 0x60)})) return;
 copSuvMathfCopyVector3:
     {
-        const uint64_t vehicle16 = call.reg64(s3);
+        const uint64_t vehicle16 = thisCar.full();
         as<Launcher>(launcherSaved)->specialShotDelay = 0xau;
         call.leave(v0, 0xa);
         if (call.callGuest(8, kActivateSUVMachineGunSound, kCopSuvActivateSUVMachineGunSound, {argIn64(a0, vehicle16)})) return;
@@ -20985,15 +21111,15 @@ copSuvActivateSUVMachineGunSound:
     call.leave(a0, sdata->game);
     if (flags488Byte42 == 0)
     {
-        if (call.callGuest(8, kDecrementWeaponCount, kCopSuvDecremented, {argIn64(a1, call.reg64(s3)), argIn(a2, 1)})) return;
+        if (call.callGuest(8, kDecrementWeaponCount, kCopSuvDecremented, {argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
     }
 copSuvDecremented:
     if (call.callGuest(8, kStopLaserSound, kCopSuvStopLaserSound, {argIn(a0, launcherSaved + 0x6e0)})) return;
 copSuvStopLaserSound:
     {
         f[12] = 0x40000000u;
-        const uint64_t launcherArg = call.reg64(s2);
-        const uint64_t car3 = call.reg64(s3);
+        const uint64_t launcherArg = thisLauncher.full();
+        const uint64_t car3 = thisCar.full();
         call.leave(at, 0x40000000);
         if (call.callGuest(8, kReverseAnimation, kCopSuvReverseAnimation, {argIn64(a0, launcherArg), argIn64(a1, car3), argIn(a2, 1), argIn(a3, 0)})) return;
     }
@@ -21002,7 +21128,7 @@ copSuvReverseAnimation:
     goto restoreFp;
 hearse:
     as<Launcher>(launcherSaved)->fireTimer = 0;
-    if (call.callGuest(8, kUpdateHearse, kHearseUpdateHearse, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateHearse, kHearseUpdateHearse, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full())})) return;
 hearseUpdateHearse:
     {
         const uint32_t specialShotDelay2 = as<Launcher>(launcherSaved)->specialShotDelay;
@@ -21030,11 +21156,11 @@ hearseUpdateHearse:
             call.leave(a0, cs5Plus32);
             call.leave(a1, sym::hearseOriginToRot.address);
             call.leave64(a2, out12);
-            call.leave(s1, launchPointAt2);
+            launchPoint = launchPointAt2;
         }
         if (call.callGuest(8, kTransform, kHearseTransformed1)) return;
     hearseTransformed1:
-        if (call.callGuest(8, kMathfAddVector, kHearseMathfAddVector1, {argIn64(a0, call.reg64(s1)), argIn(a1, vehicle12Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
+        if (call.callGuest(8, kMathfAddVector, kHearseMathfAddVector1, {argIn64(a0, launchPoint.full()), argIn(a1, vehicle12Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
     hearseMathfAddVector1:
         {
             const uint32_t hierCsPool = as<Vehicle>(vehicle12Saved)->cs;
@@ -21060,7 +21186,7 @@ hearseUpdateHearse:
             }
             call.leave(v0, hierCsPool);
             call.leave(a0, angle6);
-            call.leave(s4, angle6);
+            aimAngles = angle6;
         }
         if (call.callGuest(8, kBoundFAngle, kHearseBoundFAngle1)) return;
     hearseBoundFAngle1:
@@ -21069,7 +21195,7 @@ hearseUpdateHearse:
         if (call.callGuest(8, kBoundFAngle, kHearseBoundFAngle3, {argIn(a0, call.sp() + offsetof(LauncherUpdateSpecialFrame, constHigh))})) return;
     hearseBoundFAngle3:
         call.leave(s0, call.sp() + offsetof(LauncherUpdateSpecialFrame, scratch30));
-        if (call.callGuest(8, kMathfRotMatrixRPH, kHearseMathfRotMatrixRPH, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kHearseMathfRotMatrixRPH, {argIn64(a1, aimAngles.full()), argIn64(a0, call.reg64(s0))})) return;
     hearseMathfRotMatrixRPH:
         {
             const uint64_t matrix3 = call.reg64(s0);
@@ -21078,7 +21204,7 @@ hearseUpdateHearse:
             if (call.callGuest(8, kTransform, kHearseTransformed2, {argIn64(a0, matrix3), argIn(a1, sym::hearseRotToGunTip.address), argIn64(a2, out13)})) return;
         }
     hearseTransformed2:
-        if (call.callGuest(8, kMathfAddVector, kHearseMathfAddVector2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
+        if (call.callGuest(8, kMathfAddVector, kHearseMathfAddVector2, {argIn64(a0, launchPoint.full()), argIn64(a1, launchPoint.full()), argIn64(a2, call.reg64(sp))})) return;
     hearseMathfAddVector2:
         specialTarget10 = as<Launcher>(launcherSaved)->specialTarget;
         {
@@ -21086,7 +21212,7 @@ hearseUpdateHearse:
             call.leave(a2, specialTarget10 + 0x1d0);
             if (!c)
             {
-                if (call.callGuest(8, kMathfRotationFromPointToPoint, kHearseMathfRotationFromPointToPoint, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s1))})) return;
+                if (call.callGuest(8, kMathfRotationFromPointToPoint, kHearseMathfRotationFromPointToPoint, {argIn64(a0, aimAngles.full()), argIn64(a1, launchPoint.full())})) return;
             }
         }
     hearseMathfRotationFromPointToPoint:
@@ -21095,15 +21221,15 @@ hearseUpdateHearse:
             const uint32_t specialTarget3 = as<Launcher>(launcherSaved)->specialTarget;
             const uint32_t ownerId = as<Vehicle>(vehicle12Saved)->ownerId;
             const uint32_t modelsBase3 = game3 + 0x190c20u;
-            const uint64_t pos = call.reg64(s1);
-            const uint64_t rot = call.reg64(s4);
-            const uint64_t owner5 = call.reg64(s3);
+            const uint64_t pos = launchPoint.full();
+            const uint64_t rot = aimAngles.full();
+            const uint64_t owner5 = thisCar.full();
             call.leave(v0, game3);
             if (call.callGuest(8, kCreateStaticWeapon, kHearseCreateStaticWeapon, {argIn(a0, modelsBase3), argIn(a1, 0x13), argIn64(a2, owner5), argIn(a3, specialTarget3), argIn64(t0, pos), argIn64(t1, rot), argIn(t2, ownerId)})) return;
         }
     hearseCreateStaticWeapon:
         {
-            const uint64_t vehicle17 = call.reg64(s3);
+            const uint64_t vehicle17 = thisCar.full();
             as<Launcher>(launcherSaved)->specialShotDelay = 8u;
             call.leave(v0, 8);
             if (call.callGuest(8, kActivateSUVMachineGunSound, kHearseActivateSUVMachineGunSound, {argIn64(a0, vehicle17)})) return;
@@ -21133,7 +21259,7 @@ hearseTimerCheck:
         }
         else
         {
-            if (call.callGuest(8, kDecrementWeaponCount, kHearseDecremented, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s3)), argIn(a2, 1)})) return;
+            if (call.callGuest(8, kDecrementWeaponCount, kHearseDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
         hearseDecremented:
             call.write<uint32_t>(launcherSaved + 0x284, 0);
         }
@@ -21143,7 +21269,7 @@ hearseTimerCheck:
         call.leave(a0, launcherSaved + 0x6e0);
     }
 hearseGunUpdate:
-    if (call.callGuest(8, kUpdateHearseMachineGunSpecial, kHearseUpdateHearseMachineGunSpecial, {argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateHearseMachineGunSpecial, kHearseUpdateHearseMachineGunSpecial, {argIn64(a1, thisCar.full())})) return;
 hearseUpdateHearseMachineGunSpecial:
     call.leave64(ra, as<LauncherUpdateSpecialFrame>(call.sp())->savedRa);
     goto restoreFp;
@@ -21172,13 +21298,13 @@ sweettooth:
         if (call.callGuest(8, kMathfAddVector, kSweettoothMathfAddVector, {argIn(a0, launcherSaved + 0x620), argIn(a1, vehicle12Saved + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
     sweettoothMathfAddVector:
         f[12] = sdata->SWEETTOOTH_ZOOMIE_LOCK_ANGLE;
-        if (call.callGuest(8, kGetLockOn, kSweettoothLocked, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn(a2, call.sp() + offsetof(LauncherUpdateSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherUpdateSpecialFrame, lockPoint))})) return;
+        if (call.callGuest(8, kGetLockOn, kSweettoothLocked, {argIn64(a0, thisLauncher.full()), argIn64(a1, thisCar.full()), argIn(a2, call.sp() + offsetof(LauncherUpdateSpecialFrame, target)), argIn(a3, call.sp() + offsetof(LauncherUpdateSpecialFrame, lockPoint))})) return;
     sweettoothLocked:
         {
             const uint32_t target2 = as<LauncherUpdateSpecialFrame>(call.sp())->target;
             const uint32_t lockPoint2 = as<LauncherUpdateSpecialFrame>(call.sp())->lockPoint;
             const uint32_t game4 = sdata->game;
-            const uint64_t owner8 = call.reg64(s3);
+            const uint64_t owner8 = thisCar.full();
             as<Launcher>(launcherSaved)->weaponVariant[13] = 1u;
             call.leave(v0, 1);
             if (call.callGuest(8, kGameCreateWeapon, kSweettoothCreated, {argIn(a0, game4), argIn(a1, 0xd), argIn64(a2, owner8), argIn(a3, target2), argIn(t0, lockPoint2)})) return;
@@ -21199,7 +21325,7 @@ sweettoothTimer:
     call.leave(a0, sdata->game);
     if (flags488Byte44 == 0)
     {
-        if (call.callGuest(8, kDecrementWeaponCount, kSweettoothDecremented, {argIn64(a1, call.reg64(s3)), argIn(a2, 1)})) return;
+        if (call.callGuest(8, kDecrementWeaponCount, kSweettoothDecremented, {argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
     }
 sweettoothDecremented:
     if (call.callGuest(8, kAnimationPause, kSweettoothAnimationPause, {argIn(a0, launcherSaved + 0x91c)})) return;
@@ -21227,7 +21353,7 @@ hal:
         goto restoreFp;
     {
         const uint32_t weaponDelay = as<Launcher>(launcherSaved)->weaponDelay[1];
-        const uint64_t launcherArg2 = call.reg64(s2);
+        const uint64_t launcherArg2 = thisLauncher.full();
         as<Launcher>(launcherSaved)->specialReadyFrames = 0;
         const uint32_t fireTimer = weaponDelay - 0x1;
         f[12] = 0x3f800000u;
@@ -21322,16 +21448,16 @@ derbyHaveTarget:
     }
     specialAimCs6 = as<Launcher>(launcherSaved)->specialAimCs;
     call.leave(v0, specialAimCs6);
-    call.leave(s1, vehicle12Saved + 0x1d0);
+    derbyCarPosition = vehicle12Saved + 0x1d0;
     if (wide(specialAimCs6) == 0)
     {
         as<Launcher>(launcherSaved)->derbyArcSide = 0;
-        if (call.callGuest(8, kGetClosestCar, kDerbyGetClosestCar, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s3))})) return;
+        if (call.callGuest(8, kGetClosestCar, kDerbyGetClosestCar, {argIn64(a0, thisLauncher.full()), argIn64(a1, derbyCarPosition.full()), argIn64(a2, thisCar.full())})) return;
     derbyGetClosestCar:
         as<Launcher>(launcherSaved)->specialTarget = call.reg(v0);
         if (call.reg64(v0) == 0)
             goto derbyReloadPoint;
-        if (call.callGuest(8, kMathfManhatDist, kDerbyMathfManhatDist3, {argIn64(a0, call.reg64(s1)), argIn(a1, call.reg(v0) + 0x1d0)})) return;
+        if (call.callGuest(8, kMathfManhatDist, kDerbyMathfManhatDist3, {argIn64(a0, derbyCarPosition.full()), argIn(a1, call.reg(v0) + 0x1d0)})) return;
     derbyMathfManhatDist3:
         dERBY_ARC_DIST2 = sdata->DERBY_ARC_DIST;
         f[1] = dERBY_ARC_DIST2;
@@ -21972,7 +22098,7 @@ derbyTimer:
     goto decrementTail;
 axle:
     call.leave(s0, launcherSaved + 0x6e0);
-    if (call.callGuest(8, kUpdateAxleSpecial, kAxleUpdateAxleSpecial, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kUpdateAxleSpecial, kAxleUpdateAxleSpecial, {argIn64(a1, thisCar.full()), argIn64(a0, call.reg64(s0))})) return;
 axleUpdateAxleSpecial:
     specialTimer7 = as<Launcher>(launcherSaved)->specialTimer;
     call.leave(v0, specialTimer7);
@@ -22215,7 +22341,7 @@ towTruck:
                 const uint32_t modelsBase4 = game5 + 0x190c20u;
                 // towTruckSpecialBasePos;
                 call.write<uint64_t>(launcherSaved + 0x620, towPosLow);
-                const uint64_t vehicle13 = call.reg64(s3);
+                const uint64_t vehicle13 = thisCar.full();
                 const uint64_t towTruckSpecialPos2 = element<&GameData::towTruckSpecialPos>(sym::towTruckSpecialPos.address + 0x8);
                 call.write<uint64_t>(launcherSaved + 0x628, towTruckSpecialPos2);
                 const uint64_t towBasePosLow = call.read<uint64_t>(0x240000u - 0x2f70);
@@ -22479,11 +22605,11 @@ dumpTime:
         call.leave(v0, fireBackward);
         call.leave(v1, 0x240000);
         call.leave(s0, 0);
-        call.leave(s1, launchPointAt3);
+        launchPoint = launchPointAt3;
         call.leave64(s4, modelsOffset3);
-        call.leave(s5, carPositionAt4);
+        carPosition = carPositionAt4;
         call.leave(s6, sym::rockBackLaunchPos.address);
-        call.leave(s7, sym::rockFrontLaunchPos.address);
+        rockFrontPos = sym::rockFrontLaunchPos.address;
         call.leave(fp, vec910Ptr);
     }
 dumpRock:
@@ -22504,7 +22630,7 @@ dumpRock:
     dumpBackRock:
         {
             const uint32_t cs24 = as<Vehicle>(vehicle12Saved)->cs;
-            const uint64_t vector14 = call.reg64(s7);
+            const uint64_t vector14 = rockFrontPos.full();
             const uint64_t out8 = call.reg64(sp);
             const uint32_t cs24Plus32 = cs24 + 0x20;
             if (call.callGuest(8, kTransform, kDumpTransformed2, {argIn(a0, cs24Plus32), argIn64(a1, vector14), argIn64(a2, out8)})) return;
@@ -22515,17 +22641,17 @@ dumpRock:
 dumpRockPlace:
     call.move(a1, sp);
     call.move(a2, sp);
-    call.leave(s7, call.reg(s7) + 0x10);
+    rockFrontPos = rockFrontPos + 0x10;
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(s6, call.reg(s6) + 0x10);
     if (call.callGuest(8, kTransform, kDumpTransformed3)) return;
 dumpTransformed3:
-    if (call.callGuest(8, kMathfAddVector, kDumpMathfAddVector, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kDumpMathfAddVector, {argIn64(a0, launchPoint.full()), argIn64(a1, carPosition.full()), argIn64(a2, call.reg64(sp))})) return;
 dumpMathfAddVector:
     {
         const uint32_t game6 = sdata->game;
         as<Launcher>(launcherSaved)->weaponVariant[28] = call.reg(s0);
-        const uint64_t owner6 = call.reg64(s3);
+        const uint64_t owner6 = thisCar.full();
         const uint32_t modelsBase5 = game6 + call.reg(s4);
         const uint32_t nextRock = call.reg(s0) + 1;
         call.leave(a0, modelsBase5);
@@ -22551,7 +22677,7 @@ dumpAnimationPause:
     f[12] = f[20];
     if (call.callGuest(8, kAnimationSetToFrame, kDumpAnimationSetToFrame1)) return;
 dumpAnimationSetToFrame1:
-    if (call.callGuest(8, kGetWeaponMapping, kDumpGetWeaponMapping, {argIn64(a0, call.reg64(s2)), argIn(a1, 1)})) return;
+    if (call.callGuest(8, kGetWeaponMapping, kDumpGetWeaponMapping, {argIn64(a0, thisLauncher.full()), argIn(a1, 1)})) return;
 dumpGetWeaponMapping:
     call.leave(v1, 0xc);
     f[12] = f[20];
@@ -22565,8 +22691,8 @@ dumpGetWeaponMapping:
 dumpAnimationSetToFrame2:
     {
         f[12] = 0x3f800000u;
-        const uint64_t launcherArg3 = call.reg64(s2);
-        const uint64_t car = call.reg64(s3);
+        const uint64_t launcherArg3 = thisLauncher.full();
+        const uint64_t car = thisCar.full();
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kStartAnimation, kDumpStartAnimation, {argIn64(a0, launcherArg3), argIn64(a1, car), argIn(a2, 1)})) return;
     }
@@ -22644,7 +22770,7 @@ grim:
         }
     grimCreate:
         {
-            const uint64_t owner2 = call.reg64(s3);
+            const uint64_t owner2 = thisCar.full();
             const uint32_t modelsBase6 = call.reg(v0) + 0x190c20u;
             if (call.callGuest(8, kWeaponsCreateWeapon, kGrimCreated, {argIn(a0, modelsBase6), argIn(a1, 0x1a), argIn64(a2, owner2), argIn(a3, 0), argIn(t0, 0)})) return;
         }
@@ -22669,7 +22795,7 @@ grimTimer:
 grimAnimationStart:
     call.leave(a0, sdata->game);
 decrementTail:
-    if (call.callGuest(8, kDecrementWeaponCount, kGrimDecremented, {argIn64(a1, call.reg64(s3)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kDecrementWeaponCount, kGrimDecremented, {argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
 grimDecremented:
     call.leave64(ra, as<LauncherUpdateSpecialFrame>(call.sp())->savedRa);
     goto restoreFp;
@@ -22684,15 +22810,15 @@ tankcarMemset:
         f[13] = 0x40a00000u;
         as<LauncherUpdateSpecialFrame>(call.sp())->flameRoll = 0x437a0000u;
         call.leave(at, 0x40a00000);
-        call.leave(s6, soundStampsAt);
+        soundStamps = soundStampsAt;
     }
     if (call.callGuest(8, kMathfRandf, kTankcarMathfRandf1)) return;
 tankcarMathfRandf1:
     {
         as<LauncherUpdateSpecialFrame>(call.sp())->flameHeading = f[0];
-        const uint64_t soundStampsArg = call.reg64(s6);
+        const uint64_t soundStampsArg = soundStamps.full();
         const uint64_t derbySideBLow2 = as<LauncherUpdateSpecialFrame>(call.sp())->derbySideBLow;
-        const uint64_t vehicle15 = call.reg64(s3);
+        const uint64_t vehicle15 = thisCar.full();
         const uint64_t derbySideBHigh = as<LauncherUpdateSpecialFrame>(call.sp())->derbySideBHigh;
         as<LauncherUpdateSpecialFrame>(call.sp())->derbySideALow = derbySideBLow2;
         as<LauncherUpdateSpecialFrame>(call.sp())->derbySideAHigh = derbySideBHigh;
@@ -22703,8 +22829,8 @@ tankcarMathfRandf1:
 tankcarUpdateTankCarTorchSound:
     {
         f[12] = 0x41200000u;
-        const uint64_t launcherArg4 = call.reg64(s2);
-        const uint64_t car2 = call.reg64(s3);
+        const uint64_t launcherArg4 = thisLauncher.full();
+        const uint64_t car2 = thisCar.full();
         const uint32_t target3 = launcherSaved + 0x2f4;
         const uint32_t point2 = call.sp() + offsetof(LauncherUpdateSpecialFrame, tankcarLockPoint);
         call.leave(at, 0x41200000);
@@ -22808,7 +22934,7 @@ tankcarAim:
     as<LauncherUpdateSpecialFrame>(call.sp())->flameRoll = 0;
     call.move(a0, s0);
     call.move(a1, s4);
-    call.leave(s5, vehicle12Saved + 0x1d0);
+    carPosition = vehicle12Saved + 0x1d0;
     yaw7 = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = yaw7;
     as<LauncherUpdateSpecialFrame>(call.sp())->flameHeading = yaw7;
@@ -22817,7 +22943,7 @@ tankcarMathfRotMatrixPH:
     call.leave(s1, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbySideALow));
     if (call.callGuest(8, kTransform, kTankcarTransformed1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s1))})) return;
 tankcarTransformed1:
-    if (call.callGuest(8, kMathfAddVector, kTankcarMathfAddVector1, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s1))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTankcarMathfAddVector1, {argIn64(a0, call.reg64(s1)), argIn64(a1, carPosition.full()), argIn64(a2, call.reg64(s1))})) return;
 tankcarMathfAddVector1:
     call.leave(s0, call.sp() + offsetof(LauncherUpdateSpecialFrame, constLow));
     goto tankcarLos;
@@ -22828,14 +22954,14 @@ tankcarAhead:
     call.move(a1, s1);
     call.move(a2, s1);
     call.leave(a0, call.reg(a0) + 0x20);
-    call.leave(s5, vehicle12Saved + 0x1d0);
+    carPosition = vehicle12Saved + 0x1d0;
     if (call.callGuest(8, kTransform, kTankcarTransformed2)) return;
 tankcarTransformed2:
-    if (call.callGuest(8, kMathfAddVector, kTankcarMathfAddVector2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s1))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTankcarMathfAddVector2, {argIn64(a0, call.reg64(s1)), argIn64(a1, carPosition.full()), argIn64(a2, call.reg64(s1))})) return;
 tankcarMathfAddVector2:
     call.leave(s0, call.sp() + offsetof(LauncherUpdateSpecialFrame, constLow));
 tankcarLos:
-    if (call.callGuest(8, kHdLosCsTest, kTankcarHdLosCsTest, {argIn(a3, as<Vehicle>(vehicle12Saved)->ownerId), argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kHdLosCsTest, kTankcarHdLosCsTest, {argIn(a3, as<Vehicle>(vehicle12Saved)->ownerId), argIn64(a0, carPosition.full()), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn(t0, 0)})) return;
 tankcarHdLosCsTest:
     losHit = static_cast<uint64_t>(static_cast<int8_t>(as<LauncherUpdateSpecialFrame>(call.sp())->losHit));
     call.leave64(v1, losHit);
@@ -23073,7 +23199,7 @@ tankcarMathfRand3:
         const uint32_t game8 = sdata->game;
         const uint32_t specialTarget6 = as<Launcher>(launcherSaved)->specialTarget;
         as<Launcher>(launcherSaved)->weaponVariant[0] = 1u;
-        const uint64_t owner7 = call.reg64(s3);
+        const uint64_t owner7 = thisCar.full();
         call.leave(v0, 1);
         if (call.callGuest(8, kGameCreateWeapon, kTankcarCreated, {argIn(a0, game8), argIn(a1, 0), argIn64(a2, owner7), argIn(a3, specialTarget6), argIn(t0, 0)})) return;
     }
@@ -23107,10 +23233,10 @@ tankcarParticleKillFx5:
     }
     if (flags488Byte4 == 0)
     {
-        if (call.callGuest(8, kDecrementWeaponCount, kTankcarDecremented, {argIn64(a1, call.reg64(s3)), argIn(a2, 1)})) return;
+        if (call.callGuest(8, kDecrementWeaponCount, kTankcarDecremented, {argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
     }
 tankcarDecremented:
-    if (call.callGuest(8, kTerminateTankCarTorchSound, kTankcarTerminateTankCarTorchSound, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kTerminateTankCarTorchSound, kTankcarTerminateTankCarTorchSound, {argIn64(a0, soundStamps.full())})) return;
 tankcarTerminateTankCarTorchSound:
     call.leave64(ra, as<LauncherUpdateSpecialFrame>(call.sp())->savedRa);
     goto restoreFp;
@@ -23119,18 +23245,18 @@ minion:
         const uint32_t position2 = vehicle12Saved + 0x1d0;
         const uint64_t constLow2 = call.read<uint64_t>(0x4e0000u + 0x7210);
         const uint64_t constHigh2 = call.read<uint64_t>(0x4e7210u + 8);
-        const uint64_t carArg = call.reg64(s3);
+        const uint64_t carArg = thisCar.full();
         as<LauncherUpdateSpecialFrame>(call.sp())->constLow = constLow2;
         as<LauncherUpdateSpecialFrame>(call.sp())->constHigh = constHigh2;
-        const uint64_t launcherArg5 = call.reg64(s2);
+        const uint64_t launcherArg5 = thisLauncher.full();
         f[20] = 0x461c4000u; // 10000.0f
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x4e7210u);
         call.leave64(a0, launcherArg5);
         call.leave(a1, position2);
         call.leave64(a2, carArg);
-        call.leave(s5, position2);
-        call.leave(s7, position2);
+        carPosition = position2;
+        minionOrigin = position2;
     }
     if (call.callGuest(8, kGetClosestCar, kMinionGetClosestCar)) return;
 minionGetClosestCar:
@@ -23220,7 +23346,7 @@ minionArena:
     minionArenaPoint:
         {
             const uint32_t otherCs3 = as<Vehicle>(call.reg(a0) + 0x2d00)->testPoints[1].x;
-            const uint64_t origin = call.reg64(s7);
+            const uint64_t origin = minionOrigin.full();
             const uint32_t target4 = otherCs3 + 0x10;
             if (call.callGuest(8, kMathfManhatDist, kMinionMathfManhatDist2, {argIn64(a0, origin), argIn(a1, target4)})) return;
         }
@@ -23240,17 +23366,17 @@ minionArena:
         call.leave(v0, as<Launcher>(launcherSaved)->specialAimCs);
     }
 minionAim:
-    call.leave(s6, call.sp() + offsetof(LauncherUpdateSpecialFrame, turretAngleX));
+    minionAngles = call.sp() + offsetof(LauncherUpdateSpecialFrame, turretAngleX);
     if (call.reg64(v0) == 0)
         goto minionMathfCopyVector4;
     {
         const uint32_t cs30 = as<Vehicle>(vehicle12Saved)->cs;
-        const uint64_t anglesAt = call.reg64(s6);
+        const uint64_t anglesAt = minionAngles.full();
         const uint32_t launchPointAt4 = launcherSaved + 0x620;
         const uint32_t angles3 = cs30 + 0x20;
         call.leave(a0, angles3);
         call.leave64(a1, anglesAt);
-        call.leave(s4, launchPointAt4);
+        minionLaunchPoint = launchPointAt4;
     }
     if (call.callGuest(8, kMathfRPHFromMatrix, kMinionMathfRPHFromMatrix)) return;
 minionMathfRPHFromMatrix:
@@ -23270,17 +23396,17 @@ minionMathfRPHFromMatrix:
         if (call.callGuest(8, kBoundFAngle, kMinionBoundFAngle, {argIn(a0, angle3)})) return;
     }
 minionBoundFAngle:
-    call.leave(s1, call.sp() + offsetof(LauncherUpdateSpecialFrame, flameMatrix00));
-    if (call.callGuest(8, kMathfRotMatrixRPH, kMinionMathfRotMatrixRPH, {argIn64(a1, call.reg64(s6)), argIn64(a0, call.reg64(s1))})) return;
+    flameMatrix = call.sp() + offsetof(LauncherUpdateSpecialFrame, flameMatrix00);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kMinionMathfRotMatrixRPH, {argIn64(a1, minionAngles.full()), argIn64(a0, flameMatrix.full())})) return;
 minionMathfRotMatrixRPH:
-    if (call.callGuest(8, kTransform, kMinionTransformed1, {argIn64(a0, call.reg64(s1)), argIn(a1, launcherSaved + 0x3a0), argIn64(a2, call.reg64(s4))})) return;
+    if (call.callGuest(8, kTransform, kMinionTransformed1, {argIn64(a0, flameMatrix.full()), argIn(a1, launcherSaved + 0x3a0), argIn64(a2, minionLaunchPoint.full())})) return;
 minionTransformed1:
-    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector1, {argIn64(a1, call.reg64(s7)), argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector1, {argIn64(a1, minionOrigin.full()), argIn64(a0, minionLaunchPoint.full()), argIn64(a2, minionLaunchPoint.full())})) return;
 minionMathfAddVector1:
     {
         const uint32_t turretNode_23e04 = as<Launcher>(launcherSaved)->turretNode_23e0;
         const uint32_t product3 = call.sp() + offsetof(LauncherUpdateSpecialFrame, derbyFrontLow);
-        const uint64_t rhs8 = call.reg64(s1);
+        const uint64_t rhs8 = flameMatrix.full();
         const uint32_t turretNode_23e04Plus16 = turretNode_23e04 + 0x10;
         call.leave(a0, product3);
         call.leave(a1, turretNode_23e04Plus16);
@@ -23291,12 +23417,12 @@ minionMathfAddVector1:
 minionMathfMulMatrix:
     if (call.callGuest(8, kTransform, kMinionTransformed2, {argIn64(a0, call.reg64(s0)), argIn(a1, launcherSaved + 0x3b0), argIn64(a2, call.reg64(sp))})) return;
 minionTransformed2:
-    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector2, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector2, {argIn64(a0, minionLaunchPoint.full()), argIn64(a1, minionLaunchPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 minionMathfAddVector2:
     {
         const uint32_t specialAimCs = as<Launcher>(launcherSaved)->specialAimCs;
-        const uint64_t angles7 = call.reg64(s6);
-        const uint64_t from6 = call.reg64(s4);
+        const uint64_t angles7 = minionAngles.full();
+        const uint64_t from6 = minionLaunchPoint.full();
         const uint32_t specialAimCsPlus16 = specialAimCs + 0x10;
         if (call.callGuest(8, kMathfRotationFromPointToPoint, kMinionMathfRotationFromPointToPoint, {argIn64(a0, angles7), argIn64(a1, from6), argIn(a2, specialAimCsPlus16)})) return;
     }
@@ -23311,12 +23437,12 @@ minionMathfRotationFromPointToPoint:
         as<LauncherUpdateSpecialFrame>(call.sp())->turretAngleX = turretAngleX7;
     }
 minionPitch:
-    call.leave(s1, launcherSaved + 0x2b0);
-    if (call.callGuest(8, kMathfRotMatrixPH, kMinionMathfRotMatrixPH, {argIn64(a1, call.reg64(s6)), argIn64(a0, call.reg64(s1))})) return;
+    aimMatrix = launcherSaved + 0x2b0;
+    if (call.callGuest(8, kMathfRotMatrixPH, kMinionMathfRotMatrixPH, {argIn64(a1, minionAngles.full()), argIn64(a0, aimMatrix.full())})) return;
 minionMathfRotMatrixPH:
     {
         const uint32_t specialAimCs2 = as<Launcher>(launcherSaved)->specialAimCs;
-        const uint64_t target5 = call.reg64(s5);
+        const uint64_t target5 = carPosition.full();
         const uint32_t specialAimCs2Plus16 = specialAimCs2 + 0x10;
         if (call.callGuest(8, kMathfManhatDist, kMinionMathfManhatDist3, {argIn(a0, specialAimCs2Plus16), argIn64(a1, target5)})) return;
     }
@@ -23330,15 +23456,15 @@ minionMathfManhatDist3:
     call.leave(a0, launcherSaved + 0x6e0);
     if (call.reg64(v0) == 0)
         goto minionFar;
-    if (call.callGuest(8, kUpdateMinionTorchSound, kMinionUpdateMinionTorchSound, {argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateMinionTorchSound, kMinionUpdateMinionTorchSound, {argIn64(a1, thisCar.full())})) return;
 minionUpdateMinionTorchSound:
     call.leave(s0, call.sp() + offsetof(LauncherUpdateSpecialFrame, constLow));
-    if (call.callGuest(8, kTransform, kMinionTransformed3, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0))})) return;
+    if (call.callGuest(8, kTransform, kMinionTransformed3, {argIn64(a0, aimMatrix.full()), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0))})) return;
 minionTransformed3:
-    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector3, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfAddVector, kMinionMathfAddVector3, {argIn64(a0, call.reg64(s0)), argIn64(a1, minionLaunchPoint.full()), argIn64(a2, call.reg64(s0))})) return;
 minionMathfAddVector3:
     call.leave(s1, call.sp() + offsetof(LauncherUpdateSpecialFrame, scratchC0));
-    if (call.callGuest(8, kHdLosCsTest, kMinionHdLosCsTest, {argIn(a3, as<Vehicle>(vehicle12Saved)->ownerId), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kHdLosCsTest, kMinionHdLosCsTest, {argIn(a3, as<Vehicle>(vehicle12Saved)->ownerId), argIn64(a0, minionLaunchPoint.full()), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn(t0, 0)})) return;
 minionHdLosCsTest:
     minionLosHit2 = static_cast<uint64_t>(static_cast<int8_t>(as<LauncherUpdateSpecialFrame>(call.sp())->minionLosHit));
     call.leave64(v1, minionLosHit2);
@@ -23600,7 +23726,7 @@ minionTimerGetFieldsLastFrame:
     minionMathfCopyVector2:
         {
             const uint32_t cs33 = as<Vehicle>(vehicle12Saved)->cs;
-            const uint64_t source9 = call.reg64(s6);
+            const uint64_t source9 = minionAngles.full();
             const uint32_t destination2 = cs33 + 0x60;
             if (call.callGuest(8, kMathfCopyVector, kMinionMathfCopyVector3, {argIn(a0, destination2), argIn64(a1, source9)})) return;
         }
@@ -23610,7 +23736,7 @@ minionTimerGetFieldsLastFrame:
             const uint32_t specialAimCs3 = as<Launcher>(launcherSaved)->specialAimCs;
             const uint32_t modelsBase7 = game12 + 0x190c20u;
             const uint32_t point4 = specialAimCs3 + 0x10;
-            const uint64_t owner3 = call.reg64(s3);
+            const uint64_t owner3 = thisCar.full();
             call.leave(v0, game12);
             if (call.callGuest(8, kWeaponsCreateWeapon, kMinionCreated, {argIn(a0, modelsBase7), argIn(a1, 0x1f), argIn64(a2, owner3), argIn(a3, 0), argIn(t0, point4)})) return;
         }
@@ -23649,7 +23775,7 @@ minionMathfCopyVector5:
     call.leave(a0, sdata->game);
     if (flags488Byte46 == 0)
     {
-        if (call.callGuest(8, kDecrementWeaponCount, kMinionDecremented, {argIn64(a1, call.reg64(s3)), argIn(a2, 1)})) return;
+        if (call.callGuest(8, kDecrementWeaponCount, kMinionDecremented, {argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
     }
 minionDecremented:
     if (call.callGuest(8, kTerminateMinionTorchSound, kMinionTerminateMinionTorchSound, {argIn(a0, launcherSaved + 0x6e0)})) return;
@@ -23661,16 +23787,16 @@ tanker:
         const uint32_t position = vehicle12Saved + 0x1d0;
         const uint64_t constLow3 = call.read<uint64_t>(0x4e0000u + 0x7210);
         const uint64_t constHigh3 = call.read<uint64_t>(0x4e7210u + 8);
-        const uint64_t launcherArg6 = call.reg64(s2);
+        const uint64_t launcherArg6 = thisLauncher.full();
         as<LauncherUpdateSpecialFrame>(call.sp())->constLow = constLow3;
         as<LauncherUpdateSpecialFrame>(call.sp())->constHigh = constHigh3;
-        const uint64_t carArg2 = call.reg64(s3);
+        const uint64_t carArg2 = thisCar.full();
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x4e7210u);
         call.leave64(a0, launcherArg6);
         call.leave(a1, position);
         call.leave64(a2, carArg2);
-        call.leave(s1, position);
+        tankerCarPosition = position;
     }
     if (call.callGuest(8, kGetClosestCar, kTankerGetClosestCar)) return;
 tankerGetClosestCar:
@@ -23699,17 +23825,17 @@ tankerGetClosestCar:
         }
     }
 tankerTarget:
-    call.leave(s5, call.sp() + offsetof(LauncherUpdateSpecialFrame, turretAngleX));
+    tankerAngles = call.sp() + offsetof(LauncherUpdateSpecialFrame, turretAngleX);
     if (call.reg64(v0) == 0)
         goto tankerTimer;
     {
         const uint32_t cs35 = as<Vehicle>(vehicle12Saved)->cs;
-        const uint64_t anglesAt2 = call.reg64(s5);
+        const uint64_t anglesAt2 = tankerAngles.full();
         const uint32_t launchPointAt5 = launcherSaved + 0x620;
         const uint32_t angles4 = cs35 + 0x20;
         call.leave(a0, angles4);
         call.leave64(a1, anglesAt2);
-        call.leave(s4, launchPointAt5);
+        tankerLaunchPoint = launchPointAt5;
     }
     if (call.callGuest(8, kMathfRPHFromMatrix, kTankerMathfRPHFromMatrix)) return;
 tankerMathfRPHFromMatrix:
@@ -23730,16 +23856,16 @@ tankerMathfRPHFromMatrix:
     }
 tankerBoundFAngle:
     call.leave(s0, call.sp() + offsetof(LauncherUpdateSpecialFrame, derbySideBLow));
-    if (call.callGuest(8, kMathfRotMatrixRPH, kTankerMathfRotMatrixRPH, {argIn64(a1, call.reg64(s5)), argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kTankerMathfRotMatrixRPH, {argIn64(a1, tankerAngles.full()), argIn64(a0, call.reg64(s0))})) return;
 tankerMathfRotMatrixRPH:
     {
         const uint64_t matrix5 = call.reg64(s0);
         // tankerOriginToRot;
-        const uint64_t out22 = call.reg64(s4);
+        const uint64_t out22 = tankerLaunchPoint.full();
         if (call.callGuest(8, kTransform, kTankerTransformed1, {argIn64(a0, matrix5), argIn(a1, sym::tankerOriginToRot.address), argIn64(a2, out22)})) return;
     }
 tankerTransformed1:
-    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector1, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s4))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector1, {argIn64(a1, tankerCarPosition.full()), argIn64(a0, tankerLaunchPoint.full()), argIn64(a2, tankerLaunchPoint.full())})) return;
 tankerMathfAddVector1:
     {
         const uint32_t turretNode_23e05 = as<Launcher>(launcherSaved)->turretNode_23e0;
@@ -23760,12 +23886,12 @@ tankerMathfMulMatrix:
         if (call.callGuest(8, kTransform, kTankerTransformed2, {argIn64(a0, matrix7), argIn(a1, sym::tankerRotToGunTip.address), argIn64(a2, out11)})) return;
     }
 tankerTransformed2:
-    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector2, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(sp))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector2, {argIn64(a0, tankerLaunchPoint.full()), argIn64(a1, tankerLaunchPoint.full()), argIn64(a2, call.reg64(sp))})) return;
 tankerMathfAddVector2:
     {
         const uint32_t specialTarget9 = as<Launcher>(launcherSaved)->specialTarget;
-        const uint64_t angles6 = call.reg64(s5);
-        const uint64_t from5 = call.reg64(s4);
+        const uint64_t angles6 = tankerAngles.full();
+        const uint64_t from5 = tankerLaunchPoint.full();
         const uint32_t targetPositionAt2 = specialTarget9 + 0x1d0;
         if (call.callGuest(8, kMathfRotationFromPointToPoint, kTankerMathfRotationFromPointToPoint, {argIn64(a0, angles6), argIn64(a1, from5), argIn(a2, targetPositionAt2)})) return;
     }
@@ -23780,18 +23906,18 @@ tankerMathfRotationFromPointToPoint:
         as<LauncherUpdateSpecialFrame>(call.sp())->turretAngleX = turretAngleX9;
     }
 tankerPitch:
-    call.leave(s1, launcherSaved + 0x2b0);
-    if (call.callGuest(8, kMathfRotMatrixPH, kTankerMathfRotMatrixPH, {argIn64(a1, call.reg64(s5)), argIn64(a0, call.reg64(s1))})) return;
+    aimMatrix = launcherSaved + 0x2b0;
+    if (call.callGuest(8, kMathfRotMatrixPH, kTankerMathfRotMatrixPH, {argIn64(a1, tankerAngles.full()), argIn64(a0, aimMatrix.full())})) return;
 tankerMathfRotMatrixPH:
-    if (call.callGuest(8, kUpdateTankerTorchSound, kTankerUpdateTankerTorchSound, {argIn(a0, launcherSaved + 0x6e0), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kUpdateTankerTorchSound, kTankerUpdateTankerTorchSound, {argIn(a0, launcherSaved + 0x6e0), argIn64(a1, thisCar.full())})) return;
 tankerUpdateTankerTorchSound:
     call.leave(s0, call.sp() + offsetof(LauncherUpdateSpecialFrame, constLow));
-    if (call.callGuest(8, kTransform, kTankerTransformed3, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0))})) return;
+    if (call.callGuest(8, kTransform, kTankerTransformed3, {argIn64(a0, aimMatrix.full()), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0))})) return;
 tankerTransformed3:
-    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector3, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfAddVector, kTankerMathfAddVector3, {argIn64(a0, call.reg64(s0)), argIn64(a1, tankerLaunchPoint.full()), argIn64(a2, call.reg64(s0))})) return;
 tankerMathfAddVector3:
     call.leave(s1, call.sp() + offsetof(LauncherUpdateSpecialFrame, tankerStartX));
-    if (call.callGuest(8, kHdLosCsTest, kTankerHdLosCsTest, {argIn(a3, as<Vehicle>(vehicle12Saved)->ownerId), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn(t0, 0)})) return;
+    if (call.callGuest(8, kHdLosCsTest, kTankerHdLosCsTest, {argIn(a3, as<Vehicle>(vehicle12Saved)->ownerId), argIn64(a0, tankerLaunchPoint.full()), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn(t0, 0)})) return;
 tankerHdLosCsTest:
     tankerLosHit = static_cast<uint64_t>(static_cast<int8_t>(as<LauncherUpdateSpecialFrame>(call.sp())->tankerLosHit));
     call.leave64(v1, tankerLosHit);
@@ -24040,7 +24166,7 @@ tankerMathfCopyVector2:
     call.leave(a0, sdata->game);
     if (flags488Byte47 == 0)
     {
-        if (call.callGuest(8, kDecrementWeaponCount, kTankerDecremented, {argIn64(a1, call.reg64(s3)), argIn(a2, 1)})) return;
+        if (call.callGuest(8, kDecrementWeaponCount, kTankerDecremented, {argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
     }
 tankerDecremented:
     if (call.callGuest(8, kTerminateTankerTorchSound, kExitRestoreRa, {argIn(a0, launcherSaved + 0x6e0)})) return;

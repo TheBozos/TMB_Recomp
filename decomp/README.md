@@ -413,6 +413,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | regvars (agents) | registers the code still read raw named as the register itself: `const RegVar vehicleCursor{call, a0};` (guest.h: reads call.reg, `=` writes call.leave; not copyable, so nothing holds it by mistake), each `call.reg(a0)` -> the name, each `call.leave(a0, x);` -> `name = x;`; one role through the routine, agents' specs\regvarnames-*.txt: 624 | v94 |
 | regvars (agents) | the remaining batches: 655 more (1,279 RegVars in all) | v95 |
 | regvars 64-bit | a RegVar's 64-bit uses by name too: `call.reg64(a0)` -> `name.full()`, `call.leave64(a0, x);` -> `name.setFull(x);`: 2,183 | v96 |
+| regroles (agents) | saved registers with several roles named role by role (tools/tmb_decomp_regroles.py): each write starts a role in text order, every role name a RegVar of the one register; roles a goto or back edge would mislabel left raw or given one shared name; batches 0-2, 5: 922 registers, 1,599 roles | v97 |
 
 ## Done
 

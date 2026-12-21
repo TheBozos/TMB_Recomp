@@ -333,6 +333,11 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     {
         kDrawcRenderAsm = 0x1c20d8, kDrawcFirstPtAsm = 0x1c21a0, kDrawcSetupAsm = 0x1c21b0, kMathfUnitMatrix = 0x1db098, kViewGetWeTrans = 0x1fd2e8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kUnit = 0x1c1cec, kHaveTrans = 0x1c1cf4, kSetUp = 0x1c1d24, kFirstPoint = 0x1c1d30, kRendered = 0x1c1d64, kFlushed = 0x1c1d6c, kSynced = 0x1c1d78, kSent = 0x1c1dd0, kCopyPoints = 0x1c1c58, kCopyColors = 0x1c1ca0, kCopyOnes = 0x1c1cc8, kNoPoints = 0x1c1c80, kColors = 0x1c1c94, kOnes = 0x1c1cbc, kMatrix = 0x1c1ce4
     };
+    const RegVar viewMatrixAt{call, s1}; // s1, role 1,2
+    const RegVar gifBufAt{call, s3}; // s3, role 1
+    const RegVar gifBufNext{call, s3}; // s3, role 2
+    const RegVar qwDataArg{call, s7}; // s7, role 1
+    const RegVar stackQword{call, s7}; // s7, role 2
     const RegVar spriteCount{call, n}; // n
     const RegVar vuCursor{call, vuMem}; // vuMem
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -378,7 +383,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.open64(0x120, {{s7, 0xf0}, {twoN, 0xc0}, {s3, 0xb0}, {n, 0x80}, {ra, 0x110}, {fp, 0x100}, {last, 0xe0}, {fourN, 0xd0}, {s2, 0xa0}, {s1, 0x90}});
     call.leaveCopy(v1, 0);
     vuCursor = 0x11000000;
-    call.move(s7, a1);
+    qwDataArg.setFull(call.reg64(a1));
     // type: s7 QwData
     vuCursor.setFull(vuCursor.full() | 0x4000ull);
     call.leave(a1, 0);
@@ -388,16 +393,16 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     {
         const uint32_t drawGifBufAt = 0x490000u - 0x2100; // drawGifBuf
         f[0] = 0x3f800000u;
-        const uint64_t dword0 = as<QwData>(call.reg(s7))->dword0;
+        const uint64_t dword0 = as<QwData>(qwDataArg)->dword0;
         f[1] = 0xbf800000u;
         as<DrawNonTexSpriteFrame>(call.sp())->giftagLow = dword0;
-        const uint64_t dword1 = as<QwData>(call.reg(s7))->dword1;
+        const uint64_t dword1 = as<QwData>(qwDataArg)->dword1;
         call.leave(at, 0xbf800000u);
         call.leave64(v0, dword1);
-        call.leave(s3, drawGifBufAt);
+        gifBufAt = drawGifBufAt;
     }
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, vertexCount)), &call.ctx->r[v1]);
-    call.move(s7, sp);
+    stackQword.setFull(call.reg64(sp));
     as<DrawNonTexSpriteFrame>(call.sp())->vertexCount = spriteCount;
     as<DrawNonTexSpriteFrame>(call.sp())->giftagHigh = call.reg64(v0);
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, scaleX)), &call.ctx->r[v1]);
@@ -413,10 +418,10 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     vuCursor.setFull(vuCursor.full() | 0x4010ull);
     if (static_cast<int64_t>(spriteCount.full()) <= 0)
         goto noPoints;
-    call.leave(s1, call.sp() + offsetof(DrawNonTexSpriteFrame, viewMatrix));
+    viewMatrixAt = call.sp() + offsetof(DrawNonTexSpriteFrame, viewMatrix);
     call.leave(s2, call.sp() + offsetof(DrawNonTexSpriteFrame, scaleX));
     call.leave(fourN, spriteCount << 2);
-    call.leave(fp, call.reg(s3) + 0x10);
+    call.leave(fp, gifBufAt + 0x10);
     call.leave(last, spriteCount - 0x1);
 copyPoints:
     {
@@ -433,10 +438,10 @@ copyPoints:
     if (call.reg64(a0) != 0) { if (call.checkpoint(32, kCopyPoints)) { return; } goto copyPoints; }
     goto colors;
 noPoints:
-    call.leave(s1, call.sp() + offsetof(DrawNonTexSpriteFrame, viewMatrix));
+    viewMatrixAt = call.sp() + offsetof(DrawNonTexSpriteFrame, viewMatrix);
     call.leave(s2, call.sp() + offsetof(DrawNonTexSpriteFrame, scaleX));
     call.leave(fourN, spriteCount << 2);
-    call.leave(fp, call.reg(s3) + 0x10);
+    call.leave(fp, gifBufAt + 0x10);
     call.leave(last, spriteCount - 0x1);
 colors:
     if (static_cast<int64_t>(call.reg64(twoN)) <= 0)
@@ -460,14 +465,14 @@ copyOnes:
     vuCursor = vuCursor + 0x10;
     if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyOnes)) { return; } goto copyOnes; }
 matrix:
-    if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, viewMatrixAt.full())})) return;
 unit:
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans, {argIn(a0, 0)})) return;
 haveTrans:
     // type: v0 FVector
     {
         f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
-        const uint64_t matrix2 = call.reg64(s1);
+        const uint64_t matrix2 = viewMatrixAt.full();
         f[2] = 0x3f800000u;
         const uint64_t scale = call.reg64(s2);
         as<DrawNonTexSpriteFrame>(call.sp())->transX = f[1];
@@ -488,14 +493,14 @@ firstPoint:
     call.leave(v1, call.reg(fourN) + call.reg(twoN));
     call.leave64(v0, 0x70000000ull | 0x1ull);
     call.leaveCopy(a0, 0);
-    tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[a0]);
+    tmb::decomp::lifted::st128(call, gifBufAt, &call.ctx->r[a0]);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    element<&GameData::drawGifBuf>(call.reg(s3)) = call.reg(v1);
+    element<&GameData::drawGifBuf>(gifBufAt) = call.reg(v1);
     call.move(a0, last);
-    call.move(s3, fp);
-    tmb::decomp::lifted::ld128(call, call.reg(s7), &call.ctx->r[v0]);
-    call.leave(a1, call.reg(s3) + 0x10);
-    tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[v0]);
+    gifBufNext.setFull(call.reg64(fp));
+    tmb::decomp::lifted::ld128(call, stackQword, &call.ctx->r[v0]);
+    call.leave(a1, gifBufNext + 0x10);
+    tmb::decomp::lifted::st128(call, gifBufNext, &call.ctx->r[v0]);
     if (call.callGuest(8, kDrawcRenderAsm, kRendered)) return;
 rendered:
     if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
@@ -549,6 +554,10 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     {
         kDrawcRenderLinesAsm = 0x1c2070, kDrawcFirstLineAsm = 0x1c20c0, kMathfUnitMatrix = 0x1db098, kViewGetWeTrans = 0x1fd2e8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kUnit = 0x1c1f5c, kHaveTrans = 0x1c1f64, kFirstLine = 0x1c1fa8, kRendered = 0x1c1fd8, kFlushed = 0x1c1fe0, kSynced = 0x1c1fec, kSent = 0x1c2040, kCopyPoints = 0x1c1ec0, kCopyColors = 0x1c1f10, kCopyOnes = 0x1c1f38, kNoPoints = 0x1c1ee8, kColors = 0x1c1f04, kOnes = 0x1c1f2c, kMatrix = 0x1c1f54
     };
+    const RegVar lineBufAt{call, s1}; // s1, role 1
+    const RegVar lineBufNext{call, s1}; // s1, role 2
+    const RegVar qwDataArg{call, s5}; // s5, role 1
+    const RegVar stackQword{call, s5}; // s5, role 2
     const RegVar lineCount{call, n}; // n
     const RegVar viewMatrixAt{call, s0}; // s0
     const RegVar vuCursor{call, vuMem}; // vuMem
@@ -597,23 +606,23 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     call.leaveCopy(v1, 0);
     call.move(n, a0);
     vuCursor = 0x11000000;
-    call.move(s5, a1);
+    qwDataArg.setFull(call.reg64(a1));
     // type: s5 QwData
     vuCursor.setFull(vuCursor.full() | 0x4000ull);
     {
         f[0] = 0x3f800000u;
-        const uint64_t dword0 = as<QwData>(call.reg(s5))->dword0;
+        const uint64_t dword0 = as<QwData>(qwDataArg)->dword0;
         f[1] = 0xbf800000u;
         as<DrawLinesFrame>(call.sp())->giftagLow = dword0;
-        const uint64_t dword1 = as<QwData>(call.reg(s5))->dword1;
+        const uint64_t dword1 = as<QwData>(qwDataArg)->dword1;
         call.leave(at, 0xbf800000u);
         call.leave64(v0, dword1);
         call.leave(a1, 0);
-        call.leave(s1, sym::drawGifLineBuf.address);
+        lineBufAt = sym::drawGifLineBuf.address;
         call.leave(s7, 0x490000);
     }
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawLinesFrame, vertexCount)), &call.ctx->r[v1]);
-    call.move(s5, sp);
+    stackQword.setFull(call.reg64(sp));
     as<DrawLinesFrame>(call.sp())->vertexCount = lineCount;
     as<DrawLinesFrame>(call.sp())->giftagHigh = call.reg64(v0);
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawLinesFrame, scaleX)), &call.ctx->r[v1]);
@@ -633,7 +642,7 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     viewMatrixAt = call.sp() + offsetof(DrawLinesFrame, viewMatrix);
     call.leave(s3, call.sp() + offsetof(DrawLinesFrame, scaleX));
     call.leave(twoN, lineCount << 1);
-    call.leave(s6, call.reg(s1) + 0x10);
+    call.leave(s6, lineBufAt + 0x10);
     call.leave(last, lineCount - 0x1);
 copyPoints:
     {
@@ -655,7 +664,7 @@ noPoints:
     viewMatrixAt = call.sp() + offsetof(DrawLinesFrame, viewMatrix);
     call.leave(s3, call.sp() + offsetof(DrawLinesFrame, scaleX));
     call.leave(twoN, lineCount << 1);
-    call.leave(s6, call.reg(s1) + 0x10);
+    call.leave(s6, lineBufAt + 0x10);
     call.leave(last, lineCount - 0x1);
     vuCursor = vuCursor + call.reg(t2);
 colors:
@@ -710,14 +719,14 @@ firstLine:
     call.leave(v0, 0x70000000);
     call.leaveCopy(v1, 0);
     call.leave64(v0, call.reg64(v0) | 0x1ull);
-    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, lineBufAt, &call.ctx->r[v1]);
     call.leave64(v0, call.reg64(twoN) | call.reg64(v0));
     call.move(a0, last);
-    element<&GameData::drawGifLineBuf>(call.reg(s1)) = call.reg(v0);
-    call.move(s1, s6);
-    tmb::decomp::lifted::ld128(call, call.reg(s5), &call.ctx->r[v0]);
-    call.leave(a1, call.reg(s1) + 0x10);
-    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v0]);
+    element<&GameData::drawGifLineBuf>(lineBufAt) = call.reg(v0);
+    lineBufNext.setFull(call.reg64(s6));
+    tmb::decomp::lifted::ld128(call, stackQword, &call.ctx->r[v0]);
+    call.leave(a1, lineBufNext + 0x10);
+    tmb::decomp::lifted::st128(call, lineBufNext, &call.ctx->r[v0]);
     if (call.callGuest(8, kDrawcRenderLinesAsm, kRendered)) return;
 rendered:
     if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;

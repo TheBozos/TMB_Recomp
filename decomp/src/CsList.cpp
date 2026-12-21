@@ -134,16 +134,17 @@ TMB_WAITS(0x201dd8);
 TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
 {
     constexpr uint32_t kScan = 0x201e50, kFreed = 0x201e80;
+    const RegVar nextNode{call, s0}; // s0, role 1
     const RegVar prevLink{call, s1}; // s1
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
     // The node found: s1 the one before it (or the list), a0 the node. Its next replaces it there once it is freed.
     const auto unlink = [&]
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(a0) + kNext));
+        nextNode = call.read<uint32_t>(call.reg(a0) + kNext);
         if (call.callGuest(8, kDeallocate, kFreed))
             return;
         // type: s1 CsLink
-        as<CsLink>(prevLink)->next = call.reg(s0);
+        as<CsLink>(prevLink)->next = nextNode;
         finish();
     };
     // cs against a node's: the original compares a1's 64 bits with the sign-extended load.
@@ -157,7 +158,7 @@ TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
     if (call.from == kFreed)
     {
         // type: s1 CsLink
-        as<CsLink>(prevLink)->next = call.reg(s0);
+        as<CsLink>(prevLink)->next = nextNode;
         return finish();
     }
     if (call.from != kScan)

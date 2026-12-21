@@ -538,14 +538,15 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
     };
     constexpr uint32_t kLow = 0xc69c4000 /* -20000f */ /* -20000.0 */, kHigh = 0x471c4000 /* 40000f */ /* 40000.0 */;
     constexpr uint32_t kMinus1000 = 0xc47a0000, k300 = 0x43960000;
+    const RegVar groupData{call, s0}; // s0, role 1
     uint32_t attractGroup = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        attractGroup = call.reg(s0);
+        groupData.setFull(call.reg64(a0));
+        attractGroup = groupData;
         if (call.callGuest(8, kGroupInfo, kInfo))
             return;
         [[fallthrough]];
@@ -850,6 +851,13 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     {
         kAttractiCountStartPoints = 0x109ff0, kAttractiCheckGroups = 0x10a130, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109c34, kAfterRead = 0x109c44, kAfterReport = 0x109c54, kAfterCopyPoints = 0x109c64, kAfterCopyStarts = 0x109ca0, kAfterAttractiCountStartPoints1 = 0x109cd4, kAfterAttractiCountStartPoints2 = 0x109d90, kAfterCopyGroups = 0x109da4, kAfterCopyGroupIndex = 0x109ddc, kAfterCopyGroupData = 0x109e18, kAfterAttractiCheckGroups = 0x109e20, kClearPoint = 0x109c70, kClearStart = 0x109cb0, kShiftStart = 0x109d30, kCompareStart = 0x109d08, kNextStart = 0x109cf0, kClearGroup = 0x109db0, kResetIndex = 0x109de8
     };
+    const RegVar pointsTable{call, s0}; // s0, role 1
+    const RegVar groupIndexSource{call, s0}; // s0, role 4
+    const RegVar pointsDestination{call, s1}; // s1, role 1
+    const RegVar groupDataSource{call, s1}; // s1, role 2
+    const RegVar startTable{call, s2}; // s2, role 1
+    const RegVar groupsDestination{call, s3}; // s3, role 1
+    const RegVar groupDataAt{call, s5}; // s5, role 1
     uint32_t startPoints = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t groupsAtSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x90, {{s0, 0x20}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}}); };
@@ -914,9 +922,9 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         call.leave(a2, 0x15);
         call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
-        call.leave(s0, pointsBase);
+        pointsTable = pointsBase;
         call.leave(s4, groupIndex);
-        call.leave(s5, groupData);
+        groupDataAt = groupData;
     }
     if (wide(levelBelow22) != 0)
         call.leave64(a2, wide(level));
@@ -929,14 +937,14 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
         call.leave64(a0, destination);
         call.leave(a1, source);
         call.leave(a2, entryOffset);
-        call.leave(s1, pointsAt);
-        call.leave(s3, groupsAt);
-        groupsAtSaved = call.reg(s3);
+        pointsDestination = pointsAt;
+        groupsDestination = groupsAt;
+        groupsAtSaved = groupsDestination;
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
-    call.leave(s2, call.reg(s0) + 0x3e60);
-    startPoints = call.reg(s2);
+    startTable = pointsTable + 0x3e60;
+    startPoints = startTable;
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 afterRead:
     {
@@ -944,9 +952,9 @@ afterRead:
         if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e4a30u), argIn64(a1, fileNameAt)})) return;
     }
 afterReport:
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x900000), argIn(a2, 0x3c00)})) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a0, pointsDestination.full()), argIn(a1, 0x900000), argIn(a2, 0x3c00)})) return;
 afterCopyPoints:
-    call.leave(s0, call.reg(s0) + 0x3e4c);
+    call.leave(s0, pointsTable + 0x3e4c);
     call.leave(a1, 0x1df);
     while (true)
     {
@@ -960,7 +968,7 @@ clearPoint:
         if (call.checkpoint(32, kClearPoint)) return;
     }
     {
-        const uint64_t destination2 = call.reg64(s2);
+        const uint64_t destination2 = startTable.full();
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, destination2), argIn64(a1, 0x903c00ull), argIn(a2, 0xc0)})) return;
     }
 afterCopyStarts:
@@ -968,7 +976,7 @@ afterCopyStarts:
         const uint32_t v0Value3 = startPoints + 0xbe;
         call.leave(v0, v0Value3);
         call.leave(a1, 0x2f);
-        call.leave64(s0, 0x906240ull);
+        groupIndexSource.setFull(0x906240ull);
     }
     while (true)
     {
@@ -981,7 +989,7 @@ clearStart:
             break;
         if (call.checkpoint(32, kClearStart)) return;
     }
-    if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints1, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints1, {argIn64(a0, startTable.full())})) return;
 afterAttractiCountStartPoints1:
     call.move(t0, v0);
     call.leave(a1, 0);
@@ -1080,11 +1088,11 @@ startDone:
     }
 countStarts:
     call.move(a0, s2);
-    call.leave(s1, call.reg(s0) + 0xc0);
+    groupDataSource = groupIndexSource + 0xc0;
     if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints2)) return;
 afterAttractiCountStartPoints2:
     {
-        const uint64_t destination3 = call.reg64(s3);
+        const uint64_t destination3 = groupsDestination.full();
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups, {argIn64(a0, destination3), argIn64(a1, 0x903cc0ull), argIn(a2, 0x2580)})) return;
     }
 afterCopyGroups:
@@ -1101,7 +1109,7 @@ clearGroup:
             break;
         if (call.checkpoint(32, kClearGroup)) return;
     }
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s4)), argIn(a2, 0xc0)})) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex, {argIn64(a1, groupIndexSource.full()), argIn64(a0, call.reg64(s4)), argIn(a2, 0xc0)})) return;
 afterCopyGroupIndex:
     call.leave(v1, 0xffffffff);
     call.move(a0, s4);
@@ -1127,9 +1135,9 @@ resetIndex:
             break;
         if (call.checkpoint(32, kResetIndex)) return;
     }
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s5)), argIn(a2, 0x7080)})) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData, {argIn64(a1, groupDataSource.full()), argIn64(a0, groupDataAt.full()), argIn(a2, 0x7080)})) return;
 afterCopyGroupData:
-    if (call.callGuest(8, kAttractiCheckGroups, kAfterAttractiCheckGroups, {argIn64(a0, call.reg64(s5))})) return;
+    if (call.callGuest(8, kAttractiCheckGroups, kAfterAttractiCheckGroups, {argIn64(a0, groupDataAt.full())})) return;
 afterAttractiCheckGroups:
     return finish();
 }
@@ -1154,6 +1162,14 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     {
         kFileWritef = 0x1c2480, kMemcpy21d008 = 0x21d008, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109ec4, kAfterCopyPoints = 0x109ed8, kAfterCopyStarts = 0x109f10, kAfterCopyGroups = 0x109f28, kAfterCopyGroupIndex = 0x109f70, kAfterCopyGroupData = 0x109f80, kAfterFileWritef = 0x109f98, kClearStart = 0x109ee0, kClearIndex = 0x109f40
     };
+    const RegVar pointsSource{call, s0}; // s0, role 1
+    const RegVar startCursor{call, s0}; // s0, role 2,3
+    const RegVar groupDataDest{call, s0}; // s0, role 4
+    const RegVar startsSource{call, s1}; // s1, role 1
+    const RegVar writeBuffer{call, s1}; // s1, role 2
+    const RegVar groupIndexDest{call, s1}; // s1, role 3
+    const RegVar groupDataOut{call, s1}; // s1, role 4
+    const RegVar groupIndexSource{call, s3}; // s3, role 1
     uint32_t groupIndexSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x80, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}}); };
     switch (call.from)
@@ -1198,7 +1214,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         call.leave(a2, 0x15);
         call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
-        call.leave(s0, pointsBase);
+        pointsSource = pointsBase;
         call.leave(s4, groupData);
     }
     if (wide(levelBelow22) != 0)
@@ -1213,29 +1229,29 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
         call.leave(a1, source);
         call.leave(a2, entryOffset);
         call.leave(s2, groups);
-        call.leave(s3, groupIndex);
-        groupIndexSaved = call.reg(s3);
+        groupIndexSource = groupIndex;
+        groupIndexSaved = groupIndexSource;
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
-    call.leave(s1, call.reg(s0) + 0x3e60);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn(a1, call.reg(s0) + 0x260), argIn(a0, 0x900000), argIn(a2, 0x3c00)})) return;
+    startsSource = pointsSource + 0x3e60;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn(a1, pointsSource + 0x260), argIn(a0, 0x900000), argIn(a2, 0x3c00)})) return;
 afterCopyPoints:
-    call.leave(s0, call.reg(s0) + 0x3f1e);
+    startCursor = pointsSource + 0x3f1e;
     call.leave(v1, 0x2f);
     while (true)
     {
 clearStart:
         // type: s0 StartPoint 0xbe
-        element<&StartPoint::entries>(call.reg(s0) - 0x2).taken = 0;
+        element<&StartPoint::entries>(startCursor - 0x2).taken = 0;
         call.leave(v1, call.reg(v1) - 0x1);
-        call.leave(s0, call.reg(s0) - 0x4);
+        startCursor = startCursor - 0x4;
         if (static_cast<int64_t>(call.reg64(v1)) < 0)
             break;
         if (call.checkpoint(32, kClearStart)) return;
     }
     {
-        const uint64_t source2 = call.reg64(s1);
+        const uint64_t source2 = startsSource.full();
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, 0x903c00ull), argIn64(a1, source2), argIn(a2, 0xc0)})) return;
     }
 afterCopyStarts:
@@ -1244,17 +1260,17 @@ afterCopyStarts:
         call.leave64(a0, 0x903cc0ull);
         call.leave64(a1, source3);
         call.leave(a2, 0x2580);
-        call.leave(s1, 0x900000);
+        writeBuffer = 0x900000;
     }
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups)) return;
 afterCopyGroups:
     {
-        const uint64_t s1Value2 = call.reg64(s1) | 0x6240ull;
+        const uint64_t s1Value2 = writeBuffer.full() | 0x6240ull;
         const uint32_t v0Value3 = groupIndexSaved + 0xbe;
         call.leave(v0, v0Value3);
         call.leave(v1, 0x2f);
-        call.leave64(s0, 0x906300ull);
-        call.leave64(s1, s1Value2);
+        groupDataDest.setFull(0x906300ull);
+        groupIndexDest.setFull(s1Value2);
     }
     while (true)
     {
@@ -1269,14 +1285,14 @@ clearIndex:
     call.move(a0, s1);
     call.move(a1, s3);
     call.leave(a2, 0xc0);
-    call.move(s1, s0);
+    groupDataOut.setFull(call.reg64(s0));
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex)) return;
 afterCopyGroupIndex:
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s1)), argIn(a2, 0x7080)})) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData, {argIn64(a1, call.reg64(s4)), argIn64(a0, groupDataOut.full()), argIn(a2, 0x7080)})) return;
 afterCopyGroupData:
     {
         const uint64_t name = call.reg64(sp);
-        const uint32_t size = call.reg(s1) + 0xff707080u;
+        const uint32_t size = groupDataOut + 0xff707080u;
         if (call.callGuest(8, kFileWritef, kAfterFileWritef, {argIn64(a0, name), argIn(a1, 0x900000), argIn(a2, size)})) return;
     }
 afterFileWritef:
@@ -1660,6 +1676,8 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
     {
         kAttractiInsertIndirection = 0x10aa10, kAfterAttractiInsertIndirection1 = 0x10a768, kAfterAttractiInsertIndirection2 = 0x10a77c, kAfterAttractiInsertIndirection3 = 0x10a790, kAfterAttractiInsertIndirection4 = 0x10a7a4, kAfterAttractiInsertIndirection5 = 0x10a7b8, kAfterAttractiInsertIndirection6 = 0x10a7cc, kAfterAttractiInsertIndirection7 = 0x10a7e0, kAfterAttractiInsertIndirection8 = 0x10a7f4, kAfterAttractiInsertIndirection9 = 0x10a808, kAfterAttractiInsertIndirection10 = 0x10a81c, kAfterAttractiInsertIndirection11 = 0x10a830, kAfterAttractiInsertIndirection12 = 0x10a844, kAfterAttractiInsertIndirection13 = 0x10a858, kAfterAttractiInsertIndirection14 = 0x10a86c, kAfterAttractiInsertIndirection15 = 0x10a880, kAfterAttractiInsertIndirection16 = 0x10a894, kAfterAttractiInsertIndirection17 = 0x10a8f0, kAfterAttractiInsertIndirection18 = 0x10a904, kAfterAttractiInsertIndirection19 = 0x10a93c, kAfterAttractiInsertIndirection20 = 0x10a950, kAfterAttractiInsertIndirection21 = 0x10a964, kAfterAttractiInsertIndirection22 = 0x10a978, kAfterAttractiInsertIndirection23 = 0x10a98c, kAfterAttractiInsertIndirection24 = 0x10a9a0, kAfterAttractiInsertIndirection25 = 0x10a9b4, kSetIndex = 0x10a708
     };
+    const RegVar groupTable{call, s0}; // s0, role 1
+    const RegVar tableCount{call, s1}; // s1, role 1
     const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
     switch (call.from)
     {
@@ -1729,8 +1747,8 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
         call.leave(v0, tableEnd);
         call.leave(v1, 0x47);
         call.leave(a0, game);
-        call.leave64(s0, table);
-        call.leave64(s1, count);
+        groupTable.setFull(table);
+        tableCount.setFull(count);
     }
     while (true)
     {
@@ -1768,37 +1786,37 @@ setIndex:
         return;
     }
 level0:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x12), argIn(a3, 0x11)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection1, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x12), argIn(a3, 0x11)})) return;
 afterAttractiInsertIndirection1:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1b), argIn(a3, 4)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection2, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x1b), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection2:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection3, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1c), argIn(a3, 4)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection3, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x1c), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection3:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection4, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1d), argIn(a3, 4)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection4, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x1d), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection4:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection5, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1e), argIn(a3, 4)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection5, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x1e), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection5:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection6, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x24), argIn(a3, 0)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection6, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x24), argIn(a3, 0)})) return;
 afterAttractiInsertIndirection6:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection7, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2c), argIn(a3, 4)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection7, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x2c), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection7:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection8, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2d), argIn(a3, 0xb)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection8, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x2d), argIn(a3, 0xb)})) return;
 afterAttractiInsertIndirection8:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection9, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2e), argIn(a3, 0xb)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection9, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x2e), argIn(a3, 0xb)})) return;
 afterAttractiInsertIndirection9:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection10, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2f), argIn(a3, 0x17)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection10, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x2f), argIn(a3, 0x17)})) return;
 afterAttractiInsertIndirection10:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection11, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x30), argIn(a3, 0x16)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection11, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x30), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection11:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection12, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x31), argIn(a3, 0x16)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection12, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x31), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection12:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection13, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x32), argIn(a3, 0x16)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection13, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x32), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection13:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection14, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x33), argIn(a3, 8)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection14, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x33), argIn(a3, 8)})) return;
 afterAttractiInsertIndirection14:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection15, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x34), argIn(a3, 9)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection15, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x34), argIn(a3, 9)})) return;
 afterAttractiInsertIndirection15:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection16, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x35), argIn(a3, 9)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection16, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x35), argIn(a3, 9)})) return;
 afterAttractiInsertIndirection16:
     call.move(a0, s0);
     call.move(a1, s1);
@@ -1816,9 +1834,9 @@ level1:
     call.jumpGuest(kAttractiInsertIndirection);
     return;
 level3:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection17, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x32), argIn(a3, 0xe)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection17, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x32), argIn(a3, 0xe)})) return;
 afterAttractiInsertIndirection17:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection18, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x3a), argIn(a3, 0x25)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection18, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x3a), argIn(a3, 0x25)})) return;
 afterAttractiInsertIndirection18:
     call.move(a0, s0);
     call.move(a1, s1);
@@ -1828,19 +1846,19 @@ afterAttractiInsertIndirection18:
     call.jumpGuest(kAttractiInsertIndirection);
     return;
 level5:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection19, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x24), argIn(a3, 0x16)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection19, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x24), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection19:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection20, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x25), argIn(a3, 0x16)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection20, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x25), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection20:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection21, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x26), argIn(a3, 0x15)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection21, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x26), argIn(a3, 0x15)})) return;
 afterAttractiInsertIndirection21:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection22, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x27), argIn(a3, 0x15)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection22, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x27), argIn(a3, 0x15)})) return;
 afterAttractiInsertIndirection22:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection23, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x28), argIn(a3, 0xa)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection23, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x28), argIn(a3, 0xa)})) return;
 afterAttractiInsertIndirection23:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection24, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x29), argIn(a3, 0xa)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection24, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x29), argIn(a3, 0xa)})) return;
 afterAttractiInsertIndirection24:
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection25, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2a), argIn(a3, 0xa)})) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection25, {argIn64(a0, groupTable.full()), argIn64(a1, tableCount.full()), argIn(a2, 0x2a), argIn(a3, 0xa)})) return;
 afterAttractiInsertIndirection25:
     call.move(a0, s0);
     call.move(a1, s1);

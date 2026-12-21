@@ -229,6 +229,12 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     {
         kTransform1da298 = 0x1da298, kDpsub = 0x217fb0, kDpcmp = 0x218540, kDptofp = 0x2187e8, kFptodp = 0x219b38, kAfterTransform = 0x1d9cac, kAfterFptodp1 = 0x1d9e44, kAfterDpcmp1 = 0x1d9e54, kAfterDpsub1 = 0x1d9e64, kAfterDpsub2 = 0x1d9e7c, kAfterDptofp1 = 0x1d9e84, kAfterFptodp2 = 0x1d9eac, kAfterDpcmp2 = 0x1d9ebc, kAfterDpsub3 = 0x1d9ed0, kAfterDpsub4 = 0x1d9ee0, kAfterDptofp2 = 0x1d9ee8, kReadTexel = 0x1d9dc0, kBlendTexel = 0x1d9f10
     };
+    const RegVar texelHeight{call, s0}; // s0, role 1
+    const RegVar fracX{call, s0}; // s0, role 2,3
+    const RegVar fracY{call, s0}; // s0, role 4,5
+    const RegVar texelWidth{call, s1}; // s1, role 1
+    const RegVar lightVolume{call, s2}; // s2, role 1
+    const RegVar doubleOne{call, s2}; // s2, role 2
     const RegVar outColor{call, s3}; // s3
     const RegVar texelData{call, s4}; // s4
     uint32_t colorOut = outColor; // what s3 holds (a resume re-enters here)
@@ -300,9 +306,9 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         call.leave64(a2, out);
         call.leave(a3, uploadPacket);
         call.leave(t0, 1);
-        call.leave(s0, texHeight);
-        call.leave(s1, texWidth);
-        call.leave64(s2, hierlightvolume2);
+        texelHeight = texHeight;
+        texelWidth = texWidth;
+        lightVolume.setFull(hierlightvolume2);
         outColor.setFull(out2);
         colorOut = outColor;
         texelData = texelsAt;
@@ -312,13 +318,13 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
 afterTransform:
     {
         {
-            const uint32_t f3Value = std::bit_cast<uint32_t>(as<hierlightvolume>(call.reg(s2))->offsetU);
-            const uint32_t f5Value = call.reg(s1);
+            const uint32_t f3Value = std::bit_cast<uint32_t>(as<hierlightvolume>(lightVolume)->offsetU);
+            const uint32_t f5Value = texelWidth;
             const uint32_t asFloat = bozo::ps2f::fromInt(f5Value);
             const uint32_t texU = as<SetColorFrame>(call.sp())->texU;
-            const uint32_t f4Value = call.reg(s0);
+            const uint32_t f4Value = texelHeight;
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f4Value);
-            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierlightvolume>(call.reg(s2))->offsetV);
+            const uint32_t f0Value = std::bit_cast<uint32_t>(as<hierlightvolume>(lightVolume)->offsetV);
             const uint32_t texV = as<SetColorFrame>(call.sp())->texV;
             const uint32_t sum = bozo::fadd(ctx, texU, f3Value);
             half = 0x3f000000u;
@@ -369,9 +375,9 @@ afterTransform:
     {
         call.leave(v1, row1 - 0x1);
     }
-    bozo::div(ctx->hi, ctx->lo, column1, call.reg(s1));
-    bozo::div(ctx->hi1, ctx->lo1, call.reg(a1), call.reg(s1));
-    if (call.reg64(s1) == 0)
+    bozo::div(ctx->hi, ctx->lo, column1, texelWidth);
+    bozo::div(ctx->hi1, ctx->lo1, call.reg(a1), texelWidth);
+    if (texelWidth.full() == 0)
     {
         ctx->pc = 0x1d9d6c;
         bozo_break(rdram, ctx, rt, 0x7);
@@ -389,15 +395,15 @@ afterTransform:
     hi1 = ctx->hi1;
     call.leave64(a1, hi1);
     as<SetColorFrame>(call.sp())->column0 = static_cast<uint32_t>(hi);
-    bozo::div(ctx->hi, ctx->lo, row1, call.reg(s0));
-    bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(s0));
+    bozo::div(ctx->hi, ctx->lo, row1, texelHeight);
+    bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), texelHeight);
     as<SetColorFrame>(call.sp())->column1 = static_cast<uint32_t>(hi1);
     hi2 = ctx->hi;
     call.leave64(v0, hi2);
     hi12 = ctx->hi1;
     call.leave64(v1, hi12);
     as<SetColorFrame>(call.sp())->row0 = static_cast<uint32_t>(hi2);
-    call.leave(a1, as<hierlightvolume>(call.reg(s2))->noTexels);
+    call.leave(a1, as<hierlightvolume>(lightVolume)->noTexels);
     as<SetColorFrame>(call.sp())->row1 = static_cast<uint32_t>(hi12);
     while (true)
     {
@@ -417,7 +423,7 @@ readTexel:
             call.leave(v1, columnEntryAt);
             call.leave(a0, rowEntry);
         }
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), rowEntry));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, texelWidth, rowEntry));
         call.leave(v0, columnEntry + call.reg(a0));
         if (call.reg64(a1) == 0)
         {
@@ -464,22 +470,22 @@ readTexel:
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
-    call.move(s0, v0);
-    if (call.callGuest(8, kDpcmp, kAfterDpcmp1, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
+    fracX.setFull(call.reg64(v0));
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp1, {argIn64(a1, call.reg64(s1)), argIn64(a0, fracX.full())})) return;
 afterDpcmp1:
     call.move(a1, s0);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
         if (call.callGuest(8, kDpsub, kAfterDpsub1, {argIn64(a0, call.reg64(s1))})) return;
     afterDpsub1:
-        call.move(s0, v0);
+        fracX.setFull(call.reg64(v0));
     }
     {
         const uint64_t lhs = 0xffc0ull << 46;
-        const uint64_t rhs = call.reg64(s0);
+        const uint64_t rhs = fracX.full();
         call.leave64(a0, lhs);
         call.leave64(a1, rhs);
-        call.leave64(s2, lhs);
+        doubleOne.setFull(lhs);
     }
     if (call.callGuest(8, kDpsub, kAfterDpsub2)) return;
 afterDpsub2:
@@ -498,8 +504,8 @@ afterDptofp1:
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
-    call.move(s0, v0);
-    if (call.callGuest(8, kDpcmp, kAfterDpcmp2, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
+    fracY.setFull(call.reg64(v0));
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp2, {argIn64(a1, call.reg64(s1)), argIn64(a0, fracY.full())})) return;
 afterDpcmp2:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
@@ -507,12 +513,12 @@ afterDpcmp2:
     }
     else
     {
-        if (call.callGuest(8, kDpsub, kAfterDpsub3, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kDpsub, kAfterDpsub3, {argIn64(a1, fracY.full()), argIn64(a0, call.reg64(s1))})) return;
     afterDpsub3:
-        call.move(s0, v0);
+        fracY.setFull(call.reg64(v0));
         call.move(a0, s2);
     }
-    if (call.callGuest(8, kDpsub, kAfterDpsub4, {argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kDpsub, kAfterDpsub4, {argIn64(a1, fracY.full())})) return;
 afterDpsub4:
     if (call.callGuest(8, kDptofp, kAfterDptofp2, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp2:

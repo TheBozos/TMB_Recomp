@@ -5,6 +5,7 @@
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 
 namespace
@@ -87,13 +88,14 @@ TMB_ROUTINE(0x1c0110, "brightness__7CsColorv", leaf, f0)
 TMB_ROUTINE(0x1c0120, "load__7CsColorPCQ27CsColor4Data", calls, none)
 {
     constexpr uint32_t kPrinted = 0x1c0140;
+    const RegVar sourceData{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kPrinted)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(a1, sizeof(Data));
-        call.move(s0, a0); // data
-        self = call.reg(s0);
+        sourceData.setFull(call.reg64(a0)); // data
+        self = sourceData;
         if (call.callGuest(8, kPrintf, kPrinted, {argIn(a0, kLoadingText)}))
             return;
     }
@@ -106,12 +108,13 @@ TMB_RESUMES(0x1c0120, 0x1c0140u);
 TMB_ROUTINE(0x1c0170, "save__7CsColorPQ27CsColor4Data", calls, none)
 {
     constexpr uint32_t kPrinted = 0x1c018c;
+    const RegVar dataRecord{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     if (call.from != kPrinted)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0); // data
-        self = call.reg(s0);
+        dataRecord.setFull(call.reg64(a0)); // data
+        self = dataRecord;
         if (call.callGuest(8, kPrintf, kPrinted, {argIn(a0, kSavingText)}))
             return;
     }

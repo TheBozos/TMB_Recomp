@@ -10,6 +10,7 @@
 #include <cstring>
 
 using tmb::decomp::Call;
+using tmb::decomp::RegVar;
 using tmb::decomp::as;
 using tmb::decomp::records::FloatCell;
 using tmb::decomp::argIn;
@@ -172,13 +173,14 @@ TMB_ROUTINE(0x1bff98, "boundFVector__FP8_fvector", calls, none)
     {
         kX = 0x1bffac, kY = 0x1bffb4
     };
+    const RegVar angleVector{call, s0}; // s0, role 1
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.move(s0, a0);
-        fvector = call.reg(s0);
+        angleVector.setFull(call.reg64(a0));
+        fvector = angleVector;
         if (call.callGuest(8, kBoundFAngle, kX))
             return;
         [[fallthrough]];

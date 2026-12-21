@@ -12727,6 +12727,7 @@ TMB_ROUTINE(0x1e12d8, "texSpritePacketBuild__FP13_ParticleType", calls, none)
     {
         kRandomMultiplier = 0x41c64e6d, kRandomIncrement = 0x3039, kLoadColors = 0x1e07e8, kMuldi3 = 0x217ae8, kRandomFrame = 0x1e144c, kColorsLoaded = 0x1e186c, kClearFlag = 0x1e1400, kFrame = 0x1e1430, kTex0 = 0x1e1568, kFrameWord = 0x1e17b0, kAgeWord = 0x1e18c0, kBatch = 0x1e1708, kNotRandom = 0x1e1470, kByAge = 0x1e1494, kMaskAge = 0x1e14c0, kStoreFrame = 0x1e14c8, kMarkFrame = 0x1e14cc, kTexSet = 0x1e14f0, kNextTex0 = 0x1e1598, kSetup = 0x1e15b4, kBatchTag = 0x1e171c, kEmptyBatch = 0x1e1808, kBatchColors = 0x1e1820, kBatchEnd = 0x1e1908, kContinueBatch = 0x1e1954, kStart = 0x1e1958, kNextBatch = 0x1e196c, kEnd = 0x1e197c
     };
+    const RegVar frameCursor{call, s1}; // s1, role 1,2
     const RegVar packetCursor{call, s0}; // s0
     const RegVar particleType{call, s3}; // s3
     const RegVar ageCursor{call, t7}; // t7
@@ -12868,7 +12869,7 @@ clearFlag:
             break;
         if (call.checkpoint(32, kClearFlag)) return;
     }
-    call.move(s1, sp);
+    frameCursor.setFull(call.reg64(sp));
     call.leave(s5, 0);
     if (static_cast<int64_t>(call.reg64(s6)) <= 0)
         goto texSet;
@@ -12889,7 +12890,7 @@ frame:
             const uint32_t frameMaskByte = as<Fx>(particleType)->frameMaskByte;
             const uint64_t seedByte = seedHigh & 0xffull;
             const uint64_t randomFrameIndex = seedByte & wide(frameMaskByte);
-            call.write<uint8_t>(call.reg(s1), static_cast<uint32_t>(randomFrameIndex));
+            call.write<uint8_t>(frameCursor, static_cast<uint32_t>(randomFrameIndex));
             call.leave64(v0, randomFrameIndex);
             call.leave(v1, frameMaskByte);
         }
@@ -12907,7 +12908,7 @@ frame:
                 const uint32_t randomBits = element<&Fx::randomBits>(call.reg(a0) + 0x2b40);
                 const uint32_t randomBitsFrame = randomBits >> 2;
                 const uint64_t bitsFrame = wide(frameMaskByte2) & wide(randomBitsFrame);
-                call.write<uint8_t>(call.reg(s1), static_cast<uint32_t>(bitsFrame));
+                call.write<uint8_t>(frameCursor, static_cast<uint32_t>(bitsFrame));
                 call.leave(v0, randomBitsFrame);
                 call.leave64(v1, bitsFrame);
             }
@@ -12942,13 +12943,13 @@ frame:
             }
         }
     storeFrame:
-        call.write<uint8_t>(call.reg(s1), call.reg(v0));
+        call.write<uint8_t>(frameCursor, call.reg(v0));
     }
 markFrame:
     {
-        const uint32_t frameIndex = call.read<uint8_t>(call.reg(s1));
+        const uint32_t frameIndex = call.read<uint8_t>(frameCursor);
         const uint32_t nextParticle = call.reg(s5) + 1;
-        const uint32_t nextFrameByte = call.reg(s1) + 1;
+        const uint32_t nextFrameByte = frameCursor + 1;
         const uint32_t frameFlagOffset = frameIndex << 1;
         moreParticles = static_cast<int64_t>(wide(nextParticle)) < static_cast<int64_t>(call.reg64(s6));
         const uint32_t frameFlagAt = call.reg(s7) + frameFlagOffset;
@@ -12956,7 +12957,7 @@ markFrame:
         call.leave(v0, frameFlagAt);
         call.leave(v1, moreParticles);
         call.leave(a0, 1);
-        call.leave(s1, nextFrameByte);
+        frameCursor = nextFrameByte;
         call.leave(s5, nextParticle);
     }
     if (wide(moreParticles) != 0)
@@ -13799,6 +13800,9 @@ TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
     {
         kLoadColors = 0x1e07e8, kLoadMatrixIfNecessary = 0x1e0908, kMatrixAdded = 0x1e0f68, kColorsLoaded = 0x1e1128, kByteColorLoop = 0x1e1190, kBatchLoop = 0x1e1078, kBatchDivided = 0x1e108c, kBatchTag = 0x1e10bc, kNoByteColors = 0x1e11dc, kBatchEnd = 0x1e11e8, kContinueBatches = 0x1e122c, kNextBatch = 0x1e1230, kBatchDone = 0x1e1240, kEnd = 0x1e1250
     };
+    const RegVar textureIndex{call, s0}; // s0, role 1
+    const RegVar textureInfoBase{call, s0}; // s0, role 2
+    const RegVar microcodeSize{call, s6}; // s6, role 1
     const RegVar packetCursor{call, cursor}; // cursor
     const RegVar spritesRemaining{call, spritesLeft}; // spritesLeft
     const RegVar particleType{call, type}; // type
@@ -13854,7 +13858,7 @@ TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
         call.leave64(v1, fx);
         call.leave(a0, 0x80u);
         call.leave(s2, 0xe);
-        call.leave(s6, microcodeQwords);
+        microcodeSize = microcodeQwords;
     }
     spritesRemaining = 0x10000000;
     as<Fx>(static_cast<uint32_t>(fx))->packet[0].y = 0;
@@ -13921,9 +13925,9 @@ TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
     packetCursor = packetCursor + 0x10;
     call.write<uint32_t>(packetCursor, call.reg(t0));
     packetCursor = packetCursor + 4;
-    call.leave(s0, as<Fx>(particleType)->texture);
+    textureIndex = as<Fx>(particleType)->texture;
     {
-        const uint32_t textureOffset = call.reg(s0) << 3;
+        const uint32_t textureOffset = textureIndex << 3;
         const uint32_t textureInfoAt = textureOffset + call.reg(v1);
         const uint32_t textureInfo = element<&GameBss::textureInfo>(textureInfoAt + 0x6);
         const uint32_t textureInfo2 = element<&GameBss::textureInfo>(textureInfoAt + 0x4);
@@ -13934,7 +13938,7 @@ TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
         call.leave(v0, heightField);
         call.leave(v1, textureInfo2Minus8);
         call.leave64(t0, sizeWord);
-        call.leave(s0, textureInfoAt);
+        textureInfoBase = textureInfoAt;
     }
     call.write<uint32_t>(packetCursor, static_cast<uint32_t>(sizeWord));
     call.leave64(v1, wide(textureInfo2Minus8) | 0x80000ull);
@@ -13958,7 +13962,7 @@ TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
     call.move(a0, cursor);
     if (call.callGuest(8, kLoadMatrixIfNecessary, kMatrixAdded)) return;
 matrixAdded:
-    call.leave(a1, element<&GameBss::textureInfo>(call.reg(s0) + 0x2));
+    call.leave(a1, element<&GameBss::textureInfo>(textureInfoBase + 0x2));
     call.leave(a2, call.reg(v0) << 2);
     call.leave(a0, 0x680000);
     call.leave(v1, 0x6c020000);
@@ -13983,7 +13987,7 @@ matrixAdded:
     packetCursor = packetCursor + 4;
     call.leave64(v0, call.reg64(v0) ^ 0x44ull);
     call.leave64(a2, call.reg64(a2) | call.reg64(a3));
-    call.leave(v1, element<&GameBss::textureInfo>(call.reg(s0) + 0x2));
+    call.leave(v1, element<&GameBss::textureInfo>(textureInfoBase + 0x2));
     if (call.reg64(v0) == 0)
         call.leave64(a1, call.reg64(s2));
     call.leave(a0, 0x680000);
@@ -13994,7 +13998,7 @@ matrixAdded:
     call.leave(v1, call.reg(v1) << 3);
     call.write<uint32_t>(packetCursor + 0xc, call.reg(a2));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, element<&GameBss::textureInfo>(call.reg(s0) + 0x2));
+    call.leave(v0, element<&GameBss::textureInfo>(textureInfoBase + 0x2));
     packetCursor = packetCursor + 0x10;
     call.leave(a1, element<&GameBss::TEX0>(call.reg(v1)));
     call.leave(a3, 6);
@@ -14025,7 +14029,7 @@ matrixAdded:
     if (static_cast<int64_t>(spritesRemaining.full()) <= 0)
         goto end;
     {
-        const uint32_t vuSpace = 0x2dcu - call.reg(s6);
+        const uint32_t vuSpace = 0x2dcu - microcodeSize;
         const uint32_t spaceSign = vuSpace >> 31;
         const uint32_t mscalAddress2 = 0x390u >> 3;
         const uint32_t spaceRounded = vuSpace + spaceSign;
@@ -14578,6 +14582,8 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     {
         kLoadMatrixIfNecessary = 0x1e0908, kMemcpy = 0x21d008, kColorsCopied = 0x1e1fb8, kMatrixAdded = 0x1e1fd8, kDefaultColor = 0x1e1f50, kOneColor = 0x1e1f58, kColorList = 0x1e1f78, kMatrix = 0x1e1fc4, kCountUnsigned = 0x1e2044, kConstants = 0x1e2064, kBatchSize = 0x1e211c
     };
+    const RegVar microcodeSegment{call, s3}; // s3, role 1
+    const RegVar labelSegment{call, s4}; // s4, role 1
     const RegVar packetCursor{call, cursor}; // cursor
     const RegVar packetHeader{call, header}; // header
     const RegVar particleType{call, type}; // type
@@ -14624,11 +14630,11 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     call.move(type, a0);
     call.leave64(a3, 0xffffffffffff0000ull | 0xfff0ull);
     call.leave(v0, particleType + 0xc);
-    call.leave(s3, 0x230000);
-    microcodePage = call.reg(s3);
+    microcodeSegment = 0x230000;
+    microcodePage = microcodeSegment;
     packetHeader.setFull(call.reg64(v0) & call.reg64(a3));
-    call.leave(s4, 0x230000);
-    labelPage = call.reg(s4);
+    labelSegment = 0x230000;
+    labelPage = labelSegment;
     as<Fx>(particleType)->capacity = maxParticles2;
     call.leave(a1, 0x230000u + 0x10);
     as<Fx>(packetHeader)->packet[0].x = 0;
@@ -14992,6 +14998,9 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
     {
         kLoadMatrixIfNecessary = 0x1e0908, kMemcpy = 0x21d008, kColorsCopied = 0x1e2970, kMatrixAdded = 0x1e2a60, kPadColorLoop = 0x1e2988, kPadLoop = 0x1e2ca8, kDefaultColor = 0x1e2930, kOneColor = 0x1e2938, kColorList = 0x1e2954, kPadColors = 0x1e2974, kColorsPadded = 0x1e29ac, kUnpack = 0x1e29b8, kCountUnsigned = 0x1e2aec, kScales = 0x1e2b08, kFade = 0x1e2b78, kBatch = 0x1e2c4c, kDone = 0x1e2cc8
     };
+    const RegVar textureInfoBase{call, s1}; // s1, role 1
+    const RegVar microcodeSegment{call, s3}; // s3, role 1
+    const RegVar labelSegment{call, s4}; // s4, role 1
     const RegVar packetCursor{call, cursor}; // cursor
     const RegVar particleType{call, type}; // type
     uint32_t microcodePage = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -15068,10 +15077,10 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
         as<Fx>(call.reg(v1) - 0x10)->packet[1].w = 0;
         call.leave(a0, sym::TextureInfo.address);
         call.leave(a1, sym::texId.address);
-        call.leave(s3, 0x230000);
-        microcodePage = call.reg(s3);
-        call.leave(s4, 0x230000);
-        labelPage = call.reg(s4);
+        microcodeSegment = 0x230000;
+        microcodePage = microcodeSegment;
+        labelSegment = 0x230000;
+        labelPage = labelSegment;
     }
     texture = as<Fx>(particleType)->texture;
     {
@@ -15088,8 +15097,8 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
         call.leave(v1, 0x200000);
         call.leave64(a2, colorUnpackNum);
         call.leave(a3, sym::TEX0.address);
-        call.leave(s1, textureInfoAt);
-        textureInfoAtSaved = call.reg(s1);
+        textureInfoBase = textureInfoAt;
+        textureInfoAtSaved = textureInfoBase;
     }
     call.leave(v1, particleType + 0x190c);
     texId = element<&GameBss::texId>(texIdAt);

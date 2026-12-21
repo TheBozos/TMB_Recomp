@@ -137,6 +137,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     {
         kManhatDist = 0x1dbb28, kFirstMeasured = 0x1119b4, kNextPoint = 0x1119c0, kMeasured = 0x1119d0
     };
+    const RegVar pointCursor{call, s1}; // s1, role 1,2
     const RegVar attractIndex{call, s2}; // s2
     uint32_t index = attractIndex; // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -168,7 +169,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
                 self = static_cast<uint32_t>(bossArg);
                 call.leave(a1, target);
                 call.leave64(s0, bossArg);
-                call.leave(s1, secondPoint);
+                pointCursor = secondPoint;
                 attractIndex = 1;
                 index = attractIndex;
             }
@@ -189,7 +190,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         if (at == kNextPoint)
         {
             position();
-            if (call.callGuest(8, kManhatDist, kMeasured, {argIn64(a1, call.reg64(s1))}))
+            if (call.callGuest(8, kManhatDist, kMeasured, {argIn64(a1, pointCursor.full())}))
                 return;
         }
         else if (at != kMeasured)
@@ -205,7 +206,7 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
         index = attractIndex;
         const bool more = static_cast<int32_t>(index) < 8;
         call.leave(v0, more);
-        call.leave(s1, call.reg(s1) + 0x30);
+        pointCursor = pointCursor + 0x30;
         if (!more)
             break;
         if (call.checkpoint(32, kNextPoint))
@@ -233,6 +234,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         kManhatDist = 0x1dbb28, kNextPlayer = 0x111808, kMeasured = 0x111828
     };
     constexpr uint32_t kFar = 0x461c4000 /* 10000f */;
+    const RegVar highOffset{call, s4}; // s4, role 1
     const RegVar playerNumber{call, s2}; // s2
     uint32_t gameHighOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t player = playerNumber; // what s2 holds (a resume re-enters here)
@@ -271,8 +273,8 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         }
         if (static_cast<int32_t>(playerCountSaved) <= 0)
             return finish();
-        call.leave(s4, 0x1b0000);
-        gameHighOffset = call.reg(s4);
+        highOffset = 0x1b0000;
+        gameHighOffset = highOffset;
         at = kNextPlayer;
     }
     for (;;)
@@ -711,6 +713,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
     };
     constexpr uint32_t kStrafingSpeed = 0x41c38e39 /* 24.4444f */, kHitInfo = 0x150560;
     constexpr uint32_t kSpecial = 0x29a, kSpecial2 = 0x3e8;
+    const RegVar hitDamage{call, s1}; // s1, role 1
     uint32_t finalBoss = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
@@ -754,7 +757,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
                 const uint64_t whereSaved = whereArg;
                 call.leave(v0, healthCopy);
                 call.leave64(s0, bossArg);
-                call.leave64(s1, damageSaved);
+                hitDamage.setFull(damageSaved);
                 call.leave64(s2, howSaved);
                 call.leave64(s3, whereSaved);
             }
@@ -767,7 +770,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         call.leave(v0, kSpecial);
         if (!shield)
         {
-            const bool special = call.reg64(s1) == call.reg64(v0);
+            const bool special = hitDamage.full() == call.reg64(v0);
             call.leave(a0, game());
             if (special)
                 return finish();
@@ -777,11 +780,11 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         }
         else
         {
-            bool counts = call.reg64(s1) == call.reg64(v0);
+            bool counts = hitDamage.full() == call.reg64(v0);
             call.leave(v0, kSpecial2);
             if (!counts)
             {
-                counts = call.reg64(s1) == call.reg64(v0);
+                counts = hitDamage.full() == call.reg64(v0);
                 call.leave(v0, game());
             }
             if (!counts)
@@ -987,6 +990,9 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         kSoundDiced = 0x111e38, kSounded = 0x111e50
     };
     constexpr uint32_t kDrop = 0x3e19999a /* 0.15f */, kTurn = 0x3d567750 /* 0.0523599f */;
+    const RegVar thisBoss{call, s0}; // s0, role 1
+    const RegVar bodyCs{call, s0}; // s0, role 2
+    const RegVar bodyPosition{call, s0}; // s0, role 3
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &zero = f[22]; // f22
@@ -1027,13 +1033,13 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
     case 0:
     {
         call.open64(0x50, {{s0, 0x10}, {ra, 0x20}});
-        call.move(s0, a0);
+        thisBoss.setFull(call.reg64(a0));
         // type: s0 FinalBoss
         const uint32_t sp = call.sp();
         as<FinalBossUpdateDeathFrame>(sp)->savedF22 = f[22];
         as<FinalBossUpdateDeathFrame>(sp)->savedF21 = f[21];
         as<FinalBossUpdateDeathFrame>(sp)->savedF20 = f[20];
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = thisBoss;
         call.leave(v0, as<FinalBoss>(self)->deathTimer + 1);
         const bool falling = static_cast<int32_t>(call.reg(v0)) < 120;
         call.leave(v1, falling);
@@ -1070,7 +1076,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         [[fallthrough]];
     }
     case kTurned:
-        if (call.callGuest(8, kApply, kApplied, {argIn(a0, call.reg(s0) + 0xa0), argIn(a1, call.reg(s0) + 0x50), argIn(a2, call.sp())}))
+        if (call.callGuest(8, kApply, kApplied, {argIn(a0, thisBoss + 0xa0), argIn(a1, thisBoss + 0x50), argIn(a2, call.sp())}))
             return;
         [[fallthrough]];
     case kApplied:
@@ -1091,7 +1097,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], zero));
         call.leave(v0, 0x78);
         if (bozo::fcond(ctx))
-            as<FinalBoss>(call.reg(s0))->deathTimer = 0x78;
+            as<FinalBoss>(thisBoss)->deathTimer = 0x78;
         if (call.callGuest(8, kRand, kDiced, {argIn(a0, 0), argIn(a1, 0xf)}))
             return;
         [[fallthrough]];
@@ -1191,16 +1197,16 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
             return;
         [[fallthrough]];
     case kFx4:
-        call.leave(s0, body());
+        bodyCs = body();
         call.leave(a0, 0);
         call.leave(a1, 0x14);
-        call.leave(s0, call.reg(s0) + 0x10); // the body's position (s0 is put back at the end)
+        bodyPosition = bodyCs + 0x10; // the body's position (s0 is put back at the end)
         if (call.callGuest(8, kRand, kSoundDiced))
             return;
         [[fallthrough]];
     case kSoundDiced:
         randResult = call.reg(v0);
-        if (call.callGuest(8, kDestructibleSound, kSounded, {argIn64(a0, call.reg64(s0)), argIn(a2, randResult + 3), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x578)}))
+        if (call.callGuest(8, kDestructibleSound, kSounded, {argIn64(a0, bodyPosition.full()), argIn(a2, randResult + 3), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x578)}))
             return;
         [[fallthrough]];
     case kSounded:
@@ -1497,6 +1503,7 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kSmoothEasyIn = 0x1ee1c8, kAfterSmoothEasyIn1 = 0x111640, kAfterSmoothEasyIn2 = 0x1116b4, kAfterSmoothEasyIn3 = 0x111744, kAfterSmoothEasyIn4 = 0x111774, kAfterTransform = 0x111788, kAfterMathfAddVector = 0x11179c, kAfterHdReparentCsGrid = 0x1117a4
     };
+    const RegVar boss{call, s0}; // s0, role 1
     uint32_t finalBossSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1533,8 +1540,8 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
         state = as<FinalBoss>(static_cast<uint32_t>(finalBoss))->state;
         call.leave(v0, 5);
         call.leave(v1, state);
-        call.leave64(s0, finalBoss);
-        finalBossSaved = call.reg(s0);
+        boss.setFull(finalBoss);
+        finalBossSaved = boss;
     }
     if (wide(state) == 0)
     {
@@ -1800,6 +1807,10 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
     {
         kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00, kDispatchHit = 0x142d98, kPlayRammerImpactSound = 0x171d68, kHdPntSphereTest = 0x1c4e70, kInverseTransform1da1e8 = 0x1da1e8, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterTransform = 0x11201c, kAfterMathfAddVector = 0x112030, kAfterHdPntSphereTest = 0x112054, kAfterIsInteractiveAVehicle = 0x11206c, kAfterInitTakeHitInfo1 = 0x1120a8, kAfterMathfSubVector1 = 0x1120c4, kAfterDispatchHit1 = 0x1120ec, kAfterMathfSubVector2 = 0x112104, kAfterInverseTransform = 0x112118, kAfterMathfRandf1 = 0x112124, kAfterMathfRandf2 = 0x112140, kAfterMathfRandf3 = 0x11215c, kAfterParticleCreateFx1 = 0x112184, kAfterMathfRandf4 = 0x112190, kAfterMathfRandf5 = 0x1121ac, kAfterMathfRandf6 = 0x1121c8, kAfterParticleCreateFx2 = 0x1121f0, kAfterMathfRandf7 = 0x1121fc, kAfterMathfRandf8 = 0x112218, kAfterMathfRandf9 = 0x112234, kAfterParticleCreateFx3 = 0x11225c, kAfterPlayRammerImpactSound = 0x11226c, kAfterInitTakeHitInfo2 = 0x112288, kAfterMathfSubVector3 = 0x1122a4, kAfterDispatchHit2 = 0x1122cc, kAfterMathfRand = 0x1122e0, kAfterParticleCreateFx4 = 0x112300, kNextPoint = 0x112008
     };
+    const RegVar thisBoss{call, s0}; // s0, role 1
+    const RegVar contactCursor{call, s3}; // s3, role 1,2
+    const RegVar toPlayerVector{call, s4}; // s4, role 1
+    const RegVar spherePoint{call, s5}; // s5, role 1
     const RegVar hitResultAt{call, s1}; // s1
     const RegVar contactIndex{call, s2}; // s2
     uint32_t hdResult = hitResultAt; // what s1 holds (a resume re-enters here)
@@ -1894,14 +1905,14 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
         zero = 0;
         call.leave(at, 0x3f800000);
         call.leave(v0, ramSound2);
-        call.leave64(s0, bossArg);
-        self = call.reg(s0);
+        thisBoss.setFull(bossArg);
+        self = thisBoss;
         hitResultAt = hdResultAt;
         hdResult = hitResultAt;
         contactIndex = 0;
-        call.leave(s3, contactPoint);
-        call.leave(s4, toPlayerAt);
-        call.leave(s5, sphereAt);
+        contactCursor = contactPoint;
+        toPlayerVector = toPlayerAt;
+        spherePoint = sphereAt;
         call.leave(s6, 1);
         call.leave(s7, hitVehicleAt);
         call.leave(fp, randomSparkAt);
@@ -1909,7 +1920,7 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
 nextPoint:
     {
         const uint32_t cs = as<FinalBoss>(self)->cs;
-        const uint64_t vector = call.reg64(s3);
+        const uint64_t vector = contactCursor.full();
         const uint64_t out2 = call.reg64(sp);
         const uint32_t csPlus32 = cs + 0x20;
         if (call.callGuest(8, kTransform1da298, kAfterTransform, {argIn(a0, csPlus32), argIn64(a1, vector), argIn64(a2, out2)})) return;
@@ -1927,7 +1938,7 @@ afterMathfAddVector:
         const uint32_t hierCsPool = as<FinalBoss>(self)->cs;
         // type: hierCsPool HierCsPool
         const uint64_t testPoint = call.reg64(sp);
-        const uint64_t prev = call.reg64(s5);
+        const uint64_t prev = spherePoint.full();
         const uint64_t result = hitResultAt.full();
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool)->epNode;
         // type: hierhead2 hierhead
@@ -1985,7 +1996,7 @@ afterInitTakeHitInfo1:
         const uint32_t cs3 = as<FinalBoss>(self)->cs;
         const uint64_t difference2 = call.reg64(sp);
         as<TakeHitDat>(call.reg(v0))->special = 0;
-        const uint64_t rhs2 = call.reg64(s5);
+        const uint64_t rhs2 = spherePoint.full();
         const uint32_t cs3Plus16 = cs3 + 0x10;
         as<TakeHitDat>(call.reg(v0))->point = hdResult;
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1, {argIn64(a0, difference2), argIn(a1, cs3Plus16), argIn64(a2, rhs2)})) return;
@@ -2009,7 +2020,7 @@ afterMathfSubVector1:
 afterDispatchHit1:
     {
         const uint32_t closestPlayer = as<FinalBoss>(self)->closestPlayer;
-        const uint64_t difference3 = call.reg64(s4);
+        const uint64_t difference3 = toPlayerVector.full();
         const uint32_t cs4 = as<FinalBoss>(self)->cs;
         const uint32_t lhs = closestPlayer + 0x1d0;
         const uint32_t cs4Plus16 = cs4 + 0x10;
@@ -2018,8 +2029,8 @@ afterDispatchHit1:
 afterMathfSubVector2:
     {
         const uint32_t cs5 = as<FinalBoss>(self)->cs;
-        const uint64_t out = call.reg64(s4);
-        const uint64_t result2 = call.reg64(s4);
+        const uint64_t out = toPlayerVector.full();
+        const uint64_t result2 = toPlayerVector.full();
         const uint32_t cs5Plus32 = cs5 + 0x20;
         if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn(a0, cs5Plus32), argIn64(a1, out), argIn64(a2, result2)})) return;
     }
@@ -2201,7 +2212,7 @@ hitOther:
             const uint32_t cs6 = as<FinalBoss>(self)->cs;
             const uint64_t difference = call.reg64(sp);
             as<TakeHitDat>(call.reg(v0))->special = call.reg(s6);
-            const uint64_t rhs3 = call.reg64(s5);
+            const uint64_t rhs3 = spherePoint.full();
             const uint32_t cs6Plus16 = cs6 + 0x10;
             as<TakeHitDat>(call.reg(v0))->point = hdResult;
             if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3, {argIn64(a0, difference), argIn(a1, cs6Plus16), argIn64(a2, rhs3)})) return;
@@ -2247,7 +2258,7 @@ next:
     hitResultAt = hdResult + 0x40;
     hdResult = hitResultAt;
     call.leave(v0, static_cast<int64_t>(contactIndex.full()) < 8);
-    call.leave(s3, call.reg(s3) + 0x10);
+    contactCursor = contactCursor + 0x10;
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextPoint)) return;
@@ -2958,6 +2969,16 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     {
         kAiInit = 0x1000c0, kAiSetAggressiveness = 0x1010b8, kUpdateRot = 0x111340, kUpdateTrans = 0x111550, kGetClosestPlayer = 0x1117c0, kGetNextAttractPt = 0x111870, kGetHeading = 0x111a18, kUpdateDeath = 0x111c50, kCheckCollision = 0x111f80, kDriverSetDrivingMode = 0x128520, kGetVehicleFromName = 0x130e48, kAddRadarSignal = 0x1402a0, kPlayTankerHornSound = 0x171c90, kPlayCreakySound = 0x171c98, kPlayRicoOpenSound = 0x171dc8, kPlayRicoReloadSound = 0x171ec8, kUpdateBossSound = 0x171f50, kUpdateHelicopterSound = 0x178848, kPlayHelicopterMachineGunSound = 0x17d728, kVehicleEnable = 0x1a3b98, kCreateStaticWeapon = 0x1b7590, kAnimationStart = 0x1bde30, kAnimationStartReverse = 0x1bdee0, kAnimationPause = 0x1be190, kAnimationSetToBeginning = 0x1be3c8, kAnimationIsRunning = 0x1be660, kBoundFAngle = 0x1bffc8, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfManhatDist2D = 0x1dbbf0, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfSetFVector = 0x1dc008, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kPlightSetPosition = 0x1eb180, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAfterMathfCopyVector = 0x10f800, kAfterUpdateDeath = 0x10f814, kAfterGetClosestPlayer = 0x10f824, kAfterGetHeading1 = 0x10f878, kAfterBoundFAngle1 = 0x10f894, kAfterSmoothEasyIn1 = 0x10f8b4, kAfterSmoothEasyInAngle1 = 0x10f8d0, kAfterMathfManhatDist2D1 = 0x10f8e4, kAfterGetNextAttractPt = 0x10f90c, kAfterSmoothEasyIn2 = 0x10f964, kAfterSmoothEasyIn3 = 0x10f980, kAfterUpdateRot1 = 0x10f9b8, kAfterGetHeading2 = 0x10f9dc, kAfterBoundFAngle2 = 0x10f9fc, kAfterSmoothEasyIn4 = 0x10fa1c, kAfterSmoothEasyInAngle2 = 0x10fa38, kAfterUpdateRot2 = 0x10fa4c, kAfterSmoothEasyIn5 = 0x10fa80, kAfterUpdateTrans1 = 0x10fa8c, kAfterMathfRand1 = 0x10fadc, kAfterGetHeading3 = 0x10fb64, kAfterBoundFAngle3 = 0x10fb84, kAfterSmoothEasyIn6 = 0x10fba4, kAfterSmoothEasyInAngle3 = 0x10fbc0, kAfterUpdateRot3 = 0x10fbd4, kAfterSmoothEasyIn7 = 0x10fbe8, kAfterUpdateTrans2 = 0x10fbf4, kAfterGetHeading4 = 0x10fc40, kAfterBoundFAngle4 = 0x10fc5c, kAfterSmoothEasyIn8 = 0x10fc7c, kAfterSmoothEasyInAngle4 = 0x10fc9c, kAfterBoundFAngle5 = 0x10fcb4, kAfterMathfManhatDist2D2 = 0x10fd00, kAfterAnimationStart1 = 0x10fd38, kAfterPlayRicoOpenSound = 0x10fd4c, kAfterPlayRicoReloadSound = 0x10fd5c, kAfterSmoothEasyIn9 = 0x10fd98, kAfterAnimationIsRunning = 0x10fda4, kAfterAnimationStart2 = 0x10fdcc, kAfterSmoothEasyIn10 = 0x10fe00, kAfterSmoothEasyIn11 = 0x10fe24, kAfterMathfRand2 = 0x10fe48, kAfterMathfRand3 = 0x10fe5c, kAfterMathfSetFVector1 = 0x10fe80, kAfterMathfSetFVector2 = 0x10fea8, kAfterTransform1 = 0x10febc, kAfterMathfAddVector1 = 0x10fed0, kAfterMathfRotationFromPointToPoint1 = 0x10fee8, kAfterCreateStaticWeapon1 = 0x10ff30, kAfterUpdateRot4 = 0x10ff48, kAfterUpdateTrans3 = 0x10ff50, kAfterMathfRotationFromPointToPoint2 = 0x10ff70, kAfterBoundFAngle6 = 0x10ffac, kAfterSmoothEasyIn12 = 0x10ffcc, kAfterSmoothEasyInAngle5 = 0x10ffe8, kAfterSmoothEasyInAngle6 = 0x110004, kAfterUpdateRot5 = 0x110018, kAfterSmoothEasyIn13 = 0x110030, kAfterUpdateTrans4 = 0x11003c, kAfterSmoothEasyIn14 = 0x110070, kAfterAnimationStart3 = 0x1100d8, kAfterFrontGun1 = 0x110114, kAfterMathfAddVector2 = 0x110128, kAfterCreateStaticWeapon2 = 0x11016c, kAfterPlayHelicopterMachineGunSound1 = 0x110174, kAfterMathfRand4 = 0x11018c, kAfterRicoLauncher1 = 0x1101b0, kAfterMathfAddVector3 = 0x1101c4, kAfterCreateStaticWeapon3 = 0x110208, kAfterAnimationSetToBeginning1 = 0x11021c, kAfterAnimationSetToBeginning2 = 0x110230, kAfterAnimationSetToBeginning3 = 0x110268, kAfterAnimationPause = 0x110270, kAfterAnimationStartReverse = 0x11027c, kAfterGetVehicleFromName1 = 0x110298, kAfterAiInit1 = 0x1102a8, kAfterAiSetAggressiveness1 = 0x1102b4, kAfterVehicleEnable1 = 0x1102c0, kAfterDriverSetDrivingMode1 = 0x1102cc, kAfterPlayTankerHornSound = 0x1102d8, kAfterMathfManhatDist2D3 = 0x1102f0, kAfterUpdateRot6 = 0x110328, kAfterSmoothEasyIn15 = 0x11033c, kAfterUpdateTrans5 = 0x110348, kAfterMathfRand5 = 0x110374, kAfterMathfRand6 = 0x110384, kAfterMathfSetFVector3 = 0x1103a8, kAfterMathfSetFVector4 = 0x1103d0, kAfterTransform2 = 0x1103e4, kAfterMathfAddVector4 = 0x1103f8, kAfterMathfRotationFromPointToPoint3 = 0x110414, kAfterCreateStaticWeapon4 = 0x110458, kAfterMathfRand7 = 0x110474, kAfterMathfRand8 = 0x110484, kAfterMathfSetFVector5 = 0x1104a8, kAfterMathfSetFVector6 = 0x1104d0, kAfterTransform3 = 0x1104e4, kAfterMathfAddVector5 = 0x1104f8, kAfterMathfRotationFromPointToPoint4 = 0x110514, kAfterCreateStaticWeapon5 = 0x110558, kAfterPlayCreakySound = 0x110588, kAfterMathfRand9 = 0x11059c, kAfterMathfRand10 = 0x1105ec, kAfterMathfRotationFromPointToPoint5 = 0x110660, kAfterBoundFAngle7 = 0x11067c, kAfterSmoothEasyIn16 = 0x11069c, kAfterSmoothEasyInAngle7 = 0x1106bc, kAfterBoundFAngle8 = 0x1106d4, kAfterSmoothEasyIn17 = 0x110748, kAfterSmoothEasyIn18 = 0x110780, kAfterSmoothEasyIn19 = 0x1107a0, kAfterUpdateRot7 = 0x1107b4, kAfterUpdateTrans6 = 0x1107bc, kAfterMathfRotationFromPointToPoint6 = 0x110824, kAfterAnimationStart4 = 0x110844, kAfterFrontGun2 = 0x110880, kAfterMathfAddVector6 = 0x110894, kAfterCreateStaticWeapon6 = 0x1108d8, kAfterPlayHelicopterMachineGunSound2 = 0x1108e0, kAfterMathfRand11 = 0x1108f8, kAfterRicoLauncher2 = 0x11091c, kAfterMathfAddVector7 = 0x110930, kAfterCreateStaticWeapon7 = 0x110974, kAfterMathfRand12 = 0x110998, kAfterMathfRand13 = 0x1109ac, kAfterMathfSetFVector7 = 0x1109d0, kAfterMathfSetFVector8 = 0x1109f8, kAfterTransform4 = 0x110a0c, kAfterMathfAddVector8 = 0x110a20, kAfterMathfRand14 = 0x110a68, kAfterMathfRand15 = 0x110a7c, kAfterMathfSetFVector9 = 0x110aa0, kAfterMathfSetFVector10 = 0x110ac8, kAfterTransform5 = 0x110adc, kAfterMathfAddVector9 = 0x110af0, kAfterCreateStaticWeapon8 = 0x110b34, kAfterAnimationSetToBeginning4 = 0x110b4c, kAfterMathfManhatDist2D4 = 0x110b70, kAfterAnimationSetToBeginning5 = 0x110bb8, kAfterMathfRotationFromPointToPoint7 = 0x110bd8, kAfterBoundFAngle9 = 0x110c10, kAfterSmoothEasyIn20 = 0x110c30, kAfterSmoothEasyInAngle8 = 0x110c50, kAfterBoundFAngle10 = 0x110c68, kAfterSmoothEasyIn21 = 0x110cdc, kAfterSmoothEasyIn22 = 0x110cf8, kAfterSmoothEasyIn23 = 0x110d20, kAfterSmoothEasyIn24 = 0x110d3c, kAfterMathfRotationFromPointToPoint8 = 0x110d60, kAfterMathfRand16 = 0x110d78, kAfterRicoLauncher3 = 0x110d9c, kAfterMathfAddVector10 = 0x110db0, kAfterCreateStaticWeapon9 = 0x110df4, kAfterMathfRand17 = 0x110e18, kAfterMathfRand18 = 0x110e2c, kAfterMathfSetFVector11 = 0x110e50, kAfterMathfSetFVector12 = 0x110e78, kAfterTransform6 = 0x110e8c, kAfterMathfAddVector11 = 0x110ea0, kAfterCreateStaticWeapon10 = 0x110ee4, kAfterMathfRand19 = 0x110f00, kAfterMathfRand20 = 0x110f14, kAfterMathfSetFVector13 = 0x110f38, kAfterMathfSetFVector14 = 0x110f60, kAfterTransform7 = 0x110f74, kAfterMathfAddVector12 = 0x110f88, kAfterCreateStaticWeapon11 = 0x110fcc, kAfterUpdateRot8 = 0x110fd8, kAfterUpdateTrans7 = 0x110fe8, kAfterMathfManhatDist2D5 = 0x11102c, kAfterMathfManhatDist2D6 = 0x111068, kAfterUpdateRot9 = 0x1110a4, kAfterSmoothEasyIn25 = 0x1110b8, kAfterUpdateTrans8 = 0x1110c4, kAfterParticleKillFx = 0x1110f8, kAfterTransform8 = 0x11112c, kAfterMathfAddVector13 = 0x111140, kAfterCheckCollision = 0x11118c, kAfterAddRadarSignal = 0x1111e0, kAfterUpdateHelicopterSound = 0x111218, kAfterUpdateBossSound = 0x11123c, kAfterGetVehicleFromName2 = 0x11124c, kAfterParticleCreateFx = 0x111294, kAfterAiInit2 = 0x1112a4, kAfterAiSetAggressiveness2 = 0x1112b0, kAfterVehicleEnable2 = 0x1112bc, kAfterDriverSetDrivingMode2 = 0x1112c8, kAfterPlightSetPosition = 0x1112e0, kRepeat1111c0 = 0x1111c0
     };
+    const RegVar waypointAt{call, s0}; // s0, role 1
+    const RegVar ramPosVector{call, s0}; // s0, role 3,4,5,8,10,12,13,15,17,18,20,23
+    const RegVar attackPick{call, s0}; // s0, role 11
+    const RegVar hudRecord{call, s0}; // s0, role 24
+    const RegVar respawnCar{call, s0}; // s0, role 26
+    const RegVar boss{call, s1}; // s1, role 1
+    const RegVar bossSound{call, s2}; // s2, role 8,16,19
+    const RegVar aimAngles{call, s2}; // s2, role 17,18
+    const RegVar viewIndex{call, s3}; // s3, role 2,3
+    const RegVar theGame{call, s4}; // s4, role 1
     uint32_t gameHighSavedSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t finalBossSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3360,8 +3381,8 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(a0, destination);
         call.leave(a1, csPlus16);
-        call.leave64(s1, finalBoss);
-        finalBossSaved = call.reg(s1);
+        boss.setFull(finalBoss);
+        finalBossSaved = boss;
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
@@ -3376,7 +3397,7 @@ afterMathfCopyVector:
         call.leave(a0, sdata->game);
         goto common;
     }
-    if (call.callGuest(8, kGetClosestPlayer, kAfterGetClosestPlayer, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kGetClosestPlayer, kAfterGetClosestPlayer, {argIn64(a0, boss.full())})) return;
 afterGetClosestPlayer:
     waypoint = as<FinalBoss>(finalBossSaved)->waypoint;
     call.leave(v0, waypoint);
@@ -3390,7 +3411,7 @@ afterGetClosestPlayer:
         const uint32_t currentWaypoint = finalBossSaved + waypointOffset;
         call.leave(v0, waypointOffset);
         call.leave(a0, stateBelow9);
-        call.leave(s0, currentWaypoint);
+        waypointAt = currentWaypoint;
     }
     if (wide(stateBelow9) == 0)
         goto collide;
@@ -3411,8 +3432,8 @@ afterGetClosestPlayer:
 state0:
     {
         const uint32_t cs2 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t bossArg = call.reg64(s1);
-        const uint64_t waypointArg = call.reg64(s0);
+        const uint64_t bossArg = boss.full();
+        const uint64_t waypointArg = waypointAt.full();
         f[22] = 0x38d1b717u; // 0.0001f
         const uint32_t from5 = cs2 + 0x10;
         if (call.callGuest(8, kGetHeading, kAfterGetHeading1, {argIn64(a0, bossArg), argIn(a1, from5), argIn64(a2, waypointArg)})) return;
@@ -3455,7 +3476,7 @@ afterSmoothEasyIn1:
 afterSmoothEasyInAngle1:
     {
         const uint32_t cs3 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t waypointArg2 = call.reg64(s0);
+        const uint64_t waypointArg2 = waypointAt.full();
         call.write<uint32_t>(cs3 + 0x68, f[0]);
         const uint32_t cs3Plus16 = cs3 + 0x10;
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1, {argIn(a0, cs3Plus16), argIn64(a1, waypointArg2)})) return;
@@ -3467,7 +3488,7 @@ afterMathfManhatDist2D1:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], 0x42c80000u));
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kGetNextAttractPt, kAfterGetNextAttractPt, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kGetNextAttractPt, kAfterGetNextAttractPt, {argIn64(a0, boss.full())})) return;
     afterGetNextAttractPt:
         call.write<uint32_t>(finalBossSaved + 0x94, f[22]);
         goto state0Part7;
@@ -3525,7 +3546,7 @@ afterSmoothEasyIn3:
     as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
 state0Part7:
     f[12] = f[21];
-    if (call.callGuest(8, kUpdateRot, kAfterUpdateRot1, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateRot, kAfterUpdateRot1, {argIn64(a0, boss.full())})) return;
 afterUpdateRot1:
     call.leave(s2, finalBossSaved + 0x9e4);
     goto afterUpdateRot4;
@@ -3533,9 +3554,9 @@ state1:
     {
         const uint32_t cs4 = as<FinalBoss>(finalBossSaved)->cs;
         as<FinalBoss>(finalBossSaved)->flightMode = 3u;
-        const uint64_t waypointArg3 = call.reg64(s0);
+        const uint64_t waypointArg3 = waypointAt.full();
         const uint32_t from8 = cs4 + 0x10;
-        const uint64_t bossArg2 = call.reg64(s1);
+        const uint64_t bossArg2 = boss.full();
         call.leave(v0, 3);
         if (call.callGuest(8, kGetHeading, kAfterGetHeading2, {argIn64(a0, bossArg2), argIn(a1, from8), argIn64(a2, waypointArg3)})) return;
     }
@@ -3580,7 +3601,7 @@ afterSmoothEasyInAngle2:
         const uint32_t hierCsPool3 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool3 HierCsPool
         f[12] = f[21];
-        const uint64_t finalBoss4 = call.reg64(s1);
+        const uint64_t finalBoss4 = boss.full();
         as<HierCsPool>(hierCsPool3)->yaw = f[0];
         call.leave(v0, hierCsPool3);
         if (call.callGuest(8, kUpdateRot, kAfterUpdateRot2, {argIn64(a0, finalBoss4)})) return;
@@ -3609,7 +3630,7 @@ afterUpdateRot2:
     afterSmoothEasyIn5:
         as<FinalBoss>(finalBossSaved)->speed = f[0];
     }
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans1, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans1, {argIn64(a0, boss.full())})) return;
 afterUpdateTrans1:
     {
         const uint32_t hierCsPool5 = as<FinalBoss>(finalBossSaved)->cs;
@@ -3682,9 +3703,9 @@ state1Part7:
 state2:
     {
         const uint32_t cs5 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t waypointArg4 = call.reg64(s0);
+        const uint64_t waypointArg4 = waypointAt.full();
         as<FinalBoss>(finalBossSaved)->flightMode = 0;
-        const uint64_t bossArg3 = call.reg64(s1);
+        const uint64_t bossArg3 = boss.full();
         f[20] = 0x38d1b717u; // 0.0001f
         const uint32_t from9 = cs5 + 0x10;
         if (call.callGuest(8, kGetHeading, kAfterGetHeading3, {argIn64(a0, bossArg3), argIn(a1, from9), argIn64(a2, waypointArg4)})) return;
@@ -3730,7 +3751,7 @@ afterSmoothEasyInAngle3:
         const uint32_t hierCsPool7 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool7 HierCsPool
         f[12] = f[21];
-        const uint64_t finalBoss5 = call.reg64(s1);
+        const uint64_t finalBoss5 = boss.full();
         as<HierCsPool>(hierCsPool7)->yaw = f[0];
         call.leave(v0, hierCsPool7);
         if (call.callGuest(8, kUpdateRot, kAfterUpdateRot3, {argIn64(a0, finalBoss5)})) return;
@@ -3743,7 +3764,7 @@ afterUpdateRot3:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn7)) return;
 afterSmoothEasyIn7:
     as<FinalBoss>(finalBossSaved)->speed = f[0];
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans2, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans2, {argIn64(a0, boss.full())})) return;
 afterUpdateTrans2:
     {
         const uint32_t hierCsPool8 = as<FinalBoss>(finalBossSaved)->cs;
@@ -3765,8 +3786,8 @@ afterUpdateTrans2:
 state3:
     {
         const uint32_t cs6 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t bossArg4 = call.reg64(s1);
-        const uint64_t waypointArg5 = call.reg64(s0);
+        const uint64_t bossArg4 = boss.full();
+        const uint64_t waypointArg5 = waypointAt.full();
         f[20] = 0x38d1b717u; // 0.0001f
         const uint32_t from10 = cs6 + 0x10;
         if (call.callGuest(8, kGetHeading, kAfterGetHeading4, {argIn64(a0, bossArg4), argIn(a1, from10), argIn64(a2, waypointArg5)})) return;
@@ -3848,7 +3869,7 @@ afterBoundFAngle5:
         // type: v1 HierCsPool
         as<HierCsPool>(cs45)->yaw = f[0];
     }
-    if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2, {argIn(a0, call.reg(v1) + 0x10), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2, {argIn(a0, call.reg(v1) + 0x10), argIn64(a1, waypointAt.full())})) return;
 afterMathfManhatDist2D2:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = 0x42c80000u;
@@ -3870,13 +3891,13 @@ afterMathfManhatDist2D2:
             const uint32_t position = cs7 + 0x10;
             call.leave(a0, bossSoundAt2);
             call.leave(a1, position);
-            call.leave(s2, bossSoundAt2);
+            bossSound = bossSoundAt2;
         }
         if (call.callGuest(8, kPlayRicoOpenSound, kAfterPlayRicoOpenSound)) return;
     afterPlayRicoOpenSound:
         {
             const uint32_t cs8 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t bossSoundSaved = call.reg64(s2);
+            const uint64_t bossSoundSaved = bossSound.full();
             const uint32_t where2 = cs8 + 0x10;
             if (call.callGuest(8, kPlayRicoReloadSound, kAfterPlayRicoReloadSound, {argIn64(a0, bossSoundSaved), argIn(a1, where2)})) return;
         }
@@ -3986,18 +4007,18 @@ state3Part6:
         f[13] = element<&GameData::missileLauncher>(launcherAt2 + 0x4);
         call.leave(v0, launcherAt2);
         call.leave(a0, ramPosAt);
-        call.leave(s0, ramPosAt);
+        ramPosVector = ramPosAt;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(a0, as<FinalBoss>(finalBossSaved)->cs);
 state3Part7:
-    if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn(a0, call.reg(a0) + 0x20)})) return;
+    if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn64(a1, ramPosVector.full()), argIn64(a2, ramPosVector.full()), argIn(a0, call.reg(a0) + 0x20)})) return;
 afterTransform1:
     {
         const uint32_t cs9 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum12 = call.reg64(s0);
-        const uint64_t rhs = call.reg64(s0);
+        const uint64_t sum12 = ramPosVector.full();
+        const uint64_t rhs = ramPosVector.full();
         const uint32_t cs9Plus16 = cs9 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, sum12), argIn(a1, cs9Plus16), argIn64(a2, rhs)})) return;
     }
@@ -4021,7 +4042,7 @@ afterMathfRotationFromPointToPoint1:
             const uint32_t game = sdata->game;
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool11)->epNode;
             // type: hierhead2 hierhead
-            const uint64_t pos = call.reg64(s0);
+            const uint64_t pos = ramPosVector.full();
             const uint32_t weaponManager = game + 0x190c20u;
             const uint32_t closestPlayer2 = as<FinalBoss>(finalBossSaved)->closestPlayer;
             const uint32_t word = as<hierhead>(hierhead2)->word;
@@ -4050,9 +4071,9 @@ state3Part8:
 state3Part9:
     f[12] = f[21];
 state3Part10:
-    if (call.callGuest(8, kUpdateRot, kAfterUpdateRot4, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateRot, kAfterUpdateRot4, {argIn64(a0, boss.full())})) return;
 afterUpdateRot4:
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans3, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans3, {argIn64(a0, boss.full())})) return;
 afterUpdateTrans3:
      goto state8Part3;
 state4:
@@ -4126,7 +4147,7 @@ afterSmoothEasyInAngle6:
     {
         const uint32_t hierCsPool13 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool13 HierCsPool
-        const uint64_t finalBoss6 = call.reg64(s1);
+        const uint64_t finalBoss6 = boss.full();
         as<HierCsPool>(hierCsPool13)->pitch = f[0];
         f[12] = as<FinalBossUpdateBossFrame>(call.sp())->facingYaw;
         call.leave(v0, hierCsPool13);
@@ -4141,7 +4162,7 @@ afterUpdateRot5:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn13)) return;
 afterSmoothEasyIn13:
     as<FinalBoss>(finalBossSaved)->speed = f[0];
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans4, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans4, {argIn64(a0, boss.full())})) return;
 afterUpdateTrans4:
     {
         hierCsPool14 = as<FinalBoss>(finalBossSaved)->cs;
@@ -4236,14 +4257,14 @@ afterUpdateTrans4:
                 call.leave(a0, cs12Plus32);
                 call.leave(a1, sym::frontGun.address);
                 call.leave(a2, out);
-                call.leave(s0, out);
+                ramPosVector = out;
             }
             if (call.callGuest(8, kTransform1da298, kAfterFrontGun1)) return;
         afterFrontGun1:
             {
                 const uint32_t cs13 = as<FinalBoss>(finalBossSaved)->cs;
-                const uint64_t sum = call.reg64(s0);
-                const uint64_t rhs2 = call.reg64(s0);
+                const uint64_t sum = ramPosVector.full();
+                const uint64_t rhs2 = ramPosVector.full();
                 const uint32_t cs13Plus16 = cs13 + 0x10;
                 if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, sum), argIn(a1, cs13Plus16), argIn64(a2, rhs2)})) return;
             }
@@ -4261,7 +4282,7 @@ afterUpdateTrans4:
                     const uint32_t weaponManager2 = game2 + 0x190c20u;
                     const uint32_t closestPlayer4 = as<FinalBoss>(finalBossSaved)->closestPlayer;
                     const uint32_t word2 = as<hierhead>(hierhead3)->word;
-                    const uint64_t pos2 = call.reg64(s0);
+                    const uint64_t pos2 = ramPosVector.full();
                     const uint64_t rot4 = call.reg64(sp);
                     const uint32_t nodeIdShifted2 = word2 >> 7;
                     const uint64_t flags9 = wide(nodeIdShifted2) & 0x7ffull;
@@ -4271,7 +4292,7 @@ afterUpdateTrans4:
                 }
             }
         afterCreateStaticWeapon2:
-            if (call.callGuest(8, kPlayHelicopterMachineGunSound, kAfterPlayHelicopterMachineGunSound1, {argIn64(a0, call.reg64(s0))})) return;
+            if (call.callGuest(8, kPlayHelicopterMachineGunSound, kAfterPlayHelicopterMachineGunSound1, {argIn64(a0, ramPosVector.full())})) return;
         afterPlayHelicopterMachineGunSound1:
             call.leave(v0, call.read<uint32_t>(sym::o_fbss));
         }
@@ -4291,14 +4312,14 @@ afterUpdateTrans4:
             call.leave(a0, cs14Plus32);
             call.leave(a1, sym::ricoLauncher.address);
             call.leave(a2, out2);
-            call.leave(s0, out2);
+            ramPosVector = out2;
         }
         if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher1)) return;
     afterRicoLauncher1:
         {
             const uint32_t cs15 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum2 = call.reg64(s0);
-            const uint64_t rhs3 = call.reg64(s0);
+            const uint64_t sum2 = ramPosVector.full();
+            const uint64_t rhs3 = ramPosVector.full();
             const uint32_t cs15Plus16 = cs15 + 0x10;
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, sum2), argIn(a1, cs15Plus16), argIn64(a2, rhs3)})) return;
         }
@@ -4314,7 +4335,7 @@ afterUpdateTrans4:
             const uint64_t managerOffset = call.reg64(a0) | 0xc20ull;
             const uint32_t hierhead4 = as<HierCsPool>(hierCsPool17)->epNode;
             // type: hierhead4 hierhead
-            const uint64_t pos3 = call.reg64(s0);
+            const uint64_t pos3 = ramPosVector.full();
             const uint32_t weaponManager3 = game3 + static_cast<uint32_t>(managerOffset);
             const uint32_t word3 = as<hierhead>(hierhead4)->word;
             const uint64_t rot5 = call.reg64(sp);
@@ -4368,7 +4389,7 @@ afterAnimationStartReverse:
     sdata->firstField = 0;
     if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName1, {argIn(a2, 0)})) return;
 afterGetVehicleFromName1:
-    call.leave(s2, finalBossSaved + 0x9e4);
+    bossSound = finalBossSaved + 0x9e4;
     call.move(s0, v0);
     if (call.callGuest(8, kAiInit, kAfterAiInit1, {argIn64(a0, call.reg64(s0))})) return;
 afterAiInit1:
@@ -4378,7 +4399,7 @@ afterAiSetAggressiveness1:
 afterVehicleEnable1:
     if (call.callGuest(8, kDriverSetDrivingMode, kAfterDriverSetDrivingMode1, {argIn(a0, as<Vehicle>(call.reg(s0))->driver), argIn(a1, 5)})) return;
 afterDriverSetDrivingMode1:
-    if (call.callGuest(8, kPlayTankerHornSound, kAfterPlayTankerHornSound, {argIn(a1, call.reg(s0) + 0x1d0), argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kPlayTankerHornSound, kAfterPlayTankerHornSound, {argIn(a1, call.reg(s0) + 0x1d0), argIn64(a0, bossSound.full())})) return;
 afterPlayTankerHornSound:
      goto state8Part3;
 state5:
@@ -4402,7 +4423,7 @@ afterMathfManhatDist2D3:
         as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
         const uint32_t hierCsPool18 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool18 HierCsPool
-        const uint64_t finalBoss7 = call.reg64(s1);
+        const uint64_t finalBoss7 = boss.full();
         f[12] = as<HierCsPool>(hierCsPool18)->yaw;
         call.leave(v0, hierCsPool18);
         if (call.callGuest(8, kUpdateRot, kAfterUpdateRot6, {argIn64(a0, finalBoss7)})) return;
@@ -4415,7 +4436,7 @@ afterUpdateRot6:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn15)) return;
 afterSmoothEasyIn15:
     as<FinalBoss>(finalBossSaved)->speed = f[0];
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans5, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans5, {argIn64(a0, boss.full())})) return;
 afterUpdateTrans5:
     call.leave(v0, call.read<uint32_t>(finalBossSaved + 0x28));
     {
@@ -4472,18 +4493,18 @@ state5Part2:
         f[13] = element<&GameData::missileLauncher>(launcherAt4 + 0x4);
         call.leave(v0, launcherAt4);
         call.leave(a0, ramPosAt2);
-        call.leave(s0, ramPosAt2);
+        ramPosVector = ramPosAt2;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     call.leave(a0, as<FinalBoss>(finalBossSaved)->cs);
 state5Part3:
-    if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn(a0, call.reg(a0) + 0x20)})) return;
+    if (call.callGuest(8, kTransform1da298, kAfterTransform2, {argIn64(a1, ramPosVector.full()), argIn64(a2, ramPosVector.full()), argIn(a0, call.reg(a0) + 0x20)})) return;
 afterTransform2:
     {
         const uint32_t cs17 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum3 = call.reg64(s0);
-        const uint64_t rhs4 = call.reg64(s0);
+        const uint64_t sum3 = ramPosVector.full();
+        const uint64_t rhs4 = ramPosVector.full();
         const uint32_t cs17Plus16 = cs17 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4, {argIn64(a0, sum3), argIn(a1, cs17Plus16), argIn64(a2, rhs4)})) return;
     }
@@ -4497,7 +4518,7 @@ afterMathfAddVector4:
         call.leave(a0, angles7);
         call.leave(a1, from2);
         call.leave(a2, playerPosAt3);
-        call.leave(s2, angles7);
+        aimAngles = angles7;
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint3)) return;
 afterMathfRotationFromPointToPoint3:
@@ -4512,11 +4533,11 @@ afterMathfRotationFromPointToPoint3:
         const uint64_t managerOffset2 = call.reg64(a0) | 0xc20ull;
         const uint32_t hierhead5 = as<HierCsPool>(hierCsPool19)->epNode;
         // type: hierhead5 hierhead
-        const uint64_t pos4 = call.reg64(s0);
+        const uint64_t pos4 = ramPosVector.full();
         const uint32_t weaponManager4 = game4 + static_cast<uint32_t>(managerOffset2);
         const uint32_t closestPlayer6 = as<FinalBoss>(finalBossSaved)->closestPlayer;
         const uint32_t word4 = as<hierhead>(hierhead5)->word;
-        const uint64_t rot = call.reg64(s2);
+        const uint64_t rot = aimAngles.full();
         const uint32_t nodeIdShifted4 = word4 >> 7;
         const uint64_t flags11 = wide(nodeIdShifted4) & 0x7ffull;
         call.leave(v0, hierCsPool19);
@@ -4566,18 +4587,18 @@ state5Part5:
         f[13] = element<&GameData::missileLauncher>(launcherAt6 + 0x4);
         call.leave(v0, launcherAt6);
         call.leave(a0, ramPosAt3);
-        call.leave(s0, ramPosAt3);
+        ramPosVector = ramPosAt3;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     call.leave(a0, as<FinalBoss>(finalBossSaved)->cs);
 state5Part6:
-    if (call.callGuest(8, kTransform1da298, kAfterTransform3, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn(a0, call.reg(a0) + 0x20)})) return;
+    if (call.callGuest(8, kTransform1da298, kAfterTransform3, {argIn64(a1, ramPosVector.full()), argIn64(a2, ramPosVector.full()), argIn(a0, call.reg(a0) + 0x20)})) return;
 afterTransform3:
     {
         const uint32_t cs19 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum4 = call.reg64(s0);
-        const uint64_t rhs5 = call.reg64(s0);
+        const uint64_t sum4 = ramPosVector.full();
+        const uint64_t rhs5 = ramPosVector.full();
         const uint32_t cs19Plus16 = cs19 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5, {argIn64(a0, sum4), argIn(a1, cs19Plus16), argIn64(a2, rhs5)})) return;
     }
@@ -4591,7 +4612,7 @@ afterMathfAddVector5:
         call.leave(a0, angles8);
         call.leave(a1, from3);
         call.leave(a2, playerPosAt4);
-        call.leave(s2, angles8);
+        aimAngles = angles8;
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint4)) return;
 afterMathfRotationFromPointToPoint4:
@@ -4605,11 +4626,11 @@ afterMathfRotationFromPointToPoint4:
             const uint32_t game5 = sdata->game;
             const uint32_t hierhead6 = as<HierCsPool>(hierCsPool20)->epNode;
             // type: hierhead6 hierhead
-            const uint64_t pos5 = call.reg64(s0);
+            const uint64_t pos5 = ramPosVector.full();
             const uint32_t weaponManager5 = game5 + 0x190c20u;
             const uint32_t closestPlayer8 = as<FinalBoss>(finalBossSaved)->closestPlayer;
             const uint32_t word5 = as<hierhead>(hierhead6)->word;
-            const uint64_t rot2 = call.reg64(s2);
+            const uint64_t rot2 = aimAngles.full();
             const uint32_t nodeIdShifted5 = word5 >> 7;
             const uint64_t flags = wide(nodeIdShifted5) & 0x7ffull;
             call.leave(v0, hierCsPool20);
@@ -4621,12 +4642,12 @@ afterCreateStaticWeapon5:
     call.leave(at, 0x44480000); // 800.0f
     f[0] = 0x44480000u;
     bozo::fcompare(ctx, bozo::ps2f::lt(0x44480000u, f[20]));
-    call.leave(s2, finalBossSaved + 0x9e4);
+    bossSound = finalBossSaved + 0x9e4;
     if (!bozo::fcond(ctx))
         goto collide;
     {
         const uint32_t cs21 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t bossSoundSaved2 = call.reg64(s2);
+        const uint64_t bossSoundSaved2 = bossSound.full();
         const uint32_t where = cs21 + 0x10;
         call.leave64(a0, bossSoundSaved2);
         call.leave(a1, where);
@@ -4645,7 +4666,7 @@ afterMathfRand9:
         attackRoll = call.reg64(v0);
         const uint32_t rollBelow2 = static_cast<int64_t>(attackRoll) < 2;
         call.leave(v0, rollBelow2);
-        call.leave64(s0, attackRoll);
+        attackPick.setFull(attackRoll);
     }
     if (attackRoll == call.reg64(s3))
         goto state5Part9;
@@ -4655,13 +4676,13 @@ afterMathfRand9:
         if (!c)
         {
             call.leave(v0, 8);
-            if (call.reg64(s0) == 0)
+            if (attackPick.full() == 0)
                 goto state5Part8;
              goto state8Part3;
         }
     }
     call.leave(a0, 0);
-    if (call.reg64(s0) == call.reg64(v0))
+    if (attackPick.full() == call.reg64(v0))
         goto state5Part10;
      goto state8Part3;
 state5Part8:
@@ -4690,7 +4711,7 @@ afterMathfRand10:
          goto state8Part3;
     }
     call.leave(v0, 8);
-    if (call.reg64(v1) == call.reg64(s0))
+    if (call.reg64(v1) == attackPick.full())
         goto state5Part14;
      goto state8Part3;
 state5Part12:
@@ -4846,12 +4867,12 @@ afterSmoothEasyIn19:
         // type: hierCsPool23 HierCsPool
         as<HierCsPool>(hierCsPool23)->pitch = f[0];
         f[12] = f[21];
-        const uint64_t finalBoss8 = call.reg64(s1);
+        const uint64_t finalBoss8 = boss.full();
         call.leave(v0, hierCsPool23);
         if (call.callGuest(8, kUpdateRot, kAfterUpdateRot7, {argIn64(a0, finalBoss8)})) return;
     }
 afterUpdateRot7:
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans6, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans6, {argIn64(a0, boss.full())})) return;
 afterUpdateTrans6:
     {
         cs23 = as<FinalBoss>(finalBossSaved)->cs;
@@ -4930,14 +4951,14 @@ afterMathfRotationFromPointToPoint6:
             call.leave(a0, cs24Plus32);
             call.leave(a1, sym::frontGun.address);
             call.leave(a2, out3);
-            call.leave(s0, out3);
+            ramPosVector = out3;
         }
         if (call.callGuest(8, kTransform1da298, kAfterFrontGun2)) return;
     afterFrontGun2:
         {
             const uint32_t cs25 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum5 = call.reg64(s0);
-            const uint64_t rhs6 = call.reg64(s0);
+            const uint64_t sum5 = ramPosVector.full();
+            const uint64_t rhs6 = ramPosVector.full();
             const uint32_t cs25Plus16 = cs25 + 0x10;
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6, {argIn64(a0, sum5), argIn(a1, cs25Plus16), argIn64(a2, rhs6)})) return;
         }
@@ -4954,7 +4975,7 @@ afterMathfRotationFromPointToPoint6:
                 // type: hierhead7 hierhead
                 const uint32_t weaponManager6 = game6 + 0x190c20u;
                 const uint32_t word6 = as<hierhead>(hierhead7)->word;
-                const uint64_t pos6 = call.reg64(s0);
+                const uint64_t pos6 = ramPosVector.full();
                 const uint64_t rot6 = call.reg64(sp);
                 const uint32_t nodeIdShifted6 = word6 >> 7;
                 const uint64_t flags2 = wide(nodeIdShifted6) & 0x7ffull;
@@ -4964,7 +4985,7 @@ afterMathfRotationFromPointToPoint6:
             }
         }
     afterCreateStaticWeapon6:
-        if (call.callGuest(8, kPlayHelicopterMachineGunSound, kAfterPlayHelicopterMachineGunSound2, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kPlayHelicopterMachineGunSound, kAfterPlayHelicopterMachineGunSound2, {argIn64(a0, ramPosVector.full())})) return;
     afterPlayHelicopterMachineGunSound2:
         call.leave(v0, call.read<uint32_t>(sym::o_fbss));
     }
@@ -4985,14 +5006,14 @@ afterMathfRand11:
             call.leave(a0, cs26Plus32);
             call.leave(a1, sym::ricoLauncher.address);
             call.leave(a2, out4);
-            call.leave(s0, out4);
+            ramPosVector = out4;
         }
         if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher2)) return;
     afterRicoLauncher2:
         {
             const uint32_t cs27 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum6 = call.reg64(s0);
-            const uint64_t rhs7 = call.reg64(s0);
+            const uint64_t sum6 = ramPosVector.full();
+            const uint64_t rhs7 = ramPosVector.full();
             const uint32_t cs27Plus16 = cs27 + 0x10;
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector7, {argIn64(a0, sum6), argIn(a1, cs27Plus16), argIn64(a2, rhs7)})) return;
         }
@@ -5007,7 +5028,7 @@ afterMathfRand11:
                 const uint32_t game7 = sdata->game;
                 const uint32_t hierhead8 = as<HierCsPool>(hierCsPool25)->epNode;
                 // type: hierhead8 hierhead
-                const uint64_t pos7 = call.reg64(s0);
+                const uint64_t pos7 = ramPosVector.full();
                 const uint32_t weaponManager7 = game7 + 0x190c20u;
                 const uint32_t word7 = as<hierhead>(hierhead8)->word;
                 const uint64_t rot7 = call.reg64(sp);
@@ -5069,18 +5090,18 @@ state6Part10:
         f[13] = element<&GameData::missileLauncher>(launcherAt8 + 0x4);
         call.leave(v0, launcherAt8);
         call.leave(a0, ramPosAt4);
-        call.leave(s0, ramPosAt4);
+        ramPosVector = ramPosAt4;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
     call.leave(a0, as<FinalBoss>(finalBossSaved)->cs);
 state6Part11:
-    if (call.callGuest(8, kTransform1da298, kAfterTransform4, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn(a0, call.reg(a0) + 0x20)})) return;
+    if (call.callGuest(8, kTransform1da298, kAfterTransform4, {argIn64(a1, ramPosVector.full()), argIn64(a2, ramPosVector.full()), argIn(a0, call.reg(a0) + 0x20)})) return;
 afterTransform4:
     {
         const uint32_t cs28 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum7 = call.reg64(s0);
-        const uint64_t rhs8 = call.reg64(s0);
+        const uint64_t sum7 = ramPosVector.full();
+        const uint64_t rhs8 = ramPosVector.full();
         const uint32_t cs28Plus16 = cs28 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector8, {argIn64(a0, sum7), argIn(a1, cs28Plus16), argIn64(a2, rhs8)})) return;
     }
@@ -5096,7 +5117,7 @@ afterMathfAddVector8:
         const uint64_t managerOffset3 = call.reg64(a0) | 0xc20ull;
         const uint32_t hierhead9 = as<HierCsPool>(hierCsPool26)->epNode;
         // type: hierhead9 hierhead
-        const uint64_t weaponPos = call.reg64(s0);
+        const uint64_t weaponPos = ramPosVector.full();
         const uint32_t weaponManager8 = game8 + static_cast<uint32_t>(managerOffset3);
         const uint32_t closestPlayer11 = as<FinalBoss>(finalBossSaved)->closestPlayer;
         const uint32_t word8 = as<hierhead>(hierhead9)->word;
@@ -5152,18 +5173,18 @@ state6Part13:
         f[13] = element<&GameData::missileLauncher>(launcherAt10 + 0x4);
         call.leave(v0, launcherAt10);
         call.leave(a0, ramPosAt5);
-        call.leave(s0, ramPosAt5);
+        ramPosVector = ramPosAt5;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
     call.leave(a0, as<FinalBoss>(finalBossSaved)->cs);
 state6Part14:
-    if (call.callGuest(8, kTransform1da298, kAfterTransform5, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn(a0, call.reg(a0) + 0x20)})) return;
+    if (call.callGuest(8, kTransform1da298, kAfterTransform5, {argIn64(a1, ramPosVector.full()), argIn64(a2, ramPosVector.full()), argIn(a0, call.reg(a0) + 0x20)})) return;
 afterTransform5:
     {
         const uint32_t cs29 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum8 = call.reg64(s0);
-        const uint64_t rhs9 = call.reg64(s0);
+        const uint64_t sum8 = ramPosVector.full();
+        const uint64_t rhs9 = ramPosVector.full();
         const uint32_t cs29Plus16 = cs29 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector9, {argIn64(a0, sum8), argIn(a1, cs29Plus16), argIn64(a2, rhs9)})) return;
     }
@@ -5179,7 +5200,7 @@ afterMathfAddVector9:
         const uint64_t managerOffset4 = call.reg64(a0) | 0xc20ull;
         const uint32_t hierhead10 = as<HierCsPool>(hierCsPool27)->epNode;
         // type: hierhead10 hierhead
-        const uint64_t weaponPos2 = call.reg64(s0);
+        const uint64_t weaponPos2 = ramPosVector.full();
         const uint32_t weaponManager9 = game9 + static_cast<uint32_t>(managerOffset4);
         const uint32_t closestPlayer12 = as<FinalBoss>(finalBossSaved)->closestPlayer;
         const uint32_t word9 = as<hierhead>(hierhead10)->word;
@@ -5427,14 +5448,14 @@ afterMathfRand16:
             call.leave(a0, cs33Plus32);
             call.leave(a1, sym::ricoLauncher.address);
             call.leave(a2, out5);
-            call.leave(s0, out5);
+            ramPosVector = out5;
         }
         if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher3)) return;
     afterRicoLauncher3:
         {
             const uint32_t cs34 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t sum9 = call.reg64(s0);
-            const uint64_t rhs10 = call.reg64(s0);
+            const uint64_t sum9 = ramPosVector.full();
+            const uint64_t rhs10 = ramPosVector.full();
             const uint32_t cs34Plus16 = cs34 + 0x10;
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector10, {argIn64(a0, sum9), argIn(a1, cs34Plus16), argIn64(a2, rhs10)})) return;
         }
@@ -5449,7 +5470,7 @@ afterMathfRand16:
                 const uint32_t game10 = sdata->game;
                 const uint32_t hierhead11 = as<HierCsPool>(hierCsPool30)->epNode;
                 // type: hierhead11 hierhead
-                const uint64_t pos8 = call.reg64(s0);
+                const uint64_t pos8 = ramPosVector.full();
                 const uint32_t weaponManager10 = game10 + 0x190c20u;
                 const uint32_t word10 = as<hierhead>(hierhead11)->word;
                 const uint64_t rot9 = call.reg64(sp);
@@ -5509,18 +5530,18 @@ state7Part6:
         f[13] = element<&GameData::missileLauncher>(launcherAt12 + 0x4);
         call.leave(v0, launcherAt12);
         call.leave(a0, ramPosAt6);
-        call.leave(s0, ramPosAt6);
+        ramPosVector = ramPosAt6;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector12)) return;
 afterMathfSetFVector12:
     call.leave(a0, as<FinalBoss>(finalBossSaved)->cs);
 state7Part7:
-    if (call.callGuest(8, kTransform1da298, kAfterTransform6, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn(a0, call.reg(a0) + 0x20)})) return;
+    if (call.callGuest(8, kTransform1da298, kAfterTransform6, {argIn64(a1, ramPosVector.full()), argIn64(a2, ramPosVector.full()), argIn(a0, call.reg(a0) + 0x20)})) return;
 afterTransform6:
     {
         const uint32_t cs35 = as<FinalBoss>(finalBossSaved)->cs;
-        const uint64_t sum10 = call.reg64(s0);
-        const uint64_t rhs11 = call.reg64(s0);
+        const uint64_t sum10 = ramPosVector.full();
+        const uint64_t rhs11 = ramPosVector.full();
         const uint32_t cs35Plus16 = cs35 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector11, {argIn64(a0, sum10), argIn(a1, cs35Plus16), argIn64(a2, rhs11)})) return;
     }
@@ -5536,7 +5557,7 @@ afterMathfAddVector11:
         const uint64_t managerOffset5 = call.reg64(a0) | 0xc20ull;
         const uint32_t hierhead12 = as<HierCsPool>(hierCsPool31)->epNode;
         // type: hierhead12 hierhead
-        const uint64_t pos9 = call.reg64(s0);
+        const uint64_t pos9 = ramPosVector.full();
         const uint32_t weaponManager11 = game11 + static_cast<uint32_t>(managerOffset5);
         const uint32_t closestPlayer16 = as<FinalBoss>(finalBossSaved)->closestPlayer;
         const uint32_t word11 = as<hierhead>(hierhead12)->word;
@@ -5632,11 +5653,11 @@ afterMathfAddVector12:
 afterCreateStaticWeapon11:
     f[12] = f[21];
 state7Part11:
-    if (call.callGuest(8, kUpdateRot, kAfterUpdateRot8, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateRot, kAfterUpdateRot8, {argIn64(a0, boss.full())})) return;
 afterUpdateRot8:
     {
         f[20] = 0x43480000u;
-        const uint64_t finalBoss2 = call.reg64(s1);
+        const uint64_t finalBoss2 = boss.full();
         call.leave(at, 0x43480000);
         if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans7, {argIn64(a0, finalBoss2)})) return;
     }
@@ -5697,7 +5718,7 @@ afterMathfManhatDist2D6:
         as<FinalBoss>(finalBossSaved)->flightMode = call.reg(v0);
         const uint32_t hierCsPool33 = as<FinalBoss>(finalBossSaved)->cs;
         // type: hierCsPool33 HierCsPool
-        const uint64_t finalBoss3 = call.reg64(s1);
+        const uint64_t finalBoss3 = boss.full();
         f[21] = 0x38d1b717u; // 0.0001f
         f[12] = as<HierCsPool>(hierCsPool33)->yaw;
         call.leave(v0, hierCsPool33);
@@ -5711,7 +5732,7 @@ afterUpdateRot9:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn25)) return;
 afterSmoothEasyIn25:
     as<FinalBoss>(finalBossSaved)->speed = f[0];
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans8, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans8, {argIn64(a0, boss.full())})) return;
 afterUpdateTrans8:
     call.leave(at, 0x44480000); // 800.0f
     f[0] = 0x44480000u;
@@ -5740,20 +5761,20 @@ afterUpdateTrans8:
     }
     rammed = as<FinalBoss>(finalBossSaved)->rammed;
     call.leave(v0, rammed);
-    call.leave(s0, call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX));
+    ramPosVector = call.sp() + offsetof(FinalBossUpdateBossFrame, ramPosX);
     if (wide(rammed) != 0)
     {
         {
             const uint32_t cs38 = as<FinalBoss>(finalBossSaved)->cs;
             const uint32_t vector8 = finalBossSaved + 0x70;
-            const uint64_t out6 = call.reg64(s0);
+            const uint64_t out6 = ramPosVector.full();
             const uint32_t cs38Plus32 = cs38 + 0x20;
             if (call.callGuest(8, kTransform1da298, kAfterTransform8, {argIn(a0, cs38Plus32), argIn(a1, vector8), argIn64(a2, out6)})) return;
         }
     afterTransform8:
         {
             const uint32_t cs39 = as<FinalBoss>(finalBossSaved)->cs;
-            const uint64_t ramPos = call.reg64(s0);
+            const uint64_t ramPos = ramPosVector.full();
             const uint32_t cs39Plus16 = cs39 + 0x10;
             if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector13, {argIn64(a0, ramPos), argIn(a1, cs39Plus16), argIn64(a2, ramPos)})) return;
         }
@@ -5790,7 +5811,7 @@ afterUpdateTrans8:
 collide:
     call.leave(s2, finalBossSaved + 0x9e4);
 state8Part3:
-    if (call.callGuest(8, kCheckCollision, kAfterCheckCollision, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kCheckCollision, kAfterCheckCollision, {argIn64(a0, boss.full())})) return;
 afterCheckCollision:
     call.leave(a0, sdata->game);
 common:
@@ -5802,7 +5823,7 @@ common:
         call.leave(v0, viewCount);
         call.leave(v1, cs40);
         call.leave(a1, gameHigh);
-        call.leave(s3, 0);
+        viewIndex = 0;
         call.leave(s5, cs40Plus16);
     }
     if (static_cast<int64_t>(wide(viewCount)) > 0)
@@ -5811,32 +5832,32 @@ common:
             const uint64_t gameHighSaved = wide(gameHigh);
             const uint32_t hudAt = call.reg(a0) + 0x1abe50u;
             call.leave64(v0, 0x1abe50ull);
-            call.leave(s0, hudAt);
-            call.leave64(s4, gameHighSaved);
-            gameHighSavedSaved = call.reg(s4);
+            hudRecord = hudAt;
+            theGame.setFull(gameHighSaved);
+            gameHighSavedSaved = theGame;
         }
         while (true)
         {
     repeat1111c0:
             {
                 f[12] = 0x3f800000u;
-                const uint64_t hud = call.reg64(s0);
+                const uint64_t hud = hudRecord.full();
                 const uint64_t pos11 = call.reg64(s5);
-                const uint32_t viewIndexNext = call.reg(s3) + 1;
+                const uint32_t viewIndexNext = viewIndex + 1;
                 call.leave(at, 0x3f800000);
                 call.leave64(a0, hud);
                 call.leave(a1, 0x200);
                 call.leave64(a2, pos11);
                 call.leave(a3, 0);
-                call.leave(s3, viewIndexNext);
+                viewIndex = viewIndexNext;
             }
             if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal)) return;
         afterAddRadarSignal:
             // type: s4 TheGame 0x150000
             {
                 const uint32_t viewCount2 = element<&TheGame::camera>(gameHighSavedSaved - 0x3f30).viewCount;
-                moreViews = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount2));
-                const uint32_t nextHudAt = call.reg(s0) + 0xa00;
+                moreViews = static_cast<int64_t>(viewIndex.full()) < static_cast<int64_t>(wide(viewCount2));
+                const uint32_t nextHudAt = hudRecord + 0xa00;
                 call.leave(v0, moreViews);
                 call.leave(s0, nextHudAt);
             }
@@ -5879,7 +5900,7 @@ afterGetVehicleFromName2:
         f[0] = as<HierCsPool>(hierCsPool36)->positionZ;
         call.leave(at, 0x42c80000);
         call.leave(v0, hierCsPool36);
-        call.leave64(s0, vehicle5);
+        respawnCar.setFull(vehicle5);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x42c80000u));
     call.leave(v0, 3);
@@ -5900,14 +5921,14 @@ afterGetVehicleFromName2:
         bottomZ = 0xc166b021u; // -14.418f
         f[0] = bottomZ;
         call.move(a0, s0);
-        as<Vehicle>(call.reg(s0))->bottomZ = bottomZ;
+        as<Vehicle>(respawnCar)->bottomZ = bottomZ;
         if (call.callGuest(8, kAiInit, kAfterAiInit2)) return;
     afterAiInit2:
-        if (call.callGuest(8, kAiSetAggressiveness, kAfterAiSetAggressiveness2, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x64)})) return;
+        if (call.callGuest(8, kAiSetAggressiveness, kAfterAiSetAggressiveness2, {argIn64(a0, respawnCar.full()), argIn(a1, 0x64)})) return;
     afterAiSetAggressiveness2:
-        if (call.callGuest(8, kVehicleEnable, kAfterVehicleEnable2, {argIn64(a0, call.reg64(s0)), argIn(a1, 2)})) return;
+        if (call.callGuest(8, kVehicleEnable, kAfterVehicleEnable2, {argIn64(a0, respawnCar.full()), argIn(a1, 2)})) return;
     afterVehicleEnable2:
-        if (call.callGuest(8, kDriverSetDrivingMode, kAfterDriverSetDrivingMode2, {argIn(a0, as<Vehicle>(call.reg(s0))->driver), argIn(a1, 5)})) return;
+        if (call.callGuest(8, kDriverSetDrivingMode, kAfterDriverSetDrivingMode2, {argIn(a0, as<Vehicle>(respawnCar)->driver), argIn(a1, 5)})) return;
     }
 afterDriverSetDrivingMode2:
     {

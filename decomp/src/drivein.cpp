@@ -215,6 +215,7 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kHierSetSwitch = 0x1d4ff8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x125798, kAfterMathfSetFVector2 = 0x1257ac, kAfterCsCreate = 0x1257c0, kAfterHierCsAddToCsList = 0x1257d0, kAfterMathfSetFVector3 = 0x1257ec, kAfterMathfSetFVector4 = 0x125804, kAfterMathfRotMatrixRPH = 0x125814, kAfterHdReparentCsGrid = 0x125838, kAfterHierSetSwitch = 0x12584c
     };
+    const RegVar thisDriveIn{call, s0}; // s0, role 1
     uint32_t driveInSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -259,8 +260,8 @@ TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
         f[14] = 0u;
         as<DriveIn>(static_cast<uint32_t>(driveIn))->legHit2 = 0;
         call.leave(a0, driveInPlus48);
-        call.leave64(s0, driveIn);
-        driveInSaved = call.reg(s0);
+        thisDriveIn.setFull(driveIn);
+        driveInSaved = thisDriveIn;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -366,6 +367,7 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     {
         kDispatchHit = 0x142d98, kBoundFAngle = 0x1bffc8, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kSmoothEasyIn = 0x1ee1c8, kMemset21d0b8 = 0x21d0b8, kAfterClear = 0x125970, kAfterSmoothEasyIn1 = 0x12598c, kAfterSmoothEasyIn2 = 0x1259a4, kAfterMathfAddVector = 0x1259bc, kAfterBoundFAngle1 = 0x1259c8, kAfterBoundFAngle2 = 0x1259d4, kAfterBoundFAngle3 = 0x1259e0, kAfterMathfRotMatrixRPH = 0x1259f0, kAfterMathfRand = 0x125a3c, kAfterMathfRandf1 = 0x125a60, kAfterMathfRandf2 = 0x125a80, kAfterMathfRandf3 = 0x125aa8, kAfterParticleCreateFx = 0x125ac0, kAfterMathfSetFVector = 0x125af0, kAfterDispatchHit1 = 0x125b1c, kAfterDispatchHit2 = 0x125b40, kAfterDispatchHit3 = 0x125b60, kAfterDispatchHit4 = 0x125b78
     };
+    const RegVar thisDriveIn{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -422,8 +424,8 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
         call.leave64(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 0x10);
-        call.leave64(s0, selfArg);
-        self = call.reg(s0);
+        thisDriveIn.setFull(selfArg);
+        self = thisDriveIn;
         call.leave(s1, spinAt);
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;

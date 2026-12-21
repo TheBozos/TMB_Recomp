@@ -36,6 +36,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     {
         kMathfAddVector = 0x1daef0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleElectricArc = 0x1e74c0, kRand21d228 = 0x21d228, kAfterRand1 = 0x1200f8, kAfterParticleElectricArc1 = 0x120130, kAfterMathfRandf1 = 0x120168, kAfterMathfRandf2 = 0x120178, kAfterMathfRandf3 = 0x120188, kAfterMathfRand = 0x120198, kAfterMathfAddVector = 0x1201b8, kAfterRand2 = 0x1201c0, kAfterParticleElectricArc2 = 0x1201f8, kNextArc = 0x1200d8
     };
+    const RegVar conductors{call, s3}; // s3, role 1
     const RegVar conductorIndex{call, s1}; // s1
     const RegVar conductorAt{call, s2}; // s2
     uint32_t pointIndex = conductorIndex; // what s1 holds (a resume re-enters here)
@@ -92,8 +93,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             pointIndex = conductorIndex;
             conductorAt = sym::conductorPos.address;
             fromPointCursor = conductorAt;
-            call.leave(s3, sym::conductorPos.address);
-            conductorBase = call.reg(s3);
+            conductors = sym::conductorPos.address;
+            conductorBase = conductors;
             call.leave(s4, 4);
         }
         while (true)

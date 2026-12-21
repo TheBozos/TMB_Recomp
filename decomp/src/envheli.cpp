@@ -430,6 +430,7 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     {
         kRegen = 0x12a228, kRegisterFodderLock = 0x133eb0, kAdd = 0x142d40, kInitHelicopterSound = 0x178838, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x129628, kAfterMathfSetFVector2 = 0x129654, kAfterMathfSetFVector3 = 0x129680, kAfterMathfSetFVector4 = 0x1296a8, kAfterMathfSetFVector5 = 0x1296d4, kAfterCsCreate = 0x1296e8, kAfterHierCsAddToCsList = 0x1296f8, kAfterAdd = 0x129728, kAfterRegisterFodderLock = 0x129760, kAfterRegen = 0x12976c
     };
+    const RegVar thisHeli{call, s4}; // s4, role 1
     const RegVar pointCursor{call, s3}; // s3
     uint32_t attractPoint = pointCursor; // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -485,7 +486,7 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
             call.leave(s2, 2);
             pointCursor = vector;
             attractPoint = pointCursor;
-            call.leave64(s4, envHeliArg2);
+            thisHeli.setFull(envHeliArg2);
             call.leave(s5, 1);
         }
     }
@@ -563,7 +564,7 @@ afterHierCsAddToCsList:
     {
         const uint32_t hierCsPool = as<EnvHeli>(envHeli)->cs;
         // type: hierCsPool HierCsPool
-        const uint64_t interactive = call.reg64(s4);
+        const uint64_t interactive = thisHeli.full();
         const uint32_t hier = as<EnvHeli>(envHeli)->hier;
         as<HierCsPool>(hierCsPool)->drawMe = call.reg(s5);
         as<HierCsPool>(hierCsPool)->epNode = hier;
@@ -598,7 +599,7 @@ afterAdd:
     }
 afterRegisterFodderLock:
     as<EnvHeli>(envHeli)->state = 0;
-    if (call.callGuest(8, kRegen, kAfterRegen, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kRegen, kAfterRegen, {argIn64(a0, thisHeli.full())})) return;
 afterRegen:
     call.leave(a0, envHeli + 0x29c);
     finish();
@@ -666,6 +667,11 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     {
         kUpdateRot = 0x129ce0, kUpdateTrans = 0x129e38, kGetNextAttractPt = 0x129ea0, kGetClosestAttractPt = 0x129f90, kGetHeading = 0x12a310, kGetClosestCar = 0x14bea0, kUpdateHelicopterSound = 0x178848, kCreateStaticWeapon = 0x1b7590, kBoundFAngle = 0x1bffc8, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfManhatDist2D = 0x1dbbf0, kMathfRotationFromPointToPoint = 0x1dbd58, kSmoothEasyInTC = 0x1ee778, kSmoothEasyInAngleTC = 0x1ee828, kAfterGetHeading = 0x129854, kAfterBoundFAngle1 = 0x129870, kAfterSmoothEasyInTC1 = 0x129890, kAfterSmoothEasyInAngleTC1 = 0x1298ac, kAfterUpdateRot1 = 0x1298c0, kAfterUpdateTrans1 = 0x1298c8, kAfterMathfManhatDist2D1 = 0x1298d8, kAfterGetNextAttractPt = 0x129900, kAfterSmoothEasyInTC2 = 0x12994c, kAfterSmoothEasyInTC3 = 0x12997c, kAfterSmoothEasyInTC4 = 0x1299c0, kAfterSmoothEasyInTC5 = 0x1299f4, kAfterSmoothEasyInTC6 = 0x129a1c, kAfterGetClosestCar = 0x129a40, kAfterGetClosestAttractPt = 0x129a6c, kAfterUpdateTrans2 = 0x129a7c, kAfterMathfRotationFromPointToPoint = 0x129a94, kAfterBoundFAngle2 = 0x129adc, kAfterSmoothEasyInTC7 = 0x129afc, kAfterSmoothEasyInAngleTC2 = 0x129b18, kAfterSmoothEasyInAngleTC3 = 0x129b34, kAfterUpdateRot2 = 0x129b48, kAfterMathfManhatDist2D2 = 0x129b58, kAfterMathfManhatDist2D3 = 0x129b78, kAfterMathfManhatDist2D4 = 0x129b9c, kAfterSmoothEasyInTC8 = 0x129be4, kAfterMulTransVec = 0x129c48, kAfterMathfAddVector = 0x129c5c, kAfterCreateStaticWeapon = 0x129c98, kAfterUpdateTrans3 = 0x129ca0, kAfterUpdateHelicopterSound = 0x129cb8
     };
+    const RegVar attractOffset{call, s0}; // s0, role 2
+    const RegVar targetPoint{call, s0}; // s0, role 3
+    const RegVar attractTable{call, s0}; // s0, role 4
+    const RegVar muzzlePos{call, s0}; // s0, role 5
+    const RegVar thisHeli{call, s1}; // s1, role 1
     uint32_t envHeliSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -751,8 +757,8 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
         state = as<EnvHeli>(static_cast<uint32_t>(envHeli))->state;
         call.leave(v0, 1);
         call.leave(v1, state);
-        call.leave64(s1, envHeli);
-        envHeliSaved = call.reg(s1);
+        thisHeli.setFull(envHeli);
+        envHeliSaved = thisHeli;
     }
     if (wide(state) != 0)
     {
@@ -770,15 +776,15 @@ TMB_ROUTINE(0x1297e8, "UpdateEnvHeli__7EnvHeli", calls, none)
     cs5 = as<EnvHeli>(envHeliSaved)->cs;
     call.leave(a1, cs5);
     call.move(a0, s1);
-    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, attractPoint, 0x30u));
+    attractOffset.setFull(bozo::mult(ctx->hi, ctx->lo, attractPoint, 0x30u));
     {
         f[21] = 0x38d1b717u; // 0.0001f
         const uint32_t from = cs5 + 0x10;
-        const uint32_t pointOffset = call.reg(s0) + 0xa0;
+        const uint32_t pointOffset = attractOffset + 0xa0;
         const uint32_t attractPointAt = envHeliSaved + pointOffset;
         call.leave(a1, from);
         call.leave(a2, attractPointAt);
-        call.leave(s0, attractPointAt);
+        targetPoint = attractPointAt;
     }
     if (call.callGuest(8, kGetHeading, kAfterGetHeading)) return;
 afterGetHeading:
@@ -821,17 +827,17 @@ afterSmoothEasyInAngleTC1:
         const uint32_t hierCsPool2 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool2 HierCsPool
         f[12] = f[20];
-        const uint64_t envHeli2 = call.reg64(s1);
+        const uint64_t envHeli2 = thisHeli.full();
         as<HierCsPool>(hierCsPool2)->yaw = f[0];
         call.leave(v0, hierCsPool2);
         if (call.callGuest(8, kUpdateRot, kAfterUpdateRot1, {argIn64(a0, envHeli2)})) return;
     }
 afterUpdateRot1:
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans1, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans1, {argIn64(a0, thisHeli.full())})) return;
 afterUpdateTrans1:
     {
         const uint32_t cs = as<EnvHeli>(envHeliSaved)->cs;
-        const uint64_t attractPointArg = call.reg64(s0);
+        const uint64_t attractPointArg = targetPoint.full();
         const uint32_t csPlus16 = cs + 0x10;
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D1, {argIn(a0, csPlus16), argIn64(a1, attractPointArg)})) return;
     }
@@ -842,7 +848,7 @@ afterMathfManhatDist2D1:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], 0x42480000u));
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kGetNextAttractPt, kAfterGetNextAttractPt, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kGetNextAttractPt, kAfterGetNextAttractPt, {argIn64(a0, thisHeli.full())})) return;
     afterGetNextAttractPt:
         as<EnvHeli>(envHeliSaved)->turnRate = f[21];
         goto afterUpdateTrans3;
@@ -1030,7 +1036,7 @@ afterMathfRotationFromPointToPoint:
         }
         call.leave(v0, hierCsPool3);
         call.leave(a0, angle2);
-        call.leave(s0, attractPoints);
+        attractTable = attractPoints;
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
@@ -1067,7 +1073,7 @@ afterSmoothEasyInAngleTC3:
     {
         const uint32_t hierCsPool4 = as<EnvHeli>(envHeliSaved)->cs;
         // type: hierCsPool4 HierCsPool
-        const uint64_t envHeli3 = call.reg64(s1);
+        const uint64_t envHeli3 = thisHeli.full();
         as<HierCsPool>(hierCsPool4)->pitch = f[0];
         f[12] = as<EnvHeliUpdateEnvHeliFrame>(call.sp())->chaseYaw;
         call.leave(v0, hierCsPool4);
@@ -1076,7 +1082,7 @@ afterSmoothEasyInAngleTC3:
 afterUpdateRot2:
     {
         const uint32_t targetCar = as<EnvHeli>(envHeliSaved)->targetCar;
-        const uint64_t from3 = call.reg64(s0);
+        const uint64_t from3 = attractTable.full();
         const uint32_t carPosition = targetCar + 0x1d0;
         if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D2, {argIn64(a0, from3), argIn(a1, carPosition)})) return;
     }
@@ -1090,7 +1096,7 @@ afterMathfManhatDist2D2:
     {
         {
             const uint32_t cs2 = as<EnvHeli>(envHeliSaved)->cs;
-            const uint64_t from4 = call.reg64(s0);
+            const uint64_t from4 = attractTable.full();
             const uint32_t cs2Plus16 = cs2 + 0x10;
             if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3, {argIn64(a0, from4), argIn(a1, cs2Plus16)})) return;
         }
@@ -1169,14 +1175,14 @@ afterSmoothEasyInTC8:
                 call.leave(a0, cs3Plus32);
                 call.leave(a1, muzzleAt);
                 call.leave(a2, muzzleAt);
-                call.leave(s0, muzzleAt);
+                muzzlePos = muzzleAt;
             }
             if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
         afterMulTransVec:
             {
                 const uint32_t cs4 = as<EnvHeli>(envHeliSaved)->cs;
-                const uint64_t sum = call.reg64(s0);
-                const uint64_t rhs = call.reg64(s0);
+                const uint64_t sum = muzzlePos.full();
+                const uint64_t rhs = muzzlePos.full();
                 const uint32_t cs4Plus16 = cs4 + 0x10;
                 if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, sum), argIn(a1, cs4Plus16), argIn64(a2, rhs)})) return;
             }
@@ -1187,7 +1193,7 @@ afterSmoothEasyInTC8:
                 const uint32_t game = sdata->game;
                 const uint32_t hierhead2 = as<HierCsPool>(hierCsPool5)->epNode;
                 // type: hierhead2 hierhead
-                const uint64_t pos = call.reg64(s0);
+                const uint64_t pos = muzzlePos.full();
                 const uint32_t weapons = game + 0x190c20u;
                 const uint32_t targetCar3 = as<EnvHeli>(envHeliSaved)->targetCar;
                 const uint32_t word = as<hierhead>(hierhead2)->word;
@@ -1201,7 +1207,7 @@ afterSmoothEasyInTC8:
         }
     }
 afterCreateStaticWeapon:
-    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans3, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans3, {argIn64(a0, thisHeli.full())})) return;
 afterUpdateTrans3:
     call.leave(a1, as<EnvHeli>(envHeliSaved)->cs);
 sound:
@@ -1243,6 +1249,7 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kMathfRotMatrixH = 0x1db120, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyInTC = 0x1ee778, kAfterMathfRotMatrixH = 0x129d08, kAfterBoundFAngle = 0x129d20, kAfterSmoothEasyInTC = 0x129e0c, kAfterMathfRotMatrixRPH = 0x129e20
     };
+    const RegVar thisHeli{call, s0}; // s0, role 1
     const RegVar heliCs{call, v0}; // v0
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1276,8 +1283,8 @@ TMB_ROUTINE(0x129ce0, "UpdateRot__7EnvHelif", calls, none)
         f[12] = as<HierCsPool>(hierCsPool)->yaw;
         heliCs = hierCsPool;
         call.leave(a0, envHeliPlus64);
-        call.leave64(s0, envHeli);
-        envHeliSaved = call.reg(s0);
+        thisHeli.setFull(envHeli);
+        envHeliSaved = thisHeli;
     }
     if (call.callGuest(8, kMathfRotMatrixH, kAfterMathfRotMatrixH)) return;
 afterMathfRotMatrixH:
@@ -1559,6 +1566,7 @@ TMB_ROUTINE(0x12a020, "TakeHit__7EnvHeliP8_fvectorii", calls, none)
     {
         kPlayDestructibleSound = 0x185f90, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e67d0, kAfterParticleCreateFx = 0x12a088, kAfterMathfRand = 0x12a09c, kAfterPlayDestructibleSound = 0x12a0b4
     };
+    const RegVar thisHeli{call, s1}; // s1, role 1
     uint32_t envHeliSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1582,8 +1590,8 @@ TMB_ROUTINE(0x12a020, "TakeHit__7EnvHeliP8_fvectorii", calls, none)
         hitPoints2 = hitPoints - call.reg(a2);
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->hitPoints = hitPoints2;
         call.leave(v0, hitPoints2);
-        call.leave64(s1, envHeli);
-        envHeliSaved = call.reg(s1);
+        thisHeli.setFull(envHeli);
+        envHeliSaved = thisHeli;
     }
     if (static_cast<int64_t>(wide(hitPoints2)) <= 0)
     {
@@ -1664,6 +1672,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
     {
         kBlowDebris = 0x10de38, kRegen = 0x12a228, kTerminateHelicopterSound = 0x178840, kPlayDestructibleSound = 0x185f90, kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kSmoothEasyIn = 0x1ee1c8, kAfterMathfRotMatrixRPH = 0x12a14c, kAfterSmoothEasyIn = 0x12a168, kAfterMulTransVec = 0x12a180, kAfterMathfAddVector = 0x12a194, kAfterBlowDebris = 0x12a1dc, kAfterTerminateHelicopterSound = 0x12a1ec, kAfterPlayDestructibleSound = 0x12a208, kAfterRegen = 0x12a210
     };
+    const RegVar thisHeli{call, s0}; // s0, role 1
     uint32_t envHeliSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1700,8 +1709,8 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
         as<EnvHeli>(static_cast<uint32_t>(envHeli))->deathFrame = deathFrame2;
         call.leave(v0, below120);
         call.leave(v1, deathFrame2);
-        call.leave64(s0, envHeli);
-        envHeliSaved = call.reg(s0);
+        thisHeli.setFull(envHeli);
+        envHeliSaved = thisHeli;
     }
     if (wide(below120) != 0)
     {
@@ -1786,7 +1795,7 @@ TMB_ROUTINE(0x12a0f0, "UpdateDeath__7EnvHeli", calls, none)
                 if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound, {argIn(a0, where), argIn(a1, 0), argIn(a2, 0x41), argIn(a3, 0xfa), argIn(t0, 0x578)})) return;
             }
         afterPlayDestructibleSound:
-            if (call.callGuest(8, kRegen, kAfterRegen, {argIn64(a0, call.reg64(s0))})) return;
+            if (call.callGuest(8, kRegen, kAfterRegen, {argIn64(a0, thisHeli.full())})) return;
         afterRegen:
             call.leave64(ra, as<EnvHeliUpdateDeathFrame>(call.sp())->savedRa);
         }

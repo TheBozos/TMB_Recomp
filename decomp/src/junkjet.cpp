@@ -138,24 +138,24 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
     call.open64(0x40, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
     {
         f[0] = 0x3f000000u;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t junkJet = call.reg64(a0);
         as<JunkJetInitJetAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t vector2 = static_cast<uint32_t>(a0Value) + 0x20;
+        const uint32_t vector2 = static_cast<uint32_t>(junkJet) + 0x20;
         as<JunkJetInitJetAfterFrame>(call.sp())->savedF21 = f[21];
-        fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10) = 0;
-        fieldAt<&JunkJet::crashing>(static_cast<uint32_t>(a0Value) + 0x4) = 0;
-        jetRollSpeed = fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(a0Value) + 0x10);
+        fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(junkJet) + 0x10) = 0;
+        fieldAt<&JunkJet::crashing>(static_cast<uint32_t>(junkJet) + 0x4) = 0;
+        jetRollSpeed = fieldAt<&JunkJet::jetRollSpeed>(static_cast<uint32_t>(junkJet) + 0x10);
         f[21] = jetRollSpeed;
-        fieldAt<&JunkJet::shotDown>(static_cast<uint32_t>(a0Value) + 0x8) = 0;
-        fieldAt<&JunkJet::dead>(static_cast<uint32_t>(a0Value) + 0xc) = 0;
+        fieldAt<&JunkJet::shotDown>(static_cast<uint32_t>(junkJet) + 0x8) = 0;
+        fieldAt<&JunkJet::dead>(static_cast<uint32_t>(junkJet) + 0xc) = 0;
         f[12] = jetRollSpeed;
-        fieldAt<&JunkJet::waypoint>(static_cast<uint32_t>(a0Value) + 0x74) = 1u;
+        fieldAt<&JunkJet::waypoint>(static_cast<uint32_t>(junkJet) + 0x74) = 1u;
         f[14] = jetRollSpeed;
         f[13] = 0x408ccccdu; // 4.4f
-        fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(a0Value) + 0x14) = 0x3f000000u;
+        fieldAt<&JunkJet::jetHalf14>(static_cast<uint32_t>(junkJet) + 0x14) = 0x3f000000u;
         call.leave(at, 0x3f000000);
         call.leave(a0, vector2);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, junkJet);
         self = call.reg(s0);
         call.leave(s1, 1);
     }
@@ -273,17 +273,17 @@ afterCsCreate:
     afterAdd:
         {
             const uint32_t cs7 = fieldAt<&JunkJet::cs>(self + 0x70);
-            const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
+            const uint64_t nodeId = call.reg64(v0) & 0x7ffull;
             const uint32_t epNode = as<HierCsPool>(cs7)->epNode;
-            const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
+            const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
             const uint32_t game = sdata->game;
             const uint32_t word = as<hierhead>(epNode)->word;
-            const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
-            const uint64_t word2 = v1Value | wide(v0Value2);
+            const uint64_t wordCleared = wide(word) & 0xfffffffffffc007full;
+            const uint64_t word2 = wordCleared | wide(idBits);
             as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
             const uint32_t cs8 = fieldAt<&JunkJet::cs>(self + 0x70);
             const uint32_t cs8Plus16 = cs8 + 0x10;
-            call.leave(v0, v0Value2);
+            call.leave(v0, idBits);
             call.leave64(v1, word2);
             if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock, {argIn(a0, game), argIn(a1, cs8Plus16), argIn(a2, epNode)})) return;
         }
@@ -330,7 +330,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     uint32_t shotDown;
     uint32_t dead;
     uint32_t epNode;
-    uint32_t v1Value;
+    uint32_t below5;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -389,12 +389,12 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     }
     call.open64(0x60, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t junkJet = call.reg64(a0);
         as<JunkJetUpdateJetFrame>(call.sp())->savedF20 = f[20];
-        dead = fieldAt<&JunkJet::dead>(static_cast<uint32_t>(a0Value) + 0xc);
+        dead = fieldAt<&JunkJet::dead>(static_cast<uint32_t>(junkJet) + 0xc);
         const uint64_t savedRa = as<JunkJetUpdateJetFrame>(call.sp())->savedRa;
         call.leave(v0, dead);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, junkJet);
         self = call.reg(s0);
         call.leave64(ra, savedRa);
     }
@@ -427,9 +427,9 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     {
         positionY = as<HierCsPool>(call.reg(a1))->positionY;
         f[3] = positionY;
-        const uint32_t v0Value = call.reg(v0) << 4;
+        const uint32_t vectorOffset = call.reg(v0) << 4;
         f[20] = 0;
-        const uint32_t fVector = self + v0Value;
+        const uint32_t fVector = self + vectorOffset;
         f[2] = as<HierCsPool>(call.reg(a1))->positionX;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->y);
         f[1] = std::bit_cast<uint32_t>(as<FVector>(fVector + 0x80)->x);
@@ -523,10 +523,10 @@ afterMathfAddVector:
     {
         const uint32_t waypoint = fieldAt<&JunkJet::waypoint>(self + 0x74);
         const uint32_t cs6 = fieldAt<&JunkJet::cs>(self + 0x70);
-        const uint32_t a1Value3 = waypoint << 4;
-        const uint32_t a1Value4 = a1Value3 + 0x80;
+        const uint32_t waypointOffset = waypoint << 4;
+        const uint32_t targetOffset = waypointOffset + 0x80;
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        const uint32_t target = self + a1Value4;
+        const uint32_t target = self + targetOffset;
         if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn(a0, cs6Plus16), argIn(a1, target)})) return;
     }
 afterMathfManhatDist:
@@ -538,13 +538,13 @@ afterMathfManhatDist:
         goto sound;
     {
         const uint32_t waypoint2 = fieldAt<&JunkJet::waypoint>(self + 0x74);
-        const uint32_t v0Value3 = waypoint2 + 1;
-        v1Value = static_cast<int64_t>(wide(v0Value3)) < 5;
-        fieldAt<&JunkJet::waypoint>(self + 0x74) = v0Value3;
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value);
+        const uint32_t nextWaypoint = waypoint2 + 1;
+        below5 = static_cast<int64_t>(wide(nextWaypoint)) < 5;
+        fieldAt<&JunkJet::waypoint>(self + 0x74) = nextWaypoint;
+        call.leave(v0, nextWaypoint);
+        call.leave(v1, below5);
     }
-    if (wide(v1Value) != 0)
+    if (wide(below5) != 0)
         goto sound;
     shotDown = fieldAt<&JunkJet::shotDown>(self + 0x8);
     {
@@ -585,14 +585,14 @@ restartLoop:
     }
 afterMathfCopyVector2:
     {
-        const uint32_t s1Value = self + 0x104;
+        const uint32_t jetSound = self + 0x104;
         f[12] = 0;
         const uint32_t cs10 = fieldAt<&JunkJet::cs>(self + 0x70);
         f[14] = 0x3f074ad7u; // 0.528486f
         f[13] = 0u;
         const uint32_t vector = cs10 + 0x60;
         call.leave(a0, vector);
-        call.leave(s1, s1Value);
+        call.leave(s1, jetSound);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
@@ -607,9 +607,9 @@ afterMathfRotMatrixRPH2:
 sound:
     {
         const uint32_t cs12 = fieldAt<&JunkJet::cs>(self + 0x70);
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t jetSound2 = call.reg64(s1);
         const uint32_t where = cs12 + 0x10;
-        if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2, {argIn64(a0, s1Value2), argIn(a1, where)})) return;
+        if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2, {argIn64(a0, jetSound2), argIn(a1, where)})) return;
     }
 afterUpdateJetSound2:
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, fieldAt<&JunkJet::cs>(self + 0x70))})) return;
@@ -838,7 +838,7 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     uint32_t cs20;
     uint32_t cs21;
     uint32_t cs22;
-    uint32_t v0Value2;
+    uint32_t below32767;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -1096,11 +1096,11 @@ afterMathfRand:
      if (call.callGuest(8, kRand, kAfterRand)) return;
 afterRand:
     {
-        const uint64_t v0Value = call.reg64(v0) & 0xffffull;
-        v0Value2 = static_cast<int64_t>(v0Value) < 32767;
-        call.leave(v0, v0Value2);
+        const uint64_t randLow = call.reg64(v0) & 0xffffull;
+        below32767 = static_cast<int64_t>(randLow) < 32767;
+        call.leave(v0, below32767);
     }
-    if (wide(v0Value2) != 0)
+    if (wide(below32767) != 0)
     {
         call.leave(at, 0x42a00000); // 80.0f
         f[0] = 0x42a00000u;
@@ -1333,9 +1333,9 @@ afterParticleCreateFx5:
 afterParticleCreateFx6:
     {
         const uint32_t cs19 = as<JunkJet>(junkJetSaved)->cs;
-        const uint32_t a0Value18 = junkJetSaved + 0x104;
+        const uint32_t jetSound = junkJetSaved + 0x104;
         const uint32_t where = cs19 + 0x10;
-        if (call.callGuest(8, kTerminateJetSound, kAfterTerminateJetSound, {argIn(a0, a0Value18), argIn(a1, where)})) return;
+        if (call.callGuest(8, kTerminateJetSound, kAfterTerminateJetSound, {argIn(a0, jetSound), argIn(a1, where)})) return;
     }
 afterTerminateJetSound:
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx1, {argIn(a0, as<JunkJet>(junkJetSaved)->smokeFx0)})) return;
@@ -1376,13 +1376,13 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     uint64_t shieldUp;
     uint64_t shieldUp2;
     uint64_t flags488Byte1;
-    uint32_t a0Value3;
-    uint32_t a0Value6;
+    uint32_t messageSent;
+    uint32_t messageSent2;
     uint32_t activeAiCount;
     uint32_t playerCount;
-    uint32_t v0Value14;
-    uint64_t v0Value5;
-    uint32_t v0Value8;
+    uint32_t aiLeft;
+    uint64_t flagBytes;
+    uint32_t playersLeft;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -1467,12 +1467,12 @@ afterMemset:
     {
         f[21] = 0x46840800u; // 16900.0f
         f[0] = 0x3f800000u;
-        const uint32_t v0Value = call.sp() + offsetof(BlowCarsInJetCrashFrame, messageFlag3);
+        const uint32_t messageFlagAt = call.sp() + offsetof(BlowCarsInJetCrashFrame, messageFlag3);
         f[20] = 0x45fd2000u; // 8100.0f
         as<BlowCarsInJetCrashFrame>(call.sp())->hitInfoScale = 0x3f800000u;
         const uint32_t game = sdata->game;
         call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value);
+        call.leave(v0, messageFlagAt);
         call.leave(a0, game);
     }
     while (true)
@@ -1487,10 +1487,10 @@ clearFlags:
         if (call.checkpoint(32, kClearFlags)) return;
     }
     {
-        const uint32_t v0Value2 = call.reg(a0) + 0x1b0000u;
+        const uint32_t gameHi = call.reg(a0) + 0x1b0000u;
         // type: v0Value2 TheGame 0x1b0000
-        playerCount = fieldAt<&TheGame::playerCount>(v0Value2 + 0x3db8);
-        call.leave(v0, v0Value2);
+        playerCount = fieldAt<&TheGame::playerCount>(gameHi + 0x3db8);
+        call.leave(v0, gameHi);
         call.leave(v1, playerCount);
         call.leave(s4, 0);
         index = call.reg(s4);
@@ -1501,14 +1501,14 @@ clearFlags:
     call.leave(v1, index << 2);
 player:
     {
-        const uint32_t v0Value3 = call.reg(a0) + call.reg(s6);
-        const uint32_t v0Value4 = v0Value3 + call.reg(v1);
+        const uint32_t gameHi2 = call.reg(a0) + call.reg(s6);
+        const uint32_t playerVehicleAt = gameHi2 + call.reg(v1);
         // type: v0Value4 TheGame 0x1b0000
         f[1] = 0xc1a00000u;
-        const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value4 + 0x28b0);
+        const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerVehicleAt + 0x28b0);
         f[0] = as<Vehicle>(playerVehicles)->positionWord8;
         call.leave(at, 0xc1a00000u);
-        call.leave(v0, v0Value4);
+        call.leave(v0, playerVehicleAt);
         call.leave(s0, playerVehicles);
         car = call.reg(s0);
     }
@@ -1574,11 +1574,11 @@ afterMathfSubVector2:
     {
         {
             const uint64_t flags488 = as<Vehicle>(car)->flags488;
-            v0Value5 = flags488 & 0xffff00ull;
-            call.leave64(v0, v0Value5);
+            flagBytes = flags488 & 0xffff00ull;
+            call.leave64(v0, flagBytes);
             call.leave64(v1, 0xffff00ull);
         }
-        if (v0Value5 == 0)
+        if (flagBytes == 0)
         {
             call.leave(a3, as<Vehicle>(car)->viewIndex);
             goto playerHit;
@@ -1594,9 +1594,9 @@ afterAddMessage1:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t point = car + 0x1e70;
-        const uint32_t a0Value2 = game2 + 0x155290u;
+        const uint32_t attractPoints = game2 + 0x155290u;
         call.leave(v0, game2);
-        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1, {argIn(a0, a0Value2), argIn(a1, point)})) return;
+        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1, {argIn(a0, attractPoints), argIn(a1, point)})) return;
     }
 afterAttractGetClosestPoint1:
     if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0))})) return;
@@ -1605,14 +1605,14 @@ afterGameGetStartPoint1:
     goto nextPlayer;
 playerHit:
     {
-        const uint32_t v0Value6 = call.reg(a3) << 2;
-        const uint32_t v1Value2 = call.sp() + v0Value6;
-        a0Value3 = call.read<uint32_t>(v1Value2);
-        call.leave(v0, v0Value6);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value3);
+        const uint32_t flagOffset = call.reg(a3) << 2;
+        const uint32_t flagAt = call.sp() + flagOffset;
+        messageSent = call.read<uint32_t>(flagAt);
+        call.leave(v0, flagOffset);
+        call.leave(v1, flagAt);
+        call.leave(a0, messageSent);
     }
-    if (wide(a0Value3) != 0)
+    if (wide(messageSent) != 0)
     {
         call.leave(t0, as<Vehicle>(car)->ownerId);
     }
@@ -1622,12 +1622,12 @@ playerHit:
     afterAddMessage2:
         {
             const uint32_t viewIndex = as<Vehicle>(car)->viewIndex;
-            const uint32_t v0Value7 = viewIndex << 2;
-            const uint32_t v1Value3 = call.sp() + v0Value7;
-            call.write<uint32_t>(v1Value3, 1u);
+            const uint32_t viewFlagOffset = viewIndex << 2;
+            const uint32_t viewFlagAt = call.sp() + viewFlagOffset;
+            call.write<uint32_t>(viewFlagAt, 1u);
             const uint32_t ownerId = as<Vehicle>(car)->ownerId;
-            call.leave(v0, v0Value7);
-            call.leave(v1, v1Value3);
+            call.leave(v0, viewFlagOffset);
+            call.leave(v1, viewFlagAt);
             call.leave(t0, ownerId);
         }
     }
@@ -1636,28 +1636,28 @@ afterDispatchHit1:
     call.leave(a0, sdata->game);
 nextPlayer:
     {
-        const uint32_t v1Value4 = call.reg(a0) + call.reg(s6);
-        const uint32_t s4Value = index + 1;
+        const uint32_t gameHi3 = call.reg(a0) + call.reg(s6);
+        const uint32_t playerPlusOne = index + 1;
         // type: v1Value4 TheGame 0x1b0000
-        const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value4 + 0x3db8);
-        v0Value8 = static_cast<int64_t>(wide(s4Value)) < static_cast<int64_t>(wide(playerCount2));
-        const uint32_t v1Value5 = s4Value << 2;
-        call.leave(v0, v0Value8);
-        call.leave(v1, v1Value5);
-        call.leave(s4, s4Value);
+        const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameHi3 + 0x3db8);
+        playersLeft = static_cast<int64_t>(wide(playerPlusOne)) < static_cast<int64_t>(wide(playerCount2));
+        const uint32_t nextOffset = playerPlusOne << 2;
+        call.leave(v0, playersLeft);
+        call.leave(v1, nextOffset);
+        call.leave(s4, playerPlusOne);
         index = call.reg(s4);
     }
-    if (wide(v0Value8) != 0)
+    if (wide(playersLeft) != 0)
     {
         if (call.checkpoint(32, kPlayer)) return;
         goto player;
     }
 aiCars:
     {
-        const uint32_t v0Value9 = call.reg(a0) + 0x1b0000u;
+        const uint32_t gameHi4 = call.reg(a0) + 0x1b0000u;
         // type: v0Value9 TheGame 0x1b0000
-        activeAiCount = fieldAt<&TheGame::activeAiCount>(v0Value9 + 0x3dcc);
-        call.leave(v0, v0Value9);
+        activeAiCount = fieldAt<&TheGame::activeAiCount>(gameHi4 + 0x3dcc);
+        call.leave(v0, gameHi4);
         call.leave(v1, activeAiCount);
         call.leave(s4, 0);
         index = call.reg(s4);
@@ -1668,14 +1668,14 @@ aiCars:
     call.leave(v1, index << 2);
 aiCar:
     {
-        const uint32_t v0Value10 = call.reg(a0) + call.reg(s6);
-        const uint32_t v0Value11 = v0Value10 + call.reg(v1);
+        const uint32_t gameHi5 = call.reg(a0) + call.reg(s6);
+        const uint32_t aiVehicleAt = gameHi5 + call.reg(v1);
         // type: v0Value11 TheGame 0x1b0000
         f[1] = 0xc1a00000u;
-        const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value11 + 0x28c0);
+        const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiVehicleAt + 0x28c0);
         f[0] = as<Vehicle>(aiVehicles)->positionWord8;
         call.leave(at, 0xc1a00000u);
-        call.leave(v0, v0Value11);
+        call.leave(v0, aiVehicleAt);
         call.leave(s0, aiVehicles);
         car = call.reg(s0);
     }
@@ -1749,9 +1749,9 @@ afterAddMessage3:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t point2 = car + 0x1e70;
-        const uint32_t a0Value5 = game3 + 0x155290u;
+        const uint32_t attractPoints2 = game3 + 0x155290u;
         call.leave(v0, game3);
-        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2, {argIn(a0, a0Value5), argIn(a1, point2)})) return;
+        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2, {argIn(a0, attractPoints2), argIn(a1, point2)})) return;
     }
 afterAttractGetClosestPoint2:
     if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0))})) return;
@@ -1760,14 +1760,14 @@ afterGameGetStartPoint2:
     goto nextAiCar;
 aiHit:
     {
-        const uint32_t v0Value12 = call.reg(a3) << 2;
-        const uint32_t v1Value6 = call.sp() + v0Value12;
-        a0Value6 = call.read<uint32_t>(v1Value6);
-        call.leave(v0, v0Value12);
-        call.leave(v1, v1Value6);
-        call.leave(a0, a0Value6);
+        const uint32_t flagOffset2 = call.reg(a3) << 2;
+        const uint32_t flagAt2 = call.sp() + flagOffset2;
+        messageSent2 = call.read<uint32_t>(flagAt2);
+        call.leave(v0, flagOffset2);
+        call.leave(v1, flagAt2);
+        call.leave(a0, messageSent2);
     }
-    if (wide(a0Value6) != 0)
+    if (wide(messageSent2) != 0)
     {
         call.leave(t0, as<Vehicle>(car)->ownerId);
     }
@@ -1777,12 +1777,12 @@ aiHit:
     afterAddMessage4:
         {
             const uint32_t viewIndex2 = as<Vehicle>(car)->viewIndex;
-            const uint32_t v0Value13 = viewIndex2 << 2;
-            const uint32_t v1Value7 = call.sp() + v0Value13;
-            call.write<uint32_t>(v1Value7, 1u);
+            const uint32_t viewFlagOffset2 = viewIndex2 << 2;
+            const uint32_t viewFlagAt2 = call.sp() + viewFlagOffset2;
+            call.write<uint32_t>(viewFlagAt2, 1u);
             const uint32_t ownerId2 = as<Vehicle>(car)->ownerId;
-            call.leave(v0, v0Value13);
-            call.leave(v1, v1Value7);
+            call.leave(v0, viewFlagOffset2);
+            call.leave(v1, viewFlagAt2);
             call.leave(t0, ownerId2);
         }
     }
@@ -1791,18 +1791,18 @@ afterDispatchHit2:
     call.leave(a0, sdata->game);
 nextAiCar:
     {
-        const uint32_t v1Value8 = call.reg(a0) + call.reg(s6);
-        const uint32_t s4Value2 = index + 1;
+        const uint32_t gameHi6 = call.reg(a0) + call.reg(s6);
+        const uint32_t nextAi = index + 1;
         // type: v1Value8 TheGame 0x1b0000
-        const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value8 + 0x3dcc);
-        v0Value14 = static_cast<int64_t>(wide(s4Value2)) < static_cast<int64_t>(wide(activeAiCount2));
-        const uint32_t v1Value9 = s4Value2 << 2;
-        call.leave(v0, v0Value14);
-        call.leave(v1, v1Value9);
-        call.leave(s4, s4Value2);
+        const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(gameHi6 + 0x3dcc);
+        aiLeft = static_cast<int64_t>(wide(nextAi)) < static_cast<int64_t>(wide(activeAiCount2));
+        const uint32_t nextOffset2 = nextAi << 2;
+        call.leave(v0, aiLeft);
+        call.leave(v1, nextOffset2);
+        call.leave(s4, nextAi);
         index = call.reg(s4);
     }
-    if (wide(v0Value14) != 0)
+    if (wide(aiLeft) != 0)
     {
         if (call.checkpoint(32, kAiCar)) return;
         goto aiCar;

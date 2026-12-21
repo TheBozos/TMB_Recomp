@@ -405,6 +405,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | localspec (agents) | generic locals named by agents reading each routine (specs\locals-*.txt, `0xADDR|old|new`, applied by tools/tmb_decomp_localspec.py as clash-checked pure renames): weap, ui, sound, particle: 3,763 | v86 |
 | localspec (agents) | ui (rest), hdcar, hd, zip, shell, shelloverlays, hud, uimemcard (first half): 4,924 | v87 |
 | localspec (agents) | launch, terrain, uimemcard (rest), game (first half): 2,049 | v88 |
+| localspec (agents) | game (rest), texm, hdlos, vehicle, input, pickup, destruct, attractped, collis, skidmark, ai, animChan, camera, dbs, ieGs, file, trafficdirector, boss, utilities and 70 smaller files: 15,000 | v89 |
 
 ## Done
 

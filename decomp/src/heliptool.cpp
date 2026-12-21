@@ -37,9 +37,9 @@ using namespace tmb::decomp::frames;
 // (+0xd4) by its route (+5) and is regenerated (regen).
 TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
 {
-    uint64_t a0Value2;
-    uint64_t s0Value2;
-    uint64_t v0Value3;
+    uint64_t expectedVersion;
+    uint64_t fileRecordsAt;
+    uint64_t pointCountByte;
     uint32_t version;
     enum
     {
@@ -93,8 +93,8 @@ afterGetLevelName:
     {
         const uint64_t out = call.reg64(s0);
         const uint64_t dir = call.reg64(v0);
-        const uint64_t a0Value = call.reg64(sp);
-        if (call.callGuest(8, kFormatFilename, kAfterFormatFilename, {argIn64(a0, a0Value), argIn64(a1, out), argIn64(a2, dir), argIn(a3, 0x4faa10u)})) return;
+        const uint64_t nameBuffer = call.reg64(sp);
+        if (call.callGuest(8, kFormatFilename, kAfterFormatFilename, {argIn64(a0, nameBuffer), argIn64(a1, out), argIn64(a2, dir), argIn(a3, 0x4faa10u)})) return;
     }
 afterFormatFilename:
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
@@ -115,14 +115,14 @@ afterReportMissing:
 checkVersion:
     {
         version = as<HeliPointFile>(0x900000u)->version;
-        a0Value2 = 0x1022001ull;
-        const uint32_t s4Value = call.reg(v0) + 0x1a9c20u;
+        expectedVersion = 0x1022001ull;
+        const uint32_t heliPointsAt = call.reg(v0) + 0x1a9c20u;
         call.leave64(v1, 0x1a9c20ull);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, expectedVersion);
         call.leave(a1, version);
-        call.leave(s4, s4Value);
+        call.leave(s4, heliPointsAt);
     }
-    if (wide(version) != a0Value2)
+    if (wide(version) != expectedVersion)
     {
         {
             if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion, {argIn(a0, 0x4e5728u), argIn64(a2, 0x1022001ull)})) return;
@@ -136,21 +136,21 @@ checkVersion:
             // type: heliPointFile HeliPointFile
             const uint32_t pointCount = as<HeliPointFile>(0x900000u)->pointCount;
             fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
-            s0Value2 = 0x900005ull;
+            fileRecordsAt = 0x900005ull;
             const uint32_t destination = call.reg(s4) + 0x20;
-            v0Value3 = wide(pointCount) & 0xffull;
-            const uint32_t s5Value = call.reg(s4) + 4;
-            call.leave64(v0, v0Value3);
+            pointCountByte = wide(pointCount) & 0xffull;
+            const uint32_t livesTableAt = call.reg(s4) + 4;
+            call.leave64(v0, pointCountByte);
             call.leave(v1, 0x30);
             call.leave(a0, destination);
             call.leave64(a1, 0x900005ull);
-            call.leave64(s0, s0Value2);
-            call.leave(s5, s5Value);
+            call.leave64(s0, fileRecordsAt);
+            call.leave(s5, livesTableAt);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(v0Value3), 0x30u));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(pointCountByte), 0x30u));
         call.leave(s3, call.reg(s4) + 0x630);
         helicopter = call.reg(s3);
-        call.leave(s0, call.reg(v0) + static_cast<uint32_t>(s0Value2));
+        call.leave(s0, call.reg(v0) + static_cast<uint32_t>(fileRecordsAt));
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a2, call.reg64(v0))})) return;
     afterCopyPoints:
         {
@@ -182,20 +182,20 @@ checkVersion:
         nextHeli:
                 {
                     const uint64_t kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(helicopter)->kind));
-                    const uint64_t s3Value = call.reg64(s3);
-                    const uint32_t s0Value5 = call.reg(s0) - 0x1;
-                    const uint32_t v1Value2 = static_cast<uint32_t>(kind) << 2;
-                    const uint32_t v0Value4 = call.reg(s5) + static_cast<uint32_t>(kind);
-                    const uint32_t v1Value3 = v1Value2 + 7;
-                    const uint32_t lives = call.read<uint8_t>(v0Value4);
-                    const uint32_t startPoints = call.reg(s4) + v1Value3;
+                    const uint64_t heliSaved = call.reg64(s3);
+                    const uint32_t heliLeft = call.reg(s0) - 0x1;
+                    const uint32_t kindOffset = static_cast<uint32_t>(kind) << 2;
+                    const uint32_t livesAt = call.reg(s5) + static_cast<uint32_t>(kind);
+                    const uint32_t startPointsOffset = kindOffset + 7;
+                    const uint32_t lives = call.read<uint8_t>(livesAt);
+                    const uint32_t startPoints = call.reg(s4) + startPointsOffset;
                     as<Helicopter>(helicopter)->startPoints = startPoints;
                     as<Helicopter>(helicopter)->lives = lives;
-                    call.leave(v0, v0Value4);
+                    call.leave(v0, livesAt);
                     call.leave(v1, startPoints);
-                    call.leave64(a0, s3Value);
+                    call.leave64(a0, heliSaved);
                     call.leave(a1, lives);
-                    call.leave(s0, s0Value5);
+                    call.leave(s0, heliLeft);
                 }
                 if (call.callGuest(8, kRegen, kAfterRegen)) return;
             afterRegen:

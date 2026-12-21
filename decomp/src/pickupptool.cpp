@@ -32,7 +32,7 @@ using namespace tmb::decomp::frames;
 TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
 {
     uint32_t count;
-    uint64_t v0Value2;
+    uint64_t expectedVersion;
     uint32_t version;
     enum
     {
@@ -69,12 +69,12 @@ afterKillPickups:
     {
         const uint32_t game = sdata->game;
         const uint64_t destination = call.reg64(sp);
-        const uint32_t v0Value = game + 0x1b0000u;
+        const uint32_t gameHigh = game + 0x1b0000u;
         // dbFilenames_24c830;
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        const uint32_t a1Value = level << 5;
-        const uint32_t source = a1Value + sym::dbFilenames_24c830.address;
-        call.leave(v0, v0Value);
+        const uint32_t level = fieldAt<&TheGame::level>(gameHigh + 0x3db0);
+        const uint32_t nameOffset = level << 5;
+        const uint32_t source = nameOffset + sym::dbFilenames_24c830.address;
+        call.leave(v0, gameHigh);
         call.leave(v1, sym::dbFilenames_24c830.address);
         if (call.callGuest(8, kStrcpy21dcd0, kAfterName, {argIn64(a0, destination), argIn(a1, source)})) return;
     }
@@ -83,12 +83,12 @@ afterName:
 afterRead:
     {
         version = as<PickupPointFile>(0x900000u)->version;
-        v0Value2 = 0x8152000ull;
-        call.leave64(v0, v0Value2);
+        expectedVersion = 0x8152000ull;
+        call.leave64(v0, expectedVersion);
         call.leave(a0, 0x4e0000);
         call.leave(a1, version);
     }
-    if (wide(version) != v0Value2)
+    if (wide(version) != expectedVersion)
     {
         {
             if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e76e8u), argIn64(a2, 0x8152000ull)})) return;
@@ -111,31 +111,31 @@ afterRead:
             {
         nextPoint:
                 {
-                    const uint64_t v0Value3 = tmb::decomp::lifted::lwl(call, (call.reg(s0) + 3), call.reg64(v0));
-                    const uint64_t v0Value4 = tmb::decomp::lifted::lwr(call, call.reg(s0), v0Value3);
-                    tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupTypeSwlEnd)), v0Value4);
-                    tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupType)), v0Value4);
+                    const uint64_t typeWordLeft = tmb::decomp::lifted::lwl(call, (call.reg(s0) + 3), call.reg64(v0));
+                    const uint64_t pickupTypeWord = tmb::decomp::lifted::lwr(call, call.reg(s0), typeWordLeft);
+                    tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupTypeSwlEnd)), pickupTypeWord);
+                    tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupType)), pickupTypeWord);
                     const uint64_t position = call.reg64(s2);
-                    const uint32_t s0Value2 = call.reg(s0) + 4;
-                    const uint64_t s4Value = call.reg64(s4);
-                    const uint64_t a3Value = tmb::decomp::lifted::ldl(call, (s0Value2 + 7), call.reg64(a3));
-                    const uint64_t a3Value2 = tmb::decomp::lifted::ldr(call, s0Value2, a3Value);
-                    const uint64_t v0Value5 = tmb::decomp::lifted::ldl(call, (s0Value2 + 0xf), v0Value4);
-                    const uint64_t v0Value6 = tmb::decomp::lifted::ldr(call, (s0Value2 + 8), v0Value5);
-                    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl0)), a3Value2);
-                    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point)), a3Value2);
-                    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl1)), v0Value6);
-                    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointHigh)), v0Value6);
-                    const uint32_t s1Value = call.reg(s1) + 1;
-                    const uint32_t s0Value3 = s0Value2 + 0x10;
+                    const uint32_t pointAt = call.reg(s0) + 4;
+                    const uint64_t pickupsSaved = call.reg64(s4);
+                    const uint64_t pointLowLeft = tmb::decomp::lifted::ldl(call, (pointAt + 7), call.reg64(a3));
+                    const uint64_t pointLow = tmb::decomp::lifted::ldr(call, pointAt, pointLowLeft);
+                    const uint64_t pointHighLeft = tmb::decomp::lifted::ldl(call, (pointAt + 0xf), pickupTypeWord);
+                    const uint64_t pointHighWord = tmb::decomp::lifted::ldr(call, (pointAt + 8), pointHighLeft);
+                    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl0)), pointLow);
+                    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, point)), pointLow);
+                    tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointSdl1)), pointHighWord);
+                    tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pointHigh)), pointHighWord);
+                    const uint32_t recordIndexNext = call.reg(s1) + 1;
+                    const uint32_t nextRecordAt = pointAt + 0x10;
                     const uint32_t pickupType2 = as<PickupPToolReadPointsFromDiskFrame>(call.sp())->pickupType;
-                    call.leave64(v0, v0Value6);
-                    call.leave64(a0, s4Value);
+                    call.leave64(v0, pointHighWord);
+                    call.leave64(a0, pickupsSaved);
                     call.leave(a1, pickupType2);
                     call.leave64(a2, position);
-                    call.leave64(a3, a3Value2);
-                    call.leave(s0, s0Value3);
-                    call.leave(s1, s1Value);
+                    call.leave64(a3, pointLow);
+                    call.leave(s0, nextRecordAt);
+                    call.leave(s1, recordIndexNext);
                 }
                 if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
             afterCreatePickup:

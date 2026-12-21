@@ -138,10 +138,10 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
             {
                 const uint64_t vehicle = call.reg64(a0);
                 as<Vehicle>(static_cast<uint32_t>(vehicle))->state = 3;
-                const uint64_t s0Value = vehicle;
-                self = static_cast<uint32_t>(s0Value);
+                const uint64_t vehicleArg = vehicle;
+                self = static_cast<uint32_t>(vehicleArg);
                 call.leave(v0, 3);
-                call.leave64(s0, s0Value);
+                call.leave64(s0, vehicleArg);
             }
         }
         if (call.callGuest(8, kVehicleInit, kInited))
@@ -456,12 +456,12 @@ TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
             {
                 call.write<uint32_t>(vehicle + timerAt, 15);
                 const uint32_t child = as<hierswitch>(sw)->selected;
-                const uint32_t v0Value = child - 1;
-                const bool lit = wide(v0Value) < 2; // child 1 or 2
-                const uint64_t v0Value2 = lit;
+                const uint32_t childMinus1 = child - 1;
+                const bool lit = wide(childMinus1) < 2; // child 1 or 2
+                const uint64_t litFlag = lit;
                 callee = lit ? kBlinkerOffState : kBlinkerOnState;
                 back = lit ? off : on;
-                call.leave64(v0, v0Value2);
+                call.leave64(v0, litFlag);
             }
         }
         call.move(a0, s0);
@@ -622,8 +622,8 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
         call.leave(v1, first);
         const uint32_t top = as<hierhead>(first)->word >> 18;
         {
-            const uint32_t v0Value = top < 0x400;
-            call.leave(v0, v0Value);
+            const uint32_t topBelow400 = top < 0x400;
+            call.leave(v0, topBelow400);
         }
         if (top < 0x400)
             call.leave(a1, 420);
@@ -1225,12 +1225,12 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     const auto test = [&] {
         // type: v1 TheGame 0x14c0d0
         {
-            const uint32_t v1Value = call.reg(v1) + call.reg(v0);
-            const uint64_t a0Value = call.reg64(sp);
-            const uint32_t a2Value = element<&Camera::cs>(v1Value + 0x42a0) + 0x10;
-            const uint64_t s2Value = call.reg64(s2);
-            call.leave(v1, v1Value);
-            return call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, a0Value), argIn64(a1, s2Value), argIn(a2, a2Value)});
+            const uint32_t cameraAt = call.reg(v1) + call.reg(v0);
+            const uint64_t differenceAt = call.reg64(sp);
+            const uint32_t csPosition = element<&Camera::cs>(cameraAt + 0x42a0) + 0x10;
+            const uint64_t positionArg = call.reg64(s2);
+            call.leave(v1, cameraAt);
+            return call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, differenceAt), argIn64(a1, positionArg), argIn(a2, csPosition)});
         }
     };
     bool clear = false;
@@ -1241,18 +1241,18 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         call.open64(0x80, {{s0, 0x10}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {ra, 0x60}, {s1, 0x20}});
         const uint32_t game = sdata->game;
         {
-            const uint32_t s0Value2 = kPoints;
+            const uint32_t pointsOffset = kPoints;
             const uint32_t gamePlusKPoints = game + kPoints;
-            const uint64_t a0Value3 = call.reg64(a0);
-            self = static_cast<uint32_t>(a0Value3);
+            const uint64_t vehicleArg = call.reg64(a0);
+            self = static_cast<uint32_t>(vehicleArg);
             call.write<uint32_t>(call.sp() + kF20, f[20]);
-            const uint32_t a1Value = call.read<uint32_t>(game + kPoints + 0x248) - 1;
+            const uint32_t lastPoint = call.read<uint32_t>(game + kPoints + 0x248) - 1;
             call.leave(v0, gamePlusKPoints);
             call.leave64(a0, 0ull);
-            call.leave(a1, a1Value);
-            call.leave(s0, s0Value2);
+            call.leave(a1, lastPoint);
+            call.leave(s0, pointsOffset);
             vehicleIndex = call.reg(s0);
-            call.leave64(s3, a0Value3);
+            call.leave64(s3, vehicleArg);
         }
         if (call.callGuest(8, kMathfRand, kRolled))
             return;
@@ -1263,22 +1263,22 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         const uint32_t game = sdata->game;
         {
             {
-                const uint64_t v0Value = call.reg64(v0);
-                const uint32_t a0Value2 = static_cast<uint32_t>(v0Value) << 5;
+                const uint64_t pointIndex = call.reg64(v0);
+                const uint32_t pointOffset = static_cast<uint32_t>(pointIndex) << 5;
                 const uint32_t gamePlusVehicleIndex = game + vehicleIndex;
                 // type: gamePlusVehicleIndex TheGame 0x1591b0
-                const uint32_t v0Value2 = call.read<uint32_t>(gamePlusVehicleIndex);
-                const uint32_t attractPoint = v0Value2 + a0Value2;
+                const uint32_t pointsBase = call.read<uint32_t>(gamePlusVehicleIndex);
+                const uint32_t attractPoint = pointsBase + pointOffset;
                 // type: attractPoint AttractPoint
                 attractPointSaved = attractPoint;
-                const uint64_t s4Value = v0Value;
-                call.leave(v0, v0Value2);
-                call.leave(a0, a0Value2);
+                const uint64_t pointIndexSaved = pointIndex;
+                call.leave(v0, pointsBase);
+                call.leave(a0, pointOffset);
                 call.leave(a2, game);
                 call.leave(s0, gamePlusVehicleIndex);
                 vehicleIndex = call.reg(s0);
                 call.leave(s2, attractPoint);
-                call.leave64(s4, s4Value);
+                call.leave64(s4, pointIndexSaved);
             }
         }
         const uint32_t occupant = as<AttractPoint>(attractPointSaved)->occupants;
@@ -1297,13 +1297,13 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             break;
         }
         {
-            const uint32_t s1Value = kVehicles;
-            kVehiclesSaved = s1Value;
+            const uint32_t vehiclesOffset = kVehicles;
+            kVehiclesSaved = vehiclesOffset;
             f[20] = kTooClose;
             const uint32_t gamePlusKVehicles = game + kVehicles;
             call.leave(v0, 0);
             call.leave(v1, gamePlusKVehicles);
-            call.leave(s1, s1Value);
+            call.leave(s1, vehiclesOffset);
         }
         if (test())
             return;
@@ -1390,11 +1390,11 @@ TMB_WAITS(0x12b418);
 // s0 this.
 TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
 {
-    uint32_t a1Value;
+    uint32_t pointCount;
     uint32_t fodderCount;
     uint32_t playerIndex;
     uint64_t lo;
-    uint32_t v0Value2;
+    uint32_t morePoints;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -1423,37 +1423,37 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
         {
             const uint64_t vehicle = call.reg64(a0);
             as<Vehicle>(static_cast<uint32_t>(vehicle))->state = 3u;
-            const uint64_t s0Value = vehicle;
-            self = static_cast<uint32_t>(s0Value);
+            const uint64_t vehicleArg = vehicle;
+            self = static_cast<uint32_t>(vehicleArg);
             call.leave(v0, 3);
-            call.leave64(s0, s0Value);
+            call.leave64(s0, vehicleArg);
         }
     }
     if (call.callGuest(8, kVehicleInit, kAfterVehicleInit)) return;
 afterVehicleInit:
     {
         const uint32_t game = sdata->game;
-        const uint32_t v1Value = game + 0x1b0000u;
+        const uint32_t gameHi = game + 0x1b0000u;
         as<Vehicle>(self)->fullCollisionTest = 0;
-        const uint32_t a0Value2 = game + 0x1591b0u;
+        const uint32_t attractGroups = game + 0x1591b0u;
         as<Vehicle>(self)->lightState = 0;
         // type: a0Value2 TheGame 0x1591b0
-        a1Value = call.read<uint32_t>(a0Value2 + 0x248);
+        pointCount = call.read<uint32_t>(attractGroups + 0x248);
         // type: v1Value TheGame 0x1b0000
-        fodderCount = fieldAt<&TheGame::fodderCount>(v1Value + 0x3dc8);
-        v0Value2 = static_cast<int64_t>(wide(fodderCount)) < static_cast<int64_t>(wide(a1Value));
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
+        fodderCount = fieldAt<&TheGame::fodderCount>(gameHi + 0x3dc8);
+        morePoints = static_cast<int64_t>(wide(fodderCount)) < static_cast<int64_t>(wide(pointCount));
+        call.leave(v0, morePoints);
+        call.leave(v1, gameHi);
         call.leave(a0, fodderCount);
-        call.leave(a1, a1Value);
+        call.leave(a1, pointCount);
     }
-    if (wide(v0Value2) == 0)
+    if (wide(morePoints) == 0)
     {
         call.leave(v0, as<Vehicle>(self)->playerIndex);
     }
     else
     {
-        bozo::div(ctx->hi, ctx->lo, a1Value, fodderCount);
+        bozo::div(ctx->hi, ctx->lo, pointCount, fodderCount);
         if (wide(fodderCount) == 0)
         {
             ctx->pc = 0x12b3d8;
@@ -1516,11 +1516,11 @@ TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
     uint32_t whichChild_79611;
     uint32_t rightBlinkTimer3;
     uint32_t airborne2;
-    uint32_t v0Value2;
-    uint32_t v0Value4;
-    uint32_t v0Value6;
-    uint32_t v0Value7;
-    uint32_t v0Value8;
+    uint32_t childBelowCount;
+    uint32_t childBelowCount2;
+    uint32_t childBelowCount3;
+    uint32_t below121;
+    uint32_t modeBelow3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -1745,12 +1745,12 @@ afterTimerGetFieldCount2:
             const uint32_t whichChild_7965 = call.reg(v0) + 1;
             sdata->whichChild_796 = whichChild_7965;
             const uint32_t childCount = as<hierswitch>(hierswitch2)->childCount;
-            v0Value2 = static_cast<int64_t>(wide(whichChild_7965)) < static_cast<int64_t>(wide(childCount));
-            call.leave(v0, v0Value2);
+            childBelowCount = static_cast<int64_t>(wide(whichChild_7965)) < static_cast<int64_t>(wide(childCount));
+            call.leave(v0, childBelowCount);
             call.leave(v1, childCount);
             call.leave(a0, hierswitch2);
         }
-        if (wide(v0Value2) != 0)
+        if (wide(childBelowCount) != 0)
             goto showSwitch;
         sdata->whichChild_796 = 0;
         call.leave(a1, 0);
@@ -1764,12 +1764,12 @@ afterTimerGetFieldCount2:
         const uint32_t whichChild_7966 = whichChild_796 + 1;
         sdata->whichChild_796 = whichChild_7966;
         const uint32_t childCount2 = as<hierswitch>(hierswitch3)->childCount;
-        v0Value4 = static_cast<int64_t>(wide(whichChild_7966)) < static_cast<int64_t>(wide(childCount2));
-        call.leave(v0, v0Value4);
+        childBelowCount2 = static_cast<int64_t>(wide(whichChild_7966)) < static_cast<int64_t>(wide(childCount2));
+        call.leave(v0, childBelowCount2);
         call.leave(v1, childCount2);
         call.leave(a0, hierswitch3);
     }
-    if (wide(v0Value4) != 0)
+    if (wide(childBelowCount2) != 0)
         goto showSwitch;
     sdata->whichChild_796 = 0;
     call.leave(a1, 1);
@@ -1782,12 +1782,12 @@ stepLeft:
         const uint32_t whichChild_7967 = call.reg(v0) + 1;
         sdata->whichChild_796 = whichChild_7967;
         const uint32_t childCount3 = as<hierswitch>(hierswitch4)->childCount;
-        v0Value6 = static_cast<int64_t>(wide(whichChild_7967)) < static_cast<int64_t>(wide(childCount3));
-        call.leave(v0, v0Value6);
+        childBelowCount3 = static_cast<int64_t>(wide(whichChild_7967)) < static_cast<int64_t>(wide(childCount3));
+        call.leave(v0, childBelowCount3);
         call.leave(v1, childCount3);
         call.leave(a0, hierswitch4);
     }
-    if (wide(v0Value6) == 0)
+    if (wide(childBelowCount3) == 0)
     {
         call.leave(a1, 2);
         sdata->whichChild_796 = 0;
@@ -1983,10 +1983,10 @@ brakes:
     {
         {
             const uint32_t framesSinceCarHit = as<Vehicle>(self)->framesSinceCarHit;
-            v0Value7 = static_cast<int64_t>(wide(framesSinceCarHit)) < 121;
-            call.leave(v0, v0Value7);
+            below121 = static_cast<int64_t>(wide(framesSinceCarHit)) < 121;
+            call.leave(v0, below121);
         }
-        if (wide(v0Value7) == 0)
+        if (wide(below121) == 0)
         {
             as<Vehicle>(self)->wallSpin = 0;
             goto done;
@@ -1998,12 +1998,12 @@ brakes:
 afterUpdateSteering:
     {
         const uint32_t contactMode = as<Vehicle>(self)->contactMode;
-        v0Value8 = static_cast<int64_t>(wide(contactMode)) < 3;
+        modeBelow3 = static_cast<int64_t>(wide(contactMode)) < 3;
         const uint64_t savedRa = as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value8);
+        call.leave(v0, modeBelow3);
         call.leave64(ra, savedRa);
     }
-    if (wide(v0Value8) != 0)
+    if (wide(modeBelow3) != 0)
         goto exit;
     airborne2 = as<Vehicle>(self)->airborne;
     call.leave(v0, airborne2);

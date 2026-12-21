@@ -69,10 +69,10 @@ namespace sym = tmb::decomp::symbols;
 TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
 {
     uint32_t isStrFileInit;
-    uint32_t a1Value2;
-    uint32_t t2Value;
-    uint64_t v0Value;
-    uint32_t v0Value2;
+    uint32_t charAt;
+    uint32_t nextIndex;
+    uint64_t isLower;
+    uint32_t moreChars;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -134,15 +134,15 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
             const uint64_t file = call.reg64(a0);
             as<StrFileOpenFrame>(call.sp())->backslashPrefix = backslashPrefix2;
             const uint64_t text = name;
-            const uint64_t s1Value = file;
-            strFile = static_cast<uint32_t>(s1Value);
-            const uint64_t s2Value = name;
+            const uint64_t strFileArg = file;
+            strFile = static_cast<uint32_t>(strFileArg);
+            const uint64_t nameArg = name;
             call.leave(v0, 0x500000);
             call.leave(v1, backslashPrefix2);
             call.leave64(a0, text);
             call.leave(s0, 0);
-            call.leave64(s1, s1Value);
-            call.leave64(s2, s2Value);
+            call.leave64(s1, strFileArg);
+            call.leave64(s2, nameArg);
         }
     }
     if (call.callGuest(8, kStrlen, kAfterStrlen)) return;
@@ -165,43 +165,43 @@ nextChar:
         if (!c)
         {
             {
-                const uint32_t v1Value2 = call.reg(a3) + call.reg(s0);
-                call.write<uint8_t>(v1Value2, 0x5cu);
-                const uint32_t s0Value = call.reg(s0) + 1;
+                const uint32_t slashAt = call.reg(a3) + call.reg(s0);
+                call.write<uint8_t>(slashAt, 0x5cu);
+                const uint32_t nextOut = call.reg(s0) + 1;
                 call.leave(v0, 0x5c);
-                call.leave(v1, v1Value2);
-                call.leave(s0, s0Value);
+                call.leave(v1, slashAt);
+                call.leave(s0, nextOut);
             }
             goto charDone;
         }
     }
 notSlash:
     {
-        const uint32_t a0Value2 = call.reg(t1) - 0x20;
-        const uint32_t v1Value3 = call.reg(v1) + 0x6211;
-        a1Value2 = call.reg(a3) + call.reg(s0);
-        const uint32_t v1Value4 = call.reg(t1) + v1Value3;
-        const uint32_t s0Value2 = call.reg(s0) + 1;
-        const uint32_t ctype = element<&GameConst::ctype>(v1Value4);
-        v0Value = wide(ctype) & 0x2ull;
-        call.leave64(v0, v0Value);
-        call.leave(v1, v1Value4);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
-        call.leave(s0, s0Value2);
+        const uint32_t upperChar = call.reg(t1) - 0x20;
+        const uint32_t ctypeBase = call.reg(v1) + 0x6211;
+        charAt = call.reg(a3) + call.reg(s0);
+        const uint32_t ctypeAt = call.reg(t1) + ctypeBase;
+        const uint32_t nextOut2 = call.reg(s0) + 1;
+        const uint32_t ctype = element<&GameConst::ctype>(ctypeAt);
+        isLower = wide(ctype) & 0x2ull;
+        call.leave64(v0, isLower);
+        call.leave(v1, ctypeAt);
+        call.leave(a0, upperChar);
+        call.leave(a1, charAt);
+        call.leave(s0, nextOut2);
     }
-    if (v0Value == 0)
+    if (isLower == 0)
         call.leave64(a0, call.reg64(t1));
-    call.write<uint8_t>(a1Value2, call.reg(a0));
+    call.write<uint8_t>(charAt, call.reg(a0));
 charDone:
     {
-        t2Value = call.reg(t2) + 1;
-        v0Value2 = static_cast<int64_t>(wide(t2Value)) < static_cast<int64_t>(call.reg64(t3));
-        call.leave(t2, t2Value);
+        nextIndex = call.reg(t2) + 1;
+        moreChars = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(call.reg64(t3));
+        call.leave(t2, nextIndex);
     }
     {
-        const bool c = wide(v0Value2) != 0;
-        call.leave(v0, call.reg(s2) + t2Value);
+        const bool c = wide(moreChars) != 0;
+        call.leave(v0, call.reg(s2) + nextIndex);
         if (c)
         {
             if (call.checkpoint(32, kNextChar)) return;
@@ -212,16 +212,16 @@ charDone:
     goto terminate;
 emptyName:
     {
-        const uint32_t a3Value = call.sp() + offsetof(StrFileOpenFrame, discName);
-        const uint32_t a2Value = call.sp() + offsetof(StrFileOpenFrame, backslashPrefix);
-        const uint32_t s3Value = strFile + 4;
-        const uint32_t v0Value3 = a3Value + call.reg(s0);
-        call.leave(v0, v0Value3);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
+        const uint32_t discNameAt = call.sp() + offsetof(StrFileOpenFrame, discName);
+        const uint32_t prefixAt = call.sp() + offsetof(StrFileOpenFrame, backslashPrefix);
+        const uint32_t cdFileAt = strFile + 4;
+        const uint32_t nameEnd = discNameAt + call.reg(s0);
+        call.leave(v0, nameEnd);
+        call.leave(a2, prefixAt);
+        call.leave(a3, discNameAt);
         call.leave(t0, 0x500000);
         call.leave(t4, 0x500000);
-        call.leave(s3, s3Value);
+        call.leave(s3, cdFileAt);
     }
 terminate:
     call.leave(a1, call.reg(t4) - 0x4588);
@@ -252,11 +252,11 @@ allocIopBuf:
     if (call.callGuest(8, kSceSifAllocIopHeap, kAfterSceSifAllocIopHeap, {argIn64(a0, call.reg64(a0) | 0x8010ull)})) return;
 afterSceSifAllocIopHeap:
     {
-        const uint32_t a2Value2 = call.reg(v0) + 0xf;
-        const uint32_t a2Value3 = a2Value2 >> 4;
+        const uint32_t bufPlus15 = call.reg(v0) + 0xf;
+        const uint32_t bufBlocks = bufPlus15 >> 4;
         as<Infile>(strFile)->iopBuf = call.reg(v0);
-        const uint32_t a2Value4 = a2Value3 << 4;
-        if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit, {argIn(a0, 0x50), argIn(a1, 5), argIn(a2, a2Value4)})) return;
+        const uint32_t alignedBuf = bufBlocks << 4;
+        if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit, {argIn(a0, 0x50), argIn(a1, 5), argIn(a2, alignedBuf)})) return;
     }
 afterSceCdStInit:
     if (call.callGuest(8, kFileCdSearchFile, kAfterFileCdSearchFile, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp))})) return;
@@ -268,8 +268,8 @@ afterFileCdSearchFile:
     else
     {
         {
-            const uint64_t a1Value3 = call.reg64(sp);
-            if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn(a0, 0x4f33d0u), argIn64(a1, a1Value3)})) return;
+            const uint64_t nameArg2 = call.reg64(sp);
+            if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn(a0, 0x4f33d0u), argIn64(a1, nameArg2)})) return;
         }
     afterPrintf:
         call.leave(v0, 0);

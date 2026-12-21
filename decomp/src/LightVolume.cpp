@@ -98,13 +98,13 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
                 const uint64_t fvector = call.reg64(a2);
                 const uint32_t lightVolume = as<HierFogVolume>(static_cast<uint32_t>(hierfogvolume))->lightVolume;
                 const uint64_t point = fvector;
-                const uint64_t s0Value = hierfogvolume;
-                hierfogvolumeSaved = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = which;
+                const uint64_t volumeArg = hierfogvolume;
+                hierfogvolumeSaved = static_cast<uint32_t>(volumeArg);
+                const uint64_t whichArg = which;
                 call.leave(a0, lightVolume);
                 call.leave64(a1, point);
-                call.leave64(s0, s0Value);
-                call.leave64(s1, s1Value);
+                call.leave64(s0, volumeArg);
+                call.leave64(s1, whichArg);
             }
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
@@ -152,13 +152,13 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
                 const uint64_t fvector = call.reg64(a2);
                 const uint32_t lightVolume = as<HierAmbientVolume>(static_cast<uint32_t>(hierambientvolume))->lightVolume;
                 const uint64_t point = fvector;
-                const uint64_t s0Value = hierambientvolume;
-                hierambientvolumeSaved = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = which;
+                const uint64_t volumeArg = hierambientvolume;
+                hierambientvolumeSaved = static_cast<uint32_t>(volumeArg);
+                const uint64_t whichArg = which;
                 call.leave(a0, lightVolume);
                 call.leave64(a1, point);
-                call.leave64(s0, s0Value);
-                call.leave64(s1, s1Value);
+                call.leave64(s0, volumeArg);
+                call.leave64(s1, whichArg);
             }
         }
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
@@ -207,19 +207,19 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     uint64_t hi2;
     uint64_t hi12;
     uint32_t column1;
-    uint32_t v0Value15;
-    uint32_t v0Value18;
-    uint32_t v0Value21;
-    uint32_t a0Value4;
-    uint32_t v0Value10;
-    uint32_t v0Value12;
-    uint32_t v0Value24;
+    uint32_t greenShifted;
+    uint32_t blueHalfword;
+    uint32_t alphaByte;
+    uint32_t rowEntry;
+    uint32_t moreCorners;
+    uint32_t texelWord;
+    uint32_t moreChannels;
     uint32_t row1;
-    uint32_t v0Value7;
-    uint64_t v1Value11;
-    uint64_t v1Value13;
-    uint64_t v1Value7;
-    uint64_t v1Value9;
+    uint32_t columnEntry;
+    uint64_t blueByte;
+    uint64_t alphaByteMasked;
+    uint64_t redByte;
+    uint64_t greenByte;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -276,28 +276,28 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         as<SetColorFrame>(call.sp())->savedF21 = f[21];
         as<SetColorFrame>(call.sp())->savedF20 = f[20];
         const uint32_t texture = as<hierlightvolume>(static_cast<uint32_t>(hierlightvolume2))->texture;
-        const uint32_t v0Value = texture << 4;
-        const uint32_t texInfo2 = v0Value + sym::texInfo.address;
+        const uint32_t texInfoOffset = texture << 4;
+        const uint32_t texInfo2 = texInfoOffset + sym::texInfo.address;
         const uint32_t uploadPacket = as<TexInfo>(texInfo2)->uploadPacket;
         const uint64_t format = as<TexRecord>(uploadPacket)->format;
-        const uint32_t s4Value = uploadPacket + 0x80;
-        const uint64_t v1Value = format >> 44;
-        const uint64_t v0Value3 = format >> 40;
-        const uint64_t v1Value2 = v1Value & 0xfull;
-        const uint64_t v0Value4 = v0Value3 & 0xfull;
-        const uint32_t s0Value = 1u << (static_cast<uint32_t>(v1Value2) & 31u);
-        const uint32_t s1Value = 1u << (static_cast<uint32_t>(v0Value4) & 31u);
-        call.leave64(v0, v0Value4);
-        call.leave64(v1, v1Value2);
+        const uint32_t texelsAt = uploadPacket + 0x80;
+        const uint64_t heightLog2Raw = format >> 44;
+        const uint64_t widthLog2Raw = format >> 40;
+        const uint64_t heightLog2 = heightLog2Raw & 0xfull;
+        const uint64_t widthLog2 = widthLog2Raw & 0xfull;
+        const uint32_t texHeight = 1u << (static_cast<uint32_t>(heightLog2) & 31u);
+        const uint32_t texWidth = 1u << (static_cast<uint32_t>(widthLog2) & 31u);
+        call.leave64(v0, widthLog2);
+        call.leave64(v1, heightLog2);
         call.leave(a0, hierlightvolume2Plus16);
         call.leave64(a2, out);
         call.leave(a3, uploadPacket);
         call.leave(t0, 1);
-        call.leave(s0, s0Value);
-        call.leave(s1, s1Value);
+        call.leave(s0, texHeight);
+        call.leave(s1, texWidth);
         call.leave64(s2, hierlightvolume2);
         call.leave64(s3, out2);
-        call.leave(s4, s4Value);
+        call.leave(s4, texelsAt);
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
@@ -333,13 +333,13 @@ afterTransform:
             f[5] = asFloat;
             f[6] = half;
         }
-        const uint32_t a1Value = column1 + 1;
+        const uint32_t nextColumn = column1 + 1;
         as<SetColorFrame>(call.sp())->row1 = row1;
         f[0] = bozo::fsub(ctx, f[2], asFloat3);
         call.leave(at, 0x3f000000);
         call.leave(v0, row1);
         call.leave(a0, column1);
-        call.leave(a1, a1Value);
+        call.leave(a1, nextColumn);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], half));
     as<SetColorFrame>(call.sp())->row0 = row1;
@@ -398,27 +398,27 @@ readTexel:
         if (call.reg64(a0) == 0)
             call.leave64(v0, 0);
         {
-            const uint64_t v1Value3 = call.reg64(a2) & 0x1ull;
-            const uint32_t v0Value6 = call.reg(t0) + call.reg(v0);
-            const uint32_t v1Value4 = static_cast<uint32_t>(v1Value3) << 2;
-            a0Value4 = call.read<uint32_t>(v0Value6);
-            const uint32_t v1Value5 = call.reg(t1) + v1Value4;
-            v0Value7 = call.read<uint32_t>(v1Value5);
-            call.leave(v0, v0Value7);
-            call.leave(v1, v1Value5);
-            call.leave(a0, a0Value4);
+            const uint64_t cornerBitX = call.reg64(a2) & 0x1ull;
+            const uint32_t rowEntryAt = call.reg(t0) + call.reg(v0);
+            const uint32_t cornerOffset = static_cast<uint32_t>(cornerBitX) << 2;
+            rowEntry = call.read<uint32_t>(rowEntryAt);
+            const uint32_t columnEntryAt = call.reg(t1) + cornerOffset;
+            columnEntry = call.read<uint32_t>(columnEntryAt);
+            call.leave(v0, columnEntry);
+            call.leave(v1, columnEntryAt);
+            call.leave(a0, rowEntry);
         }
-        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), a0Value4));
-        call.leave(v0, v0Value7 + call.reg(a0));
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), rowEntry));
+        call.leave(v0, columnEntry + call.reg(a0));
         if (call.reg64(a1) == 0)
         {
             {
-                const uint32_t v0Value8 = call.reg(v0) << 2;
-                const uint32_t v0Value9 = v0Value8 + call.reg(s4);
-                const uint32_t v1Value6 = call.read<uint32_t>(v0Value9);
-                call.write<uint32_t>(call.reg(a3), v1Value6);
-                call.leave(v0, v0Value9);
-                call.leave(v1, v1Value6);
+                const uint32_t texelOffset = call.reg(v0) << 2;
+                const uint32_t texelAt = texelOffset + call.reg(s4);
+                const uint32_t texel = call.read<uint32_t>(texelAt);
+                call.write<uint32_t>(call.reg(a3), texel);
+                call.leave(v0, texelAt);
+                call.leave(v1, texel);
             }
         }
         else
@@ -426,23 +426,23 @@ readTexel:
             call.write<uint32_t>(call.reg(a3), 0);
         }
         {
-            const uint32_t a2Value3 = call.reg(a2) + 1;
-            v0Value10 = static_cast<int64_t>(wide(a2Value3)) < 4;
-            const uint32_t a3Value = call.reg(a3) + 4;
-            call.leave(v0, v0Value10);
-            call.leave(a2, a2Value3);
-            call.leave(a3, a3Value);
+            const uint32_t cornerIndex = call.reg(a2) + 1;
+            moreCorners = static_cast<int64_t>(wide(cornerIndex)) < 4;
+            const uint32_t nextTexelOut = call.reg(a3) + 4;
+            call.leave(v0, moreCorners);
+            call.leave(a2, cornerIndex);
+            call.leave(a3, nextTexelOut);
         }
-        if (wide(v0Value10) == 0)
+        if (wide(moreCorners) == 0)
             break;
         if (call.checkpoint(32, kReadTexel)) return;
     }
     {
         asInt3 = bozo::ps2f::toInt(f[0]);
         f[1] = asInt3;
-        const uint32_t v0Value11 = asInt3;
+        const uint32_t fracInt = asInt3;
         {
-            const uint32_t f12Value = v0Value11;
+            const uint32_t f12Value = fracInt;
             const uint32_t asFloat5 = bozo::ps2f::fromInt(f12Value);
             const uint32_t difference2 = bozo::fsub(ctx, f[0], asFloat5);
             const uint32_t difference3 = bozo::fsub(ctx, difference2, 0x3f000000u);
@@ -450,7 +450,7 @@ readTexel:
             f[20] = 0x3f000000u;
         }
         call.leave(at, 0x3f000000);
-        call.leave(v0, v0Value11);
+        call.leave(v0, fracInt);
         call.leave(s1, 0);
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
@@ -538,19 +538,19 @@ blendTexel:
         f[1] = bozo::fmul(ctx, f[1], difference6);
     }
     {
-        v0Value12 = call.read<uint32_t>(call.reg(a0));
-        v1Value7 = wide(v0Value12) & 0xffull;
-        call.leave(v0, v0Value12);
-        call.leave64(v1, v1Value7);
+        texelWord = call.read<uint32_t>(call.reg(a0));
+        redByte = wide(texelWord) & 0xffull;
+        call.leave(v0, texelWord);
+        call.leave64(v1, redByte);
     }
-    if (static_cast<int64_t>(v1Value7) < 0)
+    if (static_cast<int64_t>(redByte) < 0)
     {
-        call.leave64(v0, wide(v0Value12) & 0x1ull);
+        call.leave64(v0, wide(texelWord) & 0x1ull);
     }
     else
     {
         {
-            const uint32_t f0Value4 = static_cast<uint32_t>(v1Value7);
+            const uint32_t f0Value4 = static_cast<uint32_t>(redByte);
             const uint32_t asFloat7 = bozo::ps2f::fromInt(f0Value4);
             const uint32_t product3 = bozo::fmul(ctx, asFloat7, f[1]);
             f[0] = product3;
@@ -558,30 +558,30 @@ blendTexel:
         goto green;
     }
     {
-        const uint32_t v1Value8 = call.reg(v1) >> 1;
-        const uint64_t v0Value13 = call.reg64(v0) | wide(v1Value8);
+        const uint32_t redHalf = call.reg(v1) >> 1;
+        const uint64_t redRounded = call.reg64(v0) | wide(redHalf);
         {
-            const uint32_t f0Value5 = static_cast<uint32_t>(v0Value13);
+            const uint32_t f0Value5 = static_cast<uint32_t>(redRounded);
             const uint32_t asFloat8 = bozo::ps2f::fromInt(f0Value5);
             const uint32_t sum3 = bozo::fadd(ctx, asFloat8, asFloat8);
             const uint32_t product4 = bozo::fmul(ctx, sum3, f[1]);
             f[0] = product4;
         }
-        const uint32_t v0Value14 = call.read<uint32_t>(call.reg(a0));
-        call.leave(v0, v0Value14);
+        const uint32_t texelWord2 = call.read<uint32_t>(call.reg(a0));
+        call.leave(v0, texelWord2);
     }
 green:
     {
-        v0Value15 = call.reg(v0) >> 8;
-        v1Value9 = wide(v0Value15) & 0xffull;
+        greenShifted = call.reg(v0) >> 8;
+        greenByte = wide(greenShifted) & 0xffull;
         f[5] = bozo::fadd(ctx, f[5], f[0]);
-        call.leave(v0, v0Value15);
-        call.leave64(v1, v1Value9);
+        call.leave(v0, greenShifted);
+        call.leave64(v1, greenByte);
     }
-    if (static_cast<int64_t>(v1Value9) >= 0)
+    if (static_cast<int64_t>(greenByte) >= 0)
     {
         {
-            const uint32_t f0Value6 = static_cast<uint32_t>(v1Value9);
+            const uint32_t f0Value6 = static_cast<uint32_t>(greenByte);
             const uint32_t asFloat9 = bozo::ps2f::fromInt(f0Value6);
             const uint32_t product5 = bozo::fmul(ctx, asFloat9, f[1]);
             f[0] = product5;
@@ -589,11 +589,11 @@ green:
     }
     else
     {
-        const uint64_t v0Value16 = wide(v0Value15) & 0x1ull;
-        const uint32_t v1Value10 = static_cast<uint32_t>(v1Value9) >> 1;
-        const uint64_t v0Value17 = v0Value16 | wide(v1Value10);
+        const uint64_t greenLowBit = wide(greenShifted) & 0x1ull;
+        const uint32_t greenHalf = static_cast<uint32_t>(greenByte) >> 1;
+        const uint64_t greenRounded = greenLowBit | wide(greenHalf);
         {
-            const uint32_t f0Value7 = static_cast<uint32_t>(v0Value17);
+            const uint32_t f0Value7 = static_cast<uint32_t>(greenRounded);
             const uint32_t asFloat10 = bozo::ps2f::fromInt(f0Value7);
             const uint32_t sum4 = bozo::fadd(ctx, asFloat10, asFloat10);
             const uint32_t product6 = bozo::fmul(ctx, sum4, f[1]);
@@ -601,16 +601,16 @@ green:
         }
     }
     {
-        v0Value18 = call.read<uint16_t>((call.reg(a0) + 2));
-        v1Value11 = wide(v0Value18) & 0xffull;
+        blueHalfword = call.read<uint16_t>((call.reg(a0) + 2));
+        blueByte = wide(blueHalfword) & 0xffull;
         f[2] = bozo::fadd(ctx, f[2], f[0]);
-        call.leave(v0, v0Value18);
-        call.leave64(v1, v1Value11);
+        call.leave(v0, blueHalfword);
+        call.leave64(v1, blueByte);
     }
-    if (static_cast<int64_t>(v1Value11) >= 0)
+    if (static_cast<int64_t>(blueByte) >= 0)
     {
         {
-            const uint32_t f0Value8 = static_cast<uint32_t>(v1Value11);
+            const uint32_t f0Value8 = static_cast<uint32_t>(blueByte);
             const uint32_t asFloat11 = bozo::ps2f::fromInt(f0Value8);
             const uint32_t product7 = bozo::fmul(ctx, asFloat11, f[1]);
             f[0] = product7;
@@ -618,11 +618,11 @@ green:
     }
     else
     {
-        const uint64_t v0Value19 = wide(v0Value18) & 0x1ull;
-        const uint32_t v1Value12 = static_cast<uint32_t>(v1Value11) >> 1;
-        const uint64_t v0Value20 = v0Value19 | wide(v1Value12);
+        const uint64_t blueLowBit = wide(blueHalfword) & 0x1ull;
+        const uint32_t blueHalf = static_cast<uint32_t>(blueByte) >> 1;
+        const uint64_t blueRounded = blueLowBit | wide(blueHalf);
         {
-            const uint32_t f0Value9 = static_cast<uint32_t>(v0Value20);
+            const uint32_t f0Value9 = static_cast<uint32_t>(blueRounded);
             const uint32_t asFloat12 = bozo::ps2f::fromInt(f0Value9);
             const uint32_t sum5 = bozo::fadd(ctx, asFloat12, asFloat12);
             const uint32_t product8 = bozo::fmul(ctx, sum5, f[1]);
@@ -630,16 +630,16 @@ green:
         }
     }
     {
-        v0Value21 = call.read<uint8_t>((call.reg(a0) + 3));
-        v1Value13 = wide(v0Value21) & 0xffull;
+        alphaByte = call.read<uint8_t>((call.reg(a0) + 3));
+        alphaByteMasked = wide(alphaByte) & 0xffull;
         f[6] = bozo::fadd(ctx, f[6], f[0]);
-        call.leave(v0, v0Value21);
-        call.leave64(v1, v1Value13);
+        call.leave(v0, alphaByte);
+        call.leave64(v1, alphaByteMasked);
     }
-    if (static_cast<int64_t>(v1Value13) >= 0)
+    if (static_cast<int64_t>(alphaByteMasked) >= 0)
     {
         {
-            const uint32_t f0Value10 = static_cast<uint32_t>(v1Value13);
+            const uint32_t f0Value10 = static_cast<uint32_t>(alphaByteMasked);
             const uint32_t asFloat13 = bozo::ps2f::fromInt(f0Value10);
             const uint32_t product9 = bozo::fmul(ctx, asFloat13, f[1]);
             f[0] = product9;
@@ -647,28 +647,28 @@ green:
     }
     else
     {
-        const uint64_t v0Value22 = wide(v0Value21) & 0x1ull;
-        const uint32_t v1Value14 = static_cast<uint32_t>(v1Value13) >> 1;
-        const uint64_t v0Value23 = v0Value22 | wide(v1Value14);
+        const uint64_t alphaLowBit = wide(alphaByte) & 0x1ull;
+        const uint32_t alphaHalf = static_cast<uint32_t>(alphaByteMasked) >> 1;
+        const uint64_t alphaRounded = alphaLowBit | wide(alphaHalf);
         {
-            const uint32_t f0Value11 = static_cast<uint32_t>(v0Value23);
+            const uint32_t f0Value11 = static_cast<uint32_t>(alphaRounded);
             const uint32_t asFloat14 = bozo::ps2f::fromInt(f0Value11);
             const uint32_t sum6 = bozo::fadd(ctx, asFloat14, asFloat14);
             const uint32_t product10 = bozo::fmul(ctx, sum6, f[1]);
             f[0] = product10;
         }
-        call.leave(v1, v1Value14);
+        call.leave(v1, alphaHalf);
     }
     {
-        const uint32_t a1Value2 = call.reg(a1) + 1;
-        const uint32_t a0Value5 = call.reg(a0) + 4;
-        v0Value24 = static_cast<int64_t>(wide(a1Value2)) < 4;
+        const uint32_t channelIndex = call.reg(a1) + 1;
+        const uint32_t nextChannelAt = call.reg(a0) + 4;
+        moreChannels = static_cast<int64_t>(wide(channelIndex)) < 4;
         f[4] = bozo::fadd(ctx, f[4], f[0]);
-        call.leave(v0, v0Value24);
-        call.leave(a0, a0Value5);
-        call.leave(a1, a1Value2);
+        call.leave(v0, moreChannels);
+        call.leave(a0, nextChannelAt);
+        call.leave(a1, channelIndex);
     }
-    if (wide(v0Value24) != 0)
+    if (wide(moreChannels) != 0)
     {
         if (call.checkpoint(32, kBlendTexel)) return;
         goto blendTexel;

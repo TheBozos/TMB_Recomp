@@ -284,10 +284,10 @@ TMB_ROUTINE(0x10ab20, "attractiInitFleeSpotInfo__FP12_fleeSpotDat", calls, none)
         return;
     }
     call.leave(a3, 0xffffffffu);
-    const auto keep = [&](uint32_t a1Value) {
+    const auto keep = [&](uint32_t wordsAt) {
         call.leave(v0, at);
         call.leave(v1, static_cast<uint32_t>(left));
-        call.leave(a1, a1Value);
+        call.leave(a1, wordsAt);
         call.leave(a2, index + 1);
     };
     for (;;)
@@ -484,15 +484,15 @@ TMB_ROUTINE(0x10a640, "attractiInitGroupInfo__FP8GroupDat", calls, none)
                 // type: a2 AttractGroup 0x20
                 as<AttractGroup>(call.reg(a2) - 0x20)->pathPoint[0] = std::bit_cast<int16_t>(static_cast<uint16_t>(0xffff));
                 call.write<uint8_t>(call.reg(t2) + j, 0xff);
-                const uint32_t v1Value = call.reg(t1) + j;
-                call.write<uint8_t>(v1Value, 0);
-                const uint32_t v0Value = call.reg(t0) + j;
+                const uint32_t runByteAt = call.reg(t1) + j;
+                call.write<uint8_t>(runByteAt, 0);
+                const uint32_t runByteAt2 = call.reg(t0) + j;
                 call.write<uint8_t>(own, 0);
-                const uint32_t a2Value = call.reg(a2) + 2;
-                call.write<uint8_t>(v0Value, 0);
-                call.leave(v0, v0Value);
-                call.leave(v1, v1Value);
-                call.leave(a2, a2Value);
+                const uint32_t halfwordAt = call.reg(a2) + 2;
+                call.write<uint8_t>(runByteAt2, 0);
+                call.leave(v0, runByteAt2);
+                call.leave(v1, runByteAt);
+                call.leave(a2, halfwordAt);
             }
             if (group == slot)
             {
@@ -832,15 +832,15 @@ TMB_RESUMES(0x10a028, 0x10a070u, 0x10a080u, 0x10a090u, 0x10a0a0u, 0x10a0b0u, 0x1
 // to -1 from 50 on (never), the second cleared) and 0x7080 bytes to +0x15ba50; then attractiCheckGroups(+0x15ba50).
 TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
 {
-    uint64_t a1Value4;
+    uint64_t laterStartId;
     uint32_t level;
-    uint32_t s0Value;
-    uint32_t v0Value2;
-    uint64_t v0Value4;
-    uint32_t v0Value5;
-    uint32_t v0Value6;
-    uint32_t v0Value7;
-    uint32_t v1Value2;
+    uint32_t pointsBase;
+    uint32_t levelBelow22;
+    uint64_t startId;
+    uint32_t startsLeft;
+    uint32_t shiftLeft;
+    uint32_t pairsLeft;
+    uint32_t groupsBase;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -896,38 +896,38 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     call.open64(0x90, {{s0, 0x20}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}});
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value = game + 0x1b0000u;
-        v1Value2 = game + 0x1591b0u;
-        const uint32_t s5Value = game + 0x15ba50u;
-        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        const uint32_t gameHi = game + 0x1b0000u;
+        groupsBase = game + 0x1591b0u;
+        const uint32_t groupData = game + 0x15ba50u;
+        level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         // dbFilenames_234d88;
-        const uint32_t s4Value = v1Value2 + 0x27e0;
-        v0Value2 = static_cast<int64_t>(wide(level)) < 22;
-        s0Value = game + 0x155290u;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value2);
+        const uint32_t groupIndex = groupsBase + 0x27e0;
+        levelBelow22 = static_cast<int64_t>(wide(level)) < 22;
+        pointsBase = game + 0x155290u;
+        call.leave(v0, levelBelow22);
+        call.leave(v1, groupsBase);
         call.leave64(a0, 0x15ba50ull);
         call.leave(a1, sym::dbFilenames_234d88.address);
         call.leave(a2, 0x15);
         call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
-        call.leave(s0, s0Value);
-        call.leave(s4, s4Value);
-        call.leave(s5, s5Value);
+        call.leave(s0, pointsBase);
+        call.leave(s4, groupIndex);
+        call.leave(s5, groupData);
     }
-    if (wide(v0Value2) != 0)
+    if (wide(levelBelow22) != 0)
         call.leave64(a2, wide(level));
     {
-        const uint32_t s3Value = v1Value2 + 0x260;
-        const uint32_t a2Value = call.reg(a2) << 5;
+        const uint32_t groupsAt = groupsBase + 0x260;
+        const uint32_t entryOffset = call.reg(a2) << 5;
         const uint64_t destination = call.reg64(sp);
-        const uint32_t source = a2Value + call.reg(a1);
-        const uint32_t s1Value = s0Value + 0x260;
+        const uint32_t source = entryOffset + call.reg(a1);
+        const uint32_t pointsAt = pointsBase + 0x260;
         call.leave64(a0, destination);
         call.leave(a1, source);
-        call.leave(a2, a2Value);
-        call.leave(s1, s1Value);
-        call.leave(s3, s3Value);
+        call.leave(a2, entryOffset);
+        call.leave(s1, pointsAt);
+        call.leave(s3, groupsAt);
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
@@ -935,8 +935,8 @@ afterName:
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 afterRead:
     {
-        const uint64_t a1Value2 = call.reg64(sp);
-        if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e4a30u), argIn64(a1, a1Value2)})) return;
+        const uint64_t fileNameAt = call.reg64(sp);
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e4a30u), argIn64(a1, fileNameAt)})) return;
     }
 afterReport:
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x900000), argIn(a2, 0x3c00)})) return;
@@ -998,14 +998,14 @@ compareStart:
         const uint32_t startPoint = call.reg(v1) + call.reg(s2);
         // type: startPoint StartPoint
         // type: startPoint3 StartPoint
-        a1Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint3)->entries[0].point));
-        v0Value4 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint)->entries[0].point));
-        call.leave64(v0, v0Value4);
+        laterStartId = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint3)->entries[0].point));
+        startId = static_cast<uint64_t>(static_cast<int16_t>(as<StartPoint>(startPoint)->entries[0].point));
+        call.leave64(v0, startId);
         call.leave(v1, startPoint);
         call.leave(a0, startPoint3);
     }
     {
-        const bool c = a1Value4 != v0Value4;
+        const bool c = laterStartId != startId;
         call.leave(a1, call.reg(a2) + 1);
         if (c)
             goto different;
@@ -1026,19 +1026,19 @@ compareStart:
             {
                 const uint32_t startPoint2 = call.reg(v0) + call.reg(s2);
                 // type: startPoint2 StartPoint
-                const uint32_t v1Value3 = as<StartPoint>(startPoint2)->entries[1].point;
-                as<StartPoint>(startPoint2)->entries[0].point = v1Value3;
-                call.leave(v1, v1Value3);
+                const uint32_t nextStartId = as<StartPoint>(startPoint2)->entries[1].point;
+                as<StartPoint>(startPoint2)->entries[0].point = nextStartId;
+                call.leave(v1, nextStartId);
             }
             {
-                const uint32_t a0Value4 = call.reg(a0) + 1;
-                v0Value5 = static_cast<int64_t>(wide(a0Value4)) < static_cast<int64_t>(call.reg64(t0));
+                const uint32_t startPlusOne = call.reg(a0) + 1;
+                startsLeft = static_cast<int64_t>(wide(startPlusOne)) < static_cast<int64_t>(call.reg64(t0));
                 const uint64_t a1Value5 = call.reg64(a1);
-                call.leave(v0, v0Value5);
-                call.leave(a0, a0Value4);
+                call.leave(v0, startsLeft);
+                call.leave(a0, startPlusOne);
                 call.leave64(a2, a1Value5);
             }
-            if (wide(v0Value5) == 0)
+            if (wide(startsLeft) == 0)
                 break;
             if (call.checkpoint(32, kShiftStart)) return;
         }
@@ -1048,9 +1048,9 @@ compareStart:
 different:
     {
         const uint64_t a1Value6 = call.reg64(a1);
-        const uint32_t a3Value2 = static_cast<int64_t>(a1Value6) < static_cast<int64_t>(call.reg64(t0));
+        const uint32_t inBounds = static_cast<int64_t>(a1Value6) < static_cast<int64_t>(call.reg64(t0));
         call.leave64(a2, a1Value6);
-        call.leave(a3, a3Value2);
+        call.leave(a3, inBounds);
     }
 nextCompare:
     call.leave(v1, call.reg(a2) << 2);
@@ -1061,14 +1061,14 @@ nextCompare:
     }
 startDone:
     {
-        const uint64_t t1Value = call.reg64(t1);
-        v0Value6 = static_cast<int64_t>(t1Value) < static_cast<int64_t>(call.reg64(t0));
-        const uint32_t t1Value2 = static_cast<uint32_t>(t1Value) + 1;
-        call.leave(v0, v0Value6);
-        call.leave64(a1, t1Value);
-        call.leave(t1, t1Value2);
+        const uint64_t shiftIndex = call.reg64(t1);
+        shiftLeft = static_cast<int64_t>(shiftIndex) < static_cast<int64_t>(call.reg64(t0));
+        const uint32_t nextShift = static_cast<uint32_t>(shiftIndex) + 1;
+        call.leave(v0, shiftLeft);
+        call.leave64(a1, shiftIndex);
+        call.leave(t1, nextShift);
     }
-    if (wide(v0Value6) != 0)
+    if (wide(shiftLeft) != 0)
     {
         if (call.checkpoint(32, kNextStart)) return;
         goto nextStart;
@@ -1111,14 +1111,14 @@ resetIndex:
         }
         {
             call.write<uint16_t>(call.reg(a0) + 2, 0);
-            const uint32_t a1Value8 = call.reg(a1) + 1;
-            v0Value7 = static_cast<int64_t>(wide(a1Value8)) < 48;
-            const uint32_t a0Value5 = call.reg(a0) + 4;
-            call.leave(v0, v0Value7);
-            call.leave(a0, a0Value5);
-            call.leave(a1, a1Value8);
+            const uint32_t nextPair = call.reg(a1) + 1;
+            pairsLeft = static_cast<int64_t>(wide(nextPair)) < 48;
+            const uint32_t nextWordAt = call.reg(a0) + 4;
+            call.leave(v0, pairsLeft);
+            call.leave(a0, nextWordAt);
+            call.leave(a1, nextPair);
         }
-        if (wide(v0Value7) == 0)
+        if (wide(pairsLeft) == 0)
             break;
         if (call.checkpoint(32, kResetIndex)) return;
     }
@@ -1139,8 +1139,8 @@ TMB_WAITS(0x109bb0);
 TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
 {
     uint32_t level;
-    uint32_t v0Value2;
-    uint32_t v1Value2;
+    uint32_t levelBelow22;
+    uint32_t groupsBase;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -1178,37 +1178,37 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     call.open64(0x80, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}});
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value = game + 0x1b0000u;
-        v1Value2 = game + 0x1591b0u;
+        const uint32_t gameHi = game + 0x1b0000u;
+        groupsBase = game + 0x1591b0u;
         // type: v0Value TheGame 0x1b0000
-        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        const uint32_t s4Value = game + 0x15ba50u;
+        level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
+        const uint32_t groupData = game + 0x15ba50u;
         // dbFilenames_234d88;
-        v0Value2 = static_cast<int64_t>(wide(level)) < 22;
-        const uint32_t s0Value = game + 0x155290u;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value2);
+        levelBelow22 = static_cast<int64_t>(wide(level)) < 22;
+        const uint32_t pointsBase = game + 0x155290u;
+        call.leave(v0, levelBelow22);
+        call.leave(v1, groupsBase);
         call.leave64(a0, 0x15ba50ull);
         call.leave(a1, sym::dbFilenames_234d88.address);
         call.leave(a2, 0x15);
         call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
-        call.leave(s0, s0Value);
-        call.leave(s4, s4Value);
+        call.leave(s0, pointsBase);
+        call.leave(s4, groupData);
     }
-    if (wide(v0Value2) != 0)
+    if (wide(levelBelow22) != 0)
         call.leave64(a2, wide(level));
     {
-        const uint32_t s3Value = v1Value2 + 0x27e0;
-        const uint32_t a2Value = call.reg(a2) << 5;
-        const uint32_t s2Value = v1Value2 + 0x260;
-        const uint32_t source = a2Value + call.reg(a1);
+        const uint32_t groupIndex = groupsBase + 0x27e0;
+        const uint32_t entryOffset = call.reg(a2) << 5;
+        const uint32_t groups = groupsBase + 0x260;
+        const uint32_t source = entryOffset + call.reg(a1);
         const uint64_t destination = call.reg64(sp);
         call.leave64(a0, destination);
         call.leave(a1, source);
-        call.leave(a2, a2Value);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
+        call.leave(a2, entryOffset);
+        call.leave(s2, groups);
+        call.leave(s3, groupIndex);
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
@@ -1343,8 +1343,8 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint64_t attractGroup = call.reg64(a0);
-        const uint32_t v0Value = game + 0x1b0000u;
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
+        const uint32_t gameHi = game + 0x1b0000u;
+        const uint32_t level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         levelBelow14 = wide(level) < 0xeull;
         call.leave(v0, 0x4e0000);
         call.leave(v1, levelBelow14);
@@ -1354,12 +1354,12 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     if (wide(levelBelow14) == 0)
         goto done;
     {
-        const uint32_t v1Value2 = call.reg(a0) << 2;
-        const uint32_t v0Value2 = call.reg(v0) + 0x4ad0;
-        const uint32_t v1Value3 = v1Value2 + v0Value2;
-        attractiCheckGroupsJumps = element<&GameConst::attractiCheckGroupsJumps>(v1Value3);
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value3);
+        const uint32_t levelOffset = call.reg(a0) << 2;
+        const uint32_t jumpTable = call.reg(v0) + 0x4ad0;
+        const uint32_t jumpAt = levelOffset + jumpTable;
+        attractiCheckGroupsJumps = element<&GameConst::attractiCheckGroupsJumps>(jumpAt);
+        call.leave(v0, jumpTable);
+        call.leave(v1, jumpAt);
         call.leave(a0, attractiCheckGroupsJumps);
     }
     {
@@ -1716,8 +1716,8 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
         const uint64_t table = call.reg64(a0);
         const uint64_t count = call.reg64(a1);
         const uint32_t game = sdata->game;
-        const uint32_t v0Value = static_cast<uint32_t>(table) + 0x11c;
-        call.leave(v0, v0Value);
+        const uint32_t tableEnd = static_cast<uint32_t>(table) + 0x11c;
+        call.leave(v0, tableEnd);
         call.leave(v1, 0x47);
         call.leave(a0, game);
         call.leave64(s0, table);
@@ -1734,8 +1734,8 @@ setIndex:
         if (call.checkpoint(32, kSetIndex)) return;
     }
     {
-        const uint32_t v0Value2 = call.reg(a0) + 0x1b0000u;
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value2 + 0x3db0);
+        const uint32_t gameHi = call.reg(a0) + 0x1b0000u;
+        const uint32_t level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         levelBelow7 = wide(level) < 0x7ull;
         call.leave(v0, 0x4e0000);
         call.leave(v1, levelBelow7);
@@ -1744,12 +1744,12 @@ setIndex:
     if (wide(levelBelow7) == 0)
         goto done;
     {
-        const uint32_t v1Value2 = call.reg(a0) << 2;
-        const uint32_t v0Value3 = call.reg(v0) + 0x4b10;
-        const uint32_t v1Value3 = v1Value2 + v0Value3;
-        jtAttractGroupIndirection = fieldAt<&GameConst::jtAttractGroupIndirection>(v1Value3);
-        call.leave(v0, v0Value3);
-        call.leave(v1, v1Value3);
+        const uint32_t levelOffset = call.reg(a0) << 2;
+        const uint32_t jumpTable = call.reg(v0) + 0x4b10;
+        const uint32_t jumpAt = levelOffset + jumpTable;
+        jtAttractGroupIndirection = fieldAt<&GameConst::jtAttractGroupIndirection>(jumpAt);
+        call.leave(v0, jumpTable);
+        call.leave(v1, jumpAt);
         call.leave(a0, jtAttractGroupIndirection);
     }
     {

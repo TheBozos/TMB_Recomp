@@ -130,7 +130,7 @@ TMB_WAITS(0x1f6868);
 TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
 {
     uint32_t updateRate;
-    uint32_t v0Value;
+    uint32_t rateNonNegative;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
@@ -161,12 +161,12 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
     if (call.reg64(v1) == 0)
         return set(a2);
     {
-        const uint32_t v1Value = rate + 3;
-        v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        const uint32_t ratePlus3 = rate + 3;
+        rateNonNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a1));
+        call.leave(v0, rateNonNegative);
+        call.leave(v1, ratePlus3);
     }
-    if (wide(v0Value) != 0)
+    if (wide(rateNonNegative) != 0)
         call.move(v1, a1);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 2));
     const bool belowQuarter = under(v1);
@@ -348,8 +348,8 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
     uint32_t fieldsLastFrame2;
     uint32_t updateRate;
     uint64_t lo2;
-    uint32_t v0Value;
-    uint32_t v0Value2;
+    uint32_t fieldsBelow16;
+    uint32_t hzAboveMin;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, waitsLeft = 16, vsyncOdd = 17, sp = 29, ra = 31
@@ -408,11 +408,11 @@ TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
 fieldsClamped:
     {
         const uint32_t fieldsLastFrame = sdata->fieldsLastFrame;
-        v0Value = static_cast<int64_t>(wide(fieldsLastFrame)) < 16;
+        fieldsBelow16 = static_cast<int64_t>(wide(fieldsLastFrame)) < 16;
         call.leave(v1, fieldsLastFrame);
     }
     {
-        const bool c = wide(v0Value) != 0;
+        const bool c = wide(fieldsBelow16) != 0;
         call.leave(v0, sdata->updateRate);
         if (!c)
         {
@@ -440,11 +440,11 @@ waitLoop:
     {
         const uint32_t lastFrameHZ = sdata->lastFrameHZ;
         const uint32_t minUpdateRate = sdata->minUpdateRate;
-        v0Value2 = static_cast<int64_t>(wide(minUpdateRate)) < static_cast<int64_t>(wide(lastFrameHZ));
+        hzAboveMin = static_cast<int64_t>(wide(minUpdateRate)) < static_cast<int64_t>(wide(lastFrameHZ));
         call.leave(v1, lastFrameHZ);
     }
     {
-        const bool c = wide(v0Value2) == 0;
+        const bool c = wide(hzAboveMin) == 0;
         call.leave(v0, 0x10000000);
         if (c)
             goto addTics;

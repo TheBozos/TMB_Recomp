@@ -409,17 +409,17 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
     }
     call.open64(0x50, {{s0, 0x10}, {s1, 0x20}, {ra, 0x30}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t selfArg = call.reg64(a0);
         as<DriveInUpdateFallingFrame>(call.sp())->savedF21 = f[21];
         const uint64_t destination = call.reg64(sp);
         as<DriveInUpdateFallingFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x30;
+        const uint32_t spinAt = static_cast<uint32_t>(selfArg) + 0x30;
         call.leave64(a0, destination);
         call.leave(a1, 0);
         call.leave(a2, 0x10);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, selfArg);
         self = call.reg(s0);
-        call.leave(s1, s1Value);
+        call.leave(s1, spinAt);
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
 afterClear:
@@ -444,8 +444,8 @@ afterSmoothEasyIn2:
         const uint32_t cs = as<DriveIn>(self)->cs;
         const uint64_t rhs = call.reg64(s1);
         as<FVector>(self + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-        const uint32_t a0Value3 = cs + 0x60;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value3), argIn(a1, a0Value3), argIn64(a2, rhs)})) return;
+        const uint32_t csAnglesAt = cs + 0x60;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, csAnglesAt), argIn(a1, csAnglesAt), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {

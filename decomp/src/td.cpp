@@ -220,12 +220,12 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
                 const uint64_t tdResult = call.reg64(a2);
                 const uint64_t hiercollisiontrigger2 = call.reg64(a0);
                 const uint32_t tree = as<hiercollisiontrigger>(static_cast<uint32_t>(hiercollisiontrigger2))->tree;
-                const uint64_t s0Value = hiercollisiontrigger2;
-                const uint64_t s1Value = tdResult;
-                tdResultSaved = static_cast<uint32_t>(s1Value);
+                const uint64_t triggerArg = hiercollisiontrigger2;
+                const uint64_t resultsArg = tdResult;
+                tdResultSaved = static_cast<uint32_t>(resultsArg);
                 call.leave(a0, tree);
-                call.leave64(s0, s0Value);
-                call.leave64(s1, s1Value);
+                call.leave64(s0, triggerArg);
+                call.leave64(s1, resultsArg);
             }
         }
         if (call.callGuest(8, kPointTest, kTested)) // bspPointTest
@@ -254,7 +254,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
         else
         {
             {
-                const uint32_t v0Value = sym::tdCurStack;
+                const uint32_t curStackAt = sym::tdCurStack;
                 const uint32_t tdCurStack = std::bit_cast<uint16_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerId);
                 as<TdResult>(entry)->id = static_cast<uint16_t>(tdCurStack);
                 const uint32_t tdCurStack2 = std::bit_cast<uint8_t>(element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind);
@@ -326,7 +326,7 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     uint32_t offsetX;
     uint32_t levelCount;
     uint64_t hierlod2;
-    uint32_t v0Value;
+    uint32_t moreLevels;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, sp = 29
@@ -409,14 +409,14 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
                 return;
             }
             {
-                const uint32_t a2Value = call.reg(a2) + 1;
-                v0Value = wide(a2Value) < call.reg64(t0);
-                const uint32_t a0Value2 = a2Value << 4;
-                call.leave(v0, v0Value);
-                call.leave(a0, a0Value2);
-                call.leave(a2, a2Value);
+                const uint32_t levelIndex = call.reg(a2) + 1;
+                moreLevels = wide(levelIndex) < call.reg64(t0);
+                const uint32_t levelOffset = levelIndex << 4;
+                call.leave(v0, moreLevels);
+                call.leave(a0, levelOffset);
+                call.leave(a2, levelIndex);
             }
-            if (wide(v0Value) == 0)
+            if (wide(moreLevels) == 0)
                 break;
             if (call.checkpoint(32, kNextLevel)) return;
         }
@@ -452,10 +452,10 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     uint64_t headWords;
     uint32_t childCountMinus1;
     uint32_t animated;
-    uint32_t v0Value;
-    uint64_t v0Value2;
-    uint64_t v0Value5;
-    uint32_t v1Value;
+    uint32_t animRecord;
+    uint64_t flagBit16;
+    uint64_t triggerIdBits;
+    uint32_t channelValues;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -508,24 +508,24 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         {
             const uint64_t node2 = call.reg64(a0);
             const uint64_t next = call.reg64(a1);
-            v0Value = call.read<uint32_t>(sym::tdCurStack.address + 0x20);
-            v1Value = v0Value + 4;
-            const uint64_t a1Value2 = node2;
-            const uint64_t s1Value2 = node2;
-            const uint64_t s4Value = next;
-            hierHeadRef = static_cast<uint32_t>(s4Value);
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
-            call.leave(a0, v0Value);
-            call.leave64(a1, a1Value2);
+            animRecord = call.read<uint32_t>(sym::tdCurStack.address + 0x20);
+            channelValues = animRecord + 4;
+            const uint64_t nodeArg = node2;
+            const uint64_t nodeSaved = node2;
+            const uint64_t nextArg = next;
+            hierHeadRef = static_cast<uint32_t>(nextArg);
+            call.leave(v0, animRecord);
+            call.leave(v1, channelValues);
+            call.leave(a0, animRecord);
+            call.leave64(a1, nodeArg);
             call.leave(s0, 0);
-            call.leave64(s1, s1Value2);
+            call.leave64(s1, nodeSaved);
             call.leave(s3, 0x750000);
-            call.leave64(s4, s4Value);
+            call.leave64(s4, nextArg);
         }
     }
-    if (wide(v0Value) != 0)
-        call.leave64(s0, wide(v1Value));
+    if (wide(animRecord) != 0)
+        call.leave64(s0, wide(channelValues));
     if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty)) return;
 afterAnimationCheckDirty:
     weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel)));
@@ -562,17 +562,17 @@ checkWeight:
         {
             const uint32_t matrixIndex = as<animtransform>(call.reg(s1))->matrixIndex;
             const uint32_t animCharInstance2 = call.read<uint32_t>(call.reg(v0) + 0x20);
-            const uint32_t v1Value2 = matrixIndex << 6;
+            const uint32_t matrixOffset = matrixIndex << 6;
             animated = as<animtransform>(call.reg(s1))->animated;
             // type: animCharInstance2 animCharInstance
             const uint32_t matrices = as<animCharInstance>(animCharInstance2)->matrices;
-            const uint32_t s2Value = matrices + v1Value2;
-            matrix4 = s2Value;
+            const uint32_t matrixAt = matrices + matrixOffset;
+            matrix4 = matrixAt;
             call.leave(v0, matrices);
-            call.leave(v1, v1Value2);
+            call.leave(v1, matrixOffset);
             call.leave(a0, animCharInstance2);
             call.leave(a1, animated);
-            call.leave(s2, s2Value);
+            call.leave(s2, matrixAt);
         }
     }
     if (wide(animated) == 0)
@@ -690,11 +690,11 @@ checkWeight:
 afterMathfRotMatrixPRH:
     {
         const uint64_t flags7 = as<animtransform>(call.reg(s1))->flags;
-        v0Value2 = flags7 & 0x10000ull;
+        flagBit16 = flags7 & 0x10000ull;
         call.leave64(v1, flags7);
     }
     {
-        const bool c = v0Value2 == 0;
+        const bool c = flagBit16 == 0;
         call.leave(v0, 0x20000);
         if (c)
             goto checkSecond;
@@ -731,12 +731,12 @@ addOffset:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a2, call.reg(s1) + 0x30), argIn64(a1, call.reg64(a0))})) return;
 afterMathfAddVector:
     {
-        const uint32_t s0Value = call.reg(s3) - 0x7b40;
+        const uint32_t curStackEntry = call.reg(s3) - 0x7b40;
         const uint64_t transform = call.reg64(s1);
-        const uint32_t instance = call.read<uint32_t>(s0Value + 0x20);
+        const uint32_t instance = call.read<uint32_t>(curStackEntry + 0x20);
         call.leave(a0, instance);
         call.leave64(a1, transform);
-        call.leave(s0, s0Value);
+        call.leave(s0, curStackEntry);
     }
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
 afterAnimationClearDirty:
@@ -767,25 +767,25 @@ afterMathfCopyVector:
 afterInverseTransform:
     {
         headWords = as<animtransform>(call.reg(s1))->headWords;
-        const uint64_t v0Value4 = 0xfffcull << 16;
-        v0Value5 = headWords & v0Value4;
-        call.leave64(v0, v0Value5);
+        const uint64_t triggerIdMask = 0xfffcull << 16;
+        triggerIdBits = headWords & triggerIdMask;
+        call.leave64(v0, triggerIdBits);
         call.leave64(v1, headWords);
     }
-    if (v0Value5 == 0)
+    if (triggerIdBits == 0)
     {
         call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
     }
     else
     {
-        const uint64_t v0Value6 = headWords << 14;
-        const uint64_t v0Value7 = static_cast<uint64_t>(static_cast<int64_t>(v0Value6) >> 32);
-        const uint64_t v0Value8 = v0Value7 & 0x3fffull;
-        call.write<uint16_t>(call.reg(s0) + 0x1a, static_cast<uint32_t>(v0Value8));
+        const uint64_t idShifted = headWords << 14;
+        const uint64_t idHigh = static_cast<uint64_t>(static_cast<int64_t>(idShifted) >> 32);
+        const uint64_t triggerIdField = idHigh & 0x3fffull;
+        call.write<uint16_t>(call.reg(s0) + 0x1a, static_cast<uint32_t>(triggerIdField));
         const uint64_t headWords2 = as<animtransform>(call.reg(s1))->headWords;
-        const uint64_t v1Value3 = headWords2 << 25;
-        const uint64_t v1Value4 = static_cast<uint64_t>(static_cast<int64_t>(v1Value3) >> 32);
-        call.write<uint8_t>(call.reg(s0) + 0x1e, static_cast<uint32_t>(v1Value4));
+        const uint64_t kindShifted = headWords2 << 25;
+        const uint64_t triggerKindField = static_cast<uint64_t>(static_cast<int64_t>(kindShifted) >> 32);
+        call.write<uint8_t>(call.reg(s0) + 0x1e, static_cast<uint32_t>(triggerKindField));
         const uint32_t firstChild = as<animtransform>(call.reg(s1))->firstChild;
         call.leave(v0, firstChild);
     }
@@ -836,15 +836,15 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     uint32_t nextNode6;
     uint32_t count;
     uint32_t nextNode7;
-    uint32_t v1Value3;
-    uint32_t v1Value4;
+    uint32_t triggerId1;
+    uint32_t triggerId2;
     uint32_t childCountMinus1;
     uint32_t childCountHalfMinus1;
     uint32_t tdTraverseJumps;
-    uint64_t v0Value5;
-    uint64_t v0Value7;
-    uint64_t v0Value9;
-    uint32_t v1Value;
+    uint64_t triggerIdBits;
+    uint64_t triggerIdBits2;
+    uint64_t triggerIdBits3;
+    uint32_t opcodeInRange;
     uint32_t word6;
     enum
     {
@@ -913,23 +913,23 @@ nextFromSp:
 nextNode:
     {
         const uint32_t word = as<hierhead>(node)->word;
-        const uint64_t v0Value = wide(word) & 0x3full;
-        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) - 0x1;
-        v1Value = wide(v0Value2) < 0x19ull;
+        const uint64_t opcode = wide(word) & 0x3full;
+        const uint32_t opcodeIndex = static_cast<uint32_t>(opcode) - 0x1;
+        opcodeInRange = wide(opcodeIndex) < 0x19ull;
         const uint64_t s0Value = call.reg64(s0);
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
+        call.leave(v0, opcodeIndex);
+        call.leave(v1, opcodeInRange);
         call.leave64(a2, s0Value);
     }
-    if (wide(v1Value) == 0)
+    if (wide(opcodeInRange) == 0)
         goto afterTdPush3;
     {
-        const uint32_t v0Value3 = call.reg(v0) << 2;
-        const uint32_t v1Value2 = call.reg(s3) + 0x3400;
-        const uint32_t v0Value4 = v0Value3 + v1Value2;
-        tdTraverseJumps = element<&GameConst::tdTraverseJumps>(v0Value4);
-        call.leave(v0, v0Value4);
-        call.leave(v1, v1Value2);
+        const uint32_t jumpOffset = call.reg(v0) << 2;
+        const uint32_t jumpTableAt = call.reg(s3) + 0x3400;
+        const uint32_t jumpEntryAt = jumpOffset + jumpTableAt;
+        tdTraverseJumps = element<&GameConst::tdTraverseJumps>(jumpEntryAt);
+        call.leave(v0, jumpEntryAt);
+        call.leave(v1, jumpTableAt);
         call.leave(a0, tdTraverseJumps);
     }
     {
@@ -958,17 +958,17 @@ afterTdSphereTest:
         goto pop;
     {
         const uint32_t word2 = as<hiergroup>(node)->word;
-        v0Value5 = wide(word2) & 0xfffffffffffc0000ull;
-        v1Value3 = word2 >> 18;
-        call.leave64(v0, v0Value5);
-        call.leave(v1, v1Value3);
+        triggerIdBits = wide(word2) & 0xfffffffffffc0000ull;
+        triggerId1 = word2 >> 18;
+        call.leave64(v0, triggerIdBits);
+        call.leave(v1, triggerId1);
     }
-    if (v0Value5 != 0)
+    if (triggerIdBits != 0)
     {
-        as<TdCurStack>(call.reg(s1))->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(v1Value3));
+        as<TdCurStack>(call.reg(s1))->triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(triggerId1));
         const uint32_t word3 = as<hiergroup>(node)->word;
-        const uint32_t v0Value6 = word3 >> 7;
-        as<TdCurStack>(call.reg(s1))->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(v0Value6));
+        const uint32_t triggerKind1 = word3 >> 7;
+        as<TdCurStack>(call.reg(s1))->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(triggerKind1));
     }
     {
         const uint32_t childCount = as<hiergroup>(node)->childCount;
@@ -1037,17 +1037,17 @@ translateGroup:
             f[3] = difference3;
         }
         const uint32_t word4 = as<hiertranslate>(node)->word;
-        v0Value7 = wide(word4) & 0xfffffffffffc0000ull;
-        v1Value4 = word4 >> 18;
-        call.leave64(v0, v0Value7);
-        call.leave(v1, v1Value4);
+        triggerIdBits2 = wide(word4) & 0xfffffffffffc0000ull;
+        triggerId2 = word4 >> 18;
+        call.leave64(v0, triggerIdBits2);
+        call.leave(v1, triggerId2);
     }
-    if (v0Value7 != 0)
+    if (triggerIdBits2 != 0)
     {
-        call.write<uint16_t>(call.reg(a1) + 0x1a, v1Value4);
+        call.write<uint16_t>(call.reg(a1) + 0x1a, triggerId2);
         const uint32_t word5 = as<hiertranslate>(node)->word;
-        const uint32_t v0Value8 = word5 >> 7;
-        call.write<uint8_t>(call.reg(a1) + 0x1e, v0Value8);
+        const uint32_t triggerKind2 = word5 >> 7;
+        call.write<uint8_t>(call.reg(a1) + 0x1e, triggerKind2);
     }
     // type: s0 hiertranslate
     {
@@ -1076,20 +1076,20 @@ switchNode:
     // type: a2 hierswitch
     {
         word6 = as<hierswitch>(call.reg(a2))->word;
-        v0Value9 = wide(word6) & 0xfffffffffffc0000ull;
+        triggerIdBits3 = wide(word6) & 0xfffffffffffc0000ull;
         call.leave(a0, word6);
     }
     {
-        const bool c = v0Value9 == 0;
+        const bool c = triggerIdBits3 == 0;
         call.leave(v0, word6 >> 18);
         if (!c)
         {
-            const uint32_t a0Value2 = call.reg(s2) - 0x7b40;
-            call.write<uint16_t>(a0Value2 + 0x1a, call.reg(v0));
+            const uint32_t curStackEntry = call.reg(s2) - 0x7b40;
+            call.write<uint16_t>(curStackEntry + 0x1a, call.reg(v0));
             const uint32_t word7 = as<hierswitch>(node)->word;
-            const uint32_t v1Value5 = word7 >> 7;
-            call.write<uint8_t>(a0Value2 + 0x1e, v1Value5);
-            call.leave(a0, a0Value2);
+            const uint32_t triggerKind3 = word7 >> 7;
+            call.write<uint8_t>(curStackEntry + 0x1e, triggerKind3);
+            call.leave(a0, curStackEntry);
         }
     }
     // type: s0 hierswitch

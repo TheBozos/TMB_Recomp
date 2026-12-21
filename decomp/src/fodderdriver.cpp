@@ -224,11 +224,11 @@ TMB_ROUTINE(0x12bf48, "disable__12FodderDriver", calls, none)
                 const uint64_t fodderDriver = call.reg64(a0);
                 const uint32_t attachedPoint = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->attachedPoint;
                 const uint32_t vehicle = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->vehicle;
-                const uint64_t s0Value = fodderDriver;
-                self = static_cast<uint32_t>(s0Value);
+                const uint64_t driverArg = fodderDriver;
+                self = static_cast<uint32_t>(driverArg);
                 call.leave(a0, attachedPoint);
                 call.leave(a1, vehicle);
-                call.leave64(s0, s0Value);
+                call.leave64(s0, driverArg);
             }
         }
         if (call.callGuest(8, kRemoveOccupant, kRemoved))
@@ -299,15 +299,15 @@ TMB_ROUTINE(0x12cd80, "getDistFromPrev__12FodderDriverP8_fvector", calls, none)
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t a2Value = static_cast<uint32_t>(a0Value) + 0x20;
-                const uint64_t a0Value2 = call.reg64(sp);
-                const uint64_t a0Value3 = a0Value2;
-                const uint64_t s0Value = a0Value;
-                self = static_cast<uint32_t>(s0Value);
-                call.leave64(a0, a0Value3);
-                call.leave(a2, a2Value);
-                call.leave64(s0, s0Value);
+                const uint64_t driverParam = call.reg64(a0);
+                const uint32_t laneStartAt = static_cast<uint32_t>(driverParam) + 0x20;
+                const uint64_t offsetAt = call.reg64(sp);
+                const uint64_t offsetAt2 = offsetAt;
+                const uint64_t driverArg = driverParam;
+                self = static_cast<uint32_t>(driverArg);
+                call.leave64(a0, offsetAt2);
+                call.leave(a2, laneStartAt);
+                call.leave64(s0, driverArg);
             }
         }
         if (call.callGuest(8, kMathfSubVector, kSubtracted))
@@ -341,7 +341,7 @@ TMB_RESUMES(0x12cd80, 0x12cd9cu);
 // (removeOccupant of the vehicle +0), takes `point` and joins it (a tail jump to addOccupant). s0 this, s1 point.
 TMB_ROUTINE(0x12c540, "reattach__12FodderDriverP12AttractPoint", calls, none)
 {
-    uint64_t a1Value;
+    uint64_t pointParam;
     uint32_t attachedPoint;
     using namespace drs_fodderdriver;
     constexpr uint32_t kRemoved = 0x12c56c;
@@ -353,20 +353,20 @@ TMB_ROUTINE(0x12c540, "reattach__12FodderDriverP12AttractPoint", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             {
-                a1Value = call.reg64(a1);
+                pointParam = call.reg64(a1);
                 const uint64_t fodderDriver = call.reg64(a0);
                 attachedPoint = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->attachedPoint;
-                const uint32_t a0Value2 = attachedPoint;
-                const uint64_t s0Value = fodderDriver;
-                self = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a1Value;
-                attractPoint = static_cast<uint32_t>(s1Value);
-                call.leave(a0, a0Value2);
-                call.leave64(s0, s0Value);
-                call.leave64(s1, s1Value);
+                const uint32_t oldPoint = attachedPoint;
+                const uint64_t driverArg = fodderDriver;
+                self = static_cast<uint32_t>(driverArg);
+                const uint64_t pointArg = pointParam;
+                attractPoint = static_cast<uint32_t>(pointArg);
+                call.leave(a0, oldPoint);
+                call.leave64(s0, driverArg);
+                call.leave64(s1, pointArg);
             }
         }
-        if (wide(attachedPoint) == a1Value)
+        if (wide(attachedPoint) == pointParam)
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         if (call.callGuest(8, kRemoveOccupant, kRemoved, {argIn(a1, as<FodderDriver>(self)->vehicle)}))
             return;
@@ -403,11 +403,11 @@ TMB_ROUTINE(0x12c790, "getClosestCarInPath__12FodderDriverPf", calls, none)
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            self = static_cast<uint32_t>(a0Value);
-            call.leave64(s0, a0Value);
-            call.leave64(s1, a1Value);
+            const uint64_t distanceArg = call.reg64(a1);
+            const uint64_t driverArg = call.reg64(a0);
+            self = static_cast<uint32_t>(driverArg);
+            call.leave64(s0, driverArg);
+            call.leave64(s1, distanceArg);
         }
         if (ask(0x10, kAtCurrent))
             return;
@@ -451,21 +451,21 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t driver = static_cast<uint32_t>(a0Value);
+                const uint64_t driverParam = call.reg64(a0);
+                const uint32_t driver = static_cast<uint32_t>(driverParam);
                 const uint32_t nextDirXAt = driver + offsetof(FodderDriver, nextDirX);
                 const uint32_t afterDirXAt = driver + offsetof(FodderDriver, afterDirX);
                 const uint32_t next = as<FodderDriver>(driver)->nextPoint, after = as<FodderDriver>(driver)->afterPoint;
-                const uint32_t v0Value = after;
+                const uint32_t afterPointCopy = after;
                 as<FodderDriver>(driver)->currentPoint = next;
                 as<FodderDriver>(driver)->nextPoint = after;
-                const uint64_t s0Value2 = a0Value;
-                self = static_cast<uint32_t>(s0Value2);
-                call.leave(v0, v0Value);
+                const uint64_t driverArg = driverParam;
+                self = static_cast<uint32_t>(driverArg);
+                call.leave(v0, afterPointCopy);
                 call.leave(v1, next);
                 call.leave(a0, nextDirXAt);
                 call.leave(a1, afterDirXAt);
-                call.leave64(s0, s0Value2);
+                call.leave64(s0, driverArg);
             }
         }
         if (call.callGuest(8, kMathfCopyVector, kDirectionCopied))
@@ -525,12 +525,12 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
                 const uint64_t point = call.reg64(a1);
                 attractPoint = static_cast<uint32_t>(point);
                 call.write<uint32_t>(call.sp() + kF20, f[20]);
-                const uint64_t a0Value = call.reg64(a0);
-                const uint64_t s0Value = a0Value;
-                vehicle = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = point;
-                call.leave64(s0, s0Value);
-                call.leave64(s1, s1Value);
+                const uint64_t driverParam = call.reg64(a0);
+                const uint64_t driverArg = driverParam;
+                vehicle = static_cast<uint32_t>(driverArg);
+                const uint64_t pointArg = point;
+                call.leave64(s0, driverArg);
+                call.leave64(s1, pointArg);
             }
         }
         if (call.callGuest(8, kGetHalfLaneWidth, kWidth1))
@@ -625,19 +625,19 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
         call.open64(0x70, {{s0, 0x20}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x60}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
-                const uint64_t a1Value = call.reg64(a1);
-                const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x40;
-                const uint64_t a1Value2 = call.reg64(sp);
-                const uint64_t a1Value3 = a1Value2;
-                const uint64_t s0Value = a0Value;
-                self = static_cast<uint32_t>(s0Value);
-                const uint64_t s3Value = a1Value;
-                call.leave64(a1, a1Value3);
-                call.leave(a2, s2Value);
-                call.leave64(s0, s0Value);
-                call.leave(s2, s2Value);
-                call.leave64(s3, s3Value);
+                const uint64_t driverParam = call.reg64(a0);
+                const uint64_t pointParam = call.reg64(a1);
+                const uint32_t directionAt = static_cast<uint32_t>(driverParam) + 0x40;
+                const uint64_t acrossAt = call.reg64(sp);
+                const uint64_t acrossAt2 = acrossAt;
+                const uint64_t driverArg = driverParam;
+                self = static_cast<uint32_t>(driverArg);
+                const uint64_t pointArg = pointParam;
+                call.leave64(a1, acrossAt2);
+                call.leave(a2, directionAt);
+                call.leave64(s0, driverArg);
+                call.leave(s2, directionAt);
+                call.leave64(s3, pointArg);
             }
         }
         if (call.callGuest(8, kVectorCrossUp, kCrossed))
@@ -712,21 +712,21 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
         call.open64(0x90, {{s0, 0x20}, {s2, 0x40}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {ra, 0x70}});
         {
             {
-                const uint64_t a1Value = call.reg64(sp);
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x50;
+                const uint64_t acrossAt = call.reg64(sp);
+                const uint64_t driverParam = call.reg64(a0);
+                const uint32_t nextDirAt = static_cast<uint32_t>(driverParam) + 0x50;
                 call.write<uint32_t>(call.sp() + kF20, f[20]);
-                const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x30;
-                const uint32_t s4Value = static_cast<uint32_t>(a0Value) + 0x40;
-                const uint64_t a1Value2 = a1Value;
-                const uint64_t s0Value = a0Value;
-                self = static_cast<uint32_t>(s0Value);
-                call.leave64(a1, a1Value2);
-                call.leave(a2, s2Value);
-                call.leave64(s0, s0Value);
-                call.leave(s1, s1Value);
-                call.leave(s2, s2Value);
-                call.leave(s4, s4Value);
+                const uint32_t laneStartAt = static_cast<uint32_t>(driverParam) + 0x30;
+                const uint32_t laneDirAt = static_cast<uint32_t>(driverParam) + 0x40;
+                const uint64_t acrossAt2 = acrossAt;
+                const uint64_t driverArg = driverParam;
+                self = static_cast<uint32_t>(driverArg);
+                call.leave64(a1, acrossAt2);
+                call.leave(a2, nextDirAt);
+                call.leave64(s0, driverArg);
+                call.leave(s1, laneStartAt);
+                call.leave(s2, nextDirAt);
+                call.leave(s4, laneDirAt);
             }
         }
         if (call.callGuest(8, kVectorCrossUp, kCrossed))
@@ -834,10 +834,10 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         {
             // type: occupant Vehicle
             f[22] = call.read<uint32_t>(kFarAway);
-            const uint64_t a0Value3 = call.reg64(a0);
-            self = static_cast<uint32_t>(a0Value3);
+            const uint64_t driverArg = call.reg64(a0);
+            self = static_cast<uint32_t>(driverArg);
             call.leave(s0, occupant);
-            call.leave64(s1, a0Value3);
+            call.leave64(s1, driverArg);
         }
         if (occupant == 0)
         {
@@ -845,13 +845,13 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             break;
         }
         {
-            const uint32_t atValue = kNear;
+            const uint32_t nearLimit = kNear;
             f[25] = kNear;
             f[24] = 0;
-            const uint32_t atValue2 = kFifteen;
+            const uint32_t farLimit = kFifteen;
             f[23] = kFifteen;
             const uint32_t vehicle2 = as<FodderDriver>(self)->vehicle;
-            call.leave(at, atValue2);
+            call.leave(at, farLimit);
             call.leave(v0, vehicle2);
         }
         break;
@@ -913,9 +913,9 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         case kAfterForce:
             {
                 const uint32_t cs = as<FodderDriver>(self)->cs;
-                const uint64_t a0Value = call.reg64(sp);
+                const uint64_t offsetAt = call.reg64(sp);
                 const uint32_t csPlus48 = cs + 0x30;
-                call.leave64(a0, a0Value);
+                call.leave64(a0, offsetAt);
                 call.leave(a1, csPlus48);
             }
             if (call.callGuest(8, kMathfDotProduct, kAhead))
@@ -925,9 +925,9 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             {
                 const uint32_t cs2 = as<FodderDriver>(self)->cs;
                 f[20] = f[0];
-                const uint64_t a0Value2 = call.reg64(sp);
+                const uint64_t offsetAt2 = call.reg64(sp);
                 const uint32_t cs2Plus32 = cs2 + 0x20;
-                call.leave64(a0, a0Value2);
+                call.leave64(a0, offsetAt2);
                 call.leave(a1, cs2Plus32);
             }
             if (call.callGuest(8, kMathfDotProduct, kSide))
@@ -992,7 +992,7 @@ TMB_RESUMES(0x12c7f8, 0x12c858u, 0x12c874u, 0x12c8acu, 0x12c8bcu, 0x12c8d0u);
 TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
 {
     uint32_t mathfRand;
-    uint64_t a1Value;
+    uint64_t pointParam;
     using namespace drs_fodderdriver;
     enum : uint32_t
     {
@@ -1011,13 +1011,13 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         call.leave(v1, 1);
         call.open64(0x90, {{s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x80}});
         {
-            a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            self = static_cast<uint32_t>(a0Value);
-            call.leave64(s1, a0Value);
-            call.leave64(s2, a1Value);
+            pointParam = call.reg64(a1);
+            const uint64_t driverArg = call.reg64(a0);
+            self = static_cast<uint32_t>(driverArg);
+            call.leave64(s1, driverArg);
+            call.leave64(s2, pointParam);
         }
-        const uint32_t driver = self, vehicle = static_cast<uint32_t>(a1Value);
+        const uint32_t driver = self, vehicle = static_cast<uint32_t>(pointParam);
         // type: driver FodderDriver
         call.leave(a1, call.sp() + offsetof(FodderDriverInitToPointFrame, startPoint));
         call.leave(a0, sdata->game);
@@ -1045,11 +1045,11 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             // type: record AttractPoint
             attractPoint = record;
             as<FodderDriver>(self)->currentPoint = record;
-            const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(record)->linkCount)) - 1;
+            const uint32_t lastLink = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(record)->linkCount)) - 1;
             call.leave(v0, offset);
             call.leave(v1, points);
             call.leave64(a0, 0ull);
-            call.leave(a1, a1Value2);
+            call.leave(a1, lastLink);
             call.leave(s0, record);
         }
         if (call.callGuest(8, kMathfRand, kRolled))
@@ -1062,25 +1062,25 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         {
             {
                 const uint32_t driver = self;
-                const uint32_t v0Value = mathfRand << 1;
+                const uint32_t linkOffset = mathfRand << 1;
                 const uint32_t points = sdata->FodderDriver_s_points;
                 // type: points AttractorPoints
                 // type: s0 AttractPoint
-                const uint32_t s0Value = attractPoint + v0Value;
+                const uint32_t linkAt = attractPoint + linkOffset;
                 const uint32_t current = as<FodderDriver>(driver)->currentPoint;
-                const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPoint::links>(s0Value + 0x10))) << 5;
-                const uint64_t s2Value = call.reg64(s2);
+                const uint32_t link = static_cast<uint32_t>(static_cast<int32_t>(element<&AttractPoint::links>(linkAt + 0x10))) << 5;
+                const uint64_t startPointSaved = call.reg64(s2);
                 as<FodderDriver>(driver)->attachedPoint = current;
                 const uint32_t next = as<AttractorPoints>(points)->points + link;
                 as<FodderDriver>(driver)->nextPoint = next;
-                const uint64_t a1Value3 = s2Value;
-                attractPoint = s0Value;
+                const uint64_t startPointArg = startPointSaved;
+                attractPoint = linkAt;
                 call.leave(v0, next);
                 call.leave(v1, link);
                 call.leave(a0, current);
-                call.leave64(a1, a1Value3);
+                call.leave64(a1, startPointArg);
                 call.leave(a2, current);
-                call.leave(s0, s0Value);
+                call.leave(s0, linkAt);
             }
         }
         if (call.callGuest(8, kAddOccupant, kOccupied))
@@ -1432,16 +1432,16 @@ TMB_ROUTINE(0x12bfc0, "updatePosition__12FodderDriverb", calls, none)
         const uint64_t fodderDriver = call.reg64(a0);
         as<FodderDriverUpdatePositionFrame>(call.sp())->savedF20 = f[20];
         const uint32_t vehicle = as<FodderDriver>(static_cast<uint32_t>(fodderDriver))->vehicle;
-        const uint32_t s3Value = vehicle + 0x584;
+        const uint32_t controlsAt = vehicle + 0x584;
         const uint32_t vehiclePlus16 = vehicle + 0x10;
-        const uint32_t s2Value = vehicle + 0x300;
+        const uint32_t tuningAt = vehicle + 0x300;
         call.leave(v0, vehicle);
         call.leave(s0, vehiclePlus16);
         vehiclePlus = call.reg(s0);
         call.leave64(s1, fodderDriver);
         fodderDriverSaved = call.reg(s1);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
+        call.leave(s2, tuningAt);
+        call.leave(s3, controlsAt);
         controls = call.reg(s3);
     }
     if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
@@ -1553,9 +1553,9 @@ eased:
     moved:
         {
             const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t driverSaved = call.reg64(s1);
             const uint32_t cs3Plus16 = cs3 + 0x10;
-            if (call.callGuest(8, kGetDistFromPrev, kMeasured, {argIn64(a0, s1Value), argIn(a1, cs3Plus16)})) return;
+            if (call.callGuest(8, kGetDistFromPrev, kMeasured, {argIn64(a0, driverSaved), argIn(a1, cs3Plus16)})) return;
         }
     measured:
         {
@@ -1625,8 +1625,8 @@ TMB_ROUTINE(0x12c180, "updateSteering__12FodderDriver", calls, none)
     uint32_t vehicle5;
     uint32_t currentPoint;
     uint64_t linkCount2;
-    uint32_t v0Value;
-    uint32_t v0Value2;
+    uint32_t recentlyHit;
+    uint32_t fewerThan3Links;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -1740,15 +1740,15 @@ normalized:
         const uint32_t vehicle2 = as<FodderDriver>(fodderDriverSaved)->vehicle;
         // type: vehicle2 Vehicle
         const uint32_t framesSinceCarHit = as<Vehicle>(vehicle2)->framesSinceCarHit;
-        v0Value = static_cast<int64_t>(wide(framesSinceCarHit)) < 180;
+        recentlyHit = static_cast<int64_t>(wide(framesSinceCarHit)) < 180;
         const uint32_t padMask8At = vehicle2 + offsetof(Vehicle, padMask8);
-        call.leave(v0, v0Value);
+        call.leave(v0, recentlyHit);
         call.leave(v1, vehicle2);
         call.leave(s2, padMask8At);
         controls = call.reg(s2);
     }
     // type: s2 Vehicle 0x584
-    if (wide(v0Value) != 0)
+    if (wide(recentlyHit) != 0)
         goto brakeOn;
     {
         const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
@@ -1863,11 +1863,11 @@ segmentEnd:
             const uint32_t attractPoint = as<FodderDriver>(fodderDriverSaved)->nextPoint;
             // type: attractPoint AttractPoint
             const uint64_t linkCount = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(attractPoint)->linkCount)));
-            v0Value2 = static_cast<int64_t>(linkCount) < 3;
-            call.leave(v0, v0Value2);
+            fewerThan3Links = static_cast<int64_t>(linkCount) < 3;
+            call.leave(v0, fewerThan3Links);
             call.leave(v1, attractPoint);
         }
-        if (wide(v0Value2) != 0)
+        if (wide(fewerThan3Links) != 0)
         {
             call.leave(a0, as<FodderDriver>(fodderDriverSaved)->vehicle);
             goto gasSide;
@@ -2061,10 +2061,10 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     uint32_t f21Value;
     uint32_t occupants;
     uint32_t nextPoint4;
-    uint32_t a0Value2;
+    uint32_t linkPoint;
     uint32_t currentPoint;
     uint64_t linkCount;
-    uint32_t v0Value2;
+    uint32_t moreLinks;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -2149,20 +2149,20 @@ link:
     {
         const uint32_t attractorPoints = sdata->FodderDriver_s_points;
         // type: attractorPoints AttractorPoints
-        const uint32_t v1Value = call.reg(t0) + call.reg(v1);
+        const uint32_t linkEntryAt = call.reg(t0) + call.reg(v1);
         currentPoint = as<FodderDriver>(fodderDriver2Saved)->currentPoint;
-        const uint64_t links = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(v1Value + 0x10))));
+        const uint64_t links = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(element<&AttractPoint::links>(linkEntryAt + 0x10))));
         const uint32_t points = as<AttractorPoints>(attractorPoints)->points;
-        const uint32_t v0Value = static_cast<uint32_t>(links) << 5;
-        a0Value2 = points + v0Value;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value2);
+        const uint32_t linkPointOffset = static_cast<uint32_t>(links) << 5;
+        linkPoint = points + linkPointOffset;
+        call.leave(v0, linkPointOffset);
+        call.leave(v1, linkEntryAt);
+        call.leave(a0, linkPoint);
         call.leave(a1, attractorPoints);
         call.leave(a2, currentPoint);
     }
     // type: a0 AttractPoint
-    if (wide(a0Value2) == wide(currentPoint))
+    if (wide(linkPoint) == wide(currentPoint))
     {
         call.move(t0, a3);
         goto nextLink;
@@ -2303,12 +2303,12 @@ linkCounted:
     // type: t0 AttractPoint
     {
         const uint64_t linkCount2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(t0))->linkCount)));
-        v0Value2 = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(linkCount2);
-        const uint32_t v1Value2 = index << 1;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value2);
+        moreLinks = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(linkCount2);
+        const uint32_t linkOffset = index << 1;
+        call.leave(v0, moreLinks);
+        call.leave(v1, linkOffset);
     }
-    if (wide(v0Value2) != 0)
+    if (wide(moreLinks) != 0)
     {
         if (call.checkpoint(32, kLink)) return;
         goto link;

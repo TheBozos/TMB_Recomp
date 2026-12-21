@@ -429,14 +429,14 @@ TMB_ROUTINE(0x1da918, "mathfTransposeMatrix__FPA3_fT0", calls, none)
     call.leave(v0, 0);
 row:
     {
-        const uint32_t v1Value = call.reg(a2) << 2;
-        const uint32_t a3Value = call.reg(a2) + 1;
-        const uint32_t v0Value = call.reg(v0) + call.arg(0);
-        const uint32_t v1Value2 = call.arg(1) + v1Value;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value2);
+        const uint32_t rowOffset = call.reg(a2) << 2;
+        const uint32_t nextRow = call.reg(a2) + 1;
+        const uint32_t rowAt = call.reg(v0) + call.arg(0);
+        const uint32_t columnAt = call.arg(1) + rowOffset;
+        call.leave(v0, rowAt);
+        call.leave(v1, columnAt);
         call.leave(a2, 3);
-        call.leave(a3, a3Value);
+        call.leave(a3, nextRow);
     }
 column:
     call.ctx->fu[0] = element<&GameData::worldToScreenMat>(call.reg(v1));
@@ -583,16 +583,16 @@ TMB_ROUTINE(0x1da5f8, "mathfAddMatrixTP3x3__FPA3_fT0T0", calls, none)
     call.leave(v1, 0);
 row:
     {
-        const uint32_t v0Value = call.reg(a3) << 2;
-        const uint32_t t1Value = call.reg(a3) + 1;
-        const uint32_t a3Value = call.arg(2) + v0Value;
-        const uint32_t v0Value2 = call.reg(v1) + call.arg(1);
-        const uint32_t v1Value = call.reg(v1) + call.arg(0);
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
-        call.leave(a3, a3Value);
+        const uint32_t rowOffset = call.reg(a3) << 2;
+        const uint32_t nextRow = call.reg(a3) + 1;
+        const uint32_t thirdColumnAt = call.arg(2) + rowOffset;
+        const uint32_t secondRowAt = call.reg(v1) + call.arg(1);
+        const uint32_t firstRowAt = call.reg(v1) + call.arg(0);
+        call.leave(v0, secondRowAt);
+        call.leave(v1, firstRowAt);
+        call.leave(a3, thirdColumnAt);
         call.leave(t0, 2);
-        call.leave(t1, t1Value);
+        call.leave(t1, nextRow);
     }
 column:
     f[0] = call.read<uint32_t>(call.reg(v0));
@@ -1403,11 +1403,11 @@ TMB_ROUTINE(0x1dc0b8, "mathfOrthonormalizeOverTime__FPA3_fPi", calls, none)
             break;
         const uint32_t m = call.reg(a3);
         {
-            const uint32_t v0Value = kTable;
-            const uint32_t v1Value = kTable + (step << 2);
-            const uint32_t mathfOrthonormalizeJumps = element<&GameConst::mathfOrthonormalizeJumps>(v1Value);
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
+            const uint32_t jumpTable = kTable;
+            const uint32_t jumpEntryAt = kTable + (step << 2);
+            const uint32_t mathfOrthonormalizeJumps = element<&GameConst::mathfOrthonormalizeJumps>(jumpEntryAt);
+            call.leave(v0, jumpTable);
+            call.leave(v1, jumpEntryAt);
             call.leave(a0, mathfOrthonormalizeJumps);
         }
         uint32_t next = kCrossed;
@@ -1495,10 +1495,10 @@ TMB_ROUTINE(0x1dc1d0, "mathfRandf__Fff", calls, f0)
             return;
     }
     {
-        const uint64_t v0Value = call.reg64(v0) & 0x3fff;
+        const uint64_t randBits = call.reg64(v0) & 0x3fff;
         {
             const uint32_t difference = bozo::fsub(ctx, f[20], f[21]);
-            const uint32_t asFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(v0Value));
+            const uint32_t asFloat = bozo::ps2f::fromInt(static_cast<uint32_t>(randBits));
             const uint32_t product = bozo::fmul(ctx, difference, asFloat);
             const uint32_t product2 = bozo::fmul(ctx, product, 0x38800000u);
             const uint32_t sum = bozo::fadd(ctx, f[21], product2);
@@ -1511,7 +1511,7 @@ TMB_ROUTINE(0x1dc1d0, "mathfRandf__Fff", calls, f0)
             f[21] = savedF21;
         }
         call.leave(at, 0x38800000);
-        call.leave64(v0, v0Value);
+        call.leave64(v0, randBits);
     }
     call.close64(0x20, {{ra, 0}});
 }
@@ -2795,7 +2795,7 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
         {
             f[22] = call.read<uint32_t>(call.reg(28) + 0xffffb7f0u); // 0x4fa660
             product4 = bozo::fmul(ctx, f[12], f[22]);
-            const uint32_t atValue = k180;
+            const uint32_t degrees180Bits = k180;
             f[23] = k180;
             quotient2 = bozo::fdiv(ctx, product4, f[23]);
             f[20] = quotient2;
@@ -2803,7 +2803,7 @@ TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
             fvector = static_cast<uint32_t>(vector);
             f[21] = f[13];
             f[12] = quotient2;
-            call.leave(at, atValue);
+            call.leave(at, degrees180Bits);
             call.leave64(s0, vector);
         }
         if (call.callGuest(8, kSinf, kSinH))
@@ -2874,14 +2874,14 @@ TMB_ROUTINE(0x1dcad8, "mathfUnitizeQuaternion__FP8_fvectorT0f", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint32_t atValue = kOne;
+            const uint32_t oneBits = kOne;
             f[3] = kOne;
             const uint64_t src2 = call.reg64(a1);
             fvector = static_cast<uint32_t>(src2);
-            const uint64_t a0Value = call.reg64(a0);
-            fVector = static_cast<uint32_t>(a0Value);
-            call.leave(at, atValue);
-            call.leave64(s0, a0Value);
+            const uint64_t destQuat = call.reg64(a0);
+            fVector = static_cast<uint32_t>(destQuat);
+            call.leave(at, oneBits);
+            call.leave64(s0, destQuat);
             call.leave64(s1, src2);
         }
         const uint32_t q = fVector, src = fvector;
@@ -3271,11 +3271,11 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         {
-            const uint64_t a0Value = call.reg64(a0);
-            fvector = static_cast<uint32_t>(a0Value);
+            const uint64_t outVector = call.reg64(a0);
+            fvector = static_cast<uint32_t>(outVector);
             f[20] = f[12];
             call.leave(s0, 0x7fffff);
-            call.leave64(s1, a0Value);
+            call.leave64(s1, outVector);
         }
         if (call.callGuest(8, kRand, kFirst))
             return;
@@ -3284,12 +3284,12 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
         rand = call.reg64(v0);
         {
             f[23] = kOne;
-            const uint32_t v1Value = kTwo;
-            const uint64_t v0Value = (rand & call.reg64(s0)) | wide(v1Value);
-            const uint32_t atValue = kFour;
+            const uint32_t twoBits = kTwo;
+            const uint64_t randIn2To4 = (rand & call.reg64(s0)) | wide(twoBits);
+            const uint32_t fourBits = kFour;
             {
                 const uint32_t four = kFour;
-                const uint32_t difference = bozo::fsub(ctx, static_cast<uint32_t>(v0Value), four);
+                const uint32_t difference = bozo::fsub(ctx, static_cast<uint32_t>(randIn2To4), four);
                 const uint32_t product = bozo::fmul(ctx, difference, f[20]);
                 const uint32_t sum = bozo::fadd(ctx, product, f[23]);
                 const uint32_t product2 = bozo::fmul(ctx, sum, sum);
@@ -3301,9 +3301,9 @@ TMB_ROUTINE(0x1dc2a8, "mathfRandVector__FP8_fvectorf", calls, none)
                 f[21] = root;
                 f[22] = sum;
             }
-            call.leave(at, atValue);
-            call.leave64(v0, v0Value);
-            call.leave(v1, v1Value);
+            call.leave(at, fourBits);
+            call.leave64(v0, randIn2To4);
+            call.leave(v1, twoBits);
         }
         bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[21]));
         if (!bozo::fcond(ctx))
@@ -3330,19 +3330,19 @@ second:
         return;
 angle:
     {
-        const uint64_t v0Value2 = call.reg64(v0) & call.reg64(s0);
-        const uint32_t v1Value2 = kOne;
-        const uint64_t v0Value3 = v0Value2 | wide(v1Value2);
+        const uint64_t randMantissa = call.reg64(v0) & call.reg64(s0);
+        const uint32_t oneBits = kOne;
+        const uint64_t randIn1To2 = randMantissa | wide(oneBits);
         {
             const uint32_t f0Value = call.read<uint32_t>(call.reg(28) + 0xffffb808u); // 0x4fa678
-            const uint32_t difference3 = bozo::fsub(ctx, static_cast<uint32_t>(v0Value3), f[23]);
+            const uint32_t difference3 = bozo::fsub(ctx, static_cast<uint32_t>(randIn1To2), f[23]);
             const uint32_t product3 = bozo::fmul(ctx, difference3, f0Value);
             f[0] = f0Value;
             f[12] = product3;
             f[20] = product3;
         }
-        call.leave64(v0, v0Value3);
-        call.leave(v1, v1Value2);
+        call.leave64(v0, randIn1To2);
+        call.leave(v1, oneBits);
     }
     if (call.callGuest(8, kSinf, kSined))
         return;
@@ -3642,19 +3642,19 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     }
     call.open64(0x120, {{s2, 0xc0}, {s5, 0xf0}, {s4, 0xe0}, {s1, 0xb0}, {ra, 0x100}, {s3, 0xd0}, {s0, 0xa0}});
     {
-        const uint64_t a1Value = call.reg64(a1);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t firstMatrix = call.reg64(a1);
+        const uint64_t secondMatrix = call.reg64(a2);
         const uint64_t axis = call.reg64(a0);
-        const uint32_t a1Value2 = call.sp() + offsetof(MathfMatricesToRotAxisFrame, rowLenSq0);
+        const uint32_t rowLenSqAt = call.sp() + offsetof(MathfMatricesToRotAxisFrame, rowLenSq0);
         as<MathfMatricesToRotAxisFrame>(call.sp())->savedF21 = f[21];
         as<MathfMatricesToRotAxisFrame>(call.sp())->savedF20 = f[20];
         call.leave(v0, 0x0u);
-        call.leave(a1, a1Value2);
+        call.leave(a1, rowLenSqAt);
         call.leave(s1, 0);
-        call.leave64(s2, a1Value);
+        call.leave64(s2, firstMatrix);
         call.leave64(s4, axis);
         fvector = call.reg(s4);
-        call.leave64(s5, a2Value);
+        call.leave64(s5, secondMatrix);
     }
 row:
     call.leave(a2, 2);
@@ -3731,12 +3731,12 @@ rowLength:
         call.leave(a2, 0);
     }
     {
-        const uint32_t v1Value = call.reg(s1) << 2;
+        const uint32_t rowOffset = call.reg(s1) << 2;
         f[1] = as<MathfMatricesToRotAxisFrame>(call.sp())->rowLenSq2;
-        const uint32_t v0Value = call.reg(a1) + v1Value;
-        f[0] = call.read<uint32_t>(v0Value);
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        const uint32_t rowLenSqEntryAt = call.reg(a1) + rowOffset;
+        f[0] = call.read<uint32_t>(rowLenSqEntryAt);
+        call.leave(v0, rowLenSqEntryAt);
+        call.leave(v1, rowOffset);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, call.reg(a2) << 2);
@@ -3774,15 +3774,15 @@ rowLength:
     else
     {
         {
-            const uint32_t a2Value2 = call.reg(a2) << 4;
+            const uint32_t otherRowOffset = call.reg(a2) << 4;
             const uint32_t lhs = call.sp() + call.reg(s1);
-            const uint32_t rhs = call.sp() + a2Value2;
+            const uint32_t rhs = call.sp() + otherRowOffset;
             const uint64_t result = call.reg64(s4);
-            const uint32_t s2Value = call.reg(s2) + call.reg(s1);
+            const uint32_t rowAt = call.reg(s2) + call.reg(s1);
             call.leave64(a0, result);
             call.leave(a1, lhs);
             call.leave(a2, rhs);
-            call.leave(s2, s2Value);
+            call.leave(s2, rowAt);
         }
         if (call.callGuest(8, kMathfCrossProduct, kAxisCrossed)) return;
     axisCrossed:
@@ -4339,21 +4339,21 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
     call.open64(0x60, {{s0, 0x10}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value = call.reg64(a1);
-            const uint32_t destination = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint64_t matrixArg = call.reg64(a0);
+            const uint64_t csArg = call.reg64(a1);
+            const uint32_t destination = static_cast<uint32_t>(matrixArg) + 0x20;
             const uint64_t normal = call.reg64(a2);
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
+            const uint32_t row1At = static_cast<uint32_t>(matrixArg) + 0x10;
             const uint64_t source = normal;
-            const uint64_t s0Value = a0Value;
-            matrix4 = static_cast<uint32_t>(s0Value);
-            const uint64_t s3Value = a1Value;
+            const uint64_t row0At = matrixArg;
+            matrix4 = static_cast<uint32_t>(row0At);
+            const uint64_t csSaved = csArg;
             call.leave(a0, destination);
             call.leave64(a1, source);
-            call.leave64(s0, s0Value);
-            call.leave(s1, s1Value);
+            call.leave64(s0, row0At);
+            call.leave(s1, row1At);
             call.leave(s2, destination);
-            call.leave64(s3, s3Value);
+            call.leave64(s3, csSaved);
         }
     }
     if (call.callGuest(8, kMathfCopyVector, kNormalCopied)) return;

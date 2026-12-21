@@ -90,45 +90,45 @@ TMB_ROUTINE(0x1fe590, "videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi", cal
     }
     call.open64(0x70, {{s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        videoDec = static_cast<uint32_t>(a0Value);
+        const uint64_t videoDecArg = call.reg64(a0);
+        videoDec = static_cast<uint32_t>(videoDecArg);
         const uint64_t tsSize = call.reg64(t3);
-        const uint64_t t2Value = call.reg64(t2);
+        const uint64_t timeStamps = call.reg64(t2);
         const uint64_t tagSize = call.reg64(t1);
         const uint64_t tag = call.reg64(t0);
         const uint64_t data = call.reg64(a3);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, videoDecArg);
         call.leave64(s1, data);
         call.leave64(s2, tag);
         call.leave64(s3, tagSize);
-        call.leave64(s4, t2Value);
+        call.leave64(s4, timeStamps);
         call.leave64(s5, tsSize);
     }
     if (call.callGuest(8, kSceMpegCreate, kAfterSceMpegCreate)) return;
 afterSceMpegCreate:
     {
-        const uint64_t s0Value = call.reg64(s0);
-        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddErrorCb, {argIn64(a0, s0Value), argIn(a1, 0), argIn(a2, 0x1feb70u), argIn(a3, 0)})) return;
+        const uint64_t sceMpeg = call.reg64(s0);
+        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddErrorCb, {argIn64(a0, sceMpeg), argIn(a1, 0), argIn(a2, 0x1feb70u), argIn(a3, 0)})) return;
     }
 afterAddErrorCb:
     {
-        const uint64_t s0Value2 = call.reg64(s0);
-        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddNodataCb, {argIn64(a0, s0Value2), argIn(a1, 1), argIn(a2, 0x1feb98u), argIn(a3, 0)})) return;
+        const uint64_t sceMpeg2 = call.reg64(s0);
+        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddNodataCb, {argIn64(a0, sceMpeg2), argIn(a1, 1), argIn(a2, 0x1feb98u), argIn(a3, 0)})) return;
     }
 afterAddNodataCb:
     {
-        const uint64_t s0Value3 = call.reg64(s0);
-        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddStopDmaCb, {argIn64(a0, s0Value3), argIn(a1, 2), argIn(a2, 0x1febc8u), argIn(a3, 0)})) return;
+        const uint64_t sceMpeg3 = call.reg64(s0);
+        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddStopDmaCb, {argIn64(a0, sceMpeg3), argIn(a1, 2), argIn(a2, 0x1febc8u), argIn(a3, 0)})) return;
     }
 afterAddStopDmaCb:
     {
-        const uint64_t s0Value4 = call.reg64(s0);
-        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddRestartDmaCb, {argIn64(a0, s0Value4), argIn(a1, 3), argIn(a2, 0x1febf0u), argIn(a3, 0)})) return;
+        const uint64_t sceMpeg4 = call.reg64(s0);
+        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddRestartDmaCb, {argIn64(a0, sceMpeg4), argIn(a1, 3), argIn(a2, 0x1febf0u), argIn(a3, 0)})) return;
     }
 afterAddRestartDmaCb:
     {
-        const uint64_t s0Value5 = call.reg64(s0);
-        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddTsCb, {argIn64(a0, s0Value5), argIn(a1, 5), argIn(a2, 0x1fec18u), argIn(a3, 0)})) return;
+        const uint64_t sceMpeg5 = call.reg64(s0);
+        if (call.callGuest(8, kSceMpegAddCallback, kAfterAddTsCb, {argIn64(a0, sceMpeg5), argIn(a1, 5), argIn(a2, 0x1fec18u), argIn(a3, 0)})) return;
     }
 afterAddTsCb:
     if (call.callGuest(8, kVideoDecReset, kAfterVideoDecReset, {argIn64(a0, call.reg64(s0))})) return;
@@ -395,7 +395,7 @@ TMB_WAITS(0x1fe798);
 TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
 {
     uint32_t state;
-    uint32_t v0Value2;
+    uint32_t tooShort;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, sp = 29, ra = 31
@@ -430,23 +430,23 @@ TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
             const uint64_t videoDec2 = call.reg64(a0);
             const uint32_t len03 = call.sp() + offsetof(VideoDecFlushFrame, len0);
             const uint32_t ptr13 = call.sp() + offsetof(VideoDecFlushFrame, ptr1);
-            const uint64_t s0Value = videoDec2;
-            videoDec = static_cast<uint32_t>(s0Value);
+            const uint64_t videoDecSaved = videoDec2;
+            videoDec = static_cast<uint32_t>(videoDecSaved);
             call.leave(v0, 0x500000);
             call.leave(a1, ptr03);
             call.leave(a2, len03);
             call.leave(a3, ptr13);
             call.leave(t3, 0x4fbc58u);
-            call.leave64(s0, s0Value);
+            call.leave64(s0, videoDecSaved);
         }
     }
     {
-        const uint64_t v1Value = tmb::decomp::lifted::lwl(call, (call.reg(t3) + 3), call.reg64(v1));
-        const uint64_t v1Value2 = tmb::decomp::lifted::lwr(call, call.reg(t3), v1Value);
-        tmb::decomp::lifted::swl(call, (call.sp() + offsetof(VideoDecFlushFrame, endCodeEnd)), v1Value2);
-        tmb::decomp::lifted::swr(call, call.sp(), v1Value2);
+        const uint64_t endCodeLeft = tmb::decomp::lifted::lwl(call, (call.reg(t3) + 3), call.reg64(v1));
+        const uint64_t endCode = tmb::decomp::lifted::lwr(call, call.reg(t3), endCodeLeft);
+        tmb::decomp::lifted::swl(call, (call.sp() + offsetof(VideoDecFlushFrame, endCodeEnd)), endCode);
+        tmb::decomp::lifted::swr(call, call.sp(), endCode);
         const uint32_t len13 = call.sp() + offsetof(VideoDecFlushFrame, len1);
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, endCode);
         if (call.callGuest(8, kVideoDecBeginPut, kAfterVideoDecBeginPut, {argIn(t0, len13)})) return;
     }
 afterVideoDecBeginPut:
@@ -454,12 +454,12 @@ afterVideoDecBeginPut:
         const uint32_t len02 = as<VideoDecFlushFrame>(call.sp())->len0;
         const uint32_t len12 = as<VideoDecFlushFrame>(call.sp())->len1;
         const uint32_t len02PlusLen12 = len02 + len12;
-        v0Value2 = static_cast<int64_t>(wide(len02PlusLen12)) < 4;
+        tooShort = static_cast<int64_t>(wide(len02PlusLen12)) < 4;
         call.leave(a1, len02);
         call.leave(a3, len12);
     }
     {
-        const bool c = wide(v0Value2) != 0;
+        const bool c = wide(tooShort) != 0;
         call.leave(v0, 0);
         if (c)
             goto finish;
@@ -467,10 +467,10 @@ afterVideoDecBeginPut:
     {
         const uint32_t ptr02 = as<VideoDecFlushFrame>(call.sp())->ptr0;
         const uint32_t ptr12 = as<VideoDecFlushFrame>(call.sp())->ptr1;
-        const uint64_t a0Value2 = wide(ptr02) & 0xfffffffull;
-        const uint64_t a2Value2 = wide(ptr12) & 0xfffffffull;
-        const uint64_t pd0 = a0Value2 | 0x20000000ull;
-        const uint64_t pd1 = a2Value2 | 0x20000000ull;
+        const uint64_t ptr0Phys = wide(ptr02) & 0xfffffffull;
+        const uint64_t ptr1Phys = wide(ptr12) & 0xfffffffull;
+        const uint64_t pd0 = ptr0Phys | 0x20000000ull;
+        const uint64_t pd1 = ptr1Phys | 0x20000000ull;
         const uint64_t ps0 = call.reg64(sp);
         call.leave64(v0, 0xfffffffull);
         call.leave(v1, 0x20000000);
@@ -579,10 +579,10 @@ TMB_ROUTINE(0x1fe8e8, "videoDecMain__FP8VideoDec", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t viBuf = static_cast<uint32_t>(a0Value) + 0x48;
+        const uint64_t videoDecArg = call.reg64(a0);
+        const uint32_t viBuf = static_cast<uint32_t>(videoDecArg) + 0x48;
         call.leave(a0, viBuf);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, videoDecArg);
     }
     if (call.callGuest(8, kViBufReset, kAfterViBufReset)) return;
 afterViBufReset:
@@ -623,7 +623,7 @@ TMB_WAITS(0x1fe8e8);
 TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
 {
     uint32_t frameCount;
-    uint32_t a0Value;
+    uint32_t entriesLeft;
     uint32_t voBuf2;
     enum
     {
@@ -720,23 +720,23 @@ gotPicture:
         {
             const uint32_t height = as<VideoDec>(call.reg(v1))->height;
             const uint32_t width = as<VideoDec>(call.reg(v1))->width;
-            const uint32_t v1Value = 0x1c0u - height;
-            const uint32_t v0Value = 0x280u - width;
-            const uint32_t s7Value = static_cast<uint32_t>(static_cast<int32_t>(v1Value) >> 2);
-            const uint32_t fpValue = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
+            const uint32_t spareHeight = 0x1c0u - height;
+            const uint32_t spareWidth = 0x280u - width;
+            const uint32_t offsetY = static_cast<uint32_t>(static_cast<int32_t>(spareHeight) >> 2);
+            const uint32_t halfHeight = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
             voBuf2 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
-            const uint32_t s5Value = static_cast<uint32_t>(static_cast<int32_t>(v0Value) >> 1);
+            const uint32_t offsetX = static_cast<uint32_t>(static_cast<int32_t>(spareWidth) >> 1);
             widthSaved = width;
             heightSaved = height;
-            call.leave(v0, v0Value);
+            call.leave(v0, spareWidth);
             call.leave(v1, voBuf2);
             call.leave(a1, sym::voBuf.address);
             call.leave(s0, width);
             call.leave(s1, 0);
             call.leave(s2, height);
-            call.leave(s5, s5Value);
-            call.leave(s7, s7Value);
-            call.leave(fp, fpValue);
+            call.leave(s5, offsetX);
+            call.leave(s7, offsetY);
+            call.leave(fp, halfHeight);
         }
     }
     if (static_cast<int64_t>(wide(voBuf2)) > 0)
@@ -753,59 +753,59 @@ gotPicture:
                 const uint32_t voBuf3 = element<&GameData::voBuf>(0x4c0000u + 0x4a18); // voBuf
                 const uint32_t voBuf4 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
                 const uint32_t data = voBuf3 + call.reg(s6);
-                const uint32_t a1Value = voBuf4 + call.reg(s4);
+                const uint32_t tagBase = voBuf4 + call.reg(s4);
                 as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
-                const uint32_t tag = a1Value + 0x40;
+                const uint32_t tag = tagBase + 0x40;
                 as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
-                const uint64_t s5Value2 = call.reg64(s5);
-                const uint64_t s7Value2 = call.reg64(s7);
-                const uint64_t s0Value = call.reg64(s0);
-                const uint64_t fpValue2 = call.reg64(fp);
+                const uint64_t offsetX2 = call.reg64(s5);
+                const uint64_t offsetY2 = call.reg64(s7);
+                const uint64_t widthArg = call.reg64(s0);
+                const uint64_t halfHeight2 = call.reg64(fp);
                 call.leave(v0, sym::voBuf.address);
                 call.leave(v1, 0x4c0000);
-                if (call.callGuest(8, kDispSetTags, kAfterSetTopTags, {argIn(a0, sym::display.address), argIn(a1, tag), argIn(a2, data), argIn(a3, 0), argIn64(t0, s5Value2), argIn64(t1, s7Value2), argIn64(t2, s0Value), argIn64(t3, fpValue2)})) return;
+                if (call.callGuest(8, kDispSetTags, kAfterSetTopTags, {argIn(a0, sym::display.address), argIn(a1, tag), argIn(a2, data), argIn(a3, 0), argIn64(t0, offsetX2), argIn64(t1, offsetY2), argIn64(t2, widthArg), argIn64(t3, halfHeight2)})) return;
             }
         afterSetTopTags:
             {
-                const uint32_t s1Value = call.reg(s1) + 1;
+                const uint32_t nextEntry = call.reg(s1) + 1;
                 const uint32_t voBuf5 = element<&GameData::voBuf>(0x4c0000u + 0x4a18); // voBuf
                 const uint32_t voBuf6 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
                 const uint32_t data2 = voBuf5 + call.reg(s6);
-                const uint32_t a1Value3 = voBuf6 + call.reg(s4);
+                const uint32_t tagBase2 = voBuf6 + call.reg(s4);
                 as<DecBs0Frame>(call.sp())->argWidth = widthSaved;
-                const uint32_t tag2 = a1Value3 + call.reg(s3);
+                const uint32_t tag2 = tagBase2 + call.reg(s3);
                 as<DecBs0Frame>(call.sp())->argHeight = heightSaved;
-                const uint64_t s5Value3 = call.reg64(s5);
-                const uint64_t s7Value3 = call.reg64(s7);
-                const uint64_t s0Value2 = call.reg64(s0);
-                const uint64_t fpValue3 = call.reg64(fp);
+                const uint64_t offsetX3 = call.reg64(s5);
+                const uint64_t offsetY3 = call.reg64(s7);
+                const uint64_t widthArg2 = call.reg64(s0);
+                const uint64_t halfHeight3 = call.reg64(fp);
                 call.leave(v0, sym::voBuf.address);
                 call.leave(v1, 0x4c0000);
                 call.leave(a0, sym::display.address);
                 call.leave(a1, tag2);
                 call.leave(a2, data2);
                 call.leave(a3, 1);
-                call.leave64(t0, s5Value3);
-                call.leave64(t1, s7Value3);
-                call.leave64(t2, s0Value2);
-                call.leave64(t3, fpValue3);
-                call.leave(s1, s1Value);
+                call.leave64(t0, offsetX3);
+                call.leave64(t1, offsetY3);
+                call.leave64(t2, widthArg2);
+                call.leave64(t3, halfHeight3);
+                call.leave(s1, nextEntry);
             }
             if (call.callGuest(8, kDispSetTags, kAfterSetBottomTags)) return;
         afterSetBottomTags:
             {
                 const uint32_t voBuf7 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
-                const uint32_t s6Value = call.reg(s6) + 0x118000u;
-                a0Value = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(voBuf7));
-                const uint32_t s4Value = call.reg(s4) + 0x85740u;
+                const uint32_t nextData = call.reg(s6) + 0x118000u;
+                entriesLeft = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(voBuf7));
+                const uint32_t nextTagOffset = call.reg(s4) + 0x85740u;
                 call.leave64(v0, 0x118000ull);
                 call.leave64(v1, 0x85740ull);
-                call.leave(a0, a0Value);
+                call.leave(a0, entriesLeft);
                 call.leave(a1, sym::voBuf.address);
-                call.leave(s4, s4Value);
-                call.leave(s6, s6Value);
+                call.leave(s4, nextTagOffset);
+                call.leave(s6, nextData);
             }
-            if (wide(a0Value) == 0)
+            if (wide(entriesLeft) == 0)
                 break;
             if (call.checkpoint(32, kNextTagPair)) return;
         }
@@ -1005,14 +1005,14 @@ TMB_ROUTINE(0x1fec18, "mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv", calls, no
     call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
     {
         {
-            const uint64_t a1Value = call.reg64(a1);
-            const uint64_t a1Value2 = call.reg64(sp);
-            const uint64_t timeStamp = a1Value2;
-            const uint64_t s0Value = a1Value;
-            sceMpegCbDataTimeStamp = static_cast<uint32_t>(s0Value);
+            const uint64_t callbackData = call.reg64(a1);
+            const uint64_t timeStampAt = call.reg64(sp);
+            const uint64_t timeStamp = timeStampAt;
+            const uint64_t callbackSaved = callbackData;
+            sceMpegCbDataTimeStamp = static_cast<uint32_t>(callbackSaved);
             call.leave(a0, (sym::videoDec.address + 0x48));
             call.leave64(a1, timeStamp);
-            call.leave64(s0, s0Value);
+            call.leave64(s0, callbackSaved);
         }
     }
     if (call.callGuest(8, kViBufGetTs, kAfterViBufGetTs)) return;
@@ -1036,9 +1036,9 @@ TMB_WAITS(0x1fec18);
 // (nothing copied) when they do not fit in d0 + d1, else s0 + s1.
 TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
 {
-    uint64_t a1Value;
-    uint64_t t1Value;
-    uint32_t a3Value2;
+    uint64_t destSize0;
+    uint64_t srcSize0;
+    uint32_t doesNotFit;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1083,35 +1083,35 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
     }
     call.open64(0xa0, {{s6, 0x60}, {s1, 0x10}, {s0, 0}, {fp, 0x80}, {s7, 0x70}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {ra, 0x90}, {s3, 0x30}});
     {
-        const uint64_t t3Value = call.reg64(t3);
-        a1Value = call.reg64(a1);
-        t1Value = call.reg64(t1);
-        const uint32_t a3Value = static_cast<uint32_t>(a1Value) + call.reg(a3);
-        const uint32_t fpValue = static_cast<uint32_t>(t1Value) + static_cast<uint32_t>(t3Value);
+        const uint64_t srcSize1 = call.reg64(t3);
+        destSize0 = call.reg64(a1);
+        srcSize0 = call.reg64(t1);
+        const uint32_t destTotal = static_cast<uint32_t>(destSize0) + call.reg(a3);
+        const uint32_t srcTotal = static_cast<uint32_t>(srcSize0) + static_cast<uint32_t>(srcSize1);
         const uint64_t pd1 = call.reg64(a2);
         const uint64_t pd0 = call.reg64(a0);
         const uint64_t ps0 = call.reg64(t0);
         const uint64_t ps1 = call.reg64(t2);
-        a3Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(fpValue));
+        doesNotFit = static_cast<int64_t>(wide(destTotal)) < static_cast<int64_t>(wide(srcTotal));
         call.leave(v0, 0);
-        call.leave(a3, a3Value2);
-        call.leave64(s0, t1Value);
-        call.leave64(s1, a1Value);
+        call.leave(a3, doesNotFit);
+        call.leave64(s0, srcSize0);
+        call.leave64(s1, destSize0);
         call.leave64(s2, ps0);
         ps = call.reg(s2);
         call.leave64(s4, pd0);
         pd = call.reg(s4);
         call.leave64(s5, ps1);
         ps1Saved = call.reg(s5);
-        call.leave64(s6, t3Value);
+        call.leave64(s6, srcSize1);
         call.leave64(s7, pd1);
         pd1Saved = call.reg(s7);
-        call.leave(fp, fpValue);
+        call.leave(fp, srcTotal);
     }
-    if (wide(a3Value2) == 0)
+    if (wide(doesNotFit) == 0)
     {
-        call.leave(v0, static_cast<int64_t>(t1Value) < static_cast<int64_t>(a1Value));
-        call.leave(s3, static_cast<uint32_t>(a1Value) - static_cast<uint32_t>(t1Value));
+        call.leave(v0, static_cast<int64_t>(srcSize0) < static_cast<int64_t>(destSize0));
+        call.leave(s3, static_cast<uint32_t>(destSize0) - static_cast<uint32_t>(srcSize0));
         if (call.reg64(v0) == 0)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
@@ -1119,9 +1119,9 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
             if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, ps + call.reg(s1)), argIn64(a0, call.reg64(s7)), argIn(a2, call.reg(s0) - call.reg(s1))})) return;
         afterMemcpy2:
             {
-                const uint32_t a0Value2 = pd1Saved + call.reg(s0);
+                const uint32_t destEnd1 = pd1Saved + call.reg(s0);
                 const uint64_t source2 = call.reg64(s5);
-                const uint32_t destination = a0Value2 - call.reg(s1);
+                const uint32_t destination = destEnd1 - call.reg(s1);
                 const uint64_t size2 = call.reg64(s6);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy3, {argIn(a0, destination), argIn64(a1, source2), argIn64(a2, size2)})) return;
             }
@@ -1139,9 +1139,9 @@ TMB_ROUTINE(0x1fec60, "cpy2area__FPUciT0iT0iT0i", calls, none)
             if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
         afterMemcpy5:
             {
-                const uint32_t a1Value2 = ps1Saved + call.reg(s1);
+                const uint32_t srcEnd1 = ps1Saved + call.reg(s1);
                 const uint32_t size = call.reg(s6) - call.reg(s3);
-                const uint32_t source = a1Value2 - call.reg(s0);
+                const uint32_t source = srcEnd1 - call.reg(s0);
                 const uint64_t destination2 = call.reg64(s7);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, destination2), argIn(a1, source), argIn(a2, size)})) return;
             }

@@ -339,15 +339,15 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         {
-            const uint32_t atValue = kFive;
+            const uint32_t fiveBits = kFive;
             f[1] = kFive;
             const uint32_t normal = call.sp();
-            const uint64_t a0Value = call.reg64(a0);
-            self = static_cast<uint32_t>(a0Value);
-            call.leave(at, atValue);
+            const uint64_t selfWide = call.reg64(a0);
+            self = static_cast<uint32_t>(selfWide);
+            call.leave(at, fiveBits);
             call.leave(a1, normal);
             call.leave(a2, 0);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, selfWide);
         }
         const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
         // type: cs HierCsPool
@@ -563,10 +563,10 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
         [[fallthrough]];
     case kAccessoriesCleared:
         {
-            const uint32_t v1Value = corpses + 0x925d;
+            const uint32_t corpseFreeEnd = corpses + 0x925d;
             [[fallthrough]];
             call.leave(v0, 0x1d);
-            call.leave(v1, v1Value);
+            call.leave(v1, corpseFreeEnd);
         }
     case kCorpseLoop:
         // v1 the byte, v0 its index.
@@ -581,14 +581,14 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
                 return;
         }
         {
-            const uint32_t a0Value = accessories;
+            const uint32_t accessoryPool = accessories;
             const uint32_t corpseStrategy_s_corpsePool = corpses + 0x8000;
             as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount = 0;
-            const uint32_t v0Value2 = accessories + 0x1e1d;
+            const uint32_t accessoryFreeEnd = accessories + 0x1e1d;
             [[fallthrough]];
-            call.leave(v0, v0Value2);
+            call.leave(v0, accessoryFreeEnd);
             call.leave(v1, 0x1d);
-            call.leave(a0, a0Value);
+            call.leave(a0, accessoryPool);
         }
     case kAccessoryLoop:
         // v0 the byte, v1 its index.
@@ -715,16 +715,16 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, corpse2MinusCorpses, kDivide39));
         {
             as<CorpseStrategy_s_corpsePool>(base - 0x8000)->usedCount = static_cast<uint8_t>(count);
-            const uint32_t a0Value = count & 0xff;
-            const uint32_t v1Value = base + (count & 0xff);
-            const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5);
-            call.write<uint8_t>(v1Value + 0x1240, static_cast<uint8_t>(a1Value2));
+            const uint32_t countByte = count & 0xff;
+            const uint32_t corpseFreeAt = base + (count & 0xff);
+            const uint32_t corpseIndex = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5);
+            call.write<uint8_t>(corpseFreeAt + 0x1240, static_cast<uint8_t>(corpseIndex));
             as<CorpseStrategy>(self)->corpse = 0;
             const uint32_t accessory2 = as<CorpseStrategy>(self)->accessory;
             call.leave(v0, accessory2);
-            call.leave(v1, v1Value);
-            call.leave(a0, a0Value);
-            call.leave(a1, a1Value2);
+            call.leave(v1, corpseFreeAt);
+            call.leave(a0, countByte);
+            call.leave(a1, corpseIndex);
         }
         break;
     }
@@ -745,22 +745,22 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
         const uint32_t accessory = as<CorpseStrategy>(self)->accessory;
         // type: accessory CorpseAccessorySlot
         as<CorpseStrategy>(self)->fx = 0xffffffffu;
-        const uint32_t v1Value2 = accessories;
+        const uint32_t accessoryPool = accessories;
         const uint32_t record = as<CorpseAccessorySlot>(accessory)->cs;
         // type: record HierCsPool
         const uint32_t accessoryMinusAccessories = accessory - accessories;
         as<HierCsPool>(record)->drawMe = 0;
-        const uint32_t a0Value3 = static_cast<uint32_t>(static_cast<int32_t>(accessoryMinusAccessories) >> 8);
+        const uint32_t accessoryIndex = static_cast<uint32_t>(static_cast<int32_t>(accessoryMinusAccessories) >> 8);
         const uint32_t count = call.read<uint8_t>(accessories + 0x1e1e) - 1;
         call.write<uint8_t>(accessories + 0x1e1e, static_cast<uint8_t>(count));
-        const uint32_t a1Value3 = count & 0xff;
-        const uint32_t v1Value3 = accessories + (count & 0xff);
-        call.write<uint8_t>(v1Value3 + 0x1e00, static_cast<uint8_t>(a0Value3));
+        const uint32_t countByte2 = count & 0xff;
+        const uint32_t accessoryFreeAt = accessories + (count & 0xff);
+        call.write<uint8_t>(accessoryFreeAt + 0x1e00, static_cast<uint8_t>(accessoryIndex));
         as<CorpseStrategy>(self)->accessory = 0;
         call.leave(v0, count);
-        call.leave(v1, v1Value3);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value3);
+        call.leave(v1, accessoryFreeAt);
+        call.leave(a0, accessoryIndex);
+        call.leave(a1, countByte2);
     }
     finish();
 }
@@ -790,9 +790,9 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
         [[fallthrough]];
     case kCorpseDone:
         {
-            const uint32_t v0Value = sym::PedPimp_s_numFreePedsByType + 0x18;
+            const uint32_t lastFreeCount = sym::PedPimp_s_numFreePedsByType + 0x18;
             [[fallthrough]];
-            call.leave(v0, v0Value);
+            call.leave(v0, lastFreeCount);
             call.leave(v1, 0x18);
         }
     case kCountsLoop:
@@ -809,10 +809,10 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
         }
         {
             sdata->PedPimp_s_numPeds = 0;
-            const uint32_t v0Value2 = sym::PedPimp_s_ped;
-            const uint32_t v0Value3 = sym::PedPimp_s_ped + 0x33f8;
+            const uint32_t pedTable = sym::PedPimp_s_ped;
+            const uint32_t pedTableEnd = sym::PedPimp_s_ped + 0x33f8;
             [[fallthrough]];
-            call.leave(v0, v0Value3);
+            call.leave(v0, pedTableEnd);
             call.leave(v1, 0x5f);
         }
     case kPedsLoop:
@@ -883,7 +883,7 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
         {
             const uint32_t ped = call.reg(s1);
             const uint32_t hierCsPool2 = call.read<uint32_t>(ped + 0x4);
-            const uint32_t s0Value = static_cast<uint32_t>(static_cast<int32_t>(dbId - 3000) >> 3);
+            const uint32_t pedType = static_cast<uint32_t>(static_cast<int32_t>(dbId - 3000) >> 3);
             const uint64_t pedestrian = call.reg64(s1);
             as<HierCsPool>(hierCsPool2)->drawMe = 0;
             const uint32_t hierCsPool = call.read<uint32_t>(ped + 0x4);
@@ -891,7 +891,7 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
             call.leave(v0, hierCsPool);
             call.leave(v1, hierCsPool2);
             call.leave64(a0, pedestrian);
-            call.leave(s0, s0Value);
+            call.leave(s0, pedType);
         }
         if (call.callGuest(8, kGetPedIndex, kIndexGot))
             return;
@@ -905,14 +905,14 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
         {
             const uint32_t counter = call.reg(s0) + sym::PedPimp_s_numFreePedsByType;
             const uint32_t count = element<&GameData::pedPimp_s_numFreePedsByType>(counter);
-            const uint32_t v1Value2 = count + call.reg(a2) + sym::PedPimp_s_freePedsByType;
-            const uint32_t a0Value = count + 1;
-            const uint32_t a1Value = sym::PedPimp_s_freePedsByType;
+            const uint32_t freeSlotAt = count + call.reg(a2) + sym::PedPimp_s_freePedsByType;
+            const uint32_t countNext = count + 1;
+            const uint32_t freePedsTable = sym::PedPimp_s_freePedsByType;
             element<&GameData::pedPimp_s_numFreePedsByType>(counter) = static_cast<uint8_t>(count + 1);
-            element<&GameData::pedPimp_s_freePedsByType>(v1Value2) = static_cast<uint8_t>(pedIndex);
-            call.leave(v1, v1Value2);
-            call.leave(a0, a0Value);
-            call.leave(a1, a1Value);
+            element<&GameData::pedPimp_s_freePedsByType>(freeSlotAt) = static_cast<uint8_t>(pedIndex);
+            call.leave(v1, freeSlotAt);
+            call.leave(a0, countNext);
+            call.leave(a1, freePedsTable);
             call.leave(s0, counter);
         }
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -1074,21 +1074,21 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
         call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
         {
             {
-                const uint64_t a0Value = call.reg64(a0);
+                const uint64_t selfWide = call.reg64(a0);
                 const uint64_t node2 = call.reg64(a1);
-                const uint32_t ped = static_cast<uint32_t>(a0Value);
+                const uint32_t ped = static_cast<uint32_t>(selfWide);
                 const uint32_t pedPlus16 = ped + 0x10;
                 call.write<uint32_t>(ped + 0x8, 0);
                 call.write<uint32_t>(ped + 0xc, 0);
                 as<Pedestrian>(ped)->strategy = 0;
-                const uint64_t s1Value = a0Value;
-                self = static_cast<uint32_t>(s1Value);
-                const uint64_t s3Value = node2;
+                const uint64_t selfCopy = selfWide;
+                self = static_cast<uint32_t>(selfCopy);
+                const uint64_t nodeCopy = node2;
                 call.leave(s0, pedPlus16);
-                call.leave64(s1, s1Value);
+                call.leave64(s1, selfCopy);
                 call.leave(s2, 0);
                 index = call.reg(s2);
-                call.leave64(s3, s3Value);
+                call.leave64(s3, nodeCopy);
             }
         }
         if (call.callGuest(8, kCsCreate, kCreated))
@@ -1154,11 +1154,11 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
     }
     {
         const uint32_t node = call.reg(s3);
-        const uint32_t v0Value = call.reg(v0) & 0x7ff;
-        const uint32_t word = (as<hierhead>(node)->word & 0xfffc007fu) | (v0Value << 7);
-        const uint32_t v0Value2 = v0Value << 7;
+        const uint32_t csIndex = call.reg(v0) & 0x7ff;
+        const uint32_t word = (as<hierhead>(node)->word & 0xfffc007fu) | (csIndex << 7);
+        const uint32_t csIndexField = csIndex << 7;
         as<hierhead>(node)->word = word;
-        call.leave(v0, v0Value2);
+        call.leave(v0, csIndexField);
         call.leave(v1, 0xfffc007fu);
         call.leave(a0, word);
     }
@@ -1195,9 +1195,9 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         {
             const uint64_t node = call.reg64(a1);
             const uint64_t matrix = call.reg64(a3);
-            const uint64_t a0Value = call.reg64(a0);
-            corpseAccessorySlot = static_cast<uint32_t>(a0Value);
-            call.leave64(s0, a0Value);
+            const uint64_t selfWide = call.reg64(a0);
+            corpseAccessorySlot = static_cast<uint32_t>(selfWide);
+            call.leave64(s0, selfWide);
             call.leave64(s3, matrix);
             call.leave64(s4, node);
         }
@@ -1340,10 +1340,10 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
         call.move(a1, a2);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, count, kPedSize));
         {
-            const uint32_t s0Value = sym::PedPimp_s_ped;
-            const uint32_t a0Value = call.reg(a0) + s0Value;
-            call.leave(a0, a0Value);
-            call.leave(s0, s0Value);
+            const uint32_t pedTable = sym::PedPimp_s_ped;
+            const uint32_t pedAt = call.reg(a0) + pedTable;
+            call.leave(a0, pedAt);
+            call.leave(s0, pedTable);
         }
         if (call.callGuest(8, kPedInit, kInitialised))
             return;
@@ -1383,7 +1383,7 @@ TMB_WAITS(0x153470);
 TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
 {
     uint32_t difference;
-    uint32_t a0Value3;
+    uint32_t nextIndex;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, ra = 31
@@ -1421,33 +1421,33 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
             {
                 const uint32_t sp = call.sp();
                 as<InitFrame>(sp)->savedF21 = f[21];
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t self = static_cast<uint32_t>(a0Value);
+                const uint64_t selfWide = call.reg64(a0);
+                const uint32_t self = static_cast<uint32_t>(selfWide);
                 const uint32_t destination = self + 0xf0;
-                const uint32_t s2Value = self + 0x1c0;
+                const uint32_t selfPlus1c0 = self + 0x1c0;
                 as<InitFrame>(sp)->savedF25 = f[25];
-                const uint64_t a1Value = call.reg64(a1);
+                const uint64_t csWide = call.reg64(a1);
                 as<InitFrame>(sp)->savedF24 = f[24];
-                const uint32_t source = static_cast<uint32_t>(a1Value) + 0x10;
+                const uint32_t source = static_cast<uint32_t>(csWide) + 0x10;
                 as<InitFrame>(sp)->savedF23 = f[23];
                 f[24] = f[12];
                 as<InitFrame>(sp)->savedF22 = f[22];
                 as<InitFrame>(sp)->savedF20 = f[20];
-                const uint32_t atValue = kHalf;
+                const uint32_t halfBits = kHalf;
                 f[21] = kHalf;
                 call.write<uint32_t>(self + 0x4d0, 0);
                 f[23] = 0;
                 f[20] = bozo::fmul(ctx, f[13], f[21]);
-                const uint64_t s0Value = a1Value;
-                hierCsPool = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = a0Value;
-                corpseSlot = static_cast<uint32_t>(s1Value);
-                call.leave(at, atValue);
+                const uint64_t csCopy = csWide;
+                hierCsPool = static_cast<uint32_t>(csCopy);
+                const uint64_t selfCopy = selfWide;
+                corpseSlot = static_cast<uint32_t>(selfCopy);
+                call.leave(at, halfBits);
                 call.leave(a0, destination);
                 call.leave(a1, source);
-                call.leave64(s0, s0Value);
-                call.leave64(s1, s1Value);
-                call.leave(s2, s2Value);
+                call.leave64(s0, csCopy);
+                call.leave64(s1, selfCopy);
+                call.leave(s2, selfPlus1c0);
                 nextPoint = call.reg(s2);
             }
         }
@@ -1538,31 +1538,31 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         if (static_cast<int32_t>(call.reg(v0)) <= 0)
             break;
         {
-            const uint32_t a2Value = corpseSlot + 0x148;
-            const uint32_t a1Value3 = corpseSlot + 0x17a;
-            const uint32_t v0Value = a2Value + 0u;
+            const uint32_t corpseField148 = corpseSlot + 0x148;
+            const uint32_t skidPlateAt = corpseSlot + 0x17a;
+            const uint32_t corpseField148b = corpseField148 + 0u;
             [[fallthrough]];
-            call.leave(v0, v0Value);
-            call.leave(a1, a1Value3);
-            call.leave(a2, a2Value);
+            call.leave(v0, corpseField148b);
+            call.leave(a1, skidPlateAt);
+            call.leave(a2, corpseField148);
         }
     case kLoop:
         // a0 the point, v0 its byte +0x148, a1 the bytes +0x17a, a2 the bytes +0x148.
         for (;;)
         {
             {
-                const uint32_t v1Value = call.reg(a1) + call.reg(a0);
+                const uint32_t skidPlateEntry = call.reg(a1) + call.reg(a0);
                 // type: v0 CorpseSlot 0x148
                 element<&CorpseSlot::pointActive>(call.reg(v0)) = 0;
-                a0Value3 = call.reg(a0) + 1;
+                nextIndex = call.reg(a0) + 1;
                 // type: v1Value CorpseSlot 0x17a
-                element<&CorpseSlot::pointSkidPlate>(v1Value) = 0;
-                call.leave(v1, v1Value);
-                call.leave(a0, a0Value3);
+                element<&CorpseSlot::pointSkidPlate>(skidPlateEntry) = 0;
+                call.leave(v1, skidPlateEntry);
+                call.leave(a0, nextIndex);
             }
             const int32_t count = call.read<int32_t>(corpseSlot + 0x144);
-            const bool more = static_cast<int64_t>(wide(a0Value3)) < count;
-            call.leave(v0, call.reg(a2) + a0Value3);
+            const bool more = static_cast<int64_t>(wide(nextIndex)) < count;
+            call.leave(v0, call.reg(a2) + nextIndex);
             if (!more)
                 break;
             if (call.checkpoint(32, kLoop))
@@ -1589,10 +1589,10 @@ TMB_WAITS(0x152538);
 // and s1 are set (their upper bits kept). s0 rows, s1 columns, a2 the row, a1 the column, t0 the entry.
 TMB_ROUTINE(0x152268, "loadAnimConfig__10Pedestrian", calls, none)
 {
-    uint32_t a0Value2;
-    uint64_t s1Value;
-    uint32_t v0Value;
-    uint32_t v0Value3;
+    uint32_t columnBelowLimit;
+    uint64_t columnsByte;
+    uint32_t rowsBelow26;
+    uint32_t rowBelowLimit;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14,
@@ -1655,21 +1655,21 @@ read:
         {
             const uint8_t rows = as<PedAnimConfigFile>(kBuffer)->rows;
             const uint8_t columns = as<PedAnimConfigFile>(kBuffer)->columns;
-            const uint64_t s0Value = (call.reg64(s0) & 0xffffffffffffff00ull) | rows;
-            s1Value = (call.reg64(s1) & 0xffffffffffffff00ull) | columns;
-            const uint32_t a0Value = columns;
-            const uint32_t t0Value = kBuffer + 6;
-            v0Value = static_cast<int64_t>(s0Value) < 26 ? 1 : 0;
-            call.leave(v0, v0Value);
+            const uint64_t rowsByte = (call.reg64(s0) & 0xffffffffffffff00ull) | rows;
+            columnsByte = (call.reg64(s1) & 0xffffffffffffff00ull) | columns;
+            const uint32_t columnsArg = columns;
+            const uint32_t bufferField = kBuffer + 6;
+            rowsBelow26 = static_cast<int64_t>(rowsByte) < 26 ? 1 : 0;
+            call.leave(v0, rowsBelow26);
             call.leave(v1, 0xffffffffffffff00u);
-            call.leave(a0, a0Value);
-            call.leave(t0, t0Value);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, s1Value);
+            call.leave(a0, columnsArg);
+            call.leave(t0, bufferField);
+            call.leave64(s0, rowsByte);
+            call.leave64(s1, columnsByte);
         }
-        if (v0Value == 0)
+        if (rowsBelow26 == 0)
             call.leave(s0, 25);
-        call.leave(v0, static_cast<int64_t>(s1Value) < 11 ? 1 : 0);
+        call.leave(v0, static_cast<int64_t>(columnsByte) < 11 ? 1 : 0);
         if (call.reg(v0) == 0)
             call.leave(s1, 10);
         call.leave(a2, 0);
@@ -1691,23 +1691,23 @@ rowLoop:
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t2)));
         call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a2), call.reg(t3)));
         {
-            const uint32_t a1Value = call.reg(a1) + 1;
-            a0Value2 = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(t1)) ? 1 : 0;
+            const uint32_t nextColumn = call.reg(a1) + 1;
+            columnBelowLimit = static_cast<int64_t>(wide(nextColumn)) < static_cast<int64_t>(call.reg64(t1)) ? 1 : 0;
             const uint32_t pedestrian_s_animConfig = call.reg(v0) + call.reg(v1) + call.reg(t4);
             // The entry copied: 8 bytes then 4 (the original's ldl/ldr, lwl/lwr, sdl/sdr, swl/swr).
             const uint64_t lo = as<PedAnimConfigEntry>(call.reg(t0))->lo;
             const uint32_t hi = as<PedAnimConfigEntry>(call.reg(t0))->hi;
             as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->speeds = lo;
             as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed = hi;
-            const uint32_t t0Value2 = call.reg(t0) + 0xc;
+            const uint32_t nextField = call.reg(t0) + 0xc;
             call.leave(v0, pedestrian_s_animConfig);
             call.leave64(v1, lo);
-            call.leave(a0, a0Value2);
-            call.leave(a1, a1Value);
-            call.leave(t0, t0Value2);
+            call.leave(a0, columnBelowLimit);
+            call.leave(a1, nextColumn);
+            call.leave(t0, nextField);
             call.leave(t6, hi);
         }
-        if (a0Value2 != 0)
+        if (columnBelowLimit != 0)
         {
             if (call.checkpoint(32, kColumnLoop))
                 return;
@@ -1715,12 +1715,12 @@ rowLoop:
         }
     }
     {
-        const uint64_t a3Value = call.reg64(a3);
-        v0Value3 = static_cast<int64_t>(a3Value) < static_cast<int64_t>(call.reg64(t5)) ? 1 : 0;
-        call.leave(v0, v0Value3);
-        call.leave64(a2, a3Value);
+        const uint64_t rowValue = call.reg64(a3);
+        rowBelowLimit = static_cast<int64_t>(rowValue) < static_cast<int64_t>(call.reg64(t5)) ? 1 : 0;
+        call.leave(v0, rowBelowLimit);
+        call.leave64(a2, rowValue);
     }
-    if (v0Value3 != 0)
+    if (rowBelowLimit != 0)
     {
         if (call.checkpoint(32, kRowLoop))
             return;
@@ -1763,9 +1763,9 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     uint32_t velocityZ;
     uint32_t testPointCount;
     uint32_t restTicks2;
-    uint32_t a0Value3;
-    uint64_t v0Value6;
-    uint32_t v0Value8;
+    uint32_t screamState;
+    uint64_t nodeType;
+    uint32_t screamTooSoon;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -1871,10 +1871,10 @@ rate:
         f[0] = call.reg(v0);
         asFloat = bozo::ps2f::fromInt(f[0]);
         f[0] = asFloat;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t selfArg = call.reg64(s0);
         f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kResolveForces, kResolved, {argIn64(a0, s0Value)})) return;
+        if (call.callGuest(8, kResolveForces, kResolved, {argIn64(a0, selfArg)})) return;
     }
 resolved:
     if (call.callGuest(8, kClearForces, kCleared, {argIn64(a0, call.reg64(s0))})) return;
@@ -2107,17 +2107,17 @@ afterSpin:
         else
         {
             const uint32_t restTicks = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->restTicks);
-            const uint32_t v0Value5 = restTicks + 1;
-            as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(v0Value5));
+            const uint32_t restTicksNext = restTicks + 1;
+            as<CorpseSlot>(corpseSlotSaved)->restTicks = std::bit_cast<int32_t>(static_cast<uint32_t>(restTicksNext));
             f[2] = as<HierCsPool>(frameSaved)->m12;
-            call.leave(v0, v0Value5);
+            call.leave(v0, restTicksNext);
         }
         {
-            const uint32_t s1Value = call.sp() + offsetof(UpdateFrame, hitPushX);
+            const uint32_t hitPushAt = call.sp() + offsetof(UpdateFrame, hitPushX);
             f[3] = 0;
             f[1] = f[2] & 0x7FFFFFFFu;
             call.leave(at, 0x3f800000);
-            call.leave(s1, s1Value);
+            call.leave(s1, hitPushAt);
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(0u, f[2]));
         {
@@ -2159,30 +2159,30 @@ matrixCopied:
     {
         const uint32_t epNode = as<HierCsPool>(frameSaved)->epNode;
         const uint32_t word = as<hierhead>(epNode)->word;
-        v0Value6 = wide(word) & 0xfffffffffffc0000ull;
-        call.leave64(v0, v0Value6);
+        nodeType = wide(word) & 0xfffffffffffc0000ull;
+        call.leave64(v0, nodeType);
         call.leave(v1, epNode);
         call.leave(a0, 0xfffc0000u);
         call.leave(a1, 0x31400000);
     }
-    if (v0Value6 != 0x31400000ull)
+    if (nodeType != 0x31400000ull)
         goto reparent;
     call.leave(s1, 0x1b0000);
     if (call.callGuest(8, kTimerGetFieldCount, kSoundClock)) return;
 soundClock:
     {
         const uint32_t game = sdata->game;
-        const uint32_t v1Value = game + call.reg(s1);
+        const uint32_t gameHigh2 = game + call.reg(s1);
         // type: v1Value TheGame 0x1b0000
-        const uint32_t lastCorpseScreamField = element<&TheGame::ambientSound>(v1Value + 0x2a50).lastCorpseScreamField;
-        const uint32_t v0Value7 = call.reg(v0) - lastCorpseScreamField;
-        v0Value8 = static_cast<int64_t>(wide(v0Value7)) < 361;
-        call.leave(v0, v0Value8);
-        call.leave(v1, v1Value);
+        const uint32_t lastCorpseScreamField = element<&TheGame::ambientSound>(gameHigh2 + 0x2a50).lastCorpseScreamField;
+        const uint32_t sinceLastScream = call.reg(v0) - lastCorpseScreamField;
+        screamTooSoon = static_cast<int64_t>(wide(sinceLastScream)) < 361;
+        call.leave(v0, screamTooSoon);
+        call.leave(v1, gameHigh2);
         call.leave(a0, lastCorpseScreamField);
         call.leave(a2, game);
     }
-    if (wide(v0Value8) != 0)
+    if (wide(screamTooSoon) != 0)
     {
         call.leave(v0, as<CorpseSlot>(corpseSlotSaved)->screaming);
     }
@@ -2220,10 +2220,10 @@ soundClock:
         soundStamped:
             {
                 const uint32_t game2 = sdata->game;
-                const uint32_t v1Value2 = game2 + call.reg(s1);
+                const uint32_t gameHigh3 = game2 + call.reg(s1);
                 // type: v1Value2 TheGame 0x1b0000
-                element<&TheGame::ambientSound>(v1Value2 + 0x2a50).lastCorpseScreamField = call.reg(v0);
-                call.leave(v1, v1Value2);
+                element<&TheGame::ambientSound>(gameHigh3 + 0x2a50).lastCorpseScreamField = call.reg(v0);
+                call.leave(v1, gameHigh3);
                 call.leave(a2, game2);
             }
         }
@@ -2237,18 +2237,18 @@ soundFollow:
         {
             {
                 const uint64_t positionXY2 = as<HierCsPool>(frameSaved)->positionXY;
-                const uint32_t v0Value12 = call.reg(a2) + 0x1b2ff0u;
+                const uint32_t gameHigh = call.reg(a2) + 0x1b2ff0u;
                 // type: v0Value12 TheGame 0x1b2ff0
-                element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].positionXY = positionXY2;
-                a0Value3 = element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].state;
+                element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].positionXY = positionXY2;
+                screamState = element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].state;
                 const uint64_t positionZW2 = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
-                element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].positionZW = positionZW2;
-                call.leave(v0, v0Value12);
+                element<&TheGame::ambientSound>(gameHigh - 0x5a0).scream[0].positionZW = positionZW2;
+                call.leave(v0, gameHigh);
                 call.leave64(v1, positionZW2);
-                call.leave(a0, a0Value3);
+                call.leave(a0, screamState);
                 call.leave(a1, 4);
             }
-            if (wide(a0Value3) != 4ull)
+            if (wide(screamState) != 4ull)
                 goto reparent;
             as<CorpseSlot>(corpseSlotSaved)->screaming = 0;
         }
@@ -2301,8 +2301,8 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     uint32_t state;
     uint64_t dead;
     uint32_t mercyState;
-    uint64_t a0Value4;
-    uint64_t a0Value6;
+    uint64_t usedCorpses;
+    uint64_t usedAccessories;
     uint32_t corpseStrategy_s_corpsePool;
     uint32_t numMercyHits;
     uint32_t hierswitch3;
@@ -2310,12 +2310,12 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     uint32_t slotList;
     uint32_t usedCount;
     uint32_t usedCount2;
-    uint32_t v0Value10;
-    uint64_t v0Value3;
-    uint32_t v0Value8;
-    uint32_t v0Value9;
-    uint32_t v1Value;
-    uint32_t v1Value2;
+    uint32_t accessoryFree;
+    uint64_t nodeType;
+    uint32_t pedType;
+    uint32_t corpseFree;
+    uint32_t fewPlayers;
+    uint32_t fewMercyHits;
     uint32_t word3;
     enum
     {
@@ -2385,14 +2385,14 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint64_t corpseStrategy = call.reg64(a0);
-        const uint32_t v0Value2 = game + 0x150560u;
+        const uint32_t gameHigh = game + 0x150560u;
         const uint64_t dir = call.reg64(a1);
         const uint64_t vehicle = call.reg64(a3);
         as<CorpseStrategyTakeHitFrame>(call.sp())->savedF20 = f[20];
         const uint32_t ped = as<CorpseStrategy>(static_cast<uint32_t>(corpseStrategy))->ped;
-        hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value2 + 0x8);
+        hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(gameHigh + 0x8);
         const uint32_t word = as<PedPimp_s_ped>(ped + 0x4)->word;
-        call.leave(v0, v0Value2);
+        call.leave(v0, gameHigh);
         call.leave(v1, ped);
         call.leave(a0, hitInfoByWeapon);
         call.leave64(a1, vehicle);
@@ -2461,13 +2461,13 @@ raised:
         f[1] = positionZ3;
         as<CorpseStrategyTakeHitFrame>(call.sp())->positionZ = positionZ3;
         const uint32_t word2 = as<hierhead>(epNode)->word;
-        v0Value3 = wide(word2) & 0xfffffffffffc0000ull;
-        call.leave64(v0, v0Value3);
+        nodeType = wide(word2) & 0xfffffffffffc0000ull;
+        call.leave64(v0, nodeType);
         call.leave(v1, epNode);
         call.leave(a0, 0x2f200000);
         call.leave(a1, 0xfffc0000u);
     }
-    if (v0Value3 != 0x2f200000ull)
+    if (nodeType != 0x2f200000ull)
     {
         f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
         goto raisePush;
@@ -2496,26 +2496,26 @@ raised:
     }
     {
         const uint32_t game2 = sdata->game;
-        const uint32_t v0Value4 = game2 + 0x1b0000u;
+        const uint32_t gameHigh2 = game2 + 0x1b0000u;
         // type: v0Value4 TheGame 0x1b0000
-        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value4 + 0x3db8);
-        v1Value = static_cast<int64_t>(wide(playerCount)) < 3;
+        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(gameHigh2 + 0x3db8);
+        fewPlayers = static_cast<int64_t>(wide(playerCount)) < 3;
         numMercyHits = sdata->numMercyHits;
         call.leave(v0, numMercyHits);
-        call.leave(v1, v1Value);
+        call.leave(v1, fewPlayers);
         call.leave(a0, 0x1b0000);
     }
-    if (wide(v1Value) != 0)
+    if (wide(fewPlayers) != 0)
     {
         {
-            const uint64_t v0Value5 = wide(numMercyHits);
+            const uint64_t mercyHits = wide(numMercyHits);
             const uint32_t numMercyHits2 = numMercyHits + 1;
-            v1Value2 = static_cast<int64_t>(v0Value5) < 3;
+            fewMercyHits = static_cast<int64_t>(mercyHits) < 3;
             sdata->numMercyHits = numMercyHits2;
             call.leave(v0, numMercyHits2);
-            call.leave(v1, v1Value2);
+            call.leave(v1, fewMercyHits);
         }
-        if (wide(v1Value2) == 0)
+        if (wide(fewMercyHits) == 0)
             goto noMercy;
     }
     f[12] = 0x3dcccccdu; // 0.1f
@@ -2580,25 +2580,25 @@ pushNormalized:
 animated:
     {
         const uint32_t ped3 = as<CorpseStrategy>(corpseStrategySaved)->ped;
-        const uint32_t s0Value = ped3 + 0x4c;
+        const uint32_t pedField4c = ped3 + 0x4c;
         call.leave(a0, ped3);
-        call.leave(s0, s0Value);
+        call.leave(s0, pedField4c);
     }
     if (call.callGuest(8, kGetDbId, kDbId)) return;
 dbId:
     {
-        const uint32_t v0Value7 = call.reg(v0) - 0xbb8;
-        v0Value8 = static_cast<uint32_t>(static_cast<int32_t>(v0Value7) >> 3);
-        call.leave(v0, v0Value8);
+        const uint32_t dbIdOffset = call.reg(v0) - 0xbb8;
+        pedType = static_cast<uint32_t>(static_cast<int32_t>(dbIdOffset) >> 3);
+        call.leave(v0, pedType);
         call.leave(v1, 0x240000);
         call.leave(a0, 0x78);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, v0Value8, 0x78u));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, pedType, 0x78u));
     {
-        const uint32_t v1Value3 = 0x240000u - 0x2d90;
+        const uint32_t animConfigBase = 0x240000u - 0x2d90;
         // v1: Pedestrian::s_animConfig (0x23d270) + the entry
         const uint64_t handle = call.reg64(s0);
-        const uint32_t pedestrian_s_animConfig = v1Value3 + call.reg(v0);
+        const uint32_t pedestrian_s_animConfig = animConfigBase + call.reg(v0);
         f[12] = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig + 0x3c)->animSpeed;
         call.leave(v1, pedestrian_s_animConfig);
         if (call.callGuest(8, kAnimationSetSpeed, kSpeedSet, {argIn64(a0, handle)})) return;
@@ -2609,25 +2609,25 @@ speedSet:
         corpseStrategy_s_corpsePool = sym::CorpseStrategy_s_corpsePool.address + 0x8000u;
         // type: corpseStrategy_s_corpsePool CorpseStrategy_s_corpsePool 0x8000
         usedCount = as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount;
-        a0Value4 = wide(usedCount) & 0xffull;
-        v0Value9 = a0Value4 < 0x1eull;
+        usedCorpses = wide(usedCount) & 0xffull;
+        corpseFree = usedCorpses < 0x1eull;
         call.leave(v1, usedCount);
-        call.leave64(a0, a0Value4);
+        call.leave64(a0, usedCorpses);
         call.leave(a1, corpseStrategy_s_corpsePool);
         call.leave(a2, sym::CorpseStrategy_s_corpsePool.address);
     }
     {
-        const bool c = wide(v0Value9) == 0;
+        const bool c = wide(corpseFree) == 0;
         call.leave(v0, usedCount + 1);
         if (!c)
         {
             {
-                const uint32_t a0Value5 = corpseStrategy_s_corpsePool + static_cast<uint32_t>(a0Value4);
+                const uint32_t corpseFreeAt = corpseStrategy_s_corpsePool + static_cast<uint32_t>(usedCorpses);
                 as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount = call.reg(v0);
-                slotList = element<&CorpseStrategy_s_corpsePool::slotList>(a0Value5 + 0x1240);
+                slotList = element<&CorpseStrategy_s_corpsePool::slotList>(corpseFreeAt + 0x1240);
                 call.leave(v0, slotList);
                 call.leave(v1, 0x4e0);
-                call.leave(a0, a0Value5);
+                call.leave(a0, corpseFreeAt);
             }
             call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, slotList, 0x4e0u));
             call.leave(a0, call.reg(a1) + call.reg(a2));
@@ -2642,9 +2642,9 @@ corpseTaken:
     {
         f[12] = 0x40e00000u;
         f[13] = 0x40c00000u;
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t modelArg = call.reg64(s5);
         call.leave(at, 0x40c00000);
-        if (call.callGuest(8, kCorpseInitFn, kCorpseInit, {argIn64(a1, s5Value)})) return;
+        if (call.callGuest(8, kCorpseInitFn, kCorpseInit, {argIn64(a1, modelArg)})) return;
     }
 corpseInit:
     call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->corpse);
@@ -2674,26 +2674,26 @@ corpseHit:
     {
         // a2: CorpseStrategy::s_accessoryPool (0x247090)
         usedCount2 = element<&GameData::corpseStrategy_s_accessoryPool>(sym::CorpseStrategy_s_accessoryPool.address).usedCount;
-        a0Value6 = wide(usedCount2) & 0xffull;
-        v0Value10 = a0Value6 < 0x1eull;
+        usedAccessories = wide(usedCount2) & 0xffull;
+        accessoryFree = usedAccessories < 0x1eull;
         call.leave(v1, usedCount2);
-        call.leave64(a0, a0Value6);
+        call.leave64(a0, usedAccessories);
         call.leave(a2, sym::CorpseStrategy_s_accessoryPool.address);
     }
     {
-        const bool c = wide(v0Value10) == 0;
+        const bool c = wide(accessoryFree) == 0;
         call.leave(v0, usedCount2 + 1);
         if (!c)
         {
             {
-                const uint32_t a0Value7 = call.reg(a2) + static_cast<uint32_t>(a0Value6);
+                const uint32_t accessoryFreeAt = call.reg(a2) + static_cast<uint32_t>(usedAccessories);
                 element<&GameData::corpseStrategy_s_accessoryPool>(call.reg(a2)).usedCount = call.reg(v0);
-                const uint32_t slotList2 = element<&CorpseStrategy_s_accessoryPool::slotList>(a0Value7 + 0x1e00);
-                const uint32_t v1Value6 = slotList2 << 8;
-                const uint32_t v0Value11 = v1Value6 + call.reg(a2);
-                call.leave(v0, v0Value11);
-                call.leave(v1, v1Value6);
-                call.leave(a0, a0Value7);
+                const uint32_t slotList2 = element<&CorpseStrategy_s_accessoryPool::slotList>(accessoryFreeAt + 0x1e00);
+                const uint32_t accessoryOffset = slotList2 << 8;
+                const uint32_t accessoryAt = accessoryOffset + call.reg(a2);
+                call.leave(v0, accessoryAt);
+                call.leave(v1, accessoryOffset);
+                call.leave(a0, accessoryFreeAt);
             }
             goto accessoryTaken;
         }

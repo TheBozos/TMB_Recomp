@@ -59,7 +59,7 @@ TMB_WAITS(0x1d5150);
 TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
 {
     uint32_t channel;
-    uint32_t v1Value;
+    uint32_t vif1Channel;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, sp = 29, fp = 30, ra = 31
@@ -85,12 +85,12 @@ TMB_ROUTINE(0x1d5190, "hierDmaHandler__Fi", calls, none)
         const uint64_t hierDmaHandlerFrame = call.reg64(sp);
         as<HierDmaHandlerFrame>(static_cast<uint32_t>(hierDmaHandlerFrame))->channel = call.reg(a0);
         channel = as<HierDmaHandlerFrame>(static_cast<uint32_t>(hierDmaHandlerFrame))->channel;
-        v1Value = kVif1Channel;
+        vif1Channel = kVif1Channel;
         call.leave(v0, channel);
-        call.leave(v1, v1Value);
+        call.leave(v1, vif1Channel);
         call.leave64(fp, hierDmaHandlerFrame);
     }
-    if (wide(channel) == wide(v1Value))
+    if (wide(channel) == wide(vif1Channel))
     {
          if (call.callGuest(8, kHierFlushObjQ, kNotVif1)) return;
     }
@@ -140,10 +140,10 @@ TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
     }
     call.open64(0x10, {{fp, 0}});
     {
-        const uint64_t fpValue = call.reg64(sp);
+        const uint64_t frameBase = call.reg64(sp);
         objsInPacket = sdata->objsInPacket;
         call.leave(v0, objsInPacket);
-        call.leave64(fp, fpValue);
+        call.leave64(fp, frameBase);
     }
     if (wide(objsInPacket) == 0)
     {
@@ -161,13 +161,13 @@ kick:
         tmb::decomp::lifted::st<uint32_t>(call, kD1Qwc, 0);
     {
         const uint32_t dmaVu12 = element<&GameData::dmaVu1>(sym::dmaVu1 + 0xc);
-        const uint32_t v0Value = dmaVu12 << 2;
-        const uint32_t v0Value2 = sym::dmaVu1.address + v0Value;
-        const uint32_t dmaVu13 = element<&GameData::dmaVu1>(v0Value2);
-        const uint64_t v1Value = wide(dmaVu13) & 0x7fffffffull;
+        const uint32_t packetOffset = dmaVu12 << 2;
+        const uint32_t packetSlotAt = sym::dmaVu1.address + packetOffset;
+        const uint32_t dmaVu13 = element<&GameData::dmaVu1>(packetSlotAt);
+        const uint64_t packetPhys = wide(dmaVu13) & 0x7fffffffull;
         call.leave(at, 0x10010000);
         call.leave64(v0, 0x7fffffffull);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, packetPhys);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d511c))
         tmb::decomp::lifted::st<uint32_t>(call, kD1Tadr, call.reg(v1));

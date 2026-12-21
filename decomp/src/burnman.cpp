@@ -212,21 +212,21 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     {
         const uint64_t vehicle7 = call.reg64(a1);
         const uint64_t normal = call.reg64(sp);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t burnManArg = call.reg64(a0);
         as<BurnManSpawnFrame>(call.sp())->savedF21 = f[21];
         as<BurnManSpawnFrame>(call.sp())->savedF20 = f[20];
-        fieldAt<&BurnMan::fields>(static_cast<uint32_t>(a0Value) + 0x48) = 0;
+        fieldAt<&BurnMan::fields>(static_cast<uint32_t>(burnManArg) + 0x48) = 0;
         const uint32_t cs = as<Vehicle>(static_cast<uint32_t>(vehicle7))->cs;
-        fieldAt<&BurnMan::active>(static_cast<uint32_t>(a0Value)) = 1u;
-        fieldAt<&BurnMan::tipSpeed>(static_cast<uint32_t>(a0Value) + 0x40) = 0;
+        fieldAt<&BurnMan::active>(static_cast<uint32_t>(burnManArg)) = 1u;
+        fieldAt<&BurnMan::tipSpeed>(static_cast<uint32_t>(burnManArg) + 0x40) = 0;
         const uint32_t point = cs + 0x10;
-        fieldAt<&BurnMan::vehicle>(static_cast<uint32_t>(a0Value) + 0x34) = static_cast<uint32_t>(vehicle7);
+        fieldAt<&BurnMan::vehicle>(static_cast<uint32_t>(burnManArg) + 0x34) = static_cast<uint32_t>(vehicle7);
         call.leave64(v0, vehicle7);
         call.leave(a0, point);
         call.leave64(a1, normal);
         call.leave(a2, 0);
         call.leave(s1, 1);
-        call.leave64(s5, a0Value);
+        call.leave64(s5, burnManArg);
         self = call.reg(s5);
     }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
@@ -261,21 +261,21 @@ afterAllocPedDbId:
         {
             f[20] = 0;
             as<HierCsPool>(wordSaved)->collideMe = call.reg(s1);
-            const uint32_t s1Value = call.sp() + offsetof(BurnManSpawnFrame, offsetX);
+            const uint32_t offsetAt = call.sp() + offsetof(BurnManSpawnFrame, offsetX);
             f[12] = 0x3f800000u;
             f[13] = 0u;
             const uint32_t wordSavedPlus32 = wordSaved + 0x20;
             call.leave(at, 0x3f800000);
-            call.leave(a0, s1Value);
+            call.leave(a0, offsetAt);
             call.leave(a1, 0x46);
             call.leave(a2, 0);
-            call.leave(s1, s1Value);
+            call.leave(s1, offsetAt);
             call.leave(s4, wordSavedPlus32);
         }
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
     afterParticleCreateFx:
         {
-            const uint32_t s3Value = self + 0x20;
+            const uint32_t targetAt = self + 0x20;
             const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
             const uint64_t angles2 = call.reg64(s4);
             as<HierCsPool>(wordSaved)->pitch = f[20];
@@ -292,38 +292,38 @@ afterAllocPedDbId:
             call.leave(a1, angles3);
             call.leave(a2, cs2);
             call.leave(s2, wordSavedPlus16);
-            call.leave(s3, s3Value);
+            call.leave(s3, targetAt);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:
         {
             const uint32_t game = sdata->game;
             const uint32_t vehicle2 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint32_t s0Value = game + 0x155290u;
+            const uint32_t attractPointsAt = game + 0x155290u;
             const uint32_t point2 = vehicle2 + 0x1d0;
             call.leave64(v0, 0x155290ull);
-            call.leave(a0, s0Value);
+            call.leave(a0, attractPointsAt);
             call.leave(a1, point2);
-            call.leave(s0, s0Value);
+            call.leave(s0, attractPointsAt);
         }
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
     afterAttractGetClosestPoint:
         {
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s0));
-            const uint32_t a1Value5 = call.reg(v0) << 5;
+            const uint32_t pointOffset = call.reg(v0) << 5;
             fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
             const uint64_t destination = call.reg64(s3);
-            const uint32_t source = attractPoints + a1Value5;
+            const uint32_t source = attractPoints + pointOffset;
             call.leave(v1, attractPoints);
             if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, destination), argIn(a1, source)})) return;
         }
     afterMathfCopyVector:
         {
             const uint32_t vehicle3 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t s3Value3 = call.reg64(s3);
+            const uint64_t targetArg = call.reg64(s3);
             const uint64_t angles = call.reg64(s1);
             const uint32_t from = vehicle3 + 0x1d0;
-            if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint, {argIn64(a0, angles), argIn(a1, from), argIn64(a2, s3Value3)})) return;
+            if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint, {argIn64(a0, angles), argIn(a1, from), argIn64(a2, targetArg)})) return;
         }
     afterMathfRotationFromPointToPoint:
         headingOrOffsetZ = as<BurnManSpawnFrame>(call.sp())->headingOrOffsetZ;
@@ -393,10 +393,10 @@ afterAllocPedDbId:
             const uint32_t game2 = sdata->game;
             const uint32_t vehicleKind = as<Vehicle>(vehicle6)->vehicleKind;
             const uint64_t where = call.reg64(s2);
-            const uint32_t a0Value6 = game2 + 0x1b2a50u;
+            const uint32_t soundManager = game2 + 0x1b2a50u;
             call.leave(v0, vehicle6);
             call.leave(v1, game2);
-            if (call.callGuest(8, kRequestScream, kAfterRequestScream, {argIn(a0, a0Value6), argIn(a1, vehicleKind), argIn64(a2, where)})) return;
+            if (call.callGuest(8, kRequestScream, kAfterRequestScream, {argIn(a0, soundManager), argIn(a1, vehicleKind), argIn64(a2, where)})) return;
         }
     }
 afterRequestScream:
@@ -516,11 +516,11 @@ afterAllocPedDbId:
         {
             f[20] = 0;
             as<HierCsPool>(csSaved)->collideMe = call.reg(s1);
-            const uint64_t a0Value2 = call.reg64(sp);
+            const uint64_t fxPosition = call.reg64(sp);
             f[12] = 0x3f800000u;
             f[13] = 0u;
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn64(a0, a0Value2), argIn(a1, 0x46), argIn(a2, 0)})) return;
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn64(a0, fxPosition), argIn(a1, 0x46), argIn(a2, 0)})) return;
         }
     afterParticleCreateFx:
         call.leave(s1, burnManSaved + 0x20);
@@ -535,21 +535,21 @@ afterAllocPedDbId:
         {
             const uint32_t game = sdata->game;
             const uint64_t point = call.reg64(s4);
-            const uint32_t s0Value = game + 0x155290u;
+            const uint32_t attractPoints = game + 0x155290u;
             call.leave64(v0, 0x155290ull);
-            call.leave(a0, s0Value);
+            call.leave(a0, attractPoints);
             call.leave64(a1, point);
-            call.leave(s0, s0Value);
+            call.leave(s0, attractPoints);
             attractorPoints = call.reg(s0);
         }
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
     afterAttractGetClosestPoint:
         {
             const uint32_t points = as<AttractorPoints>(attractorPoints)->points;
-            const uint32_t a1Value = call.reg(v0) << 5;
+            const uint32_t pointOffset = call.reg(v0) << 5;
             as<BurnMan>(burnManSaved)->attractPoint = call.reg(v0);
             const uint64_t destination = call.reg64(s1);
-            const uint32_t source = points + a1Value;
+            const uint32_t source = points + pointOffset;
             call.leave(v1, points);
             if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, destination), argIn(a1, source)})) return;
         }
@@ -610,7 +610,7 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
     uint32_t asFloat;
     uint32_t ped;
     uint32_t vehicle2;
-    uint32_t v0Value;
+    uint32_t below1200;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -649,13 +649,13 @@ TMB_ROUTINE(0x112750, "Update__7BurnMan", calls, none)
 counted:
     {
         const uint32_t fields = fieldAt<&BurnMan::fields>(self + 0x48);
-        const uint32_t v1Value = fields + call.reg(v0);
-        v0Value = static_cast<int64_t>(wide(v1Value)) < 1200;
-        fieldAt<&BurnMan::fields>(self + 0x48) = v1Value;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        const uint32_t fieldsTotal = fields + call.reg(v0);
+        below1200 = static_cast<int64_t>(wide(fieldsTotal)) < 1200;
+        fieldAt<&BurnMan::fields>(self + 0x48) = fieldsTotal;
+        call.leave(v0, below1200);
+        call.leave(v1, fieldsTotal);
     }
-    if (wide(v0Value) == 0)
+    if (wide(below1200) == 0)
         goto expired;
     ped = fieldAt<&BurnMan::ped>(self + 0x30);
     call.leave(v0, ped);
@@ -687,9 +687,9 @@ scream:
         const uint32_t game = sdata->game;
         const uint32_t vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
         const uint32_t where = word + 0x10;
-        const uint32_t a0Value2 = game + 0x1b2a50u;
+        const uint32_t soundManager = game + 0x1b2a50u;
         call.leave(v0, game);
-        if (call.callGuest(8, kUpdateScream, kScreamUpdated, {argIn(a0, a0Value2), argIn(a1, vehicleKind), argIn(a2, where), argIn(a3, vehicle)})) return;
+        if (call.callGuest(8, kUpdateScream, kScreamUpdated, {argIn(a0, soundManager), argIn(a1, vehicleKind), argIn(a2, where), argIn(a3, vehicle)})) return;
     }
 screamUpdated:
     call.leave(v0, fieldAt<&BurnMan::active>(self));
@@ -763,7 +763,7 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     uint32_t asFloat3;
     uint32_t cminus16_1;
     uint32_t fallTime2;
-    uint32_t v0Value;
+    uint32_t below601;
     uint32_t word;
     enum
     {
@@ -822,13 +822,13 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     }
     call.open64(0xa0, {{s2, 0x40}, {ra, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t burnManArg = call.reg64(a0);
         as<BurnManMoveFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(a0Value) + 0x30);
+        const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(burnManArg) + 0x30);
         word = as<PedPimp_s_ped>(ped + 0x4)->word;
         const uint32_t wordPlus16 = word + 0x10;
         call.leave(v0, ped);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, burnManArg);
         self = call.reg(s2);
         call.leave(s3, word);
         wordSaved = call.reg(s3);
@@ -933,11 +933,11 @@ afterHdHatTest:
     }
     {
         const uint32_t fields = fieldAt<&BurnMan::fields>(self + 0x48);
-        v0Value = static_cast<int64_t>(wide(fields)) < 601;
+        below601 = static_cast<int64_t>(wide(fields)) < 601;
         f[12] = fieldAt<&BurnMan::speed>(self + 0x44);
-        call.leave(v0, v0Value);
+        call.leave(v0, below601);
     }
-    if (wide(v0Value) == 0)
+    if (wide(below601) == 0)
     {
         f[20] = 0;
         f[14] = 0x3ca3d70au; // 0.02f
@@ -1093,16 +1093,16 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     call.open64(0x80, {{s2, 0x40}, {ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(a0Value) + 0x30);
+            const uint64_t burnManArg = call.reg64(a0);
+            const uint32_t ped = fieldAt<&BurnMan::ped>(static_cast<uint32_t>(burnManArg) + 0x30);
             word = as<PedPimp_s_ped>(ped + 0x4)->word;
             const uint32_t game = sdata->game;
             wordSaved = word;
-            const uint64_t s2Value = a0Value;
-            self = static_cast<uint32_t>(s2Value);
+            const uint64_t burnManSaved = burnManArg;
+            self = static_cast<uint32_t>(burnManSaved);
             call.leave(v0, game);
             call.leave(s0, word);
-            call.leave64(s2, s2Value);
+            call.leave64(s2, burnManSaved);
         }
     }
     if (wide(word) == 0)
@@ -1110,7 +1110,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     {
         const uint32_t lhs = self + 0x20;
         const uint32_t wordSavedPlus16 = wordSaved + 0x10;
-        const uint32_t s4Value = call.reg(v0) + 0x155290u;
+        const uint32_t attractPointsAt = call.reg(v0) + 0x155290u;
         const uint64_t difference4 = call.reg64(sp);
         call.leave64(v1, 0x155290ull);
         call.leave64(a0, difference4);
@@ -1118,7 +1118,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
         call.leave(a2, wordSavedPlus16);
         call.leave(s1, lhs);
         call.leave(s3, wordSavedPlus16);
-        call.leave(s4, s4Value);
+        call.leave(s4, attractPointsAt);
     }
     if (call.callGuest(8, kMathfSubVector, kDifference)) return;
 difference:
@@ -1137,20 +1137,20 @@ measured:
     newPoint:
         {
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(call.reg(s4));
-            const uint32_t a1Value = call.reg(v0) << 5;
+            const uint32_t pointOffset = call.reg(v0) << 5;
             fieldAt<&BurnMan::attractPoint>(self + 0x4c) = call.reg(v0);
             const uint64_t destination = call.reg64(s1);
-            const uint32_t source = attractPoints + a1Value;
+            const uint32_t source = attractPoints + pointOffset;
             call.leave(v1, attractPoints);
             if (call.callGuest(8, kMathfCopyVector, kTargetCopied, {argIn64(a0, destination), argIn(a1, source)})) return;
         }
     targetCopied:
         {
             const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint64_t s1Value3 = call.reg64(s1);
+            const uint64_t targetArg = call.reg64(s1);
             const uint64_t angles = call.reg64(sp);
             const uint32_t from = vehicle + 0x1d0;
-            if (call.callGuest(8, kMathfRotationFromPointToPoint, kNewDirection, {argIn64(a0, angles), argIn(a1, from), argIn64(a2, s1Value3)})) return;
+            if (call.callGuest(8, kMathfRotationFromPointToPoint, kNewDirection, {argIn64(a0, angles), argIn(a1, from), argIn64(a2, targetArg)})) return;
         }
     newDirection:
         yaw = as<HierCsPool>(wordSaved)->yaw;
@@ -1265,7 +1265,7 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
     uint32_t tipSpeed;
     uint32_t c0_00174533;
     uint32_t cs;
-    uint32_t v0Value;
+    uint32_t below1180;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -1311,13 +1311,13 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
             cs = as<Pedestrian>(pedestrian)->cs;
             const uint64_t normal = call.reg64(a1);
             csSaved = cs;
-            const uint64_t s2Value = burnMan;
-            self = static_cast<uint32_t>(s2Value);
-            const uint64_t s3Value = normal;
+            const uint64_t burnManSaved = burnMan;
+            self = static_cast<uint32_t>(burnManSaved);
+            const uint64_t normalSaved = normal;
             call.leave(v0, pedestrian);
             call.leave(s1, cs);
-            call.leave64(s2, s2Value);
-            call.leave64(s3, s3Value);
+            call.leave64(s2, burnManSaved);
+            call.leave64(s3, normalSaved);
         }
     }
     if (wide(cs) == 0)
@@ -1373,10 +1373,10 @@ groundBounded:
     }
     {
         const uint32_t fields = as<BurnMan>(self)->fields;
-        v0Value = static_cast<int64_t>(wide(fields)) < 1180;
+        below1180 = static_cast<int64_t>(wide(fields)) < 1180;
     }
     {
-        const bool c = wide(v0Value) == 0;
+        const bool c = wide(below1180) == 0;
         call.leave(v0, 0x49c);
         if (!c)
         {

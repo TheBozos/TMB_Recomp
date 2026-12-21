@@ -102,17 +102,17 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
         sdata->curStackIndex = index;
         const uint32_t entry = (index << 3) + sym::skelNodeStack;
         // type: entry SkeletonStackEntry
-        const uint32_t t0Value = sym::animMatStack;
-        const uint32_t v0Value = index << 6;
+        const uint32_t matStackBase = sym::animMatStack;
+        const uint32_t matOffset = index << 6;
         const uint32_t stackIndex = call.read<uint16_t>(sym::curStackIndex);
         as<SkeletonStackEntry>(entry)->nodes = static_cast<uint16_t>(call.reg(a1));
         as<SkeletonStackEntry>(entry)->heads = call.reg(a0);
         const uint64_t matrix = call.reg64(a2);
-        const uint32_t a0Value = (index << 6) + sym::animMatStack;
+        const uint32_t matEntryAt = (index << 6) + sym::animMatStack;
         as<SkeletonStackEntry>(entry)->stackIndex = static_cast<uint16_t>(stackIndex);
-        call.leave(v0, v0Value);
+        call.leave(v0, matOffset);
         call.leave(v1, entry);
-        call.jumpGuest(kCopyMatrix, {argIn(a0, a0Value), argIn64(a1, matrix), argIn(a3, stackIndex), argIn(t0, t0Value)});
+        call.jumpGuest(kCopyMatrix, {argIn(a0, matEntryAt), argIn64(a1, matrix), argIn(a3, stackIndex), argIn(t0, matStackBase)});
     }
 }
 // void skeletonTraverse(_hierhead *skel, int set, _animInst *inst): walks the skeleton's nodes with a stack
@@ -136,13 +136,13 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     uint32_t boundsHalf2;
     uint32_t boundsHalf3;
     uint32_t poppedNode2;
-    uint64_t a0Value4;
+    uint64_t opcode;
     uint32_t animated;
     uint64_t skinIndex;
     uint64_t skinIndex2;
     uint64_t skinIndex3;
     uint64_t skinIndex4;
-    uint64_t v0Value5;
+    uint64_t flagBit16;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -222,11 +222,11 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
         const uint64_t set = call.reg64(a1);
         const uint64_t matrix = call.reg64(sp);
         sdata->curStackIndex = 0xffffffffu;
-        const uint32_t s3Value = static_cast<uint32_t>(inst) + 4;
+        const uint32_t instChannelsAt = static_cast<uint32_t>(inst) + 4;
         call.leave(v0, 0xffffffffu);
         call.leave64(a0, matrix);
         call.leave64(s0, set);
-        call.leave(s3, s3Value);
+        call.leave(s3, instChannelsAt);
         channelValues = call.reg(s3);
         call.leave64(s4, inst);
         instSaved = call.reg(s4);
@@ -248,8 +248,8 @@ afterSkeletonPush1:
         const uint32_t poppedEntryPtr = call.sp() + offsetof(SkeletonTraverseFrame, poppedEntry);
         const uint32_t poppedNodePtr = call.sp() + offsetof(SkeletonTraverseFrame, poppedNode);
         as<SkeletonTraverseFrame>(call.sp())->setOffset = setOffset5;
-        const uint32_t s7Value = call.sp() + offsetof(SkeletonTraverseFrame, boundRotation);
-        const uint32_t s2Value = call.sp() + offsetof(SkeletonTraverseFrame, jointMatrix);
+        const uint32_t boundRotationAt = call.sp() + offsetof(SkeletonTraverseFrame, boundRotation);
+        const uint32_t jointMatrixAt = call.sp() + offsetof(SkeletonTraverseFrame, jointMatrix);
         as<SkeletonTraverseFrame>(call.sp())->rootPosition = rootPosition;
         as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr = poppedEntryPtr;
         as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr = poppedNodePtr;
@@ -257,21 +257,21 @@ afterSkeletonPush1:
         call.leave(v1, poppedNodePtr);
         call.leave(a0, rootPosition);
         call.leave(s0, setOffset5);
-        call.leave(s2, s2Value);
+        call.leave(s2, jointMatrixAt);
         call.leave(s5, 1);
-        call.leave(s7, s7Value);
+        call.leave(s7, boundRotationAt);
     }
     goto pop;
 nextNode:
     {
         const uint32_t word = as<hierhead>(node)->word;
-        a0Value4 = wide(word) & 0x3full;
-        const uint32_t v0Value3 = a0Value4 < 0x4ull;
-        call.leave(v0, v0Value3);
+        opcode = wide(word) & 0x3full;
+        const uint32_t opcodeBelow4 = opcode < 0x4ull;
+        call.leave(v0, opcodeBelow4);
         call.leave(v1, 3);
-        call.leave64(a0, a0Value4);
+        call.leave64(a0, opcode);
     }
-    if (a0Value4 == 3ull)
+    if (opcode == 3ull)
         goto translateNode;
     {
         const bool c = call.reg64(v0) == 0;
@@ -329,13 +329,13 @@ checkWeight:
     {
         const uint32_t matrixIndex = as<animtransform>(node)->matrixIndex;
         const uint32_t matrices = as<animCharInstance>(instSaved)->matrices;
-        const uint32_t v0Value4 = matrixIndex << 6;
+        const uint32_t matrixOffset = matrixIndex << 6;
         animated = as<animtransform>(node)->animated;
-        const uint32_t s0Value2 = matrices + v0Value4;
-        call.leave(v0, v0Value4);
+        const uint32_t matrixAt = matrices + matrixOffset;
+        call.leave(v0, matrixOffset);
         call.leave(v1, animated);
         call.leave(a0, matrices);
-        call.leave(s0, s0Value2);
+        call.leave(s0, matrixAt);
     }
     if (wide(animated) == 0)
         goto afterMathfAddVector1;
@@ -466,11 +466,11 @@ checkWeight:
 afterMathfRotMatrixPRH:
     {
         const uint64_t flags = as<animtransform>(node)->flags;
-        v0Value5 = flags & 0x10000ull;
+        flagBit16 = flags & 0x10000ull;
         call.leave64(v1, flags);
     }
     {
-        const bool c = v0Value5 == 0;
+        const bool c = flagBit16 == 0;
         call.leave(v0, 0x20000);
         if (c)
             goto checkSecondBind;
@@ -512,8 +512,8 @@ afterMathfAddVector1:
         const uint64_t skelNodeStack = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry2 + 0x4)));
         // animMatStack;
         const uint64_t product5 = call.reg64(s2);
-        const uint32_t a2Value2 = static_cast<uint32_t>(skelNodeStack) << 6;
-        const uint32_t rhs = a2Value2 + sym::animMatStack.address;
+        const uint32_t stackMatOffset = static_cast<uint32_t>(skelNodeStack) << 6;
+        const uint32_t rhs = stackMatOffset + sym::animMatStack.address;
         call.leave(v0, poppedEntry2);
         call.leave(v1, sym::animMatStack.address);
         call.leave64(a0, product5);
@@ -568,8 +568,8 @@ copyParent:
         // animMatStack;
         const uint64_t skelNodeStack2 = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry3 + 0x4)));
         const uint64_t destination = call.reg64(s2);
-        const uint32_t a1Value3 = static_cast<uint32_t>(skelNodeStack2) << 6;
-        const uint32_t source = a1Value3 + sym::animMatStack.address;
+        const uint32_t stackMatOffset2 = static_cast<uint32_t>(skelNodeStack2) << 6;
+        const uint32_t source = stackMatOffset2 + sym::animMatStack.address;
         call.leave(v0, poppedEntry3);
         call.leave(v1, sym::animMatStack.address);
         call.leave64(a0, destination);
@@ -634,12 +634,12 @@ afterMathfUnitMatrix2:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
     {
-        const uint32_t v0Value8 = call.reg(s0) << 6;
+        const uint32_t stackMatOffset3 = call.reg(s0) << 6;
         // animMatStack;
         const uint64_t lhs3 = call.reg64(sp);
-        const uint32_t rhs2 = v0Value8 + sym::animMatStack.address;
+        const uint32_t rhs2 = stackMatOffset3 + sym::animMatStack.address;
         const uint64_t product6 = call.reg64(s2);
-        call.leave(v0, v0Value8);
+        call.leave(v0, stackMatOffset3);
         if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8, {argIn64(a0, product6), argIn64(a1, lhs3), argIn(a2, rhs2)})) return;
     }
 afterMathfMulMatrix8:
@@ -688,8 +688,8 @@ multiplyNode:
         const uint32_t nodePlus16 = node + 0x10;
         const uint64_t skelNodeStack4 = static_cast<uint64_t>(static_cast<int16_t>(element<&GameData::skelNodeStack>(poppedEntry5 + 0x4)));
         const uint64_t product7 = call.reg64(s2);
-        const uint32_t a2Value5 = static_cast<uint32_t>(skelNodeStack4) << 6;
-        const uint32_t rhs3 = a2Value5 + sym::animMatStack.address;
+        const uint32_t stackMatOffset4 = static_cast<uint32_t>(skelNodeStack4) << 6;
+        const uint32_t rhs3 = stackMatOffset4 + sym::animMatStack.address;
         call.leave(v0, poppedEntry5);
         call.leave(v1, sym::animMatStack.address);
         call.leave64(a0, product7);

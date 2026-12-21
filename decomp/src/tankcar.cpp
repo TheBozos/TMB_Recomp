@@ -259,13 +259,13 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     if (wide(animSet) == 0)
         goto noLeft;
     {
-        const uint32_t s0Value = call.reg(s5) - 0x1c78;
-        const uint32_t rightTrackHandle = call.reg(v1) + s0Value;
+        const uint32_t rightTrackOffset = call.reg(s5) - 0x1c78;
+        const uint32_t rightTrackHandle = call.reg(v1) + rightTrackOffset;
         animSet2 = as<RightTrackHandle>(rightTrackHandle)->animSet;
         const uint64_t savedRa = as<VehicleTankCarUpdateTrackFrame>(call.sp())->savedRa;
         call.leave(v0, rightTrackHandle);
         call.leave(v1, animSet2);
-        call.leave(s0, s0Value);
+        call.leave(s0, rightTrackOffset);
         call.leave64(ra, savedRa);
     }
     if (wide(animSet2) == 0)
@@ -333,15 +333,15 @@ afterAnimationIsRunning2:
         {
             const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
             topSpeed = as<Vehicle>(vehicleSaved)->topSpeed;
-            const uint32_t s0Value2 = 0x500000u - 0x1c00;
-            const uint32_t v0Value2 = carId2 << 2;
+            const uint32_t trackSpeedBase = 0x500000u - 0x1c00;
+            const uint32_t slotOffset = carId2 << 2;
             f[14] = 0x3d23d70au; // 0.04f
-            const uint32_t v0Value3 = v0Value2 + s0Value2;
+            const uint32_t trackSpeedAt = slotOffset + trackSpeedBase;
             f[13] = bozo::fadd(ctx, topSpeed, topSpeed);
             f[15] = 0x3c23d70au; // 0.01f
-            f[12] = element<&GameBss::trackSpeed>(v0Value3);
-            call.leave(v0, v0Value3);
-            call.leave(s0, s0Value2);
+            f[12] = element<&GameBss::trackSpeed>(trackSpeedAt);
+            call.leave(v0, trackSpeedAt);
+            call.leave(s0, trackSpeedBase);
         }
     }
     else
@@ -354,13 +354,13 @@ afterAnimationIsRunning2:
             {
                 const uint32_t carId3 = as<Vehicle>(vehicleSaved)->carId;
                 topSpeed2 = as<Vehicle>(vehicleSaved)->topSpeed;
-                const uint32_t v0Value4 = carId3 << 2;
+                const uint32_t slotOffset2 = carId3 << 2;
                 f[14] = 0x3d23d70au; // 0.04f
-                const uint32_t v0Value5 = v0Value4 + call.reg(s0);
+                const uint32_t tableAt = slotOffset2 + call.reg(s0);
                 f[13] = topSpeed2 ^ 0x80000000;
                 f[15] = 0x3c23d70au; // 0.01f
-                f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(v0Value5);
-                call.leave(v0, v0Value5);
+                f[12] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(tableAt);
+                call.leave(v0, tableAt);
             }
             goto ease;
         }
@@ -371,23 +371,23 @@ afterAnimationIsRunning2:
         {
             {
                 const uint32_t carId4 = as<Vehicle>(vehicleSaved)->carId;
-                const uint32_t s0Value3 = 0x500000u - 0x1c00;
+                const uint32_t trackSpeedBase2 = 0x500000u - 0x1c00;
                 f[13] = 0;
                 f[14] = 0x3e19999au; // 0.15f
-                const uint32_t v0Value6 = carId4 << 2;
-                call.leave(v0, v0Value6);
-                call.leave(s0, s0Value3);
+                const uint32_t slotOffset3 = carId4 << 2;
+                call.leave(v0, slotOffset3);
+                call.leave(s0, trackSpeedBase2);
             }
         }
         else
         {
             const uint32_t carId5 = as<Vehicle>(vehicleSaved)->carId;
-            const uint32_t s0Value4 = 0x500000u - 0x1c00;
+            const uint32_t trackSpeedBase3 = 0x500000u - 0x1c00;
             f[13] = 0;
-            const uint32_t v0Value7 = carId5 << 2;
+            const uint32_t slotOffset4 = carId5 << 2;
             f[14] = 0x3b03126fu; // 0.002f
-            call.leave(v0, v0Value7);
-            call.leave(s0, s0Value4);
+            call.leave(v0, slotOffset4);
+            call.leave(s0, trackSpeedBase3);
         }
         call.leave(v0, call.reg(v0) + call.reg(s0));
         f[15] = 0x3c23d70au; // 0.01f
@@ -398,17 +398,17 @@ ease:
 afterSmoothEasyIn:
     {
         const uint32_t carId6 = as<Vehicle>(vehicleSaved)->carId;
-        const uint32_t v0Value8 = carId6 << 2;
-        const uint32_t v0Value9 = v0Value8 + call.reg(s0);
-        element<&GameBss::trackSpeed>(v0Value9) = f[0];
-        const uint32_t v1Value = call.reg(s2) - 0x1c00;
-        const uint32_t v0Value10 = carId6 << 2;
-        const uint32_t v0Value11 = v0Value10 + v1Value;
-        trackSpeed = element<&GameBss::trackSpeed>(v0Value11);
+        const uint32_t slotOffset5 = carId6 << 2;
+        const uint32_t trackSpeedAt2 = slotOffset5 + call.reg(s0);
+        element<&GameBss::trackSpeed>(trackSpeedAt2) = f[0];
+        const uint32_t trackSpeedBase4 = call.reg(s2) - 0x1c00;
+        const uint32_t slotOffset6 = carId6 << 2;
+        const uint32_t trackSpeedAt3 = slotOffset6 + trackSpeedBase4;
+        trackSpeed = element<&GameBss::trackSpeed>(trackSpeedAt3);
         f[20] = trackSpeed;
         f[21] = trackSpeed;
-        call.leave(v0, v0Value11);
-        call.leave(v1, v1Value);
+        call.leave(v0, trackSpeedAt3);
+        call.leave(v1, trackSpeedBase4);
         call.leave(a0, carId6);
     }
     goto leftDirection;
@@ -440,10 +440,10 @@ ground:
     {
         const uint32_t carId7 = as<Vehicle>(vehicleSaved)->carId;
         // trackSpeed;
-        const uint32_t v0Value12 = carId7 << 2;
-        const uint32_t v0Value13 = v0Value12 + sym::trackSpeed.address;
-        element<&GameBss::trackSpeed>(v0Value13) = f[21];
-        call.leave(v0, v0Value13);
+        const uint32_t slotOffset7 = carId7 << 2;
+        const uint32_t trackSpeedAt4 = slotOffset7 + sym::trackSpeed.address;
+        element<&GameBss::trackSpeed>(trackSpeedAt4) = f[21];
+        call.leave(v0, trackSpeedAt4);
         call.leave(v1, sym::trackSpeed.address);
         call.leave(a0, carId7);
     }

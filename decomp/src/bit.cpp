@@ -99,13 +99,13 @@ TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
         if (!refill)
         {
             {
-                const uint64_t t2Value = call.read<uint64_t>(bs + kPosition);
-                const uint64_t a1Value = call.reg64(a1);
-                const uint64_t v0Value = t2Value + a1Value;
-                call.write<uint64_t>(bs + kPosition, v0Value);
-                call.leave64(v0, v0Value);
-                call.leave64(t1, a1Value);
-                call.leave64(t2, t2Value);
+                const uint64_t bitPosition = call.read<uint64_t>(bs + kPosition);
+                const uint64_t bitCountWide = call.reg64(a1);
+                const uint64_t newPosition = bitPosition + bitCountWide;
+                call.write<uint64_t>(bs + kPosition, newPosition);
+                call.leave64(v0, newPosition);
+                call.leave64(t1, bitCountWide);
+                call.leave64(t2, bitPosition);
             }
             return;
         }

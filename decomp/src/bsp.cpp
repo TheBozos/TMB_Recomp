@@ -59,7 +59,7 @@ TMB_ROUTINE(0x201650, "bspVecTest__FP8_hierbspP12_linesegmentP10_bspresult", cal
 // its value (0x200 with no tree). s0 the node, s1 the point, f20 zero.
 TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
 {
-    uint32_t s0Value;
+    uint32_t childNode;
     enum : uint32_t
     {
         kNode = 0x2015f8, kTested = 0x201600
@@ -90,17 +90,17 @@ tested:
         bozo::fcompare(call.ctx, bozo::ps2f::lt(f[0], f[20]));
         const bool back = bozo::fcond(call.ctx);
         {
-            const uint32_t v1Value = back;
+            const uint32_t isBack = back;
             const uint32_t at = call.reg(s0);
-            const uint32_t v0Value = call.read<uint16_t>(at + (back ? 0xe : 0xc));
-            s0Value = call.read<uint32_t>(at + (back ? 4 : 0));
-            const uint32_t a0Value = s0Value + 0x10;
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
-            call.leave(a0, a0Value);
-            call.leave(s0, s0Value);
+            const uint32_t leafValue = call.read<uint16_t>(at + (back ? 0xe : 0xc));
+            childNode = call.read<uint32_t>(at + (back ? 4 : 0));
+            const uint32_t childPlaneAt = childNode + 0x10;
+            call.leave(v0, leafValue);
+            call.leave(v1, isBack);
+            call.leave(a0, childPlaneAt);
+            call.leave(s0, childNode);
         }
-        if (wide(s0Value) != 0)
+        if (wide(childNode) != 0)
         {
             if (call.checkpoint(32, kNode))
                 return;

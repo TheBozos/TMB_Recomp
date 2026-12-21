@@ -29,9 +29,9 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
 {
     uint32_t data2PlusSize;
     uint32_t lenMinus4;
-    uint32_t v0Value2;
-    uint32_t v0Value3;
-    uint32_t v1Value;
+    uint32_t beforeEnd;
+    uint32_t fitsBeforeEnd;
+    uint32_t wrappedStart;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -56,43 +56,43 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     }
     call.open64(0x70, {{s3, 0x40}, {s4, 0x50}, {s0, 0x10}, {ra, 0x60}, {s2, 0x30}, {s1, 0x20}});
     {
-        const uint64_t a3Value = call.reg64(sp) | 0x8ull;
+        const uint64_t ptr1At = call.reg64(sp) | 0x8ull;
         const uint64_t data2 = call.reg64(a2);
         const uint32_t readBuf = static_cast<uint32_t>(data2) + 0x50000u;
         // type: readBuf ReadBuf 0x50000
         const uint32_t len = as<SceMpegCbDataStr>(call.reg(a1))->len;
-        const uint64_t a2Value2 = call.reg64(sp) | 0x4ull;
+        const uint64_t len0At = call.reg64(sp) | 0x4ull;
         const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(readBuf - 0x50000)->size);
-        const uint64_t t0Value = call.reg64(sp) | 0xcull;
+        const uint64_t len1At = call.reg64(sp) | 0xcull;
         const uint32_t data = as<SceMpegCbDataStr>(call.reg(a1))->data;
         lenMinus4 = len - 0x4;
         data2PlusSize = static_cast<uint32_t>(data2) + size;
-        const uint64_t a1Value = call.reg64(sp);
-        const uint32_t s2Value = data + 4;
-        v0Value2 = wide(s2Value) < wide(data2PlusSize);
-        v1Value = s2Value - size;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
+        const uint64_t ptr0At = call.reg64(sp);
+        const uint32_t packetStart = data + 4;
+        beforeEnd = wide(packetStart) < wide(data2PlusSize);
+        wrappedStart = packetStart - size;
+        call.leave(v0, beforeEnd);
+        call.leave(v1, wrappedStart);
         call.leave(a0, sym::audioDec.address);
-        call.leave64(a1, a1Value);
-        call.leave64(a2, a2Value2);
-        call.leave64(a3, a3Value);
-        call.leave64(t0, t0Value);
+        call.leave64(a1, ptr0At);
+        call.leave64(a2, len0At);
+        call.leave64(a3, ptr1At);
+        call.leave64(t0, len1At);
         call.leave(s0, data2PlusSize);
         call.leave(s1, lenMinus4);
-        call.leave(s2, s2Value);
+        call.leave(s2, packetStart);
         call.leave64(s3, data2);
         call.leave(s4, sym::audioDec.address);
     }
-    if (wide(v0Value2) == 0)
-        call.leave64(s2, wide(v1Value));
+    if (wide(beforeEnd) == 0)
+        call.leave64(s2, wide(wrappedStart));
     {
-        const uint32_t s0Value2 = data2PlusSize - call.reg(s2);
-        v0Value3 = static_cast<int64_t>(wide(lenMinus4)) < static_cast<int64_t>(wide(s0Value2));
-        call.leave(v0, v0Value3);
-        call.leave(s0, s0Value2);
+        const uint32_t roomToEnd = data2PlusSize - call.reg(s2);
+        fitsBeforeEnd = static_cast<int64_t>(wide(lenMinus4)) < static_cast<int64_t>(wide(roomToEnd));
+        call.leave(v0, fitsBeforeEnd);
+        call.leave(s0, roomToEnd);
     }
-    if (wide(v0Value3) != 0)
+    if (wide(fitsBeforeEnd) != 0)
         call.leave64(s0, wide(lenMinus4));
     call.leave(s1, lenMinus4 - call.reg(s0));
     if (call.callGuest(8, kAudioDecBeginPut, kAfterAudioDecBeginPut)) return;
@@ -113,9 +113,9 @@ TMB_PORT_ORIGINAL(0x1ec3e8);
 // (nothing copied) when they do not fit in d0 + d1, else s0 + s1.
 TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
 {
-    uint64_t a1Value;
-    uint64_t t1Value;
-    uint32_t a3Value2;
+    uint64_t destSize0;
+    uint64_t srcSize0;
+    uint32_t doesNotFit;
     enum
     {
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -160,35 +160,35 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
     }
     call.open64(0xa0, {{s6, 0x60}, {s1, 0x10}, {s0, 0}, {fp, 0x80}, {s7, 0x70}, {s5, 0x50}, {s4, 0x40}, {s2, 0x20}, {ra, 0x90}, {s3, 0x30}});
     {
-        const uint64_t t3Value = call.reg64(t3);
-        a1Value = call.reg64(a1);
-        t1Value = call.reg64(t1);
-        const uint32_t a3Value = static_cast<uint32_t>(a1Value) + call.reg(a3);
-        const uint32_t fpValue = static_cast<uint32_t>(t1Value) + static_cast<uint32_t>(t3Value);
+        const uint64_t srcSize1 = call.reg64(t3);
+        destSize0 = call.reg64(a1);
+        srcSize0 = call.reg64(t1);
+        const uint32_t destTotal = static_cast<uint32_t>(destSize0) + call.reg(a3);
+        const uint32_t srcTotal = static_cast<uint32_t>(srcSize0) + static_cast<uint32_t>(srcSize1);
         const uint64_t pd1 = call.reg64(a2);
         const uint64_t pd0 = call.reg64(a0);
         const uint64_t ps0 = call.reg64(t0);
         const uint64_t ps1 = call.reg64(t2);
-        a3Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(wide(fpValue));
+        doesNotFit = static_cast<int64_t>(wide(destTotal)) < static_cast<int64_t>(wide(srcTotal));
         call.leave(v0, 0);
-        call.leave(a3, a3Value2);
-        call.leave64(s0, t1Value);
-        call.leave64(s1, a1Value);
+        call.leave(a3, doesNotFit);
+        call.leave64(s0, srcSize0);
+        call.leave64(s1, destSize0);
         call.leave64(s2, ps0);
         ps = call.reg(s2);
         call.leave64(s4, pd0);
         pd = call.reg(s4);
         call.leave64(s5, ps1);
         ps1Saved = call.reg(s5);
-        call.leave64(s6, t3Value);
+        call.leave64(s6, srcSize1);
         call.leave64(s7, pd1);
         pd1Saved = call.reg(s7);
-        call.leave(fp, fpValue);
+        call.leave(fp, srcTotal);
     }
-    if (wide(a3Value2) == 0)
+    if (wide(doesNotFit) == 0)
     {
-        call.leave(v0, static_cast<int64_t>(t1Value) < static_cast<int64_t>(a1Value));
-        call.leave(s3, static_cast<uint32_t>(a1Value) - static_cast<uint32_t>(t1Value));
+        call.leave(v0, static_cast<int64_t>(srcSize0) < static_cast<int64_t>(destSize0));
+        call.leave(s3, static_cast<uint32_t>(destSize0) - static_cast<uint32_t>(srcSize0));
         if (call.reg64(v0) == 0)
         {
             if (call.callGuest(8, kMemcpy, kAfterMemcpy1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
@@ -196,9 +196,9 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
             if (call.callGuest(8, kMemcpy, kAfterMemcpy2, {argIn(a1, ps + call.reg(s1)), argIn64(a0, call.reg64(s7)), argIn(a2, call.reg(s0) - call.reg(s1))})) return;
         afterMemcpy2:
             {
-                const uint32_t a0Value2 = pd1Saved + call.reg(s0);
+                const uint32_t destEnd1 = pd1Saved + call.reg(s0);
                 const uint64_t source2 = call.reg64(s5);
-                const uint32_t destination = a0Value2 - call.reg(s1);
+                const uint32_t destination = destEnd1 - call.reg(s1);
                 const uint64_t size2 = call.reg64(s6);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy3, {argIn(a0, destination), argIn64(a1, source2), argIn64(a2, size2)})) return;
             }
@@ -216,9 +216,9 @@ TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
             if (call.callGuest(8, kMemcpy, kAfterMemcpy5, {argIn(a0, pd + call.reg(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
         afterMemcpy5:
             {
-                const uint32_t a1Value2 = ps1Saved + call.reg(s1);
+                const uint32_t srcEnd1 = ps1Saved + call.reg(s1);
                 const uint32_t size = call.reg(s6) - call.reg(s3);
-                const uint32_t source = a1Value2 - call.reg(s0);
+                const uint32_t source = srcEnd1 - call.reg(s0);
                 const uint64_t destination2 = call.reg64(s7);
                 if (call.callGuest(8, kMemcpy, kAfterMemcpy6, {argIn64(a0, destination2), argIn(a1, source), argIn(a2, size)})) return;
             }

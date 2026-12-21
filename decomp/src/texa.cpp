@@ -53,11 +53,11 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     uint32_t binSlots;
     uint32_t binSlots2;
     uint32_t lastUse;
-    uint64_t t4Value;
-    uint64_t t6Value6;
+    uint64_t texFormat;
+    uint64_t bankIndex;
     uint64_t textureId;
     uint32_t texBinE3;
-    uint64_t v1Value5;
+    uint64_t bankIndex2;
     uint32_t vramWord;
     uint32_t vramWord2;
     enum
@@ -123,17 +123,17 @@ TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
     {
         // type: s0 HierScratchpad
         const uint32_t useCounter = as<HierScratchpad>(call.reg(s0))->useCounter;
-        t4Value = 0x3f00000ull & call.reg64(t5);
+        texFormat = 0x3f00000ull & call.reg64(t5);
         call.leave(t2, 0x3f00000);
         call.leave(t3, 0x1b00000);
-        call.leave64(t4, t4Value);
+        call.leave64(t4, texFormat);
         call.leave(t6, 0x2c00000);
         call.leave(t8, useCounter);
     }
-    if (0x1b00000ull != t4Value)
+    if (0x1b00000ull != texFormat)
     {
         call.leave(t7, 0x2400000);
-        if (0x2c00000ull == t4Value)
+        if (0x2c00000ull == texFormat)
             goto skip;
         call.leave(t1, call.reg(a0) << 4);
         if (call.reg64(t7) != call.reg64(t4))
@@ -170,13 +170,13 @@ skip:
     }
 displayBuffer:
     {
-        const uint32_t t2Value = call.read<uint32_t>(sym::displayBuffer.address);
-        const uint64_t tex0 = 0x28128000ull | wide(t2Value);
+        const uint32_t displayBase = call.read<uint32_t>(sym::displayBuffer.address);
+        const uint64_t tex0 = 0x28128000ull | wide(displayBase);
         as<Tex0Qword>(call.reg(a1))->tex0 = static_cast<uint32_t>(tex0);
         call.leave64(v0, tex0);
         call.leave(v1, sym::displayBuffer.address);
         call.leave(t1, 2);
-        call.leave(t2, t2Value);
+        call.leave(t2, displayBase);
     }
     {
         const uint32_t target = call.reg(ra);
@@ -210,31 +210,31 @@ displayBuffer:
 activate:
     {
         const uint32_t texInfo2 = call.reg(t1) + call.reg(a3);
-        const uint32_t t8Value = call.reg(t8) + 1;
+        const uint32_t nextUseCount = call.reg(t8) + 1;
         vramWord = as<TexInfo>(texInfo2)->vramWord;
-        const uint32_t t4Value2 = vramWord >> 25;
-        const uint64_t v1Value = wide(vramWord) & 0x3fffull;
-        call.leave64(v1, v1Value);
+        const uint32_t vramTopBits = vramWord >> 25;
+        const uint64_t vramLow = wide(vramWord) & 0x3fffull;
+        call.leave64(v1, vramLow);
         call.leave(t1, texInfo2);
         call.leave(t3, vramWord);
-        call.leave(t4, t4Value2);
-        call.leave(t8, t8Value);
+        call.leave(t4, vramTopBits);
+        call.leave(t8, nextUseCount);
     }
     if (static_cast<int64_t>(wide(vramWord)) >= 0)
         goto notResident;
     {
-        const uint64_t v0Value3 = call.reg64(t5) & 0xc000ull;
-        const uint64_t t4Value3 = call.reg64(t4) & 0x7ull;
+        const uint64_t highBits = call.reg64(t5) & 0xc000ull;
+        const uint64_t lowBits3 = call.reg64(t4) & 0x7ull;
         const uint32_t slot = as<TexInfo>(call.reg(t1))->slot;
-        const uint32_t t9Value = call.reg(ra) + 0;
-        const uint64_t v1Value2 = v0Value3 | call.reg64(v1);
+        const uint32_t returnSite = call.reg(ra) + 0;
+        const uint64_t mergedWord = highBits | call.reg64(v1);
         recursed = true;
         ++innerDepth;
-        call.leave64(v0, v0Value3);
-        call.leave64(v1, v1Value2);
-        call.leave64(t4, t4Value3);
+        call.leave64(v0, highBits);
+        call.leave64(v1, mergedWord);
+        call.leave64(t4, lowBits3);
         call.leave(t7, slot);
-        call.leave(t9, t9Value);
+        call.leave(t9, returnSite);
         call.leave(ra, 0x1fba84);
     }
     bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1fba84);
@@ -256,24 +256,24 @@ mipsResident:
     {
         as<HierScratchpad>(call.reg(s0))->savedRa = call.reg64(t9);
         as<HierScratchpad>(call.reg(s0))->useCounter = call.reg(t8);
-        const uint32_t a0Value = call.reg(a0) + 1;
-        const uint32_t t3Value = a0Value << 4;
-        const uint32_t t7Value = call.reg(a3) + t3Value;
+        const uint32_t nextMip = call.reg(a0) + 1;
+        const uint32_t mipOffset = nextMip << 4;
+        const uint32_t mipAt = call.reg(a3) + mipOffset;
         call.leave(v0, 0);
-        call.leave(a0, a0Value);
+        call.leave(a0, nextMip);
         call.leave(t1, 0);
-        call.leave(t3, t3Value);
-        call.leave(t7, t7Value);
+        call.leave(t3, mipOffset);
+        call.leave(t7, mipAt);
     }
 mipLoop:
     {
         vramWord2 = as<TexInfo>(call.reg(t7))->vramWord;
         const uint32_t slot2 = as<TexInfo>(call.reg(t7))->slot;
-        const uint64_t t6Value = wide(vramWord2) & 0xfffffull;
+        const uint64_t vramLow20 = wide(vramWord2) & 0xfffffull;
         call.leave64(v1, 0xfffffull);
         call.leave(t2, slot2);
         call.leave(t5, vramWord2);
-        call.leave64(t6, t6Value);
+        call.leave64(t6, vramLow20);
     }
     if (static_cast<int64_t>(wide(vramWord2)) < 0)
         goto mipResident;
@@ -289,11 +289,11 @@ mipSlotTaken:
         // type: a2 Vu1DmaPkt
         const uint32_t qwData = as<Vu1DmaPkt>(call.reg(a2))->cursor;
         // type: qwData QwData
-        const uint64_t t6Value2 = call.reg64(t6) & 0xfc000ull;
+        const uint64_t vramBlock = call.reg64(t6) & 0xfc000ull;
         const uint32_t uploadPacketPlus16 = uploadPacket + 0x10;
         call.leave(a3, qwData);
         call.leave(t3, uploadPacketPlus16);
-        call.leave64(t6, t6Value2);
+        call.leave64(t6, vramBlock);
         call.leave64(t9, 0xfc000ull);
     }
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0xf0), &call.ctx->r[t9]);
@@ -309,18 +309,18 @@ mipSlotTaken:
     }
 mipNext:
     {
-        const uint64_t t6Value4 = call.reg64(t6) << (call.reg(v0) & 63u);
-        const uint32_t t7Value2 = call.reg(t7) + 0x10;
-        const uint64_t t1Value2 = call.reg64(t1) | t6Value4;
-        const uint32_t t4Value4 = call.reg(t4) - 0x1;
-        const uint32_t a0Value2 = call.reg(a0) + 1;
+        const uint64_t shiftedBlock = call.reg64(t6) << (call.reg(v0) & 63u);
+        const uint32_t nextMipAt = call.reg(t7) + 0x10;
+        const uint64_t mergedTex0 = call.reg64(t1) | shiftedBlock;
+        const uint32_t mipsLeft = call.reg(t4) - 0x1;
+        const uint32_t nextMip2 = call.reg(a0) + 1;
         const uint32_t v0Value4 = call.reg(v0) + 0x14;
         call.leave(v0, v0Value4);
-        call.leave(a0, a0Value2);
-        call.leave64(t1, t1Value2);
-        call.leave(t4, t4Value4);
-        call.leave64(t6, t6Value4);
-        call.leave(t7, t7Value2);
+        call.leave(a0, nextMip2);
+        call.leave64(t1, mergedTex0);
+        call.leave(t4, mipsLeft);
+        call.leave64(t6, shiftedBlock);
+        call.leave(t7, nextMipAt);
     }
     if (static_cast<int64_t>(call.reg64(t4)) > 0) { if (call.checkpoint(32, kMipLoop)) { return; } goto mipLoop; }
     // type: s0 HierScratchpad
@@ -359,19 +359,19 @@ mipResident:
     // type: s0 HierScratchpad
     {
         binSlots = as<HierScratchpad>(call.reg(s0))->binSlots;
-        const uint32_t v1Value4 = call.reg(t5) >> 20;
-        v1Value5 = wide(v1Value4) & 0x1full;
-        call.leave64(v1, v1Value5);
+        const uint32_t bankBits2 = call.reg(t5) >> 20;
+        bankIndex2 = wide(bankBits2) & 0x1full;
+        call.leave64(v1, bankIndex2);
         call.leave(t3, binSlots);
         call.leave(t9, 0x960);
     }
-    call.leave64(t9, bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(v1Value5)));
+    call.leave64(t9, bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(bankIndex2)));
     {
-        const uint32_t t2Value2 = call.reg(t2) << 3;
-        const uint32_t t9Value3 = call.reg(t9) + binSlots;
-        const uint32_t texBinE2 = t9Value3 + t2Value2;
+        const uint32_t slotOffset = call.reg(t2) << 3;
+        const uint32_t binBase = call.reg(t9) + binSlots;
+        const uint32_t texBinE2 = binBase + slotOffset;
         as<TexBinE>(texBinE2)->lastUse = call.reg(t8);
-        call.leave(t2, t2Value2);
+        call.leave(t2, slotOffset);
         call.leave(t9, texBinE2);
     }
     if (call.checkpoint(32, kMipNext)) return;
@@ -380,19 +380,19 @@ markUsed:
     // type: s0 HierScratchpad
     {
         binSlots2 = as<HierScratchpad>(call.reg(s0))->binSlots;
-        const uint32_t t6Value5 = call.reg(t3) >> 20;
-        t6Value6 = wide(t6Value5) & 0x1full;
+        const uint32_t bankBits = call.reg(t3) >> 20;
+        bankIndex = wide(bankBits) & 0x1full;
         call.leave(v0, 0x960);
         call.leave(t2, binSlots2);
-        call.leave64(t6, t6Value6);
+        call.leave64(t6, bankIndex);
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(t6Value6)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, 0x960u, static_cast<uint32_t>(bankIndex)));
     {
-        const uint32_t t7Value3 = call.reg(t7) << 3;
-        const uint32_t v0Value5 = call.reg(v0) + binSlots2;
-        texBinE3 = v0Value5 + t7Value3;
+        const uint32_t slotOffset2 = call.reg(t7) << 3;
+        const uint32_t binBase2 = call.reg(v0) + binSlots2;
+        texBinE3 = binBase2 + slotOffset2;
         call.leave(v0, texBinE3);
-        call.leave(t7, t7Value3);
+        call.leave(t7, slotOffset2);
     }
     {
         const uint32_t target = call.reg(ra);
@@ -440,23 +440,23 @@ slotTaken:
     // type: s0 HierScratchpad
     {
         const uint64_t savedRa = as<HierScratchpad>(call.reg(s0))->savedRa;
-        const uint64_t t6Value7 = call.reg64(t6) & 0xc000ull;
+        const uint64_t highBits2 = call.reg64(t6) & 0xc000ull;
         const uint32_t uploadPacket2 = as<TexInfo>(call.reg(t7))->uploadPacket;
-        const uint64_t t6Value8 = t6Value7 | call.reg64(v1);
+        const uint64_t mergedWord2 = highBits2 | call.reg64(v1);
         // type: a2 Vu1DmaPkt
         const uint32_t qwData2 = as<Vu1DmaPkt>(call.reg(a2))->cursor;
         // type: qwData2 QwData
         const uint32_t uploadPacket2Plus16 = uploadPacket2 + 0x10;
         call.leave(t2, qwData2);
         call.leave(t3, uploadPacket2Plus16);
-        call.leave64(t6, t6Value8);
+        call.leave64(t6, mergedWord2);
         call.leave64(t9, savedRa);
     }
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0xf0), &call.ctx->r[t8]);
     tmb::decomp::lifted::st128(call, call.reg(t2), &call.ctx->r[t8]);
     {
         as<TexRecord>(call.reg(t3) - 0x10)->bitbltDbp = call.reg(t6);
-        const uint64_t t4Value5 = call.reg64(t4) & 0x7ull;
+        const uint64_t lowBits3b = call.reg64(t4) & 0x7ull;
         as<QwData>(call.reg(t2))->word1 = call.reg(t3);
         const uint32_t cursor2 = call.reg(t2) + 0x10;
         as<Vu1DmaPkt>(call.reg(a2))->cursor = cursor2;
@@ -464,7 +464,7 @@ slotTaken:
         as<Tex0Qword>(call.reg(a1))->basePointer = call.reg(t6);
         const uint32_t useCounter2 = as<HierScratchpad>(call.reg(s0))->useCounter;
         call.leave(t2, cursor2);
-        call.leave64(t4, t4Value5);
+        call.leave64(t4, lowBits3b);
         call.leave(t8, useCounter2);
     }
     if (call.reg64(t4) != 0) { if (call.checkpoint(32, kMipsResident)) { return; } goto mipsResident; }
@@ -491,16 +491,16 @@ takeSlot:
     call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, 0x960u, call.reg(t3)));
     {
         as<HierScratchpad>(call.reg(s0))->savedS1 = call.reg(s1);
-        const uint32_t t3Value4 = call.reg(t3) << 3;
+        const uint32_t binOffset = call.reg(t3) << 3;
         as<HierScratchpad>(call.reg(s0))->savedS2 = call.reg(s2);
-        const uint32_t v1Value6 = call.reg(v1) + t3Value4;
+        const uint32_t allBinsAt = call.reg(v1) + binOffset;
         const uint32_t bankSlots2 = call.reg(t9) + call.reg(a3);
-        const uint32_t texAllBins = element<&GameData::texAllBins>(v1Value6);
+        const uint32_t texAllBins = element<&GameData::texAllBins>(allBinsAt);
         as<HierScratchpad>(call.reg(s0))->bankSlots = bankSlots2;
         const uint32_t useCounter3 = as<HierScratchpad>(call.reg(s0))->useCounter;
         call.leave(a3, 0x0u);
         call.leave(t2, 0x0u);
-        call.leave(t3, t3Value4);
+        call.leave(t3, binOffset);
         call.leave(s1, useCounter3);
         call.leave(s3, texAllBins);
         call.leave(t8, 0x0u);
@@ -509,11 +509,11 @@ takeSlot:
 slotSearch:
     {
         lastUse = as<TexBinE>(call.reg(t9))->lastUse;
-        const uint32_t s3Value = call.reg(s3) - 0x1;
-        const uint32_t s2Value = call.reg(s1) - lastUse;
+        const uint32_t slotsLeft = call.reg(s3) - 0x1;
+        const uint32_t slotAge = call.reg(s1) - lastUse;
         call.leave(v1, lastUse);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
+        call.leave(s2, slotAge);
+        call.leave(s3, slotsLeft);
     }
     if (wide(lastUse) == 0)
     {
@@ -537,21 +537,21 @@ slotFound:
     // type: s0 HierScratchpad
     {
         const uint32_t bankSlots = as<HierScratchpad>(call.reg(s0))->bankSlots;
-        const uint32_t t2Value4 = call.reg(t2) << 3;
+        const uint32_t slotOffset3 = call.reg(t2) << 3;
         const uint32_t savedT8 = as<HierScratchpad>(call.reg(s0))->savedT8;
-        const uint32_t texBinE = t2Value4 + bankSlots;
+        const uint32_t texBinE = slotOffset3 + bankSlots;
         textureId = static_cast<uint64_t>(static_cast<int16_t>(as<TexBinE>(texBinE)->textureId));
         as<TexBinE>(texBinE)->lastUse = call.reg(s1);
         call.leave64(a3, textureId);
-        call.leave(t2, t2Value4);
+        call.leave(t2, slotOffset3);
         call.leave(s2, 0x7fff);
         call.leave(s3, texBinE);
         call.leave(t8, savedT8);
     }
     if (textureId != 0)
     {
-        const uint32_t a3Value2 = static_cast<uint32_t>(textureId) << 4;
-        const uint32_t texInfo = a3Value2 + sym::texInfo.address;
+        const uint32_t texInfoOffset = static_cast<uint32_t>(textureId) << 4;
+        const uint32_t texInfo = texInfoOffset + sym::texInfo.address;
         const uint32_t vramFlags = as<TexInfo>(texInfo)->vramFlags;
         const uint64_t vramFlags3 = wide(vramFlags) & 0x7fffull;
         as<TexInfo>(texInfo)->vramFlags = static_cast<uint32_t>(vramFlags3);
@@ -564,21 +564,21 @@ slotFreed:
         const uint64_t vramBase = static_cast<uint64_t>(static_cast<int16_t>(as<TexBinE>(call.reg(s3))->vramBase));
         // type: t7 TexInfo
         const uint64_t vramBase2 = static_cast<uint64_t>(static_cast<int16_t>(as<TexInfo>(call.reg(t7))->vramBase));
-        const uint64_t s1Value2 = 0x3fffull & vramBase;
+        const uint64_t vramLow2 = 0x3fffull & vramBase;
         as<TexBinE>(call.reg(s3))->textureId = call.reg(a0);
         const uint64_t vramFlags2 = static_cast<uint64_t>(static_cast<int16_t>(as<TexInfo>(call.reg(t7))->vramFlags));
-        const uint64_t a3Value4 = vramBase2 & 0xffffffffffffc000ull;
+        const uint64_t vramHigh = vramBase2 & 0xffffffffffffc000ull;
         // type: s0 HierScratchpad
         const uint32_t savedS3 = as<HierScratchpad>(call.reg(s0))->savedS3;
-        const uint64_t vramBase3 = s1Value2 | a3Value4;
-        const uint32_t s2Value2 = call.reg(s2) + 1;
+        const uint64_t vramBase3 = vramLow2 | vramHigh;
+        const uint32_t nextIndex = call.reg(s2) + 1;
         as<TexInfo>(call.reg(t7))->vramBase = static_cast<uint32_t>(vramBase3);
-        const uint64_t vramFlags4 = vramFlags2 | wide(s2Value2);
+        const uint64_t vramFlags4 = vramFlags2 | wide(nextIndex);
         const uint32_t savedS1 = as<HierScratchpad>(call.reg(s0))->savedS1;
         as<TexInfo>(call.reg(t7))->vramFlags = static_cast<uint32_t>(vramFlags4);
-        const uint64_t v1Value8 = vramBase3 & 0x3fffull;
+        const uint64_t vramLow3 = vramBase3 & 0x3fffull;
         const uint32_t savedA3 = as<HierScratchpad>(call.reg(s0))->savedA3;
-        call.leave64(v1, v1Value8);
+        call.leave64(v1, vramLow3);
         call.leave(a3, savedA3);
         call.leave64(t2, vramFlags4);
         call.leave(t3, 0xffffc000u);

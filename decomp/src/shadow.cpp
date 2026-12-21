@@ -58,8 +58,8 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
         {
             const uint64_t vehicle = call.reg64(a0);
             shadowNode = as<Vehicle>(static_cast<uint32_t>(vehicle))->shadowNode;
-            const uint32_t a0Value2 = kSlotSize;
-            call.leave(a0, a0Value2);
+            const uint32_t slotSize = kSlotSize;
+            call.leave(a0, slotSize);
             call.leave(a1, shadowNode);
             call.leave64(a2, vehicle);
         }
@@ -110,12 +110,12 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
     const uint32_t self = call.reg(a2);
     const auto set = [&](uint32_t table) {
         {
-            const uint32_t v1Value = table;
-            const uint32_t v0Value = (as<Vehicle>(self)->carId << 2) + table;
-            const uint32_t shadowRocky = element<&GameData::shadowRocky>(v0Value);
+            const uint32_t tableBase = table;
+            const uint32_t entryAt = (as<Vehicle>(self)->carId << 2) + table;
+            const uint32_t shadowRocky = element<&GameData::shadowRocky>(entryAt);
             as<HierCsPool>(shadowRocky)->drawMe = static_cast<uint8_t>(call.reg(a1));
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
+            call.leave(v0, entryAt);
+            call.leave(v1, tableBase);
             call.leave(a0, shadowRocky);
         }
     };
@@ -143,7 +143,7 @@ TMB_WAITS(0x15e598);
 TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
 {
     uint32_t shadowNode;
-    uint64_t v1Value2;
+    uint64_t recordOpcode;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, sp = 29, ra = 31
@@ -192,9 +192,9 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     {
         // shadowVpCopy;
-        const uint32_t v1Value = call.reg(v1) + sym::shadowVpCopy.address;
+        const uint32_t vpCopyAt = call.reg(v1) + sym::shadowVpCopy.address;
         call.leave(v0, sym::shadowVpCopy.address);
-        call.leave(v1, v1Value);
+        call.leave(v1, vpCopyAt);
         call.leave(a0, 0x13);
     }
     while (true)
@@ -213,13 +213,13 @@ nextQuad:
         const uint32_t shadowCs = as<Vehicle>(call.reg(a2))->shadowCs;
         const uint32_t epNode = as<HierCsPool>(shadowCs)->epNode;
         const uint32_t word = as<hierhead>(epNode)->word;
-        v1Value2 = wide(word) & 0x3full;
+        recordOpcode = wide(word) & 0x3full;
         call.leave(v0, shadowCs);
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, recordOpcode);
         call.leave(a1, epNode);
     }
     {
-        const bool c = v1Value2 == 1ull;
+        const bool c = recordOpcode == 1ull;
         call.leave(a0, 0x4e0000);
         if (c)
             goto markRecord;
@@ -251,11 +251,11 @@ TMB_WAITS(0x15de98);
 // s2 this, s1 the node, s0 shadowRocky.
 TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
 {
-    uint32_t a3Value;
+    uint32_t slotOffset;
     uint32_t carId;
     uint32_t firstChild;
-    uint64_t v0Value;
-    uint64_t v0Value2;
+    uint64_t opcode;
+    uint64_t childOpcode;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -286,14 +286,14 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
     {
         const uint64_t hierhead2 = call.reg64(a1);
         const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        v0Value = wide(word) & 0x3full;
-        const uint64_t a0Value = call.reg64(a0);
-        call.leave64(v0, v0Value);
+        opcode = wide(word) & 0x3full;
+        const uint64_t vehicleArg = call.reg64(a0);
+        call.leave64(v0, opcode);
         call.leave(v1, 1);
         call.leave64(s1, hierhead2);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, vehicleArg);
     }
-    if (v0Value == 1ull)
+    if (opcode == 1ull)
     {
         if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
     afterDbGetCSForModel:
@@ -301,19 +301,19 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             carId = as<Vehicle>(call.reg(s2))->carId;
             // shadowRocky;
             firstChild = as<hiergroup>(call.reg(s1))->firstChild;
-            a3Value = carId << 2;
-            const uint32_t v1Value = a3Value + sym::shadowRocky.address;
-            element<&GameData::shadowRocky>(v1Value) = call.reg(v0);
+            slotOffset = carId << 2;
+            const uint32_t csSlotAt = slotOffset + sym::shadowRocky.address;
+            element<&GameData::shadowRocky>(csSlotAt) = call.reg(v0);
             const uint32_t word2 = as<hierhead>(firstChild)->word;
-            v0Value2 = wide(word2) & 0x3full;
-            call.leave64(v0, v0Value2);
-            call.leave(v1, v1Value);
+            childOpcode = wide(word2) & 0x3full;
+            call.leave64(v0, childOpcode);
+            call.leave(v1, csSlotAt);
             call.leave(a1, carId);
             call.leave(a2, firstChild);
-            call.leave(a3, a3Value);
+            call.leave(a3, slotOffset);
             call.leave(s0, 0x250000);
         }
-        if (v0Value2 != 0)
+        if (childOpcode != 0)
         {
             call.leave(s0, 0x250000u + 0x7ad8);
         }
@@ -324,14 +324,14 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, 0x140u));
             {
                 // shadowRockyObj;
-                const uint32_t v0Value4 = a3Value + sym::shadowRockyObj.address;
+                const uint32_t objSlotAt = slotOffset + sym::shadowRockyObj.address;
                 // shadow2ndCopy;
-                element<&GameData::shadowRockyObj>(v0Value4) = firstChild;
+                element<&GameData::shadowRockyObj>(objSlotAt) = firstChild;
                 const uint32_t vuData = as<hierobject>(firstChild)->vuData;
-                const uint32_t a0Value2 = call.reg(a0) + sym::shadow2ndCopy.address;
-                call.leave(v0, v0Value4);
+                const uint32_t copyAt = call.reg(a0) + sym::shadow2ndCopy.address;
+                call.leave(v0, objSlotAt);
                 call.leave(v1, sym::shadow2ndCopy.address);
-                call.leave(a0, a0Value2);
+                call.leave(a0, copyAt);
                 call.leave(a1, vuData);
                 call.leave(a2, 0x13);
             }
@@ -351,20 +351,20 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             call.leave(s0, call.reg(s0) + 0x7ad8);
         }
         {
-            const uint32_t v0Value5 = call.reg(a1) << 2;
-            const uint32_t v0Value6 = v0Value5 + call.reg(s0);
-            const uint32_t shadowRocky2 = element<&GameData::shadowRocky>(v0Value6);
-            call.leave(v0, v0Value6);
+            const uint32_t slotOffset2 = call.reg(a1) << 2;
+            const uint32_t csSlotAt2 = slotOffset2 + call.reg(s0);
+            const uint32_t shadowRocky2 = element<&GameData::shadowRocky>(csSlotAt2);
+            call.leave(v0, csSlotAt2);
             if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn(a0, shadowRocky2), argIn(a1, 1)})) return;
         }
     afterHierSetCsDrawMe:
         {
             const uint32_t carId2 = as<Vehicle>(call.reg(s2))->carId;
-            const uint32_t v0Value7 = carId2 << 2;
-            const uint32_t v0Value8 = v0Value7 + call.reg(s0);
-            const uint32_t shadowRocky3 = element<&GameData::shadowRocky>(v0Value8);
+            const uint32_t slotOffset3 = carId2 << 2;
+            const uint32_t csSlotAt3 = slotOffset3 + call.reg(s0);
+            const uint32_t shadowRocky3 = element<&GameData::shadowRocky>(csSlotAt3);
             const uint32_t shadowRocky3Plus32 = shadowRocky3 + 0x20;
-            call.leave(v0, v0Value8);
+            call.leave(v0, csSlotAt3);
             if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix, {argIn(a0, shadowRocky3Plus32)})) return;
         }
     afterMathfUnitMatrix:
@@ -384,11 +384,11 @@ TMB_RESUMES(0x15e388, 0x15e3bcu, 0x15e418u, 0x15e450u, 0x15e468u);
 // s2 this, s1 the node, s0 shadowMinion.
 TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
 {
-    uint32_t a3Value;
+    uint32_t slotOffset;
     uint32_t carId;
     uint32_t hierhead2;
-    uint64_t v0Value;
-    uint64_t v0Value2;
+    uint64_t opcode;
+    uint64_t childOpcode;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -419,14 +419,14 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
     {
         const uint64_t hierhead3 = call.reg64(a1);
         const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead3))->word;
-        v0Value = wide(word) & 0x3full;
-        const uint64_t a0Value = call.reg64(a0);
-        call.leave64(v0, v0Value);
+        opcode = wide(word) & 0x3full;
+        const uint64_t vehicleArg = call.reg64(a0);
+        call.leave64(v0, opcode);
         call.leave(v1, 1);
         call.leave64(s1, hierhead3);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, vehicleArg);
     }
-    if (v0Value == 1ull)
+    if (opcode == 1ull)
     {
         if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
     afterDbGetCSForModel:
@@ -435,19 +435,19 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
             // shadowMinion;
             hierhead2 = call.read<uint32_t>(call.reg(s1) + 0x20);
             // type: hierhead2 hierhead
-            a3Value = carId << 2;
-            const uint32_t v1Value = a3Value + sym::shadowMinion.address;
-            element<&GameData::shadowMinion>(v1Value) = call.reg(v0);
+            slotOffset = carId << 2;
+            const uint32_t csSlotAt = slotOffset + sym::shadowMinion.address;
+            element<&GameData::shadowMinion>(csSlotAt) = call.reg(v0);
             const uint32_t word2 = as<hierhead>(hierhead2)->word;
-            v0Value2 = wide(word2) & 0x3full;
-            call.leave64(v0, v0Value2);
-            call.leave(v1, v1Value);
+            childOpcode = wide(word2) & 0x3full;
+            call.leave64(v0, childOpcode);
+            call.leave(v1, csSlotAt);
             call.leave(a1, carId);
             call.leave(a2, hierhead2);
-            call.leave(a3, a3Value);
+            call.leave(a3, slotOffset);
             call.leave(s0, 0x250000);
         }
-        if (v0Value2 != 0)
+        if (childOpcode != 0)
         {
             call.leave(s0, 0x250000u + 0x7b28);
             // type: s0 GameData 0x22e28
@@ -459,14 +459,14 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, 0x140u));
             {
                 // shadowMinionObj;
-                const uint32_t v0Value4 = a3Value + sym::shadowMinionObj.address;
+                const uint32_t objSlotAt = slotOffset + sym::shadowMinionObj.address;
                 // shadow2ndMinionCopy;
-                element<&GameData::shadowMinionObj>(v0Value4) = hierhead2;
+                element<&GameData::shadowMinionObj>(objSlotAt) = hierhead2;
                 const uint32_t word4 = as<hierhead>(hierhead2)->word4;
-                const uint32_t a0Value2 = call.reg(a0) + sym::shadow2ndMinionCopy.address;
-                call.leave(v0, v0Value4);
+                const uint32_t copyAt = call.reg(a0) + sym::shadow2ndMinionCopy.address;
+                call.leave(v0, objSlotAt);
                 call.leave(v1, sym::shadow2ndMinionCopy.address);
-                call.leave(a0, a0Value2);
+                call.leave(a0, copyAt);
                 call.leave(a1, word4);
                 call.leave(a2, 0x13);
             }
@@ -488,29 +488,29 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
         }
         // type: s0 GameData 0x22e28
         {
-            const uint32_t v0Value5 = call.reg(a1) << 2;
-            const uint32_t v0Value6 = v0Value5 + call.reg(s0);
-            const uint32_t shadowMinion2 = element<&GameData::shadowMinion>(v0Value6);
-            call.leave(v0, v0Value6);
+            const uint32_t slotOffset2 = call.reg(a1) << 2;
+            const uint32_t csSlotAt2 = slotOffset2 + call.reg(s0);
+            const uint32_t shadowMinion2 = element<&GameData::shadowMinion>(csSlotAt2);
+            call.leave(v0, csSlotAt2);
             if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn(a0, shadowMinion2), argIn(a1, 1)})) return;
         }
     afterHierSetCsDrawMe:
         // type: s0 GameData 0x22e28
         {
             const uint32_t carId2 = as<Vehicle>(call.reg(s2))->carId;
-            const uint32_t v0Value7 = carId2 << 2;
-            const uint32_t v0Value8 = v0Value7 + call.reg(s0);
-            const uint32_t shadowMinion3 = element<&GameData::shadowMinion>(v0Value8);
+            const uint32_t slotOffset3 = carId2 << 2;
+            const uint32_t csSlotAt3 = slotOffset3 + call.reg(s0);
+            const uint32_t shadowMinion3 = element<&GameData::shadowMinion>(csSlotAt3);
             const uint32_t shadowMinion3Plus32 = shadowMinion3 + 0x20;
-            call.leave(v0, v0Value8);
+            call.leave(v0, csSlotAt3);
             if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix, {argIn(a0, shadowMinion3Plus32)})) return;
         }
     afterMathfUnitMatrix:
         {
-            const uint32_t v0Value9 = call.read<uint16_t>((call.reg(s1) + 0xa));
-            const uint64_t v0Value10 = wide(v0Value9) | 0x4ull;
-            call.write<uint16_t>(call.reg(s1) + 0xa, static_cast<uint32_t>(v0Value10));
-            call.leave64(v0, v0Value10);
+            const uint32_t csFlags = call.read<uint16_t>((call.reg(s1) + 0xa));
+            const uint64_t csFlagsSet = wide(csFlags) | 0x4ull;
+            call.write<uint16_t>(call.reg(s1) + 0xa, static_cast<uint32_t>(csFlagsSet));
+            call.leave64(v0, csFlagsSet);
         }
     }
     return finish();
@@ -556,8 +556,8 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     uint32_t measurePerVertex;
     uint32_t gameMode;
     uint32_t steepContact;
-    uint32_t v0Value9;
-    uint32_t v1Value;
+    uint32_t moreVertices;
+    uint32_t fewerThan3Players;
     uint32_t viewBits;
     enum
     {
@@ -621,14 +621,14 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
             call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, carId, 0x140u));
             {
                 // shadowRocky;
-                const uint32_t v0Value = carId << 2;
+                const uint32_t slotOffset = carId << 2;
                 // shadowRockyObj;
-                const uint32_t a0Value2 = v0Value + sym::shadowRocky.address;
+                const uint32_t csSlotAt = slotOffset + sym::shadowRocky.address;
                 const uint32_t turretNode_1ec8 = as<Vehicle>(self)->turretNode_1ec8;
-                const uint32_t v0Value2 = v0Value + sym::shadowRockyObj.address;
-                call.leave(v0, v0Value2);
+                const uint32_t objSlotAt = slotOffset + sym::shadowRockyObj.address;
+                call.leave(v0, objSlotAt);
                 call.leave(v1, sym::shadow2ndCopy.address);
-                call.leave(a0, a0Value2);
+                call.leave(a0, csSlotAt);
                 call.leave(a1, sym::shadowRockyObj.address);
                 call.leave(a2, turretNode_1ec8);
             }
@@ -649,14 +649,14 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, carId2, 0x140u));
     {
         // shadowMinion;
-        const uint32_t v0Value3 = carId2 << 2;
+        const uint32_t slotOffset2 = carId2 << 2;
         // shadowMinionObj;
-        const uint32_t a0Value4 = v0Value3 + sym::shadowMinion.address;
+        const uint32_t csSlotAt2 = slotOffset2 + sym::shadowMinion.address;
         const uint32_t turretNode_1ec82 = as<Vehicle>(self)->turretNode_1ec8;
-        const uint32_t v0Value4 = v0Value3 + sym::shadowMinionObj.address;
-        call.leave(v0, v0Value4);
+        const uint32_t objSlotAt2 = slotOffset2 + sym::shadowMinionObj.address;
+        call.leave(v0, objSlotAt2);
         call.leave(v1, sym::shadow2ndMinionCopy.address);
-        call.leave(a0, a0Value4);
+        call.leave(a0, csSlotAt2);
         call.leave(a2, turretNode_1ec82);
     }
     // shadow2ndMinionCopy;
@@ -680,32 +680,32 @@ copyMatrix:
     {
         // shadowVpCopy;
         const uint32_t shadowNode = as<Vehicle>(self)->shadowNode;
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t shadowMatrixAt = call.reg64(s5);
         const uint32_t shadowCs = as<Vehicle>(self)->shadowCs;
-        const uint32_t a0Value5 = self + 0xd0;
-        const uint32_t s2Value = call.reg(v1) + sym::shadowVpCopy.address;
-        call.leave(a0, a0Value5);
+        const uint32_t carMatrixAt = self + 0xd0;
+        const uint32_t vpCopyAt = call.reg(v1) + sym::shadowVpCopy.address;
+        call.leave(a0, carMatrixAt);
         call.leave(a2, 3);
-        call.leave64(t0, s5Value);
+        call.leave64(t0, shadowMatrixAt);
         call.leave(t1, 0xffffffffu);
         call.leave(s1, shadowCs);
-        call.leave(s2, s2Value);
+        call.leave(s2, vpCopyAt);
         call.leave(s6, shadowNode);
         object = call.reg(s6);
     }
 nextRow:
     {
-        const uint64_t a0Value6 = call.reg64(a0);
-        const uint64_t t0Value = call.reg64(t0);
-        const uint32_t a3Value = static_cast<uint32_t>(t0Value) + 0x10;
-        const uint32_t a1Value3 = static_cast<uint32_t>(a0Value6) + 0x10;
-        const uint32_t a2Value = call.reg(a2) - 0x1;
-        call.leave64(v0, a0Value6);
-        call.leave64(v1, t0Value);
+        const uint64_t sourceRow = call.reg64(a0);
+        const uint64_t destRow = call.reg64(t0);
+        const uint32_t nextDestRow = static_cast<uint32_t>(destRow) + 0x10;
+        const uint32_t nextSourceRow = static_cast<uint32_t>(sourceRow) + 0x10;
+        const uint32_t rowsLeft = call.reg(a2) - 0x1;
+        call.leave64(v0, sourceRow);
+        call.leave64(v1, destRow);
         call.leave(a0, 3);
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
+        call.leave(a1, nextSourceRow);
+        call.leave(a2, rowsLeft);
+        call.leave(a3, nextDestRow);
     }
     while (true)
     {
@@ -759,8 +759,8 @@ place:
     }
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value7 = game + 0x1a8000u;
-        gameMode = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
+        const uint32_t gameModePage = game + 0x1a8000u;
+        gameMode = fieldAt<&TheGame::gameMode>(gameModePage + 0x6650);
         call.leave(v0, 0x1b0000);
         call.leave(v1, gameMode);
         call.leave(a0, 4);
@@ -769,22 +769,22 @@ place:
     if (wide(gameMode) == 4ull)
         goto otherCarRecord;
     {
-        const uint32_t v0Value8 = call.reg(a2) + call.reg(v0);
-        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value8 + 0x3db8);
-        v1Value = static_cast<int64_t>(wide(playerCount)) < 3;
-        call.leave(v0, v0Value8);
-        call.leave(v1, v1Value);
+        const uint32_t playerCountPage = call.reg(a2) + call.reg(v0);
+        const uint32_t playerCount = fieldAt<&TheGame::playerCount>(playerCountPage + 0x3db8);
+        fewerThan3Players = static_cast<int64_t>(wide(playerCount)) < 3;
+        call.leave(v0, playerCountPage);
+        call.leave(v1, fewerThan3Players);
     }
-    if (wide(v1Value) == 0)
+    if (wide(fewerThan3Players) == 0)
     {
         call.leave(a1, call.reg(a1) + 0x10);
         goto otherCar;
     }
     {
         f[21] = 0x40000000u;
-        const uint32_t s2Value2 = call.reg(s2) + 0x14;
+        const uint32_t vpCopyVertexAt = call.reg(s2) + 0x14;
         call.leave(at, 0x40000000);
-        call.leave(s2, s2Value2);
+        call.leave(s2, vpCopyVertexAt);
     }
     if (call.reg64(s6) == 0)
         goto done;
@@ -899,12 +899,12 @@ vertices:
                 f[21] = 0x40000000u;
             }
             {
-                const uint32_t s3Value = count + 1;
+                const uint32_t nextCount = count + 1;
                 vertexOutX3 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutX;
-                const uint32_t s2Value3 = call.reg(s2) + 0xc;
+                const uint32_t nextVpVertexAt = call.reg(s2) + 0xc;
                 {
                     const uint32_t difference = bozo::fsub(ctx, f[0], f[21]);
-                    v0Value9 = wide(s3Value) < call.reg64(fp);
+                    moreVertices = wide(nextCount) < call.reg64(fp);
                     as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = difference;
                     as<PackedVec3>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(vertexOutX3));
                     const uint32_t vertexOutY2 = as<VehicleShadowUpdateFrame>(call.sp())->vertexOutY;
@@ -914,14 +914,14 @@ vertices:
                     f[0] = vertexOutY2;
                     f[1] = vertexOutZ2;
                 }
-                const uint32_t s1Value2 = call.reg(s1) + 0xc;
-                call.leave(v0, v0Value9);
-                call.leave(s1, s1Value2);
-                call.leave(s2, s2Value3);
-                call.leave(s3, s3Value);
+                const uint32_t nextOutVertexAt = call.reg(s1) + 0xc;
+                call.leave(v0, moreVertices);
+                call.leave(s1, nextOutVertexAt);
+                call.leave(s2, nextVpVertexAt);
+                call.leave(s3, nextCount);
                 count = call.reg(s3);
             }
-            if (wide(v0Value9) == 0)
+            if (wide(moreVertices) == 0)
                 break;
             if (call.checkpoint(32, kNextVertex)) return;
         }

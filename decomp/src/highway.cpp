@@ -269,9 +269,9 @@ TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
             const uint64_t waypoint = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            highway = static_cast<uint32_t>(a0Value);
-            call.leave64(s0, a0Value);
+            const uint64_t selfArg = call.reg64(a0);
+            highway = static_cast<uint32_t>(selfArg);
+            call.leave64(s0, selfArg);
             call.leave64(s1, waypoint);
         }
         if (call.callGuest(8, kIsRoadblockSet, kChecked))

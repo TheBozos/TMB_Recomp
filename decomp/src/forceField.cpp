@@ -105,17 +105,17 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     }
     as<ForceFieldTakeHitFrame>(call.sp())->savedS0 = call.reg64(dir);
     {
-        const uint32_t v1Value = call.reg(v1) << 2;
+        const uint32_t stateOffset = call.reg(v1) << 2;
         as<ForceFieldTakeHitFrame>(call.sp())->savedF21 = f[21];
-        const uint32_t v1Value2 = v1Value + call.reg(v0);
+        const uint32_t repercussionAt = stateOffset + call.reg(v0);
         as<ForceFieldTakeHitFrame>(call.sp())->savedF20 = f[20];
         theBoss = sdata->theBoss;
-        const uint32_t repercussion2 = element<&GameData::repercussion>(v1Value2);
+        const uint32_t repercussion2 = element<&GameData::repercussion>(repercussionAt);
         sdata->isHit = 2u;
         const uint32_t hitMemory = repercussion2 + 2;
         sdata->hitMemory = hitMemory;
         call.leave(v0, hitMemory);
-        call.leave(v1, v1Value2);
+        call.leave(v1, repercussionAt);
         call.leave(a1, 2);
         call.leave(a2, theBoss);
     }
@@ -277,7 +277,7 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     {
         const uint32_t shell = sdata->shell;
         as<ForceFieldCreateFrame>(call.sp())->savedF24 = f[24];
-        const uint32_t v0Value = shell + 0x18000u;
+        const uint32_t shellPage = shell + 0x18000u;
         // type: v0Value ShellInfo 0x18000
         as<ForceFieldCreateFrame>(call.sp())->savedF23 = f[23];
         const uint64_t mat = call.reg64(a0);
@@ -290,7 +290,7 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
         f[21] = f[14];
         f[22] = f[15];
         f[20] = f[16];
-        level = fieldAt<&ShellInfo::level>(v0Value + 0x2354);
+        level = fieldAt<&ShellInfo::level>(shellPage + 0x2354);
         call.leave(v0, 0xe);
         call.leave(v1, level);
         call.leave(a3, 0);
@@ -363,9 +363,9 @@ checkBoss:
             sdata->amplitude = f[0];
             // listCLUTstates;
             sdata->restAmplitude = f[0];
-            const uint32_t v1Value2 = 0x500000u - 0x3c50;
+            const uint32_t fxHandlesAt = 0x500000u - 0x3c50;
             call.leave(v0, sym::listCLUTstates.address);
-            call.leave(v1, v1Value2);
+            call.leave(v1, fxHandlesAt);
             call.leave(a0, 0xf);
             call.leave(a1, 0xffffffffu);
         }
@@ -475,7 +475,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     uint32_t hitMemory4;
     uint32_t interval_9265;
     uint32_t modCount_925;
-    uint32_t a0Value2;
+    uint32_t randBelow4001;
     uint32_t clutMod_924;
     uint32_t forceFieldUpdateJumps;
     uint32_t hierscale4;
@@ -485,17 +485,17 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     uint32_t theCLUT4;
     uint32_t theCLUT5;
     uint32_t theCLUT6;
-    uint32_t v0Value12;
-    uint32_t v0Value14;
-    uint32_t v0Value17;
-    uint32_t v0Value18;
-    uint32_t v0Value21;
-    uint32_t v0Value26;
+    uint32_t randBelow10001;
+    uint32_t randBelow14001;
+    uint32_t randBelowThird;
+    uint32_t randBelowThird2;
+    uint32_t clutStateAt;
+    uint32_t clutStateBelowMod;
     uint32_t state3Minus2Below6;
-    uint32_t v1Value18;
-    uint32_t v1Value6;
-    uint32_t v1Value7;
-    uint32_t v1Value8;
+    uint32_t arcOffset;
+    uint32_t intervalAbove15;
+    uint32_t intervalAbove15b;
+    uint32_t intervalAbove15c;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, clut = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -638,11 +638,11 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     {
         const uint32_t hierscale2 = call.read<uint32_t>(sym::bossShieldModelScale);
         // type: hierscale2 hierscale
-        const uint32_t a0Value = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
+        const uint32_t sphereCentreAt = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
         const uint32_t mat = sdata->mat;
         const uint32_t offsetXAt = hierscale2 + offsetof(hierscale, offsetX);
         call.leave(v0, offsetXAt);
-        call.leave(a0, a0Value);
+        call.leave(a0, sphereCentreAt);
         call.leave(a1, mat);
     }
     tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
@@ -675,15 +675,15 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     {
     phaseBoss1Big:
         {
-            const uint64_t v0Value2 = call.reg64(v0) & 0x1ull;
-            const uint64_t v0Value3 = v0Value2 | call.reg64(v1);
+            const uint64_t countLowBit = call.reg64(v0) & 0x1ull;
+            const uint64_t countRounded = countLowBit | call.reg64(v1);
             {
-                const uint32_t f12Value2 = static_cast<uint32_t>(v0Value3);
+                const uint32_t f12Value2 = static_cast<uint32_t>(countRounded);
                 const uint32_t asFloat = bozo::ps2f::fromInt(f12Value2);
                 const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
                 f[12] = sum;
             }
-            call.leave64(v0, v0Value3);
+            call.leave64(v0, countRounded);
         }
     }
 phaseBoss1:
@@ -702,15 +702,15 @@ phaseOther:
     {
     phaseOtherBig:
         {
-            const uint64_t v0Value4 = call.reg64(v0) & 0x1ull;
-            const uint64_t v0Value5 = v0Value4 | call.reg64(v1);
+            const uint64_t countLowBit2 = call.reg64(v0) & 0x1ull;
+            const uint64_t countRounded2 = countLowBit2 | call.reg64(v1);
             {
-                const uint32_t f12Value4 = static_cast<uint32_t>(v0Value5);
+                const uint32_t f12Value4 = static_cast<uint32_t>(countRounded2);
                 const uint32_t asFloat2 = bozo::ps2f::fromInt(f12Value4);
                 const uint32_t sum2 = bozo::fadd(ctx, asFloat2, asFloat2);
                 f[12] = sum2;
             }
-            call.leave64(v0, v0Value5);
+            call.leave64(v0, countRounded2);
         }
     }
 phaseOtherScale:
@@ -753,14 +753,14 @@ afterSinY:
         sum6 = bozo::fadd(ctx, f[20], f[0]);
         amplitude3 = sdata->amplitude;
         f[3] = 0x3f800000u;
-        const uint32_t v0Value7 = call.reg(s2) - 0x3c70; // scale
+        const uint32_t scaleAt = call.reg(s2) - 0x3c70; // scale
         {
             const uint32_t product = bozo::fmul(ctx, amplitude3, f[20]);
-            const uint32_t scale2 = element<&GameBss::scale>(v0Value7 + 0x4);
+            const uint32_t scale2 = element<&GameBss::scale>(scaleAt + 0x4);
             const uint32_t f2Value = sum6 ^ 0x80000000;
             const uint32_t f5Value = call.read<uint32_t>(call.reg(s2) - 0x3c70);
             const uint32_t product2 = bozo::fmul(ctx, amplitude3, f[0]);
-            const uint32_t scale3 = element<&GameBss::scale>(v0Value7 + 0x8);
+            const uint32_t scale3 = element<&GameBss::scale>(scaleAt + 0x8);
             const uint32_t sum3 = bozo::fadd(ctx, product, 0x3f800000u);
             const uint32_t product3 = bozo::fmul(ctx, amplitude3, f2Value);
             const uint32_t sum4 = bozo::fadd(ctx, product2, 0x3f800000u);
@@ -778,7 +778,7 @@ afterSinY:
             f[20] = sum3;
         }
         call.leave(at, 0x3f800000);
-        call.leave(v0, v0Value7);
+        call.leave(v0, scaleAt);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[4]));
     as<ForceFieldUpdateFrame>(call.sp())->scaleY = f[4];
@@ -854,11 +854,11 @@ interval:
 afterRandState:
     {
         const uint32_t state3 = sdata->state;
-        const uint64_t a1Value = call.reg64(v0) & 0x7fffull;
+        const uint64_t randValue = call.reg64(v0) & 0x7fffull;
         const uint32_t state3Minus2 = state3 - 0x2;
         state3Minus2Below6 = wide(state3Minus2) < 0x6ull;
         call.leave(v1, state3Minus2);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, randValue);
     }
     {
         const bool c = wide(state3Minus2Below6) == 0;
@@ -867,12 +867,12 @@ afterRandState:
             goto otherState;
     }
     {
-        const uint32_t v1Value2 = call.reg(v1) << 2;
-        const uint32_t v0Value9 = call.reg(v0) + 0x5210; // the state table at 0x4e5210 (states 2..7)
-        const uint32_t v1Value3 = v1Value2 + v0Value9;
-        forceFieldUpdateJumps = element<&GameConst::forceFieldUpdateJumps>(v1Value3);
-        call.leave(v0, v0Value9);
-        call.leave(v1, v1Value3);
+        const uint32_t jumpOffset = call.reg(v1) << 2;
+        const uint32_t jumpTableBase = call.reg(v0) + 0x5210; // the state table at 0x4e5210 (states 2..7)
+        const uint32_t jumpEntryAt = jumpOffset + jumpTableBase;
+        forceFieldUpdateJumps = element<&GameConst::forceFieldUpdateJumps>(jumpEntryAt);
+        call.leave(v0, jumpTableBase);
+        call.leave(v1, jumpEntryAt);
         call.leave(a0, forceFieldUpdateJumps);
     }
     {
@@ -913,12 +913,12 @@ state2or3:
     state4:
         {
             const uint32_t theCLUT = sdata->theCLUT;
-            const uint64_t v1Value4 = call.reg64(a1) & 0x1full;
-            const uint32_t interval_9263 = static_cast<uint32_t>(v1Value4) + 5;
-            const uint32_t v0Value10 = theCLUT + 0x200;
+            const uint64_t randLow5 = call.reg64(a1) & 0x1full;
+            const uint32_t interval_9263 = static_cast<uint32_t>(randLow5) + 5;
+            const uint32_t clut200 = theCLUT + 0x200;
             sdata->interval_926 = interval_9263;
             sdata->modCount_925 = 4u;
-            call.leave(v0, v0Value10);
+            call.leave(v0, clut200);
             call.leave(v1, interval_9263);
             call.leave(a0, 4);
         }
@@ -928,16 +928,16 @@ setClutMod:
     goto arcs;
 state5:
     {
-        const uint64_t v0Value11 = call.reg64(a1) & 0x1full;
-        const uint32_t interval_926 = static_cast<uint32_t>(v0Value11) + 5;
+        const uint64_t randLow5b = call.reg64(a1) & 0x1full;
+        const uint32_t interval_926 = static_cast<uint32_t>(randLow5b) + 5;
         sdata->modCount_925 = 4u;
-        v0Value12 = call.reg64(a1) < 0x2711ull;
+        randBelow10001 = call.reg64(a1) < 0x2711ull;
         sdata->interval_926 = interval_926;
-        call.leave(v0, v0Value12);
+        call.leave(v0, randBelow10001);
         call.leave(v1, 4);
         call.leave(a2, interval_926);
     }
-    if (wide(v0Value12) != 0)
+    if (wide(randBelow10001) != 0)
     {
         call.leave(v0, call.reg64(a1) < 0xbb9ull);
         {
@@ -948,36 +948,36 @@ state5:
         }
         {
             theCLUT2 = sdata->theCLUT;
-            v1Value6 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
+            intervalAbove15 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
             sdata->modCount_925 = 0x10u;
             call.leave(v0, 0x10);
-            call.leave(v1, v1Value6);
+            call.leave(v1, intervalAbove15);
             call.leave(a0, theCLUT2);
             call.leave(a1, 0x10);
         }
-        if (wide(v1Value6) != 0)
+        if (wide(intervalAbove15) != 0)
             call.leave64(v0, call.reg64(a2));
         call.leave(a0, theCLUT2 + 0x400);
         goto flash;
     state6:
         {
-            const uint64_t v0Value13 = call.reg64(a1) & 0x1full;
-            const uint32_t interval_9262 = static_cast<uint32_t>(v0Value13) + 5;
+            const uint64_t randLow5c = call.reg64(a1) & 0x1full;
+            const uint32_t interval_9262 = static_cast<uint32_t>(randLow5c) + 5;
             sdata->modCount_925 = 4u;
-            v0Value14 = call.reg64(a1) < 0x36b1ull;
+            randBelow14001 = call.reg64(a1) < 0x36b1ull;
             sdata->interval_926 = interval_9262;
-            call.leave(v0, v0Value14);
+            call.leave(v0, randBelow14001);
             call.leave(v1, 4);
             call.leave(a2, interval_9262);
         }
-        if (wide(v0Value14) != 0)
+        if (wide(randBelow14001) != 0)
             goto state6Low;
     }
 clutMod200:
     {
         const uint32_t theCLUT3 = sdata->theCLUT;
-        const uint32_t v0Value15 = theCLUT3 + 0x200;
-        call.leave(v0, v0Value15);
+        const uint32_t clut200b = theCLUT3 + 0x200;
+        call.leave(v0, clut200b);
     }
     if (call.checkpoint(32, kSetClutMod)) return;
     goto setClutMod;
@@ -990,14 +990,14 @@ state6Low:
         {
             {
                 theCLUT4 = sdata->theCLUT;
-                v1Value7 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
+                intervalAbove15b = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
                 sdata->modCount_925 = 0x10u;
                 call.leave(v0, 0x10);
-                call.leave(v1, v1Value7);
+                call.leave(v1, intervalAbove15b);
                 call.leave(a0, theCLUT4);
                 call.leave(a1, 0x10);
             }
-            if (wide(v1Value7) != 0)
+            if (wide(intervalAbove15b) != 0)
                 call.leave64(v0, call.reg64(a2));
             call.leave(a0, theCLUT4 + 0x400);
             goto flash;
@@ -1012,14 +1012,14 @@ state6Lower:
     }
     {
         theCLUT5 = sdata->theCLUT;
-        v1Value8 = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
+        intervalAbove15c = static_cast<int64_t>(0xfull) < static_cast<int64_t>(call.reg64(a2));
         sdata->modCount_925 = 0x10u;
         call.leave(v0, 0x10);
-        call.leave(v1, v1Value8);
+        call.leave(v1, intervalAbove15c);
         call.leave(a0, theCLUT5);
         call.leave(a1, 0x10);
     }
-    if (wide(v1Value8) != 0)
+    if (wide(intervalAbove15c) != 0)
         call.leave64(v0, call.reg64(a2));
     call.leave(a0, theCLUT5 + 0x600);
 flash:
@@ -1029,8 +1029,8 @@ flash:
 clutMod800:
     {
         sdata->modCount_925 = 2u;
-        const uint32_t v0Value16 = call.reg(v0) + 0x800;
-        call.leave(v0, v0Value16);
+        const uint32_t clut800 = call.reg(v0) + 0x800;
+        call.leave(v0, clut800);
         call.leave(v1, 2);
     }
     if (call.checkpoint(32, kSetClutMod)) return;
@@ -1039,15 +1039,15 @@ state7:
     {
         const uint32_t hierswitch3 = sdata->bossShieldModelSwitch;
         // type: hierswitch3 hierswitch
-        const uint32_t v1Value9 = call.reg64(a1) < 0x1f41ull;
-        const uint64_t selected = wide(v1Value9) ^ 0x1ull;
-        a0Value2 = call.reg64(a1) < 0xfa1ull;
+        const uint32_t randBelow8001 = call.reg64(a1) < 0x1f41ull;
+        const uint64_t selected = wide(randBelow8001) ^ 0x1ull;
+        randBelow4001 = call.reg64(a1) < 0xfa1ull;
         as<hierswitch>(hierswitch3)->selected = static_cast<uint32_t>(selected);
         call.leave(v0, hierswitch3);
         call.leave64(v1, selected);
-        call.leave(a0, a0Value2);
+        call.leave(a0, randBelow4001);
     }
-    if (wide(a0Value2) != 0)
+    if (wide(randBelow4001) != 0)
     {
         theCLUT8 = sdata->theCLUT;
         call.leave(v0, theCLUT8);
@@ -1140,13 +1140,13 @@ hitClut:
     if (call.callGuest(8, kRand, kAfterRandHit)) return;
 afterRandHit:
     {
-        const uint64_t a1Value2 = call.reg64(v0) & 0x7fffull;
-        v0Value17 = a1Value2 < 0x5556ull;
-        call.leave(v0, v0Value17);
-        call.leave64(a1, a1Value2);
+        const uint64_t randValue2 = call.reg64(v0) & 0x7fffull;
+        randBelowThird = randValue2 < 0x5556ull;
+        call.leave(v0, randBelowThird);
+        call.leave64(a1, randValue2);
     }
     call.leave(clut, sdata->theCLUT);
-    if (wide(v0Value17) == 0)
+    if (wide(randBelowThird) == 0)
         goto clut400;
     call.leave(v1, call.reg64(a1) < 0x2aabull);
     goto clutPick;
@@ -1168,13 +1168,13 @@ otherBossState7:
     if (call.callGuest(8, kRand, kAfterRandHit7)) return;
 afterRandHit7:
     {
-        const uint64_t a1Value3 = call.reg64(v0) & 0x7fffull;
-        v0Value18 = a1Value3 < 0x5556ull;
-        call.leave(v0, v0Value18);
-        call.leave64(a1, a1Value3);
+        const uint64_t randValue3 = call.reg64(v0) & 0x7fffull;
+        randBelowThird2 = randValue3 < 0x5556ull;
+        call.leave(v0, randBelowThird2);
+        call.leave64(a1, randValue3);
     }
     call.leave(clut, sdata->theCLUT);
-    if (wide(v0Value18) != 0)
+    if (wide(randBelowThird2) != 0)
         goto clutLowThirds;
 clut400:
     theCLUT10 = sdata->theCLUT;
@@ -1227,11 +1227,11 @@ spawnArc:
 afterSpawnArc:
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
-        const uint64_t v1Value11 = wide(count_4fb9c8) & 0xfull;
-        const uint32_t v1Value12 = static_cast<uint32_t>(v1Value11) << 2;
-        const uint32_t v1Value13 = v1Value12 + sym::listFxHandles.address;
-        element<&GameBss::listFxHandles>(v1Value13) = call.reg(v0);
-        call.leave(v1, v1Value13);
+        const uint64_t arcSlot = wide(count_4fb9c8) & 0xfull;
+        const uint32_t arcSlotOffset = static_cast<uint32_t>(arcSlot) << 2;
+        const uint32_t fxHandleAt = arcSlotOffset + sym::listFxHandles.address;
+        element<&GameBss::listFxHandles>(fxHandleAt) = call.reg(v0);
+        call.leave(v1, fxHandleAt);
         call.leave(a0, sym::listFxHandles.address);
         call.leave(a1, count_4fb9c8);
         call.leave(s4, 0x500000);
@@ -1239,56 +1239,56 @@ afterSpawnArc:
     goto keepClut;
 noArc:
     {
-        const uint64_t v1Value14 = call.reg64(a1) & 0xfull;
-        const uint32_t s2Value = call.sp() + offsetof(ForceFieldUpdateFrame, scaleX);
-        const uint32_t v1Value15 = static_cast<uint32_t>(v1Value14) << 2;
-        const uint32_t v1Value16 = v1Value15 + sym::listFxHandles.address;
-        element<&GameBss::listFxHandles>(v1Value16) = 0xffffffffu;
+        const uint64_t arcSlot2 = call.reg64(a1) & 0xfull;
+        const uint32_t scaleXAt = call.sp() + offsetof(ForceFieldUpdateFrame, scaleX);
+        const uint32_t arcSlotOffset2 = static_cast<uint32_t>(arcSlot2) << 2;
+        const uint32_t fxHandleAt2 = arcSlotOffset2 + sym::listFxHandles.address;
+        element<&GameBss::listFxHandles>(fxHandleAt2) = 0xffffffffu;
         call.leave(a0, 0xffffffffu);
-        call.leave(s2, s2Value);
+        call.leave(s2, scaleXAt);
         call.leave(s4, 0x500000);
     }
 keepClut:
     {
-        const uint64_t v0Value19 = call.reg64(a1) & 0xfull;
-        const uint32_t v0Value20 = static_cast<uint32_t>(v0Value19) << 2;
-        v0Value21 = v0Value20 + sym::listCLUTstates.address;
-        call.leave(v0, v0Value21);
+        const uint64_t clutSlot = call.reg64(a1) & 0xfull;
+        const uint32_t clutSlotOffset = static_cast<uint32_t>(clutSlot) << 2;
+        clutStateAt = clutSlotOffset + sym::listCLUTstates.address;
+        call.leave(v0, clutStateAt);
         call.leave(v1, sym::listCLUTstates.address);
         call.leave(s0, 1);
         call.leave(s3, 0x500000);
     }
-    element<&GameBss::listCLUTstates>(v0Value21) = call.reg(clut);
+    element<&GameBss::listCLUTstates>(clutStateAt) = call.reg(clut);
 moveOldArc:
     {
-        const uint32_t v0Value22 = call.reg(a1) - call.reg(s0);
-        const uint32_t a0Value4 = call.reg(s3) - 0x3c10;
+        const uint32_t oldArcIndex = call.reg(a1) - call.reg(s0);
+        const uint32_t clutStatesBase = call.reg(s3) - 0x3c10;
         // type: a0Value4 GameBss 0x3f0
-        const uint64_t v0Value23 = wide(v0Value22) & 0xfull;
-        const uint32_t v1Value17 = call.reg(s4) - 0x3c50;
+        const uint64_t oldArcSlot = wide(oldArcIndex) & 0xfull;
+        const uint32_t fxHandlesBase = call.reg(s4) - 0x3c50;
         // type: v1Value17 GameBss 0x3b0
-        const uint32_t v0Value24 = static_cast<uint32_t>(v0Value23) << 2;
+        const uint32_t oldArcOffset = static_cast<uint32_t>(oldArcSlot) << 2;
         clutMod_924 = sdata->clutMod_924;
-        const uint32_t a0Value5 = v0Value24 + a0Value4;
+        const uint32_t oldClutStateAt = oldArcOffset + clutStatesBase;
         const uint32_t mat3 = sdata->mat;
-        const uint32_t v0Value25 = v0Value24 + v1Value17;
-        const uint32_t listCLUTstates2 = element<&GameBss::listCLUTstates>(a0Value5);
-        const uint32_t listFxHandles2 = element<&GameBss::listFxHandles>(v0Value25);
-        v1Value18 = call.reg(s0) << 5;
-        v0Value26 = wide(listCLUTstates2) < wide(clutMod_924);
-        const uint32_t a2Value3 = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
-        call.leave(v0, v0Value26);
-        call.leave(v1, v1Value18);
+        const uint32_t oldFxHandleAt = oldArcOffset + fxHandlesBase;
+        const uint32_t listCLUTstates2 = element<&GameBss::listCLUTstates>(oldClutStateAt);
+        const uint32_t listFxHandles2 = element<&GameBss::listFxHandles>(oldFxHandleAt);
+        arcOffset = call.reg(s0) << 5;
+        clutStateBelowMod = wide(listCLUTstates2) < wide(clutMod_924);
+        const uint32_t sphereCentreAt2 = call.sp() + offsetof(ForceFieldUpdateFrame, sphereCentre);
+        call.leave(v0, clutStateBelowMod);
+        call.leave(v1, arcOffset);
         call.leave(a0, listFxHandles2);
         call.leave(a1, listCLUTstates2);
-        call.leave(a2, a2Value3);
+        call.leave(a2, sphereCentreAt2);
         call.leave(a3, mat3);
         call.leave(t0, clutMod_924);
     }
-    if (wide(v0Value26) != 0)
+    if (wide(clutStateBelowMod) != 0)
         call.leave64(a1, wide(clutMod_924));
     call.leave(s0, call.reg(s0) + 1);
-    if (call.callGuest(8, kElectricArcPacketUpdate, kAfterArcUpdate, {argIn64(t0, call.reg64(s2)), argIn(a1, call.reg(a1) + v1Value18)})) return;
+    if (call.callGuest(8, kElectricArcPacketUpdate, kAfterArcUpdate, {argIn64(t0, call.reg64(s2)), argIn(a1, call.reg(a1) + arcOffset)})) return;
 afterArcUpdate:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 16);
     if (call.reg64(v0) != 0)

@@ -318,7 +318,7 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
     {
         c0_015 = 0x3c75c28fu; // 0.015f
         f[1] = c0_015;
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t fxPointArg = call.reg64(sp);
         const uint64_t ferrisWheel = call.reg64(a0);
         const uint32_t ferrisWheelPlus48 = static_cast<uint32_t>(ferrisWheel) + 0x30;
         as<FerrisWheelUpdateFallingFrame>(call.sp())->savedF20 = f[20];
@@ -330,7 +330,7 @@ TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
         as<FerrisWheel>(static_cast<uint32_t>(ferrisWheel))->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(difference2));
         call.leave(a0, csPlus32);
         call.leave(a1, ferrisWheelPlus48);
-        call.leave64(a2, a2Value);
+        call.leave64(a2, fxPointArg);
         call.leave64(s0, ferrisWheel);
         ferrisWheelSaved = call.reg(s0);
     }
@@ -415,7 +415,7 @@ afterMathfAddVector:
     // type: a3 HierCsPool
     {
         positionX = as<HierCsPool>(call.reg(a3))->positionX;
-        const uint32_t s1Value = call.sp() + offsetof(FerrisWheelUpdateFallingFrame, fxPointX);
+        const uint32_t fxPointAt = call.sp() + offsetof(FerrisWheelUpdateFallingFrame, fxPointX);
         f[1] = 0x40f00000u;
         as<FerrisWheelUpdateFallingFrame>(call.sp())->fxPointX = positionX;
         f[20] = 0x3f800000u;
@@ -427,10 +427,10 @@ afterMathfAddVector:
         as<FerrisWheelUpdateFallingFrame>(call.sp())->fxPointY = positionY;
         as<FerrisWheelUpdateFallingFrame>(call.sp())->fxPointZ = 0x40f00000u;
         call.leave(at, 0x3f800000);
-        call.leave(a0, s1Value);
+        call.leave(a0, fxPointAt);
         call.leave(a1, 0x43);
         call.leave(a2, 0);
-        call.leave(s1, s1Value);
+        call.leave(s1, fxPointAt);
     }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
@@ -444,13 +444,13 @@ afterParticleGetParticle:
     {
         f[3] = 0x41c80000u;
         asFloat2 = bozo::ps2f::fromInt(state_7982);
-        const uint32_t v0Value = state_7982 >> 31;
-        const uint32_t v0Value2 = state_7982 + v0Value;
+        const uint32_t signBit = state_7982 >> 31;
+        const uint32_t roundedState = state_7982 + signBit;
         c0_4 = 0x3ecccccdu; // 0.4f
-        const uint32_t v0Value3 = static_cast<uint32_t>(static_cast<int32_t>(v0Value2) >> 1);
+        const uint32_t halfState = static_cast<uint32_t>(static_cast<int32_t>(roundedState) >> 1);
         {
             const uint32_t quotient = bozo::fdiv(ctx, asFloat2, 0x41c80000u);
-            const uint32_t f0Value = v0Value3;
+            const uint32_t f0Value = halfState;
             const uint32_t asFloat = bozo::ps2f::fromInt(f0Value);
             const uint32_t sum = bozo::fadd(ctx, asFloat, f[20]);
             const uint32_t difference = bozo::fsub(ctx, c0_4, quotient);
@@ -482,9 +482,9 @@ afterAnimationPause:
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->drawMe = 0;
         const uint32_t state_798 = sdata->state_798;
-        const uint32_t v1Value = state_798 + 1;
+        const uint32_t statePlusOne = state_798 + 1;
         call.leave(v0, hierCsPool);
-        call.leave(v1, v1Value);
+        call.leave(v1, statePlusOne);
     }
 nextState:
     call.move(a0, s1);
@@ -532,9 +532,9 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     uint64_t hitFound2;
     uint32_t cs8;
     uint32_t updateFerrisWheelJumps;
-    uint32_t v0Value2;
-    uint32_t v0Value5;
-    uint32_t v1Value;
+    uint32_t csWord;
+    uint32_t stageBelow4;
+    uint32_t stageBelow4b;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -638,7 +638,7 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     call.open64(0xd0, {{s0, 0x80}, {ra, 0xb0}, {s2, 0xa0}, {s1, 0x90}});
     // type: a0 FerrisWheel
     {
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t ferrisArg = call.reg64(a0);
         as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedF20 = f[20];
         const uint64_t firstPoint2 = call.read<uint64_t>(0x4e0000u + 0x5100);
         const uint64_t firstPointHigh = call.read<uint64_t>(0x4e5100u + 8);
@@ -656,7 +656,7 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
         call.leave(a2, 0x4e5110u);
         call.leave64(a3, firstPoint2);
         call.leave64(t0, firstPointHigh);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, ferrisArg);
         self = call.reg(s0);
     }
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
@@ -668,13 +668,13 @@ afterInitTakeHitInfo1:
         goto done;
     {
         const uint32_t cs = as<FerrisWheel>(self)->cs;
-        v0Value2 = call.read<uint32_t>(cs);
+        csWord = call.read<uint32_t>(cs);
         const uint64_t savedS2 = as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->savedS2;
-        call.leave(v0, v0Value2);
+        call.leave(v0, csWord);
         call.leave(a1, cs);
         call.leave64(s2, savedS2);
     }
-    if (wide(v0Value2) == 0)
+    if (wide(csWord) == 0)
         goto noHier;
     running = as<FerrisWheel>(self)->running;
     call.leave(v0, running);
@@ -691,9 +691,9 @@ afterUpdateFerrisWheelSound:
     {
         const uint32_t stage = as<FerrisWheel>(self)->stage;
         const uint32_t cs2 = as<FerrisWheel>(self)->cs;
-        const uint32_t v0Value3 = stage << 4;
+        const uint32_t stageOffset = stage << 4;
         f[4] = 0;
-        const uint32_t fVector = self + v0Value3;
+        const uint32_t fVector = self + stageOffset;
         {
              // type: cs2 HierCsPool
             const uint32_t positionY = as<HierCsPool>(cs2)->positionY;
@@ -796,16 +796,16 @@ afterHdHatTest:
         stage3 = as<FerrisWheel>(self)->stage;
         {
             const uint32_t f1Value2 = std::bit_cast<uint32_t>(as<FVector>(cs8 + 0x10)->z);
-            v0Value5 = static_cast<int64_t>(wide(stage3)) < 4;
+            stageBelow4 = static_cast<int64_t>(wide(stage3)) < 4;
             const uint32_t difference3 = bozo::fsub(ctx, f1Value2, f[0]);
             as<FVector>(cs8 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(difference3));
             f[1] = difference3;
         }
-        call.leave(v0, v0Value5);
+        call.leave(v0, stageBelow4);
         call.leave(a0, cs8);
         call.leave(a1, stage3);
     }
-    if (wide(v0Value5) != 0)
+    if (wide(stageBelow4) != 0)
     {
         {
             f2Value = std::bit_cast<uint32_t>(as<FVector>(self + 0x40)->z);
@@ -820,11 +820,11 @@ afterHdHatTest:
         }
     }
     {
-        const uint32_t a1Value5 = stage3 << 4;
+        const uint32_t stageOffset2 = stage3 << 4;
         const uint32_t cs8Plus16 = cs8 + 0x10;
-        const uint32_t a1Value6 = a1Value5 + 0x50;
-        const uint32_t a1Value7 = self + a1Value6;
-        if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D, {argIn(a0, cs8Plus16), argIn(a1, a1Value7)})) return;
+        const uint32_t wayPointOffset = stageOffset2 + 0x50;
+        const uint32_t wayPointAt = self + wayPointOffset;
+        if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D, {argIn(a0, cs8Plus16), argIn(a1, wayPointAt)})) return;
     }
 afterMathfManhatDist2D:
     call.leave(at, 0x42480000); // 50.0f
@@ -835,12 +835,12 @@ afterMathfManhatDist2D:
         {
             const uint32_t stage5 = as<FerrisWheel>(self)->stage;
             const uint32_t stage6 = stage5 + 1;
-            v1Value = static_cast<int64_t>(wide(stage6)) < 4;
+            stageBelow4b = static_cast<int64_t>(wide(stage6)) < 4;
             as<FerrisWheel>(self)->stage = stage6;
             call.leave(v0, stage6);
-            call.leave(v1, v1Value);
+            call.leave(v1, stageBelow4b);
         }
-        if (wide(v1Value) != 0)
+        if (wide(stageBelow4b) != 0)
             goto afterTerminateFerrisWheelSound;
         {
             const uint32_t cs9 = as<FerrisWheel>(self)->cs;
@@ -874,12 +874,12 @@ byStage:
             goto afterAnimationSetSpeed4;
     }
     {
-        const uint32_t v1Value2 = call.reg(v1) << 2;
-        const uint32_t v0Value7 = call.reg(v0) + 0x5120;
-        const uint32_t v1Value3 = v1Value2 + v0Value7;
-        updateFerrisWheelJumps = element<&GameConst::updateFerrisWheelJumps>(v1Value3);
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value3);
+        const uint32_t stageOffset3 = call.reg(v1) << 2;
+        const uint32_t jumpTable = call.reg(v0) + 0x5120;
+        const uint32_t jumpAt = stageOffset3 + jumpTable;
+        updateFerrisWheelJumps = element<&GameConst::updateFerrisWheelJumps>(jumpAt);
+        call.leave(v0, jumpTable);
+        call.leave(v1, jumpAt);
         call.leave(a0, updateFerrisWheelJumps);
     }
     {

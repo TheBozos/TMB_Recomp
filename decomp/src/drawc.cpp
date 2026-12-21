@@ -380,7 +380,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.leave(a0, 0x490000);
     call.leave(twoN, call.reg(n) << 1);
     {
-        const uint32_t s3Value = 0x490000u - 0x2100; // drawGifBuf
+        const uint32_t drawGifBufAt = 0x490000u - 0x2100; // drawGifBuf
         f[0] = 0x3f800000u;
         const uint64_t dword0 = as<QwData>(call.reg(s7))->dword0;
         f[1] = 0xbf800000u;
@@ -388,7 +388,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
         const uint64_t dword1 = as<QwData>(call.reg(s7))->dword1;
         call.leave(at, 0xbf800000u);
         call.leave64(v0, dword1);
-        call.leave(s3, s3Value);
+        call.leave(s3, drawGifBufAt);
     }
     tmb::decomp::lifted::st128(call, (call.sp() + offsetof(DrawNonTexSpriteFrame, vertexCount)), &call.ctx->r[v1]);
     call.move(s7, sp);
@@ -414,11 +414,11 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     call.leave(last, call.reg(n) - 0x1);
 copyPoints:
     {
-        const uint32_t v0Value = call.reg(a1) << 4;
-        const uint32_t v0Value2 = v0Value + call.reg(a2);
-        const uint32_t a1Value = call.reg(a1) + 1;
-        call.leave(v0, v0Value2);
-        call.leave(a1, a1Value);
+        const uint32_t pointOffset = call.reg(a1) << 4;
+        const uint32_t pointAt = pointOffset + call.reg(a2);
+        const uint32_t pointIndexNext = call.reg(a1) + 1;
+        call.leave(v0, pointAt);
+        call.leave(a1, pointIndexNext);
     }
     tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
     call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(n)));
@@ -497,11 +497,11 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
-        const uint64_t a1Value2 = 0x48df00ull & 0x7fffffffull;
+        const uint64_t gifBufPhys = 0x48df00ull & 0x7fffffffull;
         call.leave64(v0, 0x7fffffffull);
         call.leave(v1, 0x10000000);
         call.leave64(a0, 0x1000a020ull);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, gifBufPhys);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC
     call.leave64(v1, call.reg64(v1) | 0xa030ull);
@@ -628,11 +628,11 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     call.leave(last, call.reg(n) - 0x1);
 copyPoints:
     {
-        const uint32_t v0Value = call.reg(a1) << 4;
-        const uint32_t v0Value2 = v0Value + call.reg(a2);
-        const uint32_t a1Value = call.reg(a1) + 1;
-        call.leave(v0, v0Value2);
-        call.leave(a1, a1Value);
+        const uint32_t pointOffset = call.reg(a1) << 4;
+        const uint32_t pointAt = pointOffset + call.reg(a2);
+        const uint32_t pointIndexNext = call.reg(a1) + 1;
+        call.leave(v0, pointAt);
+        call.leave(a1, pointIndexNext);
     }
     tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
     call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(n)));
@@ -716,12 +716,12 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
-        const uint32_t a1Value2 = call.reg(s7) + 0x1f00;
-        const uint64_t a1Value3 = wide(a1Value2) & 0x7fffffffull;
+        const uint32_t lineGifBufAt = call.reg(s7) + 0x1f00;
+        const uint64_t lineGifBufPhys = wide(lineGifBufAt) & 0x7fffffffull;
         call.leave64(v0, 0x7fffffffull);
         call.leave(v1, 0x10000000);
         call.leave64(a0, 0x1000a020ull);
-        call.leave64(a1, a1Value3);
+        call.leave64(a1, lineGifBufPhys);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC
     call.leave64(v1, call.reg64(v1) | 0xa030ull);

@@ -89,8 +89,8 @@ TMB_RESUMES(0x11ffb8, 0x11ffd0u, 0x11ffecu, 0x11fff4u);
 TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
 {
     uint32_t rootCount;
-    uint64_t v0Value2;
-    uint64_t v0Value4;
+    uint64_t nodeOpcode;
+    uint64_t nodeOpcode2;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -158,19 +158,19 @@ afterDbsRelocateViaPtrListFile:
 nextGlobal:
     {
         const uint32_t hierHeadRef = call.reg(s2) + call.reg(v0);
-        const uint32_t s0Value = nodeIndex + 1;
+        const uint32_t nextNodeIndex = nodeIndex + 1;
         const uint32_t head = as<HierHeadRef>(hierHeadRef)->head;
         const uint32_t word = as<hierhead>(head)->word;
-        v0Value2 = wide(word) & 0x3full;
-        const uint64_t s3Value = call.reg64(s3);
-        call.leave64(v0, v0Value2);
+        nodeOpcode = wide(word) & 0x3full;
+        const uint64_t fileIndex = call.reg64(s3);
+        call.leave64(v0, nodeOpcode);
         call.leave(v1, 7);
         call.leave(a0, head);
-        call.leave64(a1, s3Value);
-        call.leave(s0, s0Value);
+        call.leave64(a1, fileIndex);
+        call.leave(s0, nextNodeIndex);
         nodeIndex = call.reg(s0);
     }
-    if (v0Value2 == 7ull)
+    if (nodeOpcode == 7ull)
     {
          if (call.callGuest(8, kAnimationSetGlobal, kAfterAnimationSetGlobal)) return;
     afterAnimationSetGlobal:
@@ -207,25 +207,25 @@ nextNode:
         as<DbInitDbFrame>(call.sp())->traverseX = 0;
         as<DbInitDbFrame>(call.sp())->traverseY = 0;
         const uint32_t hierHeadRef2 = call.reg(s2) + call.reg(a0);
-        const uint32_t a0Value = call.reg(a0) + 4;
-        const uint32_t s0Value2 = nodeIndex + 1;
+        const uint32_t nodeRefOffset = call.reg(a0) + 4;
+        const uint32_t nextNodeIndex2 = nodeIndex + 1;
         const uint32_t head2 = as<HierHeadRef>(hierHeadRef2)->head;
-        const uint32_t a0Value2 = ngpFile + a0Value;
+        const uint32_t nodeRefAt = ngpFile + nodeRefOffset;
         as<DbInitDbFrame>(call.sp())->traverseZ = 0;
-        const uint32_t a1Value = call.reg(s5) - 0x598;
+        const uint32_t traverseParam = call.reg(s5) - 0x598;
         const uint32_t word2 = as<hierhead>(head2)->word;
-        v0Value4 = wide(word2) & 0x3full;
-        const uint64_t a2Value = call.reg64(sp);
-        call.leave64(v0, v0Value4);
+        nodeOpcode2 = wide(word2) & 0x3full;
+        const uint64_t traverseAt = call.reg64(sp);
+        call.leave64(v0, nodeOpcode2);
         call.leave(v1, 7);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
-        call.leave64(a2, a2Value);
+        call.leave(a0, nodeRefAt);
+        call.leave(a1, traverseParam);
+        call.leave64(a2, traverseAt);
         call.leave(a3, head2);
-        call.leave(s0, s0Value2);
+        call.leave(s0, nextNodeIndex2);
         nodeIndex = call.reg(s0);
     }
-    if (v0Value4 == 7ull)
+    if (nodeOpcode2 == 7ull)
     {
         call.leave(v1, 0x1b0000);
         call.move(a0, a3);
@@ -233,9 +233,9 @@ nextNode:
             goto nodeDone;
         {
             const uint32_t game = sdata->game;
-            const uint32_t v0Value5 = game + call.reg(v1);
-            const uint32_t vehicleAnimInstance = fieldAt<&TheGame::vehicleAnimInstance>(v0Value5 + 0x3fd8);
-            call.leave(v0, v0Value5);
+            const uint32_t animInstanceAt = game + call.reg(v1);
+            const uint32_t vehicleAnimInstance = fieldAt<&TheGame::vehicleAnimInstance>(animInstanceAt + 0x3fd8);
+            call.leave(v0, animInstanceAt);
             if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance, {argIn(a1, vehicleAnimInstance)})) return;
         }
     afterAnimationSetInstance:
@@ -289,19 +289,19 @@ TMB_WAITS(0x11f8e8);
 TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, none)
 {
     uint32_t word;
-    uint32_t a2Value2;
+    uint32_t nodeId;
     uint32_t carLocked;
     uint32_t carLocked2;
     uint32_t carLocked3;
     uint32_t gameMode;
-    uint64_t v0Value10;
-    uint32_t v0Value11;
-    uint64_t v0Value16;
-    uint32_t v0Value17;
-    uint32_t v0Value22;
-    uint64_t v0Value24;
-    uint64_t v0Value4;
-    uint32_t v0Value5;
+    uint64_t notCar1c0;
+    uint32_t moreCars2;
+    uint64_t notCar40;
+    uint32_t moreCars3;
+    uint32_t isPickupId;
+    uint64_t idFlags;
+    uint64_t notCar180;
+    uint32_t moreCars;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, sp = 29, ra = 31
@@ -374,19 +374,19 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         const uint64_t matrix = call.reg64(a2);
-        const uint64_t a1Value = call.reg64(a1);
+        const uint64_t atArg = call.reg64(a1);
         const uint64_t hierhead2 = call.reg64(a0);
         word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        a2Value2 = word >> 18;
+        nodeId = word >> 18;
         call.leave(a0, word);
-        call.leave(a2, a2Value2);
-        call.leave64(a3, a1Value);
+        call.leave(a2, nodeId);
+        call.leave64(a3, atArg);
         call.leave64(t0, matrix);
         call.leave(t1, word);
         call.leave64(s0, hierhead2);
         hierhead2Saved = call.reg(s0);
     }
-    if (wide(a2Value2) == 0)
+    if (wide(nodeId) == 0)
     {
         call.leave64(v1, wide(word) & 0x3full);
         {
@@ -412,13 +412,13 @@ checkId13:
     }
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value2 = game + 0x1a8000u;
-        const uint32_t v1Value = game + 0x1b0000u;
-        gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
-        const uint32_t level = fieldAt<&TheGame::level>(v1Value + 0x3db0);
-        fieldAt<&FinalBoss::carUnlockNode>(v0Value2 + 0x3e40) = hierhead2Saved;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
+        const uint32_t gameModePage = game + 0x1a8000u;
+        const uint32_t levelPage = game + 0x1b0000u;
+        gameMode = fieldAt<&TheGame::gameMode>(gameModePage + 0x6650);
+        const uint32_t level = fieldAt<&TheGame::level>(levelPage + 0x3db0);
+        fieldAt<&FinalBoss::carUnlockNode>(gameModePage + 0x3e40) = hierhead2Saved;
+        call.leave(v0, gameModePage);
+        call.leave(v1, levelPage);
         call.leave(a0, 1);
         call.leave(a1, gameMode);
         call.leave(a3, level);
@@ -437,10 +437,10 @@ checkId13:
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint32_t a1Value2 = shell + 0x1a2c8u;
+            const uint32_t carSelectIdsAt = shell + 0x1a2c8u;
             call.leave(v1, 0);
             call.leave(a0, 0);
-            call.leave(a1, a1Value2);
+            call.leave(a1, carSelectIdsAt);
             call.leave(a2, shell);
         }
         while (true)
@@ -449,32 +449,32 @@ checkId13:
             // type: a1 ShellInfo 0x1a2c8
             {
                 const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(a1));
-                const uint32_t a1Value3 = call.reg(a1) + 4;
-                v0Value4 = wide(carSelectId) ^ 0x180ull;
-                call.leave64(v0, v0Value4);
-                call.leave(a1, a1Value3);
+                const uint32_t nextCarSelectId = call.reg(a1) + 4;
+                notCar180 = wide(carSelectId) ^ 0x180ull;
+                call.leave64(v0, notCar180);
+                call.leave(a1, nextCarSelectId);
             }
-            if (v0Value4 == 0)
+            if (notCar180 == 0)
                 call.leave64(a0, call.reg64(v1));
             {
-                const uint32_t v1Value2 = call.reg(v1) + 1;
-                v0Value5 = static_cast<int64_t>(wide(v1Value2)) < 16;
-                call.leave(v0, v0Value5);
-                call.leave(v1, v1Value2);
+                const uint32_t nextCar = call.reg(v1) + 1;
+                moreCars = static_cast<int64_t>(wide(nextCar)) < 16;
+                call.leave(v0, moreCars);
+                call.leave(v1, nextCar);
             }
-            if (wide(v0Value5) == 0)
+            if (wide(moreCars) == 0)
                 break;
             if (call.checkpoint(32, kFindCar180)) return;
         }
         {
-            const uint32_t a0Value2 = call.reg(a0) << 2;
-            const uint32_t v0Value7 = call.reg(a2) + 0x1a18cu;
-            const uint32_t v0Value8 = v0Value7 + a0Value2;
+            const uint32_t carOffset = call.reg(a0) << 2;
+            const uint32_t carLockedBase = call.reg(a2) + 0x1a18cu;
+            const uint32_t carLockedAt = carLockedBase + carOffset;
             // type: v0Value8 ShellInfo 0x1a18c
-            carLocked = element<&ShellInfo::carLocked>(v0Value8);
-            call.leave(v0, v0Value8);
+            carLocked = element<&ShellInfo::carLocked>(carLockedAt);
+            call.leave(v0, carLockedAt);
             call.leave(v1, carLocked);
-            call.leave(a0, a0Value2);
+            call.leave(a0, carOffset);
         }
         if (wide(carLocked) == 0)
         {
@@ -491,10 +491,10 @@ checkId13:
     }
     {
         const uint32_t shell2 = sdata->shell;
-        const uint32_t a1Value4 = shell2 + 0x1a2c8u;
+        const uint32_t carSelectIdsAt2 = shell2 + 0x1a2c8u;
         call.leave(v1, 0);
         call.leave(a0, 0);
-        call.leave(a1, a1Value4);
+        call.leave(a1, carSelectIdsAt2);
         call.leave(a2, shell2);
     }
     while (true)
@@ -503,32 +503,32 @@ findCar1c0:
         // type: a1 ShellInfo 0x1a2c8
         {
             const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(call.reg(a1));
-            const uint32_t a1Value5 = call.reg(a1) + 4;
-            v0Value10 = wide(carSelectId2) ^ 0x1c0ull;
-            call.leave64(v0, v0Value10);
-            call.leave(a1, a1Value5);
+            const uint32_t nextCarSelectId2 = call.reg(a1) + 4;
+            notCar1c0 = wide(carSelectId2) ^ 0x1c0ull;
+            call.leave64(v0, notCar1c0);
+            call.leave(a1, nextCarSelectId2);
         }
-        if (v0Value10 == 0)
+        if (notCar1c0 == 0)
             call.leave64(a0, call.reg64(v1));
         {
-            const uint32_t v1Value3 = call.reg(v1) + 1;
-            v0Value11 = static_cast<int64_t>(wide(v1Value3)) < 16;
-            call.leave(v0, v0Value11);
-            call.leave(v1, v1Value3);
+            const uint32_t nextCar2 = call.reg(v1) + 1;
+            moreCars2 = static_cast<int64_t>(wide(nextCar2)) < 16;
+            call.leave(v0, moreCars2);
+            call.leave(v1, nextCar2);
         }
-        if (wide(v0Value11) == 0)
+        if (wide(moreCars2) == 0)
             break;
         if (call.checkpoint(32, kFindCar1c0)) return;
     }
     {
-        const uint32_t a0Value3 = call.reg(a0) << 2;
-        const uint32_t v0Value13 = call.reg(a2) + 0x1a18cu;
-        const uint32_t v0Value14 = v0Value13 + a0Value3;
+        const uint32_t carOffset2 = call.reg(a0) << 2;
+        const uint32_t carLockedBase2 = call.reg(a2) + 0x1a18cu;
+        const uint32_t carLockedAt2 = carLockedBase2 + carOffset2;
         // type: v0Value14 ShellInfo 0x1a18c
-        carLocked2 = element<&ShellInfo::carLocked>(v0Value14);
-        call.leave(v0, v0Value14);
+        carLocked2 = element<&ShellInfo::carLocked>(carLockedAt2);
+        call.leave(v0, carLockedAt2);
         call.leave(v1, carLocked2);
-        call.leave(a0, a0Value3);
+        call.leave(a0, carOffset2);
     }
     if (wide(carLocked2) == 0)
     {
@@ -546,10 +546,10 @@ checkOnePlayer:
     }
     {
         const uint32_t shell3 = sdata->shell;
-        const uint32_t a1Value6 = shell3 + 0x1a2c8u;
+        const uint32_t carSelectIdsAt3 = shell3 + 0x1a2c8u;
         call.leave(v1, 0);
         call.leave(a0, 0);
-        call.leave(a1, a1Value6);
+        call.leave(a1, carSelectIdsAt3);
         call.leave(a2, shell3);
     }
     while (true)
@@ -558,33 +558,33 @@ findCar40:
         // type: a1 ShellInfo 0x1a2c8
         {
             const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(call.reg(a1));
-            const uint32_t a1Value7 = call.reg(a1) + 4;
-            v0Value16 = wide(carSelectId3) ^ 0x40ull;
-            call.leave64(v0, v0Value16);
-            call.leave(a1, a1Value7);
+            const uint32_t nextCarSelectId3 = call.reg(a1) + 4;
+            notCar40 = wide(carSelectId3) ^ 0x40ull;
+            call.leave64(v0, notCar40);
+            call.leave(a1, nextCarSelectId3);
         }
-        if (v0Value16 == 0)
+        if (notCar40 == 0)
             call.leave64(a0, call.reg64(v1));
         {
-            const uint32_t v1Value4 = call.reg(v1) + 1;
-            v0Value17 = static_cast<int64_t>(wide(v1Value4)) < 16;
-            call.leave(v0, v0Value17);
-            call.leave(v1, v1Value4);
+            const uint32_t nextCar3 = call.reg(v1) + 1;
+            moreCars3 = static_cast<int64_t>(wide(nextCar3)) < 16;
+            call.leave(v0, moreCars3);
+            call.leave(v1, nextCar3);
         }
-        if (wide(v0Value17) == 0)
+        if (wide(moreCars3) == 0)
             break;
         if (call.checkpoint(32, kFindCar40)) return;
     }
     {
-        const uint32_t a0Value4 = call.reg(a0) << 2;
-        const uint32_t v0Value19 = call.reg(a2) + 0x1a18cu;
-        const uint32_t v0Value20 = v0Value19 + a0Value4;
+        const uint32_t carOffset3 = call.reg(a0) << 2;
+        const uint32_t carLockedBase3 = call.reg(a2) + 0x1a18cu;
+        const uint32_t carLockedAt3 = carLockedBase3 + carOffset3;
         // type: v0Value20 ShellInfo 0x1a18c
-        carLocked3 = element<&ShellInfo::carLocked>(v0Value20);
+        carLocked3 = element<&ShellInfo::carLocked>(carLockedAt3);
         const uint64_t savedRa = as<DbProcInteractiveFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value20);
+        call.leave(v0, carLockedAt3);
         call.leave(v1, carLocked3);
-        call.leave(a0, a0Value4);
+        call.leave(a0, carOffset3);
         call.leave64(ra, savedRa);
     }
     if (wide(carLocked3) != 0)
@@ -596,8 +596,8 @@ findCar40:
     call.leave(v0, as<hierhead>(hierhead2Saved)->word);
 keepNode:
     {
-        const uint64_t v0Value21 = call.reg64(v0) & 0xffffffffffffffc0ull;
-        call.leave64(v0, v0Value21);
+        const uint64_t wordNoOpcode = call.reg64(v0) & 0xffffffffffffffc0ull;
+        call.leave64(v0, wordNoOpcode);
         call.leave(v1, 0xffffffc0u);
     }
     goto setOpcode9;
@@ -710,10 +710,10 @@ checkWeapon:
             goto checkPickup;
     }
     {
-        const uint64_t a2Value3 = call.reg64(a2);
+        const uint64_t weaponId = call.reg64(a2);
         const uint32_t weapons = call.reg(v0) + 0x190c20u;
         const uint64_t node = call.reg64(s0);
-        if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode, {argIn(a0, weapons), argIn64(a1, a2Value3), argIn64(a2, node)})) return;
+        if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode, {argIn(a0, weapons), argIn64(a1, weaponId), argIn64(a2, node)})) return;
     }
 afterAddWeaponEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
@@ -722,20 +722,20 @@ afterAddWeaponEpNode:
     return;
 checkPickup:
     {
-        const uint32_t a1Value8 = call.reg(a2) - 0x1388;
-        v0Value22 = wide(a1Value8) < 0x5aull;
-        call.leave(a1, a1Value8);
+        const uint32_t pickupIndex = call.reg(a2) - 0x1388;
+        isPickupId = wide(pickupIndex) < 0x5aull;
+        call.leave(a1, pickupIndex);
     }
     {
-        const bool c = wide(v0Value22) == 0;
+        const bool c = wide(isPickupId) == 0;
         call.leave(v0, sdata->game);
         if (c)
             goto checkStand;
     }
     {
         const uint64_t node5 = call.reg64(s0);
-        const uint32_t a0Value8 = call.reg(v0) + 0x19be40u;
-        if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode, {argIn(a0, a0Value8), argIn64(a2, node5)})) return;
+        const uint32_t pickupsAt = call.reg(v0) + 0x19be40u;
+        if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode, {argIn(a0, pickupsAt), argIn64(a2, node5)})) return;
     }
 afterAddPickupEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
@@ -751,12 +751,12 @@ checkStand:
     }
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t matArgAt = call.reg64(a3);
         const uint64_t node4 = call.reg64(s0);
-        const uint32_t a0Value10 = game2 + 0x19e0c0u;
+        const uint32_t standsAt = game2 + 0x19e0c0u;
         const uint64_t mat = call.reg64(t0);
         call.leave(v0, game2);
-        if (call.callGuest(8, kAddStand, kAfterAddStand, {argIn(a0, a0Value10), argIn64(a1, node4), argIn64(a2, a3Value), argIn64(a3, mat)})) return;
+        if (call.callGuest(8, kAddStand, kAfterAddStand, {argIn(a0, standsAt), argIn64(a1, node4), argIn64(a2, matArgAt), argIn64(a3, mat)})) return;
     }
 afterAddStand:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
@@ -802,10 +802,10 @@ checkFlagged:
         if (!c)
         {
             {
-                v0Value24 = call.reg64(a0) & 0x3ff80ull;
+                idFlags = call.reg64(a0) & 0x3ff80ull;
             }
             {
-                const bool c = v0Value24 == 0;
+                const bool c = idFlags == 0;
                 call.leave(v0, 0xffffffc0);
                 if (c)
                 {
@@ -834,11 +834,11 @@ checkFlagged:
     }
     {
         const uint32_t game3 = sdata->game;
-        const uint32_t v1Value5 = game3 + 0x180000u;
-        fieldAt<&TheGame::skidMarksNode>(v1Value5 + 0x3910) = hierhead2Saved;
+        const uint32_t skidMarksPage = game3 + 0x180000u;
+        fieldAt<&TheGame::skidMarksNode>(skidMarksPage + 0x3910) = hierhead2Saved;
         const uint32_t word2 = as<hierhead>(hierhead2Saved)->word;
         call.leave(v0, word2);
-        call.leave(v1, v1Value5);
+        call.leave(v1, skidMarksPage);
         call.leave(a0, 0xffffffc0u);
     }
 maskOpcode:
@@ -914,10 +914,10 @@ checkHud:
             goto checkSuburb;
     }
     {
-        const uint64_t a2Value4 = call.reg64(a2);
-        const uint32_t a0Value12 = call.reg(v0) + 0x163070u;
+        const uint64_t freewayId = call.reg64(a2);
+        const uint32_t freewayAt = call.reg(v0) + 0x163070u;
         const uint64_t node2 = call.reg64(s0);
-        if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode, {argIn(a0, a0Value12), argIn64(a1, a2Value4), argIn64(a2, node2)})) return;
+        if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode, {argIn(a0, freewayAt), argIn64(a1, freewayId), argIn64(a2, node2)})) return;
     }
 afterFreewayAddNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
@@ -957,10 +957,10 @@ checkHighway:
             goto check0x297c;
     }
     {
-        const uint64_t a2Value5 = call.reg64(a2);
-        const uint32_t a0Value14 = call.reg(v0) + 0x1633e0u;
+        const uint64_t loopId = call.reg64(a2);
+        const uint32_t highwayLoopAt = call.reg(v0) + 0x1633e0u;
         const uint64_t node3 = call.reg64(s0);
-        if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode, {argIn(a0, a0Value14), argIn64(a1, a2Value5), argIn64(a2, node3)})) return;
+        if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode, {argIn(a0, highwayLoopAt), argIn64(a1, loopId), argIn64(a2, node3)})) return;
     }
 afterHighwayLoopAddNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
@@ -983,11 +983,11 @@ check0x297c:
             }
             {
                 const uint32_t game4 = sdata->game;
-                const uint32_t v1Value6 = game4 + 0x1a8000u;
+                const uint32_t driveInPage = game4 + 0x1a8000u;
                 // type: v1Value6 TheGame 0x1a8000
-                element<&TheGame::driveIn>(v1Value6 + 0x2ab0).switchNode = hierhead2Saved;
+                element<&TheGame::driveIn>(driveInPage + 0x2ab0).switchNode = hierhead2Saved;
                 call.leave64(v0, 0x1a8000ull);
-                call.leave(v1, v1Value6);
+                call.leave(v1, driveInPage);
             }
             call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
             call.leave(sp, call.sp() + 0x20);

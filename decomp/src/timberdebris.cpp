@@ -109,9 +109,9 @@ TMB_ROUTINE(0x1895b0, "InitAfter__16TimberDebrisPool", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            timberDebris = static_cast<uint32_t>(a0Value);
-            call.leave64(s0, a0Value);
+            const uint64_t selfArg = call.reg64(a0);
+            timberDebris = static_cast<uint32_t>(selfArg);
+            call.leave64(s0, selfArg);
             call.leave(s1, 10);
         }
     }
@@ -281,7 +281,7 @@ TMB_WAITS(0x189c08);
 // (terrainGetQuickHAT); type 1, hdHatTest(pos, normal, 0); any other type 0. s0 keeps pos.
 TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
 {
-    uint32_t v0Value;
+    uint32_t hierTypeBits;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
@@ -303,11 +303,11 @@ TMB_ROUTINE(0x1898c0, "TestHAT__12TimberDebrisP8_fvectorT1", calls, none)
             const uint64_t pos = call.reg64(a1);
             const uint32_t hierhead2 = as<TimberDebris>(call.arg(0))->hier;
             // type: hierhead2 hierhead
-            v0Value = as<hierhead>(hierhead2)->word >> 7;
-            call.leave(v0, v0Value);
+            hierTypeBits = as<hierhead>(hierhead2)->word >> 7;
+            call.leave(v0, hierTypeBits);
             call.leave64(s0, pos);
         }
-        const uint32_t type = v0Value & 0x7ff;
+        const uint32_t type = hierTypeBits & 0x7ff;
         call.leave(v1, type);
         call.move(a1, a2);
         if (type == 0)
@@ -381,21 +381,21 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         {
             {
                 const uint64_t destructible2 = call.reg64(a1);
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x10;
+                const uint64_t selfArg = call.reg64(a0);
+                const uint32_t bodyAt = static_cast<uint32_t>(selfArg) + 0x10;
                 const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(destructible2))->node;
                 // type: hierswitch2 hierswitch
                 const uint32_t children = as<hierswitch>(hierswitch2)->children[2];
-                const uint64_t s0Value = a0Value;
-                timberDebris = static_cast<uint32_t>(s0Value);
-                const uint64_t s1Value = destructible2;
-                destructible = static_cast<uint32_t>(s1Value);
+                const uint64_t debrisSaved = selfArg;
+                timberDebris = static_cast<uint32_t>(debrisSaved);
+                const uint64_t sourceSaved = destructible2;
+                destructible = static_cast<uint32_t>(sourceSaved);
                 hierswitch2Saved = hierswitch2;
                 call.leave(a0, children);
-                call.leave64(s0, s0Value);
-                call.leave64(s1, s1Value);
+                call.leave64(s0, debrisSaved);
+                call.leave64(s1, sourceSaved);
                 call.leave(s2, hierswitch2);
-                call.leave(s3, s3Value);
+                call.leave(s3, bodyAt);
                 body = call.reg(s3);
                 call.leave(s4, 1);
             }
@@ -490,7 +490,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     uint32_t c0_01;
     uint32_t state;
     uint32_t contact;
-    uint32_t v0Value;
+    uint32_t firstState;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -538,13 +538,13 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     }
     {
         const uint64_t timberDebrisPool = call.reg64(a0);
-        v0Value = as<TimberDebrisPool>(static_cast<uint32_t>(timberDebrisPool))->pieces[0].state;
-        call.leave(v0, v0Value);
+        firstState = as<TimberDebrisPool>(static_cast<uint32_t>(timberDebrisPool))->pieces[0].state;
+        call.leave(v0, firstState);
         call.leave(v1, 0xa);
         call.leave64(s0, timberDebrisPool);
         timberDebris = call.reg(s0);
     }
-    if (wide(v0Value) == 0)
+    if (wide(firstState) == 0)
         goto checkFree;
     call.leave(v1, call.reg(v1) - 0x1);
 nextPiece:
@@ -641,9 +641,9 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
 {
     uint32_t asFloat;
     uint32_t c0_02;
-    uint32_t v0Value;
-    uint64_t v0Value2;
-    uint32_t v1Value2;
+    uint32_t stateBelow20;
+    uint64_t materialId;
+    uint32_t stateBelow81;
     uint32_t viewBits;
     enum
     {
@@ -705,13 +705,13 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
         as<TimberDebrisUpdateFrame>(call.sp())->savedF21 = f[21];
         as<TimberDebrisUpdateFrame>(call.sp())->savedF20 = f[20];
         const uint32_t state = as<TimberDebris>(static_cast<uint32_t>(timberDebris))->state;
-        v0Value = static_cast<int64_t>(wide(state)) < 20;
+        stateBelow20 = static_cast<int64_t>(wide(state)) < 20;
         call.leave(v1, state);
         call.leave64(s1, timberDebris);
         timberDebrisSaved = call.reg(s1);
     }
     {
-        const bool c = wide(v0Value) == 0;
+        const bool c = wide(stateBelow20) == 0;
         call.leave(v0, 0x4f0000);
         if (c)
             goto resting;
@@ -719,17 +719,17 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     {
         const uint32_t timberDebrisSavedPlus16 = timberDebrisSaved + 0x10;
         const uint64_t gravityXY = call.read<uint64_t>(call.reg(v0) - 0x52c0);
-        const uint32_t v1Value = call.reg(v0) - 0x52c0;
-        const uint64_t gravityZW = call.read<uint64_t>(v1Value + 8);
+        const uint32_t gravityAt = call.reg(v0) - 0x52c0;
+        const uint64_t gravityZW = call.read<uint64_t>(gravityAt + 8);
         as<TimberDebrisUpdateFrame>(call.sp())->gravityXY = gravityXY;
-        const uint32_t s3Value = timberDebrisSaved + 0x70;
+        const uint32_t velocityAt = timberDebrisSaved + 0x70;
         const uint64_t force = call.reg64(sp);
         as<TimberDebrisUpdateFrame>(call.sp())->gravityZW = gravityZW;
-        call.leave(v1, v1Value);
+        call.leave(v1, gravityAt);
         call.leave(a0, timberDebrisSavedPlus16);
         call.leave64(a1, force);
         call.leave64(a2, gravityZW);
-        call.leave(s3, s3Value);
+        call.leave(s3, velocityAt);
         call.leave(s4, timberDebrisSavedPlus16);
     }
     if (call.callGuest(8, kApplyWorldForce, kAfterApplyWorldForce)) return;
@@ -741,10 +741,10 @@ afterTimerGetUpdateRate:
         f[0] = call.reg(v0);
         asFloat = bozo::ps2f::fromInt(f[0]);
         f[0] = asFloat;
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t bodySaved = call.reg64(s4);
         f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kResolveForces, kAfterResolveForces, {argIn64(a0, s4Value2)})) return;
+        if (call.callGuest(8, kResolveForces, kAfterResolveForces, {argIn64(a0, bodySaved)})) return;
     }
 afterResolveForces:
     if (call.callGuest(8, kClearForces, kAfterClearForces, {argIn64(a0, call.reg64(s4))})) return;
@@ -773,9 +773,9 @@ afterMathfSubVector:
     {
         const uint32_t cs3 = as<TimberDebris>(timberDebrisSaved)->cs;
         const uint32_t normal = call.sp() + offsetof(TimberDebrisUpdateFrame, groundNormal);
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t hatDebris = call.reg64(s1);
         const uint32_t pos = cs3 + 0x10;
-        call.leave64(a0, s1Value);
+        call.leave64(a0, hatDebris);
         call.leave(a1, pos);
         call.leave(a2, normal);
         call.leave(s2, normal);
@@ -829,13 +829,13 @@ afterTestHAT2:
             const uint32_t hierhead2 = as<hierswitch>(hierswitch2)->children[1];
             // type: hierhead2 hierhead
             const uint32_t word = as<hierhead>(hierhead2)->word;
-            v0Value2 = wide(word) & 0x3full;
-            call.leave64(v0, v0Value2);
+            materialId = wide(word) & 0x3full;
+            call.leave64(v0, materialId);
             call.leave(v1, hierhead2);
             call.leave(a0, hierswitch2);
             call.leave(a1, 9);
         }
-        if (v0Value2 != 9ull)
+        if (materialId != 9ull)
         {
             if (call.callGuest(8, kDeactivate, kAfterDeactivate, {argIn64(a0, call.reg64(s1))})) return;
         afterDeactivate:
@@ -851,11 +851,11 @@ afterTestHAT2:
             f[12] = 0x3e800000u;
             const uint64_t normal3 = call.reg64(s2);
             f[13] = 0x3f333333u; // 0.7f
-            const uint64_t s4Value3 = call.reg64(s4);
+            const uint64_t bodySaved2 = call.reg64(s4);
             f[14] = 0x3f266666u; // 0.65f
             const uint64_t point2 = call.reg64(s0);
             call.leave(at, 0x3e800000);
-            if (call.callGuest(8, kResolveCollision, kAfterResolveCollision2, {argIn64(a0, s4Value3), argIn64(a1, point2), argIn64(a2, normal3)})) return;
+            if (call.callGuest(8, kResolveCollision, kAfterResolveCollision2, {argIn64(a0, bodySaved2), argIn64(a1, point2), argIn64(a2, normal3)})) return;
         }
     afterResolveCollision2:
         call.move(a0, s3);
@@ -927,12 +927,12 @@ resting:
         goto done;
     {
         const uint32_t state4 = call.reg(v1) + 1;
-        v1Value2 = static_cast<int64_t>(wide(state4)) < 81;
+        stateBelow81 = static_cast<int64_t>(wide(state4)) < 81;
         as<TimberDebris>(timberDebrisSaved)->state = state4;
         call.leave(v0, state4);
-        call.leave(v1, v1Value2);
+        call.leave(v1, stateBelow81);
     }
-    if (wide(v1Value2) != 0)
+    if (wide(stateBelow81) != 0)
         goto done;
     as<TimberDebris>(timberDebrisSaved)->state = 0;
     // type: a0 HierCsPool

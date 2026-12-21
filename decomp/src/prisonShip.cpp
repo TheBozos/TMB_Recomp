@@ -200,7 +200,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     uint32_t portPartic;
     uint32_t skyRocking2;
     uint64_t hi;
-    uint32_t v0Value3;
+    uint32_t waveT;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, sp = 29, ra = 31
@@ -237,17 +237,17 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         goto afterUpdateShipLevelSound;
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
-        const uint64_t v0Value = ~(0 | wide(count_4fb9c8));
-        const uint64_t v0Value2 = v0Value & 0x1ffull;
-        v0Value3 = static_cast<uint32_t>(v0Value2) << 2;
-        call.leave(v0, v0Value3);
+        const uint64_t invCount = ~(0 | wide(count_4fb9c8));
+        const uint64_t countLow9 = invCount & 0x1ffull;
+        waveT = static_cast<uint32_t>(countLow9) << 2;
+        call.leave(v0, waveT);
         call.leave(a2, count_4fb9c8);
         call.leave(t0, count_4fb9c8);
     }
-    if (static_cast<int64_t>(wide(v0Value3)) >= 0)
+    if (static_cast<int64_t>(wide(waveT)) >= 0)
     {
         {
-            const uint32_t f7Value = v0Value3;
+            const uint32_t f7Value = waveT;
             const uint32_t asFloat = bozo::ps2f::fromInt(f7Value);
             const uint32_t product = bozo::fmul(ctx, asFloat, asFloat);
             f[3] = product;
@@ -256,7 +256,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     }
     else
     {
-        call.leave(v0, v0Value3 >> 1);
+        call.leave(v0, waveT >> 1);
         {
             const uint32_t f7Value2 = call.reg(v0);
             const uint32_t asFloat2 = bozo::ps2f::fromInt(f7Value2);
@@ -334,17 +334,17 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
          goto angles;
     }
     {
-        const uint64_t v0Value4 = call.reg64(t0) & 0x1ull;
-        const uint32_t v1Value = call.reg(v1) >> 1;
-        const uint64_t v0Value5 = v0Value4 | wide(v1Value);
+        const uint64_t lowBit = call.reg64(t0) & 0x1ull;
+        const uint32_t halved = call.reg(v1) >> 1;
+        const uint64_t halvedRounded = lowBit | wide(halved);
         {
-            const uint32_t f12Value2 = static_cast<uint32_t>(v0Value5);
+            const uint32_t f12Value2 = static_cast<uint32_t>(halvedRounded);
             const uint32_t asFloat3 = bozo::ps2f::fromInt(f12Value2);
             const uint32_t sum6 = bozo::fadd(ctx, asFloat3, asFloat3);
             f[12] = sum6;
         }
         call.leave(v0, 0x1af);
-        call.leave(v1, v1Value);
+        call.leave(v1, halved);
     }
 angles:
     f[0] = 0x3c490fdbu; // 0.0122718f
@@ -364,17 +364,17 @@ angles:
          goto sines;
     }
     {
-        const uint32_t v1Value2 = call.reg(a0) >> 1;
-        const uint64_t v0Value6 = call.reg64(a0) & 0x1ull;
-        const uint64_t v0Value7 = v0Value6 | wide(v1Value2);
+        const uint32_t halved2 = call.reg(a0) >> 1;
+        const uint64_t lowBit2 = call.reg64(a0) & 0x1ull;
+        const uint64_t halvedRounded2 = lowBit2 | wide(halved2);
         {
-            const uint32_t f0Value2 = static_cast<uint32_t>(v0Value7);
+            const uint32_t f0Value2 = static_cast<uint32_t>(halvedRounded2);
             const uint32_t asFloat4 = bozo::ps2f::fromInt(f0Value2);
             const uint32_t sum7 = bozo::fadd(ctx, asFloat4, asFloat4);
             f[0] = sum7;
         }
-        call.leave64(v0, v0Value7);
-        call.leave(v1, v1Value2);
+        call.leave64(v0, halvedRounded2);
+        call.leave(v1, halved2);
     }
 sines:
     c0_0145782 = 0x3c6ed938u; // 0.0145782f

@@ -223,7 +223,7 @@ TMB_RESUMES(0x1d6a78, 0x1d6a80u, 0x1d6a9cu);
 // count <= 1, only node 0 is written, as the head ({inUse, -1, -1}), and *head = 0.
 TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
 {
-    uint32_t v1Value2;
+    uint32_t moreNodes;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
@@ -255,15 +255,15 @@ TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
                 const uint32_t prev = call.reg(t0) + 1;
                 as<IlnkList>(call.reg(a0))->next = next;
                 as<IlnkList>(call.reg(a0))->inUse = call.reg(a3);
-                v1Value2 = static_cast<int64_t>(wide(prev)) < static_cast<int64_t>(call.reg64(a1));
+                moreNodes = static_cast<int64_t>(wide(prev)) < static_cast<int64_t>(call.reg64(a1));
                 as<IlnkList>(call.reg(a0))->prev = prev;
-                const uint32_t a0Value = call.reg(a0) + 0xc;
+                const uint32_t nextNodeAt = call.reg(a0) + 0xc;
                 call.leave(v0, prev);
-                call.leave(v1, v1Value2);
-                call.leave(a0, a0Value);
+                call.leave(v1, moreNodes);
+                call.leave(a0, nextNodeAt);
                 call.leave(t0, prev);
             }
-            if (wide(v1Value2) == 0)
+            if (wide(moreNodes) == 0)
                 break;
             if (call.checkpoint(32, kNextNode)) return;
         }

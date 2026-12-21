@@ -80,12 +80,12 @@ afterAnimationSetToFrame1:
     {
         const uint32_t game = sdata->game;
         const uint64_t animHandle = call.reg64(sp);
-        const uint32_t v0Value = game + call.reg(s0);
+        const uint32_t rooftop0Base = game + call.reg(s0);
         // type: v0Value TheGame 0x1a8000
-        fieldAt<&TheGame::rooftop0Fields>(v0Value + 0x29dc) = 0;
-        fieldAt<&TheGame::rooftop0State>(v0Value + 0x29d8) = 0;
-        fieldAt<&TheGame::rooftop0Active>(v0Value + 0x29d4) = 0;
-        call.leave(v0, v0Value);
+        fieldAt<&TheGame::rooftop0Fields>(rooftop0Base + 0x29dc) = 0;
+        fieldAt<&TheGame::rooftop0State>(rooftop0Base + 0x29d8) = 0;
+        fieldAt<&TheGame::rooftop0Active>(rooftop0Base + 0x29d4) = 0;
+        call.leave(v0, rooftop0Base);
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, animHandle), argIn(a1, 0x2911), argIn(a2, 0), argIn(a3, 1)})) return;
     }
 afterAnimationGetHandle2:
@@ -95,12 +95,12 @@ afterAnimationSetToFrame2:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t animHandle2 = call.reg64(sp);
-        const uint32_t v0Value2 = game2 + call.reg(s0);
+        const uint32_t rooftop1Base = game2 + call.reg(s0);
         // type: v0Value2 TheGame 0x1a8000
-        fieldAt<&TheGame::rooftop1Fields>(v0Value2 + 0x29e8) = 0;
-        fieldAt<&TheGame::rooftop1State>(v0Value2 + 0x29e4) = 0;
-        fieldAt<&TheGame::rooftop1Active>(v0Value2 + 0x29e0) = 0;
-        call.leave(v0, v0Value2);
+        fieldAt<&TheGame::rooftop1Fields>(rooftop1Base + 0x29e8) = 0;
+        fieldAt<&TheGame::rooftop1State>(rooftop1Base + 0x29e4) = 0;
+        fieldAt<&TheGame::rooftop1Active>(rooftop1Base + 0x29e0) = 0;
+        call.leave(v0, rooftop1Base);
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn64(a0, animHandle2), argIn(a1, 0x2912), argIn(a2, 0), argIn(a3, 1)})) return;
     }
 afterAnimationGetHandle3:
@@ -110,14 +110,14 @@ afterAnimationSetToFrame3:
     {
         const uint32_t game3 = sdata->game;
         const uint64_t savedRa = as<RoofTopInitForReplayFrame>(call.sp())->savedRa;
-        const uint32_t v0Value3 = game3 + call.reg(s0);
+        const uint32_t rooftop2Base = game3 + call.reg(s0);
         // type: v0Value3 TheGame 0x1a8000
         f[20] = as<RoofTopInitForReplayFrame>(call.sp())->savedF20;
         const uint64_t savedS0 = as<RoofTopInitForReplayFrame>(call.sp())->savedS0;
-        fieldAt<&TheGame::rooftop2Fields>(v0Value3 + 0x29f4) = 0;
-        fieldAt<&TheGame::rooftop2State>(v0Value3 + 0x29f0) = 0;
-        fieldAt<&TheGame::rooftop2Active>(v0Value3 + 0x29ec) = 0;
-        call.leave(v0, v0Value3);
+        fieldAt<&TheGame::rooftop2Fields>(rooftop2Base + 0x29f4) = 0;
+        fieldAt<&TheGame::rooftop2State>(rooftop2Base + 0x29f0) = 0;
+        fieldAt<&TheGame::rooftop2Active>(rooftop2Base + 0x29ec) = 0;
+        call.leave(v0, rooftop2Base);
         call.leave64(s0, savedS0);
         call.leave64(ra, savedRa);
     }
@@ -156,22 +156,22 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     uint32_t flameY5;
     uint32_t centreY9;
     uint32_t flameY6;
-    uint32_t a1Value4;
-    uint32_t s4Value;
-    uint32_t v1Value6;
-    uint32_t a1Value;
-    uint32_t a1Value2;
-    uint32_t a1Value3;
+    uint32_t updateClutAt;
+    uint32_t colorsNext;
+    uint32_t slotClutAt;
+    uint32_t copySrcNext0;
+    uint32_t copySrcNext1;
+    uint32_t copySrcNext2;
     uint32_t handle2;
     uint32_t rooftop0Active;
     uint32_t rooftop1Active;
     uint32_t rooftop2Active;
-    uint32_t v0Value14;
-    uint32_t v0Value16;
-    uint64_t v0Value17;
-    uint32_t v0Value22;
-    uint32_t v0Value4;
-    uint32_t v0Value9;
+    uint32_t rooftop2Below30;
+    uint32_t spawnArc;
+    uint64_t rand24;
+    uint32_t randBelow16;
+    uint32_t rooftop0Below30;
+    uint32_t rooftop1Below30;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -542,12 +542,12 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     call.open64(0x160, {{ra, 0x130}, {fp, 0x120}, {s7, 0x110}, {s6, 0x100}, {s5, 0xf0}, {s4, 0xe0}, {s3, 0xd0}, {s2, 0xc0}, {s1, 0xb0}, {s0, 0xa0}});
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value2 = game + 0x1a8000u;
+        const uint32_t rooftop0ActiveBase = game + 0x1a8000u;
         // type: v0Value2 TheGame 0x1a8000
         as<RoofTopUpdateFrame>(call.sp())->savedF22 = f[22];
         as<RoofTopUpdateFrame>(call.sp())->savedF21 = f[21];
         as<RoofTopUpdateFrame>(call.sp())->savedF20 = f[20];
-        rooftop0Active = fieldAt<&TheGame::rooftop0Active>(v0Value2 + 0x29d4);
+        rooftop0Active = fieldAt<&TheGame::rooftop0Active>(rooftop0ActiveBase + 0x29d4);
         call.leave(v0, 0x4e0000);
         call.leave(v1, rooftop0Active);
         call.leave(a0, game);
@@ -556,21 +556,21 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     if (wide(rooftop0Active) == 0)
         goto inactive1;
     {
-        const uint32_t v1Value = call.reg(v0) + 0x7910;
+        const uint32_t rooftop0CentreAt = call.reg(v0) + 0x7910;
         const uint64_t rooftop0Centre = element<&GameConst::rooftop0Centre>(call.reg(v0) + 0x7910);
-        const uint64_t rooftop0Centre2 = element<&GameConst::rooftop0Centre>(v1Value + 0x8);
-        const uint32_t s5Value = call.sp() + offsetof(RoofTopUpdateFrame, firePoints);
+        const uint64_t rooftop0Centre2 = element<&GameConst::rooftop0Centre>(rooftop0CentreAt + 0x8);
+        const uint32_t firePointsAt = call.sp() + offsetof(RoofTopUpdateFrame, firePoints);
         as<RoofTopUpdateFrame>(call.sp())->centre = rooftop0Centre;
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop0Centre2;
-        const uint32_t s2Value = call.sp() + offsetof(RoofTopUpdateFrame, flameX);
-        const uint32_t s7Value = sym::clutOffs;
-        call.leave(v0, s5Value);
+        const uint32_t flameXAt = call.sp() + offsetof(RoofTopUpdateFrame, flameX);
+        const uint32_t clutOffsAt = sym::clutOffs;
+        call.leave(v0, firePointsAt);
         call.leave(v1, 0x4e79a0u);
         call.leave(a1, 0x4e7920u);
-        call.leave(s2, s2Value);
-        call.leave(s5, s5Value);
+        call.leave(s2, flameXAt);
+        call.leave(s5, firePointsAt);
         call.leave(s6, 0x4e0000);
-        call.leave(s7, s7Value);
+        call.leave(s7, clutOffsAt);
         call.leave(fp, 0x4e0000);
     }
     // type: s6 GameConst -0x4780
@@ -579,24 +579,24 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     {
 copyPoints1:
         {
-            const uint64_t a0Value = call.read<uint64_t>(call.reg(a1)); // block copy
-            const uint64_t a2Value = call.read<uint64_t>(call.reg(a1) + 8); // block copy
-            const uint64_t a3Value = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
-            const uint64_t t0Value = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), a0Value); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, a2Value); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, a3Value); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, t0Value); // block copy
-            a1Value = call.reg(a1) + 0x20;
-            const uint32_t v0Value3 = call.reg(v0) + 0x20;
-            call.leave(v0, v0Value3);
-            call.leave64(a0, a0Value);
-            call.leave(a1, a1Value);
-            call.leave64(a2, a2Value);
-            call.leave64(a3, a3Value);
-            call.leave64(t0, t0Value);
+            const uint64_t copy0Word0 = call.read<uint64_t>(call.reg(a1)); // block copy
+            const uint64_t copy0Word1 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
+            const uint64_t copy0Word2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
+            const uint64_t copy0Word3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v0), copy0Word0); // block copy
+            call.write<uint64_t>(call.reg(v0) + 8, copy0Word1); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x10, copy0Word2); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x18, copy0Word3); // block copy
+            copySrcNext0 = call.reg(a1) + 0x20;
+            const uint32_t copyDstNext0 = call.reg(v0) + 0x20;
+            call.leave(v0, copyDstNext0);
+            call.leave64(a0, copy0Word0);
+            call.leave(a1, copySrcNext0);
+            call.leave64(a2, copy0Word1);
+            call.leave64(a3, copy0Word2);
+            call.leave64(t0, copy0Word3);
         }
-        if (wide(a1Value) == call.reg64(v1))
+        if (wide(copySrcNext0) == call.reg64(v1))
             break;
         if (call.checkpoint(32, kCopyPoints1)) return;
     }
@@ -605,15 +605,15 @@ copyPoints1:
 afterTimerGetFieldsLastFrame1:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t s0Value = call.reg64(s0) | 0x8000ull;
-        const uint32_t a0Value2 = game2 + static_cast<uint32_t>(s0Value);
+        const uint64_t highOffset0 = call.reg64(s0) | 0x8000ull;
+        const uint32_t rooftop0FieldsBase = game2 + static_cast<uint32_t>(highOffset0);
         // type: a0Value2 TheGame 0x1a8000
-        const uint32_t rooftop0Fields = fieldAt<&TheGame::rooftop0Fields>(a0Value2 + 0x29dc);
-        const uint32_t v1Value2 = rooftop0Fields + call.reg(v0);
-        fieldAt<&TheGame::rooftop0Fields>(a0Value2 + 0x29dc) = v1Value2;
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value2);
-        call.leave64(s0, s0Value);
+        const uint32_t rooftop0Fields = fieldAt<&TheGame::rooftop0Fields>(rooftop0FieldsBase + 0x29dc);
+        const uint32_t rooftop0FieldsSum = rooftop0Fields + call.reg(v0);
+        fieldAt<&TheGame::rooftop0Fields>(rooftop0FieldsBase + 0x29dc) = rooftop0FieldsSum;
+        call.leave(v1, rooftop0FieldsSum);
+        call.leave(a0, rooftop0FieldsBase);
+        call.leave64(s0, highOffset0);
     }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics1)) return;
 afterTimerGetCurTics1:
@@ -621,26 +621,26 @@ afterTimerGetCurTics1:
 afterMathfRandInit1:
     {
         const uint32_t game3 = sdata->game;
-        const uint32_t a2Value2 = game3 + call.reg(s0);
+        const uint32_t rooftop0CheckBase = game3 + call.reg(s0);
         // type: a2Value2 TheGame 0x1a8000
-        const uint32_t rooftop0Fields2 = fieldAt<&TheGame::rooftop0Fields>(a2Value2 + 0x29dc);
-        v0Value4 = static_cast<int64_t>(wide(rooftop0Fields2)) < 30;
-        const uint64_t s2Value2 = call.reg64(s2);
-        call.leave(v0, v0Value4);
+        const uint32_t rooftop0Fields2 = fieldAt<&TheGame::rooftop0Fields>(rooftop0CheckBase + 0x29dc);
+        rooftop0Below30 = static_cast<int64_t>(wide(rooftop0Fields2)) < 30;
+        const uint64_t flameXSaved0 = call.reg64(s2);
+        call.leave(v0, rooftop0Below30);
         call.leave(v1, rooftop0Fields2);
-        call.leave(a2, a2Value2);
-        call.leave64(s1, s2Value2);
+        call.leave(a2, rooftop0CheckBase);
+        call.leave64(s1, flameXSaved0);
     }
-    if (wide(v0Value4) == 0)
+    if (wide(rooftop0Below30) == 0)
         goto late1;
     {
         f[22] = 0xc1200000u;
         f[21] = 0x41200000u;
-        const uint64_t s5Value2 = call.reg64(s5);
+        const uint64_t firePointsSaved0 = call.reg64(s5);
         f[20] = 0;
         call.leave(at, 0x41200000);
         call.leave(a0, 0);
-        call.leave64(s0, s5Value2);
+        call.leave64(s0, firePointsSaved0);
         call.leave(s3, 7);
     }
 firePoint1:
@@ -987,12 +987,12 @@ end1:
     // type: a2 TheGame 0x1a8000
     {
         fieldAt<&TheGame::rooftop0Active>(call.reg(a2) + 0x29d4) = 0;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t fxSpecAt0 = call.reg64(sp);
         f[12] = 0x41f00000u;
         f[13] = 0;
         f[20] = 0x42480000u;
         call.leave(at, 0x42480000);
-        call.leave64(a0, a0Value3);
+        call.leave64(a0, fxSpecAt0);
         call.leave(a1, 0x3f);
         call.leave(a2, 0);
         call.leave(s3, 4);
@@ -1004,9 +1004,9 @@ burst1:
         {
             f[12] = 0xc2c80000u;
             f[13] = 0x42c80000u;
-            const uint32_t s3Value = call.reg(s3) - 0x1;
+            const uint32_t burstsLeft = call.reg(s3) - 0x1;
             call.leave(at, 0x42c80000);
-            call.leave(s3, s3Value);
+            call.leave(s3, burstsLeft);
         }
         if (call.callGuest(8, kMathfRandf, kAfterMathfRandf21)) return;
     afterMathfRandf21:
@@ -1054,13 +1054,13 @@ rooftop2:
     call.leave(v0, 0x1a0000);
 checkRooftop2:
     {
-        const uint64_t v0Value5 = call.reg64(v0) | 0x8000ull;
-        const uint32_t v0Value6 = call.reg(a0) + static_cast<uint32_t>(v0Value5);
+        const uint64_t highOffsetCheck1 = call.reg64(v0) | 0x8000ull;
+        const uint32_t rooftop1ActiveBase = call.reg(a0) + static_cast<uint32_t>(highOffsetCheck1);
         // type: v0Value6 TheGame 0x1a8000
-        rooftop1Active = fieldAt<&TheGame::rooftop1Active>(v0Value6 + 0x29e0);
+        rooftop1Active = fieldAt<&TheGame::rooftop1Active>(rooftop1ActiveBase + 0x29e0);
         // type: s6 GameConst -0x4780
-        const uint32_t v0Value7 = call.reg(s6) + 0x79a0;
-        call.leave(v0, v0Value7);
+        const uint32_t rooftop1CentreAt = call.reg(s6) + 0x79a0;
+        call.leave(v0, rooftop1CentreAt);
         call.leave(v1, rooftop1Active);
     }
     if (wide(rooftop1Active) == 0)
@@ -1070,8 +1070,8 @@ checkRooftop2:
         const uint64_t rooftop1Centre2 = element<&GameConst::rooftop1Centre>(call.reg(v0) + 0x8);
         as<RoofTopUpdateFrame>(call.sp())->centre = rooftop1Centre;
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop1Centre2;
-        const uint64_t s5Value3 = call.reg64(s5);
-        call.leave64(v0, s5Value3);
+        const uint64_t firePointsDest1 = call.reg64(s5);
+        call.leave64(v0, firePointsDest1);
         call.leave(v1, 0x4e7a10u);
         call.leave(a1, 0x4e79b0u);
     }
@@ -1079,24 +1079,24 @@ checkRooftop2:
     {
 copyPoints2:
         {
-            const uint64_t a0Value4 = call.read<uint64_t>(call.reg(a1)); // block copy
-            const uint64_t a2Value3 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
-            const uint64_t a3Value2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
-            const uint64_t t0Value2 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), a0Value4); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, a2Value3); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, a3Value2); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, t0Value2); // block copy
-            a1Value2 = call.reg(a1) + 0x20;
-            const uint32_t v0Value8 = call.reg(v0) + 0x20;
-            call.leave(v0, v0Value8);
-            call.leave64(a0, a0Value4);
-            call.leave(a1, a1Value2);
-            call.leave64(a2, a2Value3);
-            call.leave64(a3, a3Value2);
-            call.leave64(t0, t0Value2);
+            const uint64_t copy1Word0 = call.read<uint64_t>(call.reg(a1)); // block copy
+            const uint64_t copy1Word1 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
+            const uint64_t copy1Word2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
+            const uint64_t copy1Word3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v0), copy1Word0); // block copy
+            call.write<uint64_t>(call.reg(v0) + 8, copy1Word1); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x10, copy1Word2); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x18, copy1Word3); // block copy
+            copySrcNext1 = call.reg(a1) + 0x20;
+            const uint32_t copyDstNext1 = call.reg(v0) + 0x20;
+            call.leave(v0, copyDstNext1);
+            call.leave64(a0, copy1Word0);
+            call.leave(a1, copySrcNext1);
+            call.leave64(a2, copy1Word1);
+            call.leave64(a3, copy1Word2);
+            call.leave64(t0, copy1Word3);
         }
-        if (wide(a1Value2) == call.reg64(v1))
+        if (wide(copySrcNext1) == call.reg64(v1))
             break;
         if (call.checkpoint(32, kCopyPoints2)) return;
     }
@@ -1105,15 +1105,15 @@ copyPoints2:
 afterTimerGetFieldsLastFrame2:
     {
         const uint32_t game4 = sdata->game;
-        const uint64_t s0Value2 = call.reg64(s0) | 0x8000ull;
-        const uint32_t a0Value5 = game4 + static_cast<uint32_t>(s0Value2);
+        const uint64_t highOffset1 = call.reg64(s0) | 0x8000ull;
+        const uint32_t rooftop1FieldsBase = game4 + static_cast<uint32_t>(highOffset1);
         // type: a0Value5 TheGame 0x1a8000
-        const uint32_t rooftop1Fields = fieldAt<&TheGame::rooftop1Fields>(a0Value5 + 0x29e8);
-        const uint32_t v1Value3 = rooftop1Fields + call.reg(v0);
-        fieldAt<&TheGame::rooftop1Fields>(a0Value5 + 0x29e8) = v1Value3;
-        call.leave(v1, v1Value3);
-        call.leave(a0, a0Value5);
-        call.leave64(s0, s0Value2);
+        const uint32_t rooftop1Fields = fieldAt<&TheGame::rooftop1Fields>(rooftop1FieldsBase + 0x29e8);
+        const uint32_t rooftop1FieldsSum = rooftop1Fields + call.reg(v0);
+        fieldAt<&TheGame::rooftop1Fields>(rooftop1FieldsBase + 0x29e8) = rooftop1FieldsSum;
+        call.leave(v1, rooftop1FieldsSum);
+        call.leave(a0, rooftop1FieldsBase);
+        call.leave64(s0, highOffset1);
     }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics2)) return;
 afterTimerGetCurTics2:
@@ -1121,26 +1121,26 @@ afterTimerGetCurTics2:
 afterMathfRandInit2:
     {
         const uint32_t game5 = sdata->game;
-        const uint32_t a2Value4 = game5 + call.reg(s0);
+        const uint32_t rooftop1CheckBase = game5 + call.reg(s0);
         // type: a2Value4 TheGame 0x1a8000
-        const uint32_t rooftop1Fields2 = fieldAt<&TheGame::rooftop1Fields>(a2Value4 + 0x29e8);
-        v0Value9 = static_cast<int64_t>(wide(rooftop1Fields2)) < 30;
-        const uint64_t s2Value3 = call.reg64(s2);
-        call.leave(v0, v0Value9);
+        const uint32_t rooftop1Fields2 = fieldAt<&TheGame::rooftop1Fields>(rooftop1CheckBase + 0x29e8);
+        rooftop1Below30 = static_cast<int64_t>(wide(rooftop1Fields2)) < 30;
+        const uint64_t flameXSaved1 = call.reg64(s2);
+        call.leave(v0, rooftop1Below30);
         call.leave(v1, rooftop1Fields2);
-        call.leave(a2, a2Value4);
-        call.leave64(s1, s2Value3);
+        call.leave(a2, rooftop1CheckBase);
+        call.leave64(s1, flameXSaved1);
     }
-    if (wide(v0Value9) == 0)
+    if (wide(rooftop1Below30) == 0)
         goto late2;
     {
         f[22] = 0xc1200000u;
         f[21] = 0x41200000u;
-        const uint64_t s5Value4 = call.reg64(s5);
+        const uint64_t firePointsSaved1 = call.reg64(s5);
         f[20] = 0;
         call.leave(at, 0x41200000);
         call.leave(a0, 0);
-        call.leave64(s0, s5Value4);
+        call.leave64(s0, firePointsSaved1);
         call.leave(s3, 5);
     }
 firePoint2:
@@ -1490,13 +1490,13 @@ end2:
     // type: a2 TheGame 0x1a8000
     {
         fieldAt<&TheGame::rooftop1Active>(call.reg(a2) + 0x29e0) = 0;
-        const uint64_t a0Value6 = call.reg64(sp);
+        const uint64_t fxSpecAt1 = call.reg64(sp);
         f[12] = 0x41f00000u;
         f[13] = 0;
         f[21] = 0xc28c0000u;
         f[20] = 0x428c0000u;
         call.leave(at, 0x428c0000);
-        call.leave64(a0, a0Value6);
+        call.leave64(a0, fxSpecAt1);
         call.leave(a1, 0x3f);
         call.leave(a2, 0);
         call.leave(s3, 4);
@@ -1551,12 +1551,12 @@ burst2:
     call.leave(a0, sdata->game);
 rooftop3:
     {
-        const uint32_t v0Value11 = call.reg(a0) + 0x1a8000u;
+        const uint32_t rooftop2ActiveBase = call.reg(a0) + 0x1a8000u;
         // type: v0Value11 TheGame 0x1a8000
-        rooftop2Active = fieldAt<&TheGame::rooftop2Active>(v0Value11 + 0x29ec);
+        rooftop2Active = fieldAt<&TheGame::rooftop2Active>(rooftop2ActiveBase + 0x29ec);
         // type: fp GameConst -0x4780
-        const uint32_t v0Value12 = call.reg(fp) + 0x7a10;
-        call.leave(v0, v0Value12);
+        const uint32_t rooftop2CentreAt = call.reg(fp) + 0x7a10;
+        call.leave(v0, rooftop2CentreAt);
         call.leave(v1, rooftop2Active);
     }
     if (wide(rooftop2Active) == 0)
@@ -1566,8 +1566,8 @@ rooftop3:
         const uint64_t rooftop2Centre2 = element<&GameConst::rooftop2Centre>(call.reg(v0) + 0x8);
         as<RoofTopUpdateFrame>(call.sp())->centre = rooftop2Centre;
         as<RoofTopUpdateFrame>(call.sp())->centreHigh = rooftop2Centre2;
-        const uint64_t s5Value5 = call.reg64(s5);
-        call.leave64(v0, s5Value5);
+        const uint64_t firePointsDest2 = call.reg64(s5);
+        call.leave64(v0, firePointsDest2);
         call.leave(v1, 0x4e7a80u);
         call.leave(a1, 0x4e7a20u);
     }
@@ -1575,24 +1575,24 @@ rooftop3:
     {
 copyPoints3:
         {
-            const uint64_t a0Value7 = call.read<uint64_t>(call.reg(a1)); // block copy
-            const uint64_t a2Value5 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
-            const uint64_t a3Value3 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
-            const uint64_t t0Value3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v0), a0Value7); // block copy
-            call.write<uint64_t>(call.reg(v0) + 8, a2Value5); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x10, a3Value3); // block copy
-            call.write<uint64_t>(call.reg(v0) + 0x18, t0Value3); // block copy
-            a1Value3 = call.reg(a1) + 0x20;
-            const uint32_t v0Value13 = call.reg(v0) + 0x20;
-            call.leave(v0, v0Value13);
-            call.leave64(a0, a0Value7);
-            call.leave(a1, a1Value3);
-            call.leave64(a2, a2Value5);
-            call.leave64(a3, a3Value3);
-            call.leave64(t0, t0Value3);
+            const uint64_t copy2Word0 = call.read<uint64_t>(call.reg(a1)); // block copy
+            const uint64_t copy2Word1 = call.read<uint64_t>(call.reg(a1) + 8); // block copy
+            const uint64_t copy2Word2 = call.read<uint64_t>(call.reg(a1) + 0x10); // block copy
+            const uint64_t copy2Word3 = call.read<uint64_t>(call.reg(a1) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v0), copy2Word0); // block copy
+            call.write<uint64_t>(call.reg(v0) + 8, copy2Word1); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x10, copy2Word2); // block copy
+            call.write<uint64_t>(call.reg(v0) + 0x18, copy2Word3); // block copy
+            copySrcNext2 = call.reg(a1) + 0x20;
+            const uint32_t copyDstNext2 = call.reg(v0) + 0x20;
+            call.leave(v0, copyDstNext2);
+            call.leave64(a0, copy2Word0);
+            call.leave(a1, copySrcNext2);
+            call.leave64(a2, copy2Word1);
+            call.leave64(a3, copy2Word2);
+            call.leave64(t0, copy2Word3);
         }
-        if (wide(a1Value3) == call.reg64(v1))
+        if (wide(copySrcNext2) == call.reg64(v1))
             break;
         if (call.checkpoint(32, kCopyPoints3)) return;
     }
@@ -1601,15 +1601,15 @@ copyPoints3:
 afterTimerGetFieldsLastFrame3:
     {
         const uint32_t game6 = sdata->game;
-        const uint64_t s0Value3 = call.reg64(s0) | 0x8000ull;
-        const uint32_t a0Value8 = game6 + static_cast<uint32_t>(s0Value3);
+        const uint64_t highOffset2 = call.reg64(s0) | 0x8000ull;
+        const uint32_t rooftop2FieldsBase = game6 + static_cast<uint32_t>(highOffset2);
         // type: a0Value8 TheGame 0x1a8000
-        const uint32_t rooftop2Fields = fieldAt<&TheGame::rooftop2Fields>(a0Value8 + 0x29f4);
-        const uint32_t v1Value4 = rooftop2Fields + call.reg(v0);
-        fieldAt<&TheGame::rooftop2Fields>(a0Value8 + 0x29f4) = v1Value4;
-        call.leave(v1, v1Value4);
-        call.leave(a0, a0Value8);
-        call.leave64(s0, s0Value3);
+        const uint32_t rooftop2Fields = fieldAt<&TheGame::rooftop2Fields>(rooftop2FieldsBase + 0x29f4);
+        const uint32_t rooftop2FieldsSum = rooftop2Fields + call.reg(v0);
+        fieldAt<&TheGame::rooftop2Fields>(rooftop2FieldsBase + 0x29f4) = rooftop2FieldsSum;
+        call.leave(v1, rooftop2FieldsSum);
+        call.leave(a0, rooftop2FieldsBase);
+        call.leave64(s0, highOffset2);
     }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics3)) return;
 afterTimerGetCurTics3:
@@ -1617,26 +1617,26 @@ afterTimerGetCurTics3:
 afterMathfRandInit3:
     {
         const uint32_t game7 = sdata->game;
-        const uint32_t a2Value6 = game7 + call.reg(s0);
+        const uint32_t rooftop2CheckBase = game7 + call.reg(s0);
         // type: a2Value6 TheGame 0x1a8000
-        const uint32_t rooftop2Fields2 = fieldAt<&TheGame::rooftop2Fields>(a2Value6 + 0x29f4);
-        v0Value14 = static_cast<int64_t>(wide(rooftop2Fields2)) < 30;
-        const uint64_t s5Value6 = call.reg64(s5);
-        call.leave(v0, v0Value14);
+        const uint32_t rooftop2Fields2 = fieldAt<&TheGame::rooftop2Fields>(rooftop2CheckBase + 0x29f4);
+        rooftop2Below30 = static_cast<int64_t>(wide(rooftop2Fields2)) < 30;
+        const uint64_t firePointsSaved2 = call.reg64(s5);
+        call.leave(v0, rooftop2Below30);
         call.leave(v1, rooftop2Fields2);
-        call.leave(a2, a2Value6);
-        call.leave64(s0, s5Value6);
+        call.leave(a2, rooftop2CheckBase);
+        call.leave64(s0, firePointsSaved2);
     }
-    if (wide(v0Value14) == 0)
+    if (wide(rooftop2Below30) == 0)
         goto late3;
     {
         f[22] = 0xc1200000u;
         f[21] = 0x41200000u;
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint64_t flameXSaved2 = call.reg64(s2);
         f[20] = 0;
         call.leave(at, 0x41200000);
         call.leave(a0, 0);
-        call.leave64(s1, s2Value4);
+        call.leave64(s1, flameXSaved2);
         call.leave(s3, 5);
     }
 firePoint3:
@@ -1989,13 +1989,13 @@ end3:
     // type: a2 TheGame 0x1a8000
     {
         fieldAt<&TheGame::rooftop2Active>(call.reg(a2) + 0x29ec) = 0;
-        const uint64_t a0Value9 = call.reg64(sp);
+        const uint64_t fxSpecAt2 = call.reg64(sp);
         f[12] = 0x41f00000u;
         f[13] = 0;
         f[21] = 0xc2a00000u;
         f[20] = 0x42700000u;
         call.leave(at, 0x42700000);
-        call.leave64(a0, a0Value9);
+        call.leave64(a0, fxSpecAt2);
         call.leave(a1, 0x3f);
         call.leave(a2, 0);
         call.leave(s3, 4);
@@ -2051,33 +2051,33 @@ arcs:
     call.leave(v0, sdata->count_4fb9c8);
 arcSlot:
     {
-        const uint64_t s2Value5 = call.reg64(v0) & 0x7ull;
+        const uint64_t arcSlotIndex = call.reg64(v0) & 0x7ull;
         call.leave(v1, 0x230000);
-        call.leave64(s2, s2Value5);
+        call.leave64(s2, arcSlotIndex);
         call.leave(s4, 0x22d5a0u);
     }
     if (call.callGuest(8, kRand21d228, kAfterRand1)) return;
 afterRand1:
     {
-        const uint64_t v0Value15 = call.reg64(v0) & 0xf0ull;
-        v0Value16 = static_cast<int64_t>(v0Value15) < 64;
-        call.leave(v0, v0Value16);
+        const uint64_t randMasked = call.reg64(v0) & 0xf0ull;
+        spawnArc = static_cast<int64_t>(randMasked) < 64;
+        call.leave(v0, spawnArc);
         call.leave(t0, 0x500000);
     }
-    if (wide(v0Value16) != 0)
+    if (wide(spawnArc) != 0)
     {
          if (call.callGuest(8, kRand21d228, kAfterRand2)) return;
     afterRand2:
         {
             f[12] = 0x41400000u;
-            v0Value17 = call.reg64(v0) & 0xffffffull;
+            rand24 = call.reg64(v0) & 0xffffffull;
             f[13] = 0x3e99999au; // 0.3f
             call.leave(at, 0x41400000);
-            call.leave64(v0, v0Value17);
+            call.leave64(v0, rand24);
             call.leave64(v1, 0xffffffull);
             call.leave(a0, 0x4c);
         }
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(v0Value17), 0x4cu));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(rand24), 0x4cu));
         call.leave(a0, 7);
         call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
         if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
@@ -2085,10 +2085,10 @@ afterRand1:
         {
             const uint64_t handle3 = call.reg64(v0);
             // handle;
-            const uint32_t v0Value19 = call.reg(s2) << 2;
-            const uint32_t v0Value20 = v0Value19 + sym::handle.address;
-            element<&GameBss::handle>(v0Value20) = static_cast<uint32_t>(handle3);
-            call.leave(v0, v0Value20);
+            const uint32_t handleOffset = call.reg(s2) << 2;
+            const uint32_t handleAt = handleOffset + sym::handle.address;
+            element<&GameBss::handle>(handleAt) = static_cast<uint32_t>(handle3);
+            call.leave(v0, handleAt);
             call.leave(v1, sym::handle.address);
             call.leave(a0, 0x500000);
             call.leave64(s3, handle3);
@@ -2096,46 +2096,46 @@ afterRand1:
         if (call.callGuest(8, kRand21d228, kAfterRand3)) return;
     afterRand3:
         {
-            const uint64_t v0Value21 = call.reg64(v0) & 0xffull;
-            v0Value22 = static_cast<int64_t>(v0Value21) < 16;
-            v1Value6 = call.reg(s2) + call.reg(s7);
-            call.leave(v0, v0Value22);
-            call.leave(v1, v1Value6);
+            const uint64_t randByte = call.reg64(v0) & 0xffull;
+            randBelow16 = static_cast<int64_t>(randByte) < 16;
+            slotClutAt = call.reg(s2) + call.reg(s7);
+            call.leave(v0, randBelow16);
+            call.leave(v1, slotClutAt);
         }
-        if (wide(v0Value22) == 0)
+        if (wide(randBelow16) == 0)
         {
             call.leave(v0, call.reg(s2) + call.reg(s7));
             call.write<uint8_t>(call.reg(v0), 0);
         }
         else
         {
-            call.write<uint8_t>(v1Value6, 0x40u);
+            call.write<uint8_t>(slotClutAt, 0x40u);
         }
         {
-            const uint32_t v0Value23 = call.reg(s0) << 1;
+            const uint32_t connectOffset = call.reg(s0) << 1;
             // churchArcsConnect;
-            const uint32_t a0Value10 = sym::churchArcsConnect.address + v0Value23;
-            const uint32_t v0Value24 = v0Value23 + sym::churchArcsConnect.address;
-            const uint64_t churchArcsConnect2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(a0Value10 + 0x1)));
-            const uint64_t churchArcsConnect3 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(v0Value24)));
+            const uint32_t connectAt = sym::churchArcsConnect.address + connectOffset;
+            const uint32_t connectFirstAt = connectOffset + sym::churchArcsConnect.address;
+            const uint64_t churchArcsConnect2 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(connectAt + 0x1)));
+            const uint64_t churchArcsConnect3 = static_cast<uint64_t>(static_cast<int8_t>(element<&GameData::churchArcsConnect>(connectFirstAt)));
             call.leave64(v0, churchArcsConnect3);
             call.leave(v1, 0xffffffffu);
-            call.leave(a0, a0Value10);
+            call.leave(a0, connectAt);
             call.leave(a2, 0x250000);
             call.leave64(s0, churchArcsConnect2);
         }
         if (call.reg64(s3) == 0xffffffffffffffffull)
             goto arcFailed;
         {
-            const uint32_t s1Value = call.reg(v0) << 4;
+            const uint32_t arcToOffset = call.reg(v0) << 4;
             // churchArcs;
-            const uint32_t s0Value4 = call.reg(s0) << 4;
-            const uint32_t s1Value2 = s1Value + sym::churchArcs.address;
-            const uint32_t s0Value5 = s0Value4 + sym::churchArcs.address;
+            const uint32_t arcFromOffset = call.reg(s0) << 4;
+            const uint32_t arcToAt = arcToOffset + sym::churchArcs.address;
+            const uint32_t arcFromAt = arcFromOffset + sym::churchArcs.address;
             call.leave(v0, sym::churchArcs.address);
             call.leave(a3, 0x250000);
-            call.leave(s0, s0Value5);
-            call.leave(s1, s1Value2);
+            call.leave(s0, arcFromAt);
+            call.leave(s1, arcToAt);
         }
         if (call.callGuest(8, kRand21d228, kAfterRand4)) return;
     afterRand4:
@@ -2144,14 +2144,14 @@ afterRand1:
         if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle, {argIn64(a0, call.reg64(s3))})) return;
     afterParticleGetParticle:
         {
-            const uint32_t a3Value4 = call.reg(s2) + call.reg(s7);
+            const uint32_t arcClutAt = call.reg(s2) + call.reg(s7);
             as<Fx>(call.reg(v0))->colorCount = 8u;
             const uint64_t type2 = call.reg64(v0);
-            const uint64_t a2Value7 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a3Value4)));
-            const uint32_t a2Value8 = static_cast<uint32_t>(a2Value7) << 2;
-            const uint32_t colors = call.reg(s4) + a2Value8;
+            const uint64_t clutIndex = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(arcClutAt)));
+            const uint32_t clutOffset = static_cast<uint32_t>(clutIndex) << 2;
+            const uint32_t colors = call.reg(s4) + clutOffset;
             call.leave(v1, 8);
-            if (call.callGuest(8, kArcColor1e22f0, kAfterArcColor, {argIn64(a0, type2), argIn(a1, 0), argIn(a2, colors), argIn(a3, a3Value4)})) return;
+            if (call.callGuest(8, kArcColor1e22f0, kAfterArcColor, {argIn64(a0, type2), argIn(a1, 0), argIn(a2, colors), argIn(a3, arcClutAt)})) return;
         }
     afterArcColor:
         if (call.callGuest(8, kPlayRooftopSparkySound, kAfterPlayRooftopSparkySound, {argIn64(a0, call.reg64(s1))})) return;
@@ -2160,52 +2160,52 @@ afterRand1:
         goto updateArcs;
     }
     {
-        const uint32_t v1Value7 = call.reg(s2) << 2;
-        const uint32_t v0Value26 = call.reg(t0) - 0x1ea0;
+        const uint32_t failedHandleOffset = call.reg(s2) << 2;
+        const uint32_t handleTable = call.reg(t0) - 0x1ea0;
         // type: v0Value26 GameBss 0x2160
-        const uint32_t v1Value8 = v1Value7 + v0Value26;
-        element<&GameBss::handle>(v1Value8) = 0xffffffffu;
+        const uint32_t failedHandleAt = failedHandleOffset + handleTable;
+        element<&GameBss::handle>(failedHandleAt) = 0xffffffffu;
     }
 arcFailed:
     call.leave(v0, 0x500000);
 updateArcs:
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
-        const uint32_t s3Value2 = call.reg(v0) - 0x1ea0;
+        const uint32_t handleTableAt = call.reg(v0) - 0x1ea0;
         // type: s3Value2 GameBss 0x2160
         const uint32_t count_4fb9c8Minus1 = count_4fb9c8 - 1u;
         call.leave(v0, count_4fb9c8Minus1);
         call.leave(t1, count_4fb9c8);
         call.leave(s0, 1);
         call.leave(s1, 0xffffffffu);
-        call.leave(s3, s3Value2);
+        call.leave(s3, handleTableAt);
     }
 updateArc:
     {
-        const uint64_t s2Value6 = call.reg64(v0) & 0x7ull;
-        const uint32_t v0Value28 = static_cast<uint32_t>(s2Value6) << 2;
-        a1Value4 = static_cast<uint32_t>(s2Value6) + call.reg(s7);
-        const uint32_t v0Value29 = v0Value28 + call.reg(s3);
-        handle2 = element<&GameBss::handle>(v0Value29);
-        const uint32_t s0Value6 = call.reg(s0) + 1;
-        s4Value = call.reg(s4) + 0x20;
-        call.leave(v0, v0Value29);
+        const uint64_t updateSlot = call.reg64(v0) & 0x7ull;
+        const uint32_t updateHandleOffset = static_cast<uint32_t>(updateSlot) << 2;
+        updateClutAt = static_cast<uint32_t>(updateSlot) + call.reg(s7);
+        const uint32_t updateHandleAt = updateHandleOffset + call.reg(s3);
+        handle2 = element<&GameBss::handle>(updateHandleAt);
+        const uint32_t nextArcCount = call.reg(s0) + 1;
+        colorsNext = call.reg(s4) + 0x20;
+        call.leave(v0, updateHandleAt);
         call.leave(v1, handle2);
         call.leave(a0, handle2);
-        call.leave(a1, a1Value4);
+        call.leave(a1, updateClutAt);
         call.leave(a2, 0);
         call.leave(a3, 0);
         call.leave(t0, 0);
-        call.leave(s0, s0Value6);
-        call.leave64(s2, s2Value6);
-        call.leave(s4, s4Value);
+        call.leave(s0, nextArcCount);
+        call.leave64(s2, updateSlot);
+        call.leave(s4, colorsNext);
     }
     if (wide(handle2) != call.reg64(s1))
     {
         {
-            const uint64_t a1Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a1Value4)));
-            const uint32_t a1Value6 = static_cast<uint32_t>(a1Value5) << 2;
-            const uint32_t colors2 = s4Value + a1Value6;
+            const uint64_t updateClutIndex = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(updateClutAt)));
+            const uint32_t updateClutOffset = static_cast<uint32_t>(updateClutIndex) << 2;
+            const uint32_t colors2 = colorsNext + updateClutOffset;
             if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate, {argIn(a1, colors2)})) return;
         }
     afterArcUpdate:

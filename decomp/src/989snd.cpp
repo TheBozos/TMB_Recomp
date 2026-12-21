@@ -1093,9 +1093,9 @@ TMB_ROUTINE(0x1bc6a0, "snd_PlayVAGStreamByLoc", calls, none)
     snd989_wrap(call, 0x30, 0x20, snd989_kSendAndWait, 0x1bc6f4, [&] {
         {
             const uint32_t sp = call.sp();
-            const uint64_t a3Value = call.reg64(a3) & 0xffff;
+            const uint64_t a3Low16 = call.reg64(a3) & 0xffff;
             const uint64_t packedA2T0 = bozo::sx32(call.reg(t0) << 16) | (call.reg64(a2) & 0xffff);
-            const uint64_t packedA3T1 = bozo::sx32(call.reg(t1) << 16) | a3Value;
+            const uint64_t packedA3T1 = bozo::sx32(call.reg(t1) << 16) | a3Low16;
             const uint32_t stackArg0 = as<Snd_PlayVAGStreamByLocFrame>(sp)->stackArg0;
             const uint64_t arg1 = call.reg64(a1);
             as<Snd_PlayVAGStreamByLocFrame>(sp)->arg0 = call.reg(a0);
@@ -1107,7 +1107,7 @@ TMB_ROUTINE(0x1bc6a0, "snd_PlayVAGStreamByLoc", calls, none)
             as<Snd_PlayVAGStreamByLocFrame>(sp)->stackArgCopy = stackArg0;
             call.leave64(v0, arg1);
             call.leave(v1, stackArg0);
-            call.leave64(a3, a3Value);
+            call.leave64(a3, a3Low16);
             call.leave64(t0, packedA2T0);
             call.leave64(t1, packedA3T1);
         }
@@ -1771,16 +1771,16 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
     uint32_t gLoadCB;
     uint32_t gCaching;
     uint32_t gCdCallback;
-    uint64_t s1Value2;
+    uint64_t bufferOffset;
     uint32_t sndReturnDef;
-    uint32_t a2Value2;
+    uint32_t returnAt;
     uint32_t callback;
     uint32_t count;
     uint32_t count2;
     uint32_t gCommBusy2;
     uint32_t gLoadAwaits2;
     uint32_t gSSReadDone2;
-    uint32_t v1Value;
+    uint32_t indexBelowBusy;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -1853,18 +1853,18 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
             const uint32_t gCommandFillBuffer2 = fieldAt<&GameData::gCommandFillBuffer>(0x480000u + 0x6ff8);
             // gCommandFillBuffer;
             // gSndCommandBuffePtr;
-            const uint64_t v0Value = wide(gCommandFillBuffer2) ^ 0x1ull;
-            const uint32_t v0Value2 = 0 < v0Value;
-            const uint32_t s1Value = v0Value2 << 2;
-            const uint32_t a0Value = s1Value + sym::gSndCommandBuffePtr.address;
-            const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(a0Value);
+            const uint64_t fillBufferFlipped = wide(gCommandFillBuffer2) ^ 0x1ull;
+            const uint32_t otherBuffer = 0 < fillBufferFlipped;
+            const uint32_t otherBufferOffset = otherBuffer << 2;
+            const uint32_t commandBufferSlot = otherBufferOffset + sym::gSndCommandBuffePtr.address;
+            const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
             // type: sndCommandBuffer SndCommandBuffer
             count = as<SndCommandBuffer>(sndCommandBuffer)->count;
             call.leave(v0, sndCommandBuffer);
             call.leave(v1, count);
-            call.leave(a0, a0Value);
+            call.leave(a0, commandBufferSlot);
             call.leave(s0, 0);
-            call.leave(s1, s1Value);
+            call.leave(s1, otherBufferOffset);
             call.leave(s3, 0x480000);
         }
         if (static_cast<int64_t>(wide(count)) <= 0)
@@ -1879,54 +1879,54 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
         {
     command:
             {
-                s1Value2 = call.reg64(s1);
-                const uint32_t v0Value3 = static_cast<uint32_t>(s1Value2) + call.reg(v0);
-                const uint32_t a0Value2 = call.reg(s0) << 4;
-                const uint32_t gSndCommandReturnDef1 = element<&GameData::gSndCommandReturnDefPtr>(v0Value3);
+                bufferOffset = call.reg64(s1);
+                const uint32_t returnDefSlot = static_cast<uint32_t>(bufferOffset) + call.reg(v0);
+                const uint32_t returnDefOffset = call.reg(s0) << 4;
+                const uint32_t gSndCommandReturnDef1 = element<&GameData::gSndCommandReturnDefPtr>(returnDefSlot);
                 // type: gSndCommandReturnDef1 GSndCommandReturnDef1
-                sndReturnDef = a0Value2 + gSndCommandReturnDef1;
+                sndReturnDef = returnDefOffset + gSndCommandReturnDef1;
                 callback = as<SndReturnDef>(sndReturnDef)->callback;
                 call.leave(v0, 0x480000);
                 call.leave(v1, gSndCommandReturnDef1);
                 call.leave(a0, sndReturnDef);
                 call.leave(a3, callback);
-                call.leave64(t0, s1Value2);
+                call.leave64(t0, bufferOffset);
             }
             if (wide(callback) != 0)
             {
                 {
-                    const uint32_t a2Value = call.reg(s0) << 2;
+                    const uint32_t returnOffset = call.reg(s0) << 2;
                     const uint64_t userData = as<SndReturnDef>(sndReturnDef)->userData;
-                    const uint32_t v0Value5 = static_cast<uint32_t>(s1Value2) + sym::gReturnValuesPtr.address;
-                    const uint32_t sndReturnBuffer = element<&GameData::gReturnValuesPtr>(v0Value5);
+                    const uint32_t returnValuesSlot = static_cast<uint32_t>(bufferOffset) + sym::gReturnValuesPtr.address;
+                    const uint32_t sndReturnBuffer = element<&GameData::gReturnValuesPtr>(returnValuesSlot);
                     // type: sndReturnBuffer SndReturnBuffer
-                    a2Value2 = a2Value + sndReturnBuffer;
-                    call.leave(v0, v0Value5);
+                    returnAt = returnOffset + sndReturnBuffer;
+                    call.leave(v0, returnValuesSlot);
                     call.leave(v1, sndReturnBuffer);
                     call.leave64(a1, userData);
-                    call.leave(a2, a2Value2);
+                    call.leave(a2, returnAt);
                 }
                 {
                     const uint32_t target = callback;
-                    if (call.callGuest(8, target, kCommandCallbackDone, {argIn(a0, element<&SndReturnBuffer::values>(a2Value2 + 0x4))})) return;
+                    if (call.callGuest(8, target, kCommandCallbackDone, {argIn(a0, element<&SndReturnBuffer::values>(returnAt + 0x4))})) return;
                 }
             }
         commandCallbackDone:
             {
-                const uint32_t v0Value6 = call.reg(s3) + 0x6fe0;
-                const uint32_t s0Value = call.reg(s0) + 1;
-                const uint32_t v0Value7 = call.reg(s1) + v0Value6;
-                const uint32_t sndCommandBuffer2 = element<&GameData::gSndCommandBuffePtr>(v0Value7);
+                const uint32_t commandBufferTable = call.reg(s3) + 0x6fe0;
+                const uint32_t nextIndex = call.reg(s0) + 1;
+                const uint32_t commandBufferSlot2 = call.reg(s1) + commandBufferTable;
+                const uint32_t sndCommandBuffer2 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot2);
                 // type: sndCommandBuffer2 SndCommandBuffer
                 const uint32_t gCommBusy3 = fieldAt<&GameData::gCommBusy>(sndCommandBuffer2);
-                v1Value = static_cast<int64_t>(wide(s0Value)) < static_cast<int64_t>(wide(gCommBusy3));
-                const uint32_t v0Value8 = call.reg(s2) + 0x6fe8;
-                call.leave(v0, v0Value8);
-                call.leave(v1, v1Value);
+                indexBelowBusy = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(wide(gCommBusy3));
+                const uint32_t returnDefTable = call.reg(s2) + 0x6fe8;
+                call.leave(v0, returnDefTable);
+                call.leave(v1, indexBelowBusy);
                 call.leave(a0, sndCommandBuffer2);
-                call.leave(s0, s0Value);
+                call.leave(s0, nextIndex);
             }
-            if (wide(v1Value) == 0)
+            if (wide(indexBelowBusy) == 0)
                 break;
             if (call.checkpoint(32, kCommand)) return;
         }
@@ -1962,9 +1962,9 @@ checkSend:
         {
             const uint32_t gCommandFillBuffer3 = fieldAt<&GameData::gCommandFillBuffer>(call.reg(a0) + 0x6ff8);
             // gSndCommandBuffePtr;
-            const uint32_t v0Value9 = gCommandFillBuffer3 << 2;
-            const uint32_t v0Value10 = v0Value9 + sym::gSndCommandBuffePtr.address;
-            const uint32_t sndCommandBuffer3 = element<&GameData::gSndCommandBuffePtr>(v0Value10);
+            const uint32_t fillBufferOffset = gCommandFillBuffer3 << 2;
+            const uint32_t fillBufferSlot = fillBufferOffset + sym::gSndCommandBuffePtr.address;
+            const uint32_t sndCommandBuffer3 = element<&GameData::gSndCommandBuffePtr>(fillBufferSlot);
             // type: sndCommandBuffer3 SndCommandBuffer
             count2 = as<SndCommandBuffer>(sndCommandBuffer3)->count;
             call.leave(v0, 0x480000);
@@ -2161,13 +2161,13 @@ returnsChecked:
         }
     }
     {
-        const uint32_t a0Value2 = call.reg(s6) + 0x6fe0;
+        const uint32_t commandBufferTable = call.reg(s6) + 0x6fe0;
         // type: a0Value2 GameData 0x2522e0
-        const uint32_t v1Value = call.reg(s4) + 0x7040;
-        const uint32_t v0Value = call.reg(v0) << 2;
-        const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(v1Value + 0x4);
-        const uint32_t v0Value2 = v0Value + a0Value2;
-        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(v0Value2);
+        const uint32_t syncBufferBase = call.reg(s4) + 0x7040;
+        const uint32_t bufferOffset = call.reg(v0) << 2;
+        const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(syncBufferBase + 0x4);
+        const uint32_t commandBufferSlot = bufferOffset + commandBufferTable;
+        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
         // type: sndCommandBuffer SndCommandBuffer
         count = as<SndCommandBuffer>(sndCommandBuffer)->count;
         call.leave(v0, gSyncBuffer);
@@ -2405,16 +2405,16 @@ returnsChecked:
     {
         const uint32_t gCommandFillBuffer = fieldAt<&GameData::gCommandFillBuffer>(call.reg(v0) + 0x6ff8);
         // gSndCommandBuffePtr;
-        const uint32_t v0Value = call.reg(s3) + 0x7040;
-        const uint32_t a0Value2 = gCommandFillBuffer << 2;
-        const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(v0Value + 0x4);
-        const uint32_t a0Value3 = a0Value2 + sym::gSndCommandBuffePtr.address;
-        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(a0Value3);
+        const uint32_t syncBufferBase = call.reg(s3) + 0x7040;
+        const uint32_t fillBufferOffset = gCommandFillBuffer << 2;
+        const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(syncBufferBase + 0x4);
+        const uint32_t commandBufferSlot = fillBufferOffset + sym::gSndCommandBuffePtr.address;
+        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
         // type: sndCommandBuffer SndCommandBuffer
         count = as<SndCommandBuffer>(sndCommandBuffer)->count;
         call.leave(v0, gSyncBuffer);
         call.leave(v1, count);
-        call.leave(a0, a0Value3);
+        call.leave(a0, commandBufferSlot);
         call.leave(s0, gSyncBuffer);
     }
     if (wide(count) != 0)
@@ -2439,7 +2439,7 @@ TMB_WAITS(0x1bb448);
 // s7 command, s3 count, s6 callback, s4/s2/s1/fp the 0x480000 page, s0 the waits, s5 gCaching was set.
 TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
 {
-    uint32_t a1Value2;
+    uint32_t wordsLeft;
     uint32_t count;
     uint32_t count3;
     uint32_t gCaching2;
@@ -2553,13 +2553,13 @@ queueArgs:
     call.leave(v0, fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8));
 queue:
     {
-        const uint32_t a0Value2 = call.reg(s1) + 0x6fe0;
-        const uint32_t v0Value = call.reg(v0) << 2;
-        const uint32_t v0Value2 = v0Value + a0Value2;
-        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(v0Value2);
+        const uint32_t commandBufferTable = call.reg(s1) + 0x6fe0;
+        const uint32_t bufferOffset = call.reg(v0) << 2;
+        const uint32_t commandBufferSlot = bufferOffset + commandBufferTable;
+        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
         // type: sndCommandBuffer SndCommandBuffer
         count = as<SndCommandBuffer>(sndCommandBuffer)->count;
-        call.leave(v0, v0Value2);
+        call.leave(v0, commandBufferSlot);
         call.leave(v1, sndCommandBuffer);
         call.leave(a0, count);
         call.leave(a1, 0x80);
@@ -2592,15 +2592,15 @@ queue:
                 // type: s2 GameData 0x24b300
                 {
                     const uint32_t gCommandFillBuffer = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
-                    const uint32_t v0Value3 = call.reg(s1) + 0x6fe0;
+                    const uint32_t commandBufferTable2 = call.reg(s1) + 0x6fe0;
                     // type: v0Value3 GameData 0x2522e0
-                    const uint32_t v1Value = gCommandFillBuffer << 2;
-                    const uint32_t v1Value2 = v1Value + v0Value3;
-                    const uint32_t sndCommandBuffer2 = element<&GameData::gSndCommandBuffePtr>(v1Value2);
+                    const uint32_t fillBufferOffset = gCommandFillBuffer << 2;
+                    const uint32_t commandBufferSlot2 = fillBufferOffset + commandBufferTable2;
+                    const uint32_t sndCommandBuffer2 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot2);
                     // type: sndCommandBuffer2 SndCommandBuffer
                     const uint32_t count2 = as<SndCommandBuffer>(sndCommandBuffer2)->count;
                     call.leave(v0, sndCommandBuffer2);
-                    call.leave(v1, v1Value2);
+                    call.leave(v1, commandBufferSlot2);
                     if (call.callGuest(8, kPrintf, kFullPrinted, {argIn(a0, 0x4f1de8u), argIn(a1, gCommandFillBuffer), argIn(a2, count2)})) return;
                 }
             fullPrinted:
@@ -2608,19 +2608,19 @@ queue:
                 call.leave(a0, fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8));
             }
             {
-                const uint32_t v1Value3 = call.reg(s1) + 0x6fe0;
+                const uint32_t commandBufferTable5 = call.reg(s1) + 0x6fe0;
                 // type: v1Value3 GameData 0x2522e0
-                const uint32_t a0Value3 = call.reg(a0) << 2;
-                const uint32_t a0Value4 = a0Value3 + v1Value3;
-                const uint32_t sndCommandBuffer3 = element<&GameData::gSndCommandBuffePtr>(a0Value4);
+                const uint32_t bufferOffset2 = call.reg(a0) << 2;
+                const uint32_t commandBufferSlot3 = bufferOffset2 + commandBufferTable5;
+                const uint32_t sndCommandBuffer3 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot3);
                 // type: sndCommandBuffer3 SndCommandBuffer
                 count3 = as<SndCommandBuffer>(sndCommandBuffer3)->count;
-                const uint32_t s0Value = waits + 1;
+                const uint32_t nextWait = waits + 1;
                 call.leave(v0, sndCommandBuffer3);
                 call.leave(v1, count3);
-                call.leave(a0, a0Value4);
+                call.leave(a0, commandBufferSlot3);
                 call.leave(a1, 0x80);
-                call.leave(s0, s0Value);
+                call.leave(s0, nextWait);
                 waits = call.reg(s0);
             }
             if (wide(count3) != 0x80ull)
@@ -2644,18 +2644,18 @@ continuePrinted:
     }
     {
         const uint32_t gCommandFillBuffer2 = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
-        const uint32_t v0Value4 = call.reg(s1) + 0x6fe0;
-        const uint32_t v1Value4 = gCommandFillBuffer2 << 2;
-        const uint32_t v1Value5 = v1Value4 + v0Value4;
-        const uint32_t sndCommandBuffer4 = element<&GameData::gSndCommandBuffePtr>(v1Value5);
+        const uint32_t commandBufferTable3 = call.reg(s1) + 0x6fe0;
+        const uint32_t fillBufferOffset2 = gCommandFillBuffer2 << 2;
+        const uint32_t commandBufferSlot4 = fillBufferOffset2 + commandBufferTable3;
+        const uint32_t sndCommandBuffer4 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot4);
         // type: sndCommandBuffer4 SndCommandBuffer
         const uint32_t count4 = as<SndCommandBuffer>(sndCommandBuffer4)->count;
-        const uint32_t v0Value5 = count4 << 5;
-        const uint32_t v0Value6 = v0Value5 + 4;
-        const uint32_t sndCommand = sndCommandBuffer4 + v0Value6;
+        const uint32_t commandOffset = count4 << 5;
+        const uint32_t commandArgsOffset = commandOffset + 4;
+        const uint32_t sndCommand = sndCommandBuffer4 + commandArgsOffset;
         as<SndCommand>(sndCommand)->command = call.reg(s7);
-        call.leave(v0, v0Value6);
-        call.leave(v1, v1Value5);
+        call.leave(v0, commandArgsOffset);
+        call.leave(v1, commandBufferSlot4);
         call.leave(a0, sndCommand);
     }
     if (static_cast<int64_t>(call.reg64(s3)) > 0)
@@ -2667,39 +2667,39 @@ continuePrinted:
     copyArg:
             {
                 const uint32_t args = call.read<uint32_t>(call.reg(a2));
-                a1Value2 = call.reg(a1) - 0x1;
-                const uint32_t a2Value = call.reg(a2) + 4;
+                wordsLeft = call.reg(a1) - 0x1;
+                const uint32_t nextSource = call.reg(a2) + 4;
                 element<&SndCommand::args>(call.reg(a0)) = args;
-                const uint32_t a0Value6 = call.reg(a0) + 4;
+                const uint32_t nextDest = call.reg(a0) + 4;
                 call.leave(v0, args);
-                call.leave(a0, a0Value6);
-                call.leave(a1, a1Value2);
-                call.leave(a2, a2Value);
+                call.leave(a0, nextDest);
+                call.leave(a1, wordsLeft);
+                call.leave(a2, nextSource);
             }
-            if (wide(a1Value2) == 0)
+            if (wide(wordsLeft) == 0)
                 break;
             if (call.checkpoint(32, kCopyArg)) return;
         }
     }
     {
         const uint32_t gCommandFillBuffer3 = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
-        const uint32_t v0Value8 = call.reg(s1) + 0x6fe0;
-        const uint32_t a1Value3 = call.reg(fp) + 0x6fe8;
+        const uint32_t commandBufferTable4 = call.reg(s1) + 0x6fe0;
+        const uint32_t returnDefTable = call.reg(fp) + 0x6fe8;
         const uint64_t savedRa = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedRa;
-        const uint32_t v1Value6 = gCommandFillBuffer3 << 2;
+        const uint32_t fillBufferOffset3 = gCommandFillBuffer3 << 2;
         const uint64_t savedFp = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedFp;
-        const uint32_t v0Value9 = v1Value6 + v0Value8;
+        const uint32_t commandBufferSlot5 = fillBufferOffset3 + commandBufferTable4;
         const uint64_t savedS7 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS7;
-        const uint32_t sndCommandBuffer5 = element<&GameData::gSndCommandBuffePtr>(v0Value9);
+        const uint32_t sndCommandBuffer5 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot5);
         // type: sndCommandBuffer5 SndCommandBuffer
-        const uint32_t v1Value7 = v1Value6 + a1Value3;
-        const uint32_t gSndCommandReturnDef1 = element<&GameData::gSndCommandReturnDefPtr>(v1Value7);
+        const uint32_t returnDefSlot = fillBufferOffset3 + returnDefTable;
+        const uint32_t gSndCommandReturnDef1 = element<&GameData::gSndCommandReturnDefPtr>(returnDefSlot);
         // type: gSndCommandReturnDef1 GSndCommandReturnDef1
         const uint32_t count5 = as<SndCommandBuffer>(sndCommandBuffer5)->count;
         const uint64_t userData = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->userData;
-        const uint32_t v0Value10 = count5 << 4;
+        const uint32_t returnDefOffset = count5 << 4;
         const uint64_t savedS5 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS5;
-        const uint32_t sndReturnDef = v0Value10 + gSndCommandReturnDef1;
+        const uint32_t sndReturnDef = returnDefOffset + gSndCommandReturnDef1;
         const uint64_t savedS4 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS4;
         as<SndReturnDef>(sndReturnDef)->callback = call.reg(s6);
         const uint64_t savedS6 = as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->savedS6;
@@ -2781,16 +2781,16 @@ TMB_ROUTINE(0x1bc448, "snd_SendCurrentBatch", calls, none)
         const uint32_t gCommandFillBuffer2 = fieldAt<&GameData::gCommandFillBuffer>(0x480000u + 0x6ff8);
         // gCommandFillBuffer;
         // gSndCommandBuffePtr;
-        const uint32_t v0Value = gCommandFillBuffer2 << 2;
-        const uint32_t v1Value = v0Value + sym::gSndCommandBuffePtr.address;
+        const uint32_t fillBufferOffset = gCommandFillBuffer2 << 2;
+        const uint32_t commandBufferSlot = fillBufferOffset + sym::gSndCommandBuffePtr.address;
         // gReturnValuesPtr;
-        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(v1Value);
+        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
         // type: sndCommandBuffer SndCommandBuffer
-        const uint32_t v0Value2 = v0Value + sym::gReturnValuesPtr.address;
-        const uint32_t gReturnValuesPtr2 = element<&GameData::gReturnValuesPtr>(v0Value2);
+        const uint32_t returnValuesSlot = fillBufferOffset + sym::gReturnValuesPtr.address;
+        const uint32_t gReturnValuesPtr2 = element<&GameData::gReturnValuesPtr>(returnValuesSlot);
         const uint32_t count = as<SndCommandBuffer>(sndCommandBuffer)->count;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
+        call.leave(v0, returnValuesSlot);
+        call.leave(v1, commandBufferSlot);
         call.leave(a0, gReturnValuesPtr2);
         call.leave(a1, count);
         call.leave(a2, sndCommandBuffer);
@@ -2820,45 +2820,45 @@ rpcChecked:
     }
     {
         const uint32_t gCommandFillBuffer3 = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
-        const uint32_t s0Value = call.reg(s4) + 0x6fe0;
-        const uint32_t a2Value = call.reg(s3) + 0x6ff0;
-        const uint64_t s1Value = call.reg64(s1);
-        const uint32_t v0Value3 = gCommandFillBuffer3 << 2;
-        const uint32_t v1Value2 = v0Value3 + s0Value;
-        const uint32_t gSndCommandBuffePtr2 = element<&GameData::gSndCommandBuffePtr>(v1Value2);
-        const uint32_t v0Value4 = v0Value3 + a2Value;
-        const uint32_t gReturnValuesPtr3 = element<&GameData::gReturnValuesPtr>(v0Value4);
+        const uint32_t commandBufferTable = call.reg(s4) + 0x6fe0;
+        const uint32_t returnValuesTable = call.reg(s3) + 0x6ff0;
+        const uint64_t clientDataArg = call.reg64(s1);
+        const uint32_t fillBufferOffset2 = gCommandFillBuffer3 << 2;
+        const uint32_t commandBufferSlot3 = fillBufferOffset2 + commandBufferTable;
+        const uint32_t gSndCommandBuffePtr2 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot3);
+        const uint32_t returnValuesSlot2 = fillBufferOffset2 + returnValuesTable;
+        const uint32_t gReturnValuesPtr3 = element<&GameData::gReturnValuesPtr>(returnValuesSlot2);
         const uint32_t gSndCommandBuffePtr3 = element<&GameData::gSndCommandBuffePtr>(gSndCommandBuffePtr2);
         as<Snd_SendCurrentBatchFrame>(call.sp())->rpcArg9 = 0;
-        const uint32_t t2Value = gSndCommandBuffePtr3 << 2;
-        const uint32_t t0Value = gSndCommandBuffePtr3 << 5;
-        const uint32_t t2Value2 = t2Value + 8;
-        const uint64_t t0Value2 = wide(t0Value) | 0x4ull;
-        call.leave(v0, v0Value4);
-        call.leave(v1, v1Value2);
-        call.leave64(a0, s1Value);
+        const uint32_t commandWords = gSndCommandBuffePtr3 << 2;
+        const uint32_t commandSize = gSndCommandBuffePtr3 << 5;
+        const uint32_t commandWordsPlus8 = commandWords + 8;
+        const uint64_t commandSizeFlags = wide(commandSize) | 0x4ull;
+        call.leave(v0, returnValuesSlot2);
+        call.leave(v1, commandBufferSlot3);
+        call.leave64(a0, clientDataArg);
         call.leave(a1, 0x4a);
         call.leave(a2, 1);
         call.leave(a3, gSndCommandBuffePtr2);
-        call.leave64(t0, t0Value2);
+        call.leave64(t0, commandSizeFlags);
         call.leave(t1, gReturnValuesPtr3);
-        call.leave(t2, t2Value2);
+        call.leave(t2, commandWordsPlus8);
         call.leave(t3, 0);
-        call.leave(s0, s0Value);
+        call.leave(s0, commandBufferTable);
     }
     if (call.callGuest(8, kCallRpc, kSent)) return;
 sent:
     {
         const uint32_t gCommandFillBuffer4 = fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8);
-        const uint64_t v1Value3 = wide(gCommandFillBuffer4) ^ 0x1ull;
-        const uint32_t v1Value4 = 0 < v1Value3;
-        const uint32_t v0Value5 = v1Value4 << 2;
-        fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8) = v1Value4;
-        const uint32_t v0Value6 = v0Value5 + call.reg(s0);
-        const uint32_t sndCommandBuffer2 = element<&GameData::gSndCommandBuffePtr>(v0Value6);
+        const uint64_t fillBufferFlipped = wide(gCommandFillBuffer4) ^ 0x1ull;
+        const uint32_t nextFillBuffer = 0 < fillBufferFlipped;
+        const uint32_t nextBufferOffset = nextFillBuffer << 2;
+        fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8) = nextFillBuffer;
+        const uint32_t commandBufferSlot2 = nextBufferOffset + call.reg(s0);
+        const uint32_t sndCommandBuffer2 = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot2);
         // type: sndCommandBuffer2 SndCommandBuffer
         as<SndCommandBuffer>(sndCommandBuffer2)->count = 0;
-        call.leave(v0, v0Value6);
+        call.leave(v0, commandBufferSlot2);
         call.leave(v1, sndCommandBuffer2);
     }
     return finish();
@@ -2978,7 +2978,7 @@ TMB_WAITS(0x1bc9a8);
 TMB_ROUTINE(0x1bca70, "snd_StreamSafeCdSync", calls, none)
 {
     uint32_t gStreamingInited2;
-    uint32_t v0Value;
+    uint32_t readDone;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -3026,12 +3026,12 @@ TMB_ROUTINE(0x1bca70, "snd_StreamSafeCdSync", calls, none)
     if (call.callGuest(8, kSceSifGetSreg, kPolled)) return;
 polled:
     {
-        v0Value = call.reg64(v0) < 0x1ull;
-        fieldAt<&GameData::gSSReadDone>(call.reg(s1) + 0x6fd4) = v0Value;
-        call.leave(v0, v0Value);
+        readDone = call.reg64(v0) < 0x1ull;
+        fieldAt<&GameData::gSSReadDone>(call.reg(s1) + 0x6fd4) = readDone;
+        call.leave(v0, readDone);
         call.leave(v1, 1);
     }
-    if (wide(v0Value) != 1ull)
+    if (wide(readDone) != 1ull)
     {
         if (call.reg64(s0) == 1ull)
         {
@@ -3084,7 +3084,7 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
 {
     uint32_t gCaching;
     uint32_t count;
-    uint32_t v1Value2;
+    uint32_t wordBelowCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -3153,21 +3153,21 @@ TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
         {
     copyArg:
             {
-                const uint32_t v0Value = call.reg(a3) << 2;
-                const uint32_t v1Value = call.reg(t0) + 0x7080; // gSyncSendBuffer
-                const uint32_t a0Value = v0Value + call.reg(a2);
-                const uint32_t a3Value = call.reg(a3) + 1;
-                const uint32_t gSyncSendBuffer2 = call.read<uint32_t>(a0Value);
-                const uint32_t v0Value2 = v0Value + v1Value;
-                v1Value2 = static_cast<int64_t>(wide(a3Value)) < static_cast<int64_t>(call.reg64(s0));
-                element<&GameData::gSyncSendBuffer>(v0Value2) = gSyncSendBuffer2;
-                call.leave(v0, v0Value2);
-                call.leave(v1, v1Value2);
-                call.leave(a0, a0Value);
+                const uint32_t wordOffset = call.reg(a3) << 2;
+                const uint32_t sendBufferBase = call.reg(t0) + 0x7080; // gSyncSendBuffer
+                const uint32_t argAt = wordOffset + call.reg(a2);
+                const uint32_t nextWord = call.reg(a3) + 1;
+                const uint32_t gSyncSendBuffer2 = call.read<uint32_t>(argAt);
+                const uint32_t sendSlotAt = wordOffset + sendBufferBase;
+                wordBelowCount = static_cast<int64_t>(wide(nextWord)) < static_cast<int64_t>(call.reg64(s0));
+                element<&GameData::gSyncSendBuffer>(sendSlotAt) = gSyncSendBuffer2;
+                call.leave(v0, sendSlotAt);
+                call.leave(v1, wordBelowCount);
+                call.leave(a0, argAt);
                 call.leave(a1, gSyncSendBuffer2);
-                call.leave(a3, a3Value);
+                call.leave(a3, nextWord);
             }
-            if (wide(v1Value2) == 0)
+            if (wide(wordBelowCount) == 0)
                 break;
             if (call.checkpoint(32, kCopyArg)) return;
         }
@@ -3243,12 +3243,12 @@ returnsChecked:
         }
     }
     {
-        const uint32_t a0Value2 = call.reg(s6) + 0x6fe0;
-        const uint32_t v1Value3 = call.reg(s4) + 0x7040;
-        const uint32_t v0Value3 = call.reg(v0) << 2;
-        const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(v1Value3 + 0x4);
-        const uint32_t v0Value4 = v0Value3 + a0Value2;
-        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(v0Value4);
+        const uint32_t commandBufferTable = call.reg(s6) + 0x6fe0;
+        const uint32_t syncBufferBase = call.reg(s4) + 0x7040;
+        const uint32_t bufferOffset = call.reg(v0) << 2;
+        const uint32_t gSyncBuffer = element<&GameData::gSyncBuffer>(syncBufferBase + 0x4);
+        const uint32_t commandBufferSlot = bufferOffset + commandBufferTable;
+        const uint32_t sndCommandBuffer = element<&GameData::gSndCommandBuffePtr>(commandBufferSlot);
         // type: sndCommandBuffer SndCommandBuffer
         count = as<SndCommandBuffer>(sndCommandBuffer)->count;
         call.leave(v0, 0x480000);

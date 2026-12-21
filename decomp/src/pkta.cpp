@@ -38,8 +38,8 @@ using tmb::decomp::records::HierScratchpad;
 // becomes a1, and the write pointer moves on 16. f2..f4 and t0..t4, t6 are left as the original leaves them.
 TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
 {
-    uint32_t t1Value;
-    uint32_t t2Value;
+    uint32_t nearLimit;
+    uint32_t farLimit;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t6 = 14
@@ -68,21 +68,21 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
         call.leaveQuad(t0, &vf[30]);
     {
         f[3] = call.reg(t0);
-        t1Value = kNear8; // 8.0f
-        f[2] = t1Value;
-        t2Value = kFar1024; // 1024.0f
-        call.leave(t1, t1Value);
-        call.leave(t2, t2Value);
+        nearLimit = kNear8; // 8.0f
+        f[2] = nearLimit;
+        farLimit = kFar1024; // 1024.0f
+        call.leave(t1, nearLimit);
+        call.leave(t2, farLimit);
     }
-    bozo::fcompare(ctx, bozo::ps2f::lt(t1Value, f[3]));
+    bozo::fcompare(ctx, bozo::ps2f::lt(nearLimit, f[3]));
     call.leave(t3, 1);
     // type: a0 Vu1DmaPkt
     call.leave(t4, as<Vu1DmaPkt>(call.reg(a0))->cursor);
     if (bozo::fcond(ctx))
     {
-        f[2] = t2Value;
+        f[2] = farLimit;
         call.leave(t0, kClamp1016); // 1016.0f
-        bozo::fcompare(ctx, bozo::ps2f::lt(t2Value, f[3]));
+        bozo::fcompare(ctx, bozo::ps2f::lt(farLimit, f[3]));
         call.leave(t1, kEighth); // 0.125f
         if (bozo::fcond(ctx))
         {
@@ -92,13 +92,13 @@ TMB_ROUTINE(0x1eaf84, "pktLinkAlphaObjAsm", leaf, none)
         call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         {
             f[4] = call.reg(t1);
-            const uint32_t t2Value2 = kTagNext;
+            const uint32_t nextTag = kTagNext;
             f[4] = bozo::fmul(ctx, f[4], f[3]);
             f[2] = bozo::ps2f::toInt(f[4]);
-            const uint32_t t3Value = f[2];
-            const uint32_t t3Value2 = t3Value + 1;
-            call.leave(t2, t2Value2);
-            call.leave(t3, t3Value2);
+            const uint32_t bucketIndex = f[2];
+            const uint32_t bucketPlus1 = bucketIndex + 1;
+            call.leave(t2, nextTag);
+            call.leave(t3, bucketPlus1);
         }
     }
     else
@@ -307,10 +307,10 @@ callTag:
 lights:
     {
         lightCount = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->lightCount)));
-        const uint32_t t2Value = call.reg(fp) >> 10;
-        const uint64_t t2Value2 = wide(t2Value) & 0x1ull;
+        const uint32_t flagsShr10 = call.reg(fp) >> 10;
+        const uint64_t flagBit10 = wide(flagsShr10) & 0x1ull;
         call.leave64(t1, lightCount);
-        call.leave64(t2, t2Value2);
+        call.leave64(t2, flagBit10);
     }
     if (lightCount == 0)
         goto base;
@@ -357,19 +357,19 @@ base:
             goto offsets;
         {
             const uint64_t matrixIndex = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->matrixIndex)));
-            const uint32_t a2Value = call.reg(a2) + 1;
+            const uint32_t qwCountPlus1 = call.reg(a2) + 1;
             const uint32_t channelValues = as<animCharInstance>(call.reg(t0) - 0x4)->channelValues;
             const uint32_t animChannelArray = static_cast<uint32_t>(matrixIndex) << 2;
             const uint32_t animChannelArray2 = animChannelArray + channelValues;
             // type: animChannelArray2 AnimChannelArray
-            const uint32_t a1Value = call.reg(a1) + 0x10;
-            const uint32_t v1Value = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
-            const uint64_t t3Value = call.reg64(t3) | 0x1full;
+            const uint32_t writeAtNext = call.reg(a1) + 0x10;
+            const uint32_t channelValueBits = std::bit_cast<uint32_t>(as<AnimChannelArray>(animChannelArray2)->value);
+            const uint64_t unpackTagMasked = call.reg64(t3) | 0x1full;
             call.leave(v0, animChannelArray2);
-            call.leave(v1, v1Value);
-            call.leave(a1, a1Value);
-            call.leave(a2, a2Value);
-            call.leave64(t3, t3Value);
+            call.leave(v1, channelValueBits);
+            call.leave(a1, writeAtNext);
+            call.leave(a2, qwCountPlus1);
+            call.leave64(t3, unpackTagMasked);
         }
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac2c))
             tmb::decomp::lifted::st128(call, (call.reg(a1) - 0x10), &call.ctx->r[t3]);
@@ -398,8 +398,8 @@ offsets:
         if (static_cast<int64_t>(call.reg64(t4)) >= 0)
         {
             const uint32_t channelValues2 = as<animCharInstance>(call.reg(t0) - 0x4)->channelValues;
-            const uint32_t t4Value = call.reg(t4) << 2;
-            const uint32_t animchannel2 = channelValues2 + t4Value;
+            const uint32_t chanOffset = call.reg(t4) << 2;
+            const uint32_t animchannel2 = channelValues2 + chanOffset;
             f[1] = std::bit_cast<uint32_t>(as<animchannel>(animchannel2)->value);
             call.leave(v1, channelValues2);
             call.leave(t4, animchannel2);
@@ -452,9 +452,9 @@ scale:
         {
             chanColorR = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorR)));
             const uint32_t channelValues4 = as<animCharInstance>(call.reg(t0) - 0x4)->channelValues;
-            const uint32_t t5Value = static_cast<uint32_t>(chanColorR) << 2;
+            const uint32_t colorROffset = static_cast<uint32_t>(chanColorR) << 2;
             const uint64_t chanColorG = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorG)));
-            animchannel4 = channelValues4 + t5Value;
+            animchannel4 = channelValues4 + colorROffset;
             call.leave(v0, channelValues4);
             call.leave64(v1, chanColorR);
             call.leave64(t2, chanColorG);
@@ -469,9 +469,9 @@ scale:
         }
     colorG:
         {
-            const uint32_t t5Value3 = call.reg(t2) << 2;
+            const uint32_t colorGOffset = call.reg(t2) << 2;
             const uint64_t chanColorB = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorB)));
-            animchannel5 = call.reg(v0) + t5Value3;
+            animchannel5 = call.reg(v0) + colorGOffset;
             call.leave64(v1, chanColorB);
             call.leave(t5, animchannel5);
         }
@@ -484,9 +484,9 @@ scale:
         }
     colorB:
         {
-            const uint32_t t5Value5 = call.reg(v1) << 2;
+            const uint32_t colorBOffset = call.reg(v1) << 2;
             const uint64_t chanColorA = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->chanColorA)));
-            animchannel6 = call.reg(v0) + t5Value5;
+            animchannel6 = call.reg(v0) + colorBOffset;
             call.leave64(t2, chanColorA);
             call.leave(t5, animchannel6);
         }
@@ -544,10 +544,10 @@ extraBlock:
         // type: s4 QwData
         {
             const uint32_t half6 = as<QwData>(call.reg(s4))->half6;
-            const uint32_t a2Value2 = call.reg(a2) + 1;
-            const uint32_t a2Value3 = half6 + a2Value2;
+            const uint32_t qwCountBumped = call.reg(a2) + 1;
+            const uint32_t qwCountTotal = half6 + qwCountBumped;
             call.leave(v0, half6);
-            call.leave(a2, a2Value3);
+            call.leave(a2, qwCountTotal);
         }
         while (true)
         {

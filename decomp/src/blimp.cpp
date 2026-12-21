@@ -354,18 +354,18 @@ afterMathfRotMatrixRPH:
 afterAdd:
     {
         const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
+        const uint64_t nodeId = call.reg64(v0) & 0x7ffull;
         // type: cs5 HierCsPool
         const uint32_t epNode = as<HierCsPool>(cs5)->epNode;
-        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
+        const uint32_t idBits = static_cast<uint32_t>(nodeId) << 7;
         const uint32_t game = sdata->game;
         const uint32_t word = as<hierhead>(epNode)->word;
-        const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
-        const uint64_t word2 = v1Value | wide(v0Value2);
+        const uint64_t wordCleared = wide(word) & 0xfffffffffffc007full;
+        const uint64_t word2 = wordCleared | wide(idBits);
         as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
         const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        call.leave(v0, v0Value2);
+        call.leave(v0, idBits);
         call.leave64(v1, word2);
         if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock, {argIn(a0, game), argIn(a1, cs6Plus16), argIn(a2, epNode)})) return;
     }
@@ -415,7 +415,7 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     uint32_t cminus0_523599;
     uint32_t active;
     uint32_t epNode;
-    uint32_t v1Value;
+    uint32_t below5;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -508,9 +508,9 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     {
         positionY = as<HierCsPool>(call.reg(v1))->positionY;
         f[3] = positionY;
-        const uint32_t v0Value = call.reg(v0) << 4;
+        const uint32_t pointOffset = call.reg(v0) << 4;
         f[20] = 0;
-        const uint32_t blimp = self + v0Value;
+        const uint32_t blimp = self + pointOffset;
         f[2] = as<HierCsPool>(call.reg(v1))->positionX;
         // type: blimp Blimp
         pathPointY = as<Blimp>(blimp)->pathPointY;
@@ -589,9 +589,9 @@ boundAngle:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, call.reg(a0) + 0x68)})) return;
 afterBoundFAngle3:
     {
-        const uint32_t a0Value3 = call.read<uint32_t>(self + 0x30);
-        const uint32_t angles2 = a0Value3 + 0x60;
-        const uint32_t angles = a0Value3 + 0x20;
+        const uint32_t csRecord = call.read<uint32_t>(self + 0x30);
+        const uint32_t angles2 = csRecord + 0x60;
+        const uint32_t angles = csRecord + 0x20;
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
     }
 afterMathfRotMatrixRPH:
@@ -635,27 +635,27 @@ afterMathfRotMatrixRPH:
         }
     }
     {
-        const uint32_t a0Value5 = call.read<uint32_t>(self + 0x30);
+        const uint32_t csRecord2 = call.read<uint32_t>(self + 0x30);
         const uint32_t vector = self + 0x20;
         const uint64_t out = call.reg64(sp);
-        const uint32_t matrix = a0Value5 + 0x20;
+        const uint32_t matrix = csRecord2 + 0x20;
         if (call.callGuest(8, kTransform1da298, kAfterTransform, {argIn(a0, matrix), argIn(a1, vector), argIn64(a2, out)})) return;
     }
 afterTransform:
     {
-        const uint32_t a0Value7 = call.read<uint32_t>(self + 0x30);
+        const uint32_t csRecord3 = call.read<uint32_t>(self + 0x30);
         const uint64_t rhs = call.reg64(sp);
-        const uint32_t a0Value8 = a0Value7 + 0x10;
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value8), argIn(a1, a0Value8), argIn64(a2, rhs)})) return;
+        const uint32_t csPosition = csRecord3 + 0x10;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, csPosition), argIn(a1, csPosition), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {
-        const uint32_t a1Value4 = call.read<uint32_t>(self + 0x34);
-        const uint32_t a0Value9 = call.read<uint32_t>(self + 0x30);
-        const uint32_t a1Value5 = a1Value4 << 4;
-        const uint32_t a1Value6 = a1Value5 + 0x40;
-        const uint32_t origin = a0Value9 + 0x10;
-        const uint32_t target = self + a1Value6;
+        const uint32_t pointIndex = call.read<uint32_t>(self + 0x34);
+        const uint32_t csRecord4 = call.read<uint32_t>(self + 0x30);
+        const uint32_t pointOffset2 = pointIndex << 4;
+        const uint32_t targetOffset = pointOffset2 + 0x40;
+        const uint32_t origin = csRecord4 + 0x10;
+        const uint32_t target = self + targetOffset;
         if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn(a0, origin), argIn(a1, target)})) return;
     }
 afterMathfManhatDist:
@@ -665,14 +665,14 @@ afterMathfManhatDist:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t v0Value4 = call.read<uint32_t>(self + 0x34);
-            const uint32_t v0Value5 = v0Value4 + 1;
-            v1Value = static_cast<int64_t>(wide(v0Value5)) < 5;
-            call.write<uint32_t>(self + 0x34, v0Value5);
-            call.leave(v0, v0Value5);
-            call.leave(v1, v1Value);
+            const uint32_t pointIndex2 = call.read<uint32_t>(self + 0x34);
+            const uint32_t nextPoint = pointIndex2 + 1;
+            below5 = static_cast<int64_t>(wide(nextPoint)) < 5;
+            call.write<uint32_t>(self + 0x34, nextPoint);
+            call.leave(v0, nextPoint);
+            call.leave(v1, below5);
         }
-        if (wide(v1Value) != 0)
+        if (wide(below5) != 0)
             goto reparent;
         call.leave(v0, 1);
         call.write<uint32_t>(self + 0x34, 1u);
@@ -681,11 +681,11 @@ reparent:
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, call.read<uint32_t>(self + 0x30))})) return;
 afterHdReparentCsGrid:
     {
-        const uint32_t a1Value8 = call.read<uint32_t>(self + 0x30);
-        const uint32_t a0Value11 = self + 0x9c;
+        const uint32_t csRecord5 = call.read<uint32_t>(self + 0x30);
+        const uint32_t blimpSound = self + 0x9c;
         const uint32_t gone = call.read<uint32_t>(self + 8);
-        const uint32_t where = a1Value8 + 0x10;
-        if (call.callGuest(8, kUpdateBlimpSound, kAfterUpdateBlimpSound, {argIn(a0, a0Value11), argIn(a1, where), argIn(a2, gone)})) return;
+        const uint32_t where = csRecord5 + 0x10;
+        if (call.callGuest(8, kUpdateBlimpSound, kAfterUpdateBlimpSound, {argIn(a0, blimpSound), argIn(a1, where), argIn(a2, gone)})) return;
     }
 afterUpdateBlimpSound:
     call.leave64(ra, as<BlimpUpdateBlimpFrame>(call.sp())->savedRa);
@@ -714,7 +714,7 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     uint32_t cs13;
     uint32_t aiCarCount;
     uint32_t playerCount;
-    uint32_t v0Value3;
+    uint32_t below32767;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -884,11 +884,11 @@ afterHdHatTest:
              if (call.callGuest(8, kRand21d228, kAfterRand)) return;
         afterRand:
             {
-                const uint64_t v0Value2 = call.reg64(v0) & 0xffffull;
-                v0Value3 = static_cast<int64_t>(v0Value2) < 32767;
-                call.leave(v0, v0Value3);
+                const uint64_t randLow = call.reg64(v0) & 0xffffull;
+                below32767 = static_cast<int64_t>(randLow) < 32767;
+                call.leave(v0, below32767);
             }
-            if (wide(v0Value3) != 0)
+            if (wide(below32767) != 0)
             {
                 call.leave(at, 0x42a00000); // 80.0f
                 f[0] = 0x42a00000u;
@@ -948,18 +948,18 @@ afterHdHatTest:
             {
                 const uint32_t game = sdata->game;
                 const uint64_t where = call.reg64(s0);
-                const uint32_t a0Value8 = game + 0x1b37b0u;
+                const uint32_t explosionSound = game + 0x1b37b0u;
                 call.leave(v1, game);
-                if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion, {argIn(a0, a0Value8), argIn64(a1, where)})) return;
+                if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion, {argIn(a0, explosionSound), argIn64(a1, where)})) return;
             }
         afterPlayBlimpExplosion:
             call.leave(v1, sdata->game);
         }
         {
-            const uint32_t v0Value4 = call.reg(v1) + 0x1b0000u;
+            const uint32_t gameHi = call.reg(v1) + 0x1b0000u;
             // type: v0Value4 TheGame 0x1b0000
-            aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value4 + 0x3dc0);
-            call.leave(v0, v0Value4);
+            aiCarCount = fieldAt<&TheGame::aiCarCount>(gameHi + 0x3dc0);
+            call.leave(v0, gameHi);
             call.leave(s1, 0);
             index = call.reg(s1);
             call.leave(s3, aiCarCount);
@@ -975,18 +975,18 @@ afterHdHatTest:
             {
         nextCar:
                 {
-                    const uint32_t v0Value5 = call.reg(v1) + call.reg(s4);
+                    const uint32_t gameHiBase = call.reg(v1) + call.reg(s4);
                     const uint32_t cs7 = as<Blimp>(blimpSaved)->cs;
-                    const uint32_t v1Value = index << 2;
-                    const uint32_t v0Value6 = v0Value5 + v1Value;
+                    const uint32_t carOffset = index << 2;
+                    const uint32_t aiVehicleAt = gameHiBase + carOffset;
                     const uint32_t cs7Plus16 = cs7 + 0x10;
                     // type: v0Value6 TheGame 0x1b0000
-                    const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value6 + 0x28c0);
-                    const uint32_t a1Value4 = aiVehicles + 0x1d0;
-                    call.leave(v0, v0Value6);
-                    call.leave(v1, v1Value);
+                    const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiVehicleAt + 0x28c0);
+                    const uint32_t carPosition = aiVehicles + 0x1d0;
+                    call.leave(v0, aiVehicleAt);
+                    call.leave(v1, carOffset);
                     call.leave(a0, cs7Plus16);
-                    call.leave(a1, a1Value4);
+                    call.leave(a1, carPosition);
                     call.leave(s0, aiVehicles);
                     fVector = call.reg(s0);
                 }
@@ -1013,10 +1013,10 @@ afterHdHatTest:
             }
         }
         {
-            const uint32_t v0Value7 = call.reg(v1) + 0x1b0000u;
+            const uint32_t gameHi2 = call.reg(v1) + 0x1b0000u;
             // type: v0Value7 TheGame 0x1b0000
-            playerCount = fieldAt<&TheGame::playerCount>(v0Value7 + 0x3db8);
-            call.leave(v0, v0Value7);
+            playerCount = fieldAt<&TheGame::playerCount>(gameHi2 + 0x3db8);
+            call.leave(v0, gameHi2);
             call.leave(s1, 0);
             index = call.reg(s1);
             call.leave(s3, playerCount);
@@ -1032,18 +1032,18 @@ afterHdHatTest:
         {
     nextCar2:
             {
-                const uint32_t v0Value8 = call.reg(v1) + call.reg(s4);
+                const uint32_t gameHiBase2 = call.reg(v1) + call.reg(s4);
                 const uint32_t cs8 = as<Blimp>(blimpSaved)->cs;
-                const uint32_t v1Value2 = index << 2;
-                const uint32_t v0Value9 = v0Value8 + v1Value2;
+                const uint32_t carOffset2 = index << 2;
+                const uint32_t playerVehicleAt = gameHiBase2 + carOffset2;
                 const uint32_t cs8Plus16 = cs8 + 0x10;
                 // type: v0Value9 TheGame 0x1b0000
-                const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value9 + 0x28b0);
-                const uint32_t a1Value5 = playerVehicles + 0x1d0;
-                call.leave(v0, v0Value9);
-                call.leave(v1, v1Value2);
+                const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerVehicleAt + 0x28b0);
+                const uint32_t carPosition2 = playerVehicles + 0x1d0;
+                call.leave(v0, playerVehicleAt);
+                call.leave(v1, carOffset2);
                 call.leave(a0, cs8Plus16);
-                call.leave(a1, a1Value5);
+                call.leave(a1, carPosition2);
                 call.leave(s0, playerVehicles);
                 fVector = call.reg(s0);
             }

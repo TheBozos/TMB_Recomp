@@ -162,16 +162,16 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     // type: a0 Clappers
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value = game + 0x1b0000u;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t gameHi = game + 0x1b0000u;
+        const uint64_t clappersArg = call.reg64(a0);
         as<ClappersInitFrame>(call.sp())->savedF21 = f[21];
         as<ClappersInitFrame>(call.sp())->savedF20 = f[20];
-        level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        const uint32_t v0Value2 = static_cast<int64_t>(wide(level)) < 8;
-        call.leave(v0, v0Value2);
+        level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
+        const uint32_t levelBelow8 = static_cast<int64_t>(wide(level)) < 8;
+        call.leave(v0, levelBelow8);
         call.leave(v1, level);
         call.leave(a0, 7);
-        call.leave64(s0, a0Value);
+        call.leave64(s0, clappersArg);
         self = call.reg(s0);
     }
     if (wide(level) == 7ull)
@@ -202,12 +202,12 @@ level1:
         fieldAt<&Clappers::hitId1>(self + 0x70) = 0x2719u;
         f[14] = 0x42480000u;
         fieldAt<&Clappers::hitId2>(self + 0x74) = 0x271au;
-        const uint32_t s1Value = self + 0x4c;
+        const uint32_t secondAnim = self + 0x4c;
         call.leave(at, 0xc3e00000u);
         call.leave(v0, 0x2719);
         call.leave(v1, 0x271a);
         call.leave64(a0, vector3);
-        call.leave(s1, s1Value);
+        call.leave(s1, secondAnim);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -255,14 +255,14 @@ level7:
     }
 afterMathfSetFVector3:
     {
-        const uint32_t s1Value2 = self + 0x4c;
+        const uint32_t secondAnim2 = self + 0x4c;
         f[12] = 0x43430000u;
         f[14] = f[21];
         const uint32_t vector2 = self + 0x10;
         f[13] = f[20];
         call.leave(at, 0x43430000);
         call.leave(a0, vector2);
-        call.leave(s1, s1Value2);
+        call.leave(s1, secondAnim2);
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
@@ -361,11 +361,11 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
     uint32_t cameraSlots;
     uint32_t hitSlots;
     uint32_t clapperCheckJumps;
-    uint32_t v0Value2;
+    uint32_t slotBelow4;
     uint32_t stageMinus1Below6;
-    uint32_t v1Value4;
-    uint32_t v1Value5;
-    uint32_t v1Value7;
+    uint32_t timerLeft;
+    uint32_t timerLeft2;
+    uint32_t timerLeft3;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -413,24 +413,24 @@ TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
     // type: a0 Clappers
     {
-        const uint64_t a0Value = call.reg64(a0);
-        const uint32_t stage = fieldAt<&Clappers::stage>(static_cast<uint32_t>(a0Value) + 0x58);
+        const uint64_t clappersArg = call.reg64(a0);
+        const uint32_t stage = fieldAt<&Clappers::stage>(static_cast<uint32_t>(clappersArg) + 0x58);
         const uint32_t stageMinus1 = stage - 0x1;
         stageMinus1Below6 = wide(stageMinus1) < 0x6ull;
         call.leave(v0, 0x4e0000);
         call.leave(v1, stageMinus1Below6);
         call.leave(a0, stageMinus1);
-        call.leave64(s2, a0Value);
+        call.leave64(s2, clappersArg);
     }
     if (wide(stageMinus1Below6) == 0)
         goto done;
     {
-        const uint32_t v1Value2 = call.reg(a0) << 2;
-        const uint32_t v0Value = call.reg(v0) + 0x4ce0;
-        const uint32_t v1Value3 = v1Value2 + v0Value;
-        clapperCheckJumps = element<&GameConst::clapperCheckJumps>(v1Value3);
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value3);
+        const uint32_t stageOffset = call.reg(a0) << 2;
+        const uint32_t jumpTable = call.reg(v0) + 0x4ce0;
+        const uint32_t jumpAt = stageOffset + jumpTable;
+        clapperCheckJumps = element<&GameConst::clapperCheckJumps>(jumpAt);
+        call.leave(v0, jumpTable);
+        call.leave(v1, jumpAt);
         call.leave(a0, clapperCheckJumps);
     }
     {
@@ -444,11 +444,11 @@ stage1:
 afterTimerGetFieldsLastFrame1:
     {
         const uint32_t timer = fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c);
-        v1Value4 = timer - call.reg(v0);
-        fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = v1Value4;
-        call.leave(v1, v1Value4);
+        timerLeft = timer - call.reg(v0);
+        fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = timerLeft;
+        call.leave(v1, timerLeft);
     }
-    if (static_cast<int64_t>(wide(v1Value4)) <= 0)
+    if (static_cast<int64_t>(wide(timerLeft)) <= 0)
     {
         call.leave(s0, call.reg(s2) + 0x40);
         if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, call.reg64(s0))})) return;
@@ -481,14 +481,14 @@ nextCamera:
             element<&Clappers::cameraSlots>(call.reg(s0)) = 0;
         }
         {
-            const uint32_t s1Value = call.reg(s1) + 1;
-            v0Value2 = static_cast<int64_t>(wide(s1Value)) < 4;
-            const uint32_t s0Value = call.reg(s0) + 4;
-            call.leave(v0, v0Value2);
-            call.leave(s0, s0Value);
-            call.leave(s1, s1Value);
+            const uint32_t nextSlot = call.reg(s1) + 1;
+            slotBelow4 = static_cast<int64_t>(wide(nextSlot)) < 4;
+            const uint32_t nextSlotAt = call.reg(s0) + 4;
+            call.leave(v0, slotBelow4);
+            call.leave(s0, nextSlotAt);
+            call.leave(s1, nextSlot);
         }
-        if (wide(v0Value2) == 0)
+        if (wide(slotBelow4) == 0)
             break;
         if (call.checkpoint(32, kNextCamera)) return;
     }
@@ -527,21 +527,21 @@ stage3:
 afterTimerGetFieldsLastFrame2:
     {
         const uint32_t timer2 = fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c);
-        v1Value5 = timer2 - call.reg(v0);
-        fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = v1Value5;
-        call.leave(v1, v1Value5);
+        timerLeft2 = timer2 - call.reg(v0);
+        fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = timerLeft2;
+        call.leave(v1, timerLeft2);
     }
-    if (static_cast<int64_t>(wide(v1Value5)) > 0)
+    if (static_cast<int64_t>(wide(timerLeft2)) > 0)
         goto done;
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn(a0, call.reg(s2) + 0x4c), argIn(a1, 1)})) return;
 afterAnimationStart2:
     {
         fieldAt<&Clappers::timer>(call.reg(s2) + 0x6c) = 0xb4u;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t clappersArg2 = call.reg64(s2);
         fieldAt<&Clappers::stage>(call.reg(s2) + 0x58) = 4u;
         call.leave(v0, 0xb4);
         call.leave(v1, 4);
-        call.leave64(a0, s2Value);
+        call.leave64(a0, clappersArg2);
     }
     finish();
     call.jumpGuest(kClapperClearHits);
@@ -562,12 +562,12 @@ stage5:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
 afterTimerGetFieldsLastFrame3:
     {
-        const uint32_t v1Value6 = call.read<uint32_t>(call.reg(s2) + 0x6c);
-        v1Value7 = v1Value6 - call.reg(v0);
-        call.write<uint32_t>(call.reg(s2) + 0x6c, v1Value7);
-        call.leave(v1, v1Value7);
+        const uint32_t timerSaved = call.read<uint32_t>(call.reg(s2) + 0x6c);
+        timerLeft3 = timerSaved - call.reg(v0);
+        call.write<uint32_t>(call.reg(s2) + 0x6c, timerLeft3);
+        call.leave(v1, timerLeft3);
     }
-    if (static_cast<int64_t>(wide(v1Value7)) > 0)
+    if (static_cast<int64_t>(wide(timerLeft3)) > 0)
         goto done;
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3, {argIn(a0, call.reg(s2) + 0x4c), argIn(a1, 1)})) return;
 afterAnimationStart3:
@@ -583,10 +583,10 @@ afterAnimationIsRunning3:
         goto running;
     {
         call.write<uint32_t>(call.reg(s2) + 0x58, 1u);
-        const uint32_t a0Value3 = call.reg(s2) + 0x30;
+        const uint32_t hitSlotsAt = call.reg(s2) + 0x30;
         call.write<uint32_t>(call.reg(s2) + 0x6c, 0xb4u);
         call.leave(v1, 0xb4);
-        call.leave(a0, a0Value3);
+        call.leave(a0, hitSlotsAt);
         call.leave(s1, 3);
     }
     while (true)
@@ -631,7 +631,7 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     uint32_t surface;
     uint32_t hitId1;
     uint32_t closed2;
-    uint32_t v0Value;
+    uint32_t stageBelow2;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
@@ -712,12 +712,12 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
         goto done;
     {
         const uint32_t stage = as<Clappers>(clappersSaved)->stage;
-        v0Value = static_cast<int64_t>(wide(stage)) < 2;
-        call.leave(v0, v0Value);
+        stageBelow2 = static_cast<int64_t>(wide(stage)) < 2;
+        call.leave(v0, stageBelow2);
         call.leave(s3, stage);
         call.leave(s4, stage);
     }
-    if (wide(v0Value) != 0)
+    if (wide(stageBelow2) != 0)
         goto result;
     surface = as<HdResult>(call.reg(a1))->surface;
     call.leave(v1, surface);
@@ -919,11 +919,11 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
     uint32_t side2Pressed;
     uint32_t stage;
     uint32_t hitSlots2;
-    uint32_t v0Value2;
+    uint32_t hitSlotAt;
     uint32_t cameraSlots;
     uint32_t closed2;
-    uint32_t v0Value3;
-    uint32_t v1Value;
+    uint32_t slotCar;
+    uint32_t slotBelow4;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -971,13 +971,13 @@ TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
             const uint64_t clappers = call.reg64(a0);
             closed2 = as<Clappers>(static_cast<uint32_t>(clappers))->closed;
             const uint64_t car = call.reg64(a1);
-            const uint64_t s0Value = clappers;
-            const uint64_t s1Value = car;
-            vehicle = static_cast<uint32_t>(s1Value);
+            const uint64_t clappersArg = clappers;
+            const uint64_t carArg = car;
+            vehicle = static_cast<uint32_t>(carArg);
             call.leave(v0, closed2);
-            call.leave64(s0, s0Value);
+            call.leave64(s0, clappersArg);
             self = call.reg(s0);
-            call.leave64(s1, s1Value);
+            call.leave64(s1, carArg);
         }
     }
     if (wide(closed2) != 0)
@@ -1061,15 +1061,15 @@ findSlot:
     call.leave(a0, call.reg(a0) + 1);
 nextSlot:
     {
-        const uint32_t v0Value = call.reg(a0) << 2;
-        v1Value = static_cast<int64_t>(call.reg64(a0)) < 4;
-        v0Value2 = call.reg(s2) + v0Value;
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value);
+        const uint32_t slotOffset = call.reg(a0) << 2;
+        slotBelow4 = static_cast<int64_t>(call.reg64(a0)) < 4;
+        hitSlotAt = call.reg(s2) + slotOffset;
+        call.leave(v0, hitSlotAt);
+        call.leave(v1, slotBelow4);
     }
-    if (wide(v1Value) != 0)
+    if (wide(slotBelow4) != 0)
     {
-        hitSlots2 = element<&Clappers::hitSlots>(v0Value2);
+        hitSlots2 = element<&Clappers::hitSlots>(hitSlotAt);
         call.leave(v0, hitSlots2);
         if (wide(hitSlots2) != call.reg64(s1))
         {
@@ -1093,16 +1093,16 @@ placed:
         {
     freeSlot:
             {
-                v0Value3 = call.read<uint32_t>(call.reg(a0));
-                const uint32_t a2Value = call.reg(a2) + 1;
-                const uint32_t a0Value2 = call.reg(a0) + 4;
-                const uint32_t v1Value2 = static_cast<int64_t>(wide(a2Value)) < 4;
-                call.leave(v0, v0Value3);
-                call.leave(v1, v1Value2);
-                call.leave(a0, a0Value2);
-                call.leave(a2, a2Value);
+                slotCar = call.read<uint32_t>(call.reg(a0));
+                const uint32_t slotPlusOne = call.reg(a2) + 1;
+                const uint32_t nextSlotAt = call.reg(a0) + 4;
+                const uint32_t slotsLeft = static_cast<int64_t>(wide(slotPlusOne)) < 4;
+                call.leave(v0, slotCar);
+                call.leave(v1, slotsLeft);
+                call.leave(a0, nextSlotAt);
+                call.leave(a2, slotPlusOne);
             }
-            if (wide(v0Value3) == 0)
+            if (wide(slotCar) == 0)
             {
                 if (call.checkpoint(32, kTakeSlot)) return;
                 goto takeSlot;
@@ -1124,10 +1124,10 @@ camera:
     }
     {
         const uint32_t viewIndex = as<Vehicle>(vehicle)->viewIndex;
-        const uint32_t v0Value4 = viewIndex << 2;
-        const uint32_t v0Value5 = call.reg(s5) + v0Value4;
-        cameraSlots = element<&Clappers::cameraSlots>(v0Value5);
-        call.leave(v0, v0Value5);
+        const uint32_t viewOffset = viewIndex << 2;
+        const uint32_t cameraSlotAt = call.reg(s5) + viewOffset;
+        cameraSlots = element<&Clappers::cameraSlots>(cameraSlotAt);
+        call.leave(v0, cameraSlotAt);
         call.leave(v1, cameraSlots);
         call.leave(a1, viewIndex);
     }

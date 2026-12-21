@@ -591,7 +591,7 @@ TMB_ROUTINE(0x11dfa8, "CheckDropMineCombo__5Combo", calls, none)
     uint32_t combosActive2;
     uint32_t downPressed2;
     uint32_t leftButtonPressed;
-    uint32_t a2Value2;
+    uint32_t backIndex;
     uint32_t dropMineCharge3;
     uint32_t dropMineCharge4;
     uint32_t historyFrame2Plus59;
@@ -600,25 +600,25 @@ TMB_ROUTINE(0x11dfa8, "CheckDropMineCombo__5Combo", calls, none)
     uint32_t dpadLeftHistory;
     uint32_t dpadLeftHistory2;
     uint32_t stickDownHistory;
-    uint32_t t0Value;
-    uint32_t v0Value10;
-    uint32_t v0Value13;
-    uint32_t v0Value15;
-    uint32_t v0Value18;
-    uint32_t v0Value21;
-    uint32_t v0Value24;
-    uint32_t v0Value3;
-    uint32_t v0Value4;
-    uint32_t v0Value7;
-    uint32_t v1Value;
-    uint32_t v1Value10;
-    uint32_t v1Value2;
+    uint32_t dpadLeftRing;
+    uint32_t dpadRightIndexNonNeg2;
+    uint32_t stickDownIndexNonNeg;
+    uint32_t stickLeftIndexNonNeg;
+    uint32_t stickLeftIndexNonNeg2;
+    uint32_t stickRightIndexNonNeg;
+    uint32_t stickRightIndexNonNeg2;
+    uint32_t framesBackBelow20;
+    uint32_t backIndexNonNeg;
+    uint32_t dpadRightIndexNonNeg;
+    uint32_t dpadLeftPrevNonNeg;
+    uint32_t stickRightIndexWrapped;
+    uint32_t backIndexWrapped;
     uint32_t frameFoundPlus59;
-    uint32_t v1Value4;
-    uint32_t v1Value5;
-    uint32_t v1Value6;
+    uint32_t dpadRightIndexWrapped;
+    uint32_t stickDownPrevNonNeg;
+    uint32_t stickDownIndexWrapped;
     uint32_t frameFoundPlus592;
-    uint32_t v1Value8;
+    uint32_t stickLeftIndexWrapped;
     uint32_t frameFoundPlus593;
     enum
     {
@@ -677,27 +677,27 @@ afterTimerGetFieldsLastFrame1:
     {
         const uint32_t historyFrame2 = as<Combo>(self)->historyFrame;
         const uint32_t dropMineCharge = as<Combo>(self)->dropMineCharge;
-        t0Value = self + 0x214;
+        dpadLeftRing = self + 0x214;
         const uint32_t historyFrame2Minus1 = historyFrame2 - 0x1;
         historyFrame2Plus59 = historyFrame2 + 0x3b;
-        v1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(historyFrame2Minus1));
+        dpadLeftPrevNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(historyFrame2Minus1));
         dropMineCharge3 = dropMineCharge + call.reg(v0);
-        call.leave(v1, v1Value);
+        call.leave(v1, dpadLeftPrevNonNeg);
         call.leave(a0, dropMineCharge3);
         call.leave(a1, historyFrame2Plus59);
         call.leave(a2, historyFrame2Minus1);
         call.leave(a3, historyFrame2);
-        call.leave(t0, t0Value);
+        call.leave(t0, dpadLeftRing);
     }
-    if (wide(v1Value) == 0)
+    if (wide(dpadLeftPrevNonNeg) == 0)
         call.leave64(a2, wide(historyFrame2Plus59));
     {
         as<Combo>(self)->dropMineCharge = dropMineCharge3;
-        const uint32_t v0Value = call.reg(a2) << 2;
-        const uint32_t v0Value2 = t0Value + v0Value;
+        const uint32_t dpadLeftOffset = call.reg(a2) << 2;
+        const uint32_t dpadLeftAt = dpadLeftRing + dpadLeftOffset;
         // type: v0Value2 Combo 0x214
-        dpadLeftHistory = element<&Combo::dpadLeftHistory>(v0Value2);
-        call.leave(v0, v0Value2);
+        dpadLeftHistory = element<&Combo::dpadLeftHistory>(dpadLeftAt);
+        call.leave(v0, dpadLeftAt);
         call.leave(v1, dpadLeftHistory);
         call.leave(a0, 1);
     }
@@ -712,32 +712,32 @@ afterTimerGetFieldsLastFrame1:
     call.leave(t1, sdata->leftButtonPressed);
 searchDown1:
     {
-        const uint32_t a0Value3 = call.reg(a0) + 1;
-        v0Value3 = static_cast<int64_t>(wide(a0Value3)) < 20;
-        a2Value2 = call.reg(a3) - a0Value3;
-        call.leave(v0, v0Value3);
-        call.leave(a0, a0Value3);
-        call.leave(a2, a2Value2);
+        const uint32_t framesBack = call.reg(a0) + 1;
+        framesBackBelow20 = static_cast<int64_t>(wide(framesBack)) < 20;
+        backIndex = call.reg(a3) - framesBack;
+        call.leave(v0, framesBackBelow20);
+        call.leave(a0, framesBack);
+        call.leave(a2, backIndex);
     }
-    if (wide(v0Value3) != 0)
+    if (wide(framesBackBelow20) != 0)
     {
         {
-            v0Value4 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(a2Value2));
-            v1Value2 = a2Value2 + 0x3c;
-            call.leave(v0, v0Value4);
-            call.leave(v1, v1Value2);
+            backIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(backIndex));
+            backIndexWrapped = backIndex + 0x3c;
+            call.leave(v0, backIndexNonNeg);
+            call.leave(v1, backIndexWrapped);
         }
-        if (wide(v0Value4) == 0)
-            call.leave64(a2, wide(v1Value2));
+        if (wide(backIndexNonNeg) == 0)
+            call.leave64(a2, wide(backIndexWrapped));
         {
-            const uint32_t v0Value5 = call.reg(a2) << 2;
-            const uint32_t v0Value6 = call.reg(t0) + v0Value5;
+            const uint32_t dpadLeftOffset2 = call.reg(a2) << 2;
+            const uint32_t dpadLeftAt2 = call.reg(t0) + dpadLeftOffset2;
             // type: v0Value6 Combo 0x214
-            dpadLeftHistory2 = element<&Combo::dpadLeftHistory>(v0Value6);
-            const uint32_t s1Value = call.reg(s1) + 1;
-            call.leave(v0, v0Value6);
+            dpadLeftHistory2 = element<&Combo::dpadLeftHistory>(dpadLeftAt2);
+            const uint32_t framesLooked = call.reg(s1) + 1;
+            call.leave(v0, dpadLeftAt2);
             call.leave(v1, dpadLeftHistory2);
-            call.leave(s1, s1Value);
+            call.leave(s1, framesLooked);
         }
         if (wide(dpadLeftHistory2) == 0)
         {
@@ -753,25 +753,25 @@ checkDown1:
     if (call.reg64(s3) == 0)
         goto checkLeft;
     {
-        v0Value7 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        dpadRightIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
         frameFoundPlus59 = frameFound + 0x3b;
-        call.leave(v0, v0Value7);
+        call.leave(v0, dpadRightIndexNonNeg);
         call.leave(v1, frameFoundPlus59);
     }
-    if (wide(v0Value7) == 0)
+    if (wide(dpadRightIndexNonNeg) == 0)
         call.leave64(a2, wide(frameFoundPlus59));
     {
-        const uint32_t a1Value2 = self + 0x304;
-        const uint32_t v0Value8 = call.reg(a2) << 2;
-        const uint32_t v0Value9 = a1Value2 + v0Value8;
+        const uint32_t dpadRightRing = self + 0x304;
+        const uint32_t dpadRightOffset = call.reg(a2) << 2;
+        const uint32_t dpadRightAt = dpadRightRing + dpadRightOffset;
         // type: v0Value9 Combo 0x304
-        const uint32_t dpadRightHistory = element<&Combo::dpadRightHistory>(v0Value9);
-        const uint32_t s1Value2 = call.reg(s1) + 1;
-        call.leave(v0, v0Value9);
+        const uint32_t dpadRightHistory = element<&Combo::dpadRightHistory>(dpadRightAt);
+        const uint32_t framesLooked2 = call.reg(s1) + 1;
+        call.leave(v0, dpadRightAt);
         call.leave(v1, dpadRightHistory);
         call.leave(a0, 1);
-        call.leave(a1, a1Value2);
-        call.leave(s1, s1Value2);
+        call.leave(a1, dpadRightRing);
+        call.leave(s1, framesLooked2);
         call.leave(s3, 0);
     }
     goto testDown2;
@@ -781,22 +781,22 @@ searchDown2:
     if (call.reg64(v0) == 0)
         goto downFound;
     {
-        v0Value10 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value4 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value10);
-        call.leave(v1, v1Value4);
+        dpadRightIndexNonNeg2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        dpadRightIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, dpadRightIndexNonNeg2);
+        call.leave(v1, dpadRightIndexWrapped);
     }
-    if (wide(v0Value10) == 0)
-        call.leave64(a2, wide(v1Value4));
+    if (wide(dpadRightIndexNonNeg2) == 0)
+        call.leave64(a2, wide(dpadRightIndexWrapped));
     {
-        const uint32_t s1Value3 = call.reg(s1) + 1;
-        const uint32_t v0Value11 = call.reg(a2) << 2;
-        const uint32_t v0Value12 = call.reg(a1) + v0Value11;
+        const uint32_t framesLooked3 = call.reg(s1) + 1;
+        const uint32_t dpadRightOffset2 = call.reg(a2) << 2;
+        const uint32_t dpadRightAt2 = call.reg(a1) + dpadRightOffset2;
         // type: v0Value12 Combo 0x304
-        const uint32_t dpadRightHistory2 = element<&Combo::dpadRightHistory>(v0Value12);
-        call.leave(v0, v0Value12);
+        const uint32_t dpadRightHistory2 = element<&Combo::dpadRightHistory>(dpadRightAt2);
+        call.leave(v0, dpadRightAt2);
         call.leave(v1, dpadRightHistory2);
-        call.leave(s1, s1Value3);
+        call.leave(s1, framesLooked3);
     }
 testDown2:
     if (call.reg64(v1) == 0)
@@ -839,19 +839,19 @@ afterTimerGetFieldsLastFrame2:
     {
         const uint32_t historyFrame3 = as<Combo>(self)->historyFrame;
         const uint32_t dropMineCharge2 = as<Combo>(self)->dropMineCharge;
-        const uint32_t t0Value2 = self + 0x4e4;
+        const uint32_t stickDownRing = self + 0x4e4;
         const uint32_t historyFrame3Minus1 = historyFrame3 - 0x1;
         historyFrame3Plus59 = historyFrame3 + 0x3b;
-        v1Value5 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(historyFrame3Minus1));
+        stickDownPrevNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(historyFrame3Minus1));
         dropMineCharge4 = dropMineCharge2 + call.reg(v0);
-        call.leave(v1, v1Value5);
+        call.leave(v1, stickDownPrevNonNeg);
         call.leave(a0, dropMineCharge4);
         call.leave(a1, historyFrame3Plus59);
         call.leave(a2, historyFrame3Minus1);
         call.leave(a3, historyFrame3);
-        call.leave(t0, t0Value2);
+        call.leave(t0, stickDownRing);
     }
-    if (wide(v1Value5) == 0)
+    if (wide(stickDownPrevNonNeg) == 0)
         call.leave64(a2, wide(historyFrame3Plus59));
     as<Combo>(self)->dropMineCharge = dropMineCharge4;
     call.leave(v0, call.reg(a2) << 2);
@@ -863,21 +863,21 @@ searchLeft1:
     if (call.reg64(v0) == 0)
         goto checkLeft1;
     {
-        v0Value13 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value6 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value13);
-        call.leave(v1, v1Value6);
+        stickDownIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickDownIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, stickDownIndexNonNeg);
+        call.leave(v1, stickDownIndexWrapped);
     }
-    if (wide(v0Value13) == 0)
-        call.leave64(a2, wide(v1Value6));
+    if (wide(stickDownIndexNonNeg) == 0)
+        call.leave64(a2, wide(stickDownIndexWrapped));
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, call.reg(a2) << 2);
 testLeft1:
     {
-        const uint32_t v0Value14 = call.reg(t0) + call.reg(v0);
+        const uint32_t stickDownAt = call.reg(t0) + call.reg(v0);
         // type: v0Value14 Combo 0x4e4
-        stickDownHistory = element<&Combo::stickDownHistory>(v0Value14);
-        call.leave(v0, v0Value14);
+        stickDownHistory = element<&Combo::stickDownHistory>(stickDownAt);
+        call.leave(v0, stickDownAt);
         call.leave(v1, stickDownHistory);
     }
     if (wide(stickDownHistory) == 0)
@@ -894,25 +894,25 @@ checkLeft1:
     if (call.reg64(s3) == 0)
         goto checkArmed;
     {
-        v0Value15 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickLeftIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
         frameFoundPlus592 = frameFound + 0x3b;
-        call.leave(v0, v0Value15);
+        call.leave(v0, stickLeftIndexNonNeg);
         call.leave(v1, frameFoundPlus592);
     }
-    if (wide(v0Value15) == 0)
+    if (wide(stickLeftIndexNonNeg) == 0)
         call.leave64(a2, wide(frameFoundPlus592));
     {
-        const uint32_t a1Value4 = self + 0x5d4;
-        const uint32_t v0Value16 = call.reg(a2) << 2;
-        const uint32_t v0Value17 = a1Value4 + v0Value16;
+        const uint32_t stickLeftRing = self + 0x5d4;
+        const uint32_t stickLeftOffset = call.reg(a2) << 2;
+        const uint32_t stickLeftAt = stickLeftRing + stickLeftOffset;
         // type: v0Value17 Combo 0x5d4
-        const uint32_t stickLeftHistory = element<&Combo::stickLeftHistory>(v0Value17);
-        const uint32_t s1Value4 = call.reg(s1) + 1;
-        call.leave(v0, v0Value17);
+        const uint32_t stickLeftHistory = element<&Combo::stickLeftHistory>(stickLeftAt);
+        const uint32_t framesLooked4 = call.reg(s1) + 1;
+        call.leave(v0, stickLeftAt);
         call.leave(v1, stickLeftHistory);
         call.leave(a0, 1);
-        call.leave(a1, a1Value4);
-        call.leave(s1, s1Value4);
+        call.leave(a1, stickLeftRing);
+        call.leave(s1, framesLooked4);
         call.leave(s3, 0);
     }
     goto testLeft2;
@@ -922,22 +922,22 @@ searchLeft2:
     if (call.reg64(v0) == 0)
         goto checkLeft2;
     {
-        v0Value18 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value8 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value18);
-        call.leave(v1, v1Value8);
+        stickLeftIndexNonNeg2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickLeftIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, stickLeftIndexNonNeg2);
+        call.leave(v1, stickLeftIndexWrapped);
     }
-    if (wide(v0Value18) == 0)
-        call.leave64(a2, wide(v1Value8));
+    if (wide(stickLeftIndexNonNeg2) == 0)
+        call.leave64(a2, wide(stickLeftIndexWrapped));
     {
-        const uint32_t s1Value5 = call.reg(s1) + 1;
-        const uint32_t v0Value19 = call.reg(a2) << 2;
-        const uint32_t v0Value20 = call.reg(a1) + v0Value19;
+        const uint32_t framesLooked5 = call.reg(s1) + 1;
+        const uint32_t stickLeftOffset2 = call.reg(a2) << 2;
+        const uint32_t stickLeftAt2 = call.reg(a1) + stickLeftOffset2;
         // type: v0Value20 Combo 0x5d4
-        const uint32_t stickLeftHistory2 = element<&Combo::stickLeftHistory>(v0Value20);
-        call.leave(v0, v0Value20);
+        const uint32_t stickLeftHistory2 = element<&Combo::stickLeftHistory>(stickLeftAt2);
+        call.leave(v0, stickLeftAt2);
         call.leave(v1, stickLeftHistory2);
-        call.leave(s1, s1Value5);
+        call.leave(s1, framesLooked5);
     }
 testLeft2:
     if (call.reg64(v1) == 0)
@@ -954,25 +954,25 @@ checkLeft2:
     if (call.reg64(s3) == 0)
         goto checkArmed;
     {
-        v0Value21 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickRightIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
         frameFoundPlus593 = frameFound + 0x3b;
-        call.leave(v0, v0Value21);
+        call.leave(v0, stickRightIndexNonNeg);
         call.leave(v1, frameFoundPlus593);
     }
-    if (wide(v0Value21) == 0)
+    if (wide(stickRightIndexNonNeg) == 0)
         call.leave64(a2, wide(frameFoundPlus593));
     {
-        const uint32_t a1Value5 = self + 0x6c4;
-        const uint32_t v0Value22 = call.reg(a2) << 2;
-        const uint32_t v0Value23 = a1Value5 + v0Value22;
+        const uint32_t stickRightRing = self + 0x6c4;
+        const uint32_t stickRightOffset = call.reg(a2) << 2;
+        const uint32_t stickRightAt = stickRightRing + stickRightOffset;
         // type: v0Value23 Combo 0x6c4
-        const uint32_t stickRightHistory = element<&Combo::stickRightHistory>(v0Value23);
-        const uint32_t s1Value6 = call.reg(s1) + 1;
-        call.leave(v0, v0Value23);
+        const uint32_t stickRightHistory = element<&Combo::stickRightHistory>(stickRightAt);
+        const uint32_t framesLooked6 = call.reg(s1) + 1;
+        call.leave(v0, stickRightAt);
         call.leave(v1, stickRightHistory);
         call.leave(a0, 1);
-        call.leave(a1, a1Value5);
-        call.leave(s1, s1Value6);
+        call.leave(a1, stickRightRing);
+        call.leave(s1, framesLooked6);
         call.leave(s3, 0);
     }
     goto testLeft3;
@@ -982,22 +982,22 @@ searchLeft3:
     if (call.reg64(v0) == 0)
         goto leftFound;
     {
-        v0Value24 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value10 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value24);
-        call.leave(v1, v1Value10);
+        stickRightIndexNonNeg2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickRightIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, stickRightIndexNonNeg2);
+        call.leave(v1, stickRightIndexWrapped);
     }
-    if (wide(v0Value24) == 0)
-        call.leave64(a2, wide(v1Value10));
+    if (wide(stickRightIndexNonNeg2) == 0)
+        call.leave64(a2, wide(stickRightIndexWrapped));
     {
-        const uint32_t s1Value7 = call.reg(s1) + 1;
-        const uint32_t v0Value25 = call.reg(a2) << 2;
-        const uint32_t v0Value26 = call.reg(a1) + v0Value25;
+        const uint32_t framesLooked7 = call.reg(s1) + 1;
+        const uint32_t stickRightOffset2 = call.reg(a2) << 2;
+        const uint32_t stickRightAt2 = call.reg(a1) + stickRightOffset2;
         // type: v0Value26 Combo 0x6c4
-        const uint32_t stickRightHistory2 = element<&Combo::stickRightHistory>(v0Value26);
-        call.leave(v0, v0Value26);
+        const uint32_t stickRightHistory2 = element<&Combo::stickRightHistory>(stickRightAt2);
+        call.leave(v0, stickRightAt2);
         call.leave(v1, stickRightHistory2);
-        call.leave(s1, s1Value7);
+        call.leave(s1, framesLooked7);
     }
 testLeft3:
     if (call.reg64(v1) == 0)
@@ -1037,14 +1037,14 @@ armed:
             if (wide(leftButtonPressed) != 0)
                 goto leftHeld;
             {
-                const uint64_t s2Value = call.reg64(s2);
+                const uint64_t thisSaved = call.reg64(s2);
                 as<Combo>(self)->comboCode = 4u;
                 const uint64_t savedRa = as<ComboCheckDropMineComboFrame>(call.sp())->savedRa;
                 const uint64_t savedS2 = as<ComboCheckDropMineComboFrame>(call.sp())->savedS2;
                 const uint64_t savedS1 = as<ComboCheckDropMineComboFrame>(call.sp())->savedS1;
                 const uint64_t savedS0 = as<ComboCheckDropMineComboFrame>(call.sp())->savedS0;
                 call.leave(v0, 4);
-                call.leave64(a0, s2Value);
+                call.leave64(a0, thisSaved);
                 call.leave64(s0, savedS0);
                 frameFound = call.reg(s0);
                 call.leave64(s1, savedS1);
@@ -1087,23 +1087,23 @@ TMB_ROUTINE(0x11e2f8, "CheckGasCanCombo__5Combo", calls, none)
     uint32_t downPressed;
     uint32_t dpadUpHistory;
     uint32_t stickDownHistory;
-    uint32_t v0Value;
-    uint32_t v0Value12;
-    uint32_t v0Value15;
-    uint32_t v0Value18;
-    uint32_t v0Value21;
-    uint32_t v0Value3;
-    uint32_t v0Value6;
-    uint32_t v0Value9;
-    uint32_t v1Value;
-    uint32_t v1Value10;
-    uint32_t v1Value2;
+    uint32_t dpadUpIndexNonNeg;
+    uint32_t stickUpIndexNonNeg;
+    uint32_t stickUpIndexNonNeg2;
+    uint32_t stickDownIndexNonNeg2;
+    uint32_t stickDownIndexNonNeg3;
+    uint32_t dpadDownIndexNonNeg;
+    uint32_t dpadDownIndexNonNeg2;
+    uint32_t stickDownIndexNonNeg;
+    uint32_t dpadUpPrevNonNeg;
+    uint32_t stickDownIndexWrapped2;
+    uint32_t dpadUpIndexWrapped;
     uint32_t frameFoundPlus59;
-    uint32_t v1Value4;
-    uint32_t v1Value5;
-    uint32_t v1Value6;
+    uint32_t dpadDownIndexWrapped;
+    uint32_t stickDownPrevInRange;
+    uint32_t stickDownIndexWrapped;
     uint32_t frameFoundPlus592;
-    uint32_t v1Value8;
+    uint32_t stickUpIndexWrapped;
     uint32_t frameFoundPlus593;
     enum
     {
@@ -1164,19 +1164,19 @@ afterTimerGetFieldsLastFrame:
     {
         const uint32_t historyFrame2 = as<Combo>(self)->historyFrame;
         const uint32_t dropMineCharge = as<Combo>(self)->dropMineCharge;
-        const uint32_t t0Value = self + 0x34;
+        const uint32_t dpadUpRing = self + 0x34;
         const uint32_t historyFrame2Minus1 = historyFrame2 - 0x1;
         historyFrame2Plus59 = historyFrame2 + 0x3b;
-        v1Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(historyFrame2Minus1));
+        dpadUpPrevNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(historyFrame2Minus1));
         dropMineCharge2 = dropMineCharge + call.reg(v0);
-        call.leave(v1, v1Value);
+        call.leave(v1, dpadUpPrevNonNeg);
         call.leave(a0, dropMineCharge2);
         call.leave(a1, historyFrame2Plus59);
         call.leave(a2, historyFrame2Minus1);
         call.leave(a3, historyFrame2);
-        call.leave(t0, t0Value);
+        call.leave(t0, dpadUpRing);
     }
-    if (wide(v1Value) == 0)
+    if (wide(dpadUpPrevNonNeg) == 0)
         call.leave64(a2, wide(historyFrame2Plus59));
     as<Combo>(self)->dropMineCharge = dropMineCharge2;
     call.leave(v0, call.reg(a2) << 2);
@@ -1188,21 +1188,21 @@ searchDown1:
     if (call.reg64(v0) == 0)
         goto checkDown1;
     {
-        v0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value2 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value2);
+        dpadUpIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        dpadUpIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, dpadUpIndexNonNeg);
+        call.leave(v1, dpadUpIndexWrapped);
     }
-    if (wide(v0Value) == 0)
-        call.leave64(a2, wide(v1Value2));
+    if (wide(dpadUpIndexNonNeg) == 0)
+        call.leave64(a2, wide(dpadUpIndexWrapped));
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, call.reg(a2) << 2);
 testDown1:
     {
-        const uint32_t v0Value2 = call.reg(t0) + call.reg(v0);
+        const uint32_t dpadUpAt = call.reg(t0) + call.reg(v0);
         // type: v0Value2 Combo 0x34
-        dpadUpHistory = element<&Combo::dpadUpHistory>(v0Value2);
-        call.leave(v0, v0Value2);
+        dpadUpHistory = element<&Combo::dpadUpHistory>(dpadUpAt);
+        call.leave(v0, dpadUpAt);
         call.leave(v1, dpadUpHistory);
     }
     if (wide(dpadUpHistory) == 0)
@@ -1219,25 +1219,25 @@ checkDown1:
     if (call.reg64(s3) == 0)
         goto afterClearCombo;
     {
-        v0Value3 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        dpadDownIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
         frameFoundPlus59 = frameFound + 0x3b;
-        call.leave(v0, v0Value3);
+        call.leave(v0, dpadDownIndexNonNeg);
         call.leave(v1, frameFoundPlus59);
     }
-    if (wide(v0Value3) == 0)
+    if (wide(dpadDownIndexNonNeg) == 0)
         call.leave64(a2, wide(frameFoundPlus59));
     {
-        const uint32_t a0Value3 = self + 0x124;
-        const uint32_t v0Value4 = call.reg(a2) << 2;
-        const uint32_t v0Value5 = a0Value3 + v0Value4;
+        const uint32_t dpadDownRing = self + 0x124;
+        const uint32_t dpadDownOffset = call.reg(a2) << 2;
+        const uint32_t dpadDownAt = dpadDownRing + dpadDownOffset;
         // type: v0Value5 Combo 0x124
-        const uint32_t dpadDownHistory = element<&Combo::dpadDownHistory>(v0Value5);
-        const uint32_t s1Value = call.reg(s1) + 1;
-        call.leave(v0, v0Value5);
+        const uint32_t dpadDownHistory = element<&Combo::dpadDownHistory>(dpadDownAt);
+        const uint32_t framesLooked = call.reg(s1) + 1;
+        call.leave(v0, dpadDownAt);
         call.leave(v1, dpadDownHistory);
-        call.leave(a0, a0Value3);
+        call.leave(a0, dpadDownRing);
         call.leave(a1, 1);
-        call.leave(s1, s1Value);
+        call.leave(s1, framesLooked);
         call.leave(s3, 0);
     }
     goto testDown2;
@@ -1247,22 +1247,22 @@ searchDown2:
     if (call.reg64(v0) == 0)
         goto downFound;
     {
-        v0Value6 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value4 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value6);
-        call.leave(v1, v1Value4);
+        dpadDownIndexNonNeg2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        dpadDownIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, dpadDownIndexNonNeg2);
+        call.leave(v1, dpadDownIndexWrapped);
     }
-    if (wide(v0Value6) == 0)
-        call.leave64(a2, wide(v1Value4));
+    if (wide(dpadDownIndexNonNeg2) == 0)
+        call.leave64(a2, wide(dpadDownIndexWrapped));
     {
-        const uint32_t s1Value2 = call.reg(s1) + 1;
-        const uint32_t v0Value7 = call.reg(a2) << 2;
-        const uint32_t v0Value8 = call.reg(a0) + v0Value7;
+        const uint32_t framesLooked2 = call.reg(s1) + 1;
+        const uint32_t dpadDownOffset2 = call.reg(a2) << 2;
+        const uint32_t dpadDownAt2 = call.reg(a0) + dpadDownOffset2;
         // type: v0Value8 Combo 0x124
-        const uint32_t dpadDownHistory2 = element<&Combo::dpadDownHistory>(v0Value8);
-        call.leave(v0, v0Value8);
+        const uint32_t dpadDownHistory2 = element<&Combo::dpadDownHistory>(dpadDownAt2);
+        call.leave(v0, dpadDownAt2);
         call.leave(v1, dpadDownHistory2);
-        call.leave(s1, s1Value2);
+        call.leave(s1, framesLooked2);
     }
 testDown2:
     if (call.reg64(v1) == 0)
@@ -1299,20 +1299,20 @@ checkLeft:
         goto done;
     {
         const uint32_t historyFrame3 = as<Combo>(self)->historyFrame;
-        const uint32_t t0Value2 = self + 0x4e4;
+        const uint32_t stickDownRing = self + 0x4e4;
         const uint32_t historyFrame3Minus1 = historyFrame3 - 0x1;
         historyFrame3Plus59 = historyFrame3 + 0x3b;
-        v1Value5 = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(historyFrame3Minus1));
-        const uint32_t s1Value3 = call.reg(s1) + 1;
-        call.leave(v1, v1Value5);
+        stickDownPrevInRange = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(historyFrame3Minus1));
+        const uint32_t framesLooked3 = call.reg(s1) + 1;
+        call.leave(v1, stickDownPrevInRange);
         call.leave(a0, historyFrame3Plus59);
         call.leave(a1, 1);
         call.leave(a2, historyFrame3Minus1);
         call.leave(a3, historyFrame3);
-        call.leave(t0, t0Value2);
-        call.leave(s1, s1Value3);
+        call.leave(t0, stickDownRing);
+        call.leave(s1, framesLooked3);
     }
-    if (wide(v1Value5) == 0)
+    if (wide(stickDownPrevInRange) == 0)
         call.leave64(a2, wide(historyFrame3Plus59));
     goto testLeft1;
 searchLeft1:
@@ -1321,21 +1321,21 @@ searchLeft1:
     if (call.reg64(v0) == 0)
         goto checkLeft1;
     {
-        v0Value9 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value6 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value9);
-        call.leave(v1, v1Value6);
+        stickDownIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickDownIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, stickDownIndexNonNeg);
+        call.leave(v1, stickDownIndexWrapped);
     }
-    if (wide(v0Value9) == 0)
-        call.leave64(a2, wide(v1Value6));
+    if (wide(stickDownIndexNonNeg) == 0)
+        call.leave64(a2, wide(stickDownIndexWrapped));
     call.leave(s1, call.reg(s1) + 1);
 testLeft1:
     {
-        const uint32_t v0Value10 = call.reg(a2) << 2;
-        const uint32_t v0Value11 = call.reg(t0) + v0Value10;
+        const uint32_t stickDownOffset = call.reg(a2) << 2;
+        const uint32_t stickDownAt = call.reg(t0) + stickDownOffset;
         // type: v0Value11 Combo 0x4e4
-        stickDownHistory = element<&Combo::stickDownHistory>(v0Value11);
-        call.leave(v0, v0Value11);
+        stickDownHistory = element<&Combo::stickDownHistory>(stickDownAt);
+        call.leave(v0, stickDownAt);
         call.leave(v1, stickDownHistory);
     }
     if (wide(stickDownHistory) == 0)
@@ -1352,25 +1352,25 @@ checkLeft1:
     if (call.reg64(s3) == 0)
         goto notFound;
     {
-        v0Value12 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickUpIndexNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
         frameFoundPlus592 = frameFound + 0x3b;
-        call.leave(v0, v0Value12);
+        call.leave(v0, stickUpIndexNonNeg);
         call.leave(v1, frameFoundPlus592);
     }
-    if (wide(v0Value12) == 0)
+    if (wide(stickUpIndexNonNeg) == 0)
         call.leave64(a2, wide(frameFoundPlus592));
     {
-        const uint32_t a0Value5 = self + 0x3f4;
-        const uint32_t v0Value13 = call.reg(a2) << 2;
-        const uint32_t v0Value14 = a0Value5 + v0Value13;
+        const uint32_t stickUpRing = self + 0x3f4;
+        const uint32_t stickUpOffset = call.reg(a2) << 2;
+        const uint32_t stickUpAt = stickUpRing + stickUpOffset;
         // type: v0Value14 Combo 0x3f4
-        const uint32_t stickUpHistory = element<&Combo::stickUpHistory>(v0Value14);
-        const uint32_t s1Value4 = call.reg(s1) + 1;
-        call.leave(v0, v0Value14);
+        const uint32_t stickUpHistory = element<&Combo::stickUpHistory>(stickUpAt);
+        const uint32_t framesLooked4 = call.reg(s1) + 1;
+        call.leave(v0, stickUpAt);
         call.leave(v1, stickUpHistory);
-        call.leave(a0, a0Value5);
+        call.leave(a0, stickUpRing);
         call.leave(a1, 1);
-        call.leave(s1, s1Value4);
+        call.leave(s1, framesLooked4);
         call.leave(s3, 0);
     }
     goto testLeft2;
@@ -1380,22 +1380,22 @@ searchLeft2:
     if (call.reg64(v0) == 0)
         goto checkLeft2;
     {
-        v0Value15 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value8 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value15);
-        call.leave(v1, v1Value8);
+        stickUpIndexNonNeg2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickUpIndexWrapped = call.reg(a2) + 0x3c;
+        call.leave(v0, stickUpIndexNonNeg2);
+        call.leave(v1, stickUpIndexWrapped);
     }
-    if (wide(v0Value15) == 0)
-        call.leave64(a2, wide(v1Value8));
+    if (wide(stickUpIndexNonNeg2) == 0)
+        call.leave64(a2, wide(stickUpIndexWrapped));
     {
-        const uint32_t s1Value5 = call.reg(s1) + 1;
-        const uint32_t v0Value16 = call.reg(a2) << 2;
-        const uint32_t v0Value17 = call.reg(a0) + v0Value16;
+        const uint32_t framesLooked5 = call.reg(s1) + 1;
+        const uint32_t stickUpOffset2 = call.reg(a2) << 2;
+        const uint32_t stickUpAt2 = call.reg(a0) + stickUpOffset2;
         // type: v0Value17 Combo 0x3f4
-        const uint32_t stickUpHistory2 = element<&Combo::stickUpHistory>(v0Value17);
-        call.leave(v0, v0Value17);
+        const uint32_t stickUpHistory2 = element<&Combo::stickUpHistory>(stickUpAt2);
+        call.leave(v0, stickUpAt2);
         call.leave(v1, stickUpHistory2);
-        call.leave(s1, s1Value5);
+        call.leave(s1, framesLooked5);
     }
 testLeft2:
     if (call.reg64(v1) == 0)
@@ -1412,20 +1412,20 @@ checkLeft2:
     if (call.reg64(s3) == 0)
         goto notFound;
     {
-        v0Value18 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickDownIndexNonNeg2 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
         frameFoundPlus593 = frameFound + 0x3b;
-        call.leave(v0, v0Value18);
+        call.leave(v0, stickDownIndexNonNeg2);
         call.leave(v1, frameFoundPlus593);
     }
-    if (wide(v0Value18) == 0)
+    if (wide(stickDownIndexNonNeg2) == 0)
         call.leave64(a2, wide(frameFoundPlus593));
     {
-        const uint32_t v0Value19 = call.reg(a2) << 2;
-        const uint32_t v0Value20 = call.reg(t0) + v0Value19;
-        const uint32_t s1Value6 = call.reg(s1) + 1;
-        call.leave(v0, v0Value20);
+        const uint32_t stickDownOffset2 = call.reg(a2) << 2;
+        const uint32_t stickDownAt2 = call.reg(t0) + stickDownOffset2;
+        const uint32_t framesLooked6 = call.reg(s1) + 1;
+        call.leave(v0, stickDownAt2);
         call.leave(a1, 1);
-        call.leave(s1, s1Value6);
+        call.leave(s1, framesLooked6);
         call.leave(s3, 0);
     }
     goto testLeft3;
@@ -1435,19 +1435,19 @@ searchLeft3:
     if (call.reg64(v0) == 0)
         goto leftFound;
     {
-        v0Value21 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
-        v1Value10 = call.reg(a2) + 0x3c;
-        call.leave(v0, v0Value21);
-        call.leave(v1, v1Value10);
+        stickDownIndexNonNeg3 = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a2));
+        stickDownIndexWrapped2 = call.reg(a2) + 0x3c;
+        call.leave(v0, stickDownIndexNonNeg3);
+        call.leave(v1, stickDownIndexWrapped2);
     }
-    if (wide(v0Value21) == 0)
-        call.leave64(a2, wide(v1Value10));
+    if (wide(stickDownIndexNonNeg3) == 0)
+        call.leave64(a2, wide(stickDownIndexWrapped2));
     {
-        const uint32_t s1Value7 = call.reg(s1) + 1;
-        const uint32_t v0Value22 = call.reg(a2) << 2;
-        const uint32_t v0Value23 = call.reg(t0) + v0Value22;
-        call.leave(v0, v0Value23);
-        call.leave(s1, s1Value7);
+        const uint32_t framesLooked7 = call.reg(s1) + 1;
+        const uint32_t stickDownOffset3 = call.reg(a2) << 2;
+        const uint32_t stickDownAt3 = call.reg(t0) + stickDownOffset3;
+        call.leave(v0, stickDownAt3);
+        call.leave(s1, framesLooked7);
     }
 testLeft3:
     // type: v0 Combo 0x4e4
@@ -1468,14 +1468,14 @@ leftFound:
         if (call.reg64(v0) == 0)
             goto done;
         {
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t thisSaved = call.reg64(s2);
             as<Combo>(self)->comboCode = 6u;
             const uint64_t savedS3 = as<ComboCheckGasCanComboFrame>(call.sp())->savedS3;
             const uint64_t savedS2 = as<ComboCheckGasCanComboFrame>(call.sp())->savedS2;
             const uint64_t savedS1 = as<ComboCheckGasCanComboFrame>(call.sp())->savedS1;
             const uint64_t savedS0 = as<ComboCheckGasCanComboFrame>(call.sp())->savedS0;
             call.leave(v0, 6);
-            call.leave64(a0, s2Value);
+            call.leave64(a0, thisSaved);
             call.leave64(s0, savedS0);
             frameFound = call.reg(s0);
             call.leave64(s1, savedS1);
@@ -1535,14 +1535,14 @@ TMB_ROUTINE(0x11c750, "Update__5ComboP7Vehicle", calls, none)
     uint32_t stickDownHistory;
     uint32_t stickUpHistory;
     uint32_t historyFrame6Below60;
-    uint32_t v0Value16;
-    uint32_t v0Value23;
-    uint64_t v0Value26;
-    uint64_t v0Value27;
-    uint64_t v0Value28;
-    uint32_t v0Value29;
-    uint32_t v0Value30;
-    uint32_t v1Value9;
+    uint32_t stickBelowMin;
+    uint32_t stickBelowMin2;
+    uint64_t secretCodeA;
+    uint64_t secretCodeB;
+    uint64_t secretCodeC;
+    uint32_t codeTimeBelow31;
+    uint32_t digitsBelow4;
+    uint32_t initBelow1201;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -1631,15 +1631,15 @@ TMB_ROUTINE(0x11c750, "Update__5ComboP7Vehicle", calls, none)
             const uint32_t inputPad = as<Combo>(static_cast<uint32_t>(combo6))->inputPad;
             const uint32_t framesSinceClear2 = framesSinceClear + 1;
             as<Combo>(static_cast<uint32_t>(combo6))->framesSinceClear = framesSinceClear2;
-            const uint64_t s0Value = combo6;
-            self = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value = car;
-            vehicle = static_cast<uint32_t>(s1Value);
+            const uint64_t comboSaved = combo6;
+            self = static_cast<uint32_t>(comboSaved);
+            const uint64_t carSaved = car;
+            vehicle = static_cast<uint32_t>(carSaved);
             call.leave(v0, framesSinceClear2);
             call.leave(a0, 0x10);
             call.leave(a1, inputPad);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, s1Value);
+            call.leave64(s0, comboSaved);
+            call.leave64(s1, carSaved);
         }
     }
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput1)) return;
@@ -1764,9 +1764,9 @@ afterInputGetInput14:
     {
         const uint32_t historyFrame2 = as<Combo>(self)->historyFrame;
         const uint32_t upPressed = sdata->upPressed;
-        const uint32_t v1Value3 = historyFrame2 << 2;
+        const uint32_t frame2Offset = historyFrame2 << 2;
         const uint32_t downPressed = sdata->downPressed;
-        const uint32_t combo7 = self + v1Value3;
+        const uint32_t combo7 = self + frame2Offset;
         const uint32_t leftPressed = sdata->leftPressed;
         as<Combo>(combo7)->dpadUpHistory[0] = upPressed;
         as<Combo>(combo7)->dpadDownHistory[0] = downPressed;
@@ -1781,17 +1781,17 @@ afterInputGetInput14:
 afterInputFixAnalogValue1:
     {
         const uint64_t joyStick = call.reg64(v0);
-        v0Value16 = static_cast<int64_t>(joyStick) < -126;
+        stickBelowMin = static_cast<int64_t>(joyStick) < -126;
         sdata->joyStick = static_cast<uint32_t>(joyStick);
-        call.leave(v0, v0Value16);
+        call.leave(v0, stickBelowMin);
         call.leave64(v1, joyStick);
     }
-    if (wide(v0Value16) != 0)
+    if (wide(stickBelowMin) != 0)
     {
         {
             const uint32_t historyFrame3 = as<Combo>(self)->historyFrame;
-            const uint32_t v0Value17 = historyFrame3 << 2;
-            const uint32_t combo8 = self + v0Value17;
+            const uint32_t frame3Offset = historyFrame3 << 2;
+            const uint32_t combo8 = self + frame3Offset;
             as<Combo>(combo8)->stickLeftHistory[0] = 1u;
             call.leave(v0, combo8);
             call.leave(v1, 1);
@@ -1807,8 +1807,8 @@ afterInputFixAnalogValue1:
             if (!c)
             {
                 {
-                    const uint32_t v0Value19 = historyFrame7 << 2;
-                    const uint32_t combo9 = self + v0Value19;
+                    const uint32_t frame7Offset = historyFrame7 << 2;
+                    const uint32_t combo9 = self + frame7Offset;
                     as<Combo>(combo9)->stickRightHistory[0] = 1u;
                     call.leave(v0, combo9);
                     call.leave(v1, 1);
@@ -1817,8 +1817,8 @@ afterInputFixAnalogValue1:
             }
         }
         {
-            const uint32_t v0Value21 = call.reg(v0) << 2;
-            const uint32_t combo10 = self + v0Value21;
+            const uint32_t frameOffset = call.reg(v0) << 2;
+            const uint32_t combo10 = self + frameOffset;
             as<Combo>(combo10)->stickLeftHistory[0] = 0;
             as<Combo>(combo10)->stickRightHistory[0] = 0;
             call.leave(v0, combo10);
@@ -1830,12 +1830,12 @@ analogY:
 afterInputFixAnalogValue2:
     {
         const uint64_t joyStick2 = call.reg64(v0);
-        v0Value23 = static_cast<int64_t>(joyStick2) < -126;
+        stickBelowMin2 = static_cast<int64_t>(joyStick2) < -126;
         sdata->joyStick = static_cast<uint32_t>(joyStick2);
-        call.leave(v0, v0Value23);
+        call.leave(v0, stickBelowMin2);
         call.leave64(v1, joyStick2);
     }
-    if (wide(v0Value23) != 0)
+    if (wide(stickBelowMin2) != 0)
     {
         {
             const uint32_t historyFrame4 = as<Combo>(self)->historyFrame;
@@ -1868,8 +1868,8 @@ afterInputFixAnalogValue2:
             }
         }
         {
-            const uint32_t v0Value24 = call.reg(v0) << 2;
-            const uint32_t combo11 = self + v0Value24;
+            const uint32_t frameOffset2 = call.reg(v0) << 2;
+            const uint32_t combo11 = self + frameOffset2;
             as<Combo>(combo11)->stickUpHistory[0] = 0;
             as<Combo>(combo11)->stickDownHistory[0] = 0;
             call.leave(v1, combo11);
@@ -2026,11 +2026,11 @@ checkCode:
             if (!c)
             {
                 {
-                    v0Value26 = 0x50505ull;
+                    secretCodeA = 0x50505ull;
                 }
                 {
-                    const bool c = wide(secretCode2) == v0Value26;
-                    call.leave(v0, static_cast<int64_t>(v0Value26) < static_cast<int64_t>(wide(secretCode2)));
+                    const bool c = wide(secretCode2) == secretCodeA;
+                    call.leave(v0, static_cast<int64_t>(secretCodeA) < static_cast<int64_t>(wide(secretCode2)));
                     if (c)
                         goto codeFound;
                 }
@@ -2040,10 +2040,10 @@ checkCode:
                     if (!c)
                     {
                         {
-                            v0Value27 = 0x10304ull;
+                            secretCodeB = 0x10304ull;
                         }
                         {
-                            const bool c = call.reg64(v1) == v0Value27;
+                            const bool c = call.reg64(v1) == secretCodeB;
                             call.leave(v0, 0x10000);
                             if (c)
                                 goto codeFound;
@@ -2086,10 +2086,10 @@ checkCode:
             if (!c)
             {
                 {
-                    v0Value28 = 0x4030705ull;
+                    secretCodeC = 0x4030705ull;
                 }
                 {
-                    const bool c = call.reg64(v1) == v0Value28;
+                    const bool c = call.reg64(v1) == secretCodeC;
                     call.leave(v0, 0x6030000);
                     if (c)
                         goto codeFound;
@@ -2207,22 +2207,22 @@ afterTimerGetFieldsLastFrame:
     {
         const uint32_t secretCodeTime = as<Combo>(self)->secretCodeTime;
         const uint32_t secretCodeTime2 = secretCodeTime + call.reg(v0);
-        v0Value29 = static_cast<int64_t>(wide(secretCodeTime2)) < 31;
+        codeTimeBelow31 = static_cast<int64_t>(wide(secretCodeTime2)) < 31;
         as<Combo>(self)->secretCodeTime = secretCodeTime2;
-        call.leave(v0, v0Value29);
+        call.leave(v0, codeTimeBelow31);
         call.leave(v1, secretCodeTime2);
     }
-    if (wide(v0Value29) == 0)
+    if (wide(codeTimeBelow31) == 0)
     {
         if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode2, {argIn64(a0, call.reg64(s0))})) return;
     }
 afterClearSecretCode2:
     {
         const uint32_t secretCodeDigits2 = as<Combo>(self)->secretCodeDigits;
-        v0Value30 = static_cast<int64_t>(wide(secretCodeDigits2)) < 4;
-        call.leave(v0, v0Value30);
+        digitsBelow4 = static_cast<int64_t>(wide(secretCodeDigits2)) < 4;
+        call.leave(v0, digitsBelow4);
     }
-    if (wide(v0Value30) != 0)
+    if (wide(digitsBelow4) != 0)
     {
         call.leave(v0, as<Combo>(self)->combosActive);
     }
@@ -2313,12 +2313,12 @@ checkIdle:
         }
         {
             const uint32_t historyFrame5 = as<Combo>(self)->historyFrame;
-            const uint32_t a0Value3 = historyFrame5 << 2;
-            const uint32_t combo12 = self + a0Value3;
+            const uint32_t frame5Offset = historyFrame5 << 2;
+            const uint32_t combo12 = self + frame5Offset;
             stickUpHistory = as<Combo>(combo12 - 0x4)->stickUpHistory[1];
             call.leave(v0, stickUpHistory);
             call.leave(v1, combo12);
-            call.leave(a0, a0Value3);
+            call.leave(a0, frame5Offset);
         }
         if (wide(stickUpHistory) != 0)
         {
@@ -2359,12 +2359,12 @@ checkIdle:
 countFrames:
     {
         const uint32_t framesSinceInit2 = call.reg(v0) + 1;
-        v1Value9 = static_cast<int64_t>(wide(framesSinceInit2)) < 1201;
+        initBelow1201 = static_cast<int64_t>(wide(framesSinceInit2)) < 1201;
         as<Combo>(self)->framesSinceInit = framesSinceInit2;
         call.leave(v0, framesSinceInit2);
-        call.leave(v1, v1Value9);
+        call.leave(v1, initBelow1201);
     }
-    if (wide(v1Value9) == 0)
+    if (wide(initBelow1201) == 0)
     {
         as<Combo>(self)->unlockCodeArmed = 0;
     }

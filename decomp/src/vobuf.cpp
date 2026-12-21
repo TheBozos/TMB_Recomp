@@ -119,8 +119,8 @@ TMB_RESUMES(0x1fee98, 0x1feeacu);
 // 0x85740) cleared. Returns 1.
 TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
 {
-    uint64_t v0Value;
-    uint32_t v1Value;
+    uint64_t tagStride;
+    uint32_t moreTags;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
@@ -153,20 +153,20 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
         {
     clearTag:
             {
-                v0Value = 0x85740ull;
-                call.leave64(v0, v0Value);
+                tagStride = 0x85740ull;
+                call.leave64(v0, tagStride);
             }
-            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), static_cast<uint32_t>(v0Value)));
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), static_cast<uint32_t>(tagStride)));
             {
-                const uint32_t a1Value = call.reg(a1) + 1;
+                const uint32_t tagIndexNext = call.reg(a1) + 1;
                 const uint32_t voTag = call.reg(v1) + call.reg(a2);
-                v1Value = static_cast<int64_t>(wide(a1Value)) < static_cast<int64_t>(call.reg64(a3));
+                moreTags = static_cast<int64_t>(wide(tagIndexNext)) < static_cast<int64_t>(call.reg64(a3));
                 as<VoTag>(voTag)->status = 0;
                 call.leave(v0, voTag);
-                call.leave(v1, v1Value);
-                call.leave(a1, a1Value);
+                call.leave(v1, moreTags);
+                call.leave(a1, tagIndexNext);
             }
-            if (wide(v1Value) == 0)
+            if (wide(moreTags) == 0)
                 break;
             if (call.checkpoint(32, kClearTag)) return;
         }
@@ -183,8 +183,8 @@ TMB_RESUMES(0x1fed98, 0x1fedb8u, 0x1fedd8u);
 TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
 {
     uint64_t hi;
-    uint64_t v0Value;
-    uint32_t v0Value3;
+    uint64_t tagStride;
+    uint32_t writeIndexNext;
     uint32_t voBuf2;
     uint32_t voBuf4;
     enum
@@ -230,12 +230,12 @@ disableInterrupts:
     }
     {
         voBuf2 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
-        v0Value = 0x85740ull;
-        call.leave64(v0, v0Value);
+        tagStride = 0x85740ull;
+        call.leave64(v0, tagStride);
         call.leave(v1, voBuf2);
         call.leave(a0, 2);
     }
-    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, voBuf2, static_cast<uint32_t>(v0Value)));
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, voBuf2, static_cast<uint32_t>(tagStride)));
     {
         const uint32_t voTag = call.reg(a3) + call.reg(a2);
         as<VoTag>(voTag)->status = 2u;
@@ -255,10 +255,10 @@ disableInterrupts:
 advance:
     {
         const uint32_t voBuf5 = element<&GameData::voBuf>(call.reg(a1) + 0x8);
-        v0Value3 = voBuf5 + 1;
-        call.leave(v0, v0Value3);
+        writeIndexNext = voBuf5 + 1;
+        call.leave(v0, writeIndexNext);
     }
-    bozo::div(ctx->hi, ctx->lo, v0Value3, call.reg(a0));
+    bozo::div(ctx->hi, ctx->lo, writeIndexNext, call.reg(a0));
     hi = ctx->hi;
     call.leave64(v1, hi);
     element<&GameData::voBuf>(call.reg(a1) + 0x8) = static_cast<uint32_t>(hi);

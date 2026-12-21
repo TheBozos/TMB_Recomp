@@ -563,13 +563,13 @@ afterReadBufBeginGet:
     {
         {
             const uint32_t getPtr = as<UpdateMpegMovieDecodingFrame>(call.sp())->getPtr;
-            const uint32_t a0Value = call.reg(s2) + 0x4a30;
-            const uint64_t v0Value = wide(readBuf2);
+            const uint32_t videoDecAt = call.reg(s2) + 0x4a30;
+            const uint64_t demuxReadBuf = wide(readBuf2);
             const uint32_t readBuf = readBuf2 + 0x50000u;
             const uint32_t size = std::bit_cast<uint32_t>(as<ReadBuf>(readBuf - 0x50000)->size);
             call.leave(v0, readBuf);
             call.leave(v1, 0x50000);
-            if (call.callGuest(8, kDemux207b68, kAfterDemux, {argIn(a0, a0Value), argIn(a1, getPtr), argIn64(a3, v0Value), argIn(t0, size)})) return;
+            if (call.callGuest(8, kDemux207b68, kAfterDemux, {argIn(a0, videoDecAt), argIn(a1, getPtr), argIn64(a3, demuxReadBuf), argIn(t0, size)})) return;
         }
     afterDemux:
         call.move(s0, v0);
@@ -716,9 +716,9 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
     uint32_t isWithAudio2;
     uint32_t isWithAudio3;
     uint32_t isWithAudio4;
-    uint32_t v0Value5;
-    uint32_t v0Value7;
-    uint64_t v1Value2;
+    uint32_t frameBelow11;
+    uint32_t roomOver64k;
+    uint64_t skipPress;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -821,11 +821,11 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf1)) return;
 afterPrintf1:
     {
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t sizeSaved = call.reg64(s2);
         const uint32_t bufTail2 = call.reg(s0) + 0x50000u;
         as<ReadMpegFrame>(call.sp())->bufTail = bufTail2;
         call.leave(v0, bufTail2);
-        call.leave64(s4, s2Value);
+        call.leave64(s4, sizeSaved);
     }
     goto checkLoop;
 nextPass:
@@ -841,9 +841,9 @@ afterPad:
         {
             {
                 const uint32_t padButtonsLow = as<ReadMpegFrame>(call.sp())->padButtonsLow;
-                const uint32_t v0Value2 = padButtonsHigh << 8;
-                const uint64_t v0Value3 = wide(v0Value2) | wide(padButtonsLow);
-                const uint64_t controller_val2 = v0Value3 ^ 0xffffull;
+                const uint32_t buttonsHighShifted = padButtonsHigh << 8;
+                const uint64_t buttonsRaw = wide(buttonsHighShifted) | wide(padButtonsLow);
+                const uint64_t controller_val2 = buttonsRaw ^ 0xffffull;
                 sdata->controller_val = static_cast<uint32_t>(controller_val2);
                 call.leave64(v0, controller_val2);
                 call.leave(v1, padButtonsLow);
@@ -855,22 +855,22 @@ afterPad:
 checkButtons:
     {
         const uint32_t controller_val = sdata->controller_val;
-        const uint64_t v1Value = call.reg64(fp) ^ wide(controller_val);
-        const uint64_t a0Value2 = v1Value & wide(controller_val);
-        v1Value2 = a0Value2 & 0xe0ull;
+        const uint64_t changedButtons = call.reg64(fp) ^ wide(controller_val);
+        const uint64_t newPresses = changedButtons & wide(controller_val);
+        skipPress = newPresses & 0xe0ull;
         call.leave(v0, controller_val);
-        call.leave64(v1, v1Value2);
-        call.leave64(a0, a0Value2);
+        call.leave64(v1, skipPress);
+        call.leave64(a0, newPresses);
         call.leave(fp, controller_val);
     }
-    if (v1Value2 != 0)
+    if (skipPress != 0)
     {
         {
             const uint32_t frameCount = as<VideoDec>(videoDec)->frameCount;
-            v0Value5 = static_cast<int64_t>(wide(frameCount)) < 11;
-            call.leave(v0, v0Value5);
+            frameBelow11 = static_cast<int64_t>(wide(frameCount)) < 11;
+            call.leave(v0, frameBelow11);
         }
-        if (wide(v0Value5) != 0)
+        if (wide(frameBelow11) != 0)
         {
             call.move(a0, s0);
             goto fill;
@@ -931,12 +931,12 @@ afterReadBufBeginPut:
     if (static_cast<int64_t>(call.reg64(s4)) > 0)
     {
         {
-            v0Value7 = static_cast<int64_t>(0xffffull) < static_cast<int64_t>(call.reg64(v1));
+            roomOver64k = static_cast<int64_t>(0xffffull) < static_cast<int64_t>(call.reg64(v1));
             const uint32_t putPtr2 = as<ReadMpegFrame>(call.sp())->putPtr;
-            call.leave(v0, v0Value7);
+            call.leave(v0, roomOver64k);
             call.leave(a1, putPtr2);
         }
-        if (wide(v0Value7) == 0)
+        if (wide(roomOver64k) == 0)
             goto afterReadBufEndPut;
         if (call.callGuest(8, kStrFileRead, kAfterStrFileRead, {argIn64(a0, call.reg64(s5)), argIn(a2, 0x10000)})) return;
     afterStrFileRead:
@@ -957,11 +957,11 @@ afterReadBufBeginGet:
             const uint32_t getPtr2 = as<ReadMpegFrame>(call.sp())->getPtr;
             const uint32_t bufTail = as<ReadMpegFrame>(call.sp())->bufTail;
             // type: bufTail ReadBuf 0x50000
-            const uint64_t s1Value = call.reg64(s1);
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t decSaved = call.reg64(s1);
+            const uint64_t bufSaved = call.reg64(s0);
             const uint32_t size2 = std::bit_cast<uint32_t>(as<ReadBuf>(bufTail - 0x50000)->size);
             call.leave(v0, bufTail);
-            if (call.callGuest(8, kDemux207b68, kAfterDemux, {argIn64(a0, s1Value), argIn(a1, getPtr2), argIn64(a3, s0Value), argIn(t0, size2)})) return;
+            if (call.callGuest(8, kDemux207b68, kAfterDemux, {argIn64(a0, decSaved), argIn(a1, getPtr2), argIn64(a3, bufSaved), argIn(t0, size2)})) return;
         }
     afterDemux:
         call.move(a0, s0);
@@ -1319,9 +1319,9 @@ videoStreamSet:
 audioStreamSet:
     {
         const uint32_t voBufData = sdata->voBufData;
-        const uint64_t a1Value2 = wide(voBufData) & 0xfffffffull;
+        const uint64_t voBufPhys = wide(voBufData) & 0xfffffffull;
         const uint32_t voBufTag = sdata->voBufTag;
-        const uint64_t data = a1Value2 | 0x20000000ull;
+        const uint64_t data = voBufPhys | 0x20000000ull;
         call.leave64(v0, 0xfffffffull);
         call.leave(v1, 0x20000000);
         if (call.callGuest(8, kVoBufCreate, kVoBufMade, {argIn(a0, sym::voBuf.address), argIn64(a1, data), argIn(a2, voBufTag), argIn(a3, 5)})) return;
@@ -1337,10 +1337,10 @@ voBufMade:
     call.leave(gpValue, call.reg(gpValue) - 0x1190); // o_gp
     {
         element<&GameData::th_param01>(call.reg(v0) + 0x4) = 0x1df7e8u;
-        const uint64_t v0Value2 = call.reg64(v0);
+        const uint64_t threadParamAt = call.reg64(v0);
         element<&GameData::th_param01>(call.reg(v0) + 0x8) = call.reg(a1);
         element<&GameData::th_param01>(call.reg(v0) + 0xc) = 0x800u;
-        call.leave64(a0, v0Value2);
+        call.leave64(a0, threadParamAt);
         call.leave(a2, 0x800);
     }
     element<&GameData::th_param01>(call.reg(v0) + 0x14) = call.reg(priority);
@@ -1421,12 +1421,12 @@ TMB_ROUTINE(0x1df838, "loadImage__FPUi", leaf, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     {
-        const uint64_t a1Value = 0x1000a030ull; // kD2Tadr
-        const uint64_t a0Value = call.reg64(a0) & 0xfffffffull;
+        const uint64_t tadrReg = 0x1000a030ull; // kD2Tadr
+        const uint64_t chainPhys = call.reg64(a0) & 0xfffffffull;
         call.leave64(v0, 0xfffffffull);
         call.leave(v1, 0x10000000);
-        call.leave64(a0, a0Value);
-        call.leave64(a1, a1Value);
+        call.leave64(a0, chainPhys);
+        call.leave64(a1, tadrReg);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1df850))
         tmb::decomp::lifted::st<uint32_t>(call, kD2Tadr, call.reg(a0));

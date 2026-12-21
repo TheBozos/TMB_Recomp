@@ -59,18 +59,18 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
         {
             const uint64_t resetCom = call.reg64(a0);
             as<ResetCom>(static_cast<uint32_t>(resetCom))->vtable = sym::o_vt_8resetcom.address;
-            const uint64_t s0Value2 = resetCom;
-            self = static_cast<uint32_t>(s0Value2);
+            const uint64_t resetComSaved = resetCom;
+            self = static_cast<uint32_t>(resetComSaved);
             call.leave(v0, sym::o_vt_8resetcom.address);
-            call.leave64(s0, s0Value2);
+            call.leave64(s0, resetComSaved);
         }
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
     {
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t thisResult = call.reg64(s0);
         as<ResetCom>(self)->creator = 1u;
-        call.leave64(v0, s0Value);
+        call.leave64(v0, thisResult);
         call.leave(v1, 1);
     }
     return finish();
@@ -107,12 +107,12 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
             const uint64_t resetObj = call.reg64(a0);
             const uint64_t creator = call.reg64(a1);
             as<ResetObj>(static_cast<uint32_t>(resetObj))->vtable = sym::o_vt_8resetcom.address;
-            const uint64_t s0Value = resetObj;
-            self = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value = creator;
+            const uint64_t resetObjSaved = resetObj;
+            self = static_cast<uint32_t>(resetObjSaved);
+            const uint64_t creatorSaved = creator;
             call.leave(v0, sym::o_vt_8resetcom.address);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, s1Value);
+            call.leave64(s0, resetObjSaved);
+            call.leave64(s1, creatorSaved);
         }
     }
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
@@ -131,7 +131,7 @@ TMB_WAITS(0x1ec748);
 TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
 {
     uint32_t todVersion;
-    uint32_t v0Value;
+    uint32_t lightsLeft;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
@@ -191,12 +191,12 @@ afterViewGetBgColor:
         const uint32_t resetKey = resetKey4Saved + size;
         // type: resetKey ResetKey
         as<ResetKey>(resetKey)->size = call.reg(s1);
-        const uint32_t a0Value2 = resetKey + 8;
+        const uint32_t bgColorData = resetKey + 8;
         as<ResetKey>(resetKey)->type = 3u;
         const uint32_t resetKeyPlus12 = resetKey + 0xc;
         const uint32_t resetKeyPlus16 = resetKey + 0x10;
         call.leave(v0, 3);
-        call.leave(a0, a0Value2);
+        call.leave(a0, bgColorData);
         call.leave(a1, resetKeyPlus12);
         call.leave(a2, resetKeyPlus16);
         call.leave(s0, resetKey);
@@ -207,11 +207,11 @@ afterViewGetAmbient:
     // type: s0 ResetKey
     {
         const uint32_t size2 = as<ResetKey>(call.reg(s0))->size;
-        const uint32_t s6Value = call.reg(s6) + size2;
-        const uint32_t resetKey2 = resetKey4Saved + s6Value;
+        const uint32_t offsetAfterBg = call.reg(s6) + size2;
+        const uint32_t resetKey2 = resetKey4Saved + offsetAfterBg;
         // type: resetKey2 ResetKey
         as<ResetKey>(resetKey2)->size = 0x40u;
-        const uint32_t a0Value3 = resetKey2 + 8;
+        const uint32_t ambientData = resetKey2 + 8;
         as<ResetKey>(resetKey2)->type = 4u;
         const uint32_t resetKey2Plus12 = resetKey2 + 0xc;
         const uint32_t resetKey2Plus16 = resetKey2 + 0x10;
@@ -221,7 +221,7 @@ afterViewGetAmbient:
         const uint32_t resetKey2Plus32 = resetKey2 + 0x20;
         call.leave(v0, size2);
         call.leave(v1, 4);
-        call.leave(a0, a0Value3);
+        call.leave(a0, ambientData);
         call.leave(a1, resetKey2Plus12);
         call.leave(a2, resetKey2Plus16);
         call.leave(a3, resetKey2Plus20);
@@ -229,15 +229,15 @@ afterViewGetAmbient:
         call.leave(t1, resetKey2Plus28);
         call.leave(t2, resetKey2Plus32);
         call.leave(s0, resetKey2);
-        call.leave(s6, s6Value);
+        call.leave(s6, offsetAfterBg);
     }
     if (call.callGuest(8, kFogGetFogParms, kAfterFogGetFogParms)) return;
 afterFogGetFogParms:
     // type: s0 ResetKey
     {
         const uint32_t size3 = as<ResetKey>(call.reg(s0))->size;
-        const uint32_t s6Value2 = call.reg(s6) + size3;
-        const uint32_t resetKey3 = resetKey4Saved + s6Value2;
+        const uint32_t offsetAfterAmbient = call.reg(s6) + size3;
+        const uint32_t resetKey3 = resetKey4Saved + offsetAfterAmbient;
         // type: resetKey3 ResetKey
         as<ResetKey>(resetKey3)->type = 5u;
         const uint32_t resetKey3Plus56 = resetKey3 + 0x38;
@@ -245,16 +245,16 @@ afterFogGetFogParms:
         const uint32_t resetKey3Plus44 = resetKey3 + 0x2c;
         const uint32_t resetKey3Plus32 = resetKey3 + 0x20;
         const uint32_t resetKey3Plus20 = resetKey3 + 0x14;
-        const uint32_t s1Value = resetKey3 + 8;
+        const uint32_t lightData = resetKey3 + 8;
         call.leave(v0, size3);
         call.leave(v1, 5);
         call.leave(s0, resetKey3);
-        call.leave(s1, s1Value);
+        call.leave(s1, lightData);
         call.leave(s2, resetKey3Plus20);
         call.leave(s3, resetKey3Plus32);
         call.leave(s4, resetKey3Plus44);
         call.leave(s5, resetKey3Plus56);
-        call.leave(s6, s6Value2);
+        call.leave(s6, offsetAfterAmbient);
     }
     while (true)
     {
@@ -262,22 +262,22 @@ nextLight:
         if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s4)), argIn64(t1, call.reg64(s5))})) return;
     afterPlightGetParaLight:
         {
-            const uint32_t fpValue = call.reg(fp) + 1;
+            const uint32_t lightPlusOne = call.reg(fp) + 1;
             const uint32_t s5Value2 = call.reg(s5) + 4;
             const uint32_t s4Value2 = call.reg(s4) + 4;
             const uint32_t s3Value2 = call.reg(s3) + 4;
             const uint32_t s2Value2 = call.reg(s2) + 4;
-            v0Value = static_cast<int64_t>(wide(fpValue)) < 3;
+            lightsLeft = static_cast<int64_t>(wide(lightPlusOne)) < 3;
             const uint32_t s1Value2 = call.reg(s1) + 4;
-            call.leave(v0, v0Value);
+            call.leave(v0, lightsLeft);
             call.leave(s1, s1Value2);
             call.leave(s2, s2Value2);
             call.leave(s3, s3Value2);
             call.leave(s4, s4Value2);
             call.leave(s5, s5Value2);
-            call.leave(fp, fpValue);
+            call.leave(fp, lightPlusOne);
         }
-        if (wide(v0Value) == 0)
+        if (wide(lightsLeft) == 0)
             break;
         if (call.checkpoint(32, kNextLight)) return;
     }
@@ -286,8 +286,8 @@ nextLight:
         const uint32_t size4 = as<ResetKey>(call.reg(s0))->size;
         todVersion = 0x3fb33333u; // 1.4f
         f[0] = todVersion;
-        const uint32_t s6Value3 = call.reg(s6) + size4;
-        const uint32_t resetObj = resetKey4Saved + s6Value3;
+        const uint32_t offsetAfterLights = call.reg(s6) + size4;
+        const uint32_t resetObj = resetKey4Saved + offsetAfterLights;
         // type: resetObj ResetObj 0x100
         as<ResetObj>(resetObj - 0x100)->todKeySize = 0xa14u;
         const uint32_t resetObjPlus12 = resetObj + 0xc;
@@ -301,14 +301,14 @@ nextLight:
         call.leave(a1, resetObjPlus16);
         call.leave(a2, resetObjPlus20);
         call.leave(s0, resetObj);
-        call.leave(s6, s6Value3);
+        call.leave(s6, offsetAfterLights);
     }
     if (call.callGuest(8, kViewGetTOD, kAfterViewGetTOD)) return;
 afterViewGetTOD:
     {
         const uint32_t todKeySize = as<ResetObj>(call.reg(s0) - 0x100)->todKeySize;
-        const uint32_t v0Value2 = call.reg(s6) + todKeySize;
-        call.leave(v0, v0Value2);
+        const uint32_t totalSize = call.reg(s6) + todKeySize;
+        call.leave(v0, totalSize);
     }
     return finish();
 }
@@ -384,9 +384,9 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
 afterWriteKeys:
     {
         f[12] = as<ResetCom>(call.reg(s0))->version;
-        const uint32_t s3Value = call.reg(v0) + 0xc;
-        const uint32_t resetKey = call.reg(s2) + s3Value;
-        const uint32_t s3Value2 = call.reg(v0) + 0x14;
+        const uint32_t endKeyOffset = call.reg(v0) + 0xc;
+        const uint32_t resetKey = call.reg(s2) + endKeyOffset;
+        const uint32_t fileSize = call.reg(v0) + 0x14;
         // type: resetKey ResetKey
         as<ResetKey>(resetKey)->size = 8u;
         as<ResetKey>(resetKey)->type = 1u;
@@ -394,7 +394,7 @@ afterWriteKeys:
         call.leave(a0, resetKey);
         call.leave(a1, 1);
         call.leave(s0, 0x4f31f0u);
-        call.leave(s3, s3Value2);
+        call.leave(s3, fileSize);
     }
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
@@ -423,7 +423,7 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
 {
     uint32_t settings;
     uint32_t readKeyJumps;
-    uint32_t v0Value;
+    uint32_t nextSource;
     uint32_t type2Minus2Below7;
     enum
     {
@@ -497,11 +497,11 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
     if (wide(type2Minus2Below7) == 0)
         goto finish;
     {
-        const uint32_t v1Value2 = call.reg(a0) << 2;
-        const uint32_t v1Value3 = v1Value2 + 0x4f3230u;
-        readKeyJumps = element<&GameConst::readKeyJumps>(v1Value3);
+        const uint32_t typeOffset = call.reg(a0) << 2;
+        const uint32_t jumpAt = typeOffset + 0x4f3230u;
+        readKeyJumps = element<&GameConst::readKeyJumps>(jumpAt);
         call.leave(v0, 0x4f3230u);
-        call.leave(v1, v1Value3);
+        call.leave(v1, jumpAt);
         call.leave(a0, readKeyJumps);
     }
     {
@@ -535,18 +535,18 @@ afterFogSetFogParms:
     goto finish;
 paraLights:
     {
-        const uint32_t s5Value = call.reg(s0) + 8;
-        const uint32_t s3Value = call.reg(s0) + 0x38;
-        const uint32_t s2Value = call.reg(s0) + 0x2c;
-        const uint32_t s1Value = call.reg(s0) + 0x20;
-        const uint32_t s0Value = call.reg(s0) + 0x14;
-        f[12] = element<&ResetObj::paraLightRed>(s5Value);
-        call.leave(s0, s0Value);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
+        const uint32_t lightRedAt = call.reg(s0) + 8;
+        const uint32_t lightField38 = call.reg(s0) + 0x38;
+        const uint32_t lightField2c = call.reg(s0) + 0x2c;
+        const uint32_t lightField20 = call.reg(s0) + 0x20;
+        const uint32_t lightField14 = call.reg(s0) + 0x14;
+        f[12] = element<&ResetObj::paraLightRed>(lightRedAt);
+        call.leave(s0, lightField14);
+        call.leave(s1, lightField20);
+        call.leave(s2, lightField2c);
+        call.leave(s3, lightField38);
         call.leave(s4, 0);
-        call.leave(s5, s5Value);
+        call.leave(s5, lightRedAt);
     }
 nextLight:
     call.move(a0, s4);
@@ -592,24 +592,24 @@ afterHoserGetHoserInfo1:
     {
 copyHoser:
         {
-            const uint64_t a1Value2 = call.read<uint64_t>(call.reg(v0)); // block copy
-            const uint64_t a2Value = call.read<uint64_t>(call.reg(v0) + 8); // block copy
-            const uint64_t a3Value = call.read<uint64_t>(call.reg(v0) + 0x10); // block copy
-            const uint64_t t0Value = call.read<uint64_t>(call.reg(v0) + 0x18); // block copy
-            call.write<uint64_t>(call.reg(v1), a1Value2); // block copy
-            call.write<uint64_t>(call.reg(v1) + 8, a2Value); // block copy
-            call.write<uint64_t>(call.reg(v1) + 0x10, a3Value); // block copy
-            call.write<uint64_t>(call.reg(v1) + 0x18, t0Value); // block copy
-            v0Value = call.reg(v0) + 0x20;
-            const uint32_t v1Value4 = call.reg(v1) + 0x20;
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value4);
-            call.leave64(a1, a1Value2);
-            call.leave64(a2, a2Value);
-            call.leave64(a3, a3Value);
-            call.leave64(t0, t0Value);
+            const uint64_t copyWord0 = call.read<uint64_t>(call.reg(v0)); // block copy
+            const uint64_t copyWord1 = call.read<uint64_t>(call.reg(v0) + 8); // block copy
+            const uint64_t copyWord2 = call.read<uint64_t>(call.reg(v0) + 0x10); // block copy
+            const uint64_t copyWord3 = call.read<uint64_t>(call.reg(v0) + 0x18); // block copy
+            call.write<uint64_t>(call.reg(v1), copyWord0); // block copy
+            call.write<uint64_t>(call.reg(v1) + 8, copyWord1); // block copy
+            call.write<uint64_t>(call.reg(v1) + 0x10, copyWord2); // block copy
+            call.write<uint64_t>(call.reg(v1) + 0x18, copyWord3); // block copy
+            nextSource = call.reg(v0) + 0x20;
+            const uint32_t nextDest = call.reg(v1) + 0x20;
+            call.leave(v0, nextSource);
+            call.leave(v1, nextDest);
+            call.leave64(a1, copyWord0);
+            call.leave64(a2, copyWord1);
+            call.leave64(a3, copyWord2);
+            call.leave64(t0, copyWord3);
         }
-        if (wide(v0Value) == call.reg64(a0))
+        if (wide(nextSource) == call.reg64(a0))
             break;
         if (call.checkpoint(32, kCopyHoser)) return;
     }
@@ -783,15 +783,15 @@ isVersion2:
                 // type: s0 ResetKey
                 {
                     const uint32_t size = as<ResetKey>(call.reg(s0))->size;
-                    const uint32_t s3Value = call.reg(s3) + size;
-                    const uint32_t resetKey = call.reg(s2) + s3Value;
+                    const uint32_t nextOffset = call.reg(s3) + size;
+                    const uint32_t resetKey = call.reg(s2) + nextOffset;
                     // type: resetKey ResetKey
                     type2 = as<ResetKey>(resetKey)->type;
                     call.leave(v0, type2);
                     call.leave(v1, 1);
                     call.leave(a1, resetKey);
                     call.leave(s0, resetKey);
-                    call.leave(s3, s3Value);
+                    call.leave(s3, nextOffset);
                 }
                 if (wide(type2) == 1ull)
                     break;
@@ -807,9 +807,9 @@ isVersion2:
     endKey:
         {
             const uint32_t endKeySize = as<ResetObj>(call.reg(s0) - 0x10f8)->endKeySize;
-            const uint32_t s3Value2 = call.reg(s3) + endKeySize;
+            const uint32_t totalSize = call.reg(s3) + endKeySize;
             call.leave(v0, endKeySize);
-            call.leave(s3, s3Value2);
+            call.leave(s3, totalSize);
         }
         goto report;
     }
@@ -938,10 +938,10 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
             const uint64_t resetObj = call.reg64(a0);
             as<ResetObj>(static_cast<uint32_t>(resetObj))->buffer = static_cast<uint32_t>(resetObj);
             creator = as<ResetObj>(static_cast<uint32_t>(resetObj))->creator;
-            const uint64_t s0Value = resetObj;
-            self = static_cast<uint32_t>(s0Value);
+            const uint64_t resetSaved = resetObj;
+            self = static_cast<uint32_t>(resetSaved);
             call.leave(v1, creator);
-            call.leave64(s0, s0Value);
+            call.leave64(s0, resetSaved);
         }
     }
     {
@@ -950,11 +950,11 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
         if (!c)
         {
             {
-                const uint32_t s2Value = self + 0x4000;
-                const uint32_t s1Value = self + 0x4040;
+                const uint32_t pathAt = self + 0x4000;
+                const uint32_t nameAt = self + 0x4040;
                 call.leave(a1, 0x4f3328u);
-                call.leave(s1, s1Value);
-                call.leave(s2, s2Value);
+                call.leave(s1, nameAt);
+                call.leave(s2, pathAt);
             }
             goto makePath;
         }
@@ -966,11 +966,11 @@ notMdr:
         if (!c)
         {
             {
-                const uint32_t s2Value2 = self + 0x4000;
-                const uint32_t s1Value2 = self + 0x4040;
+                const uint32_t pathAt2 = self + 0x4000;
+                const uint32_t nameAt2 = self + 0x4040;
                 call.leave(a1, 0x4f3338u);
-                call.leave(s1, s1Value2);
-                call.leave(s2, s2Value2);
+                call.leave(s1, nameAt2);
+                call.leave(s2, pathAt2);
             }
             goto makePath;
         }
@@ -980,9 +980,9 @@ notRst:
     if (call.reg64(v1) != call.reg64(v0))
         goto defaultRst;
     {
-        const uint32_t s1Value3 = self + 0x4040;
+        const uint32_t nameAt3 = self + 0x4040;
         call.leave(a1, 0x4f3348u);
-        call.leave(s1, s1Value3);
+        call.leave(s1, nameAt3);
     }
 makePath:
     if (call.callGuest(8, kSprintf, kAfterSprintf1, {argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
@@ -991,12 +991,12 @@ afterSprintf1:
     goto pathMade;
 defaultRst:
     {
-        const uint32_t s1Value4 = self + 0x4040;
+        const uint32_t nameAt4 = self + 0x4040;
         const uint64_t buffer = call.reg64(s2);
         call.leave64(a0, buffer);
         call.leave(a1, 0x4f3338u);
-        call.leave(a2, s1Value4);
-        call.leave(s1, s1Value4);
+        call.leave(a2, nameAt4);
+        call.leave(s1, nameAt4);
     }
     if (call.callGuest(8, kSprintf, kAfterSprintf2)) return;
 afterSprintf2:
@@ -1038,8 +1038,8 @@ checkWrite:
     if (call.reg64(v0) != call.reg64(v1))
         goto close;
     {
-        const uint64_t s1Value5 = call.reg64(s1);
-        if (call.callGuest(8, kPrintf, kAfterPrintf2, {argIn(a0, 0x4f3380u), argIn64(a1, s1Value5)})) return;
+        const uint64_t nameArg = call.reg64(s1);
+        if (call.callGuest(8, kPrintf, kAfterPrintf2, {argIn(a0, 0x4f3380u), argIn64(a1, nameArg)})) return;
     }
 afterPrintf2:
     if (call.callGuest(8, kWrite, kAfterWrite, {argIn(a1, as<ResetCom>(self)->buffer), argIn64(a0, call.reg64(s0))})) return;
@@ -1215,8 +1215,8 @@ TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
     if (call.reg64(v0) == 0)
     {
         {
-            const uint64_t s0Value = call.reg64(s0);
-            if (call.callGuest(8, kRttiuser, kAfterRttiuser, {argIn64(a0, s0Value), argIn(a1, 0x4f33c0u)})) return;
+            const uint64_t typeInfo = call.reg64(s0);
+            if (call.callGuest(8, kRttiuser, kAfterRttiuser, {argIn64(a0, typeInfo), argIn(a1, 0x4f33c0u)})) return;
         }
     }
 afterRttiuser:

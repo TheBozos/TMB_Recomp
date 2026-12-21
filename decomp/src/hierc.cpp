@@ -247,9 +247,9 @@ TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, v0)
     }
     {
         const uint32_t gNextCs = sdata->gNextCs + 1;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t newCs = call.reg64(s0);
         sdata->gNextCs = gNextCs;
-        call.leave64(v0, s0Value);
+        call.leave64(v0, newCs);
         call.leave(v1, gNextCs);
     }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -312,7 +312,7 @@ TMB_ROUTINE(0x1d4118, "hierCharInstNode__FP17_animCharInstanceP10_hierstackPP9_h
 // stack +0x12 (u16), stack +0x18, stack +0x1c (float), stack +0x20), jumped to. t2 the stack.
 TMB_ROUTINE(0x1d4148, "hierTerrainNode__FP12_terrainnodePP9_hierheadP10_hierstack", calls, none)
 {
-    uint32_t a2Value2;
+    uint32_t restCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10
@@ -323,15 +323,15 @@ TMB_ROUTINE(0x1d4148, "hierTerrainNode__FP12_terrainnodePP9_hierheadP10_hierstac
         const uint32_t firstChild = as<terrainnode>(node)->firstChild;
         const uint64_t hierstack = call.reg64(a2);
         const uint32_t childCount = as<terrainnode>(node)->childCount;
-        a2Value2 = childCount - 1;
+        restCount = childCount - 1;
         // type: a1 HierHeadRef
         as<HierHeadRef>(call.reg(a1))->head = firstChild;
         call.leave(v0, firstChild);
         call.leave(v1, childCount);
-        call.leave(a2, a2Value2);
+        call.leave(a2, restCount);
         call.leave64(t2, hierstack);
     }
-    if (wide(a2Value2) == 0)
+    if (wide(restCount) == 0)
         return;
     const uint32_t stack = call.reg(t2);
     call.leave(t1, as<HierStack>(stack)->context);
@@ -387,10 +387,10 @@ TMB_ROUTINE(0x1d4f48, "hierInitCs__FP3_cs", calls, none)
     {
         call.open64(kFrame, {{s0, 0}, {ra, 0x10}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            hierCsPool = static_cast<uint32_t>(a0Value);
+            const uint64_t csArg = call.reg64(a0);
+            hierCsPool = static_cast<uint32_t>(csArg);
             call.leave(v0, 0x80);
-            call.leave64(s0, a0Value);
+            call.leave64(s0, csArg);
         }
         const uint32_t cs = hierCsPool;
         as<HierCsPool>(cs)->epNode = 0;
@@ -451,14 +451,14 @@ TMB_ROUTINE(0x1d4390, "hierKillLocator", calls, none)
     {
         call.open64(kFrame, {{s2, 0x20}, {s0, 0}, {s1, 0x10}, {ra, 0x30}});
         {
-            const uint32_t v0Value = sym::FxToKill;
+            const uint32_t fxToKillBase = sym::FxToKill;
             const uint64_t locator2 = call.reg64(a0);
-            const uint32_t s0Value = (static_cast<uint32_t>(locator2) << 2) + sym::FxToKill;
+            const uint32_t slotAt = (static_cast<uint32_t>(locator2) << 2) + sym::FxToKill;
             const uint64_t word2 = call.reg64(a1);
-            const uint32_t fxToKill = element<&GameData::fxToKill>(s0Value);
-            call.leave(v0, v0Value);
+            const uint32_t fxToKill = element<&GameData::fxToKill>(slotAt);
+            call.leave(v0, fxToKillBase);
             call.leave(a0, fxToKill);
-            call.leave(s0, s0Value);
+            call.leave(s0, slotAt);
             slot = call.reg(s0);
             call.leave64(s1, word2);
             word2Saved = call.reg(s1);
@@ -486,7 +486,7 @@ TMB_RESUMES(0x1d4390, 0x1d43c4u);
 // the slot, a2 -1, a3 0x3ffff, t0 the end.
 TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
 {
-    uint32_t v0Value2;
+    uint32_t moreSlots;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
@@ -495,15 +495,15 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
     if (call.from != kNext)
     {
         {
-            const uint32_t a1Value = sym::FxToKill;
-            const uint32_t t0Value = sym::FxToKill + 0x80;
-            const uint32_t a0Value = call.read<uint32_t>(a1Value);
+            const uint32_t firstSlot = sym::FxToKill;
+            const uint32_t slotsEnd = sym::FxToKill + 0x80;
+            const uint32_t firstValue = call.read<uint32_t>(firstSlot);
             call.leave(v0, 0x4c0000);
-            call.leave(a0, a0Value);
-            call.leave(a1, a1Value);
+            call.leave(a0, firstValue);
+            call.leave(a1, firstSlot);
             call.leave(a2, 0xffffffffu);
             call.leave(a3, 0x3ffff);
-            call.leave(t0, t0Value);
+            call.leave(t0, slotsEnd);
         }
     }
     for (;;)
@@ -514,21 +514,21 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
             {
                 const uint32_t word = call.reg(a0);
                 // type: word IntCell
-                const uint32_t v1Value = call.read<uint32_t>(word);
-                const uint32_t v0Value = ((v1Value >> 18) + 0x1d4c) << 18;
-                const uint32_t value2 = (v1Value & call.reg(a3)) | v0Value;
+                const uint32_t wordValue = call.read<uint32_t>(word);
+                const uint32_t movedLocator = ((wordValue >> 18) + 0x1d4c) << 18;
+                const uint32_t value2 = (wordValue & call.reg(a3)) | movedLocator;
                 as<IntCell>(word)->value = value2;
                 call.leave(v1, value2);
             }
         }
         {
             call.write<uint32_t>(call.reg(a1), call.reg(a2));
-            const uint32_t a1Value2 = call.reg(a1) + 4;
-            v0Value2 = static_cast<int32_t>(a1Value2) < static_cast<int32_t>(call.reg(t0));
-            call.leave(v0, v0Value2);
-            call.leave(a1, a1Value2);
+            const uint32_t nextSlot = call.reg(a1) + 4;
+            moreSlots = static_cast<int32_t>(nextSlot) < static_cast<int32_t>(call.reg(t0));
+            call.leave(v0, moreSlots);
+            call.leave(a1, nextSlot);
         }
-        if (wide(v0Value2) == 0)
+        if (wide(moreSlots) == 0)
             return;
         call.leave(a0, call.read<uint32_t>(call.reg(a1)));
         if (call.checkpoint(32, kNext))
@@ -542,7 +542,7 @@ TMB_RESUMES(0x1d4428, 0x1d4448u);
 // pool set up (hierCsPoolInit); then ctxSetUpGSCtx, jumped to.
 TMB_ROUTINE(0x1d4c88, "hierInit__Fv", calls, none)
 {
-    uint32_t v0Value;
+    uint32_t moreEntries;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, ra = 31
@@ -580,12 +580,12 @@ clearCtx:
         element<&GameData::worldCtx>(call.reg(v1) + 0x8) = 0;
         element<&GameData::worldCtx>(call.reg(v1) + 0xc) = 0;
         element<&GameData::worldCtx>(call.reg(v1)) = 0;
-        const uint32_t v1Value = call.reg(v1) + 0xf0;
-        v0Value = static_cast<int32_t>(v1Value) < static_cast<int32_t>(call.reg(a0));
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        const uint32_t nextEntry = call.reg(v1) + 0xf0;
+        moreEntries = static_cast<int32_t>(nextEntry) < static_cast<int32_t>(call.reg(a0));
+        call.leave(v0, moreEntries);
+        call.leave(v1, nextEntry);
     }
-    if (wide(v0Value) != 0)
+    if (wide(moreEntries) != 0)
     {
         if (call.checkpoint(32, kClearCtx))
             return;
@@ -680,7 +680,7 @@ TMB_WAITS(0x1d4188);
 // 1 when it had children, else 0. s0 the node, s1 the stack, s2 next.
 TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10_hierstackPP9_hierhead", calls, v0)
 {
-    uint32_t a2Value2;
+    uint32_t restCount;
     uint32_t childCountHalf;
     uint32_t eo;
     enum
@@ -710,15 +710,15 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
             const uint64_t hiertranslate2 = call.reg64(a0);
             childCountHalf = as<hiertranslate>(static_cast<uint32_t>(hiertranslate2))->childCountHalf;
             const uint64_t stack2 = call.reg64(a2);
-            const uint64_t s0Value = hiertranslate2;
-            const uint64_t s1Value = stack2;
-            hierstack = static_cast<uint32_t>(s1Value);
-            const uint64_t s2Value = next;
-            hierHeadRef = static_cast<uint32_t>(s2Value);
+            const uint64_t nodeKept = hiertranslate2;
+            const uint64_t stackKept = stack2;
+            hierstack = static_cast<uint32_t>(stackKept);
+            const uint64_t nextKept = next;
+            hierHeadRef = static_cast<uint32_t>(nextKept);
             call.leave(v0, childCountHalf);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, s1Value);
-            call.leave64(s2, s2Value);
+            call.leave64(s0, nodeKept);
+            call.leave64(s1, stackKept);
+            call.leave64(s2, nextKept);
         }
     }
     if (wide(childCountHalf) == 0)
@@ -733,10 +733,10 @@ translated:
             const uint32_t eoCnt = sdata->eoCnt + 1;
             eo = as<hiertranslate>(node)->eo;
             sdata->eoCnt = eoCnt;
-            const uint32_t v1Value = call.read<uint16_t>(sym::eoCnt);
-            call.write<uint16_t>(stack + 0x12, static_cast<uint16_t>(v1Value));
+            const uint32_t eoCntHalf = call.read<uint16_t>(sym::eoCnt);
+            call.write<uint16_t>(stack + 0x12, static_cast<uint16_t>(eoCntHalf));
             call.leave(v0, eoCnt);
-            call.leave(v1, v1Value);
+            call.leave(v1, eoCntHalf);
             call.leave(a0, eo);
         }
         if (wide(eo) != 0)
@@ -744,14 +744,14 @@ translated:
         {
             const uint32_t firstChild = as<hiertranslate>(node)->firstChild;
             const uint32_t childCountHalf2 = as<hiertranslate>(node)->childCountHalf;
-            a2Value2 = childCountHalf2 - 1;
+            restCount = childCountHalf2 - 1;
             // type: s2 HierHeadRef
             as<HierHeadRef>(hierHeadRef)->head = firstChild;
             call.leave(v0, firstChild);
             call.leave(v1, childCountHalf2);
-            call.leave(a2, a2Value2);
+            call.leave(a2, restCount);
         }
-        if (static_cast<int64_t>(wide(a2Value2)) <= 0)
+        if (static_cast<int64_t>(wide(restCount)) <= 0)
             goto pushed;
         call.leave(t1, call.read<uint32_t>(stack + 0x20));
         call.leave(a0, node + 0x20);
@@ -778,9 +778,9 @@ TMB_WAITS(0x1d3d58);
 // count, s3 next.
 TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead", calls, v0)
 {
-    uint32_t a0Value2;
+    uint32_t nodeEo;
     uint32_t childCountHalf;
-    uint32_t s2Value;
+    uint32_t restCount;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
@@ -811,15 +811,15 @@ TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead"
             const uint64_t hierrotate2 = call.reg64(a0);
             childCountHalf = as<hierrotate>(static_cast<uint32_t>(hierrotate2))->childCountHalf;
             const uint64_t stack2 = call.reg64(a1);
-            const uint64_t s0Value = stack2;
-            hierstack = static_cast<uint32_t>(s0Value);
-            const uint64_t s1Value = hierrotate2;
-            const uint64_t s3Value = next;
-            hierHeadRef = static_cast<uint32_t>(s3Value);
+            const uint64_t stackKept = stack2;
+            hierstack = static_cast<uint32_t>(stackKept);
+            const uint64_t nodeKept = hierrotate2;
+            const uint64_t nextKept = next;
+            hierHeadRef = static_cast<uint32_t>(nextKept);
             call.leave(v0, childCountHalf);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, s1Value);
-            call.leave64(s3, s3Value);
+            call.leave64(s0, stackKept);
+            call.leave64(s1, nodeKept);
+            call.leave64(s3, nextKept);
         }
     }
     if (wide(childCountHalf) == 0)
@@ -832,30 +832,30 @@ rotated:
         {
             // type: node hierrotate
             const uint32_t eoCnt = sdata->eoCnt + 1;
-            a0Value2 = call.read<uint32_t>(node + 4);
+            nodeEo = call.read<uint32_t>(node + 4);
             sdata->eoCnt = eoCnt;
-            const uint32_t v1Value = call.read<uint16_t>(sym::eoCnt);
-            call.write<uint16_t>(stack + 0x12, static_cast<uint16_t>(v1Value));
+            const uint32_t eoCntHalf = call.read<uint16_t>(sym::eoCnt);
+            call.write<uint16_t>(stack + 0x12, static_cast<uint16_t>(eoCntHalf));
             call.leave(v0, eoCnt);
-            call.leave(v1, v1Value);
-            call.leave(a0, a0Value2);
+            call.leave(v1, eoCntHalf);
+            call.leave(a0, nodeEo);
         }
-        if (wide(a0Value2) != 0)
-            call.write<uint32_t>(stack + 0x18, a0Value2);
+        if (wide(nodeEo) != 0)
+            call.write<uint32_t>(stack + 0x18, nodeEo);
         {
-            const uint32_t v0Value2 = call.read<uint16_t>(stack + 0x10) + 1;
+            const uint32_t matDepthUp = call.read<uint16_t>(stack + 0x10) + 1;
             const uint32_t childCountHalf2 = as<hierrotate>(node)->childCountHalf;
             const uint32_t firstChild = as<hierrotate>(node)->firstChild;
-            s2Value = childCountHalf2 - 1;
-            call.write<uint16_t>(stack + 0x10, static_cast<uint16_t>(v0Value2));
+            restCount = childCountHalf2 - 1;
+            call.write<uint16_t>(stack + 0x10, static_cast<uint16_t>(matDepthUp));
             // type: s3 HierHeadRef
             as<HierHeadRef>(hierHeadRef)->head = firstChild;
-            call.leave(v0, v0Value2);
+            call.leave(v0, matDepthUp);
             call.leave(v1, childCountHalf2);
             call.leave(a0, firstChild);
-            call.leave(s2, s2Value);
+            call.leave(s2, restCount);
         }
-        if (static_cast<int64_t>(wide(s2Value)) <= 0)
+        if (static_cast<int64_t>(wide(restCount)) <= 0)
             goto pushed;
         if (call.callGuest(8, kWaitVu0, kWaited))
             return;
@@ -890,9 +890,9 @@ TMB_RESUMES(0x1d3e00, 0x1d3e38u, 0x1d3e80u, 0x1d3ea0u);
 TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi", calls, v0)
 {
     uint32_t boundsWord;
-    uint32_t a2Value2;
-    uint32_t v0Value;
-    uint32_t v1Value;
+    uint32_t restCount;
+    uint32_t burnManGroup;
+    uint32_t groupType;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
@@ -923,29 +923,29 @@ TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi",
     call.open64(kFrame, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
     {
         {
-            v0Value = kBurnManGroup;
+            burnManGroup = kBurnManGroup;
             const uint64_t next = call.reg64(a2);
             const uint64_t view = call.reg64(a3);
             const uint64_t hiergroup2 = call.reg64(a0);
-            const uint32_t a0Value2 = kTypeMask;
-            v1Value = as<hiergroup>(static_cast<uint32_t>(hiergroup2))->word & kTypeMask;
+            const uint32_t typeMask = kTypeMask;
+            groupType = as<hiergroup>(static_cast<uint32_t>(hiergroup2))->word & kTypeMask;
             const uint64_t stack2 = call.reg64(a1);
-            const uint64_t s0Value = hiergroup2;
-            const uint64_t s1Value = stack2;
-            hierstack = static_cast<uint32_t>(s1Value);
-            const uint64_t s2Value = view;
-            const uint64_t s3Value = next;
-            hierHeadRef = static_cast<uint32_t>(s3Value);
-            call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
-            call.leave(a0, a0Value2);
-            call.leave64(s0, s0Value);
-            call.leave64(s1, s1Value);
-            call.leave64(s2, s2Value);
-            call.leave64(s3, s3Value);
+            const uint64_t nodeKept = hiergroup2;
+            const uint64_t stackKept = stack2;
+            hierstack = static_cast<uint32_t>(stackKept);
+            const uint64_t viewKept = view;
+            const uint64_t nextKept = next;
+            hierHeadRef = static_cast<uint32_t>(nextKept);
+            call.leave(v0, burnManGroup);
+            call.leave(v1, groupType);
+            call.leave(a0, typeMask);
+            call.leave64(s0, nodeKept);
+            call.leave64(s1, stackKept);
+            call.leave64(s2, viewKept);
+            call.leave64(s3, nextKept);
         }
     }
-    if (wide(v1Value) == wide(v0Value))
+    if (wide(groupType) == wide(burnManGroup))
     {
         if (call.callGuest(8, kGetMatStack, kGotMatrix, {argIn(a0, as<HierStack>(hierstack)->matDepth)}))
             return;
@@ -995,14 +995,14 @@ seen:
         {
             const uint32_t firstChild = as<hiergroup>(node)->firstChild;
             const uint32_t childCount = as<hiergroup>(node)->childCount;
-            a2Value2 = childCount - 1;
+            restCount = childCount - 1;
             // type: s3 HierHeadRef
             as<HierHeadRef>(hierHeadRef)->head = firstChild;
             call.leave(v0, firstChild);
             call.leave(v1, childCount);
-            call.leave(a2, a2Value2);
+            call.leave(a2, restCount);
         }
-        if (static_cast<int64_t>(wide(a2Value2)) <= 0)
+        if (static_cast<int64_t>(wide(restCount)) <= 0)
             goto pushed;
         call.leave(t1, call.read<uint32_t>(stack + 0x20));
         call.leave(a0, node + 0x24);
@@ -1038,7 +1038,7 @@ TMB_ROUTINE(0x1d4960, "hierLod__FP8_hierlodfPP9_hierheadP10_hierstackP14_hiersta
     uint32_t difference3;
     uint32_t boundsWord;
     uint32_t levelCount;
-    uint32_t v0Value3;
+    uint32_t moreLevels;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, ra = 31
@@ -1143,10 +1143,10 @@ level:
             {
                 difference3 = bozo::fsub(ctx, f[12], f[1]);
                 const uint32_t hierlod4 = call.reg(t0) + call.reg(v0);
-                const uint32_t a0Value2 = call.reg(a0) + call.reg(a3);
+                const uint32_t levelAt = call.reg(a0) + call.reg(a3);
                 // type: hierlod4 hierlod 0x28
                 const uint32_t levelHead2 = as<hierlod>(hierlod4 - 0x28)->levelHead;
-                const uint32_t a0Value3 = a0Value2 + 0x28;
+                const uint32_t levelNodeAt = levelAt + 0x28;
                 f[0] = bozo::fadd(ctx, difference3, difference3);
                 const uint32_t context = as<HierStack>(stack)->context;
                 const uint32_t matDepth = as<HierStack>(stack)->matDepth;
@@ -1156,7 +1156,7 @@ level:
                 as<HierHeadRef>(call.reg(t3))->head = levelHead2;
                 call.leave(v0, hierlod4);
                 call.leave(v1, levelHead2);
-                call.leave(a0, a0Value3);
+                call.leave(a0, levelNodeAt);
                 call.leave(a1, matDepth);
                 call.leave(a2, 1);
                 call.leave(a3, eoIndex);
@@ -1168,13 +1168,13 @@ level:
         {
             {
                 f[0] = bozo::fadd(ctx, f[1], f[1]);
-                const uint32_t a0Value4 = call.reg(a0) + call.reg(a3);
+                const uint32_t levelBase = call.reg(a0) + call.reg(a3);
                 const uint32_t context2 = as<HierStack>(stack)->context;
-                const uint32_t a0Value5 = a0Value4 + 0x38;
+                const uint32_t nextNodeAt = levelBase + 0x38;
                 const uint32_t matDepth2 = as<HierStack>(stack)->matDepth;
                 const uint32_t eoIndex2 = as<HierStack>(stack)->eoIndex;
                 const uint32_t eo2 = as<HierStack>(stack)->eo;
-                call.leave(a0, a0Value5);
+                call.leave(a0, nextNodeAt);
                 call.leave(a1, matDepth2);
                 call.leave(a2, 1);
                 call.leave(a3, eoIndex2);
@@ -1191,14 +1191,14 @@ pushed:
     goto finish;
 nextLevel:
     {
-        const uint32_t a2Value2 = call.reg(a2) + 1;
-        v0Value3 = static_cast<int64_t>(wide(a2Value2)) < static_cast<int64_t>(call.reg64(t1));
-        const uint32_t a0Value6 = a2Value2 << 4;
-        call.leave(v0, v0Value3);
-        call.leave(a0, a0Value6);
-        call.leave(a2, a2Value2);
+        const uint32_t nextIndex = call.reg(a2) + 1;
+        moreLevels = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(call.reg64(t1));
+        const uint32_t levelOffset = nextIndex << 4;
+        call.leave(v0, moreLevels);
+        call.leave(a0, levelOffset);
+        call.leave(a2, nextIndex);
     }
-    if (wide(v0Value3) != 0)
+    if (wide(moreLevels) != 0)
     {
         if (call.checkpoint(32, kLevel))
             return;
@@ -1221,7 +1221,7 @@ TMB_WAITS(0x1d4960);
 // s2 the matrix, s3 the view, s4 bit 36.
 TMB_ROUTINE(0x1d4498, "hierParticleNode", calls, none)
 {
-    uint64_t v0Value;
+    uint64_t fxMade;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, ra = 31
@@ -1269,21 +1269,21 @@ TMB_ROUTINE(0x1d4498, "hierParticleNode", calls, none)
     {
         call.open64(kFrame, {{s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}, {s0, 0x20}});
         {
-            const uint64_t s4Value = kMade;
+            const uint64_t madeBit = kMade;
             const uint64_t view = call.reg64(a1);
             const uint64_t hierParticleEmitter = call.reg64(a0);
             const uint64_t flags = as<HierParticleEmitter>(static_cast<uint32_t>(hierParticleEmitter))->flags;
-            v0Value = flags & s4Value;
+            fxMade = flags & madeBit;
             const uint64_t matrix = call.reg64(a2);
-            call.leave64(v0, v0Value);
+            call.leave64(v0, fxMade);
             call.leave64(v1, flags);
             call.leave64(s1, hierParticleEmitter);
             emitter = call.reg(s1);
             call.leave64(s2, matrix);
             call.leave64(s3, view);
-            call.leave64(s4, s4Value);
+            call.leave64(s4, madeBit);
         }
-        if (v0Value == 0)
+        if (fxMade == 0)
             goto create;
         call.leave64(v0, call.reg64(v1) & kFollows);
         if (call.reg64(v0) == 0)
@@ -1351,7 +1351,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     uint32_t extraB;
     uint32_t lensFlareListPtr2;
     uint32_t lensFlareListPtr3;
-    uint64_t v0Value;
+    uint64_t lightBits;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -1373,19 +1373,19 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     case 0:
         call.open64(0x90, {{s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {ra, 0x80}, {s0, 0x40}});
         {
-            const uint64_t v1Value = kLight;
-            const uint64_t a2Value = call.reg64(a2);
+            const uint64_t lightMask = kLight;
+            const uint64_t matrixArg = call.reg64(a2);
             const uint64_t hierLight = call.reg64(a0);
-            v0Value = as<HierLight>(static_cast<uint32_t>(hierLight))->flags & kLight;
+            lightBits = as<HierLight>(static_cast<uint32_t>(hierLight))->flags & kLight;
             const uint64_t view = call.reg64(a1);
-            call.leave64(v0, v0Value);
-            call.leave64(v1, v1Value);
+            call.leave64(v0, lightBits);
+            call.leave64(v1, lightMask);
             call.leave64(s1, hierLight);
             hierLightSaved = call.reg(s1);
             call.leave64(s2, view);
-            call.leave64(s3, a2Value);
+            call.leave64(s3, matrixArg);
         }
-        if (v0Value != kLight)
+        if (lightBits != kLight)
             return close();
         call.leave(v0, std::bit_cast<int32_t>(sdata->lensFlareListIndex) < static_cast<int32_t>(kMaxFlares) ? 1 : 0);
         if (call.reg64(v0) == 0)
@@ -1468,9 +1468,9 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         call.write<uint32_t>(flare + 0x28, f[0]);
         const uint64_t flags = as<HierLight>(node)->flags;
         f[0] = std::bit_cast<uint32_t>(as<HierLight>(node)->flareSize);
-        const uint64_t v0Value2 = static_cast<uint64_t>(static_cast<int64_t>(flags << 25) >> 32) & 0x7ff;
+        const uint64_t flagBits = static_cast<uint64_t>(static_cast<int64_t>(flags << 25) >> 32) & 0x7ff;
         call.write<uint32_t>(flare + 0x2c, f[0]);
-        call.write<uint32_t>(flare + 0xc, static_cast<uint32_t>(v0Value2));
+        call.write<uint32_t>(flare + 0xc, static_cast<uint32_t>(flagBits));
         const uint32_t flareByte = as<HierLight>(node)->flareByte;
         call.write<uint8_t>(flare + 0x10, static_cast<uint8_t>(flareByte));
         const uint32_t lensFlareListPtr = sdata->lensFlareListPtr + kFlareSize;
@@ -1500,7 +1500,7 @@ TMB_WAITS(0x1d4210);
 TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
 {
     uint32_t weightChannel;
-    uint64_t a1Value;
+    uint64_t instance;
     uint32_t animated;
     enum
     {
@@ -1525,18 +1525,18 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
         call.open64(0xa0, {{s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {s3, 0x80}, {ra, 0x90}});
         // type: a2 IntCell
         {
-            a1Value = call.reg64(a1);
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value = static_cast<uint32_t>(a1Value) + 4;
+            instance = call.reg64(a1);
+            const uint64_t node64 = call.reg64(a0);
+            const uint32_t valuesAt = static_cast<uint32_t>(instance) + 4;
             const uint64_t matrixMade = call.reg64(a2);
-            call.leave(v0, v0Value);
+            call.leave(v0, valuesAt);
             call.leave(s0, 0);
-            call.leave64(s1, a0Value);
-            call.leave64(s2, a1Value);
+            call.leave64(s1, node64);
+            call.leave64(s2, instance);
             call.leave64(s3, matrixMade);
             intCell = call.reg(s3);
         }
-        if (a1Value != 0)
+        if (instance != 0)
             call.move(s0, v0);
         if (call.callGuest(8, kCheckDirty, kChecked, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1))}))
             return;
@@ -1572,14 +1572,14 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             return close();
         }
         {
-            const uint32_t v0Value2 = as<animtransform>(node)->matrixIndex << 6;
+            const uint32_t matrixOffset = as<animtransform>(node)->matrixIndex << 6;
             const uint32_t matrices = as<animCharInstance>(call.reg(s2))->matrices;
             animated = as<animtransform>(node)->animated;
-            const uint32_t s2Value = matrices + v0Value2;
-            call.leave(v0, v0Value2);
+            const uint32_t matrixAt = matrices + matrixOffset;
+            call.leave(v0, matrixOffset);
             call.leave(v1, animated);
             call.leave(a0, matrices);
-            call.leave(s2, s2Value);
+            call.leave(s2, matrixAt);
         }
         if (wide(animated) == 0)
             goto made;
@@ -1794,7 +1794,7 @@ TMB_ROUTINE(0x1d4840, "vu0MulEoForTerObj__FPA3_f", leaf, none)
 // entry, t1 the next free entry, t2 the new depth, t3 = eoCnt, v1 = eo, v0 = inst, t4 = f's bits.
 TMB_ROUTINE(0x1d4858, "hierPushAsm__FPP9_hierheadiUiUiPUifP17_animCharInstance", leaf, none)
 {
-    uint32_t t0Value;
+    uint32_t newEntry;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12
@@ -1810,17 +1810,17 @@ TMB_ROUTINE(0x1d4858, "hierPushAsm__FPP9_hierheadiUiUiPUifP17_animCharInstance",
     call.move(v0, t1);
     call.leave(t4, ctx->fu[12]);
     {
-        const uint32_t a3Value = kStack;
-        const uint32_t t2Value = call.read<uint32_t>(kStack + kDepth);
-        t0Value = call.read<uint32_t>(kStack + kFree); // the new entry
-        const uint32_t t2Value2 = t2Value + 1;
-        const uint32_t t1Value = t0Value + kEntrySize;
-        call.leave(a3, a3Value);
-        call.leave(t0, t0Value);
-        call.leave(t1, t1Value);
-        call.leave(t2, t2Value2);
+        const uint32_t stackBase = kStack;
+        const uint32_t oldDepth = call.read<uint32_t>(kStack + kDepth);
+        newEntry = call.read<uint32_t>(kStack + kFree); // the new entry
+        const uint32_t newDepth = oldDepth + 1;
+        const uint32_t nextFree = newEntry + kEntrySize;
+        call.leave(a3, stackBase);
+        call.leave(t0, newEntry);
+        call.leave(t1, nextFree);
+        call.leave(t2, newDepth);
     }
-    const uint32_t entry = t0Value;
+    const uint32_t entry = newEntry;
     // type: entry HierStack
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d487cu))
         tmb::decomp::lifted::st128(call, entry, &ctx->vu0_vf[4]); // the eo vector
@@ -2049,7 +2049,7 @@ TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
     uint32_t segmentEndZ;
     uint32_t world;
     uint32_t gCameraVehicle;
-    uint64_t v0Value2;
+    uint64_t bitsDiffer;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, segmentEnd = 16, node = 17, index = 18, passed = 19, point = 20, trees = 21, entry = 22, next = 23, sp = 29, ra = 31
@@ -2181,16 +2181,16 @@ afterMulVec:
 afterBspVecTest:
     {
         const uint64_t bspVecBits = as<HierCtrlNodeFrame>(call.sp())->bspVecBits;
-        const uint64_t v1Value = 0xffffull << 32;
-        const uint64_t v1Value2 = v1Value | 0xffffull;
-        const uint64_t a0Value = 0x8000ull << 26;
-        const uint64_t v0Value = bspVecBits & v1Value2;
-        v0Value2 = v0Value ^ a0Value;
-        call.leave64(v0, v0Value2);
-        call.leave64(v1, v1Value2);
-        call.leave64(a0, a0Value);
+        const uint64_t highHalfMask = 0xffffull << 32;
+        const uint64_t bitsMask = highHalfMask | 0xffffull;
+        const uint64_t wantedBits = 0x8000ull << 26;
+        const uint64_t maskedBits = bspVecBits & bitsMask;
+        bitsDiffer = maskedBits ^ wantedBits;
+        call.leave64(v0, bitsDiffer);
+        call.leave64(v1, bitsMask);
+        call.leave64(a0, wantedBits);
     }
-    if (v0Value2 != 0)
+    if (bitsDiffer != 0)
         call.leave64(passed, 0);
     goto testDone;
 pointTest:
@@ -2277,12 +2277,12 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
     uint64_t savedS0;
     uint32_t hierAlpList2;
     uint32_t hierAlpList5;
-    uint64_t v0Value11;
+    uint64_t csListFirst;
     uint32_t alpCount;
     uint32_t lightCount;
     uint32_t queuedObjs;
     uint32_t textureOverrideId;
-    uint32_t v1Value5;
+    uint32_t moreTextures;
     uint32_t world;
     uint32_t worldCtx2;
     enum
@@ -2483,8 +2483,8 @@ afterPlightIsActive1:
     }
 packets:
     {
-        const uint32_t a1Value = call.reg(a1) - 0x3580; // hierObjPkt2
-        if (call.callGuest(8, kPktInitVu1Dma, kAfterOpaqueDma, {argIn64(a0, 0x70000300ull), argIn(a1, a1Value), argIn(a2, a1Value)})) return;
+        const uint32_t objPktBase = call.reg(a1) - 0x3580; // hierObjPkt2
+        if (call.callGuest(8, kPktInitVu1Dma, kAfterOpaqueDma, {argIn64(a0, 0x70000300ull), argIn(a1, objPktBase), argIn(a2, objPktBase)})) return;
     }
 afterOpaqueDma:
     {
@@ -2503,14 +2503,14 @@ afterTexmCacheForAsm:
     call.leave(v1, 0x4a0000);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(view), 0xf0u));
     {
-        const uint32_t v1Value2 = sym::worldCtx.address; // worldCtx
+        const uint32_t worldCtxBase = sym::worldCtx.address; // worldCtx
         // type: hierScratchpad15 HierScratchpad
         const uint32_t hier2ndDmaPtr = as<HierScratchpad>(0x70000000u)->objPkt[0].cursor;
         sdata->hier2ndDmaPtr = hier2ndDmaPtr;
-        const uint32_t world3 = call.reg(a0) + v1Value2;
+        const uint32_t world3 = call.reg(a0) + worldCtxBase;
         sdata->world = world3;
         call.leave(v0, hier2ndDmaPtr);
-        call.leave(v1, v1Value2);
+        call.leave(v1, worldCtxBase);
         if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight, {argIn(a0, world3)})) return;
     }
 afterPlightGetParaLight:
@@ -2677,12 +2677,12 @@ csObjects:
     if (call.callGuest(8, kHierCsGetList, kAfterHierCsGetList)) return;
 afterHierCsGetList:
     {
-        v0Value11 = call.reg64(v0);
-        hierCsPool = static_cast<uint32_t>(v0Value11);
+        csListFirst = call.reg64(v0);
+        hierCsPool = static_cast<uint32_t>(csListFirst);
         call.leave(v0, 1);
-        call.leave64(s0, v0Value11);
+        call.leave64(s0, csListFirst);
     }
-    if (v0Value11 == 0)
+    if (csListFirst == 0)
         goto alphaList;
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = 0x3f800000u;
@@ -2793,20 +2793,20 @@ alphaEntries:
 nextAlphaEntry:
     {
         {
-            const uint32_t a2Value = call.reg(a1) << 4;
-            const uint32_t v0Value5 = call.reg(t0) + 0xa78;
-            const uint32_t hierAlpList4 = a2Value + v0Value5;
+            const uint32_t entryOffset = call.reg(a1) << 4;
+            const uint32_t alpListBase = call.reg(t0) + 0xa78;
+            const uint32_t hierAlpList4 = entryOffset + alpListBase;
             const uint32_t hierobject2 = as<HierAlpList>(hierAlpList4)->object;
             // type: hierobject2 hierobject
             lightCount = std::bit_cast<uint16_t>(as<hierobject>(hierobject2)->lightCount);
-            const uint32_t a0Value6 = lightCount;
+            const uint32_t entryLightCount = lightCount;
             hierCsPool = 0u;
             call.leave(v0, hierAlpList4);
             call.leave(v1, hierobject2);
-            call.leave(a0, a0Value6);
-            call.leave(a2, a2Value);
+            call.leave(a0, entryLightCount);
+            call.leave(a2, entryOffset);
             call.leave(s0, 0);
-            call.leave(s3, a2Value);
+            call.leave(s3, entryOffset);
         }
     }
     if (wide(lightCount) != 0)
@@ -2817,18 +2817,18 @@ nextAlphaEntry:
         {
     nextTexture:
             {
-                const uint32_t a1Value2 = hierCsPool << 4;
+                const uint32_t slotOffset = hierCsPool << 4;
                 hierAlpList5 = call.reg(t0) + call.reg(a2);
                 hierAlpList2 = call.reg(a2) + call.reg(t0);
                 const uint32_t packetSlots = as<HierAlpList>(hierAlpList5)->packetSlots;
                 // type: hierAlpList2 HierAlpList
                 textureOverrideId = as<HierAlpList>(hierAlpList2)->textureOverrideId;
-                const uint32_t packetSlot = packetSlots + a1Value2;
+                const uint32_t packetSlot = packetSlots + slotOffset;
                 as<Hier2pFrame>(call.sp())->packetSlot = packetSlot;
                 call.leave(v0, hierAlpList5);
                 call.leave(v1, packetSlot);
                 call.leave(a0, textureOverrideId);
-                call.leave(a1, a1Value2);
+                call.leave(a1, slotOffset);
                 call.leave(a3, hierAlpList2);
             }
             if (wide(textureOverrideId) != 0)
@@ -2854,15 +2854,15 @@ nextAlphaEntry:
                 call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, hierCsPool, 0x30u));
                 {
                     const uint32_t hierAlpList6 = call.reg(t0) + call.reg(a2);
-                    const uint32_t v1Value4 = hierCsPool << 1;
+                    const uint32_t textureIdOffset = hierCsPool << 1;
                     const uint32_t textureRecords = as<HierAlpList>(hierAlpList6)->textureRecords;
-                    const uint32_t hierobject3 = object + v1Value4;
+                    const uint32_t hierobject3 = object + textureIdOffset;
                     const uint64_t pkt = call.reg64(sp);
                     // type: hierobject3 hierobject
                     const uint32_t textureIds = std::bit_cast<uint16_t>(as<hierobject>(hierobject3)->textureIds[0]);
                     const uint32_t regs = textureRecords + call.reg(a1);
                     call.leave(v0, hierAlpList6);
-                    call.leave(v1, v1Value4);
+                    call.leave(v1, textureIdOffset);
                     if (call.callGuest(8, kTexmGetTextureAddrs, kAfterObjectTexture, {argIn(a0, textureIds), argIn(a1, regs), argIn64(a2, pkt), argIn(a3, hierobject3), argIn(t0, textureRecords)})) return;
                 }
             afterObjectTexture:
@@ -2871,35 +2871,35 @@ nextAlphaEntry:
         textureDone:
             {
                 {
-                    const uint64_t s3Value = call.reg64(s3);
-                    const uint32_t v0Value9 = call.reg(t0) + 0xa78;
-                    const uint32_t s0Value2 = hierCsPool + 1;
-                    const uint32_t hierAlpList3 = static_cast<uint32_t>(s3Value) + v0Value9;
+                    const uint64_t entryOffsetSaved = call.reg64(s3);
+                    const uint32_t alpListBase2 = call.reg(t0) + 0xa78;
+                    const uint32_t textureIndexUp = hierCsPool + 1;
+                    const uint32_t hierAlpList3 = static_cast<uint32_t>(entryOffsetSaved) + alpListBase2;
                     const uint32_t hierobject4 = as<HierAlpList>(hierAlpList3)->object;
                     // type: hierobject4 hierobject
                     const uint32_t lightCount2 = std::bit_cast<uint16_t>(as<hierobject>(hierobject4)->lightCount);
-                    v1Value5 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(lightCount2));
-                    const uint32_t t0Value = call.reg(t0) + 0xa78;
-                    const uint32_t v1Value6 = v1Value5;
-                    const uint64_t a2Value3 = s3Value;
-                    hierCsPool = s0Value2;
+                    moreTextures = static_cast<int64_t>(wide(textureIndexUp)) < static_cast<int64_t>(wide(lightCount2));
+                    const uint32_t alpListBase3 = call.reg(t0) + 0xa78;
+                    const uint32_t moreTexturesLeft = moreTextures;
+                    const uint64_t entryOffsetLeft = entryOffsetSaved;
+                    hierCsPool = textureIndexUp;
                     call.leave(v0, hierAlpList3);
-                    call.leave(v1, v1Value6);
+                    call.leave(v1, moreTexturesLeft);
                     call.leave(a0, hierobject4);
-                    call.leave64(a2, a2Value3);
-                    call.leave(t0, t0Value);
-                    call.leave(s0, s0Value2);
+                    call.leave64(a2, entryOffsetLeft);
+                    call.leave(t0, alpListBase3);
+                    call.leave(s0, textureIndexUp);
                 }
             }
-            if (wide(v1Value5) == 0)
+            if (wide(moreTextures) == 0)
                 break;
             if (call.checkpoint(32, kNextTexture)) return;
         }
         {
             // type: hierScratchpad3 HierScratchpad
             const uint32_t alpCount3 = as<HierScratchpad>(0x70000000u)->alpCount;
-            const uint64_t s2Value = call.reg64(s2);
-            call.leave64(a1, s2Value);
+            const uint64_t nextEntryIndex = call.reg64(s2);
+            call.leave64(a1, nextEntryIndex);
             call.leave(a3, alpCount3);
         }
     }
@@ -2982,7 +2982,7 @@ TMB_WAITS(0x1d29b0);
 // 0x30000000. Frame 0x80.
 TMB_ROUTINE(0x1d4d28, "hierSetVu1Regs__Fv", calls, none)
 {
-    uint64_t v0Value;
+    uint64_t vifMask;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, spr = 16, dStat = 17, qwc = 18, chcr = 19, sprAddress = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
@@ -3023,14 +3023,14 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
-        v0Value = 0x50505050ull;
-        call.leave64(v0, v0Value);
+        vifMask = 0x50505050ull;
+        call.leave64(v0, vifMask);
         call.leave(a0, 0x10000000);
         call.leave(a1, 0x1000);
     }
     call.write<uint32_t>(call.reg(spr) + 0x10, 0x1000u);
     call.leave64(a0, 0x10000000ull | 0x9020ull);
-    call.write<uint32_t>(call.reg(spr) + 0x18, static_cast<uint32_t>(v0Value));
+    call.write<uint32_t>(call.reg(spr) + 0x18, static_cast<uint32_t>(vifMask));
     call.leave(v1, 0x10000000);
     call.write<uint32_t>(call.reg(spr), call.reg(s6));
     call.leave64(v1, 0x10000000ull | 0x9010ull);
@@ -3347,9 +3347,9 @@ TMB_ROUTINE(0x1d34a8, "hierTraverse__FPP9_hierheadi", calls, none)
     uint32_t animResult2;
     uint32_t boundsWord;
     uint32_t choice;
-    uint32_t a0Value;
+    uint32_t handler;
     uint32_t childCount;
-    uint32_t v1Value;
+    uint32_t isTableType;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, nextNode = 18, flags = 19, animResult = 20, tablePage = 21, sp = 29, ra = 31
@@ -3482,25 +3482,25 @@ nextNode:
 node:
     {
         const uint32_t word = as<animtransform>(call.reg(s0))->word;
-        const uint64_t v0Value = wide(word) & 0x3full;
-        v1Value = v0Value < 0x20ull;
-        const uint64_t s0Value = call.reg64(s0);
-        call.leave64(v0, v0Value);
-        call.leave(v1, v1Value);
-        call.leave64(s1, s0Value);
+        const uint64_t nodeType = wide(word) & 0x3full;
+        isTableType = nodeType < 0x20ull;
+        const uint64_t nodeCopy = call.reg64(s0);
+        call.leave64(v0, nodeType);
+        call.leave(v1, isTableType);
+        call.leave64(s1, nodeCopy);
     }
-    if (wide(v1Value) == 0)
+    if (wide(isTableType) == 0)
         goto particleDone;
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(tablePage) + 0x2990);
     {
-        const uint32_t v0Value2 = call.reg(v0) + call.reg(v1);
-        a0Value = call.read<uint32_t>(v0Value2);
-        call.leave(v0, v0Value2);
-        call.leave(a0, a0Value);
+        const uint32_t tableEntry = call.reg(v0) + call.reg(v1);
+        handler = call.read<uint32_t>(tableEntry);
+        call.leave(v0, tableEntry);
+        call.leave(a0, handler);
     }
     {
-        const uint32_t target = a0Value;
+        const uint32_t target = handler;
         if (call.checkpoint(8, target)) return;
         if (bozo_jump(call.ram, call.ctx, call.rt, target)) return;
         switch (target)
@@ -3642,8 +3642,8 @@ scaleChildren:
         const uint32_t matDepth3 = as<HierScratchpad>(0x70000000u)->matDepth;
         // type: hierScratchpad10 HierScratchpad
         const uint32_t eoIndex = as<HierScratchpad>(0x70000000u)->eoIndex;
-        const uint32_t a0Value2 = call.reg(s1) + 0x30;
-        call.leave(a0, a0Value2);
+        const uint32_t scaleChildrenAt = call.reg(s1) + 0x30;
+        call.leave(a0, scaleChildrenAt);
         call.leave(a1, matDepth3);
         call.leave(a3, eoIndex);
     }
@@ -3748,13 +3748,13 @@ vu0Idle:
     {
         // type: hierScratchpad8 HierScratchpad
         const uint32_t matDepth7 = as<HierScratchpad>(0x70000000u)->matDepth;
-        const uint32_t a0Value5 = call.reg(s1) + 0xd0;
+        const uint32_t animChildrenAt = call.reg(s1) + 0xd0;
         // type: hierScratchpad11 HierScratchpad
         const uint32_t eoIndex2 = as<HierScratchpad>(0x70000000u)->eoIndex;
-        const uint64_t s0Value4 = call.reg64(s0);
-        call.leave(a0, a0Value5);
+        const uint64_t restCount = call.reg64(s0);
+        call.leave(a0, animChildrenAt);
         call.leave(a1, matDepth7);
-        call.leave64(a2, s0Value4);
+        call.leave64(a2, restCount);
         call.leave(a3, eoIndex2);
     }
 pushChildren:
@@ -3890,10 +3890,10 @@ TMB_ROUTINE(0x1d3978, "hierObjectNode__FP11_hierobjectP14_hierstackinfoP10_hiers
     uint32_t alpCount;
     uint32_t queuedObjs;
     uint32_t queuedObjs2Below11;
-    uint64_t v0Value2;
-    uint64_t v0Value4;
-    uint64_t v0Value6;
-    uint32_t v1Value4;
+    uint64_t forcesAlpha;
+    uint64_t fadesAlpha;
+    uint64_t alwaysVisible;
+    uint32_t alpEntryOffset;
     uint32_t hierAlpList;
     enum
     {
@@ -4009,19 +4009,19 @@ skeletonDone:
 fovTested:
     call.leave64(v1, call.read<uint64_t>(call.reg(obj) + 8));
     {
-        const uint64_t v0Value = 0x8000ull << 32;
-        v0Value2 = call.reg64(v1) & v0Value;
-        call.leave64(v0, v0Value2);
+        const uint64_t forceAlphaBit = 0x8000ull << 32;
+        forcesAlpha = call.reg64(v1) & forceAlphaBit;
+        call.leave64(v0, forcesAlpha);
     }
-    if (v0Value2 == 0)
+    if (forcesAlpha == 0)
     {
         {
-            const uint64_t v0Value3 = 0x8000ull << 31;
-            v0Value4 = call.reg64(v1) & v0Value3;
-            call.leave64(v0, v0Value4);
+            const uint64_t fadeAlphaBit = 0x8000ull << 31;
+            fadesAlpha = call.reg64(v1) & fadeAlphaBit;
+            call.leave64(v0, fadesAlpha);
         }
         call.leave(packet, 0x70000000);
-        if (v0Value4 == 0)
+        if (fadesAlpha == 0)
             goto opaqueNoAlpha;
         f[1] = call.read<uint32_t>(call.reg(stack) + 0x1c);
         f[0] = 0;
@@ -4053,12 +4053,12 @@ opaque:
     call.leave64(packet, call.reg64(packet) | 0x300ull);
 visibility:
     {
-        const uint64_t v0Value5 = 0x8000ull << 17;
-        v0Value6 = call.reg64(v1) & v0Value5;
-        call.leave64(v0, v0Value6);
+        const uint64_t alwaysVisibleBit = 0x8000ull << 17;
+        alwaysVisible = call.reg64(v1) & alwaysVisibleBit;
+        call.leave64(v0, alwaysVisible);
         call.leave(s0, 2);
     }
-    if (v0Value6 == 0)
+    if (alwaysVisible == 0)
     {
         if (call.callGuest(8, kVu0FovTestResAsm, kHaveVisibility))
             return;
@@ -4076,11 +4076,11 @@ haveNearRange:
     if (call.reg64(a0) != 0)
     {
         const uint32_t viewBits = as<HierCsPool>(call.reg(a0))->viewBits;
-        const uint32_t v0Value7 = 1u << (call.reg(s1) & 31u);
-        const uint64_t viewBits2 = wide(viewBits) | wide(v0Value7);
+        const uint32_t viewBit = 1u << (call.reg(s1) & 31u);
+        const uint64_t viewBits2 = wide(viewBits) | wide(viewBit);
         // type: a0 HierCsPool
         as<HierCsPool>(call.reg(a0))->viewBits = static_cast<uint32_t>(viewBits2);
-        call.leave(v0, v0Value7);
+        call.leave(v0, viewBit);
         call.leave64(v1, viewBits2);
     }
 visible:
@@ -4101,9 +4101,9 @@ textureLoop:
     call.leave(v0, call.reg(s2) << 1);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
     {
-        const uint32_t v0Value8 = call.reg(s3) + call.reg(v0);
-        const uint32_t textureIds = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(v0Value8));
-        call.leave(v0, v0Value8);
+        const uint32_t textureIdAt = call.reg(s3) + call.reg(v0);
+        const uint32_t textureIds = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(textureIdAt));
+        call.leave(v0, textureIdAt);
         call.leave(a0, textureIds);
     }
     call.move(a2, packet);
@@ -4129,10 +4129,10 @@ placeholderLoop:
 placeholderAdded:
     // type: s3 hierobject 0x50
     {
-        const uint32_t v0Value9 = call.reg(s2) << 1;
-        const uint32_t v0Value10 = call.reg(s3) + v0Value9;
-        const uint32_t textureIds2 = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(v0Value10));
-        call.leave(v0, v0Value10);
+        const uint32_t textureIdOffset = call.reg(s2) << 1;
+        const uint32_t mipTextureIdAt = call.reg(s3) + textureIdOffset;
+        const uint32_t textureIds2 = std::bit_cast<uint16_t>(element<&hierobject::textureIds>(mipTextureIdAt));
+        call.leave(v0, mipTextureIdAt);
         if (call.callGuest(8, kTexmGetMipLevels, kHaveMips, {argIn(a0, textureIds2)})) return;
     }
 haveMips:
@@ -4202,12 +4202,12 @@ addObject:
             // type: hierScratchpad10 HierScratchpad
             const uint32_t alpCount2 = as<HierScratchpad>(0x70000000u)->alpCount;
             f[12] = as<HierObjectNodeFrame>(call.sp())->nearRange;
-            v1Value4 = alpCount2 << 4;
-            call.leave(v1, v1Value4);
+            alpEntryOffset = alpCount2 << 4;
+            call.leave(v1, alpEntryOffset);
             call.leave(s0, sym::hierAlpList.address);
         }
         call.move(a0, packet);
-        call.leave(v1, call.reg(s0) + v1Value4);
+        call.leave(v1, call.reg(s0) + alpEntryOffset);
         call.move(a1, alphaPacket);
         // type: v1 HierAlpList
         as<HierAlpList>(call.reg(v1))->textureRecords = call.reg(v0);
@@ -4216,8 +4216,8 @@ addObject:
         {
             // type: hierScratchpad5 HierScratchpad
             const uint32_t alpCount3 = as<HierScratchpad>(0x70000000u)->alpCount;
-            const uint32_t v1Value5 = alpCount3 << 4;
-            hierAlpList = v1Value5 + call.reg(s0);
+            const uint32_t alpEntryOffset2 = alpCount3 << 4;
+            hierAlpList = alpEntryOffset2 + call.reg(s0);
             const uint32_t alpCount4 = alpCount3 + 1;
             // type: hierScratchpad HierScratchpad
             as<HierScratchpad>(0x70000000u)->alpCount = alpCount4;
@@ -4248,8 +4248,8 @@ addObject:
         }
         call.leave(a3, call.read<uint32_t>(call.reg(info) + 0x4c));
         {
-            const uint64_t a3Value = call.reg64(a3) ^ call.reg64(v1);
-            const uint32_t matrices = 0 < a3Value;
+            const uint64_t depthChanged = call.reg64(a3) ^ call.reg64(v1);
+            const uint32_t matrices = 0 < depthChanged;
             if (call.callGuest(8, kPktAddVu1Obj, kOpaqueAdded, {argIn(a3, matrices)})) return;
         }
     opaqueAdded:
@@ -4466,9 +4466,9 @@ TMB_ROUTINE(0x1d2ea0, "hier__Fi", calls, none)
     uint32_t lightCount;
     uint32_t queuedObjs;
     uint32_t textureOverrideId;
-    uint32_t v0Value15;
-    uint64_t v1Value2;
-    uint32_t v1Value6;
+    uint32_t moreBins;
+    uint64_t ownerView;
+    uint32_t moreTextures;
     uint32_t world;
     uint32_t worldCtx2;
     enum : uint32_t
@@ -4633,9 +4633,9 @@ TMB_ROUTINE(0x1d2ea0, "hier__Fi", calls, none)
     if (call.callGuest(8, kDisableDmac, kDmacOff)) return;
 dmacOff:
     {
-        const uint32_t v0Value = call.reg(s4) << 4;
+        const uint32_t viewOffset = call.reg(s4) << 4;
         sdata->eoCnt = 0;
-        const uint32_t gCameraVehicle = v0Value + sym::cameraVehiclePos.address;
+        const uint32_t gCameraVehicle = viewOffset + sym::cameraVehiclePos.address;
         sdata->lastGsCtx = 0;
         sdata->gCameraVehicle = gCameraVehicle;
         const uint64_t view = call.reg64(s4);
@@ -4696,8 +4696,8 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
-        const uint32_t v0Value3 = kD1Qwc;
-        call.leave(v0, v0Value3);
+        const uint32_t d1QwcAddr = kD1Qwc;
+        call.leave(v0, d1QwcAddr);
         call.leave(v1, 0x10000000);
         call.leave(a0, 0x230090u);
         call.leave(s0, 0x10000000);
@@ -4721,9 +4721,9 @@ synced:
     if (call.callGuest(8, kSceGsSyncPath, kVif1Started, {argIn(a1, 0)})) return;
 vif1Started:
     {
-        const uint32_t v1Value = kD0Qwc;
+        const uint32_t d0QwcAddr = kD0Qwc;
         call.leave(v0, 0x10000000);
-        call.leave(v1, v1Value);
+        call.leave(v1, d0QwcAddr);
         call.leave(a0, 0x234060u);
         call.leave(s3, 1);
     }
@@ -4762,10 +4762,10 @@ texmCached:
     call.leave(v0, 0x4a0000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xf0u));
     {
-        const uint32_t v0Value4 = sym::worldCtx.address; // worldCtx
-        const uint32_t world4 = call.reg(v1) + v0Value4;
+        const uint32_t worldCtxBase = sym::worldCtx.address; // worldCtx
+        const uint32_t world4 = call.reg(v1) + worldCtxBase;
         sdata->world = world4;
-        call.leave(v0, v0Value4);
+        call.leave(v0, worldCtxBase);
         if (call.callGuest(8, kPlightGetParaLight, kGotParaLight, {argIn(a0, world4)})) return;
     }
 gotParaLight:
@@ -4940,12 +4940,12 @@ gotList:
         goto counts;
     {
         f[20] = 0x3f800000u;
-        const uint32_t v0Value5 = call.reg(v0) << (call.reg(s4) & 31u);
-        const uint64_t s1Value = ~(0 | wide(v0Value5));
+        const uint32_t viewBit = call.reg(v0) << (call.reg(s4) & 31u);
+        const uint64_t otherViewsMask = ~(0 | wide(viewBit));
         const uint32_t drawMe = as<HierCsPool>(call.reg(s0))->drawMe;
         call.leave(at, 0x3f800000);
         call.leave(v0, drawMe);
-        call.leave64(s1, s1Value);
+        call.leave64(s1, otherViewsMask);
     }
 node:
     if (call.reg64(v0) == 0)
@@ -4965,12 +4965,12 @@ node:
 nodeUpdated:
     // type: s0 HierCsPool
     {
-        const uint32_t v0Value6 = call.reg(s0) + call.reg(s4);
-        v1Value2 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(v0Value6 + 0x9c)));
-        call.leave(v0, v0Value6);
-        call.leave64(v1, v1Value2);
+        const uint32_t ownerViewAt = call.reg(s0) + call.reg(s4);
+        ownerView = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(ownerViewAt + 0x9c)));
+        call.leave(v0, ownerViewAt);
+        call.leave64(v1, ownerView);
     }
-    if (v1Value2 != call.reg64(s4))
+    if (ownerView != call.reg64(s4))
     {
         // type: s0 HierCsPool
         f[0] = as<HierCsPool>(call.reg(s0))->otherViewScale;
@@ -5038,18 +5038,18 @@ alpha:
     call.move(a3, s3);
 bin:
     {
-        const uint32_t a2Value = call.reg(a1) << 4;
-        const uint32_t v0Value9 = call.reg(a3) + 0xa78;
-        const uint32_t hierAlpList2 = a2Value + v0Value9;
+        const uint32_t binOffset = call.reg(a1) << 4;
+        const uint32_t alpListBase = call.reg(a3) + 0xa78;
+        const uint32_t hierAlpList2 = binOffset + alpListBase;
         const uint32_t hierobject2 = as<HierAlpList>(hierAlpList2)->object;
         // type: hierobject2 hierobject
         lightCount = std::bit_cast<uint16_t>(as<hierobject>(hierobject2)->lightCount);
         call.leave(v0, hierAlpList2);
         call.leave(v1, hierobject2);
         call.leave(a0, lightCount);
-        call.leave(a2, a2Value);
+        call.leave(a2, binOffset);
         call.leave(s0, 0);
-        call.leave(s2, a2Value);
+        call.leave(s2, binOffset);
     }
     if (wide(lightCount) != 0)
     {
@@ -5059,18 +5059,18 @@ bin:
         {
     texture:
             {
-                const uint32_t a1Value = call.reg(s0) << 4;
+                const uint32_t slotOffset = call.reg(s0) << 4;
                 hierAlpList3 = call.reg(t0) + call.reg(a2);
                 hierAlpList = call.reg(a2) + call.reg(t0);
                 const uint32_t packetSlots = as<HierAlpList>(hierAlpList3)->packetSlots;
                 // type: hierAlpList HierAlpList
                 textureOverrideId = as<HierAlpList>(hierAlpList)->textureOverrideId;
-                const uint32_t packetSlot = packetSlots + a1Value;
+                const uint32_t packetSlot = packetSlots + slotOffset;
                 as<HierFrame>(call.sp())->packetSlot = packetSlot;
                 call.leave(v0, hierAlpList3);
                 call.leave(v1, packetSlot);
                 call.leave(a0, textureOverrideId);
-                call.leave(a1, a1Value);
+                call.leave(a1, slotOffset);
                 call.leave(a3, hierAlpList);
             }
             if (wide(textureOverrideId) != 0)
@@ -5096,15 +5096,15 @@ bin:
                 call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x30u));
                 {
                     const uint32_t hierAlpList4 = call.reg(t0) + call.reg(a2);
-                    const uint32_t v1Value5 = call.reg(s0) << 1;
+                    const uint32_t textureIdOffset = call.reg(s0) << 1;
                     const uint32_t textureRecords = as<HierAlpList>(hierAlpList4)->textureRecords;
-                    const uint32_t hierobject3 = object + v1Value5;
+                    const uint32_t hierobject3 = object + textureIdOffset;
                     const uint64_t pkt2 = call.reg64(sp);
                     // type: hierobject3 hierobject
                     const uint32_t textureIds = std::bit_cast<uint16_t>(as<hierobject>(hierobject3)->textureIds[0]);
                     const uint32_t regs = textureRecords + call.reg(a1);
                     call.leave(v0, hierAlpList4);
-                    call.leave(v1, v1Value5);
+                    call.leave(v1, textureIdOffset);
                     if (call.callGuest(8, kTexmGetTextureAddrs, kGotTextureById, {argIn(a0, textureIds), argIn(a1, regs), argIn64(a2, pkt2), argIn(a3, hierobject3), argIn(t0, textureRecords)})) return;
                 }
             gotTextureById:
@@ -5112,23 +5112,23 @@ bin:
             }
         nextTexture:
             {
-                const uint64_t s2Value = call.reg64(s2);
-                const uint32_t v0Value13 = call.reg(a3) + 0xa78;
-                const uint32_t s0Value2 = call.reg(s0) + 1;
-                const uint32_t hierAlpList5 = static_cast<uint32_t>(s2Value) + v0Value13;
+                const uint64_t binOffsetSaved = call.reg64(s2);
+                const uint32_t alpListBase2 = call.reg(a3) + 0xa78;
+                const uint32_t textureIndexUp = call.reg(s0) + 1;
+                const uint32_t hierAlpList5 = static_cast<uint32_t>(binOffsetSaved) + alpListBase2;
                 const uint32_t hierobject4 = as<HierAlpList>(hierAlpList5)->object;
                 // type: hierobject4 hierobject
                 const uint32_t lightCount2 = std::bit_cast<uint16_t>(as<hierobject>(hierobject4)->lightCount);
-                v1Value6 = static_cast<int64_t>(wide(s0Value2)) < static_cast<int64_t>(wide(lightCount2));
-                const uint32_t t0Value = call.reg(a3) + 0xa78;
+                moreTextures = static_cast<int64_t>(wide(textureIndexUp)) < static_cast<int64_t>(wide(lightCount2));
+                const uint32_t alpListBase3 = call.reg(a3) + 0xa78;
                 call.leave(v0, hierAlpList5);
-                call.leave(v1, v1Value6);
+                call.leave(v1, moreTextures);
                 call.leave(a0, hierobject4);
-                call.leave64(a2, s2Value);
-                call.leave(t0, t0Value);
-                call.leave(s0, s0Value2);
+                call.leave64(a2, binOffsetSaved);
+                call.leave(t0, alpListBase3);
+                call.leave(s0, textureIndexUp);
             }
-            if (wide(v1Value6) == 0)
+            if (wide(moreTextures) == 0)
                 break;
             if (call.checkpoint(32, kTexture)) return;
         }
@@ -5142,14 +5142,14 @@ bin:
     }
 nextBin:
     {
-        const uint64_t s1Value2 = call.reg64(s1);
-        v0Value15 = s1Value2 < call.reg64(v0);
-        const uint64_t s3Value = call.reg64(s3);
-        call.leave(v0, v0Value15);
-        call.leave64(a1, s1Value2);
-        call.leave64(a3, s3Value);
+        const uint64_t nextBinIndex = call.reg64(s1);
+        moreBins = nextBinIndex < call.reg64(v0);
+        const uint64_t alpListPage = call.reg64(s3);
+        call.leave(v0, moreBins);
+        call.leave64(a1, nextBinIndex);
+        call.leave64(a3, alpListPage);
     }
-    if (wide(v0Value15) != 0)
+    if (wide(moreBins) != 0)
     {
         if (call.checkpoint(32, kBin)) return;
         goto bin;
@@ -5167,7 +5167,7 @@ kick:
     {
         // type: hierScratchpad14 HierScratchpad
         const uint32_t dmaVu14 = as<HierScratchpad>(0x70000000u)->objPkt[0].buffers[0];
-        const uint32_t v0Value16 = call.reg(s5) + 0x9e0;
+        const uint32_t dmaVu1At = call.reg(s5) + 0x9e0;
         // type: hierScratchpad15 HierScratchpad
         const uint32_t dmaVu15 = as<HierScratchpad>(0x70000000u)->objPkt[0].buffers[1];
         // type: hierScratchpad HierScratchpad
@@ -5179,12 +5179,12 @@ kick:
         // type: hierScratchpad18 HierScratchpad
         const uint32_t dmaVu16 = as<HierScratchpad>(0x70000000u)->objPkt[0].alphaHeads;
         element<&GameData::dmaVu1>(call.reg(s5) + 0x9e0) = dmaVu14;
-        element<&GameData::dmaVu1>(v0Value16 + 0x14) = dmaVu16;
-        element<&GameData::dmaVu1>(v0Value16 + 0x4) = dmaVu15;
-        element<&GameData::dmaVu1>(v0Value16 + 0x8) = dmaVu1;
-        element<&GameData::dmaVu1>(v0Value16 + 0xc) = dmaVu12;
-        element<&GameData::dmaVu1>(v0Value16 + 0x10) = dmaVu13;
-        call.leave(v0, v0Value16);
+        element<&GameData::dmaVu1>(dmaVu1At + 0x14) = dmaVu16;
+        element<&GameData::dmaVu1>(dmaVu1At + 0x4) = dmaVu15;
+        element<&GameData::dmaVu1>(dmaVu1At + 0x8) = dmaVu1;
+        element<&GameData::dmaVu1>(dmaVu1At + 0xc) = dmaVu12;
+        element<&GameData::dmaVu1>(dmaVu1At + 0x10) = dmaVu13;
+        call.leave(v0, dmaVu1At);
         call.leave(v1, dmaVu16);
         if (call.callGuest(8, kFlushCache, kKickFlushed, {argIn(a0, 0), argIn(a1, dmaVu1), argIn(a2, dmaVu12), argIn(a3, dmaVu13), argIn(t0, dmaVu14), argIn(t1, dmaVu15)})) return;
     }

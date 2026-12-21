@@ -154,18 +154,18 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
         {
             {
                 as<VehicleAttachInitFrame>(call.sp())->savedF20 = f[20];
-                const uint64_t a0Value = call.reg64(a0);
-                const uint32_t s3Value = static_cast<uint32_t>(a0Value) + 0x2770;
-                const uint32_t vehicle = static_cast<uint32_t>(a0Value) + 0x1a90;
+                const uint64_t vehicleArg = call.reg64(a0);
+                const uint32_t wordsEnd = static_cast<uint32_t>(vehicleArg) + 0x2770;
+                const uint32_t vehicle = static_cast<uint32_t>(vehicleArg) + 0x1a90;
                 f[20] = 0;
                 as<Vehicle>(vehicle - 0x1a90)->tires[0].node = 0;
-                const uint64_t s2Value = a0Value;
-                self = static_cast<uint32_t>(s2Value);
+                const uint64_t vehicleSaved = vehicleArg;
+                self = static_cast<uint32_t>(vehicleSaved);
                 call.leave(s0, vehicle);
                 record = call.reg(s0);
                 call.leave(s1, 3);
-                call.leave64(s2, s2Value);
-                call.leave(s3, s3Value);
+                call.leave64(s2, vehicleSaved);
+                call.leave(s3, wordsEnd);
             }
         }
         break;
@@ -227,10 +227,10 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     uint32_t vehicleKind2;
     uint64_t vehicle;
     uint32_t firstChild;
-    uint64_t a1Value2;
-    uint64_t v0Value2;
-    uint64_t v0Value4;
-    uint64_t v0Value5;
+    uint64_t nodeOpcode;
+    uint64_t flagBits;
+    uint64_t flagMatch;
+    uint64_t childOpcode;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -261,15 +261,15 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     {
         const uint64_t hierhead2 = call.reg64(a1);
         const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        a1Value2 = wide(word) & 0x3full;
+        nodeOpcode = wide(word) & 0x3full;
         vehicle = call.reg64(a0);
         call.leave(v0, 1);
         call.leave(v1, word);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, nodeOpcode);
         call.leave64(s0, vehicle);
         call.leave64(s1, hierhead2);
     }
-    if (a1Value2 != 1ull)
+    if (nodeOpcode != 1ull)
     {
         {
             const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
@@ -292,10 +292,10 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
             goto checkMinion;
     }
     {
-        v0Value2 = call.reg64(v1) & 0x3ff80ull;
+        flagBits = call.reg64(v1) & 0x3ff80ull;
     }
     {
-        const bool c = v0Value2 == 0;
+        const bool c = flagBits == 0;
         call.leave(v0, 0x1e0);
         if (c)
             goto checkMinion;
@@ -312,13 +312,13 @@ checkMinion:
             goto plainShadow;
     }
     {
-        const uint64_t v0Value3 = call.reg64(v0) | 0xff80ull;
-        v0Value4 = call.reg64(v1) & v0Value3;
-        const uint64_t s0Value = call.reg64(s0);
-        call.leave64(v0, v0Value4);
-        call.leave64(a0, s0Value);
+        const uint64_t flagMask = call.reg64(v0) | 0xff80ull;
+        flagMatch = call.reg64(v1) & flagMask;
+        const uint64_t vehicleArg = call.reg64(s0);
+        call.leave64(v0, flagMatch);
+        call.leave64(a0, vehicleArg);
     }
-    if (v0Value4 != 0)
+    if (flagMatch != 0)
     {
         if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd, {argIn64(a1, call.reg64(s1))})) return;
     afterShadowMinion2nd:
@@ -332,11 +332,11 @@ afterDbGetCSForModel:
         firstChild = as<hiergroup>(call.reg(s1))->firstChild;
         as<Vehicle>(call.reg(s0))->shadowCs = call.reg(v0);
         const uint32_t word2 = as<hierhead>(firstChild)->word;
-        v0Value5 = wide(word2) & 0x3full;
-        call.leave64(v0, v0Value5);
+        childOpcode = wide(word2) & 0x3full;
+        call.leave64(v0, childOpcode);
         call.leave(a0, firstChild);
     }
-    if (v0Value5 != 0)
+    if (childOpcode != 0)
     {
         as<Vehicle>(call.reg(s0))->shadowNode = 0;
     }
@@ -370,9 +370,9 @@ TMB_RESUMES(0x108808, 0x108888u, 0x1088b0u, 0x1088c0u, 0x1088e8u, 0x1088f4u);
 TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
 {
     uint32_t children;
-    uint32_t s0Value;
+    uint32_t slot;
     uint64_t vehicle4;
-    uint64_t a1Value;
+    uint64_t childOpcode;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -396,33 +396,33 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         vehicle4 = call.reg64(a0);
-        const uint32_t v1Value = static_cast<uint32_t>(vehicle4) + 0x203c;
+        const uint32_t turboSwitchBase = static_cast<uint32_t>(vehicle4) + 0x203c;
         const uint32_t turboSwitch = as<Vehicle>(static_cast<uint32_t>(vehicle4))->turboSwitch[0];
         children = as<hierswitch>(call.reg(a1))->children[1];
-        s0Value = 0 < wide(turboSwitch);
-        const uint32_t v0Value = s0Value << 2;
-        const uint32_t v1Value2 = v1Value + v0Value;
+        slot = 0 < wide(turboSwitch);
+        const uint32_t slotOffset = slot << 2;
+        const uint32_t turboSwitchAt = turboSwitchBase + slotOffset;
         // type: v1Value2 Vehicle 0x203c
-        element<&Vehicle::turboSwitch>(v1Value2) = call.reg(a1);
+        element<&Vehicle::turboSwitch>(turboSwitchAt) = call.reg(a1);
         const uint32_t word = as<hierhead>(children)->word;
-        a1Value = wide(word) & 0x3full;
+        childOpcode = wide(word) & 0x3full;
         call.leave(v0, 4);
-        call.leave(v1, v1Value2);
+        call.leave(v1, turboSwitchAt);
         call.leave(a0, turboSwitch);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, childOpcode);
         call.leave(a2, 3);
         call.leave(a3, children);
-        call.leave(s0, s0Value);
+        call.leave(s0, slot);
         call.leave64(s1, vehicle4);
     }
-    if (a1Value == 3ull)
+    if (childOpcode == 3ull)
     {
         {
-            const uint32_t v1Value3 = s0Value << 4;
+            const uint32_t quadOffset = slot << 4;
             const uint32_t childrenPlus16 = children + 0x10;
-            const uint32_t v1Value4 = v1Value3 + 0x2cd0;
-            const uint32_t v1Value5 = static_cast<uint32_t>(vehicle4) + v1Value4;
-            call.leave(v1, v1Value5);
+            const uint32_t quadField = quadOffset + 0x2cd0;
+            const uint32_t quadAt = static_cast<uint32_t>(vehicle4) + quadField;
+            call.leave(v1, quadAt);
             call.leave(a0, childrenPlus16);
         }
         tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
@@ -436,12 +436,12 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     else
     {
         {
-            const uint32_t v1Value6 = call.reg(s0) << 4;
-            const uint32_t a1Value2 = call.reg(a3) + 0x40;
-            const uint32_t v1Value7 = v1Value6 + 0x2cd0;
-            const uint32_t v1Value8 = call.reg(s1) + v1Value7;
-            call.leave(v1, v1Value8);
-            call.leave(a1, a1Value2);
+            const uint32_t quadOffset2 = call.reg(s0) << 4;
+            const uint32_t childQuad = call.reg(a3) + 0x40;
+            const uint32_t quadField2 = quadOffset2 + 0x2cd0;
+            const uint32_t quadAt2 = call.reg(s1) + quadField2;
+            call.leave(v1, quadAt2);
+            call.leave(a1, childQuad);
         }
         tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
         tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
@@ -488,8 +488,8 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         goto done;
     }
     {
-        const uint32_t a0Value3 = call.reg(s0) + 0x2c50;
-        const uint32_t matrix = call.reg(s1) + a0Value3;
+        const uint32_t matrixField = call.reg(s0) + 0x2c50;
+        const uint32_t matrix = call.reg(s1) + matrixField;
         if (call.callGuest(8, kMatrix1db0f0, kAfterMatrixReset, {argIn(a0, matrix)})) return;
     }
 afterMatrixReset:
@@ -535,17 +535,17 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     uint32_t vehicleKind7;
     uint32_t vehicleKind8;
     uint64_t savedS05;
-    uint32_t v0Value16;
-    uint64_t v0Value;
-    uint64_t v0Value10;
-    uint64_t v0Value11;
-    uint64_t v0Value12;
-    uint64_t v0Value13;
-    uint64_t v0Value5;
-    uint64_t v0Value6;
-    uint64_t v0Value7;
-    uint64_t v0Value8;
-    uint64_t v0Value9;
+    uint32_t kindBelow5;
+    uint64_t opcode;
+    uint64_t opcode7;
+    uint64_t opcode8;
+    uint64_t flagBits;
+    uint64_t flagBits2;
+    uint64_t maskedWord;
+    uint64_t maskedWord2;
+    uint64_t opcode4;
+    uint64_t opcode5;
+    uint64_t opcode6;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
@@ -569,13 +569,13 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        v0Value16 = static_cast<int64_t>(call.reg64(a1)) < 5;
-        const uint64_t a0Value = call.reg64(a0);
-        self = static_cast<uint32_t>(a0Value);
-        call.leave(v0, v0Value16);
-        call.leave64(s0, a0Value);
+        kindBelow5 = static_cast<int64_t>(call.reg64(a1)) < 5;
+        const uint64_t vehicleArg = call.reg64(a0);
+        self = static_cast<uint32_t>(vehicleArg);
+        call.leave(v0, kindBelow5);
+        call.leave64(s0, vehicleArg);
     }
-    if (wide(v0Value16) != 0)
+    if (wide(kindBelow5) != 0)
     {
         finish();
         call.jumpGuest(kAttachAddTire);
@@ -600,19 +600,19 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         {
             {
                 const uint32_t word = as<hierhead>(call.reg(a2))->word;
-                v0Value = wide(word) & 0x3full;
+                opcode = wide(word) & 0x3full;
                 const uint64_t savedRa = as<VehicleAttachAddFrame>(call.sp())->savedRa;
-                call.leave64(v0, v0Value);
+                call.leave64(v0, opcode);
                 call.leave(v1, 6);
                 call.leave(a0, word);
                 call.leave64(ra, savedRa);
             }
-            if (v0Value != 6ull)
+            if (opcode != 6ull)
                 goto skip;
             {
-                const uint32_t v0Value2 = call.reg(a0) >> 5;
-                const uint64_t v0Value3 = wide(v0Value2) & 0x1ffcull;
-                const uint32_t launcher = self + static_cast<uint32_t>(v0Value3);
+                const uint32_t kindBits = call.reg(a0) >> 5;
+                const uint64_t kindOffset = wide(kindBits) & 0x1ffcull;
+                const uint32_t launcher = self + static_cast<uint32_t>(kindOffset);
                 as<Launcher>(launcher + 0x2140)->weaponNode[0] = call.reg(a2);
                 call.leave(v0, launcher);
             }
@@ -638,14 +638,14 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     }
     {
         const uint32_t word2 = as<hierhead>(call.reg(a2))->word;
-        v0Value5 = wide(word2) & 0x3ffbfull;
+        maskedWord = wide(word2) & 0x3ffbfull;
         const uint64_t savedRa2 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
-        call.leave64(v0, v0Value5);
+        call.leave64(v0, maskedWord);
         call.leave64(v1, 0x3ffbfull);
         call.leave(a0, 0x1f);
         call.leave64(ra, savedRa2);
     }
-    if (v0Value5 != 0x1full)
+    if (maskedWord != 0x1full)
         goto skip;
     if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct1, {argIn(a0, sdata->destructibles), argIn64(a1, call.reg64(a2))})) return;
 afterAddVehicleDestruct1:
@@ -660,14 +660,14 @@ checkKind18:
     }
     {
         const uint32_t word3 = as<hierhead>(call.reg(a2))->word;
-        v0Value6 = wide(word3) & 0x3ffbfull;
+        maskedWord2 = wide(word3) & 0x3ffbfull;
         const uint64_t savedRa3 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
-        call.leave64(v0, v0Value6);
+        call.leave64(v0, maskedWord2);
         call.leave64(v1, 0x3ffbfull);
         call.leave(a0, 0x1f);
         call.leave64(ra, savedRa3);
     }
-    if (v0Value6 != 0x1full)
+    if (maskedWord2 != 0x1full)
         goto skip;
     if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2, {argIn(a0, sdata->destructibles), argIn64(a1, call.reg64(a2))})) return;
 afterAddVehicleDestruct2:
@@ -687,11 +687,11 @@ checkKind19:
                 goto skip;
             {
                 const uint32_t word4 = as<hierhead>(call.reg(a2))->word;
-                v0Value7 = wide(word4) & 0x3full;
-                call.leave64(v0, v0Value7);
+                opcode4 = wide(word4) & 0x3full;
+                call.leave64(v0, opcode4);
                 call.leave(v1, 6);
             }
-            if (v0Value7 == 6ull)
+            if (opcode4 == 6ull)
             {
                 as<Vehicle>(self)->minionShieldSwitch[0] = call.reg(a2);
                 goto skip;
@@ -717,11 +717,11 @@ checkKind19:
                 goto skip;
             {
                 const uint32_t word5 = as<hierhead>(call.reg(a2))->word;
-                v0Value8 = wide(word5) & 0x3full;
-                call.leave64(v0, v0Value8);
+                opcode5 = wide(word5) & 0x3full;
+                call.leave64(v0, opcode5);
                 call.leave(v1, 6);
             }
-            if (v0Value8 == 6ull)
+            if (opcode5 == 6ull)
             {
                 as<Vehicle>(self)->minionShieldSwitch[1] = call.reg(a2);
                 goto skip;
@@ -747,11 +747,11 @@ checkKind19:
                 goto skip;
             {
                 const uint32_t word6 = as<hierhead>(call.reg(a2))->word;
-                v0Value9 = wide(word6) & 0x3full;
-                call.leave64(v0, v0Value9);
+                opcode6 = wide(word6) & 0x3full;
+                call.leave64(v0, opcode6);
                 call.leave(v1, 6);
             }
-            if (v0Value9 == 6ull)
+            if (opcode6 == 6ull)
             {
                 as<Vehicle>(self)->minionShieldSwitch[2] = call.reg(a2);
                 goto skip;
@@ -777,11 +777,11 @@ checkKind19:
                 goto skip;
             {
                 const uint32_t word7 = as<hierhead>(call.reg(a2))->word;
-                v0Value10 = wide(word7) & 0x3full;
-                call.leave64(v0, v0Value10);
+                opcode7 = wide(word7) & 0x3full;
+                call.leave64(v0, opcode7);
                 call.leave(v1, 6);
             }
-            if (v0Value10 == 6ull)
+            if (opcode7 == 6ull)
             {
                 as<Vehicle>(self)->minionShieldSwitch[3] = call.reg(a2);
                 goto skip;
@@ -800,11 +800,11 @@ checkKind19:
         {
             {
                 const uint32_t word8 = as<hierhead>(call.reg(a2))->word;
-                v0Value11 = wide(word8) & 0x3full;
-                call.leave64(v0, v0Value11);
+                opcode8 = wide(word8) & 0x3full;
+                call.leave64(v0, opcode8);
                 call.leave(v1, 6);
             }
-            if (v0Value11 == 6ull)
+            if (opcode8 == 6ull)
             {
                 as<Vehicle>(self)->weaponNode[13] = call.reg(a2);
                 goto done;
@@ -832,12 +832,12 @@ checkKind19:
         {
             {
                 const uint32_t word9 = as<hierhead>(call.reg(a2))->word;
-                v0Value12 = wide(word9) & 0x3ff80ull;
-                call.leave64(v0, v0Value12);
+                flagBits = wide(word9) & 0x3ff80ull;
+                call.leave64(v0, flagBits);
                 call.leave64(v1, 0x3ff80ull);
                 call.leave(a0, 0x80);
             }
-            if (v0Value12 != 0x80ull)
+            if (flagBits != 0x80ull)
             {
                 as<Vehicle>(self)->freezeSwitch = call.reg(a2);
                 goto done;
@@ -854,12 +854,12 @@ checkKind19:
     }
     {
         const uint32_t word10 = as<hierhead>(call.reg(a2))->word;
-        v0Value13 = wide(word10) & 0x3ff80ull;
-        call.leave64(v0, v0Value13);
+        flagBits2 = wide(word10) & 0x3ff80ull;
+        call.leave64(v0, flagBits2);
         call.leave64(v1, 0x3ff80ull);
         call.leave(a0, 0x80);
     }
-    if (v0Value13 != 0x80ull)
+    if (flagBits2 != 0x80ull)
     {
         as<Vehicle>(self)->shieldSwitch = call.reg(a2);
         goto done;

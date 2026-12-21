@@ -386,8 +386,8 @@ nextCorpse:
         if (call.checkpoint(32, kNextCorpse)) return;
     }
     {
-        const uint32_t v0Value2 = call.reg(s3) + 0x925du;
-        call.leave(v0, v0Value2);
+        const uint32_t freeListLastAt = call.reg(s3) + 0x925du;
+        call.leave(v0, freeListLastAt);
         call.leave(v1, 0x1d);
     }
     // type: v0 CorpseStrategy_s_corpsePool 0x925d
@@ -510,15 +510,15 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     call.open64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
     {
         {
-            const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + 0x15057cu;
-            const uint64_t s2Value = a0Value;
-            self = static_cast<uint32_t>(s2Value);
-            call.leave(v0, v0Value2);
+            const uint64_t selfArg = call.reg64(a0);
+            const uint32_t firstRecordAt = static_cast<uint32_t>(selfArg) + 0x15057cu;
+            const uint64_t selfSaved = selfArg;
+            self = static_cast<uint32_t>(selfSaved);
+            call.leave(v0, firstRecordAt);
             call.leave(v1, 1);
             call.leave(a0, 0xffffffffu);
             call.leave(a1, 1);
-            call.leave64(s2, s2Value);
+            call.leave64(s2, selfSaved);
         }
     }
     while (true)
@@ -540,12 +540,12 @@ nextRecord:
     }
 afterGameBody:
     {
-        const uint32_t a0Value4 = self + 0x19e2d0u;
-        fieldAt<&PedWorldManager::groupCount>(a0Value4) = 0;
-        const uint32_t v0Value4 = a0Value4 + 0x10;
-        call.leave(v0, v0Value4);
+        const uint32_t pedWorldAt = self + 0x19e2d0u;
+        fieldAt<&PedWorldManager::groupCount>(pedWorldAt) = 0;
+        const uint32_t groupPairsAt = pedWorldAt + 0x10;
+        call.leave(v0, groupPairsAt);
         call.leave(v1, 0x13);
-        call.leave(a0, a0Value4);
+        call.leave(a0, pedWorldAt);
         call.leave(a1, 0xffffffffu);
     }
     while (true)
@@ -561,15 +561,15 @@ nextEntry:
         if (call.checkpoint(32, kNextEntry)) return;
     }
     {
-        const uint32_t a1Value = call.reg(a0) + 0x80d0u;
+        const uint32_t attractPedsAt = call.reg(a0) + 0x80d0u;
         // o_vt_10AttractPed;
-        const uint32_t a3Value = a1Value + 0x3600;
-        call.leave(v0, a1Value);
+        const uint32_t attractPedsEnd = attractPedsAt + 0x3600;
+        call.leave(v0, attractPedsAt);
         call.leave(v1, sym::o_vt_10AttractPed.address);
         call.leave(a0, 0x5f);
-        call.leave(a1, a1Value);
+        call.leave(a1, attractPedsAt);
         call.leave(a2, 0xffffffffu);
-        call.leave(a3, a3Value);
+        call.leave(a3, attractPedsEnd);
     }
     while (true)
     {
@@ -597,9 +597,9 @@ nextPedSlot:
     {
         fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
         // o_vt_14CorpseStrategy;
-        const uint32_t v1Value2 = self + 0x1aace0u;
+        const uint32_t strategiesAt = self + 0x1aace0u;
         call.leave(v0, sym::o_vt_14CorpseStrategy.address);
-        call.leave(v1, v1Value2);
+        call.leave(v1, strategiesAt);
         call.leave(a0, 2);
         call.leave(a1, 0xffffffffu);
     }
@@ -615,9 +615,9 @@ nextStrategy:
         if (call.checkpoint(32, kNextStrategy)) return;
     }
     {
-        const uint32_t s0Value = self + 0x1abe50u;
+        const uint32_t hudsAt = self + 0x1abe50u;
         call.leave64(v0, 0x1abe50ull);
-        call.leave(s0, s0Value);
+        call.leave(s0, hudsAt);
         object = call.reg(s0);
         call.leave(s1, 3);
         call.leave(s3, 0xffffffffu);
@@ -636,9 +636,9 @@ nextHud:
         if (call.checkpoint(32, kNextHud)) return;
     }
     {
-        const uint32_t s0Value2 = self + 0x1b1e10u;
+        const uint32_t debrisPiecesAt = self + 0x1b1e10u;
         call.leave64(v0, 0x1b1e10ull);
-        call.leave(s0, s0Value2);
+        call.leave(s0, debrisPiecesAt);
         object = call.reg(s0);
         call.leave(s1, 9);
         call.leave(s3, 0xffffffffu);
@@ -657,8 +657,8 @@ nextBody:
         if (call.checkpoint(32, kNextBody)) return;
     }
     {
-        const uint32_t a0Value6 = self + 0x1b2a50u;
-        if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager, {argIn(a0, a0Value6)})) return;
+        const uint32_t ambientSoundAt = self + 0x1b2a50u;
+        if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager, {argIn(a0, ambientSoundAt)})) return;
     }
 afterAmbientSoundManager:
     {

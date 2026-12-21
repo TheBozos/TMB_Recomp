@@ -52,9 +52,9 @@ TMB_ROUTINE(0x136878, "grimPauseAll__7Vehicle", calls, none)
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            self = static_cast<uint32_t>(a0Value);
-            call.leave64(s0, a0Value);
+            const uint64_t vehicleArg = call.reg64(a0);
+            self = static_cast<uint32_t>(vehicleArg);
+            call.leave64(s0, vehicleArg);
             call.leave(s1, 12);
         }
         handle(sym::grimHandlebar);
@@ -102,13 +102,13 @@ TMB_ROUTINE(0x136bc8, "grimSetLandingSpeed__7Vehicle", calls, none)
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
         {
             {
-                const uint32_t v1Value = sym::grimFallTime;
+                const uint32_t fallTimeBase = sym::grimFallTime;
                 const uint32_t carId = as<Vehicle>(call.arg(0))->carId;
-                const uint32_t v0Value = (carId << 2) + v1Value;
-                f[12] = element<&GameBss::grimFallTime>(v0Value);
+                const uint32_t fallTimeAt = (carId << 2) + fallTimeBase;
+                f[12] = element<&GameBss::grimFallTime>(fallTimeAt);
                 carIdSaved = carId;
-                call.leave(v0, v0Value);
-                call.leave(v1, v1Value);
+                call.leave(v0, fallTimeAt);
+                call.leave(v1, fallTimeBase);
                 call.leave(s0, carId);
             }
         }
@@ -177,9 +177,9 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x30}, {s2, 0x20}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            self = static_cast<uint32_t>(a0Value);
-            call.leave64(s0, a0Value);
+            const uint64_t vehicleArg = call.reg64(a0);
+            self = static_cast<uint32_t>(vehicleArg);
+            call.leave64(s0, vehicleArg);
             call.leave(s1, 12);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
@@ -221,11 +221,11 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
         return;
     }
     {
-        const uint32_t v1Value = sym::grimState;
-        const uint32_t v0Value = (call.reg(v0) << 2) + v1Value;
-        element<&GameBss::grimState>(v0Value) = 1u;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        const uint32_t stateBase = sym::grimState;
+        const uint32_t stateAt = (call.reg(v0) << 2) + stateBase;
+        element<&GameBss::grimState>(stateAt) = 1u;
+        call.leave(v0, stateAt);
+        call.leave(v1, stateBase);
         call.leave(a0, 1);
     }
     finish();
@@ -267,9 +267,9 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     case 0:
         call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x40}, {s2, 0x30}});
         {
-            const uint64_t a0Value = call.reg64(a0);
-            vehicle = static_cast<uint32_t>(a0Value);
-            call.leave64(s0, a0Value);
+            const uint64_t vehicleArg = call.reg64(a0);
+            vehicle = static_cast<uint32_t>(vehicleArg);
+            call.leave64(s0, vehicleArg);
             call.leave(s1, 12);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, index(), call.reg(s1)));
@@ -335,12 +335,12 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
         return;
     }
     {
-        const uint32_t v1Value = sym::grimState;
-        const uint32_t v0Value = (call.reg(v0) << 2) + v1Value;
+        const uint32_t stateBase = sym::grimState;
+        const uint32_t stateAt = (call.reg(v0) << 2) + stateBase;
         // type: v0Value GameBss 0x5f8
-        element<&GameBss::grimState>(v0Value) = 1u;
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value);
+        element<&GameBss::grimState>(stateAt) = 1u;
+        call.leave(v0, stateAt);
+        call.leave(v1, stateBase);
         call.leave(a0, 1);
     }
     finish();
@@ -410,11 +410,11 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
         {
             const uint64_t vehicle = call.reg64(a0);
             carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
-            const uint64_t s0Value = vehicle;
-            self = static_cast<uint32_t>(s0Value);
+            const uint64_t vehicleArg = vehicle;
+            self = static_cast<uint32_t>(vehicleArg);
             call.leave(v0, 0x500000);
             call.leave(a0, carId);
-            call.leave64(s0, s0Value);
+            call.leave64(s0, vehicleArg);
             call.leave(s1, 0xc);
             address = sym::grimAirborne.address;
             call.leave(s2, address);
@@ -502,10 +502,10 @@ afterAnimationStart2:
 setLanding:
     {
         // grimState;
-        const uint32_t v0Value = call.reg(v0) << 2;
-        const uint32_t v0Value2 = v0Value + sym::grimState.address;
-        element<&GameBss::grimState>(v0Value2) = 2u;
-        call.leave(v0, v0Value2);
+        const uint32_t slotOffset = call.reg(v0) << 2;
+        const uint32_t stateAt = slotOffset + sym::grimState.address;
+        element<&GameBss::grimState>(stateAt) = 2u;
+        call.leave(v0, stateAt);
         call.leave(v1, sym::grimState.address);
         call.leave(a0, 2);
     }
@@ -583,15 +583,15 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
         f[20] = 0x3f000000u;
         const uint32_t carId = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
         // grimFallTime;
-        const uint32_t v1Value = carId << 2;
-        const uint32_t v0Value = v1Value + sym::grimState.address;
-        element<&GameBss::grimState>(v0Value) = 0;
-        const uint32_t v1Value2 = v1Value + sym::grimHeading.address;
-        element<&GameBss::grimHeading>(v1Value2) = 0x3f000000u;
+        const uint32_t slotOffset = carId << 2;
+        const uint32_t stateAt = slotOffset + sym::grimState.address;
+        element<&GameBss::grimState>(stateAt) = 0;
+        const uint32_t headingAt = slotOffset + sym::grimHeading.address;
+        element<&GameBss::grimHeading>(headingAt) = 0x3f000000u;
         carId2 = as<Vehicle>(static_cast<uint32_t>(vehicle))->carId;
         call.leave(at, 0x3f000000);
         call.leave(v0, 0x500000);
-        call.leave(v1, v1Value2);
+        call.leave(v1, headingAt);
         call.leave(a0, sym::grimHeading.address);
         call.leave(a1, 0x146);
         call.leave(a2, carId2);
@@ -606,11 +606,11 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     // grimHandlebar;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId2, 0xcu));
     {
-        const uint32_t v0Value2 = carId2 << 2;
-        const uint32_t v0Value3 = v0Value2 + call.reg(a3);
-        element<&GameBss::grimFallTime>(v0Value3) = 0;
+        const uint32_t slotOffset2 = carId2 << 2;
+        const uint32_t fallTimeAt = slotOffset2 + call.reg(a3);
+        element<&GameBss::grimFallTime>(fallTimeAt) = 0;
         const uint32_t animHandle = call.reg(a0) + table;
-        call.leave(v0, v0Value3);
+        call.leave(v0, fallTimeAt);
         if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn(a0, animHandle), argIn(a3, 0x1a)})) return;
     }
 afterAnimationGetHandle1:
@@ -823,9 +823,9 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     call.leave(s2, 0x500000);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, carId3, 0xcu));
     {
-        const uint32_t v0Value = 0x500000u - 0x3bc0;
+        const uint32_t handlebarOffset = 0x500000u - 0x3bc0;
         // grimHandlebar;
-        const uint32_t grimHandlebar2 = call.reg(a1) + v0Value;
+        const uint32_t grimHandlebar2 = call.reg(a1) + handlebarOffset;
         animSet = as<GrimHandlebar>(grimHandlebar2)->animSet;
         call.leave(v0, grimHandlebar2);
         call.leave(v1, animSet);
@@ -839,8 +839,8 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     if (wide(airborne) == 0)
     {
         {
-            const uint32_t a0Value2 = 0x500000u - 0x3ad0;
-            const uint32_t animHandle = call.reg(a1) + a0Value2;
+            const uint32_t landingOffset = 0x500000u - 0x3ad0;
+            const uint32_t animHandle = call.reg(a1) + landingOffset;
             if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, animHandle)})) return;
         }
     afterAnimationIsRunning1:
@@ -907,11 +907,11 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
                 const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
                 // grimHeading;
                 f[14] = 0x3da3d70au; // 0.08f
-                const uint32_t v0Value3 = carId2 << 2;
+                const uint32_t slotOffset = carId2 << 2;
                 f[15] = 0x3b449ba6u; // 0.003f
-                const uint32_t v0Value4 = v0Value3 + sym::grimHeading.address;
-                f[12] = element<&GameBss::grimHeading>(v0Value4);
-                call.leave(v0, v0Value4);
+                const uint32_t headingAt = slotOffset + sym::grimHeading.address;
+                f[12] = element<&GameBss::grimHeading>(headingAt);
+                call.leave(v0, headingAt);
                 call.leave(s0, sym::grimHeading.address);
             }
             if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
@@ -923,11 +923,11 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
             f[12] = f[0];
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId4, 0xcu));
             {
-                const uint32_t v0Value5 = carId4 << 2;
-                const uint32_t v0Value6 = v0Value5 + call.reg(s0);
-                element<&GameBss::grimHeading>(v0Value6) = f[0];
+                const uint32_t slotOffset2 = carId4 << 2;
+                const uint32_t headingAt2 = slotOffset2 + call.reg(s0);
+                element<&GameBss::grimHeading>(headingAt2) = f[0];
                 const uint32_t handle = call.reg(a0) + call.reg(v1);
-                call.leave(v0, v0Value6);
+                call.leave(v0, headingAt2);
                 if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent, {argIn(a0, handle)})) return;
             }
         afterAnimationSetToPercent:
@@ -938,11 +938,11 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     }
 resetHeading:
     {
-        const uint32_t v1Value = call.reg(a2) << 2;
+        const uint32_t slotOffset3 = call.reg(a2) << 2;
         // grimHeading;
         f[0] = 0x3f000000u;
-        const uint32_t v1Value2 = v1Value + sym::grimHeading.address;
-        element<&GameBss::grimHeading>(v1Value2) = 0x3f000000u;
+        const uint32_t headingAt3 = slotOffset3 + sym::grimHeading.address;
+        element<&GameBss::grimHeading>(headingAt3) = 0x3f000000u;
         call.leave(at, 0x3f000000);
     }
 checkJump:
@@ -958,8 +958,8 @@ checkJump:
     if (wide(animSet2) == 0)
         goto afterGrimForceLanding;
     {
-        const uint32_t v0Value8 = call.reg(v0) - 0x3ad0;
-        const uint32_t grimLanding = call.reg(a0) + v0Value8;
+        const uint32_t landingBase = call.reg(v0) - 0x3ad0;
+        const uint32_t grimLanding = call.reg(a0) + landingBase;
         animSet3 = as<GrimLanding>(grimLanding)->animSet;
         const uint64_t savedRa2 = as<VehicleGrimUpdateFrame>(call.sp())->savedRa;
         call.leave(v0, grimLanding);
@@ -976,12 +976,12 @@ checkJump:
             goto onGround;
     }
     {
-        const uint32_t v1Value3 = call.reg(a2) << 2;
-        const uint32_t v0Value10 = call.reg(v0) - 0x3a08;
-        const uint32_t v1Value4 = v1Value3 + v0Value10;
-        grimState = element<&GameBss::grimState>(v1Value4);
+        const uint32_t slotOffset4 = call.reg(a2) << 2;
+        const uint32_t stateBase = call.reg(v0) - 0x3a08;
+        const uint32_t stateAt = slotOffset4 + stateBase;
+        grimState = element<&GameBss::grimState>(stateAt);
         call.leave(v0, 0x500000);
-        call.leave(v1, v1Value4);
+        call.leave(v1, stateAt);
         call.leave(a0, grimState);
         call.leave(a1, 1);
     }
@@ -1004,25 +1004,25 @@ checkJump:
         call.leave(v0, 0x500000);
     }
     {
-        const uint32_t v1Value5 = call.reg(a2) << 2;
-        const uint32_t v0Value11 = call.reg(v0) - 0x3a30;
+        const uint32_t slotOffset5 = call.reg(a2) << 2;
+        const uint32_t fallTimeBase = call.reg(v0) - 0x3a30;
         fallTime = as<Vehicle>(vehicleSaved)->tires[1].fallTime;
         f[0] = fallTime;
-        const uint32_t v1Value6 = v1Value5 + v0Value11;
-        element<&GameBss::grimFallTime>(v1Value6) = fallTime;
-        call.leave(v0, v0Value11);
-        call.leave(v1, v1Value6);
+        const uint32_t fallTimeAt = slotOffset5 + fallTimeBase;
+        element<&GameBss::grimFallTime>(fallTimeAt) = fallTime;
+        call.leave(v0, fallTimeBase);
+        call.leave(v1, fallTimeAt);
     }
     goto afterGrimForceLanding;
 onGround:
     {
-        const uint32_t v1Value7 = call.reg(a2) << 2;
-        const uint32_t v0Value12 = call.reg(v0) - 0x3a08;
-        const uint32_t v1Value8 = v1Value7 + v0Value12;
-        grimState2 = element<&GameBss::grimState>(v1Value8);
+        const uint32_t slotOffset6 = call.reg(a2) << 2;
+        const uint32_t stateBase2 = call.reg(v0) - 0x3a08;
+        const uint32_t stateAt2 = slotOffset6 + stateBase2;
+        grimState2 = element<&GameBss::grimState>(stateAt2);
         const uint64_t savedRa3 = as<VehicleGrimUpdateFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value12);
-        call.leave(v1, v1Value8);
+        call.leave(v0, stateBase2);
+        call.leave(v1, stateAt2);
         call.leave(a0, grimState2);
         call.leave(a1, 1);
         call.leave64(ra, savedRa3);

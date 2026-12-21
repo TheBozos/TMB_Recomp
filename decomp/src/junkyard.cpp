@@ -300,8 +300,8 @@ TMB_RESUMES(0x144f30, 0x144f60u, 0x144f7cu, 0x144f8cu);
 TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
 {
     uint32_t junkyardInitJumps;
-    uint32_t v0Value;
-    uint64_t v1Value4;
+    uint32_t typeInRange;
+    uint64_t wordField;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
@@ -343,28 +343,28 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
     {
         const uint64_t hierhead2 = call.reg64(a0);
         const uint32_t word = as<hierhead>(static_cast<uint32_t>(hierhead2))->word;
-        const uint32_t a1Value = word >> 18;
-        const uint32_t v1Value = a1Value - 0x2713;
-        v0Value = wide(v1Value) < 0x12ull;
-        call.leave(v1, v1Value);
-        call.leave(a1, a1Value);
+        const uint32_t nodeType = word >> 18;
+        const uint32_t typeIndex = nodeType - 0x2713;
+        typeInRange = wide(typeIndex) < 0x12ull;
+        call.leave(v1, typeIndex);
+        call.leave(a1, nodeType);
         call.leave(a2, word);
         call.leave64(s1, hierhead2);
         hierhead2Saved = call.reg(s1);
     }
     {
-        const bool c = wide(v0Value) == 0;
+        const bool c = wide(typeInRange) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto ignored;
     }
     {
-        const uint32_t v1Value2 = call.reg(v1) << 2;
-        const uint32_t v0Value2 = call.reg(v0) + 0x6fd0;
-        const uint32_t v1Value3 = v1Value2 + v0Value2;
-        junkyardInitJumps = element<&GameConst::junkyardInitJumps>(v1Value3);
-        call.leave(v0, v0Value2);
-        call.leave(v1, v1Value3);
+        const uint32_t jumpOffset = call.reg(v1) << 2;
+        const uint32_t jumpTable = call.reg(v0) + 0x6fd0;
+        const uint32_t jumpAt = jumpOffset + jumpTable;
+        junkyardInitJumps = element<&GameConst::junkyardInitJumps>(jumpAt);
+        call.leave(v0, jumpTable);
+        call.leave(v1, jumpAt);
         call.leave(a0, junkyardInitJumps);
     }
     {
@@ -376,11 +376,11 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
 heliNode:
     {
         const uint32_t game = sdata->game;
-        const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a0Value3 = game + 0x1a9c20u;
+        const uint64_t hierheadSaved = call.reg64(s1);
+        const uint32_t heliEpList = game + 0x1a9c20u;
         call.leave(v0, game);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, s1Value);
+        call.leave(a0, heliEpList);
+        call.leave64(a1, hierheadSaved);
     }
     finish();
     call.jumpGuest(kAddHeliEpNode);
@@ -388,26 +388,26 @@ heliNode:
 epNode:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t s1Value2 = call.reg64(s1);
-        const uint32_t a0Value5 = game2 + 0x1aa810u;
+        const uint64_t hierheadSaved2 = call.reg64(s1);
+        const uint32_t epList = game2 + 0x1aa810u;
         call.leave(v0, game2);
-        call.leave(a0, a0Value5);
-        call.leave64(a2, s1Value2);
+        call.leave(a0, epList);
+        call.leave64(a2, hierheadSaved2);
     }
     finish();
     call.jumpGuest(kAddEpNode);
     return;
 flaggedNode:
     {
-        const uint32_t v0Value3 = call.reg(a2) >> 7;
-        v1Value4 = wide(v0Value3) & 0x7ffull;
+        const uint32_t wordShifted = call.reg(a2) >> 7;
+        wordField = wide(wordShifted) & 0x7ffull;
         const uint64_t savedRa = as<JunkyardInitFrame>(call.sp())->savedRa;
-        call.leave(v0, v0Value3);
-        call.leave64(v1, v1Value4);
+        call.leave(v0, wordShifted);
+        call.leave64(v1, wordField);
         call.leave(s2, 1);
         call.leave64(ra, savedRa);
     }
-    if (v1Value4 == 1ull)
+    if (wordField == 1ull)
         goto doneKind1;
     call.leave(v0, 2);
     if (call.reg64(v1) != 0)
@@ -426,29 +426,29 @@ flaggedNode:
 afterCsCreate:
     {
         const uint32_t game3 = sdata->game;
-        const uint64_t v0Value4 = call.reg64(v0);
-        const uint32_t v1Value5 = game3 + call.reg(s0);
-        fieldAt<&TheGame::junkyardCs>(v1Value5 + 0x2a3c) = call.reg(v0);
-        call.leave(v1, v1Value5);
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, v0Value4)})) return;
+        const uint64_t newCs = call.reg64(v0);
+        const uint32_t csFieldBase = game3 + call.reg(s0);
+        fieldAt<&TheGame::junkyardCs>(csFieldBase + 0x2a3c) = call.reg(v0);
+        call.leave(v1, csFieldBase);
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, newCs)})) return;
     }
 afterHierCsAddToCsList:
     {
         const uint32_t game4 = sdata->game;
         f[12] = 0x4254cccdu; // 53.2f
-        const uint32_t v0Value5 = game4 + call.reg(s0);
+        const uint32_t csFieldBase2 = game4 + call.reg(s0);
         f[13] = 0x445e1333u; // 888.3f
-        const uint32_t junkyardCs = fieldAt<&TheGame::junkyardCs>(v0Value5 + 0x2a3c);
+        const uint32_t junkyardCs = fieldAt<&TheGame::junkyardCs>(csFieldBase2 + 0x2a3c);
         f[14] = 0x42800000u;
         as<HierCsPool>(junkyardCs)->epNode = hierhead2Saved;
-        const uint32_t junkyardCs2 = fieldAt<&TheGame::junkyardCs>(v0Value5 + 0x2a3c);
+        const uint32_t junkyardCs2 = fieldAt<&TheGame::junkyardCs>(csFieldBase2 + 0x2a3c);
         as<HierCsPool>(junkyardCs2)->drawMe = call.reg(s2);
         const uint32_t game5 = sdata->game;
-        const uint32_t v0Value6 = game5 + call.reg(s0);
-        const uint32_t junkyardCs3 = fieldAt<&TheGame::junkyardCs>(v0Value6 + 0x2a3c);
+        const uint32_t csFieldBase3 = game5 + call.reg(s0);
+        const uint32_t junkyardCs3 = fieldAt<&TheGame::junkyardCs>(csFieldBase3 + 0x2a3c);
         const uint32_t junkyardCs3Plus16 = junkyardCs3 + 0x10;
         call.leave(at, 0x42800000);
-        call.leave(v0, v0Value6);
+        call.leave(v0, csFieldBase3);
         call.leave(v1, junkyardCs2);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn(a0, junkyardCs3Plus16)})) return;
     }
@@ -456,33 +456,33 @@ afterMathfSetFVector1:
     {
         const uint32_t game6 = sdata->game;
         f[12] = 0xbf490fdbu; // -0.785398f
-        const uint32_t v0Value7 = game6 + call.reg(s0);
+        const uint32_t csFieldBase4 = game6 + call.reg(s0);
         f[13] = 0;
-        const uint32_t junkyardCs4 = fieldAt<&TheGame::junkyardCs>(v0Value7 + 0x2a3c);
+        const uint32_t junkyardCs4 = fieldAt<&TheGame::junkyardCs>(csFieldBase4 + 0x2a3c);
         f[14] = 0x40490fdbu; // 3.14159f
         const uint32_t vector = junkyardCs4 + 0x60;
-        call.leave(v0, v0Value7);
+        call.leave(v0, csFieldBase4);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, vector)})) return;
     }
 afterMathfSetFVector2:
     {
         const uint32_t game7 = sdata->game;
-        const uint32_t v0Value8 = game7 + call.reg(s0);
-        const uint32_t junkyardCs5 = fieldAt<&TheGame::junkyardCs>(v0Value8 + 0x2a3c);
-        const uint32_t a1Value2 = junkyardCs5 + 0x60;
+        const uint32_t csFieldBase5 = game7 + call.reg(s0);
+        const uint32_t junkyardCs5 = fieldAt<&TheGame::junkyardCs>(csFieldBase5 + 0x2a3c);
+        const uint32_t csRotAt = junkyardCs5 + 0x60;
         const uint32_t junkyardCs5Plus32 = junkyardCs5 + 0x20;
-        call.leave(v0, v0Value8);
+        call.leave(v0, csFieldBase5);
         call.leave(a0, junkyardCs5Plus32);
-        call.leave(a1, a1Value2);
+        call.leave(a1, csRotAt);
     }
     finish();
     call.jumpGuest(kMathfRotMatrixRPH);
     return;
 keepNode:
     {
-        const uint32_t v0Value9 = call.reg(v0) + 0x1b0000u;
-        fieldAt<&TheGame::junkyardNode2>(v0Value9 + 0x2a40) = hierhead2Saved;
-        call.leave(v0, v0Value9);
+        const uint32_t node2Base = call.reg(v0) + 0x1b0000u;
+        fieldAt<&TheGame::junkyardNode2>(node2Base + 0x2a40) = hierhead2Saved;
+        call.leave(v0, node2Base);
         call.leave(v1, 0x1b0000);
     }
     goto ignored;
@@ -532,9 +532,9 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     uint32_t asInt;
     uint32_t minRangeValTable2;
     uint32_t rainfallTimer2;
-    uint32_t a1Value4;
+    uint32_t objectsLeft;
     uint32_t numSkyObjects;
-    uint32_t v0Value;
+    uint32_t timerBelow15001;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -568,7 +568,7 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         const uint32_t rainfallTimer = rainfallTimer2 + 1;
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS3 = call.reg64(s3);
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS2 = call.reg64(s2);
-        v0Value = wide(rainfallTimer) < 0x3a99ull;
+        timerBelow15001 = wide(rainfallTimer) < 0x3a99ull;
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS1 = call.reg64(s1);
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedS0 = call.reg64(s0);
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedF27 = f[27];
@@ -580,10 +580,10 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedF21 = f[21];
         as<JunkyardAnimateRainfallFrame>(call.sp())->savedF20 = f[20];
         sdata->rainfallTimer = rainfallTimer;
-        call.leave(v0, v0Value);
+        call.leave(v0, timerBelow15001);
         call.leave(a0, rainfallTimer);
     }
-    if (wide(v0Value) == 0)
+    if (wide(timerBelow15001) == 0)
     {
         sdata->rainfallTimer = 0;
         call.leave(a0, 0);
@@ -604,17 +604,17 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     }
     else
     {
-        const uint32_t v1Value = call.reg(v0) >> 1;
-        const uint64_t v0Value2 = call.reg64(a0) & 0x1ull;
-        const uint64_t v0Value3 = v0Value2 | wide(v1Value);
+        const uint32_t timerHalf = call.reg(v0) >> 1;
+        const uint64_t timerLowBit = call.reg64(a0) & 0x1ull;
+        const uint64_t timerHalfRounded = timerLowBit | wide(timerHalf);
         {
-            const uint32_t f1Value2 = static_cast<uint32_t>(v0Value3);
+            const uint32_t f1Value2 = static_cast<uint32_t>(timerHalfRounded);
             const uint32_t asFloat = bozo::ps2f::fromInt(f1Value2);
             const uint32_t sum = bozo::fadd(ctx, asFloat, asFloat);
             f[1] = sum;
         }
-        const uint32_t v1Value2 = call.reg(a0) >> 8;
-        call.leave(v1, v1Value2);
+        const uint32_t tableIndex = call.reg(a0) >> 8;
+        call.leave(v1, tableIndex);
         call.leave(a2, 0x240000);
     }
     call.leave(v0, call.reg64(v1) < 0x27ull);
@@ -622,92 +622,92 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     if (call.reg64(v0) == 0)
         call.leave64(v1, 0x26ull);
     {
-        const uint32_t v0Value4 = call.reg(v1) + 1;
-        const uint32_t v0Value5 = v0Value4 << 2;
-        const uint32_t a2Value = call.reg(a2) - 0x3450;
+        const uint32_t nextIndex = call.reg(v1) + 1;
+        const uint32_t nextOffset = nextIndex << 2;
+        const uint32_t fogRedBase = call.reg(a2) - 0x3450;
         // fogGreenTable;
         // fogBlueTable;
-        const uint32_t v1Value3 = call.reg(v1) << 2;
-        const uint32_t s0Value = v0Value5 + sym::fogBlueTable.address;
-        const uint32_t t6Value = v0Value5 + a2Value;
-        const uint32_t t7Value = v0Value5 + sym::fogGreenTable.address;
-        fogRedTable = element<&GameData::fogRedTable>(t6Value);
-        fogGreenTable = element<&GameData::fogGreenTable>(t7Value);
-        const uint32_t a2Value2 = v1Value3 + a2Value;
-        fogBlueTable = element<&GameData::fogBlueTable>(s0Value);
-        const uint32_t a1Value = v1Value3 + sym::fogGreenTable.address;
+        const uint32_t indexOffset = call.reg(v1) << 2;
+        const uint32_t nextBlueAt = nextOffset + sym::fogBlueTable.address;
+        const uint32_t nextRedAt = nextOffset + fogRedBase;
+        const uint32_t nextGreenAt = nextOffset + sym::fogGreenTable.address;
+        fogRedTable = element<&GameData::fogRedTable>(nextRedAt);
+        fogGreenTable = element<&GameData::fogGreenTable>(nextGreenAt);
+        const uint32_t redAt = indexOffset + fogRedBase;
+        fogBlueTable = element<&GameData::fogBlueTable>(nextBlueAt);
+        const uint32_t greenAt = indexOffset + sym::fogGreenTable.address;
         // fogBurnSky0;
         // fogBurnSky1;
         // fogBurnSky2;
-        fogRedTable2 = element<&GameData::fogRedTable>(a2Value2);
-        fogGreenTable2 = element<&GameData::fogGreenTable>(a1Value);
-        const uint32_t t6Value2 = v0Value5 + sym::fogBurnSky0.address;
-        const uint32_t t7Value2 = v0Value5 + sym::fogBurnSky1.address;
-        const uint32_t s0Value2 = v0Value5 + sym::fogBurnSky2.address;
-        const uint32_t a0Value2 = v1Value3 + sym::fogBlueTable.address;
-        const uint32_t a3Value = v1Value3 + sym::fogBurnSky0.address;
-        const uint32_t t0Value = v1Value3 + sym::fogBurnSky1.address;
-        const uint32_t t1Value = v1Value3 + sym::fogBurnSky2.address;
-        fogBlueTable2 = element<&GameData::fogBlueTable>(a0Value2);
+        fogRedTable2 = element<&GameData::fogRedTable>(redAt);
+        fogGreenTable2 = element<&GameData::fogGreenTable>(greenAt);
+        const uint32_t nextBurnSky0At = nextOffset + sym::fogBurnSky0.address;
+        const uint32_t nextBurnSky1At = nextOffset + sym::fogBurnSky1.address;
+        const uint32_t nextBurnSky2At = nextOffset + sym::fogBurnSky2.address;
+        const uint32_t blueAt = indexOffset + sym::fogBlueTable.address;
+        const uint32_t burnSky0At = indexOffset + sym::fogBurnSky0.address;
+        const uint32_t burnSky1At = indexOffset + sym::fogBurnSky1.address;
+        const uint32_t burnSky2At = indexOffset + sym::fogBurnSky2.address;
+        fogBlueTable2 = element<&GameData::fogBlueTable>(blueAt);
         // fogBurnSky3;
-        fogBurnSky0 = element<&GameData::fogBurnSky0>(a3Value);
+        fogBurnSky0 = element<&GameData::fogBurnSky0>(burnSky0At);
         // fogBurnSky4;
-        fogBurnSky1 = element<&GameData::fogBurnSky1>(t0Value);
+        fogBurnSky1 = element<&GameData::fogBurnSky1>(burnSky1At);
         // fogBurnSky5;
-        fogBurnSky2 = element<&GameData::fogBurnSky2>(t1Value);
+        fogBurnSky2 = element<&GameData::fogBurnSky2>(burnSky2At);
         // minFogRangeTable;
         // maxFogRangeTable;
         // minRangeValTable;
-        const uint32_t s1Value = v0Value5 + sym::fogBurnSky3.address;
-        const uint32_t s2Value = v0Value5 + sym::fogBurnSky4.address;
-        const uint32_t s3Value = v0Value5 + sym::fogBurnSky5.address;
-        const uint32_t a3Value2 = v0Value5 + sym::minFogRangeTable.address;
-        const uint32_t t0Value2 = v0Value5 + sym::maxFogRangeTable.address;
-        const uint32_t t1Value2 = v0Value5 + sym::minRangeValTable.address;
+        const uint32_t nextBurnSky3At = nextOffset + sym::fogBurnSky3.address;
+        const uint32_t nextBurnSky4At = nextOffset + sym::fogBurnSky4.address;
+        const uint32_t nextBurnSky5At = nextOffset + sym::fogBurnSky5.address;
+        const uint32_t nextMinFogAt = nextOffset + sym::minFogRangeTable.address;
+        const uint32_t nextMaxFogAt = nextOffset + sym::maxFogRangeTable.address;
+        const uint32_t nextMinRangeAt = nextOffset + sym::minRangeValTable.address;
         // rainfallTable;
-        const uint32_t a2Value3 = v1Value3 + sym::minFogRangeTable.address;
-        const uint32_t a1Value2 = v1Value3 + sym::maxFogRangeTable.address;
-        const uint32_t t2Value = v1Value3 + sym::fogBurnSky3.address;
-        const uint32_t t3Value = v1Value3 + sym::fogBurnSky4.address;
-        const uint32_t t4Value = v1Value3 + sym::fogBurnSky5.address;
-        const uint32_t t5Value = v1Value3 + sym::minRangeValTable.address;
+        const uint32_t minFogAt = indexOffset + sym::minFogRangeTable.address;
+        const uint32_t maxFogAt = indexOffset + sym::maxFogRangeTable.address;
+        const uint32_t burnSky3At = indexOffset + sym::fogBurnSky3.address;
+        const uint32_t burnSky4At = indexOffset + sym::fogBurnSky4.address;
+        const uint32_t burnSky5At = indexOffset + sym::fogBurnSky5.address;
+        const uint32_t minRangeAt = indexOffset + sym::minRangeValTable.address;
         product14 = bozo::fmul(ctx, f[1], 0x3b800000u);
-        minFogRangeTable = element<&GameData::minFogRangeTable>(a2Value3);
+        minFogRangeTable = element<&GameData::minFogRangeTable>(minFogAt);
         f[27] = minFogRangeTable;
-        const uint32_t v0Value6 = v0Value5 + sym::rainfallTable.address;
-        maxFogRangeTable = element<&GameData::maxFogRangeTable>(a1Value2);
+        const uint32_t nextRainfallAt = nextOffset + sym::rainfallTable.address;
+        maxFogRangeTable = element<&GameData::maxFogRangeTable>(maxFogAt);
         f[26] = maxFogRangeTable;
-        const uint32_t v1Value4 = v1Value3 + sym::rainfallTable.address;
+        const uint32_t rainfallAt = indexOffset + sym::rainfallTable.address;
         {
-            const uint32_t fogBurnSky32 = element<&GameData::fogBurnSky3>(t2Value);
+            const uint32_t fogBurnSky32 = element<&GameData::fogBurnSky3>(burnSky3At);
             const uint32_t difference = bozo::fsub(ctx, fogRedTable, fogRedTable2);
-            const uint32_t fogBurnSky42 = element<&GameData::fogBurnSky4>(t3Value);
+            const uint32_t fogBurnSky42 = element<&GameData::fogBurnSky4>(burnSky4At);
             const uint32_t difference2 = bozo::fsub(ctx, fogGreenTable, fogGreenTable2);
-            const uint32_t fogBurnSky52 = element<&GameData::fogBurnSky5>(t4Value);
+            const uint32_t fogBurnSky52 = element<&GameData::fogBurnSky5>(burnSky5At);
             const uint32_t difference3 = bozo::fsub(ctx, fogBlueTable, fogBlueTable2);
-            minRangeValTable2 = element<&GameData::minRangeValTable>(t5Value);
+            minRangeValTable2 = element<&GameData::minRangeValTable>(minRangeAt);
             const uint32_t product = bozo::fmul(ctx, product14, difference);
-            const uint32_t fogBurnSky02 = element<&GameData::fogBurnSky0>(t6Value2);
+            const uint32_t fogBurnSky02 = element<&GameData::fogBurnSky0>(nextBurnSky0At);
             const uint32_t product2 = bozo::fmul(ctx, product14, difference2);
-            const uint32_t fogBurnSky12 = element<&GameData::fogBurnSky1>(t7Value2);
+            const uint32_t fogBurnSky12 = element<&GameData::fogBurnSky1>(nextBurnSky1At);
             const uint32_t product3 = bozo::fmul(ctx, product14, difference3);
-            const uint32_t fogBurnSky22 = element<&GameData::fogBurnSky2>(s0Value2);
+            const uint32_t fogBurnSky22 = element<&GameData::fogBurnSky2>(nextBurnSky2At);
             const uint32_t difference4 = bozo::fsub(ctx, fogBurnSky02, fogBurnSky0);
-            const uint32_t fogBurnSky33 = element<&GameData::fogBurnSky3>(s1Value);
+            const uint32_t fogBurnSky33 = element<&GameData::fogBurnSky3>(nextBurnSky3At);
             const uint32_t difference5 = bozo::fsub(ctx, fogBurnSky12, fogBurnSky1);
-            const uint32_t fogBurnSky43 = element<&GameData::fogBurnSky4>(s2Value);
+            const uint32_t fogBurnSky43 = element<&GameData::fogBurnSky4>(nextBurnSky4At);
             const uint32_t difference6 = bozo::fsub(ctx, fogBurnSky22, fogBurnSky2);
-            const uint32_t fogBurnSky53 = element<&GameData::fogBurnSky5>(s3Value);
+            const uint32_t fogBurnSky53 = element<&GameData::fogBurnSky5>(nextBurnSky5At);
             const uint32_t difference7 = bozo::fsub(ctx, fogBurnSky33, fogBurnSky32);
-            const uint32_t minFogRangeTable2 = element<&GameData::minFogRangeTable>(a3Value2);
+            const uint32_t minFogRangeTable2 = element<&GameData::minFogRangeTable>(nextMinFogAt);
             const uint32_t difference8 = bozo::fsub(ctx, fogBurnSky43, fogBurnSky42);
-            const uint32_t maxFogRangeTable2 = element<&GameData::maxFogRangeTable>(t0Value2);
+            const uint32_t maxFogRangeTable2 = element<&GameData::maxFogRangeTable>(nextMaxFogAt);
             const uint32_t difference9 = bozo::fsub(ctx, fogBurnSky53, fogBurnSky52);
-            const uint32_t minRangeValTable3 = element<&GameData::minRangeValTable>(t1Value2);
+            const uint32_t minRangeValTable3 = element<&GameData::minRangeValTable>(nextMinRangeAt);
             const uint32_t difference10 = bozo::fsub(ctx, minFogRangeTable2, minFogRangeTable);
-            const uint32_t rainfallTable2 = element<&GameData::rainfallTable>(v0Value6);
+            const uint32_t rainfallTable2 = element<&GameData::rainfallTable>(nextRainfallAt);
             const uint32_t difference11 = bozo::fsub(ctx, maxFogRangeTable2, maxFogRangeTable);
-            const uint32_t rainfallTable3 = element<&GameData::rainfallTable>(v1Value4);
+            const uint32_t rainfallTable3 = element<&GameData::rainfallTable>(rainfallAt);
             const uint32_t difference12 = bozo::fsub(ctx, minRangeValTable3, minRangeValTable2);
             const uint32_t product4 = bozo::fmul(ctx, product14, difference4);
             const uint32_t difference13 = bozo::fsub(ctx, rainfallTable2, rainfallTable3);
@@ -773,24 +773,24 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
         const uint32_t green = asInt3;
         f[12] = bozo::fadd(ctx, minFogRangeTable, f[12]);
         call.leave(at, 0x45610000);
-        call.leave(v0, v0Value6);
-        call.leave(v1, v1Value4);
+        call.leave(v0, nextRainfallAt);
+        call.leave(v1, rainfallAt);
         call.leave(a0, red);
         call.leave(a1, green);
         call.leave(a2, blue);
-        call.leave(a3, a3Value2);
-        call.leave(t0, t0Value2);
-        call.leave(t1, t1Value2);
-        call.leave(t2, t2Value);
-        call.leave(t3, t3Value);
-        call.leave(t4, t4Value);
-        call.leave(t5, t5Value);
-        call.leave(t6, t6Value2);
-        call.leave(t7, t7Value2);
-        call.leave(s0, s0Value2);
-        call.leave(s1, s1Value);
-        call.leave(s2, s2Value);
-        call.leave(s3, s3Value);
+        call.leave(a3, nextMinFogAt);
+        call.leave(t0, nextMaxFogAt);
+        call.leave(t1, nextMinRangeAt);
+        call.leave(t2, burnSky3At);
+        call.leave(t3, burnSky4At);
+        call.leave(t4, burnSky5At);
+        call.leave(t5, minRangeAt);
+        call.leave(t6, nextBurnSky0At);
+        call.leave(t7, nextBurnSky1At);
+        call.leave(s0, nextBurnSky2At);
+        call.leave(s1, nextBurnSky3At);
+        call.leave(s2, nextBurnSky4At);
+        call.leave(s3, nextBurnSky5At);
     }
     if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms)) return;
 afterFogSetFogParms:
@@ -811,23 +811,23 @@ afterParticleRainSetPrecipitation:
     skyObject:
             {
                 const uint32_t skyObjects = element<&GameData::skyObjects>(call.reg(a2));
-                a1Value4 = call.reg(a1) - 0x1;
-                const uint32_t a2Value5 = call.reg(a2) + 4;
+                objectsLeft = call.reg(a1) - 0x1;
+                const uint32_t nextSkyObjectAt = call.reg(a2) + 4;
                 const uint64_t word = as<hierobject>(skyObjects)->word;
-                const uint64_t v0Value7 = word << 25;
-                const uint64_t v0Value8 = static_cast<uint64_t>(static_cast<int64_t>(v0Value7) >> 32);
-                const uint64_t v0Value9 = v0Value8 & 0x7ffull;
-                const uint32_t v0Value10 = static_cast<uint32_t>(v0Value9) << 2;
-                const uint32_t v1Value5 = call.sp() + v0Value10;
-                f[0] = call.read<uint32_t>(v1Value5);
+                const uint64_t shiftedWord = word << 25;
+                const uint64_t wordHigh = static_cast<uint64_t>(static_cast<int64_t>(shiftedWord) >> 32);
+                const uint64_t shadeIndex = wordHigh & 0x7ffull;
+                const uint32_t shadeOffset = static_cast<uint32_t>(shadeIndex) << 2;
+                const uint32_t shadeAt = call.sp() + shadeOffset;
+                f[0] = call.read<uint32_t>(shadeAt);
                 as<hierobject>(skyObjects)->shade = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-                call.leave(v0, v0Value10);
-                call.leave(v1, v1Value5);
+                call.leave(v0, shadeOffset);
+                call.leave(v1, shadeAt);
                 call.leave(a0, skyObjects);
-                call.leave(a1, a1Value4);
-                call.leave(a2, a2Value5);
+                call.leave(a1, objectsLeft);
+                call.leave(a2, nextSkyObjectAt);
             }
-            if (wide(a1Value4) == 0)
+            if (wide(objectsLeft) == 0)
                 break;
             if (call.checkpoint(32, kSkyObject)) return;
         }
@@ -841,9 +841,9 @@ rainSound:
 afterUpdateRainSound:
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value11 = game + 0x1b0000u;
-        fieldAt<&TheGame::vehicleLightsOn>(v0Value11 + 0x4160) = 1u;
-        call.leave(v0, v0Value11);
+        const uint32_t gameHigh = game + 0x1b0000u;
+        fieldAt<&TheGame::vehicleLightsOn>(gameHigh + 0x4160) = 1u;
+        call.leave(v0, gameHigh);
         call.leave(v1, 0x1b0000);
         call.leave(a0, 1);
     }
@@ -876,8 +876,8 @@ TMB_WAITS(0x144318);
 TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
 {
     uint32_t junkyardTunnelDoorUpdateJumps;
-    uint32_t v0Value2;
-    uint32_t v0Value3;
+    uint32_t doorHalfword;
+    uint32_t doorWord;
     uint32_t stateBelow5;
     enum
     {
@@ -934,12 +934,12 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     if (wide(stateBelow5) == 0)
         goto afterPlayTunnelDoorCloseSound;
     {
-        const uint32_t v1Value2 = call.reg(a0) << 2;
-        const uint32_t v0Value = call.reg(v0) + 0x7020;
-        const uint32_t v1Value3 = v1Value2 + v0Value;
-        junkyardTunnelDoorUpdateJumps = element<&GameConst::junkyardTunnelDoorUpdateJumps>(v1Value3);
-        call.leave(v0, v0Value);
-        call.leave(v1, v1Value3);
+        const uint32_t jumpOffset = call.reg(a0) << 2;
+        const uint32_t jumpTable = call.reg(v0) + 0x7020;
+        const uint32_t jumpAt = jumpOffset + jumpTable;
+        junkyardTunnelDoorUpdateJumps = element<&GameConst::junkyardTunnelDoorUpdateJumps>(jumpAt);
+        call.leave(v0, jumpTable);
+        call.leave(v1, jumpAt);
         call.leave(a0, junkyardTunnelDoorUpdateJumps);
     }
     {
@@ -959,13 +959,13 @@ afterAnimationGetHandle2:
     goto afterPlayTunnelDoorCloseSound;
 closed:
     {
-        const uint32_t s0Value = call.reg(s1) - 0x3160;
-        v0Value2 = call.read<uint16_t>((s0Value + 0x1c));
-        call.leave(v0, v0Value2);
-        call.leave(a0, s0Value);
-        call.leave(s0, s0Value);
+        const uint32_t doorRecord = call.reg(s1) - 0x3160;
+        doorHalfword = call.read<uint16_t>((doorRecord + 0x1c));
+        call.leave(v0, doorHalfword);
+        call.leave(a0, doorRecord);
+        call.leave(s0, doorRecord);
     }
-    if (wide(v0Value2) == 0)
+    if (wide(doorHalfword) == 0)
         goto afterPlayTunnelDoorCloseSound;
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn(a1, 1)})) return;
 afterAnimationStart1:
@@ -990,12 +990,12 @@ afterAnimationIsRunning1:
     goto afterPlayTunnelDoorCloseSound;
 open:
     {
-        const uint32_t s0Value2 = call.reg(s1) - 0x3160;
-        v0Value3 = call.read<uint32_t>(s0Value2 + 0x1c);
-        call.leave(s0, s0Value2);
+        const uint32_t doorRecord2 = call.reg(s1) - 0x3160;
+        doorWord = call.read<uint32_t>(doorRecord2 + 0x1c);
+        call.leave(s0, doorRecord2);
     }
     {
-        const bool c = wide(v0Value3) != 0;
+        const bool c = wide(doorWord) != 0;
         call.leave(v0, call.reg(s1) - 0x3160);
         if (c)
             goto clearRequests;
@@ -1068,8 +1068,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     uint32_t fxPointZ3;
     uint32_t fxPointY6;
     uint32_t pizzaHatActive;
-    uint32_t v0Value;
-    uint32_t v1Value;
+    uint32_t nextFrame;
+    uint32_t frameBelow240;
     enum
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -1179,17 +1179,17 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     {
         {
             const uint32_t game = sdata->game;
-            const uint32_t a0Value = game + 0x1a8000u;
+            const uint32_t pizzaBase = game + 0x1a8000u;
             // type: a0Value TheGame 0x1a8000
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF20 = f[20];
-            pizzaHatActive = fieldAt<&JunkJet::pizzaHatActive>(a0Value + 0x2940);
-            const uint32_t pizzaManRecord = fieldAt<&JunkJet::pizzaManRecord>(a0Value + 0x2948);
-            const uint32_t v0Value4 = pizzaHatActive;
+            pizzaHatActive = fieldAt<&JunkJet::pizzaHatActive>(pizzaBase + 0x2940);
+            const uint32_t pizzaManRecord = fieldAt<&JunkJet::pizzaManRecord>(pizzaBase + 0x2948);
+            const uint32_t wasActive = pizzaHatActive;
             destructible = pizzaManRecord;
-            call.leave(v0, v0Value4);
-            call.leave(a0, a0Value);
+            call.leave(v0, wasActive);
+            call.leave(a0, pizzaBase);
             call.leave(a1, game);
             call.leave64(s2, 0x1a8000ull);
             call.leave(s3, pizzaManRecord);
@@ -1200,27 +1200,27 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         goto doneIdle;
     {
         const uint32_t pizzaHatFrame = fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944);
-        v0Value = pizzaHatFrame + 1;
-        fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944) = v0Value;
-        call.leave(v0, v0Value);
+        nextFrame = pizzaHatFrame + 1;
+        fieldAt<&JunkJet::pizzaHatFrame>(call.reg(a0) + 0x2944) = nextFrame;
+        call.leave(v0, nextFrame);
         call.leave(v1, 0x177);
     }
-    if (wide(v0Value) == 0x177ull)
+    if (wide(nextFrame) == 0x177ull)
     {
          if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
     afterPlayPizzaManHatSound:
         call.leave(a1, sdata->game);
     }
     {
-        const uint32_t v0Value2 = call.reg(a1) + call.reg(s2);
+        const uint32_t pizzaBase2 = call.reg(a1) + call.reg(s2);
         // type: v0Value2 TheGame 0x1a8000
-        const uint32_t pizzaHatFrame2 = fieldAt<&JunkJet::pizzaHatFrame>(v0Value2 + 0x2944);
-        v1Value = static_cast<int64_t>(wide(pizzaHatFrame2)) < 240;
+        const uint32_t pizzaHatFrame2 = fieldAt<&JunkJet::pizzaHatFrame>(pizzaBase2 + 0x2944);
+        frameBelow240 = static_cast<int64_t>(wide(pizzaHatFrame2)) < 240;
         call.leave(v0, 0xf0);
-        call.leave(v1, v1Value);
+        call.leave(v1, frameBelow240);
         call.leave(a0, pizzaHatFrame2);
     }
-    if (wide(v1Value) != 0)
+    if (wide(frameBelow240) != 0)
     {
         if (call.callGuest(8, kMathfRand, kAfterMathfRand1, {argIn(a0, 0), argIn(a1, 0xf)})) return;
     afterMathfRand1:
@@ -1285,9 +1285,9 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             {
                 const uint32_t game2 = sdata->game;
                 const uint64_t where = call.reg64(sp);
-                const uint32_t a0Value3 = game2 + 0x1b37b0u;
+                const uint32_t explosionSound = game2 + 0x1b37b0u;
                 call.leave(v1, game2);
-                if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion1, {argIn(a0, a0Value3), argIn64(a1, where)})) return;
+                if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion1, {argIn(a0, explosionSound), argIn64(a1, where)})) return;
             }
         afterPlayPizzaManExplosion1:
             call.leave(a0, 0);
@@ -1352,9 +1352,9 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         {
             const uint32_t game3 = sdata->game;
             const uint64_t where2 = call.reg64(sp);
-            const uint32_t a0Value5 = game3 + 0x1b37b0u;
+            const uint32_t explosionSound2 = game3 + 0x1b37b0u;
             call.leave(v1, game3);
-            if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion2, {argIn(a0, a0Value5), argIn64(a1, where2)})) return;
+            if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion2, {argIn(a0, explosionSound2), argIn64(a1, where2)})) return;
         }
     afterPlayPizzaManExplosion2:
         call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
@@ -1383,15 +1383,15 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
     {
-        const uint32_t s1Value = call.reg(s2) - 0x3260;
+        const uint32_t fxParams = call.reg(s2) - 0x3260;
         f[12] = f[21];
         f[22] = 0x41200000u;
         f[13] = f[20];
         call.leave(at, 0x41200000);
-        call.leave(a0, s1Value);
+        call.leave(a0, fxParams);
         call.leave(a1, 0x17);
         call.leave(a2, 0);
-        call.leave(s1, s1Value);
+        call.leave(s1, fxParams);
     }
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
@@ -1505,9 +1505,9 @@ afterMathfSetFVector2:
 afterBlowDebris:
     {
         const uint32_t game5 = sdata->game;
-        const uint32_t a0Value9 = game5 + 0x1b37c0u;
+        const uint32_t deadFlagAt = game5 + 0x1b37c0u;
         call.leave(v0, game5);
-        if (call.callGuest(8, kSetPizzaManDead, kAfterSetPizzaManDead, {argIn(a0, a0Value9)})) return;
+        if (call.callGuest(8, kSetPizzaManDead, kAfterSetPizzaManDead, {argIn(a0, deadFlagAt)})) return;
     }
 afterSetPizzaManDead:
     call.leave(s0, call.sp() + offsetof(JunkyardPizzaBoyUpdateFrame, pizzaAnimHandle));
@@ -1633,11 +1633,11 @@ afterParticleCreateFx12:
 afterCheckCarsInPizzaHat:
     {
         const uint32_t game6 = sdata->game;
-        const uint32_t v0Value3 = game6 + call.reg(s2);
+        const uint32_t pizzaBase3 = game6 + call.reg(s2);
         // type: v0Value3 TheGame 0x1a8000
-        fieldAt<&JunkJet::pizzaHatFrame>(v0Value3 + 0x2944) = 0;
-        fieldAt<&JunkJet::pizzaHatActive>(v0Value3 + 0x2940) = 0;
-        call.leave(v0, v0Value3);
+        fieldAt<&JunkJet::pizzaHatFrame>(pizzaBase3 + 0x2944) = 0;
+        fieldAt<&JunkJet::pizzaHatActive>(pizzaBase3 + 0x2940) = 0;
+        call.leave(v0, pizzaBase3);
     }
 doneIdle:
     call.leave64(ra, as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedRa);
@@ -1671,8 +1671,8 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
 {
     uint32_t activeAiCount;
     uint32_t playerCount;
-    uint32_t v0Value3;
-    uint32_t v0Value7;
+    uint32_t morePlayers;
+    uint32_t moreAi;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
@@ -1711,12 +1711,12 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         const uint32_t game = sdata->game;
         as<CheckCarsInPizzaHatFrame>(call.sp())->hatPoint = pizzaHatPoint;
         as<CheckCarsInPizzaHatFrame>(call.sp())->hatPointHigh = pizzaHatPoint2;
-        const uint32_t v1Value = game + 0x1b0000u;
+        const uint32_t gameHigh = game + 0x1b0000u;
         // type: v1Value TheGame 0x1b0000
         f[20] = 0x45ec8800u; // 7569.0f
-        playerCount = fieldAt<&TheGame::playerCount>(v1Value + 0x3db8);
+        playerCount = fieldAt<&TheGame::playerCount>(gameHigh + 0x3db8);
         call.leave(v0, playerCount);
-        call.leave(v1, v1Value);
+        call.leave(v1, gameHigh);
         call.leave(a0, 0x4e7040u);
         call.leave64(a1, pizzaHatPoint);
         call.leave64(a2, pizzaHatPoint2);
@@ -1732,16 +1732,16 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         {
     player:
             {
-                const uint32_t v1Value2 = index << 2;
-                const uint32_t v0Value = call.reg(a3) + call.reg(s3);
+                const uint32_t slotOffset = index << 2;
+                const uint32_t gameHighBase = call.reg(a3) + call.reg(s3);
                 // type: v0Value TheGame 0x1b0000
                 const uint64_t difference = call.reg64(s2);
-                const uint32_t v0Value2 = v0Value + v1Value2;
+                const uint32_t playerSlotAt = gameHighBase + slotOffset;
                 const uint64_t lhs = call.reg64(sp);
-                const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value2 + 0x28b0);
+                const uint32_t playerVehicles = element<&TheGame::playerVehicles>(playerSlotAt + 0x28b0);
                 const uint32_t rhs = playerVehicles + 0x1d0;
-                call.leave(v0, v0Value2);
-                call.leave(v1, v1Value2);
+                call.leave(v0, playerSlotAt);
+                call.leave(v1, slotOffset);
                 call.leave64(a0, difference);
                 call.leave64(a1, lhs);
                 call.leave(a2, rhs);
@@ -1771,28 +1771,28 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         afterVehicleInitJump1:
             {
                 const uint32_t game2 = sdata->game;
-                const uint32_t s1Value = index + 1;
-                const uint32_t v1Value3 = game2 + call.reg(s3);
+                const uint32_t nextIndex = index + 1;
+                const uint32_t gameHigh2 = game2 + call.reg(s3);
                 // type: v1Value3 TheGame 0x1b0000
-                const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(v1Value3 + 0x3db8);
-                v0Value3 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(playerCount2));
-                call.leave(v0, v0Value3);
-                call.leave(v1, v1Value3);
+                const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameHigh2 + 0x3db8);
+                morePlayers = static_cast<int64_t>(wide(nextIndex)) < static_cast<int64_t>(wide(playerCount2));
+                call.leave(v0, morePlayers);
+                call.leave(v1, gameHigh2);
                 call.leave(a3, game2);
-                call.leave(s1, s1Value);
+                call.leave(s1, nextIndex);
                 index = call.reg(s1);
                 call.leave(s3, 0x1b0000);
             }
-            if (wide(v0Value3) == 0)
+            if (wide(morePlayers) == 0)
                 break;
             if (call.checkpoint(32, kPlayer)) return;
         }
     }
     {
-        const uint32_t v0Value4 = call.reg(a3) + 0x1b0000u;
+        const uint32_t gameHigh3 = call.reg(a3) + 0x1b0000u;
         // type: v0Value4 TheGame 0x1b0000
-        activeAiCount = fieldAt<&TheGame::activeAiCount>(v0Value4 + 0x3dcc);
-        call.leave(v0, v0Value4);
+        activeAiCount = fieldAt<&TheGame::activeAiCount>(gameHigh3 + 0x3dcc);
+        call.leave(v0, gameHigh3);
         call.leave(v1, activeAiCount);
         call.leave(s1, 0);
         index = call.reg(s1);
@@ -1805,16 +1805,16 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         {
     aiCar:
             {
-                const uint32_t v1Value4 = index << 2;
-                const uint32_t v0Value5 = call.reg(a3) + call.reg(s3);
+                const uint32_t aiSlotOffset = index << 2;
+                const uint32_t gameHighBase2 = call.reg(a3) + call.reg(s3);
                 // type: v0Value5 TheGame 0x1b0000
                 const uint64_t difference2 = call.reg64(s2);
-                const uint32_t v0Value6 = v0Value5 + v1Value4;
+                const uint32_t aiSlotAt = gameHighBase2 + aiSlotOffset;
                 const uint64_t lhs2 = call.reg64(sp);
-                const uint32_t aiVehicles = element<&TheGame::aiVehicles>(v0Value6 + 0x28c0);
+                const uint32_t aiVehicles = element<&TheGame::aiVehicles>(aiSlotAt + 0x28c0);
                 const uint32_t rhs2 = aiVehicles + 0x1d0;
-                call.leave(v0, v0Value6);
-                call.leave(v1, v1Value4);
+                call.leave(v0, aiSlotAt);
+                call.leave(v1, aiSlotOffset);
                 call.leave64(a0, difference2);
                 call.leave64(a1, lhs2);
                 call.leave(a2, rhs2);
@@ -1844,19 +1844,19 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         afterVehicleInitJump2:
             {
                 const uint32_t game3 = sdata->game;
-                const uint32_t s1Value2 = index + 1;
-                const uint32_t v1Value5 = game3 + call.reg(s3);
+                const uint32_t nextAiIndex = index + 1;
+                const uint32_t gameHigh4 = game3 + call.reg(s3);
                 // type: v1Value5 TheGame 0x1b0000
-                const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(v1Value5 + 0x3dcc);
-                v0Value7 = static_cast<int64_t>(wide(s1Value2)) < static_cast<int64_t>(wide(activeAiCount2));
-                call.leave(v0, v0Value7);
-                call.leave(v1, v1Value5);
+                const uint32_t activeAiCount2 = fieldAt<&TheGame::activeAiCount>(gameHigh4 + 0x3dcc);
+                moreAi = static_cast<int64_t>(wide(nextAiIndex)) < static_cast<int64_t>(wide(activeAiCount2));
+                call.leave(v0, moreAi);
+                call.leave(v1, gameHigh4);
                 call.leave(a3, game3);
-                call.leave(s1, s1Value2);
+                call.leave(s1, nextAiIndex);
                 index = call.reg(s1);
                 call.leave(s3, 0x1b0000);
             }
-            if (wide(v0Value7) == 0)
+            if (wide(moreAi) == 0)
                 break;
             if (call.checkpoint(32, kAiCar)) return;
         }

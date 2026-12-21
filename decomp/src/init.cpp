@@ -184,10 +184,10 @@ TMB_ROUTINE(0x209470, "_Error", calls, none)
                 // type: v0 SceMpegSys
                 {
                     const uint32_t callbacks = as<SceMpegSys>(sys)->callbacks;
-                    const uint64_t a1Value = call.reg64(sp);
+                    const uint64_t msgBufAt = call.reg64(sp);
                     callback = wide(callbacks) != 0;
                     call.leave(v0, callbacks);
-                    call.leave64(a1, a1Value);
+                    call.leave64(a1, msgBufAt);
                 }
             }
         }
@@ -237,21 +237,21 @@ TMB_ROUTINE(0x209310, "_clearOnce", calls, none)
         return;
     {
         const uint32_t base = fieldAt<&GameData::buffbase>(sym::o_buffbase);
-        const uint32_t v1Value = sym::o_mbcont;
-        const uint32_t a3Value = base + 0x3300;
-        const uint32_t a0Value = base + 0x1800;
-        const uint32_t a1Value = base + 0x1b00;
+        const uint32_t mbcontAt = sym::o_mbcont;
+        const uint32_t base3300At = base + 0x3300;
+        const uint32_t base1800At = base + 0x1800;
+        const uint32_t base1b00At = base + 0x1b00;
         call.write<uint32_t>(sym::o_mbcont, base);
         call.write<uint32_t>(sym::o_mbcont + 0x280, 0);
-        call.write<uint32_t>(sym::o_mbcont + 0x4, a0Value);
-        call.write<uint32_t>(sym::o_mbcont + 0x140, a1Value);
-        call.write<uint32_t>(sym::o_mbcont + 0x144, a3Value);
+        call.write<uint32_t>(sym::o_mbcont + 0x4, base1800At);
+        call.write<uint32_t>(sym::o_mbcont + 0x140, base1b00At);
+        call.write<uint32_t>(sym::o_mbcont + 0x144, base3300At);
         call.leave(v0, base);
-        call.leave(v1, v1Value);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
+        call.leave(v1, mbcontAt);
+        call.leave(a0, base1800At);
+        call.leave(a1, base1b00At);
         call.leave(a2, 0x4e0000);
-        call.leave(a3, a3Value);
+        call.leave(a3, base3300At);
     }
     call.close64(0x10, {{ra, 0}});
 }
@@ -387,10 +387,10 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     uint32_t buf2;
     uint32_t picHeight;
     uint32_t picWidth;
-    uint32_t s0Value;
+    uint32_t sizeNonNeg;
     uint64_t buffer;
-    uint32_t t4Value;
-    uint64_t t6Value;
+    uint32_t buf0At;
+    uint64_t physMask;
     uint64_t buffer4;
     enum
     {
@@ -418,25 +418,25 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
         picHeight = fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0);
         // o_picHeight;
         as<_initRefImagesFrame>(call.sp())->savedS0 = call.reg64(s0);
-        t6Value = 0xfffffffull;
+        physMask = 0xfffffffull;
         call.leave(v0, picHeight);
-        call.leave64(t6, t6Value);
+        call.leave64(t6, physMask);
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, picWidth, picHeight));
     {
         as<_initRefImagesFrame>(call.sp())->savedS2 = call.reg64(s2);
         buf0 = as<_initRefImagesFrame>(call.sp())->buf0;
         as<_initRefImagesFrame>(call.sp())->savedS1 = call.reg64(s1);
-        s0Value = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(v1));
-        const uint32_t v0Value = call.reg(v1) + 0x1ff;
-        call.leave(v0, v0Value);
+        sizeNonNeg = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(v1));
+        const uint32_t sizeRounded = call.reg(v1) + 0x1ff;
+        call.leave(v0, sizeRounded);
         call.leave(t4, buf0);
-        call.leave(s0, s0Value);
+        call.leave(s0, sizeNonNeg);
         call.leave(s2, 0x180);
     }
-    if (wide(s0Value) != 0)
+    if (wide(sizeNonNeg) != 0)
         call.leave64(v0, call.reg64(v1));
-    call.leave64(s1, wide(buf0) & t6Value);
+    call.leave64(s1, wide(buf0) & physMask);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 9));
     as<_initRefImagesFrame>(call.sp())->savedS3 = call.reg64(s3);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
@@ -445,11 +445,11 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
         as<_initRefImagesFrame>(call.sp())->savedS4 = call.reg64(s4);
         buf2 = as<_initRefImagesFrame>(call.sp())->buf2;
         buffer = call.reg64(s1) | 0x20000000ull;
-        const uint64_t t7Value = wide(buf1) & t6Value;
+        const uint64_t buf1Phys = wide(buf1) & physMask;
         as<MpegRefImage>(call.reg(a0))->buffer = static_cast<uint32_t>(buffer);
-        t4Value = call.reg(v1) + buf0;
-        buffer4 = t7Value | 0x20000000ull;
-        call.leave(t4, t4Value);
+        buf0At = call.reg(v1) + buf0;
+        buffer4 = buf1Phys | 0x20000000ull;
+        call.leave(t4, buf0At);
         call.leave(t5, buf1);
         call.leave64(t7, buffer4);
         call.leave64(s1, buffer);
@@ -460,20 +460,20 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x180u));
     {
         as<MpegRefImage>(call.reg(a1))->buffer = static_cast<uint32_t>(buffer4);
-        const uint64_t t4Value2 = wide(t4Value) & t6Value;
-        const uint64_t buffer2 = t4Value2 | 0x20000000ull;
+        const uint64_t buf0Phys = wide(buf0At) & physMask;
+        const uint64_t buffer2 = buf0Phys | 0x20000000ull;
         const uint64_t savedS2 = as<_initRefImagesFrame>(call.sp())->savedS2;
         const uint64_t savedS0 = as<_initRefImagesFrame>(call.sp())->savedS0;
-        const uint32_t t5Value = call.reg(v1) + buf1;
-        const uint32_t v0Value2 = call.reg(a0) + buf2;
-        const uint64_t v1Value = wide(buf2) & t6Value;
-        const uint64_t t5Value2 = wide(t5Value) & t6Value;
-        const uint64_t buffer6 = v1Value | 0x20000000ull;
-        const uint64_t v0Value3 = wide(v0Value2) & t6Value;
+        const uint32_t buf1At = call.reg(v1) + buf1;
+        const uint32_t buf2At = call.reg(a0) + buf2;
+        const uint64_t buf2Phys = wide(buf2) & physMask;
+        const uint64_t buf1PhysB = wide(buf1At) & physMask;
+        const uint64_t buffer6 = buf2Phys | 0x20000000ull;
+        const uint64_t buf2PhysB = wide(buf2At) & physMask;
         as<MpegRefImage>(call.reg(a2))->buffer = static_cast<uint32_t>(buffer6);
-        const uint64_t buffer3 = t5Value2 | 0x20000000ull;
+        const uint64_t buffer3 = buf1PhysB | 0x20000000ull;
         as<MpegRefImage>(call.reg(a3))->buffer = static_cast<uint32_t>(buffer);
-        const uint64_t buffer5 = v0Value3 | 0x20000000ull;
+        const uint64_t buffer5 = buf2PhysB | 0x20000000ull;
         as<MpegRefImage>(call.reg(t0))->buffer = static_cast<uint32_t>(buffer4);
         as<MpegRefImage>(call.reg(t1))->buffer = static_cast<uint32_t>(buffer6);
         as<MpegRefImage>(call.reg(t2))->buffer = static_cast<uint32_t>(buffer2);
@@ -509,7 +509,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
 TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
 {
     uint32_t profile_and_level_indication;
-    uint64_t v0Value3;
+    uint64_t chromaFormat;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -550,28 +550,28 @@ afterIpuSetMPEG1:
     if (call.callGuest(8, kNextBit, kAfterNextBit1, {argIn(a0, 0x1c)})) return;
 afterNextBit1:
     {
-        const uint64_t v0Value = call.reg64(v0);
-        const uint32_t v1Value = static_cast<uint32_t>(v0Value) >> 1;
-        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) >> 17;
-        const uint64_t s4Value = wide(v1Value) & 0xfffull;
-        v0Value3 = wide(v0Value2) & 0x3ull;
-        const uint32_t a0Value = static_cast<uint32_t>(v0Value) >> 13;
-        const uint32_t v1Value2 = static_cast<uint32_t>(v0Value) >> 15;
-        const uint64_t s3Value = wide(a0Value) & 0x3ull;
-        const uint64_t s2Value = wide(v1Value2) & 0x3ull;
-        fieldAt<&GameData::chroma_format>(0x4e0000u + 0x220c) = static_cast<uint32_t>(v0Value3);
-        call.leave64(v0, v0Value3);
-        call.leave(v1, v1Value2);
-        call.leave(a0, a0Value);
+        const uint64_t extBits = call.reg64(v0);
+        const uint32_t bitsShr1 = static_cast<uint32_t>(extBits) >> 1;
+        const uint32_t bitsShr17 = static_cast<uint32_t>(extBits) >> 17;
+        const uint64_t bitRateExt = wide(bitsShr1) & 0xfffull;
+        chromaFormat = wide(bitsShr17) & 0x3ull;
+        const uint32_t bitsShr13 = static_cast<uint32_t>(extBits) >> 13;
+        const uint32_t bitsShr15 = static_cast<uint32_t>(extBits) >> 15;
+        const uint64_t verticalSizeExt = wide(bitsShr13) & 0x3ull;
+        const uint64_t horizontalSizeExt = wide(bitsShr15) & 0x3ull;
+        fieldAt<&GameData::chroma_format>(0x4e0000u + 0x220c) = static_cast<uint32_t>(chromaFormat);
+        call.leave64(v0, chromaFormat);
+        call.leave(v1, bitsShr15);
+        call.leave(a0, bitsShr13);
         call.leave(a1, 0x4e0000);
-        call.leave64(s1, v0Value);
+        call.leave64(s1, extBits);
         bits = call.reg(s1);
-        call.leave64(s2, s2Value);
-        call.leave64(s3, s3Value);
-        call.leave64(s4, s4Value);
+        call.leave64(s2, horizontalSizeExt);
+        call.leave64(s3, verticalSizeExt);
+        call.leave64(s4, bitRateExt);
         bitRateExtension = call.reg(s4);
     }
-    if (v0Value3 != call.reg64(s0))
+    if (chromaFormat != call.reg64(s0))
     {
         {
             if (call.callGuest(8, kError, kAfterError1, {argIn(a0, 0x4f4af0u)})) return;
@@ -579,14 +579,14 @@ afterNextBit1:
     }
 afterError1:
     {
-        const uint32_t a0Value2 = bits >> 20;
-        const uint32_t v0Value4 = bits >> 19;
-        fieldAt<&GameData::profile_and_level_indication>(0x4e0000u + 0x2204) = a0Value2;
+        const uint32_t profileLevel = bits >> 20;
+        const uint32_t bitsShr19 = bits >> 19;
+        fieldAt<&GameData::profile_and_level_indication>(0x4e0000u + 0x2204) = profileLevel;
         // o_profile_and_level_indication;
-        const uint64_t v0Value5 = wide(v0Value4) & 0x1ull;
-        fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208) = static_cast<uint32_t>(v0Value5);
+        const uint64_t progressive = wide(bitsShr19) & 0x1ull;
+        fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208) = static_cast<uint32_t>(progressive);
         // o_progressive_sequence;
-        call.leave64(v0, v0Value5);
+        call.leave64(v0, progressive);
         call.leave(v1, 0x4e0000);
         call.leave(a0, 0x10);
         call.leave(s0, 0x4e0000);
@@ -594,28 +594,28 @@ afterError1:
     if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
 afterNextBit2:
     {
-        const uint64_t v0Value6 = call.reg64(v0);
-        const uint64_t v0Value7 = v0Value6 & 0x1full;
-        const uint32_t v1Value3 = static_cast<uint32_t>(v0Value6) >> 5;
-        const uint32_t a0Value3 = static_cast<uint32_t>(v0Value6) >> 7;
+        const uint64_t extBits2 = call.reg64(v0);
+        const uint64_t frameRateExtD = extBits2 & 0x1full;
+        const uint32_t bitsShr5 = static_cast<uint32_t>(extBits2) >> 5;
+        const uint32_t bitsShr7 = static_cast<uint32_t>(extBits2) >> 7;
         profile_and_level_indication = fieldAt<&GameData::profile_and_level_indication>(call.reg(s0) + 0x2204);
-        const uint64_t v1Value4 = wide(v1Value3) & 0x3ull;
-        const uint64_t a0Value4 = wide(a0Value3) & 0x1ull;
-        fieldAt<&GameData::frame_rate_extension_d>(0x4e0000u + 0x2218) = static_cast<uint32_t>(v0Value7);
+        const uint64_t frameRateExtN = wide(bitsShr5) & 0x3ull;
+        const uint64_t lowDelay = wide(bitsShr7) & 0x1ull;
+        fieldAt<&GameData::frame_rate_extension_d>(0x4e0000u + 0x2218) = static_cast<uint32_t>(frameRateExtD);
         // o_frame_rate_extension_d;
-        const uint32_t s0Value = static_cast<uint32_t>(v0Value6) >> 8;
-        fieldAt<&GameData::frame_rate_extension_n>(0x4e0000u + 0x2214) = static_cast<uint32_t>(v1Value4);
+        const uint32_t vbvSizeExt = static_cast<uint32_t>(extBits2) >> 8;
+        fieldAt<&GameData::frame_rate_extension_n>(0x4e0000u + 0x2214) = static_cast<uint32_t>(frameRateExtN);
         // o_frame_rate_extension_n;
-        fieldAt<&GameData::low_delay>(0x4e0000u + 0x2210) = static_cast<uint32_t>(a0Value4);
+        fieldAt<&GameData::low_delay>(0x4e0000u + 0x2210) = static_cast<uint32_t>(lowDelay);
         call.leave(v0, 0x48);
-        call.leave64(v1, v1Value4);
-        call.leave64(a0, a0Value4);
+        call.leave64(v1, frameRateExtN);
+        call.leave64(a0, lowDelay);
         call.leave(a1, 0x4e0000);
         call.leave(a2, 0x4e0000);
         call.leave(a3, 0x4e0000);
         call.leave(t0, profile_and_level_indication);
-        call.leave(s0, s0Value);
-        call.leave64(s1, v0Value6);
+        call.leave(s0, vbvSizeExt);
+        call.leave64(s1, extBits2);
         bits = call.reg(s1);
     }
     if (wide(profile_and_level_indication) != 0x48ull)
@@ -634,33 +634,33 @@ afterError2:
         // o_vertical_size;
         const uint32_t bit_rate_value = fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8);
         // o_bit_rate_value;
-        const uint32_t t0Value = bitRateExtension << 18;
+        const uint32_t bitRateHigh = bitRateExtension << 18;
         const uint32_t vbv_buffer_size_value = fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc);
         // o_vbv_buffer_size_value;
-        const uint32_t t1Value = call.reg(s0) << 10;
-        const uint32_t a0Value5 = call.reg(s2) << 12;
-        const uint64_t a1Value = wide(horizontal_size) & 0xfffull;
-        const uint32_t v0Value8 = call.reg(s3) << 12;
-        const uint64_t v1Value5 = wide(vertical_size) & 0xfffull;
-        const uint64_t a0Value6 = wide(a0Value5) | a1Value;
-        const uint64_t v0Value9 = wide(v0Value8) | v1Value5;
-        const uint32_t a3Value = bit_rate_value + t0Value;
-        const uint32_t a2Value = vbv_buffer_size_value + t1Value;
-        fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0) = static_cast<uint32_t>(a0Value6);
+        const uint32_t vbvSizeHigh = call.reg(s0) << 10;
+        const uint32_t horizontalHigh = call.reg(s2) << 12;
+        const uint64_t horizontalLow = wide(horizontal_size) & 0xfffull;
+        const uint32_t verticalHigh = call.reg(s3) << 12;
+        const uint64_t verticalLow = wide(vertical_size) & 0xfffull;
+        const uint64_t fullHorizontal = wide(horizontalHigh) | horizontalLow;
+        const uint64_t fullVertical = wide(verticalHigh) | verticalLow;
+        const uint32_t fullBitRate = bit_rate_value + bitRateHigh;
+        const uint32_t fullVbvSize = vbv_buffer_size_value + vbvSizeHigh;
+        fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0) = static_cast<uint32_t>(fullHorizontal);
         // o_horizontal_size;
-        fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4) = static_cast<uint32_t>(v0Value9);
+        fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4) = static_cast<uint32_t>(fullVertical);
         // o_vertical_size;
-        fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8) = a3Value;
+        fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8) = fullBitRate;
         // o_bit_rate_value;
-        fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc) = a2Value;
-        call.leave64(v0, v0Value9);
-        call.leave64(v1, v1Value5);
-        call.leave64(a0, a0Value6);
-        call.leave64(a1, a1Value);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
-        call.leave(t0, t0Value);
-        call.leave(t1, t1Value);
+        fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc) = fullVbvSize;
+        call.leave64(v0, fullVertical);
+        call.leave64(v1, verticalLow);
+        call.leave64(a0, fullHorizontal);
+        call.leave64(a1, horizontalLow);
+        call.leave(a2, fullVbvSize);
+        call.leave(a3, fullBitRate);
+        call.leave(t0, bitRateHigh);
+        call.leave(t1, vbvSizeHigh);
         call.leave(t2, 0x4e0000);
         call.leave(t3, 0x4e0000);
         call.leave(t4, 0x4e0000);
@@ -681,7 +681,7 @@ TMB_RESUMES(0x209c08, 0x209c38u, 0x209c40u, 0x209c7cu, 0x209ca0u, 0x209cf4u);
 // s1 0x4e0000, s0 0x4e0000.
 TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
 {
-    uint32_t a0Value2;
+    uint32_t verticalBelow2801;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
@@ -742,31 +742,31 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
     if (call.callGuest(8, kNextBit, kAfterNextBit1)) return;
 afterNextBit1:
     {
-        const uint64_t v0Value = call.reg64(v0);
-        const uint64_t a0Value = v0Value & 0xfull;
-        const uint32_t v1Value = static_cast<uint32_t>(v0Value) >> 4;
-        const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) >> 8;
-        const uint32_t t0Value = static_cast<uint32_t>(v0Value) >> 20;
-        const uint64_t v0Value3 = wide(v0Value2) & 0xfffull;
-        const uint64_t v1Value2 = wide(v1Value) & 0xfull;
-        fieldAt<&GameData::frame_rate_code>(0x4e0000u + 0x21f4) = static_cast<uint32_t>(a0Value);
+        const uint64_t headerBits = call.reg64(v0);
+        const uint64_t frameRateCode = headerBits & 0xfull;
+        const uint32_t bitsShr4 = static_cast<uint32_t>(headerBits) >> 4;
+        const uint32_t bitsShr8 = static_cast<uint32_t>(headerBits) >> 8;
+        const uint32_t horizontalSize = static_cast<uint32_t>(headerBits) >> 20;
+        const uint64_t verticalSize = wide(bitsShr8) & 0xfffull;
+        const uint64_t aspectRatio = wide(bitsShr4) & 0xfull;
+        fieldAt<&GameData::frame_rate_code>(0x4e0000u + 0x21f4) = static_cast<uint32_t>(frameRateCode);
         // o_frame_rate_code;
-        fieldAt<&GameData::aspect_ratio_information>(0x4e0000u + 0x21f0) = static_cast<uint32_t>(v1Value2);
+        fieldAt<&GameData::aspect_ratio_information>(0x4e0000u + 0x21f0) = static_cast<uint32_t>(aspectRatio);
         // o_aspect_ratio_information;
-        a0Value2 = static_cast<int64_t>(v0Value3) < 2801;
-        fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0) = t0Value;
+        verticalBelow2801 = static_cast<int64_t>(verticalSize) < 2801;
+        fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0) = horizontalSize;
         // o_horizontal_size;
-        fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4) = static_cast<uint32_t>(v0Value3);
-        call.leave64(v0, v0Value3);
-        call.leave64(v1, v1Value2);
-        call.leave(a0, a0Value2);
+        fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4) = static_cast<uint32_t>(verticalSize);
+        call.leave64(v0, verticalSize);
+        call.leave64(v1, aspectRatio);
+        call.leave(a0, verticalBelow2801);
         call.leave(a1, 0x4e0000);
         call.leave(a2, 0x4e0000);
         call.leave(a3, 0x4e0000);
-        call.leave(t0, t0Value);
+        call.leave(t0, horizontalSize);
         call.leave(t1, 0x4e0000);
     }
-    if (wide(a0Value2) == 0)
+    if (wide(verticalBelow2801) == 0)
     {
         {
             if (call.callGuest(8, kError, kAfterError, {argIn(a0, 0x4f4ad8u)})) return;
@@ -778,19 +778,19 @@ afterError:
     if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
 afterNextBit2:
     {
-        const uint64_t v0Value4 = call.reg64(v0);
-        const uint32_t v0Value5 = static_cast<uint32_t>(v0Value4) >> 1;
-        const uint32_t a3Value = static_cast<uint32_t>(v0Value4) >> 12;
-        const uint64_t v1Value3 = v0Value4 & 0x1ull;
-        const uint64_t v0Value6 = wide(v0Value5) & 0x3ffull;
-        fieldAt<&GameData::constrained_parameters_flag>(0x4e0000u + 0x2200) = static_cast<uint32_t>(v1Value3);
+        const uint64_t headerBits2 = call.reg64(v0);
+        const uint32_t bitsShr1 = static_cast<uint32_t>(headerBits2) >> 1;
+        const uint32_t bitRate = static_cast<uint32_t>(headerBits2) >> 12;
+        const uint64_t constrainedFlag = headerBits2 & 0x1ull;
+        const uint64_t vbvSize = wide(bitsShr1) & 0x3ffull;
+        fieldAt<&GameData::constrained_parameters_flag>(0x4e0000u + 0x2200) = static_cast<uint32_t>(constrainedFlag);
         // o_constrained_parameters_flag;
-        fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc) = static_cast<uint32_t>(v0Value6);
+        fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc) = static_cast<uint32_t>(vbvSize);
         // o_vbv_buffer_size_value;
-        fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8) = a3Value;
-        call.leave64(v0, v0Value6);
-        call.leave64(v1, v1Value3);
-        if (call.callGuest(8, kNextBit, kAfterNextBit3, {argIn(a0, 1), argIn(a1, 0x4e0000), argIn(a2, 0x4e0000), argIn(a3, a3Value)})) return;
+        fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8) = bitRate;
+        call.leave64(v0, vbvSize);
+        call.leave64(v1, constrainedFlag);
+        if (call.callGuest(8, kNextBit, kAfterNextBit3, {argIn(a0, 1), argIn(a1, 0x4e0000), argIn(a2, 0x4e0000), argIn(a3, bitRate)})) return;
     }
 afterNextBit3:
     fieldAt<&GameData::load_intra_quantizer_matrix>(call.reg(s0) + 0x2960) = call.reg(v0);
@@ -851,10 +851,10 @@ TMB_RESUMES(0x2095c0, 0x2095e8u, 0x209638u, 0x209644u, 0x209678u, 0x209688u, 0x2
 TMB_ROUTINE(0x209718, "_initSeq", calls, none)
 {
     uint32_t height;
-    uint32_t t4Value;
-    uint32_t v1Value;
-    uint32_t a1Value;
-    uint32_t a2Value;
+    uint32_t isMpeg2Saved;
+    uint32_t pixelHeight;
+    uint32_t chromaHeight;
+    uint32_t pixelWidth;
     uint32_t isMpeg2;
     uint32_t progressive_sequence;
     uint32_t width;
@@ -911,12 +911,12 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
             // o_isMpeg2;
             // type: sceMpeg SceMpeg
             const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(sceMpeg))->sys;
-            const uint64_t t3Value = sceMpeg;
-            t4Value = isMpeg2;
+            const uint64_t sceMpegSaved = sceMpeg;
+            isMpeg2Saved = isMpeg2;
             sceMpegSys = sys;
             call.leave(v0, 0x4e0000);
-            call.leave64(t3, t3Value);
-            call.leave(t4, t4Value);
+            call.leave64(t3, sceMpegSaved);
+            call.leave(t4, isMpeg2Saved);
             call.leave(fp, sys);
         }
     }
@@ -947,15 +947,15 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         // o_horizontal_size;
         // o_heightMB;
         const uint32_t horizontal_sizePlus15 = horizontal_size + 0xf;
-        const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(horizontal_sizePlus15) >> 4);
-        fieldAt<&GameData::widthMB>(0x4e0000u + 0x21e8) = v0Value2;
-        call.leave(v0, v0Value2);
+        const uint32_t mbWidth = static_cast<uint32_t>(static_cast<int32_t>(horizontal_sizePlus15) >> 4);
+        fieldAt<&GameData::widthMB>(0x4e0000u + 0x21e8) = mbWidth;
+        call.leave(v0, mbWidth);
         call.leave(v1, 0x4e0000);
         call.leave(a0, 0x4e0000);
         call.leave(a1, 0x4e0000);
         call.leave(a2, sym::o_heightMB.address);
     }
-    if (wide(t4Value) != 0)
+    if (wide(isMpeg2Saved) != 0)
     {
         {
             progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
@@ -971,9 +971,9 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         {
             const uint32_t vertical_size = fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4);
             const uint32_t vertical_sizePlus31 = vertical_size + 0x1f;
-            const uint32_t v0Value4 = static_cast<uint32_t>(static_cast<int32_t>(vertical_sizePlus31) >> 5);
-            const uint32_t v0Value5 = v0Value4 << 1;
-            call.leave(v0, v0Value5);
+            const uint32_t fieldMbRows = static_cast<uint32_t>(static_cast<int32_t>(vertical_sizePlus31) >> 5);
+            const uint32_t mbRowsDoubled = fieldMbRows << 1;
+            call.leave(v0, mbRowsDoubled);
         }
         goto storeHeight;
     }
@@ -983,8 +983,8 @@ readHeight:
     {
         const uint32_t vertical_size2 = fieldAt<&GameData::vertical_size>(call.reg(v1) + 0x21e4);
         const uint32_t vertical_size2Plus15 = vertical_size2 + 0xf;
-        const uint32_t v0Value7 = static_cast<uint32_t>(static_cast<int32_t>(vertical_size2Plus15) >> 4);
-        call.leave(v0, v0Value7);
+        const uint32_t mbRows = static_cast<uint32_t>(static_cast<int32_t>(vertical_size2Plus15) >> 4);
+        call.leave(v0, mbRows);
     }
 storeHeight:
     {
@@ -993,25 +993,25 @@ storeHeight:
         const uint32_t heightMB = fieldAt<&GameData::heightMB>(call.reg(a1) + 0x21ec);
         // type: t3 SceMpeg
         width = as<SceMpeg>(call.reg(t3))->width;
-        a2Value = widthMB << 4;
-        v1Value = heightMB << 4;
-        fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc) = a2Value;
+        pixelWidth = widthMB << 4;
+        pixelHeight = heightMB << 4;
+        fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc) = pixelWidth;
         // o_picWidth;
-        fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0) = v1Value;
+        fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0) = pixelHeight;
         call.leave(v0, widthMB);
-        call.leave(v1, v1Value);
+        call.leave(v1, pixelHeight);
         call.leave(a0, width);
-        call.leave(a2, a2Value);
+        call.leave(a2, pixelWidth);
         call.leave(s6, 0x4e0000);
         call.leave(s7, 0x4e0000);
     }
-    if (wide(a2Value) == wide(width))
+    if (wide(pixelWidth) == wide(width))
     {
         // type: t3 SceMpeg
         height = as<SceMpeg>(call.reg(t3))->height;
         call.leave(v0, height);
         call.leave64(ra, as<_initSeqFrame>(call.sp())->savedRa);
-        if (wide(v1Value) == wide(height))
+        if (wide(pixelHeight) == wide(height))
             goto sameSize;
     }
     call.leave(s0, 0x180);
@@ -1020,20 +1020,20 @@ storeHeight:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x180u));
     {
         as<SceMpeg>(call.reg(t3))->width = call.reg(a2);
-        const uint32_t a0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1);
-        a1Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1);
-        const uint32_t s1Value = sceMpegSys + 0x108;
-        fieldAt<&GameData::cWidth>(0x4e0000u + 0x21d4) = a0Value2;
+        const uint32_t chromaWidth = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1);
+        chromaHeight = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1);
+        const uint32_t sysPlus108At = sceMpegSys + 0x108;
+        fieldAt<&GameData::cWidth>(0x4e0000u + 0x21d4) = chromaWidth;
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x4e0000);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
-        call.leave(s1, s1Value);
+        call.leave(a0, chromaWidth);
+        call.leave(a1, chromaHeight);
+        call.leave(s1, sysPlus108At);
     }
     // o_cWidth;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s0)));
     call.move(a0, s1);
-    fieldAt<&GameData::cHeight>(0x4e0000u + 0x21d8) = a1Value;
+    fieldAt<&GameData::cHeight>(0x4e0000u + 0x21d8) = chromaHeight;
     // o_cHeight;
     call.leave(s0, call.reg(s0) >> 8);
     if (call.callGuest(8, kAlalcFree, kAfterAlalcFree)) return;
@@ -1095,10 +1095,10 @@ afterRefImageInit3:
         const uint32_t picHeight = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
         const uint64_t refImage = call.reg64(s3);
         const uint32_t picWidth = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
-        const uint32_t v0Value8 = picHeight >> 31;
-        const uint32_t a2Value2 = picHeight + v0Value8;
-        const uint32_t height3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 1);
-        call.leave(v0, v0Value8);
+        const uint32_t signBit = picHeight >> 31;
+        const uint32_t heightRounded = picHeight + signBit;
+        const uint32_t height3 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded) >> 1);
+        call.leave(v0, signBit);
         if (call.callGuest(8, kRefImageInit, kAfterRefImageInit4, {argIn64(a0, refImage), argIn(a1, picWidth), argIn(a2, height3)})) return;
     }
 afterRefImageInit4:
@@ -1106,10 +1106,10 @@ afterRefImageInit4:
         const uint32_t picHeight2 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
         const uint64_t refImage2 = call.reg64(s4);
         const uint32_t picWidth2 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
-        const uint32_t v0Value9 = picHeight2 >> 31;
-        const uint32_t a2Value4 = picHeight2 + v0Value9;
-        const uint32_t height4 = static_cast<uint32_t>(static_cast<int32_t>(a2Value4) >> 1);
-        call.leave(v0, v0Value9);
+        const uint32_t signBit2 = picHeight2 >> 31;
+        const uint32_t heightRounded2 = picHeight2 + signBit2;
+        const uint32_t height4 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded2) >> 1);
+        call.leave(v0, signBit2);
         if (call.callGuest(8, kRefImageInit, kAfterRefImageInit5, {argIn64(a0, refImage2), argIn(a1, picWidth2), argIn(a2, height4)})) return;
     }
 afterRefImageInit5:
@@ -1117,10 +1117,10 @@ afterRefImageInit5:
         const uint32_t picHeight3 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
         const uint64_t refImage3 = call.reg64(s5);
         const uint32_t picWidth3 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
-        const uint32_t v0Value10 = picHeight3 >> 31;
-        const uint32_t a2Value6 = picHeight3 + v0Value10;
-        const uint32_t height5 = static_cast<uint32_t>(static_cast<int32_t>(a2Value6) >> 1);
-        call.leave(v0, v0Value10);
+        const uint32_t signBit3 = picHeight3 >> 31;
+        const uint32_t heightRounded3 = picHeight3 + signBit3;
+        const uint32_t height5 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded3) >> 1);
+        call.leave(v0, signBit3);
         if (call.callGuest(8, kRefImageInit, kAfterRefImageInit6, {argIn64(a0, refImage3), argIn(a1, picWidth3), argIn(a2, height5)})) return;
     }
 afterRefImageInit6:
@@ -1128,10 +1128,10 @@ afterRefImageInit6:
         const uint32_t picHeight4 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
         // o_refBot0;
         const uint32_t picWidth4 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
-        const uint32_t v0Value11 = picHeight4 >> 31;
-        const uint32_t a2Value8 = picHeight4 + v0Value11;
-        const uint32_t height6 = static_cast<uint32_t>(static_cast<int32_t>(a2Value8) >> 1);
-        call.leave(v0, v0Value11);
+        const uint32_t signBit4 = picHeight4 >> 31;
+        const uint32_t heightRounded4 = picHeight4 + signBit4;
+        const uint32_t height6 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded4) >> 1);
+        call.leave(v0, signBit4);
         if (call.callGuest(8, kRefImageInit, kAfterRefImageInit7, {argIn(a0, sym::o_refBot0.address), argIn(a1, picWidth4), argIn(a2, height6)})) return;
     }
 afterRefImageInit7:
@@ -1139,10 +1139,10 @@ afterRefImageInit7:
         const uint32_t picHeight5 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
         // o_refBot1;
         const uint32_t picWidth5 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
-        const uint32_t v0Value12 = picHeight5 >> 31;
-        const uint32_t a2Value10 = picHeight5 + v0Value12;
-        const uint32_t height2 = static_cast<uint32_t>(static_cast<int32_t>(a2Value10) >> 1);
-        call.leave(v0, v0Value12);
+        const uint32_t signBit5 = picHeight5 >> 31;
+        const uint32_t heightRounded5 = picHeight5 + signBit5;
+        const uint32_t height2 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded5) >> 1);
+        call.leave(v0, signBit5);
         if (call.callGuest(8, kRefImageInit, kAfterRefImageInit8, {argIn(a0, sym::o_refBot1.address), argIn(a1, picWidth5), argIn(a2, height2)})) return;
     }
 afterRefImageInit8:
@@ -1150,13 +1150,13 @@ afterRefImageInit8:
         const uint32_t picHeight6 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
         // o_refBot2;
         const uint32_t picWidth6 = fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc);
-        const uint32_t v0Value13 = picHeight6 >> 31;
-        const uint32_t a2Value12 = picHeight6 + v0Value13;
-        const uint32_t a2Value13 = static_cast<uint32_t>(static_cast<int32_t>(a2Value12) >> 1);
-        call.leave(v0, v0Value13);
+        const uint32_t signBit6 = picHeight6 >> 31;
+        const uint32_t heightRounded6 = picHeight6 + signBit6;
+        const uint32_t halfHeight6 = static_cast<uint32_t>(static_cast<int32_t>(heightRounded6) >> 1);
+        call.leave(v0, signBit6);
         call.leave(a0, sym::o_refBot2.address);
         call.leave(a1, picWidth6);
-        call.leave(a2, a2Value13);
+        call.leave(a2, halfHeight6);
     }
     finish();
     call.jumpGuest(kRefImageInit);
@@ -1281,9 +1281,9 @@ TMB_RESUMES(0x209360, 0x209378u);
 // the tag pointer, t1 = 0xff40, t4 = 0x0fffffff, t6 = 3 (REF), t5 = -1, t7 the buffers' page (0x750000).
 TMB_ROUTINE(0x2094c8, "_sendDataToIPU", calls, none)
 {
-    uint64_t a0Value2;
-    uint64_t v0Value4;
-    uint64_t v1Value;
+    uint64_t addrAndId;
+    uint64_t qwcLow;
+    uint64_t tagPhys;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, left = 8, maxChunk = 9, data = 10, tag = 11, physMask = 12, minusOne = 13, refId = 14, page = 15
@@ -1307,12 +1307,12 @@ TMB_ROUTINE(0x2094c8, "_sendDataToIPU", calls, none)
     call.leave(v0, 0xfff0000);
     call.leave(v1, call.reg(page) - 0x4000); // o_bstag
     {
-        v1Value = call.reg64(v1) & 0xfffffffull;
+        tagPhys = call.reg64(v1) & 0xfffffffull;
         call.leave64(v0, 0xfffffffull);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, tagPhys);
         call.leave(a2, 0x20000000);
     }
-    call.leave64(tag, v1Value | 0x20000000ull);
+    call.leave64(tag, tagPhys | 0x20000000ull);
     call.move(left, a1);
     call.move(data, a0);
     if (static_cast<int64_t>(call.reg64(left)) <= 0)
@@ -1339,18 +1339,18 @@ tagLoop:
     if (call.reg64(left) != 0)
         call.leave64(v1, call.reg64(refId));
     {
-        const uint32_t v0Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4);
-        const uint64_t a0Value = call.reg64(a0) << 32;
-        const uint64_t v1Value2 = call.reg64(v1) << 28;
-        const uint64_t v0Value3 = wide(v0Value2) << 32;
-        a0Value2 = a0Value | v1Value2;
-        v0Value4 = v0Value3 >> 32;
-        call.leave64(v0, v0Value4);
-        call.leave64(v1, v1Value2);
-        call.leave64(a0, a0Value2);
+        const uint32_t chunkQwc = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4);
+        const uint64_t addrHigh = call.reg64(a0) << 32;
+        const uint64_t tagIdBits = call.reg64(v1) << 28;
+        const uint64_t qwcHigh = wide(chunkQwc) << 32;
+        addrAndId = addrHigh | tagIdBits;
+        qwcLow = qwcHigh >> 32;
+        call.leave64(v0, qwcLow);
+        call.leave64(v1, tagIdBits);
+        call.leave64(a0, addrAndId);
     }
     call.leave(data, call.reg(data) + call.reg(a3));
-    call.leave64(a0, a0Value2 | v0Value4);
+    call.leave64(a0, addrAndId | qwcLow);
     call.write<uint64_t>(call.reg(tag), call.reg64(a0));
     call.leave(tag, call.reg(tag) + 0x10);
     if (static_cast<int64_t>(call.reg64(left)) > 0) { if (call.checkpoint(32, kTagLoop)) { return; } goto tagLoop; }
@@ -1358,10 +1358,10 @@ start:
     call.leave(v0, 0xfff0000);
     call.leave(a0, call.reg(page) - 0x4000);
     {
-        const uint64_t a0Value3 = call.reg64(a0) & 0xfffffffull;
+        const uint64_t bstagPhys = call.reg64(a0) & 0xfffffffull;
         call.leave(v0, 0x10000000);
         call.leave64(v1, 0x1000b430ull);
-        call.leave64(a0, a0Value3);
+        call.leave64(a0, bstagPhys);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D4_TADR
     call.leave64(v0, call.reg64(v0) | 0xb420ull);
@@ -1381,7 +1381,7 @@ TMB_RESUMES(0x2094c8, 0x209508u, 0x209560u);
 // o_theSceMpeg, {3}) (end). s2 = mp, s0 = matrices, s1 the libmpeg page (0x4e0000).
 TMB_ROUTINE(0x209b48, "_setDefaultQM", calls, none)
 {
-    uint64_t v0Value2;
+    uint64_t physMask;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, matrices = 16, page = 17, mp = 18, sp = 29, ra = 31
@@ -1429,11 +1429,11 @@ idle1:
     if (call.callGuest(8, kWaitIpuIdle, kIdle2)) return;
 idle2:
     {
-        v0Value2 = 0xfffffffull;
-        call.leave64(v0, v0Value2);
+        physMask = 0xfffffffull;
+        call.leave64(v0, physMask);
         call.leave64(v1, 0x1000b410ull);
     }
-    call.leave64(matrices, call.reg64(matrices) & v0Value2);
+    call.leave64(matrices, call.reg64(matrices) & physMask);
     call.leave(a0, 0x10000000);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(matrices)); // D4_MADR
     call.leave64(a0, call.reg64(a0) | 0xb420ull);
@@ -1452,9 +1452,9 @@ idle3:
     call.leave(a0, call.read<uint32_t>(call.reg(page) + 0x20ac));
     {
         as<_setDefaultQMFrame>(call.sp())->callbackKind = 3u;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t callbackArgAt = call.reg64(sp);
         call.leave(v0, 3);
-        if (call.callGuest(8, kDispatchMpegCallback, kEnded, {argIn64(a1, a1Value)})) return;
+        if (call.callGuest(8, kDispatchMpegCallback, kEnded, {argIn64(a1, callbackArgAt)})) return;
     }
 ended:
     return finish();

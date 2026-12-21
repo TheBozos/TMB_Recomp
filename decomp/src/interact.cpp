@@ -126,12 +126,12 @@ TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
     };
     // type: a0 GameData 0x1f1a20
     {
-        const uint32_t a1Value = call.reg(a1) << 2;
-        const uint32_t a0Value = interactives + a1Value;
-        const uint32_t shellInteractives = element<&GameData::shellInteractives>(a0Value);
+        const uint32_t slotOffset = call.reg(a1) << 2;
+        const uint32_t slotAt = interactives + slotOffset;
+        const uint32_t shellInteractives = element<&GameData::shellInteractives>(slotAt);
         call.leave(v0, shellInteractives);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
+        call.leave(a0, slotAt);
+        call.leave(a1, slotOffset);
     }
 }
 TMB_WAITS(0x142d88);
@@ -151,7 +151,7 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
     uint32_t game4;
     uint32_t game5;
     uint32_t game6;
-    uint64_t a0Value;
+    uint64_t thisAdjust;
     uint32_t dispatchHitJumps;
     uint64_t flags488Byte5;
     uint32_t state;
@@ -159,10 +159,10 @@ TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
     uint32_t state3;
     uint32_t state4;
     uint32_t state5;
-    uint32_t v0Value4;
-    uint32_t v0Value5;
-    uint64_t v1Value;
-    uint32_t v1Value6;
+    uint32_t indexBelowCount;
+    uint32_t typeInRange;
+    uint64_t notBlockOne;
+    uint32_t hitMethod;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
@@ -246,16 +246,16 @@ afterIsInteractiveAVehicle1:
             if (flags488Byte5 == 0)
                 goto checkIndex;
             {
-                const uint64_t v0Value2 = call.reg64(v0) | 0x560ull;
-                const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+                const uint64_t blockOffset = call.reg64(v0) | 0x560ull;
+                const uint32_t destructiblesBlock = call.reg(a1) + static_cast<uint32_t>(blockOffset);
                 // type: v0Value3 TheGame 0x150560
-                const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
-                v1Value = wide(hitInfoByWeapon) ^ 0x1ull;
-                call.leave(v0, v0Value3);
-                call.leave64(v1, v1Value);
+                const uint32_t hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(destructiblesBlock + 0x8);
+                notBlockOne = wide(hitInfoByWeapon) ^ 0x1ull;
+                call.leave(v0, destructiblesBlock);
+                call.leave64(v1, notBlockOne);
                 call.leave(a0, 0x3e8);
             }
-            if (v1Value == 0)
+            if (notBlockOne == 0)
                 call.leave64(s2, 0x3e8ull);
         }
     }
@@ -265,37 +265,37 @@ checkIndex:
         goto done;
     {
         const uint32_t shellInteractives = element<&GameData::shellInteractives>(self + 0x4000);
-        v0Value4 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(shellInteractives));
+        indexBelowCount = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(shellInteractives));
     }
     {
-        const bool c = wide(v0Value4) == 0;
+        const bool c = wide(indexBelowCount) == 0;
         call.leave(v0, call.reg(s1) << 2);
         if (c)
             goto done;
     }
     {
-        const uint32_t v1Value2 = self + call.reg(v0);
-        const uint32_t shellInteractives2 = element<&GameData::shellInteractives>(v1Value2 + 0x2000);
-        const uint32_t shellInteractives3 = element<&GameData::shellInteractives>(v1Value2);
+        const uint32_t slotAt = self + call.reg(v0);
+        const uint32_t shellInteractives2 = element<&GameData::shellInteractives>(slotAt + 0x2000);
+        const uint32_t shellInteractives3 = element<&GameData::shellInteractives>(slotAt);
         const uint32_t shellInteractives2Minus1 = shellInteractives2 - 0x1;
-        v0Value5 = wide(shellInteractives2Minus1) < 0xcull;
+        typeInRange = wide(shellInteractives2Minus1) < 0xcull;
         call.leave(v1, shellInteractives2Minus1);
         call.leave(a0, shellInteractives2);
         call.leave(s1, shellInteractives3);
     }
     {
-        const bool c = wide(v0Value5) == 0;
+        const bool c = wide(typeInRange) == 0;
         call.leave(v0, 0x4e0000);
         if (c)
             goto done;
     }
     {
-        const uint32_t v1Value4 = call.reg(v1) << 2;
-        const uint32_t v0Value6 = call.reg(v0) + 0x6f40;
-        const uint32_t v1Value5 = v1Value4 + v0Value6;
-        dispatchHitJumps = element<&GameConst::dispatchHitJumps>(v1Value5);
-        call.leave(v0, v0Value6);
-        call.leave(v1, v1Value5);
+        const uint32_t typeOffset = call.reg(v1) << 2;
+        const uint32_t jumpTable = call.reg(v0) + 0x6f40;
+        const uint32_t jumpAt = typeOffset + jumpTable;
+        dispatchHitJumps = element<&GameConst::dispatchHitJumps>(jumpAt);
+        call.leave(v0, jumpTable);
+        call.leave(v1, jumpAt);
         call.leave(a0, dispatchHitJumps);
     }
     {
@@ -321,19 +321,19 @@ virtualHit:
     if (wide(word) == 0)
         goto afterFinalBossTakeHit;
     {
-        const uint32_t v0Value7 = call.read<uint32_t>(call.reg(t0));
-        const uint64_t s2Value = call.reg64(s2);
-        const uint64_t s0Value = call.reg64(s0);
-        a0Value = static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(v0Value7 + 0x10)));
-        v1Value6 = call.read<uint32_t>(v0Value7 + 0x14);
-        call.leave(v0, v0Value7);
-        call.leave(v1, v1Value6);
-        call.leave64(a2, s2Value);
-        call.leave64(a3, s0Value);
+        const uint32_t vtable = call.read<uint32_t>(call.reg(t0));
+        const uint64_t damageSaved = call.reg64(s2);
+        const uint64_t indexSaved = call.reg64(s0);
+        thisAdjust = static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(vtable + 0x10)));
+        hitMethod = call.read<uint32_t>(vtable + 0x14);
+        call.leave(v0, vtable);
+        call.leave(v1, hitMethod);
+        call.leave64(a2, damageSaved);
+        call.leave64(a3, indexSaved);
     }
     {
-        const uint32_t target = v1Value6;
-        if (call.callGuest(8, target, kAfterVirtualHit, {argIn(a0, call.reg(t0) + static_cast<uint32_t>(a0Value))})) return;
+        const uint32_t target = hitMethod;
+        if (call.callGuest(8, target, kAfterVirtualHit, {argIn(a0, call.reg(t0) + static_cast<uint32_t>(thisAdjust))})) return;
     }
 afterVirtualHit:
     call.leave64(ra, as<InteractivesDispatchHitFrame>(call.sp())->savedRa);

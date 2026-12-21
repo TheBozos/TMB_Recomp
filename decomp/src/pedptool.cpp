@@ -51,9 +51,9 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     uint32_t spawnCount2;
     uint32_t pedPointFileGroupPlus16;
     uint32_t groupCount2Below21;
-    uint32_t v0Value3;
+    uint32_t below49;
     uint32_t spawnCount2Below19;
-    uint64_t v1Value3;
+    uint64_t currentVersion;
     enum
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, groupsLeft = 20, version = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
@@ -137,18 +137,18 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     call.open64(0xc0, {{s1, 0x30}, {ra, 0xa0}, {s7, 0x90}, {s6, 0x80}, {version, 0x70}, {groupsLeft, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
     {
         const uint32_t game = sdata->game;
-        const uint32_t v0Value = game + 0x1b0000u;
-        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t gameHi = game + 0x1b0000u;
+        const uint64_t toolArg = call.reg64(a0);
         const uint64_t destination = call.reg64(sp);
         as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        const uint32_t a1Value = level << 5;
-        const uint32_t source = a1Value + sym::dbFilenames_24c450.address;
-        call.leave(v0, v0Value);
+        const uint32_t level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
+        const uint32_t fileNameOffset = level << 5;
+        const uint32_t source = fileNameOffset + sym::dbFilenames_24c450.address;
+        call.leave(v0, gameHi);
         call.leave(v1, sym::dbFilenames_24c450.address);
         call.leave64(a0, destination);
         call.leave(a1, source);
-        call.leave64(s1, a0Value);
+        call.leave64(s1, toolArg);
         pedWorldManager = call.reg(s1);
     }
     if (call.callGuest(8, kStrcpy, kNamed)) return;
@@ -276,8 +276,8 @@ groups:
     if (wide(groupCount2Below21) == 0)
     {
         {
-            const uint64_t a1Value4 = wide(groupCount2) & 0xffull;
-            if (call.callGuest(8, kPrintf, kGroupsTrimmed, {argIn(a0, 0x4e7510u), argIn64(a1, a1Value4), argIn(a2, 0x14)})) return;
+            const uint64_t groupCountByte = wide(groupCount2) & 0xffull;
+            if (call.callGuest(8, kPrintf, kGroupsTrimmed, {argIn(a0, 0x4e7510u), argIn64(a1, groupCountByte), argIn(a2, 0x14)})) return;
         }
     groupsTrimmed:
         call.leave(v1, 0x14);
@@ -295,15 +295,15 @@ groupCount:
     call.leave(v1, as<PedPointFileGroup>(pedPointFileGroup)->pointCount);
 groupLoop:
     {
-        const uint32_t s2Value2 = pedPointFileGroup + 1;
-        const uint64_t v1Value2 = call.reg64(v1);
-        v0Value3 = v1Value2 < 0x31ull;
+        const uint32_t nextByte = pedPointFileGroup + 1;
+        const uint64_t readValue = call.reg64(v1);
+        below49 = readValue < 0x31ull;
         fieldAt<&PedAttractGroup::pointCount>(pedWorldManager) = call.reg(v1);
-        call.leave(v0, v0Value3);
-        call.leave(s2, s2Value2);
+        call.leave(v0, below49);
+        call.leave(s2, nextByte);
         pedPointFileGroup = call.reg(s2);
     }
-    if (wide(v0Value3) == 0)
+    if (wide(below49) == 0)
     {
         if (call.callGuest(8, kPrintf, kPointsTrimmed, {argIn64(a1, call.reg64(v1) & 0xffull), argIn(a0, call.reg(s7) + 0x7548), argIn(a2, 0x30)})) return;
     pointsTrimmed:
@@ -313,12 +313,12 @@ groupLoop:
 spawnCount:
     {
         spawnCount2 = as<PedPointFileGroup>(pedPointFileGroup - 0x1)->spawnCount;
-        const uint32_t s2Value3 = pedPointFileGroup + 1;
+        const uint32_t nextByte2 = pedPointFileGroup + 1;
         spawnCount2Below19 = wide(spawnCount2) < 0x13ull;
         fieldAt<&PedAttractGroup::spawnCount>(pedWorldManager + 0x1) = spawnCount2;
         call.leave(v0, spawnCount2Below19);
         call.leave(v1, spawnCount2);
-        call.leave(s2, s2Value3);
+        call.leave(s2, nextByte2);
         pedPointFileGroup = call.reg(s2);
     }
     if (wide(spawnCount2Below19) == 0)
@@ -331,25 +331,25 @@ spawnCount:
     }
 copyGroup:
     {
-        const uint64_t v0Value6 = tmb::decomp::lifted::ldl(call, (pedPointFileGroup + 7), call.reg64(v0));
-        const uint64_t v0Value7 = tmb::decomp::lifted::ldr(call, pedPointFileGroup, v0Value6);
-        const uint64_t v1Value4 = tmb::decomp::lifted::ldl(call, (pedPointFileGroup + 0xf), call.reg64(v1));
-        const uint64_t v1Value5 = tmb::decomp::lifted::ldr(call, (pedPointFileGroup + 8), v1Value4);
-        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x17), v0Value7);
-        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x10), v0Value7);
-        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x1f), v1Value5);
-        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x18), v1Value5);
+        const uint64_t vectorPart = tmb::decomp::lifted::ldl(call, (pedPointFileGroup + 7), call.reg64(v0));
+        const uint64_t vectorLow = tmb::decomp::lifted::ldr(call, pedPointFileGroup, vectorPart);
+        const uint64_t vectorPart2 = tmb::decomp::lifted::ldl(call, (pedPointFileGroup + 0xf), call.reg64(v1));
+        const uint64_t vectorHigh = tmb::decomp::lifted::ldr(call, (pedPointFileGroup + 8), vectorPart2);
+        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x17), vectorLow);
+        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x10), vectorLow);
+        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x1f), vectorHigh);
+        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x18), vectorHigh);
         pedPointFileGroupPlus16 = pedPointFileGroup + 0x10;
         const uint32_t pedWorldManagerPlus48 = pedWorldManager + 0x30;
-        const uint64_t a2Value2 = tmb::decomp::lifted::ldl(call, (pedPointFileGroupPlus16 + 7), call.reg64(a2));
-        const uint64_t a2Value3 = tmb::decomp::lifted::ldr(call, pedPointFileGroupPlus16, a2Value2);
-        const uint64_t v0Value8 = tmb::decomp::lifted::ldl(call, (pedPointFileGroupPlus16 + 0xf), v0Value7);
-        const uint64_t v0Value9 = tmb::decomp::lifted::ldr(call, (pedPointFileGroupPlus16 + 8), v0Value8);
-        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x27), a2Value3);
-        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x20), a2Value3);
-        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x2f), v0Value9);
-        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x28), v0Value9);
-        call.leave64(v1, v1Value5);
+        const uint64_t vector2Part = tmb::decomp::lifted::ldl(call, (pedPointFileGroupPlus16 + 7), call.reg64(a2));
+        const uint64_t vector2Low = tmb::decomp::lifted::ldr(call, pedPointFileGroupPlus16, vector2Part);
+        const uint64_t vector2Part2 = tmb::decomp::lifted::ldl(call, (pedPointFileGroupPlus16 + 0xf), vectorLow);
+        const uint64_t vector2High = tmb::decomp::lifted::ldr(call, (pedPointFileGroupPlus16 + 8), vector2Part2);
+        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x27), vector2Low);
+        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x20), vector2Low);
+        tmb::decomp::lifted::sdl(call, (pedWorldManager + 0x2f), vector2High);
+        tmb::decomp::lifted::sdr(call, (pedWorldManager + 0x28), vector2High);
+        call.leave64(v1, vectorHigh);
         call.leave(a0, pedWorldManagerPlus48);
     }
     {
@@ -368,10 +368,10 @@ copyGroup:
     if (call.callGuest(8, kMemcpy, kPointsCopied)) return;
 pointsCopied:
     {
-        v1Value3 = 0x7152000ull;
-        call.leave64(v1, v1Value3);
+        currentVersion = 0x7152000ull;
+        call.leave64(v1, currentVersion);
     }
-    if (call.reg64(version) != v1Value3)
+    if (call.reg64(version) != currentVersion)
     {
         call.leave(v1, fieldAt<&PedAttractGroup::spawnCount>(pedWorldManager + 0x1));
         goto spawnCopy;
@@ -405,15 +405,15 @@ spawnCopy:
     call.leave(a0, pedWorldManager + 0x630);
     call.leave(groupsLeft, call.reg(groupsLeft) - 0x1);
     {
-        const uint32_t v0Value5 = call.reg(v1) << 1;
-        const uint32_t s1Value = pedWorldManager + 0x670;
-        const uint32_t size2 = v0Value5 + call.reg(v1);
+        const uint32_t countTwice = call.reg(v1) << 1;
+        const uint32_t spawnPointsAt = pedWorldManager + 0x670;
+        const uint32_t size2 = countTwice + call.reg(v1);
         const uint32_t pedPointFileGroupPlusSize2 = pedPointFileGroup + size2;
-        call.leave(v0, v0Value5);
+        call.leave(v0, countTwice);
         call.leave(a2, size2);
         call.leave(s0, size2);
         copyTarget = call.reg(s0);
-        call.leave(s1, s1Value);
+        call.leave(s1, spawnPointsAt);
         pedWorldManager = call.reg(s1);
         call.leave(s2, pedPointFileGroupPlusSize2);
         pedPointFileGroup = call.reg(s2);

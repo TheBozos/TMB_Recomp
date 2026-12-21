@@ -85,9 +85,9 @@ havePacket:
         return;
 sent:
     {
-        const uint32_t a1Value = call.read<uint32_t>(0x750000u - 0x5d60); // oddOrEvenFrame_6
+        const uint32_t oddOrEven = call.read<uint32_t>(0x750000u - 0x5d60); // oddOrEvenFrame_6
         call.leave(a0, sym::viewDb.address);
-        call.leave(a1, a1Value);
+        call.leave(a1, oddOrEven);
         call.leave(a2, 0);
         call.leave(a3, 1);
     }
@@ -98,13 +98,13 @@ swapped:
         return;
 synced:
     {
-        const uint32_t v0Value = call.read<uint32_t>(0x750000u - 0x5d60); // oddOrEvenFrame_6
-        const uint64_t v1Value = wide(v0Value) ^ 0x0ull;
-        const uint32_t v0Value2 = v1Value < 0x1ull;
-        call.write<uint32_t>(0x750000u - 0x5d60, v0Value2); // oddOrEvenFrame_6
+        const uint32_t oddOrEvenOld = call.read<uint32_t>(0x750000u - 0x5d60); // oddOrEvenFrame_6
+        const uint64_t oddOrEvenBits = wide(oddOrEvenOld) ^ 0x0ull;
+        const uint32_t oddOrEvenNew = oddOrEvenBits < 0x1ull;
+        call.write<uint32_t>(0x750000u - 0x5d60, oddOrEvenNew); // oddOrEvenFrame_6
         call.leave(at, 0x750000);
         call.leave(v0, 0);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, oddOrEvenBits);
     }
     goto epilogue;
 epilogue:
@@ -129,7 +129,7 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     uint32_t globalPercentDone3;
     uint32_t lastWord3;
     uint32_t qwData3;
-    uint32_t v1Value5;
+    uint32_t percentBelow1025;
     enum : uint32_t
     {
         kUncached = 0x20000000,
@@ -178,24 +178,24 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
         as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount = qwordCount;
         const uint32_t qwordCount2 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t qwordCount2Minus2 = qwordCount2 - 0x2;
-        const uint32_t v0Value2 = qwordCount2Minus2 << 4;
-        const uint32_t qwData = v0Value2 + sym::loadbarBuf.address;
+        const uint32_t qwOffset = qwordCount2Minus2 << 4;
+        const uint32_t qwData = qwOffset + sym::loadbarBuf.address;
         // type: qwData QwData
         const uint32_t word0 = as<QwData>(qwData)->word0;
         as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord0 = word0;
         const uint32_t qwordCount3 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t qwordCount3Minus2 = qwordCount3 - 0x2;
-        const uint32_t v0Value4 = qwordCount3Minus2 << 4;
-        const uint32_t qwData2 = v0Value4 + sym::loadbarBuf.address;
+        const uint32_t qwOffset2 = qwordCount3Minus2 << 4;
+        const uint32_t qwData2 = qwOffset2 + sym::loadbarBuf.address;
         // type: qwData2 QwData
         const uint32_t word3 = as<QwData>(qwData2)->word3;
         as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastWord3 = word3;
         const uint32_t qwordCount4 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
-        const uint32_t v1Value = qwordCount4 << 4;
-        const uint32_t v0Value5 = (sym::texAllBins.address + 0x70) + v1Value;
-        const uint64_t v0Value6 = wide(v0Value5) & 0xfffffffull;
-        const uint32_t v1Value3 = kUncached;
-        const uint64_t lastQwUncached = v0Value6 | wide(v1Value3);
+        const uint32_t lastQwOffset = qwordCount4 << 4;
+        const uint32_t lastQwAt = (sym::texAllBins.address + 0x70) + lastQwOffset;
+        const uint64_t lastQwPhys = wide(lastQwAt) & 0xfffffffull;
+        const uint32_t uncachedBase = kUncached;
+        const uint64_t lastQwUncached = lastQwPhys | wide(uncachedBase);
         as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastQwUncached = static_cast<uint32_t>(lastQwUncached);
         const uint32_t evenOdd = sdata->evenOdd;
         const uint32_t evenOdd5 = 1u - evenOdd;
@@ -261,12 +261,12 @@ sent:
         const uint32_t globalPercentDone5 = globalPercentDone + 1;
         sdata->globalPercentDone = globalPercentDone5;
         const uint32_t globalPercentDone2 = sdata->globalPercentDone;
-        v1Value5 = static_cast<int64_t>(wide(globalPercentDone2)) < 1025;
+        percentBelow1025 = static_cast<int64_t>(wide(globalPercentDone2)) < 1025;
         call.leave(at, 0x500000);
         call.leave(v0, globalPercentDone2);
-        call.leave(v1, v1Value5);
+        call.leave(v1, percentBelow1025);
     }
-    if (wide(v1Value5) == 0)
+    if (wide(percentBelow1025) == 0)
     {
         const uint32_t globalPercentDone4 = kMaxPercent;
         sdata->globalPercentDone = globalPercentDone4;
@@ -284,9 +284,9 @@ percent:
     }
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, globalPercentDone3, lastWord3));
     {
-        const uint32_t a0Value = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6);
+        const uint32_t barGrowth = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6);
         const uint32_t lastWord0 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->lastWord0;
-        const uint32_t word02 = lastWord0 + a0Value;
+        const uint32_t word02 = lastWord0 + barGrowth;
         as<QwData>(qwData3)->word0 = word02;
         call.leave(v0, 0);
         call.leave(v1, lastWord0);

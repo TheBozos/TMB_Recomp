@@ -316,7 +316,9 @@ shift:
         }
     }
     call.leave(v1, call.reg(t3) + call.reg(t4));
-    goto drop;
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)) - 1);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    return;
 miss:
     {
         const uint32_t v1Value4 = call.reg(t3) + call.reg(t1);
@@ -337,7 +339,6 @@ miss:
     }
 last:
     call.leave(v1, call.reg(t3) + call.reg(t4));
-drop:
     call.leave(v0, call.read<uint32_t>(call.reg(v1)) - 1);
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
 }
@@ -3737,21 +3738,21 @@ randomised:
         f[0] = static_cast<uint32_t>(v0Value8);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = 0x43340000u;
-        const uint64_t a0Value4 = call.reg64(sp) | 0x8ull;
+        const uint64_t angle = call.reg64(sp) | 0x8ull;
         f[0] = bozo::fmul(ctx, f[0], f[2]);
         f[0] = bozo::fdiv(ctx, f[0], f[1]);
         as<PickupsCreatePickupFrame>(call.sp())->heading = f[0];
         call.leave(at, 0x43340000);
         call.leave64(v0, v0Value8);
-        call.leave64(a0, a0Value4);
+        call.leave64(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
     {
         const uint32_t cs = as<PickupSlot>(pickupSlotSaved)->cs;
         const uint64_t a1Value5 = call.reg64(sp);
-        const uint32_t a0Value5 = cs + 0x20;
-        call.leave(a0, a0Value5);
+        const uint32_t angles = cs + 0x20;
+        call.leave(a0, angles);
         call.leave64(a1, a1Value5);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
@@ -4347,14 +4348,14 @@ weaponTotal:
     {
         {
             as<Vehicle>(call.reg(s1))->launcherWeapon = call.reg(s3);
-            const uint64_t s3Value = call.reg64(s3);
+            const uint64_t weapon = call.reg64(s3);
             f[12] = 0x3f800000u;
             const uint32_t a0Value3 = call.reg(s1) + 0x2140;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t car = call.reg64(s1);
             call.leave(at, 0x3f800000);
             call.leave(a0, a0Value3);
-            call.leave64(a1, s1Value);
-            call.leave64(a2, s3Value);
+            call.leave64(a1, car);
+            call.leave64(a2, weapon);
         }
         if (call.callGuest(8, kStartAnimation, kWeaponAnimated)) return;
     weaponAnimated:
@@ -4615,14 +4616,14 @@ specialCount:
         goto sound;
     {
         as<Vehicle>(call.reg(s1))->launcherWeapon = call.reg(s3);
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t weapon2 = call.reg64(s3);
         f[12] = 0x3f800000u;
         const uint32_t a0Value7 = call.reg(s1) + 0x2140;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t car2 = call.reg64(s1);
         call.leave(at, 0x3f800000);
         call.leave(a0, a0Value7);
-        call.leave64(a1, s1Value2);
-        call.leave64(a2, s3Value2);
+        call.leave64(a1, car2);
+        call.leave64(a2, weapon2);
     }
     if (call.callGuest(8, kStartAnimation, kSpecialAnimated)) return;
 specialAnimated:

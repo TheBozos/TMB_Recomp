@@ -656,12 +656,12 @@ nextNameByte:
         if (call.checkpoint(32, kNextNameByte)) return;
     }
     {
-        const uint64_t a1Value2 = call.reg64(sp);
-        const uint32_t s0Value = call.sp() + 0x10000u;
+        const uint64_t buffer = call.reg64(sp);
+        const uint32_t name = call.sp() + 0x10000u;
         call.leave(v0, 0x10000);
-        call.leave(a0, s0Value);
-        call.leave64(a1, a1Value2);
-        call.leave(s0, s0Value);
+        call.leave(a0, name);
+        call.leave64(a1, buffer);
+        call.leave(s0, name);
     }
     if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
 afterRead:
@@ -1945,15 +1945,15 @@ stages:
 pushStage:
         {
             const uint32_t context6 = as<DbsTraverseFrame>(call.sp())->context;
-            const uint64_t s0Value6 = call.reg64(s0);
-            const uint64_t a1Value4 = call.reg64(sp);
-            const uint64_t s4Value4 = call.reg64(s4);
+            const uint64_t head2 = call.reg64(s0);
+            const uint64_t position = call.reg64(sp);
+            const uint64_t inst = call.reg64(s4);
             const uint32_t s1Value4 = hierLink + 1;
             hierLink = s1Value4;
-            call.leave64(a0, s0Value6);
-            call.leave64(a1, a1Value4);
+            call.leave64(a0, head2);
+            call.leave64(a1, position);
             call.leave(a2, 1);
-            call.leave64(a3, s4Value4);
+            call.leave64(a3, inst);
             call.leave(t0, context6);
             call.leave(s1, s1Value4);
         }

@@ -1303,20 +1303,20 @@ checkArc:
 arc:
     {
         f[15] = call.read<uint32_t>(0x4f7f9c); // 0.02f
-        const uint64_t t1Value2 = call.reg64(t1);
+        const uint64_t from2 = call.reg64(t1);
         f[0] = call.read<uint32_t>(0x4f7fa0); // 0.4f
         const uint64_t t2Value2 = call.reg64(t2);
         f[15] = bozo::fmul(ctx, f[1], f[15]);
         f[13] = 0x40000000u;
         f[12] = 0;
-        const uint64_t t3Value2 = call.reg64(t3);
+        const uint64_t colour0 = call.reg64(t3);
         f[14] = call.read<uint32_t>(0x4f7fa4); // 0.0001f
         f[15] = bozo::fsub(ctx, f[0], f[15]);
         const uint32_t x2 = as<HealthStand>(healthStandRecord + 0x40)->x;
         call.leave(at, 0x40000000);
-        call.leave64(a0, t1Value2);
+        call.leave64(a0, from2);
         call.leave64(a1, t2Value2);
-        call.leave64(a2, t3Value2);
+        call.leave64(a2, colour0);
         call.leave(t0, 1);
         call.leave(t1, x2);
         call.leave(t2, 1);
@@ -1335,8 +1335,8 @@ afterParticleElectricArc1:
         const uint32_t cornerA = as<HealthStand>(healthStandRecord + 0x60)->cornerA;
         const uint32_t s2Value = healthStandRecord + 0x70;
         const uint32_t a0Value2 = cornerA << 4;
-        const uint32_t a0Value3 = healthStandRecord + a0Value2;
-        call.leave(a0, a0Value3);
+        const uint32_t where = healthStandRecord + a0Value2;
+        call.leave(a0, where);
         call.leave(s2, s2Value);
     }
     if (call.callGuest(8, kSoundPlayHealthStandSparky, kAfterSoundPlayHealthStandSparky)) return;
@@ -1438,19 +1438,19 @@ nextArc:
             const uint32_t fireTarget = as<HealthStandRecord>(healthStandRecord)->fireTarget;
             f[12] = 0;
             f[13] = 0x3f400000u;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t from = call.reg64(s0);
             const uint64_t t1Value3 = germ4 << 32;
-            const uint64_t t1Value4 = static_cast<uint64_t>(static_cast<int64_t>(t1Value3) >> 32);
+            const uint64_t seed = static_cast<uint64_t>(static_cast<int64_t>(t1Value3) >> 32);
             sdata->germ = germ4;
-            const uint64_t a3Value2 = call.reg64(s5) | 0xf0ull;
+            const uint64_t colour1 = call.reg64(s5) | 0xf0ull;
             call.leave(at, 0x3f400000);
             call.leave64(v0, germ4);
-            call.leave64(a0, s0Value2);
+            call.leave64(a0, from);
             call.leave(a1, fireTarget);
             call.leave64(a2, 0xffffffff80f06060ull);
-            call.leave64(a3, a3Value2);
+            call.leave64(a3, colour1);
             call.leave(t0, 5);
-            call.leave64(t1, t1Value4);
+            call.leave64(t1, seed);
             call.leave(t2, 2);
         }
         if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2)) return;
@@ -1682,10 +1682,10 @@ primed:
 signalPrimed:
     {
         f[12] = 0x3f800000u;
-        const uint64_t s7Value = call.reg64(s7);
+        const uint64_t pos = call.reg64(s7);
         call.leave(at, 0x3f800000);
         call.leave(a1, 0x13e2);
-        call.leave64(a2, s7Value);
+        call.leave64(a2, pos);
     }
     ctx->lo = call.reg64(v0);
     call.leave(a3, 2);

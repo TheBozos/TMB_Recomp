@@ -540,7 +540,11 @@ findCar1c0:
 checkOnePlayer:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a3) != call.reg64(v0))
-        goto done;
+    {
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     {
         const uint32_t shell3 = sdata->shell;
         const uint32_t a1Value6 = shell3 + 0x1a2c8u;
@@ -585,7 +589,11 @@ findCar40:
         call.leave64(ra, savedRa);
     }
     if (wide(carLocked3) != 0)
-        goto done;
+    {
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     call.leave(v0, as<hierhead>(hierhead2Saved)->word);
 keepNode:
     {
@@ -611,7 +619,9 @@ lowIds:
     if (call.callGuest(8, kViewSetWorldEpNode, kAfterViewSetWorldEpNode)) return;
 afterViewSetWorldEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkSky:
     {
         const bool c = call.reg64(a2) != call.reg64(v0);
@@ -636,7 +646,9 @@ afterViewSetSkyEntry3:
     if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry4)) return;
 afterViewSetSkyEntry4:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkId19:
     {
         const bool c = call.reg64(a2) != call.reg64(v0);
@@ -649,12 +661,18 @@ checkId19:
     }
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
-        goto done;
+    {
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     call.move(a0, s0);
     if (call.callGuest(8, kTdSetEpNode, kAfterTdSetEpNode)) return;
 afterTdSetEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 highIds:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 1025);
     {
@@ -668,7 +686,9 @@ highIds:
     if (call.callGuest(8, kVehicleParse, kAfterVehicleParse)) return;
 afterVehicleParse:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkFodder:
     {
         const bool c = call.reg64(v0) == 0;
@@ -681,7 +701,9 @@ checkFodder:
     if (call.callGuest(8, kFodderParse, kAfterFodderParse)) return;
 afterFodderParse:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkPed:
     {
         const bool c = call.reg64(v0) == 0;
@@ -693,7 +715,9 @@ checkPed:
     if (call.callGuest(8, kAddPedEpNode, kAfterAddPedEpNode)) return;
 afterAddPedEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkWeapon:
     {
         const bool c = call.reg64(v0) == 0;
@@ -704,15 +728,17 @@ checkWeapon:
     {
         const uint64_t a2Value3 = call.reg64(a2);
         const uint32_t a0Value6 = call.reg(v0) + 0x190c20u;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t node = call.reg64(s0);
         call.leave(a0, a0Value6);
         call.leave64(a1, a2Value3);
-        call.leave64(a2, s0Value);
+        call.leave64(a2, node);
     }
     if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode)) return;
 afterAddWeaponEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkPickup:
     {
         const uint32_t a1Value8 = call.reg(a2) - 0x1388;
@@ -734,7 +760,9 @@ checkPickup:
     if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode)) return;
 afterAddPickupEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkStand:
     {
         const bool c = call.reg64(a2) != 0x13e2ull;
@@ -757,7 +785,9 @@ checkStand:
     if (call.callGuest(8, kAddStand, kAfterAddStand)) return;
 afterAddStand:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkDestruct:
     call.move(a1, a2);
     if (call.reg64(v0) != 0)
@@ -767,7 +797,9 @@ checkDestruct:
         if (call.callGuest(8, kAddDestruct, kAfterAddDestruct)) return;
     afterAddDestruct:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-        goto done;
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7200);
     {
@@ -781,11 +813,17 @@ checkDestruct:
     if (call.callGuest(8, kParticleParseTexture, kAfterParticleParseTexture)) return;
 afterParticleParseTexture:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkFlagged:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
-        goto done;
+    {
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7533);
     {
         const bool c = call.reg64(v0) == 0;
@@ -800,7 +838,11 @@ checkFlagged:
                 const bool c = v0Value24 == 0;
                 call.leave(v0, 0xffffffc0);
                 if (c)
-                    goto done;
+                {
+                    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+                    call.leave(sp, call.sp() + 0x20);
+                    return;
+                }
             }
             call.leave64(v0, call.reg64(t1) & call.reg64(v0));
             goto setOpcode9;
@@ -815,7 +857,11 @@ checkFlagged:
     }
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
-        goto done;
+    {
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     {
         const uint32_t game3 = sdata->game;
         const uint32_t v1Value5 = game3 + 0x180000u;
@@ -842,7 +888,9 @@ checkHud:
         if (call.callGuest(8, kParseHudElements, kAfterParseHudElements)) return;
     afterParseHudElements:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-        goto done;
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10000);
     call.leave(a1, call.reg(a2) - 0x2328);
@@ -853,7 +901,9 @@ checkHud:
         if (call.callGuest(8, kAddEpNode, kAfterAddEpNode)) return;
     afterAddEpNode:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-        goto done;
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16000);
     {
@@ -869,12 +919,18 @@ checkHud:
         if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit)) return;
     afterJunkyardInit:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-        goto done;
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10111);
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
-        goto done;
+    {
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10221);
     call.move(a1, a2);
     if (call.reg64(v0) != 0)
@@ -884,7 +940,9 @@ checkHud:
         if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode)) return;
     afterPrisonAddNode:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-        goto done;
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10400);
     {
@@ -896,15 +954,17 @@ checkHud:
     {
         const uint64_t a2Value4 = call.reg64(a2);
         const uint32_t a0Value12 = call.reg(v0) + 0x163070u;
-        const uint64_t s0Value4 = call.reg64(s0);
+        const uint64_t node2 = call.reg64(s0);
         call.leave(a0, a0Value12);
         call.leave64(a1, a2Value4);
-        call.leave64(a2, s0Value4);
+        call.leave64(a2, node2);
     }
     if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode)) return;
 afterFreewayAddNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkSuburb:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10450);
     call.move(a0, s0);
@@ -914,7 +974,9 @@ checkSuburb:
         if (call.callGuest(8, kSuburbInit, kAfterSuburbInit)) return;
     afterSuburbInit:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-        goto done;
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10500);
     {
@@ -927,7 +989,9 @@ checkSuburb:
     if (call.callGuest(8, kCityInit, kAfterCityInit)) return;
 afterCityInit:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 checkHighway:
     {
         const bool c = call.reg64(v0) == 0;
@@ -938,15 +1002,17 @@ checkHighway:
     {
         const uint64_t a2Value5 = call.reg64(a2);
         const uint32_t a0Value14 = call.reg(v0) + 0x1633e0u;
-        const uint64_t s0Value5 = call.reg64(s0);
+        const uint64_t node3 = call.reg64(s0);
         call.leave(a0, a0Value14);
         call.leave64(a1, a2Value5);
-        call.leave64(a2, s0Value5);
+        call.leave64(a2, node3);
     }
     if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode)) return;
 afterHighwayLoopAddNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x20);
+    return;
 check0x297c:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10631);
     {
@@ -956,7 +1022,11 @@ check0x297c:
         {
             call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
             if (call.reg64(a2) != 0x297cull)
-                goto done;
+            {
+                call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+                call.leave(sp, call.sp() + 0x20);
+                return;
+            }
             {
                 const uint32_t game4 = sdata->game;
                 const uint32_t v1Value6 = game4 + 0x1a8000u;
@@ -965,18 +1035,23 @@ check0x297c:
                 call.leave64(v0, 0x1a8000ull);
                 call.leave(v1, v1Value6);
             }
-            goto done;
+            call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+            call.leave(sp, call.sp() + 0x20);
+            return;
         }
     }
     call.leave(v0, 0x2a30);
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != 0x2a30ull)
-        goto done;
+    {
+        call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     call.move(a0, s0);
     if (call.callGuest(8, kPrisonShipParseNode, kAfterPrisonShipParseNode)) return;
 afterPrisonShipParseNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
-done:
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     return;

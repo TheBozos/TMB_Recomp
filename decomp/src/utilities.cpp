@@ -531,7 +531,7 @@ clamped:
     call.leave(v0, gOkToDrawProgressBar);
     call.leave(t0, sdata->gWhichMacroSection);
     if (wide(gOkToDrawProgressBar) == 0)
-        goto done;
+        return;
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(t0)) > 0)
     {

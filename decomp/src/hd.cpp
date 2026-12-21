@@ -567,9 +567,9 @@ local:
             sdata->hdStackIdx_4fbe68 = 0;
             bits |= static_cast<uint64_t>(high) << 32;
             call.write<uint64_t>(entry + 0x28, bits);
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t point = call.reg64(s0);
             bits &= 0xfffffffff800ffffull;
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t nodes = call.reg64(s2);
             const uint32_t node = as<HierCsPool>(hierCsPool)->epNode;
             // type: node hierhead
             const uint64_t id = static_cast<uint64_t>(drv_hdNodeId(as<hierhead>(node)->word)) << 16;
@@ -578,9 +578,9 @@ local:
             call.write<uint64_t>(entry + 0x28, bits);
             call.leave(v0, id);
             call.leave(v1, node);
-            call.leave64(a0, s2Value);
+            call.leave64(a0, nodes);
             call.leave(a1, 0);
-            call.leave64(a2, s0Value);
+            call.leave64(a2, point);
             call.leave(a3, 1);
             call.leave(t0, 0);
             call.leave64(t1, t1Value);
@@ -2857,10 +2857,10 @@ type17:
         const uint32_t hierNodeList8 = call.reg(a2) + call.reg(a1);
         const uint32_t a1Value20 = call.reg(a1) + 8;
         const uint32_t nodes10 = as<HierNodeList>(hierNodeList8)->nodes;
-        const uint32_t a1Value21 = call.reg(a2) + a1Value20;
+        const uint32_t next = call.reg(a2) + a1Value20;
         call.leave(v0, hierNodeList8);
         call.leave(a0, nodes10);
-        call.leave(a1, a1Value21);
+        call.leave(a1, next);
     }
     if (call.callGuest(8, kHdAnimTransNode, kAnimDone)) return;
 animDone:
@@ -2949,10 +2949,10 @@ nodesDone:
         const uint32_t nodes12 = as<HierGridCell>(call.reg(s6))->nodes;
         const uint32_t pointAt2 = hdCurStack2 + offsetof(HdCurStack, point);
         sdata->hdStackIdx_4fbe68 = 0;
-        const uint32_t a0Value42 = nodes12 + s0Value14;
+        const uint32_t nodes15 = nodes12 + s0Value14;
         call.leave64(v0, v0Value71);
         call.leave64(v1, nodeFields12);
-        call.leave(a0, a0Value42);
+        call.leave(a0, nodes15);
         call.leave(a1, hdMatIdx_4fbe6c2);
         call.leave(a2, pointAt2);
         call.leave(a3, 1);
@@ -2965,9 +2965,9 @@ restPushed:
     {
         const uint32_t nodes13 = as<HierGridCell>(call.reg(s6))->nodes;
         sdata->csTraverse_4fb860 = 0;
-        const uint32_t a0Value43 = nodes13 + call.reg(s0);
+        const uint32_t nodes16 = nodes13 + call.reg(s0);
         sdata->tracingGrid_4fbe74 = 0;
-        call.leave(a0, a0Value43);
+        call.leave(a0, nodes16);
     }
     if (call.callGuest(8, kHdTraverse, kTraversed)) return;
 traversed:
@@ -3669,16 +3669,16 @@ type8:
     }
     {
         const uint32_t v0Value65 = call.reg(s5) + 0x2730;
-        const uint32_t a0Value35 = call.reg(s1) + 8;
-        const uint32_t t0Value = call.read<uint32_t>(v0Value65 + 0x30);
-        const uint32_t a2Value = v0Value65 + 0x10;
-        const uint32_t a1Value14 = call.read<uint16_t>((v0Value65 + 0x28));
+        const uint32_t nodes = call.reg(s1) + 8;
+        const uint32_t inst = call.read<uint32_t>(v0Value65 + 0x30);
+        const uint32_t point2 = v0Value65 + 0x10;
+        const uint32_t matrixIndex = call.read<uint16_t>((v0Value65 + 0x28));
         call.leave(v0, v0Value65);
-        call.leave(a0, a0Value35);
-        call.leave(a1, a1Value14);
-        call.leave(a2, a2Value);
+        call.leave(a0, nodes);
+        call.leave(a1, matrixIndex);
+        call.leave(a2, point2);
         call.leave(a3, 1);
-        call.leave(t0, t0Value);
+        call.leave(t0, inst);
     }
     if (call.callGuest(8, kHdPush, kType8Pushed)) return;
 type8Pushed:
@@ -3914,12 +3914,12 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
             as<HdStack>(call.reg(a2))->nodes = nodes3;
             call.leave(v0, nodes3);
         }
-        goto done;
+        call.move(v0, a3);
+        return;
     }
     call.leave(a3, 0xffffffff);
 storeIndex:
     sdata->hdStackIdx_4fbe68 = call.reg(a3);
-done:
     call.move(v0, a3);
     return;
 }
@@ -4146,13 +4146,13 @@ worldPoint:
     {
         const uint32_t s0Value = call.sp() + offsetof(HdColNodeFrame, stepX);
         // hdCurStack_512730;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         const uint32_t a0Value3 = call.read<uint16_t>((sym::hdCurStack_512730.address + 0x28));
         const uint32_t a0Value4 = a0Value3 << 6;
         const uint32_t a0Value5 = a0Value4 + call.reg(s6);
         call.leave(v0, 0x510000);
         call.leave(a0, a0Value5);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, out);
         call.leave(a2, s0Value);
         call.leave(s0, s0Value);
         call.leave(s1, sym::hdCurStack_512730.address);
@@ -4221,12 +4221,12 @@ worldPrev:
 step:
     {
         const uint32_t a0Value7 = call.read<uint16_t>((call.reg(s1) + 0x28));
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t out2 = call.reg64(sp);
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t a0Value8 = a0Value7 << 6;
         const uint32_t a0Value9 = a0Value8 + call.reg(s6);
         call.leave(a0, a0Value9);
-        call.leave64(a1, a1Value3);
+        call.leave64(a1, out2);
         call.leave64(a2, s0Value2);
     }
     if (call.callGuest(8, kMulVec, kLocalStep)) return;
@@ -4476,12 +4476,12 @@ singleStep:
         const uint32_t a0Value10 = call.read<uint16_t>((call.reg(s1) + 0x18));
         const uint32_t s0Value4 = call.sp() + offsetof(HdColNodeFrame, stepX);
         const uint32_t v0Value12 = call.reg(s5) + 0x2770;
-        const uint64_t a1Value4 = call.reg64(sp);
+        const uint64_t out3 = call.reg64(sp);
         const uint32_t a0Value11 = a0Value10 << 6;
         const uint32_t a0Value12 = a0Value11 + v0Value12;
         call.leave(v0, v0Value12);
         call.leave(a0, a0Value12);
-        call.leave64(a1, a1Value4);
+        call.leave64(a1, out3);
         call.leave(a2, s0Value4);
         call.leave(s0, s0Value4);
     }
@@ -5543,12 +5543,12 @@ bspTest:
 resultCleared:
     {
         const uint32_t node = as<HdBspNodeFrame>(call.sp())->node;
-        const uint64_t a1Value3 = call.reg64(sp);
+        const uint64_t segment = call.reg64(sp);
         const uint32_t tree = as<hierbspnode>(node)->tree;
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t result2 = call.reg64(s4);
         call.leave(a0, tree);
-        call.leave64(a1, a1Value3);
-        call.leave64(a2, s4Value);
+        call.leave64(a1, segment);
+        call.leave64(a2, result2);
     }
     if (call.callGuest(8, kBspVecTest, kTested)) return;
 tested:
@@ -5608,7 +5608,7 @@ mirrorWorld:
     if (call.callGuest(8, kMathfSubVector, kMirrorStep)) return;
 mirrorStep:
     {
-        const uint64_t s2Value10 = call.reg64(s2);
+        const uint64_t out = call.reg64(s2);
         // hdCurStack_512730;
         const uint64_t s1Value5 = call.reg64(s1);
         const uint32_t matrixIndex3 = element<&GameBss::hdCurStack>(sym::hdCurStack_512730.address).matrixIndex;
@@ -5618,7 +5618,7 @@ mirrorStep:
         call.leave(v0, sym::hdMatStack_512770.address);
         call.leave(v1, 0x510000);
         call.leave(a0, a0Value7);
-        call.leave64(a1, s2Value10);
+        call.leave64(a1, out);
         call.leave64(a2, s1Value5);
     }
     if (call.callGuest(8, kMulVec, kMirrorLocal)) return;
@@ -5641,13 +5641,13 @@ mirrorPlaced:
 mirrorCleared:
     {
         const uint32_t node2 = as<HdBspNodeFrame>(call.sp())->node;
-        const uint64_t a1Value4 = call.reg64(sp);
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t segment2 = call.reg64(sp);
+        const uint64_t result3 = call.reg64(s4);
         const uint32_t tree2 = as<hierbspnode>(node2)->tree;
         call.leave(v1, node2);
         call.leave(a0, tree2);
-        call.leave64(a1, a1Value4);
-        call.leave64(a2, s4Value2);
+        call.leave64(a1, segment2);
+        call.leave64(a2, result3);
     }
     if (call.callGuest(8, kBspVecTest, kMirrorTested)) return;
 mirrorTested:
@@ -5894,12 +5894,12 @@ rayDir:
 rayCleared:
     {
         const uint32_t node4 = as<HdBspNodeFrame>(call.sp())->node;
-        const uint64_t a1Value5 = call.reg64(sp);
+        const uint64_t segment3 = call.reg64(sp);
         const uint32_t tree3 = as<hierbspnode>(node4)->tree;
-        const uint64_t s2Value12 = call.reg64(s2);
+        const uint64_t result = call.reg64(s2);
         call.leave(a0, tree3);
-        call.leave64(a1, a1Value5);
-        call.leave64(a2, s2Value12);
+        call.leave64(a1, segment3);
+        call.leave64(a2, result);
     }
     if (call.callGuest(8, kBspVecTest, kRayTested)) return;
 rayTested:

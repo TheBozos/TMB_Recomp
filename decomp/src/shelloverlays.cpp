@@ -246,10 +246,10 @@ TMB_ROUTINE(0x167810, "setMenuFont__Fi", calls, none)
             const uint32_t gCurrentMenuSelection = sdata->gCurrentMenuSelection;
             const bool selected = wide(gCurrentMenuSelection) == call.reg64(a0);
             sized = selected ? kSelectedSized : kOtherSized;
-            const uint32_t a1Value = selected ? 0x12 : 0x10;
+            const uint32_t size = selected ? 0x12 : 0x10;
             call.leave(v0, gCurrentMenuSelection);
             call.leave(a0, 0);
-            call.leave(a1, a1Value);
+            call.leave(a1, size);
         }
         if (call.callGuest(8, kSetSize, sized))
             return;
@@ -4302,12 +4302,12 @@ rowColour:
                 const uint32_t s0Value = rank << 4;
                 const uint32_t s0Value2 = s0Value - rank;
                 const uint32_t s0Value3 = s0Value2 + 0x2d;
-                const uint64_t s4Value2 = call.reg64(s4);
+                const uint64_t text = call.reg64(s4);
                 const uint64_t s2Value2 = call.reg64(s2);
                 call.leave(a0, 0);
                 call.leave(a1, 0x14);
                 call.leave(a2, s0Value3);
-                call.leave64(a3, s4Value2);
+                call.leave64(a3, text);
                 call.leave(s0, s0Value3);
                 call.leave64(s5, s2Value2);
                 rank = call.reg(s5);
@@ -7535,11 +7535,11 @@ secondChecked:
         goto done;
     }
     {
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t pad = call.reg64(s0);
         // type: v1 GameData 0x20e00
         element<&GameData::pauseSelect>(call.reg(v1)) = 1u;
         call.leave(v0, 1);
-        call.leave64(a0, s0Value);
+        call.leave64(a0, pad);
     }
     if (call.callGuest(8, kInputClearInputs, kSecondCleared)) return;
 secondCleared:
@@ -7664,7 +7664,7 @@ player:
     {
         const uint32_t a1Value = call.reg(a1) + call.reg(s3);
         const uint32_t a1Value2 = a1Value + call.reg(v0);
-        const uint32_t a0Value = kNextButton;
+        const uint32_t key = kNextButton;
         // type: a1Value2 TheGame 0x1b0000
         const uint32_t vehicle = element<&TheGame::playerVehicles>(a1Value2 + 0x28b0);
         // type: vehicle Vehicle
@@ -7672,7 +7672,7 @@ player:
         const uint32_t padPort = as<Combo>(controller)->padPort;
         call.leave(v0, vehicle);
         call.leave(v1, controller);
-        call.leave(a0, a0Value);
+        call.leave(a0, key);
         call.leave(a1, padPort);
         call.leave(s0, padPort);
     }
@@ -8862,8 +8862,8 @@ fullScreen:
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntry)), a2Value8);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte15)), a3Value5);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryHigh)), a3Value5);
-        const uint64_t s3Value3 = call.reg64(s3);
-        call.leave64(a1, s3Value3);
+        const uint64_t view4 = call.reg64(s3);
+        call.leave64(a1, view4);
         call.leave64(a2, a2Value8);
         call.leave64(a3, a3Value5);
     }
@@ -8927,7 +8927,7 @@ afterViewSetNumViews1:
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s5)));
             {
                 const uint32_t game = sdata->game;
-                const uint64_t s0Value2 = call.reg64(s0);
+                const uint64_t player = call.reg64(s0);
                 const uint32_t s0Value3 = call.reg(s0) + 1;
                 const uint32_t a2Value2 = call.reg(a0) + game;
                 const uint32_t v1Value6 = call.reg(v1) + game;
@@ -8942,7 +8942,7 @@ afterViewSetNumViews1:
                 call.leave(v0, active);
                 call.leave(v1, hud2);
                 call.leave(a0, game);
-                call.leave64(a1, s0Value2);
+                call.leave64(a1, player);
                 call.leave(a2, hud);
                 call.leave(s0, s0Value3);
                 call.leave(s1, s1Value2);
@@ -9162,10 +9162,10 @@ drawRest:
         const uint32_t v0Value11 = v0Value10 + call.reg(fp);
         // type: v0Value11 TheGame 0x1b3dd4
         viewVehicle = element<&TheGame::viewVehicle>(v0Value11);
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t view2 = call.reg64(s3);
         call.leave(v0, v0Value11);
         call.leave(v1, viewVehicle);
-        call.leave64(a0, s3Value);
+        call.leave64(a0, view2);
         call.leave(a1, game2);
         call.leave(a2, 0);
         call.leave(a3, a3Value);
@@ -9372,11 +9372,11 @@ viewBack:
         const uint32_t v1Value14 = call.reg(s3) << 4;
         const uint32_t savedViewWord = as<DisplayDialogFrame>(call.sp())->savedViewWord;
         const uint32_t v1Value15 = v1Value14 + sym::viewInfo.address;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t view3 = call.reg64(s3);
         call.leave(v0, sym::viewInfo.address);
         call.leave(v1, v1Value15);
         call.leave(a0, savedViewWord);
-        call.leave64(a1, s3Value2);
+        call.leave64(a1, view3);
     }
     {
         const uint64_t v0Value23 = tmb::decomp::lifted::ldl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte7)), call.reg64(v0));
@@ -9401,14 +9401,14 @@ cameraBack:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t v0Value21 = call.reg(s1) + call.reg(v0);
-        const uint32_t a2Value6 = call.read<uint32_t>(v0Value21);
-        const uint64_t s0Value5 = call.reg64(s0);
+        const uint32_t pov = call.read<uint32_t>(v0Value21);
+        const uint64_t view = call.reg64(s0);
         const uint32_t a0Value5 = game3 + 0x14c0d0u;
         call.leave(v0, v0Value21);
         call.leave(v1, game3);
         call.leave(a0, a0Value5);
-        call.leave64(a1, s0Value5);
-        call.leave(a2, a2Value6);
+        call.leave64(a1, view);
+        call.leave(a2, pov);
     }
     if (call.callGuest(8, kSetCameraPOV, kAfterSetCameraPOV)) return;
 afterSetCameraPOV:

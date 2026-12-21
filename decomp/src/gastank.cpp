@@ -215,9 +215,9 @@ afterMathfSetFVector2:
 afterMathfRotMatrixRPH1:
     {
         const uint32_t cs5 = as<GasTank>(gasTankSaved)->cs;
-        const uint32_t a0Value7 = gasTankSaved + 0x40;
+        const uint32_t angles = gasTankSaved + 0x40;
         const uint32_t a1Value3 = cs5 + 0x60;
-        call.leave(a0, a0Value7);
+        call.leave(a0, angles);
         call.leave(a1, a1Value3);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
@@ -515,8 +515,8 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
         {
             const uint32_t cs3 = as<GasTank>(gasTankSaved)->cs;
             const uint32_t a1Value = cs3 + 0x60;
-            const uint32_t a0Value4 = cs3 + 0x20;
-            call.leave(a0, a0Value4);
+            const uint32_t angles = cs3 + 0x20;
+            call.leave(a0, angles);
             call.leave(a1, a1Value);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;

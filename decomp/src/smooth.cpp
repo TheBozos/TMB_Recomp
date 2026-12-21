@@ -609,7 +609,11 @@ arrived:
 bound:
     call.leave64(ra, as<SmoothEasyOutEasyInFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
-        goto done;
+    {
+        call.leave64(s0, as<SmoothEasyOutEasyInFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x20);
+        return;
+    }
     call.leave(a0, smoothDatSaved + 8);
     call.leave64(s0, as<SmoothEasyOutEasyInFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
@@ -617,7 +621,6 @@ bound:
     return;
 same:
     call.leave64(ra, as<SmoothEasyOutEasyInFrame>(call.sp())->savedRa);
-done:
     call.leave64(s0, as<SmoothEasyOutEasyInFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x20);
     return;

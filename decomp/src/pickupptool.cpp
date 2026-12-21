@@ -119,7 +119,7 @@ afterRead:
                     const uint64_t v0Value4 = tmb::decomp::lifted::lwr(call, call.reg(s0), v0Value3);
                     tmb::decomp::lifted::swl(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupTypeSwlEnd)), v0Value4);
                     tmb::decomp::lifted::swr(call, (call.sp() + offsetof(PickupPToolReadPointsFromDiskFrame, pickupType)), v0Value4);
-                    const uint64_t s2Value = call.reg64(s2);
+                    const uint64_t position = call.reg64(s2);
                     const uint32_t s0Value2 = call.reg(s0) + 4;
                     const uint64_t s4Value = call.reg64(s4);
                     const uint64_t a3Value = tmb::decomp::lifted::ldl(call, (s0Value2 + 7), call.reg64(a3));
@@ -136,7 +136,7 @@ afterRead:
                     call.leave64(v0, v0Value6);
                     call.leave64(a0, s4Value);
                     call.leave(a1, pickupType2);
-                    call.leave64(a2, s2Value);
+                    call.leave64(a2, position);
                     call.leave64(a3, a3Value2);
                     call.leave(s0, s0Value3);
                     call.leave(s1, s1Value);

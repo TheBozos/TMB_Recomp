@@ -381,10 +381,10 @@ tags:
                 const uint32_t a0Value2 = call.reg(s1) << 4;
                 const uint32_t a1Value2 = a1Value + bufData;
                 const uint32_t a0Value3 = call.reg(a3) + a0Value2;
-                const uint64_t a1Value3 = wide(a1Value2) & call.reg64(s0);
+                const uint64_t addr = wide(a1Value2) & call.reg64(s0);
                 call.leave(v0, bufData);
                 call.leave(a0, a0Value3);
-                call.leave64(a1, a1Value3);
+                call.leave64(a1, addr);
                 call.leave(a2, 3);
                 call.leave(a3, 0x80);
             }
@@ -408,9 +408,9 @@ lastTag:
     {
         const uint32_t a0Value4 = call.reg(s1) << 4;
         const uint32_t a0Value5 = call.reg(a3) + a0Value4;
-        const uint64_t a1Value4 = call.reg64(a3) & 0xfffffffull;
+        const uint64_t addr2 = call.reg64(a3) & 0xfffffffull;
         call.leave(a0, a0Value5);
-        call.leave64(a1, a1Value4);
+        call.leave64(a1, addr2);
         call.leave(a2, 2);
         call.leave(a3, 0);
         call.leave64(s0, 0xfffffffull);
@@ -812,10 +812,10 @@ afterWaitSema:
             {
                 const uint32_t a1Value = static_cast<uint32_t>(hi3) << 11;
                 const uint32_t a0Value3 = static_cast<uint32_t>(hi3) << 4;
-                const uint32_t a1Value2 = data + a1Value;
+                const uint32_t addr = data + a1Value;
                 const uint32_t a0Value4 = tag + a0Value3;
                 call.leave(a0, a0Value4);
-                call.leave(a1, a1Value2);
+                call.leave(a1, addr);
             }
             if (call.callGuest(8, kScTag2, kAfterPrevTag)) return;
         }
@@ -1366,8 +1366,8 @@ haveD3Qwc:
                 tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v1));
                 {
                     const uint32_t envD3Chcr = as<ViBuf>(call.reg(s0))->envD3Chcr;
-                    const uint64_t a0Value5 = wide(envD3Chcr) | 0x100ull;
-                    call.leave64(a0, a0Value5);
+                    const uint64_t chcr = wide(envD3Chcr) | 0x100ull;
+                    call.leave64(a0, chcr);
                 }
                 if (call.callGuest(8, kSetD3CHCR, kAfterSetD3CHCR)) return;
             }
@@ -1762,7 +1762,11 @@ oldest:
         call.leave64(s0, savedS0);
     }
     if (wide(len) == 0)
-        goto finish;
+    {
+        call.leave(v0, 0);
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     len3 = as<TimeStamp>(call.reg(t5))->len;
     call.leave(a3, len3);
     call.move(s0, v1);

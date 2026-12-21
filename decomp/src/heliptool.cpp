@@ -88,12 +88,12 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     if (call.callGuest(8, kGetLevelName, kAfterGetLevelName)) return;
 afterGetLevelName:
     {
-        const uint64_t s0Value = call.reg64(s0);
-        const uint64_t v0Value = call.reg64(v0);
+        const uint64_t out = call.reg64(s0);
+        const uint64_t dir = call.reg64(v0);
         const uint64_t a0Value = call.reg64(sp);
         call.leave64(a0, a0Value);
-        call.leave64(a1, s0Value);
-        call.leave64(a2, v0Value);
+        call.leave64(a1, out);
+        call.leave64(a2, dir);
         call.leave(a3, 0x4faa10u);
     }
     if (call.callGuest(8, kFormatFilename, kAfterFormatFilename)) return;

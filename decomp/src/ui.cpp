@@ -4317,11 +4317,11 @@ digits:
             const uint32_t v0Value3 = call.reg(s3) << 2;
             const uint32_t v1Value2 = call.sp() + v0Value3;
             const uint32_t s1Value = call.reg(fp) << 2;
-            const uint32_t a1Value = call.read<uint32_t>(v1Value2);
+            const uint32_t text = call.read<uint32_t>(v1Value2);
             call.leave(v0, v0Value3);
             call.leave(v1, v1Value2);
             call.leave(a0, 0);
-            call.leave(a1, a1Value);
+            call.leave(a1, text);
             call.leave(s0, s0Value);
             call.leave(s1, s1Value);
         }
@@ -4340,11 +4340,11 @@ digits:
         {
             const uint32_t v1Value3 = call.reg(s5) << 2;
             const uint32_t v0Value4 = call.sp() + v1Value3;
-            const uint32_t a1Value4 = call.read<uint32_t>(v0Value4);
+            const uint32_t text8 = call.read<uint32_t>(v0Value4);
             call.leave(v0, v0Value4);
             call.leave(v1, v1Value3);
             call.leave(a0, 0);
-            call.leave(a1, a1Value4);
+            call.leave(a1, text8);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kBigThousands)) return;
     bigThousands:
@@ -4361,11 +4361,11 @@ digits:
         {
             const uint32_t v1Value4 = call.reg(s6) << 2;
             const uint32_t v0Value5 = call.sp() + v1Value4;
-            const uint32_t a1Value7 = call.read<uint32_t>(v0Value5);
+            const uint32_t text9 = call.read<uint32_t>(v0Value5);
             call.leave(v0, v0Value5);
             call.leave(v1, v1Value4);
             call.leave(a0, 0);
-            call.leave(a1, a1Value7);
+            call.leave(a1, text9);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kBigHundreds)) return;
     bigHundreds:
@@ -4384,11 +4384,11 @@ digits:
         {
             const uint32_t v1Value5 = call.reg(s7) << 2;
             const uint32_t v0Value6 = call.sp() + v1Value5;
-            const uint32_t a1Value9 = call.read<uint32_t>(v0Value6);
+            const uint32_t text10 = call.read<uint32_t>(v0Value6);
             call.leave(v0, v0Value6);
             call.leave(v1, v1Value5);
             call.leave(a0, 0);
-            call.leave(a1, a1Value9);
+            call.leave(a1, text10);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kBigTens)) return;
     bigTens:
@@ -4406,11 +4406,11 @@ digits:
             const uint32_t units2 = as<PrintHighScoreFrame>(call.sp())->units;
             const uint32_t v1Value6 = units2 << 2;
             const uint32_t v0Value7 = call.sp() + v1Value6;
-            const uint32_t a1Value12 = call.read<uint32_t>(v0Value7);
+            const uint32_t text2 = call.read<uint32_t>(v0Value7);
             call.leave(v0, v0Value7);
             call.leave(v1, v1Value6);
             call.leave(a0, 0);
-            call.leave(a1, a1Value12);
+            call.leave(a1, text2);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kBigUnits)) return;
     bigUnits:
@@ -4444,11 +4444,11 @@ digits:
             const uint32_t s0Value4 = call.reg(fp) << 1;
             const uint32_t v1Value7 = call.reg(s3) << 2;
             const uint32_t v0Value8 = call.sp() + v1Value7;
-            const uint32_t a1Value14 = call.read<uint32_t>(v0Value8);
+            const uint32_t text3 = call.read<uint32_t>(v0Value8);
             call.leave(v0, v0Value8);
             call.leave(v1, v1Value7);
             call.leave(a0, 0);
-            call.leave(a1, a1Value14);
+            call.leave(a1, text3);
             call.leave(s0, s0Value4);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kTenThousands)) return;
@@ -4466,11 +4466,11 @@ digits:
         {
             const uint32_t v1Value8 = call.reg(s5) << 2;
             const uint32_t v0Value9 = call.sp() + v1Value8;
-            const uint32_t a1Value17 = call.read<uint32_t>(v0Value9);
+            const uint32_t text4 = call.read<uint32_t>(v0Value9);
             call.leave(v0, v0Value9);
             call.leave(v1, v1Value8);
             call.leave(a0, 0);
-            call.leave(a1, a1Value17);
+            call.leave(a1, text4);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kThousands)) return;
     thousands:
@@ -4487,11 +4487,11 @@ digits:
         {
             const uint32_t v1Value9 = call.reg(s6) << 2;
             const uint32_t v0Value10 = call.sp() + v1Value9;
-            const uint32_t a1Value20 = call.read<uint32_t>(v0Value10);
+            const uint32_t text5 = call.read<uint32_t>(v0Value10);
             call.leave(v0, v0Value10);
             call.leave(v1, v1Value9);
             call.leave(a0, 0);
-            call.leave(a1, a1Value20);
+            call.leave(a1, text5);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kHundreds)) return;
     hundreds:
@@ -4510,11 +4510,11 @@ digits:
         {
             const uint32_t v1Value10 = call.reg(s7) << 2;
             const uint32_t v0Value11 = call.sp() + v1Value10;
-            const uint32_t a1Value22 = call.read<uint32_t>(v0Value11);
+            const uint32_t text6 = call.read<uint32_t>(v0Value11);
             call.leave(v0, v0Value11);
             call.leave(v1, v1Value10);
             call.leave(a0, 0);
-            call.leave(a1, a1Value22);
+            call.leave(a1, text6);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kTens)) return;
     tens:
@@ -4533,11 +4533,11 @@ digits:
             const uint32_t units3 = as<PrintHighScoreFrame>(call.sp())->units;
             const uint32_t v1Value11 = units3 << 2;
             const uint32_t v0Value12 = call.sp() + v1Value11;
-            const uint32_t a1Value26 = call.read<uint32_t>(v0Value12);
+            const uint32_t text7 = call.read<uint32_t>(v0Value12);
             call.leave(v0, v0Value12);
             call.leave(v1, v1Value11);
             call.leave(a0, 0);
-            call.leave(a1, a1Value26);
+            call.leave(a1, text7);
             call.leave(t0, units3);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kUnits)) return;
@@ -15606,8 +15606,8 @@ checkLl:
         call.leave(a2, call.reg(a0) - 0x78);
     }
     {
-        const uint32_t a1Value37 = call.reg(t6) - 0x5010;
-        const uint32_t a3Value28 = call.reg(t7) - 0x5008;
+        const uint32_t out = call.reg(t6) - 0x5010;
+        const uint32_t name = call.reg(t7) - 0x5008;
         const uint32_t a2Value44 = call.reg(a2) << 3;
         const uint64_t t4Value17 = tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(t4));
         const uint64_t t4Value18 = tmb::decomp::lifted::ldr(call, call.reg(t0), t4Value17);
@@ -15620,13 +15620,13 @@ checkLl:
         tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), t5Value15);
         tmb::decomp::lifted::sdr(call, (call.reg(v1) + 8), t5Value15);
         tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x17), t6Value9);
-        const uint32_t a2Value45 = call.reg(s3) + a2Value44;
+        const uint32_t dir6 = call.reg(s3) + a2Value44;
         const uint64_t s1Value9 = call.reg64(s1);
         tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x10), t6Value9);
         call.leave64(a0, s1Value9);
-        call.leave(a1, a1Value37);
-        call.leave(a2, a2Value45);
-        call.leave(a3, a3Value28);
+        call.leave(a1, out);
+        call.leave(a2, dir6);
+        call.leave(a3, name);
         call.leave64(t4, t4Value18);
         call.leave64(t5, t5Value15);
         call.leave64(t6, t6Value9);
@@ -15993,10 +15993,10 @@ povSetA:
         const uint32_t characterMovieNum2 = sdata->characterMovieNum;
         const uint32_t s0Value6 = call.sp() + offsetof(PlayMovieFrame, moviePath);
         const uint32_t a2Value24 = characterMovieNum2 << 3;
-        const uint32_t a2Value25 = call.sp() + a2Value24;
+        const uint32_t dir = call.sp() + a2Value24;
         call.leave(a0, s0Value6);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value25);
+        call.leave(a2, dir);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value6);
     }
@@ -16074,10 +16074,10 @@ povSetArena:
         const uint32_t characterMovieNum3 = sdata->characterMovieNum;
         const uint32_t s0Value8 = call.sp() + offsetof(PlayMovieFrame, moviePath);
         const uint32_t a2Value26 = characterMovieNum3 << 3;
-        const uint32_t a2Value27 = call.reg(fp) + a2Value26;
+        const uint32_t dir2 = call.reg(fp) + a2Value26;
         call.leave(a0, s0Value8);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value27);
+        call.leave(a2, dir2);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value8);
     }
@@ -16143,10 +16143,10 @@ povSetB:
         const uint32_t s0Value9 = call.sp() + offsetof(PlayMovieFrame, moviePath);
         const uint32_t namesB = as<PlayMovieFrame>(call.sp())->namesB;
         const uint32_t a2Value28 = characterMovieNum4 << 3;
-        const uint32_t a2Value29 = namesB + a2Value28;
+        const uint32_t dir3 = namesB + a2Value28;
         call.leave(a0, s0Value9);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value29);
+        call.leave(a2, dir3);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value9);
         call.leave(s2, namesB);
@@ -16225,10 +16225,10 @@ povSetRoof:
         const uint32_t characterMovieNum5 = sdata->characterMovieNum;
         const uint32_t s0Value11 = call.sp() + offsetof(PlayMovieFrame, moviePath);
         const uint32_t a2Value30 = characterMovieNum5 << 3;
-        const uint32_t a2Value31 = call.reg(s7) + a2Value30;
+        const uint32_t dir4 = call.reg(s7) + a2Value30;
         call.leave(a0, s0Value11);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value31);
+        call.leave(a2, dir4);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value11);
     }
@@ -16293,10 +16293,10 @@ povSetC:
         const uint32_t s0Value12 = call.sp() + offsetof(PlayMovieFrame, moviePath);
         const uint32_t namesC = as<PlayMovieFrame>(call.sp())->namesC;
         const uint32_t a2Value32 = characterMovieNum6 << 3;
-        const uint32_t a2Value33 = namesC + a2Value32;
+        const uint32_t dir5 = namesC + a2Value32;
         call.leave(a0, s0Value12);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value33);
+        call.leave(a2, dir5);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value12);
         call.leave(s4, namesC);
@@ -18185,8 +18185,8 @@ afterPlayMovie:
     {
         {
             const uint32_t keyPressDuringMovie2 = sdata->keyPressDuringMovie;
-            const uint64_t a0Value29 = wide(keyPressDuringMovie2) ^ 0x1ull;
-            call.leave64(a0, a0Value29);
+            const uint64_t allowStop = wide(keyPressDuringMovie2) ^ 0x1ull;
+            call.leave64(a0, allowStop);
         }
         if (call.callGuest(8, kUpdateMpegMovieDecoding, kAfterUpdateMpegMovieDecoding1)) return;
     afterUpdateMpegMovieDecoding1:
@@ -19247,10 +19247,10 @@ afterUiGetInput:
     {
         const uint32_t s0Value2 = call.sp() + 0x200;
         const uint32_t a2Value3 = call.reg(a2) << 3;
-        const uint32_t a2Value4 = call.reg(s1) + a2Value3;
+        const uint32_t dir3 = call.reg(s1) + a2Value3;
         call.leave(a0, s0Value2);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value4);
+        call.leave(a2, dir3);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value2);
     }
@@ -19316,10 +19316,10 @@ middle:
     {
         const uint32_t s0Value4 = call.sp() + 0x200;
         const uint32_t a2Value5 = call.reg(a2) << 3;
-        const uint32_t a2Value6 = call.reg(s3) + a2Value5;
+        const uint32_t dir4 = call.reg(s3) + a2Value5;
         call.leave(a0, s0Value4);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value6);
+        call.leave(a2, dir4);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value4);
     }
@@ -19384,10 +19384,10 @@ ending:
     {
         const uint32_t s0Value6 = call.sp() + 0x200;
         const uint32_t a2Value7 = call.reg(a2) << 3;
-        const uint32_t a2Value8 = call.reg(s2) + a2Value7;
+        const uint32_t dir5 = call.reg(s2) + a2Value7;
         call.leave(a0, s0Value6);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value8);
+        call.leave(a2, dir5);
         call.leave(a3, 0x4faff8u);
         call.leave(s0, s0Value6);
     }
@@ -19466,10 +19466,10 @@ afterSetPov3:
         const uint32_t currentPoster4 = sdata->currentPoster;
         const uint32_t s1Value2 = call.sp() + 0x200;
         const uint32_t a2Value9 = currentPoster4 << 3;
-        const uint32_t a2Value10 = call.sp() + a2Value9;
+        const uint32_t dir = call.sp() + a2Value9;
         call.leave(a0, s1Value2);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value10);
+        call.leave(a2, dir);
         call.leave(a3, 0x4faff8u);
         call.leave(s1, s1Value2);
     }
@@ -19619,10 +19619,10 @@ scrollToFormatMovieFilename:
 poster:
     {
         const uint32_t s1Value3 = call.sp() + 0x200;
-        const uint32_t a2Value12 = call.sp() + call.reg(a2);
+        const uint32_t dir2 = call.sp() + call.reg(a2);
         call.leave(a0, s1Value3);
         call.leave(a1, 0x4faff0u);
-        call.leave(a2, a2Value12);
+        call.leave(a2, dir2);
         call.leave(a3, 0x4faff8u);
         call.leave(s1, s1Value3);
     }
@@ -29812,10 +29812,10 @@ loopControlLine:
         controlsToFontSpritePrintCentered:
             {
                 const uint32_t v0Value8 = call.reg(s5) + call.reg(v1);
-                const uint32_t a1Value8 = call.read<uint32_t>(v0Value8);
+                const uint32_t text4 = call.read<uint32_t>(v0Value8);
                 call.leave(v0, v0Value8);
                 call.leave(a0, 0);
-                call.leave(a1, a1Value8);
+                call.leave(a1, text4);
             }
             if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered9)) return;
         afterFontSpritePrintCentered9:
@@ -29891,11 +29891,11 @@ afterFontSetCursorAtSubPixel19:
         const uint32_t s1Value4 = call.reg(s1) + 4;
         const uint32_t v1Value5 = uiControls3 << 2;
         const uint32_t v0Value9 = call.sp() + v1Value5;
-        const uint32_t a1Value9 = call.read<uint32_t>(v0Value9);
+        const uint32_t text5 = call.read<uint32_t>(v0Value9);
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value5);
         call.leave(a0, 0);
-        call.leave(a1, a1Value9);
+        call.leave(a1, text5);
         call.leave(s1, s1Value4);
     }
     if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered10)) return;
@@ -30261,11 +30261,11 @@ controlsReadTriangleBtn:
             const uint32_t uiControls13 = element<&GameData::uiControls>(v1Value16);
             const uint32_t v0Value21 = uiControls13 << 2;
             const uint32_t v1Value17 = call.sp() + v0Value21;
-            const uint32_t a1Value12 = call.read<uint32_t>(v1Value17);
+            const uint32_t text2 = call.read<uint32_t>(v1Value17);
             call.leave(v0, v0Value21);
             call.leave(v1, v1Value17);
             call.leave(a0, 0);
-            call.leave(a1, a1Value12);
+            call.leave(a1, text2);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered11)) return;
     afterFontSpritePrintCentered11:
@@ -30521,11 +30521,11 @@ loopBrightnessToFontSetColor2:
             const uint32_t s1Value6 = call.reg(s1) + 4;
             const uint32_t v1Value18 = uiControls15 << 2;
             const uint32_t v0Value26 = call.sp() + v1Value18;
-            const uint32_t a1Value13 = call.read<uint32_t>(v0Value26);
+            const uint32_t text3 = call.read<uint32_t>(v0Value26);
             call.leave(v0, v0Value26);
             call.leave(v1, v1Value18);
             call.leave(a0, 0);
-            call.leave(a1, a1Value13);
+            call.leave(a1, text3);
             call.leave(s1, s1Value6);
         }
         if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered15)) return;

@@ -1225,11 +1225,11 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         afterParticleCreateFx1:
             {
                 const uint32_t game2 = sdata->game;
-                const uint64_t a1Value = call.reg64(sp);
+                const uint64_t where = call.reg64(sp);
                 const uint32_t a0Value3 = game2 + 0x1b37b0u;
                 call.leave(v1, game2);
                 call.leave(a0, a0Value3);
-                call.leave64(a1, a1Value);
+                call.leave64(a1, where);
             }
             if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion1)) return;
         afterPlayPizzaManExplosion1:
@@ -1289,11 +1289,11 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     afterParticleCreateFx2:
         {
             const uint32_t game3 = sdata->game;
-            const uint64_t a1Value2 = call.reg64(sp);
+            const uint64_t where2 = call.reg64(sp);
             const uint32_t a0Value5 = game3 + 0x1b37b0u;
             call.leave(v1, game3);
             call.leave(a0, a0Value5);
-            call.leave64(a1, a1Value2);
+            call.leave64(a1, where2);
         }
         if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion2)) return;
     afterPlayPizzaManExplosion2:

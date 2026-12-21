@@ -603,15 +603,15 @@ afterTransform:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
     {
-        const uint32_t a1Value4 = call.read<uint32_t>(call.reg(s2) + 0x20c0);
+        const uint32_t view = call.read<uint32_t>(call.reg(s2) + 0x20c0);
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t game3 = sdata->game;
-        const uint32_t v0Value6 = a1Value4 << 2;
+        const uint32_t v0Value6 = view << 2;
         const uint32_t v0Value7 = smashersSaved + v0Value6;
         element<&Smashers::cameraCars>(v0Value7) = call.reg(s2);
         call.leave(v0, v0Value7);
         call.leave(a0, game3);
-        call.leave(a1, a1Value4);
+        call.leave(a1, view);
         call.leave64(a2, s0Value2);
     }
     if (call.callGuest(8, kDetachCamera, kAfterDetachCamera)) return;
@@ -938,19 +938,19 @@ soundState:
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, secondAnimEnd)), v0Value5);
         tmb::decomp::lifted::sdr(call, call.sp(), v0Value5);
         as<SmashersSmasherCheckFrame>(call.sp())->secondAnimTail = smasherAnim2Word2;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t closing = call.reg64(s3);
         const uint64_t t0Value = tmb::decomp::lifted::ldl(call, (self + 0x27), call.reg64(t0));
         const uint64_t t0Value2 = tmb::decomp::lifted::ldr(call, (self + 0x20), t0Value);
         const uint32_t smasherAnim1Word2 = fieldAt<&TheGame::smasherAnim1Word2>(self + 0x28);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnimEnd)), t0Value2);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(SmashersSmasherCheckFrame, firstAnim)), t0Value2);
         as<SmashersSmasherCheckFrame>(call.sp())->firstAnimTail = smasherAnim1Word2;
-        const uint64_t a2Value = call.reg64(sp);
+        const uint64_t opening = call.reg64(sp);
         call.leave64(v0, v0Value5);
         call.leave(v1, smasherAnim2Word2);
         call.leave64(a0, s4Value);
-        call.leave64(a2, a2Value);
-        call.leave64(a3, s3Value2);
+        call.leave64(a2, opening);
+        call.leave64(a3, closing);
         call.leave64(t0, t0Value2);
         call.leave(t1, smasherAnim1Word2);
     }

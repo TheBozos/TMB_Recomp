@@ -366,10 +366,10 @@ afterSinf2:
         const uint32_t skyRocking = sdata->skyRocking;
         f[1] = bozo::fmul(ctx, f[1], f[4]);
         as<PrisonShipUpdateFrame>(call.sp())->rockRoll = f[21];
-        const uint32_t a0Value = skyRocking + 0x10;
+        const uint32_t angles2 = skyRocking + 0x10;
         as<PrisonShipUpdateFrame>(call.sp())->rockPitch = f[0];
         as<PrisonShipUpdateFrame>(call.sp())->rockHeading = f[1];
-        call.leave(a0, a0Value);
+        call.leave(a0, angles2);
         call.leave64(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;

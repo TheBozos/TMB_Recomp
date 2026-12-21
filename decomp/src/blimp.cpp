@@ -345,8 +345,8 @@ afterMathfSetFVector9:
     {
         const uint32_t cs2 = as<Blimp>(blimpSaved)->cs;
         const uint32_t a1Value = cs2 + 0x60;
-        const uint32_t a0Value6 = cs2 + 0x20;
-        call.leave(a0, a0Value6);
+        const uint32_t angles = cs2 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -506,7 +506,9 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     if (wide(active) == 0)
     {
         call.leave64(s0, as<BlimpUpdateBlimpFrame>(call.sp())->savedS0);
-        goto inactive;
+        f[20] = as<BlimpUpdateBlimpFrame>(call.sp())->savedF20;
+        call.leave(sp, call.sp() + 0x50);
+        return;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
     if (call.reg64(v0) == 0)
@@ -546,14 +548,14 @@ afterAtan2f:
 afterBoundFAngle1:
     {
         const uint32_t hierCsPool2 = call.read<uint32_t>(call.reg(s0) + 0x30);
-        const uint32_t a0Value2 = call.sp() + offsetof(BlimpUpdateBlimpFrame, headingDelta);
+        const uint32_t angle = call.sp() + offsetof(BlimpUpdateBlimpFrame, headingDelta);
         f[0] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
         // type: hierCsPool2 HierCsPool
         f[1] = as<HierCsPool>(hierCsPool2)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<BlimpUpdateBlimpFrame>(call.sp())->headingDelta = f[0];
         call.leave(v0, hierCsPool2);
-        call.leave(a0, a0Value2);
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
@@ -598,8 +600,8 @@ afterBoundFAngle3:
     {
         const uint32_t a0Value3 = call.read<uint32_t>(call.reg(s0) + 0x30);
         const uint32_t a1Value = a0Value3 + 0x60;
-        const uint32_t a0Value4 = a0Value3 + 0x20;
-        call.leave(a0, a0Value4);
+        const uint32_t angles = a0Value3 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -702,18 +704,17 @@ afterHdReparentCsGrid:
     {
         const uint32_t a1Value8 = call.read<uint32_t>(call.reg(s0) + 0x30);
         const uint32_t a0Value11 = call.reg(s0) + 0x9c;
-        const uint32_t a2Value3 = call.read<uint32_t>(call.reg(s0) + 8);
-        const uint32_t a1Value9 = a1Value8 + 0x10;
+        const uint32_t gone = call.read<uint32_t>(call.reg(s0) + 8);
+        const uint32_t where = a1Value8 + 0x10;
         call.leave(a0, a0Value11);
-        call.leave(a1, a1Value9);
-        call.leave(a2, a2Value3);
+        call.leave(a1, where);
+        call.leave(a2, gone);
     }
     if (call.callGuest(8, kUpdateBlimpSound, kAfterUpdateBlimpSound)) return;
 afterUpdateBlimpSound:
     call.leave64(ra, as<BlimpUpdateBlimpFrame>(call.sp())->savedRa);
 done:
     call.leave64(s0, as<BlimpUpdateBlimpFrame>(call.sp())->savedS0);
-inactive:
     f[20] = as<BlimpUpdateBlimpFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x50);
     return;
@@ -815,9 +816,9 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
         const uint32_t cs = as<Blimp>(static_cast<uint32_t>(blimp))->cs;
         const uint32_t deathFrames2 = deathFrames + 1;
         as<Blimp>(static_cast<uint32_t>(blimp))->deathFrames = deathFrames2;
-        const uint32_t a0Value2 = cs + 0x10;
+        const uint32_t point = cs + 0x10;
         call.leave(v0, deathFrames2);
-        call.leave(a0, a0Value2);
+        call.leave(a0, point);
         call.leave(a1, 0);
         call.leave(a2, 0);
         call.leave64(s2, blimp);
@@ -973,11 +974,11 @@ afterHdHatTest:
         afterParticleCreateFx1:
             {
                 const uint32_t game = sdata->game;
-                const uint64_t s0Value8 = call.reg64(s0);
+                const uint64_t where = call.reg64(s0);
                 const uint32_t a0Value8 = game + 0x1b37b0u;
                 call.leave(v1, game);
                 call.leave(a0, a0Value8);
-                call.leave64(a1, s0Value8);
+                call.leave64(a1, where);
             }
             if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion)) return;
         afterPlayBlimpExplosion:

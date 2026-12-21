@@ -178,7 +178,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
                 const uint32_t model = as<Helicopter>(static_cast<uint32_t>(helicopter))->model;
                 const uint32_t game = sdata->game;
                 as<Helicopter>(static_cast<uint32_t>(cable) - 0xe8)->cableCycleIndex = 0;
-                const uint32_t a2Value = model + 0x10;
+                const uint32_t position = model + 0x10;
                 const uint32_t a0Value2 = game + kPickups;
                 const uint64_t s0Value = cable;
                 cableSaved = static_cast<uint32_t>(s0Value);
@@ -188,7 +188,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
                 call.leave(v1, game);
                 call.leave(a0, a0Value2);
                 call.leave(a1, pICKUP_CYCLE);
-                call.leave(a2, a2Value);
+                call.leave(a2, position);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
             }
@@ -655,12 +655,12 @@ TMB_ROUTINE(0x138828, "UpdateRot__10Helicopterf", calls, none)
     case kMatrixSet:
         {
             const uint32_t model2 = as<Helicopter>(self)->model;
-            const uint32_t a0Value2 = call.sp();
+            const uint32_t angle = call.sp();
             f[0] = as<HierCsPool>(model2)->yaw;
             f[20] = bozo::fsub(ctx, f[20], f[0]);
             as<HelicopterUpdateRotFrame>(call.sp())->turn = f[20];
             call.leave(v0, model2);
-            call.leave(a0, a0Value2);
+            call.leave(a0, angle);
         }
         if (call.callGuest(8, kBoundAngle, kBounded))
             return;
@@ -2214,12 +2214,12 @@ heading:
     {
         const uint32_t model = as<Helicopter>(self)->model;
         f[20] = f[0];
-        const uint32_t a0Value = call.sp() + offsetof(HelicopterUpdateFrame, headingError);
+        const uint32_t angle = call.sp() + offsetof(HelicopterUpdateFrame, headingError);
         f[0] = as<HierCsPool>(model)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[20]);
         as<HelicopterUpdateFrame>(call.sp())->headingError = f[0];
         call.leave(v0, model);
-        call.leave(a0, a0Value);
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kHeadingBounded)) return;
 headingBounded:
@@ -2441,12 +2441,12 @@ attack:
     }
     {
         const uint32_t model5 = as<Helicopter>(self)->model;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t angles = call.reg64(sp);
         const uint32_t targetPlayer = as<Helicopter>(self)->targetPlayer;
-        const uint32_t a1Value = model5 + 0x10;
+        const uint32_t from = model5 + 0x10;
         const uint32_t a2Value = targetPlayer + 0x1d0;
-        call.leave64(a0, a0Value3);
-        call.leave(a1, a1Value);
+        call.leave64(a0, angles);
+        call.leave(a1, from);
         call.leave(a2, a2Value);
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kFacing)) return;
@@ -2460,13 +2460,13 @@ facing:
     }
     {
         const uint32_t model6 = as<Helicopter>(self)->model;
-        const uint32_t a0Value4 = call.sp() + offsetof(HelicopterUpdateFrame, headingError);
+        const uint32_t angle2 = call.sp() + offsetof(HelicopterUpdateFrame, headingError);
         f[1] = as<HelicopterUpdateFrame>(call.sp())->facingYaw;
         f[0] = as<HierCsPool>(model6)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<HelicopterUpdateFrame>(call.sp())->headingError = f[0];
         call.leave(v0, model6);
-        call.leave(a0, a0Value4);
+        call.leave(a0, angle2);
     }
     if (call.callGuest(8, kBoundFAngle, kErrorBounded)) return;
 errorBounded:

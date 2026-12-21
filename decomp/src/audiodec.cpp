@@ -559,21 +559,21 @@ playing:
 afterSndGetTransStatus:
     {
         const uint32_t audioDec3 = element<&GameData::audioDec>(call.reg(s0) + 0x44);
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t pd0 = call.reg64(sp);
         const uint64_t v0Value2 = call.reg64(v0) & 0xffffffull;
         const uint64_t a1Value = call.reg64(sp) | 0x4ull;
-        const uint32_t t1Value = static_cast<uint32_t>(v0Value2) - audioDec3;
-        const uint64_t a2Value = call.reg64(sp) | 0x8ull;
+        const uint32_t pos = static_cast<uint32_t>(v0Value2) - audioDec3;
+        const uint64_t pd1 = call.reg64(sp) | 0x8ull;
         const uint64_t a3Value = call.reg64(sp) | 0xcull;
         const uint64_t s0Value = call.reg64(s0);
         call.leave64(v0, v0Value2);
         call.leave64(v1, 0xffffffull);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, pd0);
         call.leave64(a1, a1Value);
-        call.leave64(a2, a2Value);
+        call.leave64(a2, pd1);
         call.leave64(a3, a3Value);
         call.leave64(t0, s0Value);
-        call.leave(t1, t1Value);
+        call.leave(t1, pos);
     }
     if (call.callGuest(8, kIopGetArea, kAfterIopGetArea)) return;
 afterIopGetArea:
@@ -918,12 +918,12 @@ sized:
     afterSendToIOP2:
         {
             const uint32_t a0Value2 = call.reg(fp) + call.reg(s0);
-            const uint64_t s6Value = call.reg64(s6);
-            const uint32_t a0Value3 = a0Value2 - call.reg(s3);
-            const uint64_t s1Value = call.reg64(s1);
-            call.leave(a0, a0Value3);
-            call.leave64(a1, s6Value);
-            call.leave64(a2, s1Value);
+            const uint64_t src2 = call.reg64(s6);
+            const uint32_t dst = a0Value2 - call.reg(s3);
+            const uint64_t size2 = call.reg64(s1);
+            call.leave(a0, dst);
+            call.leave64(a1, src2);
+            call.leave64(a2, size2);
         }
         if (call.callGuest(8, kSendToIOP, kAfterSendToIOP3)) return;
     afterSendToIOP3:
@@ -947,12 +947,12 @@ sized:
         afterSendToIOP5:
             {
                 const uint32_t a1Value2 = call.reg(s6) + call.reg(s3);
-                const uint32_t a2Value2 = call.reg(s1) - call.reg(s2);
-                const uint32_t a1Value3 = a1Value2 - call.reg(s0);
-                const uint64_t fpValue = call.reg64(fp);
-                call.leave64(a0, fpValue);
-                call.leave(a1, a1Value3);
-                call.leave(a2, a2Value2);
+                const uint32_t size = call.reg(s1) - call.reg(s2);
+                const uint32_t src = a1Value2 - call.reg(s0);
+                const uint64_t dst2 = call.reg64(fp);
+                call.leave64(a0, dst2);
+                call.leave(a1, src);
+                call.leave(a2, size);
             }
             if (call.callGuest(8, kSendToIOP, kAfterSendToIOP6)) return;
         afterSendToIOP6:

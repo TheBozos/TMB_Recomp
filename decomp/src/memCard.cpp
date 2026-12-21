@@ -3219,9 +3219,9 @@ iconSysOpened:
     if (static_cast<int64_t>(wide(fd)) >= 0)
     {
         {
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t sjis = call.reg64(s0);
             call.leave(a0, sym::MemoryCard_m_gameName.address);
-            call.leave64(a1, s0Value2);
+            call.leave64(a1, sjis);
         }
         if (call.callGuest(8, kAsciiString2Sjis, kTitleConverted)) return;
     titleConverted:

@@ -3800,13 +3800,13 @@ TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
 afterHierGetBigBufAddr1:
     {
         const uint32_t whichHalfMeg = sdata->whichHalfMeg;
-        const uint64_t v0Value = call.reg64(v0);
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t buffer = call.reg64(v0);
+        const uint64_t name = call.reg64(s1);
         const uint32_t whichHalfMeg2 = whichHalfMeg + 1;
         sdata->whichHalfMeg = whichHalfMeg2;
         call.leave(v1, whichHalfMeg2);
-        call.leave64(a0, s1Value);
-        call.leave64(a1, v0Value);
+        call.leave64(a0, name);
+        call.leave64(a1, buffer);
         call.leave(a2, whichHalfMeg);
     }
     if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
@@ -3956,14 +3956,14 @@ afterHierGetBigBufAddr1:
          if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
     afterHierGetBigBufAddr2:
         {
-            const uint64_t v0Value3 = call.reg64(v0);
+            const uint64_t buffer = call.reg64(v0);
             const uint32_t g_FileName = sdata->G_FileName;
             const uint32_t whichHalfMeg = sdata->whichHalfMeg;
             const uint32_t whichHalfMeg2 = whichHalfMeg + 1;
             sdata->whichHalfMeg = whichHalfMeg2;
             call.leave(v0, whichHalfMeg2);
             call.leave(a0, g_FileName);
-            call.leave64(a1, v0Value3);
+            call.leave64(a1, buffer);
             call.leave(a2, whichHalfMeg);
         }
         if (call.callGuest(8, kFileReads, kAfterFileReads)) return;

@@ -92,7 +92,10 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
         call.leave64(ra, savedRa);
     }
     if (wide(fallen) != 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     {
         const uint32_t cs = as<DriveIn>(call.reg(a2))->cs;
         epNode = as<HierCsPool>(cs)->epNode;
@@ -101,7 +104,10 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
     }
     // type: v0 HierCsPool
     if (wide(epNode) == 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     falling2 = as<DriveIn>(call.reg(a2))->falling;
     call.leave(v0, falling2);
     if (wide(falling2) != 0)
@@ -148,14 +154,21 @@ startFall:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave(sp, call.sp() + 0x10);
+    return;
 checkBothFront:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
         // type: a2 DriveIn
     f[0] = call.read<uint32_t>(0x4f7bf0); // 0.0174533f
     call.leave(a0, as<DriveIn>(call.reg(a2))->switchNode);
@@ -165,13 +178,13 @@ checkBothFront:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave(sp, call.sp() + 0x10);
+    return;
 falling:
     call.move(a0, a2);
     if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
 afterUpdateFalling:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
-done:
     call.leave(sp, call.sp() + 0x10);
     return;
 }
@@ -286,8 +299,8 @@ afterMathfSetFVector4:
     {
         const uint32_t cs2 = as<DriveIn>(driveInSaved)->cs;
         const uint32_t a1Value = cs2 + 0x60;
-        const uint32_t a0Value5 = cs2 + 0x20;
-        call.leave(a0, a0Value5);
+        const uint32_t angles = cs2 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -438,30 +451,30 @@ afterSmoothEasyIn2:
 afterMathfAddVector:
     {
         const uint32_t cs2 = as<DriveIn>(self)->cs;
-        const uint32_t a0Value4 = cs2 + 0x60;
-        call.leave(a0, a0Value4);
+        const uint32_t angle = cs2 + 0x60;
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     {
         const uint32_t cs3 = as<DriveIn>(self)->cs;
-        const uint32_t a0Value5 = cs3 + 0x64;
-        call.leave(a0, a0Value5);
+        const uint32_t angle2 = cs3 + 0x64;
+        call.leave(a0, angle2);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     {
         const uint32_t cs4 = as<DriveIn>(self)->cs;
-        const uint32_t a0Value6 = cs4 + 0x68;
-        call.leave(a0, a0Value6);
+        const uint32_t angle3 = cs4 + 0x68;
+        call.leave(a0, angle3);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
     {
         const uint32_t cs5 = as<DriveIn>(self)->cs;
         const uint32_t a1Value = cs5 + 0x60;
-        const uint32_t a0Value7 = cs5 + 0x20;
-        call.leave(a0, a0Value7);
+        const uint32_t angles = cs5 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;

@@ -4671,11 +4671,11 @@ TMB_ROUTINE(0x1a27a8, "selectGame__9UiMemCard", calls, none)
             // spSaveArr_1019;
             // coopSaveArr_1018;
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t a1Value11 = a1Value;
+            const uint64_t found2 = a1Value;
             const uint64_t s0Value = a0Value;
             self = static_cast<uint32_t>(s0Value);
             call.leave(v0, 0x500000);
-            call.leave64(a1, a1Value11);
+            call.leave64(a1, found2);
             call.leave(a2, sym::coopSaveArr_1018.address);
             call.leave(a3, sym::spSaveArr_1019.address);
             call.leave(t0, 0);
@@ -5375,11 +5375,11 @@ checked:
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint32_t a1Value2 = call.sp() + offsetof(UiMemCardPrintSavedGameListFrame, listStatus);
+            const uint32_t status = call.sp() + offsetof(UiMemCardPrintSavedGameListFrame, listStatus);
             const uint32_t a0Value3 = shell + 0x19e48u;
             call.leave(v0, shell);
             call.leave(a0, a0Value3);
-            call.leave(a1, a1Value2);
+            call.leave(a1, status);
         }
         if (call.callGuest(8, kDoesTwistedSaveExist, kSpExists)) return;
     spExists:
@@ -5399,12 +5399,12 @@ checked:
             }
         }
         {
-            const uint64_t s5Value = call.reg64(s5);
-            const uint32_t a2Value = sym::numSavedGames_1036;
+            const uint64_t games = call.reg64(s5);
+            const uint32_t count = sym::numSavedGames_1036;
             const uint32_t a0Value5 = call.reg(v0) + 0x19e48u;
             call.leave(a0, a0Value5);
-            call.leave64(a1, s5Value);
-            call.leave(a2, a2Value);
+            call.leave64(a1, games);
+            call.leave(a2, count);
         }
         if (call.callGuest(8, kSpGetGameListing, kSpListed)) return;
     spListed:
@@ -5533,15 +5533,15 @@ row:
     {
         {
             const uint64_t s1Value = call.reg64(s1);
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint64_t out = call.reg64(s3);
             const uint32_t tmCoopMemCardData = call.reg(v1) + call.reg(s4);
             // type: tmCoopMemCardData TmCoopMemCardData
             const uint32_t word0 = as<TmCoopMemCardData>(tmCoopMemCardData)->word0;
-            const uint64_t a1Value4 = wide(word0) & 0x1full;
+            const uint64_t level = wide(word0) & 0x1full;
             call.leave(v0, tmCoopMemCardData);
             call.leave64(a0, s1Value);
-            call.leave64(a1, a1Value4);
-            call.leave64(a2, s3Value2);
+            call.leave64(a1, level);
+            call.leave64(a2, out);
         }
         if (call.callGuest(8, kGetLevelNames, kCoopNamed)) return;
     coopNamed:
@@ -5557,16 +5557,16 @@ row:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s6)));
     {
         const uint64_t s1Value2 = call.reg64(s1);
-        const uint64_t s3Value3 = call.reg64(s3);
+        const uint64_t out2 = call.reg64(s3);
         const uint32_t tmSpMemCardData = call.reg(v1) + call.reg(s5);
         // type: tmSpMemCardData TmSpMemCardData
         const uint32_t word02 = as<TmSpMemCardData>(tmSpMemCardData)->word0;
         const uint32_t a1Value5 = word02 >> 11;
-        const uint64_t a1Value6 = wide(a1Value5) & 0x1full;
+        const uint64_t level2 = wide(a1Value5) & 0x1full;
         call.leave(v0, tmSpMemCardData);
         call.leave64(a0, s1Value2);
-        call.leave64(a1, a1Value6);
-        call.leave64(a2, s3Value3);
+        call.leave64(a1, level2);
+        call.leave64(a2, out2);
     }
     if (call.callGuest(8, kGetLevelNames, kSpNamed)) return;
 spNamed:
@@ -6252,10 +6252,10 @@ questionDone:
         {
             const uint64_t s1Value2 = call.reg64(s1);
             as<UiMemCard>(self)->stepCounter = 3u;
-            const uint32_t a1Value4 = call.sp() + offsetof(UiMemCardHandleFormatFrame, questionStatus);
+            const uint32_t status = call.sp() + offsetof(UiMemCardHandleFormatFrame, questionStatus);
             call.leave(v0, 3);
             call.leave64(a0, s1Value2);
-            call.leave(a1, a1Value4);
+            call.leave(a1, status);
         }
         if (call.callGuest(8, kDoStandardAccessChecks, kYesChecked)) return;
     yesChecked:
@@ -7197,10 +7197,10 @@ info:
         {
             const uint32_t shell3 = sdata->shell;
             const uint64_t v0Value2 = call.reg64(v0);
-            const uint64_t a1Value = call.reg64(sp);
+            const uint64_t free = call.reg64(sp);
             const uint32_t a0Value3 = shell3 + linePointer;
             call.leave(a0, a0Value3);
-            call.leave64(a1, a1Value);
+            call.leave64(a1, free);
             call.leave64(s0, v0Value2);
         }
         if (call.callGuest(8, kGetCardInfo, kRoomRead)) return;
@@ -8266,10 +8266,10 @@ line:
             if (call.checkpoint(32, kPackBits37)) return;
         }
         {
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t data = call.reg64(s0);
             const uint32_t a0Value33 = call.reg(t6) + 0x19e48u;
             call.leave(a0, a0Value33);
-            call.leave64(a1, s0Value3);
+            call.leave64(a1, data);
             call.leave(a2, 1);
             call.leave(a3, 1);
         }
@@ -8762,11 +8762,11 @@ loadingLine:
         const uint32_t shell = sdata->shell;
         const uint32_t a0Value4 = shell + 0x19e48u;
         as<UiMemCard>(self)->stepCounter = 0xffffffffu;
-        const uint32_t a1Value3 = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, globalWord0);
+        const uint32_t data = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, globalWord0);
         call.leave(v0, shell);
         call.leave(v1, 0xffffffffu);
         call.leave(a0, a0Value4);
-        call.leave(a1, a1Value3);
+        call.leave(a1, data);
     }
     if (call.callGuest(8, kLoadGlobalData, kLoaded)) return;
 loaded:
@@ -9818,10 +9818,10 @@ packBits37:
         if (call.checkpoint(32, kPackBits37)) return;
     }
     {
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t data = call.reg64(s1);
         const uint32_t a0Value29 = call.reg(t4) + 0x19e48u;
         call.leave(a0, a0Value29);
-        call.leave64(a1, s1Value2);
+        call.leave64(a1, data);
         call.leave(a2, 0);
         call.leave(a3, 1);
     }
@@ -10034,11 +10034,11 @@ spBytes:
     }
     {
         const uint32_t saveSlot = as<UiMemCard>(self)->saveSlot;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t game3 = call.reg64(s1);
         const uint32_t a0Value34 = call.reg(t6) + 0x19e48u;
         call.leave(a0, a0Value34);
         call.leave(a1, saveSlot);
-        call.leave64(a2, s1Value3);
+        call.leave64(a2, game3);
     }
     if (call.callGuest(8, kSpSaveGame, kSpSaved)) return;
 spSaved:
@@ -10268,7 +10268,7 @@ coopBytes:
         const uint32_t saveSlot2 = as<UiMemCard>(self)->saveSlot;
         const uint32_t a0Value57 = call.reg(t6) + 0x19e48u;
         const uint32_t vehicle13 = element<&TheGame::playerVehicles>(t0Value5 + 0x28b4);
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t game4 = call.reg64(s3);
         // type: vehicle13 Vehicle
         const uint64_t flags488Byte13 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicle13)->flags488Byte1));
         const uint64_t v0Value99 = flags488Byte13 & 0x1ull;
@@ -10319,7 +10319,7 @@ coopBytes:
         call.leave64(v1, coopWord814);
         call.leave(a0, a0Value57);
         call.leave(a1, saveSlot2);
-        call.leave64(a2, s3Value);
+        call.leave64(a2, game4);
         call.leave(a3, vehicle18);
         call.leave(t0, t0Value5);
         call.leave(t1, 0xffffff7fu);

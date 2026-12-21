@@ -1239,8 +1239,8 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         {
             const uint32_t cs2 = as<RigidDebris>(record)->cs;
             const uint32_t a1Value3 = self + 0x30;
-            const uint32_t a0Value4 = cs2 + 0x20;
-            call.leave(a0, a0Value4);
+            const uint32_t angles = cs2 + 0x20;
+            call.leave(a0, angles);
             call.leave(a1, a1Value3);
         }
         if (call.callGuest(8, kRPHFromMatrix, kTurned))
@@ -1293,12 +1293,12 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
                 const uint64_t a1Value = call.reg64(a1);
                 as<RigidDebrisInitFromCSFrame>(call.sp())->savedF21 = f[21];
                 as<RigidDebrisInitFromCSFrame>(call.sp())->savedF20 = f[20];
-                const uint32_t a2Value = static_cast<uint32_t>(a1Value) + 0x10;
+                const uint32_t position = static_cast<uint32_t>(a1Value) + 0x10;
                 const uint64_t s0Value = a1Value;
                 hierCsPool = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value = a0Value;
                 self = static_cast<uint32_t>(s1Value);
-                call.leave(a2, a2Value);
+                call.leave(a2, position);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
             }
@@ -1732,7 +1732,7 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
             // type: hierswitch2 hierswitch
             as<hierswitch>(hierswitch2)->selected = 1u;
             const uint32_t children = as<hierswitch>(hierswitch2)->children[0];
-            const uint32_t a2Value = static_cast<uint32_t>(destructible2) + 0x20;
+            const uint32_t position = static_cast<uint32_t>(destructible2) + 0x20;
             const uint32_t word = as<hierswitch>(hierswitch2)->word;
             const uint32_t word2 = as<hierhead>(children)->word;
             const uint32_t v0Value = word >> 18;
@@ -1742,7 +1742,7 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
             as<hierhead>(children)->word = static_cast<uint32_t>(word5);
             const uint64_t v1Value3 = word5 & 0xfffffffffffc007full;
             const uint32_t word3 = as<hierswitch>(hierswitch2)->word;
-            const uint32_t a3Value = static_cast<uint32_t>(destructible2) + 0x30;
+            const uint32_t rph = static_cast<uint32_t>(destructible2) + 0x30;
             const uint64_t v0Value3 = wide(word3) & 0x3ff80ull;
             const uint64_t word6 = v1Value3 | v0Value3;
             as<hierhead>(children)->word = static_cast<uint32_t>(word6);
@@ -1757,8 +1757,8 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
             call.leave64(v1, v1Value6);
             call.leave64(a0, a0Value5);
             call.leave(a1, children);
-            call.leave(a2, a2Value);
-            call.leave(a3, a3Value);
+            call.leave(a2, position);
+            call.leave(a3, rph);
             call.leave(t0, children);
             call.leave64(t1, 0x3ff80ull);
             call.leave64(s0, s0Value);
@@ -2508,15 +2508,15 @@ nextContact:
             f[12] = call.read<uint32_t>(0x4f8eb8); // 0.6f
             const uint64_t s6Value3 = call.reg64(s6);
             f[13] = 0x3f000000u;
-            const uint32_t a1Value4 = call.reg(s0) + 0x20;
+            const uint32_t other = call.reg(s0) + 0x20;
             f[14] = 0x3e800000u;
-            const uint64_t s1Value2 = call.reg64(s1);
-            const uint32_t a3Value = hdResult + 0x10;
+            const uint64_t point = call.reg64(s1);
+            const uint32_t normal = hdResult + 0x10;
             call.leave(at, 0x3e800000);
             call.leave64(a0, s6Value3);
-            call.leave(a1, a1Value4);
-            call.leave64(a2, s1Value2);
-            call.leave(a3, a3Value);
+            call.leave(a1, other);
+            call.leave64(a2, point);
+            call.leave(a3, normal);
         }
         if (call.callGuest(8, kResolveCollisionBodies, kAfterResolveCollisionBodies)) return;
     afterResolveCollisionBodies:
@@ -2579,17 +2579,17 @@ bounceSound:
         // type: destructible Destructible
         const uint32_t node = as<Destructible>(destructible)->node;
         f[20] = bozo::fadd(ctx, f[20], f[0]);
-        const uint32_t a1Value5 = cs3 + 0x10;
+        const uint32_t where = cs3 + 0x10;
         // type: node hierhead
         const uint32_t word = as<hierhead>(node)->word;
         f[20] = bozo::fadd(ctx, f[20], f[1]);
-        const uint32_t a2Value = word >> 18;
+        const uint32_t kind2 = word >> 18;
         f[12] = f[20];
         call.leave(v0, destructible);
         call.leave(v1, node);
         call.leave64(a0, s2Value);
-        call.leave(a1, a1Value5);
-        call.leave(a2, a2Value);
+        call.leave(a1, where);
+        call.leave(a2, kind2);
     }
     if (call.callGuest(8, kPlayRigidDebrisSoundBounce, kAfterPlayRigidDebrisSoundBounce)) return;
 afterPlayRigidDebrisSoundBounce:

@@ -835,12 +835,12 @@ TMB_ROUTINE(0x1ce588, "hdBothOut__FP8_fvectorT0iP9_hierhead", calls, none)
     case kFirstRelative:
         {
             const uint32_t hdCsTestPts_4fbe78 = sdata->hdCsTestPts_4fbe78;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t out2 = call.reg64(s0);
             const uint64_t a2Value = call.reg64(29);
             const uint32_t a0Value = as<HdCsTestPts>(hdCsTestPts_4fbe78)->cs + 0x20;
             call.leave(v0, hdCsTestPts_4fbe78);
             call.leave(a0, a0Value);
-            call.leave64(a1, s0Value2);
+            call.leave64(a1, out2);
             call.leave64(a2, a2Value);
         }
         if (call.callGuest(8, kTransform, kFirstTurned))
@@ -856,12 +856,12 @@ TMB_ROUTINE(0x1ce588, "hdBothOut__FP8_fvectorT0iP9_hierhead", calls, none)
     case kSecondRelative:
         {
             const uint32_t hdCsTestPts_4fbe782 = sdata->hdCsTestPts_4fbe78;
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t out3 = call.reg64(s0);
             const uint32_t a2Value2 = call.sp() + offsetof(HdBothOutFrame, secondTurned);
             const uint32_t a0Value2 = as<HdCsTestPts>(hdCsTestPts_4fbe782)->cs + 0x20;
             call.leave(v0, hdCsTestPts_4fbe782);
             call.leave(a0, a0Value2);
-            call.leave64(a1, s0Value3);
+            call.leave64(a1, out3);
             call.leave(a2, a2Value2);
         }
         if (call.callGuest(8, kTransform, kSecondTurned))
@@ -1172,12 +1172,12 @@ TMB_ROUTINE(0x1ce738, "hdStartOut__FP8_fvectorT0i", calls, none)
     {
         {
             const uint32_t hdCsTestPts_4fbe78 = sdata->hdCsTestPts_4fbe78;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t out2 = call.reg64(s0);
             const uint64_t a2Value = call.reg64(29);
             const uint32_t a0Value = as<HdCsTestPts>(hdCsTestPts_4fbe78)->cs + 0x20;
             call.leave(v0, hdCsTestPts_4fbe78);
             call.leave(a0, a0Value);
-            call.leave64(a1, s0Value);
+            call.leave64(a1, out2);
             call.leave64(a2, a2Value);
         }
         if (call.callGuest(8, kTransform, kTurned))
@@ -1422,12 +1422,12 @@ TMB_ROUTINE(0x1ce958, "hdEndOut__FP8_fvectorT0iP9_hierhead", calls, none)
     {
         {
             const uint32_t hdCsTestPts_4fbe78 = sdata->hdCsTestPts_4fbe78;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t out2 = call.reg64(s0);
             const uint64_t a2Value = call.reg64(29);
             const uint32_t a0Value = as<HdCsTestPts>(hdCsTestPts_4fbe78)->cs + 0x20;
             call.leave(v0, hdCsTestPts_4fbe78);
             call.leave(a0, a0Value);
-            call.leave64(a1, s0Value2);
+            call.leave64(a1, out2);
             call.leave64(a2, a2Value);
         }
         if (call.callGuest(8, kTransform, kTurned))
@@ -1920,19 +1920,19 @@ TMB_ROUTINE(0x1cc2b8, "hdLineTest__FP8_fvectorT0P20_hiercollisionvolume", calls,
     call.open64(0xc0, {{s6, 0x70}, {s4, 0x50}, {s3, 0x40}, {ra, 0xa0}, {fp, 0x90}, {s7, 0x80}, {s5, 0x60}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     {
         const uint64_t hiercollisionvolume2 = call.reg64(a2);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint64_t from = call.reg64(a0);
         as<HdLineTestFrame>(call.sp())->savedF20 = f[20];
         const uint64_t a1Value = call.reg64(a1);
-        const uint32_t a0Value2 = static_cast<uint32_t>(hiercollisionvolume2) + 0x10;
+        const uint32_t center = static_cast<uint32_t>(hiercollisionvolume2) + 0x10;
         f[20] = 0;
         f[12] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(static_cast<uint32_t>(hiercollisionvolume2))->radiusSq);
         as<HdLineTestFrame>(call.sp())->keptFace = 0;
-        call.leave(a0, a0Value2);
-        call.leave64(a1, a0Value);
+        call.leave(a0, center);
+        call.leave64(a1, from);
         call.leave64(a2, a1Value);
         call.leave64(s3, a1Value);
         fvector = call.reg(s3);
-        call.leave64(s4, a0Value);
+        call.leave64(s4, from);
         call.leave64(s6, hiercollisionvolume2);
         hiercollisionvolume2Saved = call.reg(s6);
     }
@@ -2134,7 +2134,7 @@ nextFaceCounted:
 hit:
     {
         const uint32_t hdResult_4fbe88 = sdata->hdResult_4fbe88;
-        const uint64_t s6Value = call.reg64(s6);
+        const uint64_t volume = call.reg64(s6);
         const uint32_t v0Value6 = call.reg(v0) << 6;
         const uint32_t keptFace = as<HdLineTestFrame>(call.sp())->keptFace;
         const uint32_t hdResult = v0Value6 + hdResult_4fbe88;
@@ -2142,7 +2142,7 @@ hit:
         as<HdResult>(hdResult)->hit = 1u;
         call.leave(v0, hdResult);
         call.leave(v1, hdResult_4fbe88);
-        call.leave64(a0, s6Value);
+        call.leave64(a0, volume);
         call.leave(a1, keptFace);
         call.leave(a2, 1);
     }
@@ -2390,10 +2390,10 @@ cleared:
         {
             const uint32_t a0Value3 = call.reg(s3) + 0x53b0;
             f[12] = 0x40d00000u;
-            const uint32_t a1Value3 = hdResult_4fbe882 + call.reg(s2);
+            const uint32_t result = hdResult_4fbe882 + call.reg(s2);
             call.leave(at, 0x40d00000);
             call.leave(a0, a0Value3);
-            call.leave(a1, a1Value3);
+            call.leave(a1, result);
             call.leave(a2, 0);
         }
         // type: a1 HdResult
@@ -3085,8 +3085,8 @@ clearResult:
     {
         const uint32_t a0Value = call.reg(s0) << 6;
         const uint32_t s0Value = call.reg(s0) + 1;
-        const uint32_t a0Value2 = call.reg(v0) + a0Value;
-        call.leave(a0, a0Value2);
+        const uint32_t buffer = call.reg(v0) + a0Value;
+        call.leave(a0, buffer);
         call.leave(a1, 4);
         call.leave(s0, s0Value);
     }
@@ -3197,10 +3197,10 @@ listCs:
         {
             const uint32_t hdCsBeingTested_4fbe8c2 = sdata->hdCsBeingTested_4fbe8c;
             // hdStack_525480+0x10;
-            const uint64_t a1Value = call.reg64(sp);
+            const uint64_t out = call.reg64(sp);
             const uint32_t a0Value4 = hdCsBeingTested_4fbe8c2 + 0x20;
             call.leave(a0, a0Value4);
-            call.leave64(a1, a1Value);
+            call.leave64(a1, out);
             call.leave(a2, (sym::hdStack_525480.address + 0x10));
             call.leave(s0, (sym::hdStack_525480.address + 0x10));
         }
@@ -3220,13 +3220,13 @@ listCs:
             const uint64_t v0Value7 = v0Value6 | a1Value3;
             sdata->hdStackIdx_4fbeac = 0;
             const uint64_t v0Value8 = v0Value7 & 0xfffffffff800ffffull;
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t vector = call.reg64(s0);
             call.write<uint64_t>(t0Value + 0x28, v0Value8);
             call.leave64(v0, v0Value8);
             call.leave64(v1, v1Value5);
             call.leave(a0, hdCsBeingTested_4fbe8c3);
             call.leave(a1, 0);
-            call.leave64(a2, s0Value3);
+            call.leave64(a2, vector);
             call.leave(a3, 1);
             call.leave(t0, 0);
         }
@@ -3401,11 +3401,11 @@ cellCs:
     cellRelative:
         {
             const uint32_t hdCsBeingTested_4fbe8c6 = sdata->hdCsBeingTested_4fbe8c;
-            const uint64_t a1Value4 = call.reg64(sp);
+            const uint64_t out2 = call.reg64(sp);
             const uint64_t s2Value = call.reg64(s2);
             const uint32_t a0Value6 = hdCsBeingTested_4fbe8c6 + 0x20;
             call.leave(a0, a0Value6);
-            call.leave64(a1, a1Value4);
+            call.leave64(a1, out2);
             call.leave64(a2, s2Value);
         }
         if (call.callGuest(8, kTransform, kCellTurned)) return;
@@ -3424,12 +3424,12 @@ cellCs:
             const uint64_t hdStack_5254803 = v0Value16 & 0xfffffffff800ffffull;
             sdata->hdStackIdx_4fbeac = 0;
             element<&GameBss::hdStack_525480>(call.reg(s3) + 0x28) = hdStack_5254803;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t vector2 = call.reg64(s2);
             call.leave64(v0, hdStack_5254803);
             call.leave64(v1, v1Value12);
             call.leave(a0, hdCsBeingTested_4fbe8c7);
             call.leave(a1, 0);
-            call.leave64(a2, s2Value2);
+            call.leave64(a2, vector2);
             call.leave(a3, 1);
             call.leave(t0, 0);
         }
@@ -3662,11 +3662,11 @@ endPlaced:
         const uint32_t s2Value = call.sp() + offsetof(HdBspNodeCheckPtFrame, offsetX);
         // hdMatStack_527a40;
         const uint32_t a0Value3 = matrixIndex << 6;
-        const uint64_t s3Value3 = call.reg64(s3);
+        const uint64_t out = call.reg64(s3);
         const uint32_t a0Value4 = a0Value3 + sym::hdMatStack_527a40.address;
         call.leave(v0, 0x520000);
         call.leave(a0, a0Value4);
-        call.leave64(a1, s3Value3);
+        call.leave64(a1, out);
         call.leave(a2, s2Value);
         call.leave(s2, s2Value);
         call.leave(s6, sym::hdMatStack_527a40.address);
@@ -3852,13 +3852,13 @@ test:
 hitCleared:
     {
         const uint32_t node = as<HdBspNodeCheckPtFrame>(call.sp())->node;
-        const uint64_t a1Value2 = call.reg64(sp);
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t segment = call.reg64(sp);
+        const uint64_t result = call.reg64(s4);
         const uint32_t tree = as<hierbspnode>(node)->tree;
         call.leave(v1, node);
         call.leave(a0, tree);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, s4Value2);
+        call.leave64(a1, segment);
+        call.leave64(a2, result);
     }
     if (call.callGuest(8, kBspVecTest, kTested)) return;
 tested:
@@ -3939,7 +3939,7 @@ mirrorPlaced:
 mirrorOffset:
     {
         // hdCurStack_527a00;
-        const uint64_t s3Value9 = call.reg64(s3);
+        const uint64_t out2 = call.reg64(s3);
         // hdMatStack_527a40;
         const uint64_t s2Value6 = call.reg64(s2);
         const uint32_t matrixIndex3 = element<&GameBss::hdCurStack_527a00>(sym::hdCurStack_527a00.address).matrixIndex;
@@ -3948,7 +3948,7 @@ mirrorOffset:
         call.leave(v0, sym::hdCurStack_527a00.address);
         call.leave(v1, sym::hdMatStack_527a40.address);
         call.leave(a0, a0Value8);
-        call.leave64(a1, s3Value9);
+        call.leave64(a1, out2);
         call.leave64(a2, s2Value6);
     }
     if (call.callGuest(8, kToNode, kMirrorInNode)) return;
@@ -3970,13 +3970,13 @@ mirrorStart:
 mirrorCleared:
     {
         const uint32_t node2 = as<HdBspNodeCheckPtFrame>(call.sp())->node;
-        const uint64_t a1Value3 = call.reg64(sp);
-        const uint64_t s4Value3 = call.reg64(s4);
+        const uint64_t segment2 = call.reg64(sp);
+        const uint64_t result2 = call.reg64(s4);
         const uint32_t tree2 = as<hierbspnode>(node2)->tree;
         call.leave(v0, node2);
         call.leave(a0, tree2);
-        call.leave64(a1, a1Value3);
-        call.leave64(a2, s4Value3);
+        call.leave64(a1, segment2);
+        call.leave64(a2, result2);
     }
     if (call.callGuest(8, kBspVecTest, kMirrorTested)) return;
 mirrorTested:
@@ -4419,12 +4419,12 @@ TMB_ROUTINE(0x1cb690, "hdColNodeCheckPt__FiP20_hiercollisionvolume", calls, none
     {
         const uint32_t s0Value = call.sp() + offsetof(HdColNodeCheckPtFrame, moveX);
         const uint32_t matrixIndex = element<&GameBss::hdCurStack_527a00>(sym::hdCurStack_527a00.address).matrixIndex;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         const uint32_t a0Value2 = matrixIndex << 6;
         const uint32_t a0Value3 = a0Value2 + sym::hdMatStack_527a40.address;
         call.leave(v0, 0x520000);
         call.leave(a0, a0Value3);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, out);
         call.leave(a2, s0Value);
         call.leave(s0, s0Value);
         call.leave(s2, sym::hdCurStack_527a00.address);
@@ -4509,12 +4509,12 @@ startPoint:
         tmb::decomp::lifted::st128(call, call.sp(), &vf[13]);
     {
         const uint32_t matrixIndex2 = element<&GameBss::hdCurStack_527a00>(call.reg(s2)).matrixIndex;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t out2 = call.reg64(sp);
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t a0Value4 = matrixIndex2 << 6;
         const uint32_t a0Value5 = a0Value4 + call.reg(s5);
         call.leave(a0, a0Value5);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, out2);
         call.leave64(a2, s0Value2);
     }
     if (call.callGuest(8, kMathfMulVec, kAfterMoveToNode)) return;
@@ -5411,7 +5411,7 @@ afterCarPoint:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cb1b8))
         tmb::decomp::lifted::st128(call, call.reg(a0), &vf[13]);
     {
-        const uint64_t v1Value2 = call.reg64(v1);
+        const uint64_t out = call.reg64(v1);
         const uint32_t matrixIndex = element<&GameBss::hdCurStack_527a00>(sym::hdCurStack_527a00.address).matrixIndex;
         const uint32_t a2Value2 = call.sp() + offsetof(HdColNode2Frame, nodePoint);
         const uint32_t a0Value2 = matrixIndex << 6;
@@ -5419,7 +5419,7 @@ afterCarPoint:
         call.leave(v0, sym::hdCurStack_527a00.address);
         call.leave(v1, sym::hdMatStack_527a40.address);
         call.leave(a0, a0Value3);
-        call.leave64(a1, v1Value2);
+        call.leave64(a1, out);
         call.leave(a2, a2Value2);
     }
     if (call.callGuest(8, kMathfMulVec, kAfterPointToNode)) return;
@@ -6244,13 +6244,13 @@ tireEndPoint:
     {
         const uint32_t a0Value4 = call.read<uint16_t>((call.reg(s0) + 0x28));
         // hdMatStack_527a40;
-        const uint64_t s7Value3 = call.reg64(s7);
+        const uint64_t out = call.reg64(s7);
         const uint32_t a0Value5 = a0Value4 << 6;
         const uint64_t fpValue = call.reg64(fp);
         const uint32_t a0Value6 = a0Value5 + sym::hdMatStack_527a40.address;
         call.leave(v1, 0x520000);
         call.leave(a0, a0Value6);
-        call.leave64(a1, s7Value3);
+        call.leave64(a1, out);
         call.leave64(a2, fpValue);
         call.leave(s6, sym::hdMatStack_527a40.address);
     }
@@ -6287,12 +6287,12 @@ tireStart:
 tireResultCleared:
     {
         const uint32_t node = as<HdBspNode2Frame>(call.sp())->node;
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t result2 = call.reg64(s3);
         const uint32_t tree = as<hierbspnode>(node)->tree;
         const uint32_t segmentPtr = as<HdBspNode2Frame>(call.sp())->segmentPtr;
         call.leave(a0, tree);
         call.leave(a1, segmentPtr);
-        call.leave64(a2, s3Value);
+        call.leave64(a2, result2);
     }
     if (call.callGuest(8, kBspVecTest, kTireTested)) return;
 tireTested:
@@ -6380,12 +6380,12 @@ retryEnd:
 retryResultCleared:
     {
         const uint32_t node2 = as<HdBspNode2Frame>(call.sp())->node;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t result3 = call.reg64(s3);
         const uint32_t tree2 = as<hierbspnode>(node2)->tree;
         const uint32_t segmentPtr2 = as<HdBspNode2Frame>(call.sp())->segmentPtr;
         call.leave(a0, tree2);
         call.leave(a1, segmentPtr2);
-        call.leave64(a2, s3Value2);
+        call.leave64(a2, result3);
     }
     if (call.callGuest(8, kBspVecTest, kRetryTested)) return;
 retryTested:
@@ -6844,13 +6844,13 @@ forwardTested:
     backwardCleared:
         {
             const uint32_t node6 = as<HdBspNode2Frame>(call.sp())->node;
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t result = call.reg64(s0);
             const uint32_t segmentPtr4 = as<HdBspNode2Frame>(call.sp())->segmentPtr;
             const uint32_t tree4 = as<hierbspnode>(node6)->tree;
             call.leave(v0, node6);
             call.leave(a0, tree4);
             call.leave(a1, segmentPtr4);
-            call.leave64(a2, s0Value3);
+            call.leave64(a2, result);
         }
         if (call.callGuest(8, kBspVecTest, kBackwardTested)) return;
     backwardTested:
@@ -7903,16 +7903,16 @@ kind8Material:
 kind8Push:
     {
         const uint32_t v0Value65 = call.reg(s5) + 0x7a00;
-        const uint32_t a0Value35 = call.reg(s1) + 8;
-        const uint32_t t0Value = call.read<uint32_t>(v0Value65 + 0x30);
-        const uint32_t a2Value = v0Value65 + 0x10;
-        const uint32_t a1Value14 = call.read<uint16_t>((v0Value65 + 0x28));
+        const uint32_t cursor = call.reg(s1) + 8;
+        const uint32_t instance = call.read<uint32_t>(v0Value65 + 0x30);
+        const uint32_t vector = v0Value65 + 0x10;
+        const uint32_t half = call.read<uint16_t>((v0Value65 + 0x28));
         call.leave(v0, v0Value65);
-        call.leave(a0, a0Value35);
-        call.leave(a1, a1Value14);
-        call.leave(a2, a2Value);
+        call.leave(a0, cursor);
+        call.leave(a1, half);
+        call.leave(a2, vector);
         call.leave(a3, 1);
-        call.leave(t0, t0Value);
+        call.leave(t0, instance);
     }
     if (call.callGuest(8, kHdPush, kKind8Pushed)) return;
 kind8Pushed:
@@ -9155,10 +9155,10 @@ kind17AnimTrans:
         const uint32_t hierNodeList7 = call.reg(a2) + call.reg(a1);
         const uint32_t a1Value22 = call.reg(a1) + 8;
         const uint32_t nodes11 = as<HierNodeList>(hierNodeList7)->nodes;
-        const uint32_t a1Value23 = call.reg(a2) + a1Value22;
+        const uint32_t out = call.reg(a2) + a1Value22;
         call.leave(v0, hierNodeList7);
         call.leave(a0, nodes11);
-        call.leave(a1, a1Value23);
+        call.leave(a1, out);
     }
     if (call.callGuest(8, kHdAnimTransNode, kAnimTransDone)) return;
 animTransDone:
@@ -9242,10 +9242,10 @@ traverse:
         const uint32_t nodes13 = as<HierGridCell>(call.reg(s6))->nodes;
         const uint32_t pointAt2 = hdCurStack2 + offsetof(HdCurStack, point);
         sdata->hdStackIdx_4fbeac = 0;
-        const uint32_t a0Value40 = nodes13 + s0Value14;
+        const uint32_t cursor = nodes13 + s0Value14;
         call.leave64(v0, v0Value71);
         call.leave64(v1, hdStack_5254803);
-        call.leave(a0, a0Value40);
+        call.leave(a0, cursor);
         call.leave(a1, hdMatIdx2);
         call.leave(a2, pointAt2);
         call.leave(a3, 1);
@@ -9258,9 +9258,9 @@ lastPushed:
     {
         const uint32_t nodes14 = as<HierGridCell>(call.reg(s6))->nodes;
         sdata->csTraverse_4fb870 = 0;
-        const uint32_t a0Value41 = nodes14 + call.reg(s0);
+        const uint32_t list = nodes14 + call.reg(s0);
         sdata->tracingGrid_4fbeb0 = 0;
-        call.leave(a0, a0Value41);
+        call.leave(a0, list);
     }
     if (call.callGuest(8, kHdTraverse, kTraversed)) return;
 traversed:
@@ -9718,14 +9718,14 @@ segment1BWorld:
             const uint32_t colourPtr13 = call.sp() + offsetof(HdCarTestFrame, colourLow);
             as<HdCarTestFrame>(call.sp())->colourPtr = colourPtr13;
             const uint64_t colourHigh = call.read<uint64_t>(0x4f2440u + 8);
-            const uint64_t a0Value4 = call.reg64(sp);
+            const uint64_t from7 = call.reg64(sp);
             const uint64_t colourLow2 = call.read<uint64_t>(0x4f0000u + 0x2440);
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh;
             as<HdCarTestFrame>(call.sp())->colourLow = colourLow2;
             const uint32_t colourPtr = as<HdCarTestFrame>(call.sp())->colourPtr;
             const uint64_t fpValue2 = call.reg64(fp);
             call.leave(v1, 0x4f2440u);
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, from7);
             call.leave64(a1, fpValue2);
             call.leave(a2, colourPtr);
         }
@@ -9740,7 +9740,7 @@ segment1BWorld:
             const uint32_t colourPtr14 = call.sp() + offsetof(HdCarTestFrame, colourLow);
             as<HdCarTestFrame>(call.sp())->colourPtr = colourPtr14;
             const uint64_t colourHigh2 = call.read<uint64_t>(0x4f2450u + 8);
-            const uint64_t a0Value5 = call.reg64(sp);
+            const uint64_t from8 = call.reg64(sp);
             const uint64_t colourLow3 = call.read<uint64_t>(0x4f0000u + 0x2450);
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh2;
             as<HdCarTestFrame>(call.sp())->colourLow = colourLow3;
@@ -9748,7 +9748,7 @@ segment1BWorld:
             const uint64_t fpValue3 = call.reg64(fp);
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f2450u);
-            call.leave64(a0, a0Value5);
+            call.leave64(a0, from8);
             call.leave64(a1, fpValue3);
             call.leave(a2, colourPtr2);
         }
@@ -9800,7 +9800,7 @@ segment2BWorld:
     if (v1Value3 != 0)
     {
         {
-            const uint64_t a0Value8 = call.reg64(sp);
+            const uint64_t from9 = call.reg64(sp);
             const uint64_t colourLow10 = call.read<uint64_t>(0x4f0000u + 0x2440);
             const uint64_t colourHigh4 = call.read<uint64_t>(0x4f2440u + 8);
             const uint64_t fpValue4 = call.reg64(fp);
@@ -9808,7 +9808,7 @@ segment2BWorld:
             const uint32_t colourPtr3 = as<HdCarTestFrame>(call.sp())->colourPtr;
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh4;
             call.leave(v1, 0x4f2440u);
-            call.leave64(a0, a0Value8);
+            call.leave64(a0, from9);
             call.leave64(a1, fpValue4);
             call.leave(a2, colourPtr3);
             call.leave64(a3, colourHigh4);
@@ -9821,7 +9821,7 @@ segment2BWorld:
     {
     segment2Green:
         {
-            const uint64_t a0Value9 = call.reg64(sp);
+            const uint64_t from10 = call.reg64(sp);
             const uint64_t colourLow11 = call.read<uint64_t>(0x4f0000u + 0x2450);
             const uint64_t colourHigh5 = call.read<uint64_t>(0x4f2450u + 8);
             const uint64_t fpValue5 = call.reg64(fp);
@@ -9830,7 +9830,7 @@ segment2BWorld:
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh5;
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f2450u);
-            call.leave64(a0, a0Value9);
+            call.leave64(a0, from10);
             call.leave64(a1, fpValue5);
             call.leave(a2, colourPtr4);
             call.leave64(a3, colourHigh5);
@@ -9883,7 +9883,7 @@ segment3BWorld:
     if (v1Value5 != 0)
     {
         {
-            const uint64_t a0Value12 = call.reg64(sp);
+            const uint64_t from = call.reg64(sp);
             const uint64_t colourLow4 = call.read<uint64_t>(0x4f0000u + 0x2440);
             const uint64_t colourHigh6 = call.read<uint64_t>(0x4f2440u + 8);
             const uint64_t fpValue6 = call.reg64(fp);
@@ -9891,7 +9891,7 @@ segment3BWorld:
             const uint32_t colourPtr5 = as<HdCarTestFrame>(call.sp())->colourPtr;
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh6;
             call.leave(v1, 0x4f2440u);
-            call.leave64(a0, a0Value12);
+            call.leave64(a0, from);
             call.leave64(a1, fpValue6);
             call.leave(a2, colourPtr5);
             call.leave64(a3, colourHigh6);
@@ -9904,7 +9904,7 @@ segment3BWorld:
     {
     segment3Green:
         {
-            const uint64_t a0Value13 = call.reg64(sp);
+            const uint64_t from2 = call.reg64(sp);
             const uint64_t colourLow5 = call.read<uint64_t>(0x4f0000u + 0x2450);
             const uint64_t colourHigh7 = call.read<uint64_t>(0x4f2450u + 8);
             const uint64_t fpValue7 = call.reg64(fp);
@@ -9913,7 +9913,7 @@ segment3BWorld:
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh7;
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f2450u);
-            call.leave64(a0, a0Value13);
+            call.leave64(a0, from2);
             call.leave64(a1, fpValue7);
             call.leave(a2, colourPtr6);
             call.leave64(a3, colourHigh7);
@@ -9966,7 +9966,7 @@ segment4BWorld:
     if (v1Value7 != 0)
     {
         {
-            const uint64_t a0Value16 = call.reg64(sp);
+            const uint64_t from3 = call.reg64(sp);
             const uint64_t colourLow6 = call.read<uint64_t>(0x4f0000u + 0x2440);
             const uint64_t colourHigh8 = call.read<uint64_t>(0x4f2440u + 8);
             const uint64_t fpValue8 = call.reg64(fp);
@@ -9974,7 +9974,7 @@ segment4BWorld:
             const uint32_t colourPtr7 = as<HdCarTestFrame>(call.sp())->colourPtr;
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh8;
             call.leave(v1, 0x4f2440u);
-            call.leave64(a0, a0Value16);
+            call.leave64(a0, from3);
             call.leave64(a1, fpValue8);
             call.leave(a2, colourPtr7);
             call.leave64(a3, colourHigh8);
@@ -9987,7 +9987,7 @@ segment4BWorld:
     {
     segment4Green:
         {
-            const uint64_t a0Value17 = call.reg64(sp);
+            const uint64_t from4 = call.reg64(sp);
             const uint64_t colourLow7 = call.read<uint64_t>(0x4f0000u + 0x2450);
             const uint64_t colourHigh9 = call.read<uint64_t>(0x4f2450u + 8);
             const uint64_t fpValue9 = call.reg64(fp);
@@ -9996,7 +9996,7 @@ segment4BWorld:
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh9;
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f2450u);
-            call.leave64(a0, a0Value17);
+            call.leave64(a0, from4);
             call.leave64(a1, fpValue9);
             call.leave(a2, colourPtr8);
             call.leave64(a3, colourHigh9);
@@ -10049,7 +10049,7 @@ segment5BWorld:
     if (v1Value9 != 0)
     {
         {
-            const uint64_t a0Value20 = call.reg64(sp);
+            const uint64_t from5 = call.reg64(sp);
             const uint64_t colourLow8 = call.read<uint64_t>(0x4f0000u + 0x2440);
             const uint64_t colourHigh10 = call.read<uint64_t>(0x4f2440u + 8);
             const uint64_t fpValue10 = call.reg64(fp);
@@ -10057,7 +10057,7 @@ segment5BWorld:
             const uint32_t colourPtr9 = as<HdCarTestFrame>(call.sp())->colourPtr;
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh10;
             call.leave(v1, 0x4f2440u);
-            call.leave64(a0, a0Value20);
+            call.leave64(a0, from5);
             call.leave64(a1, fpValue10);
             call.leave(a2, colourPtr9);
             call.leave64(a3, colourHigh10);
@@ -10070,7 +10070,7 @@ segment5BWorld:
     {
     segment5Green:
         {
-            const uint64_t a0Value21 = call.reg64(sp);
+            const uint64_t from6 = call.reg64(sp);
             const uint64_t colourLow9 = call.read<uint64_t>(0x4f0000u + 0x2450);
             const uint64_t colourHigh3 = call.read<uint64_t>(0x4f2450u + 8);
             const uint64_t fpValue11 = call.reg64(fp);
@@ -10079,7 +10079,7 @@ segment5BWorld:
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh3;
             call.leave(v0, 0x4f0000);
             call.leave(v1, 0x4f2450u);
-            call.leave64(a0, a0Value21);
+            call.leave64(a0, from6);
             call.leave64(a1, fpValue11);
             call.leave(a2, colourPtr10);
             call.leave64(a3, colourHigh3);
@@ -10183,7 +10183,7 @@ tire:
     if (v0Value9 != 0)
     {
         {
-            const uint64_t s6Value = call.reg64(s6);
+            const uint64_t colour = call.reg64(s6);
             const uint64_t colourHigh11 = call.read<uint64_t>(0x4f2490u + 8);
             const uint64_t yellowLow = as<HdCarTestFrame>(call.sp())->yellowLow;
             as<HdCarTestFrame>(call.sp())->colourHigh = colourHigh11;
@@ -10206,7 +10206,7 @@ tire:
             as<HdCarTestFrame>(call.sp())->toZ = f[1];
             call.leave64(v0, colourHigh11);
             call.leave(a1, toPtr);
-            call.leave64(a2, s6Value);
+            call.leave64(a2, colour);
         }
         if (call.callGuest(8, kTerrainDrawLine, kTireNormalDrawn)) return;
     tireNormalDrawn:
@@ -10247,7 +10247,7 @@ tire:
     tireJitterZ:
         {
             const uint32_t hdResult_4fbe889 = sdata->hdResult_4fbe88;
-            const uint64_t s6Value2 = call.reg64(s6);
+            const uint64_t colour2 = call.reg64(s6);
             const uint32_t toPtr2 = as<HdCarTestFrame>(call.sp())->toPtr;
             const uint32_t hdResult3 = call.reg(s5) + hdResult_4fbe889;
             // type: hdResult3 HdResult
@@ -10256,7 +10256,7 @@ tire:
             as<HdCarTestFrame>(call.sp())->toZ = f[1];
             call.leave(a0, hdResult3);
             call.leave(a1, toPtr2);
-            call.leave64(a2, s6Value2);
+            call.leave64(a2, colour2);
         }
         if (call.callGuest(8, kTerrainDrawLine, kTireJitterDrawn)) return;
     tireJitterDrawn:
@@ -10962,14 +10962,14 @@ nextPoint:
     {
         f[1] = element<&GameBss::hdWsEndPt>(call.reg(s0) + 0x8);
         f[2] = element<&GameBss::hdWsEndPt>(0x520000u + 0x53b0); // hdWsEndPt
-        const uint64_t a0Value = call.reg64(sp);
+        const uint64_t buffer = call.reg64(sp);
         f[1] = bozo::fadd(ctx, f[1], f[20]);
         f[0] = element<&GameBss::hdWsEndPt>(call.reg(s0) + 0x4);
         element<&GameBss::hdWsStartPt>(call.reg(fp) + 0x53c0) = f[2];
         element<&GameBss::hdWsStartPt>(call.reg(s5) + 0x4) = f[0];
         element<&GameBss::hdWsStartPt>(call.reg(s5) + 0x8) = f[1];
         call.leave(v0, 0x520000);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, buffer);
         call.leave(a1, 4);
     }
     if (call.callGuest(8, kSysZeroQBuf, kAfterPointClear)) return;

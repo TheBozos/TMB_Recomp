@@ -873,8 +873,8 @@ draw:
         const uint32_t a1Value3 = call.reg(a1) << 24;
         const uint32_t a1Value4 = static_cast<uint32_t>(static_cast<int32_t>(a1Value3) >> 24);
         // packetBuf_504580;
-        const uint64_t s2Value = call.reg64(s2);
-        call.leave64(a0, s2Value);
+        const uint64_t font = call.reg64(s2);
+        call.leave64(a0, font);
         call.leave(a1, a1Value4);
         call.leave(a2, sym::packetBuf_504580.address);
     }
@@ -960,18 +960,18 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
         const uint64_t a0Value = call.reg64(a0);
         const uint32_t s1Value = static_cast<uint32_t>(a0Value) << 5;
         const uint32_t fontInfo = s1Value + v0Value;
-        const uint64_t a3Value = call.reg64(a3);
+        const uint64_t text = call.reg64(a3);
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a2Value = call.reg64(a2);
         as<FontInfo>(fontInfo)->centred = 1u;
         call.leave(v0, 1);
-        call.leave64(a1, a3Value);
+        call.leave64(a1, text);
         call.leave64(s0, a1Value);
         call.leave(s1, fontInfo);
         fontInfoSaved = call.reg(s1);
         call.leave64(s2, a2Value);
         call.leave64(s3, a0Value);
-        call.leave64(s4, a3Value);
+        call.leave64(s4, text);
     }
     if (call.callGuest(8, kFontStringWidth, kMeasured)) return;
 measured:

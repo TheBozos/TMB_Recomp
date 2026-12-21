@@ -1371,11 +1371,11 @@ mpegReady:
     {
         const uint32_t mpegWork = sdata->mpegWork;
         const uint32_t viBufData = sdata->viBufData;
-        const uint32_t t0Value = sym::viBufTag.address; // viBufTag
+        const uint32_t tag = sym::viBufTag.address; // viBufTag
         call.leave(a1, mpegWork);
         call.leave(a2, 0x130000);
         call.leave(a3, viBufData);
-        call.leave(t0, t0Value);
+        call.leave(t0, tag);
         call.leave(t1, 0x100);
         call.leave(t2, sym::timeStamp_36.address);
         call.leave(t3, 0x200);
@@ -1419,11 +1419,11 @@ audioStreamSet:
         const uint32_t voBufData = sdata->voBufData;
         const uint64_t a1Value2 = wide(voBufData) & 0xfffffffull;
         const uint32_t voBufTag = sdata->voBufTag;
-        const uint64_t a1Value3 = a1Value2 | 0x20000000ull;
+        const uint64_t data = a1Value2 | 0x20000000ull;
         call.leave64(v0, 0xfffffffull);
         call.leave(v1, 0x20000000);
         call.leave(a0, sym::voBuf.address);
-        call.leave64(a1, a1Value3);
+        call.leave64(a1, data);
         call.leave(a2, voBufTag);
         call.leave(a3, 5);
     }

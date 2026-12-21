@@ -880,24 +880,24 @@ nextInfo:
         {
             const uint32_t s4Value = call.reg(s1) + 4;
             const uint32_t v0Value = call.reg(s0) + s4Value;
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t step = call.reg64(s2);
             element<&GameData::todInfo>(v0Value) = f[0];
             f[12] = f[23];
             f[13] = f[25];
             call.leave(v0, v0Value);
-            call.leave64(a0, s2Value);
+            call.leave64(a0, step);
             call.leave(s4, s4Value);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue2)) return;
     afterTodCalculateValue2:
         {
             const uint32_t v0Value2 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t step4 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value2 + 0x8) = f[0];
             f[12] = f[23];
             f[13] = f[25];
             call.leave(v0, v0Value2);
-            call.leave64(a0, s2Value2);
+            call.leave64(a0, step4);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3)) return;
     afterTodCalculateValue3:
@@ -907,7 +907,7 @@ nextInfo:
             element<&GameData::todInfo>(v1Value + 0xc) = f[0];
             element<&GameData::todInfo>(v1Value + 0x10) = f[1];
             f[0] = 0x437f0000u;
-            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t step5 = call.reg64(s2);
             element<&GameData::todInfo>(v1Value + 0x14) = f[29];
             f[12] = f[20];
             element<&GameData::todInfo>(v1Value + 0x18) = f[0];
@@ -916,99 +916,99 @@ nextInfo:
             call.leave(at, 0x437f0000);
             call.leave(v0, v1Value);
             call.leave(v1, v1Value);
-            call.leave64(a0, s2Value3);
+            call.leave64(a0, step5);
             call.leave(a1, v1Value);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue4)) return;
     afterTodCalculateValue4:
         {
             const uint32_t v0Value3 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value4 = call.reg64(s2);
+            const uint64_t step6 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value3 + 0x20) = f[0];
             f[12] = f[20];
             f[13] = f[27];
             call.leave(v0, v0Value3);
-            call.leave64(a0, s2Value4);
+            call.leave64(a0, step6);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5)) return;
     afterTodCalculateValue5:
         {
             const uint32_t v0Value4 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value5 = call.reg64(s2);
+            const uint64_t step7 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value4 + 0x24) = f[0];
             f[12] = f[20];
             f[13] = f[27];
             call.leave(v0, v0Value4);
-            call.leave64(a0, s2Value5);
+            call.leave64(a0, step7);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6)) return;
     afterTodCalculateValue6:
         {
             const uint32_t v0Value5 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value6 = call.reg64(s2);
+            const uint64_t step8 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value5 + 0x28) = f[0];
             f[12] = f[20];
             f[13] = f[24];
             call.leave(v0, v0Value5);
-            call.leave64(a0, s2Value6);
+            call.leave64(a0, step8);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7)) return;
     afterTodCalculateValue7:
         {
             const uint32_t v0Value6 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value7 = call.reg64(s2);
+            const uint64_t step9 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value6 + 0x2c) = f[0];
             f[12] = f[20];
             f[13] = f[24];
             call.leave(v0, v0Value6);
-            call.leave64(a0, s2Value7);
+            call.leave64(a0, step9);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8)) return;
     afterTodCalculateValue8:
         {
             const uint32_t v0Value7 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value8 = call.reg64(s2);
+            const uint64_t step10 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value7 + 0x30) = f[0];
             f[12] = f[20];
             f[13] = f[24];
             call.leave(v0, v0Value7);
-            call.leave64(a0, s2Value8);
+            call.leave64(a0, step10);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9)) return;
     afterTodCalculateValue9:
         {
             const uint32_t v0Value8 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value9 = call.reg64(s2);
+            const uint64_t step11 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value8 + 0x34) = f[0];
             element<&GameData::todInfo>(v0Value8 + 0x38) = 0;
             f[12] = f[22];
             f[13] = f[22];
             call.leave(v0, v0Value8);
             call.leave(v1, v0Value8);
-            call.leave64(a0, s2Value9);
+            call.leave64(a0, step11);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10)) return;
     afterTodCalculateValue10:
         {
             const uint32_t v0Value9 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value10 = call.reg64(s2);
+            const uint64_t step2 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value9 + 0x40) = f[0];
             f[12] = f[22];
             f[13] = f[28];
             call.leave(v0, v0Value9);
-            call.leave64(a0, s2Value10);
+            call.leave64(a0, step2);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11)) return;
     afterTodCalculateValue11:
         {
             const uint32_t v0Value10 = call.reg(s1) + call.reg(s0);
-            const uint64_t s2Value11 = call.reg64(s2);
+            const uint64_t step3 = call.reg64(s2);
             element<&GameData::todInfo>(v0Value10 + 0x44) = f[0];
             f[12] = f[22];
             f[13] = f[28];
             const uint32_t s2Value12 = call.reg(s2) + 1;
             call.leave(v0, v0Value10);
-            call.leave64(a0, s2Value11);
+            call.leave64(a0, step3);
             call.leave(s2, s2Value12);
         }
         if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue12)) return;
@@ -2115,7 +2115,7 @@ advance:
         f[2] = bozo::fmul(ctx, f[22], f[2]);
         as<TodUpdateFrame>(call.sp())->angleTo = f[4];
         f[0] = bozo::fmul(ctx, f[22], f[0]);
-        const uint32_t s3Value = call.sp() + offsetof(TodUpdateFrame, angleFrom);
+        const uint32_t angle = call.sp() + offsetof(TodUpdateFrame, angleFrom);
         f[6] = bozo::fadd(ctx, f[6], f[1]);
         f[7] = bozo::fadd(ctx, f[7], f[2]);
         f[20] = 0xbf800000u;
@@ -2130,13 +2130,13 @@ advance:
         call.leave(at, 0xbf800000u);
         call.leave(v0, todInfo1457);
         call.leave(v1, todInfo1469);
-        call.leave(a0, s3Value);
+        call.leave(a0, angle);
         call.leave(a1, todInfo1412);
         call.leave(a2, todInfo1418);
         call.leave(a3, todInfo1425);
         call.leave(t0, todInfo1437);
         call.leave(s0, s0Value);
-        call.leave(s3, s3Value);
+        call.leave(s3, angle);
         call.leave(s4, s4Value);
         call.leave(s6, s4Value);
     }
@@ -2164,7 +2164,7 @@ afterTodBoundAngle3:
         const uint32_t todInfo1458 = call.reg(s4) + v0Value4;
         // type: todInfo1458 TodInfo14 0x3c
         f[3] = as<TodInfo14>(todInfo1458 - 0x3c)->dirPitch;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t angle2 = call.reg64(s3);
         f[2] = as<TodInfo14>(todInfo1470 - 0x3c)->dirPitch;
         f[1] = bozo::fadd(ctx, f[1], f[0]);
         as<TodUpdateFrame>(call.sp())->angleFrom = f[3];
@@ -2172,7 +2172,7 @@ afterTodBoundAngle3:
         sdata->todDirHeading = f[1];
         call.leave(v0, todInfo1458);
         call.leave(v1, todInfo1470);
-        call.leave64(a0, s3Value2);
+        call.leave64(a0, angle2);
     }
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle4)) return;
 afterTodBoundAngle4:

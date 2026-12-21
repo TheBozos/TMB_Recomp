@@ -256,8 +256,8 @@ afterCsCreate:
         {
             const uint32_t cs3 = fieldAt<&JunkJet::cs>(self + 0x70);
             const uint32_t a1Value = cs3 + 0x60;
-            const uint32_t a0Value11 = cs3 + 0x20;
-            call.leave(a0, a0Value11);
+            const uint32_t angles = cs3 + 0x20;
+            call.leave(a0, angles);
             call.leave(a1, a1Value);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -463,13 +463,13 @@ afterAtan2f:
 afterBoundFAngle1:
     {
         const uint32_t cs2 = fieldAt<&JunkJet::cs>(self + 0x70);
-        const uint32_t a0Value2 = call.sp() + offsetof(JunkJetUpdateJetFrame, turn);
+        const uint32_t angle = call.sp() + offsetof(JunkJetUpdateJetFrame, turn);
         f[0] = as<JunkJetUpdateJetFrame>(call.sp())->heading;
         f[1] = as<HierCsPool>(cs2)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<JunkJetUpdateJetFrame>(call.sp())->turn = f[0];
         call.leave(v0, cs2);
-        call.leave(a0, a0Value2);
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
@@ -623,8 +623,8 @@ afterMathfSetFVector2:
     {
         const uint32_t cs11 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint32_t a1Value8 = cs11 + 0x60;
-        const uint32_t a0Value11 = cs11 + 0x20;
-        call.leave(a0, a0Value11);
+        const uint32_t angles = cs11 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value8);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
@@ -634,9 +634,9 @@ sound:
     {
         const uint32_t cs12 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint64_t s1Value2 = call.reg64(s1);
-        const uint32_t a1Value9 = cs12 + 0x10;
+        const uint32_t where = cs12 + 0x10;
         call.leave64(a0, s1Value2);
-        call.leave(a1, a1Value9);
+        call.leave(a1, where);
     }
     if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2)) return;
 afterUpdateJetSound2:
@@ -767,14 +767,14 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     afterBoundFAngle1:
         {
             const uint32_t cs = as<JunkJet>(junkJetSaved)->cs;
-            const uint64_t a0Value2 = call.reg64(sp) | 0x8ull;
+            const uint64_t angle = call.reg64(sp) | 0x8ull;
             f[0] = as<JunkJetTakeHitFrame>(call.sp())->heading;
             // type: cs HierCsPool
             f[1] = as<HierCsPool>(cs)->yaw;
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             as<JunkJetTakeHitFrame>(call.sp())->turn = f[0];
             call.leave(v0, cs);
-            call.leave64(a0, a0Value2);
+            call.leave64(a0, angle);
         }
         if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
     afterBoundFAngle2:
@@ -1409,9 +1409,9 @@ afterParticleCreateFx6:
     {
         const uint32_t cs19 = as<JunkJet>(junkJetSaved)->cs;
         const uint32_t a0Value18 = junkJetSaved + 0x104;
-        const uint32_t a1Value13 = cs19 + 0x10;
+        const uint32_t where = cs19 + 0x10;
         call.leave(a0, a0Value18);
-        call.leave(a1, a1Value13);
+        call.leave(a1, where);
     }
     if (call.callGuest(8, kTerminateJetSound, kAfterTerminateJetSound)) return;
 afterTerminateJetSound:
@@ -1669,11 +1669,11 @@ afterMathfSubVector2:
 afterAddMessage1:
     {
         const uint32_t game2 = sdata->game;
-        const uint32_t a1Value = car + 0x1e70;
+        const uint32_t point = car + 0x1e70;
         const uint32_t a0Value2 = game2 + 0x155290u;
         call.leave(v0, game2);
         call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
+        call.leave(a1, point);
     }
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1)) return;
 afterAttractGetClosestPoint1:
@@ -1833,11 +1833,11 @@ afterMathfSubVector4:
 afterAddMessage3:
     {
         const uint32_t game3 = sdata->game;
-        const uint32_t a1Value2 = car + 0x1e70;
+        const uint32_t point2 = car + 0x1e70;
         const uint32_t a0Value5 = game3 + 0x155290u;
         call.leave(v0, game3);
         call.leave(a0, a0Value5);
-        call.leave(a1, a1Value2);
+        call.leave(a1, point2);
     }
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2)) return;
 afterAttractGetClosestPoint2:

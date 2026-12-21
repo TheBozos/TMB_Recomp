@@ -148,8 +148,8 @@ afterMathfSetFVector4:
     {
         const uint32_t cs2 = as<WaterTower>(self)->cs;
         const uint32_t a1Value = cs2 + 0x60;
-        const uint32_t a0Value5 = cs2 + 0x20;
-        call.leave(a0, a0Value5);
+        const uint32_t angles = cs2 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -228,7 +228,10 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     call.leave(v0, fallen);
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (wide(fallen) != 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     {
         const uint32_t hierCsPool = as<WaterTower>(call.reg(a0))->cs;
         // type: hierCsPool HierCsPool
@@ -237,7 +240,10 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
         call.leave(v1, epNode);
     }
     if (wide(epNode) == 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     falling2 = as<WaterTower>(call.reg(a0))->falling;
     call.leave(v0, falling2);
     if (wide(falling2) != 0)
@@ -330,13 +336,19 @@ checkLegs01:
     }
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     legHit33 = as<WaterTower>(call.reg(a0))->legHit3;
     {
         const bool c = wide(legHit33) == 0;
         call.leave(v0, 1);
         if (c)
-            goto done;
+        {
+            call.leave(sp, call.sp() + 0x10);
+            return;
+        }
     }
     f[0] = call.read<uint32_t>(0x4fa2d4); // 0.0174533f
     as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
@@ -348,7 +360,6 @@ falling:
      if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
 afterUpdateFalling:
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
-done:
     call.leave(sp, call.sp() + 0x10);
     return;
 }
@@ -458,30 +469,30 @@ afterSmoothEasyIn2:
 afterMathfAddVector:
     {
         const uint32_t cs2 = as<WaterTower>(self)->cs;
-        const uint32_t a0Value4 = cs2 + 0x60;
-        call.leave(a0, a0Value4);
+        const uint32_t angle = cs2 + 0x60;
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     {
         const uint32_t cs3 = as<WaterTower>(self)->cs;
-        const uint32_t a0Value5 = cs3 + 0x64;
-        call.leave(a0, a0Value5);
+        const uint32_t angle2 = cs3 + 0x64;
+        call.leave(a0, angle2);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     {
         const uint32_t cs4 = as<WaterTower>(self)->cs;
-        const uint32_t a0Value6 = cs4 + 0x68;
-        call.leave(a0, a0Value6);
+        const uint32_t angle3 = cs4 + 0x68;
+        call.leave(a0, angle3);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
     {
         const uint32_t cs5 = as<WaterTower>(self)->cs;
         const uint32_t a1Value = cs5 + 0x60;
-        const uint32_t a0Value7 = cs5 + 0x20;
-        call.leave(a0, a0Value7);
+        const uint32_t angles = cs5 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;

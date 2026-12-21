@@ -1180,9 +1180,9 @@ found:
     {
         const uint64_t v1Value6 = wide(vramWord5) & 0xffffffffffffc000ull;
         vramWord2 = v1Value6 | call.reg64(v0);
-        const uint32_t a1Value3 = uploadPacket + 0x10;
+        const uint32_t tex = uploadPacket + 0x10;
         call.leave64(v1, vramWord2);
-        call.leave(a1, a1Value3);
+        call.leave(a1, tex);
     }
     as<TexInfo>(call.reg(info))->vramWord = static_cast<uint32_t>(vramWord2);
     if (call.callGuest(8, kPktAddVu1Tex, kQueued)) return;
@@ -1355,11 +1355,11 @@ found:
         const uint64_t v1Value6 = wide(vramWord9) & 0xffffffffffffc000ull;
         const uint32_t pkt = as<TexmSetMipMapTblFrame>(call.sp())->pkt;
         const uint64_t v1Value7 = v1Value6 | call.reg64(v0);
-        const uint32_t a1Value3 = uploadPacket + 0x10;
+        const uint32_t tex = uploadPacket + 0x10;
         vramWord6 = v1Value7 | 0xffffffff80000000ull;
         call.leave64(v1, vramWord6);
         call.leave(a0, pkt);
-        call.leave(a1, a1Value3);
+        call.leave(a1, tex);
     }
     as<TexInfo>(call.reg(info))->vramWord = static_cast<uint32_t>(vramWord6);
     if (call.callGuest(8, kPktAddVu1Tex, kQueued)) return;
@@ -2715,9 +2715,9 @@ afterGetTexAddr:
             {
                 const uint32_t foundBinPtr = as<TexmAllocateBinSpaceFrame>(call.sp())->foundBinPtr;
                 const uint32_t texFileEntry2 = call.reg(s5) + call.reg(s1);
-                const uint64_t a0Value3 = call.reg64(sp);
+                const uint64_t bins = call.reg64(sp);
                 const uint32_t size = as<TexFileEntry>(texFileEntry2 - 0xc)->size;
-                call.leave64(a0, a0Value3);
+                call.leave64(a0, bins);
                 call.leave(a1, size);
                 call.leave(a2, foundBinPtr);
                 call.leave(s0, texFileEntry2);
@@ -3001,9 +3001,9 @@ leftOverStart:
     {
         const uint32_t foundBinPtr2 = as<TexmAllocateBinSpaceFrame>(call.sp())->foundBinPtr;
         const uint32_t s4Value4 = call.reg(s4) + 0x10000u;
-        const uint64_t s6Value = call.reg64(s6);
+        const uint64_t bins2 = call.reg64(s6);
         call.leave(v0, 0x10000);
-        call.leave64(a0, s6Value);
+        call.leave64(a0, bins2);
         call.leave(a1, 0);
         call.leave(a2, foundBinPtr2);
         call.leave(s1, 0);

@@ -513,11 +513,11 @@ afterSysbitNext:
     else
     {
         {
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint64_t bits = call.reg64(s3);
             as<MpegPack>(mpegPack)->hasSystemHeader = 1u;
             const uint64_t s6Value = call.reg64(s6);
             call.leave(v0, 1);
-            call.leave64(a0, s3Value2);
+            call.leave64(a0, bits);
             call.leave64(a1, s6Value);
         }
         if (call.callGuest(8, kSystemheader, kAfterSystemheader)) return;

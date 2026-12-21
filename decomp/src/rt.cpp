@@ -584,7 +584,7 @@ afterIeGsHalfTexelOffsetOnOff:
             goto wholeOffset;
     }
     {
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t view2 = call.reg64(s1);
         const uint32_t evenField = as<RtMainFrame>(call.sp())->evenField;
         const uint64_t s0Value3 = call.reg64(s0);
         const uint32_t v0Value11 = call.reg(v0) + call.reg(s6);
@@ -592,7 +592,7 @@ afterIeGsHalfTexelOffsetOnOff:
         const uint32_t viewCount3 = fieldAt<&Camera::viewCount>(v0Value11 + 0x43e0);
         call.leave(v0, v0Value11);
         call.leave64(a0, s0Value3);
-        call.leave64(a1, s1Value2);
+        call.leave64(a1, view2);
         call.leave64(a2, s3Value);
         call.leave(a3, evenField);
         call.leave(t0, viewCount3);
@@ -602,7 +602,7 @@ afterIeGsSetHalfOffsetDc1:
      goto afterIeGsSetHalfOffsetDc2;
 wholeOffset:
     {
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t view3 = call.reg64(s1);
         const uint64_t s0Value4 = call.reg64(s0);
         const uint64_t s3Value2 = call.reg64(s3);
         const uint32_t camera = call.reg(v0) + call.reg(s6);
@@ -610,7 +610,7 @@ wholeOffset:
         const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(camera + 0x43e0);
         call.leave(v0, camera);
         call.leave64(a0, s0Value4);
-        call.leave64(a1, s1Value3);
+        call.leave64(a1, view3);
         call.leave64(a2, s3Value2);
         call.leave(a3, 0);
         call.leave(t0, viewCount4);
@@ -766,11 +766,11 @@ viewParticles:
         const uint32_t v0Value13 = call.reg(a1) + 0x1b3dd4u;
         // type: v0Value13 TheGame 0x1b3dd4
         const uint32_t v0Value14 = v0Value13 + v1Value4;
-        const uint64_t s0Value5 = call.reg64(s0);
+        const uint64_t view = call.reg64(s0);
         viewVehicle = element<&TheGame::viewVehicle>(v0Value14);
         call.leave(v0, v0Value14);
         call.leave(v1, viewVehicle);
-        call.leave64(a0, s0Value5);
+        call.leave64(a0, view);
         call.leave(a2, 1);
         call.leave(a3, 0x2d00);
     }
@@ -1301,7 +1301,8 @@ afterSavePlayerState:
         call.leave64(ra, as<RtShutdownFrame>(call.sp())->savedRa);
         if (call.reg64(a0) == 0)
             goto suburb;
-         goto other;
+         call.leave(sp, call.sp() + 0x10);
+         return;
     }
 level2Or3:
     {
@@ -1313,7 +1314,8 @@ level2Or3:
     call.leave64(ra, as<RtShutdownFrame>(call.sp())->savedRa);
     if (call.reg64(a0) == call.reg64(v0))
         goto prison;
-     goto other;
+     call.leave(sp, call.sp() + 0x10);
+     return;
 suburb:
     call.leave(sp, call.sp() + 0x10);
     call.jumpGuest(kSuburbCleanupOnShutdown);

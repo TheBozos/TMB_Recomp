@@ -2429,7 +2429,7 @@ cleared:
         // type: viewportDef ViewportDef
         const uint32_t a1Value = call.sp() + offsetof(ViewSetFovFrame, eyePoint);
         const uint32_t width = as<ViewportDef>(viewportDef)->width;
-        const uint32_t a0Value = viewportDef + 0x40;
+        const uint32_t out = viewportDef + 0x40;
         as<ViewDefRec>(viewportDef)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(f[20]));
         const uint32_t s4Value = viewportDef + 0x70;
         const uint32_t v0Value3 = width >> 1;
@@ -2446,7 +2446,7 @@ cleared:
         call.leave(at, 0x3f800000);
         call.leave(v0, v0Value3);
         call.leave(v1, sym::viewInfo.address);
-        call.leave(a0, a0Value);
+        call.leave(a0, out);
         call.leave(a1, a1Value);
         call.leave(a2, s2Value);
         call.leave(a3, s1Value);
@@ -2461,7 +2461,7 @@ cleared:
 rightPlane:
     {
         const uint32_t width2 = as<ViewportDef>(definition)->width;
-        const uint32_t a0Value2 = definition + 0x50;
+        const uint32_t out2 = definition + 0x50;
         as<ViewSetFovFrame>(call.sp())->pointBY = f[20];
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t v0Value4 = width2 >> 1;
@@ -2473,7 +2473,7 @@ rightPlane:
         as<ViewSetFovFrame>(call.sp())->pointBZ = 0;
         as<ViewSetFovFrame>(call.sp())->pointBX = f[0];
         call.leave(v0, v0Value5);
-        call.leave(a0, a0Value2);
+        call.leave(a0, out2);
         call.leave(a1, a1Value2);
         call.leave64(a2, s1Value2);
         call.leave64(a3, s2Value2);
@@ -2482,7 +2482,7 @@ rightPlane:
 leftPlane:
     {
         const uint32_t width3 = as<ViewportDef>(definition)->width;
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t out4 = call.reg64(s4);
         const uint32_t highHalf = as<ViewDefRec>(definition + 0x4)->highHalf;
         const uint64_t s2Value3 = call.reg64(s2);
         const uint32_t v0Value6 = width3 >> 1;
@@ -2501,7 +2501,7 @@ leftPlane:
         as<ViewSetFovFrame>(call.sp())->pointAX = f[1];
         call.leave(v0, v0Value7);
         call.leave(v1, highHalf);
-        call.leave64(a0, s4Value2);
+        call.leave64(a0, out4);
         call.leave(a1, a1Value3);
         call.leave64(a2, s2Value3);
         call.leave64(a3, s1Value3);
@@ -2519,7 +2519,7 @@ topPlane:
         const uint32_t v1Value = 0 - highHalf2;
         f[0] = v0Value9;
         f[0] = bozo::ps2f::fromInt(f[0]);
-        const uint32_t a0Value3 = definition + 0x80;
+        const uint32_t out3 = definition + 0x80;
         f[1] = v1Value;
         f[1] = bozo::ps2f::fromInt(f[1]);
         as<ViewSetFovFrame>(call.sp())->pointAY = 0;
@@ -2530,7 +2530,7 @@ topPlane:
         as<ViewSetFovFrame>(call.sp())->pointBZ = f[1];
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value);
-        call.leave(a0, a0Value3);
+        call.leave(a0, out3);
         call.leave(a1, a1Value4);
         call.leave64(a2, s1Value4);
         call.leave64(a3, s2Value4);
@@ -2693,7 +2693,11 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
     call.leave(v0, static_cast<int64_t>(wide(viewNumViews)) < 3);
     as<ViewToggleSplitScreenFrame>(call.sp())->savedRa = call.reg64(ra);
     if (call.reg64(v0) == 0)
-        goto done;
+    {
+        call.leave64(ra, as<ViewToggleSplitScreenFrame>(call.sp())->savedRa);
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     {
         const bool c = call.reg64(a0) == 0;
         call.leave(a0, 1);
@@ -2877,7 +2881,6 @@ blurInitSplit:
     call.leave(sp, call.sp() + 0x10);
     call.jumpGuest(kMotionBlurInit);
     return;
-done:
     call.leave64(ra, as<ViewToggleSplitScreenFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
     return;

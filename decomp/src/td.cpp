@@ -389,7 +389,8 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
                     call.leave(v0, 1);
                     call.leave(v1, levelHead);
                 }
-                goto done;
+                call.leave(sp, call.sp() + 0x10);
+                return;
             }
             {
                 const uint32_t a2Value = call.reg(a2) + 1;
@@ -405,7 +406,6 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
         }
     }
     call.leave(v0, 0);
-done:
     call.leave(sp, call.sp() + 0x10);
     return;
 }
@@ -730,10 +730,10 @@ addOffset:
 afterMathfAddVector:
     {
         const uint32_t s0Value = call.reg(s3) - 0x7b40;
-        const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a0Value3 = call.read<uint32_t>(s0Value + 0x20);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, s1Value);
+        const uint64_t transform = call.reg64(s1);
+        const uint32_t instance = call.read<uint32_t>(s0Value + 0x20);
+        call.leave(a0, instance);
+        call.leave64(a1, transform);
         call.leave(s0, s0Value);
     }
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;

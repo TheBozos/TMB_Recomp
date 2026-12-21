@@ -511,7 +511,7 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
         {
             const uint32_t cs = as<FreewayTrainCar>(freewayTrainCarSaved)->cs;
             as<FreewayTrainCar>(freewayTrainCarSaved)->state = 1u;
-            const uint32_t a0Value2 = freewayTrainCarSaved + 0x30;
+            const uint32_t out = freewayTrainCarSaved + 0x30;
             // type: cs HierCsPool
             as<HierCsPool>(cs)->colorR = 1u;
             f[12] = 0xbf800000u;
@@ -523,7 +523,7 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
             call.leave(at, 0xbf800000u);
             call.leave(v0, hierCsPool);
             call.leave(v1, 1);
-            call.leave(a0, a0Value2);
+            call.leave(a0, out);
             call.leave(a1, a1Value);
         }
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
@@ -916,14 +916,14 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
     if (call.reg64(v1) != call.reg64(v0))
         goto done;
     {
-        const uint32_t s0Value3 = call.sp() + offsetof(FreewayTrainCarUpdateFrame, step);
+        const uint32_t out = call.sp() + offsetof(FreewayTrainCarUpdateFrame, step);
         const uint32_t s1Value = freewayTrainCarSaved + 0x10;
         f[12] = 0x40a00000u;
         const uint32_t s3Value = freewayTrainCarSaved + 0x20;
         call.leave(at, 0x40a00000);
-        call.leave(a0, s0Value3);
+        call.leave(a0, out);
         call.leave(a1, s1Value);
-        call.leave(s0, s0Value3);
+        call.leave(s0, out);
         call.leave(s1, s1Value);
         call.leave(s3, s3Value);
     }
@@ -970,12 +970,12 @@ afterMathfAddVector2:
         const uint32_t hier3 = as<FreewayTrainCar>(freewayTrainCarSaved)->hier;
         f[5] = bozo::fadd(ctx, f[5], f[4]);
         as<FreewayTrainCar>(freewayTrainCarSaved)->rotX = f[0];
-        const uint32_t a0Value4 = hier3 + 0x20;
+        const uint32_t angles = hier3 + 0x20;
         as<FreewayTrainCar>(freewayTrainCarSaved)->rotZ = f[1];
         as<FreewayTrainCar>(freewayTrainCarSaved)->velocityZ = f[5];
         call.leave(v0, v0Value2);
         call.leave(v1, sym::g_zAccel.address);
-        call.leave(a0, a0Value4);
+        call.leave(a0, angles);
         call.leave(a1, a1Value3);
     }
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;

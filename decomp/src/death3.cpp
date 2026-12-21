@@ -105,21 +105,21 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         afterRand1:
             {
                 const uint32_t purple_4fa980 = sdata->purple_4fa980;
-                const uint64_t s2Value = call.reg64(s2);
+                const uint64_t from2 = call.reg64(s2);
                 f[13] = 0x41200000u;
                 const uint64_t s0Value3 = call.reg64(s0);
                 f[15] = call.read<uint32_t>(0x4f7954); // 0.1f
-                const uint64_t v0Value3 = call.reg64(v0);
+                const uint64_t seed = call.reg64(v0);
                 f[12] = f[20];
                 f[14] = f[20];
                 const uint32_t s2Value2 = call.reg(s2) + 0x10;
                 call.leave(at, 0x41200000);
-                call.leave64(a0, s2Value);
+                call.leave64(a0, from2);
                 call.leave64(a1, s0Value3);
                 call.leave(a2, purple_4fa980);
                 call.leave(a3, purple_4fa980);
                 call.leave(t0, 1);
-                call.leave64(t1, v0Value3);
+                call.leave64(t1, seed);
                 call.leave(t2, 1);
                 call.leave(s2, s2Value2);
             }
@@ -180,18 +180,18 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             const uint32_t blueWhite_4fa97c = sdata->blueWhite_4fa97c;
             f[12] = f[22];
             f[13] = 0x40a00000u;
-            const uint64_t s0Value6 = call.reg64(s0);
+            const uint64_t from = call.reg64(s0);
             f[15] = 0x3f000000u;
-            const uint64_t v0Value4 = call.reg64(v0);
+            const uint64_t seed2 = call.reg64(v0);
             const uint64_t a1Value = call.reg64(sp);
             f[14] = f[12];
             call.leave(at, 0x3f000000);
-            call.leave64(a0, s0Value6);
+            call.leave64(a0, from);
             call.leave64(a1, a1Value);
             call.leave(a2, blueWhite_4fa97c);
             call.leave(a3, blueWhite_4fa97c);
             call.leave(t0, 1);
-            call.leave64(t1, v0Value4);
+            call.leave64(t1, seed2);
             call.leave(t2, 1);
         }
         if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2)) return;

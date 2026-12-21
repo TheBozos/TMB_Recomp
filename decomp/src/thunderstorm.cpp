@@ -432,9 +432,9 @@ afterMathfAddVector2:
                 f[0] = bozo::fsub(ctx, f[0], f[3]);
                 f[1] = as<ThunderstormUpdateFrame>(call.sp())->cloudZ;
                 f[4] = 0x42480000u;
-                const uint64_t s3Value = call.reg64(s3);
+                const uint64_t slot = call.reg64(s3);
                 const uint32_t s1Value = call.reg(v0) + 0x3039;
-                const uint64_t s2Value = call.reg64(s2);
+                const uint64_t from = call.reg64(s2);
                 f[0] = bozo::fmul(ctx, f[0], f[5]);
                 f[1] = bozo::fadd(ctx, f[1], f[4]);
                 const uint32_t s0Value2 = call.reg(s0) + 1;
@@ -447,8 +447,8 @@ afterMathfAddVector2:
                 f[2] = bozo::fadd(ctx, f[2], f[0]);
                 as<ThunderstormUpdateFrame>(call.sp())->targetY = f[2];
                 call.leave(at, 0x42480000);
-                call.leave64(a0, s3Value);
-                call.leave64(a1, s2Value);
+                call.leave64(a0, slot);
+                call.leave64(a1, from);
                 call.leave64(a2, t0Value);
                 call.leave(a3, s1Value);
                 call.leave(s0, s0Value2);
@@ -509,13 +509,13 @@ afterRandArcColor:
         f[13] = 0x41a00000u;
         // lightningEnd_806;
         const uint32_t lightningStrikeShape = sdata->LightningStrikeShape;
-        const uint64_t a2Value2 = wide(v0Value18) | wide(lightningStrikeColor);
+        const uint64_t colour0 = wide(v0Value18) | wide(lightningStrikeColor);
         f[15] = f[14];
         call.leave(at, 0x41a00000);
         call.leave(v0, v0Value18);
         call.leave(a0, sym::lightningStart_805.address);
         call.leave(a1, sym::lightningEnd_806.address);
-        call.leave64(a2, a2Value2);
+        call.leave64(a2, colour0);
         call.leave(a3, lightningStrikeColor);
         call.leave(t0, 3);
         call.leave(t1, lightningStrikeShape);

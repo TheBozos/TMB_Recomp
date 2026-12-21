@@ -142,14 +142,14 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x17700u;
-            const uint32_t a2Value2 = static_cast<uint32_t>(a0Value) + 0x2a7b8u;
+            const uint32_t list = static_cast<uint32_t>(a0Value) + 0x17700u;
+            const uint32_t head = static_cast<uint32_t>(a0Value) + 0x2a7b8u;
             const uint64_t s2Value = a0Value;
             self = static_cast<uint32_t>(s2Value);
             call.leave64(v0, 0x17700ull);
-            call.leave(a0, a0Value2);
+            call.leave(a0, list);
             call.leave(a1, 0x5dc);
-            call.leave(a2, a2Value2);
+            call.leave(a2, head);
             call.leave64(s2, s2Value);
             call.leave(s3, 0x20000);
             call.leave(s4, 0x10000);
@@ -158,11 +158,11 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
     if (call.callGuest(8, kIlnkListInit, kUsedListReady)) return;
 usedListReady:
     {
-        const uint32_t a0Value4 = self + 0x1bd50u;
-        const uint32_t a2Value4 = self + 0x2a7bcu;
-        call.leave(a0, a0Value4);
+        const uint32_t list2 = self + 0x1bd50u;
+        const uint32_t head2 = self + 0x2a7bcu;
+        call.leave(a0, list2);
         call.leave(a1, 0x5dc);
-        call.leave(a2, a2Value4);
+        call.leave(a2, head2);
         call.leave(s1, 0);
         call.leave(s5, 0x440000);
     }
@@ -859,10 +859,10 @@ materialChecked:
             {
                 f[0] = as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX;
                 const uint32_t vehicle = self + 0x1d60;
-                const uint32_t a0Value2 = as<Vehicle>(vehicle - 0x1d60)->tires[3].sprayFx;
+                const uint32_t handle = as<Vehicle>(vehicle - 0x1d60)->tires[3].sprayFx;
                 f[0] = f[0] ^ 0x80000000;
                 as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->effectOffsetX = f[0];
-                call.leave(a0, a0Value2);
+                call.leave(a0, handle);
                 call.leave(s0, vehicle);
                 tire = call.reg(s0);
             }

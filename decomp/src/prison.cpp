@@ -2283,9 +2283,9 @@ handle9:
     {
         {
             f[12] = 0x3f800000u;
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t handle = call.reg64(s0);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, s0Value2);
+            call.leave64(a0, handle);
         }
         if (call.callGuest(8, kAnimationSetToFrame, kFrame9)) return;
     frame9:
@@ -2308,9 +2308,9 @@ handle10:
     {
         {
             f[12] = 0x3f800000u;
-            const uint64_t s0Value3 = call.reg64(s0);
+            const uint64_t handle2 = call.reg64(s0);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, s0Value3);
+            call.leave64(a0, handle2);
         }
         if (call.callGuest(8, kAnimationSetToFrame, kFrame10)) return;
     frame10:
@@ -2345,9 +2345,9 @@ sixHandles:
         {
             {
                 f[12] = 0x3f800000u;
-                const uint64_t s0Value4 = call.reg64(s0);
+                const uint64_t handle11 = call.reg64(s0);
                 call.leave(at, 0x3f800000);
-                call.leave64(a0, s0Value4);
+                call.leave64(a0, handle11);
             }
             if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix)) return;
         frameOfSix:
@@ -2374,9 +2374,9 @@ handle20:
     {
         {
             f[12] = 0x3f800000u;
-            const uint64_t s4Value = call.reg64(s4);
+            const uint64_t handle12 = call.reg64(s4);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, s4Value);
+            call.leave64(a0, handle12);
         }
         if (call.callGuest(8, kAnimationSetToFrame, kFrame20)) return;
     }
@@ -3598,11 +3598,11 @@ chair:
         arcValue:
             {
                 f[12] = 0;
-                const uint64_t s0Value = call.reg64(s0);
+                const uint64_t count = call.reg64(s0);
                 f[14] = call.read<uint32_t>(0x4f8db4); // 0.2f
                 f[13] = f[20];
                 f[15] = 0x3f000000u;
-                const uint64_t v0Value6 = call.reg64(v0);
+                const uint64_t seed = call.reg64(v0);
                 const uint32_t arcEndPtr = as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr;
                 const uint64_t a1Value = call.reg64(sp);
                 call.leave(at, 0x3f000000);
@@ -3610,8 +3610,8 @@ chair:
                 call.leave64(a1, a1Value);
                 call.leave64(a2, 0x40ff8080ull);
                 call.leave64(a3, 0x40ff8080ull);
-                call.leave64(t0, s0Value);
-                call.leave64(t1, v0Value6);
+                call.leave64(t0, count);
+                call.leave64(t1, seed);
                 call.leave(t2, 1);
             }
             if (call.callGuest(8, kParticleElectricArc, kArcMade)) return;
@@ -3666,11 +3666,11 @@ chair:
             {
                 const uint32_t v0Value7 = self + pedSlot;
                 const uint32_t peds = element<&ElectrocutionPeds::peds>(v0Value7);
-                const uint32_t s0Value2 = peds + 0x7c;
+                const uint32_t handle = peds + 0x7c;
                 call.leave(v0, v0Value7);
-                call.leave(a0, s0Value2);
+                call.leave(a0, handle);
                 call.leave(a1, 1);
-                call.leave(s0, s0Value2);
+                call.leave(s0, handle);
             }
             if (call.callGuest(8, kAnimationStart, kJoltStarted)) return;
         joltStarted:

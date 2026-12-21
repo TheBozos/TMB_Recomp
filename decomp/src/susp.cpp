@@ -1820,8 +1820,8 @@ axleAngles:
     {
         const uint32_t turretNode_1ec8 = as<Vehicle>(vehicleSaved)->turretNode_1ec8;
         const uint64_t a1Value5 = call.reg64(sp);
-        const uint32_t a0Value2 = turretNode_1ec8 + 0x10;
-        call.leave(a0, a0Value2);
+        const uint32_t angles = turretNode_1ec8 + 0x10;
+        call.leave(a0, angles);
         call.leave64(a1, a1Value5);
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kAxleMatrix)) return;
@@ -1850,13 +1850,13 @@ L1886a0:
             f[2] = bozo::fmul(ctx, f[2], f[1]);
             const uint32_t turretNode_1ec82 = as<Vehicle>(vehicleSaved)->turretNode_1ec8;
             as<VehicleSuspCheckTireRotationFrame>(call.sp())->turretPitch = 0;
-            const uint32_t a0Value3 = turretNode_1ec82 + 0x10;
+            const uint32_t angles2 = turretNode_1ec82 + 0x10;
             as<VehicleSuspCheckTireRotationFrame>(call.sp())->turretHeading = 0;
             f[0] = bozo::fsub(ctx, f[0], f[2]);
             f[0] = f[0] ^ 0x80000000;
             as<VehicleSuspCheckTireRotationFrame>(call.sp())->turretRoll = f[0];
             call.leave(at, 0x3f000000);
-            call.leave(a0, a0Value3);
+            call.leave(a0, angles2);
             call.leave64(a1, a1Value6);
         }
         if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kBodyMatrix)) return;
@@ -2164,7 +2164,9 @@ setPhase:
         if (static_cast<int64_t>(wide(padPort)) < 0)
         {
             call.leave64(s1, as<VehicleSuspSetBumpFrame>(call.sp())->savedS1);
-            goto done;
+            call.leave64(s0, as<VehicleSuspSetBumpFrame>(call.sp())->savedS0);
+            call.leave(sp, call.sp() + 0x30);
+            return;
         }
         {
             f[0] = 0x43480000u;
@@ -2179,7 +2181,9 @@ setPhase:
         if (wide(v0Value2) != 0)
         {
             call.leave64(s1, as<VehicleSuspSetBumpFrame>(call.sp())->savedS1);
-            goto done;
+            call.leave64(s0, as<VehicleSuspSetBumpFrame>(call.sp())->savedS0);
+            call.leave(sp, call.sp() + 0x30);
+            return;
         }
         call.leave64(a2, call.reg64(s0) & 0xffull);
         call.leave(a1, 0);
@@ -2205,7 +2209,6 @@ setPhase:
     call.leave64(ra, as<VehicleSuspSetBumpFrame>(call.sp())->savedRa);
 doneNoPad:
     call.leave64(s1, as<VehicleSuspSetBumpFrame>(call.sp())->savedS1);
-done:
     call.leave64(s0, as<VehicleSuspSetBumpFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;

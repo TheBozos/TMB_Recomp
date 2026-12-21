@@ -937,9 +937,9 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
                 const uint32_t v0Value5 = carId4 << 2;
                 const uint32_t v0Value6 = v0Value5 + call.reg(s0);
                 element<&GameBss::grimHeading>(v0Value6) = f[0];
-                const uint32_t a0Value4 = call.reg(a0) + call.reg(v1);
+                const uint32_t handle = call.reg(a0) + call.reg(v1);
                 call.leave(v0, v0Value6);
-                call.leave(a0, a0Value4);
+                call.leave(a0, handle);
             }
             if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent)) return;
         afterAnimationSetToPercent:

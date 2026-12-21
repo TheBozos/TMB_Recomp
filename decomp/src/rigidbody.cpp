@@ -2046,10 +2046,10 @@ afterMathfDotProduct1:
     afterApplyWorldImpulse1:
         {
             f[12] = 0xbf800000u;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t out = call.reg64(s2);
             const uint64_t s2Value3 = call.reg64(s2);
             call.leave(at, 0xbf800000u);
-            call.leave64(a0, s2Value2);
+            call.leave64(a0, out);
             call.leave64(a1, s2Value3);
         }
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;

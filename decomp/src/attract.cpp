@@ -641,7 +641,10 @@ starts:
     as<AttractorPoints>(self)->numPoints = 0;
     call.leave(v0, as<AttractorPoints>(self)->startPoints);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
-        goto done;
+    {
+        as<AttractorPoints>(self)->numStartPoints = 0;
+        return;
+    }
     call.move(v1, a2);
     call.leave(a1, 0xffffffffu);
 start:
@@ -656,7 +659,6 @@ start:
             return;
         goto start;
     }
-done:
     as<AttractorPoints>(self)->numStartPoints = 0;
 }
 TMB_RESUMES(0x109358, 0x109368u, 0x109388u, 0x1093d0u);
@@ -777,10 +779,10 @@ TMB_ROUTINE(0x109a10, "attractGetRandomTransPoint__15AttractorPointsi", calls, v
         {
             const uint32_t attractPoint = call.reg(s0) + fieldAt<&TheGame::attractPoints>(self);
             // type: attractPoint AttractPoint
-            const uint32_t a1Value = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(attractPoint)->linkCount)) - 1;
+            const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(attractPoint)->linkCount)) - 1;
             call.leave(v0, attractPoint);
             call.leave(a0, 0);
-            call.leave(a1, a1Value);
+            call.leave(a1, high);
         }
         if (call.callGuest(8, kRand, kPicked))
             return;
@@ -838,7 +840,10 @@ TMB_ROUTINE(0x109a78, "attractGetSnipePoint__15AttractorPointsi", calls, v0)
     }
     call.leave(a2, 0);
     if (static_cast<int32_t>(call.reg(a3)) <= 0)
-        goto done;
+    {
+        call.move(v0, t0);
+        return;
+    }
     call.leave(v0, signedByte(call.reg(a0) + 0x1d));
     {
         const bool other = call.reg64(v0) != call.reg64(a1);
@@ -854,7 +859,8 @@ TMB_ROUTINE(0x109a78, "attractGetSnipePoint__15AttractorPointsi", calls, v0)
                     goto advance;
             }
             call.leave(t0, 0);
-            goto done;
+            call.move(v0, t0);
+            return;
         }
     }
 next:
@@ -885,7 +891,6 @@ advance:
             call.move(t0, a2);
         }
     }
-done:
     call.move(v0, t0);
 }
 TMB_RESUMES(0x109a78, 0x109ab0u);
@@ -1115,7 +1120,7 @@ group:
     rotated:
         {
             const uint32_t groups = element<&AttractorPoints::groups>(call.reg(s1));
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t out = call.reg64(s0);
             f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->x);
             const uint64_t a0Value2 = call.reg64(sp);
             // type: groups AttractGroup
@@ -1131,7 +1136,7 @@ group:
             as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->vecY = f[2];
             call.leave(v0, groups);
             call.leave64(a0, a0Value2);
-            call.leave64(a1, s0Value2);
+            call.leave64(a1, out);
             call.leave(a2, a2Value);
         }
         if (call.callGuest(8, kMathfMulVec, kLocal)) return;

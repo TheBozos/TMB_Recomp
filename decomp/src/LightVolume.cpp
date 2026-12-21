@@ -94,12 +94,12 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
                 const uint64_t hierfogvolume = call.reg64(a1);
                 const uint64_t fvector = call.reg64(a2);
                 const uint32_t lightVolume = as<HierFogVolume>(static_cast<uint32_t>(hierfogvolume))->lightVolume;
-                const uint64_t a1Value = fvector;
+                const uint64_t point = fvector;
                 const uint64_t s0Value = hierfogvolume;
                 hierfogvolumeSaved = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value = a0Value;
                 call.leave(a0, lightVolume);
-                call.leave64(a1, a1Value);
+                call.leave64(a1, point);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
             }
@@ -148,12 +148,12 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
                 const uint64_t hierambientvolume = call.reg64(a1);
                 const uint64_t fvector = call.reg64(a2);
                 const uint32_t lightVolume = as<HierAmbientVolume>(static_cast<uint32_t>(hierambientvolume))->lightVolume;
-                const uint64_t a1Value = fvector;
+                const uint64_t point = fvector;
                 const uint64_t s0Value = hierambientvolume;
                 hierambientvolumeSaved = static_cast<uint32_t>(s0Value);
                 const uint64_t s1Value = a0Value;
                 call.leave(a0, lightVolume);
-                call.leave64(a1, a1Value);
+                call.leave64(a1, point);
                 call.leave64(s0, s0Value);
                 call.leave64(s1, s1Value);
             }

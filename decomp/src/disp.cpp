@@ -403,12 +403,12 @@ nextRow:
             if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3)) return;
         afterSetGIFtag3:
             {
-                const uint64_t v0Value2 = call.reg64(v0);
-                const uint64_t a2Value3 = call.reg64(s1) & 0xfffffffull;
+                const uint64_t tag = call.reg64(v0);
+                const uint64_t addr = call.reg64(s1) & 0xfffffffull;
                 const uint32_t s1Value = call.reg(s1) + 0x400;
-                call.leave64(a0, v0Value2);
+                call.leave64(a0, tag);
                 call.leave(a1, 0);
-                call.leave64(a2, a2Value3);
+                call.leave64(a2, addr);
                 call.leave(a3, 0);
                 call.leave(t0, 3);
                 call.leave(t1, 0);
@@ -596,7 +596,7 @@ haveOffset:
     movieHasPlayed_45 = sdata->movieHasPlayed_45;
     call.leave(v0, movieHasPlayed_45);
     if (wide(movieHasPlayed_45) == 0)
-        goto done;
+        return;
     call.leave(v0, 1);
     if (call.reg64(a0) == 0)
     {
@@ -773,8 +773,8 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
     {
-        const uint32_t a0Value2 = call.reg(s0) + 0x1ab40u;
-        call.leave(a0, a0Value2);
+        const uint32_t chain = call.reg(s0) + 0x1ab40u;
+        call.leave(a0, chain);
     }
     if (call.callGuest(8, kLoadImage, kFirstHalf)) return;
 firstHalf:
@@ -931,8 +931,8 @@ divide:
             goto oddField;
         {
             const uint64_t a0Value = call.reg64(a0) | 0xab40ull; // kSecondImage
-            const uint32_t a0Value2 = call.reg(s0) + static_cast<uint32_t>(a0Value);
-            call.leave(a0, a0Value2);
+            const uint32_t chain = call.reg(s0) + static_cast<uint32_t>(a0Value);
+            call.leave(a0, chain);
             call.leave(s2, 1);
         }
         if (call.callGuest(8, kLoadImage, kSecondSent)) return;

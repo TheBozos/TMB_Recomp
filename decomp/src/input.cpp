@@ -2880,9 +2880,9 @@ TMB_ROUTINE(0x1d8c58, "inputGetShellAnalogInput__Fii", calls, none)
 axis2:
     {
         const uint32_t s4Value = 0x80u - call.reg(v0);
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t pad = call.reg64(s0);
         call.leave(a0, 3);
-        call.leave64(a1, s0Value);
+        call.leave64(a1, pad);
         call.leave(s2, 0x80);
         call.leave(s4, s4Value);
     }
@@ -3617,11 +3617,11 @@ pad:
         element<&GameBss::playerToPad>(v0Value3) = playerToPad2;
         const uint32_t a3Value = s0Value2 + call.reg(s5);
         element<&GameBss::useActuator>(a2Value2) = 0;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t pad2 = call.reg64(s2);
         element<&GameBss::useLgActuator>(a3Value) = 1u;
         call.leave(v0, v0Value3);
         call.leave(v1, 1);
-        call.leave64(a0, s2Value);
+        call.leave64(a0, pad2);
         call.leave(a1, a1Value);
         call.leave(a2, a2Value2);
         call.leave(a3, a3Value);

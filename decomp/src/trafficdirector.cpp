@@ -298,7 +298,7 @@ TMB_ROUTINE(0x18cfa0, "changeFodder__15TrafficDirectorP7Vehiclei", calls, none)
                 const uint64_t a2Value = call.reg64(a2);
                 const uint32_t count = static_cast<uint32_t>(a2Value);
                 const uint32_t s0Value = count + (count >> 31);
-                const uint32_t s0Value2 = static_cast<uint32_t>(static_cast<int32_t>(s0Value) >> 1);
+                const uint32_t count2 = static_cast<uint32_t>(static_cast<int32_t>(s0Value) >> 1);
                 const uint64_t trafficDirector = call.reg64(a0);
                 const uint64_t vehicle = call.reg64(a1);
                 const uint64_t s1Value = a2Value;
@@ -306,8 +306,8 @@ TMB_ROUTINE(0x18cfa0, "changeFodder__15TrafficDirectorP7Vehiclei", calls, none)
                 vehicleSaved = static_cast<uint32_t>(s2Value);
                 const uint64_t s3Value = trafficDirector;
                 trafficDirectorSaved = static_cast<uint32_t>(s3Value);
-                call.leave(a2, s0Value2);
-                call.leave(s0, s0Value2);
+                call.leave(a2, count2);
+                call.leave(s0, count2);
                 call.leave64(s1, s1Value);
                 call.leave64(s2, s2Value);
                 call.leave64(s3, s3Value);
@@ -996,11 +996,11 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
             drr_kVehicleSizeSaved = s2Value;
             // type: v0 TheGame 0x1b0000
             viewVehicle = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd8);
-            const uint64_t s5Value = call.reg64(s5);
+            const uint64_t vehicles = call.reg64(s5);
             viewVehicle2 = element<&TheGame::viewVehicle>(call.reg(v0) + 0x3dd4);
-            const uint64_t s4Value2 = call.reg64(s4);
-            call.leave64(t0, s5Value);
-            call.leave64(t1, s4Value2);
+            const uint64_t count2 = call.reg64(s4);
+            call.leave64(t0, vehicles);
+            call.leave64(t1, count2);
             call.leave(s0, viewVehicle2);
             call.leave(s1, viewVehicle);
             call.leave(s2, s2Value);
@@ -2279,10 +2279,10 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
         }
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
         {
-            const uint32_t s1Value = call.reg(v1) + game;
-            vehicle = s1Value;
-            call.leave(a1, s1Value);
-            call.leave(s1, s1Value);
+            const uint32_t car = call.reg(v1) + game;
+            vehicle = car;
+            call.leave(a1, car);
+            call.leave(s1, car);
         }
         if (call.callGuest(8, kDirectorUpdate, kFirstDirected)) return;
     firstDirected:
@@ -2315,12 +2315,12 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
         second = call.reg(s3);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle3, 0x2d00u));
         {
-            const uint32_t s1Value2 = call.reg(v0) + game2;
-            vehicle = s1Value2;
-            const uint64_t s3Value = call.reg64(s3);
-            call.leave(a1, s1Value2);
-            call.leave64(a2, s3Value);
-            call.leave(s1, s1Value2);
+            const uint32_t car2 = call.reg(v0) + game2;
+            vehicle = car2;
+            const uint64_t car22 = call.reg64(s3);
+            call.leave(a1, car2);
+            call.leave64(a2, car22);
+            call.leave(s1, car2);
         }
         if (call.callGuest(8, kDirectorUpdateTwo, kFirstDirectedTwo)) return;
     firstDirectedTwo:
@@ -2529,10 +2529,10 @@ secondState:
         if (call.reg64(v0) == 0)
             goto done;
         {
-            const uint32_t a0Value4 = self + 0x42c;
+            const uint32_t handle = self + 0x42c;
             as<TrafficDirector>(self)->secondGateState = 3u;
             call.leave(v0, 3);
-            call.leave(a0, a0Value4);
+            call.leave(a0, handle);
             call.leave(a1, 1);
         }
         if (call.callGuest(8, kAnimationStart, kSecondOpening)) return;

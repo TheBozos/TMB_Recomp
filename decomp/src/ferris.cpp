@@ -219,8 +219,8 @@ afterMathfSetFVector8:
     {
         const uint32_t cs2 = as<FerrisWheel>(ferrisWheelSaved)->cs;
         const uint32_t a1Value = cs2 + 0x60;
-        const uint32_t a0Value8 = cs2 + 0x20;
-        call.leave(a0, a0Value8);
+        const uint32_t angles = cs2 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
@@ -474,9 +474,9 @@ afterParticleGetParticle:
     {
         as<FerrisWheel>(ferrisWheelSaved)->running = 0;
         as<FerrisWheel>(ferrisWheelSaved)->stopped = 1u;
-        const uint32_t a0Value4 = ferrisWheelSaved + 0x9c;
+        const uint32_t handle = ferrisWheelSaved + 0x9c;
         call.leave(v0, 1);
-        call.leave(a0, a0Value4);
+        call.leave(a0, handle);
     }
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
 afterAnimationPause:
@@ -719,7 +719,7 @@ afterBoundFAngle1:
     {
         f[20] = 0x41a00000u;
         const uint32_t cs3 = as<FerrisWheel>(self)->cs;
-        const uint32_t a0Value2 = call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, headingDelta);
+        const uint32_t angle = call.sp() + offsetof(FerrisWheelUpdateFerrisWheelFrame, headingDelta);
         f[0] = as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->targetHeading;
         // type: cs3 HierCsPool
         f[1] = as<HierCsPool>(cs3)->yaw;
@@ -727,7 +727,7 @@ afterBoundFAngle1:
         as<FerrisWheelUpdateFerrisWheelFrame>(call.sp())->headingDelta = f[0];
         call.leave(at, 0x41a00000);
         call.leave(v0, cs3);
-        call.leave(a0, a0Value2);
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
@@ -784,11 +784,11 @@ afterMathfAddVector1:
     {
         const uint32_t cs7 = as<FerrisWheel>(self)->cs;
         f[0] = std::bit_cast<uint32_t>(as<FVector>(cs7 + 0x10)->z);
-        const uint32_t a0Value6 = cs7 + 0x10;
+        const uint32_t point3 = cs7 + 0x10;
         f[0] = bozo::fadd(ctx, f[0], f[20]);
         as<FVector>(cs7 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         call.leave(v0, cs7);
-        call.leave(a0, a0Value6);
+        call.leave(a0, point3);
         call.leave(a1, 0);
         call.leave(a2, 0);
     }
@@ -844,11 +844,11 @@ afterMathfManhatDist2D:
             const uint32_t cs9 = as<FerrisWheel>(self)->cs;
             f[0] = 0x3f800000u;
             as<FerrisWheel>(self)->falling = 1u;
-            const uint32_t a0Value8 = cs9 + 0x10;
+            const uint32_t where = cs9 + 0x10;
             as<FerrisWheel>(self)->move[0].z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
             call.leave(at, 0x3f800000);
             call.leave(v0, 1);
-            call.leave(a0, a0Value8);
+            call.leave(a0, where);
             call.leave(a1, 4);
             call.leave(a2, 0xf);
             call.leave(a3, 0x1f4);

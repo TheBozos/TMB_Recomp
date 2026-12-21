@@ -265,16 +265,16 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
     case kCleared:
         {
             const uint32_t tree = as<hierbspnode>(node)->tree;
-            const uint32_t s2Value = sym::hdCurStack_53cc30;
-            hdCurStack = s2Value;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint32_t from = sym::hdCurStack_53cc30;
+            hdCurStack = from;
+            const uint64_t result = call.reg64(s1);
             const uint32_t s3Value = sym::hdCurStack_53cc30 + 0x10;
             call.leave(v1, 0x540000);
             call.leave(a0, tree);
-            call.leave(a1, s2Value);
+            call.leave(a1, from);
             call.leave(a2, s3Value);
-            call.leave64(a3, s1Value);
-            call.leave(s2, s2Value);
+            call.leave64(a3, result);
+            call.leave(s2, from);
             call.leave(s3, s3Value);
         }
         if (call.callGuest(8, kVecTest, kTested))
@@ -680,13 +680,13 @@ endSet:
 terrainResultCleared:
     {
         f[12] = 0x40a00000u;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t colour = call.reg64(s0);
         const uint32_t hdResult_4fbebc = sdata->hdResult_4fbebc;
         const uint64_t s2Value = call.reg64(s2);
         call.leave(at, 0x40a00000);
         call.leave64(a0, s2Value);
         call.leave(a1, hdResult_4fbebc);
-        call.leave64(a2, s0Value);
+        call.leave64(a2, colour);
     }
     if (call.callGuest(8, kTerrainGetHAT, kTerrainTested)) return;
 terrainTested:
@@ -1383,10 +1383,10 @@ case1cf298:
         const uint32_t hierNodeList6 = call.reg(t0) + call.reg(a1);
         const uint32_t a1Value7 = call.reg(a1) + 8;
         const uint32_t nodes10 = as<HierNodeList>(hierNodeList6)->nodes;
-        const uint32_t a1Value8 = call.reg(t0) + a1Value7;
+        const uint32_t head3 = call.reg(t0) + a1Value7;
         call.leave(v0, hierNodeList6);
         call.leave(a0, nodes10);
-        call.leave(a1, a1Value8);
+        call.leave(a1, head3);
     }
     if (call.callGuest(8, kHdAnimTransNode, kAnimTransDone)) return;
 animTransDone:
@@ -1482,12 +1482,12 @@ lastNode:
                 sdata->hdStackIdx_4fbec0 = 0;
                 const uint32_t nodes12 = as<HierGridCell>(list)->nodes;
                 const uint32_t animInst = as<HdCurStack>(hdCurStack3)->animInst;
-                const uint32_t a0Value17 = nodes12 + s0Value7;
+                const uint32_t head = nodes12 + s0Value7;
                 const uint64_t v1Value24 = v1Value18;
                 hdCurStack = s0Value7;
                 call.leave64(v0, 0xfffffffff800ffffull);
                 call.leave64(v1, v1Value24);
-                call.leave(a0, a0Value17);
+                call.leave(a0, head);
                 call.leave(a1, hdCurStack3);
                 call.leave(a2, pointAt2);
                 call.leave(a3, 1);
@@ -1500,8 +1500,8 @@ lastNode:
         {
             const uint32_t nodes13 = as<HierGridCell>(list)->nodes;
             sdata->tracingGrid_4fbec8 = 0;
-            const uint32_t a0Value18 = nodes13 + hdCurStack;
-            call.leave(a0, a0Value18);
+            const uint32_t head2 = nodes13 + hdCurStack;
+            call.leave(a0, head2);
         }
         if (call.callGuest(8, kHdHatTraverse, kTraversed)) return;
     traversed:
@@ -1856,11 +1856,11 @@ endMoved:
     }
     {
         const uint64_t hdCurStack3 = call.reg64(s2);
-        const uint32_t a0Value2 = call.reg(s1) + 0x20;
+        const uint32_t head = call.reg(s1) + 0x20;
         // type: hdCurStack3 HdCurStack
         const uint32_t animInst = as<HdCurStack>(static_cast<uint32_t>(hdCurStack3))->animInst;
         const uint64_t s3Value = call.reg64(s3);
-        call.leave(a0, a0Value2);
+        call.leave(a0, head);
         call.leave64(a1, hdCurStack3);
         call.leave64(a2, s3Value);
         call.leave(t0, animInst);
@@ -1978,9 +1978,9 @@ matrixStacked:
     call.leave(a0, call.reg(s1) + 0x54);
 pushRest:
     {
-        const uint32_t t0Value = call.read<uint32_t>(call.reg(a1) + 0x30);
+        const uint32_t instance = call.read<uint32_t>(call.reg(a1) + 0x30);
         call.leave(a2, (sym::hdCurStack_53cc30.address + 0x10));
-        call.leave(t0, t0Value);
+        call.leave(t0, instance);
     }
     if (call.callGuest(8, kHdPush, kRestPushed)) return;
 restPushed:
@@ -2903,11 +2903,11 @@ matrixStacked:
     {
         {
             const uint64_t hdCurStack2 = call.reg64(s2);
-            const uint32_t a0Value4 = call.reg(s1) + 0xd0;
+            const uint32_t head = call.reg(s1) + 0xd0;
             // type: hdCurStack2 HdCurStack
             const uint32_t animInst3 = as<HdCurStack>(static_cast<uint32_t>(hdCurStack2))->animInst;
             const uint64_t s4Value = call.reg64(s4);
-            call.leave(a0, a0Value4);
+            call.leave(a0, head);
             call.leave64(a1, hdCurStack2);
             call.leave64(a2, s4Value);
             call.leave(t0, animInst3);

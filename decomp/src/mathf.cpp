@@ -3534,10 +3534,10 @@ rowLength:
     rowsAdded:
         {
             f[12] = 0x3f000000u;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t out = call.reg64(s0);
             const uint64_t s0Value2 = call.reg64(s0);
             call.leave(at, 0x3f000000);
-            call.leave64(a0, s0Value);
+            call.leave64(a0, out);
             call.leave64(a1, s0Value2);
         }
         if (call.callGuest(8, kMathfScaleVector, kMidpoint)) return;

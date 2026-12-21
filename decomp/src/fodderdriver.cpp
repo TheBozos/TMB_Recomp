@@ -1514,11 +1514,11 @@ turn:
         // type: hierCsPool HierCsPool
         f[1] = bozo::fmul(ctx, f[1], f[20]);
         f[0] = as<HierCsPool>(hierCsPool)->yaw;
-        const uint32_t a0Value2 = hierCsPool + 0x68;
+        const uint32_t angle = hierCsPool + 0x68;
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         as<HierCsPool>(hierCsPool)->yaw = f[0];
         call.leave(v0, hierCsPool);
-        call.leave(a0, a0Value2);
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kYawBounded)) return;
 yawBounded:
@@ -1566,9 +1566,9 @@ eased:
         {
             const uint32_t cs = as<FodderDriver>(fodderDriverSaved)->cs;
             f[12] = bozo::fmul(ctx, f[12], f[20]);
-            const uint64_t a0Value4 = call.reg64(sp);
+            const uint64_t out = call.reg64(sp);
             const uint32_t a1Value = cs + 0x30;
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, out);
             call.leave(a1, a1Value);
         }
         if (call.callGuest(8, kMathfScaleVector, kScaled)) return;

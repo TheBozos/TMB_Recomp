@@ -3576,15 +3576,15 @@ haveView:
 haveCenter:
     {
         const uint32_t centerY2 = as<HudBuildReticleStuffFrame>(call.sp())->centerY;
-        const uint64_t s3Value = call.reg64(s3);
-        const uint32_t a1Value = call.sp() + offsetof(HudBuildReticleStuffFrame, viewWidth);
-        const uint32_t a2Value = call.sp() + offsetof(HudBuildReticleStuffFrame, viewHeight);
+        const uint64_t view = call.reg64(s3);
+        const uint32_t width = call.sp() + offsetof(HudBuildReticleStuffFrame, viewWidth);
+        const uint32_t height = call.sp() + offsetof(HudBuildReticleStuffFrame, viewHeight);
         const uint32_t centerY3 = centerY2 - 0xa;
         as<HudBuildReticleStuffFrame>(call.sp())->centerY = centerY3;
         call.leave(v0, centerY3);
-        call.leave64(a0, s3Value);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value);
+        call.leave64(a0, view);
+        call.leave(a1, width);
+        call.leave(a2, height);
     }
     if (call.callGuest(8, kViewGetWH, kHaveSize)) return;
 haveSize:
@@ -3637,16 +3637,16 @@ lockedNear:
     goto haveLockOn;
 lockOnFar:
     {
-        const uint32_t a2Value4 = call.sp() + offsetof(HudBuildReticleStuffFrame, target);
+        const uint32_t target4 = call.sp() + offsetof(HudBuildReticleStuffFrame, target);
         f[12] = 0x418c0000u;
-        const uint32_t a3Value = call.sp() + offsetof(HudBuildReticleStuffFrame, lockOnOut);
-        const uint64_t a0Value = call.reg64(a0);
+        const uint32_t point = call.sp() + offsetof(HudBuildReticleStuffFrame, lockOnOut);
+        const uint64_t car = call.reg64(a0);
         const uint32_t a0Value2 = call.reg(a0) + 0x2140;
         call.leave(at, 0x418c0000);
         call.leave(a0, a0Value2);
-        call.leave64(a1, a0Value);
-        call.leave(a2, a2Value4);
-        call.leave(a3, a3Value);
+        call.leave64(a1, car);
+        call.leave(a2, target4);
+        call.leave(a3, point);
     }
     if (call.callGuest(8, kGetLockOn, kLockedFar)) return;
 lockedFar:
@@ -3773,10 +3773,10 @@ projected:
             const uint32_t skillInsideTime8 = skillInsideTime + 1;
             as<Vehicle>(vehicle3)->skillInsideTime = skillInsideTime8;
             const uint32_t playerIndex3 = as<Hud>(call.reg(s2))->playerIndex;
-            const uint32_t a1Value5 = playerIndex3 + 0xfce;
+            const uint32_t kind3 = playerIndex3 + 0xfce;
             call.leave(v0, skillInsideTime8);
             call.leave64(a0, s0Value5);
-            call.leave(a1, a1Value5);
+            call.leave(a1, kind3);
             call.leave(a2, 0);
             call.leave(a3, 0);
         }
@@ -3784,9 +3784,9 @@ projected:
     growHandle:
         {
             f[12] = 0x3f800000u;
-            const uint64_t s0Value6 = call.reg64(s0);
+            const uint64_t handle3 = call.reg64(s0);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, s0Value6);
+            call.leave64(a0, handle3);
         }
         if (call.callGuest(8, kAnimationSetSpeed, kGrowSpeed)) return;
     growSpeed:
@@ -3817,9 +3817,9 @@ projected:
         {
             const uint32_t playerIndex4 = as<Hud>(call.reg(s2))->playerIndex;
             const uint64_t s0Value8 = call.reg64(s0);
-            const uint32_t a1Value6 = playerIndex4 + 0xfce;
+            const uint32_t kind4 = playerIndex4 + 0xfce;
             call.leave64(a0, s0Value8);
-            call.leave(a1, a1Value6);
+            call.leave(a1, kind4);
             call.leave(a2, 0);
             call.leave(a3, 0);
         }
@@ -3847,9 +3847,9 @@ checkHold:
         as<Vehicle>(call.reg(a0))->skillInsideTime = call.reg(v1);
         const uint64_t s0Value9 = call.reg64(s0);
         const uint32_t playerIndex5 = as<Hud>(call.reg(s2))->playerIndex;
-        const uint32_t a1Value7 = playerIndex5 + 0xfce;
+        const uint32_t kind5 = playerIndex5 + 0xfce;
         call.leave64(a0, s0Value9);
-        call.leave(a1, a1Value7);
+        call.leave(a1, kind5);
         call.leave(a3, 1);
     }
     if (call.callGuest(8, kAnimationGetHandle, kHoldHandle)) return;
@@ -3886,9 +3886,9 @@ outsideBox:
     {
         const uint32_t playerIndex6 = as<Hud>(call.reg(s2))->playerIndex;
         const uint32_t s0Value10 = call.sp() + offsetof(HudBuildReticleStuffFrame, reticleAnim);
-        const uint32_t a1Value8 = playerIndex6 + 0xfce;
+        const uint32_t kind6 = playerIndex6 + 0xfce;
         call.leave(a0, s0Value10);
-        call.leave(a1, a1Value8);
+        call.leave(a1, kind6);
         call.leave(a2, 0);
         call.leave(a3, 0);
         call.leave(s0, s0Value10);
@@ -3897,9 +3897,9 @@ outsideBox:
 shrinkHandle:
     {
         f[12] = 0x40000000u;
-        const uint64_t s0Value11 = call.reg64(s0);
+        const uint64_t handle = call.reg64(s0);
         call.leave(at, 0x40000000);
-        call.leave64(a0, s0Value11);
+        call.leave64(a0, handle);
     }
     if (call.callGuest(8, kAnimationSetSpeed, kShrinkSpeed)) return;
 shrinkSpeed:
@@ -3910,9 +3910,9 @@ shrinkStarted:
     {
         const uint32_t playerIndex7 = as<Hud>(call.reg(s2))->playerIndex;
         const uint64_t s0Value12 = call.reg64(s0);
-        const uint32_t a1Value9 = playerIndex7 + 0xfce;
+        const uint32_t kind7 = playerIndex7 + 0xfce;
         call.leave64(a0, s0Value12);
-        call.leave(a1, a1Value9);
+        call.leave(a1, kind7);
         call.leave(a2, 0);
         call.leave(a3, 1);
     }
@@ -3951,9 +3951,9 @@ noTarget:
         {
             const uint32_t playerIndex8 = as<Hud>(call.reg(s2))->playerIndex;
             const uint32_t s0Value13 = call.sp() + offsetof(HudBuildReticleStuffFrame, reticleAnim);
-            const uint32_t a1Value10 = playerIndex8 + 0xfce;
+            const uint32_t kind = playerIndex8 + 0xfce;
             call.leave(a0, s0Value13);
-            call.leave(a1, a1Value10);
+            call.leave(a1, kind);
             call.leave(a2, 0);
             call.leave(a3, 0);
             call.leave(s0, s0Value13);
@@ -3962,9 +3962,9 @@ noTarget:
     lostHandle:
         {
             f[12] = 0x40000000u;
-            const uint64_t s0Value14 = call.reg64(s0);
+            const uint64_t handle2 = call.reg64(s0);
             call.leave(at, 0x40000000);
-            call.leave64(a0, s0Value14);
+            call.leave64(a0, handle2);
         }
         if (call.callGuest(8, kAnimationSetSpeed, kLostSpeed)) return;
     lostSpeed:
@@ -3975,9 +3975,9 @@ noTarget:
         {
             const uint32_t playerIndex9 = as<Hud>(call.reg(s2))->playerIndex;
             const uint64_t s0Value15 = call.reg64(s0);
-            const uint32_t a1Value11 = playerIndex9 + 0xfce;
+            const uint32_t kind2 = playerIndex9 + 0xfce;
             call.leave64(a0, s0Value15);
-            call.leave(a1, a1Value11);
+            call.leave(a1, kind2);
             call.leave(a2, 0);
             call.leave(a3, 1);
         }
@@ -4535,11 +4535,11 @@ nUpAngle:
         const uint64_t a1Value2 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<Hud>(self)->livesDialAngle = f[0];
-        const uint32_t a0Value4 = livesDial + 0x10;
+        const uint32_t angles7 = livesDial + 0x10;
         as<Hud>(self)->livesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, a0Value4);
+        call.leave(a0, angles7);
         call.leave64(a1, a1Value2);
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialJumped)) return;
@@ -4646,10 +4646,10 @@ stepN:
             const uint64_t a1Value5 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->livesDialAngle = f[0];
-            const uint32_t a0Value6 = livesDial2 + 0x10;
+            const uint32_t angles8 = livesDial2 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, a0Value6);
+            call.leave(a0, angles8);
             call.leave64(a1, a1Value5);
         }
         if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialStepped)) return;
@@ -4778,11 +4778,11 @@ byRange:
         const uint32_t enemiesDialTens = as<Hud>(self)->enemiesDialTens;
         const uint64_t a1Value7 = call.reg64(sp);
         f[0] = call.read<uint32_t>(0x4f8130); // -1.25664f
-        const uint32_t a0Value9 = enemiesDialTens + 0x10;
+        const uint32_t angles9 = enemiesDialTens + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, a0Value9);
+        call.leave(a0, angles9);
         call.leave64(a1, a1Value7);
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensFixed)) return;
@@ -4825,11 +4825,11 @@ tensFixed:
             const uint64_t a1Value9 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->enemiesDialAngle = f[0];
-            const uint32_t a0Value10 = enemiesDialOnes + 0x10;
+            const uint32_t angles = enemiesDialOnes + 0x10;
             as<Hud>(self)->enemiesDialTarget = f[0];
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, a0Value10);
+            call.leave(a0, angles);
             call.leave64(a1, a1Value9);
         }
         if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensJumped)) return;
@@ -4978,13 +4978,13 @@ eightsUpAngle:
         const uint64_t a1Value15 = call.reg64(sp);
         as<Hud>(self)->enemiesTensDialAngle = 0;
         as<Hud>(self)->enemiesTensDialTarget = 0;
-        const uint32_t a0Value13 = enemiesDial8to9 + 0x10;
+        const uint32_t angles2 = enemiesDial8to9 + 0x10;
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<Hud>(self)->enemiesDialAngle = f[0];
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, a0Value13);
+        call.leave(a0, angles2);
         call.leave64(a1, a1Value15);
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsJumped)) return;
@@ -5046,10 +5046,10 @@ stepEights:
             const uint64_t a1Value18 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->enemiesDialAngle = f[0];
-            const uint32_t a0Value15 = enemiesDial8to92 + 0x10;
+            const uint32_t angles3 = enemiesDial8to92 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, a0Value15);
+            call.leave(a0, angles3);
             call.leave64(a1, a1Value18);
         }
         if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsStepped)) return;
@@ -5160,11 +5160,11 @@ foursUpAngle:
         const uint64_t a1Value22 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<Hud>(self)->enemiesDialAngle = f[0];
-        const uint32_t a0Value17 = enemiesDial4to7 + 0x10;
+        const uint32_t angles4 = enemiesDial4to7 + 0x10;
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, a0Value17);
+        call.leave(a0, angles4);
         call.leave64(a1, a1Value22);
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kFoursJumped)) return;
@@ -5306,11 +5306,11 @@ onesUpAngle:
         const uint64_t a1Value28 = call.reg64(sp);
         as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
         as<Hud>(self)->enemiesDialAngle = f[0];
-        const uint32_t a0Value20 = enemiesDialOnes2 + 0x10;
+        const uint32_t angles5 = enemiesDialOnes2 + 0x10;
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, a0Value20);
+        call.leave(a0, angles5);
         call.leave64(a1, a1Value28);
     }
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesJumped)) return;
@@ -5368,10 +5368,10 @@ stepOnes:
             const uint64_t a1Value31 = call.reg64(sp);
             as<HudUpdateCountersFrame>(call.sp())->rotX = f[0];
             as<Hud>(self)->enemiesDialAngle = f[0];
-            const uint32_t a0Value21 = enemiesDialOnes3 + 0x10;
+            const uint32_t angles6 = enemiesDialOnes3 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, a0Value21);
+            call.leave(a0, angles6);
             call.leave64(a1, a1Value31);
         }
         if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesStepped)) return;
@@ -5563,7 +5563,9 @@ radar:
             if (call.reg64(s0) != 0)
             {
                 call.leave64(s1, as<ParseHudElementsFrame>(call.sp())->savedS1);
-                goto doneKeepS1;
+                call.leave64(s0, as<ParseHudElementsFrame>(call.sp())->savedS0);
+                call.leave(sp, call.sp() + 0x30);
+                return;
             }
         }
     }
@@ -5609,7 +5611,9 @@ weapon:
             if (call.reg64(s0) != 0)
             {
                 call.leave64(s1, as<ParseHudElementsFrame>(call.sp())->savedS1);
-                goto doneKeepS1;
+                call.leave64(s0, as<ParseHudElementsFrame>(call.sp())->savedS0);
+                call.leave(sp, call.sp() + 0x30);
+                return;
             }
         }
     }
@@ -5643,7 +5647,9 @@ weaponFourPlayer:
     if (call.reg64(a2) != 0)
     {
         call.leave64(s1, as<ParseHudElementsFrame>(call.sp())->savedS1);
-        goto doneKeepS1;
+        call.leave64(s0, as<ParseHudElementsFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x30);
+        return;
     }
     call.leave(s0, call.reg(s0) << 2);
     if (call.callGuest(8, kCsCreate, kWeaponFourPlayerCsMade)) return;
@@ -6604,7 +6610,6 @@ done:
     call.leave64(ra, as<ParseHudElementsFrame>(call.sp())->savedRa);
 doneKeepRa:
     call.leave64(s1, as<ParseHudElementsFrame>(call.sp())->savedS1);
-doneKeepS1:
     call.leave64(s0, as<ParseHudElementsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
@@ -7822,7 +7827,7 @@ gotView:
     startSet:
         {
             const uint32_t vehicle3 = as<Hud>(call.reg(s4))->vehicle;
-            const uint32_t s3Value = call.sp() + offsetof(HudBuildLaserStuffFrame, angleX);
+            const uint32_t angle = call.sp() + offsetof(HudBuildLaserStuffFrame, angleX);
             const uint32_t cs2 = as<Vehicle>(vehicle3)->cs;
             f[0] = as<Vehicle>(vehicle3)->turretAngleX;
             f[1] = as<HierCsPool>(cs2 - 0x8)->yaw;
@@ -7839,8 +7844,8 @@ gotView:
             as<HudBuildLaserStuffFrame>(call.sp())->angleZ = f[0];
             call.leave(v0, vehicle3);
             call.leave(v1, cs2);
-            call.leave(a0, s3Value);
-            call.leave(s3, s3Value);
+            call.leave(a0, angle);
+            call.leave(s3, angle);
         }
         if (call.callGuest(8, kBoundFAngle, kRollBound)) return;
     rollBound:
@@ -7872,20 +7877,20 @@ gotView:
     startProjected:
         {
             const uint32_t vehicle4 = as<Hud>(call.reg(s4))->vehicle;
-            const uint64_t s6Value = call.reg64(s6);
+            const uint64_t view = call.reg64(s6);
             f[1] = as<HudBuildLaserStuffFrame>(call.sp())->screenX;
-            const uint64_t a2Value = call.reg64(sp);
+            const uint64_t out = call.reg64(sp);
             const uint32_t specialAimCs2 = as<Vehicle>(vehicle4)->specialAimCs;
             f[0] = as<HudBuildLaserStuffFrame>(call.sp())->screenY;
             f[2] = bozo::ps2f::toInt(f[1]);
             const uint32_t s0Value = f[2];
             f[1] = bozo::ps2f::toInt(f[0]);
             const uint32_t s1Value2 = f[1];
-            const uint32_t a1Value3 = specialAimCs2 + 0x10;
+            const uint32_t point = specialAimCs2 + 0x10;
             call.leave(v0, vehicle4);
-            call.leave64(a0, s6Value);
-            call.leave(a1, a1Value3);
-            call.leave64(a2, a2Value);
+            call.leave64(a0, view);
+            call.leave(a1, point);
+            call.leave64(a2, out);
             call.leave(s0, s0Value);
             call.leave(s1, s1Value2);
         }
@@ -8065,7 +8070,7 @@ TMB_ROUTINE(0x13e838, "Build4pSeparater__3HudP6QwDatai", calls, none)
         const uint32_t qwData = a0Value + call.reg(s1);
         as<QwData>(qwData)->dword0 = dword0;
         const uint32_t a3Value = kTagRegs;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t view = call.reg64(s2);
         const uint64_t a1Value2 = call.reg64(sp);
         const uint32_t qwCount2 = as<Hud>(call.reg(s0))->qwCount;
         const uint64_t a2Value2 = call.reg64(sp) | 0x4ull;
@@ -8076,7 +8081,7 @@ TMB_ROUTINE(0x13e838, "Build4pSeparater__3HudP6QwDatai", calls, none)
         as<Hud>(call.reg(s0))->qwCount = qwCount28;
         call.leave(v0, qwData15);
         call.leave(v1, qwCount28);
-        call.leave64(a0, s2Value);
+        call.leave64(a0, view);
         call.leave64(a1, a1Value2);
         call.leave64(a2, a2Value2);
         call.leave(a3, a3Value);
@@ -8690,7 +8695,7 @@ TMB_ROUTINE(0x13e3e0, "BuildRearViewEdge__3HudP6QwDatai", calls, none)
         const uint64_t v1Value2 = 0x30034000ull << 32;
         const uint64_t dword0 = v1Value2 | 0x8004ull;
         const uint32_t a3Value = kTagRegs;
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t view = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t hud = call.reg64(a0);
         const uint64_t a1Value2 = call.reg64(sp);
@@ -8707,13 +8712,13 @@ TMB_ROUTINE(0x13e3e0, "BuildRearViewEdge__3HudP6QwDatai", calls, none)
         as<Hud>(static_cast<uint32_t>(hud))->qwCount = qwCount51;
         call.leave(v0, qwData16);
         call.leave(v1, qwCount51);
-        call.leave64(a0, a2Value);
+        call.leave64(a0, view);
         call.leave64(a1, a1Value2);
         call.leave64(a2, a2Value2);
         call.leave(a3, a3Value);
         call.leave64(s0, hud);
         call.leave64(s1, a1Value);
-        call.leave64(s2, a2Value);
+        call.leave64(s2, view);
     }
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
@@ -10741,19 +10746,19 @@ afterUpdateWeaponDisplay:
         call.leave(s2, 0x150000);
         call.leave(v1, call.read<uint32_t>(call.reg(self) + 8));
         {
-            const uint32_t s0Value = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimAngles);
+            const uint32_t angles = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimAngles);
             const uint32_t v0Value22 = call.reg(v0) + 0x150000u;
             const uint32_t a2Value2 = call.reg(a2) + 0x1d0;
             const uint32_t v1Value4 = call.reg(v1) << 2;
             const uint32_t v0Value23 = v0Value22 + v1Value4;
             const uint32_t cs = element<&Camera::cs>(v0Value23 + 0x370);
-            const uint32_t a1Value2 = cs + 0x10;
+            const uint32_t from = cs + 0x10;
             call.leave(v0, v0Value23);
             call.leave(v1, v1Value4);
-            call.leave(a0, s0Value);
-            call.leave(a1, a1Value2);
+            call.leave(a0, angles);
+            call.leave(a1, from);
             call.leave(a2, a2Value2);
-            call.leave(s0, s0Value);
+            call.leave(s0, angles);
         }
         if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterAimAngles)) return;
     afterAimAngles:
@@ -10968,16 +10973,16 @@ spectreWarning:
     }
     call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
     {
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t angles2 = call.reg64(s0);
         const uint32_t a2Value3 = call.reg(a2) + 0x1d0;
         const uint32_t v0Value31 = call.reg(v0) << 2;
         const uint32_t v1Value11 = v1Value10 + v0Value31;
         const uint32_t cs5 = element<&Camera::cs>(v1Value11 + 0x370);
-        const uint32_t a1Value7 = cs5 + 0x10;
+        const uint32_t from2 = cs5 + 0x10;
         call.leave(v0, v0Value31);
         call.leave(v1, v1Value11);
-        call.leave64(a0, s0Value3);
-        call.leave(a1, a1Value7);
+        call.leave64(a0, angles2);
+        call.leave(a1, from2);
         call.leave(a2, a2Value3);
     }
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterSpectreAngles)) return;
@@ -12462,7 +12467,7 @@ TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
         const uint32_t game = sdata->game;
         const uint32_t v1Value = game + 0x1b0000u;
         const uint64_t hud = call.reg64(a0);
-        const uint64_t a2Value = call.reg64(a2);
+        const uint64_t view = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
         const uint32_t a1Value2 = call.sp() + offsetof(HudBuildRadarStuffFrame, centerX);
         const uint32_t a2Value2 = call.sp() + offsetof(HudBuildRadarStuffFrame, centerY);
@@ -12472,10 +12477,10 @@ TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
         as<Hud>(static_cast<uint32_t>(hud))->closestEnemy = 0xffffffffu;
         call.leave(v0, 0xffffffffu);
         call.leave(v1, vehicleCount);
-        call.leave64(a0, a2Value);
+        call.leave64(a0, view);
         call.leave(a1, a1Value2);
         call.leave(a2, a2Value2);
-        call.leave64(s0, a2Value);
+        call.leave64(s0, view);
         call.leave64(s1, hud);
         call.leave64(s2, a1Value);
         call.leave(s3, 0);
@@ -12483,14 +12488,14 @@ TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
     if (call.callGuest(8, kViewGetCenter, kAfterViewGetCenter)) return;
 afterViewGetCenter:
     {
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t view2 = call.reg64(s0);
         as<HudBuildRadarStuffFrame>(call.sp())->closestDist = 0x7fffu;
-        const uint32_t a1Value3 = call.sp() + offsetof(HudBuildRadarStuffFrame, width);
-        const uint32_t a2Value3 = call.sp() + offsetof(HudBuildRadarStuffFrame, height);
+        const uint32_t width2 = call.sp() + offsetof(HudBuildRadarStuffFrame, width);
+        const uint32_t height3 = call.sp() + offsetof(HudBuildRadarStuffFrame, height);
         call.leave(v0, 0x7fff);
-        call.leave64(a0, s0Value);
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value3);
+        call.leave64(a0, view2);
+        call.leave(a1, width2);
+        call.leave(a2, height3);
     }
     if (call.callGuest(8, kViewGetWH, kAfterViewGetWH)) return;
 afterViewGetWH:
@@ -14357,7 +14362,7 @@ barBuild:
     {
         const uint32_t a0Value34 = call.reg(s4) - 0xc;
         const uint32_t height2 = as<HudBuildRadarStuffFrame>(call.sp())->height;
-        const uint64_t s0Value8 = call.reg64(s0);
+        const uint64_t vehicle6 = call.reg64(s0);
         const uint32_t centerX2 = as<HudBuildRadarStuffFrame>(call.sp())->centerX;
         const uint32_t v1Value90 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1);
         const uint32_t centerY2 = as<HudBuildRadarStuffFrame>(call.sp())->centerY;
@@ -14376,7 +14381,7 @@ barBuild:
         call.leave(a3, a3Value8);
         call.leave(t0, 0x2a);
         call.leave(t1, 5);
-        call.leave64(t2, s0Value8);
+        call.leave64(t2, vehicle6);
     }
     if (call.callGuest(8, kBuildHealthBar, kAfterBuildHealthBar)) return;
 afterBuildHealthBar:

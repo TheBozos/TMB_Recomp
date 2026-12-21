@@ -710,7 +710,8 @@ checkKind19:
             savedS0 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS0);
             self = call.reg(s0);
-            goto exit;
+            call.leave(sp, call.sp() + 0x20);
+            return;
         }
     }
     // type: s0 Vehicle
@@ -739,7 +740,8 @@ checkKind19:
             savedS02 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS02);
             self = call.reg(s0);
-            goto exit;
+            call.leave(sp, call.sp() + 0x20);
+            return;
         }
     }
     // type: s0 Vehicle
@@ -768,7 +770,8 @@ checkKind19:
             savedS03 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS03);
             self = call.reg(s0);
-            goto exit;
+            call.leave(sp, call.sp() + 0x20);
+            return;
         }
     }
     // type: s0 Vehicle
@@ -797,7 +800,8 @@ checkKind19:
             savedS04 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS04);
             self = call.reg(s0);
-            goto exit;
+            call.leave(sp, call.sp() + 0x20);
+            return;
         }
     }
     {
@@ -1017,7 +1021,6 @@ skip:
     savedS05 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
     call.leave64(s0, savedS05);
     self = call.reg(s0);
-exit:
     call.leave(sp, call.sp() + 0x20);
     return;
 }

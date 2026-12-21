@@ -387,6 +387,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | capture | 3,941 field loads into a register read again later named (`state = as<Prison>(self)->state; call.leave(v1, state);`), 4,184 reads carried, 410 writes dead | v68 |
 | fold, constprop | 2,068 two-half constants folded (49 symbols' addresses by name); 2,361 constant locals put at their 3,236 uses | v69 |
 | addr, structure | 128 field addresses as `offsetof` (`positionAt = vehicle + offsetof(Vehicle, position)`); 318 more `if`s, 65 `else`s, 22 loops, 387 redundant gotos, 501 labels gone | v70 |
+| tails, argnames | 193 gotos to a one- or two-statement exit as that exit and `return;` (52 labels gone); 1,300 generic locals named after the parameter they are passed as (from the callee's prototype comment) | v71 |
 
 ## Done
 

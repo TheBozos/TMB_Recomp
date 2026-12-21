@@ -213,14 +213,14 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
             const uint64_t bufferWidth = static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth));
             const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 16);
             const uint64_t s0Value = call.reg64(s0);
-            const uint64_t s4Value2 = call.reg64(s4);
+            const uint64_t psm = call.reg64(s4);
             const uint32_t t0Value2 = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage0);
             const uint32_t t1Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage1);
             const uint32_t t2Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, zbufPage);
             call.leave64(a0, s0Value);
             call.leave64(a1, bufferWidth);
             call.leave(a2, a2Value3);
-            call.leave64(a3, s4Value2);
+            call.leave64(a3, psm);
             call.leave(t0, t0Value2);
             call.leave(t1, t1Value);
             call.leave(t2, t2Value);

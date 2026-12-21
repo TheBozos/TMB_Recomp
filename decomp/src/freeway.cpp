@@ -375,7 +375,8 @@ afterTimerGetFieldCount:
             savedS0 = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0;
             call.leave64(s0, savedS0);
             self = call.reg(s0);
-            goto done;
+            call.leave(sp, call.sp() + 0x20);
+            return;
         }
         call.leave(a0, sdata->game);
         call.leave(a1, 0xde);
@@ -436,7 +437,6 @@ afterTimerGetFieldCount:
     savedS02 = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0;
     call.leave64(s0, savedS02);
     self = call.reg(s0);
-done:
     call.leave(sp, call.sp() + 0x20);
     return;
 }

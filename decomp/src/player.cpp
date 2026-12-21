@@ -1621,10 +1621,10 @@ stick1:
         goto accel18;
     {
         const uint64_t padDriveByte23 = ~(0 | call.reg64(v1));
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t pad = call.reg64(s2);
         as<Vehicle>(vehicleSaved)->padDriveByte2 = static_cast<uint32_t>(padDriveByte23);
         call.leave64(v0, padDriveByte23);
-        call.leave64(a0, s2Value);
+        call.leave64(a0, pad);
     }
     if (call.callGuest(8, kInputUsingUSB, kUsbReverse)) return;
 usbReverse:

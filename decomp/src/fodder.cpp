@@ -2041,7 +2041,11 @@ afterUpdateSteering:
     call.leave(v0, airborne2);
     call.leave64(s1, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
     if (wide(airborne2) != 0)
-        goto airborne;
+    {
+        call.leave64(s0, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS0);
+        call.leave(sp, call.sp() + 0x30);
+        return;
+    }
     call.leave(v0, 1);
     as<Vehicle>(self)->padDriveByte3 = 0;
     as<Vehicle>(self)->padDriveByte4 = 1u;
@@ -2052,7 +2056,6 @@ done:
     call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
 exit:
     call.leave64(s1, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
-airborne:
     call.leave64(s0, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;

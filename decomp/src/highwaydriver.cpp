@@ -371,14 +371,14 @@ TMB_ROUTINE(0x139930, "setupCheapDriving__13HighwayDriver", calls, none)
             const uint32_t driver = self;
             const uint32_t vehicle2 = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle2 Vehicle
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint64_t out = call.reg64(s1);
             f[0] = as<HighwayDriver>(driver)->toTargetZ;
             f[1] = as<Vehicle>(vehicle2)->bottomZ;
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             as<HighwayDriver>(driver)->toTargetZ = f[0];
             call.leave(v0, vehicle2);
-            call.leave64(a0, s1Value2);
-            call.leave64(a1, s1Value2);
+            call.leave64(a0, out);
+            call.leave64(a1, out);
         }
         if (call.callGuest(8, kNormalize, kNormalized))
             return;
@@ -458,14 +458,14 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
             const uint32_t driver = self;
             const uint32_t vehicle3 = as<HighwayDriver>(driver)->vehicle;
             // type: vehicle3 Vehicle
-            const uint64_t s0Value2 = call.reg64(s0);
+            const uint64_t out = call.reg64(s0);
             f[0] = as<HighwayDriver>(driver)->toTargetZ;
             f[1] = as<Vehicle>(vehicle3)->bottomZ;
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             as<HighwayDriver>(driver)->toTargetZ = f[0];
             call.leave(v0, vehicle3);
-            call.leave64(a0, s0Value2);
-            call.leave64(a1, s0Value2);
+            call.leave64(a0, out);
+            call.leave64(a1, out);
         }
         if (call.callGuest(8, kNormalize, kNormalized))
             return;
@@ -784,12 +784,12 @@ rated:
         f[1] = bozo::fmul(ctx, f[1], f[20]);
         // type: hierCsPool HierCsPool
         f[0] = as<HierCsPool>(hierCsPool)->yaw;
-        const uint32_t a0Value2 = hierCsPool + 0x68;
+        const uint32_t angle = hierCsPool + 0x68;
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->yaw = f[0];
         call.leave(v0, hierCsPool);
-        call.leave(a0, a0Value2);
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kYawBounded)) return;
 yawBounded:
@@ -1219,7 +1219,7 @@ notState6:
     {
         const uint64_t s1Value = call.reg64(s1);
         f[2] = 0x45c80000u;
-        const uint64_t a1Value = call.reg64(sp) | 0x4ull;
+        const uint64_t distance = call.reg64(sp) | 0x4ull;
         // type: v0 Vehicle
         f[0] = as<Vehicle>(call.reg(v0))->speed;
         f[1] = call.read<uint32_t>(0x4f80e4); // 2025.0f
@@ -1228,7 +1228,7 @@ notState6:
         f[20] = bozo::fadd(ctx, f[0], f[1]);
         call.leave(at, 0x45c80000);
         call.leave64(a0, s1Value);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, distance);
     }
     if (call.callGuest(8, kGetClosestVehicleInLane, kClosestPassing)) return;
 closestPassing:
@@ -1410,13 +1410,13 @@ steerAt:
 aimed:
     {
         const uint32_t hierCsPool = as<HighwayDriver>(highwayDriverSaved)->cs;
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t angle = call.reg64(s3);
         // type: hierCsPool HierCsPool
         f[1] = as<HierCsPool>(hierCsPool)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle = f[0];
         call.leave(v0, hierCsPool);
-        call.leave64(a0, s3Value2);
+        call.leave64(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
@@ -2190,7 +2190,8 @@ targetCars:
     if (call.reg64(v1) == 0)
     {
         as<FloatCell>(call.reg(a1))->value = f[5];
-        goto done;
+        call.move(v0, t0);
+        return;
     }
     // type: a2 HierCsPool
     f[9] = as<HierCsPool>(call.reg(a2))->positionY;
@@ -2239,7 +2240,6 @@ nextTarget:
         goto targetCar;
     }
     as<FloatCell>(call.reg(a1))->value = f[5];
-done:
     call.move(v0, t0);
     return;
 }

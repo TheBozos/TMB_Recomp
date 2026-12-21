@@ -846,15 +846,15 @@ afterTimerGetFieldsLastFrame1:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value2 = call.reg(s0) + 0x50;
-        const uint32_t a0Value3 = self + a0Value2;
-        call.leave(a0, a0Value3);
+        const uint32_t handle5 = self + a0Value2;
+        call.leave(a0, handle5);
     }
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
 afterAnimationStart1:
     {
         const uint32_t s0Value = call.reg(s0) + 0x110;
-        const uint32_t a0Value4 = self + s0Value;
-        call.leave(a0, a0Value4);
+        const uint32_t handle6 = self + s0Value;
+        call.leave(a0, handle6);
         call.leave(a1, 1);
         call.leave(s0, s0Value);
     }
@@ -935,8 +935,8 @@ afterAnimationIsRunning:
             goto checkSuck;
         {
             const uint32_t a1Value3 = call.reg(s4) << 4;
-            const uint32_t a1Value4 = self + a1Value3;
-            call.leave(a1, a1Value4);
+            const uint32_t where = self + a1Value3;
+            call.leave(a1, where);
         }
         if (call.callGuest(8, kPlayElevatorStoppedSound, kAfterPlayElevatorStoppedSound)) return;
     afterPlayElevatorStoppedSound:
@@ -964,8 +964,8 @@ suck:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value8 = call.reg(a0) + 0x50;
-        const uint32_t a0Value9 = self + a0Value8;
-        call.leave(a0, a0Value9);
+        const uint32_t handle7 = self + a0Value8;
+        call.leave(a0, handle7);
     }
     if (call.callGuest(8, kAnimationGetCurrentPercent, kAfterAnimationGetCurrentPercent)) return;
 afterAnimationGetCurrentPercent:
@@ -1018,15 +1018,15 @@ afterTimerGetFieldsLastFrame2:
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0xcu));
     {
         const uint32_t a0Value10 = call.reg(s0) + 0x80;
-        const uint32_t a0Value11 = self + a0Value10;
-        call.leave(a0, a0Value11);
+        const uint32_t handle = self + a0Value10;
+        call.leave(a0, handle);
     }
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3)) return;
 afterAnimationStart3:
     {
         const uint32_t s0Value2 = call.reg(s0) + 0x140;
-        const uint32_t a0Value12 = self + s0Value2;
-        call.leave(a0, a0Value12);
+        const uint32_t handle2 = self + s0Value2;
+        call.leave(a0, handle2);
         call.leave(a1, 1);
         call.leave(s0, s0Value2);
     }
@@ -1154,8 +1154,8 @@ afterTimerGetFieldsLastFrame4:
     afterAnimationStartReverse1:
         {
             const uint32_t a0Value16 = call.reg(s0) + 0x170;
-            const uint32_t a0Value17 = self + a0Value16;
-            call.leave(a0, a0Value17);
+            const uint32_t handle3 = self + a0Value16;
+            call.leave(a0, handle3);
             call.leave(a1, 0);
         }
         if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse2)) return;
@@ -1180,8 +1180,8 @@ afterTimerGetFieldsLastFrame4:
     afterAnimationResume1:
         {
             const uint32_t a0Value19 = call.reg(s0) + 0x1a0;
-            const uint32_t a0Value20 = self + a0Value19;
-            call.leave(a0, a0Value20);
+            const uint32_t handle4 = self + a0Value19;
+            call.leave(a0, handle4);
         }
         if (call.callGuest(8, kAnimationResume, kAfterAnimationResume2)) return;
     afterAnimationResume2:
@@ -1304,9 +1304,9 @@ afterAnimationIsRunning1:
         tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x177), v1Value6);
         tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x170), v1Value6);
         as<AnimHandle>(call.reg(v0) + 0x170)->indexWord = indexWord2;
-        const uint64_t s2Value3 = call.reg64(s2);
+        const uint64_t handle = call.reg64(s2);
         call.leave64(v1, v1Value6);
-        call.leave64(a0, s2Value3);
+        call.leave64(a0, handle);
         call.leave(a1, indexWord2);
     }
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1)) return;
@@ -1342,9 +1342,9 @@ afterAnimationIsRunning2:
         tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x1a7), v1Value10);
         tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x1a0), v1Value10);
         as<AnimHandle>(call.reg(v0) + 0x1a0)->indexWord = indexWord4;
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint64_t handle2 = call.reg64(s2);
         call.leave64(v1, v1Value10);
-        call.leave64(a0, s2Value4);
+        call.leave64(a0, handle2);
         call.leave(a1, indexWord4);
     }
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2)) return;

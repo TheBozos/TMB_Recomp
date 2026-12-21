@@ -2237,14 +2237,14 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
         const uint32_t sp = call.sp();
         {
             as<VehicleCollisReactToCollisionFrame>(sp)->savedF20 = f[20];
-            const uint32_t a2Value = sp + offsetof(VehicleCollisReactToCollisionFrame, depth);
+            const uint32_t depth2 = sp + offsetof(VehicleCollisReactToCollisionFrame, depth);
             f[20] = 0;
             const uint64_t a0Value = call.reg64(a0);
             vehicle = static_cast<uint32_t>(a0Value);
             as<VehicleCollisReactToCollisionFrame>(sp)->savedF21 = f[21];
             as<VehicleCollisReactToCollisionFrame>(sp)->depth = f[20];
             call.leave(a1, sp);
-            call.leave(a2, a2Value);
+            call.leave(a2, depth2);
             call.leave64(s1, a0Value);
         }
         if (call.callGuest(8, kAverage, kAveraged))
@@ -2579,9 +2579,9 @@ L_11ab50:
     {
         const uint32_t otherCs = as<HdResult>(vehicleSaved)->otherCs;
         const uint32_t a0Value3 = call.reg(v0) + 0x19be40u;
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t car = call.reg64(s1);
         call.leave(a0, a0Value3);
-        call.leave64(a1, s1Value);
+        call.leave64(a1, car);
         call.leave(a2, otherCs);
         call.leave(a3, 0);
     }
@@ -2781,11 +2781,11 @@ afterAttractGetClosestPointInGroup:
             const uint64_t s0Value = call.reg64(s0);
             const uint64_t a0Value = call.reg64(sp);
             const uint32_t s2Value = call.reg(v1) + v0Value2;
-            const uint64_t a0Value2 = a0Value;
+            const uint64_t angles = a0Value;
             const uint64_t a1Value = s0Value;
             attractPoint = s2Value;
             call.leave(v0, v0Value2);
-            call.leave64(a0, a0Value2);
+            call.leave64(a0, angles);
             call.leave64(a1, a1Value);
             call.leave(s2, s2Value);
         }
@@ -3302,10 +3302,10 @@ L_11c564:
         f[0] = call.reg(s6);
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[12] = 0x3f800000u;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         f[12] = bozo::fdiv(ctx, f[12], f[0]);
         call.leave(at, 0x3f800000);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, out);
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector))
         return;
@@ -3608,20 +3608,20 @@ afterCollisGetRelativeMass:
         return;
 afterCollisCalcCar2CarForces:
     {
-        const uint32_t s5Value = call.sp() + offsetof(VehicleCollisCar2CarCollisionFrame, hitPointThis);
-        const uint32_t s4Value = call.sp() + offsetof(VehicleCollisCar2CarCollisionFrame, hitPointOther);
+        const uint32_t pos = call.sp() + offsetof(VehicleCollisCar2CarCollisionFrame, hitPointThis);
+        const uint32_t dir = call.sp() + offsetof(VehicleCollisCar2CarCollisionFrame, hitPointOther);
         const uint64_t v0Value = call.reg64(v0);
         const uint64_t s2Value = call.reg64(s2);
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t other = call.reg64(s3);
         const uint64_t s1Value = v0Value ^ 0x1ull;
         call.leave64(a0, s2Value);
-        call.leave(a1, s5Value);
-        call.leave(a2, s4Value);
-        call.leave64(a3, s3Value);
+        call.leave(a1, pos);
+        call.leave(a2, dir);
+        call.leave64(a3, other);
         call.leave64(s0, v0Value);
         call.leave64(s1, s1Value);
-        call.leave(s4, s4Value);
-        call.leave(s5, s5Value);
+        call.leave(s4, dir);
+        call.leave(s5, pos);
     }
     if (call.callGuest(8, kCollisCalcCar2CarAnglesAndEffects, kAfterCollisCalcCar2CarAnglesAndEffects))
         return;
@@ -4672,17 +4672,17 @@ TMB_ROUTINE(0x117470, "collisCheapTires__7Vehicle", calls, none)
     }
     call.open64(0xc0, {{s3, 0x80}, {s1, 0x60}, {s2, 0x70}, {ra, 0x90}, {s0, 0x50}});
     {
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t normal = call.reg64(sp);
         const uint64_t vehicle = call.reg64(a0);
         as<VehicleCollisCheapTiresFrame>(call.sp())->savedF22 = f[22];
-        const uint32_t a0Value2 = static_cast<uint32_t>(vehicle) + 0x1d0;
+        const uint32_t point = static_cast<uint32_t>(vehicle) + 0x1d0;
         as<VehicleCollisCheapTiresFrame>(call.sp())->savedF20 = f[20];
         const uint32_t s2Value = static_cast<uint32_t>(vehicle) + 0x1a90;
         as<VehicleCollisCheapTiresFrame>(call.sp())->savedF21 = f[21];
         f[22] = call.read<uint32_t>(0x4f77dc); // 0.01f
         as<Vehicle>(static_cast<uint32_t>(vehicle))->testPointCount = 1u;
-        call.leave(a0, a0Value2);
-        call.leave64(a1, a1Value);
+        call.leave(a0, point);
+        call.leave64(a1, normal);
         call.leave(a2, 0);
         call.leave64(s1, vehicle);
         vehicleSaved = call.reg(s1);
@@ -6188,13 +6188,13 @@ TMB_ROUTINE(0x11b7d0, "collisSetCar2CarFlags__7VehiclebP7VehicleP8_fvector", cal
     {
         as<Vehicle>(self)->wallReflected = 0;
         as<Vehicle>(self)->hitThisFrame = 1u;
-        const uint32_t s5Value = self + 0x190;
+        const uint32_t angles = self + 0x190;
         as<Vehicle>(self)->carHitStruck = static_cast<uint32_t>(carHitStruck);
         const uint32_t a1Value2 = self + 0x220;
-        call.leave(a0, s5Value);
+        call.leave(a0, angles);
         call.leave(a1, a1Value2);
         call.leave(s0, 1);
-        call.leave(s5, s5Value);
+        call.leave(s5, angles);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixSet)) return;
 matrixSet:
@@ -6324,7 +6324,7 @@ record:
     {
         const uint64_t s5Value2 = call.reg64(s5);
         const uint32_t cs = as<Vehicle>(vehicle)->cs;
-        const uint32_t a1Value3 = self + 0xe0;
+        const uint32_t out = self + 0xe0;
         as<Vehicle>(self)->lastHitCarKind = call.reg(v0);
         const uint32_t a2Value2 = self + 0x280;
         as<Vehicle>(self)->hitCarModel = cs;
@@ -6333,7 +6333,7 @@ record:
         call.leave(v0, carId);
         call.leave(v1, cs);
         call.leave64(a0, s5Value2);
-        call.leave(a1, a1Value3);
+        call.leave(a1, out);
         call.leave(a2, a2Value2);
         call.leave(s2, 0);
     }
@@ -6488,13 +6488,13 @@ heading:
     {
         const uint32_t hierCsPool = as<Vehicle>(self)->cs;
         // type: hierCsPool HierCsPool
-        const uint32_t a0Value4 = call.sp() + offsetof(VehicleCollisSetCar2CarFlagsFrame, headingAngle);
+        const uint32_t angle2 = call.sp() + offsetof(VehicleCollisSetCar2CarFlagsFrame, headingAngle);
         as<VehicleCollisSetCar2CarFlagsFrame>(call.sp())->headingAngle = f[0];
         f[1] = as<HierCsPool>(hierCsPool)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<VehicleCollisSetCar2CarFlagsFrame>(call.sp())->headingAngle = f[0];
         call.leave(v0, hierCsPool);
-        call.leave(a0, a0Value4);
+        call.leave(a0, angle2);
     }
     if (call.callGuest(8, kBoundFAngle, kAngle)) return;
 angle:
@@ -7101,12 +7101,12 @@ code4800:
     }
 elevator:
     {
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t vehicle5 = call.reg64(s1);
         const uint32_t a0Value5 = call.reg(v0) + 0x162c00u;
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t hit3 = call.reg64(s2);
         call.leave(a0, a0Value5);
-        call.leave64(a1, s2Value2);
-        call.leave64(a2, s1Value);
+        call.leave64(a1, hit3);
+        call.leave64(a2, vehicle5);
     }
     if (call.callGuest(8, kElevatorCollisionHit, kElevatorHit)) return;
 elevatorHit:
@@ -7122,9 +7122,9 @@ code5090:
     {
         const uint32_t otherCs = as<HdResult>(result)->otherCs;
         const uint32_t a0Value7 = call.reg(v0) + 0x19be40u;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t car3 = call.reg64(s1);
         call.leave(a0, a0Value7);
-        call.leave64(a1, s1Value2);
+        call.leave64(a1, car3);
         call.leave(a2, otherCs);
         call.leave(a3, 0);
     }
@@ -7266,12 +7266,12 @@ clapperGame:
     call.leave(v0, sdata->game);
 clapper:
     {
-        const uint64_t s2Value3 = call.reg64(s2);
+        const uint64_t hit4 = call.reg64(s2);
         const uint32_t a0Value10 = call.reg(v0) + 0x162e00u;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t car4 = call.reg64(s1);
         call.leave(a0, a0Value10);
-        call.leave64(a1, s2Value3);
-        call.leave64(a2, s1Value3);
+        call.leave64(a1, hit4);
+        call.leave64(a2, car4);
     }
     if (call.callGuest(8, kClapperHit, kClapperHitDone)) return;
 clapperHitDone:
@@ -7316,10 +7316,10 @@ code10011:
             {
                 const uint64_t s1Value4 = call.reg64(s1);
                 const uint32_t a0Value13 = game + 0x162e90u;
-                const uint64_t a1Value7 = s1Value4;
+                const uint64_t car2 = s1Value4;
                 takeHitDat = 1u;
                 call.leave(a0, a0Value13);
-                call.leave64(a1, a1Value7);
+                call.leave64(a1, car2);
                 call.leave(s0, 1);
             }
         }
@@ -12398,10 +12398,10 @@ gotRandom:
             goto sparks;
     }
     {
-        const uint64_t s0Value2 = call.reg64(s0);
-        const uint32_t a1Value2 = static_cast<uint32_t>(s0Value2) + 0x10;
-        call.leave64(a0, s0Value2);
-        call.leave(a1, a1Value2);
+        const uint64_t pos = call.reg64(s0);
+        const uint32_t dir2 = static_cast<uint32_t>(pos) + 0x10;
+        call.leave64(a0, pos);
+        call.leave(a1, dir2);
     }
     if (call.callGuest(8, kParticleFlatArcs, kArcsMade)) return;
 arcsMade:
@@ -12419,12 +12419,12 @@ sparks:
     if (wide(v0Value9) != 0)
         goto bodyPoints;
     {
-        const uint64_t s0Value3 = call.reg64(s0);
-        const uint32_t a0Value4 = vehicleSaved + 0x1e0;
-        const uint32_t a2Value = static_cast<uint32_t>(s0Value3) + 0x10;
-        call.leave(a0, a0Value4);
-        call.leave64(a1, s0Value3);
-        call.leave(a2, a2Value);
+        const uint64_t pos2 = call.reg64(s0);
+        const uint32_t dir = vehicleSaved + 0x1e0;
+        const uint32_t normal = static_cast<uint32_t>(pos2) + 0x10;
+        call.leave(a0, dir);
+        call.leave64(a1, pos2);
+        call.leave(a2, normal);
     }
     if (call.callGuest(8, kParticleScrapeSparks, kSparksMade)) return;
 sparksMade:

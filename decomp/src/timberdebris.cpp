@@ -600,10 +600,10 @@ kick:
     {
         f[12] = 0x42700000u;
         const uint64_t s1Value = call.reg64(s1);
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t out = call.reg64(sp);
         f[12] = bozo::fmul(ctx, f[20], f[12]);
         call.leave(at, 0x42700000);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, out);
         call.leave64(a1, s1Value);
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
@@ -721,11 +721,11 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
         const uint64_t gravityZW = call.read<uint64_t>(v1Value + 8);
         as<TimberDebrisUpdateFrame>(call.sp())->gravityXY = gravityXY;
         const uint32_t s3Value = timberDebrisSaved + 0x70;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t force = call.reg64(sp);
         as<TimberDebrisUpdateFrame>(call.sp())->gravityZW = gravityZW;
         call.leave(v1, v1Value);
         call.leave(a0, s4Value);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, force);
         call.leave64(a2, gravityZW);
         call.leave(s3, s3Value);
         call.leave(s4, s4Value);
@@ -760,13 +760,13 @@ afterClearForces:
 afterMathfDotProduct:
     {
         f[12] = call.read<uint32_t>(0x4f93ec); // 0.02f
-        const uint32_t s0Value = call.sp() + offsetof(TimberDebrisUpdateFrame, upVelocity);
+        const uint32_t out = call.sp() + offsetof(TimberDebrisUpdateFrame, upVelocity);
         const uint32_t cs2 = as<TimberDebris>(timberDebrisSaved)->cs;
         f[12] = bozo::fmul(ctx, f[0], f[12]);
         const uint32_t a1Value3 = cs2 + 0x40;
-        call.leave(a0, s0Value);
+        call.leave(a0, out);
         call.leave(a1, a1Value3);
-        call.leave(s0, s0Value);
+        call.leave(s0, out);
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
 afterMathfScaleVector1:
@@ -777,13 +777,13 @@ afterMathfScaleVector1:
 afterMathfSubVector:
     {
         const uint32_t cs3 = as<TimberDebris>(timberDebrisSaved)->cs;
-        const uint32_t s2Value = call.sp() + offsetof(TimberDebrisUpdateFrame, groundNormal);
+        const uint32_t normal = call.sp() + offsetof(TimberDebrisUpdateFrame, groundNormal);
         const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a1Value4 = cs3 + 0x10;
+        const uint32_t pos = cs3 + 0x10;
         call.leave64(a0, s1Value);
-        call.leave(a1, a1Value4);
-        call.leave(a2, s2Value);
-        call.leave(s2, s2Value);
+        call.leave(a1, pos);
+        call.leave(a2, normal);
+        call.leave(s2, normal);
     }
     if (call.callGuest(8, kTestHAT, kAfterTestHAT1)) return;
 afterTestHAT1:
@@ -795,25 +795,25 @@ afterTestHAT1:
         {
             const uint32_t cs4 = as<TimberDebris>(timberDebrisSaved)->cs;
             f[13] = call.read<uint32_t>(0x4f93f0); // 0.7f
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t normal2 = call.reg64(s2);
             f[14] = call.read<uint32_t>(0x4f93f4); // 0.65f
-            const uint32_t a1Value5 = cs4 + 0x10;
+            const uint32_t point = cs4 + 0x10;
             f[12] = f[21];
-            call.leave(a1, a1Value5);
-            call.leave64(a2, s2Value2);
+            call.leave(a1, point);
+            call.leave64(a2, normal2);
         }
         if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1)) return;
     }
 afterResolveCollision1:
     {
         const uint32_t cs5 = as<TimberDebris>(timberDebrisSaved)->cs;
-        const uint32_t s0Value2 = call.sp() + offsetof(TimberDebrisUpdateFrame, abovePoint);
+        const uint32_t out2 = call.sp() + offsetof(TimberDebrisUpdateFrame, abovePoint);
         f[12] = 0x41c80000u;
         const uint32_t a1Value6 = cs5 + 0x40;
         call.leave(at, 0x41c80000);
-        call.leave(a0, s0Value2);
+        call.leave(a0, out2);
         call.leave(a1, a1Value6);
-        call.leave(s0, s0Value2);
+        call.leave(s0, out2);
     }
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
 afterMathfScaleVector2:
@@ -863,15 +863,15 @@ afterTestHAT2:
         }
         {
             f[12] = 0x3e800000u;
-            const uint64_t s2Value3 = call.reg64(s2);
+            const uint64_t normal3 = call.reg64(s2);
             f[13] = call.read<uint32_t>(0x4f93f8); // 0.7f
             const uint64_t s4Value3 = call.reg64(s4);
             f[14] = call.read<uint32_t>(0x4f93fc); // 0.65f
-            const uint64_t s0Value5 = call.reg64(s0);
+            const uint64_t point2 = call.reg64(s0);
             call.leave(at, 0x3e800000);
             call.leave64(a0, s4Value3);
-            call.leave64(a1, s0Value5);
-            call.leave64(a2, s2Value3);
+            call.leave64(a1, point2);
+            call.leave64(a2, normal3);
         }
         if (call.callGuest(8, kResolveCollision, kAfterResolveCollision2)) return;
     afterResolveCollision2:

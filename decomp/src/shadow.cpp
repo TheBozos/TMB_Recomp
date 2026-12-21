@@ -173,11 +173,17 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
         call.leave64(ra, savedRa);
     }
     if (wide(shadowNode) == 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     call.leave(v0, as<Vehicle>(call.reg(a2))->shadowCs);
     call.leave(a0, 0x140);
     if (call.reg64(v0) == 0)
-        goto done;
+    {
+        call.leave(sp, call.sp() + 0x10);
+        return;
+    }
     call.leave(v1, as<Vehicle>(call.reg(a2))->playerIndex);
     call.leave(v0, 0x250000);
     call.leave(a1, as<hierobject>(call.reg(a1))->vuData);
@@ -220,7 +226,8 @@ nextQuad:
     if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
     call.leave64(ra, as<VehicleShadowInitFrame>(call.sp())->savedRa);
-    goto done;
+    call.leave(sp, call.sp() + 0x10);
+    return;
 markRecord:
     {
         const uint32_t flags = as<hiergroup>(call.reg(a1))->flags;
@@ -230,7 +237,6 @@ markRecord:
         call.leave64(v0, flags2);
         call.leave64(ra, savedRa2);
     }
-done:
     call.leave(sp, call.sp() + 0x10);
     return;
 }
@@ -919,10 +925,10 @@ afterMathfCopyVector:
 afterMathfCopyMatrix:
     {
         const uint32_t cs2 = as<Vehicle>(self)->cs;
-        const uint64_t a1Value4 = call.reg64(sp);
-        const uint32_t a0Value7 = cs2 + 0x10;
-        call.leave(a0, a0Value7);
-        call.leave64(a1, a1Value4);
+        const uint64_t normal = call.reg64(sp);
+        const uint32_t point = cs2 + 0x10;
+        call.leave(a0, point);
+        call.leave64(a1, normal);
         call.leave(a2, 0);
     }
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest3)) return;

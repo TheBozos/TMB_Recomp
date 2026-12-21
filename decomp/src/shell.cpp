@@ -2025,9 +2025,9 @@ TMB_ROUTINE(0x161ea0, "LoadLevelDB__5Shell", calls, none)
     if (wide(level) == 0x15ull)
     {
         {
-            const uint64_t a1Value = call.reg64(sp);
+            const uint64_t out = call.reg64(sp);
             // whichLevel;
-            call.leave64(a1, a1Value);
+            call.leave64(a1, out);
             call.leave(a2, sym::whichLevel.address);
             call.leave(a3, 0x4fad08u);
             call.leave(t0, 0);
@@ -2045,13 +2045,13 @@ TMB_ROUTINE(0x161ea0, "LoadLevelDB__5Shell", calls, none)
         {
             {
                 const uint32_t a2Value = call.reg(a2) << 4;
-                const uint32_t a2Value2 = a2Value + sym::levelName.address;
+                const uint32_t name = a2Value + sym::levelName.address;
                 const uint64_t s0Value = call.reg64(s0);
-                const uint64_t a1Value2 = call.reg64(sp);
+                const uint64_t out2 = call.reg64(sp);
                 call.leave(v0, sym::levelName.address);
                 call.leave64(a0, s0Value);
-                call.leave64(a1, a1Value2);
-                call.leave(a2, a2Value2);
+                call.leave64(a1, out2);
+                call.leave(a2, name);
                 call.leave(a3, 0x4fad08u);
                 call.leave(t0, 0);
                 call.leave(s3, 0x420000);
@@ -2962,11 +2962,11 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
     newRound:
             {
                 const uint32_t lastManRounds3 = std::bit_cast<uint32_t>(element<&ShellInfo::lastManRounds>(call.reg(s2) + 0x9c));
-                const uint64_t s1Value = call.reg64(s1);
+                const uint64_t model = call.reg64(s1);
                 const uint32_t game2 = sdata->game;
-                const uint64_t s1Value2 = call.reg64(s1);
+                const uint64_t subKind = call.reg64(s1);
                 const uint32_t v1Value2 = lastManRounds3 << 2;
-                const uint64_t s1Value3 = call.reg64(s1);
+                const uint64_t camera = call.reg64(s1);
                 const uint32_t v1Value3 = call.reg(s4) + v1Value2;
                 const uint32_t s0Value = playerOffset << 2;
                 const uint32_t aiCar = element<&ShellInfo::aiCar>(v1Value3);
@@ -2974,10 +2974,10 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
                 call.leave(v0, aiCar);
                 call.leave(v1, v1Value3);
                 call.leave(a0, game2);
-                call.leave64(a1, s1Value);
+                call.leave64(a1, model);
                 call.leave(a2, aiCar);
-                call.leave64(a3, s1Value2);
-                call.leave64(t0, s1Value3);
+                call.leave64(a3, subKind);
+                call.leave64(t0, camera);
                 call.leave(s0, s0Value);
             }
             if (call.callGuest(8, kSetPlayerCar, kRoundCar)) return;
@@ -3062,17 +3062,17 @@ player:
         const uint32_t v0Value9 = call.reg(s0) + call.reg(v0);
         const uint64_t a1Value = call.reg64(a1);
         const uint32_t aiCar2 = element<&ShellInfo::aiCar>(v0Value9 + 0x1db4);
-        const uint64_t s2Value2 = call.reg64(s2);
-        const uint64_t s2Value3 = call.reg64(s2);
-        const uint64_t s2Value4 = call.reg64(s2);
+        const uint64_t model2 = call.reg64(s2);
+        const uint64_t subKind2 = call.reg64(s2);
+        const uint64_t camera2 = call.reg64(s2);
         element<&ShellInfo::playerCar>(v1Value6 + 0x1da4) = aiCar2;
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value6);
         call.leave64(a0, a1Value);
-        call.leave64(a1, s2Value2);
+        call.leave64(a1, model2);
         call.leave(a2, aiCar2);
-        call.leave64(a3, s2Value3);
-        call.leave64(t0, s2Value4);
+        call.leave64(a3, subKind2);
+        call.leave64(t0, camera2);
     }
     if (call.callGuest(8, kSetPlayerCar, kRespawned)) return;
 respawned:
@@ -4446,9 +4446,9 @@ drawnOther:
 random:
     {
         const uint32_t numPlayers5 = fieldAt<&ShellInfo::numPlayers>(index + 0x2360);
-        const uint32_t a1Value5 = numPlayers5 - 0x1;
+        const uint32_t high = numPlayers5 - 0x1;
         call.leave(a0, 0);
-        call.leave(a1, a1Value5);
+        call.leave(a1, high);
     }
     if (call.callGuest(8, kMathfRand, kDrawn)) return;
 drawn:
@@ -5731,15 +5731,15 @@ playerLooked:
             const uint64_t s0Value = call.reg64(s0);
             const uint32_t game3 = sdata->game;
             const uint32_t v0Value8 = call.reg(v1) + v0Value7;
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t kind = call.reg64(s1);
             const uint32_t a3Value = call.read<uint32_t>(v0Value8);
-            const uint32_t a3Value2 = a3Value + 1;
-            call.write<uint32_t>(v0Value8, a3Value2);
+            const uint32_t subKind = a3Value + 1;
+            call.write<uint32_t>(v0Value8, subKind);
             call.leave(v0, v0Value8);
             call.leave(a0, game3);
             call.leave64(a1, s0Value);
-            call.leave64(a2, s1Value);
-            call.leave(a3, a3Value2);
+            call.leave64(a2, kind);
+            call.leave(a3, subKind);
             call.leave64(t0, s0Value);
             call.leave(s7, 0);
         }
@@ -5862,7 +5862,7 @@ aiLooked:
             const uint32_t counts2 = as<ShellInitPlayersFrame>(call.sp())->counts;
             const uint32_t v1Value9 = call.reg(fp) << 3;
             const uint32_t v0Value12 = call.reg(s1) + call.reg(a3);
-            const uint64_t t0Value = call.reg64(t0);
+            const uint64_t player2 = call.reg64(t0);
             const uint32_t v1Value10 = counts2 + v1Value9;
             const uint32_t aiCar2 = element<&ShellInfo::aiCar>(v0Value12);
             const uint32_t a3Value3 = call.read<uint32_t>(v1Value10);
@@ -5872,7 +5872,7 @@ aiLooked:
             call.leave(v0, v0Value12);
             call.leave(v1, v1Value10);
             call.leave(a0, game4);
-            call.leave64(a1, t0Value);
+            call.leave64(a1, player2);
             call.leave(a2, aiCar2);
             call.leave(a3, vibration);
             call.leave(s7, 0);
@@ -6752,9 +6752,9 @@ read:
     if (call.callGuest(8, kFileReadf, kLevelRead)) return;
 levelRead:
     {
-        const uint64_t v0Value5 = call.reg64(v0);
+        const uint64_t size = call.reg64(v0);
         call.leave64(a0, 0x1b7fff0ull);
-        call.leave64(a1, v0Value5);
+        call.leave64(a1, size);
     }
     if (call.callGuest(8, kFileOnlyResFile, kLevelNoted)) return;
 levelNoted:
@@ -7155,8 +7155,8 @@ initTextures:
     if (call.callGuest(8, kGetVramAddr, kVram)) return;
 vram:
     {
-        const uint64_t v0Value27 = call.reg64(v0);
-        call.leave64(a0, v0Value27);
+        const uint64_t addrs = call.reg64(v0);
+        call.leave64(a0, addrs);
         call.leave64(a1, 0x1b7fff0ull);
     }
     if (call.callGuest(8, kTexmResInit, kInitialised)) return;
@@ -7335,9 +7335,9 @@ read:
     if (call.callGuest(8, kZipInflateAll, kLevelRead)) return;
 levelRead:
     {
-        const uint64_t v0Value5 = call.reg64(v0);
+        const uint64_t size = call.reg64(v0);
         call.leave64(a0, 0x1b7fff0ull);
-        call.leave64(a1, v0Value5);
+        call.leave64(a1, size);
     }
     if (call.callGuest(8, kFileOnlyTexFile, kLevelNoted)) return;
 levelNoted:
@@ -8565,9 +8565,9 @@ barBuilt:
     {
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(call.reg(v0) + 0x2360);
         const uint32_t numAiCars = fieldAt<&ShellInfo::numAiCars>(call.reg(v0) + 0x2368);
-        const uint32_t a0Value = numAiCars + numPlayers;
+        const uint32_t parts = numAiCars + numPlayers;
         call.leave(v1, numPlayers);
-        call.leave(a0, a0Value);
+        call.leave(a0, parts);
     }
     if (call.callGuest(8, kInitProgressBar, kBarReady)) return;
 barReady:
@@ -9020,11 +9020,11 @@ gameLoop:
         {
             const uint32_t level = fieldAt<&ShellInfo::level>(call.reg(a0) + 0x2354);
             const uint32_t a1Value3 = level << 4;
-            const uint32_t a1Value4 = a1Value3 + sym::levelName.address;
+            const uint32_t name = a1Value3 + sym::levelName.address;
             call.leave(v0, sym::levelName.address);
             call.leave(v1, 0x230000);
             call.leave(a0, sym::resetObj.address);
-            call.leave(a1, a1Value4);
+            call.leave(a1, name);
         }
         if (call.callGuest(8, kSetFileName, kLevelNamed)) return;
     levelNamed:

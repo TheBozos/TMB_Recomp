@@ -1665,13 +1665,13 @@ pathName:
         const uint64_t v0Value4 = v0Value3 | 0xffffull;
         const uint64_t s1Value2 = call.reg64(s1);
         const uint64_t v1Value = header & v0Value4;
-        const uint64_t a1Value2 = call.reg64(sp);
+        const uint64_t name = call.reg64(sp);
         const uint64_t header7 = v1Value | 0x4b00000ull;
         as<TmGlobalMemCardData>(tmGlobalMemCardData)->header = header7;
         call.leave64(v0, v0Value4);
         call.leave64(v1, header7);
         call.leave64(a0, s1Value2);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, name);
         call.leave(a2, 1);
         call.leave(a3, 1);
     }

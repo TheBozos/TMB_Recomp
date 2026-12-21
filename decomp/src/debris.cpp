@@ -558,23 +558,23 @@ move:
 afterBoundFAngle1:
     {
         const uint32_t pieces3 = element<&Debris::pieces>(call.reg(s3));
-        const uint32_t a0Value = pieces3 + 0x64;
-        call.leave(a0, a0Value);
+        const uint32_t angle = pieces3 + 0x64;
+        call.leave(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     {
         const uint32_t pieces4 = element<&Debris::pieces>(call.reg(s3));
-        const uint32_t a0Value2 = pieces4 + 0x68;
-        call.leave(a0, a0Value2);
+        const uint32_t angle2 = pieces4 + 0x68;
+        call.leave(a0, angle2);
     }
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
     {
         const uint32_t pieces5 = element<&Debris::pieces>(call.reg(s3));
         const uint32_t a1Value = pieces5 + 0x60;
-        const uint32_t a0Value3 = pieces5 + 0x20;
-        call.leave(a0, a0Value3);
+        const uint32_t angles = pieces5 + 0x20;
+        call.leave(a0, angles);
         call.leave(a1, a1Value);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
@@ -773,9 +773,9 @@ afterSmoothEasyInAngle2:
         as<HierCsPool>(pieces11)->roll = f[0];
         const uint32_t pieces12 = element<&Debris::pieces>(call.reg(s3));
         const uint32_t a1Value3 = pieces12 + 0x60;
-        const uint32_t a0Value4 = pieces12 + 0x20;
+        const uint32_t angles2 = pieces12 + 0x20;
         call.leave(v0, pieces11);
-        call.leave(a0, a0Value4);
+        call.leave(a0, angles2);
         call.leave(a1, a1Value3);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
@@ -1340,14 +1340,14 @@ checkOpcode:
 afterHierSetCsEpNode1:
     {
         const uint32_t pieces3 = element<&Debris::pieces>(call.reg(s0));
-        const uint32_t s6Value = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
+        const uint32_t angles4 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
         as<HierCsPool>(pieces3)->drawMe = 1u;
         const uint32_t rot = as<DebrisStuffBlowDebrisFrame>(call.sp())->rot;
         call.leave(v0, 1);
         call.leave(v1, pieces3);
-        call.leave(a0, s6Value);
+        call.leave(a0, angles4);
         call.leave(a1, rot);
-        call.leave(s6, s6Value);
+        call.leave(s6, angles4);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
@@ -1359,7 +1359,7 @@ afterMathfRotMatrixRPH1:
 afterTransform1:
     {
         const uint32_t pos2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pos;
-        const uint64_t a0Value3 = call.reg64(sp);
+        const uint64_t angles = call.reg64(sp);
         f[0] = as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorX;
         f[1] = element<&GameData::shellDestructibles>(pos2);
         const uint32_t pieces4 = element<&Debris::pieces>(call.reg(s0));
@@ -1377,7 +1377,7 @@ afterTransform1:
         as<HierCsPool>(pieces4)->positionZ = f[1];
         call.leave(v0, pieces4);
         call.leave(v1, pos3);
-        call.leave64(a0, a0Value3);
+        call.leave64(a0, angles);
         call.leave64(a1, s5Value);
     }
     if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector1)) return;
@@ -1463,7 +1463,7 @@ checkOpcode4:
         {
             const uint32_t pieces7 = element<&Debris::pieces>(call.reg(s1));
             const uint32_t rot3 = as<DebrisStuffBlowDebrisFrame>(call.sp())->rot;
-            const uint32_t s6Value3 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
+            const uint32_t angles5 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
             as<HierCsPool>(pieces7)->drawMe = 1u;
             f[0] = std::bit_cast<uint32_t>(as<hierrotate>(firstChildSaved)->translationX);
             as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorX = f[0];
@@ -1473,9 +1473,9 @@ checkOpcode4:
             as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorZ = f[0];
             call.leave(v0, 1);
             call.leave(v1, pieces7);
-            call.leave(a0, s6Value3);
+            call.leave(a0, angles5);
             call.leave(a1, rot3);
-            call.leave(s6, s6Value3);
+            call.leave(s6, angles5);
         }
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH3)) return;
     afterMathfRotMatrixRPH3:
@@ -1492,7 +1492,7 @@ checkOpcode4:
             // type: pos4 FVector
             f[1] = std::bit_cast<uint32_t>(as<FVector>(pos4)->x);
             const uint32_t pieces8 = element<&Debris::pieces>(call.reg(s1));
-            const uint64_t a0Value5 = call.reg64(sp);
+            const uint64_t angles2 = call.reg64(sp);
             f[1] = bozo::fadd(ctx, f[1], f[0]);
             as<HierCsPool>(pieces8)->positionX = f[1];
             const uint32_t fVector = as<DebrisStuffBlowDebrisFrame>(call.sp())->pos;
@@ -1507,7 +1507,7 @@ checkOpcode4:
             as<HierCsPool>(pieces8)->positionZ = f[1];
             call.leave(v0, pieces8);
             call.leave(v1, fVector);
-            call.leave64(a0, a0Value5);
+            call.leave64(a0, angles2);
             call.leave64(a1, s5Value3);
         }
         if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector2)) return;
@@ -1556,9 +1556,9 @@ checkOpcode4:
     afterTransform4:
         {
             const uint32_t pieces9 = element<&Debris::pieces>(call.reg(s1));
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint64_t angles3 = call.reg64(s3);
             const uint32_t a1Value2 = pieces9 + 0x60;
-            call.leave64(a0, s3Value2);
+            call.leave64(a0, angles3);
             call.leave(a1, a1Value2);
         }
         if (call.callGuest(8, kMathfRPHFromMatrix, kAfterMathfRPHFromMatrix)) return;
@@ -1605,17 +1605,17 @@ afterHierSetCsEpNode3:
 afterMathfRandf5:
     {
         f[1] = call.read<uint32_t>(0x4f7980); // 3.14159f
-        const uint32_t s6Value5 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
+        const uint32_t angles6 = call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnMatrix);
         f[2] = 0x43340000u;
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         const uint64_t a1Value3 = call.reg64(sp);
         f[0] = bozo::fdiv(ctx, f[0], f[2]);
         as<DebrisStuffBlowDebrisFrame>(call.sp())->anglesZ = f[0];
         call.leave(at, 0x43340000);
-        call.leave(a0, s6Value5);
+        call.leave(a0, angles6);
         call.leave64(a1, a1Value3);
-        call.leave(s3, s6Value5);
-        call.leave(s6, s6Value5);
+        call.leave(s3, angles6);
+        call.leave(s6, angles6);
     }
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH5)) return;
 afterMathfRotMatrixRPH5:

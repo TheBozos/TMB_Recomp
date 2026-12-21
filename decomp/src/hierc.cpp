@@ -1969,7 +1969,8 @@ TMB_ROUTINE(0x1d48b0, "hierPop__FP14_hierstackinfoPP9_hierhead", leaf, none)
     nextChild:
         call.leave(v0, call.reg(children) + 4);
         call.write<uint32_t>(call.reg(entry) + 0xc, call.reg(v0));
-        goto returnDepth;
+        call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x34));
+        return;
     }
 empty:
     call.leave(v0, call.reg(v1) - 0x1);
@@ -2911,15 +2912,15 @@ nextAlphaEntry:
                     const uint32_t v1Value4 = hierCsPool << 1;
                     const uint32_t textureRecords = as<HierAlpList>(hierAlpList6)->textureRecords;
                     const uint32_t hierobject3 = object + v1Value4;
-                    const uint64_t a2Value2 = call.reg64(sp);
+                    const uint64_t pkt = call.reg64(sp);
                     // type: hierobject3 hierobject
                     const uint32_t textureIds = std::bit_cast<uint16_t>(as<hierobject>(hierobject3)->textureIds[0]);
-                    const uint32_t a1Value3 = textureRecords + call.reg(a1);
+                    const uint32_t regs = textureRecords + call.reg(a1);
                     call.leave(v0, hierAlpList6);
                     call.leave(v1, v1Value4);
                     call.leave(a0, textureIds);
-                    call.leave(a1, a1Value3);
-                    call.leave64(a2, a2Value2);
+                    call.leave(a1, regs);
+                    call.leave64(a2, pkt);
                     call.leave(a3, hierobject3);
                     call.leave(t0, textureRecords);
                 }
@@ -3664,8 +3665,8 @@ scale:
     {
         // type: hierScratchpad4 HierScratchpad
         const uint32_t matDepth = as<HierScratchpad>(0x70000000u)->matDepth;
-        const uint64_t s1Value = call.reg64(s1);
-        call.leave64(a0, s1Value);
+        const uint64_t node3 = call.reg64(s1);
+        call.leave64(a0, node3);
         call.leave(a1, matDepth);
     }
     if (call.callGuest(8, kHierScaleNode, kScaled)) return;
@@ -3779,12 +3780,12 @@ animRotated:
         const uint32_t eoIndex3 = call.read<uint16_t>(sym::eoCnt);
         // type: hierScratchpad14 HierScratchpad
         as<HierScratchpad>(0x70000000u)->eoIndex = eoIndex3;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t transform = call.reg64(s1);
         call.leave(at, 0x70000000u);
         call.leave(v0, eoIndex3);
         call.leave(v1, eoCnt4);
         call.leave(a0, animState2);
-        call.leave64(a1, s1Value2);
+        call.leave64(a1, transform);
     }
     if (call.callGuest(8, kAnimationClearDirty, kAnimClean)) return;
 animClean:
@@ -3880,8 +3881,8 @@ ctrl:
     {
         // type: hierScratchpad9 HierScratchpad
         const uint32_t matDepth8 = as<HierScratchpad>(0x70000000u)->matDepth;
-        const uint64_t s0Value5 = call.reg64(s0);
-        call.leave64(a0, s0Value5);
+        const uint64_t node2 = call.reg64(s0);
+        call.leave64(a0, node2);
         call.leave(a2, matDepth8);
     }
     call.move(a1, nextNode);
@@ -4333,8 +4334,8 @@ addObject:
         call.leave(a3, call.read<uint32_t>(call.reg(info) + 0x4c));
         {
             const uint64_t a3Value = call.reg64(a3) ^ call.reg64(v1);
-            const uint32_t a3Value2 = 0 < a3Value;
-            call.leave(a3, a3Value2);
+            const uint32_t matrices = 0 < a3Value;
+            call.leave(a3, matrices);
         }
         if (call.callGuest(8, kPktAddVu1Obj, kOpaqueAdded)) return;
     opaqueAdded:
@@ -4727,7 +4728,7 @@ dmacOff:
         const uint32_t gCameraVehicle = v0Value + sym::cameraVehiclePos.address;
         sdata->lastGsCtx = 0;
         sdata->gCameraVehicle = gCameraVehicle;
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t view = call.reg64(s4);
         // type: hierScratchpad4 HierScratchpad
         as<HierScratchpad>(0x70000000u)->vu1Size = 0;
         // type: hierScratchpad6 HierScratchpad
@@ -4741,7 +4742,7 @@ dmacOff:
         call.leave(at, 0x70000000u);
         call.leave(v0, gCameraVehicle);
         call.leave(v1, sym::cameraVehiclePos.address);
-        call.leave64(a0, s4Value);
+        call.leave64(a0, view);
     }
     if (call.callGuest(8, kViewIsRearView, kRearViewChecked)) return;
 rearViewChecked:
@@ -5220,15 +5221,15 @@ bin:
                     const uint32_t v1Value5 = call.reg(s0) << 1;
                     const uint32_t textureRecords = as<HierAlpList>(hierAlpList4)->textureRecords;
                     const uint32_t hierobject3 = object + v1Value5;
-                    const uint64_t a2Value2 = call.reg64(sp);
+                    const uint64_t pkt2 = call.reg64(sp);
                     // type: hierobject3 hierobject
                     const uint32_t textureIds = std::bit_cast<uint16_t>(as<hierobject>(hierobject3)->textureIds[0]);
-                    const uint32_t a1Value2 = textureRecords + call.reg(a1);
+                    const uint32_t regs = textureRecords + call.reg(a1);
                     call.leave(v0, hierAlpList4);
                     call.leave(v1, v1Value5);
                     call.leave(a0, textureIds);
-                    call.leave(a1, a1Value2);
-                    call.leave64(a2, a2Value2);
+                    call.leave(a1, regs);
+                    call.leave64(a2, pkt2);
                     call.leave(a3, hierobject3);
                     call.leave(t0, textureRecords);
                 }
@@ -5286,8 +5287,8 @@ noBins:
     call.leave(a0, 0x70000000);
 attachOT:
     {
-        const uint64_t a0Value4 = call.reg64(a0) | 0x290ull;
-        call.leave64(a0, a0Value4);
+        const uint64_t pkt = call.reg64(a0) | 0x290ull;
+        call.leave64(a0, pkt);
         call.leave64(a1, 0x70000300ull);
     }
     if (call.callGuest(8, kPktAttachAlphaOT, kKick)) return;

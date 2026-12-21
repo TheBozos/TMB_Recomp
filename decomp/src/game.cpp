@@ -1167,12 +1167,12 @@ offsetsSet:
         const uint32_t cameraCollisions = sdata->cameraCollisions;
         const uint64_t s1Value = call.reg64(s1);
         const uint32_t cameraHAT = sdata->cameraHAT;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t cam = call.reg64(s0);
         f[12] = sdata->cameraCollisionSmoother;
         const uint32_t a2Value = wide(cameraCollisions) != 0;
         const uint32_t a3Value = wide(cameraHAT) != 0;
         call.leave64(a0, s1Value);
-        call.leave64(a1, s0Value);
+        call.leave64(a1, cam);
         call.leave(a2, a2Value);
         call.leave(a3, a3Value);
     }
@@ -2758,12 +2758,12 @@ TMB_ROUTINE(0x1342a0, "gameCheckStartPoint__7TheGamePib", calls, none)
                 const uint32_t v0Value = as<IntCell>(intCell)->value;
                 const uint32_t v1Value = call.read<uint32_t>(call.reg(call.reg64(s3) == 0 ? s7 : fp));
                 const uint32_t v0Value2 = v0Value << 5;
-                const uint32_t a1Value2 = v1Value + v0Value2;
+                const uint32_t point = v1Value + v0Value2;
                 const uint64_t s1Value = call.reg64(s1);
                 call.leave(v0, v0Value2);
                 call.leave(v1, v1Value);
                 call.leave64(a0, s1Value);
-                call.leave(a1, a1Value2);
+                call.leave(a1, point);
             }
             if (call.callGuest(8, kDistFromVehicles, kChecked))
                 return;
@@ -2849,12 +2849,12 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
             as<AiRecord>(ai2)->cruiseZone = zone;
             element<&TheGame::cruiseZoneTaken>(v0Value2) = 1u;
             const uint64_t s0Value = call.reg64(s0);
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t group = call.reg64(s2);
             call.leave(v0, v0Value2);
             call.leave(v1, 1);
             call.leave(a0, attractorPoints);
             call.leave64(a1, s0Value);
-            call.leave64(a2, s2Value);
+            call.leave64(a2, group);
         }
         if (call.callGuest(8, kClosestPoint, kFirstPoint))
             return;
@@ -3536,15 +3536,15 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         {
             const uint64_t v0Value2 = call.reg64(v0);
             const uint32_t v1Value3 = theGameSaved + 0x1b0000u;
-            const uint32_t a3Value = call.reg(s4) + 1;
+            const uint32_t count = call.reg(s4) + 1;
             const uint32_t game = sdata->game;
-            const uint64_t s2Value2 = call.reg64(s2);
-            fieldAt<&TheGame::vehicleAnimInstance>(v1Value3 + 0x3fd8) = a3Value;
+            const uint64_t model = call.reg64(s2);
+            fieldAt<&TheGame::vehicleAnimInstance>(v1Value3 + 0x3fd8) = count;
             call.leave(v1, v1Value3);
             call.leave(a0, game);
             call.leave64(a1, v0Value2);
-            call.leave64(a2, s2Value2);
-            call.leave(a3, a3Value);
+            call.leave64(a2, model);
+            call.leave(a3, count);
             call.leave64(s6, v0Value2);
         }
         if (call.callGuest(8, kAddVehicle, kAdded))
@@ -4829,9 +4829,9 @@ viewClocked:
             const uint32_t s0Value2 = game + 0x1b0000u;
             // type: s0Value2 TheGame 0x1b0000
             const uint32_t aiCarCount = fieldAt<&TheGame::aiCarCount>(s0Value2 + 0x3dc0);
-            const uint32_t a1Value = aiCarCount - 0x1;
+            const uint32_t high = aiCarCount - 0x1;
             call.leave(a0, 0);
-            call.leave(a1, a1Value);
+            call.leave(a1, high);
             call.leave(s0, s0Value2);
         }
         if (call.callGuest(8, kMathfRand, kPicked)) return;
@@ -5486,14 +5486,14 @@ player:
         f[12] = 0x43960000u;
         const uint32_t v0Value = call.reg(s4) + call.reg(s2);
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value + 0x28b0);
-        const uint32_t s1Value = playerVehicles + 0x1f20;
+        const uint32_t out = playerVehicles + 0x1f20;
         const uint32_t a1Value = playerVehicles + 0x1e0;
         call.leave(at, 0x43960000);
         call.leave(v0, v0Value);
-        call.leave(a0, s1Value);
+        call.leave(a0, out);
         call.leave(a1, a1Value);
         call.leave(s0, playerVehicles);
-        call.leave(s1, s1Value);
+        call.leave(s1, out);
     }
     if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
 scaled:
@@ -6130,12 +6130,12 @@ counted:
             const uint32_t numHighwayFodder2 = sdata->numHighwayFodder;
             // type: a2 TheGame 0x1b0000
             const uint32_t firstFodderCar = fieldAt<&TheGame::firstFodderCar>(a2Value2 + 0x28e8);
-            const uint32_t a1Value4 = self + 0x15057cu;
+            const uint32_t highway = self + 0x15057cu;
             const uint32_t a0Value6 = self + 0x154e30u;
             sdata->newNumFodder = numHighwayFodder2;
             call.leave(v0, numHighwayFodder2);
             call.leave(a0, a0Value6);
-            call.leave(a1, a1Value4);
+            call.leave(a1, highway);
             call.leave(a2, firstFodderCar);
             call.leave(a3, numHighwayFodder2);
         }
@@ -7433,13 +7433,13 @@ zone:
             }
         }
         {
-            const uint64_t a1Value4 = call.reg64(sp);
+            const uint64_t center = call.reg64(sp);
             const uint64_t a0Value3 = call.reg64(a0) | 0x5290ull;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t group2 = call.reg64(s0);
             const uint32_t a0Value4 = self + static_cast<uint32_t>(a0Value3);
             call.leave(a0, a0Value4);
-            call.leave64(a1, a1Value4);
-            call.leave64(a2, s0Value);
+            call.leave64(a1, center);
+            call.leave64(a2, group2);
         }
         if (call.callGuest(8, kAttractGetCenterOfGroup, kCentreFound)) return;
     centreFound:
@@ -8709,9 +8709,9 @@ placed:
     {
         {
             const uint64_t linkCount = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s1))->linkCount)));
-            const uint32_t a1Value3 = static_cast<uint32_t>(linkCount) - 0x1;
+            const uint32_t high = static_cast<uint32_t>(linkCount) - 0x1;
             call.leave(a0, 0);
-            call.leave(a1, a1Value3);
+            call.leave(a1, high);
         }
         if (call.callGuest(8, kMathfRand, kPathPicked)) return;
     pathPicked:
@@ -8804,12 +8804,12 @@ modelTurned:
     {
         const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
         const uint64_t s0Value = call.reg64(s0);
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t pos = call.reg64(s2);
         // type: cs2 HierCsPool
         f[12] = as<HierCsPool>(cs2)->yaw;
         call.leave(v0, cs2);
         call.leave64(a0, s0Value);
-        call.leave64(a1, s2Value2);
+        call.leave64(a1, pos);
     }
     if (call.callGuest(8, kVehicleSetToPosition, kPositioned)) return;
 positioned:
@@ -10518,12 +10518,12 @@ checkElevator:
         goto nodeFlags;
     }
     {
-        const uint32_t a1Value2 = call.sp() + call.reg(s4);
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint32_t hit = call.sp() + call.reg(s4);
+        const uint64_t vehicle3 = call.reg64(s1);
         const uint32_t a0Value3 = self + 0x162c00u;
         call.leave(a0, a0Value3);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, s1Value2);
+        call.leave(a1, hit);
+        call.leave64(a2, vehicle3);
     }
     if (call.callGuest(8, kElevatorTriggerHit, kElevatorHit)) return;
 elevatorHit:
@@ -10532,11 +10532,11 @@ elevatorHit:
 healthStand1:
     {
         const uint32_t healthStandsOffset = as<TheGameGameCheckTriggerTreeFrame>(call.sp())->healthStandsOffset;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t car = call.reg64(s1);
         const uint32_t a0Value4 = self + healthStandsOffset;
         call.leave(v0, healthStandsOffset);
         call.leave(a0, a0Value4);
-        call.leave64(a2, s1Value3);
+        call.leave64(a2, car);
         call.leave(a3, 1);
     }
     if (call.callGuest(8, kHandleTrigger, kHealthStand1Done)) return;
@@ -10546,11 +10546,11 @@ healthStand1Done:
 healthStand0:
     {
         const uint32_t healthStandsOffset2 = as<TheGameGameCheckTriggerTreeFrame>(call.sp())->healthStandsOffset;
-        const uint64_t s1Value4 = call.reg64(s1);
+        const uint64_t car2 = call.reg64(s1);
         const uint32_t a0Value5 = self + healthStandsOffset2;
         call.leave(v1, healthStandsOffset2);
         call.leave(a0, a0Value5);
-        call.leave64(a2, s1Value4);
+        call.leave64(a2, car2);
         call.leave(a3, 0);
     }
     if (call.callGuest(8, kHandleTrigger, kHealthStand0Done)) return;
@@ -10683,8 +10683,8 @@ nodeFlags:
             const uint32_t word = as<hiercollisiontrigger>(call.reg(a0))->word;
             const uint32_t viewIndex3 = as<Vehicle>(vehicle2Saved)->viewIndex;
             const uint32_t a0Value7 = word >> 7;
-            const uint64_t a0Value8 = wide(a0Value7) & 0x7ffull;
-            call.leave64(a0, a0Value8);
+            const uint64_t fog2 = wide(a0Value7) & 0x7ffull;
+            call.leave64(a0, fog2);
             call.leave(a1, viewIndex3);
         }
         if (call.callGuest(8, kParticleRainShelter, kSheltered)) return;
@@ -11239,8 +11239,8 @@ attractorsReady:
     if (call.callGuest(8, kAttractorPointsInitAfterDbLoad, kFodderPointsReady)) return;
 fodderPointsReady:
     {
-        const uint32_t a0Value13 = self + 0x1aadd0u;
-        call.leave(a0, a0Value13);
+        const uint32_t spots = self + 0x1aadd0u;
+        call.leave(a0, spots);
     }
     if (call.callGuest(8, kAttractiInitLevelsFleeSpots, kFleeSpotsReady)) return;
 fleeSpotsReady:

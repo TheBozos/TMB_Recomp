@@ -333,11 +333,11 @@ TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
         {
             const uint32_t atValue = kFive;
             f[1] = kFive;
-            const uint32_t a1Value = call.sp();
+            const uint32_t normal = call.sp();
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
             call.leave(at, atValue);
-            call.leave(a1, a1Value);
+            call.leave(a1, normal);
             call.leave(a2, 0);
             call.leave64(s0, a0Value);
         }
@@ -1872,11 +1872,11 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
         as<UpdateFrame>(call.sp())->gravityXY = corpseForceXY;
         as<UpdateFrame>(call.sp())->gravityZW = corpseForceZW;
         as<UpdateFrame>(call.sp())->matrixPtr = matrixPtr;
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t force = call.reg64(sp);
         call.leave(v0, matrixPtr);
         call.leave(v1, 0x4e73f0u);
         call.leave64(a0, corpseSlot);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, force);
         call.leave64(s0, corpseSlot);
         corpseSlotSaved = call.reg(s0);
         call.leave(s3, frame);
@@ -2441,9 +2441,9 @@ foundCar:
         {
             f[12] = 0xbf800000u;
             f[20] = f[20] & 0x7FFFFFFFu;
-            const uint64_t a0Value2 = call.reg64(sp);
+            const uint64_t out = call.reg64(sp);
             call.leave(at, 0xbf800000u);
-            call.leave64(a0, a0Value2);
+            call.leave64(a0, out);
         }
         if (call.callGuest(8, kMathfScaleVector, kPushReversed)) return;
     pushReversed:
@@ -2614,11 +2614,11 @@ dbId:
     {
         const uint32_t v1Value3 = 0x240000u - 0x2d90;
         // v1: Pedestrian::s_animConfig (0x23d270) + the entry
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t handle = call.reg64(s0);
         const uint32_t pedestrian_s_animConfig = v1Value3 + call.reg(v0);
         f[12] = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig + 0x3c)->animSpeed;
         call.leave(v1, pedestrian_s_animConfig);
-        call.leave64(a0, s0Value2);
+        call.leave64(a0, handle);
     }
     if (call.callGuest(8, kAnimationSetSpeed, kSpeedSet)) return;
 speedSet:
@@ -2751,10 +2751,10 @@ accessoryHit:
 stamped:
     {
         const uint32_t corpse = as<CorpseStrategy>(corpseStrategySaved)->corpse;
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t where = call.reg64(s4);
         as<CorpseSlot>(corpse)->lastImpactField = call.reg(v0);
         call.leave(v1, corpse);
-        call.leave64(a0, s4Value);
+        call.leave64(a0, where);
     }
     if (call.callGuest(8, kPlayPedImpactSound, kDone)) return;
 done:

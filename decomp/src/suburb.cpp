@@ -155,7 +155,9 @@ afterCarUnlockInit:
             if (call.reg64(s0) == call.reg64(v0))
                 goto waterTower;
             call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
-            goto done;
+            call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
+            call.leave(sp, call.sp() + 0x30);
+            return;
         }
     }
     call.leave(v0, 0x28a6);
@@ -163,7 +165,9 @@ afterCarUnlockInit:
     if (call.reg64(s0) == 0x28a6ull)
         goto debrisNode;
     call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
-    goto done;
+    call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
+    call.leave(sp, call.sp() + 0x30);
+    return;
 waterTower:
     {
         const uint32_t game = sdata->game;
@@ -208,7 +212,6 @@ debrisNode:
         call.leave(a0, a0Value6);
         call.leave64(s1, savedS12);
     }
-done:
     call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
@@ -390,16 +393,16 @@ afterCarUnlockUpdate:
         {
             f[23] = 0x41700000u;
             f[21] = 0;
-            const uint64_t v0Value4 = call.reg64(v0);
+            const uint64_t seed = call.reg64(v0);
             call.leave(at, 0x41700000);
-            call.leave64(a0, v0Value4);
+            call.leave64(a0, seed);
         }
         if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit)) return;
     afterMathfRandInit:
         {
             f[22] = 0xc1f00000u;
             const uint32_t v0Value5 = call.reg(s0) << 4;
-            const uint32_t s1Value = call.sp() + offsetof(SuburbUpdateFrame, effectX);
+            const uint32_t where = call.sp() + offsetof(SuburbUpdateFrame, effectX);
             const uint32_t s0Value2 = call.sp() + offsetof(SuburbUpdateFrame, blastPoints0);
             const uint32_t fVector = s0Value2 + v0Value5;
             f[0] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
@@ -411,13 +414,13 @@ afterCarUnlockUpdate:
             as<SuburbUpdateFrame>(call.sp())->effectZ = f[1];
             call.leave(at, 0x41f00000);
             call.leave(v0, v0Value5);
-            call.leave(a0, s1Value);
+            call.leave(a0, where);
             call.leave(a1, 0);
             call.leave(a2, 0x41);
             call.leave(a3, 0x15e);
             call.leave(t0, 0x3e8);
             call.leave(s0, fVector);
-            call.leave(s1, s1Value);
+            call.leave(s1, where);
         }
         if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
     afterPlayDestructibleSound:

@@ -2150,14 +2150,14 @@ afterRand1:
         {
             const uint32_t a3Value4 = call.reg(s2) + call.reg(s7);
             as<Fx>(call.reg(v0))->colorCount = 8u;
-            const uint64_t v0Value25 = call.reg64(v0);
+            const uint64_t type2 = call.reg64(v0);
             const uint64_t a2Value7 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a3Value4)));
             const uint32_t a2Value8 = static_cast<uint32_t>(a2Value7) << 2;
-            const uint32_t a2Value9 = call.reg(s4) + a2Value8;
+            const uint32_t colors = call.reg(s4) + a2Value8;
             call.leave(v1, 8);
-            call.leave64(a0, v0Value25);
+            call.leave64(a0, type2);
             call.leave(a1, 0);
-            call.leave(a2, a2Value9);
+            call.leave(a2, colors);
             call.leave(a3, a3Value4);
         }
         if (call.callGuest(8, kArcColor1e22f0, kAfterArcColor)) return;

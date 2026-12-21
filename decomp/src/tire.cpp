@@ -477,14 +477,16 @@ TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
             if (wide(inAir) == 0)
             {
                 call.leave(a1, 2);
-                goto store;
+                as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+                return;
             }
             inAir2 = as<Vehicle>(vehicle)->tires[3].inAir;
             call.leave(v0, inAir2);
             if (wide(inAir2) == 0)
             {
                 call.leave(a1, 3);
-                goto store;
+                as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+                return;
             }
             inAir3 = as<Vehicle>(vehicle)->tires[0].inAir;
             {
@@ -497,31 +499,38 @@ TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
             call.leave(v1, inAir4);
             if (wide(inAir4) == 0)
                 call.leave64(a1, call.reg64(v0));
-            goto store;
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
         if (!bozo::fcond(ctx))
-            goto store;
+        {
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
+        }
         inAir5 = as<Vehicle>(call.reg(a0))->tires[0].inAir;
         call.leave(v0, inAir5);
         if (wide(inAir5) == 0)
         {
             call.leave(a1, 0);
-            goto store;
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
         }
         inAir6 = as<Vehicle>(call.reg(a0))->tires[1].inAir;
         call.leave(v0, inAir6);
         if (wide(inAir6) == 0)
         {
             call.leave(a1, 1);
-            goto store;
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
         }
         inAir7 = as<Vehicle>(call.reg(a0))->tires[2].inAir;
         call.leave(v0, inAir7);
         if (wide(inAir7) == 0)
         {
             call.leave(a1, 2);
-            goto store;
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
         }
         call.leave(v1, as<Vehicle>(call.reg(a0))->tires[3].inAir);
     }
@@ -536,7 +545,8 @@ TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
         if (wide(inAir8) == 0)
         {
             call.leave(a1, 1);
-            goto store;
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
         }
         inAir9 = as<Vehicle>(call.reg(a0))->tires[2].inAir;
         call.leave(v0, inAir9);
@@ -547,23 +557,29 @@ TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
         else
         {
             call.leave(a1, 2);
-            goto store;
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
         }
         if (call.reg64(v0) == 0)
         {
             call.leave(a1, 0);
-            goto store;
+            as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+            return;
         }
         call.leave(v1, as<Vehicle>(call.reg(a0))->tires[3].inAir);
     }
     call.leave(v0, 3);
     if (call.reg64(v1) == 0)
         call.leave64(a1, 3ull);
-    goto store;
+    as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+    return;
 yNegative:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (!bozo::fcond(ctx))
-        goto store;
+    {
+        as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+        return;
+    }
     inAir10 = as<Vehicle>(call.reg(a0))->tires[0].inAir;
     call.leave(v0, inAir10);
     if (wide(inAir10) != 0)
@@ -573,7 +589,8 @@ yNegative:
     }
 pickTire0:
     call.leave(a1, 0);
-    goto store;
+    as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+    return;
 yNegativeTire3:
     if (call.reg64(v0) != 0)
     {
@@ -582,7 +599,8 @@ yNegativeTire3:
     else
     {
         call.leave(a1, 3);
-        goto store;
+        as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+        return;
     }
     if (call.reg64(v0) != 0)
     {
@@ -591,15 +609,16 @@ yNegativeTire3:
     else
     {
         call.leave(a1, 1);
-        goto store;
+        as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+        return;
     }
     call.leave(v0, 2);
     if (call.reg64(v1) == 0)
         call.leave64(a1, 2ull);
-    goto store;
+    as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
+    return;
 noPivot:
     call.leave(a1, 0xffffffff);
-store:
     as<Vehicle>(call.reg(a0))->pivotTire = call.reg(a1);
     return;
 }
@@ -644,12 +663,12 @@ TMB_ROUTINE(0x18ba10, "tirePlaneNormRotation__7VehicleP8_fvectorT1", calls, none
     {
         const uint64_t a0Value2 = call.reg64(a0);
         self = static_cast<uint32_t>(a0Value2);
-        const uint64_t a1Value = call.reg64(a1);
-        fvector = static_cast<uint32_t>(a1Value);
+        const uint64_t angles = call.reg64(a1);
+        fvector = static_cast<uint32_t>(angles);
         const uint64_t a2Value = call.reg64(a2);
-        call.leave64(a0, a1Value);
+        call.leave64(a0, angles);
         call.leave64(a1, a2Value);
-        call.leave64(s0, a1Value);
+        call.leave64(s0, angles);
         call.leave64(s1, a0Value2);
     }
     if (call.callGuest(8, kMathfRotationFromVector, kRotationMade)) return;
@@ -664,13 +683,13 @@ xBounded:
     {
         const uint32_t hierCsPool = as<Vehicle>(self)->cs;
         // type: hierCsPool HierCsPool
-        const uint64_t a0Value = call.reg64(sp);
+        const uint64_t angle = call.reg64(sp);
         f[1] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
         f[0] = as<HierCsPool>(hierCsPool)->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         as<VehicleTirePlaneNormRotationFrame>(call.sp())->angle = f[0];
         call.leave(v0, hierCsPool);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, angle);
     }
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
@@ -1778,7 +1797,7 @@ sideFirst:
 sideSecond:
     {
         f[0] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalX;
-        const uint64_t s4Value2 = call.reg64(s4);
+        const uint64_t out = call.reg64(s4);
         f[4] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalY;
         const uint64_t s4Value3 = call.reg64(s4);
         f[5] = as<VehicleTireUpdateCarRotationFrame>(call.sp())->diagonalZ;
@@ -1796,7 +1815,7 @@ sideSecond:
         as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord4 = f[2];
         as<Vehicle>(call.reg(s4) - 0xe0)->orientationForwardWord8 = f[1];
         call.leave(at, 0x3f000000);
-        call.leave64(a0, s4Value2);
+        call.leave64(a0, out);
         call.leave64(a1, s4Value3);
     }
     if (call.callGuest(8, kMathfNormalize, kSideNormalized)) return;
@@ -2390,11 +2409,11 @@ L189e88:
             call.leave(a0, 0x150000);
         }
         {
-            const uint32_t a1Value = vehicleSaved + 0x1e70;
+            const uint32_t point = vehicleSaved + 0x1e70;
             const uint64_t a0Value2 = call.reg64(a0) | 0x5290ull;
             const uint32_t a0Value3 = call.reg(a2) + static_cast<uint32_t>(a0Value2);
             call.leave(a0, a0Value3);
-            call.leave(a1, a1Value);
+            call.leave(a1, point);
         }
         if (call.callGuest(8, kAttractGetClosestPoint, kPointFound)) return;
     pointFound:

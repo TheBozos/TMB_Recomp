@@ -58,6 +58,11 @@ namespace tmb::native
     bool menusDrawn();
 }
 
+namespace tmb::ownpass
+{
+    int localView();
+}
+
 namespace tmb::twod
 {
     void publish();
@@ -1121,7 +1126,7 @@ namespace tmb::twod
             const char *value = std::getenv("TMB_OWN_VIEW");
             return !(value && *value == '0');
         }();
-        const int local = bozo::net::localPlayer();
+        const int local = tmb::ownpass::localView(); // online the local player (a test's: TMB_OWN_PASS_VIEW)
         if (!s_on || local < 0)
             return false;
         const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);

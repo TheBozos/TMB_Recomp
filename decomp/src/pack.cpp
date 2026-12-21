@@ -700,11 +700,11 @@ afterSysbitGet1:
 afterSysbitGet2:
     {
         const uint64_t streamId5 = call.reg64(v0) << 32;
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t bitStream = call.reg64(s3);
         // type: s4 MpegPes
         as<MpegPes>(mpegPes)->streamId = streamId5;
         call.leave64(v0, streamId5);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet3, {argIn64(a0, s3Value), argIn(a1, 0x10)})) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet3, {argIn64(a0, bitStream), argIn(a1, 0x10)})) return;
     }
 afterSysbitGet3:
     // type: s4 MpegPes
@@ -885,11 +885,11 @@ afterSysbitGet20:
     if (call.reg64(fp) != 0)
     {
         {
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint64_t bitStream2 = call.reg64(s3);
             const uint32_t v0Value29 = call.reg(fp) + sym::ES_DSM_trick_mode_add_copy_CRC_39.address;
             const uint32_t eS_DSM_trick_mode_add_copy_CRC_39 = element<&GameData::eS_DSM_trick_mode_add_copy_CRC_39>(v0Value29);
             call.leave(v0, v0Value29);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet21, {argIn64(a0, s3Value2), argIn(a1, eS_DSM_trick_mode_add_copy_CRC_39)})) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet21, {argIn64(a0, bitStream2), argIn(a1, eS_DSM_trick_mode_add_copy_CRC_39)})) return;
         }
     }
 afterSysbitGet21:

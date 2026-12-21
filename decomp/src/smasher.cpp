@@ -33,8 +33,8 @@ using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Smashers;
 using tmb::decomp::records::Vehicle;
 
-// void Smashers::InitBefore(): clears +0x38, then the four words +0xc down to +0, then +0x1c down to +0x10. a0 the
-// word, v0 the count down (3 to -1), v1 this + 0x10.
+// void Smashers::InitBefore(void): clears +0x38, then the four words +0xc down to +0, then +0x1c down to +0x10. a0
+// the word, v0 the count down (3 to -1), v1 this + 0x10.
 TMB_ROUTINE(0x169960, "InitBefore__8Smashers", calls, none)
 {
     enum
@@ -85,11 +85,10 @@ second:
     }
 }
 TMB_RESUMES(0x169960, 0x169970u, 0x169998u);
-// void Smashers::Init(void): sets the hit id +0x40 = 0x271b, gets the two animations (animationGetHandle(0x13ec):
-// id 4 into +0x20, id 3 into +0x2c). With both loaded the second is set to frame 0, reset to normal speed and started,
+// void Smashers::Init(void): sets the hit id +0x40 = 0x271b, gets the two animations (animationGetHandle(0x13ec): id
+// 4 into +0x20, id 3 into +0x2c). With both loaded the second is set to frame 0, reset to normal speed and started,
 // with the timer +0x3c = 120 and the state +0x38 = 1; else the state is 0. Clears the caught cars +0x10..+0x1c and
-// +0x44..+0x50 (last first), then tail-calls initSmasherSound(this + 0x44).
-// s0 this, s1 the second animation.
+// +0x44..+0x50 (last first), then tail-calls initSmasherSound(this + 0x44). s0 this, s1 the second animation.
 TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
 {
     uint32_t smasherAnim1;
@@ -213,9 +212,8 @@ TMB_WAITS(0x1699c0);
 // void Smashers::smasherCheckForEscapedCars(void): for each of the four caught cars (+0x10..+0x1c) further than 105
 // from the press (1323, 207, 42) (mathfDist2 from the car's +0x1d0) and alive (+0x17c0 >= 21): its byte +0x481 is
 // cleared, a hit (InitTakeHitInfo with the car's position, DispatchHit(interactives, car + 0x1a0, 2, hit id +0x40,
-// car +0x20b0)) is sent, the camera reattached (reattachCamera(game, +0x20c0)) when it was detached (+0x20bc) and
-// the slot cleared.
-// s3 this, s1 the slot, s4 the count, s0 the car, s2 its position, f20 105.
+// car +0x20b0)) is sent, the camera reattached (reattachCamera(game, +0x20c0)) when it was detached (+0x20bc) and the
+// slot cleared. s3 this, s1 the slot, s4 the count, s0 the car, s2 its position, f20 105.
 TMB_ROUTINE(0x169f18, "smasherCheckForEscapedCars__8Smashers", calls, none)
 {
     uint32_t hasCamera;
@@ -607,12 +605,12 @@ TMB_WAITS(0x169d48);
 // void Smashers::SmasherCheck(void): the press's state machine (+0x38, 1..6 through the table at 0x4e8a20; others
 // only update the sound). 1: counts the timer +0x3c down by the frame's fields (timerGetFieldsLastFrame); at 0 the
 // first animation (+0x20) restarts at normal speed, state 2, timer 120. 2: once the first animation stops, state 3,
-// timer 60. 3: at 0 the second animation (+0x2c) starts, timer 60, state 5. 4: at 0 it starts, timer 0, state 6.
-// 2..4 also check for escaped cars. 5 and 6: the caught cars (+0x10..+0x1c) alive (+0x17c0 >= 21) get their
-// camera reattached and are let go; the second list (+0x10, again) alive gets byte +0x481 cleared and freed; once the
-// second animation stops, state 1, timer 60. Every path ends in updateSmasherSound(this + 0x44, state, copies of
-// the animations +0x2c and +0x20 (12 bytes each, at sp and sp+0x10)).
-// s1 this, s4 the sound record, s3 sp+0x10, s0 the slot, s2 the count.
+// timer 60. 3: at 0 the second animation (+0x2c) starts, timer 60, state 5. 4: at 0 it starts, timer 0, state 6. 2..4
+// also check for escaped cars. 5 and 6: the caught cars (+0x10..+0x1c) alive (+0x17c0 >= 21) get their camera
+// reattached and are let go; the second list (+0x10, again) alive gets byte +0x481 cleared and freed; once the second
+// animation stops, state 1, timer 60. Every path ends in updateSmasherSound(this + 0x44, state, copies of the
+// animations +0x2c and +0x20 (12 bytes each, at sp and sp+0x10)). s1 this, s4 the sound record, s3 sp+0x10, s0 the
+// slot, s2 the count.
 TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
 {
     uint32_t cameraCars;

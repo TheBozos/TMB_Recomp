@@ -72,20 +72,20 @@ using tmb::decomp::records::hierrotate;
 using tmb::decomp::records::HierStack;
 using tmb::decomp::records::hierlod;
 
-// hierSetKlod(float)
+// void hierSetKlod(float klod)
 TMB_ROUTINE(0x1d5058, "hierSetKlod__Ff", leaf, none)
 {
     sdata->hierKlod = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
 }
 
-// hierGetKlod()
+// float hierGetKlod(void)
 TMB_ROUTINE(0x1d5060, "hierGetKlod__Fv", leaf, f0)
 {
     const float hierKlod = std::bit_cast<float>(sdata->hierKlod);
     call.retFloat(hierKlod);
 }
 
-// hierGetBigBufAddr()
+// void *hierGetBigBufAddr(void)
 TMB_ROUTINE(0x1d5068, "hierGetBigBufAddr__Fv", leaf, v0)
 {
     call.ret(0x564a80u);
@@ -98,7 +98,7 @@ TMB_ROUTINE(0x1d4e48, "hierDisableFov__Fv", leaf, v0)
     call.ret(1u);
 }
 
-// hierSetCsEpNode(_cs *, _hierhead *)
+// void hierSetCsEpNode(_cs *cs, _hierhead *node)
 TMB_ROUTINE(0x1d4ed8, "hierSetCsEpNode__FP3_csP9_hierhead", leaf, none)
 {
     const uint32_t hierCsPool = call.arg(0);
@@ -107,7 +107,7 @@ TMB_ROUTINE(0x1d4ed8, "hierSetCsEpNode__FP3_csP9_hierhead", leaf, none)
     as<HierCsPool>(hierCsPool)->epNode = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(hierhead)));
 }
 
-// hierCsGetList()
+// _cs *hierCsGetList(void)
 TMB_ROUTINE(0x1d4f20, "hierCsGetList__Fv", leaf, v0)
 {
     const int32_t csListHead = std::bit_cast<int32_t>(sdata->csListHead);
@@ -120,7 +120,7 @@ TMB_ROUTINE(0x1d4f40, "hierSetTraversalCallback__FPFP3_csP11_hierobjectPA3_fP8_f
     sdata->gTraversalCallback = static_cast<int32_t>(call.arg(0));
 }
 
-// hierSetCameraVehiclePos(_fvector *, int)
+// int hierSetCameraVehiclePos(_fvector *position, int view)
 TMB_ROUTINE(0x1d5028, "hierSetCameraVehiclePos__FP8_fvectori", leaf, v0)
 {
     const uint32_t fvector = call.arg(0);
@@ -158,7 +158,7 @@ TMB_ROUTINE(0x1d4ff8, "hierSetSwitch__FP11_hierswitchi", leaf, none)
         as<hierswitch>(sw)->selected = static_cast<uint8_t>(call.arg(1));
 }
 
-// hierRegisterLocator(unsigned int, int)
+// int hierRegisterLocator(unsigned int locator, int fxHandle)
 TMB_ROUTINE(0x1d4400, "hierRegisterLocator__FUii", leaf, v0)
 {
     const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(call.arg(0) - 0x1d4cu))) < 0x20ull;
@@ -179,7 +179,7 @@ TMB_ROUTINE(0x1d4400, "hierRegisterLocator__FUii", leaf, v0)
     }
 }
 
-// hierCsPtLightMe(_cs *, int)
+// int hierCsPtLightMe(_cs *cs, int lightMe)
 TMB_ROUTINE(0x1d4ee0, "hierCsPtLightMe__FP3_csi", leaf, v0)
 {
     // type: a0 HierCsPool
@@ -195,7 +195,7 @@ TMB_ROUTINE(0x1d4ee0, "hierCsPtLightMe__FP3_csi", leaf, v0)
     }
 }
 
-// hierSetCsDrawMe(_cs *, unsigned char)
+// void hierSetCsDrawMe(_cs *cs, unsigned char drawMe)
 TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
 {
     const uint32_t hierCsPool = call.arg(0);
@@ -218,8 +218,8 @@ TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
     }
 }
 
-// _cs *csCreate(void): the next coordinate system from the pool (hierCsPool, 0xa0 bytes each, 800 of them;
-// gNextCs counts them out), initialised (hierInitCs); none when they are all used. s0 the new one.
+// _cs *csCreate(void): the next coordinate system from the pool (hierCsPool, 0xa0 bytes each, 800 of them; gNextCs
+// counts them out), initialised (hierInitCs); none when they are all used. s0 the new one.
 TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, v0)
 {
     enum
@@ -256,8 +256,8 @@ TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, v0)
 }
 TMB_RESUMES(0x1d4e58, 0x1d4e8cu);
 
-// void hierCsAddToCsList(_cs *cs): the coordinate system put at the head of the list (csListHead, linked by +0x90);
-// a null one is reported (printf of the message at 0x4f2a10, tail-jumped to).
+// void hierCsAddToCsList(_cs *cs): the coordinate system put at the head of the list (csListHead, linked by +0x90); a
+// null one is reported (printf of the message at 0x4f2a10, tail-jumped to).
 TMB_ROUTINE(0x1d4eb8, "hierCsAddToCsList__FP3_cs", calls, none)
 {
     const uint32_t hierCsPool = call.arg(0);
@@ -343,8 +343,8 @@ TMB_ROUTINE(0x1d4148, "hierTerrainNode__FP12_terrainnodePP9_hierheadP10_hierstac
     call.jumpGuest(kPush);
 }
 
-// void hierCsPoolInit(void): the pool's count (gNextCs) and the cs list (csListHead) cleared, the cs list array set up
-// (InitCsListArray), g_largeCsList cleared.
+// void hierCsPoolInit(void): the pool's count (gNextCs) and the cs list (csListHead) cleared, the cs list array set
+// up (InitCsListArray), g_largeCsList cleared.
 TMB_ROUTINE(0x1d4ef8, "hierCsPoolInit__Fv", calls, none)
 {
     enum
@@ -368,9 +368,9 @@ TMB_ROUTINE(0x1d4ef8, "hierCsPoolInit__Fv", calls, none)
 }
 TMB_RESUMES(0x1d4ef8, 0x1d4f0cu);
 
-// void hierInitCs(_cs *cs): a coordinate system cleared: +0 and +0x90 (the list link) 0, the bytes +0xc..+0xf 0, +0x60..
-// +0x68 0, the bytes +8..+0xb 0x80; its matrix at +0x20 the unit one (mathfUnitMatrix); then +0x94 1.0f, +0x10..+0x18 0,
-// +0x70..+0x7c -1, +0x80..+0x8c 1.0f, the bytes +0x9c..+0x9f 0xff. s0 the cs.
+// void hierInitCs(_cs *cs): a coordinate system cleared: +0 and +0x90 (the list link) 0, the bytes +0xc..+0xf 0,
+// +0x60.. +0x68 0, the bytes +8..+0xb 0x80; its matrix at +0x20 the unit one (mathfUnitMatrix); then +0x94 1.0f,
+// +0x10..+0x18 0, +0x70..+0x7c -1, +0x80..+0x8c 1.0f, the bytes +0x9c..+0x9f 0xff. s0 the cs.
 TMB_ROUTINE(0x1d4f48, "hierInitCs__FP3_cs", calls, none)
 {
     enum
@@ -535,9 +535,9 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
 }
 TMB_RESUMES(0x1d4428, 0x1d4448u);
 
-// void hierInit(void): farPlaneDist 4096.0f, hierClipRange 5.0f, hierKlod 1.0f; worldCtx's four 0xf0-byte entries have
-// their first four words cleared; every FxToKill slot emptied (-1, from the last); gDisableFov cleared; the cs pool set
-// up (hierCsPoolInit); then ctxSetUpGSCtx, jumped to.
+// void hierInit(void): farPlaneDist 4096.0f, hierClipRange 5.0f, hierKlod 1.0f; worldCtx's four 0xf0-byte entries
+// have their first four words cleared; every FxToKill slot emptied (-1, from the last); gDisableFov cleared; the cs
+// pool set up (hierCsPoolInit); then ctxSetUpGSCtx, jumped to.
 TMB_ROUTINE(0x1d4c88, "hierInit__Fv", calls, none)
 {
     uint32_t v0Value;
@@ -1484,6 +1484,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
 TMB_RESUMES(0x1d4210, 0x1d4260u, 0x1d4270u, 0x1d4284u, 0x1d428cu, 0x1d429cu, 0x1d42acu, 0x1d42e8u, 0x1d42f4u);
 TMB_WAITS(0x1d4210);
 
+// void *hierAnimTransNode(_animtransform *node, _animCharInstance *instance, int *matrixMade)
 // float (*hierAnimTransNode(_animtransform *node, _animCharInstance *instance, int *made))[4]: an animated transform
 // node's matrix: after animationCheckDirty(instance, node), with the instance's channel values (instance + 4, a
 // pointer to floats) and a nonzero weight (the value at the node's signed index +0x10; 1 for -1), the matrix
@@ -1721,9 +1722,9 @@ TMB_ROUTINE(0x1d47f8, "vu0HierRotateAsm__FPA3_A3_fi", leaf, none)
     return;
 }
 
-// int vu0FovTestResAsm(void): the field-of-view test's result from VU0 (hierFovTest2Asm's microprogram): vi5 + 1
-// when vi2 is 0, else 0. v0 = vi2 and v1 = vi5 are read through the native-instruction hooks. Resumable at the
-// return of the "else 0" branch.
+// int vu0FovTestResAsm(void): the field-of-view test's result from VU0 (hierFovTest2Asm's microprogram): vi5 + 1 when
+// vi2 is 0, else 0. v0 = vi2 and v1 = vi5 are read through the native-instruction hooks. Resumable at the return of
+// the "else 0" branch.
 TMB_ROUTINE(0x1d4820, "vu0FovTestResAsm__Fv", leaf, none)
 {
     enum
@@ -1983,8 +1984,8 @@ TMB_ROUTINE(0x1d5090, "vu0GetEoAsm__FP6QwData", leaf, none)
 }
 TMB_WAITS(0x1d5090);
 
-// void vu0AddTranslateAsm(QwData *t): vf1 = *t; vf4.xyz += vf1.xyz (the eo vector moved by a translation), each
-// through the hook.
+// void vu0AddTranslateAsm(QwData *translation): vf1 = *t; vf4.xyz += vf1.xyz (the eo vector moved by a translation),
+// each through the hook.
 TMB_ROUTINE(0x1d5098, "vu0AddTranslateAsm__FP6QwData", leaf, none)
 {
     enum
@@ -2002,7 +2003,7 @@ TMB_ROUTINE(0x1d5098, "vu0AddTranslateAsm__FP6QwData", leaf, none)
 }
 TMB_WAITS(0x1d5098);
 
-// void vu0LoadEoAsm(QwData *eo): vf4 = *eo (the eo vector), through the hook.
+// void vu0LoadEoAsm(QwData *eyeObject): vf4 = *eo (the eo vector), through the hook.
 TMB_ROUTINE(0x1d50a8, "vu0LoadEoAsm__FP6QwData", leaf, none)
 {
     enum
@@ -2970,12 +2971,12 @@ TMB_WAITS(0x1d29b0);
 // void hierSetVu1Regs(void): sets the VU1 registers up for the hierarchy renderer by sending two small VIF packets
 // built in the scratchpad (0x70000000): FlushCache(0), sceGsSyncPath(0, 0); the packet (two quadwords, scratchpad +0
 // .. +0x1c, stored in the original's order): STROW (0x30000000) with the row (0, 0, 0x1000, 0x1000), STMASK
-// (0x20000000) with the mask 0x50505050, NOP; VIF1 DMA (channel 1, normal mode, each store behind
-// its native-instruction hook, device path): D1_QWC = 2, D1_MADR = 0xf0000000 (the scratchpad, SPR bit set), D_STAT = 2 (channel
-// 1's done bit cleared), D1_CHCR = 0x101 (to the device, start); sceGsSyncPath(0, 0); the packet's +0x14 and +0 words
-// rewritten (0x20000000, 0x30000000) and the same two quadwords sent to VIF0 (channel 0): D0_QWC = 2, D0_MADR =
-// 0xf0000000, D_STAT = 1, D0_CHCR = 0x101; then the frame is released and sceGsSyncPath(0, 0) tail-called. s0 = the
-// scratchpad, s1 = D_STAT's address (0x1000e010), s2 = 2, s3 = 0x101, s4 = 0xf0000000, s5 = 0x20000000, s6 =
+// (0x20000000) with the mask 0x50505050, NOP; VIF1 DMA (channel 1, normal mode, each store behind its
+// native-instruction hook, device path): D1_QWC = 2, D1_MADR = 0xf0000000 (the scratchpad, SPR bit set), D_STAT = 2
+// (channel 1's done bit cleared), D1_CHCR = 0x101 (to the device, start); sceGsSyncPath(0, 0); the packet's +0x14 and
+// +0 words rewritten (0x20000000, 0x30000000) and the same two quadwords sent to VIF0 (channel 0): D0_QWC = 2,
+// D0_MADR = 0xf0000000, D_STAT = 1, D0_CHCR = 0x101; then the frame is released and sceGsSyncPath(0, 0) tail-called.
+// s0 = the scratchpad, s1 = D_STAT's address (0x1000e010), s2 = 2, s3 = 0x101, s4 = 0xf0000000, s5 = 0x20000000, s6 =
 // 0x30000000. Frame 0x80.
 TMB_ROUTINE(0x1d4d28, "hierSetVu1Regs__Fv", calls, none)
 {
@@ -3675,8 +3676,8 @@ animTrans:
     {
         // type: hierScratchpad6 HierScratchpad
         const uint32_t animState = as<HierScratchpad>(0x70000000u)->animState;
-        const uint64_t s0Value2 = call.reg64(s0);
-        call.leave64(a0, s0Value2);
+        const uint64_t node4 = call.reg64(s0);
+        call.leave64(a0, node4);
         call.leave(a1, animState);
     }
     call.move(a2, animResult);
@@ -4339,13 +4340,13 @@ epilogue:
 }
 TMB_RESUMES(0x1d3978, 0x1d39c8u, 0x1d39dcu, 0x1d3a24u, 0x1d3a58u, 0x1d3a5cu, 0x1d3a60u, 0x1d3a7cu, 0x1d3a80u, 0x1d3a88u, 0x1d3aacu, 0x1d3ab8u, 0x1d3ad8u, 0x1d3afcu, 0x1d3b14u, 0x1d3b28u, 0x1d3b30u, 0x1d3b40u, 0x1d3b50u, 0x1d3b58u, 0x1d3b6cu, 0x1d3b70u, 0x1d3b7cu, 0x1d3b84u, 0x1d3b94u, 0x1d3b9cu, 0x1d3bbcu, 0x1d3bccu, 0x1d3bdcu, 0x1d3bf0u, 0x1d3c1cu, 0x1d3c44u, 0x1d3c70u, 0x1d3c84u, 0x1d3ca0u, 0x1d3cb8u, 0x1d3cd0u, 0x1d3d0cu, 0x1d3d10u, 0x1d3d28u);
 TMB_WAITS(0x1d3978);
-// void hier2pFlushDma(void): restarts the VIF1 DMA channel on the 2nd hier packet. objsInPacket = objsInAlphaPacket
-// = 0; DisableDmac(1); FlushCache(0); sceGsSyncPath(0, 0). Then the channel (D1, the VIF1 path) is set going on the
+// void hier2pFlushDma(void): restarts the VIF1 DMA channel on the 2nd hier packet. objsInPacket = objsInAlphaPacket =
+// 0; DisableDmac(1); FlushCache(0); sceGsSyncPath(0, 0). Then the channel (D1, the VIF1 path) is set going on the
 // fixed tag chain at 0x230090: D1_QWC = 0, D1_TADR = 0x230090 & 0x0fffffff, D_STAT = 2 (the channel 1 interrupt
 // status cleared), D1_CHCR = 0x145 (start, chain mode, tag transfer); sceGsSyncPath(0, 0) waits for it, and the same
 // three writes start hier2ndDmaPtr's chain. Each device write goes through its native-instruction hook first (the
-// port may take it), else to the register (tmb::decomp::lifted::st, the runtime's device path).
-// s3 D1_QWC, s1 D1_TADR, s0 D1_CHCR, s2 the CHCR value.
+// port may take it), else to the register (tmb::decomp::lifted::st, the runtime's device path). s3 D1_QWC, s1
+// D1_TADR, s0 D1_CHCR, s2 the CHCR value.
 TMB_ROUTINE(0x1d28f0, "hier2pFlushDma__Fv", calls, none)
 {
     enum : uint32_t
@@ -5245,8 +5246,8 @@ TMB_PORT_ORIGINAL(0x1d2ea0);
 TMB_WAITS(0x1d2ea0);
 
 // int hierCheckVifComplete(void): 0 when the COP0 condition (CPCOND0: the DMA channels' state, bc0t) is set, else 1.
-// The bc0t at 0x1d47cc goes through its native-instruction hook first. v0 1, then 0 when the condition is clear;
-// the result is v0 < 1.
+// The bc0t at 0x1d47cc goes through its native-instruction hook first. v0 1, then 0 when the condition is clear; the
+// result is v0 < 1.
 TMB_ROUTINE(0x1d47c8, "hierCheckVifComplete__Fv", leaf, none)
 {
     enum

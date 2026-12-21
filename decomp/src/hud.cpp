@@ -63,7 +63,7 @@ using tmb::decomp::records::RadarBlink;
 using tmb::decomp::records::FVector;
 using tmb::decomp::records::FinalBoss;
 
-// Hud::InitForReplay()
+// int Hud::InitForReplay(void)
 TMB_ROUTINE(0x13d8e8, "InitForReplay__3Hud", leaf, v0)
 {
     const uint32_t hud = call.arg(0);
@@ -75,7 +75,7 @@ TMB_ROUTINE(0x13d8e8, "InitForReplay__3Hud", leaf, v0)
     call.ret(0xau);
 }
 
-// Hud::ResetDBElements()
+// int Hud::ResetDBElements(void)
 TMB_ROUTINE(0x140278, "ResetDBElements__3Hud", leaf, v0)
 {
     const uint32_t hud = call.arg(0);
@@ -94,6 +94,7 @@ TMB_ROUTINE(0x140278, "ResetDBElements__3Hud", leaf, v0)
     call.leave(5, 1u); // a1
 }
 
+// Hud *Hud::Hud(void)
 // __3Hud
 TMB_ROUTINE(0x13aca0, "__3Hud", leaf, v0)
 {
@@ -102,7 +103,7 @@ TMB_ROUTINE(0x13aca0, "__3Hud", leaf, v0)
     call.ret(call.arg(0));
 }
 
-// Hud::toggleWeaponDisplay()
+// int Hud::toggleWeaponDisplay(void)
 TMB_ROUTINE(0x13cc70, "toggleWeaponDisplay__3Hud", leaf, v0)
 {
     const uint32_t hud = call.arg(0);
@@ -121,10 +122,10 @@ TMB_ROUTINE(0x13cc70, "toggleWeaponDisplay__3Hud", leaf, v0)
     }
 }
 
-// void Hud::GetIdColor(int id, unsigned char *r, unsigned char *g, unsigned char *b): a player id's colour (ids
-// 0x20 to 0x220, a step of 0x20; 0x13e2 grey; anything else white). Registers as the original leaves them: v0 the red,
-// a0 the green, v1 the blue (ids 0x1c0, 0x1e0 and 0x220: v1 the green, the blue 0). Most colours pass a checkpoint
-// between the red and the rest (the original's shared tail).
+// void Hud::GetIdColor(int playerId, unsigned char *red, unsigned char *green, unsigned char *blue): a player id's
+// colour (ids 0x20 to 0x220, a step of 0x20; 0x13e2 grey; anything else white). Registers as the original leaves
+// them: v0 the red, a0 the green, v1 the blue (ids 0x1c0, 0x1e0 and 0x220: v1 the green, the blue 0). Most colours
+// pass a checkpoint between the red and the rest (the original's shared tail).
 TMB_ROUTINE(0x140828, "GetIdColor__3HudiPUcT2T2", calls, none)
 {
     enum
@@ -294,10 +295,11 @@ TMB_ROUTINE(0x142890, "AddMessage__3Hudiii", leaf, none)
 }
 
 // void Hud::updateEnergyAndTurbo(void): the energy and turbo bars. Each bar element (+0x85c energy, +0x860 turbo; its
-// +4 a node whose vector at +0x20 is moved: x at +0 and +0x18) is placed at right - (width - fraction * width) (energy:
-// right +0x8a4, width +0x8a8, fraction the vehicle's (+0x5e0) +0x410 over 100, when not negative; turbo: +0x8ac, +0x8b0,
-// the vehicle's +0x2214 over +0x2218, when over 0). Each bar's switch (+0x86c, +0x870) is set to 0 (hierSetSwitch) in
-// either case; the turbo's is jumped to when there is none. s0 this, f20 the fraction (saved at sp + 0x20).
+// +4 a node whose vector at +0x20 is moved: x at +0 and +0x18) is placed at right - (width - fraction * width)
+// (energy: right +0x8a4, width +0x8a8, fraction the vehicle's (+0x5e0) +0x410 over 100, when not negative; turbo:
+// +0x8ac, +0x8b0, the vehicle's +0x2214 over +0x2218, when over 0). Each bar's switch (+0x86c, +0x870) is set to 0
+// (hierSetSwitch) in either case; the turbo's is jumped to when there is none. s0 this, f20 the fraction (saved at sp
+// + 0x20).
 TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
 {
     uint32_t product;
@@ -412,9 +414,9 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
 }
 TMB_RESUMES(0x13c088, 0x13c0d8u, 0x13c110u, 0x13c14cu);
 
-// void Hud::updateMachineGunOverheat(void): mOverheatFlashDelay = 250; the overheat element's (+0x8d8) byte at +8:
-// 1 while the vehicle's (+0x5e0) +0x2228 is 1; 0 while its heat (+0x2220) is not over 0.75 times its limit (+0x2224;
-// as doubles: litodp, dpmul, dpcmp); otherwise flashing between 1 and 2: each time the time since +0x9ac
+// void Hud::updateMachineGunOverheat(void): mOverheatFlashDelay = 250; the overheat element's (+0x8d8) byte at +8: 1
+// while the vehicle's (+0x5e0) +0x2228 is 1; 0 while its heat (+0x2220) is not over 0.75 times its limit (+0x2224; as
+// doubles: litodp, dpmul, dpcmp); otherwise flashing between 1 and 2: each time the time since +0x9ac
 // (timerGetCurTics, over 576) passes mOverheatFlashDelay, +0x9ac is the time again and +0x9b0 flips between 0 and 1,
 // the byte 1 when +0x9b0 is 1, else 2. s0 the vehicle (then the heat as a double), s1 this, s2 1.
 TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
@@ -956,11 +958,11 @@ afterFontSetColor:
 TMB_RESUMES(0x140098, 0x1400b4u, 0x1401b4u, 0x1401bcu, 0x140220u, 0x140240u);
 TMB_WAITS(0x140098);
 
-// void Hud::InitAfterDbLoad(void): the HUD's set-up once the level's database is in: initHudSound, three
-// collision sets made and hooked into the hierarchy (csCreate, hierCsAddToCsList, hierSetCsEpNode), an animation
-// paused on its first frame (animationGetHandle, animationPause, animationSetToFrame), and the HUD's positions and
-// flags (+0x14, +0x18, +0x5d4..+0x5e0, +0x810..+0x848, +0x8bc..+0x8d0, +0x9bc, +0x9c0) from the shell's settings; a
-// loop with a checkpoint. s2 this.
+// void Hud::InitAfterDbLoad(void): the HUD's set-up once the level's database is in: initHudSound, three collision
+// sets made and hooked into the hierarchy (csCreate, hierCsAddToCsList, hierSetCsEpNode), an animation paused on its
+// first frame (animationGetHandle, animationPause, animationSetToFrame), and the HUD's positions and flags (+0x14,
+// +0x18, +0x5d4..+0x5e0, +0x810..+0x848, +0x8bc..+0x8d0, +0x9bc, +0x9c0) from the shell's settings; a loop with a
+// checkpoint. s2 this.
 TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
 {
     uint32_t radarOffsetX;
@@ -1263,9 +1265,9 @@ afterHierSetCsEpNode3:
 TMB_RESUMES(0x13d660, 0x13d7e0u, 0x13d808u, 0x13d810u, 0x13d824u, 0x13d848u, 0x13d850u, 0x13d860u, 0x13d878u, 0x13d88cu, 0x13d894u, 0x13d8a0u, 0x13d8a8u, 0x13d8b8u, 0x13d8d0u);
 TMB_WAITS(0x13d660);
 
-// void Hud::updateHealthBar(void): from the player vehicle's +0x3f0 / +0x3f4 (floats), the bar's hierarchy
-// switches set (hierSetSwitch), a blink from timerGetFieldCount and playLowHealthBeepSound; the HUD's fields
-// (+0x5e0, +0x858..+0x8d4) read and the switches' words written as the original. s0 this.
+// void Hud::updateHealthBar(void): from the player vehicle's +0x3f0 / +0x3f4 (floats), the bar's hierarchy switches
+// set (hierSetSwitch), a blink from timerGetFieldCount and playLowHealthBeepSound; the HUD's fields (+0x5e0,
+// +0x858..+0x8d4) read and the switches' words written as the original. s0 this.
 TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
 {
     uint32_t health3;
@@ -2632,20 +2634,19 @@ TMB_RESUMES(0x1402a0, 0x14037cu, 0x1403c8u, 0x140448u, 0x140474u, 0x140480u, 0x1
 // void Hud::updateWeaponDisplay(void): shows the player's weapons. The element at +0x8e0 gets the list mode byte
 // +0x7fc as its frame (byte +8; every element below is shown or hidden by that byte). The vehicle (+0x5e0) has its
 // selected weapon at +0x2140 and the counts at +0x22c4 (one word each, shown capped at 99; the digits are count / 10
-// + 1 and count % 10 + 1, both 0 when the vehicle's byte +0x48c is set).
-// Mode 1 (+0x7fc == 1), a list: each of the 8 rows (0xc apart from +0x8e4 the name, +0x8e8 the ones digit, +0x8ec
-// the tens digit; weapon row + 1) with a count is shown (the tens hidden when 0), its name and digits (frame object at
-// the element's +0x10, digits' at element + digit * 4 + 0xc) coloured rgbNonselected / alphaNonselected (rgba words
-// +0x40..+0x4c); rows without hidden. The selected weapon's row is then coloured red/green/blue/alphaSelected. The
-// elements +0x914, +0x944, +0x950 are hidden; with the vehicle's +0x22d8 above 0 the special row (4 for +0x224c 11, 8
-// for 12, else 9) is shown, selected colours when the selected weapon is 5.
-// Other modes, icons: the ten icons +0x95c.. and the digits +0x984 / +0x988 hidden; the selected one (with a count)
-// gets its digits (tens +0x984, ones +0x988) and its icon frame 2: weapon 4 blinks while the vehicle's +0x23a8 is set
-// (+0x10 counts to 16 and toggles +0xc; icon +0x968), weapon 5 shows +0x96c / +0x97c / +0x980 by the vehicle's
-// +0x224c (11, 12, else), others +0x95c[weapon - 1]. The next weapon with a count (forward from the selected, 1..9
-// wrapping) and the previous one (backward, 8..1 wrapping) get frames 3 and 1.
-// t3 this, t4 the selected weapon, a3 a count, a2 / t2 the ones / tens digit + 1, t5 this + 0x95c; in the list t6,
-// t0, t7 (s2, s4, s1) the digit and name columns, t8 the row size 0xc. The divisions by 10 keep the compiler's
+// + 1 and count % 10 + 1, both 0 when the vehicle's byte +0x48c is set). Mode 1 (+0x7fc == 1), a list: each of the 8
+// rows (0xc apart from +0x8e4 the name, +0x8e8 the ones digit, +0x8ec the tens digit; weapon row + 1) with a count is
+// shown (the tens hidden when 0), its name and digits (frame object at the element's +0x10, digits' at element +
+// digit * 4 + 0xc) coloured rgbNonselected / alphaNonselected (rgba words +0x40..+0x4c); rows without hidden. The
+// selected weapon's row is then coloured red/green/blue/alphaSelected. The elements +0x914, +0x944, +0x950 are
+// hidden; with the vehicle's +0x22d8 above 0 the special row (4 for +0x224c 11, 8 for 12, else 9) is shown, selected
+// colours when the selected weapon is 5. Other modes, icons: the ten icons +0x95c.. and the digits +0x984 / +0x988
+// hidden; the selected one (with a count) gets its digits (tens +0x984, ones +0x988) and its icon frame 2: weapon 4
+// blinks while the vehicle's +0x23a8 is set (+0x10 counts to 16 and toggles +0xc; icon +0x968), weapon 5 shows +0x96c
+// / +0x97c / +0x980 by the vehicle's +0x224c (11, 12, else), others +0x95c[weapon - 1]. The next weapon with a count
+// (forward from the selected, 1..9 wrapping) and the previous one (backward, 8..1 wrapping) get frames 3 and 1. t3
+// this, t4 the selected weapon, a3 a count, a2 / t2 the ones / tens digit + 1, t5 this + 0x95c; in the list t6, t0,
+// t7 (s2, s4, s1) the digit and name columns, t8 the row size 0xc. The divisions by 10 keep the compiler's
 // divide-by-zero traps (bozo_break 7).
 TMB_ROUTINE(0x13c5f0, "updateWeaponDisplay__3Hud", calls, none)
 {
@@ -3493,24 +3494,24 @@ doneSkip:
 }
 TMB_RESUMES(0x13c5f0, 0x13c670u, 0x13c980u, 0x13cad0u, 0x13cb30u);
 
-// void Hud::BuildReticleStuff(QwData *qw): the lock-on reticle and the special weapon's countdown. view =
-// viewGetCurView(); its centre (cx, cy at sp+0x30, cy - 10) and size (sp+0x38). getLockOn(&vehicle->+0x2140,
-// vehicle, &target, &sp+0x44, range) with the player's vehicle at +0x5e0 and range 11 with 3 or more players (the
-// game's +0x1b3db8), 13 with 2 on screen display 2 (viewGetScreenDisplay), else 17.5; the vehicle's +0x235c = 0.
-// With a target, the point a tenth of the way from the camera (the game's +0x150370[+8 of this], its +0x10) to the
-// target's model (+0x2018, +0x10) is projected (mathfTransform3dTo2d); inside cx +- 0x9e, cy +- 0x40 the vehicle gets
-// +0x235c = 1 and +0x2434 = target, and the reticle animation (this +8's handle + 0xfce, animationGetHandle into
-// sp+0x10) runs: with +0x2354 set +0x2360 counts up and it starts at speed 1 (looping once +0x2360 is 1), else it is
-// set to frame 0; past +0x2364 the count is held there and the second handle (a3 1) started. Outside the box, or with
-// no target, a set +0x2354 makes +0x2360 count down by 2 (not under 0) and the animation run backwards at speed 2,
-// the second handle paused; outside +0x2434 = target, with none a kept +0x2434 is cleared with its +0x24b8.
-// Then with weapon 5 selected (+0x2140), +0x224c 11, +0x22d8 above 0 and +0x2350 0: fontSetColor(0, 0xba, 0xb4, 2),
-// the beep (playOutOfReticleCountdownBeep(this + 0x7e4)) when the timer +0x2358 is 299 or a non-zero multiple of 60
-// other than 300, and the seconds (timer / 60, "%2d" at 0x4fab30, formatted by kFormatNumber into sp+0x20) printed
-// by kPrintAt(0, x, y, text): with 3 or more players at (0xcf, 0x16), else by the screen display 0 (0x1a2, 0x35),
-// 2 (0x17f, 0xe), 1 (0xf0, 0x3f); then fontSetDefaultColor(0).
-// s2 this, s3 the view, s0 the player count / the animation handle at sp+0x10 / the text, s1 1, target at sp+0x40.
-// The divisions by 60 keep the compiler's divide-by-zero traps.
+// void Hud::BuildReticleStuff(QwData *packet): the lock-on reticle and the special weapon's countdown. view =
+// viewGetCurView(); its centre (cx, cy at sp+0x30, cy - 10) and size (sp+0x38). getLockOn(&vehicle->+0x2140, vehicle,
+// &target, &sp+0x44, range) with the player's vehicle at +0x5e0 and range 11 with 3 or more players (the game's
+// +0x1b3db8), 13 with 2 on screen display 2 (viewGetScreenDisplay), else 17.5; the vehicle's +0x235c = 0. With a
+// target, the point a tenth of the way from the camera (the game's +0x150370[+8 of this], its +0x10) to the target's
+// model (+0x2018, +0x10) is projected (mathfTransform3dTo2d); inside cx +- 0x9e, cy +- 0x40 the vehicle gets +0x235c
+// = 1 and +0x2434 = target, and the reticle animation (this +8's handle + 0xfce, animationGetHandle into sp+0x10)
+// runs: with +0x2354 set +0x2360 counts up and it starts at speed 1 (looping once +0x2360 is 1), else it is set to
+// frame 0; past +0x2364 the count is held there and the second handle (a3 1) started. Outside the box, or with no
+// target, a set +0x2354 makes +0x2360 count down by 2 (not under 0) and the animation run backwards at speed 2, the
+// second handle paused; outside +0x2434 = target, with none a kept +0x2434 is cleared with its +0x24b8. Then with
+// weapon 5 selected (+0x2140), +0x224c 11, +0x22d8 above 0 and +0x2350 0: fontSetColor(0, 0xba, 0xb4, 2), the beep
+// (playOutOfReticleCountdownBeep(this + 0x7e4)) when the timer +0x2358 is 299 or a non-zero multiple of 60 other than
+// 300, and the seconds (timer / 60, "%2d" at 0x4fab30, formatted by kFormatNumber into sp+0x20) printed by
+// kPrintAt(0, x, y, text): with 3 or more players at (0xcf, 0x16), else by the screen display 0 (0x1a2, 0x35), 2
+// (0x17f, 0xe), 1 (0xf0, 0x3f); then fontSetDefaultColor(0). s2 this, s3 the view, s0 the player count / the
+// animation handle at sp+0x10 / the text, s1 1, target at sp+0x40. The divisions by 60 keep the compiler's
+// divide-by-zero traps.
 TMB_ROUTINE(0x141fc0, "BuildReticleStuff__3HudP6QwData", calls, none)
 {
     uint32_t c0_1;
@@ -5516,14 +5517,14 @@ radarCsMade:
     {
         // hudRadarCS;
         const uint32_t s0Value2 = call.reg(s0) + sym::hudRadarCS.address;
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t node = call.reg64(s1);
         element<&GameData::hudRadarCS>(s0Value2) = call.reg(v0);
         // type: v0 HierCsPool
         as<HierCsPool>(call.reg(v0))->drawMe = 1u;
         const uint32_t hudRadarCS2 = element<&GameData::hudRadarCS>(s0Value2);
         call.leave(v1, sym::hudRadarCS.address);
         call.leave(a0, hudRadarCS2);
-        call.leave64(a1, s1Value);
+        call.leave64(a1, node);
         call.leave(s0, s0Value2);
     }
     if (call.callGuest(8, kHierSetCsEpNode, kRadarCsSet)) return;
@@ -5564,14 +5565,14 @@ weaponCsMade:
     {
         // hudWeaponCS;
         const uint32_t s0Value3 = call.reg(s0) + sym::hudWeaponCS.address;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t node2 = call.reg64(s1);
         element<&GameData::hudWeaponCS>(s0Value3) = call.reg(v0);
         // type: v0 HierCsPool
         as<HierCsPool>(call.reg(v0))->drawMe = 1u;
         const uint32_t hudWeaponCS2 = element<&GameData::hudWeaponCS>(s0Value3);
         call.leave(v1, sym::hudWeaponCS.address);
         call.leave(a0, hudWeaponCS2);
-        call.leave64(a1, s1Value2);
+        call.leave64(a1, node2);
         call.leave(s0, s0Value3);
     }
     if (call.callGuest(8, kHierSetCsEpNode, kWeaponCsSet)) return;
@@ -5598,14 +5599,14 @@ weaponFourPlayerCsMade:
     {
         // hudWeaponCS;
         const uint32_t s0Value4 = call.reg(s0) + sym::hudWeaponCS.address;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t node3 = call.reg64(s1);
         element<&GameData::hudWeaponCS>(s0Value4) = call.reg(v0);
         // type: v0 HierCsPool
         as<HierCsPool>(call.reg(v0))->drawMe = 1u;
         const uint32_t hudWeaponCS3 = element<&GameData::hudWeaponCS>(s0Value4);
         call.leave(v1, sym::hudWeaponCS.address);
         call.leave(a0, hudWeaponCS3);
-        call.leave64(a1, s1Value3);
+        call.leave64(a1, node3);
         call.leave(s0, s0Value4);
     }
     if (call.callGuest(8, kHierSetCsEpNode, kWeaponFourPlayerCsSet)) return;
@@ -7347,14 +7348,14 @@ alpha:
 TMB_RESUMES(0x1415a0, 0x14162cu, 0x141638u, 0x141648u, 0x14165cu, 0x141664u, 0x141674u, 0x14168cu, 0x141694u, 0x1416b0u, 0x1416c0u, 0x1416c8u, 0x1416d8u, 0x141750u, 0x14178cu);
 TMB_PORT_ORIGINAL(0x1415a0);
 
-// void Hud::BuildSeparator(QwData *qw): the black bar between split-screen views, drawn once (with a screen display
-// from viewGetScreenDisplay() other than 0, and only while viewGetCurView() is 0). Quadwords to qw[++count] (count
-// at +4): a GIF tag (PACKED, PRE with PRIM 6 sprite, EOP, NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2), RGBAQ (0, 0,
-// 0, 0x80) and two corners in 12.4 fixed point, z 0xffff28, from the view's centre (cx sp+0, cy sp+4) and size (w
-// sp+8, h sp+0xc). Display 2: from (cx - w / 2, cy + h / 2 - 2) (y cy - h / 2 with viewIsRearLargeActive()) to (cx
-// + w / 2, y1); display 1: from (cx + w / 2 - 2, cy - h / 2) to (cx + w / 2, y1); others from (0, 0) to (cx + w /
-// 2, y1). y1 = cy + h / 2, or cy - h / 2 + 2 with viewIsRearLargeActive().
-// s0 this, s1 qw, s3 the display, s5 2, s4/s2 the first corner (s4 then the second x).
+// void Hud::BuildSeparator(QwData *packet): the black bar between split-screen views, drawn once (with a screen
+// display from viewGetScreenDisplay() other than 0, and only while viewGetCurView() is 0). Quadwords to qw[++count]
+// (count at +4): a GIF tag (PACKED, PRE with PRIM 6 sprite, EOP, NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2), RGBAQ
+// (0, 0, 0, 0x80) and two corners in 12.4 fixed point, z 0xffff28, from the view's centre (cx sp+0, cy sp+4) and size
+// (w sp+8, h sp+0xc). Display 2: from (cx - w / 2, cy + h / 2 - 2) (y cy - h / 2 with viewIsRearLargeActive()) to (cx
+// + w / 2, y1); display 1: from (cx + w / 2 - 2, cy - h / 2) to (cx + w / 2, y1); others from (0, 0) to (cx + w / 2,
+// y1). y1 = cy + h / 2, or cy - h / 2 + 2 with viewIsRearLargeActive(). s0 this, s1 qw, s3 the display, s5 2, s4/s2
+// the first corner (s4 then the second x).
 TMB_ROUTINE(0x13e140, "BuildSeparator__3HudP6QwData", calls, none)
 {
     enum
@@ -7647,16 +7648,16 @@ TMB_RESUMES(0x13e140, 0x13e178u, 0x13e18cu, 0x13e1dcu, 0x13e1ecu, 0x13e1f4u, 0x1
 TMB_PORT_ORIGINAL(0x13e140);
 TMB_WAITS(0x13e140);
 
-// void Hud::BuildLaserStuff(QwData *qw): the targeting laser of the player's vehicle (+0x5e0), drawn while it has
+// void Hud::BuildLaserStuff(QwData *packet): the targeting laser of the player's vehicle (+0x5e0), drawn while it has
 // a target (+0x2438). Two offsets are copied to the stack: a (sp+0x70) from 0x4e6ef0 (0.006, -7.05, 4.08) and b
 // (sp+0x80) from 0x4e6f00 (0.016, 9.204, 1.649). The start point p (sp+0x90) = the vehicle's +0x1d0 + the model's
 // (+0x2018) matrix (+0x20) applied to a (mathfMulTransVec, into sp+0x10); the angles (sp+0x20) = the vehicle's
-// +0x23d0..+0x23d8 + the model's +0x60..+0x68, each boundFAngle'd, made a matrix (mathfRotMatrixRPH, sp+0x30)
-// that applied to b is added to p. p and the target's +0x10 point are projected (mathfTransform3dTo2d(view, ..,
-// sp)) and a line drawn between them: qw[++count] (count at +4) a GIF tag (PACKED, PRE with PRIM 0x41 line +
-// alpha blend, EOP, NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2), RGBAQ (0xff, 0x28, 0x28, 0x1a), the two points
-// in 12.4 fixed point at z 0xffff28.
-// s4 this, s5 qw, s6 the view, s2 sp+0x10, s1 p then its screen y, s0 the matrix then p's screen x, s3 the angles.
+// +0x23d0..+0x23d8 + the model's +0x60..+0x68, each boundFAngle'd, made a matrix (mathfRotMatrixRPH, sp+0x30) that
+// applied to b is added to p. p and the target's +0x10 point are projected (mathfTransform3dTo2d(view, .., sp)) and a
+// line drawn between them: qw[++count] (count at +4) a GIF tag (PACKED, PRE with PRIM 0x41 line + alpha blend, EOP,
+// NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2), RGBAQ (0xff, 0x28, 0x28, 0x1a), the two points in 12.4 fixed point at
+// z 0xffff28. s4 this, s5 qw, s6 the view, s2 sp+0x10, s1 p then its screen y, s0 the matrix then p's screen x, s3
+// the angles.
 TMB_ROUTINE(0x1425b8, "BuildLaserStuff__3HudP6QwData", calls, none)
 {
     uint32_t vehicle;

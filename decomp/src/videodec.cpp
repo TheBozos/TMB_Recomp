@@ -24,7 +24,7 @@ using namespace tmb::decomp::frames;
 using tmb::decomp::records::SceMpegCbDataTimeStamp;
 using tmb::decomp::records::SceMpegCbDataError;
 
-// videoDecReset(VideoDec *)
+// int videoDecReset(VideoDec *videoDec)
 TMB_ROUTINE(0x1fe6c8, "videoDecReset__FP8VideoDec", leaf, v0)
 {
     const uint32_t videoDec = call.arg(0);
@@ -32,7 +32,7 @@ TMB_ROUTINE(0x1fe6c8, "videoDecReset__FP8VideoDec", leaf, v0)
     call.ret(1u);
 }
 
-// videoDecGetState(VideoDec *)
+// int videoDecGetState(VideoDec *videoDec)
 TMB_ROUTINE(0x1fe720, "videoDecGetState__FP8VideoDec", leaf, v0)
 {
     const uint32_t videoDec = call.arg(0);
@@ -40,7 +40,7 @@ TMB_ROUTINE(0x1fe720, "videoDecGetState__FP8VideoDec", leaf, v0)
     call.ret(value);
 }
 
-// videoDecSetState(VideoDec *, unsigned int)
+// int videoDecSetState(VideoDec *videoDec, unsigned int state)
 TMB_ROUTINE(0x1fe728, "videoDecSetState__FP8VideoDecUi", leaf, v0)
 {
     const uint32_t videoDec = call.arg(0);
@@ -223,7 +223,7 @@ TMB_ROUTINE(0x1fe6c0, "videoDecEndPut__FP8VideoDeci", calls, none)
 }
 TMB_WAITS(0x1fe6c0);
 
-// int videoDecDelete(VideoDec *vd): viBufDelete(vd + 0x48); sceMpegDelete(vd); returns 1.
+// int videoDecDelete(VideoDec *videoDec): viBufDelete(vd + 0x48); sceMpegDelete(vd); returns 1.
 TMB_ROUTINE(0x1fe6d8, "videoDecDelete__FP8VideoDec", calls, none)
 {
     enum
@@ -249,8 +249,8 @@ TMB_ROUTINE(0x1fe6d8, "videoDecDelete__FP8VideoDec", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x48;
-        call.leave(a0, a0Value2);
+        const uint32_t viBuf = static_cast<uint32_t>(a0Value) + 0x48;
+        call.leave(a0, viBuf);
         call.leave64(s0, a0Value);
     }
     if (call.callGuest(8, kViBufDelete, kAfterViBufDelete)) return;
@@ -263,7 +263,7 @@ afterSceMpegDelete:
 TMB_RESUMES(0x1fe6d8, 0x1fe6f0u, 0x1fe6f8u);
 TMB_WAITS(0x1fe6d8);
 
-// void videoDecAbort(VideoDec *vd): state (+0xa8) = 1 (abort); v0 left 1.
+// void videoDecAbort(VideoDec *videoDec): state (+0xa8) = 1 (abort); v0 left 1.
 TMB_ROUTINE(0x1fe710, "videoDecAbort__FP8VideoDec", leaf, none)
 {
     const uint32_t videoDec = call.arg(0);
@@ -311,9 +311,9 @@ TMB_ROUTINE(0x1fe738, "videoDecPutTs__FP8VideoDecllPUci", calls, none)
         as<VideoDecPutTsFrame>(call.sp())->tsDts = call.reg64(a2);
         as<VideoDecPutTsFrame>(call.sp())->tsPos = tsPos;
         as<VideoDecPutTsFrame>(call.sp())->tsLen = call.reg(t0);
-        const uint64_t a1Value = call.reg64(sp);
+        const uint64_t timeStamp = call.reg64(sp);
         call.leave(v0, bufData);
-        if (call.callGuest(8, kViBufPutTs, kAfterViBufPutTs, {argIn(a0, (sym::videoDec.address + 0x48)), argIn64(a1, a1Value), argIn(a3, tsPos)})) return;
+        if (call.callGuest(8, kViBufPutTs, kAfterViBufPutTs, {argIn(a0, (sym::videoDec.address + 0x48)), argIn64(a1, timeStamp), argIn(a3, tsPos)})) return;
     }
 afterViBufPutTs:
     return finish();
@@ -321,7 +321,7 @@ afterViBufPutTs:
 TMB_RESUMES(0x1fe738, 0x1fe768u);
 TMB_WAITS(0x1fe738);
 
-// int videoDecInputCount(VideoDec *vd): viBufCount(vd + 0x48).
+// int videoDecInputCount(VideoDec *videoDec): viBufCount(vd + 0x48).
 TMB_ROUTINE(0x1fe778, "videoDecInputCount__FP8VideoDec", calls, none)
 {
     enum
@@ -387,10 +387,11 @@ afterVideoDecBeginPut:
 TMB_RESUMES(0x1fe798, 0x1fe7b4u);
 TMB_WAITS(0x1fe798);
 
-// int videoDecFlush(VideoDec *vd): appends the 4-byte sequence end code 00 00 01 b7 (copied unaligned from 0x4fbc58,
-// with lwl/lwr/swl/swr) to the input: videoDecBeginPut(vd, sp + 0x10..0x1c); when len0 + len1 < 4, returns 0. Else
-// cpy2area(ptr0 & 0x0fffffff | 0x20000000, len0, ptr1 likewise (uncached), len1, sp (the code), 4, 0, 0),
-// videoDecEndPut(&videoDec, copied), viBufFlush(vd + 0x48); when state (+0xa8) is 0 it becomes 2 (flushed). Returns 1.
+// int videoDecFlush(VideoDec *videoDec): appends the 4-byte sequence end code 00 00 01 b7 (copied unaligned from
+// 0x4fbc58, with lwl/lwr/swl/swr) to the input: videoDecBeginPut(vd, sp + 0x10..0x1c); when len0 + len1 < 4, returns
+// 0. Else cpy2area(ptr0 & 0x0fffffff | 0x20000000, len0, ptr1 likewise (uncached), len1, sp (the code), 4, 0, 0),
+// videoDecEndPut(&videoDec, copied), viBufFlush(vd + 0x48); when state (+0xa8) is 0 it becomes 2 (flushed). Returns
+// 1.
 TMB_ROUTINE(0x1fe7d0, "videoDecFlush__FP8VideoDec", calls, none)
 {
     uint32_t state;
@@ -500,7 +501,7 @@ TMB_RESUMES(0x1fe7d0, 0x1fe80cu, 0x1fe85cu, 0x1fe86cu, 0x1fe874u, 0x1fe88cu);
 TMB_PORT_ORIGINAL(0x1fe7d0);
 TMB_WAITS(0x1fe7d0);
 
-// int videoDecIsFlushed(VideoDec *vd): 0 while input remains (videoDecInputCount(vd) != 0); else
+// int videoDecIsFlushed(VideoDec *videoDec): 0 while input remains (videoDecInputCount(vd) != 0); else
 // sceMpegIsRefBuffEmpty(vd) > 0.
 TMB_ROUTINE(0x1fe8a0, "videoDecIsFlushed__FP8VideoDec", calls, none)
 {
@@ -579,8 +580,8 @@ TMB_ROUTINE(0x1fe8e8, "videoDecMain__FP8VideoDec", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         const uint64_t a0Value = call.reg64(a0);
-        const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x48;
-        call.leave(a0, a0Value2);
+        const uint32_t viBuf = static_cast<uint32_t>(a0Value) + 0x48;
+        call.leave(a0, viBuf);
         call.leave64(s1, a0Value);
     }
     if (call.callGuest(8, kViBufReset, kAfterViBufReset)) return;
@@ -611,14 +612,14 @@ waitEmpty:
 TMB_RESUMES(0x1fe8e8, 0x1fe904u, 0x1fe914u, 0x1fe91cu, 0x1fe920u);
 TMB_WAITS(0x1fe8e8);
 
-// int decBs0(VideoDec *vd): decodes the stream into voBuf's pictures. Per picture: waits for a free tag
+// int decBs0(VideoDec *videoDec): decodes the stream into voBuf's pictures. Per picture: waits for a free tag
 // (voBufGetData(&voBuf) == 0: switchThread() and again), sceMpegGetPicture(vd, tag, 0x460) (an error:
-// errMessage("sceMpegGetPicture() decode error")); on the first picture only (the sceMpeg's frameCount (+8) is 0), for
-// each of voBuf's size (+0x10) entries i the picture's two fields get their tags: dispSetTags(&display, voBuf.tags + i
-// * 0x85740 + 0x40 / + 0x10ab40, i * 0x118000 + voBuf.data, 0 / 1, (640 - width) / 2, (448 - height) / 4, width, height
-// / 2) with width, height = the sceMpeg's (+0, +4) (the 9th and 10th on the stack); then voBufIncCount(&voBuf),
-// switchThread(). Stops when sceMpegIsEnd(vd) (returns 1) or when videoDecGetState(vd) != 1 (returns -1);
-// sceMpegReset(vd) either way.
+// errMessage("sceMpegGetPicture() decode error")); on the first picture only (the sceMpeg's frameCount (+8) is 0),
+// for each of voBuf's size (+0x10) entries i the picture's two fields get their tags: dispSetTags(&display,
+// voBuf.tags + i * 0x85740 + 0x40 / + 0x10ab40, i * 0x118000 + voBuf.data, 0 / 1, (640 - width) / 2, (448 - height) /
+// 4, width, height / 2) with width, height = the sceMpeg's (+0, +4) (the 9th and 10th on the stack); then
+// voBufIncCount(&voBuf), switchThread(). Stops when sceMpegIsEnd(vd) (returns 1) or when videoDecGetState(vd) != 1
+// (returns -1); sceMpegReset(vd) either way.
 TMB_ROUTINE(0x1fe958, "decBs0__FP8VideoDec", calls, none)
 {
     uint32_t frameCount;
@@ -1006,11 +1007,11 @@ TMB_ROUTINE(0x1fec18, "mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv", calls, no
         {
             const uint64_t a1Value = call.reg64(a1);
             const uint64_t a1Value2 = call.reg64(sp);
-            const uint64_t a1Value3 = a1Value2;
+            const uint64_t timeStamp = a1Value2;
             const uint64_t s0Value = a1Value;
             sceMpegCbDataTimeStamp = static_cast<uint32_t>(s0Value);
             call.leave(a0, (sym::videoDec.address + 0x48));
-            call.leave64(a1, a1Value3);
+            call.leave64(a1, timeStamp);
             call.leave64(s0, s0Value);
         }
     }

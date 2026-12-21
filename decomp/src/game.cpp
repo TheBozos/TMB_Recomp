@@ -75,6 +75,7 @@ TMB_ROUTINE(0x131a00, "GetCameraMaxHeight__7TheGameP8_fvector", leaf, f0)
     call.retFloat(value);
 }
 
+// int TheGame::RegisterFodderLock(_fvector *position)
 // RegisterFodderLock__7TheGameP8_fvector
 TMB_ROUTINE(0x133eb0, "RegisterFodderLock__7TheGameP8_fvector", leaf, v0)
 {
@@ -427,7 +428,8 @@ TMB_ROUTINE(0x115b38, "DetachCamera__7TheGameiP8_fvector", calls, none)
 }
 TMB_WAITS(0x115b38);
 
-// void TheGame::prisonAddNode(int, _hierhead *): the prison's (this + 0x162ee0), Prison::prisonAddNode jumped to.
+// void TheGame::prisonAddNode(int nodeIndex, _hierhead *node): the prison's (this + 0x162ee0), Prison::prisonAddNode
+// jumped to.
 TMB_ROUTINE(0x120010, "prisonAddNode__7TheGameiP9_hierhead", calls, none)
 {
     gameJumpToMember(call, kGamePrison, 0x157e80u); // prisonAddNode__6PrisoniP9_hierhead
@@ -442,8 +444,8 @@ TMB_ROUTINE(0x125730, "prisonGuardTowerDestroyed__7TheGame", calls, none)
 }
 TMB_WAITS(0x125730);
 
-// void TheGame::CreateWeapon(int, Vehicle *, Vehicle *, _fvector *): the weapons' (this + 0x190c20),
-// Weapons::CreateWeapon jumped to.
+// void TheGame::CreateWeapon(int weaponType, Vehicle *owner, Vehicle *target, _fvector *position): the weapons' (this
+// + 0x190c20), Weapons::CreateWeapon jumped to.
 TMB_ROUTINE(0x1515b8, "CreateWeapon__7TheGameiP7VehicleT2P8_fvector", calls, none)
 {
     gameJumpToMember(call, kGameWeapons, 0x1b72f0u); // CreateWeapon__7WeaponsiP7VehicleT2P8_fvector
@@ -669,8 +671,8 @@ TMB_RESUMES(0x12f1b8, 0x12f1c8u, 0x12f1f8u, 0x12f230u);
 TMB_WAITS(0x12f1b8);
 
 // int TheGame::GetNumAIInBaitMode(void): how many of the game's AI (Vehicle pointers from +0x1b28c0, their count at
-// +0x1b3dc0) are not out (their byte at +0x475 zero) with their driver's (+0x2008) mode (+4) 2. a1 the count, a2
-// the entry, a3 counts down.
+// +0x1b3dc0) are not out (their byte at +0x475 zero) with their driver's (+0x2008) mode (+4) 2. a1 the count, a2 the
+// entry, a3 counts down.
 TMB_ROUTINE(0x130f68, "GetNumAIInBaitMode__7TheGame", calls, none)
 {
     uint32_t a3Value;
@@ -961,8 +963,8 @@ drivers:
 TMB_RESUMES(0x1320f0, 0x132100u, 0x132148u);
 TMB_WAITS(0x1320f0);
 
-// void TheGame::SavePlayerCodes(void): for each of the game's players (Vehicle pointers from +0x1b28b0, their count at
-// +0x1b3db8, read each time) the bytes at +0x489..+0x48e and +0x2234 copied to the game's 0x54-byte record for it
+// void TheGame::SavePlayerCodes(void): for each of the game's players (Vehicle pointers from +0x1b28b0, their count
+// at +0x1b3db8, read each time) the bytes at +0x489..+0x48e and +0x2234 copied to the game's 0x54-byte record for it
 // (+0x1b28ec.. +0x1b28f2 then on by 0x54), the player pointer read again before each byte. a0 the entry, a1 the
 // record (less 0x28ec), a2 the index, a3 this + 0x1b0000.
 TMB_ROUTINE(0x134e58, "SavePlayerCodes__7TheGame", calls, none)
@@ -2286,8 +2288,7 @@ TMB_WAITS(0x135838);
 // (timerGetOverloadScale). With 3 players or more (game + 0x1b3db8) or in game mode 4 (game + 0x1a8000 + 0x6650): a
 // load over 0.92 (0x4f7ee4) raises it by 0.05 (0x4f7ee8), to at most 4; else (under 3 players) a load over 0.96
 // (0x4f7eec) raises it by 0.05 (0x4f7ef0), to at most 3. Not raised, above 1 it comes down by 0.002 (0x4f7ef4), to at
-// least 1.
-// hierSetKlod (jumped to) with the result.
+// least 1. hierSetKlod (jumped to) with the result.
 TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
 {
     uint32_t v1Value;
@@ -3878,8 +3879,8 @@ TMB_ROUTINE(0x131100, "AddFodder__7TheGameP3_csii", calls, none)
 TMB_RESUMES(0x131100, 0x131164u, 0x1311bcu, 0x13121cu, 0x131228u);
 // void TheGame::UpdateShadow(void): for each of the game's vehicles (count at +0x1b3db4, the records from +0, 0x2d00
 // apart): an active one (+0x580 not 0) gets Vehicle::shadowUpdate(0), and the kinds 0x1c0 and 0x1e0 (+0x20a8)
-// shadowUpdate(1) as well; an inactive one with a hierarchy at +0x201c gets hierSetCsDrawMe(+0x201c, 0).
-// s0 the vehicle, s1 the index, s2 the game + 0x1b0000, s3/s4 the two kinds.
+// shadowUpdate(1) as well; an inactive one with a hierarchy at +0x201c gets hierSetCsDrawMe(+0x201c, 0). s0 the
+// vehicle, s1 the index, s2 the game + 0x1b0000, s3/s4 the two kinds.
 TMB_ROUTINE(0x130af8, "UpdateShadow__7TheGame", calls, none)
 {
     uint32_t state;
@@ -3989,8 +3990,8 @@ TMB_WAITS(0x130af8);
 // or 2 (+0x580) is cleaned up (Vehicle::vehicleCleanUp), in game modes 3 and 7 (+0x1ae650) only when +0x475 is set,
 // in mode 6 the same with 3 or more players (+0x1b3db8), in mode 4 also when the shell's count (shell + 0x1a378 when
 // its +0x1a35c is 4, else +0x1a370) is above 0. Then the three burn men at +0x1aace0 (0x50 apart) with a first word
-// set are terminated (BurnMan::Terminate), and the tail jump HealthStands::healthStandsCleanup(game + 0x19e0c0).
-// s4 the game, s0 the vehicle, s1 the index (later the count down), s2 the game + 0x1a8000, s3 the game + 0x1b0000.
+// set are terminated (BurnMan::Terminate), and the tail jump HealthStands::healthStandsCleanup(game + 0x19e0c0). s4
+// the game, s0 the vehicle, s1 the index (later the count down), s2 the game + 0x1a8000, s3 the game + 0x1b0000.
 TMB_ROUTINE(0x12fca8, "CleanUpVehicles__7TheGame", calls, none)
 {
     uint32_t active;
@@ -4190,11 +4191,11 @@ burnMan:
 TMB_RESUMES(0x12fca8, 0x12fd10u, 0x12fd94u, 0x12fda4u, 0x12fdc8u, 0x12fddcu);
 TMB_WAITS(0x12fca8);
 
-// void TheGame::gameOpenAsylum(int id): opens one of the asylum's passages, by id 0x180f..0x1812: its gate record
-// (the game + 0x155290, then + 0x2ca0, 0x2300, 0x2d00 or 0x2900 by id) gets +0x12 = 30 (halfword) and +0x1e = 2, and
-// the path nodes at the game + 0x15ba50 (+0x960, 0x3200, 0x3390, 0x3520, 0x36b0; 0x190 bytes each) are relinked:
-// each one's next node +0x2a (halfword) and its kind +0xb5, a node already of kind 5 left as it is (0x180f, 0x1810).
-// a0 the gate, a2 the nodes, a1 the node, a3 / t0 the values compared and written. Other ids do nothing.
+// void TheGame::gameOpenAsylum(int asylumId): opens one of the asylum's passages, by id 0x180f..0x1812: its gate
+// record (the game + 0x155290, then + 0x2ca0, 0x2300, 0x2d00 or 0x2900 by id) gets +0x12 = 30 (halfword) and +0x1e =
+// 2, and the path nodes at the game + 0x15ba50 (+0x960, 0x3200, 0x3390, 0x3520, 0x36b0; 0x190 bytes each) are
+// relinked: each one's next node +0x2a (halfword) and its kind +0xb5, a node already of kind 5 left as it is (0x180f,
+// 0x1810). a0 the gate, a2 the nodes, a1 the node, a3 / t0 the values compared and written. Other ids do nothing.
 TMB_ROUTINE(0x134a58, "gameOpenAsylum__7TheGamei", calls, none)
 {
     uint32_t attractGroup3;
@@ -4400,11 +4401,11 @@ TMB_RESUMES(0x134a58, 0x134a90u);
 
 // void TheGame::gameUpdateFodderFlags(void): with a fodder period (+0x1b3dc8) set, the frame counter +0x1b3fc8 counts
 // up, back to 0 at the period. Each vehicle (count +0x1b3db4, 0x2d00 apart) in state 3 (+0x580): its nearest distance
-// (+0x208c) starts at 20000 and its flag +0x2110 at 0; for each set entry of the game + 0x150370 list (count at
-// game + 0x1504b0) the distance (mathfManhatDist) from the player (game + 0x1b28b0's +0x1d0; else the entry's +0x10)
-// to the vehicle's model (+0x2018, +0x10) keeps the least. Under 1500 the flag is set when the model is visible
-// (byte +0xe) or under 300. s6 the game, s4 the game + 0x1b0000, s3 the game + 0x150000, s5 the list, s0 the vehicle,
-// s1 the entry, s2 the next vehicle, s7 1.
+// (+0x208c) starts at 20000 and its flag +0x2110 at 0; for each set entry of the game + 0x150370 list (count at game
+// + 0x1504b0) the distance (mathfManhatDist) from the player (game + 0x1b28b0's +0x1d0; else the entry's +0x10) to
+// the vehicle's model (+0x2018, +0x10) keeps the least. Under 1500 the flag is set when the model is visible (byte
+// +0xe) or under 300. s6 the game, s4 the game + 0x1b0000, s3 the game + 0x150000, s5 the list, s0 the vehicle, s1
+// the entry, s2 the next vehicle, s7 1.
 TMB_ROUTINE(0x133420, "gameUpdateFodderFlags__7TheGame", calls, none)
 {
     uint32_t nearestPlayerDist;
@@ -4872,12 +4873,12 @@ TMB_RESUMES(0x134530, 0x13454cu, 0x134568u, 0x134578u, 0x1345acu, 0x1345c4u, 0x1
 TMB_WAITS(0x134530);
 
 // void TheGame::gameInitAIToCruiseZones(void): with 2 or more AI cars (+0x1b3dc0) +0x1b3fb4 is mathfRand(0, 1) and
-// +0x1b3fb8 its opposite (else 0 and 1); with 2 or more players (+0x1b3db8) +0x1b3fb8 is -1. Then
-// gameUpdateAIFlags and gameInitCruiseZones; each player's group (+0x1b3fe0[i]) is
-// attractGetGroupTestPointIsIn(game + 0x150000, the player's (+0x1b28b0[i]) position +0x1d0); each AI car
-// (+0x1b28c0[i]): its AI (+0x2004) +0x40c takes the driver's (+0x2008) mode +4, the driver goes to mode 4,
-// gamePickCruiseZone(car, 1, driver) and aiSetToStartPoint(car, 1); a car whose +0x40c is 5 gets +0x41c -1 and the
-// driver mode 5 back. s3 the game, s0 the game + 0x1b0000 (then the group slot), s1 the index, s2 the list.
+// +0x1b3fb8 its opposite (else 0 and 1); with 2 or more players (+0x1b3db8) +0x1b3fb8 is -1. Then gameUpdateAIFlags
+// and gameInitCruiseZones; each player's group (+0x1b3fe0[i]) is attractGetGroupTestPointIsIn(game + 0x150000, the
+// player's (+0x1b28b0[i]) position +0x1d0); each AI car (+0x1b28c0[i]): its AI (+0x2004) +0x40c takes the driver's
+// (+0x2008) mode +4, the driver goes to mode 4, gamePickCruiseZone(car, 1, driver) and aiSetToStartPoint(car, 1); a
+// car whose +0x40c is 5 gets +0x41c -1 and the driver mode 5 back. s3 the game, s0 the game + 0x1b0000 (then the
+// group slot), s1 the index, s2 the list.
 TMB_ROUTINE(0x131c10, "gameInitAIToCruiseZones__7TheGame", calls, none)
 {
     uint32_t ai2;
@@ -5011,9 +5012,9 @@ player:
             const uint32_t a1Value = call.read<uint32_t>(vehicle - 0x1730);
             const uint32_t a0Value2 = self + list;
             const uint32_t s1Value = index + 1;
-            const uint32_t a1Value2 = a1Value + 0x1d0;
+            const uint32_t point = a1Value + 0x1d0;
             call.leave(a0, a0Value2);
-            call.leave(a1, a1Value2);
+            call.leave(a1, point);
             call.leave(s1, s1Value);
             index = call.reg(s1);
         }
@@ -5124,8 +5125,8 @@ TMB_WAITS(0x131c10);
 // the game + 0x1b28ec + i * 0x54: six flag bytes into +0x489..+0x48e, a signed byte into +0x2234. Unless +0x1b3db0 is
 // 1, in game modes 1 and 4 (+0x1ae650) also its nine words +0x2918.. into +0x2238.. and +0x28f4.. into +0x22c4..;
 // +0x22c8 at least 1, and when the eight counts +0x22c8..+0x22e4 add up to under 6, +0x22cc and +0x22d0 at least 2
-// (else +0x22cc at least 1). t6 the game, t5 the game + 0x1b0000, s0 the game + 0x1a8000, t3/t7 the players' list,
-// a3 the index (then the sum), t1 the next, t2 the record offset (mult by 0x54), t4 1, t8 2.
+// (else +0x22cc at least 1). t6 the game, t5 the game + 0x1b0000, s0 the game + 0x1a8000, t3/t7 the players' list, a3
+// the index (then the sum), t1 the next, t2 the record offset (mult by 0x54), t4 1, t8 2.
 TMB_ROUTINE(0x134ef8, "RestorePlayerState__7TheGame", calls, none)
 {
     uint32_t t0Value;
@@ -5651,8 +5652,8 @@ TMB_WAITS(0x1322c0);
 
 // void TheGame::gameReestablishViews(void): sets the views up again for the game mode (+0x1ae650, the table at
 // 0x4e55a0 for modes 0..8). One player (0x1355c8): two views, viewCreate(3, 0) and (4, 1) when +0x1b3db0 is 4 or 13,
-// else (1, 0) and (2, 1). Split screen (0x13563c): with 3 or more players (+0x1b3db8 of the game) four views
-// (10..13, 0..3), else two as above. Other modes and the rest (0x135710): viewSetNumViews(2), viewCreate(14, 1),
+// else (1, 0) and (2, 1). Split screen (0x13563c): with 3 or more players (+0x1b3db8 of the game) four views (10..13,
+// 0..3), else two as above. Other modes and the rest (0x135710): viewSetNumViews(2), viewCreate(14, 1),
 // viewSetNumViews(1), then viewCreate(0, 0). The last viewCreate each time a tail jump. s0 the game, s1 0x1b0000.
 TMB_ROUTINE(0x135580, "gameReestablishViews__7TheGame", calls, none)
 {
@@ -5845,16 +5846,17 @@ oneView:
 TMB_RESUMES(0x135580, 0x1355d0u, 0x1355fcu, 0x135620u, 0x135660u, 0x13566cu, 0x135678u, 0x135684u, 0x1356a8u, 0x1356d0u, 0x1356f4u, 0x135718u, 0x135724u, 0x13572cu);
 TMB_WAITS(0x135580);
 // void TheGame::InitializeFodderCars(void): sets up the fodder (traffic) cars. In game mode 2 (+0x1b3db0) with 2 or
-// more players (the game's +0x1b3db8) the count +0x1b3dc8 is cleared and the tail jump TrafficDirector::trafficDirectorInit(this +
-// 0x154e30, this + 0x15057c, 0, 0). In mode 4 (+0x1ae650), or with 3+ players when no first fodder car (+0x1b28e8)
-// was found, +0x1b3dc8 = 0 and nothing more. With fewer than 3 players and a first fodder car, the fodder counts are
-// rechecked: newNumFodder = 0 then gameCheckNumFodder(this), newNumFodder = +0x1b3dc8 (numHighwayFodder in mode 2)
-// and gameCheckNumFodder again. Otherwise (no first car yet) each vehicle (count +0x1b3db4, 0x2d00 apart) of a kind
-// (+0x20a8) in 2000..2999 is a fodder car: the first one goes to +0x1b28e8; while fewer than 15 (or, one player, 33)
-// are placed, SetFodderCar(game, n, index, kind < 2288) places it, the highway ones (kind < 2288) counted in
-// numHighwayFodder. Then maxNumFodder, newNumFodder and +0x1b3dc8 = n (newNumFodder = numHighwayFodder in mode 2)
-// and TrafficDirector::trafficDirectorInit(this + 0x154e30, this + 0x15057c, +0x1b28e8, newNumFodder).
-// s2 this, s1 the vehicle, s0 its index, s3 the fodder cars placed, s4 this + 0x1b0000, s5 1.
+// more players (the game's +0x1b3db8) the count +0x1b3dc8 is cleared and the tail jump
+// TrafficDirector::trafficDirectorInit(this + 0x154e30, this + 0x15057c, 0, 0). In mode 4 (+0x1ae650), or with 3+
+// players when no first fodder car (+0x1b28e8) was found, +0x1b3dc8 = 0 and nothing more. With fewer than 3 players
+// and a first fodder car, the fodder counts are rechecked: newNumFodder = 0 then gameCheckNumFodder(this),
+// newNumFodder = +0x1b3dc8 (numHighwayFodder in mode 2) and gameCheckNumFodder again. Otherwise (no first car yet)
+// each vehicle (count +0x1b3db4, 0x2d00 apart) of a kind (+0x20a8) in 2000..2999 is a fodder car: the first one goes
+// to +0x1b28e8; while fewer than 15 (or, one player, 33) are placed, SetFodderCar(game, n, index, kind < 2288) places
+// it, the highway ones (kind < 2288) counted in numHighwayFodder. Then maxNumFodder, newNumFodder and +0x1b3dc8 = n
+// (newNumFodder = numHighwayFodder in mode 2) and TrafficDirector::trafficDirectorInit(this + 0x154e30, this +
+// 0x15057c, +0x1b28e8, newNumFodder). s2 this, s1 the vehicle, s0 its index, s3 the fodder cars placed, s4 this +
+// 0x1b0000, s5 1.
 TMB_ROUTINE(0x131600, "InitializeFodderCars__7TheGame", calls, none)
 {
     uint32_t firstFodderCar2;
@@ -6131,13 +6133,13 @@ TMB_RESUMES(0x131600, 0x131708u, 0x131714u, 0x131740u, 0x13179cu, 0x1317bcu, 0x1
 TMB_WAITS(0x131600);
 
 // void TheGame::gameResolveCollisions(void): four passes over the vehicles (count +0x1b3db4, records 0x2d00 apart
-// from the game), each taking only the active ones (+0x580 not 0) that are not out of play (+0x210c 0):
-// 1. vehicleUpdatePosition and vehicleUpdateDrift; 2. collisTestForCollisions and collisResolveEnvironmentCollisions;
-// 3. collisResolveCsToCsCollisions and collisUpdateCollisionEffects; 4. with +0x1a68 set vehicleSetCsMat and
-// collisCheckTires, then, with +0x1a58 0, the vehicle's +0x270 = the vector at +0x510's +0x10, +0x90 = the matrix
-// at +0x6f0's +0x20, +0x260 = the vector at +0x1db8's +0x10, +0x50 = the matrix at +0x1fc8's +0x20 (mathfCopyVector,
-// mathfCopyMatrix). s6 this, s1 the index, s0 the vehicle (s2 for the first three passes), s3/s7 this + 0x1b0000;
-// in pass 4 s2, s3, s4, s5 the vehicle + 0x270, 0x90, 0x260, 0x50.
+// from the game), each taking only the active ones (+0x580 not 0) that are not out of play (+0x210c 0): 1.
+// vehicleUpdatePosition and vehicleUpdateDrift; 2. collisTestForCollisions and collisResolveEnvironmentCollisions; 3.
+// collisResolveCsToCsCollisions and collisUpdateCollisionEffects; 4. with +0x1a68 set vehicleSetCsMat and
+// collisCheckTires, then, with +0x1a58 0, the vehicle's +0x270 = the vector at +0x510's +0x10, +0x90 = the matrix at
+// +0x6f0's +0x20, +0x260 = the vector at +0x1db8's +0x10, +0x50 = the matrix at +0x1fc8's +0x20 (mathfCopyVector,
+// mathfCopyMatrix). s6 this, s1 the index, s0 the vehicle (s2 for the first three passes), s3/s7 this + 0x1b0000; in
+// pass 4 s2, s3, s4, s5 the vehicle + 0x270, 0x90, 0x260, 0x50.
 TMB_ROUTINE(0x1335c8, "gameResolveCollisions__7TheGame", calls, none)
 {
     uint32_t cheapDriving;
@@ -6826,9 +6828,9 @@ TMB_WAITS(0x131360);
 
 // void TheGame::gameSniperPointsInit(void): fills the sniper point table: +0x1b4020 (the count) and +0x1b4024 start
 // at 0; by +0x1b3db0 (0..14, through the jump table at 0x4e5560) the count and up to nine words at +0x1b3ff8..
-// +0x1b4018 are set from constants: 0 nine points (0x117, 0x45, ...), 1, 2, 4, 5 eight each, 3 three (0x65, 0x69,
-// 2), 6, 8 and 12 eight with one of them 0 (or written twice); 7, 9..11, 13, 14 and anything above 14 none. With a
-// count, +0x1b4024 = mathfRand(0, count). t5 this, v0/v1 this + 0x1b0000, s0 the same at the end.
+// +0x1b4018 are set from constants: 0 nine points (0x117, 0x45, ...), 1, 2, 4, 5 eight each, 3 three (0x65, 0x69, 2),
+// 6, 8 and 12 eight with one of them 0 (or written twice); 7, 9..11, 13, 14 and anything above 14 none. With a count,
+// +0x1b4024 = mathfRand(0, count). t5 this, v0/v1 this + 0x1b0000, s0 the same at the end.
 TMB_ROUTINE(0x135230, "gameSniperPointsInit__7TheGame", calls, none)
 {
     uint32_t gameSniperPointsInitJumps;
@@ -7991,17 +7993,15 @@ noCandidate:
 TMB_RESUMES(0x132e50, 0x132eb8u, 0x13314cu, 0x1331a8u, 0x1331e4u, 0x133210u);
 TMB_WAITS(0x132e50);
 
-// void TheGame::gameOpenCityCorridor(int id): opens one of the city's passages, by id 0x17a3..0x17a6 (others do
-// nothing), as gameOpenAsylum does: the gate record (the game + 0x155290, then + 0xe80, 0xee0, 0xf00 or 0xf60) gets
-// +0x1e = 4 (byte) and +0x16 (halfword) = 0x62 (0x17a3, 0x17a4) or 0x66, and path nodes (the game + 0x15ba50, 0x190
-// bytes each, links as halfwords at +0x20 + 2i, kinds as bytes at +0xb0 + i) are relinked:
-//   0x17a3: node 27, links 6..10 = 0x61 and 40..43 = 0x16, kind 10; and when the gate's kind 6 (+0xb6) is 0x1d, the
-//           gate's own links 6..10 and 40..43 = 0x1e, kind 0x1b.
-//   0x17a4: node 28, links 6..11 and 40..43 = 0x64, kind 10 (of 8, 9 and 11 those of kind 11 left as they are).
-//   0x17a5: node 28, links 6..11 = 0x65, kind 11 (of 6, 7 and 10 those of kind 10 left), and unless its kind 40 is
-//           10, links 40..43 = 0x65, kind 11.
-//   0x17a6: node 29, links 6..11 and 40..43 = 0x68, kind 11.
-// a1 id, a2 the nodes, a0 the gate, v1 the link index, the other temporaries the link/kind addresses and values.
+// void TheGame::gameOpenCityCorridor(int corridorId): opens one of the city's passages, by id 0x17a3..0x17a6 (others
+// do nothing), as gameOpenAsylum does: the gate record (the game + 0x155290, then + 0xe80, 0xee0, 0xf00 or 0xf60)
+// gets +0x1e = 4 (byte) and +0x16 (halfword) = 0x62 (0x17a3, 0x17a4) or 0x66, and path nodes (the game + 0x15ba50,
+// 0x190 bytes each, links as halfwords at +0x20 + 2i, kinds as bytes at +0xb0 + i) are relinked: 0x17a3: node 27,
+// links 6..10 = 0x61 and 40..43 = 0x16, kind 10; and when the gate's kind 6 (+0xb6) is 0x1d, the gate's own links
+// 6..10 and 40..43 = 0x1e, kind 0x1b. 0x17a4: node 28, links 6..11 and 40..43 = 0x64, kind 10 (of 8, 9 and 11 those
+// of kind 11 left as they are). 0x17a5: node 28, links 6..11 = 0x65, kind 11 (of 6, 7 and 10 those of kind 10 left),
+// and unless its kind 40 is 10, links 40..43 = 0x65, kind 11. 0x17a6: node 29, links 6..11 and 40..43 = 0x68, kind
+// 11. a1 id, a2 the nodes, a0 the gate, v1 the link index, the other temporaries the link/kind addresses and values.
 // Leaf; each relink loop has its checkpoint, and the early return when the gate / node kind does not match too.
 TMB_ROUTINE(0x1346c0, "gameOpenCityCorridor__7TheGamei", calls, none)
 {
@@ -8924,11 +8924,11 @@ reparented:
                 const uint32_t v0Value9 = self + 0x1504d4u;
                 const uint32_t v1Value3 = viewIndex << 2;
                 const uint32_t v0Value10 = v0Value9 + v1Value3;
-                const uint64_t s2Value6 = call.reg64(s2);
+                const uint64_t position = call.reg64(s2);
                 element<&Camera::reset>(v0Value10) = 1u;
                 call.leave(v0, v0Value10);
                 call.leave(v1, v1Value3);
-                if (call.callGuest(8, kHierSetCameraVehiclePos, kDone, {argIn64(a0, s2Value6), argIn(a1, viewIndex), argIn(a2, 1)})) return;
+                if (call.callGuest(8, kHierSetCameraVehiclePos, kDone, {argIn64(a0, position), argIn(a1, viewIndex), argIn(a2, 1)})) return;
             }
         }
     }
@@ -8958,9 +8958,9 @@ TMB_WAITS(0x133ed8);
 // inputStartLgSpringEffect(the vehicle's +0x2000's +0x7b4). Outside mode 1, with +0x1ae650 1 or 4,
 // RestorePlayerState(this). With 2+ players and both player 0 and 1 present, each is turned toward the other: the
 // model's (+0x2018) heading +0x68 = atan2f(dx, dz) (dz 0.01 when 0) + mathfRandf(-pi/4, pi/4), then
-// mathfRotMatrixRPH(vehicle + 0xd0, model + 0x60). In mode 2 with 2+ players, todDisable.
-// s4 this, s2 the index, s0/s1/s3/s5 the list / record pointers of each loop, s5 first 0x230000, s1 the difference
-// at sp + 0x140, f21 0, f22 -pi/4, f20 pi/4.
+// mathfRotMatrixRPH(vehicle + 0xd0, model + 0x60). In mode 2 with 2+ players, todDisable. s4 this, s2 the index,
+// s0/s1/s3/s5 the list / record pointers of each loop, s5 first 0x230000, s1 the difference at sp + 0x140, f21 0, f22
+// -pi/4, f20 pi/4.
 TMB_ROUTINE(0x130578, "gameInitFirstFrame__7TheGame", calls, none)
 {
     uint32_t toPlayer1Y;
@@ -9580,15 +9580,16 @@ TMB_WAITS(0x130578);
 // 0xa00 * i); Launcher::InitForReplay(vehicle + 0x2140, vehicle). The same Launcher reset for each of the +0x1b3dc0
 // vehicles of the +0x1b28c0 list. +0x1b4034 = 1; DebrisStuff::InitForReplay(this + 0x1ae670),
 // initWeaponsForReplay(game + 0x190c20), hierClearLocatorListForReplay, particleInitForReplay. Then by the mode
-// (+0x1b3db0, 0..18 through the jump table at 0x4e5430): 0 and 18 suburbInitAfter, WaterTower highwayLoopInitAfter(this +
-// 0x1aa950), FerrisWheel highwayLoopInitAfter(this + 0x1aaa00); 1 particlePrecipitationCreate(1), hierSetSwitch(+0x1b2a40, 0),
-// animationGetHandle(sp, 0x2717, 0, 1) and animationSetToFrame(sp, 0); 5 particlePrecipitationCreate(1) then as 17:
-// GasTank::InitForReplay(this + 0x1aabc0, 0) and (this + 0x1aac50, 1); 3 Prison::InitForReplay(this + 0x162ee0); 4
-// roofTopInitForReplay; 6 HighwayLoop::highwayLoopInitAfter(this + 0x1633e0); 8 death2InitAfter; 12 DriveIn highwayLoopInitAfter(this +
-// 0x1aaab0); 15 prisonShipInitAfter; others nothing. With a word at +0x1abe40: when +0x1ae650 is 1 or 4 only in
-// modes 0, 3 and 1, and only if the shell's flag (shell + 0x1a18c[i]) is 0 for the last i of the 16 at shell +
-// 0x1a2c8 equal to 0x180, 0x1c0 or 0x40 (by mode); the word's low 6 bits become 9. Last RestorePlayerCodes(this).
-// s3 this, s1 the index, s0 the list, s2 the Hud, s4 0x14c0d0, s5 this + 0x1b0000.
+// (+0x1b3db0, 0..18 through the jump table at 0x4e5430): 0 and 18 suburbInitAfter, WaterTower
+// highwayLoopInitAfter(this + 0x1aa950), FerrisWheel highwayLoopInitAfter(this + 0x1aaa00); 1
+// particlePrecipitationCreate(1), hierSetSwitch(+0x1b2a40, 0), animationGetHandle(sp, 0x2717, 0, 1) and
+// animationSetToFrame(sp, 0); 5 particlePrecipitationCreate(1) then as 17: GasTank::InitForReplay(this + 0x1aabc0, 0)
+// and (this + 0x1aac50, 1); 3 Prison::InitForReplay(this + 0x162ee0); 4 roofTopInitForReplay; 6
+// HighwayLoop::highwayLoopInitAfter(this + 0x1633e0); 8 death2InitAfter; 12 DriveIn highwayLoopInitAfter(this +
+// 0x1aaab0); 15 prisonShipInitAfter; others nothing. With a word at +0x1abe40: when +0x1ae650 is 1 or 4 only in modes
+// 0, 3 and 1, and only if the shell's flag (shell + 0x1a18c[i]) is 0 for the last i of the 16 at shell + 0x1a2c8
+// equal to 0x180, 0x1c0 or 0x40 (by mode); the word's low 6 bits become 9. Last RestorePlayerCodes(this). s3 this, s1
+// the index, s0 the list, s2 the Hud, s4 0x14c0d0, s5 this + 0x1b0000.
 TMB_ROUTINE(0x12f828, "InitForReplay__7TheGame", calls, none)
 {
     uint32_t playerCount2;
@@ -10182,23 +10183,23 @@ done:
 TMB_RESUMES(0x12f828, 0x12f86cu, 0x12f87cu, 0x12f884u, 0x12f8b8u, 0x12f8d4u, 0x12f8e0u, 0x12f8f8u, 0x12f930u, 0x12f944u, 0x12f974u, 0x12f988u, 0x12f990u, 0x12f998u, 0x12f9c8u, 0x12f9d8u, 0x12f9e8u, 0x12f9f8u, 0x12fa0cu, 0x12fa20u, 0x12fa2cu, 0x12fa3cu, 0x12fa50u, 0x12fa64u, 0x12fa7cu, 0x12fa94u, 0x12faa4u, 0x12fab4u, 0x12faccu, 0x12fadcu, 0x12fb40u, 0x12fbb0u, 0x12fc18u, 0x12fc84u);
 TMB_WAITS(0x12f828);
 
-// void TheGame::gameCheckTriggerTree(void): runs the trigger tree for each vehicle (+0x1b3db4, 0x2d00 apart) in
-// state 1 or 2 (+0x580): a player's (+0x20bc) flag this + 0x1b4414[+0x20c0] and the vehicle's +0x2b20 start at 0;
+// void TheGame::gameCheckTriggerTree(void): runs the trigger tree for each vehicle (+0x1b3db4, 0x2d00 apart) in state
+// 1 or 2 (+0x580): a player's (+0x20bc) flag this + 0x1b4414[+0x20c0] and the vehicle's +0x2b20 start at 0;
 // tdTest(position +0x1d0, results at sp) gives n results (sp + 8i: the trigger node, its id as halfword +4). By id:
 // 4800..4803, 4809, 4810 elevatorTriggerHit(this + 0x162c00, result, v); 4804 / 4805 HealthStands::handleTrigger(
 // this + 0x19e0c0, result, v, 1 / 0); 4806 (death): a player whose view (this + 0x14c0d0)[+0x20c0] is not 6 gets
-// +0x476 = 1 and setDeathPOV(this + 0x14c0d0, +0x20c0), a non-player with +0x475/+0x476 0 gets +0x476 = 1, and a
-// kind 0x220 car +0x440 = 7200; 4903 / 4904 junkyardTunnelDoorTrigger(1 / 0); 4926 sets +0x476 and +0x477 when
-// +0x475 and +0x477 are 0. Then in state 1 the node's flags (+4): bit 2 todSetPlightsActive(+0x20c0, 0), bit 1
-// particleRainShelter((node word >> 7) & 0x7ff, +0x20c0) and +0x2b20 = 1; bit 0 sets a player's +0x1b4414 flag.
-// Each of the node's +0xc volumes (+0x10 list) by kind (low 6 bits of its first word): 0x1a setColor(volume,
-// position, model + 8) and the model's (+0x2018) +0x80/+0x84/+0x88 = (2 * byte +8/+9/+a / 255 - 1) * contrast() +
-// 1 + brightness(), +0x8c = 1; in state 1 only: 0x1b doFogVolume(+0x20c0, volume, position), 0x1c
+// +0x476 = 1 and setDeathPOV(this + 0x14c0d0, +0x20c0), a non-player with +0x475/+0x476 0 gets +0x476 = 1, and a kind
+// 0x220 car +0x440 = 7200; 4903 / 4904 junkyardTunnelDoorTrigger(1 / 0); 4926 sets +0x476 and +0x477 when +0x475 and
+// +0x477 are 0. Then in state 1 the node's flags (+4): bit 2 todSetPlightsActive(+0x20c0, 0), bit 1
+// particleRainShelter((node word >> 7) & 0x7ff, +0x20c0) and +0x2b20 = 1; bit 0 sets a player's +0x1b4414 flag. Each
+// of the node's +0xc volumes (+0x10 list) by kind (low 6 bits of its first word): 0x1a setColor(volume, position,
+// model + 8) and the model's (+0x2018) +0x80/+0x84/+0x88 = (2 * byte +8/+9/+a / 255 - 1) * contrast() + 1 +
+// brightness(), +0x8c = 1; in state 1 only: 0x1b doFogVolume(+0x20c0, volume, position), 0x1c
 // doAmbientVolume(+0x20c0, volume, position), 0x1d setReverbDepth(game + 0x1b2a50, +0x20c0, id, volume,
-// getLightVolWeight(volume's +4, position) / 255.0 (as double), volume's +8).
-// s6 this, s0 the vehicle index (sp+0x50; later the result), s1 the vehicle, s5 its position, s2 the result index,
-// s4 its offset (s2 * 8), s3 the volume index, s7 the next result, fp 1, f22 255, f21 1, f20 the contrast;
-// sp+0x40 this + 0x14c0d0's offset, +0x44 this + 0x1b4414, +0x48 n, +0x4c 0x19e0c0.
+// getLightVolWeight(volume's +4, position) / 255.0 (as double), volume's +8). s6 this, s0 the vehicle index (sp+0x50;
+// later the result), s1 the vehicle, s5 its position, s2 the result index, s4 its offset (s2 * 8), s3 the volume
+// index, s7 the next result, fp 1, f22 255, f21 1, f20 the contrast; sp+0x40 this + 0x14c0d0's offset, +0x44 this +
+// 0x1b4414, +0x48 n, +0x4c 0x19e0c0.
 TMB_ROUTINE(0x133810, "gameCheckTriggerTree__7TheGame", calls, none)
 {
     uint32_t hasCamera;
@@ -10819,7 +10820,7 @@ weightFloat:
         // type: hiercollisiontrigger3 hiercollisiontrigger
         const uint32_t game = sdata->game;
         const uint32_t hiercollisiontrigger7 = hiercollisiontrigger3 + resultIndex;
-        const uint32_t a2Value2 = call.read<uint16_t>((call.reg(s0) + 4));
+        const uint32_t currentId = call.read<uint16_t>((call.reg(s0) + 4));
         const uint32_t hierReverbVolume = as<hiercollisiontrigger>(hiercollisiontrigger7)->volumes; // volumes[i]: v0 = the trigger + 4 i
         // type: hierReverbVolume HierReverbVolume
         f[12] = f[0];
@@ -10828,7 +10829,7 @@ weightFloat:
         f[13] = as<HierReverbVolume>(hierReverbVolume)->reverbDepth;
         call.leave(v0, hiercollisiontrigger7);
         call.leave(v1, game);
-        if (call.callGuest(8, kSetReverbDepth, kReverbSet, {argIn(a0, a0Value10), argIn(a1, viewIndex5), argIn(a2, a2Value2), argIn(a3, hierReverbVolume)})) return;
+        if (call.callGuest(8, kSetReverbDepth, kReverbSet, {argIn(a0, a0Value10), argIn(a1, viewIndex5), argIn(a2, currentId), argIn(a3, hierReverbVolume)})) return;
     }
 reverbSet:
     call.move(a1, s4);
@@ -10917,25 +10918,26 @@ TMB_WAITS(0x133810);
 // void TheGame::InitAfterDbLoad(void): the game's set-up once the level's database is loaded. The shell's +0x1a368 =
 // 1 when its +0x1a35c is 3; +0x1b4164 = 1; initPickupsAfter(this + 0x19be40), attractiReadPointsFromDisk,
 // PedPTool::pedReadPointsFromDisk(this + 0x19e2d0), readHighwaysFromDisk(this + 0x15057c, 2),
-// PickupPTool::pedReadPointsFromDisk(this + 0x19be40), AttractPointGroups::attractorPointsInitAfterDbLoad(this + 0x15ba50),
-// AttractorPoints::attractorPointsInitAfterDbLoad(this + 0x155290) and (this + 0x1591b0), attractiInitLevelsFleeSpots(this +
-// 0x1aadd0). The AI aggressiveness +0x1b3ff0 by mode (+0x1b3db0, table at 0x4e5370): 0 50, 1 13, 3 80, 4/14/20
-// 100, 6/12 60, 8 90, others 70; halved when +0x1ae654 is 0, doubled and kept in 50..100 when it is 2; copied to
-// aiAggressiveTweak. FodderDriver::clappersInit(this + 0x1591b0), initWeaponsAfter(this + 0x190c20), particleInitAfter,
-// terrainInitialize, DebrisStuff::InitAfter(this + 0x1ae670), TimberDebrisPool::InitAfter(this + 0x1b1e10),
-// HealthStands::InitAfterDbLoad(this + 0x19e0c0, mode), hdInit, hdInitCar, initHelisAfter(this + 0x1a9c20),
-// loadPoints(heliPTool). By mode (table at 0x4e53d0): 0/18 suburbInitAfter, WaterTower (this + 0x1aa950) and
-// FerrisWheel (this + 0x1aaa00) debrisInitAfter; 1 junkyardInitAfter, initJetAfter(this + 0x1aa810), Clappers::Init and
-// clearHits (this + 0x162e00), Smashers::Init(this + 0x162e90); 19 the same without the jet and the smashers... as
-// the lifted code (junkyard, clappers, smashers); 2 freewayInitAfter(this + 0x163070); 3 prisonInitAfter(this +
-// 0x162ee0), initBlimpAfter(this + 0x1aab10); 5/17 EnvHeli::InitAfter(this + 0x1aa560), Elevator::Init and
-// clearHits (this + 0x162c00), cityInitAfter, initGasTankAfter(this + 0x1aabc0, 0) and (this + 0x1aac50, 1); 6
-// HighwayLoop::debrisInitAfter(this + 0x1633e0); 7 Elevator and Clappers; 8 death2InitAfter; 10 Elevator; 11
-// fogClearSlavedToBg; 12 initDriveInAfter(this + 0x1aaab0); 15 prisonShipInitAfter; 20 initBossAfter(this +
-// 0x1ab420) when +0x1ae650 is 1 or 4. With fewer than 3 players and +0x1ae650 not 4 plightActivate, otherwise
-// this + 0x1a9c14 = 0. +0x1b4160 = 0, initLevelObjectSound(this + 0x1b37c0), each player's Hud word (this + 0x1abe50
-// + 0xa00 * i) = 1, and the tail jump hierSetTraversalCallback(0x135188).
-// s2 this, s1/s0 this + 0x1b0000 (s0 also the pickups and the clappers / elevator), a2 the player index.
+// PickupPTool::pedReadPointsFromDisk(this + 0x19be40), AttractPointGroups::attractorPointsInitAfterDbLoad(this +
+// 0x15ba50), AttractorPoints::attractorPointsInitAfterDbLoad(this + 0x155290) and (this + 0x1591b0),
+// attractiInitLevelsFleeSpots(this + 0x1aadd0). The AI aggressiveness +0x1b3ff0 by mode (+0x1b3db0, table at
+// 0x4e5370): 0 50, 1 13, 3 80, 4/14/20 100, 6/12 60, 8 90, others 70; halved when +0x1ae654 is 0, doubled and kept in
+// 50..100 when it is 2; copied to aiAggressiveTweak. FodderDriver::clappersInit(this + 0x1591b0),
+// initWeaponsAfter(this + 0x190c20), particleInitAfter, terrainInitialize, DebrisStuff::InitAfter(this + 0x1ae670),
+// TimberDebrisPool::InitAfter(this + 0x1b1e10), HealthStands::InitAfterDbLoad(this + 0x19e0c0, mode), hdInit,
+// hdInitCar, initHelisAfter(this + 0x1a9c20), loadPoints(heliPTool). By mode (table at 0x4e53d0): 0/18
+// suburbInitAfter, WaterTower (this + 0x1aa950) and FerrisWheel (this + 0x1aaa00) debrisInitAfter; 1
+// junkyardInitAfter, initJetAfter(this + 0x1aa810), Clappers::Init and clearHits (this + 0x162e00),
+// Smashers::Init(this + 0x162e90); 19 the same without the jet and the smashers... as the lifted code (junkyard,
+// clappers, smashers); 2 freewayInitAfter(this + 0x163070); 3 prisonInitAfter(this + 0x162ee0), initBlimpAfter(this +
+// 0x1aab10); 5/17 EnvHeli::InitAfter(this + 0x1aa560), Elevator::Init and clearHits (this + 0x162c00), cityInitAfter,
+// initGasTankAfter(this + 0x1aabc0, 0) and (this + 0x1aac50, 1); 6 HighwayLoop::debrisInitAfter(this + 0x1633e0); 7
+// Elevator and Clappers; 8 death2InitAfter; 10 Elevator; 11 fogClearSlavedToBg; 12 initDriveInAfter(this + 0x1aaab0);
+// 15 prisonShipInitAfter; 20 initBossAfter(this + 0x1ab420) when +0x1ae650 is 1 or 4. With fewer than 3 players and
+// +0x1ae650 not 4 plightActivate, otherwise this + 0x1a9c14 = 0. +0x1b4160 = 0, initLevelObjectSound(this +
+// 0x1b37c0), each player's Hud word (this + 0x1abe50 + 0xa00 * i) = 1, and the tail jump
+// hierSetTraversalCallback(0x135188). s2 this, s1/s0 this + 0x1b0000 (s0 also the pickups and the clappers /
+// elevator), a2 the player index.
 TMB_ROUTINE(0x12f258, "InitAfterDbLoad__7TheGame", calls, none)
 {
     uint32_t a1Value;
@@ -11616,33 +11618,34 @@ soundReady:
 TMB_RESUMES(0x12f258, 0x12f2b8u, 0x12f2c0u, 0x12f2d0u, 0x12f2e4u, 0x12f2ecu, 0x12f2fcu, 0x12f30cu, 0x12f31cu, 0x12f32cu, 0x12f470u, 0x12f480u, 0x12f488u, 0x12f490u, 0x12f4a0u, 0x12f4b0u, 0x12f4c4u, 0x12f4ccu, 0x12f4d4u, 0x12f4e4u, 0x12f4f0u, 0x12f520u, 0x12f530u, 0x12f540u, 0x12f550u, 0x12f560u, 0x12f570u, 0x12f580u, 0x12f588u, 0x12f598u, 0x12f5b0u, 0x12f5c8u, 0x12f5d8u, 0x12f5f0u, 0x12f604u, 0x12f60cu, 0x12f614u, 0x12f628u, 0x12f63cu, 0x12f654u, 0x12f670u, 0x12f678u, 0x12f68cu, 0x12f694u, 0x12f6b0u, 0x12f6b8u, 0x12f6c8u, 0x12f6e0u, 0x12f6f0u, 0x12f700u, 0x12f73cu, 0x12f778u, 0x12f7b4u, 0x12f7c8u);
 TMB_WAITS(0x12f258);
 
-// void TheGame::InitBeforeDbLoad(void): the game's set-up before the level's database loads. +0x1b4028 = 0,
-// +0x1abe40 = 0, +0x1ae654 set to 1 when 3 or more, +0x1b3ff4 = 1, +0x1b3db4 = +0x1b3dc4 = +0x1b3fd8 = 0, +0x1b3d80
-// = +0x1b3d84 = 1.0; initTypeOfVehicles(this); +0x1b28e8 = 0; the byte clear at 0x21d0b8 (dest, 0, size) empties
-// this[0..0x140a00), this + 0x140a00 (0x1f90 bytes), this + 0x142990 (0x3d40) and this + 0x1466d0 (0x1b80);
-// +0x1b3fb8 = +0x1b4030 = +0x1b4034 = 1, +0x1b3fb0 = +0x1b3fb4 = +0x1b3dc8 = +0x1b3fc8 = 0, sweetToothSpecialActive =
-// 0; AttractorPoints::attractorPointsInitBeforeDbLoad(this + 0x155290, +0x260, +0x3e60) and (this + 0x1591b0, +0x260,
+// void TheGame::InitBeforeDbLoad(void): the game's set-up before the level's database loads. +0x1b4028 = 0, +0x1abe40
+// = 0, +0x1ae654 set to 1 when 3 or more, +0x1b3ff4 = 1, +0x1b3db4 = +0x1b3dc4 = +0x1b3fd8 = 0, +0x1b3d80 = +0x1b3d84
+// = 1.0; initTypeOfVehicles(this); +0x1b28e8 = 0; the byte clear at 0x21d0b8 (dest, 0, size) empties
+// this[0..0x140a00), this + 0x140a00 (0x1f90 bytes), this + 0x142990 (0x3d40) and this + 0x1466d0 (0x1b80); +0x1b3fb8
+// = +0x1b4030 = +0x1b4034 = 1, +0x1b3fb0 = +0x1b3fb4 = +0x1b3dc8 = +0x1b3fc8 = 0, sweetToothSpecialActive = 0;
+// AttractorPoints::attractorPointsInitBeforeDbLoad(this + 0x155290, +0x260, +0x3e60) and (this + 0x1591b0, +0x260,
 // +0x27e0); terrainInitBeforeDbLoad, hierInit, viewInit, plightInit, fogInit, particleInit, fileInitBeforeDbLoad,
-// animationInitGlobal, Interactives::Init(interactives), Destructibles::Init(destructibles), hierSetKlod(1.0).
-// The views by +0x1ae650 (0..8, table at 0x4e52e0): 6 with 3+ players: viewSetNumViews(4), viewCreate(0xa..0xd,
-// 0..3), the camera's (this + 0x14c0d0) +0x43e0 = the players, Camera::Init, hierSetKlod(1.0); 4, 7 and 6 with fewer
+// animationInitGlobal, Interactives::Init(interactives), Destructibles::Init(destructibles), hierSetKlod(1.0). The
+// views by +0x1ae650 (0..8, table at 0x4e52e0): 6 with 3+ players: viewSetNumViews(4), viewCreate(0xa..0xd, 0..3),
+// the camera's (this + 0x14c0d0) +0x43e0 = the players, Camera::Init, hierSetKlod(1.0); 4, 7 and 6 with fewer
 // players: viewSetNumViews(2), viewCreate(3, 0) and (4, 1) in mode (+0x1b3db0) 4 or 13, else (1, 0) and (2, 1),
 // +0x43e0 = 2, Camera::Init; others: viewSetNumViews(2), viewCreate(0xe, 1), +0x43e0 = 2, viewSetNumViews(1),
 // viewCreate(0, 0), Camera::Init, +0x43e0 = 1. Then +0x1b3d78 = -1024, +0x1b3d7c = 1.0; aiEnableDrivingMode =
 // aiDrivingMode = 4, oldEnableAI = enableAI = fodderDrivingMode = 1, transitionPath = 0; initWeaponsBefore(this +
-// 0x190c20), initPickupsBefore(this + 0x19be40), HealthStands::InitBeforeDbLoad(this + 0x19e0c0), PedPimp::pedWorldManagerInit,
-// PedWorldManager::pedWorldManagerInit(this + 0x19e2d0), Hud::InitBeforeDbLoad(this + 0x1abe50 + 0xa00 * i, i) for i 0..3;
-// +0x1b3d70 = 0; DebrisStuff::InitBefore(this + 0x1ae670), TimberDebrisPool::InitBefore(this + 0x1b1e10),
-// skidmarkInit(this + 0x163570), Clappers::InitBefore(this + 0x162e00), Smashers::InitBefore(this + 0x162e90),
-// initHelisBefore(this + 0x1a9c20), gameSniperPointsInit(this). By mode (table at 0x4e5310): 0/18
-// initWaterTowerBefore(this + 0x1aa950) and the tail jump initFerrisWheelBefore(this + 0x1aaa00); 1
-// initJetBefore(this + 0x1aa810) and junkyardInitBefore (tail); 19 junkyardInitBefore; 2 freewayInitBefore(this +
-// 0x163070); 3 prisonInitBefore(this + 0x162ee0), initBlimpBefore(this + 0x1aab10); 5/17 EnvHeli::InitBefore(this
-// + 0x1aa560), initGasTankBefore(this + 0x1aabc0) and (this + 0x1aac50); 6 HighwayLoop::clappersInitBefore(this +
-// 0x1633e0); 9 this + 0x1aa94c = 0; 12 initDriveInBefore(this + 0x1aaab0); 14 forceFieldInitBefore with +0x1ae650
-// 1, 4 or 2; 15 prisonShipInitBefore; 20 with +0x1ae650 1 or 4 initBossBefore(this + 0x1ab420) and
-// forceFieldInitBefore; others nothing. The last call of each is a tail jump after the frame is closed.
-// s1 this, s2 this + 0x1a8000, s0 this + 0x1b0000 (the camera, the Hud in the loop), s2 the Hud index, s3 1, f20 1.0.
+// 0x190c20), initPickupsBefore(this + 0x19be40), HealthStands::InitBeforeDbLoad(this + 0x19e0c0),
+// PedPimp::pedWorldManagerInit, PedWorldManager::pedWorldManagerInit(this + 0x19e2d0), Hud::InitBeforeDbLoad(this +
+// 0x1abe50 + 0xa00 * i, i) for i 0..3; +0x1b3d70 = 0; DebrisStuff::InitBefore(this + 0x1ae670),
+// TimberDebrisPool::InitBefore(this + 0x1b1e10), skidmarkInit(this + 0x163570), Clappers::InitBefore(this +
+// 0x162e00), Smashers::InitBefore(this + 0x162e90), initHelisBefore(this + 0x1a9c20), gameSniperPointsInit(this). By
+// mode (table at 0x4e5310): 0/18 initWaterTowerBefore(this + 0x1aa950) and the tail jump initFerrisWheelBefore(this +
+// 0x1aaa00); 1 initJetBefore(this + 0x1aa810) and junkyardInitBefore (tail); 19 junkyardInitBefore; 2
+// freewayInitBefore(this + 0x163070); 3 prisonInitBefore(this + 0x162ee0), initBlimpBefore(this + 0x1aab10); 5/17
+// EnvHeli::InitBefore(this + 0x1aa560), initGasTankBefore(this + 0x1aabc0) and (this + 0x1aac50); 6
+// HighwayLoop::clappersInitBefore(this + 0x1633e0); 9 this + 0x1aa94c = 0; 12 initDriveInBefore(this + 0x1aaab0); 14
+// forceFieldInitBefore with +0x1ae650 1, 4 or 2; 15 prisonShipInitBefore; 20 with +0x1ae650 1 or 4
+// initBossBefore(this + 0x1ab420) and forceFieldInitBefore; others nothing. The last call of each is a tail jump
+// after the frame is closed. s1 this, s2 this + 0x1a8000, s0 this + 0x1b0000 (the camera, the Hud in the loop), s2
+// the Hud index, s3 1, f20 1.0.
 TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
 {
     uint64_t a0Value;
@@ -11854,20 +11857,20 @@ cleared1466d0:
         const uint32_t a0Value9 = self + 0x155290u;
         fieldAt<&TheGame::fodderCount>(call.reg(s0) + 0x3dc8) = 0;
         fieldAt<&TheGame::fodderFrameCounter>(call.reg(s0) + 0x3fc8) = 0;
-        const uint32_t a1Value = a0Value9 + 0x260;
+        const uint32_t attractPoints = a0Value9 + 0x260;
         fieldAt<&TheGame::player0HunterSlot>(call.reg(s0) + 0x3fb4) = 0;
-        const uint32_t a2Value2 = a0Value9 + 0x3e60;
+        const uint32_t startPoints = a0Value9 + 0x3e60;
         fieldAt<&TheGame::aiLosCheckValue>(call.reg(s0) + 0x4030) = call.reg(s3);
         fieldAt<&TheGame::resetAiDriving>(call.reg(s0) + 0x4034) = call.reg(s3);
         sdata->sweetToothSpecialActive = 0;
-        if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kAttractorsReady, {argIn(a0, a0Value9), argIn(a1, a1Value), argIn(a2, a2Value2)})) return;
+        if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kAttractorsReady, {argIn(a0, a0Value9), argIn(a1, attractPoints), argIn(a2, startPoints)})) return;
     }
 attractorsReady:
     {
         const uint32_t a0Value11 = self + 0x1591b0u;
-        const uint32_t a1Value2 = a0Value11 + 0x260;
-        const uint32_t a2Value3 = a0Value11 + 0x27e0;
-        if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kFodderPointsReady, {argIn(a0, a0Value11), argIn(a1, a1Value2), argIn(a2, a2Value3)})) return;
+        const uint32_t attractPoints2 = a0Value11 + 0x260;
+        const uint32_t startPoints2 = a0Value11 + 0x27e0;
+        if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kFodderPointsReady, {argIn(a0, a0Value11), argIn(a1, attractPoints2), argIn(a2, startPoints2)})) return;
     }
 fodderPointsReady:
      if (call.callGuest(8, kTerrainInitBeforeDbLoad, kTerrainReady)) return;
@@ -12421,30 +12424,29 @@ noForceField:
 TMB_RESUMES(0x12eaa8, 0x12eb20u, 0x12eb38u, 0x12eb50u, 0x12eb68u, 0x12eb80u, 0x12ebb8u, 0x12ebd0u, 0x12ebd8u, 0x12ebe0u, 0x12ebe8u, 0x12ebf0u, 0x12ebf8u, 0x12ec00u, 0x12ec08u, 0x12ec10u, 0x12ec18u, 0x12ec20u, 0x12ec28u, 0x12ec58u, 0x12eca4u, 0x12ecb0u, 0x12ecbcu, 0x12ecc8u, 0x12ecd4u, 0x12ecf8u, 0x12ed08u, 0x12ed18u, 0x12ed40u, 0x12ed4cu, 0x12ed5cu, 0x12ed68u, 0x12ed80u, 0x12ed90u, 0x12ed9cu, 0x12edb8u, 0x12edc4u, 0x12edccu, 0x12ee28u, 0x12ee38u, 0x12ee48u, 0x12ee50u, 0x12ee60u, 0x12ee70u, 0x12ee7cu, 0x12eea8u, 0x12eeb8u, 0x12eec8u, 0x12eed8u, 0x12eee8u, 0x12eef8u, 0x12ef00u, 0x12ef38u, 0x12efb4u, 0x12eff0u, 0x12f02cu, 0x12f03cu, 0x12f174u);
 TMB_WAITS(0x12eaa8);
 
-// void TheGame::gameUpdateAIFlags(void): the per-frame AI bookkeeping; nothing without AI cars (+0x1b3dc0 0).
-// 1. One AI car a frame (round robin index +0x1b3fb0): the previous one's AI record (this + 0x142990 + i * 0x620)
-// +0x5fc = 0, the new one's = +0x1b4030; its nearest distance +0x208c (from 20000) to the set entries of the list at
-// this + 0x150370 (count this + 0x1504b0; the player +0x1b28b0's +0x1d0, else the entry's +0x10), mathfManhatDist;
-// under 1500 +0x2110 = 1 when the model is visible (+0x2018 byte +0xe) or under 300; aiUpdateCarToPlayerInfo.
-// 2. +0x1b3dd0 counts the AI cars with +0x3f4 above 0; +0x1b3dcc those also active (+0x580), their +0x3f4 summed
-// (f21) and every car's +0x3f0 summed (f20); in mode +0x1ae650 0 the count stops at 0 when an inactive car is met
-// with car 0 active, else the inactive ones get their AI record's +0x3fc = 0 and, for the players' targets
-// (+0x20b4 = +0x1b3fb4 / +0x1b3fb8), driverSetDrivingMode(path record, 0). 3. With +0x1ae650 0: the tail jump
-// gameAttractModeUpdate(this). Else, outside mode 0x14 (+0x1b3db0): +0x1b3d80 = f21 / f20 with +0x1b403c = 1
-// (0 when +0x1ae654 is 0, or the ratio is under 0.2 or above twice +0x1b3d84, or timerGetOverloadScale() > 0.9);
-// with no active AI car (mode 3: +0x1b3dcc = +0x1b3dd0 first) rtReturnToShell(5 when the shell's +0x1a35c is 3,
-// else 0, 0xf0) and +0x1b4028 = 1; otherwise the +0x1b3d88 order is bubbled once by the AI records' +0x3fc
-// (ascending), the records' +0x4b4 taking the new places. 4. With aiEnableDrivingMode set: when +0x1b4034 is set,
-// each AI car is reset: the players' targets driverSetDrivingMode(record, 5), driverSetPlayerToHunt(record, player
-// 0 or (2+ players and target of player 0) player 1), AI record +0x48 = 0, +0x5f4 = 0, +0x54 = +0x3f4 * +0x5c; the
-// others driverSetDrivingMode(record, aiEnableDrivingMode), the first two hunting players 0 / 1 alternately (with
-// 2+ players), +0x4c = 0 in mode 4 and +0x5f4 = 0; then +0x1b4034 = 0. Otherwise gameCheckCruiseZones(this); with
-// active cars: the targets not in kind 5 (+0x2008's +4) get gameGetAiToHuntPlayer(this, 0 / 1); with the overload
-// scale under 0.75 (a0 2), or 0.85 (a0 1), nothing else, otherwise every non-target car of kind 5 gets
-// driverSetDrivingMode(record, aiEnableDrivingMode). Without active cars +0x1b4034 = 1 when the players' targets
-// are not of kind 5 and (kind 3) their +0x45c is above +0x60.
-// s4 this, s1 the car (or list / this + 0x1b0000), s0 the index, s2/s3/s5/s6 list pointers and flags of each part,
-// f20/f21 the two sums, f22 0.
+// void TheGame::gameUpdateAIFlags(void): the per-frame AI bookkeeping; nothing without AI cars (+0x1b3dc0 0). 1. One
+// AI car a frame (round robin index +0x1b3fb0): the previous one's AI record (this + 0x142990 + i * 0x620) +0x5fc =
+// 0, the new one's = +0x1b4030; its nearest distance +0x208c (from 20000) to the set entries of the list at this +
+// 0x150370 (count this + 0x1504b0; the player +0x1b28b0's +0x1d0, else the entry's +0x10), mathfManhatDist; under
+// 1500 +0x2110 = 1 when the model is visible (+0x2018 byte +0xe) or under 300; aiUpdateCarToPlayerInfo. 2. +0x1b3dd0
+// counts the AI cars with +0x3f4 above 0; +0x1b3dcc those also active (+0x580), their +0x3f4 summed (f21) and every
+// car's +0x3f0 summed (f20); in mode +0x1ae650 0 the count stops at 0 when an inactive car is met with car 0 active,
+// else the inactive ones get their AI record's +0x3fc = 0 and, for the players' targets (+0x20b4 = +0x1b3fb4 /
+// +0x1b3fb8), driverSetDrivingMode(path record, 0). 3. With +0x1ae650 0: the tail jump gameAttractModeUpdate(this).
+// Else, outside mode 0x14 (+0x1b3db0): +0x1b3d80 = f21 / f20 with +0x1b403c = 1 (0 when +0x1ae654 is 0, or the ratio
+// is under 0.2 or above twice +0x1b3d84, or timerGetOverloadScale() > 0.9); with no active AI car (mode 3: +0x1b3dcc
+// = +0x1b3dd0 first) rtReturnToShell(5 when the shell's +0x1a35c is 3, else 0, 0xf0) and +0x1b4028 = 1; otherwise the
+// +0x1b3d88 order is bubbled once by the AI records' +0x3fc (ascending), the records' +0x4b4 taking the new places.
+// 4. With aiEnableDrivingMode set: when +0x1b4034 is set, each AI car is reset: the players' targets
+// driverSetDrivingMode(record, 5), driverSetPlayerToHunt(record, player 0 or (2+ players and target of player 0)
+// player 1), AI record +0x48 = 0, +0x5f4 = 0, +0x54 = +0x3f4 * +0x5c; the others driverSetDrivingMode(record,
+// aiEnableDrivingMode), the first two hunting players 0 / 1 alternately (with 2+ players), +0x4c = 0 in mode 4 and
+// +0x5f4 = 0; then +0x1b4034 = 0. Otherwise gameCheckCruiseZones(this); with active cars: the targets not in kind 5
+// (+0x2008's +4) get gameGetAiToHuntPlayer(this, 0 / 1); with the overload scale under 0.75 (a0 2), or 0.85 (a0 1),
+// nothing else, otherwise every non-target car of kind 5 gets driverSetDrivingMode(record, aiEnableDrivingMode).
+// Without active cars +0x1b4034 = 1 when the players' targets are not of kind 5 and (kind 3) their +0x45c is above
+// +0x60. s4 this, s1 the car (or list / this + 0x1b0000), s0 the index, s2/s3/s5/s6 list pointers and flags of each
+// part, f20/f21 the two sums, f22 0.
 TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
 {
     uint32_t nearestPlayerDist;
@@ -13641,27 +13643,27 @@ TMB_WAITS(0x15bd40);
 // void TheGame::Update(void): one frame of the game. On the first frame (+0x1b4164): gameInitFirstFrame(), and in
 // play types (+0x1ae650) 1, 2 and 4 addMessage(game, 0x30, 0, 0, 0) and, out of level 20, addMessage(game, the
 // +0x1b3dd0 word + 15, 1, 0, 0). resetDBElements for each of the +0x1b3db8 players (0xa00 bytes from +0x1abe50).
-// Level 2: TrafficDirector::pedWorldManagerUpdate(+0x154e30). Out of the first frame: updateAmbientSound(+0x1b2a50). Unless paused
-// (+0x1b4028): gameCheckPlayerHealth, gameUpdateAIFlags, gameUpdateFodderFlags. vehicleUpdate for each of the
-// +0x1b3db4 vehicles (0x2d00 each) with +0x580 set; gameResolveCollisions, gameUpdateBurningMan,
+// Level 2: TrafficDirector::pedWorldManagerUpdate(+0x154e30). Out of the first frame: updateAmbientSound(+0x1b2a50).
+// Unless paused (+0x1b4028): gameCheckPlayerHealth, gameUpdateAIFlags, gameUpdateFodderFlags. vehicleUpdate for each
+// of the +0x1b3db4 vehicles (0x2d00 each) with +0x580 set; gameResolveCollisions, gameUpdateBurningMan,
 // gameCheckTriggerTree, Destructibles::Update(destructibles); per live vehicle not wrecked (+0x210c 0):
 // suspUpdateSuspension, vehicleSetCsMat, vehicleUpdateAfterNewPos, and updateVehicleSound(+0x2b20) while live.
 // Camera::Update(+0x14c0d0), skidmarkUpdate(+0x163570), updateWeapons(+0x190c20), updatePickups(+0x19be40),
-// HealthStands::pedWorldManagerUpdate(+0x19e0c0), PedWorldManager::pedWorldManagerUpdate(+0x19e2d0), updateHelis(+0x1a9c20), gameAdjustLevelKlod.
-// Then by the level (+0x1b3db0, the jump table at 0x4e54d0, none above 20): suburbs (0, 18) suburbUpdate,
-// updateWaterTower(+0x1aa950), updateFerrisWheel(+0x1aaa00); junkyard (1) updateJet(+0x1aa810), and (19) out of
-// play type 4 with under 3 players junkyardAnimateRainfall(viewGetNumViews()), clapperCheck/clapperClearHits(+0x162e00),
-// smasherCheck(+0x162e90), junkyardTunnelDoorUpdate, junkyardPizzaBoyUpdate and (1) junkyardUpdate; freeway (2)
-// freewayUpdate(+0x163070) and with todActive() +0x1b4160 = 1 from 17:00 to 8:00 (by todGetCurrentTOD), 0 from 8:00
-// to 17:00 (7:00..8:00 kept); prison (3) prisonUpdate(+0x162ee0), updateBlimp(+0x1aab10); rooftops (4, 13)
-// roofTopUpdate; city (5, 17) cityUpdate, EnvHeli::Update(+0x1aa560), elevatorCheck/ClearHits(+0x162c00),
-// updateGasTank(+0x1aabc0) and (+0x1aac50); highway (6) HighwayLoop::pedWorldManagerUpdate(+0x1633e0); (7) the elevators and
-// clappers; death levels (8, 9) death2Update / death3Update; (10) the elevators; drive-in (12)
-// updateDriveIn(+0x1aaab0); stadium (14) +0x1b4160 = 1, forceFieldUpdate in play types 1, 2 and 4, and a collision
-// grid cell (colGrid +8) under 400 printed as an error; prison ship (15) prisonShipUpdate; boss (20) with enableAI in
-// play types 1 and 4: +0x1b4160 = 1, updateBoss(+0x1ab420), forceFieldUpdate. Last DebrisStuff::Update(+0x19e670)
-// and a tail jump to TimberDebrisPool::Update(+0x1b1e10).
-// s2 this, s0/s3/s4 this + 0x1b0000 or the vehicle, s1 the index.
+// HealthStands::pedWorldManagerUpdate(+0x19e0c0), PedWorldManager::pedWorldManagerUpdate(+0x19e2d0),
+// updateHelis(+0x1a9c20), gameAdjustLevelKlod. Then by the level (+0x1b3db0, the jump table at 0x4e54d0, none above
+// 20): suburbs (0, 18) suburbUpdate, updateWaterTower(+0x1aa950), updateFerrisWheel(+0x1aaa00); junkyard (1)
+// updateJet(+0x1aa810), and (19) out of play type 4 with under 3 players junkyardAnimateRainfall(viewGetNumViews()),
+// clapperCheck/clapperClearHits(+0x162e00), smasherCheck(+0x162e90), junkyardTunnelDoorUpdate, junkyardPizzaBoyUpdate
+// and (1) junkyardUpdate; freeway (2) freewayUpdate(+0x163070) and with todActive() +0x1b4160 = 1 from 17:00 to 8:00
+// (by todGetCurrentTOD), 0 from 8:00 to 17:00 (7:00..8:00 kept); prison (3) prisonUpdate(+0x162ee0),
+// updateBlimp(+0x1aab10); rooftops (4, 13) roofTopUpdate; city (5, 17) cityUpdate, EnvHeli::Update(+0x1aa560),
+// elevatorCheck/ClearHits(+0x162c00), updateGasTank(+0x1aabc0) and (+0x1aac50); highway (6)
+// HighwayLoop::pedWorldManagerUpdate(+0x1633e0); (7) the elevators and clappers; death levels (8, 9) death2Update /
+// death3Update; (10) the elevators; drive-in (12) updateDriveIn(+0x1aaab0); stadium (14) +0x1b4160 = 1,
+// forceFieldUpdate in play types 1, 2 and 4, and a collision grid cell (colGrid +8) under 400 printed as an error;
+// prison ship (15) prisonShipUpdate; boss (20) with enableAI in play types 1 and 4: +0x1b4160 = 1,
+// updateBoss(+0x1ab420), forceFieldUpdate. Last DebrisStuff::Update(+0x19e670) and a tail jump to
+// TimberDebrisPool::Update(+0x1b1e10). s2 this, s0/s3/s4 this + 0x1b0000 or the vehicle, s1 the index.
 TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
 {
     uint32_t state;

@@ -28,7 +28,7 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::FreewayTrainCar;
 
-// FreewayTrainCar::initBefore()
+// void FreewayTrainCar::initBefore(void)
 TMB_ROUTINE(0x12e958, "initBefore__15FreewayTrainCar", leaf, none)
 {
     const uint32_t freewayTrainCar = call.arg(0);
@@ -37,6 +37,7 @@ TMB_ROUTINE(0x12e958, "initBefore__15FreewayTrainCar", leaf, none)
     as<FreewayTrainCar>(freewayTrainCar)->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
+// int FreewayTrain::addNode(int nodeIndex, _hierhead *node)
 // addNode__12FreewayTrainiP9_hierhead
 TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
 {

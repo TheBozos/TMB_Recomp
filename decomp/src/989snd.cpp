@@ -30,6 +30,7 @@ using tmb::decomp::records::SndCommand;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 
+// int snd_PrepareReturnBuffer(SndReturnBuffer *buffer, int count)
 // snd_PrepareReturnBuffer
 TMB_ROUTINE(0x1bb0c0, "snd_PrepareReturnBuffer", leaf, v0)
 {
@@ -973,8 +974,9 @@ TMB_ROUTINE(0x1bc568, "snd_SendCache", calls, none)
 }
 TMB_WAITS(0x1bc568);
 
-// void snd_InitVAGStreamingEx(a, b, c): once only (gStreamingInited not yet 1): snd_StreamSafeCdSync(0),
-// gStreamingInited = 1, then command 0x2a with the three (3 words), not waited for, no callback.
+// void snd_InitVAGStreamingEx(int numChannels, int bufferSize, int streamType): once only (gStreamingInited not yet
+// 1): snd_StreamSafeCdSync(0), gStreamingInited = 1, then command 0x2a with the three (3 words), not waited for, no
+// callback.
 TMB_ROUTINE(0x1bc578, "snd_InitVAGStreamingEx", calls, none)
 {
     uint32_t gStreamingInited2;
@@ -1446,7 +1448,8 @@ TMB_ROUTINE(0x1bcd88, "snd_SRAMFree", calls, none)
 TMB_RESUMES(0x1bcd88, 0x1bcdb0u);
 TMB_WAITS(0x1bcd88);
 
-// int snd_InitMovieSound(a, b, c, d): command 0x3b with the four (4 words), waited for.
+// int snd_InitMovieSound(int bufferSize, int volume, int pan, int soundType): command 0x3b with the four (4 words),
+// waited for.
 TMB_ROUTINE(0x1bcdc0, "snd_InitMovieSound", calls, none)
 {
     drac_waited(call, 0x3b, 4, 0x1bcde8);
@@ -1476,8 +1479,8 @@ TMB_ROUTINE(0x1bce30, "snd_CloseMovieSound", calls, none)
 }
 TMB_WAITS(0x1bce30);
 
-// int snd_StartMovieSound(a, b, c): command 0x3e with the three (3 words), waited for. v0 is left holding b (the
-// original copies a1 through it).
+// int snd_StartMovieSound(int buffer, int bufferSize, int dataOffset): command 0x3e with the three (3 words), waited
+// for. v0 is left holding b (the original copies a1 through it).
 TMB_ROUTINE(0x1bce40, "snd_StartMovieSound", calls, none)
 {
     using namespace snd989_regs;
@@ -1623,12 +1626,12 @@ TMB_RESUMES(0x1bb2d8, 0x1bb2f8u, 0x1bb310u, 0x1bb32cu);
 TMB_WAITS(0x1bb2d8);
 // void snd_StartSoundSystem(void): sets up the double-buffered command state: gSndCommandBuffePtr = {0x4871c0,
 // 0x488200} (gSndCommandBuffer1/2), gReturnValuesPtr = {gActualReturnValues1, 2}, gSndCommandReturnDefPtr =
-// {gSndCommandReturnDef1, 2}. 0x225d80(0) (RPC init), then binds the RPC client: 0x226410(&gSLClientData,
-// 0x123456, 0) (sceSifBindRpc per the message); a negative result prints "error: sceSifBindRpc in %s, at line %d"
-// ("989snd.c", 95) and spins forever (a checkpoint each pass); otherwise a 10000-pass delay loop, retried while the
-// client's server (+0x24) is 0. Then 0x225668(8, 0) and 0x225668(9, 0) (likely sceSifSetSreg), both buffers' first
-// words (counts) = 0, and the tail jump snd_SendIOPCommandAndWait(0, 0, 0) (kept original). s3 gSLClientData,
-// s4/s5 the buffers' pages, s2/s1 the message's pages.
+// {gSndCommandReturnDef1, 2}. 0x225d80(0) (RPC init), then binds the RPC client: 0x226410(&gSLClientData, 0x123456,
+// 0) (sceSifBindRpc per the message); a negative result prints "error: sceSifBindRpc in %s, at line %d" ("989snd.c",
+// 95) and spins forever (a checkpoint each pass); otherwise a 10000-pass delay loop, retried while the client's
+// server (+0x24) is 0. Then 0x225668(8, 0) and 0x225668(9, 0) (likely sceSifSetSreg), both buffers' first words
+// (counts) = 0, and the tail jump snd_SendIOPCommandAndWait(0, 0, 0) (kept original). s3 gSLClientData, s4/s5 the
+// buffers' pages, s2/s1 the message's pages.
 TMB_ROUTINE(0x1baca0, "snd_StartSoundSystem", calls, none)
 {
     uint32_t gSLClientData;
@@ -1754,16 +1757,15 @@ sreg9Set:
 TMB_RESUMES(0x1baca0, 0x1bad38u, 0x1bad40u, 0x1bad50u, 0x1bad68u, 0x1bad88u, 0x1badbcu, 0x1badc8u);
 TMB_WAITS(0x1baca0);
 
-// int snd_FlushSoundCommands(void): completes the IOP's answers. With gCommBusy set and snd_GotReturns: a load
-// from the file system (gLoadingFromFS) calls its callback gLoadCB(gSyncBuffer+4's word, gLoadUserData) when set
-// and clears gLoadCB and gLoadingFromFS; otherwise for each command of the buffer just sent (the one not being
-// filled, gCommandFillBuffer ^ 1; count at its +0) with a return definition (16 bytes each: +0 the callback, +8 the
-// user data) the callback is called (callback(returnValues[i + 1], userData)). When gCommBusy is now clear and no
-// streaming read is running (gSSRead): a waiting load (gLoadAwaits) is sent (snd_SendPendingLoadCommand,
-// gLoadAwaits = 0), else a non-empty fill buffer with gCaching clear is sent (snd_SendCurrentBatch). With gSSRead
-// set: snd_StreamSafeCdSync(1); when gSSReadDone, gSSRead = gSSReadDone = 0 and gCdCallback(1) when set. Returns
-// gCommBusy != 0. s4/s5/s0/s1/s2/s3 the 0x480000 page, s0 the command index in the loop, s1 the buffer's offset (0
-// or 4).
+// int snd_FlushSoundCommands(void): completes the IOP's answers. With gCommBusy set and snd_GotReturns: a load from
+// the file system (gLoadingFromFS) calls its callback gLoadCB(gSyncBuffer+4's word, gLoadUserData) when set and
+// clears gLoadCB and gLoadingFromFS; otherwise for each command of the buffer just sent (the one not being filled,
+// gCommandFillBuffer ^ 1; count at its +0) with a return definition (16 bytes each: +0 the callback, +8 the user
+// data) the callback is called (callback(returnValues[i + 1], userData)). When gCommBusy is now clear and no
+// streaming read is running (gSSRead): a waiting load (gLoadAwaits) is sent (snd_SendPendingLoadCommand, gLoadAwaits
+// = 0), else a non-empty fill buffer with gCaching clear is sent (snd_SendCurrentBatch). With gSSRead set:
+// snd_StreamSafeCdSync(1); when gSSReadDone, gSSRead = gSSReadDone = 0 and gCdCallback(1) when set. Returns gCommBusy
+// != 0. s4/s5/s0/s1/s2/s3 the 0x480000 page, s0 the command index in the loop, s1 the buffer's offset (0 or 4).
 TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
 {
     uint32_t gLoadCB;
@@ -2739,9 +2741,9 @@ TMB_WAITS(0x1bc188);
 // void snd_SendCurrentBatch(void): sends the fill buffer (gSndCommandBuffePtr[gCommandFillBuffer]; count at +0):
 // snd_PrepareReturnBuffer(gReturnValuesPtr[fill], count), the RPC wait loop (while 0x2267d0(&gSLClientData):
 // printf("989snd.c: RPC collision!"), snd_FlushSoundCommands, cache flush 0x223820(0)), then
-// sceSifCallRpc(&gSLClientData, 0x4a, 1, buffer, count * 32 + 4, returnValues, count * 4 + 8, 0, 0); then the
-// other buffer becomes the fill buffer (gCommandFillBuffer = fill ^ 1 != 0) and its count is cleared. s2/s3/s4 the
-// 0x480000 page, s0 the 0x500000 page then gSndCommandBuffePtr, s1 gSLClientData.
+// sceSifCallRpc(&gSLClientData, 0x4a, 1, buffer, count * 32 + 4, returnValues, count * 4 + 8, 0, 0); then the other
+// buffer becomes the fill buffer (gCommandFillBuffer = fill ^ 1 != 0) and its count is cleared. s2/s3/s4 the 0x480000
+// page, s0 the 0x500000 page then gSndCommandBuffePtr, s1 gSLClientData.
 TMB_ROUTINE(0x1bc448, "snd_SendCurrentBatch", calls, none)
 {
     enum

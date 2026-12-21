@@ -1094,8 +1094,8 @@ TMB_WAITS(0x1df4c0);
 // void termAll(void): stops movie playback and frees its pieces: readBufDelete(readBuf), voBufDelete(&voBuf); the
 // video decoder thread (videoDecTh) and the default thread (defaultTh) each TerminateThread then DeleteThread;
 // DisableDmac(2), RemoveDmacHandler(2, videoDec's +0xb0), DisableIntc(2), RemoveIntcHandler(2, videoDec's +0xb4)
-// (channel/interrupt 2: the IPU), videoDecDelete(&videoDec), audioDecDelete(&audioDec), strFileClose(&infile);
-// then movieIsPlaying = 0, movieIsCompletelyFinished = 1, movieRequested = 0. s0 0x4c0000, then &videoDec.
+// (channel/interrupt 2: the IPU), videoDecDelete(&videoDec), audioDecDelete(&audioDec), strFileClose(&infile); then
+// movieIsPlaying = 0, movieIsCompletelyFinished = 1, movieRequested = 0. s0 0x4c0000, then &videoDec.
 TMB_ROUTINE(0x1df738, "termAll__Fv", calls, none)
 {
     enum

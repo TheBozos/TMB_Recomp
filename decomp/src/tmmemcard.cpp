@@ -138,8 +138,8 @@ namespace
     }
 }
 
-// TwistedMemoryCard::TwistedMemoryCard(void): MemoryCard's constructor, then +0x6c set to 1 (initialize wanted),
-// +0x70 and +0x74 cleared; returns this. s0 this.
+// TwistedMemoryCard *TwistedMemoryCard::TwistedMemoryCard(void): MemoryCard's constructor, then +0x6c set to 1
+// (initialize wanted), +0x70 and +0x74 cleared; returns this. s0 this.
 TMB_ROUTINE(0x18bce8, "__17TwistedMemoryCard", calls, v0)
 {
     enum
@@ -1502,9 +1502,9 @@ directoryChecked:
     {
         const uint64_t s1Value = call.reg64(s1);
         // MemoryCard_m_directoryName;
-        const uint32_t a1Value = 0 < 0x4c4940ull;
+        const uint32_t firstFlag = 0 < 0x4c4940ull;
         call.leave64(a0, s1Value);
-        call.leave(a1, a1Value);
+        call.leave(a1, firstFlag);
         call.leave(a2, 1);
         call.leave(s3, 0x4c0000);
     }

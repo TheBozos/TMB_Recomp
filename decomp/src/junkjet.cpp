@@ -32,7 +32,7 @@ using tmb::decomp::records::JunkJet;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::FVector;
 
-// JunkJet::InitJetBefore()
+// void JunkJet::InitJetBefore(void)
 TMB_ROUTINE(0x1430f0, "InitJetBefore__7JunkJet", leaf, none)
 {
     const uint32_t junkJet = call.arg(0);
@@ -82,8 +82,8 @@ TMB_ROUTINE(0x143c00, "AddEpNode__7JunkJetiP9_hierhead", leaf, v0)
 // +0xe0 (-846, 320, -60). A cs is made (csCreate into +0x70; nothing more when none): hierCsAddToCsList, position
 // (-2632, -1792, 200), rotation (0, 0, 0.528486), matrix (mathfRotMatrixRPH), bytes +0xc/+0xd = 1, first word the
 // hierarchy +0xf0, added to interactives as kind 6 (Add(interactives, 6, this, cs + 0x10)) with the id in bits 7..17
-// of the node's first word, registerFodderLock(game, cs + 0x10), and the tail jump initJetSound(this + 0x104).
-// s0 this, s1 1, f20 200.0f, f21 0.0f (saved at sp+0x30/0x38).
+// of the node's first word, registerFodderLock(game, cs + 0x10), and the tail jump initJetSound(this + 0x104). s0
+// this, s1 1, f20 200.0f, f21 0.0f (saved at sp+0x30/0x38).
 TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
 {
     uint32_t jetRollSpeed;
@@ -311,14 +311,14 @@ TMB_WAITS(0x143108);
 
 // void JunkJet::UpdateJet(void): nothing when dead (+0xc) or with no cs node. Crashing (+4): updateJetSound(this +
 // 0x104, cs position) and UpdateDeath. Else it flies its loop: the heading to waypoint +0x74 (+0x80 + 0x10 * n;
-// atan2f(dx, dy), dy 0.01 when 0, boundFAngle at sp+0x10) and the turn (heading - yaw, boundFAngle at sp+0x14); the yaw
-// (cs +0x68) eased toward the heading (smoothEasyInAngle .005, .001), the roll (cs +0x64) toward 0.5236 when the turn
-// is over 0.1745, else 0 (smoothEasyIn .01, .0001), the matrix rebuilt; the speed +0x24 eased toward 6.1 and the
-// velocity +0x20 turned by the cs matrix (MulTransVec into sp) and added to the position. Within 300 (mathfManhatDist)
-// of the waypoint the next one is taken; past the 5th: when shot down (+8) the crash starts (+0x74 = 6, position = the
-// crash start +0xd0, rotation (0, 0, 1.5708), +4 = 1, the sound's +0x14 = 1), else the loop restarts (+0x74 = 1,
-// position = waypoint 0, rotation (0, 0, 0.528486)), the matrix rebuilt and +0x24 = 0. Then updateJetSound and
-// hdReparentCsGrid(cs). s0 this, s1 the sound (+0x104), f20 0.0f (saved at sp+0x50).
+// atan2f(dx, dy), dy 0.01 when 0, boundFAngle at sp+0x10) and the turn (heading - yaw, boundFAngle at sp+0x14); the
+// yaw (cs +0x68) eased toward the heading (smoothEasyInAngle .005, .001), the roll (cs +0x64) toward 0.5236 when the
+// turn is over 0.1745, else 0 (smoothEasyIn .01, .0001), the matrix rebuilt; the speed +0x24 eased toward 6.1 and the
+// velocity +0x20 turned by the cs matrix (MulTransVec into sp) and added to the position. Within 300
+// (mathfManhatDist) of the waypoint the next one is taken; past the 5th: when shot down (+8) the crash starts (+0x74
+// = 6, position = the crash start +0xd0, rotation (0, 0, 1.5708), +4 = 1, the sound's +0x14 = 1), else the loop
+// restarts (+0x74 = 1, position = waypoint 0, rotation (0, 0, 0.528486)), the matrix rebuilt and +0x24 = 0. Then
+// updateJetSound and hdReparentCsGrid(cs). s0 this, s1 the sound (+0x104), f20 0.0f (saved at sp+0x50).
 TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
 {
     uint32_t positionY;
@@ -1363,14 +1363,14 @@ TMB_WAITS(0x143728);
 
 // void BlowCarsInJetCrash(void): after the jet crash every car low enough (z +0x1d8 under -20) near a crash point
 // (the table 0x4e6f90: (-793, 308, -64) within 130, (-1049, 285, -96) within 90; squared distances 16900 / 8100 by
-// mathfSubVector) is hit. A hit info at sp+0x30 (memset 0x10, +8 = 1.0f); the four per-player message flags sp..sp+0xc
-// cleared. Players (game + 0x1b28b0, count +0x1b3db8): with the byte +0x484 set or +0x488's bits 8..23, the player is
-// put back (addMessage(game, 0xe5, 1, +0x20c0, 0) when +0x20bc, then gameGetStartPoint(game, car,
+// mathfSubVector) is hit. A hit info at sp+0x30 (memset 0x10, +8 = 1.0f); the four per-player message flags
+// sp..sp+0xc cleared. Players (game + 0x1b28b0, count +0x1b3db8): with the byte +0x484 set or +0x488's bits 8..23,
+// the player is put back (addMessage(game, 0xe5, 1, +0x20c0, 0) when +0x20bc, then gameGetStartPoint(game, car,
 // attractGetClosestPoint(game + 0x155290, +0x1e70))); otherwise, once per player (+0x20c0 indexes the flags),
 // addMessage(game, 0xe0, 0, player, 0), and dispatchHit(interactives, hit info, 400, 0, +0x20b0). AI cars (game +
 // 0x1b28c0, count +0x1b3dcc): with the byte +0x484 or +0x489 set addMessage(game, 0xe1, 1, 0, 0) and put back,
-// otherwise the same message and hit. s0 the car, s1 sp+0x40 (the difference), s2 its position, s3 near, s4 the index,
-// s5 the hit info, s6 0x1b0000; f20 8100, f21 16900 (saved at sp+0xd0/0xd8).
+// otherwise the same message and hit. s0 the car, s1 sp+0x40 (the difference), s2 its position, s3 near, s4 the
+// index, s5 the hit info, s6 0x1b0000; f20 8100, f21 16900 (saved at sp+0xd0/0xd8).
 TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
 {
     uint64_t shieldUp;

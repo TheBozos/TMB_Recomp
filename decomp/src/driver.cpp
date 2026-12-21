@@ -38,6 +38,7 @@ using tmb::decomp::records::AttractPoint;
 using tmb::decomp::records::AttractGroup;
 using tmb::decomp::records::FVector;
 
+// int Driver::driverSetPlayerToHunt(Vehicle *vehicle)
 // driverSetPlayerToHunt__6DriverP7Vehicle
 TMB_ROUTINE(0x1282d0, "driverSetPlayerToHunt__6DriverP7Vehicle", leaf, v0)
 {
@@ -55,7 +56,7 @@ TMB_ROUTINE(0x1282d0, "driverSetPlayerToHunt__6DriverP7Vehicle", leaf, v0)
     call.leave(6, value); // a2
 }
 
-// Driver::driverInitTurn()
+// int Driver::driverInitTurn(void)
 TMB_ROUTINE(0x1282f0, "driverInitTurn__6Driver", leaf, v0)
 {
     const uint32_t driver = call.arg(0);
@@ -114,7 +115,7 @@ TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, v0)
     }
 }
 
-// Driver::driverMustSnipe()
+// int Driver::driverMustSnipe(void)
 TMB_ROUTINE(0x128a00, "driverMustSnipe__6Driver", leaf, v0)
 {
     const uint32_t driver = call.arg(0);
@@ -443,8 +444,8 @@ TMB_ROUTINE(0x126cd8, "driverGetCruiseNextPoint__6Driver", calls, v0)
 TMB_RESUMES(0x126cd8, 0x126cf4u, 0x126d08u);
 
 // int Driver::driverGetHuntNextPoint(void): the group the hunted position is in (attractGetGroupTestPointIsIn on the
-// attractor points +0xb8, with +0x160 when +0x2ac is set, else +0x164), the look-ahead position (at sp) toward it, then
-// the long-range point from it with +0x200. s0 this.
+// attractor points +0xb8, with +0x160 when +0x2ac is set, else +0x164), the look-ahead position (at sp) toward it,
+// then the long-range point from it with +0x200. s0 this.
 TMB_ROUTINE(0x126d18, "driverGetHuntNextPoint__6Driver", calls, v0)
 {
     enum
@@ -558,10 +559,11 @@ TMB_ROUTINE(0x127c40, "driverCalcDistFromRoadCenter__6Driverb", calls, none)
 TMB_RESUMES(0x127c40, 0x127c88u);
 TMB_WAITS(0x127c40);
 
-// float Driver::driverCalcDistFromLine(_fvector *a, _fvector *b, _fvector *p): the distance in x and y from p to the
-// line through a and b: sqrt(cross^2 / |b - a|^2), cross = (p.y - a.y)(b.x - a.x) - (p.x - a.x)(b.y - a.y); 0 when
-// b - a is 0 in both. Negative when the bounded angle (boundFAngle at sp) of +0x58 less +0x48 is. s0 this, f20 the
-// distance (saved at sp + 0x30). The sqrt is the FPU's; sqrtf is called only if it compares unequal to itself.
+// float Driver::driverCalcDistFromLine(_fvector *lineStart, _fvector *lineEnd, _fvector *point): the distance in x
+// and y from p to the line through a and b: sqrt(cross^2 / |b - a|^2), cross = (p.y - a.y)(b.x - a.x) - (p.x -
+// a.x)(b.y - a.y); 0 when b - a is 0 in both. Negative when the bounded angle (boundFAngle at sp) of +0x58 less +0x48
+// is. s0 this, f20 the distance (saved at sp + 0x30). The sqrt is the FPU's; sqrtf is called only if it compares
+// unequal to itself.
 TMB_ROUTINE(0x127ca0, "driverCalcDistFromLine__6DriverP8_fvectorT1T1", calls, f0)
 {
     uint32_t headingToTarget;
@@ -3956,10 +3958,10 @@ afterMathfDist2Squared:
     {
         {
             const uint32_t vehicleCs = as<Driver>(driverSaved)->vehicleCs;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t pointB = call.reg64(s0);
             const uint32_t vehicleCsPlus16 = vehicleCs + 0x10;
             call.leave(a0, vehicleCsPlus16);
-            call.leave64(a1, s0Value);
+            call.leave64(a1, pointB);
         }
         if (call.callGuest(8, kMathfDist2, kAfterMathfDist2))
             return;
@@ -5216,9 +5218,9 @@ TMB_ROUTINE(0x127eb8, "driverGetPointInFrontOfVehicle__6DriverP7Vehicle", calls,
         const uint32_t vehicle = as<Driver>(static_cast<uint32_t>(driver))->vehicle;
         const uint32_t attractorPoints = as<Driver>(static_cast<uint32_t>(driver))->attractorPoints;
         // type: attractorPoints AttractorPoints
-        const uint32_t a1Value2 = vehicle + 0x1d0;
+        const uint32_t point2 = vehicle + 0x1d0;
         call.leave(a0, attractorPoints);
-        call.leave(a1, a1Value2);
+        call.leave(a1, point2);
         call.leave64(s0, a1Value);
         call.leave64(s3, driver);
         driverSaved = call.reg(s3);
@@ -5682,8 +5684,8 @@ L_128298:
 TMB_RESUMES(0x127eb8, 0x127f00u, 0x127f14u, 0x127f38u, 0x127facu, 0x127fb8u, 0x127fdcu, 0x127ff4u, 0x128008u, 0x12801cu, 0x128040u, 0x128090u, 0x1280a0u, 0x1280c4u, 0x1280f0u, 0x12810cu, 0x128134u, 0x1281a0u, 0x1281e4u, 0x1281f4u, 0x12821cu, 0x128248u, 0x128260u);
 TMB_WAITS(0x127eb8);
 
-// void Driver::driverCalcNextPointTurn(void): the turn at the next point: the angle between the ways in and out of
-// it (boundFAngle), the turn radius from the driver's table (+0x1b4..+0x1ec by angle band, the bands the constants at
+// void Driver::driverCalcNextPointTurn(void): the turn at the next point: the angle between the ways in and out of it
+// (boundFAngle), the turn radius from the driver's table (+0x1b4..+0x1ec by angle band, the bands the constants at
 // 0x4f7c74..0x4f7cc4), sinf / cosf of it, and the results +0x194, +0x198, +0x19c, +0x1a8, +0x290. s0 this.
 TMB_ROUTINE(0x127708, "driverCalcNextPointTurn__6Driver", calls, none)
 {

@@ -21,7 +21,7 @@ using tmb::decomp::records::WaterTower;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
 
-// WaterTower::InitWaterTowerBefore()
+// void WaterTower::InitWaterTowerBefore(void)
 TMB_ROUTINE(0x1b08e0, "InitWaterTowerBefore__10WaterTower", leaf, none)
 {
     const uint32_t waterTower = call.arg(0);
@@ -185,11 +185,10 @@ noCs:
 TMB_RESUMES(0x1b08f0, 0x1b093cu, 0x1b0950u, 0x1b0964u, 0x1b0974u, 0x1b0994u, 0x1b09acu, 0x1b09bcu);
 TMB_WAITS(0x1b08f0);
 
-// void WaterTower::UpdateWaterTower(void): with the tower standing (+8 == 0) and its cs record (+0x60) holding a hier:
-// while falling (+4 set) UpdateFalling(this); else the legs hit (+0x14, +0x18, +0x1c, +0x20) pick the fall: legs
-// 0+2: spin z +0x54 = 0.0174533; 1+3: -0.0174533; 0+3 and 1+2 tip both ways (+0x50, +0x54, with +0x10 = 1);
-// 0+1: +0x50 = -0.0174533 and 2+3: +0.0174533 (with +0xc = 1). Any of these sets +4 = 1.
-// a0 this, a1 leg 0, v1 leg 1.
+// void WaterTower::UpdateWaterTower(void): with the tower standing (+8 == 0) and its cs record (+0x60) holding a
+// hier: while falling (+4 set) UpdateFalling(this); else the legs hit (+0x14, +0x18, +0x1c, +0x20) pick the fall:
+// legs 0+2: spin z +0x54 = 0.0174533; 1+3: -0.0174533; 0+3 and 1+2 tip both ways (+0x50, +0x54, with +0x10 = 1); 0+1:
+// +0x50 = -0.0174533 and 2+3: +0.0174533 (with +0xc = 1). Any of these sets +4 = 1. a0 this, a1 leg 0, v1 leg 1.
 TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
 {
     uint32_t targetSpinX;
@@ -378,12 +377,11 @@ TMB_RESUMES(0x1b0a08, 0x1b0b30u);
 TMB_WAITS(0x1b0a08);
 
 // void WaterTower::UpdateFalling(void): the tower toppling. Clears the hit point (sp, 16 bytes, through 0x21d0b8),
-// eases the spin +0x40/+0x44 toward +0x50/+0x54 (smoothEasyIn, 0.01, 0.0001), adds it to the cs angles (+0x60's +0x60,
-// each bounded by boundFAngle) and rebuilds the matrix +0x20; the cs sinks by 0.15 in z (+0x18). Once |angle x| or
-// |angle y| reaches the limit (0.959931 with +0xc set, else 0.610865 with +0x10 set, else 1.39626) it stops: spin
-// cleared, a DispatchHit(interactives, sp, 100, 0, id) per leg not hit (+0x14..+0x20 ids +0x24..+0x30) and one more
-// for +0x34, the cs byte +0xc cleared, +8 = 1, +4 = 0.
-// s0 this, s1 the spin +0x40, f1 the limit.
+// eases the spin +0x40/+0x44 toward +0x50/+0x54 (smoothEasyIn, 0.01, 0.0001), adds it to the cs angles (+0x60's
+// +0x60, each bounded by boundFAngle) and rebuilds the matrix +0x20; the cs sinks by 0.15 in z (+0x18). Once |angle
+// x| or |angle y| reaches the limit (0.959931 with +0xc set, else 0.610865 with +0x10 set, else 1.39626) it stops:
+// spin cleared, a DispatchHit(interactives, sp, 100, 0, id) per leg not hit (+0x14..+0x20 ids +0x24..+0x30) and one
+// more for +0x34, the cs byte +0xc cleared, +8 = 1, +4 = 0. s0 this, s1 the spin +0x40, f1 the limit.
 TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
 {
     uint32_t c0_01;

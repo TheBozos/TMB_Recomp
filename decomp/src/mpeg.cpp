@@ -106,6 +106,7 @@ TMB_ROUTINE(0x208d20, "_alalcSetDynamic", leaf, v0)
     call.ret(value);
 }
 
+// int _alalcFree(Alalc *allocator)
 // _alalcFree
 TMB_ROUTINE(0x208d30, "_alalcFree", leaf, v0)
 {

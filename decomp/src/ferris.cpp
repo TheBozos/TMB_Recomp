@@ -502,18 +502,18 @@ done:
 TMB_RESUMES(0x12aa98, 0x12aad4u, 0x12aae8u, 0x12abe4u, 0x12abecu, 0x12ac5cu, 0x12ac84u);
 TMB_WAITS(0x12aa98);
 
-// void FerrisWheel::UpdateFerrisWheel(void): the take-hit info is reset (game; the two 16-byte templates 0x4e5100/0x4e5110 go
-// to sp+0x10/sp+0x20). Nothing when stopped (+0xc), without the cs hier or not running (+4). While rolling free
-// (+8 clear) the sound follows the cs (updateFerrisWheelSound(+0xa8, cs + 0x10)); the cs heads for way point +0x10
-// (+0x50 + 16 * stage; atan2 of dy (0.01 when 0) and dx, boundFAngle, smoothEasyInAngle(heading +0x68, target, 0.005,
-// 0.001)), the matrix is rebuilt, the cs moves by +0x30 turned, then is dropped onto the ground (hdHatTest from 20 up)
-// and, for stages below 4, kept no lower than +0x48 - 20. Within 50 (mathfManhatDist2D) of the way point the stage
-// steps on; past the 4th the wheel falls (+8 = 1, +0x38 = 1.0, destructible sound 4/0xf/500/1000, the wheel sound
-// terminated) and the cs is reparented. Falling: UpdateFalling. Then by the stage (table 0x4e5120) the speed +0x14
-// eases toward 1.5, 1.5, 2.0 or 3.0 (animation +0x9c set to it) and +0x34 toward 1.206 or 1.608; then two random
-// points around the cs (x -10..10, z 0..20 turned and added) are tested (hdPntSphereTest with +0x40, result at
-// sp+0x30): a hit on an interactive (u16 at sp+0x5c) dispatches a hit (dispatchHit, damage 1 for vehicles else 100),
-// the second only in stages 0 and 1. f20 saved at sp+0xc0.
+// void FerrisWheel::UpdateFerrisWheel(void): the take-hit info is reset (game; the two 16-byte templates
+// 0x4e5100/0x4e5110 go to sp+0x10/sp+0x20). Nothing when stopped (+0xc), without the cs hier or not running (+4).
+// While rolling free (+8 clear) the sound follows the cs (updateFerrisWheelSound(+0xa8, cs + 0x10)); the cs heads for
+// way point +0x10 (+0x50 + 16 * stage; atan2 of dy (0.01 when 0) and dx, boundFAngle, smoothEasyInAngle(heading
+// +0x68, target, 0.005, 0.001)), the matrix is rebuilt, the cs moves by +0x30 turned, then is dropped onto the ground
+// (hdHatTest from 20 up) and, for stages below 4, kept no lower than +0x48 - 20. Within 50 (mathfManhatDist2D) of the
+// way point the stage steps on; past the 4th the wheel falls (+8 = 1, +0x38 = 1.0, destructible sound 4/0xf/500/1000,
+// the wheel sound terminated) and the cs is reparented. Falling: UpdateFalling. Then by the stage (table 0x4e5120)
+// the speed +0x14 eases toward 1.5, 1.5, 2.0 or 3.0 (animation +0x9c set to it) and +0x34 toward 1.206 or 1.608; then
+// two random points around the cs (x -10..10, z 0..20 turned and added) are tested (hdPntSphereTest with +0x40,
+// result at sp+0x30): a hit on an interactive (u16 at sp+0x5c) dispatches a hit (dispatchHit, damage 1 for vehicles
+// else 100), the second only in stages 0 and 1. f20 saved at sp+0xc0.
 TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
 {
     uint32_t sum;

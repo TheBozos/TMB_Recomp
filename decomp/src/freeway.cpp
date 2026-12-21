@@ -249,8 +249,8 @@ TMB_ROUTINE(0x12e0c8, "addNode__7FreewayiP9_hierhead", calls, none)
 TMB_RESUMES(0x12e0c8, 0x12e0fcu, 0x12e128u);
 
 // void Freeway::freewayInitAfter(void): the two trains (this + 0x60, + 0x1e0) set up (FreewayTrain::initAfter); the
-// animation 0x2849 (animationGetHandle into sp, kind 0, 1) put at its start (animationSetToPercent 0), and the
-// handle at +0x50 taken for animation 0x17df. s0 this.
+// animation 0x2849 (animationGetHandle into sp, kind 0, 1) put at its start (animationSetToPercent 0), and the handle
+// at +0x50 taken for animation 0x17df. s0 this.
 TMB_ROUTINE(0x12d8b0, "freewayInitAfter__7Freeway", calls, none)
 {
     enum
@@ -301,11 +301,10 @@ TMB_ROUTINE(0x12d8b0, "freewayInitAfter__7Freeway", calls, none)
 }
 TMB_RESUMES(0x12d8b0, 0x12d8c8u, 0x12d8d0u, 0x12d8e4u, 0x12d8f0u, 0x12d904u);
 TMB_WAITS(0x12d8b0);
-// void Freeway::triggerCarUnlock(void): once the field count (timerGetFieldCount) is at least +4 + 400 and the
-// unlock was not given yet (+8 == 0), posts messages 0xde and 0xcd (addMessage(game, id, 1, 0, 1)), then walks the
-// 16 shell slots (shell + 0x1a220, 4 bytes apart, counting down): a slot whose +0xa8 is 0x160 gets its -0x94 cleared
-// and its +0 cleared when it was 1. Then +8 = 1.
-// s0 this, v1 the slot, a0 the count, a1 1, a2 0x160.
+// void Freeway::triggerCarUnlock(void): once the field count (timerGetFieldCount) is at least +4 + 400 and the unlock
+// was not given yet (+8 == 0), posts messages 0xde and 0xcd (addMessage(game, id, 1, 0, 1)), then walks the 16 shell
+// slots (shell + 0x1a220, 4 bytes apart, counting down): a slot whose +0xa8 is 0x160 gets its -0x94 cleared and its
+// +0 cleared when it was 1. Then +8 = 1. s0 this, v1 the slot, a0 the count, a1 1, a2 0x160.
 TMB_ROUTINE(0x12e008, "triggerCarUnlock__7Freeway", calls, none)
 {
     uint32_t carUnlockGiven;
@@ -501,13 +500,13 @@ afterPlightCreateWeapLight:
         f[12] = std::bit_cast<uint32_t>(as<FVector>(0x230000u + 0x52a0)->x);
         // s_craneDustPos;
         f[14] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->z);
-        const uint64_t v0Value3 = call.reg64(v0);
+        const uint64_t light = call.reg64(v0);
         f[13] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->y);
         f[14] = bozo::fadd(ctx, f[14], 0x42480000u);
         as<Freeway>(freewaySaved)->craneLight = call.reg(v0);
         call.leave(at, 0x42480000);
         call.leave(v1, 0x230000);
-        call.leave64(a0, v0Value3);
+        call.leave64(a0, light);
         call.leave(s0, sym::s_craneDustPos.address);
     }
     if (call.callGuest(8, kPlightSetPosition, kAfterPlightSetPosition)) return;

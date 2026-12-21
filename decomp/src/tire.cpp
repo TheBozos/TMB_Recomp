@@ -37,6 +37,7 @@ using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::TireDat;
 using tmb::decomp::records::FVector;
 
+// int Vehicle::tireInitializeFreeFall(_tireDat *tire)
 // tireInitializeFreeFall__7VehicleP8_tireDat
 TMB_ROUTINE(0x18ace0, "tireInitializeFreeFall__7VehicleP8_tireDat", leaf, v0)
 {
@@ -276,11 +277,11 @@ TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
                 const uint64_t vehicle = call.reg64(a0);
                 as<VehicleTireInitJumpFrame>(call.sp())->savedF20 = f[20];
                 f[20] = f[12];
-                const uint32_t s0Value = static_cast<uint32_t>(vehicle) + call.reg(s0) + 0x1a90;
+                const uint32_t tire2 = static_cast<uint32_t>(vehicle) + call.reg(s0) + 0x1a90;
                 const uint64_t s1Value = vehicle;
                 vehicleSaved = static_cast<uint32_t>(s1Value);
-                call.leave(a1, s0Value);
-                call.leave(s0, s0Value);
+                call.leave(a1, tire2);
+                call.leave(s0, tire2);
                 call.leave64(s1, s1Value);
             }
         }
@@ -446,11 +447,11 @@ deltaZ:
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x18b960, 0x18b9d4u);
-// void Vehicle::tireGetPivotPointTire(void): picks the tire the car pivots on, into +0x1ee4 (-1 when the byte
-// +0x490 is 0). The tires are 0xf0 bytes from +0x1a90; a tire counts when its +0xb8 word is 0 (tire 0 +0x1b48, 1
-// +0x1c38, 2 +0x1d28, 3 +0x1e18). With x = +0x1f0 and y = +0x1f4: when |y| < |x| the order tried is 2, 3, 0, 1 for
-// x > 0 and 0, 1, 2, 3 for x < 0; otherwise 1, 2, 0, 3 for y > 0 and 0, 3, 1, 2 for y < 0. The first tire that
-// counts is stored; when none does (or the deciding angle is 0) the old +0x1ee4 is stored back. Leaf; a1 the result.
+// void Vehicle::tireGetPivotPointTire(void): picks the tire the car pivots on, into +0x1ee4 (-1 when the byte +0x490
+// is 0). The tires are 0xf0 bytes from +0x1a90; a tire counts when its +0xb8 word is 0 (tire 0 +0x1b48, 1 +0x1c38, 2
+// +0x1d28, 3 +0x1e18). With x = +0x1f0 and y = +0x1f4: when |y| < |x| the order tried is 2, 3, 0, 1 for x > 0 and 0,
+// 1, 2, 3 for x < 0; otherwise 1, 2, 0, 3 for y > 0 and 0, 3, 1, 2 for y < 0. The first tire that counts is stored;
+// when none does (or the deciding angle is 0) the old +0x1ee4 is stored back. Leaf; a1 the result.
 TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)
 {
     uint32_t angularStepWord;
@@ -751,11 +752,11 @@ sine:
 }
 TMB_RESUMES(0x18ba10, 0x18ba34u, 0x18ba4cu, 0x18ba68u, 0x18ba70u, 0x18ba84u);
 
-// void Vehicle::tireCheckInitialDeltaZ(void): over the four tires (0xf0 bytes from +0x1a90): if any has +0xb8 0
-// (not falling) it prints "Car %d tireCheckInitialDeltaZ: error not all tires falling at %f %f %f" (kind +0x20a8,
-// the position +0x1d0..+0x1d8 via __fptodp) and returns. Otherwise lo/hi = the lowest and highest +0x68 (from
-// 1000 / -1000), lo += (hi - lo) * 0.4, hi -= (hi - lo) * 0.6, and each tire's +0x68 is clamped into [lo, hi].
-// s2 this, s1/s0 the converted x/y, f3 lo, f4 hi, v1/a0 the tire, a1 the count.
+// void Vehicle::tireCheckInitialDeltaZ(void): over the four tires (0xf0 bytes from +0x1a90): if any has +0xb8 0 (not
+// falling) it prints "Car %d tireCheckInitialDeltaZ: error not all tires falling at %f %f %f" (kind +0x20a8, the
+// position +0x1d0..+0x1d8 via __fptodp) and returns. Otherwise lo/hi = the lowest and highest +0x68 (from 1000 /
+// -1000), lo += (hi - lo) * 0.4, hi -= (hi - lo) * 0.6, and each tire's +0x68 is clamped into [lo, hi]. s2 this,
+// s1/s0 the converted x/y, f3 lo, f4 hi, v1/a0 the tire, a1 the count.
 TMB_ROUTINE(0x18bab0, "tireCheckInitialDeltaZ__7Vehicle", calls, none)
 {
     uint32_t difference3;
@@ -1261,9 +1262,9 @@ firstCross:
     {
         {
             const uint32_t cs = as<Vehicle>(self)->cs;
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint64_t result = call.reg64(s1);
             const uint32_t csPlus64 = cs + 0x40;
-            if (call.callGuest(8, kMathfCrossProduct, kUpCross, {argIn64(a0, s1Value2), argIn(a1, csPlus64)})) return;
+            if (call.callGuest(8, kMathfCrossProduct, kUpCross, {argIn64(a0, result), argIn(a1, csPlus64)})) return;
         }
     upCross:
         if (call.callGuest(8, kMathfNormalize, kUpNormalized, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1))})) return;

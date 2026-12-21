@@ -105,10 +105,10 @@ TMB_ROUTINE(0x168e78, "skidmarkValidSkidMaterial__7VehicleP8_tireDat", calls, v0
     call.move(v0, a2);
 }
 TMB_RESUMES(0x168e78, 0x168eb8u);
-// void SkidMarks::skidmarkInit(void): the two index lists over the 1500 skid marks (12-byte nodes, +8 next): the
-// used list (nodes +0x17700, head +0x2a7b8) and the free list (nodes +0x1bd50, head +0x2a7bc), both ilnkListInit(..,
-// 1500, head). Every mark's age (+0x29048, a word each) = 0 and the mark goes on the free list (ilnkListAdd). +0x2a3a0
-// = 0; the cs at 0x446770 is initialised (hierInitCs), kept at +0x2a3a4, its first word = skidBuffer, and tail jump
+// void SkidMarks::skidmarkInit(void): the two index lists over the 1500 skid marks (12-byte nodes, +8 next): the used
+// list (nodes +0x17700, head +0x2a7b8) and the free list (nodes +0x1bd50, head +0x2a7bc), both ilnkListInit(.., 1500,
+// head). Every mark's age (+0x29048, a word each) = 0 and the mark goes on the free list (ilnkListAdd). +0x2a3a0 = 0;
+// the cs at 0x446770 is initialised (hierInitCs), kept at +0x2a3a4, its first word = skidBuffer, and tail jump
 // hierCsAddToCsList(cs). s2 this, s1 the mark, s0 its age word, s4/s3 the free list and head offsets, s5 0x440000.
 TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
 {
@@ -347,19 +347,18 @@ TMB_RESUMES(0x168280, 0x1682f8u, 0x168300u, 0x168330u, 0x168340u);
 // the effect, +0xa8 the effect): a material change kills the effect; materials 8 and 4 make a spray when |speed|
 // (+0x2c4) > 0.5f: a new effect (particleCreateFx at the cs, fx 0x30 for material 8, 0x31 for 4, from
 // upAndBackLeft/Right(Mud), offset (+0x3a4, +0x3ac, +0x394) with x negated for tire 3 and zeroed for tire 2 on kind
-// 0x140); its particle (particleGetParticle) gets sizes speed (+0x2d4) * 0.075f/0.1f and 0.3f/0.4f; unused tires
-// have their effect killed after the loop. Skids: with none of the flags +0x474, +0x47c, +0x48f nothing is marked;
-// +0x47c or +0x48f set a mark with the rear mode s4 = 2; with only +0x474 a mark needs speed (+0x2d4) > 0.733333f
-// and |slide| (+0x280) > 0.15f (the mark flag sp+0x30). With a mark and tire 0's material
-// valid (skidmarkValidSkidMaterial): for kind with +0x2110 set and no effect on tire 0, materials with a smc2fx entry
-// start mud effects (particleCreateFx) on tires 0 and 1 (offset x negated for 1, zero for kind 0x140); then
+// 0x140); its particle (particleGetParticle) gets sizes speed (+0x2d4) * 0.075f/0.1f and 0.3f/0.4f; unused tires have
+// their effect killed after the loop. Skids: with none of the flags +0x474, +0x47c, +0x48f nothing is marked; +0x47c
+// or +0x48f set a mark with the rear mode s4 = 2; with only +0x474 a mark needs speed (+0x2d4) > 0.733333f and
+// |slide| (+0x280) > 0.15f (the mark flag sp+0x30). With a mark and tire 0's material valid
+// (skidmarkValidSkidMaterial): for kind with +0x2110 set and no effect on tire 0, materials with a smc2fx entry start
+// mud effects (particleCreateFx) on tires 0 and 1 (offset x negated for 1, zero for kind 0x140); then
 // skidmarkAddSkidMark on the tires: 2 and 3 when +0x468 is 1, else 0 (not kind 0x140), 1, 2 and 3 (not when kind
-// 0x140 with s4 set); +0x482 = 1. Then splashes: for each tire from 0 (kind 0x140: 1, kind 0x160: 2) with
-// no spray, in the air flag +0xb8 clear and a splash (+0xbc) pending: fx 0x54 (material 8) or 0x55 (4) with
-// splashMatForTire, and +0xbc = 0. Without a mark this frame and +0x482 set, every tire's +0xa4 = -1 and +0xd4/+0xd8
-// = 0, +0x482 = 0. s1 this, s0 the tire, s3 its index, s4 the spray flag word (sp+8..) or the rear mode, s6 sp+0x10
-// (the effect offset), s7 -1, s5 8, fp 3, s2 the effect offset or the smc2fx table; sp+0x30 the mark flag, sp+0x38
-// tire 0.
+// 0x140 with s4 set); +0x482 = 1. Then splashes: for each tire from 0 (kind 0x140: 1, kind 0x160: 2) with no spray,
+// in the air flag +0xb8 clear and a splash (+0xbc) pending: fx 0x54 (material 8) or 0x55 (4) with splashMatForTire,
+// and +0xbc = 0. Without a mark this frame and +0x482 set, every tire's +0xa4 = -1 and +0xd4/+0xd8 = 0, +0x482 = 0.
+// s1 this, s0 the tire, s3 its index, s4 the spray flag word (sp+8..) or the rear mode, s6 sp+0x10 (the effect
+// offset), s7 -1, s5 8, fp 3, s2 the effect offset or the smc2fx table; sp+0x30 the mark flag, sp+0x38 tire 0.
 TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
 {
     uint32_t speed;
@@ -1461,22 +1460,22 @@ tirePlaced:
     else
     {
         {
-            const uint32_t a2Value2 = call.reg(a1) + 0x18dd2cu;
-            const uint32_t a0Value4 = call.reg(a1) + 0x17f2c0u;
-            const uint64_t s1Value = call.reg64(s1);
-            if (call.callGuest(8, kIlnkListRem, kTakenFromFree, {argIn(a0, a0Value4), argIn64(a1, s1Value), argIn(a2, a2Value2)})) return;
+            const uint32_t listTop = call.reg(a1) + 0x18dd2cu;
+            const uint32_t list = call.reg(a1) + 0x17f2c0u;
+            const uint64_t index = call.reg64(s1);
+            if (call.callGuest(8, kIlnkListRem, kTakenFromFree, {argIn(a0, list), argIn64(a1, index), argIn(a2, listTop)})) return;
         }
     takenFromFree:
         {
             const uint32_t tirePlus64 = tire + 0x40;
             const uint32_t game2 = sdata->game;
-            const uint32_t a0Value6 = game2 + 0x17ac70u;
-            const uint32_t a2Value4 = game2 + 0x18dd28u;
-            const uint64_t s1Value2 = call.reg64(s1);
+            const uint32_t list2 = game2 + 0x17ac70u;
+            const uint32_t listTop2 = game2 + 0x18dd28u;
+            const uint64_t index2 = call.reg64(s1);
             call.leave(v0, game2);
-            call.leave(a0, a0Value6);
-            call.leave64(a1, s1Value2);
-            call.leave(a2, a2Value4);
+            call.leave(a0, list2);
+            call.leave64(a1, index2);
+            call.leave(a2, listTop2);
             call.leave(s5, tirePlus64);
         }
         if (call.callGuest(8, kIlnkListAdd, kAddedToUsed)) return;
@@ -2322,18 +2321,17 @@ doneStopped:
 TMB_RESUMES(0x168ef0, 0x168fc0u, 0x168fecu, 0x168ff8u, 0x169130u, 0x169160u, 0x16916cu, 0x1691b0u, 0x169228u, 0x1692acu, 0x1692d4u, 0x169340u, 0x169350u, 0x169358u, 0x169378u, 0x1693b4u, 0x1693d8u, 0x16940cu, 0x169430u);
 // void SkidMarks::draw(void): builds the skid marks' VIF packet in skidBuffer. Nothing without a matrix (+0x2a3a0);
 // with no visible marks (+0x2a7c0) the cs (+0x2a3a4) is pointed at nothing and hidden (hierSetCsEpNode(cs, 0),
-// hierSetCsDrawMe(cs, 0)); else hierSetCsEpNode(cs, skidBuffer), hierSetCsDrawMe(cs, 1) and the packet: the
-// matrix's 9 quadwords at skidBuffer, then (0x44, 0x42), skidBuffer+0 = 0, +4 = skidBuffer + 0x90, and from +0x98 the
-// marks of the used list (head +0x2a7b8, next at +0x17708 + 12 * i, -1 ends) in batches of up to 47: UNPACK
-// 0x680040b5 | (n << 18) with 0x600100b4 and 4n, the 4 corners (3 floats each, from this + 64 * i), then 0x15000000
-// (MSCAL 0) and 0x1000103, and per mark: UNPACK 0x6c018000, the GIF tag 0x303e4000_00008004 with (0x412, first),
-// UNPACK 0x6e04c001 of 4 bytes 0, 1, 2, 3 << 24, UNPACK 0x6e04c002 of the mark's colour (+0x26168 + 4 i) with the
-// alpha min(smcSkidColors[+0x278d8 + 4 i].a, (480 - age (+0x29048 + 4 i)) / 2) << 24, UNPACK 0x75048003 of 0x10001000,
-// 0, 0x10001000, 0 (the even ones 0x1000, odd 0x10000000 or'ed), MSCNT and FLUSH; a batch with more after it adds
+// hierSetCsDrawMe(cs, 0)); else hierSetCsEpNode(cs, skidBuffer), hierSetCsDrawMe(cs, 1) and the packet: the matrix's
+// 9 quadwords at skidBuffer, then (0x44, 0x42), skidBuffer+0 = 0, +4 = skidBuffer + 0x90, and from +0x98 the marks of
+// the used list (head +0x2a7b8, next at +0x17708 + 12 * i, -1 ends) in batches of up to 47: UNPACK 0x680040b5 | (n <<
+// 18) with 0x600100b4 and 4n, the 4 corners (3 floats each, from this + 64 * i), then 0x15000000 (MSCAL 0) and
+// 0x1000103, and per mark: UNPACK 0x6c018000, the GIF tag 0x303e4000_00008004 with (0x412, first), UNPACK 0x6e04c001
+// of 4 bytes 0, 1, 2, 3 << 24, UNPACK 0x6e04c002 of the mark's colour (+0x26168 + 4 i) with the alpha
+// min(smcSkidColors[+0x278d8 + 4 i].a, (480 - age (+0x29048 + 4 i)) / 2) << 24, UNPACK 0x75048003 of 0x10001000, 0,
+// 0x10001000, 0 (the even ones 0x1000, odd 0x10000000 or'ed), MSCNT and FLUSH; a batch with more after it adds
 // 0x10000000; each batch ends 0x1000404. The words are padded to a quadword with zeros and skidBuffer+0x90 =
-// 0x60000000 | the quadword count (a DMA ret tag).
-// s6 this, s1 this + 0x20000 (+0x8000 the head words), s2 left, s3 the batch, s4/t9 the mark, s5 skidBuffer +
-// 0x90, t3 the word count, t1/a3 the write pointers.
+// 0x60000000 | the quadword count (a DMA ret tag). s6 this, s1 this + 0x20000 (+0x8000 the head words), s2 left, s3
+// the batch, s4/t9 the mark, s5 skidBuffer + 0x90, t3 the word count, t1/a3 the write pointers.
 TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
 {
     uint64_t t7Value2;

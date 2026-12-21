@@ -69,7 +69,7 @@ TMB_ROUTINE(0x1c47b8, "fontSetCursorAtSubPixel__Fiii", leaf, v0)
     call.leave(4, ((arg0 << 5) + 0x504540u)); // a0
 }
 
-// fontSetCharWidth(int, int)
+// int fontSetCharWidth(int fontIndex, int width)
 TMB_ROUTINE(0x1c4380, "fontSetCharWidth__Fii", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -80,7 +80,7 @@ TMB_ROUTINE(0x1c4380, "fontSetCharWidth__Fii", leaf, v0)
     call.leave(4, ((arg0 << 5) + 0x504540u)); // a0
 }
 
-// fontSetSpacing(int, int)
+// int fontSetSpacing(int fontIndex, int spacing)
 TMB_ROUTINE(0x1c4400, "fontSetSpacing__Fii", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -95,7 +95,7 @@ TMB_ROUTINE(0x1c4400, "fontSetSpacing__Fii", leaf, v0)
     call.leave(5, (arg1 << 4)); // a1
 }
 
-// fontSetCharSizesInPixels(int, int, int, int, int)
+// int fontSetCharSizesInPixels(int fontIndex, int width, int height, int spacing, int lineSpacing)
 TMB_ROUTINE(0x1c46c0, "fontSetCharSizesInPixels__Fiiiii", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -1321,12 +1321,11 @@ TMB_PORT_ORIGINAL(0x1c4918);
 // 0x22aba0)); always sceGsSyncPath(0, 0) and FlushCache(0); on the first frame also the CLUT's
 // (sceGsExecLoadImage(fontLoadClut, 0x22ab60)), sceGsSyncPath(0, 0), fontFirstFrame = 0. The packet (16-byte
 // quadwords at 0x504580, after fontInfo): with previousGifTagType 2 the open GIF tag (previousGifTagLocation) gets
-// its NLOOP = numFontSprites; then two closing quadwords at QuadCnt: a GIF tag (EOP, NLOOP 1, one A+D register)
-// with 0xe and an A+D write of 0 to register 0x4a (FINISH); QuadCnt += 2. FlushCache(0), then the GIF DMA channel
-// (D2) sends it: D2_QWC = QuadCnt, D2_MADR = the packet, D_STAT = 4 (channel 2's interrupt status cleared), D2_CHCR
-// = 0x101 (start, normal mode, from memory), each through its native-instruction hook first. Then
-// previousGifTagType = 1, numFontSprites = 0, QuadCnt = EndContext, previousGifTagLocation = EndContext - 2.
-// s0 the packet.
+// its NLOOP = numFontSprites; then two closing quadwords at QuadCnt: a GIF tag (EOP, NLOOP 1, one A+D register) with
+// 0xe and an A+D write of 0 to register 0x4a (FINISH); QuadCnt += 2. FlushCache(0), then the GIF DMA channel (D2)
+// sends it: D2_QWC = QuadCnt, D2_MADR = the packet, D_STAT = 4 (channel 2's interrupt status cleared), D2_CHCR =
+// 0x101 (start, normal mode, from memory), each through its native-instruction hook first. Then previousGifTagType =
+// 1, numFontSprites = 0, QuadCnt = EndContext, previousGifTagLocation = EndContext - 2. s0 the packet.
 TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
 {
     uint32_t previousGifTagType;

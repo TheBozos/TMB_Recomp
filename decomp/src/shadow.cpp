@@ -96,7 +96,7 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
 }
 TMB_RESUMES(0x15e320, 0x15e350u);
 
-// void Vehicle::shadow2ndOnOff(int on): for a vehicle of kind 0x1c0 (+0x20a8), the byte +0xc of its
+// void Vehicle::shadow2ndOnOff(int enable): for a vehicle of kind 0x1c0 (+0x20a8), the byte +0xc of its
 // shadowRocky[+0x20a4] entry = on; for kind 0x1e0, the same in shadowMinion. a2 the vehicle.
 TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
 {

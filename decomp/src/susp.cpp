@@ -1481,12 +1481,12 @@ TMB_WAITS(0x187db8);
 // void Vehicle::suspCheckTireRotation(void): eases the steering +0x54c toward targets picked by the bytes +0x474,
 // +0x48f, +0x490, +0x588, +0x58a and the state +0x1ef8 (from +0x284, +0x2c4, +0x3c8, +0x550; smoothEasyIn), and the
 // spin +0x550. Kind +0x20a8 0x180 hands the rest to TankCarUpdateTrack. Otherwise per tire (0xf0 bytes from +0x1a90,
-// s0; s4 0..3) with a node: its turn angle +0x10 -= the steering (front, index under 2) or spin, with kind 0x160
-// (and +0x2470 2) and 0x140 special cases limited by +0x2dc and 0.349066, boundFAngle; its +0x18 eases (0.05) to the
+// s0; s4 0..3) with a node: its turn angle +0x10 -= the steering (front, index under 2) or spin, with kind 0x160 (and
+// +0x2470 2) and 0x140 special cases limited by +0x2dc and 0.349066, boundFAngle; its +0x18 eases (0.05) to the
 // steering; mathfRotMatrixRPHNoTrans builds its node matrix from +0x10..+0x18, copied (mathfCopyMatrixNoTrans) to the
 // nodes +0x1ec0 / +0x1ec4 for tires 2 and 3; the +0x1ec8 node gets +0x1ecc eased and an RPH from it
-// (mathfSetFVector), then the body angles (0, +0x548 - +0x530 / 2, ...). s1 this, s5 +0x48f set, s6 0x140, s7 2,
-// fp 0x160, f20 0, f21 0.05, f22 0.349066 (f20..f22 saved at sp+0xb0..0xc0).
+// (mathfSetFVector), then the body angles (0, +0x548 - +0x530 / 2, ...). s1 this, s5 +0x48f set, s6 0x140, s7 2, fp
+// 0x160, f20 0, f21 0.05, f22 0.349066 (f20..f22 saved at sp+0xb0..0xc0).
 TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
 {
     uint32_t c0_001;
@@ -1973,8 +1973,8 @@ tireMatrix:
         }
         {
             const uint32_t a1Value = call.read<uint32_t>(vehicle2Saved);
-            const uint32_t a1Value2 = a1Value + 0x10;
-            if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec0, {argIn(a1, a1Value2)})) return;
+            const uint32_t src = a1Value + 0x10;
+            if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec0, {argIn(a1, src)})) return;
         }
     copiedTo1ec0:
          goto copiedTo1ec4;
@@ -1991,8 +1991,8 @@ L1885a0:
         }
         {
             const uint32_t a1Value3 = call.read<uint32_t>(vehicle2Saved);
-            const uint32_t a1Value4 = a1Value3 + 0x10;
-            if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec4, {argIn(a1, a1Value4)})) return;
+            const uint32_t src2 = a1Value3 + 0x10;
+            if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec4, {argIn(a1, src2)})) return;
         }
     }
 copiedTo1ec4:
@@ -2154,8 +2154,8 @@ TMB_WAITS(0x188180);
 // +0x1ddc, the tires' +0x7c). All 0: +0x554/+0x558 = 0 and +0x55c eases to 0 (smoothEasyIn 0.06, 0.001) when not 0.
 // Otherwise +0x554 = atan2f(h, sqrt(+0x3bc^2 - h^2)) with h = ((t3 - t0) + (t2 - t1)) / 2 and +0x558 = atan2f(h,
 // sqrt(+0x3b8^2 - h^2)) with h = ((t1 - t0) + (t2 - t3)) / 2 (a 0 root taken as 0.01; sqrtf called only for NaN).
-// Then the matrix +0x4a0 = RPH(+0x554, +0x558, 0) (from sp+0), mulTransVec of +0x1d80 into sp+0, and +0x55c =
-// +0x1d88 - its z - +0x1ddc. s1 this, s0 this + 0x4a0, f20 h, f21 0, f22 0.5 (saved at sp+0x40..0x50).
+// Then the matrix +0x4a0 = RPH(+0x554, +0x558, 0) (from sp+0), mulTransVec of +0x1d80 into sp+0, and +0x55c = +0x1d88
+// - its z - +0x1ddc. s1 this, s0 this + 0x4a0, f20 h, f21 0, f22 0.5 (saved at sp+0x40..0x50).
 TMB_ROUTINE(0x188738, "suspCreateSuspensionMat__7Vehicle", calls, none)
 {
     uint32_t bounce6;

@@ -194,7 +194,8 @@ done:
 TMB_RESUMES(0x1c20d8, 0x1c20e0u, 0x1c2140u, 0x1c2198u);
 TMB_WAITS(0x1c20d8);
 
-// void drawcFirstPtAsm(int a, int b): vi2 = a, vi10 = b (unhooked ctc2) and microprogram 0x548 (the first point).
+// void drawcFirstPtAsm(int pointCount, int colorCount): vi2 = a, vi10 = b (unhooked ctc2) and microprogram 0x548 (the
+// first point).
 TMB_ROUTINE(0x1c21a0, "drawcFirstPtAsm__Fii", leaf, none)
 {
     enum
@@ -213,8 +214,8 @@ TMB_ROUTINE(0x1c21a0, "drawcFirstPtAsm__Fii", leaf, none)
 }
 TMB_WAITS(0x1c21a0);
 
-// void drawcSetupAsm(float m[4][4], QwData *v): prepares the drawing microprograms: vf30 = *v (through v1: lq, then
-// qmtc2), the matrix rows to vf17-vf20, then microprogram 0x278.
+// void drawcSetupAsm(float (*matrix)[3], QwData *scale): prepares the drawing microprograms: vf30 = *v (through v1:
+// lq, then qmtc2), the matrix rows to vf17-vf20, then microprogram 0x278.
 TMB_ROUTINE(0x1c21b0, "drawcSetupAsm__FPA3_fP6QwData", leaf, none)
 {
     enum
@@ -239,8 +240,8 @@ TMB_ROUTINE(0x1c21b0, "drawcSetupAsm__FPA3_fP6QwData", leaf, none)
 TMB_WAITS(0x1c21b0);
 // void drawInit(void): uploads the VU0 drawing microcode (the DMA chain dmaVu0DrawCode) through VIF0: FlushCache(0),
 // sceGsSyncPath(0, 0), then channel 0 (VIF0) in chain mode, each register write behind its native-instruction hook:
-// D0_QWC = 0, D0_TADR = dmaVu0DrawCode & 0x0fffffff, D_STAT = 1 (channel 0's done bit cleared), D0_CHCR = 0x145. Frame 0x10,
-// ra at +0 (restored before the last write, as the original orders it).
+// D0_QWC = 0, D0_TADR = dmaVu0DrawCode & 0x0fffffff, D_STAT = 1 (channel 0's done bit cleared), D0_CHCR = 0x145.
+// Frame 0x10, ra at +0 (restored before the last write, as the original orders it).
 TMB_ROUTINE(0x1c1b20, "drawInit__Fv", calls, none)
 {
     enum
@@ -460,9 +461,9 @@ haveTrans:
     // type: v0 FVector
     {
         f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t matrix2 = call.reg64(s1);
         f[2] = 0x3f800000u;
-        const uint64_t s2Value = call.reg64(s2);
+        const uint64_t scale = call.reg64(s2);
         as<DrawNonTexSpriteFrame>(call.sp())->transX = f[1];
         f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->y);
         as<DrawNonTexSpriteFrame>(call.sp())->transY = f[0];
@@ -470,7 +471,7 @@ haveTrans:
         as<DrawNonTexSpriteFrame>(call.sp())->transW = 0x3f800000u;
         as<DrawNonTexSpriteFrame>(call.sp())->transZ = f[1];
         call.leave(at, 0x3f800000);
-        if (call.callGuest(8, kDrawcSetupAsm, kSetUp, {argIn64(a0, s1Value), argIn64(a1, s2Value)})) return;
+        if (call.callGuest(8, kDrawcSetupAsm, kSetUp, {argIn64(a0, matrix2), argIn64(a1, scale)})) return;
     }
 setUp:
     call.move(a0, n);

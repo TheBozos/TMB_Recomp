@@ -68,8 +68,8 @@ TMB_ROUTINE(0x1ee1a8, "smoothInit__FP10_smoothDatPfffffT1b", leaf, none)
     as<SmoothDat>(smoothDat)->speed = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
 }
 
-// float smoothEasyIn(float x, float target, float rate, float minStep): one step toward the target, rate times the
-// distance but at least minStep, never past it.
+// float smoothEasyIn(float current, float target, float rate, float minStep): one step toward the target, rate times
+// the distance but at least minStep, never past it.
 TMB_ROUTINE(0x1ee1c8, "smoothEasyIn__Fffff", leaf, f0)
 {
     uint32_t sum;
@@ -115,23 +115,23 @@ TMB_ROUTINE(0x1ee1c8, "smoothEasyIn__Fffff", leaf, f0)
         f[0] = target;
 }
 
-// int smoothCanIncreaseToMax(float x, float step, float max)
+// int smoothCanIncreaseToMax(float current, float step, float maxValue)
 TMB_ROUTINE(0x1ee380, "smoothCanIncreaseToMax__Ffff", leaf, v0)
 {
     call.ret(canReach(call, true));
 }
 
-// int smoothCanDecreaseToMinusMax(float x, float step, float max)
+// int smoothCanDecreaseToMinusMax(float current, float step, float maxValue)
 TMB_ROUTINE(0x1ee3f0, "smoothCanDecreaseToMinusMax__Ffff", leaf, v0)
 {
     call.ret(canReach(call, false));
 }
 
-// float smoothEasyInAngle(float from, float to, float rate, float most): an angle eased from `from` toward `to`: the
-// way round (to - from, boundFAngle at sp) times rate, at least +-most, added to from; past the target it stops at it.
-// Near the wrap (from above the constant at 0x4fa7c8 with to below the one at 0x4fa7cc, or from below the one at
-// 0x4fa7d0 with to above the first) the target is taken as from plus the way round. The result is bounded again
-// (boundFAngle at sp + 4). f20..f23 hold the arguments across the calls.
+// float smoothEasyInAngle(float fromAngle, float toAngle, float rate, float maxStep): an angle eased from `from`
+// toward `to`: the way round (to - from, boundFAngle at sp) times rate, at least +-most, added to from; past the
+// target it stops at it. Near the wrap (from above the constant at 0x4fa7c8 with to below the one at 0x4fa7cc, or
+// from below the one at 0x4fa7d0 with to above the first) the target is taken as from plus the way round. The result
+// is bounded again (boundFAngle at sp + 4). f20..f23 hold the arguments across the calls.
 TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
 {
     uint32_t result;
@@ -317,8 +317,8 @@ namespace
     }
 }
 
-// void smoothEasyInTC(float a, float b, float t, float rate): smoothEasyIn(a, b, t, rate), t and rate corrected for
-// the update rate (drak_smoothEasyInTC).
+// float smoothEasyInTC(float current, float target, float rate, float minStep): smoothEasyIn(a, b, t, rate), t and
+// rate corrected for the update rate (drak_smoothEasyInTC).
 TMB_ROUTINE(0x1ee778, "smoothEasyInTC__Fffff", calls, none)
 {
     constexpr uint32_t kSmoothEasyIn = 0x1ee1c8;
@@ -327,8 +327,8 @@ TMB_ROUTINE(0x1ee778, "smoothEasyInTC__Fffff", calls, none)
 TMB_RESUMES(0x1ee778, 0x1ee7acu, 0x1ee7ecu, 0x1ee804u);
 TMB_WAITS(0x1ee778);
 
-// void smoothEasyInAngleTC(float a, float b, float t, float rate): smoothEasyInAngle(a, b, t, rate), t and rate
-// corrected for the update rate (drak_smoothEasyInTC).
+// float smoothEasyInAngleTC(float fromAngle, float toAngle, float rate, float maxStep): smoothEasyInAngle(a, b, t,
+// rate), t and rate corrected for the update rate (drak_smoothEasyInTC).
 TMB_ROUTINE(0x1ee828, "smoothEasyInAngleTC__Fffff", calls, none)
 {
     constexpr uint32_t kSmoothEasyInAngle = 0x1ee258;

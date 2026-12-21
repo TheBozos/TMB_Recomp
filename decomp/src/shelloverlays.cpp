@@ -43,7 +43,7 @@ using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::UiMemCard;
 
-// shellSetPlayerThatPaused(int)
+// void shellSetPlayerThatPaused(int player)
 TMB_ROUTINE(0x168148, "shellSetPlayerThatPaused__Fi", leaf, none)
 {
     sdata->gPlayerThatPaused = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
@@ -310,10 +310,10 @@ TMB_ROUTINE(0x167870, "setLevelMenuFont__Fi", calls, none)
 TMB_RESUMES(0x167870, 0x1678c4u, 0x1678e8u, 0x167948u, 0x16796cu);
 TMB_WAITS(0x167870);
 
-// void initMapMenu2LevelNum(void): fills mapMenu2LevelNum, the level menu's items' levels: with the shell's
-// +0x1a360 at 2, the 19 levels 1, 0, 6, 5, 8, 10, 12, 16, 17, 3, 2, 4, 7, 9, 11, 14, 20, 15, 18; otherwise the 10
-// levels 8, 10, 12, 20, 16, 7, 9, 11, 14, 15. The original keeps some in s0-s4 (saved and put back) and leaves the
-// rest in the temporaries.
+// void initMapMenu2LevelNum(void): fills mapMenu2LevelNum, the level menu's items' levels: with the shell's +0x1a360
+// at 2, the 19 levels 1, 0, 6, 5, 8, 10, 12, 16, 17, 3, 2, 4, 7, 9, 11, 14, 20, 15, 18; otherwise the 10 levels 8,
+// 10, 12, 20, 16, 7, 9, 11, 14, 15. The original keeps some in s0-s4 (saved and put back) and leaves the rest in the
+// temporaries.
 TMB_ROUTINE(0x167988, "initMapMenu2LevelNum__Fv", leaf, none)
 {
     enum
@@ -384,8 +384,8 @@ TMB_WAITS(0x167720);
 
 // int saveOnQuitOverlay(void): the memory card's input (updateMemoryCardInput), the shell's +0x19fe4 set; with
 // +0x1a188 set the game is saved (UiMemCard::saveGame(shell + 0x19ec0, 0x54)) and, while that answers 0 and +0x19f88
-// is 1, the answer is 0. Otherwise the shell's +0x1a364, +0x1a384 and +0x1a380 are cleared and the answer is 1.
-// s0 0x18000, s1 1.
+// is 1, the answer is 0. Otherwise the shell's +0x1a364, +0x1a384 and +0x1a380 are cleared and the answer is 1. s0
+// 0x18000, s1 1.
 TMB_ROUTINE(0x1668c8, "saveOnQuitOverlay__Fv", calls, none)
 {
     uint32_t result;
@@ -472,11 +472,10 @@ TMB_RESUMES(0x1668c8, 0x1668e4u, 0x166910u);
 TMB_WAITS(0x1668c8);
 
 // int updateMemoryCardInput(void): the memory card screen's input. The shell's +0x19f88 and +0x19fd4 set to 1,
-// +0x19ff8, +0x19ffc, +0x1a004 and +0x1a000 cleared; the inputs updated (inputUpdate); then for each player
-// (game + 0x1b3db8 of them) its pad (inputGetPlayerPad): button 0x40 sets +0x19ffc, else button 0x10 sets +0x19ff8;
-// then 0x4000 sets +0x1a004 (with the shell sound 0x2a when +0x19fa8 is clear) and 0x1000 sets +0x1a000. Each
-// button found has the pad's inputs cleared (inputClearInputs). s0 the pad, s1 0x18000, s2 the player, s3 1,
-// s4 0x1b0000.
+// +0x19ff8, +0x19ffc, +0x1a004 and +0x1a000 cleared; the inputs updated (inputUpdate); then for each player (game +
+// 0x1b3db8 of them) its pad (inputGetPlayerPad): button 0x40 sets +0x19ffc, else button 0x10 sets +0x19ff8; then
+// 0x4000 sets +0x1a004 (with the shell sound 0x2a when +0x19fa8 is clear) and 0x1000 sets +0x1a000. Each button found
+// has the pad's inputs cleared (inputClearInputs). s0 the pad, s1 0x18000, s2 the player, s3 1, s4 0x1b0000.
 TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
 {
     uint64_t input;
@@ -680,14 +679,13 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
 TMB_RESUMES(0x166428, 0x166478u, 0x1664a0u, 0x1664a8u, 0x1664b8u, 0x1664d0u, 0x1664e4u, 0x1664fcu, 0x166508u, 0x166528u, 0x166530u, 0x16653cu, 0x166554u);
 TMB_WAITS(0x166428);
 
-// int wonLevelOverlay(void): the won-level screen. On level 0xe (the shell's +0x1a354) with +0x1a35c at 1: the
-// entry of the 14 at shell + 0x1a2c8 matching +0x19da4 (the last one found, else the first) picks a flag at
-// +0x1a258 + 4 * entry; at 1 it moves to +0x1a188 (and is cleared). Then the memory card's input
-// (updateMemoryCardInput). Unless on that level: the game is saved (UiMemCard::saveGame(shell + 0x19ec0, 0x54));
-// while that answers 0 with +0x19f88 at 1 the answer is 0; with +0x1a188 set the card is reset
-// (UiMemCard::reset(shell + 0x19ec0, 1)), +0x19fe4 set, the answer 0. Otherwise the screen ends: +0x1a364 set (when
-// +0x1a35c is 1 or 4, +0x1a384 cleared; else +0x1a384 set), +0x1a380 cleared, the card reset, the answer 1.
-// s0 1 on that level (then 0x18000).
+// int wonLevelOverlay(void): the won-level screen. On level 0xe (the shell's +0x1a354) with +0x1a35c at 1: the entry
+// of the 14 at shell + 0x1a2c8 matching +0x19da4 (the last one found, else the first) picks a flag at +0x1a258 + 4 *
+// entry; at 1 it moves to +0x1a188 (and is cleared). Then the memory card's input (updateMemoryCardInput). Unless on
+// that level: the game is saved (UiMemCard::saveGame(shell + 0x19ec0, 0x54)); while that answers 0 with +0x19f88 at 1
+// the answer is 0; with +0x1a188 set the card is reset (UiMemCard::reset(shell + 0x19ec0, 1)), +0x19fe4 set, the
+// answer 0. Otherwise the screen ends: +0x1a364 set (when +0x1a35c is 1 or 4, +0x1a384 cleared; else +0x1a384 set),
+// +0x1a380 cleared, the card reset, the answer 1. s0 1 on that level (then 0x18000).
 TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
 {
     uint32_t gameMode;
@@ -1589,11 +1587,12 @@ TMB_RESUMES(0x163f18, 0x163f50u, 0x163f5cu, 0x163f70u, 0x163f78u, 0x163f8cu, 0x1
 TMB_WAITS(0x163f18);
 
 // bool chooseNextLevel(void): the next level's choice: the two levels the current one leads to
-// (Shell::m_nextLevelMap, two words per level, the level at the shell's +0x18000 + 0x2354) named by their screen names
-// (Shell::m_levelScreenName, 32 bytes each) under "CHOOSE A LEVEL!" (the table at 0x4e8750 copied to sp; its first two
-// entries unused here). The selection of 2 (getCurrentMenuSelection(2, -1)); on a confirm (checkInputForExit(-1)) the
-// selected one (0 or 1) becomes the level (+0x2354) and 1 is returned; else 0. s0 the level, then the second entry's
-// address, s1 m_nextLevelMap, s2 m_levelScreenName, s3 0x18000, s4 the first entry's address, s5 the selection.
+// (Shell::m_nextLevelMap, two words per level, the level at the shell's +0x18000 + 0x2354) named by their screen
+// names (Shell::m_levelScreenName, 32 bytes each) under "CHOOSE A LEVEL!" (the table at 0x4e8750 copied to sp; its
+// first two entries unused here). The selection of 2 (getCurrentMenuSelection(2, -1)); on a confirm
+// (checkInputForExit(-1)) the selected one (0 or 1) becomes the level (+0x2354) and 1 is returned; else 0. s0 the
+// level, then the second entry's address, s1 m_nextLevelMap, s2 m_levelScreenName, s3 0x18000, s4 the first entry's
+// address, s5 the selection.
 TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
 {
     enum
@@ -1718,8 +1717,8 @@ TMB_RESUMES(0x165f88, 0x165fe8u, 0x165ff4u, 0x166028u, 0x166030u, 0x166058u, 0x1
 
 TMB_WAITS(0x165f88);
 
-// bool lostLevelOverlay(void): out of lives ("NO LIVES LEFT!" over "REPLAY" and "QUIT", the table at 0x4e8800 copied to
-// sp, printed at fixed places: fontSpritePrintXY). When the shell's +0x18000 + 0x2188 is set, the memory card is
+// bool lostLevelOverlay(void): out of lives ("NO LIVES LEFT!" over "REPLAY" and "QUIT", the table at 0x4e8800 copied
+// to sp, printed at fixed places: fontSpritePrintXY). When the shell's +0x18000 + 0x2188 is set, the memory card is
 // offered first: +0x1fe4 set, the card's input (updateMemoryCardInput), the save screen (UiMemCard::saveGame on the
 // shell's +0x19ec0, 0x54); unless it returns non-zero or +0x1f88 is not 1 that ends it with 0; else the card's +0x1ec
 // set. Then the selection of 2 (getCurrentMenuSelection(2, -1)), the items and the title; on a confirm
@@ -1727,8 +1726,8 @@ TMB_WAITS(0x165f88);
 // 0x14 or 3, and type 2 in mode 3, restart the players only (Shell::InitPlayers; +0x2384 set, +0x2380 cleared); the
 // other modes of those types save the players' state and restart the game (TheGame::SavePlayerState,
 // Shell::InitPlayers, TheGame::InitForReplay, Shell::InitPlayerLives) and set +0x2380, clearing +0x2384, as any other
-// type does without the restart; QUIT (1) clears +0x2364, +0x2384 and +0x2380. A confirm returns 1, else 0.
-// s0 0x18000, then the selection, then 0x18000 again; s1 1; a2 the shell.
+// type does without the restart; QUIT (1) clears +0x2364, +0x2384 and +0x2380. A confirm returns 1, else 0. s0
+// 0x18000, then the selection, then 0x18000 again; s1 1; a2 the shell.
 TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
 {
     uint32_t shell;
@@ -1986,13 +1985,13 @@ TMB_WAITS(0x166590);
 // table at 0x4e87c0 copied to sp, its buffer sprintf'd: "PLAYER %d WINS!" with the winner (the shell's +0x18000 +
 // 0x23a4) plus one, or "   TIE GAME    " for none (negative; then player 0 asked)). The winner's pad
 // (inputGetPlayerPad) runs the selection of 2 (getCurrentMenuSelection(2, pad)), the items, the title and the confirm
-// (checkInputForExit(pad)). REPLAY (0): +0x1e40 and +0x1e44 cleared, +0x1da8 and +0x1da4 set from +0x1db4, each active
-// vehicle (+0x580 == 1; the game's vehicles 0x2d00 bytes apart, game + 0x1b3db4 of them) cleaned up
+// (checkInputForExit(pad)). REPLAY (0): +0x1e40 and +0x1e44 cleared, +0x1da8 and +0x1da4 set from +0x1db4, each
+// active vehicle (+0x580 == 1; the game's vehicles 0x2d00 bytes apart, game + 0x1b3db4 of them) cleaned up
 // (Vehicle::vehicleCleanUp), the game cleaned up (TheGame::CleanUpForLastMan) and the players' state saved
 // (TheGame::SavePlayerState); in the game mode 3 (game + 0x1b3db0) the players restarted (Shell::InitPlayers) with
 // +0x2384 set and +0x2380 cleared, else the game restarted (Shell::InitPlayers, TheGame::InitForReplay,
-// Shell::InitPlayerLives) with +0x2380 set and +0x2384 cleared. QUIT (1) clears both. A confirm returns 1, else 0.
-// s0 the winner, then the vehicle's offset; s1 the vehicle; s2 the selection, then 0x1b0000; s3 1.
+// Shell::InitPlayerLives) with +0x2380 set and +0x2384 cleared. QUIT (1) clears both. A confirm returns 1, else 0. s0
+// the winner, then the vehicle's offset; s1 the vehicle; s2 the selection, then 0x1b0000; s3 1.
 TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
 {
     uint32_t level;
@@ -2277,10 +2276,10 @@ TMB_WAITS(0x1661c0);
 // kills (the shell's +0x18000 + 0x1e38) sprintf'd into the title's buffer; "REPLAY" and "QUIT", the table at 0x4e8930
 // copied to sp). When the memory card screen is on (+0x2188) or the kills beat the best (+0x1e3c), the card's input
 // (updateMemoryCardInput) and its endurance save (UiMemCard::saveEndurance on the shell's +0x19ec0, the kills): a 0
-// with +0x1f88 at 1 ends it with 0; else the best raised to the kills. Then with the card screen on, the card is reset
-// (UiMemCard::reset(true)), +0x1fe4 set and 0 returned. Else the selection of 2 (getCurrentMenuSelection(2, -1)), the
-// items and the title; on a confirm (checkInputForExit(-1)): REPLAY (0) resets the card (reset(true)) noting whether
-// +0x1f88 was non-zero in the card's +0x1ec, clears the kills and +0x1e34, cleans up the game
+// with +0x1f88 at 1 ends it with 0; else the best raised to the kills. Then with the card screen on, the card is
+// reset (UiMemCard::reset(true)), +0x1fe4 set and 0 returned. Else the selection of 2 (getCurrentMenuSelection(2,
+// -1)), the items and the title; on a confirm (checkInputForExit(-1)): REPLAY (0) resets the card (reset(true))
+// noting whether +0x1f88 was non-zero in the card's +0x1ec, clears the kills and +0x1e34, cleans up the game
 // (TheGame::CleanUpForEndurance), saves the players' state and restarts the game (TheGame::SavePlayerState,
 // Shell::InitPlayers, TheGame::InitForReplay, Shell::InitPlayerLives), +0x2380 set and +0x2384 cleared; QUIT (1)
 // clears both. A confirm returns 1, else 0. s0 0x18000 (0x19ec0 after REPLAY), s1 the selection, s2 0x18000; a2 the
@@ -7237,13 +7236,12 @@ TMB_WAITS(0x167af8);
 // 0x154 / 0x1a0, 0x14) in grey 0x5a, then per player i < 2 in (0x3c, 0x5a, 0x3c) at y 0x23 + 12 i: carNames[vehicle
 // (+0x3dd4 + 4 i of the game's +0x1b0000, 0x2d00 each) kind (+0x20a8) >> 5] at 0x8c, the shell's wins (+0x1a330 + 4
 // i) at 0x168 and losses (+0x1a340 + 4 i) at 0x1c8 ("%d"). Without the pad (inputIsCtlAvailable(pad, 1)) "CONTROLLER
-// UNPLUGGED" blinks in (0x50, 0xe, 0) at (0x140, 0xa0). Then by checkInputForPauseExit(pad): 0 stays (0); RESUME or
-// a cancel closes (shell +0x1a380 = 1, +0x1a384 = 0, sndContinueAllSoundsInGroup(-1), 1); QUIT sets
-// savingForQuit_963 and returns 0; vibration toggles (sndContinueAllSoundsInGroup(-1), inputSetPlayerActuator(player,
+// UNPLUGGED" blinks in (0x50, 0xe, 0) at (0x140, 0xa0). Then by checkInputForPauseExit(pad): 0 stays (0); RESUME or a
+// cancel closes (shell +0x1a380 = 1, +0x1a384 = 0, sndContinueAllSoundsInGroup(-1), 1); QUIT sets savingForQuit_963
+// and returns 0; vibration toggles (sndContinueAllSoundsInGroup(-1), inputSetPlayerActuator(player,
 // !inputUsingActuator(pad)), 1); in mode 1 item 3 sets rearViewToggle and item 4 doTweaks (with the close), in other
-// modes item 3 doTweaks; returns 1.
-// s7 pad, s6 sel, s0 the item count then the result, s3 the player, s2 the row y, s4 0x18000, fp carNames, s5 "%d",
-// s1 sp+0x40 the number text.
+// modes item 3 doTweaks; returns 1. s7 pad, s6 sel, s0 the item count then the result, s3 the player, s2 the row y,
+// s4 0x18000, fp carNames, s5 "%d", s1 sp+0x40 the number text.
 TMB_ROUTINE(0x166960, "pauseLevelOverlay__Fv", calls, none)
 {
     uint32_t checkingForSurety_962;

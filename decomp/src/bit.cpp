@@ -68,7 +68,7 @@ TMB_ROUTINE(0x20f098, "_sysbitInit", calls, none)
     call.jumpGuest(kFlush);
 }
 
-// int _sysbitNext(_sysbit *bs, int n): the next n bits, not taken.
+// int _sysbitNext(_sysbit *bitStream, int bitCount): the next n bits, not taken.
 TMB_ROUTINE(0x20f0d0, "_sysbitNext", leaf, v0)
 {
     const uint64_t window = as<Sysbit>(call.arg(0))->window;
@@ -78,7 +78,7 @@ TMB_ROUTINE(0x20f0d0, "_sysbitNext", leaf, v0)
     call.leave(v1, shift);
 }
 
-// void _sysbitFlush(_sysbit *bs, int n): n bits taken; the window refilled to 57 bits or more.
+// void _sysbitFlush(_sysbit *bitStream, int bitCount): n bits taken; the window refilled to 57 bits or more.
 TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
 {
     constexpr uint32_t kRefill = 0x20f120;
@@ -146,7 +146,7 @@ TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
 }
 TMB_RESUMES(0x20f0f0, 0x20f120u);
 
-// int _sysbitGet(_sysbit *bs, int n): the next n bits, taken.
+// int _sysbitGet(_sysbit *bitStream, int bitCount): the next n bits, taken.
 TMB_ROUTINE(0x20f188, "_sysbitGet", calls, v0)
 {
     enum : uint32_t
@@ -174,7 +174,7 @@ TMB_ROUTINE(0x20f188, "_sysbitGet", calls, v0)
 }
 TMB_RESUMES(0x20f188, 0x20f1a8u, 0x20f1b8u);
 
-// int _sysbitMarker(_sysbit *bs): the next bit, taken (a marker bit).
+// int _sysbitMarker(_sysbit *bitStream): the next bit, taken (a marker bit).
 TMB_ROUTINE(0x20f1d8, "_sysbitMarker", calls, v0)
 {
     enum : uint32_t

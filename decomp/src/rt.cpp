@@ -28,7 +28,7 @@ using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 
-// rtReturnToShell(RtReturnReason, int)
+// int rtReturnToShell(RtReturnReason reason, int delayFields)
 TMB_ROUTINE(0x15bb58, "rtReturnToShell__F14RtReturnReasoni", leaf, v0)
 {
     const int32_t gRtReturn = std::bit_cast<int32_t>(element<&GameData::gRtReturn>(sym::gRtReturn));

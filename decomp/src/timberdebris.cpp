@@ -35,7 +35,7 @@ using tmb::decomp::records::TimberDebris;
 using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Destructible;
 
-// skipInstanceProxy(_hierhead *)
+// _hierhead *skipInstanceProxy(_hierhead *node)
 TMB_ROUTINE(0x189788, "skipInstanceProxy__FP9_hierhead", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
@@ -199,8 +199,8 @@ TMB_WAITS(0x1895f8);
 
 // void TimberDebris::Deactivate(void): +0x0 cleared; its cs (+0x8) gets byte +0xc and word +0x0 cleared and its
 // angles (+0x60) from its matrix (+0x20) by mathfRPHFromMatrix; then a tail jump to TheGame::BlowDebris(game,
-// skipInstanceProxy(+0x4's +0x10), &cs + 0x10, &cs + 0x60, f12 = f13 = the float at 0x4f9408, t0 = 0, f14 = f15 =
-// the float at 0x4f940c, t1 = 360).
+// skipInstanceProxy(+0x4's +0x10), &cs + 0x10, &cs + 0x60, f12 = f13 = the float at 0x4f9408, t0 = 0, f14 = f15 = the
+// float at 0x4f940c, t1 = 360).
 TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
 {
     uint32_t blowSize;

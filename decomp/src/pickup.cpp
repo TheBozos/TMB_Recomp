@@ -47,6 +47,7 @@ using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Pickups;
 using tmb::decomp::records::FVector;
 
+// void Pickups::AddPickupEpNode(int kind, _hierhead *node)
 // AddPickupEpNode__7PickupsiP9_hierhead
 TMB_ROUTINE(0x1556a0, "AddPickupEpNode__7PickupsiP9_hierhead", leaf, v0)
 {
@@ -62,6 +63,7 @@ TMB_ROUTINE(0x1556a0, "AddPickupEpNode__7PickupsiP9_hierhead", leaf, v0)
     }
 }
 
+// int Pickups::AddPickupsByTypeEntry(int entryIndex)
 // AddPickupsByTypeEntry__7Pickupsi
 TMB_ROUTINE(0x1559a0, "AddPickupsByTypeEntry__7Pickupsi", leaf, v0)
 {
@@ -84,6 +86,7 @@ TMB_ROUTINE(0x1559a0, "AddPickupsByTypeEntry__7Pickupsi", leaf, v0)
     call.leave(8, product2); // t0
 }
 
+// int Pickups::pickupGetPickupsWeaponType(_cs *pickupCs)
 // pickupGetPickupsWeaponType__7PickupsP3_cs
 TMB_ROUTINE(0x156498, "pickupGetPickupsWeaponType__7PickupsP3_cs", leaf, v0)
 {
@@ -385,14 +388,14 @@ TMB_ROUTINE(0x155a68, "ChangePickupType__7Pickupsii", calls, none)
         call.leave(v1, self + (type << 2));
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0xc));
         {
-            const uint32_t a1Value = call.read<uint32_t>(call.reg(v1));
+            const uint32_t node = call.read<uint32_t>(call.reg(v1));
             const uint32_t pickupSlot = self + call.reg(v0) + 0x44;
             // type: pickupSlot PickupSlot
             const uint32_t cs = as<PickupSlot>(pickupSlot)->cs;
             as<PickupSlot>(pickupSlot)->kind = type;
             call.leave(v0, pickupSlot);
             call.leave(a0, cs);
-            call.leave(a1, a1Value);
+            call.leave(a1, node);
         }
         if (call.callGuest(8, kSetCsEpNode, kNoded))
             return;
@@ -462,9 +465,9 @@ TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
 }
 TMB_RESUMES(0x156440, 0x156458u);
 
-// void Pickups::InitPickupsBefore(void): regenMultiplier 2; the words +0 and the counts +0x2114 and +0x215c (17
-// each) cleared; each entry's three words cleared and each by-type row set to -1; oldRegenMultiplier 2;
-// LoadRegenTimes; +0x2270 and +0x2158 cleared. s0 this; a2 the count down; f0 2.
+// void Pickups::InitPickupsBefore(void): regenMultiplier 2; the words +0 and the counts +0x2114 and +0x215c (17 each)
+// cleared; each entry's three words cleared and each by-type row set to -1; oldRegenMultiplier 2; LoadRegenTimes;
+// +0x2270 and +0x2158 cleared. s0 this; a2 the count down; f0 2.
 TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
 {
     enum
@@ -1098,18 +1101,17 @@ advance:
                         {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1564d0, 0x156530u, 0x156544u);
-// void Pickups::InitPickupsAfter(void): makes the pickups' coordinate systems and their regeneration times.
-// Each of the 105 pickup slots (12 bytes from +0x44; +8 its cs, here walked from +0x4c to +0x538) without a cs gets
-// one from csCreate, added with hierCsAddToCsList and its +0xd set to 1. The 17 counters at +0x2228 are zeroed. Then
-// MIN_REGEN_COUNT and MAX_REGEN_COUNT (17 words each, seconds) are filled per level: the game's +0x1b3db0 (0..20;
-// a jump table at 0x4e75e0, 19 and anything above 20 the default 60/120) picks a case, and in most cases the player
-// count (+0x1b3db8: 1, 2, other) picks one of three fills, with a few entries (slot 0 at +0, slot 8 at +0x20,
-// slot 9 at +0x24) set apart. Mode 4 (the game's +0x1ae650) scales every min and max by 75/100 (divide traps kept
-// as in the original). Finally regenMultiplier = 1.0 and, per kind, +0x21a0 = min * 60, +0x21e4 = max * 60,
-// tweakMinRegenCount / tweakMaxRegenCount = min / max (through a float multiply by 1.0).
-// s0 the cs slot, s3 the end (+0x538), s4 1, s1/s2 0x250000 (the bases of MIN_REGEN_COUNT/MAX_REGEN_COUNT), s5 this +
-// 0x2228, s6 this + 0x21a0, s7 this + 0x21e4, t2 game. Label names: levelN is level N's case, levelNB.. its branches,
-// kLevelNFillK its fill loops.
+// void Pickups::InitPickupsAfter(void): makes the pickups' coordinate systems and their regeneration times. Each of
+// the 105 pickup slots (12 bytes from +0x44; +8 its cs, here walked from +0x4c to +0x538) without a cs gets one from
+// csCreate, added with hierCsAddToCsList and its +0xd set to 1. The 17 counters at +0x2228 are zeroed. Then
+// MIN_REGEN_COUNT and MAX_REGEN_COUNT (17 words each, seconds) are filled per level: the game's +0x1b3db0 (0..20; a
+// jump table at 0x4e75e0, 19 and anything above 20 the default 60/120) picks a case, and in most cases the player
+// count (+0x1b3db8: 1, 2, other) picks one of three fills, with a few entries (slot 0 at +0, slot 8 at +0x20, slot 9
+// at +0x24) set apart. Mode 4 (the game's +0x1ae650) scales every min and max by 75/100 (divide traps kept as in the
+// original). Finally regenMultiplier = 1.0 and, per kind, +0x21a0 = min * 60, +0x21e4 = max * 60, tweakMinRegenCount
+// / tweakMaxRegenCount = min / max (through a float multiply by 1.0). s0 the cs slot, s3 the end (+0x538), s4 1,
+// s1/s2 0x250000 (the bases of MIN_REGEN_COUNT/MAX_REGEN_COUNT), s5 this + 0x2228, s6 this + 0x21a0, s7 this +
+// 0x21e4, t2 game. Label names: levelN is level N's case, levelNB.. its branches, kLevelNFillK its fill loops.
 TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
 {
     uint32_t asFloat;

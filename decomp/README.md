@@ -399,6 +399,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | argnames (callee bodies), prototype comments | a callee's own first read of an argument register into a named local is that parameter's name when no header gives it; the hot math and hier helpers' prototype comments name their parameters (`mathfAddVector(_fvector *sum, _fvector *lhs, _fvector *rhs)`): 1,172 locals | v80 |
 | argnames (balanced prototypes, library) | prototypes with parenthesized parameters (`float (*matrix)[3]`) parse; libgcc's soft double and the C library's string/memory routines get their parameter names from a table (`lhs`, `rhs`, `buffer`, `format`); more prototype comments: 934 locals | v81 |
 | protos | tools/tmb_decomp_protos.py <spec>: prototype comments from `0xADDR|prototype` specs (a header's own leading prototype replaced, else one added above it); the 48 most-called callees with generic arguments: 592 locals | v82 |
+| protos (every called routine) | prototype comments for all 926 called routines that had none (agents, from bodies, headers, mangling and callers; specs\protos2-out*.txt): 873 headers' leading prototypes replaced, 53 added; 179 locals | v83 |
 
 ## Done
 

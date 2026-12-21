@@ -797,18 +797,18 @@ TMB_WAITS(0x1cec90);
 // void hdColGrid(void): the height query against the collision grid's objects. hdClosestResult's hit byte (+0x30) is
 // cleared; with hdEndPt inside the grid (colGrid: +0xc/+0x10 the minimum x/y, +0x14/+0x18 the maximum, +8 the cell
 // size, the short +4 the row length) its cell (floorf of each coordinate, row * length + column; colGrid + 0x20 the
-// cells) gives a list (s5; +0 next, +4 the item: +4 the count, +8 the node pointers) walked to the end. For each item:
-// hdCurStack (s0) reset (hdMatIdx, hdStackIdx, +0x30 = 0, the bits of the doubleword +0x28 cleared but bit 32 set,
-// its node half 0), a unit matrix at hdMatStack, the query hdStartPt..hdEndPt copied in, tracingGrid 1. Its leading
-// nodes (all but the last, by the node type: the low 6 bits of the first word, the table at 0x4f2750) are walked:
-// 1 a sphere (hdHatSphereTestAsm unless flags +0xa say 8: miss, 4: hit), 3 a translation (both points less +0x10),
-// 4 a transform (points less +0x40.., turned by the matrix +0x10, the matrix stacked by mathfMulMatrix3x3 while
-// hdMatIdx < 1200), 6/0x1f a switch (the child chosen by the byte +8, a word or a 0x14 record, must be the next node),
-// 0x11 animTrans (hdAnimTransNode), 0x19 the animation instance kept in hdCurStack + 0x30, 9 a stop; a node that
-// fails sets s6 (done with the item). When none failed, the last node is pushed (hdPush, with the doubleword +0x28
-// bits of hdCurStack carried into hdStack's first entry) and hdHatTraverse runs; a hit in hdResult (+0x30) higher
-// than hdClosestResult's (z +8) is copied to it (64 bytes). f20 saved at sp + 0xb0; s0 the node, s2 the node index,
-// s3 a node, s4 its matrix, s5 the list, s6 the item failed, s7/fp 0x540000.
+// cells) gives a list (s5; +0 next, +4 the item: +4 the count, +8 the node pointers) walked to the end. For each
+// item: hdCurStack (s0) reset (hdMatIdx, hdStackIdx, +0x30 = 0, the bits of the doubleword +0x28 cleared but bit 32
+// set, its node half 0), a unit matrix at hdMatStack, the query hdStartPt..hdEndPt copied in, tracingGrid 1. Its
+// leading nodes (all but the last, by the node type: the low 6 bits of the first word, the table at 0x4f2750) are
+// walked: 1 a sphere (hdHatSphereTestAsm unless flags +0xa say 8: miss, 4: hit), 3 a translation (both points less
+// +0x10), 4 a transform (points less +0x40.., turned by the matrix +0x10, the matrix stacked by mathfMulMatrix3x3
+// while hdMatIdx < 1200), 6/0x1f a switch (the child chosen by the byte +8, a word or a 0x14 record, must be the next
+// node), 0x11 animTrans (hdAnimTransNode), 0x19 the animation instance kept in hdCurStack + 0x30, 9 a stop; a node
+// that fails sets s6 (done with the item). When none failed, the last node is pushed (hdPush, with the doubleword
+// +0x28 bits of hdCurStack carried into hdStack's first entry) and hdHatTraverse runs; a hit in hdResult (+0x30)
+// higher than hdClosestResult's (z +8) is copied to it (64 bytes). f20 saved at sp + 0xb0; s0 the node, s2 the node
+// index, s3 a node, s4 its matrix, s5 the list, s6 the item failed, s7/fp 0x540000.
 TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
 {
     uint32_t fromY;
@@ -1115,11 +1115,11 @@ case1cf068:
             goto sphereResult;
     }
     {
-        const uint32_t a1Value3 = call.reg(s7) - 0x33d0;
+        const uint32_t startPoint = call.reg(s7) - 0x33d0;
         f[12] = std::bit_cast<uint32_t>(as<hiergroup>(hdCurStack)->radiusSq);
         const uint32_t hdCurStackPlus16 = hdCurStack + 0x10;
-        const uint32_t a2Value = a1Value3 + 0x10;
-        if (call.callGuest(8, kHdHatSphereTestAsm, kSphereTested, {argIn(a0, hdCurStackPlus16), argIn(a1, a1Value3), argIn(a2, a2Value)})) return;
+        const uint32_t endPoint = startPoint + 0x10;
+        if (call.callGuest(8, kHdHatSphereTestAsm, kSphereTested, {argIn(a0, hdCurStackPlus16), argIn(a1, startPoint), argIn(a2, endPoint)})) return;
     }
 sphereTested:
     call.leave(t0, as<HierGridCell>(list)->nodes);
@@ -1768,11 +1768,11 @@ sphereNode:
                 if (!c)
                 {
                     {
-                        const uint32_t a1Value = call.reg(s4) - 0x33d0;
+                        const uint32_t startPoint = call.reg(s4) - 0x33d0;
                         f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s1))->radiusSq);
-                        const uint32_t a0Value = call.reg(s1) + 0x10;
-                        const uint32_t a2Value = a1Value + 0x10;
-                        if (call.callGuest(8, kHdHatSphereTestAsm, kSphereTested, {argIn(a0, a0Value), argIn(a1, a1Value), argIn(a2, a2Value)})) return;
+                        const uint32_t center = call.reg(s1) + 0x10;
+                        const uint32_t endPoint = startPoint + 0x10;
+                        if (call.callGuest(8, kHdHatSphereTestAsm, kSphereTested, {argIn(a0, center), argIn(a1, startPoint), argIn(a2, endPoint)})) return;
                     }
                 }
             }
@@ -2862,9 +2862,9 @@ done:
     return finish();
 }
 TMB_RESUMES(0x1cfe38, 0x1cfe84u, 0x1cffc4u, 0x1cfff4u, 0x1d0004u, 0x1d001cu, 0x1d0028u, 0x1d0048u, 0x1d0058u, 0x1d006cu, 0x1d008cu, 0x1d009cu, 0x1d00a8u, 0x1d00b8u, 0x1d00c8u, 0x1d00d4u, 0x1d00e4u, 0x1d011cu, 0x1d0160u);
-// int hdHatSphereTestAsm(_fvector *a, float r, _fvector *b, _fvector *c): a sphere test run by the VU0
-// microprogram at 0xab0. When 250000.0 < r (f12) the answer is 1 without a test; else vf12 = *a, vf11 = *b,
-// vf13 = *c, vcallms 0xab0 (a native-instruction hook at 0x1cf7e0 first) and the answer is vi3.
+// int hdHatSphereTestAsm(_fvector *center, float radius, _fvector *startPoint, _fvector *endPoint): a sphere test run
+// by the VU0 microprogram at 0xab0. When 250000.0 < r (f12) the answer is 1 without a test; else vf12 = *a, vf11 =
+// *b, vf13 = *c, vcallms 0xab0 (a native-instruction hook at 0x1cf7e0 first) and the answer is vi3.
 TMB_ROUTINE(0x1cf7c0, "hdHatSphereTestAsm__FP8_fvectorfT0T0", leaf, none)
 {
     uint32_t limit;

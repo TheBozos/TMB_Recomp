@@ -242,8 +242,8 @@ finish:
 }
 TMB_RESUMES(0x1fef78, 0x1fef8cu, 0x1fefb0u, 0x1ff108u, 0x1ff110u, 0x1ff144u);
 
-// int zipFlush(u_long n): the window's n new bytes are output: G_crc32val = zipCrc32(G_crc32val, outFileBuf, n);
-// outFileBuf += n (the window is the output itself); G_outSize -= n. Returns 0.
+// int zipFlush(unsigned long byteCount): the window's n new bytes are output: G_crc32val = zipCrc32(G_crc32val,
+// outFileBuf, n); outFileBuf += n (the window is the output itself); G_outSize -= n. Returns 0.
 TMB_ROUTINE(0x1ff158, "zipFlush__FUl", calls, none)
 {
     enum
@@ -389,11 +389,12 @@ finish:
 }
 TMB_RESUMES(0x1ff1b0, 0x1ff1c4u, 0x1ff1e8u, 0x1ff1f0u, 0x1ff264u);
 
-// int zipInflateCodes(huft *tl, huft *td, int bl, int bd): inflate.c's inflate_codes: decodes literal/length and
-// distance codes with the tables tl, td (lookup bits bl, bd; mask_bits at 0x4f3820) into the 512 KB window
-// (outFileWindow, G_windowPos), pulling bytes with zipGetChar into G_bitBucket/G_bitCount; a literal is stored, a
-// length/distance pair copies from earlier in the window (memcpy when the ranges don't overlap, else byte by byte),
-// each full window zipFlush(0x80000); returns 1 on a bad code (e == 99), 0 at the end-of-block code.
+// int zipInflateCodes(huft *literalTable, huft *distanceTable, int literalBits, int distanceBits): inflate.c's
+// inflate_codes: decodes literal/length and distance codes with the tables tl, td (lookup bits bl, bd; mask_bits at
+// 0x4f3820) into the 512 KB window (outFileWindow, G_windowPos), pulling bytes with zipGetChar into
+// G_bitBucket/G_bitCount; a literal is stored, a length/distance pair copies from earlier in the window (memcpy when
+// the ranges don't overlap, else byte by byte), each full window zipFlush(0x80000); returns 1 on a bad code (e ==
+// 99), 0 at the end-of-block code.
 TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
 {
     uint32_t outFileBuf;
@@ -1054,8 +1055,8 @@ resume1ff6f4:
 TMB_RESUMES(0x1ff278, 0x1ff2f0u, 0x1ff2f4u, 0x1ff300u, 0x1ff308u, 0x1ff328u, 0x1ff360u, 0x1ff380u, 0x1ff388u, 0x1ff3acu, 0x1ff3b4u, 0x1ff3e4u, 0x1ff418u, 0x1ff428u, 0x1ff440u, 0x1ff448u, 0x1ff46cu, 0x1ff470u, 0x1ff4a8u, 0x1ff4b0u, 0x1ff4d0u, 0x1ff508u, 0x1ff510u, 0x1ff518u, 0x1ff530u, 0x1ff538u, 0x1ff55cu, 0x1ff564u, 0x1ff594u, 0x1ff5a8u, 0x1ff5b0u, 0x1ff5d4u, 0x1ff5e0u, 0x1ff620u, 0x1ff638u, 0x1ff63cu, 0x1ff67cu, 0x1ff688u, 0x1ff68cu, 0x1ff6b0u, 0x1ff6c0u, 0x1ff6ccu, 0x1ff6dcu, 0x1ff6f4u);
 TMB_WAITS(0x1ff278);
 
-// int zipFreeHuffmanTable(huft *t): inflate.c's huft_free: frees the linked list of table blocks (each malloc'd block's
-// link at its -4: q = (t - 1)->v.t). Returns 0.
+// int zipFreeHuffmanTable(huft *table): inflate.c's huft_free: frees the linked list of table blocks (each malloc'd
+// block's link at its -4: q = (t - 1)->v.t). Returns 0.
 TMB_ROUTINE(0x1ff728, "zipFreeHuffmanTable__FP4huft", calls, none)
 {
     enum
@@ -2418,8 +2419,8 @@ TMB_WAITS(0x1ffef8);
 // int zipInflateBlockFixed(void): inflate.c's inflate_fixed: the fixed Huffman tables, built once and kept
 // (G_fixedTlen/G_fixedBlen: lengths 8 for 0..143, 9 to 255, 7 to 279, 8 to 287 on the stack, zipBuildHuffmanTable(l,
 // 288, 257, cplens (0x4f3898), cplext (0x4f38d8), &G_fixedTlen, &G_fixedBlen = 7); G_fixedTdist/G_fixedBdist: 30
-// lengths 5, zipBuildHuffmanTable(l, 30, 0, cpdist (0x4f3918), cpdext (0x4f3958), .., G_fixedBdist = 5); a build result
-// > 1 frees and returns it); then zipInflateCodes(G_fixedTlen, G_fixedTdist, G_fixedBlen, G_fixedBdist) != 0.
+// lengths 5, zipBuildHuffmanTable(l, 30, 0, cpdist (0x4f3918), cpdext (0x4f3958), .., G_fixedBdist = 5); a build
+// result > 1 frees and returns it); then zipInflateCodes(G_fixedTlen, G_fixedTdist, G_fixedBlen, G_fixedBdist) != 0.
 TMB_ROUTINE(0x2000c0, "zipInflateBlockFixed__Fv", calls, none)
 {
     uint32_t v0Value;
@@ -2613,8 +2614,8 @@ afterZipInflateCodes:
 TMB_RESUMES(0x2000c0, 0x2000e0u, 0x200108u, 0x200130u, 0x200160u, 0x20017cu, 0x2001acu, 0x2001c0u, 0x2001c8u, 0x200214u, 0x20022cu, 0x20023cu, 0x200240u, 0x200250u);
 TMB_WAITS(0x2000c0);
 
-// int zipInflateBlockDynamic(void): inflate.c's inflate_dynamic: reads HLIT, HDIST, HCLEN, the code-length code lengths
-// in border order (0x4f3848), builds that table (zipBuildHuffmanTable(.., 19, 19, ..), bit lengths at sp +
+// int zipInflateBlockDynamic(void): inflate.c's inflate_dynamic: reads HLIT, HDIST, HCLEN, the code-length code
+// lengths in border order (0x4f3848), builds that table (zipBuildHuffmanTable(.., 19, 19, ..), bit lengths at sp +
 // 0x4f0/+0x4f4), decodes the literal/length and distance code lengths (with the repeat codes 16, 17, 18), frees it,
 // builds the two tables (with cplens/cplext and cpdist/cpdext; a failure prints "!! Problems in building huffman
 // tables. Error %i\n"), zipInflateCodes, frees both. Returns 0, or the inflate.c error codes.
@@ -3481,9 +3482,9 @@ resume2008bc:
 TMB_RESUMES(0x200260, 0x2002a0u, 0x2002a8u, 0x2002ccu, 0x2002d8u, 0x200300u, 0x200308u, 0x20032cu, 0x200338u, 0x200360u, 0x200368u, 0x200384u, 0x2003e0u, 0x2003f0u, 0x2003f8u, 0x20041cu, 0x200428u, 0x200460u, 0x20047cu, 0x200488u, 0x2004b4u, 0x2004d8u, 0x200500u, 0x200504u, 0x200510u, 0x200518u, 0x200548u, 0x200558u, 0x200560u, 0x200580u, 0x2005d0u, 0x2005e8u, 0x2005f0u, 0x20060cu, 0x200650u, 0x200674u, 0x200688u, 0x200690u, 0x2006acu, 0x2006f0u, 0x200718u, 0x200720u, 0x200734u, 0x200780u, 0x2007a0u, 0x2007a4u, 0x2007acu, 0x2007bcu, 0x2007fcu, 0x20081cu, 0x200824u, 0x200854u, 0x20086cu, 0x200884u, 0x20088cu, 0x200894u, 0x2008a0u, 0x2008acu, 0x2008b0u, 0x2008b8u, 0x2008bcu);
 TMB_WAITS(0x200260);
 
-// int zipInflateBlock(int *e): one deflate block: *e = the last-block bit; the 2-bit type picks zipInflateBlockStored
-// (0), zipInflateBlockFixed (1), zipInflateBlockDynamic (2); returns its result, 2 for a bad type. The bits come from
-// G_bitBucket/G_bitCount, refilled by zipGetChar; mask_bits at 0x4f3820.
+// int zipInflateBlock(int *lastBlock): one deflate block: *e = the last-block bit; the 2-bit type picks
+// zipInflateBlockStored (0), zipInflateBlockFixed (1), zipInflateBlockDynamic (2); returns its result, 2 for a bad
+// type. The bits come from G_bitBucket/G_bitCount, refilled by zipGetChar; mask_bits at 0x4f3820.
 TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
 {
     uint32_t g_bitCount;
@@ -3840,8 +3841,8 @@ TMB_PORT_ORIGINAL(0x200a20);
 TMB_WAITS(0x200a20);
 
 // int zipGetChar(void): the next archive byte: *zipFileBuf++; when zipFileBuf is past the 512 KB read buffer
-// (hierGetBigBufAddr() + 0x7ffff), the next half meg is read first (fileReads(G_FileName, buffer, whichHalfMeg++)) and
-// zipFileBuf restarts at the buffer.
+// (hierGetBigBufAddr() + 0x7ffff), the next half meg is read first (fileReads(G_FileName, buffer, whichHalfMeg++))
+// and zipFileBuf restarts at the buffer.
 TMB_ROUTINE(0x200b80, "zipGetChar__Fv", calls, none)
 {
     uint32_t v0Value2;

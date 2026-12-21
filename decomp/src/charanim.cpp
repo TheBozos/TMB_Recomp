@@ -39,7 +39,7 @@ using tmb::decomp::records::SkeletonStackEntry;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::AnimChannelArray;
 
-// skeletonPop(_skeletonStack **, _hierhead **)
+// int skeletonPop(_skeletonStack **stackTop, _hierhead **hierHead)
 TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
 {
     const int32_t curStackIndex = std::bit_cast<int32_t>(sdata->curStackIndex);

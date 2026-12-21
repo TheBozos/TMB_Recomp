@@ -41,9 +41,9 @@ using tmb::decomp::records::FVector;
 // DebrisStuff holds five Debris records of 0xb20 bytes from +0. A record has 64 pieces: a word each at +0x920 and
 // +0xa20, three words each at +0x120 and +0x520 (0x10 apart).
 
-// void DebrisStuff::InitBefore(): for each record: +0 and +4 cleared; for each piece +0xa20 = -1, its words at
-// +0x120 and +0x520 and +0x920 cleared. a1 / a3 the record and the next, a2 the pieces left minus one; a1, v0 and
-// v1 walk the +0xa20, +0x120 and +0x920 words; t0 -1; t1 / t2 the +0x920 / +0xa20 offsets from this; t3 = t4 = 0xb20.
+// void DebrisStuff::InitBefore(void): for each record: +0 and +4 cleared; for each piece +0xa20 = -1, its words at
+// +0x120 and +0x520 and +0x920 cleared. a1 / a3 the record and the next, a2 the pieces left minus one; a1, v0 and v1
+// walk the +0xa20, +0x120 and +0x920 words; t0 -1; t1 / t2 the +0x920 / +0xa20 offsets from this; t3 = t4 = 0xb20.
 TMB_ROUTINE(0x120228, "InitBefore__11DebrisStuff", calls, none)
 {
     enum
@@ -120,8 +120,8 @@ piece:
 }
 TMB_RESUMES(0x120228, 0x120248u, 0x120270u);
 
-// void DebrisStuff::InitAfter(): each record's 64 +0x920 words = csCreate(), each added with hierCsAddToCsList. s0
-// the word, s1 the pieces left minus one, s2 the next record, s3 this + 0x920, s4 0xb20; v1 the record.
+// void DebrisStuff::InitAfter(void): each record's 64 +0x920 words = csCreate(), each added with hierCsAddToCsList.
+// s0 the word, s1 the pieces left minus one, s2 the next record, s3 this + 0x920, s4 0xb20; v1 the record.
 TMB_ROUTINE(0x1202c0, "InitAfter__11DebrisStuff", calls, none)
 {
     enum
@@ -200,9 +200,10 @@ added:
 }
 TMB_RESUMES(0x1202c0, 0x1202f0u, 0x120300u, 0x120308u, 0x120314u);
 
-// void DebrisStuff::InitForReplay(): as InitBefore, but the +0x920 words are kept (each one's byte +0xc cleared when
-// it is set) and +0xa20 = -1, the +0x120 and +0x520 words cleared. a2 / a1 / v0 walk the +0xa20, +0x920 and +0x120
-// words, a3 the pieces left minus one, t0 the next record, t1 -1, t2 / t3 the +0x920 / +0xa20 offsets, t4 = t5 = 0xb20.
+// void DebrisStuff::InitForReplay(void): as InitBefore, but the +0x920 words are kept (each one's byte +0xc cleared
+// when it is set) and +0xa20 = -1, the +0x120 and +0x520 words cleared. a2 / a1 / v0 walk the +0xa20, +0x920 and
+// +0x120 words, a3 the pieces left minus one, t0 the next record, t1 -1, t2 / t3 the +0x920 / +0xa20 offsets, t4 = t5
+// = 0xb20.
 TMB_ROUTINE(0x120350, "InitForReplay__11DebrisStuff", calls, none)
 {
     enum
@@ -283,8 +284,8 @@ piece:
 }
 TMB_RESUMES(0x120350, 0x120370u, 0x120398u);
 
-// void DebrisStuff::Update(): t = timerGetFrameTime(); for each record in use (word +0 set): when 15 < t its +8 = 2,
-// then Debris::Update(record). s0 the record, s1 this + 0x37a0 (the end), s2 2; f20 the frame time, f21 15.
+// void DebrisStuff::Update(void): t = timerGetFrameTime(); for each record in use (word +0 set): when 15 < t its +8 =
+// 2, then Debris::Update(record). s0 the record, s1 this + 0x37a0 (the end), s2 2; f20 the frame time, f21 15.
 TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
 {
     enum
@@ -366,14 +367,14 @@ record:
 }
 TMB_RESUMES(0x1203f0, 0x12041cu, 0x120430u, 0x120450u);
 TMB_WAITS(0x1203f0);
-// void Debris::Update(void): moves the 64 debris pieces (hier pointers at +0x920, particle fx at +0xa20, velocity
-// at +0x120 + 16 i, spin at +0x520 + 16 i, bounce count at +0xc + 4 i). For 360 frames (+4): on slow frames
-// (frame time > 15) every even piece is hidden (hier +0xc = 0) and its fx killed. Each visible piece moves by its
-// velocity, falls by gravity (+0x110), spins (angles +0x60.. bounded, rotation matrix +0x20 rebuilt), and finds the
-// ground by mode +8: 0 terrainGetQuickHAT, 1 a fixed floor (+0x10c), 2 none (1000), else hdHatTest 5 above minus 5.2.
-// Below ground (outside mode 2): the first two bounces damp the velocity (0.65, the fall reversed at 0.4) and halve
-// the spin; later it settles (velocity halved, height eased onto the ground, spin stopped, angles eased to 0 or pi).
-// After 360 frames everything is cleared and all fx killed. f20..f25 saved at sp+0xb0..sp+0xd8.
+// void Debris::Update(void): moves the 64 debris pieces (hier pointers at +0x920, particle fx at +0xa20, velocity at
+// +0x120 + 16 i, spin at +0x520 + 16 i, bounce count at +0xc + 4 i). For 360 frames (+4): on slow frames (frame time
+// > 15) every even piece is hidden (hier +0xc = 0) and its fx killed. Each visible piece moves by its velocity, falls
+// by gravity (+0x110), spins (angles +0x60.. bounded, rotation matrix +0x20 rebuilt), and finds the ground by mode
+// +8: 0 terrainGetQuickHAT, 1 a fixed floor (+0x10c), 2 none (1000), else hdHatTest 5 above minus 5.2. Below ground
+// (outside mode 2): the first two bounces damp the velocity (0.65, the fall reversed at 0.4) and halve the spin;
+// later it settles (velocity halved, height eased onto the ground, spin stopped, angles eased to 0 or pi). After 360
+// frames everything is cleared and all fx killed. f20..f25 saved at sp+0xb0..sp+0xd8.
 TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
 {
     uint32_t velocities8;
@@ -1650,7 +1651,7 @@ checkOpcode4:
     {
         as<DebrisStuffBlowDebrisFrame>(call.sp())->piecesBase = call.reg(a0);
         const uint64_t a0Value6 = call.reg64(a0);
-        const uint64_t s4Value = call.reg64(s4);
+        const uint64_t node = call.reg64(s4);
         f[21] = 0x3d4ccccdu; // 0.05f
         f[22] = 0x3e99999au; // 0.3f
         const uint32_t s0Value5 = pieceOffset6 + call.reg(s1);
@@ -1658,7 +1659,7 @@ checkOpcode4:
         // type: s0Value6 Debris 0x920
         const uint32_t pieces10 = element<&Debris::pieces>(s0Value6);
         call.leave(a0, pieces10);
-        call.leave64(a1, s4Value);
+        call.leave64(a1, node);
         call.leave(s0, s0Value6);
         call.leave64(s2, a0Value6);
     }
@@ -1849,8 +1850,8 @@ createFx:
             const uint32_t s0Value10 = fxBase2 + call.reg(s0);
             // type: s0Value10 Debris 0xa20
             element<&Debris::fx>(s0Value10) = call.reg(v0);
-            const uint64_t v0Value18 = call.reg64(v0);
-            call.leave64(a0, v0Value18);
+            const uint64_t index = call.reg64(v0);
+            call.leave64(a0, index);
             call.leave(s0, s0Value10);
         }
         if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle)) return;

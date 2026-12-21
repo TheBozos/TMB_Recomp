@@ -25,7 +25,8 @@ using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::AudioDec;
 
-// audioDecBeginPut(P8AudioDecPPUcPiT1T2)
+// int audioDecBeginPut(AudioDec *audioDec, unsigned char **firstBuffer, int *firstSize, unsigned char **secondBuffer,
+// int *secondSize)
 TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
 {
     const uint32_t audioDec = call.arg(0);
@@ -132,11 +133,11 @@ TMB_ROUTINE(0x200c08, "audioDecCreate__FP8AudioDecPUcii", calls, none)
             element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x50) = 0;
             element<&GameData::audioDec>(static_cast<uint32_t>(a0Value) + 0x48) = static_cast<uint32_t>(audioDec2);
             const uint64_t v0Value3 = audioDec2;
-            const uint64_t a0Value2 = audioDec2;
+            const uint64_t bufferSize = audioDec2;
             const uint64_t s0Value = a0Value;
             audioDec = static_cast<uint32_t>(s0Value);
             call.leave64(v0, v0Value3);
-            call.leave64(a0, a0Value2);
+            call.leave64(a0, bufferSize);
             call.leave(a1, 0x400);
             call.leave(a2, 0);
             call.leave(a3, 6);
@@ -158,8 +159,8 @@ TMB_RESUMES(0x200c08, 0x200c5cu);
 TMB_PORT_ORIGINAL(0x200c08);
 TMB_WAITS(0x200c08);
 
-// int audioDecReset(AudioDec *ad): sndResetMovieSound(); state, header count, put, count, total, IOP position, pause
-// position and total sent (+0, +0x2c, +0x34, +0x38, +0x40, +0x4c, +0x50, +0x54) cleared. Returns 1.
+// int audioDecReset(AudioDec *audioDec): sndResetMovieSound(); state, header count, put, count, total, IOP position,
+// pause position and total sent (+0, +0x2c, +0x34, +0x38, +0x40, +0x4c, +0x50, +0x54) cleared. Returns 1.
 TMB_ROUTINE(0x200c80, "audioDecReset__FP8AudioDec", calls, none)
 {
     enum
@@ -201,7 +202,7 @@ TMB_RESUMES(0x200c80, 0x200c94u);
 TMB_PORT_ORIGINAL(0x200c80);
 TMB_WAITS(0x200c80);
 
-// int audioDecDelete(AudioDec *ad): sndResetMovieSound(); sndCloseMovieSound(); returns 1.
+// int audioDecDelete(AudioDec *audioDec): sndResetMovieSound(); sndCloseMovieSound(); returns 1.
 TMB_ROUTINE(0x200cc8, "audioDecDelete__FP8AudioDec", calls, none)
 {
     enum
@@ -338,8 +339,8 @@ divided:
 }
 TMB_RESUMES(0x200d90, 0x200dd0u, 0x200dd8u, 0x200decu);
 
-// int audioDecIsPreset(AudioDec *ad): whether the IOP buffer has been filled once: total sent (+0x54) >= iopBuffSize
-// (+0x48).
+// int audioDecIsPreset(AudioDec *audioDec): whether the IOP buffer has been filled once: total sent (+0x54) >=
+// iopBuffSize (+0x48).
 TMB_ROUTINE(0x200e10, "audioDecIsPreset__FP8AudioDec", leaf, none)
 {
     enum
@@ -357,8 +358,8 @@ TMB_ROUTINE(0x200e10, "audioDecIsPreset__FP8AudioDec", leaf, none)
     return;
 }
 
-// int audioDecStart(AudioDec *ad): sndStartMovieSound(iopBuff (+0x44), iopBuffSize / 1024 * 1024 (signed division),
-// iopBuff + pause position (+0x50)); state = 2. Returns 1.
+// int audioDecStart(AudioDec *audioDec): sndStartMovieSound(iopBuff (+0x44), iopBuffSize / 1024 * 1024 (signed
+// division), iopBuff + pause position (+0x50)); state = 2. Returns 1.
 TMB_ROUTINE(0x200e28, "audioDecStart__FP8AudioDec", calls, none)
 {
     uint32_t audioDec;
@@ -402,9 +403,9 @@ TMB_ROUTINE(0x200e28, "audioDecStart__FP8AudioDec", calls, none)
         call.leave64(a1, wide(audioDec));
     {
         const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 10);
-        const uint32_t a1Value3 = a1Value2 << 10;
+        const uint32_t bufferSize = a1Value2 << 10;
         const uint32_t audioDec2PlusAudioDec3 = audioDec2 + audioDec3;
-        if (call.callGuest(8, kSndStartMovieSound, kAfterSndStartMovieSound, {argIn(a1, a1Value3), argIn(a2, audioDec2PlusAudioDec3)})) return;
+        if (call.callGuest(8, kSndStartMovieSound, kAfterSndStartMovieSound, {argIn(a1, bufferSize), argIn(a2, audioDec2PlusAudioDec3)})) return;
     }
 afterSndStartMovieSound:
     {
@@ -417,13 +418,13 @@ afterSndStartMovieSound:
 TMB_RESUMES(0x200e28, 0x200e64u);
 TMB_WAITS(0x200e28);
 
-// int audioDecSendToIOP(AudioDec *ad): sends the ring's data to the IOP buffer; returns the bytes sent. The IOP area by
-// state: 1 (preset): one area at iopBuff + total sent % iopBuffSize, iopBuffSize - total sent long; 2 (playing):
-// iopGetArea(sp, sp + 4, sp + 8, sp + 0xc, ad, (sndGetTransStatus() & 0xffffff) - iopBuff); 0 and 3: returns 0; any
-// other state uses whatever area the stack holds. The data: count (+0x38) rounded down to 1 KB (signed), from read =
-// (put - count + buffSize) % buffSize, split at the ring's end. Nothing is sent when either the IOP area or the data is
-// under 1 KB; else sent = sendToIOP2area(the areas). Then count -= sent, IOP position = (IOP position + sent) %
-// iopBuffSize, total sent += sent. Divides by zero trap (break 7).
+// int audioDecSendToIOP(AudioDec *audioDec): sends the ring's data to the IOP buffer; returns the bytes sent. The IOP
+// area by state: 1 (preset): one area at iopBuff + total sent % iopBuffSize, iopBuffSize - total sent long; 2
+// (playing): iopGetArea(sp, sp + 4, sp + 8, sp + 0xc, ad, (sndGetTransStatus() & 0xffffff) - iopBuff); 0 and 3:
+// returns 0; any other state uses whatever area the stack holds. The data: count (+0x38) rounded down to 1 KB
+// (signed), from read = (put - count + buffSize) % buffSize, split at the ring's end. Nothing is sent when either the
+// IOP area or the data is under 1 KB; else sent = sendToIOP2area(the areas). Then count -= sent, IOP position = (IOP
+// position + sent) % iopBuffSize, total sent += sent. Divides by zero trap (break 7).
 TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
 {
     uint32_t audioDec7;
@@ -1014,8 +1015,8 @@ finish:
 }
 TMB_RESUMES(0x201238, 0x20125cu, 0x201274u, 0x201280u, 0x201288u, 0x201290u, 0x201298u);
 
-// int audioDecPause(AudioDec *ad): state = 3; pause position (+0x50) = sndPauseMovieSound() - iopBuff (+0x44). Returns
-// 1.
+// int audioDecPause(AudioDec *audioDec): state = 3; pause position (+0x50) = sndPauseMovieSound() - iopBuff (+0x44).
+// Returns 1.
 TMB_ROUTINE(0x2012b0, "audioDecPause__FP8AudioDec", calls, none)
 {
     enum
@@ -1062,7 +1063,7 @@ afterSndPauseMovieSound:
 TMB_RESUMES(0x2012b0, 0x2012ccu);
 TMB_WAITS(0x2012b0);
 
-// int audioDecResume(AudioDec *ad): audioDecStart(ad).
+// int audioDecResume(AudioDec *audioDec): audioDecStart(ad).
 TMB_ROUTINE(0x2012f0, "audioDecResume__FP8AudioDec", calls, none)
 {
     enum

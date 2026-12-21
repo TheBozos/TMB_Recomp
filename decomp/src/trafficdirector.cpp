@@ -38,8 +38,7 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
 
-// void HighwayDirector::setTrafficDensity(float density)
-// setTrafficDensity__15HighwayDirectorf
+// void HighwayDirector::setTrafficDensity(float density) setTrafficDensity__15HighwayDirectorf
 TMB_ROUTINE(0x18d768, "setTrafficDensity__15HighwayDirectorf", leaf, none)
 {
     const uint32_t highwayDirector = call.arg(0);
@@ -224,9 +223,9 @@ TMB_ROUTINE(0x18e320, "disable__15HighwayDirectorP7Vehicle", calls, none)
 TMB_RESUMES(0x18e320, 0x18e340u, 0x18e348u);
 TMB_WAITS(0x18e320);
 
-// bool TrafficDirector::isTollClear(Highway *a, Highway *b): no vehicle (+0xc) on the waypoints of a from index
-// a.lanes * 2 on, nor of b from b.lanes * 0x52 on, for a.lanes waypoints each (0 when one is found, else 1). Loop
-// registers: a1 and a2 the waypoints, v1 the count left.
+// bool TrafficDirector::isTollClear(Highway *highway, Highway *otherHighway): no vehicle (+0xc) on the waypoints of a
+// from index a.lanes * 2 on, nor of b from b.lanes * 0x52 on, for a.lanes waypoints each (0 when one is found, else
+// 1). Loop registers: a1 and a2 the waypoints, v1 the count left.
 TMB_ROUTINE(0x18d380, "isTollClear__15TrafficDirectorP7HighwayT1", calls, v0)
 {
     const uint32_t highway = call.arg(1);
@@ -453,9 +452,9 @@ TMB_ROUTINE(0x18d6a8, "init__15HighwayDirectorP7HighwayP7VehicleT2T2i", calls, n
 TMB_RESUMES(0x18d6a8, 0x18d6dcu, 0x18d6f0u, 0x18d700u, 0x18d714u);
 TMB_WAITS(0x18d6a8);
 
-// bool HighwayDirector::spawn(Highway::Waypoint *at): with a free vehicle (the stack at +0x28, depth +0x1b8), it is
-// popped, enabled (vehicleEnable(3)), its strength reset, its driver (+0x200c) enabled at the waypoint, its sound
-// (+0x2b20) set up: 1; else 0. s0 the vehicle, s1 at.
+// bool HighwayDirector::spawn(Highway::Waypoint *waypoint): with a free vehicle (the stack at +0x28, depth +0x1b8),
+// it is popped, enabled (vehicleEnable(3)), its strength reset, its driver (+0x200c) enabled at the waypoint, its
+// sound (+0x2b20) set up: 1; else 0. s0 the vehicle, s1 at.
 TMB_ROUTINE(0x18e768, "spawn__15HighwayDirectorPQ27Highway8Waypoint", calls, v0)
 {
     using namespace drr_r;
@@ -579,8 +578,8 @@ TMB_ROUTINE(0x18d958, "getRangeFromStart__15HighwayDirectorP8_fvector", calls, f
 TMB_RESUMES(0x18d958, 0x18d9a8u, 0x18d9b4u);
 
 // void TrafficDirector::initAnim(void): eight animation handles (animationGetHandle(this + offset, anim, 0, part)):
-// +0x1f0/+0x1fc anim 0x283f, +0x208/+0x214 0x2840, +0x420/+0x42c 0x283d, +0x438/+0x444 0x283e (parts 1 and 2);
-// the road block's states (+0x450, +0x220) cleared. s0 this.
+// +0x1f0/+0x1fc anim 0x283f, +0x208/+0x214 0x2840, +0x420/+0x42c 0x283d, +0x438/+0x444 0x283e (parts 1 and 2); the
+// road block's states (+0x450, +0x220) cleared. s0 this.
 TMB_ROUTINE(0x18ced8, "initAnim__15TrafficDirector", calls, none)
 {
     using namespace drr_r;
@@ -1998,10 +1997,10 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
         {
             const uint32_t v0Value = call.reg(v0) + v1Value;
             const uint32_t v0Value2 = v0Value << 4;
-            const uint32_t s0Value = highway + v0Value2; // the row's middle lane
+            const uint32_t pointB = highway + v0Value2; // the row's middle lane
             call.leave(v0, v0Value2);
-            call.leave(a1, s0Value);
-            call.leave(s0, s0Value);
+            call.leave(a1, pointB);
+            call.leave(s0, pointB);
             waypoint = call.reg(s0);
         }
         if (call.callGuest(8, kDist3Squared, kGuessed))
@@ -2013,15 +2012,15 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
         {
             const uint32_t highway2 = as<HighwayDirector>(self)->highway;
             f[20] = f[0];
-            const uint64_t s4Value2 = call.reg64(s4);
+            const uint64_t pointA = call.reg64(s4);
             // type: highway2 Highway
             const uint32_t v0Value3 = as<Highway>(highway2)->lanes << 4;
-            const uint32_t s0Value2 = waypoint + v0Value3; // the next row
+            const uint32_t pointB2 = waypoint + v0Value3; // the next row
             call.leave(v0, v0Value3);
             call.leave(v1, highway2);
-            call.leave64(a0, s4Value2);
-            call.leave(a1, s0Value2);
-            call.leave(s0, s0Value2);
+            call.leave64(a0, pointA);
+            call.leave(a1, pointB2);
+            call.leave(s0, pointB2);
             waypoint = call.reg(s0);
         }
         if (call.callGuest(8, kDist3Squared, kNextMeasured))
@@ -2157,15 +2156,15 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
 }
 TMB_RESUMES(0x18d770, 0x18d7acu, 0x18d7b8u, 0x18d7f8u, 0x18d818u, 0x18d858u, 0x18d868u, 0x18d8b8u, 0x18d8c8u);
 // void TrafficDirector::update(void): runs the two highway directors (this and this + 0x230; each one's +0 its
-// highway) for the players' cars (game + 0x1b3dd4 and, with two players (+0x454 not 1), + 0x1b3dd8: car indexes,
-// cars 0x2d00 apart from the game): HighwayDirector::update(car) or update(car, car2) on both. The players' least
-// distance along each (getRangeFromStart of the cars' models' +0x10) drives the toll gates: within 950 of the first,
-// a gate state +0x220 of 1 goes to 2 and blocks the lanes (setRoadblock(highway, 2), (other highway, 0x52)); beyond,
-// states 2 and 3 go to 0. The same for the second with +0x450 and the highways the other way round. Then a state 2
-// gate whose toll is clear (isTollClear) goes to 3 and starts its animations (+0x1fc, +0x214 / +0x42c, +0x444), and a
+// highway) for the players' cars (game + 0x1b3dd4 and, with two players (+0x454 not 1), + 0x1b3dd8: car indexes, cars
+// 0x2d00 apart from the game): HighwayDirector::update(car) or update(car, car2) on both. The players' least distance
+// along each (getRangeFromStart of the cars' models' +0x10) drives the toll gates: within 950 of the first, a gate
+// state +0x220 of 1 goes to 2 and blocks the lanes (setRoadblock(highway, 2), (other highway, 0x52)); beyond, states
+// 2 and 3 go to 0. The same for the second with +0x450 and the highways the other way round. Then a state 2 gate
+// whose toll is clear (isTollClear) goes to 3 and starts its animations (+0x1fc, +0x214 / +0x42c, +0x444), and a
 // state 0 gate goes to 1, clears the roadblocks (clearRoadblock) and starts +0x1f0, +0x208 / +0x420, +0x438 (the
-// second gate's last animationStart a tail jump). s0 this, s2 this + 0x230, s1 the first car, s3 the second,
-// f20/f21 the distances along the two.
+// second gate's last animationStart a tail jump). s0 this, s2 this + 0x230, s1 the first car, s3 the second, f20/f21
+// the distances along the two.
 TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
 {
     uint32_t c950;

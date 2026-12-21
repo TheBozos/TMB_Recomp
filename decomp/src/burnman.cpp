@@ -743,13 +743,13 @@ TMB_WAITS(0x112750);
 // void BurnMan::Move(void): moves the running man (ped +0x30, its cs +4; none: nothing). hdHatTest from 5.0f above
 // the cs position (+0x10) gives the ground: within 2.0f the man stands on it (z = test point z - height); otherwise
 // he falls: +0x38 (fall time) += timerGetFieldsLastFrame and z += the drop over this step computed from three more
-// frame counts (-16.1f * t * t / 3600 style, with 0.0f velocity terms, as the original). From field 601 (+0x48 >
-// 600) the speed +0x44 eases toward 0 (smoothEasyIn(speed, 0, 0.02f, 0.001f)): under 0.15f it becomes 0, he tips
-// over (UpdateTippingOver(this, ground normal sp+0x10)) and, when the tip animation (+0x4c) is not running, the run
+// frame counts (-16.1f * t * t / 3600 style, with 0.0f velocity terms, as the original). From field 601 (+0x48 > 600)
+// the speed +0x44 eases toward 0 (smoothEasyIn(speed, 0, 0.02f, 0.001f)): under 0.15f it becomes 0, he tips over
+// (UpdateTippingOver(this, ground normal sp+0x10)) and, when the tip animation (+0x4c) is not running, the run
 // animation (+0x34) pauses and the tip one starts at speed 1.0f; otherwise the run animation speed = 5.0f * speed.
 // Then the position += the speed times the cs forward vector (+0x30) (mathfScaleVector, mathfAddVector),
-// hdReparentCsGrid, UpdateHeading(this), CheckCollisions(this). s2 this, s3 the cs, s5 its position, s4 sp+0x10,
-// f20 5.0f then the height above ground (saved at sp+0x90), f12 the speed.
+// hdReparentCsGrid, UpdateHeading(this), CheckCollisions(this). s2 this, s3 the cs, s5 its position, s4 sp+0x10, f20
+// 5.0f then the height above ground (saved at sp+0x90), f12 the speed.
 TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
 {
     uint32_t savedF0;
@@ -1028,14 +1028,14 @@ done:
 TMB_RESUMES(0x112870, 0x1128bcu, 0x1128dcu, 0x112914u, 0x112930u, 0x112938u, 0x112940u, 0x1129ecu, 0x112a14u, 0x112a20u, 0x112a34u, 0x112a44u, 0x112a58u, 0x112a78u, 0x112a88u, 0x112a98u, 0x112aa0u, 0x112aa8u, 0x112ab0u);
 TMB_WAITS(0x112870);
 
-// void BurnMan::UpdateHeading(void): steers the ped's cs (ped +0x30, cs +4; none: nothing) toward the target
-// (+0x20). Within distance 10.0f (mathfDist2 of target - position): a new random linked attractor point
+// void BurnMan::UpdateHeading(void): steers the ped's cs (ped +0x30, cs +4; none: nothing) toward the target (+0x20).
+// Within distance 10.0f (mathfDist2 of target - position): a new random linked attractor point
 // (AttractorPoints::attractGetRandomTransPoint(game + 0x155290, +0x4c)) becomes the target, the angle to it from the
 // vehicle (+0x34 + 0x1d0) minus the heading (+0x68), bounded (boundFAngle), past 0.349066f turns the heading by
 // 0.349066f toward it, and the turn rate +0x3c = mathfRandf(0.00523599f, 0.0122173f), negated when the angle is
-// positive. Otherwise the angle from the position to the target: past 0.610865f with angle * rate positive the
-// rate is negated. heading += rate, mathfRotMatrixRPH(cs + 0x20, cs + 0x60). s2 this, s0 the cs, s1 the target, s3
-// the position, s4 game + 0x155290; sp+0 the difference / rotation, sp+0x10 the angle.
+// positive. Otherwise the angle from the position to the target: past 0.610865f with angle * rate positive the rate
+// is negated. heading += rate, mathfRotMatrixRPH(cs + 0x20, cs + 0x60). s2 this, s0 the cs, s1 the target, s3 the
+// position, s4 game + 0x155290; sp+0 the difference / rotation, sp+0x10 the angle.
 TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
 {
     uint32_t yaw;

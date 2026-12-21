@@ -345,13 +345,13 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
 }
 TMB_RESUMES(0x1291d8, 0x129270u);
 TMB_WAITS(0x1291d8);
-// void Elevator::Init(void): sets up the four elevators (i = 0..3; stride 12 for the animation handles from +0x50,
-// 4 for the words +0x1d0 (state), +0x1e0 (timer), +0x40, 16 for the points from +0) by the game's level
-// (+0x1b3db0). Level 7: animations 0x13ed (frames 2i+1, 2i+2 at +0x50/+0x80) and 0x13ee (+0x110/+0x140), points
-// (574, -96, 0), (574, 95, 0), (-545, -96, 0), (-545, 95, 0) at +0..+0x30. Levels 5 and 17: animations 0x13f1/0x13f2,
-// points (-386.939, -830.908, -4.631) and (393.969, -730.656, -6.131). Level 10: animations 0x13f0 and the point
-// (0, 0, 0). Every elevator also has +0xb0, +0xe0, +0x170, +0x1a0 cleared. Then the tail call initElevatorSound
-// (+0x1f0). f20..f24 saved at sp+0xb0..sp+0xd0; sp+0 counts down, sp+8/sp+0xc walk +0x1a0/+0x170.
+// void Elevator::Init(void): sets up the four elevators (i = 0..3; stride 12 for the animation handles from +0x50, 4
+// for the words +0x1d0 (state), +0x1e0 (timer), +0x40, 16 for the points from +0) by the game's level (+0x1b3db0).
+// Level 7: animations 0x13ed (frames 2i+1, 2i+2 at +0x50/+0x80) and 0x13ee (+0x110/+0x140), points (574, -96, 0),
+// (574, 95, 0), (-545, -96, 0), (-545, 95, 0) at +0..+0x30. Levels 5 and 17: animations 0x13f1/0x13f2, points
+// (-386.939, -830.908, -4.631) and (393.969, -730.656, -6.131). Level 10: animations 0x13f0 and the point (0, 0, 0).
+// Every elevator also has +0xb0, +0xe0, +0x170, +0x1a0 cleared. Then the tail call initElevatorSound (+0x1f0).
+// f20..f24 saved at sp+0xb0..sp+0xd0; sp+0 counts down, sp+8/sp+0xc walk +0x1a0/+0x170.
 TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
 {
     uint32_t level;
@@ -612,15 +612,15 @@ next:
 }
 TMB_RESUMES(0x128a78, 0x128b18u, 0x128b88u, 0x128b9cu, 0x128bb0u, 0x128bc4u, 0x128bd8u, 0x128becu, 0x128c00u, 0x128c24u, 0x128c38u, 0x128c4cu, 0x128c64u, 0x128c78u, 0x128c8cu, 0x128ca0u, 0x128cb4u, 0x128cc8u);
 
-// void Elevator::ElevatorCheck(void): steps each elevator i (0..3) by its state +0x1d0 + 4i (table 0x4e5090).
-// 1: when called (+0x40) the timer +0x1e0 counts down (timerGetFieldsLastFrame); at 0 both lifts start (+0x50,
-// +0x110), state 2 and the rising sound plays (startElevatorSound(+0x1f0, i, 0) in levels 5 and 17); not called:
-// state 0. 2: when the lift stops the timer is 60, state 3 and the stopped sound plays; in levels 5 and 17, while the
-// lift is below 0.57 done (animationGetCurrentPercent, 0x4e50b0 as a double) the car is drawn in
-// (elevatorSuckCar(i)) and the sound follows. 3: at the timer's end the drop (+0x80, +0x140) starts, timer 120,
-// state 4 and the falling sound plays. 4: the timer runs out to state 0 (the lowering sound in levels 5 and 17).
-// 5 (overloaded): while called the timer stays at 60; at its end a saved lift (+0xb0 / +0xe0) restarts, reversed or
-// resumed, state 4 with 120, else "ELEVATOR FREE after overload" is printed and the state cleared.
+// void Elevator::ElevatorCheck(void): steps each elevator i (0..3) by its state +0x1d0 + 4i (table 0x4e5090). 1: when
+// called (+0x40) the timer +0x1e0 counts down (timerGetFieldsLastFrame); at 0 both lifts start (+0x50, +0x110), state
+// 2 and the rising sound plays (startElevatorSound(+0x1f0, i, 0) in levels 5 and 17); not called: state 0. 2: when
+// the lift stops the timer is 60, state 3 and the stopped sound plays; in levels 5 and 17, while the lift is below
+// 0.57 done (animationGetCurrentPercent, 0x4e50b0 as a double) the car is drawn in (elevatorSuckCar(i)) and the sound
+// follows. 3: at the timer's end the drop (+0x80, +0x140) starts, timer 120, state 4 and the falling sound plays. 4:
+// the timer runs out to state 0 (the lowering sound in levels 5 and 17). 5 (overloaded): while called the timer stays
+// at 60; at its end a saved lift (+0xb0 / +0xe0) restarts, reversed or resumed, state 4 with 120, else "ELEVATOR FREE
+// after overload" is printed and the state cleared.
 TMB_ROUTINE(0x128da0, "ElevatorCheck__8Elevator", calls, none)
 {
     uint32_t game4;
@@ -1155,9 +1155,10 @@ checkEnd:
 TMB_RESUMES(0x128da0, 0x128df8u, 0x128e28u, 0x128e40u, 0x128e68u, 0x128e78u, 0x128eb8u, 0x128ed0u, 0x128ee4u, 0x128ef8u, 0x128f44u, 0x128f7cu, 0x128f84u, 0x128f94u, 0x128fa4u, 0x128facu, 0x128fc0u, 0x128fc8u, 0x128fd0u, 0x128ff8u, 0x129008u, 0x12904cu, 0x129064u, 0x12906cu, 0x129074u, 0x1290c0u, 0x1290c8u, 0x1290ecu, 0x129124u, 0x129134u, 0x129158u, 0x129164u, 0x129188u, 0x129194u);
 TMB_WAITS(0x128da0);
 
-// void Elevator::ElevatorOverload(int i): an elevator overloaded (state +0x1d0 + 4i not already 5). A rising lift
-// (+0x50 + 12i running) is paused with its two handles (+0x50, +0x110) saved to +0xb0 / +0x170 (12 bytes each, via
-// ldl/ldr/sdl/sdr); else a dropping one (+0x80, +0x140) to +0xe0 / +0x1a0; else the saves are cleared. State 5.
+// void Elevator::ElevatorOverload(int elevatorIndex): an elevator overloaded (state +0x1d0 + 4i not already 5). A
+// rising lift (+0x50 + 12i running) is paused with its two handles (+0x50, +0x110) saved to +0xb0 / +0x170 (12 bytes
+// each, via ldl/ldr/sdl/sdr); else a dropping one (+0x80, +0x140) to +0xe0 / +0x1a0; else the saves are cleared.
+// State 5.
 TMB_ROUTINE(0x129358, "ElevatorOverload__8Elevatori", calls, none)
 {
     uint32_t states;

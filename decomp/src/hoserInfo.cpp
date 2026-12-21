@@ -28,7 +28,7 @@ TMB_ROUTINE(0x1d6068, "hoserGotoBookmark__FP9HoserInfo", leaf, v0)
     call.ret(0u);
 }
 
-// hoserGetHoserInfo()
+// void *hoserGetHoserInfo(void)
 TMB_ROUTINE(0x1d6198, "hoserGetHoserInfo__Fv", leaf, v0)
 {
     call.ret(0x66dec0u);

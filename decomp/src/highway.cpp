@@ -28,6 +28,7 @@ TMB_ROUTINE(0x139730, "addOccupant__Q27Highway8WaypointP7Vehicle", leaf, v0)
     call.ret(value);
 }
 
+// int Highway::isValid(Highway::Waypoint *waypoint)
 // isValid__7HighwayPQ27Highway8Waypoint
 TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, v0)
 {
@@ -51,6 +52,7 @@ TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, v0)
     }
 }
 
+// int Highway::isRoadblockSet(int roadblockId)
 // isRoadblockSet__7Highwayi
 TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, v0)
 {
@@ -84,6 +86,7 @@ TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, v0)
     }
 }
 
+// int Highway::getWaypointIndex(Highway::Waypoint *waypoint)
 // getWaypointIndex__7HighwayPQ27Highway8Waypoint
 TMB_ROUTINE(0x13aaa8, "getWaypointIndex__7HighwayPQ27Highway8Waypoint", leaf, v0)
 {
@@ -137,7 +140,7 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
 }
 TMB_RESUMES(0x139740, 0x139750u);
 
-// int Highway::Waypoint::getNumOccupants(): the length of the occupant chain (first +0xc, each vehicle's next
+// int Highway::Waypoint::getNumOccupants(void): the length of the occupant chain (first +0xc, each vehicle's next
 // +0x2014). v1 walks the chain, v0 counts.
 TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
 {

@@ -25,14 +25,14 @@ using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::FVector;
 
-// thunderstormInit()
+// int thunderstormInit(void)
 TMB_ROUTINE(0x189040, "thunderstormInit__Fv", leaf, v0)
 {
     call.write<int32_t>(0x4fbe14u, -1);
     call.ret(sym::o_heap_size.address);
 }
 
-// thunderstormHitInit(int)
+// int thunderstormHitInit(int glowTime)
 TMB_ROUTINE(0x1890f8, "thunderstormHitInit__Fi", leaf, v0)
 {
     sdata->LightningStrikeCloudGlow = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
@@ -46,7 +46,7 @@ TMB_ROUTINE(0x1890f8, "thunderstormHitInit__Fi", leaf, v0)
     call.leave(3, 1u); // v1
 }
 
-// thunderstormHit(_fvector *)
+// int thunderstormHit(_fvector *target)
 TMB_ROUTINE(0x189118, "thunderstormHit__FP8_fvector", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
@@ -152,9 +152,9 @@ done:
 }
 TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u);
 // void thunderstormUpdate(void): the storm's lightning. shapeCount steps each frame; with a storm particle
-// (ThunderstormHandle not -1; particleGetParticle) LightningStrikeTime counts down by the frame time. At 0 a new strike
-// is set up: lightningStart_805 = the cloud point (+0x2d60 + +0x2cf0) 100 higher, lightningEnd_806 the cloud point,
-// a new delay (31..286 frames), LightningStrikeDuration (1..32), LightningStrikeCloudGlow (duration + 0..31),
+// (ThunderstormHandle not -1; particleGetParticle) LightningStrikeTime counts down by the frame time. At 0 a new
+// strike is set up: lightningStart_805 = the cloud point (+0x2d60 + +0x2cf0) 100 higher, lightningEnd_806 the cloud
+// point, a new delay (31..286 frames), LightningStrikeDuration (1..32), LightningStrikeCloudGlow (duration + 0..31),
 // LightningStrikeShape, LightningStrikeTarget = 0, LightningStrikeColor from hue_804 (one of 4, rand-like 0x21d228)
 // and the cloud sound ends (terminateCloudSound at the game's +0x1b3804). With a target, an arc set
 // (particleElectricArcPairs, colour 0x880808 | random) joins the cloud to the LightningNumTargets points (seeded by

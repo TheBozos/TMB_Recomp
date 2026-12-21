@@ -52,14 +52,14 @@ TMB_ROUTINE(0x1eb158, "plightParaDeactivate__Fv", leaf, none)
     sdata->doParaLights = 0;
 }
 
-// plightActivate()
+// int plightActivate(void)
 TMB_ROUTINE(0x1eb160, "plightActivate__Fv", leaf, v0)
 {
     sdata->ptLightsActive = 1;
     call.ret(1u);
 }
 
-// plightIsActive()
+// int plightIsActive(void)
 TMB_ROUTINE(0x1eb170, "plightIsActive__Fv", leaf, v0)
 {
     const int32_t ptLightsActive = sdata->ptLightsActive;
@@ -72,7 +72,7 @@ TMB_ROUTINE(0x1eb178, "plightDeActivate__Fv", leaf, none)
     sdata->ptLightsActive = 0;
 }
 
-// plightSetParaLight(int, float, float, float, float, float)
+// void plightSetParaLight(int index, float red, float green, float blue, float heading, float pitch)
 TMB_ROUTINE(0x1ebec0, "plightSetParaLight__Fifffff", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -91,7 +91,7 @@ TMB_ROUTINE(0x1ebec0, "plightSetParaLight__Fifffff", leaf, v0)
     call.leave(7, sym::paraLightH.address); // a3
 }
 
-// plightDestroy(_pointlight *)
+// void plightDestroy(_pointlight *light)
 TMB_ROUTINE(0x1eb130, "plightDestroy__FP11_pointlight", leaf, none)
 {
     const uint32_t pointlight = call.arg(0);
@@ -99,13 +99,13 @@ TMB_ROUTINE(0x1eb130, "plightDestroy__FP11_pointlight", leaf, none)
     as<PointLight>(pointlight)->inUse = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
-// plightGetParaLight()
+// void *plightGetParaLight(void)
 TMB_ROUTINE(0x1eb318, "plightGetParaLight__Fv", leaf, v0)
 {
     call.ret(sym::paraL.address);
 }
 
-// plightGetParaLight(iPfT1T1T1T1)
+// void plightGetParaLight(int index, float *red, float *green, float *blue, float *heading, float *pitch)
 TMB_ROUTINE(0x1ebe50, "plightGetParaLight__FiPfT1T1T1T1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -137,13 +137,13 @@ TMB_ROUTINE(0x1ebf80, "plightUpdateLights__Fv", leaf, none)
 
 }
 
-// plightGetPktPtr()
+// void *plightGetPktPtr(void)
 TMB_ROUTINE(0x1ec2b8, "plightGetPktPtr__Fv", leaf, v0)
 {
     call.ret(sym::plightOut.address);
 }
 
-// plightSetPosition(_pointlight *, float, float, float)
+// void plightSetPosition(_pointlight *light, float posX, float posY, float posZ)
 TMB_ROUTINE(0x1eb180, "plightSetPosition__FP11_pointlightfff", leaf, none)
 {
     const uint32_t pointlight = call.arg(0);
@@ -160,7 +160,7 @@ TMB_ROUTINE(0x1eb180, "plightSetPosition__FP11_pointlightfff", leaf, none)
     }
 }
 
-// plightSetRange(_pointlight *, float)
+// void plightSetRange(_pointlight *light, float range)
 TMB_ROUTINE(0x1eb2d8, "plightSetRange__FP11_pointlightf", leaf, f0)
 {
     const uint32_t pointlight = call.arg(0);
@@ -186,7 +186,7 @@ TMB_ROUTINE(0x1eb2d8, "plightSetRange__FP11_pointlightf", leaf, f0)
     }
 }
 
-// plightSetColor(_pointlight *, float, float, float)
+// void plightSetColor(_pointlight *light, float red, float green, float blue)
 TMB_ROUTINE(0x1eb2f8, "plightSetColor__FP11_pointlightfff", leaf, none)
 {
     const uint32_t pointlight = call.arg(0);
@@ -203,7 +203,7 @@ TMB_ROUTINE(0x1eb2f8, "plightSetColor__FP11_pointlightfff", leaf, none)
     }
 }
 
-// plightSetTODParaLight(int, float, float, float, float, float)
+// void plightSetTODParaLight(int index, float red, float green, float blue, float heading, float pitch)
 TMB_ROUTINE(0x1ebf18, "plightSetTODParaLight__Fifffff", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -236,7 +236,7 @@ TMB_ROUTINE(0x1ebf18, "plightSetTODParaLight__Fifffff", leaf, v0)
     }
 }
 
-// plightRenderObj()
+// int plightRenderObj(void)
 TMB_ROUTINE(0x1ec298, "plightRenderObj__Fv", leaf, v0)
 {
     const int32_t ptLightsActive = sdata->ptLightsActive;
@@ -569,8 +569,8 @@ TMB_ROUTINE(0x1eb030, "plightFindLight__FP11_pointlight", calls, v0)
 }
 TMB_RESUMES(0x1eb030, 0x1eb040u);
 
-// _pointlight *plightCreate(void): the first light of pLights not in use (+0x30 0), now in use (+0x30 1); 0 when
-// all 30 are.
+// _pointlight *plightCreate(void): the first light of pLights not in use (+0x30 0), now in use (+0x30 1); 0 when all
+// 30 are.
 TMB_ROUTINE(0x1eb0f0, "plightCreate__Fv", calls, v0)
 {
     uint32_t inUse;
@@ -618,8 +618,8 @@ TMB_ROUTINE(0x1eb0f0, "plightCreate__Fv", calls, v0)
 }
 TMB_RESUMES(0x1eb0f0, 0x1eb100u);
 
-// void plightInit(void): every light of pLights cleared (colour 128, 128, 128, range 500, intensity 64, the rest
-// 0), ptLightsActive 0, ptBlowUp 64, doParaLights 0; then on into plightUpdateParaLights.
+// void plightInit(void): every light of pLights cleared (colour 128, 128, 128, range 500, intensity 64, the rest 0),
+// ptLightsActive 0, ptBlowUp 64, doParaLights 0; then on into plightUpdateParaLights.
 TMB_ROUTINE(0x1eb068, "plightInit__Fv", calls, none)
 {
     enum
@@ -1350,11 +1350,10 @@ done:
 }
 TMB_RESUMES(0x1eb328, 0x1eb3c0u, 0x1eb450u, 0x1eb4d4u, 0x1eb58cu, 0x1eb628u);
 
-// void plightUpdateParaLights(void): fills the parallel light block (0x2336d8): the three colours (paraLightR/G/B,
-// or paraTODLightR/G/B while todActive) scaled by 1/128 into +0/+0x10/+0x20 columns, then the 4 directions from
-// heading/pitch in degrees (paraLightH/P, or paraTODLightH/P while todActive): paraL x = sin(h) cos(p),
-// y = cos(h) cos(p) (+0x10), z = sin(p) (+0x20), via sinf/cosf with the angles at sp/sp+8. f20..f22 saved at
-// sp+0xb0..sp+0xc0.
+// void plightUpdateParaLights(void): fills the parallel light block (0x2336d8): the three colours (paraLightR/G/B, or
+// paraTODLightR/G/B while todActive) scaled by 1/128 into +0/+0x10/+0x20 columns, then the 4 directions from
+// heading/pitch in degrees (paraLightH/P, or paraTODLightH/P while todActive): paraL x = sin(h) cos(p), y = cos(h)
+// cos(p) (+0x10), z = sin(p) (+0x20), via sinf/cosf with the angles at sp/sp+8. f20..f22 saved at sp+0xb0..sp+0xc0.
 TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
 {
     uint32_t paraL;

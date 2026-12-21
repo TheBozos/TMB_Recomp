@@ -602,16 +602,15 @@ done:
 TMB_RESUMES(0x1d02b8, 0x1d0304u, 0x1d0324u, 0x1d0334u, 0x1d0350u, 0x1d035cu, 0x1d0378u, 0x1d0508u);
 TMB_WAITS(0x1d02b8);
 
-// void hdWalkColGrid(void): walks the collision grid cells crossed by the segment hdPrevPt..hdTestPt.
-// hdClosestResult (0x54f880) is cleared with its distance (+0x24) 10000.0f. The segment's x and y extents are
-// clipped to the grid (colGrid: +0xc/+0x10 minimum x/y, +0x14/+0x18 maximum, +8 the cell size): f24/f22 the
-// entry/exit fractions (from -FLT_MAX/FLT_MAX at 0x4fb898/0x4fb89c, kept in 0..1; a coordinate that barely moves,
-// within 0.001f, must lie inside the grid). f26/f25 the fraction step of one cell in x/y, f23/f21 the fraction of
-// the next x/y cell edge (floorf of the cell index). From f24 the segment is cut at each next cell edge
-// (the smaller of f23 + f26 and f21 + f25, capped at f22) and each piece (sp + 0x10..sp + 0x20) goes to hdColGrid,
-// until one reports a hit, the exit fraction is reached or 1001 pieces were tested. f20..f27 saved at sp + 0x70..0xa8,
-// f27 0.001f, f20 the piece end (and 0); s0 hdClosestResult then the piece end, s1 0x500000 then the piece start,
-// s2 the piece count.
+// void hdWalkColGrid(void): walks the collision grid cells crossed by the segment hdPrevPt..hdTestPt. hdClosestResult
+// (0x54f880) is cleared with its distance (+0x24) 10000.0f. The segment's x and y extents are clipped to the grid
+// (colGrid: +0xc/+0x10 minimum x/y, +0x14/+0x18 maximum, +8 the cell size): f24/f22 the entry/exit fractions (from
+// -FLT_MAX/FLT_MAX at 0x4fb898/0x4fb89c, kept in 0..1; a coordinate that barely moves, within 0.001f, must lie inside
+// the grid). f26/f25 the fraction step of one cell in x/y, f23/f21 the fraction of the next x/y cell edge (floorf of
+// the cell index). From f24 the segment is cut at each next cell edge (the smaller of f23 + f26 and f21 + f25, capped
+// at f22) and each piece (sp + 0x10..sp + 0x20) goes to hdColGrid, until one reports a hit, the exit fraction is
+// reached or 1001 pieces were tested. f20..f27 saved at sp + 0x70..0xa8, f27 0.001f, f20 the piece end (and 0); s0
+// hdClosestResult then the piece end, s1 0x500000 then the piece start, s2 the piece count.
 TMB_ROUTINE(0x1d0538, "hdWalkColGrid__Fv", calls, none)
 {
     uint32_t c10000;

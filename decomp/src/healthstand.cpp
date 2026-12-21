@@ -62,14 +62,14 @@ TMB_ROUTINE(0x1371e0, "init__Q212HealthStands5Stand", leaf, v0)
     call.leaveFBits(0, 0x3f800000u);
 }
 
-// HealthStands::prisonShipHasDocked()
+// int HealthStands::prisonShipHasDocked(void)
 TMB_ROUTINE(0x1375e8, "prisonShipHasDocked__12HealthStands", leaf, v0)
 {
     sdata->normalLevelOrPrisonShipDocked = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     call.ret(1u);
 }
 
-// healthStandSetInert(int)
+// int healthStandSetInert(int standIndex)
 TMB_ROUTINE(0x136d40, "healthStandSetInert__Fi", leaf, v0)
 {
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
@@ -81,7 +81,7 @@ TMB_ROUTINE(0x136d40, "healthStandSetInert__Fi", leaf, v0)
     call.leave(4, (product + sym::healthStand.address)); // a0
 }
 
-// healthStandSetPrimed(int)
+// int healthStandSetPrimed(int standIndex)
 TMB_ROUTINE(0x136d60, "healthStandSetPrimed__Fi", leaf, v0)
 {
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
@@ -1062,12 +1062,12 @@ TMB_RESUMES(0x137378, 0x1373c8u, 0x1373dcu, 0x137488u, 0x13749cu, 0x137518u, 0x1
 // void healthStandsUpdate(void): the stands' sparks. For each of numHealthStands records (healthStand, 0x70 bytes):
 // state 1 (+0x68, sparking idle): when the countdown +0x64 runs out it restarts at 17..80 (germ LCG: x * 0x41c64e6d +
 // 12345, through __muldi3), with +0x60 = 7, +0x40 a random seed and two different random corners +0x6c/+0x6e (0..3);
-// else it counts down. While +0x64 <= +0x60 and the game is not paused (game +0x198000 + 0x60c0 == 0) an
-// electric arc joins the corners (particleElectricArc(stand + 16 * corner a, + 16 * b, colours from 19 * count,
-// 0, 2, 0.0001, 0.4 - 0.02 * count, 1, seed, 1)); at the start the sparky sound plays at corner a.
-// State 2 (fading): +0x64 counts down and the fraction left (1 below 2) drives four arcs from each corner to +0x58
-// (alpha 255 * fraction, random seeds, sizes 0.75 / 0.25 / 0.5 of it); at 0 the state is cleared.
-// s1 the stand, s3 the index, s4 the count (then the arc count), s0 the corner, s5 the alpha bits, f20 the fraction.
+// else it counts down. While +0x64 <= +0x60 and the game is not paused (game +0x198000 + 0x60c0 == 0) an electric arc
+// joins the corners (particleElectricArc(stand + 16 * corner a, + 16 * b, colours from 19 * count, 0, 2, 0.0001, 0.4
+// - 0.02 * count, 1, seed, 1)); at the start the sparky sound plays at corner a. State 2 (fading): +0x64 counts down
+// and the fraction left (1 below 2) drives four arcs from each corner to +0x58 (alpha 255 * fraction, random seeds,
+// sizes 0.75 / 0.25 / 0.5 of it); at 0 the state is cleared. s1 the stand, s3 the index, s4 the count (then the arc
+// count), s0 the corner, s5 the alpha bits, f20 the fraction.
 TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
 {
     uint32_t c0_02;
@@ -1525,14 +1525,14 @@ TMB_WAITS(0x136e18);
 // void HealthStands::update(void): with normalLevelOrPrisonShipDocked set, for each of the four stands (this +0x10,
 // 128 bytes apart) by state (+0): 0 primed: with charges (+0xc) each player (game +0x150000 + 0x4b0 players, 0xa00
 // bytes apart from game +0x1abe50) gets a radar signal (addRadarSignal(player, 0x13e2, +0x50, 2, 1.0)). 1 inert:
-// counts +8 down; with charges the radar pulse +0x74 grows by 1 / (+4 * 60) (in doubles) and signals at that size; at 0
-// the state goes 0 and, with charges, the stand is primed. 2 firing: the car (+0xc) gains +0x70 health, and with a
+// counts +8 down; with charges the radar pulse +0x74 grows by 1 / (+4 * 60) (in doubles) and signals at that size; at
+// 0 the state goes 0 and, with charges, the stand is primed. 2 firing: the car (+0xc) gains +0x70 health, and with a
 // destructible (+0x2068) takes a zero hit (vehicleTakeHit(+0x2068, sp (0, 1, 0, 0), ceil(health), 0, car id, car
 // +0x1d0, car +0x220)) to refresh it; +8 counts down: at 0 the car's health is restored, state 1, +0xc cleared, +8 =
 // +4 * 60 and the stand set inert; before that the car is held still (+0x2c4 = 0) and eased onto the stand (+0x50,
 // +0x54; smoothEasyIn 0.05, 0.01). Each stand then updates its sound (updateHealthStandSound(+0x60, +0x50, state)).
-// Finally healthStandsUpdate.
-// fp this, s1 the stand, s4 the count, s0/s3 the player, s7 the position, f20 the pulse, f22/f21 the easing.
+// Finally healthStandsUpdate. fp this, s1 the stand, s4 the count, s0/s3 the player, s7 the position, f20 the pulse,
+// f22/f21 the easing.
 TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
 {
     uint32_t health;

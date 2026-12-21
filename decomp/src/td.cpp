@@ -52,21 +52,21 @@ using tmb::decomp::records::GameBss;
 using tmb::decomp::records::hierlod;
 using tmb::decomp::records::animtransform;
 
-// tdInit()
+// void tdInit(void)
 TMB_ROUTINE(0x1eeb20, "tdInit__Fv", leaf, none)
 {
     call.write<int32_t>(0x4fbf68u, 0);
 }
 
-// tdSetEpNode(_hierhead *)
+// void tdSetEpNode(_hierhead *node)
 TMB_ROUTINE(0x1eeb28, "tdSetEpNode__FP9_hierhead", leaf, none)
 {
     const uint32_t hierhead = call.arg(0);
     call.write<int32_t>(0x4fbf68u, static_cast<int32_t>(hierhead));
 }
 
-// bool tdSphereTest(_fvector *a, float, float rangeSquared, _fvector *b): b within the range of a. The difference
-// b - a is kept in the 16 bytes under the stack pointer (the original's local vector).
+// bool tdSphereTest(_fvector *center, float radius, float rangeSquared, _fvector *point): b within the range of a.
+// The difference b - a is kept in the 16 bytes under the stack pointer (the original's local vector).
 TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
 {
     const uint32_t fvector = call.arg(0);
@@ -98,7 +98,7 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
     call.ret(bozo::fcond(ctx) ? 1 : 0);
 }
 
-// tdPop(_tdstack *, _hierhead **)
+// int tdPop(_tdstack *stack, _hierhead **node)
 TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
 {
     const int32_t tdStackIdx = sdata->tdStackIdx;
@@ -167,7 +167,7 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
     }
 }
 
-// tdPush(_hierhead **, _fvector *, unsigned int, _animCharInstance *)
+// int tdPush(_hierhead **node, _fvector *position, unsigned int childCount, _animCharInstance *animInstance)
 TMB_ROUTINE(0x1eec38, "tdPush__FPP9_hierheadP8_fvectorUiP17_animCharInstance", leaf, v0)
 {
     const uint32_t fvector = call.arg(1);
@@ -800,10 +800,10 @@ afterInverseTransform:
     if (wide(childCountMinus1) != 0)
     {
         {
-            const uint64_t s0Value2 = call.reg64(s0);
-            const uint32_t a0Value4 = call.reg(s1) + 0xd0;
-            const uint32_t a3Value = call.read<uint32_t>(static_cast<uint32_t>(s0Value2) + 0x20);
-            if (call.callGuest(8, kTdPush, kAfterTdPush, {argIn(a0, a0Value4), argIn64(a1, s0Value2), argIn(a3, a3Value)})) return;
+            const uint64_t position = call.reg64(s0);
+            const uint32_t node = call.reg(s1) + 0xd0;
+            const uint32_t animInstance = call.read<uint32_t>(static_cast<uint32_t>(position) + 0x20);
+            if (call.callGuest(8, kTdPush, kAfterTdPush, {argIn(a0, node), argIn64(a1, position), argIn(a3, animInstance)})) return;
         }
     }
 afterTdPush:

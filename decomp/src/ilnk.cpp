@@ -19,7 +19,7 @@ using tmb::decomp::records::IntCell;
 using tmb::decomp::element;
 using tmb::decomp::records::IlnkList;
 
-// ilnkListAdd(_ilnklist *, int, int *)
+// int ilnkListAdd(_ilnklist *list, int index, int *listTop)
 TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
 {
     const uint32_t ilnklist = call.arg(0);
@@ -74,7 +74,7 @@ TMB_ROUTINE(0x1d6af8, "ilnkListAdd__FP9_ilnklistiPi", leaf, v0)
     }
 }
 
-// ilnkListRem(_ilnklist *, int, int *)
+// int ilnkListRem(_ilnklist *list, int index, int *listTop)
 TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
 {
     const uint32_t ilnklist = call.arg(0);

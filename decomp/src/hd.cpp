@@ -861,16 +861,16 @@ finish:
 TMB_RESUMES(0x1c87a0, 0x1c87f0u, 0x1c8868u, 0x1c8878u, 0x1c8894u, 0x1c88a4u, 0x1c890cu, 0x1c892cu, 0x1c8968u);
 TMB_WAITS(0x1c87a0);
 
-// void hdTerrain(void): the test points against the terrain into the hit records (hdResult, 0x40 bytes a point).
-// With csTest: for each of hdCsTestPts' points (count + 4) not skipped (its byte + 8): the point (+ 0x70 + 16 i) in
-// world space, through the cs's matrix (cs + 0x20, mathfMulTransVec) plus hdTestPt (hdWsTestPt), and through
-// hdPrevMat plus hdPrevPt (hdWsPrevPt); a record cleared at sp + 0x10 (memset); a point flagged (byte + 0x3a): the
-// height above the terrain (terrainGetHAT, 5.0, the record), no hit unless below 0 and no more than 10.0 under
-// (its height + 0x24 then made positive); else under the terrain at hdWsPrevPt (terrainGetQuickHAT below 0) the hit
-// from hdPrevPt raised by 5.0 (sp + 0x50) to hdWsTestPt, otherwise hdWsPrevPt to hdWsTestPt (terrainCollision). A
-// hit (byte + 0x30) replaces the point's record when that has none or is farther (+ 8). Without csTest: one
-// terrainCollision(hdPrevPt, hdTestPt) into the first record the same way. s0 sp + 0x10, s1 hdWsPrevPt, s2
-// hdWsTestPt, s3 the point, s4 its offset (0x70 + 16 i), s5 sp + 0x50; f20 0.
+// void hdTerrain(void): the test points against the terrain into the hit records (hdResult, 0x40 bytes a point). With
+// csTest: for each of hdCsTestPts' points (count + 4) not skipped (its byte + 8): the point (+ 0x70 + 16 i) in world
+// space, through the cs's matrix (cs + 0x20, mathfMulTransVec) plus hdTestPt (hdWsTestPt), and through hdPrevMat plus
+// hdPrevPt (hdWsPrevPt); a record cleared at sp + 0x10 (memset); a point flagged (byte + 0x3a): the height above the
+// terrain (terrainGetHAT, 5.0, the record), no hit unless below 0 and no more than 10.0 under (its height + 0x24 then
+// made positive); else under the terrain at hdWsPrevPt (terrainGetQuickHAT below 0) the hit from hdPrevPt raised by
+// 5.0 (sp + 0x50) to hdWsTestPt, otherwise hdWsPrevPt to hdWsTestPt (terrainCollision). A hit (byte + 0x30) replaces
+// the point's record when that has none or is farther (+ 8). Without csTest: one terrainCollision(hdPrevPt, hdTestPt)
+// into the first record the same way. s0 sp + 0x10, s1 hdWsPrevPt, s2 hdWsTestPt, s3 the point, s4 its offset (0x70 +
+// 16 i), s5 sp + 0x50; f20 0.
 TMB_ROUTINE(0x1c70c0, "hdTerrain__Fv", calls, none)
 {
     uint32_t recordHeight;
@@ -1137,17 +1137,17 @@ namespace
 
 // void hdHier(void): the test set up (hdPntTest, hdCsTest...) run against everything. The hit records cleared
 // (hdResult: one 0x40-byte record, or one per test point with csTest; memset); hdColGrid; hdTerrain; csTraverse 1.
-// Without enableCsGrid: every cs of hierCsGetList's list (linked by + 0x90; sphereOnlyTest 1 with csSphereTest)
-// that is active (bytes + 0xc, + 0xd), has a node (+ 0) and is not the one ignored (hdIgnoreInteractive, the node
-// word's id): its matrix (+ 0x20) to hdMatStack (mathfCopyMatrix), hdTestPt - its position (+ 0x10) at sp, that
-// through the matrix into hdStack + 0x10 (mathfMulVec), the stack entry marked (drv_hdMarkStack), hdPush(cs, 0,
-// hdStack + 0x10, 1, 0) and hdTraverse(cs) with tracingGrid 0. With enableCsGrid: the grid cells around hdTestPt
+// Without enableCsGrid: every cs of hierCsGetList's list (linked by + 0x90; sphereOnlyTest 1 with csSphereTest) that
+// is active (bytes + 0xc, + 0xd), has a node (+ 0) and is not the one ignored (hdIgnoreInteractive, the node word's
+// id): its matrix (+ 0x20) to hdMatStack (mathfCopyMatrix), hdTestPt - its position (+ 0x10) at sp, that through the
+// matrix into hdStack + 0x10 (mathfMulVec), the stack entry marked (drv_hdMarkStack), hdPush(cs, 0, hdStack + 0x10,
+// 1, 0) and hdTraverse(cs) with tracingGrid 0. With enableCsGrid: the grid cells around hdTestPt
 // (hdGetSphereGridCells at sp + 0x10, the count at sp + 0x20; the radius 0 without csTest, else the tested cs's node
 // float + 0x1c when its type (word bits 0..5) is 1 or 2, else 30.0); hdTraceId counted up; first g_largeCsList
-// (sphereOnlyTest 0), then each cell's list (colGrid + 0x1c, a word a cell; sphereOnlyTest 1 with csSphereTest):
-// each link (next + 0, cs + 4) whose cs passes the same tests and was not traced yet (its + 0x98 not hdTraceId,
-// then set to it) traversed as above. s0 the record, then hdStack + 0x10 (list) or the cell (from -1); s1 the
-// link; s2 hdStack + 0x10; s3 hdStack; s4 sp + 0x10; s5 0x510000.
+// (sphereOnlyTest 0), then each cell's list (colGrid + 0x1c, a word a cell; sphereOnlyTest 1 with csSphereTest): each
+// link (next + 0, cs + 4) whose cs passes the same tests and was not traced yet (its + 0x98 not hdTraceId, then set
+// to it) traversed as above. s0 the record, then hdStack + 0x10 (list) or the cell (from -1); s1 the link; s2 hdStack
+// + 0x10; s3 hdStack; s4 sp + 0x10; s5 0x510000.
 TMB_ROUTINE(0x1c50a0, "hdHier__Fv", calls, none)
 {
     uint32_t csTest;
@@ -1582,26 +1582,26 @@ exit:
 }
 TMB_RESUMES(0x1c50a0, 0x1c50e0u, 0x1c50f8u, 0x1c5124u, 0x1c512cu, 0x1c5134u, 0x1c5158u, 0x1c5168u, 0x1c51acu, 0x1c51c0u, 0x1c51dcu, 0x1c5238u, 0x1c5244u, 0x1c52b4u, 0x1c52e0u, 0x1c5338u, 0x1c538cu, 0x1c53a0u, 0x1c53b4u, 0x1c540cu, 0x1c5418u);
 TMB_WAITS(0x1c50a0);
-// void hdColGrid(void): the collision traversal over the collision grid. hdTraceId (0x4fb854) goes up; sp+0..0xc
-// (the cell list) = the four -1 words at 0x4f22d8 (8-byte unaligned copies, ldl/ldr/sdl/sdr), sp+0x30 its count. With
+// void hdColGrid(void): the collision traversal over the collision grid. hdTraceId (0x4fb854) goes up; sp+0..0xc (the
+// cell list) = the four -1 words at 0x4f22d8 (8-byte unaligned copies, ldl/ldr/sdl/sdr), sp+0x30 its count. With
 // csTest set the four corners (-r, r), (r, r), (r, -r), (-r, -r) around the first test point (hdCsTestPts' first
 // entry's node: type 2 uses its radius +0x1c, else 30.0f; mathfSetFVector + mathfAddVector into sp+0x10) are put in
 // the grid (colGrid: +4 i16 the row length, +8 the cell size, +0xc/+0x10 the minimum x/z, +0x14/+0x18 the maximum,
 // +0x1c the cell lists): when inside, cell = floorf((z - minz) / size) * rowLength + floorf((x - minx) / size)
-// (toInt), added to the list unless already there. Without csTest only hdTestPt's cell is used (nothing when outside).
-// For each listed cell (sp+0x34 the index), each grid entry s6 in the cell's chain (+0 next, +4 the hierarchy: +0
-// the trace id, +4 node count, +8.. the nodes) not yet traced this pass: hdCurStack (0x512730) is reset (u64 +0x28
-// fields cleared with 0x10000 set in bit 17, +0x30 0, u16 +0x28 0), hdMatIdx = hdStackIdx = 0, the matrix stack
-// (0x512770) gets a unit matrix, the current point (+0x10) = hdTestPt, tracingGrid = 1; the hierarchy is stamped
-// with the trace id and its nodes walked by type (low 6 bits of the node word; the table at 0x4f22f0): type 1 sphere
-// test (hdSphereTest, skipped when +0xa bit 2 is set, or a pass when the node word's top bits are 0x2c0000), type 3
-// point offset (mathfSubVector), type 4 a transform (point minus +0x40, MulVec by +0x10, mathfMulMatrix3x3 onto the
-// stack while under 1200 matrices), type 6/31 a choice that skips the next node when the child it names does not
-// follow, type 9 stop, type 17 hdAnimTransNode, type 25 sets hdCurStack +0x30. Each kept node copies its word's
+// (toInt), added to the list unless already there. Without csTest only hdTestPt's cell is used (nothing when
+// outside). For each listed cell (sp+0x34 the index), each grid entry s6 in the cell's chain (+0 next, +4 the
+// hierarchy: +0 the trace id, +4 node count, +8.. the nodes) not yet traced this pass: hdCurStack (0x512730) is reset
+// (u64 +0x28 fields cleared with 0x10000 set in bit 17, +0x30 0, u16 +0x28 0), hdMatIdx = hdStackIdx = 0, the matrix
+// stack (0x512770) gets a unit matrix, the current point (+0x10) = hdTestPt, tracingGrid = 1; the hierarchy is
+// stamped with the trace id and its nodes walked by type (low 6 bits of the node word; the table at 0x4f22f0): type 1
+// sphere test (hdSphereTest, skipped when +0xa bit 2 is set, or a pass when the node word's top bits are 0x2c0000),
+// type 3 point offset (mathfSubVector), type 4 a transform (point minus +0x40, MulVec by +0x10, mathfMulMatrix3x3
+// onto the stack while under 1200 matrices), type 6/31 a choice that skips the next node when the child it names does
+// not follow, type 9 stop, type 17 hdAnimTransNode, type 25 sets hdCurStack +0x30. Each kept node copies its word's
 // fields (bits 18..31 to the u64 at +0x28 bits 32..45, bits 7..17 to bits 16..26). A miss ends the walk (fp 1). If
 // the walk ended normally the stack entry 0 gets hdCurStack's fields, hdPush(rest of the nodes, hdMatIdx, point, 1,
-// +0x30) and hdTraverse run with csTraverse = tracingGrid = 0. f20 a floor result, f21 the radius, f22 -radius
-// (saved at sp+0xe0..0xf0), s3 the node index, s7 0x510000, fp the stopped flag.
+// +0x30) and hdTraverse run with csTraverse = tracingGrid = 0. f20 a floor result, f21 the radius, f22 -radius (saved
+// at sp+0xe0..0xf0), s3 the node index, s7 0x510000, fp the stopped flag.
 TMB_ROUTINE(0x1c5470, "hdColGrid__Fv", calls, none)
 {
     uint32_t cornerX6;
@@ -7167,11 +7167,11 @@ checkSize:
             {
                 {
                     const uint32_t v1Value = viewWord5 << 2;
-                    const uint64_t s3Value = call.reg64(s3);
+                    const uint64_t csObject = call.reg64(s3);
                     const uint32_t csCells = as<HierCollisionGrid>(colGrid2)->csCells;
                     const uint32_t a0Value2 = csCells + v1Value;
                     call.leave(v1, v1Value);
-                    if (call.callGuest(8, kRemoveCs, kLeftCell, {argIn(a0, a0Value2), argIn64(a1, s3Value)})) return;
+                    if (call.callGuest(8, kRemoveCs, kLeftCell, {argIn(a0, a0Value2), argIn64(a1, csObject)})) return;
                 }
             leftCell:
                 element<&HierCsPool::viewWord>(call.reg(s0)) = keptListEnd;
@@ -7273,13 +7273,13 @@ oldChecked:
     {
         const uint32_t colGrid = sdata->colGrid;
         const uint32_t viewWord3 = element<&HierCsPool::viewWord>(call.reg(s0));
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t csObject2 = call.reg64(s3);
         const uint32_t csCells2 = as<HierCollisionGrid>(colGrid)->csCells;
         const uint32_t a0Value4 = viewWord3 << 2;
         const uint32_t a0Value5 = csCells2 + a0Value4;
         call.leave(v0, csCells2);
         call.leave(v1, colGrid);
-        if (call.callGuest(8, kRemoveCs, kLeftOldCell, {argIn(a0, a0Value5), argIn64(a1, s3Value2)})) return;
+        if (call.callGuest(8, kRemoveCs, kLeftOldCell, {argIn(a0, a0Value5), argIn64(a1, csObject2)})) return;
     }
 leftOldCell:
     element<&HierCsPool::viewWord>(call.reg(s0)) = call.reg(s5);
@@ -7371,11 +7371,11 @@ warned:
 joinCell:
     {
         const uint32_t a0Value6 = call.reg(a0) << 2;
-        const uint64_t s3Value3 = call.reg64(s3);
+        const uint64_t csObject3 = call.reg64(s3);
         const uint32_t s6Value = keptCount + 1;
         const uint32_t a0Value7 = call.reg(v0) + a0Value6;
         call.leave(a0, a0Value7);
-        call.leave64(a1, s3Value3);
+        call.leave64(a1, csObject3);
         call.leave(s6, s6Value);
         keptCount = call.reg(s6);
     }

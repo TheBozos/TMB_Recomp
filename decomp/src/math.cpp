@@ -71,7 +71,7 @@ TMB_ROUTINE(0x1daf60, "mathfScaleVector__FP8_fvectorT0f", leaf, none)
     call.leaveF(1, z);
 }
 
-// float mathfDist2Squared(_fvector *a, _fvector *b): the squared distance in x and y only.
+// float mathfDist2Squared(_fvector *pointA, _fvector *pointB): the squared distance in x and y only.
 TMB_ROUTINE(0x1dbac0, "mathfDist2Squared__FP8_fvectorT0", leaf, f0)
 {
     const uint32_t fvector = call.arg(0);
@@ -95,7 +95,7 @@ TMB_ROUTINE(0x1dc008, "mathfSetFVector__FP8_fvectorfff", leaf, none)
     call.write<float>(v + 4, call.farg(1));
 }
 
-// void vu0UnitMatrix(float m[4][4]): the identity, built from VU0's vf0 (0, 0, 0, 1) by rotating its words.
+// void vu0UnitMatrix(float (*matrix)[3]): the identity, built from VU0's vf0 (0, 0, 0, 1) by rotating its words.
 TMB_ROUTINE(0x1dcd20, "vu0UnitMatrix__FPA3_f", leaf, none)
 {
     uint32_t vf0[4];

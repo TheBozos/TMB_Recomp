@@ -101,7 +101,7 @@ namespace
     }
 }
 
-// Vehicle::collisInitFirstFrame()
+// int Vehicle::collisInitFirstFrame(void)
 TMB_ROUTINE(0x115b48, "collisInitFirstFrame__7Vehicle", leaf, v0)
 {
     const uint32_t vehicle = call.arg(0);
@@ -118,6 +118,7 @@ TMB_ROUTINE(0x115b48, "collisInitFirstFrame__7Vehicle", leaf, v0)
     call.ret(0x259u);
 }
 
+// float Vehicle::collisReverseHeadingMatrix(float (*result)[3], float (*matrix)[3])
 // collisReverseHeadingMatrix__7VehiclePA3_fT1
 TMB_ROUTINE(0x11a948, "collisReverseHeadingMatrix__7VehiclePA3_fT1", leaf, f0)
 {
@@ -153,6 +154,7 @@ TMB_ROUTINE(0x11a948, "collisReverseHeadingMatrix__7VehiclePA3_fT1", leaf, f0)
     call.leaveF(1, value8);
 }
 
+// int Vehicle::collisGetRelativeMass(float *ownShare, float *otherShare, Vehicle *otherVehicle)
 // collisGetRelativeMass__7VehiclePfT1P7Vehicle
 TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
 {
@@ -284,7 +286,7 @@ TMB_ROUTINE(0x11ae70, "collisGetRelativeMass__7VehiclePfT1P7Vehicle", leaf, v0)
     }
 }
 
-// Vehicle::collisShouldBeOnTires()
+// int Vehicle::collisShouldBeOnTires(void)
 TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
 {
     const uint32_t vehicle = call.arg(0);
@@ -367,7 +369,7 @@ TMB_ROUTINE(0x11c040, "collisShouldBeOnTires__7Vehicle", leaf, v0)
     }
 }
 
-// Vehicle::collisShouldBeOnTop()
+// int Vehicle::collisShouldBeOnTop(void)
 TMB_ROUTINE(0x11c098, "collisShouldBeOnTop__7Vehicle", leaf, v0)
 {
     const uint32_t vehicle = call.arg(0);
@@ -434,14 +436,14 @@ TMB_ROUTINE(0x11c098, "collisShouldBeOnTop__7Vehicle", leaf, v0)
     }
 }
 
-// bool collisCheckForPunt(Vehicle *): a contact record in state 1.
+// bool Vehicle::collisCheckForPunt(void): a contact record in state 1.
 TMB_ROUTINE(0x117ac8, "collisCheckForPunt__7Vehicle", calls, v0)
 {
     anyContactInState(call, 1, 0x117b00);
 }
 TMB_RESUMES(0x117ac8, 0x117b00u);
 
-// bool collisCheckForPuntFail(Vehicle *): a contact record in state 2.
+// bool Vehicle::collisCheckForPuntFail(void): a contact record in state 2.
 TMB_ROUTINE(0x117b28, "collisCheckForPuntFail__7Vehicle", calls, v0)
 {
     anyContactInState(call, 2, 0x117b60);
@@ -558,9 +560,9 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
 }
 TMB_RESUMES(0x117b88, 0x117bd8u, 0x117c3cu);
 
-// void Vehicle::collisSlideVehicle(_fvector *v, float a, float b): nothing when a is 0 or v is the zero vector; else
-// +0x17a4 = a (the original compares the old +0x17a4 with 5.0 first and may store 5.0 there, overwritten at once),
-// +0x17b0 = b, and v copied to +0x5b0 (a tail jump to mathfCopyVector(this + 0x5b0, v)).
+// void Vehicle::collisSlideVehicle(_fvector *direction, float distance, float speed): nothing when a is 0 or v is the
+// zero vector; else +0x17a4 = a (the original compares the old +0x17a4 with 5.0 first and may store 5.0 there,
+// overwritten at once), +0x17b0 = b, and v copied to +0x5b0 (a tail jump to mathfCopyVector(this + 0x5b0, v)).
 TMB_ROUTINE(0x11a260, "collisSlideVehicle__7VehicleP8_fvectorff", calls, none)
 {
     uint32_t slideAmount;
@@ -854,10 +856,11 @@ TMB_ROUTINE(0x11a9b0, "collisResolveCsToCsCollisions__7Vehicle", calls, none)
 TMB_RESUMES(0x11a9b0, 0x11aa00u, 0x11aa20u);
 TMB_WAITS(0x11a9b0);
 
-// void Vehicle::collisCheckSkidPlateResult(int i): +0x17dc + 4 i cleared; when the contact record i (0x40 bytes from
-// this + 0xb10) is set (+0x30): with its material (+0x2e, a halfword) under 0x20, when tireIsDrivableSlope(this,
-// record + 0x10) and +0x1f00 is set and +0x1edc under 3, +0x1f04 = 1 when any of the four tires (0xf0 bytes from
-// +0x1b48) has its first word set; else with the material under 3000 the record is cleared (+0x30 = 0). s0 this.
+// void Vehicle::collisCheckSkidPlateResult(int resultIndex): +0x17dc + 4 i cleared; when the contact record i (0x40
+// bytes from this + 0xb10) is set (+0x30): with its material (+0x2e, a halfword) under 0x20, when
+// tireIsDrivableSlope(this, record + 0x10) and +0x1f00 is set and +0x1edc under 3, +0x1f04 = 1 when any of the four
+// tires (0xf0 bytes from +0x1b48) has its first word set; else with the material under 3000 the record is cleared
+// (+0x30 = 0). s0 this.
 TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
 {
     uint64_t hit;
@@ -1159,11 +1162,10 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
 TMB_RESUMES(0x119f88, 0x119fbcu, 0x119fccu, 0x119fd8u, 0x11a01cu, 0x11a03cu);
 TMB_WAITS(0x119f88);
 
-// void Vehicle::collisApplyForce(float force, float (*m)[3][3], float scale): the vector (0, force, 0) turned by m
-// (mathfMulTransVec, at sp + 0x10) is added to the velocity (+0x1e0) scaled by `scale`; the result's direction (sp)
-// gives +0x190 (mathfMatrixFromNormal) and +0x220 (mathfRotationFromVector of +0x1a0); +0x2c4 = the f0
-// mathfNormalize returns, over the frame count (+0x20c8), +0x474 set. s0 this + 0x1e0, s1 this, s2 m, s3 sp + 0x10;
-// f20 scale.
+// void Vehicle::collisApplyForce(float force, float (*matrix)[3][3], float scale): the vector (0, force, 0) turned by
+// m (mathfMulTransVec, at sp + 0x10) is added to the velocity (+0x1e0) scaled by `scale`; the result's direction (sp)
+// gives +0x190 (mathfMatrixFromNormal) and +0x220 (mathfRotationFromVector of +0x1a0); +0x2c4 = the f0 mathfNormalize
+// returns, over the frame count (+0x20c8), +0x474 set. s0 this + 0x1e0, s1 this, s2 m, s3 sp + 0x10; f20 scale.
 TMB_ROUTINE(0x11b210, "collisApplyForce__7VehiclefPA3_A3_ff", calls, none)
 {
     uint32_t frameTime;
@@ -1408,11 +1410,11 @@ TMB_ROUTINE(0x119480, "collisComputeReflection__7VehicleP8_fvectorT1", calls, no
 }
 TMB_RESUMES(0x119480, 0x1194d0u, 0x1194e8u, 0x1194f4u, 0x1195b8u);
 
-// void Vehicle::collisCar2CarMorph(void): the vector (0, +0x2c4, 0) turned by the matrix at +0x190
-// (mathfMulTransVec, to sp + 0x10) less the velocity (+0x1e0) gives sp; +0xe0 = +0x190 times +0x280 (mathfMulVec),
-// +0xd0 = +0x190 times -sp; the point sp + 0x10 is then scaled down to the body's box: divided by the larger of
-// |sp + 0x10's x| / (+0x3b8 / 2) and (its y when above 0: y / +0x3b0, else |y| / +0x3b4), and handed to
-// collisCalcHitLocation(this, sp + 0x10). s0 = s3 = sp + 0x10, s1 this + 0x190, s2 this; f20 0.
+// void Vehicle::collisCar2CarMorph(void): the vector (0, +0x2c4, 0) turned by the matrix at +0x190 (mathfMulTransVec,
+// to sp + 0x10) less the velocity (+0x1e0) gives sp; +0xe0 = +0x190 times +0x280 (mathfMulVec), +0xd0 = +0x190 times
+// -sp; the point sp + 0x10 is then scaled down to the body's box: divided by the larger of |sp + 0x10's x| / (+0x3b8
+// / 2) and (its y when above 0: y / +0x3b0, else |y| / +0x3b4), and handed to collisCalcHitLocation(this, sp + 0x10).
+// s0 = s3 = sp + 0x10, s1 this + 0x190, s2 this; f20 0.
 TMB_ROUTINE(0x11c318, "collisCar2CarMorph__7Vehicle", calls, none)
 {
     uint32_t hitPoint4;
@@ -1717,11 +1719,11 @@ TMB_ROUTINE(0x11a2f0, "collisUpdateCollisionEffects__7Vehicle", calls, none)
 TMB_RESUMES(0x11a2f0, 0x11a42cu);
 TMB_WAITS(0x11a2f0);
 
-// void Vehicle::collisCalcHitLocation(_fvector *p): which of the body's zones the point p (relative to the body) hit,
-// in +0x179c: 1..5 above (p.y > 0: front/back edges at +0x600/+0x630 widened by a quarter of the length +0x3b8,
+// void Vehicle::collisCalcHitLocation(_fvector *point): which of the body's zones the point p (relative to the body)
+// hit, in +0x179c: 1..5 above (p.y > 0: front/back edges at +0x600/+0x630 widened by a quarter of the length +0x3b8,
 // corners against the heights +0x604/+0x634 less half +0x3b0), 4..8 below (+0x690/+0x660 and +0x694/+0x664 less half
-// +0x3b4). Then +0x17a0: with +0x1a48 set, the zone when +0x284 is above the constant at gp - 0x7524, else 9 - the zone
-// when +0x284 is under gp - 0x7520, else 0; with +0x1a48 clear, the zone when +0x1a4c is set (else unchanged).
+// +0x3b4). Then +0x17a0: with +0x1a48 set, the zone when +0x284 is above the constant at gp - 0x7524, else 9 - the
+// zone when +0x284 is under gp - 0x7520, else 0; with +0x1a48 clear, the zone when +0x1a4c is set (else unchanged).
 TMB_ROUTINE(0x11c0e0, "collisCalcHitLocation__7VehicleP8_fvector", leaf, none)
 {
     uint32_t bodyWidth;
@@ -2078,8 +2080,8 @@ TMB_RESUMES(0x11a798, 0x11a8ccu, 0x11a8dcu);
 // cheap test is used. +0x1798 = +0x1790; collisSetupHitPoints(this, cheap: s2 = cheap, or 1 when +0x1a44 was clear).
 // When cheap: collisCheapTires(this); when it found nothing, +0x1a44 = 1 and collisSetupHitPoints(this, 0), +0x1a68
 // cleared and on to the tires; when it found something with +0x1a44 set, +0x1a68 cleared and on; else +0x1a44 is put
-// back and done. The tires: +0x1f08 cleared, collisCheckTires(this), +0x1a44 put back. s0 this, s1 1, s2 cheap, s3 the
-// old +0x1a44.
+// back and done. The tires: +0x1f08 cleared, collisCheckTires(this), +0x1a44 put back. s0 this, s1 1, s2 cheap, s3
+// the old +0x1a44.
 TMB_ROUTINE(0x1172e0, "collisTestForCollisions__7Vehicle", calls, none)
 {
     uint64_t cheapTires;
@@ -2250,8 +2252,8 @@ TMB_WAITS(0x1172e0);
 // collisReflectOffCollision(this, sp + 0x10, sp), collisGetOutOfCollisionVolume(this, sp, depth). Else with +0x1a78
 // set: the normal flattened (z = 0) and normalized, the matrix from it at sp + 0x20, +0x2c4 and the velocity (+0x1e0)
 // zeroed, collisApplyForce(this, 4.5 (8.5 when |normal.y| is above the constant at gp - 0x765c), sp + 0x20, gp -
-// 0x7658), collisGetOutOfCollisionVolume(this, sp, depth + 1), collisSlideVehicle(this, sp, 5, gp - 0x7654). Else with
-// +0x1a7c set: the same flattening at sp + 0x10, then collisApplyForce(this, 3, sp + 0x10, gp - 0x7650). s0 the
+// 0x7658), collisGetOutOfCollisionVolume(this, sp, depth + 1), collisSlideVehicle(this, sp, 5, gp - 0x7654). Else
+// with +0x1a7c set: the same flattening at sp + 0x10, then collisApplyForce(this, 3, sp + 0x10, gp - 0x7650). s0 the
 // matrix, s1 this; f20 0, f21 the force.
 TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
 {
@@ -6887,35 +6889,29 @@ dispatched:
 }
 TMB_RESUMES(0x11b7d0, 0x11b858u, 0x11b860u, 0x11b8fcu, 0x11b928u, 0x11b958u, 0x11b97cu, 0x11b9a8u, 0x11b9b0u, 0x11bafcu, 0x11bb04u, 0x11bb20u, 0x11bba8u, 0x11bbe8u, 0x11bc04u, 0x11bc38u, 0x11bc48u, 0x11bc94u, 0x11bcbcu);
 TMB_WAITS(0x11b7d0);
-// void Vehicle::collisCheckBodyResult(int i): acts on the car's body-collision result i (r = car + 0xb10 + i * 0x40:
-// +0x10 the hit point, +0x18 / +0x24 floats, +0x20 a word, +0x2c the interactive's handle, +0x2e the surface code,
-// byte +0x30 set while the result is live). The three per-result flags car +0x18ac[i], +0x17dc[i], +0x1974[i] are
-// cleared first. A live result whose point is more than 5 away along the dot product of (r - car +0x1d0) with
-// r + 0x10 is dropped (+0x30 = 0); +0x24 below 0 becomes 0.01. The hit strength f20 = (car +0x40c * 30) * 0.75 +
-// (car +0x2cc * 30) * 0.25 in doubles (soft-float __fptodp/__dpmul/__dpadd/__dptofp; the doubles 0.75 and 0.25 are
-// built as 0xffa0 << 46 and 0xff40 << 46), and initTakeHitInfo(game) gives the hit record s0. By the code (+0x2e):
-//   < 0x20: the ground: tireIsDrivableSlope(car, r + 0x10) sets +0x18ac[i]; else tireFixDrivableSlope and the car's
-//       hit counters (+0x1a48 = 1, +0x1974[i] = 1, +0x17d8 += 1, +0x1a58 = +0x1a50 = 1);
-//   < 3000: +0x1a4c = 1, +0x17dc[i] = the code, +0x1a58 = 1;
-//   < 4000: DispatchHit(interactives, r, car + 0x1a0, (int) f20, car +0x20b0, +0x2c) with the record's +0/+4 = r,
-//       +8 = 0, then +0x30 cleared (skipped for code 0xbc8 on a car with byte +0x475 set; nothing when +0x2c is 0);
-//   4800..4999: codes 4800..4803 and 4809..4810: Elevator::collisionHit(game + 0x162c00, r, car), the others drop
-//       the result;
-//   5000..5089: takeHit(game + 0x19be40, car, r +0x20, 0);
-//   5090..6999: (code 0x17c7 on a car in state 2 (+0x580) just drops it) DispatchHit as above; then a record +0x18
-//       set counts a hit (+0x1974[i]), else a nonzero record +0xc scales the car's +0x2c4 by (1 - +0xc); a car with
-//       +0x1a7c set counts a hit too;
-//   7200..15999: 10009, 10010, 10101, 10102: Clapper::hit(game + 0x162e00, r, car), a hit counted with +0x1a6c and
-//       +0x24 raised to 5; 10011: r +0x18 below 0: Smasher::hit(game + 0x162e90, car), +0x1a6c = 1,
-//       vehicleStunCar(car, 6), +0x1a58 = 1, +0x17c0 = 0; else with the car's byte +0x481 set +0x17c0 = 0,
-//       +0x1a58 = 1 and vehicleStunCar(car, 6);
-//       10500: a car in state 2 with +0x208c over 250 drops it, a live one counts a hit with +0x1a78; 10401: a hit
-//       with +0x1a7c; any other code: DispatchHit when +0x2c is set (as 5090..), else the slope test on the saved
-//       r + 0x10 (sp + 0x14) as for the ground.
-// Codes 4000..4799, 7000..7199 and from 16000 do nothing.
-// s1 the car, s2 the result, s3 i * 4, s7 / s6 / fp the flags +0x18ac[i] / +0x17dc[i] / +0x1974[i], s4 car + 0x1974,
-// s5 r + 0x10, s0 the hit record, f20 the strength, f21 0; sp + 0 the difference vector, sp + 0x10 car + 0x18ac,
-// sp + 0x14 r + 0x10.
+// void Vehicle::collisCheckBodyResult(int resultIndex): acts on the car's body-collision result i (r = car + 0xb10 +
+// i * 0x40: +0x10 the hit point, +0x18 / +0x24 floats, +0x20 a word, +0x2c the interactive's handle, +0x2e the
+// surface code, byte +0x30 set while the result is live). The three per-result flags car +0x18ac[i], +0x17dc[i],
+// +0x1974[i] are cleared first. A live result whose point is more than 5 away along the dot product of (r - car
+// +0x1d0) with r + 0x10 is dropped (+0x30 = 0); +0x24 below 0 becomes 0.01. The hit strength f20 = (car +0x40c * 30)
+// * 0.75 + (car +0x2cc * 30) * 0.25 in doubles (soft-float __fptodp/__dpmul/__dpadd/__dptofp; the doubles 0.75 and
+// 0.25 are built as 0xffa0 << 46 and 0xff40 << 46), and initTakeHitInfo(game) gives the hit record s0. By the code
+// (+0x2e): < 0x20: the ground: tireIsDrivableSlope(car, r + 0x10) sets +0x18ac[i]; else tireFixDrivableSlope and the
+// car's hit counters (+0x1a48 = 1, +0x1974[i] = 1, +0x17d8 += 1, +0x1a58 = +0x1a50 = 1); < 3000: +0x1a4c = 1,
+// +0x17dc[i] = the code, +0x1a58 = 1; < 4000: DispatchHit(interactives, r, car + 0x1a0, (int) f20, car +0x20b0,
+// +0x2c) with the record's +0/+4 = r, +8 = 0, then +0x30 cleared (skipped for code 0xbc8 on a car with byte +0x475
+// set; nothing when +0x2c is 0); 4800..4999: codes 4800..4803 and 4809..4810: Elevator::collisionHit(game + 0x162c00,
+// r, car), the others drop the result; 5000..5089: takeHit(game + 0x19be40, car, r +0x20, 0); 5090..6999: (code
+// 0x17c7 on a car in state 2 (+0x580) just drops it) DispatchHit as above; then a record +0x18 set counts a hit
+// (+0x1974[i]), else a nonzero record +0xc scales the car's +0x2c4 by (1 - +0xc); a car with +0x1a7c set counts a hit
+// too; 7200..15999: 10009, 10010, 10101, 10102: Clapper::hit(game + 0x162e00, r, car), a hit counted with +0x1a6c and
+// +0x24 raised to 5; 10011: r +0x18 below 0: Smasher::hit(game + 0x162e90, car), +0x1a6c = 1, vehicleStunCar(car, 6),
+// +0x1a58 = 1, +0x17c0 = 0; else with the car's byte +0x481 set +0x17c0 = 0, +0x1a58 = 1 and vehicleStunCar(car, 6);
+// 10500: a car in state 2 with +0x208c over 250 drops it, a live one counts a hit with +0x1a78; 10401: a hit with
+// +0x1a7c; any other code: DispatchHit when +0x2c is set (as 5090..), else the slope test on the saved r + 0x10 (sp +
+// 0x14) as for the ground. Codes 4000..4799, 7000..7199 and from 16000 do nothing. s1 the car, s2 the result, s3 i *
+// 4, s7 / s6 / fp the flags +0x18ac[i] / +0x17dc[i] / +0x1974[i], s4 car + 0x1974, s5 r + 0x10, s0 the hit record,
+// f20 the strength, f21 0; sp + 0 the difference vector, sp + 0x10 car + 0x18ac, sp + 0x14 r + 0x10.
 TMB_ROUTINE(0x118178, "collisCheckBodyResult__7Vehiclei", calls, none)
 {
     uint32_t depth;

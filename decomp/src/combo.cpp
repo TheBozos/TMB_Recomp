@@ -22,7 +22,7 @@ using tmb::decomp::Call;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 
-// Combo::ClearSecretCode()
+// void Combo::ClearSecretCode(void)
 TMB_ROUTINE(0x11f828, "ClearSecretCode__5Combo", leaf, none)
 {
     const uint32_t combo = call.arg(0);
@@ -326,9 +326,9 @@ TMB_ROUTINE(0x11c718, "Init__5Comboi", calls, none)
 TMB_RESUMES(0x11c718, 0x11c73cu);
 TMB_WAITS(0x11c718);
 
-// void Combo::ClearCombo(void): +0xc to +0x1c, +0x2c, +0x30 and +0x8 cleared, +0x20 too unless the combo found
-// (+0) is 4; histories 0 to 5 cleared, 6 and 7 set to 1 (60 frames, the original's pointers v0, v1, a1, a2, a3,
-// t0, t1, t2 walking them together, t3 the frames left, t4 1, t5 the combo found).
+// void Combo::ClearCombo(void): +0xc to +0x1c, +0x2c, +0x30 and +0x8 cleared, +0x20 too unless the combo found (+0)
+// is 4; histories 0 to 5 cleared, 6 and 7 set to 1 (60 frames, the original's pointers v0, v1, a1, a2, a3, t0, t1, t2
+// walking them together, t3 the frames left, t4 1, t5 the combo found).
 TMB_ROUTINE(0x11f840, "ClearCombo__5Combo", calls, none)
 {
     const uint32_t combo = call.arg(0);
@@ -390,8 +390,8 @@ TMB_RESUMES(0x11f840, 0x11f888u);
 TMB_WAITS(0x11f840);
 
 // void Combo::CheckFreezeCombo(void): drq_combo, code 1. While upPressed (each search: the history, pressed or
-// released, and its entry, within how many frames): pressed 1 within 20, pressed 0 within 20. While leftButtonPressed:
-// pressed 4 within 15, pressed 5 within 15, pressed 4 within 20.
+// released, and its entry, within how many frames): pressed 1 within 20, pressed 0 within 20. While
+// leftButtonPressed: pressed 4 within 15, pressed 5 within 15, pressed 4 within 20.
 TMB_ROUTINE(0x11d9d8, "CheckFreezeCombo__5Combo", calls, none)
 {
     static constexpr DrqComboStep kFirst[] = {
@@ -409,8 +409,8 @@ TMB_RESUMES(0x11d9d8, 0x11da40u, 0x11dab8u, 0x11db0cu, 0x11db48u, 0x11dbc0u, 0x1
 TMB_WAITS(0x11d9d8);
 
 // void Combo::CheckRearFireCombo(void): drq_combo, code 3. While downPressed (each search: the history, pressed or
-// released, and its entry, within how many frames): pressed 3 within 20, pressed 2 within 20. While leftButtonPressed:
-// pressed 5 within 15, pressed 7 within 15, pressed 6 within 20.
+// released, and its entry, within how many frames): pressed 3 within 20, pressed 2 within 20. While
+// leftButtonPressed: pressed 5 within 15, pressed 7 within 15, pressed 6 within 20.
 TMB_ROUTINE(0x11dcc0, "CheckRearFireCombo__5Combo", calls, none)
 {
     static constexpr DrqComboStep kFirst[] = {
@@ -550,11 +550,11 @@ TMB_ROUTINE(0x11d3e8, "CheckCloakCombo__5Combo", calls, none)
 TMB_RESUMES(0x11d3e8, 0x11d450u, 0x11d4c0u, 0x11d538u, 0x11d5a8u, 0x11d618u, 0x11d66cu, 0x11d6a8u, 0x11d718u, 0x11d788u, 0x11d7f8u, 0x11d870u, 0x11d8e0u, 0x11d950u);
 TMB_WAITS(0x11d3e8);
 
-// void Combo::CheckShieldCombo(void): drq_combo, code 7. While downPressed (+0x30 not asked) (each search: the history,
-// pressed or released, and its entry, within how many frames): released 1 within 15, pressed 1 within 15, released 1
-// within 15, pressed 3 within 15, released 3 within 15, pressed 3 within 15. While leftButtonPressed: pressed 5 within
-// 15, released 5 within 15, pressed 5 within 15, released 5 within 15, pressed 7 within 15, released 7 within 15,
-// pressed 7 within 15.
+// void Combo::CheckShieldCombo(void): drq_combo, code 7. While downPressed (+0x30 not asked) (each search: the
+// history, pressed or released, and its entry, within how many frames): released 1 within 15, pressed 1 within 15,
+// released 1 within 15, pressed 3 within 15, released 3 within 15, pressed 3 within 15. While leftButtonPressed:
+// pressed 5 within 15, released 5 within 15, pressed 5 within 15, released 5 within 15, pressed 7 within 15, released
+// 7 within 15, pressed 7 within 15.
 TMB_ROUTINE(0x11cd88, "CheckShieldCombo__5Combo", calls, none)
 {
     static constexpr DrqComboStep kFirst[] = {

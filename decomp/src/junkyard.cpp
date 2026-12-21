@@ -103,7 +103,7 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
     }
 }
 
-// JunkyardTunnelDoorTrigger(int)
+// int JunkyardTunnelDoorTrigger(int openDoor)
 TMB_ROUTINE(0x1446a8, "JunkyardTunnelDoorTrigger__Fi", leaf, v0)
 {
     if (call.arg64(0) == 0)
@@ -211,9 +211,9 @@ TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
 }
 
 // void junkyardAddPointsAfterJetCrash(void): in the game's record at + 0x15ba50, each entry from the 34th (index 33)
-// up to the count at +0x71a0 gets the halfword 0xb3 (from +0x340, 2 bytes each) and the byte 0x27 (from +0x3d0);
-// then the game's halfword + 0x156b62 is 0x8f and its byte + 0x156b6e is 2. a0 the halfword, a1 the bytes, a2 the
-// count, v1 the index.
+// up to the count at +0x71a0 gets the halfword 0xb3 (from +0x340, 2 bytes each) and the byte 0x27 (from +0x3d0); then
+// the game's halfword + 0x156b62 is 0x8f and its byte + 0x156b6e is 2. a0 the halfword, a1 the bytes, a2 the count,
+// v1 the index.
 TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
 {
     uint32_t game;
@@ -504,14 +504,14 @@ doneOther:
 TMB_RESUMES(0x144140, 0x144188u, 0x1441b4u, 0x1441e0u, 0x144214u, 0x144228u, 0x144264u, 0x144284u, 0x1442c0u, 0x1442dcu);
 TMB_WAITS(0x144140);
 
-// void JunkyardAnimateRainfall(int): the rain cycle. rainfallTimer counts up and wraps after 15000; while under
-// 0x2700 the weather is interpolated between table rows timer / 256 (at most 38) and the next with fraction
+// void JunkyardAnimateRainfall(int numViews): the rain cycle. rainfallTimer counts up and wraps after 15000; while
+// under 0x2700 the weather is interpolated between table rows timer / 256 (at most 38) and the next with fraction
 // (timer & 0xff) / 256: fogRedTable, fogGreenTable, fogBlueTable (the colour, converted to int), the six burn sky
 // values fogBurnSky0..5 (kept at sp..sp+0x14), minFogRangeTable, maxFogRangeTable, minRangeValTable and
 // rainfallTable. fogSetFogParms(r, g, b, min, max, minVal, 3600.0f); particleRainSetPrecipitation(rain); every sky
 // object (NumSkyObjects of the skyObjects list) gets +0x28 = the burn sky value picked by bits 7..17 of its first
-// word; updateRainSound(rainSound, (int)rain) and the game's +0x1b4160 = 1. f8..f27 the table values (f20..f27 saved at
-// sp+0x70..0xa8).
+// word; updateRainSound(rainSound, (int)rain) and the game's +0x1b4160 = 1. f8..f27 the table values (f20..f27 saved
+// at sp+0x70..0xa8).
 TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
 {
     uint32_t fogRedTable;
@@ -760,24 +760,24 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
             f[24] = sum3;
             f[25] = minRangeValTable2;
         }
-        const uint32_t a2Value4 = asInt;
+        const uint32_t blue = asInt;
         as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky3 = f[18];
         f[13] = bozo::fadd(ctx, maxFogRangeTable, f[13]);
         as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky4 = f[19];
         f[14] = bozo::fadd(ctx, minRangeValTable2, f[14]);
         as<JunkyardAnimateRainfallFrame>(call.sp())->burnSky5 = f[20];
         asInt2 = bozo::ps2f::toInt(f[23]);
-        const uint32_t a0Value3 = asInt2;
+        const uint32_t red = asInt2;
         asInt3 = bozo::ps2f::toInt(f[24]);
         f[0] = asInt3;
-        const uint32_t a1Value3 = asInt3;
+        const uint32_t green = asInt3;
         f[12] = bozo::fadd(ctx, minFogRangeTable, f[12]);
         call.leave(at, 0x45610000);
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value4);
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value3);
-        call.leave(a2, a2Value4);
+        call.leave(a0, red);
+        call.leave(a1, green);
+        call.leave(a2, blue);
         call.leave(a3, a3Value2);
         call.leave(t0, t0Value2);
         call.leave(t1, t1Value2);
@@ -868,8 +868,8 @@ TMB_RESUMES(0x144318, 0x1445e8u, 0x1445f0u, 0x144608u, 0x144654u);
 TMB_WAITS(0x144318);
 
 // void JunkyardTunnelDoorUpdate(void): the tunnel door's state machine (tunnelDoor: +0 and +0xc two animation
-// handles, +0x18 the state, +0x1c/+0x1e the open/close requests, both cleared at the end; jump table 0x4e7020):
-// 0 gets the handles (animationGetHandle(.., 0x271c, 0, 0) and (+0xc, 0x271c, 0, 1)) and goes to 1; 1 on an open
+// handles, +0x18 the state, +0x1c/+0x1e the open/close requests, both cleared at the end; jump table 0x4e7020): 0
+// gets the handles (animationGetHandle(.., 0x271c, 0, 0) and (+0xc, 0x271c, 0, 1)) and goes to 1; 1 on an open
 // request (+0x1c) starts the opening (animationStart(+0, 1)), state 2, playTunnelDoorOpenSound; 2 when the animation
 // stops (animationIsRunning) goes to 3; 3 without a request (+0x1c word 0) starts the closing (animationStart(+0xc,
 // 1)), state 4; 4 when it stops +0xc's first word = 1 and playTunnelDoorCloseSound. s1 0x240000, s0 tunnelDoor.
@@ -1040,8 +1040,8 @@ TMB_WAITS(0x1446d0);
 // and 0x1a (15.0f) at pos.810 and pizzaBoxPos.811, fx 0x17 at the box + random, fx 0x17 at (838, 593, 200), the
 // record's +0x10 byte +8 = 1, blowDebris(game, +0x10's +0x14, +0x20, +0x30, sp, 360, 0.0, 1.0, 0.005, 0.02),
 // setPizzaManDead(game + 0x1b37c0) and the animation 0x271d started. At frame 390 dust: four fx 0x3f (15.0f) at
-// dustPos.812 (three + random), CheckCarsInPizzaHat, and +0x2940/+0x2944 = 0. s2 0x1a8000 then 0x240000, s0/s1 the
-// fx points, f20 0, f21 15, f22 10 (saved at sp+0x70..0x80); the work vector at sp, the handle at sp+0x10.
+// dustPos.812 (three + random), CheckCarsInPizzaHat, and +0x2940/+0x2944 = 0. s2 0x1a8000 then 0x240000, s0/s1 the fx
+// points, f20 0, f21 15, f22 10 (saved at sp+0x70..0x80); the work vector at sp, the handle at sp+0x10.
 TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
 {
     uint32_t asFloat7;

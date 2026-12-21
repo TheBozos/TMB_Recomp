@@ -211,7 +211,7 @@ TMB_ROUTINE(0x1fd170, "viewGetRot__Fi", leaf, v0)
     call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
 }
 
-// viewGetMat(int)
+// int viewGetMat(int viewIndex)
 TMB_ROUTINE(0x1fd190, "viewGetMat__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -222,7 +222,7 @@ TMB_ROUTINE(0x1fd190, "viewGetMat__Fi", leaf, v0)
     call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
 }
 
-// viewGetTrans(int)
+// int viewGetTrans(int viewIndex)
 TMB_ROUTINE(0x1fd1b0, "viewGetTrans__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -277,7 +277,7 @@ TMB_ROUTINE(0x1fd200, "viewSetTrans__FP8_fvectori", leaf, v0)
     call.leaveF(1, value4);
 }
 
-// viewGetWorldToScreenMat(int)
+// int viewGetWorldToScreenMat(int viewIndex)
 TMB_ROUTINE(0x1fde28, "viewGetWorldToScreenMat__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -287,7 +287,7 @@ TMB_ROUTINE(0x1fde28, "viewGetWorldToScreenMat__Fi", leaf, v0)
     call.leave(4, (arg0 << 6)); // a0
 }
 
-// viewSetAmbientFactor(float)
+// void viewSetAmbientFactor(float factor)
 TMB_ROUTINE(0x1fdf80, "viewSetAmbientFactor__Ff", leaf, none)
 {
     sdata->viewAmbientFactor = call.farg(0);
@@ -310,7 +310,7 @@ TMB_ROUTINE(0x1fd2a0, "viewSetAmbientVol__Fiffff", leaf, v0)
     call.leave(6, sym::s_viewAmbientVolGreen.address); // a2
 }
 
-// viewGetBgColor(RiT0T0T0)
+// int viewGetBgColor(int &red, int &green, int &blue, int &alpha)
 TMB_ROUTINE(0x1fdb38, "viewGetBgColor__FRiT0T0T0", leaf, v0)
 {
     const uint8_t viewDb_1b0 = call.read<uint8_t>(sym::viewDb + 0x1b0u);
@@ -328,7 +328,7 @@ TMB_ROUTINE(0x1fdb38, "viewGetBgColor__FRiT0T0T0", leaf, v0)
     call.leave(8, sym::viewDb.address); // t0
 }
 
-// viewGetZBuffParams(iPfT1)
+// int viewGetZBuffParams(int viewIndex, float *zNear, float *zFar)
 TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -345,7 +345,7 @@ TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
     call.leaveF(1, value2);
 }
 
-// viewGetAmbient(PfT0T0)
+// float viewGetAmbient(float *red, float *green, float *blue)
 TMB_ROUTINE(0x1fdf60, "viewGetAmbient__FPfT0T0", leaf, f0)
 {
     const float viewAmbientRed = sdata->viewAmbientRed;
@@ -394,7 +394,7 @@ TMB_ROUTINE(0x1fd408, "viewGetSky__Fi", leaf, v0)
     call.leave(4, (product + sym::worldCtx.address)); // a0
 }
 
-// viewSetAmbient(float, float, float)
+// int viewSetAmbient(float red, float green, float blue)
 TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, v0)
 {
     const bool isSet = ps2::less(call.farg(0), ps2::value(0x0u));
@@ -456,7 +456,7 @@ TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, v0)
     }
 }
 
-// viewGetFov(iPfT1)
+// int viewGetFov(int viewIndex, float *fovX, float *fovY)
 TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -544,8 +544,8 @@ TMB_ROUTINE(0x1fe510, "viewGetScreenDisplay__Fv", leaf, v0)
     call.ret(kDisplay[layout]);
 }
 
-// void viewApplySwap(float m[4][4], float src[4][4]): src with its second and third rows swapped, the new second
-// row negated (rows 0 and 3 copied whole).
+// void viewApplySwap(float (*matrix)[3], float (*source)[3]): src with its second and third rows swapped, the new
+// second row negated (rows 0 and 3 copied whole).
 TMB_ROUTINE(0x1fd8e8, "viewApplySwap__FPA3_fT0", leaf, none)
 {
     enum
@@ -574,7 +574,7 @@ TMB_ROUTINE(0x1fd8e8, "viewApplySwap__FPA3_fT0", leaf, none)
     }
 }
 
-// viewSetVUPacketMat(PA3_fT0T0)
+// int viewSetVUPacketMat(float (*firstMatrix)[3], float (*secondMatrix)[3], float (*thirdMatrix)[3])
 TMB_ROUTINE(0x1fd638, "viewSetVUPacketMat__FPA3_fT0T0", leaf, v0)
 {
     // type: a2 Matrix4
@@ -873,19 +873,21 @@ namespace
     }
 }
 
-// void viewGetTOD(int *, float *, _todInfo14 *): todGetTOD with the same arguments (a jump).
+// void viewGetTOD(int *timeOfDayOn, float *minutesPerSecond, _todInfo14 *todInfo): todGetTOD with the same arguments
+// (a jump).
 TMB_ROUTINE(0x1fd160, "viewGetTOD__FPiPfP10_todInfo14", calls, none)
 {
     call.jumpGuest(0x1f7c10); // todGetTOD__FPiPfP10_todInfo14
 }
 
-// void viewSetTOD(int, float, void *, float): todSetTOD with the same arguments (a jump).
+// void viewSetTOD(int setTimeOfDay, float minutesPerSecond, void *todData, float version): todSetTOD with the same
+// arguments (a jump).
 TMB_ROUTINE(0x1fd168, "viewSetTOD__FifPvf", calls, none)
 {
     call.jumpGuest(0x1f7e40); // todSetTOD__FifPvf
 }
 
-// void viewSetNumViews(int n): viewNumViews = n.
+// void viewSetNumViews(int numViews): viewNumViews = n.
 TMB_ROUTINE(0x1fdb88, "viewSetNumViews__Fi", leaf, none)
 {
     sdata->viewNumViews = call.arg(0);
@@ -1191,8 +1193,9 @@ TMB_ROUTINE(0x1fd590, "viewSetSkyNode__FP9_hierheadi", calls, none)
 }
 TMB_RESUMES(0x1fd590, 0x1fd5a8u, 0x1fd5c0u, 0x1fd5e0u, 0x1fd618u);
 
-// void viewSetBgColor(unsigned long r, g, b, a): when the time of day is not active, the GS background colour in the
-// views' draw buffers (dru_viewSetBackground); viewBgR/G/B/A = r, g, b, a.
+// void viewSetBgColor(unsigned long red, unsigned long green, unsigned long blue, unsigned long alpha): when the time
+// of day is not active, the GS background colour in the views' draw buffers (dru_viewSetBackground); viewBgR/G/B/A =
+// r, g, b, a.
 TMB_ROUTINE(0x1fd950, "viewSetBgColor__FUlUlUlUl", calls, none)
 {
     dru_viewSetBackground(call, {false, true, 0x1fd97c, 0x1fd9d8, sym::viewBgR, sym::viewBgG, sym::viewBgB,
@@ -1200,7 +1203,8 @@ TMB_ROUTINE(0x1fd950, "viewSetBgColor__FUlUlUlUl", calls, none)
 }
 TMB_RESUMES(0x1fd950, 0x1fd97cu, 0x1fd9d8u);
 
-// void viewSetTODBgColor(unsigned long r, g, b, a): the same when the time of day is active; viewTODBgR/G/B/A.
+// void viewSetTODBgColor(unsigned long red, unsigned long green, unsigned long blue, unsigned long alpha): the same
+// when the time of day is active; viewTODBgR/G/B/A.
 TMB_ROUTINE(0x1fda48, "viewSetTODBgColor__FUlUlUlUl", calls, none)
 {
     dru_viewSetBackground(call, {true, false, 0x1fda74, 0x1fdac8, sym::viewTODBgR, sym::viewTODBgG, sym::viewTODBgB,
@@ -1674,9 +1678,9 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
 swapped:
     {
         positionX8 = as<HierCsPool>(cs)->positionX;
-        const uint32_t a0Value2 = worldContext + 0x70;
+        const uint32_t dest = worldContext + 0x70;
         const uint32_t viewInfo5 = element<&GameData::viewInfo>(call.reg(s7) + 0x4);
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t rhs = call.reg64(s2);
         worldCtx3 = positionX8 ^ 0x80000000;
         const uint32_t viewInfo5Plus48 = viewInfo5 + 0x30;
         element<&GameData::worldCtx>(worldContext + 0x20) = worldCtx3;
@@ -1688,9 +1692,9 @@ swapped:
         worldCtx5 = positionZ3 ^ 0x80000000;
         f[1] = worldCtx5;
         element<&GameData::worldCtx>(worldContext + 0x28) = worldCtx5;
-        call.leave(a0, a0Value2);
+        call.leave(a0, dest);
         call.leave(a1, viewInfo5Plus48);
-        call.leave64(a2, s2Value2);
+        call.leave64(a2, rhs);
         call.leave(s5, 0x230000);
         hierCsPool = call.reg(s5);
         call.leave(s6, 0x230010u);
@@ -1699,22 +1703,22 @@ swapped:
 ctxMatrix1:
     {
         const uint32_t viewInfo6 = element<&GameData::viewInfo>(call.reg(s7) + 0x4);
-        const uint32_t a0Value3 = worldContext + 0xb0;
-        const uint64_t s2Value3 = call.reg64(s2);
-        const uint32_t a1Value3 = viewInfo6 + 0x70;
-        if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix2, {argIn(a0, a0Value3), argIn(a1, a1Value3), argIn64(a2, s2Value3)})) return;
+        const uint32_t dest2 = worldContext + 0xb0;
+        const uint64_t rhs2 = call.reg64(s2);
+        const uint32_t lhs = viewInfo6 + 0x70;
+        if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix2, {argIn(a0, dest2), argIn(a1, lhs), argIn64(a2, rhs2)})) return;
     }
 ctxMatrix2:
     {
         // worldToScreenMat;
         // viewScreenMats;
-        const uint32_t s0Value = call.reg(s3) + sym::worldToScreenMat.address;
-        const uint32_t a1Value4 = call.reg(s3) + sym::viewScreenMats.address;
-        const uint64_t s4Value = call.reg64(s4);
-        call.leave(a0, s0Value);
-        call.leave(a1, a1Value4);
-        call.leave64(a2, s4Value);
-        call.leave(s0, s0Value);
+        const uint32_t dest3 = call.reg(s3) + sym::worldToScreenMat.address;
+        const uint32_t lhs2 = call.reg(s3) + sym::viewScreenMats.address;
+        const uint64_t rhs3 = call.reg64(s4);
+        call.leave(a0, dest3);
+        call.leave(a1, lhs2);
+        call.leave64(a2, rhs3);
+        call.leave(s0, dest3);
         cs = call.reg(s0);
     }
     if (call.callGuest(8, kVu0MulMatrix4x4, kWorldToScreen)) return;
@@ -1722,26 +1726,26 @@ worldToScreen:
     {
         // viewClipView;
         // viewClipMats;
-        const uint32_t s2Value4 = call.reg(s3) + sym::viewClipView.address;
-        const uint32_t a1Value5 = call.reg(s3) + sym::viewClipMats.address;
-        const uint64_t s4Value2 = call.reg64(s4);
-        call.leave(a0, s2Value4);
-        call.leave(a1, a1Value5);
-        call.leave64(a2, s4Value2);
-        call.leave(s2, s2Value4);
+        const uint32_t dest5 = call.reg(s3) + sym::viewClipView.address;
+        const uint32_t lhs3 = call.reg(s3) + sym::viewClipMats.address;
+        const uint64_t rhs4 = call.reg64(s4);
+        call.leave(a0, dest5);
+        call.leave(a1, lhs3);
+        call.leave64(a2, rhs4);
+        call.leave(s2, dest5);
     }
     if (call.callGuest(8, kVu0MulMatrix4x4, kClip)) return;
 clip:
     {
         // viewFovView;
         // viewFovMats;
-        const uint32_t s1Value2 = call.reg(s3) + sym::viewFovView.address;
-        const uint32_t a1Value6 = call.reg(s3) + sym::viewFovMats.address;
-        const uint64_t s4Value3 = call.reg64(s4);
-        call.leave(a0, s1Value2);
-        call.leave(a1, a1Value6);
-        call.leave64(a2, s4Value3);
-        call.leave(s1, s1Value2);
+        const uint32_t dest4 = call.reg(s3) + sym::viewFovView.address;
+        const uint32_t lhs4 = call.reg(s3) + sym::viewFovMats.address;
+        const uint64_t rhs5 = call.reg64(s4);
+        call.leave(a0, dest4);
+        call.leave(a1, lhs4);
+        call.leave64(a2, rhs5);
+        call.leave(s1, dest4);
         worldContext = call.reg(s1);
     }
     if (call.callGuest(8, kVu0MulMatrix4x4, kFov)) return;

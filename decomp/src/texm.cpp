@@ -44,7 +44,7 @@ using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::QwData;
 
-// texmRestoreCache(QwData *)
+// int texmRestoreCache(QwData *cacheData)
 TMB_ROUTINE(0x1fa820, "texmRestoreCache__FP6QwData", leaf, v0)
 {
     const uint32_t qwData = call.arg(0);
@@ -53,7 +53,7 @@ TMB_ROUTINE(0x1fa820, "texmRestoreCache__FP6QwData", leaf, v0)
     call.ret(value);
 }
 
-// texmGetTextureDMATagAddress(int, unsigned int **)
+// int texmGetTextureDMATagAddress(int textureIndex, unsigned int **dmaTag)
 TMB_ROUTINE(0x1f9090, "texmGetTextureDMATagAddress__FiPPUi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -66,7 +66,7 @@ TMB_ROUTINE(0x1f9090, "texmGetTextureDMATagAddress__FiPPUi", leaf, v0)
     call.leave(4, ((arg0 << 4) + sym::texInfo.address)); // a0
 }
 
-// texmCacheForAsm(QwData *)
+// int texmCacheForAsm(QwData *cacheData)
 TMB_ROUTINE(0x1fa7f0, "texmCacheForAsm__FP6QwData", leaf, v0)
 {
     const uint32_t qwData = call.arg(0);
@@ -103,7 +103,7 @@ TMB_ROUTINE(0x1f9898, "texmUpdateLastUsed__Fi", leaf, none)
     call.leave(6, 0x960);               // a2
 }
 
-// texmPrepTexInfoZero(tGS_DISPFB2 *)
+// int texmPrepTexInfoZero(tGS_DISPFB2 *dispFb)
 TMB_ROUTINE(0x1f91d0, "texmPrepTexInfoZero__FP11tGS_DISPFB2", leaf, v0)
 {
     const uint32_t tGS_DISPFB2 = call.arg(0);
@@ -112,7 +112,7 @@ TMB_ROUTINE(0x1f91d0, "texmPrepTexInfoZero__FP11tGS_DISPFB2", leaf, v0)
     call.ret(((value & 0x1ffu) << 5));
 }
 
-// texmGetMipLevels(int)
+// int texmGetMipLevels(int textureIndex)
 TMB_ROUTINE(0x1f9a10, "texmGetMipLevels__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -1851,11 +1851,11 @@ laterHeader:
     afterGetMaxTexId2:
         {
             const uint32_t id3 = as<TexRecord>(call.reg(s1))->id;
-            const uint64_t s3Value2 = call.reg64(s3);
+            const uint64_t tableIndex = call.reg64(s3);
             const uint32_t id6 = id3 + call.reg(v0);
             as<TexRecord>(call.reg(s1))->id = id6;
             call.leave(v1, id6);
-            if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId3, {argIn64(a0, s3Value2)})) return;
+            if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId3, {argIn64(a0, tableIndex)})) return;
         }
     afterGetMaxTexId3:
         {
@@ -2185,11 +2185,11 @@ afterGetMaxResAddr2:
     goto firstId;
 firstTexture:
     {
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t tableIndex = call.reg64(s1);
         const uint32_t base7 = call.reg(v0) + call.reg(s3);
         as<TexRecord>(call.reg(s0))->base = base7;
         call.leave(v0, base7);
-        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr1, {argIn64(a0, s1Value2)})) return;
+        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr1, {argIn64(a0, tableIndex)})) return;
     }
 afterGetMaxTexAddr1:
     {
@@ -2328,11 +2328,11 @@ laterResident:
 afterGetMaxResAddr3:
     {
         const uint32_t base3 = as<TexRecord>(call.reg(s0))->base;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t tableIndex2 = call.reg64(s1);
         const uint32_t base9 = base3 + call.reg(v0);
         as<TexRecord>(call.reg(s0))->base = base9;
         call.leave(v1, base9);
-        if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr4, {argIn64(a0, s1Value3)})) return;
+        if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr4, {argIn64(a0, tableIndex2)})) return;
     }
 afterGetMaxResAddr4:
     {
@@ -2397,11 +2397,11 @@ afterExit:
 afterGetMaxTexId2:
     {
         const uint32_t id2 = as<TexRecord>(call.reg(s0))->id;
-        const uint64_t s1Value5 = call.reg64(s1);
+        const uint64_t tableIndex3 = call.reg64(s1);
         const uint32_t id5 = id2 + call.reg(v0);
         as<TexRecord>(call.reg(s0))->id = id5;
         call.leave(v1, id5);
-        if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId3, {argIn64(a0, s1Value5)})) return;
+        if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId3, {argIn64(a0, tableIndex3)})) return;
     }
 afterGetMaxTexId3:
     {
@@ -2419,22 +2419,22 @@ afterSetMaxTexId3:
     goto nextHeader;
 laterTexture:
     {
-        const uint64_t s2Value2 = call.reg64(s2);
+        const uint64_t tableIndex6 = call.reg64(s2);
         const uint32_t base8 = call.reg(v0) + call.reg(s4);
         as<TexRecord>(call.reg(s0))->base = base8;
         call.leave(v0, base8);
-        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr3, {argIn64(a0, s2Value2)})) return;
+        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr3, {argIn64(a0, tableIndex6)})) return;
     }
 afterGetMaxTexAddr3:
     {
         const uint32_t base5 = as<TexRecord>(call.reg(s0))->base;
         const uint32_t v0Value32 = call.reg(v0) - call.reg(s4);
-        const uint64_t s1Value6 = call.reg64(s1);
+        const uint64_t tableIndex4 = call.reg64(s1);
         const uint32_t base10 = base5 + v0Value32;
         as<TexRecord>(call.reg(s0))->base = base10;
         call.leave(v0, v0Value32);
         call.leave(v1, base10);
-        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr4, {argIn64(a0, s1Value6)})) return;
+        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr4, {argIn64(a0, tableIndex4)})) return;
     }
 afterGetMaxTexAddr4:
     {
@@ -2498,13 +2498,13 @@ nextHeader:
 afterGetMaxTexId4:
     {
         const uint32_t id4 = as<TexRecord>(call.reg(s0))->id;
-        const uint64_t s1Value7 = call.reg64(s1);
-        const uint32_t a1Value8 = call.read<uint16_t>(sym::nextFileResVramAddr_722);
+        const uint64_t tableIndex5 = call.reg64(s1);
+        const uint32_t address = call.read<uint16_t>(sym::nextFileResVramAddr_722);
         const uint32_t id6 = id4 + call.reg(v0);
         as<TexRecord>(call.reg(s0))->id = id6;
         sdata->texHeadLast_718 = call.reg(s0);
         call.leave(v1, id6);
-        if (call.callGuest(8, kSetMaxResAddr, kAfterSetMaxResAddr5, {argIn64(a0, s1Value7), argIn(a1, a1Value8)})) return;
+        if (call.callGuest(8, kSetMaxResAddr, kAfterSetMaxResAddr5, {argIn64(a0, tableIndex5), argIn(a1, address)})) return;
     }
 afterSetMaxResAddr5:
     if (call.callGuest(8, kSetMaxTexAddr, kAfterSetMaxTexAddr5, {argIn(a1, call.read<uint16_t>(sym::nextFileVramAddr_721)), argIn64(a0, call.reg64(s1))})) return;

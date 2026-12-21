@@ -164,7 +164,7 @@ TMB_ROUTINE(0x1a3b68, "setButtonPrompt__9UiMemCardPCc", calls, none)
 }
 TMB_RESUMES(0x1a3b68, 0x1a3b80u);
 
-// UiMemCard::UiMemCard(void): reset(true); returns this. s0 this.
+// UiMemCard *UiMemCard::UiMemCard(void): reset(true); returns this. s0 this.
 TMB_ROUTINE(0x19e358, "__9UiMemCard", calls, v0)
 {
     enum
@@ -424,8 +424,8 @@ TMB_WAITS(0x19e388);
 
 // void UiMemCard::calcCurSaveSize(void): the save's size (+0xb0): 0 when the card has no Twisted directory
 // (doesTwistedDirectoryExist, its status at sp); else 0x4f, 2 more for the global data and 2 more for the coop save
-// when they exist, at most 0x52. The save kind (+0x4) is read and compared (with 3, 1, 4) but changes nothing.
-// s0 this, s1 memo_kCard.
+// when they exist, at most 0x52. The save kind (+0x4) is read and compared (with 3, 1, 4) but changes nothing. s0
+// this, s1 memo_kCard.
 TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
 {
     enum
@@ -589,10 +589,10 @@ TMB_WAITS(0x1a3760);
 
 // void UiMemCard::showButtonPrompt(void): with the interrupt state (+0x114) set, textSize(true, false, true) and the
 // prompt's text (+0x168) printed centred at (0x140, 0xcf) (fontSpritePrintCenteredXY, jumped to). Else the point of
-// view: 0x1d when the prompt is empty; 0x50 with the shell's hierswitch (shell + 0x1e8) at 0 when +0x1e8 is set;
-// else 0x50 with the switch at 2 when the selection (+0xa8) is 0 and the screen's handler (+0x8: a plain function,
-// index +0xa -1, at +0xc) is chooseToSave; else 0x51 with the switch at 0 (uiSetPov(pov, false), then hierSetSwitch
-// jumped to). s0 this.
+// view: 0x1d when the prompt is empty; 0x50 with the shell's hierswitch (shell + 0x1e8) at 0 when +0x1e8 is set; else
+// 0x50 with the switch at 2 when the selection (+0xa8) is 0 and the screen's handler (+0x8: a plain function, index
+// +0xa -1, at +0xc) is chooseToSave; else 0x51 with the switch at 0 (uiSetPov(pov, false), then hierSetSwitch jumped
+// to). s0 this.
 TMB_ROUTINE(0x19e6f8, "showButtonPrompt__9UiMemCard", calls, none)
 {
     uint32_t interruptState;
@@ -787,8 +787,8 @@ TMB_RESUMES(0x1a3650, 0x1a36d0u, 0x1a3710u, 0x1a374cu);
 // ERROR_PROMPT_958 printed centred one line height (+0x11c) apart from (+0x128, +0x12c) (in sub-pixels: << 4), the
 // first two with textSize(true, false, false), the rest (true, false, true). Then when +0x140 is set it is cleared,
 // the selection (+0xa8) set from +0xd8 less one (at least 0) unless +0xd8 is -1, and the screen prep'd with its state
-// (+0x0) cleared; when +0x144 or +0x140 is set, the selection set from +0xd8 unless it is -1, +0xd0 cleared, and
-// the screen prep'd with its state cleared. s0 this, s1 the line, s2 the line's text.
+// (+0x0) cleared; when +0x144 or +0x140 is set, the selection set from +0xd8 unless it is -1, +0xd0 cleared, and the
+// screen prep'd with its state cleared. s0 this, s1 the line, s2 the line's text.
 TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
 {
     enum
@@ -1764,10 +1764,10 @@ namespace
 // void UiMemCard::handleInput(void): nothing while +0x130 is set. +0x144 cleared. Up (up_btn, or +0x138): the
 // selection (+0xbc) down by one, wrapping to +0xb8, with sound 1 / 0x2b unless flag 1 (+0xac) is set. Down (down_btn,
 // or +0x13c): up by one, wrapping past +0xb8 to 0, with sound 0 / 0x2c unless flag 2. Triangle (triangle_btn, or
-// +0x140): back through the selections (+0xa8) while the state (+0x0) is clear: each step's current value from
-// this + 0x80, +0xe8 2, +0xc0 -1, until one whose word at this + 0x58 is set (then sound 3 / 0x2d unless flag 8, and
-// on to X); at the first one, or with the state set, reset(true), +0xc8 cleared, +0x120 set and sound 3 / 0x2d, done.
-// X (x_btn): +0x144 set, and sound 2 / 0x2a unless flag 4. s0 this, s1 0x18000, s2 1.
+// +0x140): back through the selections (+0xa8) while the state (+0x0) is clear: each step's current value from this +
+// 0x80, +0xe8 2, +0xc0 -1, until one whose word at this + 0x58 is set (then sound 3 / 0x2d unless flag 8, and on to
+// X); at the first one, or with the state set, reset(true), +0xc8 cleared, +0x120 set and sound 3 / 0x2d, done. X
+// (x_btn): +0x144 set, and sound 2 / 0x2a unless flag 4. s0 this, s1 0x18000, s2 1.
 TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
 {
     uint32_t inputBlocked;
@@ -6232,12 +6232,12 @@ scan:
 scanPad:
     {
         const uint32_t shell = sdata->shell;
-        const uint64_t v0Value = call.reg64(v0);
+        const uint64_t pad = call.reg64(v0);
         const uint32_t s0Value = shell + 0x19e48u;
         call.leave64(v1, 0x19e48ull);
-        call.leave64(a0, v0Value);
+        call.leave64(a0, pad);
         call.leave(s0, s0Value);
-        call.leave64(s2, v0Value);
+        call.leave64(s2, pad);
     }
     if (call.callGuest(8, kInputGetPadPort, kScanPort)) return;
 scanPort:
@@ -6661,12 +6661,12 @@ slotNamed:
 chosenPad:
     {
         const uint32_t shell4 = sdata->shell;
-        const uint64_t v0Value22 = call.reg64(v0);
+        const uint64_t pad2 = call.reg64(v0);
         const uint32_t s0Value4 = shell4 + 0x19e48u;
         call.leave64(v1, 0x19e48ull);
-        call.leave64(a0, v0Value22);
+        call.leave64(a0, pad2);
         call.leave(s0, s0Value4);
-        call.leave64(s2, v0Value22);
+        call.leave64(s2, pad2);
     }
     if (call.callGuest(8, kInputGetPadPort, kChosenPort)) return;
 chosenPort:
@@ -6868,11 +6868,11 @@ port:
     scanPad:
         {
             const uint32_t shell2 = sdata->shell;
-            const uint64_t v0Value = call.reg64(v0);
+            const uint64_t pad2 = call.reg64(v0);
             const uint32_t s0Value = shell2 + call.reg(s4);
-            call.leave64(a0, v0Value);
+            call.leave64(a0, pad2);
             call.leave(s0, s0Value);
-            call.leave64(s5, v0Value);
+            call.leave64(s5, pad2);
         }
         if (call.callGuest(8, kInputGetPadPort, kScanPort)) return;
     scanPort:
@@ -7043,10 +7043,10 @@ checkRoom:
     if (wide(roomFound) != 0)
     {
         {
-            const uint64_t s6Value = call.reg64(s6);
+            const uint64_t pad = call.reg64(s6);
             const uint32_t s0Value2 = shell5 + 0x19e48u;
             call.leave64(v0, 0x19e48ull);
-            call.leave64(a0, s6Value);
+            call.leave64(a0, pad);
             call.leave(s0, s0Value2);
             call.leave(s3, 4);
         }

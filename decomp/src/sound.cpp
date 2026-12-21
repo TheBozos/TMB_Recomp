@@ -177,7 +177,7 @@ using tmb::decomp::records::LoopTank;
 using tmb::decomp::records::Prison;
 using tmb::decomp::records::IntCell;
 
-// FinalBossSound::initFinalBossSound()
+// void FinalBossSound::initFinalBossSound(void)
 TMB_ROUTINE(0x171c10, "initFinalBossSound__14FinalBossSound", leaf, v0)
 {
     const uint32_t finalBossSound = call.arg(0);
@@ -189,6 +189,7 @@ TMB_ROUTINE(0x171c10, "initFinalBossSound__14FinalBossSound", leaf, v0)
     call.ret(1u);
 }
 
+// void AnimationSound::initAnimationSound(Vehicle *vehicle)
 // initAnimationSound__14AnimationSoundP7Vehicle
 TMB_ROUTINE(0x16a098, "initAnimationSound__14AnimationSoundP7Vehicle", leaf, none)
 {
@@ -212,7 +213,7 @@ TMB_ROUTINE(0x172cc8, "initBuildingFallingSound__20BuildingFallingSound", leaf, 
     as<BuildingFallingSound>(buildingFallingSound)->building0Falling = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
-// CraneSound::initCraneSound()
+// void CraneSound::initCraneSound(void)
 TMB_ROUTINE(0x1739e0, "initCraneSound__10CraneSound", leaf, none)
 {
     const uint32_t craneSound = call.arg(0);
@@ -220,7 +221,7 @@ TMB_ROUTINE(0x1739e0, "initCraneSound__10CraneSound", leaf, none)
     as<CraneSound>(craneSound)->crane0Loop = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
-// RainSound::initRainSound()
+// void RainSound::initRainSound(void)
 TMB_ROUTINE(0x173df0, "initRainSound__9RainSound", leaf, none)
 {
     const uint32_t rainSound = call.arg(0);
@@ -232,6 +233,7 @@ TMB_ROUTINE(0x173df0, "initRainSound__9RainSound", leaf, none)
     as<RainSound>(rainSound)->heavyPairLoopA = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
+// void PrisonLevelSound::updateBlimpWeaponState(int weaponState, int weaponNear)
 // updateBlimpWeaponState__16PrisonLevelSoundii
 TMB_ROUTINE(0x1759a0, "updateBlimpWeaponState__16PrisonLevelSoundii", leaf, none)
 {
@@ -240,6 +242,7 @@ TMB_ROUTINE(0x1759a0, "updateBlimpWeaponState__16PrisonLevelSoundii", leaf, none
     as<PrisonLevelSound>(prisonLevelSound)->blimpWeaponNear = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(2))));
 }
 
+// void PrisonLevelSound::setACUnitDestroyed(int unitId)
 // setACUnitDestroyed__16PrisonLevelSoundi
 TMB_ROUTINE(0x176568, "setACUnitDestroyed__16PrisonLevelSoundi", leaf, none)
 {
@@ -269,6 +272,7 @@ TMB_ROUTINE(0x17ddb8, "initElevatorSound__13ElevatorSound", leaf, none)
     as<ElevatorSound>(elevatorSound)->elevator0Loop = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
+// int AmbientSoundManager::setReverbDepth(float depth, float unusedDepth, int slot, int currentId)
 // setReverbDepth__19AmbientSoundManagerffii
 TMB_ROUTINE(0x1818d0, "setReverbDepth__19AmbientSoundManagerffii", leaf, v0)
 {
@@ -292,6 +296,7 @@ TMB_ROUTINE(0x185d98, "initHealthStandSound__16HealthStandSound", leaf, none)
     as<HealthStandSound>(healthStandSound)->chargeLoop = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
+// int AmbientSoundManager::evaluateStreamState(StreamingSound *stream)
 // evaluateStreamState__19AmbientSoundManagerP14StreamingSound
 TMB_ROUTINE(0x1818f0, "evaluateStreamState__19AmbientSoundManagerP14StreamingSound", leaf, v0)
 {
@@ -332,6 +337,7 @@ TMB_ROUTINE(0x1818f0, "evaluateStreamState__19AmbientSoundManagerP14StreamingSou
     }
 }
 
+// StreamingSound *StreamingSound::StreamingSound(void)
 // __14StreamingSound
 TMB_ROUTINE(0x184928, "__14StreamingSound", leaf, v0)
 {
@@ -589,13 +595,13 @@ TMB_ROUTINE(0x1732f0, "initDeath4Sound__11Death4Sound", leaf, none)
 }
 TMB_WAITS(0x1732f0);
 
-// void HudSound::updateHudSound(Vehicle *): does nothing.
+// void HudSound::updateHudSound(Vehicle *vehicle): does nothing.
 TMB_ROUTINE(0x171990, "updateHudSound__8HudSoundP7Vehicle", leaf, none)
 {
 }
 TMB_WAITS(0x171990);
 
-// void FinalBossSound::playTankerHornSound(_fvector *): does nothing.
+// void FinalBossSound::playTankerHornSound(_fvector *position): does nothing.
 TMB_ROUTINE(0x171c90, "playTankerHornSound__14FinalBossSoundP8_fvector", leaf, none)
 {
 }
@@ -667,6 +673,7 @@ TMB_WAITS(0x172e48);
 
 // ---- Tail jumps -------------------------------------------------------------------------------------------------------
 
+// SFXStreamingSound::~SFXStreamingSound(int flags)
 // SFXStreamingSound::~SFXStreamingSound(): the StreamingSound destructor's (___14StreamingSound), the same arguments.
 TMB_ROUTINE(0x163018, "_$_17SFXStreamingSound", calls, none)
 {
@@ -1520,8 +1527,8 @@ TMB_ROUTINE(0x177d70, "initSmasherSound__12SmasherSound", leaf, none)
 }
 TMB_WAITS(0x177d70);
 
-// void CarRevealSound::initCarRevealSound(float x, float y, float z): the position at +0x10, +0x14, +0x18; +0 and +4
-// cleared.
+// void CarRevealSound::initCarRevealSound(float posX, float posY, float posZ): the position at +0x10, +0x14, +0x18;
+// +0 and +4 cleared.
 TMB_ROUTINE(0x17a6b8, "initCarRevealSound__14CarRevealSoundfff", leaf, none)
 {
     const uint32_t carRevealSound = call.arg(0);
@@ -1785,8 +1792,8 @@ TMB_ROUTINE(0x179cd8, "terminateShellCarsEngineSound__10ShellSound", calls, none
 TMB_RESUMES(0x179cd8, 0x179cf0u);
 TMB_WAITS(0x179cd8);
 
-// void TimedFireSound::initTimedFireSound(float x, float y, float z, int a, int b): +0 and +0xc cleared, the
-// position at +0x20, +0x24, +0x28, a at +4, b at +8, +0x10 = timerGetFieldCount(). s0 this.
+// void TimedFireSound::initTimedFireSound(float posX, float posY, float posZ, int innerRange, int outerRange): +0 and
+// +0xc cleared, the position at +0x20, +0x24, +0x28, a at +4, b at +8, +0x10 = timerGetFieldCount(). s0 this.
 TMB_ROUTINE(0x1793b0, "initTimedFireSound__14TimedFireSoundfffii", calls, none)
 {
     using namespace soundJ_reg;
@@ -2097,7 +2104,7 @@ TMB_ROUTINE(0x17c850, "triggerSkillSatReticleSound__13LauncherSoundP7Vehicle", c
 TMB_RESUMES(0x17c850, 0x17c878u);
 TMB_WAITS(0x17c850);
 
-// void LauncherSound::triggerTaxiSpecialFireSound(Vehicle *v): mixed at the vehicle's position
+// void LauncherSound::triggerTaxiSpecialFireSound(Vehicle *vehicle): mixed at the vehicle's position
 // (gInnerWeaponSoundRange, gMaxWeaponSoundRange); when heard, sound 4 of gSpWeaponBanks[9] (+0x24).
 TMB_ROUTINE(0x17bfd0, "triggerTaxiSpecialFireSound__13LauncherSoundP7Vehicle", calls, none)
 {
@@ -2140,8 +2147,8 @@ TMB_ROUTINE(0x17bfd0, "triggerTaxiSpecialFireSound__13LauncherSoundP7Vehicle", c
 TMB_RESUMES(0x17bfd0, 0x17c000u, 0x17c024u);
 TMB_WAITS(0x17bfd0);
 
-// void LauncherSound::triggerSemiSpecialHornSound(Vehicle *v): mixed at the vehicle's position (ranges 60, 1000),
-// then sound 4 of gSpWeaponBanks[5] (+0x14), heard or not.
+// void LauncherSound::triggerSemiSpecialHornSound(Vehicle *vehicle): mixed at the vehicle's position (ranges 60,
+// 1000), then sound 4 of gSpWeaponBanks[5] (+0x14), heard or not.
 TMB_ROUTINE(0x17c998, "triggerSemiSpecialHornSound__13LauncherSoundP7Vehicle", calls, none)
 {
     using namespace soundJ_reg;
@@ -2178,8 +2185,8 @@ TMB_ROUTINE(0x17c998, "triggerSemiSpecialHornSound__13LauncherSoundP7Vehicle", c
 TMB_RESUMES(0x17c998, 0x17c9c8u, 0x17c9e8u);
 TMB_WAITS(0x17c998);
 
-// void LauncherSound::triggerDumpSpecialLaunchSound(Vehicle *v): mixed at the vehicle's position (ranges 60, 1000);
-// when heard, sound 4 of gSpWeaponBanks[12] (+0x30).
+// void LauncherSound::triggerDumpSpecialLaunchSound(Vehicle *vehicle): mixed at the vehicle's position (ranges 60,
+// 1000); when heard, sound 4 of gSpWeaponBanks[12] (+0x30).
 TMB_ROUTINE(0x17c9f8, "triggerDumpSpecialLaunchSound__13LauncherSoundP7Vehicle", calls, none)
 {
     using namespace soundJ_reg;
@@ -2314,9 +2321,9 @@ TMB_ROUTINE(0x1796c0, "terminateShellSound__10ShellSound", calls, none)
 TMB_RESUMES(0x1796c0, 0x1796d8u, 0x1796e0u, 0x1796e8u, 0x1796f0u, 0x1796f8u);
 TMB_WAITS(0x1796c0);
 
-// void ShellSound::startShellMusic(void): +0x1c and +0x20 set to 1; unless the music's handle (+0x10) is already
-// set: snd_SetReverbDepth(3, 0x3064, 0x3064), the handle set to -1, then snd_PlaySoundVolPanPMPB_CB(gShellMusicBank,
-// 0, 0x333, 0, 0, 0, soundPlayCB, this + 0x10) (jumped to). s0 this.
+// void ShellSound::startShellMusic(void): +0x1c and +0x20 set to 1; unless the music's handle (+0x10) is already set:
+// snd_SetReverbDepth(3, 0x3064, 0x3064), the handle set to -1, then snd_PlaySoundVolPanPMPB_CB(gShellMusicBank, 0,
+// 0x333, 0, 0, 0, soundPlayCB, this + 0x10) (jumped to). s0 this.
 TMB_ROUTINE(0x1795e0, "startShellMusic__10ShellSound", calls, none)
 {
     using namespace soundJ_reg;
@@ -2362,7 +2369,7 @@ TMB_ROUTINE(0x1795e0, "startShellMusic__10ShellSound", calls, none)
 TMB_RESUMES(0x1795e0, 0x179614u);
 TMB_WAITS(0x1795e0);
 
-// void LauncherSound::triggerSweettoothFoldingOutSound(Vehicle *v): sound 5, its handle at +0x30.
+// void LauncherSound::triggerSweettoothFoldingOutSound(Vehicle *vehicle): sound 5, its handle at +0x30.
 TMB_ROUTINE(0x17bda8, "triggerSweettoothFoldingOutSound__13LauncherSoundP7Vehicle", calls, none)
 {
     soundJ_sweettoothFold(call, 0x30, 5, 0x17bde0, 0x17be1c);
@@ -2370,7 +2377,7 @@ TMB_ROUTINE(0x17bda8, "triggerSweettoothFoldingOutSound__13LauncherSoundP7Vehicl
 TMB_RESUMES(0x17bda8, 0x17bde0u, 0x17be1cu);
 TMB_WAITS(0x17bda8);
 
-// void LauncherSound::triggerSweettoothFoldingInSound(Vehicle *v): sound 8, its handle at +0x34.
+// void LauncherSound::triggerSweettoothFoldingInSound(Vehicle *vehicle): sound 8, its handle at +0x34.
 TMB_ROUTINE(0x17be30, "triggerSweettoothFoldingInSound__13LauncherSoundP7Vehicle", calls, none)
 {
     soundJ_sweettoothFold(call, 0x34, 8, 0x17be68, 0x17bea4);
@@ -2378,7 +2385,7 @@ TMB_ROUTINE(0x17be30, "triggerSweettoothFoldingInSound__13LauncherSoundP7Vehicle
 TMB_RESUMES(0x17be30, 0x17be68u, 0x17bea4u);
 TMB_WAITS(0x17be30);
 
-// void LauncherSound::triggerSweettoothFoldingInOuttaAmmoSound(Vehicle *v): sound 6, its handle at +0x38.
+// void LauncherSound::triggerSweettoothFoldingInOuttaAmmoSound(Vehicle *vehicle): sound 6, its handle at +0x38.
 TMB_ROUTINE(0x17beb8, "triggerSweettoothFoldingInOuttaAmmoSound__13LauncherSoundP7Vehicle", calls, none)
 {
     soundJ_sweettoothFold(call, 0x38, 6, 0x17bef0, 0x17bf2c);
@@ -2386,7 +2393,7 @@ TMB_ROUTINE(0x17beb8, "triggerSweettoothFoldingInOuttaAmmoSound__13LauncherSound
 TMB_RESUMES(0x17beb8, 0x17bef0u, 0x17bf2cu);
 TMB_WAITS(0x17beb8);
 
-// void LauncherSound::playGasCanDroppedSound(Vehicle *v): sound 8 of gGeneralBank[5] (+0x14).
+// void LauncherSound::playGasCanDroppedSound(Vehicle *vehicle): sound 8 of gGeneralBank[5] (+0x14).
 TMB_ROUTINE(0x17c8a8, "playGasCanDroppedSound__13LauncherSoundP7Vehicle", calls, none)
 {
     soundJ_playGasCan(call, sym::gGeneralBank + 0x14, 8, 0x17c8f4, 0x17c914);
@@ -2394,7 +2401,7 @@ TMB_ROUTINE(0x17c8a8, "playGasCanDroppedSound__13LauncherSoundP7Vehicle", calls,
 TMB_RESUMES(0x17c8a8, 0x17c8f4u, 0x17c914u);
 TMB_WAITS(0x17c8a8);
 
-// void LauncherSound::playGasCanLaunchedSound(Vehicle *v): sound 0x11 of gGeneralBank[1] (+4).
+// void LauncherSound::playGasCanLaunchedSound(Vehicle *vehicle): sound 0x11 of gGeneralBank[1] (+4).
 TMB_ROUTINE(0x17c920, "playGasCanLaunchedSound__13LauncherSoundP7Vehicle", calls, none)
 {
     soundJ_playGasCan(call, sym::gGeneralBank + 4, 0x11, 0x17c96c, 0x17c98c);
@@ -2402,9 +2409,9 @@ TMB_ROUTINE(0x17c920, "playGasCanLaunchedSound__13LauncherSoundP7Vehicle", calls
 TMB_RESUMES(0x17c920, 0x17c96cu, 0x17c98cu);
 TMB_WAITS(0x17c920);
 
-// void LauncherSound::triggerSweetSpecialFireSound(Vehicle *v): mixed at the vehicle's position (ranges 200, 1000);
-// when heard, snd_PlaySoundVolPanPMPB_CB(gSpWeaponBanks[8], 4, volume, pan, 0, 0x7fff, soundPlayCB, this + 0x5c),
-// then +0x88 = timerGetFieldCount(). s0 this.
+// void LauncherSound::triggerSweetSpecialFireSound(Vehicle *vehicle): mixed at the vehicle's position (ranges 200,
+// 1000); when heard, snd_PlaySoundVolPanPMPB_CB(gSpWeaponBanks[8], 4, volume, pan, 0, 0x7fff, soundPlayCB, this +
+// 0x5c), then +0x88 = timerGetFieldCount(). s0 this.
 TMB_ROUTINE(0x17bf48, "triggerSweetSpecialFireSound__13LauncherSoundP7Vehicle", calls, none)
 {
     using namespace soundJ_reg;
@@ -2520,7 +2527,7 @@ namespace
     }
 }
 
-// void WeaponSound::updateWeaponSound(Vehicle *): nothing.
+// void WeaponSound::updateWeaponSound(Vehicle *vehicle): nothing.
 TMB_ROUTINE(0x17d0b0, "updateWeaponSound__11WeaponSoundP7Vehicle", leaf, none)
 {
 }
@@ -2612,8 +2619,8 @@ TMB_ROUTINE(0x17d0a0, "initWeaponSound__11WeaponSound", calls, none)
 }
 TMB_WAITS(0x17d0a0);
 
-// SoundManager::SoundManager(void): the shell banks (gShellSFXBank, gShellCarsBank, gShellMusicBank) and +0x90 0;
-// returns this.
+// SoundManager *SoundManager::SoundManager(void): the shell banks (gShellSFXBank, gShellCarsBank, gShellMusicBank)
+// and +0x90 0; returns this.
 TMB_ROUTINE(0x17eb00, "__12SoundManager", leaf, none)
 {
     const uint32_t soundManager = call.arg(0);
@@ -2824,8 +2831,8 @@ TMB_ROUTINE(0x17cdb0, "terminateChargerSpecialChargeUpSound__13LauncherSound", c
 TMB_RESUMES(0x17cdb0, 0x17cdc8u);
 TMB_WAITS(0x17cdb0);
 
-// SFXStreamingSound::SFXStreamingSound(void): StreamingSound::StreamingSound(), then +0x28 = 2.0f; returns this.
-// s0 this. (The lifted routine has no TMB_WAITS.)
+// SFXStreamingSound *SFXStreamingSound::SFXStreamingSound(void): StreamingSound::StreamingSound(), then +0x28 = 2.0f;
+// returns this. s0 this. (The lifted routine has no TMB_WAITS.)
 TMB_ROUTINE(0x184b80, "__17SFXStreamingSound", calls, none)
 {
     enum
@@ -3192,7 +3199,7 @@ TMB_ROUTINE(0x17d928, "playBossLevelTankerExplodeSound__FP8_fvector", calls, non
 TMB_RESUMES(0x17d928, 0x17d954u, 0x17d978u);
 TMB_WAITS(0x17d928);
 
-// void LauncherSound::triggerTowTruckSpecialLaunchSound(Vehicle *v): the mix of v's position (+0x1d0; inner 60,
+// void LauncherSound::triggerTowTruckSpecialLaunchSound(Vehicle *vehicle): the mix of v's position (+0x1d0; inner 60,
 // outer 1000), then when audible snd_PlaySoundVolPanPMPB_A(gSpWeaponBanks[10], 4, volume, pan, 0, 0).
 TMB_ROUTINE(0x17ca58, "triggerTowTruckSpecialLaunchSound__13LauncherSoundP7Vehicle", calls, none)
 {
@@ -3229,7 +3236,7 @@ TMB_ROUTINE(0x17ca58, "triggerTowTruckSpecialLaunchSound__13LauncherSoundP7Vehic
 TMB_RESUMES(0x17ca58, 0x17ca88u, 0x17caacu);
 TMB_WAITS(0x17ca58);
 
-// void activateSUVMachineGunPopupSound(Vehicle *v): the mix of v's position (+0x1d0; gInnerWeaponSoundRange,
+// void activateSUVMachineGunPopupSound(Vehicle *vehicle): the mix of v's position (+0x1d0; gInnerWeaponSoundRange,
 // gMaxWeaponSoundRange), then snd_PlaySoundVolPanPMPB_A(gSpWeaponBanks[7], 4, volume, pan, 0, 0) whatever the volume.
 TMB_ROUTINE(0x17d648, "activateSUVMachineGunPopupSound__FP7Vehicle", calls, none)
 {
@@ -3264,7 +3271,7 @@ TMB_ROUTINE(0x17d648, "activateSUVMachineGunPopupSound__FP7Vehicle", calls, none
 TMB_RESUMES(0x17d648, 0x17d678u, 0x17d698u);
 TMB_WAITS(0x17d648);
 
-// void activateHearseMachineGunPopupSound(Vehicle *v): the mix of v's position (+0x1d0; gInnerWeaponSoundRange,
+// void activateHearseMachineGunPopupSound(Vehicle *vehicle): the mix of v's position (+0x1d0; gInnerWeaponSoundRange,
 // gMaxWeaponSoundRange), then when audible snd_PlaySoundVolPanPMPB_A(gGeneralBank[3], 0xf, ...) and
 // snd_PlaySoundVolPanPMPB_A(gSpWeaponBanks[2], 2, ...), both with the volume and pan, 0, 0.
 TMB_ROUTINE(0x17d6a8, "activateHearseMachineGunPopupSound__FP7Vehicle", calls, none)
@@ -3386,8 +3393,8 @@ TMB_RESUMES(0x1862b8, 0x1862ecu, 0x18630cu);
 TMB_WAITS(0x1862b8);
 
 // void playTunnelDoorOpenSound(void): the mix of the point {743, 379 (at 0x4f90fc, 0x4f9100), 40} at sp (inner 50,
-// outer 500; volume and pan at sp + 0x10), then when audible snd_PlaySoundVolPanPMPB_A(gLevelBank, 0x12, volume,
-// pan, 0, 0).
+// outer 500; volume and pan at sp + 0x10), then when audible snd_PlaySoundVolPanPMPB_A(gLevelBank, 0x12, volume, pan,
+// 0, 0).
 TMB_ROUTINE(0x17db38, "playTunnelDoorOpenSound__Fv", calls, none)
 {
     enum
@@ -3433,9 +3440,9 @@ TMB_ROUTINE(0x17db38, "playTunnelDoorOpenSound__Fv", calls, none)
 TMB_RESUMES(0x17db38, 0x17db84u, 0x17dba4u);
 TMB_WAITS(0x17db38);
 
-// void playTunnelDoorCloseSound(void): the mix of the point {743, 379 (at 0x4f9128, 0x4f912c), 40} at sp (inner
-// 50, outer 500; volume and pan at sp + 0x10), then when audible snd_PlaySoundVolPanPMPB_A(gLevelBank, 0x13, volume,
-// pan, 0, 0).
+// void playTunnelDoorCloseSound(void): the mix of the point {743, 379 (at 0x4f9128, 0x4f912c), 40} at sp (inner 50,
+// outer 500; volume and pan at sp + 0x10), then when audible snd_PlaySoundVolPanPMPB_A(gLevelBank, 0x13, volume, pan,
+// 0, 0).
 TMB_ROUTINE(0x17dcf0, "playTunnelDoorCloseSound__Fv", calls, none)
 {
     enum
@@ -3951,8 +3958,8 @@ TMB_ROUTINE(0x185c58, "addErrantLoop__17ErrantLoopManagerPUi", calls, none)
 TMB_RESUMES(0x185c58, 0x185c70u);
 TMB_WAITS(0x185c58);
 
-// void SoundManager::unloadShellSoundBanks(void): snd_UnloadBank of gShellSFXBank, gShellCarsBank and
-// gShellMusicBank (each cleared), snd_ResolveBankXREFS(), this->+0 = 0, then snd_SetReverbDepth(3, 0, 0) (jumped to).
+// void SoundManager::unloadShellSoundBanks(void): snd_UnloadBank of gShellSFXBank, gShellCarsBank and gShellMusicBank
+// (each cleared), snd_ResolveBankXREFS(), this->+0 = 0, then snd_SetReverbDepth(3, 0, 0) (jumped to).
 TMB_ROUTINE(0x180688, "unloadShellSoundBanks__12SoundManager", calls, none)
 {
     enum
@@ -4901,8 +4908,8 @@ TMB_ROUTINE(0x171b38, "activateSpectreLockedOnWarning__8HudSoundP7Vehicle", call
 TMB_RESUMES(0x171b38, 0x171b60u, 0x171b84u);
 TMB_WAITS(0x171b38);
 
-// void PhoneSound::setPhoneDestroyed(int id): ids 0x28df..0x28e8 are phones 0..9 (any other id phone 0); clears that
-// phone's flag, this->+0x28 + 4 * phone. v1 the phone.
+// void PhoneSound::setPhoneDestroyed(int phoneId): ids 0x28df..0x28e8 are phones 0..9 (any other id phone 0); clears
+// that phone's flag, this->+0x28 + 4 * phone. v1 the phone.
 TMB_ROUTINE(0x176608, "setPhoneDestroyed__10PhoneSoundi", leaf, none)
 {
     const uint32_t phoneSound = call.arg(0);
@@ -5445,8 +5452,8 @@ TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
 TMB_RESUMES(0x16a7a8, 0x16a7e4u, 0x16a800u);
 TMB_WAITS(0x16a7a8);
 
-// void PrisonLevelSound::startSecretDoorSound(void): the mix of the point (560, the float at gp - 0x5e74, -147) (inner
-// 200, outer 0x226), the volume and pan at sp + 0x10 and sp + 0x14; this->+0x54 = 1; then
+// void PrisonLevelSound::startSecretDoorSound(void): the mix of the point (560, the float at gp - 0x5e74, -147)
+// (inner 200, outer 0x226), the volume and pan at sp + 0x10 and sp + 0x14; this->+0x54 = 1; then
 // snd_PlaySoundVolPanPMPB_A(gGeneralBank[3], 0xa, ...) and (gGeneralBank[3], 0xb, ...), with the volume, pan, 0, 0.
 // s0 &gGeneralBank, s1 this.
 TMB_ROUTINE(0x1764b0, "startSecretDoorSound__16PrisonLevelSound", calls, none)
@@ -6499,8 +6506,8 @@ TMB_RESUMES(0x176c48, 0x176c84u, 0x176c8cu);
 TMB_WAITS(0x176c48);
 
 // void LauncherSound::stopLauncherSounds(void): terminateLoop on each of the launcher's loop handles, in the order
-// +0x14, +0x18, +0x1c, +0x3c, +0x40, +0x2c, +0x20, +0x24, +0x68, +0x6c, +0x70, +0x74, +0x60, +0x64, +0x30, +0x34,
-// the last one (+0x38) a tail jump. Each call returns 8 bytes after the previous one (0x17b818 on).
+// +0x14, +0x18, +0x1c, +0x3c, +0x40, +0x2c, +0x20, +0x24, +0x68, +0x6c, +0x70, +0x74, +0x60, +0x64, +0x30, +0x34, the
+// last one (+0x38) a tail jump. Each call returns 8 bytes after the previous one (0x17b818 on).
 TMB_ROUTINE(0x17b800, "stopLauncherSounds__13LauncherSound", calls, none)
 {
     using namespace draj_reg;
@@ -6887,8 +6894,8 @@ TMB_RESUMES(0x170138, 0x170194u);
 TMB_WAITS(0x170138);
 
 // void CloudSound::triggerCloudEnvironmentWeaponSound(void): the mix of smoothCloudPos (inner 2000, outer 6000), and
-// when audible a gLevelBank one-shot picked by the level (the shell's +0x18000+0x2354): sound 2 on levels 0 and
-// 0x12, 6 on level 8, 5 on level 9. this->+0x0 = 1 after.
+// when audible a gLevelBank one-shot picked by the level (the shell's +0x18000+0x2354): sound 2 on levels 0 and 0x12,
+// 6 on level 8, 5 on level 9. this->+0x0 = 1 after.
 TMB_ROUTINE(0x173900, "triggerCloudEnvironmentWeaponSound__10CloudSound", calls, none)
 {
     using namespace draj_reg;
@@ -7344,8 +7351,8 @@ TMB_WAITS(0x1727e8);
 
 // void VehicleSound::playCloakingSound(void): for a vehicle (this->+0x12c) heard (+0x20bc set, or +0x580 1): a
 // playing cloak loop (this->+0x74, neither 0 nor -1) is ended (terminateLoop); when the handle is then free (0),
-// gGeneralBank[5] sound 4 at full volume panned by calcCheapDualMonoMixPan(vehicle->+0x20b4), this->+0xf0 = 1,
-// +0xec = timerGetFieldCount(), and the tail jump to snd_PlaySoundVolPanPMPB_CB(gGeneralBank[5], 0xe, 0x400, pan, 0,
+// gGeneralBank[5] sound 4 at full volume panned by calcCheapDualMonoMixPan(vehicle->+0x20b4), this->+0xf0 = 1, +0xec
+// = timerGetFieldCount(), and the tail jump to snd_PlaySoundVolPanPMPB_CB(gGeneralBank[5], 0xe, 0x400, pan, 0,
 // 0x7fff, soundPlayCB, &this->+0x74) (the handle set to -1 first).
 TMB_ROUTINE(0x16cc70, "playCloakingSound__12VehicleSound", calls, none)
 {
@@ -9508,10 +9515,10 @@ TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
 TMB_RESUMES(0x17ddc8, 0x17de2cu, 0x17de6cu, 0x17dec4u, 0x17df04u);
 TMB_WAITS(0x17ddc8);
 
-// void VehicleSound::stopVehicleSounds(void): all of a car's loops ended (terminateLoop of this->+0x40, +0x44,
-// +0x48, +0x50, +0x54, +0x58, +0x60, +0x64, +0x5c, +0x6c). Its vehicle (+0x12c): a dead player car (+0x580 1, health
-// +0x3f4 <= 0) ends its HUD's sounds (HudSound::terminateHudSounds at game + 0x1abe50 + 0xa00 * +0x20b4 + 0x7e4); a
-// dead 0xc0 kind (+0x20a8) sets the streams at game + 0x1b3090 and game + 0x1b30e0 to state 0 (StreamingSound::setState,
+// void VehicleSound::stopVehicleSounds(void): all of a car's loops ended (terminateLoop of this->+0x40, +0x44, +0x48,
+// +0x50, +0x54, +0x58, +0x60, +0x64, +0x5c, +0x6c). Its vehicle (+0x12c): a dead player car (+0x580 1, health +0x3f4
+// <= 0) ends its HUD's sounds (HudSound::terminateHudSounds at game + 0x1abe50 + 0xa00 * +0x20b4 + 0x7e4); a dead
+// 0xc0 kind (+0x20a8) sets the streams at game + 0x1b3090 and game + 0x1b30e0 to state 0 (StreamingSound::setState,
 // the second a tail jump) unless their +0x40 is already 4. s0 this, then 4.
 TMB_ROUTINE(0x16fe90, "stopVehicleSounds__12VehicleSound", calls, none)
 {
@@ -14273,8 +14280,8 @@ TMB_RESUMES(0x184968, 0x184994u, 0x1849d0u, 0x184a1cu, 0x184a50u, 0x184a70u, 0x1
 TMB_WAITS(0x184968);
 
 // AmbientSoundManager *AmbientSoundManager::AmbientSoundManager(void): the members' constructors: the StreamingSound
-// arrays +0x50..+0x4b0 (15) and +0x500..+0x550 (2, 0x50 each), the StreamingSounds +0x5a0, +0x5f0, +0x640 and
-// +0x690, and the SFXStreamingSounds +0x6e0, +0x740, +0x820, +0x880, ..., +0xd00 (step 0x60; their addresses kept at
+// arrays +0x50..+0x4b0 (15) and +0x500..+0x550 (2, 0x50 each), the StreamingSounds +0x5a0, +0x5f0, +0x640 and +0x690,
+// and the SFXStreamingSounds +0x6e0, +0x740, +0x820, +0x880, ..., +0xd00 (step 0x60; their addresses kept at
 // sp+0x0..0x3c first); +0x7c4 = 0; returns this. s1 this, s0 the element, s2/s3 the counters, s4..s7 and fp members.
 TMB_ROUTINE(0x1816f0, "__19AmbientSoundManager", calls, none)
 {
@@ -14472,13 +14479,13 @@ after17SFXStreamingSound16:
 }
 TMB_RESUMES(0x1816f0, 0x1817c0u, 0x1817ccu, 0x1817e0u, 0x1817ecu, 0x1817fcu, 0x181804u, 0x18180cu, 0x181814u, 0x18181cu, 0x181824u, 0x18182cu, 0x181834u, 0x18183cu, 0x181844u, 0x18184cu, 0x181854u, 0x18185cu, 0x181864u, 0x18186cu, 0x181874u, 0x18187cu, 0x181884u, 0x18188cu, 0x181894u);
 
-// void SoundManager::initSound(void): the sound settings from the shell (shell->+0x1a16c the effects volume,
-// +0x1a170 the music volume): playback mode 1 when +0x1a390 is set, else 0 (snd_SetPlaybackMode); master volumes 0 =
-// effects, 1 = music, 4 = effects * 0.886363 (doubles: litodp, dpmul, dptoli; the doubles at 0x4e8f80..0x4e8fa0) and
-// 3 = effects * 0.93182, further scaled for +0x1a360 2 (0.9), 3 (0.8) or other (0.7) unless +0x1a360 is 1 or
-// +0x1a35c 0; snd_SetReverbDepth(3, 0, 0). Then gVehicleBanks and gSpWeaponBanks (16 each), gGeneralBank (8),
-// gLevelBank, gRoofBossBank and gPrisonLevel2Bank are cleared. s0 the effects volume (then the double / the scaled
-// volume), s1 the music volume.
+// void SoundManager::initSound(void): the sound settings from the shell (shell->+0x1a16c the effects volume, +0x1a170
+// the music volume): playback mode 1 when +0x1a390 is set, else 0 (snd_SetPlaybackMode); master volumes 0 = effects,
+// 1 = music, 4 = effects * 0.886363 (doubles: litodp, dpmul, dptoli; the doubles at 0x4e8f80..0x4e8fa0) and 3 =
+// effects * 0.93182, further scaled for +0x1a360 2 (0.9), 3 (0.8) or other (0.7) unless +0x1a360 is 1 or +0x1a35c 0;
+// snd_SetReverbDepth(3, 0, 0). Then gVehicleBanks and gSpWeaponBanks (16 each), gGeneralBank (8), gLevelBank,
+// gRoofBossBank and gPrisonLevel2Bank are cleared. s0 the effects volume (then the double / the scaled volume), s1
+// the music volume.
 TMB_ROUTINE(0x17eb18, "initSound__12SoundManager", calls, none)
 {
     uint32_t monoSound;
@@ -14720,8 +14727,8 @@ TMB_WAITS(0x17eb18);
 // gCurrentId1 entry is 0x133c. While game->+0x1aa81c is 1, each fan: the mix for those words (inner 140, outer 330;
 // volume fp+0x60, pan fp+0x64); audible: its handle (this->+0x0 + 4 * fan) of 0 set to -1 and gLevelBank sound 11
 // started with the callback soundPlayCB(handle), a playing one (not -1) updated (snd_SetSoundParams, param 0xd);
-// silent: a playing handle stopped (soundStopSound). fp the frame, s0 the handle, s2 the position, s3 the fan, s4
-// the words, s1 -1.
+// silent: a playing handle stopped (soundStopSound). fp the frame, s0 the handle, s2 the position, s3 the fan, s4 the
+// words, s1 -1.
 TMB_ROUTINE(0x17a298, "updateFanSound__8FanSound", calls, none)
 {
     uint32_t volume2;
@@ -15295,9 +15302,8 @@ TMB_WAITS(0x1766b0);
 // set to -1 and gLevelBank sound 8 started with the callback soundPlayCB(handle), a playing one (not -1) updated
 // (snd_SetSoundParams, param 5); silent: a playing handle stopped (soundStopSound). Off (0): for 90 fields after it
 // went off (+0x40 + 4 * unit; doubles: litodp, dpcmp against the double at 0x4e8c80) it winds down
-// (snd_SetSoundParams(handle, 0x15, volume, pan, 0, 32767 - fields / 90 * 32767)); later a playing handle is
-// stopped. s0 the handle, s3 the position, s4 the state, s5 the time off, fp the unit, s2 -1, f20 32767 (saved at
-// sp+0x130).
+// (snd_SetSoundParams(handle, 0x15, volume, pan, 0, 32767 - fields / 90 * 32767)); later a playing handle is stopped.
+// s0 the handle, s3 the position, s4 the state, s5 the time off, fp the unit, s2 -1, f20 32767 (saved at sp+0x130).
 TMB_ROUTINE(0x1769e8, "updateACSound__19RooftopACUnitsSound", calls, none)
 {
     uint32_t asFloat;
@@ -15850,8 +15856,8 @@ TMB_RESUMES(0x172a70, 0x172ad0u, 0x172b68u, 0x172bc8u, 0x172be8u, 0x172c2cu, 0x1
 TMB_WAITS(0x172a70);
 
 // void ShipLevelSound::updateShipLevelSound(float speed): the ship's two engines. Moving off again (the last speed
-// this->+0x8 0, speed above 0) restarts each: a playing handle (neither 0 nor -1) is stopped first. The first engine at
-// (314, 1885, 39), the second at (-314, 1885, 39), each mixed (inner 350, outer 2300; volume sp+0x10, pan sp+0x14,
+// this->+0x8 0, speed above 0) restarts each: a playing handle (neither 0 nor -1) is stopped first. The first engine
+// at (314, 1885, 39), the second at (-314, 1885, 39), each mixed (inner 350, outer 2300; volume sp+0x10, pan sp+0x14,
 // cleared first); audible: its handle (+0x0 / +0x4) of 0 set to -1 and gLevelBank sound 10 / 9 started with the
 // callback soundPlayCB(handle), a playing one (not -1) updated (snd_SetSoundParams, param 5); silent: a playing
 // handle stopped (soundStopSound). Then +0x8 = speed. s0 this, s1/s2 the volume and pan slots, f20 speed (saved at
@@ -16129,13 +16135,13 @@ restore:
 TMB_RESUMES(0x1747f0, 0x174860u, 0x1748a4u, 0x1748e8u, 0x174918u, 0x174940u, 0x174990u, 0x1749ccu, 0x174a10u, 0x174a40u, 0x174a68u);
 TMB_WAITS(0x1747f0);
 
-// void ElevatorSound::updateElevatorLoweringSound(void): the two elevators going down. Elevator 0 (handle
-// this->+0x0, frame (int) animationGetCurrentFrame(CityAnimation_2_Handle)) is at (-386.939, -865, 82.369 - (frame -
-// 283) / 118 * 87), elevator 1 (handle +0x4, CityAnimation_4_Handle) at (393.969, -696, 80.869 - (frame - 283) / 118
-// * 87) (doubles: fptodp, dpdiv, dpmul, dpsub, dptofp; the doubles at 0x4e8ed0..0x4e8ef8). For a playing handle
-// (neither 0 nor -1): the mix (inner 30, outer 200; volume sp+0x10, pan sp+0x14, cleared first); before frame 402 it
-// is updated (snd_SetSoundParams, param 5); at frame 402 the loop ends (terminateLoop) and gLevelBank sound 0x1c plays.
-// s1 this, s0 the frame.
+// void ElevatorSound::updateElevatorLoweringSound(void): the two elevators going down. Elevator 0 (handle this->+0x0,
+// frame (int) animationGetCurrentFrame(CityAnimation_2_Handle)) is at (-386.939, -865, 82.369 - (frame - 283) / 118 *
+// 87), elevator 1 (handle +0x4, CityAnimation_4_Handle) at (393.969, -696, 80.869 - (frame - 283) / 118 * 87)
+// (doubles: fptodp, dpdiv, dpmul, dpsub, dptofp; the doubles at 0x4e8ed0..0x4e8ef8). For a playing handle (neither 0
+// nor -1): the mix (inner 30, outer 200; volume sp+0x10, pan sp+0x14, cleared first); before frame 402 it is updated
+// (snd_SetSoundParams, param 5); at frame 402 the loop ends (terminateLoop) and gLevelBank sound 0x1c plays. s1 this,
+// s0 the frame.
 TMB_ROUTINE(0x17e218, "updateElevatorLoweringSound__13ElevatorSound", calls, none)
 {
     uint32_t asInt;
@@ -18040,17 +18046,16 @@ restore:
 TMB_RESUMES(0x17c030, 0x17c0acu, 0x17c0c0u, 0x17c100u, 0x17c134u, 0x17c144u, 0x17c184u, 0x17c1b8u, 0x17c244u, 0x17c278u, 0x17c288u, 0x17c290u, 0x17c2a0u, 0x17c2a8u, 0x17c2b0u, 0x17c2b8u);
 TMB_WAITS(0x17c030);
 
-// float VehicleSound::calculateSpeedAdjustment(void): the engine's rpm fudge this->+0x108 added to the speed s =
-// |car +0x2c4 * 40.9091| (car at +0x12c), returned in f0. With the throttle (car byte +0x588): when s equals |+0x2c8
-// * 40.9091|, no +0x495 and the throttle changed from +0x14, the fudge grows by 1; a negative fudge gets 3 more,
-// +0x495 adds gRPMFudge; a set +0xf4 is cleared. With the brake/reverse byte +0x58a instead: as above by 2 while s
-// <= the other speed, 3 more when negative, gRPMFudge with +0x495. Neither: a negative fudge falls by gRPMFudgeDown
-// while s + fudge is above gRPMFudgeDownCuttoffSpeed (clearing +0xf4), below it eases out from the speed and fudge
-// kept at +0x114/+0x118 (+0xf4 1); a positive one falls by 4 (above 100), 3 (above 60) or 2. The fudge then keeps
-// s + fudge at most +0x100 and not below 0 (fudge -s). In the air (car +0x1ef8) +0x104 grows by 2 while bytes
-// +0x588..0x58a (masked 0xff00ff) are set, else +0x104 is 0. Over the top speed (car +0x320 * 40.9091) with the
-// byte +0x58b the result is the top less s, else (fudge + +0x104), and +0x14 = the throttle. a0 this, a1/a2 car,
-// f5 s, f3 the fudge.
+// float VehicleSound::calculateSpeedAdjustment(void): the engine's rpm fudge this->+0x108 added to the speed s = |car
+// +0x2c4 * 40.9091| (car at +0x12c), returned in f0. With the throttle (car byte +0x588): when s equals |+0x2c8 *
+// 40.9091|, no +0x495 and the throttle changed from +0x14, the fudge grows by 1; a negative fudge gets 3 more, +0x495
+// adds gRPMFudge; a set +0xf4 is cleared. With the brake/reverse byte +0x58a instead: as above by 2 while s <= the
+// other speed, 3 more when negative, gRPMFudge with +0x495. Neither: a negative fudge falls by gRPMFudgeDown while s
+// + fudge is above gRPMFudgeDownCuttoffSpeed (clearing +0xf4), below it eases out from the speed and fudge kept at
+// +0x114/+0x118 (+0xf4 1); a positive one falls by 4 (above 100), 3 (above 60) or 2. The fudge then keeps s + fudge
+// at most +0x100 and not below 0 (fudge -s). In the air (car +0x1ef8) +0x104 grows by 2 while bytes +0x588..0x58a
+// (masked 0xff00ff) are set, else +0x104 is 0. Over the top speed (car +0x320 * 40.9091) with the byte +0x58b the
+// result is the top less s, else (fudge + +0x104), and +0x14 = the throttle. a0 this, a1/a2 car, f5 s, f3 the fudge.
 TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
 {
     uint32_t soundRpmFudge3;
@@ -18462,8 +18467,8 @@ TMB_RESUMES(0x16df90, 0x16e2d4u);
 // 300); audible: the handle this->+0x0 is set to -1 and each of gLevelBank sounds 6, 7 and 8 starts on a mathfRand(0,
 // 1) of 0 (callbacks soundPlayCB(+0x0 / +0x4 / +0x8)); +0xc = now, +0x10 = mathfRand(3, 6). Any of the three handles
 // playing (neither 0 nor -1): the mix again, and each playing one checked (snd_SoundIsStillPlayingCB) and updated
-// (snd_SetSoundParams, param 5). With +0x1c 1 and more than 180 fields since +0x18: +0x1c 0 and gGeneralBank[0]
-// sound 0x41 plays (mix inner 200, outer 1500). s0 this.
+// (snd_SetSoundParams, param 5). With +0x1c 1 and more than 180 fields since +0x18: +0x1c 0 and gGeneralBank[0] sound
+// 0x41 plays (mix inner 200, outer 1500). s0 this.
 TMB_ROUTINE(0x177a70, "updatePizzaManSound__13PizzaManSound", calls, none)
 {
     uint32_t pointX;
@@ -19117,8 +19122,8 @@ secondRumbleStopped:
 TMB_RESUMES(0x172e60, 0x172ec4u, 0x172f0cu, 0x172f3cu, 0x172f78u, 0x172facu, 0x172fd4u, 0x172ff8u, 0x173044u, 0x17308cu, 0x1730bcu, 0x1730f8u, 0x17312cu, 0x173154u, 0x173178u);
 TMB_WAITS(0x172e60);
 
-// void ShellSound::updateShellSFXSoundSample(int on): the front end's three-part effect (gShellSFXBank, all at volume
-// 0x400). On: a free first handle (this->+0x0 0) stamps +0x14, is set to -1 and starts sound 8 (callback
+// void ShellSound::updateShellSFXSoundSample(int enable): the front end's three-part effect (gShellSFXBank, all at
+// volume 0x400). On: a free first handle (this->+0x0 0) stamps +0x14, is set to -1 and starts sound 8 (callback
 // soundPlayCB(this)); a free second (+0x4) the same with sound 10, a playing second (not -1) rises in pitch over 360
 // fields since +0x14 (elapsed / 360 * 32767, then 0x7fff: snd_SetSoundParams(+0x4, 0x10, 0x400, 0, 0, pitch)); a free
 // third (+0x8) stamps, is set to -1 and starts sound 9 at pitch 0x7fff (tail jump), a playing third gets pitch 0x7fff
@@ -19494,12 +19499,12 @@ TMB_RESUMES(0x1797f8, 0x179820u, 0x179858u, 0x17986cu, 0x1798a4u, 0x1798ccu, 0x1
 TMB_WAITS(0x1797f8);
 
 // void ElevatorSound::updateElevatorSound(void): the two elevators going up. Elevator 0 (handle this->+0x0, frame
-// (int) animationGetCurrentFrame(CityAnimation_1_Handle)) is at (-386.939, -865, frame / 160 * 87 - 4.631), elevator 1
-// (handle +0x4, CityAnimation_3_Handle) at (393.969, -696, frame / 160 * 87 - 6.131) (doubles: fptodp, dpdiv, dpmul,
-// dpadd, dptofp; the doubles at 0x4e8eb0..0x4e8ec8). A playing handle (neither 0 nor -1) gets the mix (inner 30, outer
-// 200; volume sp+0x10, pan sp+0x14, cleared first): before frame 160 it is updated (snd_SetSoundParams, param 5), at
-// frame 160 the loop ends (terminateLoop) and gLevelBank sound 0x1c plays. At frame 190 gLevelBank sound 0x1d plays at
-// the top ((-386.939, -865, 82.369) / (393.969, -696, 80.869)). s1 this, s0 the frame.
+// (int) animationGetCurrentFrame(CityAnimation_1_Handle)) is at (-386.939, -865, frame / 160 * 87 - 4.631), elevator
+// 1 (handle +0x4, CityAnimation_3_Handle) at (393.969, -696, frame / 160 * 87 - 6.131) (doubles: fptodp, dpdiv,
+// dpmul, dpadd, dptofp; the doubles at 0x4e8eb0..0x4e8ec8). A playing handle (neither 0 nor -1) gets the mix (inner
+// 30, outer 200; volume sp+0x10, pan sp+0x14, cleared first): before frame 160 it is updated (snd_SetSoundParams,
+// param 5), at frame 160 the loop ends (terminateLoop) and gLevelBank sound 0x1c plays. At frame 190 gLevelBank sound
+// 0x1d plays at the top ((-386.939, -865, 82.369) / (393.969, -696, 80.869)). s1 this, s0 the frame.
 TMB_ROUTINE(0x17df18, "updateElevatorSound__13ElevatorSound", calls, none)
 {
     uint32_t asInt;
@@ -21116,8 +21121,8 @@ TMB_WAITS(0x178128);
 
 // void VehicleSound::playBlowHornSound(void): a vehicle's horn, one time in two (mathfRand(0, 2) == 1). The stamp
 // this->+0x4 is renewed (timerGetFieldCount), then the mix of the vehicle's position (this->+0x12c, +0x1d0; inner 10,
-// outer 250; volume sp+0x0 preset 0x400, pan sp+0x4 0). An audible volume on level 2 or level 6 (shell->+0x1a354, read
-// into s1 first): this->+0x5c set to -1 and gLevelBank sound 5 + mathfRand(0, 20) started with the callback
+// outer 250; volume sp+0x0 preset 0x400, pan sp+0x4 0). An audible volume on level 2 or level 6 (shell->+0x1a354,
+// read into s1 first): this->+0x5c set to -1 and gLevelBank sound 5 + mathfRand(0, 20) started with the callback
 // soundPlayCB(&this->+0x5c). Any other level: nothing. s0 this, s1 the level.
 TMB_ROUTINE(0x16d0d0, "playBlowHornSound__12VehicleSound", calls, none)
 {
@@ -22178,13 +22183,13 @@ restore:
 TMB_RESUMES(0x16a408, 0x16a45cu, 0x16a494u, 0x16a4b8u, 0x16a4e4u, 0x16a51cu, 0x16a540u, 0x16a560u, 0x16a5b8u, 0x16a5d8u, 0x16a5f8u, 0x16a618u, 0x16a638u, 0x16a658u, 0x16a678u, 0x16a698u, 0x16a6c8u, 0x16a6dcu, 0x16a730u);
 TMB_WAITS(0x16a408);
 
-// void AmbientSoundManager::initStreamingSoundSectorLocations(void): finds the streamed VAG files on the disc and keeps
-// their sectors (the first word of the sceCdlFILE at sp+0x30, s3). After kCdReady(0): \VAG\STOOTH_L.VAG;1 to
+// void AmbientSoundManager::initStreamingSoundSectorLocations(void): finds the streamed VAG files on the disc and
+// keeps their sectors (the first word of the sceCdlFILE at sp+0x30, s3). After kCdReady(0): \VAG\STOOTH_L.VAG;1 to
 // this->+0x644, STOOTH_S to +0x694, on level 3 (shell->+0x1a354) NOWARRIV to +0x5f4, FAMSDIE1 to +0x504, FAMSDIE2 to
 // +0x554, on level 20 SCREAM to +0x5a4. Then 15 actors (s2): the 20-byte name DEA_AI_F (0x4eaaf8) for actors 3, 8 and
-// 12, DEA_AI_M (0x4eaae0) for the rest (jump table 0x4eab10), copied to sp+0x0, searched and the sector stored at this
-// + 0x54 + actor * 0x50. Each failed search prints "fileCdSearchFile fail: ", the buffer at sp+0x0 and "\n" (kPrint)
-// and calls Exit(-1); the sector is stored all the same. s4 this, s6 0x4f0000, s5 0x500000.
+// 12, DEA_AI_M (0x4eaae0) for the rest (jump table 0x4eab10), copied to sp+0x0, searched and the sector stored at
+// this + 0x54 + actor * 0x50. Each failed search prints "fileCdSearchFile fail: ", the buffer at sp+0x0 and "\n"
+// (kPrint) and calls Exit(-1); the sector is stored all the same. s4 this, s6 0x4f0000, s5 0x500000.
 TMB_ROUTINE(0x184630, "initStreamingSoundSectorLocations__19AmbientSoundManager", calls, none)
 {
     uint32_t fileSector4;
@@ -25459,9 +25464,9 @@ TMB_WAITS(0x16e568);
 
 // void CraneSound::updateCraneSound(void): the crane sounds of levels 2 and 9 (level number at shell->+0x1a354).
 // Volume sp+0x10 and pan sp+0x14 cleared first. The first crane, at (-2171, -97, 70) on level 2 or (934, -2061, 4.5)
-// otherwise, follows the frame of FreewayCraneHandle_0 (animationGetCurrentFrame, f0 to int in s0): at frame 0 or 1620
-// the mix uses inner 300 / outer 1100, else 150 / 400. Audible: during frames 120..1619 or 1740..3239 the loop at
-// this->+0x0 runs (a handle of 0: set to -1 and gLevelBank sound 1 (level 2) or 7 started with the callback
+// otherwise, follows the frame of FreewayCraneHandle_0 (animationGetCurrentFrame, f0 to int in s0): at frame 0 or
+// 1620 the mix uses inner 300 / outer 1100, else 150 / 400. Audible: during frames 120..1619 or 1740..3239 the loop
+// at this->+0x0 runs (a handle of 0: set to -1 and gLevelBank sound 1 (level 2) or 7 started with the callback
 // 0x1869d0(this); a playing handle, neither -1 nor 0, gets the new volume and pan, snd_SetSoundParams param 5); at
 // frame 0 or 1620 gLevelBank sound 2 (level 2) or 8 plays once and a playing loop is stopped (soundStopSound(this)).
 // Silent: a playing loop is stopped. Level 9 only: the second crane at (1438, -1979, 5) follows Death3CraneHandle the
@@ -26765,19 +26770,18 @@ TMB_RESUMES(0x1734c8, 0x173524u, 0x1735bcu, 0x1735ecu, 0x173614u, 0x173640u, 0x1
 TMB_WAITS(0x1734c8);
 
 // void LevelObjectSound::updateLevelObjectSound(void): each field, the level's object sounds by the level number
-// (shell->+0x1a354, s1 this) through the table at 0x4e8dc0 (21 entries; 7, 12, 14, 15 and past 20 nothing):
-//   0, 18: ocean (+0x38), clouds (+0x44), wind (+0x5c), car reveal (+0x3f0), timed fires +0x2d0, +0x300 (tail).
-//   1, 19: pizza man (this), fan +0x20, wind, fires +0x360/+0x380/+0x3a0/+0x3c0, car reveal (tail).
-//   2: crane (+0x3c), trains +0x3e0 and +0x3e8 (running when game->+0x1630b4 / +0x163234 is 0), car reveal (tail).
-//   3: with gShipHasDocked == 1 wind and fires +0x290/+0x2b0/+0x360/+0x380; car reveal (tail) either way.
-//   4, 13: wind, ambient traffic (+0xd8), wrecking ball (+0xdc), AC units (+0x104), rooftop fans (+0x164, tail).
-//   16: wind, then the asylum level sound (+0x410, tail).
-//   20: rooftop fans unless game->+0x1a6650 is 1, 2 or 4; ambient traffic; wind (tail).
-//   5, 17: rain (+0xe8, 4000), building falling (+0x178), the 10 phones at +0x190 (updatePhoneSound(+0x190, i)).
-//   6: the loop level sound (+0x414) with game->+0x1633e8 and game->+0x163460 + 0x10 (tail).
-//   8: wind, clouds, house (+0xe0), fires +0x290/+0x2b0 while shell->+0x1a360 < 3, timed fires +0x2d0/+0x300/+0x330.
-//   9: wind, house, crane, transformer (+0x100, tail).   10: the Death 4 elevator (+0x174, tail).   11: house (tail).
-// s0 the game offset 0x163070 (level 2) or the phone index (level 5), s2 the phones (level 5).
+// (shell->+0x1a354, s1 this) through the table at 0x4e8dc0 (21 entries; 7, 12, 14, 15 and past 20 nothing): 0, 18:
+// ocean (+0x38), clouds (+0x44), wind (+0x5c), car reveal (+0x3f0), timed fires +0x2d0, +0x300 (tail). 1, 19: pizza
+// man (this), fan +0x20, wind, fires +0x360/+0x380/+0x3a0/+0x3c0, car reveal (tail). 2: crane (+0x3c), trains +0x3e0
+// and +0x3e8 (running when game->+0x1630b4 / +0x163234 is 0), car reveal (tail). 3: with gShipHasDocked == 1 wind and
+// fires +0x290/+0x2b0/+0x360/+0x380; car reveal (tail) either way. 4, 13: wind, ambient traffic (+0xd8), wrecking
+// ball (+0xdc), AC units (+0x104), rooftop fans (+0x164, tail). 16: wind, then the asylum level sound (+0x410, tail).
+// 20: rooftop fans unless game->+0x1a6650 is 1, 2 or 4; ambient traffic; wind (tail). 5, 17: rain (+0xe8, 4000),
+// building falling (+0x178), the 10 phones at +0x190 (updatePhoneSound(+0x190, i)). 6: the loop level sound (+0x414)
+// with game->+0x1633e8 and game->+0x163460 + 0x10 (tail). 8: wind, clouds, house (+0xe0), fires +0x290/+0x2b0 while
+// shell->+0x1a360 < 3, timed fires +0x2d0/+0x300/+0x330. 9: wind, house, crane, transformer (+0x100, tail).   10: the
+// Death 4 elevator (+0x174, tail).   11: house (tail). s0 the game offset 0x163070 (level 2) or the phone index
+// (level 5), s2 the phones (level 5).
 TMB_ROUTINE(0x17b380, "updateLevelObjectSound__16LevelObjectSound", calls, none)
 {
     uint32_t gShipHasDocked;
@@ -28239,17 +28243,17 @@ TMB_RESUMES(0x175270, 0x1752a4u, 0x1752b4u, 0x1752fcu, 0x175348u, 0x175378u, 0x1
 TMB_WAITS(0x175270);
 
 // void SFXStreamingSound::updateInteriorSFXStreamingSound(void): an interior's streamed sound, heard by the players
-// inside it. fp keeps the frame; a word per player (game->+0x1504b0 players) is allocated below sp (t0 the array)
-// and cleared; a player whose gCurrentId1 entry is 0x1337, 0x1338, 0x1339 or 0x133a for this->+0x5c 1, 2, 3 or 4 is
+// inside it. fp keeps the frame; a word per player (game->+0x1504b0 players) is allocated below sp (t0 the array) and
+// cleared; a player whose gCurrentId1 entry is 0x1337, 0x1338, 0x1339 or 0x133a for this->+0x5c 1, 2, 3 or 4 is
 // marked (t3 set when any is). With 2 or more players the pan (a3) comes from the marked ones: players 0 and 2 set
-// t4, players 1 and 3 set t1; both 0, t4 alone 270, else 90 (fewer players: 0). By the state this->+0x40 (t5):
-//   0 (fading out): elapsed (s1) = now - +0xc; over 48 fields (litodp, dpcmp with 48.0) the stream is stopped
-//     (soundStopSound(this)) and the state set to 4; else a playing handle (+0x0 not 0, -1) gets volume
-//     1024 - elapsed / 48 * 1024 (snd_SetSoundParams param 1); a handle of 0 sets state 4.
-//   1 (starting): with no handle the state becomes 2, +0x0 -1, and the stream at +0x4 starts at volume 0x400 with the
-//     pan (snd_PlayVAGStreamByLocCB, callback soundPlayCB(this) on the stack at sp+0x8/0x10).
-//   other: with a marked player a handle of 0 sets state 3, a playing one gets volume 0x400 and the pan (param 4) and
-//     snd_SoundIsStillPlayingCB(handle, soundPlayCB, this); with none a playing stream goes to setState(this, 0).
+// t4, players 1 and 3 set t1; both 0, t4 alone 270, else 90 (fewer players: 0). By the state this->+0x40 (t5): 0
+// (fading out): elapsed (s1) = now - +0xc; over 48 fields (litodp, dpcmp with 48.0) the stream is stopped
+// (soundStopSound(this)) and the state set to 4; else a playing handle (+0x0 not 0, -1) gets volume 1024 - elapsed /
+// 48 * 1024 (snd_SetSoundParams param 1); a handle of 0 sets state 4. 1 (starting): with no handle the state becomes
+// 2, +0x0 -1, and the stream at +0x4 starts at volume 0x400 with the pan (snd_PlayVAGStreamByLocCB, callback
+// soundPlayCB(this) on the stack at sp+0x8/0x10). other: with a marked player a handle of 0 sets state 3, a playing
+// one gets volume 0x400 and the pan (param 4) and snd_SoundIsStillPlayingCB(handle, soundPlayCB, this); with none a
+// playing stream goes to setState(this, 0).
 TMB_ROUTINE(0x1850a0, "updateInteriorSFXStreamingSound__17SFXStreamingSound", calls, none)
 {
     uint32_t asInt;
@@ -33925,25 +33929,22 @@ TMB_WAITS(0x16d338);
 
 // void LevelObjectSound::initLevelObjectSound(void): sets up the level's object sounds by the level number
 // (shell->+0x1a354, s1) through the table at 0x4e8d60 (the same grouping as updateLevelObjectSound; 7, 12, 14, 15 and
-// past 20 nothing), s0 this; f20 and f21 saved at sp+0x30/0x38 (f20 often the shared height, f21 the caller's).
-// Fires and timed fires get their position in f12-f14 and two ints in a1, a2 (written (a1, a2)); the handles
-// come from animationGetHandle(&handle, anim, 0, index); most cases end in a tail call.
-//   0, 18: timed fires +0x2d0 (-869, 124, 94), +0x300 (3205, 703, 167) (100, 400), ocean, clouds, wind,
-//     CarSecretHandle (0x27e3, 1), the car reveal (+0x3f0) at (-3390, -321, 97).
-//   1, 19: pizza man, fan (+0x20), wind, fires +0x360/+0x380/+0x3a0/+0x3c0 at height -20 (1, 150),
-//     CarSecretHandle, the car reveal at (80, 300, -108).
-//   2: crane, trains +0x3e0/+0x3e8, CarSecretHandle, the car reveal at (-2302, -1728, 75), FreewayCraneHandle_0
-//     (0x2844, 0) and FreewayCraneHandle_1 (0x2849, 1).
-//   3: wind, fires +0x290/+0x2b0 (60, 240) and +0x360/+0x380 at height 133 (65, 285), CarSecretHandle, the car reveal
-//     at (-200, 1172, -148), PrisonAnimation_0/1/3/4/10_Handle (0x1450) and PrisonSecretDoorHandle (0x27e2, 1).
-//   4, 13: wind, AC units, ambient traffic, wrecking ball, rooftop fans, RooftopWreckingBallHandle (0x2905, 0).
-//   16: wind, the asylum level sound (+0x410).   20: rooftop fans unless game->+0x1a6650 is 1, 2 or 4; wind; traffic.
-//   5, 17: rain, building falling, the phones at +0x190 (initPhoneSound(phones, i) at f12-f14: level 5 all ten,
-//     level 17 phones 1, 2 and 5), CityAnimation_1..4_Handle (0x13f1, index 1..4).
-//   6: the loop level sound (+0x414).   10: Death 4 (+0x174) and Death4ElevatorHandle (0x12c7, 0).   11: house.
-//   8: wind, clouds, house; fires +0x290 (281, -67, 511), +0x2b0 (689, -53, 512) (60, 240) while shell->+0x1a360
-//     < 3; timed fires +0x2d0/+0x300/+0x330 at x f21, height 504 (100, 400).
-//   9: wind, house, crane, transformer, FreewayCraneHandle_0 and Death3CraneHandle (0x2792, 0).
+// past 20 nothing), s0 this; f20 and f21 saved at sp+0x30/0x38 (f20 often the shared height, f21 the caller's). Fires
+// and timed fires get their position in f12-f14 and two ints in a1, a2 (written (a1, a2)); the handles come from
+// animationGetHandle(&handle, anim, 0, index); most cases end in a tail call. 0, 18: timed fires +0x2d0 (-869, 124,
+// 94), +0x300 (3205, 703, 167) (100, 400), ocean, clouds, wind, CarSecretHandle (0x27e3, 1), the car reveal (+0x3f0)
+// at (-3390, -321, 97). 1, 19: pizza man, fan (+0x20), wind, fires +0x360/+0x380/+0x3a0/+0x3c0 at height -20 (1,
+// 150), CarSecretHandle, the car reveal at (80, 300, -108). 2: crane, trains +0x3e0/+0x3e8, CarSecretHandle, the car
+// reveal at (-2302, -1728, 75), FreewayCraneHandle_0 (0x2844, 0) and FreewayCraneHandle_1 (0x2849, 1). 3: wind, fires
+// +0x290/+0x2b0 (60, 240) and +0x360/+0x380 at height 133 (65, 285), CarSecretHandle, the car reveal at (-200, 1172,
+// -148), PrisonAnimation_0/1/3/4/10_Handle (0x1450) and PrisonSecretDoorHandle (0x27e2, 1). 4, 13: wind, AC units,
+// ambient traffic, wrecking ball, rooftop fans, RooftopWreckingBallHandle (0x2905, 0). 16: wind, the asylum level
+// sound (+0x410).   20: rooftop fans unless game->+0x1a6650 is 1, 2 or 4; wind; traffic. 5, 17: rain, building
+// falling, the phones at +0x190 (initPhoneSound(phones, i) at f12-f14: level 5 all ten, level 17 phones 1, 2 and 5),
+// CityAnimation_1..4_Handle (0x13f1, index 1..4). 6: the loop level sound (+0x414).   10: Death 4 (+0x174) and
+// Death4ElevatorHandle (0x12c7, 0).   11: house. 8: wind, clouds, house; fires +0x290 (281, -67, 511), +0x2b0 (689,
+// -53, 512) (60, 240) while shell->+0x1a360 < 3; timed fires +0x2d0/+0x300/+0x330 at x f21, height 504 (100, 400). 9:
+// wind, house, crane, transformer, FreewayCraneHandle_0 and Death3CraneHandle (0x2792, 0).
 TMB_ROUTINE(0x17aac8, "initLevelObjectSound__16LevelObjectSound", calls, none)
 {
     uint32_t cminus3_1;
@@ -43062,21 +43063,22 @@ TMB_RESUMES(0x1759b0, 0x175a58u, 0x175ad8u, 0x175b0cu, 0x175b50u, 0x175b80u, 0x1
 TMB_WAITS(0x1759b0);
 
 // void WindSound::updateWindSound(void): the level's wind loop. A word per player (game+0x1504b0) is allocated on the
-// stack (s1; fp keeps the frame, f20 saved at sp+0xb0) and cleared; the level is shell+0x18000+0x2354 (s0). A position
-// is written at fp+0x0..0x8 (level 8 (-125, -290, 500), 9 (800, 928, 34), 3/0x10 (0, 1470, 0), else 0) and not read
-// again. gEnableWindProcessing clear: pitch +0x5c 0, volume +0x60 1024.0. Set: two gust timers; past +0x78 * 60 fields
-// since +0x14 the direction +0xc toggles, +0x78 = mathfRandf(+0x64, +0x68), +0x14 restamped, +0x48 = mathfRand(+0x1c,
-// +0x20) and +0x40 = mathfRand(+0x24, +0x28) (negated when +0xc is 0) and the steps +0x4c = +0x48 / (+0x78 * 60),
-// +0x54 = +0x40 / (+0x78 * 60); the same for +0x74 since +0x18 (direction +0x10, +0x74 = mathfRandf(+0x6c, +0x70),
-// +0x44 from +0x2c/+0x30 and +0x3c from +0x34/+0x38, steps +0x50 and +0x58). Then the volume +0x60 += +0x54 + +0x58,
-// kept within 400..1024, and the pitch +0x5c += +0x4c + +0x50, kept within 0..32767. Players sheltered by
-// gCurrentId1[i] are marked and counted (t0): levels 3/0x10 0x1337 or 0x133d, 0/0x12 0x1339..0x133a, 1/0x13
-// 0x133b..0x133c. The pan (s5) from the unmarked ones with 2 or more players as in updateRainSound (0, 270 or 90).
-// All marked: the loops stopped (one player +0x0, else +0x4 and +0x8). Otherwise, volume (int)+0x60, pitch
-// (int)+0x5c: one player: no +0x0 starts it (callback soundPlayCB): level 8 gLevelBank sound 2, 9 1, 1/0x13 0xd,
-// 0/0x12 0xa, 4/0xd 1, 0x14 1, 3 gPrisonLevel2Bank 0x11, 0x10 gLevelBank 8; a playing one is set (param 0x15).
-// Several: the pair +0x4/+0x8 the same way (8: 3/4, 9: 2/3, 1/0x13: 0xe/0xf, 0/0x12: 0xb/0xc, 4/0xd/0x14: 3/4,
-// 3: gPrisonLevel2Bank 0x12/0x13, 0x10: 9/0xa), both set when +0x4 plays. s2 this, s0 the level, s1 the marks.
+// stack (s1; fp keeps the frame, f20 saved at sp+0xb0) and cleared; the level is shell+0x18000+0x2354 (s0). A
+// position is written at fp+0x0..0x8 (level 8 (-125, -290, 500), 9 (800, 928, 34), 3/0x10 (0, 1470, 0), else 0) and
+// not read again. gEnableWindProcessing clear: pitch +0x5c 0, volume +0x60 1024.0. Set: two gust timers; past +0x78 *
+// 60 fields since +0x14 the direction +0xc toggles, +0x78 = mathfRandf(+0x64, +0x68), +0x14 restamped, +0x48 =
+// mathfRand(+0x1c, +0x20) and +0x40 = mathfRand(+0x24, +0x28) (negated when +0xc is 0) and the steps +0x4c = +0x48 /
+// (+0x78 * 60), +0x54 = +0x40 / (+0x78 * 60); the same for +0x74 since +0x18 (direction +0x10, +0x74 =
+// mathfRandf(+0x6c, +0x70), +0x44 from +0x2c/+0x30 and +0x3c from +0x34/+0x38, steps +0x50 and +0x58). Then the
+// volume +0x60 += +0x54 + +0x58, kept within 400..1024, and the pitch +0x5c += +0x4c + +0x50, kept within 0..32767.
+// Players sheltered by gCurrentId1[i] are marked and counted (t0): levels 3/0x10 0x1337 or 0x133d, 0/0x12
+// 0x1339..0x133a, 1/0x13 0x133b..0x133c. The pan (s5) from the unmarked ones with 2 or more players as in
+// updateRainSound (0, 270 or 90). All marked: the loops stopped (one player +0x0, else +0x4 and +0x8). Otherwise,
+// volume (int)+0x60, pitch (int)+0x5c: one player: no +0x0 starts it (callback soundPlayCB): level 8 gLevelBank sound
+// 2, 9 1, 1/0x13 0xd, 0/0x12 0xa, 4/0xd 1, 0x14 1, 3 gPrisonLevel2Bank 0x11, 0x10 gLevelBank 8; a playing one is set
+// (param 0x15). Several: the pair +0x4/+0x8 the same way (8: 3/4, 9: 2/3, 1/0x13: 0xe/0xf, 0/0x12: 0xb/0xc,
+// 4/0xd/0x14: 3/4, 3: gPrisonLevel2Bank 0x12/0x13, 0x10: 9/0xa), both set when +0x4 plays. s2 this, s0 the level, s1
+// the marks.
 TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
 {
     uint32_t pointY;
@@ -44523,41 +44525,35 @@ TMB_WAITS(0x176d28);
 
 // void AmbientSoundManager::updateAmbientSound(void): each field's ambient and music update. s1 this, s5 the level
 // number (shell->+0x1a354), fp &this->+0x7a0; f20 saved at sp+0x150 and used as 0.0; the sound objects' addresses are
-// kept on the stack (sp+0x48..0xa8). In order:
-//  - updateErrantLoops(gErrantLoopManager).
-//  - Reverb: with a target +0x80c above 0 and one player (game->+0x1504b0): unless the depth +0x7fc already equals
-//    it, snd_SetReverbDepth(3, gReverb * 32767, same) and +0x7fc = +0x80c; +0x80c cleared. A target of 0 with a
-//    depth set: +0x7fc 0 and snd_SetReverbDepth(3, 0, 0).
-//  - The 15 streams at +0x50 (0x50 apart), then +0x5f0 on level 3, the one at +0x500 + this->+0x0 * 0x50, +0x5a0
-//    on level 20: updateStream(this, s) and evaluateStreamState(this, s) each.
-//  - Levels below 19 through the table at 0x4e9ca0 (SFX: updateSFXStreamingSound(s), interior:
-//    updateInteriorSFXStreamingSound(s), each followed by evaluateSFXState(this, s)):
-//      0, 18: SFX +0x6e0; SFX +0xa00/+0xa60/+0xac0 by +0x7cc (1, 2, else), re-picked (mathfRand(1, 3)) once the
-//        states (+0x40) of all three are 4; SFX +0x9a0, +0xb20, +0x820; interior +0xb80; interior +0x880/+0x8e0/
-//        +0x940 by +0x7c8, re-picked the same way.   2: SFX +0xca0, interior +0xd00.
-//      3: with shell->+0x1a360 == 1: SFX +0xbe0 (first setState(+0xbe0, 0) when gCurrentId1[0] is 0x1337 or 0x133d
-//        and its state is set); then SFX +0x740 and interior +0xc40.   15: SFX +0x740.   16: interior +0xc40.
-//  - The streams +0x640 and +0x690.
-//  - Battle check (sp+0x40): for each player i, each car j (game->+0x1b3db4 cars, game + j * 0x2d00): state
-//    (+0x580) 2, or 1 when game->+0x1a6650 != 4 and the car's +0x20b4 differs from the player car's
-//    (game->+0x150390 + 4i): with gUseOnlyHunter only state 1 or a state-2 car whose +0x2008->+4 is 5; a Manhattan
-//    distance (mathfManhatDist of the +0x1d0 positions) under this->+0xc marks a battle, +0x7d8 = now.
-//  - Without gPlayInteractiveMusic: the tracks +0x7a4, +0x7a0 and +0x7a8 stopped (soundStopSound) when playing.
-//    Else the count (sp+0x44): in modes (shell->+0x1a35c) 5, 6, 7 the positive entries of shell->+0x1a370
-//    (shell->+0x1a360 of them) less one, else game->+0x1b3dd0. Levels 0-6, 13, 15-19: with count < 2 (and not mode
-//    7, nor mode 6 with shell->+0x1a360 == 2) the battle music: updateAmbientFadeoutState(this, 1),
-//    updateRhythmFadeoutState(this, 1), fadeBattleMusicIn(this). Otherwise in a battle, or within +0x28 * 60
-//    fields of the last (+0x7d8), the rhythm track +0x7a4 plays and updateAmbientFadeoutState(this, 0); else
-//    updateRhythmFadeoutState(this, 0) and the ambient track +0x7a0 plays. A track playing: none yet (0) starts
-//    (paused flag +0x24/+0x20 set: snd_ContinueVAGStream instead) at volume +0x10/+0x14 from +0x7b4,+0x7b8 /
-//    +0x7ac,+0x7b0 (snd_PlayVAGStreamByLocCB, callback soundPlayCB(track)), the fade-in on (+0x7f4/+0x7f8 1, start
-//    +0x7e8/+0x7e0 now, volume +0x1c/+0x18); a live one is checked (snd_SoundIsStillPlayingCB), a restart flag
-//    (+0x7ec/+0x7f0) moving the start back to where the volume is; while fading in the volume grows to 0x400 over
-//    +0x2c/+0x34 * 60 fields (then the fade ends) and is set (snd_SetSoundParams param 1).
-//    Level 8 with count >= 2 and the other levels: the ambient track starts at 0x400 (fade fields cleared) or is
-//    checked.
-//  - gPrintSoundVolume: "Ambient Track Volume: %d" (+0x18) and "Rhythm Track Volume: %d" (+0x1c) printed at
-//    (320, 5) and (320, 15). Last, gCurrentId1[0..3] cleared.
+// kept on the stack (sp+0x48..0xa8). In order: - updateErrantLoops(gErrantLoopManager). - Reverb: with a target
+// +0x80c above 0 and one player (game->+0x1504b0): unless the depth +0x7fc already equals it, snd_SetReverbDepth(3,
+// gReverb * 32767, same) and +0x7fc = +0x80c; +0x80c cleared. A target of 0 with a depth set: +0x7fc 0 and
+// snd_SetReverbDepth(3, 0, 0). - The 15 streams at +0x50 (0x50 apart), then +0x5f0 on level 3, the one at +0x500 +
+// this->+0x0 * 0x50, +0x5a0 on level 20: updateStream(this, s) and evaluateStreamState(this, s) each. - Levels below
+// 19 through the table at 0x4e9ca0 (SFX: updateSFXStreamingSound(s), interior: updateInteriorSFXStreamingSound(s),
+// each followed by evaluateSFXState(this, s)): 0, 18: SFX +0x6e0; SFX +0xa00/+0xa60/+0xac0 by +0x7cc (1, 2, else),
+// re-picked (mathfRand(1, 3)) once the states (+0x40) of all three are 4; SFX +0x9a0, +0xb20, +0x820; interior
+// +0xb80; interior +0x880/+0x8e0/ +0x940 by +0x7c8, re-picked the same way.   2: SFX +0xca0, interior +0xd00. 3: with
+// shell->+0x1a360 == 1: SFX +0xbe0 (first setState(+0xbe0, 0) when gCurrentId1[0] is 0x1337 or 0x133d and its state
+// is set); then SFX +0x740 and interior +0xc40.   15: SFX +0x740.   16: interior +0xc40. - The streams +0x640 and
+// +0x690. - Battle check (sp+0x40): for each player i, each car j (game->+0x1b3db4 cars, game + j * 0x2d00): state
+// (+0x580) 2, or 1 when game->+0x1a6650 != 4 and the car's +0x20b4 differs from the player car's (game->+0x150390 +
+// 4i): with gUseOnlyHunter only state 1 or a state-2 car whose +0x2008->+4 is 5; a Manhattan distance
+// (mathfManhatDist of the +0x1d0 positions) under this->+0xc marks a battle, +0x7d8 = now. - Without
+// gPlayInteractiveMusic: the tracks +0x7a4, +0x7a0 and +0x7a8 stopped (soundStopSound) when playing. Else the count
+// (sp+0x44): in modes (shell->+0x1a35c) 5, 6, 7 the positive entries of shell->+0x1a370 (shell->+0x1a360 of them)
+// less one, else game->+0x1b3dd0. Levels 0-6, 13, 15-19: with count < 2 (and not mode 7, nor mode 6 with
+// shell->+0x1a360 == 2) the battle music: updateAmbientFadeoutState(this, 1), updateRhythmFadeoutState(this, 1),
+// fadeBattleMusicIn(this). Otherwise in a battle, or within +0x28 * 60 fields of the last (+0x7d8), the rhythm track
+// +0x7a4 plays and updateAmbientFadeoutState(this, 0); else updateRhythmFadeoutState(this, 0) and the ambient track
+// +0x7a0 plays. A track playing: none yet (0) starts (paused flag +0x24/+0x20 set: snd_ContinueVAGStream instead) at
+// volume +0x10/+0x14 from +0x7b4,+0x7b8 / +0x7ac,+0x7b0 (snd_PlayVAGStreamByLocCB, callback soundPlayCB(track)), the
+// fade-in on (+0x7f4/+0x7f8 1, start +0x7e8/+0x7e0 now, volume +0x1c/+0x18); a live one is checked
+// (snd_SoundIsStillPlayingCB), a restart flag (+0x7ec/+0x7f0) moving the start back to where the volume is; while
+// fading in the volume grows to 0x400 over +0x2c/+0x34 * 60 fields (then the fade ends) and is set
+// (snd_SetSoundParams param 1). Level 8 with count >= 2 and the other levels: the ambient track starts at 0x400 (fade
+// fields cleared) or is checked. - gPrintSoundVolume: "Ambient Track Volume: %d" (+0x18) and "Rhythm Track Volume:
+// %d" (+0x1c) printed at (320, 5) and (320, 15). Last, gCurrentId1[0..3] cleared.
 TMB_ROUTINE(0x181b60, "updateAmbientSound__19AmbientSoundManager", calls, none)
 {
     uint32_t reverbTarget;
@@ -45019,8 +45015,8 @@ indexedStreamUpdated:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, ambientStreamPick, call.reg(s0)));
     {
         const uint32_t a1Value3 = call.reg(a1) + 0x500;
-        const uint32_t a1Value4 = self + a1Value3;
-        if (call.callGuest(8, kEvaluateStreamState, kIndexedStreamEvaluated, {argIn(a1, a1Value4)})) return;
+        const uint32_t stream2 = self + a1Value3;
+        if (call.callGuest(8, kEvaluateStreamState, kIndexedStreamEvaluated, {argIn(a1, stream2)})) return;
     }
 indexedStreamEvaluated:
     {
@@ -48200,29 +48196,26 @@ TMB_RESUMES(0x17ed10, 0x17ed6cu, 0x17ed74u, 0x17ed88u, 0x17eda4u, 0x17edacu, 0x1
 TMB_WAITS(0x17ed10);
 
 // void AmbientSoundManager::initAmbientSound(void): the level's ambient sound setup. s2 this, s0 the level number
-// (shell->+0x1a354); f20-f25 saved at sp+0xd0..0xf8; the sceCdlFILE at sp+0x20 (its first word the sector).
-//  - gSFXVolume, gMusicVolume, gVehicleVolume, gSFXStreamVolume from snd_GetMasterVolume(0, 1, 3, 4); the four
-//    words at +0x7fc and at +0x80c cleared; gCurrentId1[0..3] cleared; kCdReady(0).
-//  - By the level (the table at 0x4ea9e0; past 20 as 10) the stream files are looked up (fileCdSearchFile; a
-//    missing one prints "fileCdSearchFile fail: <name>" and exit(-1)) and their sectors stored: the rhythm track
-//    left/right at +0x7b4/+0x7b8 (..EX), the ambient track at +0x7ac/+0x7b0 (..AM), the battle track at
-//    +0x7bc/+0x7c0 (..BT):  0, 18: ROOFEX, BURBAM, BURBBT;  1, 19: JNK;  2: FREWY;  3, 15, 16: PRISN;
-//    4, 13: BURBEX, ROOFAM, ROOFBT;  5, 6, 17: RVR;  8: SNOWAM, SNOWBT;  the ambient track only: 20 BOSS2,
-//    14 BOSS1, 7 and 9 DEATH1, 10-12 DEATH2.
-//  - The level's SFX streams (initSFXStreamingSound(s, name, f12-f14 position, a2, a3, t0, t1, t2)):
-//    0, 18: +0x6e0 CARNVAMB, +0x820 COUNTRY, +0x880/+0x8e0/+0x940 ASYLUM1-3, +0x9a0 SEAGULLS, +0xa00 THEHOOD,
-//    +0xa60 THEHOOD2, +0xb20 STRIPPER, +0xb80 MALL; +0x730 and +0x734 cleared.   2: +0xca0 RACETRK, +0xd00
-//    HOSPITAL.   3: +0xbe0 PRISIREN (with shell->+0x1a360 == 1), +0x740 BOAT, +0xc40 ASYLUMPR.   15: +0x740 BOAT
-//    (other ranges).   16: +0xc40 ASYLUMPR.
-//  - The common fields: +0xc gRhythmTriggerRange, +0x10 gRhythmMinVolume, +0x14 gAmbientMinVolume, +0x28
-//    gAttritiontime, +0x2c/+0x30 gRhythmFadeUp/DownRate, +0x34/+0x38 gAmbientFadeUp/DownRate; +0x7c8 and +0x7cc
-//    mathfRand(1, 3); the tracks +0x7a0/+0x7a4/+0x7a8 cleared; +0x7d8..+0x7e8 the field count; the fade fields
-//    (+0x7ec..+0x7f8, +0x18, +0x1c) cleared, +0x3c and +0x44 1.
-//  - The ambient track +0x7a0: none (0) starts at full volume from +0x7ac/+0x7b0 (snd_PlayVAGStreamByLocCB,
-//    callback soundPlayCB(&+0x7a0); +0x18 0x400, fade fields cleared); a live one is checked
-//    (snd_SoundIsStillPlayingCB). Without +0x7c4: initStreamingSoundSectorLocations(this).
-//  - The 15 streams at +0x50 (0x50 apart) reset (+0x0 0, +0x10 10, +0x14 -1, +0x1c 100, +0x20 350, +0x24 1.0,
-//    +0x28 3.0, +0x40 4); the streams +0x5f0, +0x500, +0x550, +0x5a0 and their fields set (stamps at +0x4, +0x8).
+// (shell->+0x1a354); f20-f25 saved at sp+0xd0..0xf8; the sceCdlFILE at sp+0x20 (its first word the sector). -
+// gSFXVolume, gMusicVolume, gVehicleVolume, gSFXStreamVolume from snd_GetMasterVolume(0, 1, 3, 4); the four words at
+// +0x7fc and at +0x80c cleared; gCurrentId1[0..3] cleared; kCdReady(0). - By the level (the table at 0x4ea9e0; past
+// 20 as 10) the stream files are looked up (fileCdSearchFile; a missing one prints "fileCdSearchFile fail: <name>"
+// and exit(-1)) and their sectors stored: the rhythm track left/right at +0x7b4/+0x7b8 (..EX), the ambient track at
+// +0x7ac/+0x7b0 (..AM), the battle track at +0x7bc/+0x7c0 (..BT):  0, 18: ROOFEX, BURBAM, BURBBT;  1, 19: JNK;  2:
+// FREWY;  3, 15, 16: PRISN; 4, 13: BURBEX, ROOFAM, ROOFBT;  5, 6, 17: RVR;  8: SNOWAM, SNOWBT;  the ambient track
+// only: 20 BOSS2, 14 BOSS1, 7 and 9 DEATH1, 10-12 DEATH2. - The level's SFX streams (initSFXStreamingSound(s, name,
+// f12-f14 position, a2, a3, t0, t1, t2)): 0, 18: +0x6e0 CARNVAMB, +0x820 COUNTRY, +0x880/+0x8e0/+0x940 ASYLUM1-3,
+// +0x9a0 SEAGULLS, +0xa00 THEHOOD, +0xa60 THEHOOD2, +0xb20 STRIPPER, +0xb80 MALL; +0x730 and +0x734 cleared.   2:
+// +0xca0 RACETRK, +0xd00 HOSPITAL.   3: +0xbe0 PRISIREN (with shell->+0x1a360 == 1), +0x740 BOAT, +0xc40 ASYLUMPR.  
+// 15: +0x740 BOAT (other ranges).   16: +0xc40 ASYLUMPR. - The common fields: +0xc gRhythmTriggerRange, +0x10
+// gRhythmMinVolume, +0x14 gAmbientMinVolume, +0x28 gAttritiontime, +0x2c/+0x30 gRhythmFadeUp/DownRate, +0x34/+0x38
+// gAmbientFadeUp/DownRate; +0x7c8 and +0x7cc mathfRand(1, 3); the tracks +0x7a0/+0x7a4/+0x7a8 cleared; +0x7d8..+0x7e8
+// the field count; the fade fields (+0x7ec..+0x7f8, +0x18, +0x1c) cleared, +0x3c and +0x44 1. - The ambient track
+// +0x7a0: none (0) starts at full volume from +0x7ac/+0x7b0 (snd_PlayVAGStreamByLocCB, callback soundPlayCB(&+0x7a0);
+// +0x18 0x400, fade fields cleared); a live one is checked (snd_SoundIsStillPlayingCB). Without +0x7c4:
+// initStreamingSoundSectorLocations(this). - The 15 streams at +0x50 (0x50 apart) reset (+0x0 0, +0x10 10, +0x14 -1,
+// +0x1c 100, +0x20 350, +0x24 1.0, +0x28 3.0, +0x40 4); the streams +0x5f0, +0x500, +0x550, +0x5a0 and their fields
+// set (stamps at +0x4, +0x8).
 TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
 {
     uint32_t gRhythmFadeUpRate;

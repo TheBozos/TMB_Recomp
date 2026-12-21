@@ -29,6 +29,7 @@ using tmb::decomp::records::QwData;
 using tmb::decomp::records::Vu1DmaPkt;
 using tmb::decomp::records::HierScratchpad;
 
+// void texmActivateTextureAsm(int textureIndex, unsigned int *tex0Qword, unsigned int *packet, void *texInfo)
 // texmActivateTextureAsm (hand-written assembly, register calling convention): makes texture a0 resident in VRAM
 // for the VU1 packet being built. a0 = the texture index (0: the display buffer), a1 = the TEX0 quadword to fill
 // (halfword 0 = its base, +0x20 the doubleword of mip bases), a2 = the VU1 DMA packet (+8 its cursor), a3 = texInfo

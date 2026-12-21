@@ -32,7 +32,7 @@ using tmb::decomp::records::hierobject;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 
-// pktInitVu1Dma(P9Vu1DmaPktP6QwDataT1)
+// void pktInitVu1Dma(Vu1DmaPkt *packet, QwData *buffer0, QwData *buffer1)
 TMB_ROUTINE(0x1e9ad8, "pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1", leaf, none)
 {
     const uint32_t vu1DmaPkt = call.arg(0);
@@ -118,8 +118,9 @@ TMB_ROUTINE(0x1ea628, "pktFlushVu1Objs__FP9Vu1DmaPkt", leaf, none)
     call.leave(a2, buffer);
 }
 
-// void pktClipUVScroll(float *u, float *v): each scroll brought back into (-0.5, 0.5) by one step of 1: u from 0.5 up
-// (inclusive) or -0.5 down (inclusive), v strictly past either. at and f0 keep the last constant / result.
+// void pktClipUVScroll(float *uScroll, float *vScroll): each scroll brought back into (-0.5, 0.5) by one step of 1: u
+// from 0.5 up (inclusive) or -0.5 down (inclusive), v strictly past either. at and f0 keep the last constant /
+// result.
 TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
 {
     uint32_t value2;
@@ -967,7 +968,7 @@ gotTodActive:
         {
             const uint32_t cursor16 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
             const uint32_t a0Value3 = call.sp() + offsetof(PktAddVu1ObjFrame, fogParmScratch);
-            const uint32_t t0Value = call.sp() + offsetof(PktAddVu1ObjFrame, fogR);
+            const uint32_t red = call.sp() + offsetof(PktAddVu1ObjFrame, fogR);
             const uint32_t cursor32 = cursor16 + 0x10;
             as<Vu1DmaPkt>(call.reg(s0))->cursor = cursor32;
             call.leave(v0, cursor32);
@@ -976,7 +977,7 @@ gotTodActive:
             call.leave(a1, a0Value3);
             call.leave(a2, a0Value3);
             call.leave(a3, a0Value3);
-            call.leave(t0, t0Value);
+            call.leave(t0, red);
         }
         call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         call.leave(t1, call.sp() + offsetof(PktAddVu1ObjFrame, fogG));
@@ -1018,7 +1019,7 @@ gotTodActive:
         {
             const uint32_t cursor18 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
             const uint32_t a0Value4 = call.sp() + offsetof(PktAddVu1ObjFrame, fogParmScratch);
-            const uint32_t t0Value2 = call.sp() + offsetof(PktAddVu1ObjFrame, fogR);
+            const uint32_t red2 = call.sp() + offsetof(PktAddVu1ObjFrame, fogR);
             const uint32_t cursor34 = cursor18 + 0x10;
             as<Vu1DmaPkt>(call.reg(s0))->cursor = cursor34;
             call.leave(v0, cursor34);
@@ -1027,7 +1028,7 @@ gotTodActive:
             call.leave(a1, a0Value4);
             call.leave(a2, a0Value4);
             call.leave(a3, a0Value4);
-            call.leave(t0, t0Value2);
+            call.leave(t0, red2);
         }
         call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         call.leave(t1, call.sp() + offsetof(PktAddVu1ObjFrame, fogG));
@@ -1840,16 +1841,16 @@ todChecked:
     viewFogParms:
         {
             const uint32_t fogG2 = as<PktCacheForAsmFrame>(call.sp())->fogG;
-            const uint64_t s1Value4 = call.reg64(s1);
+            const uint64_t green = call.reg64(s1);
             const uint32_t fogR2 = as<PktCacheForAsmFrame>(call.sp())->fogR;
-            const uint64_t s2Value2 = call.reg64(s2);
+            const uint64_t blue = call.reg64(s2);
             fogB2 = as<PktCacheForAsmFrame>(call.sp())->fogB;
             const uint64_t v0Value = wide(fogG2) << 8;
             const uint64_t a3Value4 = wide(fogR2) | v0Value;
             call.leave64(v0, v0Value);
             call.leave(v1, fogB2);
-            call.leave64(a1, s1Value4);
-            call.leave64(a2, s2Value2);
+            call.leave64(a1, green);
+            call.leave64(a2, blue);
             call.leave64(a3, a3Value4);
         }
         call.write<uint64_t>(call.reg(cache) + 0x148, call.reg64(fogcolReg));

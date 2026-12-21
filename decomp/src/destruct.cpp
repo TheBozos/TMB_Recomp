@@ -78,6 +78,7 @@ TMB_ROUTINE(0x1256d0, "startUnlock__9CarUnlock", leaf, v0)
     call.ret(1u);
 }
 
+// int Destructibles::AddVehicleDestruct(_hierhead *hierHead)
 // AddVehicleDestruct__13DestructiblesP9_hierhead
 TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, v0)
 {
@@ -210,7 +211,8 @@ TMB_ROUTINE(0x1254e8, "init__9CarUnlockfffii", calls, none)
 }
 TMB_RESUMES(0x1254e8, 0x125510u);
 
-// void Destructibles::Init(void): RigidDebris::init, then the counts at this + 0x1bd54 and + 0x1bd58 cleared. s0 this.
+// void Destructibles::Init(void): RigidDebris::init, then the counts at this + 0x1bd54 and + 0x1bd58 cleared. s0
+// this.
 TMB_ROUTINE(0x121298, "Init__13Destructibles", calls, none)
 {
     enum
@@ -244,9 +246,9 @@ TMB_ROUTINE(0x121298, "Init__13Destructibles", calls, none)
 TMB_RESUMES(0x121298, 0x1212acu);
 TMB_WAITS(0x121298);
 
-// void Destructibles::ResetDestructs(void): each of the destructibles (0x40 bytes each from this, their count at
-// this + 0x1bd54) takes +8 back into +4; one with a node (+0x10) of type (low 6 bits of its first word) 0x1f or 6 has
-// the node's byte +8 cleared. a0 the destructible, a2 the index, a3 this + 0x18000, t0 6, t1 0x1f.
+// void Destructibles::ResetDestructs(void): each of the destructibles (0x40 bytes each from this, their count at this
+// + 0x1bd54) takes +8 back into +4; one with a node (+0x10) of type (low 6 bits of its first word) 0x1f or 6 has the
+// node's byte +8 cleared. a0 the destructible, a2 the index, a3 this + 0x18000, t0 6, t1 0x1f.
 TMB_ROUTINE(0x125470, "ResetDestructs__13Destructibles", calls, none)
 {
     uint32_t startHealth;
@@ -1084,11 +1086,11 @@ done:
 TMB_RESUMES(0x125028, 0x1250f8u, 0x125198u, 0x125240u, 0x125244u, 0x1252e8u, 0x1252fcu, 0x125354u);
 TMB_WAITS(0x125028);
 
-// void CarUnlock::update(void): the light over an unlocked car. Active (+0xc): until lit (+0x20) the countdown +4
-// and the frame +8 run; at 0 a weapon light (plightCreateWeapLight(0, 200, 200, 200)) is placed at +0x10 with range
-// 200, and once +8 runs out the range goes to 350 and the unlock ends (+0xc = 0). Lit: a light is created
-// (plightCreate, colour 200, flag +0x34 = 1, at +0x10, pointing down), then +8 counts and the range (+4) grows by 10
-// for 50 frames, then pulses +-5 by (+8 % 40) < 20 (bozo_break on a 0 divisor). f20 saved at sp+0x20.
+// void CarUnlock::update(void): the light over an unlocked car. Active (+0xc): until lit (+0x20) the countdown +4 and
+// the frame +8 run; at 0 a weapon light (plightCreateWeapLight(0, 200, 200, 200)) is placed at +0x10 with range 200,
+// and once +8 runs out the range goes to 350 and the unlock ends (+0xc = 0). Lit: a light is created (plightCreate,
+// colour 200, flag +0x34 = 1, at +0x10, pointing down), then +8 counts and the range (+4) grows by 10 for 50 frames,
+// then pulses +-5 by (+8 % 40) < 20 (bozo_break on a 0 divisor). f20 saved at sp+0x20.
 TMB_ROUTINE(0x125530, "update__9CarUnlock", calls, none)
 {
     uint32_t delay5;
@@ -1241,13 +1243,13 @@ lit:
     afterPlightCreate:
         {
             f[12] = 0x43480000u;
-            const uint64_t v0Value2 = call.reg64(v0);
+            const uint64_t light5 = call.reg64(v0);
             // type: s0 CarUnlock
             as<CarUnlock>(self)->light = call.reg(v0);
             f[13] = 0x43480000u;
             f[14] = 0x43480000u;
             call.leave(at, 0x43480000);
-            if (call.callGuest(8, kPlightSetColor, kAfterPlightSetColor, {argIn64(a0, v0Value2)})) return;
+            if (call.callGuest(8, kPlightSetColor, kAfterPlightSetColor, {argIn64(a0, light5)})) return;
         }
     afterPlightSetColor:
         // type: s0 CarUnlock
@@ -1458,9 +1460,9 @@ afterInteractivesAdd:
         const uint64_t a2Value2 = wide(word2) & 0xfffffffffffc007full;
         const uint32_t v0Value6 = static_cast<uint32_t>(v0Value5) << 7;
         const uint64_t word12 = a2Value2 | wide(v0Value6);
-        const uint64_t s5Value = call.reg64(s5);
+        const uint64_t src = call.reg64(s5);
         as<hierhead>(call.reg(s4))->word = static_cast<uint32_t>(word12);
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t dest = call.reg64(sp);
         const uint32_t a2Value4 = static_cast<uint32_t>(word12) >> 7;
         const uint32_t shellDestructibles2 = element<&GameData::shellDestructibles>(call.reg(s1) + 0x3d54);
         const uint64_t shellDestructibles8 = wide(a2Value4) & 0x7ffull;
@@ -1480,8 +1482,8 @@ afterInteractivesAdd:
         element<&GameData::shellDestructibles>(v0Value8 + 0x28) = shellDestructibles12;
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value3);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, s5Value);
+        call.leave64(a0, dest);
+        call.leave64(a1, src);
         call.leave64(a2, shellDestructibles8);
         call.leave64(s3, s3Value);
     }
@@ -3943,10 +3945,10 @@ effectPart27:
     }
     {
         const uint32_t game4 = sdata->game;
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t unitId = call.reg64(s0);
         const uint32_t a0Value7 = game4 + 0x162ffcu;
         call.leave(v0, game4);
-        if (call.callGuest(8, kPrisonSetACUnitDestroyed, kAfterSetACUnitDestroyed2, {argIn(a0, a0Value7), argIn64(a1, s0Value2)})) return;
+        if (call.callGuest(8, kPrisonSetACUnitDestroyed, kAfterSetACUnitDestroyed2, {argIn(a0, a0Value7), argIn64(a1, unitId)})) return;
     }
 afterSetACUnitDestroyed2:
     call.leave(v0, 0x17c6);
@@ -3965,10 +3967,10 @@ effectPart28:
     }
     {
         const uint32_t game5 = sdata->game;
-        const uint64_t s0Value3 = call.reg64(s0);
+        const uint64_t phoneId = call.reg64(s0);
         const uint32_t a0Value9 = game5 + 0x1b3950u;
         call.leave(v0, game5);
-        if (call.callGuest(8, kSetPhoneDestroyed, kAfterSetPhoneDestroyed, {argIn(a0, a0Value9), argIn64(a1, s0Value3)})) return;
+        if (call.callGuest(8, kSetPhoneDestroyed, kAfterSetPhoneDestroyed, {argIn(a0, a0Value9), argIn64(a1, phoneId)})) return;
     }
 afterSetPhoneDestroyed:
     call.leave(v0, 0x17c6);
@@ -5690,10 +5692,10 @@ effectPart121:
         {
             const uint32_t game29 = sdata->game;
             const uint32_t by2 = as<DestructibleDoEffectFrame>(call.sp())->by;
-            const uint64_t s0Value17 = call.reg64(s0);
+            const uint64_t destructId = call.reg64(s0);
             const uint32_t a0Value24 = game29 + 0x19e2d0u;
             call.leave(v1, game29);
-            if (call.callGuest(8, kHandleDestruct, kAfterHandleDestruct, {argIn(a0, a0Value24), argIn64(a1, s0Value17), argIn(a2, by2)})) return;
+            if (call.callGuest(8, kHandleDestruct, kAfterHandleDestruct, {argIn(a0, a0Value24), argIn64(a1, destructId), argIn(a2, by2)})) return;
         }
     afterHandleDestruct:
         if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound47, {argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a2, 0x46), argIn(a3, 0x46), argIn(t0, 0x2bc)})) return;

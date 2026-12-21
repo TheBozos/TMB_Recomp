@@ -151,8 +151,8 @@ TMB_ROUTINE(0x136bc8, "grimSetLandingSpeed__7Vehicle", calls, none)
 }
 TMB_RESUMES(0x136bc8, 0x136bf0u, 0x136c00u, 0x136c08u);
 
-// void Vehicle::grimForceAirborne(void): unless the landing or the airborne animation runs (animationIsRunning on
-// the vehicle's handles, index +0x20a4, 12 bytes each), all are paused (grimPauseAll) and the airborne one started
+// void Vehicle::grimForceAirborne(void): unless the landing or the airborne animation runs (animationIsRunning on the
+// vehicle's handles, index +0x20a4, 12 bytes each), all are paused (grimPauseAll) and the airborne one started
 // (animationStart(handle, true)); either way, past the landing check, the vehicle's grimState is 1. s1 = 12, s2 =
 // grimAirborne.
 TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
@@ -235,8 +235,9 @@ TMB_WAITS(0x1368e8);
 
 // void Vehicle::grimCheckAirborneStart(void): unless the landing or the airborne animation runs (the vehicle's
 // handles, index +0x20a4), when +0x1be0 is over 20 or the height above the ground (hdHatTest(+0x1d0, a normal on the
-// stack, 0) plus +0x394) is over 3, all are paused (grimPauseAll) and the airborne one started (animationStart(handle,
-// true)); then (and when the airborne one runs) the vehicle's grimState is 1. s1 = 12, s2 = grimAirborne.
+// stack, 0) plus +0x394) is over 3, all are paused (grimPauseAll) and the airborne one started
+// (animationStart(handle, true)); then (and when the airborne one runs) the vehicle's grimState is 1. s1 = 12, s2 =
+// grimAirborne.
 TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
 {
     uint32_t fallTime;

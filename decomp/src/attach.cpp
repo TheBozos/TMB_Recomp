@@ -131,9 +131,9 @@ TMB_ROUTINE(0x108908, "attachAddFodderParts__7VehicleiP9_hierhead", calls, none)
         keep(0x2038);
 }
 
-// void Vehicle::attachInit(): the four tire records (0xf0 bytes from +0x1a90): word +0 cleared, the vector +0x10 set
-// to (0, 0, 0) (mathfSetFVector); then +0x201c cleared and the 35 words +0x27f8 down to +0x2770. s0 the record, s1
-// the count down, s2 the vehicle, s3 the vehicle + 0x2770; f20 0.
+// void Vehicle::attachInit(void): the four tire records (0xf0 bytes from +0x1a90): word +0 cleared, the vector +0x10
+// set to (0, 0, 0) (mathfSetFVector); then +0x201c cleared and the 35 words +0x27f8 down to +0x2770. s0 the record,
+// s1 the count down, s2 the vehicle, s3 the vehicle + 0x2770; f20 0.
 TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
 {
     enum
@@ -489,8 +489,8 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     }
     {
         const uint32_t a0Value3 = call.reg(s0) + 0x2c50;
-        const uint32_t a0Value4 = call.reg(s1) + a0Value3;
-        if (call.callGuest(8, kMatrix1db0f0, kAfterMatrixReset, {argIn(a0, a0Value4)})) return;
+        const uint32_t matrix = call.reg(s1) + a0Value3;
+        if (call.callGuest(8, kMatrix1db0f0, kAfterMatrixReset, {argIn(a0, matrix)})) return;
     }
 afterMatrixReset:
     {

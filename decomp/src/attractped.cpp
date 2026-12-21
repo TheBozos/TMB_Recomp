@@ -391,7 +391,7 @@ void attractped_stepPointCount(const Call &call, uint32_t point, int32_t delta)
 }
 }
 
-// void AttractPed::shutdown(): the ped killed (killPed, jumped to).
+// void AttractPed::shutdown(void): the ped killed (killPed, jumped to).
 TMB_ROUTINE(0x10b388, "shutdown__10AttractPed", calls, none)
 {
     constexpr uint32_t kKillPed = 0x10d220;
@@ -399,8 +399,8 @@ TMB_ROUTINE(0x10b388, "shutdown__10AttractPed", calls, none)
 }
 TMB_WAITS(0x10b388);
 
-// float AttractPed::getRelativeHeading(float heading, float reference): heading - reference, bounded (boundFAngle on a
-// stack slot).
+// float AttractPed::getRelativeHeading(float heading, float reference): heading - reference, bounded (boundFAngle on
+// a stack slot).
 TMB_ROUTINE(0x10cbc8, "getRelativeHeading__10AttractPedff", calls, f0)
 {
     enum
@@ -689,9 +689,9 @@ made:
 }
 TMB_RESUMES(0x10e068, 0x10e08cu, 0x10e0a4u);
 
-// void PedWorldManager::init(): the 20 bytes +0xb740..+0xb753 cleared, +0xb944 set (1) and the active group count
-// (+0xb934) cleared, the 96 bytes from +0xb6d0 numbered (each its index, written from the last down), +0xb730 cleared.
-// a1 this, v0 the byte, v1 the index.
+// void PedWorldManager::init(void): the 20 bytes +0xb740..+0xb753 cleared, +0xb944 set (1) and the active group count
+// (+0xb934) cleared, the 96 bytes from +0xb6d0 numbered (each its index, written from the last down), +0xb730
+// cleared. a1 this, v0 the byte, v1 the index.
 TMB_ROUTINE(0x10d538, "init__15PedWorldManager", calls, none)
 {
     enum
@@ -1077,9 +1077,9 @@ kill:
 TMB_RESUMES(0x10d1a8, 0x10d1bcu, 0x10d1d0u);
 TMB_WAITS(0x10d1a8);
 
-// void AttractPed::killPed(): the corpse (+8) deactivated (CorpseStrategy::deactivate) when there is one; dead (+0x20
-// set, +0x24 cleared); its point (+0x74) left (one ped fewer, attractped_stepPointCount) and cleared; the node's bytes
-// +0xc and +0xd (the Pedestrian at +4, its node at +4) cleared. s0 this.
+// void AttractPed::killPed(void): the corpse (+8) deactivated (CorpseStrategy::deactivate) when there is one; dead
+// (+0x20 set, +0x24 cleared); its point (+0x74) left (one ped fewer, attractped_stepPointCount) and cleared; the
+// node's bytes +0xc and +0xd (the Pedestrian at +4, its node at +4) cleared. s0 this.
 TMB_ROUTINE(0x10d220, "killPed__10AttractPed", calls, none)
 {
     uint32_t currentPoint;
@@ -1132,8 +1132,9 @@ dead:
 TMB_RESUMES(0x10d220, 0x10d244u);
 TMB_WAITS(0x10d220);
 
-// void PedWorldManager::handleDestruct(unsigned int id, int): unless the game's flag at game + 0x1b3db0 is set, the
-// destructibles 0x1788, 0x1789, 0x178a and 0x178b set bit 40 of the doublewords at +0xd70, +0xd50, +0xd90 and +0xd30.
+// void PedWorldManager::handleDestruct(unsigned int destructId, int unusedArg): unless the game's flag at game +
+// 0x1b3db0 is set, the destructibles 0x1788, 0x1789, 0x178a and 0x178b set bit 40 of the doublewords at +0xd70,
+// +0xd50, +0xd90 and +0xd30.
 TMB_ROUTINE(0x10dd88, "handleDestruct__15PedWorldManagerUii", leaf, none)
 {
     enum
@@ -1550,11 +1551,12 @@ done:
 TMB_RESUMES(0x10b600, 0x10b628u, 0x10b650u, 0x10b670u, 0x10b690u, 0x10b6a8u, 0x10b6f4u);
 TMB_WAITS(0x10b600);
 
-// void PedWorldManager::update(): when on (+0xb944), the groups managed (managePedGroups), then each active group's peds
-// (the active group indices from +0xb938, their count at +0xb934; a group's ped count the byte at +0xb740 + group, its
-// ped ids the bytes from this + 0xb754 + group * 0x18) updated: the ped's strategy (PedPimp::getPedPointer(id) + 0x88),
-// when it has one, has its virtual at vtable + 8 called (delta +8, function +0xc). s0 this + 0x8000 then the peds left,
-// s1 the id's byte, s2 the next group index, s3 this + 0x8000, s4 this, s5 the counts, s6 the indices, s7 0xb754, fp 0x18.
+// void PedWorldManager::update(void): when on (+0xb944), the groups managed (managePedGroups), then each active
+// group's peds (the active group indices from +0xb938, their count at +0xb934; a group's ped count the byte at
+// +0xb740 + group, its ped ids the bytes from this + 0xb754 + group * 0x18) updated: the ped's strategy
+// (PedPimp::getPedPointer(id) + 0x88), when it has one, has its virtual at vtable + 8 called (delta +8, function
+// +0xc). s0 this + 0x8000 then the peds left, s1 the id's byte, s2 the next group index, s3 this + 0x8000, s4 this,
+// s5 the counts, s6 the indices, s7 0xb754, fp 0x18.
 TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
 {
     uint32_t activeGroups;
@@ -5979,12 +5981,12 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
 vehicle:
     {
         const uint32_t v1Value4 = call.reg(v1) + call.reg(v0);
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t pointB = call.reg64(s3);
         const uint32_t cs = element<&Camera::cs>(v1Value4 + 0x42a0);
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(v1, v1Value4);
         call.leave(a0, csPlus16);
-        call.leave64(a1, s3Value2);
+        call.leave64(a1, pointB);
         call.leave(s0, cs);
     }
     if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;

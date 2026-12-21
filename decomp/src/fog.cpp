@@ -32,7 +32,7 @@ using tmb::decomp::records::Vu1Constants;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::QwData;
 
-// fogGetFogValues(QwData *)
+// float fogGetFogValues(QwData *fogValues)
 TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
 {
     const uint32_t qwData = call.arg(0);
@@ -49,7 +49,8 @@ TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
     call.leaveF(2, fogMaxVal);
 }
 
-// fogGetFogParms(PfT0T0T0PiT4T4)
+// int fogGetFogParms(float *minRange, float *maxRange, float *maxValue, float *farClip, int *red, int *green, int
+// *blue)
 TMB_ROUTINE(0x1c3bb0, "fogGetFogParms__FPfT0T0T0PiT4T4", leaf, v0)
 {
     const float fogMinRange = std::bit_cast<float>(sdata->fogMinRange);
@@ -99,13 +100,13 @@ TMB_ROUTINE(0x1c3c38, "fogSetVolumeParms__Fiffffiii", leaf, v0)
     call.leave(14, 1u); // t6
 }
 
-// fogClearSlavedToBg()
+// void fogClearSlavedToBg(void)
 TMB_ROUTINE(0x1c3cf8, "fogClearSlavedToBg__Fv", leaf, none)
 {
     sdata->fogBackgroundColorIsSlaved = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
-// fogGetTODFogValues(QwData *)
+// float fogGetTODFogValues(QwData *fogValues)
 TMB_ROUTINE(0x1c3d00, "fogGetTODFogValues__FP6QwData", leaf, f0)
 {
     const uint32_t qwData = call.arg(0);
@@ -122,7 +123,8 @@ TMB_ROUTINE(0x1c3d00, "fogGetTODFogValues__FP6QwData", leaf, f0)
     call.leaveF(2, fogTODMaxVal);
 }
 
-// fogGetTODFogParms(PfT0T0T0PiT4T4)
+// int fogGetTODFogParms(float *minRange, float *maxRange, float *maxValue, float *farClip, int *red, int *green, int
+// *blue)
 TMB_ROUTINE(0x1c3d20, "fogGetTODFogParms__FPfT0T0T0PiT4T4", leaf, v0)
 {
     const float fogTODMinRange = std::bit_cast<float>(sdata->fogTODMinRange);
@@ -146,7 +148,7 @@ TMB_ROUTINE(0x1c3d20, "fogGetTODFogParms__FPfT0T0T0PiT4T4", leaf, v0)
     call.leaveF(0, fogTODFarClip);
 }
 
-// fogInitStats()
+// void fogInitStats(void)
 TMB_ROUTINE(0x1c3810, "fogInitStats__Fv", leaf, none)
 {
 
@@ -159,7 +161,7 @@ TMB_ROUTINE(0x1c3cf0, "fogGetIsSlavedToBg__Fv", leaf, v0)
     call.ret(fogBackgroundColorIsSlaved);
 }
 
-// fogCalcFogValues(fffPfT3)
+// float fogCalcFogValues(float maxRange, float minRange, float maxValue, float *fogFactorA, float *fogFactorB)
 TMB_ROUTINE(0x1c3b60, "fogCalcFogValues__FfffPfT3", leaf, f0)
 {
     const float f0 = ps2::mul(call.farg(1), call.farg(0));
@@ -201,9 +203,9 @@ TMB_ROUTINE(0x1c3cc8, "fogGetFarClipRange__Fv", calls, f0)
 }
 TMB_RESUMES(0x1c3cc8, 0x1c3cd8u);
 
-// void fogSetFogParms(float min, float max, float most, float farClip, int r, int g, int b): the fog's colour,
-// ranges, strongest value and far clip set (fogChanged 1), then its factors worked out (fogCalcFogValues(max, min,
-// most, &fogFA, &fogFB), jumped to).
+// void fogSetFogParms(float minRange, float maxRange, float maxValue, float farClip, int red, int green, int blue):
+// the fog's colour, ranges, strongest value and far clip set (fogChanged 1), then its factors worked out
+// (fogCalcFogValues(max, min, most, &fogFA, &fogFB), jumped to).
 TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)
 {
     uint32_t fogMinRange;
@@ -307,7 +309,8 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
     call.close64(0x20, {{ra, 0}});
 }
 TMB_RESUMES(0x1c3da8, 0x1c3dbcu);
-// void fogSetChanged(): fogCalcFogValues(fogMaxRange, fogMinRange, fogMaxVal, &fogFA, &fogFB), then fogChanged = 1.
+// void fogSetChanged(void): fogCalcFogValues(fogMaxRange, fogMinRange, fogMaxVal, &fogFA, &fogFB), then fogChanged =
+// 1.
 TMB_ROUTINE(0x1c3818, "fogSetChanged__Fv", calls, none)
 {
     enum
@@ -405,11 +408,11 @@ TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
         f[20] = 0x43960000u;
         f[12] = 0x44fa0000u;
         f[1] = 0x435c0000u;
-        const uint32_t a0Value = sym::fogFA;
+        const uint32_t fogFactorA = sym::fogFA;
         f[13] = 0x43960000u;
         call.leave(at, 0x435c0000);
         call.leave(v0, 1);
-        call.leave(a0, a0Value);
+        call.leave(a0, fogFactorA);
     }
     call.leave(sixty, 0x3c);
     sdata->fogMinRange = 0x43960000u;
@@ -429,9 +432,9 @@ fogSet:
         f[0] = 0x45fa0000u;
         f[13] = f[20];
         f[1] = 0x437f0000u;
-        const uint32_t a0Value2 = sym::fogTODFA;
+        const uint32_t fogFactorA2 = sym::fogTODFA;
         call.leave(at, 0x437f0000);
-        call.leave(a0, a0Value2);
+        call.leave(a0, fogFactorA2);
     }
     sdata->fogTODColorBlue = call.reg(sixty);
     f[12] = 0x45fa0000u;

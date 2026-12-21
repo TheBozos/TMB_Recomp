@@ -29,7 +29,7 @@ TMB_ROUTINE(0x159948, "prisonShipInitBefore__Fv", leaf, none)
 
 }
 
-// prisonShipParseNode(_hierhead *)
+// int prisonShipParseNode(_hierhead *node)
 TMB_ROUTINE(0x159950, "prisonShipParseNode__FP9_hierhead", leaf, v0)
 {
     const int32_t value = std::bit_cast<int32_t>(as<hierhead>(call.arg(0))->word);
@@ -50,11 +50,11 @@ TMB_ROUTINE(0x159950, "prisonShipParseNode__FP9_hierhead", leaf, v0)
     }
 }
 // void prisonShipInitAfter(void): starts the ship's two bow waves. With a cleared point (sp, 16 bytes, through
-// 0x21d0b8) and the 64-byte matrix at 0x4e77f0 copied to sp+0x10, particleCreateFxMatrix(portWave_24cd90, unitMat_24cd50,
-// 0x45, sp, sp+0x10, 0, 1, 0) makes the port wave (its particle, particleGetParticle, into portPartic); the matrix's
-// +4, +0x10 and +0x20 become 0.707107, -0.241845, -0.664463 for the starboard wave (starbWave_24cda0, into
-// starbPartic). Then initShipLevelSound(0x24cdb0).
-// s0 unitMat_24cd50, s1 sp+0x10, f20 1, f21 0.
+// 0x21d0b8) and the 64-byte matrix at 0x4e77f0 copied to sp+0x10, particleCreateFxMatrix(portWave_24cd90,
+// unitMat_24cd50, 0x45, sp, sp+0x10, 0, 1, 0) makes the port wave (its particle, particleGetParticle, into
+// portPartic); the matrix's +4, +0x10 and +0x20 become 0.707107, -0.241845, -0.664463 for the starboard wave
+// (starbWave_24cda0, into starbPartic). Then initShipLevelSound(0x24cdb0). s0 unitMat_24cd50, s1 sp+0x10, f20 1, f21
+// 0.
 TMB_ROUTINE(0x159970, "prisonShipInitAfter__Fv", calls, none)
 {
     uint32_t waveMatrixM01;
@@ -180,12 +180,11 @@ TMB_RESUMES(0x159970, 0x159998u, 0x159a20u, 0x159a28u, 0x159a6cu, 0x159a74u, 0x1
 TMB_WAITS(0x159970);
 
 // void prisonShipUpdate(void): with the port wave made (portPartic): from the frame count count_4fb9c8, t = 4 *
-// (~count & 0x1ff) gives the waves' z (+8) = 0.15 * t - 270, their y (+4) = t + 446 - 6.5e-05 * t^2, the port x =
-// t - 2002.5 and the starboard x = 1997.5 - t; both particles' size +0x2d88 = 9.76563e-05 * t + 0.25 while the
-// starboard x is at most 700, else 0. With a rocking sky (skyRocking) its matrix +0x10 gets the angles (0.03 * sin(a),
-// 0.04 * sin(b), 0.012 * (sin(a) + sin(b))) with a = 0.0122718 * (count & 0x1ff) and b = 0.0145782 * (count % 431).
-// Then updateShipLevelSound(0x24cdb0, size).
-// a3 portPartic, a2/t0 the count, f7 t, f20 b, f21 sin(a).
+// (~count & 0x1ff) gives the waves' z (+8) = 0.15 * t - 270, their y (+4) = t + 446 - 6.5e-05 * t^2, the port x = t -
+// 2002.5 and the starboard x = 1997.5 - t; both particles' size +0x2d88 = 9.76563e-05 * t + 0.25 while the starboard
+// x is at most 700, else 0. With a rocking sky (skyRocking) its matrix +0x10 gets the angles (0.03 * sin(a), 0.04 *
+// sin(b), 0.012 * (sin(a) + sin(b))) with a = 0.0122718 * (count & 0x1ff) and b = 0.0145782 * (count % 431). Then
+// updateShipLevelSound(0x24cdb0, size). a3 portPartic, a2/t0 the count, f7 t, f20 b, f21 sin(a).
 TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
 {
     uint32_t c9_76563eminus05;

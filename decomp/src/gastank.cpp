@@ -26,7 +26,7 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::FVector;
 
-// GasTank::InitGasTankBefore()
+// void GasTank::InitGasTankBefore(void)
 TMB_ROUTINE(0x1359e8, "InitGasTankBefore__7GasTank", leaf, none)
 {
     const uint32_t gasTank = call.arg(0);
@@ -737,14 +737,14 @@ TMB_RESUMES(0x135c20, 0x135cb0u, 0x135ce0u, 0x135cf8u, 0x135d0cu, 0x135d20u, 0x1
 TMB_WAITS(0x135c20);
 
 // void GasTank::UpdateFalling(void): the landed tank's building falls. The landing table (0x4e5600, two vectors) is
-// copied to sp, the work vector sp+0x20 cleared (memset 0x10). Past 75% of the fall animation (0x28d6 for tank 0, else
-// 0x28d8; animationGetCurrentPercent) the fall ends: terminateBuildingFallingSound(game + 0x1b3938, which), +4 = 0,
-// +8 (dead) = 1, hierSetSwitch(+0x80, 2) and five fx 0x3f at the landing point + random (-130..130, -10..10, 30..50).
-// While not dead: one time in 16 (mathfRand(0, 15) == 0) a burst: a random heading (mathfRandf(0, 6.28),
-// mathfRotMatrixH), a point 140 away (0..200 random height added) from the landing point, fx 0x17 and 3 there
-// (10..15 random); one time in 9 (mathfRand(0, 8) == 0) a point 150 away at -10..50 height gets fx 0x3f.
-// s1 this, s0 the animation handle (sp+0x30) / fx count / the matrix (sp+0x40), s2 the work vector (sp+0x20);
-// f20..f22 saved at sp+0xc0..0xd0.
+// copied to sp, the work vector sp+0x20 cleared (memset 0x10). Past 75% of the fall animation (0x28d6 for tank 0,
+// else 0x28d8; animationGetCurrentPercent) the fall ends: terminateBuildingFallingSound(game + 0x1b3938, which), +4 =
+// 0, +8 (dead) = 1, hierSetSwitch(+0x80, 2) and five fx 0x3f at the landing point + random (-130..130, -10..10,
+// 30..50). While not dead: one time in 16 (mathfRand(0, 15) == 0) a burst: a random heading (mathfRandf(0, 6.28),
+// mathfRotMatrixH), a point 140 away (0..200 random height added) from the landing point, fx 0x17 and 3 there (10..15
+// random); one time in 9 (mathfRand(0, 8) == 0) a point 150 away at -10..50 height gets fx 0x3f. s1 this, s0 the
+// animation handle (sp+0x30) / fx count / the matrix (sp+0x40), s2 the work vector (sp+0x20); f20..f22 saved at
+// sp+0xc0..0xd0.
 TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
 {
     uint32_t which9;
@@ -992,11 +992,11 @@ afterAnimationGetCurrentPercent:
         afterMathfRandf5:
             {
                 f[21] = 0x41700000u;
-                const uint32_t s0Value2 = call.sp() + offsetof(GasTankUpdateFallingFrame, headingMatrix);
+                const uint32_t matrix = call.sp() + offsetof(GasTankUpdateFallingFrame, headingMatrix);
                 f[12] = f[0];
                 call.leave(at, 0x41700000);
-                call.leave(a0, s0Value2);
-                call.leave(s0, s0Value2);
+                call.leave(a0, matrix);
+                call.leave(s0, matrix);
             }
             if (call.callGuest(8, kMathfRotMatrixH, kAfterMathfRotMatrixH1)) return;
         afterMathfRotMatrixH1:

@@ -211,8 +211,8 @@ TMB_RESUMES(0x1cc158, 0x1cc19cu, 0x1cc1a8u, 0x1cc1bcu, 0x1cc1f8u, 0x1cc23cu, 0x1
 // ---- Hand-drafted routines (drafts/n) ---------------------------------------------------------------------------
 
 // void hdInitCar(void): dummyGroup's first word made 0x40001 | its bit 6 (bits 0..17 kept from bit 6 up to 17 only
-// through the mask: the word & ~0x3f | 1, & 0x3ffff, | 0x40000, & 0xfffc007f), its floats +0xc 100 and +0x1c 10,
-// the words +0x4, +0x10, +0x14, +0x18 and the halves +0x8, +0xa zeroed.
+// through the mask: the word & ~0x3f | 1, & 0x3ffff, | 0x40000, & 0xfffc007f), its floats +0xc 100 and +0x1c 10, the
+// words +0x4, +0x10, +0x14, +0x18 and the halves +0x8, +0xa zeroed.
 TMB_ROUTINE(0x1c8d40, "hdInitCar__Fv", leaf, none)
 {
     enum
@@ -2245,17 +2245,17 @@ done:
 }
 TMB_RESUMES(0x1cc2b8, 0x1cc310u, 0x1cc340u, 0x1cc34cu, 0x1cc360u, 0x1cc378u, 0x1cc39cu, 0x1cc41cu, 0x1cc48cu, 0x1cc544u);
 
-// void hdTerrainCheckPt(int i): tests test point i against the terrain. Skipped when the point's byte (hdCsTestPts +
-// i + 8) is set or its result (hdResult + i * 64) already has +0x30 set. The point (hdCsTestPts + 0x70 + i * 16) is
-// turned by the current matrix (hdCsTestPts' +0, + 0x20) and moved by hdEndPt into hdWsEndPt, and turned by hdPrevMat
-// and moved by hdStartPt into hdWsStartPt (the routine at 0x1da298, mathfAddVector). When the turned start offset is
-// under 1 in every axis, hdWsStartPt is instead hdCurStack + 0x10 (offset all 0) or hdWsEndPt + the offset
-// normalized. The result is cleared (sysZeroQBuf(result, 4)); with the point's byte +0x3a set,
+// void hdTerrainCheckPt(int pointIndex): tests test point i against the terrain. Skipped when the point's byte
+// (hdCsTestPts + i + 8) is set or its result (hdResult + i * 64) already has +0x30 set. The point (hdCsTestPts + 0x70
+// + i * 16) is turned by the current matrix (hdCsTestPts' +0, + 0x20) and moved by hdEndPt into hdWsEndPt, and turned
+// by hdPrevMat and moved by hdStartPt into hdWsStartPt (the routine at 0x1da298, mathfAddVector). When the turned
+// start offset is under 1 in every axis, hdWsStartPt is instead hdCurStack + 0x10 (offset all 0) or hdWsEndPt + the
+// offset normalized. The result is cleared (sysZeroQBuf(result, 4)); with the point's byte +0x3a set,
 // terrainGetHAT(hdWsEndPt, result, 0) with f12 6.5, then a depth +0x24 not below 0 clears +0x30, one below -10 also
-// clears it, and below 0 it is negated. Else terrainGetQuickHAT(hdWsStartPt) below 0 starts from hdStartPt raised
-// by 10 in +8 (sp + 0x10), and terrainCollision(start, hdWsEndPt, result). With printDebug a depth above 10 is
-// printed (the routine at 0x21d1c8, format 0x4f2678, the depth by __fptodp).
-// s1 i, s5/s2 i * 64, s0 i * 16 + 0x70 (then the start point / format), s3/s4 0x520000, s6 hdWsStartPt.
+// clears it, and below 0 it is negated. Else terrainGetQuickHAT(hdWsStartPt) below 0 starts from hdStartPt raised by
+// 10 in +8 (sp + 0x10), and terrainCollision(start, hdWsEndPt, result). With printDebug a depth above 10 is printed
+// (the routine at 0x21d1c8, format 0x4f2678, the depth by __fptodp). s1 i, s5/s2 i * 64, s0 i * 16 + 0x70 (then the
+// start point / format), s3/s4 0x520000, s6 hdWsStartPt.
 TMB_ROUTINE(0x1cce58, "hdTerrainCheckPt__Fi", calls, none)
 {
     uint32_t offsetX;
@@ -3017,19 +3017,18 @@ done:
 TMB_RESUMES(0x1cd180, 0x1cd1ccu, 0x1cd30cu, 0x1cd33cu, 0x1cd34cu, 0x1cd364u, 0x1cd370u, 0x1cd390u, 0x1cd3a0u, 0x1cd3b4u, 0x1cd3d4u, 0x1cd3e4u, 0x1cd3f0u, 0x1cd400u, 0x1cd434u, 0x1cd504u);
 TMB_WAITS(0x1cd180);
 
-// void hdHier(void): the hierarchy hit test for the current car. The 50 results (hdResult, 64 bytes each) are
-// cleared (sysZeroQBuf(result, 4)); test points 25..49 get their byte +8 = 1 and +0x3a = 0 (hdCsTestPts + i). Then
+// void hdHier(void): the hierarchy hit test for the current car. The 50 results (hdResult, 64 bytes each) are cleared
+// (sysZeroQBuf(result, 4)); test points 25..49 get their byte +8 = 1 and +0x3a = 0 (hdCsTestPts + i). Then
 // timerGetCurTics, hdColGrid, timerGetCurTics, hdTerrain, and csTraverse = 1. Without enableCsGrid, every cs of
 // hierCsGetList (linked by +0x90) that is active (bytes +0xc and +0xd) with a model (+0) whose word +0's bits 7..17
 // are not hdIgnoreInteractive is traversed; with it, the cells round hdEndPt (hdGetSphereGridCells(hdEndPt, sp +
 // 0x10, sp + 0x20) with f12 the radius: the model's +0x1c for kinds 1 and 2 (word & 0x3f of the first test point's
 // model), else 30) are walked, cell -1 being g_largeCsList and cell k colGrid +0x1c [sp + 0x10[k]], each list entry
-// (+4 the cs, +0 the next) tested the same way once per hdTraceId (counted up; the cs's +0x98 keeps it).
-// Traversing a cs: hdMatStack[0] = its matrix (+0x20, mathfCopyMatrix), hdStack + 0x10 = hdEndPt - its position
-// (+0x10) turned by the matrix (the routine at 0x1da1e8), hdStack's +0x28 doubleword gets bits 32..45 = 1 and bits
-// 16..26 = 0, hdMatIdx = hdStackIdx = 0, hdPush(cs, 0, hdStack + 0x10, 1, 0), tracingGrid = 0 and hdTraverse(cs).
-// s0 the index (then the cell), s1 the list entry, s4 the cells (sp + 0x10), s2 hdStack + 0x10, s3 hdStack,
-// s5 0x520000.
+// (+4 the cs, +0 the next) tested the same way once per hdTraceId (counted up; the cs's +0x98 keeps it). Traversing a
+// cs: hdMatStack[0] = its matrix (+0x20, mathfCopyMatrix), hdStack + 0x10 = hdEndPt - its position (+0x10) turned by
+// the matrix (the routine at 0x1da1e8), hdStack's +0x28 doubleword gets bits 32..45 = 1 and bits 16..26 = 0, hdMatIdx
+// = hdStackIdx = 0, hdPush(cs, 0, hdStack + 0x10, 1, 0), tracingGrid = 0 and hdTraverse(cs). s0 the index (then the
+// cell), s1 the list entry, s4 the cells (sp + 0x10), s2 hdStack + 0x10, s3 hdStack, s5 0x520000.
 TMB_ROUTINE(0x1c9858, "hdHier__Fv", calls, none)
 {
     uint32_t drawMe2;
@@ -7918,29 +7917,28 @@ TMB_RESUMES(0x1ca798, 0x1ca7d8u, 0x1ca7dcu, 0x1ca80cu, 0x1ca850u, 0x1ca85cu, 0x1
 TMB_WAITS(0x1ca798);
 
 // void hdColGrid(void): collides the car with the world through the collision grid colGrid. hdTraceId_4fb86c += 1;
-// four cell slots sp + 0..0xc start at -1 (copied from 0x4f2510 with ldl/ldr/sdl/sdr), their count sp + 0x30 = 0.
-// The reach r (f21) is the car root node's radius +0x1c for a node of kind 1 or 2 (**hdCsTestPts_4fbe78), else 30.
-// The four corners (-r, r), (r, r), (r, -r), (-r, -r) around the car's position (*hdCsTestPts + 0x10) that lie in the
+// four cell slots sp + 0..0xc start at -1 (copied from 0x4f2510 with ldl/ldr/sdl/sdr), their count sp + 0x30 = 0. The
+// reach r (f21) is the car root node's radius +0x1c for a node of kind 1 or 2 (**hdCsTestPts_4fbe78), else 30. The
+// four corners (-r, r), (r, r), (r, -r), (-r, -r) around the car's position (*hdCsTestPts + 0x10) that lie in the
 // grid (x over +0xc and under +0x14, y over +0x10 and under +0x18) give the cell floor((y - +0x10) / +8) * width
-// (halfword +4) + floor((x - +0xc) / +8) (floorf, 1 / +8 in f22), added when not already listed.
-// For each listed cell, each entry of its chain (colGrid + 0x20 + 4 * cell, linked by word +0) whose group (+4) was
-// not seen this frame (group +0 != hdTraceId, then set to it): the stack is reset (hdMatIdx = 0, hdStackIdx_4fbeac =
-// 0, hdCurStack_527a00 +0x28 with its code bits 32..45 = 1 and material cleared, halfword +0x28 = 0, +0x30 = 0,
-// vu0UnitMatrix(hdMatStack_527a40), the position +0x10 = *hdEndPt_4fbe7c (a 128-bit copy), tracingGrid_4fbeb0 =
-// 1); the group's nodes before the last (count +4, nodes at +8) are applied inline by kind (jump table 0x4f2520):
-//   1: the bounds test (bit 4 of +0xa skips it, a BSP word fails it, else hdSphereTest(node + 0x10, radius +0x1c,
-//      hdCurStack + 0x10)), codes copied (as hdTraverse: word >> 18 to bits 32..45 and (word >> 7) & 0x7ff to bits
-//      16..26 of the entry's +0x28); 3: codes, the position -= node + 0x10 (with children); 4: the position -= node
-//      +0x40.. and turned by node + 0x10 (0x1da1e8), a new matrix (hdMatIdx + 1, under 1200) = node * the previous
-//      one (mathfMulMatrix3x3), codes from the 64-bit word; 6 / 31: codes, and the child picked by byte +8 (+0xc +
-//      4 * b, or 20 * b) has to be the group's next node; 17: hdAnimTransNode(node, the next slot) has to return
-//      nonzero; 25: hdCurStack +0x30 = node; 9 and a node without children (+8) stop it (fp = 1); others go on.
-// When nothing stopped it, the codes are copied to hdStack_525480 +0x28, the last node is pushed (hdPush(group + 8
-// + 4 * k, hdMatIdx, hdCurStack + 0x10, 1, hdCurStack +0x30)), csTraverse_4fb870 = tracingGrid = 0 and
-// hdTraverse(that slot) walks it.
-// s6 the chain entry, s3 the node index, s0 the next index / hdCurStack, fp 1 when stopped, s7 0x520000, s2 / s4 /
-// s5 / s1 the node, hdCurStack, node + 0x10 and sp + 0x20 for kind 4; f20 a floor, f21 / f23 +-r, f22 1 / cell;
-// sp + 0x10 a corner, sp + 0x34 the cell index.
+// (halfword +4) + floor((x - +0xc) / +8) (floorf, 1 / +8 in f22), added when not already listed. For each listed
+// cell, each entry of its chain (colGrid + 0x20 + 4 * cell, linked by word +0) whose group (+4) was not seen this
+// frame (group +0 != hdTraceId, then set to it): the stack is reset (hdMatIdx = 0, hdStackIdx_4fbeac = 0,
+// hdCurStack_527a00 +0x28 with its code bits 32..45 = 1 and material cleared, halfword +0x28 = 0, +0x30 = 0,
+// vu0UnitMatrix(hdMatStack_527a40), the position +0x10 = *hdEndPt_4fbe7c (a 128-bit copy), tracingGrid_4fbeb0 = 1);
+// the group's nodes before the last (count +4, nodes at +8) are applied inline by kind (jump table 0x4f2520): 1: the
+// bounds test (bit 4 of +0xa skips it, a BSP word fails it, else hdSphereTest(node + 0x10, radius +0x1c, hdCurStack +
+// 0x10)), codes copied (as hdTraverse: word >> 18 to bits 32..45 and (word >> 7) & 0x7ff to bits 16..26 of the
+// entry's +0x28); 3: codes, the position -= node + 0x10 (with children); 4: the position -= node +0x40.. and turned
+// by node + 0x10 (0x1da1e8), a new matrix (hdMatIdx + 1, under 1200) = node * the previous one (mathfMulMatrix3x3),
+// codes from the 64-bit word; 6 / 31: codes, and the child picked by byte +8 (+0xc + 4 * b, or 20 * b) has to be the
+// group's next node; 17: hdAnimTransNode(node, the next slot) has to return nonzero; 25: hdCurStack +0x30 = node; 9
+// and a node without children (+8) stop it (fp = 1); others go on. When nothing stopped it, the codes are copied to
+// hdStack_525480 +0x28, the last node is pushed (hdPush(group + 8 + 4 * k, hdMatIdx, hdCurStack + 0x10, 1, hdCurStack
+// +0x30)), csTraverse_4fb870 = tracingGrid = 0 and hdTraverse(that slot) walks it. s6 the chain entry, s3 the node
+// index, s0 the next index / hdCurStack, fp 1 when stopped, s7 0x520000, s2 / s4 / s5 / s1 the node, hdCurStack, node
+// + 0x10 and sp + 0x20 for kind 4; f20 a floor, f21 / f23 +-r, f22 1 / cell; sp + 0x10 a corner, sp + 0x34 the cell
+// index.
 TMB_ROUTINE(0x1c9bf8, "hdColGrid__Fv", calls, none)
 {
     uint32_t hdCurStack4;
@@ -10568,24 +10566,22 @@ TMB_WAITS(0x1c8db0);
 // void hdTerrain(void): tests the collision space's points and edges against the terrain. The collision space's
 // matrix (hdCsTestPts' first word, +0x20) and translation (hdEndPt) place a local point p as M * p + T (VU0: three
 // madds and the translation times vf0.w). A terrain result is 0x40 bytes: +8 a height, +0x24 a distance, byte +0x30
-// "hit"; a hit is merged into hdResult[k] (0x40 each) unless that slot already holds a hit with a higher +8.
-// - Points 0..3 (hdCsTestPts +0x70 + 16i): hdWsEndPt = the world point, hdWsStartPt = it raised by 6.5 in z;
-//   sysZeroQBuf(sp, 4), terrainGetHAT(&hdWsEndPt, 6.5, sp, 0). A negative distance is made positive (the hit
-//   dropped below -10); a positive one drops the hit. Merged into hdResult[i].
-// - Edges 4..8 (hdCsPtIndex = k; jump table at 0x4f2660 by k - 4): start / end copied to sp +0x40 / +0x50 from
-//   hdCsTestPts +0xb0/+0xc0, +0xd0/+0xc0, +0xe0/+0xd0, +0xe0/+0xb0, +0xf0/+0x100 (mathfCopyVector), placed in the
-//   world (hdWsEndPt the end, hdWsStartPt the start), their heights over the terrain taken (terrainGetQuickHAT:
-//   start f21, end f20). With either under -10 the edge is skipped; else terrainCollision(start, end, sp) merged
-//   into hdResult[k], and hdBothInCollision / hdStartPtOut / hdEndPtOut set for both under 0 / start over and end
-//   under / start under and end over. With a hit: both in, hdBothIn(&start, &end, k); start out only,
-//   hdStartOut(&start, &end, k); end out (or both out), terrainCollision(end, start, sp) merged into hdResult[k + 6]
-//   and hdEndOut / hdBothOut(&start, &end, k, 0).
-// - Then hdTerrainCheckPt(k) for k = 15..24; hdCsTestPts +4 = hdPtIndex, and hdTerrainCheckPt(k) for the points
-//   added since the start (from the saved hdPtIndex up to the current one).
-// Registers: k (k) the point / edge index; start (start) sp +0x40, end (end) sp +0x50; s7, s6 and fp 0x520000 (the page
-// of hdWsEndPt / hdWsStartPt); s5 &hdWsStartPt, then the saved hdPtIndex; s1 the test point's offset (0x70 + 16i),
-// then &hdWsEndPt; s0 &hdWsEndPt, then &hdWsStartPt; f20 6.5 then the end's height, f21 the start's height (both
-// saved at sp +0x100 / +0x108).
+// "hit"; a hit is merged into hdResult[k] (0x40 each) unless that slot already holds a hit with a higher +8. - Points
+// 0..3 (hdCsTestPts +0x70 + 16i): hdWsEndPt = the world point, hdWsStartPt = it raised by 6.5 in z; sysZeroQBuf(sp,
+// 4), terrainGetHAT(&hdWsEndPt, 6.5, sp, 0). A negative distance is made positive (the hit dropped below -10); a
+// positive one drops the hit. Merged into hdResult[i]. - Edges 4..8 (hdCsPtIndex = k; jump table at 0x4f2660 by k -
+// 4): start / end copied to sp +0x40 / +0x50 from hdCsTestPts +0xb0/+0xc0, +0xd0/+0xc0, +0xe0/+0xd0, +0xe0/+0xb0,
+// +0xf0/+0x100 (mathfCopyVector), placed in the world (hdWsEndPt the end, hdWsStartPt the start), their heights over
+// the terrain taken (terrainGetQuickHAT: start f21, end f20). With either under -10 the edge is skipped; else
+// terrainCollision(start, end, sp) merged into hdResult[k], and hdBothInCollision / hdStartPtOut / hdEndPtOut set for
+// both under 0 / start over and end under / start under and end over. With a hit: both in, hdBothIn(&start, &end, k);
+// start out only, hdStartOut(&start, &end, k); end out (or both out), terrainCollision(end, start, sp) merged into
+// hdResult[k + 6] and hdEndOut / hdBothOut(&start, &end, k, 0). - Then hdTerrainCheckPt(k) for k = 15..24;
+// hdCsTestPts +4 = hdPtIndex, and hdTerrainCheckPt(k) for the points added since the start (from the saved hdPtIndex
+// up to the current one). Registers: k (k) the point / edge index; start (start) sp +0x40, end (end) sp +0x50; s7, s6
+// and fp 0x520000 (the page of hdWsEndPt / hdWsStartPt); s5 &hdWsStartPt, then the saved hdPtIndex; s1 the test
+// point's offset (0x70 + 16i), then &hdWsEndPt; s0 &hdWsEndPt, then &hdWsStartPt; f20 6.5 then the end's height, f21
+// the start's height (both saved at sp +0x100 / +0x108).
 TMB_ROUTINE(0x1cc7a0, "hdTerrain__Fv", calls, none)
 {
     uint32_t hdWsEndPt;

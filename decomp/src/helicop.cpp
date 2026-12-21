@@ -228,9 +228,9 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
 TMB_RESUMES(0x137bd8, 0x137c18u);
 TMB_WAITS(0x137bd8);
 
-// void Helicopters::UpdateHelis(void): when +0 is set, each of the +0x930 helicopters (0x100 bytes each from
-// +0x630) with a cs (+0xa8) and its byte +4 set: UpdateDeath when its byte +7 is set, else Update when the cs's byte
-// +0xc is set. s0 the helicopter, s1 those left.
+// void Helicopters::UpdateHelis(void): when +0 is set, each of the +0x930 helicopters (0x100 bytes each from +0x630)
+// with a cs (+0xa8) and its byte +4 set: UpdateDeath when its byte +7 is set, else Update when the cs's byte +0xc is
+// set. s0 the helicopter, s1 those left.
 TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
 {
     uint32_t model;
@@ -605,11 +605,11 @@ back:
 TMB_RESUMES(0x138178, 0x1381a8u, 0x1381e0u);
 TMB_WAITS(0x138178);
 
-// void Helicopter::UpdateRot(float heading): rotation matrix +0x50 = mathfRotMatrixH(object's heading (+0xa8, +0x68));
-// the turn left (heading - object's heading, boundFAngle) sets a target roll: at speed (+0x34) under 0.7333, +-0.5236
-// for a turn beyond +-0.1745, at speed, +-0.7854 beyond +-0.2618, else 0; the object's roll (+0x64) eased toward it
-// by smoothEasyInTC(roll, target, 0.01, 0.0001), then the object's matrix (+0x20) = mathfRotMatrixRPH(&+0x60).
-// s0 this, f20 the heading then the turn (its stack slot sp+0 for boundFAngle).
+// void Helicopter::UpdateRot(float heading): rotation matrix +0x50 = mathfRotMatrixH(object's heading (+0xa8,
+// +0x68)); the turn left (heading - object's heading, boundFAngle) sets a target roll: at speed (+0x34) under 0.7333,
+// +-0.5236 for a turn beyond +-0.1745, at speed, +-0.7854 beyond +-0.2618, else 0; the object's roll (+0x64) eased
+// toward it by smoothEasyInTC(roll, target, 0.01, 0.0001), then the object's matrix (+0x20) =
+// mathfRotMatrixRPH(&+0x60). s0 this, f20 the heading then the turn (its stack slot sp+0 for boundFAngle).
 TMB_ROUTINE(0x138828, "UpdateRot__10Helicopterf", calls, none)
 {
     uint32_t turn;
@@ -653,11 +653,11 @@ TMB_ROUTINE(0x138828, "UpdateRot__10Helicopterf", calls, none)
         call.open64(0, {{ra, 0x20}});
         {
             f[20] = f[12];
-            const uint32_t a0Value = self + 0x50;
+            const uint32_t matrix = self + 0x50;
             const uint32_t model = as<Helicopter>(self)->model;
             f[12] = as<HierCsPool>(model)->yaw;
             call.leave(v0, model);
-            call.leave(a0, a0Value);
+            call.leave(a0, matrix);
         }
         if (call.callGuest(8, kRotMatrixH, kMatrixSet))
             return;
@@ -877,10 +877,10 @@ TMB_RESUMES(0x137c58, 0x137cacu, 0x137cc8u, 0x137cd4u, 0x137d54u);
 TMB_WAITS(0x137c58);
 
 // void Helicopter::GetNextAttractPt(void): picks the next attract point (0x30-byte points at +0xb4; current index
-// +0xac, previous +0xb0). A point (+0x10 the link count, +0x14 the links): none: Regen; one: that link; two: the
-// link that isn't the previous point; more: a random link (mathfRand(0, count - 1)), the next one if it is the
-// previous point. Then the heading vector +0x40 = normalized (next point - previous point) (mathfSubVector,
-// mathfNormalize), its length at +0x4c. s0 the current point then this +0x40, s1 this.
+// +0xac, previous +0xb0). A point (+0x10 the link count, +0x14 the links): none: Regen; one: that link; two: the link
+// that isn't the previous point; more: a random link (mathfRand(0, count - 1)), the next one if it is the previous
+// point. Then the heading vector +0x40 = normalized (next point - previous point) (mathfSubVector, mathfNormalize),
+// its length at +0x4c. s0 the current point then this +0x40, s1 this.
 TMB_ROUTINE(0x138fa0, "GetNextAttractPt__10Helicopter", calls, none)
 {
     uint32_t currentPoint2;
@@ -1216,13 +1216,13 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
 TMB_RESUMES(0x139250, 0x1392b0u, 0x1392ccu, 0x1392e4u, 0x1392f8u, 0x139338u, 0x139348u, 0x139364u, 0x139374u);
 TMB_WAITS(0x139250);
 
-// void Helicopter::Regen(void): out of lives (signed byte +0xd0 <= 0): inactive (+4 = 0, the object's +0xc = 0).
-// Else back alive: +7, +6 cleared, +4 = 1, health (+8) 3, previous point (+0xb0) -1, +0xc/+0x10/+0x14 zeroed; the
-// current point (+0xac) the next start point (byte table +0xd4, index currentStartPt, wrapping at the lives count);
-// the object placed at that point (0x30-byte points at +0xb4, mathfCopyVector) 500 higher (+0x18); GetNextAttractPt;
-// the velocity (+0x30), the object's rotation (+0x60) and +0x20 zeroed (mathfSetFVector); the object's matrix (+0x20)
-// and the helicopter's (+0x50) rebuilt (mathfRotMatrixRPH); the object active (+0xc = 1) and, if the byte +5 is 2,
-// the cable's cs (+0xe8 -> +8) too. s0 this, s1 1, f20 0.
+// void Helicopter::Regen(void): out of lives (signed byte +0xd0 <= 0): inactive (+4 = 0, the object's +0xc = 0). Else
+// back alive: +7, +6 cleared, +4 = 1, health (+8) 3, previous point (+0xb0) -1, +0xc/+0x10/+0x14 zeroed; the current
+// point (+0xac) the next start point (byte table +0xd4, index currentStartPt, wrapping at the lives count); the
+// object placed at that point (0x30-byte points at +0xb4, mathfCopyVector) 500 higher (+0x18); GetNextAttractPt; the
+// velocity (+0x30), the object's rotation (+0x60) and +0x20 zeroed (mathfSetFVector); the object's matrix (+0x20) and
+// the helicopter's (+0x50) rebuilt (mathfRotMatrixRPH); the object active (+0xc = 1) and, if the byte +5 is 2, the
+// cable's cs (+0xe8 -> +8) too. s0 this, s1 1, f20 0.
 TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
 {
     uint32_t lives2;
@@ -1595,10 +1595,10 @@ TMB_WAITS(0x1390c0);
 
 // void Helicopters::InitHelisBefore(void): +0 = 1; the three helicopters (0x100 bytes from +0x630; s1 counting down)
 // reset: health (+8) 3, +7, +0xc, +0x10, +0x14, +0x18, the object (+0xa8), lives (+0xd0) and the points (+0xb4)
-// cleared, the vector +0x30 zeroed (mathfSetFVector); helicopter i's floats: +0x9c 40, +0xa0 15i + 50, +0xa4
-// 15i + 20, +0x98 60 in game modes (game +0x1b3db0) 11, 15 and 16, else 15i + 120; the slots +0x620 zeroed. Then the
-// bytes +4..+6 and +7, +0xb, +0xf cleared, +0x13 cleared, the count +0x930 zeroed. s0 the helicopter, s1 the count,
-// s2 its +0x30, s3 this, s4 the slot, s5 15i, s6 this +4, s7 this +7, fp 11; f20 0, f21 20, f22 50, f23 40.
+// cleared, the vector +0x30 zeroed (mathfSetFVector); helicopter i's floats: +0x9c 40, +0xa0 15i + 50, +0xa4 15i +
+// 20, +0x98 60 in game modes (game +0x1b3db0) 11, 15 and 16, else 15i + 120; the slots +0x620 zeroed. Then the bytes
+// +4..+6 and +7, +0xb, +0xf cleared, +0x13 cleared, the count +0x930 zeroed. s0 the helicopter, s1 the count, s2 its
+// +0x30, s3 this, s4 the slot, s5 15i, s6 this +4, s7 this +7, fp 11; f20 0, f21 20, f22 50, f23 40.
 TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
 {
     uint32_t asFloat;
@@ -1789,13 +1789,13 @@ TMB_RESUMES(0x137d78, 0x137e00u, 0x137e40u, 0x137ed8u);
 TMB_WAITS(0x137d78);
 
 // void Helicopters::InitHelisAfter(void): for each helicopter i < count (+0x930; 0x100 bytes from +0x630) without an
-// object (+0xa8): a cs made (csCreate; none: return at once) and listed (hierCsAddToCsList), its node the slot
-// +0x620 + i * 4, active (+0xc, +0xd = 1), added as interactive type 4 (Interactives::Add(interactives, 4, heli,
-// &position)) with the id (& 0x7ff) put in the node word's bits 7-17, a fodder lock (TheGame::RegisterFodderLock);
-// node type 0x271f (word >> 18): the byte +5 = 2 and a cable (Cable::Init(+0xe8, heli)), else +5 = 0; +6 = 0; the
-// points +0xb4 = this +0x20, the start points +0xd4 = this + 7 + 4 * (+5), lives (+0xd0) this's byte +4 + (+5);
-// Regen, HelicopterSound::initHelicopterSound(+0xf4). Then PICKUP_CYCLE = {0, 6, 8}. s0 the slot, s1 the
-// helicopter, s2 this, s3 i, s4 the helicopter again, s5 1.
+// object (+0xa8): a cs made (csCreate; none: return at once) and listed (hierCsAddToCsList), its node the slot +0x620
+// + i * 4, active (+0xc, +0xd = 1), added as interactive type 4 (Interactives::Add(interactives, 4, heli, &position))
+// with the id (& 0x7ff) put in the node word's bits 7-17, a fodder lock (TheGame::RegisterFodderLock); node type
+// 0x271f (word >> 18): the byte +5 = 2 and a cable (Cable::Init(+0xe8, heli)), else +5 = 0; +6 = 0; the points +0xb4
+// = this +0x20, the start points +0xd4 = this + 7 + 4 * (+5), lives (+0xd0) this's byte +4 + (+5); Regen,
+// HelicopterSound::initHelicopterSound(+0xf4). Then PICKUP_CYCLE = {0, 6, 8}. s0 the slot, s1 the helicopter, s2
+// this, s3 i, s4 the helicopter again, s5 1.
 TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
 {
     uint32_t count;
@@ -2631,15 +2631,15 @@ TMB_WAITS(0x1382a0);
 // (0x30-byte points) against the direction +0x40, over the length +0x4c) blends the heights +8/+0xc of the points
 // +0xb0 and +0xac into f20/f21; the ground under the point ahead (the heading +0x30 scaled by speed +0x34 * scale *
 // 35 + 5, mathfAddVector, z 0) is hdHatTest's, kept in +0x90. f21 becomes the least height to keep: in kind 2 (+5)
-// ground + +0x9c, in state 1 (+6) ground + +0xa4, else ground + +0xa0, at least f21 + +0x9c. State 1 eases the model's
-// z (+0x18) toward the target's (+0xdc) +0x1d8 + +0xa4 kept between f21 and f20; state 0 climbs (the vertical speed
-// +0x38 eased to 0 and z to f21) or, far below (over 4), slows (speed to 0.244, +0x18 = 1) and eases +0x38 toward 0.75
-// or to 0 and z to f21; other states rise by 0.03 a frame in +0x38. Then z += +0x38 (the first call sets MAX_V_816 to
-// +0x98 * 0.0244 once, o__tmp_0_817), the model moves by +0x60 * speed * scale (mathfScaleVector twice,
+// ground + +0x9c, in state 1 (+6) ground + +0xa4, else ground + +0xa0, at least f21 + +0x9c. State 1 eases the
+// model's z (+0x18) toward the target's (+0xdc) +0x1d8 + +0xa4 kept between f21 and f20; state 0 climbs (the vertical
+// speed +0x38 eased to 0 and z to f21) or, far below (over 4), slows (speed to 0.244, +0x18 = 1) and eases +0x38
+// toward 0.75 or to 0 and z to f21; other states rise by 0.03 a frame in +0x38. Then z += +0x38 (the first call sets
+// MAX_V_816 to +0x98 * 0.0244 once, o__tmp_0_817), the model moves by +0x60 * speed * scale (mathfScaleVector twice,
 // mathfAddVector) and hdReparentCsGrid; +0xc0..+0xc8 become the point on the path (the point plus the direction times
 // the progress). With locatorEnable set, drawInit and five terrainDrawLine from +0xc0 to it jittered by
-// mathfRandf(-7, 7) on each axis, with the colour at 0x4e56d0. s1 this, s3 this + 0x40, s2 sp + 0x20 (later
-// this + 0xc0), s0 0x30 (later the count), s4/s3 the colour, s6/s5 the line's ends, f22 the frame scale.
+// mathfRandf(-7, 7) on each axis, with the colour at 0x4e56d0. s1 this, s3 this + 0x40, s2 sp + 0x20 (later this +
+// 0xc0), s0 0x30 (later the count), s4/s3 the colour, s6/s5 the line's ends, f22 the frame scale.
 TMB_ROUTINE(0x138980, "UpdateTrans__10Helicopter", calls, none)
 {
     uint32_t segmentLength;

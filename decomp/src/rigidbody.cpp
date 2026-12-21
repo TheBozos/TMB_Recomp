@@ -23,6 +23,7 @@ using tmb::decomp::records::FVector;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::RigidBody;
 
+// void RigidBody::createSkewSymmetric(float (*matrix)[3], _fvector &vector)
 // createSkewSymmetric__9RigidBodyPA3_fR8_fvector
 TMB_ROUTINE(0x1ee150, "createSkewSymmetric__9RigidBodyPA3_fR8_fvector", leaf, f0)
 {
@@ -276,8 +277,8 @@ TMB_ROUTINE(0x1ecfb8, "setCenterOfMass__9RigidBodyR8_fvector", calls, none)
     call.jumpGuest(kSetCenterOfMass);
 }
 
-// void RigidBody::setTensor(float x, float y, float z): the inverse tensor's diagonal (+0x20) set to 1/x, 1/y, 1/z
-// (mathfSetFVector, jumped to).
+// void RigidBody::setTensor(float tensorX, float tensorY, float tensorZ): the inverse tensor's diagonal (+0x20) set
+// to 1/x, 1/y, 1/z (mathfSetFVector, jumped to).
 TMB_ROUTINE(0x1ecff8, "setTensor__9RigidBodyfff", calls, none)
 {
     const uint32_t rigidBody = call.arg(0);
@@ -515,8 +516,8 @@ TMB_ROUTINE(0x1ed0d8, "initBlock__9RigidBodyffff", calls, none)
 }
 TMB_RESUMES(0x1ed0d8, 0x1ed124u);
 
-// void RigidBody::initSphere(float r, float mass): a ball's tensor, setTensor of 2 m r^2 / 5 on each axis, and the
-// inverse mass 1/m at +0. s0 this; f20 the mass (saved at sp + 0x20).
+// void RigidBody::initSphere(float radius, float mass): a ball's tensor, setTensor of 2 m r^2 / 5 on each axis, and
+// the inverse mass 1/m at +0. s0 this; f20 the mass (saved at sp + 0x20).
 TMB_ROUTINE(0x1ed148, "initSphere__9RigidBodyff", calls, none)
 {
     uint32_t c5;
@@ -639,9 +640,9 @@ TMB_ROUTINE(0x1ed1b0, "initCylindrical__9RigidBodyffif", calls, none)
 }
 TMB_RESUMES(0x1ed1b0, 0x1ed248u, 0x1ed260u, 0x1ed270u);
 
-// void RigidBody::initEllipsoid(float a, float b, float c, float mass): an ellipsoid's tensor on the half axes
-// (a/2, b/2, c/2): setTensor(m/5 (b'^2 + c'^2), m/5 (a'^2 + c'^2), m/5 (a'^2 + b'^2)), and the inverse mass 1/m at
-// +0. s0 this; f20 the mass (saved at sp + 0x20).
+// void RigidBody::initEllipsoid(float sizeX, float sizeY, float sizeZ, float mass): an ellipsoid's tensor on the half
+// axes (a/2, b/2, c/2): setTensor(m/5 (b'^2 + c'^2), m/5 (a'^2 + c'^2), m/5 (a'^2 + b'^2)), and the inverse mass 1/m
+// at +0. s0 this; f20 the mass (saved at sp + 0x20).
 TMB_ROUTINE(0x1ed298, "initEllipsoid__9RigidBodyffff", calls, none)
 {
     uint32_t product6;
@@ -1301,15 +1302,15 @@ afterMathfDotProduct1:
             goto resting;
         }
         {
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t result = call.reg64(s2);
             f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
-            const uint64_t a1Value2 = call.reg64(sp);
+            const uint64_t lhs2 = call.reg64(sp);
             sum = bozo::fadd(ctx, f[22], 0x3f800000u);
-            const uint64_t s4Value = call.reg64(s4);
+            const uint64_t rhs2 = call.reg64(s4);
             f[20] = sum ^ 0x80000000;
             f[20] = bozo::fmul(ctx, f[20], f[12]);
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2, {argIn64(a0, s2Value), argIn64(a1, a1Value2), argIn64(a2, s4Value)})) return;
+            if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2, {argIn64(a0, result), argIn64(a1, lhs2), argIn64(a2, rhs2)})) return;
         }
     afterMathfCrossProduct2:
         call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollisionFrame, inertiaRCrossN));
@@ -1641,22 +1642,22 @@ afterMathfDotProduct1:
         }
         {
             f[26] = 0x3f800000u;
-            const uint32_t s3Value = call.sp() + offsetof(RigidBodyResolveCollision2Frame, impulse);
+            const uint32_t result = call.sp() + offsetof(RigidBodyResolveCollision2Frame, impulse);
             f[21] = as<CorpseStrategy_s_corpsePool>(self)->corpses[0].invMass;
             const uint32_t inverseInertia = self + 0x70;
             sum2 = bozo::fadd(ctx, f[20], 0x3f800000u);
-            const uint64_t a1Value2 = call.reg64(sp);
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t lhs = call.reg64(sp);
+            const uint64_t rhs2 = call.reg64(s1);
             as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia = inverseInertia;
             f[20] = sum2 ^ 0x80000000;
             f[23] = 0xbf800000u;
             f[20] = bozo::fmul(ctx, f[20], f[12]);
             call.leave(at, 0xbf800000u);
             call.leave(v0, inverseInertia);
-            call.leave(a0, s3Value);
-            call.leave64(a1, a1Value2);
-            call.leave64(a2, s1Value);
-            call.leave(s3, s3Value);
+            call.leave(a0, result);
+            call.leave64(a1, lhs);
+            call.leave64(a2, rhs2);
+            call.leave(s3, result);
         }
         if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
     afterMathfCrossProduct2:
@@ -1893,18 +1894,18 @@ afterMathfDotProduct1:
             goto resting;
         }
         {
-            const uint64_t s2Value = call.reg64(s2);
+            const uint64_t result = call.reg64(s2);
             invMass = as<RigidBody>(self)->invMass;
-            const uint64_t a1Value2 = call.reg64(sp);
+            const uint64_t lhs2 = call.reg64(sp);
             sum = bozo::fadd(ctx, f[22], 0x3f800000u);
             invMass2 = as<RigidBody>(rigidBody)->invMass;
             f[0] = invMass2;
-            const uint64_t s3Value = call.reg64(s3);
+            const uint64_t rhs2 = call.reg64(s3);
             f[20] = bozo::fadd(ctx, invMass, invMass2);
             f[21] = sum ^ 0x80000000;
             f[21] = bozo::fmul(ctx, f[21], f[12]);
             call.leave(at, 0x3f800000);
-            if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3, {argIn64(a0, s2Value), argIn64(a1, a1Value2), argIn64(a2, s3Value)})) return;
+            if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3, {argIn64(a0, result), argIn64(a1, lhs2), argIn64(a2, rhs2)})) return;
         }
     afterMathfCrossProduct3:
         call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision3Frame, inertiaRCrossN));

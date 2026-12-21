@@ -459,11 +459,10 @@ TMB_RESUMES(0x153698, 0x1536d0u, 0x1536e0u, 0x153720u, 0x15372cu, 0x153740u, 0x1
 // TheGame *TheGame::TheGame(void): the game object's constructor. Sets the two records at +0x157c + 0x2440 (0x2454
 // apart) to (1, 0, 0); constructs the rigid body at +0x163470; clears the byte +0x19e2d0 and the pairs at +0x10/+0x11
 // of its 20 entries (0x670 apart); in the attract pedestrians at +0x19e2d0 + 0x80d0 (96, 0x90 apart) sets the vtable
-// o_vt_10AttractPed, fills their free list (+0x3600..+0x365f) with 0..95 and its count +0x3660 with 0; sets the vtable
-// o_vt_14CorpseStrategy at +4 of the three strategies at +0x1aace0 (0x50 apart); constructs the four huds at +0x1abe50
-// (0xa00 apart, Hud::Hud), the ten rigid bodies at +0x1b1e10 + 0x10 (0x110 apart), the ambient sound manager at
-// +0x1b2a50 and the phone sound at +0x1b3950. Returns this.
-// s2 this, s0 the object, s1 the count, s3 -1.
+// o_vt_10AttractPed, fills their free list (+0x3600..+0x365f) with 0..95 and its count +0x3660 with 0; sets the
+// vtable o_vt_14CorpseStrategy at +4 of the three strategies at +0x1aace0 (0x50 apart); constructs the four huds at
+// +0x1abe50 (0xa00 apart, Hud::Hud), the ten rigid bodies at +0x1b1e10 + 0x10 (0x110 apart), the ambient sound
+// manager at +0x1b2a50 and the phone sound at +0x1b3950. Returns this. s2 this, s0 the object, s1 the count, s3 -1.
 TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
 {
     enum

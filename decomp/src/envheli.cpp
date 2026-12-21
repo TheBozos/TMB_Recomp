@@ -252,8 +252,8 @@ TMB_RESUMES(0x129568, 0x1295a8u);
 
 // void EnvHeli::UpdateTrans(void): the velocity (+0x30) turned by the matrix at +0x40 (mathfMulTransVec into sp) is
 // added to the cs's (+0x90) position (+0x10, mathfAddVector); the cs's height (+0x18) eases toward HELI_HEIGHT
-// (smoothEasyIn with the constants at 0x4f7dd0, 0x4f7dd4), and the cs is placed again in the grid
-// (hdReparentCsGrid). s0 this.
+// (smoothEasyIn with the constants at 0x4f7dd0, 0x4f7dd4), and the cs is placed again in the grid (hdReparentCsGrid).
+// s0 this.
 TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
 {
     uint32_t cs;
@@ -406,14 +406,14 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
 }
 TMB_RESUMES(0x129f90, 0x129fc8u, 0x129fd4u, 0x129ff0u);
 TMB_WAITS(0x129f90);
-// void EnvHeli::InitAfter(void): sets up the environment helicopter's five attract points (+0xa0, 0x30 bytes each:
-// +0 the position (mathfSetFVector, z HELI_HEIGHT), +0x10 the neighbour count, +0x14.. the neighbours): 0 (100, 453)
+// void EnvHeli::InitAfter(void): sets up the environment helicopter's five attract points (+0xa0, 0x30 bytes each: +0
+// the position (mathfSetFVector, z HELI_HEIGHT), +0x10 the neighbour count, +0x14.. the neighbours): 0 (100, 453)
 // with neighbours 1, 2, 3, 4 (+0x20 4); 1 (-1014, -329) with 2, 3, 4; 2 (-1208, 1143) with 1, 3, 4; 3 (1121, 1286)
-// with 1, 2, 4; 4 (1228, -210) with 1, 2, 3. Then a cs (csCreate into +0x90,
-// hierCsAddToCsList when made), its bytes +0xc/+0xd = 1, its first word = the hierarchy +0x294, added to interactives
-// as kind 5 (Add(interactives, 5, this, cs + 0x10)) with the id in bits 7..17 of the node's first word,
-// registerFodderLock(game, cs + 0x10), +8 (state) = 0, Regen(this) and the tail jump initHelicopterSound(this +
-// 0x29c). s4 this, s3 the attract point, s5..s0 the constants 1, 2, 4, 3.
+// with 1, 2, 4; 4 (1228, -210) with 1, 2, 3. Then a cs (csCreate into +0x90, hierCsAddToCsList when made), its bytes
+// +0xc/+0xd = 1, its first word = the hierarchy +0x294, added to interactives as kind 5 (Add(interactives, 5, this,
+// cs + 0x10)) with the id in bits 7..17 of the node's first word, registerFodderLock(game, cs + 0x10), +8 (state) =
+// 0, Regen(this) and the tail jump initHelicopterSound(this + 0x29c). s4 this, s3 the attract point, s5..s0 the
+// constants 1, 2, 4, 3.
 TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
 {
     enum

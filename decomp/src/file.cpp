@@ -34,7 +34,7 @@ using tmb::decomp::element;
 using tmb::decomp::records::CdFileSystemEntry;
 using tmb::decomp::records::SceCdlFile;
 
-// getNgpFilesLoaded()
+// int getNgpFilesLoaded(void)
 TMB_ROUTINE(0x1c25a0, "getNgpFilesLoaded__Fv", leaf, v0)
 {
     const int8_t fileStatus_74 = element<&GameData::fileStatus>(sym::fileStatus + 0x74).lowByte;
@@ -44,7 +44,7 @@ TMB_ROUTINE(0x1c25a0, "getNgpFilesLoaded__Fv", leaf, v0)
     call.leave(3, 0x4a0000u); // v1
 }
 
-// getResFilesLoaded()
+// int getResFilesLoaded(void)
 TMB_ROUTINE(0x1c25b0, "getResFilesLoaded__Fv", leaf, v0)
 {
     const int8_t fileStatus_b0 = element<&GameData::fileStatus>(sym::fileStatus + 0xb0).lowByte;
@@ -54,7 +54,7 @@ TMB_ROUTINE(0x1c25b0, "getResFilesLoaded__Fv", leaf, v0)
     call.leave(3, 0x4a0000u); // v1
 }
 
-// getNextNgpLoadAddr()
+// int getNextNgpLoadAddr(void)
 TMB_ROUTINE(0x1c25c0, "getNextNgpLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_74 = element<&GameData::fileStatus>(sym::fileStatus + 0x74).lowByte;
@@ -65,7 +65,7 @@ TMB_ROUTINE(0x1c25c0, "getNextNgpLoadAddr__Fv", leaf, v0)
     call.leave(3, (sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_74)) << 2))); // v1
 }
 
-// getNextTexLoadAddr()
+// int getNextTexLoadAddr(void)
 TMB_ROUTINE(0x1c25e0, "getNextTexLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_38 = element<&GameData::fileStatus>(sym::fileStatus + 0x38).lowByte;
@@ -76,7 +76,7 @@ TMB_ROUTINE(0x1c25e0, "getNextTexLoadAddr__Fv", leaf, v0)
     call.leave(3, ((static_cast<uint32_t>(static_cast<int32_t>(fileStatus_38)) << 2) + sym::fileStatus.address)); // v1
 }
 
-// getNextResLoadAddr()
+// int getNextResLoadAddr(void)
 TMB_ROUTINE(0x1c2600, "getNextResLoadAddr__Fv", leaf, v0)
 {
     const int8_t fileStatus_b0 = element<&GameData::fileStatus>(sym::fileStatus + 0xb0).lowByte;
@@ -87,7 +87,7 @@ TMB_ROUTINE(0x1c2600, "getNextResLoadAddr__Fv", leaf, v0)
     call.leave(3, (sym::fileStatus.address + (static_cast<uint32_t>(static_cast<int32_t>(fileStatus_b0)) << 2))); // v1
 }
 
-// getMaxTexAddr(int)
+// int getMaxTexAddr(int tableIndex)
 TMB_ROUTINE(0x1c26f8, "getMaxTexAddr__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -99,7 +99,7 @@ TMB_ROUTINE(0x1c26f8, "getMaxTexAddr__Fi", leaf, v0)
     call.leave(4, (arg0 << 1)); // a0
 }
 
-// getMaxResAddr(int)
+// int getMaxResAddr(int tableIndex)
 TMB_ROUTINE(0x1c2710, "getMaxResAddr__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -111,7 +111,7 @@ TMB_ROUTINE(0x1c2710, "getMaxResAddr__Fi", leaf, v0)
     call.leave(4, (arg0 << 1)); // a0
 }
 
-// setMaxTexId(int, unsigned short)
+// int setMaxTexId(int tableIndex, unsigned short texId)
 TMB_ROUTINE(0x1c2728, "setMaxTexId__FiUs", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -122,7 +122,7 @@ TMB_ROUTINE(0x1c2728, "setMaxTexId__FiUs", leaf, v0)
     call.leave(4, (arg0 << 1)); // a0
 }
 
-// setMaxTexAddr(int, unsigned short)
+// int setMaxTexAddr(int tableIndex, unsigned short address)
 TMB_ROUTINE(0x1c2740, "setMaxTexAddr__FiUs", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -133,7 +133,7 @@ TMB_ROUTINE(0x1c2740, "setMaxTexAddr__FiUs", leaf, v0)
     call.leave(4, (arg0 << 1)); // a0
 }
 
-// setMaxResAddr(int, unsigned short)
+// int setMaxResAddr(int tableIndex, unsigned short address)
 TMB_ROUTINE(0x1c2758, "setMaxResAddr__FiUs", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -144,7 +144,7 @@ TMB_ROUTINE(0x1c2758, "setMaxResAddr__FiUs", leaf, v0)
     call.leave(4, (arg0 << 1)); // a0
 }
 
-// getTexFilesLoaded()
+// int getTexFilesLoaded(void)
 TMB_ROUTINE(0x1c2590, "getTexFilesLoaded__Fv", leaf, v0)
 {
     const int8_t fileStatus_38 = element<&GameData::fileStatus>(sym::fileStatus + 0x38).lowByte;
@@ -154,7 +154,7 @@ TMB_ROUTINE(0x1c2590, "getTexFilesLoaded__Fv", leaf, v0)
     call.leave(3, 0x4a0000u); // v1
 }
 
-// getMaxTexId(int)
+// int getMaxTexId(int tableIndex)
 TMB_ROUTINE(0x1c26e0, "getMaxTexId__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -166,7 +166,7 @@ TMB_ROUTINE(0x1c26e0, "getMaxTexId__Fi", leaf, v0)
     call.leave(4, (arg0 << 1)); // a0
 }
 
-// fourCharsToInt(int)
+// int fourCharsToInt(int offset)
 TMB_ROUTINE(0x1c3088, "fourCharsToInt__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -191,7 +191,7 @@ TMB_ROUTINE(0x1c3698, "fileOutputTime__Fv", leaf, none)
 
 }
 
-// getNgpAddr(int)
+// int getNgpAddr(int fileIndex)
 TMB_ROUTINE(0x1c2620, "getNgpAddr__Fi", leaf, v0)
 {
     const int8_t fileStatus_74 = element<&GameData::fileStatus>(sym::fileStatus + 0x74).lowByte;
@@ -213,7 +213,7 @@ TMB_ROUTINE(0x1c2620, "getNgpAddr__Fi", leaf, v0)
     }
 }
 
-// getTexAddr(int)
+// int getTexAddr(int fileIndex)
 TMB_ROUTINE(0x1c2650, "getTexAddr__Fi", leaf, v0)
 {
     const int8_t fileStatus_38 = element<&GameData::fileStatus>(sym::fileStatus + 0x38).lowByte;
@@ -235,7 +235,7 @@ TMB_ROUTINE(0x1c2650, "getTexAddr__Fi", leaf, v0)
     }
 }
 
-// getResAddr(int)
+// int getResAddr(int fileIndex)
 TMB_ROUTINE(0x1c2680, "getResAddr__Fi", leaf, v0)
 {
     const int8_t fileStatus_b0 = element<&GameData::fileStatus>(sym::fileStatus + 0xb0).lowByte;
@@ -257,7 +257,7 @@ TMB_ROUTINE(0x1c2680, "getResAddr__Fi", leaf, v0)
     }
 }
 
-// getGenericName(int)
+// char *getGenericName(int fileIndex)
 TMB_ROUTINE(0x1c26b0, "getGenericName__Fi", leaf, v0)
 {
     const int8_t fileStatus_74 = element<&GameData::fileStatus>(sym::fileStatus + 0x74).lowByte;
@@ -292,8 +292,8 @@ TMB_ROUTINE(0x1c30d0, "twoCharsToShort__Fi", leaf, v0)
     call.leave(5, (arg0 + sym::cdSectorBuffer.address)); // a1
 }
 
-// bool fileStringCompare(char *a, char *b): the two names equal over their first 16 characters (or up to the end of
-// both). a3 keeps a, a2 the index.
+// bool fileStringCompare(char *first, char *second): the two names equal over their first 16 characters (or up to the
+// end of both). a3 keeps a, a2 the index.
 TMB_ROUTINE(0x1c3570, "fileStringCompare__FPcT0", calls, v0)
 {
     enum
@@ -397,8 +397,8 @@ TMB_ROUTINE(0x1c2c28, "filePrintFileStatus__Fv", leaf, none)
 }
 TMB_WAITS(0x1c2c28);
 
-// void fileInitBeforeDbLoad(void): clears three 14-entry halfword tables of fileStatus (+0x130, +0x14c, +0x168),
-// last entry first. v0 walks the third table, v1 counts down from 13.
+// void fileInitBeforeDbLoad(void): clears three 14-entry halfword tables of fileStatus (+0x130, +0x14c, +0x168), last
+// entry first. v0 walks the third table, v1 counts down from 13.
 TMB_ROUTINE(0x1c2bf0, "fileInitBeforeDbLoad__Fv", calls, none)
 {
     enum
@@ -672,10 +672,10 @@ TMB_ROUTINE(0x1c2810, "getIdxOfName__FPc", calls, v0)
         {
             const uint32_t s1Value = kNames;
             const uint32_t a1Value = call.reg(a1) + call.reg(s0);
-            const uint64_t s3Value = call.reg64(s3);
-            const uint32_t a1Value2 = a1Value + s1Value;
-            call.leave64(a0, s3Value);
-            call.leave(a1, a1Value2);
+            const uint64_t first = call.reg64(s3);
+            const uint32_t second = a1Value + s1Value;
+            call.leave64(a0, first);
+            call.leave(a1, second);
             call.leave(s1, s1Value);
             names = call.reg(s1);
         }
@@ -1069,23 +1069,22 @@ readyAgain:
 TMB_RESUMES(0x1c24e8, 0x1c2500u, 0x1c2508u, 0x1c2510u, 0x1c2518u, 0x1c2520u, 0x1c2530u, 0x1c253cu, 0x1c2544u, 0x1c254cu, 0x1c2550u, 0x1c2558u, 0x1c2568u, 0x1c2570u, 0x1c2578u);
 TMB_WAITS(0x1c24e8);
 
-// void fileMakeDirTree(void): builds the cached CD directory tree in printf from the ISO 9660 volume.
-// Own 0x10e0-byte frame (registers saved at sp+0x1040..0x10d0); cdReadMode = {20, 1, 0}. cdSectorBuffer (0x810
-// bytes) and printf (0x8001 bytes) are cleared; sector 16 (the volume descriptor) is read
-// (fileCdRead(1, 16, cdSectorBuffer)) and the root directory's extent (fourCharsToInt(0x9e)) and sector count
-// ((size at 0xa6 + 0x7ff) >> 11) are queued in a list at sp+0 (16 bytes an entry: sector, count; sp+0x1008 the
-// count queued, sp+0x100c the next one, sp+0x1014 = sp+8 the counts' column). Each queued directory is read sector
-// by sector into cdSectorBuffer; each record (length byte at +0; extent +2, size +0xa, flags +0x19, name length +0x20,
-// name +0x21) makes a 0x20-byte TOC entry at s3 (name at +0 (the name 0x0 gives "."), +0x10 the extent, +0x14 the
-// flags, +0x18 the size); entries other than "." / ".." are added to the current directory entry's list (+0x1c +
-// 4n, count +0x16). Name 0x01 ("..") skips it; name 0x00 in a queued directory past the first looks up its parent
-// with fileHierAddrOfSect (a miss prints "fileMakeDirTree(%p); Shit, it didn't work. I hit a directory I haven't
-// cached." with printf). A directory record (flags 2) not yet queued is queued, and leaves room for its
-// own entries: 0xa0 bytes per sector of it. t0 the sector buffer's address (kept at sp+0x1030 across calls,
-// 128-bit), s1 the record's offset, s2 its name-length offset, fp the same, s3 the TOC entry, s5 the current
-// directory's entry, s4 the size, s6 the extent, s7 the current directory's child count, s0 the sector index /
-// added flag, sp+0x1000/0x1004 the directory's start and sector count, sp+0x1018 the sector index, sp+0x101c the
-// next queue slot, sp+0x1020 the queue entry being walked.
+// void fileMakeDirTree(void): builds the cached CD directory tree in printf from the ISO 9660 volume. Own 0x10e0-byte
+// frame (registers saved at sp+0x1040..0x10d0); cdReadMode = {20, 1, 0}. cdSectorBuffer (0x810 bytes) and printf
+// (0x8001 bytes) are cleared; sector 16 (the volume descriptor) is read (fileCdRead(1, 16, cdSectorBuffer)) and the
+// root directory's extent (fourCharsToInt(0x9e)) and sector count ((size at 0xa6 + 0x7ff) >> 11) are queued in a list
+// at sp+0 (16 bytes an entry: sector, count; sp+0x1008 the count queued, sp+0x100c the next one, sp+0x1014 = sp+8 the
+// counts' column). Each queued directory is read sector by sector into cdSectorBuffer; each record (length byte at
+// +0; extent +2, size +0xa, flags +0x19, name length +0x20, name +0x21) makes a 0x20-byte TOC entry at s3 (name at +0
+// (the name 0x0 gives "."), +0x10 the extent, +0x14 the flags, +0x18 the size); entries other than "." / ".." are
+// added to the current directory entry's list (+0x1c + 4n, count +0x16). Name 0x01 ("..") skips it; name 0x00 in a
+// queued directory past the first looks up its parent with fileHierAddrOfSect (a miss prints "fileMakeDirTree(%p);
+// Shit, it didn't work. I hit a directory I haven't cached." with printf). A directory record (flags 2) not yet
+// queued is queued, and leaves room for its own entries: 0xa0 bytes per sector of it. t0 the sector buffer's address
+// (kept at sp+0x1030 across calls, 128-bit), s1 the record's offset, s2 its name-length offset, fp the same, s3 the
+// TOC entry, s5 the current directory's entry, s4 the size, s6 the extent, s7 the current directory's child count, s0
+// the sector index / added flag, sp+0x1000/0x1004 the directory's start and sector count, sp+0x1018 the sector index,
+// sp+0x101c the next queue slot, sp+0x1020 the queue entry being walked.
 TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
 {
     uint64_t dirSectorCount3;
@@ -1772,11 +1771,11 @@ componentDone:
 child:
     {
         const uint32_t directoryEntryPlus28 = directoryEntry + 0x1c;
-        const uint64_t s4Value3 = call.reg64(s4);
+        const uint64_t second2 = call.reg64(s4);
         const uint32_t s0Value = directoryEntryPlus28 + call.reg(s5);
-        const uint32_t a0Value3 = call.read<uint32_t>(s0Value);
-        call.leave(a0, a0Value3);
-        call.leave64(a1, s4Value3);
+        const uint32_t first = call.read<uint32_t>(s0Value);
+        call.leave(a0, first);
+        call.leave64(a1, second2);
         call.leave(s0, s0Value);
         childSlot = call.reg(s0);
         call.leave(s2, directoryEntryPlus28);
@@ -1893,11 +1892,11 @@ tryRest:
     call.leave(s4, childIndex << 2);
 restChild:
     {
-        const uint64_t fpValue2 = call.reg64(fp);
+        const uint64_t second = call.reg64(fp);
         const uint32_t s0Value2 = childList + call.reg(s4);
-        const uint32_t a0Value5 = call.read<uint32_t>(s0Value2);
-        call.leave(a0, a0Value5);
-        call.leave64(a1, fpValue2);
+        const uint32_t first2 = call.read<uint32_t>(s0Value2);
+        call.leave(a0, first2);
+        call.leave64(a1, second);
         call.leave(s0, s0Value2);
         childSlot = call.reg(s0);
     }

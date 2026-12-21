@@ -32,8 +32,8 @@ namespace
     constexpr uint32_t kBase = 0, kBlock = 4, kQwc = 8;
 }
 
-// int getFIFOindex(ViBuf *vb, void *at): the 2 KB slot of the ring an address is in, 0 at the current block's end
-// (as a physical address: the low 28 bits).
+// int getFIFOindex(ViBuf *viBuf, void *address): the 2 KB slot of the ring an address is in, 0 at the current block's
+// end (as a physical address: the low 28 bits).
 TMB_ROUTINE(0x202438, "getFIFOindex__FP5ViBufPv", leaf, v0)
 {
     const uint32_t viBuf = call.arg(0);
@@ -272,10 +272,10 @@ afterViBufReset:
 TMB_RESUMES(0x202580, 0x2025d4u, 0x2025e0u);
 TMB_WAITS(0x202580);
 
-// int viBufReset(ViBuf *f): isActive (+0x44) = 1; dmaStart (+0xc), dmaN (+0x10), readBytes (+0x14), count_ts (+0x58),
-// wt_ts (+0x5c) = 0; every TimeStamp (0x18 bytes) {pts, dts = -1; pos, len = 0}; the DMA chain: tag i = scTag2(ref (3),
-// data + i * 2048, 0x80 qwc), then a next (2) tag back to the first; D4_QWC (0x1000b420) = 0, D4_MADR (0x1000b410) =
-// data, D4_TADR (0x1000b430) = tag (both & 0x0fffffff); setD4_CHCR(5). Returns 1.
+// int viBufReset(ViBuf *viBuf): isActive (+0x44) = 1; dmaStart (+0xc), dmaN (+0x10), readBytes (+0x14), count_ts
+// (+0x58), wt_ts (+0x5c) = 0; every TimeStamp (0x18 bytes) {pts, dts = -1; pos, len = 0}; the DMA chain: tag i =
+// scTag2(ref (3), data + i * 2048, 0x80 qwc), then a next (2) tag back to the first; D4_QWC (0x1000b420) = 0, D4_MADR
+// (0x1000b410) = data, D4_TADR (0x1000b430) = tag (both & 0x0fffffff); setD4_CHCR(5). Returns 1.
 TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
 {
     uint64_t videoDec;
@@ -1419,8 +1419,8 @@ afterSignalSema:
 TMB_RESUMES(0x202b68, 0x202bd4u, 0x202c20u, 0x202c34u, 0x202c58u, 0x202c70u, 0x202c78u, 0x202c88u, 0x202c94u, 0x202ca4u, 0x202cccu, 0x202d54u, 0x202d60u, 0x202d6cu, 0x202d70u, 0x202da8u, 0x202dacu, 0x202db8u, 0x202de8u, 0x202e04u, 0x202e3cu, 0x202e40u, 0x202e5cu);
 TMB_WAITS(0x202b68);
 
-// int viBufDelete(ViBuf *f): setD4_CHCR(5); D4_QWC, D4_MADR, D4_TADR (0x1000b420, b410, b430) = 0; DeleteSema(sema
-// (+0x40)). Returns 1.
+// int viBufDelete(ViBuf *viBuf): setD4_CHCR(5); D4_QWC, D4_MADR, D4_TADR (0x1000b420, b410, b430) = 0;
+// DeleteSema(sema (+0x40)). Returns 1.
 TMB_ROUTINE(0x202e88, "viBufDelete__FP5ViBuf", calls, none)
 {
     enum
@@ -1872,9 +1872,9 @@ finish:
 }
 TMB_RESUMES(0x202fc0, 0x202ff0u, 0x203040u, 0x20304cu, 0x203074u, 0x2030bcu, 0x2030d4u, 0x2030dcu, 0x2030e0u, 0x2030ecu, 0x20311cu, 0x203120u);
 
-// int viBufPutTs(ViBuf *f, TimeStamp *ts): under the semaphore: when count_ts (+0x58) < n_ts (+0x54): viBufModifyPts(f,
-// ts), and unless both pts and dts are negative the stamp is stored at wt_ts (+0x5c; 0x18 bytes: pts, dts, pos, len),
-// count_ts + 1, wt_ts = (wt_ts + 1) % n_ts; returns 1 when stored (or both negative), else 0.
+// int viBufPutTs(ViBuf *viBuf, TimeStamp *timeStamp): under the semaphore: when count_ts (+0x58) < n_ts (+0x54):
+// viBufModifyPts(f, ts), and unless both pts and dts are negative the stamp is stored at wt_ts (+0x5c; 0x18 bytes:
+// pts, dts, pos, len), count_ts + 1, wt_ts = (wt_ts + 1) % n_ts; returns 1 when stored (or both negative), else 0.
 TMB_ROUTINE(0x203130, "viBufPutTs__FP5ViBufP9TimeStamp", calls, none)
 {
     uint64_t pts;
@@ -2021,10 +2021,10 @@ afterSignalSema:
 TMB_RESUMES(0x203130, 0x203158u, 0x203174u, 0x203190u, 0x2031ecu, 0x2031f8u, 0x203200u);
 TMB_WAITS(0x203130);
 
-// int viBufGetTs(ViBuf *f, TimeStamp *ts): the stamp for the data the IPU is decoding: the position = D4_MADR
-// (0x1000b410) - IPU_BP's (0x10002020) FP + IFC quadwords * 16 + the saved BP (+0x38) bits / 8, wrapped by buffSize
-// (divu). ts = {-1, -1}; under the semaphore, of the count_ts stamps from the oldest the first whose range holds the
-// position is returned in ts (pts, dts) and removed (pts/dts = -1, count_ts - 1). Returns 1.
+// int viBufGetTs(ViBuf *viBuf, TimeStamp *timeStamp): the stamp for the data the IPU is decoding: the position =
+// D4_MADR (0x1000b410) - IPU_BP's (0x10002020) FP + IFC quadwords * 16 + the saved BP (+0x38) bits / 8, wrapped by
+// buffSize (divu). ts = {-1, -1}; under the semaphore, of the count_ts stamps from the oldest the first whose range
+// holds the position is returned in ts (pts, dts) and removed (pts/dts = -1, count_ts - 1). Returns 1.
 TMB_ROUTINE(0x203220, "viBufGetTs__FP5ViBufP9TimeStamp", calls, none)
 {
     uint32_t countTs2;

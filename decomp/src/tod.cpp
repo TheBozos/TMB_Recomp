@@ -57,14 +57,14 @@ using tmb::decomp::records::ResetTodSlot;
 using tmb::decomp::records::TodInfo14;
 using tmb::decomp::records::CTODLinkList;
 
-// todDisable()
+// void todDisable(void)
 TMB_ROUTINE(0x1f8438, "todDisable__Fv", leaf, none)
 {
     sdata->todTimeOfDayOn = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     sdata->todSetTimeOfDay = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
-// todGetAmbient(PfT0T0)
+// float todGetAmbient(float *red, float *green, float *blue)
 TMB_ROUTINE(0x1f8448, "todGetAmbient__FPfT0T0", leaf, f0)
 {
     const float todAmbientRed = std::bit_cast<float>(sdata->todAmbientRed);
@@ -788,8 +788,8 @@ TMB_RESUMES(0x1f8468, 0x1f84c8u);
 // (0x70 bytes, from +0x3f0 down) cleared. Each of the 12 todInfo entries i (0x80 bytes) is filled from
 // todCalculateValue(i, lo, hi): +4/+8/+0xc (10, 30), +0x10 = 3000, +0x14 = +0x1c = 8000, +0x18 = 255, +0x20..+0x28
 // (20, 50), +0x2c..+0x34 (20, 90), +0x38 = 0, +0x40 (70, 70), +0x44/+0x48 (70, 200), +0x4c = 20, +0x50..+0x58 = 128,
-// +0x60 = 0, +0x64..+0x7c = 1.0. Then the hours (+0 of each entry: 0, 2, 4, ... 22), the sun angles (+0x3c: 270,
-// 300, 330, 0, 30, ... 240), the sky modes (+0x5c) and +0x23c, +0x33c are set. f20..f29 saved at sp+0x60..sp+0xa8.
+// +0x60 = 0, +0x64..+0x7c = 1.0. Then the hours (+0 of each entry: 0, 2, 4, ... 22), the sun angles (+0x3c: 270, 300,
+// 330, 0, 30, ... 240), the sky modes (+0x5c) and +0x23c, +0x33c are set. f20..f29 saved at sp+0x60..sp+0xa8.
 TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
 {
     uint32_t todInfo;

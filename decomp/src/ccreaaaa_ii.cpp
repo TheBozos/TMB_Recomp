@@ -18,8 +18,8 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
 
-// void hierSetDmaIntHandler(void): installs hierDmaHandler as the handler of DMA channel 1 (VIF1):
-// AddDmacHandler(1, hierDmaHandler, 0). Frame kept in fp, as the original.
+// void hierSetDmaIntHandler(void): installs hierDmaHandler as the handler of DMA channel 1 (VIF1): AddDmacHandler(1,
+// hierDmaHandler, 0). Frame kept in fp, as the original.
 TMB_ROUTINE(0x1d5150, "hierSetDmaIntHandler__Fv", calls, none)
 {
     enum
@@ -104,11 +104,11 @@ done:
 TMB_RESUMES(0x1d5190, 0x1d51bcu, 0x1d51c8u);
 TMB_PORT_ORIGINAL(0x1d5190);
 TMB_WAITS(0x1d5190);
-// void hierFlushObjQ(void): with objects queued (objsInPacket or objsInAlphaPacket not 0) kicks the VIF1 DMA
-// channel (D1) on dmaVu1's current packet: D1_QWC = 0, D1_TADR = dmaVu1's packet[dmaVu1 +0xc] & 0x7fffffff, D1_CHCR
-// = 0x145 (start, chain mode, tag transfer), each through its native-instruction hook first (at holds 0x10010000,
-// the base the original addresses them from); then objsInPacket = objsInAlphaPacket = 0. A frame-pointer frame (fp
-// saved at sp+0, fp = sp).
+// void hierFlushObjQ(void): with objects queued (objsInPacket or objsInAlphaPacket not 0) kicks the VIF1 DMA channel
+// (D1) on dmaVu1's current packet: D1_QWC = 0, D1_TADR = dmaVu1's packet[dmaVu1 +0xc] & 0x7fffffff, D1_CHCR = 0x145
+// (start, chain mode, tag transfer), each through its native-instruction hook first (at holds 0x10010000, the base
+// the original addresses them from); then objsInPacket = objsInAlphaPacket = 0. A frame-pointer frame (fp saved at
+// sp+0, fp = sp).
 TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
 {
     uint32_t objsInAlphaPacket;

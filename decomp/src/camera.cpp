@@ -43,6 +43,7 @@ using namespace tmb::decomp::frames;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::FVector;
 
+// int Camera::SetDeathPOV(int view)
 // SetDeathPOV__6Camerai
 TMB_ROUTINE(0x114ab8, "SetDeathPOV__6Camerai", leaf, v0)
 {
@@ -57,6 +58,7 @@ TMB_ROUTINE(0x114ab8, "SetDeathPOV__6Camerai", leaf, v0)
     call.leave(5, (arg1 << 2)); // a1
 }
 
+// int Camera::UpdateDeathPullBack(int view)
 // UpdateDeathPullBack__6Camerai
 TMB_ROUTINE(0x115078, "UpdateDeathPullBack__6Camerai", leaf, v0)
 {
@@ -563,10 +565,10 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
 }
 TMB_RESUMES(0x113050, 0x1130e4u, 0x1130f8u, 0x113110u, 0x11312cu, 0x11314cu);
 TMB_WAITS(0x113050);
-// void Camera::Init(void): for each of the +0x43e0 views (per-view arrays of words indexed by view, 0x390-byte
-// blocks from the camera for the +0x20 copy): +0x42a0[i] = the view's cs (viewGetViewCs(i)) and also the block's
-// +0x20, +0x42b0[i] = 0, +0x42c0[i] = 0, +0x0[i] (the POV) = 2, SetCameraPOV(this, i, 2); +0x43e4[i] = 1, +0x4310[i]
-// = 0.09f, +0x43f4[i] = 0, +0x4380[i] = 0.018f, +0x4404[i] = 0, the 16-byte vector +0x4260 + i * 16 = (0, 0, 0)
+// void Camera::Init(void): for each of the +0x43e0 views (per-view arrays of words indexed by view, 0x390-byte blocks
+// from the camera for the +0x20 copy): +0x42a0[i] = the view's cs (viewGetViewCs(i)) and also the block's +0x20,
+// +0x42b0[i] = 0, +0x42c0[i] = 0, +0x0[i] (the POV) = 2, SetCameraPOV(this, i, 2); +0x43e4[i] = 1, +0x4310[i] =
+// 0.09f, +0x43f4[i] = 0, +0x4380[i] = 0.018f, +0x4404[i] = 0, the 16-byte vector +0x4260 + i * 16 = (0, 0, 0)
 // (mathfSetFVector); +0x4330/+0x43b0/+0x4350/+0x4390/+0x43a0[i] = 0.0f, +0x4434[i] = +0x4464[i] = 1;
 // MotionBlurAA::setEnable(false, i). s2 this, s3 the view, s0 i * 4, f20 0.0f (saved at sp+0xd0), s1 1; the array
 // addresses kept at sp+0..0x24 and in fp, s4..s7.
@@ -2083,39 +2085,35 @@ done:
 TMB_RESUMES(0x114de0, 0x114e98u, 0x114eb8u, 0x114ec8u, 0x114ed4u, 0x114f40u, 0x114f6cu, 0x114f78u, 0x114fa4u, 0x114fb4u);
 TMB_WAITS(0x114de0);
 // void Camera::Update(void): updates the camera of each view i < this +0x43e0. Per view: its collision space cs =
-// this +0x42a0[i] (position +0x10, matrix +0x20, angles +0x60), an enable word +0x42b0[i], the vehicle v =
-// this +0x42c0[i] (position +0x1d0, height +0x39c, cs +0x2018) and the mode this +4i; views lacking any of the three
-// are skipped. Per-view vectors are 16 bytes apart (this +0x4160 + 16i the camera point, +0x41a0 + 16i the look
-// point, +0x4220 + 16i the vehicle's last position), floats 4 bytes apart (+0x42d0 / +0x4300 the wanted height /
-// distance, +0x43c0 / +0x43d0 their current values, +0x42e0 / +0x42f0 / +0x4310 / +0x4320 / +0x4330 / +0x4340 /
-// +0x4380 / +0x43b0 zoom and pitch state, flags +0x4404 reset, +0x4444 line of sight clear, +0x4454 pitch follow,
-// +0x43e4 LOS tests on, +0x43f4 / +0x4464 / +0x4474 ground handling); the LOS result buffer this +0xe60 + 0xc80i.
-// First cameraCheckForcePOV(this, i), updateMotionBlur(this, i), updateDeathPullBack(this, i).
-// - Modes 5 and 6 (orbiting the vehicle): the cs turns toward v's position raised by its height
-//   (mathfRotationFromPointToPoint; angles eased with smoothEasyInAngle: mode 5 x 0.03 and z 0.05, mode 6 x 0.1; y 0)
-//   and its matrix is rebuilt (mathfRotMatrixRPH). With the reset flag (and game mode 0) the cs is put at v + M *
-//   (0, -25, 7); the flag cleared. The cs is kept 7 over the ground (hdHatTest). Mode 6 eases the cs's x / y toward
-//   v's (0.1, 0.01) and raises z by 0.15. Mode 5, unless v's byte +0x480: hdLosTest(v, cs, the LOS buffer, 1);
-//   +0x4444[i] = no hit; with a valid hit (cameraIsValidLOSResult) the cs goes to the hit point pushed 25 along its
-//   normal.
-// - Mode 0 (hood): cs matrix = hoodCamMat * v's matrix (+0x50); cs position = v's cs position + M * (the offset at
-//   0x4e4ca0 with y = v +0x1f3c); a vehicle cs +0x48 under 0.8 switches the mode to 5.
-// - Other modes with the reset flag: the chase camera placed straight behind (angles (0, 0, v cs +0x68), offset
-//   (0, +0x42d0, +0x4300) raised by v's height), its points and current values reset.
-// - Other modes with v +0x3e0 zero: the camera follows v's moves, turns toward v + M_v * (0, 20, 0) (eased 0.09 /
-//   0.12) and eases its position toward v + M * (0, +0x42d0, height + 5) (0.15 with 0.02 / 0.01).
-// - Otherwise the chase camera: the pitch follows the slope (+0x4330, within 5 degrees, unless mode 4), height and
-//   distance eased toward their wanted values (sqrt of squares when they change), the camera point = v + M *
-//   offset; the look point eased; with +0x43e4 three hdLosTest probes (centre and +-0.5 sideways) shorten the
-//   distance to the nearest valid hit (mathfDist3); the camera point pulled along the look direction (mathfNormalize
-//   / mathfScaleVector), lifted with v's speed (character 0x60 with weapon 1 adds 3.3); kept 7 over drivable ground
-//   (hdHatTest, tireIsDrivableSlope); the zoom eased (0.5, 1.5 over 20 degrees of pitch); the cs angles from the look
-//   vector (mathfRotationFromVector) and its matrix rebuilt.
-// Then the view matrix is copied to this +0x4060 + 64i (mathfCopyMatrix), viewSetRearViewPos(v's cs, i) and
-// viewSetSkyTrans(cs position, i).
-// Frame 0x1e0: sp +0x40..+0xc0 scratch vectors, +0xd0 i, +0xd4 v, +0xd8.. +0x11c addresses kept across calls;
-// f20..f23 saved at +0x1c0..+0x1d8.
-// Registers: self (self) = this; fp = 4i (and s5); s7 the cs; s4 &mode (later 16i); others per section.
+// this +0x42a0[i] (position +0x10, matrix +0x20, angles +0x60), an enable word +0x42b0[i], the vehicle v = this
+// +0x42c0[i] (position +0x1d0, height +0x39c, cs +0x2018) and the mode this +4i; views lacking any of the three are
+// skipped. Per-view vectors are 16 bytes apart (this +0x4160 + 16i the camera point, +0x41a0 + 16i the look point,
+// +0x4220 + 16i the vehicle's last position), floats 4 bytes apart (+0x42d0 / +0x4300 the wanted height / distance,
+// +0x43c0 / +0x43d0 their current values, +0x42e0 / +0x42f0 / +0x4310 / +0x4320 / +0x4330 / +0x4340 / +0x4380 /
+// +0x43b0 zoom and pitch state, flags +0x4404 reset, +0x4444 line of sight clear, +0x4454 pitch follow, +0x43e4 LOS
+// tests on, +0x43f4 / +0x4464 / +0x4474 ground handling); the LOS result buffer this +0xe60 + 0xc80i. First
+// cameraCheckForcePOV(this, i), updateMotionBlur(this, i), updateDeathPullBack(this, i). - Modes 5 and 6 (orbiting
+// the vehicle): the cs turns toward v's position raised by its height (mathfRotationFromPointToPoint; angles eased
+// with smoothEasyInAngle: mode 5 x 0.03 and z 0.05, mode 6 x 0.1; y 0) and its matrix is rebuilt (mathfRotMatrixRPH).
+// With the reset flag (and game mode 0) the cs is put at v + M * (0, -25, 7); the flag cleared. The cs is kept 7 over
+// the ground (hdHatTest). Mode 6 eases the cs's x / y toward v's (0.1, 0.01) and raises z by 0.15. Mode 5, unless v's
+// byte +0x480: hdLosTest(v, cs, the LOS buffer, 1); +0x4444[i] = no hit; with a valid hit (cameraIsValidLOSResult)
+// the cs goes to the hit point pushed 25 along its normal. - Mode 0 (hood): cs matrix = hoodCamMat * v's matrix
+// (+0x50); cs position = v's cs position + M * (the offset at 0x4e4ca0 with y = v +0x1f3c); a vehicle cs +0x48 under
+// 0.8 switches the mode to 5. - Other modes with the reset flag: the chase camera placed straight behind (angles (0,
+// 0, v cs +0x68), offset (0, +0x42d0, +0x4300) raised by v's height), its points and current values reset. - Other
+// modes with v +0x3e0 zero: the camera follows v's moves, turns toward v + M_v * (0, 20, 0) (eased 0.09 / 0.12) and
+// eases its position toward v + M * (0, +0x42d0, height + 5) (0.15 with 0.02 / 0.01). - Otherwise the chase camera:
+// the pitch follows the slope (+0x4330, within 5 degrees, unless mode 4), height and distance eased toward their
+// wanted values (sqrt of squares when they change), the camera point = v + M * offset; the look point eased; with
+// +0x43e4 three hdLosTest probes (centre and +-0.5 sideways) shorten the distance to the nearest valid hit
+// (mathfDist3); the camera point pulled along the look direction (mathfNormalize / mathfScaleVector), lifted with v's
+// speed (character 0x60 with weapon 1 adds 3.3); kept 7 over drivable ground (hdHatTest, tireIsDrivableSlope); the
+// zoom eased (0.5, 1.5 over 20 degrees of pitch); the cs angles from the look vector (mathfRotationFromVector) and
+// its matrix rebuilt. Then the view matrix is copied to this +0x4060 + 64i (mathfCopyMatrix), viewSetRearViewPos(v's
+// cs, i) and viewSetSkyTrans(cs position, i). Frame 0x1e0: sp +0x40..+0xc0 scratch vectors, +0xd0 i, +0xd4 v, +0xd8..
+// +0x11c addresses kept across calls; f20..f23 saved at +0x1c0..+0x1d8. Registers: self (self) = this; fp = 4i (and
+// s5); s7 the cs; s4 &mode (later 16i); others per section.
 TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
 {
     uint32_t workZ;
@@ -3804,12 +3802,12 @@ afterHdLosTest2:
         {
             {
                 const uint32_t v0Value20 = call.reg(s3) + call.reg(s5);
-                const uint64_t s0Value9 = call.reg64(s0);
+                const uint64_t pointA3 = call.reg64(s0);
                 element<&Camera::losClear>(v0Value20) = 1u;
-                const uint64_t s2Value7 = call.reg64(s2);
+                const uint64_t pointB3 = call.reg64(s2);
                 call.leave(v0, v0Value20);
                 call.leave(v1, 1);
-                if (call.callGuest(8, kMathfDist3, kAfterMathfDist31, {argIn64(a0, s0Value9), argIn64(a1, s2Value7)})) return;
+                if (call.callGuest(8, kMathfDist3, kAfterMathfDist31, {argIn64(a0, pointA3), argIn64(a1, pointB3)})) return;
             }
         afterMathfDist31:
             call.leave(v0, call.reg(self) + 0x42f0);
@@ -3944,10 +3942,10 @@ afterHdLosTest4:
             {
                 f[20] = f[0];
                 as<CameraUpdateFrame>(call.sp())->losHit = 1u;
-                const uint64_t s0Value11 = call.reg64(s0);
-                const uint32_t a1Value4 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
+                const uint64_t pointA = call.reg64(s0);
+                const uint32_t pointB = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
                 call.leave(v1, 1);
-                if (call.callGuest(8, kMathfDist3, kAfterMathfDist34, {argIn64(a0, s0Value11), argIn(a1, a1Value4)})) return;
+                if (call.callGuest(8, kMathfDist3, kAfterMathfDist34, {argIn64(a0, pointA), argIn(a1, pointB)})) return;
             }
         afterMathfDist34:
             sum18 = bozo::fadd(ctx, f[20], f[0]);
@@ -4012,10 +4010,10 @@ afterCameraIsValidLOSResult5:
         {
             f[20] = f[0];
             as<CameraUpdateFrame>(call.sp())->losHit = 1u;
-            const uint64_t s0Value13 = call.reg64(s0);
-            const uint32_t a1Value6 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
+            const uint64_t pointA2 = call.reg64(s0);
+            const uint32_t pointB2 = call.sp() + offsetof(CameraUpdateFrame, offsetXY);
             call.leave(v1, 1);
-            if (call.callGuest(8, kMathfDist3, kAfterMathfDist36, {argIn64(a0, s0Value13), argIn(a1, a1Value6)})) return;
+            if (call.callGuest(8, kMathfDist3, kAfterMathfDist36, {argIn64(a0, pointA2), argIn(a1, pointB2)})) return;
         }
     afterMathfDist36:
         sum19 = bozo::fadd(ctx, f[20], f[0]);

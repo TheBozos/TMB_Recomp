@@ -72,7 +72,7 @@ using tmb::decomp::records::FxParticleAge;
 using tmb::decomp::records::FxListEntry;
 using tmb::decomp::records::FVector;
 
-// particleInitializeMaximums()
+// int particleInitializeMaximums(void)
 TMB_ROUTINE(0x1dfa38, "particleInitializeMaximums__Fv", leaf, v0)
 {
     call.write<int32_t>(0x6879a8u, 128);
@@ -88,7 +88,7 @@ TMB_ROUTINE(0x1dfa38, "particleInitializeMaximums__Fv", leaf, v0)
     call.leave(4, 0x100u); // a0
 }
 
-// spritePacketInit(_ParticleType *)
+// int spritePacketInit(_ParticleType *particleType)
 TMB_ROUTINE(0x1e0d88, "spritePacketInit__FP13_ParticleType", leaf, v0)
 {
     const uint32_t fx = call.arg(0);
@@ -105,7 +105,7 @@ TMB_ROUTINE(0x1e0d88, "spritePacketInit__FP13_ParticleType", leaf, v0)
     call.leave(6, value); // a2
 }
 
-// texSpritePacketInit(_ParticleType *)
+// int texSpritePacketInit(_ParticleType *particleType)
 TMB_ROUTINE(0x1e12a8, "texSpritePacketInit__FP13_ParticleType", leaf, v0)
 {
     const uint32_t fx = call.arg(0);
@@ -128,7 +128,7 @@ TMB_ROUTINE(0x1e74b8, "particleUpdatePickupFX__FP3_csi", leaf, none)
 
 }
 
-// particleGetLensFlareInfo(HierLensFlareList **, int *, int)
+// int particleGetLensFlareInfo(HierLensFlareList **flareList, int *numEntries, int view)
 TMB_ROUTINE(0x1dfc10, "particleGetLensFlareInfo__FPP17HierLensFlareListPii", leaf, v0)
 {
     const uint32_t arg2 = call.arg(2);
@@ -158,7 +158,7 @@ TMB_ROUTINE(0x1dfc10, "particleGetLensFlareInfo__FPP17HierLensFlareListPii", lea
     }
 }
 
-// particleSetLensFlareNumEntries(int, int)
+// int particleSetLensFlareNumEntries(int numEntries, int view)
 TMB_ROUTINE(0x1dfc58, "particleSetLensFlareNumEntries__Fii", leaf, v0)
 {
     const uint32_t arg1 = call.arg(1);
@@ -169,7 +169,7 @@ TMB_ROUTINE(0x1dfc58, "particleSetLensFlareNumEntries__Fii", leaf, v0)
     call.leave(5, (((arg1 & 0x1u) << 2) + sym::lensFlareIndex.address)); // a1
 }
 
-// particleGetParticle(int)
+// _ParticleType *particleGetParticle(int index)
 TMB_ROUTINE(0x1e7088, "particleGetParticle__Fi", leaf, v0)
 {
     if (call.arg64(0) > 0)
@@ -615,7 +615,7 @@ TMB_ROUTINE(0x1e38f0, "particleSetBurningManPoint__FP8_fvectori", calls, none)
 }
 TMB_RESUMES(0x1e38f0, 0x1e3930u);
 
-// utilScaleFlame(_ParticleType *, float)
+// int utilScaleFlame(_ParticleType *particleType, float scale)
 TMB_ROUTINE(0x1e4be0, "utilScaleFlame__FP13_ParticleTypef", leaf, v0)
 {
     const uint32_t fx = call.arg(0);
@@ -714,7 +714,7 @@ TMB_ROUTINE(0x1e4be0, "utilScaleFlame__FP13_ParticleTypef", leaf, v0)
 // packet, +0x2e64 the packet's second part, +0x2e68 the packet header, +0x2e70 the particle count. fxList: 12 bytes an
 // effect (+0 in use, +4 previous, +8 next), fxActiveTop/fxInactiveTop its two lists' heads (-1 none).
 
-// void utilGenerateMatrixFromZvector(float (*m)[3], _fvector *z): a matrix with z as its normal
+// void utilGenerateMatrixFromZvector(float (*matrix)[3], _fvector *zAxis): a matrix with z as its normal
 // (mathfMatrixFromNormal), then its rows 1 and 2 (16 bytes a row) turned: row 2 = row 1, row 1 = -row 2. s0 m.
 TMB_ROUTINE(0x1df9d8, "utilGenerateMatrixFromZvector__FPA3_fP8_fvector", calls, none)
 {
@@ -1661,11 +1661,11 @@ TMB_RESUMES(0x1e34a0, 0x1e34e4u);
 
 // void defaultContextInit(void): the default display list (displayList, its fixed head) written and displayListTop
 // set after it (displayList + 0x80): at +0 a DMA call tag (0x50000005) to 0x22d7a0, then VIF FLUSH (0x11000000) and
-// DIRECT of 5 quadwords (0x50000005); +0x10 a GIF tag (0x1000000000008004, A+D: 0xe) and four register writes: 0x7000d / 0x47,
-// 0x61 / 0x14, 0x131000000 / 0x4e, 0x80 / 0x3b; +0x60 a DMA tag 0x10000001 then BASE 0x12c (0x300012c) and OFFSET
-// 0x16a (0x200016a), the halves of the VU memory above the particle microcode (0x230010..0x230090) and the 0x124
-// quadwords of buffers; +0x70 a zero DMA word, FLUSH and MSCALF 0 (0x15000000). The frame (s0..s7 saved) is the
-// original's, the registers only scratch.
+// DIRECT of 5 quadwords (0x50000005); +0x10 a GIF tag (0x1000000000008004, A+D: 0xe) and four register writes:
+// 0x7000d / 0x47, 0x61 / 0x14, 0x131000000 / 0x4e, 0x80 / 0x3b; +0x60 a DMA tag 0x10000001 then BASE 0x12c
+// (0x300012c) and OFFSET 0x16a (0x200016a), the halves of the VU memory above the particle microcode
+// (0x230010..0x230090) and the 0x124 quadwords of buffers; +0x70 a zero DMA word, FLUSH and MSCALF 0 (0x15000000).
+// The frame (s0..s7 saved) is the original's, the registers only scratch.
 TMB_ROUTINE(0x1e0680, "defaultContextInit__Fv", leaf, none)
 {
     enum
@@ -1899,7 +1899,8 @@ namespace
 
 // void particleInitAfter(void): the two lens flare effects. For each view (0, 1) a slot is taken from the inactive
 // effects list into the active one (draa_particleTakeSlot), its effect (fx + slot * 0x2e80) given +0x2e70 3 and
-// +0x2e40 10, kept in lensFlarePacket[view] and built by lensFlarePacketInit(effect, view), the second as a tail jump.
+// +0x2e40 10, kept in lensFlarePacket[view] and built by lensFlarePacketInit(effect, view), the second as a tail
+// jump.
 TMB_ROUTINE(0x1e3780, "particleInitAfter__Fv", calls, none)
 {
     uint32_t fxInactiveTop;
@@ -1965,10 +1966,10 @@ TMB_ROUTINE(0x1e3780, "particleInitAfter__Fv", calls, none)
 }
 TMB_RESUMES(0x1e3780, 0x1e3838u);
 
-// void particleKillAllFx(void): every active effect (fxActiveTop's list, fxList's 12-byte slots: +0 in use, +4 the one
-// before, +8 the one after) loses its point light (+0x2e6c of fx + slot * 0x2e80, plightDestroy, then 0) and goes back
-// to the front of the inactive list. Then count_4fb9c8, texIndex, both lensFlarePacket words and colorSequenceMap are
-// 0 and RainHandle -1. s1 the next slot, s0 the effect, s2 0x680000, t0 the slot freed.
+// void particleKillAllFx(void): every active effect (fxActiveTop's list, fxList's 12-byte slots: +0 in use, +4 the
+// one before, +8 the one after) loses its point light (+0x2e6c of fx + slot * 0x2e80, plightDestroy, then 0) and goes
+// back to the front of the inactive list. Then count_4fb9c8, texIndex, both lensFlarePacket words and
+// colorSequenceMap are 0 and RainHandle -1. s1 the next slot, s0 the effect, s2 0x680000, t0 the slot freed.
 TMB_ROUTINE(0x1e7108, "particleKillAllFx__Fv", calls, none)
 {
     uint32_t fxActiveTop;
@@ -3216,10 +3217,10 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
 }
 TMB_RESUMES(0x1e6610, 0x1e6668u, 0x1e66a4u, 0x1e66bcu, 0x1e66ecu, 0x1e671cu, 0x1e6740u, 0x1e674cu, 0x1e6768u, 0x1e67a0u);
 
-// void particleClearBuffers(void): the wind from the frame count (count_4fb9c8, as an unsigned float c):
-// smokeWind.x = sin(c * 0.0031) * cos(c * 0.0037) * sin(c * 0.0041) * 0.2 + 0.05 and smokeWind.y = cos(c * 0.0033) *
-// cos(c * 0.0035) * sin(c * 0.0039) * 0.2 + 0.05 (constants at gp - 0x4720..); cloudWind, dustWind, fireWind and
-// leafWind get smokeWind's x and y.
+// void particleClearBuffers(void): the wind from the frame count (count_4fb9c8, as an unsigned float c): smokeWind.x
+// = sin(c * 0.0031) * cos(c * 0.0037) * sin(c * 0.0041) * 0.2 + 0.05 and smokeWind.y = cos(c * 0.0033) * cos(c *
+// 0.0035) * sin(c * 0.0039) * 0.2 + 0.05 (constants at gp - 0x4720..); cloudWind, dustWind, fireWind and leafWind get
+// smokeWind's x and y.
 TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
 {
     uint32_t smokeWind;
@@ -3636,10 +3637,10 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
                 else
                 {
                     {
-                        const uint64_t a0Value4 = call.read<uint64_t>(node);
+                        const uint64_t locator2 = call.read<uint64_t>(node);
                         const uint64_t v0Value9 = call.reg64(v1) & 0xffffffefffffffffull;
                         call.leave64(v0, v0Value9);
-                        call.leave64(a0, a0Value4);
+                        call.leave64(a0, locator2);
                         call.leave(a1, 0xffffffffu);
                     }
                     locator();
@@ -4316,11 +4317,11 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
             // type: fxListEntry FxListEntry
             const uint32_t fx3 = call.reg(v1) + sym::fx.address;
             as<FxListEntry>(fxListEntry)->inUse = 1u;
-            const uint32_t s5Value = call.sp() + offsetof(ParticleFlatArcsFrame, arcMatrix);
+            const uint32_t matrix = call.sp() + offsetof(ParticleFlatArcsFrame, arcMatrix);
             f[1] = 0x3f800000u;
             zScale = 0x3e4ccccdu; // 0.2f
             f[0] = zScale;
-            const uint64_t t4Value = call.reg64(t4);
+            const uint64_t zAxis = call.reg64(t4);
             as<Fx>(fx3)->kind = 6u;
             as<Fx>(fx3)->count = 0xau;
             as<Fx>(fx3)->texture = 0xcu;
@@ -4335,8 +4336,8 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
             call.leave(at, 0x3f800000);
             call.leave(v0, 1);
             call.leave(v1, 6);
-            call.leave(a0, s5Value);
-            call.leave64(a1, t4Value);
+            call.leave(a0, matrix);
+            call.leave64(a1, zAxis);
             call.leave(a2, 0xa);
             call.leave(a3, 4);
             call.leave(t0, 2);
@@ -4345,7 +4346,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
             fx3Saved = call.reg(s1);
             call.leave(s4, 9);
             countDown = call.reg(s4);
-            call.leave(s5, s5Value);
+            call.leave(s5, matrix);
             call.leave(s6, 0x3f800000);
         }
         if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade)) return;
@@ -4626,16 +4627,16 @@ slotTaken:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, slot, call.reg(v1)));
     {
         // fx;
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t zAxis = call.reg64(s0);
         f[20] = f[20] ^ 0x80000000;
         const uint32_t s2Value = call.reg(v1) + sym::fx.address;
-        const uint32_t s1Value = s2Value + 0x2d10;
+        const uint32_t matrix = s2Value + 0x2d10;
         const uint32_t s0Value3 = s2Value + 0x2cf0;
         call.leave(v0, sym::fx.address);
-        call.leave(a0, s1Value);
-        call.leave64(a1, s0Value2);
+        call.leave(a0, matrix);
+        call.leave64(a1, zAxis);
         call.leave(s0, s0Value3);
-        call.leave(s1, s1Value);
+        call.leave(s1, matrix);
         call.leave(s2, s2Value);
         particle = call.reg(s2);
     }
@@ -5359,9 +5360,9 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
             const uint32_t matrixPtr = call.sp() + offsetof(ParticleElectricArcFrame, arcMatrix);
             f[24] = f[0];
             as<ParticleElectricArcFrame>(call.sp())->matrixPtr = matrixPtr;
-            const uint64_t a1Value2 = call.reg64(sp);
+            const uint64_t zAxis = call.reg64(sp);
             call.leave(v1, matrixPtr);
-            if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade, {argIn(a0, matrixPtr), argIn64(a1, a1Value2)})) return;
+            if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade, {argIn(a0, matrixPtr), argIn64(a1, zAxis)})) return;
         }
     matrixMade:
         f[12] = f[26];
@@ -6116,22 +6117,21 @@ done:
 }
 TMB_RESUMES(0x1e6980, 0x1e69d4u, 0x1e6adcu, 0x1e6aecu, 0x1e6af4u, 0x1e6cc4u, 0x1e6ce0u, 0x1e6cfcu, 0x1e6d08u, 0x1e6d14u, 0x1e6d24u, 0x1e6d38u, 0x1e6d68u);
 
-// void emitterMove(_ParticleType *p): moves the type's emitter (e = p + 0x2c90; nothing while its halfword +0xe4 is
-// 2 or more) by the fields of the last frame (n, timerGetFieldsLastFrame). Kind e+0x12c 0x15: utilScaleFlame(p,
-// sqrt(1 - p+0x2db0) * p+0x2de8) (sqrtf when fsqrt gives a NaN). Kind 0x20, with s the same value: e+0xe8 and e+0xf8 =
-// EmitterInfo +0x808 / +0x818 times s * 0.7 + 0.3, +0x2de0 = p + 0x2dd0, +0x2dd0 / +0x2dd4 = smokeWind x / y, +0x2dd8
-// = FieldInfo+0xa18 * (s * 0.9 + 0.1), the start +0x2cf0 = the parent's (+0x2e78) +0x2d80 (mathfCopyVector), e+0x68
-// -= 2. With a parent: once its life +0x2d76 is not above 0, e+0xe6 = 0 and e+0xe0 gets 4 and loses 0x100; that's
-// all. Without one, n times: with flag 0x800 (e+0xe0) the velocity e+0x70 is damped by max(1 / (1 + |v|^2 / 100),
-// 0.875) (|v|^2 kept at e+0x7c); with 0x400 its z gets -0.00889 (in doubles: 0x4f3130); the velocities are summed at
-// sp+0. With 0x400 the position e+0x60 += the sum. With 0x1000 / 0x2000 the ground under it: sp+0x10 = e+0x60 -
-// FireOffset with z + 5, h = hdHatTest(sp+0x10, &normal (sp+0x20), 0) - 5; at or under ground (h <= 0): 0x2000 alone
-// with |v|^2 under 0.001 loses 0x2000; both set: e+0xe0 = 0 and e+0xe6 = 0; 0x2000 (bounce): a sum going down
-// (z under -1e-5) is reflected, sum = normal * (normal . sum) * -0.5 + (sum - that) * 0.75 (mathfDotProduct,
-// mathfScaleVector, mathfSubVector, mathfAddVector) and e+0x68 -= h * 1.5, else e+0xe0 = 0 and e+0x68 -= h; 0x1000
-// alone (stick): velocity zeroed, flags lose 0x1400, e+0x68 -= h.
-// s0 p (later the step count, then sp+0x10 / sp+0x40), s2 e, s3 n (later the normal), s1 e+0x70 (later sp+0x30),
-// f20 5.0 (later h).
+// void emitterMove(_ParticleType *particleType): moves the type's emitter (e = p + 0x2c90; nothing while its halfword
+// +0xe4 is 2 or more) by the fields of the last frame (n, timerGetFieldsLastFrame). Kind e+0x12c 0x15:
+// utilScaleFlame(p, sqrt(1 - p+0x2db0) * p+0x2de8) (sqrtf when fsqrt gives a NaN). Kind 0x20, with s the same value:
+// e+0xe8 and e+0xf8 = EmitterInfo +0x808 / +0x818 times s * 0.7 + 0.3, +0x2de0 = p + 0x2dd0, +0x2dd0 / +0x2dd4 =
+// smokeWind x / y, +0x2dd8 = FieldInfo+0xa18 * (s * 0.9 + 0.1), the start +0x2cf0 = the parent's (+0x2e78) +0x2d80
+// (mathfCopyVector), e+0x68 -= 2. With a parent: once its life +0x2d76 is not above 0, e+0xe6 = 0 and e+0xe0 gets 4
+// and loses 0x100; that's all. Without one, n times: with flag 0x800 (e+0xe0) the velocity e+0x70 is damped by max(1
+// / (1 + |v|^2 / 100), 0.875) (|v|^2 kept at e+0x7c); with 0x400 its z gets -0.00889 (in doubles: 0x4f3130); the
+// velocities are summed at sp+0. With 0x400 the position e+0x60 += the sum. With 0x1000 / 0x2000 the ground under it:
+// sp+0x10 = e+0x60 - FireOffset with z + 5, h = hdHatTest(sp+0x10, &normal (sp+0x20), 0) - 5; at or under ground (h
+// <= 0): 0x2000 alone with |v|^2 under 0.001 loses 0x2000; both set: e+0xe0 = 0 and e+0xe6 = 0; 0x2000 (bounce): a
+// sum going down (z under -1e-5) is reflected, sum = normal * (normal . sum) * -0.5 + (sum - that) * 0.75
+// (mathfDotProduct, mathfScaleVector, mathfSubVector, mathfAddVector) and e+0x68 -= h * 1.5, else e+0xe0 = 0 and
+// e+0x68 -= h; 0x1000 alone (stick): velocity zeroed, flags lose 0x1400, e+0x68 -= h. s0 p (later the step count,
+// then sp+0x10 / sp+0x40), s2 e, s3 n (later the normal), s1 e+0x70 (later sp+0x30), f20 5.0 (later h).
 TMB_ROUTINE(0x1e4cb8, "emitterMove__FP13_ParticleType", calls, none)
 {
     uint32_t sum9;
@@ -6906,22 +6906,22 @@ fogFactor:
         f[0] = 0x42200000u;
         const uint32_t v1Value8 = call.reg(a1) + call.reg(v1);
         // type: v1Value8 GameBss 0x18b7a0
-        const uint32_t a0Value = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogNear);
+        const uint32_t minRange = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogNear);
         const uint32_t fogShelterCount3 = element<&GameBss::fogShelterCount>(v1Value8);
         difference14 = bozo::fsub(ctx, 0x42200000u, f[1]);
-        const uint32_t a1Value = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogFar);
-        const uint32_t a2Value2 = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogParam8);
+        const uint32_t maxRange = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogFar);
+        const uint32_t maxValue = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogParam8);
         const uint32_t fogShelterCount4 = fogShelterCount3 - call.reg(t0);
-        const uint32_t a3Value = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogFourth);
+        const uint32_t farClip = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogFourth);
         f[20] = bozo::fdiv(ctx, difference14, 0x42200000u);
         element<&GameBss::fogShelterCount>(v1Value8) = fogShelterCount4;
-        const uint32_t t0Value = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogWord0);
-        const uint32_t t1Value = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogWord1);
-        const uint32_t t2Value = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogWord2);
+        const uint32_t red = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogWord0);
+        const uint32_t green = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogWord1);
+        const uint32_t blue = call.sp() + offsetof(ParticleUpdateRainViewportFrame, fogWord2);
         call.leave(at, 0x42200000);
         call.leave(v0, fogShelterCount4);
         call.leave(v1, v1Value8);
-        if (call.callGuest(8, kFogGetFogParms, kFogRead, {argIn(a0, a0Value), argIn(a1, a1Value), argIn(a2, a2Value2), argIn(a3, a3Value), argIn(t0, t0Value), argIn(t1, t1Value), argIn(t2, t2Value)})) return;
+        if (call.callGuest(8, kFogGetFogParms, kFogRead, {argIn(a0, minRange), argIn(a1, maxRange), argIn(a2, maxValue), argIn(a3, farClip), argIn(t0, red), argIn(t1, green), argIn(t2, blue)})) return;
     }
 fogRead:
     {
@@ -7001,14 +7001,14 @@ oldViewKept:
     }
 viewSet:
     {
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t viewIndex = call.reg64(s1);
         const uint64_t rainViewPointXY = fieldAt<&GameConst::rainViewPointXY>(0x4f0000u + 0x31a0);
         const uint64_t rainViewPointZW = fieldAt<&GameConst::rainViewPointZW>(0x4f31a0u + 0x8);
         as<ParticleUpdateRainViewportFrame>(call.sp())->viewPointXY = rainViewPointXY;
         as<ParticleUpdateRainViewportFrame>(call.sp())->viewPointZW = rainViewPointZW;
         call.leave(v0, 0x4f0000);
         call.leave(v1, 0x4f31a0u);
-        if (call.callGuest(8, kViewGetMat, kViewMat, {argIn64(a0, s1Value), argIn64(a1, rainViewPointXY), argIn64(a2, rainViewPointZW)})) return;
+        if (call.callGuest(8, kViewGetMat, kViewMat, {argIn64(a0, viewIndex), argIn64(a1, rainViewPointXY), argIn64(a2, rainViewPointZW)})) return;
     }
 viewMat:
     call.leave(s0, call.sp() + offsetof(ParticleUpdateRainViewportFrame, rainPointX));
@@ -11905,16 +11905,16 @@ TMB_ROUTINE(0x1e01c8, "particleLensFlareRender__FP6QwDatai", calls, none)
             as<ParticleLensFlareRenderFrame>(call.sp())->savedF22 = f[22];
             as<ParticleLensFlareRenderFrame>(call.sp())->savedF21 = f[21];
             as<ParticleLensFlareRenderFrame>(call.sp())->savedF20 = f[20];
-            const uint64_t a0Value4 = a1Value;
-            const uint64_t a1Value5 = a1Value2;
-            const uint64_t a2Value4 = a2Value;
+            const uint64_t viewIndex = a1Value;
+            const uint64_t zNear = a1Value2;
+            const uint64_t zFar = a2Value;
             lensFlare = s0Value;
             const uint64_t s1Value3 = a1Value;
             const uint64_t s4Value4 = a0Value;
             const uint64_t s7Value2 = s7Value;
-            call.leave64(a0, a0Value4);
-            call.leave64(a1, a1Value5);
-            call.leave64(a2, a2Value4);
+            call.leave64(a0, viewIndex);
+            call.leave64(a1, zNear);
+            call.leave64(a2, zFar);
             call.leave(s0, s0Value);
             call.leave64(s1, s1Value3);
             call.leave64(s4, s4Value4);

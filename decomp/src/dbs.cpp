@@ -542,9 +542,9 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), v0Value20);
         tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x37), a1Value12);
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x30), a1Value12);
-        const uint64_t s6Value3 = call.reg64(s6);
+        const uint64_t fileIndex2 = call.reg64(s6);
         call.leave64(v0, v0Value20);
-        if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr1, {argIn64(a0, s6Value3), argIn64(a1, a1Value12), argIn(a2, a2Value2), argIn64(a3, a3Value4)})) return;
+        if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr1, {argIn64(a0, fileIndex2), argIn64(a1, a1Value12), argIn(a2, a2Value2), argIn64(a3, a3Value4)})) return;
     }
 afterGetNgpAddr1:
     {
@@ -555,8 +555,8 @@ afterGetNgpAddr1:
     if (call.reg64(s6) == 0)
         goto done;
     {
-        const uint64_t s6Value = call.reg64(s6);
-        call.leave64(a0, s6Value);
+        const uint64_t fileIndex = call.reg64(s6);
+        call.leave64(a0, fileIndex);
         call.leave(s0, 0x4f2008u);
     }
     if (call.callGuest(8, kGetGenericName, kAfterGetGenericName)) return;
@@ -2003,8 +2003,8 @@ afterParticleCreateModeledFx:
         const uint64_t word9 = as<HierModeledFx>(call.reg(s2))->word;
         const uint64_t a0Value4 = word9 << 14;
         const uint64_t a0Value5 = static_cast<uint64_t>(static_cast<int64_t>(a0Value4) >> 32);
-        const uint64_t a0Value6 = a0Value5 & 0x3fffull;
-        if (call.callGuest(8, kHierRegisterLocator, kAfterHierRegisterLocator, {argIn64(a0, a0Value6)})) return;
+        const uint64_t locator = a0Value5 & 0x3fffull;
+        if (call.callGuest(8, kHierRegisterLocator, kAfterHierRegisterLocator, {argIn64(a0, locator)})) return;
     }
 afterHierRegisterLocator:
     {

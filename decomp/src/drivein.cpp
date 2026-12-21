@@ -337,11 +337,11 @@ TMB_WAITS(0x125758);
 
 // void DriveIn::UpdateFalling(void): the screen tipping over. Clears the hit point (sp, 16 bytes, through 0x21d0b8),
 // eases the spin +0x30/+0x34 toward +0x40/+0x44 (smoothEasyIn, 0.01, 0.0001), adds it to the cs angles (+0x54's
-// +0x60, each bounded by boundFAngle) and rebuilds the matrix +0x20. Above z 17 (+0x18) it sinks by 0.15. Past 0.872665
-// rad of tilt, one frame in 3 a particleCreateFx(0x3f) dust puff at (x +-100 + 120, y -50..0 + 712, 0) of size 15..30.
-// Past 1.39626 rad it stops: spin cleared, +8 = 1, +4 = 0, a DispatchHit(interactives, sp, 100, 0, id) for each leg
-// not already hit (+0xc..+0x18 ids +0x18..+0x24) and the cs byte +0xc cleared.
-// s0 this, s1 the spin +0x30, f20/f21 the easing constants (f20 zero later).
+// +0x60, each bounded by boundFAngle) and rebuilds the matrix +0x20. Above z 17 (+0x18) it sinks by 0.15. Past
+// 0.872665 rad of tilt, one frame in 3 a particleCreateFx(0x3f) dust puff at (x +-100 + 120, y -50..0 + 712, 0) of
+// size 15..30. Past 1.39626 rad it stops: spin cleared, +8 = 1, +4 = 0, a DispatchHit(interactives, sp, 100, 0, id)
+// for each leg not already hit (+0xc..+0x18 ids +0x18..+0x24) and the cs byte +0xc cleared. s0 this, s1 the spin
+// +0x30, f20/f21 the easing constants (f20 zero later).
 TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
 {
     uint32_t c0_01;

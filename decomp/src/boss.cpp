@@ -317,8 +317,8 @@ TMB_WAITS(0x1117c0);
 
 // void FinalBoss::InitBossBefore(void): the boss's first state: +0x4 1, +0x10 2, the health +0x1c and +0x18 from
 // BLACK_RAZOR_INITIAL_HEALTH, +0x8, +0x20 to +0x34 and +0x3c cleared, +0x40 (0, 0, 0) and +0x50 (0, 0.5, 0)
-// (mathfSetFVector), +0xf0 0, +0xf4 -1, +0xe4, +0x90 and +0x94 0.0, +0xe8, +0x9c and +0xe0 cleared; firstField 1.
-// s0 this, s1 1; f20 0.
+// (mathfSetFVector), +0xf0 0, +0xf4 -1, +0xe4, +0x90 and +0x94 0.0, +0xe8, +0x9c and +0xe0 cleared; firstField 1. s0
+// this, s1 1; f20 0.
 TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
 {
     enum
@@ -516,10 +516,10 @@ TMB_RESUMES(0x111e80, 0x111eccu, 0x111ef0u, 0x111ef8u, 0x111f0cu, 0x111f24u, 0x1
 TMB_WAITS(0x111e80);
 
 // void FinalBoss::GetNextAttractPt(void): the attract point after +0xf0 (its record s1 = this + 0x100 + 0x30 *
-// index), the old one kept in +0xf4. In states 2 and 3 (+0x10): point 8 and +0x8 1. A point with no next ones
-// (+0x10 0) starts the boss over (RegenBoss, a tail call); with one, its first (+0x14); with two, the first unless
-// it is where the boss came from, else the second (+0x18); with more, a random one (mathfRand(0, count - 1)), the
-// one after it (wrapping) when the random one is where the boss came from. s0 this, s1 the point's record.
+// index), the old one kept in +0xf4. In states 2 and 3 (+0x10): point 8 and +0x8 1. A point with no next ones (+0x10
+// 0) starts the boss over (RegenBoss, a tail call); with one, its first (+0x14); with two, the first unless it is
+// where the boss came from, else the second (+0x18); with more, a random one (mathfRand(0, count - 1)), the one after
+// it (wrapping) when the random one is where the boss came from. s0 this, s1 the point's record.
 TMB_ROUTINE(0x111870, "GetNextAttractPt__9FinalBoss", calls, none)
 {
     uint32_t waypoint2;
@@ -1252,10 +1252,10 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 const uint64_t finalBoss = call.reg64(a0);
                 // type: finalBoss FinalBoss
                 f[20] = f[12];
-                const uint32_t a0Value2 = static_cast<uint32_t>(finalBoss) + 0xa0;
+                const uint32_t matrix = static_cast<uint32_t>(finalBoss) + 0xa0;
                 const uint64_t s0Value = finalBoss;
                 self = static_cast<uint32_t>(s0Value);
-                call.leave(a0, a0Value2);
+                call.leave(a0, matrix);
                 call.leave64(s0, s0Value);
             }
         }
@@ -1757,10 +1757,10 @@ TMB_WAITS(0x111550);
 
 // void FinalBoss::CheckCollision(void): tests the boss's 8 contact points (+0x710, 16 bytes each, turned by the cs
 // matrix and added to its position) against the world (hdPntSphereTest with radius +0x60, results at +0x7a0, 0x40
-// each). A hit vehicle (isInteractiveAVehicle): in state 7, first time (+0x38), the boss rams it: state 8, a hit of
-// 1 dispatched, three sparks (fx 0x1a around the player car +0xe8 +0x1d0, +-10), the ram sound (+0x9e4); later
-// points only up to the 3rd. Other interactives are hit for 100; on the second point a random spark at +0x7e0.
-// f20..f23 saved at sp+0xc0..sp+0xd8.
+// each). A hit vehicle (isInteractiveAVehicle): in state 7, first time (+0x38), the boss rams it: state 8, a hit of 1
+// dispatched, three sparks (fx 0x1a around the player car +0xe8 +0x1d0, +-10), the ram sound (+0x9e4); later points
+// only up to the 3rd. Other interactives are hit for 100; on the second point a random spark at +0x7e0. f20..f23
+// saved at sp+0xc0..sp+0xd8.
 TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
 {
     uint64_t hit;
@@ -2248,17 +2248,16 @@ next:
 TMB_RESUMES(0x111f80, 0x112008u, 0x11201cu, 0x112030u, 0x112054u, 0x11206cu, 0x1120a8u, 0x1120c4u, 0x1120ecu, 0x112104u, 0x112118u, 0x112124u, 0x112140u, 0x11215cu, 0x112184u, 0x112190u, 0x1121acu, 0x1121c8u, 0x1121f0u, 0x1121fcu, 0x112218u, 0x112234u, 0x11225cu, 0x11226cu, 0x112288u, 0x1122a4u, 0x1122ccu, 0x1122e0u, 0x112300u);
 TMB_WAITS(0x111f80);
 
-// void FinalBoss::InitBossAfter(void): sets up the final boss: its vehicle (getVehicleFromName(game, 0x200, 0)),
-// six waypoints of 0x30 bytes from +0x100 (positions around (942..2854, -1625..263, -100) with three state words
-// each at +0x10..+0x18) and a goal at +0x280 (1898, -680, 215); state +0xec = 9. A cs is created (+0xe0, none:
-// return), added to the cs list, made visible (+0xc, +0xd = 1) with the boss's hier (+0x9c), registered as
-// interactive type 12 (Interactives::Add) and its id stored in the hier node (bits 7..17); it starts at the first
-// waypoint. A boss light (+0x9e0, pointing down, +0x34 = 1), a force field (offset (-50, 0, 100), 200 x 75, state 2),
-// ten contact points (+0x710..+0x790) and the fodder lock follow. Health (vehicle +0x3f0/+0x3f4) is
-// BLACK_RAZOR_INITIAL_HEALTH, doubled in mode 4 (game +0x1a8000 + 0x6650), also set in the vehicle's hier
-// (+0x2068 +0x10 +0xa). Boss and helicopter sounds (+0x9e4, +0x700); o_fbss = 2 / 3 / 1 by difficulty
-// (+0x6654: 1 / 0 / 2); animation handles +0x9fc (0x206, 0, 20), +0xa08 (5), +0xa14 (0, tail call). f20..f27 saved at
-// sp+0x80..sp+0xb8.
+// void FinalBoss::InitBossAfter(void): sets up the final boss: its vehicle (getVehicleFromName(game, 0x200, 0)), six
+// waypoints of 0x30 bytes from +0x100 (positions around (942..2854, -1625..263, -100) with three state words each at
+// +0x10..+0x18) and a goal at +0x280 (1898, -680, 215); state +0xec = 9. A cs is created (+0xe0, none: return), added
+// to the cs list, made visible (+0xc, +0xd = 1) with the boss's hier (+0x9c), registered as interactive type 12
+// (Interactives::Add) and its id stored in the hier node (bits 7..17); it starts at the first waypoint. A boss light
+// (+0x9e0, pointing down, +0x34 = 1), a force field (offset (-50, 0, 100), 200 x 75, state 2), ten contact points
+// (+0x710..+0x790) and the fodder lock follow. Health (vehicle +0x3f0/+0x3f4) is BLACK_RAZOR_INITIAL_HEALTH, doubled
+// in mode 4 (game +0x1a8000 + 0x6650), also set in the vehicle's hier (+0x2068 +0x10 +0xa). Boss and helicopter
+// sounds (+0x9e4, +0x700); o_fbss = 2 / 3 / 1 by difficulty (+0x6654: 1 / 0 / 2); animation handles +0x9fc (0x206, 0,
+// 20), +0xa08 (5), +0xa14 (0, tail call). f20..f27 saved at sp+0x80..sp+0xb8.
 TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
 {
     uint32_t bLACK_RAZOR_INITIAL_HEALTH2;

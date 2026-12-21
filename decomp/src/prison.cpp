@@ -59,7 +59,7 @@ using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::Blimp;
 using tmb::decomp::records::HealthStands;
 
-// ElectrocutionPeds::startShocking()
+// void ElectrocutionPeds::startShocking(void)
 TMB_ROUTINE(0x1592c8, "startShocking__17ElectrocutionPeds", leaf, v0)
 {
     const uint32_t electrocutionPeds = call.arg(0);
@@ -415,8 +415,9 @@ TMB_WAITS(0x158908);
 
 // void Prison::prisonInitBefore(void): clears its words +0 to +0x14, the animation handles' first words (+0x20 to
 // +0x74 every 12, +0xc8) and the six from +0xbc down to +0x80 (every 12; a loop); +0xfc and +0x184 = 4/3 (gp
-// 0x4f8d44), the state +0xf8 and +0x100 cleared; then CarUnlock::init(s_prisonCarUnlock, -241.272, 1122.072, -137.945,
-// 0x120, 0x12c) (floats at gp 0x4f8d48..0x4f8d50), a tail jump. v0 this, v1 the word, a0 the count, a3 this + 0x11c.
+// 0x4f8d44), the state +0xf8 and +0x100 cleared; then CarUnlock::init(s_prisonCarUnlock, -241.272, 1122.072,
+// -137.945, 0x120, 0x12c) (floats at gp 0x4f8d48..0x4f8d50), a tail jump. v0 this, v1 the word, a0 the count, a3 this
+// + 0x11c.
 TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
 {
     uint32_t islandSpeed;
@@ -1370,13 +1371,13 @@ TMB_WAITS(0x1597b8);
 
 // void Prison::prisonUpdate(void): the level's sound (PrisonLevelSound::updatePrisonLevelSound(+0x11c, state +0xf8,
 // portPartic's float +0x2d88, portHandle != -1, int(island +0's float +0x14), animationIsRunning(+0x20))), the peds'
-// electrocution sound (updatePrisonPedElectrocutionSound(+0x11c, peds +0xd4's +0x14)); then by the state (0-5, a
-// jump table at 0x4e77b0): 0 inner doors closed (prisonUpdateInnerDoorsClosed, then prisonUpdateBowWaves), 1
+// electrocution sound (updatePrisonPedElectrocutionSound(+0x11c, peds +0xd4's +0x14)); then by the state (0-5, a jump
+// table at 0x4e77b0): 0 inner doors closed (prisonUpdateInnerDoorsClosed, then prisonUpdateBowWaves), 1
 // prisonUpdateDrawBridgeClosed, 2 prisonUpdateDrawBridgeOpen, 3 prisonUpdateGatesOpenBridgeUp (then, with game
 // +0x19e0c0 set: cleared, Pickups::hidePickupsOutsideOfBoat(game + 0x19be40, true)), 4
-// prisonUpdateGatesOpenBridgeMovingDown, 5 prisonUpdateGatesOpenBridgeDown. Then prisonUpdateCraneDestruct, the
-// peds (ElectrocutionPeds::update) and s_prisonCarUnlock (CarUnlock::update, a tail jump). s0 portHandle != -1,
-// s1 the island's height as an int, s2 portPartic, s3 this + 0x11c, s4 this, s5 this + 0xd4.
+// prisonUpdateGatesOpenBridgeMovingDown, 5 prisonUpdateGatesOpenBridgeDown. Then prisonUpdateCraneDestruct, the peds
+// (ElectrocutionPeds::update) and s_prisonCarUnlock (CarUnlock::update, a tail jump). s0 portHandle != -1, s1 the
+// island's height as an int, s2 portPartic, s3 this + 0x11c, s4 this, s5 this + 0xd4.
 TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
 {
     uint32_t asInt;
@@ -1575,8 +1576,8 @@ TMB_WAITS(0x1580b8);
 // (s_craneDustTimesRight) is its counter +0x108, then the counter +1; past 320 its switch (+0x110) on
 // (hierSetSwitch(sw, 1)). The same for the left one (bit 1: s_craneDustPointsLeft, s_craneDustTimesLeft, counter
 // +0x10c, switch +0x114). Then puffs at the 8 s_craneDustPointsCenter whose time (s_craneDustTimesCenter) is the
-// larger of the two counters as they were on entry. s1 this (then the center times), s2 the times, s3 the points
-// (s2 for the center), s0 the count down, s4 the larger counter.
+// larger of the two counters as they were on entry. s1 this (then the center times), s2 the times, s3 the points (s2
+// for the center), s0 the count down, s4 the larger counter.
 TMB_ROUTINE(0x159128, "prisonUpdateCraneDestruct__6Prison", calls, none)
 {
     uint32_t s_craneDustTimesRight;
@@ -2336,12 +2337,12 @@ TMB_WAITS(0x157c58);
 // void Prison::prisonUpdateInnerDoorsClosed(void): the inner doors' clock +0x100 counts by timerGetFieldsLastFrame;
 // holding the pad buttons 0x4000, 0x1000, 0x2000, 0x8000, 0x100 and 0x400 together (inputGetInput(button, 1)) but
 // none of 0x800, 0x200 sets it to 3600. With the game's +0x1a6650 (inner doors mode) 0: the doors open. Otherwise
-// while the clock is under 3601 the doors stay as they are unless: no AI cars wanted (+0x1b3dc4 0) and the mode is not
-// 2, or the AI count +0x1b3dd0 is 0 or at least +0x1b3dc4 - 1; and the mode is 1..4 (otherwise return). Opening:
+// while the clock is under 3601 the doors stay as they are unless: no AI cars wanted (+0x1b3dc4 0) and the mode is
+// not 2, or the AI count +0x1b3dd0 is 0 or at least +0x1b3dc4 - 1; and the mode is 1..4 (otherwise return). Opening:
 // animationStart(+0x14, 1) when it has a handle, animationStart(1) of the six handles +0x80..+0xbc, +0xf8 = 1; with
-// the mode set and the car +0x1b28c8 present, SetAICar(game, 2, its +0x20a8, its +0x20a4), the same with +0x1b28cc
-// as 3 and then +0x1b3dc0 = 4 (without that car +0x1b3dc0 = 3); then the tail jump prisonUpdateTransitionPoints.
-// s2 this, s0 the handle (later 0x1b0000), s1 the count down; s0 saved at sp+0 after the first moves.
+// the mode set and the car +0x1b28c8 present, SetAICar(game, 2, its +0x20a8, its +0x20a4), the same with +0x1b28cc as
+// 3 and then +0x1b3dc0 = 4 (without that car +0x1b3dc0 = 3); then the tail jump prisonUpdateTransitionPoints. s2
+// this, s0 the handle (later 0x1b0000), s1 the count down; s0 saved at sp+0 after the first moves.
 TMB_ROUTINE(0x158228, "prisonUpdateInnerDoorsClosed__6Prison", calls, none)
 {
     uint32_t game;
@@ -2621,12 +2622,12 @@ TMB_WAITS(0x158228);
 
 // void Prison::prisonUpdateTransitionPoints(void): with AI cars in play (the game's +0x1b3dc0 not 0) re-links the
 // level's paths for the doors' state (+0xf8): the transition records at game + 0x155290 (0x20 apart: +0x1e a mode
-// byte, halfwords +0x12..+0x1a targets) and the path nodes at game + 0x15ba50 (0x190 apart: halfword links +0x20 +
-// 2 * i, kind bytes +0xb0 + i, bytes +0x189..+0x18b). State 1: six records and nodes 45/46 rewritten; states 2..4:
+// byte, halfwords +0x12..+0x1a targets) and the path nodes at game + 0x15ba50 (0x190 apart: halfword links +0x20 + 2
+// * i, kind bytes +0xb0 + i, bytes +0x189..+0x18b). State 1: six records and nodes 45/46 rewritten; states 2..4:
 // eight records and the +0x189..+0x18b bytes of 16 nodes; other states (0, 5 and up): two records, and the entries
 // 0x1c..0x23 (node 30), 0x20..0x23 (node 31), single entries of nodes 32 and 33, entries 0x24..0x31 of nodes 34, 35
-// and 0x20..0x23 of nodes 43 and 44 get new links and kinds, the records +0x5a0 and +0x5c0 mode 4. Leaf.
-// a3 the game, v0 the records (later the nodes), t8 the record, t0 the node, t1 the entry, v1/a0 the entry pointers.
+// and 0x20..0x23 of nodes 43 and 44 get new links and kinds, the records +0x5a0 and +0x5c0 mode 4. Leaf. a3 the game,
+// v0 the records (later the nodes), t8 the record, t0 the node, t1 the entry, v1/a0 the entry pointers.
 TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
 {
     uint32_t state;
@@ -3171,17 +3172,16 @@ TMB_RESUMES(0x158a00, 0x158ce8u, 0x158d20u, 0x158e38u, 0x158ec0u, 0x158f20u, 0x1
 // 600 (any state) the state goes to 1, the timer counts down and a spark (particleCreateFx(point, 0x3e, 0.4, 0) at
 // (2.37, 1427.6 + mathfRandf(-2, 2), -46.51)) is made. Otherwise while the timer runs: entering state 2 creates the
 // light +0x10 (plightCreateWeapLight(200, 200, 200, the first ped's model (this +0, +4)) at the model's position
-// +0x10) and starts the three peds' animations +0x70 looping at speed mathfRandf(2, 2.3); each frame the timer
-// counts down, s_plightIntensity_843 = 0 and for each of the three chairs (s_chairShockPoints 0x24ccf0, 0x10 apart,
-// raised by s_chairShockOffsets 0x24cd40): with mathfRandf(0, 100) under s_boltPercent / 3 an electric arc between
-// two random points (mathfRand(0, 4) and mod 5, particleElectricArc(colours 0x40ff8080), width mathfRandf(1, 3),
-// 0x21d228's value) adds mathfRand(1, 3) * s_boltLight to sparkLight_844; under s_sparkPercent / 3 a spark there
-// adds s_sparkLight; a chair whose word +0x18 is the timer starts its ped's +0x7c animation once at speed
-// mathfRandf(1, 1.5). sparkLight_844 fades by s_fadeSpeed and s_plightIntensity_843 (+= it, clamped to 0..1000) is
-// the light's range (plightSetRange). At the end (timer 0): state 2 goes to 3; in state 3 the intensity drops by
-// 9 a frame, the light destroyed at 0 (plightDestroy).
-// s2 this, s5 the chair's word, s7 the offset, fp the points, s3 the chair, s6 the chair * 4, s1 the ped slot,
-// s0 the point index / handle, s4 5, f21 3, f20 the arc's width.
+// +0x10) and starts the three peds' animations +0x70 looping at speed mathfRandf(2, 2.3); each frame the timer counts
+// down, s_plightIntensity_843 = 0 and for each of the three chairs (s_chairShockPoints 0x24ccf0, 0x10 apart, raised
+// by s_chairShockOffsets 0x24cd40): with mathfRandf(0, 100) under s_boltPercent / 3 an electric arc between two
+// random points (mathfRand(0, 4) and mod 5, particleElectricArc(colours 0x40ff8080), width mathfRandf(1, 3),
+// 0x21d228's value) adds mathfRand(1, 3) * s_boltLight to sparkLight_844; under s_sparkPercent / 3 a spark there adds
+// s_sparkLight; a chair whose word +0x18 is the timer starts its ped's +0x7c animation once at speed mathfRandf(1,
+// 1.5). sparkLight_844 fades by s_fadeSpeed and s_plightIntensity_843 (+= it, clamped to 0..1000) is the light's
+// range (plightSetRange). At the end (timer 0): state 2 goes to 3; in state 3 the intensity drops by 9 a frame, the
+// light destroyed at 0 (plightDestroy). s2 this, s5 the chair's word, s7 the offset, fp the points, s3 the chair, s6
+// the chair * 4, s1 the ped slot, s0 the point index / handle, s4 5, f21 3, f20 the arc's width.
 TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
 {
     uint32_t pointX2;

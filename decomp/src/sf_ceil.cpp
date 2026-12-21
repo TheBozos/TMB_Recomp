@@ -27,7 +27,7 @@ namespace
     }
 }
 
-// float ceilf(float x)
+// float ceilf(float value)
 TMB_ROUTINE(0x2137d8, "ceilf", calls, f0)
 {
     constexpr uint32_t kIntegral = 0x21384c;

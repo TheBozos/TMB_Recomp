@@ -54,7 +54,7 @@ TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, f0)
     call.leaveF(1, value2);
 }
 
-// mathfCrossProduct(P8_fvectorT0T0)
+// float mathfCrossProduct(_fvector *result, _fvector *lhs, _fvector *rhs)
 TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, f0)
 {
     const uint32_t fvector = call.arg(2);
@@ -134,7 +134,7 @@ TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, f0)
     call.leaveF(1, f12);
 }
 
-// mathfDist3Squared(P8_fvectorT0)
+// float mathfDist3Squared(_fvector *pointA, _fvector *pointB)
 TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, f0)
 {
     const uint32_t fvector = call.arg(0);
@@ -411,7 +411,7 @@ column:
 }
 TMB_RESUMES(0x1da318, 0x1da320u, 0x1da338u);
 
-// void mathfTransposeMatrix(float dst[4][4], float src[4][4]): dst's rows are src's columns (a2 the row, then the
+// void mathfTransposeMatrix(float (*dest)[3], float (*src)[3]): dst's rows are src's columns (a2 the row, then the
 // columns left; a3 the next row; v1 src's column; v0 dst's element).
 TMB_ROUTINE(0x1da918, "mathfTransposeMatrix__FPA3_fT0", calls, none)
 {
@@ -554,7 +554,7 @@ TMB_ROUTINE(0x1da428, "mathfMulMatrix3x3__FPA3_fT0T0", calls, none)
 }
 TMB_RESUMES(0x1da428, 0x1da430u, 0x1da448u, 0x1da4b0u);
 
-// void mathfMulMatrixTP3x3(float dst[4][4], float a[4][4], float b[4][4]): dst's 3x3 part = a's times b's
+// void mathfMulMatrixTP3x3(float (*dest)[3], float (*lhs)[3], float (*rhs)[3]): dst's 3x3 part = a's times b's
 // transposed; a's fourth column and row copied.
 TMB_ROUTINE(0x1da4e0, "mathfMulMatrixTP3x3__FPA3_fT0T0", calls, none)
 {
@@ -562,8 +562,8 @@ TMB_ROUTINE(0x1da4e0, "mathfMulMatrixTP3x3__FPA3_fT0T0", calls, none)
 }
 TMB_RESUMES(0x1da4e0, 0x1da4e8u, 0x1da500u, 0x1da568u);
 
-// void mathfAddMatrixTP3x3(float dst[4][4], float a[4][4], float b[4][4]): dst's 3x3 part = a's plus b's transposed
-// (a3 the row, then b's column; t1 the next row; t0 the columns left; v0 a's element, v1 dst's).
+// void mathfAddMatrixTP3x3(float (*dest)[3], float (*lhs)[3], float (*rhs)[3]): dst's 3x3 part = a's plus b's
+// transposed (a3 the row, then b's column; t1 the next row; t0 the columns left; v0 a's element, v1 dst's).
 TMB_ROUTINE(0x1da5f8, "mathfAddMatrixTP3x3__FPA3_fT0T0", calls, none)
 {
     uint32_t sum;
@@ -625,7 +625,7 @@ column:
 }
 TMB_RESUMES(0x1da5f8, 0x1da600u, 0x1da618u);
 
-// void mathfScaleMatrix3x3(float dst[4][4], float src[4][4], float scale): dst's 3x3 part = src's times scale (v1
+// void mathfScaleMatrix3x3(float (*dest)[3], float (*src)[3], float scale): dst's 3x3 part = src's times scale (v1
 // the row, then src's element; a3 the next row; a2 the columns left; v0 dst's element).
 TMB_ROUTINE(0x1da658, "mathfScaleMatrix3x3__FPA3_fT0f", calls, none)
 {
@@ -1093,8 +1093,8 @@ TMB_ROUTINE(0x1db4c0, "mathfRotMatrixRPHNoTrans__FPA3_fP8_fvector", calls, none)
 }
 TMB_RESUMES(0x1db4c0, 0x1db4f4u, 0x1db500u, 0x1db50cu, 0x1db518u, 0x1db524u, 0x1db530u);
 
-// void mathfRotMatrixH(float m[4][4], float heading): the unit matrix (mathfUnitMatrixAsm) turned by heading about z:
-// m[0][0] = m[1][1] = cos, m[0][1] = -sin, m[1][0] = sin. s0 m, f20 the heading, f21 its sine.
+// void mathfRotMatrixH(float (*matrix)[3], float heading): the unit matrix (mathfUnitMatrixAsm) turned by heading
+// about z: m[0][0] = m[1][1] = cos, m[0][1] = -sin, m[1][0] = sin. s0 m, f20 the heading, f21 its sine.
 TMB_ROUTINE(0x1db120, "mathfRotMatrixH__FPA3_ff", calls, none)
 {
     enum
@@ -1464,8 +1464,8 @@ TMB_ROUTINE(0x1dc0b8, "mathfOrthonormalizeOverTime__FPA3_fPi", calls, none)
 }
 TMB_RESUMES(0x1dc0b8, 0x1dc128u, 0x1dc144u, 0x1dc158u);
 
-// float mathfRandf(float a, float b): a random float between the two (the lower first): low + (high - low) * (rand()
-// & 0x3fff) / 16384. f20, f21 the two across the call.
+// float mathfRandf(float low, float high): a random float between the two (the lower first): low + (high - low) *
+// (rand() & 0x3fff) / 16384. f20, f21 the two across the call.
 TMB_ROUTINE(0x1dc1d0, "mathfRandf__Fff", calls, f0)
 {
     enum
@@ -1582,8 +1582,9 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
 }
 TMB_RESUMES(0x1dbd98, 0x1dbddcu, 0x1dbde8u, 0x1dbdfcu);
 
-// void mathfNormalizeColumns(float m[4][4]): each of the 3x3's columns made unit length (a column shorter than the
-// constant at 0x4fa650 becomes (0, 0, 1)). s0 the column's last element, s1 the columns left; f20 1, f21 the least.
+// void mathfNormalizeColumns(float (*matrix)[3]): each of the 3x3's columns made unit length (a column shorter than
+// the constant at 0x4fa650 becomes (0, 0, 1)). s0 the column's last element, s1 the columns left; f20 1, f21 the
+// least.
 TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
 {
     enum
@@ -1755,7 +1756,7 @@ TMB_ROUTINE(0x1dbd58, "mathfRotationFromPointToPoint__FP8_fvectorT0T0", calls, n
 }
 TMB_RESUMES(0x1dbd58, 0x1dbd7cu, 0x1dbd88u);
 
-// float mathfDist3(_fvector *a, _fvector *b): the distance between the points (b may be null: a's length).
+// float mathfDist3(_fvector *pointA, _fvector *pointB): the distance between the points (b may be null: a's length).
 TMB_ROUTINE(0x1dba40, "mathfDist3__FP8_fvectorT0", calls, f0)
 {
     enum
@@ -1822,7 +1823,7 @@ TMB_ROUTINE(0x1dba40, "mathfDist3__FP8_fvectorT0", calls, f0)
 }
 TMB_RESUMES(0x1dba40, 0x1dbab4u);
 
-// float mathfHeadingFromVector(_fvector *v): the heading along v, atan2(x, y).
+// float mathfHeadingFromVector(_fvector *vector): the heading along v, atan2(x, y).
 TMB_ROUTINE(0x1dbe58, "mathfHeadingFromVector__FP8_fvector", calls, f0)
 {
     enum
@@ -1885,8 +1886,8 @@ TMB_ROUTINE(0x1dbe18, "mathfHeadingFromPointToPoint__FP8_fvectorT0", calls, f0)
 }
 TMB_RESUMES(0x1dbe18, 0x1dbe30u, 0x1dbe44u, 0x1dbe4cu);
 
-// float mathfPitchFromVector(_fvector *v): the pitch along v, atan2(z, |v|) (mathfManhatDist from the origin; the
-// constant at 0x4fa670 when 0). s0 v.
+// float mathfPitchFromVector(_fvector *vector): the pitch along v, atan2(z, |v|) (mathfManhatDist from the origin;
+// the constant at 0x4fa670 when 0). s0 v.
 TMB_ROUTINE(0x1dbea0, "mathfPitchFromVector__FP8_fvector", calls, f0)
 {
     enum
@@ -1959,7 +1960,8 @@ TMB_ROUTINE(0x1dbe78, "mathfPitchFromPointToPoint__FP8_fvectorT0", calls, f0)
 }
 TMB_RESUMES(0x1dbe78, 0x1dbe8cu, 0x1dbe94u);
 
-// float mathfDist2(_fvector *a, _fvector *b): the flat (x, y) distance between the points (b may be null: a's).
+// float mathfDist2(_fvector *pointA, _fvector *pointB): the flat (x, y) distance between the points (b may be null:
+// a's).
 TMB_ROUTINE(0x1db9d8, "mathfDist2__FP8_fvectorT0", calls, f0)
 {
     enum
@@ -2079,7 +2081,7 @@ TMB_ROUTINE(0x1dc8a0, "mathfConcatQuaternions__FP8_fvectorT0T0", leaf, f0)
     call.leaveF(14, f14);
 }
 
-// mathfQuaternionToMatrix4x4(PA3_fP8_fvector)
+// float mathfQuaternionToMatrix4x4(float (*matrix)[3], _fvector *quaternion)
 TMB_ROUTINE(0x1dc9c8, "mathfQuaternionToMatrix4x4__FPA3_fP8_fvector", leaf, f0)
 {
     // type: a0 Matrix4
@@ -2151,8 +2153,8 @@ TMB_ROUTINE(0x1dc9c8, "mathfQuaternionToMatrix4x4__FPA3_fP8_fvector", leaf, f0)
     call.leaveF(12, f12);
 }
 
-// void mathfCopyMatrixNotAligned(float dst[4][4], float src[4][4]): the 16 floats a word at a time, row by row (v1 the
-// row, then the source; v0 the row's offset, then the destination; a2 the columns left; a3 the next row).
+// void mathfCopyMatrixNotAligned(float (*dest)[3], float (*src)[3]): the 16 floats a word at a time, row by row (v1
+// the row, then the source; v0 the row's offset, then the destination; a2 the columns left; a3 the next row).
 TMB_ROUTINE(0x1dafa8, "mathfCopyMatrixNotAligned__FPA3_fT0", calls, none)
 {
     enum : uint32_t
@@ -2198,7 +2200,7 @@ column:
 }
 TMB_RESUMES(0x1dafa8, 0x1dafb0u, 0x1dafc0u);
 
-// void mathfCopyMatrixNoTrans(float dst[4][4], float src[4][4]): the 3x3 rotation part only (rows 0-2, columns 0-2;
+// void mathfCopyMatrixNoTrans(float (*dest)[3], float (*src)[3]): the 3x3 rotation part only (rows 0-2, columns 0-2;
 // the registers as mathfCopyMatrix's).
 TMB_ROUTINE(0x1db048, "mathfCopyMatrixNoTrans__FPA3_fT0", calls, none)
 {
@@ -2533,7 +2535,7 @@ TMB_ROUTINE(0x1dc5c8, "mathfRotAxisToQuaternion__FP8_fvectorT0", calls, none)
 }
 TMB_RESUMES(0x1dc5c8, 0x1dc5f8u, 0x1dc628u);
 
-// void mathfMulMatrixTP(float dst[4][4], float a[4][4], float b[4][4]): dst = a times b transposed: dst[i][j] is
+// void mathfMulMatrixTP(float (*dest)[3], float (*lhs)[3], float (*rhs)[3]): dst = a times b transposed: dst[i][j] is
 // a's row i dot b's row j, over four columns, written as it goes (dst may be a or b). v1 the row (t1 the next), a3
 // a's row, v1 then b's row, v0 dst's element, t0 the columns left.
 TMB_ROUTINE(0x1da3a0, "mathfMulMatrixTP__FPA3_fT0T0", calls, none)
@@ -2616,7 +2618,7 @@ column:
 }
 TMB_RESUMES(0x1da3a0, 0x1da3a8u, 0x1da3c0u);
 
-// void mathfOrthonormalize(float m[4][4]): m's rows made orthonormal: row 0 = row 1 x row 2, normalized; row 1 =
+// void mathfOrthonormalize(float (*matrix)[3]): m's rows made orthonormal: row 0 = row 1 x row 2, normalized; row 1 =
 // row 2 x row 0, normalized; row 2 = row 0 x row 1, normalized (mathfCrossProduct, mathfNormalize; the last jumped
 // to). s0 m, s1 row 1, s2 row 2.
 TMB_ROUTINE(0x1dc030, "mathfOrthonormalize__FPA3_f", calls, none)
@@ -2634,13 +2636,13 @@ TMB_ROUTINE(0x1dc030, "mathfOrthonormalize__FPA3_f", calls, none)
         call.open64(0x40, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x30}});
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t s2Value = static_cast<uint32_t>(a0Value) + 0x20;
-            const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x10;
-            call.leave(a1, s1Value);
-            call.leave(a2, s2Value);
+            const uint32_t rhs = static_cast<uint32_t>(a0Value) + 0x20;
+            const uint32_t lhs = static_cast<uint32_t>(a0Value) + 0x10;
+            call.leave(a1, lhs);
+            call.leave(a2, rhs);
             call.leave64(s0, a0Value);
-            call.leave(s1, s1Value);
-            call.leave(s2, s2Value);
+            call.leave(s1, lhs);
+            call.leave(s2, rhs);
         }
         if (call.callGuest(8, kCrossProduct, kCross0))
             return;
@@ -2760,9 +2762,9 @@ row:
 }
 TMB_RESUMES(0x1da970, 0x1da980u);
 
-// void mathfHPtoVector(_fvector *v, float heading, float pitch): the unit vector for heading and pitch in degrees
-// (by the constant at 0x4fa660, pi, over 180): (cos p sin h, cos p cos h, sin p). s0 v; f20 heading, then cos h,
-// then the y; f21 pitch; f22 pi, then sin p; f23 180; f24 sin h; all five saved.
+// void mathfHPtoVector(_fvector *vector, float heading, float pitch): the unit vector for heading and pitch in
+// degrees (by the constant at 0x4fa660, pi, over 180): (cos p sin h, cos p cos h, sin p). s0 v; f20 heading, then cos
+// h, then the y; f21 pitch; f22 pi, then sin p; f23 180; f24 sin h; all five saved.
 TMB_ROUTINE(0x1db5d0, "mathfHPtoVector__FP8_fvectorff", calls, none)
 {
     uint32_t product4;
@@ -3360,10 +3362,10 @@ cosined:
 }
 TMB_RESUMES(0x1dc2a8, 0x1dc2dcu, 0x1dc330u, 0x1dc33cu, 0x1dc364u, 0x1dc378u);
 
-// void mathfMatrixFromNormal(float m[4][4], _fvector *n): a matrix with n as its second row: with h the length of
-// n's xy (sqrt.s, or sqrtf when not a number) over the constant at 0x4fa674 (1e-6), its first row (n.y / h, -n.x / h,
-// 0) and third (-n.x n.z / h, -n.y n.z / h, h); else (1, 0, 0) and (0, -n.z, h). The fourth column and row cleared,
-// m[3][3] = 1. s0 m, s1 n; f3 h.
+// void mathfMatrixFromNormal(float (*matrix)[3], _fvector *normal): a matrix with n as its second row: with h the
+// length of n's xy (sqrt.s, or sqrtf when not a number) over the constant at 0x4fa674 (1e-6), its first row (n.y / h,
+// -n.x / h, 0) and third (-n.x n.z / h, -n.y n.z / h, h); else (1, 0, 0) and (0, -n.z, h). The fourth column and row
+// cleared, m[3][3] = 1. s0 m, s1 n; f3 h.
 TMB_ROUTINE(0x1dbef0, "mathfMatrixFromNormal__FPA3_fP8_fvector", calls, none)
 {
     uint32_t eXCEPTION_TABLE_4f6e14;
@@ -3771,13 +3773,13 @@ rowLength:
     {
         {
             const uint32_t a2Value2 = call.reg(a2) << 4;
-            const uint32_t a1Value3 = call.sp() + call.reg(s1);
-            const uint32_t a2Value3 = call.sp() + a2Value2;
-            const uint64_t s4Value = call.reg64(s4);
+            const uint32_t lhs = call.sp() + call.reg(s1);
+            const uint32_t rhs = call.sp() + a2Value2;
+            const uint64_t result = call.reg64(s4);
             const uint32_t s2Value = call.reg(s2) + call.reg(s1);
-            call.leave64(a0, s4Value);
-            call.leave(a1, a1Value3);
-            call.leave(a2, a2Value3);
+            call.leave64(a0, result);
+            call.leave(a1, lhs);
+            call.leave(a2, rhs);
             call.leave(s2, s2Value);
         }
         if (call.callGuest(8, kMathfCrossProduct, kAxisCrossed)) return;
@@ -4596,9 +4598,9 @@ TMB_ROUTINE(0x1da298, "mathfMulTransVec__FPA3_A3_fP8_fvectorT1", leaf, none)
 }
 TMB_PORT_ORIGINAL(0x1da298);
 
-// void mathfUnitMatrixAsm(float m[][4]): writes the 4x4 identity: vf0 (0,0,0,1) is row 3, rotated (mr32) it is
-// row 2 (0,0,1,0) in vf11 and v1, and two prot3w rotations of it give row 1 (0,1,0,0, a0) and row 0 (1,0,0,0, a1).
-// a3 the matrix; v0, v1, a0, a1 are left holding the rows (128 bits).
+// void mathfUnitMatrixAsm(float (*matrix)[3]): writes the 4x4 identity: vf0 (0,0,0,1) is row 3, rotated (mr32) it is
+// row 2 (0,0,1,0) in vf11 and v1, and two prot3w rotations of it give row 1 (0,1,0,0, a0) and row 0 (1,0,0,0, a1). a3
+// the matrix; v0, v1, a0, a1 are left holding the rows (128 bits).
 TMB_ROUTINE(0x1db0f0, "mathfUnitMatrixAsm__FPA3_f", leaf, none)
 {
     enum

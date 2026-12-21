@@ -32,6 +32,7 @@ using tmb::decomp::records::GameConst;
 using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 
+// int Vehicle::playerTimeButtonPressed(int *pressTime, int *releaseTime, char *tapFlag, char *holdFlag)
 // playerTimeButtonPressed__7VehiclePiT1PcT3
 TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
 {
@@ -95,6 +96,7 @@ TMB_ROUTINE(0x1577c8, "playerTimeButtonPressed__7VehiclePiT1PcT3", leaf, v0)
     }
 }
 
+// int Vehicle::playerTimeButtonReleased(int *pressTime, int *releaseTime, char *tapFlag, char *holdFlag)
 // playerTimeButtonReleased__7VehiclePiT1PcT3
 TMB_ROUTINE(0x157820, "playerTimeButtonReleased__7VehiclePiT1PcT3", leaf, v0)
 {
@@ -602,11 +604,11 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
 padFound:
     {
         const uint32_t controller = as<Vehicle>(vehicleSaved)->controller;
-        const uint64_t v0Value = call.reg64(v0);
+        const uint64_t pad2 = call.reg64(v0);
         as<Combo>(controller)->inputPad = call.reg(v0);
         as<Combo>(controller)->padPort = call.reg(v0);
         call.leave(v1, controller);
-        if (call.callGuest(8, kInputIsCtlAvailable, kCtlChecked, {argIn64(a0, v0Value), argIn(a1, 0)})) return;
+        if (call.callGuest(8, kInputIsCtlAvailable, kCtlChecked, {argIn64(a0, pad2), argIn(a1, 0)})) return;
     }
 ctlChecked:
     if (call.reg64(v0) == 0)
@@ -2077,11 +2079,11 @@ checkPressed:
     {
         const uint32_t controller3 = as<Vehicle>(vehicleSaved)->controller;
         const uint64_t s0Value = call.reg64(s0);
-        const uint32_t t0Value = controller3 + 0x7dc;
-        const uint32_t a1Value = controller3 + 0x7c0;
-        const uint32_t a2Value = controller3 + 0x7c4;
-        const uint32_t a3Value = controller3 + 0x7db;
-        if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed, {argIn64(a0, s0Value), argIn(a1, a1Value), argIn(a2, a2Value), argIn(a3, a3Value), argIn(t0, t0Value)})) return;
+        const uint32_t holdFlag = controller3 + 0x7dc;
+        const uint32_t pressTime = controller3 + 0x7c0;
+        const uint32_t releaseTime = controller3 + 0x7c4;
+        const uint32_t tapFlag = controller3 + 0x7db;
+        if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed, {argIn64(a0, s0Value), argIn(a1, pressTime), argIn(a2, releaseTime), argIn(a3, tapFlag), argIn(t0, holdFlag)})) return;
     }
 pressTimed:
     call.leave(a0, as<Vehicle>(vehicleSaved)->controller);
@@ -2425,11 +2427,11 @@ read:
     {
         {
             const uint32_t controller = as<Vehicle>(self)->controller;
-            const uint32_t t0Value = controller + 0x7df;
-            const uint32_t a1Value = controller + 0x7c8;
-            const uint32_t a2Value = controller + 0x7cc;
-            const uint32_t a3Value = controller + 0x7de;
-            if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed, {argIn(a1, a1Value), argIn(a2, a2Value), argIn(a3, a3Value), argIn(t0, t0Value)})) return;
+            const uint32_t holdFlag = controller + 0x7df;
+            const uint32_t pressTime = controller + 0x7c8;
+            const uint32_t releaseTime = controller + 0x7cc;
+            const uint32_t tapFlag = controller + 0x7de;
+            if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed, {argIn(a1, pressTime), argIn(a2, releaseTime), argIn(a3, tapFlag), argIn(t0, holdFlag)})) return;
         }
     pressTimed:
         call.leave(a0, as<Vehicle>(self)->controller);

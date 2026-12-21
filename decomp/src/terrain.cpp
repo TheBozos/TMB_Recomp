@@ -60,7 +60,7 @@ TMB_ROUTINE(0x1f6538, "terrainUpdateDeform__Fi", leaf, none)
 
 }
 
-// SignOfFloat(float)
+// int SignOfFloat(float value)
 TMB_ROUTINE(0x1ef3a0, "SignOfFloat__Ff", leaf, v0)
 {
     call.ret((ps2::bits(call.farg(0)) & 0x80000000u));
@@ -70,7 +70,7 @@ TMB_ROUTINE(0x1ef3a0, "SignOfFloat__Ff", leaf, v0)
     call.leave(4, ps2::bits(call.farg(0))); // a0
 }
 
-// terrainInitBeforeDbLoad()
+// void terrainInitBeforeDbLoad(void)
 TMB_ROUTINE(0x1ef840, "terrainInitBeforeDbLoad__Fv", leaf, none)
 {
     sdata->numParsedNodes = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
@@ -93,7 +93,7 @@ TMB_ROUTINE(0x1f6530, "terrainUpdateEarthQuake__Fi", leaf, none)
 
 }
 
-// terrainUndulate(float, float, int)
+// int terrainUndulate(float radius, float height, int waveIndex)
 TMB_ROUTINE(0x1f5c38, "terrainUndulate__Fffi", leaf, v0)
 {
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x3b0u));
@@ -464,10 +464,10 @@ scale:
 }
 TMB_RESUMES(0x1f08f0, 0x1f08fcu, 0x1f0a24u);
 
-// float terrainGetQuickHAT(_fvector *p): the height above the terrain at p: a vertical line from p's z plus the
+// float terrainGetQuickHAT(_fvector *point): the height above the terrain at p: a vertical line from p's z plus the
 // constant at 0x4fa7f4 to p's z plus the one at 0x4fa7f0 (f20, also the answer with nothing hit) given to
-// terrainGetMaterial (the line at sp + 0x10 and sp, the result at sp + 0x20). On the terrain grid (-1 back), p.z less the
-// hit's z (sp + 0x28; none if the hit's short at sp + 0x48 is 0); in a cell, terrainGetHATflat + f20. 0 with no
+// terrainGetMaterial (the line at sp + 0x10 and sp, the result at sp + 0x20). On the terrain grid (-1 back), p.z less
+// the hit's z (sp + 0x28; none if the hit's short at sp + 0x48 is 0); in a cell, terrainGetHATflat + f20. 0 with no
 // terrain. The result's kind (2 a hit, 1 the grid) is kept at sp + 0x82, the height at sp + 0x74. s0 p.
 TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
 {
@@ -1826,10 +1826,11 @@ secondLine:
 TMB_RESUMES(0x1f52a0, 0x1f52ecu, 0x1f5308u, 0x1f5310u, 0x1f5324u, 0x1f5334u, 0x1f5390u, 0x1f53a4u);
 TMB_WAITS(0x1f52a0);
 
-// interpTerrainColor(): the colour under the point, interpolated in two steps from four terrain colours: `there`
-// (bytes +4, +5, +6 of 8-byte entries) and its next one (+8), the entry dy rows on (there + dy * 8) and its next. Each
-// channel is top + (bottom - top) * yOffs, with top = there[0] + (there[1] - there[0]) * xOffs and bottom likewise.
-// The result in v0: t2 (whatever the caller left there) with its low three bytes the channels +4, +6, +5, as ints.
+// int interpTerrainColor(void): the colour under the point, interpolated in two steps from four terrain colours:
+// `there` (bytes +4, +5, +6 of 8-byte entries) and its next one (+8), the entry dy rows on (there + dy * 8) and its
+// next. Each channel is top + (bottom - top) * yOffs, with top = there[0] + (there[1] - there[0]) * xOffs and bottom
+// likewise. The result in v0: t2 (whatever the caller left there) with its low three bytes the channels +4, +6, +5,
+// as ints.
 TMB_ROUTINE(0x1f03a8, "interpTerrainColor__Fv", leaf, none)
 {
     uint32_t difference;
@@ -2554,11 +2555,11 @@ TMB_ROUTINE(0x1f3ec8, "terrainLineSegIntersect__FP8_fvectorT0T0T0PfT4i", calls, 
 }
 TMB_RESUMES(0x1f3ec8, 0x1f3f7cu);
 
-// int terrainLineSegIntersect2(_fvector *p1, _fvector *p2, _fvector *p3, _fvector *p4, float *, float *, int): whether
-// the segments p1p2 and p3p4 cross in x, y (the "faster line segment intersection" test: A = p2 - p1, B = p3 - p4,
-// C = p1 - p3, kept in a 0x30-byte frame at sp+0 / +0x10 / +0x20; each bounding box in x then y, then the
-// numerators B.y C.x - B.x C.y and A.x C.y - A.y C.x against the denominator A.y B.x - A.x B.y). 1 when they cross and
-// the denominator is not 0. The other arguments are not used.
+// int terrainLineSegIntersect2(_fvector *start1, _fvector *end1, _fvector *start2, _fvector *end2, float
+// *unusedFirst, float *unusedSecond, int unusedFlag): whether the segments p1p2 and p3p4 cross in x, y (the "faster
+// line segment intersection" test: A = p2 - p1, B = p3 - p4, C = p1 - p3, kept in a 0x30-byte frame at sp+0 / +0x10 /
+// +0x20; each bounding box in x then y, then the numerators B.y C.x - B.x C.y and A.x C.y - A.y C.x against the
+// denominator A.y B.x - A.x B.y). 1 when they cross and the denominator is not 0. The other arguments are not used.
 TMB_ROUTINE(0x1f40d8, "terrainLineSegIntersect2__FP8_fvectorT0T0T0PfT4i", leaf, none)
 {
     uint32_t bX;
@@ -2967,11 +2968,11 @@ nextColumn:
 TMB_RESUMES(0x1f5ea0, 0x1f5f00u, 0x1f5f60u, 0x1f5f80u, 0x1f5fd4u);
 
 // void terrainInitialize(void): noTerrain set when no terrain node was parsed (numParsedNodes 0). Otherwise
-// TerrainMap (16 x 16 cells of four node slots) cleared, the bounds in limits[0] turned to scales (+4 = 16 / (+4 - +0),
-// +0xc = 16 / (+0xc - +8)), and each node i from 1 (limits + i * 0x60: its x range +0, +4 and z range +8, +0xc) put in
-// the first free slot (of four; a full cell takes it in a fifth) of every cell it covers: columns from (x0 - minX) *
-// scale to (x1 - minX) * scale + 0.99999 and rows likewise (to at most 16). t3 the node, a0 the row, a1 the column, a2
-// the slot, t1/t2 the column and row ends, t6 the first column, t5 TerrainMap, s0 limits.
+// TerrainMap (16 x 16 cells of four node slots) cleared, the bounds in limits[0] turned to scales (+4 = 16 / (+4 -
+// +0), +0xc = 16 / (+0xc - +8)), and each node i from 1 (limits + i * 0x60: its x range +0, +4 and z range +8, +0xc)
+// put in the first free slot (of four; a full cell takes it in a fifth) of every cell it covers: columns from (x0 -
+// minX) * scale to (x1 - minX) * scale + 0.99999 and rows likewise (to at most 16). t3 the node, a0 the row, a1 the
+// column, a2 the slot, t1/t2 the column and row ends, t6 the first column, t5 TerrainMap, s0 limits.
 TMB_ROUTINE(0x1ef848, "terrainInitialize__Fv", calls, none)
 {
     uint32_t minX2;

@@ -36,7 +36,7 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::FVector;
 
-// FodderDriver::forceFullCollis()
+// int FodderDriver::forceFullCollis(void)
 TMB_ROUTINE(0x12ccf8, "forceFullCollis__12FodderDriver", leaf, v0)
 {
     const uint32_t fodderDriver = call.arg(0);
@@ -50,6 +50,7 @@ TMB_ROUTINE(0x12ccf8, "forceFullCollis__12FodderDriver", leaf, v0)
     call.leave(3, value); // v1
 }
 
+// float FodderDriver::vectorCrossUp(_fvector *result, _fvector *vector)
 // vectorCrossUp__12FodderDriverP8_fvectorT1
 TMB_ROUTINE(0x12cd10, "vectorCrossUp__12FodderDriverP8_fvectorT1", leaf, f0)
 {
@@ -66,6 +67,7 @@ TMB_ROUTINE(0x12cd10, "vectorCrossUp__12FodderDriverP8_fvectorT1", leaf, f0)
     call.leaveF(1, value);
 }
 
+// float FodderDriver::getHalfLaneWidth(AttractPoint *attractPoint)
 // getHalfLaneWidth__12FodderDriverP12AttractPoint
 TMB_ROUTINE(0x12cd30, "getHalfLaneWidth__12FodderDriverP12AttractPoint", leaf, v0)
 {
@@ -281,9 +283,9 @@ TMB_ROUTINE(0x12bf80, "updateCheapDriving__12FodderDriver", calls, none)
 TMB_RESUMES(0x12bf80, 0x12bf94u, 0x12bfa0u);
 TMB_WAITS(0x12bf80);
 
-// float FodderDriver::getDistFromPrev(_fvector *p): how far p is along the lane, in f0: p less the lane's start
-// (+0x20; mathfSubVector into the stack), its first two components times the direction's (+0x40, +0x44), summed.
-// s0 this.
+// float FodderDriver::getDistFromPrev(_fvector *point): how far p is along the lane, in f0: p less the lane's start
+// (+0x20; mathfSubVector into the stack), its first two components times the direction's (+0x40, +0x44), summed. s0
+// this.
 TMB_ROUTINE(0x12cd80, "getDistFromPrev__12FodderDriverP8_fvector", calls, none)
 {
     using namespace drs_fodderdriver;
@@ -688,10 +690,10 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
 TMB_RESUMES(0x12cdc8, 0x12cdf8u, 0x12ce0cu, 0x12ce18u, 0x12ce28u, 0x12ce38u);
 
 // void FodderDriver::computeLane(void): the lane's start (+0x30) and direction (+0x40). The across directions of the
-// direction to the next point (+0x50; at sp) and of the one after it (+0x60; at sp + 0x10); sp scaled by the half lane
-// width of the next point (+0x14; getHalfLaneWidth); +0x30 = +0x50 scaled by (+0x50 dot sp + 0x10) * width, plus sp,
-// plus the next point; +0x40 = normalized (+0x30 - +0x20), its length at +0x4c. s0 this, s1 this + 0x30, s2 this +
-// 0x50, s3 sp + 0x10, s4 this + 0x40, f20 the width.
+// direction to the next point (+0x50; at sp) and of the one after it (+0x60; at sp + 0x10); sp scaled by the half
+// lane width of the next point (+0x14; getHalfLaneWidth); +0x30 = +0x50 scaled by (+0x50 dot sp + 0x10) * width, plus
+// sp, plus the next point; +0x40 = normalized (+0x30 - +0x20), its length at +0x4c. s0 this, s1 this + 0x30, s2 this
+// + 0x50, s3 sp + 0x10, s4 this + 0x40, f20 the width.
 TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
 {
     using namespace drs_fodderdriver;
@@ -1146,9 +1148,10 @@ TMB_WAITS(0x12bde8);
 // void FodderDriver::getRandomNextPoint(void): picks the point after the next (+0x18). With fewer than 2 links at the
 // next point (+0x14; the count a byte at +0x1e), its first link (+0x10) is taken first and the direction +0x60 set to
 // it (mathfSubVector, mathfNormalize; the length at +0x6c). Then from a random link (mathfRand) on, going down and
-// wrapping, the first one that is not the current point (+0x10), has no occupant (+0xc) and whose normalized direction
-// (+0x60) has a positive dot with +0x50 is taken (+0x18); after a full turn the last free one is taken (0 if none) and
-// the direction recomputed. s0 this, s1 the link, s2 = s4 = this + 0x60, s3 the links left, s5 the candidate, f20 0.
+// wrapping, the first one that is not the current point (+0x10), has no occupant (+0xc) and whose normalized
+// direction (+0x60) has a positive dot with +0x50 is taken (+0x18); after a full turn the last free one is taken (0
+// if none) and the direction recomputed. s0 this, s1 the link, s2 = s4 = this + 0x60, s3 the links left, s5 the
+// candidate, f20 0.
 TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
 {
     using namespace drs_fodderdriver;

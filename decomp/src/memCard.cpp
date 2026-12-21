@@ -25,6 +25,7 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::MemoryCard;
 
+// int MemoryCard::setSlot(int port, int slot)
 // setSlot__10MemoryCardii
 TMB_ROUTINE(0x1de350, "setSlot__10MemoryCardii", leaf, v0)
 {
@@ -266,7 +267,7 @@ TMB_RESUMES(0x1dec70, 0x1dec88u, 0x1deca0u);
 
 TMB_WAITS(0x1dec70);
 
-// void MemoryCard::mcClose(): when a file is open (+4), sceMcClose(fd) and its sync (command 3); then +4 = 0 and
+// void MemoryCard::mcClose(void): when a file is open (+4), sceMcClose(fd) and its sync (command 3); then +4 = 0 and
 // fd = -1.
 TMB_ROUTINE(0x1deb80, "mcClose__10MemoryCard", calls, none)
 {
@@ -615,10 +616,10 @@ TMB_RESUMES(0x1dd520, 0x1dd548u, 0x1dd55cu, 0x1dd570u, 0x1dd594u, 0x1dd5b0u);
 
 TMB_WAITS(0x1dd520);
 
-// int MemoryCard::checkMemoryCardStatus(): sceMcGetInfo(port, slot, &type at sp, &free at sp + 4, &format at sp + 8)
-// and its sync (command 1, at sp + 0xc; result at sp + 0x10). 2 when the card is not formatted (format <= 0), 3 when
-// the result is below -9, 4 when the type is not 2 (a PS2 card), else 1 when the result is 0 or -3..-9 ((result + 2)
-// above 1 unsigned), 5 for -1 and -2. s0 = 1.
+// int MemoryCard::checkMemoryCardStatus(void): sceMcGetInfo(port, slot, &type at sp, &free at sp + 4, &format at sp +
+// 8) and its sync (command 1, at sp + 0xc; result at sp + 0x10). 2 when the card is not formatted (format <= 0), 3
+// when the result is below -9, 4 when the type is not 2 (a PS2 card), else 1 when the result is 0 or -3..-9 ((result
+// + 2) above 1 unsigned), 5 for -1 and -2. s0 = 1.
 TMB_ROUTINE(0x1de0d0, "checkMemoryCardStatus__10MemoryCard", calls, v0)
 {
     using namespace memp_reg;
@@ -791,7 +792,7 @@ namespace
     }
 }
 
-// bool MemoryCard::formatMemoryCard(): sceMcFormat (command 16), then sceMcGetInfo; whether both succeeded.
+// int MemoryCard::formatMemoryCard(void): sceMcFormat (command 16), then sceMcGetInfo; whether both succeeded.
 TMB_ROUTINE(0x1ddd78, "formatMemoryCard__10MemoryCard", calls, v0)
 {
     static constexpr uint32_t labels[4] = {0x1ddd98, 0x1dddb4, 0x1ddde0, 0x1dddf4};
@@ -801,7 +802,7 @@ TMB_RESUMES(0x1ddd78, 0x1ddd98u, 0x1dddb4u, 0x1ddde0u, 0x1dddf4u);
 
 TMB_WAITS(0x1ddd78);
 
-// bool MemoryCard::unformatMemoryCard(): sceMcUnformat (command 17), then sceMcGetInfo; whether both succeeded.
+// int MemoryCard::unformatMemoryCard(void): sceMcUnformat (command 17), then sceMcGetInfo; whether both succeeded.
 TMB_ROUTINE(0x1dde20, "unformatMemoryCard__10MemoryCard", calls, v0)
 {
     static constexpr uint32_t labels[4] = {0x1dde40, 0x1dde5c, 0x1dde88, 0x1dde9c};
@@ -1357,10 +1358,11 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
 }
 TMB_RESUMES(0x1deac8, 0x1deaf4u, 0x1deb00u, 0x1deb10u);
 
-// int MemoryCard::createUserDirectory(bool, bool): when checkMemoryCardStatus is 1, sceMcMkdir(port, slot,
-// m_directoryName) (its return into this+0) and its sync (command 11, at sp + 0x30) into this+0; when that is not
-// negative, createIconFiles, then createEmptyFile(m_directoryName + "/" + m_directoryName) (the path at sp): 1 when
-// it was made, else 0; another status is returned as it is. s0 this, s1 the status, s2 m_directoryName.
+// int MemoryCard::createUserDirectory(bool firstFlag, bool secondFlag): when checkMemoryCardStatus is 1,
+// sceMcMkdir(port, slot, m_directoryName) (its return into this+0) and its sync (command 11, at sp + 0x30) into
+// this+0; when that is not negative, createIconFiles, then createEmptyFile(m_directoryName + "/" + m_directoryName)
+// (the path at sp): 1 when it was made, else 0; another status is returned as it is. s0 this, s1 the status, s2
+// m_directoryName.
 TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
 {
     using namespace memp_reg;

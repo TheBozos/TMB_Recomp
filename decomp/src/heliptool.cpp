@@ -29,12 +29,12 @@ using tmb::decomp::fieldAt;
 using namespace tmb::decomp::frames;
 
 // void HeliPTool::loadPoints(void): reads the level's helicopter points: the file name from the level name
-// (getLevelName(shell); formatFilename(sp, "pts", name, "hli")), read to 0x900000 (0x1c21d0). Missing (-2): "Helicopter
-// point file could not be found!!!"; a version other than 0x1022001: "Helicopter point file is of version %8x, need
-// %8x". Else into the game's +0x1a9c20: the count byte (0x900004) to +0x13, count * 48 bytes of points to +0x20,
-// then a w x h byte grid (sizes from the next two bytes) to +4 (w bytes) and +7 (w * h) (memcpy-like 0x21d008); each
-// of the +0x930 helicopters (from +0x630, 0x100 bytes) takes its route's first byte (+0xd0) and row (+0xd4) by its
-// route (+5) and is regenerated (regen).
+// (getLevelName(shell); formatFilename(sp, "pts", name, "hli")), read to 0x900000 (0x1c21d0). Missing (-2):
+// "Helicopter point file could not be found!!!"; a version other than 0x1022001: "Helicopter point file is of version
+// %8x, need %8x". Else into the game's +0x1a9c20: the count byte (0x900004) to +0x13, count * 48 bytes of points to
+// +0x20, then a w x h byte grid (sizes from the next two bytes) to +4 (w bytes) and +7 (w * h) (memcpy-like
+// 0x21d008); each of the +0x930 helicopters (from +0x630, 0x100 bytes) takes its route's first byte (+0xd0) and row
+// (+0xd4) by its route (+5) and is regenerated (regen).
 TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
 {
     uint64_t a0Value2;

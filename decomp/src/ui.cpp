@@ -39,7 +39,7 @@ using tmb::decomp::records::MenuItemEntry;
 using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 
-// offsetButtonLegend(float)
+// int offsetButtonLegend(float offsetX)
 TMB_ROUTINE(0x18f6a8, "offsetButtonLegend__Ff", leaf, v0)
 {
     const int32_t shell = std::bit_cast<int32_t>(sdata->shell);
@@ -71,13 +71,13 @@ TMB_ROUTINE(0x18f6a8, "offsetButtonLegend__Ff", leaf, v0)
     call.leave(6, value4); // a2
 }
 
-// uiFadeAmb(int, float)
+// void uiFadeAmb(int ambLevel, float fadeRate)
 TMB_ROUTINE(0x18ffe0, "uiFadeAmb__Fif", leaf, none)
 {
 
 }
 
-// unBlankSliders(int)
+// int unBlankSliders(int firstOnly)
 TMB_ROUTINE(0x19deb0, "unBlankSliders__Fi", leaf, v0)
 {
     const int32_t shell = std::bit_cast<int32_t>(sdata->shell);
@@ -185,9 +185,9 @@ TMB_ROUTINE(0x19c210, "textTrans__Fiiff", leaf, none)
 }
 TMB_WAITS(0x19c210);
 
-// void setSliderPositions(void): the three option sliders' positions (+0x10 of the objects at shell + 0x4590,
-// 0x45c0, 0x45f0) from uiSFXVolume, uiMusicVolume and uiAmbient, each times its scale (the floats at 0x4f95c8,
-// 0x4f95cc, 0x4f95d0).
+// void setSliderPositions(void): the three option sliders' positions (+0x10 of the objects at shell + 0x4590, 0x45c0,
+// 0x45f0) from uiSFXVolume, uiMusicVolume and uiAmbient, each times its scale (the floats at 0x4f95c8, 0x4f95cc,
+// 0x4f95d0).
 TMB_ROUTINE(0x19dde8, "setSliderPositions__Fv", leaf, none)
 {
     uint32_t asFloat;
@@ -238,9 +238,9 @@ TMB_ROUTINE(0x19dde8, "setSliderPositions__Fv", leaf, none)
     call.leave(a1, music);
 }
 
-// int getCarSelNumFromID(int id): one more than the index of the last of the 15 words at shell + 0x1a2c8 equal to
-// id (all 64 bits of a0 against the sign-extended word); 1 when none is. a1 the word, a2 the index, a3 the result,
-// t0 id; the loop's head (0x19ddc0) has a checkpoint on its back edge.
+// int getCarSelNumFromID(int carId): one more than the index of the last of the 15 words at shell + 0x1a2c8 equal to
+// id (all 64 bits of a0 against the sign-extended word); 1 when none is. a1 the word, a2 the index, a3 the result, t0
+// id; the loop's head (0x19ddc0) has a checkpoint on its back edge.
 TMB_ROUTINE(0x19dda0, "getCarSelNumFromID__Fi", calls, none)
 {
     enum
@@ -277,8 +277,8 @@ TMB_ROUTINE(0x19dda0, "getCarSelNumFromID__Fi", calls, none)
 }
 TMB_RESUMES(0x19dda0, 0x19ddc0u);
 
-// void uiFlashSwap(void): flashRateCtr counts up to flashRate; there it restarts at 0 and flashState toggles
-// (0 <-> 1).
+// void uiFlashSwap(void): flashRateCtr counts up to flashRate; there it restarts at 0 and flashState toggles (0 <->
+// 1).
 TMB_ROUTINE(0x19e298, "uiFlashSwap__Fv", calls, none)
 {
     enum
@@ -305,8 +305,8 @@ TMB_ROUTINE(0x19e298, "uiFlashSwap__Fv", calls, none)
     sdata->flashState = 1;
 }
 
-// void uiblackScreen(void): blackScreenCount counts the calls; for the first two the camera goes to the 30th
-// point of pov_x / pov_y / pov_z (+0x74: setPov); from the twelfth on the count restarts at 0.
+// void uiblackScreen(void): blackScreenCount counts the calls; for the first two the camera goes to the 30th point of
+// pov_x / pov_y / pov_z (+0x74: setPov); from the twelfth on the count restarts at 0.
 TMB_ROUTINE(0x194458, "uiblackScreen__Fv", calls, none)
 {
     enum
@@ -539,11 +539,11 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
 }
 TMB_RESUMES(0x19de38, 0x19de64u, 0x19de74u, 0x19de90u);
 
-// void initUIOptionsVars(void): the options screen's variables from the shell's settings (shell + 0x1a16c..)
-// and the game's (game + 0x1ae654..): uiVibrator[4] (shell + 0x1a178, 0x1a17c, 0x1a180, 0x1a184), uiControls[4]
-// (game + 0x1ae658, 0x1ae65c, 0x1ae660, 0x1ae664), uiAmbient (int)(shell + 0x1a174 * 24.0), uiDifficulty
-// (game + 0x1ae654), uiMono (game + 0x1ae668), the SFX and music volumes (shell + 0x1a16c, 0x1a170, kept in the
-// old ones too), uiBrightnessFactor (shell + 0x1a174); uiSaveSettings and uiLoadSettings cleared.
+// void initUIOptionsVars(void): the options screen's variables from the shell's settings (shell + 0x1a16c..) and the
+// game's (game + 0x1ae654..): uiVibrator[4] (shell + 0x1a178, 0x1a17c, 0x1a180, 0x1a184), uiControls[4] (game +
+// 0x1ae658, 0x1ae65c, 0x1ae660, 0x1ae664), uiAmbient (int)(shell + 0x1a174 * 24.0), uiDifficulty (game + 0x1ae654),
+// uiMono (game + 0x1ae668), the SFX and music volumes (shell + 0x1a16c, 0x1a170, kept in the old ones too),
+// uiBrightnessFactor (shell + 0x1a174); uiSaveSettings and uiLoadSettings cleared.
 TMB_ROUTINE(0x1936e0, "initUIOptionsVars__Fv", leaf, none)
 {
     uint32_t brightness;
@@ -614,9 +614,9 @@ TMB_ROUTINE(0x1936e0, "initUIOptionsVars__Fv", leaf, none)
 TMB_WAITS(0x1936e0);
 
 // void uiSavePrefs(void): the options saved to the memory card: uiCheckPads cleared, uiGetInput, the button legend
-// back at 0 (offsetButtonLegend(0)), acceptOptionsSettings, shell + 0x19fa4 = 1, then savePrefs(54) of the
-// UiMemCard at shell + 0x19ec0. If shell + 0x19fe0 is set: transitioning = 1 and, when the save returned 0,
-// nextScreen = 10; otherwise nextMovie = 0x73 and nextScreen = 0. s0 0x18000, s1 1.
+// back at 0 (offsetButtonLegend(0)), acceptOptionsSettings, shell + 0x19fa4 = 1, then savePrefs(54) of the UiMemCard
+// at shell + 0x19ec0. If shell + 0x19fe0 is set: transitioning = 1 and, when the save returned 0, nextScreen = 10;
+// otherwise nextMovie = 0x73 and nextScreen = 0. s0 0x18000, s1 1.
 TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
 {
     uint64_t savePrefs;
@@ -706,8 +706,8 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
 TMB_RESUMES(0x193850, 0x193870u, 0x19387cu, 0x193884u, 0x1938a4u);
 TMB_WAITS(0x193850);
 
-// void delayButtonPress(void): the first button flag set (x, circle, triangle, square, left, right, up) moved to
-// its save_ flag (cleared, save_ = 1); else down_btn is only cleared (its save flag is not set).
+// void delayButtonPress(void): the first button flag set (x, circle, triangle, square, left, right, up) moved to its
+// save_ flag (cleared, save_ = 1); else down_btn is only cleared (its save flag is not set).
 TMB_ROUTINE(0x18f6e0, "delayButtonPress__Fv", leaf, none)
 {
     enum
@@ -764,10 +764,10 @@ TMB_ROUTINE(0x18f7a0, "retrieveButtonPress__Fv", leaf, none)
     }
 }
 
-// void uiLoadPrefs(void): the options loaded from the memory card: uiCheckPads cleared, uiGetInput, the button
-// legend back at 0, shell + 0x19fa4 = 1, then loadPrefs(54) of the UiMemCard at shell + 0x19ec0. If shell +
-// 0x19fe0 is set: when the load returned 0, transitioning = 1 and nextScreen = 10; otherwise
-// setLoadedOptionsSettings, then transitioning = 1, nextMovie = 0x73, nextScreen = 0. s0 0x18000, s1 1.
+// void uiLoadPrefs(void): the options loaded from the memory card: uiCheckPads cleared, uiGetInput, the button legend
+// back at 0, shell + 0x19fa4 = 1, then loadPrefs(54) of the UiMemCard at shell + 0x19ec0. If shell + 0x19fe0 is set:
+// when the load returned 0, transitioning = 1 and nextScreen = 10; otherwise setLoadedOptionsSettings, then
+// transitioning = 1, nextMovie = 0x73, nextScreen = 0. s0 0x18000, s1 1.
 TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
 {
     uint64_t loadPrefs;
@@ -987,10 +987,10 @@ TMB_WAITS(0x19c140);
 
 // void playCharIntro(void): movieTimer counted up, the camera at the 30th pov point (setPov), startTimeOut = the
 // field count (timerGetFieldCount). Not triggered yet (charIntroMovieTriggered 0): nextMovie = 0x88 when the
-// character's word (shell + 0x1a220 + characterMovieNum * 4) is 2, the word at shell + 0x1a35c is 4 or
-// characterNum is 14 and up, else 0x83; movieTimer = 0, the shell's music stopped (ShellSound at shell + 0x1a144),
-// charIntroMovieTriggered and movieEnable set. Triggered (1), from movieTimer 11 on and no movie playing:
-// screen = 0x5a and startNewStory, charIntroMovieTriggered, movieTimer, playLegalMovies cleared.
+// character's word (shell + 0x1a220 + characterMovieNum * 4) is 2, the word at shell + 0x1a35c is 4 or characterNum
+// is 14 and up, else 0x83; movieTimer = 0, the shell's music stopped (ShellSound at shell + 0x1a144),
+// charIntroMovieTriggered and movieEnable set. Triggered (1), from movieTimer 11 on and no movie playing: screen =
+// 0x5a and startNewStory, charIntroMovieTriggered, movieTimer, playLegalMovies cleared.
 TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
 {
     enum
@@ -2260,14 +2260,15 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
 TMB_RESUMES(0x1934e0, 0x193614u, 0x193620u, 0x19362cu, 0x193638u, 0x193644u, 0x193650u, 0x193664u, 0x193674u, 0x193684u, 0x193694u);
 TMB_WAITS(0x1934e0);
 
-// void uiIncognito(void): the start-up screen before the title. With checkCard_1114 set: uiGetInput and the UiMemCard's
-// (shell + 0x19ec0) initialStartup. If shell + 0x19fe0 is set: setLoadedOptionsSettings, memcardInitDone = 1, the card
-// reset(true), okToPlayCopyright = 1, checkCard_1114 = 0, uiSetPov(0x1d, false); then while okToPlayCopyright:
-// movieElapsedTime_1115 = fields since movieStartTime and copyrightTimer counted up (unless negative). At 12 with no
-// movie playing the copyright movie is queued (nextMovie = -1, movieEnable = 1, copyrightTimer = -1,
-// gAllowInteruption = 0, movieStartTime now). After it (copyrightTimer -1) incogTimer counts up; at 12 with no movie
-// playing: screen = nextScreen = 0, transitioning = 1, movieStartTime now, gAllowInteruption, nextMovie and incogTimer
-// cleared. gAllowInteruption = 1 past 600 fields with copyrightTimer at 13 or more, or past 300 with it at -1.
+// void uiIncognito(void): the start-up screen before the title. With checkCard_1114 set: uiGetInput and the
+// UiMemCard's (shell + 0x19ec0) initialStartup. If shell + 0x19fe0 is set: setLoadedOptionsSettings, memcardInitDone
+// = 1, the card reset(true), okToPlayCopyright = 1, checkCard_1114 = 0, uiSetPov(0x1d, false); then while
+// okToPlayCopyright: movieElapsedTime_1115 = fields since movieStartTime and copyrightTimer counted up (unless
+// negative). At 12 with no movie playing the copyright movie is queued (nextMovie = -1, movieEnable = 1,
+// copyrightTimer = -1, gAllowInteruption = 0, movieStartTime now). After it (copyrightTimer -1) incogTimer counts up;
+// at 12 with no movie playing: screen = nextScreen = 0, transitioning = 1, movieStartTime now, gAllowInteruption,
+// nextMovie and incogTimer cleared. gAllowInteruption = 1 past 600 fields with copyrightTimer at 13 or more, or past
+// 300 with it at -1.
 TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
 {
     uint32_t asFloat;
@@ -2859,13 +2860,13 @@ TMB_WAITS(0x193b28);
 
 // void uiGameModes_MP(void): the multiplayer modes menu. uiCheckPads cleared, printGameDescription(
 // whichModeDescription), uiGetInput, the cursor switch (shell + 0xa4) off. Up or down: playUpOrDownSound, the three
-// highlight switches (+0xa8, +0xac, +0xb0) off, the mode (shell + 0x19bec) stepped (up -1, down +1) and wrapped
-// (past 4 to 2, below 2 to 4), whichModeDescription from it (2: 6, 3: 4, 4: 7), then on to hierSetSwitch(the mode's
-// switch (shell + 0xa0 + mode * 4), 1). x: shell sound 2, flashEnable = buttonToFlash = 1; mode 3: shell + 0x1a360 =
-// 2, + 0x1a35c = 4, nextMovie = nextScreen = 3, transitioning; mode 2: + 0x1a35c = 6, nextScreen = 0x16,
-// transitioning; mode 4: + 0x1a360 = 2, + 0x1a35c = 7, nextScreen = 5, nextMovie = 0x45, transitioning,
-// firstLSMovieHasPlayed and currentLevel cleared. Triangle: back (transitioning, flashEnable = 1, nextMovie =
-// buttonToFlash = 2, nextScreen = 0) and on to shell sound 3.
+// highlight switches (+0xa8, +0xac, +0xb0) off, the mode (shell + 0x19bec) stepped (up -1, down +1) and wrapped (past
+// 4 to 2, below 2 to 4), whichModeDescription from it (2: 6, 3: 4, 4: 7), then on to hierSetSwitch(the mode's switch
+// (shell + 0xa0 + mode * 4), 1). x: shell sound 2, flashEnable = buttonToFlash = 1; mode 3: shell + 0x1a360 = 2, +
+// 0x1a35c = 4, nextMovie = nextScreen = 3, transitioning; mode 2: + 0x1a35c = 6, nextScreen = 0x16, transitioning;
+// mode 4: + 0x1a360 = 2, + 0x1a35c = 7, nextScreen = 5, nextMovie = 0x45, transitioning, firstLSMovieHasPlayed and
+// currentLevel cleared. Triangle: back (transitioning, flashEnable = 1, nextMovie = buttonToFlash = 2, nextScreen =
+// 0) and on to shell sound 3.
 TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
 {
     uint32_t up_btn;
@@ -3361,12 +3362,12 @@ TMB_RESUMES(0x19ded0, 0x19df8cu, 0x19dfc0u, 0x19e034u, 0x19e07cu, 0x19e0a0u, 0x1
 // right switches (+0x58, +0x5c, +0x60) cleared, and the choice moved by -1 (up) or 1, wrapping in 2..4: the bound is
 // checked on this screen's choice (shell + 0x19be4 + screen * 4) but the choice written is screen 1's (+0x1be8, this
 // screen); whichModeDescription set (2 -> 1, 3 -> 4, 4 -> 3); then the choice's switch (shell + (choice + screen *
-// 0x14) * 4) set to 1 (hierSetSwitch,
-// jumped to). X: the select sound (playShellSFXSound(.., 2)), flashEnable and buttonToFlash set; choice 2: +0x235c =
-// +0x2360 = 1; choice 3: +0x235c = 2, +0x2360 = 1 and the switch at shell + 0x234 set to 1; choice 4: +0x2360 = 1,
-// +0x235c = 3, the switch at +0x234 set to 2 and the one at +0x248 to 0xb; nextMovie 3, transitioning 1, nextScreen
-// 3. Triangle: transitioning, flashEnable set, nextMovie and buttonToFlash 2, nextScreen 0, the back sound
-// (playShellSFXSound(.., 3), jumped to). s0 the move (-1 / 1), then 0x18000; s1 3; s2 1.
+// 0x14) * 4) set to 1 (hierSetSwitch, jumped to). X: the select sound (playShellSFXSound(.., 2)), flashEnable and
+// buttonToFlash set; choice 2: +0x235c = +0x2360 = 1; choice 3: +0x235c = 2, +0x2360 = 1 and the switch at shell +
+// 0x234 set to 1; choice 4: +0x2360 = 1, +0x235c = 3, the switch at +0x234 set to 2 and the one at +0x248 to 0xb;
+// nextMovie 3, transitioning 1, nextScreen 3. Triangle: transitioning, flashEnable set, nextMovie and buttonToFlash
+// 2, nextScreen 0, the back sound (playShellSFXSound(.., 3), jumped to). s0 the move (-1 / 1), then 0x18000; s1 3; s2
+// 1.
 TMB_ROUTINE(0x195140, "uiGameModes_1P__Fv", calls, none)
 {
     uint32_t up_btn2;
@@ -3725,15 +3726,15 @@ restore:
 TMB_RESUMES(0x195140, 0x195168u, 0x195170u, 0x195188u, 0x1951b0u, 0x1951c0u, 0x1951d0u, 0x1951e0u, 0x1952e8u, 0x19534cu, 0x195384u, 0x195394u);
 TMB_WAITS(0x195140);
 
-// void uiFilmClutter(_fvector *, _fvector *): the shell's film clutter, moved every third call. clutterDelayCnt
-// counts up to clutterDelay; then both reset (0, 2), a random clutter frame shown (hierSetSwitch(shell + 4,
-// mathfRand(0, 0x27))) and a random offset r = mathfRandf(-50, 50) taken. The two clutter nodes (shell + 0x2110: A,
-// shell + 0x1fc0: B; their transforms at +0x20, x at +0x10, z at +0x18): when shell + 0x18000 + 0x235c is clear or
-// LoadBarScreenCount is set, B at (r, r + 1000). Else by screen: 0: A at (0, 0), B at (r, r); 1: side 1000; 3, 4,
-// 0x1e, 0x1f: side 2000; 5: side 3000; 0x5a: side 4000 (a side d: A at (d, 0), B at (r + d, r)); 0xb: back -3000;
-// 0xa: back -1000; 9: back -2000 (a back d: A at (0, d), B at (r, r + d)); 2: (1000, -1000); 7: (2000, -1000); 0x16:
-// (1000, -2000); 0x12: (1000, -5000) (A at (x, z), B at (r + x, r + z)); other screens leave them. s0 A, s1 B, s2 2;
-// f4 r.
+// void uiFilmClutter(_fvector *clutterPosition, _fvector *clutterOffset): the shell's film clutter, moved every third
+// call. clutterDelayCnt counts up to clutterDelay; then both reset (0, 2), a random clutter frame shown
+// (hierSetSwitch(shell + 4, mathfRand(0, 0x27))) and a random offset r = mathfRandf(-50, 50) taken. The two clutter
+// nodes (shell + 0x2110: A, shell + 0x1fc0: B; their transforms at +0x20, x at +0x10, z at +0x18): when shell +
+// 0x18000 + 0x235c is clear or LoadBarScreenCount is set, B at (r, r + 1000). Else by screen: 0: A at (0, 0), B at
+// (r, r); 1: side 1000; 3, 4, 0x1e, 0x1f: side 2000; 5: side 3000; 0x5a: side 4000 (a side d: A at (d, 0), B at (r +
+// d, r)); 0xb: back -3000; 0xa: back -1000; 9: back -2000 (a back d: A at (0, d), B at (r, r + d)); 2: (1000, -1000);
+// 7: (2000, -1000); 0x16: (1000, -2000); 0x12: (1000, -5000) (A at (x, z), B at (r + x, r + z)); other screens leave
+// them. s0 A, s1 B, s2 2; f4 r.
 TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
 {
     uint32_t positionX3;
@@ -4513,29 +4514,26 @@ digits:
     return;
 }
 TMB_RESUMES(0x19cb20, 0x19cc7cu, 0x19cc94u, 0x19cd00u, 0x19cd1cu, 0x19cd30u, 0x19cd44u, 0x19cd58u, 0x19cd6cu, 0x19cd84u, 0x19cd98u, 0x19cdacu, 0x19cdc4u, 0x19cddcu, 0x19cde8u, 0x19ce04u, 0x19ce1cu, 0x19ce30u, 0x19ce44u, 0x19ce58u, 0x19ce6cu, 0x19ce84u, 0x19ce98u, 0x19ceb0u, 0x19cec8u);
-// void uiInitScreens(_cs *cs): puts the shell's screens in their starting state. shellHi below is shell + 0x18000;
-// a switch slot is the hier node pointer at shell + (screen * 0x14 + entry) * 4 (what uiGameModes_1P calls the
-// choice's switch). In order:
-// - the transforms (node +0x20) of the nodes at shell + 0x171a0, 0x17140, 0x17200, 0x17170, 0x17230 get z (+0x18)
-//   3000.0, 0, 0, 0, 0.
-// - the camera positions per screen, pov_x/pov_y/pov_z[screen] (float arrays): screens 0..11, 18, 22, 29, 80, 81, 90,
-//   91. x: 0, 9, 10, 11 321; 1, 2, 6, 18, 22, 80, 81 1321; 3, 4, 7 2321; 5 3321; 90, 91 4321; 8 -1680; 29 0. y: -509
-//   everywhere but 8 (-510) and 29 (0). z: 0, 1, 3, 4, 5, 90 -224; 2, 7, 10, 91 -1224; 6, 9, 22 -2224; 11, 80 -3224;
-//   81 -4224; 18 -5224; 8 -190; 29 1000. (The floats come from 0x4f94c4.. and lui immediates.)
-// - cs +0x60, +0x64, +0x68 cleared.
-// - every screen 0..100: the switch slots 1..count, count = shellHi[+0x1a50 + screen * 4], switched off
-//   (hierSetSwitch(slot, 0)); the screen's first slot is read before the count test (a0 = shell, unused when empty).
-// - carInfo = CItoCS = 0; the screens' choices shellHi[+0x1be4/+0x1be8/+0x1bec/+0x1bf0] (screens 0..3) = 2, 2, 2, 3.
-// - hierSetSwitch on: shell[+0x8] 1, [+0x1c] 1, [+0x54] 0, screen 1's choice (shell[+0x50 + choice * 4]) 1, [+0xa4] 0,
-//   screen 2's choice (+0xa0) 1, screen 10's slot for screen 1's choice (+0x320 + shellHi[+0x1be8] * 4) 0, [+0x324]
-//   0, [+0x32c] 1, [+0x330] 1, [+0x334]/[+0x338]/[+0x33c] 0, [+0x6e4] 1, [+0x6e8] 0, [+0x6ec..+0x6fc] 3, screen 3's
-//   choice (+0xf0) currentCar, [+0x10c] 0, [+0x108] 0x10, [+0x100] 0, [+0x240] 0, [+0x19c] 0; the posters
-//   [+0x964]/[+0x968]/[+0x96c] = shellHi[+0x2220/+0x2258/+0x2290 + currentPoster * 4]; currentPoster 10..12: [+0x964]
-//   2; currentPoster 9..12: [+0x968] 2; [+0x144..+0x150] 0xb; [+0x194] 0, [+0x1a0] 0; [+0x198] 7 when shellHi[+0x2360]
-//   >= 3, else 0; [+0x234] 1, [+0x248] 0xb, [+0x250..+0x274] 0, [+0x1e4..+0x1f4] 0, [+0x1f8] 2.
-// - offsetButtonLegend(0.0f); uiFadeText(n, 2) for n = 0, 1, 2, 10, 9, 3, 5, 22, then 7 (jumped to).
-// s0 0x18000 (shellHi's offset); s2 screen * 4; s3 0x18000; s4 the screen; s5 0x50; s0 in the loop the entry; s1
-// screen + 1.
+// void uiInitScreens(_cs *viewCs): puts the shell's screens in their starting state. shellHi below is shell +
+// 0x18000; a switch slot is the hier node pointer at shell + (screen * 0x14 + entry) * 4 (what uiGameModes_1P calls
+// the choice's switch). In order: - the transforms (node +0x20) of the nodes at shell + 0x171a0, 0x17140, 0x17200,
+// 0x17170, 0x17230 get z (+0x18) 3000.0, 0, 0, 0, 0. - the camera positions per screen, pov_x/pov_y/pov_z[screen]
+// (float arrays): screens 0..11, 18, 22, 29, 80, 81, 90, 91. x: 0, 9, 10, 11 321; 1, 2, 6, 18, 22, 80, 81 1321; 3, 4,
+// 7 2321; 5 3321; 90, 91 4321; 8 -1680; 29 0. y: -509 everywhere but 8 (-510) and 29 (0). z: 0, 1, 3, 4, 5, 90 -224;
+// 2, 7, 10, 91 -1224; 6, 9, 22 -2224; 11, 80 -3224; 81 -4224; 18 -5224; 8 -190; 29 1000. (The floats come from
+// 0x4f94c4.. and lui immediates.) - cs +0x60, +0x64, +0x68 cleared. - every screen 0..100: the switch slots 1..count,
+// count = shellHi[+0x1a50 + screen * 4], switched off (hierSetSwitch(slot, 0)); the screen's first slot is read
+// before the count test (a0 = shell, unused when empty). - carInfo = CItoCS = 0; the screens' choices
+// shellHi[+0x1be4/+0x1be8/+0x1bec/+0x1bf0] (screens 0..3) = 2, 2, 2, 3. - hierSetSwitch on: shell[+0x8] 1, [+0x1c] 1,
+// [+0x54] 0, screen 1's choice (shell[+0x50 + choice * 4]) 1, [+0xa4] 0, screen 2's choice (+0xa0) 1, screen 10's
+// slot for screen 1's choice (+0x320 + shellHi[+0x1be8] * 4) 0, [+0x324] 0, [+0x32c] 1, [+0x330] 1,
+// [+0x334]/[+0x338]/[+0x33c] 0, [+0x6e4] 1, [+0x6e8] 0, [+0x6ec..+0x6fc] 3, screen 3's choice (+0xf0) currentCar,
+// [+0x10c] 0, [+0x108] 0x10, [+0x100] 0, [+0x240] 0, [+0x19c] 0; the posters [+0x964]/[+0x968]/[+0x96c] =
+// shellHi[+0x2220/+0x2258/+0x2290 + currentPoster * 4]; currentPoster 10..12: [+0x964] 2; currentPoster 9..12:
+// [+0x968] 2; [+0x144..+0x150] 0xb; [+0x194] 0, [+0x1a0] 0; [+0x198] 7 when shellHi[+0x2360] >= 3, else 0; [+0x234]
+// 1, [+0x248] 0xb, [+0x250..+0x274] 0, [+0x1e4..+0x1f4] 0, [+0x1f8] 2. - offsetButtonLegend(0.0f); uiFadeText(n, 2)
+// for n = 0, 1, 2, 10, 9, 3, 5, 22, then 7 (jumped to). s0 0x18000 (shellHi's offset); s2 screen * 4; s3 0x18000; s4
+// the screen; s5 0x50; s0 in the loop the entry; s1 screen + 1.
 TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
 {
     uint32_t positionZ;
@@ -6782,26 +6780,25 @@ restore:
 }
 TMB_RESUMES(0x19cef8, 0x19cf6cu, 0x19cf88u, 0x19d018u, 0x19d028u, 0x19d034u, 0x19d044u, 0x19d050u, 0x19d068u, 0x19d0d4u, 0x19d0e4u, 0x19d0f0u, 0x19d100u, 0x19d10cu, 0x19d178u, 0x19d188u, 0x19d198u, 0x19d204u, 0x19d214u, 0x19d224u, 0x19d29cu, 0x19d2acu, 0x19d2bcu, 0x19d2ccu, 0x19d2dcu, 0x19d348u, 0x19d358u, 0x19d368u, 0x19d3d4u, 0x19d3e4u, 0x19d3f4u, 0x19d460u, 0x19d470u, 0x19d480u, 0x19d4ecu, 0x19d4fcu, 0x19d50cu, 0x19d578u, 0x19d588u, 0x19d598u, 0x19d604u, 0x19d614u, 0x19d624u, 0x19d634u, 0x19d644u, 0x19d6b0u, 0x19d6c0u, 0x19d6d0u, 0x19d6e0u, 0x19d6f0u, 0x19d75cu, 0x19d76cu, 0x19d77cu, 0x19d78cu, 0x19d79cu, 0x19d808u, 0x19d818u, 0x19d828u, 0x19d838u, 0x19d848u, 0x19d8b4u, 0x19d8c4u, 0x19d8d4u, 0x19d8e4u, 0x19d8f4u, 0x19d960u, 0x19d970u, 0x19d980u, 0x19d990u, 0x19d9a0u, 0x19da0cu, 0x19da1cu, 0x19da2cu, 0x19da3cu, 0x19da4cu, 0x19dab8u, 0x19dac8u, 0x19dad8u, 0x19dae8u, 0x19daf8u, 0x19db64u, 0x19db74u, 0x19db84u, 0x19db94u, 0x19dba4u, 0x19dc10u, 0x19dc20u, 0x19dc30u, 0x19dc40u, 0x19dc50u, 0x19dcbcu, 0x19dcccu, 0x19dcdcu, 0x19dd48u, 0x19dd58u, 0x19dd68u, 0x19dd7cu);
 // void uiPlayEndMovie(void): the end-of-game movie sequence, run once a frame. shellHi below is shell + 0x18000.
-// setPov(pov_x[29], pov_y[29], pov_z[29]); ++movieTimer; elapsed (s3) = timerGetFieldCount() - movieStartTime.
-// Only shellHi[+0x235c] 1 and 4 do anything:
-// - 1: the first call triggers movie 0x87 (nextMovie = 0x87, movieEnable = 1, endingMovieTriggered = 1, movieTimer = 0,
-//   overrideEndingLock = 1); "start" is then gAllowInteruption = 0, movieStartTime = timerGetFieldCount().
-//   Once endingMovieTriggered == 1, movieTimer >= 61 and no movie plays, the black movie 0x88 is triggered
-//   (endingBlackMovieTriggered = 1, movieEnable = 1, movieTimer = 0, then start). Once both are 1, movieTimer >= 11, no
-//   movie plays and minionUnlockMovieTriggered is 0: minionUnlockMovieTriggered = -1; s2 = the sum of the 14 words at
-//   shell + 0x1a290; s1 = the last index i < 14 with shell[+0x1a2c8 + i * 4] == shellHi[+0x1da4]. If s2 == 1 and
-//   shellHi[+0x2290 + s1 * 4] == 1: the minion movie 0xca (shellHi[+0x2188] = 1, minionUnlockMovieTriggered = 1,
-//   shellHi[+0x21c4] = 0, movieEnable = 1, movieTimer = 0). Then if that word is 1: shellHi[+0x2188] = 1 and the word
-//   cleared. With minionUnlockMovieTriggered == 1 and not dismissed (minionUnlockMovieDismissed 0), movieTimer >= 61
-//   and no movie: inputGetAnyInput(0) sets minionUnlockMovieDismissed, else displayWarning(10). When dismissed (1), or
-//   minionUnlockMovieTriggered is -1: finish: shellHi[+0x1fd4] = 0, uiGetInput(), shellHi[+0x1fe4] = 1,
-//   UiMemCard::saveGame(shell + 0x19ec0, 0x54); a zero result with shellHi[+0x1f88] == 1 returns at once (no
-//   interruption check); else UiMemCard::reset(card, 1), screen = 0x6d, and endingMovieTriggered,
-//   minionUnlockMovieTriggered, minionUnlockMovieDismissed, movieTimer cleared.
-// - 4: the same first movie, numbered 0xcb, and the same black movie; then once both are 1, movieTimer >= 11 and no
-//   movie plays: the same finish (save, reset), endingMovieTriggered, endingBlackMovieTriggered and movieTimer
-//   cleared, reset(card, 1) a second time, screen = 0x6d.
-// Last (every path but that early return): gAllowInteruption = 1 when 600.0f < (float)elapsed. a3 shell; f1 elapsed.
+// setPov(pov_x[29], pov_y[29], pov_z[29]); ++movieTimer; elapsed (s3) = timerGetFieldCount() - movieStartTime. Only
+// shellHi[+0x235c] 1 and 4 do anything: - 1: the first call triggers movie 0x87 (nextMovie = 0x87, movieEnable = 1,
+// endingMovieTriggered = 1, movieTimer = 0, overrideEndingLock = 1); "start" is then gAllowInteruption = 0,
+// movieStartTime = timerGetFieldCount(). Once endingMovieTriggered == 1, movieTimer >= 61 and no movie plays, the
+// black movie 0x88 is triggered (endingBlackMovieTriggered = 1, movieEnable = 1, movieTimer = 0, then start). Once
+// both are 1, movieTimer >= 11, no movie plays and minionUnlockMovieTriggered is 0: minionUnlockMovieTriggered = -1;
+// s2 = the sum of the 14 words at shell + 0x1a290; s1 = the last index i < 14 with shell[+0x1a2c8 + i * 4] ==
+// shellHi[+0x1da4]. If s2 == 1 and shellHi[+0x2290 + s1 * 4] == 1: the minion movie 0xca (shellHi[+0x2188] = 1,
+// minionUnlockMovieTriggered = 1, shellHi[+0x21c4] = 0, movieEnable = 1, movieTimer = 0). Then if that word is 1:
+// shellHi[+0x2188] = 1 and the word cleared. With minionUnlockMovieTriggered == 1 and not dismissed
+// (minionUnlockMovieDismissed 0), movieTimer >= 61 and no movie: inputGetAnyInput(0) sets minionUnlockMovieDismissed,
+// else displayWarning(10). When dismissed (1), or minionUnlockMovieTriggered is -1: finish: shellHi[+0x1fd4] = 0,
+// uiGetInput(), shellHi[+0x1fe4] = 1, UiMemCard::saveGame(shell + 0x19ec0, 0x54); a zero result with shellHi[+0x1f88]
+// == 1 returns at once (no interruption check); else UiMemCard::reset(card, 1), screen = 0x6d, and
+// endingMovieTriggered, minionUnlockMovieTriggered, minionUnlockMovieDismissed, movieTimer cleared. - 4: the same
+// first movie, numbered 0xcb, and the same black movie; then once both are 1, movieTimer >= 11 and no movie plays:
+// the same finish (save, reset), endingMovieTriggered, endingBlackMovieTriggered and movieTimer cleared, reset(card,
+// 1) a second time, screen = 0x6d. Last (every path but that early return): gAllowInteruption = 1 when 600.0f <
+// (float)elapsed. a3 shell; f1 elapsed.
 TMB_ROUTINE(0x193ea8, "uiPlayEndMovie__Fv", calls, none)
 {
     uint32_t endingMovieTriggered;
@@ -7345,23 +7342,21 @@ restore:
 TMB_RESUMES(0x193ea8, 0x193ee4u, 0x193ef4u, 0x193f2cu, 0x193f44u, 0x193f4cu, 0x194000u, 0x194040u, 0x194104u, 0x194128u, 0x194160u, 0x194178u, 0x1941a4u, 0x194274u, 0x19428cu, 0x1942b8u, 0x1942d4u);
 TMB_WAITS(0x193ea8);
 
-// void LoadingBarBackground(void): the loading screen's bar and background, run once a frame. shellHi below is shell +
-// 0x18000; A is the node at shell + 0x2110, B at shell + 0x17230, C at shell + 0x17170 (each node's transform at +0x20,
-// x at +0x10, z at +0x18). ++LoadBarScreenCount; hierSetSwitch(shell[+0x1c38], shellHi[+0x235c] ? 1 : 2).
-// - count < 4: the switches of the screen left behind (oldScreen < 0x20, the jump table at 0x4eb540) put back:
-//   0: shell[+0x8, +0xc, +0x10, +0x14, +0x24] = 2; 0xa: +0x324 = 3, +0x328..+0x330 = 0, +0x334..+0x33c = 1; 0xb:
-//   +0x964..+0x96c = 2, +0x970 = 1; 9: +0x1c = 1; 1: +0x54 = 1; 2: +0xa4 = 1; 0x16: +0x6e4 = 0, +0x6e8 = 6, +0x6ec = 0,
-//   +0x6f0..+0x6fc = 0x10; 0x12: +0x5a4 = 2, +0x5a8..+0x5b4 = 0, +0x5b8..+0x5c4 = 2; 7: +0x234 = 0, +0x248 = 0xb,
-//   +0x23c = 0x12, +0x240 = 7, then as 3; 3, 4, 0x1e, 0x1f: +0xf4 = 4, +0x108 = 0x10, +0xfc = 0x12, +0x100 = 7; both
-//   then +0x10c = 0, +0x144..+0x150 = 0xb; 5: +0x194 = 2, +0x198 = 0x15, +0x19c = 7; others nothing. Then the six
-//   switches shell[+0x1e4..+0x1f8] = 2, B and C moved to A's x and z, and at count 3 the sound
-//   playShellSFXSound(shell + 0x1a144, 0xd) (jumped to).
-// - count 4..29, the slide: while B.z < A.z + 200.0f, B.z += 10.0f (capped at A.z + 200) and C.z -= 20.0f (not below
-//   A.z - 400.0f). Once B.z reached it, the vector shell[+0x1fe0] instead gets z 1000.0f, x 0. Then the six switches
-//   +0x1e4..+0x1f8 = 2 (the last hierSetSwitch jumped to).
-// - count >= 30, when B.z == A.z + 200.0f: LoadBarScreenCount = 0, the vector shell[+0x1fe0] z 1000.0f, x 0,
-//   fogBackgroundColorIsSlaved = 1, fontSetCharWidth(0, 0xc0), exitUi = 1, playLegalMovies = 0.
-// s0 A, s1 B, s2 C.
+// void LoadingBarBackground(void): the loading screen's bar and background, run once a frame. shellHi below is shell
+// + 0x18000; A is the node at shell + 0x2110, B at shell + 0x17230, C at shell + 0x17170 (each node's transform at
+// +0x20, x at +0x10, z at +0x18). ++LoadBarScreenCount; hierSetSwitch(shell[+0x1c38], shellHi[+0x235c] ? 1 : 2). -
+// count < 4: the switches of the screen left behind (oldScreen < 0x20, the jump table at 0x4eb540) put back: 0:
+// shell[+0x8, +0xc, +0x10, +0x14, +0x24] = 2; 0xa: +0x324 = 3, +0x328..+0x330 = 0, +0x334..+0x33c = 1; 0xb:
+// +0x964..+0x96c = 2, +0x970 = 1; 9: +0x1c = 1; 1: +0x54 = 1; 2: +0xa4 = 1; 0x16: +0x6e4 = 0, +0x6e8 = 6, +0x6ec = 0,
+// +0x6f0..+0x6fc = 0x10; 0x12: +0x5a4 = 2, +0x5a8..+0x5b4 = 0, +0x5b8..+0x5c4 = 2; 7: +0x234 = 0, +0x248 = 0xb,
+// +0x23c = 0x12, +0x240 = 7, then as 3; 3, 4, 0x1e, 0x1f: +0xf4 = 4, +0x108 = 0x10, +0xfc = 0x12, +0x100 = 7; both
+// then +0x10c = 0, +0x144..+0x150 = 0xb; 5: +0x194 = 2, +0x198 = 0x15, +0x19c = 7; others nothing. Then the six
+// switches shell[+0x1e4..+0x1f8] = 2, B and C moved to A's x and z, and at count 3 the sound playShellSFXSound(shell
+// + 0x1a144, 0xd) (jumped to). - count 4..29, the slide: while B.z < A.z + 200.0f, B.z += 10.0f (capped at A.z + 200)
+// and C.z -= 20.0f (not below A.z - 400.0f). Once B.z reached it, the vector shell[+0x1fe0] instead gets z 1000.0f, x
+// 0. Then the six switches +0x1e4..+0x1f8 = 2 (the last hierSetSwitch jumped to). - count >= 30, when B.z == A.z +
+// 200.0f: LoadBarScreenCount = 0, the vector shell[+0x1fe0] z 1000.0f, x 0, fogBackgroundColorIsSlaved = 1,
+// fontSetCharWidth(0, 0xc0), exitUi = 1, playLegalMovies = 0. s0 A, s1 B, s2 C.
 TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
 {
     uint32_t positionX;
@@ -8223,28 +8218,23 @@ TMB_WAITS(0x1944b0);
 // ambFadeRate = 1.5f, gPlaySFXSample = 0, amb_level = 1; screenFading[0] == 1: uiFadeText(0, 1);
 // offsetButtonLegend(0.0f); uiCheckPads = 0; uiGetInput(). No controller on pad 0
 // (inputIsCtlAvailable(inputGetPlayerPad(0), 1) == 0): displayWarning(4) while (timerGetFieldCount() & 0x7f) < 96.
-// Else, with choice 3 and no controller on pad 1, displayWarning(3) the same way.
-// Down or up (the move s1 = 1, up wins with -1): playUpOrDownSound(shell + 0x1a144); the switches at +8, +0xc, +0x10,
-// +0x14, +0x24 of this screen cleared; the choice moves over 2, 3, 4, 5, 9 (c = choice + move: c >= 10 -> 2, c < 2 ->
-// 9, 6 going down -> 9, 8 going up -> 5, else c); unless the new choice is 1, its switch is set to 1 (hierSetSwitch
-// jumped to).
-// Else X: flashEnable = buttonToFlash = 1, then by choice (each ends with playShellSFXSound(shell + 0x1a144, 2),
-// jumped to unless noted):
-// - 2: shellHi[+0x2360] = 1, nextScreen = nextMovie = 1, screen 1's choice (shellHi[+0x1be8]) = 2, screen 1's
-//   switch for choice 2 (shell[+0x50 + 2 * 4]) = 1, shell[+0x5c] = shell[+0x60] = 0, transitioning = 1,
-//   whichModeDescription = 1.
-// - 3: with a controller on pad 1: shellHi[+0x2360] = 2, nextScreen = 2, nextMovie = 1, screen 2's choice
-//   (shellHi[+0x1bec]) = 2, shellHi[+0x235c] = 4, shell[+0xa0 + choice * 4] = 1, shell[+0xac] = shell[+0xb0] = 0,
-//   transitioning = 1, whichModeDescription = 6. Without: only the sound 0xb.
-// - 5: nextMovie = 0x74, nextScreen = 0xb, transitioning = 1; the poster's switches shell[+0x964], [+0x968],
-//   [+0x96c] set to shellHi[+0x2220 / +0x2258 / +0x2290 + currentPoster * 4]; then currentPoster 10..12 sets
-//   shell[+0x964] = 2 and 9..12 shell[+0x968] = 2.
-// - 9: transitioning = 1, nextScreen = 9, nextMovie = 0x70.
-// - 4: the sound (called), transitioning = 1, nextScreen = 0xa, nextMovie = 0x72, setSliderPositions(),
-//   blankSliders(0); uiMono, uiSFXVolume, uiMusicVolume, uiAmbient, uiDifficulty and uiControls (4 words) copied to
-//   their _restore copies; uiVibrator's words 1 and 2 are stored back onto themselves (as the code does);
-//   options_main_line = displayResetValues = 0.
-// s0 0x50, then shellHi's 0x18000; s2 1; t0 / a3 shell.
+// Else, with choice 3 and no controller on pad 1, displayWarning(3) the same way. Down or up (the move s1 = 1, up
+// wins with -1): playUpOrDownSound(shell + 0x1a144); the switches at +8, +0xc, +0x10, +0x14, +0x24 of this screen
+// cleared; the choice moves over 2, 3, 4, 5, 9 (c = choice + move: c >= 10 -> 2, c < 2 -> 9, 6 going down -> 9, 8
+// going up -> 5, else c); unless the new choice is 1, its switch is set to 1 (hierSetSwitch jumped to). Else X:
+// flashEnable = buttonToFlash = 1, then by choice (each ends with playShellSFXSound(shell + 0x1a144, 2), jumped to
+// unless noted): - 2: shellHi[+0x2360] = 1, nextScreen = nextMovie = 1, screen 1's choice (shellHi[+0x1be8]) = 2,
+// screen 1's switch for choice 2 (shell[+0x50 + 2 * 4]) = 1, shell[+0x5c] = shell[+0x60] = 0, transitioning = 1,
+// whichModeDescription = 1. - 3: with a controller on pad 1: shellHi[+0x2360] = 2, nextScreen = 2, nextMovie = 1,
+// screen 2's choice (shellHi[+0x1bec]) = 2, shellHi[+0x235c] = 4, shell[+0xa0 + choice * 4] = 1, shell[+0xac] =
+// shell[+0xb0] = 0, transitioning = 1, whichModeDescription = 6. Without: only the sound 0xb. - 5: nextMovie = 0x74,
+// nextScreen = 0xb, transitioning = 1; the poster's switches shell[+0x964], [+0x968], [+0x96c] set to shellHi[+0x2220
+// / +0x2258 / +0x2290 + currentPoster * 4]; then currentPoster 10..12 sets shell[+0x964] = 2 and 9..12 shell[+0x968]
+// = 2. - 9: transitioning = 1, nextScreen = 9, nextMovie = 0x70. - 4: the sound (called), transitioning = 1,
+// nextScreen = 0xa, nextMovie = 0x72, setSliderPositions(), blankSliders(0); uiMono, uiSFXVolume, uiMusicVolume,
+// uiAmbient, uiDifficulty and uiControls (4 words) copied to their _restore copies; uiVibrator's words 1 and 2 are
+// stored back onto themselves (as the code does); options_main_line = displayResetValues = 0. s0 0x50, then shellHi's
+// 0x18000; s2 1; t0 / a3 shell.
 TMB_ROUTINE(0x1900f8, "uiTitle_Main__Fv", calls, none)
 {
     uint32_t v1Value6;
@@ -8977,22 +8967,22 @@ TMB_WAITS(0x1900f8);
 // +0x235c the game mode; +0x1da4 player 1's car ID). The memory card UI (shell + 0x19ec0) reset (UiMemCard::reset(..,
 // 1)); startTimeOut = timerGetFieldCount(); characterNum = car ID / 32 (signed) - 1; characterMovieNum =
 // getCarSelNumFromID(car ID) - 1; levelLoadCounter counted up; the character switch (shell + 0x1c30) set to
-// characterNum; uiCheckPads cleared, the input read (uiGetInput) and setPov(pov_x[90], pov_y[90], pov_z[90]).
-// Nodes (transform at +0x20; x at +0x10, z at +0x18): A shell + 0x171d0, B shell + 0x171a0, C shell + 0x17200,
-// D shell + 0x17140, E shell + 0x1fe0 (a pointer). Mode 1: A's z = 0; mode 4: A's z = 1000. fontSetCutOut(0x10).
-// The level's movie, once (triggeredLevelLoadMovie clear): triggeredLevelLoadMovie = movieEnable = 1 and, by the jump
-// table at 0x4eb5c0 (levels 0..20), nextMovie / milepostSwitch: 0 -> 0x79/1, 1 -> 0x78/0, 2 -> 0x7a/1, 3 -> 0x7e/4,
-// 4 -> 0x7f/6, 5 -> 0x7b/2, 6 -> 0x7c/2, 8 -> 0x80/5, 12 -> 0x81/5, 14 -> 0x7d/3, 20 -> 0x82/7; other levels clear
+// characterNum; uiCheckPads cleared, the input read (uiGetInput) and setPov(pov_x[90], pov_y[90], pov_z[90]). Nodes
+// (transform at +0x20; x at +0x10, z at +0x18): A shell + 0x171d0, B shell + 0x171a0, C shell + 0x17200, D shell +
+// 0x17140, E shell + 0x1fe0 (a pointer). Mode 1: A's z = 0; mode 4: A's z = 1000. fontSetCutOut(0x10). The level's
+// movie, once (triggeredLevelLoadMovie clear): triggeredLevelLoadMovie = movieEnable = 1 and, by the jump table at
+// 0x4eb5c0 (levels 0..20), nextMovie / milepostSwitch: 0 -> 0x79/1, 1 -> 0x78/0, 2 -> 0x7a/1, 3 -> 0x7e/4, 4 ->
+// 0x7f/6, 5 -> 0x7b/2, 6 -> 0x7c/2, 8 -> 0x80/5, 12 -> 0x81/5, 14 -> 0x7d/3, 20 -> 0x82/7; other levels clear
 // movieEnable, triggeredLevelLoadMovie and milepostSwitch. The milepost switch (shell + 0x1c2c) set to
 // milepostSwitch; B's z = 0. After 90 frames A and B slide left: while A's x > -706 + 20 both move by -3.92222 and
 // HDMP_easePercent = -3.92222 / (-706 - A's x); then both ease in (smoothEasyIn(x, -706, HDMP_easePercent, 0.01)).
 // Mode 1 after 150 frames: the character blurb slides in: while blurbX > 342 it moves by -5.33333, the blurb is drawn
 // (levelLoadCharBlurb(level, characterNum, blurbX)) and blurb_easePercent = 5.33333 / (blurbX - 320); then blurbX =
 // smoothEasyIn(blurbX, 320, blurb_easePercent, 0.001) and the blurb drawn. Frames 381..449: C's z up by 10 while
-// below 200, D's z down by 20 while above -400, E at x 0, z 1000; on frame 381 the sound 0xd
-// (playShellSFXSound(shell + 0x1a144, 0xd), jumped to). After 450 frames, once A's x <= -706: exitUi = 1,
-// fontSetCharWidth(0, 0xc0), fontClearCutOut(), B at x 0, z 3000. f20 -3.92222 (0.01 after the ease-in), f21 -706,
-// f22 5.33333 (saved at sp + 0x60..0x70); s0 A (shellHi at first), s1 B, s3 C, s4 D.
+// below 200, D's z down by 20 while above -400, E at x 0, z 1000; on frame 381 the sound 0xd (playShellSFXSound(shell
+// + 0x1a144, 0xd), jumped to). After 450 frames, once A's x <= -706: exitUi = 1, fontSetCharWidth(0, 0xc0),
+// fontClearCutOut(), B at x 0, z 3000. f20 -3.92222 (0.01 after the ease-in), f21 -706, f22 5.33333 (saved at sp +
+// 0x60..0x70); s0 A (shellHi at first), s1 B, s3 C, s4 D.
 TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
 {
     uint32_t c0_01;
@@ -9582,19 +9572,18 @@ TMB_WAITS(0x194c60);
 // (uiGetInput); without a multitap (inputIsMtapConnected) warning 5 shown (displayWarning(5)). The up arrow's switch
 // (shell + 0x6e4) set to 1; the focus switch (shell + 0x6e8) to whichDeathMatchmodeFocus; each option's switch shows
 // its value, + 8 when focused: focus 0 twoP_BestOf_Number (+0x6ec), 2 killsToCompleteNum_3P (+0x6f0), 3
-// livesPerTeamNum_3P (+0x6f4), 4 killsToCompleteNum_4P (+0x6f8), 5 livesPerTeamNum_4P (+0x6fc); focus 1 has no
-// value. Up / down: the move sound (playUpOrDownSound(shell + 0x1a144)), the focus moved by -1 / +1 and wrapped to
-// the last option: 5 when pads 2 and 3 both have controllers (inputIsCtlAvailable(inputGetPlayerPad(n), 1)), 3 when
-// only pad 2 has one, else 1; the focus switch set (hierSetSwitch, jumped to). Left / right (step -1 / 1; the
-// best-of steps by 2): unless focus 1, the side sound (playLeftOrRightSound(shell + 0x1a144, right_btn)); the
-// focused value stepped and wrapped (best-of: 3..7, above 7 -> 3, below 3 -> 7; the others 1..7, above 7 -> 1,
-// below 1 -> 7) and its switch set to value + 8 (jumped to). X: the select sound (playShellSFXSound(.., 2)),
-// flashEnable = buttonToFlash = 1, and by focus (shellHi = shell + 0x18000): 0: +0x2360 = 2, +0x2398 = best-of;
-// 1: +0x2360 = 2, +0x2398 = 0; 2: +0x2310 = kills (3P), +0x2360 = 3, +0x230c = 0; 3: +0x2314 = lives (3P) - 1,
-// +0x2360 = 3, +0x230c = 1; 4: +0x2310 = kills (4P), +0x2360 = 4, +0x230c = 0; 5: +0x2314 = lives (4P) - 1,
-// +0x2360 = 4, +0x230c = 1; then nextMovie = nextScreen = 3, transitioning = 1. Triangle: nextScreen 2,
-// transitioning and flashEnable 1, buttonToFlash 2, the back sound (playShellSFXSound(.., 3), jumped to). s0 the
-// step (up: -1), then pad 2's controller; s1 the last option; s2 1.
+// livesPerTeamNum_3P (+0x6f4), 4 killsToCompleteNum_4P (+0x6f8), 5 livesPerTeamNum_4P (+0x6fc); focus 1 has no value.
+// Up / down: the move sound (playUpOrDownSound(shell + 0x1a144)), the focus moved by -1 / +1 and wrapped to the last
+// option: 5 when pads 2 and 3 both have controllers (inputIsCtlAvailable(inputGetPlayerPad(n), 1)), 3 when only pad 2
+// has one, else 1; the focus switch set (hierSetSwitch, jumped to). Left / right (step -1 / 1; the best-of steps by
+// 2): unless focus 1, the side sound (playLeftOrRightSound(shell + 0x1a144, right_btn)); the focused value stepped
+// and wrapped (best-of: 3..7, above 7 -> 3, below 3 -> 7; the others 1..7, above 7 -> 1, below 1 -> 7) and its switch
+// set to value + 8 (jumped to). X: the select sound (playShellSFXSound(.., 2)), flashEnable = buttonToFlash = 1, and
+// by focus (shellHi = shell + 0x18000): 0: +0x2360 = 2, +0x2398 = best-of; 1: +0x2360 = 2, +0x2398 = 0; 2: +0x2310 =
+// kills (3P), +0x2360 = 3, +0x230c = 0; 3: +0x2314 = lives (3P) - 1, +0x2360 = 3, +0x230c = 1; 4: +0x2310 = kills
+// (4P), +0x2360 = 4, +0x230c = 0; 5: +0x2314 = lives (4P) - 1, +0x2360 = 4, +0x230c = 1; then nextMovie = nextScreen
+// = 3, transitioning = 1. Triangle: nextScreen 2, transitioning and flashEnable 1, buttonToFlash 2, the back sound
+// (playShellSFXSound(.., 3), jumped to). s0 the step (up: -1), then pad 2's controller; s1 the last option; s2 1.
 TMB_ROUTINE(0x195678, "uiMP_DeathMatch_Options__Fv", calls, none)
 {
     uint32_t up_btn;
@@ -10456,21 +10445,21 @@ TMB_WAITS(0x195678);
 
 // void ui4P_DM_Choose_Teams(void): the team choice screen of the 3/4-player deathmatch (shellHi = shell + 0x18000;
 // +0x2360 the player count, 3 or 4). A pending warning (warningMsgNum > 0) shown (displayWarning(warningMsgNum))
-// while delayElapsedTime = timerGetFieldCount() - delayStartTime is below 240 frames, else cleared. Each player's
-// car (getCarSelNumFromID of shellHi + 0x1da4, 0x1da8, 0x1dac and, with 4 players, 0x1db0; else 0) shown on the
-// switches shell + 0x5a8..0x5b4; with 3 players teamName3 = 2; the 4-player switch (shell + 0x5a4) set to 1 with 4
-// players, else 0. Then per player n (0..2, and 3 with 4 players): uiCheckPads = n, the input read (uiGetInput); if
-// no warning was shown yet this frame (s5) and pad n has no controller (inputIsCtlAvailable(inputGetPlayerPad(n),
-// 1)), for 96 of every 128 frames warning 6 + n is shown (displayWarning; s5 set first, except for player 3).
-// Left / right flips teamName<n> between 0 and 1 and plays the side sound (playLeftOrRightSound(shell + 0x1a144,
-// right_btn)); else X sets s6 and triangle s2. The team switches (shell + 0x5b8..0x5c4) set to teamName0..3;
-// uiCheckPads = 5 with 3 players, else 6. X (s6): flashEnable = buttonToFlash = 1; the teams are accepted unless all
-// players are in one team (the sum of the teamNames is 0 or the player count): with 3 players +0x2320..0x2328 =
-// teamName0..2 and LoadingBarBackground() called; with 4 players +0x2320..0x232c = teamName0..3 and
-// LoadingBarBackground jumped to; otherwise warningMsgNum = 2 and delayStartTime = timerGetFieldCount(). Triangle
-// (s2), when X is not pressed: buttonToFlash 2, nextScreen 5, nextMovie 0x45, transitioning and flashEnable 1,
-// firstLSMovieHasPlayed 0, the back sound (playShellSFXSound(shell + 0x1a144, 3), jumped to). s0 shellHi, then
-// player 4's car; s1, s3, s4 players 3, 2, 1's cars; s2 back; s5 a warning shown; s6 accept.
+// while delayElapsedTime = timerGetFieldCount() - delayStartTime is below 240 frames, else cleared. Each player's car
+// (getCarSelNumFromID of shellHi + 0x1da4, 0x1da8, 0x1dac and, with 4 players, 0x1db0; else 0) shown on the switches
+// shell + 0x5a8..0x5b4; with 3 players teamName3 = 2; the 4-player switch (shell + 0x5a4) set to 1 with 4 players,
+// else 0. Then per player n (0..2, and 3 with 4 players): uiCheckPads = n, the input read (uiGetInput); if no warning
+// was shown yet this frame (s5) and pad n has no controller (inputIsCtlAvailable(inputGetPlayerPad(n), 1)), for 96 of
+// every 128 frames warning 6 + n is shown (displayWarning; s5 set first, except for player 3). Left / right flips
+// teamName<n> between 0 and 1 and plays the side sound (playLeftOrRightSound(shell + 0x1a144, right_btn)); else X
+// sets s6 and triangle s2. The team switches (shell + 0x5b8..0x5c4) set to teamName0..3; uiCheckPads = 5 with 3
+// players, else 6. X (s6): flashEnable = buttonToFlash = 1; the teams are accepted unless all players are in one team
+// (the sum of the teamNames is 0 or the player count): with 3 players +0x2320..0x2328 = teamName0..2 and
+// LoadingBarBackground() called; with 4 players +0x2320..0x232c = teamName0..3 and LoadingBarBackground jumped to;
+// otherwise warningMsgNum = 2 and delayStartTime = timerGetFieldCount(). Triangle (s2), when X is not pressed:
+// buttonToFlash 2, nextScreen 5, nextMovie 0x45, transitioning and flashEnable 1, firstLSMovieHasPlayed 0, the back
+// sound (playShellSFXSound(shell + 0x1a144, 3), jumped to). s0 shellHi, then player 4's car; s1, s3, s4 players 3, 2,
+// 1's cars; s2 back; s5 a warning shown; s6 accept.
 TMB_ROUTINE(0x195d58, "ui4P_DM_Choose_Teams__Fv", calls, none)
 {
     uint32_t warningMsgNum;
@@ -11294,20 +11283,17 @@ restore:
 TMB_RESUMES(0x195d58, 0x195d98u, 0x195dccu, 0x195df0u, 0x195e04u, 0x195e18u, 0x195e3cu, 0x195e7cu, 0x195e8cu, 0x195e9cu, 0x195eacu, 0x195ebcu, 0x195eccu, 0x195ed4u, 0x195edcu, 0x195ee8u, 0x195ef8u, 0x195f10u, 0x195f50u, 0x195f7cu, 0x195f8cu, 0x195f98u, 0x195fa8u, 0x195fc0u, 0x196000u, 0x196030u, 0x196040u, 0x19604cu, 0x19605cu, 0x196074u, 0x1960b4u, 0x196104u, 0x196114u, 0x196120u, 0x196130u, 0x196148u, 0x196188u, 0x1961c0u, 0x1961d0u, 0x1961e0u, 0x1961f0u, 0x196280u, 0x196290u, 0x196318u);
 TMB_WAITS(0x195d58);
 // void uicarStatsUpdate(void): the car-select screen's stat bars and car switches, run once no button has been
-// pressed for more than 30 fields (30.0f < (float)(timerGetFieldCount() - curButtontime); else it returns at once).
-// A playing movie (movieIsPlaying) also returns. Else hierSetSwitch(shell[+0x10c], 1), and the stats node (shell +
-// 0x2c20, transform at +0x20, z at +0x18) placed by screen: 3, 4, 0x1e, 0x1f z 0; 7 z -1000.0f; others left.
-// Then by carInfo, unless flashEnable is set (other carInfo values do nothing); the flag is shell[+0x1a18c +
-// currentCar * 4] == 1:
-//   carInfo 0: hierSetSwitch(shell[+0x1f4], flag ? 2 : 0), hierSetSwitch(shell[+0x1f8], 2), hierSetSwitch(
-//   shell[+0x108], 0x10);
-//   carInfo 1: hierSetSwitch(shell[+0x1f4], 2), hierSetSwitch(shell[+0x1f8], 0), hierSetSwitch(shell[+0x108],
-//   flag ? 0x10 : currentCar).
-// The four bars: currentBarCnt[i] steps by one toward controlVal / speedVal / armorVal / specialVal[currentCar]
-// (i 0..3), then hierSetSwitch(shell[+0x144 + i * 4], currentBarCnt[i]), and the bar nodes (shell + 0x2ec0, 0x2ef0,
-// 0x2f20, 0x2f50; z at +0x20 -> +0x18) placed by screen as the stats node. t0 / a2 the shell; t2 / t1 0x480000
-// (currentBarCnt = t2 + 0x6998); t4, t3, v1, t5 the car's controlVal, speedVal, armorVal, specialVal; a3 the bar;
-// s0 1, t7 2, t6 3; then s3, s2, s1, s0 the four bar nodes.
+// pressed for more than 30 fields (30.0f < (float)(timerGetFieldCount() - curButtontime); else it returns at once). A
+// playing movie (movieIsPlaying) also returns. Else hierSetSwitch(shell[+0x10c], 1), and the stats node (shell +
+// 0x2c20, transform at +0x20, z at +0x18) placed by screen: 3, 4, 0x1e, 0x1f z 0; 7 z -1000.0f; others left. Then by
+// carInfo, unless flashEnable is set (other carInfo values do nothing); the flag is shell[+0x1a18c + currentCar * 4]
+// == 1: carInfo 0: hierSetSwitch(shell[+0x1f4], flag ? 2 : 0), hierSetSwitch(shell[+0x1f8], 2), hierSetSwitch(
+// shell[+0x108], 0x10); carInfo 1: hierSetSwitch(shell[+0x1f4], 2), hierSetSwitch(shell[+0x1f8], 0),
+// hierSetSwitch(shell[+0x108], flag ? 0x10 : currentCar). The four bars: currentBarCnt[i] steps by one toward
+// controlVal / speedVal / armorVal / specialVal[currentCar] (i 0..3), then hierSetSwitch(shell[+0x144 + i * 4],
+// currentBarCnt[i]), and the bar nodes (shell + 0x2ec0, 0x2ef0, 0x2f20, 0x2f50; z at +0x20 -> +0x18) placed by screen
+// as the stats node. t0 / a2 the shell; t2 / t1 0x480000 (currentBarCnt = t2 + 0x6998); t4, t3, v1, t5 the car's
+// controlVal, speedVal, armorVal, specialVal; a3 the bar; s0 1, t7 2, t6 3; then s3, s2, s1, s0 the four bar nodes.
 TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
 {
     uint32_t screen2;
@@ -12304,21 +12290,21 @@ TMB_RESUMES(0x199ef0, 0x199f38u, 0x199f4cu, 0x199f60u, 0x199f74u, 0x199f88u, 0x1
 // Lighting: fog_r 0x30, fog_g 0, fog_b 0x40, amb_r/g/b 32.0f, amb_level 0, ambFadeRate 1.5f, nearfog 0, vertex_r/g/
 // b/a 0. Screens: nextScreen -1, oldScreen 8, tweakWhichScreen 0, tweakWhichItem 2, tweak_x/z 0, pageDelay 2,
 // fadeLength 0xf, save_X_btnPress 1; timers, counters and triggers cleared. Arrays (each cleared from the top down,
-// one checkpoint a word): screenFading words 108..0 zeroed, chosenCars (18 words) and chosenAI (10) zeroed,
-// playerCar (4) set to -1; currentBarCnt[0..3] and currentCar 0. Movies: bytesPerMovieFrame 0x61a8,
-// deltaButtontime = curButtontime = 1, clutterFrame -1, clutterDelay 2, storyTriggered -1, the movie flags cleared.
-// currentLevel = shellHi[+0x2360] < 3 ? 0 : 7. The level tables OneP_Challenge_Levels, OneP_Endurance_Levels,
-// TwoP_Levels, FourP_Levels (22 words each) set to fixed 1/0 patterns; attract_Levels words 0..8 to 0, 1, 2, 3, 4,
-// 5, 6, 8, 0xc. blurbX 960.0f, blurb_easePercent = HDMP_easePercent = 1.0f. Two-player settings from shellHi:
-// twoP_BestOf_or_Continuous = (+0x2398 == 0), twoP_BestOf_Number = +0x2398 (3 unless it is 3, 5 or 7);
-// which4PDM_mode +0x230c, killsToCompleteNum_4P/_3P +0x2310, livesPerTeamNum_4P/_3P +0x2314 + 1, teamName0..3
-// +0x2320..+0x232c. whichDeathMatchmodeFocus by shellHi[+0x2360]: 2 twoP_BestOf_or_Continuous, 3 which4PDM_mode + 2,
-// 4 which4PDM_mode + 4, else not written; options_subScreen 0. The options state cleared, initUIOptionsVars(), then
-// the *_restore copies of uiMono, uiSFXVolume, uiMusicVolume, uiAmbient, uiDifficulty, uiControls (4 words to
-// uiControls_restore; uiVibrator words 1, 2 are read and written back unchanged), uiWhichPad -1, flashDuration 4,
-// flashRate = flashRateCtr = 2, the buttons and flash state cleared, fontSetCharWidth(0, 0xc0), whichPlayerIsPicking,
-// cruiseWithoutAI, l2_button, r2_button cleared, and UiMemCard::reset(shell + 0x19ec0, 1) jumped to. No frame
-// helper: sp moved by hand (0x90 bytes, s0..s7 and ra saved). t1 the loop count, v0 the word's address.
+// one checkpoint a word): screenFading words 108..0 zeroed, chosenCars (18 words) and chosenAI (10) zeroed, playerCar
+// (4) set to -1; currentBarCnt[0..3] and currentCar 0. Movies: bytesPerMovieFrame 0x61a8, deltaButtontime =
+// curButtontime = 1, clutterFrame -1, clutterDelay 2, storyTriggered -1, the movie flags cleared. currentLevel =
+// shellHi[+0x2360] < 3 ? 0 : 7. The level tables OneP_Challenge_Levels, OneP_Endurance_Levels, TwoP_Levels,
+// FourP_Levels (22 words each) set to fixed 1/0 patterns; attract_Levels words 0..8 to 0, 1, 2, 3, 4, 5, 6, 8, 0xc.
+// blurbX 960.0f, blurb_easePercent = HDMP_easePercent = 1.0f. Two-player settings from shellHi:
+// twoP_BestOf_or_Continuous = (+0x2398 == 0), twoP_BestOf_Number = +0x2398 (3 unless it is 3, 5 or 7); which4PDM_mode
+// +0x230c, killsToCompleteNum_4P/_3P +0x2310, livesPerTeamNum_4P/_3P +0x2314 + 1, teamName0..3 +0x2320..+0x232c.
+// whichDeathMatchmodeFocus by shellHi[+0x2360]: 2 twoP_BestOf_or_Continuous, 3 which4PDM_mode + 2, 4 which4PDM_mode +
+// 4, else not written; options_subScreen 0. The options state cleared, initUIOptionsVars(), then the *_restore copies
+// of uiMono, uiSFXVolume, uiMusicVolume, uiAmbient, uiDifficulty, uiControls (4 words to uiControls_restore;
+// uiVibrator words 1, 2 are read and written back unchanged), uiWhichPad -1, flashDuration 4, flashRate =
+// flashRateCtr = 2, the buttons and flash state cleared, fontSetCharWidth(0, 0xc0), whichPlayerIsPicking,
+// cruiseWithoutAI, l2_button, r2_button cleared, and UiMemCard::reset(shell + 0x19ec0, 1) jumped to. No frame helper:
+// sp moved by hand (0x90 bytes, s0..s7 and ra saved). t1 the loop count, v0 the word's address.
 TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
 {
     uint32_t fourPlayerDmMode;
@@ -12901,37 +12887,36 @@ widthSet:
 TMB_RESUMES(0x19c240, 0x19c368u, 0x19c458u, 0x19c488u, 0x19c4c0u, 0x19c7f0u, 0x19c8f0u);
 TMB_WAITS(0x19c240);
 // void playMovie(void): starts the movie nextMovie names (playMpegMovieWithDB(path, a1, a2)) and records its size.
-// Nothing happens unless movieEnable and movieIsCompletelyFinished are set and keyPressDuringMovie is clear. A delayed
-// movie (delayMovieFlag == 1) only counts: ++delayMovieCnt, and at 6 both are cleared. Any other non-zero
-// delayMovieFlag, or okToPlayCopyright != 1, skips straight to the frame count below.
-// The movie names are 8-byte strings in tables at 0x4eb730..0x4ebef8, copied to the stack first (doubleword copies;
-// the ldl/ldr variant is taken when a table is not 8-aligned, which none of them is): sp+0 "x01a".., sp+0x70 "x01b"..,
-// sp+0xe0 "x01c".. (12 each), sp+0x150 the arenas "BRArena".., sp+0x1d0 the roofs "BRRoof"..; sp+0x5f0 / sp+0x5f4 keep
-// sp+0x70 / sp+0xe0. The path is built at sp+0x250 by formatMovieFilename(sp+0x250, "mov" (0x4faff0), name, "pss"
-// (0x4faff8)). shellHi below is shell + 0x18000.
-// - nextMovie 5..20, a cutscene: tables of 16 at sp+0x270 "cs*", sp+0x300 "cs*" / "cs*d", sp+0x390 "ci*", sp+0x420
-//   "cs*_ci", sp+0x4b0 "ci*_cs"; entry nextMovie - 4. "Short" means shellHi[+0x2360] < 2 and shortMovies != 1. If
-//   shellHi[+0x218c + (nextMovie - 5) * 4] == 1: "cs" (screen 7) else "cs/d". Else carInfo 1: short ? "cs_ci" : "ci";
-//   carInfo 0: CItoCS cleared if it was 1, then short ? "ci_cs" : "cs"; other carInfo values format nothing. Then
-//   played with (0, short); bytesInMovie = the result.
-// - nextMovie 70..90, a loading screen: tables of 20 at sp+0x270 "ls*", sp+0x320 "lk*", sp+0x3d0 "lsnb*", sp+0x540
-//   "lknb*"; entry nextMovie - 70. A blink is mathfRand(1, 10) == 7 or forceBlink == 1 (t6/t7 kept across the call in
-//   128-bit spills at sp+0x600/0x610). shellHi[+0x21cc + entry * 4] == 1: blink ? "lk" : "lknb"; else blink ? "ls" :
-//   "lsnb"; a blink clears forceBlink. Played with (0, 0); bytesInMovie = the result.
-// - nextMovie 120..130: the table "ll0".."ll7" (8 entries) at sp+0x270, entry nextMovie - 120, played with (0, 0).
-// - else nextMovie -1..203 through the jump table at 0x4ec130 (other values and table holes: nothing played):
-//   -1 "mov/incog.pss" (1, 0) and 200 "mov/copyrt.pss" (0, 0), both clearing gAllowInteruption; 0 the intro:
-//   "mov/intropib.pss" (1, 0) clearing booting when booting == 1, else "mov/title.pss" (0, 0), then startedIntroMovie
-//   = 1; 1 ttl_gm, 2 gm_ttl, 3 gm_cs1, 4 cs1_gm, 118 title, 119 gm, 69 lseye, 112..117 ttl_eye, eye_ttl, ttl_tv, tv_ttl,
-//   ttl_mov, mov_ttl, 136 none: (0, 0); 21..35 "mov/g<n - 21>.pss" (25 plays g0) (0, 1); 201 credits (1, 1); 202 minion
-//   and 203 victory (1, 0). 131..135, the character's movie: 132..135 first set characterNum = shellHi[+0x1da4] / 32 -
-//   1 and characterMovieNum = getCarSelNumFromID(shellHi[+0x1da4]) - 1. characterNum >= 14 plays "mov/none.pss"
-//   (0, 0). Else setPov(pov_x[29], pov_y[29], pov_z[29]) and the name characterMovieNum of: 131 "x..a" (only when
-//   shell[+0x1a220 + characterMovieNum * 4] is 0), 132 the arenas, 133 "x..b", 134 the roofs, 135 "x..c". The arenas
-//   and roofs play with (1, 0); the others compare the path with "MOV/NONE.PSS" (strcmp): different (1, 1), same (0, 0).
-// Last (also on the skips above): approxMovieFrames = bytesInMovie / bytesPerMovieFrame (a zero divisor traps, break
-// 7); then if okToPlayCopyright, nextMovie != -2, movieEnable and !delayMovieFlag: movieEnable = 0, nextMovie = -2.
-// s1 / s0 the path buffer; s3 the first variable table; fp, s7 the arenas, roofs; s2 1 (the loading screens).
+// Nothing happens unless movieEnable and movieIsCompletelyFinished are set and keyPressDuringMovie is clear. A
+// delayed movie (delayMovieFlag == 1) only counts: ++delayMovieCnt, and at 6 both are cleared. Any other non-zero
+// delayMovieFlag, or okToPlayCopyright != 1, skips straight to the frame count below. The movie names are 8-byte
+// strings in tables at 0x4eb730..0x4ebef8, copied to the stack first (doubleword copies; the ldl/ldr variant is taken
+// when a table is not 8-aligned, which none of them is): sp+0 "x01a".., sp+0x70 "x01b".., sp+0xe0 "x01c".. (12 each),
+// sp+0x150 the arenas "BRArena".., sp+0x1d0 the roofs "BRRoof"..; sp+0x5f0 / sp+0x5f4 keep sp+0x70 / sp+0xe0. The
+// path is built at sp+0x250 by formatMovieFilename(sp+0x250, "mov" (0x4faff0), name, "pss" (0x4faff8)). shellHi below
+// is shell + 0x18000. - nextMovie 5..20, a cutscene: tables of 16 at sp+0x270 "cs*", sp+0x300 "cs*" / "cs*d",
+// sp+0x390 "ci*", sp+0x420 "cs*_ci", sp+0x4b0 "ci*_cs"; entry nextMovie - 4. "Short" means shellHi[+0x2360] < 2 and
+// shortMovies != 1. If shellHi[+0x218c + (nextMovie - 5) * 4] == 1: "cs" (screen 7) else "cs/d". Else carInfo 1:
+// short ? "cs_ci" : "ci"; carInfo 0: CItoCS cleared if it was 1, then short ? "ci_cs" : "cs"; other carInfo values
+// format nothing. Then played with (0, short); bytesInMovie = the result. - nextMovie 70..90, a loading screen:
+// tables of 20 at sp+0x270 "ls*", sp+0x320 "lk*", sp+0x3d0 "lsnb*", sp+0x540 "lknb*"; entry nextMovie - 70. A blink
+// is mathfRand(1, 10) == 7 or forceBlink == 1 (t6/t7 kept across the call in 128-bit spills at sp+0x600/0x610).
+// shellHi[+0x21cc + entry * 4] == 1: blink ? "lk" : "lknb"; else blink ? "ls" : "lsnb"; a blink clears forceBlink.
+// Played with (0, 0); bytesInMovie = the result. - nextMovie 120..130: the table "ll0".."ll7" (8 entries) at
+// sp+0x270, entry nextMovie - 120, played with (0, 0). - else nextMovie -1..203 through the jump table at 0x4ec130
+// (other values and table holes: nothing played): -1 "mov/incog.pss" (1, 0) and 200 "mov/copyrt.pss" (0, 0), both
+// clearing gAllowInteruption; 0 the intro: "mov/intropib.pss" (1, 0) clearing booting when booting == 1, else
+// "mov/title.pss" (0, 0), then startedIntroMovie = 1; 1 ttl_gm, 2 gm_ttl, 3 gm_cs1, 4 cs1_gm, 118 title, 119 gm, 69
+// lseye, 112..117 ttl_eye, eye_ttl, ttl_tv, tv_ttl, ttl_mov, mov_ttl, 136 none: (0, 0); 21..35 "mov/g<n - 21>.pss"
+// (25 plays g0) (0, 1); 201 credits (1, 1); 202 minion and 203 victory (1, 0). 131..135, the character's movie:
+// 132..135 first set characterNum = shellHi[+0x1da4] / 32 - 1 and characterMovieNum =
+// getCarSelNumFromID(shellHi[+0x1da4]) - 1. characterNum >= 14 plays "mov/none.pss" (0, 0). Else setPov(pov_x[29],
+// pov_y[29], pov_z[29]) and the name characterMovieNum of: 131 "x..a" (only when shell[+0x1a220 + characterMovieNum *
+// 4] is 0), 132 the arenas, 133 "x..b", 134 the roofs, 135 "x..c". The arenas and roofs play with (1, 0); the others
+// compare the path with "MOV/NONE.PSS" (strcmp): different (1, 1), same (0, 0). Last (also on the skips above):
+// approxMovieFrames = bytesInMovie / bytesPerMovieFrame (a zero divisor traps, break 7); then if okToPlayCopyright,
+// nextMovie != -2, movieEnable and !delayMovieFlag: movieEnable = 0, nextMovie = -2. s1 / s0 the path buffer; s3 the
+// first variable table; fp, s7 the arenas, roofs; s2 1 (the loading screens).
 TMB_ROUTINE(0x19a9f0, "playMovie__Fv", calls, none)
 {
     uint32_t a1Value11;
@@ -15603,12 +15588,11 @@ TMB_RESUMES(0x19a9f0, 0x19aabcu, 0x19ab48u, 0x19abb0u, 0x19ac10u, 0x19ac78u, 0x1
 TMB_WAITS(0x19a9f0);
 // void uiGetInput(void): reads the shell's buttons. uiWhichPad = -1, gotInput and the eight button flags = 0. The
 // pads looked at: uiCheckPads 0..3 just that pad; 4..6 pads 0 .. uiCheckPads - 3; else pad -1 only. For each
-// (uiWhichPad), with pad = inputGetPlayerPad(uiWhichPad), the first of these inputGetInput(mask, pad) answering
-// sets its flag and gotInput: 0x40 down_btn, 0x10 up_btn, 0x4000 x_btn, 0x80 left_btn, 0x20 right_btn, 0x8000
-// square_btn, 0x1000 triangle_btn, 0x2000 circle_btn. With none: when cruiseWithoutAI is set, 0x400 or 0x800
-// clears it (and l2_button, r2_button); else 0x100 sets l2_button, 0x200 r2_button, and both set cruiseWithoutAI.
-// On input: the save_* flags = 0 and startTimeOut = timerGetFieldCount(), done.
-// s0 pad, s1 1, s2 the last pad.
+// (uiWhichPad), with pad = inputGetPlayerPad(uiWhichPad), the first of these inputGetInput(mask, pad) answering sets
+// its flag and gotInput: 0x40 down_btn, 0x10 up_btn, 0x4000 x_btn, 0x80 left_btn, 0x20 right_btn, 0x8000 square_btn,
+// 0x1000 triangle_btn, 0x2000 circle_btn. With none: when cruiseWithoutAI is set, 0x400 or 0x800 clears it (and
+// l2_button, r2_button); else 0x100 sets l2_button, 0x200 r2_button, and both set cruiseWithoutAI. On input: the
+// save_* flags = 0 and startTimeOut = timerGetFieldCount(), done. s0 pad, s1 1, s2 the last pad.
 TMB_ROUTINE(0x199880, "uiGetInput__Fv", calls, none)
 {
     uint32_t l2_button;
@@ -15932,44 +15916,44 @@ TMB_PORT_ORIGINAL(0x199880);
 // void uiMain(void): the front end's main loop, run until exitUi. Set-up: initUINonPersistantGlobalVars(); cs =
 // viewGetViewCs(0); viewSetBgColor(0, 0, 0, 0); fogSetFogParms(0, 0, 0, 4095, 6000, 254, 6000); uiInitScreens(cs);
 // fontSetCharWidth(0, 0xc0). The first screen: with shell +0x18000 +0x2364 == 1 (back from a game) the chosen game
-// mode is kept (+0x235c = playerChosenGameMode) and screen = 0x6c when +0x2308 == 1, else by the arena (+0x2354):
-// 0xe -> 0x6a, 3 -> 0x64, 0x14 -> 0x6b, others 0x5a; with playLegalMovies: screen 8, nextMovie 0xc8, movieEnable = 1,
+// mode is kept (+0x235c = playerChosenGameMode) and screen = 0x6c when +0x2308 == 1, else by the arena (+0x2354): 0xe
+// -> 0x6a, 3 -> 0x64, 0x14 -> 0x6b, others 0x5a; with playLegalMovies: screen 8, nextMovie 0xc8, movieEnable = 1,
 // movieStartTime = timerGetFieldCount() and the point of view at pov_x/y/z +0x74; else screen 0, nextMovie 0 and the
 // pov at pov_x/y/z[0], movieEnable = 1. mathfUnitMatrix(cs + 0x20); gUiReturn = 0; the field parity (s3: 2 or 3 from
-// sceGsSyncV(0) == 0, the flag at sp +8); viewSetAmbient(amb_r, amb_g, amb_b), amb_level = 1, ambFadeRate = 1.5;
-// db = viewGetDb(0), FlushCache(0), sceGsSyncPath(0, 0), ieGsPutDrawEnv(db, 0, 1), sceGsSyncPath(0, 0); the GS packet
+// sceGsSyncV(0) == 0, the flag at sp +8); viewSetAmbient(amb_r, amb_g, amb_b), amb_level = 1, ambFadeRate = 1.5; db =
+// viewGetDb(0), FlushCache(0), sceGsSyncPath(0, 0), ieGsPutDrawEnv(db, 0, 1), sceGsSyncPath(0, 0); the GS packet
 // dmaScanMsk_999 (0x4fe450: three quadwords cleared by por, word 0 = 0x70000002 a DMA END tag, the GIF tag
-// 0x1000000000008001 / 0xe (A+D, one pair) and the pair: SCANMSK (0x22) = the parity byte); screenFading = 1; startTimeOut
-// = timerGetFieldCount(), startedIntroMovie = 0. Each frame (loop, checkpointed): the flashing button legend
-// (uiFlashSwap, uiFlashButtonLegend(buttonToFlash)) while flashEnable; uiFadeAmb(amb_level, ambFadeRate);
+// 0x1000000000008001 / 0xe (A+D, one pair) and the pair: SCANMSK (0x22) = the parity byte); screenFading = 1;
+// startTimeOut = timerGetFieldCount(), startedIntroMovie = 0. Each frame (loop, checkpointed): the flashing button
+// legend (uiFlashSwap, uiFlashButtonLegend(buttonToFlash)) while flashEnable; uiFadeAmb(amb_level, ambFadeRate);
 // inputUpdate(); soundUpdate(); UpdateShellSound(shell + 0x1a144); UpdateShellSFXSoundSample(.., gPlaySFXSample); the
 // master volumes when uiSFXVolume / uiMusicVolume changed (sndSetMasterVolume(0|1, v)); uiSetScreen() when select ==
 // 1; uiFilmClutter(shell + 0x1fd0, shell + 0x2120). A requested movie can be cut short: on screens 3, 4, 0x1e, 0x1f,
-// 7 and 5 by X (0x4000; remembered in save_X_btnPress / xBtnInterruptedMovie), D-pad left / right (0x80 / 0x20
-// on pad 0; DPadLeft/RightInterruptedMovie), elsewhere any key (inputGetAnyInput); each through
-// uiButtonTimeDelta; a key press clears approxMovieFrames. Then one of: uiblackScreen() (blackScreenCount),
-// loadingBarBackground() (LoadBarScreenCount), the screen change (transitioning == 1, unless flashEnable: setPov at
-// pov +0x74, uiChangeScreen(oldScreen, nextScreen)), playCharIntro() (startNewStory == 1), or the screen's handler
-// through the jump table at 0x4eae90 indexed by screen (< 0x6e; unknown targets go back to the guest): uiIncognito,
-// uiTitleMain (only once the intro movie started and no movie plays or is requested; then startShellMusic;
-// playLegalMovies = 0), uiGameModes1P/MP, uiMPDeathMatchOptions, ui4PDMChooseTeams, uiCarSel (four screens), uiLvlSel,
-// uiAiSel (carInfo = 0, shortMovies = 1; save_X_btnPress set), uiMovies, uiOptions, uiLoadPrefs, uiSavePrefs,
-// uiLoadGame, uiLoadLevel, uiPlayArenaMovie, uiPlayMidgameMovie, uiPlayRoofMovie, uiPlayEndMovie,
-// uiPlayCreditsMovieEtc; most then setPov at pov_x/y/z[screen] and oldScreen = the screen they stand for; most clear
-// delayMovieFlag first. Unless exitUi: the packet's SCANMSK byte = the parity, db = viewGetDb(0), FlushCache(0), sceGsSyncPath,
-// GIF DMA of the packet (channel 2, each store behind its native-instruction hook, device path: D2_QWC = 0, D2_TADR =
-// the packet & 0x7fffffff, D_STAT = 4, D2_CHCR = 0x145), sceGsSyncPath; playMovie(); updateMpegMovieDecoding(!key
-// press during movie | 0) while a requested movie plays, keyPressDuringMovie = 0; FlushCache, sceGsSyncPath;
-// viewGetCenter(sp, sp + 4) and the half-pixel offsets of both draw environments (db + 0x90 / +0x200 by frame
-// parity s2 & 1, db + 0x110 / +0x280); timer1Handler(sp + 8); s2 counts frames once memcardInitDone; setPMODE from
-// the fifth (setPMODE(0) before, setPMODE(1) after the draw env); before memcardInitDone ieGsPutDispEnv(db), and on
-// frame 1 sceGsResetGraph(0, 1, 2, 0); ieGsPutDrawEnv(db, 0, 1); viewUpdate(0); hier(0); fontDmaFontData(); each
-// followed by sceGsSyncPath; the parity flips (s3 2 <-> 3); a key on either pad restarts the time-out; on screen 0
-// after 9000 fields without input the attract mode starts (attractModeLevel cycles 0..8, shell +0x2354 =
-// attract_Levels[level], setAttractMode(), startTimeOut = now - 0x21fc, loadingBarBackground()), or with a movie
-// playing the time-out restarts. On exit: fontSetCharWidth(0, 0xc0), playerChosenGameMode = shell +0x235c,
-// cleanUpShellSound(shell + 0x1a144). s1 = cs then db, s2 the frame count, s3 the field parity, s4 the packet's page
-// (0x500000), s0 = 1 / 0x1a144 / the packet / a flag by turns. Frame 0x70.
+// 7 and 5 by X (0x4000; remembered in save_X_btnPress / xBtnInterruptedMovie), D-pad left / right (0x80 / 0x20 on pad
+// 0; DPadLeft/RightInterruptedMovie), elsewhere any key (inputGetAnyInput); each through uiButtonTimeDelta; a key
+// press clears approxMovieFrames. Then one of: uiblackScreen() (blackScreenCount), loadingBarBackground()
+// (LoadBarScreenCount), the screen change (transitioning == 1, unless flashEnable: setPov at pov +0x74,
+// uiChangeScreen(oldScreen, nextScreen)), playCharIntro() (startNewStory == 1), or the screen's handler through the
+// jump table at 0x4eae90 indexed by screen (< 0x6e; unknown targets go back to the guest): uiIncognito, uiTitleMain
+// (only once the intro movie started and no movie plays or is requested; then startShellMusic; playLegalMovies = 0),
+// uiGameModes1P/MP, uiMPDeathMatchOptions, ui4PDMChooseTeams, uiCarSel (four screens), uiLvlSel, uiAiSel (carInfo =
+// 0, shortMovies = 1; save_X_btnPress set), uiMovies, uiOptions, uiLoadPrefs, uiSavePrefs, uiLoadGame, uiLoadLevel,
+// uiPlayArenaMovie, uiPlayMidgameMovie, uiPlayRoofMovie, uiPlayEndMovie, uiPlayCreditsMovieEtc; most then setPov at
+// pov_x/y/z[screen] and oldScreen = the screen they stand for; most clear delayMovieFlag first. Unless exitUi: the
+// packet's SCANMSK byte = the parity, db = viewGetDb(0), FlushCache(0), sceGsSyncPath, GIF DMA of the packet (channel
+// 2, each store behind its native-instruction hook, device path: D2_QWC = 0, D2_TADR = the packet & 0x7fffffff,
+// D_STAT = 4, D2_CHCR = 0x145), sceGsSyncPath; playMovie(); updateMpegMovieDecoding(!key press during movie | 0)
+// while a requested movie plays, keyPressDuringMovie = 0; FlushCache, sceGsSyncPath; viewGetCenter(sp, sp + 4) and
+// the half-pixel offsets of both draw environments (db + 0x90 / +0x200 by frame parity s2 & 1, db + 0x110 / +0x280);
+// timer1Handler(sp + 8); s2 counts frames once memcardInitDone; setPMODE from the fifth (setPMODE(0) before,
+// setPMODE(1) after the draw env); before memcardInitDone ieGsPutDispEnv(db), and on frame 1 sceGsResetGraph(0, 1, 2,
+// 0); ieGsPutDrawEnv(db, 0, 1); viewUpdate(0); hier(0); fontDmaFontData(); each followed by sceGsSyncPath; the parity
+// flips (s3 2 <-> 3); a key on either pad restarts the time-out; on screen 0 after 9000 fields without input the
+// attract mode starts (attractModeLevel cycles 0..8, shell +0x2354 = attract_Levels[level], setAttractMode(),
+// startTimeOut = now - 0x21fc, loadingBarBackground()), or with a movie playing the time-out restarts. On exit:
+// fontSetCharWidth(0, 0xc0), playerChosenGameMode = shell +0x235c, cleanUpShellSound(shell + 0x1a144). s1 = cs then
+// db, s2 the frame count, s3 the field parity, s4 the packet's page (0x500000), s0 = 1 / 0x1a144 / the packet / a
+// flag by turns. Frame 0x70.
 TMB_ROUTINE(0x18e948, "uiMain__Fv", calls, none)
 {
     uint32_t a0Value;
@@ -17535,19 +17519,18 @@ TMB_RESUMES(0x18e948, 0x18e96cu, 0x18e974u, 0x18e98cu, 0x18e9b0u, 0x18e9b8u, 0x1
 TMB_WAITS(0x18e948);
 // void uiMovies(void): the movies screen of the shell. The four movie name tables (0x4fb048.., 32-byte rows) are
 // copied to the stack (sp, sp+0x80, sp+0x100, sp+0x180; ldl/ldr when the source is not 8-aligned, ld when it is),
-// plus the 24-byte name at sp+0x200. A pending button press (still_processing_x_movies / _tri_movies) waits 60
-// fields from delayStartTime (timerGetFieldCount, delayElapsedTime): X then picks the poster (storyTriggered =
-// currentPoster, the camera moved with setPov to pov_x/y/z + 0x74 and the shell music stopped), triangle goes
-// back (nextMovie 0x75, transitioning, nextScreen 0, currentPoster 0).
-// With a story triggered (storyTriggered != -1) and 16 fields past (storyElapsed), unless a movie is requested or
-// playing, the story's three movies play in turn: intro, middle, ending (formatMovieFilename into sp+0x200 from
-// the tables, strcmp against the two names at 0x4fb030 / 0x4fb03c to pick the buffer, playMpegMovieWithDB,
-// bytesInMovie); after the ending the flags are cleared, storyTriggered = -1, the shell music restarts
-// (startShellMusic) and setPov returns the camera to pov_x/y/z + 0x2c.
-// Otherwise the input (uiGetInput, uiCheckPads 0): X on an unlocked poster (shell + 0x1xxxx flags) flashes the
-// button (buttonToFlash / flashEnable) and starts the delay with playShellSFXSound, a locked one plays the error
-// sound; left / right (playLeftOrRightSound) wrap currentPoster through 0..8 and play its preview movie, and the
-// hierSetSwitch calls show the poster's frame, lock and arrows. Triangle flashes and starts the back delay.
+// plus the 24-byte name at sp+0x200. A pending button press (still_processing_x_movies / _tri_movies) waits 60 fields
+// from delayStartTime (timerGetFieldCount, delayElapsedTime): X then picks the poster (storyTriggered =
+// currentPoster, the camera moved with setPov to pov_x/y/z + 0x74 and the shell music stopped), triangle goes back
+// (nextMovie 0x75, transitioning, nextScreen 0, currentPoster 0). With a story triggered (storyTriggered != -1) and
+// 16 fields past (storyElapsed), unless a movie is requested or playing, the story's three movies play in turn:
+// intro, middle, ending (formatMovieFilename into sp+0x200 from the tables, strcmp against the two names at 0x4fb030
+// / 0x4fb03c to pick the buffer, playMpegMovieWithDB, bytesInMovie); after the ending the flags are cleared,
+// storyTriggered = -1, the shell music restarts (startShellMusic) and setPov returns the camera to pov_x/y/z + 0x2c.
+// Otherwise the input (uiGetInput, uiCheckPads 0): X on an unlocked poster (shell + 0x1xxxx flags) flashes the button
+// (buttonToFlash / flashEnable) and starts the delay with playShellSFXSound, a locked one plays the error sound; left
+// / right (playLeftOrRightSound) wrap currentPoster through 0..8 and play its preview movie, and the hierSetSwitch
+// calls show the poster's frame, lock and arrows. Triangle flashes and starts the back delay.
 TMB_ROUTINE(0x190760, "uiMovies__Fv", calls, none)
 {
     uint32_t delayElapsedTime3;
@@ -18850,22 +18833,21 @@ TMB_PORT_ORIGINAL(0x190760);
 TMB_WAITS(0x190760);
 
 // void uiCarSel(void): the car select screen of the shell. It keeps the shell engine sound playing
-// (playShellCarsEngineSound) and shakes the title (textShake). For each player slot (whichPlayerIsPicking, the
-// mode's player count from shell) the pad is checked (inputGetPlayerPad / inputIsCtlAvailable): a missing pad shows
-// displayWarning after a while (timerGetFieldCount) and the picking pad is put in uiCheckPads.
-// The arrows: arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable blink the scroll arrows; the car
-// stats are updated (uicarStatsUpdate) and the input read (uiGetInput); a d-pad press that cut a movie
-// (DPadLeftInterruptedMovie / DPadRightInterruptedMovie) is replayed as left_btn / right_btn.
-// Held left / right repeat (inputGetPlayerPad / inputGetInput, uiButtonTimeDelta against curButtontime) scroll
-// currentCar through the cars unlocked in shell (wrapping at the ends, each car's preview movie in nextMovie,
-// delayMovieFlag / movieEnable, playLeftOrRightSound, playCarsGetInfoSound).
-// X picks the car (playShellSFXSound, terminateShellCarsEngineSound, buttonToFlash / flashEnable,
-// xBtnInterruptedMovie): in story mode characterNum / characterMovieNum (getCarSelNumFromID) are set, the screen
-// goes black (uiblackScreen) and the story starts (screen, startNewStory, fogBackgroundColorIsSlaved); in other
-// modes the next player picks or the level select follows (nextScreen / nextMovie / transitioning,
-// firstLSMovieHasPlayed 0, currentLevel from the mode, FourP_Levels in 4-player modes).
-// Square / circle toggle the car's info movie (carInfo, CItoCS, playCarsGetInfoSound); triangle goes back to the
-// previous player or screen (playShellSFXSound, terminateShellCarsEngineSound).
+// (playShellCarsEngineSound) and shakes the title (textShake). For each player slot (whichPlayerIsPicking, the mode's
+// player count from shell) the pad is checked (inputGetPlayerPad / inputIsCtlAvailable): a missing pad shows
+// displayWarning after a while (timerGetFieldCount) and the picking pad is put in uiCheckPads. The arrows:
+// arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable blink the scroll arrows; the car stats are updated
+// (uicarStatsUpdate) and the input read (uiGetInput); a d-pad press that cut a movie (DPadLeftInterruptedMovie /
+// DPadRightInterruptedMovie) is replayed as left_btn / right_btn. Held left / right repeat (inputGetPlayerPad /
+// inputGetInput, uiButtonTimeDelta against curButtontime) scroll currentCar through the cars unlocked in shell
+// (wrapping at the ends, each car's preview movie in nextMovie, delayMovieFlag / movieEnable, playLeftOrRightSound,
+// playCarsGetInfoSound). X picks the car (playShellSFXSound, terminateShellCarsEngineSound, buttonToFlash /
+// flashEnable, xBtnInterruptedMovie): in story mode characterNum / characterMovieNum (getCarSelNumFromID) are set,
+// the screen goes black (uiblackScreen) and the story starts (screen, startNewStory, fogBackgroundColorIsSlaved); in
+// other modes the next player picks or the level select follows (nextScreen / nextMovie / transitioning,
+// firstLSMovieHasPlayed 0, currentLevel from the mode, FourP_Levels in 4-player modes). Square / circle toggle the
+// car's info movie (carInfo, CItoCS, playCarsGetInfoSound); triangle goes back to the previous player or screen
+// (playShellSFXSound, terminateShellCarsEngineSound).
 TMB_ROUTINE(0x1963b0, "uiCarSel__Fv", calls, none)
 {
     uint32_t movieIsPlaying;
@@ -20943,21 +20925,20 @@ TMB_RESUMES(0x1963b0, 0x196444u, 0x196450u, 0x196470u, 0x196478u, 0x196480u, 0x1
 TMB_PORT_ORIGINAL(0x1963b0);
 TMB_WAITS(0x1963b0);
 
-// void uiLvlSel(void): the level select screen of the shell. On the first pass (firstLSMovieHasPlayed) the
-// current level's movie is queued (nextMovie, movieEnable, forceBlink) and its start times taken (lvlMovieGoTime /
-// firstLevelMovieStartTime, timerGetFieldCount); once it has run long enough the camera moves (setPov). The input
-// is read (uiGetInput, uiCheckPads the picking player's pad or 0, a d-pad press that cut a movie replayed as
-// left_btn / right_btn), the title shakes (textShake) and a missing pad shows displayWarning.
-// The arrows blink (arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable). Left / right
-// (playLeftOrRightSound) step currentLevel to the previous / next level open in this mode, skipping locked ones
-// (the shell's unlock flags; one loop per mode and direction: 1-player story / challenge (OneP_Challenge_Levels),
-// 2- and 4-player battle, deathmatch focus whichDeathMatchmodeFocus) and queue its movie (nextMovie, delayMovieFlag /
-// movieEnable, lvlMovieGoTime).
-// X (playShellSFXSound, flashEnable / buttonToFlash) starts the level: playerCar = currentCar, the shell leaves
-// (transitioning, fogBackgroundColorIsSlaved, exitUi, playLegalMovies 0, fontSetCharWidth, loadingBarBackground)
-// or moves on to the AI select (nextScreen / nextMovie, AI_dpadDirection 0, carInfo 0, shortMovies,
-// save_X_btnPress 0). Triangle goes back to the car select (currentCar 0 or the player's car,
-// whichPlayerIsPicking, nextScreen / nextMovie / transitioning, firstLSMovieHasPlayed 0).
+// void uiLvlSel(void): the level select screen of the shell. On the first pass (firstLSMovieHasPlayed) the current
+// level's movie is queued (nextMovie, movieEnable, forceBlink) and its start times taken (lvlMovieGoTime /
+// firstLevelMovieStartTime, timerGetFieldCount); once it has run long enough the camera moves (setPov). The input is
+// read (uiGetInput, uiCheckPads the picking player's pad or 0, a d-pad press that cut a movie replayed as left_btn /
+// right_btn), the title shakes (textShake) and a missing pad shows displayWarning. The arrows blink (arrowFlashState
+// / leftArrowFlashEnable / rightArrowFlashEnable). Left / right (playLeftOrRightSound) step currentLevel to the
+// previous / next level open in this mode, skipping locked ones (the shell's unlock flags; one loop per mode and
+// direction: 1-player story / challenge (OneP_Challenge_Levels), 2- and 4-player battle, deathmatch focus
+// whichDeathMatchmodeFocus) and queue its movie (nextMovie, delayMovieFlag / movieEnable, lvlMovieGoTime). X
+// (playShellSFXSound, flashEnable / buttonToFlash) starts the level: playerCar = currentCar, the shell leaves
+// (transitioning, fogBackgroundColorIsSlaved, exitUi, playLegalMovies 0, fontSetCharWidth, loadingBarBackground) or
+// moves on to the AI select (nextScreen / nextMovie, AI_dpadDirection 0, carInfo 0, shortMovies, save_X_btnPress 0).
+// Triangle goes back to the car select (currentCar 0 or the player's car, whichPlayerIsPicking, nextScreen /
+// nextMovie / transitioning, firstLSMovieHasPlayed 0).
 TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
 {
     uint32_t movieIsPlaying;
@@ -23232,21 +23213,20 @@ TMB_WAITS(0x1976b0);
 
 // void uiAiSel(void): the AI (opponent) select screen of the shell. It keeps the shell engine sound playing
 // (playShellCarsEngineSound). The picking player's pad goes in uiCheckPads (0 when missing, with displayWarning).
-// Once goLoadLevel is set and goTime has run out (timerGetFieldCount) the level loads (warningMsgNum 0,
-// goLoadLevel 0, loadingBarBackground). The chosen AI's name shows for a while (displayWhichAIName,
-// delayStartTime / delayElapsedTime), then goTime / goLoadLevel start the load.
-// The input (uiGetInput; a d-pad press that cut a movie replayed as left_btn / right_btn; retrieveButtonPress /
-// delayButtonPress for a press held over a warning), the title shake (textShake) and the arrows
-// (arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable, AI_dpadDirection) as on the car select;
-// uicarStatsUpdate shows the car. Left / right (playLeftOrRightSound, uiButtonTimeDelta against curButtontime)
-// step currentCar over the cars open as opponents (skipping the player's own, playerCar, and those already
-// chosen), queueing the car's movie (nextMovie, delayMovieFlag / movieEnable, shortMovies).
-// X (playShellSFXSound, terminateShellCarsEngineSound, flashEnable / buttonToFlash, xBtnInterruptedMovie 0) adds
-// the car to the opponents (AItoChoose, chosenAI, displayWhichAIName; lastManStanding_whoseChoice takes turns in
-// last-man-standing) and, when all are chosen, starts the load (goTime, goLoadLevel); square picks the rest at
-// random (randomlySelectAI, getCarSelNumFromID, displayRandomChoices); circle drives without AI
-// (cruiseWithoutAI); triangle goes back to the level select (nextScreen / nextMovie / transitioning).
-// A printf (format at 0x4eb658) logs the opponent count (s3) and half of it less one.
+// Once goLoadLevel is set and goTime has run out (timerGetFieldCount) the level loads (warningMsgNum 0, goLoadLevel
+// 0, loadingBarBackground). The chosen AI's name shows for a while (displayWhichAIName, delayStartTime /
+// delayElapsedTime), then goTime / goLoadLevel start the load. The input (uiGetInput; a d-pad press that cut a movie
+// replayed as left_btn / right_btn; retrieveButtonPress / delayButtonPress for a press held over a warning), the
+// title shake (textShake) and the arrows (arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable,
+// AI_dpadDirection) as on the car select; uicarStatsUpdate shows the car. Left / right (playLeftOrRightSound,
+// uiButtonTimeDelta against curButtontime) step currentCar over the cars open as opponents (skipping the player's
+// own, playerCar, and those already chosen), queueing the car's movie (nextMovie, delayMovieFlag / movieEnable,
+// shortMovies). X (playShellSFXSound, terminateShellCarsEngineSound, flashEnable / buttonToFlash,
+// xBtnInterruptedMovie 0) adds the car to the opponents (AItoChoose, chosenAI, displayWhichAIName;
+// lastManStanding_whoseChoice takes turns in last-man-standing) and, when all are chosen, starts the load (goTime,
+// goLoadLevel); square picks the rest at random (randomlySelectAI, getCarSelNumFromID, displayRandomChoices); circle
+// drives without AI (cruiseWithoutAI); triangle goes back to the level select (nextScreen / nextMovie /
+// transitioning). A printf (format at 0x4eb658) logs the opponent count (s3) and half of it less one.
 TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
 {
     uint32_t delayElapsedTime3;
@@ -25772,25 +25752,23 @@ TMB_PORT_ORIGINAL(0x1986a8);
 TMB_WAITS(0x1986a8);
 
 // void uiOptions(void): the options screen of the shell (main list, controller page, brightness page by
-// options_subScreen 0 / 1 / 2). uiCheckPads is 6 on the controller page, else 0, then uiGetInput; gPlaySFXSample
-// is cleared. While a movie plays the sliders are blanked (blankSliders(0)).
-// A pending press waits 60 fields from delayStartTime (timerGetFieldCount, delayElapsedTime): triangle or X on
-// the main list leaves (nextMovie 0x73, transitioning, the page state cleared, viewSetAmbient, blankSliders,
-// setPov back to pov_x/y/z); X on the controller page or the brightness page returns to the main list
-// (setSliderPositions, viewSetAmbient); during the wait the buttons are cleared.
-// The text is printed with fontSetColor / fontSetCharSizesInSubPixels (sizes from 12 x 13 scaled by 1.2 / 1.3 / 1.6
-// in sixteenths) / fontSetCursorAtSubPixel / fontSpritePrint(Centered); the hierSetSwitch calls show the shell's
-// option frames (shell + 0x338..), offsetButtonLegend places the button legend.
-// Main list (options_main_line 0..7, up / down wrap, playShellSFXSound): difficulty (uiDifficulty, left / right),
-// music and effects volume (uiMusicVolume / uiSFXVolume, 0..0x400, by inputGetShellAnalogInput or the d-pad,
-// setSliderPositions), mono / stereo (uiMono), vibration, load / save settings (uiLoadSettings / uiSaveSettings),
-// the controller page and the brightness page (X with buttonToFlash / flashEnable and still_processing_x_*).
-// Triangle restores the saved values (ui*_restore, oldUiMusicVolume / oldUiSFXVolume) and starts the back delay.
-// Controller page: the configuration lines (whichControlConfigLine) printed from the tables at 0x4eb350.. with
-// the pad's buttons (inputGetPlayerPad / inputGetPadButtons), up / down choose the line, X confirms.
-// Brightness page: uiAmbient / amb_r (viewSetAmbient) and uiBrightnessFactor follow the analog stick or the d-pad
-// with displayResetValues; square resets them.
-// f20..f28 saved at sp+0xf0..0x130 (f25 3.0, f26 -3.0, f27 1.5, f24 1.6 in the routine).
+// options_subScreen 0 / 1 / 2). uiCheckPads is 6 on the controller page, else 0, then uiGetInput; gPlaySFXSample is
+// cleared. While a movie plays the sliders are blanked (blankSliders(0)). A pending press waits 60 fields from
+// delayStartTime (timerGetFieldCount, delayElapsedTime): triangle or X on the main list leaves (nextMovie 0x73,
+// transitioning, the page state cleared, viewSetAmbient, blankSliders, setPov back to pov_x/y/z); X on the controller
+// page or the brightness page returns to the main list (setSliderPositions, viewSetAmbient); during the wait the
+// buttons are cleared. The text is printed with fontSetColor / fontSetCharSizesInSubPixels (sizes from 12 x 13 scaled
+// by 1.2 / 1.3 / 1.6 in sixteenths) / fontSetCursorAtSubPixel / fontSpritePrint(Centered); the hierSetSwitch calls
+// show the shell's option frames (shell + 0x338..), offsetButtonLegend places the button legend. Main list
+// (options_main_line 0..7, up / down wrap, playShellSFXSound): difficulty (uiDifficulty, left / right), music and
+// effects volume (uiMusicVolume / uiSFXVolume, 0..0x400, by inputGetShellAnalogInput or the d-pad,
+// setSliderPositions), mono / stereo (uiMono), vibration, load / save settings (uiLoadSettings / uiSaveSettings), the
+// controller page and the brightness page (X with buttonToFlash / flashEnable and still_processing_x_*). Triangle
+// restores the saved values (ui*_restore, oldUiMusicVolume / oldUiSFXVolume) and starts the back delay. Controller
+// page: the configuration lines (whichControlConfigLine) printed from the tables at 0x4eb350.. with the pad's buttons
+// (inputGetPlayerPad / inputGetPadButtons), up / down choose the line, X confirms. Brightness page: uiAmbient / amb_r
+// (viewSetAmbient) and uiBrightnessFactor follow the analog stick or the d-pad with displayResetValues; square resets
+// them. f20..f28 saved at sp+0xf0..0x130 (f25 3.0, f26 -3.0, f27 1.5, f24 1.6 in the routine).
 TMB_ROUTINE(0x1911f0, "uiOptions__Fv", calls, none)
 {
     uint32_t still_processing_x_main_options2;

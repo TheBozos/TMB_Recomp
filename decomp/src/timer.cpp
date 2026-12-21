@@ -67,7 +67,7 @@ TMB_ROUTINE(0x1f7c08, "todSetTimeActive__Fv", leaf, v0)
     call.ret(call.read<int32_t>(g::todSetTimeOfDay));
 }
 
-// timerSetFieldsLastFrame(int)
+// int timerSetFieldsLastFrame(int fields)
 TMB_ROUTINE(0x1f6a58, "timerSetFieldsLastFrame__Fi", leaf, v0)
 {
     const int32_t value = call.read<int32_t>(0x4fbf84u);
@@ -188,10 +188,10 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
     set(v1);
 }
 TMB_RESUMES(0x1f6a68, 0x1f6ab8u);
-// void timerEndOfRealTimeProcessing(void): ends the frame's timing: endFrameTics = timerGetCurTics(),
-// lastFrameTics = endFrameTics - begFrameTics; the frame's load t = lastFrameTics / 9601.92. When
-// overloadScaleValue < t it eases towards it: overloadScaleValue = smoothEasyIn(overloadScaleValue, t, 0.08,
-// 0.0005) (f12..f15); else it drops straight to t.
+// void timerEndOfRealTimeProcessing(void): ends the frame's timing: endFrameTics = timerGetCurTics(), lastFrameTics =
+// endFrameTics - begFrameTics; the frame's load t = lastFrameTics / 9601.92. When overloadScaleValue < t it eases
+// towards it: overloadScaleValue = smoothEasyIn(overloadScaleValue, t, 0.08, 0.0005) (f12..f15); else it drops
+// straight to t.
 TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
 {
     uint32_t overloadScaleValue;
@@ -262,8 +262,9 @@ done:
 }
 TMB_RESUMES(0x1f67f0, 0x1f6800u, 0x1f6844u, 0x1f684cu, 0x1f6850u);
 TMB_PORT_ORIGINAL(0x1f67f0);
-// uint32_t timerGetCurTics(void): the time in timer-0 tics: totalTics (the tics summed at each frame) plus T0_COUNT
-// (0x10000000, the EE's timer 0 counter, read through the device path), in v0. v1 keeps the register's address.
+// unsigned int timerGetCurTics(void): the time in timer-0 tics: totalTics (the tics summed at each frame) plus
+// T0_COUNT (0x10000000, the EE's timer 0 counter, read through the device path), in v0. v1 keeps the register's
+// address.
 TMB_ROUTINE(0x1f6a28, "timerGetCurTics__Fv", leaf, none)
 {
     enum
@@ -277,8 +278,8 @@ TMB_ROUTINE(0x1f6a28, "timerGetCurTics__Fv", leaf, none)
     return;
 }
 
-// void timerInit(int hz): resets the frame timer: fieldsLastFrame = 1, updateRate = 60, totalTics, lastFrameTics,
-// begFrameTics, endFrameTics, fieldCount, oldFieldCount and overloadScaleValue = 0, lastFrameHZ = hz;
+// void timerInit(int refreshRate): resets the frame timer: fieldsLastFrame = 1, updateRate = 60, totalTics,
+// lastFrameTics, begFrameTics, endFrameTics, fieldCount, oldFieldCount and overloadScaleValue = 0, lastFrameHZ = hz;
 // timerSetMinUpdateRate(hz); then starts timer 0: T0_MODE (0x10000010) = 0x82 (CLKS = bus clock / 256, CUE: counting
 // on) and T0_COUNT (0x10000000) = 0. The frame (16 bytes: ra at +0) is opened by hand as the original orders it.
 TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)

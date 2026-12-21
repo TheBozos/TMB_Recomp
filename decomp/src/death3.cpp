@@ -20,10 +20,10 @@ using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
 
 // void Death3Update(void): the conductors' electric arcs in level death3. With the game's +0x1a8000 + 0x294c set,
-// arcs join the 12 conductor points (conductorPos, 16 bytes each) in a ring broken into three loops (point 3 back
-// to 0, 11 back to 4), purple (purple_4fa980), size 10, 0.1, the seed from rand-like 0x21d228. Else one blue-white
-// arc (blueWhite_4fa97c, 5, 0.5) from a random conductor (mathfRand(0, 3)) to a point up to 10 away. f20..f22 saved
-// at sp+0x70..sp+0x80.
+// arcs join the 12 conductor points (conductorPos, 16 bytes each) in a ring broken into three loops (point 3 back to
+// 0, 11 back to 4), purple (purple_4fa980), size 10, 0.1, the seed from rand-like 0x21d228. Else one blue-white arc
+// (blueWhite_4fa97c, 5, 0.5) from a random conductor (mathfRand(0, 3)) to a point up to 10 away. f20..f22 saved at
+// sp+0x70..sp+0x80.
 TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
 {
     uint32_t transformerOn;

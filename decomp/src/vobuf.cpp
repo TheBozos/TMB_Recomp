@@ -17,7 +17,7 @@ using tmb::decomp::Call;
 using tmb::decomp::element;
 using tmb::decomp::records::VoBuf;
 
-// voBufReset(VoBuf *)
+// int voBufReset(VoBuf *voBuf)
 TMB_ROUTINE(0x1fede8, "voBufReset__FP5VoBuf", leaf, v0)
 {
     const uint32_t voBuf = call.arg(0);
@@ -26,13 +26,13 @@ TMB_ROUTINE(0x1fede8, "voBufReset__FP5VoBuf", leaf, v0)
     call.ret(1u);
 }
 
-// voBufDelete(VoBuf *)
+// void voBufDelete(VoBuf *voBuf)
 TMB_ROUTINE(0x1fede0, "voBufDelete__FP5VoBuf", leaf, none)
 {
 
 }
 
-// voBufIsEmpty(VoBuf *)
+// int voBufIsEmpty(VoBuf *voBuf)
 TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
 {
     const uint32_t voBuf = call.arg(0);
@@ -41,7 +41,7 @@ TMB_ROUTINE(0x1feee0, "voBufIsEmpty__FP5VoBuf", leaf, v0)
     call.ret(static_cast<uint32_t>(isLess));
 }
 
-// voBufDecCount(VoBuf *)
+// int voBufDecCount(VoBuf *voBuf)
 TMB_ROUTINE(0x1fef58, "voBufDecCount__FP5VoBuf", leaf, v0)
 {
     const uint32_t voBuf = call.arg(0);

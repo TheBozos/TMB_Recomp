@@ -57,6 +57,7 @@ using tmb::decomp::records::Weapons;
 using tmb::decomp::records::HdResult;
 using tmb::decomp::records::FVector;
 
+// int Weapons::ClearGasCanReticle(Weapon *weapon)
 // ClearGasCanReticle__7WeaponsP6Weapon
 TMB_ROUTINE(0x1baa08, "ClearGasCanReticle__7WeaponsP6Weapon", leaf, v0)
 {
@@ -87,6 +88,7 @@ TMB_ROUTINE(0x1baa08, "ClearGasCanReticle__7WeaponsP6Weapon", leaf, v0)
     }
 }
 
+// int Weapons::ClearSatelliteReticle(Vehicle *vehicle)
 // ClearSatelliteReticle__7WeaponsP7Vehicle
 TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, v0)
 {
@@ -127,6 +129,7 @@ TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, v0)
     }
 }
 
+// int Weapons::ClearWreckingBallReticle(Weapon *weapon)
 // ClearWreckingBallReticle__7WeaponsP6Weapon
 TMB_ROUTINE(0x1bac10, "ClearWreckingBallReticle__7WeaponsP6Weapon", leaf, v0)
 {
@@ -1107,9 +1110,9 @@ TMB_RESUMES(0x1b6eb8, 0x1b6ef4u, 0x1b6f00u, 0x1b6f20u, 0x1b6f40u, 0x1b6f98u);
 TMB_WAITS(0x1b6eb8);
 
 // void Weapons::InitWeaponsAfter(void): each weapon (0x1c0 bytes from this, up to this + 0xaf00) gets a collision
-// shape (csCreate, kept at +0x1d0 and added to the list, hierCsAddToCsList; its byte +0xd cleared) and its sound set up
-// (initWeaponSound, +0x1dc); the 10 flame sounds (0x30 bytes from this + 0xb040) are set up (initFlameSound); then for
-// each of the 4 reticle slots i, three shapes (at this + 0xafa8, 0xafec and 0xb010 + 4 i; their first words the
+// shape (csCreate, kept at +0x1d0 and added to the list, hierCsAddToCsList; its byte +0xd cleared) and its sound set
+// up (initWeaponSound, +0x1dc); the 10 flame sounds (0x30 bytes from this + 0xb040) are set up (initFlameSound); then
+// for each of the 4 reticle slots i, three shapes (at this + 0xafa8, 0xafec and 0xb010 + 4 i; their first words the
 // models at this + 0xafa4, the slot's at + 0xafdc, and this + 0xb00c) and the animation handle
 // axleShockWaveAnimHandle[i] (12 bytes each: animationGetHandle(handle, 0xfb0, i, 0)). s0 the weapon (then the flame
 // sound, then this + 0xb010 + 4 i), s1 the end (then the count), s2 this (then the handle), s3 this + 0x8000.
@@ -1500,10 +1503,10 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
 TMB_RESUMES(0x1ba7a0, 0x1ba7f0u, 0x1ba824u, 0x1ba848u, 0x1ba858u, 0x1ba868u, 0x1ba8b8u, 0x1ba8ecu);
 TMB_WAITS(0x1ba7a0);
 
-// void Weapons::InitWeaponsBefore(void): the words at this + 0 .. 0x88 and 0x8c .. 0x98 and +0x9c cleared; each of the
-// 100 weapons (0x1c0 bytes from this + 0xa0) cleared (+0, +8 .. +0x1c, +0x2c, +0x54 .. +0x5c, +0x130, +0x110 and
-// +0x114 as words; +0x50, +0x60, +0x70 as floats), its vectors at +0x90 and +0xa0 zeroed (mathfSetFVector); the
-// 10 flame slots (0x30 bytes from this + 0xb040: +4, +8, +0x10, +0x14 cleared, the position +0x20 zeroed); the words at
+// void Weapons::InitWeaponsBefore(void): the words at this + 0 .. 0x88 and 0x8c .. 0x98 and +0x9c cleared; each of
+// the 100 weapons (0x1c0 bytes from this + 0xa0) cleared (+0, +8 .. +0x1c, +0x2c, +0x54 .. +0x5c, +0x130, +0x110 and
+// +0x114 as words; +0x50, +0x60, +0x70 as floats), its vectors at +0x90 and +0xa0 zeroed (mathfSetFVector); the 10
+// flame slots (0x30 bytes from this + 0xb040: +4, +8, +0x10, +0x14 cleared, the position +0x20 zeroed); the words at
 // this + 0xafa4 and 0xb00c, the four reticle slots' words (this + 0xafa8 .. 0xb010, 4 i apart) and the four
 // axleShockWaveScale entries cleared. s0 / s1 / s3 the records, s2 the count left, s4 this; f20 0.
 TMB_ROUTINE(0x1b0d60, "InitWeaponsBefore__7Weapons", calls, none)
@@ -1701,12 +1704,12 @@ TMB_RESUMES(0x1b0d60, 0x1b0d90u, 0x1b0db8u, 0x1b0de8u, 0x1b0e3cu, 0x1b0e50u, 0x1
 // void Weapon::CopHD(void): the weapon (its model's position, +0x130 + 0x10, moving from +0x80) tested against the
 // world (hdPntSphereTest with the radius at +0x44, the result at sp + 0x10; CheckIgnoreHit). Nothing more without a
 // hit (sp + 0x40). A hit on nothing (the object at sp + 0x3c 0): CreateWeaponFx(weapons, this, 0.25), KillWeapon.
-// Else the hit info (InitTakeHitInfo: +0 the position, +8 1, +0x10 the word at +0x14), the travel (sp) = position - +0x80;
-// when the object is an interactive vehicle (its index at sp + 0x50) driven by a player (+0x580 1), the weapon's
-// position follows its model's (mathfCopyVector). With the owner's (+0x110) +0x2504 equal to +0x20: its +0x2508 counts
-// on, and for a player owner a message (AddMessage(game, +0x2508 + 0x3a, 2, +0x20c0, 0)). Then DispatchHit(interactives,
-// sp, +8, the owner's +0x20b0, the object), CreateWeaponFx(weapons, this, 0.25) and KillWeapon(this). s0 the result
-// (then 1), s1 this, s2 this + 0x80, s3 the weapons (game + 0x190c20).
+// Else the hit info (InitTakeHitInfo: +0 the position, +8 1, +0x10 the word at +0x14), the travel (sp) = position -
+// +0x80; when the object is an interactive vehicle (its index at sp + 0x50) driven by a player (+0x580 1), the
+// weapon's position follows its model's (mathfCopyVector). With the owner's (+0x110) +0x2504 equal to +0x20: its
+// +0x2508 counts on, and for a player owner a message (AddMessage(game, +0x2508 + 0x3a, 2, +0x20c0, 0)). Then
+// DispatchHit(interactives, sp, +8, the owner's +0x20b0, the object), CreateWeaponFx(weapons, this, 0.25) and
+// KillWeapon(this). s0 the result (then 1), s1 this, s2 this + 0x80, s3 the weapons (game + 0x190c20).
 TMB_ROUTINE(0x1b6840, "CopHD__6Weapon", calls, none)
 {
     uint32_t game2;
@@ -5218,13 +5221,13 @@ TMB_ROUTINE(0x1b9550, "KillWeapon__6Weapon", calls, none)
         const uint32_t game = sdata->game;
         // type: owner Vehicle
         as<Vehicle>(owner)->gasCan = 0;
-        const uint64_t s1Value = call.reg64(s1);
+        const uint64_t weapon2 = call.reg64(s1);
         const uint32_t a0Value3 = game + 0x190c20u;
         as<Vehicle>(owner)->gasCanOut = 0;
         call.leave(v0, game);
         call.leave(v1, owner);
         call.leave(a0, a0Value3);
-        call.leave64(a1, s1Value);
+        call.leave64(a1, weapon2);
     }
     if (call.callGuest(8, kClearGasCanReticle, kAfterClearGasCanReticle))
         return;
@@ -5368,12 +5371,12 @@ L_1b968c:
         const uint32_t game3 = sdata->game;
         // type: owner7 Vehicle
         as<Vehicle>(owner7)->wreckingBallOut = 0;
-        const uint64_t s1Value2 = call.reg64(s1);
+        const uint64_t weapon3 = call.reg64(s1);
         const uint32_t a0Value12 = game3 + 0x190c20u;
         call.leave(v0, owner7);
         call.leave(v1, game3);
         call.leave(a0, a0Value12);
-        call.leave64(a1, s1Value2);
+        call.leave64(a1, weapon3);
     }
     if (call.callGuest(8, kClearWreckingBallReticle, kAfterClearWreckingBallReticle))
         return;
@@ -13039,24 +13042,24 @@ restore:
 TMB_RESUMES(0x1b1ae0, 0x1b1b34u, 0x1b1bbcu, 0x1b1bd0u, 0x1b1becu, 0x1b1c18u, 0x1b1c74u, 0x1b1c98u, 0x1b1cc0u, 0x1b1cc8u, 0x1b1cd8u, 0x1b1ce8u, 0x1b1cf4u, 0x1b1d00u, 0x1b1d80u, 0x1b1dacu, 0x1b1dd8u, 0x1b1e3cu, 0x1b1e58u, 0x1b1e84u, 0x1b1e98u, 0x1b1ea8u, 0x1b1ebcu, 0x1b1f18u, 0x1b1f24u, 0x1b1f30u, 0x1b1f3cu, 0x1b1f4cu);
 TMB_WAITS(0x1b1ae0);
 // void Weapon::UpdateTranslation(void): moves a weapon each frame, by its kind (+0x14). Unless the speed +0x94 is 0
-// the centre +0x80 takes the model's (+0x130) position +0x10 first (mathfCopyVector). Kinds with their own mover:
-// 4 UpdateGasCanTrans, 7 UpdateRicoTrans, 0xc UpdateSkillSatTrans, 0x17 UpdateHalTrans, 0x11 UpdateSawBladeTrans,
-// 0x12 UpdateTaxiSpikeTrans, 0x1c UpdateRockTrans, 0x16 UpdatePlasmaBallTrans, 0x19 UpdateShadowTrans. Kind 0xf
-// (the dropped mine): the model, raised by 10 for the test, settles on the ground (hdHatTest; above 5000 the game's
-// floor +0x1b3d78): more than 10 above it eases down (smoothEasyIn 0.08, 0.001), else sits 10 over it. Kind 0x1b
-// (Axle's shock wave, with a model): its ring (model +0) grows with the age +4 / life +0x10 from
+// the centre +0x80 takes the model's (+0x130) position +0x10 first (mathfCopyVector). Kinds with their own mover: 4
+// UpdateGasCanTrans, 7 UpdateRicoTrans, 0xc UpdateSkillSatTrans, 0x17 UpdateHalTrans, 0x11 UpdateSawBladeTrans, 0x12
+// UpdateTaxiSpikeTrans, 0x1c UpdateRockTrans, 0x16 UpdatePlasmaBallTrans, 0x19 UpdateShadowTrans. Kind 0xf (the
+// dropped mine): the model, raised by 10 for the test, settles on the ground (hdHatTest; above 5000 the game's floor
+// +0x1b3d78): more than 10 above it eases down (smoothEasyIn 0.08, 0.001), else sits 10 over it. Kind 0x1b (Axle's
+// shock wave, with a model): its ring (model +0) grows with the age +4 / life +0x10 from
 // AXLE_SHOCK_WAVE_INIT_RADIUS/HEIGHT to the FINAL ones (ring +0x20/+0x24 radius, +0x28 height), follows the owner's
-// (+0x110) model (+0x2018) position, and the owner's axleShockWaveAnimHandle (12 bytes per model +0x20a4) is set
-// to the same share (animationSetToPercent). Any other kind flies: the speed +0x94 eases (smoothEasyIn, rate 0.0001
+// (+0x110) model (+0x2018) position, and the owner's axleShockWaveAnimHandle (12 bytes per model +0x20a4) is set to
+// the same share (animationSetToPercent). Any other kind flies: the speed +0x94 eases (smoothEasyIn, rate 0.0001
 // while below, else +0x50) to +0x70 * 0.0244, and the speed vector +0x90 scaled per field (timerGetFieldsLastFrame)
 // turned by the weapon's matrix +0xd0 (with +0x3c set) or the model's +0x20 (0x1da298) is added to the model's
 // position. Kind 0x18 (the wrecking ball) then has +0x98 drop 0.01 and, with a shadow slot (+0x48 >= 0), its shadow
 // (game + 0x19bbc8 table [slot]) shown (byte +0xc 1) 1 above the ground under the model when the ground is more than
-// 10 below, else hidden. With +0x38 set and the frame time under 15 the model hugs the ground: with a target
-// (+0x114 or +0x118) and more than 5 above it, its height eases to 5 over it (0.2, 0.001); without one, within 300
-// and more than 5 above, it eases (0.01, 0.001) and the pitch (+0xc0 with +0x3c, else the model's +0x60) eases to 0.
-// Then with +0x54 set and the ground within 5, +0x2c takes +0x30 and the pitch gets mathfRandf(5, 45) degrees.
-// s0 the weapon, s1 game + 0x190c20, f20 the height over the ground, f21 10 (later 0.01), f22 0.001.
+// 10 below, else hidden. With +0x38 set and the frame time under 15 the model hugs the ground: with a target (+0x114
+// or +0x118) and more than 5 above it, its height eases to 5 over it (0.2, 0.001); without one, within 300 and more
+// than 5 above, it eases (0.01, 0.001) and the pitch (+0xc0 with +0x3c, else the model's +0x60) eases to 0. Then with
+// +0x54 set and the ground within 5, +0x2c takes +0x30 and the pitch gets mathfRandf(5, 45) degrees. s0 the weapon,
+// s1 game + 0x190c20, f20 the height over the ground, f21 10 (later 0.01), f22 0.001.
 TMB_ROUTINE(0x1b25b8, "UpdateTranslation__6Weapon", calls, none)
 {
     uint32_t aXLE_SHOCK_WAVE_FINAL_RADIUS;
@@ -13898,20 +13901,19 @@ TMB_WAITS(0x1b25b8);
 // void Weapon::UpdateHalTrans(void): moves the HAL weapon (kind 0x17), by its state +0x20. 0 (flying): the speed
 // +0x94 eases (smoothEasyIn, 0.0001 while below, else +0x50) to +0x70 * 0.0244, +0x98 drops 0.01 unless +0xc is set,
 // and the speed vector +0x90 per field (timerGetFieldsLastFrame) turned by the matrix +0xd0 (0x1da298) moves the
-// model (+0x130). 1 (holding a car, +0x114, if any): when the age +4 is 1, +0x144 = 1; under 91 frames, or with
-// the car's byte +0x475 set, the hit is dispatched once: the car's bytes +0x484 / +0x48b saved (s1/s2; with +0x484
-// set and +0x48a clear, +0x48b = 1 and +0x484 = 0 for the hit), InitTakeHitInfo (+0 the model position, +8 1, +0x10
-// the kind), DispatchHit(interactives, the offset from the centre +0x80, damage +8, owner (+0x110) +0x20b0, car
-// +0x20b0), CreateWeaponFx(game + 0x190c20, weapon, 1.0), KillWeapon, and the two bytes restored. Then the model
-// rides on the car: when the car model's (+0x2018) roll +0x64 is past pi/2 the point is the car's +0x2460 turned by
-// its matrix (+0x20); else the car's +0x2450 (for kind 0xc0 (+0x20a8) cars with +0x243c or +0x2440 set: while
-// the animation +0x2a50 runs the age becomes 90 and +0x2450 is used, else the point (0, -5.718, 13.142)). The
-// point plus the car's +0x1d0: the model position x/y ease to it (0.9, 0.001), z is set; the pitch +0x60 eases to
-// the car's less pi/2 (pi added to the roll when rolled over), roll +0x64, heading +0x68 ease to the car's (0.08,
-// 0.0001), the weapon's +0xa0 to 0; the three angles bound (boundFAngle), the model matrix rebuilt
-// (mathfRotMatrixRPHNoTrans) and +0xc = 0. 2: the model moves by +0x90 (mathfAddVector) and +0x98 drops 0.01.
-// s0 the weapon, s3 game + 0x190c20, s1/s2 the car's saved bytes (s1 later the point sp+0x10), f20/f21 0.08 /
-// 0.0001, f22/f23 0.001 / 0.9, f24 pi/2.
+// model (+0x130). 1 (holding a car, +0x114, if any): when the age +4 is 1, +0x144 = 1; under 91 frames, or with the
+// car's byte +0x475 set, the hit is dispatched once: the car's bytes +0x484 / +0x48b saved (s1/s2; with +0x484 set
+// and +0x48a clear, +0x48b = 1 and +0x484 = 0 for the hit), InitTakeHitInfo (+0 the model position, +8 1, +0x10 the
+// kind), DispatchHit(interactives, the offset from the centre +0x80, damage +8, owner (+0x110) +0x20b0, car +0x20b0),
+// CreateWeaponFx(game + 0x190c20, weapon, 1.0), KillWeapon, and the two bytes restored. Then the model rides on the
+// car: when the car model's (+0x2018) roll +0x64 is past pi/2 the point is the car's +0x2460 turned by its matrix
+// (+0x20); else the car's +0x2450 (for kind 0xc0 (+0x20a8) cars with +0x243c or +0x2440 set: while the animation
+// +0x2a50 runs the age becomes 90 and +0x2450 is used, else the point (0, -5.718, 13.142)). The point plus the car's
+// +0x1d0: the model position x/y ease to it (0.9, 0.001), z is set; the pitch +0x60 eases to the car's less pi/2 (pi
+// added to the roll when rolled over), roll +0x64, heading +0x68 ease to the car's (0.08, 0.0001), the weapon's +0xa0
+// to 0; the three angles bound (boundFAngle), the model matrix rebuilt (mathfRotMatrixRPHNoTrans) and +0xc = 0. 2:
+// the model moves by +0x90 (mathfAddVector) and +0x98 drops 0.01. s0 the weapon, s3 game + 0x190c20, s1/s2 the car's
+// saved bytes (s1 later the point sp+0x10), f20/f21 0.08 / 0.0001, f22/f23 0.001 / 0.9, f24 pi/2.
 TMB_ROUTINE(0x1b3778, "UpdateHalTrans__6Weapon", calls, none)
 {
     uint32_t velocityZ2;
@@ -14616,23 +14618,23 @@ restore:
 TMB_RESUMES(0x1b3778, 0x1b37b0u, 0x1b37c0u, 0x1b37e0u, 0x1b37ecu, 0x1b3804u, 0x1b380cu, 0x1b3814u, 0x1b3830u, 0x1b384cu, 0x1b3874u, 0x1b3888u, 0x1b3890u, 0x1b38b4u, 0x1b38c4u, 0x1b38d0u, 0x1b38f0u, 0x1b38f8u, 0x1b3924u, 0x1b3938u, 0x1b3944u, 0x1b3950u, 0x1b3958u, 0x1b3960u, 0x1b3978u, 0x1b39a4u, 0x1b39c4u, 0x1b39dcu, 0x1b39f8u, 0x1b3a28u, 0x1b3a54u, 0x1b3a7cu, 0x1b3a84u, 0x1b3a9cu, 0x1b3ab4u, 0x1b3abcu, 0x1b3ac0u, 0x1b3ac8u, 0x1b3ad0u, 0x1b3adcu, 0x1b3ae0u, 0x1b3af0u, 0x1b3b00u, 0x1b3b18u, 0x1b3b30u, 0x1b3b4cu, 0x1b3b80u, 0x1b3ba0u, 0x1b3ba8u, 0x1b3bb0u, 0x1b3bccu, 0x1b3bd4u, 0x1b3be8u, 0x1b3bf8u, 0x1b3c04u, 0x1b3c10u, 0x1b3c20u, 0x1b3c28u, 0x1b3c44u, 0x1b3c54u, 0x1b3c58u);
 TMB_WAITS(0x1b3778);
 
-// void Weapon::GasCanHD(void): the gas can's hit test. Unless released (+0x20 != 0) the model (+0x130) is lowered
-// by 2 for the test and raised back after; with a target (+0x1c) +0x88 = the model's height + 10. Under 120 frames
-// old (+4) hdPntSphereTest(model position +0x10, the centre +0x80, the result sp+0x10, radius +0x44), later radius 0;
+// void Weapon::GasCanHD(void): the gas can's hit test. Unless released (+0x20 != 0) the model (+0x130) is lowered by
+// 2 for the test and raised back after; with a target (+0x1c) +0x88 = the model's height + 10. Under 120 frames old
+// (+4) hdPntSphereTest(model position +0x10, the centre +0x80, the result sp+0x10, radius +0x44), later radius 0;
 // then CheckIgnoreHit. No hit (result byte +0x30): +0x20 = 0. A hit on an interactive (result +0x2c halfword): +0x1b0
 // takes the model position (a quad copy). With a target and an interactive id (+0x2e) in 6000..6999: +0x20 = 1 and,
 // unless the result point's x or y is 0, the model moves onto it (mathfCopyVector) raised by 2. Otherwise the hit is
 // dispatched: InitTakeHitInfo (+0 the model position, +8 1, +0x10 the kind +0x14), DispatchHit(interactives, the
-// offset from the centre (mathfSubVector; its +8 = |x| + 0.1 + |y|), 10, owner (+0x110) +0x20b0, the interactive);
-// a vehicle (IsInteractiveAVehicle, index at sp+0x50, records 0x2d00 apart from game) catches fire (SetCarOnFire)
-// unless its bytes +0x484/+0x485 are set; a live car (+0x483 0) hit without a target by a player's (+0x580 == 1)
-// can gets addMessage(game, 0x32, 1, owner +0x20c0, 0) and PlayUniversalYouDidGoodSound (game + 0x1abe50 + slot
-// +0x20b4 * 0xa00 + 0x7e4); without a target it jumps (VehicleInitJump(car, 4)). Then +0x20 = 1 and
-// DetonateWeapon(game + 0x190c20, weapon, GAS_CAN_RANGE). A hit on the ground: +0x1b0 takes the result point. With
-// a target and the normal's z (+0x28 / sp+0x28) over 0.1: +0x20 = 1, particleKillFx(+0x134), +0x134 = -1, and the
-// model moves onto the point (raised by 2) unless its x or y is 0. Without a target: raised by 2 the same way, then
-// a normal z under 0.707 (a wall) sets +0x20 = 0 and +0x1a0 = the normal (mathfCopyVector), else +0x20 = 1; both
-// detonate. s1 the weapon, s3 game + 0x190c20, s2 the centre, s0 the result, s4 1.
+// offset from the centre (mathfSubVector; its +8 = |x| + 0.1 + |y|), 10, owner (+0x110) +0x20b0, the interactive); a
+// vehicle (IsInteractiveAVehicle, index at sp+0x50, records 0x2d00 apart from game) catches fire (SetCarOnFire)
+// unless its bytes +0x484/+0x485 are set; a live car (+0x483 0) hit without a target by a player's (+0x580 == 1) can
+// gets addMessage(game, 0x32, 1, owner +0x20c0, 0) and PlayUniversalYouDidGoodSound (game + 0x1abe50 + slot +0x20b4 *
+// 0xa00 + 0x7e4); without a target it jumps (VehicleInitJump(car, 4)). Then +0x20 = 1 and DetonateWeapon(game +
+// 0x190c20, weapon, GAS_CAN_RANGE). A hit on the ground: +0x1b0 takes the result point. With a target and the
+// normal's z (+0x28 / sp+0x28) over 0.1: +0x20 = 1, particleKillFx(+0x134), +0x134 = -1, and the model moves onto the
+// point (raised by 2) unless its x or y is 0. Without a target: raised by 2 the same way, then a normal z under 0.707
+// (a wall) sets +0x20 = 0 and +0x1a0 = the normal (mathfCopyVector), else +0x20 = 1; both detonate. s1 the weapon, s3
+// game + 0x190c20, s2 the centre, s0 the result, s4 1.
 TMB_ROUTINE(0x1b4b80, "GasCanHD__6Weapon", calls, none)
 {
     uint64_t weapon;
@@ -15287,16 +15289,16 @@ TMB_WAITS(0x1b4b80);
 // +0x138 killed (particleKillFx) and made again (particleCreateFx(model position, model matrix +0x20, 0x33, ...):
 // +0x138 with the colour copied from 0x4f1aa0 and a 0x40-byte setup cleared by 0x21d0b8 (sp+0x70: +0, +0x24, +0x3c
 // 1.0, +0x18 -1.0)); then UpdateRichochetBounce(+0x13c, model position). Any other interactive: InitTakeHitInfo (+0
-// the model position, +8 1, +0x10 the kind +0x14), the offset (mathfSubVector into sp+0x10); after a bounce (+0x20
-// 1) the damage +8 = RICOCHET_BOMB_BANKSHOT_DAMAGE and a player owner (+0x110, +0x580 == 1) not hitting itself
-// (+0x20b0) that hit a vehicle gets addMessage(game, 0x35, 1, owner +0x20c0, 0); a player's car hit
-// (IsInteractiveAVehicle, index sp+0xb0, 0x2d00 apart) takes the model onto it; DispatchHit(interactives, offset,
-// +8, owner's +0x20b0 or 0, the interactive), CreateWeaponFx(game + 0x190c20, weapon, 1.0), KillWeapon. In every
-// case a second probe is tested the same way; a hit on the ground, on an interactive flagged by result +0x34, or on
-// the walls above (not 0x1799..0x179b) turns the weapon along the centre to model vector (mathfSubVector,
-// mathfRotationFromVector, mathfRotMatrixPH, heading +0x68) and puts the model at the centre plus the turned speed.
-// s1 the weapon, s2/s7 the probe sp+0x10, s3 the result, s4 the centre, s5 the matrix +0xd0, s6 game + 0x190c20, s0
-// +0xc0 / the setup / the vehicle index, f20 1.0, f21 0.
+// the model position, +8 1, +0x10 the kind +0x14), the offset (mathfSubVector into sp+0x10); after a bounce (+0x20 1)
+// the damage +8 = RICOCHET_BOMB_BANKSHOT_DAMAGE and a player owner (+0x110, +0x580 == 1) not hitting itself (+0x20b0)
+// that hit a vehicle gets addMessage(game, 0x35, 1, owner +0x20c0, 0); a player's car hit (IsInteractiveAVehicle,
+// index sp+0xb0, 0x2d00 apart) takes the model onto it; DispatchHit(interactives, offset, +8, owner's +0x20b0 or 0,
+// the interactive), CreateWeaponFx(game + 0x190c20, weapon, 1.0), KillWeapon. In every case a second probe is tested
+// the same way; a hit on the ground, on an interactive flagged by result +0x34, or on the walls above (not
+// 0x1799..0x179b) turns the weapon along the centre to model vector (mathfSubVector, mathfRotationFromVector,
+// mathfRotMatrixPH, heading +0x68) and puts the model at the centre plus the turned speed. s1 the weapon, s2/s7 the
+// probe sp+0x10, s3 the result, s4 the centre, s5 the matrix +0xd0, s6 game + 0x190c20, s0 +0xc0 / the setup / the
+// vehicle index, f20 1.0, f21 0.
 TMB_ROUTINE(0x1b50f0, "RicoHD__6Weapon", calls, none)
 {
     uint32_t pointX2;

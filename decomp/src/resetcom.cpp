@@ -166,7 +166,7 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
     call.open64(0xa0, {{s7, 0x70}, {s1, 0x10}, {fp, 0x80}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x90}});
     {
         const uint64_t resetKey4 = call.reg64(a1);
-        const uint32_t a0Value = static_cast<uint32_t>(resetKey4) + 8;
+        const uint32_t red = static_cast<uint32_t>(resetKey4) + 8;
         const uint32_t resetKey4Plus12 = static_cast<uint32_t>(resetKey4) + 0xc;
         const uint32_t resetKey4Plus16 = static_cast<uint32_t>(resetKey4) + 0x10;
         const uint32_t resetKey4Plus20 = static_cast<uint32_t>(resetKey4) + 0x14;
@@ -174,7 +174,7 @@ TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
         as<ResetKey>(static_cast<uint32_t>(resetKey4))->size = 0x18u;
         as<ResetKey>(static_cast<uint32_t>(resetKey4))->type = 2u;
         call.leave(v0, 2);
-        call.leave(a0, a0Value);
+        call.leave(a0, red);
         call.leave(a1, resetKey4Plus12);
         call.leave(a2, resetKey4Plus16);
         call.leave(a3, resetKey4Plus20);
@@ -1127,7 +1127,7 @@ TMB_ROUTINE(0x1ecee8, "setFileName__8resetcomPc", calls, none)
 }
 TMB_WAITS(0x1ecee8);
 
-// void setReset(resetcom *r): resetPtr = r.
+// void setReset(resetcom *reset): resetPtr = r.
 TMB_ROUTINE(0x1ecef0, "setReset__FP8resetcom", leaf, none)
 {
     const uint32_t resetcom = call.arg(0);
@@ -1186,8 +1186,8 @@ none:
 TMB_RESUMES(0x1ecf00, 0x1ecf14u);
 TMB_WAITS(0x1ecf00);
 
-// type_info &__tf8resetcom(void): the class's type info: on first use __rtti_user(&__ti8resetcom, "8resetcom"); returns
-// &__ti8resetcom.
+// type_info &__tf8resetcom(void): the class's type info: on first use __rtti_user(&__ti8resetcom, "8resetcom");
+// returns &__ti8resetcom.
 TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
 {
     enum

@@ -52,12 +52,13 @@ TMB_ROUTINE(0x1040e0, "aiLockingOnHuntCs__7Vehicle", leaf, v0)
     call.ret(0u);
 }
 
-// Vehicle::aiGoingTooFast()
+// int Vehicle::aiGoingTooFast(void)
 TMB_ROUTINE(0x1040d8, "aiGoingTooFast__7Vehicle", leaf, v0)
 {
     call.ret(0u);
 }
 
+// int Vehicle::aiInitTurnAndShoot(int shotClock, int shotsLeft)
 // aiInitTurnAndShoot__7Vehicleii
 TMB_ROUTINE(0x101cf0, "aiInitTurnAndShoot__7Vehicleii", leaf, v0)
 {
@@ -120,7 +121,7 @@ TMB_ROUTINE(0x101cf0, "aiInitTurnAndShoot__7Vehicleii", leaf, v0)
     }
 }
 
-// Vehicle::aiLoseBeads()
+// int Vehicle::aiLoseBeads(void)
 TMB_ROUTINE(0x1040e8, "aiLoseBeads__7Vehicle", leaf, v0)
 {
     const uint32_t vehicle = call.arg(0);
@@ -150,6 +151,7 @@ TMB_ROUTINE(0x1040e8, "aiLoseBeads__7Vehicle", leaf, v0)
     }
 }
 
+// int Vehicle::aiInWeaponRange(int weapon)
 // aiInWeaponRange__7Vehiclei
 TMB_ROUTINE(0x1078d8, "aiInWeaponRange__7Vehiclei", leaf, v0)
 {
@@ -252,10 +254,10 @@ TMB_ROUTINE(0x1078d8, "aiInWeaponRange__7Vehiclei", leaf, v0)
     }
 }
 
-// int Vehicle::aiOkToHuntUsingLOS(void): whether this AI may hunt its target by line of sight: the target
-// (this + 0x2008) has a driver (+0x294) and is a kind 5 there, or its own driver (this + 0x2004) has +0x604 set with
-// +0x47c not 4; then the target's path node (its +0xb4 track's +0x20b4 indexes game + 0x1b3fe0; its +0xb8 nodes by
-// +0x214, +8 the node's offset into it) must have flag bit 1 at +0x140, and this's count at +0x17d4 below 16.
+// int Vehicle::aiOkToHuntUsingLOS(void): whether this AI may hunt its target by line of sight: the target (this +
+// 0x2008) has a driver (+0x294) and is a kind 5 there, or its own driver (this + 0x2004) has +0x604 set with +0x47c
+// not 4; then the target's path node (its +0xb4 track's +0x20b4 indexes game + 0x1b3fe0; its +0xb8 nodes by +0x214,
+// +8 the node's offset into it) must have flag bit 1 at +0x140, and this's count at +0x17d4 below 16.
 TMB_ROUTINE(0x1035f0, "aiOkToHuntUsingLOS__7Vehicle", leaf, v0)
 {
     uint32_t holdFire;
@@ -330,6 +332,8 @@ TMB_ROUTINE(0x1035f0, "aiOkToHuntUsingLOS__7Vehicle", leaf, v0)
     call.move(v0, t0);
 }
 
+// int Vehicle::aiGetWeapRangeInfo(int weapon, float *weaponRange, float *attackRange, float *shotDistance, float
+// *shotAngle)
 // aiGetWeapRangeInfo__7VehicleiPfT2T2T2
 TMB_ROUTINE(0x105220, "aiGetWeapRangeInfo__7VehicleiPfT2T2T2", leaf, v0)
 {
@@ -551,16 +555,16 @@ namespace
     }
 }
 
-// int Vehicle::aiGoodWeaponToPick(int w): aiGoodToPick over the forward weapons (share +0x320, total +0x4b8, count
-// +0x4bc).
+// int Vehicle::aiGoodWeaponToPick(int weapon): aiGoodToPick over the forward weapons (share +0x320, total +0x4b8,
+// count +0x4bc).
 TMB_ROUTINE(0x101400, "aiGoodWeaponToPick__7Vehiclei", leaf, v0)
 {
     aiGoodToPick(call, 0x320, 0x4b8, 0x4bc);
 }
 TMB_WAITS(0x101400);
 
-// int Vehicle::aiGoodRearWeaponToPick(int w): aiGoodToPick over the rear weapons (share +0x3ac, total +0x548, count
-// +0x54c).
+// int Vehicle::aiGoodRearWeaponToPick(int weapon): aiGoodToPick over the rear weapons (share +0x3ac, total +0x548,
+// count +0x54c).
 TMB_ROUTINE(0x101450, "aiGoodRearWeaponToPick__7Vehiclei", leaf, v0)
 {
     aiGoodToPick(call, 0x3ac, 0x548, 0x54c);
@@ -606,8 +610,8 @@ TMB_ROUTINE(0x105860, "aiDelayAfterTogglingToWeapon__7Vehicle", calls, none)
 }
 TMB_WAITS(0x105860);
 
-// int Vehicle::aiOkToUseWeaponForRearFiring(int w): through the jump table at 0x4e48d0 (weapons 1 to 7): weapon 1
-// when ai + 0x610 says so, weapons 2, 3, 4, 6 and 7 always, 5 and any other never.
+// int Vehicle::aiOkToUseWeaponForRearFiring(int weapon): through the jump table at 0x4e48d0 (weapons 1 to 7): weapon
+// 1 when ai + 0x610 says so, weapons 2, 3, 4, 6 and 7 always, 5 and any other never.
 TMB_ROUTINE(0x1056d0, "aiOkToUseWeaponForRearFiring__7Vehiclei", calls, v0)
 {
     const uint32_t vehicle = call.arg(0);
@@ -951,9 +955,9 @@ TMB_ROUTINE(0x1058b0, "aiGetInWeaponRange__7Vehicle", calls, none)
 TMB_RESUMES(0x1058b0, 0x1058c8u);
 TMB_WAITS(0x1058b0);
 
-// void Vehicle::aiStartTurnToNewCruisePoint(void): the driver's +0x250 set and +0x254 cleared; when its +0x258 was set
-// it is cleared and the driver takes a new point in front of the vehicle. ai + 0x428 cleared; with game + 0x1ae650
-// set the driver's mode becomes 4. Then ai + 0x438 and ai + 0x4c cleared.
+// void Vehicle::aiStartTurnToNewCruisePoint(void): the driver's +0x250 set and +0x254 cleared; when its +0x258 was
+// set it is cleared and the driver takes a new point in front of the vehicle. ai + 0x428 cleared; with game +
+// 0x1ae650 set the driver's mode becomes 4. Then ai + 0x438 and ai + 0x4c cleared.
 TMB_ROUTINE(0x1071a8, "aiStartTurnToNewCruisePoint__7Vehicle", calls, none)
 {
     uint32_t performing;
@@ -1532,10 +1536,10 @@ TMB_ROUTINE(0x103110, "aiPerform__7Vehicle", calls, none)
 TMB_RESUMES(0x103110, 0x1031b0u, 0x1031c0u);
 TMB_WAITS(0x103110);
 
-// void Vehicle::aiUpdateControlPadForTwoStageAttack(void): the driver turns smoothly toward an angle on the stack
-// (sp + 0x10): the heading (+0x2018's +0x68) plus the angle at ai + 0x24, moved 10 degrees (0x4f70e0, 0x4f70e4)
-// toward 0 while the distance (ai + 0x20) is under 30, plus 10 degrees (0x4f70e8) times x of the driver's point
-// (+0xb4's +0x1e0) through the vehicle's matrix (+0xd0, mathfMulVec into sp); bounded by boundFAngle. Then
+// void Vehicle::aiUpdateControlPadForTwoStageAttack(void): the driver turns smoothly toward an angle on the stack (sp
+// + 0x10): the heading (+0x2018's +0x68) plus the angle at ai + 0x24, moved 10 degrees (0x4f70e0, 0x4f70e4) toward 0
+// while the distance (ai + 0x20) is under 30, plus 10 degrees (0x4f70e8) times x of the driver's point (+0xb4's
+// +0x1e0) through the vehicle's matrix (+0xd0, mathfMulVec into sp); bounded by boundFAngle. Then
 // aiDriveToAttackRange.
 TMB_ROUTINE(0x102b98, "aiUpdateControlPadForTwoStageAttack__7Vehicle", calls, none)
 {
@@ -3147,11 +3151,11 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
 TMB_RESUMES(0x106010, 0x1060e4u);
 
 // void Vehicle::aiUpdateFleeMode(void): the flee timer (ai + 0x45c) counts on by the frame's (+0x20c8); ai + 0x3f8
-// under 1 creeps up by 1/10800 (0x4f7228); a flee push at ai + 0x4c (whole seconds) takes 60 frames each off the timer
-// (not below 0) and is cleared. Past the flee time (ai + 0x60 under the timer) outside game mode 0 (game + 0x1a8000 +
-// 0x6650): a new flee spot (aiGetFleeSpot(this, 0)) and aiStartTurnToNewCruisePoint (jumped to). Else with ai + 0x594
-// set and the driver at its goal (+0x214 == +0x210): aiGetFleeSpot (jumped to); without it, with the driver's +0x200
-// at its point (+0x20c) and +0x8 not 1: +0x8 = 1, ai + 0x438 and ai + 0x5e8 cleared.
+// under 1 creeps up by 1/10800 (0x4f7228); a flee push at ai + 0x4c (whole seconds) takes 60 frames each off the
+// timer (not below 0) and is cleared. Past the flee time (ai + 0x60 under the timer) outside game mode 0 (game +
+// 0x1a8000 + 0x6650): a new flee spot (aiGetFleeSpot(this, 0)) and aiStartTurnToNewCruisePoint (jumped to). Else with
+// ai + 0x594 set and the driver at its goal (+0x214 == +0x210): aiGetFleeSpot (jumped to); without it, with the
+// driver's +0x200 at its point (+0x20c) and +0x8 not 1: +0x8 = 1, ai + 0x438 and ai + 0x5e8 cleared.
 TMB_ROUTINE(0x106c68, "aiUpdateFleeMode__7Vehicle", calls, none)
 {
     uint32_t confidence;
@@ -3491,11 +3495,11 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
 }
 TMB_RESUMES(0x102c68, 0x102c9cu, 0x102d74u);
 
-// bool Vehicle::aiFireRearWeapon(void): by the AI's rear weapon (ai + 0x480, 1..11; through the table at 0x4e4920):
-// 1 and 5..9 fire mode 3 (ai + 0x418) and yes; 2 mode 4; 3 mode 5; 4 mode 6 and yes, the fuse (ai + 0x590) the
-// target's distance (mathfManhatDist of the positions +0x1d0) over the target's speed (+0x2d4; at 0, a quarter of
-// the distance) in whole units; 11 mode 7 (ai + 0x4a4 cleared) once ai + 0x4a8 is under ai + 0x4a4. The shot is
-// counted (ai + 0x548, and ai + 0x54c + weapon * 4).
+// bool Vehicle::aiFireRearWeapon(void): by the AI's rear weapon (ai + 0x480, 1..11; through the table at 0x4e4920): 1
+// and 5..9 fire mode 3 (ai + 0x418) and yes; 2 mode 4; 3 mode 5; 4 mode 6 and yes, the fuse (ai + 0x590) the target's
+// distance (mathfManhatDist of the positions +0x1d0) over the target's speed (+0x2d4; at 0, a quarter of the
+// distance) in whole units; 11 mode 7 (ai + 0x4a4 cleared) once ai + 0x4a8 is under ai + 0x4a4. The shot is counted
+// (ai + 0x548, and ai + 0x54c + weapon * 4).
 TMB_ROUTINE(0x106370, "aiFireRearWeapon__7Vehicle", calls, none)
 {
     uint32_t rearFuse;
@@ -3858,8 +3862,8 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
 TMB_RESUMES(0x107cf8, 0x107d38u, 0x107d70u);
 
 // void Vehicle::aiToPlayerLOSCheck(void): with ai + 0x5fc set and a target (the driver's +0x164): the unseen time (ai
-// + 0x4b0) counts on by the frame's (+0x20c8) while under 300; within 1300 of distance (ai + 0x20, 0x4f7170) a line of
-// sight test (hdLosTest) from 5 above the car's position (+0x1d0, plus its height +0x394) to 5 above the target's
+// + 0x4b0) counts on by the frame's (+0x20c8) while under 300; within 1300 of distance (ai + 0x20, 0x4f7170) a line
+// of sight test (hdLosTest) from 5 above the car's position (+0x1d0, plus its height +0x394) to 5 above the target's
 // halves the time when clear. Under 60 frames unseen: ai + 0x598 = |ai + 0x28| under pi/4 (0x4f7174) (and ai + 0x59c
 // set with it), ai + 0x5a0 = |ai + 0x24| under 35 degrees (0x4f7178) (and ai + 0x5a4 set with it); else all four are
 // cleared.
@@ -4035,11 +4039,11 @@ TMB_ROUTINE(0x104468, "aiToPlayerLOSCheck__7Vehicle", calls, none)
 TMB_RESUMES(0x104468, 0x1044e0u, 0x104510u, 0x104530u);
 TMB_WAITS(0x104468);
 
-// bool Vehicle::aiCheckForGoodRearShot(float a, float b): no with ai + 0x614 set, unless |+0x2dc| is under 0.5 and the
-// target's offset x (mathfMulVec(+0xd0, target + 0x1e0, frame)) is under 1.5 in size. The rear weapon's angle (ai +
-// 0x480 through the table at 0x4e48f0: 5, 30 or 15 degrees, halved within 50 of distance, ai + 0x20); yes when `b`
-// is under 15 degrees (0x4f71e8), `a` under the angle and aiIsPlayerLookingAtAIEnoughForAIToShoot: the vehicle's
-// +0x2804 cleared before it, attack state 7 after.
+// bool Vehicle::aiCheckForGoodRearShot(float distance, float angle): no with ai + 0x614 set, unless |+0x2dc| is under
+// 0.5 and the target's offset x (mathfMulVec(+0xd0, target + 0x1e0, frame)) is under 1.5 in size. The rear weapon's
+// angle (ai + 0x480 through the table at 0x4e48f0: 5, 30 or 15 degrees, halved within 50 of distance, ai + 0x20); yes
+// when `b` is under 15 degrees (0x4f71e8), `a` under the angle and aiIsPlayerLookingAtAIEnoughForAIToShoot: the
+// vehicle's +0x2804 cleared before it, attack state 7 after.
 TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
 {
     uint32_t absSteerRatio;
@@ -8075,8 +8079,8 @@ TMB_WAITS(0x102e28);
 // +0x47c, asking aiIsGoodWeaponChoice(this, weapon) in turn. In mode 3 (the mode record +0x2008's +4) with the angle
 // |+0x24| above 2.26893 (130 degrees): 6, 3, 4, 2, else the mode (3). Otherwise with +0x5a4 set: 1, 6, 7, 3, 4, 2, 5,
 // else 3; with +0x5a4 0: 4, 5, else nothing chosen. Choosing 5 also sets +0x224c = mathfRand(11, 13). Then the chosen
-// weapon's count (this + 0x22c4 + 4 * weapon) is raised to 1 when not above 0.
-// s0 this, s1 the mode, v1 the AI record.
+// weapon's count (this + 0x22c4 + 4 * weapon) is raised to 1 when not above 0. s0 this, s1 the mode, v1 the AI
+// record.
 TMB_ROUTINE(0x104f28, "aiPickBestWeaponToFireNow__7Vehicle", calls, none)
 {
     uint32_t c2_26893;
@@ -8338,13 +8342,12 @@ TMB_WAITS(0x104f28);
 // record +0x3f4 * +0x3f8. By the mode (the mode record +0x2008's +4): 0 sets +0x58c; 2 runs aiUpdateBaitModeOld when
 // the mode record's +0xb4 vehicle has +0x20d0 above 0x4f1a00, else aiUpdateBaitMode; otherwise the AI record's +0x618
 // set runs aiUpdateSnipeMode, else modes 3 aiUpdateFleeMode, 4 aiUpdateCruiseMode, 5 aiUpdateHuntMode; then +0x5f4
-// set runs aiUpdatePickupGameMode. A mode changed from the AI record's +0x40c: mode 3 gets aiGetFleeSpot(this, 1) and,
-// with an index at the mode record's +0x20c, +0x210 = attractGetGroupTestPointIsIn(+0xb8, its first word + index *
-// 32); another mode gets the mode record's +0x1f4 = 0.33; then the AI record's +0x5d4, +0x45c, +0x464, +0x468, +0x46c,
-// +0x618 = 0 and +0x40c = the mode. Last +0x5c0 = 0, set to 1 when the AI record's +0x3e0 is under this's +0x2c4, the
-// mode record's +0x27c is 0, its +0xb4 is set, and either +0x594 is set in mode 3 or in mode 5 the +0xb4 vehicle's
-// +0x2d4 is above 0.855556 or +0x594 is 0.
-// s0 this, a0 the mode record, a1 the AI record, v1 the mode.
+// set runs aiUpdatePickupGameMode. A mode changed from the AI record's +0x40c: mode 3 gets aiGetFleeSpot(this, 1)
+// and, with an index at the mode record's +0x20c, +0x210 = attractGetGroupTestPointIsIn(+0xb8, its first word + index
+// * 32); another mode gets the mode record's +0x1f4 = 0.33; then the AI record's +0x5d4, +0x45c, +0x464, +0x468,
+// +0x46c, +0x618 = 0 and +0x40c = the mode. Last +0x5c0 = 0, set to 1 when the AI record's +0x3e0 is under this's
+// +0x2c4, the mode record's +0x27c is 0, its +0xb4 is set, and either +0x594 is set in mode 3 or in mode 5 the +0xb4
+// vehicle's +0x2d4 is above 0.855556 or +0x594 is 0. s0 this, a0 the mode record, a1 the AI record, v1 the mode.
 TMB_ROUTINE(0x1045e0, "aiUpdateDrivingMode__7Vehicle", calls, none)
 {
     uint32_t huntPriority;
@@ -8551,8 +8554,8 @@ checkModeChange:
         {
             const uint32_t attractorPoints = as<Driver>(call.reg(a0))->attractorPoints;
             const uint32_t attractPoints = fieldAt<&TheGame::attractPoints>(attractorPoints);
-            const uint32_t a1Value = attractPoints + call.reg(v0);
-            if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGroupFound, {argIn(a0, attractorPoints), argIn(a1, a1Value)})) return;
+            const uint32_t point = attractPoints + call.reg(v0);
+            if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGroupFound, {argIn(a0, attractorPoints), argIn(a1, point)})) return;
         }
     groupFound:
         {
@@ -8681,8 +8684,8 @@ TMB_WAITS(0x1045e0);
 // driverSetDrivingMode(+0x2008, 3), gamePickCruiseZone(game, this, 0), the AI record's +0x45c, +0x428, +0x4c = 0
 // (+0x434 = 1 with +0x5e0 set), the mode record's +0x210 = -1 and +0x164 = +0x170 + 0x10; with +0x258 set
 // aiInitTurnAndShoot(this, 120, 1) and, when +0x34 is then 0, driverGetNewPointInFrontOfVehicle(+0x2008, this),
-// +0x258 = 1, +0x250 = 0 and the AI record's +0x5d0 = 1.
-// s1 this, s2 "end the mode", s0 the point (sp+0x10), a1 the mode record, a2 the AI record.
+// +0x258 = 1, +0x250 = 0 and the AI record's +0x5d0 = 1. s1 this, s2 "end the mode", s0 the point (sp+0x10), a1 the
+// mode record, a2 the AI record.
 TMB_ROUTINE(0x1069f8, "aiUpdateBaitModeOld__7Vehicle", calls, none)
 {
     uint32_t recentDamage;
@@ -9669,16 +9672,16 @@ restoreS0:
 }
 TMB_RESUMES(0x1010b8, 0x1010f0u, 0x101230u, 0x10124cu);
 
-// int Vehicle::aiCheckForGoodShot(float dist, float angle): whether to attack now (1 after aiSetAttackState(this,
+// int Vehicle::aiCheckForGoodShot(float distance, float angle): whether to attack now (1 after aiSetAttackState(this,
 // 7)). Limits by the game's +0x1b3d84 (under 0.1: 0.7 and 0.3, else 3.0 and 0.75): with |+0x2dc| under the second,
-// "aimed" (s1) is cleared when the mode record's (+0x2008) +0xb4 vehicle has +0x2d4 under the first, or the x of
-// its +0x1e0 seen through this's matrix (+0xd0, transform into sp+0) is under it. Aimed with the AI record's (+0x2004)
+// "aimed" (s1) is cleared when the mode record's (+0x2008) +0xb4 vehicle has +0x2d4 under the first, or the x of its
+// +0x1e0 seen through this's matrix (+0xd0, transform into sp+0) is under it. Aimed with the AI record's (+0x2004)
 // +0x614 set gives 0. The chosen weapon w (+0x47c) must have angle under +0xf0[w] and dist under +0x64[w] (halved
 // when +0x20 is under 50). With +0x614 set, or dist under a quarter of it, or +0x5f8 0: +0x2804 = 0, and the shot is
 // taken when +0x5cc is set or aiIsPlayerLookingAtAIEnoughForAIToShoot(this); else when +0x20 is over 100 and w is 2
 // or 3, or w is 4, or w is 1 on kinds 0x100 / 0x120 (+0x20a8), or w is 5 (then +0x2804 = 1). Kind 0x40 with w 1,
-// +0x60c set, the mode record's +0x270 set and +0x28 under 1.0472 shoots only while +0x488 is above 239.
-// s0 this, s1 "shoot", s2 the result, f21 dist, f22 angle, f20 the first limit (f20..f22 saved at sp+0x50..0x60).
+// +0x60c set, the mode record's +0x270 set and +0x28 under 1.0472 shoots only while +0x488 is above 239. s0 this, s1
+// "shoot", s2 the result, f21 dist, f22 angle, f20 the first limit (f20..f22 saved at sp+0x50..0x60).
 TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
 {
     uint32_t targetX;
@@ -10428,18 +10431,17 @@ speedChecked:
 TMB_RESUMES(0x1036a0, 0x1036c8u, 0x1036f8u, 0x1037fcu, 0x10382cu, 0x103848u, 0x103878u, 0x103884u, 0x1038a0u, 0x10393cu, 0x103954u);
 TMB_WAITS(0x1036a0);
 
-// void Vehicle::aiPerformBeadOnHuntCs(void): drives the AI at its target's side offset. Out of range (the AI
-// record's (+0x2004) +0x18 * 1.5 not under +0x20) unless the mode record's (+0x2008) +0x270 and +0x60c are set:
+// void Vehicle::aiPerformBeadOnHuntCs(void): drives the AI at its target's side offset. Out of range (the AI record's
+// (+0x2004) +0x18 * 1.5 not under +0x20) unless the mode record's (+0x2008) +0x270 and +0x60c are set:
 // driverGetNewPointInFrontOfVehicle(record, +0xb4), aiLoseBeads(this), +0x288 = 1 and a new offset +0x3ec =
-// mathfRandf(-+0x3e8, +0x3e8), pushed out to +-+0x3e4 when smaller. In range: with +0x604 set and weapon (+0x47c) 5, or
-// 1 on kinds 0xc0 / 0x1a0 (+0x20a8), aiUpdateControlPadForTwoStageAttack(this); else the record's +0x1a8 is raised
-// to this's +0x314, the offset grows by 1.5 under 30 (with +0x17c8 under 5) or shrinks by 0.75 past +0x3e8, the
-// point (offset, 0, 0) (x set to +-20 by its sign with +0x5b8 0 and +0x20 under 150) is turned by this's matrix
-// (+0xd0), added to the record's +0x164 and taken from this's +0x1d0; its atan2f is the heading. With the +0xb4
-// vehicle's byte +0x483 set and its +0x40c under +0x3f0 aiCheckSpeed(this, 1000), else aiDriveToAttackRange(this);
-// then driverSmoothlyTurn(record, heading). Every way ends with the record's +0x54 = 1000.
-// s1 this, s0 the point (sp+0x10), v1 / a3 the AI record, a0 / a2 the mode record, f20 the heading (saved at
-// sp+0x50).
+// mathfRandf(-+0x3e8, +0x3e8), pushed out to +-+0x3e4 when smaller. In range: with +0x604 set and weapon (+0x47c) 5,
+// or 1 on kinds 0xc0 / 0x1a0 (+0x20a8), aiUpdateControlPadForTwoStageAttack(this); else the record's +0x1a8 is raised
+// to this's +0x314, the offset grows by 1.5 under 30 (with +0x17c8 under 5) or shrinks by 0.75 past +0x3e8, the point
+// (offset, 0, 0) (x set to +-20 by its sign with +0x5b8 0 and +0x20 under 150) is turned by this's matrix (+0xd0),
+// added to the record's +0x164 and taken from this's +0x1d0; its atan2f is the heading. With the +0xb4 vehicle's byte
+// +0x483 set and its +0x40c under +0x3f0 aiCheckSpeed(this, 1000), else aiDriveToAttackRange(this); then
+// driverSmoothlyTurn(record, heading). Every way ends with the record's +0x54 = 1000. s1 this, s0 the point
+// (sp+0x10), v1 / a3 the AI record, a0 / a2 the mode record, f20 the heading (saved at sp+0x50).
 TMB_ROUTINE(0x103308, "aiPerformBeadOnHuntCs__7Vehicle", calls, none)
 {
     uint32_t beadRange;
@@ -11616,12 +11618,11 @@ TMB_WAITS(0x101990);
 // model's (+0x2018) +0x68 / +0x60, +0x28 / +0x30 the reverse yaw (less pi) / pitch less the target model's, all
 // bounded (boundFAngle); +0x5f8 = |+0x24| under the old |+0x24|; +0x594 = +0x20 under 800 (+0x614 = 0 as it turns
 // on). No target: +0x594 = 0. aiToPlayerLOSCheck(this); +0x424 counts up by +0x20c8 while +0x59c is set, else 0;
-// +0x428 counts up while +0x59c is 0 unless +0x20 is under 700 with |+0x28| under 0.785398. +0x34 drops by 0.05 to
-// 0 once +0x430 is over 900. The mode record's +0x214 = attractGetGroupTestPointIsIn(+0xb8, this's +0x1d0). In modes
-// 5 and up with a target, +0x18 is the bead range: the group point's (+0x164) range table entry +0x18 in the same
-// group, else attractGetMaxRangeForBeadBetweenGroups; it is 0 below mode 5, without a target, or (with +0x5b0 0)
-// when +0x20 is under the record's +0x4c and the height gap (+0x1d8) exceeds half of +0x20. +0x458 counts up by
-// +0x20c8.
+// +0x428 counts up while +0x59c is 0 unless +0x20 is under 700 with |+0x28| under 0.785398. +0x34 drops by 0.05 to 0
+// once +0x430 is over 900. The mode record's +0x214 = attractGetGroupTestPointIsIn(+0xb8, this's +0x1d0). In modes 5
+// and up with a target, +0x18 is the bead range: the group point's (+0x164) range table entry +0x18 in the same
+// group, else attractGetMaxRangeForBeadBetweenGroups; it is 0 below mode 5, without a target, or (with +0x5b0 0) when
+// +0x20 is under the record's +0x4c and the height gap (+0x1d8) exceeds half of +0x20. +0x458 counts up by +0x20c8.
 // s0 this, s1 this's position (+0x1d0), a2 / a0 the AI record, f20 the old |+0x24| (saved at sp+0x50).
 TMB_ROUTINE(0x104110, "aiUpdateCarToPlayerInfo__7Vehicle", calls, none)
 {
@@ -16215,21 +16216,20 @@ checkMode:
 TMB_RESUMES(0x100a38, 0x100a78u, 0x100aa8u, 0x100be0u, 0x100c34u, 0x100c78u, 0x100cc4u, 0x100d08u, 0x100d54u, 0x100d90u, 0x100df0u, 0x100e30u, 0x100e78u, 0x100ec8u, 0x100f24u, 0x100f68u, 0x100fbcu, 0x100ffcu, 0x101024u, 0x101058u);
 TMB_WAITS(0x100a38);
 // void Vehicle::aiUpdateInputs(void): one frame of a computer driver's inputs. vehicleSaveAndClearPadFlags(this);
-// +0x595 = 0 when the driver (+0x2008) is in state 3 (+4) or the character (+0x20ac) is 1..17 other than 16 (the
-// jump table at 0x4e4820). The controls (+0x2004) +0x418 = 0. With +0x20bc set, two or more views
-// (viewGetNumViews) and the game's +0x1a8000 block's +0x6650 under 4, pad 1 drives the view: +0x585 =
-// inputGetInput(1, 1); input 0x40 toggles the point of view (TogglePOV(game, +0x20c0)) once per press, latched by
-// +0x479; with +0x585 set and +0x597 clear, input 0x80 makes viewToggleSplitScreen(1, 0) and the game's +0x1504b0
-// = viewGetNumViews(), else +0x585 = 0. Then the controls' +0x430 += the frame time (+0x20c8), +0x47c = 0,
-// aiUpdateDrivingMode and aiUpdateAttack. A driver in a state other than 0: with the controls' +0x5cc set and the
-// driver's +0x258 0, its +0x250 = 0, +0x258 = 1, +0x254 = 0; aiOkToHuntUsingLOS answering: aiHuntUsingLOS and the
-// driver's +0x228 and +0x244 += the frame time; else its +0x1a8 at least 0.366667 and driverUpdate(driver). Then
-// with +0x1790 at 3 or more: +0x434 under 60 clears +0x588, +0x58b, +0x58d, +0x58e; else with +0x1ef8 0: +0x586 =
-// +0x58c = 1, +0x58e = the driver's +0x2a4 byte, +0x58d = its +0x2a4 word ^ 1, +0x588 = +0x58b = 0. Under 3 with
-// +0x474 set, a controls +0x470 of 0 becomes +0x474 when 0.17 < +0x280. While the controls' +0x470 is not 0: the
-// driver's +0x19c * 0.6 < +0x2d4 clears +0x588 and +0x58b, and +0x470 counts down by the frame time (not under 0).
-// Last, with +0x58b set the controls' +0x48c counts up by the frame time and +0x410 = 100.0, else +0x48c = 0.
-// s0 this, a2 the controls.
+// +0x595 = 0 when the driver (+0x2008) is in state 3 (+4) or the character (+0x20ac) is 1..17 other than 16 (the jump
+// table at 0x4e4820). The controls (+0x2004) +0x418 = 0. With +0x20bc set, two or more views (viewGetNumViews) and
+// the game's +0x1a8000 block's +0x6650 under 4, pad 1 drives the view: +0x585 = inputGetInput(1, 1); input 0x40
+// toggles the point of view (TogglePOV(game, +0x20c0)) once per press, latched by +0x479; with +0x585 set and +0x597
+// clear, input 0x80 makes viewToggleSplitScreen(1, 0) and the game's +0x1504b0 = viewGetNumViews(), else +0x585 = 0.
+// Then the controls' +0x430 += the frame time (+0x20c8), +0x47c = 0, aiUpdateDrivingMode and aiUpdateAttack. A driver
+// in a state other than 0: with the controls' +0x5cc set and the driver's +0x258 0, its +0x250 = 0, +0x258 = 1,
+// +0x254 = 0; aiOkToHuntUsingLOS answering: aiHuntUsingLOS and the driver's +0x228 and +0x244 += the frame time; else
+// its +0x1a8 at least 0.366667 and driverUpdate(driver). Then with +0x1790 at 3 or more: +0x434 under 60 clears
+// +0x588, +0x58b, +0x58d, +0x58e; else with +0x1ef8 0: +0x586 = +0x58c = 1, +0x58e = the driver's +0x2a4 byte, +0x58d
+// = its +0x2a4 word ^ 1, +0x588 = +0x58b = 0. Under 3 with +0x474 set, a controls +0x470 of 0 becomes +0x474 when
+// 0.17 < +0x280. While the controls' +0x470 is not 0: the driver's +0x19c * 0.6 < +0x2d4 clears +0x588 and +0x58b,
+// and +0x470 counts down by the frame time (not under 0). Last, with +0x58b set the controls' +0x48c counts up by the
+// frame time and +0x410 = 100.0, else +0x48c = 0. s0 this, a2 the controls.
 TMB_ROUTINE(0x1014a0, "aiUpdateInputs__7Vehicle", calls, none)
 {
     uint32_t desiredSpeed;

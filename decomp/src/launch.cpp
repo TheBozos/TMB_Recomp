@@ -53,6 +53,7 @@ using tmb::decomp::records::TakeHitDat;
 using tmb::decomp::records::Weapon;
 using tmb::decomp::records::FVector;
 
+// int Launcher::RequestAnimation(int weapon, int delay)
 // RequestAnimation__8Launcherii
 TMB_ROUTINE(0x14c1e0, "RequestAnimation__8Launcherii", leaf, v0)
 {
@@ -4683,9 +4684,9 @@ nextBlimpVehicle:
     }
 setBlimpState:
     {
-        const uint64_t s6Value2 = call.reg64(s6);
+        const uint64_t weaponNear = call.reg64(s6);
         const uint32_t a0Value14 = call.reg(a3) + 0x162ffcu;
-        if (call.callGuest(8, kUpdateBlimpWeaponState, kBlimpState, {argIn(a0, a0Value14), argIn(a1, 1), argIn64(a2, s6Value2)})) return;
+        if (call.callGuest(8, kUpdateBlimpWeaponState, kBlimpState, {argIn(a0, a0Value14), argIn(a1, 1), argIn64(a2, weaponNear)})) return;
     }
 blimpState:
     if (call.reg64(s6) != 0)
@@ -10062,10 +10063,10 @@ reticleOff:
     reticleOffFrame:
         {
             const uint32_t game = sdata->game;
-            const uint64_t s3Value6 = call.reg64(s3);
+            const uint64_t vehicle4 = call.reg64(s3);
             const uint32_t a0Value9 = game + 0x190c20u;
             call.leave(v0, game);
-            if (call.callGuest(8, kClearSatelliteReticle, kKind40Check, {argIn(a0, a0Value9), argIn64(a1, s3Value6)})) return;
+            if (call.callGuest(8, kClearSatelliteReticle, kKind40Check, {argIn(a0, a0Value9), argIn64(a1, vehicle4)})) return;
         }
     }
 kind40Check:
@@ -18688,10 +18689,10 @@ sweettoothCreated:
         const uint32_t sKILL_ZOOMIE_LAUNCH_DELAY = sdata->SKILL_ZOOMIE_LAUNCH_DELAY;
         const uint32_t a0Value45 = launcherSaved + 0x6e0;
         as<Launcher>(launcherSaved)->weaponVariant[13] = 0;
-        const uint64_t s5Value5 = call.reg64(s5);
+        const uint64_t vehicle18 = call.reg64(s5);
         as<Launcher>(launcherSaved)->specialShotDelay = sKILL_ZOOMIE_LAUNCH_DELAY;
         call.leave(v0, sKILL_ZOOMIE_LAUNCH_DELAY);
-        if (call.callGuest(8, kTriggerSweetSpecialFireSound, kSweettoothTriggerSweetSpecialFireSound, {argIn(a0, a0Value45), argIn64(a1, s5Value5)})) return;
+        if (call.callGuest(8, kTriggerSweetSpecialFireSound, kSweettoothTriggerSweetSpecialFireSound, {argIn(a0, a0Value45), argIn64(a1, vehicle18)})) return;
     }
 sweettoothTriggerSweetSpecialFireSound:
     call.leave64(ra, as<LauncherFireSpecialFrame>(call.sp())->savedRa);
@@ -18953,11 +18954,11 @@ towTruck:
             as<Launcher>(launcherSaved)->specialPhase = 0;
             const uint32_t a0Value48 = launcherSaved + 0x6e0;
             as<Launcher>(launcherSaved)->specialActive = call.reg(s0);
-            const uint64_t s5Value8 = call.reg64(s5);
+            const uint64_t vehicle19 = call.reg64(s5);
             as<Launcher>(launcherSaved)->specialTimer = 0x12cu;
             sdata->towTruckDeltaPitch = 0;
             call.leave(v0, 0x12c);
-            if (call.callGuest(8, kTriggerTowTruckSpecialLaunchSound, kTowTruckTriggerTowTruckSpecialLaunchSound, {argIn(a0, a0Value48), argIn64(a1, s5Value8)})) return;
+            if (call.callGuest(8, kTriggerTowTruckSpecialLaunchSound, kTowTruckTriggerTowTruckSpecialLaunchSound, {argIn(a0, a0Value48), argIn64(a1, vehicle19)})) return;
         }
     towTruckTriggerTowTruckSpecialLaunchSound:
         state10 = as<Vehicle>(vehicle13Saved)->state;
@@ -21102,10 +21103,10 @@ sweettooth:
             const uint32_t target2 = as<LauncherUpdateSpecialFrame>(call.sp())->target;
             const uint32_t lockPoint2 = as<LauncherUpdateSpecialFrame>(call.sp())->lockPoint;
             const uint32_t game4 = sdata->game;
-            const uint64_t s3Value7 = call.reg64(s3);
+            const uint64_t owner8 = call.reg64(s3);
             as<Launcher>(launcherSaved)->weaponVariant[13] = 1u;
             call.leave(v0, 1);
-            if (call.callGuest(8, kGameCreateWeapon, kSweettoothCreated, {argIn(a0, game4), argIn(a1, 0xd), argIn64(a2, s3Value7), argIn(a3, target2), argIn(t0, lockPoint2)})) return;
+            if (call.callGuest(8, kGameCreateWeapon, kSweettoothCreated, {argIn(a0, game4), argIn(a1, 0xd), argIn64(a2, owner8), argIn(a3, target2), argIn(t0, lockPoint2)})) return;
         }
     sweettoothCreated:
         call.leave(v0, sdata->SKILL_ZOOMIE_LAUNCH_DELAY);
@@ -22997,9 +22998,9 @@ tankcarMathfRand3:
         const uint32_t game8 = sdata->game;
         const uint32_t specialTarget6 = as<Launcher>(launcherSaved)->specialTarget;
         as<Launcher>(launcherSaved)->weaponVariant[0] = 1u;
-        const uint64_t s3Value14 = call.reg64(s3);
+        const uint64_t owner7 = call.reg64(s3);
         call.leave(v0, 1);
-        if (call.callGuest(8, kGameCreateWeapon, kTankcarCreated, {argIn(a0, game8), argIn(a1, 0), argIn64(a2, s3Value14), argIn(a3, specialTarget6), argIn(t0, 0)})) return;
+        if (call.callGuest(8, kGameCreateWeapon, kTankcarCreated, {argIn(a0, game8), argIn(a1, 0), argIn64(a2, owner7), argIn(a3, specialTarget6), argIn(t0, 0)})) return;
     }
 tankcarCreated:
     as<Launcher>(launcherSaved)->weaponVariant[0] = 0;

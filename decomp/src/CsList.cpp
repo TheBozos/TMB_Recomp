@@ -96,7 +96,7 @@ TMB_ROUTINE(0x201dc8, "deallocCsListNode__FP10CsListNode", leaf, none)
 }
 TMB_WAITS(0x201dc8);
 
-// void CsList::pushCsFront(_cs *cs)
+// void CsList::pushCsFront(_cs *csObject)
 TMB_ROUTINE(0x201dd8, "pushCsFront__6CsListP3_cs", calls, none)
 {
     constexpr uint32_t kAllocated = 0x201df4;
@@ -128,8 +128,8 @@ TMB_ROUTINE(0x201dd8, "pushCsFront__6CsListP3_cs", calls, none)
 TMB_RESUMES(0x201dd8, 0x201df4u);
 TMB_WAITS(0x201dd8);
 
-// void CsList::removeCs(_cs *cs): the first node holding cs unlinked and freed. The list's head pointer is at the
-// same offset as a node's next, so `prev` starts as the list itself.
+// void CsList::removeCs(_cs *csObject): the first node holding cs unlinked and freed. The list's head pointer is at
+// the same offset as a node's next, so `prev` starts as the list itself.
 TMB_ROUTINE(0x201e18, "removeCs__6CsListP3_cs", calls, none)
 {
     constexpr uint32_t kScan = 0x201e50, kFreed = 0x201e80;

@@ -56,7 +56,7 @@ namespace
     }
 }
 
-// endDisplay()
+// void endDisplay(void)
 TMB_ROUTINE(0x1c1a48, "endDisplay__Fv", leaf, none)
 {
     sdata->isCountVblank = std::bit_cast<uint32_t>(static_cast<int32_t>(0));

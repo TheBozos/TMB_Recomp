@@ -30,7 +30,7 @@ using namespace tmb::decomp::frames;
 using tmb::decomp::element;
 using tmb::decomp::records::GameData;
 
-// getLoadbarPacket()
+// int getLoadbarPacket(void)
 TMB_ROUTINE(0x1fc520, "getLoadbarPacket__Fv", leaf, v0)
 {
     call.ret(sym::loadbarBuf.address);
@@ -665,8 +665,8 @@ done:
 TMB_RESUMES(0x1fc8d0, 0x1fc8f4u, 0x1fc918u, 0x1fc940u, 0x1fc950u, 0x1fc970u, 0x1fc98cu, 0x1fc9a4u, 0x1fc9f4u);
 TMB_PORT_ORIGINAL(0x1fc8d0);
 TMB_WAITS(0x1fc8d0);
-// void WaitDMA(void): spins until the DMA controller's condition (COP0 condition 0: CPCOND0, every channel in
-// D_PCR's condition mask done) is true: bc0f back to itself, each turn a checkpoint.
+// void WaitDMA(void): spins until the DMA controller's condition (COP0 condition 0: CPCOND0, every channel in D_PCR's
+// condition mask done) is true: bc0f back to itself, each turn a checkpoint.
 TMB_ROUTINE(0x1fc290, "WaitDMA__Fv", calls, none)
 {
     enum

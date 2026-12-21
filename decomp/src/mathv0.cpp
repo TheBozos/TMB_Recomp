@@ -82,10 +82,10 @@ TMB_ROUTINE(0x1dcbe0, "vu0MulTransVecAsm__FPA3_fP9_fvector4T1", leaf, none)
     combine3(ctx, vf[16], vf[11], vf[12], vf[13], vf[15], kXYZ);
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
 }
-// void vu0MulMatrix3x3(float out[][4], float a[][4], float b[][4]): out = a * b for the 3x3 part, in VU0 macro
-// mode: each row of out = a.row.x * b.row0 + a.row.y * b.row1 + a.row.z * b.row2 (all four lanes, through ACC; the
-// last madd adds vf0.x * vf0.x = 0 to write the row out). out's row 3 = vf0 (0, 0, 0, 1).
-// a's rows vf14..16, b's rows vf11..13, out's rows vf17..19.
+// void vu0MulMatrix3x3(float (*dest)[3], float (*lhs)[3], float (*rhs)[3]): out = a * b for the 3x3 part, in VU0
+// macro mode: each row of out = a.row.x * b.row0 + a.row.y * b.row1 + a.row.z * b.row2 (all four lanes, through ACC;
+// the last madd adds vf0.x * vf0.x = 0 to write the row out). out's row 3 = vf0 (0, 0, 0, 1). a's rows vf14..16, b's
+// rows vf11..13, out's rows vf17..19.
 TMB_ROUTINE(0x1dcc08, "vu0MulMatrix3x3__FPA3_fT0T0", leaf, none)
 {
     enum
@@ -123,10 +123,10 @@ TMB_ROUTINE(0x1dcc08, "vu0MulMatrix3x3__FPA3_fT0T0", leaf, none)
 }
 TMB_PORT_ORIGINAL(0x1dcc08);
 
-// void vu0MulMatrixTP3x3(float out[][4], float a[][4], float b[][4]): out = transpose(b) * a for the 3x3 part,
-// in VU0 macro mode: b's rows (vf14..16) are transposed in place (vf20/vf21 keep rows 0 and 1), then each row of
-// out = bt.row.x * a.row0 + bt.row.y * a.row1 + bt.row.z * a.row2 (a's rows vf11..13; the last madd adds 0).
-// out's row 3 = vf0 (0, 0, 0, 1); out's rows vf17..19.
+// void vu0MulMatrixTP3x3(float (*dest)[3], float (*lhs)[3], float (*rhs)[3]): out = transpose(b) * a for the 3x3
+// part, in VU0 macro mode: b's rows (vf14..16) are transposed in place (vf20/vf21 keep rows 0 and 1), then each row
+// of out = bt.row.x * a.row0 + bt.row.y * a.row1 + bt.row.z * a.row2 (a's rows vf11..13; the last madd adds 0). out's
+// row 3 = vf0 (0, 0, 0, 1); out's rows vf17..19.
 TMB_ROUTINE(0x1dcc68, "vu0MulMatrixTP3x3__FPA3_fT0T0", leaf, none)
 {
     enum
@@ -175,9 +175,9 @@ TMB_ROUTINE(0x1dcc68, "vu0MulMatrixTP3x3__FPA3_fT0T0", leaf, none)
 }
 TMB_PORT_ORIGINAL(0x1dcc68);
 
-// void vu0MulMatrix4x4(float out[][4], float a[][4], float b[][4]): out = a * b, 4x4, in VU0 macro mode: each row
-// of out = a.row.x * b.row0 + a.row.y * b.row1 + a.row.z * b.row2 + a.row.w * b.row3 (through ACC).
-// a's rows vf14, vf15, vf16, vf20; b's rows vf11, vf12, vf13, vf21; out's rows vf17, vf18, vf19, vf22.
+// void vu0MulMatrix4x4(float (*dest)[3], float (*lhs)[3], float (*rhs)[3]): out = a * b, 4x4, in VU0 macro mode: each
+// row of out = a.row.x * b.row0 + a.row.y * b.row1 + a.row.z * b.row2 + a.row.w * b.row3 (through ACC). a's rows
+// vf14, vf15, vf16, vf20; b's rows vf11, vf12, vf13, vf21; out's rows vf17, vf18, vf19, vf22.
 TMB_ROUTINE(0x1dcd50, "vu0MulMatrix4x4__FPA3_fT0T0", leaf, none)
 {
     enum

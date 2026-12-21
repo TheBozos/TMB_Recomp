@@ -29,7 +29,7 @@ using tmb::decomp::wide;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::FVector;
 
-// void SuburbUnlockCar(): s_subCarUnlock.startUnlock() (a tail jump, a0 the object).
+// void SuburbUnlockCar(void): s_subCarUnlock.startUnlock() (a tail jump, a0 the object).
 TMB_ROUTINE(0x187500, "SuburbUnlockCar__Fv", calls, none)
 {
     enum
@@ -51,8 +51,8 @@ TMB_ROUTINE(0x187510, "suburbCleanupOnShutdown__Fv", calls, none)
     call.jumpGuest(kCleanup, {argIn(a0, sym::s_subCarUnlock)});
 }
 
-// void SuburbInitAfter(): thunderstormInit(), thunderstormCreate(&cloudPos, 300.0f), then clears four words of the
-// game record (game + 0x1a8000 + 0x29c0..0x29cc).
+// void SuburbInitAfter(void): thunderstormInit(), thunderstormCreate(&cloudPos, 300.0f), then clears four words of
+// the game record (game + 0x1a8000 + 0x29c0..0x29cc).
 TMB_ROUTINE(0x187190, "SuburbInitAfter__Fv", calls, none)
 {
     enum
@@ -219,12 +219,12 @@ debrisNode:
 TMB_RESUMES(0x1870a0, 0x1870dcu);
 TMB_WAITS(0x1870a0);
 
-// void SuburbUpdate(void): thunderstormUpdate and s_subCarUnlock.carUnlockUpdate, then the timed debris blast: while the
-// game's +0x1a8000 + 0x29c0 is set, the frame time adds to +0x29c8; past the delay of blast +0x29cc (the 4 words at
-// 0x4eac20 copied to sp) the blast point (the 16-byte points from 0x4eac30, copied to sp+0x20) gets the destructible
-// sound (0, 0x41, 350, 1000), four fire fx (0x3f, sizes 10..15, at points spread -30..30 in x and y, the random seed
-// from timerGetCurTics) and the debris (BlowDebris(game, +0x29d0, point, (-1.5708, 0, 0), 0, 0.75, 0.01, 0.02, 0,
-// 360)); +0x29c0 is cleared. f20..f24 saved at sp+0xa0..sp+0xc0.
+// void SuburbUpdate(void): thunderstormUpdate and s_subCarUnlock.carUnlockUpdate, then the timed debris blast: while
+// the game's +0x1a8000 + 0x29c0 is set, the frame time adds to +0x29c8; past the delay of blast +0x29cc (the 4 words
+// at 0x4eac20 copied to sp) the blast point (the 16-byte points from 0x4eac30, copied to sp+0x20) gets the
+// destructible sound (0, 0x41, 350, 1000), four fire fx (0x3f, sizes 10..15, at points spread -30..30 in x and y, the
+// random seed from timerGetCurTics) and the debris (BlowDebris(game, +0x29d0, point, (-1.5708, 0, 0), 0, 0.75, 0.01,
+// 0.02, 0, 360)); +0x29c0 is cleared. f20..f24 saved at sp+0xa0..sp+0xc0.
 TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
 {
     uint32_t effectX2;

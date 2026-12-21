@@ -22,8 +22,8 @@ using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 
 // void Vehicle::axlePauseAll(void): the vehicle's three axle animations paused (animationPause on its handle in
-// axleTurning, axleAirborne and axleLanding, 0xc bytes each by the vehicle's index +0x20a4; the last jumped to).
-// s0 this, s1 0xc.
+// axleTurning, axleAirborne and axleLanding, 0xc bytes each by the vehicle's index +0x20a4; the last jumped to). s0
+// this, s1 0xc.
 TMB_ROUTINE(0x10e4d8, "axlePauseAll__7Vehicle", calls, none)
 {
     enum
@@ -76,8 +76,8 @@ TMB_WAITS(0x10e4d8);
 
 // void Vehicle::axleForceAirborne(void): unless the vehicle's landing animation (axleLanding, 0xc bytes each by the
 // index +0x20a4) is running (animationIsRunning): when its airborne one (axleAirborne) is not running either, all are
-// paused (axlePauseAll) and the airborne one started (animationStart(handle, true)); the vehicle's axleState entry
-// is then 1. s0 this, s1 0xc, s2 axleAirborne.
+// paused (axlePauseAll) and the airborne one started (animationStart(handle, true)); the vehicle's axleState entry is
+// then 1. s0 this, s1 0xc, s2 axleAirborne.
 TMB_ROUTINE(0x10e548, "axleForceAirborne__7Vehicle", calls, none)
 {
     uint64_t isRunning;

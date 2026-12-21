@@ -18,9 +18,9 @@ using tmb::decomp::records::HierScratchpad;
 // VU0 instruction is reached through the port's native-instruction hook first (bozo_native_instruction: the runtime
 // may perform it natively); the code after it is the macro-mode fallback, as the lifted routine has it.
 
-// hierCsUpdateAsm(QwData *cs): loads the camera-space update's inputs into VU0 and runs microprogram 0x450: the quad
-// at cs + 0x10 goes to vf19 (through v0, as a 128-bit GPR load then qmtc2), the three quads at cs + 0x20, 0x30, 0x40
-// (a 3-row matrix) to vf11-vf13.
+// void hierCsUpdateAsm(QwData *cs): loads the camera-space update's inputs into VU0 and runs microprogram 0x450: the
+// quad at cs + 0x10 goes to vf19 (through v0, as a 128-bit GPR load then qmtc2), the three quads at cs + 0x20, 0x30,
+// 0x40 (a 3-row matrix) to vf11-vf13.
 TMB_ROUTINE(0x201e98, "hierCsUpdateAsm", leaf, none)
 {
     enum
@@ -47,7 +47,7 @@ TMB_ROUTINE(0x201e98, "hierCsUpdateAsm", leaf, none)
 }
 TMB_WAITS(0x201e98);
 
-// hierFovTest2Asm(QwData *bounds, int entry): field-of-view test of a bounding volume: vi10 = entry * 12 (the
+// void hierFovTest2Asm(QwData *bounds, int entry): field-of-view test of a bounding volume: vi10 = entry * 12 (the
 // quadword of the entry's matrices in VU0 memory, 12 quadwords an entry; the product left in v0 and LO/HI by mult),
 // the quad at `bounds` to vf5, then microprogram 0x278. Its answer is read back later (vu0FovTestResAsm).
 TMB_ROUTINE(0x201ed0, "hierFovTest2Asm", leaf, none)
@@ -73,9 +73,9 @@ TMB_ROUTINE(0x201ed0, "hierFovTest2Asm", leaf, none)
 }
 TMB_WAITS(0x201ed0);
 
-// hierGetMatStackAsm(int entry) -> QwData *: copies matrix-stack entry `entry` (3 quadwords at VU0 memory quadword
-// entry * 12 + 59) to the scratchpad at 0x700002c0 and returns that address. vi10 walks the quadwords (vi11 = 59),
-// vf10-vf12 carry them; t0 = entry * 12 (mult: LO/HI too), v1 = 59 as the original leaves them.
+// QwData *hierGetMatStackAsm(int entry) -> QwData *: copies matrix-stack entry `entry` (3 quadwords at VU0 memory
+// quadword entry * 12 + 59) to the scratchpad at 0x700002c0 and returns that address. vi10 walks the quadwords (vi11
+// = 59), vf10-vf12 carry them; t0 = entry * 12 (mult: LO/HI too), v1 = 59 as the original leaves them.
 TMB_ROUTINE(0x201eec, "hierGetMatStackAsm", leaf, none)
 {
     enum
@@ -120,8 +120,8 @@ TMB_ROUTINE(0x201eec, "hierGetMatStackAsm", leaf, none)
 }
 TMB_WAITS(0x201eec);
 
-// hierGetFovMatAsm(int entry) -> QwData *: as hierGetMatStackAsm for the field-of-view matrices (VU0 memory quadword
-// entry * 12 + 50): 3 quadwords to the scratchpad at 0x70000320, that address returned.
+// QwData *hierGetFovMatAsm(int entry) -> QwData *: as hierGetMatStackAsm for the field-of-view matrices (VU0 memory
+// quadword entry * 12 + 50): 3 quadwords to the scratchpad at 0x70000320, that address returned.
 TMB_ROUTINE(0x201f28, "hierGetFovMatAsm", leaf, none)
 {
     enum
@@ -166,8 +166,8 @@ TMB_ROUTINE(0x201f28, "hierGetFovMatAsm", leaf, none)
 }
 TMB_WAITS(0x201f28);
 
-// hierGetFov1MatAsm(int entry) -> QwData *: as hierGetMatStackAsm for the second field-of-view matrices (VU0 memory
-// quadword entry * 12 + 53): 3 quadwords to the scratchpad at 0x70000350, that address returned.
+// QwData *hierGetFov1MatAsm(int entry) -> QwData *: as hierGetMatStackAsm for the second field-of-view matrices (VU0
+// memory quadword entry * 12 + 53): 3 quadwords to the scratchpad at 0x70000350, that address returned.
 TMB_ROUTINE(0x201f64, "hierGetFov1MatAsm", leaf, none)
 {
     enum
@@ -212,8 +212,8 @@ TMB_ROUTINE(0x201f64, "hierGetFov1MatAsm", leaf, none)
 }
 TMB_WAITS(0x201f64);
 
-// hierGetLightDirMatAsm(int entry) -> QwData *: as hierGetMatStackAsm for the light-direction matrices (VU0 memory
-// quadword entry * 12 + 56): 3 quadwords to the scratchpad at 0x70000380, that address returned.
+// QwData *hierGetLightDirMatAsm(int entry) -> QwData *: as hierGetMatStackAsm for the light-direction matrices (VU0
+// memory quadword entry * 12 + 56): 3 quadwords to the scratchpad at 0x70000380, that address returned.
 TMB_ROUTINE(0x201fa0, "hierGetLightDirMatAsm", leaf, none)
 {
     enum
@@ -258,9 +258,9 @@ TMB_ROUTINE(0x201fa0, "hierGetLightDirMatAsm", leaf, none)
 }
 TMB_WAITS(0x201fa0);
 
-// hierPutMatStackAsm(QwData *m, int entry): the reverse of hierGetMatStackAsm: the 3 quadwords at m (vf10-vf12) to
-// matrix-stack entry `entry` in VU0 memory (quadword entry * 12 + 59; vi10 walks them, vi11 = 59). v0 is left
-// 0x70000000, t0 = entry * 12, v1 = 59, as the original leaves them.
+// void hierPutMatStackAsm(QwData *matrix, int entry): the reverse of hierGetMatStackAsm: the 3 quadwords at m
+// (vf10-vf12) to matrix-stack entry `entry` in VU0 memory (quadword entry * 12 + 59; vi10 walks them, vi11 = 59). v0
+// is left 0x70000000, t0 = entry * 12, v1 = 59, as the original leaves them.
 TMB_ROUTINE(0x201fdc, "hierPutMatStackAsm", leaf, none)
 {
     enum
@@ -304,9 +304,9 @@ TMB_ROUTINE(0x201fdc, "hierPutMatStackAsm", leaf, none)
 }
 TMB_WAITS(0x201fdc);
 
-// hierPutFovMatAsm(QwData *m, int entry): the 3 quadwords at m to the field-of-view matrices of entry `entry` in VU0
-// memory (quadword entry * 12 + 50). The original may resume at the multiply (with v1 = 12, v0 = 0x70000000 already
-// set) or at the return.
+// void hierPutFovMatAsm(QwData *matrix, int entry): the 3 quadwords at m to the field-of-view matrices of entry
+// `entry` in VU0 memory (quadword entry * 12 + 50). The original may resume at the multiply (with v1 = 12, v0 =
+// 0x70000000 already set) or at the return.
 TMB_ROUTINE(0x202018, "hierPutFovMatAsm", leaf, none)
 {
     enum
@@ -368,8 +368,8 @@ atReturn:
 TMB_RESUMES(0x202018, 0x202020u, 0x20204cu);
 TMB_WAITS(0x202018);
 
-// hierPutFov1MatAsm(QwData *m, int entry): the 3 quadwords at m to the second field-of-view matrices of entry `entry`
-// in VU0 memory (quadword entry * 12 + 53). Resumable after the first instruction (v1 = 12 set).
+// void hierPutFov1MatAsm(QwData *matrix, int entry): the 3 quadwords at m to the second field-of-view matrices of
+// entry `entry` in VU0 memory (quadword entry * 12 + 53). Resumable after the first instruction (v1 = 12 set).
 TMB_ROUTINE(0x202054, "hierPutFov1MatAsm", leaf, none)
 {
     enum
@@ -428,8 +428,8 @@ afterEntrySize:
 TMB_RESUMES(0x202054, 0x202058u);
 TMB_WAITS(0x202054);
 
-// hierPutLightDirMatAsm(QwData *m, int entry): the 3 quadwords at m to the light-direction matrices of entry `entry`
-// in VU0 memory (quadword entry * 12 + 56).
+// void hierPutLightDirMatAsm(QwData *matrix, int entry): the 3 quadwords at m to the light-direction matrices of
+// entry `entry` in VU0 memory (quadword entry * 12 + 56).
 TMB_ROUTINE(0x202090, "hierPutLightDirMatAsm", leaf, none)
 {
     enum
@@ -473,8 +473,8 @@ TMB_ROUTINE(0x202090, "hierPutLightDirMatAsm", leaf, none)
 }
 TMB_WAITS(0x202090);
 
-// hierMulEoForObjAsm(int entry): vi10 = entry * 12 (the entry's quadword in VU0 memory; the product left in v0 and
-// LO/HI) and microprogram 0x410 (the eye-to-object transform of the object's matrices).
+// void hierMulEoForObjAsm(int entry): vi10 = entry * 12 (the entry's quadword in VU0 memory; the product left in v0
+// and LO/HI) and microprogram 0x410 (the eye-to-object transform of the object's matrices).
 TMB_ROUTINE(0x2020cc, "hierMulEoForObjAsm", leaf, none)
 {
     enum

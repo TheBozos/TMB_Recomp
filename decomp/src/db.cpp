@@ -733,9 +733,9 @@ checkPickup:
             goto checkStand;
     }
     {
-        const uint64_t s0Value2 = call.reg64(s0);
+        const uint64_t node5 = call.reg64(s0);
         const uint32_t a0Value8 = call.reg(v0) + 0x19be40u;
-        if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode, {argIn(a0, a0Value8), argIn64(a2, s0Value2)})) return;
+        if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode, {argIn(a0, a0Value8), argIn64(a2, node5)})) return;
     }
 afterAddPickupEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);

@@ -34,6 +34,7 @@ using tmb::decomp::records::Interactives;
 using namespace tmb::decomp::frames;
 using tmb::decomp::records::TheGame;
 
+// void Interactives::SetInteractive(int index, DbInteractive *interactive, _fvector *position)
 // SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
 TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector", leaf, none)
 {
@@ -80,8 +81,8 @@ TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_f
         call.leave(8, value); // t0
     }
 }
-// void Interactives::Init(): clears the two tables of 0x800 words (+0 and +0x2000), then sets +0x4000 to 1.
-// v0 and v1 walk the tables, a1 counts down from 0x7ff to -1.
+// void Interactives::Init(void): clears the two tables of 0x800 words (+0 and +0x2000), then sets +0x4000 to 1. v0
+// and v1 walk the tables, a1 counts down from 0x7ff to -1.
 TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
 {
     const uint32_t interactives = call.arg(0);
@@ -115,7 +116,7 @@ TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
 }
 TMB_RESUMES(0x142d08, 0x142d18u);
 
-// DbInteractive *Interactives::GetInteractive(int i): the pointer at this + i * 4.
+// DbInteractive *Interactives::GetInteractive(int index): the pointer at this + i * 4.
 TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
 {
     const uint32_t interactives = call.arg(0);

@@ -158,9 +158,9 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
 TMB_RESUMES(0x12adf0, 0x12ae0cu);
 TMB_WAITS(0x12adf0);
 
-// void Vehicle::fodderUpdateBrakeLights(void): while the brake count down (+0x20f4) runs and the vehicle is not braking
-// (+0x212c), it loses +0x20c8 a frame; when it ends (0), each blinker switch (right +0x2038 then left +0x2034) whose
-// child (+8) is 3 or more is set to 0 (hierSetSwitch; the left one by a tail jump). s0 this.
+// void Vehicle::fodderUpdateBrakeLights(void): while the brake count down (+0x20f4) runs and the vehicle is not
+// braking (+0x212c), it loses +0x20c8 a frame; when it ends (0), each blinker switch (right +0x2038 then left
+// +0x2034) whose child (+8) is 3 or more is set to 0 (hierSetSwitch; the left one by a tail jump). s0 this.
 TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
 {
     using namespace drs_fodder;
@@ -311,7 +311,7 @@ namespace
     }
 }
 
-// void Vehicle::fodderLeftTurnSignal(bool on): drs_fodderTurnSignal with the left blinker (+0x2034, +0x20ec), the
+// void Vehicle::fodderLeftTurnSignal(bool turnOn): drs_fodderTurnSignal with the left blinker (+0x2034, +0x20ec), the
 // right one the other (+0x2038, +0x20f0).
 TMB_ROUTINE(0x12b678, "fodderLeftTurnSignal__7Vehicleb", calls, none)
 {
@@ -320,8 +320,8 @@ TMB_ROUTINE(0x12b678, "fodderLeftTurnSignal__7Vehicleb", calls, none)
 }
 TMB_RESUMES(0x12b678, 0x12b6acu, 0x12b6e8u);
 
-// void Vehicle::fodderRightTurnSignal(bool on): drs_fodderTurnSignal with the right blinker (+0x2038, +0x20f0), the
-// left one the other (+0x2034, +0x20ec).
+// void Vehicle::fodderRightTurnSignal(bool turnOn): drs_fodderTurnSignal with the right blinker (+0x2038, +0x20f0),
+// the left one the other (+0x2034, +0x20ec).
 TMB_ROUTINE(0x12b710, "fodderRightTurnSignal__7Vehicleb", calls, none)
 {
     using namespace drs_fodder;
@@ -348,9 +348,9 @@ namespace
     }
 }
 
-// void Vehicle::fodderBrakeLights(bool on): +0x212c = on. On: the brake count down (+0x20f4) starts at 30 and each
-// blinker switch (right +0x2038, then left +0x2034; the left one by a tail jump) whose child (+8) is 0 is set to the
-// braking off state (3 or 4 by the light state +0x2090, else 0; hierSetSwitch). s0 this.
+// void Vehicle::fodderBrakeLights(bool turnOn): +0x212c = on. On: the brake count down (+0x20f4) starts at 30 and
+// each blinker switch (right +0x2038, then left +0x2034; the left one by a tail jump) whose child (+8) is 0 is set to
+// the braking off state (3 or 4 by the light state +0x2090, else 0; hierSetSwitch). s0 this.
 TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
 {
     using namespace drs_fodder;
@@ -522,8 +522,8 @@ TMB_RESUMES(0x12b7a8, 0x12b80cu, 0x12b81cu, 0x12b830u, 0x12b898u, 0x12b8a8u, 0x1
 // updated (fodderUpdateBlinkers) while one counts down (+0x20ec, +0x20f0). Then, unless +0x1a3c is set (it is cleared
 // once the frame count +0x17c8 reaches 121), the driver (+0x2010) steers (FodderDriver::updateSteering) and, with
 // +0x1790 at 3 or more and no +0x1ef8, the pad bytes +0x58e, +0x58d, +0x588, +0x58b are cleared and +0x58c set. For
-// the first frames (+0x17c8 under 420, 120 with +0x1a5c set, 60 without a +0x770 record; 420 when that record's
-// first word's top 14 bits are under 0x400) +0x58e, +0x58d, +0x588 are cleared and +0x58c is 1 unless +0x474. s0 this.
+// the first frames (+0x17c8 under 420, 120 with +0x1a5c set, 60 without a +0x770 record; 420 when that record's first
+// word's top 14 bits are under 0x400) +0x58e, +0x58d, +0x588 are cleared and +0x58c is 1 unless +0x474. s0 this.
 TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
 {
     using namespace drs_fodder;
@@ -1046,10 +1046,11 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
 TMB_RESUMES(0x12ba78, 0x12baa0u, 0x12bb10u, 0x12bb30u, 0x12bb40u, 0x12bb60u, 0x12bb70u, 0x12bb94u, 0x12bba8u, 0x12bbb4u, 0x12bbc8u, 0x12bbd4u, 0x12bbdcu, 0x12bbe8u);
 TMB_WAITS(0x12ba78);
 
-// void Vehicle::highwayFodderSetHeadlights(void): with the time of day running (todActive), the light switch (+0x202c)
-// by the hour (todGetCurrentTOD): from 8 to 18 off (0); past 21 or before 8 at night, an off switch (child 0) goes on
-// (1 with light state +0x2090 0, 2 with 1); between 18 and 21 a 5 in 1000 chance (mathfRand) a frame to turn on the
-// same way, between 5 and 8 the same chance to turn off. Every set is a tail jump to hierSetSwitch. s0 this.
+// void Vehicle::highwayFodderSetHeadlights(void): with the time of day running (todActive), the light switch
+// (+0x202c) by the hour (todGetCurrentTOD): from 8 to 18 off (0); past 21 or before 8 at night, an off switch (child
+// 0) goes on (1 with light state +0x2090 0, 2 with 1); between 18 and 21 a 5 in 1000 chance (mathfRand) a frame to
+// turn on the same way, between 5 and 8 the same chance to turn off. Every set is a tail jump to hierSetSwitch. s0
+// this.
 TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
 {
     uint64_t todActive;
@@ -1197,7 +1198,8 @@ TMB_WAITS(0x12bc00);
 // of the vehicles in the list at game + 0x14c0d0 + 0x42a0 (count at + 0x43e0) has its cs (+0x10) closer than 1000
 // (squared distance under 1000000, at gp 0x4f7e5c; the difference on the stack). Otherwise the vehicle is enabled as
 // type 3 (vehicleEnable), its strength reset (vehicleResetStrength) and its driver (+0x2010) started on the point
-// (FodderDriver::initToPoint). s0 the vehicle index, s1 0x14c0d0, s2 the record, s3 this, s4 the point; f20 the limit.
+// (FodderDriver::initToPoint). s0 the vehicle index, s1 0x14c0d0, s2 the record, s3 this, s4 the point; f20 the
+// limit.
 TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
 {
     using namespace drs_fodder;
@@ -1483,17 +1485,17 @@ TMB_RESUMES(0x12b380, 0x12b39cu);
 TMB_WAITS(0x12b380);
 
 // void Vehicle::highwayFodderUpdateInputs(void): a highway traffic car driven from the pad (a test mode). Headlights
-// (highwayFodderSetHeadlights), pad flags saved and cleared; inputGetInput(button, 1) for 0x80 / 0x20 turns the right /
-// left blinker on (the other one off), neither clears +0x2128; 0x2000 sets the brake lights (else +0x212c = 0); 0x4000 /
-// 0x8000 switch the headlight node (+0x202c) on / off. With button 0x8000 held and byte +0x479 set, once per field
-// (lastChangeField_795) the switch child whichChild_796 steps through the headlights (+0x202c), then the right
+// (highwayFodderSetHeadlights), pad flags saved and cleared; inputGetInput(button, 1) for 0x80 / 0x20 turns the right
+// / left blinker on (the other one off), neither clears +0x2128; 0x2000 sets the brake lights (else +0x212c = 0);
+// 0x4000 / 0x8000 switch the headlight node (+0x202c) on / off. With button 0x8000 held and byte +0x479 set, once per
+// field (lastChangeField_795) the switch child whichChild_796 steps through the headlights (+0x202c), then the right
 // (+0x2038) and left (+0x2034) blinker nodes (whichSwitch_797 0, 1, 2, each up to its child count byte +0xb), the
 // previous node switched off at child 0, each step printed (the printf-like 0x21d1c8: "Setting headlights / right
 // blinker / left blinker to child %d of %d", and a newline after the left blinker's last); byte +0x479 is cleared
-// then, and set again once 0x8000 is released. Blinkers (+0x20ec/+0x20f0) and brakes (+0x20f4) are updated; then
-// with +0x1a3c set it is cleared once +0x17c8 reaches 121; else updateSteering(+0x200c) and, past step 3 (+0x1790) on
-// the ground (+0x1ef8 0), the drive bytes +0x588..+0x58e = (0, ., ., 0, 1, 0, 0) (only +0x58c set).
-// s0 this, s1 "changed this field", a1 whichSwitch_797.
+// then, and set again once 0x8000 is released. Blinkers (+0x20ec/+0x20f0) and brakes (+0x20f4) are updated; then with
+// +0x1a3c set it is cleared once +0x17c8 reaches 121; else updateSteering(+0x200c) and, past step 3 (+0x1790) on the
+// ground (+0x1ef8 0), the drive bytes +0x588..+0x58e = (0, ., ., 0, 1, 0, 0) (only +0x58c set). s0 this, s1 "changed
+// this field", a1 whichSwitch_797.
 TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
 {
     uint32_t rightBlinkTimer;

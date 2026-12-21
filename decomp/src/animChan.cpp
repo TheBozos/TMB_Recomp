@@ -83,7 +83,7 @@ TMB_ROUTINE(0x1beb48, "evaluateBetweenKeyframes__FP8_animkeyf", leaf, f0)
     call.leaveF(12, cubic);
 }
 
-// animationCalculatePlayTime(_animHandle &)
+// float animationCalculatePlayTime(_animHandle &animHandle)
 TMB_ROUTINE(0x1bdde8, "animationCalculatePlayTime__FR11_animHandle", leaf, v0)
 {
     const uint32_t animHandle = call.arg(0);
@@ -152,7 +152,7 @@ TMB_ROUTINE(0x1be2c0, "animationLoop__FR11_animHandleb", leaf, v0)
     }
 }
 
-// animationGetDirection(_animHandle &)
+// int animationGetDirection(_animHandle &animHandle)
 TMB_ROUTINE(0x1be5f0, "animationGetDirection__FR11_animHandle", leaf, v0)
 {
     const uint32_t animHandle = call.arg(0);
@@ -1051,8 +1051,8 @@ TMB_RESUMES(0x1bf7a0, 0x1bf7e4u);
 TMB_WAITS(0x1bf7a0);
 
 // void animationRunGlobal(void): each manager in globalAnimation's word table is run (animationManager) while the
-// count of loaded NGP files (getNgpFilesLoaded, asked again before each) is over its index; empty slots skipped.
-// s0 the index, s1 0x500000 (globalAnimation's page; v1 the slot, a0 the manager).
+// count of loaded NGP files (getNgpFilesLoaded, asked again before each) is over its index; empty slots skipped. s0
+// the index, s1 0x500000 (globalAnimation's page; v1 the slot, a0 the manager).
 TMB_ROUTINE(0x1bfcb0, "animationRunGlobal__Fv", calls, none)
 {
     uint32_t globalAnimation;
@@ -1312,12 +1312,12 @@ TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
         {
             const uint32_t animation2 = as<AnimHandle>(animHandle)->animation;
             const uint64_t v0Value = call.reg64(v0);
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t animHandle3 = call.reg64(s1);
             const uint32_t startField = static_cast<uint32_t>(v0Value) - as<animControlNode>(animation2)->startField;
             as<animControlNode>(animation2)->startField = startField;
             call.leave(v0, startField);
             call.leave(v1, animation2);
-            call.leave64(a0, s1Value);
+            call.leave64(a0, animHandle3);
             call.leave64(s0, v0Value);
             fieldCount = call.reg(s0);
         }
@@ -1395,13 +1395,13 @@ TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
         fieldCount = call.reg(v0);
         {
             const uint32_t animation2 = as<AnimHandle>(call.reg(s0))->animation;
-            const uint64_t s0Value = call.reg64(s0);
+            const uint64_t animHandle2 = call.reg64(s0);
             const uint32_t startField = as<animControlNode>(animation2)->startField;
             const uint32_t startField2 = fieldCount - startField;
             as<animControlNode>(animation2)->startField = startField2;
             call.leave(v0, startField2);
             call.leave(v1, startField);
-            call.leave64(a0, s0Value);
+            call.leave64(a0, animHandle2);
             call.leave(a1, animation2);
         }
         if (call.callGuest(8, kPlayTime, kTimed))

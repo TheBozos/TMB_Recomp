@@ -60,6 +60,7 @@ using tmb::decomp::records::CorpseStrategy;
 using tmb::decomp::records::StreamingSound;
 using tmb::decomp::records::FVector;
 
+// int CorpseStrategy::init(Pedestrian *pedestrian)
 // init__14CorpseStrategyP10Pedestrian
 TMB_ROUTINE(0x152ec8, "init__14CorpseStrategyP10Pedestrian", leaf, v0)
 {
@@ -73,7 +74,7 @@ TMB_ROUTINE(0x152ec8, "init__14CorpseStrategyP10Pedestrian", leaf, v0)
     call.ret(sym::o_heap_size.address);
 }
 
-// Pedestrian::getDbId()
+// int Pedestrian::getDbId(void)
 TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, v0)
 {
     const uint32_t pedestrian = call.arg(0);
@@ -87,6 +88,7 @@ TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, v0)
     call.leave(3, value2); // v1
 }
 
+// static Pedestrian *PedPimp::allocPedType(int pedType)
 // allocPedType__7PedPimpi
 TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
 {
@@ -120,6 +122,7 @@ TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, v0)
     }
 }
 
+// static int PedPimp::getPedIndex(Pedestrian *pedestrian)
 // getPedIndex__7PedPimpP10Pedestrian
 TMB_ROUTINE(0x153650, "getPedIndex__7PedPimpP10Pedestrian", leaf, v0)
 {
@@ -132,6 +135,7 @@ TMB_ROUTINE(0x153650, "getPedIndex__7PedPimpP10Pedestrian", leaf, v0)
     call.leave(5, 0x8af8af8bu); // a1
 }
 
+// static Pedestrian *PedPimp::getPedPointer(unsigned char pedIndex)
 // getPedPointer__7PedPimpUc
 TMB_ROUTINE(0x153678, "getPedPointer__7PedPimpUc", leaf, v0)
 {
@@ -244,7 +248,7 @@ TMB_ROUTINE(0x153968, "isActive__14CorpseStrategy", leaf, v0)
     call.ret(static_cast<uint32_t>(isLess));
 }
 
-// bool CorpseStrategy::Corpse::isResting(void): whether the corpse has lain still long enough (+0x4d0 above 20).
+// int CorpseStrategy::Corpse::isResting(void): whether the corpse has lain still long enough (+0x4d0 above 20).
 TMB_ROUTINE(0x152c28, "isResting__Q214CorpseStrategy6Corpse", leaf, v0)
 {
     const uint32_t corpseSlot = call.arg(0);
@@ -607,9 +611,8 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
 }
 TMB_RESUMES(0x152e10, 0x152e3cu, 0x152e4cu, 0x152e58u, 0x152e90u);
 
-// void CorpseStrategy::update(void): the corpse (+0x8), when there is one and it is not resting
-// (Corpse::isResting), updated (Corpse::update); then the accessory (+0xc), if any (Accessory::update, jumped to).
-// s0 this.
+// void CorpseStrategy::update(void): the corpse (+0x8), when there is one and it is not resting (Corpse::isResting),
+// updated (Corpse::update); then the accessory (+0xc), if any (Accessory::update, jumped to). s0 this.
 TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
 {
     uint64_t isResting;
@@ -881,13 +884,13 @@ TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
             const uint32_t ped = call.reg(s1);
             const uint32_t hierCsPool2 = call.read<uint32_t>(ped + 0x4);
             const uint32_t s0Value = static_cast<uint32_t>(static_cast<int32_t>(dbId - 3000) >> 3);
-            const uint64_t s1Value = call.reg64(s1);
+            const uint64_t pedestrian = call.reg64(s1);
             as<HierCsPool>(hierCsPool2)->drawMe = 0;
             const uint32_t hierCsPool = call.read<uint32_t>(ped + 0x4);
             as<HierCsPool>(hierCsPool)->collideMe = 0;
             call.leave(v0, hierCsPool);
             call.leave(v1, hierCsPool2);
-            call.leave64(a0, s1Value);
+            call.leave64(a0, pedestrian);
             call.leave(s0, s0Value);
         }
         if (call.callGuest(8, kGetPedIndex, kIndexGot))
@@ -1019,8 +1022,7 @@ TMB_ROUTINE(0x153978, "__tf14CorpseStrategy", calls, v0)
 TMB_RESUMES(0x153978, 0x15399cu, 0x1539b0u);
 
 // type_info &__tfQ210Pedestrian8Strategy(void): the type_info of Pedestrian::Strategy (__tiQ210Pedestrian8Strategy),
-// set up on first use as a user type (__rtti_user, the name "Q210Pedestrian8Strategy" at 0x4e7440). s0 the
-// type_info.
+// set up on first use as a user type (__rtti_user, the name "Q210Pedestrian8Strategy" at 0x4e7440). s0 the type_info.
 TMB_ROUTINE(0x1539e0, "__tfQ210Pedestrian8Strategy", calls, v0)
 {
     enum
@@ -1372,13 +1374,12 @@ TMB_RESUMES(0x153470, 0x153518u, 0x153528u);
 TMB_WAITS(0x153470);
 
 // void CorpseStrategy::Corpse::init(_cs *cs, float length, float height): the corpse's rigid body (this) placed at
-// the cs (its +0x10 to +0xf0, its matrix +0x20 to +0x100, the cs kept at +0x30 and +0x140), a cylinder of
-// height * 0.5 and length, 2, 10 (initCylindrical) centred at (0, 0, length * 0.5) and reset; +0x4d0 cleared; six
-// contact points (+0x144 = 6) set with mathfSetFVector from h = height * 0.5, y0 = 0.35 (0x4f8ce4), y1 = -0.35
-// (0x4f8ce8) and d = 0.2 (0x4f8cec): +0x1b0 (0, y0, 0), +0x1c0 (-h, y0, length), +0x1d0 (h, y0, length), +0x1e0
-// (-(h - d), y1, d), +0x1f0 (h - d, y1, d), +0x200 (0, y1, length - d); then the bytes +0x148 and +0x17a of each
-// point cleared. s0 the cs, s1 this, s2 the next point; f20 h (then h - d), f21 0.5 (then d), f22 y0, f23 0, f24
-// length, f25 y1.
+// the cs (its +0x10 to +0xf0, its matrix +0x20 to +0x100, the cs kept at +0x30 and +0x140), a cylinder of height *
+// 0.5 and length, 2, 10 (initCylindrical) centred at (0, 0, length * 0.5) and reset; +0x4d0 cleared; six contact
+// points (+0x144 = 6) set with mathfSetFVector from h = height * 0.5, y0 = 0.35 (0x4f8ce4), y1 = -0.35 (0x4f8ce8) and
+// d = 0.2 (0x4f8cec): +0x1b0 (0, y0, 0), +0x1c0 (-h, y0, length), +0x1d0 (h, y0, length), +0x1e0 (-(h - d), y1, d),
+// +0x1f0 (h - d, y1, d), +0x200 (0, y1, length - d); then the bytes +0x148 and +0x17a of each point cleared. s0 the
+// cs, s1 this, s2 the next point; f20 h (then h - d), f21 0.5 (then d), f22 y0, f23 0, f24 length, f25 y1.
 TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
 {
     uint32_t difference;

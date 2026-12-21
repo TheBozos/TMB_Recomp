@@ -402,10 +402,9 @@ TMB_WAITS(0x10e8e0);
 // (dx 0 made 0.01) at sp+0x10, turn = heading - cs angle z (+0x68) at sp+0x14 (both bound). A turn under -0.003 eases
 // the turn rate +0x18 toward 0.003 and subtracts it from the angle; else +0x18 = 0 and the angle eases to the heading
 // (smoothEasyInAngle). The matrix is rebuilt; the speed +0x24 eases toward 1 when the turn is above -0.523599, else
-// drops by the double at 0x4e4c18 (kept at least 0.5). The velocity (+0x20 through the matrix, 0x1da298) moves the cs;
-// within 100 (mathfManhatDist) of the point the index steps (1..4, wrapping to 1). Then hdReparentCsGrid and
-// updateBlimpSound(this + 0x9c, pos, +8).
-// s0 this, f20 zero.
+// drops by the double at 0x4e4c18 (kept at least 0.5). The velocity (+0x20 through the matrix, 0x1da298) moves the
+// cs; within 100 (mathfManhatDist) of the point the index steps (1..4, wrapping to 1). Then hdReparentCsGrid and
+// updateBlimpSound(this + 0x9c, pos, +8). s0 this, f20 zero.
 TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
 {
     uint32_t positionY;

@@ -36,6 +36,7 @@ TMB_ROUTINE(0x1d6a60, "tweakSetGsStuff__24IncognitoEntertainmentGSv", leaf, none
 
 }
 
+// static int IncognitoEntertainmentGS::ieGs2CircuitOnOff(void)
 // ieGs2CircuitOnOff__24IncognitoEntertainmentGSv
 TMB_ROUTINE(0x1d6a68, "ieGs2CircuitOnOff__24IncognitoEntertainmentGSv", leaf, v0)
 {
@@ -43,6 +44,7 @@ TMB_ROUTINE(0x1d6a68, "ieGs2CircuitOnOff__24IncognitoEntertainmentGSv", leaf, v0
     call.ret(sg_do2Circuit);
 }
 
+// static int IncognitoEntertainmentGS::ieGsHalfTexelOffsetOnOff(void)
 // ieGsHalfTexelOffsetOnOff__24IncognitoEntertainmentGSv
 TMB_ROUTINE(0x1d6a70, "ieGsHalfTexelOffsetOnOff__24IncognitoEntertainmentGSv", leaf, v0)
 {
@@ -56,6 +58,7 @@ TMB_ROUTINE(0x1d6a58, "ieGsTweakInit__24IncognitoEntertainmentGSv", leaf, none)
 
 }
 
+// static int IncognitoEntertainmentGS::ieGsInitAA(bool antiAlias)
 // ieGsInitAA__24IncognitoEntertainmentGSb
 TMB_ROUTINE(0x1d6a38, "ieGsInitAA__24IncognitoEntertainmentGSb", leaf, v0)
 {

@@ -42,6 +42,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::FVector;
 
+// void RigidDebris::setFriction(float friction, float friction2)
 // setFriction__11RigidDebrisff
 TMB_ROUTINE(0x15a188, "setFriction__11RigidDebrisff", leaf, none)
 {
@@ -229,7 +230,7 @@ TMB_ROUTINE(0x15a2f8, "createInstance__11RigidDebris", calls, v0)
 }
 TMB_RESUMES(0x15a2f8, 0x15a308u);
 
-// static RigidDebris *RigidDebris::getExistingInstance(unsigned int id): the record in use (+0x8) whose cs (+0x110)
+// static RigidDebris *RigidDebris::getExistingInstance(unsigned int csId): the record in use (+0x8) whose cs (+0x110)
 // has id ((**cs >> 7) & 0x7ff), else 0. Loop registers: a1 the record, a2 the records left after it.
 TMB_ROUTINE(0x15a348, "getExistingInstance__11RigidDebrisUi", calls, v0)
 {
@@ -542,9 +543,9 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
             f[20] = f[12];
             const uint32_t node = as<HierCsPool>(static_cast<uint32_t>(hierCsPool))->epNode;
             // type: node hierhead
-            const uint32_t a0Value2 = (as<hierhead>(node)->word >> 7) & 0x7ff;
+            const uint32_t csId = (as<hierhead>(node)->word >> 7) & 0x7ff;
             call.leave(v0, node);
-            call.leave(a0, a0Value2);
+            call.leave(a0, csId);
             call.leave64(s1, hierCsPool);
             call.leave64(s2, a1Value);
             call.leave64(s3, a2Value);
@@ -891,10 +892,10 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
 }
 TMB_RESUMES(0x15aa20, 0x15aa90u, 0x15aa9cu, 0x15aab4u, 0x15aac8u, 0x15aae0u);
 
-// void RigidDebris::configBox(float x0, float y0, float z0, float x1, float y1, float z1, float mass): kind 0 (+0x4),
-// the mass term (+0x708) mass * 0x4f8e7c * 0x4f8e80, RigidBody::initBlock(x1 - x0, y1 - y0, z1 - z0, mass), reset;
-// 8 points (+0x174): the box's corners from +0x1e0 on, their flags cleared. s2 this, s0 its RigidBody, s1 the corner;
-// f23/f22 x0/x1, f21/f24 y0/y1, f20/f25 z0/z1.
+// void RigidDebris::configBox(float minX, float minY, float minZ, float maxX, float maxY, float maxZ, float mass):
+// kind 0 (+0x4), the mass term (+0x708) mass * 0x4f8e7c * 0x4f8e80, RigidBody::initBlock(x1 - x0, y1 - y0, z1 - z0,
+// mass), reset; 8 points (+0x174): the box's corners from +0x1e0 on, their flags cleared. s2 this, s0 its RigidBody,
+// s1 the corner; f23/f22 x0/x1, f21/f24 y0/y1, f20/f25 z0/z1.
 TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
 {
     uint32_t f20Value;
@@ -1196,14 +1197,14 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
                 f[20] = f[12];
                 const uint32_t node = as<Destructible>(static_cast<uint32_t>(destructible))->node;
                 // type: node hierhead
-                const uint32_t a0Value2 = (as<hierhead>(node)->word >> 7) & 0x7ff;
+                const uint32_t csId = (as<hierhead>(node)->word >> 7) & 0x7ff;
                 const uint64_t s1Value = destructible;
                 self = static_cast<uint32_t>(s1Value);
                 const uint64_t s2Value = a2Value;
                 fvector = static_cast<uint32_t>(s2Value);
                 const uint64_t s3Value = a1Value;
                 call.leave(v0, node);
-                call.leave(a0, a0Value2);
+                call.leave(a0, csId);
                 call.leave64(s1, s1Value);
                 call.leave64(s2, s2Value);
                 call.leave64(s3, s3Value);
@@ -1294,9 +1295,9 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
 TMB_RESUMES(0x159ce0, 0x159d20u, 0x159d48u, 0x159d58u, 0x159d6cu, 0x159db0u, 0x159dc0u, 0x159dc8u);
 TMB_WAITS(0x159ce0);
 
-// void RigidDebris::initFromCS(_cs *cs): no destructible (+0xc = 0); initCS(*cs, cs + 0x10, cs + 0x60). A cs whose
-// type (**cs >> 18) is 3000..3998 is a box (-1, -0.2, 0)-(1, 0.2, 7), mass 8, friction (0x4f8e5c, 0x4f8e60), centre
-// of mass (0, 0, 3.5), +0x70c = 0.2 (0x4f8e54); any other type is reported (printf). Then the record is ready
+// void RigidDebris::initFromCS(_cs *coordSys): no destructible (+0xc = 0); initCS(*cs, cs + 0x10, cs + 0x60). A cs
+// whose type (**cs >> 18) is 3000..3998 is a box (-1, -0.2, 0)-(1, 0.2, 7), mass 8, friction (0x4f8e5c, 0x4f8e60),
+// centre of mass (0, 0, 3.5), +0x70c = 0.2 (0x4f8e54); any other type is reported (printf). Then the record is ready
 // (+0x8 = 2). s1 this, s0 cs, f20 0, f21 0.2.
 TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
 {
@@ -1598,10 +1599,10 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
             self = static_cast<uint32_t>(a0Value);
             as<RigidDebrisDebrisDestructibleFrame>(call.sp())->savedF20 = f[20];
             f[21] = f[12];
-            const uint64_t a1Value = call.reg64(a1);
+            const uint64_t vector = call.reg64(a1);
             f[20] = 0;
             call.leave(v1, 1);
-            call.leave64(a0, a1Value);
+            call.leave64(a0, vector);
             call.leave64(s1, a0Value);
         }
         const uint32_t node = call.read<uint32_t>(self + 0x10);

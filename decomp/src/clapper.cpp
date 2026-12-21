@@ -33,7 +33,7 @@ using tmb::decomp::records::HdResult;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::AnimHandle;
 
-// void Clappers::InitBefore(): clears +0x40, +0x4c and +0x58, then the four words +0x2c down to +0x20, then +0x3c
+// void Clappers::InitBefore(void): clears +0x40, +0x4c and +0x58, then the four words +0x2c down to +0x20, then +0x3c
 // down to +0x30. v0 / a0 the word, v1 the count down (3 to -1), a1 this + 0x30.
 TMB_ROUTINE(0x1151d8, "InitBefore__8Clappers", calls, none)
 {
@@ -91,7 +91,7 @@ second:
 }
 TMB_RESUMES(0x1151d8, 0x1151f0u, 0x115218u);
 
-// void Clappers::ClapperClearHits(): clears +0x80, +0x78 and +0x7c.
+// void Clappers::ClapperClearHits(void): clears +0x80, +0x78 and +0x7c.
 TMB_ROUTINE(0x115490, "ClapperClearHits__8Clappers", leaf, none)
 {
     const uint32_t clappers = call.arg(0);
@@ -103,11 +103,11 @@ TMB_ROUTINE(0x115490, "ClapperClearHits__8Clappers", leaf, none)
 TMB_WAITS(0x115490);
 // void Clappers::Init(void): sets up the level's clapper by the game's level (+0x1b3db0). Level 7: ids 0x2776/0x2775
 // (+0x70/+0x74), points (-185, 0, 40) at +0 and (195, 0, 40) at +0x10, sides +0x5c/+0x60/+0x64/+0x68 = 0, -1, 0, 1,
-// animations 0x13ed frames 10 and 11 (handles +0x40, +0x4c). Levels 1 and 19: ids 0x2719/0x271a, points
-// (-448, -770, 50) and (-111, -432, 50), sides 0.707/-0.707, animations 0x13ec frames 1 and 2. Other levels: no
-// clapper (+0x40 = +0x4c = 0). With both handles the first is set to frame 0, reset and started, the timer +0x6c =
-// 120 and the stage +0x58 = 1; else stage 0. Finally the vehicle slots +0x20..+0x2c and +0x30..+0x3c are cleared.
-// f20/f21 saved at sp+0x30/sp+0x38.
+// animations 0x13ed frames 10 and 11 (handles +0x40, +0x4c). Levels 1 and 19: ids 0x2719/0x271a, points (-448, -770,
+// 50) and (-111, -432, 50), sides 0.707/-0.707, animations 0x13ec frames 1 and 2. Other levels: no clapper (+0x40 =
+// +0x4c = 0). With both handles the first is set to frame 0, reset and started, the timer +0x6c = 120 and the stage
+// +0x58 = 1; else stage 0. Finally the vehicle slots +0x20..+0x2c and +0x30..+0x3c are cleared. f20/f21 saved at
+// sp+0x30/sp+0x38.
 TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
 {
     uint32_t side2Y;
@@ -353,8 +353,8 @@ TMB_WAITS(0x115240);
 // counts down by the frames (timerGetFieldsLastFrame); while it runs the cameras held at +0x20.. are given back
 // (reattachCamera(game, slot)) and the hit vehicles (+0x30..) released (their +0x480 cleared); at 0 animation +0x40
 // restarts, timer 120, stage 2 and the clap sound plays (tail call playClapperSound). 2: when +0x40 stops, stage 3
-// with 60 frames. 3: at the timer's end animation +0x4c starts, timer 180, stage 4 and clapperClearHits (tail).
-// 4: when +0x4c stops, stage 1 with 180. 5: at the timer's end +0x4c starts, timer 0, stage 6. 6: when +0x4c stops,
+// with 60 frames. 3: at the timer's end animation +0x4c starts, timer 180, stage 4 and clapperClearHits (tail). 4:
+// when +0x4c stops, stage 1 with 180. 5: at the timer's end +0x4c starts, timer 0, stage 6. 6: when +0x4c stops,
 // stage 1 with 180 and the hit vehicles released.
 TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
 {

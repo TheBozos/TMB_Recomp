@@ -127,18 +127,18 @@ afterAnimationSetToFrame3:
 TMB_RESUMES(0x15ddc8, 0x15ddf4u, 0x15de04u, 0x15de2cu, 0x15de38u, 0x15de60u, 0x15de6cu);
 TMB_WAITS(0x15ddc8);
 
-// void RoofTopUpdate(void): the burning rooftops and church arcs. Three rooftops, each with an active flag, a
-// state word and a field counter in the game's level block (+0x1a8000 + 0x29d4/0x29dc, 0x29e0/0x29e8,
-// 0x29ec/0x29f4), a centre (0x4e7910, 0x4e79a0, ...) and a list of fire points copied to sp+0x20 (from 0x4e7920,
-// 0x4e79b0, ...). While a rooftop is active its counter advances by timerGetFieldsLastFrame and mathfRandInit is
-// seeded from timerGetCurTics. Early on (counter < 30) each fire point randomly (mathfRand) throws flames (fx 3 and
-// 0, or 0x17 and 0x1a, at the point +-10 / -20..5 / 3..6) and plays a destructible sound (0x2a + rand(0..0x11), 250);
-// later (< 40, < 60 for the last two) only the centre burns; then the rooftop ends (active = 0) with a burst of
-// 0x3f fx around the centre (one big, five random within +-100 / -50..50 / 30..50). Finally the church arcs: slot
-// count_4fb9c8 & 7 gets, a quarter of the time (rand21d228 & 0xf0 < 64), a new electric arc pair (particleElectric-
-// ArcPairs(7, 12, 0.3)) between two of churchArcs (churchArcsConnect[rand * 0x4c >> 24]) with handle[slot] set,
-// clutOffs[slot] 0 or 0x40, life 8, colour (0x1e22f0) and the rooftop sparky sound; else the handle is -1. All
-// eight arc handles are then updated (0x1e2670) with their clut offsets. f20..f22 saved at sp+0x140..sp+0x150.
+// void RoofTopUpdate(void): the burning rooftops and church arcs. Three rooftops, each with an active flag, a state
+// word and a field counter in the game's level block (+0x1a8000 + 0x29d4/0x29dc, 0x29e0/0x29e8, 0x29ec/0x29f4), a
+// centre (0x4e7910, 0x4e79a0, ...) and a list of fire points copied to sp+0x20 (from 0x4e7920, 0x4e79b0, ...). While
+// a rooftop is active its counter advances by timerGetFieldsLastFrame and mathfRandInit is seeded from
+// timerGetCurTics. Early on (counter < 30) each fire point randomly (mathfRand) throws flames (fx 3 and 0, or 0x17
+// and 0x1a, at the point +-10 / -20..5 / 3..6) and plays a destructible sound (0x2a + rand(0..0x11), 250); later (<
+// 40, < 60 for the last two) only the centre burns; then the rooftop ends (active = 0) with a burst of 0x3f fx around
+// the centre (one big, five random within +-100 / -50..50 / 30..50). Finally the church arcs: slot count_4fb9c8 & 7
+// gets, a quarter of the time (rand21d228 & 0xf0 < 64), a new electric arc pair (particleElectric- ArcPairs(7, 12,
+// 0.3)) between two of churchArcs (churchArcsConnect[rand * 0x4c >> 24]) with handle[slot] set, clutOffs[slot] 0 or
+// 0x40, life 8, colour (0x1e22f0) and the rooftop sparky sound; else the handle is -1. All eight arc handles are then
+// updated (0x1e2670) with their clut offsets. f20..f22 saved at sp+0x140..sp+0x150.
 TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
 {
     uint32_t centreY;

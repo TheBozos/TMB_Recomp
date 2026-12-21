@@ -67,7 +67,7 @@ using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::FVector;
 using tmb::decomp::records::FinalBoss;
 
-// Vehicle::vehicleDecrementTurbo()
+// int Vehicle::vehicleDecrementTurbo(void)
 TMB_ROUTINE(0x1aaa58, "vehicleDecrementTurbo__7Vehicle", leaf, v0)
 {
     const uint32_t vehicle = call.arg(0);
@@ -122,8 +122,8 @@ TMB_ROUTINE(0x1aaa58, "vehicleDecrementTurbo__7Vehicle", leaf, v0)
 }
 
 // void Vehicle::vehicleUpdateBrakeLight(void): for a vehicle in play (+0x580 1 or 2), its brake light switch
-// (+0x2034) set by hierSetSwitch (jumped to): 0 when not braking (+0x58c), else 2 with the game's lights on
-// (game + 0x1b4160), else 1.
+// (+0x2034) set by hierSetSwitch (jumped to): 0 when not braking (+0x58c), else 2 with the game's lights on (game +
+// 0x1b4160), else 1.
 TMB_ROUTINE(0x1a9460, "vehicleUpdateBrakeLight__7Vehicle", calls, none)
 {
     uint32_t padDriveByte4;
@@ -799,8 +799,8 @@ TMB_ROUTINE(0x1b04d8, "figureOutForceField__7Vehicle", calls, none)
 // void Vehicle::vehicleUpdateShields(void): while the shield is up (+0x484), its two switches (+0x204c, +0x2050) set
 // to 2 with +0x243c set, else 1 (hierSetSwitch); its time (+0x454) counts on by the frame's (+0x20c8) and its sound
 // (the ShieldSound at +0x2b1c) follows the vehicle (+0x1d0, updateShieldSound). Past 180 the shield drops: time and
-// +0x484 cleared, +0x48b set unless +0x48a is, both switches 0, the sound ended (terminateShieldSound, jumped to).
-// s0 this, s1 the sound.
+// +0x484 cleared, +0x48b set unless +0x48a is, both switches 0, the sound ended (terminateShieldSound, jumped to). s0
+// this, s1 the sound.
 TMB_ROUTINE(0x1a89a0, "vehicleUpdateShields__7Vehicle", calls, none)
 {
     uint32_t shieldUp;
@@ -1044,11 +1044,11 @@ TMB_RESUMES(0x1a88a0, 0x1a8904u, 0x1a895cu, 0x1a8978u);
 TMB_WAITS(0x1a88a0);
 
 // bool Vehicle::vehicleShouldBeDrifting(void) (the routine's result is in v0, though it is bound as void): never
-// without grip (+0x3e0 0); yes when vehicleFullDrift says so. Otherwise, with +0x491 set: the speed ratio (+0x2d4 over
-// +0x35c) and the turn ratio (|+0x1f8 / the constant at 0x4fa060| over +0x358), each at most 1.25, decide: past the
-// constants at 0x4fa064 (turn), 0.25 (speed) and 0x4fa068 (their sum) it drifts; past 0x4fa06c, 0.25 and 0x4fa070
-// only +0x47d is set. The drift flag +0x47d is set when drifting, cleared when not and +0x474 is clear.
-// s0 this, s1 the answer.
+// without grip (+0x3e0 0); yes when vehicleFullDrift says so. Otherwise, with +0x491 set: the speed ratio (+0x2d4
+// over +0x35c) and the turn ratio (|+0x1f8 / the constant at 0x4fa060| over +0x358), each at most 1.25, decide: past
+// the constants at 0x4fa064 (turn), 0.25 (speed) and 0x4fa068 (their sum) it drifts; past 0x4fa06c, 0.25 and 0x4fa070
+// only +0x47d is set. The drift flag +0x47d is set when drifting, cleared when not and +0x474 is clear. s0 this, s1
+// the answer.
 TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
 {
     uint32_t grip;
@@ -1175,11 +1175,11 @@ TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
 }
 TMB_RESUMES(0x1aaaa0, 0x1aaad4u);
 
-// void Vehicle::vehicleSetCsKlod(void): the level of detail of the vehicle's body (the float at its cs +0x2018, +0x94)
-// by the timer's overload scale (timerGetOverloadScale, kept in f20): over the constant at 0x4fa07c it rises by the
-// one at 0x4fa080 to at most 8, or, in a game whose mode (game + 0x1ae650) is not 4 and whose game + 0x1b3db8 is under
-// 3, over 0x4fa084 by 0x4fa088 to at most 4; otherwise it falls by 0x4fa08c to at least 1. Before that, for a player's
-// vehicle (+0x20bc), the cs's bytes +0x9c (the view, +0x20c0) and, for view 0 in rear-view mode
+// void Vehicle::vehicleSetCsKlod(void): the level of detail of the vehicle's body (the float at its cs +0x2018,
+// +0x94) by the timer's overload scale (timerGetOverloadScale, kept in f20): over the constant at 0x4fa07c it rises
+// by the one at 0x4fa080 to at most 8, or, in a game whose mode (game + 0x1ae650) is not 4 and whose game + 0x1b3db8
+// is under 3, over 0x4fa084 by 0x4fa088 to at most 4; otherwise it falls by 0x4fa08c to at least 1. Before that, for
+// a player's vehicle (+0x20bc), the cs's bytes +0x9c (the view, +0x20c0) and, for view 0 in rear-view mode
 // (viewGameIsInRearViewMode), +0x9d (1). s0 this.
 TMB_ROUTINE(0x1ab2d0, "vehicleSetCsKlod__7Vehicle", calls, none)
 {
@@ -1491,10 +1491,10 @@ namespace
     }
 }
 
-// void Vehicle::tankerTakeHit(int): the boss tanker hit. Its +0x408 and +0x394 set to the constants at 0x4fa264
-// (0.001) and 0x4fa268 (-8.389). Unless its timer +0x440 is past 120 or the game's +0x150568 is 0: the timer set to
-// 0x8ca0, the explosion sound at its position (+0x1d0, playBossLevelTankerExplodeSound), and when the target the game
-// keeps at +0x1ab500 (its position at +0x10) is nearer than 450 (425 in game mode 4, game + 0x1ae650) by
+// void Vehicle::tankerTakeHit(int damage): the boss tanker hit. Its +0x408 and +0x394 set to the constants at
+// 0x4fa264 (0.001) and 0x4fa268 (-8.389). Unless its timer +0x440 is past 120 or the game's +0x150568 is 0: the timer
+// set to 0x8ca0, the explosion sound at its position (+0x1d0, playBossLevelTankerExplodeSound), and when the target
+// the game keeps at +0x1ab500 (its position at +0x10) is nearer than 450 (425 in game mode 4, game + 0x1ae650) by
 // mathfManhatDist, a hit on it: InitTakeHitInfo(game) gets 1 at +8 and sp at +0; the direction (target - 50 in z) -
 // tanker (mathfSubVector into sp+0x10) goes to Interactives::DispatchHit(interactives, sp+0x10, 0x29a, 0, the
 // target's id: its first word's first word >> 7, 11 bits). s1 the tanker's position, s2 0x1a8000, f20 the range.
@@ -1647,10 +1647,10 @@ TMB_WAITS(0x1adf68);
 // void Vehicle::vehicleUpdateAfterNewPos(void): after the vehicle moved: its skid marks
 // (skidmarkUpdateVehicleSkidmarks; at the end instead when midgetSkidMarks is set and its +0x580 is 3), its turbos
 // (vehicleUpdateTurbos), its launcher (+0x2140, Launcher::UpdateLauncher), +0x20dc counted up by +0x20c8 (0 while
-// +0x2114), and unless +0x487 a radar blip of its kind (+0x20a8) at its position (+0x1d0) on each hud
-// (game + 0x1abe50, 0xa00 bytes each, as many as game + 0x1504b0; Hud::AddRadarSignal(hud, kind, position, 0, 1)).
-// Under 15 at +0x2104 it goes on to vehicleCheckSpawnedCar. s0 this, s1 the hud, s2 its index, s3 game + 0x150000,
-// s4 the position, s5 the kind.
+// +0x2114), and unless +0x487 a radar blip of its kind (+0x20a8) at its position (+0x1d0) on each hud (game +
+// 0x1abe50, 0xa00 bytes each, as many as game + 0x1504b0; Hud::AddRadarSignal(hud, kind, position, 0, 1)). Under 15
+// at +0x2104 it goes on to vehicleCheckSpawnedCar. s0 this, s1 the hud, s2 its index, s3 game + 0x150000, s4 the
+// position, s5 the kind.
 TMB_ROUTINE(0x1a8748, "vehicleUpdateAfterNewPos__7Vehicle", calls, none)
 {
     uint32_t firedThisFrame;
@@ -1977,13 +1977,13 @@ rate:
 TMB_RESUMES(0x1a8228, 0x1a827cu, 0x1a8284u);
 TMB_WAITS(0x1a8228);
 
-// void Vehicle::vehicleUpdateTurbos(void): the two turbo flames. Turbo i has its hier switch at +0x203c + 4i (its byte
-// +8 the state), its effect's id at +0x2cf0 + 4i (-1 none), its offset at +0x2cd0 + 0x10i and its matrix at +0x2c50 +
-// 0x40i. While boosting (+0x58b), faster than 0.133 (+0x410 against 0x4fa2ac) and with +0x2110 set, a switch that is
-// there gets its effect when it has none (particleCreateFx(position +0x1d0, matrix +0xd0, 0x27, 1, offset, its matrix,
-// false, 0)) and is switched on (hierSetSwitch(switch, 1)) when off. Otherwise the effect is killed (particleKillFx)
-// and set to -1, and the switch switched off when on. fp the turbo, s0 this, s2 the id, s3 and s6 + s7 the switch's
-// slot, s4 the offset, s5 the matrix; sp+0 and sp+4 the position and matrix.
+// void Vehicle::vehicleUpdateTurbos(void): the two turbo flames. Turbo i has its hier switch at +0x203c + 4i (its
+// byte +8 the state), its effect's id at +0x2cf0 + 4i (-1 none), its offset at +0x2cd0 + 0x10i and its matrix at
+// +0x2c50 + 0x40i. While boosting (+0x58b), faster than 0.133 (+0x410 against 0x4fa2ac) and with +0x2110 set, a
+// switch that is there gets its effect when it has none (particleCreateFx(position +0x1d0, matrix +0xd0, 0x27, 1,
+// offset, its matrix, false, 0)) and is switched on (hierSetSwitch(switch, 1)) when off. Otherwise the effect is
+// killed (particleKillFx) and set to -1, and the switch switched off when on. fp the turbo, s0 this, s2 the id, s3
+// and s6 + s7 the switch's slot, s4 the offset, s5 the matrix; sp+0 and sp+4 the position and matrix.
 TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
 {
     uint32_t turbo2;
@@ -2186,8 +2186,8 @@ TMB_RESUMES(0x1af338, 0x1af398u, 0x1af400u, 0x1af438u, 0x1af460u);
 // time +0x460 counts up by +0x20c8; past 300, or while +0x484 is set, the fire goes out: +0x460 and +0x485 0, its
 // effect (+0x2b14) killed (particleKillFx) and set to -1, the sound ended (FlameSound::terminateFlameSound). Then
 // while boosting (+0x58b) and either over 2.5 fast (+0x410) or with +0x48e set: the speed falls by 2.5 (when +0x48b
-// is set and +0x489 clear), held at 0 at least, and the fire put out the same way, the sound's end as a tail jump.
-// s0 this, s1 its flame sound.
+// is set and +0x489 clear), held at 0 at least, and the fire put out the same way, the sound's end as a tail jump. s0
+// this, s1 its flame sound.
 TMB_ROUTINE(0x1a8c28, "vehicleUpdateFires__7Vehicle", calls, none)
 {
     uint32_t health;
@@ -2518,12 +2518,13 @@ TMB_RESUMES(0x1ae0c8, 0x1ae0f4u, 0x1ae148u, 0x1ae16cu, 0x1ae1c0u, 0x1ae1d4u, 0x1
 TMB_WAITS(0x1ae0c8);
 
 // void Vehicle::vehicleUpdateCloaking(void): while cloaked (+0x487) the cloak timer +0x458 counts the frame's ticks
-// (+0x20c8); past 420 the cloak ends: timers 0, +0x487 0, both body models (+0x2018, +0x201c: +0xc) shown again with the
-// second shadow (shadow2ndOnOff(1)), the cloak effect +0x2b10 killed (particleKillFx, then -1), and the +0x248c model
-// shown for vehicle kind 0x100 (+0x20a8). From 360 on, the uncloaking countdown +0x45c starts once at 60
-// (playUncloakingSound). Still cloaked, a running countdown (less the ticks, not below 0) flickers each body model on a
-// rand() below 0x7fff (low 16 bits), the second one switching the second shadow too; otherwise both hidden, shadow off.
-// Ends by a tail jump to updateCloakingSound(&+0x2b20). s0 the vehicle, s1 its sound (or 1 while ending the cloak).
+// (+0x20c8); past 420 the cloak ends: timers 0, +0x487 0, both body models (+0x2018, +0x201c: +0xc) shown again with
+// the second shadow (shadow2ndOnOff(1)), the cloak effect +0x2b10 killed (particleKillFx, then -1), and the +0x248c
+// model shown for vehicle kind 0x100 (+0x20a8). From 360 on, the uncloaking countdown +0x45c starts once at 60
+// (playUncloakingSound). Still cloaked, a running countdown (less the ticks, not below 0) flickers each body model on
+// a rand() below 0x7fff (low 16 bits), the second one switching the second shadow too; otherwise both hidden, shadow
+// off. Ends by a tail jump to updateCloakingSound(&+0x2b20). s0 the vehicle, s1 its sound (or 1 while ending the
+// cloak).
 TMB_ROUTINE(0x1a8a88, "vehicleUpdateCloaking__7Vehicle", calls, none)
 {
     enum
@@ -2708,8 +2709,8 @@ TMB_WAITS(0x1a8a88);
 // mode 0; kind 0x100 (+0x20a8) hides its +0x248c model; both effects (+0x2cf0, +0x2cf4, not -1) are killed and set -1
 // and both switches (+0x203c, +0x2040) with a hierarchy (byte +8) turned off. Then, unless the game (+0x1b3db8 not 1
 // and +0x1a6650 not 4) is in another mode or +0x1b3db0 is 20: an AI car posts AddMessage(game, (kind / 32) + 30, 1,
-// +0x20c0, 0) and, with game +0x1b3dd0 of 2 or more, the tail jump AddMessage(game, that - 1, 2, +0x20c0, 0).
-// s1 the vehicle, s0 the effect (later 0x1b0000), s2 the switch, s3 the count down, s4 -1.
+// +0x20c0, 0) and, with game +0x1b3dd0 of 2 or more, the tail jump AddMessage(game, that - 1, 2, +0x20c0, 0). s1 the
+// vehicle, s0 the effect (later 0x1b0000), s2 the switch, s3 the count down, s4 -1.
 TMB_ROUTINE(0x1ae2f0, "vehicleBlowUpCar__7Vehicle", calls, none)
 {
     uint32_t turboFx;
@@ -4684,16 +4685,16 @@ TMB_ROUTINE(0x1ac7e8, "vehicleInitRollOver__7VehicleP8_fvector", calls, none)
         speed3 = as<Vehicle>(vehicleSaved)->speed;
         c0_6 = 0x3f19999au; // 0.6f
         f[1] = c0_6;
-        const uint64_t a0Value2 = call.reg64(sp);
+        const uint64_t matrix = call.reg64(sp);
         as<Vehicle>(vehicleSaved)->rollOverTime = 0;
-        const uint32_t a1Value2 = vehicleSaved + 0xe0;
+        const uint32_t normal = vehicleSaved + 0xe0;
         speed4 = bozo::fmul(ctx, speed3, c0_6);
         f[0] = speed4;
         as<Vehicle>(vehicleSaved)->rollCounter = 0;
         as<Vehicle>(vehicleSaved)->rolledOver = 1u;
         as<Vehicle>(vehicleSaved)->speed = speed4;
         call.leave(v0, 1);
-        if (call.callGuest(8, kMathfMatrixFromNormal, kFrameMade, {argIn64(a0, a0Value2), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kMathfMatrixFromNormal, kFrameMade, {argIn64(a0, matrix), argIn(a1, normal)})) return;
     }
 frameMade:
     if (call.callGuest(8, kTransform, kHitTurned, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(sp)), argIn(a2, call.sp() + offsetof(VehicleVehicleInitRollOverFrame, localHitX))})) return;
@@ -5800,8 +5801,8 @@ TMB_WAITS(0x1a3c68);
 // void Vehicle::SetCarOnFire(void): a car already on fire (+0x485 == 1) only gets +0x460 = 0. Otherwise, by kind
 // (+0x20a8), +0x485 = 1 and the fire effect particleCreateFx(this + 0x1d0, model (+0x2018) + 0x20, 0x3c, offset,
 // size, 0, 0, 0) is started and kept at +0x2b14: kinds 0x20, 0x40, 0x80, 0xa0, 0xe0, 0x120, 0x160 no offset, size 1;
-// 0x140 no offset, 0.4; 0x60, 0xc0, 0x100, 0x180 offset (0, 0, 3), 1.25; 0x1a0 (0, 0, 6), 1.75; 0x1c0 and 0x220
-// (0, -5, 9), 2.5; 0x1e0 the same, or (0, -15, 15), 3.5 when not a player (+0x580 not 1) in game mode 0xe (the game's
+// 0x140 no offset, 0.4; 0x60, 0xc0, 0x100, 0x180 offset (0, 0, 3), 1.25; 0x1a0 (0, 0, 6), 1.75; 0x1c0 and 0x220 (0,
+// -5, 9), 2.5; 0x1e0 the same, or (0, -15, 15), 3.5 when not a player (+0x580 not 1) in game mode 0xe (the game's
 // +0x1b3db0). Other kinds nothing. s0 this, s1 1, f20 0; the offset vector at sp+0.
 TMB_ROUTINE(0x1b0560, "SetCarOnFire__7Vehicle", calls, none)
 {
@@ -6713,8 +6714,8 @@ TMB_WAITS(0x1a90b8);
 // routine at 0x21d0b8), then sets +0x2014 = +0x210c = +0x1ecc = 0, +0x48e = 0, +0x48b = 1, the five scales
 // +0x560..+0x570 = 1.0, +0x1ef4 = +0x1a44 = +0x2110 = 1, +0x1e08 = +0x1ee4 = -1 and the tires' +0x1b38 / +0x1c28 /
 // +0x1d18 = -1, +0x20f8 = 0x69, +0x20fc = 0x708; vehicleInitDynamics(this). Then speeds +0x2c4 / +0x2cc / +0x2ec /
-// +0x2f0 = 0, +0x1f0 and +0x220 zero vectors, unit matrices for the model's +0x20, +0xd0 and +0x190, +0x280 =
-// (0, 1, 0), vehicleRecomputeDeltas(this, 1), +0x20d4 = 0x1a4, the two words +0x2cf0..+0x2cf4 = -1;
+// +0x2f0 = 0, +0x1f0 and +0x220 zero vectors, unit matrices for the model's +0x20, +0xd0 and +0x190, +0x280 = (0, 1,
+// 0), vehicleRecomputeDeltas(this, 1), +0x20d4 = 0x1a4, the two words +0x2cf0..+0x2cf4 = -1;
 // setInteractive(interactives, +0x20b0, this, this + 0x1d0); the model's +0xd = 1 and drawn (hierSetCsDrawMe), and a
 // shadow +0x201c drawn with shadow2ndOnOff(this, 1). vehicleTakeHit (0x125430) is called with (+0x2068, the 16 bytes
 // at sp (cleared when +0x2068 is set, sp+4 = 1.0), ceil(+0x3f4), 0, +0x20a4, this + 0x1d0, this + 0x220), then
@@ -6722,8 +6723,8 @@ TMB_WAITS(0x1a90b8);
 // with no light (+0x2024) in a one-player game (the game's +0x1b3db8) gets a light: plightCreatePlayerLight(model) in
 // state 1, plightCreateCarLight(model) in state 2, kept at +0x2024. Sounds: initVehicleSound(this + 0x2b20, this),
 // initFlameSound(this + 0x2b18), initShieldSound(this + 0x2b1c). Kind (+0x20a8) 0x180 gets tankCarInit, 0x140
-// grimInit, 0x160 axleInit. Last carLightP = carLightOffY = -15 and carLightOffZ = 28.
-// s0 this, s1 this + 0x1d0, s2 this + 0x220, s3/s4/s5 the sounds at +0x2b20/+0x2b18/+0x2b1c, f20 0, f21 1.0.
+// grimInit, 0x160 axleInit. Last carLightP = carLightOffY = -15 and carLightOffZ = 28. s0 this, s1 this + 0x1d0, s2
+// this + 0x220, s3/s4/s5 the sounds at +0x2b20/+0x2b18/+0x2b1c, f20 0, f21 1.0.
 TMB_ROUTINE(0x1a3ef8, "vehicleInit__7Vehicle", calls, none)
 {
     uint32_t speed;
@@ -7081,8 +7082,8 @@ TMB_RESUMES(0x1a3ef8, 0x1a3f48u, 0x1a3f60u, 0x1a3fccu, 0x1a3ff4u, 0x1a4000u, 0x1
 TMB_WAITS(0x1a3ef8);
 
 // void Vehicle::vehicleUpdate(void): a car's frame. A pending blow-up (+0x476 set, +0x1ef8 0): +0x476 = 0,
-// vehicleBlowUpCar(this); with lives left (+0x2108) in shell mode 6 (shell + 0x1835c) with 3 or more players (shell
-// + 0x18360) a life is taken and addMessage(game, 0xe7, 1, +0x20c0, 0); +0x2c4 = +0x3f4 = 0 and the count +0x2109 up.
+// vehicleBlowUpCar(this); with lives left (+0x2108) in shell mode 6 (shell + 0x1835c) with 3 or more players (shell +
+// 0x18360) a life is taken and addMessage(game, 0xe7, 1, +0x20c0, 0); +0x2c4 = +0x3f4 = 0 and the count +0x2109 up.
 // Dead (+0x475): vehicleUpdateDeathSequence(this) until +0x478 is set, then a fodder car (state 3, +0x580) with
 // +0x2010 gets fodderRespawn(this). With +0x478 clear: +0x20cc = +0x20c8, +0x20c8 = timerGetFieldsLastFrame(), the
 // clock +0x20e8 counts it (reset while +0x2110 is set), +0x2104 too. Not fodder: vehicleUpdateShields, -Cloaking,
@@ -7094,8 +7095,7 @@ TMB_WAITS(0x1a3ef8);
 // vehicleCheckForCombos. With +0x3e0 not 0: rolling (+0x490) vehicleUpdateRollingCar, then vehicleDecrementTurbo when
 // +0x58b is set; or, +0x1790 >= 3, +0x434 = +0x438 = 0, +0x490 = 1 and vehicleUpdateRollingCar. Otherwise (alive)
 // vehicleUpdateControlPadDynamics and vehicleUpdatePeelingOut(this, +0x48f > 0). Last vehicleSetCsKlod(this), +0x42c
-// down 0.05 a frame to 0, and +0x470 counts +0x20c8.
-// s0 this, s1 3 (fodder state) then the +0x48f byte.
+// down 0.05 a frame to 0, and +0x470 counts +0x20c8. s0 this, s1 3 (fodder state) then the +0x48f byte.
 TMB_ROUTINE(0x1a83a8, "vehicleUpdate__7Vehicle", calls, none)
 {
     uint32_t recentDamage;
@@ -8775,20 +8775,20 @@ judge:
 }
 TMB_WAITS(0x1abfd0);
 
-// void Vehicle::tankerUpdateDeathSequence(void): the tanker's death, only in the game mode where the game's
-// +0x1b3db0 is 20. The counter +0x440 counts up each frame: at 1 particle fx 0xc (3.0) at the model's position
-// (+0x2018, +0x10), PlayDebris(game + 0x1b37b0, pos, 0x41), PlayDestructibleSound(pos, 0, mathfRand(0, 20) + 3, 250,
-// 0x578) and TheGame::AddMessage(game, 0xda, 1, +0x20c0, 1); at 2 fx 0x17 (1.0) 6 below the model; at 3 fx 0x1a
-// (4.0); at 4 particleCreateFadingFlame(pos, 0x96, 2.0), then for kinds (+0x20a8) other than 0x140 / 0x160 without
-// +0x496 and with the speed +0x2d4 under 0.0978: +0x496 = 1 and gameSpawnBurningMan(game, this); with the model
-// under 100 high (+0x18) the counter jumps to 0x8ca0. Past 0x8c9f: fx 0x1a, 0xc and 0x17 (15.0), BlowDebris(game,
-// +0x2054, pos, model + 0x60, ...) when +0x2054 is set, then by the game's +0x1ab45c: at 3, +0x1ab430 = 3, +0x478 = 1,
-// fx 0x10 (1.0) and 0x17 (5.0); the model (and +0x201c) hidden (in state 2, +0x580, removed first as the path's
-// occupant: driver +0x2008's +0xb8 table entry +0x200), Shadow2ndOnOff(this, 0) and in state 1 with under 3 players
-// (+0x1b3db8) ShadowRestoreVp; then +0x580 = 0, model +0xd = 0 and BlowDebris again. Otherwise, once +0x1ab430 is
-// not 3, the tanker is revived: +0x475 = +0x478 = 0, +0x394 = -14.418, aiInit, aiSetAggressiveness(100),
-// vehicleEnable(2), driverSetDrivingMode(+0x2008, 5) and PlayTankerHornSound(game + 0x1abe04, this + 0x1d0).
-// s1 this, s0 1 (later the model's position), f20 / f21 15.0 / 0.
+// void Vehicle::tankerUpdateDeathSequence(void): the tanker's death, only in the game mode where the game's +0x1b3db0
+// is 20. The counter +0x440 counts up each frame: at 1 particle fx 0xc (3.0) at the model's position (+0x2018,
+// +0x10), PlayDebris(game + 0x1b37b0, pos, 0x41), PlayDestructibleSound(pos, 0, mathfRand(0, 20) + 3, 250, 0x578) and
+// TheGame::AddMessage(game, 0xda, 1, +0x20c0, 1); at 2 fx 0x17 (1.0) 6 below the model; at 3 fx 0x1a (4.0); at 4
+// particleCreateFadingFlame(pos, 0x96, 2.0), then for kinds (+0x20a8) other than 0x140 / 0x160 without +0x496 and
+// with the speed +0x2d4 under 0.0978: +0x496 = 1 and gameSpawnBurningMan(game, this); with the model under 100 high
+// (+0x18) the counter jumps to 0x8ca0. Past 0x8c9f: fx 0x1a, 0xc and 0x17 (15.0), BlowDebris(game, +0x2054, pos,
+// model + 0x60, ...) when +0x2054 is set, then by the game's +0x1ab45c: at 3, +0x1ab430 = 3, +0x478 = 1, fx 0x10
+// (1.0) and 0x17 (5.0); the model (and +0x201c) hidden (in state 2, +0x580, removed first as the path's occupant:
+// driver +0x2008's +0xb8 table entry +0x200), Shadow2ndOnOff(this, 0) and in state 1 with under 3 players (+0x1b3db8)
+// ShadowRestoreVp; then +0x580 = 0, model +0xd = 0 and BlowDebris again. Otherwise, once +0x1ab430 is not 3, the
+// tanker is revived: +0x475 = +0x478 = 0, +0x394 = -14.418, aiInit, aiSetAggressiveness(100), vehicleEnable(2),
+// driverSetDrivingMode(+0x2008, 5) and PlayTankerHornSound(game + 0x1abe04, this + 0x1d0). s1 this, s0 1 (later the
+// model's position), f20 / f21 15.0 / 0.
 TMB_ROUTINE(0x1ae9c0, "tankerUpdateDeathSequence__7Vehicle", calls, none)
 {
     uint32_t absSpeed;
@@ -9267,10 +9267,10 @@ enabled:
 drivingModeSet:
     {
         const uint32_t game7 = sdata->game;
-        const uint32_t a1Value2 = self + 0x1d0;
+        const uint32_t position = self + 0x1d0;
         const uint32_t a0Value16 = game7 + 0x1abe04u;
         call.leave(v0, game7);
-        if (call.callGuest(8, kPlayTankerHornSound, kDone, {argIn(a0, a0Value16), argIn(a1, a1Value2)})) return;
+        if (call.callGuest(8, kPlayTankerHornSound, kDone, {argIn(a0, a0Value16), argIn(a1, position)})) return;
     }
 done:
     call.leave64(ra, as<VehicleTankerUpdateDeathSequenceFrame>(call.sp())->savedRa);
@@ -9288,19 +9288,19 @@ TMB_WAITS(0x1ae9c0);
 // void Vehicle::vehicleUpdateDeathSequence(void): one frame of a dead car's death. The tanker (kind +0x20a8 0x220)
 // has its own (tankerUpdateDeathSequence). Otherwise the counter +0x440 counts up, the sequence lasting 5 frames (2
 // in state 3, +0x580). During it: a car in the water (+0x477) at frame 4 makes particle fx 0x43 (1.0) at +0x1d0 and
-// PlayDeathSplashSound(this + 0x2b20). A state-3 car at frame 1: fx 0x17 (1.0) 6 below its model (+0x2018, +0x10),
-// fx 0xc (4.0), PlayDebris(game + 0x1b37b0, pos, 0x42), PlayFodderCarDiesScreamSound(this + 0x2b20, pos) and
-// PlayDestructibleSound(pos, 0, mathfRand(0, 17) + 24, 200, 0x514). Other cars: frame 1 fx 0xc (3.0),
-// PlayDebris(.., 0x41) and PlayDestructibleSound(pos, 0, mathfRand(0, 20) + 3, 250, 0x578); frame 2 fx 0x17 6 below
-// the model, its size by kind (0x1a0: 2.0, 0x1c0 / 0x220: 3.0, 0x1e0: 8.0, or 4.0 in state 1; else 1.0); frame 3
-// fx 0x1a (4.0); frame 4 particleCreateFadingFlame(pos, 0x96, 2.0) and, once (+0x496 = 1), for kinds 0x140 / 0x160
+// PlayDeathSplashSound(this + 0x2b20). A state-3 car at frame 1: fx 0x17 (1.0) 6 below its model (+0x2018, +0x10), fx
+// 0xc (4.0), PlayDebris(game + 0x1b37b0, pos, 0x42), PlayFodderCarDiesScreamSound(this + 0x2b20, pos) and
+// PlayDestructibleSound(pos, 0, mathfRand(0, 17) + 24, 200, 0x514). Other cars: frame 1 fx 0xc (3.0), PlayDebris(..,
+// 0x41) and PlayDestructibleSound(pos, 0, mathfRand(0, 20) + 3, 250, 0x578); frame 2 fx 0x17 6 below the model, its
+// size by kind (0x1a0: 2.0, 0x1c0 / 0x220: 3.0, 0x1e0: 8.0, or 4.0 in state 1; else 1.0); frame 3 fx 0x1a (4.0);
+// frame 4 particleCreateFadingFlame(pos, 0x96, 2.0) and, once (+0x496 = 1), for kinds 0x140 / 0x160
 // RequestScream(game + 0x1b2a50, kind, pos), for the others gameSpawnBurningMan(game, this). When it ends: +0x478 =
 // 1; a state-3 car is disabled (with +0x200c TrafficDirector::fodderDriverDisable(game + 0x154e30, this), else
-// FodderDriver::fodderDriverDisable(+0x2010) and its model and +0x201c hidden, Shadow2ndOnOff(this, 0)); the others are hidden
-// the same way (state 2 first removed as its path's occupant: driver +0x2008's +0xb8 table entry +0x200; state 1 with
-// under 3 players, +0x1b3db8, ShadowRestoreVp), cleaned up (vehicleCleanUp), +0x580 = 0 and model +0xd = 0. Then
-// BlowDebris(game, +0x2054, pos, model + 0x60, ...) when +0x2054 is set.
-// s0 this (later the model's position), s1 1, a0 the counter, a1 the kind, a2 the state, f20 0.
+// FodderDriver::fodderDriverDisable(+0x2010) and its model and +0x201c hidden, Shadow2ndOnOff(this, 0)); the others
+// are hidden the same way (state 2 first removed as its path's occupant: driver +0x2008's +0xb8 table entry +0x200;
+// state 1 with under 3 players, +0x1b3db8, ShadowRestoreVp), cleaned up (vehicleCleanUp), +0x580 = 0 and model +0xd =
+// 0. Then BlowDebris(game, +0x2054, pos, model + 0x60, ...) when +0x2054 is set. s0 this (later the model's
+// position), s1 1, a0 the counter, a1 the kind, a2 the state, f20 0.
 TMB_ROUTINE(0x1ae4b0, "vehicleUpdateDeathSequence__7Vehicle", calls, none)
 {
     uint64_t inWater;
@@ -14917,10 +14917,10 @@ minionPlaced:
         const uint32_t lockOnTarget2 = as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget;
         const uint32_t lockOnPart2 = as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnPart;
         const uint32_t game = sdata->game;
-        const uint64_t s1Value3 = call.reg64(s1);
+        const uint64_t owner = call.reg64(s1);
         as<Vehicle>(self)->weaponVariant[14] = 1u;
         call.leave(v0, 1);
-        if (call.callGuest(8, kCreateWeapon, kMinionFired, {argIn(a0, game), argIn(a1, 0xe), argIn64(a2, s1Value3), argIn(a3, lockOnTarget2), argIn(t0, lockOnPart2)})) return;
+        if (call.callGuest(8, kCreateWeapon, kMinionFired, {argIn(a0, game), argIn(a1, 0xe), argIn64(a2, owner), argIn(a3, lockOnTarget2), argIn(t0, lockOnPart2)})) return;
     }
 minionFired:
     as<Vehicle>(self)->weaponVariant[14] = 0;
@@ -14995,9 +14995,9 @@ mine:
             {
                 const uint32_t game2 = sdata->game;
                 as<Vehicle>(self)->weaponVariant[15] = 1u;
-                const uint64_t s1Value4 = call.reg64(s1);
+                const uint64_t owner2 = call.reg64(s1);
                 call.leave(v0, 1);
-                if (call.callGuest(8, kCreateWeapon, kBigMineDropped, {argIn(a0, game2), argIn(a1, 0xf), argIn64(a2, s1Value4), argIn(a3, 0), argIn(t0, 0)})) return;
+                if (call.callGuest(8, kCreateWeapon, kBigMineDropped, {argIn(a0, game2), argIn(a1, 0xf), argIn64(a2, owner2), argIn(a3, 0), argIn(t0, 0)})) return;
             }
         bigMineDropped:
             {
@@ -15071,9 +15071,9 @@ bigMine5Placed:
     {
         const uint32_t game3 = sdata->game;
         as<Vehicle>(self)->weaponVariant[15] = 1u;
-        const uint64_t s1Value5 = call.reg64(s1);
+        const uint64_t owner3 = call.reg64(s1);
         call.leave(v0, 1);
-        if (call.callGuest(8, kCreateWeapon, kBigMine5Dropped, {argIn(a0, game3), argIn(a1, 0xf), argIn64(a2, s1Value5), argIn(a3, 0), argIn(t0, 0)})) return;
+        if (call.callGuest(8, kCreateWeapon, kBigMine5Dropped, {argIn(a0, game3), argIn(a1, 0xf), argIn64(a2, owner3), argIn(a3, 0), argIn(t0, 0)})) return;
     }
 bigMine5Dropped:
     {
@@ -15837,9 +15837,9 @@ checkSweettooth:
             as<Vehicle>(self)->sweetToothArmed = 0;
             as<Vehicle>(self)->sweetToothFolding = 1u;
             const uint32_t a0Value17 = self + 0x2820;
-            const uint64_t s1Value12 = call.reg64(s1);
+            const uint64_t vehicle4 = call.reg64(s1);
             call.leave(v0, 1);
-            if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kFolded, {argIn(a0, a0Value17), argIn64(a1, s1Value12)})) return;
+            if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kFolded, {argIn(a0, a0Value17), argIn64(a1, vehicle4)})) return;
         }
     }
 folded:
@@ -15851,9 +15851,9 @@ folded:
         if (!c)
         {
             {
-                const uint64_t s1Value13 = call.reg64(s1);
+                const uint64_t vehicle5 = call.reg64(s1);
                 const uint32_t a0Value19 = game13 + 0x190c20u;
-                if (call.callGuest(8, kClearSatelliteReticle, kReticleCleared, {argIn(a0, a0Value19), argIn64(a1, s1Value13)})) return;
+                if (call.callGuest(8, kClearSatelliteReticle, kReticleCleared, {argIn(a0, a0Value19), argIn64(a1, vehicle5)})) return;
             }
         }
     }
@@ -16183,9 +16183,9 @@ TMB_RESUMES(0x1af4c0, 0x1af6d0u, 0x1af6ecu, 0x1af700u, 0x1af710u, 0x1af728u, 0x1
 TMB_WAITS(0x1af4c0);
 // void Vehicle::vehicleSetCsMat(void): sets the vehicle's collision-space matrix and position. A 3x3 product in a
 // 0x40-byte scratch at sp: vu0MulMatrix3x3(sp, this + 0x4a0, this + 0xd0); then vu0MulMatrix3x3(cs + 0x20, this +
-// 0x4e0, sp) with cs = this +0x2018. cs + 0x10 gets the position (this + 0x1d0, a quad copied through v0), then on VU0
-// its xyz = position + this + 0x520 (each op through the native-instruction hook); cs + 0x18 (its z) += this + 0x55c.
-// self = this.
+// 0x4e0, sp) with cs = this +0x2018. cs + 0x10 gets the position (this + 0x1d0, a quad copied through v0), then on
+// VU0 its xyz = position + this + 0x520 (each op through the native-instruction hook); cs + 0x18 (its z) += this +
+// 0x55c. self = this.
 TMB_ROUTINE(0x1ab250, "vehicleSetCsMat__7Vehicle", calls, none)
 {
     enum
@@ -20418,34 +20418,32 @@ L1a7f34:
 }
 TMB_RESUMES(0x1a4238, 0x1a6eb4u, 0x1a6ec8u, 0x1a6ed8u, 0x1a6ee8u, 0x1a6f04u, 0x1a6f1cu, 0x1a6f2cu, 0x1a6f3cu, 0x1a705cu, 0x1a7064u);
 // void Vehicle::vehicleUpdatePosition(void): moves and turns the vehicle by its velocities for the frames of this
-// tick (+0x20c8), keeps its collision space (cs = +0x2018) and headlight in step.
-// - Drive reset: with +0x1ef8 set and both +0x3e0 and +0x1a8 non-zero, the speed (+0x2c4) is scaled by
-//   cosf(+0x1a8), the drive angles (+0x220) recomputed from the vector +0x1a0 (mathfRotationFromVector) with their x
-//   zeroed, the drive matrix (+0x190) rebuilt from them (mathfRotMatrixRPH) and +0x2f4 = 1.
-// - Attachment (+0x1ee4, -1 none): its entry (this +0x1a90 + 0xf0 * index) has a local point at +0x20; its world
-//   place, position (+0x1d0) + orientation (+0xd0, 3x3 on VU0) * point, is stored at entry +0x30 (before moving).
-// - Turning: the angular step (+0x1f0) times the frame count (at least 1; summed on VU0 in a loop, and the speed in
-//   f20 likewise) is made a matrix at +0x110 (mathfRotMatrixRPH), applied to the orientation (vu0MulMatrix3x3 into
-//   a 0x40-byte scratch at sp, copied back to +0xd0), which is re-orthonormalized (timer +0x2ec). The heading: +0x2e4
-//   = cs +0x60 before mathfRPHFromMatrix(orientation, cs +0x60), +0x2e8 = its change.
-// - With byte +0x474 set the drive matrix is orthonormalized too (timer +0x2f0) and the drive angles recomputed;
-//   else the drive angles are cs +0x60's quad, the drive matrix the orientation, and +0x230 the summed step.
-// - With an attachment its point is turned again and the vehicle moved so that the point stays where it was.
-// - Moving: travel (+0x1e0) = drive matrix * (0, speed, 0); position += travel; then travel = position - the last
-//   position (+0x250), which becomes the position. cs +0x10 = position, cs +0x20.. = the orientation (4 quads).
-// - +0x20d4 (a time) is zeroed when pad bytes +0x588 / +0x58a are pressed (mask 0xff00ff) with the slip (+0x2d4)
-//   over 0.855556, else counts on by the frame count.
-// - Headlights, while game +0x1b4160 is set and +0x580 is 1 or 2: switches +0x202c / +0x2030 on (hierSetSwitch 1),
-//   the light (+0x2024) on (+0x34 = 1), placed at position + orientation * (0, carLightOffY, carLightOffZ)
-//   (plightSetPosition) and aimed along row 1 of the matrix of (cs +0x60 + carLightP * pi / 180, cs +0x64, cs +0x68)
-//   (plightSetDirection). With game +0x1b4160 clear: the switches off and the light's +0x34 = 0.
-// - Then hdReparentCsGrid(cs), and with +0x20bc set hierSetCameraVehiclePos(&position, +0x20c0).
-// Frame 0x190: sp the rotated matrix, +0x40 an offset vector, +0x50 the attachment's place / the light position,
-// +0x60 the summed step, +0x80 / +0xc0 the light matrix / angles, +0xd0 / +0xd4 pointers kept, f20 at +0x180.
-// Registers: self (self) = this, orientation = +0xd0, position = +0x1d0, driveMatrix = +0x190, driveAngles = +0x220,
-// offset = sp +0x40, orthoTimer = +0x2ec, fp = the travel (+0x1e0), s0 = the step matrix (+0x110), later the light
-// position (sp +0x50); f20 = the speed.
-// The entry saves only self and ra before taking this; the other saves follow the resume point 0x1aace0.
+// tick (+0x20c8), keeps its collision space (cs = +0x2018) and headlight in step. - Drive reset: with +0x1ef8 set and
+// both +0x3e0 and +0x1a8 non-zero, the speed (+0x2c4) is scaled by cosf(+0x1a8), the drive angles (+0x220) recomputed
+// from the vector +0x1a0 (mathfRotationFromVector) with their x zeroed, the drive matrix (+0x190) rebuilt from them
+// (mathfRotMatrixRPH) and +0x2f4 = 1. - Attachment (+0x1ee4, -1 none): its entry (this +0x1a90 + 0xf0 * index) has a
+// local point at +0x20; its world place, position (+0x1d0) + orientation (+0xd0, 3x3 on VU0) * point, is stored at
+// entry +0x30 (before moving). - Turning: the angular step (+0x1f0) times the frame count (at least 1; summed on VU0
+// in a loop, and the speed in f20 likewise) is made a matrix at +0x110 (mathfRotMatrixRPH), applied to the
+// orientation (vu0MulMatrix3x3 into a 0x40-byte scratch at sp, copied back to +0xd0), which is re-orthonormalized
+// (timer +0x2ec). The heading: +0x2e4 = cs +0x60 before mathfRPHFromMatrix(orientation, cs +0x60), +0x2e8 = its
+// change. - With byte +0x474 set the drive matrix is orthonormalized too (timer +0x2f0) and the drive angles
+// recomputed; else the drive angles are cs +0x60's quad, the drive matrix the orientation, and +0x230 the summed
+// step. - With an attachment its point is turned again and the vehicle moved so that the point stays where it was. -
+// Moving: travel (+0x1e0) = drive matrix * (0, speed, 0); position += travel; then travel = position - the last
+// position (+0x250), which becomes the position. cs +0x10 = position, cs +0x20.. = the orientation (4 quads). -
+// +0x20d4 (a time) is zeroed when pad bytes +0x588 / +0x58a are pressed (mask 0xff00ff) with the slip (+0x2d4) over
+// 0.855556, else counts on by the frame count. - Headlights, while game +0x1b4160 is set and +0x580 is 1 or 2:
+// switches +0x202c / +0x2030 on (hierSetSwitch 1), the light (+0x2024) on (+0x34 = 1), placed at position +
+// orientation * (0, carLightOffY, carLightOffZ) (plightSetPosition) and aimed along row 1 of the matrix of (cs +0x60
+// + carLightP * pi / 180, cs +0x64, cs +0x68) (plightSetDirection). With game +0x1b4160 clear: the switches off and
+// the light's +0x34 = 0. - Then hdReparentCsGrid(cs), and with +0x20bc set hierSetCameraVehiclePos(&position,
+// +0x20c0). Frame 0x190: sp the rotated matrix, +0x40 an offset vector, +0x50 the attachment's place / the light
+// position, +0x60 the summed step, +0x80 / +0xc0 the light matrix / angles, +0xd0 / +0xd4 pointers kept, f20 at
+// +0x180. Registers: self (self) = this, orientation = +0xd0, position = +0x1d0, driveMatrix = +0x190, driveAngles =
+// +0x220, offset = sp +0x40, orthoTimer = +0x2ec, fp = the travel (+0x1e0), s0 = the step matrix (+0x110), later the
+// light position (sp +0x50); f20 = the speed. The entry saves only self and ra before taking this; the other saves
+// follow the resume point 0x1aace0.
 TMB_ROUTINE(0x1aacd0, "vehicleUpdatePosition__7Vehicle", calls, none)
 {
     uint64_t a0Value;

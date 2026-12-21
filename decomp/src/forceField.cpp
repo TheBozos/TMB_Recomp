@@ -42,7 +42,7 @@ TMB_ROUTINE(0x12ce70, "forceFieldInitBefore__Fv", leaf, none)
     call.write<int32_t>(0x4fbd70u, 0);
 }
 
-// forceFieldSetState(int)
+// void forceFieldSetState(int state)
 TMB_ROUTINE(0x12d030, "forceFieldSetState__Fi", leaf, none)
 {
     sdata->state = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
@@ -413,31 +413,27 @@ done:
 }
 TMB_RESUMES(0x12ce88, 0x12cf08u, 0x12cf3cu, 0x12cfb8u);
 // void forceFieldUpdate(void): animates the boss's force field (nothing without theBoss): its centre, its wobbling
-// scale, its shield model's switch and colour table, and the electric arcs drawn over it.
-// - Centre (sp +0x10) = mat * (bossShieldModelScale +0x10) + *pos (VU0: 3x3 multiply, then add).
-// - Phase f21 = count (unsigned, made float by halves when negative) * 0.15 for boss 1, else * 0.314.
-// - amplitude moves toward restAmplitude by 5% (in double precision: fptodp / dpmul by 0.05 at 0x4e5200 / dpadd /
-//   dptofp). The scale (sp +0x20) = scale * (1 + amplitude * (sin p, sin(p + 2.0944), -(sin p + sin(p + 2.0944))));
-//   its largest component goes to sp +0x1c.
-// - Boss 1: the model's switch (byte +8) off, the arc count 5, the model's scale (+0x20..+0x28) the new scale, the
-//   CLUT theCLUT (+0x800 while hitMemory) when state is set. When interval_926 has run out, a random r (rand() &
-//   0x7fff) and the state (jump table at 0x4e5210 for states 2..7; others: switch on, no CLUT, clutMod_924 0):
-//   2 / 3: clutMod = theCLUT (+0x200 unless the scale's y grew), interval and modCount 0; 4: clutMod theCLUT +0x200,
-//   interval (r & 31) + 5, modCount 4; 5 and 6: the same interval and modCount 4, then by r: theCLUT +0x200, or a
-//   16-frame (or longer) flash of +0x400 / +0x600, or modCount 2 with +0x800; 7: switch on for r over 8000, the CLUT
-//   +0x800 for r up to 4000 (else none), clutMod 0.
-// - Other bosses: clutMod 0, switch on, no arcs; state 2: arcs 1, the model's scale set, CLUT +0x400, switch off;
-//   state 7: arcs 1, CLUT +0x600; states 1 and 3..6 switch off. While hitMemory: arcs 10 when isHit else 2, and the
-//   CLUT one of theCLUT, +0x200, +0x400 by thirds of rand() & 0x7fff.
-// - With a CLUT: particleElectricArcOnSphere(&centre, mat, &scale, 1.0, 3.0, 0.3, clut, 8, arcs, rand(), 0x11,
-//   isTrueHitDir ? &hitDir : 0) and its handle kept in listFxHandles[count & 15] (else -1 there); listCLUTstates
-//   [count & 15] = the CLUT. Then for k = 1..15 the older arcs (index (count - k) & 15) are moved:
-//   electricArcPacketUpdate(handle, max(its CLUT, clutMod_924) + 32k, &centre, mat, &scale).
-// - Countdowns: isHit, hitMemory, interval_926 down by 1 when set; modCount_925 too, clutMod_924 = 0 when it is 0;
-//   isTrueHitDir = 0.
-// Registers: clut (clut) the CLUT picked; arcs (s3) the arc count, later 0x500000 (listCLUTstates' page); s2 0x500000
-// (scale's page), later &scale; s4 0x500000 (listFxHandles' page); s0 the amplitude as a double, then 1, then k.
-// f20 / f21 saved at sp +0x90 / +0x98.
+// scale, its shield model's switch and colour table, and the electric arcs drawn over it. - Centre (sp +0x10) = mat *
+// (bossShieldModelScale +0x10) + *pos (VU0: 3x3 multiply, then add). - Phase f21 = count (unsigned, made float by
+// halves when negative) * 0.15 for boss 1, else * 0.314. - amplitude moves toward restAmplitude by 5% (in double
+// precision: fptodp / dpmul by 0.05 at 0x4e5200 / dpadd / dptofp). The scale (sp +0x20) = scale * (1 + amplitude *
+// (sin p, sin(p + 2.0944), -(sin p + sin(p + 2.0944)))); its largest component goes to sp +0x1c. - Boss 1: the
+// model's switch (byte +8) off, the arc count 5, the model's scale (+0x20..+0x28) the new scale, the CLUT theCLUT
+// (+0x800 while hitMemory) when state is set. When interval_926 has run out, a random r (rand() & 0x7fff) and the
+// state (jump table at 0x4e5210 for states 2..7; others: switch on, no CLUT, clutMod_924 0): 2 / 3: clutMod = theCLUT
+// (+0x200 unless the scale's y grew), interval and modCount 0; 4: clutMod theCLUT +0x200, interval (r & 31) + 5,
+// modCount 4; 5 and 6: the same interval and modCount 4, then by r: theCLUT +0x200, or a 16-frame (or longer) flash
+// of +0x400 / +0x600, or modCount 2 with +0x800; 7: switch on for r over 8000, the CLUT +0x800 for r up to 4000 (else
+// none), clutMod 0. - Other bosses: clutMod 0, switch on, no arcs; state 2: arcs 1, the model's scale set, CLUT
+// +0x400, switch off; state 7: arcs 1, CLUT +0x600; states 1 and 3..6 switch off. While hitMemory: arcs 10 when isHit
+// else 2, and the CLUT one of theCLUT, +0x200, +0x400 by thirds of rand() & 0x7fff. - With a CLUT:
+// particleElectricArcOnSphere(&centre, mat, &scale, 1.0, 3.0, 0.3, clut, 8, arcs, rand(), 0x11, isTrueHitDir ?
+// &hitDir : 0) and its handle kept in listFxHandles[count & 15] (else -1 there); listCLUTstates [count & 15] = the
+// CLUT. Then for k = 1..15 the older arcs (index (count - k) & 15) are moved: electricArcPacketUpdate(handle, max(its
+// CLUT, clutMod_924) + 32k, &centre, mat, &scale). - Countdowns: isHit, hitMemory, interval_926 down by 1 when set;
+// modCount_925 too, clutMod_924 = 0 when it is 0; isTrueHitDir = 0. Registers: clut (clut) the CLUT picked; arcs (s3)
+// the arc count, later 0x500000 (listCLUTstates' page); s2 0x500000 (scale's page), later &scale; s4 0x500000
+// (listFxHandles' page); s0 the amplitude as a double, then 1, then k. f20 / f21 saved at sp +0x90 / +0x98.
 TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
 {
     uint32_t c0_15;

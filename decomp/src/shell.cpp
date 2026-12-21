@@ -41,7 +41,7 @@ using tmb::decomp::records::GameConst;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::FinalBoss;
 
-// Shell::GetLevelName()
+// char *Shell::GetLevelName(void)
 TMB_ROUTINE(0x162d68, "GetLevelName__5Shell", leaf, v0)
 {
     const uint32_t shell = call.arg(0);
@@ -60,7 +60,7 @@ TMB_ROUTINE(0x160ea8, "HasTimeElapsed__5Shell", leaf, v0)
     call.ret(0u);
 }
 
-// Shell::ResetShellStats()
+// void Shell::ResetShellStats(void)
 TMB_ROUTINE(0x161028, "ResetShellStats__5Shell", leaf, v0)
 {
     const uint32_t shell = call.arg(0);
@@ -76,7 +76,7 @@ TMB_ROUTINE(0x161028, "ResetShellStats__5Shell", leaf, v0)
     call.leave(4, (arg0 + 0x18000u)); // a0
 }
 
-// Shell::Use30HzMode()
+// int Shell::Use30HzMode(void)
 TMB_ROUTINE(0x162d60, "Use30HzMode__5Shell", leaf, v0)
 {
     call.ret(0u);
@@ -237,8 +237,8 @@ TMB_ROUTINE(0x15f5b8, "_$_5Shell", calls, none)
 TMB_RESUMES(0x15f5b8, 0x15f5e4u);
 TMB_WAITS(0x15f5b8);
 
-// _vramAddrs Shell::getVramAddr(void): 0xa8840 in 30 Hz mode (Use30HzMode); else 0x82a00 when the word at
-// this + 0x1a35c is 9, 0x69840 otherwise. s0 this.
+// _vramAddrs Shell::getVramAddr(void): 0xa8840 in 30 Hz mode (Use30HzMode); else 0x82a00 when the word at this +
+// 0x1a35c is 9, 0x69840 otherwise. s0 this.
 TMB_ROUTINE(0x162d00, "getVramAddr__5Shell", calls, none)
 {
     enum
@@ -323,8 +323,8 @@ TMB_ROUTINE(0x15f618, "InitRTState__5Shell", calls, none)
 TMB_RESUMES(0x15f618, 0x15f630u);
 TMB_WAITS(0x15f618);
 
-// void Shell::BootInitUi(void): InitGS(0), the game's Init, LoadUiTexture, timerInit(60), the shell's sound
-// banks (SoundManager at this + 0x1a0b0), then fontInit(0x82a00), tail-jumped to (the game's original). s0 this.
+// void Shell::BootInitUi(void): InitGS(0), the game's Init, LoadUiTexture, timerInit(60), the shell's sound banks
+// (SoundManager at this + 0x1a0b0), then fontInit(0x82a00), tail-jumped to (the game's original). s0 this.
 TMB_ROUTINE(0x161060, "BootInitUi__5Shell", calls, none)
 {
     enum
@@ -441,8 +441,8 @@ TMB_WAITS(0x161538);
 
 // void Shell::LoadUiTexture(void): \SHELL\SHELL1.RTX;1 (0x4e7c98) read to 0xb00000 (fileReadf), checked
 // (fileOnlyResFile), texmResInit(getVramAddr(), 0xb00000); \SHELL\SHELL1.TEX;1 (0x4e7cb0) inflated to 0xb00000
-// (zipInflateAll), checked (fileOnlyTexFile); then texmInit(getVramAddr()), tail-jumped to (the game's original).
-// s0 this.
+// (zipInflateAll), checked (fileOnlyTexFile); then texmInit(getVramAddr()), tail-jumped to (the game's original). s0
+// this.
 TMB_ROUTINE(0x1614c0, "LoadUiTexture__5Shell", calls, none)
 {
     enum
@@ -502,10 +502,10 @@ TMB_ROUTINE(0x1614c0, "LoadUiTexture__5Shell", calls, none)
 TMB_RESUMES(0x1614c0, 0x1614e0u, 0x1614ecu, 0x1614f4u, 0x161500u, 0x161510u, 0x16151cu, 0x161524u);
 TMB_WAITS(0x1614c0);
 
-// void Shell::InitBeforeUiDbLoad(void): this + 0x1a3a0 cleared; hierInit, hierSetVu1Regs, viewInit, the
-// ShellSound at this + 0x1a144 initialised, one view (viewSetNumViews(1), viewCreate(9, 0)); the game's camera
-// (game + 0x14c0d0) flagged (+0x43e0 = 1) and initialised (Camera::Init), then SetCameraPOV(camera, 0, 2),
-// tail-jumped to. s0 the camera's offset in the game, s1 this.
+// void Shell::InitBeforeUiDbLoad(void): this + 0x1a3a0 cleared; hierInit, hierSetVu1Regs, viewInit, the ShellSound at
+// this + 0x1a144 initialised, one view (viewSetNumViews(1), viewCreate(9, 0)); the game's camera (game + 0x14c0d0)
+// flagged (+0x43e0 = 1) and initialised (Camera::Init), then SetCameraPOV(camera, 0, 2), tail-jumped to. s0 the
+// camera's offset in the game, s1 this.
 TMB_ROUTINE(0x15f1d8, "InitBeforeUiDbLoad__5Shell", calls, none)
 {
     enum
@@ -1016,8 +1016,8 @@ TMB_WAITS(0x160100);
 // i (0x30 bytes apart from this + 0x3c0 m, its word i from this + 0x50 m) cleared: the word, the item's +0x1f90,
 // +0x1fb0 and three words +0x1fa0..+0x1fa8, of the item at this + 0x1e00 plus a fixed offset for menus 0, 1, 3, 4, 5,
 // 6 and 8 (+0x1a0, +0x560, +0xce0, +0x10a0, +0x1460, +0x1820, +0x1fa0: s1's own items), at the menu's own otherwise.
-// s1 this; a0 the menu's item (by 0x3c0), a2 its word (by 0x50), v1 this + 0x1e00 on, v0 the items left, a3 the
-// next menu; t0..t5, t1 the menu numbers compared, t6, t7 the two tables, t8 0x50, t9 0x3c0.
+// s1 this; a0 the menu's item (by 0x3c0), a2 its word (by 0x50), v1 this + 0x1e00 on, v0 the items left, a3 the next
+// menu; t0..t5, t1 the menu numbers compared, t6, t7 the two tables, t8 0x50, t9 0x3c0.
 TMB_ROUTINE(0x1624d8, "InitMenuItemsBefore__5Shell", calls, none)
 {
     uint64_t a3Value;
@@ -1144,11 +1144,11 @@ item:
 TMB_RESUMES(0x1624d8, 0x162528u, 0x162558u);
 
 // void Shell::InitMenuItemsAfter(void): the menu items made: a count per menu (100 words at sp, zeroed by memset,
-// then set: menu 0 9, 1, 2, 4 and 5 4, 3 0xb, 6 6, 7 0x11, 9 1, 10 7, 0x12 9, 0x16 7, 0x1e 4, 0x5a 6); for menu m's item i
-// (1 up to the count) a cs made (csCreate), kept at this + 0x3c0 m + 0x30 i + 0x1fb0 and, when made, added to the cs
-// list (hierCsAddToCsList) and the item created (Shell::CreateMenuItem(this, m, i, this + 0x3c0 m + 0x30 i +
-// 0x1fa0)). s5 this, s3 m (s6 its word's offset, s4 the next), s2 i, s1 0x30 i, s0 0x3c0 m (by HI1/LO1), fp 0x30,
-// s7 0x3c0.
+// then set: menu 0 9, 1, 2, 4 and 5 4, 3 0xb, 6 6, 7 0x11, 9 1, 10 7, 0x12 9, 0x16 7, 0x1e 4, 0x5a 6); for menu m's
+// item i (1 up to the count) a cs made (csCreate), kept at this + 0x3c0 m + 0x30 i + 0x1fb0 and, when made, added to
+// the cs list (hierCsAddToCsList) and the item created (Shell::CreateMenuItem(this, m, i, this + 0x3c0 m + 0x30 i +
+// 0x1fa0)). s5 this, s3 m (s6 its word's offset, s4 the next), s2 i, s1 0x30 i, s0 0x3c0 m (by HI1/LO1), fp 0x30, s7
+// 0x3c0.
 TMB_ROUTINE(0x162648, "InitMenuItemsAfter__5Shell", calls, none)
 {
     uint32_t s2Value;
@@ -1897,10 +1897,10 @@ length:
 TMB_RESUMES(0x162978, 0x1629ccu, 0x162a3cu, 0x162a88u, 0x162ac4u, 0x162adcu, 0x162af0u, 0x162b18u);
 
 // void Shell::LoadLevelDB(void): the level's .ngp file name built at sp: in game mode 0x15 (this + 0x18000 + 0x2354)
-// from whichLevel, below 0x15 from the mode's levelName entry (16 bytes each; formatFilename with "ngp", type 0), else
-// "host0:suburb.ngp" (0x4e7e80, sprintf). The file inflated to 0x980000 (zipInflateAll), the NGP file noted
-// (fileOnlyNgpFile(0x980000, size)), its trimmed name added (fileTrimPath, fileAddName). An empty whichLevel takes the
-// mode's levelName (strcpy). gWhichMicroSection one up; the level's database relocated (dbsRelocateFileZero at
+// from whichLevel, below 0x15 from the mode's levelName entry (16 bytes each; formatFilename with "ngp", type 0),
+// else "host0:suburb.ngp" (0x4e7e80, sprintf). The file inflated to 0x980000 (zipInflateAll), the NGP file noted
+// (fileOnlyNgpFile(0x980000, size)), its trimmed name added (fileTrimPath, fileAddName). An empty whichLevel takes
+// the mode's levelName (strcpy). gWhichMicroSection one up; the level's database relocated (dbsRelocateFileZero at
 // getVramAddr's address, commandLineLevelSelected), then whichLevel upper-cased in place (ctype 0x4f6211, bit 2, the
 // index a byte). s0 this then whichLevel, s1 whichLevel then the index, s2 0x420000 then 0x4f0000, s3 0x420000.
 TMB_ROUTINE(0x161ea0, "LoadLevelDB__5Shell", calls, none)
@@ -6393,16 +6393,16 @@ selected:
 }
 TMB_RESUMES(0x161100, 0x161124u, 0x161150u, 0x161178u, 0x1611a0u, 0x1611c8u, 0x1611f0u, 0x161218u, 0x161240u, 0x161268u, 0x161290u, 0x1612b8u, 0x1612e0u, 0x161308u, 0x161330u, 0x161358u, 0x161380u, 0x1613a8u, 0x1613d0u, 0x1613f8u, 0x161420u, 0x161448u);
 
-// void Shell::LoadLevelResTexture(void): the level's res texture file: its name from whichLevel (mode 0x15), the mode's
-// levelName (below 0x15; formatFilename with "rtx" (0x4facf8), type 0) or "host0:suburb.rtx" (0x4e7ce0); read (fileReadf) to 0x1b7fff0 and noted (fileOnlyResFile),
-// gWhichMicroSection one up. With commandLinePageCars set, each car's file (formatFilename with the same extension:
-// car 0x1e0 the PCAR name carName + 0x78, type 1; others carName + (car >> 5) * 8, type 2 (ACAR A); car >> 5 of 16
-// or more printed as unknown) read (fileReadf to getNextResLoadAddr) and added (fileAddResFile), gWhichMicroSection
-// one up each: in play kind 7 (shell + 0x18000 + 0x235c) both rounds' cars (the table at this + 0x19db4, rounds
-// +0x238c); else each player's car (this + 0x19da4, players +0x2360; type 1 below 3 players outside kind 4); then the
-// AI cars (this + 0x19db4: 2 in kinds 1, 2, 4 of mode 0x14, else +0x2368; car >> 5 below 18, type 2). Last
-// texmResInit(getVramAddr(this), 0x1b7fff0). s3 this, s0 the size, s1 the index, s2 the car or 0x18000, s4 the count, s5..s7 and
-// fp the bases.
+// void Shell::LoadLevelResTexture(void): the level's res texture file: its name from whichLevel (mode 0x15), the
+// mode's levelName (below 0x15; formatFilename with "rtx" (0x4facf8), type 0) or "host0:suburb.rtx" (0x4e7ce0); read
+// (fileReadf) to 0x1b7fff0 and noted (fileOnlyResFile), gWhichMicroSection one up. With commandLinePageCars set, each
+// car's file (formatFilename with the same extension: car 0x1e0 the PCAR name carName + 0x78, type 1; others carName
+// + (car >> 5) * 8, type 2 (ACAR A); car >> 5 of 16 or more printed as unknown) read (fileReadf to
+// getNextResLoadAddr) and added (fileAddResFile), gWhichMicroSection one up each: in play kind 7 (shell + 0x18000 +
+// 0x235c) both rounds' cars (the table at this + 0x19db4, rounds +0x238c); else each player's car (this + 0x19da4,
+// players +0x2360; type 1 below 3 players outside kind 4); then the AI cars (this + 0x19db4: 2 in kinds 1, 2, 4 of
+// mode 0x14, else +0x2368; car >> 5 below 18, type 2). Last texmResInit(getVramAddr(this), 0x1b7fff0). s3 this, s0
+// the size, s1 the index, s2 the car or 0x18000, s4 the count, s5..s7 and fp the bases.
 TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
 {
     uint32_t address;
@@ -6915,6 +6915,7 @@ initialised:
 TMB_RESUMES(0x1615a8, 0x161630u, 0x161648u, 0x161658u, 0x161668u, 0x1616c8u, 0x1616e0u, 0x161718u, 0x161738u, 0x161740u, 0x16174cu, 0x161754u, 0x161760u, 0x16177cu, 0x1617e8u, 0x161840u, 0x161860u, 0x161880u, 0x161888u, 0x161894u, 0x16189cu, 0x1618a8u, 0x1618c4u, 0x161960u, 0x16198cu, 0x161994u, 0x1619a0u, 0x1619a8u, 0x1619b4u, 0x1619d0u, 0x1619e8u, 0x1619f8u);
 TMB_WAITS(0x1615a8);
 
+// void Shell::LoadLevelTexture(void)
 // void Shell::LoadLevelTexTexture(void): the level's tex file: its name from whichLevel (mode 0x15), the mode's
 // levelName (below 0x15; formatFilename with "tex" (0x4fad00), type 0) or "host0:suburb.tex" (0x4e7db0); inflated (zipInflateAll) to 0x1b7fff0 and noted (fileOnlyTexFile),
 // gWhichMicroSection one up. With commandLinePageCars set, each car's file (formatFilename with the same extension:
@@ -7440,9 +7441,9 @@ TMB_WAITS(0x161a28);
 // (fileAddNgpFile), its trimmed name added (fileTrimPath, fileAddName) and gWhichMicroSection one up; in play kind 7
 // both rounds' cars (this + 0x19db4, rounds +0x238c), else the players' (this + 0x19da4) and then the AI cars (this +
 // 0x19db4: 2 in kinds 1, 2, 4 of mode 0x14, else +0x2368). Then g_dbsDisableNodeMask by play kind (the jump table at
-// 0x4e7f50, kinds 1..8): 1, 2, 3, 8 -> 0x10; 4 -> 0x40; 5 -> 0x20; 6, 7 -> 0x20 under 3 players (+0x2360), else
-// 0x80; others -> 0. Last dbInitDb(0x980000, getVramAddr(this)). s3 this, s0 the size, s1 the index, s2 the car or 0x18000, s4 the
-// count, s5..s7 and fp the bases.
+// 0x4e7f50, kinds 1..8): 1, 2, 3, 8 -> 0x10; 4 -> 0x40; 5 -> 0x20; 6, 7 -> 0x20 under 3 players (+0x2360), else 0x80;
+// others -> 0. Last dbInitDb(0x980000, getVramAddr(this)). s3 this, s0 the size, s1 the index, s2 the car or 0x18000,
+// s4 the count, s5..s7 and fp the bases.
 TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
 {
     uint32_t commandLinePageCars;

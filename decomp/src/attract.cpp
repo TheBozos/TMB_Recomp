@@ -32,6 +32,7 @@ using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::records::AttractPoint;
 using tmb::decomp::records::FVector;
 
+// int AttractPoint::addOccupant(Vehicle *vehicle)
 // addOccupant__12AttractPointP7Vehicle
 TMB_ROUTINE(0x108af8, "addOccupant__12AttractPointP7Vehicle", leaf, v0)
 {
@@ -43,6 +44,7 @@ TMB_ROUTINE(0x108af8, "addOccupant__12AttractPointP7Vehicle", leaf, v0)
     call.ret(value);
 }
 
+// void AttractorPoints::attractInitBeforeDbLoad(AttractPoint *attractPoints, StartPoint *startPoints)
 // attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint
 TMB_ROUTINE(0x108b98, "attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint", leaf, none)
 {
@@ -56,6 +58,7 @@ TMB_ROUTINE(0x108b98, "attractInitBeforeDbLoad__15AttractorPointsP12AttractPoint
     as<AttractorPoints>(attractorPoints)->numGroups = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
+// float AttractorPoints::attractGetMaxRangeForBeadBetweenGroups(int fromGroup, int toGroup)
 // attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii
 TMB_ROUTINE(0x108f40, "attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii", leaf, v0)
 {
@@ -451,8 +454,8 @@ TMB_RESUMES(0x108b08, 0x108b20u);
 // void AttractorPoints::attractInitAfterDbLoad(void): counts the points (attractiCountPoints(+0) into +0x248), takes
 // the number of groups (+0x250) from the game's AttractPointGroups (game + 0x15ba50, its +0x71a0) and for each group
 // its record (0x190 bytes each from game + 0x15ba50, into +8) and its int at +0x7080 (into +0x128); counts the start
-// points (attractiCountStartPoints(+4) into +0x24c), then attractClearStartPointTakenFlags (a tail jump). s0 this,
-// t0 the group, t1 this + 0x128, t2 this + 8, t3 game.
+// points (attractiCountStartPoints(+4) into +0x24c), then attractClearStartPointTakenFlags (a tail jump). s0 this, t0
+// the group, t1 this + 0x128, t2 this + 8, t3 game.
 TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
 {
     uint32_t attractGroupCount;
@@ -1024,12 +1027,12 @@ finish:
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x109ae8, 0x109b28u, 0x109b60u);
-// int AttractorPoints::attractGetGroupTestPointIsIn(fvector *p): the first group whose area holds p, else 0. Groups
-// i < +0x250 are taken through the index list +0x128[i]; the group's area is *(this + 8 + group * 4): +0 x, +4 y,
-// +8 floor z, +0x10 width, +0x14 depth, +0x1c rotation in whole degrees. Only areas whose floor is under p.z count.
-// A rotated area: matrix sp+0 = mathfRotMatrixRPH((0, 0, degrees * pi / 180)), local = matrix * (p.x - x, p.y - y,
-// p.z) (mathfMulVec into sp+0x50); inside when 0 < local.x < width and 0 < local.y < depth. An unrotated one: x <
-// p.x <= x + width and y < p.y <= y + depth. f20 0.0 (saved at sp+0x100), s2 this, s3 p, s5 i, s4 the group, s1 its
+// int AttractorPoints::attractGetGroupTestPointIsIn(_fvector *point): the first group whose area holds p, else 0.
+// Groups i < +0x250 are taken through the index list +0x128[i]; the group's area is *(this + 8 + group * 4): +0 x, +4
+// y, +8 floor z, +0x10 width, +0x14 depth, +0x1c rotation in whole degrees. Only areas whose floor is under p.z
+// count. A rotated area: matrix sp+0 = mathfRotMatrixRPH((0, 0, degrees * pi / 180)), local = matrix * (p.x - x, p.y
+// - y, p.z) (mathfMulVec into sp+0x50); inside when 0 < local.x < width and 0 < local.y < depth. An unrotated one: x
+// < p.x <= x + width and y < p.y <= y + depth. f20 0.0 (saved at sp+0x100), s2 this, s3 p, s5 i, s4 the group, s1 its
 // area pointer's address, s6 the result, fp this + 0x128, s7 this + 8, s0 sp+0x40 (the angle vector, then the local
 // offset).
 TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector", calls, none)
@@ -1716,11 +1719,11 @@ done:
 }
 TMB_RESUMES(0x109228, 0x109290u, 0x1092b4u, 0x1092ecu);
 
-// void AttractorPoints::attractGetStartPoint(void): picks a start point (attractGetStartPointInRange(this, lo, hi))
+// int AttractorPoints::attractGetStartPoint(void): picks a start point (attractGetStartPointInRange(this, lo, hi))
 // and marks it taken: the start list +4 holds 4-byte entries (+0 point index, +2 taken flag), the entry's flag = 1
 // (v0 is left the entry's point index). The range: game mode (game + 0x1b3db0) other than 3: 0..count-1 (count
-// +0x24c). Mode 3: with game + 0x1a6650 clear 0..3; else by game + 0x162ee0's +0xf8: 0 gives 0..1, under 3 gives 2..3,
-// else 4..count-1. s0 this, a1 game.
+// +0x24c). Mode 3: with game + 0x1a6650 clear 0..3; else by game + 0x162ee0's +0xf8: 0 gives 0..1, under 3 gives
+// 2..3, else 4..count-1. s0 this, a1 game.
 TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
 {
     uint32_t attractStartPoints;
@@ -1838,10 +1841,10 @@ mark:
 }
 TMB_RESUMES(0x109430, 0x1094d0u, 0x1094e8u);
 
-// int AttractorPoints::attractGetClosestStartPoint(fvector *p): the free start point (start list +4, 4-byte entries:
-// +0 point index, +2 taken flag; count +0x24c) whose point (0x20 bytes each in +0) is nearest p by mathfManhatDist
-// (under 1234567.0); if none, attractGetStartPoint(this) and its v0. f20 the best distance (saved at sp+0x60), s2
-// this, s4 p, s1 the entry index, s0 the point index, s3 the best, a1 the count.
+// int AttractorPoints::attractGetClosestStartPoint(_fvector *point): the free start point (start list +4, 4-byte
+// entries: +0 point index, +2 taken flag; count +0x24c) whose point (0x20 bytes each in +0) is nearest p by
+// mathfManhatDist (under 1234567.0); if none, attractGetStartPoint(this) and its v0. f20 the best distance (saved at
+// sp+0x60), s2 this, s4 p, s1 the entry index, s0 the point index, s3 the best, a1 the count.
 TMB_ROUTINE(0x109518, "attractGetClosestStartPoint__15AttractorPointsP8_fvector", calls, none)
 {
     uint32_t startPointEntry2;
@@ -1960,12 +1963,12 @@ done:
 }
 TMB_RESUMES(0x109518, 0x109558u, 0x109584u, 0x1095c0u);
 
-// int AttractorPoints::attractGetStartPointInRange(int lo, int hi): with lo < hi, a random start entry i =
-// mathfRand(lo, hi), redrawn up to hi - lo + 1 times while its taken flag (start list +4, 4-byte entries, +2) is set;
-// if still taken, the entries after it (wrapping from hi to lo) are tried in turn, up to hi - lo + 1 of them; when all
-// are taken attractClearStartPointTakenFlags(this) and i = mathfRand(lo, hi). Returns i. With lo >= hi: i = lo, and
-// the entry's point index (+0) = mathfRand(0, point count +0x248), or -1 when there are no points. s4 this, s3 lo, s1
-// hi, s0 i, s2 the tries, a1 the start list, a0 i * 4.
+// int AttractorPoints::attractGetStartPointInRange(int lowIndex, int highIndex): with lo < hi, a random start entry i
+// = mathfRand(lo, hi), redrawn up to hi - lo + 1 times while its taken flag (start list +4, 4-byte entries, +2) is
+// set; if still taken, the entries after it (wrapping from hi to lo) are tried in turn, up to hi - lo + 1 of them;
+// when all are taken attractClearStartPointTakenFlags(this) and i = mathfRand(lo, hi). Returns i. With lo >= hi: i =
+// lo, and the entry's point index (+0) = mathfRand(0, point count +0x248), or -1 when there are no points. s4 this,
+// s3 lo, s1 hi, s0 i, s2 the tries, a1 the start list, a0 i * 4.
 TMB_ROUTINE(0x1095f0, "attractGetStartPointInRange__15AttractorPointsii", calls, none)
 {
     uint64_t taken5;

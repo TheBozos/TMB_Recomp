@@ -90,7 +90,7 @@ TMB_ROUTINE(0x1d8488, "inputGetCtlPadState__Fi", leaf, v0)
     call.leave(4, ((arg0 << 2) + 0x66fb60u)); // a0
 }
 
-// inputGetPadSlot(int)
+// int inputGetPadSlot(int pad)
 TMB_ROUTINE(0x1d91d8, "inputGetPadSlot__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -101,7 +101,7 @@ TMB_ROUTINE(0x1d91d8, "inputGetPadSlot__Fi", leaf, v0)
     call.leave(4, ((arg0 << 2) + 0x66fb40u)); // a0
 }
 
-// inputClearLogitechCombo(int)
+// int inputClearLogitechCombo(int device)
 TMB_ROUTINE(0x1d9c18, "inputClearLogitechCombo__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -112,7 +112,7 @@ TMB_ROUTINE(0x1d9c18, "inputClearLogitechCombo__Fi", leaf, v0)
     call.leave(4, ((arg0 << 2) + 0x670470u)); // a0
 }
 
-// inputUsingActuator(int)
+// int inputUsingActuator(int pad)
 TMB_ROUTINE(0x1d82c8, "inputUsingActuator__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -134,7 +134,7 @@ TMB_ROUTINE(0x1d8368, "inputUseLgActuator__Fib", leaf, v0)
     call.leave(4, ((arg0 << 2) + 0x66fd90u)); // a0
 }
 
-// inputIsCtlAvailable(int, bool)
+// int inputIsCtlAvailable(int pad, bool optionFlag)
 TMB_ROUTINE(0x1d8418, "inputIsCtlAvailable__Fib", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -145,7 +145,7 @@ TMB_ROUTINE(0x1d8418, "inputIsCtlAvailable__Fib", leaf, v0)
     call.leave(4, ((arg0 << 2) + 0x66fcc0u)); // a0
 }
 
-// inputGetPadType(int)
+// int inputGetPadType(int pad)
 TMB_ROUTINE(0x1d8470, "inputGetPadType__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -167,7 +167,7 @@ TMB_ROUTINE(0x1d8640, "inputGetAlternateButtons__Fi", leaf, v0)
     call.leave(4, ((arg0 << 2) + 0x66fc20u)); // a0
 }
 
-// inputGetPadPort(int)
+// int inputGetPadPort(int pad)
 TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -178,7 +178,7 @@ TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, v0)
     call.leave(4, ((arg0 << 2) + 0x66fb20u)); // a0
 }
 
-// inputGetLogitechCombo(int)
+// int inputGetLogitechCombo(int device)
 TMB_ROUTINE(0x1d9c00, "inputGetLogitechCombo__Fi", leaf, v0)
 {
     const uint32_t arg0 = call.arg(0);
@@ -1057,14 +1057,14 @@ TMB_ROUTINE(0x1d8a00, "inputGetAnalogButton__Fii", leaf, v0)
     call.move(v0, a1);
 }
 // void inputUpdate(void): per port (0..1) and slot (0..3): with the pad of portAndSlotMap[port][slot] open
-// (padPortOpen[pad]), inputUpdateState(port, slot), then its two actuator timers (actDuration[pad][0..1]) count
-// down; one reaching 0 clears its actDirect byte (actDirect + slot * 6 .. as the original indexes, s2 the row
-// offset) and resends it (0x205bb0(port, slot, actDirect row), likely scePadSetActDirect). Then 0x1d78d0 (unnamed
-// in symbols.h). With padInputMode 0, the key repeat for keys 0..7: inputAnyKey(k) not held clears
-// keyWasAlreadyDown[k]; held and already down counts keyInterval[k] up and, past keyRepeatTime[k], restarts it at 0
-// with keyRepeatTime[k] = 300; held and not yet down clears keyInterval[k]. sp+0 the next port, s7 the port, s4
-// the slot, fp port * 16, s0 the pad then its timer, s1 its actDirect byte, s5 the timer count, s3 slot + 1, s6
-// actDirect; for the keys s5 the key, s0 keyInterval, s1 keyRepeatTime, s2 keyWasAlreadyDown, s3 the offset, s6 300.
+// (padPortOpen[pad]), inputUpdateState(port, slot), then its two actuator timers (actDuration[pad][0..1]) count down;
+// one reaching 0 clears its actDirect byte (actDirect + slot * 6 .. as the original indexes, s2 the row offset) and
+// resends it (0x205bb0(port, slot, actDirect row), likely scePadSetActDirect). Then 0x1d78d0 (unnamed in symbols.h).
+// With padInputMode 0, the key repeat for keys 0..7: inputAnyKey(k) not held clears keyWasAlreadyDown[k]; held and
+// already down counts keyInterval[k] up and, past keyRepeatTime[k], restarts it at 0 with keyRepeatTime[k] = 300;
+// held and not yet down clears keyInterval[k]. sp+0 the next port, s7 the port, s4 the slot, fp port * 16, s0 the pad
+// then its timer, s1 its actDirect byte, s5 the timer count, s3 slot + 1, s6 actDirect; for the keys s5 the key, s0
+// keyInterval, s1 keyRepeatTime, s2 keyWasAlreadyDown, s3 the offset, s6 300.
 TMB_ROUTINE(0x1d7208, "inputUpdate__Fv", calls, none)
 {
     uint32_t actDuration;
@@ -3347,20 +3347,20 @@ done:
 }
 TMB_RESUMES(0x1d8da8, 0x1d8dd0u, 0x1d8fa0u);
 
-// void inputInit(void): loads the IOP modules and opens the pads. The module arguments at sp+0: "rpc_priority =
-// 58" then "stream_priority = 59" (sprintf, each NUL-terminated, length s1). 0x2281b0 (module load, path, arg
-// length, args) for SIO2MAN, MTAPMAN, MCMAN, MCSERV, PADMAN, LIBSD, 989SND (with the arguments), USBD and LGDEV
-// (cdrom0: MOD paths). Then the unnamed library calls 0x206250(), 0x2064d0(0), 0x2064d0(2), 0x204fb0(0),
-// 0x2066f8(), 0x20f8f8(). For pads 0..7: padReady 0, playerToPad = pad * 2, useActuator 0, useLgActuator 1,
-// inputClearInputs(pad), alternateButtons and termId 0, actAlign and actDirect rows (6 bytes) zeroed. For ports
-// 0..1 and slots 0..3: portAndSlotMap[port][slot] = port + slot * 2 (s0), padSlotMap = slot, padPortMap = port,
-// padPortOpen = (0x205210(port, slot, padDMABuf + (port * 4 + slot) * 0x100) > 0) (port open), padState and
-// padPhase 0 (8-byte strides as the original). numUsbDevices = 0 and, for USB devices 0..3, the force-feedback and
-// combo tables are reset (usbDeviceId -1, effect ids -1, largeActuatorPeriod 100, springSaturation 150, springCoefficient
-// 255, collisionDuration 50, collisionMagnitude 150, collisionDirection 90, smallActuatorDuration 50,
+// void inputInit(void): loads the IOP modules and opens the pads. The module arguments at sp+0: "rpc_priority = 58"
+// then "stream_priority = 59" (sprintf, each NUL-terminated, length s1). 0x2281b0 (module load, path, arg length,
+// args) for SIO2MAN, MTAPMAN, MCMAN, MCSERV, PADMAN, LIBSD, 989SND (with the arguments), USBD and LGDEV (cdrom0: MOD
+// paths). Then the unnamed library calls 0x206250(), 0x2064d0(0), 0x2064d0(2), 0x204fb0(0), 0x2066f8(), 0x20f8f8().
+// For pads 0..7: padReady 0, playerToPad = pad * 2, useActuator 0, useLgActuator 1, inputClearInputs(pad),
+// alternateButtons and termId 0, actAlign and actDirect rows (6 bytes) zeroed. For ports 0..1 and slots 0..3:
+// portAndSlotMap[port][slot] = port + slot * 2 (s0), padSlotMap = slot, padPortMap = port, padPortOpen =
+// (0x205210(port, slot, padDMABuf + (port * 4 + slot) * 0x100) > 0) (port open), padState and padPhase 0 (8-byte
+// strides as the original). numUsbDevices = 0 and, for USB devices 0..3, the force-feedback and combo tables are
+// reset (usbDeviceId -1, effect ids -1, largeActuatorPeriod 100, springSaturation 150, springCoefficient 255,
+// collisionDuration 50, collisionMagnitude 150, collisionDirection 90, smallActuatorDuration 50,
 // smallActuatorMagnitude 30, largeActuatorDuration 50, largeActuatorMagnitude 150, largeActuatorDirection 90,
-// lgTurningFriction 1.0f, springDeadband 1, the rest 0). a3 kept in a 128-bit slot at sp+0xa0 across the port
-// call; sp+0x80 the next port, sp+0x84..0x9c and sp+0xb0 table pointers.
+// lgTurningFriction 1.0f, springDeadband 1, the rest 0). a3 kept in a 128-bit slot at sp+0xa0 across the port call;
+// sp+0x80 the next port, sp+0x84..0x9c and sp+0xb0 table pointers.
 TMB_ROUTINE(0x1d6bc0, "inputInit__Fv", calls, none)
 {
     uint32_t v0Value13;

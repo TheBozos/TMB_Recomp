@@ -256,7 +256,7 @@ TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
         as<QwData>(writeCursor)->word2 = call.reg(t2);
     matrixSetList = 0;
     if (call.reg64(s7) != 0)
-        call.leave64(t0, call.reg64(v1));
+        matrixSetList.setFull(call.reg64(v1));
     if (call.reg64(t4) != 0)
     {
         {
@@ -367,7 +367,7 @@ base:
     {
         call.ctx->r[t3] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         call.leave(t3, 0x60010000);
-        if (call.reg64(t0) == 0)
+        if (matrixSetList.full() == 0)
             goto offsets;
         {
             const uint64_t matrixIndex = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->matrixIndex)));
@@ -401,7 +401,7 @@ offsets:
         call.write<uint32_t>(writeCursor + 0x1c, call.reg(t4));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac54))
         call.write<uint32_t>(writeCursor + 0x18, call.reg(t3));
-    if (call.reg64(t0) != 0)
+    if (matrixSetList.full() != 0)
     {
         call.leave64(t4, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanOffsetX))));
         call.leave64(v0, call.reg64(v0) & 0x1ull);
@@ -461,7 +461,7 @@ scale:
     // type: a1 QwData
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eacec))
         call.write<uint32_t>(writeCursor + 0x2c, f[5]);
-    if (call.reg64(t0) != 0)
+    if (matrixSetList.full() != 0)
     {
         {
             chanColorR = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(hierObj)->chanColorR)));
@@ -528,7 +528,7 @@ tint:
     writeCursor = writeCursor + 0x30;
     if (call.reg64(t3) != 0)
     {
-        call.leave64(v0, call.reg64(fp) & 0x10ull);
+        call.leave64(v0, objectFlags.full() & 0x10ull);
         if (call.reg64(t4) == 0)
             goto extraBlock;
         if (call.reg64(v0) != 0)
@@ -553,7 +553,7 @@ tint:
             call.write<uint32_t>(writeCursor - 0x8, f[1]);
     }
 extraBlock:
-    if (call.reg64(s4) != 0)
+    if (extraCursor.full() != 0)
     {
         // type: s4 QwData
         {
@@ -653,7 +653,7 @@ vu0Block:
 count:
     // type: a0 Vu1DmaPkt
     call.leave(v0, as<Vu1DmaPkt>(packetState)->cursor);
-    call.leave64(t1, call.reg64(fp) & 0x1000ull);
+    call.leave64(t1, objectFlags.full() & 0x1000ull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaea0))
         as<QwData>(call.reg(v0))->half0 = quadwordCount;
     if (call.reg64(t1) != 0)
@@ -671,7 +671,7 @@ count:
         call.leave(t4, objectFlags >> 1);
         call.leave(t2, 1);
         call.leave(v1, objectFlags >> 5);
-        call.leave64(t6, call.reg64(fp) & 0x100ull);
+        call.leave64(t6, objectFlags.full() & 0x100ull);
         if (call.reg64(v0) != 0)
         {
             tmb::decomp::lifted::ld128(call, (hierScratch + 0x1e0), &call.ctx->r[t1]);

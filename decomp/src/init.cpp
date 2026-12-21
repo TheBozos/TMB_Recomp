@@ -570,7 +570,7 @@ afterNextBit1:
         call.leave(v1, bitsShr15);
         call.leave(a0, bitsShr13);
         call.leave(a1, 0x4e0000);
-        call.leave64(s1, extBits);
+        extensionBits.setFull(extBits);
         bits = extensionBits;
         call.leave64(s2, horizontalSizeExt);
         horizontalSizeExtSaved = call.reg(s2);
@@ -623,7 +623,7 @@ afterNextBit2:
         call.leave(a3, 0x4e0000);
         call.leave(t0, profile_and_level_indication);
         call.leave(s0, vbvSizeExt);
-        call.leave64(s1, extBits2);
+        extensionBits.setFull(extBits2);
         bits = extensionBits;
     }
     if (wide(profile_and_level_indication) != 0x48ull)
@@ -1199,9 +1199,9 @@ sameSize:
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
-        call.leave64(s6, savedS6);
+        widthPage.setFull(savedS6);
         picWidthPage = widthPage;
-        call.leave64(s7, savedS7);
+        heightPage.setFull(savedS7);
         picHeightPage = heightPage;
         call.leave64(fp, savedFp);
     }

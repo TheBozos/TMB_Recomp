@@ -331,7 +331,7 @@ TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
         call.leave(v0, 1);
         call.leave(v1, tsCount);
         entryIndex = 0;
-        call.leave64(s2, videoDec);
+        videoBuf.setFull(videoDec);
     }
     if (static_cast<int64_t>(wide(tsCount)) > 0)
     {
@@ -491,7 +491,7 @@ TMB_ROUTINE(0x202740, "viBufBeginPut__FP5ViBufPPUcPiT1T2", calls, none)
         const uint64_t videoDec = call.reg64(a0);
         const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->sema;
         call.leave(a0, sema);
-        call.leave64(s0, videoDec);
+        videoBuf.setFull(videoDec);
         call.leave64(s1, len0);
         call.leave64(s2, len1);
         call.leave64(s3, ptr0);
@@ -605,7 +605,7 @@ TMB_ROUTINE(0x202828, "viBufEndPut__FP5ViBufi", calls, none)
         const uint64_t videoDec = call.reg64(a0);
         const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->sema;
         call.leave(a0, sema);
-        call.leave64(s0, videoDec);
+        videoBuf.setFull(videoDec);
         call.leave64(s1, size);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
@@ -713,7 +713,7 @@ TMB_ROUTINE(0x202878, "viBufAddDMA__FP5ViBuf", calls, none)
         const uint64_t videoDec = call.reg64(a0);
         const uint32_t sema = as<VideoDec>(static_cast<uint32_t>(videoDec) - 0x48)->sema;
         call.leave(a0, sema);
-        call.leave64(s2, videoDec);
+        videoBuf.setFull(videoDec);
         call.leave(s6, 0);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
@@ -789,7 +789,7 @@ afterWaitSema:
             call.leave(a0, fullBlockBytes);
             call.leave(s3, fullBlocks);
         }
-        call.leave64(s0, ctx->hi);
+        blockIndex.setFull(ctx->hi);
         as<VideoDec>(videoBuf - 0x48)->readBytes = readBytes2;
         if (static_cast<int64_t>(wide(fullBlocks)) > 0)
         {
@@ -932,7 +932,7 @@ TMB_ROUTINE(0x202a68, "viBufStopDMA__FP5ViBuf", calls, none)
         const uint64_t viBuf = call.reg64(a0);
         const uint32_t sema = as<ViBuf>(static_cast<uint32_t>(viBuf))->sema;
         call.leave(a0, sema);
-        call.leave64(s0, viBuf);
+        videoBuf.setFull(viBuf);
     }
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
@@ -1122,7 +1122,7 @@ TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
         call.leave(a1, envD4Chcr);
         call.leave(a2, envD4Qwc);
         call.leave(a3, envD4Madr);
-        call.leave64(s0, viBuf);
+        videoBuf.setFull(viBuf);
         restartAddr = restartMadr;
         call.leave64(s3, restartChcr);
         call.leave(s4, envD4Tadr);
@@ -1133,7 +1133,7 @@ TMB_ROUTINE(0x202b68, "viBufRestartDMA__FP5ViBuf", calls, none)
 afterWaitSema:
     {
         data = as<ViBuf>(videoBuf)->data;
-        madrBeforeData = call.reg64(s2) < wide(data);
+        madrBeforeData = restartAddr.full() < wide(data);
         call.leave(v0, madrBeforeData);
         call.leave(a3, data);
         call.leave(t0, 0xfff0000);
@@ -1226,10 +1226,10 @@ afterWaitSema:
     else
     {
     otherBlock:
-        if (call.callGuest(8, kGetFIFOindex, kAfterIndexOfMadr, {argIn(a1, as<ViBuf>(videoBuf)->envD4Madr), argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kGetFIFOindex, kAfterIndexOfMadr, {argIn(a1, as<ViBuf>(videoBuf)->envD4Madr), argIn64(a0, videoBuf.full())})) return;
     afterIndexOfMadr:
         call.move(s1, v0);
-        if (call.callGuest(8, kGetFIFOindex, kAfterIndexOfStart, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
+        if (call.callGuest(8, kGetFIFOindex, kAfterIndexOfStart, {argIn64(a0, videoBuf.full()), argIn64(a1, restartAddr.full())})) return;
     afterIndexOfStart:
         call.move(t6, v0);
         call.leave(t1, 0xfff0000);
@@ -1314,7 +1314,7 @@ afterWaitSema:
             call.leave64(s3, chcrWithTagId2 | 0x100ull);
             if (static_cast<int64_t>(hi4) >= 0)
             {
-                if (call.reg64(t4) == 0)
+                if (blockSize.full() == 0)
                 {
                     ctx->pc = 0x202d50;
                     bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -1717,8 +1717,8 @@ TMB_ROUTINE(0x202fc0, "viBufModifyPts__FP5ViBufP9TimeStamp", calls, none)
         call.leave(v0, wtTsMinusCountTsPlusNTs);
         call.leave(a1, countTs);
         call.leave(t1, nTs);
-        call.leave64(t3, viBuf);
-        call.leave64(t5, newTs);
+        videoBuf.setFull(viBuf);
+        newTimeStamp.setFull(newTs);
         call.leave(t8, 1);
     }
     if (wide(nTs) == 0)
@@ -1768,7 +1768,7 @@ oldest:
 nextTs:
     // type: a1 TimeStamp
     call.leave(a0, as<TimeStamp>(call.reg(a1))->pos);
-    if (call.reg64(t2) == 0)
+    if (ringSize.full() == 0)
     {
         ctx->pc = 0x203048;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -1787,7 +1787,7 @@ overlap:
     call.leave(v0, pos + call.reg(a3));
     if (call.reg64(v1) != 0)
     {
-        if (call.reg64(t2) == call.reg64(t7))
+        if (ringSize.full() == call.reg64(t7))
         {
             ctx->pc = 0x203070;
             bozo_break(call.ram, call.ctx, call.rt, 0x7);
@@ -2095,9 +2095,9 @@ TMB_ROUTINE(0x203220, "viBufGetTs__FP5ViBufP9TimeStamp", calls, none)
         const uint64_t viBuf = call.reg64(a0);
         call.leave64(v0, 0x1000b410ull);
         call.leave64(v1, 0x10002020ull);
-        call.leave64(s2, viBuf);
+        videoBuf.setFull(viBuf);
         call.leave(s4, 0);
-        call.leave64(s5, timeStamp2);
+        timeStampOut.setFull(timeStamp2);
     }
     call.leave(s0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(v0)));
     call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(v1)));
@@ -2135,7 +2135,7 @@ afterWaitSema:
         call.leave(s0, readAddrPlusRing);
         call.leave(s1, bitBytes);
     }
-    if (call.reg64(s3) == 0)
+    if (ringSize.full() == 0)
     {
         ctx->pc = 0x2032b8;
         bozo_break(call.ram, call.ctx, call.rt, 0x7);

@@ -2129,7 +2129,7 @@ TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
     pointZ = eoZ ^ 0x80000000;
     f[2] = pointZ;
     as<HierCtrlNodeFrame>(call.sp())->pointX = pointX2;
-    call.leave(v0, call.reg64(index) < call.reg64(v0));
+    call.leave(v0, testIndex.full() < call.reg64(v0));
     as<HierCtrlNodeFrame>(call.sp())->pointY = pointY;
     as<HierCtrlNodeFrame>(call.sp())->pointZ = pointZ;
     if (call.reg64(v0) == 0)
@@ -2222,11 +2222,11 @@ afterBspPointTest:
         call.leave64(passed, 0);
 testDone:
     call.leave(v0, testIndex + 1);
-    call.leave64(index, call.reg64(v0) & 0xffull);
+    testIndex.setFull(call.reg64(v0) & 0xffull);
     if (call.reg64(passed) == 0)
         goto failed;
     call.leave(v0, call.read<uint8_t>((ctrlNode + 0xc)));
-    call.leave(v0, call.reg64(index) < call.reg64(v0));
+    call.leave(v0, testIndex.full() < call.reg64(v0));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, call.read<uint8_t>((ctrlNode + 0xe)));
@@ -2732,7 +2732,7 @@ nextCsObject:
 afterObjectUpdate:
     call.leave(v0, hierCsPool + viewIndex);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
-    if (call.reg64(v1) != call.reg64(view))
+    if (call.reg64(v1) != viewIndex.full())
     {
         // type: s0 HierCsPool
         f[0] = as<HierCsPool>(hierCsPool)->otherViewScale;
@@ -2980,7 +2980,7 @@ afterTexmRestoreCache:
     call.leave64(s4, as<Hier2pFrame>(call.sp())->savedS4);
     call.leave64(s3, as<Hier2pFrame>(call.sp())->savedS3);
     call.leave64(s2, as<Hier2pFrame>(call.sp())->savedS2);
-    call.leave64(view, as<Hier2pFrame>(call.sp())->savedView);
+    viewIndex.setFull(as<Hier2pFrame>(call.sp())->savedView);
     savedS0 = as<Hier2pFrame>(call.sp())->savedS0;
     call.leave64(s0, savedS0);
     hierCsPool = call.reg(s0);
@@ -3338,7 +3338,7 @@ done:
 epilogue:
     call.leave64(nextDepth, as<HierScaleNodeFrame>(call.sp())->savedNextDepth);
     call.leave64(depth, as<HierScaleNodeFrame>(call.sp())->savedDepth);
-    call.leave64(node, as<HierScaleNodeFrame>(call.sp())->savedNode);
+    scaleNode.setFull(as<HierScaleNodeFrame>(call.sp())->savedNode);
     call.leave64(s0, as<HierScaleNodeFrame>(call.sp())->savedS0);
     f[20] = as<HierScaleNodeFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xf0);
@@ -4142,7 +4142,7 @@ textureLoop:
     if (call.callGuest(8, kTexmGetTextureAddrs, kTextureAdded)) return;
 textureAdded:
     call.leave(v0, call.read<uint16_t>((hierObject + 0x5a)));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v0, static_cast<int64_t>(textureIndex.full()) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(a1, 0x30);
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }
     goto lights;
@@ -4182,7 +4182,7 @@ mipPlaceholderAdded:
 noMips:
     call.leave(v0, call.read<uint16_t>((hierObject + 0x5a)));
 nextTexture:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v0, static_cast<int64_t>(textureIndex.full()) < static_cast<int64_t>(call.reg64(v0)));
     call.move(a0, packet);
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kPlaceholderLoop)) { return; } goto placeholderLoop; }
 lights:
@@ -4668,7 +4668,7 @@ dmacOff:
         const uint32_t gCameraVehicle = viewOffset + sym::cameraVehiclePos.address;
         sdata->lastGsCtx = 0;
         sdata->gCameraVehicle = gCameraVehicle;
-        const uint64_t view = call.reg64(s4);
+        const uint64_t view = viewIndex.full();
         // type: hierScratchpad4 HierScratchpad
         as<HierScratchpad>(0x70000000u)->vu1Size = 0;
         // type: hierScratchpad6 HierScratchpad
@@ -4702,9 +4702,9 @@ gotViews:
          if (call.callGuest(8, kFogAdjust, kFogSet)) return;
     }
 fogSet:
-    if (call.callGuest(8, kFogUpdate, kFogUpdated, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kFogUpdate, kFogUpdated, {argIn64(a0, viewIndex.full())})) return;
 fogUpdated:
-    if (call.callGuest(8, kParticleGetLensFlareInfo, kGotFlares, {argIn(a0, sym::lensFlareListPtr), argIn(a1, sym::lensFlareListIndex), argIn64(a2, call.reg64(s4))})) return;
+    if (call.callGuest(8, kParticleGetLensFlareInfo, kGotFlares, {argIn(a0, sym::lensFlareListPtr), argIn(a1, sym::lensFlareListIndex), argIn64(a2, viewIndex.full())})) return;
 gotFlares:
      if (call.callGuest(8, kPlightIsActive, kLightChecked)) return;
 lightChecked:
@@ -4714,7 +4714,7 @@ lightChecked:
     }
     else
     {
-        if (call.callGuest(8, kPlightClosestPts, kLightPoints, {argIn64(a0, call.reg64(s4))})) return;
+        if (call.callGuest(8, kPlightClosestPts, kLightPoints, {argIn64(a0, viewIndex.full())})) return;
     lightPoints:
         call.leave(a0, 0);
     }
@@ -4855,7 +4855,7 @@ lightFlag:
     tree1Updated:
         {
             const uint32_t world2 = sdata->world;
-            const uint64_t view2 = call.reg64(s4);
+            const uint64_t view2 = viewIndex.full();
             const uint32_t worldCtx4 = element<&GameData::worldCtx>(world2 + 0x4);
             call.leave(v0, world2);
             if (call.callGuest(8, kHierTraverseAsm, kTree1Drawn, {argIn(a0, worldCtx4), argIn64(a1, view2)})) return;
@@ -4893,7 +4893,7 @@ tree2:
     tree2Updated:
         {
             const uint32_t hierWorldCtx = sdata->world;
-            const uint64_t view3 = call.reg64(s4);
+            const uint64_t view3 = viewIndex.full();
             // type: hierWorldCtx HierWorldCtx
             const uint32_t skyCs12 = as<HierWorldCtx>(hierWorldCtx)->skyCs1;
             call.leave(v0, hierWorldCtx);
@@ -4933,7 +4933,7 @@ tree3:
     tree3Updated:
         {
             const uint32_t hierWorldCtx3 = sdata->world;
-            const uint64_t view4 = call.reg64(s4);
+            const uint64_t view4 = viewIndex.full();
             // type: hierWorldCtx3 HierWorldCtx
             const uint32_t skyCs23 = as<HierWorldCtx>(hierWorldCtx3)->skyCs2;
             call.leave(v0, hierWorldCtx3);
@@ -4959,7 +4959,7 @@ root:
             ctx->pc = 0x1d31c4;
             bozo_vu0_callms(call.ram, call.ctx, call.rt, kTraverseRootProgram);
         }
-        if (call.callGuest(8, kHierTraverseAsm, kRootDrawn, {argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kHierTraverseAsm, kRootDrawn, {argIn64(a1, viewIndex.full())})) return;
     }
 rootDrawn:
      if (call.callGuest(8, kHierCsGetList, kGotList)) return;
@@ -5000,7 +5000,7 @@ nodeUpdated:
         call.leave(v0, ownerViewAt);
         call.leave64(v1, ownerView);
     }
-    if (ownerView != call.reg64(s4))
+    if (ownerView != viewIndex.full())
     {
         // type: s0 HierCsPool
         f[0] = as<HierCsPool>(call.reg(s0))->otherViewScale;
@@ -5020,7 +5020,7 @@ nodeDraw:
         // type: hierScratchpad5 HierScratchpad
         as<HierScratchpad>(0x70000000u)->extraBlock = call.reg(s0);
         const uint64_t hierarchy = call.reg64(s0);
-        const uint64_t view5 = call.reg64(s4);
+        const uint64_t view5 = viewIndex.full();
         const uint32_t viewBits = as<HierCsPool>(call.reg(s0))->viewBits;
         const uint64_t viewBits2 = wide(viewBits) & call.reg64(s1);
         // type: s0 HierCsPool
@@ -5230,7 +5230,7 @@ vifChecked:
 enable:
     if (call.callGuest(8, kEnableDmac, kFogBack, {argIn(a0, 1)})) return;
 fogBack:
-    if (call.callGuest(8, kViewIsRearView, kRearViewChecked2, {argIn64(a0, call.reg64(s4))})) return;
+    if (call.callGuest(8, kViewIsRearView, kRearViewChecked2, {argIn64(a0, viewIndex.full())})) return;
 rearViewChecked2:
     if (call.reg64(v0) != 0)
     {
@@ -5258,13 +5258,13 @@ rearViewChecked2:
         call.leave(a0, sdata->lensFlareListIndex);
     }
 flareCount:
-    if (call.callGuest(8, kParticleSetLensFlareNumEntries, kFlaresSet, {argIn64(a1, call.reg64(s4))})) return;
+    if (call.callGuest(8, kParticleSetLensFlareNumEntries, kFlaresSet, {argIn64(a1, viewIndex.full())})) return;
 flaresSet:
     if (call.callGuest(8, kTexmRestoreCache, kRestored, {argIn(a0, 0x70000000)})) return;
 restored:
     call.leave64(ra, as<HierFrame>(call.sp())->savedRa);
     call.leave64(s5, as<HierFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<HierFrame>(call.sp())->savedS4);
+    viewIndex.setFull(as<HierFrame>(call.sp())->savedS4);
     call.leave64(s3, as<HierFrame>(call.sp())->savedS3);
     call.leave64(s2, as<HierFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HierFrame>(call.sp())->savedS1);

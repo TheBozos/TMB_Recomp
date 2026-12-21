@@ -2200,7 +2200,7 @@ afterBoundFAngle2:
 L_126c54:
     // type: s2 AttractPoint
     call.leave(s3, call.reg(s3) - 0x1);
-    if (static_cast<int64_t>(call.reg64(s1)) < 0)
+    if (static_cast<int64_t>(linkCursor.full()) < 0)
     {
         const uint32_t linkCount2 = as<AttractPoint>(attractPointSaved)->linkCount;
         const uint32_t linkCount2Minus1 = linkCount2 - 0x1;
@@ -2436,7 +2436,7 @@ L_1271f4:
     call.leave64(s7, as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS7);
     call.leave64(s6, as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS6);
     call.leave64(s5, as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS4);
+    linkCursor.setFull(as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS4);
     call.leave64(s3, as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS3);
     call.leave64(s2, as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS2);
     call.leave64(s1, as<DriverDriverGetNextClosestPointToLookAheadVectorFrame>(call.sp())->savedS1);
@@ -3378,10 +3378,10 @@ L_1274a0:
     call.leave64(s7, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS7);
     call.leave64(s6, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS6);
     call.leave64(s5, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS4);
+    pointLinks.setFull(as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS4);
     call.leave64(s3, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS3);
     call.leave64(s2, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS1);
+    linkCursor.setFull(as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS1);
     call.leave64(s0, as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedS0);
     f[22] = as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedF22;
     f[21] = as<DriverDriverGetNextClosestPointToLookAheadPosFrame>(call.sp())->savedF21;
@@ -3592,7 +3592,7 @@ L_1260e4:
 L_126130:
     // type: a2 Vehicle
     as<Driver>(self)->targetGroupVisible = 0;
-    if (call.reg64(a2) == 0)
+    if (driverVehicle.full() == 0)
         goto L_126194;
     f[1] = std::bit_cast<uint32_t>(as<Vehicle>(driverVehicle)->mass);
     call.leave(at, 0x3e800000); // 0.25f
@@ -3680,7 +3680,7 @@ L_1261f4:
     as<Driver>(self)->speedRatio = speedRatio;
     if (wide(turning) != 0)
     {
-        if (call.callGuest(8, kAiTurn, kAfterAiTurn, {argIn64(a0, call.reg64(a2))}))
+        if (call.callGuest(8, kAiTurn, kAfterAiTurn, {argIn64(a0, driverVehicle.full())}))
             return;
     afterAiTurn:
         {
@@ -3701,7 +3701,7 @@ L_1261f4:
     }
     else
     {
-        if (call.callGuest(8, kAiMoveBetweenPoints, kAfterAiMoveBetweenPoints, {argIn64(a0, call.reg64(a2))}))
+        if (call.callGuest(8, kAiMoveBetweenPoints, kAfterAiMoveBetweenPoints, {argIn64(a0, driverVehicle.full())}))
             return;
     afterAiMoveBetweenPoints:
         movingBetweenPoints2 = as<Driver>(self)->movingBetweenPoints;
@@ -3735,7 +3735,7 @@ L_1261f4:
     }
     else
     {
-        if (call.callGuest(8, kAiPerform, kAfterAiPerform, {argIn64(a0, call.reg64(a2))}))
+        if (call.callGuest(8, kAiPerform, kAfterAiPerform, {argIn64(a0, driverVehicle.full())}))
             return;
     afterAiPerform:
         driverVehicle = as<Driver>(self)->vehicle;
@@ -3747,7 +3747,7 @@ L_1261f4:
         if (taken)
             goto L_1262a4;
     }
-    if (call.callGuest(8, kAiLineDrive, kAfterAiLineDrive, {argIn64(a0, call.reg64(a2))}))
+    if (call.callGuest(8, kAiLineDrive, kAfterAiLineDrive, {argIn64(a0, driverVehicle.full())}))
         return;
 afterAiLineDrive:
     driverVehicle = as<Driver>(self)->vehicle;
@@ -4251,7 +4251,7 @@ L_127068:
     call.leave64(s5, as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedS5);
     call.leave64(s4, as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedS4);
     call.leave64(s3, as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedS2);
+    linkCursor.setFull(as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedS2);
     call.leave64(s1, as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedS1);
     call.leave64(s0, as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedS0);
     f[21] = as<DriverDriverGetLookAheadPosFrame>(call.sp())->savedF21;
@@ -4547,7 +4547,7 @@ L_1266a0:
 L_1266a4:
     // type: s4 AttractPoint
     as<Driver>(driverSaved)->usingLaneOffset = useLaneOffset;
-    if (call.reg64(s5) == 0)
+    if (laneOffsetOn.full() == 0)
         goto afterMathfSetFVector4;
     laneOffsetScale = as<Driver>(driverSaved)->laneOffsetScale;
     f[2] = laneOffsetScale;
@@ -4690,7 +4690,7 @@ L_1266a4:
 L_1267f8:
     // type: s4 AttractPoint
     call.move(a0, s3);
-    if (call.reg64(s5) != 0)
+    if (laneOffsetOn.full() != 0)
     {
         setX = 0;
         setY = 0u;
@@ -4708,7 +4708,7 @@ L_126818:
 afterMathfAddVector2:
     // type: s4 AttractPoint
     call.leave64(ra, as<DriverDriverGetOffsetFromPointFrame>(call.sp())->savedRa);
-    call.leave64(s5, as<DriverDriverGetOffsetFromPointFrame>(call.sp())->savedS5);
+    laneOffsetOn.setFull(as<DriverDriverGetOffsetFromPointFrame>(call.sp())->savedS5);
     call.leave64(s4, as<DriverDriverGetOffsetFromPointFrame>(call.sp())->savedS4);
     call.leave64(s3, as<DriverDriverGetOffsetFromPointFrame>(call.sp())->savedS3);
     call.leave64(s2, as<DriverDriverGetOffsetFromPointFrame>(call.sp())->savedS2);
@@ -5429,7 +5429,7 @@ L_127f8c:
         baseHeading = f[0];
     }
 L_127ffc:
-    if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint3, {argIn(a0, call.reg(a0) + 0x1d0), argIn64(a1, call.reg64(s1))}))
+    if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint3, {argIn(a0, call.reg(a0) + 0x1d0), argIn64(a1, candidatePoint.full())}))
         return;
 afterMathfHeadingFromPointToPoint3:
     linkCursor = 0;
@@ -5519,7 +5519,7 @@ afterBoundFAngle2:
     call.move(a0, sp);
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a1, call.reg64(s1))}))
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a1, candidatePoint.full())}))
             return;
     afterMathfCopyVector:
         {
@@ -5688,7 +5688,7 @@ afterBoundFAngle3:
     call.leave(s0, call.sp() + offsetof(DriverDriverGetPointInFrontOfVehicleFrame, bestPointXY));
     if (bozo::fcond(ctx))
     {
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a1, candidatePoint.full()), argIn64(a0, call.reg64(s0))}))
             return;
     afterMathfCopyVector2:
         // type: s1 AttractPoint
@@ -5765,12 +5765,12 @@ L_128298:
     call.leave64(ra, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedRa);
     call.leave64(fp, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedFp);
     call.leave64(s7, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS4);
+    pointLinks.setFull(as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS6);
+    groupByteOffset.setFull(as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS5);
+    linkCursor.setFull(as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS4);
     call.leave64(s3, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS3);
     call.leave64(s2, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS1);
+    candidatePoint.setFull(as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS1);
     call.leave64(s0, as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedS0);
     f[20] = as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->savedF20;
     call.close64(0x110, {});
@@ -5850,7 +5850,7 @@ TMB_ROUTINE(0x127708, "driverCalcNextPointTurn__6Driver", calls, none)
         as<DriverDriverCalcNextPointTurnFrame>(call.sp())->savedF20 = f[20];
         speedCapped = as<Driver>(static_cast<uint32_t>(driver))->speedCapped;
         call.leave(v0, speedCapped);
-        call.leave64(s0, driver);
+        thisDriver.setFull(driver);
         self = thisDriver;
     }
     if (wide(speedCapped) != 0)
@@ -6350,7 +6350,7 @@ afterSinf:
         f[21] = as<DriverDriverCalcNextPointTurnFrame>(call.sp())->savedF21;
         f[20] = as<DriverDriverCalcNextPointTurnFrame>(call.sp())->savedF20;
         call.leave(v0, 1);
-        call.leave64(s0, savedS0);
+        thisDriver.setFull(savedS0);
         self = thisDriver;
         call.leave64(ra, savedRa);
     }

@@ -284,7 +284,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
             call.leave(a0, matrix);
             call.leave(a1, vector);
             call.leave64(a2, out);
-            call.leave64(s0, envHeliArg);
+            thisHeli.setFull(envHeliArg);
         }
         if (call.callGuest(8, kMulTransVec, kTurned))
             return;
@@ -363,10 +363,10 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
                 const uint64_t envHeliArg = envHeli;
                 self = static_cast<uint32_t>(envHeliArg);
                 call.leave(a0, cs);
-                call.leave64(s0, 0ull);
+                tryIndex.setFull(0ull);
                 index = tryIndex;
                 call.leave64(s1, envHeliArg);
-                call.leave64(s2, 0ull);
+                bestSlot.setFull(0ull);
                 bestIndex = bestSlot;
                 call.leave(s3, attractPoints);
             }
@@ -1860,7 +1860,7 @@ TMB_ROUTINE(0x12a228, "Regen__7EnvHeli", calls, none)
         call.leave(v1, 3);
         call.leave(a0, csPlus16);
         call.leave(a1, source);
-        call.leave64(s0, envHeli);
+        thisHeli.setFull(envHeli);
         self = thisHeli;
         call.leave(s1, 1);
     }
@@ -1919,7 +1919,7 @@ afterMathfRotMatrixRPH2:
         const uint64_t savedS0 = as<EnvHeliRegenFrame>(call.sp())->savedS0;
         f[20] = as<EnvHeliRegenFrame>(call.sp())->savedF20;
         call.leave(v0, hierCsPool2);
-        call.leave64(s0, savedS0);
+        thisHeli.setFull(savedS0);
         self = thisHeli;
         call.leave64(s1, savedS1);
         call.leave64(ra, savedRa);

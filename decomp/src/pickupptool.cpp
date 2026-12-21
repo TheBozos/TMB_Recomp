@@ -68,7 +68,7 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
     }
     call.open64(0xa0, {{s4, 0x80}, {ra, 0x90}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}});
     call.move(s4, a0);
-    as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS0 = call.reg64(s0);
+    as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS0 = pickupRecordAt.full();
     if (call.callGuest(8, kKillPickups, kAfterKillPickups)) return;
 afterKillPickups:
     {
@@ -105,7 +105,7 @@ afterRead:
     {
         {
             count = as<PickupPointFile>(0x900000u)->count;
-            call.leave64(s0, 0x900008ull);
+            pickupRecordAt.setFull(0x900008ull);
             recordCursor = pickupRecordAt;
             pickupIndex = 0;
             recordIndex = pickupIndex;
@@ -148,7 +148,7 @@ afterRead:
                 }
                 if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
             afterCreatePickup:
-                call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
+                call.leave(v1, static_cast<int64_t>(pickupIndex.full()) < static_cast<int64_t>(call.reg64(s3)));
                 if (call.reg64(v1) == 0)
                     break;
                 if (call.checkpoint(32, kNextPoint)) return;
@@ -159,8 +159,8 @@ afterRead:
     call.leave64(s4, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS4);
     call.leave64(s3, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS3);
     call.leave64(s2, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS0);
+    pickupIndex.setFull(as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS1);
+    pickupRecordAt.setFull(as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xa0);
     return;
 }

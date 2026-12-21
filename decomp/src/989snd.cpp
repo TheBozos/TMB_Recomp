@@ -2045,7 +2045,7 @@ cdCallbackDone:
     call.leave(v0, fieldAt<&GameData::gCommBusy>(commBusyPage + 0x6fc0));
 done:
     call.leave64(ra, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedRa);
-    call.leave64(s5, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS5);
+    ssReadBase.setFull(as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS5);
     call.leave(v0, 0 < call.reg64(v0));
     call.leave64(s4, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS4);
     call.leave64(s3, as<Snd_FlushSoundCommandsFrame>(call.sp())->savedS3);
@@ -2123,7 +2123,7 @@ TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
         element<&GameData::gSyncStringBuffer>(0x480000u + 0x70c0) = call.reg(a1);
         // gSyncStringBuffer;
         // gSyncStringBuffer;
-        as<Snd_BankLoadFrame>(call.sp())->savedS1 = call.reg64(s1);
+        as<Snd_BankLoadFrame>(call.sp())->savedS1 = slClientBase.full();
         call.leave(a0, (sym::gSyncStringBuffer.address + 0x4));
         call.leave64(a1, source);
         call.leave(s0, 0x480000);
@@ -2223,12 +2223,12 @@ returnsChecked:
         call.move(v0, s0);
     }
     call.leave64(ra, as<Snd_BankLoadFrame>(call.sp())->savedRa);
-    call.leave64(s6, as<Snd_BankLoadFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<Snd_BankLoadFrame>(call.sp())->savedS5);
+    commandBufferBase.setFull(as<Snd_BankLoadFrame>(call.sp())->savedS6);
+    fillBufferBase.setFull(as<Snd_BankLoadFrame>(call.sp())->savedS5);
     call.leave64(s4, as<Snd_BankLoadFrame>(call.sp())->savedS4);
     call.leave64(s3, as<Snd_BankLoadFrame>(call.sp())->savedS3);
     call.leave64(s2, as<Snd_BankLoadFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<Snd_BankLoadFrame>(call.sp())->savedS1);
+    slClientBase.setFull(as<Snd_BankLoadFrame>(call.sp())->savedS1);
     call.leave64(s0, as<Snd_BankLoadFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x90);
     return;
@@ -2564,9 +2564,9 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
         cachingBase = 0x480000;
         cachingPage = cachingBase;
         call.leave(s5, 0);
-        call.leave64(s6, callback);
+        sendCallback.setFull(callback);
         commandCallback = sendCallback;
-        call.leave64(s7, command);
+        rpcCommand.setFull(command);
         iopCommand = rpcCommand;
     }
     if (wide(gCaching2) != 0)
@@ -2586,7 +2586,7 @@ TMB_ROUTINE(0x1bc188, "snd_SendIOPCommandNoWait", calls, none)
     if (call.reg64(s3) != 0)
         goto queueArgs;
     call.leave(v0, fieldAt<&GameData::gCommandFillBuffer>(fillBufferPage + 0x6ff8));
-    if (call.reg64(s6) != 0)
+    if (sendCallback.full() != 0)
         goto queue;
     {
         call.leave(a0, sym::gSyncBuffer.address);
@@ -2789,19 +2789,19 @@ continuePrinted:
         call.leave(a1, gSndCommandReturnDef1);
         call.leave64(s0, savedS0);
         waits = call.reg(s0);
-        call.leave64(s1, savedS1);
+        gameDataBase.setFull(savedS1);
         gameDataPage = gameDataBase;
-        call.leave64(s2, savedS2);
+        fillBufferBase.setFull(savedS2);
         fillBufferPage = fillBufferBase;
         call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
+        cachingBase.setFull(savedS4);
         cachingPage = cachingBase;
         call.leave64(s5, savedS5);
-        call.leave64(s6, savedS6);
+        sendCallback.setFull(savedS6);
         commandCallback = sendCallback;
-        call.leave64(s7, savedS7);
+        rpcCommand.setFull(savedS7);
         iopCommand = rpcCommand;
-        call.leave64(fp, savedFp);
+        returnDefBase.setFull(savedFp);
         returnDefPage = returnDefBase;
         call.leave64(ra, savedRa);
     }

@@ -157,7 +157,7 @@ afterAnimationGetHandle2:
         return;
     }
     call.leave64(s2, as<VehicleTankCarInitFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<VehicleTankCarInitFrame>(call.sp())->savedS1);
+    trackHandles.setFull(as<VehicleTankCarInitFrame>(call.sp())->savedS1);
     call.leave64(s0, as<VehicleTankCarInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;

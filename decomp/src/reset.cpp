@@ -149,7 +149,7 @@ afterWriteKeys:
         keyWriteAt = resetObj4;
         writeCursor = keyWriteAt;
         call.leave(s1, matrixAt);
-        call.leave64(s2, commonSize);
+        byteTotal.setFull(commonSize);
         bytesWritten = byteTotal;
         call.leave(s3, resetObj4);
         resetObj4Saved = call.reg(s3);
@@ -201,7 +201,7 @@ nextPlayer:
     playerDone:
         keyWriteAt = writeCursor + 0x10;
         writeCursor = keyWriteAt;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 4);
+        call.leave(v0, static_cast<int64_t>(playerNumber.full()) < 4);
         call.leave(s1, call.reg(s1) + 0x40);
         if (call.reg64(v0) == 0)
             break;

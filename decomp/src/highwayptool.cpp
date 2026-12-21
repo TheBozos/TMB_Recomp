@@ -201,8 +201,8 @@ checkVersion:
     }
     {
         wayCount = as<HighwayPointFile>(0x900000u)->wayCount;
-        const uint64_t wayRecordAt = call.reg64(s2) | 0x8ull;
-        call.leave64(s2, wayRecordAt);
+        const uint64_t wayRecordAt = fileReadAt.full() | 0x8ull;
+        fileReadAt.setFull(wayRecordAt);
         fileCursor = fileReadAt;
         wayNumber = 0;
         wayIndex = wayNumber;
@@ -275,7 +275,7 @@ afterCopyPoints:
         call.move(s3, a1);
         wayIndex = wayNumber;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s5)));
+    call.leave(v0, static_cast<int64_t>(wayNumber.full()) < static_cast<int64_t>(call.reg64(s5)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, wayIndex, highwayStride));

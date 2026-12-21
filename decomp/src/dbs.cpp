@@ -514,22 +514,22 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
     call.leave(sp, call.sp() - static_cast<uint32_t>(frameSize));
     {
         const uint32_t frameTop = static_cast<uint32_t>(frameSize) + call.sp();
-        call.write<uint64_t>(frameTop - 0x40, call.reg64(s6));
+        call.write<uint64_t>(frameTop - 0x40, fileId.full());
         call.write<uint64_t>(frameTop - 0x90, call.reg64(s1));
         const uint64_t file2 = call.reg64(a0);
         call.write<uint64_t>(frameTop - 0x50, call.reg64(s5));
         const uint32_t nameBufferAt = call.sp() + 0x10000u;
         call.write<uint64_t>(frameTop - 0x10, call.reg64(ra));
-        call.write<uint64_t>(frameTop - 0x20, call.reg64(fp));
-        call.write<uint64_t>(frameTop - 0x30, call.reg64(s7));
-        call.write<uint64_t>(frameTop - 0x60, call.reg64(s4));
-        call.write<uint64_t>(frameTop - 0x70, call.reg64(s3));
+        call.write<uint64_t>(frameTop - 0x20, texmBase.full());
+        call.write<uint64_t>(frameTop - 0x30, dupMapSlot.full());
+        call.write<uint64_t>(frameTop - 0x60, entryIndex.full());
+        call.write<uint64_t>(frameTop - 0x70, listLimit.full());
         call.write<uint64_t>(frameTop - 0x80, call.reg64(s2));
         call.write<uint64_t>(frameTop - 0xa0, call.reg64(s0));
         call.leave(a2, 0x4f1ff0u);
         call.leave(t5, frameTop);
         call.leave(s1, nameBufferAt);
-        call.leave64(s6, file2);
+        fileId.setFull(file2);
         fileNumber = fileId;
     }
     {
@@ -558,7 +558,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), suffixWord1);
         tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x37), suffixWord2);
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x30), suffixWord2);
-        const uint64_t fileIndex2 = call.reg64(s6);
+        const uint64_t fileIndex2 = fileId.full();
         call.leave64(v0, suffixWord1);
         if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr1, {argIn64(a0, fileIndex2), argIn64(a1, suffixWord2), argIn(a2, suffixAt), argIn64(a3, suffixWord0)})) return;
     }
@@ -568,10 +568,10 @@ afterGetNgpAddr1:
         call.leave(v1, 0xff680000u);
         call.leave(s5, ngpOffset);
     }
-    if (call.reg64(s6) == 0)
+    if (fileId.full() == 0)
         goto done;
     {
-        const uint64_t fileIndex = call.reg64(s6);
+        const uint64_t fileIndex = fileId.full();
         call.leave64(a0, fileIndex);
         call.leave(s0, 0x4f2008u);
     }
@@ -665,7 +665,7 @@ afterRead:
         if (call.callGuest(8, kPrintf21d1c8, kAfterReportRead, {argIn64(a1, call.reg64(s0)), argIn(a0, 0x4f0000u + 0x2038)})) return;
     }
 afterReportRead:
-    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr2, {argIn64(a0, call.reg64(s6))})) return;
+    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr2, {argIn64(a0, fileId.full())})) return;
 afterGetNgpAddr2:
     {
         const uint64_t ngpFile = call.reg64(v0);
@@ -725,7 +725,7 @@ offset:
         const uint32_t offsetWord = call.read<uint32_t>(call.reg(s1));
         const uint32_t nextIndex2 = index + 1;
         const uint64_t cursorSaved = call.reg64(s0);
-        pastEnd = call.reg64(s3) < wide(nextIndex2);
+        pastEnd = listLimit.full() < wide(nextIndex2);
         const uint32_t hierHeadRef2 = offsetWord + file;
         const uint32_t head2 = as<HierHeadRef>(hierHeadRef2)->head;
         const uint32_t head4 = head2 + call.reg(s5);
@@ -900,7 +900,7 @@ next:
     entryIndex = index + 1;
     index = entryIndex;
 checkEnd:
-    call.leave(v0, call.reg64(s3) < call.reg64(s4));
+    call.leave(v0, listLimit.full() < entryIndex.full());
     call.leave(s1, call.reg(s1) + 4);
     if (call.reg64(v0) == 0)
     {
@@ -927,16 +927,16 @@ done:
         call.leave64(s1, restoredS1);
         call.leave64(s2, restoredS2);
         file = call.reg(s2);
-        call.leave64(s3, restoredS3);
+        listLimit.setFull(restoredS3);
         listEnd = listLimit;
-        call.leave64(s4, restoredS4);
+        entryIndex.setFull(restoredS4);
         index = entryIndex;
         call.leave64(s5, restoredS5);
-        call.leave64(s6, restoredS6);
+        fileId.setFull(restoredS6);
         fileNumber = fileId;
-        call.leave64(s7, restoredS7);
+        dupMapSlot.setFull(restoredS7);
         dupMapHeadSlot = dupMapSlot;
-        call.leave64(fp, restoredFp);
+        texmBase.setFull(restoredFp);
         texmPage = texmBase;
         call.leave64(ra, raValue);
     }

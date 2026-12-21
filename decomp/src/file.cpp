@@ -935,7 +935,7 @@ readIssued:
     refusedTries = refusedCount;
     call.leave(v0, 1);
     call.leave(s1, 0);
-    if (call.reg64(s2) != 1ull)
+    if (refusedCount.full() != 1ull)
     {
         call.leave(v0, 0xc8);
         bozo::div(ctx->hi, ctx->lo, refusedTries, 0xc8u);
@@ -1169,7 +1169,7 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
     call.leave(sp, call.sp() - 0x10e0);
     {
         call.write<uint8_t>(sym::cdReadMode, 0x14u);
-        as<FileMakeDirTreeFrame>(call.sp())->savedS3 = call.reg64(s3);
+        as<FileMakeDirTreeFrame>(call.sp())->savedS3 = tocCursor.full();
         // cdSectorBuffer;
         as<FileMakeDirTreeFrame>(call.sp())->savedS0 = call.reg64(s0);
         // printf;
@@ -1179,10 +1179,10 @@ TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
         as<FileMakeDirTreeFrame>(call.sp())->savedRa = call.reg64(ra);
         as<FileMakeDirTreeFrame>(call.sp())->savedFp = call.reg64(fp);
         as<FileMakeDirTreeFrame>(call.sp())->savedS6 = call.reg64(s6);
-        as<FileMakeDirTreeFrame>(call.sp())->savedS5 = call.reg64(s5);
+        as<FileMakeDirTreeFrame>(call.sp())->savedS5 = currentDirEntry.full();
         as<FileMakeDirTreeFrame>(call.sp())->savedS4 = call.reg64(s4);
         as<FileMakeDirTreeFrame>(call.sp())->savedS2 = call.reg64(s2);
-        as<FileMakeDirTreeFrame>(call.sp())->savedS1 = call.reg64(s1);
+        as<FileMakeDirTreeFrame>(call.sp())->savedS1 = recordOffset.full();
         call.write<uint8_t>(BZ_GP(sym::cdReadMode + 0x2), 0);
         as<FileMakeDirTreeFrame>(call.sp())->queueNext = 0;
         as<FileMakeDirTreeFrame>(call.sp())->childAdded = 0;
@@ -1278,7 +1278,7 @@ rootSize:
     }
 directory:
     {
-        const uint64_t tocEntry = call.reg64(s3);
+        const uint64_t tocEntry = tocCursor.full();
         const uint32_t queueOffset2 = call.reg(v1) << 4;
         const uint32_t queueEntry = as<FileMakeDirTreeFrame>(call.sp())->queueEntry;
         const uint64_t queuedSectorCount = call.read<uint64_t>(queueEntry);
@@ -1300,7 +1300,7 @@ directory:
         call.leave(v1, queueNext5);
         call.leave64(a0, dirSectorCount3);
         call.leave(s0, 0);
-        call.leave64(s5, tocEntry);
+        currentDirEntry.setFull(tocEntry);
         call.leave(s7, 0);
     }
     if (static_cast<int64_t>(dirSectorCount3) <= 0)
@@ -1401,7 +1401,7 @@ sizeRead:
 parentFound:
     call.move(s5, v0);
     tmb::decomp::lifted::ld128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
-    if (call.reg64(s5) != 0)
+    if (currentDirEntry.full() != 0)
         goto entryMade;
     {
         call.leave(v0, 0x4f0000);
@@ -1624,11 +1624,11 @@ done:
     call.leave64(fp, as<FileMakeDirTreeFrame>(call.sp())->savedFp);
     call.leave64(s7, as<FileMakeDirTreeFrame>(call.sp())->savedS7);
     call.leave64(s6, as<FileMakeDirTreeFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<FileMakeDirTreeFrame>(call.sp())->savedS5);
+    currentDirEntry.setFull(as<FileMakeDirTreeFrame>(call.sp())->savedS5);
     call.leave64(s4, as<FileMakeDirTreeFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<FileMakeDirTreeFrame>(call.sp())->savedS3);
+    tocCursor.setFull(as<FileMakeDirTreeFrame>(call.sp())->savedS3);
     call.leave64(s2, as<FileMakeDirTreeFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<FileMakeDirTreeFrame>(call.sp())->savedS1);
+    recordOffset.setFull(as<FileMakeDirTreeFrame>(call.sp())->savedS1);
     call.leave64(s0, as<FileMakeDirTreeFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x10e0);
     return;
@@ -2663,7 +2663,7 @@ notIssued:
     failedIssues = index + 1;
     index = failedIssues;
     call.leave(s0, 0);
-    if (call.reg64(s1) != call.reg64(s5))
+    if (failedIssues.full() != call.reg64(s5))
     {
         bozo::div(ctx->hi, ctx->lo, index, kRetryEverySaved);
         if (call.reg64(s2) == 0)
@@ -2763,7 +2763,7 @@ TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
         return;
     }
     call.leave(sp, call.sp() - 0x80);
-    as<FilePrintCdFilesFrame>(call.sp())->savedS4 = call.reg64(dir);
+    as<FilePrintCdFilesFrame>(call.sp())->savedS4 = dirEntry.full();
     as<FilePrintCdFilesFrame>(call.sp())->savedS3 = call.reg64(depth);
     call.move(dir, a0);
     as<FilePrintCdFilesFrame>(call.sp())->savedRa = call.reg64(ra);
@@ -2771,9 +2771,9 @@ TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
     as<FilePrintCdFilesFrame>(call.sp())->savedS6 = call.reg64(entries);
     as<FilePrintCdFilesFrame>(call.sp())->savedS5 = call.reg64(next);
     as<FilePrintCdFilesFrame>(call.sp())->savedS2 = call.reg64(s2);
-    as<FilePrintCdFilesFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<FilePrintCdFilesFrame>(call.sp())->savedS1 = entryByteOffset.full();
     as<FilePrintCdFilesFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (call.reg64(dir) == 0)
+    if (dirEntry.full() == 0)
     {
         call.leave(v0, 0x490000);
         dirEntry = 0x490000u + 0x6c00; // cdFileSystemToc
@@ -2881,10 +2881,10 @@ epilogue:
     call.leave64(ra, savedRa);
     call.leave64(entries, as<FilePrintCdFilesFrame>(call.sp())->savedS6);
     call.leave64(next, as<FilePrintCdFilesFrame>(call.sp())->savedS5);
-    call.leave64(dir, as<FilePrintCdFilesFrame>(call.sp())->savedS4);
+    dirEntry.setFull(as<FilePrintCdFilesFrame>(call.sp())->savedS4);
     call.leave64(depth, as<FilePrintCdFilesFrame>(call.sp())->savedS3);
     call.leave64(s2, as<FilePrintCdFilesFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<FilePrintCdFilesFrame>(call.sp())->savedS1);
+    entryByteOffset.setFull(as<FilePrintCdFilesFrame>(call.sp())->savedS1);
     call.leave64(s0, as<FilePrintCdFilesFrame>(call.sp())->savedS0);
     {
         const uint32_t target = static_cast<uint32_t>(savedRa);

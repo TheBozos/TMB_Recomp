@@ -303,7 +303,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
         call.leave(s0, texHeight);
         call.leave(s1, texWidth);
         call.leave64(s2, hierlightvolume2);
-        call.leave64(s3, out2);
+        outColor.setFull(out2);
         colorOut = outColor;
         texelData = texelsAt;
         texelBase = texelData;
@@ -713,9 +713,9 @@ green:
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        outColor.setFull(savedS3);
         colorOut = outColor;
-        call.leave64(s4, savedS4);
+        texelData.setFull(savedS4);
         texelBase = texelData;
         call.leave64(s5, savedS5);
         call.leave64(ra, savedRa);

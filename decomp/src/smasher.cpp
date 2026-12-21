@@ -334,16 +334,16 @@ nextCar:
 carDone:
     caughtSlot = slot + 4;
     slot = caughtSlot;
-    if (static_cast<int64_t>(call.reg64(s4)) >= 0)
+    if (static_cast<int64_t>(slotsLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kNextCar)) return;
         goto nextCar;
     }
     call.leave64(ra, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedRa);
-    call.leave64(s4, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS4);
+    slotsLeft.setFull(as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS4);
     call.leave64(s3, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS3);
     call.leave64(s2, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS1);
+    caughtSlot.setFull(as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS1);
     call.leave64(s0, as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedS0);
     f[20] = as<SmashersSmasherCheckForEscapedCarsFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);
@@ -417,11 +417,11 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
         call.leave(v0, stateMinus2Below3);
         call.leave64(s1, smashers);
         smashersSaved = call.reg(s1);
-        call.leave64(s2, car);
+        hitCar.setFull(car);
     }
     if (wide(stateMinus2Below3) == 0)
         goto afterDetachCamera;
-    if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar, {argIn64(a0, call.reg64(s2)), argIn(a1, 6)})) return;
+    if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar, {argIn64(a0, hitCar.full()), argIn(a1, 6)})) return;
 afterVehicleStunCar:
     {
         const uint32_t state2 = as<Smashers>(smashersSaved)->state;
@@ -452,7 +452,7 @@ afterVehicleStunCar:
 findCar:
     call.leave(a1, 0);
     call.leave(a0, 0);
-    if (call.reg64(v0) != call.reg64(s2))
+    if (call.reg64(v0) != hitCar.full())
         goto nextSlot;
     call.leave(a1, 1);
     goto found;
@@ -497,7 +497,7 @@ checkSlot:
                 call.leave(v0, caughtCarAt);
                 call.leave(v1, caughtCars2);
             }
-            if (wide(caughtCars2) != call.reg64(s2))
+            if (wide(caughtCars2) != hitCar.full())
             {
                 call.leave(a0, call.reg(a0) + 1);
                 if (call.checkpoint(32, kCheckSlot)) return;
@@ -553,7 +553,7 @@ checkCamera:
     }
     if (wide(cameraCars) != 0)
     {
-        call.leave64(s2, as<SmashersSmasherHitFrame>(call.sp())->savedS2);
+        hitCar.setFull(as<SmashersSmasherHitFrame>(call.sp())->savedS2);
         goto exit;
     }
     {
@@ -595,7 +595,7 @@ afterMathfAddVector:
 afterDetachCamera:
     call.leave64(ra, as<SmashersSmasherHitFrame>(call.sp())->savedRa);
 done:
-    call.leave64(s2, as<SmashersSmasherHitFrame>(call.sp())->savedS2);
+    hitCar.setFull(as<SmashersSmasherHitFrame>(call.sp())->savedS2);
 exit:
     call.leave64(s1, as<SmashersSmasherHitFrame>(call.sp())->savedS1);
     call.leave64(s0, as<SmashersSmasherHitFrame>(call.sp())->savedS0);
@@ -846,7 +846,7 @@ releaseCar:
 releaseStep:
     call.leave(s0, slot + 4);
     slot = call.reg(s0);
-    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
+    if (static_cast<int64_t>(slotsLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kReleaseCar)) return;
         goto releaseCar;
@@ -872,7 +872,7 @@ freeCar:
     }
 freeNext:
     call.leave(a0, call.reg(a0) + 4);
-    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
+    if (static_cast<int64_t>(slotsLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kFreeCar)) return;
         goto freeCar;

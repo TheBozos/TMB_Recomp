@@ -216,7 +216,7 @@ TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
         const uint64_t buf = call.reg64(a0);
         const uint32_t voBuf = element<&GameData::voBuf>(static_cast<uint32_t>(buf) + 0x4);
         call.leave(v1, 0x10000);
-        call.leave64(a1, buf);
+        pictureRing.setFull(buf);
         call.leave(a2, voBuf);
     }
     while (true)

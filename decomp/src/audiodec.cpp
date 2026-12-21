@@ -279,7 +279,7 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
         audioDec = call.reg64(a0);
         state = as<AudioDec>(static_cast<uint32_t>(audioDec))->state;
         call.leave(v0, state);
-        call.leave64(a2, audioDec);
+        decoder.setFull(audioDec);
     }
     if (wide(state) != 0)
     {
@@ -290,13 +290,13 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
         {
             hdrCount = as<AudioDec>(static_cast<uint32_t>(audioDec))->hdrCount;
             const uint32_t headerLeft = 0x28u - hdrCount;
-            sizeOverHeader = static_cast<int64_t>(wide(headerLeft)) < static_cast<int64_t>(call.reg64(a1));
+            sizeOverHeader = static_cast<int64_t>(wide(headerLeft)) < static_cast<int64_t>(putSize.full());
             call.leave(v0, headerLeft);
             call.leave(v1, sizeOverHeader);
             call.leave(a0, hdrCount);
         }
         if (wide(sizeOverHeader) == 0)
-            call.leave64(v0, call.reg64(a1));
+            call.leave64(v0, putSize.full());
         {
             const uint64_t headerBytes = call.reg64(v0);
             const uint32_t hdrCount2 = hdrCount + static_cast<uint32_t>(headerBytes);
@@ -591,7 +591,7 @@ haveCount:
     {
         const uint32_t audioDec4 = element<&GameData::audioDec>(audioDec10Saved + 0x34);
         audioDec5 = element<&GameData::audioDec>(audioDec10Saved + 0x3c);
-        countNotNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(call.reg64(a3));
+        countNotNegative = static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(ringCount.full());
         const uint32_t readStart = audioDec4 - ringCount;
         const uint32_t countRoundUp = ringCount + 0x3ff;
         putMinusCount = readStart + audioDec5;
@@ -601,7 +601,7 @@ haveCount:
         call.leave(a1, audioDec5);
     }
     if (wide(countNotNegative) != 0)
-        call.leave64(v1, call.reg64(a3));
+        call.leave64(v1, ringCount.full());
     bozo::div(ctx->hi, ctx->lo, putMinusCount, audioDec5);
     if (wide(audioDec5) == 0)
     {
@@ -733,7 +733,7 @@ TMB_ROUTINE(0x201030, "iopGetArea__FPiT0T0T0P8AudioDeci", leaf, none)
         call.leave(v1, audioDec);
         call.leave(t0, 0xffffffffu);
         call.leave(t1, posPlusSize);
-        call.leave64(t2, decArg);
+        decoder.setFull(decArg);
         iopWritePos = audioDec2;
         call.leave64(t4, pd0);
     }
@@ -880,9 +880,9 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
         const uint64_t ps1 = call.reg64(t2);
         call.leave(v0, areaTooSmall);
         call.leave(v1, areaTotal);
-        call.leave64(s0, sourceSize0);
+        sendSize0.setFull(sourceSize0);
         srcSize0 = sendSize0;
-        call.leave64(s1, sourceSize1);
+        sendSize1.setFull(sourceSize1);
         srcSize1 = sendSize1;
         call.leave64(s3, areaSize0);
         areaSize = call.reg(s3);
@@ -927,7 +927,7 @@ TMB_ROUTINE(0x2010d8, "sendToIOP2area__FiiiiPUciT4i", calls, none)
         call.leave(s7, srcSize0 + srcSize1);
     }
 sized:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s3)));
+    call.leave(v0, static_cast<int64_t>(sendSize0.full()) < static_cast<int64_t>(call.reg64(s3)));
     call.leave(s2, areaSize - srcSize0);
     firstAreaRoom = call.reg(s2);
     if (call.reg64(v0) == 0)
@@ -940,7 +940,7 @@ sized:
             const uint32_t area1End = pd1Saved + srcSize0;
             const uint64_t src2 = call.reg64(s6);
             const uint32_t dst = area1End - areaSize;
-            const uint64_t size2 = call.reg64(s1);
+            const uint64_t size2 = sendSize1.full();
             if (call.callGuest(8, kSendToIOP, kAfterSendToIOP3, {argIn(a0, dst), argIn64(a1, src2), argIn64(a2, size2)})) return;
         }
     afterSendToIOP3:
@@ -949,11 +949,11 @@ sized:
     else
     {
     s0FitsD0:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
+        call.leave(v0, static_cast<int64_t>(sendSize1.full()) < static_cast<int64_t>(call.reg64(s2)));
         call.move(a1, s4);
         if (call.reg64(v0) == 0)
         {
-            if (call.callGuest(8, kSendToIOP, kAfterSendToIOP4, {argIn64(a0, call.reg64(s5)), argIn64(a2, call.reg64(s0))})) return;
+            if (call.callGuest(8, kSendToIOP, kAfterSendToIOP4, {argIn64(a0, call.reg64(s5)), argIn64(a2, sendSize0.full())})) return;
         afterSendToIOP4:
             if (call.callGuest(8, kSendToIOP, kAfterSendToIOP5, {argIn(a0, pd + srcSize0), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s2))})) return;
         afterSendToIOP5:
@@ -969,9 +969,9 @@ sized:
             goto finish;
         }
     allInD0:
-        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP7, {argIn64(a0, call.reg64(s5)), argIn64(a2, call.reg64(s0))})) return;
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP7, {argIn64(a0, call.reg64(s5)), argIn64(a2, sendSize0.full())})) return;
     afterSendToIOP7:
-        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP8, {argIn(a0, pd + srcSize0), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s1))})) return;
+        if (call.callGuest(8, kSendToIOP, kAfterSendToIOP8, {argIn(a0, pd + srcSize0), argIn64(a1, call.reg64(s6)), argIn64(a2, sendSize1.full())})) return;
     afterSendToIOP8:
         call.move(v0, s7);
     }

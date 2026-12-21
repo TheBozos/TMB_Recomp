@@ -1603,7 +1603,7 @@ TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
     call.open64(0x30, {{s0, 0}, {ra, 0x20}});
     call.move(s0, a0);
     self = call.reg(s0);
-    as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1 = changedField.full();
     if (call.callGuest(8, kHighwayFodderSetHeadlights, kAfterHighwayFodderSetHeadlights)) return;
 afterHighwayFodderSetHeadlights:
     if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kAfterVehicleSaveAndClearPadFlags, {argIn64(a0, call.reg64(s0))})) return;
@@ -1739,7 +1739,7 @@ afterTimerGetFieldCount2:
     if (wide(whichSwitch_797) != 0)
     {
         call.leave(v0, sdata->whichChild_796);
-        if (wide(whichSwitch_797) == call.reg64(s1))
+        if (wide(whichSwitch_797) == changedField.full())
             goto stepLeft;
         {
             const uint32_t hierswitch2 = as<Vehicle>(self)->rightSignalSwitch;
@@ -1827,7 +1827,7 @@ showHeadlights:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a1, sdata->whichChild_796)})) return;
 afterHierSetSwitch4:
     as<Vehicle>(self)->flags478Byte1 = 0;
-    if (call.reg64(s1) == 0)
+    if (changedField.full() == 0)
         goto readBlinkers;
     {
         const uint32_t headlightSwitch = as<Vehicle>(self)->headlightSwitch;
@@ -1872,7 +1872,7 @@ showRight:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a1, sdata->whichChild_796)})) return;
 afterHierSetSwitch6:
     as<Vehicle>(self)->flags478Byte1 = 0;
-    if (call.reg64(s1) == 0)
+    if (changedField.full() == 0)
         goto readBlinkers;
     {
         const uint32_t rightSignalSwitch = as<Vehicle>(self)->rightSignalSwitch;
@@ -1921,7 +1921,7 @@ showLeft:
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a1, sdata->whichChild_796)})) return;
 afterHierSetSwitch8:
     as<Vehicle>(self)->flags478Byte1 = 0;
-    if (call.reg64(s1) == 0)
+    if (changedField.full() == 0)
         goto readBlinkers;
     {
         const uint32_t hierswitch5 = as<Vehicle>(self)->leftSignalSwitch;
@@ -2009,7 +2009,7 @@ afterUpdateSteering:
         goto exit;
     airborne2 = as<Vehicle>(self)->airborne;
     call.leave(v0, airborne2);
-    call.leave64(s1, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
+    changedField.setFull(as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
     if (wide(airborne2) != 0)
     {
         call.leave64(s0, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS0);
@@ -2025,7 +2025,7 @@ afterUpdateSteering:
 done:
     call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
 exit:
-    call.leave64(s1, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
+    changedField.setFull(as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1);
     call.leave64(s0, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;

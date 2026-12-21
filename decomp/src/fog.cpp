@@ -476,7 +476,7 @@ statsReset:
         call.leave(t0, 0x500000);
         call.leave64(ra, savedRa);
     }
-    call.leave64(sixty, as<FogInitFrame>(call.sp())->savedS0);
+    defaultColor.setFull(as<FogInitFrame>(call.sp())->savedS0);
     f[20] = as<FogInitFrame>(call.sp())->savedF20;
     element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0xc) = 0;
     element<&GameBss::s_fogVolBlend>(call.reg(a1) + 0x4) = 0;
@@ -828,7 +828,7 @@ done:
     call.leave64(ra, as<FogUpdateFrame>(call.sp())->savedRa);
     call.leave64(s6, as<FogUpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<FogUpdateFrame>(call.sp())->savedS5);
-    call.leave64(constants, as<FogUpdateFrame>(call.sp())->savedS4);
+    vuConstants.setFull(as<FogUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<FogUpdateFrame>(call.sp())->savedS3);
     call.leave64(s2, as<FogUpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<FogUpdateFrame>(call.sp())->savedS1);

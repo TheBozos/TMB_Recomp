@@ -287,7 +287,7 @@ afterFogGetFogParms:
     while (true)
     {
 nextLight:
-        if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s4)), argIn64(t1, call.reg64(s5))})) return;
+        if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight, {argIn64(a0, paraLightIndex.full()), argIn64(a1, call.reg64(s1)), argIn64(a2, field14At.full()), argIn64(a3, field20At.full()), argIn64(t0, field2cAt.full()), argIn64(t1, field38At.full())})) return;
     afterPlightGetParaLight:
         {
             const uint32_t lightPlusOne = lightIndex + 1;
@@ -753,7 +753,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
         f[1] = 0x4e9692a5u; // 1.2631e+09f
         const uint64_t resetObj = call.reg64(a1);
         f[0] = as<ResetObj>(static_cast<uint32_t>(resetObj))->magic;
-        call.leave64(s2, resetObj);
+        resetFile.setFull(resetObj);
         call.leave(s3, 0xc);
         call.leave(s4, 0);
         call.leave(s5, 0);

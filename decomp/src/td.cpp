@@ -929,7 +929,7 @@ nextNode:
         const uint64_t opcode = wide(word) & 0x3full;
         const uint32_t opcodeIndex = static_cast<uint32_t>(opcode) - 0x1;
         opcodeInRange = wide(opcodeIndex) < 0x19ull;
-        const uint64_t s0Value = call.reg64(s0);
+        const uint64_t s0Value = currentNode.full();
         call.leave(v0, opcodeIndex);
         call.leave(v1, opcodeInRange);
         call.leave64(a2, s0Value);

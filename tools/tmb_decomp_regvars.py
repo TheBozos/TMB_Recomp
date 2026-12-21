@@ -75,6 +75,46 @@ def leave_stmt(code, tok):
     return m[1], code[m.end():k - 1].strip(), code[k:].lstrip()[1:]
 
 
+def leave64_stmt(code, tok):
+    """`call.leave64(tok, EXPR);` as the whole statement of a line: (indent, EXPR, rest-after-;) or None."""
+    m = re.match(r'^(\s*)call\.leave64\(\s*%s\s*,\s*' % re.escape(tok), code)
+    if not m:
+        return None
+    k, depth = m.end(), 1
+    while k < len(code) and depth:
+        depth += code[k] == '('
+        depth -= code[k] == ')'
+        k += 1
+    if depth or not code[k:].lstrip().startswith(';'):
+        return None
+    return m[1], code[m.end():k - 1].strip(), code[k:].lstrip()[1:]
+
+
+def full_widths(lines, stats):
+    """Each RegVar's 64-bit reads and writes by name too: call.reg64(tok) -> name.full(), a
+    `call.leave64(tok, x);` statement -> `name.setFull(x);`. Idempotent."""
+    changed = False
+    for addr, name, a, b in routines(lines):
+        for k in range(a, b):
+            d = re.match(r'^\s*const RegVar (\w+)\{call, (\w+)\};', lines[k])
+            if not d:
+                continue
+            nm, tok = d[1], d[2]
+            rp = re.compile(r'\bcall\.reg64\(%s\)' % re.escape(tok))
+            for j in range(k + 1, b):
+                c, sep, com = lines[j].partition('//')
+                ls = leave64_stmt(c, tok)
+                if ls:
+                    c2 = '%s%s.setFull(%s);%s' % (ls[0], nm, rp.sub(nm + '.full()', ls[1]), rp.sub(nm + '.full()', ls[2]))
+                else:
+                    c2 = rp.sub(nm + '.full()', c)
+                if c2 != c:
+                    lines[j] = c2 + sep + com
+                    stats['full'] += 1
+                    changed = True
+    return changed
+
+
 def process(path, spec, listing, stats):
     lines = open(path, encoding='utf-8', newline='').read().split('\n')
     changed = False
@@ -122,6 +162,8 @@ def process(path, spec, listing, stats):
         if decls:
             lines[at] = lines[at] + '\n' + '\n'.join(decls)
             changed = True
+    if not listing and full_widths(lines, stats):
+        changed = True
     if changed:
         text = '\n'.join(lines)
         if USING not in text:
@@ -153,7 +195,7 @@ if __name__ == '__main__':
                 spec[(p[0].lower(), p[1])] = p[2]
         del args[k:k + 2]
     files = args or sorted(glob.glob('decomp/src/*.cpp'))
-    stats = {'named': 0, 'clash': 0}
+    stats = {'named': 0, 'clash': 0, 'full': 0}
     n = sum(process(f, spec, listing, stats) for f in files)
     if not listing:
         print('files', n, stats)

@@ -1076,7 +1076,7 @@ TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
     }
     for (;;)
     {
-        if (call.callGuest(8, kViewGetDef, kGotDef, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kViewGetDef, kGotDef, {argIn64(a0, viewNumber.full())}))
             return;
     gotDef:
     // type: v0 ViewportDef
@@ -1757,7 +1757,7 @@ clip:
     }
     if (call.callGuest(8, kVu0MulMatrix4x4, kFov)) return;
 fov:
-    if (call.callGuest(8, kMathfTransposeMatrix, kTransposed, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfTransposeMatrix, kTransposed, {argIn64(a0, vuConstants.full()), argIn64(a1, call.reg64(s0))})) return;
 transposed:
     if (call.callGuest(8, kViewGetTrans, kHaveTrans, {argIn64(a0, call.reg64(fp))})) return;
 haveTrans:
@@ -1958,7 +1958,7 @@ haveTodAmbient:
     call.leave64(s7, as<ViewUpdateFrame>(call.sp())->savedS7);
     viewTODAmbientBlue2 = bozo::fadd(ctx, f[0], f[4]);
     f[0] = viewTODAmbientBlue2;
-    call.leave64(s6, as<ViewUpdateFrame>(call.sp())->savedS6);
+    vuConstants.setFull(as<ViewUpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<ViewUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<ViewUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<ViewUpdateFrame>(call.sp())->savedS3);
@@ -1975,7 +1975,7 @@ haveTodAmbient:
 done:
     call.leave64(fp, as<ViewUpdateFrame>(call.sp())->savedFp);
     call.leave64(s7, as<ViewUpdateFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<ViewUpdateFrame>(call.sp())->savedS6);
+    vuConstants.setFull(as<ViewUpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<ViewUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<ViewUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<ViewUpdateFrame>(call.sp())->savedS3);
@@ -2308,7 +2308,7 @@ thirdBase:
         call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);
         if (call.reg64(v0) != 0)
         {
-            call.leave64(s3, as<ViewSetSkyTransFrame>(call.sp())->savedS3);
+            gameDataPage.setFull(as<ViewSetSkyTransFrame>(call.sp())->savedS3);
             if (call.reg64(s1) != 0)
                 goto done;
             {
@@ -2327,9 +2327,9 @@ thirdBase:
             }
         }
     }
-    call.leave64(s3, as<ViewSetSkyTransFrame>(call.sp())->savedS3);
+    gameDataPage.setFull(as<ViewSetSkyTransFrame>(call.sp())->savedS3);
 done:
-    call.leave64(s2, as<ViewSetSkyTransFrame>(call.sp())->savedS2);
+    worldCtxPtr.setFull(as<ViewSetSkyTransFrame>(call.sp())->savedS2);
     call.leave64(s1, as<ViewSetSkyTransFrame>(call.sp())->savedS1);
     call.leave64(s0, as<ViewSetSkyTransFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);

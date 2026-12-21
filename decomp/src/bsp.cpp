@@ -82,7 +82,7 @@ TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
     call.move(s0, a0);
     bspNode = currentNode;
     call.write<uint32_t>(call.sp() + kF20, zero);
-    if (call.reg64(s0) == 0)
+    if (currentNode.full() == 0)
         goto done;
     zero = 0;
     call.leave(a0, bspNode + 0x10);
@@ -300,13 +300,13 @@ TMB_ROUTINE(0x201318, "bspVecTestIn__FP8_hierbspP8_fvectorT1", calls, none)
     }
 entry:
     call.leave(sp, call.sp() - 0x70);
-    as<BspVecTestInFrame>(call.sp())->savedS3 = call.reg64(to);
+    as<BspVecTestInFrame>(call.sp())->savedS3 = toPoint.full();
     call.move(a3, sp);
     as<BspVecTestInFrame>(call.sp())->savedS2 = call.reg64(s2);
     call.move(to, a2);
-    as<BspVecTestInFrame>(call.sp())->savedS1 = call.reg64(node);
+    as<BspVecTestInFrame>(call.sp())->savedS1 = bspNode.full();
     call.move(s2, a1);
-    as<BspVecTestInFrame>(call.sp())->savedS0 = call.reg64(result);
+    as<BspVecTestInFrame>(call.sp())->savedS0 = testResult.full();
     call.move(node, a0);
     as<BspVecTestInFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(a0, bspNode + 0x10);
@@ -551,10 +551,10 @@ orient:
 restoreRa:
     call.leave64(ra, as<BspVecTestInFrame>(call.sp())->savedRa);
 epilogue:
-    call.leave64(to, as<BspVecTestInFrame>(call.sp())->savedS3);
+    toPoint.setFull(as<BspVecTestInFrame>(call.sp())->savedS3);
     call.leave64(s2, as<BspVecTestInFrame>(call.sp())->savedS2);
-    call.leave64(node, as<BspVecTestInFrame>(call.sp())->savedS1);
-    call.leave64(result, as<BspVecTestInFrame>(call.sp())->savedS0);
+    bspNode.setFull(as<BspVecTestInFrame>(call.sp())->savedS1);
+    testResult.setFull(as<BspVecTestInFrame>(call.sp())->savedS0);
     {
         const uint32_t target = call.reg(ra);
         call.leave(sp, call.sp() + 0x70);

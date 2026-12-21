@@ -79,7 +79,7 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
     levelBlockOffset = levelBlock;
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    levelBlock.setFull(levelBlock.full() | 0x8000ull);
     levelBlockOffset = levelBlock;
     targetFrame = zero;
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1, {argIn64(a0, call.reg64(sp))})) return;
@@ -122,7 +122,7 @@ afterAnimationSetToFrame3:
         fieldAt<&TheGame::rooftop2State>(rooftop2Base + 0x29f0) = 0;
         fieldAt<&TheGame::rooftop2Active>(rooftop2Base + 0x29ec) = 0;
         call.leave(v0, rooftop2Base);
-        call.leave64(s0, savedS0);
+        levelBlock.setFull(savedS0);
         levelBlockOffset = levelBlock;
         call.leave64(ra, savedRa);
     }
@@ -2226,9 +2226,9 @@ updateArc:
         goto updateArc;
     }
     call.leave64(ra, as<RoofTopUpdateFrame>(call.sp())->savedRa);
-    call.leave64(fp, as<RoofTopUpdateFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<RoofTopUpdateFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<RoofTopUpdateFrame>(call.sp())->savedS6);
+    secondConstPage.setFull(as<RoofTopUpdateFrame>(call.sp())->savedFp);
+    clutOffsBase.setFull(as<RoofTopUpdateFrame>(call.sp())->savedS7);
+    firstConstPage.setFull(as<RoofTopUpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<RoofTopUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<RoofTopUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<RoofTopUpdateFrame>(call.sp())->savedS3);

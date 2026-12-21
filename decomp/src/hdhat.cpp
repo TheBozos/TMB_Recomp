@@ -971,7 +971,7 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
         goto outY;
     f[0] = std::bit_cast<uint32_t>(as<HierCollisionGrid>(call.reg(v0))->maxY);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave64(s7, as<HdColGrid2Frame>(call.sp())->savedS7);
+    stackPage.setFull(as<HdColGrid2Frame>(call.sp())->savedS7);
     if (bozo::fcond(ctx))
         goto outTop;
     {
@@ -1577,7 +1577,7 @@ lastNode:
 checkItem:
     call.leave(s0, stackPage - 0x33d0);
     hdCurStack = call.reg(s0);
-    if (call.reg64(s5) != 0)
+    if (cellList.full() != 0)
     {
         if (call.checkpoint(32, kItem)) return;
         goto item;
@@ -1587,7 +1587,7 @@ done:
 outLeft:
     call.leave64(fp, as<HdColGrid2Frame>(call.sp())->savedFp);
 outY:
-    call.leave64(s7, as<HdColGrid2Frame>(call.sp())->savedS7);
+    stackPage.setFull(as<HdColGrid2Frame>(call.sp())->savedS7);
 outTop:
     {
         const uint64_t savedS6 = as<HdColGrid2Frame>(call.sp())->savedS6;
@@ -1603,10 +1603,10 @@ outTop:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         nodeIndex = call.reg(s2);
-        call.leave64(s3, savedS3);
+        gridNode.setFull(savedS3);
         currentNode = gridNode;
         call.leave64(s4, savedS4);
-        call.leave64(s5, savedS5);
+        cellList.setFull(savedS5);
         list = cellList;
         call.leave64(s6, savedS6);
     }
@@ -1753,7 +1753,7 @@ node:
         const uint32_t word = as<hierhead>(currentNode)->word;
         const uint64_t nodeType = wide(word) & 0x3full;
         typeInTable = nodeType < 0x20ull;
-        const uint64_t nodeWide = call.reg64(s1);
+        const uint64_t nodeWide = walkNode.full();
         call.leave64(v0, nodeType);
         call.leave(v1, typeInTable);
         call.leave64(s0, nodeWide);
@@ -2080,7 +2080,7 @@ instanceNode:
     call.leave(a1, stackPage - 0x33d0);
     if (wide(childCount) != 0)
     {
-        if (call.callGuest(8, kHdPush, kPop, {argIn64(t0, call.reg64(s1)), argIn(a0, currentNode + 0x2c), argIn(a2, call.reg(a1) + 0x10)})) return;
+        if (call.callGuest(8, kHdPush, kPop, {argIn64(t0, walkNode.full()), argIn(a0, currentNode + 0x2c), argIn(a2, call.reg(a1) + 0x10)})) return;
     }
 pop:
     call.leave(a0, stackPage - 0x33d0);
@@ -2107,17 +2107,17 @@ popped:
         const uint64_t savedS1 = as<HdHatTraverseFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<HdHatTraverseFrame>(call.sp())->savedS0;
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        walkNode.setFull(savedS1);
         currentNode = walkNode;
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
+        curStackPage.setFull(savedS4);
         stackPage = curStackPage;
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
-        call.leave64(s7, savedS7);
+        matStackPage.setFull(savedS7);
         matrixPage = matStackPage;
-        call.leave64(fp, savedFp);
+        tablePage.setFull(savedFp);
         jumpPage = tablePage;
         call.leave64(ra, savedRa);
     }

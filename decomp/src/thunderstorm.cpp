@@ -257,7 +257,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
         const uint32_t shapeCount2 = shapeCount3 + 1;
         thunderstormHandle = sdata->ThunderstormHandle;
         as<ThunderstormUpdateFrame>(call.sp())->savedRa = call.reg64(ra);
-        as<ThunderstormUpdateFrame>(call.sp())->savedS6 = call.reg64(s6);
+        as<ThunderstormUpdateFrame>(call.sp())->savedS6 = cloudBase.full();
         as<ThunderstormUpdateFrame>(call.sp())->savedS5 = call.reg64(s5);
         as<ThunderstormUpdateFrame>(call.sp())->savedS4 = call.reg64(s4);
         as<ThunderstormUpdateFrame>(call.sp())->savedS3 = call.reg64(s3);
@@ -650,7 +650,7 @@ afterCosf:
     }
 done:
     call.leave64(ra, as<ThunderstormUpdateFrame>(call.sp())->savedRa);
-    call.leave64(s6, as<ThunderstormUpdateFrame>(call.sp())->savedS6);
+    cloudBase.setFull(as<ThunderstormUpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<ThunderstormUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<ThunderstormUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<ThunderstormUpdateFrame>(call.sp())->savedS3);

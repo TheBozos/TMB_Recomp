@@ -311,12 +311,12 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
         const uint32_t blocksY = static_cast<uint32_t>(static_cast<int32_t>(height) >> 4);
         const uint64_t tagUncached = tagPhys | 0x20000000ull;
         const uint64_t data = call.reg64(a2);
-        as<DispSetTagsFrame>(call.sp())->savedS0 = call.reg64(s0);
+        as<DispSetTagsFrame>(call.sp())->savedS0 = blockIndex.full();
         call.leave(v0, 0x20000000);
         call.leave(v1, height);
         call.leave64(a0, tagUncached);
         call.leave64(a1, tagPhys);
-        call.leave64(s1, data);
+        imageData.setFull(data);
         dataCursor = imageData;
         call.leave(s4, blocksX);
         call.leave(s5, blocksY);
@@ -360,7 +360,7 @@ nextRow:
         afterSetGIFtag3:
             {
                 const uint64_t tag = call.reg64(v0);
-                const uint64_t addr = call.reg64(s1) & 0xfffffffull;
+                const uint64_t addr = imageData.full() & 0xfffffffull;
                 const uint32_t nextData = dataCursor + 0x400;
                 call.leave64(a0, tag);
                 call.leave(a1, 0);
@@ -375,7 +375,7 @@ nextRow:
             if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
         afterSetDMAscTag3:
             call.move(a0, v0);
-            call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s4)));
+            call.leave(v0, static_cast<int64_t>(blockIndex.full()) < static_cast<int64_t>(call.reg64(s4)));
             call.leave(a1, 0);
             if (call.reg64(v0) == 0)
                 break;
@@ -407,9 +407,9 @@ afterSetDMAscTag4:
     call.leave(a3, 0);
     call.leave64(s2, as<DispSetTagsFrame>(call.sp())->savedS2);
     call.leave(t0, 0);
-    call.leave64(s1, as<DispSetTagsFrame>(call.sp())->savedS1);
+    imageData.setFull(as<DispSetTagsFrame>(call.sp())->savedS1);
     call.leave(t1, 0);
-    call.leave64(s0, as<DispSetTagsFrame>(call.sp())->savedS0);
+    blockIndex.setFull(as<DispSetTagsFrame>(call.sp())->savedS0);
     call.leave(t2, 1);
     call.leave(t3, 0);
     call.leave(sp, call.sp() + 0x70);
@@ -833,7 +833,7 @@ pathsChecked:
     if (call.callGuest(8, kVoBufGetTag, kGotTag, {argIn64(a0, call.reg64(s1))})) return;
 gotTag:
     call.move(s0, v0);
-    if (call.reg64(s0) == 0)
+    if (voTag.full() == 0)
     {
         ctx->pc = 0x1c1904;
         bozo_set_interrupts(call.ram, call.ctx, call.rt, true);

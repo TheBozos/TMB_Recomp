@@ -289,7 +289,7 @@ TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
             call.leave(v0, signedByte(heli + 7));
             if (call.reg64(v0) != 0)
             {
-                if (call.callGuest(8, kUpdateDeath, kDeathUpdated, {argIn64(a0, call.reg64(s0))}))
+                if (call.callGuest(8, kUpdateDeath, kDeathUpdated, {argIn64(a0, heliCursor.full())}))
                     return;
                 goto updated;
             }
@@ -297,7 +297,7 @@ TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
             call.leave(v0, drawMe);
             if (wide(drawMe) == 0)
                 goto updated;
-            if (call.callGuest(8, kUpdate, kUpdated, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, kUpdate, kUpdated, {argIn64(a0, heliCursor.full())}))
                 return;
         }
     updated:
@@ -347,7 +347,7 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &playerDistance = f[0]; // f0
-    const auto more = [&] { return static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s3)); };
+    const auto more = [&] { return static_cast<int64_t>(playerIndex.full()) < static_cast<int64_t>(call.reg64(s3)); };
     const auto measure = [&](uint32_t site) {
         // type: s1 Helicopter
         return call.callGuest(8, kManhatDist, site, {argIn(a0, as<Helicopter>(self)->model + 0x10), argIn(a1, player + 0x1d0)});
@@ -388,7 +388,7 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
             player = playerCar;
             playerIndex = 1;
             index = playerIndex;
-            if (call.reg64(s0) == 0)
+            if (playerCar.full() == 0)
                 goto compare;
         }
         {
@@ -1761,7 +1761,7 @@ zeroed:
         count = loopCount;
         heliCursor = helicopter + 0x100;
         helicopter = heliCursor;
-        if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+        if (static_cast<int64_t>(loopCount.full()) >= 0)
         {
             if (call.checkpoint(32, kNextHeli))
                 return;
@@ -1976,7 +1976,7 @@ locked:
             {
                 as<Helicopter>(heli)->state = 0;
                 as<Helicopter>(heli)->kind = 2;
-                if (call.callGuest(8, kCableInit, kCabled, {argIn(a0, heli + 0xe8), argIn64(a1, call.reg64(s1))}))
+                if (call.callGuest(8, kCableInit, kCabled, {argIn(a0, heli + 0xe8), argIn64(a1, heliCursor.full())}))
                     return;
                 goto cabled;
             }
@@ -1992,7 +1992,7 @@ cabled:
             const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(as<Helicopter>(heli)->kind));
             const uint32_t pointsAt = self + offsetof(Helicopters, points[0]);
             as<Helicopter>(heli)->points = self + 0x20;
-            const uint64_t heliSaved = call.reg64(s1);
+            const uint64_t heliSaved = heliCursor.full();
             const uint32_t kindOffset = kind << 2;
             const uint32_t kindAt = self + kind;
             const uint32_t startPointsOffset = kindOffset + 7;
@@ -2018,7 +2018,7 @@ sounded:
 step:
     {
         call.leave(s4, call.reg(s4) + 0x100);
-        const bool more = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v1));
+        const bool more = static_cast<int64_t>(heliIndex.full()) < static_cast<int64_t>(call.reg64(v1));
         call.leave(v0, more ? 1 : 0);
         heliCursor = helicopter + 0x100;
         helicopter = heliCursor;

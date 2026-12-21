@@ -332,7 +332,7 @@ TMB_ROUTINE(0x1cafa0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
             }
             levelIndex = index + 1;
             index = levelIndex;
-            const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a0));
+            const bool more = static_cast<int64_t>(levelIndex.full()) < static_cast<int64_t>(call.reg64(a0));
             call.leave(v0, more);
             call.leave(a2, index << 4);
             if (!more)
@@ -1678,7 +1678,7 @@ TMB_ROUTINE(0x1cba48, "hdPunt__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume", ca
     {
         {
             const uint64_t mat = call.reg64(a2);
-            const uint64_t hiercollisionvolume2 = call.reg64(a3);
+            const uint64_t hiercollisionvolume2 = csPtIndex.full();
             const uint64_t pushPlane = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(static_cast<uint32_t>(hiercollisionvolume2))->pushPlane)));
             const uint64_t start = call.reg64(a0);
             volumeFace = pushPlane;
@@ -2281,7 +2281,7 @@ outside:
 done:
     call.leave64(ra, as<HdLineTestFrame>(call.sp())->savedRa);
     call.leave64(fp, as<HdLineTestFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<HdLineTestFrame>(call.sp())->savedS7);
+    currentFace.setFull(as<HdLineTestFrame>(call.sp())->savedS7);
     call.leave64(s6, as<HdLineTestFrame>(call.sp())->savedS6);
     call.leave64(s5, as<HdLineTestFrame>(call.sp())->savedS5);
     call.leave64(s4, as<HdLineTestFrame>(call.sp())->savedS4);
@@ -3377,7 +3377,7 @@ grid:
     gridCells = call.sp() + offsetof(HdHier2Frame, cells);
     cellBuffer = gridCells;
 getCells:
-    if (call.callGuest(8, kHdGetSphereGridCells, kCells, {argIn(a0, sdata->hdEndPt_4fbe7c), argIn64(a1, call.reg64(s4)), argIn(a2, call.sp() + offsetof(HdHier2Frame, cellCount))})) return;
+    if (call.callGuest(8, kHdGetSphereGridCells, kCells, {argIn(a0, sdata->hdEndPt_4fbe7c), argIn64(a1, gridCells.full()), argIn(a2, call.sp() + offsetof(HdHier2Frame, cellCount))})) return;
 cells:
     {
         const uint32_t hdTraceId_4fb86c = sdata->hdTraceId_4fb86c;
@@ -3425,7 +3425,7 @@ cell:
         csListEntry = head;
         listEntry = csListEntry;
     }
-    if (call.reg64(s1) == 0)
+    if (csListEntry.full() == 0)
     {
         call.leave(s0, call.reg(s0) + 1);
         goto nextCell;
@@ -3530,7 +3530,7 @@ cellNext:
     listEntry = csListEntry;
 cellAdvance:
     call.leave(a3, as<HdHier2Frame>(call.sp())->cellCount);
-    if (call.reg64(s1) == 0)
+    if (csListEntry.full() == 0)
         goto nextCell;
     g_csListNodeArr5 = element<&GameBss::g_csListNodeArr>(listEntry + 0x4);
     call.leave(v0, g_csListNodeArr5);
@@ -3555,10 +3555,10 @@ done:
     call.leave64(ra, as<HdHier2Frame>(call.sp())->savedRa);
 restore:
     call.leave64(s5, as<HdHier2Frame>(call.sp())->savedS5);
-    call.leave64(s4, as<HdHier2Frame>(call.sp())->savedS4);
+    gridCells.setFull(as<HdHier2Frame>(call.sp())->savedS4);
     call.leave64(s3, as<HdHier2Frame>(call.sp())->savedS3);
     call.leave64(s2, as<HdHier2Frame>(call.sp())->savedS2);
-    call.leave64(s1, as<HdHier2Frame>(call.sp())->savedS1);
+    csListEntry.setFull(as<HdHier2Frame>(call.sp())->savedS1);
     call.leave64(s0, as<HdHier2Frame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xa0);
     return;
@@ -4281,11 +4281,11 @@ skip:
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
-        call.leave64(s5, savedS5);
+        resultByteOffset.setFull(savedS5);
         pointResultOffset = resultByteOffset;
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
-        call.leave64(fp, savedFp);
+        resultSlotOffset.setFull(savedFp);
         pointResultBase = resultSlotOffset;
     }
     call.leave(sp, call.sp() + 0x140);
@@ -4786,9 +4786,9 @@ afterHdRayTest:
 restore:
     call.leave64(fp, as<HdColNodeCheckPtFrame>(call.sp())->savedFp);
     call.leave64(s7, as<HdColNodeCheckPtFrame>(call.sp())->savedS7);
-    call.leave64(vol, as<HdColNodeCheckPtFrame>(call.sp())->savedVol);
+    volume.setFull(as<HdColNodeCheckPtFrame>(call.sp())->savedVol);
     call.leave64(s5, as<HdColNodeCheckPtFrame>(call.sp())->savedS5);
-    call.leave64(endPt, as<HdColNodeCheckPtFrame>(call.sp())->savedEndPt);
+    nodeEndPt.setFull(as<HdColNodeCheckPtFrame>(call.sp())->savedEndPt);
     call.leave64(startPt, as<HdColNodeCheckPtFrame>(call.sp())->savedStartPt);
     call.leave64(s2, as<HdColNodeCheckPtFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HdColNodeCheckPtFrame>(call.sp())->savedS1);
@@ -5063,7 +5063,7 @@ afterNormalDotDir:
             bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cbecc))
             tmb::decomp::lifted::st128(call, segmentVector, &vf[13]);
-        if (call.callGuest(8, kMathfDotProduct, kAfterSegmentLength, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterSegmentLength, {argIn64(a0, segmentScratch.full()), argIn64(a1, segmentScratch.full())})) return;
     afterSegmentLength:
         call.move(a0, s1);
         f[21] = f[0];
@@ -5078,7 +5078,7 @@ afterNormalDotDir:
             bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cbefc))
             tmb::decomp::lifted::st128(call, segmentVector, &vf[13]);
-        if (call.callGuest(8, kMathfDotProduct, kAfterDistanceToEnd, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterDistanceToEnd, {argIn64(a0, segmentScratch.full()), argIn64(a1, segmentScratch.full())})) return;
     afterDistanceToEnd:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
         call.leave(v1, as<hiercollisionvolume>(volume)->planeCount);
@@ -5094,7 +5094,7 @@ afterNormalDotDir:
 planeDone:
     planeIndex = planeIndex + 1;
 loopTest:
-    call.leave(v0, call.reg64(index) < call.reg64(v1));
+    call.leave(v0, planeIndex.full() < call.reg64(v1));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, call.read<uint16_t>((volume + 4)));
@@ -5303,16 +5303,16 @@ volumeByte:
         const uint64_t savedRa = as<HdRayTest2Frame>(call.sp())->savedRa;
         const uint64_t savedFp = as<HdRayTest2Frame>(call.sp())->savedFp;
         call.leave(v0, vehicle);
-        call.leave64(fp, savedFp);
+        crossingTable.setFull(savedFp);
         crossingsBase = crossingTable;
         call.leave64(ra, savedRa);
     }
-    call.leave64(end, as<HdRayTest2Frame>(call.sp())->savedEnd);
-    call.leave64(index, as<HdRayTest2Frame>(call.sp())->savedIndex);
-    call.leave64(plane, as<HdRayTest2Frame>(call.sp())->savedPlane);
-    call.leave64(vol, as<HdRayTest2Frame>(call.sp())->savedVol);
-    call.leave64(start, as<HdRayTest2Frame>(call.sp())->savedStart);
-    call.leave64(s2, as<HdRayTest2Frame>(call.sp())->savedS2);
+    endPoint.setFull(as<HdRayTest2Frame>(call.sp())->savedEnd);
+    planeIndex.setFull(as<HdRayTest2Frame>(call.sp())->savedIndex);
+    hitPlane.setFull(as<HdRayTest2Frame>(call.sp())->savedPlane);
+    volume.setFull(as<HdRayTest2Frame>(call.sp())->savedVol);
+    startPoint.setFull(as<HdRayTest2Frame>(call.sp())->savedStart);
+    segmentScratch.setFull(as<HdRayTest2Frame>(call.sp())->savedS2);
     call.leave64(s1, as<HdRayTest2Frame>(call.sp())->savedS1);
     call.leave64(s0, as<HdRayTest2Frame>(call.sp())->savedS0);
     f[22] = as<HdRayTest2Frame>(call.sp())->savedF22;
@@ -5677,7 +5677,7 @@ afterHdRayTest:
 cornerOut:
     call.leave(a3, sdata->hdCsTestPts_4fbe78);
 cornerDone:
-    call.leave(v0, static_cast<int64_t>(call.reg64(point)) < 4);
+    call.leave(v0, static_cast<int64_t>(testIndex.full()) < 4);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->hdResult_4fbe88);
@@ -5950,7 +5950,7 @@ endOutTest:
 afterHdEndOut:
     testIndex = testIndex + 1;
 lineDone:
-    call.leave(v0, static_cast<int64_t>(call.reg64(point)) < 9);
+    call.leave(v0, static_cast<int64_t>(testIndex.full()) < 9);
     call.leave(a3, sdata->hdCsTestPts_4fbe78);
     if (call.reg64(v0) != 0)
     {
@@ -5966,7 +5966,7 @@ nextFixedPoint:
         if (call.callGuest(8, kHdColNodeCheckPt, kAfterCheckFixedPoint)) return;
     afterCheckFixedPoint:
         testIndex = testIndex + 1;
-        call.leave(v0, static_cast<int64_t>(call.reg64(point)) < 25);
+        call.leave(v0, static_cast<int64_t>(testIndex.full()) < 25);
         call.move(a0, point);
         if (call.reg64(v0) == 0)
             break;
@@ -5975,7 +5975,7 @@ nextFixedPoint:
     call.leave(v0, sdata->hdPtIndex);
     call.move(point, fp);
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
-    call.leave(a0, static_cast<int64_t>(call.reg64(point)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(a0, static_cast<int64_t>(testIndex.full()) < static_cast<int64_t>(call.reg64(v0)));
     as<Vehicle>(call.reg(v1) - 0x780)->testPointCount = call.reg(v0);
     if (call.reg64(a0) != 0)
     {
@@ -5988,7 +5988,7 @@ nextFixedPoint:
         afterCheckAddedPoint:
             testIndex = testIndex + 1;
             call.leave(v0, sdata->hdPtIndex);
-            call.leave(v0, static_cast<int64_t>(call.reg64(point)) < static_cast<int64_t>(call.reg64(v0)));
+            call.leave(v0, static_cast<int64_t>(testIndex.full()) < static_cast<int64_t>(call.reg64(v0)));
             call.move(a0, point);
             if (call.reg64(v0) == 0)
                 break;
@@ -5998,11 +5998,11 @@ nextFixedPoint:
 restore:
     call.leave64(ra, as<HdColNode2Frame>(call.sp())->savedRa);
     call.leave64(fp, as<HdColNode2Frame>(call.sp())->savedFp);
-    call.leave64(endPt, as<HdColNode2Frame>(call.sp())->savedEndPt);
+    nodeEndPt.setFull(as<HdColNode2Frame>(call.sp())->savedEndPt);
     call.leave64(startPt, as<HdColNode2Frame>(call.sp())->savedStartPt);
-    call.leave64(vol, as<HdColNode2Frame>(call.sp())->savedVol);
-    call.leave64(s4, as<HdColNode2Frame>(call.sp())->savedS4);
-    call.leave64(point, as<HdColNode2Frame>(call.sp())->savedPoint);
+    volume.setFull(as<HdColNode2Frame>(call.sp())->savedVol);
+    otherEndAt.setFull(as<HdColNode2Frame>(call.sp())->savedS4);
+    testIndex.setFull(as<HdColNode2Frame>(call.sp())->savedPoint);
     call.leave64(s2, as<HdColNode2Frame>(call.sp())->savedS2);
     call.leave64(s1, as<HdColNode2Frame>(call.sp())->savedS1);
     call.leave64(s0, as<HdColNode2Frame>(call.sp())->savedS0);
@@ -7469,7 +7469,7 @@ node:
         const uint32_t word = as<hierhead>(currentNode)->word;
         const uint64_t nodeKind = wide(word) & 0x3full;
         kindInTable = nodeKind < 0x20ull;
-        const uint64_t nodeSaved = call.reg64(s1);
+        const uint64_t nodeSaved = curNode.full();
         call.leave64(v0, nodeKind);
         call.leave(v1, kindInTable);
         call.leave64(s0, nodeSaved);
@@ -8016,7 +8016,7 @@ kind25List:
     call.leave(a2, curStackPage + 0x7a00);
     if (wide(childCount) != 0)
     {
-        if (call.callGuest(8, kHdPush, kPop, {argIn64(t0, call.reg64(s1)), argIn(a1, call.read<uint16_t>((call.reg(a2) + 0x28))), argIn(a0, currentNode + 0x2c), argIn(a2, call.reg(a2) + 0x10)})) return;
+        if (call.callGuest(8, kHdPush, kPop, {argIn64(t0, curNode.full()), argIn(a1, call.read<uint16_t>((call.reg(a2) + 0x28))), argIn(a0, currentNode + 0x2c), argIn(a2, call.reg(a2) + 0x10)})) return;
     }
 pop:
     call.leave(a0, curStackPage + 0x7a00);
@@ -8038,7 +8038,7 @@ popped:
     call.leave64(s4, as<HdTraverse2Frame>(call.sp())->savedS4);
     call.leave64(s3, as<HdTraverse2Frame>(call.sp())->savedS3);
     call.leave64(s2, as<HdTraverse2Frame>(call.sp())->savedS2);
-    call.leave64(s1, as<HdTraverse2Frame>(call.sp())->savedS1);
+    curNode.setFull(as<HdTraverse2Frame>(call.sp())->savedS1);
     call.leave64(s0, as<HdTraverse2Frame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xc0);
     return;
@@ -9293,7 +9293,7 @@ checkNode:
         const uint32_t nodeOffset = static_cast<uint32_t>(nodeIndex) << 2;
         call.leave(v0, beforeLastNode);
         call.leave(a1, nodeOffset);
-        call.leave64(s3, nodeIndex);
+        groupNodeIndex.setFull(nodeIndex);
     }
     if (wide(beforeLastNode) != 0)
     {
@@ -9358,7 +9358,7 @@ traversed:
     cellEntry = as<HierGridCell>(cellEntry)->next;
 nextEntry:
     call.leave(s0, curStackPage + 0x7a00);
-    if (call.reg64(s6) != 0)
+    if (cellEntry.full() != 0)
     {
         if (call.checkpoint(32, kEntry)) return;
         goto entry;
@@ -9389,12 +9389,12 @@ checkCell:
 restore:
     call.leave64(ra, as<HdColGridFrame>(call.sp())->savedRa);
     call.leave64(fp, as<HdColGridFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<HdColGridFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<HdColGridFrame>(call.sp())->savedS6);
+    curStackPage.setFull(as<HdColGridFrame>(call.sp())->savedS7);
+    cellEntry.setFull(as<HdColGridFrame>(call.sp())->savedS6);
     call.leave64(s5, as<HdColGridFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<HdColGridFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<HdColGridFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<HdColGridFrame>(call.sp())->savedS2);
+    rotateStack.setFull(as<HdColGridFrame>(call.sp())->savedS4);
+    groupNodeIndex.setFull(as<HdColGridFrame>(call.sp())->savedS3);
+    rotateNode.setFull(as<HdColGridFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HdColGridFrame>(call.sp())->savedS1);
     call.leave64(s0, as<HdColGridFrame>(call.sp())->savedS0);
     f[23] = as<HdColGridFrame>(call.sp())->savedF23;
@@ -10331,7 +10331,7 @@ tire:
             const uint64_t tireDepthArg = call.reg64(s2);
             const uint64_t tireNormalXArg = call.reg64(s1);
             const uint64_t tireNormalYArg = call.reg64(s0);
-            const uint64_t tireIndexArg = call.reg64(s7);
+            const uint64_t tireIndexArg = testPointIndex.full();
             call.leave(v0, 0x4f0000);
             if (call.callGuest(8, kPrint, kTirePrinted, {argIn(a0, 0x4f24a0u), argIn64(a1, tireIndexArg), argIn64(a2, tireHitArg), argIn64(a3, tireVertArg), argIn64(t0, tireDepthArg), argIn64(t1, tireNormalXArg), argIn64(t2, tireNormalYArg), argIn64(t3, tireNormalZDouble)})) return;
         }
@@ -10619,7 +10619,7 @@ point:
                     const uint64_t pointNormalXArg = call.reg64(s1);
                     const uint64_t pointNormalYArg = call.reg64(s0);
                     const uint64_t pointNormalZDouble = call.reg64(v0);
-                    const uint64_t pointIndexArg = call.reg64(s7);
+                    const uint64_t pointIndexArg = testPointIndex.full();
                     if (call.callGuest(8, kPrint, kPointPrinted, {argIn(a0, 0x4f24a0u), argIn64(a1, pointIndexArg), argIn64(a2, pointHitArg), argIn64(a3, pointVertArg), argIn64(t0, pointDepthArg), argIn64(t1, pointNormalXArg), argIn64(t2, pointNormalYArg), argIn64(t3, pointNormalZDouble)})) return;
                 }
             }
@@ -10691,7 +10691,7 @@ dummy:
     }
 restore:
     call.leave64(fp, as<HdCarTestFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<HdCarTestFrame>(call.sp())->savedS7);
+    testPointIndex.setFull(as<HdCarTestFrame>(call.sp())->savedS7);
     call.leave64(s6, as<HdCarTestFrame>(call.sp())->savedS6);
     call.leave64(s5, as<HdCarTestFrame>(call.sp())->savedS5);
     call.leave64(s4, as<HdCarTestFrame>(call.sp())->savedS4);
@@ -11047,7 +11047,7 @@ storePoint:
     }
 pointDone:
     pointIndex = pointIndex + 1;
-    call.leave(v0, static_cast<int64_t>(call.reg64(k)) < 4);
+    call.leave(v0, static_cast<int64_t>(pointIndex.full()) < 4);
     call.leave(s1, call.reg(s1) + 0x10);
     if (call.reg64(v0) != 0)
     {
@@ -11481,7 +11481,7 @@ endOut:
 edgeDone:
     pointIndex = pointIndex + 1;
 edgeNext:
-    call.leave(v0, static_cast<int64_t>(call.reg64(k)) < 9);
+    call.leave(v0, static_cast<int64_t>(pointIndex.full()) < 9);
     call.leave(v1, pointIndex - 0x4);
     if (call.reg64(v0) != 0)
     {
@@ -11494,7 +11494,7 @@ nextFixedPoint:
     if (call.callGuest(8, kHdTerrainCheckPt, kAfterFixedPoint)) return;
 afterFixedPoint:
     pointIndex = pointIndex + 1;
-    call.leave(v0, static_cast<int64_t>(call.reg64(k)) < 25);
+    call.leave(v0, static_cast<int64_t>(pointIndex.full()) < 25);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->hdPtIndex);
@@ -11507,7 +11507,7 @@ afterFixedPoint:
     call.move(k, s5);
     hdCsTestPts_4fbe7811 = sdata->hdCsTestPts_4fbe78;
     call.leave(v1, hdCsTestPts_4fbe7811);
-    call.leave(a0, static_cast<int64_t>(call.reg64(k)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(a0, static_cast<int64_t>(pointIndex.full()) < static_cast<int64_t>(call.reg64(v0)));
     as<Vehicle>(hdCsTestPts_4fbe7811 - 0x780)->testPointCount = call.reg(v0);
     if (call.reg64(a0) != 0)
     {
@@ -11520,7 +11520,7 @@ afterFixedPoint:
             pointIndex = pointIndex + 1;
             hdPtIndex = sdata->hdPtIndex;
             call.leave(v0, hdPtIndex);
-            call.leave(v0, static_cast<int64_t>(call.reg64(k)) < static_cast<int64_t>(wide(hdPtIndex)));
+            call.leave(v0, static_cast<int64_t>(pointIndex.full()) < static_cast<int64_t>(wide(hdPtIndex)));
             if (call.reg64(v0) == 0)
                 break;
             if (call.checkpoint(32, kNextAddedPoint)) return;
@@ -11534,7 +11534,7 @@ restore:
     call.leave64(s5, as<HdTerrain2Frame>(call.sp())->savedS5);
     call.leave64(start, as<HdTerrain2Frame>(call.sp())->savedStart);
     call.leave64(end, as<HdTerrain2Frame>(call.sp())->savedEnd);
-    call.leave64(k, as<HdTerrain2Frame>(call.sp())->savedK);
+    pointIndex.setFull(as<HdTerrain2Frame>(call.sp())->savedK);
     call.leave64(s1, as<HdTerrain2Frame>(call.sp())->savedS1);
     call.leave64(s0, as<HdTerrain2Frame>(call.sp())->savedS0);
     f[21] = as<HdTerrain2Frame>(call.sp())->savedF21;

@@ -272,7 +272,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         call.leave(v0, 1);
         call.leave(v1, word);
         call.leave64(a1, nodeOpcode);
-        call.leave64(s0, vehicle);
+        car.setFull(vehicle);
         call.leave64(s1, hierhead2);
     }
     if (nodeOpcode != 1ull)
@@ -306,7 +306,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         if (c)
             goto checkMinion;
     }
-    if (call.callGuest(8, kShadowRockLoader2nd, kAfterShadowRockLoader2nd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
+    if (call.callGuest(8, kShadowRockLoader2nd, kAfterShadowRockLoader2nd, {argIn64(a0, car.full()), argIn64(a1, call.reg64(s1))})) return;
 afterShadowRockLoader2nd:
     call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
     goto done;
@@ -320,7 +320,7 @@ checkMinion:
     {
         const uint64_t flagMask = call.reg64(v0) | 0xff80ull;
         flagMatch = call.reg64(v1) & flagMask;
-        const uint64_t vehicleArg = call.reg64(s0);
+        const uint64_t vehicleArg = car.full();
         call.leave64(v0, flagMatch);
         call.leave64(a0, vehicleArg);
     }
@@ -361,7 +361,7 @@ afterMathfUnitMatrix:
     call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
 done:
     call.leave64(s1, as<VehicleAttachAddShadowFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<VehicleAttachAddShadowFrame>(call.sp())->savedS0);
+    car.setFull(as<VehicleAttachAddShadowFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 }
@@ -421,7 +421,7 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
         call.leave(a2, 3);
         childRecord = children;
         call.leave(s0, slot);
-        call.leave64(s1, vehicle4);
+        car.setFull(vehicle4);
     }
     if (childOpcode == 3ull)
     {
@@ -583,7 +583,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
         const uint64_t vehicleArg = call.reg64(a0);
         self = static_cast<uint32_t>(vehicleArg);
         call.leave(v0, kindBelow5);
-        call.leave64(s0, vehicleArg);
+        car.setFull(vehicleArg);
     }
     if (wide(kindBelow5) != 0)
     {
@@ -657,7 +657,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     }
     if (maskedWord != 0x1full)
         goto skip;
-    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct1, {argIn(a0, sdata->destructibles), argIn64(a1, call.reg64(a2))})) return;
+    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct1, {argIn(a0, sdata->destructibles), argIn64(a1, modelNode.full())})) return;
 afterAddVehicleDestruct1:
     as<Vehicle>(self)->destructible0 = call.reg(v0);
     goto done;
@@ -679,7 +679,7 @@ checkKind18:
     }
     if (maskedWord2 != 0x1full)
         goto skip;
-    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2, {argIn(a0, sdata->destructibles), argIn64(a1, call.reg64(a2))})) return;
+    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2, {argIn(a0, sdata->destructibles), argIn64(a1, modelNode.full())})) return;
 afterAddVehicleDestruct2:
     as<Vehicle>(self)->destructible1 = call.reg(v0);
     goto done;
@@ -707,7 +707,7 @@ checkKind19:
                 goto skip;
             }
             savedS0 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
-            call.leave64(s0, savedS0);
+            car.setFull(savedS0);
             self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
@@ -737,7 +737,7 @@ checkKind19:
                 goto skip;
             }
             savedS02 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
-            call.leave64(s0, savedS02);
+            car.setFull(savedS02);
             self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
@@ -767,7 +767,7 @@ checkKind19:
                 goto skip;
             }
             savedS03 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
-            call.leave64(s0, savedS03);
+            car.setFull(savedS03);
             self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
@@ -797,7 +797,7 @@ checkKind19:
                 goto skip;
             }
             savedS04 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
-            call.leave64(s0, savedS04);
+            car.setFull(savedS04);
             self = car;
             call.leave(sp, call.sp() + 0x20);
             return;
@@ -1018,7 +1018,7 @@ done:
     call.leave64(ra, as<VehicleAttachAddFrame>(call.sp())->savedRa);
 skip:
     savedS05 = as<VehicleAttachAddFrame>(call.sp())->savedS0;
-    call.leave64(s0, savedS05);
+    car.setFull(savedS05);
     self = car;
     call.leave(sp, call.sp() + 0x20);
     return;

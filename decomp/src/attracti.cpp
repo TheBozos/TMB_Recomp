@@ -1358,7 +1358,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
         call.leave(v0, 0x4e0000);
         call.leave(v1, levelBelow14);
         call.leave(a0, level);
-        call.leave64(a1, attractGroup);
+        currentGroup.setFull(attractGroup);
     }
     if (wide(levelBelow14) == 0)
         goto done;

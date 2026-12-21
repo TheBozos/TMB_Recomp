@@ -481,7 +481,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         [[fallthrough]];
     }
     case kMoved:
-        if (call.callGuest(8, kGetNextAttractPt, kNext, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kGetNextAttractPt, kNext, {argIn64(a0, boss.full())}))
             return;
         [[fallthrough]];
     case kNext:
@@ -1928,7 +1928,7 @@ afterMathfAddVector:
         // type: hierCsPool HierCsPool
         const uint64_t testPoint = call.reg64(sp);
         const uint64_t prev = call.reg64(s5);
-        const uint64_t result = call.reg64(s1);
+        const uint64_t result = hitResultAt.full();
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool)->epNode;
         // type: hierhead2 hierhead
         const uint32_t word = as<hierhead>(hierhead2)->word;
@@ -1948,7 +1948,7 @@ afterHdPntSphereTest:
 afterIsInteractiveAVehicle:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg64(s2) < 0x3ull);
+        call.leave(v0, contactIndex.full() < 0x3ull);
         if (c)
             goto hitOther;
     }
@@ -2224,7 +2224,7 @@ hitOther:
         }
     }
 afterDispatchHit2:
-    if (call.reg64(s2) != call.reg64(s6))
+    if (contactIndex.full() != call.reg64(s6))
     {
         contactIndex = contactIndex + 1;
         goto next;
@@ -2246,7 +2246,7 @@ afterParticleCreateFx4:
 next:
     hitResultAt = hdResult + 0x40;
     hdResult = hitResultAt;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 8);
+    call.leave(v0, static_cast<int64_t>(contactIndex.full()) < 8);
     call.leave(s3, call.reg(s3) + 0x10);
     if (call.reg64(v0) != 0)
     {
@@ -2260,8 +2260,8 @@ next:
     call.leave64(s5, as<FinalBossCheckCollisionFrame>(call.sp())->savedS5);
     call.leave64(s4, as<FinalBossCheckCollisionFrame>(call.sp())->savedS4);
     call.leave64(s3, as<FinalBossCheckCollisionFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<FinalBossCheckCollisionFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<FinalBossCheckCollisionFrame>(call.sp())->savedS1);
+    contactIndex.setFull(as<FinalBossCheckCollisionFrame>(call.sp())->savedS2);
+    hitResultAt.setFull(as<FinalBossCheckCollisionFrame>(call.sp())->savedS1);
     call.leave64(s0, as<FinalBossCheckCollisionFrame>(call.sp())->savedS0);
     f[23] = as<FinalBossCheckCollisionFrame>(call.sp())->savedF23;
     f[22] = as<FinalBossCheckCollisionFrame>(call.sp())->savedF22;
@@ -2405,7 +2405,7 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
         call.leave(s1, 6);
         waypointCursor = secondAttractPt;
         waypointAt = waypointCursor;
-        call.leave64(s3, bossArg);
+        boss.setFull(bossArg);
         self = boss;
         attractPtStart = firstAttractPt;
         firstWaypoint = attractPtStart;
@@ -2418,7 +2418,7 @@ afterGetVehicleFromName:
             f[25] = 0xc42a0000u;
             vectorX = f[22];
             const uint64_t razorVehicle = call.reg64(v0);
-            const uint64_t attractPtArg = call.reg64(s4);
+            const uint64_t attractPtArg = attractPtStart.full();
             vectorY = f[24];
             f[21] = 0x43838000u; // 263.0f
             vectorZ = f[20];
@@ -2451,7 +2451,7 @@ afterMathfSetFVector2:
     waypointCursor = self + 0x160;
     waypointAt = waypointCursor;
     f[22] = 0x45326000u; // 2854.0f
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector3:
     as<FinalBoss>(waypointAt - 0x160)->waypoints[2].next[1] = call.reg(s6);
     vectorX = f[23];
@@ -2461,7 +2461,7 @@ afterMathfSetFVector3:
     vectorZ = f[20];
     waypointCursor = self + 0x190;
     waypointAt = waypointCursor;
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector4:
     as<FinalBoss>(waypointAt - 0x190)->waypoints[3].next[1] = call.reg(s6);
     vectorY = f[21];
@@ -2471,7 +2471,7 @@ afterMathfSetFVector4:
     vectorZ = f[20];
     waypointCursor = self + 0x1c0;
     waypointAt = waypointCursor;
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector5:
     as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].next[1] = call.reg(s1);
     vectorX = f[22];
@@ -2481,7 +2481,7 @@ afterMathfSetFVector5:
     vectorZ = f[20];
     waypointCursor = self + 0x1f0;
     waypointAt = waypointCursor;
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector6:
     as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].next[1] = call.reg(s1);
     vectorX = f[22];
@@ -2491,7 +2491,7 @@ afterMathfSetFVector6:
     vectorZ = f[20];
     waypointCursor = self + 0x220;
     waypointAt = waypointCursor;
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector7:
     as<FinalBoss>(waypointAt - 0x220)->waypoints[6].next[1] = call.reg(s6);
     vectorY = f[24];
@@ -2501,7 +2501,7 @@ afterMathfSetFVector7:
     vectorX = f[23];
     waypointCursor = self + 0x250;
     waypointAt = waypointCursor;
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn64(a0, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn64(a0, waypointCursor.full())})) return;
 afterMathfSetFVector8:
     {
         as<FinalBoss>(waypointAt - 0x250)->waypoints[7].next[1] = call.reg(s1);
@@ -2535,7 +2535,7 @@ afterHierCsAddToCsList:
         // type: hierCsPool HierCsPool
         const uint32_t epNode = as<FinalBoss>(self)->epNode;
         as<HierCsPool>(hierCsPool)->drawMe = 1u;
-        const uint64_t interactive = call.reg64(s3);
+        const uint64_t interactive = boss.full();
         as<HierCsPool>(hierCsPool)->epNode = epNode;
         const uint32_t hierCsPool2 = as<FinalBoss>(self)->cs;
         // type: hierCsPool2 HierCsPool
@@ -2560,7 +2560,7 @@ afterInteractivesAdd:
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool3)->epNode;
         // type: hierhead2 hierhead
         const uint32_t interactiveIdField = static_cast<uint32_t>(interactiveId) << 7;
-        const uint64_t source = call.reg64(s4);
+        const uint64_t source = attractPtStart.full();
         f[26] = 0x4260d3f8u; // 56.207f
         const uint32_t word = as<hierhead>(hierhead2)->word;
         f[25] = 0xc225624eu; // -41.346f
@@ -2779,11 +2779,11 @@ afterAnimationGetHandle2:
         call.leave(a3, 0);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
-        call.leave64(s2, savedS2);
+        waypointCursor.setFull(savedS2);
         waypointAt = waypointCursor;
-        call.leave64(s3, savedS3);
+        boss.setFull(savedS3);
         self = boss;
-        call.leave64(s4, savedS4);
+        attractPtStart.setFull(savedS4);
         firstWaypoint = attractPtStart;
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
@@ -2813,11 +2813,11 @@ noCs:
         f[20] = as<FinalBossInitBossAfterFrame>(call.sp())->savedF20;
         call.leave64(s0, savedS02);
         call.leave64(s1, savedS12);
-        call.leave64(s2, savedS22);
+        waypointCursor.setFull(savedS22);
         waypointAt = waypointCursor;
-        call.leave64(s3, savedS32);
+        boss.setFull(savedS32);
         self = boss;
-        call.leave64(s4, savedS42);
+        attractPtStart.setFull(savedS42);
         firstWaypoint = attractPtStart;
         call.leave64(s5, savedS52);
         call.leave64(s6, savedS62);

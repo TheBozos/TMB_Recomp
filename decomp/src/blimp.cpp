@@ -1142,7 +1142,7 @@ afterMathfCopyVector:
 done:
     call.leave64(ra, as<BlimpUpdateDeathFrame>(call.sp())->savedRa);
 exit:
-    call.leave64(s4, as<BlimpUpdateDeathFrame>(call.sp())->savedS4);
+    gameHighOffset.setFull(as<BlimpUpdateDeathFrame>(call.sp())->savedS4);
     call.leave64(s3, as<BlimpUpdateDeathFrame>(call.sp())->savedS3);
     call.leave64(s2, as<BlimpUpdateDeathFrame>(call.sp())->savedS2);
     call.leave64(s1, as<BlimpUpdateDeathFrame>(call.sp())->savedS1);

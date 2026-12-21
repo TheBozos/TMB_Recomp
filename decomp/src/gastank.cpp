@@ -1188,7 +1188,7 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
         as<GasTankTakeHitFrame>(call.sp())->savedF21 = f[21];
         as<GasTankTakeHitFrame>(call.sp())->savedF20 = f[20];
         hitPoints = as<GasTank>(static_cast<uint32_t>(gasTank))->hitPoints;
-        call.leave64(s0, gasTank);
+        thisTank.setFull(gasTank);
         self = thisTank;
     }
     {
@@ -1244,7 +1244,7 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
             call.leave(a0, cs4Plus16);
             call.leave(a1, 0x35);
             call.leave(a2, 0);
-            call.leave64(s0, savedS0);
+            thisTank.setFull(savedS0);
             self = thisTank;
             call.leave64(ra, savedRa);
         }
@@ -1254,7 +1254,7 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     }
 done:
     call.leave64(ra, as<GasTankTakeHitFrame>(call.sp())->savedRa);
-    call.leave64(s0, as<GasTankTakeHitFrame>(call.sp())->savedS0);
+    thisTank.setFull(as<GasTankTakeHitFrame>(call.sp())->savedS0);
     f[21] = as<GasTankTakeHitFrame>(call.sp())->savedF21;
     f[20] = as<GasTankTakeHitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x30);

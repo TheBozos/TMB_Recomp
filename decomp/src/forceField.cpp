@@ -107,7 +107,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
         as<ForceFieldTakeHitFrame>(call.sp())->savedS1 = call.reg64(s1);
         call.leave(v0, sym::repercussion.address);
     }
-    as<ForceFieldTakeHitFrame>(call.sp())->savedS0 = call.reg64(dir);
+    as<ForceFieldTakeHitFrame>(call.sp())->savedS0 = hitDirAt.full();
     {
         const uint32_t stateOffset = call.reg(v1) << 2;
         as<ForceFieldTakeHitFrame>(call.sp())->savedF21 = f[21];
@@ -233,7 +233,7 @@ setAmplitude:
     f[0] = hitAmplitude;
     call.leave64(ra, as<ForceFieldTakeHitFrame>(call.sp())->savedRa);
     call.leave64(s1, as<ForceFieldTakeHitFrame>(call.sp())->savedS1);
-    call.leave64(dir, as<ForceFieldTakeHitFrame>(call.sp())->savedS0);
+    hitDirAt.setFull(as<ForceFieldTakeHitFrame>(call.sp())->savedS0);
     f[21] = as<ForceFieldTakeHitFrame>(call.sp())->savedF21;
     f[20] = as<ForceFieldTakeHitFrame>(call.sp())->savedF20;
     sdata->amplitude = hitAmplitude;
@@ -854,7 +854,7 @@ byBoss:
         call.leave(v1, hitMemory);
         call.leave(v0, pickedClut + 0x800);
         if (wide(hitMemory) != 0)
-            call.leave64(clut, call.reg64(v0));
+            pickedClut.setFull(call.reg64(v0));
     }
 interval:
     interval_9264 = sdata->interval_926;
@@ -1197,10 +1197,10 @@ clutLowThirds:
 clutPick:
     call.leave(v0, pickedClut + 0x200);
     if (call.reg64(v1) == 0)
-        call.leave64(clut, call.reg64(v0));
+        pickedClut.setFull(call.reg64(v0));
 arcs:
     call.leave(a1, sdata->count_4fb9c8);
-    if (call.reg64(clut) == 0)
+    if (pickedClut.full() == 0)
         goto noArc;
     if (call.callGuest(8, kRand, kAfterRandArc)) return;
 afterRandArc:
@@ -1354,10 +1354,10 @@ clearTrueHitDir:
     sdata->isTrueHitDir = 0;
 restore:
     call.leave64(ra, as<ForceFieldUpdateFrame>(call.sp())->savedRa);
-    call.leave64(s4, as<ForceFieldUpdateFrame>(call.sp())->savedS4);
+    fxPageBase.setFull(as<ForceFieldUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<ForceFieldUpdateFrame>(call.sp())->savedS3);
     call.leave64(s2, as<ForceFieldUpdateFrame>(call.sp())->savedS2);
-    call.leave64(clut, as<ForceFieldUpdateFrame>(call.sp())->savedClut);
+    pickedClut.setFull(as<ForceFieldUpdateFrame>(call.sp())->savedClut);
     call.leave64(s0, as<ForceFieldUpdateFrame>(call.sp())->savedS0);
     f[21] = as<ForceFieldUpdateFrame>(call.sp())->savedF21;
     f[20] = as<ForceFieldUpdateFrame>(call.sp())->savedF20;

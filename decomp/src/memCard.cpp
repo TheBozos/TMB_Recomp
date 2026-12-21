@@ -1117,7 +1117,7 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
         [[fallthrough]];
     case kPrinted:
     {
-        const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1));
+        const bool more = static_cast<int64_t>(nameIndex.full()) < static_cast<int64_t>(call.reg64(s1));
         call.leave(v1, more);
         call.leave(a1, index << 5);
         if (more)
@@ -1346,7 +1346,7 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
     {
         const uint32_t code = call.reg(v0);
         const uint32_t swapped = ((code >> 8) & 0xffu) | ((code & 0xffu) << 8);
-        const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2));
+        const bool more = static_cast<int64_t>(charIndex.full()) < static_cast<int64_t>(call.reg64(s2));
         call.leave(a0, more);
         call.leave(v0, (code & 0xffu) << 8);
         call.leave(v1, swapped);
@@ -1421,7 +1421,7 @@ TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
         call.leave(v0, 0);
         if (result < 0)
             break;
-        if (call.callGuest(8, memp_createIconFiles, kIcons, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, memp_createIconFiles, kIcons, {argIn64(a0, thisCard.full())}))
             return;
         [[fallthrough]];
     }
@@ -1438,7 +1438,7 @@ TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
             return;
         [[fallthrough]];
     case kJoined:
-        if (call.callGuest(8, memp_createEmptyFile, kCreated, {argIn64(a0, call.reg64(s0)), argIn(a1, call.sp())}))
+        if (call.callGuest(8, memp_createEmptyFile, kCreated, {argIn64(a0, thisCard.full()), argIn(a1, call.sp())}))
             return;
         [[fallthrough]];
     case kCreated:
@@ -1697,7 +1697,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
         if (call.reg64(v0) != call.reg64(s3))
             break;
         call.leave(s0, call.sp() + offsetof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame, dirName));
-        if (call.callGuest(8, memp_getDirNameFromUserName, kNamed, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(s0))}))
+        if (call.callGuest(8, memp_getDirNameFromUserName, kNamed, {argIn64(a1, call.reg64(s1)), argIn64(a0, thisCard.full()), argIn64(a2, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kNamed:
@@ -1911,7 +1911,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         call.leave(v0, 8);
         as<MemoryCardMakeFillerFileFrame>(sp)->fillerData1 = 0;
         as<MemoryCardMakeFillerFileFrame>(sp)->fillerData0 = 8;
-        if (call.callGuest(8, memp_returnAvailableSpace, kSpace, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, memp_returnAvailableSpace, kSpace, {argIn64(a0, thisCard.full())}))
             return;
         [[fallthrough]];
     }
@@ -2080,7 +2080,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kRead:
         as<MemoryCardSaveFileToHostFrame>(call.sp())->syncCommand = call.reg(s6);
-        if (call.callGuest(8, memp_sceMcSync, kReadSynced, {argIn(a0, 0), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s1))}))
+        if (call.callGuest(8, memp_sceMcSync, kReadSynced, {argIn(a0, 0), argIn64(a1, call.reg64(s4)), argIn64(a2, thisCard.full())}))
             return;
         [[fallthrough]];
     case kReadSynced:
@@ -2619,7 +2619,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
     {
         // The loop's test: v0 the place of the character in ascii either way.
         {
-            const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3));
+            const bool more = static_cast<int64_t>(charIndex.full()) < static_cast<int64_t>(call.reg64(s3));
             call.leave(v0, asciiOut + index);
             if (!more)
                 break;

@@ -105,7 +105,7 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
         as<WaterTower>(static_cast<uint32_t>(waterTower))->tipSide = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->tipCorner = 0;
         call.leave(a0, waterTowerPlus64);
-        call.leave64(s0, waterTower);
+        tower.setFull(waterTower);
         self = tower;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -171,7 +171,7 @@ afterMathfRotMatrixRPH:
         call.leave(v1, hier);
         call.leave(a0, cs3);
         call.leave(a1, 1);
-        call.leave64(s0, savedS0);
+        tower.setFull(savedS0);
         self = tower;
         call.leave64(ra, savedRa);
     }
@@ -180,7 +180,7 @@ afterMathfRotMatrixRPH:
     return;
 noCs:
     call.leave64(ra, as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedRa);
-    call.leave64(s0, as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedS0);
+    tower.setFull(as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedS0);
     f[20] = as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x30);
     return;

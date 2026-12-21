@@ -199,8 +199,8 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
         call.leave(a2, highHalf);
         call.leave(a3, ztestShifted);
         call.leave(t0, zpsmShifted);
-        call.leave64(s0, dbAddr);
-        call.leave64(s1, viewDefRec);
+        dbuff.setFull(dbAddr);
+        viewInfo.setFull(viewDefRec);
         call.leave(s2, ztestSigned);
         call.leave(s3, psmSigned);
         call.leave(s4, zpsmSigned);
@@ -220,7 +220,7 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
             // type: s1 ViewportDef
             const uint64_t bufferWidth = static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth));
             const uint32_t heightSigned = static_cast<uint32_t>(static_cast<int32_t>(heightShifted) >> 16);
-            const uint64_t dbArg = call.reg64(s0);
+            const uint64_t dbArg = dbuff.full();
             const uint64_t psm = call.reg64(s4);
             const uint32_t framePage0At = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage0);
             const uint32_t framePage1At = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage1);
@@ -233,7 +233,7 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
 firstBuffer:
     {
         const uint32_t heightShifted2 = call.reg(a2) << 16;
-        const uint64_t dbArg2 = call.reg64(s0);
+        const uint64_t dbArg2 = dbuff.full();
         // type: s1 ViewportDef
         const uint64_t bufferWidth2 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(viewInfo)->bufferWidth));
         const uint32_t heightSigned2 = static_cast<uint32_t>(static_cast<int32_t>(heightShifted2) >> 16);
@@ -795,7 +795,7 @@ afterViewGetDef:
         call.leave64(s3, viewDef);
     }
     if (isOddFrame != 0)
-        call.leave64(s4, wide(drawEnvA0At));
+        firstDrawEnv.setFull(wide(drawEnvA0At));
     call.leave(s2, static_cast<int64_t>(call.reg64(s2)) < 3);
     if (isOddFrame != 0)
         call.leave64(s0, wide(drawEnvA1At));

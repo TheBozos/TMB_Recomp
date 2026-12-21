@@ -188,7 +188,7 @@ checkVersion:
         nextHeli:
                 {
                     const uint64_t kind = static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(helicopter)->kind));
-                    const uint64_t heliSaved = call.reg64(s3);
+                    const uint64_t heliSaved = heliCursor.full();
                     const uint32_t heliLeft = call.reg(s0) - 0x1;
                     const uint32_t kindOffset = static_cast<uint32_t>(kind) << 2;
                     const uint32_t livesAt = livesTableAtSaved + static_cast<uint32_t>(kind);
@@ -217,7 +217,7 @@ checkVersion:
 done:
     call.leave64(s5, as<HeliPToolLoadPointsFrame>(call.sp())->savedS5);
     call.leave64(s4, as<HeliPToolLoadPointsFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<HeliPToolLoadPointsFrame>(call.sp())->savedS3);
+    heliCursor.setFull(as<HeliPToolLoadPointsFrame>(call.sp())->savedS3);
     call.leave64(s2, as<HeliPToolLoadPointsFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HeliPToolLoadPointsFrame>(call.sp())->savedS1);
     call.leave64(s0, as<HeliPToolLoadPointsFrame>(call.sp())->savedS0);

@@ -138,7 +138,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
         call.leave(a1, 0x12c);
         call.leave(a2, 0x136);
         call.leave(s0, nodeId);
-        call.leave64(s1, hierhead2);
+        suburbNode.setFull(hierhead2);
         hierNode = suburbNode;
     }
     if (call.callGuest(8, kCarUnlockInit, kAfterCarUnlockInit)) return;
@@ -158,7 +158,7 @@ afterCarUnlockInit:
             call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
             if (call.reg64(s0) == call.reg64(v0))
                 goto waterTower;
-            call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
+            suburbNode.setFull(as<SuburbInitFrame>(call.sp())->savedS1);
             call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
             call.leave(sp, call.sp() + 0x30);
             return;
@@ -168,14 +168,14 @@ afterCarUnlockInit:
     call.leave64(ra, as<SuburbInitFrame>(call.sp())->savedRa);
     if (call.reg64(s0) == 0x28a6ull)
         goto debrisNode;
-    call.leave64(s1, as<SuburbInitFrame>(call.sp())->savedS1);
+    suburbNode.setFull(as<SuburbInitFrame>(call.sp())->savedS1);
     call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x30);
     return;
 waterTower:
     {
         const uint32_t game = sdata->game;
-        const uint64_t atArg = call.reg64(s1);
+        const uint64_t atArg = suburbNode.full();
         const uint64_t savedS1 = as<SuburbInitFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<SuburbInitFrame>(call.sp())->savedS0;
         const uint32_t waterTowerAt = game + 0x1aa950u;
@@ -184,7 +184,7 @@ waterTower:
         call.leave(a1, 0x28a0);
         call.leave64(a2, atArg);
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        suburbNode.setFull(savedS1);
         hierNode = suburbNode;
     }
     call.leave(sp, call.sp() + 0x30);
@@ -194,7 +194,7 @@ ferrisWheel:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t nodeIdArg = call.reg64(s0);
-        const uint64_t atArg2 = call.reg64(s1);
+        const uint64_t atArg2 = suburbNode.full();
         const uint32_t ferrisWheelAt = game2 + 0x1aaa00u;
         call.leave(v0, game2);
         call.leave(a0, ferrisWheelAt);
@@ -214,7 +214,7 @@ debrisNode:
         call.leave(v0, gameMid);
         call.leave64(v1, 0x1a8000ull);
         call.leave(a0, blastNode);
-        call.leave64(s1, savedS12);
+        suburbNode.setFull(savedS12);
         hierNode = suburbNode;
     }
     call.leave64(s0, as<SuburbInitFrame>(call.sp())->savedS0);

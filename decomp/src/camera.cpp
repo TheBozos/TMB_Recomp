@@ -665,7 +665,7 @@ TMB_ROUTINE(0x112e50, "Init__6Camera", calls, none)
         as<CameraInitFrame>(call.sp())->pitchZoomArray = pitchZoomArray2;
         const uint32_t allowPov4Array = self + 0x4434;
         const uint32_t slopeAdjustArray = self + 0x4464;
-        const uint64_t viewIndexSaved = call.reg64(s3);
+        const uint64_t viewIndexSaved = viewNumber.full();
         call.leave(v0, pitchArray2);
         call.leave(v1, pitchZoomArray2);
         call.leave64(a0, viewIndexSaved);
@@ -700,7 +700,7 @@ haveCs:
         const uint32_t vehicleArray = as<CameraInitFrame>(call.sp())->vehicleArray;
         const uint32_t csFollowedAt = csFollowedArray + call.reg(s0);
         as<CameraView>(cameraView + 0x20)->cs = call.reg(v0);
-        const uint64_t view2 = call.reg64(s3);
+        const uint64_t view2 = viewNumber.full();
         const uint32_t vehicleAt = vehicleArray + call.reg(s0);
         const uint64_t cameraSaved = call.reg64(s2);
         element<&Camera::csFollowed>(csFollowedAt) = 0;
@@ -743,7 +743,7 @@ povSet:
 vectorCleared:
     {
         const uint32_t pitchArray = as<CameraInitFrame>(call.sp())->pitchArray;
-        const uint64_t viewIndexSaved2 = call.reg64(s3);
+        const uint64_t viewIndexSaved2 = viewNumber.full();
         const uint32_t pitchZoomArray = as<CameraInitFrame>(call.sp())->pitchZoomArray;
         const uint32_t nextView = viewIndex + 1;
         const uint32_t pitchAt = pitchArray + call.reg(s0);
@@ -772,7 +772,7 @@ vectorCleared:
 blurOff:
     {
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(self + 0x43e0);
-        moreViews = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(wide(viewCount2));
+        moreViews = static_cast<int64_t>(viewNumber.full()) < static_cast<int64_t>(wide(viewCount2));
         call.leave(v0, moreViews);
     }
     if (wide(moreViews) != 0)
@@ -788,7 +788,7 @@ done:
     call.leave64(s6, as<CameraInitFrame>(call.sp())->savedS6);
     call.leave64(s5, as<CameraInitFrame>(call.sp())->savedS5);
     call.leave64(s4, as<CameraInitFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<CameraInitFrame>(call.sp())->savedS3);
+    viewNumber.setFull(as<CameraInitFrame>(call.sp())->savedS3);
     call.leave64(s2, as<CameraInitFrame>(call.sp())->savedS2);
     call.leave64(s1, as<CameraInitFrame>(call.sp())->savedS1);
     call.leave64(s0, as<CameraInitFrame>(call.sp())->savedS0);
@@ -882,13 +882,13 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
             call.leave(v1, viewSlotAt);
             call.leave(s0, vehicleCopy);
             offsetPair = 0;
-            call.leave64(s2, povArg);
+            requestedPov.setFull(povArg);
             cameraPov = requestedPov;
-            call.leave64(s4, cameraSaved);
+            thisCamera.setFull(cameraSaved);
             self = thisCamera;
             viewByteOffset = viewOffset;
             viewWordOffset = viewByteOffset;
-            call.leave64(s6, viewArg);
+            viewNumber.setFull(viewArg);
             viewIndex = viewNumber;
             viewSlotOffset = viewOffset;
             viewSlot = viewSlotOffset;
@@ -915,8 +915,8 @@ layoutFull:
     if (wide(fewerThan3Players) != 0)
         goto fullMany;
     {
-        const bool c = call.reg64(s2) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+        const bool c = requestedPov.full() == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(requestedPov.full()) < 3);
         if (c)
             goto fullFewPov2;
     }
@@ -927,7 +927,7 @@ layoutFull:
         {
             offsetPair = call.reg(s0) + 0x1ff4;
             camFullPov = offsetPair;
-            if (call.reg64(s2) == 1ull)
+            if (requestedPov.full() == 1ull)
                 goto fullFewPov1;
             call.leave(s3, viewIndex << 4);
             goto setTarget;
@@ -939,7 +939,7 @@ layoutFull:
         call.leave(v0, 3);
         offsetPair = fullPovAt;
     }
-    if (call.reg64(s2) == 3ull)
+    if (requestedPov.full() == 3ull)
         goto fullFewPov3Set;
     call.leave(s3, viewIndex << 4);
     goto setTarget;
@@ -957,8 +957,8 @@ fullFewPov3Set:
     goto pairChosen;
 fullMany:
     {
-        const bool c = call.reg64(s2) == call.reg64(v0);
-        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+        const bool c = requestedPov.full() == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(requestedPov.full()) < 3);
         if (c)
             goto fullManyPov2;
     }
@@ -969,7 +969,7 @@ fullMany:
         {
             offsetPair = call.reg(s0) + 0x1f64;
             camFullPov = offsetPair;
-            if (call.reg64(s2) == 1ull)
+            if (requestedPov.full() == 1ull)
                 goto fullManyPov1;
             call.leave(s3, viewIndex << 4);
             goto setTarget;
@@ -981,7 +981,7 @@ fullMany:
         call.leave(v0, 3);
         offsetPair = fullPovAt2;
     }
-    if (call.reg64(s2) == 3ull)
+    if (requestedPov.full() == 3ull)
         goto fullManyPov3Set;
     call.leave(s3, viewIndex << 4);
     goto setTarget;
@@ -1003,8 +1003,8 @@ notFull:
 layoutTwo:
     if (call.reg64(v0) != call.reg64(s3))
         goto notTwo;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
-    if (call.reg64(s2) == call.reg64(s3))
+    call.leave(v0, static_cast<int64_t>(requestedPov.full()) < 3);
+    if (requestedPov.full() == call.reg64(s3))
         goto twoPov2;
     {
         const bool c = call.reg64(v0) == 0;
@@ -1013,7 +1013,7 @@ layoutTwo:
         {
             offsetPair = call.reg(s0) + 0x1f94;
             camFullPov = offsetPair;
-            if (call.reg64(s2) == 1ull)
+            if (requestedPov.full() == 1ull)
                 goto twoPov1;
             call.leave(s3, viewIndex << 4);
             goto setTarget;
@@ -1025,7 +1025,7 @@ layoutTwo:
         call.leave(v0, 3);
         offsetPair = fullPovAt3;
     }
-    if (call.reg64(s2) == 3ull)
+    if (requestedPov.full() == 3ull)
         goto twoPov3Set;
     call.leave(s3, viewIndex << 4);
     goto setTarget;
@@ -1051,8 +1051,8 @@ layoutOther:
         call.leave(s3, viewIndex << 4);
         goto setTarget;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
-    if (call.reg64(s2) == call.reg64(s3))
+    call.leave(v0, static_cast<int64_t>(requestedPov.full()) < 3);
+    if (requestedPov.full() == call.reg64(s3))
         goto otherPov2;
     {
         const bool c = call.reg64(v0) == 0;
@@ -1061,7 +1061,7 @@ layoutOther:
         {
             offsetPair = call.reg(s0) + 0x1fc4;
             camFullPov = offsetPair;
-            if (call.reg64(s2) == call.reg64(v1))
+            if (requestedPov.full() == call.reg64(v1))
                 goto otherPov1;
             call.leave(s3, viewIndex << 4);
             goto setTarget;
@@ -1069,7 +1069,7 @@ layoutOther:
     }
     offsetPair = call.reg(s0) + 0x1fc4;
     camFullPov = offsetPair;
-    if (call.reg64(s2) == call.reg64(v0))
+    if (requestedPov.full() == call.reg64(v0))
         goto otherPov3Set;
     call.leave(s3, viewIndex << 4);
     goto setTarget;
@@ -1111,7 +1111,7 @@ noVehicle:
     }
 applyPair:
     call.leave(v0, self + viewWordOffset);
-    if (call.reg64(s1) != 0)
+    if (offsetPair.full() != 0)
     {
         // type: s1 CamFullPov
         camLayout1PovOtherDist = as<CamFullPov>(camFullPov)->camLayout1PovOtherDist;
@@ -1145,7 +1145,7 @@ applyPair:
             call.leave(v0, wantedOffsetYAt);
             call.leave(v1, 4);
         }
-        if (call.reg64(s2) == 4ull)
+        if (requestedPov.full() == 4ull)
             goto clearVector;
         {
             const uint32_t wantedOffsetZArray = self + 0x4300;
@@ -1174,7 +1174,7 @@ clearVector:
     }
 vectorCleared:
     call.leave(v0, self + viewWordOffset);
-    if (static_cast<int64_t>(call.reg64(s2)) > 0)
+    if (static_cast<int64_t>(requestedPov.full()) > 0)
     {
         {
             v1Value2 = self + 0x42e0;
@@ -1243,17 +1243,17 @@ vectorCleared:
         const uint64_t savedS0 = as<CameraSetCameraPOVFrame>(call.sp())->savedS0;
         f[20] = as<CameraSetCameraPOVFrame>(call.sp())->savedF20;
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
-        call.leave64(s2, savedS2);
+        offsetPair.setFull(savedS1);
+        requestedPov.setFull(savedS2);
         cameraPov = requestedPov;
         call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
+        thisCamera.setFull(savedS4);
         self = thisCamera;
-        call.leave64(s5, savedS5);
+        viewByteOffset.setFull(savedS5);
         viewWordOffset = viewByteOffset;
-        call.leave64(s6, savedS6);
+        viewNumber.setFull(savedS6);
         viewIndex = viewNumber;
-        call.leave64(s7, savedS7);
+        viewSlotOffset.setFull(savedS7);
         viewSlot = viewSlotOffset;
     }
     call.leave(sp, call.sp() + 0xa0);
@@ -1567,7 +1567,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
             povVehicle = vehicleCopy;
             followedVehicle = povVehicle;
             offsetTriple = 0;
-            call.leave64(s3, cameraSaved);
+            thisCamera.setFull(cameraSaved);
             self = thisCamera;
             viewByteOffset = viewOffset;
             viewWordOffset = viewByteOffset;
@@ -1795,7 +1795,7 @@ otherPov4:
     camFullPov = offsetTriple;
 setTriple:
     call.leave(v0, self + viewWordOffset);
-    if (call.reg64(s1) != 0)
+    if (offsetTriple.full() != 0)
     {
         // type: s1 CamFullPov
         as<CamFullPov>(camFullPov)->camLayout1PovOtherAngle = f[20];
@@ -1804,7 +1804,7 @@ setTriple:
     }
     call.move(a1, s5);
     // type: v0 Camera
-    if (call.callGuest(8, kSetCameraPOV, kPovSet, {argIn(a2, element<&Camera::pov>(call.reg(v0))), argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kSetCameraPOV, kPovSet, {argIn(a2, element<&Camera::pov>(call.reg(v0))), argIn64(a0, thisCamera.full())})) return;
 povSet:
     call.leave(v0, self + viewWordOffset);
 storeScalars:
@@ -1837,13 +1837,13 @@ storeScalars:
             const uint64_t s5Value2 = savedS5;
             const uint64_t raValue = savedRa;
             call.leave64(v1, v1Value2);
-            call.leave64(s0, s0Value2);
+            povVehicle.setFull(s0Value2);
             followedVehicle = povVehicle;
-            call.leave64(s1, fullPovRestored);
+            offsetTriple.setFull(fullPovRestored);
             call.leave64(s2, s2Value);
-            call.leave64(s3, s3Value2);
+            thisCamera.setFull(s3Value2);
             self = thisCamera;
-            call.leave64(s4, s4Value2);
+            viewByteOffset.setFull(s4Value2);
             viewWordOffset = viewByteOffset;
             call.leave64(s5, s5Value2);
             call.leave64(ra, raValue);
@@ -2019,7 +2019,7 @@ enlargeSet:
     call.leave64(s3, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS3);
     call.leave(a0, 1);
     call.leave64(s2, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
+    blurAlphaWord.setFull(as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
     call.leave64(s0, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS0);
     f[23] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF23;
     f[22] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF22;
@@ -2099,7 +2099,7 @@ alphaSetDown:
     call.leave64(s3, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS3);
     call.leave(a0, 1);
     call.leave64(s2, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
+    blurAlphaWord.setFull(as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
     call.leave64(s0, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS0);
     f[23] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF23;
     f[22] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF22;
@@ -2113,7 +2113,7 @@ povNotBlurred:
     call.leave64(s3, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS3);
     call.leave(a0, 0);
     call.leave64(s2, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
+    blurAlphaWord.setFull(as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
     call.leave64(s0, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS0);
     f[23] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF23;
     f[22] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF22;
@@ -2127,7 +2127,7 @@ notBlurVehicle:
     call.leave64(s3, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS3);
     call.leave(a0, 0);
     call.leave64(s2, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
+    blurAlphaWord.setFull(as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
     call.leave64(s0, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS0);
     f[23] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF23;
     f[22] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF22;
@@ -2141,7 +2141,7 @@ faded:
 done:
     call.leave64(s3, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS3);
     call.leave64(s2, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
+    blurAlphaWord.setFull(as<CameraUpdateMotionBlurFrame>(call.sp())->savedS1);
     call.leave64(s0, as<CameraUpdateMotionBlurFrame>(call.sp())->savedS0);
     f[23] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF23;
     f[22] = as<CameraUpdateMotionBlurFrame>(call.sp())->savedF22;
@@ -4616,7 +4616,7 @@ restore:
     call.leave64(ra, as<CameraUpdateFrame>(call.sp())->savedRa);
     call.leave64(fp, as<CameraUpdateFrame>(call.sp())->savedFp);
     call.leave64(s7, as<CameraUpdateFrame>(call.sp())->savedS7);
-    call.leave64(self, as<CameraUpdateFrame>(call.sp())->savedSelf);
+    thisCamera.setFull(as<CameraUpdateFrame>(call.sp())->savedSelf);
     {
         const uint64_t savedS5 = as<CameraUpdateFrame>(call.sp())->savedS5;
         const uint64_t savedS4 = as<CameraUpdateFrame>(call.sp())->savedS4;

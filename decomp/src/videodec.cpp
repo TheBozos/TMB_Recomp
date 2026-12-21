@@ -811,7 +811,7 @@ gotPicture:
             {
                 const uint32_t voBuf7 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
                 const uint32_t nextData = dataOffset + 0x118000u;
-                entriesLeft = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(voBuf7));
+                entriesLeft = static_cast<int64_t>(entryNumber.full()) < static_cast<int64_t>(wide(voBuf7));
                 const uint32_t nextTagOffset = tagOffset + 0x85740u;
                 call.leave64(v0, 0x118000ull);
                 call.leave64(v1, 0x85740ull);

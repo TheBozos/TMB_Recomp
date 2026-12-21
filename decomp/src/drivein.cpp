@@ -95,7 +95,7 @@ TMB_ROUTINE(0x125860, "UpdateDriveIn__7DriveIn", calls, none)
         fallen = as<DriveIn>(static_cast<uint32_t>(driveIn))->fallen;
         const uint64_t savedRa = as<DriveInUpdateDriveInFrame>(call.sp())->savedRa;
         call.leave(v0, fallen);
-        call.leave64(a2, driveIn);
+        thisDriveIn.setFull(driveIn);
         call.leave64(ra, savedRa);
     }
     if (wide(fallen) != 0)
@@ -189,7 +189,7 @@ afterHierSetSwitch2:
     call.leave(sp, call.sp() + 0x10);
     return;
 falling:
-    if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling, {argIn64(a0, call.reg64(a2))})) return;
+    if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling, {argIn64(a0, thisDriveIn.full())})) return;
 afterUpdateFalling:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);

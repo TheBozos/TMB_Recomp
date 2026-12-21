@@ -3001,7 +3001,7 @@ nextColumn:
         const uint32_t firstColumn2PlusColumns2 = firstColumn2 + columns2;
         call.leave(v0, columns2);
         call.leave(v1, firstColumn2PlusColumns2);
-        call.leave64(s4, nextColumnSaved);
+        gridColumn.setFull(nextColumnSaved);
         cellColumn = gridColumn;
     }
     call.leave(v1, less(s4, v1));
@@ -3497,7 +3497,7 @@ nextColumn:
         const uint32_t firstColumn2PlusColumns2 = firstColumn2 + columns2;
         call.leave(v0, firstColumn2PlusColumns2);
         call.leave(v1, columns2);
-        call.leave64(s5, nextColumnSaved);
+        gridColumn.setFull(nextColumnSaved);
         cellColumn = gridColumn;
     }
     call.leave(v0, less(s5, v0));
@@ -3738,7 +3738,7 @@ nextColumn:
         const uint32_t firstColumn2PlusColumns2 = firstColumn2 + columns2;
         call.leave(v0, columns2);
         call.leave(v1, firstColumn2PlusColumns2);
-        call.leave64(s4, nextColumnSaved);
+        gridColumn.setFull(nextColumnSaved);
         cellColumn = gridColumn;
     }
     call.leave(v1, less(s4, v1));
@@ -3841,7 +3841,7 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
         {
             if (call.reg64(v0) != 0)
             {
-                if (call.callGuest(8, kRestoreGrid, kRestored, {argIn64(a0, call.reg64(s1))}))
+                if (call.callGuest(8, kRestoreGrid, kRestored, {argIn64(a0, waveNumber.full())}))
                     return;
                 from = kRestored;
             }
@@ -3994,7 +3994,7 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
             call.leave(v1, rowStride);
             call.leave(a0, 1);
             call.leave(a3, firstRowAt);
-            call.leave64(t0, resultSlot);
+            cutSlot.setFull(resultSlot);
             call.leave(t1, 3);
             call.leave(t2, rowBytes);
             call.leave(t3, collisionContext);
@@ -5418,7 +5418,7 @@ TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
                 columnInRange = static_cast<int32_t>(static_cast<uint32_t>(nextColumnSaved)) < static_cast<int32_t>(columnsEnd);
                 call.leave(v0, columns2);
                 call.leave(v1, columnInRange);
-                call.leave64(s2, nextColumnSaved);
+                cellColumn.setFull(nextColumnSaved);
                 column = cellColumn;
             }
             if (wide(columnInRange) != 0)
@@ -6046,7 +6046,7 @@ restore:
     call.leave64(s3, as<TerrainCreateWaveFrame>(call.sp())->savedS3);
     call.leave64(s2, as<TerrainCreateWaveFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TerrainCreateWaveFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<TerrainCreateWaveFrame>(call.sp())->savedS0);
+    wavePtr.setFull(as<TerrainCreateWaveFrame>(call.sp())->savedS0);
     f[21] = as<TerrainCreateWaveFrame>(call.sp())->savedF21;
     f[20] = as<TerrainCreateWaveFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
@@ -6474,7 +6474,7 @@ outsideMap:
     mapNumber = mapIndex + 1;
     mapIndex = mapNumber;
 nextMap:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < 4);
+    call.leave(v0, static_cast<int64_t>(mapNumber.full()) < 4);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x4d0000);
@@ -6490,7 +6490,7 @@ done:
     call.leave64(ra, as<TerrainGetMaterialFrame>(call.sp())->savedRa);
     call.leave64(fp, as<TerrainGetMaterialFrame>(call.sp())->savedFp);
     call.leave64(s7, as<TerrainGetMaterialFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<TerrainGetMaterialFrame>(call.sp())->savedS6);
+    mapNumber.setFull(as<TerrainGetMaterialFrame>(call.sp())->savedS6);
     call.leave64(s5, as<TerrainGetMaterialFrame>(call.sp())->savedS5);
     call.leave64(s4, as<TerrainGetMaterialFrame>(call.sp())->savedS4);
     call.leave64(s3, as<TerrainGetMaterialFrame>(call.sp())->savedS3);
@@ -6566,14 +6566,14 @@ TMB_ROUTINE(0x1f4928, "terrainClipLineToBox__FP8_fvectorT0T0T0", calls, none)
         maxSaved = call.reg(s1);
         call.leave64(s2, endB);
         endBSaved = call.reg(s2);
-        call.leave64(s3, min);
+        boxMin.setFull(min);
     }
     if (call.callGuest(8, kTerrainIsPointInBox, kAInBox)) return;
 aInBox:
     call.move(a0, s2);
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kTerrainIsPointInBox, kBInBox, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s1)), argIn(a3, 2)})) return;
+        if (call.callGuest(8, kTerrainIsPointInBox, kBInBox, {argIn64(a1, boxMin.full()), argIn64(a2, call.reg64(s1)), argIn(a3, 2)})) return;
     bInBox:
         {
             const bool c = call.reg64(v0) != 0;
@@ -6915,7 +6915,7 @@ loY:
     if (!bozo::fcond(ctx))
     {
         savedS3 = as<TerrainClipLineToBoxFrame>(call.sp())->savedS3;
-        call.leave64(s3, savedS3);
+        boxMin.setFull(savedS3);
         fVector = boxMin;
         goto restore;
     }
@@ -6941,7 +6941,7 @@ loYCross:
     if (!bozo::fcond(ctx))
     {
         savedS32 = as<TerrainClipLineToBoxFrame>(call.sp())->savedS3;
-        call.leave64(s3, savedS32);
+        boxMin.setFull(savedS32);
         fVector = boxMin;
         goto restore;
     }
@@ -6981,7 +6981,7 @@ restoreRa:
     call.leave64(ra, as<TerrainClipLineToBoxFrame>(call.sp())->savedRa);
 restoreS3:
     savedS33 = as<TerrainClipLineToBoxFrame>(call.sp())->savedS3;
-    call.leave64(s3, savedS33);
+    boxMin.setFull(savedS33);
     fVector = boxMin;
 restore:
     call.leave64(s2, as<TerrainClipLineToBoxFrame>(call.sp())->savedS2);
@@ -7138,7 +7138,7 @@ node:
         const uint32_t terraincontext2 = as<TerrainNodeLimits>(call.reg(v0))->context;
         // type: terraincontext2 terraincontext
         const uint32_t result = bspResult - 0x5c70;
-        const uint64_t out = call.reg64(s3);
+        const uint64_t out = position.full();
         const uint32_t rowStride = as<terraincontext>(terraincontext2)->rowStride;
         const uint32_t terraincontext2Plus64 = terraincontext2 + 0x40;
         sdata->collisionContext = terraincontext2;
@@ -7528,14 +7528,14 @@ done:
         f[21] = as<TerrainGetQuickHAT2Frame>(call.sp())->savedF21;
         f[20] = as<TerrainGetQuickHAT2Frame>(call.sp())->savedF20;
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        nodeContext.setFull(savedS1);
         context = nodeContext;
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        position.setFull(savedS3);
         fVector = position;
-        call.leave64(s4, savedS4);
+        gridPosPtr.setFull(savedS4);
         gridPosAddr = gridPosPtr;
-        call.leave64(s5, savedS5);
+        gameHighBase.setFull(savedS5);
         dataHigh = gameHighBase;
         call.leave64(ra, savedRa);
     }
@@ -9326,7 +9326,7 @@ restore:
     call.leave64(fp, as<TerrainTestCellFrame>(call.sp())->savedFp);
     call.leave64(s7, as<TerrainTestCellFrame>(call.sp())->savedS7);
     call.leave64(s6, as<TerrainTestCellFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<TerrainTestCellFrame>(call.sp())->savedS5);
+    cellRecord.setFull(as<TerrainTestCellFrame>(call.sp())->savedS5);
     call.leave64(s4, as<TerrainTestCellFrame>(call.sp())->savedS4);
     call.leave64(s3, as<TerrainTestCellFrame>(call.sp())->savedS3);
     call.leave64(s2, as<TerrainTestCellFrame>(call.sp())->savedS2);
@@ -9698,7 +9698,7 @@ delta:
     if (!bozo::fcond(ctx))
         goto xNeg;
     bozo::fcompare(ctx, bozo::ps2f::le(f[4], f[2]));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(cellColumn.full()));
     if (!bozo::fcond(ctx))
         goto xPosYNeg;
     {
@@ -9718,7 +9718,7 @@ delta:
 stepXPosYPos:
     call.leave(s3, cell + call.reg(v1));
     hit = call.reg(s3);
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         call.leave(a0, as<TerrainRayTestFrame>(call.sp())->stepX);
         if (call.reg64(s1) != call.reg64(s5))
@@ -9800,7 +9800,7 @@ storeZA:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellA, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellA, {argIn64(t0, cellColumn.full()), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellA:
         {
             const uint32_t stepX = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -9813,7 +9813,7 @@ storeZA:
         }
     }
     call.move(v1, s6);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(cellColumn.full()));
     call.move(s6, s0);
     call.move(s0, v1);
     fVector = call.reg(s0);
@@ -9850,7 +9850,7 @@ xPosYNeg:
 stepXPosYNeg:
     stepX7 = as<TerrainRayTestFrame>(call.sp())->stepX;
     call.leave(a0, stepX7);
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         call.leave(v0, column + stepX7);
         if (call.reg64(s1) != call.reg64(s5))
@@ -9909,7 +9909,7 @@ storeZB:
             quotient4 = bozo::fdiv(ctx, gridFromY11, slopeYX);
             const uint32_t stepY2 = as<TerrainRayTestFrame>(call.sp())->stepY;
             const uint64_t contextArg = call.reg64(s7);
-            const uint64_t cellColumnArg = call.reg64(s2);
+            const uint64_t cellColumnArg = cellColumn.full();
             const uint32_t cellPlusStepY2 = cell + stepY2;
             {
                 const uint32_t sum12 = bozo::fadd(ctx, quotient3, gridFromX28);
@@ -9941,7 +9941,7 @@ storeZB:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellB, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellB, {argIn64(t0, cellColumn.full()), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellB:
         {
             const uint32_t stepX2 = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -9954,7 +9954,7 @@ storeZB:
         }
     }
     call.move(v1, s6);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(cellColumn.full()));
     call.move(s6, s0);
     call.move(s0, v1);
     fVector = call.reg(s0);
@@ -9975,7 +9975,7 @@ storeZB:
      goto drawEnds;
 xNeg:
     bozo::fcompare(ctx, bozo::ps2f::le(f[4], f[2]));
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(v0, static_cast<int64_t>(cellColumn.full()) < static_cast<int64_t>(call.reg64(s4)));
     if (!bozo::fcond(ctx))
         goto xNegYNeg;
     {
@@ -9995,7 +9995,7 @@ xNeg:
 stepXNegYPos:
     call.leave(s3, cell + call.reg(a0));
     hit = call.reg(s3);
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         f[0] = as<TerrainRayTestFrame>(call.sp())->gridToX;
         if (call.reg64(s1) != call.reg64(s5))
@@ -10074,7 +10074,7 @@ storeZC:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellC, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellC, {argIn64(t0, cellColumn.full()), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellC:
         {
             const uint32_t stepX3 = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -10087,7 +10087,7 @@ storeZC:
         }
     }
     call.move(v1, s6);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(v0, static_cast<int64_t>(cellColumn.full()) < static_cast<int64_t>(call.reg64(s4)));
     call.move(s6, s0);
     call.move(s0, v1);
     fVector = call.reg(s0);
@@ -10122,7 +10122,7 @@ xNegYNeg:
             goto drawEnds;
     }
 stepXNegYNeg:
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         f[0] = as<TerrainRayTestFrame>(call.sp())->gridToX;
         if (call.reg64(s1) != call.reg64(s5))
@@ -10179,7 +10179,7 @@ storeZD:
             quotient8 = bozo::fdiv(ctx, gridFromY13, slopeYX);
             const uint32_t stepY3 = as<TerrainRayTestFrame>(call.sp())->stepY;
             const uint64_t contextArg2 = call.reg64(s7);
-            const uint64_t cellColumnArg2 = call.reg64(s2);
+            const uint64_t cellColumnArg2 = cellColumn.full();
             const uint32_t cellPlusStepY3 = cell + stepY3;
             {
                 const uint32_t sum20 = bozo::fadd(ctx, quotient7, gridFromX30);
@@ -10211,7 +10211,7 @@ storeZD:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellD, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellD, {argIn64(t0, cellColumn.full()), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellD:
         {
             const uint32_t stepX4 = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -10224,7 +10224,7 @@ storeZD:
         }
     }
     call.move(v1, s6);
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(v0, static_cast<int64_t>(cellColumn.full()) < static_cast<int64_t>(call.reg64(s4)));
     call.move(s6, s0);
     call.move(s0, v1);
     fVector = call.reg(s0);
@@ -10257,7 +10257,7 @@ yMajor:
         if (c)
             goto drawEnds;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(cellColumn.full()));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->terrainDrawEndLines);
@@ -10268,7 +10268,7 @@ yMajor:
 stepYPosXPos:
     call.leave(s3, column + call.reg(a0));
     hit = call.reg(s3);
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         call.leave(v1, as<TerrainRayTestFrame>(call.sp())->stepY);
         if (call.reg64(s1) != call.reg64(s5))
@@ -10349,7 +10349,7 @@ storeZE:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellE, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellE, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, cellColumn.full())})) return;
     cellE:
         {
             const uint32_t stepY4 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10369,7 +10369,7 @@ storeZE:
     fVector = call.reg(s0);
     if (call.reg64(v0) != 0)
         goto pastEnd;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(cellColumn.full()));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->terrainDrawEndLines);
@@ -10390,7 +10390,7 @@ yPosXNeg:
         if (c)
             goto drawEnds;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(v0, static_cast<int64_t>(cellColumn.full()) < static_cast<int64_t>(call.reg64(s4)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->terrainDrawEndLines);
@@ -10400,7 +10400,7 @@ yPosXNeg:
 stepYPosXNeg:
     stepY = as<TerrainRayTestFrame>(call.sp())->stepY;
     call.leave(v1, stepY);
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         call.leave(v0, cell + stepY);
         if (call.reg64(s1) != call.reg64(s5))
@@ -10490,7 +10490,7 @@ storeZF:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellF, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellF, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, cellColumn.full())})) return;
     cellF:
         {
             const uint32_t stepY5 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10509,7 +10509,7 @@ storeZF:
     fVector = call.reg(s0);
     if (call.reg64(v0) != 0)
         goto pastEnd;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(v0, static_cast<int64_t>(cellColumn.full()) < static_cast<int64_t>(call.reg64(s4)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->terrainDrawEndLines);
@@ -10533,7 +10533,7 @@ yNeg:
         if (c)
             goto drawEnds;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(cellColumn.full()));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->terrainDrawEndLines);
@@ -10544,7 +10544,7 @@ yNeg:
 stepYNegXPos:
     call.leave(s3, column + call.reg(a0));
     hit = call.reg(s3);
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         f[0] = as<TerrainRayTestFrame>(call.sp())->gridToX;
         if (call.reg64(s1) != call.reg64(s5))
@@ -10622,7 +10622,7 @@ storeZG:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellG, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellG, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, cellColumn.full())})) return;
     cellG:
         {
             const uint32_t stepY6 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10641,7 +10641,7 @@ storeZG:
     fVector = call.reg(s0);
     if (call.reg64(v0) != 0)
         goto pastEnd;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(cellColumn.full()));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->terrainDrawEndLines);
@@ -10662,7 +10662,7 @@ yNegXNeg:
         if (c)
             goto drawEnds;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(v0, static_cast<int64_t>(cellColumn.full()) < static_cast<int64_t>(call.reg64(s4)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, sdata->terrainDrawEndLines);
@@ -10670,7 +10670,7 @@ yNegXNeg:
             goto drawEnds;
     }
 stepYNegXNeg:
-    if (call.reg64(s2) == call.reg64(s4))
+    if (cellColumn.full() == call.reg64(s4))
     {
         f[0] = as<TerrainRayTestFrame>(call.sp())->gridToX;
         if (call.reg64(s1) != call.reg64(s5))
@@ -10758,7 +10758,7 @@ storeZH:
     }
     else
     {
-        if (call.callGuest(8, kTerrainTestCell, kCellH, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellH, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, cellColumn.full())})) return;
     cellH:
         {
             const uint32_t stepY7 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10777,7 +10777,7 @@ storeZH:
     fVector = call.reg(s0);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+        call.leave(v0, static_cast<int64_t>(cellColumn.full()) < static_cast<int64_t>(call.reg64(s4)));
         {
             const bool c = call.reg64(v0) != 0;
             call.leave(v0, sdata->terrainDrawEndLines);
@@ -10897,7 +10897,7 @@ done:
     call.leave64(s5, as<TerrainRayTestFrame>(call.sp())->savedS5);
     call.leave64(s4, as<TerrainRayTestFrame>(call.sp())->savedS4);
     call.leave64(s3, as<TerrainRayTestFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<TerrainRayTestFrame>(call.sp())->savedS2);
+    cellColumn.setFull(as<TerrainRayTestFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TerrainRayTestFrame>(call.sp())->savedS1);
     call.leave64(s0, as<TerrainRayTestFrame>(call.sp())->savedS0);
     f[22] = as<TerrainRayTestFrame>(call.sp())->savedF22;
@@ -12625,7 +12625,7 @@ done:
     call.leave64(s7, as<TerrainGetLOSFrame>(call.sp())->savedS7);
     call.leave64(s6, as<TerrainGetLOSFrame>(call.sp())->savedS6);
     call.leave64(s5, as<TerrainGetLOSFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<TerrainGetLOSFrame>(call.sp())->savedS4);
+    walkCell.setFull(as<TerrainGetLOSFrame>(call.sp())->savedS4);
     call.leave64(s3, as<TerrainGetLOSFrame>(call.sp())->savedS3);
     call.leave64(s2, as<TerrainGetLOSFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TerrainGetLOSFrame>(call.sp())->savedS1);

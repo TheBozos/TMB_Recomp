@@ -1498,7 +1498,7 @@ clearFlags:
         carIndex = index - 0x1;
         index = carIndex;
         call.leave(v0, call.reg(v0) - 0x4);
-        if (static_cast<int64_t>(call.reg64(s4)) < 0)
+        if (static_cast<int64_t>(carIndex.full()) < 0)
             break;
         if (call.checkpoint(32, kClearFlags)) return;
     }
@@ -1615,7 +1615,7 @@ afterAddMessage1:
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1, {argIn(a0, attractPoints), argIn(a1, point)})) return;
     }
 afterAttractGetClosestPoint1:
-    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0))})) return;
+    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn64(a2, call.reg64(v0))})) return;
 afterGameGetStartPoint1:
     call.leave(a0, sdata->game);
     goto nextPlayer;
@@ -1769,7 +1769,7 @@ afterAddMessage3:
         if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2, {argIn(a0, attractPoints2), argIn(a1, point2)})) return;
     }
 afterAttractGetClosestPoint2:
-    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0))})) return;
+    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn64(a2, call.reg64(v0))})) return;
 afterGameGetStartPoint2:
     call.leave(a0, sdata->game);
     goto nextAiCar;
@@ -1823,13 +1823,13 @@ nextAiCar:
     }
 done:
     call.leave64(ra, as<BlowCarsInJetCrashFrame>(call.sp())->savedRa);
-    call.leave64(s6, as<BlowCarsInJetCrashFrame>(call.sp())->savedS6);
+    gameHigh.setFull(as<BlowCarsInJetCrashFrame>(call.sp())->savedS6);
     call.leave64(s5, as<BlowCarsInJetCrashFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<BlowCarsInJetCrashFrame>(call.sp())->savedS4);
+    carIndex.setFull(as<BlowCarsInJetCrashFrame>(call.sp())->savedS4);
     call.leave64(s3, as<BlowCarsInJetCrashFrame>(call.sp())->savedS3);
     call.leave64(s2, as<BlowCarsInJetCrashFrame>(call.sp())->savedS2);
     call.leave64(s1, as<BlowCarsInJetCrashFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<BlowCarsInJetCrashFrame>(call.sp())->savedS0);
+    thisCar.setFull(as<BlowCarsInJetCrashFrame>(call.sp())->savedS0);
     f[21] = as<BlowCarsInJetCrashFrame>(call.sp())->savedF21;
     f[20] = as<BlowCarsInJetCrashFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xe0);

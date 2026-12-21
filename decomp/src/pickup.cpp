@@ -280,7 +280,7 @@ find:
         const uint64_t typeOffsetSaved = call.reg64(a2);
         call.leave(v0, listEntryAt);
         call.leave(v1, listEntry);
-        call.leave64(t0, typeOffsetSaved);
+        typeByteOffset.setFull(typeOffsetSaved);
     }
     if (wide(listEntry) != call.reg64(t2))
         goto miss;
@@ -719,7 +719,7 @@ slot:
     call.move(s0, a1);
     entryIndex = slotNumber;
     {
-        const bool more = static_cast<int64_t>(call.reg64(s0)) < 105;
+        const bool more = static_cast<int64_t>(slotNumber.full()) < 105;
         call.leave(v0, more);
         if (more)
         {
@@ -803,7 +803,7 @@ TMB_ROUTINE(0x155318, "UpdatePickups__7Pickups", calls, none)
 next:
     {
         regenCounter = element<&Pickups::regenCounter>(regenCounterCursor) + 1;
-        const uint64_t timerIndex = call.reg64(s5);
+        const uint64_t timerIndex = regenTimer.full();
         const uint64_t selfSaved = call.reg64(s4);
         element<&Pickups::regenCounter>(regenCounterCursor) = regenCounter;
         regenNext = element<&Pickups::regenNext>(regenNextCursor);
@@ -976,7 +976,7 @@ entry:
         }
     }
 gathered:
-    if (call.reg64(s0) != 0)
+    if (hiddenCount.full() != 0)
     {
         if (call.callGuest(8, kRand, kDrawn))
             return;
@@ -1138,7 +1138,7 @@ skip:
     pickupSlot = entryCursor;
 advance:
     {
-        const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s5));
+        const bool more = static_cast<int64_t>(entryCursor.full()) < static_cast<int64_t>(call.reg64(s5));
         call.leave(v0, more);
         entryCsCursor = slotCsCursor + 0xc;
         slotCsCursor = entryCsCursor;
@@ -1433,7 +1433,7 @@ csSlot:
         csSlotCursor = slotCsCursor + 0xc;
         slotCsCursor = csSlotCursor;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s3)));
+    call.leave(v0, static_cast<int64_t>(csSlotCursor.full()) < static_cast<int64_t>(call.reg64(s3)));
     if (call.reg64(v0) != 0)
     {
         // type: s0 PickupSlot 0x8
@@ -3784,7 +3784,7 @@ TMB_ROUTINE(0x1557b8, "KillPickup__7Pickupsi", calls, none)
         self = static_cast<uint32_t>(pickupsArg);
         const uint64_t slot = call.reg64(a1);
         call.leave64(s0, slot);
-        call.leave64(s1, slot);
+        slotCursor.setFull(slot);
         slotIndex = slotCursor;
         call.leave64(s2, pickupsArg);
     }
@@ -3804,7 +3804,7 @@ removed:
             const uint32_t hierCsPool2 = as<PickupSlot>(pickupSlot2)->cs;
             // type: hierCsPool2 HierCsPool
             const uint32_t slotCountMinus1 = slotCount - 0x1;
-            hasLaterSlots = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(slotCountMinus1));
+            hasLaterSlots = static_cast<int64_t>(slotCursor.full()) < static_cast<int64_t>(wide(slotCountMinus1));
             as<HierCsPool>(hierCsPool2)->epNode = 0;
             hierCsPool2Saved = hierCsPool2;
             call.leave(v0, hasLaterSlots);
@@ -3821,7 +3821,7 @@ removed:
         while (true)
         {
     shift:
-            if (call.callGuest(8, kChangePickupsByTypeEntry, kChanged, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s0))})) return;
+            if (call.callGuest(8, kChangePickupsByTypeEntry, kChanged, {argIn64(a2, slotCursor.full()), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s0))})) return;
         changed:
             call.leave(v0, 0xc);
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
@@ -3836,7 +3836,7 @@ removed:
                 tmb::decomp::lifted::sdr(call, (pickupSlot3 + 0x44), slotWords);
                 call.leave64(a0, slotWords);
                 call.leave(a1, cs);
-                call.leave64(s1, nextIndex);
+                slotCursor.setFull(nextIndex);
                 slotIndex = slotCursor;
             }
             {
@@ -4181,9 +4181,9 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
             call.leave(v0, carActive);
             call.leave(t0, state);
             call.leave64(s0, selfArg);
-            call.leave64(s1, carArg);
+            hitCar.setFull(carArg);
             takingCar = hitCar;
-            call.leave64(fp, pickupArg);
+            pickupNode.setFull(pickupArg);
             hierCsPool = pickupNode;
         }
     }
@@ -4321,10 +4321,10 @@ weaponTotal:
     {
         {
             as<Vehicle>(takingCar)->launcherWeapon = pickupWeapon;
-            const uint64_t weapon = call.reg64(s3);
+            const uint64_t weapon = weaponIndex.full();
             f[12] = 0x3f800000u;
             const uint32_t animationAt = takingCar + 0x2140;
-            const uint64_t car = call.reg64(s1);
+            const uint64_t car = hitCar.full();
             call.leave(at, 0x3f800000);
             if (call.callGuest(8, kStartAnimation, kWeaponAnimated, {argIn(a0, animationAt), argIn64(a1, car), argIn64(a2, weapon)})) return;
         }
@@ -4572,10 +4572,10 @@ specialCount:
         goto sound;
     {
         as<Vehicle>(takingCar)->launcherWeapon = pickupWeapon;
-        const uint64_t weapon2 = call.reg64(s3);
+        const uint64_t weapon2 = weaponIndex.full();
         f[12] = 0x3f800000u;
         const uint32_t animationAt2 = takingCar + 0x2140;
-        const uint64_t car2 = call.reg64(s1);
+        const uint64_t car2 = hitCar.full();
         call.leave(at, 0x3f800000);
         if (call.callGuest(8, kStartAnimation, kSpecialAnimated, {argIn(a0, animationAt2), argIn64(a1, car2), argIn64(a2, weapon2)})) return;
     }
@@ -4643,7 +4643,7 @@ kindRepair:
         f[0] = c0_01;
         const uint32_t pickupCountBase3 = call.reg(v0) - 0x38f0;
         // type: pickupCountAt2 GameData 0x17a10
-        const uint64_t carSaved = call.reg64(s1);
+        const uint64_t carSaved = hitCar.full();
         const uint32_t pickupCountAt2 = kindWordOffset + pickupCountBase3;
         {
             const uint32_t pICKUP_COUNT2 = element<&GameData::PICKUP_COUNT>(pickupCountAt2);
@@ -4897,20 +4897,20 @@ done:
         const uint64_t savedS0 = as<PickupsTakeHitFrame>(call.sp())->savedS0;
         self = static_cast<uint32_t>(savedS0);
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        hitCar.setFull(savedS1);
         takingCar = hitCar;
-        call.leave64(s2, savedS2);
+        kindTableOffset.setFull(savedS2);
         kindWordOffset = kindTableOffset;
-        call.leave64(s3, savedS3);
+        weaponIndex.setFull(savedS3);
         pickupWeapon = weaponIndex;
-        call.leave64(s4, savedS4);
+        ammoSlotBase.setFull(savedS4);
         ammoSlots = ammoSlotBase;
-        call.leave64(s5, savedS5);
+        weaponTablePage.setFull(savedS5);
         pickupTablePage = weaponTablePage;
-        call.leave64(s6, savedS6);
+        weaponByteOffset.setFull(savedS6);
         weaponSlotOffset = weaponByteOffset;
         call.leave64(s7, savedS7);
-        call.leave64(fp, savedFp);
+        pickupNode.setFull(savedFp);
         hierCsPool = pickupNode;
     }
     call.leave(sp, call.sp() + 0xb0);
@@ -4981,8 +4981,8 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     call.move(s2, a0);
     self = pickups;
     bestDistSquared = 0x4cbebc20u; // 1e+08f
-    as<PickupsGetClosestPickupFrame>(call.sp())->savedS0 = call.reg64(s0);
-    if (static_cast<int64_t>(call.reg64(a2)) < 0)
+    as<PickupsGetClosestPickupFrame>(call.sp())->savedS0 = slotIndex.full();
+    if (static_cast<int64_t>(kindByteOffset.full()) < 0)
     {
         {
             slotCount = fieldAt<&Pickups::slotCount>(self + 0x2158);
@@ -5118,7 +5118,7 @@ nextKindSlot:
     }
 result:
     call.leave(v1, 0xc);
-    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
+    if (static_cast<int64_t>(slotIndex.full()) <= 0)
     {
         call.leave(v0, 0);
     }
@@ -5146,19 +5146,19 @@ result:
         pickupSlot = static_cast<uint32_t>(savedS1);
         const uint64_t savedS0 = as<PickupsGetClosestPickupFrame>(call.sp())->savedS0;
         f[20] = as<PickupsGetClosestPickupFrame>(call.sp())->savedF20;
-        call.leave64(s0, savedS0);
+        slotIndex.setFull(savedS0);
         index = slotIndex;
         call.leave64(s1, savedS1);
-        call.leave64(s2, savedS2);
+        pickups.setFull(savedS2);
         self = pickups;
-        call.leave64(s3, savedS3);
+        slotCsField.setFull(savedS3);
         slotCsBase = slotCsField;
-        call.leave64(s4, savedS4);
+        kindLists.setFull(savedS4);
         byTypeListBase = kindLists;
-        call.leave64(s5, savedS5);
+        kindCounts.setFull(savedS5);
         byTypeCounts = kindCounts;
         call.leave64(s6, savedS6);
-        call.leave64(s7, savedS7);
+        closestSlot.setFull(savedS7);
         bestSlot = closestSlot;
         call.leave64(fp, savedFp);
         call.leave64(ra, savedRa);

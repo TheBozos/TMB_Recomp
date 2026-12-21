@@ -168,7 +168,7 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
         {
             const uint64_t freewayTrain = call.reg64(a0);
             const uint32_t carsEnd = static_cast<uint32_t>(freewayTrain) + 0x180;
-            call.leave64(s0, freewayTrain);
+            carCursor.setFull(freewayTrain);
             car = carCursor;
             call.leave(s1, carsEnd);
             end = call.reg(s1);
@@ -180,7 +180,7 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
     {
         if (!resumed)
         {
-            if (call.callGuest(8, kCarInitBefore, kDone, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, kCarInitBefore, kDone, {argIn64(a0, carCursor.full())}))
                 return;
         }
         resumed = false;
@@ -221,7 +221,7 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
         {
             const uint64_t freewayTrain = call.reg64(a0);
             const uint32_t carsEnd = static_cast<uint32_t>(freewayTrain) + 0x180;
-            call.leave64(s0, freewayTrain);
+            carCursor.setFull(freewayTrain);
             car = carCursor;
             call.leave(s1, carsEnd);
             end = call.reg(s1);
@@ -233,7 +233,7 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
     {
         if (!resumed)
         {
-            if (call.callGuest(8, kCarInitAfter, kDone, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, kCarInitAfter, kDone, {argIn64(a0, carCursor.full())}))
                 return;
         }
         resumed = false;
@@ -318,7 +318,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
             const uint64_t atArg = call.reg64(a3);
             const uint64_t freewayTrainArg = call.reg64(a0);
             f[20] = f[12];
-            call.leave64(s0, 0ull);
+            carIndex.setFull(0ull);
             index = carIndex;
             call.leave64(s1, freewayTrainArg);
             call.leave64(s2, atArg);
@@ -407,7 +407,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
     {
         if (part == 1)
         {
-            if (call.callGuest(8, kCarInitBefore, kReset, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, kCarInitBefore, kReset, {argIn64(a0, carCursor.full())}))
                 return;
         }
         carCursor = car + 0x60;
@@ -429,7 +429,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             const uint64_t freewayTrainArg = call.reg64(s1);
             const uint32_t carsEnd = static_cast<uint32_t>(freewayTrainArg) + 0x180;
             part = 4;
-            call.leave64(s0, freewayTrainArg);
+            carCursor.setFull(freewayTrainArg);
             car = carCursor;
             call.leave(s1, carsEnd);
         }
@@ -438,7 +438,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
     {
         if (part == 4)
         {
-            if (call.callGuest(8, kCarUpdate, kUpdated, {argIn64(a0, call.reg64(s0))}))
+            if (call.callGuest(8, kCarUpdate, kUpdated, {argIn64(a0, carCursor.full())}))
                 return;
         }
         carCursor = car + 0x60;

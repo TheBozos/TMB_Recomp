@@ -207,7 +207,7 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
         call.leave(v0, evenOdd5);
         call.leave(v1, evenOdd);
         call.leave(a0, 0);
-        call.leave64(fp, updateBarVSyncCallbackFrame);
+        callbackFrame.setFull(updateBarVSyncCallbackFrame);
     }
      if (call.callGuest(8, kViewGetDb, kGotDb)) return;
 gotDb:

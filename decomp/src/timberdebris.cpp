@@ -171,7 +171,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
             const uint64_t timberDebrisPool = call.reg64(a0);
             const uint32_t timberDebris0Active = fieldAt<&TheGame::timberDebris0Active>(static_cast<uint32_t>(timberDebrisPool));
             call.leave(v0, timberDebris0Active);
-            call.leave64(s0, timberDebrisPool);
+            recordCursor.setFull(timberDebrisPool);
             debrisRecord = recordCursor;
             call.leave(s1, 10);
         }
@@ -548,7 +548,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
         firstState = as<TimberDebrisPool>(static_cast<uint32_t>(timberDebrisPool))->pieces[0].state;
         call.leave(v0, firstState);
         call.leave(v1, 0xa);
-        call.leave64(s0, timberDebrisPool);
+        debrisPiece.setFull(timberDebrisPool);
         timberDebris = debrisPiece;
     }
     if (wide(firstState) == 0)
@@ -580,7 +580,7 @@ afterDeactivate:
 take:
     call.move(a1, s2);
     as<TimberDebris>(timberDebris)->state = call.reg(v0);
-    if (call.callGuest(8, kInit, kAfterInit, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kInit, kAfterInit, {argIn64(a0, debrisPiece.full())})) return;
 afterInit:
     contact = as<TakeHitDat>(takeHitDat)->contact;
     call.leave(v0, contact);
@@ -628,7 +628,7 @@ afterResolveCollision:
     call.leave64(s3, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS3);
     call.leave64(s2, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS2);
     call.leave64(s1, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS0);
+    debrisPiece.setFull(as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedS0);
     f[20] = as<TimberDebrisPoolBlowDebrisFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
     return;

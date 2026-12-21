@@ -153,7 +153,7 @@ nextFile:
 afterGetNgpAddr:
     call.move(s1, v0);
     ngpFile = call.reg(s1);
-    if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s6))})) return;
+    if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile, {argIn64(a0, ngpIndex.full()), argIn64(a1, call.reg64(s6))})) return;
 afterDbsRelocateViaPtrListFile:
     rootCount = as<NgpFile>(ngpFile)->rootCount;
     call.leave(t0, rootCount);
@@ -170,7 +170,7 @@ nextGlobal:
         const uint32_t head = as<HierHeadRef>(hierHeadRef)->head;
         const uint32_t word = as<hierhead>(head)->word;
         nodeOpcode = wide(word) & 0x3full;
-        const uint64_t fileIndex = call.reg64(s3);
+        const uint64_t fileIndex = ngpIndex.full();
         call.leave64(v0, nodeOpcode);
         call.leave(v1, 7);
         call.leave(a0, head);
@@ -184,7 +184,7 @@ nextGlobal:
     afterAnimationSetGlobal:
         call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
+    call.leave(v0, static_cast<int64_t>(listIndex.full()) < static_cast<int64_t>(call.reg64(t0)));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, nodeIndex << 2);
@@ -238,7 +238,7 @@ nextNode:
     {
         call.leave(v1, 0x1b0000);
         call.move(a0, a3);
-        if (call.reg64(s3) == 0)
+        if (ngpIndex.full() == 0)
             goto nodeDone;
         {
             const uint32_t game = sdata->game;
@@ -257,7 +257,7 @@ nextNode:
         call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
 nodeDone:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
+    call.leave(v0, static_cast<int64_t>(listIndex.full()) < static_cast<int64_t>(call.reg64(t0)));
     call.leave(a0, nodeIndex << 2);
     if (call.reg64(v0) != 0)
     {
@@ -269,7 +269,7 @@ nodeDone:
 checkFile:
      if (call.callGuest(8, kGetNgpFilesLoaded, kAfterGetNgpFilesLoaded)) return;
 afterGetNgpFilesLoaded:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v0, static_cast<int64_t>(ngpIndex.full()) < static_cast<int64_t>(call.reg64(v0)));
     call.move(a0, s3);
     if (call.reg64(v0) != 0)
     {

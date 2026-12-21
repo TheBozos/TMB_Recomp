@@ -435,8 +435,8 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
         const uint32_t cursor = as<Vu1DmaPkt>(static_cast<uint32_t>(vu1DmaPkt))->cursor;
         call.leave(v0, 0x70000000u);
         call.leave(a0, animState);
-        call.leave64(s0, vu1DmaPkt);
-        call.leave64(s1, obj);
+        dmaPacket.setFull(vu1DmaPkt);
+        hierObject.setFull(obj);
         qwCount = 1;
         call.leave(s3, 0);
         colorExtra = hierExtraBlock;
@@ -513,7 +513,7 @@ callTag:
             call.leave(v0, cursor41);
             call.leave(v1, cursor3);
         }
-        if (call.reg64(s4) == 0)
+        if (colorExtra.full() == 0)
             goto lights;
         call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         qwCount = 9;
@@ -843,7 +843,7 @@ color:
         }
     }
 tint:
-    if (call.reg64(s4) == 0)
+    if (colorExtra.full() == 0)
     {
         call.leave(v0, as<Vu1DmaPkt>(dmaPacket)->cursor);
     }
@@ -1249,7 +1249,7 @@ program:
             const uint32_t qwData34 = as<Vu1DmaPkt>(dmaPacket)->cursor;
             // type: qwData34 QwData
             const uint64_t word33 = wide(programQwAddr) | call.reg64(a1);
-            const uint64_t word03 = call.reg64(s2) | 0x50000000ull;
+            const uint64_t word03 = qwCount.full() | 0x50000000ull;
             as<QwData>(qwData34)->word3 = static_cast<uint32_t>(word33);
             as<QwData>(tagAt)->word0 = static_cast<uint32_t>(word03);
             call.leave64(v0, word33);
@@ -1262,7 +1262,7 @@ objectProgram:
     {
         // type: hierScratchpad HierScratchpad
         const uint32_t renderMode = as<HierScratchpad>(0x70000000u)->renderMode;
-        const uint64_t word02 = call.reg64(s2) | 0x50000000ull;
+        const uint64_t word02 = qwCount.full() | 0x50000000ull;
         as<QwData>(tagAt)->word0 = static_cast<uint32_t>(word02);
         const uint32_t qwData35 = as<Vu1DmaPkt>(dmaPacket)->cursor;
         // type: qwData35 QwData

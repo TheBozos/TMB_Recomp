@@ -487,12 +487,12 @@ springPads:
     }
 startLoop:
     {
-        call.leave64(s6, 0x14c0d0ull);
+        cameraOffset.setFull(0x14c0d0ull);
         cameraArrayOffset = cameraOffset;
     }
     goto afterTimerWaitForMinUpdateRate2;
 nextFrame:
-    call.leave64(s5, call.reg64(s3) & 0x1ull);
+    call.leave64(s5, frameCounter.full() & 0x1ull);
     if (call.reg64(s5) != 0)
     {
         if (call.callGuest(8, kViewGetDb, kAfterViewGetDb1, {argIn(a0, 0)})) return;
@@ -513,7 +513,7 @@ afterTexmPrepTexInfoZero:
      if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews3)) return;
 afterViewGetNumViews3:
     call.move(fp, v0);
-    call.leave(v0, call.reg64(s3) < 0x4ull);
+    call.leave(v0, frameCounter.full() < 0x4ull);
     if (static_cast<int64_t>(call.reg64(fp)) <= 0)
         goto noViews;
     call.leave(v1, frameCount + 1);
@@ -535,7 +535,7 @@ afterSceGsSyncPath1:
         if (call.reg64(s7) == 0)
             goto swapBuffers;
         {
-            const uint64_t fieldFlipped = call.reg64(s3) ^ 0x1ull;
+            const uint64_t fieldFlipped = frameCounter.full() ^ 0x1ull;
             const uint64_t drawEnvIndex = fieldFlipped & 0x1ull;
             if (call.callGuest(8, kIeGsPutDrawEnv, kAfterIeGsPutDrawEnv, {argIn64(a1, drawEnvIndex), argIn(a2, 1)})) return;
         }
@@ -575,7 +575,7 @@ afterIeGsHalfTexelOffsetOnOff:
         const uint32_t evenField = as<RtMainFrame>(call.sp())->evenField;
         const uint64_t s0Value3 = call.reg64(s0);
         const uint32_t cameraAt3 = call.reg(v0) + cameraArrayOffset;
-        const uint64_t s3Value = call.reg64(s3);
+        const uint64_t s3Value = frameCounter.full();
         const uint32_t viewCount3 = fieldAt<&Camera::viewCount>(cameraAt3 + 0x43e0);
         call.leave(v0, cameraAt3);
         if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1, {argIn64(a0, s0Value3), argIn64(a1, view2), argIn64(a2, s3Value), argIn(a3, evenField), argIn(t0, viewCount3)})) return;
@@ -586,7 +586,7 @@ wholeOffset:
     {
         const uint64_t view3 = call.reg64(s1);
         const uint64_t s0Value4 = call.reg64(s0);
-        const uint64_t s3Value2 = call.reg64(s3);
+        const uint64_t s3Value2 = frameCounter.full();
         const uint32_t camera = call.reg(v0) + cameraArrayOffset;
         // type: camera Camera
         const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(camera + 0x43e0);
@@ -596,7 +596,7 @@ wholeOffset:
 afterIeGsSetHalfOffsetDc2:
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate1, {argIn64(a0, call.reg64(s0))})) return;
 afterViewUpdate1:
-    if (call.reg64(s3) != 0)
+    if (frameCounter.full() != 0)
     {
         call.leave(a0, sdata->game);
     }
@@ -648,7 +648,7 @@ particlesPrepped:
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate2, {argIn(a0, 1)})) return;
 afterViewUpdate2:
     call.leave(a0, sdata->game);
-    if (call.reg64(s3) == 0)
+    if (frameCounter.full() == 0)
     {
         if (call.reg64(s7) != 0)
             goto afterHudUpdateHUDPosition2;
@@ -673,7 +673,7 @@ secondPair:
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate4, {argIn(a0, 3)})) return;
 afterViewUpdate4:
     call.leave(a0, sdata->game);
-    if (call.reg64(s3) == 0)
+    if (frameCounter.full() == 0)
     {
         if (call.reg64(s7) != 0)
             goto afterHudUpdateHUDPosition3;
@@ -868,11 +868,11 @@ leave:
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        frameCounter.setFull(savedS3);
         frameCount = frameCounter;
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
-        call.leave64(s6, savedS6);
+        cameraOffset.setFull(savedS6);
         cameraArrayOffset = cameraOffset;
         call.leave64(s7, savedS7);
         call.leave64(fp, savedFp);
@@ -956,7 +956,7 @@ count:
     call.leave(s3, 0x250000);
     pauseSelectHigh = call.reg(s3);
 nextPlayer:
-    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad, {argIn64(a0, playerNumber.full())})) return;
 afterInputGetPlayerPad:
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput, {argIn64(a1, call.reg64(v0)), argIn(a0, 8)})) return;
 afterInputGetInput:
@@ -1014,7 +1014,7 @@ playerDone:
     }
 playersDone:
     call.leave(v0, 0x1a0000);
-    if (call.reg64(s2) != 0)
+    if (pauseWanted.full() != 0)
     {
         {
             const uint32_t gameHi = call.reg(a0) + 0x1a8000u;

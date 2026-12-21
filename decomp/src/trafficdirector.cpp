@@ -746,7 +746,7 @@ TMB_ROUTINE(0x18e7e8, "pruneAllVehicles__15HighwayDirector", calls, none)
                         call.move(a0, s2);
                         if (other > 0)
                         {
-                            if (call.callGuest(8, drr_kHighwayDisable, kDisabled, {argIn64(a1, call.reg64(s0))}))
+                            if (call.callGuest(8, drr_kHighwayDisable, kDisabled, {argIn64(a1, vehicleAt.full())}))
                                 return;
                         }
                     }
@@ -755,7 +755,7 @@ TMB_ROUTINE(0x18e7e8, "pruneAllVehicles__15HighwayDirector", calls, none)
                         call.leave(v0, other < 901);
                         if (other >= 901)
                         {
-                            if (call.callGuest(8, drr_kHighwayDisable, kDisabled2, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s0))}))
+                            if (call.callGuest(8, drr_kHighwayDisable, kDisabled2, {argIn64(a0, call.reg64(s2)), argIn64(a1, vehicleAt.full())}))
                                 return;
                         }
                     }
@@ -1468,7 +1468,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
             {
                 if (from == kLane)
                 {
-                    if (call.callGuest(8, kGetNumOccupants, kCounted, {argIn64(a0, call.reg64(s1))}))
+                    if (call.callGuest(8, kGetNumOccupants, kCounted, {argIn64(a0, waypointAt.full())}))
                         return;
                 }
                 {
@@ -1697,7 +1697,7 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
                 return;
             }
             lanes2 = as<Highway>(call.reg(a0))->lanes;
-            const bool more = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(wide(lanes2));
+            const bool more = static_cast<int64_t>(laneIndex.full()) < static_cast<int64_t>(wide(lanes2));
             call.leave(v0, static_cast<int32_t>(mask) >> (lane & 31));
             if (more)
             {
@@ -1737,7 +1737,7 @@ TMB_ROUTINE(0x18e648, "populateSegment__15HighwayDirectorii", calls, none)
                     from = kNext;
                     continue;
                 }
-                if (call.callGuest(8, kSpawn, kSpawned, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0))}))
+                if (call.callGuest(8, kSpawn, kSpawned, {argIn64(a0, call.reg64(s1)), argIn64(a1, waypointAt.full())}))
                     return;
                 from = kSpawned;
             }
@@ -2142,7 +2142,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     {
         if (from == kForward)
         {
-            const bool done = call.reg64(s1) == 0;
+            const bool done = rowsToWalk.full() == 0;
             call.move(a0, s4);
             if (done)
                 break;
@@ -2178,7 +2178,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     {
         if (from == kBackward)
         {
-            const bool done = static_cast<int64_t>(call.reg64(s1)) < 0;
+            const bool done = static_cast<int64_t>(rowsToWalk.full()) < 0;
             call.move(a0, s4);
             if (done)
                 break;
@@ -2322,7 +2322,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
         playerMode = as<TrafficDirector>(static_cast<uint32_t>(trafficDirector))->playerMode;
         call.leave(v0, 1);
         call.leave(v1, playerMode);
-        call.leave64(s0, trafficDirector);
+        thisDirector.setFull(trafficDirector);
         self = thisDirector;
         secondCar = 0;
         second = secondCar;
@@ -2358,7 +2358,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
     {
         {
             game2 = sdata->game;
-            const uint64_t directorSaved = call.reg64(s0);
+            const uint64_t directorSaved = thisDirector.full();
             const uint32_t gameHigh2 = game2 + 0x1b0000u;
             // type: gameHigh2 TheGame 0x1b0000
             const uint32_t otherDirector2 = self + 0x230;
@@ -2379,18 +2379,18 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
         {
             const uint32_t car2 = call.reg(v0) + game2;
             vehicle = car2;
-            const uint64_t car22 = call.reg64(s3);
+            const uint64_t car22 = secondCar.full();
             call.leave(a1, car2);
             call.leave64(a2, car22);
             call.leave(s1, car2);
         }
         if (call.callGuest(8, kDirectorUpdateTwo, kFirstDirectedTwo)) return;
     firstDirectedTwo:
-        if (call.callGuest(8, kDirectorUpdateTwo, kSecondDirectedTwo, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s3))})) return;
+        if (call.callGuest(8, kDirectorUpdateTwo, kSecondDirectedTwo, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1)), argIn64(a2, secondCar.full())})) return;
     secondDirectedTwo:
         call.leave(a1, as<Vehicle>(vehicle)->cs);
     }
-    if (call.callGuest(8, kGetRangeFromStart, kRangeFirst, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x10)})) return;
+    if (call.callGuest(8, kGetRangeFromStart, kRangeFirst, {argIn64(a0, thisDirector.full()), argIn(a1, call.reg(a1) + 0x10)})) return;
 rangeFirst:
     // type: s1 Vehicle
     {
@@ -2412,7 +2412,7 @@ rangeSecond:
         // type: s3 Vehicle
         {
             const uint32_t cs2 = as<Vehicle>(second)->cs;
-            const uint64_t highwayDirector = call.reg64(s0);
+            const uint64_t highwayDirector = thisDirector.full();
             const uint32_t cs2Plus16 = cs2 + 0x10;
             if (call.callGuest(8, kGetRangeFromStart, kRangeFirstCar2, {argIn64(a0, highwayDirector), argIn(a1, cs2Plus16)})) return;
         }
@@ -2577,11 +2577,11 @@ secondState:
             f[20] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF20;
             call.leave(a0, secondOpenHandle);
             call.leave(a1, 1);
-            call.leave64(s0, savedS0);
+            thisDirector.setFull(savedS0);
             self = thisDirector;
             call.leave64(s1, savedS1);
             call.leave64(s2, savedS2);
-            call.leave64(s3, savedS3);
+            secondCar.setFull(savedS3);
             second = secondCar;
             call.leave64(ra, savedRa);
         }
@@ -2615,11 +2615,11 @@ secondState:
             f[20] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF20;
             call.leave(a0, secondCloseHandle);
             call.leave(a1, 1);
-            call.leave64(s0, savedS02);
+            thisDirector.setFull(savedS02);
             self = thisDirector;
             call.leave64(s1, savedS12);
             call.leave64(s2, savedS22);
-            call.leave64(s3, savedS32);
+            secondCar.setFull(savedS32);
             second = secondCar;
             call.leave64(ra, savedRa2);
         }
@@ -2636,11 +2636,11 @@ done:
         const uint64_t savedS03 = as<TrafficDirectorUpdateFrame>(call.sp())->savedS0;
         f[21] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF21;
         f[20] = as<TrafficDirectorUpdateFrame>(call.sp())->savedF20;
-        call.leave64(s0, savedS03);
+        thisDirector.setFull(savedS03);
         self = thisDirector;
         call.leave64(s1, savedS13);
         call.leave64(s2, savedS23);
-        call.leave64(s3, savedS33);
+        secondCar.setFull(savedS33);
         second = secondCar;
     }
     call.leave(sp, call.sp() + 0x60);
@@ -3337,7 +3337,7 @@ notified:
     carIndex = call.reg(s5);
     if (call.callGuest(8, kNotifyOfOncoming, kNotified2, {argIn64(a1, call.reg64(s7)), argIn64(a0, call.reg64(s3))})) return;
 notified2:
-    if (call.callGuest(8, kMemset, kMasksCleared, {argIn64(a0, call.reg64(fp)), argIn(a1, 0), argIn(a2, 8)})) return;
+    if (call.callGuest(8, kMemset, kMasksCleared, {argIn64(a0, carMaskArray.full()), argIn(a1, 0), argIn(a2, 8)})) return;
 masksCleared:
     {
         call.leave(a3, 1);
@@ -3729,7 +3729,7 @@ nextCar:
     }
     call.leave64(ra, as<HighwayDirectorUpdate2Frame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, as<HighwayDirectorUpdate2Frame>(call.sp())->savedFp);
+    carMaskArray.setFull(as<HighwayDirectorUpdate2Frame>(call.sp())->savedFp);
     call.leave64(s7, as<HighwayDirectorUpdate2Frame>(call.sp())->savedS7);
     call.leave64(s6, as<HighwayDirectorUpdate2Frame>(call.sp())->savedS6);
     call.leave64(s5, as<HighwayDirectorUpdate2Frame>(call.sp())->savedS5);

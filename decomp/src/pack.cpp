@@ -340,7 +340,7 @@ found:
 stepFound:
     entryIndex = entryIndex + 1;
 next:
-    call.leave(v0, call.reg64(t1) < 0xaull);
+    call.leave(v0, entryIndex.full() < 0xaull);
     strmapEntry = strmapEntry + 0x10;
     if (call.reg64(v0) != 0)
     {
@@ -524,7 +524,7 @@ done:
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
-        call.leave64(s5, savedS5);
+        stuffingNumber.setFull(savedS5);
         stuffingIndex = stuffingNumber;
         call.leave64(s6, savedS6);
     }

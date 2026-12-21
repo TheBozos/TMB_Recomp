@@ -323,7 +323,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
     {
         if (step == 0)
         {
-            if (call.callGuest(8, kCenter, kCentred, {argIn(a1, call.sp()), argIn64(a2, call.reg64(s0))}))
+            if (call.callGuest(8, kCenter, kCentred, {argIn(a1, call.sp()), argIn64(a2, currentGroup.full())}))
                 return;
         }
         if (step <= 1)
@@ -956,7 +956,7 @@ TMB_ROUTINE(0x109ae8, "attractGetNumGroupsFromPlayer__15AttractorPointsiP8_fvect
         const uint64_t selfWide = call.reg64(a0);
         self = static_cast<uint32_t>(selfWide);
         call.leave64(a1, pointArg);
-        call.leave64(s0, group2);
+        currentGroup.setFull(group2);
         group = currentGroup;
         call.leave64(s1, selfWide);
         call.leave(s2, 0);
@@ -965,7 +965,7 @@ TMB_ROUTINE(0x109ae8, "attractGetNumGroupsFromPlayer__15AttractorPointsiP8_fvect
         goto count;
     {
         const int64_t groups = static_cast<int32_t>(as<AttractorPoints>(self)->numGroups);
-        const bool inRange = static_cast<int64_t>(call.reg64(s0)) < groups;
+        const bool inRange = static_cast<int64_t>(currentGroup.full()) < groups;
         call.move(v0, s2);
         if (!inRange)
             goto finish;
@@ -975,7 +975,7 @@ TMB_ROUTINE(0x109ae8, "attractGetNumGroupsFromPlayer__15AttractorPointsiP8_fvect
 found:
     call.move(a1, v0);
     call.leave(a3, 0);
-    if (call.reg64(a1) == call.reg64(s0))
+    if (call.reg64(a1) == currentGroup.full())
         goto count;
     {
         {
@@ -989,7 +989,7 @@ found:
         }
         currentGroup = signedByte(call.reg(v1) + 0xb0);
         group = currentGroup;
-        const bool none = call.reg64(s0) == call.reg64(a0);
+        const bool none = currentGroup.full() == call.reg64(a0);
         call.leave(s2, 1);
         if (none)
             goto count;
@@ -1006,7 +1006,7 @@ hop:
             goto finish;
     }
     {
-        const bool there = call.reg64(a1) == call.reg64(s0);
+        const bool there = call.reg64(a1) == currentGroup.full();
         call.leave(v1, group << 2);
         if (there)
             goto finish;
@@ -1020,7 +1020,7 @@ hop:
     currentGroup = signedByte(call.reg(v0) + 0xb0);
     group = currentGroup;
     {
-        const bool route = call.reg64(s0) != call.reg64(a2);
+        const bool route = currentGroup.full() != call.reg64(a2);
         call.leave(s2, call.reg(s2) + 1);
         if (route)
         {
@@ -1252,7 +1252,7 @@ group:
         bozo::fcompare(ctx, bozo::ps2f::le(f[2], sum2));
         f[0] = sum2;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(v0, static_cast<int64_t>(groupIndex.full()) < static_cast<int64_t>(call.reg64(a0)));
     if (!bozo::fcond(ctx))
         goto loopTest;
     call.move(s6, s4);
@@ -1263,7 +1263,7 @@ nextGroup:
     groupIndex = index + 1;
     index = groupIndex;
 checkCount:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(v0, static_cast<int64_t>(groupIndex.full()) < static_cast<int64_t>(call.reg64(a0)));
 loopTest:
     {
         const bool c = call.reg64(v0) != 0;
@@ -1280,7 +1280,7 @@ done:
     call.leave64(fp, as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedFp);
     call.leave64(s7, as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedS7);
     call.leave64(s6, as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedS5);
+    groupIndex.setFull(as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedS5);
     call.leave64(s4, as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedS4);
     call.leave64(s3, as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedS3);
     call.leave64(s2, as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->savedS2);
@@ -1358,7 +1358,7 @@ point:
         }
         call.move(a0, sp);
     }
-    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s5))})) return;
+    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, currentPoint.full()), argIn64(a2, call.reg64(s5))})) return;
 offset:
     {
         const uint32_t diffX = as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->diffX;
@@ -1398,7 +1398,7 @@ done:
     call.leave64(s4, as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedS4);
     call.leave64(s3, as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedS3);
     call.leave64(s2, as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedS1);
+    currentPoint.setFull(as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedS1);
     call.leave64(s0, as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedS0);
     f[20] = as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0xa0);
@@ -1459,7 +1459,7 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
     call.open64(0x90, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x70}, {s0, 0x10}});
     {
         const uint64_t groupArg = call.reg64(a1);
-        const uint64_t group2 = call.reg64(a2);
+        const uint64_t group2 = linkIndex.full();
         const uint64_t selfWide = call.reg64(a0);
         as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedF20 = f[20];
         bestDistanceSq = 0x4c742400u; // 6.4e+07f
@@ -1490,7 +1490,7 @@ point:
             goto skipPoint;
         call.move(a0, sp);
     }
-    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s5))})) return;
+    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, currentPoint.full()), argIn64(a2, call.reg64(s5))})) return;
 offset:
     {
         const uint32_t diffX = as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->diffX;
@@ -1548,7 +1548,7 @@ backLink:
         call.leave(v0, linkCountHigh);
         call.leave64(v1, links2);
     }
-    if (links2 == call.reg64(s1))
+    if (links2 == currentIndex.full())
     {
         bestDistanceSq = f[0];
         call.move(s4, s1);
@@ -1576,7 +1576,7 @@ noBackLinks:
 linkTest:
     {
         const uint32_t pointGroup = static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24);
-        groupAbove = static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(wide(pointGroup));
+        groupAbove = static_cast<int64_t>(linkIndex.full()) < static_cast<int64_t>(wide(pointGroup));
     }
     {
         const bool c = wide(groupAbove) != 0;
@@ -1604,7 +1604,7 @@ advance:
     call.move(s1, t1);
     pointIndex = currentIndex;
 loopTest:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(t3)));
+    call.leave(v0, static_cast<int64_t>(currentIndex.full()) < static_cast<int64_t>(call.reg64(t3)));
     call.move(s0, t2);
     pointCursor = currentPoint;
     if (call.reg64(v0) != 0)
@@ -1619,8 +1619,8 @@ done:
     call.leave64(s4, as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedS4);
     call.leave64(s3, as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedS3);
     call.leave64(s2, as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedS0);
+    currentIndex.setFull(as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedS1);
+    currentPoint.setFull(as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedS0);
     f[20] = as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x90);
     return;
@@ -1701,7 +1701,7 @@ point:
         }
         call.move(a0, sp);
     }
-    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s6))})) return;
+    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, currentPoint.full()), argIn64(a2, call.reg64(s6))})) return;
 offset:
     {
         const uint32_t diffX = as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->diffX;
@@ -1754,7 +1754,7 @@ done:
     call.leave64(s3, as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedS3);
     call.leave64(s2, as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedS2);
     call.leave64(s1, as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedS0);
+    currentPoint.setFull(as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedS0);
     f[22] = as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF22;
     f[21] = as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF21;
     f[20] = as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->savedF20;
@@ -1977,7 +1977,7 @@ entry:
         startEntryIndex = entryIndex + 1;
         entryIndex = startEntryIndex;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a1)));
+    call.leave(v0, static_cast<int64_t>(startEntryIndex.full()) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, fieldAt<&TheGame::attractStartPoints>(self + 0x4));
@@ -2000,7 +2000,7 @@ done:
     call.leave64(s4, as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedS4);
     call.leave64(s3, as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedS3);
     call.leave64(s2, as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedS1);
+    startEntryIndex.setFull(as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedS1);
     call.leave64(s0, as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedS0);
     f[20] = as<AttractorPointsAttractGetClosestStartPointFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x70);
@@ -2091,7 +2091,7 @@ firstDraw:
         call.leave(a0, entryOffset);
         call.leave(a1, attractStartPoints);
         call.leave64(s0, randIndex);
-        call.leave64(s2, keptS3);
+        tryCount.setFull(keptS3);
         tries = tryCount;
     }
     if (taken == 0)
@@ -2156,7 +2156,7 @@ checkTaken:
         const uint32_t startPointEntry3 = entryOffset3 + call.reg(a1);
         // type: startPointEntry3 StartPointEntry
         taken3 = static_cast<uint64_t>(static_cast<int16_t>(as<StartPointEntry>(startPointEntry3)->taken));
-        const uint32_t highBelowTries = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2));
+        const uint32_t highBelowTries = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(tryCount.full());
         call.leave(v0, highBelowTries);
         call.leave64(v1, taken3);
         call.leave(a0, entryOffset3);
@@ -2177,7 +2177,7 @@ scan:
     tries = tryCount;
     if (taken6 == 0)
         goto testTries;
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(tryCount.full()));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.reg(a0) + call.reg(a1));
@@ -2218,7 +2218,7 @@ checkEntry:
     if (taken7 != 0)
         goto clearAll;
 testTries:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(tryCount.full()));
 allTaken:
     {
         const bool c = call.reg64(v0) == 0;
@@ -2267,7 +2267,7 @@ done:
     call.leave64(ra, as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedRa);
     call.leave64(s4, as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS4);
     call.leave64(s3, as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS2);
+    tryCount.setFull(as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS2);
     call.leave64(s1, as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS1);
     call.leave64(s0, as<AttractorPointsAttractGetStartPointInRangeFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x60);

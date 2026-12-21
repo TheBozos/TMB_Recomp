@@ -361,7 +361,7 @@ afterTimerGetFieldCount:
         if (wide(carUnlockGiven) != 0)
         {
             savedS0 = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0;
-            call.leave64(s0, savedS0);
+            freeway.setFull(savedS0);
             self = freeway;
             call.leave(sp, call.sp() + 0x20);
             return;
@@ -413,7 +413,7 @@ afterTimerGetFieldCount:
         }
     }
     savedS02 = as<FreewayTriggerCarUnlockFrame>(call.sp())->savedS0;
-    call.leave64(s0, savedS02);
+    freeway.setFull(savedS02);
     self = freeway;
     call.leave(sp, call.sp() + 0x20);
     return;
@@ -661,7 +661,7 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
     call.leave64(s3, as<FreewayBridgeDustFrame>(call.sp())->savedS3);
     call.leave64(s2, as<FreewayBridgeDustFrame>(call.sp())->savedS2);
     call.leave64(s1, as<FreewayBridgeDustFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<FreewayBridgeDustFrame>(call.sp())->savedS0);
+    dustMinMax.setFull(as<FreewayBridgeDustFrame>(call.sp())->savedS0);
     f[22] = as<FreewayBridgeDustFrame>(call.sp())->savedF22;
     f[21] = as<FreewayBridgeDustFrame>(call.sp())->savedF21;
     f[20] = as<FreewayBridgeDustFrame>(call.sp())->savedF20;
@@ -1231,14 +1231,14 @@ done:
         call.leave64(s2, savedS2);
         train = call.reg(s2);
         call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
+        puffFrameAt.setFull(savedS4);
         puffFrameCursor = puffFrameAt;
-        call.leave64(s5, savedS5);
+        trainPuffFrameAt.setFull(savedS5);
         trainPuffFrameCursor = trainPuffFrameAt;
         call.leave64(s6, savedS6);
-        call.leave64(s7, savedS7);
+        popFrameCount.setFull(savedS7);
         popFrameTable = popFrameCount;
-        call.leave64(fp, savedFp);
+        carSlotOffset.setFull(savedFp);
         carWordOffset = carSlotOffset;
     }
     call.leave(sp, call.sp() + 0x130);

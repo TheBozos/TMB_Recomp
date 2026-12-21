@@ -4257,7 +4257,7 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), 0xau);
     call.leave64(v0, ctx->lo);
     call.move(s7, v0);
-    if (call.reg64(s3) == 0)
+    if (leadDigit.full() == 0)
     {
         bozo::div(ctx->hi, ctx->lo, call.reg(s0), 0x3e8u);
         bozo::div(ctx->hi1, ctx->lo1, call.reg(s0), 0x64u);
@@ -4278,9 +4278,9 @@ TMB_ROUTINE(0x19cb20, "printHighScore__Fi", calls, none)
         lo1 = ctx->lo1;
         call.leave64(a1, lo1);
         if (lo == 0)
-            call.leave64(s5, 0xaull);
+            thousandsDigit.setFull(0xaull);
         if (lo1 == 0)
-            call.leave64(s6, 0xaull);
+            hundredsDigit.setFull(0xaull);
     }
     {
         call.leave(v1, 0x4f0000);
@@ -4360,7 +4360,7 @@ sized:
         call.leave(a0, 0x19d);
     }
     if (wide(over9999) == 0)
-        call.leave64(s4, 0x19dull);
+        digitsX.setFull(0x19dull);
 digits:
     {
         isBig = static_cast<int64_t>(0xfffeull) < static_cast<int64_t>(call.reg64(s0));
@@ -4566,10 +4566,10 @@ digits:
     }
     call.leave64(fp, as<PrintHighScoreFrame>(call.sp())->savedFp);
     call.leave64(s7, as<PrintHighScoreFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<PrintHighScoreFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<PrintHighScoreFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<PrintHighScoreFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<PrintHighScoreFrame>(call.sp())->savedS3);
+    hundredsDigit.setFull(as<PrintHighScoreFrame>(call.sp())->savedS6);
+    thousandsDigit.setFull(as<PrintHighScoreFrame>(call.sp())->savedS5);
+    digitsX.setFull(as<PrintHighScoreFrame>(call.sp())->savedS4);
+    leadDigit.setFull(as<PrintHighScoreFrame>(call.sp())->savedS3);
     call.leave64(s2, as<PrintHighScoreFrame>(call.sp())->savedS2);
     call.leave64(s1, as<PrintHighScoreFrame>(call.sp())->savedS1);
     call.leave64(s0, as<PrintHighScoreFrame>(call.sp())->savedS0);
@@ -4899,7 +4899,7 @@ screen:
         const uint32_t shellBank = shellBase + shellHiOffset;
         const uint32_t menuSwitchRow2 = shellBank + screenRowOffset;
         item = as<MenuSwitchRow>(menuSwitchRow2 + 0x1a48)->item[2];
-        const uint64_t shellSaved = call.reg64(t2);
+        const uint64_t shellSaved = shellBase.full();
         call.leave(v0, menuSwitchRow2);
         call.leave(v1, item);
         call.leave64(a0, shellSaved);
@@ -4950,7 +4950,7 @@ screen:
         call.move(s4, s1);
         screenIndex = screenNumber;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 101);
+    call.leave(v0, static_cast<int64_t>(screenNumber.full()) < 101);
     rowOffset = screenIndex << 2;
     screenRowOffset = rowOffset;
     if (call.reg64(v0) != 0)
@@ -9285,7 +9285,7 @@ cutOutSet:
             goto showMilepost;
     }
     {
-        levelBelow21 = call.reg64(s2) < 0x15ull;
+        levelBelow21 = levelId.full() < 0x15ull;
         sdata->triggeredLevelLoadMovie = 1u;
         sdata->movieEnable = 1u;
         call.leave(v0, 1);
@@ -9588,11 +9588,11 @@ slide:
                     call.leave(a1, 0xd);
                     call.leave64(s0, restoredA);
                     call.leave64(s1, restoredB);
-                    call.leave64(s2, restoredLevel);
+                    levelId.setFull(restoredLevel);
                     loadLevel = levelId;
-                    call.leave64(s3, restoredC);
+                    nodeCRow.setFull(restoredC);
                     menuSwitchRow = nodeCRow;
-                    call.leave64(s4, restoredD);
+                    nodeDRow.setFull(restoredD);
                     slideNodeD = nodeDRow;
                     call.leave64(ra, raValue);
                 }
@@ -9647,11 +9647,11 @@ restore:
         f[20] = as<UiLoadLevelFrame>(call.sp())->savedF20;
         call.leave64(s0, savedS02);
         call.leave64(s1, savedS12);
-        call.leave64(s2, savedS22);
+        levelId.setFull(savedS22);
         loadLevel = levelId;
-        call.leave64(s3, savedS32);
+        nodeCRow.setFull(savedS32);
         menuSwitchRow = nodeCRow;
-        call.leave64(s4, savedS42);
+        nodeDRow.setFull(savedS42);
         slideNodeD = nodeDRow;
     }
     call.leave(sp, call.sp() + 0x80);
@@ -9786,7 +9786,7 @@ TMB_ROUTINE(0x195678, "uiMP_DeathMatch_Options__Fv", calls, none)
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}});
     sdata->uiCheckPads = 0;
     call.leave(s0, 1);
-    as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1 = call.reg64(s1);
+    as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1 = lastOptionLine.full();
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
      if (call.callGuest(8, kInputIsMtapConnected, kMtapChecked)) return;
@@ -9995,7 +9995,7 @@ upWrap:
         call.leave(a0, focusSwitch);
         call.leave(a1, whichDeathMatchmodeFocus3);
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        lastOptionLine.setFull(savedS1);
         lastOption = lastOptionLine;
         call.leave64(s2, savedS2);
         call.leave64(ra, savedRa);
@@ -10070,7 +10070,7 @@ downPad2CheckedAgain:
     }
     call.leave(v0, sdata->whichDeathMatchmodeFocus);
 downWrap:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v0, static_cast<int64_t>(lastOptionLine.full()) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
         sdata->whichDeathMatchmodeFocus = 0;
@@ -10087,7 +10087,7 @@ downWrap:
         call.leave(a0, focusSwitch2);
         call.leave(a1, whichDeathMatchmodeFocus5);
         call.leave64(s0, savedS02);
-        call.leave64(s1, savedS12);
+        lastOptionLine.setFull(savedS12);
         lastOption = lastOptionLine;
         call.leave64(s2, savedS22);
         call.leave64(ra, savedRa2);
@@ -10171,7 +10171,7 @@ setBestOf:
         call.leave(a0, bestOfSwitch);
         call.leave(a1, bestOfSwitchVal);
         call.leave64(s0, savedS03);
-        call.leave64(s1, savedS13);
+        lastOptionLine.setFull(savedS13);
         lastOption = lastOptionLine;
         call.leave64(s2, savedS23);
         call.leave64(ra, savedRa3);
@@ -10216,7 +10216,7 @@ notBestOf:
                 call.leave(a0, kills3PSwitch);
                 call.leave(a1, kills3PSwitchVal);
                 call.leave64(s0, savedS04);
-                call.leave64(s1, savedS14);
+                lastOptionLine.setFull(savedS14);
                 lastOption = lastOptionLine;
                 call.leave64(s2, savedS24);
                 call.leave64(ra, savedRa4);
@@ -10262,7 +10262,7 @@ notBestOf:
                 call.leave(a0, lives3PSwitch);
                 call.leave(a1, lives3PSwitchVal);
                 call.leave64(s0, savedS05);
-                call.leave64(s1, savedS15);
+                lastOptionLine.setFull(savedS15);
                 lastOption = lastOptionLine;
                 call.leave64(s2, savedS25);
                 call.leave64(ra, savedRa5);
@@ -10308,7 +10308,7 @@ notBestOf:
                 call.leave(a0, kills4PSwitch);
                 call.leave(a1, kills4PSwitchVal);
                 call.leave64(s0, savedS06);
-                call.leave64(s1, savedS16);
+                lastOptionLine.setFull(savedS16);
                 lastOption = lastOptionLine;
                 call.leave64(s2, savedS26);
                 call.leave64(ra, savedRa6);
@@ -10352,7 +10352,7 @@ notBestOf:
         call.leave(a0, lives4PSwitch);
         call.leave(a1, lives4PSwitchVal);
         call.leave64(s0, savedS07);
-        call.leave64(s1, savedS17);
+        lastOptionLine.setFull(savedS17);
         lastOption = lastOptionLine;
         call.leave64(s2, savedS27);
         call.leave64(ra, savedRa7);
@@ -10511,7 +10511,7 @@ notX:
         call.leave(a0, shellSfx5);
         call.leave(a1, 3);
         call.leave64(s0, savedS08);
-        call.leave64(s1, savedS18);
+        lastOptionLine.setFull(savedS18);
         lastOption = lastOptionLine;
         call.leave64(s2, savedS28);
     }
@@ -10522,7 +10522,7 @@ restoreRa:
     call.leave64(ra, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedRa);
 restore:
     call.leave64(s2, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
+    lastOptionLine.setFull(as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS1);
     call.leave64(s0, as<UiMP_DeathMatch_OptionsFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x40);
     return;
@@ -12441,8 +12441,8 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
     {
         f[1] = 0x3fc00000u;
         sdata->fog_r = 0x30u;
-        as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS7 = call.reg64(s7);
-        as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS6 = call.reg64(s6);
+        as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS7 = controlsPage.full();
+        as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS6 = vibratorPage.full();
         as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS4 = call.reg64(s4);
         as<InitUINonPersistantGlobalVarsFrame>(call.sp())->savedS3 = call.reg64(s3);
         const uint32_t screenFadingTop = sym::screenFading.address + 0x1b0;
@@ -12968,9 +12968,9 @@ widthSet:
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
-        call.leave64(s6, savedS6);
+        vibratorPage.setFull(savedS6);
         vibratorBank = vibratorPage;
-        call.leave64(s7, savedS7);
+        controlsPage.setFull(savedS7);
         controlsRestoreBank = controlsPage;
         call.leave64(ra, savedRa);
     }
@@ -15675,7 +15675,7 @@ restore:
     call.leave64(s6, as<PlayMovieFrame>(call.sp())->savedS6);
     call.leave64(s5, as<PlayMovieFrame>(call.sp())->savedS5);
     call.leave64(s4, as<PlayMovieFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<PlayMovieFrame>(call.sp())->savedS3);
+    nameTable.setFull(as<PlayMovieFrame>(call.sp())->savedS3);
     call.leave64(s2, as<PlayMovieFrame>(call.sp())->savedS2);
     call.leave64(s1, as<PlayMovieFrame>(call.sp())->savedS1);
     call.leave64(s0, as<PlayMovieFrame>(call.sp())->savedS0);
@@ -21893,7 +21893,7 @@ afterPlayLeftOrRightSound:
     if (wide(isPastLast) == 0)
         goto stepWriteNextMovie;
     {
-        currentLevel19 = call.reg64(s2);
+        currentLevel19 = firstOpenLevel.full();
         const uint32_t shellHigh4 = call.reg(v1) + 0x18000u;
         sdata->nextMovie = firstLevelMovie;
         gameMode = fieldAt<&ShellInfo::gameMode>(shellHigh4 + 0x235c);
@@ -21993,7 +21993,7 @@ stepTest:
     }
 stepWriteCurrentLevel:
     {
-        const uint64_t wrapLevel = call.reg64(s2);
+        const uint64_t wrapLevel = firstOpenLevel.full();
         // type: twoPLevelAt GameData 0x251d58
         const uint32_t levelOffset6 = static_cast<uint32_t>(wrapLevel) << 2;
         const uint32_t twoPLevelAt = levelOffset6 + sym::TwoP_Levels.address;
@@ -22069,7 +22069,7 @@ loopStepWriteCurrentLevel4:
     }
      goto queueMovie;
 stepWriteNextMovie:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(firstOpenLevel.full()));
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x10000);
@@ -22450,7 +22450,7 @@ loopStepWriteNextMovie3:
         {
             const uint32_t nextLevel2 = call.reg(a0) + call.reg(s0);
             isPastLast2 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(nextLevel2));
-            const uint64_t wrapLevel3 = call.reg64(s2);
+            const uint64_t wrapLevel3 = firstOpenLevel.full();
             call.leave(v0, isPastLast2);
             call.leave(v1, nextLevel2);
             call.leave64(a1, wrapLevel3);
@@ -22515,7 +22515,7 @@ loopStepStep:
         {
             const uint32_t nextLevel3 = call.reg(a1) + call.reg(s0);
             isPastLast3 = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(nextLevel3));
-            const uint64_t wrapLevel4 = call.reg64(s2);
+            const uint64_t wrapLevel4 = firstOpenLevel.full();
             call.leave(v0, isPastLast3);
             call.leave(v1, nextLevel3);
             call.leave64(a1, wrapLevel4);
@@ -22582,7 +22582,7 @@ stepReadShell:
     loopStepStep2:
             {
                 const uint32_t nextLevel4 = call.reg(a1) + call.reg(s0);
-                isBeforeFirst = static_cast<int64_t>(wide(nextLevel4)) < static_cast<int64_t>(call.reg64(s2));
+                isBeforeFirst = static_cast<int64_t>(wide(nextLevel4)) < static_cast<int64_t>(firstOpenLevel.full());
                 const uint64_t wrapLevel5 = call.reg64(s1);
                 call.leave(v0, isBeforeFirst);
                 call.leave(v1, nextLevel4);
@@ -22649,7 +22649,7 @@ stepStep7:
     loopStepWriteNextMovie4:
             {
                 const uint32_t nextLevel5 = call.reg(a0) + call.reg(s0);
-                isBeforeFirst2 = static_cast<int64_t>(wide(nextLevel5)) < static_cast<int64_t>(call.reg64(s2));
+                isBeforeFirst2 = static_cast<int64_t>(wide(nextLevel5)) < static_cast<int64_t>(firstOpenLevel.full());
                 const uint64_t wrapLevel6 = call.reg64(s1);
                 call.leave(v0, isBeforeFirst2);
                 call.leave(v1, nextLevel5);
@@ -22720,7 +22720,7 @@ stepStep9:
 loopStepWriteNextMovie5:
         {
             const uint32_t nextLevel6 = call.reg(a0) + call.reg(s0);
-            isBeforeFirst3 = static_cast<int64_t>(wide(nextLevel6)) < static_cast<int64_t>(call.reg64(s2));
+            isBeforeFirst3 = static_cast<int64_t>(wide(nextLevel6)) < static_cast<int64_t>(firstOpenLevel.full());
             const uint64_t wrapLevel7 = call.reg64(s1);
             call.leave(v0, isBeforeFirst3);
             call.leave(v1, nextLevel6);
@@ -22785,7 +22785,7 @@ stepTest9:
 loopStepStep3:
         {
             const uint32_t nextLevel7 = call.reg(a2) + call.reg(s0);
-            isBeforeFirst4 = static_cast<int64_t>(wide(nextLevel7)) < static_cast<int64_t>(call.reg64(s2));
+            isBeforeFirst4 = static_cast<int64_t>(wide(nextLevel7)) < static_cast<int64_t>(firstOpenLevel.full());
             const uint64_t wrapLevel8 = call.reg64(s1);
             call.leave(v0, isBeforeFirst4);
             call.leave(v1, nextLevel7);

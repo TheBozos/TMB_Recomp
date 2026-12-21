@@ -1297,7 +1297,7 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
         as<ElectrocutionPeds>(static_cast<uint32_t>(electrocutionPeds))->light = 0;
         call.leave(a0, 0xc10);
         call.leave64(s0, electrocutionPeds);
-        call.leave64(s1, electrocutionPeds);
+        pedSlotAt.setFull(electrocutionPeds);
         pedCursor = pedSlotAt;
         shockTimeAt = electrocutionPedsPlus24;
         shockTimeCursor = shockTimeAt;
@@ -1709,7 +1709,7 @@ rightLoop:
     countDown = puffsLeft;
     call.leave(s2, times + 4);
     times = call.reg(s2);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    if (static_cast<int64_t>(puffsLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kRightLoop))
             return;
@@ -1755,7 +1755,7 @@ leftLoop:
     countDown = puffsLeft;
     call.leave(s2, times + 4);
     times = call.reg(s2);
-    if (static_cast<int64_t>(call.reg64(s0)) >= 0)
+    if (static_cast<int64_t>(puffsLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kLeftLoop))
             return;
@@ -2016,7 +2016,7 @@ aiSet:
         }
         if (aiVehicle == 0)
             goto aiCounted;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 10 ? 1 : 0);
+        call.leave(v0, static_cast<int64_t>(carSlot.full()) < 10 ? 1 : 0);
         call.leave(s0, 0x1b0000);
         if (call.reg(v0) != 0)
         {
@@ -2031,7 +2031,7 @@ aiCounted:
     fieldAt<&TheGame::aiCarCount>(call.reg(v0) + 0x3dc0) = slotIndex;
     goto switch8;
 enable:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a0)) ? 1 : 0);
+    call.leave(v0, static_cast<int64_t>(carSlot.full()) < static_cast<int64_t>(call.reg64(a0)) ? 1 : 0);
     if (call.reg(v0) == 0)
     {
         call.leave(a0, as<Prison>(self)->aiCarsSwitchNode);
@@ -2318,7 +2318,7 @@ sixHandles:
         }
         handleCursor = handleChecked + 0xc;
         handleChecked = handleCursor;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 6);
+        call.leave(v0, static_cast<int64_t>(animIndex.full()) < 6);
         call.leave(s0, call.reg(s0) + 0xc);
         if (call.reg64(v0) == 0)
             break;
@@ -3736,9 +3736,9 @@ done:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
 restore:
     call.leave64(fp, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS7);
+    shockOffsetAt.setFull(as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS7);
     call.leave64(s6, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS5);
+    chairShockTimeAt.setFull(as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS3);
     call.leave64(s2, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedS2);

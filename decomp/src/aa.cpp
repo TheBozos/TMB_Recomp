@@ -125,7 +125,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS1 = call.reg64(s1);
             enlargement = bozo::fmul(ctx, enlargement, 0x43000000u);
             f[1] = 0x42c80000u;
-            as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2 = call.reg64(s2);
+            as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS2 = fb1PacketCursor.full();
             motionBlurPacket = 0x140u;
             call.leave(at, 0x42c80000);
             call.leave(v0, 0x500000);
@@ -141,7 +141,7 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
             // fb1Packet;
             const uint32_t fb0PacketBase = 0x500000u - 0x1660;
             // fb0Packet;
-            as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0 = call.reg64(s0);
+            as<MotionBlurAASetEnlargeFrame>(call.sp())->savedS0 = enlargeAmount.full();
             as<MotionBlurAASetEnlargeFrame>(call.sp())->savedRa = call.reg64(ra);
             const uint32_t fb1PacketAt = motionBlurPacket + sym::fb1Packet.address;
             const uint32_t fb0PacketAt = motionBlurPacket + fb0PacketBase;
@@ -229,10 +229,10 @@ afterViewGetDef:
             call.leave(v1, offsetY4Centred);
             call.leave(a0, heightFixed);
             call.leave(a1, uv1V);
-            call.leave64(s0, restoredS0);
+            enlargeAmount.setFull(restoredS0);
             enlarge = enlargeAmount;
             call.leave64(s1, restoredS1);
-            call.leave64(s2, restoredS2);
+            fb1PacketCursor.setFull(restoredS2);
             fbPacket = fb1PacketCursor;
             call.leave64(ra, raValue);
         }
@@ -408,20 +408,20 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     shift = bozo::fmul(ctx, shift, 0x43000000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS7 = call.reg64(view);
     alphaPercent = bozo::fmul(ctx, alphaPercent, 0x43000000u);
-    as<MotionBlurAAInitFrame>(call.sp())->savedS6 = call.reg64(s6);
+    as<MotionBlurAAInitFrame>(call.sp())->savedS6 = blurShift.full();
     as<MotionBlurAAInitFrame>(call.sp())->savedRa = call.reg64(ra);
     call.leave(view, 0);
     shift = bozo::fdiv(ctx, shift, 0x42c80000u);
-    as<MotionBlurAAInitFrame>(call.sp())->savedFp = call.reg64(fp);
+    as<MotionBlurAAInitFrame>(call.sp())->savedFp = shiftNeg.full();
     alphaPercent = bozo::fdiv(ctx, alphaPercent, 0x42c80000u);
     as<MotionBlurAAInitFrame>(call.sp())->savedS5 = call.reg64(s5);
     as<MotionBlurAAInitFrame>(call.sp())->savedS4 = call.reg64(s4);
     as<MotionBlurAAInitFrame>(call.sp())->savedS3 = call.reg64(s3);
     as<MotionBlurAAInitFrame>(call.sp())->savedS2 = call.reg64(s2);
-    as<MotionBlurAAInitFrame>(call.sp())->savedS1 = call.reg64(packet1);
+    as<MotionBlurAAInitFrame>(call.sp())->savedS1 = fb1Cursor.full();
     f[0] = bozo::ps2f::toInt(shift);
     call.leave(v0, f[0]);
-    as<MotionBlurAAInitFrame>(call.sp())->savedS0 = call.reg64(packet0);
+    as<MotionBlurAAInitFrame>(call.sp())->savedS0 = fb0Cursor.full();
     {
         f[0] = bozo::ps2f::toInt(alphaPercent);
         const uint32_t alphaBits = f[0];
@@ -446,7 +446,7 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
 viewLoop:
     fb0Cursor = 0x140;
     call.leave(a0, 0x500000);
-    call.leave64(packet0, bozo::mult(ctx->hi, ctx->lo, call.reg(view), fb0Cursor));
+    fb0Cursor.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(view), fb0Cursor));
     call.leave(v1, 0x500000);
     fb1Cursor = 0x500000u - 0x1160; // fb1Packet
     call.leave(v0, 0x500000u - 0x1660); // fb0Packet
@@ -731,15 +731,15 @@ haveDef:
     if (call.reg64(a2) != 0) { if (call.checkpoint(32, kViewLoop)) { return; } goto viewLoop; }
 done:
     call.leave64(ra, as<MotionBlurAAInitFrame>(call.sp())->savedRa);
-    call.leave64(fp, as<MotionBlurAAInitFrame>(call.sp())->savedFp);
+    shiftNeg.setFull(as<MotionBlurAAInitFrame>(call.sp())->savedFp);
     call.leave64(view, as<MotionBlurAAInitFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<MotionBlurAAInitFrame>(call.sp())->savedS6);
+    blurShift.setFull(as<MotionBlurAAInitFrame>(call.sp())->savedS6);
     call.leave64(s5, as<MotionBlurAAInitFrame>(call.sp())->savedS5);
     call.leave64(s4, as<MotionBlurAAInitFrame>(call.sp())->savedS4);
     call.leave64(s3, as<MotionBlurAAInitFrame>(call.sp())->savedS3);
     call.leave64(s2, as<MotionBlurAAInitFrame>(call.sp())->savedS2);
-    call.leave64(packet1, as<MotionBlurAAInitFrame>(call.sp())->savedS1);
-    call.leave64(packet0, as<MotionBlurAAInitFrame>(call.sp())->savedS0);
+    fb1Cursor.setFull(as<MotionBlurAAInitFrame>(call.sp())->savedS1);
+    fb0Cursor.setFull(as<MotionBlurAAInitFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xb0);
     return;
 }

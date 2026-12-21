@@ -2470,11 +2470,11 @@ node:
         const uint32_t word = as<hierhead>(walkNode)->word;
         const uint64_t nodeType = wide(word) & 0x3full;
         typeInTable = nodeType < 0x20ull;
-        const uint64_t currentNode = call.reg64(s3);
+        const uint64_t currentNode = nodeAt.full();
         call.leave(v0, word);
         call.leave(v1, typeInTable);
         call.leave64(a0, nodeType);
-        call.leave64(s1, currentNode);
+        typedNode.setFull(currentNode);
         dispatchNode = typedNode;
     }
     if (wide(typeInTable) == 0)
@@ -3074,11 +3074,11 @@ groupPushed:
     if (call.checkpoint(32, kNode)) return;
     goto node;
 case1d1a64:
-    if (call.callGuest(8, kHdColNode, kCollisionDone, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kHdColNode, kCollisionDone, {argIn64(a0, typedNode.full())})) return;
 collisionDone:
     goto bspDone;
 case1d1a74:
-    if (call.callGuest(8, kHdAnimTransNode, kAnimTransDone, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s6))})) return;
+    if (call.callGuest(8, kHdAnimTransNode, kAnimTransDone, {argIn64(a0, typedNode.full()), argIn64(a1, call.reg64(s6))})) return;
 animTransDone:
     nodeAt = as<HdTraverse3Frame>(call.sp())->node;
     walkNode = nodeAt;
@@ -3090,7 +3090,7 @@ animTransDone:
     call.leave(a0, losDataPage + 0x1e40);
     goto popNext;
 case1d1a90:
-    if (call.callGuest(8, kHdBspNode, kBspDone, {argIn64(a0, call.reg64(s1))})) return;
+    if (call.callGuest(8, kHdBspNode, kBspDone, {argIn64(a0, typedNode.full())})) return;
 bspDone:
     call.leave(v1, 0x550000);
     if (call.reg64(v0) == 0)
@@ -3166,7 +3166,7 @@ case1d1b60:
     if (wide(angle22) != 0)
     {
         {
-            const uint64_t instance = call.reg64(s3);
+            const uint64_t instance = nodeAt.full();
             const uint64_t from = call.reg64(v0);
             const uint32_t matrixIndex4 = as<HdCurStack>(call.reg(v0))->matrixIndex;
             const uint32_t head2 = walkNode + 0x2c;
@@ -3198,13 +3198,13 @@ done:
         const uint64_t savedS0 = as<HdTraverse3Frame>(call.sp())->savedS0;
         hdCurStack = static_cast<uint32_t>(savedS0);
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        typedNode.setFull(savedS1);
         dispatchNode = typedNode;
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        nodeAt.setFull(savedS3);
         walkNode = nodeAt;
         call.leave64(s4, savedS4);
-        call.leave64(s5, savedS5);
+        losPage.setFull(savedS5);
         losDataPage = losPage;
         call.leave64(s6, savedS6);
         call.leave64(ra, savedRa);
@@ -3611,7 +3611,7 @@ done:
     call.leave64(s7, as<HdColNode4Frame>(call.sp())->savedS7);
     call.leave64(s6, as<HdColNode4Frame>(call.sp())->savedS6);
     call.leave64(s5, as<HdColNode4Frame>(call.sp())->savedS5);
-    call.leave64(s4, as<HdColNode4Frame>(call.sp())->savedS4);
+    planeNumber.setFull(as<HdColNode4Frame>(call.sp())->savedS4);
     call.leave64(s3, as<HdColNode4Frame>(call.sp())->savedS3);
     call.leave64(s2, as<HdColNode4Frame>(call.sp())->savedS2);
     call.leave64(s1, as<HdColNode4Frame>(call.sp())->savedS1);
@@ -4122,7 +4122,7 @@ TMB_ROUTINE(0x1d2560, "hdBspNode__FP12_hierbspnode", calls, none)
     call.move(s4, a0);
     bspNode = hierNode;
     call.move(a0, sp);
-    as<HdBspNode3Frame>(call.sp())->savedS0 = call.reg64(s0);
+    as<HdBspNode3Frame>(call.sp())->savedS0 = matStackBase.full();
     if (call.callGuest(8, kSysZeroQBuf, kCleared)) return;
 cleared:
     {
@@ -4267,12 +4267,12 @@ done:
         const uint64_t savedS2 = as<HdBspNode3Frame>(call.sp())->savedS2;
         const uint64_t savedS1 = as<HdBspNode3Frame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<HdBspNode3Frame>(call.sp())->savedS0;
-        call.leave64(s0, savedS0);
+        matStackBase.setFull(savedS0);
         matStack = matStackBase;
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
+        hierNode.setFull(savedS4);
         bspNode = hierNode;
         call.leave64(ra, savedRa);
     }
@@ -4360,7 +4360,7 @@ TMB_ROUTINE(0x1d26f0, "hdLosResult__FP20_hiercollisionvolumei", calls, none)
         curStackPage = curStackHigh;
         curStackAt = sym::hdCurStack_551e40.address;
         curStack = curStackAt;
-        call.leave64(s7, hiercollisionvolume2);
+        hitVolume.setFull(hiercollisionvolume2);
         volume = hitVolume;
     }
     if (wide(usePlaneArg) != 0)
@@ -4394,7 +4394,7 @@ distance:
     }
     if (call.callGuest(8, kMathfMulTransVec, kNormalTurned)) return;
 normalTurned:
-    if (call.callGuest(8, kMathfDotProduct, kSlope, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2))})) return;
+    if (call.callGuest(8, kMathfDotProduct, kSlope, {argIn64(a0, call.reg64(s1)), argIn64(a1, rayDir.full())})) return;
 slope:
     quotient = bozo::fdiv(ctx, f[20], f[0]);
     f[2] = std::bit_cast<uint32_t>(as<FVector>(fVector)->z);
@@ -4512,17 +4512,17 @@ fromPrevious:
         call.leave(v0, volumeKind);
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
-        call.leave64(s2, savedS2);
+        rayDir.setFull(savedS2);
         fVector = rayDir;
-        call.leave64(s3, savedS3);
+        matStackBase.setFull(savedS3);
         matStack = matStackBase;
-        call.leave64(s4, savedS4);
+        rayDirHigh.setFull(savedS4);
         rayDirPage = rayDirHigh;
-        call.leave64(s5, savedS5);
+        curStackHigh.setFull(savedS5);
         curStackPage = curStackHigh;
-        call.leave64(s6, savedS6);
+        curStackAt.setFull(savedS6);
         curStack = curStackAt;
-        call.leave64(s7, savedS7);
+        hitVolume.setFull(savedS7);
         volume = hitVolume;
         call.leave64(ra, savedRa);
     }

@@ -893,7 +893,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         case kTest:
             // v0: this driver's vehicle, skipped.
             call.move(a0, sp);
-            if (call.reg64(s0) == call.reg64(v0))
+            if (pathOccupant.full() == call.reg64(v0))
                 break;
             if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn(a1, as<Vehicle>(occupantCar)->cs + 0x10), argIn(a2, as<FodderDriver>(self)->cs + 0x10)}))
                 return;
@@ -1266,7 +1266,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             // a3: the next point.
             call.leave(a1, linkCount(call.reg(a3)) - 1);
             call.leave64(a0, 0);
-            call.leave64(s5, 0);
+            candidateAt.setFull(0);
             candidatePoint = candidateAt;
             if (call.callGuest(8, kMathfRand, kRolled))
                 return;
@@ -1313,7 +1313,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             call.move(a2, a3);
             if (occupant != 0)
                 break;
-            if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s5))}))
+            if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, call.reg64(s2)), argIn64(a1, candidateAt.full())}))
                 return;
             [[fallthrough]];
         }
@@ -1337,7 +1337,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             break;
         case kLast:
             as<FodderDriver>(self)->afterPoint = candidatePoint;
-            if (call.callGuest(8, kMathfSubVector, kLastSubtracted, {argIn64(a1, call.reg64(s5)), argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s4))}))
+            if (call.callGuest(8, kMathfSubVector, kLastSubtracted, {argIn64(a1, candidateAt.full()), argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s4))}))
                 return;
             [[fallthrough]];
         case kAfterLastSub:
@@ -1354,7 +1354,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             break;
         }
         // The link before (wrapping to the last), one link fewer left.
-        const int64_t link = static_cast<int64_t>(call.reg64(s1));
+        const int64_t link = static_cast<int64_t>(tryLink.full());
         call.leave(v0, linkIndex - 1);
         if (link <= 0)
         {
@@ -2325,7 +2325,7 @@ nextCarCounted:
     // type: s0 Vehicle
 nextCar:
     // type: s0 Vehicle
-    if (call.reg64(s0) != 0)
+    if (occupantCar.full() != 0)
     {
         call.leave(v0, as<Vehicle>(carAtPoint)->fodderDriver);
         // type: v0 FodderDriver
@@ -2341,7 +2341,7 @@ linkCounted:
     // type: t0 AttractPoint
     {
         const uint64_t linkCount2 = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(t0))->linkCount)));
-        moreLinks = static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(linkCount2);
+        moreLinks = static_cast<int64_t>(linkIndex.full()) < static_cast<int64_t>(linkCount2);
         const uint32_t linkOffset = index << 1;
         call.leave(v0, moreLinks);
         call.leave(v1, linkOffset);
@@ -2360,9 +2360,9 @@ intersection:
 checked:
     call.leave64(ra, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedRa);
     call.leave64(s3, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS2);
+    linkIndex.setFull(as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS2);
     call.leave64(s1, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS0);
+    occupantCar.setFull(as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS0);
     f[24] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF24;
     f[23] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF23;
     f[22] = as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedF22;

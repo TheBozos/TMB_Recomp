@@ -763,13 +763,13 @@ afterAnimationGetHandle3:
         call.leave64(s2, as<VehicleAxleInitFrame>(call.sp())->savedS2);
         f[20] = as<VehicleAxleInitFrame>(call.sp())->savedF20;
         call.leave(a0, call.reg(v0) + table);
-        call.leave64(s1, as<VehicleAxleInitFrame>(call.sp())->savedS1);
+        animTable.setFull(as<VehicleAxleInitFrame>(call.sp())->savedS1);
         call.leave(sp, call.sp() + 0x50);
         call.jumpGuest(kAnimationPause);
         return;
     }
     call.leave64(s2, as<VehicleAxleInitFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<VehicleAxleInitFrame>(call.sp())->savedS1);
+    animTable.setFull(as<VehicleAxleInitFrame>(call.sp())->savedS1);
     call.leave64(s0, as<VehicleAxleInitFrame>(call.sp())->savedS0);
     f[20] = as<VehicleAxleInitFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x50);

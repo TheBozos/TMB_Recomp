@@ -1035,7 +1035,7 @@ nextLight:
         const uint32_t closestLights2 = element<&GameData::closestLights>(closestSlotAt);
         // pLights;
         const uint32_t pLightOffset = closestLights2 << 6;
-        belowSlot4 = static_cast<int64_t>(call.reg64(s4)) < 4;
+        belowSlot4 = static_cast<int64_t>(outIndex.full()) < 4;
         const uint32_t lightRecord = pLightOffset + sym::pLights.address;
         call.leave(v0, pLightOffset);
         call.leave(v1, belowSlot4);
@@ -1162,7 +1162,7 @@ afterInverseTransform1:
             if (!c)
             {
                 {
-                    belowSlot3b = static_cast<int64_t>(call.reg64(s4)) < 3;
+                    belowSlot3b = static_cast<int64_t>(outIndex.full()) < 3;
                     element<&GameData::plightOut>(call.reg(v0)) = 0u;
                     const uint32_t out10Cursor = as<PlightInObjectFrame>(call.sp())->out10Cursor;
                     // type: out10Cursor GameData 0x295560
@@ -1255,7 +1255,7 @@ afterInverseTransform1:
             // plightOut+0x30;
             const uint32_t out30At = outOffsetSaved + (sym::plightOut.address + 0x30);
             element<&GameData::plightOut>(out00At) = plightOut14;
-            belowSlot3 = static_cast<int64_t>(call.reg64(s4)) < 3;
+            belowSlot3 = static_cast<int64_t>(outIndex.full()) < 3;
             element<&GameData::plightOut>(out10At) = plightOut15;
             element<&GameData::plightOut>(out20At) = plightOut16;
             element<&GameData::plightOut>(out30At) = plightOut17;
@@ -1361,11 +1361,11 @@ none:
     call.leave(v0, 0);
 done:
     call.leave64(ra, as<PlightInObjectFrame>(call.sp())->savedRa);
-    call.leave64(fp, as<PlightInObjectFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<PlightInObjectFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<PlightInObjectFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<PlightInObjectFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<PlightInObjectFrame>(call.sp())->savedS4);
+    outRow60.setFull(as<PlightInObjectFrame>(call.sp())->savedFp);
+    outRow50.setFull(as<PlightInObjectFrame>(call.sp())->savedS7);
+    outRow40.setFull(as<PlightInObjectFrame>(call.sp())->savedS6);
+    closestSlot.setFull(as<PlightInObjectFrame>(call.sp())->savedS5);
+    outIndex.setFull(as<PlightInObjectFrame>(call.sp())->savedS4);
     call.leave64(s3, as<PlightInObjectFrame>(call.sp())->savedS3);
     call.leave64(s2, as<PlightInObjectFrame>(call.sp())->savedS2);
     call.leave64(s1, as<PlightInObjectFrame>(call.sp())->savedS1);
@@ -1656,9 +1656,9 @@ afterSinf2:
     call.leave64(s7, as<PlightUpdateParaLightsFrame>(call.sp())->savedS7);
     call.leave64(s6, as<PlightUpdateParaLightsFrame>(call.sp())->savedS6);
     call.leave64(s5, as<PlightUpdateParaLightsFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<PlightUpdateParaLightsFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<PlightUpdateParaLightsFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<PlightUpdateParaLightsFrame>(call.sp())->savedS2);
+    pitchCursor.setFull(as<PlightUpdateParaLightsFrame>(call.sp())->savedS4);
+    todPitchCursor.setFull(as<PlightUpdateParaLightsFrame>(call.sp())->savedS3);
+    paraLCursor.setFull(as<PlightUpdateParaLightsFrame>(call.sp())->savedS2);
     call.leave64(s1, as<PlightUpdateParaLightsFrame>(call.sp())->savedS1);
     call.leave64(s0, as<PlightUpdateParaLightsFrame>(call.sp())->savedS0);
     f[22] = as<PlightUpdateParaLightsFrame>(call.sp())->savedF22;
@@ -1747,7 +1747,7 @@ TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
     }
     call.open64(0x1d0, {{ra, 0x1b0}, {count, 0x1a0}, {s7, 0x190}, {slot, 0x180}, {slotEntry, 0x170}, {s4, 0x160}, {omniMask, 0x150}, {light, 0x140}, {taken, 0x130}});
     as<PlightClosestPtsFrame>(call.sp())->savedF20 = f[20];
-    as<PlightClosestPtsFrame>(call.sp())->savedDistance = call.reg64(distance);
+    as<PlightClosestPtsFrame>(call.sp())->savedDistance = distanceAt.full();
     if (call.callGuest(8, kViewGetWeTrans, kHaveEye)) return;
 haveEye:
     {
@@ -1897,7 +1897,7 @@ compared:
     }
 nextCandidate:
     call.leave(taken, call.reg(taken) + 4);
-    call.leave(v0, static_cast<int64_t>(call.reg64(light)) < 30);
+    call.leave(v0, static_cast<int64_t>(lightIndex.full()) < 30);
     distanceAt = distanceAt + 4;
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kSearchLoop)) { return; } goto searchLoop; }
     {
@@ -1923,7 +1923,7 @@ nextCandidate:
         if (!c)
         {
             call.leave(v0, 1u << (slotIndex & 31u));
-            call.leave64(v0, call.reg64(omniMask) | call.reg64(v0));
+            call.leave64(v0, omniBits.full() | call.reg64(v0));
             goto slotTaken;
         }
     }
@@ -1948,7 +1948,7 @@ slotTaken:
     call.write<uint32_t>(call.reg(v0), 1u);
 nextSlot:
     call.move(slot, s7);
-    call.leave(v0, static_cast<int64_t>(call.reg64(slot)) < 8);
+    call.leave(v0, static_cast<int64_t>(slotIndex.full()) < 8);
     call.leave(a0, 0x4d0000);
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kSlotLoop)) { return; } goto slotLoop; }
     call.leave(a2, 0x11000000);
@@ -2003,13 +2003,13 @@ done:
 epilogue:
     call.leave64(count, as<PlightClosestPtsFrame>(call.sp())->savedCount);
     call.leave64(s7, as<PlightClosestPtsFrame>(call.sp())->savedS7);
-    call.leave64(slot, as<PlightClosestPtsFrame>(call.sp())->savedSlot);
+    slotIndex.setFull(as<PlightClosestPtsFrame>(call.sp())->savedSlot);
     call.leave64(slotEntry, as<PlightClosestPtsFrame>(call.sp())->savedSlotEntry);
-    call.leave64(s4, as<PlightClosestPtsFrame>(call.sp())->savedS4);
-    call.leave64(omniMask, as<PlightClosestPtsFrame>(call.sp())->savedOmniMask);
-    call.leave64(light, as<PlightClosestPtsFrame>(call.sp())->savedLight);
+    slotOffset.setFull(as<PlightClosestPtsFrame>(call.sp())->savedS4);
+    omniBits.setFull(as<PlightClosestPtsFrame>(call.sp())->savedOmniMask);
+    lightIndex.setFull(as<PlightClosestPtsFrame>(call.sp())->savedLight);
     call.leave64(taken, as<PlightClosestPtsFrame>(call.sp())->savedTaken);
-    call.leave64(distance, as<PlightClosestPtsFrame>(call.sp())->savedDistance);
+    distanceAt.setFull(as<PlightClosestPtsFrame>(call.sp())->savedDistance);
     f[20] = as<PlightClosestPtsFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x1d0);
     return;

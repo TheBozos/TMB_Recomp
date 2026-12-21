@@ -380,7 +380,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     vuCursor = 0x11000000;
     call.move(s7, a1);
     // type: s7 QwData
-    call.leave64(vuMem, call.reg64(vuMem) | 0x4000ull);
+    vuCursor.setFull(vuCursor.full() | 0x4000ull);
     call.leave(a1, 0);
     call.move(n, a0);
     call.leave(a0, 0x490000);
@@ -410,8 +410,8 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     as<DrawNonTexSpriteFrame>(call.sp())->onesZ = f[0];
     tmb::decomp::lifted::st128(call, vuCursor, &call.ctx->r[v0]); // VU0 data memory +0x0
     vuCursor = 0x11000000;
-    call.leave64(vuMem, call.reg64(vuMem) | 0x4010ull);
-    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+    vuCursor.setFull(vuCursor.full() | 0x4010ull);
+    if (static_cast<int64_t>(spriteCount.full()) <= 0)
         goto noPoints;
     call.leave(s1, call.sp() + offsetof(DrawNonTexSpriteFrame, viewMatrix));
     call.leave(s2, call.sp() + offsetof(DrawNonTexSpriteFrame, scaleX));
@@ -427,7 +427,7 @@ copyPoints:
         call.leave(a1, pointIndexNext);
     }
     tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
-    call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(n)));
+    call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(spriteCount.full()));
     tmb::decomp::lifted::st128(call, vuCursor, &call.ctx->r[v1]);
     vuCursor = vuCursor + 0x10;
     if (call.reg64(a0) != 0) { if (call.checkpoint(32, kCopyPoints)) { return; } goto copyPoints; }
@@ -599,7 +599,7 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     vuCursor = 0x11000000;
     call.move(s5, a1);
     // type: s5 QwData
-    call.leave64(vuMem, call.reg64(vuMem) | 0x4000ull);
+    vuCursor.setFull(vuCursor.full() | 0x4000ull);
     {
         f[0] = 0x3f800000u;
         const uint64_t dword0 = as<QwData>(call.reg(s5))->dword0;
@@ -626,8 +626,8 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     as<DrawLinesFrame>(call.sp())->onesZ = f[0];
     tmb::decomp::lifted::st128(call, vuCursor, &call.ctx->r[v0]); // VU0 data memory +0x0
     vuCursor = 0x11000000;
-    call.leave64(vuMem, call.reg64(vuMem) | 0x4010ull);
-    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+    vuCursor.setFull(vuCursor.full() | 0x4010ull);
+    if (static_cast<int64_t>(lineCount.full()) <= 0)
         goto noPoints;
     call.leave(t2, lineCount << 4);
     viewMatrixAt = call.sp() + offsetof(DrawLinesFrame, viewMatrix);
@@ -644,7 +644,7 @@ copyPoints:
         call.leave(a1, pointIndexNext);
     }
     tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
-    call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(n)));
+    call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(lineCount.full()));
     tmb::decomp::lifted::st128(call, vuCursor, &call.ctx->r[v1]);
     vuCursor = vuCursor + 0x10;
     if (call.reg64(a0) != 0) { if (call.checkpoint(32, kCopyPoints)) { return; } goto copyPoints; }
@@ -659,7 +659,7 @@ noPoints:
     call.leave(last, lineCount - 0x1);
     vuCursor = vuCursor + call.reg(t2);
 colors:
-    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+    if (static_cast<int64_t>(lineCount.full()) <= 0)
         goto ones;
     call.move(a1, n);
 copyColors:
@@ -670,7 +670,7 @@ copyColors:
     vuCursor = vuCursor + 0x10;
     if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyColors)) { return; } goto copyColors; }
 ones:
-    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+    if (static_cast<int64_t>(lineCount.full()) <= 0)
         goto matrix;
     call.move(a1, n);
 copyOnes:
@@ -680,7 +680,7 @@ copyOnes:
     vuCursor = vuCursor + 0x10;
     if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyOnes)) { return; } goto copyOnes; }
 matrix:
-    if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, viewMatrixAt.full())})) return;
 unit:
     if (call.callGuest(8, kViewGetWeTrans, kHaveTrans, {argIn(a0, 0)})) return;
 haveTrans:

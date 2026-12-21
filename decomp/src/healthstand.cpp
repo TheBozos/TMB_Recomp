@@ -621,7 +621,7 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
             call.leave(v0, slotOffset);
             call.leave(v1, 1);
             call.leave(a1, stateArg);
-            call.leave64(t0, vehicleWide);
+            triggerCar.setFull(vehicleWide);
             call.leave64(s0, healthStandsCopy);
             self = call.reg(s0);
             call.leave(s1, hitSlot);
@@ -817,7 +817,7 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
             call.leave(v0, 3);
             call.leave(v1, 1);
             call.leave(a0, gameModeArg);
-            call.leave64(a2, healthStands);
+            standsThis.setFull(healthStands);
             gameBase = game;
             standSlot = firstSlot;
         }
@@ -841,7 +841,7 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
         afterHealthStandSetInert:
             standSlot = healthStandSlot + 0x80;
             healthStandSlot = standSlot;
-            if (call.reg64(s1) == 0)
+            if (slotsLeft.full() == 0)
                 break;
             if (call.checkpoint(32, kInertStand)) return;
         }
@@ -927,7 +927,7 @@ primeStandA:
 afterHealthStandSetPrimed1:
     standSlot = healthStandSlot + 0x80;
     healthStandSlot = standSlot;
-    if (call.reg64(s1) != 0)
+    if (slotsLeft.full() != 0)
     {
         if (call.checkpoint(32, kPrimeStandA)) return;
         goto primeStandA;
@@ -989,7 +989,7 @@ primeStandB:
 afterHealthStandSetPrimed2:
     standSlot = healthStandSlot + 0x80;
     healthStandSlot = standSlot;
-    if (call.reg64(s1) != 0)
+    if (slotsLeft.full() != 0)
     {
         if (call.checkpoint(32, kPrimeStandB)) return;
         goto primeStandB;
@@ -1056,7 +1056,7 @@ primeStandC:
 afterHealthStandSetPrimed3:
     standSlot = healthStandSlot + 0x80;
     healthStandSlot = standSlot;
-    if (call.reg64(s1) != 0)
+    if (slotsLeft.full() != 0)
     {
         if (call.checkpoint(32, kPrimeStandC)) return;
         goto primeStandC;
@@ -1068,8 +1068,8 @@ done:
         const uint64_t savedS1 = as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<HealthStandsInitAfterDbLoadFrame>(call.sp())->savedS0;
         healthStandSlot = static_cast<uint32_t>(savedS0);
-        call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        standSlot.setFull(savedS0);
+        slotsLeft.setFull(savedS1);
         call.leave64(s2, savedS2);
     }
     call.leave(sp, call.sp() + 0x40);
@@ -1502,7 +1502,7 @@ reloadCount:
     call.leave(s4, sdata->numHealthStands);
 loopCheck:
     {
-        moreStands = static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s4));
+        moreStands = static_cast<int64_t>(standIndex.full()) < static_cast<int64_t>(call.reg64(s4));
         const uint64_t nextRecordSaved = call.reg64(s2);
         healthStandRecord = static_cast<uint32_t>(nextRecordSaved);
         call.leave(v0, moreStands);
@@ -1530,7 +1530,7 @@ done:
         corner = call.reg(s0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        standIndex.setFull(savedS3);
         index = standIndex;
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
@@ -2005,7 +2005,7 @@ afterHealthStandsUpdate:
     call.leave64(s4, as<HealthStandsUpdate2Frame>(call.sp())->savedS4);
     call.leave64(s3, as<HealthStandsUpdate2Frame>(call.sp())->savedS3);
     call.leave64(s2, as<HealthStandsUpdate2Frame>(call.sp())->savedS2);
-    call.leave64(s1, as<HealthStandsUpdate2Frame>(call.sp())->savedS1);
+    standCursor.setFull(as<HealthStandsUpdate2Frame>(call.sp())->savedS1);
     call.leave64(s0, as<HealthStandsUpdate2Frame>(call.sp())->savedS0);
     f[22] = as<HealthStandsUpdate2Frame>(call.sp())->savedF22;
     f[21] = as<HealthStandsUpdate2Frame>(call.sp())->savedF21;

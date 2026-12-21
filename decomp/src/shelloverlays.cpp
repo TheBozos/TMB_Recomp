@@ -569,7 +569,7 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
         switch (at)
         {
         case kNextPlayer:
-            if (call.callGuest(8, kGetPlayerPad, kPadGot, {argIn64(a0, call.reg64(s2))}))
+            if (call.callGuest(8, kGetPlayerPad, kPadGot, {argIn64(a0, playerNumber.full())}))
                 return;
             [[fallthrough]];
         case kPadGot:
@@ -3010,7 +3010,7 @@ TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
     call.move(s1, a0);
     entryCount = call.reg(s1);
     call.move(s0, a1);
-    as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS2 = playerNumber.full();
     if (call.reg64(s0) != 0xffffffffffffffffull)
         goto onePad;
     {
@@ -3083,7 +3083,7 @@ playerDown:
             call.leave(v0, downLevelOffset);
             call.leave(v1, levelLocked);
             call.leave(a0, downLockedAt);
-            call.leave64(t0, gCurrentMenuSelection2);
+            menuSelection.setFull(gCurrentMenuSelection2);
             call.leave(s0, nextPlayerDown);
         }
         if (wide(levelLocked) == 1ull)
@@ -3120,7 +3120,7 @@ playerDown:
                     call.leave(v0, skipDownNextSelection);
                     call.leave(v1, levelLocked2);
                     call.leave(a0, skipDownLockedAt);
-                    call.leave64(t0, gCurrentMenuSelection3);
+                    menuSelection.setFull(gCurrentMenuSelection3);
                 }
                 if (wide(levelLocked2) != 1ull)
                     break;
@@ -3146,7 +3146,7 @@ playerDown:
                 sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection7);
                 const uint32_t gCurrentMenuSelection7Minus1 = static_cast<uint32_t>(gCurrentMenuSelection7) - 0x1;
                 call.leave(v0, gCurrentMenuSelection7Minus1);
-                call.leave64(t0, gCurrentMenuSelection7);
+                menuSelection.setFull(gCurrentMenuSelection7);
             }
             call.leave(a3, levelNumPage + 0x64e8);
             if (static_cast<int64_t>(call.reg64(v0)) < 0)
@@ -3183,7 +3183,7 @@ playerDown:
                 call.leave(v0, upLevelOffset);
                 call.leave(v1, levelLocked3);
                 call.leave(a0, upLockedAt);
-                call.leave64(t0, gCurrentMenuSelection4);
+                menuSelection.setFull(gCurrentMenuSelection4);
                 call.leave(s0, nextPlayerUp);
             }
             if (wide(levelLocked3) == 1ull)
@@ -3192,13 +3192,13 @@ playerDown:
                 {
             skipUp:
                     call.leave(v0, menuSelection - 0x1);
-                    if (call.reg64(t0) == 0)
+                    if (menuSelection.full() == 0)
                     {
                         const uint64_t gCurrentMenuSelection8 = call.reg64(s1);
                         sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection8);
                         const uint32_t gCurrentMenuSelection8Minus1 = static_cast<uint32_t>(gCurrentMenuSelection8) - 0x1;
                         call.leave(v0, gCurrentMenuSelection8Minus1);
-                        call.leave64(t0, gCurrentMenuSelection8);
+                        menuSelection.setFull(gCurrentMenuSelection8);
                     }
                     call.leave(a3, levelNumPage + 0x64e8);
                     if (static_cast<int64_t>(call.reg64(v0)) < 0)
@@ -3232,7 +3232,7 @@ playerDown:
                         call.leave(v0, skipUpLevelOffset);
                         call.leave(v1, levelLocked4);
                         call.leave(a0, skipUpLockedAt);
-                        call.leave64(t0, gCurrentMenuSelection5);
+                        menuSelection.setFull(gCurrentMenuSelection5);
                     }
                     if (wide(levelLocked4) != 1ull)
                         break;
@@ -3256,7 +3256,7 @@ nextPlayer:
         morePlayers = static_cast<int64_t>(nextPlayerIndex) < static_cast<int64_t>(wide(playerCount2));
         call.leave(v1, nextGameHigh);
         call.leave64(a2, nextGame);
-        call.leave64(s2, nextPlayerIndex);
+        playerNumber.setFull(nextPlayerIndex);
         playerIndex = playerNumber;
     }
     {
@@ -3312,7 +3312,7 @@ padDown:
         levelLocked5 = element<&ShellInfo::levelLocked>(padDownLockedAt);
         call.leave(v0, padDownLockedAt);
         call.leave(v1, levelLocked5);
-        call.leave64(t0, gCurrentMenuSelection6);
+        menuSelection.setFull(gCurrentMenuSelection6);
     }
     {
         const bool c = wide(levelLocked5) != 1ull;
@@ -3341,7 +3341,7 @@ padSkipDown:
         // type: padSkipDownLockedAt ShellInfo 0x1a1cc
         levelLocked6 = element<&ShellInfo::levelLocked>(padSkipDownLockedAt);
         call.leave(v1, padSkipDownLockedAt);
-        call.leave64(t0, padSkipDownSelection);
+        menuSelection.setFull(padSkipDownSelection);
     }
     {
         const bool c = wide(levelLocked6) == call.reg64(a1);
@@ -3372,7 +3372,7 @@ padUp:
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection9);
             const uint32_t gCurrentMenuSelection9Minus1 = static_cast<uint32_t>(gCurrentMenuSelection9) - 0x1;
             call.leave(v0, gCurrentMenuSelection9Minus1);
-            call.leave64(t0, gCurrentMenuSelection9);
+            menuSelection.setFull(gCurrentMenuSelection9);
         }
         if (call.reg64(s1) == 0)
         {
@@ -3412,7 +3412,7 @@ padUp:
             call.leave(v0, padUpLockedAt);
             call.leave(v1, levelLocked7);
             call.leave64(a0, padUpLockedTableWide);
-            call.leave64(t0, gCurrentMenuSelection);
+            menuSelection.setFull(gCurrentMenuSelection);
         }
         if (wide(levelLocked7) == 1ull)
         {
@@ -3420,7 +3420,7 @@ padUp:
             while (true)
             {
         padSkipUp:
-                if (call.reg64(t0) == 0)
+                if (menuSelection.full() == 0)
                 {
                     call.move(t0, s1);
                 }
@@ -3448,7 +3448,7 @@ padUp:
                     levelLocked8 = element<&ShellInfo::levelLocked>(padSkipUpLockedAt);
                     call.leave(v0, levelLocked8);
                     call.leave(v1, padSkipUpLockedAt);
-                    call.leave64(t0, padSkipUpSelection);
+                    menuSelection.setFull(padSkipUpSelection);
                 }
                 if (wide(levelLocked8) != call.reg64(a1))
                     break;
@@ -3478,7 +3478,7 @@ checkFlagged:
         const uint32_t flaggedLockedAt = flaggedLockedTable + flaggedLevelOffset;
         // type: flaggedLockedAt ShellInfo 0x1a1cc
         levelLocked9 = element<&ShellInfo::levelLocked>(flaggedLockedAt);
-        const uint64_t flaggedSelection = call.reg64(t0);
+        const uint64_t flaggedSelection = menuSelection.full();
         call.leave(v0, flaggedLockedAt);
         call.leave(v1, levelLocked9);
         call.leave(a0, 1);
@@ -3513,7 +3513,7 @@ checkFlagged:
                 call.leave(v0, skipFlaggedLockedAt);
                 call.leave(v1, levelLocked10);
                 call.leave64(a2, skipFlaggedSelection);
-                call.leave64(t0, skipFlaggedSelection);
+                menuSelection.setFull(skipFlaggedSelection);
             }
             if (wide(levelLocked10) != call.reg64(a0))
                 break;
@@ -3523,8 +3523,8 @@ checkFlagged:
     }
     call.leave64(ra, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedRa);
     call.move(v0, t0);
-    call.leave64(s3, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS2);
+    levelNumBase.setFull(as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS3);
+    playerNumber.setFull(as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS2);
     call.leave64(s1, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS1);
     call.leave64(s0, as<GetCurrentLevelMenuSelectionFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0x50);
@@ -3822,7 +3822,7 @@ rowColour:
                 const uint32_t shell5 = sdata->shell;
                 const uint32_t countShellHigh = shell5 + shellHighPart;
                 const uint32_t numPlayers2 = fieldAt<&ShellInfo::numPlayers>(countShellHigh + 0x2360);
-                morePlayers = static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(wide(numPlayers2));
+                morePlayers = static_cast<int64_t>(rowPlayer.full()) < static_cast<int64_t>(wide(numPlayers2));
                 const uint32_t game4 = sdata->game;
                 call.leave(v0, countShellHigh);
                 call.leave(v1, morePlayers);
@@ -4129,7 +4129,7 @@ rowColour:
                 call.leave(a2, rowY);
                 call.leave64(a3, text);
                 call.leave(s0, rowY);
-                call.leave64(s5, nextRankSaved);
+                rankIndex.setFull(nextRankSaved);
                 rank = rankIndex;
             }
             if (call.callGuest(8, kFontSpritePrintXY, kNameShown)) return;
@@ -4153,7 +4153,7 @@ rowColour:
         deathsText:
             if (call.callGuest(8, kFontSpritePrintXY, kDeathsShown, {argIn64(a2, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x228), argIn64(a3, call.reg64(s4))})) return;
         deathsShown:
-            call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s6)));
+            call.leave(v0, static_cast<int64_t>(rankIndex.full()) < static_cast<int64_t>(call.reg64(s6)));
             call.leave(v1, rank << 2);
             if (call.reg64(v0) == 0)
                 break;
@@ -4575,7 +4575,7 @@ lossesShown:
         const uint32_t shell5 = sdata->shell;
         const uint32_t countShellHigh = shell5 + call.reg(s0);
         const uint32_t numPlayers2 = fieldAt<&ShellInfo::numPlayers>(countShellHigh + 0x2360);
-        morePlayers = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(wide(numPlayers2));
+        morePlayers = static_cast<int64_t>(rowPlayer.full()) < static_cast<int64_t>(wide(numPlayers2));
         call.leave(v0, morePlayers);
         call.leave(a0, shell5);
         call.leave(s0, countShellHigh);
@@ -5926,9 +5926,9 @@ quit:
     call.leave(v0, 0);
 done:
     call.leave64(ra, as<Display34TeamResultsFrame>(call.sp())->savedRa);
-    call.leave64(fp, as<Display34TeamResultsFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<Display34TeamResultsFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<Display34TeamResultsFrame>(call.sp())->savedS6);
+    killsTextBase.setFull(as<Display34TeamResultsFrame>(call.sp())->savedFp);
+    rankTextBase.setFull(as<Display34TeamResultsFrame>(call.sp())->savedS7);
+    teamTextBase.setFull(as<Display34TeamResultsFrame>(call.sp())->savedS6);
     call.leave64(s5, as<Display34TeamResultsFrame>(call.sp())->savedS5);
     call.leave64(s4, as<Display34TeamResultsFrame>(call.sp())->savedS4);
     call.leave64(s3, as<Display34TeamResultsFrame>(call.sp())->savedS3);
@@ -7039,7 +7039,7 @@ TMB_ROUTINE(0x167af8, "getCurrentMenuSelection__Fii", calls, none)
     call.move(s1, a0);
     entryCount = call.reg(s1);
     call.move(s0, a1);
-    as<GetCurrentMenuSelectionFrame>(call.sp())->savedS2 = call.reg64(s2);
+    as<GetCurrentMenuSelectionFrame>(call.sp())->savedS2 = playerNumber.full();
     if (call.reg64(s0) != 0xffffffffffffffffull)
         goto onePad;
     {
@@ -7592,7 +7592,7 @@ headerColor:
     player = tablePlayer;
     if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeader)) return;
 playerHeader:
-    call.leave64(s4, call.reg64(s4) | 0x8000ull);
+    shellPartBase.setFull(shellPartBase.full() | 0x8000ull);
     shellHighPart = shellPartBase;
     call.leave(a0, 0);
     call.leave(a3, kWinsText);
@@ -7677,7 +7677,7 @@ row:
     lossesMade:
         if (call.callGuest(8, kFontSpritePrintXY, kNextRow, {argIn64(a2, call.reg64(s2)), argIn(a0, 0), argIn(a1, 0x1c8), argIn64(a3, call.reg64(s1))})) return;
     nextRow:
-        call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
+        call.leave(v0, static_cast<int64_t>(tablePlayer.full()) < 2);
         call.leave(s2, call.reg(s2) + 0xc);
         if (call.reg64(v0) == 0)
             break;
@@ -8158,7 +8158,7 @@ whichView:
             dialogView = roundWinner;
         }
         if (wide(hasWinner) == 0)
-            call.leave64(s3, 0);
+            dialogView.setFull(0);
     }
 fullScreen:
     {
@@ -8180,7 +8180,7 @@ fullScreen:
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntry)), viewEntryHead);
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte15)), viewEntryTail);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryHigh)), viewEntryTail);
-        const uint64_t view4 = call.reg64(s3);
+        const uint64_t view4 = dialogView.full();
         if (call.callGuest(8, kViewCreate, kAfterViewCreate1, {argIn64(a1, view4), argIn64(a2, viewEntryHead), argIn64(a3, viewEntryTail)})) return;
     }
 afterViewCreate1:
@@ -8299,7 +8299,7 @@ frames:
 frame:
      if (call.callGuest(8, kInputUpdate, kAfterInputUpdate)) return;
 afterInputUpdate:
-    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb, {argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb, {argIn64(a0, dialogView.full())})) return;
 afterViewGetDb:
     call.move(s0, v0);
     if (call.callGuest(8, kFlushCache, kAfterFlushCache1, {argIn(a0, 0)})) return;
@@ -8320,16 +8320,16 @@ afterIeGsHalfTexelOffsetOnOff:
     call.leave(a2, sdata->frame);
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1, {argIn64(a1, call.reg64(s0)), argIn(a3, sdata->oddEven), argIn64(a0, call.reg64(s3)), argIn(t0, 1)})) return;
+        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1, {argIn64(a1, call.reg64(s0)), argIn(a3, sdata->oddEven), argIn64(a0, dialogView.full()), argIn(t0, 1)})) return;
     afterIeGsSetHalfOffsetDc1:
          goto afterIeGsSetHalfOffsetDc2;
     }
 noHalfOffset:
-    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3)), argIn(a3, 0), argIn(t0, 1)})) return;
+    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2, {argIn64(a1, call.reg64(s0)), argIn64(a0, dialogView.full()), argIn(a3, 0), argIn(t0, 1)})) return;
 afterIeGsSetHalfOffsetDc2:
-    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate, {argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate, {argIn64(a0, dialogView.full())})) return;
 afterViewUpdate:
-    if (call.callGuest(8, kHier, kAfterHier, {argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kHier, kAfterHier, {argIn64(a0, dialogView.full())})) return;
 afterHier:
     {
         const uint32_t overlay2 = as<DisplayDialogFrame>(call.sp())->overlay;
@@ -8449,7 +8449,7 @@ drawRest:
         const uint32_t viewVehicleAt = viewVehicles + call.reg(fp);
         // type: viewVehicleAt TheGame 0x1b3dd4
         viewVehicle = element<&TheGame::viewVehicle>(viewVehicleAt);
-        const uint64_t view2 = call.reg64(s3);
+        const uint64_t view2 = dialogView.full();
         call.leave(v0, viewVehicleAt);
         call.leave(v1, viewVehicle);
         call.leave64(a0, view2);
@@ -8468,7 +8468,7 @@ drawRest:
         if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport, {argIn(a1, cs)})) return;
     }
 afterParticleUpdateRainViewport:
-    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw, {argIn64(a0, call.reg64(s3))})) return;
+    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw, {argIn64(a0, dialogView.full())})) return;
 afterParticleDraw:
     if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3, {argIn(a0, 0), argIn(a1, 0)})) return;
 afterSceGsSyncPath3:
@@ -8640,7 +8640,7 @@ viewBack:
         const uint32_t restoreViewOffset = dialogView << 4;
         const uint32_t savedViewWord = as<DisplayDialogFrame>(call.sp())->savedViewWord;
         const uint32_t restoreViewAt = restoreViewOffset + sym::viewInfo.address;
-        const uint64_t view3 = call.reg64(s3);
+        const uint64_t view3 = dialogView.full();
         call.leave(v0, sym::viewInfo.address);
         call.leave(v1, restoreViewAt);
         call.leave(a0, savedViewWord);

@@ -523,13 +523,13 @@ nextElevator:
         as<AnimHandle>(handleB0Cursor)->charInstance = 0;
         goto next;
     }
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn64(a0, liftHandleSlot.full()), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, firstFrameIndex.full())})) return;
 afterAnimationGetHandle1:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, secondFrameIndex.full())})) return;
 afterAnimationGetHandle2:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, liftHandleCursor + 0xc0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, liftHandleCursor + 0xc0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, firstFrameIndex.full())})) return;
 afterAnimationGetHandle3:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, secondFrameIndex.full())})) return;
 afterAnimationGetHandle4:
     call.move(a0, s1);
     pointX = pointXPos;
@@ -554,9 +554,9 @@ afterMathfSetFVector3:
     pointY = pointYPos;
     goto lastPoint;
 level10:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle5, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle5, {argIn64(a0, liftHandleSlot.full()), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, firstFrameIndex.full())})) return;
 afterAnimationGetHandle5:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, secondFrameIndex.full())})) return;
 afterAnimationGetHandle6:
     call.move(a0, s1);
     pointX = zero;
@@ -568,13 +568,13 @@ afterMathfSetFVector4:
     as<AnimHandle>(handleB0Cursor)->charInstance = 0;
     goto next;
 level5:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle7, {argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle7, {argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, firstFrameIndex.full())})) return;
 afterAnimationGetHandle7:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle8, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle8, {argIn(a0, liftHandleCursor + 0x30), argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, secondFrameIndex.full())})) return;
 afterAnimationGetHandle8:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle9, {argIn(a0, liftHandleCursor + 0xc0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle9, {argIn(a0, liftHandleCursor + 0xc0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, firstFrameIndex.full())})) return;
 afterAnimationGetHandle9:
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10, {argIn(a0, liftHandleCursor + 0xf0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, secondFrameIndex.full())})) return;
 afterAnimationGetHandle10:
     pointX = 0xc3c17831u; // -386.939f
     pointY = 0xc44fba1du; // -830.908f
@@ -637,15 +637,15 @@ next:
     }
     call.leave(a0, as<ElevatorInitFrame>(call.sp())->soundRecord);
     call.leave64(ra, as<ElevatorInitFrame>(call.sp())->savedRa);
-    call.leave64(fp, as<ElevatorInitFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<ElevatorInitFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<ElevatorInitFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<ElevatorInitFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<ElevatorInitFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<ElevatorInitFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<ElevatorInitFrame>(call.sp())->savedS2);
+    handleE0Slot.setFull(as<ElevatorInitFrame>(call.sp())->savedFp);
+    handleB0Slot.setFull(as<ElevatorInitFrame>(call.sp())->savedS7);
+    stateSlot.setFull(as<ElevatorInitFrame>(call.sp())->savedS6);
+    timerSlot.setFull(as<ElevatorInitFrame>(call.sp())->savedS5);
+    carSlot.setFull(as<ElevatorInitFrame>(call.sp())->savedS4);
+    firstFrameIndex.setFull(as<ElevatorInitFrame>(call.sp())->savedS3);
+    secondFrameIndex.setFull(as<ElevatorInitFrame>(call.sp())->savedS2);
     call.leave64(s1, as<ElevatorInitFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<ElevatorInitFrame>(call.sp())->savedS0);
+    liftHandleSlot.setFull(as<ElevatorInitFrame>(call.sp())->savedS0);
     f[24] = as<ElevatorInitFrame>(call.sp())->savedF24;
     f[23] = as<ElevatorInitFrame>(call.sp())->savedF23;
     f[22] = as<ElevatorInitFrame>(call.sp())->savedF22;
@@ -815,7 +815,7 @@ nextElevator:
         const uint32_t stateAt = statesBaseSaved + elevatorOffset;
         const uint32_t states = element<&Elevator::states>(stateAt);
         statesBelow7 = wide(states) < 0x7ull;
-        const uint64_t indexOffset = call.reg64(s2);
+        const uint64_t indexOffset = elevatorSlot.full();
         call.leave(v0, states);
         call.leave(v1, statesBelow7);
         call.leave64(s0, indexOffset);
@@ -907,7 +907,7 @@ afterAnimationStart2:
         goto suckCar;
     }
 risingSound:
-    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound1, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s4)), argIn(a2, 0)})) return;
+    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound1, {argIn64(a0, call.reg64(s6)), argIn64(a1, elevatorIndex.full()), argIn(a2, 0)})) return;
 afterStartElevatorSound1:
     call.move(a0, s3);
     goto suckCar;
@@ -993,7 +993,7 @@ afterDpcmp:
     call.move(a0, s3);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
-        if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar1, {argIn64(a1, call.reg64(s4))})) return;
+        if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar1, {argIn64(a1, elevatorIndex.full())})) return;
     }
 afterElevatorSuckCar1:
     if (call.callGuest(8, kUpdateElevatorSound, kAfterUpdateElevatorSound, {argIn64(a0, call.reg64(s6))})) return;
@@ -1004,7 +1004,7 @@ afterUpdateElevatorSound:
 waiting:
     call.move(a0, s3);
 suckCar:
-    if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar2, {argIn64(a1, call.reg64(s4))})) return;
+    if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar2, {argIn64(a1, elevatorIndex.full())})) return;
 afterElevatorSuckCar2:
     elevatorIndex = index + 1;
     index = elevatorIndex;
@@ -1068,7 +1068,7 @@ afterAnimationStart4:
         goto checkEnd;
     }
 fallingSound:
-    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound2, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s4)), argIn(a2, 1)})) return;
+    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound2, {argIn64(a0, call.reg64(s6)), argIn64(a1, elevatorIndex.full()), argIn(a2, 1)})) return;
 afterStartElevatorSound2:
     elevatorIndex = index + 1;
     index = elevatorIndex;
@@ -1207,7 +1207,7 @@ next:
     elevatorIndex = index + 1;
     index = elevatorIndex;
 checkEnd:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
+    call.leave(v0, static_cast<int64_t>(elevatorIndex.full()) < 4);
     elevatorSlot = index << 2;
     elevatorOffset = elevatorSlot;
     if (call.reg64(v0) != 0)

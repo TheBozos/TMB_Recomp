@@ -342,5 +342,8 @@ namespace tmb::decomp
             return *this;
         }
         const RegVar &operator=(const RegVar &o) const { return *this = static_cast<uint32_t>(o); }
+        // All 64 bits, as call.reg64 reads them and call.leave64 writes them (a 64-bit compare, a move).
+        uint64_t full() const { return call.reg64(r); }
+        void setFull(uint64_t v) const { call.leave64(r, v); }
     };
 }

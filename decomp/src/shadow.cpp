@@ -173,7 +173,7 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
         shadowNode = as<Vehicle>(static_cast<uint32_t>(vehicle))->shadowNode;
         const uint64_t savedRa = as<VehicleShadowInitFrame>(call.sp())->savedRa;
         call.leave(a1, shadowNode);
-        call.leave64(a2, vehicle);
+        thisVehicle.setFull(vehicle);
         call.leave64(ra, savedRa);
     }
     if (wide(shadowNode) == 0)
@@ -295,12 +295,12 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
         const uint64_t vehicleArg = call.reg64(a0);
         call.leave64(v0, opcode);
         call.leave(v1, 1);
-        call.leave64(s1, hierhead2);
-        call.leave64(s2, vehicleArg);
+        hierNode.setFull(hierhead2);
+        thisVehicle.setFull(vehicleArg);
     }
     if (opcode == 1ull)
     {
-        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, hierNode.full())})) return;
     afterDbGetCSForModel:
         {
             carId = as<Vehicle>(thisVehicle)->carId;
@@ -431,12 +431,12 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
         const uint64_t vehicleArg = call.reg64(a0);
         call.leave64(v0, opcode);
         call.leave(v1, 1);
-        call.leave64(s1, hierhead3);
-        call.leave64(s2, vehicleArg);
+        hierNode.setFull(hierhead3);
+        thisVehicle.setFull(vehicleArg);
     }
     if (opcode == 1ull)
     {
-        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
+        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, hierNode.full())})) return;
     afterDbGetCSForModel:
         {
             carId = as<Vehicle>(thisVehicle)->carId;
@@ -803,7 +803,7 @@ place:
         copyCursor = vpCopyVertexAt;
         vpCopyCursor = copyCursor;
     }
-    if (call.reg64(s6) == 0)
+    if (shadowObject.full() == 0)
         goto done;
     {
         const uint32_t vuData = as<hierobject>(object)->vuData;
@@ -983,11 +983,11 @@ noCs:
     call.leave64(fp, as<VehicleShadowUpdateFrame>(call.sp())->savedFp);
 hidden:
     call.leave64(s7, as<VehicleShadowUpdateFrame>(call.sp())->savedS7);
-    call.leave64(s6, as<VehicleShadowUpdateFrame>(call.sp())->savedS6);
+    shadowObject.setFull(as<VehicleShadowUpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<VehicleShadowUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<VehicleShadowUpdateFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<VehicleShadowUpdateFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<VehicleShadowUpdateFrame>(call.sp())->savedS2);
+    vertexIndex.setFull(as<VehicleShadowUpdateFrame>(call.sp())->savedS3);
+    copyCursor.setFull(as<VehicleShadowUpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<VehicleShadowUpdateFrame>(call.sp())->savedS1);
     call.leave64(s0, as<VehicleShadowUpdateFrame>(call.sp())->savedS0);
     f[21] = as<VehicleShadowUpdateFrame>(call.sp())->savedF21;

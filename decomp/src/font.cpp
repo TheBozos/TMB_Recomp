@@ -772,7 +772,7 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
         call.leave(a1, textChar);
         call.leave(s0, fontInfo2);
         fontInfo2Saved = call.reg(s0);
-        call.leave64(s1, text);
+        textAt.setFull(text);
         textCursor = textAt;
         call.leave64(s2, font2);
     }
@@ -843,7 +843,7 @@ carriageReturn:
         goto toMargin;
     textAt = textCursor + 1;
     textCursor = textAt;
-    if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth, {argIn64(a1, call.reg64(s1))})) return;
+    if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth, {argIn64(a1, textAt.full())})) return;
 afterFontStringWidth:
     call.leave(v1, as<FontInfo>(fontInfo2Saved)->lineStartX);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));

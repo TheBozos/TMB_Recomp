@@ -857,7 +857,7 @@ nextTire:
     call.leave64(ra, as<VehicleSuspCheckLandingFrame>(call.sp())->savedRa);
     call.leave64(s2, as<VehicleSuspCheckLandingFrame>(call.sp())->savedS2);
     call.leave64(s1, as<VehicleSuspCheckLandingFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<VehicleSuspCheckLandingFrame>(call.sp())->savedS0);
+    tireRecord.setFull(as<VehicleSuspCheckLandingFrame>(call.sp())->savedS0);
     f[23] = as<VehicleSuspCheckLandingFrame>(call.sp())->savedF23;
     f[22] = as<VehicleSuspCheckLandingFrame>(call.sp())->savedF22;
     f[21] = as<VehicleSuspCheckLandingFrame>(call.sp())->savedF21;
@@ -1255,7 +1255,7 @@ checkGrounded:
             f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
             goto checkAmplitude;
         }
-        if (call.callGuest(8, kSuspCheckRandomBump, kBumpChecked, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s0))})) return;
+        if (call.callGuest(8, kSuspCheckRandomBump, kBumpChecked, {argIn64(a0, call.reg64(s1)), argIn64(a1, tireNumber.full()), argIn64(a2, call.reg64(s0))})) return;
     bumpChecked:
         f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
     }
@@ -1367,7 +1367,7 @@ nextTire:
     tireNumber = tireIndex + 1;
     tireIndex = tireNumber;
 loopTest:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 4);
+    call.leave(v0, static_cast<int64_t>(tireNumber.full()) < 4);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0xf0);
@@ -1485,7 +1485,7 @@ nextNodeTire:
     tireIndex = tireNumber;
     tireRecord = tireCursor + 0xf0;
     tireCursor = tireRecord;
-    if (static_cast<int64_t>(call.reg64(s3)) >= 0)
+    if (static_cast<int64_t>(tireNumber.full()) >= 0)
     {
         if (call.checkpoint(32, kNodeTire)) return;
         goto nodeTire;
@@ -1493,8 +1493,8 @@ nextNodeTire:
     call.leave64(ra, as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedRa);
     call.leave64(s5, as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS5);
     call.leave64(s4, as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS4);
-    call.leave64(s3, as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS2);
+    tireNumber.setFull(as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS3);
+    tireRecord.setFull(as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS2);
     call.leave64(s1, as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS1);
     call.leave64(s0, as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedS0);
     f[22] = as<VehicleSuspCheckTireHeightFrame>(call.sp())->savedF22;
@@ -1839,7 +1839,7 @@ tire:
         const uint32_t tiresOffset = call.reg(v0) + 0x1a90;
         const uint32_t vehicle2 = vehicleSaved + tiresOffset;
         tireNode = as<Vehicle>(vehicle2 - 0x1a90)->tires[0].node;
-        const uint32_t isFront = static_cast<int64_t>(call.reg64(s4)) < 2;
+        const uint32_t isFront = static_cast<int64_t>(tireIndex.full()) < 2;
         call.leave(v0, tiresOffset);
         call.leave(v1, tireNode);
         call.leave(s0, vehicle2);
@@ -1882,7 +1882,7 @@ tire:
             goto L188498;
         }
         call.leave(v0, 1);
-        if (call.reg64(s4) == 0)
+        if (tireIndex.full() == 0)
         {
             {
                 const uint32_t steerRatio = as<Vehicle>(vehicleSaved)->steerRatio;
@@ -1895,7 +1895,7 @@ tire:
         }
         else
         {
-            if (call.reg64(s4) != 1ull)
+            if (tireIndex.full() != 1ull)
                 goto L188498;
             {
                 const uint32_t steerRatio2 = as<Vehicle>(vehicleSaved)->steerRatio;
@@ -1993,7 +1993,7 @@ L18856c:
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTireMatrix, {argIn64(a1, call.reg64(s3)), argIn(a0, call.reg(a0) + 0x10)})) return;
 tireMatrix:
     call.leave(v0, 3);
-    if (call.reg64(s4) == call.reg64(s7))
+    if (tireIndex.full() == call.reg64(s7))
     {
         tire2ExtraNode = as<Vehicle>(vehicleSaved)->tire2ExtraNode;
         {
@@ -2011,7 +2011,7 @@ tireMatrix:
          goto copiedTo1ec4;
     }
 L1885a0:
-    if (call.reg64(s4) == call.reg64(v0))
+    if (tireIndex.full() == call.reg64(v0))
     {
         tire3ExtraNode = as<Vehicle>(vehicleSaved)->tire3ExtraNode;
         {
@@ -2027,7 +2027,7 @@ L1885a0:
         }
     }
 copiedTo1ec4:
-    if (call.reg64(s4) != 0)
+    if (tireIndex.full() != 0)
     {
         tireIndex = index + 1;
         index = tireIndex;
@@ -2117,7 +2117,7 @@ axleMatrix:
     index = tireIndex;
     goto L1886f0;
 L1886a0:
-    if (call.reg64(s4) != 0)
+    if (tireIndex.full() != 0)
     {
         tireIndex = index + 1;
         index = tireIndex;
@@ -2157,7 +2157,7 @@ L1886a0:
         index = tireIndex;
     }
 L1886f0:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
+    call.leave(v0, static_cast<int64_t>(tireIndex.full()) < 4);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0xf0);
@@ -2173,7 +2173,7 @@ L188700:
     call.leave64(s7, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS7);
     call.leave64(s6, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS6);
     call.leave64(s5, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS4);
+    tireIndex.setFull(as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS4);
     call.leave64(s3, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS3);
     call.leave64(s2, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS2);
     call.leave64(s1, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedS1);

@@ -203,7 +203,7 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
             const uint64_t highway = call.reg64(a0);
             waypointCount = as<Highway>(static_cast<uint32_t>(highway))->waypointCount;
             call.leave(v1, waypointCount);
-            call.leave64(s0, highway);
+            waypointCursor.setFull(highway);
             waypointAt = waypointCursor;
         }
         if (waypointCount == 0)
@@ -227,7 +227,7 @@ waypoint:
         goto advance;
     call.leave(a1, as<Waypoint>(waypointAt)->occupants);
 remove:
-    if (call.callGuest(8, kRemoveOccupant, kRemoved, {argIn64(a0, call.reg64(s0))}))
+    if (call.callGuest(8, kRemoveOccupant, kRemoved, {argIn64(a0, waypointCursor.full())}))
         return;
 removed:
     occupants2 = as<Waypoint>(waypointAt)->occupants;

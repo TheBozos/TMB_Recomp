@@ -1671,7 +1671,7 @@ TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", cal
             call.leave(a0, highway);
             highwayAt = highway;
             driverHighway = highwayAt;
-            call.leave64(s1, laneOffsetArg);
+            targetLane.setFull(laneOffsetArg);
             lane = targetLane;
             call.leave64(s2, backArg);
             call.leave64(s3, aheadArg);
@@ -1694,12 +1694,12 @@ laneIndexed:
     targetLane = static_cast<uint32_t>(hi) + lane;
     lane = targetLane;
     call.leave(v0, 0);
-    if (static_cast<int64_t>(call.reg64(s1)) < 0)
+    if (static_cast<int64_t>(targetLane.full()) < 0)
         goto done;
     {
         const uint32_t highway2 = as<HighwayDriver>(self)->highway;
         const uint32_t lanes = as<Highway>(highway2)->lanes;
-        laneInRange = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(lanes));
+        laneInRange = static_cast<int64_t>(targetLane.full()) < static_cast<int64_t>(wide(lanes));
         const uint64_t waypointSaved = call.reg64(s5);
         call.leave(v0, laneInRange);
         call.leave64(a1, waypointSaved);
@@ -1708,7 +1708,7 @@ laneIndexed:
     }
     if (wide(laneInRange) != 0)
     {
-        if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, call.reg64(s0))})) return;
+        if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, highwayAt.full())})) return;
     rowIndexed:
         lanes5 = as<Highway>(driverHighway)->lanes;
         call.leave(v1, lanes5);
@@ -1950,7 +1950,7 @@ car:
     // type: s1 Vehicle
     highwayAt = as<HighwayDriver>(self)->highway;
     driverHighway = highwayAt;
-    if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed, {argIn(a1, as<HighwayDriver>(call.reg(v0))->targetWaypoint), argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed, {argIn(a1, as<HighwayDriver>(call.reg(v0))->targetWaypoint), argIn64(a0, highwayAt.full())})) return;
 targetIndexed:
     lanes6 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes6);
@@ -2252,7 +2252,7 @@ TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
     call.leave(v0, as<Vehicle>(carCursor)->highwayDriver);
 currentCar:
     // type: v1 Vehicle
-    if (call.reg64(v0) == call.reg64(a0))
+    if (call.reg64(v0) == selfDriver.full())
     {
         carCursor = as<Vehicle>(carCursor)->nextAtPoint;
         // type: v1 Vehicle
@@ -2305,7 +2305,7 @@ currentCar:
     }
 nextCurrent:
     // type: v1 Vehicle
-    if (call.reg64(v1) != 0)
+    if (carCursor.full() != 0)
     {
         call.leave(v0, as<Vehicle>(carCursor)->highwayDriver);
         if (call.checkpoint(32, kCurrentCar)) return;
@@ -2324,7 +2324,7 @@ noCurrent:
     }
 targetCars:
     // type: v1 Vehicle
-    if (call.reg64(v1) == 0)
+    if (carCursor.full() == 0)
     {
         as<FloatCell>(call.reg(a1))->value = leastDistance;
         call.move(v0, t0);
@@ -2381,7 +2381,7 @@ targetCar:
     }
 nextTarget:
     // type: v1 Vehicle
-    if (call.reg64(v1) != 0)
+    if (carCursor.full() != 0)
     {
         call.leave(v0, as<Vehicle>(carCursor)->cs);
         if (call.checkpoint(32, kTargetCar)) return;
@@ -2483,7 +2483,7 @@ laneIndexed:
     hi2 = ctx->hi;
     call.leave64(s2, hi2);
     hi = call.reg(s2);
-    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, highwayAt.full())})) return;
 rowIndexed:
     lanes4 = as<Highway>(driverHighway)->lanes;
     call.leave(v1, lanes4);
@@ -2634,7 +2634,7 @@ done:
     call.leave64(s3, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedS3);
     call.leave64(s2, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedS2);
     call.leave64(s1, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedS0);
+    highwayAt.setFull(as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedS0);
     f[20] = as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x60);
     return;

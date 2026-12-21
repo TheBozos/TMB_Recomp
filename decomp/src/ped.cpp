@@ -1979,7 +1979,7 @@ hit:
         call.move(a2, s1);
         f[14] = 0x3eb33333u; // 0.35f
         f[12] = f[20];
-        if (call.callGuest(8, kResolveCollision, kHitResolved, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
+        if (call.callGuest(8, kResolveCollision, kHitResolved, {argIn64(a0, call.reg64(s0)), argIn64(a1, hitCursor.full())})) return;
     hitResolved:
         call.leave(s6, call.reg(s6) + 1);
         call.leave(v1, call.read<uint8_t>((hitResult + 0x30)));
@@ -2283,9 +2283,9 @@ reparented:
     call.leave64(s7, as<UpdateFrame>(call.sp())->savedS7);
     call.leave64(s6, as<UpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<UpdateFrame>(call.sp())->savedS5);
-    call.leave64(s4, as<UpdateFrame>(call.sp())->savedS4);
+    spinVector.setFull(as<UpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<UpdateFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<UpdateFrame>(call.sp())->savedS2);
+    hitCursor.setFull(as<UpdateFrame>(call.sp())->savedS2);
     call.leave64(s1, as<UpdateFrame>(call.sp())->savedS1);
     call.leave64(s0, as<UpdateFrame>(call.sp())->savedS0);
     f[20] = as<UpdateFrame>(call.sp())->savedF20;

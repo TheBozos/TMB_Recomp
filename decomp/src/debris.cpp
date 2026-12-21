@@ -319,7 +319,7 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
                 const uint32_t recordsEnd = static_cast<uint32_t>(selfWide) + 0x37a0;
                 const uint64_t firstRecord = selfWide;
                 debris = static_cast<uint32_t>(firstRecord);
-                call.leave64(s0, firstRecord);
+                debrisRecord.setFull(firstRecord);
                 call.leave(s1, recordsEnd);
                 call.leave(s2, 2);
                 noGroundMode = call.reg(s2);
@@ -352,14 +352,14 @@ record:
         bozo::fcompare(call.ctx, bozo::ps2f::lt(f[21], f[20]));
         if (bozo::fcond(call.ctx))
             fieldAt<&Debris::groundMode>(debris + 0x8) = noGroundMode;
-        if (call.callGuest(8, kDebrisUpdate, kUpdated, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kDebrisUpdate, kUpdated, {argIn64(a0, debrisRecord.full())}))
             return;
     updated:
         debrisRecord = debris + kRecordSize;
         debris = debrisRecord;
     }
     {
-        const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1));
+        const bool more = static_cast<int64_t>(debrisRecord.full()) < static_cast<int64_t>(call.reg64(s1));
         call.leave(v0, more);
         if (more)
         {
@@ -500,7 +500,7 @@ afterTimerGetFrameTime:
             bounceDamp = 0x3f266666u; // 0.65f
             half = 0x3f000000u;
             halfPi = 0x3fc90fdbu; // 1.5708f
-            const uint64_t keptS4 = call.reg64(s4);
+            const uint64_t keptS4 = thisDebris.full();
             const uint64_t selfCopy = keptS4;
             self = static_cast<uint32_t>(selfCopy);
             call.leave64(s1, selfCopy);
@@ -533,14 +533,14 @@ nextPiece:
             // type: fxAt Debris 0xa20
             as<HierCsPool>(pieces)->drawMe = 0;
             fx = element<&Debris::fx>(fxAt);
-            const uint64_t pieceOffsetWide = call.reg64(fp);
+            const uint64_t pieceOffsetWide = pieceOffsetBytes.full();
             call.leave(v0, fxBase2);
             call.leave(v1, pieces);
             call.leave(a0, fx);
             call.leave(s0, fxAt);
             call.leave(s2, 0xffffffffu);
             noFx = call.reg(s2);
-            call.leave64(s5, pieceOffsetWide);
+            pieceWordOffset.setFull(pieceOffsetWide);
             pieceOffset = pieceWordOffset;
         }
         if (wide(fx) == 0xffffffffffffffffull)
@@ -943,16 +943,16 @@ done:
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
         noFx = call.reg(s2);
-        call.leave64(s3, savedS3);
+        pieceCursor.setFull(savedS3);
         pieceSlot = pieceCursor;
-        call.leave64(s4, savedS4);
+        thisDebris.setFull(savedS4);
         debris = thisDebris;
-        call.leave64(s5, savedS5);
+        pieceWordOffset.setFull(savedS5);
         pieceOffset = pieceWordOffset;
         call.leave64(s6, savedS6);
-        call.leave64(s7, savedS7);
+        pieceTable.setFull(savedS7);
         piecesStart = pieceTable;
-        call.leave64(fp, savedFp);
+        pieceOffsetBytes.setFull(savedFp);
         pieceByteOffset = pieceOffsetBytes;
     }
     call.leave(sp, call.sp() + 0xe0);
@@ -2128,7 +2128,7 @@ nodeDone:
 noHier:
     call.leave64(ra, as<DebrisStuffBlowDebrisFrame>(call.sp())->savedRa);
 done:
-    call.leave64(fp, as<DebrisStuffBlowDebrisFrame>(call.sp())->savedFp);
+    pieceVectorSlot.setFull(as<DebrisStuffBlowDebrisFrame>(call.sp())->savedFp);
     call.leave64(s7, as<DebrisStuffBlowDebrisFrame>(call.sp())->savedS7);
     call.leave64(s6, as<DebrisStuffBlowDebrisFrame>(call.sp())->savedS6);
     call.leave64(s5, as<DebrisStuffBlowDebrisFrame>(call.sp())->savedS5);

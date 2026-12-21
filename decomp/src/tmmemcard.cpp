@@ -678,7 +678,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
             return;
         [[fallthrough]];
     case kNamed:
-        if (call.callGuest(8, memo_kMcOpen, kOpened, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s3)), argIn(a2, 1), argIn(a3, 1)}))
+        if (call.callGuest(8, memo_kMcOpen, kOpened, {argIn64(a1, call.reg64(s1)), argIn64(a0, memCard.full()), argIn(a2, 1), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -712,7 +712,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
         call.leave(v0, 0);
         if (static_cast<int32_t>(result2) < 0)
             goto out;
-        if (call.callGuest(8, memo_kMcClose, kClosed, {argIn64(a0, call.reg64(s3))}))
+        if (call.callGuest(8, memo_kMcClose, kClosed, {argIn64(a0, memCard.full())}))
             return;
         [[fallthrough]];
     case kClosed:
@@ -820,7 +820,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
             return;
         [[fallthrough]];
     case kNamed:
-        if (call.callGuest(8, memo_kDoesFileExist, kExists, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s0))}))
+        if (call.callGuest(8, memo_kDoesFileExist, kExists, {argIn64(a0, memCard.full()), argIn64(a1, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kExists:
@@ -830,7 +830,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
             as<IntCell>(countOut)->value = 0;
             goto passed;
         }
-        if (call.callGuest(8, memo_kMcOpen, kOpened, {argIn64(a0, call.reg64(s3)), argIn(a2, 1), argIn(a3, 1)}))
+        if (call.callGuest(8, memo_kMcOpen, kOpened, {argIn64(a0, memCard.full()), argIn(a2, 1), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -863,7 +863,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         call.leave(v0, 0);
         if (static_cast<int32_t>(result2) < 0)
             goto out;
-        if (call.callGuest(8, memo_kMcClose, kClosed, {argIn64(a0, call.reg64(s3))}))
+        if (call.callGuest(8, memo_kMcClose, kClosed, {argIn64(a0, memCard.full())}))
             return;
         [[fallthrough]];
     case kClosed:

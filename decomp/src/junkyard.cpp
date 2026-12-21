@@ -1873,9 +1873,9 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
         }
     }
     call.leave64(ra, as<CheckCarsInPizzaHatFrame>(call.sp())->savedRa);
-    call.leave64(s3, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS3);
+    highOffset.setFull(as<CheckCarsInPizzaHatFrame>(call.sp())->savedS3);
     call.leave64(s2, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS1);
+    carIndex.setFull(as<CheckCarsInPizzaHatFrame>(call.sp())->savedS1);
     call.leave64(s0, as<CheckCarsInPizzaHatFrame>(call.sp())->savedS0);
     f[20] = as<CheckCarsInPizzaHatFrame>(call.sp())->savedF20;
     call.leave(sp, call.sp() + 0x80);

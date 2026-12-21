@@ -1250,7 +1250,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         if (health <= 0)
             goto restore;
         damageParam = damage;
-        if (call.reg64(s0) != 0)
+        if (debrisRecord.full() != 0)
             goto hit;
         if (call.callGuest(8, kCreate, kCreated))
             return;
@@ -1259,13 +1259,13 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
     case kCreated:
         call.move(s0, v0);
         record = debrisRecord;
-        if (call.callGuest(8, kInitFromDestructible, kInitialised, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kInitFromDestructible, kInitialised, {argIn64(a1, call.reg64(s1)), argIn64(a0, debrisRecord.full())}))
             return;
         [[fallthrough]];
     case kInitialised:
         damageParam = damage;
     hit:
-        if (call.callGuest(8, kTakeHit, kHit, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))}))
+        if (call.callGuest(8, kTakeHit, kHit, {argIn64(a1, call.reg64(s3)), argIn64(a0, debrisRecord.full()), argIn64(a2, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kHit:
@@ -1277,7 +1277,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         return;
     restore:
         as<Destructible>(self)->health = 0;
-        if (call.reg64(s0) == 0)
+        if (debrisRecord.full() == 0)
             break;
         {
             const uint32_t cs = as<RigidDebris>(record)->cs;
@@ -1301,7 +1301,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
             return;
         [[fallthrough]];
     case kTurned:
-        if (call.callGuest(8, kDestroy, kDestroyed, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kDestroy, kDestroyed, {argIn64(a0, debrisRecord.full())}))
             return;
         [[fallthrough]];
     case kDestroyed:
@@ -2352,7 +2352,7 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
             const uint64_t selfCopy = rigidDebris;
             call.leave64(a0, vector);
             call.leave(s1, hdResultAt);
-            call.leave64(s2, selfCopy);
+            thisDebris.setFull(selfCopy);
             self = thisDebris;
             call.leave(s3, 0);
             contactIndex = 0;
@@ -2474,7 +2474,7 @@ nextPush:
     }
 pushDone:
     {
-        countBelow = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v1));
+        countBelow = static_cast<int64_t>(contactIndex.full()) < static_cast<int64_t>(call.reg64(v1));
         const uint32_t hdResultPlus64 = hdResult + 0x40;
         hdResult = hdResultPlus64;
         call.leave(v0, countBelow);
@@ -2612,7 +2612,7 @@ afterResolveCollisionWorld:
     contactIndex = contactIndex + 1;
 contactDone:
     {
-        countBelow2 = static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(v1));
+        countBelow2 = static_cast<int64_t>(contactIndex.full()) < static_cast<int64_t>(call.reg64(v1));
         const uint32_t hdResultPlus642 = hdResult + 0x40;
         hdResult = hdResultPlus642;
         call.leave(v0, countBelow2);
@@ -2629,7 +2629,7 @@ noHits:
     f[20] = as<RigidDebris>(self)->body[0].velocityX;
 bounceSound:
     {
-        const uint64_t selfArg = call.reg64(s2);
+        const uint64_t selfArg = thisDebris.full();
         {
             const uint32_t velocityY = as<RigidDebris>(call.reg(s5) - 0xd0)->body[0].velocityY;
             const uint32_t product = bozo::fmul(ctx, f[20], f[20]);
@@ -2720,10 +2720,10 @@ afterClearForces:
         f[20] = as<RigidDebrisUpdateFrame>(call.sp())->savedF20;
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
-        call.leave64(s2, savedS2);
+        thisDebris.setFull(savedS2);
         self = thisDebris;
         call.leave64(s3, savedS3);
-        call.leave64(s4, savedS4);
+        contactIndex.setFull(savedS4);
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);

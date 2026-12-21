@@ -296,7 +296,7 @@ groupCount:
     groupsRemaining = fieldAt<&PedWorldManager::groupCount>(pedWorldManager);
     call.leave(s1, pedWorldManager + 0x10);
     pedWorldManager = call.reg(s1);
-    if (call.reg64(groupsLeft) == 0)
+    if (groupsRemaining.full() == 0)
         goto done;
     call.leave(s7, 0x4e0000);
     pointsMsgPage = call.reg(s7);
@@ -436,14 +436,14 @@ noSpawn:
     call.leave(s1, pedWorldManager + 0x670);
     pedWorldManager = call.reg(s1);
 nextGroup:
-    if (call.reg64(groupsLeft) != 0) { call.leave(v1, call.read<uint8_t>(pedPointFileGroup)); if (call.checkpoint(32, kGroupLoop)) { return; } goto groupLoop; }
+    if (groupsRemaining.full() != 0) { call.leave(v1, call.read<uint8_t>(pedPointFileGroup)); if (call.checkpoint(32, kGroupLoop)) { return; } goto groupLoop; }
 done:
     call.leave64(ra, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
 epilogue:
     call.leave64(s7, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS7);
     call.leave64(s6, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS6);
     call.leave64(version, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedVersion);
-    call.leave64(groupsLeft, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedGroupsLeft);
+    groupsRemaining.setFull(as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedGroupsLeft);
     call.leave64(s3, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS3);
     call.leave64(s2, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS2);
     call.leave64(s1, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedS1);

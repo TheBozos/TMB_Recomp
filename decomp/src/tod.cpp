@@ -881,9 +881,9 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
         as<TodInitFrame>(call.sp())->savedS2 = call.reg64(s2);
         // todSky;
         as<TodInitFrame>(call.sp())->savedRa = call.reg64(ra);
-        as<TodInitFrame>(call.sp())->savedS4 = call.reg64(s4);
-        as<TodInitFrame>(call.sp())->savedS3 = call.reg64(s3);
-        as<TodInitFrame>(call.sp())->savedS1 = call.reg64(s1);
+        as<TodInitFrame>(call.sp())->savedS4 = todInfoFields.full();
+        as<TodInitFrame>(call.sp())->savedS3 = entryEnd.full();
+        as<TodInitFrame>(call.sp())->savedS1 = todInfoRoot.full();
         as<TodInitFrame>(call.sp())->savedS0 = call.reg64(s0);
         as<TodInitFrame>(call.sp())->savedF29 = f[29];
         as<TodInitFrame>(call.sp())->savedF28 = f[28];
@@ -1180,12 +1180,12 @@ nextInfo:
         call.leave(a1, 3);
         call.leave(a2, 1);
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        todInfoRoot.setFull(savedS1);
         infoTable = todInfoRoot;
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        entryEnd.setFull(savedS3);
         entryTail = entryEnd;
-        call.leave64(s4, savedS4);
+        todInfoFields.setFull(savedS4);
         infoFieldsAt = todInfoFields;
         call.leave64(ra, savedRa);
     }
@@ -1258,7 +1258,7 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
     {
         // todInfo;
         const uint32_t todTimeOfDayOn = sdata->todTimeOfDayOn;
-        as<TodGetTODFrame>(call.sp())->savedFp = call.reg64(fp);
+        as<TodGetTODFrame>(call.sp())->savedFp = destRecord.full();
         as<TodGetTODFrame>(call.sp())->sourceCursor = sym::todInfo.address;
         const uint64_t info = call.reg64(a2);
         as<TodGetTODFrame>(call.sp())->savedS7 = call.reg64(s7);
@@ -1276,7 +1276,7 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
         as<FloatCell>(call.reg(a1))->value = todTimeOfDayMinutesPerSecond;
         as<TodGetTODFrame>(call.sp())->infoIndex = 0;
         call.leave(t9, sourceCursor);
-        call.leave64(fp, info);
+        destRecord.setFull(info);
         destEntry = destRecord;
     }
     while (true)
@@ -1408,7 +1408,7 @@ nextInfo:
             break;
         if (call.checkpoint(32, kNextInfo)) return;
     }
-    call.leave64(fp, as<TodGetTODFrame>(call.sp())->savedFp);
+    destRecord.setFull(as<TodGetTODFrame>(call.sp())->savedFp);
     call.leave64(s7, as<TodGetTODFrame>(call.sp())->savedS7);
     call.leave64(s6, as<TodGetTODFrame>(call.sp())->savedS6);
     call.leave64(s5, as<TodGetTODFrame>(call.sp())->savedS5);
@@ -3354,9 +3354,9 @@ skipped:
     call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
 done:
     call.leave64(fp, as<TodUpdateFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<TodUpdateFrame>(call.sp())->savedS7);
+    todInfoHigh.setFull(as<TodUpdateFrame>(call.sp())->savedS7);
     call.leave64(s6, as<TodUpdateFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<TodUpdateFrame>(call.sp())->savedS5);
+    toInfoOffset.setFull(as<TodUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<TodUpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<TodUpdateFrame>(call.sp())->savedS3);
     call.leave64(s2, as<TodUpdateFrame>(call.sp())->savedS2);

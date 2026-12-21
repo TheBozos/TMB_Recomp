@@ -243,7 +243,7 @@ row:
     call.leave(v1, call.reg(v0) + call.arg(0));
     call.leave(a3, rowIndex + 1);
 column:
-    call.write<uint32_t>(call.reg(v1), call.reg64(a2) != call.reg64(a1) ? 0 : call.ctx->fu[0]);
+    call.write<uint32_t>(call.reg(v1), rowIndex.full() != call.reg64(a1) ? 0 : call.ctx->fu[0]);
     step(call, a1, 1);
     call.leave(v0, static_cast<int32_t>(call.reg(a1)) < 4);
     step(call, v1, 4);
@@ -4070,9 +4070,9 @@ TMB_ROUTINE(0x1db678, "mathfViewScreenMatrix__FPA3_fT0T0fffffffffff", calls, non
         f[26] = bozo::fadd(ctx, f20Value, f20Value);
         call.leave(at, 0x44800000);
         call.leave(a0, matrix3);
-        call.leave64(s0, proj);
+        projOut.setFull(proj);
         projMatrix = projOut;
-        call.leave64(s1, clip);
+        clipOut.setFull(clip);
         clipMatrix = clipOut;
         call.leave(s2, matrix3);
         call.leave64(s3, view);
@@ -4105,7 +4105,7 @@ transformUnit:
     as<MathfViewScreenMatrixFrame>(call.sp())->transformCy = cy;
     if (call.callGuest(8, kMathfMulMatrix, kViewDone)) return;
 viewDone:
-    if (call.callGuest(8, kMathfUnitMatrix, kProjectionUnit, {argIn64(a0, call.reg64(s0))})) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kProjectionUnit, {argIn64(a0, projOut.full())})) return;
 projectionUnit:
     {
         {
@@ -4122,7 +4122,7 @@ projectionUnit:
             f[24] = quotient;
             f[25] = product4;
         }
-        const uint64_t matrix2 = call.reg64(s1);
+        const uint64_t matrix2 = clipOut.full();
         {
             const uint32_t quotient2 = bozo::fdiv(ctx, f[25], f[1]);
             const uint32_t argX = as<MathfViewScreenMatrixFrame>(call.sp())->argX;
@@ -4180,9 +4180,9 @@ clipUnit:
         f[21] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF21;
         f[20] = as<MathfViewScreenMatrixFrame>(call.sp())->savedF20;
         call.leave(at, 0x3f800000);
-        call.leave64(s0, savedS0);
+        projOut.setFull(savedS0);
         projMatrix = projOut;
-        call.leave64(s1, savedS1);
+        clipOut.setFull(savedS1);
         clipMatrix = clipOut;
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
@@ -4261,7 +4261,7 @@ TMB_ROUTINE(0x1db878, "mathfDumpMatrix__FPA3_f", calls, none)
         const uint64_t matrix4 = call.reg64(a0);
         // type: matrix4 Matrix4
         matrixValue = std::bit_cast<uint32_t>(as<Matrix4>(static_cast<uint32_t>(matrix4))->m00);
-        call.leave64(s0, matrix4);
+        dumpedMatrix.setFull(matrix4);
         call.leave(s3, 0x4f2d30u);
     }
     if (call.callGuest(8, kFptodp, kRow0X)) return;
@@ -4416,7 +4416,7 @@ TMB_ROUTINE(0x1dc488, "mathfMatrixFromCsAndPlane__FPA3_fP3_csP8_fvector", calls,
             call.leave64(s0, row0At);
             call.leave(s1, row1At);
             call.leave(s2, destination);
-            call.leave64(s3, csSaved);
+            coordSysPtr.setFull(csSaved);
             coordSystem = coordSysPtr;
         }
     }
@@ -4496,7 +4496,7 @@ row0Crossed:
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        coordSysPtr.setFull(savedS3);
         coordSystem = coordSysPtr;
     }
     call.leave(sp, call.sp() + 0x60);

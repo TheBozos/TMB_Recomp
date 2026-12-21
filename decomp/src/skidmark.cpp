@@ -323,9 +323,9 @@ aged:
     }
     else
     {
-        if (call.callGuest(8, kIlnkListRem, kRemoved, {argIn(a0, self + usedListOffset), argIn64(a1, call.reg64(s0)), argIn(a2, self + usedHeadOffset)})) return;
+        if (call.callGuest(8, kIlnkListRem, kRemoved, {argIn(a0, self + usedListOffset), argIn64(a1, currentMark.full()), argIn(a2, self + usedHeadOffset)})) return;
     removed:
-        if (call.callGuest(8, kIlnkListAdd, kFreed, {argIn(a0, self + freeListOffset), argIn64(a1, call.reg64(s0)), argIn(a2, self + freeHeadOffset)})) return;
+        if (call.callGuest(8, kIlnkListAdd, kFreed, {argIn(a0, self + freeListOffset), argIn64(a1, currentMark.full()), argIn(a2, self + freeHeadOffset)})) return;
     freed:
         call.leave(v1, 0xc);
         goto next;
@@ -507,7 +507,7 @@ TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
     call.move(s1, a0);
     self = call.reg(s1);
     call.move(a0, sp);
-    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS0 = call.reg64(s0);
+    as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS0 = tireCursor.full();
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
     as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->markFlag = 0;
@@ -1212,7 +1212,7 @@ out:
         call.leave(a0, as<Vehicle>(self)->tires[3].sprayFx);
     }
     as<Vehicle>(self)->tires[2].sprayMaterial = tire;
-    if (call.reg64(a0) != call.reg64(s0))
+    if (call.reg64(a0) != tireCursor.full())
     {
          if (call.callGuest(8, kParticleKillFx, kDust2Killed)) return;
     dust2Killed:
@@ -1229,7 +1229,7 @@ done:
     call.leave64(s3, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS3);
     call.leave64(s2, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS2);
     call.leave64(s1, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS1);
-    call.leave64(s0, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS0);
+    tireCursor.setFull(as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xe0);
     return;
 }
@@ -1336,7 +1336,7 @@ TMB_ROUTINE(0x168a98, "skidmarkAddSkidMark__7Vehiclei", calls, none)
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS5 = call.reg64(s5);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS4 = call.reg64(s4);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS2 = call.reg64(s2);
-        as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS1 = call.reg64(s1);
+        as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS1 = markSlot.full();
         nearPlayer = as<Vehicle>(static_cast<uint32_t>(vehicle))->nearPlayer;
         const uint32_t tireIn = static_cast<uint32_t>(vehicle) + tireOffset;
         call.leave(v1, nearPlayer);
@@ -1485,7 +1485,7 @@ tirePlaced:
         {
             const uint32_t listTop = call.reg(a1) + 0x18dd2cu;
             const uint32_t list = call.reg(a1) + 0x17f2c0u;
-            const uint64_t index = call.reg64(s1);
+            const uint64_t index = markSlot.full();
             if (call.callGuest(8, kIlnkListRem, kTakenFromFree, {argIn(a0, list), argIn64(a1, index), argIn(a2, listTop)})) return;
         }
     takenFromFree:
@@ -1494,7 +1494,7 @@ tirePlaced:
             const uint32_t game2 = sdata->game;
             const uint32_t list2 = game2 + 0x17ac70u;
             const uint32_t listTop2 = game2 + 0x18dd28u;
-            const uint64_t index2 = call.reg64(s1);
+            const uint64_t index2 = markSlot.full();
             call.leave(v0, game2);
             call.leave(a0, list2);
             call.leave64(a1, index2);
@@ -1695,7 +1695,7 @@ done:
     call.leave64(s4, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS4);
     call.leave64(s3, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS3);
     call.leave64(s2, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS1);
+    markSlot.setFull(as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS1);
     call.leave64(s0, as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->savedS0);
     call.leave(sp, call.sp() + 0xc0);
     return;
@@ -2450,7 +2450,7 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
         call.leave64(v0, 0x28000ull);
         call.leave(v1, skidMarksNode);
         call.leave(s1, selfHigh);
-        call.leave64(s6, skidMarks);
+        selfBase.setFull(skidMarks);
     }
     if (wide(skidMarksNode) == 0)
         goto done;
@@ -2878,7 +2878,7 @@ batchFlush:
         goto batch;
     }
 align:
-    call.leave64(v0, call.reg64(t3) & 0x3ull);
+    call.leave64(v0, wordTotal.full() & 0x3ull);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, wordTotal << 2);

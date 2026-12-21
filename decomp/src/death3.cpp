@@ -100,7 +100,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         {
     nextArc:
             call.leave(s0, pointIndex + 1);
-            call.leave64(v1, call.reg64(s1) ^ 0xbull);
+            call.leave64(v1, conductorIndex.full() ^ 0xbull);
             if (call.reg64(v0) == 0)
                 call.leave64(s0, 0);
             if (call.reg64(v1) == 0)
@@ -117,7 +117,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         afterRand1:
             {
                 const uint32_t purple_4fa980 = sdata->purple_4fa980;
-                const uint64_t from2 = call.reg64(s2);
+                const uint64_t from2 = conductorAt.full();
                 f[13] = 0x41200000u;
                 const uint64_t arcTo = call.reg64(s0);
                 f[15] = 0x3dcccccdu; // 0.1f
@@ -138,8 +138,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             }
             if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
         afterParticleElectricArc1:
-            call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < 12);
-            call.leave64(v0, call.reg64(s1) ^ 0x3ull);
+            call.leave(v1, static_cast<int64_t>(conductorIndex.full()) < 12);
+            call.leave64(v0, conductorIndex.full() ^ 0x3ull);
             if (call.reg64(v1) == 0)
                 break;
             if (call.checkpoint(32, kNextArc)) return;
@@ -205,8 +205,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     }
     call.leave64(s4, as<Death3UpdateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<Death3UpdateFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<Death3UpdateFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<Death3UpdateFrame>(call.sp())->savedS1);
+    conductorAt.setFull(as<Death3UpdateFrame>(call.sp())->savedS2);
+    conductorIndex.setFull(as<Death3UpdateFrame>(call.sp())->savedS1);
     call.leave64(s0, as<Death3UpdateFrame>(call.sp())->savedS0);
     f[22] = as<Death3UpdateFrame>(call.sp())->savedF22;
     f[21] = as<Death3UpdateFrame>(call.sp())->savedF21;

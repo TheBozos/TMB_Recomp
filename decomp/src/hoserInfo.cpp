@@ -284,7 +284,7 @@ bookmark:
     matrixCleared:
         // type: s2 HoserBookmark 0x10
         as<HoserBookmark>(matrixCursor - 0x10)->positionX = 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s4)));
+        call.leave(v0, static_cast<int64_t>(bookmarkSlot.full()) < static_cast<int64_t>(call.reg64(s4)));
         as<HoserBookmark>(matrixCursor - 0x10)->positionY = 0;
         as<HoserBookmark>(matrixCursor - 0x10)->positionZ = 0;
         bookmarkMatrix = matrixCursor + 0x60;
@@ -654,7 +654,7 @@ bookmark:
     matrixCleared:
         // type: s2 HoserBookmark 0x10
         as<HoserBookmark>(matrixCursor - 0x10)->positionX = 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s4)));
+        call.leave(v0, static_cast<int64_t>(bookmarkSlot.full()) < static_cast<int64_t>(call.reg64(s4)));
         as<HoserBookmark>(matrixCursor - 0x10)->positionY = 0;
         as<HoserBookmark>(matrixCursor - 0x10)->positionZ = 0;
         bookmarkMatrix = matrixCursor + 0x60;
@@ -724,7 +724,7 @@ TMB_ROUTINE(0x1d60d0, "hoserClosestBookmark__FP9HoserInfoP8_fvector", calls, non
             bookmarkVector = vectorAt;
             vectorCursor = bookmarkVector;
             call.leave(s2, 0);
-            call.leave64(s3, infoArg);
+            hoser.setFull(infoArg);
             hoserInfo = hoser;
             nearestIndex = 0xffffffffu;
             bestIndex = nearestIndex;
@@ -739,7 +739,7 @@ bookmark:
     call.move(a0, s5);
     if (wide(used) != call.reg64(s6))
     {
-        if (call.callGuest(8, kMathfDist3, kMeasured, {argIn64(a1, call.reg64(s1))})) return;
+        if (call.callGuest(8, kMathfDist3, kMeasured, {argIn64(a1, bookmarkVector.full())})) return;
     measured:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], bestDistance));
         if (!bozo::fcond(ctx))
@@ -769,12 +769,12 @@ advance:
         goto bookmark;
     }
     call.leave(v0, 0xffffffff);
-    if (call.reg64(s4) != 0xffffffffffffffffull)
+    if (nearestIndex.full() != 0xffffffffffffffffull)
     {
         as<HoserInfo>(hoserInfo)->currentBookmark = bestIndex;
     }
     {
-        const uint64_t bestIndexSaved = call.reg64(s4);
+        const uint64_t bestIndexSaved = nearestIndex.full();
         const uint64_t savedRa = as<HoserClosestBookmarkFrame>(call.sp())->savedRa;
         const uint64_t savedS6 = as<HoserClosestBookmarkFrame>(call.sp())->savedS6;
         const uint64_t savedS5 = as<HoserClosestBookmarkFrame>(call.sp())->savedS5;
@@ -787,12 +787,12 @@ advance:
         f[20] = as<HoserClosestBookmarkFrame>(call.sp())->savedF20;
         call.leave64(v0, bestIndexSaved);
         call.leave64(s0, savedS0);
-        call.leave64(s1, savedS1);
+        bookmarkVector.setFull(savedS1);
         vectorCursor = bookmarkVector;
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        hoser.setFull(savedS3);
         hoserInfo = hoser;
-        call.leave64(s4, savedS4);
+        nearestIndex.setFull(savedS4);
         bestIndex = nearestIndex;
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);

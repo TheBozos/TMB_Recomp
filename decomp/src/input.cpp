@@ -891,7 +891,7 @@ clearAll:
 clear:
     for (;;)
     {
-        if (call.callGuest(8, kInputClearInputs, kCleared, {argIn64(a0, call.reg64(s0))}))
+        if (call.callGuest(8, kInputClearInputs, kCleared, {argIn64(a0, padNumber.full())}))
             return;
     cleared:
         {
@@ -1151,7 +1151,7 @@ slot:
         const uint32_t padSlotOffset = portAndSlotMap2 << 2;
         const uint32_t padPortOpenAt = padSlotOffset + sym::padPortOpen.address;
         padPortOpen2 = element<&GameBss::padPortOpen>(padPortOpenAt);
-        const uint64_t portSaved = call.reg64(s7);
+        const uint64_t portSaved = portNumber.full();
         call.leave(v0, padPortOpen2);
         call.leave(v1, padPortOpenAt);
         call.leave64(a0, portSaved);
@@ -1191,7 +1191,7 @@ timer:
             if (static_cast<int64_t>(call.reg64(v0)) > 0)
                 goto timerDone;
             element<&GameBss::actDirect>(call.reg(s1)) = 0;
-            if (call.callGuest(8, kSetActDirect205bb0, kTimerDone, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s4)), argIn(a2, rowOffset + call.reg(s6))})) return;
+            if (call.callGuest(8, kSetActDirect205bb0, kTimerDone, {argIn64(a0, portNumber.full()), argIn64(a1, call.reg64(s4)), argIn(a2, rowOffset + call.reg(s6))})) return;
         }
     }
 timerDone:
@@ -1317,7 +1317,7 @@ nextKey:
     call.leave64(ra, as<InputUpdateFrame>(call.sp())->savedRa);
 done:
     call.leave64(fp, as<InputUpdateFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<InputUpdateFrame>(call.sp())->savedS7);
+    portNumber.setFull(as<InputUpdateFrame>(call.sp())->savedS7);
     call.leave64(s6, as<InputUpdateFrame>(call.sp())->savedS6);
     call.leave64(s5, as<InputUpdateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<InputUpdateFrame>(call.sp())->savedS4);
@@ -1891,7 +1891,7 @@ done:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
 exit:
     call.leave64(s6, as<InputUpdateStateFrame>(call.sp())->savedS6);
-    call.leave64(s5, as<InputUpdateStateFrame>(call.sp())->savedS5);
+    bssPage.setFull(as<InputUpdateStateFrame>(call.sp())->savedS5);
     call.leave64(s4, as<InputUpdateStateFrame>(call.sp())->savedS4);
     call.leave64(s3, as<InputUpdateStateFrame>(call.sp())->savedS3);
     call.leave64(s2, as<InputUpdateStateFrame>(call.sp())->savedS2);
@@ -3069,7 +3069,7 @@ usbChecked:
         goto result;
     }
     call.leave(a0, 0x75);
-    if (static_cast<int64_t>(call.reg64(s0)) > 0)
+    if (static_cast<int64_t>(axisValue.full()) > 0)
     {
         {
             const uint32_t steerAboveRight = call.reg(a1) - 0x8a;
@@ -3100,21 +3100,21 @@ usbChecked:
             const uint64_t steerScaled = lo;
             scaledBelow128 = static_cast<int64_t>(steerScaled) < 128;
             call.leave(v0, scaledBelow128);
-            call.leave64(s0, steerScaled);
+            axisValue.setFull(steerScaled);
         }
         if (wide(scaledBelow128) == 0)
-            call.leave64(s0, 0x7full);
-        call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(wide(oldTurnVal2)));
+            axisValue.setFull(0x7full);
+        call.leave(v1, static_cast<int64_t>(axisValue.full()) < static_cast<int64_t>(wide(oldTurnVal2)));
         call.leave(v0, static_cast<int64_t>(wide(oldTurnVal2)) < 1);
         if (call.reg64(v1) == 0)
             goto storeTurn;
         if (call.reg64(v0) == 0)
-            call.leave64(s0, 0);
+            axisValue.setFull(0);
     }
     else
     {
         call.leave(a3, pad << 2);
-        if (static_cast<int64_t>(call.reg64(s0)) < 0)
+        if (static_cast<int64_t>(axisValue.full()) < 0)
         {
             {
                 const uint32_t steerAboveLeft = call.reg(a1) - 0x76;
@@ -3147,17 +3147,17 @@ usbChecked:
                 const uint64_t leftScaled = lo2;
                 aboveMinus128 = static_cast<int64_t>(0xffffffffffffff80ull) < static_cast<int64_t>(leftScaled);
                 call.leave(v0, aboveMinus128);
-                call.leave64(s0, leftScaled);
+                axisValue.setFull(leftScaled);
             }
             if (wide(aboveMinus128) == 0)
-                call.leave64(s0, 0xffffffffffffff81ull);
-            call.leave(v1, static_cast<int64_t>(wide(lgCombo)) < static_cast<int64_t>(call.reg64(s0)));
+                axisValue.setFull(0xffffffffffffff81ull);
+            call.leave(v1, static_cast<int64_t>(wide(lgCombo)) < static_cast<int64_t>(axisValue.full()));
             call.leave(v0, 0xffffffff);
             if (call.reg64(v1) != 0)
             {
                 call.leave(v0, static_cast<int64_t>(0xffffffffffffffffull) < static_cast<int64_t>(wide(lgCombo)));
                 if (call.reg64(v0) == 0)
-                    call.leave64(s0, 0);
+                    axisValue.setFull(0);
             }
         }
     }
@@ -3191,8 +3191,8 @@ pedal:
         axisValue = 0;
         goto result;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < -127);
-    call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < 128);
+    call.leave(v0, static_cast<int64_t>(axisValue.full()) < -127);
+    call.leave(v1, static_cast<int64_t>(axisValue.full()) < 128);
     if (call.reg64(v0) != 0)
     {
         axisValue = 0xffffff81;
@@ -3200,7 +3200,7 @@ pedal:
     }
     call.leave(v0, 0x7f);
     if (call.reg64(v1) == 0)
-        call.leave64(s0, 0x7full);
+        axisValue.setFull(0x7full);
     goto result;
 analogPad:
     {
@@ -3232,7 +3232,7 @@ axisRead:
     {
         axisRaw = call.reg64(v0);
         axisBelow226 = static_cast<int64_t>(axisRaw) < 226;
-        call.leave64(s0, axisRaw);
+        axisValue.setFull(axisRaw);
     }
     {
         const bool c = wide(axisBelow226) != 0;
@@ -3262,13 +3262,13 @@ axisRead:
                 axisValue = highBandValue;
             }
             if (wide(highBelow128) == 0)
-                call.leave64(s0, 0x7full);
+                axisValue.setFull(0x7full);
             goto clamp;
         }
     }
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 30);
+        call.leave(v0, static_cast<int64_t>(axisValue.full()) < 30);
         if (!c)
         {
             {
@@ -3293,7 +3293,7 @@ axisRead:
                 axisValue = midBandValue;
             }
             if (wide(midBelow65) == 0)
-                call.leave64(s0, 0x40ull);
+                axisValue.setFull(0x40ull);
             goto clamp;
         }
     }
@@ -3320,7 +3320,7 @@ axisRead:
             goto negativeScaled;
         }
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 92);
+    call.leave(v0, static_cast<int64_t>(axisValue.full()) < 92);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0xffffffbf);
@@ -3353,12 +3353,12 @@ negativeScaled:
         axisValue = negativeValue;
     }
     if (wide(aboveFloor) == 0)
-        call.leave64(s0, call.reg64(v1));
+        axisValue.setFull(call.reg64(v1));
     goto clamp;
 deadBand:
     axisValue = 0;
 clamp:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 128);
+    call.leave(v0, static_cast<int64_t>(axisValue.full()) < 128);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0xffffff80);
@@ -3369,12 +3369,12 @@ clamp:
         }
     }
     call.leave(v1, 0xffffff81);
-    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s0)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(axisValue.full()));
     if (call.reg64(v0) == 0)
-        call.leave64(s0, 0xffffffffffffff81ull);
+        axisValue.setFull(0xffffffffffffff81ull);
 smallCheck:
     call.move(v1, s0);
-    if (static_cast<int64_t>(call.reg64(s0)) < 0)
+    if (static_cast<int64_t>(axisValue.full()) < 0)
     {
         call.leave(v1, 0 - call.reg(v1));
     }
@@ -3383,7 +3383,7 @@ smallCheck:
         call.leave(v0, magnitudeAbove1);
     }
     if (wide(magnitudeAbove1) == 0)
-        call.leave64(s0, 0);
+        axisValue.setFull(0);
 result:
     call.move(v0, s0);
 done:
@@ -4015,7 +4015,7 @@ TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
     call.leave(v0, 0x670000);
     as<InputGetInputFrame>(call.sp())->savedS2 = call.reg64(pad);
     call.leave(v0, 0x670000u - 0x340); // padReady
-    as<InputGetInputFrame>(call.sp())->savedS3 = call.reg64(padOffset);
+    as<InputGetInputFrame>(call.sp())->savedS3 = padWordOffset.full();
     call.move(pad, a1);
     as<InputGetInputFrame>(call.sp())->savedS0 = call.reg64(key);
     padWordOffset = call.reg(pad) << 2;
@@ -4307,7 +4307,7 @@ returnA0:
 epilogue:
     savedRa = as<InputGetInputFrame>(call.sp())->savedRa;
     call.leave64(ra, savedRa);
-    call.leave64(padOffset, as<InputGetInputFrame>(call.sp())->savedS3);
+    padWordOffset.setFull(as<InputGetInputFrame>(call.sp())->savedS3);
     call.leave64(pad, as<InputGetInputFrame>(call.sp())->savedS2);
     call.leave64(s1, as<InputGetInputFrame>(call.sp())->savedS1);
     call.leave64(key, as<InputGetInputFrame>(call.sp())->savedS0);

@@ -576,7 +576,7 @@ clamped:
     if (wide(gOkToDrawProgressBar) == 0)
         return;
     call.leave(a1, 0);
-    if (static_cast<int64_t>(call.reg64(t0)) > 0)
+    if (static_cast<int64_t>(macroSection.full()) > 0)
     {
         call.leave(a3, sdata->gWhichMicroSection);
         call.leave(t3, 0x750000);
@@ -591,7 +591,7 @@ clamped:
                 const uint32_t portionAt = portionOffset + portionWeightBase;
                 const uint32_t portionIndexNext = call.reg(a1) + 1;
                 const uint32_t portionWeight2 = element<&GameBss::portionWeight>(portionAt);
-                morePortions = static_cast<int64_t>(wide(portionIndexNext)) < static_cast<int64_t>(call.reg64(t0));
+                morePortions = static_cast<int64_t>(wide(portionIndexNext)) < static_cast<int64_t>(macroSection.full());
                 const uint32_t weightSum = call.reg(t2) + portionWeight2;
                 call.leave(v0, portionWeight2);
                 call.leave(v1, portionAt);
@@ -736,7 +736,7 @@ TMB_ROUTINE(0x1fc220, "DMARestoreFromScratchPad__FP6QwDataT0i", calls, none)
     {
         call.leave64(v0, 0xfffffffffffffc00ull);
         call.leave(v1, 0x10000000);
-        call.leave64(a3, 0x1000e020ull);
+        pcrAddress.setFull(0x1000e020ull);
     }
     tmb::decomp::lifted::st<uint32_t>(call, pcrAddress, call.reg(v0)); // D_PCR
     call.leave(ch8Bit, 0x100);
@@ -793,7 +793,7 @@ TMB_ROUTINE(0x1fc198, "DMAToScratchPad__FP6QwDatai", calls, none)
     call.open64(0x10, {{ra, 0}});
     pcrAddress = 0x10000000;
     call.leave(v0, 0xffff0000);
-    call.leave64(pcr, call.reg64(pcr) | 0xe020ull);
+    pcrAddress.setFull(pcrAddress.full() | 0xe020ull);
     call.leave64(v0, 0xffffffffffff0000ull | 0xfc00ull);
     call.leave(v1, 0x10000000);
     tmb::decomp::lifted::st<uint32_t>(call, pcrAddress, call.reg(v0)); // D_PCR
@@ -952,7 +952,7 @@ stripSet:
         call.leave(a2, 0x8000);
     }
     call.leave(v0, call.read<uint32_t>(imageAt));
-    call.leave(v0, call.reg64(strip) < call.reg64(v0));
+    call.leave(v0, stripIndex.full() < call.reg64(v0));
     if (call.reg64(v0) != 0) { call.leave(t3, call.read<uint16_t>((imageAt + 6))); if (call.checkpoint(32, kStripLoop)) { return; } goto stripLoop; }
 send:
     if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
@@ -1053,7 +1053,7 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
         call.leave(a2, 0);
         call.leave64(t2, xArg);
         call.leave(t4, 0);
-        call.leave64(s4, yArg);
+        blitY.setFull(yArg);
     }
     imageAt = imageOffsets + 0x1200000u;
     // type: image BlitImage
@@ -1178,7 +1178,7 @@ stripSet:
         call.leave64(a2, trxWidthSigned);
     }
     tmb::decomp::lifted::ld128(call, (call.sp() + offsetof(BlitMasterBlitToZBufferFrame, savedT4)), &call.ctx->r[t4]);
-    call.leave(v0, call.reg64(strip) < call.reg64(v0));
+    call.leave(v0, stripIndex.full() < call.reg64(v0));
     call.leave(t4, call.reg(t4) + call.reg(v1));
     if (call.reg64(v0) != 0) { if (call.checkpoint(32, kStripLoop)) { return; } goto stripLoop; }
     call.move(t2, s7);
@@ -1188,7 +1188,7 @@ noStrips:
         const uint32_t display2Y3 = blitY + 0x32;
         const uint32_t xTimes4b = call.reg(t2) << 2;
         as<BlitMasterBlitToZBufferFrame>(call.sp())->display2Y = display2Y3;
-        const uint64_t yArg2 = call.reg64(s4);
+        const uint64_t yArg2 = blitY.full();
         call.leave(t2, xTimes4b);
         call.leave(s7, xTimes4b);
         call.leave64(fp, yArg2);
@@ -1344,7 +1344,7 @@ TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
     call.leave(a0, 0);
     as<BuildProgressBarFrame>(call.sp())->savedS1 = call.reg64(s1);
     call.leave64(a2, call.reg64(sp) | 0x4ull);
-    as<BuildProgressBarFrame>(call.sp())->savedS0 = call.reg64(s0);
+    as<BuildProgressBarFrame>(call.sp())->savedS0 = packetQwords.full();
     sdata->globalPercentDone = call.reg(s3);
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:

@@ -2576,7 +2576,7 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
     call.leave(a2, sdata->ENERGY_MAX);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x3cu));
     {
-        as<LauncherInitForReplayFrame>(call.sp())->savedS0 = call.reg64(s0);
+        as<LauncherInitForReplayFrame>(call.sp())->savedS0 = thisLauncher.full();
         const uint64_t launcher = call.reg64(a0);
         as<LauncherInitForReplayFrame>(call.sp())->savedS7 = call.reg64(s7);
         as<LauncherInitForReplayFrame>(call.sp())->savedS6 = call.reg64(s6);
@@ -2584,7 +2584,7 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
         const uint32_t soundStampsAt = static_cast<uint32_t>(launcher) + 0x6e0;
         as<LauncherInitForReplayFrame>(call.sp())->savedS4 = call.reg64(s4);
         const uint32_t aimPointAt = static_cast<uint32_t>(launcher) + 0x6d0;
-        as<LauncherInitForReplayFrame>(call.sp())->savedS3 = call.reg64(s3);
+        as<LauncherInitForReplayFrame>(call.sp())->savedS3 = replayCar.full();
         const uint32_t turretAnglesAt = static_cast<uint32_t>(launcher) + 0x290;
         as<LauncherInitForReplayFrame>(call.sp())->savedS2 = call.reg64(s2);
         const uint32_t animSoundAt = static_cast<uint32_t>(launcher) + 0x770;
@@ -2615,10 +2615,10 @@ TMB_ROUTINE(0x146e98, "InitForReplay__8LauncherP7Vehicle", calls, none)
         as<Launcher>(static_cast<uint32_t>(launcher))->megaGunsCheat = 0;
         call.leave(v0, lastVariantAt);
         call.leave(a0, 2);
-        call.leave64(s0, launcher);
+        thisLauncher.setFull(launcher);
         self = thisLauncher;
         call.leave(s2, 0x22);
-        call.leave64(s3, car2);
+        replayCar.setFull(car2);
         car = replayCar;
         call.leave(s4, turretAnglesAt);
         call.leave(s5, aimPointAt);
@@ -2840,9 +2840,9 @@ offsetC:
 kindDone:
     call.move(a0, s6);
 sounds:
-    if (call.callGuest(8, kInitLauncherSound, kLauncherSound, {argIn64(a1, call.reg64(s0))})) return;
+    if (call.callGuest(8, kInitLauncherSound, kLauncherSound, {argIn64(a1, thisLauncher.full())})) return;
 launcherSound:
-    if (call.callGuest(8, kInitAnimationSound, kAnimationSound, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s3))})) return;
+    if (call.callGuest(8, kInitAnimationSound, kAnimationSound, {argIn64(a0, call.reg64(s7)), argIn64(a1, replayCar.full())})) return;
 animationSound:
      if (call.callGuest(8, kTimerGetFieldCount, kFieldCount)) return;
 fieldCount:
@@ -2871,11 +2871,11 @@ secondFxKilled:
         const uint64_t savedS0 = as<LauncherInitForReplayFrame>(call.sp())->savedS0;
         f[20] = as<LauncherInitForReplayFrame>(call.sp())->savedF20;
         call.leave(v0, 0xffffffffu);
-        call.leave64(s0, savedS0);
+        thisLauncher.setFull(savedS0);
         self = thisLauncher;
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
-        call.leave64(s3, savedS3);
+        replayCar.setFull(savedS3);
         car = replayCar;
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
@@ -3222,7 +3222,7 @@ nextVehicle:
     candidateIndex = index + 1;
     index = candidateIndex;
 nextVehicleCounted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s6)));
+    call.leave(v0, static_cast<int64_t>(candidateIndex.full()) < static_cast<int64_t>(call.reg64(s6)));
     gameBase = sdata->game;
     if (call.reg64(v0) != 0)
     {
@@ -3403,7 +3403,7 @@ pointPitchBound:
     }
 nextPoint:
     {
-        const uint64_t gameKept = call.reg64(t0);
+        const uint64_t gameKept = gameBase.full();
         const uint32_t pointCountBase2 = static_cast<uint32_t>(gameKept) + 0x1b0000u;
         const uint32_t nextIndex = index + 1;
         const uint32_t lockOnPointCount2 = fieldAt<&TheGame::lockOnPointCount>(pointCountBase2 + 0x3d70);
@@ -3428,7 +3428,7 @@ done:
     call.leave64(s4, as<LauncherGetLockOnFrame>(call.sp())->savedS4);
     call.leave64(s3, as<LauncherGetLockOnFrame>(call.sp())->savedS3);
     call.leave64(s2, as<LauncherGetLockOnFrame>(call.sp())->savedS2);
-    call.leave64(s1, as<LauncherGetLockOnFrame>(call.sp())->savedS1);
+    candidateIndex.setFull(as<LauncherGetLockOnFrame>(call.sp())->savedS1);
     call.leave64(s0, as<LauncherGetLockOnFrame>(call.sp())->savedS0);
     f[26] = as<LauncherGetLockOnFrame>(call.sp())->savedF26;
     f[25] = as<LauncherGetLockOnFrame>(call.sp())->savedF25;
@@ -4396,7 +4396,7 @@ nextTurretVehicle:
     vehicleIndex = index + 1;
     index = vehicleIndex;
 nextTurretCounted:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s5)));
+    call.leave(v0, static_cast<int64_t>(vehicleIndex.full()) < static_cast<int64_t>(call.reg64(s5)));
     call.leave(s3, call.reg(s3) + 0x2d00);
     if (call.reg64(v0) != 0)
     {
@@ -4881,7 +4881,7 @@ pointDistance:
         call.leave(v1, transformerBase2);
     }
 nextPointVehicle:
-    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s5)));
+    call.leave(v0, static_cast<int64_t>(vehicleIndex.full()) < static_cast<int64_t>(call.reg64(s5)));
     call.leave(s7, call.reg(s7) + 0x2d00);
     if (call.reg64(v0) != 0)
     {
@@ -4935,7 +4935,7 @@ restore:
     call.leave64(s5, as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedS5);
     call.leave64(s4, as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedS4);
     call.leave64(s3, as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedS3);
-    call.leave64(s2, as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedS2);
+    vehicleIndex.setFull(as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedS2);
     call.leave64(s1, as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedS1);
     call.leave64(s0, as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedS0);
     f[25] = as<LauncherUpdateEnvWeaponFrame>(call.sp())->savedF25;
@@ -6222,7 +6222,7 @@ clearWord:
         slotCounter = animSlot - 0x1;
         animSlot = slotCounter;
         call.leave(v0, call.reg(v0) - 0x4);
-        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+        if (static_cast<int64_t>(slotCounter.full()) < 0)
             break;
         if (call.checkpoint(32, kClearWord)) return;
     }
@@ -6242,7 +6242,7 @@ clearWord:
 slot:
         {
             const uint64_t animHandle = call.reg64(s0);
-            const uint64_t slotIndex = call.reg64(s1);
+            const uint64_t slotIndex = slotCounter.full();
             const uint32_t vehicleKind = as<Vehicle>(call.reg(v1))->vehicleKind;
             const uint32_t nextSlotIndex = animSlot - 0x1;
             const uint32_t carId = as<Vehicle>(call.reg(v1))->carId;
@@ -6263,13 +6263,13 @@ slot:
         if (call.callGuest(8, kAnimationSetToFrame, kSlotFramed)) return;
     slotFramed:
         call.leave(v1, as<LauncherInitLauncherFrame>(call.sp())->car);
-        if (static_cast<int64_t>(call.reg64(s1)) < 0)
+        if (static_cast<int64_t>(slotCounter.full()) < 0)
             break;
         if (call.checkpoint(32, kSlot)) return;
     }
     {
         f[12] = 0x40000000u;
-        const uint64_t launcherKept = call.reg64(s2);
+        const uint64_t launcherKept = thisLauncher.full();
         const uint32_t car2 = as<LauncherInitLauncherFrame>(call.sp())->car;
         call.leave(at, 0x40000000);
         call.leave64(a0, launcherKept);
@@ -8582,7 +8582,7 @@ kindOtherVec310:
 kindOtherVec320:
     call.leave(a0, as<LauncherInitLauncherFrame>(call.sp())->launcherSoundPtr);
 sounds:
-    if (call.callGuest(8, kInitLauncherSound, kLauncherSound, {argIn64(a1, call.reg64(s2))})) return;
+    if (call.callGuest(8, kInitLauncherSound, kLauncherSound, {argIn64(a1, thisLauncher.full())})) return;
 launcherSound:
     if (call.callGuest(8, kInitAnimationSound, kAnimationSound, {argIn(a0, as<LauncherInitLauncherFrame>(call.sp())->animSoundPtr), argIn(a1, as<LauncherInitLauncherFrame>(call.sp())->car)})) return;
 animationSound:
@@ -8623,9 +8623,9 @@ secondFxKilled:
         call.leave(v0, 0xffffffffu);
         call.leave64(s0, savedS0);
         slotLoop = call.reg(s0);
-        call.leave64(s1, savedS1);
+        slotCounter.setFull(savedS1);
         animSlot = slotCounter;
-        call.leave64(s2, savedS2);
+        thisLauncher.setFull(savedS2);
         launcher = thisLauncher;
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
@@ -15838,7 +15838,7 @@ done:
     call.leave64(ra, as<LauncherFireCurrentWeaponFrame>(call.sp())->savedRa);
 restore:
     call.leave64(fp, as<LauncherFireCurrentWeaponFrame>(call.sp())->savedFp);
-    call.leave64(s7, as<LauncherFireCurrentWeaponFrame>(call.sp())->savedS7);
+    vehicleCursor.setFull(as<LauncherFireCurrentWeaponFrame>(call.sp())->savedS7);
     call.leave64(s6, as<LauncherFireCurrentWeaponFrame>(call.sp())->savedS6);
     call.leave64(s5, as<LauncherFireCurrentWeaponFrame>(call.sp())->savedS5);
     call.leave64(s4, as<LauncherFireCurrentWeaponFrame>(call.sp())->savedS4);
@@ -17725,7 +17725,7 @@ derbyTarget:
         }
     derbyTargetKept:
         call.leave(v0, 1);
-        if (call.reg64(t5) != 0)
+        if (derbyVictim.full() != 0)
         {
             state5 = as<Vehicle>(vehicle13Saved)->state;
             call.leave(v1, state5);
@@ -17818,7 +17818,7 @@ derbyMessaged1:
     derbyVictim = as<Launcher>(launcherSaved)->specialTarget;
 derbyCheckTarget:
     call.leave(v0, 1);
-    if (call.reg64(t5) != 0)
+    if (derbyVictim.full() != 0)
         goto derbyHitCar;
     specialAimCs10 = as<Launcher>(launcherSaved)->specialAimCs;
     {
@@ -17838,7 +17838,7 @@ derbyMessaged2:
     derbyVictim = as<Launcher>(launcherSaved)->specialTarget;
 derbyPulse:
     call.leave(v0, 1);
-    if (call.reg64(t5) == 0)
+    if (derbyVictim.full() == 0)
         goto derbyHitPoint;
 derbyHitCar:
     call.leave(a0, launcherSaved + 0x6e0);

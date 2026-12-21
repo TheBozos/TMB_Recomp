@@ -21,6 +21,8 @@ using tmb::decomp::records::FVector;
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 
 // drawc: the VU0 side of the line and point drawing. A VU0 microprogram (started by vcallms) transforms a vertex
 // while the EE stores the previous one's results into the GS packet; each vcallms goes through the port's
@@ -264,8 +266,7 @@ TMB_ROUTINE(0x1c1b20, "drawInit__Fv", calls, none)
         return;
     }
     call.open64(0x10, {{ra, 0}});
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
 flushed:
     call.leave(a0, 0);
     call.leave(chain, 0);
@@ -452,11 +453,9 @@ copyOnes:
     call.leave(vuMem, call.reg(vuMem) + 0x10);
     if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyOnes)) { return; } goto copyOnes; }
 matrix:
-    call.move(a0, s1);
-    if (call.callGuest(8, kMathfUnitMatrix, kUnit)) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, call.reg64(s1))})) return;
 unit:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
+    if (call.callGuest(8, kViewGetWeTrans, kHaveTrans, {argIn(a0, 0)})) return;
 haveTrans:
     // type: v0 FVector
     {
@@ -471,10 +470,8 @@ haveTrans:
         as<DrawNonTexSpriteFrame>(call.sp())->transW = 0x3f800000u;
         as<DrawNonTexSpriteFrame>(call.sp())->transZ = f[1];
         call.leave(at, 0x3f800000);
-        call.leave64(a0, s1Value);
-        call.leave64(a1, s2Value);
+        if (call.callGuest(8, kDrawcSetupAsm, kSetUp, {argIn64(a0, s1Value), argIn64(a1, s2Value)})) return;
     }
-    if (call.callGuest(8, kDrawcSetupAsm, kSetUp)) return;
 setUp:
     call.move(a0, n);
     call.move(a1, twoN);
@@ -494,12 +491,9 @@ firstPoint:
     tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[v0]);
     if (call.callGuest(8, kDrawcRenderAsm, kRendered)) return;
 rendered:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
 flushed:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
         const uint64_t a1Value2 = 0x48df00ull & 0x7fffffffull;
@@ -521,8 +515,7 @@ synced:
         call.leave(a0, 0);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D2_CHCR
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSent, {argIn(a1, 0)})) return;
 sent:
     return finish();
 }
@@ -677,11 +670,9 @@ copyOnes:
     call.leave(vuMem, call.reg(vuMem) + 0x10);
     if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyOnes)) { return; } goto copyOnes; }
 matrix:
-    call.move(a0, s0);
-    if (call.callGuest(8, kMathfUnitMatrix, kUnit)) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit, {argIn64(a0, call.reg64(s0))})) return;
 unit:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
+    if (call.callGuest(8, kViewGetWeTrans, kHaveTrans, {argIn(a0, 0)})) return;
 haveTrans:
     // type: v0 FVector
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0))->x);
@@ -719,12 +710,9 @@ firstLine:
     tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v0]);
     if (call.callGuest(8, kDrawcRenderLinesAsm, kRendered)) return;
 rendered:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
 flushed:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
         const uint32_t a1Value2 = call.reg(s7) + 0x1f00;
@@ -746,8 +734,7 @@ synced:
     call.leave(v0, 0x145);
     call.leave(a0, 0);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D2_CHCR
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSent, {argIn(a1, 0)})) return;
 sent:
     return finish();
 }

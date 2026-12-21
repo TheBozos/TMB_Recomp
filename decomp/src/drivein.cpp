@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "frames/drivein.h"
@@ -183,8 +185,7 @@ afterHierSetSwitch2:
     call.leave(sp, call.sp() + 0x10);
     return;
 falling:
-    call.move(a0, a2);
-    if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
+    if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling, {argIn64(a0, call.reg64(a2))})) return;
 afterUpdateFalling:
     call.leave64(ra, as<DriveInUpdateDriveInFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
@@ -273,8 +274,7 @@ afterMathfSetFVector2:
         as<DriveIn>(driveInSaved)->cs = call.reg(v0);
         if (call.reg64(v0) == 0)
             goto afterHierSetSwitch;
-        call.move(a0, v0);
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
     afterHierCsAddToCsList:
         call.leave(a0, as<DriveIn>(driveInSaved)->cs);
     }
@@ -284,9 +284,8 @@ afterMathfSetFVector2:
         f[14] = 0x417da5e3u; // 15.853f
         const uint32_t a0Value3 = call.reg(a0) + 0x10;
         call.leave(at, 0x42c00000);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
         const uint32_t cs = as<DriveIn>(driveInSaved)->cs;
@@ -294,18 +293,15 @@ afterMathfSetFVector3:
         f[13] = f[12];
         f[14] = f[12];
         const uint32_t a0Value4 = cs + 0x60;
-        call.leave(a0, a0Value4);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value4)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
         const uint32_t cs2 = as<DriveIn>(driveInSaved)->cs;
         const uint32_t a1Value = cs2 + 0x60;
         const uint32_t angles = cs2 + 0x20;
-        call.leave(a0, angles);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
         const uint32_t hierCsPool = as<DriveIn>(driveInSaved)->cs;
@@ -319,18 +315,15 @@ afterMathfRotMatrixRPH:
         const uint32_t cs3 = as<DriveIn>(driveInSaved)->cs;
         call.leave(v0, hierCsPool2);
         call.leave(v1, hier);
-        call.leave(a0, cs3);
-        call.leave(a1, 1);
+        if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, cs3), argIn(a1, 1)})) return;
     }
-    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     switchNode = as<DriveIn>(driveInSaved)->switchNode;
     call.leave(a0, switchNode);
     call.leave64(ra, as<DriveInInitDriveInAfterFrame>(call.sp())->savedRa);
     if (wide(switchNode) == 0)
         goto done;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch, {argIn(a1, 0)})) return;
 afterHierSetSwitch:
     call.leave64(ra, as<DriveInInitDriveInAfterFrame>(call.sp())->savedRa);
 done:
@@ -452,41 +445,33 @@ afterSmoothEasyIn2:
         const uint64_t s1Value2 = call.reg64(s1);
         as<FVector>(self + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t a0Value3 = cs + 0x60;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a0Value3);
-        call.leave64(a2, s1Value2);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value3), argIn(a1, a0Value3), argIn64(a2, s1Value2)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
     {
         const uint32_t cs2 = as<DriveIn>(self)->cs;
         const uint32_t angle = cs2 + 0x60;
-        call.leave(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     {
         const uint32_t cs3 = as<DriveIn>(self)->cs;
         const uint32_t angle2 = cs3 + 0x64;
-        call.leave(a0, angle2);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, angle2)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     {
         const uint32_t cs4 = as<DriveIn>(self)->cs;
         const uint32_t angle3 = cs4 + 0x68;
-        call.leave(a0, angle3);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, angle3)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
     {
         const uint32_t cs5 = as<DriveIn>(self)->cs;
         const uint32_t a1Value = cs5 + 0x60;
         const uint32_t angles = cs5 + 0x20;
-        call.leave(a0, angles);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
         hierCsPool = as<DriveIn>(self)->cs;
@@ -518,8 +503,7 @@ afterMathfRotMatrixRPH:
     call.leave(a0, 0);
     if (bozo::fcond(ctx))
     {
-        call.leave(a1, 3);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a1, 3)})) return;
     afterMathfRand:
         if (call.reg64(v0) != 0)
         {
@@ -564,10 +548,7 @@ afterMathfRotMatrixRPH:
     afterMathfRandf3:
         f[12] = f[0];
         f[13] = f[20];
-        call.move(a0, sp);
-        call.leave(a1, 0x3f);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x3f), argIn(a2, 0)})) return;
     afterParticleCreateFx:
         call.leave(v0, as<DriveIn>(self)->cs);
     }
@@ -595,12 +576,7 @@ checkDown:
         }
         if (wide(legHit0) == 0)
         {
-            call.leave(a0, sdata->interactives);
-            call.move(a1, sp);
-            call.leave(t0, as<DriveIn>(self)->legId0);
-            call.leave(a2, 0x64);
-            call.leave(a3, 0);
-            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<DriveIn>(self)->legId0), argIn(a2, 0x64), argIn(a3, 0)})) return;
         }
     afterDispatchHit1:
         legHit1 = as<DriveIn>(self)->legHit1;
@@ -611,31 +587,18 @@ checkDown:
         }
         else
         {
-            call.leave(a0, sdata->interactives);
-            call.move(a1, sp);
-            call.leave(t0, as<DriveIn>(self)->legId1);
-            call.leave(a2, 0x64);
-            call.leave(a3, 0);
-            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<DriveIn>(self)->legId1), argIn(a2, 0x64), argIn(a3, 0)})) return;
         afterDispatchHit2:
             call.leave(v0, as<DriveIn>(self)->legHit2);
         }
         call.leave(a0, sdata->interactives);
         if (call.reg64(v0) == 0)
         {
-            call.move(a1, sp);
-            call.leave(t0, as<DriveIn>(self)->legId2);
-            call.leave(a2, 0x64);
-            call.leave(a3, 0);
-            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
+            if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3, {argIn64(a1, call.reg64(sp)), argIn(t0, as<DriveIn>(self)->legId2), argIn(a2, 0x64), argIn(a3, 0)})) return;
         afterDispatchHit3:
             call.leave(a0, sdata->interactives);
         }
-        call.move(a1, sp);
-        call.leave(t0, as<DriveIn>(self)->baseId);
-        call.leave(a2, 0x64);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4, {argIn64(a1, call.reg64(sp)), argIn(t0, as<DriveIn>(self)->baseId), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit4:
         cs6 = as<DriveIn>(self)->cs;
         call.leave(v0, cs6);

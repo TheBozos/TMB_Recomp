@@ -6,6 +6,8 @@
 using tmb::decomp::records::Fx;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hiergroup.h"
 #include "records/hierhead.h"
 #include "records/hierrotate.h"
@@ -171,8 +173,7 @@ piece:
 created:
     // type: s0 Debris 0x920
     element<&Debris::pieces>(word) = call.reg(v0);
-    call.move(a0, v0);
-    if (call.callGuest(8, kHierCsAddToCsList, kAdded))
+    if (call.callGuest(8, kHierCsAddToCsList, kAdded, {argIn64(a0, call.reg64(v0))}))
         return;
 added:
     {
@@ -341,8 +342,7 @@ record:
         bozo::fcompare(call.ctx, bozo::ps2f::lt(f[21], f[20]));
         if (bozo::fcond(call.ctx))
             fieldAt<&Debris::groundMode>(debris + 0x8) = call.reg(s2);
-        call.move(a0, s0);
-        if (call.callGuest(8, kDebrisUpdate, kUpdated))
+        if (call.callGuest(8, kDebrisUpdate, kUpdated, {argIn64(a0, call.reg64(s0))}))
             return;
     updated:
         call.leave(s0, debris + kRecordSize);
@@ -575,25 +575,21 @@ afterBoundFAngle1:
     {
         const uint32_t pieces3 = element<&Debris::pieces>(call.reg(s3));
         const uint32_t angle = pieces3 + 0x64;
-        call.leave(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     {
         const uint32_t pieces4 = element<&Debris::pieces>(call.reg(s3));
         const uint32_t angle2 = pieces4 + 0x68;
-        call.leave(a0, angle2);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, angle2)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
     {
         const uint32_t pieces5 = element<&Debris::pieces>(call.reg(s3));
         const uint32_t a1Value = pieces5 + 0x60;
         const uint32_t angles = pieces5 + 0x20;
-        call.leave(a0, angles);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, angles), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
     groundMode = as<Debris>(debris)->groundMode;
     call.leave(v1, groundMode);
@@ -622,8 +618,7 @@ afterMathfRotMatrixRPH1:
     call.leave(v0, element<&Debris::pieces>(call.reg(s3)));
     goto hatTest;
 terrain:
-    call.leave(a0, call.reg(a0) + 0x10);
-    if (call.callGuest(8, kTerrainGetQuickHAT, kAfterTerrainGetQuickHAT)) return;
+    if (call.callGuest(8, kTerrainGetQuickHAT, kAfterTerrainGetQuickHAT, {argIn(a0, call.reg(a0) + 0x10)})) return;
 afterTerrainGetQuickHAT:
     f[3] = f[0];
     goto checkGround;
@@ -823,10 +818,8 @@ afterSmoothEasyInAngle2:
         const uint32_t a1Value3 = pieces12 + 0x60;
         const uint32_t angles2 = pieces12 + 0x20;
         call.leave(v0, pieces11);
-        call.leave(a0, angles2);
-        call.leave(a1, a1Value3);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles2), argIn(a1, a1Value3)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
     call.leave(s6, call.reg(s6) + 1);
 pieceDone:
@@ -1430,10 +1423,7 @@ afterHierSetCsEpNode1:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
     call.leave(s5, call.sp() + offsetof(DebrisStuffBlowDebrisFrame, vectorX));
-    call.leave(a1, firstChildSaved + 0x10);
-    call.move(a0, s6);
-    call.move(a2, s5);
-    if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
+    if (call.callGuest(8, kTransform1da298, kAfterTransform1, {argIn(a1, firstChildSaved + 0x10), argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(s5))})) return;
 afterTransform1:
     {
         const uint32_t pos2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pos;
@@ -1459,14 +1449,10 @@ afterTransform1:
         }
         call.leave(v0, pieces4);
         call.leave(v1, pos3);
-        call.leave64(a0, angles);
-        call.leave64(a1, s5Value);
+        if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector1, {argIn64(a0, angles), argIn64(a1, s5Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector1)) return;
 afterMathfRotationFromVector1:
-    call.move(a0, s6);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(sp))})) return;
 afterMathfRotMatrixRPH2:
     as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorX = 0;
     f[12] = f[21];
@@ -1512,10 +1498,8 @@ afterTransform2:
         const uint32_t pieces5 = element<&Debris::pieces>(call.reg(s0));
         const uint32_t rot2 = as<DebrisStuffBlowDebrisFrame>(call.sp())->rot;
         const uint32_t a0Value4 = pieces5 + 0x60;
-        call.leave(a0, a0Value4);
-        call.leave(a1, rot2);
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn(a0, a0Value4), argIn(a1, rot2)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->fxId);
     goto createFx;
@@ -1572,10 +1556,7 @@ checkOpcode4:
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH3)) return;
     afterMathfRotMatrixRPH3:
         call.leave(s5, call.sp() + offsetof(DebrisStuffBlowDebrisFrame, vectorX));
-        call.move(a0, s6);
-        call.move(a1, s5);
-        call.move(a2, s5);
-        if (call.callGuest(8, kTransform1da298, kAfterTransform3)) return;
+        if (call.callGuest(8, kTransform1da298, kAfterTransform3, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s5))})) return;
     afterTransform3:
         {
             const uint32_t pos4 = as<DebrisStuffBlowDebrisFrame>(call.sp())->pos;
@@ -1603,20 +1584,13 @@ checkOpcode4:
             }
             call.leave(v0, pieces8);
             call.leave(v1, fVector);
-            call.leave64(a0, angles2);
-            call.leave64(a1, s5Value3);
+            if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector2, {argIn64(a0, angles2), argIn64(a1, s5Value3)})) return;
         }
-        if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector2)) return;
     afterMathfRotationFromVector2:
         call.leave(s0, call.sp() + offsetof(DebrisStuffBlowDebrisFrame, facingMatrix));
-        call.move(a1, sp);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH4)) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH4, {argIn64(a1, call.reg64(sp)), argIn64(a0, call.reg64(s0))})) return;
     afterMathfRotMatrixRPH4:
-        call.move(a2, s0);
-        call.move(a0, s6);
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s3))})) return;
     afterMathfMulMatrix:
         as<DebrisStuffBlowDebrisFrame>(call.sp())->vectorX = 0;
         f[12] = f[20];
@@ -1662,10 +1636,8 @@ checkOpcode4:
             const uint32_t pieces9 = element<&Debris::pieces>(call.reg(s1));
             const uint64_t angles3 = call.reg64(s3);
             const uint32_t a1Value2 = pieces9 + 0x60;
-            call.leave64(a0, angles3);
-            call.leave(a1, a1Value2);
+            if (call.callGuest(8, kMathfRPHFromMatrix, kAfterMathfRPHFromMatrix, {argIn64(a0, angles3), argIn(a1, a1Value2)})) return;
         }
-        if (call.callGuest(8, kMathfRPHFromMatrix, kAfterMathfRPHFromMatrix)) return;
     afterMathfRPHFromMatrix:
         call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->fxId);
         goto createFx;
@@ -1765,9 +1737,7 @@ afterMathfRandf6:
     }
     if (wide(groundMode2) == 2ull)
     {
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand1, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterMathfRand1:
         f[12] = f[21];
         if (call.reg64(v0) != 0)
@@ -1937,13 +1907,9 @@ createFx:
     call.move(a0, s6);
     if (wide(push) != 0)
     {
-        call.move(a1, v0);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH6)) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH6, {argIn64(a1, call.reg64(v0))})) return;
     afterMathfRotMatrixRPH6:
-        call.move(a0, s6);
-        call.move(a1, s5);
-        call.leave(a2, call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnedPushX));
-        if (call.callGuest(8, kTransform1da298, kAfterTransform6)) return;
+        if (call.callGuest(8, kTransform1da298, kAfterTransform6, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s5)), argIn(a2, call.sp() + offsetof(DebrisStuffBlowDebrisFrame, turnedPushX))})) return;
     afterTransform6:
         debrisIndex10 = as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex;
         call.leave(v1, debrisIndex10);
@@ -1975,9 +1941,7 @@ createFx:
     call.leave(v1, as<DebrisStuffBlowDebrisFrame>(call.sp())->debrisIndex);
     if (!bozo::fcond(ctx))
     {
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand2)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand2, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterMathfRand2:
         f[12] = f[23];
         if (call.reg64(v0) != 0)
@@ -2021,9 +1985,7 @@ createFx:
                 call.leave(v0, debris10);
             }
         }
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand3, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterMathfRand3:
         f[12] = f[23];
         if (call.reg64(v0) != 0)

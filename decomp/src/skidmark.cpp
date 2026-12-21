@@ -11,6 +11,8 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::SkidBuffer;
 using tmb::decomp::records::SkidCS;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -181,10 +183,7 @@ freeListReady:
     {
 mark:
         fieldAt<&TheGame::skidMarksNode>(call.reg(s0)) = 0;
-        call.move(a1, s1);
-        call.leave(a0, self + call.reg(s4));
-        call.leave(a2, self + call.reg(s3));
-        if (call.callGuest(8, kIlnkListAdd, kMarkFreed)) return;
+        if (call.callGuest(8, kIlnkListAdd, kMarkFreed, {argIn64(a1, call.reg64(s1)), argIn(a0, self + call.reg(s4)), argIn(a2, self + call.reg(s3))})) return;
     markFreed:
         {
             const uint32_t s1Value = call.reg(s1) + 1;
@@ -309,15 +308,9 @@ aged:
     }
     else
     {
-        call.leave(a0, self + call.reg(s2));
-        call.move(a1, s0);
-        call.leave(a2, self + call.reg(s6));
-        if (call.callGuest(8, kIlnkListRem, kRemoved)) return;
+        if (call.callGuest(8, kIlnkListRem, kRemoved, {argIn(a0, self + call.reg(s2)), argIn64(a1, call.reg64(s0)), argIn(a2, self + call.reg(s6))})) return;
     removed:
-        call.leave(a0, self + call.reg(s5));
-        call.move(a1, s0);
-        call.leave(a2, self + call.reg(s4));
-        if (call.callGuest(8, kIlnkListAdd, kFreed)) return;
+        if (call.callGuest(8, kIlnkListAdd, kFreed, {argIn(a0, self + call.reg(s5)), argIn64(a1, call.reg64(s0)), argIn(a2, self + call.reg(s4))})) return;
     freed:
         call.leave(v1, 0xc);
         goto next;
@@ -547,8 +540,7 @@ sprayTire:
     call.leave(a0, as<Vehicle>(tire - 0x1c70)->tires[2].material);
     if (material != sprayMaterial)
     {
-        call.leave(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx);
-        if (call.callGuest(8, kParticleKillFx, kSprayKilled)) return;
+        if (call.callGuest(8, kParticleKillFx, kSprayKilled, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
     sprayKilled:
         material2 = as<Vehicle>(tire - 0x1c70)->tires[2].material;
         call.leave(a0, material2);
@@ -669,8 +661,7 @@ mudSprayFx:
         call.leave64(a3, s2Value2);
     }
 createSpray:
-    call.leave(t1, 0);
-    if (call.callGuest(8, kParticleCreateFx, kSprayMade)) return;
+    if (call.callGuest(8, kParticleCreateFx, kSprayMade, {argIn(t1, 0)})) return;
 sprayMade:
     as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = call.reg(v0);
 checkEffect:
@@ -690,8 +681,7 @@ sizeParticle:
     }
     else
     {
-        call.leave(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx);
-        if (call.callGuest(8, kParticleGetParticle, kHaveParticle)) return;
+        if (call.callGuest(8, kParticleGetParticle, kHaveParticle, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
     haveParticle:
         call.move(a0, v0);
         f[1] = as<Vehicle>(self)->absSpeed;
@@ -787,8 +777,7 @@ checkMark:
     call.leave(a1, as<VehicleSkidmarkUpdateVehicleSkidmarksFrame>(call.sp())->tire0);
     if (call.reg64(v0) == 0)
         goto splashes;
-    call.move(a0, s1);
-    if (call.callGuest(8, kSkidmarkValidSkidMaterial, kMaterialChecked)) return;
+    if (call.callGuest(8, kSkidmarkValidSkidMaterial, kMaterialChecked, {argIn64(a0, call.reg64(s1))})) return;
 materialChecked:
     if (call.reg64(v0) == 0)
     {
@@ -839,8 +828,7 @@ materialChecked:
         call.leave(v0, tire2Spray2);
         if (wide(tire2Spray2) == 0)
         {
-            call.leave(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx);
-            if (call.callGuest(8, kParticleKillFx, kMud0Killed)) return;
+            if (call.callGuest(8, kParticleKillFx, kMud0Killed, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
         mud0Killed:
             {
                 const uint64_t v0Value5 = static_cast<uint64_t>(static_cast<int16_t>(as<Vehicle>(tire - 0x1c70)->tires[2].material));
@@ -854,14 +842,8 @@ materialChecked:
                 const uint32_t cs2Plus16 = cs2 + 0x10;
                 call.leave(at, 0x3f800000);
                 call.leave(v0, v0Value6);
-                call.leave(a0, cs2Plus16);
-                call.leave(a1, cs2Plus32);
-                call.leave64(a2, smc2fx3);
-                call.leave64(a3, s6Value3);
-                call.leave(t0, 0);
-                call.leave(t1, 0);
+                if (call.callGuest(8, kParticleCreateFx, kMud0Made, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn64(a2, smc2fx3), argIn64(a3, s6Value3), argIn(t0, 0), argIn(t1, 0)})) return;
             }
-            if (call.callGuest(8, kParticleCreateFx, kMud0Made)) return;
         mud0Made:
             as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = call.reg(v0);
             call.leave(v1, as<Vehicle>(self)->vehicleKind);
@@ -900,14 +882,8 @@ materialChecked:
                 const uint32_t cs3Plus16 = cs3 + 0x10;
                 call.leave(at, 0x3f800000);
                 call.leave(v0, v0Value8);
-                call.leave(a0, cs3Plus16);
-                call.leave(a1, cs3Plus32);
-                call.leave64(a2, smc2fx4);
-                call.leave64(a3, s6Value4);
-                call.leave(t0, 0);
-                call.leave(t1, 0);
+                if (call.callGuest(8, kParticleCreateFx, kMud1Made, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus32), argIn64(a2, smc2fx4), argIn64(a3, s6Value4), argIn(t0, 0), argIn(t1, 0)})) return;
             }
-            if (call.callGuest(8, kParticleCreateFx, kMud1Made)) return;
         mud1Made:
             as<Vehicle>(tire - 0x1d60)->tires[3].sprayFx = call.reg(v0);
         }
@@ -919,12 +895,9 @@ addMarksLoaded:
     call.move(a0, s1);
     if (call.reg64(v1) == 1ull)
     {
-        call.leave(a1, 2);
-        if (call.callGuest(8, kSkidmarkAddSkidMark, kRear2Marked)) return;
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kRear2Marked, {argIn(a1, 2)})) return;
     rear2Marked:
-        call.move(a0, s1);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kSkidmarkAddSkidMark, kRear3Marked)) return;
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kRear3Marked, {argIn64(a0, call.reg64(s1)), argIn(a1, 3)})) return;
     rear3Marked:
         call.leave(v0, 1);
     }
@@ -937,18 +910,15 @@ addMarksLoaded:
             call.leave(v1, vehicleKind4);
             if (wide(vehicleKind4) != 0x140ull)
             {
-                call.leave(a1, 0);
-                if (call.callGuest(8, kSkidmarkAddSkidMark, kTire0Marked)) return;
+                if (call.callGuest(8, kSkidmarkAddSkidMark, kTire0Marked, {argIn(a1, 0)})) return;
             tire0Marked:
                 call.move(a0, s1);
             }
-            call.leave(a1, 1);
-            if (call.callGuest(8, kSkidmarkAddSkidMark, kTire1Marked)) return;
+            if (call.callGuest(8, kSkidmarkAddSkidMark, kTire1Marked, {argIn(a1, 1)})) return;
         tire1Marked:
             call.move(a0, s1);
         }
-        call.leave(a1, 2);
-        if (call.callGuest(8, kSkidmarkAddSkidMark, kTire2Marked)) return;
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kTire2Marked, {argIn(a1, 2)})) return;
     tire2Marked:
         vehicleKind5 = as<Vehicle>(self)->vehicleKind;
         call.leave(v1, vehicleKind5);
@@ -961,8 +931,7 @@ addMarksLoaded:
                 goto marked;
             call.move(a0, s1);
         }
-        call.leave(a1, 3);
-        if (call.callGuest(8, kSkidmarkAddSkidMark, kTire3Marked)) return;
+        if (call.callGuest(8, kSkidmarkAddSkidMark, kTire3Marked, {argIn(a1, 3)})) return;
     tire3Marked:
         call.leave(v0, 1);
     }
@@ -1063,14 +1032,8 @@ splashTire:
             f[13] = 0;
             const uint32_t cs4Plus16 = cs4 + 0x10;
             call.leave(at, 0x3f800000);
-            call.leave(a0, cs4Plus16);
-            call.leave(a1, cs4Plus32);
-            call.leave(a2, 0x54);
-            call.leave64(a3, s6Value5);
-            call.leave(t0, splashMatForTire_8012);
-            call.leave(t1, 0);
+            if (call.callGuest(8, kParticleCreateFx, kSplash8, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus32), argIn(a2, 0x54), argIn64(a3, s6Value5), argIn(t0, splashMatForTire_8012), argIn(t1, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kSplash8)) return;
     splash8:
         as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir = 0;
     }
@@ -1090,14 +1053,8 @@ splashTire:
             f[13] = 0;
             const uint32_t cs5Plus16 = cs5 + 0x10;
             call.leave(at, 0x3f800000);
-            call.leave(a0, cs5Plus16);
-            call.leave(a1, cs5Plus32);
-            call.leave(a2, 0x55);
-            call.leave64(a3, s6Value6);
-            call.leave(t0, vehicleKind);
-            call.leave(t1, 0);
+            if (call.callGuest(8, kParticleCreateFx, kSplash4, {argIn(a0, cs5Plus16), argIn(a1, cs5Plus32), argIn(a2, 0x55), argIn64(a3, s6Value6), argIn(t0, vehicleKind), argIn(t1, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kSplash4)) return;
     splash4:
         as<Vehicle>(tire - 0x1a90)->tires[0].wasInAir = 0;
     }
@@ -1203,8 +1160,7 @@ unusedTire:
             self = call.reg(s1);
             goto nextUnusedTire;
         }
-        call.leave(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx);
-        if (call.callGuest(8, kParticleKillFx, kUnusedKilled)) return;
+        if (call.callGuest(8, kParticleKillFx, kUnusedKilled, {argIn(a0, as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx)})) return;
     unusedKilled:
         as<Vehicle>(tire - 0x1c70)->tires[2].sprayFx = call.reg(s2);
         as<Vehicle>(tire - 0x1c70)->tires[2].sprayMaterial = call.reg(s2);
@@ -1371,8 +1327,7 @@ TMB_ROUTINE(0x168a98, "skidmarkAddSkidMark__7Vehiclei", calls, none)
     }
     if (wide(nearPlayer) == 0)
         goto noMark;
-    call.move(a1, s6);
-    if (call.callGuest(8, kSkidmarkValidSkidMaterial, kMaterialChecked)) return;
+    if (call.callGuest(8, kSkidmarkValidSkidMaterial, kMaterialChecked, {argIn64(a1, call.reg64(s6))})) return;
 materialChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -1400,22 +1355,16 @@ loadChecked:
         const uint32_t tirePlus32 = tire + 0x20;
         const uint64_t s7Value = call.reg64(s7);
         const uint32_t csPlus32 = cs + 0x20;
-        call.leave(a0, csPlus32);
-        call.leave(a1, tirePlus32);
-        call.leave64(a2, s7Value);
+        if (call.callGuest(8, kMathfMulTransVec, kTireTurned, {argIn(a0, csPlus32), argIn(a1, tirePlus32), argIn64(a2, s7Value)})) return;
     }
-    if (call.callGuest(8, kMathfMulTransVec, kTireTurned)) return;
 tireTurned:
     {
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
         const uint64_t s7Value2 = call.reg64(s7);
         const uint64_t s7Value3 = call.reg64(s7);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        call.leave64(a0, s7Value2);
-        call.leave(a1, cs2Plus16);
-        call.leave64(a2, s7Value3);
+        if (call.callGuest(8, kMathfAddVector, kTirePlaced, {argIn64(a0, s7Value2), argIn(a1, cs2Plus16), argIn64(a2, s7Value3)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kTirePlaced)) return;
 tirePlaced:
     skidMark = as<Vehicle>(tire - 0x1a90)->tires[0].skidMark;
     call.leave(s1, skidMark);
@@ -1423,8 +1372,7 @@ tirePlaced:
     call.move(a0, s3);
     if (static_cast<int64_t>(wide(skidMark)) >= 0)
     {
-        call.move(a1, s6);
-        if (call.callGuest(8, kSkidmarkStretchOldSkidMark, kStretched)) return;
+        if (call.callGuest(8, kSkidmarkStretchOldSkidMark, kStretched, {argIn64(a1, call.reg64(s6))})) return;
     stretched:
         call.move(s0, v0);
     }
@@ -1516,11 +1464,8 @@ tirePlaced:
             const uint32_t a2Value2 = call.reg(a1) + 0x18dd2cu;
             const uint32_t a0Value4 = call.reg(a1) + 0x17f2c0u;
             const uint64_t s1Value = call.reg64(s1);
-            call.leave(a0, a0Value4);
-            call.leave64(a1, s1Value);
-            call.leave(a2, a2Value2);
+            if (call.callGuest(8, kIlnkListRem, kTakenFromFree, {argIn(a0, a0Value4), argIn64(a1, s1Value), argIn(a2, a2Value2)})) return;
         }
-        if (call.callGuest(8, kIlnkListRem, kTakenFromFree)) return;
     takenFromFree:
         {
             const uint32_t tirePlus64 = tire + 0x40;
@@ -1594,11 +1539,8 @@ sideTurned:
             const uint64_t s2Value3 = call.reg64(s2);
             const uint32_t a0Value8 = game4 + call.reg(s0);
             const uint32_t a0Value9 = a0Value8 + 0x10;
-            call.leave(a0, a0Value9);
-            call.leave64(a1, s7Value5);
-            call.leave64(a2, s2Value3);
+            if (call.callGuest(8, kMathfAddVector, kForward1, {argIn(a0, a0Value9), argIn64(a1, s7Value5), argIn64(a2, s2Value3)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kForward1)) return;
     forward1:
         {
             const uint32_t game5 = sdata->game;
@@ -1606,11 +1548,8 @@ sideTurned:
             const uint64_t s2Value4 = call.reg64(s2);
             const uint32_t a0Value10 = game5 + call.reg(s0);
             const uint32_t a0Value11 = a0Value10 + 0x20;
-            call.leave(a0, a0Value11);
-            call.leave64(a1, s5Value2);
-            call.leave64(a2, s2Value4);
+            if (call.callGuest(8, kMathfSubVector, kForward2, {argIn(a0, a0Value11), argIn64(a1, s5Value2), argIn64(a2, s2Value4)})) return;
         }
-        if (call.callGuest(8, kMathfSubVector, kForward2)) return;
     forward2:
         {
             const uint32_t game6 = sdata->game;
@@ -1618,11 +1557,8 @@ sideTurned:
             const uint64_t s2Value5 = call.reg64(s2);
             const uint32_t a0Value12 = game6 + call.reg(s0);
             const uint32_t a0Value13 = a0Value12 + 0x30;
-            call.leave(a0, a0Value13);
-            call.leave64(a1, s5Value3);
-            call.leave64(a2, s2Value5);
+            if (call.callGuest(8, kMathfAddVector, kForward3, {argIn(a0, a0Value13), argIn64(a1, s5Value3), argIn64(a2, s2Value5)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kForward3)) return;
     forward3:
         {
             const uint32_t game7 = sdata->game;
@@ -1657,11 +1593,8 @@ sideTurned:
             const uint64_t s2Value7 = call.reg64(s2);
             const uint32_t a0Value15 = game8 + call.reg(s0);
             const uint32_t a0Value16 = a0Value15 + 0x10;
-            call.leave(a0, a0Value16);
-            call.leave64(a1, s5Value5);
-            call.leave64(a2, s2Value7);
+            if (call.callGuest(8, kMathfAddVector, kBack1, {argIn(a0, a0Value16), argIn64(a1, s5Value5), argIn64(a2, s2Value7)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kBack1)) return;
     back1:
         {
             const uint32_t game9 = sdata->game;
@@ -1669,11 +1602,8 @@ sideTurned:
             const uint64_t s2Value8 = call.reg64(s2);
             const uint32_t a0Value17 = game9 + call.reg(s0);
             const uint32_t a0Value18 = a0Value17 + 0x20;
-            call.leave(a0, a0Value18);
-            call.leave64(a1, s7Value6);
-            call.leave64(a2, s2Value8);
+            if (call.callGuest(8, kMathfSubVector, kBack2, {argIn(a0, a0Value18), argIn64(a1, s7Value6), argIn64(a2, s2Value8)})) return;
         }
-        if (call.callGuest(8, kMathfSubVector, kBack2)) return;
     back2:
         {
             const uint32_t game10 = sdata->game;
@@ -1681,11 +1611,8 @@ sideTurned:
             const uint64_t s2Value9 = call.reg64(s2);
             const uint32_t a0Value19 = game10 + call.reg(s0);
             const uint32_t a0Value20 = a0Value19 + 0x30;
-            call.leave(a0, a0Value20);
-            call.leave64(a1, s7Value7);
-            call.leave64(a2, s2Value9);
+            if (call.callGuest(8, kMathfAddVector, kBack3, {argIn(a0, a0Value20), argIn64(a1, s7Value7), argIn64(a2, s2Value9)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kBack3)) return;
     back3:
         {
             const uint32_t game11 = sdata->game;
@@ -1936,8 +1863,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         fromBack:
             call.move(a0, s0);
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+        if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn(a1, 0)})) return;
     measured:
         f[1] = f[0];
         call.leave(at, 0x40400000); // 3.0f
@@ -2085,8 +2011,7 @@ measureStoppedBack:
 stoppedFromBack:
     call.move(a0, s0);
 measureStopped:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMathfManhatDist, kStoppedMeasured)) return;
+    if (call.callGuest(8, kMathfManhatDist, kStoppedMeasured, {argIn(a1, 0)})) return;
 stoppedMeasured:
     call.leave(at, 0x41200000); // 10.0f
     f[1] = 0x41200000u;
@@ -2104,11 +2029,8 @@ stoppedMeasured:
         const uint64_t s3Value = call.reg64(s3);
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = 0;
         call.leave(at, 0x3f800000);
-        call.leave(a0, cs2Plus32);
-        call.leave64(a1, a1Value20);
-        call.leave64(a2, s3Value);
+        if (call.callGuest(8, kMathfMulTransVec, kUpTurned, {argIn(a0, cs2Plus32), argIn64(a1, a1Value20), argIn64(a2, s3Value)})) return;
     }
-    if (call.callGuest(8, kMathfMulTransVec, kUpTurned)) return;
 upTurned:
     skidFromFront2 = as<TireDat>(tireDat)->skidFromFront;
     call.leave(v0, skidFromFront2);
@@ -2280,22 +2202,17 @@ checkStretch:
         {
             const uint64_t a1Value22 = 0xff80ull << 46;
             const uint64_t v0Value27 = call.reg64(v0);
-            call.leave64(a0, v0Value27);
-            call.leave64(a1, a1Value22);
+            if (call.callGuest(8, kDpmul, kHalfWidth, {argIn64(a0, v0Value27), argIn64(a1, a1Value22)})) return;
         }
-        if (call.callGuest(8, kDpmul, kHalfWidth)) return;
     halfWidth:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kHalfWidthFloat)) return;
+        if (call.callGuest(8, kDptofp, kHalfWidthFloat, {argIn64(a0, call.reg64(v0))})) return;
     halfWidthFloat:
         call.leave(s3, call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, turnedVector));
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorX = f[0];
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorY = f[20];
         call.leave(a0, vehicleSaved + 0x190);
         as<VehicleSkidmarkStretchOldSkidMarkFrame>(call.sp())->vectorZ = f[20];
-        call.move(a1, sp);
-        call.move(a2, s3);
-        if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
+        if (call.callGuest(8, kMathfMulTransVec, kSideTurned, {argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s3))})) return;
     sideTurned:
         speed2 = as<Vehicle>(vehicleSaved)->speed;
         f[0] = speed2;
@@ -2330,11 +2247,8 @@ checkStretch:
                 const uint32_t a0Value20 = game7 + v0Value30;
                 const uint32_t a0Value21 = a0Value20 + 0x10;
                 call.leave(v0, v0Value30);
-                call.leave(a0, a0Value21);
-                call.leave64(a1, s3Value7);
-                call.leave64(a2, s1Value8);
+                if (call.callGuest(8, kMathfAddVector, kForwardRight, {argIn(a0, a0Value21), argIn64(a1, s3Value7), argIn64(a2, s1Value8)})) return;
             }
-            if (call.callGuest(8, kMathfAddVector, kForwardRight)) return;
         forwardRight:
             call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
         }
@@ -2369,11 +2283,8 @@ checkStretch:
                 const uint32_t a0Value24 = game9 + v0Value34;
                 const uint32_t a0Value25 = a0Value24 + 0x30;
                 call.leave(v0, v0Value34);
-                call.leave(a0, a0Value25);
-                call.leave64(a1, s1Value10);
-                call.leave64(a2, s3Value9);
+                if (call.callGuest(8, kMathfAddVector, kBackRight, {argIn(a0, a0Value25), argIn64(a1, s1Value10), argIn64(a2, s3Value9)})) return;
             }
-            if (call.callGuest(8, kMathfAddVector, kBackRight)) return;
         backRight:
             call.leave(a2, as<Vehicle>(vehicleSaved)->cs);
         }
@@ -2525,13 +2436,9 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
     }
     if (wide(skidMarksVisible) == 0)
     {
-        call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsEpNode, kHidden)) return;
+        if (call.callGuest(8, kHierSetCsEpNode, kHidden, {argIn(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4)), argIn(a1, 0)})) return;
     hidden:
-        call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kHiddenDone)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kHiddenDone, {argIn(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4)), argIn(a1, 0)})) return;
     hiddenDone:
         call.leave64(ra, as<SkidMarksDrawFrame>(call.sp())->savedRa);
         goto restore;
@@ -2539,12 +2446,9 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
 visible:
     call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
     call.leave(s0, call.reg(v0) + 0x6810);
-    call.move(a1, s0);
-    if (call.callGuest(8, kHierSetCsEpNode, kShown)) return;
+    if (call.callGuest(8, kHierSetCsEpNode, kShown, {argIn64(a1, call.reg64(s0))})) return;
 shown:
-    call.leave(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4));
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetCsDrawMe, kCopyMatrix)) return;
+    if (call.callGuest(8, kHierSetCsDrawMe, kCopyMatrix, {argIn(a0, fieldAt<&TheGame::skidMarksCs>(call.reg(s1) + 0x3a4)), argIn(a1, 1)})) return;
 copyMatrix:
     call.move(a1, s1);
     call.leave(t0, 0);

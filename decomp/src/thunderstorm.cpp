@@ -9,6 +9,8 @@ using tmb::decomp::wide;
 using tmb::decomp::records::Fx;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -79,8 +81,7 @@ TMB_ROUTINE(0x189150, "thunderstormGetCloudPos__FP8_fvector", calls, none)
         a1 = 5
     };
     constexpr uint32_t kCopyVector = 0x1daf88; // mathfCopyVector
-    call.leave(a1, sym::smoothCloudPos);
-    call.jumpGuest(kCopyVector);
+    call.jumpGuest(kCopyVector, {argIn(a1, sym::smoothCloudPos)});
 }
 
 // void thunderstormCreate(_fvector *where, float size): unless a storm is up already (ThunderstormHandle not -1):
@@ -118,10 +119,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         }
         if (handle != 0xffffffffu)
             goto done;
-        call.leave(a0, call.sp());
-        call.leave(a1, 0);
-        call.leave(a2, 0x10);
-        if (call.callGuest(8, kMemset, kCleared))
+        if (call.callGuest(8, kMemset, kCleared, {argIn(a0, call.sp()), argIn(a1, 0), argIn(a2, 0x10)}))
             return;
         [[fallthrough]];
     }
@@ -130,21 +128,14 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         as<ThunderstormCreateFrame>(call.sp())->paramSize = f[20];
         call.move(a1, s1);
         sdata->cloudPos_4fbe10 = fvector;
-        call.move(a0, s0);
-        if (call.callGuest(8, kCopyVector, kCopied))
+        if (call.callGuest(8, kCopyVector, kCopied, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kCopied:
         call.leave(at, kOne);
         f[12] = kOne;
         f[13] = 0;
-        call.move(a0, s0);
-        call.leave(a1, sym::UpDir);
-        call.leave(a2, kStormFx);
-        call.leave(a3, call.sp());
-        call.leave(t0, 0);
-        call.leave(t1, 0);
-        if (call.callGuest(8, kParticleCreateFx, kCreated))
+        if (call.callGuest(8, kParticleCreateFx, kCreated, {argIn64(a0, call.reg64(s0)), argIn(a1, sym::UpDir), argIn(a2, kStormFx), argIn(a3, call.sp()), argIn(t0, 0), argIn(t1, 0)}))
             return;
         [[fallthrough]];
     case kCreated:
@@ -361,10 +352,8 @@ afterTimerGetFieldsLastFrame:
             sdata->LightningStrikeColor = hue_804;
             call.leave(v0, v0Value8);
             call.leave(v1, hue_804);
-            call.leave(a0, a0Value2);
-            call.leave(a1, game);
+            if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound, {argIn(a0, a0Value2), argIn(a1, game)})) return;
         }
-        if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound)) return;
     }
 afterTerminateCloudSound:
     lightningStrikeTarget = sdata->LightningStrikeTarget;
@@ -385,9 +374,8 @@ afterRandPairColor:
         call.leave(at, 0x3e000000);
         call.leave64(v0, pairColorB);
         call.leave64(v1, 0x8808080ull);
-        call.leave(a0, 1);
+        if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs, {argIn(a0, 1)})) return;
     }
-    if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
 afterParticleElectricArcPairs:
     call.move(s3, v0);
     call.leave(v0, sdata->shapeCount);
@@ -407,8 +395,7 @@ afterParticleElectricArcPairs:
     }
     call.leave(a0, call.sp() + offsetof(ThunderstormUpdateFrame, cloudX));
     call.leave(s1, sdata->LightningStrikeShape);
-    call.leave(a2, call.reg(s5) + 0x2cf0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn(a2, call.reg(s5) + 0x2cf0)})) return;
 afterMathfAddVector2:
     lightningNumTargets2 = sdata->LightningNumTargets;
     call.leave(v0, lightningNumTargets2);
@@ -486,8 +473,7 @@ afterMathfAddVector2:
     }
     call.leave(s6, 0x480000);
 sendPairs:
-    call.move(a0, s3);
-    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2)) return;
+    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2, {argIn64(a0, call.reg64(s3))})) return;
 afterParticleGetParticle2:
     {
         const uint64_t fx = call.reg64(v0);
@@ -498,8 +484,7 @@ afterParticleGetParticle2:
     }
     if (static_cast<int64_t>(wide(count)) <= 0)
         goto noPairCount;
-    call.move(a2, sp);
-    if (call.callGuest(8, kF1e22f0, kAfterF1e22f0)) return;
+    if (call.callGuest(8, kF1e22f0, kAfterF1e22f0, {argIn64(a2, call.reg64(sp))})) return;
 afterF1e22f0:
     call.leave(v1, sdata->LightningStrikeTime);
     goto checkGlow;
@@ -528,15 +513,8 @@ afterRandArcColor:
         f[15] = 0x3f000000u;
         call.leave(at, 0x41a00000);
         call.leave(v0, v0Value18);
-        call.leave(a0, sym::lightningStart_805.address);
-        call.leave(a1, sym::lightningEnd_806.address);
-        call.leave64(a2, colour0);
-        call.leave(a3, lightningStrikeColor);
-        call.leave(t0, 3);
-        call.leave(t1, lightningStrikeShape);
-        call.leave(t2, 1);
+        if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc, {argIn(a0, sym::lightningStart_805.address), argIn(a1, sym::lightningEnd_806.address), argIn64(a2, colour0), argIn(a3, lightningStrikeColor), argIn(t0, 3), argIn(t1, lightningStrikeShape), argIn(t2, 1)})) return;
     }
-    if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc)) return;
 afterParticleElectricArc:
     call.leave(v1, sdata->LightningStrikeTime);
     goto checkGlow;

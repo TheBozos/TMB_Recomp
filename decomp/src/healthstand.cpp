@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/HealthStand.h"
 using tmb::decomp::records::HealthStand;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
@@ -265,9 +267,7 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
     {
         if (!resumed)
         {
-            call.leave(a1, kMultiplier);
-            call.move(a0, t0);
-            if (call.callGuest(8, kMulDi3, kStepped))
+            if (call.callGuest(8, kMulDi3, kStepped, {argIn(a1, kMultiplier), argIn64(a0, call.reg64(t0))}))
                 return;
         }
         {
@@ -414,28 +414,22 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
         call.leave(s0, stand);
         call.leave(s1, stand + 0x50);
         call.leave(s2, stand + 0x10);
-        call.move(a0, s1);
-        if (call.callGuest(8, kCopyVector, kCopied))
+        if (call.callGuest(8, kCopyVector, kCopied, {argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     }
     case kCopied:
-        call.move(a1, s4);
-        call.move(a0, s2);
-        if (call.callGuest(8, kCopyMatrix, kMatrixCopied))
+        if (call.callGuest(8, kCopyMatrix, kMatrixCopied, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kMatrixCopied:
-        call.move(a0, s1);
-        call.move(a1, s2);
-        if (call.callGuest(8, kStandInit, kInited))
+        if (call.callGuest(8, kStandInit, kInited, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kInited:
         standInit = call.reg(v0);
         fieldAt<&HealthStandSlot::id>(call.reg(s0) + 0x4) = standInit;
-        call.move(a0, v0);
-        if (call.callGuest(8, kSetPrimed, kPrimed))
+        if (call.callGuest(8, kSetPrimed, kPrimed, {argIn64(a0, call.reg64(v0))}))
             return;
         [[fallthrough]];
     case kPrimed:
@@ -685,11 +679,8 @@ checkArmed:
             f[0] = healthPerFrame;
             as<HealthStandSlot>(healthStandSlot)->healthPerFrame = healthPerFrame;
             call.leave(v0, 2);
-            call.leave(a0, id);
-            call.leave(a1, csPlus16);
-            call.leave64(a2, v1Value);
+            if (call.callGuest(8, kHealthStandSetFiring, kAfterHealthStandSetFiring, {argIn(a0, id), argIn(a1, csPlus16), argIn64(a2, v1Value)})) return;
         }
-        if (call.callGuest(8, kHealthStandSetFiring, kAfterHealthStandSetFiring)) return;
     afterHealthStandSetFiring:
         call.leave(v0, as<HealthStands>(self)->charges);
     }
@@ -1176,10 +1167,8 @@ nextStand:
         const uint64_t germ = sdata->germ;
         as<HealthStand>(healthStandRecord + 0x60)->x = 7u;
         call.leave(v0, 7);
-        call.leave64(a0, germ);
-        call.leave64(a1, 0x41c64e6dull);
+        if (call.callGuest(8, kMuldi3, kAfterMuldi31, {argIn64(a0, germ), argIn64(a1, 0x41c64e6dull)})) return;
     }
-    if (call.callGuest(8, kMuldi3, kAfterMuldi31)) return;
 afterMuldi31:
     {
         const uint64_t germ3 = call.reg64(v0) + 0x3039ull;
@@ -1191,10 +1180,8 @@ afterMuldi31:
         as<HealthStand>(healthStandRecord + 0x60)->y = static_cast<uint32_t>(y2);
         call.leave64(v0, germ3);
         call.leave64(v1, y2);
-        call.leave64(a0, germ3);
-        call.leave64(a1, 0x41c64e6dull);
+        if (call.callGuest(8, kMuldi3, kAfterMuldi32, {argIn64(a0, germ3), argIn64(a1, 0x41c64e6dull)})) return;
     }
-    if (call.callGuest(8, kMuldi3, kAfterMuldi32)) return;
 afterMuldi32:
     {
         const uint64_t germ5 = call.reg64(v0) + 0x3039ull;
@@ -1204,10 +1191,8 @@ afterMuldi32:
         sdata->germ = germ5;
         call.leave64(v0, germ5);
         call.leave64(v1, x3);
-        call.leave64(a0, germ5);
-        call.leave64(a1, 0x41c64e6dull);
+        if (call.callGuest(8, kMuldi3, kAfterMuldi33, {argIn64(a0, germ5), argIn64(a1, 0x41c64e6dull)})) return;
     }
-    if (call.callGuest(8, kMuldi3, kAfterMuldi33)) return;
 afterMuldi33:
     {
         const uint64_t germ6 = call.reg64(v0) + 0x3039ull;
@@ -1332,14 +1317,8 @@ arc:
         f[15] = bozo::fsub(ctx, c0_4, product);
         const uint32_t x2 = as<HealthStand>(healthStandRecord + 0x40)->x;
         call.leave(at, 0x40000000);
-        call.leave64(a0, from2);
-        call.leave64(a1, t2Value2);
-        call.leave64(a2, colour0);
-        call.leave(t0, 1);
-        call.leave(t1, x2);
-        call.leave(t2, 1);
+        if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1, {argIn64(a0, from2), argIn64(a1, t2Value2), argIn64(a2, colour0), argIn(t0, 1), argIn(t1, x2), argIn(t2, 1)})) return;
     }
-    if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc1)) return;
 afterParticleElectricArc1:
     y4 = as<HealthStand>(healthStandRecord + 0x60)->y;
     call.leave(v1, y4);
@@ -1475,15 +1454,8 @@ nextArc:
             const uint64_t colour1 = call.reg64(s5) | 0xf0ull;
             call.leave(at, 0x3f400000);
             call.leave64(v0, germ4);
-            call.leave64(a0, from);
-            call.leave(a1, fireTarget);
-            call.leave64(a2, 0xffffffff80f06060ull);
-            call.leave64(a3, colour1);
-            call.leave(t0, 5);
-            call.leave64(t1, seed);
-            call.leave(t2, 2);
+            if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2, {argIn64(a0, from), argIn(a1, fireTarget), argIn64(a2, 0xffffffff80f06060ull), argIn64(a3, colour1), argIn(t0, 5), argIn64(t1, seed), argIn(t2, 2)})) return;
         }
-        if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2)) return;
     afterParticleElectricArc2:
         call.leave(s0, corner + 0x10);
         corner = call.reg(s0);
@@ -1725,8 +1697,7 @@ signalPrimed:
     call.leave(v0, 0xa00);
     call.leave64(a0, bozo::madd(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(a0, call.reg(s3) + call.reg(a0));
-    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal1)) return;
+    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal1, {argIn(a0, call.reg(s3) + call.reg(a0))})) return;
 afterAddRadarSignal1:
     {
         const uint32_t v1Value = call.reg(s3) + 0x150000u;
@@ -1772,23 +1743,17 @@ afterFptodp:
     call.leave(a0, inertSeconds2);
     call.leave(v1, 0x3c);
     call.move(s0, v0);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, inertSeconds2, 0x3cu));
-    if (call.callGuest(8, kLitodp, kAfterLitodp)) return;
+    if (call.callGuest(8, kLitodp, kAfterLitodp, {argIn64(a0, bozo::mult(ctx->hi, ctx->lo, inertSeconds2, 0x3cu))})) return;
 afterLitodp:
     {
         const uint64_t a0Value2 = 0xffc0ull << 46;
         const uint64_t v0Value6 = call.reg64(v0);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, v0Value6);
+        if (call.callGuest(8, kDpdiv, kAfterDpdiv, {argIn64(a0, a0Value2), argIn64(a1, v0Value6)})) return;
     }
-    if (call.callGuest(8, kDpdiv, kAfterDpdiv)) return;
 afterDpdiv:
-    call.move(a0, s0);
-    call.move(a1, v0);
-    if (call.callGuest(8, kDpadd, kAfterDpadd)) return;
+    if (call.callGuest(8, kDpadd, kAfterDpadd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
 afterDpadd:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
+    if (call.callGuest(8, kDptofp, kAfterDptofp, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp:
     {
         const uint32_t game = sdata->game;
@@ -1818,8 +1783,7 @@ signalInert:
     call.leave(v0, 0xa00);
     call.leave64(a0, bozo::madd(ctx->hi, ctx->lo, call.reg(s3), 0xa00u));
     call.leave(s3, call.reg(s3) + 1);
-    call.leave(a0, call.reg(s0) + call.reg(a0));
-    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal2)) return;
+    if (call.callGuest(8, kAddRadarSignal, kAfterAddRadarSignal2, {argIn(a0, call.reg(s0) + call.reg(a0))})) return;
 afterAddRadarSignal2:
     {
         const uint32_t v1Value3 = call.reg(s0) + 0x150000u;
@@ -1862,8 +1826,7 @@ checkCountdown:
     call.write<uint32_t>(stand, 0);
     if (wide(charges3) == 0)
         goto readState;
-    call.leave(a0, call.read<uint32_t>(stand + 4));
-    if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed)) return;
+    if (call.callGuest(8, kHealthStandSetPrimed, kAfterHealthStandSetPrimed, {argIn(a0, call.read<uint32_t>(stand + 4))})) return;
 afterHealthStandSetPrimed:
     call.leave(a2, call.read<uint32_t>(stand));
     goto sound;
@@ -1886,10 +1849,7 @@ firing:
     }
     if (wide(destructible0) != 0)
     {
-        call.move(a0, sp);
-        call.leave(a1, 0);
-        call.leave(a2, 0x10);
-        if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
+        if (call.callGuest(8, kMemset21d0b8, kAfterClear, {argIn64(a0, call.reg64(sp)), argIn(a1, 0), argIn(a2, 0x10)})) return;
     afterClear:
         {
             f[0] = 0x3f800000u;
@@ -1913,15 +1873,8 @@ firing:
             const uint32_t carId = as<Vehicle>(vehicle3)->carId;
             const uint32_t driveAnglesAt = vehicle3 + offsetof(Vehicle, driveAngles);
             const uint32_t positionAt = vehicle3 + offsetof(Vehicle, position);
-            call.leave(a0, destructible02);
-            call.leave64(a1, a1Value);
-            call.leave(a2, a2Value);
-            call.leave(a3, 0);
-            call.leave(t0, carId);
-            call.leave(t1, positionAt);
-            call.leave(t2, driveAnglesAt);
+            if (call.callGuest(8, kVehicleTakeHit, kAfterVehicleTakeHit, {argIn(a0, destructible02), argIn64(a1, a1Value), argIn(a2, a2Value), argIn(a3, 0), argIn(t0, carId), argIn(t1, positionAt), argIn(t2, driveAnglesAt)})) return;
         }
-        if (call.callGuest(8, kVehicleTakeHit, kAfterVehicleTakeHit)) return;
     }
 afterVehicleTakeHit:
     call.leave(v0, call.read<uint32_t>(stand + 8));

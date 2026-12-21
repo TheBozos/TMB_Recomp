@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/hierhead.h"
 
@@ -65,8 +66,7 @@ TMB_ROUTINE(0x1151b0, "CityInitAfter__Fv", calls, none)
     if (call.from != kCreated)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, 1);
-        if (call.callGuest(8, kPrecipitationCreate, kCreated))
+        if (call.callGuest(8, kPrecipitationCreate, kCreated, {argIn(a0, 1)}))
             return;
     }
     call.leave(at, kRain);

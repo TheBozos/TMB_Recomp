@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/Combo.h"
 using tmb::decomp::records::Combo;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -1647,130 +1649,104 @@ afterInputGetInput1:
         const uint32_t inputPad2 = as<Combo>(self)->inputPad;
         sdata->upPressed = upPressed2;
         call.leave(v0, upPressed2);
-        call.leave(a0, 0x40);
-        call.leave(a1, inputPad2);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2, {argIn(a0, 0x40), argIn(a1, inputPad2)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2)) return;
 afterInputGetInput2:
     {
         const uint32_t downPressed2 = 0 < call.reg64(v0);
         const uint32_t inputPad3 = as<Combo>(self)->inputPad;
         sdata->downPressed = downPressed2;
         call.leave(v0, downPressed2);
-        call.leave(a0, 0x80);
-        call.leave(a1, inputPad3);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput3, {argIn(a0, 0x80), argIn(a1, inputPad3)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput3)) return;
 afterInputGetInput3:
     {
         const uint32_t leftPressed2 = 0 < call.reg64(v0);
         const uint32_t inputPad4 = as<Combo>(self)->inputPad;
         sdata->leftPressed = leftPressed2;
         call.leave(v0, leftPressed2);
-        call.leave(a0, 0x20);
-        call.leave(a1, inputPad4);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput4, {argIn(a0, 0x20), argIn(a1, inputPad4)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput4)) return;
 afterInputGetInput4:
     {
         const uint32_t rightPressed2 = 0 < call.reg64(v0);
         const uint32_t inputPad5 = as<Combo>(self)->inputPad;
         sdata->rightPressed = rightPressed2;
         call.leave(v0, rightPressed2);
-        call.leave(a0, 0x1000);
-        call.leave(a1, inputPad5);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5, {argIn(a0, 0x1000), argIn(a1, inputPad5)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5)) return;
 afterInputGetInput5:
     {
         const uint32_t trianglePressed = 0 < call.reg64(v0);
         const uint32_t inputPad6 = as<Combo>(self)->inputPad;
         sdata->trianglePressed = trianglePressed;
         call.leave(v0, trianglePressed);
-        call.leave(a0, 0x2000);
-        call.leave(a1, inputPad6);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput6, {argIn(a0, 0x2000), argIn(a1, inputPad6)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput6)) return;
 afterInputGetInput6:
     {
         const uint32_t circlePressed = 0 < call.reg64(v0);
         const uint32_t inputPad7 = as<Combo>(self)->inputPad;
         sdata->circlePressed = circlePressed;
         call.leave(v0, circlePressed);
-        call.leave(a0, 0x4000);
-        call.leave(a1, inputPad7);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput7, {argIn(a0, 0x4000), argIn(a1, inputPad7)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput7)) return;
 afterInputGetInput7:
     {
         const uint32_t xPressed = 0 < call.reg64(v0);
         const uint32_t inputPad8 = as<Combo>(self)->inputPad;
         sdata->xPressed = xPressed;
         call.leave(v0, xPressed);
-        call.leave64(a0, 0x8000ull);
-        call.leave(a1, inputPad8);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput8, {argIn64(a0, 0x8000ull), argIn(a1, inputPad8)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput8)) return;
 afterInputGetInput8:
     {
         const uint32_t squarePressed = 0 < call.reg64(v0);
         const uint32_t inputPad9 = as<Combo>(self)->inputPad;
         sdata->squarePressed = squarePressed;
         call.leave(v0, squarePressed);
-        call.leave(a0, 0x400);
-        call.leave(a1, inputPad9);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput9, {argIn(a0, 0x400), argIn(a1, inputPad9)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput9)) return;
 afterInputGetInput9:
     {
         const uint32_t l1Pressed2 = 0 < call.reg64(v0);
         const uint32_t inputPad10 = as<Combo>(self)->inputPad;
         sdata->L1Pressed = l1Pressed2;
         call.leave(v1, l1Pressed2);
-        call.leave(a0, 0x100);
-        call.leave(a1, inputPad10);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput10, {argIn(a0, 0x100), argIn(a1, inputPad10)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput10)) return;
 afterInputGetInput10:
     {
         const uint32_t l2Pressed = 0 < call.reg64(v0);
         const uint32_t inputPad11 = as<Combo>(self)->inputPad;
         sdata->L2Pressed = l2Pressed;
         call.leave(v0, l2Pressed);
-        call.leave(a0, 0x800);
-        call.leave(a1, inputPad11);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput11, {argIn(a0, 0x800), argIn(a1, inputPad11)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput11)) return;
 afterInputGetInput11:
     {
         const uint32_t r1Pressed = 0 < call.reg64(v0);
         const uint32_t inputPad12 = as<Combo>(self)->inputPad;
         sdata->R1Pressed = r1Pressed;
         call.leave(v0, r1Pressed);
-        call.leave(a0, 0x200);
-        call.leave(a1, inputPad12);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput12, {argIn(a0, 0x200), argIn(a1, inputPad12)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput12)) return;
 afterInputGetInput12:
     {
         const uint32_t r2Pressed = 0 < call.reg64(v0);
         const uint32_t inputPad13 = as<Combo>(self)->inputPad;
         sdata->R2Pressed = r2Pressed;
         call.leave(v0, r2Pressed);
-        call.leave(a0, 1);
-        call.leave(a1, inputPad13);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput13, {argIn(a0, 1), argIn(a1, inputPad13)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput13)) return;
 afterInputGetInput13:
     {
         const uint32_t selectPressed = 0 < call.reg64(v0);
         const uint32_t inputPad14 = as<Combo>(self)->inputPad;
         sdata->selectPressed = selectPressed;
         call.leave(v0, selectPressed);
-        call.leave(a0, 2);
-        call.leave(a1, inputPad14);
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput14, {argIn(a0, 2), argIn(a1, inputPad14)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput14)) return;
 afterInputGetInput14:
     {
         const uint32_t historyFrame = as<Combo>(self)->historyFrame;
@@ -1800,13 +1776,8 @@ afterInputGetInput14:
         as<Combo>(combo7)->dpadRightHistory[0] = rightPressed;
         call.leave(v0, rightPressed);
         call.leave(v1, combo7);
-        call.leave(a0, 2);
-        call.leave(a1, inputPad15);
-        call.leave(a2, upPressed);
-        call.leave(a3, downPressed);
-        call.leave(t0, leftPressed);
+        if (call.callGuest(8, kInputFixAnalogValue, kAfterInputFixAnalogValue1, {argIn(a0, 2), argIn(a1, inputPad15), argIn(a2, upPressed), argIn(a3, downPressed), argIn(t0, leftPressed)})) return;
     }
-    if (call.callGuest(8, kInputFixAnalogValue, kAfterInputFixAnalogValue1)) return;
 afterInputFixAnalogValue1:
     {
         const uint64_t joyStick = call.reg64(v0);
@@ -1855,9 +1826,7 @@ afterInputFixAnalogValue1:
         }
     }
 analogY:
-    call.leave(a1, as<Combo>(self)->inputPad);
-    call.leave(a0, 3);
-    if (call.callGuest(8, kInputFixAnalogValue, kAfterInputFixAnalogValue2)) return;
+    if (call.callGuest(8, kInputFixAnalogValue, kAfterInputFixAnalogValue2, {argIn(a1, as<Combo>(self)->inputPad), argIn(a0, 3)})) return;
 afterInputFixAnalogValue2:
     {
         const uint64_t joyStick2 = call.reg64(v0);
@@ -2149,8 +2118,7 @@ checkCode:
 codeFound:
     as<Combo>(self)->comboCode = call.reg(v1);
 clearCode:
-    call.move(a0, s0);
-    if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode1)) return;
+    if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode1, {argIn64(a0, call.reg64(s0))})) return;
 afterClearSecretCode1:
      goto codeTime;
 waitRelease:
@@ -2246,8 +2214,7 @@ afterTimerGetFieldsLastFrame:
     }
     if (wide(v0Value29) == 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode2)) return;
+        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode2, {argIn64(a0, call.reg64(s0))})) return;
     }
 afterClearSecretCode2:
     {
@@ -2261,8 +2228,7 @@ afterClearSecretCode2:
     }
     else
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode3)) return;
+        if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode3, {argIn64(a0, call.reg64(s0))})) return;
     afterClearSecretCode3:
         call.leave(v0, as<Combo>(self)->combosActive);
     }
@@ -2272,20 +2238,15 @@ afterClearSecretCode2:
         if (c)
             goto checkIdle;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckShieldCombo, kAfterCheckShieldCombo)) return;
+    if (call.callGuest(8, kCheckShieldCombo, kAfterCheckShieldCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckShieldCombo:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckCloakCombo, kAfterCheckCloakCombo)) return;
+    if (call.callGuest(8, kCheckCloakCombo, kAfterCheckCloakCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckCloakCombo:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckFreezeCombo, kAfterCheckFreezeCombo)) return;
+    if (call.callGuest(8, kCheckFreezeCombo, kAfterCheckFreezeCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckFreezeCombo:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckRearFireCombo, kAfterCheckRearFireCombo)) return;
+    if (call.callGuest(8, kCheckRearFireCombo, kAfterCheckRearFireCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckRearFireCombo:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckDropMineCombo, kAfterCheckDropMineCombo)) return;
+    if (call.callGuest(8, kCheckDropMineCombo, kAfterCheckDropMineCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckDropMineCombo:
     launcherWeapon = as<Vehicle>(vehicle)->launcherWeapon;
     call.leave(v1, launcherWeapon);
@@ -2295,8 +2256,7 @@ afterCheckDropMineCombo:
         if (c)
             goto checkSpecial;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckGasCanCombo, kAfterCheckGasCanCombo)) return;
+    if (call.callGuest(8, kCheckGasCanCombo, kAfterCheckGasCanCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckGasCanCombo:
     call.leave(v1, as<Vehicle>(vehicle)->launcherWeapon);
     call.leave(v0, 1);
@@ -2306,17 +2266,13 @@ checkSpecial:
         call.leave(v0, as<Combo>(self)->framesSinceInit);
         goto countFrames;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckSpecUpCombo, kAfterCheckSpecUpCombo)) return;
+    if (call.callGuest(8, kCheckSpecUpCombo, kAfterCheckSpecUpCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckSpecUpCombo:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckSpecDownCombo, kAfterCheckSpecDownCombo)) return;
+    if (call.callGuest(8, kCheckSpecDownCombo, kAfterCheckSpecDownCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckSpecDownCombo:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckSpecLeftCombo, kAfterCheckSpecLeftCombo)) return;
+    if (call.callGuest(8, kCheckSpecLeftCombo, kAfterCheckSpecLeftCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckSpecLeftCombo:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCheckSpecRightCombo, kAfterCheckSpecRightCombo)) return;
+    if (call.callGuest(8, kCheckSpecRightCombo, kAfterCheckSpecRightCombo, {argIn64(a0, call.reg64(s0))})) return;
 afterCheckSpecRightCombo:
     call.leave(v0, as<Combo>(self)->framesSinceInit);
     goto countFrames;

@@ -10,6 +10,8 @@ using tmb::decomp::records::GameBss;
 using tmb::decomp::records::HdCurStack;
 using tmb::decomp::records::HdStack;
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/AnimChannelArray.h"
 #include "records/CsList.h"
 #include "records/HierColPlane.h"
@@ -478,10 +480,7 @@ TMB_ROUTINE(0x1c4ec0, "hdCsToCsTest__FP12_hdCsTestPtsP3_csP8_fvectorPA3_A3_fP9_h
         call.move(t1, a2);
         if (wide(cs) == 0 || a1Value2 == 0)
         {
-            call.leave(a0, kBadCs);
-            call.leave(a1, as<HierCsPool>(cs)->epNode);
-            call.move(a2, s2);
-            if (call.callGuest(8, kPrintf, kReported))
+            if (call.callGuest(8, kPrintf, kReported, {argIn(a0, kBadCs), argIn(a1, as<HierCsPool>(cs)->epNode), argIn64(a2, call.reg64(s2))}))
                 return;
             goto done;
         }
@@ -534,23 +533,15 @@ direction:
         call.leave(s1, hierCsPool + 0x20);
         if (wide(epNode2) == 0)
             goto one;
-        call.leave(a0, sym::hdMatStack_512770);
-        call.move(a1, s1);
-        if (call.callGuest(8, kCopyMatrix, kMatrix))
+        if (call.callGuest(8, kCopyMatrix, kMatrix, {argIn(a0, sym::hdMatStack_512770), argIn64(a1, call.reg64(s1))}))
             return;
     }
 matrix:
-    call.leave(a1, sdata->hdTestPt_4fbe4c);
-    call.move(a0, sp);
-    call.leave(a2, hierCsPool + 0x10);
-    if (call.callGuest(8, kSubVector, kOffset))
+    if (call.callGuest(8, kSubVector, kOffset, {argIn(a1, sdata->hdTestPt_4fbe4c), argIn64(a0, call.reg64(sp)), argIn(a2, hierCsPool + 0x10)}))
         return;
 offset:
     call.leave(s0, stackVector);
-    call.move(a0, s1);
-    call.move(a1, sp);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMulVec, kLocal))
+    if (call.callGuest(8, kMulVec, kLocal, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s0))}))
         return;
 local:
     {
@@ -722,10 +713,7 @@ setCorner:
     if (call.callGuest(8, kSetVector, kSet))
         return;
 set:
-    call.move(a0, sp);
-    call.move(a1, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kAddVector, kAdded))
+    if (call.callGuest(8, kAddVector, kAdded, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))}))
         return;
 added:
     call.leave(v0, sdata->colGrid);
@@ -738,10 +726,7 @@ corner3:
     if (call.callGuest(8, kSetVector, kSetLast))
         return;
 setLast:
-    call.move(a0, sp);
-    call.move(a1, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kAddVector, kAddedLast))
+    if (call.callGuest(8, kAddVector, kAddedLast, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))}))
         return;
 addedLast:
     call.leave(v0, sdata->colGrid);
@@ -976,37 +961,22 @@ point:
         goto next;
     }
     // type: a1 HdCsTestPts
-    call.leave(a0, as<HdCsTestPts>(call.reg(a1))->cs + 0x20);
-    call.move(a2, sp);
-    call.leave(a1, call.reg(a1) + call.reg(s4));
-    if (call.callGuest(8, kMulTransVec, kLocalPt))
+    if (call.callGuest(8, kMulTransVec, kLocalPt, {argIn(a0, as<HdCsTestPts>(call.reg(a1))->cs + 0x20), argIn64(a2, call.reg64(sp)), argIn(a1, call.reg(a1) + call.reg(s4))}))
         return;
 localPt:
     call.leave(s2, sym::hdWsTestPt);
-    call.leave(a1, sdata->hdTestPt_4fbe4c);
-    call.move(a2, sp);
-    call.move(a0, s2);
-    if (call.callGuest(8, kAddVector, kWsPt))
+    if (call.callGuest(8, kAddVector, kWsPt, {argIn(a1, sdata->hdTestPt_4fbe4c), argIn64(a2, call.reg64(sp)), argIn64(a0, call.reg64(s2))}))
         return;
 wsPt:
-    call.move(a2, sp);
-    call.leave(a0, sdata->hdPrevMat_4fbe54);
-    call.leave(a1, sdata->hdCsTestPts_4fbe48 + call.reg(s4));
-    if (call.callGuest(8, kMulTransVec, kLocalPrev))
+    if (call.callGuest(8, kMulTransVec, kLocalPrev, {argIn64(a2, call.reg64(sp)), argIn(a0, sdata->hdPrevMat_4fbe54), argIn(a1, sdata->hdCsTestPts_4fbe48 + call.reg(s4))}))
         return;
 localPrev:
     call.leave(s1, sym::hdWsPrevPt);
-    call.leave(a1, sdata->hdPrevPt_4fbe50);
-    call.move(a2, sp);
-    call.move(a0, s1);
-    if (call.callGuest(8, kAddVector, kWsPrev))
+    if (call.callGuest(8, kAddVector, kWsPrev, {argIn(a1, sdata->hdPrevPt_4fbe50), argIn64(a2, call.reg64(sp)), argIn64(a0, call.reg64(s1))}))
         return;
 wsPrev:
     call.leave(s0, call.sp() + offsetof(HdTerrainFrame, hitRecord));
-    call.leave(a1, 0);
-    call.move(a0, s0);
-    call.leave(a2, 0x40);
-    if (call.callGuest(8, kMemset, kCleared))
+    if (call.callGuest(8, kMemset, kCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s0)), argIn(a2, 0x40)}))
         return;
 cleared:
     call.leave(v1, sdata->hdCsTestPts_4fbe48 + call.reg(s3));
@@ -1016,9 +986,7 @@ cleared:
     {
         call.leave(at, kFive);
         f[12] = kFive;
-        call.move(a1, s0);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kGetHat, kHat))
+        if (call.callGuest(8, kGetHat, kHat, {argIn64(a1, call.reg64(s0)), argIn(a2, 0)}))
             return;
     hat:
         recordHeight = as<HdTerrainFrame>(call.sp())->recordHeight;
@@ -1039,16 +1007,14 @@ cleared:
     }
     else
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kGetQuickHat, kQuickHat))
+        if (call.callGuest(8, kGetQuickHat, kQuickHat, {argIn64(a0, call.reg64(s1))}))
             return;
     quickHat:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
         call.leave(a1, sdata->hdPrevPt_4fbe50);
         if (bozo::fcond(ctx))
         {
-            call.move(a0, s5);
-            if (call.callGuest(8, kCopyVector, kCopied))
+            if (call.callGuest(8, kCopyVector, kCopied, {argIn64(a0, call.reg64(s5))}))
                 return;
         copied:
             raisedZ = as<HdTerrainFrame>(call.sp())->raisedZ;
@@ -1066,10 +1032,7 @@ cleared:
             call.leave(v0, drv_hdByte(call, call.sp() + offsetof(HdTerrainFrame, recordHit)));
             goto hit;
         }
-        call.move(a0, s1);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        if (call.callGuest(8, kCollision, kCollided))
+        if (call.callGuest(8, kCollision, kCollided, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))}))
             return;
     }
 collided:
@@ -1123,16 +1086,10 @@ next:
     }
 single:
     call.leave(s0, call.sp() + offsetof(HdTerrainFrame, hitRecord));
-    call.leave(a1, 0);
-    call.move(a0, s0);
-    call.leave(a2, 0x40);
-    if (call.callGuest(8, kMemset, kOneCleared))
+    if (call.callGuest(8, kMemset, kOneCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s0)), argIn(a2, 0x40)}))
         return;
 oneCleared:
-    call.leave(a0, sdata->hdPrevPt_4fbe50);
-    call.move(a2, s0);
-    call.leave(a1, sdata->hdTestPt_4fbe4c);
-    if (call.callGuest(8, kCollision, kOneCollided))
+    if (call.callGuest(8, kCollision, kOneCollided, {argIn(a0, sdata->hdPrevPt_4fbe50), argIn64(a2, call.reg64(s0)), argIn(a1, sdata->hdTestPt_4fbe4c)}))
         return;
 oneCollided:
     call.leave(v1, drv_hdByte(call, call.sp() + offsetof(HdTerrainFrame, recordHit)));
@@ -1328,10 +1285,7 @@ cleared:
         goto grids;
     }
 clearOne:
-    call.leave(a0, sdata->hdResult_4fbe58);
-    call.leave(a1, 0);
-    call.leave(a2, 0x40);
-    if (call.callGuest(8, kMemset, kGrids))
+    if (call.callGuest(8, kMemset, kGrids, {argIn(a0, sdata->hdResult_4fbe58), argIn(a1, 0), argIn(a2, 0x40)}))
         return;
 grids:
     if (call.callGuest(8, kColGrid, kGridDone))
@@ -1388,23 +1342,15 @@ listCs:
         call.leave(a0, 0x510000);
         if (wide(word) == wide(hdIgnoreInteractive_4fbe60))
             goto listSkip;
-        call.leave(a1, call.reg(a1) + 0x20);
-        call.leave(a0, sym::hdMatStack_512770);
-        if (call.callGuest(8, kCopyMatrix, kListMatrix))
+        if (call.callGuest(8, kCopyMatrix, kListMatrix, {argIn(a1, call.reg(a1) + 0x20), argIn(a0, sym::hdMatStack_512770)}))
             return;
     listMatrix:
-        call.move(a0, sp);
-        call.leave(a1, sdata->hdTestPt_4fbe4c);
-        call.leave(a2, sdata->hdCsBeingTested_4fbe5c + 0x10);
-        if (call.callGuest(8, kSubVector, kListOffset))
+        if (call.callGuest(8, kSubVector, kListOffset, {argIn64(a0, call.reg64(sp)), argIn(a1, sdata->hdTestPt_4fbe4c), argIn(a2, sdata->hdCsBeingTested_4fbe5c + 0x10)}))
             return;
     listOffset:
         call.leave(s0, stackVector);
         record = call.reg(s0);
-        call.move(a1, sp);
-        call.leave(a0, sdata->hdCsBeingTested_4fbe5c + 0x20);
-        call.move(a2, s0);
-        if (call.callGuest(8, kMulVec, kListLocal))
+        if (call.callGuest(8, kMulVec, kListLocal, {argIn64(a1, call.reg64(sp)), argIn(a0, sdata->hdCsBeingTested_4fbe5c + 0x20), argIn64(a2, call.reg64(s0))}))
             return;
     listLocal:
         {
@@ -1414,11 +1360,7 @@ listCs:
             call.leave64(a3, 0xfffffffff800ffffull);
             call.leave(a0, sdata->hdCsBeingTested_4fbe5c);
             call.leave64(v0, drv_hdMarkStack(call, entry));
-            call.move(a2, s0);
-            call.leave(a1, 0);
-            call.leave(a3, 1);
-            call.leave(t0, 0);
-            if (call.callGuest(8, kPush, kListPushed))
+            if (call.callGuest(8, kPush, kListPushed, {argIn64(a2, call.reg64(s0)), argIn(a1, 0), argIn(a3, 1), argIn(t0, 0)}))
                 return;
         }
     listPushed:
@@ -1473,10 +1415,7 @@ gridCs:
 cellsAt:
     call.leave(s4, call.sp() + offsetof(HdHierFrame, gridCells));
 cellsCall:
-    call.leave(a0, sdata->hdTestPt_4fbe4c);
-    call.move(a1, s4);
-    call.leave(a2, call.sp() + offsetof(HdHierFrame, cellCount));
-    if (call.callGuest(8, kSphereGridCells, kCells))
+    if (call.callGuest(8, kSphereGridCells, kCells, {argIn(a0, sdata->hdTestPt_4fbe4c), argIn64(a1, call.reg64(s4)), argIn(a2, call.sp() + offsetof(HdHierFrame, cellCount))}))
         return;
 cells:
     {
@@ -1582,21 +1521,14 @@ cellCs:
         if (wide(hdTraceId) == call.reg64(v1))
             goto cellSkip;
         as<HierCsPool>(cs)->hdTraceId = call.reg(v1);
-        call.leave(a1, cs + 0x20);
-        if (call.callGuest(8, kCopyMatrix, kCellMatrix))
+        if (call.callGuest(8, kCopyMatrix, kCellMatrix, {argIn(a1, cs + 0x20)}))
             return;
     }
 cellMatrix:
-    call.move(a0, sp);
-    call.leave(a1, sdata->hdTestPt_4fbe4c);
-    call.leave(a2, sdata->hdCsBeingTested_4fbe5c + 0x10);
-    if (call.callGuest(8, kSubVector, kCellOffset))
+    if (call.callGuest(8, kSubVector, kCellOffset, {argIn64(a0, call.reg64(sp)), argIn(a1, sdata->hdTestPt_4fbe4c), argIn(a2, sdata->hdCsBeingTested_4fbe5c + 0x10)}))
         return;
 cellOffset:
-    call.move(a1, sp);
-    call.move(a2, s2);
-    call.leave(a0, sdata->hdCsBeingTested_4fbe5c + 0x20);
-    if (call.callGuest(8, kMulVec, kCellLocal))
+    if (call.callGuest(8, kMulVec, kCellLocal, {argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s2)), argIn(a0, sdata->hdCsBeingTested_4fbe5c + 0x20)}))
         return;
 cellLocal:
     call.leave64(v1, 0xffffc000ffffffffull);
@@ -1604,11 +1536,7 @@ cellLocal:
     call.leave64(a2, 0xfffffffff800ffffull);
     call.leave(a0, sdata->hdCsBeingTested_4fbe5c);
     call.leave64(v0, drv_hdMarkStack(call, call.reg(s3)));
-    call.leave(a1, 0);
-    call.move(a2, s2);
-    call.leave(a3, 1);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kPush, kCellPushed))
+    if (call.callGuest(8, kPush, kCellPushed, {argIn(a1, 0), argIn64(a2, call.reg64(s2)), argIn(a3, 1), argIn(t0, 0)}))
         return;
 cellPushed:
     call.leave(a0, sdata->hdCsBeingTested_4fbe5c);
@@ -1939,11 +1867,8 @@ corner1Set:
         const uint32_t cs2 = as<HdCsTestPts>(hdCsTestPts2)->cs;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, hdCsTestPts2);
-        call.leave64(a0, s0Value);
-        call.leave(a1, cs2Plus16);
-        call.leave64(a2, s0Value2);
+        if (call.callGuest(8, kMathfAddVector, kCorner1Moved, {argIn64(a0, s0Value), argIn(a1, cs2Plus16), argIn64(a2, s0Value2)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kCorner1Moved)) return;
 corner1Moved:
     colGrid9 = sdata->colGrid;
     call.leave(v0, colGrid9);
@@ -2023,11 +1948,8 @@ corner2Set:
         const uint32_t cs3 = as<HdCsTestPts>(hdCsTestPts3)->cs;
         const uint32_t cs3Plus16 = cs3 + 0x10;
         call.leave(v0, hdCsTestPts3);
-        call.leave64(a0, s0Value3);
-        call.leave(a1, cs3Plus16);
-        call.leave64(a2, s0Value4);
+        if (call.callGuest(8, kMathfAddVector, kCorner2Moved, {argIn64(a0, s0Value3), argIn(a1, cs3Plus16), argIn64(a2, s0Value4)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kCorner2Moved)) return;
 corner2Moved:
     colGrid11 = sdata->colGrid;
     call.leave(v0, colGrid11);
@@ -2124,11 +2046,8 @@ corner3Set:
         const uint32_t cs4 = as<HdCsTestPts>(hdCsTestPts4)->cs;
         const uint32_t cs4Plus16 = cs4 + 0x10;
         call.leave(v0, hdCsTestPts4);
-        call.leave64(a0, s0Value5);
-        call.leave(a1, cs4Plus16);
-        call.leave64(a2, s0Value6);
+        if (call.callGuest(8, kMathfAddVector, kCorner3Moved, {argIn64(a0, s0Value5), argIn(a1, cs4Plus16), argIn64(a2, s0Value6)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kCorner3Moved)) return;
 corner3Moved:
     colGrid13 = sdata->colGrid;
     call.leave(v0, colGrid13);
@@ -2230,11 +2149,8 @@ corner4Set:
         const uint32_t cs5 = as<HdCsTestPts>(hdCsTestPts5)->cs;
         const uint32_t cs5Plus16 = cs5 + 0x10;
         call.leave(v0, hdCsTestPts5);
-        call.leave64(a0, s0Value7);
-        call.leave(a1, cs5Plus16);
-        call.leave64(a2, s0Value7);
+        if (call.callGuest(8, kMathfAddVector, kCorner4Moved, {argIn64(a0, s0Value7), argIn(a1, cs5Plus16), argIn64(a2, s0Value7)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kCorner4Moved)) return;
 corner4Moved:
     colGrid15 = sdata->colGrid;
     call.leave(a2, colGrid15);
@@ -2457,14 +2373,10 @@ gridEntry:
         call.write<uint16_t>(call.reg(s0) + 0x28, 0);
         call.leave64(v0, nodeFields10);
         call.leave(v1, 0x510000);
-        call.leave(a0, sym::hdMatStack_512770.address);
-        call.leave64(a1, 0xfffffffff800ffffull);
+        if (call.callGuest(8, kMathfUnitMatrix, kStackReset, {argIn(a0, sym::hdMatStack_512770.address), argIn64(a1, 0xfffffffff800ffffull)})) return;
     }
-    if (call.callGuest(8, kMathfUnitMatrix, kStackReset)) return;
 stackReset:
-    call.leave(a1, sdata->hdTestPt_4fbe4c);
-    call.leave(a0, call.reg(s0) + 0x10);
-    if (call.callGuest(8, kMathfCopyVector, kPointSet)) return;
+    if (call.callGuest(8, kMathfCopyVector, kPointSet, {argIn(a1, sdata->hdTestPt_4fbe4c), argIn(a0, call.reg(s0) + 0x10)})) return;
 pointSet:
     {
         const uint32_t nodes = as<HierGridCell>(hierGridCell)->nodes;
@@ -2548,9 +2460,7 @@ type1:
             }
             f[12] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radius);
             f[13] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s0))->radiusSq);
-            call.leave(a1, call.reg(a1) + 0x2740);
-            call.leave(a0, call.reg(s0) + 0x10);
-            if (call.callGuest(8, kHdSphereTest, kSphereTested)) return;
+            if (call.callGuest(8, kHdSphereTest, kSphereTested, {argIn(a1, call.reg(a1) + 0x2740), argIn(a0, call.reg(s0) + 0x10)})) return;
         }
     }
 sphereTested:
@@ -2730,10 +2640,7 @@ type4:
     }
     if (call.callGuest(8, kMathfCopyVector, kTransformCopied)) return;
 transformCopied:
-    call.move(a1, s1);
-    call.move(a2, s0);
-    call.move(a0, s5);
-    if (call.callGuest(8, kMulVec, kTransformApplied)) return;
+    if (call.callGuest(8, kMulVec, kTransformApplied, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s5))})) return;
 transformApplied:
     {
         hdMatIdx_4fbe6c = sdata->hdMatIdx_4fbe6c;
@@ -2754,11 +2661,8 @@ transformApplied:
             sdata->hdMatIdx_4fbe6c = hdMatIdx_4fbe6c3;
             call.leave(v0, v0Value34);
             call.leave(v1, hdMatIdx_4fbe6c3);
-            call.leave(a0, a0Value18);
-            call.leave(a1, a1Value15);
-            call.leave64(a2, s5Value2);
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, a0Value18), argIn(a1, a1Value15), argIn64(a2, s5Value2)})) return;
         }
-        if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed)) return;
     }
 matrixPushed:
     {
@@ -2980,10 +2884,8 @@ type17:
         const uint32_t nodes10 = as<HierNodeList>(hierNodeList8)->nodes;
         const uint32_t next = call.reg(a2) + a1Value20;
         call.leave(v0, hierNodeList8);
-        call.leave(a0, nodes10);
-        call.leave(a1, next);
+        if (call.callGuest(8, kHdAnimTransNode, kAnimDone, {argIn(a0, nodes10), argIn(a1, next)})) return;
     }
-    if (call.callGuest(8, kHdAnimTransNode, kAnimDone)) return;
 animDone:
     call.leave(a2, as<HierGridCell>(hierGridCell)->nodes);
     if (call.reg64(v0) != 0)
@@ -3089,9 +2991,8 @@ restPushed:
         sdata->csTraverse_4fb860 = 0;
         const uint32_t nodes16 = nodes13 + call.reg(s0);
         sdata->tracingGrid_4fbe74 = 0;
-        call.leave(a0, nodes16);
+        if (call.callGuest(8, kHdTraverse, kTraversed, {argIn(a0, nodes16)})) return;
     }
-    if (call.callGuest(8, kHdTraverse, kTraversed)) return;
 traversed:
     call.leave(s6, as<HierGridCell>(hierGridCell)->next);
     hierGridCell = call.reg(s6);
@@ -3356,8 +3257,7 @@ type1:
             }
             call.leave(a0, call.reg(s1) + 0x10);
             f[13] = std::bit_cast<uint32_t>(as<hiergroup>(call.reg(s1))->radiusSq);
-            call.leave(a1, call.reg(s7) + 0x2740);
-            if (call.callGuest(8, kHdSphereTest, kSphereTested)) return;
+            if (call.callGuest(8, kHdSphereTest, kSphereTested, {argIn(a1, call.reg(s7) + 0x2740)})) return;
         }
     }
 sphereTested:
@@ -3425,9 +3325,7 @@ sphereTested:
     call.leave(a1, call.read<uint16_t>((call.reg(a2) + 0x28)));
     goto pushChildren;
 type2:
-    call.move(a0, s0);
-    call.move(a1, s6);
-    if (call.callGuest(8, kHdLodNode, kLodDone)) return;
+    if (call.callGuest(8, kHdLodNode, kLodDone, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s6))})) return;
 lodDone:
     call.leave(s1, as<HdTraverseFrame>(call.sp())->nextSibling);
     if (call.reg64(v0) != 0)
@@ -3443,10 +3341,7 @@ type3:
     call.leave(s0, call.reg(s7) + 0x2740);
     if (wide(boundsHalf3) == 0)
         goto popNext;
-    call.leave(a2, call.reg(s1) + 0x10);
-    call.move(a0, s0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfSubVector, kOffsetDone)) return;
+    if (call.callGuest(8, kMathfSubVector, kOffsetDone, {argIn(a2, call.reg(s1) + 0x10), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
 offsetDone:
     {
         const uint32_t firstChild2 = as<hiertranslate>(call.reg(s1))->firstChild;
@@ -3502,11 +3397,7 @@ offsetDone:
         if (call.checkpoint(32, kSibling)) return;
         goto sibling;
     }
-    call.leave(a0, call.reg(s1) + 0x20);
-    call.leave(t0, as<HdCurStack>(call.reg(v0))->animInst);
-    call.move(a2, s0);
-    call.leave(a1, call.read<uint16_t>((call.reg(v0) + 0x28)));
-    if (call.callGuest(8, kHdPush, kOffsetChildren)) return;
+    if (call.callGuest(8, kHdPush, kOffsetChildren, {argIn(a0, call.reg(s1) + 0x20), argIn(t0, as<HdCurStack>(call.reg(v0))->animInst), argIn64(a2, call.reg64(s0)), argIn(a1, call.read<uint16_t>((call.reg(v0) + 0x28)))})) return;
 offsetChildren:
     call.leave(s1, as<HdTraverseFrame>(call.sp())->nextSibling);
     if (call.checkpoint(32, kNode)) return;
@@ -3544,10 +3435,7 @@ type4:
     }
     if (call.callGuest(8, kMathfCopyVector, kTransformCopied)) return;
 transformCopied:
-    call.move(a0, s3);
-    call.move(a1, sp);
-    call.move(a2, s4);
-    if (call.callGuest(8, kMulVec, kTransformApplied)) return;
+    if (call.callGuest(8, kMulVec, kTransformApplied, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s4))})) return;
 transformApplied:
     {
         const uint32_t hdMatIdx_4fbe6c = sdata->hdMatIdx_4fbe6c;
@@ -3568,11 +3456,8 @@ transformApplied:
             const uint64_t s3Value2 = call.reg64(s3);
             sdata->hdMatIdx_4fbe6c = hdMatIdx_4fbe6c2;
             call.leave(v0, v0Value22);
-            call.leave(a0, a0Value13);
-            call.leave(a1, a1Value7);
-            call.leave64(a2, s3Value2);
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, a0Value13), argIn(a1, a1Value7), argIn64(a2, s3Value2)})) return;
         }
-        if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed)) return;
     }
 matrixPushed:
     {
@@ -3807,27 +3692,19 @@ type8:
         const uint32_t point2 = v0Value65 + 0x10;
         const uint32_t matrixIndex = call.read<uint16_t>((v0Value65 + 0x28));
         call.leave(v0, v0Value65);
-        call.leave(a0, nodes);
-        call.leave(a1, matrixIndex);
-        call.leave(a2, point2);
-        call.leave(a3, 1);
-        call.leave(t0, inst);
+        if (call.callGuest(8, kHdPush, kType8Pushed, {argIn(a0, nodes), argIn(a1, matrixIndex), argIn(a2, point2), argIn(a3, 1), argIn(t0, inst)})) return;
     }
-    if (call.callGuest(8, kHdPush, kType8Pushed)) return;
 type8Pushed:
     call.leave(s1, as<HdTraverseFrame>(call.sp())->nextSibling);
     if (call.checkpoint(32, kNode)) return;
     goto node;
 type10:
-    call.move(a0, s0);
-    if (call.callGuest(8, kHdColNode, kColDone)) return;
+    if (call.callGuest(8, kHdColNode, kColDone, {argIn64(a0, call.reg64(s0))})) return;
 colDone:
     call.leave(a0, call.reg(s5) + 0x2730);
     goto pop;
 type17:
-    call.move(a0, s0);
-    call.move(a1, s6);
-    if (call.callGuest(8, kHdAnimTransNode, kAnimDone)) return;
+    if (call.callGuest(8, kHdAnimTransNode, kAnimDone, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s6))})) return;
 animDone:
     call.leave(s1, as<HdTraverseFrame>(call.sp())->nextSibling);
     if (call.reg64(v0) != 0)
@@ -3838,8 +3715,7 @@ animDone:
     call.leave(a0, call.reg(s5) + 0x2730);
     goto pop;
 type18:
-    call.move(a0, s0);
-    if (call.callGuest(8, kHdBspNode, kBspDone)) return;
+    if (call.callGuest(8, kHdBspNode, kBspDone, {argIn64(a0, call.reg64(s0))})) return;
 bspDone:
     call.leave(a0, call.reg(s5) + 0x2730);
     goto pop;
@@ -3849,17 +3725,12 @@ type25:
     call.leave(a2, call.reg(s5) + 0x2730);
     if (wide(childCount) != 0)
     {
-        call.move(t0, s1);
-        call.leave(a1, call.read<uint16_t>((call.reg(a2) + 0x28)));
-        call.leave(a0, call.reg(s1) + 0x2c);
-        call.leave(a2, call.reg(a2) + 0x10);
-        if (call.callGuest(8, kHdPush, kPopNext)) return;
+        if (call.callGuest(8, kHdPush, kPopNext, {argIn64(t0, call.reg64(s1)), argIn(a1, call.read<uint16_t>((call.reg(a2) + 0x28))), argIn(a0, call.reg(s1) + 0x2c), argIn(a2, call.reg(a2) + 0x10)})) return;
     }
 popNext:
     call.leave(a0, call.reg(s5) + 0x2730);
 pop:
-    call.move(a1, s6);
-    if (call.callGuest(8, kHdPop, kPopped)) return;
+    if (call.callGuest(8, kHdPop, kPopped, {argIn64(a1, call.reg64(s6))})) return;
 popped:
     call.leave(s1, as<HdTraverseFrame>(call.sp())->nextSibling);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
@@ -4197,9 +4068,7 @@ TMB_ROUTINE(0x1c6ad0, "hdColNode__FP20_hiercollisionvolume", calls, none)
     f[12] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(hiercollisionvolume2Saved)->radius);
     call.leave(s1, pointIndex + 0x2740);
     f[13] = std::bit_cast<uint32_t>(as<hiercollisionvolume>(hiercollisionvolume2Saved)->radiusSq);
-    call.leave(a0, hiercollisionvolume2Saved + 0x10);
-    call.move(a1, s1);
-    if (call.callGuest(8, kHdSphereTest, kSphereTested)) return;
+    if (call.callGuest(8, kHdSphereTest, kSphereTested, {argIn(a0, hiercollisionvolume2Saved + 0x10), argIn64(a1, call.reg64(s1))})) return;
 sphereTested:
     {
         const bool c = call.reg64(v0) == 0;
@@ -4299,10 +4168,7 @@ worldPoint:
     if (call.callGuest(8, kMulVec, kLocalPoint)) return;
 localPoint:
     call.leave(s5, call.sp() + offsetof(HdColNodeFrame, pointX));
-    call.move(a1, fp);
-    call.move(a0, s5);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMathfAddVector, kPointPlaced)) return;
+    if (call.callGuest(8, kMathfAddVector, kPointPlaced, {argIn64(a1, call.reg64(fp)), argIn64(a0, call.reg64(s5)), argIn64(a2, call.reg64(s0))})) return;
 pointPlaced:
     {
         const uint32_t hdCsTestPts_4fbe48 = sdata->hdCsTestPts_4fbe48;
@@ -4330,30 +4196,21 @@ pointPlaced:
         insideFlag = call.reg(fp);
         goto planes;
     }
-    call.leave(a0, sdata->hdPrevMat_4fbe54);
-    call.leave(a1, call.reg(a1) + call.reg(s2));
-    call.move(a2, sp);
-    if (call.callGuest(8, kMulTransVec, kOffsetInPrev)) return;
+    if (call.callGuest(8, kMulTransVec, kOffsetInPrev, {argIn(a0, sdata->hdPrevMat_4fbe54), argIn(a1, call.reg(a1) + call.reg(s2)), argIn64(a2, call.reg64(sp))})) return;
 offsetInPrev:
     {
         const uint32_t hdPrevPt_4fbe50 = sdata->hdPrevPt_4fbe50;
         // hdWsPrevPt;
         const uint64_t a2Value4 = call.reg64(sp);
-        call.leave(a0, sym::hdWsPrevPt.address);
-        call.leave(a1, hdPrevPt_4fbe50);
-        call.leave64(a2, a2Value4);
+        if (call.callGuest(8, kMathfAddVector, kWorldPrev, {argIn(a0, sym::hdWsPrevPt.address), argIn(a1, hdPrevPt_4fbe50), argIn64(a2, a2Value4)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kWorldPrev)) return;
 worldPrev:
     {
         const uint64_t s3Value = call.reg64(s3);
         // hdWsPrevPt;
         const uint64_t a0Value6 = call.reg64(sp);
-        call.leave64(a0, a0Value6);
-        call.leave(a1, sym::hdWsPrevPt.address);
-        call.leave64(a2, s3Value);
+        if (call.callGuest(8, kMathfSubVector, kStep, {argIn64(a0, a0Value6), argIn(a1, sym::hdWsPrevPt.address), argIn64(a2, s3Value)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kStep)) return;
 step:
     {
         const uint32_t a0Value7 = call.read<uint16_t>((call.reg(s1) + 0x28));
@@ -4361,11 +4218,8 @@ step:
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t a0Value8 = a0Value7 << 6;
         const uint32_t a0Value9 = a0Value8 + call.reg(s6);
-        call.leave(a0, a0Value9);
-        call.leave64(a1, out2);
-        call.leave64(a2, s0Value2);
+        if (call.callGuest(8, kMulVec, kLocalStep, {argIn(a0, a0Value9), argIn64(a1, out2), argIn64(a2, s0Value2)})) return;
     }
-    if (call.callGuest(8, kMulVec, kLocalStep)) return;
 localStep:
     stepX2 = as<HdColNodeFrame>(call.sp())->stepX;
     f[4] = stepX2;
@@ -4406,9 +4260,7 @@ localStep:
         call.leave(s3, as<HdColNodeFrame>(call.sp())->prevPointPtr);
         if (bozo::fcond(ctx))
         {
-            call.move(a1, fp);
-            call.move(a0, s3);
-            if (call.callGuest(8, kMathfCopyVector, kStillPoint)) return;
+            if (call.callGuest(8, kMathfCopyVector, kStillPoint, {argIn64(a1, call.reg64(fp)), argIn64(a0, call.reg64(s3))})) return;
         stillPoint:
             call.move(a2, s0);
             goto prevReady;
@@ -4416,30 +4268,21 @@ localStep:
         call.move(a0, s0);
     }
 clampStep:
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfNormalize, kStepClamped)) return;
+    if (call.callGuest(8, kMathfNormalize, kStepClamped, {argIn64(a1, call.reg64(s0))})) return;
 stepClamped:
     call.leave(s3, as<HdColNodeFrame>(call.sp())->prevPointPtr);
-    call.move(a1, s5);
-    call.move(a2, s0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kMathfAddVector, kClampedPrev)) return;
+    if (call.callGuest(8, kMathfAddVector, kClampedPrev, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s3))})) return;
 clampedPrev:
     call.move(a2, s0);
     goto prevReady;
 shortStepReload:
     call.leave(s3, as<HdColNodeFrame>(call.sp())->prevPointPtr);
 shortStep:
-    call.move(a1, s5);
-    call.move(a2, s0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kMathfAddVector, kShortPrev)) return;
+    if (call.callGuest(8, kMathfAddVector, kShortPrev, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s3))})) return;
 shortPrev:
     call.move(a2, s0);
 prevReady:
-    call.move(a0, s3);
-    call.move(a1, s5);
-    if (call.callGuest(8, kMathfAddVector, kPrevPlaced)) return;
+    if (call.callGuest(8, kMathfAddVector, kPrevPlaced, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s5))})) return;
 prevPlaced:
     call.leave(fp, 1);
     insideFlag = call.reg(fp);
@@ -4480,9 +4323,7 @@ pointDot:
     element<&GameBss::hdTestPtDot>(v0Value7) = f[0];
     if (!bozo::fcond(ctx))
     {
-        call.move(a0, s0);
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfDotProduct, kPrevDot)) return;
+        if (call.callGuest(8, kMathfDotProduct, kPrevDot, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s3))})) return;
     prevDot:
         {
             f[1] = std::bit_cast<uint32_t>(as<HierColPlane>(hierColPlane)->distance);
@@ -4542,13 +4383,8 @@ planesDone:
         const uint32_t a2Value6 = a2Value5 + sym::hdMatStack_512770.address;
         call.leave(v0, sym::hdMatStack_512770.address);
         call.leave(v1, 0x510000);
-        call.leave64(a0, s5Value2);
-        call.leave64(a1, s3Value2);
-        call.leave(a2, a2Value6);
-        call.leave64(a3, s7Value);
-        call.leave64(t0, s4Value);
+        if (call.callGuest(8, kHdPunt, kPunted, {argIn64(a0, s5Value2), argIn64(a1, s3Value2), argIn(a2, a2Value6), argIn64(a3, s7Value), argIn64(t0, s4Value)})) return;
     }
-    if (call.callGuest(8, kHdPunt, kPunted)) return;
 punted:
     call.leave(a2, sdata->hdCsTestPts_4fbe48);
     goto nextPoint;
@@ -4566,13 +4402,8 @@ rayTest:
         const uint32_t a2Value8 = a2Value7 + sym::hdMatStack_512770.address;
         call.leave(v0, sym::hdMatStack_512770.address);
         call.leave(v1, 0x510000);
-        call.leave64(a0, s5Value3);
-        call.leave64(a1, s3Value3);
-        call.leave(a2, a2Value8);
-        call.leave64(a3, s7Value2);
-        call.leave64(t0, s4Value2);
+        if (call.callGuest(8, kHdRayTest, kRayTested, {argIn64(a0, s5Value3), argIn64(a1, s3Value3), argIn(a2, a2Value8), argIn64(a3, s7Value2), argIn64(t0, s4Value2)})) return;
     }
-    if (call.callGuest(8, kHdRayTest, kRayTested)) return;
 rayTested:
     call.leave(a2, sdata->hdCsTestPts_4fbe48);
     goto nextPoint;
@@ -4627,10 +4458,7 @@ singleStep:
     if (call.callGuest(8, kMulVec, kSingleLocalStep)) return;
 singleLocalStep:
     call.leave(s3, call.sp() + offsetof(HdColNodeFrame, prevPoint));
-    call.move(a1, s1);
-    call.move(a2, s0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kMathfAddVector, kSinglePrev)) return;
+    if (call.callGuest(8, kMathfAddVector, kSinglePrev, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s3))})) return;
 singlePrev:
     planeCount4 = as<hiercollisionvolume>(hiercollisionvolume2Saved)->planeCount;
     call.leave(v0, planeCount4);
@@ -4672,8 +4500,7 @@ singlePointDot:
     call.move(a0, s0);
     if (call.reg64(fp) != 0)
     {
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfDotProduct, kSinglePrevDot)) return;
+        if (call.callGuest(8, kMathfDotProduct, kSinglePrevDot, {argIn64(a1, call.reg64(s3))})) return;
     singlePrevDot:
         {
             f[1] = std::bit_cast<uint32_t>(as<HierColPlane>(hierColPlane)->distance);
@@ -4719,12 +4546,8 @@ singleDone:
             const uint32_t a2Value11 = a2Value10 << 6;
             const uint32_t a2Value12 = a2Value11 + v0Value17;
             call.leave(v0, v0Value17);
-            call.leave64(a1, s3Value4);
-            call.leave(a2, a2Value12);
-            call.leave64(a3, s7Value3);
-            call.leave(t0, 0);
+            if (call.callGuest(8, kHdPunt, kSinglePunted, {argIn64(a1, s3Value4), argIn(a2, a2Value12), argIn64(a3, s7Value3), argIn(t0, 0)})) return;
         }
-        if (call.callGuest(8, kHdPunt, kSinglePunted)) return;
     singlePunted:
         call.leave64(ra, as<HdColNodeFrame>(call.sp())->savedRa);
         goto doneKeepRa;
@@ -4737,12 +4560,8 @@ singleDone:
         const uint32_t a2Value14 = a2Value13 << 6;
         const uint32_t a2Value15 = a2Value14 + v0Value18;
         call.leave(v0, v0Value18);
-        call.leave64(a1, s3Value5);
-        call.leave(a2, a2Value15);
-        call.leave64(a3, s7Value4);
-        call.leave(t0, 0);
+        if (call.callGuest(8, kHdRayTest, kSingleRayTested, {argIn64(a1, s3Value5), argIn(a2, a2Value15), argIn64(a3, s7Value4), argIn(t0, 0)})) return;
     }
-    if (call.callGuest(8, kHdRayTest, kSingleRayTested)) return;
 singleRayTested:
     call.leave64(ra, as<HdColNodeFrame>(call.sp())->savedRa);
     goto doneKeepRa;
@@ -5066,9 +4885,7 @@ checkWeight:
             call.leave(v1, animChannelArray9);
         }
     }
-    call.move(a0, s2);
-    call.leave(a1, call.sp() + offsetof(HdAnimTransNodeFrame, negAngleX));
-    if (call.callGuest(8, kMathfRotMatrixPRH, kRotated)) return;
+    if (call.callGuest(8, kMathfRotMatrixPRH, kRotated, {argIn64(a0, call.reg64(s2)), argIn(a1, call.sp() + offsetof(HdAnimTransNodeFrame, negAngleX))})) return;
 rotated:
     {
         const uint64_t flags = as<animtransform>(call.reg(s1))->flags;
@@ -5085,27 +4902,16 @@ rotated:
     call.leave(s0, call.sp() + offsetof(HdAnimTransNodeFrame, tempMatrix));
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.reg(s1) + 0x40);
-        call.move(a0, s0);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfMulMatrix, kPreApplied)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPreApplied, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
     preApplied:
-        call.move(a1, s0);
-        call.move(a0, s2);
-        call.leave(a2, call.reg(s1) + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kPostApplied)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPostApplied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, call.reg(s1) + 0x80)})) return;
     postApplied:
         call.leave(s0, matrix + 0x30);
         goto addTranslation;
     }
-    call.leave(a1, call.reg(s1) + 0x40);
-    call.move(a0, s0);
-    call.move(a2, s2);
-    if (call.callGuest(8, kMathfMulMatrix, kPreMultiplied)) return;
+    if (call.callGuest(8, kMathfMulMatrix, kPreMultiplied, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
 preMultiplied:
-    call.move(a1, s0);
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfCopyMatrix, kPreCopied)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kPreCopied, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2))})) return;
 preCopied:
     call.leave(s0, matrix + 0x30);
     goto addTranslation;
@@ -5114,22 +4920,14 @@ noPre:
     call.leave(s0, call.sp() + offsetof(HdAnimTransNodeFrame, tempMatrix));
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, s2);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfCopyMatrix, kCopiedForPost)) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kCopiedForPost, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
     copiedForPost:
-        call.move(a1, s0);
-        call.move(a0, s2);
-        call.leave(a2, call.reg(s1) + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kPostOnly)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kPostOnly, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, call.reg(s1) + 0x80)})) return;
     }
 postOnly:
     call.leave(s0, matrix + 0x30);
 addTranslation:
-    call.leave(a2, call.reg(s1) + 0x30);
-    call.move(a0, s0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfAddVector, kTranslated)) return;
+    if (call.callGuest(8, kMathfAddVector, kTranslated, {argIn(a2, call.reg(s1) + 0x30), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
 translated:
     call.leave(s3, hdCurStack + 0x2730);
     hdCurStack = call.reg(s3);
@@ -5144,19 +4942,11 @@ transformPoint:
     call.leave(s4, hdCurStack + 0x10);
     if (call.callGuest(8, kAnimationClearDirty, kCleared)) return;
 cleared:
-    call.move(a2, s0);
-    call.move(a0, s4);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfSubVector, kPointMoved)) return;
+    if (call.callGuest(8, kMathfSubVector, kPointMoved, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4))})) return;
 pointMoved:
-    call.move(a0, sp);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfCopyVector, kPointCopied)) return;
+    if (call.callGuest(8, kMathfCopyVector, kPointCopied, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s4))})) return;
 pointCopied:
-    call.move(a0, s2);
-    call.move(a1, sp);
-    call.move(a2, s4);
-    if (call.callGuest(8, kMulVec, kPointTransformed)) return;
+    if (call.callGuest(8, kMulVec, kPointTransformed, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s4))})) return;
 pointTransformed:
     {
         const uint32_t hdMatIdx_4fbe6c = sdata->hdMatIdx_4fbe6c;
@@ -5177,11 +4967,8 @@ pointTransformed:
             const uint64_t s2Value2 = call.reg64(s2);
             sdata->hdMatIdx_4fbe6c = hdMatIdx_4fbe6c2;
             call.leave(v0, sym::hdMatStack_512770.address);
-            call.leave(a0, a0Value3);
-            call.leave(a1, a1Value4);
-            call.leave64(a2, s2Value2);
+            if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed, {argIn(a0, a0Value3), argIn(a1, a1Value4), argIn64(a2, s2Value2)})) return;
         }
-        if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixPushed)) return;
     }
 matrixPushed:
     tracingGrid_4fbe74 = sdata->tracingGrid_4fbe74;
@@ -5248,10 +5035,7 @@ matrixPushed:
     call.leave(a0, call.reg(s1) + 0xd0);
     if (wide(childCountMinus1) != 0)
     {
-        call.leave(t0, as<HdCurStack>(hdCurStack)->animInst);
-        call.leave(a1, sdata->hdMatIdx_4fbe6c);
-        call.move(a2, s4);
-        if (call.callGuest(8, kHdPush, kChildrenPushed)) return;
+        if (call.callGuest(8, kHdPush, kChildrenPushed, {argIn(t0, as<HdCurStack>(hdCurStack)->animInst), argIn(a1, sdata->hdMatIdx_4fbe6c), argIn64(a2, call.reg64(s4))})) return;
     }
 childrenPushed:
     call.leave(v0, 1);
@@ -5531,10 +5315,7 @@ worldPoint:
     if (call.callGuest(8, kMulVec, kLocalPoint)) return;
 localPoint:
     call.leave(s3, call.sp() + offsetof(HdBspNodeFrame, pointX));
-    call.move(a1, fp);
-    call.move(a0, s3);
-    call.move(a2, s1);
-    if (call.callGuest(8, kMathfAddVector, kPointPlaced)) return;
+    if (call.callGuest(8, kMathfAddVector, kPointPlaced, {argIn64(a1, call.reg64(fp)), argIn64(a0, call.reg64(s3)), argIn64(a2, call.reg64(s1))})) return;
 pointPlaced:
     {
         const uint32_t hdCsTestPts_4fbe48 = sdata->hdCsTestPts_4fbe48;
@@ -5570,31 +5351,22 @@ pointPlaced:
         const uint32_t hdPrevMat_4fbe54 = sdata->hdPrevMat_4fbe54;
         const uint32_t a1Value2 = call.reg(a1) + pointOffset;
         call.leave(v1, pointOffset);
-        call.leave(a0, hdPrevMat_4fbe54);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, s2Value4);
+        if (call.callGuest(8, kMulTransVec, kOffsetInPrev, {argIn(a0, hdPrevMat_4fbe54), argIn(a1, a1Value2), argIn64(a2, s2Value4)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kOffsetInPrev)) return;
 offsetInPrev:
     {
         const uint32_t hdPrevPt_4fbe50 = sdata->hdPrevPt_4fbe50;
         // hdWsPrevPt;
         const uint64_t s2Value5 = call.reg64(s2);
-        call.leave(a0, sym::hdWsPrevPt.address);
-        call.leave(a1, hdPrevPt_4fbe50);
-        call.leave64(a2, s2Value5);
+        if (call.callGuest(8, kMathfAddVector, kWorldPrev, {argIn(a0, sym::hdWsPrevPt.address), argIn(a1, hdPrevPt_4fbe50), argIn64(a2, s2Value5)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kWorldPrev)) return;
 worldPrev:
     {
         const uint64_t s5Value = call.reg64(s5);
         // hdWsPrevPt;
         const uint64_t s2Value6 = call.reg64(s2);
-        call.leave64(a0, s2Value6);
-        call.leave(a1, sym::hdWsPrevPt.address);
-        call.leave64(a2, s5Value);
+        if (call.callGuest(8, kMathfSubVector, kStep, {argIn64(a0, s2Value6), argIn(a1, sym::hdWsPrevPt.address), argIn64(a2, s5Value)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kStep)) return;
 step:
     // type: s0 HdCurStack
     {
@@ -5603,11 +5375,8 @@ step:
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t a0Value4 = matrixIndex2 << 6;
         const uint32_t a0Value5 = a0Value4 + call.reg(s4);
-        call.leave(a0, a0Value5);
-        call.leave64(a1, s2Value7);
-        call.leave64(a2, s1Value2);
+        if (call.callGuest(8, kMulVec, kLocalStep, {argIn(a0, a0Value5), argIn64(a1, s2Value7), argIn64(a2, s1Value2)})) return;
     }
-    if (call.callGuest(8, kMulVec, kLocalStep)) return;
 localStep:
     stepX2 = as<HdBspNodeFrame>(call.sp())->stepX;
     f[4] = stepX2;
@@ -5652,9 +5421,7 @@ localStep:
         hdCurStack = call.reg(s0);
         if (bozo::fcond(ctx))
         {
-            call.move(a1, fp);
-            call.move(a0, s0);
-            if (call.callGuest(8, kMathfCopyVector, kStillPoint)) return;
+            if (call.callGuest(8, kMathfCopyVector, kStillPoint, {argIn64(a1, call.reg64(fp)), argIn64(a0, call.reg64(s0))})) return;
         stillPoint:
             call.move(a0, s0);
             goto prevReady;
@@ -5662,8 +5429,7 @@ localStep:
         call.move(a0, s1);
     }
 clampStep:
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfNormalize, kStepClamped)) return;
+    if (call.callGuest(8, kMathfNormalize, kStepClamped, {argIn64(a1, call.reg64(s1))})) return;
 stepClamped:
     {
         const uint32_t prevPtr2 = as<HdBspNodeFrame>(call.sp())->prevPtr;
@@ -5684,16 +5450,11 @@ shortStepReload:
     call.leave(s0, prevPtr6);
     hdCurStack = call.reg(s0);
 shortStep:
-    call.move(a1, s3);
-    call.move(a2, s1);
-    call.move(a0, s0);
-    if (call.callGuest(8, kMathfAddVector, kShortPrev)) return;
+    if (call.callGuest(8, kMathfAddVector, kShortPrev, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
 shortPrev:
     call.move(a0, s0);
 prevReady:
-    call.move(a1, s3);
-    call.move(a2, s1);
-    if (call.callGuest(8, kMathfAddVector, kPrevPlaced)) return;
+    if (call.callGuest(8, kMathfAddVector, kPrevPlaced, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s1))})) return;
 prevPlaced:
     f[5] = as<HdBspNodeFrame>(call.sp())->prevX;
 bspTest:
@@ -5724,11 +5485,8 @@ resultCleared:
         const uint64_t segment = call.reg64(sp);
         const uint32_t tree = as<hierbspnode>(node)->tree;
         const uint64_t result2 = call.reg64(s4);
-        call.leave(a0, tree);
-        call.leave64(a1, segment);
-        call.leave64(a2, result2);
+        if (call.callGuest(8, kBspVecTest, kTested, {argIn(a0, tree), argIn64(a1, segment), argIn64(a2, result2)})) return;
     }
-    if (call.callGuest(8, kBspVecTest, kTested)) return;
 tested:
     hitIndex2 = static_cast<uint64_t>(static_cast<int16_t>(as<HdBspNodeFrame>(call.sp())->hitIndex));
     call.leave64(v0, hitIndex2);
@@ -5761,31 +5519,22 @@ tested:
         as<HdBspNodeFrame>(call.sp())->mirrorZ = z;
         call.leave(v0, corpseStrategy_s_corpsePool);
         call.leave(v1, pointStride16);
-        call.leave(a0, hdPrevMat_4fbe542);
-        call.leave64(a1, s2Value8);
-        call.leave64(a2, s1Value3);
+        if (call.callGuest(8, kMulTransVec, kMirrorOffset, {argIn(a0, hdPrevMat_4fbe542), argIn64(a1, s2Value8), argIn64(a2, s1Value3)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kMirrorOffset)) return;
 mirrorOffset:
     {
         const uint32_t hdPrevPt_4fbe502 = sdata->hdPrevPt_4fbe50;
         // hdWsPrevPt;
         const uint64_t s1Value4 = call.reg64(s1);
-        call.leave(a0, sym::hdWsPrevPt.address);
-        call.leave(a1, hdPrevPt_4fbe502);
-        call.leave64(a2, s1Value4);
+        if (call.callGuest(8, kMathfAddVector, kMirrorWorld, {argIn(a0, sym::hdWsPrevPt.address), argIn(a1, hdPrevPt_4fbe502), argIn64(a2, s1Value4)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kMirrorWorld)) return;
 mirrorWorld:
     {
         const uint64_t s2Value9 = call.reg64(s2);
         // hdWsPrevPt;
         call.leave(v0, 0x510000);
-        call.leave64(a0, s2Value9);
-        call.leave(a1, sym::hdWsPrevPt.address);
-        call.leave(a2, sym::hdWsTestPt.address);
+        if (call.callGuest(8, kMathfSubVector, kMirrorStep, {argIn64(a0, s2Value9), argIn(a1, sym::hdWsPrevPt.address), argIn(a2, sym::hdWsTestPt.address)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kMirrorStep)) return;
 mirrorStep:
     {
         const uint64_t out = call.reg64(s2);
@@ -5797,16 +5546,10 @@ mirrorStep:
         const uint32_t a0Value7 = a0Value6 + sym::hdMatStack_512770.address;
         call.leave(v0, sym::hdMatStack_512770.address);
         call.leave(v1, 0x510000);
-        call.leave(a0, a0Value7);
-        call.leave64(a1, out);
-        call.leave64(a2, s1Value5);
+        if (call.callGuest(8, kMulVec, kMirrorLocal, {argIn(a0, a0Value7), argIn64(a1, out), argIn64(a2, s1Value5)})) return;
     }
-    if (call.callGuest(8, kMulVec, kMirrorLocal)) return;
 mirrorLocal:
-    call.move(a0, s0);
-    call.move(a1, s3);
-    call.move(a2, s1);
-    if (call.callGuest(8, kMathfAddVector, kMirrorPlaced)) return;
+    if (call.callGuest(8, kMathfAddVector, kMirrorPlaced, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s1))})) return;
 mirrorPlaced:
     prevX2 = as<HdBspNodeFrame>(call.sp())->prevX;
     f[2] = prevX2;
@@ -5828,11 +5571,8 @@ mirrorCleared:
         const uint64_t result3 = call.reg64(s4);
         const uint32_t tree2 = as<hierbspnode>(node2)->tree;
         call.leave(v1, node2);
-        call.leave(a0, tree2);
-        call.leave64(a1, segment2);
-        call.leave64(a2, result3);
+        if (call.callGuest(8, kBspVecTest, kMirrorTested, {argIn(a0, tree2), argIn64(a1, segment2), argIn64(a2, result3)})) return;
     }
-    if (call.callGuest(8, kBspVecTest, kMirrorTested)) return;
 mirrorTested:
     hitIndex3 = static_cast<uint64_t>(static_cast<int16_t>(as<HdBspNodeFrame>(call.sp())->hitIndex));
     call.leave64(v0, hitIndex3);
@@ -5903,16 +5643,10 @@ hitDepth:
         call.write<uint32_t>(v0Value7 + 0x24, f[0]);
         call.leave(v0, v0Value7);
         call.leave(v1, sym::hdMatStack_512770.address);
-        call.leave(a0, a0Value9);
-        call.leave(a1, normalPtr2);
-        call.leave(a2, a2Value2);
+        if (call.callGuest(8, kMulTransVec, kHitNormal, {argIn(a0, a0Value9), argIn(a1, normalPtr2), argIn(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kHitNormal)) return;
 hitNormal:
-    call.move(a1, s4);
-    call.move(a2, s3);
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
+    if (call.callGuest(8, kMathfSubVector, kHitOffset, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3)), argIn64(a0, call.reg64(s2))})) return;
 hitOffset:
     {
         const uint32_t matrixIndex5 = element<&GameBss::hdCurStack>(hdCurStack).matrixIndex;
@@ -5922,11 +5656,8 @@ hitOffset:
         const uint64_t s1Value6 = call.reg64(s1);
         const uint32_t a0Value11 = a0Value10 + sym::hdMatStack_512770.address;
         call.leave(v0, sym::hdMatStack_512770.address);
-        call.leave(a0, a0Value11);
-        call.leave64(a1, s2Value11);
-        call.leave64(a2, s1Value6);
+        if (call.callGuest(8, kMulTransVec, kHitWorldOffset, {argIn(a0, a0Value11), argIn64(a1, s2Value11), argIn64(a2, s1Value6)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kHitWorldOffset)) return;
 hitWorldOffset:
     {
         const uint32_t hdResult_4fbe583 = sdata->hdResult_4fbe58;
@@ -5934,11 +5665,8 @@ hitWorldOffset:
         // hdWsTestPt;
         const uint32_t a0Value12 = hdResult_4fbe583 + call.reg(s6);
         call.leave(v1, 0x510000);
-        call.leave(a0, a0Value12);
-        call.leave64(a1, s1Value7);
-        call.leave(a2, sym::hdWsTestPt.address);
+        if (call.callGuest(8, kMathfAddVector, kHitPoint, {argIn(a0, a0Value12), argIn64(a1, s1Value7), argIn(a2, sym::hdWsTestPt.address)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kHitPoint)) return;
 hitPoint:
     {
         node3 = as<HdBspNodeFrame>(call.sp())->node;
@@ -6089,11 +5817,8 @@ rayCleared:
         const uint64_t segment3 = call.reg64(sp);
         const uint32_t tree3 = as<hierbspnode>(node4)->tree;
         const uint64_t result = call.reg64(s2);
-        call.leave(a0, tree3);
-        call.leave64(a1, segment3);
-        call.leave64(a2, result);
+        if (call.callGuest(8, kBspVecTest, kRayTested, {argIn(a0, tree3), argIn64(a1, segment3), argIn64(a2, result)})) return;
     }
-    if (call.callGuest(8, kBspVecTest, kRayTested)) return;
 rayTested:
     hitIndex4 = static_cast<uint64_t>(static_cast<int16_t>(as<HdBspNodeFrame>(call.sp())->hitIndex));
     call.leave64(v0, hitIndex4);
@@ -6152,11 +5877,8 @@ rayTested:
             f[0] = depth;
             as<HdResult>(hdResult_4fbe5810)->depth = depth;
             call.leave(v0, hdResult_4fbe5810);
-            call.leave(a0, a0Value18);
-            call.leave64(a1, s0Value);
-            call.leave(a2, normalXAt);
+            if (call.callGuest(8, kMulTransVec, kRayNormal, {argIn(a0, a0Value18), argIn64(a1, s0Value), argIn(a2, normalXAt)})) return;
         }
-        if (call.callGuest(8, kMulTransVec, kRayNormal)) return;
     rayNormal:
         {
             const uint32_t s0Value4 = call.sp() + offsetof(HdBspNodeFrame, mirrorX);
@@ -6176,16 +5898,10 @@ rayTested:
             const uint64_t s3Value3 = call.reg64(s3);
             const uint32_t a0Value20 = a0Value19 << 6;
             const uint32_t a0Value21 = a0Value20 + call.reg(s4);
-            call.leave(a0, a0Value21);
-            call.leave64(a1, s0Value2);
-            call.leave64(a2, s3Value3);
+            if (call.callGuest(8, kMulTransVec, kRayWorldOffset, {argIn(a0, a0Value21), argIn64(a1, s0Value2), argIn64(a2, s3Value3)})) return;
         }
-        if (call.callGuest(8, kMulTransVec, kRayWorldOffset)) return;
     rayWorldOffset:
-        call.leave(a0, sdata->hdResult_4fbe58);
-        call.move(a1, s3);
-        call.leave(a2, sdata->hdTestPt_4fbe4c);
-        if (call.callGuest(8, kMathfAddVector, kRayHitPoint)) return;
+        if (call.callGuest(8, kMathfAddVector, kRayHitPoint, {argIn(a0, sdata->hdResult_4fbe58), argIn64(a1, call.reg64(s3)), argIn(a2, sdata->hdTestPt_4fbe4c)})) return;
     rayHitPoint:
         {
             const uint32_t node5 = as<HdBspNodeFrame>(call.sp())->node;
@@ -6537,20 +6253,14 @@ depth:
             const uint32_t a2Value2 = call.reg(t0) + a2Value;
             const uint64_t s0Value2 = wide(s0Value);
             const uint32_t a2Value3 = a2Value2 + 0x10;
-            call.leave64(a0, s7Value);
-            call.leave64(a1, s0Value2);
-            call.leave(a2, a2Value3);
+            if (call.callGuest(8, kMulTransVec, kNormalIndexed, {argIn64(a0, s7Value), argIn64(a1, s0Value2), argIn(a2, a2Value3)})) return;
         }
-        if (call.callGuest(8, kMulTransVec, kNormalIndexed)) return;
     normalIndexed:
         call.leave(v0, call.reg(fp) + 0x130);
     }
     else
     {
-        call.leave(a2, call.reg(t0) + 0x10);
-        call.move(a0, s7);
-        call.move(a1, s0);
-        if (call.callGuest(8, kMulTransVec, kNormalSingle)) return;
+        if (call.callGuest(8, kMulTransVec, kNormalSingle, {argIn(a2, call.reg(t0) + 0x10), argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s0))})) return;
     normalSingle:
         call.leave(v0, call.reg(fp) + 0x130);
     }
@@ -6585,20 +6295,15 @@ depth:
             f[6] = product;
         }
         call.leave(v0, v0Value7);
-        call.leave64(a0, s5Value2);
-        call.leave64(a1, a1Value);
-        call.leave64(a2, s6Value);
+        if (call.callGuest(8, kMathfSubVector, kMoved, {argIn64(a0, s5Value2), argIn64(a1, a1Value), argIn64(a2, s6Value)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kMoved)) return;
 moved:
     csTest4 = sdata->csTest;
     call.leave(v0, csTest4);
     call.move(a0, s7);
     if (wide(csTest4) != 0)
     {
-        call.move(a1, s5);
-        call.move(a2, s1);
-        if (call.callGuest(8, kMulTransVec, kOffsetIndexed)) return;
+        if (call.callGuest(8, kMulTransVec, kOffsetIndexed, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s1))})) return;
     offsetIndexed:
         {
             const uint32_t hdResult_4fbe587 = sdata->hdResult_4fbe58;
@@ -6606,24 +6311,16 @@ moved:
             const uint64_t s1Value2 = call.reg64(s1);
             const uint32_t a0Value2 = hdResult_4fbe587 + v0Value8;
             call.leave(v0, v0Value8);
-            call.leave(a0, a0Value2);
-            call.leave(a1, sym::hdWsTestPt.address);
-            call.leave64(a2, s1Value2);
+            if (call.callGuest(8, kMathfAddVector, kPointIndexed, {argIn(a0, a0Value2), argIn(a1, sym::hdWsTestPt.address), argIn64(a2, s1Value2)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kPointIndexed)) return;
     pointIndexed:
         call.leave(v0, sdata->csTest);
     }
     else
     {
-        call.move(a1, s5);
-        call.move(a2, s1);
-        if (call.callGuest(8, kMulTransVec, kOffsetSingle)) return;
+        if (call.callGuest(8, kMulTransVec, kOffsetSingle, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s1))})) return;
     offsetSingle:
-        call.leave(a0, sdata->hdResult_4fbe58);
-        call.move(a2, s1);
-        call.leave(a1, sdata->hdTestPt_4fbe4c);
-        if (call.callGuest(8, kMathfAddVector, kPointSingle)) return;
+        if (call.callGuest(8, kMathfAddVector, kPointSingle, {argIn(a0, sdata->hdResult_4fbe58), argIn64(a2, call.reg64(s1)), argIn(a1, sdata->hdTestPt_4fbe4c)})) return;
     pointSingle:
         call.leave(v0, sdata->csTest);
     }
@@ -6845,9 +6542,7 @@ TMB_ROUTINE(0x1c8280, "hdRayTest__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolumei"
     as<HdRayTestFrame>(call.sp())->index = call.reg(t0);
     if (call.callGuest(8, kMathfSubVector, kDirection)) return;
 direction:
-    call.move(a0, sp);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfNormalize, kDirectionNormalized)) return;
+    if (call.callGuest(8, kMathfNormalize, kDirectionNormalized, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp))})) return;
 directionNormalized:
     pushPlane = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<hiercollisionvolume>(call.reg(s4))->pushPlane)));
     call.leave64(v0, pushPlane);
@@ -6996,29 +6691,18 @@ facing:
         }
         if (call.callGuest(8, kMathfSubVector, kFromPrev)) return;
     fromPrev:
-        call.move(a0, s2);
-        call.move(a1, s7);
-        call.move(a2, s3);
-        if (call.callGuest(8, kMathfSubVector, kSegment)) return;
+        if (call.callGuest(8, kMathfSubVector, kSegment, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s7)), argIn64(a2, call.reg64(s3))})) return;
     segment:
-        call.move(a0, s2);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfDotProduct, kSegmentLength)) return;
+        if (call.callGuest(8, kMathfDotProduct, kSegmentLength, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
     segmentLength:
         call.move(a0, s1);
         f[21] = f[0];
-        call.move(a1, a0);
-        if (call.callGuest(8, kMathfDotProduct, kCrossingLength)) return;
+        if (call.callGuest(8, kMathfDotProduct, kCrossingLength, {argIn64(a1, call.reg64(a0))})) return;
     crossingLength:
         f[20] = f[0];
-        call.move(a1, s0);
-        call.move(a0, s2);
-        call.move(a2, s7);
-        if (call.callGuest(8, kMathfSubVector, kToPoint)) return;
+        if (call.callGuest(8, kMathfSubVector, kToPoint, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(s7))})) return;
     toPoint:
-        call.move(a0, s2);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfDotProduct, kToPointLength)) return;
+        if (call.callGuest(8, kMathfDotProduct, kToPointLength, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
     toPointLength:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
         call.leave(v1, as<hiercollisionvolume>(call.reg(s4))->planeCount);
@@ -7166,33 +6850,25 @@ depth:
             const uint32_t a2Value3 = call.reg(t0) + a2Value2;
             const uint32_t a2Value4 = a2Value3 + 0x10;
             call.leave(v0, index2);
-            call.leave(a0, matrix);
-            call.leave(a2, a2Value4);
+            if (call.callGuest(8, kMulTransVec, kNormalIndexed, {argIn(a0, matrix), argIn(a2, a2Value4)})) return;
         }
-        if (call.callGuest(8, kMulTransVec, kNormalIndexed)) return;
     normalIndexed:
         call.leave(a0, as<HdRayTestFrame>(call.sp())->normalPtr);
     }
     else
     {
-        call.leave(a0, as<HdRayTestFrame>(call.sp())->matrix);
-        call.leave(a2, call.reg(t0) + 0x10);
-        if (call.callGuest(8, kMulTransVec, kNormalSingle)) return;
+        if (call.callGuest(8, kMulTransVec, kNormalSingle, {argIn(a0, as<HdRayTestFrame>(call.sp())->matrix), argIn(a2, call.reg(t0) + 0x10)})) return;
     normalSingle:
         call.leave(a0, as<HdRayTestFrame>(call.sp())->normalPtr);
     }
-    call.leave(a1, call.reg(fp) + call.reg(s0));
-    call.move(a2, s7);
-    if (call.callGuest(8, kMathfSubVector, kCrossingOffset)) return;
+    if (call.callGuest(8, kMathfSubVector, kCrossingOffset, {argIn(a1, call.reg(fp) + call.reg(s0)), argIn64(a2, call.reg64(s7))})) return;
 crossingOffset:
     csTest3 = sdata->csTest;
     call.leave(v0, csTest3);
     call.leave(a0, as<HdRayTestFrame>(call.sp())->matrix);
     if (wide(csTest3) != 0)
     {
-        call.move(a2, s2);
-        call.leave(a1, as<HdRayTestFrame>(call.sp())->normalPtr);
-        if (call.callGuest(8, kMulTransVec, kOffsetIndexed)) return;
+        if (call.callGuest(8, kMulTransVec, kOffsetIndexed, {argIn64(a2, call.reg64(s2)), argIn(a1, as<HdRayTestFrame>(call.sp())->normalPtr)})) return;
     offsetIndexed:
         {
             const uint32_t index3 = as<HdRayTestFrame>(call.sp())->index;
@@ -7203,24 +6879,16 @@ crossingOffset:
             const uint32_t a0Value4 = hdResult_4fbe586 + v0Value10;
             call.leave(v0, v0Value10);
             call.leave(v1, index3);
-            call.leave(a0, a0Value4);
-            call.leave(a1, sym::hdWsTestPt.address);
-            call.leave64(a2, s2Value4);
+            if (call.callGuest(8, kMathfAddVector, kPointIndexed, {argIn(a0, a0Value4), argIn(a1, sym::hdWsTestPt.address), argIn64(a2, s2Value4)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kPointIndexed)) return;
     pointIndexed:
         call.leave(v0, sdata->csTest);
     }
     else
     {
-        call.move(a2, s2);
-        call.leave(a1, as<HdRayTestFrame>(call.sp())->normalPtr);
-        if (call.callGuest(8, kMulTransVec, kOffsetSingle)) return;
+        if (call.callGuest(8, kMulTransVec, kOffsetSingle, {argIn64(a2, call.reg64(s2)), argIn(a1, as<HdRayTestFrame>(call.sp())->normalPtr)})) return;
     offsetSingle:
-        call.leave(a0, sdata->hdResult_4fbe58);
-        call.move(a2, s2);
-        call.leave(a1, sdata->hdTestPt_4fbe4c);
-        if (call.callGuest(8, kMathfAddVector, kPointSingle)) return;
+        if (call.callGuest(8, kMathfAddVector, kPointSingle, {argIn(a0, sdata->hdResult_4fbe58), argIn64(a2, call.reg64(s2)), argIn(a1, sdata->hdTestPt_4fbe4c)})) return;
     pointSingle:
         call.leave(v0, sdata->csTest);
     }
@@ -7503,10 +7171,8 @@ checkSize:
                     const uint32_t csCells = as<HierCollisionGrid>(colGrid2)->csCells;
                     const uint32_t a0Value2 = csCells + v1Value;
                     call.leave(v1, v1Value);
-                    call.leave(a0, a0Value2);
-                    call.leave64(a1, s3Value);
+                    if (call.callGuest(8, kRemoveCs, kLeftCell, {argIn(a0, a0Value2), argIn64(a1, s3Value)})) return;
                 }
-                if (call.callGuest(8, kRemoveCs, kLeftCell)) return;
             leftCell:
                 element<&HierCsPool::viewWord>(call.reg(s0)) = keptListEnd;
             }
@@ -7522,9 +7188,7 @@ checkSize:
         call.leave64(ra, as<HdReparentCsGridFrame>(call.sp())->savedRa);
         if (wide(viewWord6) == 0xfffffffffffffffeull)
             goto doneLarge;
-        call.leave(a0, sym::g_largeCsList);
-        call.move(a1, s3);
-        if (call.callGuest(8, kPushCsFront, kLarge)) return;
+        if (call.callGuest(8, kPushCsFront, kLarge, {argIn(a0, sym::g_largeCsList), argIn64(a1, call.reg64(s3))})) return;
     large:
         as<HierCsPool>(hierCsPoolSaved)->viewWord[0] = call.reg(s0);
         goto done;
@@ -7615,10 +7279,8 @@ oldChecked:
         const uint32_t a0Value5 = csCells2 + a0Value4;
         call.leave(v0, csCells2);
         call.leave(v1, colGrid);
-        call.leave(a0, a0Value5);
-        call.leave64(a1, s3Value2);
+        if (call.callGuest(8, kRemoveCs, kLeftOldCell, {argIn(a0, a0Value5), argIn64(a1, s3Value2)})) return;
     }
-    if (call.callGuest(8, kRemoveCs, kLeftOldCell)) return;
 leftOldCell:
     element<&HierCsPool::viewWord>(call.reg(s0)) = call.reg(s5);
     goto nextOld;
@@ -7629,9 +7291,7 @@ notInCell:
     }
     else
     {
-        call.leave(a0, sym::g_largeCsList);
-        call.move(a1, s3);
-        if (call.callGuest(8, kRemoveCs, kLeftLarge)) return;
+        if (call.callGuest(8, kRemoveCs, kLeftLarge, {argIn(a0, sym::g_largeCsList), argIn64(a1, call.reg64(s3))})) return;
     leftLarge:
         call.leave(s1, call.reg(s1) + 1);
         call.write<uint32_t>(call.reg(s0), call.reg(s5));
@@ -7704,8 +7364,7 @@ addCell:
             goto joinCell;
         }
     }
-    call.leave(a0, call.reg(s5) + 0x23f0);
-    if (call.callGuest(8, kPrintf, kWarned)) return;
+    if (call.callGuest(8, kPrintf, kWarned, {argIn(a0, call.reg(s5) + 0x23f0)})) return;
 warned:
     call.leave(a2, as<HdReparentCsGridFrame>(call.sp())->cellCount);
     goto nextAdd;

@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "records/PickupPointFile.h"
 using tmb::decomp::records::PickupPointFile;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -74,14 +76,10 @@ afterKillPickups:
         const uint32_t a1Value2 = a1Value + sym::dbFilenames_24c830.address;
         call.leave(v0, v0Value);
         call.leave(v1, sym::dbFilenames_24c830.address);
-        call.leave64(a0, a0Value);
-        call.leave(a1, a1Value2);
+        if (call.callGuest(8, kStrcpy21dcd0, kAfterName, {argIn64(a0, a0Value), argIn(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
-    call.move(a0, sp);
-    call.leave(a1, 0x900000);
-    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 afterRead:
     {
         version = as<PickupPointFile>(0x900000u)->version;
@@ -93,10 +91,8 @@ afterRead:
     if (wide(version) != v0Value2)
     {
         {
-            call.leave(a0, 0x4e76e8u);
-            call.leave64(a2, 0x8152000ull);
+            if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e76e8u), argIn64(a2, 0x8152000ull)})) return;
         }
-        if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
     afterReport:
         call.leave64(ra, as<PickupPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
     }

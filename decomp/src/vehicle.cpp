@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/GameConst.h"
 using tmb::decomp::records::GameConst;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/Camera.h"
 #include "records/DestructNode.h"
 #include "records/hierswitch.h"
@@ -141,9 +143,7 @@ TMB_ROUTINE(0x1a9460, "vehicleUpdateBrakeLight__7Vehicle", calls, none)
     call.leave(v0, sdata->game);
     if (!braking)
     {
-        call.leave(a0, as<Vehicle>(vehicle)->leftSignalSwitch);
-        call.leave(a1, 0);
-        call.jumpGuest(kSetSwitch);
+        call.jumpGuest(kSetSwitch, {argIn(a0, as<Vehicle>(vehicle)->leftSignalSwitch), argIn(a1, 0)});
         return;
     }
     {
@@ -153,10 +153,8 @@ TMB_ROUTINE(0x1a9460, "vehicleUpdateBrakeLight__7Vehicle", calls, none)
         const uint32_t a1Value = lights ? 2 : 1;
         call.leave(v0, v0Value);
         call.leave(v1, 0x1b0000);
-        call.leave(a0, leftSignalSwitch);
-        call.leave(a1, a1Value);
+        call.jumpGuest(kSetSwitch, {argIn(a0, leftSignalSwitch), argIn(a1, a1Value)});
     }
-    call.jumpGuest(kSetSwitch);
 }
 
 // void Vehicle::vehicleSaveAndClearPadFlags(void): the pad flags (18 bytes at +0x584) saved to +0x596 and cleared
@@ -663,8 +661,7 @@ TMB_ROUTINE(0x1a3b98, "vehicleEnable__7Vehicle12VehicleTypes", calls, none)
         call.leave(a0, shadowCs);
         if (wide(shadowCs) == 0)
             return finish();
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSetCsDrawMe, kSecondDrawn))
+        if (call.callGuest(8, kSetCsDrawMe, kSecondDrawn, {argIn(a1, 1)}))
             return;
         [[fallthrough]];
     case kSecondDrawn:
@@ -733,16 +730,13 @@ TMB_ROUTINE(0x1a3bf8, "vehicleDisable__7Vehicle", calls, none)
         second = wide(shadowCs) != 0;
         if (second)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetCsDrawMe, kSecondHidden))
+            if (call.callGuest(8, kSetCsDrawMe, kSecondHidden, {argIn(a1, 0)}))
                 return;
         }
     }
     if (second && stage <= 2)
     {
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kShadow2ndOnOff, kShadowOff))
+        if (call.callGuest(8, kShadow2ndOnOff, kShadowOff, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
             return;
     }
     const uint32_t vehicle = self;
@@ -799,8 +793,7 @@ TMB_ROUTINE(0x1b04d8, "figureOutForceField__7Vehicle", calls, none)
     call.leave(a0, element<&GameConst::figureOutForceFieldJumps>(kTable + (spent << 2)));
     if (spent == 0)
         return;
-    call.leave(a0, kStates[spent]);
-    call.jumpGuest(kSetState);
+    call.jumpGuest(kSetState, {argIn(a0, kStates[spent])});
 }
 
 // void Vehicle::vehicleUpdateShields(void): while the shield is up (+0x484), its two switches (+0x204c, +0x2050) set
@@ -901,16 +894,12 @@ TMB_ROUTINE(0x1a89a0, "vehicleUpdateShields__7Vehicle", calls, none)
             call.leave(v0, 1);
             as<Vehicle>(vehicle)->flags488Byte3 = 1;
         }
-        call.leave(a0, as<Vehicle>(vehicle)->shieldSwitch);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSetSwitch, kDroppedFirst))
+        if (call.callGuest(8, kSetSwitch, kDroppedFirst, {argIn(a0, as<Vehicle>(vehicle)->shieldSwitch), argIn(a1, 0)}))
             return;
     }
     if (stage <= 4)
     {
-        call.leave(a0, as<Vehicle>(self)->shieldSwitch2);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSetSwitch, kDroppedSecond))
+        if (call.callGuest(8, kSetSwitch, kDroppedSecond, {argIn(a0, as<Vehicle>(self)->shieldSwitch2), argIn(a1, 0)}))
             return;
     }
     call.move(a0, s1);
@@ -990,9 +979,7 @@ TMB_ROUTINE(0x1a88a0, "vehicleCheckSpawnedCar__7Vehicle", calls, none)
             }
             if (camera)
             {
-                call.move(a0, a2);
-                call.leave(a2, 2);
-                if (call.callGuest(8, kSetCameraPOV, kCameraSet))
+                if (call.callGuest(8, kSetCameraPOV, kCameraSet, {argIn64(a0, call.reg64(a2)), argIn(a2, 2)}))
                     return;
             }
             else
@@ -1585,23 +1572,19 @@ TMB_ROUTINE(0x1adf68, "tankerTakeHit__7Vehiclei", calls, none)
             f[20] = kRangeMode4;
         call.leave(v0, kTimer);
         as<Vehicle>(tanker)->deathCounter = kTimer;
-        call.move(a0, s1);
-        if (call.callGuest(8, kExplodeSound, kSounded))
+        if (call.callGuest(8, kExplodeSound, kSounded, {argIn64(a0, call.reg64(s1))}))
             return;
     }
 sounded:
     call.leave(v0, target());
     // type: v0 TheGame 0x1a8000
-    call.move(a0, s1);
-    call.leave(a1, element<&TheGame::finalBoss>(call.reg(v0) + 0x3420).cs + 0x10);
-    if (call.callGuest(8, kManhatDist, kMeasured))
+    if (call.callGuest(8, kManhatDist, kMeasured, {argIn64(a0, call.reg64(s1)), argIn(a1, element<&TheGame::finalBoss>(call.reg(v0) + 0x3420).cs + 0x10)}))
         return;
 measured:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     if (!bozo::fcond(ctx))
         return finish();
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kInitTakeHitInfo, kInfo))
+    if (call.callGuest(8, kInitTakeHitInfo, kInfo, {argIn(a0, sdata->game)}))
         return;
 info:
     {
@@ -1723,13 +1706,10 @@ TMB_ROUTINE(0x1a8748, "vehicleUpdateAfterNewPos__7Vehicle", calls, none)
     if (call.callGuest(8, kSkidmarks, kMarked))
         return;
 marked:
-    call.move(a0, s0);
-    if (call.callGuest(8, kUpdateTurbos, kTurbos))
+    if (call.callGuest(8, kUpdateTurbos, kTurbos, {argIn64(a0, call.reg64(s0))}))
         return;
 turbos:
-    call.leave(a0, self + 0x2140);
-    call.move(a1, s0);
-    if (call.callGuest(8, kUpdateLauncher, kLauncher))
+    if (call.callGuest(8, kUpdateLauncher, kLauncher, {argIn(a0, self + 0x2140), argIn64(a1, call.reg64(s0))}))
         return;
 launcher:
     {
@@ -1811,8 +1791,7 @@ lateMarks:
                 call.leave(v0, as<Vehicle>(self)->fieldsSinceSpawn);
                 goto spawned;
             }
-            call.move(a0, s0);
-            if (call.callGuest(8, kSkidmarks, kMarkedLate))
+            if (call.callGuest(8, kSkidmarks, kMarkedLate, {argIn64(a0, call.reg64(s0))}))
                 return;
         }
     }
@@ -2129,10 +2108,7 @@ turbo:
         call.leave(a0, as<VehicleVehicleUpdateTurbosFrame>(call.sp())->positionPtr);
         call.move(a3, s4);
         f[13] = 0;
-        call.move(t0, s5);
-        call.leave(a1, as<VehicleVehicleUpdateTurbosFrame>(call.sp())->matrixPtr);
-        call.leave(t1, 0);
-        if (call.callGuest(8, kCreateFx, kCreated))
+        if (call.callGuest(8, kCreateFx, kCreated, {argIn64(t0, call.reg64(s5)), argIn(a1, as<VehicleVehicleUpdateTurbosFrame>(call.sp())->matrixPtr), argIn(t1, 0)}))
             return;
     }
 created:
@@ -2244,8 +2220,7 @@ TMB_ROUTINE(0x1a8c28, "vehicleUpdateFires__7Vehicle", calls, none)
         // type: vehicle Vehicle
         as<Vehicle>(vehicle)->fireTime = 0;
         as<Vehicle>(vehicle)->onFire = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        call.leave(a0, as<Vehicle>(vehicle)->fireFx);
-        return call.callGuest(8, kKillFx, site);
+        return call.callGuest(8, kKillFx, site, {argIn(a0, as<Vehicle>(vehicle)->fireFx)});
     };
     switch (call.from)
     {
@@ -2273,9 +2248,7 @@ TMB_ROUTINE(0x1a8c28, "vehicleUpdateFires__7Vehicle", calls, none)
         if (!burning)
             return restore();
     }
-    call.leave(a1, self + 0x1d0);
-    call.move(a0, s1);
-    if (call.callGuest(8, kUpdateSound, kSounded))
+    if (call.callGuest(8, kUpdateSound, kSounded, {argIn(a1, self + 0x1d0), argIn64(a0, call.reg64(s1))}))
         return;
 sounded:
     if (flag(0x48b))
@@ -2285,9 +2258,7 @@ sounded:
         call.leave64(v0, as<Vehicle>(self)->flags488 & 0xffff00ull);
         if (call.reg64(v0) != 0)
             goto timed;
-        call.leave(a0, 0);
-        call.leave(a1, 30);
-        if (call.callGuest(8, kRand, kRolled))
+        if (call.callGuest(8, kRand, kRolled, {argIn(a0, 0), argIn(a1, 30)}))
             return;
     rolled:
         if (call.reg64(v0) == 0)
@@ -2401,9 +2372,7 @@ TMB_ROUTINE(0x1ae0c8, "vehicleRestoreHealth__7Vehiclef", calls, none)
     // One part's value written and its switch turned off.
     const auto part = [&](int valueReg, uint32_t valueOffset, uint32_t switchOffset, uint32_t site) {
         call.write<uint32_t>(self + valueOffset, call.reg(valueReg));
-        call.leave(a1, 0);
-        call.leave(a0, call.read<uint32_t>(self + switchOffset));
-        return call.callGuest(8, kSetSwitch, site);
+        return call.callGuest(8, kSetSwitch, site, {argIn(a1, 0), argIn(a0, call.read<uint32_t>(self + switchOffset))});
     };
     switch (call.from)
     {
@@ -2443,8 +2412,7 @@ TMB_ROUTINE(0x1ae0c8, "vehicleRestoreHealth__7Vehiclef", calls, none)
     call.move(s1, a0);
     self = call.reg(s1);
     f[20] = f[12];
-    call.move(a0, sp);
-    if (call.callGuest(8, kMemset, kCleared))
+    if (call.callGuest(8, kMemset, kCleared, {argIn64(a0, call.reg64(sp))}))
         return;
 cleared:
     {
@@ -2481,14 +2449,7 @@ rounded:
         const uint32_t vehicle = self;
         asInt = bozo::ps2f::toInt(f[0]);
         f[1] = asInt;
-        call.leave(a2, asInt);
-        call.leave(a0, as<Vehicle>(vehicle)->destructible0);
-        call.leave(t0, as<Vehicle>(vehicle)->carId);
-        call.move(a1, sp);
-        call.leave(a3, 0);
-        call.leave(t1, vehicle + 0x1d0);
-        call.leave(t2, vehicle + 0x220);
-        if (call.callGuest(8, kVehicleTakeHit, kTold))
+        if (call.callGuest(8, kVehicleTakeHit, kTold, {argIn(a2, asInt), argIn(a0, as<Vehicle>(vehicle)->destructible0), argIn(t0, as<Vehicle>(vehicle)->carId), argIn64(a1, call.reg64(sp)), argIn(a3, 0), argIn(t1, vehicle + 0x1d0), argIn(t2, vehicle + 0x220)}))
             return;
     }
 told:
@@ -2516,16 +2477,14 @@ boss:
         {
             call.leave(a0, as<Vehicle>(self)->minionShieldSwitch[0]);
             as<Vehicle>(self)->minionShieldStrength[0] = 0x23;
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetSwitch, kFirst))
+            if (call.callGuest(8, kSetSwitch, kFirst, {argIn(a1, 0)}))
                 return;
             goto first;
         }
         call.leave(v0, 0x64);
         call.leave(a0, as<Vehicle>(self)->minionShieldSwitch[0]);
         as<Vehicle>(self)->minionShieldStrength[0] = 0x64;
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSetSwitch, kMode4First))
+        if (call.callGuest(8, kSetSwitch, kMode4First, {argIn(a1, 0)}))
             return;
     }
 mode4First:
@@ -2551,8 +2510,7 @@ third:
     if (part(s0, 0x404, 0x2064, kFourth))
         return;
 forceField:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kForceFieldSetState, kForceField))
+    if (call.callGuest(8, kForceFieldSetState, kForceField, {argIn(a0, 2)}))
         return;
     finish();
 }
@@ -2671,8 +2629,7 @@ TMB_ROUTINE(0x1a8a88, "vehicleUpdateCloaking__7Vehicle", calls, none)
             call.leave(v0, kCountdown);
             call.leave(s1, field(0x2b20));
             call.write<uint32_t>(field(0x45c), kCountdown);
-            call.move(a0, s1);
-            if (call.callGuest(8, kUncloakingSound, kUncloaking))
+            if (call.callGuest(8, kUncloakingSound, kUncloaking, {argIn64(a0, call.reg64(s1))}))
                 return;
         }
     }
@@ -2833,8 +2790,7 @@ animationStopped:
         call.leave(a0, call.read<uint32_t>(field(0x2008)));
         if (call.reg64(a0) != 0)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetDrivingMode, kDriverStopped))
+            if (call.callGuest(8, kSetDrivingMode, kDriverStopped, {argIn(a1, 0)}))
                 return;
         }
     }
@@ -2876,8 +2832,7 @@ effect:
         call.leave(v0, selected);
         if (wide(selected) != 0)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetSwitch, kSwitched))
+            if (call.callGuest(8, kSetSwitch, kSwitched, {argIn(a1, 0)}))
                 return;
         }
     }
@@ -3060,8 +3015,7 @@ TMB_ROUTINE(0x1aee40, "vehicleResetStrength__7Vehicle", calls, none)
         as<Vehicle>(vehicleSaved)->lightState = 0;
         if (wide(damageSwitch) != 0)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kHierSetSwitch, kFirstOff)) return;
+            if (call.callGuest(8, kHierSetSwitch, kFirstOff, {argIn(a1, 0)})) return;
         }
     firstOff:
         headlightSwitch = as<Vehicle>(vehicleSaved)->headlightSwitch;
@@ -3072,8 +3026,7 @@ TMB_ROUTINE(0x1aee40, "vehicleResetStrength__7Vehicle", calls, none)
         }
         else
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kHierSetSwitch, kSecondOff)) return;
+            if (call.callGuest(8, kHierSetSwitch, kSecondOff, {argIn(a1, 0)})) return;
         secondOff:
             call.leave(a0, as<Vehicle>(vehicleSaved)->headlightSwitch2);
         }
@@ -3083,20 +3036,16 @@ TMB_ROUTINE(0x1aee40, "vehicleResetStrength__7Vehicle", calls, none)
         }
         else
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kHierSetSwitch, kThirdOff)) return;
+            if (call.callGuest(8, kHierSetSwitch, kThirdOff, {argIn(a1, 0)})) return;
         thirdOff:
             call.leave(v0, as<Vehicle>(vehicleSaved)->leftSignalSwitch);
         }
         call.move(a0, s1);
         if (call.reg64(v0) != 0)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kFodderLeftTurnSignal, kLeftSignalOff)) return;
+            if (call.callGuest(8, kFodderLeftTurnSignal, kLeftSignalOff, {argIn(a1, 0)})) return;
         leftSignalOff:
-            call.leave(a0, as<Vehicle>(vehicleSaved)->leftSignalSwitch);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kHierSetSwitch, kLeftOff)) return;
+            if (call.callGuest(8, kHierSetSwitch, kLeftOff, {argIn(a0, as<Vehicle>(vehicleSaved)->leftSignalSwitch), argIn(a1, 0)})) return;
         }
     leftOff:
         rightSignalSwitch = as<Vehicle>(vehicleSaved)->rightSignalSwitch;
@@ -3104,12 +3053,9 @@ TMB_ROUTINE(0x1aee40, "vehicleResetStrength__7Vehicle", calls, none)
         call.move(a0, s1);
         if (wide(rightSignalSwitch) != 0)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kFodderRightTurnSignal, kRightSignalOff)) return;
+            if (call.callGuest(8, kFodderRightTurnSignal, kRightSignalOff, {argIn(a1, 0)})) return;
         rightSignalOff:
-            call.leave(a0, as<Vehicle>(vehicleSaved)->rightSignalSwitch);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kHierSetSwitch, kRightOff)) return;
+            if (call.callGuest(8, kHierSetSwitch, kRightOff, {argIn(a0, as<Vehicle>(vehicleSaved)->rightSignalSwitch), argIn(a1, 0)})) return;
         }
     }
 rightOff:
@@ -3146,10 +3092,8 @@ rightOff:
                 const uint32_t minionShieldSwitch = as<Vehicle>(vehicleSaved)->minionShieldSwitch[0];
                 as<Vehicle>(vehicleSaved)->minionShieldStrength[0] = 0x64u;
                 call.leave(v0, 0x64);
-                call.leave(a0, minionShieldSwitch);
-                call.leave(a1, 0);
+                if (call.callGuest(8, kHierSetSwitch, kModePartOne, {argIn(a0, minionShieldSwitch), argIn(a1, 0)})) return;
             }
-            if (call.callGuest(8, kHierSetSwitch, kModePartOne)) return;
         modePartOne:
             {
                 as<Vehicle>(vehicleSaved)->minionShieldStrength[1] = 0x4bu;
@@ -3161,22 +3105,17 @@ rightOff:
             if (call.callGuest(8, kHierSetSwitch, kModePartTwo)) return;
         modePartTwo:
             as<Vehicle>(vehicleSaved)->minionShieldStrength[2] = call.reg(s0);
-            call.leave(a1, 0);
-            call.leave(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[2]);
-            if (call.callGuest(8, kHierSetSwitch, kModePartThree)) return;
+            if (call.callGuest(8, kHierSetSwitch, kModePartThree, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[2])})) return;
         modePartThree:
             as<Vehicle>(vehicleSaved)->minionShieldStrength[3] = call.reg(s0);
-            call.leave(a1, 0);
-            call.leave(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[3]);
-            if (call.callGuest(8, kHierSetSwitch, kModePartFour)) return;
+            if (call.callGuest(8, kHierSetSwitch, kModePartFour, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[3])})) return;
         modePartFour:
             call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(vehicleSaved)->onFire))));
             goto fire;
         }
         call.leave(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[0]);
         as<Vehicle>(vehicleSaved)->minionShieldStrength[0] = call.reg(v0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kPartOne)) return;
+        if (call.callGuest(8, kHierSetSwitch, kPartOne, {argIn(a1, 0)})) return;
     partOne:
         {
             const uint32_t minionShieldSwitch3 = as<Vehicle>(vehicleSaved)->minionShieldSwitch[1];
@@ -3189,14 +3128,10 @@ rightOff:
         if (call.callGuest(8, kHierSetSwitch, kPartTwo)) return;
     partTwo:
         as<Vehicle>(vehicleSaved)->minionShieldStrength[2] = call.reg(s0);
-        call.leave(a1, 0);
-        call.leave(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[2]);
-        if (call.callGuest(8, kHierSetSwitch, kPartThree)) return;
+        if (call.callGuest(8, kHierSetSwitch, kPartThree, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[2])})) return;
     partThree:
         as<Vehicle>(vehicleSaved)->minionShieldStrength[3] = call.reg(s0);
-        call.leave(a1, 0);
-        call.leave(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[3]);
-        if (call.callGuest(8, kHierSetSwitch, kPartFour)) return;
+        if (call.callGuest(8, kHierSetSwitch, kPartFour, {argIn(a1, 0), argIn(a0, as<Vehicle>(vehicleSaved)->minionShieldSwitch[3])})) return;
     partFour:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(vehicleSaved)->onFire))));
     }
@@ -3206,8 +3141,7 @@ fire:
     {
         as<Vehicle>(vehicleSaved)->fireTime = 0;
         as<Vehicle>(vehicleSaved)->onFire = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        call.leave(a0, as<Vehicle>(vehicleSaved)->fireFx);
-        if (call.callGuest(8, kParticleKillFx, kFxKilled)) return;
+        if (call.callGuest(8, kParticleKillFx, kFxKilled, {argIn(a0, as<Vehicle>(vehicleSaved)->fireFx)})) return;
     fxKilled:
         {
             const uint32_t a0Value3 = vehicleSaved + 0x2b18;
@@ -3603,9 +3537,7 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
         call.leave(s1, call.sp() + offsetof(VehicleVehicleUpdateRollFrame, orientationCopy));
         call.leave(s2, self + 0xd0);
         as<Vehicle>(self)->rolledOver = 0;
-        call.move(a0, s1);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfCopyMatrix, kCopied)) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kCopied, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2))})) return;
     copied:
         call.leave(s0, call.sp() + offsetof(VehicleVehicleUpdateRollFrame, turnAngles));
         f[12] = f[20];
@@ -3614,19 +3546,13 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
         f[14] = f[12];
         if (call.callGuest(8, kMathfSetFVector, kTurnSet)) return;
     turnSet:
-        call.move(a1, s0);
-        call.move(a0, sp);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kTurnMade)) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kTurnMade, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(sp))})) return;
     turnMade:
-        call.move(a2, s1);
-        call.move(a0, s2);
-        call.move(a1, sp);
-        if (call.callGuest(8, kMathfMulMatrix, kTurned)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kTurned, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(sp))})) return;
     turned:
         {
-            call.leave(a0, 0x4f1900u);
+            if (call.callGuest(8, kPrint, kDonePrinted, {argIn(a0, 0x4f1900u)})) return;
         }
-        if (call.callGuest(8, kPrint, kDonePrinted)) return;
     donePrinted:
         call.leave(v0, as<Vehicle>(self)->keepTilt);
         goto easeCheckRead;
@@ -3662,9 +3588,8 @@ TMB_ROUTINE(0x1aa820, "vehicleUpdateRoll__7Vehicle", calls, none)
             goto easeCheckRead;
         }
         {
-            call.leave(a0, 0x4f1918u);
+            if (call.callGuest(8, kPrint, kStartPrinted, {argIn(a0, 0x4f1918u)})) return;
         }
-        if (call.callGuest(8, kPrint, kStartPrinted)) return;
     startPrinted:
         call.leave(v1, 1);
         as<Vehicle>(self)->rollOverTime = 0;
@@ -3776,8 +3701,7 @@ inAir:
     call.leave64(ra, as<VehicleVehicleUpdateRollFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
         goto restore;
-    call.move(a0, s3);
-    if (call.callGuest(8, kVehicleShouldBeDrifting, kDrifting)) return;
+    if (call.callGuest(8, kVehicleShouldBeDrifting, kDrifting, {argIn64(a0, call.reg64(s3))})) return;
 drifting:
     {
         const bool c = call.reg64(v0) == 0;
@@ -3904,19 +3828,14 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
             const uint32_t carId = as<Vehicle>(self)->carId;
             f[20] = 0;
             const uint32_t kind = vehicleKind + 0xe;
-            call.leave64(a0, a0Value2);
-            call.leave(a1, kind);
-            call.leave(a2, carId);
+            if (call.callGuest(8, kAnimationGetHandle, kFirstHandle, {argIn64(a0, a0Value2), argIn(a1, kind), argIn(a2, carId)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kFirstHandle)) return;
     firstHandle:
         call.move(a0, sp);
         f[12] = f[20];
         if (call.callGuest(8, kAnimationSetToFrame, kFirstFrame)) return;
     firstFrame:
-        call.leave(a0, as<Vehicle>(self)->freezeSwitch);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kFirstOff)) return;
+        if (call.callGuest(8, kHierSetSwitch, kFirstOff, {argIn(a0, as<Vehicle>(self)->freezeSwitch), argIn(a1, 0)})) return;
     firstOff:
         freezeSwitch2 = as<Vehicle>(self)->freezeSwitch2;
         call.leave(a0, freezeSwitch2);
@@ -3927,24 +3846,18 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
         }
         else
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kHierSetSwitch, kSecondOff)) return;
+            if (call.callGuest(8, kHierSetSwitch, kSecondOff, {argIn(a1, 0)})) return;
         secondOff:
             {
                 const uint32_t vehicleKind2 = as<Vehicle>(self)->vehicleKind;
                 const uint64_t a0Value3 = call.reg64(sp);
                 const uint32_t carId2 = as<Vehicle>(self)->carId;
                 const uint32_t kind2 = vehicleKind2 + 0xe;
-                call.leave64(a0, a0Value3);
-                call.leave(a1, kind2);
-                call.leave(a2, carId2);
-                call.leave(a3, 1);
+                if (call.callGuest(8, kAnimationGetHandle, kSecondHandle, {argIn64(a0, a0Value3), argIn(a1, kind2), argIn(a2, carId2), argIn(a3, 1)})) return;
             }
-            if (call.callGuest(8, kAnimationGetHandle, kSecondHandle)) return;
         secondHandle:
             f[12] = f[20];
-            call.move(a0, sp);
-            if (call.callGuest(8, kAnimationSetToFrame, kSecondFrame)) return;
+            if (call.callGuest(8, kAnimationSetToFrame, kSecondFrame, {argIn64(a0, call.reg64(sp))})) return;
         secondFrame:
             // type: s1 Vehicle
             as<Vehicle>(self)->frozenTime = 0;
@@ -3964,17 +3877,15 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
         // type: s1 Vehicle
         as<Vehicle>(self)->fireTime = 0;
         as<Vehicle>(self)->onFire = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        call.leave(a0, as<Vehicle>(self)->fireFx);
-        if (call.callGuest(8, kParticleKillFx, kFireKilled)) return;
+        if (call.callGuest(8, kParticleKillFx, kFireKilled, {argIn(a0, as<Vehicle>(self)->fireFx)})) return;
     fireKilled:
         {
             const uint32_t a0Value4 = self + 0x2b18;
             // type: s1 Vehicle
             as<Vehicle>(self)->fireFx = 0xffffffffu;
             call.leave(v0, 0xffffffffu);
-            call.leave(a0, a0Value4);
+            if (call.callGuest(8, kTerminateFlameSound, kFireSilenced, {argIn(a0, a0Value4)})) return;
         }
-        if (call.callGuest(8, kTerminateFlameSound, kFireSilenced)) return;
     fireSilenced:
         call.leave(a0, as<Vehicle>(self)->tires[2].sprayFx);
     }
@@ -3982,8 +3893,7 @@ TMB_ROUTINE(0x1a8018, "vehicleCleanUp__7Vehicle", calls, none)
     if (call.callGuest(8, kParticleKillFx, kFirstFxKilled)) return;
 firstFxKilled:
     as<Vehicle>(self)->tires[2].sprayFx = call.reg(s0);
-    call.leave(a0, as<Vehicle>(self)->tires[3].sprayFx);
-    if (call.callGuest(8, kParticleKillFx, kSecondFxKilled)) return;
+    if (call.callGuest(8, kParticleKillFx, kSecondFxKilled, {argIn(a0, as<Vehicle>(self)->tires[3].sprayFx)})) return;
 secondFxKilled:
     shieldUp = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(self)->shieldUp)));
     call.leave64(v0, shieldUp);
@@ -3994,15 +3904,11 @@ secondFxKilled:
         as<Vehicle>(self)->shieldTime = 0;
         call.leave(a1, 0);
         as<Vehicle>(self)->shieldUp = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
-        call.leave(a0, as<Vehicle>(self)->shieldSwitch);
-        if (call.callGuest(8, kHierSetSwitch, kShieldOff)) return;
+        if (call.callGuest(8, kHierSetSwitch, kShieldOff, {argIn(a0, as<Vehicle>(self)->shieldSwitch)})) return;
     shieldOff:
-        call.leave(a0, as<Vehicle>(self)->shieldSwitch2);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kShieldOff2)) return;
+        if (call.callGuest(8, kHierSetSwitch, kShieldOff2, {argIn(a0, as<Vehicle>(self)->shieldSwitch2), argIn(a1, 0)})) return;
     shieldOff2:
-        call.leave(a0, self + 0x2b1c);
-        if (call.callGuest(8, kTerminateShieldSound, kShieldSilenced)) return;
+        if (call.callGuest(8, kTerminateShieldSound, kShieldSilenced, {argIn(a0, self + 0x2b1c)})) return;
     shieldSilenced:
         flags488Byte2 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->flags488Byte2));
         call.leave64(v0, flags488Byte2);
@@ -4019,8 +3925,7 @@ rest:
     call.leave(s0, 0);
     as<Vehicle>(self)->uncloakCountdown = 0;
     as<Vehicle>(self)->cloaked = 0;
-    call.leave(a0, as<Vehicle>(self)->cloakFx);
-    if (call.callGuest(8, kParticleKillFx, kThirdFxKilled)) return;
+    if (call.callGuest(8, kParticleKillFx, kThirdFxKilled, {argIn(a0, as<Vehicle>(self)->cloakFx)})) return;
 thirdFxKilled:
     {
         as<Vehicle>(self)->cloakFx = 0xffffffffu;
@@ -4039,8 +3944,7 @@ animation:
         if (call.callGuest(8, kAnimationGetHandle, kAnimationHandle)) return;
     animationHandle:
         f[12] = 0;
-        call.move(a0, sp);
-        if (call.callGuest(8, kAnimationSetToFrame, kAnimationFrame)) return;
+        if (call.callGuest(8, kAnimationSetToFrame, kAnimationFrame, {argIn64(a0, call.reg64(sp))})) return;
     animationFrame:
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 9);
         call.leave(a1, as<Vehicle>(self)->vehicleKind);
@@ -4052,8 +3956,7 @@ animation:
     call.leave(a2, as<Vehicle>(self)->carId);
     call.leave(a3, 0x1e);
     f[20] = 0;
-    call.leave(a1, call.reg(a1) + 6);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle30)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle30, {argIn(a1, call.reg(a1) + 6)})) return;
 handle30:
     call.move(a0, sp);
     f[12] = f[20];
@@ -4064,16 +3967,11 @@ frame30:
         const uint64_t a0Value5 = call.reg64(sp);
         const uint32_t carId3 = as<Vehicle>(self)->carId;
         const uint32_t kind3 = vehicleKind4 + 6;
-        call.leave64(a0, a0Value5);
-        call.leave(a1, kind3);
-        call.leave(a2, carId3);
-        call.leave(a3, 0x1f);
+        if (call.callGuest(8, kAnimationGetHandle, kHandle31, {argIn64(a0, a0Value5), argIn(a1, kind3), argIn(a2, carId3), argIn(a3, 0x1f)})) return;
     }
-    if (call.callGuest(8, kAnimationGetHandle, kHandle31)) return;
 handle31:
     f[12] = f[20];
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kFrame31)) return;
+    if (call.callGuest(8, kAnimationSetToFrame, kFrame31, {argIn64(a0, call.reg64(sp))})) return;
 frame31:
     state = as<Vehicle>(self)->state;
     call.leave(v1, state);
@@ -4097,8 +3995,7 @@ frame31:
             self = call.reg(s1);
             goto doneTwo;
         }
-        call.move(a0, s1);
-        if (call.callGuest(8, kShadowRestoreVp, kShadowRestored)) return;
+        if (call.callGuest(8, kShadowRestoreVp, kShadowRestored, {argIn64(a0, call.reg64(s1))})) return;
     shadowRestored:
         call.leave64(ra, as<VehicleVehicleCleanUpFrame>(call.sp())->savedRa);
     }
@@ -4495,24 +4392,16 @@ TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls,
     }
     if (wide(v0Value) != 0)
     {
-        call.leave(a0, self + 0xd0);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        if (call.callGuest(8, kTransform, kTransformed)) return;
+        if (call.callGuest(8, kTransform, kTransformed, {argIn(a0, self + 0xd0), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
     transformed:
         f[1] = as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->localDirX;
     }
     else
     {
-        call.move(a0, sp);
-        call.leave(a1, self + 0xe0);
-        if (call.callGuest(8, kMathfMatrixFromNormal, kMatrixMade)) return;
+        if (call.callGuest(8, kMathfMatrixFromNormal, kMatrixMade, {argIn64(a0, call.reg64(sp)), argIn(a1, self + 0xe0)})) return;
     matrixMade:
         call.leave(s0, call.sp() + offsetof(VehicleVehicleReactToWeaponDamageFrame, localDirX));
-        call.move(a0, sp);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        if (call.callGuest(8, kTransform, kTransformedByNormal)) return;
+        if (call.callGuest(8, kTransform, kTransformedByNormal, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
     transformedByNormal:
         f[1] = as<VehicleVehicleReactToWeaponDamageFrame>(call.sp())->localDirX;
     }
@@ -4620,8 +4509,7 @@ addZ:
         call.move(a0, s3);
         if (bozo::fcond(ctx))
         {
-            call.move(a1, s0);
-            if (call.callGuest(8, kTireInitJump, kJumped)) return;
+            if (call.callGuest(8, kTireInitJump, kJumped, {argIn64(a1, call.reg64(s0))})) return;
         }
     jumped:
         call.leave(s0, call.reg(s0) + 1);
@@ -4662,16 +4550,12 @@ nextTire:
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto done;
-        call.move(a0, s2);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfNormalize, kDirNormalized)) return;
+        if (call.callGuest(8, kMathfNormalize, kDirNormalized, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
     dirNormalized:
         f[12] = call.reg(s4);
         f[12] = bozo::ps2f::fromInt(f[12]);
         f[13] = 0x3da3d70au; // 0.08f
-        call.move(a1, s2);
-        call.move(a0, s3);
-        if (call.callGuest(8, kCollisSlideVehicle, kSlid)) return;
+        if (call.callGuest(8, kCollisSlideVehicle, kSlid, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s3))})) return;
     }
 slid:
     call.leave(v0, 1);
@@ -4809,15 +4693,10 @@ TMB_ROUTINE(0x1ac7e8, "vehicleInitRollOver__7VehicleP8_fvector", calls, none)
         as<Vehicle>(vehicleSaved)->rolledOver = 1u;
         as<Vehicle>(vehicleSaved)->speed = speed4;
         call.leave(v0, 1);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, a1Value2);
+        if (call.callGuest(8, kMathfMatrixFromNormal, kFrameMade, {argIn64(a0, a0Value2), argIn(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kMathfMatrixFromNormal, kFrameMade)) return;
 frameMade:
-    call.move(a1, s0);
-    call.move(a0, sp);
-    call.leave(a2, call.sp() + offsetof(VehicleVehicleInitRollOverFrame, localHitX));
-    if (call.callGuest(8, kTransform, kHitTurned)) return;
+    if (call.callGuest(8, kTransform, kHitTurned, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(sp)), argIn(a2, call.sp() + offsetof(VehicleVehicleInitRollOverFrame, localHitX))})) return;
 hitTurned:
     eXCEPTION_TABLE_4f6e14 = element<&GameConst::EXCEPTION_TABLE_4f6e14>(vehicleSaved + 0xd8);
     c0_707 = 0x3f34fdf4u; // 0.707f
@@ -5015,9 +4894,7 @@ copySpin:
     as<Vehicle>(vehicleSaved)->spinFactor = spinFactor2;
     if (call.callGuest(8, kMathfCopyVector, kCopied200)) return;
 copied200:
-    call.leave(a0, vehicleSaved + 0x210);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfCopyVector, kCopied210)) return;
+    if (call.callGuest(8, kMathfCopyVector, kCopied210, {argIn(a0, vehicleSaved + 0x210), argIn64(a1, call.reg64(s0))})) return;
 copied210:
     call.leave64(ra, as<VehicleVehicleInitRollOverFrame>(call.sp())->savedRa);
 done:
@@ -5172,8 +5049,7 @@ type1:
         f[20] = f[2];
     }
     call.leave(s3, 0x23);
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleCheckFreeHealth, kHealthChecked)) return;
+    if (call.callGuest(8, kVehicleCheckFreeHealth, kHealthChecked, {argIn64(a0, call.reg64(s0))})) return;
 healthChecked:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(self)->caughtInTrapByte1)));
     goto checkNoLift;
@@ -5257,9 +5133,7 @@ tireJumped:
         if (call.callGuest(8, kMathfRotationFromVector, kRotationMade)) return;
     rotationMade:
         as<Vehicle>(self)->driveAnglesWord = 0;
-        call.leave(a0, self + 0x190);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade)) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade, {argIn(a0, self + 0x190), argIn64(a1, call.reg64(s2))})) return;
     matrixMade:
         as<Vehicle>(self)->driveMatrixReset = call.reg(s4);
         call.leave(v0, as<Vehicle>(self)->state);
@@ -5282,9 +5156,7 @@ tireJumped:
         call.leave(a1, 1);
         if (static_cast<int64_t>(wide(padPort)) >= 0)
         {
-            call.leave(a2, 0);
-            call.move(a3, s3);
-            if (call.callGuest(8, kInputSetActuator, kActuated)) return;
+            if (call.callGuest(8, kInputSetActuator, kActuated, {argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
         }
     actuated:
         call.leave(s1, call.reg(s1) + 1);
@@ -5443,8 +5315,7 @@ cleared:
             call.leave(v1, as<Vehicle>(vehicleSaved)->freezeFrame);
             goto checkFrames;
         }
-        call.leave(a0, vehicleSaved + 0x2a5c);
-        if (call.callGuest(8, kAnimationPause, kPaused)) return;
+        if (call.callGuest(8, kAnimationPause, kPaused, {argIn(a0, vehicleSaved + 0x2a5c)})) return;
     paused:
         call.leave(a1, as<Vehicle>(vehicleSaved)->vehicleKind);
     }
@@ -5457,14 +5328,9 @@ checkFrames:
         if (c)
             goto lateChecked;
     }
-    call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
-    call.leave(a1, call.reg(a1) + 0xe);
-    call.move(a0, sp);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle1)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle1, {argIn(a2, as<Vehicle>(vehicleSaved)->carId), argIn(a1, call.reg(a1) + 0xe), argIn64(a0, call.reg64(sp)), argIn(a3, 0)})) return;
 handle1:
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationIsRunning, kRunningChecked)) return;
+    if (call.callGuest(8, kAnimationIsRunning, kRunningChecked, {argIn64(a0, call.reg64(sp))})) return;
 runningChecked:
     if (call.reg64(v0) != 0)
     {
@@ -5472,9 +5338,7 @@ runningChecked:
     }
     else
     {
-        call.move(a0, sp);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationStartReverse, kReversed1)) return;
+        if (call.callGuest(8, kAnimationStartReverse, kReversed1, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)})) return;
     reversed1:
         freezeSwitch2 = as<Vehicle>(vehicleSaved)->freezeSwitch2;
         call.leave(v0, freezeSwitch2);
@@ -5485,15 +5349,10 @@ runningChecked:
                 const uint32_t vehicleKind = as<Vehicle>(vehicleSaved)->vehicleKind;
                 const uint32_t carId = as<Vehicle>(vehicleSaved)->carId;
                 const uint32_t kind = vehicleKind + 0xe;
-                call.leave(a1, kind);
-                call.leave(a2, carId);
-                call.leave(a3, 1);
+                if (call.callGuest(8, kAnimationGetHandle, kHandle2, {argIn(a1, kind), argIn(a2, carId), argIn(a3, 1)})) return;
             }
-            if (call.callGuest(8, kAnimationGetHandle, kHandle2)) return;
         handle2:
-            call.move(a0, sp);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kAnimationStartReverse, kReversed2)) return;
+            if (call.callGuest(8, kAnimationStartReverse, kReversed2, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)})) return;
         }
     reversed2:
         call.leave(v1, as<Vehicle>(vehicleSaved)->freezeFrame);
@@ -5507,15 +5366,9 @@ lateChecked:
         if (c)
             goto byKind;
     }
-    call.leave(a2, as<Vehicle>(vehicleSaved)->carId);
-    call.leave(a1, call.reg(a1) + 0xe);
-    call.move(a0, sp);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle3)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle3, {argIn(a2, as<Vehicle>(vehicleSaved)->carId), argIn(a1, call.reg(a1) + 0xe), argIn64(a0, call.reg64(sp)), argIn(a3, 0)})) return;
 handle3:
-    call.move(a0, sp);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kAnimationStartReverse, kReversed3)) return;
+    if (call.callGuest(8, kAnimationStartReverse, kReversed3, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)})) return;
 reversed3:
     freezeSwitch22 = as<Vehicle>(vehicleSaved)->freezeSwitch2;
     call.leave(v0, freezeSwitch22);
@@ -5526,15 +5379,10 @@ reversed3:
             const uint32_t vehicleKind2 = as<Vehicle>(vehicleSaved)->vehicleKind;
             const uint32_t carId2 = as<Vehicle>(vehicleSaved)->carId;
             const uint32_t kind2 = vehicleKind2 + 0xe;
-            call.leave(a1, kind2);
-            call.leave(a2, carId2);
-            call.leave(a3, 1);
+            if (call.callGuest(8, kAnimationGetHandle, kHandle4, {argIn(a1, kind2), argIn(a2, carId2), argIn(a3, 1)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kHandle4)) return;
     handle4:
-        call.move(a0, sp);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationStartReverse, kReversed4)) return;
+        if (call.callGuest(8, kAnimationStartReverse, kReversed4, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)})) return;
     }
 reversed4:
     state = as<Vehicle>(vehicleSaved)->state;
@@ -5556,12 +5404,7 @@ reversed4:
             as<Vehicle>(vehicleSaved)->frozenTime = 0;
             goto thawed;
         }
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xdd);
-        call.leave(a3, as<Vehicle>(vehicleSaved)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kMessageAdded)) return;
+        if (call.callGuest(8, kAddMessage, kMessageAdded, {argIn(a0, sdata->game), argIn(a1, 0xdd), argIn(a3, as<Vehicle>(vehicleSaved)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     messageAdded:
         {
             const uint32_t cs = as<Vehicle>(vehicleSaved)->cs;
@@ -5569,14 +5412,10 @@ reversed4:
             f[13] = 0;
             const uint32_t csPlus16 = cs + 0x10;
             call.leave(at, 0x3f000000);
-            call.leave(a0, csPlus16);
-            call.leave(a1, 0x2a);
-            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kFxCreated, {argIn(a0, csPlus16), argIn(a1, 0x2a), argIn(a2, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kFxCreated)) return;
     fxCreated:
-        call.leave(a0, vehicleSaved + 0x2b20);
-        if (call.callGuest(8, kPlayIceThawedSound, kThawSounded)) return;
+        if (call.callGuest(8, kPlayIceThawedSound, kThawSounded, {argIn(a0, vehicleSaved + 0x2b20)})) return;
     thawSounded:
         as<Vehicle>(vehicleSaved)->frozenTime = 0;
     }
@@ -5584,12 +5423,9 @@ thawed:
     call.leave(a1, 0);
     as<Vehicle>(vehicleSaved)->freezeFrame = 0;
     as<Vehicle>(vehicleSaved)->frozen = 0;
-    call.leave(a0, as<Vehicle>(vehicleSaved)->freezeSwitch);
-    if (call.callGuest(8, kHierSetSwitch, kSwitch2044Off)) return;
+    if (call.callGuest(8, kHierSetSwitch, kSwitch2044Off, {argIn(a0, as<Vehicle>(vehicleSaved)->freezeSwitch)})) return;
 switch2044Off:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->freezeSwitch2);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetSwitch, kSwitch2048Off)) return;
+    if (call.callGuest(8, kHierSetSwitch, kSwitch2048Off, {argIn(a0, as<Vehicle>(vehicleSaved)->freezeSwitch2), argIn(a1, 0)})) return;
 switch2048Off:
     vehicleKind4 = as<Vehicle>(vehicleSaved)->vehicleKind;
     call.leave(a1, vehicleKind4);
@@ -5610,11 +5446,9 @@ switch2048Off:
     call.leave(a1, 0);
     as<Vehicle>(vehicleSaved)->chargerCharge = 0;
     call.leave(s0, 0);
-    call.leave(a0, as<Vehicle>(vehicleSaved)->weaponNode[1]);
-    if (call.callGuest(8, kHierSetSwitch, kSwitch2774Off)) return;
+    if (call.callGuest(8, kHierSetSwitch, kSwitch2774Off, {argIn(a0, as<Vehicle>(vehicleSaved)->weaponNode[1])})) return;
 switch2774Off:
-    call.leave(a0, vehicleSaved + 0x2820);
-    if (call.callGuest(8, kTerminateChargerSpecialChargeUpSound, kChargeSoundEnded)) return;
+    if (call.callGuest(8, kTerminateChargerSpecialChargeUpSound, kChargeSoundEnded, {argIn(a0, vehicleSaved + 0x2820)})) return;
 chargeSoundEnded:
     call.leave(v0, as<Vehicle>(vehicleSaved)->kind32Node);
     // type: v0 HierSwitchList
@@ -5651,8 +5485,7 @@ byKind:
         if (c)
             goto notGrim;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kGrimUpdate, kGrimUpdated)) return;
+    if (call.callGuest(8, kGrimUpdate, kGrimUpdated, {argIn64(a0, call.reg64(s2))})) return;
 grimUpdated:
     call.leave64(ra, as<VehicleVehicleUpdateAnimationsFrame>(call.sp())->savedRa);
     goto done;
@@ -5660,8 +5493,7 @@ notGrim:
     call.leave64(ra, as<VehicleVehicleUpdateAnimationsFrame>(call.sp())->savedRa);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s2);
-        if (call.callGuest(8, kAxleUpdate, kAxleUpdated)) return;
+        if (call.callGuest(8, kAxleUpdate, kAxleUpdated, {argIn64(a0, call.reg64(s2))})) return;
     axleUpdated:
         call.leave64(ra, as<VehicleVehicleUpdateAnimationsFrame>(call.sp())->savedRa);
     }
@@ -5771,18 +5603,15 @@ positionSet:
         const uint32_t cs2 = as<Vehicle>(vehicleSaved)->cs;
         f[13] = 0u;
         const uint32_t a0Value3 = cs2 + 0x60;
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kMathfSetFVector, kAnglesSet, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAnglesSet)) return;
 anglesSet:
     {
         const uint32_t cs3 = as<Vehicle>(vehicleSaved)->cs;
         const uint32_t a1Value = cs3 + 0x60;
         const uint32_t angles = cs3 + 0x20;
-        call.leave(a0, angles);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade, {argIn(a0, angles), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade)) return;
 matrixMade:
     {
         const uint32_t hierCsPool = as<Vehicle>(vehicleSaved)->cs;
@@ -5829,10 +5658,7 @@ raise:
         f[0] = sum2;
     }
 drop:
-    call.leave(a0, call.reg(a0) + 0x10);
-    call.move(a1, sp);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kHdHatTest, kGroundFound)) return;
+    if (call.callGuest(8, kHdHatTest, kGroundFound, {argIn(a0, call.reg(a0) + 0x10), argIn64(a1, call.reg64(sp)), argIn(a2, 0)})) return;
 groundFound:
     {
         const uint32_t hierCsPool2 = as<Vehicle>(vehicleSaved)->cs;
@@ -5873,48 +5699,37 @@ groundFound:
     }
     if (call.callGuest(8, kTireUpdateRotationFromPlane, kTiresTurned)) return;
 tiresTurned:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->cs);
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<Vehicle>(vehicleSaved)->cs)})) return;
 reparented:
     {
         const uint32_t cs4 = as<Vehicle>(vehicleSaved)->cs;
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        call.leave64(a0, s1Value2);
-        call.leave(a1, cs4Plus16);
+        if (call.callGuest(8, kMathfCopyVector, kCopied1d0, {argIn64(a0, s1Value2), argIn(a1, cs4Plus16)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kCopied1d0)) return;
 copied1d0:
     {
         const uint32_t cs5 = as<Vehicle>(vehicleSaved)->cs;
         const uint64_t s4Value2 = call.reg64(s4);
         const uint32_t cs5Plus32 = cs5 + 0x20;
-        call.leave64(a0, s4Value2);
-        call.leave(a1, cs5Plus32);
+        if (call.callGuest(8, kMathfCopyMatrix, kCopiedD0, {argIn64(a0, s4Value2), argIn(a1, cs5Plus32)})) return;
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kCopiedD0)) return;
 copiedD0:
-    call.move(a0, s5);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfCopyVector, kCopied250)) return;
+    if (call.callGuest(8, kMathfCopyVector, kCopied250, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s1))})) return;
 copied250:
     {
         const uint32_t cs6 = as<Vehicle>(vehicleSaved)->cs;
         const uint64_t s6Value2 = call.reg64(s6);
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        call.leave64(a0, s6Value2);
-        call.leave(a1, cs6Plus16);
+        if (call.callGuest(8, kMathfCopyVector, kCopied260, {argIn64(a0, s6Value2), argIn(a1, cs6Plus16)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kCopied260)) return;
 copied260:
     {
         const uint32_t cs7 = as<Vehicle>(vehicleSaved)->cs;
         const uint64_t s7Value2 = call.reg64(s7);
         const uint32_t cs7Plus32 = cs7 + 0x20;
-        call.leave64(a0, s7Value2);
-        call.leave(a1, cs7Plus32);
+        if (call.callGuest(8, kMathfCopyMatrix, kCopied50, {argIn64(a0, s7Value2), argIn(a1, cs7Plus32)})) return;
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kCopied50)) return;
 copied50:
     {
         const uint32_t frameTime = as<Vehicle>(vehicleSaved)->frameTime;
@@ -5924,26 +5739,17 @@ copied50:
         as<Vehicle>(vehicleSaved)->prevFrameTime = frameTime;
         f[14] = f[20];
         call.leave(v0, frameTime);
-        call.leave64(a0, fpValue2);
+        if (call.callGuest(8, kMathfSetFVector, kZeroed1e0, {argIn64(a0, fpValue2)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kZeroed1e0)) return;
 zeroed1e0:
     as<Vehicle>(vehicleSaved)->smoothVelZ = f[20];
-    call.move(a0, s0);
-    call.move(a1, s3);
-    if (call.callGuest(8, kTireInitializeFreeFall, kTire1)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kTire1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s3))})) return;
 tire1:
-    call.leave(a1, as<VehicleVehicleSetToPositionFrame>(call.sp())->tire1);
-    call.move(a0, s0);
-    if (call.callGuest(8, kTireInitializeFreeFall, kTire2)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kTire2, {argIn(a1, as<VehicleVehicleSetToPositionFrame>(call.sp())->tire1), argIn64(a0, call.reg64(s0))})) return;
 tire2:
-    call.leave(a1, as<VehicleVehicleSetToPositionFrame>(call.sp())->tire2);
-    call.move(a0, s0);
-    if (call.callGuest(8, kTireInitializeFreeFall, kTire3)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kTire3, {argIn(a1, as<VehicleVehicleSetToPositionFrame>(call.sp())->tire2), argIn64(a0, call.reg64(s0))})) return;
 tire3:
-    call.leave(a1, as<VehicleVehicleSetToPositionFrame>(call.sp())->tire3);
-    call.move(a0, s0);
-    if (call.callGuest(8, kTireInitializeFreeFall, kTire4)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kTire4, {argIn(a1, as<VehicleVehicleSetToPositionFrame>(call.sp())->tire3), argIn64(a0, call.reg64(s0))})) return;
 tire4:
     f[13] = 0x3da3d70au; // 0.08f
     call.move(a0, s0);
@@ -5957,9 +5763,7 @@ slid:
     call.leave64(ra, as<VehicleVehicleSetToPositionFrame>(call.sp())->savedRa);
     if (wide(state) == 3ull)
     {
-        call.move(a1, s3);
-        call.move(a0, s0);
-        if (call.callGuest(8, kTireInitializeFreeFall, kTire1Again)) return;
+        if (call.callGuest(8, kTireInitializeFreeFall, kTire1Again, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0))})) return;
     tire1Again:
         f[12] = f[20];
         as<Vehicle>(vehicleSaved)->tires[0].inAir = 0;
@@ -5973,10 +5777,7 @@ slid:
         as<Vehicle>(vehicleSaved)->driftTime = 0;
         if (call.callGuest(8, kMathfSetFVector, kZeroed1f0)) return;
     zeroed1f0:
-        call.leave(a0, vehicleSaved + 0x584);
-        call.leave(a1, 0);
-        call.leave(a2, 0x12);
-        if (call.callGuest(8, kClear, kCleared)) return;
+        if (call.callGuest(8, kClear, kCleared, {argIn(a0, vehicleSaved + 0x584), argIn(a1, 0), argIn(a2, 0x12)})) return;
     cleared:
         call.leave64(ra, as<VehicleVehicleSetToPositionFrame>(call.sp())->savedRa);
     }
@@ -6237,9 +6038,8 @@ fireAt3:
         f[13] = 0u;
         f[15] = 0u;
         call.leave(at, 0x40400000);
-        call.leave64(a0, a0Value4);
+        if (call.callGuest(8, kMathfSetFVector, kOffset3, {argIn64(a0, a0Value4)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kOffset3)) return;
 offset3:
     {
         const uint32_t cs3 = as<Vehicle>(vehicleSaved)->cs;
@@ -6263,9 +6063,8 @@ fireAt6:
         f[13] = 0u;
         f[15] = 0u;
         call.leave(at, 0x40c00000);
-        call.leave64(a0, a0Value6);
+        if (call.callGuest(8, kMathfSetFVector, kOffset6, {argIn64(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kOffset6)) return;
 offset6:
     {
         const uint32_t cs4 = as<Vehicle>(vehicleSaved)->cs;
@@ -6287,9 +6086,8 @@ fireAt9:
         f[12] = 0u;
         f[15] = 0u;
         call.leave(at, 0x41100000);
-        call.leave64(a0, a0Value8);
+        if (call.callGuest(8, kMathfSetFVector, kOffset9, {argIn64(a0, a0Value8)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kOffset9)) return;
 offset9:
     {
         const uint32_t cs5 = as<Vehicle>(vehicleSaved)->cs;
@@ -6335,9 +6133,8 @@ kind1e0:
         f[12] = 0u;
         f[15] = 0u;
         call.leave(at, 0x41100000);
-        call.leave64(a0, a0Value10);
+        if (call.callGuest(8, kMathfSetFVector, kOffset9Kind1e0, {argIn64(a0, a0Value10)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kOffset9Kind1e0)) return;
 offset9Kind1e0:
     {
         const uint32_t cs6 = as<Vehicle>(vehicleSaved)->cs;
@@ -6377,9 +6174,7 @@ withOffset:
     call.leave(a2, 0x3c);
     call.move(a3, sp);
 createFx:
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    if (call.callGuest(8, kParticleCreateFx, kFxStarted)) return;
+    if (call.callGuest(8, kParticleCreateFx, kFxStarted, {argIn(t0, 0), argIn(t1, 0)})) return;
 fxStarted:
     as<Vehicle>(vehicleSaved)->fireFx = call.reg(v0);
 burning:
@@ -6503,9 +6298,8 @@ TMB_ROUTINE(0x1a90b8, "vehicleUpdateFrozenPlayer__7Vehicle", calls, none)
         // type: combo Combo
         const uint32_t padPort = as<Combo>(combo)->padPort;
         call.leave(v0, combo);
-        call.leave(a1, padPort);
+        if (call.callGuest(8, kInputGetInput, kArmedButton1, {argIn(a1, padPort)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kArmedButton1)) return;
 armedButton1:
     if (call.reg64(v0) != 0)
     {
@@ -6518,10 +6312,8 @@ armedButton1:
             // type: combo2 Combo
             const uint32_t padPort2 = as<Combo>(combo2)->padPort;
             call.leave(v0, combo2);
-            call.leave(a0, 0x100);
-            call.leave(a1, padPort2);
+            if (call.callGuest(8, kInputGetInput, kArmedButton2, {argIn(a0, 0x100), argIn(a1, padPort2)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton2)) return;
     armedButton2:
         if (call.reg64(v0) != 0)
         {
@@ -6533,10 +6325,8 @@ armedButton1:
             // type: combo3 Combo
             const uint32_t padPort3 = as<Combo>(combo3)->padPort;
             call.leave(v0, combo3);
-            call.leave(a0, 0x800);
-            call.leave(a1, padPort3);
+            if (call.callGuest(8, kInputGetInput, kArmedButton3, {argIn(a0, 0x800), argIn(a1, padPort3)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton3)) return;
     armedButton3:
         if (call.reg64(v0) != 0)
         {
@@ -6548,10 +6338,8 @@ armedButton1:
             // type: combo4 Combo
             const uint32_t padPort4 = as<Combo>(combo4)->padPort;
             call.leave(v0, combo4);
-            call.leave(a0, 0x200);
-            call.leave(a1, padPort4);
+            if (call.callGuest(8, kInputGetInput, kArmedButton4, {argIn(a0, 0x200), argIn(a1, padPort4)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton4)) return;
     armedButton4:
         if (call.reg64(v0) != 0)
         {
@@ -6563,10 +6351,8 @@ armedButton1:
             // type: combo5 Combo
             const uint32_t padPort5 = as<Combo>(combo5)->padPort;
             call.leave(v0, combo5);
-            call.leave(a0, 0x4000);
-            call.leave(a1, padPort5);
+            if (call.callGuest(8, kInputGetInput, kArmedButton5, {argIn(a0, 0x4000), argIn(a1, padPort5)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton5)) return;
     armedButton5:
         if (call.reg64(v0) != 0)
         {
@@ -6578,10 +6364,8 @@ armedButton1:
             // type: combo6 Combo
             const uint32_t padPort6 = as<Combo>(combo6)->padPort;
             call.leave(v0, combo6);
-            call.leave64(a0, 0x8000ull);
-            call.leave(a1, padPort6);
+            if (call.callGuest(8, kInputGetInput, kArmedButton6, {argIn64(a0, 0x8000ull), argIn(a1, padPort6)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton6)) return;
     armedButton6:
         if (call.reg64(v0) != 0)
         {
@@ -6593,10 +6377,8 @@ armedButton1:
             // type: combo7 Combo
             const uint32_t padPort7 = as<Combo>(combo7)->padPort;
             call.leave(v0, combo7);
-            call.leave(a0, 0x2000);
-            call.leave(a1, padPort7);
+            if (call.callGuest(8, kInputGetInput, kArmedButton7, {argIn(a0, 0x2000), argIn(a1, padPort7)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton7)) return;
     armedButton7:
         if (call.reg64(v0) != 0)
         {
@@ -6608,10 +6390,8 @@ armedButton1:
             // type: combo8 Combo
             const uint32_t padPort8 = as<Combo>(combo8)->padPort;
             call.leave(v0, combo8);
-            call.leave(a0, 0x1000);
-            call.leave(a1, padPort8);
+            if (call.callGuest(8, kInputGetInput, kArmedButton8, {argIn(a0, 0x1000), argIn(a1, padPort8)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton8)) return;
     armedButton8:
         if (call.reg64(v0) != 0)
         {
@@ -6623,10 +6403,8 @@ armedButton1:
             // type: combo9 Combo
             const uint32_t padPort9 = as<Combo>(combo9)->padPort;
             call.leave(v0, combo9);
-            call.leave(a0, 0x80);
-            call.leave(a1, padPort9);
+            if (call.callGuest(8, kInputGetInput, kArmedButton9, {argIn(a0, 0x80), argIn(a1, padPort9)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton9)) return;
     armedButton9:
         if (call.reg64(v0) != 0)
         {
@@ -6638,10 +6416,8 @@ armedButton1:
             // type: combo10 Combo
             const uint32_t padPort10 = as<Combo>(combo10)->padPort;
             call.leave(v0, combo10);
-            call.leave(a0, 0x20);
-            call.leave(a1, padPort10);
+            if (call.callGuest(8, kInputGetInput, kArmedButton10, {argIn(a0, 0x20), argIn(a1, padPort10)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton10)) return;
     armedButton10:
         if (call.reg64(v0) != 0)
         {
@@ -6653,10 +6429,8 @@ armedButton1:
             // type: combo11 Combo
             const uint32_t padPort11 = as<Combo>(combo11)->padPort;
             call.leave(v0, combo11);
-            call.leave(a0, 0x10);
-            call.leave(a1, padPort11);
+            if (call.callGuest(8, kInputGetInput, kArmedButton11, {argIn(a0, 0x10), argIn(a1, padPort11)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton11)) return;
     armedButton11:
         if (call.reg64(v0) != 0)
         {
@@ -6668,10 +6442,8 @@ armedButton1:
             // type: combo12 Combo
             const uint32_t padPort12 = as<Combo>(combo12)->padPort;
             call.leave(v0, combo12);
-            call.leave(a0, 0x40);
-            call.leave(a1, padPort12);
+            if (call.callGuest(8, kInputGetInput, kArmedButton12, {argIn(a0, 0x40), argIn(a1, padPort12)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kArmedButton12)) return;
     armedButton12:
         if (call.reg64(v0) == 0)
         {
@@ -6681,9 +6453,7 @@ armedButton1:
         as<Vehicle>(vehicleSaved)->iceChopArmed = 0;
     }
 chop:
-    call.move(a0, s2);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kVehicleInitJump, kJumped)) return;
+    if (call.callGuest(8, kVehicleInitJump, kJumped, {argIn64(a0, call.reg64(s2)), argIn(a1, 3)})) return;
 jumped:
     {
         const uint32_t frozenTime = as<Vehicle>(vehicleSaved)->frozenTime;
@@ -6695,9 +6465,8 @@ jumped:
         as<Vehicle>(vehicleSaved)->freezeFrame = freezeFrame2;
         call.leave(v0, freezeFrame2);
         call.leave(v1, frozenTime2);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kPlayIceChopSound, kChopSounded, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kPlayIceChopSound, kChopSounded)) return;
 chopSounded:
     call.leave(s1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
     goto clearInputs;
@@ -6707,9 +6476,8 @@ notArmed:
         // type: combo13 Combo
         const uint32_t padPort13 = as<Combo>(combo13)->padPort;
         call.leave(v0, combo13);
-        call.leave(a1, padPort13);
+        if (call.callGuest(8, kInputGetInput, kHeldButton1, {argIn(a1, padPort13)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kHeldButton1)) return;
 heldButton1:
     if (call.reg64(v0) != 0)
     {
@@ -6722,10 +6490,8 @@ heldButton1:
             // type: combo14 Combo
             const uint32_t padPort14 = as<Combo>(combo14)->padPort;
             call.leave(v0, combo14);
-            call.leave(a0, 0x100);
-            call.leave(a1, padPort14);
+            if (call.callGuest(8, kInputGetInput, kHeldButton2, {argIn(a0, 0x100), argIn(a1, padPort14)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton2)) return;
     heldButton2:
         if (call.reg64(v0) != 0)
         {
@@ -6737,10 +6503,8 @@ heldButton1:
             // type: combo15 Combo
             const uint32_t padPort15 = as<Combo>(combo15)->padPort;
             call.leave(v0, combo15);
-            call.leave(a0, 0x800);
-            call.leave(a1, padPort15);
+            if (call.callGuest(8, kInputGetInput, kHeldButton3, {argIn(a0, 0x800), argIn(a1, padPort15)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton3)) return;
     heldButton3:
         if (call.reg64(v0) != 0)
         {
@@ -6752,10 +6516,8 @@ heldButton1:
             // type: combo16 Combo
             const uint32_t padPort16 = as<Combo>(combo16)->padPort;
             call.leave(v0, combo16);
-            call.leave(a0, 0x200);
-            call.leave(a1, padPort16);
+            if (call.callGuest(8, kInputGetInput, kHeldButton4, {argIn(a0, 0x200), argIn(a1, padPort16)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton4)) return;
     heldButton4:
         if (call.reg64(v0) != 0)
         {
@@ -6767,10 +6529,8 @@ heldButton1:
             // type: combo17 Combo
             const uint32_t padPort17 = as<Combo>(combo17)->padPort;
             call.leave(v0, combo17);
-            call.leave(a0, 0x4000);
-            call.leave(a1, padPort17);
+            if (call.callGuest(8, kInputGetInput, kHeldButton5, {argIn(a0, 0x4000), argIn(a1, padPort17)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton5)) return;
     heldButton5:
         if (call.reg64(v0) != 0)
         {
@@ -6782,10 +6542,8 @@ heldButton1:
             // type: combo18 Combo
             const uint32_t padPort18 = as<Combo>(combo18)->padPort;
             call.leave(v0, combo18);
-            call.leave64(a0, 0x8000ull);
-            call.leave(a1, padPort18);
+            if (call.callGuest(8, kInputGetInput, kHeldButton6, {argIn64(a0, 0x8000ull), argIn(a1, padPort18)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton6)) return;
     heldButton6:
         if (call.reg64(v0) != 0)
         {
@@ -6797,10 +6555,8 @@ heldButton1:
             // type: combo19 Combo
             const uint32_t padPort19 = as<Combo>(combo19)->padPort;
             call.leave(v0, combo19);
-            call.leave(a0, 0x2000);
-            call.leave(a1, padPort19);
+            if (call.callGuest(8, kInputGetInput, kHeldButton7, {argIn(a0, 0x2000), argIn(a1, padPort19)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton7)) return;
     heldButton7:
         if (call.reg64(v0) != 0)
         {
@@ -6812,10 +6568,8 @@ heldButton1:
             // type: combo20 Combo
             const uint32_t padPort20 = as<Combo>(combo20)->padPort;
             call.leave(v0, combo20);
-            call.leave(a0, 0x1000);
-            call.leave(a1, padPort20);
+            if (call.callGuest(8, kInputGetInput, kHeldButton8, {argIn(a0, 0x1000), argIn(a1, padPort20)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton8)) return;
     heldButton8:
         if (call.reg64(v0) != 0)
         {
@@ -6827,10 +6581,8 @@ heldButton1:
             // type: combo21 Combo
             const uint32_t padPort21 = as<Combo>(combo21)->padPort;
             call.leave(v0, combo21);
-            call.leave(a0, 0x80);
-            call.leave(a1, padPort21);
+            if (call.callGuest(8, kInputGetInput, kHeldButton9, {argIn(a0, 0x80), argIn(a1, padPort21)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton9)) return;
     heldButton9:
         if (call.reg64(v0) != 0)
         {
@@ -6842,10 +6594,8 @@ heldButton1:
             // type: combo22 Combo
             const uint32_t padPort22 = as<Combo>(combo22)->padPort;
             call.leave(v0, combo22);
-            call.leave(a0, 0x20);
-            call.leave(a1, padPort22);
+            if (call.callGuest(8, kInputGetInput, kHeldButton10, {argIn(a0, 0x20), argIn(a1, padPort22)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton10)) return;
     heldButton10:
         if (call.reg64(v0) != 0)
         {
@@ -6857,10 +6607,8 @@ heldButton1:
             // type: combo23 Combo
             const uint32_t padPort23 = as<Combo>(combo23)->padPort;
             call.leave(v0, combo23);
-            call.leave(a0, 0x10);
-            call.leave(a1, padPort23);
+            if (call.callGuest(8, kInputGetInput, kHeldButton11, {argIn(a0, 0x10), argIn(a1, padPort23)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton11)) return;
     heldButton11:
         if (call.reg64(v0) != 0)
         {
@@ -6872,10 +6620,8 @@ heldButton1:
             // type: combo24 Combo
             const uint32_t padPort24 = as<Combo>(combo24)->padPort;
             call.leave(v0, combo24);
-            call.leave(a0, 0x40);
-            call.leave(a1, padPort24);
+            if (call.callGuest(8, kInputGetInput, kHeldButton12, {argIn(a0, 0x40), argIn(a1, padPort24)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kHeldButton12)) return;
     heldButton12:
         if (call.reg64(v0) != 0)
         {
@@ -6894,9 +6640,7 @@ clearInputs:
     padButtonsByte22 = as<Vehicle>(vehicleSaved)->padButtonsByte2;
     call.leave(s0, padButtonsByte22);
     padButtonsByte2 = call.reg(s0);
-    call.leave(a1, 0);
-    call.leave(a2, 0x12);
-    if (call.callGuest(8, kClear, kCleared)) return;
+    if (call.callGuest(8, kClear, kCleared, {argIn(a1, 0), argIn(a2, 0x12)})) return;
 cleared:
     {
         as<Vehicle>(vehicleSaved)->prevMask400 = call.reg(s1);
@@ -6907,10 +6651,8 @@ cleared:
         // type: combo25 Combo
         const uint32_t padPort25 = as<Combo>(combo25)->padPort;
         call.leave(v0, combo25);
-        call.leave(a0, 0x400);
-        call.leave(a1, padPort25);
+        if (call.callGuest(8, kInputGetInput, kRead400, {argIn(a0, 0x400), argIn(a1, padPort25)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kRead400)) return;
 read400:
     {
         as<Vehicle>(vehicleSaved)->padButtonsByte1 = call.reg(v0);
@@ -6918,10 +6660,8 @@ read400:
         // type: combo26 Combo
         const uint32_t padPort26 = as<Combo>(combo26)->padPort;
         call.leave(v0, combo26);
-        call.leave(a0, 0x800);
-        call.leave(a1, padPort26);
+        if (call.callGuest(8, kInputGetInput, kRead800, {argIn(a0, 0x800), argIn(a1, padPort26)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kRead800)) return;
 read800:
     {
         as<Vehicle>(vehicleSaved)->padButtonsByte2 = call.reg(v0);
@@ -6940,9 +6680,8 @@ read800:
             // type: combo27 Combo
             const uint32_t padPort27 = as<Combo>(combo27)->padPort;
             call.leave(v0, combo27);
-            call.leave(a1, padPort27);
+            if (call.callGuest(8, kInputGetInput, kRead1000, {argIn(a1, padPort27)})) return;
         }
-        if (call.callGuest(8, kInputGetInput, kRead1000)) return;
     read1000:
         call.leave64(v1, call.reg64(v0) & 0xffull);
         as<Vehicle>(vehicleSaved)->padButtonsByte5 = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
@@ -6953,9 +6692,7 @@ read800:
         call.leave64(ra, as<VehicleVehicleUpdateFrozenPlayerFrame>(call.sp())->savedRa);
         if (wide(prevMask1000) != 0)
             goto done;
-        call.leave(a0, 1);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewToggleSplitScreen, kToggled)) return;
+        if (call.callGuest(8, kViewToggleSplitScreen, kToggled, {argIn(a0, 1), argIn(a1, 0)})) return;
     toggled:
         call.leave(v0, 1);
         as<Vehicle>(vehicleSaved)->prevMask1000 = 1u;
@@ -7099,11 +6836,8 @@ cleared300:
         f[21] = 0x3f800000u;
         const uint32_t a0Value3 = self + 0x474;
         call.leave(at, 0x3f800000);
-        call.leave(a0, a0Value3);
-        call.leave(a1, 0);
-        call.leave(a2, 0x23);
+        if (call.callGuest(8, kClear, kCleared474, {argIn(a0, a0Value3), argIn(a1, 0), argIn(a2, 0x23)})) return;
     }
-    if (call.callGuest(8, kClear, kCleared474)) return;
 cleared474:
     {
         as<Vehicle>(self)->nextAtPoint = 0;
@@ -7129,12 +6863,8 @@ cleared474:
         as<Vehicle>(self)->tires[2].sprayFx = 0xffffffffu;
         call.leave(v0, 1);
         call.leave(v1, 0xffffffffu);
-        call.leave64(a0, s0Value);
-        call.leave(a1, 1);
-        call.leave(a2, 0x708);
-        call.leave(a3, 0x69);
+        if (call.callGuest(8, kVehicleInitDynamics, kDynamicsInit, {argIn64(a0, s0Value), argIn(a1, 1), argIn(a2, 0x708), argIn(a3, 0x69)})) return;
     }
-    if (call.callGuest(8, kVehicleInitDynamics, kDynamicsInit)) return;
 dynamicsInit:
     as<Vehicle>(self)->speed = 0;
     call.leave(a0, self + 0x1f0);
@@ -7151,12 +6881,10 @@ zeroed1f0:
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
         const uint32_t csPlus32 = cs + 0x20;
-        call.leave(a0, csPlus32);
+        if (call.callGuest(8, kMathfUnitMatrix, kModelUnit, {argIn(a0, csPlus32)})) return;
     }
-    if (call.callGuest(8, kMathfUnitMatrix, kModelUnit)) return;
 modelUnit:
-    call.leave(a0, self + 0xd0);
-    if (call.callGuest(8, kMathfUnitMatrix, kUnitD0)) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kUnitD0, {argIn(a0, self + 0xd0)})) return;
 unitD0:
     call.move(a0, s2);
     f[12] = f[20];
@@ -7164,8 +6892,7 @@ unitD0:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kZeroed220)) return;
 zeroed220:
-    call.leave(a0, self + 0x190);
-    if (call.callGuest(8, kMathfUnitMatrix, kUnit190)) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit190, {argIn(a0, self + 0x190)})) return;
 unit190:
     f[12] = f[20];
     f[13] = f[21];
@@ -7173,9 +6900,7 @@ unit190:
     f[14] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kUp280)) return;
 up280:
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kVehicleRecomputeDeltas, kDeltasDone)) return;
+    if (call.callGuest(8, kVehicleRecomputeDeltas, kDeltasDone, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
 deltasDone:
     {
         as<Vehicle>(self)->parkedTime = 0x1a4u;
@@ -7194,11 +6919,7 @@ resetWord:
             break;
         if (call.checkpoint(32, kResetWord)) return;
     }
-    call.leave(a0, sdata->interactives);
-    call.move(a2, s0);
-    call.leave(a1, as<Vehicle>(self)->ownerId);
-    call.move(a3, s1);
-    if (call.callGuest(8, kSetInteractive, kInteractiveSet)) return;
+    if (call.callGuest(8, kSetInteractive, kInteractiveSet, {argIn(a0, sdata->interactives), argIn64(a2, call.reg64(s0)), argIn(a1, as<Vehicle>(self)->ownerId), argIn64(a3, call.reg64(s1))})) return;
 interactiveSet:
     {
         const uint32_t hierCsPool = as<Vehicle>(self)->cs;
@@ -7207,10 +6928,8 @@ interactiveSet:
         const uint32_t cs2 = as<Vehicle>(self)->cs;
         call.leave(v0, 1);
         call.leave(v1, hierCsPool);
-        call.leave(a0, cs2);
-        call.leave(a1, 1);
+        if (call.callGuest(8, kHierSetCsDrawMe, kModelDrawn, {argIn(a0, cs2), argIn(a1, 1)})) return;
     }
-    if (call.callGuest(8, kHierSetCsDrawMe, kModelDrawn)) return;
 modelDrawn:
     shadowCs = as<Vehicle>(self)->shadowCs;
     call.leave(a0, shadowCs);
@@ -7220,21 +6939,16 @@ modelDrawn:
     }
     else
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetCsDrawMe, kShadowDrawn)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kShadowDrawn, {argIn(a1, 1)})) return;
     shadowDrawn:
-        call.move(a0, s0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kShadow2ndOnOff, kShadowOn)) return;
+        if (call.callGuest(8, kShadow2ndOnOff, kShadowOn, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
     shadowOn:
         call.leave(v0, as<Vehicle>(self)->destructible0);
     }
     call.move(a0, sp);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, 0);
-        call.leave(a2, 0x10);
-        if (call.callGuest(8, kClear, kHitCleared)) return;
+        if (call.callGuest(8, kClear, kHitCleared, {argIn(a1, 0), argIn(a2, 0x10)})) return;
     hitCleared:
         call.leave(at, 0x3f800000); // 1.0f
         f[0] = 0x3f800000u;
@@ -7244,18 +6958,10 @@ modelDrawn:
     ceiled:
         asInt = bozo::ps2f::toInt(f[0]);
         f[1] = asInt;
-        call.leave(a2, asInt);
-        call.leave(a0, as<Vehicle>(self)->destructible0);
-        call.leave(t0, as<Vehicle>(self)->carId);
-        call.move(t1, s1);
-        call.move(t2, s2);
-        call.move(a1, sp);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kVehicleTakeHit, kHitTaken)) return;
+        if (call.callGuest(8, kVehicleTakeHit, kHitTaken, {argIn(a2, asInt), argIn(a0, as<Vehicle>(self)->destructible0), argIn(t0, as<Vehicle>(self)->carId), argIn64(t1, call.reg64(s1)), argIn64(t2, call.reg64(s2)), argIn64(a1, call.reg64(sp)), argIn(a3, 0)})) return;
     }
 hitTaken:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCollisInitPoints, kPointsInit)) return;
+    if (call.callGuest(8, kCollisInitPoints, kPointsInit, {argIn64(a0, call.reg64(s0))})) return;
 pointsInit:
     state = as<Vehicle>(self)->state;
     call.leave(a1, state);
@@ -7263,8 +6969,7 @@ pointsInit:
     call.leave(a0, self + 0x2140);
     if (wide(state) != 3ull)
     {
-        call.move(a1, s0);
-        if (call.callGuest(8, kInitLauncher, kLauncherInit)) return;
+        if (call.callGuest(8, kInitLauncher, kLauncherInit, {argIn64(a1, call.reg64(s0))})) return;
     launcherInit:
         call.leave(a1, as<Vehicle>(self)->state);
     }
@@ -7298,29 +7003,24 @@ pointsInit:
         }
         if (call.reg64(a1) == call.reg64(v0))
         {
-            call.leave(a0, as<Vehicle>(self)->cs);
-            if (call.callGuest(8, kPlightCreatePlayerLight, kPlayerLit)) return;
+            if (call.callGuest(8, kPlightCreatePlayerLight, kPlayerLit, {argIn(a0, as<Vehicle>(self)->cs)})) return;
         playerLit:
             as<Vehicle>(self)->carLight = call.reg(v0);
         }
         else
         {
-            call.leave(a0, as<Vehicle>(self)->cs);
-            if (call.callGuest(8, kPlightCreateCarLight, kCarLit)) return;
+            if (call.callGuest(8, kPlightCreateCarLight, kCarLit, {argIn(a0, as<Vehicle>(self)->cs)})) return;
         carLit:
             as<Vehicle>(self)->carLight = call.reg(v0);
         }
         call.move(a0, s3);
     }
 sounds:
-    call.move(a1, s0);
-    if (call.callGuest(8, kInitVehicleSound, kSoundInit)) return;
+    if (call.callGuest(8, kInitVehicleSound, kSoundInit, {argIn64(a1, call.reg64(s0))})) return;
 soundInit:
-    call.move(a0, s4);
-    if (call.callGuest(8, kInitFlameSound, kFlameSoundInit)) return;
+    if (call.callGuest(8, kInitFlameSound, kFlameSoundInit, {argIn64(a0, call.reg64(s4))})) return;
 flameSoundInit:
-    call.move(a0, s5);
-    if (call.callGuest(8, kInitShieldSound, kShieldSoundInit)) return;
+    if (call.callGuest(8, kInitShieldSound, kShieldSoundInit, {argIn64(a0, call.reg64(s5))})) return;
 shieldSoundInit:
     vehicleKind = as<Vehicle>(self)->vehicleKind;
     call.leave(v1, vehicleKind);
@@ -7330,8 +7030,7 @@ shieldSoundInit:
         if (c)
             goto notTank;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kTankCarInit, kTankInit)) return;
+    if (call.callGuest(8, kTankCarInit, kTankInit, {argIn64(a0, call.reg64(s0))})) return;
 tankInit:
      goto kindInit;
 notTank:
@@ -7341,15 +7040,13 @@ notTank:
         if (c)
             goto notGrim;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kGrimInit, kGrimInitDone)) return;
+    if (call.callGuest(8, kGrimInit, kGrimInitDone, {argIn64(a0, call.reg64(s0))})) return;
 grimInitDone:
      goto kindInit;
 notGrim:
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kAxleInit, kKindInit)) return;
+        if (call.callGuest(8, kAxleInit, kKindInit, {argIn64(a0, call.reg64(s0))})) return;
     }
 kindInit:
     {
@@ -7554,13 +7251,8 @@ blownUp:
             as<Vehicle>(vehicleSaved)->kills = kills;
             const uint32_t game = sdata->game;
             call.leave(v0, kills);
-            call.leave(a0, game);
-            call.leave(a1, 0xe7);
-            call.leave(a2, 1);
-            call.leave(a3, viewIndex);
-            call.leave(t0, 0);
+            if (call.callGuest(8, kAddMessage, kMessageAdded, {argIn(a0, game), argIn(a1, 0xe7), argIn(a2, 1), argIn(a3, viewIndex), argIn(t0, 0)})) return;
         }
-        if (call.callGuest(8, kAddMessage, kMessageAdded)) return;
     }
 messageAdded:
     call.leave(v0, as<Vehicle>(vehicleSaved)->deaths);
@@ -7585,8 +7277,7 @@ checkDead:
         }
         else
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleUpdateDeathSequence, kDeathUpdated)) return;
+            if (call.callGuest(8, kVehicleUpdateDeathSequence, kDeathUpdated, {argIn64(a0, call.reg64(s0))})) return;
         deathUpdated:
             call.leave(a0, as<Vehicle>(vehicleSaved)->flags478Byte);
             goto checkDeathDone;
@@ -7598,8 +7289,7 @@ checkDead:
             call.leave(v0, fodderDriver);
             if (wide(fodderDriver) == 0)
                 goto checkDeathDone;
-            call.move(a0, s0);
-            if (call.callGuest(8, kFodderRespawn, kRespawned)) return;
+            if (call.callGuest(8, kFodderRespawn, kRespawned, {argIn64(a0, call.reg64(s0))})) return;
         respawned:
             call.leave(a0, as<Vehicle>(vehicleSaved)->flags478Byte);
         }
@@ -7643,17 +7333,13 @@ fieldsRead:
     }
     if (wide(state) != 3ull)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdateShields, kShieldsUpdated)) return;
+        if (call.callGuest(8, kVehicleUpdateShields, kShieldsUpdated, {argIn64(a0, call.reg64(s0))})) return;
     shieldsUpdated:
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdateCloaking, kCloakingUpdated)) return;
+        if (call.callGuest(8, kVehicleUpdateCloaking, kCloakingUpdated, {argIn64(a0, call.reg64(s0))})) return;
     cloakingUpdated:
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdateFires, kFiresUpdated)) return;
+        if (call.callGuest(8, kVehicleUpdateFires, kFiresUpdated, {argIn64(a0, call.reg64(s0))})) return;
     firesUpdated:
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdateAnimations, kAnimationsUpdated)) return;
+        if (call.callGuest(8, kVehicleUpdateAnimations, kAnimationsUpdated, {argIn64(a0, call.reg64(s0))})) return;
     animationsUpdated:
         state2 = as<Vehicle>(vehicleSaved)->state;
         call.leave(v0, state2);
@@ -7663,8 +7349,7 @@ fieldsRead:
             goto checkSmc;
         }
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kFodderUpdateCheapMode, kCheapModeChecked)) return;
+    if (call.callGuest(8, kFodderUpdateCheapMode, kCheapModeChecked, {argIn64(a0, call.reg64(s0))})) return;
 cheapModeChecked:
     if (call.reg64(v0) == 0)
     {
@@ -7685,25 +7370,22 @@ checkSmc:
         as<Vehicle>(vehicleSaved)->framesSinceHit_444 = framesSinceHit_444;
         call.leave(v0, framesSinceHit_444);
         call.leave(v1, frameTime2);
-        call.leave64(a0, s0Value);
+        if (call.callGuest(8, kVehicleCheckSMC, kSmcChecked, {argIn64(a0, s0Value)})) return;
     }
-    if (call.callGuest(8, kVehicleCheckSMC, kSmcChecked)) return;
 smcChecked:
     dead2 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->dead));
     call.leave64(v0, dead2);
     call.leave64(s1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags488Byte7)));
     if (dead2 != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kPadFlagsCleared)) return;
+        if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kPadFlagsCleared, {argIn64(a0, call.reg64(s0))})) return;
     padFlagsCleared:
         {
             const uint64_t s0Value2 = call.reg64(s0);
             as<Vehicle>(vehicleSaved)->padDriveByte4 = 1u;
             call.leave(v0, 1);
-            call.leave64(a0, s0Value2);
+            if (call.callGuest(8, kVehicleUpdateControlPadDynamics, kDeadDynamics, {argIn64(a0, s0Value2)})) return;
         }
-        if (call.callGuest(8, kVehicleUpdateControlPadDynamics, kDeadDynamics)) return;
     deadDynamics:
         f[1] = as<Vehicle>(vehicleSaved)->grip;
         goto checkRoll;
@@ -7730,14 +7412,12 @@ smcChecked:
     call.leave64(v0, frozen);
     if (frozen != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdateFrozenPlayer, kFrozenPlayerInput)) return;
+        if (call.callGuest(8, kVehicleUpdateFrozenPlayer, kFrozenPlayerInput, {argIn64(a0, call.reg64(s0))})) return;
     frozenPlayerInput:
         call.leave(v1, as<Vehicle>(vehicleSaved)->state);
         goto inputDone;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kPlayerUpdateInputs, kPlayerInput)) return;
+    if (call.callGuest(8, kPlayerUpdateInputs, kPlayerInput, {argIn64(a0, call.reg64(s0))})) return;
 playerInput:
     call.leave(v1, as<Vehicle>(vehicleSaved)->state);
     goto inputDone;
@@ -7752,14 +7432,12 @@ notPlayer:
     call.leave64(v0, frozen2);
     if (frozen2 != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kAiUpdateFrozenInput, kFrozenAiInput)) return;
+        if (call.callGuest(8, kAiUpdateFrozenInput, kFrozenAiInput, {argIn64(a0, call.reg64(s0))})) return;
     frozenAiInput:
         call.leave(v1, as<Vehicle>(vehicleSaved)->state);
         goto inputDone;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAiUpdateInputs, kAiInput)) return;
+    if (call.callGuest(8, kAiUpdateInputs, kAiInput, {argIn64(a0, call.reg64(s0))})) return;
 aiInput:
     call.leave(v1, as<Vehicle>(vehicleSaved)->state);
     goto inputDone;
@@ -7770,15 +7448,13 @@ notAi:
     call.leave(v0, highwayDriver);
     if (wide(highwayDriver) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kHighwayFodderUpdateInputs, kHighwayFodderInput)) return;
+        if (call.callGuest(8, kHighwayFodderUpdateInputs, kHighwayFodderInput, {argIn64(a0, call.reg64(s0))})) return;
     highwayFodderInput:
         call.leave(v1, as<Vehicle>(vehicleSaved)->state);
     }
     else
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kFodderUpdateInputs, kFodderInput)) return;
+        if (call.callGuest(8, kFodderUpdateInputs, kFodderInput, {argIn64(a0, call.reg64(s0))})) return;
     fodderInput:
         call.leave(v1, as<Vehicle>(vehicleSaved)->state);
     }
@@ -7790,8 +7466,7 @@ inputDone:
         goto checkRoll;
     }
 combos:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleCheckForCombos, kCombosChecked)) return;
+    if (call.callGuest(8, kVehicleCheckForCombos, kCombosChecked, {argIn64(a0, call.reg64(s0))})) return;
 combosChecked:
     f[1] = as<Vehicle>(vehicleSaved)->grip;
 checkRoll:
@@ -7807,15 +7482,13 @@ checkRoll:
         call.leave64(v0, rolledOver);
         if (rolledOver != 0)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleUpdateRollingCar, kRolled)) return;
+            if (call.callGuest(8, kVehicleUpdateRollingCar, kRolled, {argIn64(a0, call.reg64(s0))})) return;
         rolled:
             padDriveByte3 = as<Vehicle>(vehicleSaved)->padDriveByte3;
             call.leave(v0, padDriveByte3);
             if (wide(padDriveByte3) == 0)
                 goto moved;
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleDecrementTurbo, kTurboDecremented)) return;
+            if (call.callGuest(8, kVehicleDecrementTurbo, kTurboDecremented, {argIn64(a0, call.reg64(s0))})) return;
         turboDecremented:
              goto moved;
         }
@@ -7840,25 +7513,20 @@ checkRoll:
             const uint64_t s0Value3 = call.reg64(s0);
             as<Vehicle>(vehicleSaved)->rolledOver = 1u;
             call.leave(v0, 1);
-            call.leave64(a0, s0Value3);
+            if (call.callGuest(8, kVehicleUpdateRollingCar, kRollStarted, {argIn64(a0, s0Value3)})) return;
         }
-        if (call.callGuest(8, kVehicleUpdateRollingCar, kRollStarted)) return;
     rollStarted:
          goto moved;
     }
 drive:
     if (call.reg64(v0) == 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdateControlPadDynamics, kDynamics)) return;
+        if (call.callGuest(8, kVehicleUpdateControlPadDynamics, kDynamics, {argIn64(a0, call.reg64(s0))})) return;
     dynamics:
-        call.leave(a1, 0 < call.reg64(s1));
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdatePeelingOut, kMoved)) return;
+        if (call.callGuest(8, kVehicleUpdatePeelingOut, kMoved, {argIn(a1, 0 < call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
     }
 moved:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleSetCsKlod, kKlodSet)) return;
+    if (call.callGuest(8, kVehicleSetCsKlod, kKlodSet, {argIn64(a0, call.reg64(s0))})) return;
 klodSet:
     recentDamage = as<Vehicle>(vehicleSaved)->recentDamage;
     f[1] = recentDamage;
@@ -8227,9 +7895,8 @@ slowBlend:
                 // type: combo Combo
                 const uint32_t padPort = as<Combo>(combo)->padPort;
                 call.leave(v0, combo);
-                call.leave(a0, padPort);
+                if (call.callGuest(8, kInputUsingUSB, kRightUsb, {argIn(a0, padPort)})) return;
             }
-            if (call.callGuest(8, kInputUsingUSB, kRightUsb)) return;
         rightUsb:
             if (call.reg64(v0) == 0)
             {
@@ -8284,9 +7951,8 @@ notRight:
                 const uint32_t controller = as<Vehicle>(vehicleSaved)->controller;
                 const uint32_t padPort2 = as<Combo>(controller)->padPort;
                 call.leave(v0, controller);
-                call.leave(a0, padPort2);
+                if (call.callGuest(8, kInputUsingUSB, kLeftUsb, {argIn(a0, padPort2)})) return;
             }
-            if (call.callGuest(8, kInputUsingUSB, kLeftUsb)) return;
         leftUsb:
             f[13] = f[20] ^ 0x80000000;
             if (call.reg64(v0) == 0)
@@ -9254,11 +8920,8 @@ TMB_ROUTINE(0x1ae9c0, "tankerUpdateDeathSequence__7Vehicle", calls, none)
             f[13] = 0;
             const uint32_t csPlus16 = cs + 0x10;
             call.leave(at, 0x40400000);
-            call.leave(a0, csPlus16);
-            call.leave(a1, 0xc);
-            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kFirstFx, {argIn(a0, csPlus16), argIn(a1, 0xc), argIn(a2, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kFirstFx)) return;
     firstFx:
         {
             const uint32_t game2 = sdata->game;
@@ -9266,11 +8929,8 @@ TMB_ROUTINE(0x1ae9c0, "tankerUpdateDeathSequence__7Vehicle", calls, none)
             const uint32_t a0Value4 = game2 + 0x1b37b0u;
             const uint32_t where = cs2 + 0x10;
             call.leave(v1, game2);
-            call.leave(a0, a0Value4);
-            call.leave(a1, where);
-            call.leave(a2, 0x41);
+            if (call.callGuest(8, kPlayDebris, kDebrisPlayed, {argIn(a0, a0Value4), argIn(a1, where), argIn(a2, 0x41)})) return;
         }
-        if (call.callGuest(8, kPlayDebris, kDebrisPlayed)) return;
     debrisPlayed:
         {
             const uint32_t cs3 = as<Vehicle>(self)->cs;
@@ -9281,19 +8941,9 @@ TMB_ROUTINE(0x1ae9c0, "tankerUpdateDeathSequence__7Vehicle", calls, none)
         }
         if (call.callGuest(8, kMathfRand, kRandomPitch)) return;
     randomPitch:
-        call.move(a0, s0);
-        call.leave(a2, call.reg(v0) + 3);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x578);
-        if (call.callGuest(8, kPlayDestructibleSound, kSoundPlayed)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kSoundPlayed, {argIn64(a0, call.reg64(s0)), argIn(a2, call.reg(v0) + 3), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x578)})) return;
     soundPlayed:
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xda);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kMessageAdded)) return;
+        if (call.callGuest(8, kAddMessage, kMessageAdded, {argIn(a0, sdata->game), argIn(a1, 0xda), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
     messageAdded:
         call.leave(v1, as<Vehicle>(self)->deathCounter);
         goto checkCounter;
@@ -9324,11 +8974,8 @@ TMB_ROUTINE(0x1ae9c0, "tankerUpdateDeathSequence__7Vehicle", calls, none)
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, hierCsPool);
-        call.leave64(a0, a0Value5);
-        call.leave(a1, 0x17);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kSecondFx, {argIn64(a0, a0Value5), argIn(a1, 0x17), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kSecondFx)) return;
 secondFx:
     call.leave(v1, as<Vehicle>(self)->deathCounter);
     goto checkCounter;
@@ -9345,11 +8992,8 @@ step3:
         f[13] = 0;
         const uint32_t cs4Plus16 = cs4 + 0x10;
         call.leave(at, 0x40800000);
-        call.leave(a0, cs4Plus16);
-        call.leave(a1, 0x1a);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kThirdFx, {argIn(a0, cs4Plus16), argIn(a1, 0x1a), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kThirdFx)) return;
 thirdFx:
     call.leave(v1, as<Vehicle>(self)->deathCounter);
     goto checkCounter;
@@ -9364,11 +9008,8 @@ step4:
         f[12] = 0x40000000u;
         const uint32_t pos = cs5 + 0x10;
         call.leave(at, 0x40000000);
-        call.leave(a0, pos);
-        call.leave(a1, 0x96);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFadingFlame, kFlameMade, {argIn(a0, pos), argIn(a1, 0x96), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFadingFlame, kFlameMade)) return;
 flameMade:
     vehicleKind = as<Vehicle>(self)->vehicleKind;
     call.leave(v1, vehicleKind);
@@ -9398,8 +9039,7 @@ flameMade:
             if (!bozo::fcond(ctx))
                 goto burningManChecked;
             as<Vehicle>(self)->burningManSpawned = call.reg(s0);
-            call.leave(a0, sdata->game);
-            if (call.callGuest(8, kGameSpawnBurningMan, kBurningManChecked)) return;
+            if (call.callGuest(8, kGameSpawnBurningMan, kBurningManChecked, {argIn(a0, sdata->game)})) return;
         }
     }
 burningManChecked:
@@ -9433,32 +9073,24 @@ checkCounter:
         f[13] = 0u;
         const uint32_t cs6Plus16 = cs6 + 0x10;
         call.leave(at, 0x41700000);
-        call.leave(a0, cs6Plus16);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kBlastFx1, {argIn(a0, cs6Plus16), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kBlastFx1)) return;
 blastFx1:
     {
         const uint32_t cs7 = as<Vehicle>(self)->cs;
         f[12] = f[20];
         const uint32_t cs7Plus16 = cs7 + 0x10;
         f[13] = f[21];
-        call.leave(a0, cs7Plus16);
-        call.leave(a1, 0xc);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kBlastFx2, {argIn(a0, cs7Plus16), argIn(a1, 0xc), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kBlastFx2)) return;
 blastFx2:
     {
         const uint32_t cs8 = as<Vehicle>(self)->cs;
         f[12] = f[20];
         const uint32_t cs8Plus16 = cs8 + 0x10;
         f[13] = f[21];
-        call.leave(a0, cs8Plus16);
-        call.leave(a1, 0x17);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kBlastFx3, {argIn(a0, cs8Plus16), argIn(a1, 0x17), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kBlastFx3)) return;
 blastFx3:
     debrisId = as<Vehicle>(self)->debrisId;
     call.leave(a1, debrisId);
@@ -9473,13 +9105,8 @@ blastFx3:
             f[14] = 0x3c23d70au; // 0.01f
             const uint32_t cs9Plus16 = cs9 + 0x10;
             f[15] = 0x3ca3d70au; // 0.02f
-            call.leave(a0, game3);
-            call.leave(a2, cs9Plus16);
-            call.leave(a3, a3Value);
-            call.leave(t0, 0);
-            call.leave(t1, 0x168);
+            if (call.callGuest(8, kBlowDebris, kDebrisBlown, {argIn(a0, game3), argIn(a2, cs9Plus16), argIn(a3, a3Value), argIn(t0, 0), argIn(t1, 0x168)})) return;
         }
-        if (call.callGuest(8, kBlowDebris, kDebrisBlown)) return;
     }
 debrisBlown:
     {
@@ -9506,11 +9133,8 @@ debrisBlown:
         f[13] = f[21];
         call.leave(at, 0x3f800000);
         call.leave(v0, 1);
-        call.leave(a0, cs10Plus16);
-        call.leave(a1, 0x10);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kGoneFx1, {argIn(a0, cs10Plus16), argIn(a1, 0x10), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kGoneFx1)) return;
 goneFx1:
     {
         const uint32_t cs11 = as<Vehicle>(self)->cs;
@@ -9518,11 +9142,8 @@ goneFx1:
         f[12] = 0x40a00000u;
         const uint32_t cs11Plus16 = cs11 + 0x10;
         call.leave(at, 0x40a00000);
-        call.leave(a0, cs11Plus16);
-        call.leave(a1, 0x17);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kGoneFx2, {argIn(a0, cs11Plus16), argIn(a1, 0x17), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kGoneFx2)) return;
 goneFx2:
     state = as<Vehicle>(self)->state;
     call.leave(v1, state);
@@ -9544,15 +9165,10 @@ goneFx2:
             const uint32_t a0Value14 = points + a0Value13;
             call.leave(v0, driver);
             call.leave(v1, attractorPoints);
-            call.leave(a0, a0Value14);
-            call.leave64(a1, vehicle);
-            call.leave(a2, points);
+            if (call.callGuest(8, kRemoveOccupant, kOccupantRemoved, {argIn(a0, a0Value14), argIn64(a1, vehicle), argIn(a2, points)})) return;
         }
-        if (call.callGuest(8, kRemoveOccupant, kOccupantRemoved)) return;
     occupantRemoved:
-        call.leave(a0, as<Vehicle>(self)->cs);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kModelHidden)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kModelHidden, {argIn(a0, as<Vehicle>(self)->cs), argIn(a1, 0)})) return;
     modelHidden:
         shadowCs = as<Vehicle>(self)->shadowCs;
         call.leave(a0, shadowCs);
@@ -9561,18 +9177,14 @@ goneFx2:
             call.leave(v0, as<Vehicle>(self)->cs);
             goto gone;
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kSecondHidden)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kSecondHidden, {argIn(a1, 0)})) return;
     secondHidden:
-        call.move(a0, s1);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kShadow2ndOnOff, kShadowOff)) return;
+        if (call.callGuest(8, kShadow2ndOnOff, kShadowOff, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
     shadowOff:
         call.leave(v0, as<Vehicle>(self)->cs);
         goto gone;
     }
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetCsDrawMe, kModelHiddenB)) return;
+    if (call.callGuest(8, kHierSetCsDrawMe, kModelHiddenB, {argIn(a1, 0)})) return;
 modelHiddenB:
     shadowCs2 = as<Vehicle>(self)->shadowCs;
     call.leave(a0, shadowCs2);
@@ -9582,12 +9194,9 @@ modelHiddenB:
     }
     else
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kSecondHiddenB)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kSecondHiddenB, {argIn(a1, 0)})) return;
     secondHiddenB:
-        call.move(a0, s1);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kShadow2ndOnOff, kShadowOffB)) return;
+        if (call.callGuest(8, kShadow2ndOnOff, kShadowOffB, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
     shadowOffB:
         state2 = as<Vehicle>(self)->state;
         call.leave(v1, state2);
@@ -9611,8 +9220,7 @@ modelHiddenB:
             call.leave(v0, as<Vehicle>(self)->cs);
             goto gone;
         }
-        call.move(a0, s1);
-        if (call.callGuest(8, kShadowRestoreVp, kViewportRestored)) return;
+        if (call.callGuest(8, kShadowRestoreVp, kViewportRestored, {argIn64(a0, call.reg64(s1))})) return;
     viewportRestored:
         call.leave(v0, as<Vehicle>(self)->cs);
     }
@@ -9634,12 +9242,8 @@ gone:
         f[14] = 0x3c23d70au; // 0.01f
         f[15] = 0x3ca3d70au; // 0.02f
         const uint32_t cs12Plus16 = cs12 + 0x10;
-        call.leave(a0, game6);
-        call.leave(a2, cs12Plus16);
-        call.leave(a3, a3Value2);
-        call.leave(t1, 0x168);
+        if (call.callGuest(8, kBlowDebris, kDebrisBlownAgain, {argIn(a0, game6), argIn(a2, cs12Plus16), argIn(a3, a3Value2), argIn(t1, 0x168)})) return;
     }
-    if (call.callGuest(8, kBlowDebris, kDebrisBlownAgain)) return;
 debrisBlownAgain:
     call.leave64(ra, as<VehicleTankerUpdateDeathSequenceFrame>(call.sp())->savedRa);
     goto restore;
@@ -9655,27 +9259,19 @@ checkRevive:
     as<Vehicle>(self)->bottomZ = bottomZ;
     if (call.callGuest(8, kAiInit, kAiReset)) return;
 aiReset:
-    call.move(a0, s1);
-    call.leave(a1, 0x64);
-    if (call.callGuest(8, kAiSetAggressiveness, kAggressivenessSet)) return;
+    if (call.callGuest(8, kAiSetAggressiveness, kAggressivenessSet, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x64)})) return;
 aggressivenessSet:
-    call.move(a0, s1);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kVehicleEnable, kEnabled)) return;
+    if (call.callGuest(8, kVehicleEnable, kEnabled, {argIn64(a0, call.reg64(s1)), argIn(a1, 2)})) return;
 enabled:
-    call.leave(a0, as<Vehicle>(self)->driver);
-    call.leave(a1, 5);
-    if (call.callGuest(8, kDriverSetDrivingMode, kDrivingModeSet)) return;
+    if (call.callGuest(8, kDriverSetDrivingMode, kDrivingModeSet, {argIn(a0, as<Vehicle>(self)->driver), argIn(a1, 5)})) return;
 drivingModeSet:
     {
         const uint32_t game7 = sdata->game;
         const uint32_t a1Value2 = self + 0x1d0;
         const uint32_t a0Value16 = game7 + 0x1abe04u;
         call.leave(v0, game7);
-        call.leave(a0, a0Value16);
-        call.leave(a1, a1Value2);
+        if (call.callGuest(8, kPlayTankerHornSound, kDone, {argIn(a0, a0Value16), argIn(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kPlayTankerHornSound, kDone)) return;
 done:
     call.leave64(ra, as<VehicleTankerUpdateDeathSequenceFrame>(call.sp())->savedRa);
 restore:
@@ -9858,14 +9454,10 @@ TMB_ROUTINE(0x1ae4b0, "vehicleUpdateDeathSequence__7Vehicle", calls, none)
         const uint32_t a0Value3 = self + 0x1d0;
         f[13] = 0;
         call.leave(at, 0x3f800000);
-        call.leave(a0, a0Value3);
-        call.leave(a1, 0x43);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kSplashFx, {argIn(a0, a0Value3), argIn(a1, 0x43), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kSplashFx)) return;
 splashFx:
-    call.leave(a0, self + 0x2b20);
-    if (call.callGuest(8, kPlayDeathSplashSound, kSplashed)) return;
+    if (call.callGuest(8, kPlayDeathSplashSound, kSplashed, {argIn(a0, self + 0x2b20)})) return;
 splashed:
     call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
     goto restore;
@@ -9881,11 +9473,8 @@ notInWater:
             f[13] = 0;
             const uint32_t csPlus16 = cs + 0x10;
             call.leave(at, 0x40400000);
-            call.leave(a0, csPlus16);
-            call.leave(a1, 0xc);
-            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kFirstFx, {argIn(a0, csPlus16), argIn(a1, 0xc), argIn(a2, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kFirstFx)) return;
     firstFx:
         {
             const uint32_t cs2 = as<Vehicle>(self)->cs;
@@ -9893,11 +9482,8 @@ notInWater:
             const uint32_t where = cs2 + 0x10;
             const uint32_t a0Value6 = game + 0x1b37b0u;
             call.leave(v1, game);
-            call.leave(a0, a0Value6);
-            call.leave(a1, where);
-            call.leave(a2, 0x41);
+            if (call.callGuest(8, kPlayDebris, kDebrisPlayed, {argIn(a0, a0Value6), argIn(a1, where), argIn(a2, 0x41)})) return;
         }
-        if (call.callGuest(8, kPlayDebris, kDebrisPlayed)) return;
     debrisPlayed:
         {
             const uint32_t cs3 = as<Vehicle>(self)->cs;
@@ -9909,12 +9495,7 @@ notInWater:
         }
         if (call.callGuest(8, kMathfRand, kRandomPitch)) return;
     randomPitch:
-        call.move(a0, s0);
-        call.leave(a2, call.reg(v0) + 3);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x578);
-        if (call.callGuest(8, kPlayDestructibleSound, kSoundPlayed)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kSoundPlayed, {argIn64(a0, call.reg64(s0)), argIn(a2, call.reg(v0) + 3), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x578)})) return;
     soundPlayed:
         call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
         goto restore;
@@ -9969,10 +9550,7 @@ kind1e0:
     }
 makeSecondFx:
     f[13] = 0;
-    call.move(a0, sp);
-    call.leave(a1, 0x17);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kSecondFx)) return;
+    if (call.callGuest(8, kParticleCreateFx, kSecondFx, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x17), argIn(a2, 0)})) return;
 secondFx:
     call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
     goto restore;
@@ -9986,11 +9564,8 @@ frame3:
             f[13] = 0;
             const uint32_t cs4Plus16 = cs4 + 0x10;
             call.leave(at, 0x40800000);
-            call.leave(a0, cs4Plus16);
-            call.leave(a1, 0x1a);
-            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kThirdFx, {argIn(a0, cs4Plus16), argIn(a1, 0x1a), argIn(a2, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kThirdFx)) return;
     thirdFx:
         call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
         goto restore;
@@ -10003,11 +9578,8 @@ frame3:
         f[12] = 0x40000000u;
         const uint32_t pos = cs5 + 0x10;
         call.leave(at, 0x40000000);
-        call.leave(a0, pos);
-        call.leave(a1, 0x96);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFadingFlame, kFlameMade, {argIn(a0, pos), argIn(a1, 0x96), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFadingFlame, kFlameMade)) return;
 flameMade:
     vehicleKind3 = as<Vehicle>(self)->vehicleKind;
     call.leave(v1, vehicleKind3);
@@ -10029,9 +9601,7 @@ flameMade:
             goto checkScreamKind;
     }
     as<Vehicle>(self)->burningManSpawned = call.reg(s1);
-    call.move(a1, s0);
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kGameSpawnBurningMan, kBurningManSpawned)) return;
+    if (call.callGuest(8, kGameSpawnBurningMan, kBurningManSpawned, {argIn64(a1, call.reg64(s0)), argIn(a0, sdata->game)})) return;
 burningManSpawned:
     call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
     goto restore;
@@ -10060,11 +9630,8 @@ scream:
         const uint32_t where4 = cs6 + 0x10;
         const uint32_t a0Value10 = game2 + 0x1b2a50u;
         call.leave(v0, game2);
-        call.leave(a0, a0Value10);
-        call.leave(a1, vehicleKind2);
-        call.leave(a2, where4);
+        if (call.callGuest(8, kRequestScream, kScreamRequested, {argIn(a0, a0Value10), argIn(a1, vehicleKind2), argIn(a2, where4)})) return;
     }
-    if (call.callGuest(8, kRequestScream, kScreamRequested)) return;
 screamRequested:
     call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
     goto restore;
@@ -10094,11 +9661,8 @@ fodderFrames:
         }
         call.leave(at, 0x3f800000);
         call.leave(v0, hierCsPool2);
-        call.leave64(a0, a0Value11);
-        call.leave(a1, 0x17);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kFodderFx1, {argIn64(a0, a0Value11), argIn(a1, 0x17), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kFodderFx1)) return;
 fodderFx1:
     {
         const uint32_t a0Value12 = call.read<uint32_t>(self + 0x2018);
@@ -10106,11 +9670,8 @@ fodderFx1:
         f[12] = 0x40800000u;
         const uint32_t a0Value13 = a0Value12 + 0x10;
         call.leave(at, 0x40800000);
-        call.leave(a0, a0Value13);
-        call.leave(a1, 0xc);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kFodderFx2, {argIn(a0, a0Value13), argIn(a1, 0xc), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kFodderFx2)) return;
 fodderFx2:
     {
         const uint32_t a1Value2 = call.read<uint32_t>(self + 0x2018);
@@ -10118,20 +9679,15 @@ fodderFx2:
         const uint32_t where2 = a1Value2 + 0x10;
         const uint32_t a0Value15 = game3 + 0x1b37b0u;
         call.leave(v1, game3);
-        call.leave(a0, a0Value15);
-        call.leave(a1, where2);
-        call.leave(a2, 0x42);
+        if (call.callGuest(8, kPlayDebris, kFodderDebrisPlayed, {argIn(a0, a0Value15), argIn(a1, where2), argIn(a2, 0x42)})) return;
     }
-    if (call.callGuest(8, kPlayDebris, kFodderDebrisPlayed)) return;
 fodderDebrisPlayed:
     {
         const uint32_t a1Value4 = call.read<uint32_t>(self + 0x2018);
         const uint32_t a0Value16 = self + 0x2b20;
         const uint32_t where3 = a1Value4 + 0x10;
-        call.leave(a0, a0Value16);
-        call.leave(a1, where3);
+        if (call.callGuest(8, kPlayFodderCarDiesScreamSound, kFodderScreamed, {argIn(a0, a0Value16), argIn(a1, where3)})) return;
     }
-    if (call.callGuest(8, kPlayFodderCarDiesScreamSound, kFodderScreamed)) return;
 fodderScreamed:
     {
         const uint32_t s0Value2 = call.read<uint32_t>(self + 0x2018);
@@ -10143,12 +9699,7 @@ fodderScreamed:
     }
     if (call.callGuest(8, kMathfRand, kFodderRandomPitch)) return;
 fodderRandomPitch:
-    call.move(a0, s0);
-    call.leave(a2, call.reg(v0) + 0x18);
-    call.leave(a1, 0);
-    call.leave(a3, 0xc8);
-    call.leave(t0, 0x514);
-    if (call.callGuest(8, kPlayDestructibleSound, kFodderSoundPlayed)) return;
+    if (call.callGuest(8, kPlayDestructibleSound, kFodderSoundPlayed, {argIn64(a0, call.reg64(s0)), argIn(a2, call.reg(v0) + 0x18), argIn(a1, 0), argIn(a3, 0xc8), argIn(t0, 0x514)})) return;
 fodderSoundPlayed:
     call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
     goto restore;
@@ -10167,20 +9718,15 @@ ended:
     {
         const uint64_t vehicle2 = call.reg64(s0);
         const uint32_t a0Value18 = call.reg(v0) + 0x154e30u;
-        call.leave(a0, a0Value18);
-        call.leave64(a1, vehicle2);
+        if (call.callGuest(8, kTrafficDirectorDisable, kTrafficDisabled, {argIn(a0, a0Value18), argIn64(a1, vehicle2)})) return;
     }
-    if (call.callGuest(8, kTrafficDirectorDisable, kTrafficDisabled)) return;
 trafficDisabled:
     call.leave(a1, as<Vehicle>(self)->debrisId);
     goto blowDebris;
 fodderDriver:
-    call.leave(a0, as<Vehicle>(self)->fodderDriver);
-    if (call.callGuest(8, kFodderDriverDisable, kFodderDisabled)) return;
+    if (call.callGuest(8, kFodderDriverDisable, kFodderDisabled, {argIn(a0, as<Vehicle>(self)->fodderDriver)})) return;
 fodderDisabled:
-    call.leave(a0, as<Vehicle>(self)->cs);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetCsDrawMe, kFodderHidden)) return;
+    if (call.callGuest(8, kHierSetCsDrawMe, kFodderHidden, {argIn(a0, as<Vehicle>(self)->cs), argIn(a1, 0)})) return;
 fodderHidden:
     shadowCs = as<Vehicle>(self)->shadowCs;
     call.leave(a0, shadowCs);
@@ -10189,12 +9735,9 @@ fodderHidden:
         call.leave(a1, as<Vehicle>(self)->debrisId);
         goto blowDebris;
     }
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetCsDrawMe, kFodderSecondHidden)) return;
+    if (call.callGuest(8, kHierSetCsDrawMe, kFodderSecondHidden, {argIn(a1, 0)})) return;
 fodderSecondHidden:
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kShadow2ndOnOff, kFodderShadowOff)) return;
+    if (call.callGuest(8, kShadow2ndOnOff, kFodderShadowOff, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 fodderShadowOff:
     call.leave(a1, as<Vehicle>(self)->debrisId);
     goto blowDebris;
@@ -10216,42 +9759,30 @@ notFodder:
             const uint32_t a0Value20 = points + a0Value19;
             call.leave(v0, driver);
             call.leave(v1, attractorPoints);
-            call.leave(a0, a0Value20);
-            call.leave64(a1, vehicle3);
-            call.leave(a2, points);
+            if (call.callGuest(8, kRemoveOccupant, kOccupantRemoved, {argIn(a0, a0Value20), argIn64(a1, vehicle3), argIn(a2, points)})) return;
         }
-        if (call.callGuest(8, kRemoveOccupant, kOccupantRemoved)) return;
     occupantRemoved:
-        call.leave(a0, as<Vehicle>(self)->cs);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kOccupiedHidden)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kOccupiedHidden, {argIn(a0, as<Vehicle>(self)->cs), argIn(a1, 0)})) return;
     occupiedHidden:
         shadowCs2 = as<Vehicle>(self)->shadowCs;
         call.leave(a0, shadowCs2);
         if (wide(shadowCs2) == 0)
             goto viewportRestored;
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kOccupiedSecondHidden)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kOccupiedSecondHidden, {argIn(a1, 0)})) return;
     occupiedSecondHidden:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kShadow2ndOnOff, kOccupiedShadowOff)) return;
+        if (call.callGuest(8, kShadow2ndOnOff, kOccupiedShadowOff, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     occupiedShadowOff:
          goto viewportRestored;
     }
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetCsDrawMe, kHidden)) return;
+    if (call.callGuest(8, kHierSetCsDrawMe, kHidden, {argIn(a1, 0)})) return;
 hidden:
     shadowCs3 = as<Vehicle>(self)->shadowCs;
     call.leave(a0, shadowCs3);
     if (wide(shadowCs3) != 0)
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kSecondHidden)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kSecondHidden, {argIn(a1, 0)})) return;
     secondHidden:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kShadow2ndOnOff, kShadowOff)) return;
+        if (call.callGuest(8, kShadow2ndOnOff, kShadowOff, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     shadowOff:
         state = as<Vehicle>(self)->state;
         call.leave(v1, state);
@@ -10271,14 +9802,12 @@ hidden:
                 }
                 if (wide(v1Value2) == 0)
                     goto viewportRestored;
-                call.move(a0, s0);
-                if (call.callGuest(8, kShadowRestoreVp, kViewportRestored)) return;
+                if (call.callGuest(8, kShadowRestoreVp, kViewportRestored, {argIn64(a0, call.reg64(s0))})) return;
             }
         }
     }
 viewportRestored:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleCleanUp, kCleanedUp)) return;
+    if (call.callGuest(8, kVehicleCleanUp, kCleanedUp, {argIn64(a0, call.reg64(s0))})) return;
 cleanedUp:
     {
         const uint32_t hierCsPool3 = as<Vehicle>(self)->cs;
@@ -10302,12 +9831,8 @@ blowDebris:
             f[14] = 0x3c23d70au; // 0.01f
             f[15] = 0x3ca3d70au; // 0.02f
             const uint32_t cs7Plus16 = cs7 + 0x10;
-            call.leave(a0, game4);
-            call.leave(a2, cs7Plus16);
-            call.leave(a3, a3Value);
-            call.leave(t1, 0x168);
+            if (call.callGuest(8, kBlowDebris, kDebrisBlown, {argIn(a0, game4), argIn(a2, cs7Plus16), argIn(a3, a3Value), argIn(t1, 0x168)})) return;
         }
-        if (call.callGuest(8, kBlowDebris, kDebrisBlown)) return;
     }
 debrisBlown:
     call.leave64(ra, as<VehicleVehicleUpdateDeathSequenceFrame>(call.sp())->savedRa);
@@ -10529,35 +10054,26 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
     }
 fieldReset:
     // type: s2 TakeHitDat
-    call.leave(a0, as<TakeHitDat>(takeHitDat)->point);
-    if (call.callGuest(8, kForceFieldTakeHit, kFieldHit)) return;
+    if (call.callGuest(8, kForceFieldTakeHit, kFieldHit, {argIn(a0, as<TakeHitDat>(takeHitDat)->point)})) return;
 fieldHit:
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
         const uint32_t a1Value2 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield0Offset);
         const uint64_t a2Value = call.reg64(sp);
         const uint32_t csPlus32 = cs + 0x20;
-        call.leave(a0, csPlus32);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, a2Value);
+        if (call.callGuest(8, kTransformVector, kShield1Turned, {argIn(a0, csPlus32), argIn(a1, a1Value2), argIn64(a2, a2Value)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kShield1Turned)) return;
 shield1Turned:
     {
         const uint32_t cs2 = as<Vehicle>(self)->cs;
         const uint64_t a0Value3 = call.reg64(sp);
         const uint64_t a2Value2 = call.reg64(sp);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        call.leave64(a0, a0Value3);
-        call.leave(a1, cs2Plus16);
-        call.leave64(a2, a2Value2);
+        if (call.callGuest(8, kMathfAddVector, kShield1Placed, {argIn64(a0, a0Value3), argIn(a1, cs2Plus16), argIn64(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kShield1Placed)) return;
 shield1Placed:
     // type: s2 TakeHitDat
-    call.leave(a0, as<TakeHitDat>(takeHitDat)->point);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfManhatDist, kShield1Measured)) return;
+    if (call.callGuest(8, kMathfManhatDist, kShield1Measured, {argIn(a0, as<TakeHitDat>(takeHitDat)->point), argIn64(a1, call.reg64(sp))})) return;
 shield1Measured:
     call.leave(at, 0x42480000); // 50.0f
     f[1] = 0x42480000u;
@@ -10601,28 +10117,15 @@ shield1Measured:
             call.move(a0, s0);
             f[12] = f[20];
             f[13] = f[21];
-            call.leave(a1, 0x1a);
-            call.leave(a2, 0);
-            if (call.callGuest(8, kParticleCreateFx, kShield1Fx2)) return;
+            if (call.callGuest(8, kParticleCreateFx, kShield1Fx2, {argIn(a1, 0x1a), argIn(a2, 0)})) return;
         shield1Fx2:
-            call.leave(a0, sdata->game);
-            call.leave(a1, 0xd6);
-            call.leave(a3, as<Vehicle>(self)->viewIndex);
-            call.leave(a2, 1);
-            call.leave(t0, 1);
-            if (call.callGuest(8, kAddMessage, kShield1DownMessage)) return;
+            if (call.callGuest(8, kAddMessage, kShield1DownMessage, {argIn(a0, sdata->game), argIn(a1, 0xd6), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
         shield1DownMessage:
-            call.leave(a0, self + 0x2b20);
-            if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield1Sound)) return;
+            if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield1Sound, {argIn(a0, self + 0x2b20)})) return;
         shield1Sound:
              goto shield1Done;
         }
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xd2);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kShield1Done)) return;
+        if (call.callGuest(8, kAddMessage, kShield1Done, {argIn(a0, sdata->game), argIn(a1, 0xd2), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
     }
 shield1Done:
     if (call.reg64(s4) != 0)
@@ -10635,38 +10138,27 @@ shield1Done:
         const uint32_t a1Value4 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield1Offset);
         const uint64_t a2Value3 = call.reg64(sp);
         const uint32_t cs3Plus32 = cs3 + 0x20;
-        call.leave(a0, cs3Plus32);
-        call.leave(a1, a1Value4);
-        call.leave64(a2, a2Value3);
+        if (call.callGuest(8, kTransformVector, kShield2Turned, {argIn(a0, cs3Plus32), argIn(a1, a1Value4), argIn64(a2, a2Value3)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kShield2Turned)) return;
 shield2Turned:
     {
         const uint32_t turretNode_1ec8 = as<Vehicle>(self)->turretNode_1ec8;
         const uint64_t a1Value5 = call.reg64(sp);
         const uint64_t a2Value4 = call.reg64(sp);
         const uint32_t turretNode_1ec8Plus16 = turretNode_1ec8 + 0x10;
-        call.leave(a0, turretNode_1ec8Plus16);
-        call.leave64(a1, a1Value5);
-        call.leave64(a2, a2Value4);
+        if (call.callGuest(8, kTransformVector, kShield2TurnedAgain, {argIn(a0, turretNode_1ec8Plus16), argIn64(a1, a1Value5), argIn64(a2, a2Value4)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kShield2TurnedAgain)) return;
 shield2TurnedAgain:
     {
         const uint32_t cs4 = as<Vehicle>(self)->cs;
         const uint64_t a0Value6 = call.reg64(sp);
         const uint64_t a2Value5 = call.reg64(sp);
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        call.leave64(a0, a0Value6);
-        call.leave(a1, cs4Plus16);
-        call.leave64(a2, a2Value5);
+        if (call.callGuest(8, kMathfAddVector, kShield2Placed, {argIn64(a0, a0Value6), argIn(a1, cs4Plus16), argIn64(a2, a2Value5)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kShield2Placed)) return;
 shield2Placed:
     // type: s2 TakeHitDat
-    call.leave(a0, as<TakeHitDat>(takeHitDat)->point);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfManhatDist, kShield2Measured)) return;
+    if (call.callGuest(8, kMathfManhatDist, kShield2Measured, {argIn(a0, as<TakeHitDat>(takeHitDat)->point), argIn64(a1, call.reg64(sp))})) return;
 shield2Measured:
     call.leave(at, 0x42480000); // 50.0f
     f[1] = 0x42480000u;
@@ -10710,28 +10202,15 @@ shield2Measured:
             call.move(a0, s0);
             f[12] = f[20];
             f[13] = f[21];
-            call.leave(a1, 0x1a);
-            call.leave(a2, 0);
-            if (call.callGuest(8, kParticleCreateFx, kShield2Fx2)) return;
+            if (call.callGuest(8, kParticleCreateFx, kShield2Fx2, {argIn(a1, 0x1a), argIn(a2, 0)})) return;
         shield2Fx2:
-            call.leave(a0, sdata->game);
-            call.leave(a1, 0xd7);
-            call.leave(a3, as<Vehicle>(self)->viewIndex);
-            call.leave(a2, 1);
-            call.leave(t0, 1);
-            if (call.callGuest(8, kAddMessage, kShield2DownMessage)) return;
+            if (call.callGuest(8, kAddMessage, kShield2DownMessage, {argIn(a0, sdata->game), argIn(a1, 0xd7), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
         shield2DownMessage:
-            call.leave(a0, self + 0x2b20);
-            if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield2Sound)) return;
+            if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield2Sound, {argIn(a0, self + 0x2b20)})) return;
         shield2Sound:
              goto shield2Done;
         }
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xd3);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kShield2Done)) return;
+        if (call.callGuest(8, kAddMessage, kShield2Done, {argIn(a0, sdata->game), argIn(a1, 0xd3), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
     }
 shield2Done:
     if (call.reg64(s4) != 0)
@@ -10744,38 +10223,27 @@ shield2Done:
         const uint32_t a1Value7 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield2Offset);
         const uint64_t a2Value6 = call.reg64(sp);
         const uint32_t cs5Plus32 = cs5 + 0x20;
-        call.leave(a0, cs5Plus32);
-        call.leave(a1, a1Value7);
-        call.leave64(a2, a2Value6);
+        if (call.callGuest(8, kTransformVector, kShield3Turned, {argIn(a0, cs5Plus32), argIn(a1, a1Value7), argIn64(a2, a2Value6)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kShield3Turned)) return;
 shield3Turned:
     {
         const uint32_t turretNode_1ec82 = as<Vehicle>(self)->turretNode_1ec8;
         const uint64_t a1Value8 = call.reg64(sp);
         const uint64_t a2Value7 = call.reg64(sp);
         const uint32_t turretNode_1ec82Plus16 = turretNode_1ec82 + 0x10;
-        call.leave(a0, turretNode_1ec82Plus16);
-        call.leave64(a1, a1Value8);
-        call.leave64(a2, a2Value7);
+        if (call.callGuest(8, kTransformVector, kShield3TurnedAgain, {argIn(a0, turretNode_1ec82Plus16), argIn64(a1, a1Value8), argIn64(a2, a2Value7)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kShield3TurnedAgain)) return;
 shield3TurnedAgain:
     {
         const uint32_t cs6 = as<Vehicle>(self)->cs;
         const uint64_t a0Value9 = call.reg64(sp);
         const uint64_t a2Value8 = call.reg64(sp);
         const uint32_t cs6Plus16 = cs6 + 0x10;
-        call.leave64(a0, a0Value9);
-        call.leave(a1, cs6Plus16);
-        call.leave64(a2, a2Value8);
+        if (call.callGuest(8, kMathfAddVector, kShield3Placed, {argIn64(a0, a0Value9), argIn(a1, cs6Plus16), argIn64(a2, a2Value8)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kShield3Placed)) return;
 shield3Placed:
     // type: s2 TakeHitDat
-    call.leave(a0, as<TakeHitDat>(takeHitDat)->point);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfManhatDist, kShield3Measured)) return;
+    if (call.callGuest(8, kMathfManhatDist, kShield3Measured, {argIn(a0, as<TakeHitDat>(takeHitDat)->point), argIn64(a1, call.reg64(sp))})) return;
 shield3Measured:
     call.leave(at, 0x42480000); // 50.0f
     f[1] = 0x42480000u;
@@ -10819,28 +10287,15 @@ shield3Measured:
             call.move(a0, s0);
             f[12] = f[20];
             f[13] = f[21];
-            call.leave(a1, 0x1a);
-            call.leave(a2, 0);
-            if (call.callGuest(8, kParticleCreateFx, kShield3Fx2)) return;
+            if (call.callGuest(8, kParticleCreateFx, kShield3Fx2, {argIn(a1, 0x1a), argIn(a2, 0)})) return;
         shield3Fx2:
-            call.leave(a0, sdata->game);
-            call.leave(a1, 0xd8);
-            call.leave(a3, as<Vehicle>(self)->viewIndex);
-            call.leave(a2, 1);
-            call.leave(t0, 1);
-            if (call.callGuest(8, kAddMessage, kShield3DownMessage)) return;
+            if (call.callGuest(8, kAddMessage, kShield3DownMessage, {argIn(a0, sdata->game), argIn(a1, 0xd8), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
         shield3DownMessage:
-            call.leave(a0, self + 0x2b20);
-            if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield3Sound)) return;
+            if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield3Sound, {argIn(a0, self + 0x2b20)})) return;
         shield3Sound:
              goto shield3Done;
         }
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xd4);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kShield3Done)) return;
+        if (call.callGuest(8, kAddMessage, kShield3Done, {argIn(a0, sdata->game), argIn(a1, 0xd4), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
     }
 shield3Done:
     if (call.reg64(s4) != 0)
@@ -10853,38 +10308,27 @@ shield3Done:
         const uint32_t a1Value10 = call.sp() + offsetof(VehicleMinionTakeHitFrame, shield3Offset);
         const uint64_t a2Value9 = call.reg64(sp);
         const uint32_t cs7Plus32 = cs7 + 0x20;
-        call.leave(a0, cs7Plus32);
-        call.leave(a1, a1Value10);
-        call.leave64(a2, a2Value9);
+        if (call.callGuest(8, kTransformVector, kShield4Turned, {argIn(a0, cs7Plus32), argIn(a1, a1Value10), argIn64(a2, a2Value9)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kShield4Turned)) return;
 shield4Turned:
     {
         const uint32_t turretNode_1ec83 = as<Vehicle>(self)->turretNode_1ec8;
         const uint64_t a1Value11 = call.reg64(sp);
         const uint64_t a2Value10 = call.reg64(sp);
         const uint32_t turretNode_1ec83Plus16 = turretNode_1ec83 + 0x10;
-        call.leave(a0, turretNode_1ec83Plus16);
-        call.leave64(a1, a1Value11);
-        call.leave64(a2, a2Value10);
+        if (call.callGuest(8, kTransformVector, kShield4TurnedAgain, {argIn(a0, turretNode_1ec83Plus16), argIn64(a1, a1Value11), argIn64(a2, a2Value10)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kShield4TurnedAgain)) return;
 shield4TurnedAgain:
     {
         const uint32_t cs8 = as<Vehicle>(self)->cs;
         const uint64_t a0Value12 = call.reg64(sp);
         const uint64_t a2Value11 = call.reg64(sp);
         const uint32_t cs8Plus16 = cs8 + 0x10;
-        call.leave64(a0, a0Value12);
-        call.leave(a1, cs8Plus16);
-        call.leave64(a2, a2Value11);
+        if (call.callGuest(8, kMathfAddVector, kShield4Placed, {argIn64(a0, a0Value12), argIn(a1, cs8Plus16), argIn64(a2, a2Value11)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kShield4Placed)) return;
 shield4Placed:
     // type: s2 TakeHitDat
-    call.leave(a0, as<TakeHitDat>(takeHitDat)->point);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfManhatDist, kShield4Measured)) return;
+    if (call.callGuest(8, kMathfManhatDist, kShield4Measured, {argIn(a0, as<TakeHitDat>(takeHitDat)->point), argIn64(a1, call.reg64(sp))})) return;
 shield4Measured:
     call.leave(at, 0x42480000); // 50.0f
     f[1] = 0x42480000u;
@@ -10930,29 +10374,16 @@ shield4Measured:
         call.move(a0, s0);
         f[12] = f[20];
         f[13] = f[21];
-        call.leave(a1, 0x1a);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kShield4Fx2)) return;
+        if (call.callGuest(8, kParticleCreateFx, kShield4Fx2, {argIn(a1, 0x1a), argIn(a2, 0)})) return;
     shield4Fx2:
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xd9);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kShield4DownMessage)) return;
+        if (call.callGuest(8, kAddMessage, kShield4DownMessage, {argIn(a0, sdata->game), argIn(a1, 0xd9), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
     shield4DownMessage:
-        call.leave(a0, self + 0x2b20);
-        if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield4Sound)) return;
+        if (call.callGuest(8, kPlayMinionShieldDamagedSound, kShield4Sound, {argIn(a0, self + 0x2b20)})) return;
     shield4Sound:
         call.leave(v0, as<Vehicle>(self)->minionShieldStrength[0]);
         goto anyLeft;
     }
-    call.leave(a0, sdata->game);
-    call.leave(a1, 0xd5);
-    call.leave(a3, as<Vehicle>(self)->viewIndex);
-    call.leave(a2, 1);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kAddMessage, kShield4Done)) return;
+    if (call.callGuest(8, kAddMessage, kShield4Done, {argIn(a0, sdata->game), argIn(a1, 0xd5), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 1)})) return;
 shield4Done:
     call.leave(v0, as<Vehicle>(self)->minionShieldStrength[0]);
 anyLeft:
@@ -10989,23 +10420,17 @@ shieldsLeft:
     call.leave64(ra, as<VehicleMinionTakeHitFrame>(call.sp())->savedRa);
     if (call.reg64(v1) != 1ull)
         goto restore;
-    call.leave(a0, self + 0x2b20);
-    if (call.callGuest(8, kPlayShieldImpactSound, kImpactSound)) return;
+    if (call.callGuest(8, kPlayShieldImpactSound, kImpactSound, {argIn(a0, self + 0x2b20)})) return;
 impactSound:
     call.leave(v0, 1);
     goto restoreRa;
 allDown:
-    call.leave(a1, 0x64);
-    if (call.callGuest(8, kAiSetAggressiveness, kAggressive)) return;
+    if (call.callGuest(8, kAiSetAggressiveness, kAggressive, {argIn(a1, 0x64)})) return;
 aggressive:
     call.leave(a1, 0xd1);
     if (call.reg64(s5) != 0)
     {
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a0, sdata->game);
-        call.leave(a2, 1);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kAllDownMessage)) return;
+        if (call.callGuest(8, kAddMessage, kAllDownMessage, {argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a0, sdata->game), argIn(a2, 1), argIn(t0, 1)})) return;
     }
 allDownMessage:
     call.leave(v0, 0);
@@ -11209,8 +10634,7 @@ TMB_ROUTINE(0x1aca78, "vehicleUpdateRollingCar__7Vehicle", calls, none)
         call.leave(v0, rollOverTime4);
         call.leave(v1, frameTime);
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleUpdateBrakeLight, kBrakeLight)) return;
+    if (call.callGuest(8, kVehicleUpdateBrakeLight, kBrakeLight, {argIn64(a0, call.reg64(s0))})) return;
 brakeLight:
     {
         const uint32_t contactMode = as<Vehicle>(vehicleSaved)->contactMode;
@@ -11238,14 +10662,10 @@ brakeLight:
         if (call.callGuest(8, kVehicleBringBackRotChange, kTimedBack1)) return;
     timedBack1:
         f[12] = 0x3cd67750u; // 0.0261799f
-        call.move(a0, s0);
-        call.leave(a1, vehicleSaved + 0x1f4);
-        if (call.callGuest(8, kVehicleBringBackRotChange, kTimedBack2)) return;
+        if (call.callGuest(8, kVehicleBringBackRotChange, kTimedBack2, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x1f4)})) return;
     timedBack2:
         f[12] = f[20];
-        call.move(a0, s0);
-        call.leave(a1, vehicleSaved + 0x1f8);
-        if (call.callGuest(8, kVehicleBringBackRotChange, kTimedBack3)) return;
+        if (call.callGuest(8, kVehicleBringBackRotChange, kTimedBack3, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x1f8)})) return;
     timedBack3:
         {
             const uint32_t uprightTimer2 = as<Vehicle>(vehicleSaved)->uprightTimer;
@@ -11352,14 +10772,11 @@ bySpeed:
             f[12] = c0_0261799;
             call.leave(v0, rollCounter5);
             call.leave(v1, frameTime3);
-            call.leave(a1, rot);
+            if (call.callGuest(8, kVehicleBringBackRotChange, kSlowFlipBack1, {argIn(a1, rot)})) return;
         }
-        if (call.callGuest(8, kVehicleBringBackRotChange, kSlowFlipBack1)) return;
     slowFlipBack1:
         f[12] = f[20];
-        call.move(a0, s0);
-        call.leave(a1, vehicleSaved + 0x214);
-        if (call.callGuest(8, kVehicleBringBackRotChange, kSlowFlipBack2)) return;
+        if (call.callGuest(8, kVehicleBringBackRotChange, kSlowFlipBack2, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x214)})) return;
     slowFlipBack2:
         rollRateX = as<Vehicle>(vehicleSaved)->rollRateX;
         f[12] = rollRateX;
@@ -11394,15 +10811,11 @@ bySpeed:
         f[12] = c0_000523599;
         call.leave(v0, rollCounter6);
         call.leave(v1, frameTime4);
-        call.leave64(a0, s0Value2);
-        call.leave(a1, rot2);
+        if (call.callGuest(8, kVehicleBringBackRotChange, kSlowSideBack1, {argIn64(a0, s0Value2), argIn(a1, rot2)})) return;
     }
-    if (call.callGuest(8, kVehicleBringBackRotChange, kSlowSideBack1)) return;
 slowSideBack1:
     f[12] = f[20];
-    call.move(a0, s0);
-    call.leave(a1, vehicleSaved + 0x210);
-    if (call.callGuest(8, kVehicleBringBackRotChange, kSlowSideBack2)) return;
+    if (call.callGuest(8, kVehicleBringBackRotChange, kSlowSideBack2, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x210)})) return;
 slowSideBack2:
     rollRateY = as<Vehicle>(vehicleSaved)->rollRateY;
     f[12] = rollRateY;
@@ -11496,9 +10909,7 @@ otherStage:
             call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
             goto kind140;
         }
-        call.leave(a0, 0);
-        call.leave(a1, 0x78);
-        if (call.callGuest(8, kMathfRand, kRolledDice)) return;
+        if (call.callGuest(8, kMathfRand, kRolledDice, {argIn(a0, 0), argIn(a1, 0x78)})) return;
     rolledDice:
         call.leave(v1, 0x2a);
         if (call.reg64(v0) != 0x2aull)
@@ -11514,8 +10925,7 @@ otherStage:
                 goto kind140;
             }
         }
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kInitTakeHitInfo, kHitInfo)) return;
+        if (call.callGuest(8, kInitTakeHitInfo, kHitInfo, {argIn(a0, sdata->game)})) return;
     hitInfo:
         // type: v0 TakeHitDat
         {
@@ -11526,13 +10936,8 @@ otherStage:
             as<TakeHitDat>(call.reg(v0))->point = point;
             as<TakeHitDat>(call.reg(v0))->special = 0;
             call.leave(v1, point);
-            call.leave(a0, interactives);
-            call.leave(a1, a1Value3);
-            call.leave(a2, 0x3e8);
-            call.leave(a3, ownerId);
-            call.leave(t0, ownerId);
+            if (call.callGuest(8, kDispatchHit, kHitDispatched, {argIn(a0, interactives), argIn(a1, a1Value3), argIn(a2, 0x3e8), argIn(a3, ownerId), argIn(t0, ownerId)})) return;
         }
-        if (call.callGuest(8, kDispatchHit, kHitDispatched)) return;
     hitDispatched:
         call.leave(v1, as<Vehicle>(vehicleSaved)->vehicleKind);
     }
@@ -11640,12 +11045,9 @@ checkDown:
         }
         call.move(a0, s0);
     }
-    call.leave(a1, vehicleSaved + 0x1b80);
-    if (call.callGuest(8, kTireInitializeFreeFall, kDownTire1)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kDownTire1, {argIn(a1, vehicleSaved + 0x1b80)})) return;
 downTire1:
-    call.move(a0, s0);
-    call.leave(a1, vehicleSaved + 0x1c70);
-    if (call.callGuest(8, kTireInitializeFreeFall, kDownTire2)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kDownTire2, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x1c70)})) return;
 downTire2:
     f[0] = as<Vehicle>(vehicleSaved)->rollRateY;
 clipDownRate:
@@ -11697,12 +11099,9 @@ checkUp:
         }
         call.move(a0, s0);
     }
-    call.leave(a1, vehicleSaved + 0x1a90);
-    if (call.callGuest(8, kTireInitializeFreeFall, kUpTire1)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kUpTire1, {argIn(a1, vehicleSaved + 0x1a90)})) return;
 upTire1:
-    call.move(a0, s0);
-    call.leave(a1, vehicleSaved + 0x1d60);
-    if (call.callGuest(8, kTireInitializeFreeFall, kUpTire2)) return;
+    if (call.callGuest(8, kTireInitializeFreeFall, kUpTire2, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x1d60)})) return;
 upTire2:
     f[0] = as<Vehicle>(vehicleSaved)->rollRateY;
 clipUpRate:
@@ -11752,9 +11151,7 @@ allBack2:
     if (call.callGuest(8, kVehicleBringBackRotChange, kAllBack3)) return;
 allBack3:
     f[12] = f[21];
-    call.move(a0, s0);
-    call.leave(a1, vehicleSaved + 0x214);
-    if (call.callGuest(8, kVehicleBringBackRotChange, kAllBack4)) return;
+    if (call.callGuest(8, kVehicleBringBackRotChange, kAllBack4, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x214)})) return;
 allBack4:
     call.move(a0, s0);
     call.leave(a1, vehicleSaved + 0x1f8);
@@ -11762,9 +11159,7 @@ allBack4:
     if (call.callGuest(8, kVehicleBringBackRotChange, kAllBack5)) return;
 allBack5:
     f[12] = f[20];
-    call.move(a0, s0);
-    call.leave(a1, vehicleSaved + 0x218);
-    if (call.callGuest(8, kVehicleBringBackRotChange, kAllBack6)) return;
+    if (call.callGuest(8, kVehicleBringBackRotChange, kAllBack6, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x218)})) return;
 allBack6:
     f[1] = as<Vehicle>(vehicleSaved)->speed;
     goto slowDown;
@@ -11792,9 +11187,7 @@ atSpeed:
     if (call.callGuest(8, kVehicleBringBackRotChange, kFastFlipBack1)) return;
 fastFlipBack1:
     f[12] = f[20];
-    call.move(a0, s0);
-    call.leave(a1, vehicleSaved + 0x214);
-    if (call.callGuest(8, kVehicleBringBackRotChange, kFastFlipBack2)) return;
+    if (call.callGuest(8, kVehicleBringBackRotChange, kFastFlipBack2, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x214)})) return;
 fastFlipBack2:
     rollRateX2 = as<Vehicle>(vehicleSaved)->rollRateX;
     f[12] = rollRateX2;
@@ -11836,9 +11229,7 @@ fastBack1:
     if (call.callGuest(8, kVehicleBringBackRotChange, kFastBack2)) return;
 fastBack2:
     f[12] = f[20];
-    call.move(a0, s0);
-    call.leave(a1, vehicleSaved + 0x1f8);
-    if (call.callGuest(8, kVehicleBringBackRotChange, kAnglesDone)) return;
+    if (call.callGuest(8, kVehicleBringBackRotChange, kAnglesDone, {argIn64(a0, call.reg64(s0)), argIn(a1, vehicleSaved + 0x1f8)})) return;
 anglesDone:
     f[1] = as<Vehicle>(vehicleSaved)->speed;
 slowDown:
@@ -11863,13 +11254,10 @@ slowDown:
         {
             const uint64_t a1Value5 = 0xff40ull << 46;
             const uint64_t v0Value16 = call.reg64(v0);
-            call.leave64(a0, v0Value16);
-            call.leave64(a1, a1Value5);
+            if (call.callGuest(8, kDpmul, kQuartered, {argIn64(a0, v0Value16), argIn64(a1, a1Value5)})) return;
         }
-        if (call.callGuest(8, kDpmul, kQuartered)) return;
     quartered:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kToFloat)) return;
+        if (call.callGuest(8, kDptofp, kToFloat, {argIn64(a0, call.reg64(v0))})) return;
     toFloat:
         state2 = as<Vehicle>(vehicleSaved)->state;
         call.leave(v1, state2);
@@ -12129,9 +11517,7 @@ driftSlowed:
         f[14] = 0u;
         if (call.callGuest(8, kMathfSetFVector, kDriftCleared)) return;
     driftCleared:
-        call.leave(a0, vehicleSaved + 0x230);
-        call.leave(a1, vehicleSaved + 0x1f0);
-        if (call.callGuest(8, kMathfCopyVector, kAnglesKept)) return;
+        if (call.callGuest(8, kMathfCopyVector, kAnglesKept, {argIn(a0, vehicleSaved + 0x230), argIn(a1, vehicleSaved + 0x1f0)})) return;
     anglesKept:
         as<Vehicle>(vehicleSaved)->driftTime = 0;
     }
@@ -12163,13 +11549,9 @@ driftSlowed:
         call.move(a2, s3);
     }
 turnDrift:
-    call.leave(a0, vehicleSaved + 0x190);
-    call.leave(a1, vehicleSaved + 0xe0);
-    if (call.callGuest(8, kTransformVector, kDriftTurned)) return;
+    if (call.callGuest(8, kTransformVector, kDriftTurned, {argIn(a0, vehicleSaved + 0x190), argIn(a1, vehicleSaved + 0xe0)})) return;
 driftTurned:
-    call.leave(a1, vehicleSaved + 0x220);
-    call.leave(a0, vehicleSaved + 0x290);
-    if (call.callGuest(8, kMathfCopyVector, kAnglesCopied)) return;
+    if (call.callGuest(8, kMathfCopyVector, kAnglesCopied, {argIn(a1, vehicleSaved + 0x220), argIn(a0, vehicleSaved + 0x290)})) return;
 anglesCopied:
     call.leave64(ra, as<VehicleVehicleUpdateDriftFrame>(call.sp())->savedRa);
     goto restore;
@@ -12216,14 +11598,10 @@ checkFlag:
         as<Vehicle>(vehicleSaved)->drifting = 0;
     }
     call.leave(s6, vehicleSaved + 0x190);
-    call.move(a0, s6);
-    call.leave(a1, vehicleSaved + 0xd0);
-    if (call.callGuest(8, kMathfCopyMatrix, kMatrixReset)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kMatrixReset, {argIn64(a0, call.reg64(s6)), argIn(a1, vehicleSaved + 0xd0)})) return;
 matrixReset:
     call.leave(s3, vehicleSaved + 0x280);
-    call.leave(a0, vehicleSaved + 0x230);
-    call.leave(a1, vehicleSaved + 0x1f0);
-    if (call.callGuest(8, kMathfCopyVector, kEndAnglesKept)) return;
+    if (call.callGuest(8, kMathfCopyVector, kEndAnglesKept, {argIn(a0, vehicleSaved + 0x230), argIn(a1, vehicleSaved + 0x1f0)})) return;
 endAnglesKept:
     {
         const uint32_t s7Value = vehicleSaved + 0xe0;
@@ -12353,8 +11731,7 @@ noFlip:
 keepAngles:
     as<VehicleVehicleUpdateDriftFrame>(call.sp())->driveAnglesPtr = call.reg(v0);
 fullDrift:
-    call.move(a0, s1);
-    if (call.callGuest(8, kVehicleFullDrift, kFullDriftChecked)) return;
+    if (call.callGuest(8, kVehicleFullDrift, kFullDriftChecked, {argIn64(a0, call.reg64(s1))})) return;
 fullDriftChecked:
     if (call.reg64(v0) == 0)
     {
@@ -12530,23 +11907,13 @@ turnSign:
     if (call.callGuest(8, kSmoothEasyIn, kYawEased)) return;
 yawEased:
     as<Vehicle>(vehicleSaved)->turnStepAnglesWord8 = f[0];
-    call.move(a0, s0);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kYawMatrix)) return;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kYawMatrix, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
 yawMatrix:
-    call.move(a1, s0);
-    call.move(a0, sp);
-    call.move(a2, s6);
-    if (call.callGuest(8, kMathfMulMatrix, kTurned)) return;
+    if (call.callGuest(8, kMathfMulMatrix, kTurned, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(sp)), argIn64(a2, call.reg64(s6))})) return;
 turned:
-    call.move(a0, s6);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfCopyMatrix, kTurnKept)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kTurnKept, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(sp))})) return;
 turnKept:
-    call.move(a0, s6);
-    call.move(a1, s7);
-    call.leave(a2, call.sp() + offsetof(VehicleVehicleUpdateDriftFrame, turnedForwardX));
-    if (call.callGuest(8, kTransformVector, kForwardTurned)) return;
+    if (call.callGuest(8, kTransformVector, kForwardTurned, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s7)), argIn(a2, call.sp() + offsetof(VehicleVehicleUpdateDriftFrame, turnedForwardX))})) return;
 forwardTurned:
     {
         const uint32_t driftVectorX5 = as<Vehicle>(vehicleSaved)->driftVectorX;
@@ -12576,9 +11943,7 @@ forwardTurned:
         }
         if (call.callGuest(8, kMathfSetFVector, kDriftUp)) return;
     driftUp:
-        call.move(a0, s2);
-        call.leave(a1, vehicleSaved + 0x1f0);
-        if (call.callGuest(8, kMathfCopyVector, kStraightAnglesKept)) return;
+        if (call.callGuest(8, kMathfCopyVector, kStraightAnglesKept, {argIn64(a0, call.reg64(s2)), argIn(a1, vehicleSaved + 0x1f0)})) return;
     straightAnglesKept:
         call.leave(v0, as<Vehicle>(vehicleSaved)->airborne);
         goto checkTires;
@@ -12611,10 +11976,7 @@ checkTires:
             }
             else
             {
-                call.move(a0, s5);
-                call.move(a1, s5);
-                call.leave(a2, call.reg(s0) + 0x50);
-                if (call.callGuest(8, kMathfAddVector, kNormalAdded)) return;
+                if (call.callGuest(8, kMathfAddVector, kNormalAdded, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s5)), argIn(a2, call.reg(s0) + 0x50)})) return;
             normalAdded:
                 call.leave(s2, call.reg(s2) - 0x1);
             }
@@ -12657,14 +12019,9 @@ checkTires:
             f[0] = 0x3f800000u;
             as<VehicleVehicleUpdateDriftFrame>(call.sp())->normalZ = 0x3f800000u;
         }
-        call.move(a0, s4);
-        call.move(a1, s4);
-        if (call.callGuest(8, kMathfNormalize, kNormalized)) return;
+        if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4))})) return;
     normalized:
-        call.move(a2, s4);
-        call.move(a0, s1);
-        call.move(a1, s6);
-        if (call.callGuest(8, kTireUpdateRotationFromPlane, kTiresTurned)) return;
+        if (call.callGuest(8, kTireUpdateRotationFromPlane, kTiresTurned, {argIn64(a2, call.reg64(s4)), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s6))})) return;
     tiresTurned:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->rolledOver)));
     }
@@ -12685,8 +12042,7 @@ checkTires:
     f[20] = c0_0082;
     f[12] = c0_0082;
 slowDown:
-    call.move(a0, s1);
-    if (call.callGuest(8, kVehicleSlowDown, kSlowed)) return;
+    if (call.callGuest(8, kVehicleSlowDown, kSlowed, {argIn64(a0, call.reg64(s1))})) return;
 slowed:
     f[0] = as<Vehicle>(vehicleSaved)->speed;
     goto setSpeed;
@@ -12722,14 +12078,9 @@ noDriftFlag:
     call.leave(s7, vehicleSaved + 0xe0);
     call.leave(fp, vehicleSaved + 0x290);
 turnEndDrift:
-    call.move(a0, s6);
-    call.move(a1, s7);
-    call.move(a2, s3);
-    if (call.callGuest(8, kTransformVector, kEndDriftTurned)) return;
+    if (call.callGuest(8, kTransformVector, kEndDriftTurned, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s7)), argIn64(a2, call.reg64(s3))})) return;
 endDriftTurned:
-    call.leave(a1, as<VehicleVehicleUpdateDriftFrame>(call.sp())->driveAnglesPtr);
-    call.move(a0, fp);
-    if (call.callGuest(8, kMathfCopyVector, kDone)) return;
+    if (call.callGuest(8, kMathfCopyVector, kDone, {argIn(a1, as<VehicleVehicleUpdateDriftFrame>(call.sp())->driveAnglesPtr), argIn64(a0, call.reg64(fp))})) return;
 done:
     call.leave64(ra, as<VehicleVehicleUpdateDriftFrame>(call.sp())->savedRa);
 restore:
@@ -12927,10 +12278,8 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
     {
         {
             const uint32_t vehicleKind = as<Vehicle>(vehicleSaved)->vehicleKind;
-            call.leave(a0, 0x4f19a8u);
-            call.leave(a1, vehicleKind);
+            if (call.callGuest(8, kPrint, kUnusedPrinted, {argIn(a0, 0x4f19a8u), argIn(a1, vehicleKind)})) return;
         }
-        if (call.callGuest(8, kPrint, kUnusedPrinted)) return;
     unusedPrinted:
         call.leave64(ra, as<VehicleVehicleTakeHitFrame>(call.sp())->savedRa);
         goto restore;
@@ -12952,14 +12301,10 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
         call.leave(s4, 0);
         if (call.reg64(v0) != shieldUp)
             goto shielded;
-        call.leave(a0, vehicleSaved + 0x2b20);
-        if (call.callGuest(8, kPlayShieldImpactSound, kShielded)) return;
+        if (call.callGuest(8, kPlayShieldImpactSound, kShielded, {argIn(a0, vehicleSaved + 0x2b20)})) return;
     }
 shielded:
-    call.leave(a0, sdata->game);
-    call.move(a1, s7);
-    call.move(a2, sp);
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAttackerChecked)) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAttackerChecked, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s7)), argIn64(a2, call.reg64(sp))})) return;
 attackerChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -13052,9 +12397,7 @@ checkMinion:
     }
     if (wide(level) == 0xeull)
     {
-        call.move(a0, s3);
-        call.move(a1, s4);
-        if (call.callGuest(8, kMinionTakeHit, kMinionHit)) return;
+        if (call.callGuest(8, kMinionTakeHit, kMinionHit, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4))})) return;
     minionHit:
         call.leave64(ra, as<VehicleVehicleTakeHitFrame>(call.sp())->savedRa);
         if (call.reg64(v0) != 0)
@@ -13173,11 +12516,7 @@ countHits:
             goto checkWeapon7;
     }
 react50:
-    call.move(a0, s3);
-    call.move(a1, s6);
-    call.leave(a2, 0x32);
-    call.leave(a3, 1);
-    if (call.callGuest(8, kVehicleReactToWeaponDamage, kReacted50)) return;
+    if (call.callGuest(8, kVehicleReactToWeaponDamage, kReacted50, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s6)), argIn(a2, 0x32), argIn(a3, 1)})) return;
 reacted50:
     call.leave(v1, as<Vehicle>(vehicleSaved)->state);
     goto rumble;
@@ -13208,10 +12547,7 @@ checkWeapon7:
         if (call.checkpoint(32, kReact50)) return;
         goto react50;
     }
-    call.move(a1, s6);
-    call.move(a2, s4);
-    call.leave(a3, 1);
-    if (call.callGuest(8, kVehicleReactToWeaponDamage, kReacted)) return;
+    if (call.callGuest(8, kVehicleReactToWeaponDamage, kReacted, {argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s4)), argIn(a3, 1)})) return;
 reacted:
     call.leave(v1, as<Vehicle>(vehicleSaved)->state);
 rumble:
@@ -13234,9 +12570,7 @@ rumble:
         call.leave(a1, 1);
         if (static_cast<int64_t>(wide(padPort2)) < 0)
             goto readGame;
-        call.leave(a2, 0);
-        call.leave(a3, 6);
-        if (call.callGuest(8, kInputSetActuator, kRumbleOn)) return;
+        if (call.callGuest(8, kInputSetActuator, kRumbleOn, {argIn(a2, 0), argIn(a3, 6)})) return;
     rumbleOn:
         call.leave(a2, 0x19);
         call.leave(t0, 0xff);
@@ -13259,9 +12593,7 @@ rumble:
         if (wide(v1Value2) == 0)
             call.leave64(a2, 0xffull);
         bozo::div(ctx->hi, ctx->lo, call.reg(a2), 0xau);
-        call.leave64(a3, ctx->lo);
-        call.leave64(a2, call.reg64(a2) & 0xffull);
-        if (call.callGuest(8, kInputSetActuator, kRumbleSet)) return;
+        if (call.callGuest(8, kInputSetActuator, kRumbleSet, {argIn64(a3, ctx->lo), argIn64(a2, call.reg64(a2) & 0xffull)})) return;
     rumbleSet:
         call.leave(a0, sdata->game);
         goto findAttacker;
@@ -13331,9 +12663,7 @@ readGame:
 findAttacker:
     call.leave(s5, 0);
     attackingVehicle = call.reg(s5);
-    call.move(a1, s7);
-    call.move(a2, sp);
-    if (call.callGuest(8, kIsInteractiveAVehicle, kAttackerFound)) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAttackerFound, {argIn64(a1, call.reg64(s7)), argIn64(a2, call.reg64(sp))})) return;
 attackerFound:
     {
         const bool c = call.reg64(v0) == 0;
@@ -13436,11 +12766,8 @@ attackerFound:
                     const uint32_t a2Value2 = call.reg(s4) - forceField;
                     const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 1);
                     const uint64_t s4Value2 = call.reg64(s4);
-                    call.leave(a0, 0x4f19c8u);
-                    call.leave64(a1, s4Value2);
-                    call.leave(a2, a2Value3);
+                    if (call.callGuest(8, kPrint, kClampPrinted, {argIn(a0, 0x4f19c8u), argIn64(a1, s4Value2), argIn(a2, a2Value3)})) return;
                 }
-                if (call.callGuest(8, kPrint, kClampPrinted)) return;
             clampPrinted:
                 f[1] = as<Vehicle>(vehicleSaved)->recentDamage;
             }
@@ -13478,11 +12805,8 @@ attackerFound:
                     const uint32_t a2Value4 = call.reg(s4) - s0Value2;
                     const uint32_t a2Value5 = static_cast<uint32_t>(static_cast<int32_t>(a2Value4) >> 1);
                     const uint64_t s4Value3 = call.reg64(s4);
-                    call.leave(a0, 0x4f19e8u);
-                    call.leave64(a1, s4Value3);
-                    call.leave(a2, a2Value5);
+                    if (call.callGuest(8, kPrint, kDoubleClampPrinted, {argIn(a0, 0x4f19e8u), argIn64(a1, s4Value3), argIn(a2, a2Value5)})) return;
                 }
-                if (call.callGuest(8, kPrint, kDoubleClampPrinted)) return;
             doubleClampPrinted:
                 call.leave(v0, call.reg(s4) - forceField);
             }
@@ -13514,14 +12838,7 @@ loseHealth:
     healthRounded:
         asInt = bozo::ps2f::toInt(f[0]);
         f[1] = asInt;
-        call.leave(a2, asInt);
-        call.leave(a0, as<Vehicle>(vehicleSaved)->destructible0);
-        call.leave(t0, as<Vehicle>(vehicleSaved)->carId);
-        call.move(a1, s6);
-        call.move(a3, s7);
-        call.leave(t1, vehicleSaved + 0x1d0);
-        call.leave(t2, vehicleSaved + 0x220);
-        if (call.callGuest(8, kTakeHit, kOtherHit)) return;
+        if (call.callGuest(8, kTakeHit, kOtherHit, {argIn(a2, asInt), argIn(a0, as<Vehicle>(vehicleSaved)->destructible0), argIn(t0, as<Vehicle>(vehicleSaved)->carId), argIn64(a1, call.reg64(s6)), argIn64(a3, call.reg64(s7)), argIn(t1, vehicleSaved + 0x1d0), argIn(t2, vehicleSaved + 0x220)})) return;
     }
 otherHit:
     f[1] = as<Vehicle>(vehicleSaved)->health;
@@ -13533,8 +12850,7 @@ checkDead:
         call.leave(v1, as<Vehicle>(vehicleSaved)->state);
         goto alive;
     }
-    call.move(a0, s3);
-    if (call.callGuest(8, kVehicleBlowUpCar, kBlownUp)) return;
+    if (call.callGuest(8, kVehicleBlowUpCar, kBlownUp, {argIn64(a0, call.reg64(s3))})) return;
 blownUp:
     specialActive = as<Vehicle>(vehicleSaved)->specialActive;
     {
@@ -13554,11 +12870,9 @@ blownUp:
         }
     }
     as<Vehicle>(vehicleSaved)->chargerCharge = 0;
-    call.leave(a0, as<Vehicle>(vehicleSaved)->specialFx);
-    if (call.callGuest(8, kParticleKillFx, kFx1Killed)) return;
+    if (call.callGuest(8, kParticleKillFx, kFx1Killed, {argIn(a0, as<Vehicle>(vehicleSaved)->specialFx)})) return;
 fx1Killed:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->specialHitFx);
-    if (call.callGuest(8, kParticleKillFx, kFx2Killed)) return;
+    if (call.callGuest(8, kParticleKillFx, kFx2Killed, {argIn(a0, as<Vehicle>(vehicleSaved)->specialHitFx)})) return;
 fx2Killed:
     call.leave(v0, 0xffffffff);
     as<Vehicle>(vehicleSaved)->specialHitFx = 0xffffffffu;
@@ -13628,13 +12942,8 @@ score:
                 as<Vehicle>(vehicleSaved)->kills = kills3;
                 const uint32_t game5 = sdata->game;
                 call.leave(v0, kills3);
-                call.leave(a0, game5);
-                call.leave(a1, 0xe7);
-                call.leave(a2, 1);
-                call.leave(a3, viewIndex);
-                call.leave(t0, 0);
+                if (call.callGuest(8, kAddMessage, kScored, {argIn(a0, game5), argIn(a1, 0xe7), argIn(a2, 1), argIn(a3, viewIndex), argIn(t0, 0)})) return;
             }
-            if (call.callGuest(8, kAddMessage, kScored)) return;
         }
     }
 scored:
@@ -13652,14 +12961,10 @@ dead:
         const uint32_t shadowCs = as<Vehicle>(vehicleSaved)->shadowCs;
         call.leave(v0, deaths);
         call.leave(v1, hierCsPool);
-        call.leave(a0, shadowCs);
-        call.leave(a1, 0);
+        if (call.callGuest(8, kHierSetCsDrawMe, kHidden, {argIn(a0, shadowCs), argIn(a1, 0)})) return;
     }
-    if (call.callGuest(8, kHierSetCsDrawMe, kHidden)) return;
 hidden:
-    call.move(a0, s3);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kShadow2ndOnOff, kShadowOff)) return;
+    if (call.callGuest(8, kShadow2ndOnOff, kShadowOff, {argIn64(a0, call.reg64(s3)), argIn(a1, 0)})) return;
 shadowOff:
      goto creditAttacker;
 alive:
@@ -13770,9 +13075,7 @@ tankerEnd:
     call.leave64(ra, as<VehicleVehicleTakeHitFrame>(call.sp())->savedRa);
     if (call.reg64(a2) != call.reg64(v0))
         goto restore;
-    call.move(a0, s3);
-    call.move(a1, s4);
-    if (call.callGuest(8, kTankerTakeHit, kTankerHit)) return;
+    if (call.callGuest(8, kTankerTakeHit, kTankerHit, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4))})) return;
 tankerHit:
     call.leave64(ra, as<VehicleVehicleTakeHitFrame>(call.sp())->savedRa);
 restore:
@@ -13985,8 +13288,7 @@ TMB_ROUTINE(0x1a96b0, "vehicleUpdateSpeed__7Vehicle", calls, none)
                 if (flags488Byte6 == 0)
                     goto restore;
             }
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleDecrementTurbo, kStuckTurboBurnt)) return;
+            if (call.callGuest(8, kVehicleDecrementTurbo, kStuckTurboBurnt, {argIn64(a0, call.reg64(s0))})) return;
         stuckTurboBurnt:
             turbo2 = as<Vehicle>(vehicleSaved)->turbo;
             f[0] = turbo2;
@@ -14200,8 +13502,7 @@ turboBurnt:
         f[5] = as<Vehicle>(vehicleSaved)->speed;
         goto checkAccel;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kPlayUniversalEmptySound, kTurboEmpty)) return;
+    if (call.callGuest(8, kPlayUniversalEmptySound, kTurboEmpty, {argIn64(a0, call.reg64(s0))})) return;
 turboEmpty:
     f[5] = as<Vehicle>(vehicleSaved)->speed;
     goto checkAccel;
@@ -15545,11 +14846,8 @@ freeze:
         const uint32_t target = call.sp() + offsetof(VehicleVehicleCheckForCombosFrame, lockOnTarget);
         const uint32_t point = call.sp() + offsetof(VehicleVehicleCheckForCombosFrame, lockOnPart);
         call.leave(at, 0x41b40000);
-        call.leave64(a1, car);
-        call.leave(a2, target);
-        call.leave(a3, point);
+        if (call.callGuest(8, kGetLockOn, kFreezeLocked, {argIn64(a1, car), argIn(a2, target), argIn(a3, point)})) return;
     }
-    if (call.callGuest(8, kGetLockOn, kFreezeLocked)) return;
 freezeLocked:
     {
         f[12] = 0;
@@ -15557,32 +14855,20 @@ freezeLocked:
         f[14] = 0x40000000u;
         const uint64_t a0Value3 = call.reg64(sp);
         call.leave(at, 0x40000000);
-        call.leave64(a0, a0Value3);
+        if (call.callGuest(8, kMathfSetFVector, kFreezePoint, {argIn64(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kFreezePoint)) return;
 freezePoint:
     {
         const uint32_t cs = as<Vehicle>(self)->cs;
         const uint64_t a1Value = call.reg64(sp);
         const uint64_t a2Value2 = call.reg64(sp);
         const uint32_t csPlus32 = cs + 0x20;
-        call.leave(a0, csPlus32);
-        call.leave64(a1, a1Value);
-        call.leave64(a2, a2Value2);
+        if (call.callGuest(8, kTransformVector, kFreezeTurned, {argIn(a0, csPlus32), argIn64(a1, a1Value), argIn64(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kFreezeTurned)) return;
 freezeTurned:
-    call.leave(a0, self + 0x2760);
-    call.leave(a1, self + 0x1d0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kFreezePlaced)) return;
+    if (call.callGuest(8, kMathfAddVector, kFreezePlaced, {argIn(a0, self + 0x2760), argIn(a1, self + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
 freezePlaced:
-    call.leave(a0, sdata->game);
-    call.leave(a1, 0xe);
-    call.leave(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget);
-    call.move(a2, s1);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kCreateWeapon, kFreezeFired)) return;
+    if (call.callGuest(8, kCreateWeapon, kFreezeFired, {argIn(a0, sdata->game), argIn(a1, 0xe), argIn(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget), argIn64(a2, call.reg64(s1)), argIn(t0, 0)})) return;
 freezeFired:
     call.leave(v0, as<Vehicle>(self)->energy);
     call.leave(v1, sdata->FREEZE_ENERGY);
@@ -15605,11 +14891,8 @@ minionSpecial:
         const uint32_t target2 = call.sp() + offsetof(VehicleVehicleCheckForCombosFrame, lockOnTarget);
         const uint32_t point2 = call.sp() + offsetof(VehicleVehicleCheckForCombosFrame, lockOnPart);
         call.leave(at, 0x41b40000);
-        call.leave64(a1, car3);
-        call.leave(a2, target2);
-        call.leave(a3, point2);
+        if (call.callGuest(8, kGetLockOn, kMinionLocked, {argIn64(a1, car3), argIn(a2, target2), argIn(a3, point2)})) return;
     }
-    if (call.callGuest(8, kGetLockOn, kMinionLocked)) return;
 minionLocked:
     {
         f[12] = 0;
@@ -15617,25 +14900,18 @@ minionLocked:
         f[14] = 0x40a00000u;
         const uint64_t a0Value6 = call.reg64(sp);
         call.leave(at, 0x40a00000);
-        call.leave64(a0, a0Value6);
+        if (call.callGuest(8, kMathfSetFVector, kMinionPoint, {argIn64(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kMinionPoint)) return;
 minionPoint:
     {
         const uint32_t cs2 = as<Vehicle>(self)->cs;
         const uint64_t a1Value2 = call.reg64(sp);
         const uint64_t a2Value4 = call.reg64(sp);
         const uint32_t cs2Plus32 = cs2 + 0x20;
-        call.leave(a0, cs2Plus32);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, a2Value4);
+        if (call.callGuest(8, kTransformVector, kMinionTurned, {argIn(a0, cs2Plus32), argIn64(a1, a1Value2), argIn64(a2, a2Value4)})) return;
     }
-    if (call.callGuest(8, kTransformVector, kMinionTurned)) return;
 minionTurned:
-    call.leave(a0, self + 0x2760);
-    call.leave(a1, self + 0x1d0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kMinionPlaced)) return;
+    if (call.callGuest(8, kMathfAddVector, kMinionPlaced, {argIn(a0, self + 0x2760), argIn(a1, self + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
 minionPlaced:
     {
         const uint32_t lockOnTarget2 = as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget;
@@ -15644,35 +14920,15 @@ minionPlaced:
         const uint64_t s1Value3 = call.reg64(s1);
         as<Vehicle>(self)->weaponVariant[14] = 1u;
         call.leave(v0, 1);
-        call.leave(a0, game);
-        call.leave(a1, 0xe);
-        call.leave64(a2, s1Value3);
-        call.leave(a3, lockOnTarget2);
-        call.leave(t0, lockOnPart2);
+        if (call.callGuest(8, kCreateWeapon, kMinionFired, {argIn(a0, game), argIn(a1, 0xe), argIn64(a2, s1Value3), argIn(a3, lockOnTarget2), argIn(t0, lockOnPart2)})) return;
     }
-    if (call.callGuest(8, kCreateWeapon, kMinionFired)) return;
 minionFired:
     as<Vehicle>(self)->weaponVariant[14] = 0;
-    call.leave(a1, 0x1f);
-    call.leave(a0, sdata->game);
-    call.move(a2, s1);
-    call.leave(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget);
-    call.leave(t0, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnPart);
-    if (call.callGuest(8, kCreateWeapon, kMinionFired2)) return;
+    if (call.callGuest(8, kCreateWeapon, kMinionFired2, {argIn(a1, 0x1f), argIn(a0, sdata->game), argIn64(a2, call.reg64(s1)), argIn(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget), argIn(t0, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnPart)})) return;
 minionFired2:
-    call.leave(a0, sdata->game);
-    call.leave(a1, 0x1f);
-    call.leave(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget);
-    call.move(a2, s1);
-    call.leave(t0, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnPart);
-    if (call.callGuest(8, kCreateWeapon, kMinionFired3)) return;
+    if (call.callGuest(8, kCreateWeapon, kMinionFired3, {argIn(a0, sdata->game), argIn(a1, 0x1f), argIn(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget), argIn64(a2, call.reg64(s1)), argIn(t0, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnPart)})) return;
 minionFired3:
-    call.leave(a0, sdata->game);
-    call.leave(a1, 0x1f);
-    call.leave(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget);
-    call.move(a2, s1);
-    call.leave(t0, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnPart);
-    if (call.callGuest(8, kCreateWeapon, kMinionFired4)) return;
+    if (call.callGuest(8, kCreateWeapon, kMinionFired4, {argIn(a0, sdata->game), argIn(a1, 0x1f), argIn(a3, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnTarget), argIn64(a2, call.reg64(s1)), argIn(t0, as<VehicleVehicleCheckForCombosFrame>(call.sp())->lockOnPart)})) return;
 minionFired4:
     call.leave(v0, as<Vehicle>(self)->energy);
     call.leave(v1, sdata->MINION_ENERGY);
@@ -15732,27 +14988,17 @@ mine:
             }
             if (wide(v0Value12) == 0)
                 goto normalMine;
-            call.leave(a0, self + 0xd0);
-            call.move(a2, sp);
-            if (call.callGuest(8, kTransformVector, kBigMineTurned)) return;
+            if (call.callGuest(8, kTransformVector, kBigMineTurned, {argIn(a0, self + 0xd0), argIn64(a2, call.reg64(sp))})) return;
         bigMineTurned:
-            call.leave(a0, self + 0x2760);
-            call.leave(a1, self + 0x1d0);
-            call.move(a2, sp);
-            if (call.callGuest(8, kMathfAddVector, kBigMinePlaced)) return;
+            if (call.callGuest(8, kMathfAddVector, kBigMinePlaced, {argIn(a0, self + 0x2760), argIn(a1, self + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
         bigMinePlaced:
             {
                 const uint32_t game2 = sdata->game;
                 as<Vehicle>(self)->weaponVariant[15] = 1u;
                 const uint64_t s1Value4 = call.reg64(s1);
                 call.leave(v0, 1);
-                call.leave(a0, game2);
-                call.leave(a1, 0xf);
-                call.leave64(a2, s1Value4);
-                call.leave(a3, 0);
-                call.leave(t0, 0);
+                if (call.callGuest(8, kCreateWeapon, kBigMineDropped, {argIn(a0, game2), argIn(a1, 0xf), argIn64(a2, s1Value4), argIn(a3, 0), argIn(t0, 0)})) return;
             }
-            if (call.callGuest(8, kCreateWeapon, kBigMineDropped)) return;
         bigMineDropped:
             {
                 const uint32_t dROP_MINE_ENERGY2 = sdata->DROP_MINE_ENERGY;
@@ -15774,21 +15020,11 @@ normalMine:
     call.leave(a0, self + 0xd0);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, self + 0x2620);
-        call.move(a2, sp);
-        if (call.callGuest(8, kTransformVector, kMineTurned)) return;
+        if (call.callGuest(8, kTransformVector, kMineTurned, {argIn(a1, self + 0x2620), argIn64(a2, call.reg64(sp))})) return;
     mineTurned:
-        call.leave(a0, self + 0x2760);
-        call.leave(a1, self + 0x1d0);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfAddVector, kMinePlaced)) return;
+        if (call.callGuest(8, kMathfAddVector, kMinePlaced, {argIn(a0, self + 0x2760), argIn(a1, self + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
     minePlaced:
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xf);
-        call.move(a2, s1);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kCreateWeapon, kMineDropped)) return;
+        if (call.callGuest(8, kCreateWeapon, kMineDropped, {argIn(a0, sdata->game), argIn(a1, 0xf), argIn64(a2, call.reg64(s1)), argIn(a3, 0), argIn(t0, 0)})) return;
     mineDropped:
         {
             const uint32_t energy5 = as<Vehicle>(self)->energy;
@@ -15801,8 +15037,7 @@ normalMine:
     }
     else
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kPlayUniversalEmptySound, kMineDone)) return;
+        if (call.callGuest(8, kPlayUniversalEmptySound, kMineDone, {argIn64(a0, call.reg64(s1))})) return;
     }
 mineDone:
     state2 = as<Vehicle>(self)->state;
@@ -15829,27 +15064,17 @@ bigMine:
     }
     if (wide(v0Value16) == 0)
         goto done;
-    call.leave(a1, self + 0x2620);
-    call.move(a2, sp);
-    if (call.callGuest(8, kTransformVector, kBigMine5Turned)) return;
+    if (call.callGuest(8, kTransformVector, kBigMine5Turned, {argIn(a1, self + 0x2620), argIn64(a2, call.reg64(sp))})) return;
 bigMine5Turned:
-    call.leave(a0, self + 0x2760);
-    call.leave(a1, self + 0x1d0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kBigMine5Placed)) return;
+    if (call.callGuest(8, kMathfAddVector, kBigMine5Placed, {argIn(a0, self + 0x2760), argIn(a1, self + 0x1d0), argIn64(a2, call.reg64(sp))})) return;
 bigMine5Placed:
     {
         const uint32_t game3 = sdata->game;
         as<Vehicle>(self)->weaponVariant[15] = 1u;
         const uint64_t s1Value5 = call.reg64(s1);
         call.leave(v0, 1);
-        call.leave(a0, game3);
-        call.leave(a1, 0xf);
-        call.leave64(a2, s1Value5);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
+        if (call.callGuest(8, kCreateWeapon, kBigMine5Dropped, {argIn(a0, game3), argIn(a1, 0xf), argIn64(a2, s1Value5), argIn(a3, 0), argIn(t0, 0)})) return;
     }
-    if (call.callGuest(8, kCreateWeapon, kBigMine5Dropped)) return;
 bigMine5Dropped:
     {
         const uint32_t dROP_MINE_ENERGY5 = sdata->DROP_MINE_ENERGY;
@@ -15888,14 +15113,10 @@ shield:
     }
     if (wide(v0Value18) == 0)
         goto emptySound;
-    call.leave(a0, as<Vehicle>(self)->shieldSwitch);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetSwitch, kShieldOn1)) return;
+    if (call.callGuest(8, kHierSetSwitch, kShieldOn1, {argIn(a0, as<Vehicle>(self)->shieldSwitch), argIn(a1, 1)})) return;
 shieldOn1:
     // type: s1 Vehicle
-    call.leave(a0, as<Vehicle>(self)->shieldSwitch2);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetSwitch, kShieldOn2)) return;
+    if (call.callGuest(8, kHierSetSwitch, kShieldOn2, {argIn(a0, as<Vehicle>(self)->shieldSwitch2), argIn(a1, 1)})) return;
 shieldOn2:
     {
         // type: s1 Vehicle
@@ -15946,11 +15167,8 @@ cloak:
         as<HierCsPool>(shadowCs)->drawMe = 0;
         call.leave(v0, shadowCs);
         call.leave(v1, 0x3c);
-        call.leave64(a0, s1Value6);
-        call.leave(a1, 0);
-        call.leave(a2, hierCsPool);
+        if (call.callGuest(8, kShadow2ndOnOff, kCloakShadowOff, {argIn64(a0, s1Value6), argIn(a1, 0), argIn(a2, hierCsPool)})) return;
     }
-    if (call.callGuest(8, kShadow2ndOnOff, kCloakShadowOff)) return;
 cloakShadowOff:
     {
         const uint32_t energy11 = as<Vehicle>(self)->energy;
@@ -15965,24 +15183,16 @@ cloakShadowOff:
         call.leave(at, 0x3f800000);
         call.leave(v0, energy14);
         call.leave(v1, cLOAK_ENERGY2);
-        call.leave(a0, a0Value10);
-        call.leave(a1, cs3Plus32);
-        call.leave(a2, 0x4b);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
-        call.leave(t1, 0);
+        if (call.callGuest(8, kParticleCreateFx, kCloakFx, {argIn(a0, a0Value10), argIn(a1, cs3Plus32), argIn(a2, 0x4b), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kCloakFx)) return;
 cloakFx:
     as<Vehicle>(self)->cloakFx = call.reg(v0);
-    call.leave(a0, self + 0x2b20);
-    if (call.callGuest(8, kPlayCloakingSound, kCloakSound)) return;
+    if (call.callGuest(8, kPlayCloakingSound, kCloakSound, {argIn(a0, self + 0x2b20)})) return;
 cloakSound:
     call.leave64(ra, as<VehicleVehicleCheckForCombosFrame>(call.sp())->savedRa);
     goto restoreRa;
 emptySound:
-    call.move(a0, s1);
-    if (call.callGuest(8, kPlayUniversalEmptySound, kNoEnergy)) return;
+    if (call.callGuest(8, kPlayUniversalEmptySound, kNoEnergy, {argIn64(a0, call.reg64(s1))})) return;
 noEnergy:
     call.leave64(ra, as<VehicleVehicleCheckForCombosFrame>(call.sp())->savedRa);
     goto restoreRa;
@@ -16244,12 +15454,7 @@ cheat489:
     }
     if (flags488Byte12 != 0)
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xbf);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat489On)) return;
+        if (call.callGuest(8, kAddMessage, kCheat489On, {argIn(a0, sdata->game), argIn(a1, 0xbf), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat489On:
         {
             f[0] = 0x42c80000u;
@@ -16275,12 +15480,7 @@ cheat489:
     }
     else
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xc7);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat489Off)) return;
+        if (call.callGuest(8, kAddMessage, kCheat489Off, {argIn(a0, sdata->game), argIn(a1, 0xc7), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat489Off:
         as<Vehicle>(self)->flags488Byte4 = 0;
         as<Vehicle>(self)->flags488Byte3 = 1u;
@@ -16309,10 +15509,8 @@ cheat489:
         const uint32_t a0Value12 = a0Value11 + 0x7e4;
         call.leave64(v0, 0x1abe50ull);
         call.leave(v1, v1Value2);
-        call.leave(a0, a0Value12);
-        call.leave64(a1, vehicle3);
+        if (call.callGuest(8, kPlayFoundGodModeSound, kCheat489Sound, {argIn(a0, a0Value12), argIn64(a1, vehicle3)})) return;
     }
-    if (call.callGuest(8, kPlayFoundGodModeSound, kCheat489Sound)) return;
 cheat489Sound:
     call.leave64(ra, as<VehicleVehicleCheckForCombosFrame>(call.sp())->savedRa);
     goto restoreRa;
@@ -16326,12 +15524,7 @@ cheat48a:
     }
     if (flags488Byte22 != 0)
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xc1);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat48aOn)) return;
+        if (call.callGuest(8, kAddMessage, kCheat48aOn, {argIn(a0, sdata->game), argIn(a1, 0xc1), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat48aOn:
         // type: s1 Vehicle
         as<Vehicle>(self)->flags488Byte3 = 0;
@@ -16341,10 +15534,7 @@ cheat48a:
         call.leave(a0, sdata->game);
         call.leave(a1, 0xc9);
         // type: s1 Vehicle
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat48aOff)) return;
+        if (call.callGuest(8, kAddMessage, kCheat48aOff, {argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat48aOff:
         // type: s1 Vehicle
         as<Vehicle>(self)->flags488Byte1 = 0;
@@ -16386,12 +15576,7 @@ cheat48d:
     }
     if (flags488Byte52 != 0)
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xc2);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat48dOn)) return;
+        if (call.callGuest(8, kAddMessage, kCheat48dOn, {argIn(a0, sdata->game), argIn(a1, 0xc2), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat48dOn:
         // type: s1 Vehicle
         call.leave(v1, as<Vehicle>(self)->playerIndex);
@@ -16401,10 +15586,7 @@ cheat48d:
         call.leave(a0, sdata->game);
         call.leave(a1, 0xca);
         // type: s1 Vehicle
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat48dOff)) return;
+        if (call.callGuest(8, kAddMessage, kCheat48dOff, {argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat48dOff:
         // type: s1 Vehicle
         call.leave(v1, as<Vehicle>(self)->playerIndex);
@@ -16448,13 +15630,8 @@ cheat48c:
             as<Vehicle>(self)->flags488Byte6 = 1u;
             const uint32_t game7 = sdata->game;
             call.leave(v0, 1);
-            call.leave(a0, game7);
-            call.leave(a1, 0xc0);
-            call.leave(a2, 1);
-            call.leave(a3, viewIndex);
-            call.leave(t0, 0);
+            if (call.callGuest(8, kAddMessage, kCheat48cOn, {argIn(a0, game7), argIn(a1, 0xc0), argIn(a2, 1), argIn(a3, viewIndex), argIn(t0, 0)})) return;
         }
-        if (call.callGuest(8, kAddMessage, kCheat48cOn)) return;
     cheat48cOn:
         {
             f[0] = 0x42c80000u;
@@ -16479,10 +15656,7 @@ cheat48c:
         call.leave(a0, sdata->game);
         call.leave(a1, 0xc8);
         // type: s1 Vehicle
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat48cOff)) return;
+        if (call.callGuest(8, kAddMessage, kCheat48cOff, {argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat48cOff:
         // type: s1 Vehicle
         as<Vehicle>(self)->flags488Byte1 = 0;
@@ -16576,19 +15750,10 @@ healthRestored:
         f[12] = 0x40000000u;
         const uint64_t car2 = call.reg64(s1);
         call.leave(at, 0x40000000);
-        call.leave64(a0, s0Value);
-        call.leave64(a1, car2);
-        call.leave(a2, launcherWeapon2);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kReverseAnimation, kAnimationReversed, {argIn64(a0, s0Value), argIn64(a1, car2), argIn(a2, launcherWeapon2), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kReverseAnimation, kAnimationReversed)) return;
 animationReversed:
-    call.leave(a0, sdata->game);
-    call.leave(a1, 0xc3);
-    call.leave(a3, as<Vehicle>(self)->viewIndex);
-    call.leave(a2, 1);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kAddMessage, kHealthMessage)) return;
+    if (call.callGuest(8, kAddMessage, kHealthMessage, {argIn(a0, sdata->game), argIn(a1, 0xc3), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
 healthMessage:
     specialActive7 = as<Vehicle>(self)->specialActive;
     call.leave(v0, specialActive7);
@@ -16617,8 +15782,7 @@ healthMessage:
             call.leave(v0, as<Vehicle>(self)->sweetToothArmed);
             goto checkSweettooth;
         }
-        call.leave(a0, self + 0x2820);
-        if (call.callGuest(8, kTerminateChargerSpecialChargeUpSound, kChargeStopped)) return;
+        if (call.callGuest(8, kTerminateChargerSpecialChargeUpSound, kChargeStopped, {argIn(a0, self + 0x2820)})) return;
     chargeStopped:
         call.leave(v0, as<Vehicle>(self)->sweetToothArmed);
     }
@@ -16633,60 +15797,41 @@ checkSweettooth:
             f[20] = 0x40000000u;
             const uint32_t kind = vehicleKind + 6;
             call.leave(at, 0x40000000);
-            call.leave64(a0, s0Value2);
-            call.leave(a1, kind);
-            call.leave(a2, carId);
-            call.leave(a3, 0x14);
+            if (call.callGuest(8, kAnimationGetHandle, kFold1Handle, {argIn64(a0, s0Value2), argIn(a1, kind), argIn(a2, carId), argIn(a3, 0x14)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kFold1Handle)) return;
     fold1Handle:
         call.move(a0, s0);
         f[12] = f[20];
         if (call.callGuest(8, kAnimationSetSpeed, kFold1Speed)) return;
     fold1Speed:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationStartReverse, kFold1Started)) return;
+        if (call.callGuest(8, kAnimationStartReverse, kFold1Started, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     fold1Started:
         {
             const uint32_t vehicleKind2 = as<Vehicle>(self)->vehicleKind;
             const uint64_t s0Value3 = call.reg64(s0);
             const uint32_t carId2 = as<Vehicle>(self)->carId;
             const uint32_t kind2 = vehicleKind2 + 6;
-            call.leave64(a0, s0Value3);
-            call.leave(a1, kind2);
-            call.leave(a2, carId2);
-            call.leave(a3, 0x16);
+            if (call.callGuest(8, kAnimationGetHandle, kFold2Handle, {argIn64(a0, s0Value3), argIn(a1, kind2), argIn(a2, carId2), argIn(a3, 0x16)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kFold2Handle)) return;
     fold2Handle:
         call.move(a0, s0);
         f[12] = f[20];
         if (call.callGuest(8, kAnimationSetSpeed, kFold2Speed)) return;
     fold2Speed:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationStartReverse, kFold2Started)) return;
+        if (call.callGuest(8, kAnimationStartReverse, kFold2Started, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     fold2Started:
         {
             const uint32_t vehicleKind3 = as<Vehicle>(self)->vehicleKind;
             const uint64_t s0Value4 = call.reg64(s0);
             const uint32_t carId3 = as<Vehicle>(self)->carId;
             const uint32_t kind3 = vehicleKind3 + 6;
-            call.leave64(a0, s0Value4);
-            call.leave(a1, kind3);
-            call.leave(a2, carId3);
-            call.leave(a3, 0x17);
+            if (call.callGuest(8, kAnimationGetHandle, kFold3Handle, {argIn64(a0, s0Value4), argIn(a1, kind3), argIn(a2, carId3), argIn(a3, 0x17)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kFold3Handle)) return;
     fold3Handle:
         f[12] = f[20];
-        call.move(a0, s0);
-        if (call.callGuest(8, kAnimationSetSpeed, kFold3Speed)) return;
+        if (call.callGuest(8, kAnimationSetSpeed, kFold3Speed, {argIn64(a0, call.reg64(s0))})) return;
     fold3Speed:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationStartReverse, kFold3Started)) return;
+        if (call.callGuest(8, kAnimationStartReverse, kFold3Started, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     fold3Started:
         {
             as<Vehicle>(self)->sweetToothArmed = 0;
@@ -16694,10 +15839,8 @@ checkSweettooth:
             const uint32_t a0Value17 = self + 0x2820;
             const uint64_t s1Value12 = call.reg64(s1);
             call.leave(v0, 1);
-            call.leave(a0, a0Value17);
-            call.leave64(a1, s1Value12);
+            if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kFolded, {argIn(a0, a0Value17), argIn64(a1, s1Value12)})) return;
         }
-        if (call.callGuest(8, kTriggerSweettoothFoldingInSound, kFolded)) return;
     }
 folded:
     weaponReticle = as<Vehicle>(self)->weaponReticle;
@@ -16710,10 +15853,8 @@ folded:
             {
                 const uint64_t s1Value13 = call.reg64(s1);
                 const uint32_t a0Value19 = game13 + 0x190c20u;
-                call.leave(a0, a0Value19);
-                call.leave64(a1, s1Value13);
+                if (call.callGuest(8, kClearSatelliteReticle, kReticleCleared, {argIn(a0, a0Value19), argIn64(a1, s1Value13)})) return;
             }
-            if (call.callGuest(8, kClearSatelliteReticle, kReticleCleared)) return;
         }
     }
 reticleCleared:
@@ -16741,12 +15882,7 @@ cheat2234:
     }
     if (megaGunsCheat2 != 0)
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xc4);
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat2234On)) return;
+        if (call.callGuest(8, kAddMessage, kCheat2234On, {argIn(a0, sdata->game), argIn(a1, 0xc4), argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat2234On:
         // type: s1 Vehicle
         call.leave(v1, as<Vehicle>(self)->playerIndex);
@@ -16756,10 +15892,7 @@ cheat2234:
         call.leave(a0, sdata->game);
         call.leave(a1, 0xcb);
         // type: s1 Vehicle
-        call.leave(a3, as<Vehicle>(self)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kCheat2234Off)) return;
+        if (call.callGuest(8, kAddMessage, kCheat2234Off, {argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     cheat2234Off:
         // type: s1 Vehicle
         call.leave(v1, as<Vehicle>(self)->playerIndex);
@@ -16799,13 +15932,8 @@ regen:
         const uint32_t viewIndex2 = as<Vehicle>(self)->viewIndex;
         call.leave(v0, 5);
         call.leave(v1, 0xa);
-        call.leave(a0, game10);
-        call.leave(a1, 0xc5);
-        call.leave(a2, 1);
-        call.leave(a3, viewIndex2);
-        call.leave(t0, 0);
+        if (call.callGuest(8, kAddMessage, kRegenMessage, {argIn(a0, game10), argIn(a1, 0xc5), argIn(a2, 1), argIn(a3, viewIndex2), argIn(t0, 0)})) return;
     }
-    if (call.callGuest(8, kAddMessage, kRegenMessage)) return;
 regenMessage:
     // type: s1 Vehicle
     playerIndex6 = as<Vehicle>(self)->playerIndex;
@@ -16900,8 +16028,7 @@ combo7010701:
         call.leave(a0, a0Value22);
     }
 playCheatSound:
-    call.leave(a0, call.reg(a0) + 0x7e4);
-    if (call.callGuest(8, kPlayUniversalYouDidGoodSound, kCheatSound)) return;
+    if (call.callGuest(8, kPlayUniversalYouDidGoodSound, kCheatSound, {argIn(a0, call.reg(a0) + 0x7e4)})) return;
 cheatSound:
     call.leave64(ra, as<VehicleVehicleCheckForCombosFrame>(call.sp())->savedRa);
     goto restoreRa;
@@ -17036,17 +16163,10 @@ shellWord:
         const uint32_t a0Value25 = call.reg(t3) + a0Value24;
         const uint32_t a0Value26 = a0Value25 + 0x7e4;
         call.leave64(v0, 0x1abe50ull);
-        call.leave(a0, a0Value26);
-        call.leave64(a1, vehicle2);
+        if (call.callGuest(8, kPlayFoundGodModeSound, kGodModeSound, {argIn(a0, a0Value26), argIn64(a1, vehicle2)})) return;
     }
-    if (call.callGuest(8, kPlayFoundGodModeSound, kGodModeSound)) return;
 godModeSound:
-    call.leave(a3, as<Vehicle>(self)->viewIndex);
-    call.leave(a1, 0xe8);
-    call.leave(a0, sdata->game);
-    call.leave(a2, 0);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kAddMessage, kDone)) return;
+    if (call.callGuest(8, kAddMessage, kDone, {argIn(a3, as<Vehicle>(self)->viewIndex), argIn(a1, 0xe8), argIn(a0, sdata->game), argIn(a2, 0), argIn(t0, 1)})) return;
 done:
     call.leave64(ra, as<VehicleVehicleCheckForCombosFrame>(call.sp())->savedRa);
 restoreRa:
@@ -17093,10 +16213,7 @@ TMB_ROUTINE(0x1ab250, "vehicleSetCsMat__7Vehicle", calls, none)
     }
     call.open64(0x60, {{self, 0x40}, {ra, 0x50}});
     call.move(self, a0);
-    call.leave(a1, call.reg(self) + 0x4a0);
-    call.leave(a2, call.reg(self) + 0xd0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kVu0MulMatrix3x3, kAfterFirstProduct)) return;
+    if (call.callGuest(8, kVu0MulMatrix3x3, kAfterFirstProduct, {argIn(a1, call.reg(self) + 0x4a0), argIn(a2, call.reg(self) + 0xd0), argIn64(a0, call.reg64(sp))})) return;
 afterFirstProduct:
     call.leave(a0, as<Vehicle>(call.reg(self))->cs);
     call.leave(a1, call.reg(self) + 0x4e0);
@@ -20219,10 +19336,8 @@ L1a6da8:
             const uint32_t minionShieldSwitch = as<Vehicle>(self)->minionShieldSwitch[0];
             as<Vehicle>(self)->minionShieldStrength[0] = 0x64u;
             call.leave(v0, 0x64);
-            call.leave(a0, minionShieldSwitch);
-            call.leave(a1, 0);
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a0, minionShieldSwitch), argIn(a1, 0)})) return;
         }
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
     afterHierSetSwitch1:
         {
             as<Vehicle>(self)->minionShieldStrength[1] = 0x4bu;
@@ -20234,14 +19349,10 @@ L1a6da8:
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
     afterHierSetSwitch2:
         as<Vehicle>(self)->minionShieldStrength[2] = call.reg(s0);
-        call.leave(a1, 0);
-        call.leave(a0, as<Vehicle>(self)->minionShieldSwitch[2]);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[2])})) return;
     afterHierSetSwitch3:
         as<Vehicle>(self)->minionShieldStrength[3] = call.reg(s0);
-        call.leave(a1, 0);
-        call.leave(a0, as<Vehicle>(self)->minionShieldSwitch[3]);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[3])})) return;
     afterHierSetSwitch4:
         call.leave(v1, as<Vehicle>(self)->state);
     }
@@ -20251,10 +19362,8 @@ L1a6da8:
             const uint32_t minionShieldSwitch3 = as<Vehicle>(self)->minionShieldSwitch[0];
             as<Vehicle>(self)->minionShieldStrength[0] = 0x23u;
             call.leave(v0, 0x23);
-            call.leave(a0, minionShieldSwitch3);
-            call.leave(a1, 0);
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a0, minionShieldSwitch3), argIn(a1, 0)})) return;
         }
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
     afterHierSetSwitch5:
         {
             const uint32_t minionShieldSwitch4 = as<Vehicle>(self)->minionShieldSwitch[1];
@@ -20267,14 +19376,10 @@ L1a6da8:
         if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
     afterHierSetSwitch6:
         as<Vehicle>(self)->minionShieldStrength[2] = call.reg(s0);
-        call.leave(a1, 0);
-        call.leave(a0, as<Vehicle>(self)->minionShieldSwitch[2]);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[2])})) return;
     afterHierSetSwitch7:
         as<Vehicle>(self)->minionShieldStrength[3] = call.reg(s0);
-        call.leave(a1, 0);
-        call.leave(a0, as<Vehicle>(self)->minionShieldSwitch[3]);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a1, 0), argIn(a0, as<Vehicle>(self)->minionShieldSwitch[3])})) return;
     afterHierSetSwitch8:
         call.leave(v1, as<Vehicle>(self)->state);
     }
@@ -20375,14 +19480,10 @@ L1a6fcc:
         as<Vehicle>(self)->topHeightFront = topHeightRear10;
         as<Vehicle>(self)->topHeightMid = topHeightRear10;
         call.leave(at, 0x420c0000);
-        call.leave(a0, a0Value2);
-        call.leave(a1, a1Value);
-        call.leave(a2, carId);
+        if (call.callGuest(8, kForceFieldCreate, kAfterForceFieldCreate, {argIn(a0, a0Value2), argIn(a1, a1Value), argIn(a2, carId)})) return;
     }
-    if (call.callGuest(8, kForceFieldCreate, kAfterForceFieldCreate)) return;
 afterForceFieldCreate:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kForceFieldSetState, kAfterForceFieldSetState)) return;
+    if (call.callGuest(8, kForceFieldSetState, kAfterForceFieldSetState, {argIn(a0, 2)})) return;
 afterForceFieldSetState:
     {
         c0_02617994 = 0x3cd67750u; // 0.0261799f
@@ -21604,8 +20705,7 @@ angularStep:
         call.leave(fp, call.reg(self) + 0x1e0);
     }
 turn:
-    call.move(a0, s0);
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterStepMatrix)) return;
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterStepMatrix, {argIn64(a0, call.reg64(s0))})) return;
 afterStepMatrix:
     call.move(a2, orientation);
     call.move(a1, s0);
@@ -21838,8 +20938,7 @@ lights:
         }
         else
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOn1)) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOn1, {argIn(a1, 1)})) return;
         afterSwitchOn1:
             call.leave(a0, as<Vehicle>(call.reg(self))->headlightSwitch2);
         }
@@ -21850,8 +20949,7 @@ lights:
         }
         else
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOn2)) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOn2, {argIn(a1, 1)})) return;
         afterSwitchOn2:
             call.leave(v1, as<Vehicle>(call.reg(self))->carLight);
         }
@@ -21867,9 +20965,8 @@ lights:
             f[14] = sdata->carLightOffZ;
             as<PointLight>(call.reg(v1))->positional = 1u;
             call.leave(v0, 1);
-            call.leave64(a0, s0Value);
+            if (call.callGuest(8, kMathfSetFVector, kAfterLightOffset, {argIn64(a0, s0Value)})) return;
         }
-        if (call.callGuest(8, kMathfSetFVector, kAfterLightOffset)) return;
     afterLightOffset:
         call.leave(v0, call.sp() + offsetof(VehicleVehicleUpdatePositionFrame, lightOffsetTurned));
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab124))
@@ -21944,8 +21041,7 @@ lightsOff:
     }
     else
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOff1)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOff1, {argIn(a1, 0)})) return;
     afterSwitchOff1:
         call.leave(a0, as<Vehicle>(call.reg(self))->headlightSwitch2);
     }
@@ -21956,8 +21052,7 @@ switchOff2:
     }
     else
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOff2)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOff2, {argIn(a1, 0)})) return;
     afterSwitchOff2:
         call.leave(v0, as<Vehicle>(call.reg(self))->carLight);
     }
@@ -21968,8 +21063,7 @@ headlightOff:
         as<PointLight>(call.reg(v0))->positional = 0;
     }
 reparent:
-    call.leave(a0, as<Vehicle>(call.reg(self))->cs);
-    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, as<Vehicle>(call.reg(self))->cs)})) return;
 afterHdReparentCsGrid:
     call.leave(v0, as<Vehicle>(call.reg(self))->hasCamera);
     call.leave64(ra, as<VehicleVehicleUpdatePositionFrame>(call.sp())->savedRa);

@@ -24,6 +24,8 @@ using tmb::decomp::records::MpegPack;
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 
 // uint64 _type2id(int type, uint64 id): for a stream type under 10, the type's base id (o_strmap, 0x10 bytes a
 // type: the id +0, the type's mask +8) or'ed with the id shifted into place: by 24 when the mask is 0xffff000000, by
@@ -76,9 +78,7 @@ TMB_ROUTINE(0x207e58, "sceMpegDemuxPss", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a3, 0);
-        call.leave(t0, 0xffffffffu);
-        if (call.callGuest(8, kDemux, kDone))
+        if (call.callGuest(8, kDemux, kDone, {argIn(a3, 0), argIn(t0, 0xffffffffu)}))
             return;
     }
     else if (call.from != kDone)
@@ -112,9 +112,7 @@ TMB_ROUTINE(0x2080c0, "_system_header", calls, none)
         [[fallthrough]];
     case kGot1:
         call.leave(s1, 1);
-        call.move(a0, s0);
-        call.leave(a1, 0x28);
-        if (call.callGuest(8, kSysbitGet, kGot2))
+        if (call.callGuest(8, kSysbitGet, kGot2, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x28)}))
             return;
         [[fallthrough]];
     case kGot2:
@@ -130,15 +128,12 @@ TMB_ROUTINE(0x2080c0, "_system_header", calls, none)
         return;
     }
 entry:
-    call.move(a0, s0);
-    call.leave(a1, 0x18);
-    if (call.callGuest(8, kSysbitGet, kGotEntry))
+    if (call.callGuest(8, kSysbitGet, kGotEntry, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x18)}))
         return;
 gotEntry:
     call.move(a0, s0);
 next:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSysbitNext, kGotNext))
+    if (call.callGuest(8, kSysbitNext, kGotNext, {argIn(a1, 1)}))
         return;
 gotNext:
     if (call.reg64(v0) == call.reg64(s1))
@@ -424,43 +419,28 @@ TMB_ROUTINE(0x207f70, "_pack_header", calls, none)
     }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
 afterSysbitGet1:
-    call.move(a0, s3);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet2)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet2, {argIn64(a0, call.reg64(s3)), argIn(a1, 3)})) return;
 afterSysbitGet2:
     call.move(s0, v0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker1)) return;
+    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker1, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitMarker1:
-    call.move(a0, s3);
-    call.leave(a1, 0xf);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet3)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet3, {argIn64(a0, call.reg64(s3)), argIn(a1, 0xf)})) return;
 afterSysbitGet3:
     call.move(s1, v0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker2)) return;
+    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker2, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitMarker2:
-    call.move(a0, s3);
-    call.leave(a1, 0xf);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet4)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet4, {argIn64(a0, call.reg64(s3)), argIn(a1, 0xf)})) return;
 afterSysbitGet4:
     call.move(s2, v0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker3)) return;
+    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker3, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitMarker3:
-    call.move(a0, s3);
-    call.leave(a1, 9);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet5)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet5, {argIn64(a0, call.reg64(s3)), argIn(a1, 9)})) return;
 afterSysbitGet5:
     // type: s6 MpegPack
     as<MpegPack>(mpegPack)->scrExtension = call.reg(v0);
-    call.move(a0, s3);
-    call.leave(a1, 0x1e);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet6)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet6, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x1e)})) return;
 afterSysbitGet6:
-    call.move(a0, s3);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet7)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet7, {argIn64(a0, call.reg64(s3)), argIn(a1, 3)})) return;
 afterSysbitGet7:
     {
         v0Value = call.reg64(v0);
@@ -484,8 +464,7 @@ afterSysbitGet7:
         while (true)
         {
     skipStuffing:
-            call.leave(a1, 8);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet8)) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet8, {argIn(a1, 8)})) return;
         afterSysbitGet8:
             {
                 const uint32_t s5Value = call.reg(s5) + 1;
@@ -500,9 +479,7 @@ afterSysbitGet7:
             if (call.checkpoint(32, kSkipStuffing)) return;
         }
     }
-    call.move(a0, s3);
-    call.leave(a1, 0x20);
-    if (call.callGuest(8, kSysbitNext, kAfterSysbitNext)) return;
+    if (call.callGuest(8, kSysbitNext, kAfterSysbitNext, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x20)})) return;
 afterSysbitNext:
     call.leave(v1, 0x1bb);
     if (call.reg64(v0) != 0x1bbull)
@@ -517,10 +494,8 @@ afterSysbitNext:
             as<MpegPack>(mpegPack)->hasSystemHeader = 1u;
             const uint64_t s6Value = call.reg64(s6);
             call.leave(v0, 1);
-            call.leave64(a0, bits);
-            call.leave64(a1, s6Value);
+            if (call.callGuest(8, kSystemheader, kAfterSystemheader, {argIn64(a0, bits), argIn64(a1, s6Value)})) return;
         }
-        if (call.callGuest(8, kSystemheader, kAfterSystemheader)) return;
     afterSystemheader:
         call.leave64(ra, as<_pack_headerFrame>(call.sp())->savedRa);
         goto done;
@@ -721,9 +696,7 @@ TMB_ROUTINE(0x208130, "_PES_packet", calls, none)
     }
     if (call.callGuest(8, kSysbitGet, kAfterSysbitGet1)) return;
 afterSysbitGet1:
-    call.move(a0, s3);
-    call.leave(a1, 8);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet2)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet2, {argIn64(a0, call.reg64(s3)), argIn(a1, 8)})) return;
 afterSysbitGet2:
     {
         const uint64_t streamId5 = call.reg64(v0) << 32;
@@ -731,10 +704,8 @@ afterSysbitGet2:
         // type: s4 MpegPes
         as<MpegPes>(mpegPes)->streamId = streamId5;
         call.leave64(v0, streamId5);
-        call.leave64(a0, s3Value);
-        call.leave(a1, 0x10);
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet3, {argIn64(a0, s3Value), argIn(a1, 0x10)})) return;
     }
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet3)) return;
 afterSysbitGet3:
     // type: s4 MpegPes
     {
@@ -792,43 +763,27 @@ afterSysbitGet3:
     }
     if (call.reg64(a0) == v0Value17)
         goto noHeader;
-    call.move(a0, s3);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet4)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet4, {argIn64(a0, call.reg64(s3)), argIn(a1, 2)})) return;
 afterSysbitGet4:
-    call.move(a0, s3);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet5)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet5, {argIn64(a0, call.reg64(s3)), argIn(a1, 2)})) return;
 afterSysbitGet5:
     // type: s4 MpegPes
     as<MpegPes>(mpegPes)->scrambling = call.reg(v0);
-    call.move(a0, s3);
-    call.leave(a1, 4);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet6)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet6, {argIn64(a0, call.reg64(s3)), argIn(a1, 4)})) return;
 afterSysbitGet6:
-    call.move(a0, s3);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet7)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet7, {argIn64(a0, call.reg64(s3)), argIn(a1, 2)})) return;
 afterSysbitGet7:
     call.move(s7, v0);
-    call.move(a0, s3);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet8)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet8, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
 afterSysbitGet8:
     as<_PES_packetFrame>(call.sp())->escrFlag = call.reg(v0);
-    call.move(a0, s3);
-    call.leave(a1, 4);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet9)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet9, {argIn64(a0, call.reg64(s3)), argIn(a1, 4)})) return;
 afterSysbitGet9:
     call.move(fp, v0);
-    call.move(a0, s3);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet10)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet10, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
 afterSysbitGet10:
     call.move(s5, v0);
-    call.move(a0, s3);
-    call.leave(a1, 8);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet11)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet11, {argIn64(a0, call.reg64(s3)), argIn(a1, 8)})) return;
 afterSysbitGet11:
     {
         as<_PES_packetFrame>(call.sp())->headerDataLength = call.reg(v0);
@@ -843,33 +798,22 @@ afterSysbitGet11:
     }
     if (v1Value != 0)
     {
-        call.move(a0, s3);
-        call.leave(a1, 4);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet12)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet12, {argIn64(a0, call.reg64(s3)), argIn(a1, 4)})) return;
     afterSysbitGet12:
-        call.move(a0, s3);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet13)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet13, {argIn64(a0, call.reg64(s3)), argIn(a1, 3)})) return;
     afterSysbitGet13:
         call.move(s0, v0);
-        call.move(a0, s3);
-        if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker1)) return;
+        if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker1, {argIn64(a0, call.reg64(s3))})) return;
     afterSysbitMarker1:
-        call.move(a0, s3);
-        call.leave(a1, 0xf);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet14)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet14, {argIn64(a0, call.reg64(s3)), argIn(a1, 0xf)})) return;
     afterSysbitGet14:
         call.move(s1, v0);
-        call.move(a0, s3);
-        if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker2)) return;
+        if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker2, {argIn64(a0, call.reg64(s3))})) return;
     afterSysbitMarker2:
-        call.move(a0, s3);
-        call.leave(a1, 0xf);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet15)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet15, {argIn64(a0, call.reg64(s3)), argIn(a1, 0xf)})) return;
     afterSysbitGet15:
         call.move(s2, v0);
-        call.move(a0, s3);
-        if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker3)) return;
+        if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker3, {argIn64(a0, call.reg64(s3))})) return;
     afterSysbitMarker3:
         {
             const uint32_t v0Value18 = call.reg(s0) << 30;
@@ -895,33 +839,22 @@ afterSysbitGet11:
         if (c)
             goto checkEscr;
     }
-    call.move(a0, s3);
-    call.leave(a1, 4);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet16)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet16, {argIn64(a0, call.reg64(s3)), argIn(a1, 4)})) return;
 afterSysbitGet16:
-    call.move(a0, s3);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet17)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet17, {argIn64(a0, call.reg64(s3)), argIn(a1, 3)})) return;
 afterSysbitGet17:
     call.move(s0, v0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker4)) return;
+    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker4, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitMarker4:
-    call.move(a0, s3);
-    call.leave(a1, 0xf);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet18)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet18, {argIn64(a0, call.reg64(s3)), argIn(a1, 0xf)})) return;
 afterSysbitGet18:
     call.move(s1, v0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker5)) return;
+    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker5, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitMarker5:
-    call.move(a0, s3);
-    call.leave(a1, 0xf);
-    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet19)) return;
+    if (call.callGuest(8, kSysbitGet, kAfterSysbitGet19, {argIn64(a0, call.reg64(s3)), argIn(a1, 0xf)})) return;
 afterSysbitGet19:
     call.move(s2, v0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker6)) return;
+    if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker6, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitMarker6:
     {
         const uint32_t v0Value23 = call.reg(s0) << 30;
@@ -945,8 +878,7 @@ checkEscr:
     call.move(a0, s3);
     if (call.reg64(v0) == 1ull)
     {
-        call.leave(a1, 0x30);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet20)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet20, {argIn(a1, 0x30)})) return;
     }
 afterSysbitGet20:
     call.leave(v0, 0x4e0000);
@@ -957,64 +889,43 @@ afterSysbitGet20:
             const uint32_t v0Value29 = call.reg(fp) + sym::ES_DSM_trick_mode_add_copy_CRC_39.address;
             const uint32_t eS_DSM_trick_mode_add_copy_CRC_39 = element<&GameData::eS_DSM_trick_mode_add_copy_CRC_39>(v0Value29);
             call.leave(v0, v0Value29);
-            call.leave64(a0, s3Value2);
-            call.leave(a1, eS_DSM_trick_mode_add_copy_CRC_39);
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet21, {argIn64(a0, s3Value2), argIn(a1, eS_DSM_trick_mode_add_copy_CRC_39)})) return;
         }
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet21)) return;
     }
 afterSysbitGet21:
     call.move(s2, s6);
     if (call.reg64(s5) == call.reg64(s0))
     {
-        call.move(a0, s3);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet22)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet22, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
     afterSysbitGet22:
         call.move(s0, v0);
-        call.move(a0, s3);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet23)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet23, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
     afterSysbitGet23:
         call.move(fp, v0);
-        call.move(a0, s3);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet24)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet24, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
     afterSysbitGet24:
         call.move(s2, v0);
-        call.move(a0, s3);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet25)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet25, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
     afterSysbitGet25:
         call.move(s7, v0);
-        call.move(a0, s3);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet26)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet26, {argIn64(a0, call.reg64(s3)), argIn(a1, 3)})) return;
     afterSysbitGet26:
-        call.move(a0, s3);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet27)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet27, {argIn64(a0, call.reg64(s3)), argIn(a1, 1)})) return;
     afterSysbitGet27:
         call.move(s1, v0);
         if (call.reg64(s0) == call.reg64(s5))
         {
-            call.move(a0, s3);
-            call.leave(a1, 0x30);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet28)) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet28, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x30)})) return;
         afterSysbitGet28:
-            call.move(a0, s3);
-            call.leave(a1, 0x30);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet29)) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet29, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x30)})) return;
         afterSysbitGet29:
-            call.move(a0, s3);
-            call.leave(a1, 0x20);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet30)) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet30, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x20)})) return;
         }
     afterSysbitGet30:
         call.leave(a0, 0x4f0000);
         if (call.reg64(fp) == call.reg64(s5))
         {
-            call.leave(a0, 0x4f0000u + 0x49c8);
-            if (call.callGuest(8, kError, kAfterError)) return;
+            if (call.callGuest(8, kError, kAfterError, {argIn(a0, 0x4f0000u + 0x49c8)})) return;
         afterError:
             call.leave(v0, 0);
             goto done;
@@ -1022,15 +933,13 @@ afterSysbitGet21:
         call.move(a0, s3);
         if (call.reg64(s2) == call.reg64(s5))
         {
-            call.leave(a1, 0x10);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet31)) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet31, {argIn(a1, 0x10)})) return;
         }
     afterSysbitGet31:
         call.move(a0, s3);
         if (call.reg64(s7) == call.reg64(s5))
         {
-            call.leave(a1, 0x10);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet32)) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet32, {argIn(a1, 0x10)})) return;
         }
     afterSysbitGet32:
         call.move(s2, s6);
@@ -1040,9 +949,7 @@ afterSysbitGet21:
         call.leave(s0, 0);
         if (call.callGuest(8, kSysbitMarker, kAfterSysbitMarker7)) return;
     afterSysbitMarker7:
-        call.move(a0, s3);
-        call.leave(a1, 7);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet33)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet33, {argIn64(a0, call.reg64(s3)), argIn(a1, 7)})) return;
     afterSysbitGet33:
         call.move(s1, v0);
         call.move(s2, s6);
@@ -1052,8 +959,7 @@ afterSysbitGet21:
         while (true)
         {
     skipExtension:
-            call.leave(a1, 8);
-            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet34)) return;
+            if (call.callGuest(8, kSysbitGet, kAfterSysbitGet34, {argIn(a1, 8)})) return;
         afterSysbitGet34:
             {
                 const uint32_t s0Value9 = call.reg(s0) + 1;
@@ -1091,8 +997,7 @@ skipHeader:
     }
     else
     {
-        call.move(a0, s3);
-        if (call.callGuest(8, kSysbitJump, kAfterSysbitJump1)) return;
+        if (call.callGuest(8, kSysbitJump, kAfterSysbitJump1, {argIn64(a0, call.reg64(s3))})) return;
     afterSysbitJump1:
         call.leave(a1, as<_PES_packetFrame>(call.sp())->headerDataLength);
     }
@@ -1115,9 +1020,7 @@ skipHeader:
     }
     if (streamId2 == a0Value3)
     {
-        call.move(a0, s3);
-        call.leave(a1, 0x20);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet35)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet35, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x20)})) return;
     afterSysbitGet35:
         // type: s4 MpegPes
         {
@@ -1134,8 +1037,7 @@ skipHeader:
     call.leave(v0, 1);
     if (call.reg64(a1) == 0)
         goto done;
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitJump, kAfterSysbitJump2)) return;
+    if (call.callGuest(8, kSysbitJump, kAfterSysbitJump2, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitJump2:
     call.leave(v0, 1);
     goto done;
@@ -1193,9 +1095,7 @@ checkPrivate2:
     call.leave(s0, as<MpegPes>(mpegPes)->length);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s3);
-        call.leave(a1, 0x20);
-        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet36)) return;
+        if (call.callGuest(8, kSysbitGet, kAfterSysbitGet36, {argIn64(a0, call.reg64(s3)), argIn(a1, 0x20)})) return;
     afterSysbitGet36:
         {
             const uint32_t s0Value11 = call.reg(s0) - 0x4;
@@ -1212,9 +1112,7 @@ checkPrivate2:
     call.leave(v0, 1);
     if (call.reg64(s0) == 0)
         goto done;
-    call.move(a0, s3);
-    call.move(a1, s0);
-    if (call.callGuest(8, kSysbitJump, kAfterSysbitJump3)) return;
+    if (call.callGuest(8, kSysbitJump, kAfterSysbitJump3, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s0))})) return;
 afterSysbitJump3:
     call.leave(v0, 1);
     goto done;
@@ -1234,8 +1132,7 @@ checkPadding:
     call.leave64(ra, as<_PES_packetFrame>(call.sp())->savedRa);
     if (wide(length2) == 0)
         goto doneEmpty;
-    call.move(a0, s3);
-    if (call.callGuest(8, kSysbitJump, kAfterSysbitJump4)) return;
+    if (call.callGuest(8, kSysbitJump, kAfterSysbitJump4, {argIn64(a0, call.reg64(s3))})) return;
 afterSysbitJump4:
     call.leave(v0, 1);
 done:

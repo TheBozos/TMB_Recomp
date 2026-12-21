@@ -27,6 +27,8 @@ using tmb::decomp::records::Highway;
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::Vehicle;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 
 // init__13HighwayDriverP7HighwayP7Vehicle
 TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
@@ -91,8 +93,7 @@ TMB_ROUTINE(0x139bb0, "restoreNormalDriving__13HighwayDriver", calls, none)
     const uint32_t cs = as<HighwayDriver>(driver)->cs;
     call.leave(a0, as<HighwayDriver>(driver)->vehicle);
     call.ctx->fu[12] = as<HierCsPool>(cs)->yaw;
-    call.leave(a1, cs + 0x10);
-    call.jumpGuest(kSetToPosition);
+    call.jumpGuest(kSetToPosition, {argIn(a1, cs + 0x10)});
 }
 TMB_WAITS(0x139bb0);
 
@@ -190,8 +191,7 @@ TMB_ROUTINE(0x13a540, "disable__13HighwayDriver", calls, none)
         }
         if (wide(waypoint) != 0)
         {
-            call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->vehicle);
-            if (call.callGuest(8, kRemoveOccupant, kRemoved))
+            if (call.callGuest(8, kRemoveOccupant, kRemoved, {argIn(a1, as<HighwayDriver>(highwayDriverSaved)->vehicle)}))
                 return;
             call.leave(v0, 1);
         }
@@ -242,8 +242,7 @@ TMB_ROUTINE(0x13a580, "changeWaypoints__13HighwayDriverPQ27Highway8Waypoint", ca
         }
         if (wide(waypoint) != 0)
         {
-            call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->vehicle);
-            if (call.callGuest(8, kRemoveOccupant, kRemoved))
+            if (call.callGuest(8, kRemoveOccupant, kRemoved, {argIn(a1, as<HighwayDriver>(highwayDriverSaved)->vehicle)}))
                 return;
         }
     }
@@ -497,9 +496,7 @@ TMB_ROUTINE(0x139998, "updateCheapDriving__13HighwayDriver", calls, none)
     case kNormalized:
         as<HighwayDriver>(self)->toTargetLength = f[0];
     position:
-        call.move(a0, s1);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kUpdatePosition, kPositioned))
+        if (call.callGuest(8, kUpdatePosition, kPositioned, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kPositioned:
@@ -582,8 +579,7 @@ TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
     const uint32_t highway = as<HighwayDriver>(self)->highway;
     call.leave(v0, highway);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.leave(a1, highway + (static_cast<uint32_t>(ctx->hi) << 4));
-    call.jumpGuest(kTeleport);
+    call.jumpGuest(kTeleport, {argIn(a1, highway + (static_cast<uint32_t>(ctx->hi) << 4))});
 }
 TMB_RESUMES(0x13aa48, 0x13aa6cu, 0x13aa80u);
 TMB_WAITS(0x13aa48);
@@ -689,8 +685,7 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
         call.leave(v0, 1);
         if (valid)
             break;
-        call.move(a0, s0);
-        if (call.callGuest(8, kHandleEndOfHighway, kHandled))
+        if (call.callGuest(8, kHandleEndOfHighway, kHandled, {argIn64(a0, call.reg64(s0))}))
             return;
     }
         [[fallthrough]];
@@ -837,18 +832,16 @@ rated:
         // type: hierCsPool HierCsPool
         as<HierCsPool>(hierCsPool)->yaw = yaw2;
         call.leave(v0, hierCsPool);
-        call.leave(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kYawBounded, {argIn(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kYawBounded)) return;
 yawBounded:
     {
         const uint32_t hierCsPool2 = as<HighwayDriver>(highwayDriverSaved)->cs;
         // type: hierCsPool2 HierCsPool
         f[12] = as<HierCsPool>(hierCsPool2)->yaw;
         const uint32_t matrixRow0At = hierCsPool2 + offsetof(HierCsPool, matrixRow0);
-        call.leave(a0, matrixRow0At);
+        if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, matrixRow0At)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
     call.leave(v1, as<HighwayDriver>(highwayDriverSaved)->vehicle);
     goto speed;
@@ -905,32 +898,24 @@ eased:
     if (!bozo::fcond(ctx))
     {
         f[12] = bozo::fmul(ctx, speed3, f[20]);
-        call.move(a0, sp);
-        call.leave(a1, highwayDriverSaved + 0x20);
-        if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
+        if (call.callGuest(8, kMathfScaleVector, kScaled, {argIn64(a0, call.reg64(sp)), argIn(a1, highwayDriverSaved + 0x20)})) return;
     scaled:
         {
             const uint32_t cs = as<HighwayDriver>(highwayDriverSaved)->cs;
             const uint64_t a2Value = call.reg64(sp);
             const uint32_t csPlus16 = cs + 0x10;
-            call.leave(a0, csPlus16);
-            call.leave(a1, csPlus16);
-            call.leave64(a2, a2Value);
+            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, csPlus16), argIn(a1, csPlus16), argIn64(a2, a2Value)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kMoved)) return;
     moved:
         {
             const uint32_t vehicle2 = as<HighwayDriver>(highwayDriverSaved)->vehicle;
             const uint32_t cs2 = as<HighwayDriver>(highwayDriverSaved)->cs;
             const uint32_t a0Value5 = vehicle2 + 0x1d0;
             const uint32_t cs2Plus16 = cs2 + 0x10;
-            call.leave(a0, a0Value5);
-            call.leave(a1, cs2Plus16);
+            if (call.callGuest(8, kMathfCopyVector, kCopied, {argIn(a0, a0Value5), argIn(a1, cs2Plus16)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
     copied:
-        call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->cs);
-        if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+        if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<HighwayDriver>(highwayDriverSaved)->cs)})) return;
     reparented:
         call.leave64(ra, as<HighwayDriverUpdatePositionFrame>(call.sp())->savedRa);
     }
@@ -1073,9 +1058,7 @@ TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
 inLane:
     call.leave(s0, as<HighwayDriver>(highwayDriverSaved)->highway);
     call.move(s4, v0);
-    call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetWaypointIndex, kIndexed)) return;
+    if (call.callGuest(8, kGetWaypointIndex, kIndexed, {argIn(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint), argIn64(a0, call.reg64(s0))})) return;
 indexed:
     lanes4 = as<Highway>(call.reg(s0))->lanes;
     call.leave(v1, lanes4);
@@ -1181,9 +1164,7 @@ byState:
         call.leave(v0, 2);
         if (call.reg64(s4) != 0)
             goto setState;
-        call.leave(a0, as<HighwayDriver>(highwayDriverSaved)->highway);
-        call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->roadblockRow);
-        if (call.callGuest(8, kIsRoadblockSet, kRoadblock)) return;
+        if (call.callGuest(8, kIsRoadblockSet, kRoadblock, {argIn(a0, as<HighwayDriver>(highwayDriverSaved)->highway), argIn(a1, as<HighwayDriver>(highwayDriverSaved)->roadblockRow)})) return;
     roadblock:
         if (call.reg64(v0) != 0)
         {
@@ -1206,10 +1187,7 @@ byState:
         call.move(a0, s1);
         if (wide(dodgeSide2) == 0)
             goto brakeAndStop;
-        call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
-        call.leave(a3, 0);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kIsLaneClear, kChangeClear)) return;
+        if (call.callGuest(8, kIsLaneClear, kChangeClear, {argIn(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint), argIn(a3, 0), argIn(t0, 1)})) return;
     changeClear:
         {
             const bool c = call.reg64(v0) == 0;
@@ -1257,8 +1235,7 @@ notState6:
     call.move(a0, s1);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, sp);
-        if (call.callGuest(8, kGetClosestVehicleInLane, kClosestChanging)) return;
+        if (call.callGuest(8, kGetClosestVehicleInLane, kClosestChanging, {argIn64(a1, call.reg64(sp))})) return;
     closestChanging:
         laneChangeDistance = as<HighwayDriverUpdateSteeringFrame>(call.sp())->laneChangeDistance;
         f[1] = laneChangeDistance;
@@ -1299,10 +1276,8 @@ notState6:
             f[20] = sum;
         }
         call.leave(at, 0x45c80000);
-        call.leave64(a0, s1Value);
-        call.leave64(a1, distance);
+        if (call.callGuest(8, kGetClosestVehicleInLane, kClosestPassing, {argIn64(a0, s1Value), argIn64(a1, distance)})) return;
     }
-    if (call.callGuest(8, kGetClosestVehicleInLane, kClosestPassing)) return;
 closestPassing:
     f[0] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->passingDistance;
     if (call.reg64(v0) == 0)
@@ -1343,10 +1318,8 @@ following:
             f[20] = sum2;
         }
         call.leave(at, 0x45c80000);
-        call.leave64(a0, s1Value2);
-        call.leave64(a1, a1Value2);
+        if (call.callGuest(8, kGetClosestVehicleInLane, kClosestFollowing, {argIn64(a0, s1Value2), argIn64(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kGetClosestVehicleInLane, kClosestFollowing)) return;
 closestFollowing:
     f[0] = as<HighwayDriverUpdateSteeringFrame>(call.sp())->followingDistance;
     if (call.reg64(v0) == 0)
@@ -1377,12 +1350,7 @@ closestFollowing:
     call.leave(s0, 0);
     if (!bozo::fcond(ctx))
         goto tooSlow;
-    call.leave(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint);
-    call.move(a0, s1);
-    call.leave(a2, 0xffffffff);
-    call.leave(a3, 1);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kIsLaneClear, kLeftClear)) return;
+    if (call.callGuest(8, kIsLaneClear, kLeftClear, {argIn(a1, as<HighwayDriver>(highwayDriverSaved)->waypoint), argIn64(a0, call.reg64(s1)), argIn(a2, 0xffffffff), argIn(a3, 1), argIn(t0, 1)})) return;
 leftClear:
     if (call.reg64(v0) == 0)
     {
@@ -1401,11 +1369,7 @@ leftClear:
         }
         goto target;
     }
-    call.move(a0, s1);
-    call.leave(a2, 1);
-    call.leave(a3, 1);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kIsLaneClear, kRightClear)) return;
+    if (call.callGuest(8, kIsLaneClear, kRightClear, {argIn64(a0, call.reg64(s1)), argIn(a2, 1), argIn(a3, 1), argIn(t0, 1)})) return;
 rightClear:
     if (call.reg64(v0) == 0)
         goto checkEntering;
@@ -1429,8 +1393,7 @@ checkEntering:
     call.move(a0, s1);
     if (call.reg64(s0) != 0)
     {
-        call.move(a1, s0);
-        if (call.callGuest(8, kIsAnyoneEntering, kEntering)) return;
+        if (call.callGuest(8, kIsAnyoneEntering, kEntering, {argIn64(a1, call.reg64(s0))})) return;
     entering:
         {
             const bool c = call.reg64(v0) != 0;
@@ -1506,9 +1469,8 @@ aimed:
             f[1] = yaw;
         }
         call.leave(v0, hierCsPool);
-        call.leave64(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kAngleBounded, {argIn64(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
     steerAngle2 = as<HighwayDriverUpdateSteeringFrame>(call.sp())->steerAngle;
     f[1] = steerAngle2;
@@ -1733,8 +1695,7 @@ laneIndexed:
     }
     if (wide(v0Value) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
+        if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, call.reg64(s0))})) return;
     rowIndexed:
         lanes5 = as<Highway>(call.reg(s0))->lanes;
         call.leave(v1, lanes5);
@@ -1971,9 +1932,7 @@ car:
     // type: v0 HighwayDriver
     // type: s1 Vehicle
     call.leave(s0, as<HighwayDriver>(self)->highway);
-    call.leave(a1, as<HighwayDriver>(call.reg(v0))->targetWaypoint);
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed)) return;
+    if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed, {argIn(a1, as<HighwayDriver>(call.reg(v0))->targetWaypoint), argIn64(a0, call.reg64(s0))})) return;
 targetIndexed:
     lanes6 = as<Highway>(call.reg(s0))->lanes;
     call.leave(v1, lanes6);
@@ -2196,9 +2155,8 @@ honk:
         as<HighwayDriver>(highwayDriverSaved)->state = 6u;
         const uint32_t a0Value2 = vehicle2 + 0x2b20;
         call.leave(v0, 6);
-        call.leave(a0, a0Value2);
+        if (call.callGuest(8, kPlayBlowHornSound, kHonked, {argIn(a0, a0Value2)})) return;
     }
-    if (call.callGuest(8, kPlayBlowHornSound, kHonked)) return;
 honked:
     call.leave64(ra, as<HighwayDriverDodgeVehicleFrame>(call.sp())->savedRa);
 done:
@@ -2488,8 +2446,7 @@ laneIndexed:
     hi2 = ctx->hi;
     call.leave64(s2, hi2);
     hi = call.reg(s2);
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
+    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed, {argIn64(a0, call.reg64(s0))})) return;
 rowIndexed:
     lanes4 = as<Highway>(call.reg(s0))->lanes;
     call.leave(v1, lanes4);
@@ -2615,8 +2572,7 @@ compare:
     call.move(a1, s3);
     if (call.reg64(s3) != call.reg64(t3))
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kChangeWaypoints, kChanged)) return;
+        if (call.callGuest(8, kChangeWaypoints, kChanged, {argIn64(a0, call.reg64(s1))})) return;
     changed:
         {
             const uint32_t highway2 = as<HighwayDriver>(highwayDriverSaved)->highway;
@@ -2627,16 +2583,13 @@ compare:
             as<HighwayDriver>(highwayDriverSaved)->targetWaypoint = targetWaypoint;
             call.leave(v0, v0Value6);
             call.leave(v1, targetWaypoint);
-            call.leave(a0, highway2);
-            call.leave(a1, targetWaypoint);
+            if (call.callGuest(8, kIsValid, kValidated, {argIn(a0, highway2), argIn(a1, targetWaypoint)})) return;
         }
-        if (call.callGuest(8, kIsValid, kValidated)) return;
     validated:
         call.leave64(ra, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedRa);
         if (call.reg64(v0) != 0)
             goto done;
-        call.move(a0, s1);
-        if (call.callGuest(8, kHandleEndOfHighway, kEnded)) return;
+        if (call.callGuest(8, kHandleEndOfHighway, kEnded, {argIn64(a0, call.reg64(s1))})) return;
     }
 ended:
     call.leave64(ra, as<HighwayDriverUpdateCurrentWaypointInAreaFrame>(call.sp())->savedRa);

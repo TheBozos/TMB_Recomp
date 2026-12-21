@@ -8,6 +8,8 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::LoadbarBuf;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -196,16 +198,14 @@ clearWeight:
     sdata->updateWithVSyncCallback = call.reg(a3);
     if (call.reg64(a3) != 0)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kF203b80, kAfterF203b80)) return;
+        if (call.callGuest(8, kF203b80, kAfterF203b80, {argIn(a0, 0)})) return;
     afterF203b80:
         {
             const uint32_t evenOdd = call.reg64(v0) < 0x1ull;
             sdata->evenOdd = evenOdd;
             call.leave(v0, evenOdd);
-            call.leave(a0, 0x202238u);
+            if (call.callGuest(8, kF204a68, kAfterF204a68, {argIn(a0, 0x202238u)})) return;
         }
-        if (call.callGuest(8, kF204a68, kAfterF204a68)) return;
     }
 afterF204a68:
     {
@@ -931,12 +931,9 @@ stripSet:
     call.leave(v0, call.reg64(strip) < call.reg64(v0));
     if (call.reg64(v0) != 0) { call.leave(t3, call.read<uint16_t>((call.reg(image) + 6))); if (call.checkpoint(32, kStripLoop)) { return; } goto stripLoop; }
 send:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
 flushed:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
         call.leave64(v0, 0x7fffffffull);
@@ -1199,9 +1196,7 @@ setDisplay2:
     if (call.callGuest(8, kFlushCache, kFlushed))
         return;
 flushed:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
         call.leave(v0, 0x7fff0000);
@@ -1321,10 +1316,7 @@ TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
     sdata->globalPercentDone = call.reg(s3);
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
-    call.leave(a0, 0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn(a0, 0), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     updateWithVSyncCallback = sdata->updateWithVSyncCallback;
     call.leave(t9, updateWithVSyncCallback);
@@ -1490,9 +1482,7 @@ flushed:
     call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
     if (wide(updateWithVSyncCallback2) == 0)
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSceGsSyncPath, kSend)) return;
+        if (call.callGuest(8, kSceGsSyncPath, kSend, {argIn(a0, 0), argIn(a1, 0)})) return;
     send:
         {
             const uint64_t v1Value8 = 0x1000a020ull; // kD2Qwc
@@ -1517,9 +1507,7 @@ flushed:
         call.leave(v1, kNormalStart);
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1fc4ec))
             tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
+        if (call.callGuest(8, kSceGsSyncPath, kSent, {argIn(a0, 0), argIn(a1, 0)})) return;
     sent:
         call.leave64(ra, as<BuildProgressBarFrame>(call.sp())->savedRa);
     }

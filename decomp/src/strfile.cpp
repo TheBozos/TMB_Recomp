@@ -10,6 +10,8 @@
 using tmb::decomp::Call;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 
 // sysZeroLabelA: the loop of sysZeroQBuf (which jumps here with v1 cleared): v1's 128 bits stored at v0, a1 + 1
 // quadwords, v0 advancing.
@@ -42,8 +44,7 @@ TMB_ROUTINE(0x1eeafc, "sysZeroQBuf", calls, none)
     const uint32_t zero[4] = {};
     call.leaveQuad(v1, zero);
     call.move(v0, a0);
-    call.leave(a1, call.reg(a1) - 1);
-    call.jumpGuest(kLabelA);
+    call.jumpGuest(kLabelA, {argIn(a1, call.reg(a1) - 1)});
 }
 // (drafts/ba) the symbols this block uses: the file did not include them yet.
 #include "symbols.h"
@@ -225,9 +226,7 @@ emptyName:
 terminate:
     call.leave(a1, call.reg(t4) - 0x4588);
     call.write<uint8_t>(call.reg(v0), 0);
-    call.leave(t0, call.reg(t0) - 0x4580);
-    call.move(a0, sp);
-    if (call.callGuest(8, kSprintf, kAfterSprintf)) return;
+    if (call.callGuest(8, kSprintf, kAfterSprintf, {argIn(t0, call.reg(t0) - 0x4580), argIn64(a0, call.reg64(sp))})) return;
 afterSprintf:
     isStrFileInit = sdata->isStrFileInit;
     call.leave(v1, isStrFileInit);
@@ -242,8 +241,7 @@ afterSceSifInitIopHeap:
         if (call.checkpoint(32, kInitIopHeap)) return;
         goto initIopHeap;
     }
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSceCdDiskReady, kAfterSceCdDiskReady)) return;
+    if (call.callGuest(8, kSceCdDiskReady, kAfterSceCdDiskReady, {argIn(a0, 0)})) return;
 afterSceCdDiskReady:
     {
         sdata->isStrFileInit = 1u;
@@ -251,23 +249,17 @@ afterSceCdDiskReady:
         call.leave(a0, 0x20000);
     }
 allocIopBuf:
-    call.leave64(a0, call.reg64(a0) | 0x8010ull);
-    if (call.callGuest(8, kSceSifAllocIopHeap, kAfterSceSifAllocIopHeap)) return;
+    if (call.callGuest(8, kSceSifAllocIopHeap, kAfterSceSifAllocIopHeap, {argIn64(a0, call.reg64(a0) | 0x8010ull)})) return;
 afterSceSifAllocIopHeap:
     {
         const uint32_t a2Value2 = call.reg(v0) + 0xf;
         const uint32_t a2Value3 = a2Value2 >> 4;
         as<Infile>(strFile)->iopBuf = call.reg(v0);
         const uint32_t a2Value4 = a2Value3 << 4;
-        call.leave(a0, 0x50);
-        call.leave(a1, 5);
-        call.leave(a2, a2Value4);
+        if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit, {argIn(a0, 0x50), argIn(a1, 5), argIn(a2, a2Value4)})) return;
     }
-    if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit)) return;
 afterSceCdStInit:
-    call.move(a0, s3);
-    call.move(a1, sp);
-    if (call.callGuest(8, kFileCdSearchFile, kAfterFileCdSearchFile)) return;
+    if (call.callGuest(8, kFileCdSearchFile, kAfterFileCdSearchFile, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp))})) return;
 afterFileCdSearchFile:
     if (call.reg64(v0) != 0)
     {
@@ -277,10 +269,8 @@ afterFileCdSearchFile:
     {
         {
             const uint64_t a1Value3 = call.reg64(sp);
-            call.leave(a0, 0x4f33d0u);
-            call.leave64(a1, a1Value3);
+            if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn(a0, 0x4f33d0u), argIn64(a1, a1Value3)})) return;
         }
-        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
     afterPrintf:
         call.leave(v0, 0);
         goto finish;
@@ -330,8 +320,7 @@ TMB_ROUTINE(0x1eea80, "strFileClose__FP7StrFile", calls, none)
     strFile = call.reg(s0);
     if (call.callGuest(8, kSceCdStStop, kAfterSceCdStStop)) return;
 afterSceCdStStop:
-    call.leave(a0, as<Infile>(strFile)->iopBuf);
-    if (call.callGuest(8, kSceSifFreeIopHeap, kAfterSceSifFreeIopHeap)) return;
+    if (call.callGuest(8, kSceSifFreeIopHeap, kAfterSceSifFreeIopHeap, {argIn(a0, as<Infile>(strFile)->iopBuf)})) return;
 afterSceSifFreeIopHeap:
     call.leave(v0, 1);
     return finish();
@@ -362,10 +351,7 @@ TMB_ROUTINE(0x1eeab0, "strFileRead__FP7StrFilePvi", calls, none)
         return;
     }
     call.open64(0x10, {{ra, 0}});
-    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 11));
-    call.leave(a3, sym::err_18);
-    call.leave(a2, 1);
-    if (call.callGuest(8, kSceCdStRead, kAfterSceCdStRead)) return;
+    if (call.callGuest(8, kSceCdStRead, kAfterSceCdStRead, {argIn(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 11)), argIn(a3, sym::err_18), argIn(a2, 1)})) return;
 afterSceCdStRead:
     call.leave(v0, call.reg(v0) << 11);
     return finish();

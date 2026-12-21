@@ -13,6 +13,7 @@ using tmb::decomp::Call;
 using tmb::decomp::fieldAt;
 using tmb::decomp::as;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn;
 
 namespace
 {
@@ -80,16 +81,11 @@ TMB_ROUTINE(0x12ad48, "iFlipBufferCB__Fi", calls, v0)
             call.leave(v0, 0);
             return leave(call, 0x30, {{ra, 0x20}, {fp, 0x10}});
         }
-        call.leave(a0, sym::viewDb);
-        call.leave(a1, call.read<uint32_t>(kOddOrEvenFrame));
-        call.leave(a2, 0);
-        if (call.callGuest(8, kPutDispEnv, kPut))
+        if (call.callGuest(8, kPutDispEnv, kPut, {argIn(a0, sym::viewDb), argIn(a1, call.read<uint32_t>(kOddOrEvenFrame)), argIn(a2, 0)}))
             return;
         [[fallthrough]];
     case kPut:
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSyncPath, kSynced))
+        if (call.callGuest(8, kSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kSynced:

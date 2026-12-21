@@ -4,6 +4,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/IntCell.h"
 #include "frames/timer.h"
@@ -449,8 +450,7 @@ waitLoop:
     }
     if (call.reg64(vsyncOdd) != 0)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kSceGsSyncV, kSyncedOdd)) return;
+        if (call.callGuest(8, kSceGsSyncV, kSyncedOdd, {argIn(a0, 0)})) return;
     syncedOdd:
         call.leave(v0, call.reg64(v0) < 0x1ull);
         call.write<uint32_t>(call.reg(vsyncOdd), call.reg(v0));
@@ -458,8 +458,7 @@ waitLoop:
     else
     {
     syncPlain:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kSceGsSyncV, kSynced)) return;
+        if (call.callGuest(8, kSceGsSyncV, kSynced, {argIn(a0, 0)})) return;
     }
 synced:
     fieldsLastFrame2 = sdata->fieldsLastFrame;
@@ -546,8 +545,7 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     sdata->totalTics = call.reg(v0);
     if (call.reg64(s2) != 0)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kSceGsSyncV, kGotField)) return;
+        if (call.callGuest(8, kSceGsSyncV, kGotField, {argIn(a0, 0)})) return;
     gotField:
         call.leave(v0, call.reg64(v0) < 0x1ull);
         as<IntCell>(call.reg(s2))->value = call.reg(v0);
@@ -555,8 +553,7 @@ TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
     else
     {
     noWoke:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kSceGsSyncV, kCount)) return;
+        if (call.callGuest(8, kSceGsSyncV, kCount, {argIn(a0, 0)})) return;
     }
 count:
     call.leave(v0, sdata->fieldCount);

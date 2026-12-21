@@ -11,6 +11,8 @@ using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::PedPimp_s_ped;
 using tmb::decomp::records::Pedestrian_s_animConfig;
 using tmb::decomp::records::Vt_AttractPed;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hierswitch.h"
 using tmb::decomp::records::hierswitch;
 #include "records/TheGame.h"
@@ -302,9 +304,7 @@ next:
     }
     if (wide(state) != 0)
     {
-        call.leave(a0, call.sp());
-        call.leave(a1, wordSaved + 0x10);
-        if (call.callGuest(8, kSubVector, kMeasured))
+        if (call.callGuest(8, kSubVector, kMeasured, {argIn(a0, call.sp()), argIn(a1, wordSaved + 0x10)}))
             return;
     measured:
         {
@@ -481,8 +481,7 @@ TMB_ROUTINE(0x10cb70, "getHeadingToTarget__10AttractPedP8_fvectorT1", calls, f0)
     }
 angle:
     as<AttractPedGetHeadingToTargetFrame>(call.sp())->angle = call.ctx->fu[0];
-    call.leave(a0, call.sp());
-    if (call.callGuest(8, kBoundFAngle, kBounded))
+    if (call.callGuest(8, kBoundFAngle, kBounded, {argIn(a0, call.sp())}))
         return;
 bounded:
     f[0] = as<AttractPedGetHeadingToTargetFrame>(call.sp())->angle;
@@ -681,10 +680,7 @@ TMB_ROUTINE(0x10e068, "__tf10AttractPed", calls, v0)
         if (call.callGuest(8, kTfCorpseStrategy, kBase))
             return;
     base:
-        call.leave(a1, kName);
-        call.leave(a2, sym::o__ti14CorpseStrategy);
-        call.move(a0, s0);
-        if (call.callGuest(8, kRttiSi, kMade))
+        if (call.callGuest(8, kRttiSi, kMade, {argIn(a1, kName), argIn(a2, sym::o__ti14CorpseStrategy), argIn64(a0, call.reg64(s0))}))
             return;
     }
 made:
@@ -797,8 +793,7 @@ TMB_ROUTINE(0x10dce0, "deactivateAllGroups__15PedWorldManager", calls, none)
         goto done;
     call.leave(a1, as<PedWorldManager>(pedWorldManagerSaved - 0x8000)->activeGroups[0]);
 next:
-    call.move(a0, s1);
-    if (call.callGuest(8, kDeactivateGroup, kDeactivated))
+    if (call.callGuest(8, kDeactivateGroup, kDeactivated, {argIn64(a0, call.reg64(s1))}))
         return;
 deactivated:
     activeGroupCount2 = as<PedWorldManager>(pedWorldManagerSaved - 0x8000)->activeGroupCount;
@@ -901,8 +896,7 @@ TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
         if (call.reg64(v0) != 0)
         {
             call.close64(kFrame, {{ra, 0}});
-            call.leave(a1, 1);
-            call.jumpGuest(kRegenPed);
+            call.jumpGuest(kRegenPed, {argIn(a1, 1)});
             return;
         }
         call.leave(v0, 0);
@@ -911,8 +905,7 @@ TMB_ROUTINE(0x10b2c8, "update__10AttractPed", calls, none)
         if (call.reg64(v0) != 0)
         {
             call.close64(kFrame, {{ra, 0}});
-            call.move(a0, a1);
-            call.jumpGuest(kUpdateDeath);
+            call.jumpGuest(kUpdateDeath, {argIn64(a0, call.reg64(a1))});
             return;
         }
         {
@@ -1467,9 +1460,7 @@ found:
             goto stand;
     }
     f[12] = kFov;
-    call.leave(a2, call.reg(v0) + 0x1d0);
-    call.move(a0, s2);
-    if (call.callGuest(8, kInFOV, kSeen))
+    if (call.callGuest(8, kInFOV, kSeen, {argIn(a2, call.reg(v0) + 0x1d0), argIn64(a0, call.reg64(s2))}))
         return;
 seen:
     {
@@ -1484,9 +1475,7 @@ seen:
     node = call.reg(s0);
     if (wide(state2) == call.reg64(v0))
         goto animate;
-    call.move(a0, s2);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSetState, kFacing))
+    if (call.callGuest(8, kSetState, kFacing, {argIn64(a0, call.reg64(s2)), argIn(a1, 1)}))
         return;
 facing:
     call.leave(v1, as<AttractPed>(self)->state);
@@ -1498,9 +1487,7 @@ stand:
     node = call.reg(s0);
     if (wide(state3) == 0)
         goto animate;
-    call.move(a0, s2);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSetState, kStanding))
+    if (call.callGuest(8, kSetState, kStanding, {argIn64(a0, call.reg64(s2)), argIn(a1, 0)}))
         return;
 standing:
     call.leave(v1, as<AttractPed>(self)->state);
@@ -1665,8 +1652,7 @@ group:
     }
     call.leave(s2, call.reg(a1) + 1);
 ped:
-    call.leave(a0, call.read<uint8_t>(call.reg(s1)));
-    if (call.callGuest(8, kGetPedPointer, kGotPed))
+    if (call.callGuest(8, kGetPedPointer, kGotPed, {argIn(a0, call.read<uint8_t>(call.reg(s1)))}))
         return;
 gotPed:
     word = as<PedPimp_s_ped>(call.reg(v0) + 0x88)->word;
@@ -1910,9 +1896,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
         call.leave(v0, 1);
         if (bits2 == 0)
         {
-            call.move(a0, s0);
-            call.leave(a1, 1);
-            if (call.callGuest(8, kRegenPed, kRegenerated))
+            if (call.callGuest(8, kRegenPed, kRegenerated, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)}))
                 return;
             goto regenerated;
         }
@@ -1931,8 +1915,7 @@ TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
             }
             goto done;
         }
-        call.leave(a0, 0);
-        if (call.callGuest(8, kRand, kRandom))
+        if (call.callGuest(8, kRand, kRandom, {argIn(a0, 0)}))
             return;
     }
         [[fallthrough]];
@@ -2152,9 +2135,7 @@ decided:
     activeAsked:
         if (call.reg64(v0) == 0)
         {
-            call.move(a1, s0);
-            call.move(a0, s3);
-            if (call.callGuest(8, kActivateGroup, kActivated))
+            if (call.callGuest(8, kActivateGroup, kActivated, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3))}))
                 return;
         }
     activated:
@@ -2166,8 +2147,7 @@ inactiveAsked:
         call.move(a1, s0);
         if (active)
         {
-            call.move(a0, s3);
-            if (call.callGuest(8, kDeactivateGroup, kDeactivated))
+            if (call.callGuest(8, kDeactivateGroup, kDeactivated, {argIn64(a0, call.reg64(s3))}))
                 return;
         }
     }
@@ -2301,8 +2281,7 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
     }
 spawn:
     // type: s2 PedAttractSpawn
-    call.leave64(a0, as<PedAttractSpawn>(pedAttractSpawn)->pedType);
-    if (call.callGuest(8, kAllocPedType, kAllocated))
+    if (call.callGuest(8, kAllocPedType, kAllocated, {argIn64(a0, as<PedAttractSpawn>(pedAttractSpawn)->pedType)}))
         return;
 allocated:
     call.move(s1, v0);
@@ -2310,9 +2289,7 @@ allocated:
     call.leave(v0, kAttractPeds);
     if (call.reg64(s1) == 0)
     {
-        call.leave64(a1, as<PedAttractSpawn>(pedAttractSpawn)->pedType);
-        call.move(a0, s5);
-        if (call.callGuest(8, kStealPed, kStolen))
+        if (call.callGuest(8, kStealPed, kStolen, {argIn64(a1, as<PedAttractSpawn>(pedAttractSpawn)->pedType), argIn64(a0, call.reg64(s5))}))
             return;
     stolen:
         call.move(s1, v0);
@@ -2351,18 +2328,12 @@ allocated:
         else
             call.leave(s0, 0);
         // type: s2 PedAttractSpawn
-        call.leave64(a3, as<PedAttractSpawn>(pedAttractSpawn)->point);
-        call.move(a0, s0);
-        call.leave64(t0, as<PedAttractSpawn>(pedAttractSpawn)->behavior);
-        call.move(a1, s1);
-        call.move(a2, s6);
-        if (call.callGuest(8, kAttractInit, kInitialised))
+        if (call.callGuest(8, kAttractInit, kInitialised, {argIn64(a3, as<PedAttractSpawn>(pedAttractSpawn)->point), argIn64(a0, call.reg64(s0)), argIn64(t0, as<PedAttractSpawn>(pedAttractSpawn)->behavior), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s6))}))
             return;
     }
 initialised:
     as<PedPimp_s_ped>(ped + 0x88)->word = call.reg(s0);
-    call.move(a0, s1);
-    if (call.callGuest(8, kGetPedIndex, kIndexed))
+    if (call.callGuest(8, kGetPedIndex, kIndexed, {argIn64(a0, call.reg64(s1))}))
         return;
 indexed:
     {
@@ -2747,14 +2718,12 @@ group:
     call.leave(s5, call.reg(v1) + activeGroupsSaved);
     // type: s5 PedWorldManager 0xb740
 ped:
-    call.leave64(a0, call.read<uint8_t>(id));
-    if (call.callGuest(8, kGetPedPointer, kPointed))
+    if (call.callGuest(8, kGetPedPointer, kPointed, {argIn64(a0, call.read<uint8_t>(id))}))
         return;
 pointed:
     call.move(s4, v0);
     pedestrian = call.reg(s4);
-    call.move(a0, s4);
-    if (call.callGuest(8, kGetDbId, kIdentified))
+    if (call.callGuest(8, kGetDbId, kIdentified, {argIn64(a0, call.reg64(s4))}))
         return;
 identified:
     call.leave(v0, call.reg(v0) + 0xfffff448u); // - 3000
@@ -2779,8 +2748,7 @@ identified:
     strategy = as<Pedestrian>(pedestrian)->strategy;
     call.leave(s0, strategy);
     activeIndex = call.reg(s0);
-    call.move(a0, s0);
-    if (call.callGuest(8, kShutdown, kShut))
+    if (call.callGuest(8, kShutdown, kShut, {argIn64(a0, call.reg64(s0))}))
         return;
 shut:
     freeAttractPedCount2 = as<PedWorldManager>(call.reg(s3) - 0x80d0)->freeAttractPedCount;
@@ -3008,9 +2976,7 @@ gotId:
         return;
     }
     call.leave(s3, call.reg(s0) + 0x10);
-    call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
-    call.move(a0, s3);
-    if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
+    if (call.callGuest(8, kMathfDist2Squared, kMeasured, {argIn(a1, as<AttractPed>(attractPedSaved)->currentPoint), argIn64(a0, call.reg64(s3))})) return;
 measured:
     call.leave(at, 0x42440000); // 49.0f
     f[1] = 0x42440000u;
@@ -3018,19 +2984,12 @@ measured:
     as<AttractPed>(attractPedSaved)->pointDistSq = f[0];
     if (bozo::fcond(ctx))
     {
-        call.move(a0, s2);
-        if (call.callGuest(8, kGetRandNeighbor, kPicked)) return;
+        if (call.callGuest(8, kGetRandNeighbor, kPicked, {argIn64(a0, call.reg64(s2))})) return;
     picked:
-        call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
-        call.move(a1, v0);
-        call.move(a0, s2);
-        if (call.callGuest(8, kChangePts, kNextPoint)) return;
+        if (call.callGuest(8, kChangePts, kNextPoint, {argIn(a2, as<AttractPed>(attractPedSaved)->currentPoint), argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(s2))})) return;
     }
 nextPoint:
-    call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
-    call.move(a1, s3);
-    call.move(a0, s2);
-    if (call.callGuest(8, kGetHeadingToTarget, kHeading)) return;
+    if (call.callGuest(8, kGetHeadingToTarget, kHeading, {argIn(a2, as<AttractPed>(attractPedSaved)->currentPoint), argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s2))})) return;
 heading:
     f[20] = f[0];
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x68);
@@ -3068,8 +3027,7 @@ turn:
 turned:
     call.write<uint32_t>(call.reg(s0) + 0x68, f[0]);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x68);
-    call.leave(a0, call.reg(s0) + 0x20);
-    if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
+    if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, call.reg(s0) + 0x20)})) return;
 rotated:
     pointDistSq = as<AttractPed>(attractPedSaved)->pointDistSq;
     c2500 = 0x451c4000u; // 2500.0f
@@ -3316,13 +3274,9 @@ facingRotated:
     }
     goto done;
 leavePoint:
-    call.move(a0, s1);
-    if (call.callGuest(8, kGetRandNeighbor, kPicked)) return;
+    if (call.callGuest(8, kGetRandNeighbor, kPicked, {argIn64(a0, call.reg64(s1))})) return;
 picked:
-    call.leave(a2, as<AttractPed>(self)->currentPoint);
-    call.move(a0, s1);
-    call.move(a1, v0);
-    if (call.callGuest(8, kChangePts, kNextPoint)) return;
+    if (call.callGuest(8, kChangePts, kNextPoint, {argIn(a2, as<AttractPed>(self)->currentPoint), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(v0))})) return;
 nextPoint:
     {
         const uint64_t s1Value = call.reg64(s1);
@@ -3346,10 +3300,7 @@ nextPoint:
     call.jumpGuest(kSetState);
     return;
 walk:
-    call.leave(a2, as<AttractPed>(self)->currentPoint);
-    call.move(a0, s1);
-    call.leave(a1, node + 0x10);
-    if (call.callGuest(8, kGetHeadingToTarget, kHeading)) return;
+    if (call.callGuest(8, kGetHeadingToTarget, kHeading, {argIn(a2, as<AttractPed>(self)->currentPoint), argIn64(a0, call.reg64(s1)), argIn(a1, node + 0x10)})) return;
 heading:
     f[20] = f[0];
     f[12] = as<HierCsPool>(node)->yaw;
@@ -3387,8 +3338,7 @@ turn:
 turned:
     as<HierCsPool>(node)->yaw = f[0];
     f[12] = as<HierCsPool>(node)->yaw;
-    call.leave(a0, node + 0x20);
-    if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
+    if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, node + 0x20)})) return;
 rotated:
     c0_436332 = 0x3edf66f3u; // 0.436332f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_436332));
@@ -3577,10 +3527,7 @@ closest:
     if (v0Value == 0)
         goto noVehicle;
     f[12] = 0x4032b8c3u; // 2.79253f
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.move(a2, s3);
-    if (call.callGuest(8, kIsTargetInFOV, kSeen)) return;
+    if (call.callGuest(8, kIsTargetInFOV, kSeen, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s3))})) return;
 seen:
     {
         const bool c = call.reg64(v0) != 0;
@@ -3592,8 +3539,7 @@ seen:
             call.move(a0, s0);
             if (wide(state3) != 4ull)
                 goto stood;
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetState, kStood)) return;
+            if (call.callGuest(8, kSetState, kStood, {argIn(a1, 0)})) return;
         }
     }
 stood:
@@ -3607,9 +3553,7 @@ stood:
     if (!bozo::fcond(ctx))
         goto notNear;
     f[12] = 0x4032b8c3u; // 2.79253f
-    call.move(a1, s1);
-    call.move(a2, s3);
-    if (call.callGuest(8, kIsTargetInFOV, kSeenNear)) return;
+    if (call.callGuest(8, kIsTargetInFOV, kSeenNear, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s3))})) return;
 seenNear:
     if (call.reg64(v0) == 0)
         goto notNear;
@@ -3623,8 +3567,7 @@ seenNear:
     }
     if (wide(stateBelow2) != 0)
     {
-        call.leave(a1, 2);
-        if (call.callGuest(8, kSetState, kRunning)) return;
+        if (call.callGuest(8, kSetState, kRunning, {argIn(a1, 2)})) return;
     running:
         {
             const uint32_t state2 = as<AttractPed>(attractPedSaved)->state;
@@ -3641,9 +3584,8 @@ seenNear:
         {
             const uint32_t a0Value2 = call.reg(a0) + 0x10;
             const uint32_t a0Value3 = pedestrian2 + a0Value2;
-            call.leave(a0, a0Value3);
+            if (call.callGuest(8, kAnimationLoop, kLooped, {argIn(a0, a0Value3)})) return;
         }
-        if (call.callGuest(8, kAnimationLoop, kLooped)) return;
     looped:
         call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
     }
@@ -3681,18 +3623,15 @@ notRunning:
     {
         const uint32_t a0Value4 = call.reg(a0) + 0x10;
         const uint32_t a0Value5 = pedestrian3 + a0Value4;
-        call.leave(a0, a0Value5);
+        if (call.callGuest(8, kAnimationIsRunning, kRunCheck, {argIn(a0, a0Value5)})) return;
     }
-    if (call.callGuest(8, kAnimationIsRunning, kRunCheck)) return;
 runCheck:
     if (call.reg64(v0) != 0)
     {
         call.leave(s1, call.reg(s1) + 0x10);
         goto measure;
     }
-    call.move(a0, s0);
-    call.leave(a1, 4);
-    if (call.callGuest(8, kSetState, kFleeing)) return;
+    if (call.callGuest(8, kSetState, kFleeing, {argIn64(a0, call.reg64(s0)), argIn(a1, 4)})) return;
 fleeing:
     call.leave(s1, call.reg(s1) + 0x10);
     goto measure;
@@ -3726,10 +3665,7 @@ notNear:
         if (call.reg64(v0) == 0)
             goto noVehicle;
         call.leave(s1, call.reg(s1) + 0x10);
-        call.leave(a1, as<Vehicle>(vehicle)->cs);
-        call.move(a0, s0);
-        call.move(a2, s1);
-        if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle)) return;
+        if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle, {argIn(a1, as<Vehicle>(vehicle)->cs), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s1))})) return;
     seenByVehicle:
         if (call.reg64(v0) == 0)
         {
@@ -3757,18 +3693,14 @@ notNear:
                 call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
                 goto measureTo;
             }
-            call.move(a0, s0);
-            if (call.callGuest(8, kGetRandNeighbor, kPickedFlee)) return;
+            if (call.callGuest(8, kGetRandNeighbor, kPickedFlee, {argIn64(a0, call.reg64(s0))})) return;
         pickedFlee:
             call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
             call.move(a1, v0);
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, kChangePts, kFleePoint)) return;
+        if (call.callGuest(8, kChangePts, kFleePoint, {argIn64(a0, call.reg64(s0))})) return;
     fleePoint:
-        call.move(a0, s0);
-        call.leave(a1, 4);
-        if (call.callGuest(8, kSetState, kFled)) return;
+        if (call.callGuest(8, kSetState, kFled, {argIn64(a0, call.reg64(s0)), argIn(a1, 4)})) return;
     fled:
         call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
         goto measureTo;
@@ -3792,8 +3724,7 @@ calm:
     call.move(a0, s0);
     if (!bozo::fcond(ctx))
         goto measure;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSetState, kCalmed)) return;
+    if (call.callGuest(8, kSetState, kCalmed, {argIn(a1, 0)})) return;
 calmed:
     call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
     goto measureTo;
@@ -3802,8 +3733,7 @@ measureNext:
 measure:
     call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
 measureTo:
-    call.move(a0, s1);
-    if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
+    if (call.callGuest(8, kMathfDist2Squared, kMeasured, {argIn64(a0, call.reg64(s1))})) return;
 measured:
     pointDistSq = f[0];
     f[1] = pointDistSq;
@@ -3847,9 +3777,7 @@ measured:
         }
         if (v0Value6 != call.reg64(v1))
             goto maybeRandom;
-        call.move(a0, s0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSetState, kTurning)) return;
+        if (call.callGuest(8, kSetState, kTurning, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
     turning:
         as<AttractPed>(attractPedSaved)->stateFrames = 0;
     }
@@ -3880,19 +3808,14 @@ measured:
         }
         if (v1Value2 == 0)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kChangePts, kToNeighbour)) return;
+            if (call.callGuest(8, kChangePts, kToNeighbour, {argIn64(a0, call.reg64(s0))})) return;
         toNeighbour:
             call.leave(a3, 0);
             goto maybeRandom;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetRandNeighbor, kPickedNext)) return;
+        if (call.callGuest(8, kGetRandNeighbor, kPickedNext, {argIn64(a0, call.reg64(s0))})) return;
     pickedNext:
-        call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
-        call.move(a1, v0);
-        call.move(a0, s0);
-        if (call.callGuest(8, kChangePts, kNextPoint)) return;
+        if (call.callGuest(8, kChangePts, kNextPoint, {argIn(a2, as<AttractPed>(attractPedSaved)->currentPoint), argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(s0))})) return;
     }
 nextPoint:
     call.leave(a3, 0);
@@ -3900,18 +3823,14 @@ maybeRandom:
     call.leave64(ra, as<AttractPedRunnerUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(a3) == 0)
         goto done;
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetRandNeighbor, kPickedLast)) return;
+    if (call.callGuest(8, kGetRandNeighbor, kPickedLast, {argIn64(a0, call.reg64(s0))})) return;
 pickedLast:
     {
         const uint64_t attractPed2 = call.reg64(s0);
         const uint64_t current = call.reg64(v0);
         const uint32_t currentPoint = as<AttractPed>(static_cast<uint32_t>(attractPed2))->currentPoint;
-        call.leave64(a0, attractPed2);
-        call.leave64(a1, current);
-        call.leave(a2, currentPoint);
+        if (call.callGuest(8, kChangePts, kArrived, {argIn64(a0, attractPed2), argIn64(a1, current), argIn(a2, currentPoint)})) return;
     }
-    if (call.callGuest(8, kChangePts, kArrived)) return;
 arrived:
     call.leave64(ra, as<AttractPedRunnerUpdateStateFrame>(call.sp())->savedRa);
 done:
@@ -4126,13 +4045,9 @@ facingRotated:
     }
     goto done;
 leavePoint:
-    call.move(a0, s1);
-    if (call.callGuest(8, kGetRandNeighbor, kPicked)) return;
+    if (call.callGuest(8, kGetRandNeighbor, kPicked, {argIn64(a0, call.reg64(s1))})) return;
 picked:
-    call.leave(a2, as<AttractPed>(self)->currentPoint);
-    call.move(a0, s1);
-    call.move(a1, v0);
-    if (call.callGuest(8, kChangePts, kNextPoint)) return;
+    if (call.callGuest(8, kChangePts, kNextPoint, {argIn(a2, as<AttractPed>(self)->currentPoint), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(v0))})) return;
 nextPoint:
     {
         const uint64_t s1Value = call.reg64(s1);
@@ -4156,10 +4071,7 @@ nextPoint:
     call.jumpGuest(kSetState);
     return;
 walk:
-    call.leave(a2, as<AttractPed>(self)->currentPoint);
-    call.move(a0, s1);
-    call.leave(a1, node + 0x10);
-    if (call.callGuest(8, kGetHeadingToTarget, kHeading)) return;
+    if (call.callGuest(8, kGetHeadingToTarget, kHeading, {argIn(a2, as<AttractPed>(self)->currentPoint), argIn64(a0, call.reg64(s1)), argIn(a1, node + 0x10)})) return;
 heading:
     f[20] = f[0];
     f[12] = call.read<uint32_t>(node + 0x68);
@@ -4197,8 +4109,7 @@ turn:
 turned:
     call.write<uint32_t>(node + 0x68, f[0]);
     f[12] = call.read<uint32_t>(node + 0x68);
-    call.leave(a0, node + 0x20);
-    if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
+    if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, node + 0x20)})) return;
 rotated:
     c0_436332 = 0x3edf66f3u; // 0.436332f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], c0_436332));
@@ -4399,9 +4310,7 @@ closest:
     if (bozo::fcond(ctx))
     {
         f[12] = 0x4032b8c3u; // 2.79253f
-        call.move(a1, s2);
-        call.leave(a2, vehicle + 0x1d0);
-        if (call.callGuest(8, kIsTargetInFOV, kSeenNear)) return;
+        if (call.callGuest(8, kIsTargetInFOV, kSeenNear, {argIn64(a1, call.reg64(s2)), argIn(a2, vehicle + 0x1d0)})) return;
     seenNear:
         if (call.reg64(v0) == 0)
             goto notNear;
@@ -4414,14 +4323,12 @@ closest:
         }
         if (wide(stateBelow2) != 0)
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kMathfRand, kDrawn)) return;
+            if (call.callGuest(8, kMathfRand, kDrawn, {argIn(a1, 1)})) return;
         drawn:
             call.move(a0, s0);
             if (call.reg64(v0) == 0)
             {
-                call.leave(a1, 3);
-                if (call.callGuest(8, kSetState, kAiming)) return;
+                if (call.callGuest(8, kSetState, kAiming, {argIn(a1, 3)})) return;
             aiming:
                 {
                     const uint32_t state2 = as<AttractPed>(attractPedSaved)->state;
@@ -4438,16 +4345,14 @@ closest:
                 {
                     const uint32_t a0Value2 = call.reg(a0) + 0x10;
                     const uint32_t a0Value3 = pedestrian2 + a0Value2;
-                    call.leave(a0, a0Value3);
+                    if (call.callGuest(8, kAnimationLoop, kAimLooped, {argIn(a0, a0Value3)})) return;
                 }
-                if (call.callGuest(8, kAnimationLoop, kAimLooped)) return;
             aimLooped:
                 call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
             }
             else
             {
-                call.leave(a1, 2);
-                if (call.callGuest(8, kSetState, kStanding)) return;
+                if (call.callGuest(8, kSetState, kStanding, {argIn(a1, 2)})) return;
             standing:
                 {
                     const uint32_t state3 = as<AttractPed>(attractPedSaved)->state;
@@ -4464,9 +4369,8 @@ closest:
                 {
                     const uint32_t a0Value4 = call.reg(a0) + 0x10;
                     const uint32_t a0Value5 = pedestrian3 + a0Value4;
-                    call.leave(a0, a0Value5);
+                    if (call.callGuest(8, kAnimationLoop, kStandLooped, {argIn(a0, a0Value5)})) return;
                 }
-                if (call.callGuest(8, kAnimationLoop, kStandLooped)) return;
             standLooped:
                 call.leave(a1, as<AttractPed>(attractPedSaved)->nextPoint);
             }
@@ -4499,18 +4403,15 @@ closest:
         {
             const uint32_t a0Value6 = call.reg(a0) + 0x10;
             const uint32_t a0Value7 = pedestrian5 + a0Value6;
-            call.leave(a0, a0Value7);
+            if (call.callGuest(8, kAnimationIsRunning, kAnimCheck, {argIn(a0, a0Value7)})) return;
         }
-        if (call.callGuest(8, kAnimationIsRunning, kAnimCheck)) return;
     animCheck:
         if (call.reg64(v0) != 0)
         {
             call.leave(s2, call.reg(s2) + 0x10);
             goto measure;
         }
-        call.move(a0, s0);
-        call.leave(a1, 5);
-        if (call.callGuest(8, kSetState, kAlert)) return;
+        if (call.callGuest(8, kSetState, kAlert, {argIn64(a0, call.reg64(s0)), argIn(a1, 5)})) return;
     alert:
         call.leave(s2, call.reg(s2) + 0x10);
         goto measure;
@@ -4544,10 +4445,7 @@ inReach:
     if (call.reg64(v0) == 0)
         goto noVehicle;
     call.leave(s2, call.reg(s2) + 0x10);
-    call.leave(a1, call.read<uint32_t>(vehicle + 0x2018));
-    call.move(a0, s0);
-    call.move(a2, s2);
-    if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle)) return;
+    if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle, {argIn(a1, call.read<uint32_t>(vehicle + 0x2018)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
 seenByVehicle:
     if (call.reg64(v0) == 0)
     {
@@ -4570,21 +4468,17 @@ seenByVehicle:
     call.leave(a0, 0);
     if (wide(nextPoint2) != 0)
     {
-        call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
-        call.move(a0, s0);
-        if (call.callGuest(8, kChangePts, kLeftForNext)) return;
+        if (call.callGuest(8, kChangePts, kLeftForNext, {argIn(a2, as<AttractPed>(attractPedSaved)->currentPoint), argIn64(a0, call.reg64(s0))})) return;
     leftForNext:
         call.leave(a0, 0);
     }
-    call.leave(a1, 1);
-    if (call.callGuest(8, kMathfRand, kDrawnAgain)) return;
+    if (call.callGuest(8, kMathfRand, kDrawnAgain, {argIn(a1, 1)})) return;
 drawnAgain:
     call.leave(v1, 2);
     call.leave(a1, 3);
     if (call.reg64(v0) == 0)
         call.leave64(a1, 2ull);
-    call.move(a0, s0);
-    if (call.callGuest(8, kSetState, kDrew)) return;
+    if (call.callGuest(8, kSetState, kDrew, {argIn64(a0, call.reg64(s0))})) return;
 drew:
     {
         const uint32_t state5 = as<AttractPed>(attractPedSaved)->state;
@@ -4601,9 +4495,8 @@ drew:
     {
         const uint32_t a0Value8 = call.reg(a0) + 0x10;
         const uint32_t a0Value9 = pedestrian4 + a0Value8;
-        call.leave(a0, a0Value9);
+        if (call.callGuest(8, kAnimationLoop, kDrewLooped, {argIn(a0, a0Value9)})) return;
     }
-    if (call.callGuest(8, kAnimationLoop, kDrewLooped)) return;
 drewLooped:
     call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
     goto measureTo;
@@ -4624,18 +4517,15 @@ notStarting2:
     {
         const uint32_t a0Value10 = call.reg(a0) + 0x10;
         const uint32_t a0Value11 = pedestrian6 + a0Value10;
-        call.leave(a0, a0Value11);
+        if (call.callGuest(8, kAnimationIsRunning, kAnimCheck2, {argIn(a0, a0Value11)})) return;
     }
-    if (call.callGuest(8, kAnimationIsRunning, kAnimCheck2)) return;
 animCheck2:
     if (call.reg64(v0) != 0)
     {
         call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
         goto measureTo;
     }
-    call.move(a0, s0);
-    call.leave(a1, 5);
-    if (call.callGuest(8, kSetState, kAlert2)) return;
+    if (call.callGuest(8, kSetState, kAlert2, {argIn64(a0, call.reg64(s0)), argIn(a1, 5)})) return;
 alert2:
     call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
     goto measureTo;
@@ -4649,9 +4539,7 @@ calm:
         call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
         goto measureTo;
     }
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSetState, kCalmed)) return;
+    if (call.callGuest(8, kSetState, kCalmed, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 calmed:
     call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
     goto measureTo;
@@ -4660,8 +4548,7 @@ measureNext:
 measure:
     call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
 measureTo:
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
+    if (call.callGuest(8, kMathfDist2Squared, kMeasured, {argIn64(a0, call.reg64(s2))})) return;
 measured:
     pointDistSq = f[0];
     f[1] = pointDistSq;
@@ -4705,9 +4592,7 @@ measured:
         }
         if (v0Value10 != call.reg64(v1))
             goto maybeRandom;
-        call.move(a0, s0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSetState, kTurning)) return;
+        if (call.callGuest(8, kSetState, kTurning, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
     turning:
         as<AttractPed>(attractPedSaved)->stateFrames = 0;
     }
@@ -4738,19 +4623,14 @@ measured:
         }
         if (v1Value2 == 0)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kChangePts, kToNeighbour)) return;
+            if (call.callGuest(8, kChangePts, kToNeighbour, {argIn64(a0, call.reg64(s0))})) return;
         toNeighbour:
             call.leave(a3, 0);
             goto maybeRandom;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetRandNeighbor, kPickedNext)) return;
+        if (call.callGuest(8, kGetRandNeighbor, kPickedNext, {argIn64(a0, call.reg64(s0))})) return;
     pickedNext:
-        call.leave(a2, as<AttractPed>(attractPedSaved)->currentPoint);
-        call.move(a1, v0);
-        call.move(a0, s0);
-        if (call.callGuest(8, kChangePts, kNextPoint)) return;
+        if (call.callGuest(8, kChangePts, kNextPoint, {argIn(a2, as<AttractPed>(attractPedSaved)->currentPoint), argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(s0))})) return;
     }
 nextPoint:
     call.leave(a3, 0);
@@ -4758,18 +4638,14 @@ maybeRandom:
     call.leave64(ra, as<AttractPedGuardUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(a3) == 0)
         goto done;
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetRandNeighbor, kPickedLast)) return;
+    if (call.callGuest(8, kGetRandNeighbor, kPickedLast, {argIn64(a0, call.reg64(s0))})) return;
 pickedLast:
     {
         const uint64_t attractPed2 = call.reg64(s0);
         const uint64_t current = call.reg64(v0);
         const uint32_t currentPoint = as<AttractPed>(static_cast<uint32_t>(attractPed2))->currentPoint;
-        call.leave64(a0, attractPed2);
-        call.leave64(a1, current);
-        call.leave(a2, currentPoint);
+        if (call.callGuest(8, kChangePts, kArrived, {argIn64(a0, attractPed2), argIn64(a1, current), argIn(a2, currentPoint)})) return;
     }
-    if (call.callGuest(8, kChangePts, kArrived)) return;
 arrived:
     call.leave64(ra, as<AttractPedGuardUpdateStateFrame>(call.sp())->savedRa);
 done:
@@ -5175,9 +5051,7 @@ closest:
     if (bozo::fcond(ctx))
     {
         f[12] = 0x4032b8c3u; // 2.79253f
-        call.move(a1, s2);
-        call.leave(a2, vehicle + 0x1d0);
-        if (call.callGuest(8, kIsTargetInFOV, kSeenNear)) return;
+        if (call.callGuest(8, kIsTargetInFOV, kSeenNear, {argIn64(a1, call.reg64(s2)), argIn(a2, vehicle + 0x1d0)})) return;
     seenNear:
         if (call.reg64(v0) != 0)
         {
@@ -5230,10 +5104,7 @@ inReach:
     if (call.reg64(v0) == 0)
         goto noVehicle;
     call.leave(s2, call.reg(s2) + 0x10);
-    call.leave(a1, call.read<uint32_t>(vehicle + 0x2018));
-    call.move(a0, s1);
-    call.move(a2, s2);
-    if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle)) return;
+    if (call.callGuest(8, kIsTargetInFOV, kSeenByVehicle, {argIn(a1, call.read<uint32_t>(vehicle + 0x2018)), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
 seenByVehicle:
     call.leave(v1, as<AttractPed>(self)->state);
     if (call.reg64(v0) == 0)
@@ -5254,9 +5125,7 @@ seenByVehicle:
 flee:
      if (call.callGuest(8, kChangePts, kLeftPoint)) return;
 leftPoint:
-    call.move(a0, s1);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSetState, kFleeing)) return;
+    if (call.callGuest(8, kSetState, kFleeing, {argIn64(a0, call.reg64(s1)), argIn(a1, 2)})) return;
 fleeing:
     call.leave(v1, as<AttractPed>(self)->state);
     goto paceOne;
@@ -5273,8 +5142,7 @@ calm:
     }
     if (wide(v0Value4) == 0)
         goto paceOne;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSetState, kCalmed)) return;
+    if (call.callGuest(8, kSetState, kCalmed, {argIn(a1, 0)})) return;
 calmed:
     call.leave(v1, as<AttractPed>(self)->state);
     goto paceOne;
@@ -5298,8 +5166,7 @@ pace:
         call.move(a0, s1);
         if (!bozo::fcond(ctx))
             goto started;
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSetState, kStopped)) return;
+        if (call.callGuest(8, kSetState, kStopped, {argIn(a1, 0)})) return;
     stopped:
         call.leave(a1, as<AttractPed>(self)->currentPoint);
         goto measure;
@@ -5322,14 +5189,12 @@ pace:
     call.move(a0, s1);
     if (bozo::fcond(ctx))
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kSetState, kStarted)) return;
+        if (call.callGuest(8, kSetState, kStarted, {argIn(a1, 1)})) return;
     }
 started:
     call.leave(a1, as<AttractPed>(self)->currentPoint);
 measure:
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
+    if (call.callGuest(8, kMathfDist2Squared, kMeasured, {argIn64(a0, call.reg64(s2))})) return;
 measured:
     call.leave(at, 0x42440000); // 49.0f
     f[1] = 0x42440000u;
@@ -5337,18 +5202,14 @@ measured:
     as<AttractPed>(self)->pointDistSq = f[0];
     if (bozo::fcond(ctx))
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kGetRandNeighbor, kPicked)) return;
+        if (call.callGuest(8, kGetRandNeighbor, kPicked, {argIn64(a0, call.reg64(s1))})) return;
     picked:
         {
             const uint64_t attractPed2 = call.reg64(s1);
             const uint64_t current = call.reg64(v0);
             const uint32_t currentPoint = as<AttractPed>(static_cast<uint32_t>(attractPed2))->currentPoint;
-            call.leave64(a0, attractPed2);
-            call.leave64(a1, current);
-            call.leave(a2, currentPoint);
+            if (call.callGuest(8, kChangePts, kArrived, {argIn64(a0, attractPed2), argIn64(a1, current), argIn(a2, currentPoint)})) return;
         }
-        if (call.callGuest(8, kChangePts, kArrived)) return;
     }
 arrived:
     {
@@ -5490,10 +5351,7 @@ scaled:
     }
     if (call.callGuest(8, kTransformVector, kTransformed)) return;
 transformed:
-    call.move(a0, s1);
-    call.move(a1, s1);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMathfAddVector, kMoved)) return;
+    if (call.callGuest(8, kMathfAddVector, kMoved, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0))})) return;
 moved:
     positionZ3 = as<HierCsPool>(wordSaved)->positionZ;
     call.move(a0, s1);
@@ -5598,9 +5456,8 @@ gotId:
         f[12] = bozo::fdiv(ctx, f[0], f[12]);
         const uint32_t a0Value3 = call.reg(a0) + 0x10;
         const uint32_t handle = pedestrian3 + a0Value3;
-        call.leave(a0, handle);
+        if (call.callGuest(8, kAnimationSetSpeed, kAnimated, {argIn(a0, handle)})) return;
     }
-    if (call.callGuest(8, kAnimationSetSpeed, kAnimated)) return;
 animated:
     call.leave(v0, 1);
     as<AttractPed>(attractPedSaved)->groundTracked = 1u;
@@ -5618,8 +5475,7 @@ driftScaled:
 drifted:
     as<AttractPed>(attractPedSaved)->groundTracked = 0;
 reparent:
-    call.move(a0, s3);
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn64(a0, call.reg64(s3))})) return;
 reparented:
     call.leave64(ra, as<AttractPedUpdateTransFrame>(call.sp())->savedRa);
     call.leave64(s3, as<AttractPedUpdateTransFrame>(call.sp())->savedS3);
@@ -5729,9 +5585,7 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
         if (c)
             goto notModeOne;
     }
-    call.move(a1, s2);
-    call.leave(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex));
-    if (call.callGuest(8, kIsInteractiveAVehicle, kModeOne)) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kModeOne, {argIn64(a1, call.reg64(s2)), argIn(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex))})) return;
 modeOne:
     {
         const bool c = call.reg64(v0) == 0;
@@ -5771,9 +5625,7 @@ notModeOne:
     call.leave(v0, call.reg(a1) - 0x2);
     if (call.reg64(a1) != call.reg64(v1))
         goto otherModes;
-    call.move(a1, s2);
-    call.leave(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex));
-    if (call.callGuest(8, kIsInteractiveAVehicle, kModeTwo)) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kModeTwo, {argIn64(a1, call.reg64(s2)), argIn(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex))})) return;
 modeTwo:
     call.leave(v1, as<AttractPedTakeHitFrame>(call.sp())->shooterIndex);
     if (call.reg64(v0) == 0)
@@ -5795,8 +5647,7 @@ modeTwo:
     if (wide(active2) != 0)
         goto toHit;
 burn:
-    call.move(a0, s0);
-    if (call.callGuest(8, kKillPed, kKilled)) return;
+    if (call.callGuest(8, kKillPed, kKilled, {argIn64(a0, call.reg64(s0))})) return;
 killed:
     {
         const uint32_t pedestrian = as<AttractPed>(attractPedSaved)->pedestrian;
@@ -5806,11 +5657,8 @@ killed:
         const uint32_t cs = as<Pedestrian>(pedestrian)->cs;
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(v0, pedestrian);
-        call.leave(a0, game2);
-        call.leave64(a1, vehicle2);
-        call.leave(a2, csPlus16);
+        if (call.callGuest(8, kSpawnBurningPed, kBurning, {argIn(a0, game2), argIn64(a1, vehicle2), argIn(a2, csPlus16)})) return;
     }
-    if (call.callGuest(8, kSpawnBurningPed, kBurning)) return;
 burning:
     call.leave64(ra, as<AttractPedTakeHitFrame>(call.sp())->savedRa);
     goto restore;
@@ -5823,15 +5671,10 @@ toHit:
         f[13] = 0u;
         f[15] = 0u;
         call.leave(at, 0x40a00000);
-        call.leave64(a0, a0Value2);
+        if (call.callGuest(8, kMathfSetFVector, kPush, {argIn64(a0, a0Value2)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kPush)) return;
 push:
-    call.move(a1, s3);
-    call.move(a2, s4);
-    call.move(a3, s2);
-    call.move(a0, s0);
-    if (call.callGuest(8, kCorpseTakeHit, kHit)) return;
+    if (call.callGuest(8, kCorpseTakeHit, kHit, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s4)), argIn64(a3, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
 hit:
     {
         const uint32_t pedestrian2 = as<AttractPed>(attractPedSaved)->pedestrian;
@@ -5843,14 +5686,8 @@ hit:
         const uint32_t cs2Plus32 = cs2 + 0x20;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, pedestrian2);
-        call.leave(a0, cs2Plus16);
-        call.leave(a1, cs2Plus32);
-        call.leave(a2, 0x3c);
-        call.leave64(a3, a3Value2);
-        call.leave(t0, 0);
-        call.leave(t1, 0);
+        if (call.callGuest(8, kParticleCreateFx, kEffect, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn(a2, 0x3c), argIn64(a3, a3Value2), argIn(t0, 0), argIn(t1, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kEffect)) return;
 effect:
     call.write<uint32_t>(attractPedSaved + 0x10, call.reg(v0));
     goto done;
@@ -5948,14 +5785,12 @@ otherModes:
 debrisAsk:
     call.move(a1, s2);
 debrisAskWho:
-    call.leave(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex));
-    if (call.callGuest(8, kIsInteractiveAVehicle, kDebrisCheck)) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kDebrisCheck, {argIn(a2, call.sp() + offsetof(AttractPedTakeHitFrame, shooterIndex))})) return;
 debrisCheck:
     call.move(a0, s0);
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kKillPed, kKilledDebris)) return;
+        if (call.callGuest(8, kKillPed, kKilledDebris, {argIn64(a0, call.reg64(s0))})) return;
     killedDebris:
         {
             const uint32_t pedestrian3 = as<AttractPed>(attractPedSaved)->pedestrian;
@@ -5974,31 +5809,19 @@ debrisCheck:
             f[15] = 0x3ca3d70au; // 0.02f
             call.leave(v0, v0Value8);
             call.leave64(v1, 0x8000ull);
-            call.leave(a0, game3);
-            call.leave(a1, halDebrisNode);
-            call.leave(a2, cs3Plus16);
-            call.leave(a3, a3Value3);
-            call.leave(t0, 0);
-            call.leave(t1, 0x168);
+            if (call.callGuest(8, kBlowDebris, kBlown, {argIn(a0, game3), argIn(a1, halDebrisNode), argIn(a2, cs3Plus16), argIn(a3, a3Value3), argIn(t0, 0), argIn(t1, 0x168)})) return;
         }
-        if (call.callGuest(8, kBlowDebris, kBlown)) return;
     blown:
         call.leave64(ra, as<AttractPedTakeHitFrame>(call.sp())->savedRa);
         goto restore;
     }
 plainHit:
-    call.move(a1, s3);
-    call.move(a2, s4);
-    call.move(a3, s2);
-    if (call.callGuest(8, kCorpseTakeHit, kHitPlain)) return;
+    if (call.callGuest(8, kCorpseTakeHit, kHitPlain, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s4)), argIn64(a3, call.reg64(s2))})) return;
 hitPlain:
     call.leave64(ra, as<AttractPedTakeHitFrame>(call.sp())->savedRa);
     goto restore;
 otherHit:
-    call.move(a1, s3);
-    call.move(a2, s4);
-    call.move(a3, s2);
-    if (call.callGuest(8, kCorpseTakeHit, kDone)) return;
+    if (call.callGuest(8, kCorpseTakeHit, kDone, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s4)), argIn64(a3, call.reg64(s2))})) return;
 done:
     call.leave64(ra, as<AttractPedTakeHitFrame>(call.sp())->savedRa);
 restore:
@@ -6171,9 +5994,7 @@ measured:
     if (bozo::fcond(ctx))
         goto cancelled;
     f[12] = 0x3f8192c0u; // 1.01229f
-    call.move(a0, s2);
-    call.move(a2, s3);
-    if (call.callGuest(8, kIsTargetInFOV, kSeen)) return;
+    if (call.callGuest(8, kIsTargetInFOV, kSeen, {argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(s3))})) return;
 seen:
     {
         const bool c = call.reg64(v0) != 0;
@@ -6222,10 +6043,8 @@ regen:
         call.leave(at, 0x3f800000);
         call.leave(v0, 0xfffffff8u);
         call.leave64(v1, v1Value9);
-        call.leave(a0, a0Value5);
-        call.leave64(a1, a1Value4);
+        if (call.callGuest(8, kSetVectorW, kUp, {argIn(a0, a0Value5), argIn64(a1, a1Value4)})) return;
     }
-    if (call.callGuest(8, kSetVectorW, kUp)) return;
 up:
     {
         const uint32_t pedestrian = as<AttractPed>(attractPedSaved)->pedestrian;
@@ -6308,15 +6127,11 @@ nodeCleared:
     if (call.callGuest(8, kSetVector, kCleared)) return;
 cleared:
     f[12] = as<HierCsPool>(hierCsPool)->yaw;
-    call.leave(a0, hierCsPool + 0x20);
-    if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
+    if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, hierCsPool + 0x20)})) return;
 rotated:
-    call.leave(a1, as<AttractPed>(attractPedSaved)->currentPoint);
-    call.leave(a0, hierCsPool + 0x10);
-    if (call.callGuest(8, kMathfCopyVector, kPlaced)) return;
+    if (call.callGuest(8, kMathfCopyVector, kPlaced, {argIn(a1, as<AttractPed>(attractPedSaved)->currentPoint), argIn(a0, hierCsPool + 0x10)})) return;
 placed:
-    call.leave(a0, as<AttractPed>(attractPedSaved)->pedestrian);
-    if (call.callGuest(8, kSnapToGround, kSnapped)) return;
+    if (call.callGuest(8, kSnapToGround, kSnapped, {argIn(a0, as<AttractPed>(attractPedSaved)->pedestrian)})) return;
 snapped:
     call.move(a0, s1);
     call.leave64(ra, as<AttractPedRegenPedFrame>(call.sp())->savedRa);

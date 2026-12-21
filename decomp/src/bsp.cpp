@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/HdCurStack.h"
 using tmb::decomp::records::HdCurStack;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hierbsp.h"
 #include <bit>
 using tmb::decomp::as;
@@ -49,9 +51,7 @@ TMB_ROUTINE(0x201310, "bspVecTest__FP8_hierbspP8_fvectorT1P10_bspresult", calls,
 TMB_ROUTINE(0x201650, "bspVecTest__FP8_hierbspP12_linesegmentP10_bspresult", calls, none)
 {
     const uint32_t linesegment = call.arg(1);
-    call.move(a3, a2);
-    call.leave(a2, linesegment + 0x10);
-    call.jumpGuest(kVecTest);
+    call.jumpGuest(kVecTest, {argIn64(a3, call.reg64(a2)), argIn(a2, linesegment + 0x10)});
 }
 
 // unsigned short bspPointTest(_hierbsp *node, _fvector *point): down the tree from node, by the side of each node's
@@ -128,9 +128,7 @@ TMB_ROUTINE(0x2016d0, "bspTestChild__FP8_hierbspsP8_fvectorT2P10_bspresult", cal
     call.move(a3, t0);
     if (call.reg64(a0) != 0)
     {
-        call.move(a1, a2);
-        call.move(a2, v0);
-        call.jumpGuest(kBspVecTest);
+        call.jumpGuest(kBspVecTest, {argIn64(a1, call.reg64(a2)), argIn64(a2, call.reg64(v0))});
         return;
     }
     const uint32_t result = call.reg(a3);
@@ -520,8 +518,7 @@ hit:
     call.write<uint32_t>(call.reg(result) + 0x24, distanceTo2);
     if (wide(pointTree) != 0)
     {
-        call.leave(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY));
-        if (call.callGuest(8, kBspPointTest, kPointTested)) return;
+        if (call.callGuest(8, kBspPointTest, kPointTested, {argIn(a1, call.sp() + offsetof(BspVecTestInFrame, crossXY))})) return;
     pointTested:
         call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
     }

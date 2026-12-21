@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/hierhead.h"
 #include "records/HierCsPool.h"
@@ -196,8 +198,7 @@ TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
             call.leave(v0, low);
             if (!low)
             {
-                call.leave64(a1, 0);
-                if (call.callGuest(8, kHierSetSwitch, kRightOff))
+                if (call.callGuest(8, kHierSetSwitch, kRightOff, {argIn64(a1, 0)}))
                     return;
             }
         }
@@ -252,8 +253,7 @@ namespace
                 call.write<uint32_t>(vehicle + myTimer, 0);
                 if (mine == 0)
                     return close();
-                call.move(a0, s0);
-                if (call.callGuest(8, kBlinkerOffState, offState))
+                if (call.callGuest(8, kBlinkerOffState, offState, {argIn64(a0, call.reg64(s0))}))
                     return;
                 path = kOff;
             }
@@ -268,8 +268,7 @@ namespace
                     call.leave(v0, child);
                     if (child != 0)
                     {
-                        call.leave64(a1, 0);
-                        if (call.callGuest(8, kHierSetSwitch, otherCleared))
+                        if (call.callGuest(8, kHierSetSwitch, otherCleared, {argIn64(a1, 0)}))
                             return;
                         path = kOnCleared;
                     }
@@ -555,8 +554,7 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
         }
         if (timer != 0)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kUpdateBlinkers, kBlinked))
+            if (call.callGuest(8, kUpdateBlinkers, kBlinked, {argIn64(a0, call.reg64(s0))}))
                 return;
         }
         break;
@@ -585,8 +583,7 @@ TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
         }
         else
         {
-            call.leave(a0, as<Vehicle>(vehicle)->fodderDriver);
-            if (call.callGuest(8, kUpdateSteering, kSteered))
+            if (call.callGuest(8, kUpdateSteering, kSteered, {argIn(a0, as<Vehicle>(vehicle)->fodderDriver)}))
                 return;
             steered = true;
         }
@@ -895,9 +892,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
     // A blinker switch set to the on state (v0; also the damage switch's child, s1).
     const auto setOn = [&](uint32_t switchAt, uint32_t back) {
         call.move(s1, v0);
-        call.leave(a0, call.read<uint32_t>(self + switchAt));
-        call.move(a1, s1);
-        return call.callGuest(8, kHierSetSwitch, back);
+        return call.callGuest(8, kHierSetSwitch, back, {argIn(a0, call.read<uint32_t>(self + switchAt)), argIn64(a1, call.reg64(s1))});
     };
     // A blinker turned off (its turn signal (false)): kSkipped without a switch.
     const auto signalOff = [&](uint32_t switchAt, uint32_t signal, uint32_t back) {
@@ -911,9 +906,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
         return call.callGuest(8, signal, back) ? kLeft : kCalled;
     };
     const auto switchOff = [&](uint32_t switchAt, uint32_t back) {
-        call.leave(a0, call.read<uint32_t>(self + switchAt));
-        call.leave64(a1, 0);
-        return call.callGuest(8, kHierSetSwitch, back);
+        return call.callGuest(8, kHierSetSwitch, back, {argIn(a0, call.read<uint32_t>(self + switchAt)), argIn64(a1, 0)});
     };
     for (;;)
     {
@@ -967,8 +960,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
                 // 0 or less.
                 if (light != 0)
                 {
-                    call.leave64(a1, 0);
-                    if (call.callGuest(8, kHierSetSwitch, kLightOff))
+                    if (call.callGuest(8, kHierSetSwitch, kLightOff, {argIn64(a1, 0)}))
                         return;
                 }
                 stage = kAfterLightOff;
@@ -981,8 +973,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
                 call.leave(v0, child);
                 if (child == 1)
                 {
-                    call.leave(a1, 2);
-                    if (call.callGuest(8, kHierSetSwitch, kLightSet))
+                    if (call.callGuest(8, kHierSetSwitch, kLightSet, {argIn(a1, 2)}))
                         return;
                 }
             }
@@ -1040,14 +1031,11 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
                 return;
             [[fallthrough]];
         case kAfterRightOff:
-            call.leave(a0, self + 0x2b20);
-            if (call.callGuest(8, kStopFodderEngine, kEngineStopped))
+            if (call.callGuest(8, kStopFodderEngine, kEngineStopped, {argIn(a0, self + 0x2b20)}))
                 return;
             [[fallthrough]];
         case kSetDamage:
-            call.leave(a0, call.read<uint32_t>(self + kDamageSwitch));
-            call.move(a1, s1);
-            if (call.callGuest(8, kHierSetSwitch, kDamageSet))
+            if (call.callGuest(8, kHierSetSwitch, kDamageSet, {argIn(a0, call.read<uint32_t>(self + kDamageSwitch)), argIn64(a1, call.reg64(s1))}))
                 return;
             [[fallthrough]];
         case kEnd:
@@ -1097,8 +1085,7 @@ TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
     };
     // A roll of mathfRand(0, 1000).
     const auto roll = [&](uint32_t back) {
-        call.leave(a1, 1000);
-        return call.callGuest(8, kMathfRand, back);
+        return call.callGuest(8, kMathfRand, back, {argIn(a1, 1000)});
     };
     uint32_t rolled = 0; // which chance was rolled
     switch (call.from)
@@ -1241,11 +1228,8 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             const uint32_t a2Value = element<&Camera::cs>(v1Value + 0x42a0) + 0x10;
             const uint64_t s2Value = call.reg64(s2);
             call.leave(v1, v1Value);
-            call.leave64(a0, a0Value);
-            call.leave64(a1, s2Value);
-            call.leave(a2, a2Value);
+            return call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, a0Value), argIn64(a1, s2Value), argIn(a2, a2Value)});
         }
-        return call.callGuest(8, kMathfSubVector, kSubtracted);
     };
     bool clear = false;
     switch (call.from)
@@ -1379,21 +1363,15 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     switch (call.from)
     {
     default:
-        call.move(a0, s3);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kVehicleEnable, kEnabled))
+        if (call.callGuest(8, kVehicleEnable, kEnabled, {argIn64(a0, call.reg64(s3)), argIn(a1, 3)}))
             return;
         [[fallthrough]];
     case kEnabled:
-        call.move(a0, s3);
-        if (call.callGuest(8, kVehicleResetStrength, kReset))
+        if (call.callGuest(8, kVehicleResetStrength, kReset, {argIn64(a0, call.reg64(s3))}))
             return;
         [[fallthrough]];
     case kReset:
-        call.leave(a0, as<Vehicle>(self)->fodderDriver);
-        call.move(a1, s3);
-        call.move(a2, s4);
-        if (call.callGuest(8, kInitToPoint, kStarted))
+        if (call.callGuest(8, kInitToPoint, kStarted, {argIn(a0, as<Vehicle>(self)->fodderDriver), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s4))}))
             return;
         [[fallthrough]];
     case kStarted:
@@ -1624,12 +1602,9 @@ TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
     as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedS1 = call.reg64(s1);
     if (call.callGuest(8, kHighwayFodderSetHeadlights, kAfterHighwayFodderSetHeadlights)) return;
 afterHighwayFodderSetHeadlights:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kAfterVehicleSaveAndClearPadFlags)) return;
+    if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kAfterVehicleSaveAndClearPadFlags, {argIn64(a0, call.reg64(s0))})) return;
 afterVehicleSaveAndClearPadFlags:
-    call.leave(a0, 0x80);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput1)) return;
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput1, {argIn(a0, 0x80), argIn(a1, 1)})) return;
 afterInputGetInput1:
     call.leave(a0, 0x20);
     if (call.reg64(v0) != 0)
@@ -1639,8 +1614,7 @@ afterInputGetInput1:
         call.move(a0, s0);
         if (wide(rightBlinkTimer) != 0)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
+            if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1, {argIn(a1, 0)})) return;
         }
     afterFodderRightTurnSignal1:
         leftBlinkTimer = as<Vehicle>(self)->leftBlinkTimer;
@@ -1648,16 +1622,13 @@ afterInputGetInput1:
         call.leave(a0, 0x2000);
         if (wide(leftBlinkTimer) != 0)
             goto checkBrake;
-        call.move(a0, s0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal1)) return;
+        if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal1, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
     afterFodderLeftTurnSignal1:
         call.leave(a0, 0x2000);
     }
     else
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2)) return;
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2, {argIn(a1, 1)})) return;
     afterInputGetInput2:
         if (call.reg64(v0) == 0)
         {
@@ -1670,8 +1641,7 @@ afterInputGetInput1:
             call.move(a0, s0);
             if (wide(leftBlinkTimer2) != 0)
             {
-                call.leave(a1, 0);
-                if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
+                if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2, {argIn(a1, 0)})) return;
             }
         afterFodderLeftTurnSignal2:
             rightBlinkTimer2 = as<Vehicle>(self)->rightBlinkTimer;
@@ -1679,9 +1649,7 @@ afterInputGetInput1:
             call.leave(a0, 0x2000);
             if (wide(rightBlinkTimer2) != 0)
                 goto checkBrake;
-            call.move(a0, s0);
-            call.leave(a1, 1);
-            if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal2)) return;
+            if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal2, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
         afterFodderRightTurnSignal2:
             call.leave(a0, 0x2000);
             goto checkBrake;
@@ -1689,14 +1657,12 @@ afterInputGetInput1:
         call.leave(a0, 0x2000);
     }
 checkBrake:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput3)) return;
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput3, {argIn(a1, 1)})) return;
 afterInputGetInput3:
     call.move(a0, s0);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kFodderBrakeLights, kAfterFodderBrakeLights)) return;
+        if (call.callGuest(8, kFodderBrakeLights, kAfterFodderBrakeLights, {argIn(a1, 1)})) return;
     afterFodderBrakeLights:
         call.leave(a0, 0x1000);
     }
@@ -1705,8 +1671,7 @@ afterInputGetInput3:
         as<Vehicle>(self)->braking = 0;
         call.leave(a0, 0x1000);
     }
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput4)) return;
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput4, {argIn(a1, 1)})) return;
 afterInputGetInput4:
     call.leave(a0, 0x4000);
     if (call.reg64(v0) != 0)
@@ -1718,15 +1683,13 @@ afterInputGetInput4:
             call.leave64(a0, 0 | 0x8000ull);
             goto checkCycle;
         }
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1, {argIn(a1, 1)})) return;
     afterHierSetSwitch1:
         call.leave64(a0, 0 | 0x8000ull);
     }
     else
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5)) return;
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5, {argIn(a1, 1)})) return;
     afterInputGetInput5:
         call.leave64(a0, 0 | 0x8000ull);
         if (call.reg64(v0) != 0)
@@ -1738,15 +1701,13 @@ afterInputGetInput4:
                 call.leave64(a0, 0 | 0x8000ull);
                 goto checkCycle;
             }
-            call.leave(a1, 0);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a1, 0)})) return;
         afterHierSetSwitch2:
             call.leave64(a0, 0 | 0x8000ull);
         }
     }
 checkCycle:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput6)) return;
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput6, {argIn(a1, 1)})) return;
 afterInputGetInput6:
     call.leave64(a0, 0 | 0x8000ull);
     if (call.reg64(v0) == 0)
@@ -1849,8 +1810,7 @@ showSwitch:
             call.leave(a0, as<Vehicle>(self)->headlightSwitch);
             goto showHeadlights;
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a1, 0)})) return;
     afterHierSetSwitch3:
         call.leave(a0, as<Vehicle>(self)->headlightSwitch);
     }
@@ -1860,8 +1820,7 @@ showHeadlights:
         call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
         goto blinkers;
     }
-    call.leave(a1, sdata->whichChild_796);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a1, sdata->whichChild_796)})) return;
 afterHierSetSwitch4:
     as<Vehicle>(self)->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
@@ -1896,8 +1855,7 @@ checkRightSwitch:
             call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
             goto showRight;
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5, {argIn(a1, 0)})) return;
     afterHierSetSwitch5:
         call.leave(a0, as<Vehicle>(self)->rightSignalSwitch);
     }
@@ -1907,8 +1865,7 @@ showRight:
         call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
         goto blinkers;
     }
-    call.leave(a1, sdata->whichChild_796);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6, {argIn(a1, sdata->whichChild_796)})) return;
 afterHierSetSwitch6:
     as<Vehicle>(self)->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
@@ -1922,8 +1879,7 @@ afterHierSetSwitch6:
     }
 printChild:
     // type: v0 hierswitch
-    call.leave(a2, as<hierswitch>(call.reg(v0))->childCount);
-    if (call.callGuest(8, kPrintf21d1c8, kAfterPrintBlinker)) return;
+    if (call.callGuest(8, kPrintf21d1c8, kAfterPrintBlinker, {argIn(a2, as<hierswitch>(call.reg(v0))->childCount)})) return;
 afterPrintBlinker:
     call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
     goto blinkers;
@@ -1948,8 +1904,7 @@ checkLeftSwitch:
             call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
             goto showLeft;
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7, {argIn(a1, 0)})) return;
     afterHierSetSwitch7:
         call.leave(a0, as<Vehicle>(self)->leftSignalSwitch);
     }
@@ -1959,8 +1914,7 @@ showLeft:
         call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
         goto blinkers;
     }
-    call.leave(a1, sdata->whichChild_796);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8, {argIn(a1, sdata->whichChild_796)})) return;
 afterHierSetSwitch8:
     as<Vehicle>(self)->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
@@ -1971,11 +1925,8 @@ afterHierSetSwitch8:
         const uint32_t whichChild_7964 = sdata->whichChild_796;
         const uint32_t childCount4 = as<hierswitch>(hierswitch5)->childCount;
         call.leave(v0, hierswitch5);
-        call.leave(a0, 0x4e51a8u);
-        call.leave(a1, whichChild_7964);
-        call.leave(a2, childCount4);
+        if (call.callGuest(8, kPrintf21d1c8, kAfterPrintLeft, {argIn(a0, 0x4e51a8u), argIn(a1, whichChild_7964), argIn(a2, childCount4)})) return;
     }
-    if (call.callGuest(8, kPrintf21d1c8, kAfterPrintLeft)) return;
 afterPrintLeft:
     whichChild_79611 = sdata->whichChild_796;
     call.leave(v1, whichChild_79611);
@@ -1985,15 +1936,13 @@ afterPrintLeft:
         goto blinkers;
     }
     {
-        call.leave(a0, 0x4fa9a0u);
+        if (call.callGuest(8, kPrintf21d1c8, kAfterPrintNewline, {argIn(a0, 0x4fa9a0u)})) return;
     }
-    if (call.callGuest(8, kPrintf21d1c8, kAfterPrintNewline)) return;
 afterPrintNewline:
     call.leave(v0, as<Vehicle>(self)->leftBlinkTimer);
     goto blinkers;
 rearm:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput7)) return;
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput7, {argIn(a1, 1)})) return;
 afterInputGetInput7:
     if (call.reg64(v0) != 0)
     {
@@ -2014,8 +1963,7 @@ blinkers:
             goto brakes;
         }
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kFodderUpdateBlinkers, kAfterFodderUpdateBlinkers)) return;
+    if (call.callGuest(8, kFodderUpdateBlinkers, kAfterFodderUpdateBlinkers, {argIn64(a0, call.reg64(s0))})) return;
 afterFodderUpdateBlinkers:
     call.leave(v0, as<Vehicle>(self)->brakeLightTimer);
 brakes:
@@ -2025,8 +1973,7 @@ brakes:
     }
     else
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kFodderUpdateBrakeLights, kAfterFodderUpdateBrakeLights)) return;
+        if (call.callGuest(8, kFodderUpdateBrakeLights, kAfterFodderUpdateBrakeLights, {argIn64(a0, call.reg64(s0))})) return;
     afterFodderUpdateBrakeLights:
         call.leave(v0, as<Vehicle>(self)->wallSpin);
     }
@@ -2045,8 +1992,7 @@ brakes:
         call.leave64(ra, as<VehicleHighwayFodderUpdateInputsFrame>(call.sp())->savedRa);
         goto exit;
     }
-    call.leave(a0, as<Vehicle>(self)->highwayDriver);
-    if (call.callGuest(8, kUpdateSteering, kAfterUpdateSteering)) return;
+    if (call.callGuest(8, kUpdateSteering, kAfterUpdateSteering, {argIn(a0, as<Vehicle>(self)->highwayDriver)})) return;
 afterUpdateSteering:
     {
         const uint32_t contactMode = as<Vehicle>(self)->contactMode;

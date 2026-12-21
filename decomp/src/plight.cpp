@@ -5,6 +5,8 @@
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -311,13 +313,11 @@ TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
             return;
         [[fallthrough]];
     case kSecond:
-        call.move(a0, v0);
-        if (call.callGuest(8, kSqrt, kRooted))
+        if (call.callGuest(8, kSqrt, kRooted, {argIn64(a0, call.reg64(v0))}))
             return;
         [[fallthrough]];
     case kRooted:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kLength))
+        if (call.callGuest(8, kDptofp, kLength, {argIn64(a0, call.reg64(v0))}))
             return;
         [[fallthrough]];
     case kLength:
@@ -794,8 +794,7 @@ TMB_ROUTINE(0x1eb7b8, "plightTest__Fv", calls, v0)
     case kCreated:
         call.move(s0, v0);
         f[12] = sdata->ptLightRange;
-        call.move(a0, s0);
-        if (call.callGuest(8, drw_kPlightSetRange, kRanged))
+        if (call.callGuest(8, drw_kPlightSetRange, kRanged, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kRanged:
@@ -1123,10 +1122,7 @@ afterInverseTransform1:
     if (bozo::fcond(ctx))
     {
         call.leave(s1, call.sp() + offsetof(PlightInObjectFrame, spotDirX));
-        call.leave(a0, as<PlightInObjectFrame>(call.sp())->matrix);
-        call.leave(a1, call.reg(s0) + 0x10);
-        call.move(a2, s1);
-        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2)) return;
+        if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2, {argIn(a0, as<PlightInObjectFrame>(call.sp())->matrix), argIn(a1, call.reg(s0) + 0x10), argIn64(a2, call.reg64(s1))})) return;
     afterInverseTransform2:
         f[20] = 0;
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x38));
@@ -1195,9 +1191,7 @@ afterInverseTransform1:
                 goto kept;
             }
         }
-        call.move(a0, s1);
-        call.leave(a1, call.sp() + offsetof(PlightInObjectFrame, reachX));
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct, {argIn64(a0, call.reg64(s1)), argIn(a1, call.sp() + offsetof(PlightInObjectFrame, reachX))})) return;
     afterMathfDotProduct:
         {
             const uint32_t sum6 = bozo::fadd(ctx, f[0], f[21]);
@@ -1816,9 +1810,7 @@ searchLoop:
     f[12] = call.read<uint32_t>(call.reg(distance));
     if (call.callGuest(8, kFptodp, kHaveDouble)) return;
 haveDouble:
-    call.move(a0, v0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kDpcmp, kCompared)) return;
+    if (call.callGuest(8, kDpcmp, kCompared, {argIn64(a0, call.reg64(v0)), argIn(a1, 0)})) return;
 compared:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {

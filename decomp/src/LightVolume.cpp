@@ -4,6 +4,8 @@
 #include "records/TexInfo.h"
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::TexInfo;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TexRecord.h"
 #include "records/hierlightvolume.h"
 #include <bit>
@@ -55,8 +57,7 @@ TMB_ROUTINE(0x1da0b8, "getLightVolWeight__FP16_hierlightvolumeP8_fvector", calls
             call.close64(0x20, {{ra, 0x10}});
             return;
         }
-        call.leave(a2, call.sp());
-        if (call.callGuest(8, kSetColor, kColored))
+        if (call.callGuest(8, kSetColor, kColored, {argIn(a2, call.sp())}))
             return;
     }
     else if (call.from != kColored)
@@ -455,15 +456,12 @@ readTexel:
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
     call.move(s0, v0);
-    call.move(a1, s1);
-    call.move(a0, s0);
-    if (call.callGuest(8, kDpcmp, kAfterDpcmp1)) return;
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp1, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
 afterDpcmp1:
     call.move(a1, s0);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kDpsub, kAfterDpsub1)) return;
+        if (call.callGuest(8, kDpsub, kAfterDpsub1, {argIn64(a0, call.reg64(s1))})) return;
     afterDpsub1:
         call.move(s0, v0);
     }
@@ -476,8 +474,7 @@ afterDpcmp1:
     }
     if (call.callGuest(8, kDpsub, kAfterDpsub2)) return;
 afterDpsub2:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kAfterDptofp1)) return;
+    if (call.callGuest(8, kDptofp, kAfterDptofp1, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp1:
     f[22] = f[0];
     asInt4 = bozo::ps2f::toInt(f[21]);
@@ -493,9 +490,7 @@ afterDptofp1:
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
     call.move(s0, v0);
-    call.move(a1, s1);
-    call.move(a0, s0);
-    if (call.callGuest(8, kDpcmp, kAfterDpcmp2)) return;
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp2, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
 afterDpcmp2:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
@@ -503,18 +498,14 @@ afterDpcmp2:
     }
     else
     {
-        call.move(a1, s0);
-        call.move(a0, s1);
-        if (call.callGuest(8, kDpsub, kAfterDpsub3)) return;
+        if (call.callGuest(8, kDpsub, kAfterDpsub3, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
     afterDpsub3:
         call.move(s0, v0);
         call.move(a0, s2);
     }
-    call.move(a1, s0);
-    if (call.callGuest(8, kDpsub, kAfterDpsub4)) return;
+    if (call.callGuest(8, kDpsub, kAfterDpsub4, {argIn64(a1, call.reg64(s0))})) return;
 afterDpsub4:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kAfterDptofp2)) return;
+    if (call.callGuest(8, kDptofp, kAfterDptofp2, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp2:
     {
         f[2] = 0;

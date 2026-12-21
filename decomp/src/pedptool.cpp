@@ -4,6 +4,8 @@
 #include "records/PedPointFileGroup.h"
 using tmb::decomp::records::PedPointFile;
 using tmb::decomp::records::PedPointFileGroup;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -151,9 +153,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     }
     if (call.callGuest(8, kStrcpy, kNamed)) return;
 named:
-    call.move(a0, sp);
-    call.leave(a1, 0x900000);
-    if (call.callGuest(8, kFileReadf, kRead)) return;
+    if (call.callGuest(8, kFileReadf, kRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 read:
     call.leave(v1, 0xfffffffe);
     {
@@ -217,11 +217,8 @@ checkVersion:
     else
     {
         {
-            call.leave(a0, 0x4e74a0u);
-            call.leave64(a1, 0x7152000ull);
-            call.leave64(a2, 0x10242000ull);
+            if (call.callGuest(8, kPrintf, kConversionReported, {argIn(a0, 0x4e74a0u), argIn64(a1, 0x7152000ull), argIn64(a2, 0x10242000ull)})) return;
         }
-        if (call.callGuest(8, kPrintf, kConversionReported)) return;
     conversionReported:
         goto groups;
     }
@@ -280,11 +277,8 @@ groups:
     {
         {
             const uint64_t a1Value4 = wide(groupCount2) & 0xffull;
-            call.leave(a0, 0x4e7510u);
-            call.leave64(a1, a1Value4);
-            call.leave(a2, 0x14);
+            if (call.callGuest(8, kPrintf, kGroupsTrimmed, {argIn(a0, 0x4e7510u), argIn64(a1, a1Value4), argIn(a2, 0x14)})) return;
         }
-        if (call.callGuest(8, kPrintf, kGroupsTrimmed)) return;
     groupsTrimmed:
         call.leave(v1, 0x14);
         // type: s1 TheGame 0x19e2d0
@@ -311,10 +305,7 @@ groupLoop:
     }
     if (wide(v0Value3) == 0)
     {
-        call.leave64(a1, call.reg64(v1) & 0xffull);
-        call.leave(a0, call.reg(s7) + 0x7548);
-        call.leave(a2, 0x30);
-        if (call.callGuest(8, kPrintf, kPointsTrimmed)) return;
+        if (call.callGuest(8, kPrintf, kPointsTrimmed, {argIn64(a1, call.reg64(v1) & 0xffull), argIn(a0, call.reg(s7) + 0x7548), argIn(a2, 0x30)})) return;
     pointsTrimmed:
         // type: s1 TheGame 0x19e2e0
         fieldAt<&PedAttractGroup::pointCount>(pedWorldManager) = 0x30u;
@@ -332,10 +323,7 @@ spawnCount:
     }
     if (wide(spawnCount2Below19) == 0)
     {
-        call.leave64(a1, wide(spawnCount2) & 0xffull);
-        call.leave(a0, call.reg(s6) + 0x7580);
-        call.leave(a2, 0x12);
-        if (call.callGuest(8, kPrintf, kSpawnTrimmed)) return;
+        if (call.callGuest(8, kPrintf, kSpawnTrimmed, {argIn64(a1, wide(spawnCount2) & 0xffull), argIn(a0, call.reg(s6) + 0x7580), argIn(a2, 0x12)})) return;
     spawnTrimmed:
         call.leave(v1, 0x12);
         // type: s1 TheGame 0x19e2e0

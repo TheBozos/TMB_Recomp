@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/GameConst.h"
 #include "frames/suburb.h"
@@ -35,8 +37,7 @@ TMB_ROUTINE(0x187500, "SuburbUnlockCar__Fv", calls, none)
         a0 = 4
     };
     constexpr uint32_t kStartUnlock = 0x1256d0; // CarUnlock::startUnlock
-    call.leave(a0, sym::s_subCarUnlock);
-    call.jumpGuest(kStartUnlock);
+    call.jumpGuest(kStartUnlock, {argIn(a0, sym::s_subCarUnlock)});
 }
 
 // void suburbCleanupOnShutdown(): s_subCarUnlock.cleanup() (a tail jump, a0 the object).
@@ -47,8 +48,7 @@ TMB_ROUTINE(0x187510, "suburbCleanupOnShutdown__Fv", calls, none)
         a0 = 4
     };
     constexpr uint32_t kCleanup = 0x1256e0; // CarUnlock::cleanup
-    call.leave(a0, sym::s_subCarUnlock);
-    call.jumpGuest(kCleanup);
+    call.jumpGuest(kCleanup, {argIn(a0, sym::s_subCarUnlock)});
 }
 
 // void SuburbInitAfter(): thunderstormInit(), thunderstormCreate(&cloudPos, 300.0f), then clears four words of the
@@ -305,9 +305,8 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
     if (call.callGuest(8, kThunderstormUpdate, kAfterThunderstormUpdate)) return;
 afterThunderstormUpdate:
     {
-        call.leave(a0, sym::s_subCarUnlock.address);
+        if (call.callGuest(8, kCarUnlockUpdate, kAfterCarUnlockUpdate, {argIn(a0, sym::s_subCarUnlock.address)})) return;
     }
-    if (call.callGuest(8, kCarUnlockUpdate, kAfterCarUnlockUpdate)) return;
 afterCarUnlockUpdate:
     {
         const uint32_t game = sdata->game;
@@ -383,24 +382,16 @@ afterCarUnlockUpdate:
             call.leave(at, 0x41200000);
             call.leave(v0, v0Value3);
             call.leave64(v1, suburbBlastPoints2);
-            call.leave64(a0, suburbBlastPoints3);
-            call.leave64(a1, suburbBlastPoints4);
-            call.leave64(a2, suburbBlastPoints5);
-            call.leave64(a3, suburbBlastPoints6);
-            call.leave64(t0, suburbBlastPoints7);
-            call.leave64(t1, blastPoints02);
-            call.leave64(t2, suburbBlastPoints);
+            if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics, {argIn64(a0, suburbBlastPoints3), argIn64(a1, suburbBlastPoints4), argIn64(a2, suburbBlastPoints5), argIn64(a3, suburbBlastPoints6), argIn64(t0, suburbBlastPoints7), argIn64(t1, blastPoints02), argIn64(t2, suburbBlastPoints)})) return;
         }
-        if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics)) return;
     afterTimerGetCurTics:
         {
             f[23] = 0x41700000u;
             f[21] = 0;
             const uint64_t seed = call.reg64(v0);
             call.leave(at, 0x41700000);
-            call.leave64(a0, seed);
+            if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit, {argIn64(a0, seed)})) return;
         }
-        if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit)) return;
     afterMathfRandInit:
         {
             f[22] = 0xc1f00000u;
@@ -564,9 +555,8 @@ afterCarUnlockUpdate:
             // type: v1Value3 TheGame 0x1a8000
             fieldAt<&TheGame::levelAnimOn29c0>(v1Value3 + 0x29c0) = 0;
             call.leave(v1, v1Value3);
-            call.leave64(a0, s1Value2);
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, s1Value2)})) return;
         }
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
     afterMathfSetFVector:
         {
             const uint32_t game4 = sdata->game;
@@ -581,14 +571,8 @@ afterCarUnlockUpdate:
             f[15] = 0x3ca3d70au; // 0.02f
             call.leave(at, 0x3f400000);
             call.leave(v0, v0Value6);
-            call.leave(a0, game4);
-            call.leave(a1, suburbBlastNode);
-            call.leave64(a2, s0Value4);
-            call.leave64(a3, s1Value3);
-            call.leave(t0, 0);
-            call.leave(t1, 0x168);
+            if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game4), argIn(a1, suburbBlastNode), argIn64(a2, s0Value4), argIn64(a3, s1Value3), argIn(t0, 0), argIn(t1, 0x168)})) return;
         }
-        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
     }
 afterBlowDebris:
     call.leave64(ra, as<SuburbUpdateFrame>(call.sp())->savedRa);

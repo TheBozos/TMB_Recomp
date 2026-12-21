@@ -12,6 +12,7 @@
 using tmb::decomp::Call;
 using tmb::decomp::as;
 using tmb::decomp::records::FloatCell;
+using tmb::decomp::argIn;
 namespace ps2 = tmb::decomp::ps2;
 
 namespace
@@ -182,8 +183,7 @@ TMB_ROUTINE(0x1bff98, "boundFVector__FP8_fvector", calls, none)
             return;
         [[fallthrough]];
     case kX:
-        call.leave(a0, fvector + 4);
-        if (call.callGuest(8, kBoundFAngle, kY))
+        if (call.callGuest(8, kBoundFAngle, kY, {argIn(a0, fvector + 4)}))
             return;
         [[fallthrough]];
     case kY:

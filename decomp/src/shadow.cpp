@@ -4,6 +4,8 @@
 #include "records/HierCsPool.h"
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/ObjVuData.h"
 #include "records/PackedVec3.h"
 #include "records/hiergroup.h"
@@ -222,8 +224,7 @@ nextQuad:
         if (c)
             goto markRecord;
     }
-    call.leave(a0, call.reg(a0) + 0x7a98);
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, call.reg(a0) + 0x7a98)})) return;
 afterReport:
     call.leave64(ra, as<VehicleShadowInitFrame>(call.sp())->savedRa);
     call.leave(sp, call.sp() + 0x10);
@@ -294,8 +295,7 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
     }
     if (v0Value == 1ull)
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
+        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
     afterDbGetCSForModel:
         {
             carId = as<Vehicle>(call.reg(s2))->carId;
@@ -355,10 +355,8 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             const uint32_t v0Value6 = v0Value5 + call.reg(s0);
             const uint32_t shadowRocky2 = element<&GameData::shadowRocky>(v0Value6);
             call.leave(v0, v0Value6);
-            call.leave(a0, shadowRocky2);
-            call.leave(a1, 1);
+            if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn(a0, shadowRocky2), argIn(a1, 1)})) return;
         }
-        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
     afterHierSetCsDrawMe:
         {
             const uint32_t carId2 = as<Vehicle>(call.reg(s2))->carId;
@@ -367,9 +365,8 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             const uint32_t shadowRocky3 = element<&GameData::shadowRocky>(v0Value8);
             const uint32_t shadowRocky3Plus32 = shadowRocky3 + 0x20;
             call.leave(v0, v0Value8);
-            call.leave(a0, shadowRocky3Plus32);
+            if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix, {argIn(a0, shadowRocky3Plus32)})) return;
         }
-        if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
     afterMathfUnitMatrix:
         {
             const uint32_t flags = as<hiergroup>(call.reg(s1))->flags;
@@ -431,8 +428,7 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
     }
     if (v0Value == 1ull)
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
+        if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
     afterDbGetCSForModel:
         {
             carId = as<Vehicle>(call.reg(s2))->carId;
@@ -496,10 +492,8 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
             const uint32_t v0Value6 = v0Value5 + call.reg(s0);
             const uint32_t shadowMinion2 = element<&GameData::shadowMinion>(v0Value6);
             call.leave(v0, v0Value6);
-            call.leave(a0, shadowMinion2);
-            call.leave(a1, 1);
+            if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn(a0, shadowMinion2), argIn(a1, 1)})) return;
         }
-        if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
     afterHierSetCsDrawMe:
         // type: s0 GameData 0x22e28
         {
@@ -509,9 +503,8 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
             const uint32_t shadowMinion3 = element<&GameData::shadowMinion>(v0Value8);
             const uint32_t shadowMinion3Plus32 = shadowMinion3 + 0x20;
             call.leave(v0, v0Value8);
-            call.leave(a0, shadowMinion3Plus32);
+            if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix, {argIn(a0, shadowMinion3Plus32)})) return;
         }
-        if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
     afterMathfUnitMatrix:
         {
             const uint32_t v0Value9 = call.read<uint16_t>((call.reg(s1) + 0xa));
@@ -674,10 +667,7 @@ secondShadow:
     shadowRockyObj = element<&GameData::shadowRockyObj>(call.reg(v0));
     call.leave(s6, shadowRockyObj);
     object = call.reg(s6);
-    call.leave(a2, call.reg(a2) + 0x10);
-    call.move(a0, s5);
-    call.leave(a1, self + 0xd0);
-    if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3)) return;
+    if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3, {argIn(a2, call.reg(a2) + 0x10), argIn64(a0, call.reg64(s5)), argIn(a1, self + 0xd0)})) return;
 afterMathfMulMatrix3x3:
      goto place;
 firstShadow:
@@ -883,10 +873,7 @@ vertices:
             as<VehicleShadowUpdateFrame>(call.sp())->vertexOutZ = vertexOutZ3;
             if (wide(measurePerVertex) != 0)
             {
-                call.move(a0, s4);
-                call.move(a1, sp);
-                call.leave(a2, 0);
-                if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2)) return;
+                if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(sp)), argIn(a2, 0)})) return;
             afterHdHatTest2:
                 prevPitch = as<Vehicle>(self)->prevPitch;
                 f[1] = prevPitch;
@@ -951,22 +938,16 @@ vertices:
 otherCarRecord:
     call.leave(a1, call.reg(a1) + 0x10);
 otherCar:
-    call.leave(a0, call.reg(s1) + 0x10);
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn(a0, call.reg(s1) + 0x10)})) return;
 afterMathfCopyVector:
-    call.move(a1, s5);
-    call.leave(a0, call.reg(s1) + 0x20);
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix, {argIn64(a1, call.reg64(s5)), argIn(a0, call.reg(s1) + 0x20)})) return;
 afterMathfCopyMatrix:
     {
         const uint32_t cs2 = as<Vehicle>(self)->cs;
         const uint64_t normal = call.reg64(sp);
         const uint32_t point = cs2 + 0x10;
-        call.leave(a0, point);
-        call.leave64(a1, normal);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kHdHatTest, kAfterHdHatTest3, {argIn(a0, point), argIn64(a1, normal), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest3)) return;
 afterHdHatTest3:
     call.leave(at, 0x3f000000); // 0.5f
     {

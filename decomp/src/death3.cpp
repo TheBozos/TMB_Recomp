@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "frames/death3.h"
 #include "records/TheGame.h"
@@ -157,8 +159,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     afterMathfRandf3:
         call.leave(a0, 0);
         as<Death3UpdateFrame>(call.sp())->offsetZ = f[0];
-        call.leave(a1, 3);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a1, 3)})) return;
     afterMathfRand:
         {
             const uint32_t s0Value4 = call.reg(v0) << 4;
@@ -186,15 +187,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             const uint64_t a1Value = call.reg64(sp);
             f[14] = f[12];
             call.leave(at, 0x3f000000);
-            call.leave64(a0, from);
-            call.leave64(a1, a1Value);
-            call.leave(a2, blueWhite_4fa97c);
-            call.leave(a3, blueWhite_4fa97c);
-            call.leave(t0, 1);
-            call.leave64(t1, seed2);
-            call.leave(t2, 1);
+            if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2, {argIn64(a0, from), argIn64(a1, a1Value), argIn(a2, blueWhite_4fa97c), argIn(a3, blueWhite_4fa97c), argIn(t0, 1), argIn64(t1, seed2), argIn(t2, 1)})) return;
         }
-        if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2)) return;
     afterParticleElectricArc2:
         call.leave64(ra, as<Death3UpdateFrame>(call.sp())->savedRa);
     }

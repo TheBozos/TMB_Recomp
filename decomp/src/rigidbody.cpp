@@ -5,6 +5,8 @@
 #include <bit>
 using tmb::decomp::as;
 using tmb::decomp::records::CorpseStrategy_s_corpsePool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "records/Matrix4.h"
@@ -183,15 +185,12 @@ namespace
             call.leave(a2, call.sp());
             call.move(s0, a0);
             // type: s0 RigidBody
-            call.leave(a0, as<RigidBody>(call.reg(s0))->frame + 0x20);
-            if (call.callGuest(8, kRigidbodyMulTransVec, turned))
+            if (call.callGuest(8, kRigidbodyMulTransVec, turned, {argIn(a0, as<RigidBody>(call.reg(s0))->frame + 0x20)}))
                 return;
         }
         if (call.from == 0 || call.from == turned)
         {
-            call.move(a0, s0);
-            call.leave(a1, call.sp());
-            if (call.callGuest(8, world, applied))
+            if (call.callGuest(8, world, applied, {argIn64(a0, call.reg64(s0)), argIn(a1, call.sp())}))
                 return;
         }
         call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
@@ -216,8 +215,7 @@ namespace
             call.move(s1, a0);
             call.leave(a2, call.sp());
             // type: s1 RigidBody
-            call.leave(a0, as<RigidBody>(call.reg(s1))->frame + 0x20);
-            if (call.callGuest(8, kRigidbodyMulTransVec, turned))
+            if (call.callGuest(8, kRigidbodyMulTransVec, turned, {argIn(a0, as<RigidBody>(call.reg(s1))->frame + 0x20)}))
                 return;
         }
         if (from == 0 || from == turned)
@@ -225,26 +223,18 @@ namespace
             // type: s1 RigidBody
             call.leave(a0, as<RigidBody>(call.reg(s1))->frame + 0x20);
             call.leave(s0, call.sp() + 0x10);
-            call.move(a1, s2);
-            call.move(a2, s0);
-            if (call.callGuest(8, kRigidbodyMulTransVec, pointTurned))
+            if (call.callGuest(8, kRigidbodyMulTransVec, pointTurned, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))}))
                 return;
         }
         if (from == 0 || from == turned || from == pointTurned)
         {
             // type: s1 RigidBody
-            call.leave(a2, as<RigidBody>(call.reg(s1))->frame + 0x10);
-            call.move(a0, s0);
-            call.move(a1, s0);
-            if (call.callGuest(8, kRigidbodyAddVector, moved))
+            if (call.callGuest(8, kRigidbodyAddVector, moved, {argIn(a2, as<RigidBody>(call.reg(s1))->frame + 0x10), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))}))
                 return;
         }
         if (from != applied)
         {
-            call.move(a0, s1);
-            call.move(a2, s0);
-            call.leave(a1, call.sp());
-            if (call.callGuest(8, world, applied))
+            if (call.callGuest(8, world, applied, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn(a1, call.sp())}))
                 return;
         }
         call.close64(0x60, {{ra, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
@@ -372,9 +362,7 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
             return;
         [[fallthrough]];
     case kSet:
-        call.move(a1, s1);
-        call.leave(a0, self + 0x40);
-        if (call.callGuest(8, kRigidbodyCopyVector, kCopied))
+        if (call.callGuest(8, kRigidbodyCopyVector, kCopied, {argIn64(a1, call.reg64(s1)), argIn(a0, self + 0x40)}))
             return;
         [[fallthrough]];
     case kCopied:
@@ -424,16 +412,11 @@ TMB_ROUTINE(0x1ed018, "setTrans__9RigidBodyR8_fvector", calls, none)
             return;
         [[fallthrough]];
     case kOffset:
-        call.leave(a0, as<RigidBody>(self)->frame + 0x10);
-        call.move(a1, s2);
-        if (call.callGuest(8, kRigidbodyCopyVector, kMoved))
+        if (call.callGuest(8, kRigidbodyCopyVector, kMoved, {argIn(a0, as<RigidBody>(self)->frame + 0x10), argIn64(a1, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kMoved:
-        call.leave(a1, as<RigidBody>(self)->frame + 0x10);
-        call.move(a0, s1);
-        call.leave(a2, call.sp());
-        if (call.callGuest(8, kRigidbodyAddVector, kPlaced))
+        if (call.callGuest(8, kRigidbodyAddVector, kPlaced, {argIn(a1, as<RigidBody>(self)->frame + 0x10), argIn64(a0, call.reg64(s1)), argIn(a2, call.sp())}))
             return;
         break;
     case kPlaced:
@@ -750,8 +733,7 @@ TMB_ROUTINE(0x1ed320, "reset__9RigidBody", calls, none)
             return;
         [[fallthrough]];
     case kSpinZeroed:
-        call.move(a0, s0);
-        if (call.callGuest(8, kRigidbodyComputeAuxiliarys, kComputed))
+        if (call.callGuest(8, kRigidbodyComputeAuxiliarys, kComputed, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kComputed:
@@ -790,18 +772,12 @@ TMB_ROUTINE(0x1ed3e0, "applyWorldForce__9RigidBodyR8_fvectorT1", calls, none)
             return;
         [[fallthrough]];
     case kForced:
-        call.move(a1, s1);
-        call.leave(a2, self + 0x40);
-        call.leave(a0, call.sp());
-        if (call.callGuest(8, kRigidbodySubVector, kArm))
+        if (call.callGuest(8, kRigidbodySubVector, kArm, {argIn64(a1, call.reg64(s1)), argIn(a2, self + 0x40), argIn(a0, call.sp())}))
             return;
         [[fallthrough]];
     case kArm:
         call.leave(s1, call.sp() + 0x10);
-        call.move(a2, s2);
-        call.move(a0, s1);
-        call.leave(a1, call.sp());
-        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed))
+        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed, {argIn64(a2, call.reg64(s2)), argIn64(a0, call.reg64(s1)), argIn(a1, call.sp())}))
             return;
         [[fallthrough]];
     case kCrossed:
@@ -892,10 +868,7 @@ TMB_ROUTINE(0x1ed598, "applyWorldTorque__9RigidBodyR8_fvectorT1", calls, none)
         [[fallthrough]];
     case kArm:
         call.leave(s2, call.sp() + 0x10);
-        call.move(a2, s0);
-        call.move(a0, s2);
-        call.leave(a1, call.sp());
-        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed))
+        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a1, call.sp())}))
             return;
         [[fallthrough]];
     case kCrossed:
@@ -954,31 +927,19 @@ TMB_ROUTINE(0x1ed650, "applyWorldImpulse__9RigidBodyR8_fvectorT1", calls, none)
         [[fallthrough]];
     case kPushed:
         call.leave(s0, call.sp() + 0x10);
-        call.move(a1, s3);
-        call.move(a0, s0);
-        call.leave(a2, self + 0x40);
-        if (call.callGuest(8, kRigidbodySubVector, kArm))
+        if (call.callGuest(8, kRigidbodySubVector, kArm, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0)), argIn(a2, self + 0x40)}))
             return;
         [[fallthrough]];
     case kArm:
-        call.move(a1, s0);
-        call.move(a2, s4);
-        call.leave(a0, call.sp());
-        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed))
+        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s4)), argIn(a0, call.sp())}))
             return;
         [[fallthrough]];
     case kCrossed:
-        call.move(a0, s2);
-        call.move(a1, s2);
-        call.leave(a2, call.sp());
-        if (call.callGuest(8, kRigidbodyAddVector, kAdded))
+        if (call.callGuest(8, kRigidbodyAddVector, kAdded, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2)), argIn(a2, call.sp())}))
             return;
         [[fallthrough]];
     case kAdded:
-        call.move(a1, s2);
-        call.leave(a2, self + 0xc0);
-        call.leave(a0, self + 0x70);
-        if (call.callGuest(8, kRigidbodyMulVec, kTurned))
+        if (call.callGuest(8, kRigidbodyMulVec, kTurned, {argIn64(a1, call.reg64(s2)), argIn(a2, self + 0xc0), argIn(a0, self + 0x70)}))
             return;
         break;
     case kTurned:
@@ -1092,16 +1053,10 @@ column:
             goto row;
         }
     }
-    call.move(a2, s1);
-    call.move(a0, s2);
-    call.leave(a1, call.sp());
-    if (call.callGuest(8, kRigidbodyMulMatrix3x3, kMultiplied))
+    if (call.callGuest(8, kRigidbodyMulMatrix3x3, kMultiplied, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s2)), argIn(a1, call.sp())}))
         return;
 multiplied:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    call.move(a2, s4);
-    if (call.callGuest(8, kRigidbodyMulVec, kTurned))
+    if (call.callGuest(8, kRigidbodyMulVec, kTurned, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s4))}))
         return;
 turned:
     call.close64(0xa0, {{ra, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}});
@@ -1183,10 +1138,7 @@ TMB_ROUTINE(0x1ee0a0, "getPointVelocity__9RigidBodyR8_fvectorT1", calls, none)
             return;
         [[fallthrough]];
     case kArm:
-        call.move(a0, s1);
-        call.leave(a1, self + 0xc0);
-        call.leave(a2, call.sp());
-        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed))
+        if (call.callGuest(8, kRigidbodyCrossProduct, kCrossed, {argIn64(a0, call.reg64(s1)), argIn(a1, self + 0xc0), argIn(a2, call.sp())}))
             return;
         [[fallthrough]];
     case kCrossed:
@@ -1324,25 +1276,14 @@ TMB_ROUTINE(0x1edc98, "resolveCollision__9RigidBodyR8_fvectorT1T1fff", calls, no
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
     call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollisionFrame, pointVelocity));
-    call.leave(a1, self + 0xc0);
-    call.move(a0, s0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1)) return;
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1, {argIn(a1, self + 0xc0), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
 afterMathfCrossProduct1:
-    call.move(a0, s0);
-    call.move(a1, s0);
-    call.leave(a2, self + 0xb0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn(a2, self + 0xb0)})) return;
 afterMathfAddVector:
     call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollisionFrame, relativeVelocity));
-    call.move(a1, s0);
-    call.move(a2, s1);
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s2))})) return;
 afterMathfSubVector2:
-    call.move(a0, s4);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2))})) return;
 afterMathfDotProduct1:
     f[12] = f[0];
     c0_001 = 0x3a83126fu; // 0.001f
@@ -1368,26 +1309,15 @@ afterMathfDotProduct1:
             f[20] = sum ^ 0x80000000;
             f[20] = bozo::fmul(ctx, f[20], f[12]);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, s2Value);
-            call.leave64(a1, a1Value2);
-            call.leave64(a2, s4Value);
+            if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2, {argIn64(a0, s2Value), argIn64(a1, a1Value2), argIn64(a2, s4Value)})) return;
         }
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
     afterMathfCrossProduct2:
         call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollisionFrame, inertiaRCrossN));
-        call.leave(a0, self + 0x70);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia)) return;
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia, {argIn(a0, self + 0x70), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
     afterInverseInertia:
-        call.move(a1, s0);
-        call.move(a0, s2);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(sp))})) return;
     afterMathfCrossProduct3:
-        call.move(a0, s4);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfDotProduct2:
         sum2 = bozo::fadd(ctx, f[21], f[0]);
         f[21] = sum2;
@@ -1396,10 +1326,7 @@ afterMathfDotProduct1:
         f[12] = bozo::fdiv(ctx, f[20], sum2);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
     afterMathfScaleVector:
-        call.move(a0, s3);
-        call.move(a1, s2);
-        call.move(a2, s5);
-        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse)) return;
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s5))})) return;
     afterApplyWorldImpulse:
         call.leave64(ra, as<RigidBodyResolveCollisionFrame>(call.sp())->savedRa);
     }
@@ -1499,48 +1426,29 @@ TMB_ROUTINE(0x1ede08, "resolveForces__9RigidBodyf", calls, none)
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     call.leave(s3, call.sp() + offsetof(RigidBodyResolveForcesFrame, skewMatrix));
-    call.move(a0, s0);
-    call.move(a1, s3);
-    call.leave(a2, corpseStrategy_s_corpsePoolSaved + 0xc0);
-    if (call.callGuest(8, kCreateSkewSymmetric, kAfterCreateSkewSymmetric)) return;
+    if (call.callGuest(8, kCreateSkewSymmetric, kAfterCreateSkewSymmetric, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s3)), argIn(a2, corpseStrategy_s_corpsePoolSaved + 0xc0)})) return;
 afterCreateSkewSymmetric:
     call.leave(s1, call.sp() + offsetof(RigidBodyResolveForcesFrame, orientationRate));
-    call.move(a1, s3);
-    call.move(a0, s1);
-    call.move(a2, s2);
-    if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x3)) return;
+    if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x3, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
 afterMathfMulMatrixTP3x3:
-    call.move(a0, s3);
-    call.leave(a1, corpseStrategy_s_corpsePoolSaved + 0xd0);
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a0, call.reg64(s3)), argIn(a1, corpseStrategy_s_corpsePoolSaved + 0xd0)})) return;
 afterMathfCopyVector2:
     call.leave(s4, call.sp() + offsetof(RigidBodyResolveForcesFrame, torqueStep));
-    call.leave(a1, corpseStrategy_s_corpsePoolSaved + 0xe0);
-    call.move(a0, s4);
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn(a1, corpseStrategy_s_corpsePoolSaved + 0xe0), argIn64(a0, call.reg64(s4))})) return;
 afterMathfCopyVector3:
     f[12] = f[20];
-    call.move(a0, sp);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp))})) return;
 afterMathfScaleVector1:
-    call.move(a0, s5);
-    call.move(a1, s5);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(sp))})) return;
 afterMathfAddVector1:
     call.move(a0, s1);
     call.move(a1, s1);
     f[12] = f[20];
     if (call.callGuest(8, kMathfScaleMatrix3x3, kAfterMathfScaleMatrix3x3)) return;
 afterMathfScaleMatrix3x3:
-    call.move(a2, s1);
-    call.move(a0, s2);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfAddMatrixTP3x3, kAfterMathfAddMatrixTP3x3)) return;
+    if (call.callGuest(8, kMathfAddMatrixTP3x3, kAfterMathfAddMatrixTP3x3, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
 afterMathfAddMatrixTP3x3:
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfOrthonormalize, kAfterMathfOrthonormalize)) return;
+    if (call.callGuest(8, kMathfOrthonormalize, kAfterMathfOrthonormalize, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfOrthonormalize:
     call.move(a0, s3);
     call.move(a1, s3);
@@ -1553,17 +1461,14 @@ afterMathfScaleVector2:
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
     f[12] = f[20];
-    call.move(a0, s4);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4))})) return;
 afterMathfScaleVector3:
     call.leave(a0, corpseStrategy_s_corpsePoolSaved + 0x60);
     call.move(a2, s4);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
 afterMathfAddVector3:
-    call.move(a0, s0);
-    if (call.callGuest(8, kComputeAuxiliarys, kAfterComputeAuxiliarys)) return;
+    if (call.callGuest(8, kComputeAuxiliarys, kAfterComputeAuxiliarys, {argIn64(a0, call.reg64(s0))})) return;
 afterComputeAuxiliarys:
     {
         const uint32_t a0Value3 = as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePoolSaved)->corpses[0].frame;
@@ -1582,11 +1487,8 @@ afterTransform:
         const uint64_t s5Value2 = call.reg64(s5);
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t a0Value6 = a0Value5 + 0x10;
-        call.leave(a0, a0Value6);
-        call.leave64(a1, s5Value2);
-        call.leave64(a2, s1Value2);
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn(a0, a0Value6), argIn64(a1, s5Value2), argIn64(a2, s1Value2)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
 afterMathfSubVector:
     call.leave64(ra, as<RigidBodyResolveForcesFrame>(call.sp())->savedRa);
     call.leave64(s5, as<RigidBodyResolveForcesFrame>(call.sp())->savedS5);
@@ -1716,19 +1618,11 @@ TMB_ROUTINE(0x1ed9c8, "resolveCollision__9RigidBodyR8_fvectorT1fff", calls, none
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
     call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision2Frame, pointVelocity));
-    call.move(a1, s7);
-    call.move(a0, s0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1)) return;
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1, {argIn64(a1, call.reg64(s7)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
 afterMathfCrossProduct1:
-    call.move(a0, s0);
-    call.move(a1, s0);
-    call.move(a2, fp);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp))})) return;
 afterMathfAddVector1:
-    call.move(a0, s1);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0))})) return;
 afterMathfDotProduct1:
     f[12] = f[0];
     c0_001 = 0x3a83126fu; // 0.001f
@@ -1767,19 +1661,11 @@ afterMathfDotProduct1:
         if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
     afterMathfCrossProduct2:
         call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollision2Frame, tangent));
-        call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
-        call.move(a1, s3);
-        call.move(a2, s2);
-        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1, {argIn(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2))})) return;
     afterInverseInertia1:
-        call.move(a0, s3);
-        call.move(a1, s2);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(sp))})) return;
     afterMathfCrossProduct3:
-        call.move(a0, s1);
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))})) return;
     afterMathfDotProduct2:
         sum3 = bozo::fadd(ctx, f[21], f[0]);
         f[21] = sum3;
@@ -1788,43 +1674,23 @@ afterMathfDotProduct1:
         f[12] = bozo::fdiv(ctx, f[20], sum3);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
     afterMathfScaleVector1:
-        call.move(a0, s4);
-        call.move(a1, s3);
-        call.move(a2, s5);
-        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s5))})) return;
     afterApplyWorldImpulse1:
-        call.move(a2, s6);
-        call.move(a0, sp);
-        call.move(a1, s5);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a2, call.reg64(s6)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s5))})) return;
     afterMathfSubVector2:
-        call.move(a1, s7);
-        call.move(a0, s0);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4, {argIn64(a1, call.reg64(s7)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
     afterMathfCrossProduct4:
-        call.move(a2, fp);
-        call.move(a0, s0);
-        call.move(a1, s0);
-        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a2, call.reg64(fp)), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
     afterMathfAddVector2:
-        call.move(a0, s1);
-        call.move(a1, s0);
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0))})) return;
     afterMathfDotProduct3:
         call.move(a1, s1);
         f[12] = f[0];
-        call.move(a0, s2);
-        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
+        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2, {argIn64(a0, call.reg64(s2))})) return;
     afterMathfScaleVector2:
-        call.move(a1, s0);
-        call.move(a0, s2);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(s2))})) return;
     afterMathfSubVector3:
-        call.move(a0, s2);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
+        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfNormalize:
         f[22] = f[0];
         call.move(a0, s2);
@@ -1855,19 +1721,11 @@ afterMathfDotProduct1:
         if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
     afterMathfCrossProduct5:
         call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision2Frame, inertiaRCrossT));
-        call.leave(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia);
-        call.move(a1, s1);
-        call.move(a2, s0);
-        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2, {argIn(a0, as<RigidBodyResolveCollision2Frame>(call.sp())->inverseInertia), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0))})) return;
     afterInverseInertia2:
-        call.move(a1, s0);
-        call.move(a0, s1);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
     afterMathfCrossProduct6:
-        call.move(a1, s1);
-        call.move(a0, s2);
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct4)) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct4, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s2))})) return;
     afterMathfDotProduct4:
         sum5 = bozo::fadd(ctx, f[21], f[0]);
         f[21] = sum5;
@@ -1878,10 +1736,7 @@ afterMathfDotProduct1:
         f[12] = quotient ^ 0x80000000;
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector4)) return;
     afterMathfScaleVector4:
-        call.move(a0, s4);
-        call.move(a1, s3);
-        call.move(a2, s5);
-        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s5))})) return;
     afterApplyWorldImpulse2:
         call.leave64(ra, as<RigidBodyResolveCollision2Frame>(call.sp())->savedRa);
     }
@@ -2005,42 +1860,22 @@ TMB_ROUTINE(0x1ed7a8, "resolveCollision__9RigidBodyR9RigidBodyR8_fvectorT2fff", 
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
     call.leave(s1, call.sp() + offsetof(RigidBodyResolveCollision3Frame, pointVelocity));
-    call.leave(a1, self + 0xc0);
-    call.move(a0, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1)) return;
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1, {argIn(a1, self + 0xc0), argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
 afterMathfCrossProduct1:
-    call.move(a0, s1);
-    call.move(a1, s1);
-    call.leave(a2, self + 0xb0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn(a2, self + 0xb0)})) return;
 afterMathfAddVector1:
     call.leave(s4, call.sp() + offsetof(RigidBodyResolveCollision3Frame, otherArm));
-    call.move(a1, s7);
-    call.move(a0, s4);
-    call.leave(a2, rigidBody + 0x40);
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a1, call.reg64(s7)), argIn64(a0, call.reg64(s4)), argIn(a2, rigidBody + 0x40)})) return;
 afterMathfSubVector2:
     call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision3Frame, otherPointVelocity));
-    call.leave(a1, rigidBody + 0xc0);
-    call.move(a0, s0);
-    call.move(a2, s4);
-    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2, {argIn(a1, rigidBody + 0xc0), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s4))})) return;
 afterMathfCrossProduct2:
-    call.move(a0, s0);
-    call.move(a1, s0);
-    call.leave(a2, rigidBody + 0xb0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn(a2, rigidBody + 0xb0)})) return;
 afterMathfAddVector2:
     call.leave(s2, call.sp() + offsetof(RigidBodyResolveCollision3Frame, relativeVelocity));
-    call.move(a1, s1);
-    call.move(a2, s0);
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s2))})) return;
 afterMathfSubVector3:
-    call.move(a0, s3);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2))})) return;
 afterMathfDotProduct1:
     f[12] = f[0];
     c0_001 = 0x3a83126fu; // 0.001f
@@ -2069,46 +1904,24 @@ afterMathfDotProduct1:
             f[21] = sum ^ 0x80000000;
             f[21] = bozo::fmul(ctx, f[21], f[12]);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, s2Value);
-            call.leave64(a1, a1Value2);
-            call.leave64(a2, s3Value);
+            if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3, {argIn64(a0, s2Value), argIn64(a1, a1Value2), argIn64(a2, s3Value)})) return;
         }
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
     afterMathfCrossProduct3:
         call.leave(s0, call.sp() + offsetof(RigidBodyResolveCollision3Frame, inertiaRCrossN));
-        call.leave(a0, self + 0x70);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1, {argIn(a0, self + 0x70), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
     afterInverseInertia1:
-        call.move(a0, s2);
-        call.move(a1, s0);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
     afterMathfCrossProduct4:
-        call.move(a0, s3);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfDotProduct2:
         f[20] = bozo::fadd(ctx, f[20], f[0]);
-        call.move(a0, s2);
-        call.move(a1, s4);
-        call.move(a2, s3);
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3))})) return;
     afterMathfCrossProduct5:
-        call.leave(a0, rigidBody + 0x70);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
+        if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2, {argIn(a0, rigidBody + 0x70), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))})) return;
     afterInverseInertia2:
-        call.move(a1, s0);
-        call.move(a2, s4);
-        call.move(a0, s2);
-        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s4)), argIn64(a0, call.reg64(s2))})) return;
     afterMathfCrossProduct6:
-        call.move(a0, s3);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
+        if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2))})) return;
     afterMathfDotProduct3:
         sum2 = bozo::fadd(ctx, f[20], f[0]);
         f[20] = sum2;
@@ -2117,25 +1930,17 @@ afterMathfDotProduct1:
         f[12] = bozo::fdiv(ctx, f[21], sum2);
         if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
     afterMathfScaleVector1:
-        call.move(a0, s5);
-        call.move(a1, s2);
-        call.move(a2, s7);
-        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s7))})) return;
     afterApplyWorldImpulse1:
         {
             f[12] = 0xbf800000u;
             const uint64_t out = call.reg64(s2);
             const uint64_t s2Value3 = call.reg64(s2);
             call.leave(at, 0xbf800000u);
-            call.leave64(a0, out);
-            call.leave64(a1, s2Value3);
+            if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2, {argIn64(a0, out), argIn64(a1, s2Value3)})) return;
         }
-        if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
     afterMathfScaleVector2:
-        call.move(a0, s6);
-        call.move(a1, s2);
-        call.move(a2, s7);
-        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
+        if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s7))})) return;
     afterApplyWorldImpulse2:
         call.leave64(ra, as<RigidBodyResolveCollision3Frame>(call.sp())->savedRa);
     }

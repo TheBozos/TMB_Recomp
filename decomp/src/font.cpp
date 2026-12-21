@@ -6,6 +6,8 @@
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::FontInfo;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -157,9 +159,7 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a0);
         call.move(s0, a1);
-        call.move(a0, s0);
-        call.leave(a1, '\n');
-        if (call.callGuest(8, kStrchr, kFound))
+        if (call.callGuest(8, kStrchr, kFound, {argIn64(a0, call.reg64(s0)), argIn(a1, '\n')}))
             return;
         [[fallthrough]];
     case kFound:
@@ -167,8 +167,7 @@ TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
         call.move(a0, v0);
         if (call.reg64(a0) == 0)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kStrlen, kMeasured))
+            if (call.callGuest(8, kStrlen, kMeasured, {argIn64(a0, call.reg64(s0))}))
                 return;
             goto measured;
         }
@@ -284,10 +283,7 @@ TMB_ROUTINE(0x1c41e8, "fontDimColor__Fi", calls, none)
     as<FontInfo>(font)->blue = static_cast<uint8_t>(blue);
     call.leave(v0, green);
     call.leave(v1, font);
-    call.leave(a1, blue);
-    call.leave(a2, red);
-    call.leave(a3, 0x80);
-    call.jumpGuest(kSetColorGifTag);
+    call.jumpGuest(kSetColorGifTag, {argIn(a1, blue), argIn(a2, red), argIn(a3, 0x80)});
 }
 
 // void fontSetHilightColor(int font): the font's colour set to the highlight (0xff, 0xc0, 0x80, alpha 0x80), then its
@@ -379,10 +375,7 @@ TMB_ROUTINE(0x1c4320, "fontSetDefaultColor__Fi", calls, none)
         a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kSetColor = 0x1c4258;
-    call.leave(a1, 0x80);
-    call.leave(a2, 0x80);
-    call.leave(a3, 0x40);
-    call.jumpGuest(kSetColor);
+    call.jumpGuest(kSetColor, {argIn(a1, 0x80), argIn(a2, 0x80), argIn(a3, 0x40)});
 }
 
 // void fontSetSize(int font, int size): for font 0 or 1, its character width (+0x8) = size * 64 / 5 and height
@@ -431,9 +424,7 @@ TMB_ROUTINE(0x1c4398, "fontSetDefaultSize__Fi", calls, none)
     };
     const auto spacing = [&](uint32_t font, uint32_t space) {
         call.close64(0x10, {{ra, 0}});
-        call.leave(a0, font);
-        call.leave(a1, space);
-        call.jumpGuest(kSetSpacing);
+        call.jumpGuest(kSetSpacing, {argIn(a0, font), argIn(a1, space)});
     };
     switch (call.from)
     {
@@ -441,18 +432,14 @@ TMB_ROUTINE(0x1c4398, "fontSetDefaultSize__Fi", calls, none)
         call.open64(0x10, {{ra, 0}});
         if (call.reg64(a0) == 0)
         {
-            call.leave(a0, 0);
-            call.leave(a1, 0x10);
-            if (call.callGuest(8, kSetSize, kLarge))
+            if (call.callGuest(8, kSetSize, kLarge, {argIn(a0, 0), argIn(a1, 0x10)}))
                 return;
             return spacing(0, 2);
         }
         call.leave(v0, 1);
         if (call.reg64(a0) == 1)
         {
-            call.leave(a0, 1);
-            call.leave(a1, 0xc);
-            if (call.callGuest(8, kSetSize, kSmall))
+            if (call.callGuest(8, kSetSize, kSmall, {argIn(a0, 1), argIn(a1, 0xc)}))
                 return;
             return spacing(1, 1);
         }
@@ -549,10 +536,7 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
             return;
         [[fallthrough]];
     case kView:
-        call.move(a0, v0);
-        call.leave(a1, call.sp());
-        call.leave(a2, call.sp() | 4);
-        if (call.callGuest(8, kGetCenter, kCentre))
+        if (call.callGuest(8, kGetCenter, kCentre, {argIn64(a0, call.reg64(v0)), argIn(a1, call.sp()), argIn(a2, call.sp() | 4)}))
             return;
         [[fallthrough]];
     case kCentre:
@@ -560,10 +544,7 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
             return;
         [[fallthrough]];
     case kView2:
-        call.move(a0, v0);
-        call.leave(a1, call.sp() | 8);
-        call.leave(a2, call.sp() | 0xc);
-        if (call.callGuest(8, kGetWH, kSized))
+        if (call.callGuest(8, kGetWH, kSized, {argIn64(a0, call.reg64(v0)), argIn(a1, call.sp() | 8), argIn(a2, call.sp() | 0xc)}))
             return;
         [[fallthrough]];
     case kSized:
@@ -845,8 +826,7 @@ carriageReturn:
     if (wide(centred2) == 0)
         goto toMargin;
     call.leave(s1, call.reg(s1) + 1);
-    call.move(a1, s1);
-    if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth)) return;
+    if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth, {argIn64(a1, call.reg64(s1))})) return;
 afterFontStringWidth:
     call.leave(v1, as<FontInfo>(fontInfo2Saved)->lineStartX);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
@@ -883,11 +863,8 @@ draw:
         const uint32_t a1Value4 = static_cast<uint32_t>(static_cast<int32_t>(a1Value3) >> 24);
         // packetBuf_504580;
         const uint64_t font = call.reg64(s2);
-        call.leave64(a0, font);
-        call.leave(a1, a1Value4);
-        call.leave(a2, sym::packetBuf_504580.address);
+        if (call.callGuest(8, kFontBuildPrim, kAfterFontBuildPrim, {argIn64(a0, font), argIn(a1, a1Value4), argIn(a2, sym::packetBuf_504580.address)})) return;
     }
-    if (call.callGuest(8, kFontBuildPrim, kAfterFontBuildPrim)) return;
 afterFontBuildPrim:
     call.leave(s1, call.reg(s1) + 1);
 next:
@@ -929,11 +906,8 @@ TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
         as<FontInfo>(fontInfo)->lineStartX = penX;
         call.leave(v0, v0Value);
         call.leave(v1, fontInfo);
-        call.leave64(a1, a3Value);
-        call.leave(a2, penY);
-        call.leave(t0, penX);
+        call.jumpGuest(kFontSpritePrint, {argIn64(a1, a3Value), argIn(a2, penY), argIn(t0, penX)});
     }
-    call.jumpGuest(kFontSpritePrint);
     return;
 }
 TMB_PORT_ORIGINAL(0x1c44a8);
@@ -1076,8 +1050,7 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     if (call.callGuest(8, kFontSetDefaultColor, kFont0Colored)) return;
 font0Colored:
     call.leave(s0, call.reg(s0) + 0x20);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultSize, kFont0Sized)) return;
+    if (call.callGuest(8, kFontSetDefaultSize, kFont0Sized, {argIn(a0, 0)})) return;
 font0Sized:
     as<FontInfo>(call.reg(s0))->cellStepV = call.reg(s1);
     call.leave(a0, 1);
@@ -1091,8 +1064,7 @@ font0Sized:
     as<FontInfo>(call.reg(s0))->lineStartX = 0;
     if (call.callGuest(8, kFontSetDefaultColor, kFont1Colored)) return;
 font1Colored:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kFontSetDefaultSize, kFont1Sized)) return;
+    if (call.callGuest(8, kFontSetDefaultSize, kFont1Sized, {argIn(a0, 1)})) return;
 font1Sized:
     {
         a2Value = call.reg(s2) - 0x840;
@@ -1129,19 +1101,9 @@ font1Sized:
     }
     if (call.callGuest(8, kSceGsSetDefLoadImage, kTextureSet)) return;
 textureSet:
-    call.move(a1, s0);
-    call.leave(a0, sym::fontLoadClut);
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    call.leave(t2, 8);
-    call.leave(t3, 2);
-    if (call.callGuest(8, kSceGsSetDefLoadImage, kClutSet)) return;
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kClutSet, {argIn64(a1, call.reg64(s0)), argIn(a0, sym::fontLoadClut), argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 8), argIn(t3, 2)})) return;
 clutSet:
-    call.leave(a0, sym::packetBuf_504580);
-    call.move(a1, s2);
-    if (call.callGuest(8, kFontInitPacket, kPacketReady)) return;
+    if (call.callGuest(8, kFontInitPacket, kPacketReady, {argIn(a0, sym::packetBuf_504580), argIn64(a1, call.reg64(s2))})) return;
 packetReady:
     endContext = sdata->EndContext;
     call.leave(v0, endContext);
@@ -1223,17 +1185,11 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t centerX = as<FontBuildPrimFrame>(call.sp())->centerX;
@@ -1435,23 +1391,18 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         call.leave(a0, 0);
         if (wide(fontFirstFrame) != 0)
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSceGsSyncPath, kSyncedForTexture)) return;
+            if (call.callGuest(8, kSceGsSyncPath, kSyncedForTexture, {argIn(a1, 0)})) return;
         syncedForTexture:
             {
-                call.leave(a0, sym::fontLoadImage.address);
-                call.leave(a1, 0x22aba0u);
+                if (call.callGuest(8, kSceGsExecLoadImage, kTextureSent, {argIn(a0, sym::fontLoadImage.address), argIn(a1, 0x22aba0u)})) return;
             }
-            if (call.callGuest(8, kSceGsExecLoadImage, kTextureSent)) return;
         textureSent:
             call.leave(a0, 0);
         }
     sync:
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+        if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a1, 0)})) return;
     synced:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kFlushCache, kFlushed)) return;
+        if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
     flushed:
         fontFirstFrame2 = sdata->fontFirstFrame;
         call.leave(v0, fontFirstFrame2);
@@ -1460,14 +1411,10 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         {
             {
                 const uint32_t a0Value = sym::fontLoadClut.address; // fontLoadClut
-                call.leave(a0, a0Value);
-                call.leave(a1, 0x22ab60u);
+                if (call.callGuest(8, kSceGsExecLoadImage, kClutSent, {argIn(a0, a0Value), argIn(a1, 0x22ab60u)})) return;
             }
-            if (call.callGuest(8, kSceGsExecLoadImage, kClutSent)) return;
         clutSent:
-            call.leave(a0, 0);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSceGsSyncPath, kClutDone)) return;
+            if (call.callGuest(8, kSceGsSyncPath, kClutDone, {argIn(a0, 0), argIn(a1, 0)})) return;
         clutDone:
             sdata->fontFirstFrame = 0;
         }

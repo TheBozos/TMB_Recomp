@@ -4,6 +4,8 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "records/IntCell.h"
@@ -79,14 +81,12 @@ namespace
         const auto accept = [&](uint32_t cleared, uint32_t sounded, int stage) {
             if (stage == 0)
             {
-                call.move(a0, s0);
-                if (call.callGuest(8, kClearInputs, cleared))
+                if (call.callGuest(8, kClearInputs, cleared, {argIn64(a0, call.reg64(s0))}))
                     return;
             }
             if (stage <= 1)
             {
-                call.leave(a0, sound);
-                if (call.callGuest(8, kShellSound, sounded))
+                if (call.callGuest(8, kShellSound, sounded, {argIn(a0, sound)}))
                     return;
             }
             call.leave(v0, 1);
@@ -100,9 +100,7 @@ namespace
             call.move(s0, a0);
             if (call.reg64(s0) != call.reg64(v0))
             {
-                call.leave(a0, button);
-                call.move(a1, s0);
-                if (call.callGuest(8, kGetInput, kOneAsked))
+                if (call.callGuest(8, kGetInput, kOneAsked, {argIn(a0, button), argIn64(a1, call.reg64(s0))}))
                     return;
                 at = kOneAsked;
             }
@@ -153,8 +151,7 @@ namespace
                 // type: v0 Vehicle
                 call.leave(v1, as<Vehicle>(call.reg(v0))->controller);
                 call.leave(s0, as<Combo>(call.reg(v1))->padPort);
-                call.move(a1, s0);
-                if (call.callGuest(8, kGetInput, kAnyAsked))
+                if (call.callGuest(8, kGetInput, kAnyAsked, {argIn64(a1, call.reg64(s0))}))
                     return;
             }
             else if (at != kAnyAsked)
@@ -191,11 +188,7 @@ namespace
         };
         constexpr uint32_t kSetColor = 0x1c4258;
         call.close64(0x10, {{ra, 0}});
-        call.leave(a0, 0);
-        call.leave(a1, r);
-        call.leave(a2, g);
-        call.leave(a3, b);
-        call.jumpGuest(kSetColor);
+        call.jumpGuest(kSetColor, {argIn(a0, 0), argIn(a1, r), argIn(a2, g), argIn(a3, b)});
     }
 }
 
@@ -214,9 +207,7 @@ TMB_ROUTINE(0x167ac8, "setTitleFont__Fv", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, 0);
-        call.leave(a1, 0x16);
-        if (call.callGuest(8, kSetSize, kSized))
+        if (call.callGuest(8, kSetSize, kSized, {argIn(a0, 0), argIn(a1, 0x16)}))
             return;
     }
     else if (call.from != kSized)
@@ -306,8 +297,7 @@ TMB_ROUTINE(0x167870, "setLevelMenuFont__Fi", calls, none)
             sized = dark ? kSelectedDarkSized : kSelectedSized;
         else
             sized = dark ? kOtherDarkSized : kOtherSized;
-        call.leave(a1, sized == kSelectedSized ? 0x12 : 0x10);
-        if (call.callGuest(8, kSetSize, sized))
+        if (call.callGuest(8, kSetSize, sized, {argIn(a1, sized == kSelectedSized ? 0x12 : 0x10)}))
             return;
     }
     if (sized == kSelectedDarkSized || sized == kOtherDarkSized)
@@ -571,15 +561,12 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
         switch (at)
         {
         case kNextPlayer:
-            call.move(a0, s2);
-            if (call.callGuest(8, kGetPlayerPad, kPadGot))
+            if (call.callGuest(8, kGetPlayerPad, kPadGot, {argIn64(a0, call.reg64(s2))}))
                 return;
             [[fallthrough]];
         case kPadGot:
             call.move(s0, v0);
-            call.leave(a0, 0x40);
-            call.move(a1, s0);
-            if (call.callGuest(8, kGetInput, kAsked40))
+            if (call.callGuest(8, kGetInput, kAsked40, {argIn(a0, 0x40), argIn64(a1, call.reg64(s0))}))
                 return;
             [[fallthrough]];
         case kAsked40:
@@ -595,9 +582,7 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
                 at = kCleared40;
                 continue;
             }
-            call.leave(a0, 0x10);
-            call.move(a1, s0);
-            if (call.callGuest(8, kGetInput, kAsked10))
+            if (call.callGuest(8, kGetInput, kAsked10, {argIn(a0, 0x10), argIn64(a1, call.reg64(s0))}))
                 return;
         }
             [[fallthrough]];
@@ -616,9 +601,7 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
             [[fallthrough]];
         case kCleared10:
         case kCleared40:
-            call.leave(a0, 0x4000);
-            call.move(a1, s0);
-            if (call.callGuest(8, kGetInput, kAskedStart))
+            if (call.callGuest(8, kGetInput, kAskedStart, {argIn(a0, 0x4000), argIn64(a1, call.reg64(s0))}))
                 return;
             [[fallthrough]];
         case kAskedStart:
@@ -642,21 +625,17 @@ TMB_ROUTINE(0x166428, "updateMemoryCardInput__Fv", calls, none)
             }
             if (wide(delay) == 0)
             {
-                call.leave(a0, 0x2a);
-                if (call.callGuest(8, kShellSound, kSounded))
+                if (call.callGuest(8, kShellSound, kSounded, {argIn(a0, 0x2a)}))
                     return;
             }
         }
             [[fallthrough]];
         case kSounded:
-            call.move(a0, s0);
-            if (call.callGuest(8, kClearInputs, kStartCleared))
+            if (call.callGuest(8, kClearInputs, kStartCleared, {argIn64(a0, call.reg64(s0))}))
                 return;
             [[fallthrough]];
         case kStartCleared:
-            call.leave(a0, 0x1000);
-            call.move(a1, s0);
-            if (call.callGuest(8, kGetInput, kAskedSelect))
+            if (call.callGuest(8, kGetInput, kAskedSelect, {argIn(a0, 0x1000), argIn64(a1, call.reg64(s0))}))
                 return;
             [[fallthrough]];
         case kAskedSelect:
@@ -913,9 +892,7 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
             call.leave(v0, 0x10000);
             return end();
         }
-        call.leave(a1, 1);
-        call.leave(a0, call.reg(a2) + 0x19ec0);
-        if (call.callGuest(8, kReset, kResetAfterSave))
+        if (call.callGuest(8, kReset, kResetAfterSave, {argIn(a1, 1), argIn(a0, call.reg(a2) + 0x19ec0)}))
             return;
         at = kResetAfterSave;
     }
@@ -1026,14 +1003,12 @@ TMB_ROUTINE(0x1667f0, "CheckForSurety__FPi", calls, none)
         call.leave(a1, 0xffffffffu);
         call.move(s1, a0);
         draf_shelloverlaysTexts(call, kTexts, 12, a2);
-        call.leave(a0, 2);
-        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
+        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected, {argIn(a0, 2)}))
             return;
         [[fallthrough]];
     case kSelected:
         call.move(s0, v0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kYesFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kYesFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kYesFont:
@@ -1041,8 +1016,7 @@ TMB_ROUTINE(0x1667f0, "CheckForSurety__FPi", calls, none)
             return;
         [[fallthrough]];
     case kYesPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kNoFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kNoFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kNoFont:
@@ -1058,8 +1032,7 @@ TMB_ROUTINE(0x1667f0, "CheckForSurety__FPi", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -1112,13 +1085,11 @@ TMB_ROUTINE(0x1660d8, "wonStoryOverlay__Fv", calls, none)
         call.open64(0x20, {{ra, 0x10}});
         call.leave(a0, 2);
         draf_shelloverlaysTexts(call, kTexts, 16, a2);
-        call.leave(a1, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
+        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected, {argIn(a1, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kSelected:
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kYesFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kYesFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kYesFont:
@@ -1126,8 +1097,7 @@ TMB_ROUTINE(0x1660d8, "wonStoryOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kYesPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kNoFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kNoFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kNoFont:
@@ -1151,8 +1121,7 @@ TMB_ROUTINE(0x1660d8, "wonStoryOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kSecondPrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -1225,13 +1194,11 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
         call.leave(a0, as<WonEnduranceOverlayFrame>(call.sp())->titleText);
         call.leave(v0, shellPart());
         // type: v0 ShellInfo 0x18000
-        call.leave(a2, fieldAt<&ShellInfo::enduranceAiIndex>(call.reg(v0) + 0x1e34) + 1);
-        if (call.callGuest(8, draf_shelloverlaysSprintf, kFormatted))
+        if (call.callGuest(8, draf_shelloverlaysSprintf, kFormatted, {argIn(a2, fieldAt<&ShellInfo::enduranceAiIndex>(call.reg(v0) + 0x1e34) + 1)}))
             return;
         [[fallthrough]];
     case kFormatted:
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kReplayFont:
@@ -1239,8 +1206,7 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kReplayPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kQuitFont:
@@ -1256,8 +1222,7 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -1286,18 +1251,15 @@ TMB_ROUTINE(0x167130, "wonEnduranceOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kSaved:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kPlayers:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay))
+        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay, {argIn(a0, sdata->game)}))
             return;
         [[fallthrough]];
     case kReplay:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kLives:
@@ -1348,14 +1310,12 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         call.leave(a0, 2);
         draf_shelloverlaysTexts(call, kTexts, 12, a2);
-        call.leave(a1, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
+        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected, {argIn(a1, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kSelected:
         call.move(s0, v0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kRepeatFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kRepeatFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kRepeatFont:
@@ -1363,8 +1323,7 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kRepeatPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kQuitFont:
@@ -1380,8 +1339,7 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -1419,13 +1377,11 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
         }
         if (wide(level) != 3ull)
         {
-            call.move(a0, a1);
-            if (call.callGuest(8, draf_shelloverlaysSavePlayerState, kSaved))
+            if (call.callGuest(8, draf_shelloverlaysSavePlayerState, kSaved, {argIn64(a0, call.reg64(a1))}))
                 return;
             goto saved;
         }
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kModePlayers))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kModePlayers, {argIn(a0, sdata->shell)}))
             return;
     }
         [[fallthrough]];
@@ -1445,18 +1401,15 @@ TMB_ROUTINE(0x167418, "wonChallengeLevelOverlay__Fv", calls, none)
         goto done;
     case kSaved:
     saved:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kPlayers:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay))
+        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay, {argIn(a0, sdata->game)}))
             return;
         [[fallthrough]];
     case kReplay:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kLives:
@@ -1510,14 +1463,12 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         call.leave(a0, 2);
         draf_shelloverlaysTexts(call, kTexts, 12, a2);
-        call.leave(a1, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
+        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected, {argIn(a1, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kSelected:
         call.move(s0, v0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kReplayFont:
@@ -1525,8 +1476,7 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
             return;
         [[fallthrough]];
     case kReplayPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kQuitFont:
@@ -1542,8 +1492,7 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -1607,13 +1556,11 @@ TMB_ROUTINE(0x163f18, "allDeadMultPlayBattleLevel__Fv", calls, none)
         goto done;
     case kPlayers:
     players:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay))
+        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay, {argIn(a0, sdata->game)}))
             return;
         [[fallthrough]];
     case kReplay:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kLives:
@@ -1687,8 +1634,7 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
         [[fallthrough]];
     case kSelected:
         call.move(s5, v0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kFirstFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kFirstFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kFirstFont:
@@ -1711,8 +1657,7 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
             return;
         [[fallthrough]];
     case kFirstPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kSecondFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kSecondFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kSecondFont:
@@ -1734,8 +1679,7 @@ TMB_ROUTINE(0x165f88, "chooseNextLevel__Fv", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -1879,15 +1823,12 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         }
     }
     menu:
-        call.leave(a0, 2);
-        call.leave(a1, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
+        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected, {argIn(a0, 2), argIn(a1, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kSelected:
         call.move(s0, v0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kReplayFont:
@@ -1895,8 +1836,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kReplayPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kQuitFont:
@@ -1912,8 +1852,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -1988,8 +1927,7 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
         goto lives;
     }
     playersOnly:
-        call.move(a0, a2);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kModePlayers))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kModePlayers, {argIn64(a0, call.reg64(a2))}))
             return;
         [[fallthrough]];
     case kModePlayers:
@@ -2009,18 +1947,15 @@ TMB_ROUTINE(0x166590, "lostLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kSavedState:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kPlayers:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay))
+        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay, {argIn(a0, sdata->game)}))
             return;
         [[fallthrough]];
     case kReplay:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kLives:
@@ -2105,28 +2040,22 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
                 return;
             goto formatted;
         }
-        call.leave(a1, kWinsText);
-        call.leave(a2, call.reg(s0) + 1);
-        if (call.callGuest(8, draf_shelloverlaysSprintf, kFormatted))
+        if (call.callGuest(8, draf_shelloverlaysSprintf, kFormatted, {argIn(a1, kWinsText), argIn(a2, call.reg(s0) + 1)}))
             return;
         [[fallthrough]];
     case kTie:
     case kFormatted:
     formatted:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetPlayerPad, kPad))
+        if (call.callGuest(8, kGetPlayerPad, kPad, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kPad:
-        call.move(a1, v0);
-        call.leave(a0, 2);
-        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
+        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected, {argIn64(a1, call.reg64(v0)), argIn(a0, 2)}))
             return;
         [[fallthrough]];
     case kSelected:
         call.move(s2, v0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kReplayFont:
@@ -2134,8 +2063,7 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kReplayPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kQuitFont:
@@ -2151,13 +2079,11 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetPlayerPad, kExitPad))
+        if (call.callGuest(8, kGetPlayerPad, kExitPad, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kExitPad:
-        call.move(a0, v0);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn64(a0, call.reg64(v0))}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -2276,8 +2202,7 @@ vehicle:
         }
     }
 cleanUp:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kCleanUpForLastMan, kGameCleaned))
+    if (call.callGuest(8, kCleanUpForLastMan, kGameCleaned, {argIn(a0, sdata->game)}))
         return;
 gameCleaned:
     {
@@ -2301,8 +2226,7 @@ gameCleaned:
             return;
     }
 modeSaved:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, draf_shelloverlaysInitPlayers, kModePlayers))
+    if (call.callGuest(8, draf_shelloverlaysInitPlayers, kModePlayers, {argIn(a0, sdata->shell)}))
         return;
 modePlayers:
     {
@@ -2319,16 +2243,13 @@ modePlayers:
     }
     goto done;
 saved:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers))
+    if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers, {argIn(a0, sdata->shell)}))
         return;
 players:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay))
+    if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay, {argIn(a0, sdata->game)}))
         return;
 replay:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives))
+    if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives, {argIn(a0, sdata->shell)}))
         return;
 lives:
     {
@@ -2488,15 +2409,11 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         }
         if (wide(unlockPending2) != 0)
         {
-            call.leave(a1, 1);
-            call.leave(a0, call.reg(a2) + kMemCard);
-            if (call.callGuest(8, kReset, kCardReset))
+            if (call.callGuest(8, kReset, kCardReset, {argIn(a1, 1), argIn(a0, call.reg(a2) + kMemCard)}))
                 return;
             goto cardReset;
         }
-        call.leave(a0, 2);
-        call.leave(a1, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected))
+        if (call.callGuest(8, draf_shelloverlaysGetMenuSelection, kSelected, {argIn(a0, 2), argIn(a1, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kSelected:
@@ -2515,20 +2432,17 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         }
         if (call.reg64(a2) == call.reg64(v1))
         {
-            call.leave(a1, kOneText);
-            if (call.callGuest(8, draf_shelloverlaysSprintf, kOneFormatted))
+            if (call.callGuest(8, draf_shelloverlaysSprintf, kOneFormatted, {argIn(a1, kOneText)}))
                 return;
             goto formatted;
         }
-        call.leave(a1, kManyText);
-        if (call.callGuest(8, draf_shelloverlaysSprintf, kFormatted))
+        if (call.callGuest(8, draf_shelloverlaysSprintf, kFormatted, {argIn(a1, kManyText)}))
             return;
         [[fallthrough]];
     case kOneFormatted:
     case kFormatted:
     formatted:
-        call.leave(a0, 0);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kReplayFont, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kReplayFont:
@@ -2536,8 +2450,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kReplayPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont))
+        if (call.callGuest(8, draf_shelloverlaysSetMenuFont, kQuitFont, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kQuitFont:
@@ -2553,8 +2466,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
             return;
         [[fallthrough]];
     case kTitlePrinted:
-        call.leave(a0, 0xffffffffu);
-        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked))
+        if (call.callGuest(8, draf_shelloverlaysCheckExit, kChecked, {argIn(a0, 0xffffffffu)}))
             return;
         [[fallthrough]];
     case kChecked:
@@ -2621,23 +2533,19 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
     }
         [[fallthrough]];
     case kCleaned:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, draf_shelloverlaysSavePlayerState, kStateSaved))
+        if (call.callGuest(8, draf_shelloverlaysSavePlayerState, kStateSaved, {argIn(a0, sdata->game)}))
             return;
         [[fallthrough]];
     case kStateSaved:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayers, kPlayers, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kPlayers:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay))
+        if (call.callGuest(8, draf_shelloverlaysInitForReplay, kReplay, {argIn(a0, sdata->game)}))
             return;
         [[fallthrough]];
     case kReplay:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives))
+        if (call.callGuest(8, draf_shelloverlaysInitPlayerLives, kLives, {argIn(a0, sdata->shell)}))
             return;
         [[fallthrough]];
     case kLives:
@@ -3256,16 +3164,13 @@ playerDown:
                 if (call.checkpoint(32, kSkipDown)) return;
             }
         }
-        call.leave(a0, 0x2c);
-        if (call.callGuest(8, kPlayRTShellSound, kPlayerDownSound)) return;
+        if (call.callGuest(8, kPlayRTShellSound, kPlayerDownSound, {argIn(a0, 0x2c)})) return;
     playerDownSound:
         call.leave(v0, sdata->game);
     }
     else
     {
-        call.move(a1, s0);
-        call.leave(a0, 0x10);
-        if (call.callGuest(8, kInputGetInput, kPlayerUp)) return;
+        if (call.callGuest(8, kInputGetInput, kPlayerUp, {argIn64(a1, call.reg64(s0)), argIn(a0, 0x10)})) return;
     playerUp:
         gCurrentMenuSelection10 = sdata->gCurrentMenuSelection;
         call.leave(t0, gCurrentMenuSelection10);
@@ -3371,8 +3276,7 @@ playerDown:
                     if (call.checkpoint(32, kSkipUp)) return;
                 }
             }
-            call.leave(a0, 0x2b);
-            if (call.callGuest(8, kPlayRTShellSound, kPlayerUpSound)) return;
+            if (call.callGuest(8, kPlayRTShellSound, kPlayerUpSound, {argIn(a0, 0x2b)})) return;
         playerUpSound:
             call.leave(v0, sdata->game);
             goto nextPlayer;
@@ -3404,9 +3308,7 @@ nextPlayer:
     call.leave(t0, sdata->gCurrentMenuSelection);
     goto checkFlagged;
 onePad:
-    call.leave(a0, 0x40);
-    call.move(a1, s0);
-    if (call.callGuest(8, kInputGetInput, kPadDown)) return;
+    if (call.callGuest(8, kInputGetInput, kPadDown, {argIn(a0, 0x40), argIn64(a1, call.reg64(s0))})) return;
 padDown:
     call.leave(t0, sdata->gCurrentMenuSelection);
     if (call.reg64(v0) == 0)
@@ -3488,15 +3390,12 @@ padSkipDown:
     }
     sdata->gCurrentMenuSelection = call.reg(t0);
 toPadDownSound:
-    call.leave(a0, 0x2c);
-    if (call.callGuest(8, kPlayRTShellSound, kPadDownSound)) return;
+    if (call.callGuest(8, kPlayRTShellSound, kPadDownSound, {argIn(a0, 0x2c)})) return;
 padDownSound:
     call.leave(t0, sdata->gCurrentMenuSelection);
     goto checkFlagged;
 padNotDown:
-    call.move(a1, s0);
-    call.leave(a0, 0x10);
-    if (call.callGuest(8, kInputGetInput, kPadUp)) return;
+    if (call.callGuest(8, kInputGetInput, kPadUp, {argIn64(a1, call.reg64(s0)), argIn(a0, 0x10)})) return;
 padUp:
     gCurrentMenuSelection11 = sdata->gCurrentMenuSelection;
     call.leave(t0, gCurrentMenuSelection11);
@@ -3592,8 +3491,7 @@ padUp:
             }
             sdata->gCurrentMenuSelection = call.reg(t0);
         }
-        call.leave(a0, 0x2b);
-        if (call.callGuest(8, kPlayRTShellSound, kPadUpSound)) return;
+        if (call.callGuest(8, kPlayRTShellSound, kPadUpSound, {argIn(a0, 0x2b)})) return;
     padUpSound:
         call.leave(t0, sdata->gCurrentMenuSelection);
         goto checkFlagged;
@@ -3770,10 +3668,8 @@ TMB_ROUTINE(0x163bc0, "finishedBestOfBattleLevel__FP13_shellOverlay", calls, non
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(FinishedBestOfBattleLevelFrame, item0Text)), v1Value7);
         as<FinishedBestOfBattleLevelFrame>(call.sp())->titleText = titleText;
         call.leave64(v1, v1Value7);
-        call.leave(a0, 2);
-        call.leave(a2, titleText);
+        if (call.callGuest(8, kGetCurrentMenuSelection, kSelected, {argIn(a0, 2), argIn(a2, titleText)})) return;
     }
-    if (call.callGuest(8, kGetCurrentMenuSelection, kSelected)) return;
 selected:
     {
         const uint64_t v0Value = call.reg64(v0);
@@ -3815,16 +3711,10 @@ selected:
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(s4, call.reg(v0) + call.reg(a1));
-    call.leave(a0, 0);
-    call.leave(a1, 0x1e);
-    if (call.callGuest(8, kFontSetSize, kSized)) return;
+    if (call.callGuest(8, kFontSetSize, kSized, {argIn(a0, 0), argIn(a1, 0x1e)})) return;
 sized:
     call.leave(s7, 0x440000);
-    call.leave(a0, 0);
-    call.leave(a1, 0x6e);
-    call.leave(a2, 0x6e);
-    call.leave(a3, 0x6e);
-    if (call.callGuest(8, kFontSetColor, kGrey)) return;
+    if (call.callGuest(8, kFontSetColor, kGrey, {argIn(a0, 0), argIn(a1, 0x6e), argIn(a2, 0x6e), argIn(a3, 0x6e)})) return;
 grey:
     {
         // type: s4 Vehicle 0x0
@@ -3845,43 +3735,23 @@ grey:
     }
     if (call.callGuest(8, kSprintf, kWinnerText)) return;
 winnerText:
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x14);
-    call.move(a3, sp);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kWinnerShown)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kWinnerShown, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x14), argIn64(a3, call.reg64(sp))})) return;
 winnerShown:
      if (call.callGuest(8, kSetTitleFont, kHeadingFont)) return;
 headingFont:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x8c);
-        call.leave(a2, 0x28);
-        call.leave(a3, 0x4fad80u);
+        if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeading, {argIn(a0, 0), argIn(a1, 0x8c), argIn(a2, 0x28), argIn(a3, 0x4fad80u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeading)) return;
 playerHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x154);
-        call.leave(a2, 0x28);
-        call.leave(a3, 0x4fad88u);
+        if (call.callGuest(8, kFontSpritePrintXY, kWinsHeading, {argIn(a0, 0), argIn(a1, 0x154), argIn(a2, 0x28), argIn(a3, 0x4fad88u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kWinsHeading)) return;
 winsHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x1a0);
-        call.leave(a2, 0x28);
-        call.leave(a3, 0x4fad90u);
+        if (call.callGuest(8, kFontSpritePrintXY, kLossesHeading, {argIn(a0, 0), argIn(a1, 0x1a0), argIn(a2, 0x28), argIn(a3, 0x4fad90u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kLossesHeading)) return;
 lossesHeading:
-    call.leave(a0, 0);
-    call.leave(a1, 0x3c);
-    call.leave(a2, 0x5a);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kFontSetColor, kRowColour)) return;
+    if (call.callGuest(8, kFontSetColor, kRowColour, {argIn(a0, 0), argIn(a1, 0x3c), argIn(a2, 0x5a), argIn(a3, 0x3c)})) return;
 rowColour:
     {
         const uint32_t shell2 = sdata->shell;
@@ -3951,17 +3821,10 @@ rowColour:
                 // type: v0Value16 ShellInfo 0x18000
                 const uint32_t playerScore3 = element<&ShellInfo::playerScore>(v0Value16 + 0x2330);
                 call.leave(v0, v0Value16);
-                call.leave64(a0, a0Value3);
-                call.leave64(a1, s3Value2);
-                call.leave(a2, playerScore3);
+                if (call.callGuest(8, kSprintf, kWinsText, {argIn64(a0, a0Value3), argIn64(a1, s3Value2), argIn(a2, playerScore3)})) return;
             }
-            if (call.callGuest(8, kSprintf, kWinsText)) return;
         winsText:
-            call.leave(a0, 0);
-            call.leave(a1, 0x168);
-            call.move(a2, s0);
-            call.move(a3, sp);
-            if (call.callGuest(8, kFontSpritePrintXY, kWinsShown)) return;
+            if (call.callGuest(8, kFontSpritePrintXY, kWinsShown, {argIn(a0, 0), argIn(a1, 0x168), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(sp))})) return;
         winsShown:
             {
                 const uint32_t shell4 = sdata->shell;
@@ -3972,17 +3835,10 @@ rowColour:
                 // type: v0Value18 ShellInfo 0x18000
                 const uint32_t playerDeaths = element<&ShellInfo::playerDeaths>(v0Value18 + 0x2340);
                 call.leave(v0, v0Value18);
-                call.leave64(a0, a0Value4);
-                call.leave64(a1, s3Value3);
-                call.leave(a2, playerDeaths);
+                if (call.callGuest(8, kSprintf, kLossesText, {argIn64(a0, a0Value4), argIn64(a1, s3Value3), argIn(a2, playerDeaths)})) return;
             }
-            if (call.callGuest(8, kSprintf, kLossesText)) return;
         lossesText:
-            call.move(a2, s0);
-            call.leave(a0, 0);
-            call.leave(a1, 0x1c8);
-            call.move(a3, sp);
-            if (call.callGuest(8, kFontSpritePrintXY, kLossesShown)) return;
+            if (call.callGuest(8, kFontSpritePrintXY, kLossesShown, {argIn64(a2, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x1c8), argIn64(a3, call.reg64(sp))})) return;
         lossesShown:
             {
                 const uint32_t shell5 = sdata->shell;
@@ -4000,34 +3856,19 @@ rowColour:
             if (call.checkpoint(32, kRow)) return;
         }
     }
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kFirstItemFont, {argIn(a0, 0)})) return;
 firstItemFont:
-    call.leave(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->item0Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x7f);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem, {argIn(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->item0Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x7f)})) return;
 firstItem:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kSecondItemFont, {argIn(a0, 1)})) return;
 secondItemFont:
-    call.leave(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->item1Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x8a);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem, {argIn(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->item1Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x8a)})) return;
 secondItem:
      if (call.callGuest(8, kSetTitleFont, kThirdItemFont)) return;
 thirdItemFont:
-    call.leave(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->titleText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x6e);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem, {argIn(a3, as<FinishedBestOfBattleLevelFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x6e)})) return;
 thirdItem:
-    call.leave(a0, 0xffffffff);
-    if (call.callGuest(8, kCheckInputForExit, kExitChecked)) return;
+    if (call.callGuest(8, kCheckInputForExit, kExitChecked, {argIn(a0, 0xffffffff)})) return;
 exitChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -4046,9 +3887,8 @@ exitChecked:
             sdata->gCurrentMenuSelection = 0;
             call.leave(v0, 7);
             call.leave(v1, shellOverlay);
-            call.leave(a0, shell6);
+            if (call.callGuest(8, kResetMultiPlayerGameStats, kReset, {argIn(a0, shell6)})) return;
         }
-        if (call.callGuest(8, kResetMultiPlayerGameStats, kReset)) return;
     reset:
         call.leave(v0, 0);
     }
@@ -4206,48 +4046,26 @@ TMB_ROUTINE(0x1647b8, "display34PlayResults__FP13_shellOverlay", calls, none)
     if (call.callGuest(8, kFontSetColor, kHeadingColour)) return;
 headingColour:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x14);
-        call.leave(a2, 0x1e);
-        call.leave(a3, 0x4fad80u);
+        if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeading, {argIn(a0, 0), argIn(a1, 0x14), argIn(a2, 0x1e), argIn(a3, 0x4fad80u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeading)) return;
 playerHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0xe0);
-        call.leave(a2, 0x1e);
-        call.leave(a3, 0x4fadb0u);
+        if (call.callGuest(8, kFontSpritePrintXY, kRankHeading, {argIn(a0, 0), argIn(a1, 0xe0), argIn(a2, 0x1e), argIn(a3, 0x4fadb0u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kRankHeading)) return;
 rankHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x12c);
-        call.leave(a2, 0x1e);
-        call.leave(a3, 0x4fadb8u);
+        if (call.callGuest(8, kFontSpritePrintXY, kKillsHeading, {argIn(a0, 0), argIn(a1, 0x12c), argIn(a2, 0x1e), argIn(a3, 0x4fadb8u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kKillsHeading)) return;
 killsHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x18e);
-        call.leave(a2, 0x1e);
-        call.leave(a3, 0x4fadc0u);
+        if (call.callGuest(8, kFontSpritePrintXY, kHitPointsHeading, {argIn(a0, 0), argIn(a1, 0x18e), argIn(a2, 0x1e), argIn(a3, 0x4fadc0u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kHitPointsHeading)) return;
 hitPointsHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x20a);
-        call.leave(a2, 0x1e);
-        call.leave(a3, 0x4fadc8u);
+        if (call.callGuest(8, kFontSpritePrintXY, kDeathsHeading, {argIn(a0, 0), argIn(a1, 0x20a), argIn(a2, 0x1e), argIn(a3, 0x4fadc8u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kDeathsHeading)) return;
 deathsHeading:
-    call.move(a0, sp);
-    call.leave(a1, call.sp() + offsetof(Display34PlayResultsFrame, rankScores));
-    if (call.callGuest(8, kRank34Players, kRanked)) return;
+    if (call.callGuest(8, kRank34Players, kRanked, {argIn64(a0, call.reg64(sp)), argIn(a1, call.sp() + offsetof(Display34PlayResultsFrame, rankScores))})) return;
 ranked:
     {
         const uint32_t shell = sdata->shell;
@@ -4333,52 +4151,24 @@ rowColour:
             }
             if (call.callGuest(8, kFontSpritePrintXY, kNameShown)) return;
         nameShown:
-            call.move(a0, s4);
-            call.move(a1, s1);
-            call.move(a2, s2);
-            if (call.callGuest(8, kSprintf, kRankText)) return;
+            if (call.callGuest(8, kSprintf, kRankText, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
         rankText:
-            call.leave(a0, 0);
-            call.leave(a1, 0xf4);
-            call.move(a2, s0);
-            call.move(a3, s4);
-            if (call.callGuest(8, kFontSpritePrintXY, kRankShown)) return;
+            if (call.callGuest(8, kFontSpritePrintXY, kRankShown, {argIn(a0, 0), argIn(a1, 0xf4), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
         rankShown:
             // type: s3 Vehicle 0x0
-            call.leave(a2, as<Vehicle>(call.reg(s3))->kills);
-            call.move(a0, s4);
-            call.move(a1, s1);
-            if (call.callGuest(8, kSprintf, kKillsText)) return;
+            if (call.callGuest(8, kSprintf, kKillsText, {argIn(a2, as<Vehicle>(call.reg(s3))->kills), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s1))})) return;
         killsText:
-            call.leave(a0, 0);
-            call.leave(a1, 0x144);
-            call.move(a2, s0);
-            call.move(a3, s4);
-            if (call.callGuest(8, kFontSpritePrintXY, kKillsShown)) return;
+            if (call.callGuest(8, kFontSpritePrintXY, kKillsShown, {argIn(a0, 0), argIn(a1, 0x144), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
         killsShown:
             // type: s3 Vehicle 0x0
-            call.leave(a2, as<Vehicle>(call.reg(s3))->damageDealt);
-            call.move(a0, s4);
-            call.move(a1, s1);
-            if (call.callGuest(8, kSprintf, kHitPointsText)) return;
+            if (call.callGuest(8, kSprintf, kHitPointsText, {argIn(a2, as<Vehicle>(call.reg(s3))->damageDealt), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s1))})) return;
         hitPointsText:
-            call.leave(a0, 0);
-            call.leave(a1, 0x1bc);
-            call.move(a2, s0);
-            call.move(a3, s4);
-            if (call.callGuest(8, kFontSpritePrintCenteredXY, kHitPointsShown)) return;
+            if (call.callGuest(8, kFontSpritePrintCenteredXY, kHitPointsShown, {argIn(a0, 0), argIn(a1, 0x1bc), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
         hitPointsShown:
             // type: s3 Vehicle 0x0
-            call.leave(a2, as<Vehicle>(call.reg(s3))->deaths);
-            call.move(a1, s1);
-            call.move(a0, s4);
-            if (call.callGuest(8, kSprintf, kDeathsText)) return;
+            if (call.callGuest(8, kSprintf, kDeathsText, {argIn(a2, as<Vehicle>(call.reg(s3))->deaths), argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s4))})) return;
         deathsText:
-            call.move(a2, s0);
-            call.leave(a0, 0);
-            call.leave(a1, 0x228);
-            call.move(a3, s4);
-            if (call.callGuest(8, kFontSpritePrintXY, kDeathsShown)) return;
+            if (call.callGuest(8, kFontSpritePrintXY, kDeathsShown, {argIn64(a2, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x228), argIn64(a3, call.reg64(s4))})) return;
         deathsShown:
             call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s6)));
             call.leave(v1, rank << 2);
@@ -4388,47 +4178,26 @@ rowColour:
         }
         call.leave(a0, 3);
     }
-    call.leave(a1, 0xffffffff);
-    if (call.callGuest(8, kGetCurrentMenuSelection, kSelected)) return;
+    if (call.callGuest(8, kGetCurrentMenuSelection, kSelected, {argIn(a1, 0xffffffff)})) return;
 selected:
     call.move(s0, v0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kFirstItemFont, {argIn(a0, 0)})) return;
 firstItemFont:
-    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->item0Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x7f);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem, {argIn(a3, as<Display34PlayResultsFrame>(call.sp())->item0Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x7f)})) return;
 firstItem:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kSecondItemFont, {argIn(a0, 1)})) return;
 secondItemFont:
-    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->item1Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x8a);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem, {argIn(a3, as<Display34PlayResultsFrame>(call.sp())->item1Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x8a)})) return;
 secondItem:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kSetMenuFont, kThirdItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kThirdItemFont, {argIn(a0, 2)})) return;
 thirdItemFont:
-    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->item2Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x95);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem, {argIn(a3, as<Display34PlayResultsFrame>(call.sp())->item2Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x95)})) return;
 thirdItem:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, as<Display34PlayResultsFrame>(call.sp())->titleText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x6e);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle, {argIn(a3, as<Display34PlayResultsFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x6e)})) return;
 title:
-    call.leave(a0, 0xffffffff);
-    if (call.callGuest(8, kCheckInputForExit, kExitChecked)) return;
+    if (call.callGuest(8, kCheckInputForExit, kExitChecked, {argIn(a0, 0xffffffff)})) return;
 exitChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -4439,11 +4208,9 @@ exitChecked:
     call.leave(v0, 1);
     if (call.reg64(s0) == 0)
     {
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, kInitPlayers, kPlayersInitialised)) return;
+        if (call.callGuest(8, kInitPlayers, kPlayersInitialised, {argIn(a0, sdata->shell)})) return;
     playersInitialised:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, kInitPlayerLives, kLivesInitialised)) return;
+        if (call.callGuest(8, kInitPlayerLives, kLivesInitialised, {argIn(a0, sdata->shell)})) return;
     livesInitialised:
         {
             const uint32_t shell2 = sdata->shell;
@@ -4668,10 +4435,8 @@ TMB_ROUTINE(0x164eb8, "twoPBattleEnd__FP13_shellOverlay", calls, none)
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(TwoPBattleEndFrame, titleTextLastByte)), t0Value2);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(TwoPBattleEndFrame, item2Text)), t0Value2);
         call.leave64(v1, v1Value4);
-        call.leave(a3, 0x6e);
-        call.leave64(t0, t0Value2);
+        if (call.callGuest(8, kFontSetColor, kGrey, {argIn(a3, 0x6e), argIn64(t0, t0Value2)})) return;
     }
-    if (call.callGuest(8, kFontSetColor, kGrey)) return;
 grey:
     {
         const uint32_t shell = sdata->shell;
@@ -4690,12 +4455,8 @@ grey:
     else
     {
         {
-            call.leave(a0, 0);
-            call.leave(a1, 0x140);
-            call.leave(a2, 0x14);
-            call.leave(a3, 0x4e8358u);
+            if (call.callGuest(8, kFontSpritePrintCenteredXY, kNoMatchTitle, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x14), argIn(a3, 0x4e8358u)})) return;
         }
-        if (call.callGuest(8, kFontSpritePrintCenteredXY, kNoMatchTitle)) return;
     noMatchTitle:
         call.leave(a3, 0x500000);
         goto headings;
@@ -4710,15 +4471,9 @@ grey:
     }
     if (static_cast<int64_t>(wide(a2Value)) > 0)
     {
-        call.move(a0, sp);
-        call.leave(a1, 0x4f0000u - 0x7c98);
-        if (call.callGuest(8, kSprintf, kRoundText)) return;
+        if (call.callGuest(8, kSprintf, kRoundText, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x4f0000u - 0x7c98)})) return;
     roundText:
-        call.leave(a0, 0);
-        call.leave(a1, 0x140);
-        call.leave(a2, 0x14);
-        call.move(a3, sp);
-        if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitled)) return;
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitled, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x14), argIn64(a3, call.reg64(sp))})) return;
     }
 titled:
     call.leave(a3, 0x500000);
@@ -4732,26 +4487,14 @@ headings:
     if (call.callGuest(8, kFontSpritePrintXY, kPlayerHeading)) return;
 playerHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x154);
-        call.leave(a2, 0x28);
-        call.leave(a3, 0x4fad88u);
+        if (call.callGuest(8, kFontSpritePrintXY, kWinsHeading, {argIn(a0, 0), argIn(a1, 0x154), argIn(a2, 0x28), argIn(a3, 0x4fad88u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kWinsHeading)) return;
 winsHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x1a0);
-        call.leave(a2, 0x28);
-        call.leave(a3, 0x4fad90u);
+        if (call.callGuest(8, kFontSpritePrintXY, kLossesHeading, {argIn(a0, 0), argIn(a1, 0x1a0), argIn(a2, 0x28), argIn(a3, 0x4fad90u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kLossesHeading)) return;
 lossesHeading:
-    call.leave(a0, 0);
-    call.leave(a1, 0x3c);
-    call.leave(a2, 0x5a);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kFontSetColor, kRowColour)) return;
+    if (call.callGuest(8, kFontSetColor, kRowColour, {argIn(a0, 0), argIn(a1, 0x3c), argIn(a2, 0x5a), argIn(a3, 0x3c)})) return;
 rowColour:
     {
         const uint32_t shell2 = sdata->shell;
@@ -4820,17 +4563,10 @@ carShown:
         // type: v0Value12 ShellInfo 0x18000
         const uint32_t playerScore2 = element<&ShellInfo::playerScore>(v0Value12 + 0x2330);
         call.leave(v0, v0Value12);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, s3Value2);
-        call.leave(a2, playerScore2);
+        if (call.callGuest(8, kSprintf, kWinsText, {argIn64(a0, a0Value2), argIn64(a1, s3Value2), argIn(a2, playerScore2)})) return;
     }
-    if (call.callGuest(8, kSprintf, kWinsText)) return;
 winsText:
-    call.leave(a0, 0);
-    call.leave(a1, 0x168);
-    call.move(a2, s1);
-    call.move(a3, sp);
-    if (call.callGuest(8, kFontSpritePrintXY, kWinsShown)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kWinsShown, {argIn(a0, 0), argIn(a1, 0x168), argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(sp))})) return;
 winsShown:
     {
         const uint32_t shell4 = sdata->shell;
@@ -4841,17 +4577,10 @@ winsShown:
         // type: v0Value14 ShellInfo 0x18000
         const uint32_t playerDeaths = element<&ShellInfo::playerDeaths>(v0Value14 + 0x2340);
         call.leave(v0, v0Value14);
-        call.leave64(a0, a0Value3);
-        call.leave64(a1, s3Value3);
-        call.leave(a2, playerDeaths);
+        if (call.callGuest(8, kSprintf, kLossesText, {argIn64(a0, a0Value3), argIn64(a1, s3Value3), argIn(a2, playerDeaths)})) return;
     }
-    if (call.callGuest(8, kSprintf, kLossesText)) return;
 lossesText:
-    call.move(a2, s1);
-    call.leave(a0, 0);
-    call.leave(a1, 0x1c8);
-    call.move(a3, sp);
-    if (call.callGuest(8, kFontSpritePrintXY, kLossesShown)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kLossesShown, {argIn64(a2, call.reg64(s1)), argIn(a0, 0), argIn(a1, 0x1c8), argIn64(a3, call.reg64(sp))})) return;
 lossesShown:
     {
         const uint32_t shell5 = sdata->shell;
@@ -4886,37 +4615,20 @@ menu:
     }
     if (call.callGuest(8, kInputGetPlayerPad, kWinnerPad)) return;
 winnerPad:
-    call.move(a1, v0);
-    call.leave(a0, 3);
-    if (call.callGuest(8, kGetCurrentMenuSelection, kSelected)) return;
+    if (call.callGuest(8, kGetCurrentMenuSelection, kSelected, {argIn64(a1, call.reg64(v0)), argIn(a0, 3)})) return;
 selected:
     call.move(s1, v0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kFirstItemFont, {argIn(a0, 0)})) return;
 firstItemFont:
-    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->item0Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x7a);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem, {argIn(a3, as<TwoPBattleEndFrame>(call.sp())->item0Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x7a)})) return;
 firstItem:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kSecondItemFont, {argIn(a0, 1)})) return;
 secondItemFont:
-    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->item1Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x85);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem, {argIn(a3, as<TwoPBattleEndFrame>(call.sp())->item1Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x85)})) return;
 secondItem:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kSetMenuFont, kThirdItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kThirdItemFont, {argIn(a0, 2)})) return;
 thirdItemFont:
-    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->item2Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x90);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem, {argIn(a3, as<TwoPBattleEndFrame>(call.sp())->item2Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x90)})) return;
 thirdItem:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
@@ -4929,17 +4641,10 @@ titleFont:
         const uint32_t roundWinner2 = fieldAt<&ShellInfo::roundWinner>(v0Value17 + 0x23a4);
         const uint32_t a2Value2 = roundWinner2 + 1;
         call.leave(v0, v0Value17);
-        call.leave(a0, titleText);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value2);
+        if (call.callGuest(8, kSprintf, kWinnerText, {argIn(a0, titleText), argIn(a1, a1Value), argIn(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kSprintf, kWinnerText)) return;
 winnerText:
-    call.leave(a3, as<TwoPBattleEndFrame>(call.sp())->titleText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x69);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kWinnerShown)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kWinnerShown, {argIn(a3, as<TwoPBattleEndFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x69)})) return;
 winnerShown:
     {
         const uint32_t shell7 = sdata->shell;
@@ -4947,12 +4652,10 @@ winnerShown:
         // type: v0Value18 ShellInfo 0x18000
         const uint32_t roundWinner3 = fieldAt<&ShellInfo::roundWinner>(v0Value18 + 0x23a4);
         call.leave(v0, v0Value18);
-        call.leave(a0, roundWinner3);
+        if (call.callGuest(8, kInputGetPlayerPad, kExitPad, {argIn(a0, roundWinner3)})) return;
     }
-    if (call.callGuest(8, kInputGetPlayerPad, kExitPad)) return;
 exitPad:
-    call.move(a0, v0);
-    if (call.callGuest(8, kCheckInputForExit, kExitChecked)) return;
+    if (call.callGuest(8, kCheckInputForExit, kExitChecked, {argIn64(a0, call.reg64(v0))})) return;
 exitChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -4975,8 +4678,7 @@ exitChecked:
         }
         if (wide(level) == 3ull)
         {
-            call.leave(a0, sdata->shell);
-            if (call.callGuest(8, kInitPlayers, kStateThreeReplay)) return;
+            if (call.callGuest(8, kInitPlayers, kStateThreeReplay, {argIn(a0, sdata->shell)})) return;
         stateThreeReplay:
             {
                 const uint32_t shell8 = sdata->shell;
@@ -4991,14 +4693,11 @@ exitChecked:
             }
             goto done;
         }
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, kInitPlayers, kPlayersInitialised)) return;
+        if (call.callGuest(8, kInitPlayers, kPlayersInitialised, {argIn(a0, sdata->shell)})) return;
     playersInitialised:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kInitForReplay, kReplayInitialised)) return;
+        if (call.callGuest(8, kInitForReplay, kReplayInitialised, {argIn(a0, sdata->game)})) return;
     replayInitialised:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, kInitPlayerLives, kLivesInitialised)) return;
+        if (call.callGuest(8, kInitPlayerLives, kLivesInitialised, {argIn(a0, sdata->shell)})) return;
     livesInitialised:
         {
             const uint32_t shell9 = sdata->shell;
@@ -5290,143 +4989,69 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
             call.leave(v0, 0x4e85d8u);
         }
     }
-    call.leave(a1, 0xffffffff);
-    if (call.callGuest(8, kGetCurrentLevelMenuSelection, kSelected)) return;
+    if (call.callGuest(8, kGetCurrentLevelMenuSelection, kSelected, {argIn(a1, 0xffffffff)})) return;
 selected:
     call.move(s1, v0);
     selection = call.reg(s1);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem1Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem1Font, {argIn(a0, 0)})) return;
 item1Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item0Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x44);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem1)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem1, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item0Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x44)})) return;
 item1:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem2Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem2Font, {argIn(a0, 1)})) return;
 item2Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item1Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x4e);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem2)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem2, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item1Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x4e)})) return;
 item2:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem3Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem3Font, {argIn(a0, 2)})) return;
 item3Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item2Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x58);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem3)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem3, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item2Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x58)})) return;
 item3:
-    call.leave(a0, 3);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem4Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem4Font, {argIn(a0, 3)})) return;
 item4Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item3Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x62);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem4)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem4, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item3Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x62)})) return;
 item4:
-    call.leave(a0, 4);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem5Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem5Font, {argIn(a0, 4)})) return;
 item5Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item4Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x6c);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem5)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem5, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item4Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x6c)})) return;
 item5:
-    call.leave(a0, 5);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem6Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem6Font, {argIn(a0, 5)})) return;
 item6Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item5Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x76);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem6)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem6, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item5Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x76)})) return;
 item6:
-    call.leave(a0, 6);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem7Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem7Font, {argIn(a0, 6)})) return;
 item7Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item6Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x80);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem7)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem7, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item6Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x80)})) return;
 item7:
-    call.leave(a0, 7);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem8Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem8Font, {argIn(a0, 7)})) return;
 item8Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item7Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x8a);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem8)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem8, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item7Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x8a)})) return;
 item8:
-    call.leave(a0, 8);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem9Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem9Font, {argIn(a0, 8)})) return;
 item9Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item8Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x94);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem9)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem9, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item8Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x94)})) return;
 item9:
-    call.leave(a0, 9);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem10Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem10Font, {argIn(a0, 9)})) return;
 item10Font:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item9Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x9e);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem10)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem10, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->item9Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x9e)})) return;
 item10:
-    call.leave(a0, 0);
-    call.leave(a1, 0x10);
-    if (call.callGuest(8, kFontSetSize, kHelpSize)) return;
+    if (call.callGuest(8, kFontSetSize, kHelpSize, {argIn(a0, 0), argIn(a1, 0x10)})) return;
 helpSize:
-    call.leave(a0, 0);
-    call.leave(a1, 0x28);
-    call.leave(a2, 0x78);
-    call.leave(a3, 0x28);
-    if (call.callGuest(8, kFontSetColor, kHelpGreen)) return;
+    if (call.callGuest(8, kFontSetColor, kHelpGreen, {argIn(a0, 0), argIn(a1, 0x28), argIn(a2, 0x78), argIn(a3, 0x28)})) return;
 helpGreen:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x64);
-        call.leave(a2, 0xce);
-        call.leave(a3, 0x4fae00u);
+        if (call.callGuest(8, kFontSpritePrintXY, kButtonShown, {argIn(a0, 0), argIn(a1, 0x64), argIn(a2, 0xce), argIn(a3, 0x4fae00u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kButtonShown)) return;
 buttonShown:
-    call.leave(a0, 0);
-    call.leave(a1, 0x3c);
-    call.leave(a2, 0x3c);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kFontSetColor, kHelpGrey)) return;
+    if (call.callGuest(8, kFontSetColor, kHelpGrey, {argIn(a0, 0), argIn(a1, 0x3c), argIn(a2, 0x3c), argIn(a3, 0x3c)})) return;
 helpGrey:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x78);
-        call.leave(a2, 0xce);
-        call.leave(a3, 0x4fae08u);
+        if (call.callGuest(8, kFontSpritePrintXY, kBackShown, {argIn(a0, 0), argIn(a1, 0x78), argIn(a2, 0xce), argIn(a3, 0x4fae08u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kBackShown)) return;
 backShown:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, as<SelectNext34PlayLevelFrame>(call.sp())->titleText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x32);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle, {argIn(a3, as<SelectNext34PlayLevelFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x32)})) return;
 title:
-    call.leave(a0, 0xffffffff);
-    if (call.callGuest(8, kCheckInputForBack, kBackChecked)) return;
+    if (call.callGuest(8, kCheckInputForBack, kBackChecked, {argIn(a0, 0xffffffff)})) return;
 backChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -5450,8 +5075,7 @@ backChecked:
             goto stay;
         }
     }
-    call.leave(a0, 0xffffffff);
-    if (call.callGuest(8, kCheckInputForExit, kExitChecked)) return;
+    if (call.callGuest(8, kCheckInputForExit, kExitChecked, {argIn(a0, 0xffffffff)})) return;
 exitChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -5582,14 +5206,11 @@ defaultMode:
         call.leave(v1, 8);
     }
 replay:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitPlayers, kPlayersInitialised)) return;
+    if (call.callGuest(8, kInitPlayers, kPlayersInitialised, {argIn(a0, sdata->shell)})) return;
 playersInitialised:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kInitForReplay, kReplayInitialised)) return;
+    if (call.callGuest(8, kInitForReplay, kReplayInitialised, {argIn(a0, sdata->game)})) return;
 replayInitialised:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitPlayerLives, kLivesInitialised)) return;
+    if (call.callGuest(8, kInitPlayerLives, kLivesInitialised, {argIn(a0, sdata->shell)})) return;
 livesInitialised:
     {
         const uint32_t shell14 = sdata->shell;
@@ -5811,16 +5432,10 @@ ranksCleared:
     if (call.callGuest(8, kMemset, kKillsCleared)) return;
 killsCleared:
     call.leave(s3, call.sp() + offsetof(Display34TeamResultsFrame, whiteDeaths));
-    call.leave(a1, 0);
-    call.move(a0, s3);
-    call.leave(a2, 8);
-    if (call.callGuest(8, kMemset, kDeathsCleared)) return;
+    if (call.callGuest(8, kMemset, kDeathsCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s3)), argIn(a2, 8)})) return;
 deathsCleared:
     call.leave(s4, call.sp() + offsetof(Display34TeamResultsFrame, whiteHitPoints));
-    call.leave(a1, 0);
-    call.move(a0, s4);
-    call.leave(a2, 8);
-    if (call.callGuest(8, kMemset, kHitPointsCleared)) return;
+    if (call.callGuest(8, kMemset, kHitPointsCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s4)), argIn(a2, 8)})) return;
 hitPointsCleared:
     call.leave(t2, 0);
     if (static_cast<int64_t>(call.reg64(s5)) > 0)
@@ -5948,9 +5563,7 @@ cap:
             break;
         if (call.checkpoint(32, kCap)) return;
     }
-    call.leave(a0, 0);
-    call.leave(a1, 0x1e);
-    if (call.callGuest(8, kFontSetSize, kTitleSize)) return;
+    if (call.callGuest(8, kFontSetSize, kTitleSize, {argIn(a0, 0), argIn(a1, 0x1e)})) return;
 titleSize:
     whiteDeaths2 = as<Display34TeamResultsFrame>(call.sp())->whiteDeaths;
     call.leave(v1, whiteDeaths2);
@@ -5978,28 +5591,16 @@ titleSize:
     }
     as<Display34TeamResultsFrame>(call.sp())->greenRank = 0;
 tie:
-    call.leave(a0, 0);
-    call.leave(a1, 0x64);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0x1e);
-    if (call.callGuest(8, kFontSetColor, kTieColour)) return;
+    if (call.callGuest(8, kFontSetColor, kTieColour, {argIn(a0, 0), argIn(a1, 0x64), argIn(a2, 0x64), argIn(a3, 0x1e)})) return;
 tieColour:
     {
         as<Display34TeamResultsFrame>(call.sp())->tie = 1u;
-        call.leave(a0, 0);
-        call.leave(a1, 0x78);
-        call.leave(a2, 0x78);
-        call.leave(a3, 0x78);
+        if (call.callGuest(8, kFontSetColor, kTieGrey, {argIn(a0, 0), argIn(a1, 0x78), argIn(a2, 0x78), argIn(a3, 0x78)})) return;
     }
-    if (call.callGuest(8, kFontSetColor, kTieGrey)) return;
 tieGrey:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x140);
-        call.leave(a2, 0x14);
-        call.leave(a3, 0x4e82a8u);
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kTieShown, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x14), argIn(a3, 0x4e82a8u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTieShown)) return;
 tieShown:
     call.leave(a0, 0);
     goto toTableSize;
@@ -6018,90 +5619,46 @@ notTie:
         if (c)
             goto toGreenWins;
     }
-    call.leave(a1, 0x78);
-    call.leave(a2, 0x78);
-    call.leave(a3, 0x78);
-    if (call.callGuest(8, kFontSetColor, kWhiteColour)) return;
+    if (call.callGuest(8, kFontSetColor, kWhiteColour, {argIn(a1, 0x78), argIn(a2, 0x78), argIn(a3, 0x78)})) return;
 whiteColour:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x140);
-        call.leave(a2, 0x14);
-        call.leave(a3, 0x4e82b8u);
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kWhiteWins, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x14), argIn(a3, 0x4e82b8u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kWhiteWins)) return;
 whiteWins:
     as<Display34TeamResultsFrame>(call.sp())->whiteRank = call.reg(s0);
     as<Display34TeamResultsFrame>(call.sp())->greenRank = 0;
     goto table;
 toGreenWins:
-    call.leave(a1, 0x1a);
-    call.leave(a2, 0x8e);
-    call.leave(a3, 0x28);
-    if (call.callGuest(8, kFontSetColor, kGreenColour)) return;
+    if (call.callGuest(8, kFontSetColor, kGreenColour, {argIn(a1, 0x1a), argIn(a2, 0x8e), argIn(a3, 0x28)})) return;
 greenColour:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x140);
-        call.leave(a2, 0x14);
-        call.leave(a3, 0x4e82d0u);
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kGreenWins, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x14), argIn(a3, 0x4e82d0u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kGreenWins)) return;
 greenWins:
     as<Display34TeamResultsFrame>(call.sp())->greenRank = call.reg(s0);
     as<Display34TeamResultsFrame>(call.sp())->whiteRank = 0;
 table:
     call.leave(a0, 0);
 toTableSize:
-    call.leave(a1, 0x16);
-    if (call.callGuest(8, kFontSetSize, kTableSize)) return;
+    if (call.callGuest(8, kFontSetSize, kTableSize, {argIn(a1, 0x16)})) return;
 tableSize:
-    call.leave(a0, 0);
-    call.leave(a1, 0x3c);
-    call.leave(a2, 0x78);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kFontSetColor, kHeadingColour)) return;
+    if (call.callGuest(8, kFontSetColor, kHeadingColour, {argIn(a0, 0), argIn(a1, 0x3c), argIn(a2, 0x78), argIn(a3, 0x3c)})) return;
 headingColour:
-    call.leave(a3, call.reg(s6) - 0x5258);
-    call.leave(a0, 0);
-    call.leave(a1, 0x14);
-    call.leave(a2, 0x28);
-    if (call.callGuest(8, kFontSpritePrintXY, kTeamHeading)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kTeamHeading, {argIn(a3, call.reg(s6) - 0x5258), argIn(a0, 0), argIn(a1, 0x14), argIn(a2, 0x28)})) return;
 teamHeading:
-    call.leave(a3, call.reg(s7) - 0x5250);
-    call.leave(a0, 0);
-    call.leave(a1, 0xdc);
-    call.leave(a2, 0x28);
-    if (call.callGuest(8, kFontSpritePrintXY, kRankHeading)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kRankHeading, {argIn(a3, call.reg(s7) - 0x5250), argIn(a0, 0), argIn(a1, 0xdc), argIn(a2, 0x28)})) return;
 rankHeading:
-    call.leave(a3, call.reg(fp) - 0x5248);
-    call.leave(a0, 0);
-    call.leave(a1, 0x128);
-    call.leave(a2, 0x28);
-    if (call.callGuest(8, kFontSpritePrintXY, kKillsHeading)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsHeading, {argIn(a3, call.reg(fp) - 0x5248), argIn(a0, 0), argIn(a1, 0x128), argIn(a2, 0x28)})) return;
 killsHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x18a);
-        call.leave(a2, 0x28);
-        call.leave(a3, 0x4fadc0u);
+        if (call.callGuest(8, kFontSpritePrintXY, kHitPointsHeading, {argIn(a0, 0), argIn(a1, 0x18a), argIn(a2, 0x28), argIn(a3, 0x4fadc0u)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kHitPointsHeading)) return;
 hitPointsHeading:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x208);
-        call.leave(a2, 0x28);
-        call.leave(a3, 0x4fadc8u);
-        call.leave(t0, 0x500000);
+        if (call.callGuest(8, kFontSpritePrintXY, kDeathsHeading, {argIn(a0, 0), argIn(a1, 0x208), argIn(a2, 0x28), argIn(a3, 0x4fadc8u), argIn(t0, 0x500000)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kDeathsHeading)) return;
 deathsHeading:
-    call.leave(a0, 0);
-    call.leave(a1, 0x64);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0x1e);
-    if (call.callGuest(8, kFontSetColor, kRowColour)) return;
+    if (call.callGuest(8, kFontSetColor, kRowColour, {argIn(a0, 0), argIn(a1, 0x64), argIn(a2, 0x64), argIn(a3, 0x1e)})) return;
 rowColour:
     {
         const uint32_t shell3 = sdata->shell;
@@ -6116,30 +5673,18 @@ rowColour:
     if (wide(losingTeam2) == 0)
     {
         {
-            call.leave(a0, 0);
-            call.leave(a1, 0x14);
-            call.leave(a2, 0x37);
-            call.leave(a3, 0x4e82e8u);
+            if (call.callGuest(8, kFontSpritePrintXY, kFirstWhite, {argIn(a0, 0), argIn(a1, 0x14), argIn(a2, 0x37), argIn(a3, 0x4e82e8u)})) return;
         }
-        if (call.callGuest(8, kFontSpritePrintXY, kFirstWhite)) return;
     firstWhite:
         call.leave(v0, 0x500000);
     }
     else
     {
-        call.leave(a0, 0);
-        call.leave(a3, call.reg(a3) - 0x7d08);
-        call.leave(a1, 0x14);
-        call.leave(a2, 0x37);
-        if (call.callGuest(8, kFontSpritePrintXY, kFirstGreen)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kFirstGreen, {argIn(a0, 0), argIn(a3, call.reg(a3) - 0x7d08), argIn(a1, 0x14), argIn(a2, 0x37)})) return;
     firstGreen:
         call.leave(v0, 0x500000);
     }
-    call.leave(a0, 0);
-    call.leave(a1, 0xf0);
-    call.leave(a2, 0x37);
-    call.leave(a3, call.reg(v0) - 0x5230);
-    if (call.callGuest(8, kFontSpritePrintXY, kFirstRank)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kFirstRank, {argIn(a0, 0), argIn(a1, 0xf0), argIn(a2, 0x37), argIn(a3, call.reg(v0) - 0x5230)})) return;
 firstRank:
     {
         const uint32_t whiteRank = as<Display34TeamResultsFrame>(call.sp())->whiteRank;
@@ -6156,11 +5701,7 @@ firstRank:
     }
     if (call.callGuest(8, kSprintf, kFirstKillsText)) return;
 firstKillsText:
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x37);
-    call.move(a3, s1);
-    if (call.callGuest(8, kFontSpritePrintXY, kFirstKills)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kFirstKills, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x37), argIn64(a3, call.reg64(s1))})) return;
 firstKills:
     {
         const uint32_t whiteRank2 = as<Display34TeamResultsFrame>(call.sp())->whiteRank;
@@ -6170,17 +5711,10 @@ firstKills:
         const uint32_t v0Value20 = call.reg(s4) + v0Value19;
         const uint32_t a2Value3 = call.read<uint32_t>(v0Value20);
         call.leave(v0, v0Value20);
-        call.leave64(a0, s1Value2);
-        call.leave64(a1, s0Value);
-        call.leave(a2, a2Value3);
+        if (call.callGuest(8, kSprintf, kFirstHitPointsText, {argIn64(a0, s1Value2), argIn64(a1, s0Value), argIn(a2, a2Value3)})) return;
     }
-    if (call.callGuest(8, kSprintf, kFirstHitPointsText)) return;
 firstHitPointsText:
-    call.leave(a0, 0);
-    call.leave(a1, 0x1bc);
-    call.leave(a2, 0x37);
-    call.move(a3, s1);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstHitPoints)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstHitPoints, {argIn(a0, 0), argIn(a1, 0x1bc), argIn(a2, 0x37), argIn64(a3, call.reg64(s1))})) return;
 firstHitPoints:
     {
         const uint32_t whiteRank3 = as<Display34TeamResultsFrame>(call.sp())->whiteRank;
@@ -6190,17 +5724,10 @@ firstHitPoints:
         const uint32_t v0Value22 = call.reg(s3) + v0Value21;
         const uint32_t a2Value4 = call.read<uint32_t>(v0Value22);
         call.leave(v0, v0Value22);
-        call.leave64(a0, s1Value3);
-        call.leave64(a1, s0Value2);
-        call.leave(a2, a2Value4);
+        if (call.callGuest(8, kSprintf, kFirstDeathsText, {argIn64(a0, s1Value3), argIn64(a1, s0Value2), argIn(a2, a2Value4)})) return;
     }
-    if (call.callGuest(8, kSprintf, kFirstDeathsText)) return;
 firstDeathsText:
-    call.leave(a0, 0);
-    call.leave(a1, 0x226);
-    call.leave(a2, 0x37);
-    call.move(a3, s1);
-    if (call.callGuest(8, kFontSpritePrintXY, kFirstDeaths)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kFirstDeaths, {argIn(a0, 0), argIn(a1, 0x226), argIn(a2, 0x37), argIn64(a3, call.reg64(s1))})) return;
 firstDeaths:
     {
         const uint32_t shell4 = sdata->shell;
@@ -6215,22 +5742,14 @@ firstDeaths:
     if (wide(losingTeam3) == 0)
     {
         {
-            call.leave(a0, 0);
-            call.leave(a1, 0x14);
-            call.leave(a2, 0x46);
-            call.leave(a3, 0x4e82f8u);
+            if (call.callGuest(8, kFontSpritePrintXY, kSecondGreen, {argIn(a0, 0), argIn(a1, 0x14), argIn(a2, 0x46), argIn(a3, 0x4e82f8u)})) return;
         }
-        if (call.callGuest(8, kFontSpritePrintXY, kSecondGreen)) return;
     secondGreen:
         call.leave(a1, as<Display34TeamResultsFrame>(call.sp())->tie);
     }
     else
     {
-        call.leave(a0, 0);
-        call.leave(a3, call.reg(a3) - 0x7d18);
-        call.leave(a1, 0x14);
-        call.leave(a2, 0x46);
-        if (call.callGuest(8, kFontSpritePrintXY, kSecondWhite)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kSecondWhite, {argIn(a0, 0), argIn(a3, call.reg(a3) - 0x7d18), argIn(a1, 0x14), argIn(a2, 0x46)})) return;
     secondWhite:
         call.leave(a1, as<Display34TeamResultsFrame>(call.sp())->tie);
     }
@@ -6241,21 +5760,13 @@ firstDeaths:
     else
     {
         {
-            call.leave(a0, 0);
-            call.leave(a1, 0xf0);
-            call.leave(a2, 0x46);
-            call.leave(a3, 0x4fadd0u);
+            if (call.callGuest(8, kFontSpritePrintXY, kSecondTied, {argIn(a0, 0), argIn(a1, 0xf0), argIn(a2, 0x46), argIn(a3, 0x4fadd0u)})) return;
         }
-        if (call.callGuest(8, kFontSpritePrintXY, kSecondTied)) return;
     secondTied:
         call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenRank);
         goto secondStats;
     }
-    call.leave(a0, 0);
-    call.leave(a3, call.reg(a3) - 0x5228);
-    call.leave(a1, 0xf0);
-    call.leave(a2, 0x46);
-    if (call.callGuest(8, kFontSpritePrintXY, kSecondRank)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kSecondRank, {argIn(a0, 0), argIn(a3, call.reg(a3) - 0x5228), argIn(a1, 0xf0), argIn(a2, 0x46)})) return;
 secondRank:
     call.leave(v0, as<Display34TeamResultsFrame>(call.sp())->greenRank);
 secondStats:
@@ -6273,11 +5784,7 @@ secondStats:
     }
     if (call.callGuest(8, kSprintf, kSecondKillsText)) return;
 secondKillsText:
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x46);
-    call.move(a3, s1);
-    if (call.callGuest(8, kFontSpritePrintXY, kSecondKills)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kSecondKills, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x46), argIn64(a3, call.reg64(s1))})) return;
 secondKills:
     {
         const uint32_t greenRank = as<Display34TeamResultsFrame>(call.sp())->greenRank;
@@ -6287,17 +5794,10 @@ secondKills:
         const uint32_t v0Value27 = call.reg(s4) + v0Value26;
         const uint32_t a2Value6 = call.read<uint32_t>(v0Value27);
         call.leave(v0, v0Value27);
-        call.leave64(a0, s1Value5);
-        call.leave64(a1, s0Value3);
-        call.leave(a2, a2Value6);
+        if (call.callGuest(8, kSprintf, kSecondHitPointsText, {argIn64(a0, s1Value5), argIn64(a1, s0Value3), argIn(a2, a2Value6)})) return;
     }
-    if (call.callGuest(8, kSprintf, kSecondHitPointsText)) return;
 secondHitPointsText:
-    call.leave(a0, 0);
-    call.leave(a1, 0x1bc);
-    call.leave(a2, 0x46);
-    call.move(a3, s1);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondHitPoints)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondHitPoints, {argIn(a0, 0), argIn(a1, 0x1bc), argIn(a2, 0x46), argIn64(a3, call.reg64(s1))})) return;
 secondHitPoints:
     {
         const uint32_t greenRank2 = as<Display34TeamResultsFrame>(call.sp())->greenRank;
@@ -6307,60 +5807,31 @@ secondHitPoints:
         const uint32_t v0Value29 = call.reg(s3) + v0Value28;
         const uint32_t a2Value7 = call.read<uint32_t>(v0Value29);
         call.leave(v0, v0Value29);
-        call.leave64(a0, s1Value6);
-        call.leave64(a1, s0Value4);
-        call.leave(a2, a2Value7);
+        if (call.callGuest(8, kSprintf, kSecondDeathsText, {argIn64(a0, s1Value6), argIn64(a1, s0Value4), argIn(a2, a2Value7)})) return;
     }
-    if (call.callGuest(8, kSprintf, kSecondDeathsText)) return;
 secondDeathsText:
-    call.move(a3, s1);
-    call.leave(a0, 0);
-    call.leave(a1, 0x226);
-    call.leave(a2, 0x46);
-    if (call.callGuest(8, kFontSpritePrintXY, kSecondDeaths)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kSecondDeaths, {argIn64(a3, call.reg64(s1)), argIn(a0, 0), argIn(a1, 0x226), argIn(a2, 0x46)})) return;
 secondDeaths:
-    call.leave(a0, 3);
-    call.leave(a1, 0xffffffff);
-    if (call.callGuest(8, kGetCurrentMenuSelection, kSelected)) return;
+    if (call.callGuest(8, kGetCurrentMenuSelection, kSelected, {argIn(a0, 3), argIn(a1, 0xffffffff)})) return;
 selected:
     call.move(s0, v0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSetMenuFont, kFirstItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kFirstItemFont, {argIn(a0, 0)})) return;
 firstItemFont:
-    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->item0Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x7d);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kFirstItem, {argIn(a3, as<Display34TeamResultsFrame>(call.sp())->item0Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x7d)})) return;
 firstItem:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSetMenuFont, kSecondItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kSecondItemFont, {argIn(a0, 1)})) return;
 secondItemFont:
-    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->item1Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x89);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kSecondItem, {argIn(a3, as<Display34TeamResultsFrame>(call.sp())->item1Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x89)})) return;
 secondItem:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kSetMenuFont, kThirdItemFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kThirdItemFont, {argIn(a0, 2)})) return;
 thirdItemFont:
-    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->item2Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x95);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kThirdItem, {argIn(a3, as<Display34TeamResultsFrame>(call.sp())->item2Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x95)})) return;
 thirdItem:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, as<Display34TeamResultsFrame>(call.sp())->titleText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x6c);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle, {argIn(a3, as<Display34TeamResultsFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x6c)})) return;
 title:
-    call.leave(a0, 0xffffffff);
-    if (call.callGuest(8, kCheckInputForExit, kExitChecked)) return;
+    if (call.callGuest(8, kCheckInputForExit, kExitChecked, {argIn(a0, 0xffffffff)})) return;
 exitChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -6371,11 +5842,9 @@ exitChecked:
     call.leave(v0, 1);
     if (call.reg64(s0) == 0)
     {
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, kInitPlayers, kPlayersInitialised)) return;
+        if (call.callGuest(8, kInitPlayers, kPlayersInitialised, {argIn(a0, sdata->shell)})) return;
     playersInitialised:
-        call.leave(a0, sdata->shell);
-        if (call.callGuest(8, kInitPlayerLives, kLivesInitialised)) return;
+        if (call.callGuest(8, kInitPlayerLives, kLivesInitialised, {argIn(a0, sdata->shell)})) return;
     livesInitialised:
         {
             const uint32_t shell5 = sdata->shell;
@@ -6955,11 +6424,8 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         const uint32_t roundWinner = fieldAt<&ShellInfo::roundWinner>(call.reg(v0) + 0x23a4);
         const uint32_t a1Value = call.reg(a1) - 0x79f8;
         const uint32_t a2Value2 = roundWinner + 1;
-        call.leave(a0, titleText);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value2);
+        if (call.callGuest(8, kSprintf, kTitled, {argIn(a0, titleText), argIn(a1, a1Value), argIn(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kSprintf, kTitled)) return;
 titled:
     {
         const uint32_t shell = sdata->shell;
@@ -6967,63 +6433,34 @@ titled:
         // type: v1Value2 ShellInfo 0x18000
         const uint32_t roundWinner2 = fieldAt<&ShellInfo::roundWinner>(v1Value2 + 0x23a4);
         call.leave(v1, v1Value2);
-        call.leave(a0, roundWinner2);
+        if (call.callGuest(8, kInputGetPlayerPad, kWinnerPad, {argIn(a0, roundWinner2)})) return;
     }
-    if (call.callGuest(8, kInputGetPlayerPad, kWinnerPad)) return;
 winnerPad:
-    call.move(a1, v0);
-    call.leave(a0, 0x13);
-    if (call.callGuest(8, kGetCurrentLevelMenuSelection, kSelected)) return;
+    if (call.callGuest(8, kGetCurrentLevelMenuSelection, kSelected, {argIn64(a1, call.reg64(v0)), argIn(a0, 0x13)})) return;
 selected:
     call.move(s3, v0);
     selection = call.reg(s3);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem1Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem1Font, {argIn(a0, 0)})) return;
 item1Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item0Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x1d);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem1)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem1, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item0Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x1d)})) return;
 item1:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem2Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem2Font, {argIn(a0, 1)})) return;
 item2Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item1Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, call.reg(s4) + 0x14);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem2)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem2, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item1Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, call.reg(s4) + 0x14)})) return;
 item2:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem3Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem3Font, {argIn(a0, 2)})) return;
 item3Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item2Text);
-    call.leave(a2, call.reg(s4) + 0x1d);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem3)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem3, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item2Text), argIn(a2, call.reg(s4) + 0x1d), argIn(a0, 0), argIn(a1, 0x140)})) return;
 item3:
-    call.leave(a0, 3);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem4Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem4Font, {argIn(a0, 3)})) return;
 item4Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item3Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, call.reg(s6) + 0x14);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem4)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem4, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item3Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, call.reg(s6) + 0x14)})) return;
 item4:
-    call.leave(a0, 4);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem5Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem5Font, {argIn(a0, 4)})) return;
 item5Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item4Text);
-    call.leave(a2, call.reg(s6) + 0x1d);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem5)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem5, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item4Text), argIn(a2, call.reg(s6) + 0x1d), argIn(a0, 0), argIn(a1, 0x140)})) return;
 item5:
-    call.leave(a0, 5);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem6Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem6Font, {argIn(a0, 5)})) return;
 item6Font:
     call.leave(a2, 6);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item5Text);
@@ -7033,35 +6470,19 @@ item6Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem6)) return;
 item6:
-    call.leave(a0, 6);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem7Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem7Font, {argIn(a0, 6)})) return;
 item7Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item6Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, call.reg(s5) + 0xb);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem7)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem7, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item6Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, call.reg(s5) + 0xb)})) return;
 item7:
-    call.leave(a0, 7);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem8Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem8Font, {argIn(a0, 7)})) return;
 item8Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item7Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave64(a2, call.reg64(s5) | 0x14ull);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem8)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem8, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item7Text), argIn(a0, 0), argIn(a1, 0x140), argIn64(a2, call.reg64(s5) | 0x14ull)})) return;
 item8:
-    call.leave(a0, 8);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem9Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem9Font, {argIn(a0, 8)})) return;
 item9Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item8Text);
-    call.leave(a2, call.reg(s5) + 0x1d);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem9)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem9, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item8Text), argIn(a2, call.reg(s5) + 0x1d), argIn(a0, 0), argIn(a1, 0x140)})) return;
 item9:
-    call.leave(a0, 9);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem10Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem10Font, {argIn(a0, 9)})) return;
 item10Font:
     call.leave(a2, 0xa);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item9Text);
@@ -7071,8 +6492,7 @@ item10Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem10)) return;
 item10:
-    call.leave(a0, 0xa);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem11Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem11Font, {argIn(a0, 0xa)})) return;
 item11Font:
     call.leave(a2, 0xb);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item10Text);
@@ -7082,8 +6502,7 @@ item11Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem11)) return;
 item11:
-    call.leave(a0, 0xb);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem12Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem12Font, {argIn(a0, 0xb)})) return;
 item12Font:
     call.leave(a2, 0xc);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item11Text);
@@ -7093,8 +6512,7 @@ item12Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem12)) return;
 item12:
-    call.leave(a0, 0xc);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem13Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem13Font, {argIn(a0, 0xc)})) return;
 item13Font:
     call.leave(a2, 0xd);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item12Text);
@@ -7104,8 +6522,7 @@ item13Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem13)) return;
 item13:
-    call.leave(a0, 0xd);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem14Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem14Font, {argIn(a0, 0xd)})) return;
 item14Font:
     call.leave(a2, 0xe);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item13Text);
@@ -7115,35 +6532,19 @@ item14Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem14)) return;
 item14:
-    call.leave(a0, 0xe);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem15Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem15Font, {argIn(a0, 0xe)})) return;
 item15Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item14Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave64(a2, call.reg64(s7) | 0xbull);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem15)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem15, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item14Text), argIn(a0, 0), argIn(a1, 0x140), argIn64(a2, call.reg64(s7) | 0xbull)})) return;
 item15:
-    call.leave(a0, 0xf);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem16Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem16Font, {argIn(a0, 0xf)})) return;
 item16Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item15Text);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, call.reg(s7) + 0x14);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem16)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem16, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item15Text), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, call.reg(s7) + 0x14)})) return;
 item16:
-    call.leave(a0, 0x10);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem17Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem17Font, {argIn(a0, 0x10)})) return;
 item17Font:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item16Text);
-    call.leave(a2, call.reg(s7) + 0x1d);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem17)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem17, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item16Text), argIn(a2, call.reg(s7) + 0x1d), argIn(a0, 0), argIn(a1, 0x140)})) return;
 item17:
-    call.leave(a0, 0x11);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem18Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem18Font, {argIn(a0, 0x11)})) return;
 item18Font:
     call.leave(a2, 0x12);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item17Text);
@@ -7153,8 +6554,7 @@ item18Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem18)) return;
 item18:
-    call.leave(a0, 0x12);
-    if (call.callGuest(8, kSetLevelMenuFont, kItem19Font)) return;
+    if (call.callGuest(8, kSetLevelMenuFont, kItem19Font, {argIn(a0, 0x12)})) return;
 item19Font:
     call.leave(a2, 0x13);
     call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->item18Text);
@@ -7164,30 +6564,15 @@ item19Font:
     call.leave(a2, call.reg(a2) + 0x14);
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kItem19)) return;
 item19:
-    call.leave(a0, 0);
-    call.leave(a1, 0x10);
-    if (call.callGuest(8, kFontSetSize, kHelpSize)) return;
+    if (call.callGuest(8, kFontSetSize, kHelpSize, {argIn(a0, 0), argIn(a1, 0x10)})) return;
 helpSize:
-    call.leave(a0, 0);
-    call.leave(a1, 0x28);
-    call.leave(a2, 0x78);
-    call.leave(a3, 0x28);
-    if (call.callGuest(8, kFontSetColor, kHelpGreen)) return;
+    if (call.callGuest(8, kFontSetColor, kHelpGreen, {argIn(a0, 0), argIn(a1, 0x28), argIn(a2, 0x78), argIn(a3, 0x28)})) return;
 helpGreen:
     {
-        call.leave(a0, 0);
-        call.leave(a1, 0x64);
-        call.leave(a2, 0xce);
-        call.leave(a3, 0x4fae00u);
-        call.leave(t3, 0x500000);
+        if (call.callGuest(8, kFontSpritePrintXY, kButtonShown, {argIn(a0, 0), argIn(a1, 0x64), argIn(a2, 0xce), argIn(a3, 0x4fae00u), argIn(t3, 0x500000)})) return;
     }
-    if (call.callGuest(8, kFontSpritePrintXY, kButtonShown)) return;
 buttonShown:
-    call.leave(a0, 0);
-    call.leave(a1, 0x3c);
-    call.leave(a2, 0x3c);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kFontSetColor, kHelpGrey)) return;
+    if (call.callGuest(8, kFontSetColor, kHelpGrey, {argIn(a0, 0), argIn(a1, 0x3c), argIn(a2, 0x3c), argIn(a3, 0x3c)})) return;
 helpGrey:
     {
         call.leave(a0, 0);
@@ -7200,11 +6585,7 @@ helpGrey:
 backShown:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->titleText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0xa);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitle, {argIn(a3, as<SelectNextMultPlayBattleLevelFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0xa)})) return;
 title:
     {
         const uint32_t shell2 = sdata->shell;
@@ -7212,12 +6593,10 @@ title:
         // type: v0Value23 ShellInfo 0x18000
         const uint32_t roundWinner3 = fieldAt<&ShellInfo::roundWinner>(v0Value23 + 0x23a4);
         call.leave(v0, v0Value23);
-        call.leave(a0, roundWinner3);
+        if (call.callGuest(8, kInputGetPlayerPad, kBackPad, {argIn(a0, roundWinner3)})) return;
     }
-    if (call.callGuest(8, kInputGetPlayerPad, kBackPad)) return;
 backPad:
-    call.move(a0, v0);
-    if (call.callGuest(8, kCheckInputForBack, kBackChecked)) return;
+    if (call.callGuest(8, kCheckInputForBack, kBackChecked, {argIn64(a0, call.reg64(v0))})) return;
 backChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -7235,12 +6614,10 @@ backChecked:
         // type: v0Value24 ShellInfo 0x18000
         const uint32_t roundWinner4 = fieldAt<&ShellInfo::roundWinner>(v0Value24 + 0x23a4);
         call.leave(v0, v0Value24);
-        call.leave(a0, roundWinner4);
+        if (call.callGuest(8, kInputGetPlayerPad, kExitPad, {argIn(a0, roundWinner4)})) return;
     }
-    if (call.callGuest(8, kInputGetPlayerPad, kExitPad)) return;
 exitPad:
-    call.move(a0, v0);
-    if (call.callGuest(8, kCheckInputForExit, kExitChecked)) return;
+    if (call.callGuest(8, kCheckInputForExit, kExitChecked, {argIn64(a0, call.reg64(v0))})) return;
 exitChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -7436,11 +6813,9 @@ defaultMode:
         call.leave(v0, v0Value27);
     }
 replay:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitPlayers, kPlayersInitialised)) return;
+    if (call.callGuest(8, kInitPlayers, kPlayersInitialised, {argIn(a0, sdata->shell)})) return;
 playersInitialised:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitPlayerLives, kLivesInitialised)) return;
+    if (call.callGuest(8, kInitPlayerLives, kLivesInitialised, {argIn(a0, sdata->shell)})) return;
 livesInitialised:
     {
         const uint32_t shell24 = sdata->shell;
@@ -7513,25 +6888,20 @@ TMB_ROUTINE(0x167670, "checkInputForPauseExit__Fi", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
-    call.leave(a0, kFirstButton);
-    call.move(a1, s0);
-    if (call.callGuest(8, kInputGetInput, kFirstChecked)) return;
+    if (call.callGuest(8, kInputGetInput, kFirstChecked, {argIn(a0, kFirstButton), argIn64(a1, call.reg64(s0))})) return;
 firstChecked:
     call.leave(a0, kSecondButton);
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kInputClearInputs, kFirstCleared)) return;
+        if (call.callGuest(8, kInputClearInputs, kFirstCleared, {argIn64(a0, call.reg64(s0))})) return;
     firstCleared:
-        call.leave(a0, kExitSound);
-        if (call.callGuest(8, kPlayRTShellSound, kSoundPlayed)) return;
+        if (call.callGuest(8, kPlayRTShellSound, kSoundPlayed, {argIn(a0, kExitSound)})) return;
     soundPlayed:
         call.leave(v0, 2);
         goto done;
     }
 checkSecond:
-    call.move(a1, s0);
-    if (call.callGuest(8, kInputGetInput, kSecondChecked)) return;
+    if (call.callGuest(8, kInputGetInput, kSecondChecked, {argIn64(a1, call.reg64(s0))})) return;
 secondChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -7558,9 +6928,8 @@ secondChecked:
         // type: v1 GameData 0x20e00
         element<&GameData::pauseSelect>(call.reg(v1)) = 1u;
         call.leave(v0, 1);
-        call.leave64(a0, pad);
+        if (call.callGuest(8, kInputClearInputs, kSecondCleared, {argIn64(a0, pad)})) return;
     }
-    if (call.callGuest(8, kInputClearInputs, kSecondCleared)) return;
 secondCleared:
     call.leave(v0, 1);
     goto done;
@@ -7720,9 +7089,7 @@ playerNextPlayed:
     call.leave(v0, sdata->game);
     goto playerDone;
 playerPrev:
-    call.move(a1, s0);
-    call.leave(a0, kPrevButton);
-    if (call.callGuest(8, kInputGetInput, kPlayerPrevChecked)) return;
+    if (call.callGuest(8, kInputGetInput, kPlayerPrevChecked, {argIn64(a1, call.reg64(s0)), argIn(a0, kPrevButton)})) return;
 playerPrevChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -7785,9 +7152,7 @@ playerDone:
     call.leave(v0, sdata->gCurrentMenuSelection);
     goto done;
 onePad:
-    call.leave(a0, kNextButton);
-    call.move(a1, s0);
-    if (call.callGuest(8, kInputGetInput, kNextChecked)) return;
+    if (call.callGuest(8, kInputGetInput, kNextChecked, {argIn(a0, kNextButton), argIn64(a1, call.reg64(s0))})) return;
 nextChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -7812,9 +7177,7 @@ nextPlayed:
     call.leave(v0, sdata->gCurrentMenuSelection);
     goto done;
 prev:
-    call.move(a1, s0);
-    call.leave(a0, kPrevButton);
-    if (call.callGuest(8, kInputGetInput, kPrevChecked)) return;
+    if (call.callGuest(8, kInputGetInput, kPrevChecked, {argIn64(a1, call.reg64(s0)), argIn(a0, kPrevButton)})) return;
 prevChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -8100,8 +7463,7 @@ notQuitting:
     sdata->savingForQuit_963 = 0;
     sdata->CheckingForSurety_962 = call.reg(v0);
 draw:
-    call.leave(a0, sdata->gPlayerThatPaused);
-    if (call.callGuest(8, kInputGetPlayerPad, kGotPad)) return;
+    if (call.callGuest(8, kInputGetPlayerPad, kGotPad, {argIn(a0, sdata->gPlayerThatPaused)})) return;
 gotPad:
     {
         const uint64_t v0Value = call.reg64(v0);
@@ -8125,16 +7487,14 @@ gotPad:
         call.leave64(s0, 3ull);
     if (call.callGuest(8, kSprintf, kTitleMade)) return;
 titleMade:
-    call.move(a0, s7);
-    if (call.callGuest(8, kInputUsingActuator, kGotVibration)) return;
+    if (call.callGuest(8, kInputUsingActuator, kGotVibration, {argIn64(a0, call.reg64(s7))})) return;
 gotVibration:
     call.leave(a1, 0x4f0000);
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, as<PauseLevelOverlayFrame>(call.sp())->vibrationText);
         call.leave(a1, 0x4f0000u - 0x7718); // kVibrationFormat
-        call.leave(a2, call.sp() + offsetof(PauseLevelOverlayFrame, offText));
-        if (call.callGuest(8, kSprintf, kVibrationOn)) return;
+        if (call.callGuest(8, kSprintf, kVibrationOn, {argIn(a2, call.sp() + offsetof(PauseLevelOverlayFrame, offText))})) return;
     vibrationOn:
         call.move(a0, s0);
     }
@@ -8143,43 +7503,26 @@ gotVibration:
     off:
         call.leave(a0, as<PauseLevelOverlayFrame>(call.sp())->vibrationText);
         call.leave(a1, call.reg(a1) - 0x7718); // kVibrationFormat
-        call.leave(a2, call.sp() + offsetof(PauseLevelOverlayFrame, onText));
-        if (call.callGuest(8, kSprintf, kVibrationOff)) return;
+        if (call.callGuest(8, kSprintf, kVibrationOff, {argIn(a2, call.sp() + offsetof(PauseLevelOverlayFrame, onText))})) return;
     vibrationOff:
         call.move(a0, s0);
     }
 select:
-    call.move(a1, s7);
-    if (call.callGuest(8, kGetCurrentMenuSelection, kGotSelection)) return;
+    if (call.callGuest(8, kGetCurrentMenuSelection, kGotSelection, {argIn64(a1, call.reg64(s7))})) return;
 gotSelection:
     call.leave(s0, 0x1b0000);
     call.move(s6, v0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSetMenuFont, kResumeFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kResumeFont, {argIn(a0, 0)})) return;
 resumeFont:
-    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->resumeText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x61);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kResumeDrawn)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kResumeDrawn, {argIn(a3, as<PauseLevelOverlayFrame>(call.sp())->resumeText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x61)})) return;
 resumeDrawn:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSetMenuFont, kQuitFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kQuitFont, {argIn(a0, 1)})) return;
 quitFont:
-    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->quitText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x6c);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kQuitDrawn)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kQuitDrawn, {argIn(a3, as<PauseLevelOverlayFrame>(call.sp())->quitText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x6c)})) return;
 quitDrawn:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kSetMenuFont, kVibrationFont)) return;
+    if (call.callGuest(8, kSetMenuFont, kVibrationFont, {argIn(a0, 2)})) return;
 vibrationFont:
-    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->vibrationText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x77);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kVibrationDrawn)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kVibrationDrawn, {argIn(a3, as<PauseLevelOverlayFrame>(call.sp())->vibrationText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x77)})) return;
 vibrationDrawn:
     {
         const uint32_t game2 = sdata->game;
@@ -8192,23 +7535,14 @@ vibrationDrawn:
     }
     if (wide(playerCount2) == 1ull)
     {
-        call.leave(a0, 3);
-        if (call.callGuest(8, kSetMenuFont, kRearViewFont)) return;
+        if (call.callGuest(8, kSetMenuFont, kRearViewFont, {argIn(a0, 3)})) return;
     rearViewFont:
-        call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->rearViewText);
-        call.leave(a0, 0);
-        call.leave(a1, 0x140);
-        call.leave(a2, 0x82);
-        if (call.callGuest(8, kFontSpritePrintCenteredXY, kItemsDrawn)) return;
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kItemsDrawn, {argIn(a3, as<PauseLevelOverlayFrame>(call.sp())->rearViewText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x82)})) return;
     }
 itemsDrawn:
      if (call.callGuest(8, kSetTitleFont, kTitleFont)) return;
 titleFont:
-    call.leave(a3, as<PauseLevelOverlayFrame>(call.sp())->titleText);
-    call.leave(a0, 0);
-    call.leave(a1, 0x140);
-    call.leave(a2, 0x50);
-    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitleDrawn)) return;
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kTitleDrawn, {argIn(a3, as<PauseLevelOverlayFrame>(call.sp())->titleText), argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0x50)})) return;
 titleDrawn:
     {
         const uint32_t game3 = sdata->game;
@@ -8238,11 +7572,7 @@ titleDrawn:
         if (c)
             goto padCheck;
     }
-    call.leave(a0, 0);
-    call.leave(a1, 0x5a);
-    call.leave(a2, 0x5a);
-    call.leave(a3, 0x5a);
-    if (call.callGuest(8, kFontSetColor, kHeaderColor)) return;
+    if (call.callGuest(8, kFontSetColor, kHeaderColor, {argIn(a0, 0), argIn(a1, 0x5a), argIn(a2, 0x5a), argIn(a3, 0x5a)})) return;
 headerColor:
     call.leave(s4, 0x10000);
     call.leave(a0, 0);
@@ -8261,17 +7591,9 @@ playerHeader:
     call.leave(s2, 0x23);
     if (call.callGuest(8, kFontSpritePrintXY, kWinsHeader)) return;
 winsHeader:
-    call.leave(a0, 0);
-    call.leave(a3, kLossesText);
-    call.leave(a1, 0x1a0);
-    call.leave(a2, 0x14);
-    if (call.callGuest(8, kFontSpritePrintXY, kLossesHeader)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kLossesHeader, {argIn(a0, 0), argIn(a3, kLossesText), argIn(a1, 0x1a0), argIn(a2, 0x14)})) return;
 lossesHeader:
-    call.leave(a0, 0);
-    call.leave(a1, 0x3c);
-    call.leave(a2, 0x5a);
-    call.leave(a3, 0x3c);
-    if (call.callGuest(8, kFontSetColor, kRowColor)) return;
+    if (call.callGuest(8, kFontSetColor, kRowColor, {argIn(a0, 0), argIn(a1, 0x3c), argIn(a2, 0x5a), argIn(a3, 0x3c)})) return;
 rowColor:
     {
         const uint32_t s1Value = call.sp() + offsetof(PauseLevelOverlayFrame, numberText);
@@ -8313,9 +7635,8 @@ row:
             const uint32_t carNames2 = element<&GameData::carNames>(v0Value11);
             call.leave(v0, v0Value11);
             call.leave(v1, vehicle);
-            call.leave(a3, carNames2);
+            if (call.callGuest(8, kFontSpritePrintXY, kCarDrawn, {argIn(a3, carNames2)})) return;
         }
-        if (call.callGuest(8, kFontSpritePrintXY, kCarDrawn)) return;
     carDrawn:
         {
             const uint32_t shell = sdata->shell;
@@ -8326,17 +7647,10 @@ row:
             // type: v0Value13 ShellInfo 0x18000
             const uint32_t playerScore = element<&ShellInfo::playerScore>(v0Value13 + 0x2330);
             call.leave(v0, v0Value13);
-            call.leave64(a0, s1Value2);
-            call.leave64(a1, s5Value);
-            call.leave(a2, playerScore);
+            if (call.callGuest(8, kSprintf, kWinsMade, {argIn64(a0, s1Value2), argIn64(a1, s5Value), argIn(a2, playerScore)})) return;
         }
-        if (call.callGuest(8, kSprintf, kWinsMade)) return;
     winsMade:
-        call.move(a2, s2);
-        call.leave(a0, 0);
-        call.leave(a1, 0x168);
-        call.move(a3, s1);
-        if (call.callGuest(8, kFontSpritePrintXY, kWinsDrawn)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kWinsDrawn, {argIn64(a2, call.reg64(s2)), argIn(a0, 0), argIn(a1, 0x168), argIn64(a3, call.reg64(s1))})) return;
     winsDrawn:
         {
             const uint32_t shell2 = sdata->shell;
@@ -8347,17 +7661,10 @@ row:
             // type: v0Value15 ShellInfo 0x18000
             const uint32_t playerDeaths = element<&ShellInfo::playerDeaths>(v0Value15 + 0x2340);
             call.leave(v0, v0Value15);
-            call.leave64(a0, s1Value3);
-            call.leave64(a1, s5Value2);
-            call.leave(a2, playerDeaths);
+            if (call.callGuest(8, kSprintf, kLossesMade, {argIn64(a0, s1Value3), argIn64(a1, s5Value2), argIn(a2, playerDeaths)})) return;
         }
-        if (call.callGuest(8, kSprintf, kLossesMade)) return;
     lossesMade:
-        call.move(a2, s2);
-        call.leave(a0, 0);
-        call.leave(a1, 0x1c8);
-        call.move(a3, s1);
-        if (call.callGuest(8, kFontSpritePrintXY, kNextRow)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kNextRow, {argIn64(a2, call.reg64(s2)), argIn(a0, 0), argIn(a1, 0x1c8), argIn64(a3, call.reg64(s1))})) return;
     nextRow:
         call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
         call.leave(s2, call.reg(s2) + 0xc);
@@ -8367,8 +7674,7 @@ row:
     }
     call.move(a0, s7);
 padCheck:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputIsCtlAvailable, kGotPadState)) return;
+    if (call.callGuest(8, kInputIsCtlAvailable, kGotPadState, {argIn(a1, 1)})) return;
 gotPadState:
     {
         const bool c = call.reg64(v0) != 0;
@@ -8384,20 +7690,12 @@ gotPadState:
     }
     if (wide(v0Value17) != 0)
     {
-        call.leave(a1, 0x50);
-        call.leave(a2, 0xe);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kFontSetColor, kUnpluggedColor)) return;
+        if (call.callGuest(8, kFontSetColor, kUnpluggedColor, {argIn(a1, 0x50), argIn(a2, 0xe), argIn(a3, 0)})) return;
     unpluggedColor:
-        call.leave(a0, 0);
-        call.leave(a3, kUnpluggedText);
-        call.leave(a1, 0x140);
-        call.leave(a2, 0xa0);
-        if (call.callGuest(8, kFontSpritePrintCenteredXY, kCheckExit)) return;
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kCheckExit, {argIn(a0, 0), argIn(a3, kUnpluggedText), argIn(a1, 0x140), argIn(a2, 0xa0)})) return;
     }
 checkExit:
-    call.move(a0, s7);
-    if (call.callGuest(8, kCheckInputForPauseExit, kGotExit)) return;
+    if (call.callGuest(8, kCheckInputForPauseExit, kGotExit, {argIn64(a0, call.reg64(s7))})) return;
 gotExit:
     if (call.reg64(v0) == 0)
     {
@@ -8439,25 +7737,21 @@ notQuit:
             goto otherItem;
     }
     {
-        call.leave64(a0, 0xffffffffffffffffull);
+        if (call.callGuest(8, kSndContinueAllSoundsInGroup, kVibrationSounds, {argIn64(a0, 0xffffffffffffffffull)})) return;
     }
-    if (call.callGuest(8, kSndContinueAllSoundsInGroup, kVibrationSounds)) return;
 vibrationSounds:
-    call.move(a0, s7);
-    if (call.callGuest(8, kInputUsingActuator, kGotVibrationAgain)) return;
+    if (call.callGuest(8, kInputUsingActuator, kGotVibrationAgain, {argIn64(a0, call.reg64(s7))})) return;
 gotVibrationAgain:
     call.leave(a0, sdata->gPlayerThatPaused);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kInputSetPlayerActuator, kVibrationOffSet)) return;
+        if (call.callGuest(8, kInputSetPlayerActuator, kVibrationOffSet, {argIn(a1, 0)})) return;
     vibrationOffSet:
         call.move(v0, s0);
         goto done;
     }
 actuatorOn:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kInputSetPlayerActuator, kVibrationOnSet)) return;
+    if (call.callGuest(8, kInputSetPlayerActuator, kVibrationOnSet, {argIn(a1, 1)})) return;
 vibrationOnSet:
     call.move(v0, s0);
     goto done;
@@ -8882,11 +8176,8 @@ fullScreen:
         tmb::decomp::lifted::sdl(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryByte15)), a3Value5);
         tmb::decomp::lifted::sdr(call, (call.sp() + offsetof(DisplayDialogFrame, viewEntryHigh)), a3Value5);
         const uint64_t view4 = call.reg64(s3);
-        call.leave64(a1, view4);
-        call.leave64(a2, a2Value8);
-        call.leave64(a3, a3Value5);
+        if (call.callGuest(8, kViewCreate, kAfterViewCreate1, {argIn64(a1, view4), argIn64(a2, a2Value8), argIn64(a3, a3Value5)})) return;
     }
-    if (call.callGuest(8, kViewCreate, kAfterViewCreate1)) return;
 afterViewCreate1:
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(s6)) > 0)
@@ -8926,8 +8217,7 @@ oneView:
     if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews)) return;
 afterViewGetNumViews:
     as<DisplayDialogFrame>(call.sp())->savedNumViews = call.reg(v0);
-    call.leave(a0, 1);
-    if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews1)) return;
+    if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews1, {argIn(a0, 1)})) return;
 afterViewSetNumViews1:
     call.leave(v1, as<DisplayDialogFrame>(call.sp())->overlay);
     if (static_cast<int64_t>(call.reg64(s6)) > 0)
@@ -8981,9 +8271,8 @@ sounds:
     if (call.reg64(v1) == 0)
     {
         {
-            call.leave64(a0, 0xffffffffffffffffull);
+            if (call.callGuest(8, kSndPauseAllSoundsInGroup, kAfterSndPauseAllSoundsInGroup, {argIn64(a0, 0xffffffffffffffffull)})) return;
         }
-        if (call.callGuest(8, kSndPauseAllSoundsInGroup, kAfterSndPauseAllSoundsInGroup)) return;
     afterSndPauseAllSoundsInGroup:
         call.leave(fp, call.reg(s3) << 2);
     }
@@ -9005,57 +8294,37 @@ frames:
 frame:
      if (call.callGuest(8, kInputUpdate, kAfterInputUpdate)) return;
 afterInputUpdate:
-    call.move(a0, s3);
-    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb)) return;
+    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb, {argIn64(a0, call.reg64(s3))})) return;
 afterViewGetDb:
     call.move(s0, v0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kAfterFlushCache1)) return;
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache1, {argIn(a0, 0)})) return;
 afterFlushCache1:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1, {argIn(a0, 0), argIn(a1, 0)})) return;
 afterSceGsSyncPath1:
     {
         const uint32_t frame2 = sdata->frame;
         const uint64_t s0Value4 = call.reg64(s0);
         const uint64_t a1Value3 = wide(frame2) & 0x1ull;
-        call.leave64(a0, s0Value4);
-        call.leave64(a1, a1Value3);
-        call.leave(a2, 0);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kIeGsSwapDBuffDc, kAfterIeGsSwapDBuffDc, {argIn64(a0, s0Value4), argIn64(a1, a1Value3), argIn(a2, 0), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kIeGsSwapDBuffDc, kAfterIeGsSwapDBuffDc)) return;
 afterIeGsSwapDBuffDc:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2, {argIn(a0, 0), argIn(a1, 0)})) return;
 afterSceGsSyncPath2:
      if (call.callGuest(8, kIeGsHalfTexelOffsetOnOff, kAfterIeGsHalfTexelOffsetOnOff)) return;
 afterIeGsHalfTexelOffsetOnOff:
     call.leave(a2, sdata->frame);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, s0);
-        call.leave(a3, sdata->oddEven);
-        call.move(a0, s3);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1)) return;
+        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1, {argIn64(a1, call.reg64(s0)), argIn(a3, sdata->oddEven), argIn64(a0, call.reg64(s3)), argIn(t0, 1)})) return;
     afterIeGsSetHalfOffsetDc1:
          goto afterIeGsSetHalfOffsetDc2;
     }
 noHalfOffset:
-    call.move(a1, s0);
-    call.move(a0, s3);
-    call.leave(a3, 0);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2)) return;
+    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3)), argIn(a3, 0), argIn(t0, 1)})) return;
 afterIeGsSetHalfOffsetDc2:
-    call.move(a0, s3);
-    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate)) return;
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate, {argIn64(a0, call.reg64(s3))})) return;
 afterViewUpdate:
-    call.move(a0, s3);
-    if (call.callGuest(8, kHier, kAfterHier)) return;
+    if (call.callGuest(8, kHier, kAfterHier, {argIn64(a0, call.reg64(s3))})) return;
 afterHier:
     {
         const uint32_t overlay2 = as<DisplayDialogFrame>(call.sp())->overlay;
@@ -9109,14 +8378,12 @@ afterWonChallengeLevelOverlay:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 bestOfBattle:
-    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
-    if (call.callGuest(8, kFinishedBestOfBattleLevel, kAfterFinishedBestOfBattleLevel)) return;
+    if (call.callGuest(8, kFinishedBestOfBattleLevel, kAfterFinishedBestOfBattleLevel, {argIn(a0, call.sp() + offsetof(DisplayDialogFrame, overlay))})) return;
 afterFinishedBestOfBattleLevel:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 twoPBattle:
-    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
-    if (call.callGuest(8, kTwoPBattleEnd, kAfterTwoPBattleEnd)) return;
+    if (call.callGuest(8, kTwoPBattleEnd, kAfterTwoPBattleEnd, {argIn(a0, call.sp() + offsetof(DisplayDialogFrame, overlay))})) return;
 afterTwoPBattleEnd:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
@@ -9126,8 +8393,7 @@ afterAllDeadMultPlayBattleLevel:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 nextBattle:
-    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
-    if (call.callGuest(8, kSelectNextMultPlayBattleLevel, kAfterSelectNextMultPlayBattleLevel)) return;
+    if (call.callGuest(8, kSelectNextMultPlayBattleLevel, kAfterSelectNextMultPlayBattleLevel, {argIn(a0, call.sp() + offsetof(DisplayDialogFrame, overlay))})) return;
 afterSelectNextMultPlayBattleLevel:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
@@ -9137,20 +8403,17 @@ afterWonStoryOverlay:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 playResults:
-    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
-    if (call.callGuest(8, kDisplay34PlayResults, kAfterDisplay34PlayResults)) return;
+    if (call.callGuest(8, kDisplay34PlayResults, kAfterDisplay34PlayResults, {argIn(a0, call.sp() + offsetof(DisplayDialogFrame, overlay))})) return;
 afterDisplay34PlayResults:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 teamResults:
-    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
-    if (call.callGuest(8, kDisplay34TeamResults, kAfterDisplay34TeamResults)) return;
+    if (call.callGuest(8, kDisplay34TeamResults, kAfterDisplay34TeamResults, {argIn(a0, call.sp() + offsetof(DisplayDialogFrame, overlay))})) return;
 afterDisplay34TeamResults:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
 next34Play:
-    call.leave(a0, call.sp() + offsetof(DisplayDialogFrame, overlay));
-    if (call.callGuest(8, kSelectNext34PlayLevel, kAfterSelectNext34PlayLevel)) return;
+    if (call.callGuest(8, kSelectNext34PlayLevel, kAfterSelectNext34PlayLevel, {argIn(a0, call.sp() + offsetof(DisplayDialogFrame, overlay))})) return;
 afterSelectNext34PlayLevel:
     call.leave(s4, 0 < call.reg64(v0));
     goto drawRest;
@@ -9197,16 +8460,12 @@ drawRest:
         // type: vehicle Vehicle 0x0
         const uint32_t cs = as<Vehicle>(vehicle)->cs;
         call.leave(v1, vehicle);
-        call.leave(a1, cs);
+        if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport, {argIn(a1, cs)})) return;
     }
-    if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport)) return;
 afterParticleUpdateRainViewport:
-    call.move(a0, s3);
-    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw)) return;
+    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw, {argIn64(a0, call.reg64(s3))})) return;
 afterParticleDraw:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3, {argIn(a0, 0), argIn(a1, 0)})) return;
 afterSceGsSyncPath3:
      if (call.callGuest(8, kFontDmaFontData, kAfterFontDmaFontData)) return;
 afterFontDmaFontData:
@@ -9221,17 +8480,11 @@ afterFontDmaFontData:
     }
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView1)) return;
 afterViewGetCurView1:
-    call.move(a0, v0);
-    call.move(a1, s7);
-    call.move(a2, s5);
-    if (call.callGuest(8, kViewGetCenter, kAfterViewGetCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kAfterViewGetCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s7)), argIn64(a2, call.reg64(s5))})) return;
 afterViewGetCenter:
      if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView2)) return;
 afterViewGetCurView2:
-    call.move(a0, v0);
-    call.move(a1, s2);
-    call.move(a2, s1);
-    if (call.callGuest(8, kViewGetWH, kAfterViewGetWH)) return;
+    if (call.callGuest(8, kViewGetWH, kAfterViewGetWH, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s1))})) return;
 afterViewGetWH:
     call.leave(v0, as<DisplayDialogFrame>(call.sp())->width);
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
@@ -9271,17 +8524,10 @@ afterViewGetWH:
         call.write<uint32_t>(call.reg(s0) + 0x48, 0);
         call.leave(v0, 0xa);
         call.leave(v1, 0x21);
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        call.leave(a2, 0x500000);
-        call.leave(a3, a3Value3);
-        call.leave(t0, t0Value2);
-        call.leave(t1, t1Value2);
+        if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath4, {argIn(a0, 0), argIn(a1, 0), argIn(a2, 0x500000), argIn(a3, a3Value3), argIn(t0, t0Value2), argIn(t1, t1Value2)})) return;
     }
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath4)) return;
 afterSceGsSyncPath4:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kAfterFlushCache2)) return;
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache2, {argIn(a0, 0)})) return;
 afterFlushCache2:
     {
         const uint64_t v0Value16 = 0x1000a020ull; // kD2Qwc
@@ -9373,11 +8619,9 @@ frameDone:
         }
     }
 fontBack:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor)) return;
+    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor, {argIn(a0, 0)})) return;
 afterFontSetDefaultColor:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultSize, kAfterFontSetDefaultSize)) return;
+    if (call.callGuest(8, kFontSetDefaultSize, kAfterFontSetDefaultSize, {argIn(a0, 0)})) return;
 afterFontSetDefaultSize:
     call.leave(a3, as<DisplayDialogFrame>(call.sp())->onePlayer);
     call.leave(t0, as<DisplayDialogFrame>(call.sp())->rearLargeActive);
@@ -9425,11 +8669,8 @@ cameraBack:
         const uint32_t a0Value5 = game3 + 0x14c0d0u;
         call.leave(v0, v0Value21);
         call.leave(v1, game3);
-        call.leave(a0, a0Value5);
-        call.leave64(a1, view);
-        call.leave(a2, pov);
+        if (call.callGuest(8, kSetCameraPOV, kAfterSetCameraPOV, {argIn(a0, a0Value5), argIn64(a1, view), argIn(a2, pov)})) return;
     }
-    if (call.callGuest(8, kSetCameraPOV, kAfterSetCameraPOV)) return;
 afterSetCameraPOV:
     {
         s0Value6 = call.reg(s0) + 1;
@@ -9446,8 +8687,7 @@ afterSetCameraPOV:
         }
     }
 viewsBack:
-    call.leave(a0, as<DisplayDialogFrame>(call.sp())->savedNumViews);
-    if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews2)) return;
+    if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews2, {argIn(a0, as<DisplayDialogFrame>(call.sp())->savedNumViews)})) return;
 afterViewSetNumViews2:
     call.leave(v0, sdata->rearViewToggle);
     call.leave64(ra, as<DisplayDialogFrame>(call.sp())->savedRa);

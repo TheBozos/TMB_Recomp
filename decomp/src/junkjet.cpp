@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/HierCsPool.h"
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
@@ -166,9 +168,8 @@ afterMathfSetFVector1:
         f[13] = 0xc55be000u; // -3518.0f
         f[14] = 0x43480000u;
         call.leave(at, 0x43480000);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     {
         f[12] = 0xc2fc0000u;
@@ -176,9 +177,8 @@ afterMathfSetFVector2:
         f[13] = 0x44d34000u; // 1690.0f
         f[14] = f[20];
         call.leave(at, 0xc2fc0000u);
-        call.leave(a0, a0Value4);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, a0Value4)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
         f[12] = 0x4517d000u; // 2429.0f
@@ -186,9 +186,8 @@ afterMathfSetFVector3:
         f[13] = 0x41980000u;
         f[14] = f[20];
         call.leave(at, 0x41980000);
-        call.leave(a0, a0Value5);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value5)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
         f[12] = 0x40000000u;
@@ -196,9 +195,8 @@ afterMathfSetFVector4:
         f[13] = 0xc4efa000u; // -1917.0f
         f[14] = f[20];
         call.leave(at, 0x40000000);
-        call.leave(a0, a0Value6);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     f[12] = 0xc523c000u; // -2620.0f
     call.leave(a0, self + 0xc0);
@@ -212,9 +210,8 @@ afterMathfSetFVector6:
         f[14] = 0x44160000u;
         const uint32_t a0Value7 = self + 0xd0;
         call.leave(at, 0x44160000);
-        call.leave(a0, a0Value7);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn(a0, a0Value7)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
     {
         f[12] = 0xc4538000u; // -846.0f
@@ -222,17 +219,15 @@ afterMathfSetFVector7:
         f[14] = 0xc2700000u;
         const uint32_t a0Value8 = self + 0xe0;
         call.leave(at, 0xc2700000u);
-        call.leave(a0, a0Value8);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn(a0, a0Value8)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
     fieldAt<&JunkJet::cs>(self + 0x70) = call.reg(v0);
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, v0);
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
     afterHierCsAddToCsList:
         {
             const uint32_t cs = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -241,9 +236,8 @@ afterCsCreate:
             f[13] = 0xc4e00000u;
             const uint32_t csPlus16 = cs + 0x10;
             call.leave(at, 0xc4e00000u);
-            call.leave(a0, csPlus16);
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9, {argIn(a0, csPlus16)})) return;
         }
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
     afterMathfSetFVector9:
         {
             const uint32_t cs2 = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -251,18 +245,15 @@ afterCsCreate:
             f[14] = 0x3f074ad7u; // 0.528486f
             f[13] = f[12];
             const uint32_t a0Value10 = cs2 + 0x60;
-            call.leave(a0, a0Value10);
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10, {argIn(a0, a0Value10)})) return;
         }
-        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
     afterMathfSetFVector10:
         {
             const uint32_t cs3 = fieldAt<&JunkJet::cs>(self + 0x70);
             const uint32_t a1Value = cs3 + 0x60;
             const uint32_t angles = cs3 + 0x20;
-            call.leave(a0, angles);
-            call.leave(a1, a1Value);
+            if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
         }
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
     afterMathfRotMatrixRPH:
         {
             const uint32_t cs4 = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -277,12 +268,8 @@ afterCsCreate:
             const uint32_t cs6Plus16 = cs6 + 0x10;
             call.leave(v0, cs5);
             call.leave(v1, cs4);
-            call.leave(a0, interactives);
-            call.leave(a1, 6);
-            call.leave64(a2, s0Value);
-            call.leave(a3, cs6Plus16);
+            if (call.callGuest(8, kAdd, kAfterAdd, {argIn(a0, interactives), argIn(a1, 6), argIn64(a2, s0Value), argIn(a3, cs6Plus16)})) return;
         }
-        if (call.callGuest(8, kAdd, kAfterAdd)) return;
     afterAdd:
         {
             const uint32_t cs7 = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -298,11 +285,8 @@ afterCsCreate:
             const uint32_t cs8Plus16 = cs8 + 0x10;
             call.leave(v0, v0Value2);
             call.leave64(v1, word2);
-            call.leave(a0, game);
-            call.leave(a1, cs8Plus16);
-            call.leave(a2, epNode);
+            if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock, {argIn(a0, game), argIn(a1, cs8Plus16), argIn(a2, epNode)})) return;
         }
-        if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
     afterRegisterFodderLock:
         call.leave(a0, self + 0x104);
         call.leave64(ra, as<JunkJetInitJetAfterFrame>(call.sp())->savedRa);
@@ -434,12 +418,9 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     }
     else
     {
-        call.leave(a1, call.reg(a1) + 0x10);
-        call.leave(a0, self + 0x104);
-        if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound1)) return;
+        if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound1, {argIn(a1, call.reg(a1) + 0x10), argIn(a0, self + 0x104)})) return;
     afterUpdateJetSound1:
-        call.move(a0, s0);
-        if (call.callGuest(8, kUpdateDeath, kAfterUpdateDeath)) return;
+        if (call.callGuest(8, kUpdateDeath, kAfterUpdateDeath, {argIn64(a0, call.reg64(s0))})) return;
     afterUpdateDeath:
          goto afterUpdateJetSound2;
     }
@@ -464,8 +445,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
      if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
 afterAtan2f:
     as<JunkJetUpdateJetFrame>(call.sp())->heading = f[0];
-    call.leave(a0, call.sp() + offsetof(JunkJetUpdateJetFrame, heading));
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, call.sp() + offsetof(JunkJetUpdateJetFrame, heading))})) return;
 afterBoundFAngle1:
     {
         const uint32_t cs2 = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -479,9 +459,8 @@ afterBoundFAngle1:
             f[1] = yaw;
         }
         call.leave(v0, cs2);
-        call.leave(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     cs13 = fieldAt<&JunkJet::cs>(self + 0x70);
     call.leave(v0, cs13);
@@ -516,10 +495,8 @@ afterSmoothEasyIn1:
         as<HierCsPool>(cs3)->roll = f[0];
         const uint32_t rotationAt = cs3 + offsetof(HierCsPool, rotation);
         const uint32_t matrixRow0At = cs3 + offsetof(HierCsPool, matrixRow0);
-        call.leave(a0, matrixRow0At);
-        call.leave(a1, rotationAt);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1, {argIn(a0, matrixRow0At), argIn(a1, rotationAt)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
     f[13] = 0x40c33333u; // 6.1f
     f[14] = 0x3c23d70au; // 0.01f
@@ -533,21 +510,15 @@ afterSmoothEasyIn2:
         fieldAt<&JunkJet::jetSpeed>(self + 0x24) = f[0];
         const uint64_t a2Value = call.reg64(sp);
         const uint32_t cs4Plus32 = cs4 + 0x20;
-        call.leave(a0, cs4Plus32);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, a2Value);
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec, {argIn(a0, cs4Plus32), argIn(a1, a1Value2), argIn64(a2, a2Value)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
 afterMulTransVec:
     {
         const uint32_t cs5 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint64_t a2Value2 = call.reg64(sp);
         const uint32_t cs5Plus16 = cs5 + 0x10;
-        call.leave(a0, cs5Plus16);
-        call.leave(a1, cs5Plus16);
-        call.leave64(a2, a2Value2);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, cs5Plus16), argIn(a1, cs5Plus16), argIn64(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
     {
         const uint32_t waypoint = fieldAt<&JunkJet::waypoint>(self + 0x74);
@@ -556,10 +527,8 @@ afterMathfAddVector:
         const uint32_t a1Value4 = a1Value3 + 0x80;
         const uint32_t cs6Plus16 = cs6 + 0x10;
         const uint32_t a1Value5 = self + a1Value4;
-        call.leave(a0, cs6Plus16);
-        call.leave(a1, a1Value5);
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn(a0, cs6Plus16), argIn(a1, a1Value5)})) return;
     }
-    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
     call.leave(at, 0x43960000); // 300.0f
     f[1] = 0x43960000u;
@@ -589,10 +558,8 @@ afterMathfManhatDist:
         as<JunkJet>(self)->waypoint = call.reg(v0);
         const uint32_t a1Value6 = self + 0xd0;
         const uint32_t cs7Plus16 = cs7 + 0x10;
-        call.leave(a0, cs7Plus16);
-        call.leave(a1, a1Value6);
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn(a0, cs7Plus16), argIn(a1, a1Value6)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     {
         f[12] = 0;
@@ -600,9 +567,8 @@ afterMathfCopyVector1:
         f[14] = 0x3fc90fdbu; // 1.5708f
         f[13] = 0u;
         const uint32_t a0Value8 = cs8 + 0x60;
-        call.leave(a0, a0Value8);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1, {argIn(a0, a0Value8)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(v0, 1);
     as<JunkJet>(self)->crashing = 1u;
@@ -615,10 +581,8 @@ restartLoop:
         const uint32_t a1Value7 = self + 0x80;
         const uint32_t cs9Plus16 = cs9 + 0x10;
         call.leave(v0, 1);
-        call.leave(a0, cs9Plus16);
-        call.leave(a1, a1Value7);
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn(a0, cs9Plus16), argIn(a1, a1Value7)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
     {
         const uint32_t s1Value = self + 0x104;
@@ -636,10 +600,8 @@ afterMathfSetFVector2:
         const uint32_t cs11 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint32_t a1Value8 = cs11 + 0x60;
         const uint32_t angles = cs11 + 0x20;
-        call.leave(a0, angles);
-        call.leave(a1, a1Value8);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2, {argIn(a0, angles), argIn(a1, a1Value8)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
     fieldAt<&JunkJet::jetSpeed>(self + 0x24) = 0;
 sound:
@@ -647,13 +609,10 @@ sound:
         const uint32_t cs12 = fieldAt<&JunkJet::cs>(self + 0x70);
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t where = cs12 + 0x10;
-        call.leave64(a0, s1Value2);
-        call.leave(a1, where);
+        if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2, {argIn64(a0, s1Value2), argIn(a1, where)})) return;
     }
-    if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2)) return;
 afterUpdateJetSound2:
-    call.leave(a0, fieldAt<&JunkJet::cs>(self + 0x70));
-    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, fieldAt<&JunkJet::cs>(self + 0x70))})) return;
 afterHdReparentCsGrid:
     call.leave64(ra, as<JunkJetUpdateJetFrame>(call.sp())->savedRa);
 done:
@@ -734,9 +693,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
         call.leave64(ra, as<JunkJetTakeHitFrame>(call.sp())->savedRa);
         if (wide(shotDown) != 0)
             goto doneNotHit;
-        call.leave(a0, sdata->game);
-        call.move(a2, sp);
-        if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
+        if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle, {argIn(a0, sdata->game), argIn64(a2, call.reg64(sp))})) return;
     afterIsInteractiveAVehicle:
         shooterIndex = as<JunkJetTakeHitFrame>(call.sp())->shooterIndex;
         call.leave(a0, shooterIndex);
@@ -783,8 +740,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
          if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
     afterAtan2f:
         as<JunkJetTakeHitFrame>(call.sp())->heading = f[0];
-        call.leave64(a0, call.reg64(sp) | 0x4ull);
-        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn64(a0, call.reg64(sp) | 0x4ull)})) return;
     afterBoundFAngle1:
         {
             const uint32_t cs = as<JunkJet>(junkJetSaved)->cs;
@@ -799,9 +755,8 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
                 f[1] = yaw;
             }
             call.leave(v0, cs);
-            call.leave64(a0, angle);
+            if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn64(a0, angle)})) return;
         }
-        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
     afterBoundFAngle2:
         turn = as<JunkJetTakeHitFrame>(call.sp())->turn;
         c0_349066 = 0x3eb2b8c3u; // 0.349066f
@@ -827,14 +782,8 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
             const uint32_t cs2Plus16 = cs2 + 0x10;
             f[13] = 0u;
             call.leave(at, 0x40a00000);
-            call.leave(a0, cs2Plus16);
-            call.leave(a1, cs2Plus32);
-            call.leave(a2, 0x16);
-            call.leave(a3, 0);
-            call.leave(t0, 0);
-            call.leave(t1, 0);
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus32), argIn(a2, 0x16), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
     afterParticleCreateFx1:
         {
             f[21] = 0x3f800000u;
@@ -844,14 +793,8 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
             const uint32_t cs3Plus16 = cs3 + 0x10;
             f[13] = f[20];
             call.leave(at, 0x3f800000);
-            call.leave(a0, cs3Plus16);
-            call.leave(a1, cs3Plus32);
-            call.leave(a2, 0x36);
-            call.leave(a3, 0);
-            call.leave(t0, 0);
-            call.leave(t1, 0);
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2, {argIn(a0, cs3Plus16), argIn(a1, cs3Plus32), argIn(a2, 0x36), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
     afterParticleCreateFx2:
         {
             const uint32_t cs4 = as<JunkJet>(junkJetSaved)->cs;
@@ -860,14 +803,8 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
             f[13] = f[20];
             const uint32_t cs4Plus32 = cs4 + 0x20;
             const uint32_t cs4Plus16 = cs4 + 0x10;
-            call.leave(a0, cs4Plus16);
-            call.leave(a1, cs4Plus32);
-            call.leave(a2, 0x37);
-            call.leave(a3, 0);
-            call.leave(t0, 0);
-            call.leave(t1, 0);
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus32), argIn(a2, 0x37), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
     afterParticleCreateFx3:
         as<JunkJet>(junkJetSaved)->smokeFx1 = call.reg(v0);
     }
@@ -1038,8 +975,7 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
 afterAtan2f1:
     f[23] = 0x3cf5c28fu; // 0.03f
     as<JunkJetUpdateDeathFrame>(call.sp())->heading = f[0];
-    call.leave(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, heading));
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, heading))})) return;
 afterBoundFAngle1:
     c0_001 = 0x3a83126fu; // 0.001f
     f[22] = c0_001;
@@ -1066,10 +1002,8 @@ afterSmoothEasyInAngle1:
             f[20] = difference2;
         }
         call.leave(v0, cs);
-        call.leave(a0, a0Value2);
-        call.leave(a1, csPlus16);
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn(a0, a0Value2), argIn(a1, csPlus16)})) return;
     }
-    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist)) return;
 afterMathfManhatDist:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[21]));
     f[12] = f[20];
@@ -1082,8 +1016,7 @@ afterMathfManhatDist:
 afterAtan2f2:
     call.leave(s1, junkJetSaved + 0x20);
     as<JunkJetUpdateDeathFrame>(call.sp())->diveAngle = f[0];
-    call.leave(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, diveAngle));
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, call.sp() + offsetof(JunkJetUpdateDeathFrame, diveAngle))})) return;
 afterBoundFAngle2:
     cs21 = as<JunkJet>(junkJetSaved)->cs;
     call.leave(v0, cs21);
@@ -1117,31 +1050,23 @@ afterSmoothEasyIn1:
             f[1] = sum;
         }
         call.leave(v0, cs2);
-        call.leave(a0, matrixRow0At);
-        call.leave(a1, rotationAt);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, matrixRow0At), argIn(a1, rotationAt)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
         const uint32_t cs3 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t s1Value = call.reg64(s1);
         const uint64_t a2Value = call.reg64(sp);
         const uint32_t cs3Plus32 = cs3 + 0x20;
-        call.leave(a0, cs3Plus32);
-        call.leave64(a1, s1Value);
-        call.leave64(a2, a2Value);
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1, {argIn(a0, cs3Plus32), argIn64(a1, s1Value), argIn64(a2, a2Value)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1)) return;
 afterMulTransVec1:
     {
         const uint32_t cs4 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a2Value2 = call.reg64(sp);
         const uint32_t cs4Plus16 = cs4 + 0x10;
-        call.leave(a0, cs4Plus16);
-        call.leave(a1, cs4Plus16);
-        call.leave64(a2, a2Value2);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a0, cs4Plus16), argIn(a1, cs4Plus16), argIn64(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
     {
         const uint32_t cs5 = as<JunkJet>(junkJetSaved)->cs;
@@ -1162,9 +1087,7 @@ afterMathfAddVector1:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     as<JunkJet>(junkJetSaved)->velocityY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-    call.leave(a0, 1);
-    call.leave(a1, 7);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a0, 1), argIn(a1, 7)})) return;
 afterMathfRand:
     call.leave(v1, 1);
     call.leave64(ra, as<JunkJetUpdateDeathFrame>(call.sp())->savedRa);
@@ -1207,22 +1130,16 @@ afterMathfRandf2:
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[0];
         const uint64_t a2Value3 = call.reg64(sp);
         const uint32_t cs6Plus32 = cs6 + 0x20;
-        call.leave(a0, cs6Plus32);
-        call.leave64(a1, a1Value3);
-        call.leave64(a2, a2Value3);
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2, {argIn(a0, cs6Plus32), argIn64(a1, a1Value3), argIn64(a2, a2Value3)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2)) return;
 afterMulTransVec2:
     {
         const uint32_t cs7 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value7 = call.reg64(sp);
         const uint64_t a2Value4 = call.reg64(sp);
         const uint32_t cs7Plus16 = cs7 + 0x10;
-        call.leave64(a0, a0Value7);
-        call.leave(a1, cs7Plus16);
-        call.leave64(a2, a2Value4);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, a0Value7), argIn(a1, cs7Plus16), argIn64(a2, a2Value4)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
     {
         f[12] = 0x40a00000u;
@@ -1250,11 +1167,8 @@ checkGround:
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = 0xc1a00000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
         call.leave(at, 0xc1a00000u);
-        call.leave(a0, a0Value8);
-        call.leave64(a1, a1Value5);
-        call.leave64(a2, a2Value5);
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec3, {argIn(a0, a0Value8), argIn64(a1, a1Value5), argIn64(a2, a2Value5)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec3)) return;
 afterMulTransVec3:
     {
         f[20] = 0x41400000u;
@@ -1263,11 +1177,8 @@ afterMulTransVec3:
         const uint64_t a2Value6 = call.reg64(sp);
         const uint32_t cs8Plus16 = cs8 + 0x10;
         call.leave(at, 0x41400000);
-        call.leave64(a0, a0Value9);
-        call.leave(a1, cs8Plus16);
-        call.leave64(a2, a2Value6);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3, {argIn64(a0, a0Value9), argIn(a1, cs8Plus16), argIn64(a2, a2Value6)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
 afterMathfAddVector3:
     call.move(a0, sp);
     call.leave(a1, 0x17);
@@ -1286,22 +1197,16 @@ afterParticleCreateFx1:
         as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x43160000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
         call.leave(at, 0x43160000);
-        call.leave(a0, cs9Plus32);
-        call.leave64(a1, a1Value7);
-        call.leave64(a2, a2Value7);
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec4, {argIn(a0, cs9Plus32), argIn64(a1, a1Value7), argIn64(a2, a2Value7)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec4)) return;
 afterMulTransVec4:
     {
         const uint32_t cs10 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value11 = call.reg64(sp);
         const uint64_t a2Value8 = call.reg64(sp);
         const uint32_t cs10Plus16 = cs10 + 0x10;
-        call.leave64(a0, a0Value11);
-        call.leave(a1, cs10Plus16);
-        call.leave64(a2, a2Value8);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4, {argIn64(a0, a0Value11), argIn(a1, cs10Plus16), argIn64(a2, a2Value8)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4)) return;
 afterMathfAddVector4:
     call.move(a0, sp);
     call.leave(a1, 0x17);
@@ -1319,8 +1224,7 @@ afterParticleCreateFx2:
         call.leave(a1, 0x17);
     }
 explode:
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn(a2, 0)})) return;
 afterParticleCreateFx3:
     call.leave64(ra, as<JunkJetUpdateDeathFrame>(call.sp())->savedRa);
     goto done;
@@ -1334,18 +1238,15 @@ afterBlowCarsInJetCrash:
         f[13] = f[21];
         f[14] = f[21];
         call.leave(at, 0x41400000);
-        call.leave64(a0, s1Value2);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, s1Value2)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     {
         const uint32_t crashSwitch = as<JunkJet>(junkJetSaved)->crashSwitch;
         as<JunkJet>(junkJetSaved)->dead = 1u;
         call.leave(v0, 1);
-        call.leave(a0, crashSwitch);
-        call.leave(a1, 1);
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch, {argIn(a0, crashSwitch), argIn(a1, 1)})) return;
     }
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
     {
         const uint32_t cs12 = as<JunkJet>(junkJetSaved)->cs;
@@ -1362,14 +1263,8 @@ afterHierSetSwitch:
         const uint32_t cs13Plus16 = cs13 + 0x10;
         call.leave(at, 0x3f800000);
         call.leave(v0, cs12);
-        call.leave(a0, game);
-        call.leave(a1, debrisNode);
-        call.leave(a2, cs13Plus16);
-        call.leave(a3, a3Value);
-        call.leave(t0, 0);
-        call.leave(t1, 0x168);
+        if (call.callGuest(8, kBlowDebris, kAfterBlowDebris, {argIn(a0, game), argIn(a1, debrisNode), argIn(a2, cs13Plus16), argIn(a3, a3Value), argIn(t0, 0), argIn(t1, 0x168)})) return;
     }
-    if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
     {
         const uint32_t cs14 = as<JunkJet>(junkJetSaved)->cs;
@@ -1382,22 +1277,16 @@ afterBlowDebris:
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = 0xc1a00000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workX = f[21];
         call.leave(at, 0xc1a00000u);
-        call.leave(a0, cs14Plus32);
-        call.leave64(a1, a1Value9);
-        call.leave64(a2, a2Value10);
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec5, {argIn(a0, cs14Plus32), argIn64(a1, a1Value9), argIn64(a2, a2Value10)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec5)) return;
 afterMulTransVec5:
     {
         const uint32_t cs15 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value14 = call.reg64(sp);
         const uint64_t a2Value11 = call.reg64(sp);
         const uint32_t cs15Plus16 = cs15 + 0x10;
-        call.leave64(a0, a0Value14);
-        call.leave(a1, cs15Plus16);
-        call.leave64(a2, a2Value11);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5, {argIn64(a0, a0Value14), argIn(a1, cs15Plus16), argIn64(a2, a2Value11)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5)) return;
 afterMathfAddVector5:
     call.move(a0, sp);
     call.leave(a1, 0x17);
@@ -1416,22 +1305,16 @@ afterParticleCreateFx4:
         as<JunkJetUpdateDeathFrame>(call.sp())->workY = 0x42c80000u;
         as<JunkJetUpdateDeathFrame>(call.sp())->workZ = f[21];
         call.leave(at, 0x42c80000);
-        call.leave(a0, cs16Plus32);
-        call.leave64(a1, a1Value11);
-        call.leave64(a2, a2Value12);
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec6, {argIn(a0, cs16Plus32), argIn64(a1, a1Value11), argIn64(a2, a2Value12)})) return;
     }
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec6)) return;
 afterMulTransVec6:
     {
         const uint32_t cs17 = as<JunkJet>(junkJetSaved)->cs;
         const uint64_t a0Value16 = call.reg64(sp);
         const uint64_t a2Value13 = call.reg64(sp);
         const uint32_t cs17Plus16 = cs17 + 0x10;
-        call.leave64(a0, a0Value16);
-        call.leave(a1, cs17Plus16);
-        call.leave64(a2, a2Value13);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6, {argIn64(a0, a0Value16), argIn(a1, cs17Plus16), argIn64(a2, a2Value13)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6)) return;
 afterMathfAddVector6:
     call.move(a0, sp);
     call.leave(a1, 0x17);
@@ -1445,26 +1328,19 @@ afterParticleCreateFx5:
         f[12] = f[20];
         f[13] = f[21];
         const uint32_t cs18Plus16 = cs18 + 0x10;
-        call.leave(a0, cs18Plus16);
-        call.leave(a1, 0x17);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6, {argIn(a0, cs18Plus16), argIn(a1, 0x17), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6)) return;
 afterParticleCreateFx6:
     {
         const uint32_t cs19 = as<JunkJet>(junkJetSaved)->cs;
         const uint32_t a0Value18 = junkJetSaved + 0x104;
         const uint32_t where = cs19 + 0x10;
-        call.leave(a0, a0Value18);
-        call.leave(a1, where);
+        if (call.callGuest(8, kTerminateJetSound, kAfterTerminateJetSound, {argIn(a0, a0Value18), argIn(a1, where)})) return;
     }
-    if (call.callGuest(8, kTerminateJetSound, kAfterTerminateJetSound)) return;
 afterTerminateJetSound:
-    call.leave(a0, as<JunkJet>(junkJetSaved)->smokeFx0);
-    if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx1)) return;
+    if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx1, {argIn(a0, as<JunkJet>(junkJetSaved)->smokeFx0)})) return;
 afterParticleKillFx1:
-    call.leave(a0, as<JunkJet>(junkJetSaved)->smokeFx1);
-    if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2)) return;
+    if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2, {argIn(a0, as<JunkJet>(junkJetSaved)->smokeFx1)})) return;
 afterParticleKillFx2:
     call.leave(v0, 0xffffffff);
     as<JunkJet>(junkJetSaved)->smokeFx1 = 0xffffffffu;
@@ -1665,10 +1541,7 @@ afterMathfSubVector1:
     {
         call.leave(s3, 1);
     }
-    call.move(a0, s1);
-    call.move(a2, s2);
-    call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY));
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY))})) return;
 afterMathfSubVector2:
     {
         const uint32_t differenceX3 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
@@ -1715,11 +1588,7 @@ afterMathfSubVector2:
     call.leave(a1, 0xe5);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, sdata->game);
-        call.leave(a3, as<Vehicle>(car)->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
+        if (call.callGuest(8, kAddMessage, kAfterAddMessage1, {argIn(a0, sdata->game), argIn(a3, as<Vehicle>(car)->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     }
 afterAddMessage1:
     {
@@ -1727,15 +1596,10 @@ afterAddMessage1:
         const uint32_t point = car + 0x1e70;
         const uint32_t a0Value2 = game2 + 0x155290u;
         call.leave(v0, game2);
-        call.leave(a0, a0Value2);
-        call.leave(a1, point);
+        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1, {argIn(a0, a0Value2), argIn(a1, point)})) return;
     }
-    if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1)) return;
 afterAttractGetClosestPoint1:
-    call.leave(a0, sdata->game);
-    call.move(a1, s0);
-    call.move(a2, v0);
-    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1)) return;
+    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0))})) return;
 afterGameGetStartPoint1:
     call.leave(a0, sdata->game);
     goto nextPlayer;
@@ -1754,11 +1618,7 @@ playerHit:
     }
     else
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xe0);
-        call.leave(a2, 0);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
+        if (call.callGuest(8, kAddMessage, kAfterAddMessage2, {argIn(a0, sdata->game), argIn(a1, 0xe0), argIn(a2, 0), argIn(t0, 0)})) return;
     afterAddMessage2:
         {
             const uint32_t viewIndex = as<Vehicle>(car)->viewIndex;
@@ -1771,11 +1631,7 @@ playerHit:
             call.leave(t0, ownerId);
         }
     }
-    call.move(a1, s5);
-    call.leave(a0, sdata->interactives);
-    call.leave(a2, 0x190);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn64(a1, call.reg64(s5)), argIn(a0, sdata->interactives), argIn(a2, 0x190), argIn(a3, 0)})) return;
 afterDispatchHit1:
     call.leave(a0, sdata->game);
 nextPlayer:
@@ -1852,10 +1708,7 @@ afterMathfSubVector3:
     {
         call.leave(s3, 1);
     }
-    call.move(a0, s1);
-    call.move(a2, s2);
-    call.leave(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY));
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4)) return;
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn(a1, call.sp() + offsetof(BlowCarsInJetCrashFrame, crashPoint1XY))})) return;
 afterMathfSubVector4:
     {
         const uint32_t differenceX5 = as<BlowCarsInJetCrashFrame>(call.sp())->differenceX;
@@ -1891,25 +1744,17 @@ afterMathfSubVector4:
             goto aiHit;
         }
     }
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kAddMessage, kAfterAddMessage3)) return;
+    if (call.callGuest(8, kAddMessage, kAfterAddMessage3, {argIn(a2, 1), argIn(a3, 0), argIn(t0, 0)})) return;
 afterAddMessage3:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t point2 = car + 0x1e70;
         const uint32_t a0Value5 = game3 + 0x155290u;
         call.leave(v0, game3);
-        call.leave(a0, a0Value5);
-        call.leave(a1, point2);
+        if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2, {argIn(a0, a0Value5), argIn(a1, point2)})) return;
     }
-    if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2)) return;
 afterAttractGetClosestPoint2:
-    call.leave(a0, sdata->game);
-    call.move(a1, s0);
-    call.move(a2, v0);
-    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2)) return;
+    if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0))})) return;
 afterGameGetStartPoint2:
     call.leave(a0, sdata->game);
     goto nextAiCar;
@@ -1928,11 +1773,7 @@ aiHit:
     }
     else
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xe0);
-        call.leave(a2, 0);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kAfterAddMessage4)) return;
+        if (call.callGuest(8, kAddMessage, kAfterAddMessage4, {argIn(a0, sdata->game), argIn(a1, 0xe0), argIn(a2, 0), argIn(t0, 0)})) return;
     afterAddMessage4:
         {
             const uint32_t viewIndex2 = as<Vehicle>(car)->viewIndex;
@@ -1945,11 +1786,7 @@ aiHit:
             call.leave(t0, ownerId2);
         }
     }
-    call.move(a1, s5);
-    call.leave(a0, sdata->interactives);
-    call.leave(a2, 0x190);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn64(a1, call.reg64(s5)), argIn(a0, sdata->interactives), argIn(a2, 0x190), argIn(a3, 0)})) return;
 afterDispatchHit2:
     call.leave(a0, sdata->game);
 nextAiCar:

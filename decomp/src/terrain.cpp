@@ -4,6 +4,8 @@
 #include "symbols.h"
 #include "records/Limits.h"
 using tmb::decomp::records::Limits;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/Vehicle.h"
 using tmb::decomp::records::Vehicle;
 #include "records/TerrainCell.h"
@@ -982,30 +984,21 @@ TMB_ROUTINE(0x1f50f0, "terrainDrawNormal__FP8_fvectorT0fT0", calls, none)
         call.move(a1, a0);
         f[20] = f[12];
         call.move(s2, a2);
-        call.move(a0, sp);
-        if (call.callGuest(8, kCopyVector, kCopied))
+        if (call.callGuest(8, kCopyVector, kCopied, {argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kCopied:
         call.leave(s0, call.sp() + offsetof(TerrainDrawNormalFrame, normalEnd));
         f[12] = f[20];
-        call.move(a1, s1);
-        call.move(a0, s0);
-        if (call.callGuest(8, kScaleVector, kScaled))
+        if (call.callGuest(8, kScaleVector, kScaled, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kScaled:
-        call.move(a0, s0);
-        call.move(a1, s0);
-        call.move(a2, sp);
-        if (call.callGuest(8, kAddVector, kAdded))
+        if (call.callGuest(8, kAddVector, kAdded, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kAdded:
-        call.move(a1, s0);
-        call.move(a2, s2);
-        call.move(a0, sp);
-        if (call.callGuest(8, kDrawLine, kDrawn))
+        if (call.callGuest(8, kDrawLine, kDrawn, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2)), argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kDrawn:
@@ -1050,10 +1043,7 @@ static void terrainDrawGridSpace(const Call &call, uint32_t draw, uint32_t first
         call.move(s1, a1);
         call.move(s3, a2);
         call.move(s0, a3);
-        call.move(a1, a0);
-        call.move(a0, s0);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMulVec, firstMoved))
+        if (call.callGuest(8, kMulVec, firstMoved, {argIn64(a1, call.reg64(a0)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(sp))}))
             return;
     }
     const uint32_t context = call.reg(s0), sp0 = call.sp();
@@ -1240,9 +1230,7 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
         }
         if (wide(v0Value) != 0)
             return finish();
-        call.leave(a0, kLower);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kGetInput, kLowerAsked))
+        if (call.callGuest(8, kGetInput, kLowerAsked, {argIn(a0, kLower), argIn(a1, 1)}))
             return;
     }
     if (stage <= 2)
@@ -1251,8 +1239,7 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
         call.leave(a0, kRaise);
         if (lower)
             nudge(-5);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kGetInput, kRaiseAsked))
+        if (call.callGuest(8, kGetInput, kRaiseAsked, {argIn(a1, 1)}))
             return;
     }
     if (call.reg64(v0) != 0)
@@ -1337,11 +1324,7 @@ TMB_ROUTINE(0x1f4e50, "terrainDrawGSLine__FP8_fvectorT0T0T0", calls, none)
     call.leave(t6, kRegisters);
     call.leave(v0, points);
     call.leave(v1, colours);
-    call.leave(a0, 2);
-    call.move(a1, sp);
-    call.leave(a2, points);
-    call.leave(a3, colours);
-    if (call.callGuest(8, kDrawLines, kDrawn))
+    if (call.callGuest(8, kDrawLines, kDrawn, {argIn(a0, 2), argIn64(a1, call.reg64(sp)), argIn(a2, points), argIn(a3, colours)}))
         return;
     call.close64(0x20, {{ra, 0x10}});
 }
@@ -1421,10 +1404,7 @@ fromTurned:
             f[5] = f5Value;
         }
         call.leave(s2, stack + offsetof(TerrainDrawGridSpaceGSLineFrame, toX));
-        call.move(a0, s0);
-        call.move(a1, s1);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMulVec, kToTurned))
+        if (call.callGuest(8, kMulVec, kToTurned, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2))}))
             return;
     }
 toTurned:
@@ -1450,11 +1430,7 @@ toTurned:
             f[4] = f4Value;
             f[5] = f5Value2;
         }
-        call.move(a0, sp);
-        call.move(a1, s2);
-        call.move(a2, s3);
-        call.move(a3, s4);
-        if (call.callGuest(8, kDrawGSLine, kDrawn))
+        if (call.callGuest(8, kDrawGSLine, kDrawn, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s3)), argIn64(a3, call.reg64(s4))}))
             return;
     }
 drawn:
@@ -1698,19 +1674,11 @@ randZ:
             f[6] = difference;
             f[7] = difference3;
         }
-        call.move(a0, s0);
-        call.move(a1, sp);
-        call.move(a2, s1);
-        call.move(a3, s3);
-        if (call.callGuest(8, kDrawGSLine, kFirstLine))
+        if (call.callGuest(8, kDrawGSLine, kFirstLine, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(s3))}))
             return;
     }
 firstLine:
-    call.move(a0, s0);
-    call.move(a1, s4);
-    call.move(a2, s1);
-    call.move(a3, s3);
-    if (call.callGuest(8, kDrawGSLine, kSecondLine))
+    if (call.callGuest(8, kDrawGSLine, kSecondLine, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(s3))}))
         return;
 secondLine:
     call.leave64(ra, as<TerrainDrawCollisionLinesFrame>(call.sp())->savedRa);
@@ -1838,19 +1806,11 @@ randZ:
             f[6] = difference;
             f[7] = difference3;
         }
-        call.move(a0, s0);
-        call.move(a1, sp);
-        call.move(a2, s3);
-        call.move(a3, s2);
-        if (call.callGuest(8, kDrawGSLine, kFirstLine))
+        if (call.callGuest(8, kDrawGSLine, kFirstLine, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s3)), argIn64(a3, call.reg64(s2))}))
             return;
     }
 firstLine:
-    call.move(a0, s0);
-    call.move(a1, s4);
-    call.move(a2, s3);
-    call.move(a3, s2);
-    if (call.callGuest(8, kDrawGSLine, kSecondLine))
+    if (call.callGuest(8, kDrawGSLine, kSecondLine, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3)), argIn64(a3, call.reg64(s2))}))
         return;
 secondLine:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s5)));
@@ -2016,8 +1976,7 @@ TMB_ROUTINE(0x1f6648, "terrainTakeHit__FP8_fvectoriPv", calls, none)
     call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
     call.leave(a1, 1);
     call.move(s0, a0);
-    call.leave(a0, 0x400);
-    if (call.callGuest(8, kGetInput, kAsked400))
+    if (call.callGuest(8, kGetInput, kAsked400, {argIn(a0, 0x400)}))
         return;
 asked400:
     if (call.reg64(v0) == 0)
@@ -2026,22 +1985,18 @@ asked400:
     }
     else
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kRestoreGrid, kRestored))
+        if (call.callGuest(8, kRestoreGrid, kRestored, {argIn(a0, 0)}))
             return;
     restored:
         draa_terrainFloat(call, 12, kThree);
         call.move(a0, s0);
         draa_terrainFloat(call, 13, kHundredFifty);
-        call.leave(a1, 2);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kCreateWave, kWave400))
+        if (call.callGuest(8, kCreateWave, kWave400, {argIn(a1, 2), argIn(a2, 0)}))
             return;
     wave400:
         call.leave(a0, 0x100);
     }
-    call.leave(a1, 1);
-    if (call.callGuest(8, kGetInput, kAsked100))
+    if (call.callGuest(8, kGetInput, kAsked100, {argIn(a1, 1)}))
         return;
 asked100:
     call.move(a0, sp);
@@ -2056,9 +2011,7 @@ asked100:
             return;
     }
 wave100:
-    call.leave(a0, 0x40);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kGetInput, kAsked40))
+    if (call.callGuest(8, kGetInput, kAsked40, {argIn(a0, 0x40), argIn(a1, 1)}))
         return;
 asked40:
     call.move(a0, sp);
@@ -2073,9 +2026,7 @@ asked40:
             return;
     }
 wave40:
-    call.leave(a0, 0x80);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kGetInput, kAsked80))
+    if (call.callGuest(8, kGetInput, kAsked80, {argIn(a0, 0x80), argIn(a1, 1)}))
         return;
 asked80:
     call.move(a0, s0);
@@ -3785,9 +3736,7 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
                 next = true;
             else
             {
-                call.leave(a0, 0x10);
-                call.leave(a1, 1);
-                if (call.callGuest(8, kGetInput, kInput))
+                if (call.callGuest(8, kGetInput, kInput, {argIn(a0, 0x10), argIn(a1, 1)}))
                     return;
                 from = kInput;
             }
@@ -3796,8 +3745,7 @@ TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
         {
             if (call.reg64(v0) != 0)
             {
-                call.move(a0, s1);
-                if (call.callGuest(8, kRestoreGrid, kRestored))
+                if (call.callGuest(8, kRestoreGrid, kRestored, {argIn64(a0, call.reg64(s1))}))
                     return;
                 from = kRestored;
             }
@@ -4501,17 +4449,13 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         }
         if (from == kCleared)
         {
-            call.move(a0, sp);
-            call.move(a1, fp);
-            if (call.callGuest(8, kCopyVector, kFromCopied))
+            if (call.callGuest(8, kCopyVector, kFromCopied, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(fp))}))
                 return;
             from = kFromCopied;
         }
         if (from == kFromCopied)
         {
-            call.move(a0, s4);
-            call.move(a1, s7);
-            if (call.callGuest(8, kCopyVector, kToCopied))
+            if (call.callGuest(8, kCopyVector, kToCopied, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s7))}))
                 return;
             from = kToCopied;
         }
@@ -4552,10 +4496,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
             call.move(a0, s7);
             if (in)
             {
-                call.move(a1, s3);
-                call.move(a2, s2);
-                call.leave(a3, 2);
-                if (call.callGuest(8, kInBox, kToIn))
+                if (call.callGuest(8, kInBox, kToIn, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn(a3, 2)}))
                     return;
                 from = kToIn;
             }
@@ -4569,20 +4510,13 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         {
             if (cast)
             {
-                call.move(a2, s6);
-                call.move(a0, sp);
-                call.move(a1, s4);
-                if (call.callGuest(8, kRayTest, kCast))
+                if (call.callGuest(8, kRayTest, kCast, {argIn64(a2, call.reg64(s6)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s4))}))
                     return;
                 from = kCast;
             }
             else
             {
-                call.move(a0, sp);
-                call.move(a1, s4);
-                call.move(a2, s3);
-                call.move(a3, s2);
-                if (call.callGuest(8, kClip, kClipped))
+                if (call.callGuest(8, kClip, kClipped, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3)), argIn64(a3, call.reg64(s2))}))
                     return;
                 from = kClipped;
             }
@@ -4918,10 +4852,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             call.leave(a2, 0x4d0000);
             if (wide(terrainDrawLines) != 0)
             {
-                call.leave(a0, call.sp() + offsetof(TerrainGetHAT2Frame, upperXY));
-                call.leave(a2, sym::colorGREEN);
-                call.move(a1, sp);
-                if (call.callGuest(8, kDrawLine, kMissDrawn))
+                if (call.callGuest(8, kDrawLine, kMissDrawn, {argIn(a0, call.sp() + offsetof(TerrainGetHAT2Frame, upperXY)), argIn(a2, sym::colorGREEN), argIn64(a1, call.reg64(sp))}))
                     return;
             }
             from = kMissDrawn;
@@ -4934,10 +4865,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             {
                 call.leave(at, kTen);
                 f[12] = kTen;
-                call.leave(a2, sym::colorYELLOW);
-                call.move(a0, s0);
-                call.leave(a1, hdResult + 0x10);
-                if (call.callGuest(8, kDrawNormal, kNormalDrawn))
+                if (call.callGuest(8, kDrawNormal, kNormalDrawn, {argIn(a2, sym::colorYELLOW), argIn64(a0, call.reg64(s0)), argIn(a1, hdResult + 0x10)}))
                     return;
             }
             from = kNormalDrawn;
@@ -4970,10 +4898,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         call.leave(a2, 0x4d0000);
         if (wide(terrainDrawLines2) != 0)
         {
-            call.leave(a0, call.sp() + offsetof(TerrainGetHAT2Frame, upperXY));
-            call.leave(a2, sym::colorRED);
-            call.move(a1, sp);
-            if (call.callGuest(8, kDrawLine, kHitDrawn))
+            if (call.callGuest(8, kDrawLine, kHitDrawn, {argIn(a0, call.sp() + offsetof(TerrainGetHAT2Frame, upperXY)), argIn(a2, sym::colorRED), argIn64(a1, call.reg64(sp))}))
                 return;
         }
         from = kHitDrawn;
@@ -5492,38 +5417,21 @@ TMB_ROUTINE(0x1f46e8, "terrainIsectLinePoly__FP8_fvectorT0T0T0T0T0T0", calls, no
     as<TerrainIsectLinePolyFrame>(call.sp())->savedF21 = f[21];
     call.move(a0, s1);
     as<TerrainIsectLinePolyFrame>(call.sp())->savedF20 = f[20];
-    call.move(a1, s7);
-    if (call.callGuest(8, kMathfSubVector, kEdge1)) return;
+    if (call.callGuest(8, kMathfSubVector, kEdge1, {argIn64(a1, call.reg64(s7))})) return;
 edge1:
     call.leave(s0, call.sp() + offsetof(TerrainIsectLinePolyFrame, edge2));
-    call.move(a1, fp);
-    call.move(a0, s0);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMathfSubVector, kEdge2)) return;
+    if (call.callGuest(8, kMathfSubVector, kEdge2, {argIn64(a1, call.reg64(fp)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s3))})) return;
 edge2:
-    call.move(a2, s0);
-    call.move(a0, s2);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfCrossProduct, kNormal)) return;
+    if (call.callGuest(8, kMathfCrossProduct, kNormal, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1))})) return;
 normal:
-    call.move(a0, s1);
-    call.move(a1, s6);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMathfSubVector, kFromV0Start)) return;
+    if (call.callGuest(8, kMathfSubVector, kFromV0Start, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s6)), argIn64(a2, call.reg64(s3))})) return;
 fromV0Start:
-    call.move(a0, s0);
-    call.move(a1, s5);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMathfSubVector, kFromV0End)) return;
+    if (call.callGuest(8, kMathfSubVector, kFromV0End, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s3))})) return;
 fromV0End:
-    call.move(a0, s1);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfDotProduct, kStartDistance)) return;
+    if (call.callGuest(8, kMathfDotProduct, kStartDistance, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2))})) return;
 startDistance:
     f[21] = f[0];
-    call.move(a0, s0);
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfDotProduct, kEndDistance)) return;
+    if (call.callGuest(8, kMathfDotProduct, kEndDistance, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
 endDistance:
     f[20] = f[0];
     f[12] = f[21];
@@ -5536,56 +5444,32 @@ endSign:
     call.move(a0, s4);
     if (call.reg64(s0) != call.reg64(v0))
     {
-        call.move(a1, s5);
-        call.move(a2, s6);
-        if (call.callGuest(8, kMathfSubVector, kDirection)) return;
+        if (call.callGuest(8, kMathfSubVector, kDirection, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s6))})) return;
     direction:
-        call.move(a2, s3);
-        call.move(a0, sp);
-        call.move(a1, s5);
-        if (call.callGuest(8, kMathfSubVector, kEndToV0)) return;
+        if (call.callGuest(8, kMathfSubVector, kEndToV0, {argIn64(a2, call.reg64(s3)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s5))})) return;
     endToV0:
         call.leave(s1, call.sp() + offsetof(TerrainIsectLinePolyFrame, endFromV1));
-        call.move(a2, s7);
-        call.move(a0, s1);
-        call.move(a1, s5);
-        if (call.callGuest(8, kMathfSubVector, kEndToV1)) return;
+        if (call.callGuest(8, kMathfSubVector, kEndToV1, {argIn64(a2, call.reg64(s7)), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s5))})) return;
     endToV1:
         call.leave(s2, call.sp() + offsetof(TerrainIsectLinePolyFrame, endFromV2));
-        call.move(a1, s5);
-        call.move(a2, fp);
-        call.move(a0, s2);
-        if (call.callGuest(8, kMathfSubVector, kEndToV2)) return;
+        if (call.callGuest(8, kMathfSubVector, kEndToV2, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(fp)), argIn64(a0, call.reg64(s2))})) return;
     endToV2:
         call.leave(s0, call.sp() + offsetof(TerrainIsectLinePolyFrame, edgeCross));
-        call.move(a1, sp);
-        call.move(a0, s0);
-        call.move(a2, s1);
-        if (call.callGuest(8, kMathfCrossProduct, kCross01)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kCross01, {argIn64(a1, call.reg64(sp)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s1))})) return;
     cross01:
-        call.move(a0, s0);
-        call.move(a1, s4);
-        if (call.callGuest(8, kMathfDotProduct, kEdge01)) return;
+        if (call.callGuest(8, kMathfDotProduct, kEdge01, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4))})) return;
     edge01:
         call.move(a0, s0);
         as<TerrainIsectLinePolyFrame>(call.sp())->edgeTest0 = f[0];
-        call.move(a1, s1);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfCrossProduct, kCross12)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kCross12, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
     cross12:
-        call.move(a0, s0);
-        call.move(a1, s4);
-        if (call.callGuest(8, kMathfDotProduct, kEdge12)) return;
+        if (call.callGuest(8, kMathfDotProduct, kEdge12, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4))})) return;
     edge12:
         call.move(a0, s0);
         as<TerrainIsectLinePolyFrame>(call.sp())->edgeTest1 = f[0];
-        call.move(a1, s2);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfCrossProduct, kCross20)) return;
+        if (call.callGuest(8, kMathfCrossProduct, kCross20, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(sp))})) return;
     cross20:
-        call.move(a0, s0);
-        call.move(a1, s4);
-        if (call.callGuest(8, kMathfDotProduct, kEdge20)) return;
+        if (call.callGuest(8, kMathfDotProduct, kEdge20, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4))})) return;
     edge20:
         f[12] = as<TerrainIsectLinePolyFrame>(call.sp())->edgeTest0;
         as<TerrainIsectLinePolyFrame>(call.sp())->edgeTest2 = f[0];
@@ -5800,21 +5684,17 @@ placed:
 undulate:
     f[13] = f[21];
     f[12] = f[20];
-    call.move(a0, s2);
-    if (call.callGuest(8, kTerrainUndulate, kUndulated)) return;
+    if (call.callGuest(8, kTerrainUndulate, kUndulated, {argIn64(a0, call.reg64(s2))})) return;
 undulated:
     call.leave(v0, 0x3b0);
     goto gridBounds;
 shockWave:
-    call.leave(a0, 0xa);
-    call.leave(a1, 0xff);
-    if (call.callGuest(8, kMathfRand, kColored)) return;
+    if (call.callGuest(8, kMathfRand, kColored, {argIn(a0, 0xa), argIn(a1, 0xff)})) return;
 colored:
     sdata->colorVal = call.reg(v0);
     f[13] = f[21];
     f[12] = f[20];
-    call.move(a0, s2);
-    if (call.callGuest(8, kTerrainShockWave, kShocked)) return;
+    if (call.callGuest(8, kTerrainShockWave, kShocked, {argIn64(a0, call.reg64(s2))})) return;
 shocked:
     call.leave(v0, 0x3b0);
 gridBounds:
@@ -6242,11 +6122,8 @@ map:
         sdata->dy = wide(rowStride);
         call.leave(v0, terraincontext2);
         call.leave(v1, rowStride);
-        call.leave(a0, terraincontext2Plus64);
-        call.leave64(a1, out);
-        call.leave64(a2, s4Value);
+        if (call.callGuest(8, kMulVec, kTurned, {argIn(a0, terraincontext2Plus64), argIn64(a1, out), argIn64(a2, s4Value)})) return;
     }
-    if (call.callGuest(8, kMulVec, kTurned)) return;
 turned:
     collisionContext2 = sdata->collisionContext;
     call.leave(s2, collisionContext2);
@@ -6312,8 +6189,7 @@ turned:
     asInt4 = bozo::ps2f::toInt(f[20]);
     f[0] = asInt4;
     call.leave(s1, asInt4);
-    call.move(a0, s0);
-    if (call.callGuest(8, kMuldi3, kCellOffset)) return;
+    if (call.callGuest(8, kMuldi3, kCellOffset, {argIn64(a0, call.reg64(s0))})) return;
 cellOffset:
     {
         const uint64_t v0Value7 = call.reg64(v0) << 32;
@@ -6376,11 +6252,8 @@ cellOffset:
             const uint32_t bsp = as<HierBspSlot>(hierBspSlot2)->bsp;
             call.leave(v0, hierBspSlot2);
             call.leave(v1, bspList);
-            call.leave(a0, bsp);
-            call.leave64(a1, segment);
-            call.leave(a2, bspRes);
+            if (call.callGuest(8, kBspVecTest, kBspTested, {argIn(a0, bsp), argIn64(a1, segment), argIn(a2, bspRes)})) return;
         }
-        if (call.callGuest(8, kBspVecTest, kBspTested)) return;
     bspTested:
         if (call.reg64(s5) == 0)
         {
@@ -6544,10 +6417,7 @@ aInBox:
     call.move(a0, s2);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, s3);
-        call.move(a2, s1);
-        call.leave(a3, 2);
-        if (call.callGuest(8, kTerrainIsPointInBox, kBInBox)) return;
+        if (call.callGuest(8, kTerrainIsPointInBox, kBInBox, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s1)), argIn(a3, 2)})) return;
     bInBox:
         {
             const bool c = call.reg64(v0) != 0;
@@ -6556,10 +6426,7 @@ aInBox:
                 goto restoreRa;
         }
     }
-    call.move(a0, sp);
-    call.move(a1, s0);
-    call.move(a2, s2);
-    if (call.callGuest(8, kMathfSubVector, kDelta)) return;
+    if (call.callGuest(8, kMathfSubVector, kDelta, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
 delta:
     f[4] = std::bit_cast<uint32_t>(as<FVector>(fVector)->x);
     call.leave(v0, 0);
@@ -7634,10 +7501,7 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
     }
     if (call.callGuest(8, kMulVec, kCorner0Turned)) return;
 corner0Turned:
-    call.leave(a0, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner0X));
-    call.move(a1, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kCorner0)) return;
+    if (call.callGuest(8, kMathfAddVector, kCorner0, {argIn(a0, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner0X)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
 corner0:
     {
         const uint32_t gridWidth = as<terrainnode>(terrainnode2Saved)->gridWidth;
@@ -7652,16 +7516,10 @@ corner0:
             f[0] = asFloat;
         }
         call.leave(v0, gridWidthMinus1);
-        call.leave64(a0, s2Value2);
-        call.leave64(a1, out2);
-        call.leave64(a2, s1Value2);
+        if (call.callGuest(8, kMulVec, kCorner1Turned, {argIn64(a0, s2Value2), argIn64(a1, out2), argIn64(a2, s1Value2)})) return;
     }
-    if (call.callGuest(8, kMulVec, kCorner1Turned)) return;
 corner1Turned:
-    call.leave(a0, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner1));
-    call.move(a1, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kCorner1)) return;
+    if (call.callGuest(8, kMathfAddVector, kCorner1, {argIn(a0, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
 corner1:
     {
         const uint32_t gridHeight = as<terrainnode>(terrainnode2Saved)->gridHeight;
@@ -7677,17 +7535,11 @@ corner1:
             f[0] = asFloat2;
         }
         call.leave(v0, gridHeightMinus1);
-        call.leave64(a0, s2Value3);
-        call.leave64(a1, out3);
-        call.leave64(a2, s1Value3);
+        if (call.callGuest(8, kMulVec, kCorner2Turned, {argIn64(a0, s2Value3), argIn64(a1, out3), argIn64(a2, s1Value3)})) return;
     }
-    if (call.callGuest(8, kMulVec, kCorner2Turned)) return;
 corner2Turned:
     call.leave(s5, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner2));
-    call.move(a1, s1);
-    call.move(a0, s5);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kCorner2)) return;
+    if (call.callGuest(8, kMathfAddVector, kCorner2, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s5)), argIn64(a2, call.reg64(sp))})) return;
 corner2:
     {
         const uint32_t gridWidth2 = as<terrainnode>(terrainnode2Saved)->gridWidth;
@@ -7702,17 +7554,11 @@ corner2:
             f[0] = asFloat3;
         }
         call.leave(v0, gridWidth2Minus1);
-        call.leave64(a0, s2Value4);
-        call.leave64(a1, out4);
-        call.leave64(a2, s1Value4);
+        if (call.callGuest(8, kMulVec, kCorner3Turned, {argIn64(a0, s2Value4), argIn64(a1, out4), argIn64(a2, s1Value4)})) return;
     }
-    if (call.callGuest(8, kMulVec, kCorner3Turned)) return;
 corner3Turned:
     call.leave(s6, call.sp() + offsetof(TerrainAddTerrainNodeFrame, corner3));
-    call.move(a1, s1);
-    call.move(a0, s6);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kCorner3)) return;
+    if (call.callGuest(8, kMathfAddVector, kCorner3, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp))})) return;
 corner3:
     corner0X2 = as<TerrainAddTerrainNodeFrame>(call.sp())->corner0X;
     f[20] = corner0X2;
@@ -7857,10 +7703,7 @@ heightsFound:
     as<TerrainAddTerrainNodeFrame>(call.sp())->gridY = gridY;
     if (call.callGuest(8, kMulVec, kLowestTurned)) return;
 lowestTurned:
-    call.move(a0, s5);
-    call.move(a1, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kLowest)) return;
+    if (call.callGuest(8, kMathfAddVector, kLowest, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
 lowest:
     {
         const uint32_t highestColumn = as<TerrainAddTerrainNodeFrame>(call.sp())->highestColumn;
@@ -7883,10 +7726,7 @@ lowest:
     as<TerrainAddTerrainNodeFrame>(call.sp())->gridZ = gridZ2;
     if (call.callGuest(8, kMulVec, kHighestTurned)) return;
 highestTurned:
-    call.move(a0, s6);
-    call.move(a1, s1);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfAddVector, kHighest)) return;
+    if (call.callGuest(8, kMathfAddVector, kHighest, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))})) return;
 highest:
     numParsedNodes3 = sdata->numParsedNodes;
     call.leave(a0, numParsedNodes3);
@@ -8344,9 +8184,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
     call.move(a1, s6);
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, s4);
-        call.leave(a2, call.sp() + offsetof(TerrainTestCellFrame, worldFromX));
-        if (call.callGuest(8, kMulVec, kFromTurned)) return;
+        if (call.callGuest(8, kMulVec, kFromTurned, {argIn64(a0, call.reg64(s4)), argIn(a2, call.sp() + offsetof(TerrainTestCellFrame, worldFromX))})) return;
     fromTurned:
         f[3] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s4))->transX);
         call.move(a0, s4);
@@ -8430,16 +8268,12 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
             const uint64_t s2Value = call.reg64(s2);
             as<TerrainTestCellFrame>(call.sp())->hitFlag = 1u;
             call.leave(v1, 1);
-            call.leave64(a0, s2Value);
-            call.leave64(a1, s3Value2);
+            if (call.callGuest(8, kMathfCopyVector, kBspPoint, {argIn64(a0, s2Value), argIn64(a1, s3Value2)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kBspPoint)) return;
     bspPoint:
         call.leave(s1, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX));
         call.leave(s0, call.sp() + offsetof(TerrainTestCellFrame, bspResultNormal));
-        call.move(a0, s1);
-        call.move(a1, s0);
-        if (call.callGuest(8, kMathfCopyVector, kBspNormal)) return;
+        if (call.callGuest(8, kMathfCopyVector, kBspNormal, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0))})) return;
     bspNormal:
         {
             const uint32_t hitFlag = as<TerrainTestCellFrame>(call.sp())->hitFlag;
@@ -8451,14 +8285,10 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
             as<HdResult>(hdResult)->volumeKind = bspMaterial;
             call.leave(v0, 2);
             call.leave(v1, bspMaterial);
-            call.leave64(a0, s7Value);
-            call.leave64(a1, s3Value3);
+            if (call.callGuest(8, kMathfCopyVector, kResPoint, {argIn64(a0, s7Value), argIn64(a1, s3Value3)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kResPoint)) return;
     resPoint:
-        call.move(a1, s0);
-        call.leave(a0, hdResult + 0x10);
-        if (call.callGuest(8, kMathfCopyVector, kResNormal)) return;
+        if (call.callGuest(8, kMathfCopyVector, kResNormal, {argIn64(a1, call.reg64(s0)), argIn(a0, hdResult + 0x10)})) return;
     resNormal:
         {
             bspDistance = as<TerrainTestCellFrame>(call.sp())->bspDistance;
@@ -8468,15 +8298,10 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
             const uint64_t s1Value2 = call.reg64(s1);
             as<HdResult>(hdResult)->depth = bspDistance;
             call.leave(at, 0x41200000);
-            call.leave64(a0, out);
-            call.leave64(a1, s1Value2);
+            if (call.callGuest(8, kMathfScaleVector, kNormalScaled, {argIn64(a0, out), argIn64(a1, s1Value2)})) return;
         }
-        if (call.callGuest(8, kMathfScaleVector, kNormalScaled)) return;
     normalScaled:
-        call.move(a0, s1);
-        call.move(a1, s1);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfAddVector, kNormalEnd)) return;
+        if (call.callGuest(8, kMathfAddVector, kNormalEnd, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
     normalEnd:
         terrainDrawNormals2 = sdata->terrainDrawNormals;
         call.leave(v0, terrainDrawNormals2);
@@ -8485,10 +8310,8 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         {
             {
                 const uint64_t s2Value2 = call.reg64(s2);
-                call.leave64(a1, s2Value2);
-                call.leave(a2, sym::colorYELLOW.address);
+                if (call.callGuest(8, kTerrainDrawLine, kNormalDrawn, {argIn64(a1, s2Value2), argIn(a2, sym::colorYELLOW.address)})) return;
             }
-            if (call.callGuest(8, kTerrainDrawLine, kNormalDrawn)) return;
         }
     normalDrawn:
         terrainDrawCollisions = sdata->terrainDrawCollisions;
@@ -8666,11 +8489,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
 ray:
     call.leave(s1, call.sp() + offsetof(TerrainTestCellFrame, outlineStartXY));
     call.leave(s2, call.sp() + offsetof(TerrainTestCellFrame, outlineEndXY));
-    call.move(a1, s0);
-    call.move(a0, s6);
-    call.move(a2, s1);
-    call.move(a3, s2);
-    if (call.callGuest(8, kTerrainLineToBoxIntersect, kBoxTested)) return;
+    if (call.callGuest(8, kTerrainLineToBoxIntersect, kBoxTested, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(s2))})) return;
 boxTested:
     {
         const bool c = call.reg64(v0) == 0;
@@ -8681,11 +8500,7 @@ boxTested:
     call.leave(a2, 0x4d0000);
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, s1);
-        call.move(a1, s2);
-        call.leave(a2, 0x4d0000u - 0x5ce0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBoxDrawn)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBoxDrawn, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2)), argIn(a2, 0x4d0000u - 0x5ce0), argIn64(a3, call.reg64(s4))})) return;
     }
 boxDrawn:
     {
@@ -8709,37 +8524,17 @@ boxDrawn:
     {
         call.leave(s2, call.sp() + offsetof(TerrainTestCellFrame, corner11X));
         call.leave(s0, 0x4d0000u - 0x5cb0);
-        call.move(a0, sp);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA1)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA1, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triA1:
         call.leave(s1, call.sp() + offsetof(TerrainTestCellFrame, corner01X));
-        call.move(a0, s2);
-        call.move(a1, s1);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA2)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA2, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triA2:
-        call.move(a0, s1);
-        call.move(a1, sp);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA3)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA3, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triA3:
         call.leave(s1, call.sp() + offsetof(TerrainTestCellFrame, corner10X));
-        call.move(a0, sp);
-        call.move(a1, s1);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA4)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA4, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triA4:
-        call.move(a0, s1);
-        call.move(a2, s0);
-        call.move(a1, s2);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA5)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA5, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a1, call.reg64(s2)), argIn64(a3, call.reg64(s4))})) return;
     triA5:
         call.leave(v0, as<TerrainTestCellFrame>(call.sp())->verticalRay);
     }
@@ -8764,12 +8559,7 @@ boxDrawn:
         call.move(t0, s2);
         if (bozo::fcond(ctx))
         {
-            call.move(a0, s6);
-            call.move(a2, sp);
-            call.leave(a3, call.sp() + offsetof(TerrainTestCellFrame, corner10X));
-            call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint));
-            call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX));
-            if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalA1)) return;
+            if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalA1, {argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp)), argIn(a3, call.sp() + offsetof(TerrainTestCellFrame, corner10X)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX))})) return;
         verticalA1:
             f[2] = as<TerrainTestCellFrame>(call.sp())->corner10Z;
             if (call.reg64(v0) == 0)
@@ -8786,13 +8576,7 @@ boxDrawn:
             }
             goto hitA2;
         }
-        call.move(a3, s2);
-        call.move(a0, s6);
-        call.move(a2, sp);
-        call.leave(t0, call.sp() + offsetof(TerrainTestCellFrame, corner01X));
-        call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint));
-        call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX));
-        if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalA2)) return;
+        if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalA2, {argIn64(a3, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp)), argIn(t0, call.sp() + offsetof(TerrainTestCellFrame, corner01X)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX))})) return;
     verticalA2:
         f[2] = as<TerrainTestCellFrame>(call.sp())->corner11Z;
         if (call.reg64(v0) == 0)
@@ -8823,13 +8607,7 @@ boxDrawn:
         }
         goto hitFirst;
     }
-    call.move(a0, s6);
-    call.move(a2, sp);
-    call.move(a3, s2);
-    call.leave(t0, call.sp() + offsetof(TerrainTestCellFrame, corner01X));
-    call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint));
-    call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX));
-    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstA)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstA, {argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp)), argIn64(a3, call.reg64(s2)), argIn(t0, call.sp() + offsetof(TerrainTestCellFrame, corner01X)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX))})) return;
 firstA:
     corner11Z2 = as<TerrainTestCellFrame>(call.sp())->corner11Z;
     f[2] = corner11Z2;
@@ -8860,14 +8638,7 @@ firstA:
         call.leave(v1, v1Value7);
         call.leave(fp, 1);
     }
-    call.leave(a1, as<TerrainTestCellFrame>(call.sp())->to);
-    call.move(t0, s2);
-    call.move(a0, s6);
-    call.move(a2, sp);
-    call.leave(a3, call.sp() + offsetof(TerrainTestCellFrame, corner10X));
-    call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint));
-    call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX));
-    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondA)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondA, {argIn(a1, as<TerrainTestCellFrame>(call.sp())->to), argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp)), argIn(a3, call.sp() + offsetof(TerrainTestCellFrame, corner10X)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX))})) return;
 secondA:
     f[2] = as<TerrainTestCellFrame>(call.sp())->corner10Z;
     if (call.reg64(v0) == 0)
@@ -8914,37 +8685,17 @@ splitB:
     {
         call.leave(s3, call.sp() + offsetof(TerrainTestCellFrame, corner10X));
         call.leave(s0, 0x4d0000u - 0x5cb0);
-        call.move(a0, sp);
-        call.move(a1, s3);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB1)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB1, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triB1:
         call.leave(s2, call.sp() + offsetof(TerrainTestCellFrame, corner01X));
-        call.move(a0, s3);
-        call.move(a1, s2);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB2)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB2, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triB2:
-        call.move(a0, s2);
-        call.move(a1, sp);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB3)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB3, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triB3:
         call.leave(s1, call.sp() + offsetof(TerrainTestCellFrame, corner11X));
-        call.move(a0, s3);
-        call.move(a1, s1);
-        call.move(a2, s0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB4)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB4, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s4))})) return;
     triB4:
-        call.move(a0, s1);
-        call.move(a2, s0);
-        call.move(a1, s2);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB5)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB5, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn64(a1, call.reg64(s2)), argIn64(a3, call.reg64(s4))})) return;
     triB5:
         call.leave(v0, as<TerrainTestCellFrame>(call.sp())->verticalRay);
     }
@@ -8972,12 +8723,7 @@ splitB:
     call.move(a2, s3);
     if (bozo::fcond(ctx))
     {
-        call.move(t0, s2);
-        call.move(a0, s6);
-        call.leave(a3, call.sp() + offsetof(TerrainTestCellFrame, corner11X));
-        call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint));
-        call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX));
-        if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalB1)) return;
+        if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalB1, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn(a3, call.sp() + offsetof(TerrainTestCellFrame, corner11X)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX))})) return;
     verticalB1:
         f[2] = as<TerrainTestCellFrame>(call.sp())->corner11Z;
         if (call.reg64(v0) == 0)
@@ -8994,13 +8740,7 @@ splitB:
         }
         goto hitB2;
     }
-    call.move(a3, s3);
-    call.move(t0, s2);
-    call.move(a0, s6);
-    call.move(a2, sp);
-    call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint));
-    call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX));
-    if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalB2)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kVerticalB2, {argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX))})) return;
 verticalB2:
     f[2] = as<TerrainTestCellFrame>(call.sp())->corner10Z;
     if (call.reg64(v0) == 0)
@@ -9038,13 +8778,7 @@ hitFirst:
     as<TerrainTestCellFrame>(call.sp())->firstMaterial = call.reg(a0);
     goto choose;
 bothB:
-    call.move(a0, s6);
-    call.move(a2, sp);
-    call.move(a3, s3);
-    call.move(t0, s2);
-    call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint));
-    call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX));
-    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstB)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstB, {argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp)), argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s2)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, firstNormalX))})) return;
 firstB:
     corner10Z2 = as<TerrainTestCellFrame>(call.sp())->corner10Z;
     f[2] = corner10Z2;
@@ -9075,14 +8809,7 @@ firstB:
         call.leave(v1, v1Value13);
         call.leave(fp, 1);
     }
-    call.leave(a1, as<TerrainTestCellFrame>(call.sp())->to);
-    call.move(a2, s3);
-    call.move(t0, s2);
-    call.move(a0, s6);
-    call.leave(a3, call.sp() + offsetof(TerrainTestCellFrame, corner11X));
-    call.leave(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint));
-    call.leave(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX));
-    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondB)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondB, {argIn(a1, as<TerrainTestCellFrame>(call.sp())->to), argIn64(a2, call.reg64(s3)), argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn(a3, call.sp() + offsetof(TerrainTestCellFrame, corner11X)), argIn(t1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint)), argIn(t2, call.sp() + offsetof(TerrainTestCellFrame, secondNormalX))})) return;
 secondB:
     f[2] = as<TerrainTestCellFrame>(call.sp())->corner11Z;
     if (call.reg64(v0) == 0)
@@ -9132,15 +8859,9 @@ choose:
     f[21] = 0u;
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, call.sp() + offsetof(TerrainTestCellFrame, firstHitDeltaX));
-        call.move(a1, s6);
-        call.leave(a2, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint));
-        if (call.callGuest(8, kMathfSubVector, kBothFirst)) return;
+        if (call.callGuest(8, kMathfSubVector, kBothFirst, {argIn(a0, call.sp() + offsetof(TerrainTestCellFrame, firstHitDeltaX)), argIn64(a1, call.reg64(s6)), argIn(a2, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint))})) return;
     bothFirst:
-        call.move(a1, s6);
-        call.leave(a0, call.sp() + offsetof(TerrainTestCellFrame, secondHitDeltaX));
-        call.leave(a2, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint));
-        if (call.callGuest(8, kMathfSubVector, kBothSecond)) return;
+        if (call.callGuest(8, kMathfSubVector, kBothSecond, {argIn64(a1, call.reg64(s6)), argIn(a0, call.sp() + offsetof(TerrainTestCellFrame, secondHitDeltaX)), argIn(a2, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint))})) return;
     bothSecond:
         {
             const uint32_t firstHitDeltaX2 = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaX;
@@ -9176,10 +8897,7 @@ choose:
         if (c)
             goto firstOnly;
     }
-    call.move(a1, s6);
-    call.leave(a0, call.sp() + offsetof(TerrainTestCellFrame, secondHitDeltaX));
-    call.leave(a2, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint));
-    if (call.callGuest(8, kMathfSubVector, kOnlySecond)) return;
+    if (call.callGuest(8, kMathfSubVector, kOnlySecond, {argIn64(a1, call.reg64(s6)), argIn(a0, call.sp() + offsetof(TerrainTestCellFrame, secondHitDeltaX)), argIn(a2, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint))})) return;
 onlySecond:
     {
         const uint32_t secondHitDeltaX3 = as<TerrainTestCellFrame>(call.sp())->secondHitDeltaX;
@@ -9204,9 +8922,7 @@ firstOnly:
     call.move(a1, s6);
     if (call.reg64(fp) == call.reg64(v0))
     {
-        call.leave(a0, call.sp() + offsetof(TerrainTestCellFrame, firstHitDeltaX));
-        call.leave(a2, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint));
-        if (call.callGuest(8, kMathfSubVector, kOnlyFirst)) return;
+        if (call.callGuest(8, kMathfSubVector, kOnlyFirst, {argIn(a0, call.sp() + offsetof(TerrainTestCellFrame, firstHitDeltaX)), argIn(a2, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint))})) return;
     onlyFirst:
         {
             const uint32_t firstHitDeltaX3 = as<TerrainTestCellFrame>(call.sp())->firstHitDeltaX;
@@ -9237,10 +8953,7 @@ nearer:
         if (wide(firstMaterial3) == 0)
             goto noHit;
         call.leave(s0, call.sp() + offsetof(TerrainTestCellFrame, worldFromX));
-        call.move(a0, s4);
-        call.move(a2, s0);
-        call.leave(a1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint));
-        if (call.callGuest(8, kMulVec, kFirstTurned)) return;
+        if (call.callGuest(8, kMulVec, kFirstTurned, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0)), argIn(a1, call.sp() + offsetof(TerrainTestCellFrame, firstHitPoint))})) return;
     firstTurned:
         call.leave(s1, hdResult + 0x10);
         f[3] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s4))->transX);
@@ -9283,9 +8996,7 @@ nearer:
         }
         if (call.callGuest(8, kMathfNormalize, kFirstNormalized)) return;
     firstNormalized:
-        call.move(a1, s0);
-        call.move(a0, s1);
-        if (call.callGuest(8, kMathfCopyVector, kFirstNormal)) return;
+        if (call.callGuest(8, kMathfCopyVector, kFirstNormal, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
     firstNormal:
         as<HdResult>(hdResult)->depth = f[21];
         goto hitFilled;
@@ -9300,10 +9011,7 @@ noHit:
     goto restoreRa;
 secondHit:
     call.leave(s0, call.sp() + offsetof(TerrainTestCellFrame, worldFromX));
-    call.move(a0, s4);
-    call.move(a2, s0);
-    call.leave(a1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint));
-    if (call.callGuest(8, kMulVec, kSecondTurned)) return;
+    if (call.callGuest(8, kMulVec, kSecondTurned, {argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(s0)), argIn(a1, call.sp() + offsetof(TerrainTestCellFrame, secondHitPoint))})) return;
 secondTurned:
     call.leave(s1, hdResult + 0x10);
     f[3] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s4))->transX);
@@ -9346,9 +9054,7 @@ secondPoint:
     }
     if (call.callGuest(8, kMathfNormalize, kSecondNormalized)) return;
 secondNormalized:
-    call.move(a1, s0);
-    call.move(a0, s1);
-    if (call.callGuest(8, kMathfCopyVector, kSecondNormal)) return;
+    if (call.callGuest(8, kMathfCopyVector, kSecondNormal, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
 secondNormal:
     as<HdResult>(hdResult)->depth = f[20];
 hitFilled:
@@ -9368,11 +9074,8 @@ hitFilled:
             const uint32_t colour = 0x4d0000u - 0x5c90;
             const uint64_t s7Value2 = call.reg64(s7);
             call.leave(at, 0x41200000);
-            call.leave64(a0, s7Value2);
-            call.leave64(a1, normal);
-            call.leave(a2, colour);
+            if (call.callGuest(8, kTerrainDrawNormal, kHitNormalDrawn, {argIn64(a0, s7Value2), argIn64(a1, normal), argIn(a2, colour)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawNormal, kHitNormalDrawn)) return;
     }
 hitNormalDrawn:
     terrainDrawCollisions2 = sdata->terrainDrawCollisions;
@@ -9384,8 +9087,7 @@ hitNormalDrawn:
     call.move(a0, s7);
     call.leave(a1, call.reg(a1) - 0x5cc0);
 drawCollision:
-    call.leave(a2, call.reg(a2) - 0x5ce0);
-    if (call.callGuest(8, kTerrainDrawCollisionLines, kCollisionDrawn)) return;
+    if (call.callGuest(8, kTerrainDrawCollisionLines, kCollisionDrawn, {argIn(a2, call.reg(a2) - 0x5ce0)})) return;
 collisionDrawn:
     call.leave(v0, sdata->terrainDrawIntersects);
     goto drawIntersects;
@@ -9393,11 +9095,7 @@ missed:
     call.leave(a2, 0x4d0000);
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, s1);
-        call.move(a1, s2);
-        call.leave(a2, 0x4d0000u - 0x5cc0);
-        call.move(a3, s4);
-        if (call.callGuest(8, kTerrainDrawGridSpaceBox, kMissBoxDrawn)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceBox, kMissBoxDrawn, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s2)), argIn(a2, 0x4d0000u - 0x5cc0), argIn64(a3, call.reg64(s4))})) return;
     }
 missBoxDrawn:
     call.leave(v0, sdata->terrainDrawIntersects);
@@ -9433,13 +9131,8 @@ drawIntersects:
             call.leave(at, 0x43fa0000);
             call.leave64(v0, zw2);
             call.leave64(v1, xy);
-            call.leave(a0, a0Value10);
-            call.leave(a1, fVector);
-            call.leave(a2, sym::colorMAGENTA.address);
-            call.leave64(a3, context);
-            call.leave(t0, fVector);
+            if (call.callGuest(8, kTerrainDrawGridSpaceLine, kOutlineDrawn, {argIn(a0, a0Value10), argIn(a1, fVector), argIn(a2, sym::colorMAGENTA.address), argIn64(a3, context), argIn(t0, fVector)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kOutlineDrawn)) return;
     }
 outlineDrawn:
     call.leave(v0, as<TerrainTestCellFrame>(call.sp())->hitFlag);
@@ -9674,10 +9367,7 @@ started:
     }
     call.leave(s0, call.reg(s7) + 0x40);
     fVector = call.reg(s0);
-    call.leave(a1, as<TerrainRayTestFrame>(call.sp())->from);
-    call.move(a0, s0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMulVec, kFromTurned)) return;
+    if (call.callGuest(8, kMulVec, kFromTurned, {argIn(a1, as<TerrainRayTestFrame>(call.sp())->from), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
 fromTurned:
     {
         gridFromX25 = as<TerrainRayTestFrame>(call.sp())->gridFromX;
@@ -9738,11 +9428,8 @@ toTurned:
             f[4] = f4Value;
         }
         call.leave(v1, deltaPtr);
-        call.leave(a0, deltaPtr);
-        call.leave64(a1, s1Value2);
-        call.leave64(a2, a2Value);
+        if (call.callGuest(8, kMathfSubVector, kDelta, {argIn(a0, deltaPtr), argIn64(a1, s1Value2), argIn64(a2, a2Value)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kDelta)) return;
 delta:
     {
         gridToY2 = as<TerrainRayTestFrame>(call.sp())->gridToY;
@@ -9921,13 +9608,7 @@ storeZA:
     }
     else
     {
-        call.move(t0, s2);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t1, s1);
-        if (call.callGuest(8, kTerrainTestCell, kCellA)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellA, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellA:
         {
             const uint32_t stepX = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -10067,13 +9748,7 @@ storeZB:
     }
     else
     {
-        call.move(t0, s2);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t1, s1);
-        if (call.callGuest(8, kTerrainTestCell, kCellB)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellB, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellB:
         {
             const uint32_t stepX2 = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -10205,13 +9880,7 @@ storeZC:
     }
     else
     {
-        call.move(t0, s2);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t1, s1);
-        if (call.callGuest(8, kTerrainTestCell, kCellC)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellC, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellC:
         {
             const uint32_t stepX3 = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -10347,13 +10016,7 @@ storeZD:
     }
     else
     {
-        call.move(t0, s2);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t1, s1);
-        if (call.callGuest(8, kTerrainTestCell, kCellD)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellD, {argIn64(t0, call.reg64(s2)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t1, call.reg64(s1))})) return;
     cellD:
         {
             const uint32_t stepX4 = as<TerrainRayTestFrame>(call.sp())->stepX;
@@ -10489,13 +10152,7 @@ storeZE:
     }
     else
     {
-        call.move(t1, s1);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t0, s2);
-        if (call.callGuest(8, kTerrainTestCell, kCellE)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellE, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
     cellE:
         {
             const uint32_t stepY4 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10635,13 +10292,7 @@ storeZF:
     }
     else
     {
-        call.move(t1, s1);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t0, s2);
-        if (call.callGuest(8, kTerrainTestCell, kCellF)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellF, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
     cellF:
         {
             const uint32_t stepY5 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10772,13 +10423,7 @@ storeZG:
     }
     else
     {
-        call.move(t1, s1);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t0, s2);
-        if (call.callGuest(8, kTerrainTestCell, kCellG)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellG, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
     cellG:
         {
             const uint32_t stepY6 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10913,13 +10558,7 @@ storeZH:
     }
     else
     {
-        call.move(t1, s1);
-        call.move(a0, s6);
-        call.move(a1, s0);
-        call.move(a2, fp);
-        call.move(a3, s7);
-        call.move(t0, s2);
-        if (call.callGuest(8, kTerrainTestCell, kCellH)) return;
+        if (call.callGuest(8, kTerrainTestCell, kCellH, {argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(fp)), argIn64(a3, call.reg64(s7)), argIn64(t0, call.reg64(s2))})) return;
     cellH:
         {
             const uint32_t stepY7 = as<TerrainRayTestFrame>(call.sp())->stepY;
@@ -10985,12 +10624,8 @@ drawEnds:
             call.leave(at, 0x41a00000);
             call.leave64(v0, zw2);
             call.leave(v1, pointPtr);
-            call.leave(a0, prevPointPtr);
-            call.leave(a1, pointPtr);
-            call.leave(a2, sym::colorCYAN.address);
-            call.leave(a3, sym::colorGREEN.address);
+            if (call.callGuest(8, kTerrainDrawGSLine, kEndDrawn, {argIn(a0, prevPointPtr), argIn(a1, pointPtr), argIn(a2, sym::colorCYAN.address), argIn(a3, sym::colorGREEN.address)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawGSLine, kEndDrawn)) return;
     }
 endDrawn:
     terrainDrawLines = sdata->terrainDrawLines;
@@ -11006,20 +10641,16 @@ endDrawn:
         {
             {
                 const uint32_t to2 = as<TerrainRayTestFrame>(call.sp())->to;
-                call.leave(a1, to2);
-                call.leave(a2, sym::colorRED.address);
+                if (call.callGuest(8, kTerrainDrawLine, kHitLineDrawn, {argIn(a1, to2), argIn(a2, sym::colorRED.address)})) return;
             }
-            if (call.callGuest(8, kTerrainDrawLine, kHitLineDrawn)) return;
         hitLineDrawn:
             call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit)));
             goto checkHit;
         }
         {
             const uint32_t to3 = as<TerrainRayTestFrame>(call.sp())->to;
-            call.leave(a1, to3);
-            call.leave(a2, sym::colorGREEN.address);
+            if (call.callGuest(8, kTerrainDrawLine, kMissLineDrawn, {argIn(a1, to3), argIn(a2, sym::colorGREEN.address)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawLine, kMissLineDrawn)) return;
     missLineDrawn:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(hdResult)->hit)));
     }
@@ -11027,9 +10658,7 @@ checkHit:
     call.leave(a0, as<TerrainRayTestFrame>(call.sp())->deltaPtr);
     if (call.reg64(v0) != 0)
     {
-        call.move(a2, fp);
-        call.leave(a1, as<TerrainRayTestFrame>(call.sp())->to);
-        if (call.callGuest(8, kMathfSubVector, kHitDelta)) return;
+        if (call.callGuest(8, kMathfSubVector, kHitDelta, {argIn64(a2, call.reg64(fp)), argIn(a1, as<TerrainRayTestFrame>(call.sp())->to)})) return;
     hitDelta:
         {
             const uint32_t deltaX2 = as<TerrainRayTestFrame>(call.sp())->deltaX;
@@ -11445,11 +11074,8 @@ fromTurned:
             f[3] = sum2;
         }
         call.leave(v0, collisionContext);
-        call.leave(a0, collisionContextPlus64);
-        call.leave(a1, to);
-        call.leave(a2, gridToPtr);
+        if (call.callGuest(8, kMulVec, kToTurned, {argIn(a0, collisionContextPlus64), argIn(a1, to), argIn(a2, gridToPtr)})) return;
     }
-    if (call.callGuest(8, kMulVec, kToTurned)) return;
 toTurned:
     {
         const uint32_t collisionContext2 = sdata->collisionContext;
@@ -11477,11 +11103,8 @@ toTurned:
             f[3] = sum5;
         }
         call.leave(v0, collisionContext2);
-        call.leave(a0, deltaPtr);
-        call.leave(a1, gridToPtr2);
-        call.leave64(a2, a2Value2);
+        if (call.callGuest(8, kMathfSubVector, kDelta, {argIn(a0, deltaPtr), argIn(a1, gridToPtr2), argIn64(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kDelta)) return;
 delta:
     {
         const uint32_t bspNormalPtr2 = call.sp() + offsetof(TerrainGetLOSFrame, bspResultNormal);
@@ -11784,18 +11407,12 @@ bspTested:
             as<HdResult>(res2)->volumeKind = bspMaterial;
             call.leave(v0, 2);
             call.leave(v1, bspMaterial);
-            call.leave(a0, res2);
-            call.leave64(a1, s1Value2);
+            if (call.callGuest(8, kMathfCopyVector, kResPoint, {argIn(a0, res2), argIn64(a1, s1Value2)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kResPoint)) return;
     resPoint:
-        call.leave(a0, as<TerrainGetLOSFrame>(call.sp())->resNormalPtr);
-        call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->bspNormalPtr);
-        if (call.callGuest(8, kMathfCopyVector, kResNormal)) return;
+        if (call.callGuest(8, kMathfCopyVector, kResNormal, {argIn(a0, as<TerrainGetLOSFrame>(call.sp())->resNormalPtr), argIn(a1, as<TerrainGetLOSFrame>(call.sp())->bspNormalPtr)})) return;
     resNormal:
-        call.leave(a0, as<TerrainGetLOSFrame>(call.sp())->from);
-        call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->resNormalPtr);
-        if (call.callGuest(8, kMathfDotProduct, kBspFacing)) return;
+        if (call.callGuest(8, kMathfDotProduct, kBspFacing, {argIn(a0, as<TerrainGetLOSFrame>(call.sp())->from), argIn(a1, as<TerrainGetLOSFrame>(call.sp())->resNormalPtr)})) return;
     bspFacing:
         {
             bspDistance = as<TerrainGetLOSFrame>(call.sp())->bspDistance;
@@ -11819,12 +11436,8 @@ bspTested:
                 const uint32_t min = call.sp() + offsetof(TerrainGetLOSFrame, boxMinX);
                 const uint32_t max = call.sp() + offsetof(TerrainGetLOSFrame, boxMaxX);
                 call.leave(v0, 0x4d0000);
-                call.leave(a0, min);
-                call.leave(a1, max);
-                call.leave(a2, sym::colorRED.address);
-                call.leave(a3, collisionContext4);
+                if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBspBoxDrawn, {argIn(a0, min), argIn(a1, max), argIn(a2, sym::colorRED.address), argIn(a3, collisionContext4)})) return;
             }
-            if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBspBoxDrawn)) return;
         }
     bspBoxDrawn:
         {
@@ -11832,25 +11445,17 @@ bspTested:
             const uint64_t out2 = call.reg64(s0);
             const uint64_t s0Value4 = call.reg64(s0);
             call.leave(at, 0x41200000);
-            call.leave64(a0, out2);
-            call.leave64(a1, s0Value4);
+            if (call.callGuest(8, kMathfScaleVector, kNormalScaled, {argIn64(a0, out2), argIn64(a1, s0Value4)})) return;
         }
-        if (call.callGuest(8, kMathfScaleVector, kNormalScaled)) return;
     normalScaled:
-        call.move(a0, s0);
-        call.move(a1, s0);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfAddVector, kNormalEnd)) return;
+        if (call.callGuest(8, kMathfAddVector, kNormalEnd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
     normalEnd:
         terrainDrawNormals = sdata->terrainDrawNormals;
         call.leave(v0, terrainDrawNormals);
         call.leave(v1, 0x4d0000);
         if (wide(terrainDrawNormals) != 0)
         {
-            call.move(a0, s0);
-            call.move(a1, s2);
-            call.leave(a2, 0x4d0000u - 0x5c90);
-            if (call.callGuest(8, kTerrainDrawLine, kNormalDrawn)) return;
+            if (call.callGuest(8, kTerrainDrawLine, kNormalDrawn, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2)), argIn(a2, 0x4d0000u - 0x5c90)})) return;
         }
     normalDrawn:
         terrainDrawCollisions = sdata->terrainDrawCollisions;
@@ -11868,22 +11473,14 @@ bspTested:
     call.leave(v1, 0x4d0000);
     if (wide(terrainDrawBoxes2) == 0)
         goto missBoxDrawn;
-    call.leave(a3, sdata->collisionContext);
-    call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, boxMinX));
-    call.leave(a1, call.sp() + offsetof(TerrainGetLOSFrame, boxMaxX));
-    call.leave(a2, call.reg(v1) - 0x5cc0);
-    if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBspMissDrawn)) return;
+    if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBspMissDrawn, {argIn(a3, sdata->collisionContext), argIn(a0, call.sp() + offsetof(TerrainGetLOSFrame, boxMinX)), argIn(a1, call.sp() + offsetof(TerrainGetLOSFrame, boxMaxX)), argIn(a2, call.reg(v1) - 0x5cc0)})) return;
 bspMissDrawn:
     f[0] = as<TerrainGetLOSFrame>(call.sp())->gridToX;
     goto checkEnd;
 heightCell:
     call.leave(s0, call.sp() + offsetof(TerrainGetLOSFrame, boxMinX));
     call.leave(s1, call.sp() + offsetof(TerrainGetLOSFrame, boxMaxX));
-    call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->deltaPtr);
-    call.move(a0, sp);
-    call.move(a2, s0);
-    call.move(a3, s1);
-    if (call.callGuest(8, kTerrainLineToBoxIntersect, kBoxTested)) return;
+    if (call.callGuest(8, kTerrainLineToBoxIntersect, kBoxTested, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->deltaPtr), argIn64(a0, call.reg64(sp)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s1))})) return;
 boxTested:
     {
         const bool c = call.reg64(v0) == 0;
@@ -11896,11 +11493,7 @@ boxTested:
         call.leave(v0, 0x4d0000);
         if (!c)
         {
-            call.leave(a3, sdata->collisionContext);
-            call.move(a0, s0);
-            call.move(a1, s1);
-            call.leave(a2, 0x4d0000u - 0x5ce0);
-            if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBoxDrawn)) return;
+            if (call.callGuest(8, kTerrainDrawGridSpaceBox, kBoxDrawn, {argIn(a3, sdata->collisionContext), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x4d0000u - 0x5ce0)})) return;
         }
     }
 boxDrawn:
@@ -11964,24 +11557,16 @@ boxDrawn:
             // colorCYAN;
             const uint32_t corner00Ptr3 = as<TerrainGetLOSFrame>(call.sp())->corner00Ptr;
             const uint32_t corner10Ptr2 = as<TerrainGetLOSFrame>(call.sp())->corner10Ptr;
-            call.leave(a0, corner00Ptr3);
-            call.leave(a1, corner10Ptr2);
-            call.leave(a2, sym::colorCYAN.address);
-            call.leave(a3, collisionContext8);
+            if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA4, {argIn(a0, corner00Ptr3), argIn(a1, corner10Ptr2), argIn(a2, sym::colorCYAN.address), argIn(a3, collisionContext8)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA4)) return;
     triA4:
         {
             const uint32_t collisionContext9 = sdata->collisionContext;
             const uint64_t s0Value7 = call.reg64(s0);
             // colorCYAN;
             const uint32_t corner10Ptr3 = as<TerrainGetLOSFrame>(call.sp())->corner10Ptr;
-            call.leave(a0, corner10Ptr3);
-            call.leave64(a1, s0Value7);
-            call.leave(a2, sym::colorCYAN.address);
-            call.leave(a3, collisionContext9);
+            if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA5, {argIn(a0, corner10Ptr3), argIn64(a1, s0Value7), argIn(a2, sym::colorCYAN.address), argIn(a3, collisionContext9)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA5)) return;
     triA5:
         call.leave(s7, as<TerrainGetLOSFrame>(call.sp())->firstHitPtr);
     }
@@ -11995,13 +11580,7 @@ boxDrawn:
     }
     call.move(t0, s3);
     call.leave(fp, as<TerrainGetLOSFrame>(call.sp())->firstNormalPtr);
-    call.move(a0, sp);
-    call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-    call.move(a2, s2);
-    call.move(a3, s0);
-    call.move(t1, s7);
-    call.move(t2, fp);
-    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstA)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstA, {argIn64(a0, call.reg64(sp)), argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s0)), argIn64(t1, call.reg64(s7)), argIn64(t2, call.reg64(fp))})) return;
 firstA:
     corner11Z2 = as<TerrainGetLOSFrame>(call.sp())->corner11Z;
     f[2] = corner11Z2;
@@ -12038,13 +11617,7 @@ firstA:
     call.leave(s1, as<TerrainGetLOSFrame>(call.sp())->secondHitPtr);
     call.move(a2, s2);
     call.leave(s6, as<TerrainGetLOSFrame>(call.sp())->secondNormalPtr);
-    call.move(a3, s5);
-    call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-    call.move(t0, s0);
-    call.move(a0, sp);
-    call.move(t1, s1);
-    call.move(t2, s6);
-    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondA)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondA, {argIn64(a3, call.reg64(s5)), argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(t0, call.reg64(s0)), argIn64(a0, call.reg64(sp)), argIn64(t1, call.reg64(s1)), argIn64(t2, call.reg64(s6))})) return;
 secondA:
     f[2] = as<TerrainGetLOSFrame>(call.sp())->corner10Z;
     if (call.reg64(v0) == 0)
@@ -12090,11 +11663,8 @@ splitB:
             // colorCYAN;
             const uint32_t corner00Ptr4 = as<TerrainGetLOSFrame>(call.sp())->corner00Ptr;
             const uint32_t corner10Ptr4 = as<TerrainGetLOSFrame>(call.sp())->corner10Ptr;
-            call.leave(a0, corner00Ptr4);
-            call.leave(a1, corner10Ptr4);
-            call.leave(a2, sym::colorCYAN.address);
+            if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB1, {argIn(a0, corner00Ptr4), argIn(a1, corner10Ptr4), argIn(a2, sym::colorCYAN.address)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB1)) return;
     triB1:
         {
             const uint32_t collisionContext10 = sdata->collisionContext;
@@ -12161,13 +11731,7 @@ splitB:
     }
     call.move(a2, s2);
     call.leave(fp, as<TerrainGetLOSFrame>(call.sp())->firstNormalPtr);
-    call.move(a0, sp);
-    call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-    call.move(a3, s5);
-    call.move(t0, s3);
-    call.move(t1, s7);
-    call.move(t2, fp);
-    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstB)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kFirstB, {argIn64(a0, call.reg64(sp)), argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(a3, call.reg64(s5)), argIn64(t0, call.reg64(s3)), argIn64(t1, call.reg64(s7)), argIn64(t2, call.reg64(fp))})) return;
 firstB:
     corner10Z2 = as<TerrainGetLOSFrame>(call.sp())->corner10Z;
     f[2] = corner10Z2;
@@ -12204,13 +11768,7 @@ firstB:
     call.leave(s1, as<TerrainGetLOSFrame>(call.sp())->secondHitPtr);
     call.move(a2, s5);
     call.leave(s6, as<TerrainGetLOSFrame>(call.sp())->secondNormalPtr);
-    call.move(a3, s0);
-    call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-    call.move(t0, s3);
-    call.move(a0, sp);
-    call.move(t1, s1);
-    call.move(t2, s6);
-    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondB)) return;
+    if (call.callGuest(8, kTerrainIsectLinePoly, kSecondB, {argIn64(a3, call.reg64(s0)), argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(t0, call.reg64(s3)), argIn64(a0, call.reg64(sp)), argIn64(t1, call.reg64(s1)), argIn64(t2, call.reg64(s6))})) return;
 secondB:
     f[2] = as<TerrainGetLOSFrame>(call.sp())->corner11Z;
     if (call.reg64(v0) == 0)
@@ -12271,15 +11829,9 @@ choose:
     }
     if (wide(v1Value14) == 0)
     {
-        call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, firstHitDeltaX));
-        call.move(a1, sp);
-        call.move(a2, s7);
-        if (call.callGuest(8, kMathfSubVector, kBothFirst)) return;
+        if (call.callGuest(8, kMathfSubVector, kBothFirst, {argIn(a0, call.sp() + offsetof(TerrainGetLOSFrame, firstHitDeltaX)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s7))})) return;
     bothFirst:
-        call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, secondHitDeltaX));
-        call.move(a1, sp);
-        call.move(a2, s1);
-        if (call.callGuest(8, kMathfSubVector, kBothSecond)) return;
+        if (call.callGuest(8, kMathfSubVector, kBothSecond, {argIn(a0, call.sp() + offsetof(TerrainGetLOSFrame, secondHitDeltaX)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s1))})) return;
     bothSecond:
         {
             const uint32_t firstHitDeltaX2 = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaX;
@@ -12316,10 +11868,7 @@ choose:
         call.leave(v1, as<TerrainGetLOSFrame>(call.sp())->trianglesHit);
         if (wide(trianglesHit10) == 2ull)
         {
-            call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, secondHitDeltaX));
-            call.move(a1, sp);
-            call.move(a2, s1);
-            if (call.callGuest(8, kMathfSubVector, kOnlySecond)) return;
+            if (call.callGuest(8, kMathfSubVector, kOnlySecond, {argIn(a0, call.sp() + offsetof(TerrainGetLOSFrame, secondHitDeltaX)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s1))})) return;
         onlySecond:
             {
                 const uint32_t secondHitDeltaX3 = as<TerrainGetLOSFrame>(call.sp())->secondHitDeltaX;
@@ -12348,9 +11897,7 @@ choose:
         call.leave(a0, call.sp() + offsetof(TerrainGetLOSFrame, firstHitDeltaX));
         if (call.reg64(v1) == 1ull)
         {
-            call.move(a1, sp);
-            call.move(a2, s7);
-            if (call.callGuest(8, kMathfSubVector, kOnlyFirst)) return;
+            if (call.callGuest(8, kMathfSubVector, kOnlyFirst, {argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s7))})) return;
         onlyFirst:
             {
                 const uint32_t firstHitDeltaX3 = as<TerrainGetLOSFrame>(call.sp())->firstHitDeltaX;
@@ -12421,10 +11968,8 @@ nearer:
                 f[3] = sum18;
             }
             call.leave(v0, collisionContext15);
-            call.leave(a0, res3);
-            call.leave(a1, bspRayStartPtr2);
+            if (call.callGuest(8, kMathfCopyVector, kFirstPoint, {argIn(a0, res3), argIn(a1, bspRayStartPtr2)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kFirstPoint)) return;
     firstPoint:
         {
             const uint32_t collisionContext16 = sdata->collisionContext;
@@ -12445,14 +11990,10 @@ nearer:
                 f[1] = product14;
             }
             call.leave(v0, collisionContext16);
-            call.leave64(a0, out);
-            call.leave64(a1, fpValue2);
+            if (call.callGuest(8, kMathfNormalize, kFirstNormalized, {argIn64(a0, out), argIn64(a1, fpValue2)})) return;
         }
-        if (call.callGuest(8, kMathfNormalize, kFirstNormalized)) return;
     firstNormalized:
-        call.move(a1, fp);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfCopyVector, kFirstNormal)) return;
+        if (call.callGuest(8, kMathfCopyVector, kFirstNormal, {argIn64(a1, call.reg64(fp)), argIn64(a0, call.reg64(s0))})) return;
     firstNormal:
         res6 = as<TerrainGetLOSFrame>(call.sp())->res;
         call.leave(a2, res6);
@@ -12504,10 +12045,8 @@ nearer:
                 f[3] = sum21;
             }
             call.leave(v0, collisionContext18);
-            call.leave(a0, res4);
-            call.leave(a1, bspRayStartPtr4);
+            if (call.callGuest(8, kMathfCopyVector, kSecondPoint, {argIn(a0, res4), argIn(a1, bspRayStartPtr4)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kSecondPoint)) return;
     secondPoint:
         {
             const uint32_t collisionContext19 = sdata->collisionContext;
@@ -12528,14 +12067,10 @@ nearer:
                 f[1] = product16;
             }
             call.leave(v0, collisionContext19);
-            call.leave64(a0, out4);
-            call.leave64(a1, s6Value2);
+            if (call.callGuest(8, kMathfNormalize, kSecondNormalized, {argIn64(a0, out4), argIn64(a1, s6Value2)})) return;
         }
-        if (call.callGuest(8, kMathfNormalize, kSecondNormalized)) return;
     secondNormalized:
-        call.move(a1, s6);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfCopyVector, kSecondNormal)) return;
+        if (call.callGuest(8, kMathfCopyVector, kSecondNormal, {argIn64(a1, call.reg64(s6)), argIn64(a0, call.reg64(s0))})) return;
     secondNormal:
         res7 = as<TerrainGetLOSFrame>(call.sp())->res;
         call.leave(a0, res7);
@@ -12554,11 +12089,8 @@ nearer:
                 const uint64_t normal = call.reg64(s0);
                 const uint32_t colour = 0x4d0000u - 0x5c90;
                 call.leave(at, 0x41200000);
-                call.leave(a0, res5);
-                call.leave64(a1, normal);
-                call.leave(a2, colour);
+                if (call.callGuest(8, kTerrainDrawNormal, kHitNormalDrawn, {argIn(a0, res5), argIn64(a1, normal), argIn(a2, colour)})) return;
             }
-            if (call.callGuest(8, kTerrainDrawNormal, kHitNormalDrawn)) return;
         }
     }
 hitNormalDrawn:
@@ -12571,8 +12103,7 @@ hitNormalDrawn:
     call.leave(a0, as<TerrainGetLOSFrame>(call.sp())->res);
     call.leave(a1, call.reg(v1) - 0x5cc0);
 drawCollision:
-    call.leave(a2, call.reg(v0) - 0x5ce0);
-    if (call.callGuest(8, kTerrainDrawCollisionLines, kCollisionDrawn)) return;
+    if (call.callGuest(8, kTerrainDrawCollisionLines, kCollisionDrawn, {argIn(a2, call.reg(v0) - 0x5ce0)})) return;
 collisionDrawn:
     f[0] = as<TerrainGetLOSFrame>(call.sp())->gridToX;
     goto checkEnd;
@@ -12580,11 +12111,7 @@ boxMissed:
     call.leave(v1, 0x4d0000);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a3, sdata->collisionContext);
-        call.move(a0, s0);
-        call.move(a1, s1);
-        call.leave(a2, 0x4d0000u - 0x5cc0);
-        if (call.callGuest(8, kTerrainDrawGridSpaceBox, kMissBoxDrawn)) return;
+        if (call.callGuest(8, kTerrainDrawGridSpaceBox, kMissBoxDrawn, {argIn(a3, sdata->collisionContext), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x4d0000u - 0x5cc0)})) return;
     }
 missBoxDrawn:
     f[0] = as<TerrainGetLOSFrame>(call.sp())->gridToX;
@@ -12633,14 +12160,7 @@ checkEnd:
         {
             call.leave(s0, call.sp() + offsetof(TerrainGetLOSFrame, crossT1));
             call.leave(s1, call.sp() + offsetof(TerrainGetLOSFrame, crossT2));
-            call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-            call.leave(a3, as<TerrainGetLOSFrame>(call.sp())->corner01Ptr);
-            call.move(a0, sp);
-            call.move(a2, s2);
-            call.move(t0, s0);
-            call.move(t1, s1);
-            call.leave(t2, 0);
-            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase1EdgeX)) return;
+            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase1EdgeX, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn(a3, as<TerrainGetLOSFrame>(call.sp())->corner01Ptr), argIn64(a0, call.reg64(sp)), argIn64(a2, call.reg64(s2)), argIn64(t0, call.reg64(s0)), argIn64(t1, call.reg64(s1)), argIn(t2, 0)})) return;
         case1EdgeX:
             {
                 const bool c = call.reg64(v0) == 0;
@@ -12653,14 +12173,7 @@ checkEnd:
                     goto stepped;
                 }
             }
-            call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-            call.move(a2, s2);
-            call.leave(a3, as<TerrainGetLOSFrame>(call.sp())->corner10Ptr);
-            call.move(t0, s0);
-            call.move(t1, s1);
-            call.move(a0, sp);
-            call.leave(t2, 0);
-            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase1EdgeY)) return;
+            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase1EdgeY, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(a2, call.reg64(s2)), argIn(a3, as<TerrainGetLOSFrame>(call.sp())->corner10Ptr), argIn64(t0, call.reg64(s0)), argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(sp)), argIn(t2, 0)})) return;
         case1EdgeY:
             cellY2 = as<TerrainGetLOSFrame>(call.sp())->cellY;
             call.leave(v1, cellY2);
@@ -12691,12 +12204,7 @@ checkEnd:
         call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
         call.leave(a3, as<TerrainGetLOSFrame>(call.sp())->corner11Ptr);
         call.leave(s2, call.sp() + offsetof(TerrainGetLOSFrame, corner00X));
-        call.move(a0, sp);
-        call.move(a2, s5);
-        call.move(t0, s0);
-        call.move(t1, s1);
-        call.leave(t2, 0);
-        if (call.callGuest(8, kTerrainLineSegIntersect2, kCase2EdgeX)) return;
+        if (call.callGuest(8, kTerrainLineSegIntersect2, kCase2EdgeX, {argIn64(a0, call.reg64(sp)), argIn64(a2, call.reg64(s5)), argIn64(t0, call.reg64(s0)), argIn64(t1, call.reg64(s1)), argIn(t2, 0)})) return;
     case2EdgeX:
         cellXPlus12 = as<TerrainGetLOSFrame>(call.sp())->cellXPlus1;
         call.leave(a2, cellXPlus12);
@@ -12705,14 +12213,7 @@ checkEnd:
             as<TerrainGetLOSFrame>(call.sp())->cellX = cellXPlus12;
             goto stepped;
         }
-        call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-        call.move(a2, s2);
-        call.move(a3, s5);
-        call.move(t0, s0);
-        call.move(t1, s1);
-        call.move(a0, sp);
-        call.leave(t2, 0);
-        if (call.callGuest(8, kTerrainLineSegIntersect2, kCase2EdgeY)) return;
+        if (call.callGuest(8, kTerrainLineSegIntersect2, kCase2EdgeY, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(a2, call.reg64(s2)), argIn64(a3, call.reg64(s5)), argIn64(t0, call.reg64(s0)), argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(sp)), argIn(t2, 0)})) return;
     case2EdgeY:
         {
             const bool c = call.reg64(v0) == 0;
@@ -12728,9 +12229,8 @@ checkEnd:
         {
             as<TerrainGetLOSFrame>(call.sp())->walkDone = 1u;
             call.leave(v1, 1);
-            call.leave(a0, 0x4f3480u);
+            if (call.callGuest(8, kPrintf, kLost2, {argIn(a0, 0x4f3480u)})) return;
         }
-        if (call.callGuest(8, kPrintf, kLost2)) return;
     lost2:
         call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->walkDone);
         goto nextCell;
@@ -12748,14 +12248,7 @@ yPositive:
         {
             call.leave(s0, call.sp() + offsetof(TerrainGetLOSFrame, crossT1));
             call.leave(s1, call.sp() + offsetof(TerrainGetLOSFrame, crossT2));
-            call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-            call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->corner00Ptr);
-            call.move(a0, sp);
-            call.move(a3, s3);
-            call.move(t0, s0);
-            call.move(t1, s1);
-            call.leave(t2, 0);
-            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase3EdgeX)) return;
+            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase3EdgeX, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn(a2, as<TerrainGetLOSFrame>(call.sp())->corner00Ptr), argIn64(a0, call.reg64(sp)), argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s0)), argIn64(t1, call.reg64(s1)), argIn(t2, 0)})) return;
         case3EdgeX:
             cellX4 = as<TerrainGetLOSFrame>(call.sp())->cellX;
             call.leave(a0, cellX4);
@@ -12765,14 +12258,7 @@ yPositive:
                 as<TerrainGetLOSFrame>(call.sp())->cellX = call.reg(a0);
                 goto stepped;
             }
-            call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-            call.move(a3, s3);
-            call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->corner11Ptr);
-            call.move(t0, s0);
-            call.move(t1, s1);
-            call.move(a0, sp);
-            call.leave(t2, 0);
-            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase3EdgeY)) return;
+            if (call.callGuest(8, kTerrainLineSegIntersect2, kCase3EdgeY, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(a3, call.reg64(s3)), argIn(a2, as<TerrainGetLOSFrame>(call.sp())->corner11Ptr), argIn64(t0, call.reg64(s0)), argIn64(t1, call.reg64(s1)), argIn64(a0, call.reg64(sp)), argIn(t2, 0)})) return;
         case3EdgeY:
             cellYPlus12 = as<TerrainGetLOSFrame>(call.sp())->cellYPlus1;
             call.leave(a1, cellYPlus12);
@@ -12783,10 +12269,8 @@ yPositive:
             }
             {
                 as<TerrainGetLOSFrame>(call.sp())->walkDone = 1u;
-                call.leave(a0, 0x4f3490u);
-                call.leave(a2, 1);
+                if (call.callGuest(8, kPrintf, kLost3, {argIn(a0, 0x4f3490u), argIn(a2, 1)})) return;
             }
-            if (call.callGuest(8, kPrintf, kLost3)) return;
         lost3:
             call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->walkDone);
             goto nextCell;
@@ -12802,14 +12286,7 @@ yPositive:
         goto badState;
     call.leave(s1, call.sp() + offsetof(TerrainGetLOSFrame, crossT1));
     call.leave(s2, call.sp() + offsetof(TerrainGetLOSFrame, crossT2));
-    call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-    call.leave(a3, as<TerrainGetLOSFrame>(call.sp())->corner01Ptr);
-    call.move(a0, sp);
-    call.move(a2, s0);
-    call.move(t0, s1);
-    call.move(t1, s2);
-    call.leave(t2, 0);
-    if (call.callGuest(8, kTerrainLineSegIntersect2, kCase4EdgeX)) return;
+    if (call.callGuest(8, kTerrainLineSegIntersect2, kCase4EdgeX, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn(a3, as<TerrainGetLOSFrame>(call.sp())->corner01Ptr), argIn64(a0, call.reg64(sp)), argIn64(a2, call.reg64(s0)), argIn64(t0, call.reg64(s1)), argIn64(t1, call.reg64(s2)), argIn(t2, 0)})) return;
 case4EdgeX:
     {
         const bool c = call.reg64(v0) == 0;
@@ -12821,14 +12298,7 @@ case4EdgeX:
             goto stepped;
         }
     }
-    call.leave(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr);
-    call.move(a3, s0);
-    call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->corner10Ptr);
-    call.move(t0, s1);
-    call.move(t1, s2);
-    call.move(a0, sp);
-    call.leave(t2, 0);
-    if (call.callGuest(8, kTerrainLineSegIntersect2, kCase4EdgeY)) return;
+    if (call.callGuest(8, kTerrainLineSegIntersect2, kCase4EdgeY, {argIn(a1, as<TerrainGetLOSFrame>(call.sp())->gridToPtr), argIn64(a3, call.reg64(s0)), argIn(a2, as<TerrainGetLOSFrame>(call.sp())->corner10Ptr), argIn64(t0, call.reg64(s1)), argIn64(t1, call.reg64(s2)), argIn64(a0, call.reg64(sp)), argIn(t2, 0)})) return;
 case4EdgeY:
     cellXPlus13 = as<TerrainGetLOSFrame>(call.sp())->cellXPlus1;
     call.leave(v1, cellXPlus13);
@@ -12849,9 +12319,8 @@ lost:
     goto nextCell;
 badState:
     {
-        call.leave(a0, 0x4f34b0u);
+        if (call.callGuest(8, kPrintf, kStepped, {argIn(a0, 0x4f34b0u)})) return;
     }
-    if (call.callGuest(8, kPrintf, kStepped)) return;
 stepped:
     call.leave(a2, as<TerrainGetLOSFrame>(call.sp())->walkDone);
 nextCell:
@@ -12874,20 +12343,16 @@ drawRay:
     {
         {
             const uint32_t to2 = as<TerrainGetLOSFrame>(call.sp())->to;
-            call.leave(a1, to2);
-            call.leave(a2, sym::colorRED.address);
+            if (call.callGuest(8, kTerrainDrawLine, kHitRayDrawn, {argIn(a1, to2), argIn(a2, sym::colorRED.address)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawLine, kHitRayDrawn)) return;
     hitRayDrawn:
         call.leave(v0, sdata->terrainDrawEndLines);
         goto drawEnd;
     }
     {
         const uint32_t to3 = as<TerrainGetLOSFrame>(call.sp())->to;
-        call.leave(a1, to3);
-        call.leave(a2, sym::colorGREEN.address);
+        if (call.callGuest(8, kTerrainDrawLine, kRayDrawn, {argIn(a1, to3), argIn(a2, sym::colorGREEN.address)})) return;
     }
-    if (call.callGuest(8, kTerrainDrawLine, kRayDrawn)) return;
 rayDrawn:
     call.leave(v0, sdata->terrainDrawEndLines);
 drawEnd:
@@ -12921,12 +12386,8 @@ drawEnd:
             call.leave(at, 0x41a00000);
             call.leave64(v0, zw2);
             call.leave64(v1, xy);
-            call.leave(a0, fVector2);
-            call.leave(a1, a1Value9);
-            call.leave(a2, sym::colorMAGENTA.address);
-            call.leave(a3, fVector2);
+            if (call.callGuest(8, kTerrainDrawLine, kEndDrawn, {argIn(a0, fVector2), argIn(a1, a1Value9), argIn(a2, sym::colorMAGENTA.address), argIn(a3, fVector2)})) return;
         }
-        if (call.callGuest(8, kTerrainDrawLine, kEndDrawn)) return;
     }
 endDrawn:
     {

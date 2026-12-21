@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "records/hierrotate.h"
 using tmb::decomp::records::hierrotate;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/Combo.h"
 using tmb::decomp::records::Combo;
 #include "records/Vehicle.h"
@@ -50,18 +52,15 @@ TMB_ROUTINE(0x187530, "suspUpdateSuspension__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kSMC:
-        call.move(a0, s0);
-        if (call.callGuest(8, kCheckLanding, kLanding))
+        if (call.callGuest(8, kCheckLanding, kLanding, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kLanding:
-        call.move(a0, s0);
-        if (call.callGuest(8, kCheckTireRotation, kTireRotation))
+        if (call.callGuest(8, kCheckTireRotation, kTireRotation, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kTireRotation:
-        call.move(a0, s0);
-        if (call.callGuest(8, kCheckPitchAndRoll, kPitchAndRoll))
+        if (call.callGuest(8, kCheckPitchAndRoll, kPitchAndRoll, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kPitchAndRoll:
@@ -835,8 +834,7 @@ slowDown:
             f[20] = product3;
         }
     }
-    call.move(a0, s1);
-    if (call.callGuest(8, kVehicleSlowDown, kSlowed)) return;
+    if (call.callGuest(8, kVehicleSlowDown, kSlowed, {argIn64(a0, call.reg64(s1))})) return;
 slowed:
     fallTime2 = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].fallTime;
     f[0] = fallTime2;
@@ -1237,10 +1235,7 @@ checkGrounded:
             f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
             goto checkAmplitude;
         }
-        call.move(a0, s1);
-        call.move(a1, s3);
-        call.move(a2, s0);
-        if (call.callGuest(8, kSuspCheckRandomBump, kBumpChecked)) return;
+        if (call.callGuest(8, kSuspCheckRandomBump, kBumpChecked, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s0))})) return;
     bumpChecked:
         f[0] = as<Vehicle>(tireDat - 0x1a90)->tires[0].bumpAmplitude;
     }
@@ -1362,9 +1357,8 @@ loopTest:
         f[20] = 0x3f000000u;
         const uint64_t s1Value = call.reg64(s1);
         call.leave(at, 0x3f000000);
-        call.leave64(a0, s1Value);
+        if (call.callGuest(8, kSuspCreateSuspensionMat, kMatrixMade, {argIn64(a0, s1Value)})) return;
     }
-    if (call.callGuest(8, kSuspCreateSuspensionMat, kMatrixMade)) return;
 matrixMade:
     call.leave(s0, self + 0x1ab0);
     tireDat = call.reg(s0);
@@ -1415,10 +1409,7 @@ nodeTire:
         f[0] = as<Vehicle>(tireDat - 0x1ab0)->tires[0].nodeBaseZ;
         goto storeNode;
     }
-    call.move(a0, s4);
-    call.move(a1, s0);
-    call.move(a2, s5);
-    if (call.callGuest(8, kMulTransVec, kPointTurned)) return;
+    if (call.callGuest(8, kMulTransVec, kPointTurned, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s5))})) return;
 pointTurned:
     {
         const uint32_t turnedPointZ = as<VehicleSuspCheckTireHeightFrame>(call.sp())->turnedPointZ;
@@ -1799,8 +1790,7 @@ spinEased:
     call.leave(s4, 0);
     if (wide(vehicleKind) == 0x180ull)
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kTankCarUpdateTrack, kTrackUpdated)) return;
+        if (call.callGuest(8, kTankCarUpdateTrack, kTrackUpdated, {argIn64(a0, call.reg64(s1))})) return;
     trackUpdated:
         call.leave64(ra, as<VehicleSuspCheckTireRotationFrame>(call.sp())->savedRa);
         goto L188700;
@@ -1912,8 +1902,7 @@ L188498:
         call.leave(s3, vehicle2Saved + 0x10);
     }
 L1884d4:
-    call.move(a0, s3);
-    if (call.callGuest(8, kBoundFAngle, kTurnBounded)) return;
+    if (call.callGuest(8, kBoundFAngle, kTurnBounded, {argIn64(a0, call.reg64(s3))})) return;
 turnBounded:
     if (call.reg64(s2) == 0)
     {
@@ -1970,9 +1959,7 @@ L188528:
         call.leave(a0, as<Vehicle>(vehicle2Saved - 0x1a90)->tires[0].node);
     }
 L18856c:
-    call.move(a1, s3);
-    call.leave(a0, call.reg(a0) + 0x10);
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTireMatrix)) return;
+    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTireMatrix, {argIn64(a1, call.reg64(s3)), argIn(a0, call.reg(a0) + 0x10)})) return;
 tireMatrix:
     call.leave(v0, 3);
     if (call.reg64(s4) == call.reg64(s7))
@@ -1987,9 +1974,8 @@ tireMatrix:
         {
             const uint32_t a1Value = call.read<uint32_t>(vehicle2Saved);
             const uint32_t a1Value2 = a1Value + 0x10;
-            call.leave(a1, a1Value2);
+            if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec0, {argIn(a1, a1Value2)})) return;
         }
-        if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec0)) return;
     copiedTo1ec0:
          goto copiedTo1ec4;
     }
@@ -2006,9 +1992,8 @@ L1885a0:
         {
             const uint32_t a1Value3 = call.read<uint32_t>(vehicle2Saved);
             const uint32_t a1Value4 = a1Value3 + 0x10;
-            call.leave(a1, a1Value4);
+            if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec4, {argIn(a1, a1Value4)})) return;
         }
-        if (call.callGuest(8, kMathfCopyMatrixNoTrans, kCopiedTo1ec4)) return;
     }
 copiedTo1ec4:
     if (call.reg64(s4) != 0)
@@ -2092,10 +2077,8 @@ axleAngles:
         const uint32_t turretNode_1ec8 = as<Vehicle>(vehicleSaved)->turretNode_1ec8;
         const uint64_t a1Value5 = call.reg64(sp);
         const uint32_t angles = turretNode_1ec8 + 0x10;
-        call.leave(a0, angles);
-        call.leave64(a1, a1Value5);
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kAxleMatrix, {argIn(a0, angles), argIn64(a1, a1Value5)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kAxleMatrix)) return;
 axleMatrix:
     call.leave(s4, call.reg(s4) + 1);
     goto L1886f0;
@@ -2131,10 +2114,8 @@ L1886a0:
                 f[0] = turretRoll;
             }
             call.leave(at, 0x3f000000);
-            call.leave(a0, angles2);
-            call.leave64(a1, a1Value6);
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kBodyMatrix, {argIn(a0, angles2), argIn64(a1, a1Value6)})) return;
         }
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kBodyMatrix)) return;
     bodyMatrix:
         call.leave(s4, call.reg(s4) + 1);
     }
@@ -2351,10 +2332,7 @@ matrix:
     as<VehicleSuspCreateSuspensionMatFrame>(call.sp())->headingOrPointZ = 0;
     if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade)) return;
 matrixMade:
-    call.move(a0, s0);
-    call.leave(a1, self + 0x1d80);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMulTransVec, kPointTurned)) return;
+    if (call.callGuest(8, kMulTransVec, kPointTurned, {argIn64(a0, call.reg64(s0)), argIn(a1, self + 0x1d80), argIn64(a2, call.reg64(sp))})) return;
 pointTurned:
     {
         const uint32_t offsetZ = as<Vehicle>(self)->tires[3].offsetZ;
@@ -2501,10 +2479,7 @@ setPhase:
             call.leave(sp, call.sp() + 0x30);
             return;
         }
-        call.leave64(a2, call.reg64(s0) & 0xffull);
-        call.leave(a1, 0);
-        call.leave(a3, 0x2d);
-        if (call.callGuest(8, kInputSetActuator, kSmallMotor)) return;
+        if (call.callGuest(8, kInputSetActuator, kSmallMotor, {argIn64(a2, call.reg64(s0) & 0xffull), argIn(a1, 0), argIn(a3, 0x2d)})) return;
     smallMotor:
         call.leave(v0, 0xf);
         call.leave(v1, as<Vehicle>(self)->controller);

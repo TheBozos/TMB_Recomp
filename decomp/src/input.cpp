@@ -7,6 +7,8 @@
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -354,8 +356,7 @@ TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
         usingUSB = call.reg64(v0);
         if (usingUSB == 0)
             goto buttons;
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetPadButtons, kButtonsOnly))
+        if (call.callGuest(8, kGetPadButtons, kButtonsOnly, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kButtonsOnly:
@@ -370,8 +371,7 @@ TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
         return finish();
     }
 buttons:
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetPadButtons, kButtons))
+    if (call.callGuest(8, kGetPadButtons, kButtons, {argIn64(a0, call.reg64(s0))}))
         return;
 pressed:
     if (call.reg64(v0) != 0)
@@ -379,8 +379,7 @@ pressed:
         call.leave(s1, 1);
         return finish();
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kGetPadAnalog, kAnalog))
+    if (call.callGuest(8, kGetPadAnalog, kAnalog, {argIn64(a0, call.reg64(s0))}))
         return;
 analog:
     if (call.reg64(v0) != 0)
@@ -488,8 +487,7 @@ TMB_ROUTINE(0x1d8710, "inputGetAnyInput__Fi", calls, v0)
         }
         if (wide(keyWasAlreadyDown) != 0)
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
-        call.move(a0, a1);
-        if (call.callGuest(8, kAnyKey, kAsked))
+        if (call.callGuest(8, kAnyKey, kAsked, {argIn64(a0, call.reg64(a1))}))
             return;
     }
     call.leave(v1, 1);
@@ -882,8 +880,7 @@ clearAll:
 clear:
     for (;;)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kInputClearInputs, kCleared))
+        if (call.callGuest(8, kInputClearInputs, kCleared, {argIn64(a0, call.reg64(s0))}))
             return;
     cleared:
         {
@@ -944,8 +941,7 @@ TMB_ROUTINE(0x1d9240, "inputLgInitForces__Fi", calls, none)
         [[fallthrough]];
     }
     case kSpringSet:
-        call.move(a0, s1);
-        if (call.callGuest(8, kStartLgSpringEffect, kSpringStarted))
+        if (call.callGuest(8, kStartLgSpringEffect, kSpringStarted, {argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kSpringStarted:
@@ -1146,8 +1142,7 @@ slot:
     }
     if (wide(padPortOpen2) == 0)
         goto closed;
-    call.move(a1, s4);
-    if (call.callGuest(8, kInputUpdateState, kStateUpdated)) return;
+    if (call.callGuest(8, kInputUpdateState, kStateUpdated, {argIn64(a1, call.reg64(s4))})) return;
 stateUpdated:
     call.leave(s3, call.reg(s4) + 1);
     offset = call.reg(s3);
@@ -1179,10 +1174,7 @@ timer:
             if (static_cast<int64_t>(call.reg64(v0)) > 0)
                 goto timerDone;
             element<&GameBss::actDirect>(call.reg(s1)) = 0;
-            call.move(a0, s7);
-            call.move(a1, s4);
-            call.leave(a2, rowOffset + call.reg(s6));
-            if (call.callGuest(8, kSetActDirect205bb0, kTimerDone)) return;
+            if (call.callGuest(8, kSetActDirect205bb0, kTimerDone, {argIn64(a0, call.reg64(s7)), argIn64(a1, call.reg64(s4)), argIn(a2, rowOffset + call.reg(s6))})) return;
         }
     }
 timerDone:
@@ -1251,8 +1243,7 @@ updated:
         call.leave(s6, 0x12c);
     }
 key:
-    call.move(a0, s5);
-    if (call.callGuest(8, kInputAnyKey, kKeyChecked)) return;
+    if (call.callGuest(8, kInputAnyKey, kKeyChecked, {argIn64(a0, call.reg64(s5))})) return;
 keyChecked:
     if (call.reg64(v0) == 0)
     {
@@ -1492,11 +1483,7 @@ phase0:
         if (wide(padState2) != 2ull)
             goto exit;
     }
-    call.move(a0, s2);
-    call.move(a1, s3);
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kPadInfoMode2059c0, kIdRead)) return;
+    if (call.callGuest(8, kPadInfoMode2059c0, kIdRead, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn(a2, 1), argIn(a3, 0)})) return;
 idRead:
     {
         // padId;
@@ -1507,11 +1494,7 @@ idRead:
     }
     if (call.reg64(v0) == 0)
         goto done;
-    call.move(a0, s2);
-    call.move(a1, s3);
-    call.leave(a2, 2);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kPadInfoMode2059c0, kExtIdRead)) return;
+    if (call.callGuest(8, kPadInfoMode2059c0, kExtIdRead, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn(a2, 2), argIn(a3, 0)})) return;
 extIdRead:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
@@ -1544,11 +1527,7 @@ setPhase:
     element<&GameBss::padPhase>(call.reg(v0)) = call.reg(v1);
     goto done;
 phase40:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    call.leave(a2, 2);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kPadInfoMode2059c0, kAnalogCount)) return;
+    if (call.callGuest(8, kPadInfoMode2059c0, kAnalogCount, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn(a2, 2), argIn(a3, 0)})) return;
 analogCount:
     call.leave(v1, call.reg(s5) - 0x480);
     if (call.reg64(v0) == 0)
@@ -1562,18 +1541,12 @@ analogCount:
         call.leave(v1, v1Value5);
     }
 phase41:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    call.leave(a2, 1);
-    call.leave(a3, 3);
-    if (call.callGuest(8, kPadSetMainMode205af8, kMainModeSet)) return;
+    if (call.callGuest(8, kPadSetMainMode205af8, kMainModeSet, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn(a2, 1), argIn(a3, 3)})) return;
 mainModeSet:
     call.leave(v1, 1);
     goto checkAccepted;
 phase42:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadGetReqState2056f8, kReq42a)) return;
+    if (call.callGuest(8, kPadGetReqState2056f8, kReq42a, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
 req42a:
     call.leave(v1, 1);
     call.move(a0, s2);
@@ -1588,8 +1561,7 @@ req42a:
         call.leave(v0, padPhase10);
         call.leave(v1, v1Value7);
     }
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadGetReqState2056f8, kReq42b)) return;
+    if (call.callGuest(8, kPadGetReqState2056f8, kReq42b, {argIn64(a1, call.reg64(s3))})) return;
 req42b:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
@@ -1601,11 +1573,7 @@ req42b:
     }
     goto clearReady;
 phase70:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    call.leave(a2, 0xffffffff);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kPadInfoAct205780, kActInfo)) return;
+    if (call.callGuest(8, kPadInfoAct205780, kActInfo, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn(a2, 0xffffffff), argIn(a3, 0)})) return;
 actInfo:
     {
         const bool c = call.reg64(v0) != 0;
@@ -1653,20 +1621,15 @@ alignByte:
         element<&GameBss::actAlign>(a2Value) = 0;
         element<&GameBss::actAlign>(v1Value9 + 0x1) = 1u;
         call.leave(v1, v1Value9);
-        call.leave64(a0, s2Value);
-        call.leave64(a1, s3Value);
-        call.leave(a2, a2Value);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kPadSetActAlign205c68, kAligned, {argIn64(a0, s2Value), argIn64(a1, s3Value), argIn(a2, a2Value), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kPadSetActAlign205c68, kAligned)) return;
 aligned:
     call.leave(v1, call.reg(s5) - 0x480);
     if (call.reg64(v0) == 0)
     {
         {
-            call.leave(a0, 0x4f2b80u);
+            if (call.callGuest(8, kPrintf, kAlignFailPrinted, {argIn(a0, 0x4f2b80u)})) return;
         }
-        if (call.callGuest(8, kPrintf, kAlignFailPrinted)) return;
     alignFailPrinted:
         call.leave(v1, call.reg(s5) - 0x480);
     }
@@ -1679,17 +1642,13 @@ aligned:
         element<&GameBss::padPhase>(v1Value10) = padPhase11;
         call.leave(v0, padPhase11);
         call.leave(v1, v1Value10);
-        call.leave64(a0, s2Value2);
-        call.leave64(a1, s3Value2);
+        if (call.callGuest(8, kPadGetReqState2056f8, kReq70, {argIn64(a0, s2Value2), argIn64(a1, s3Value2)})) return;
     }
-    if (call.callGuest(8, kPadGetReqState2056f8, kReq70)) return;
 req70:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
     goto exit;
 phase71:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadGetReqState2056f8, kReq71a)) return;
+    if (call.callGuest(8, kPadGetReqState2056f8, kReq71a, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
 req71a:
     call.leave(v1, 1);
     call.move(a0, s2);
@@ -1704,8 +1663,7 @@ req71a:
         call.leave(v0, padPhase12);
         call.leave(v1, v1Value12);
     }
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadGetReqState2056f8, kReq71b)) return;
+    if (call.callGuest(8, kPadGetReqState2056f8, kReq71b, {argIn64(a1, call.reg64(s3))})) return;
 req71b:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
@@ -1713,9 +1671,7 @@ req71b:
     call.leave(v1, call.reg(s5) - 0x480);
     goto nextPhase;
 phase72:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadInfoPressMode205ea8, kPress72)) return;
+    if (call.callGuest(8, kPadInfoPressMode205ea8, kPress72, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
 press72:
     {
         const bool c = call.reg64(v0) != 0;
@@ -1737,9 +1693,7 @@ press72:
     call.leave(v1, 0x4b);
     goto storePhase;
 phase75:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadInfoPressMode205ea8, kPress75)) return;
+    if (call.callGuest(8, kPadInfoPressMode205ea8, kPress75, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
 press75:
     call.leave(v1, 1);
     {
@@ -1751,9 +1705,7 @@ press75:
     call.leave(v1, 0x4c);
     goto storePhase;
 phase76:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadEnterPressMode205f08, kPressEntered)) return;
+    if (call.callGuest(8, kPadEnterPressMode205f08, kPressEntered, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
 pressEntered:
     call.leave(v1, 1);
 checkAccepted:
@@ -1772,9 +1724,7 @@ nextPhase:
     }
     goto done;
 phase77:
-    call.move(a0, s2);
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadGetReqState2056f8, kReq77a)) return;
+    if (call.callGuest(8, kPadGetReqState2056f8, kReq77a, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3))})) return;
 req77a:
     call.leave(v1, 1);
     call.move(a0, s2);
@@ -1789,8 +1739,7 @@ req77a:
         call.leave(v0, padPhase14);
         call.leave(v1, v1Value15);
     }
-    call.move(a1, s3);
-    if (call.callGuest(8, kPadGetReqState2056f8, kReq77b)) return;
+    if (call.callGuest(8, kPadGetReqState2056f8, kReq77b, {argIn64(a1, call.reg64(s3))})) return;
 req77b:
     call.leave64(ra, as<InputUpdateStateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) != 0)
@@ -2759,12 +2708,8 @@ sendAt:
         const uint32_t a2Value2 = call.reg(a2) + a3Value3;
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value6);
-        call.leave(a0, padPortMap2);
-        call.leave(a1, padSlotMap2);
-        call.leave(a2, a2Value2);
-        call.leave(a3, a3Value3);
+        if (call.callGuest(8, kSetActDirect205bb0, kSent, {argIn(a0, padPortMap2), argIn(a1, padSlotMap2), argIn(a2, a2Value2), argIn(a3, a3Value3)})) return;
     }
-    if (call.callGuest(8, kSetActDirect205bb0, kSent)) return;
 sent:
     {
         // useLgActuator;
@@ -2802,14 +2747,8 @@ sent:
             const uint64_t s0Value = call.reg64(s0);
             call.leave(v0, v0Value10);
             call.leave(v1, v1Value7);
-            call.leave64(a0, s0Value);
-            call.leave64(a1, s2Value);
-            call.leave(a2, a2Value3);
-            call.leave(a3, largeActuatorDirection2);
-            call.leave(t0, largeActuatorPeriod2);
-            call.leave(t1, largeActuatorFadeTime2);
+            if (call.callGuest(8, kSetLgLargeActuatorEffect, kLgEffectSet, {argIn64(a0, s0Value), argIn64(a1, s2Value), argIn(a2, a2Value3), argIn(a3, largeActuatorDirection2), argIn(t0, largeActuatorPeriod2), argIn(t1, largeActuatorFadeTime2)})) return;
         }
-        if (call.callGuest(8, kSetLgLargeActuatorEffect, kLgEffectSet)) return;
     lgEffectSet:
         call.move(a0, s0);
         finish();
@@ -2888,8 +2827,7 @@ TMB_ROUTINE(0x1d8c58, "inputGetShellAnalogInput__Fii", calls, none)
         if (c)
             goto result;
     }
-    call.move(a1, s0);
-    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis2)) return;
+    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis2, {argIn64(a1, call.reg64(s0))})) return;
 axis2:
     {
         const uint32_t s4Value = 0x80u - call.reg(v0);
@@ -2902,13 +2840,9 @@ axis2:
     if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis3)) return;
 axis3:
     call.leave(s3, call.reg(s2) - call.reg(v0));
-    call.leave(a0, 0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis0)) return;
+    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis0, {argIn(a0, 0), argIn64(a1, call.reg64(s0))})) return;
 axis0:
-    call.move(a1, s0);
-    call.leave(a0, 1);
-    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis1)) return;
+    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxis1, {argIn64(a1, call.reg64(s0)), argIn(a0, 1)})) return;
 axis1:
     call.leave(v1, 0x20);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 33);
@@ -3028,8 +2962,7 @@ TMB_ROUTINE(0x1d8da8, "inputFixAnalogValue__Fii", calls, none)
     call.move(s2, a1);
     call.move(s1, a0);
     call.leave(s0, 0);
-    call.move(a0, s2);
-    if (call.callGuest(8, kInputUsingUSB, kUsbChecked)) return;
+    if (call.callGuest(8, kInputUsingUSB, kUsbChecked, {argIn64(a0, call.reg64(s2))})) return;
 usbChecked:
     {
         const bool c = call.reg64(v0) == 0;
@@ -3250,8 +3183,7 @@ analogPad:
         if (c)
             goto result;
     }
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxisRead)) return;
+    if (call.callGuest(8, kInputGetCtlPadAnalogAxis, kAxisRead, {argIn64(a1, call.reg64(s2))})) return;
 axisRead:
     {
         v0Value8 = call.reg64(v0);
@@ -3515,13 +3447,10 @@ TMB_ROUTINE(0x1d6bc0, "inputInit__Fv", calls, none)
 argsCleared:
     {
         const uint64_t a0Value = call.reg64(sp);
-        call.leave64(a0, a0Value);
-        call.leave(a1, 0x4f2a50u);
+        if (call.callGuest(8, kSprintf, kRpcArg, {argIn64(a0, a0Value), argIn(a1, 0x4f2a50u)})) return;
     }
-    if (call.callGuest(8, kSprintf, kRpcArg)) return;
 rpcArg:
-    call.move(a0, sp);
-    if (call.callGuest(8, kStrlen, kRpcArgLength)) return;
+    if (call.callGuest(8, kStrlen, kRpcArgLength, {argIn64(a0, call.reg64(sp))})) return;
 rpcArgLength:
     {
         const uint64_t v0Value = call.reg64(v0);
@@ -3535,8 +3464,7 @@ rpcArgLength:
     }
     if (call.callGuest(8, kSprintf, kStreamArg)) return;
 streamArg:
-    call.move(a0, s1);
-    if (call.callGuest(8, kStrlen, kStreamArgLength)) return;
+    if (call.callGuest(8, kStrlen, kStreamArgLength, {argIn64(a0, call.reg64(s1))})) return;
 streamArgLength:
     {
         const uint32_t s1Value3 = call.reg(s0) + call.reg(v0);
@@ -3548,73 +3476,46 @@ streamArgLength:
     if (call.callGuest(8, kLoadModule2281b0, kSio2man)) return;
 sio2man:
     {
-        call.leave(a0, 0x4f2aa0u);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kLoadModule2281b0, kMtapman, {argIn(a0, 0x4f2aa0u), argIn(a1, 0), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kMtapman)) return;
 mtapman:
     {
-        call.leave(a0, 0x4f2ac0u);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kLoadModule2281b0, kMcman, {argIn(a0, 0x4f2ac0u), argIn(a1, 0), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kMcman)) return;
 mcman:
     {
-        call.leave(a0, 0x4f2ad8u);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kLoadModule2281b0, kMcserv, {argIn(a0, 0x4f2ad8u), argIn(a1, 0), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kMcserv)) return;
 mcserv:
     {
-        call.leave(a0, 0x4f2af8u);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kLoadModule2281b0, kPadman, {argIn(a0, 0x4f2af8u), argIn(a1, 0), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kPadman)) return;
 padman:
     {
-        call.leave(a0, 0x4f2b18u);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kLoadModule2281b0, kLibsd, {argIn(a0, 0x4f2b18u), argIn(a1, 0), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kLibsd)) return;
 libsd:
     {
         const uint64_t s1Value4 = call.reg64(s1);
         const uint64_t a2Value = call.reg64(sp);
-        call.leave(a0, 0x4f2b30u);
-        call.leave64(a1, s1Value4);
-        call.leave64(a2, a2Value);
+        if (call.callGuest(8, kLoadModule2281b0, kSnd989, {argIn(a0, 0x4f2b30u), argIn64(a1, s1Value4), argIn64(a2, a2Value)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kSnd989)) return;
 snd989:
     {
-        call.leave(a0, 0x4f2b50u);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kLoadModule2281b0, kUsbd, {argIn(a0, 0x4f2b50u), argIn(a1, 0), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kUsbd)) return;
 usbd:
     {
-        call.leave(a0, 0x4f2b68u);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kLoadModule2281b0, kLgdev, {argIn(a0, 0x4f2b68u), argIn(a1, 0), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kLoadModule2281b0, kLgdev)) return;
 lgdev:
      if (call.callGuest(8, kLib206250, kLib1)) return;
 lib1:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kLib2064d0, kLib2)) return;
+    if (call.callGuest(8, kLib2064d0, kLib2, {argIn(a0, 0)})) return;
 lib2:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kLib2064d0, kLib3)) return;
+    if (call.callGuest(8, kLib2064d0, kLib3, {argIn(a0, 2)})) return;
 lib3:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kLib204fb0, kLib4)) return;
+    if (call.callGuest(8, kLib204fb0, kLib4, {argIn(a0, 0)})) return;
 lib4:
      if (call.callGuest(8, kLib2066f8, kLib5)) return;
 lib5:

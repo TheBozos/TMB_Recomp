@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/GameData.h"
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/ViewDb.h"
 #include "records/ViewDefRec.h"
 #include <bit>
@@ -217,15 +219,8 @@ TMB_ROUTINE(0x1d61e8, "ieGsSetDefDBuffDc__24IncognitoEntertainmentGSPQ224Incogni
             const uint32_t t0Value2 = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage0);
             const uint32_t t1Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, framePage1);
             const uint32_t t2Value = call.sp() + offsetof(IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame, zbufPage);
-            call.leave64(a0, s0Value);
-            call.leave64(a1, bufferWidth);
-            call.leave(a2, a2Value3);
-            call.leave64(a3, psm);
-            call.leave(t0, t0Value2);
-            call.leave(t1, t1Value);
-            call.leave(t2, t2Value);
+            if (call.callGuest(8, kCalcFrameBufferPositions, kAfterCalcFrameBufferPositions, {argIn64(a0, s0Value), argIn64(a1, bufferWidth), argIn(a2, a2Value3), argIn64(a3, psm), argIn(t0, t0Value2), argIn(t1, t1Value), argIn(t2, t2Value)})) return;
         }
-        if (call.callGuest(8, kCalcFrameBufferPositions, kAfterCalcFrameBufferPositions)) return;
     afterCalcFrameBufferPositions:
         call.leave(a2, as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf);
     }
@@ -294,23 +289,11 @@ afterSceGsSetDefDispEnv1:
         const uint64_t highHalf3 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf));
         call.leave64(v0, disp0Display1);
         call.leave(v1, 2);
-        call.leave(a0, a0Value6);
-        call.leave64(a1, s3Value3);
-        call.leave64(a2, highHalf2);
-        call.leave64(a3, highHalf3);
-        call.leave64(t0, s2Value2);
-        call.leave64(t1, s4Value3);
+        if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv1, {argIn(a0, a0Value6), argIn64(a1, s3Value3), argIn64(a2, highHalf2), argIn64(a3, highHalf3), argIn64(t0, s2Value2), argIn64(t1, s4Value3)})) return;
     }
-    if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv1)) return;
 afterSceGsSetDefDrawEnv1:
     // type: s1 ViewportDef
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
-    call.leave(a0, call.reg(s0) + 0x110);
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
-    call.move(a1, s3);
-    call.move(t0, s2);
-    call.move(t1, s4);
-    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv21)) return;
+    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv21, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth))), argIn(a0, call.reg(s0) + 0x110), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf))), argIn64(a1, call.reg64(s3)), argIn64(t0, call.reg64(s2)), argIn64(t1, call.reg64(s4))})) return;
 afterSceGsSetDefDrawEnv21:
     {
         const uint64_t a0Value7 = call.reg64(s4) & 0xfull;
@@ -406,13 +389,7 @@ tags1:
     if (call.callGuest(8, kSceGsSetDefClear, kAfterSceGsSetDefClear1)) return;
 afterSceGsSetDefClear1:
     // type: s1 ViewportDef
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
-    call.leave(a0, call.reg(s0) + 0x40);
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
-    call.move(a1, s3);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    if (call.callGuest(8, kSceGsSetDefDispEnv, kAfterSceGsSetDefDispEnv2)) return;
+    if (call.callGuest(8, kSceGsSetDefDispEnv, kAfterSceGsSetDefDispEnv2, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth))), argIn(a0, call.reg(s0) + 0x40), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf))), argIn64(a1, call.reg64(s3)), argIn(t0, 0), argIn(t1, 0)})) return;
 afterSceGsSetDefDispEnv2:
     {
         const uint64_t disp1Display2 = as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Display2;
@@ -461,24 +438,11 @@ afterSceGsSetDefDispEnv2:
         const uint64_t highHalf6 = static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf));
         call.leave64(v0, disp1Display1);
         call.leave64(v1, v1Value11);
-        call.leave(a0, a0Value10);
-        call.leave64(a1, s3Value4);
-        call.leave64(a2, highHalf5);
-        call.leave64(a3, highHalf6);
-        call.leave64(t0, s2Value4);
-        call.leave64(t1, s4Value4);
-        call.leave64(t2, disp1Dispfb22);
+        if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv2, {argIn(a0, a0Value10), argIn64(a1, s3Value4), argIn64(a2, highHalf5), argIn64(a3, highHalf6), argIn64(t0, s2Value4), argIn64(t1, s4Value4), argIn64(t2, disp1Dispfb22)})) return;
     }
-    if (call.callGuest(8, kSceGsSetDefDrawEnv, kAfterSceGsSetDefDrawEnv2)) return;
 afterSceGsSetDefDrawEnv2:
     // type: s1 ViewportDef
-    call.leave64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth)));
-    call.move(a1, s3);
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf)));
-    call.move(t1, s4);
-    call.leave(a0, call.reg(s0) + 0x280);
-    call.move(t0, s2);
-    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv22)) return;
+    if (call.callGuest(8, kSceGsSetDefDrawEnv2, kAfterSceGsSetDefDrawEnv22, {argIn64(a2, static_cast<uint64_t>(static_cast<int16_t>(as<ViewportDef>(call.reg(s1))->bufferWidth))), argIn64(a1, call.reg64(s3)), argIn64(a3, static_cast<uint64_t>(static_cast<int16_t>(as<ViewDefRec>(call.reg(s1) + 0x8)->highHalf))), argIn64(t1, call.reg64(s4)), argIn(a0, call.reg(s0) + 0x280), argIn64(t0, call.reg64(s2))})) return;
 afterSceGsSetDefDrawEnv22:
     {
         const uint64_t framePage13 = static_cast<uint64_t>(static_cast<int16_t>(as<IncognitoEntertainmentGSIeGsSetDefDBuffDcFrame>(call.sp())->framePage1));
@@ -557,16 +521,8 @@ tags2:
         const uint32_t t1Value5 = static_cast<uint32_t>(static_cast<int32_t>(t1Value4) >> 16);
         call.leave(v0, v0Value35);
         call.leave(v1, v1Value16);
-        call.leave(a0, a0Value14);
-        call.leave64(a1, s2Value5);
-        call.leave(a2, a2Value22);
-        call.leave(a3, a3Value20);
-        call.leave(t0, t0Value18);
-        call.leave(t1, t1Value5);
-        call.leave(t2, 0);
-        call.leave(t3, 0);
+        if (call.callGuest(8, kSceGsSetDefClear, kAfterSceGsSetDefClear2, {argIn(a0, a0Value14), argIn64(a1, s2Value5), argIn(a2, a2Value22), argIn(a3, a3Value20), argIn(t0, t0Value18), argIn(t1, t1Value5), argIn(t2, 0), argIn(t3, 0)})) return;
     }
-    if (call.callGuest(8, kSceGsSetDefClear, kAfterSceGsSetDefClear2)) return;
 afterSceGsSetDefClear2:
     return finish();
 }
@@ -738,9 +694,7 @@ TMB_ROUTINE(0x1d67f0, "ieGsSwapDBuffDc__24IncognitoEntertainmentGSPQ224Incognito
     call.move(s2, a3);
     if (call.callGuest(8, kIeGsPutDispEnv, kAfterIeGsPutDispEnv)) return;
 afterIeGsPutDispEnv:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath, {argIn(a0, 0), argIn(a1, 0)})) return;
 afterSceGsSyncPath:
     call.move(a0, s0);
     call.leave(a1, call.reg64(s1) < 0x1ull);
@@ -915,8 +869,7 @@ manyViews:
         }
     }
 rearView:
-    call.move(a0, s5);
-    if (call.callGuest(8, kViewIsRearViewLarge, kAfterViewIsRearViewLarge)) return;
+    if (call.callGuest(8, kViewIsRearViewLarge, kAfterViewIsRearViewLarge, {argIn64(a0, call.reg64(s5))})) return;
 afterViewIsRearViewLarge:
     if (call.reg64(v0) == 0)
     {

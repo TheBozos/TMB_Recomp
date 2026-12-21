@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/GameConst.h"
 #include "records/hierswitch.h"
@@ -77,13 +79,11 @@ TMB_ROUTINE(0x12d918, "freewayUpdate__7Freeway", calls, none)
             return;
         [[fallthrough]];
     case kCrane:
-        call.move(a0, s0);
-        if (call.callGuest(8, kUpdateTrainWreck, kWreck))
+        if (call.callGuest(8, kUpdateTrainWreck, kWreck, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kWreck:
-        call.leave(a0, self + 0x60);
-        if (call.callGuest(8, kTrainUpdate, kFirstTrain))
+        if (call.callGuest(8, kTrainUpdate, kFirstTrain, {argIn(a0, self + 0x60)}))
             return;
         [[fallthrough]];
     case kFirstTrain:
@@ -126,8 +126,7 @@ TMB_ROUTINE(0x12d858, "freewayInitBefore__7Freeway", calls, none)
         [[fallthrough]];
     }
     case kFirstTrain:
-        call.leave(a0, call.reg(s0) + 0x1e0);
-        if (call.callGuest(8, kTrainInitBefore, kSecondTrain))
+        if (call.callGuest(8, kTrainInitBefore, kSecondTrain, {argIn(a0, call.reg(s0) + 0x1e0)}))
             return;
         [[fallthrough]];
     case kSecondTrain:
@@ -182,8 +181,7 @@ TMB_ROUTINE(0x12e160, "startBridgeDestruct__7FreewayP11_hierswitchP8_fvectorT2",
             return finish();
         as<Freeway>(self)->bridge = call.reg(a0);
         as<Freeway>(self)->wreckStep = 0;
-        call.leave(a0, self + 0x30);
-        if (call.callGuest(8, kCopyVector, kCopied))
+        if (call.callGuest(8, kCopyVector, kCopied, {argIn(a0, self + 0x30)}))
             return;
         [[fallthrough]];
     }
@@ -226,9 +224,7 @@ TMB_ROUTINE(0x12e0c8, "addNode__7FreewayiP9_hierhead", calls, none)
         call.move(s0, a1);
         if (call.reg64(s0) == kFirstTrainNode)
         {
-            call.leave(a0, call.reg(s2) + 0x60);
-            call.leave(a1, kFirstTrainNode);
-            if (call.callGuest(8, kTrainAddNode, kFirstAdded))
+            if (call.callGuest(8, kTrainAddNode, kFirstAdded, {argIn(a0, call.reg(s2) + 0x60), argIn(a1, kFirstTrainNode)}))
                 return;
         }
         [[fallthrough]];
@@ -280,30 +276,20 @@ TMB_ROUTINE(0x12d8b0, "freewayInitAfter__7Freeway", calls, none)
             return;
         [[fallthrough]];
     case kFirstTrain:
-        call.leave(a0, call.reg(s0) + 0x1e0);
-        if (call.callGuest(8, kTrainInitAfter, kSecondTrain))
+        if (call.callGuest(8, kTrainInitAfter, kSecondTrain, {argIn(a0, call.reg(s0) + 0x1e0)}))
             return;
         [[fallthrough]];
     case kSecondTrain:
-        call.move(a0, sp);
-        call.leave(a1, 0x2849);
-        call.leave64(a2, 0);
-        call.leave(a3, 1);
-        if (call.callGuest(8, kGetHandle, kGotHandle))
+        if (call.callGuest(8, kGetHandle, kGotHandle, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x2849), argIn64(a2, 0), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kGotHandle:
         call.ctx->fu[12] = 0;
-        call.move(a0, sp);
-        if (call.callGuest(8, kSetToPercent, kSet))
+        if (call.callGuest(8, kSetToPercent, kSet, {argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kSet:
-        call.leave(a0, call.reg(s0) + 0x50);
-        call.leave(a1, 0x17df);
-        call.leave64(a2, 0);
-        call.leave64(a3, 0);
-        if (call.callGuest(8, kGetHandle, kCraneHandle))
+        if (call.callGuest(8, kGetHandle, kCraneHandle, {argIn(a0, call.reg(s0) + 0x50), argIn(a1, 0x17df), argIn64(a2, 0), argIn64(a3, 0)}))
             return;
         [[fallthrough]];
     case kCraneHandle:
@@ -378,19 +364,9 @@ afterTimerGetFieldCount:
             call.leave(sp, call.sp() + 0x20);
             return;
         }
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xde);
-        call.leave(a2, 1);
-        call.leave(a3, 0);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
+        if (call.callGuest(8, kAddMessage, kAfterAddMessage1, {argIn(a0, sdata->game), argIn(a1, 0xde), argIn(a2, 1), argIn(a3, 0), argIn(t0, 1)})) return;
     afterAddMessage1:
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xcd);
-        call.leave(a2, 1);
-        call.leave(a3, 0);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
+        if (call.callGuest(8, kAddMessage, kAfterAddMessage2, {argIn(a0, sdata->game), argIn(a1, 0xcd), argIn(a2, 1), argIn(a3, 0), argIn(t0, 1)})) return;
     afterAddMessage2:
         {
             const uint32_t shell = sdata->shell;
@@ -516,9 +492,8 @@ afterTimerGetFieldCount:
         f[13] = 0x43480000u;
         f[14] = 0x43480000u;
         call.leave(at, 0x43480000);
-        call.leave(a0, 0);
+        if (call.callGuest(8, kPlightCreateWeapLight, kAfterPlightCreateWeapLight, {argIn(a0, 0)})) return;
     }
-    if (call.callGuest(8, kPlightCreateWeapLight, kAfterPlightCreateWeapLight)) return;
 afterPlightCreateWeapLight:
     {
         f[0] = 0x42480000u;
@@ -541,20 +516,16 @@ afterPlightSetPosition:
         f[12] = 0x43af0000u;
         const uint32_t craneLight = as<Freeway>(freewaySaved)->craneLight;
         call.leave(at, 0x43af0000);
-        call.leave(a0, craneLight);
+        if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange1, {argIn(a0, craneLight)})) return;
     }
-    if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange1)) return;
 afterPlightSetRange1:
     {
         f[12] = 0x40c00000u;
         const uint64_t s0Value = call.reg64(s0);
         f[13] = 0;
         call.leave(at, 0x40c00000);
-        call.leave64(a0, s0Value);
-        call.leave(a1, 0x3f);
-        call.leave(a2, 0);
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn64(a0, s0Value), argIn(a1, 0x3f), argIn(a2, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
     call.leave(v1, 1);
     as<Freeway>(freewaySaved)->craneDustDone = 1u;
@@ -564,8 +535,7 @@ checkWiden:
     if (call.reg64(a0) != call.reg64(v0))
         goto done;
     f[12] = 0x44098000u; // 550.0f
-    call.leave(a0, as<Freeway>(freewaySaved)->craneLight);
-    if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange2)) return;
+    if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange2, {argIn(a0, as<Freeway>(freewaySaved)->craneLight)})) return;
 afterPlightSetRange2:
     call.leave64(ra, as<FreewayUpdateCraneAnimFrame>(call.sp())->savedRa);
 done:
@@ -664,15 +634,13 @@ TMB_ROUTINE(0x12df20, "bridgeDust__7Freewayb", calls, none)
             f[14] = f[0];
             f[12] = f[21];
             f[13] = f[20];
-            call.move(a0, sp);
-            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
+            if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector, {argIn64(a0, call.reg64(sp))})) return;
         afterMathfSetFVector:
             f[13] = 0;
             call.move(a0, sp);
             call.leave(a1, 0x3f);
             f[12] = f[22];
-            call.leave(a2, 0);
-            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx, {argIn(a2, 0)})) return;
         afterParticleCreateFx:
             call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s2)));
             call.leave(s0, call.reg(s3) + 0x5310);
@@ -806,11 +774,7 @@ TMB_ROUTINE(0x12da30, "updateTrainWreck__7Freeway", calls, none)
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    call.leave(a0, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, secondTrainHandle));
-    call.leave(a1, 0x17de);
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, call.sp() + offsetof(FreewayUpdateTrainWreckFrame, secondTrainHandle)), argIn(a1, 0x17de), argIn(a2, 0), argIn(a3, 0)})) return;
 afterAnimationGetHandle2:
     // type: s3 Freeway
     wreckStep = as<Freeway>(self)->wreckStep;
@@ -868,25 +832,18 @@ checkStep70:
     call.leave(s1, self + 0x50);
     if (call.reg64(v1) != call.reg64(v0))
         goto nextStep;
-    call.leave(a0, 0);
-    if (call.callGuest(8, kBridgeDust, kAfterBridgeDust2)) return;
+    if (call.callGuest(8, kBridgeDust, kAfterBridgeDust2, {argIn(a0, 0)})) return;
 afterBridgeDust2:
     // type: s3 Freeway
-    call.leave(a0, as<Freeway>(self)->bridge);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch, {argIn(a0, as<Freeway>(self)->bridge), argIn(a1, 1)})) return;
 afterHierSetSwitch:
-    call.move(a0, s1);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
 afterAnimationStart1:
     call.leave(a0, self + 0x30);
     call.leave(a1, 0);
     call.leave(a2, 0x41);
 playSound:
-    call.leave(a3, 0x44c);
-    call.leave(t0, 0x9c4);
-    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
+    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound, {argIn(a3, 0x44c), argIn(t0, 0x9c4)})) return;
 afterPlayDestructibleSound:
     // type: s3 Freeway
     call.leave(v1, as<Freeway>(self)->wreckStep);
@@ -929,10 +886,8 @@ nextChunk:
                 f[12] = 0x41c80000u;
                 f[13] = 0;
                 call.leave(at, 0x41c80000);
-                call.leave(a1, 0x3f);
-                call.leave(a2, 0);
+                if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1, {argIn(a1, 0x3f), argIn(a2, 0)})) return;
             }
-            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
         }
     afterParticleCreateFx1:
         // type: s3 Freeway
@@ -965,8 +920,7 @@ nextChunk:
     while (true)
     {
 nextTrainWindow:
-        call.move(a0, s0);
-        if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2)) return;
+        if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame2, {argIn64(a0, call.reg64(s0))})) return;
     afterAnimationGetCurrentFrame2:
         {
             const uint32_t s_trainsStartEnd2 = element<&GameConst::s_trainsStartEnd>(call.reg(s1));
@@ -1063,18 +1017,14 @@ nextTrain:
     call.leave(v0, 0xc);
     ctx->lo = call.reg64(v1);
     call.leave64(s0, bozo::madd(ctx->hi, ctx->lo, train, 0xcu));
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame3)) return;
+    if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame3, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationGetCurrentFrame3:
     call.leave(v0, 0x17de);
     call.leave(a1, 0x17dd);
     if (call.reg64(s2) != 0)
         call.leave64(a1, 0x17deull);
     f[20] = f[0];
-    call.move(a0, s0);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn64(a0, call.reg64(s0)), argIn(a2, 0), argIn(a3, 1)})) return;
 afterAnimationGetHandle3:
     {
         const uint32_t trainFlags = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainFlags;
@@ -1115,15 +1065,12 @@ afterAnimationGetHandle3:
         call.leave(s6, train + 1);
         if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
     afterAnimationPause:
-        call.move(a0, s0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
     afterAnimationStart2:
         element<&Freeway::trainHeld>(call.reg(s1)) = 0;
         goto trainAdvance;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame4)) return;
+    if (call.callGuest(8, kAnimationGetCurrentFrame, kAfterAnimationGetCurrentFrame4, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationGetCurrentFrame4:
     f[1] = 0;
     f[20] = f[0];
@@ -1157,20 +1104,15 @@ nextCar:
         call.leave(a0, self + 0x60);
         if (bozo::fcond(ctx))
         {
-            call.move(a1, s0);
-            call.move(a2, sp);
-            if (call.callGuest(8, kGetCarPos, kAfterGetCarPos1)) return;
+            if (call.callGuest(8, kGetCarPos, kAfterGetCarPos1, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
         afterGetCarPos1:
             {
                 f[12] = 0x40000000u;
                 const uint64_t a0Value3 = call.reg64(sp);
                 f[13] = 0;
                 call.leave(at, 0x40000000);
-                call.leave64(a0, a0Value3);
-                call.leave(a1, 0x14);
-                call.leave(a2, 0);
+                if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2, {argIn64(a0, a0Value3), argIn(a1, 0x14), argIn(a2, 0)})) return;
             }
-            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
         }
     afterParticleCreateFx2:
         call.leave(v0, call.reg(s7) + call.reg(fp));
@@ -1183,8 +1125,7 @@ nextCar:
         call.leave(a0, self + 0x60);
         if (!bozo::fcond(ctx))
             goto afterPopCar2;
-        call.move(a1, s0);
-        if (call.callGuest(8, kPopCar, kAfterPopCar1)) return;
+        if (call.callGuest(8, kPopCar, kAfterPopCar1, {argIn64(a1, call.reg64(s0))})) return;
     afterPopCar1:
         call.leave(s0, call.reg(s0) + 1);
         goto carDone;
@@ -1198,21 +1139,15 @@ nextCar:
     call.leave(s1, call.reg(fp) + call.reg(a2));
     if (bozo::fcond(ctx))
     {
-        call.leave(a0, self + 0x1e0);
-        call.move(a1, s0);
-        call.move(a2, sp);
-        if (call.callGuest(8, kGetCarPos, kAfterGetCarPos2)) return;
+        if (call.callGuest(8, kGetCarPos, kAfterGetCarPos2, {argIn(a0, self + 0x1e0), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
     afterGetCarPos2:
         {
             f[12] = 0x40000000u;
             const uint64_t a0Value4 = call.reg64(sp);
             f[13] = 0;
             call.leave(at, 0x40000000);
-            call.leave64(a0, a0Value4);
-            call.leave(a1, 0x14);
-            call.leave(a2, 0);
+            if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3, {argIn64(a0, a0Value4), argIn(a1, 0x14), argIn(a2, 0)})) return;
         }
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
     }
 afterParticleCreateFx3:
     call.leave(v0, call.reg(s7) + call.reg(s1));
@@ -1225,8 +1160,7 @@ afterParticleCreateFx3:
     call.leave(a0, self + 0x1e0);
     if (bozo::fcond(ctx))
     {
-        call.move(a1, s0);
-        if (call.callGuest(8, kPopCar, kAfterPopCar2)) return;
+        if (call.callGuest(8, kPopCar, kAfterPopCar2, {argIn64(a1, call.reg64(s0))})) return;
     }
 afterPopCar2:
     call.leave(s0, call.reg(s0) + 1);

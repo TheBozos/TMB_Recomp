@@ -5,6 +5,7 @@
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::argIn;
 
 namespace
 {
@@ -93,8 +94,7 @@ TMB_ROUTINE(0x1c0120, "load__7CsColorPCQ27CsColor4Data", calls, none)
         call.leave(a1, sizeof(Data));
         call.move(s0, a0); // data
         self = call.reg(s0);
-        call.leave(a0, kLoadingText);
-        if (call.callGuest(8, kPrintf, kPrinted))
+        if (call.callGuest(8, kPrintf, kPrinted, {argIn(a0, kLoadingText)}))
             return;
     }
     copy(call, self, kCurrent);
@@ -112,8 +112,7 @@ TMB_ROUTINE(0x1c0170, "save__7CsColorPQ27CsColor4Data", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0); // data
         self = call.reg(s0);
-        call.leave(a0, kSavingText);
-        if (call.callGuest(8, kPrintf, kPrinted))
+        if (call.callGuest(8, kPrintf, kPrinted, {argIn(a0, kSavingText)}))
             return;
     }
     copy(call, kCurrent, self);
@@ -124,6 +123,5 @@ TMB_RESUMES(0x1c0170, 0x1c018cu);
 // The file's static constructor: the current record's.
 TMB_ROUTINE(0x1c01c0, "_GLOBAL_$I$__Q27CsColor4Data", calls, none)
 {
-    call.leave(a0, kCurrent);
-    call.jumpGuest(kDataCtor);
+    call.jumpGuest(kDataCtor, {argIn(a0, kCurrent)});
 }

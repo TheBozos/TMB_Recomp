@@ -77,6 +77,17 @@ namespace tmb::decomp
     // 64-bit read of a local that stands for a register).
     inline uint64_t wide(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
+    // An argument a call passes in a register: argIn(a0, x) as call.leave(a0, x) writes it (sign-extended), argIn64 as
+    // call.leave64 (all 64 bits). The call writes them in order, then calls: call.callGuest(8, kF, kAfterF, {argIn(a0,
+    // self), argIn(a1, 3)}) is the leaves then the call. Their values are all taken before the first is written.
+    struct ArgIn
+    {
+        int reg;
+        uint64_t v;
+    };
+    inline ArgIn argIn(int r, uint32_t v) { return {r, wide(v)}; }
+    inline ArgIn argIn64(int r, uint64_t v) { return {r, v}; }
+
     // An element of a record's table reached through a pointer the routine made by adding an index to the table's
     // base: element<&Hud::blipX>(call.reg(v0)) is blipX's element at that address, whichever index it is.
     template <auto Member>
@@ -278,10 +289,22 @@ namespace tmb::decomp
         // A call to guest code (a recompiled routine, or anything bound at the address) as the original makes it: the
         // call site, then the callee on the thread's context, which may leave in it. True: the thread left.
         bool callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const;
+        bool callGuest(uint32_t cycles, uint32_t callee, uint32_t site, std::initializer_list<ArgIn> args) const
+        {
+            for (const ArgIn &a : args)
+                ctx->r[a.reg].ud[0] = a.v;
+            return callGuest(cycles, callee, site);
+        }
         // A jump to guest code that does not come back here (j to another function, a fall-through into the next): the
         // callee returns to this routine's caller, and ctx->pc is where it went. True: the thread left in it. Either
         // way the routine returns at once.
         bool jumpGuest(uint32_t callee) const;
+        bool jumpGuest(uint32_t callee, std::initializer_list<ArgIn> args) const
+        {
+            for (const ArgIn &a : args)
+                ctx->r[a.reg].ud[0] = a.v;
+            return jumpGuest(callee);
+        }
         // A `j` the generated code makes a direct call of the callee's generated function (past an override of the
         // port's there): the game's original runs (tmb::original), not the port's override.
         bool jumpOriginal(uint32_t callee) const;

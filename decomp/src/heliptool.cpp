@@ -4,6 +4,8 @@
 #include "records/HeliPointGrid.h"
 using tmb::decomp::records::HeliPointFile;
 using tmb::decomp::records::HeliPointGrid;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Helicopter.h"
@@ -92,16 +94,10 @@ afterGetLevelName:
         const uint64_t out = call.reg64(s0);
         const uint64_t dir = call.reg64(v0);
         const uint64_t a0Value = call.reg64(sp);
-        call.leave64(a0, a0Value);
-        call.leave64(a1, out);
-        call.leave64(a2, dir);
-        call.leave(a3, 0x4faa10u);
+        if (call.callGuest(8, kFormatFilename, kAfterFormatFilename, {argIn64(a0, a0Value), argIn64(a1, out), argIn64(a2, dir), argIn(a3, 0x4faa10u)})) return;
     }
-    if (call.callGuest(8, kFormatFilename, kAfterFormatFilename)) return;
 afterFormatFilename:
-    call.move(a0, sp);
-    call.leave(a1, 0x900000);
-    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 afterRead:
     call.leave(v1, 0xfffffffe);
     {
@@ -111,9 +107,8 @@ afterRead:
             goto checkVersion;
     }
     {
-        call.leave(a0, 0x4e56f8u);
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing, {argIn(a0, 0x4e56f8u)})) return;
     }
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing)) return;
 afterReportMissing:
     call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     goto done;
@@ -130,10 +125,8 @@ checkVersion:
     if (wide(version) != a0Value2)
     {
         {
-            call.leave(a0, 0x4e5728u);
-            call.leave64(a2, 0x1022001ull);
+            if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion, {argIn(a0, 0x4e5728u), argIn64(a2, 0x1022001ull)})) return;
         }
-        if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion)) return;
     afterReportVersion:
         call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);
     }
@@ -158,8 +151,7 @@ checkVersion:
         call.leave(s3, call.reg(s4) + 0x630);
         helicopter = call.reg(s3);
         call.leave(s0, call.reg(v0) + static_cast<uint32_t>(s0Value2));
-        call.move(a2, v0);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a2, call.reg64(v0))})) return;
     afterCopyPoints:
         {
             const uint32_t width = as<HeliPointGrid>(call.reg(s0))->width;
@@ -179,10 +171,7 @@ checkVersion:
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyRow)) return;
     afterCopyRow:
         bozo::mult(ctx->hi, ctx->lo, widthSaved, heightSaved);
-        call.leave(a1, call.reg(s0) + widthSaved);
-        call.leave64(a2, ctx->lo);
-        call.leave(a0, call.reg(s4) + 7);
-        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid, {argIn(a1, call.reg(s0) + widthSaved), argIn64(a2, ctx->lo), argIn(a0, call.reg(s4) + 7)})) return;
     afterCopyGrid:
         call.leave(s0, fieldAt<&Helicopters::count>(call.reg(s4) + 0x930));
         call.leave64(ra, as<HeliPToolLoadPointsFrame>(call.sp())->savedRa);

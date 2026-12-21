@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/HierCsPool.h"
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/Launcher.h"
 #include "records/ShellInfo.h"
 using tmb::decomp::records::Launcher;
@@ -1051,8 +1053,7 @@ next:
         if (none)
             goto skip;
     }
-    call.move(a0, s4);
-    if (call.callGuest(8, kGroupTestPointIsIn, kFound))
+    if (call.callGuest(8, kGroupTestPointIsIn, kFound, {argIn64(a0, call.reg64(s4))}))
         return;
 found:
     call.move(v1, v0);
@@ -1355,8 +1356,7 @@ csSlot:
         as<PickupSlot>(call.reg(s0) - 0x8)->cs = call.reg(v0);
         if (call.reg64(v0) != 0)
         {
-            call.move(a0, v0);
-            if (call.callGuest(8, kHierCsAddToCsList, kCsListed)) return;
+            if (call.callGuest(8, kHierCsAddToCsList, kCsListed, {argIn64(a0, call.reg64(v0))})) return;
         csListed:
             // type: s0 PickupSlot 0x8
             cs2 = as<PickupSlot>(call.reg(s0) - 0x8)->cs;
@@ -3764,18 +3764,15 @@ randomised:
         }
         call.leave(at, 0x43340000);
         call.leave64(v0, v0Value8);
-        call.leave64(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kAngleBounded, {argIn64(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
     {
         const uint32_t cs = as<PickupSlot>(pickupSlotSaved)->cs;
         const uint64_t a1Value5 = call.reg64(sp);
         const uint32_t angles = cs + 0x20;
-        call.leave(a0, angles);
-        call.leave64(a1, a1Value5);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn(a0, angles), argIn64(a1, a1Value5)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
 rotated:
     suppressed = as<PickupSlot>(pickupSlotSaved)->suppressed;
     {
@@ -3796,13 +3793,10 @@ rotated:
         const uint32_t v0Value10 = self + call.reg(v0);
         const uint32_t kindEpNode = element<&Pickups::kindEpNode>(v0Value10);
         call.leave(v0, v0Value10);
-        call.leave(a0, cs2);
-        call.leave(a1, kindEpNode);
+        if (call.callGuest(8, kHierSetCsEpNode, kNodeSet, {argIn(a0, cs2), argIn(a1, kindEpNode)})) return;
     }
-    if (call.callGuest(8, kHierSetCsEpNode, kNodeSet)) return;
 nodeSet:
-    call.leave(a0, as<PickupSlot>(pickupSlotSaved)->cs);
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<PickupSlot>(pickupSlotSaved)->cs)})) return;
 reparented:
     {
         const uint32_t slotCount3 = fieldAt<&Pickups::slotCount>(self + 0x2158);
@@ -3900,10 +3894,7 @@ removed:
         while (true)
         {
     shift:
-            call.move(a2, s1);
-            call.move(a0, s2);
-            call.move(a1, s0);
-            if (call.callGuest(8, kChangePickupsByTypeEntry, kChanged)) return;
+            if (call.callGuest(8, kChangePickupsByTypeEntry, kChanged, {argIn64(a2, call.reg64(s1)), argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s0))})) return;
         changed:
             call.leave(v0, 0xc);
             call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, slotIndex, 0xcu));
@@ -4296,12 +4287,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     }
     else
     {
-        call.leave(a0, sdata->game);
-        call.leave(a1, call.reg(v0) - 0x12dd);
-        call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kPickupMessage)) return;
+        if (call.callGuest(8, kAddMessage, kPickupMessage, {argIn(a0, sdata->game), argIn(a1, call.reg(v0) - 0x12dd), argIn(a3, as<Vehicle>(call.reg(s1))->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     pickupMessage:
         call.leave(v0, call.reg64(s7) < 0x11ull);
     }
@@ -4394,11 +4380,8 @@ weaponTotal:
             const uint32_t a0Value3 = call.reg(s1) + 0x2140;
             const uint64_t car = call.reg64(s1);
             call.leave(at, 0x3f800000);
-            call.leave(a0, a0Value3);
-            call.leave64(a1, car);
-            call.leave64(a2, weapon);
+            if (call.callGuest(8, kStartAnimation, kWeaponAnimated, {argIn(a0, a0Value3), argIn64(a1, car), argIn64(a2, weapon)})) return;
         }
-        if (call.callGuest(8, kStartAnimation, kWeaponAnimated)) return;
     weaponAnimated:
         call.leave(v0, call.reg(s5) - 0x38f0);
     }
@@ -4436,12 +4419,7 @@ weaponTotal:
         if (c)
             goto storeWeapon;
     }
-    call.leave(a0, sdata->game);
-    call.leave(a1, 0xa6);
-    call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
-    call.leave(a2, 1);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kAddMessage, kFullMessage)) return;
+    if (call.callGuest(8, kAddMessage, kFullMessage, {argIn(a0, sdata->game), argIn(a1, 0xa6), argIn(a3, as<Vehicle>(call.reg(s1))->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
 fullMessage:
     call.leave(v0, as<PickupsTakeHitFrame>(call.sp())->taken);
 storeWeapon:
@@ -4540,11 +4518,7 @@ specialTotal:
     call.leave(a0, sdata->game);
     if (call.reg64(v1) == 1ull)
     {
-        call.leave(a1, 0xa6);
-        call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
-        call.leave(a2, 1);
-        call.leave(t0, 0);
-        if (call.callGuest(8, kAddMessage, kSpecialFullMessage)) return;
+        if (call.callGuest(8, kAddMessage, kSpecialFullMessage, {argIn(a1, 0xa6), argIn(a3, as<Vehicle>(call.reg(s1))->viewIndex), argIn(a2, 1), argIn(t0, 0)})) return;
     }
 specialFullMessage:
     call.leave(v0, call.reg(s3) << 2);
@@ -4596,8 +4570,7 @@ specialFullMessage:
         }
     }
 randomSpecial:
-    call.leave(a1, 2);
-    if (call.callGuest(8, kMathfRand, kSpecialPicked)) return;
+    if (call.callGuest(8, kMathfRand, kSpecialPicked, {argIn(a1, 2)})) return;
 specialPicked:
     {
         const uint32_t weaponVariant2 = call.reg(v0) + 0xb;
@@ -4616,13 +4589,8 @@ specialPicked:
         const uint32_t game2 = sdata->game;
         const uint32_t viewIndex = as<Vehicle>(call.reg(s1))->viewIndex;
         const uint32_t a1Value2 = weaponVariant + 0xb1;
-        call.leave(a0, game2);
-        call.leave(a1, a1Value2);
-        call.leave(a2, 0);
-        call.leave(a3, viewIndex);
-        call.leave(t0, 0);
+        if (call.callGuest(8, kAddMessage, kSpecialMessage, {argIn(a0, game2), argIn(a1, a1Value2), argIn(a2, 0), argIn(a3, viewIndex), argIn(t0, 0)})) return;
     }
-    if (call.callGuest(8, kAddMessage, kSpecialMessage)) return;
 specialMessage:
     call.leave(v1, call.reg(s4) + 4);
 countSpecial:
@@ -4662,11 +4630,8 @@ specialCount:
         const uint32_t a0Value7 = call.reg(s1) + 0x2140;
         const uint64_t car2 = call.reg64(s1);
         call.leave(at, 0x3f800000);
-        call.leave(a0, a0Value7);
-        call.leave64(a1, car2);
-        call.leave64(a2, weapon2);
+        if (call.callGuest(8, kStartAnimation, kSpecialAnimated, {argIn(a0, a0Value7), argIn64(a1, car2), argIn64(a2, weapon2)})) return;
     }
-    if (call.callGuest(8, kStartAnimation, kSpecialAnimated)) return;
 specialAnimated:
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);
     goto sound;
@@ -4740,9 +4705,8 @@ kindRepair:
             f[12] = product;
         }
         call.leave(v0, v0Value23);
-        call.leave64(a0, s1Value3);
+        if (call.callGuest(8, kVehicleRestoreHealth, kHealthRestored, {argIn64(a0, s1Value3)})) return;
     }
-    if (call.callGuest(8, kVehicleRestoreHealth, kHealthRestored)) return;
 healthRestored:
     element<&Pickups::regenCounter>(self + 0x217c) = 0;
     goto taken;
@@ -4976,8 +4940,7 @@ sound:
     if (call.reg64(v1) != 0)
     {
         as<HierCsPool>(hierCsPool)->drawMe = 0;
-        call.move(a1, s7);
-        if (call.callGuest(8, kSoundPlayPickupSound, kSounded)) return;
+        if (call.callGuest(8, kSoundPlayPickupSound, kSounded, {argIn64(a1, call.reg64(s7))})) return;
     }
 sounded:
     call.leave64(ra, as<PickupsTakeHitFrame>(call.sp())->savedRa);
@@ -5087,8 +5050,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
             }
             if (wide(drawMe) != 0)
             {
-                call.move(a0, s6);
-                if (call.callGuest(8, kMathfDist3Squared, kSlotMeasured)) return;
+                if (call.callGuest(8, kMathfDist3Squared, kSlotMeasured, {argIn64(a0, call.reg64(s6))})) return;
             slotMeasured:
                 bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
                 call.leave(v1, fieldAt<&Pickups::slotCount>(self + 0x2158));
@@ -5163,8 +5125,7 @@ kindSlot:
     }
     if (wide(drawMe2) != 0)
     {
-        call.move(a0, s6);
-        if (call.callGuest(8, kMathfDist3Squared, kKindMeasured)) return;
+        if (call.callGuest(8, kMathfDist3Squared, kKindMeasured, {argIn64(a0, call.reg64(s6))})) return;
     kindMeasured:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
         call.move(a2, fp);

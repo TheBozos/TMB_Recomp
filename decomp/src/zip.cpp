@@ -5,6 +5,8 @@
 #include "records/HierObjPkt.h"
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::HierObjPkt;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/huft.h"
 using tmb::decomp::as;
 using tmb::decomp::wide;
@@ -265,9 +267,7 @@ TMB_ROUTINE(0x1ff158, "zipFlush__FUl", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.leave(a1, sdata->outFileBuf);
     call.move(s0, a0);
-    call.leave64(a0, sdata->G_crc32val);
-    call.move(a2, s0);
-    if (call.callGuest(8, kZipCrc32, kAfterZipCrc32)) return;
+    if (call.callGuest(8, kZipCrc32, kAfterZipCrc32, {argIn64(a0, sdata->G_crc32val), argIn64(a2, call.reg64(s0))})) return;
 afterZipCrc32:
     {
         const uint64_t g_outSize = sdata->G_outSize;
@@ -338,9 +338,8 @@ afterHierGetBigBufAddr:
     if (wide(head) != v0Value2)
     {
         {
-            call.leave(a0, 0x4f3630u);
+            if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn(a0, 0x4f3630u)})) return;
         }
-        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
     afterPrintf:
         call.leave(v0, 0);
     }
@@ -692,8 +691,7 @@ resume1ff3e4:
             if (call.checkpoint(32, kLoop1ff2f0)) return;
             goto loop1ff2f0;
         }
-        call.leave(a0, 0x80000);
-        if (call.callGuest(8, kZipFlush, kAfterZipFlush1)) return;
+        if (call.callGuest(8, kZipFlush, kAfterZipFlush1, {argIn(a0, 0x80000)})) return;
     afterZipFlush1:
         as<ZipInflateCodesFrame>(call.sp())->flushResult = call.reg(v0);
         if (call.reg64(v0) != 0)
@@ -1023,8 +1021,7 @@ resume1ff68c:
 resume1ff6b0:
     if (call.reg64(s5) == call.reg64(s7))
     {
-        call.leave(a0, 0x80000);
-        if (call.callGuest(8, kZipFlush, kAfterZipFlush2)) return;
+        if (call.callGuest(8, kZipFlush, kAfterZipFlush2, {argIn(a0, 0x80000)})) return;
     afterZipFlush2:
         as<ZipInflateCodesFrame>(call.sp())->flushResult = call.reg(v0);
         if (call.reg64(v0) != 0)
@@ -1372,11 +1369,8 @@ resume1ff82c:
         const uint32_t intCell = as<ZipBuildHuffmanTableFrame>(call.sp())->bitsOut;
         // type: intCell IntCell
         as<IntCell>(intCell)->value = 0;
-        call.leave(a0, 0x4f3660u);
-        call.leave(a1, ptrCell);
-        call.leave(a2, intCell);
+        if (call.callGuest(8, kPrintf, kAfterPrintf1, {argIn(a0, 0x4f3660u), argIn(a1, ptrCell), argIn(a2, intCell)})) return;
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
 afterPrintf1:
     call.leave(v0, 0);
     goto resume1ffec4;
@@ -1540,11 +1534,8 @@ resume1ff930:
             const uint64_t t4Value4 = wide(t4Value3);
             call.leave(v0, v0Value12);
             call.leave(v1, v1Value8);
-            call.leave(a0, 0x4f36c8u);
-            call.leave64(a1, t4Value4);
-            call.leave(a2, a2Value3);
+            if (call.callGuest(8, kPrintf, kAfterPrintf2, {argIn(a0, 0x4f36c8u), argIn64(a1, t4Value4), argIn(a2, a2Value3)})) return;
         }
-        if (call.callGuest(8, kPrintf, kAfterPrintf2)) return;
     afterPrintf2:
         call.leave(v0, 2);
         goto resume1ffec4;
@@ -1597,10 +1588,8 @@ loop1ff9a0:
 resume1ff9c8:
     {
         const uint64_t t4Value5 = call.reg64(t4);
-        call.leave(a0, 0x4f3680u);
-        call.leave64(a1, t4Value5);
+        if (call.callGuest(8, kPrintf, kAfterPrintf3, {argIn(a0, 0x4f3680u), argIn64(a1, t4Value5)})) return;
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf3)) return;
 afterPrintf3:
     call.leave(v0, 2);
     goto resume1ffec4;
@@ -1870,15 +1859,13 @@ afterMalloc:
     if (call.reg64(t0) == 0)
     {
         {
-            call.leave(a0, 0x4f3710u);
+            if (call.callGuest(8, kPrintf, kAfterPrintf4, {argIn(a0, 0x4f3710u)})) return;
         }
-        if (call.callGuest(8, kPrintf, kAfterPrintf4)) return;
     afterPrintf4:
         call.leave(v0, 3);
         if (call.reg64(fp) == 0)
             goto resume1ffec4;
-        call.leave(a0, as<ZipBuildHuffmanTableFrame>(call.sp())->tableStack0);
-        if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable)) return;
+        if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable, {argIn(a0, as<ZipBuildHuffmanTableFrame>(call.sp())->tableStack0)})) return;
     afterZipFreeHuffmanTable:
         call.leave(v0, 3);
         goto resume1ffec4;
@@ -2331,8 +2318,7 @@ haveLength:
     }
     if (call.reg64(s3) != v0Value14)
     {
-        call.leave(a0, 0x4f0000u + 0x3740);
-        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+        if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn(a0, 0x4f0000u + 0x3740)})) return;
     afterPrintf:
         call.leave(v0, 1);
         goto finish;
@@ -2396,8 +2382,7 @@ store:
     }
     if (s2Value == call.reg64(s7))
     {
-        call.leave(a0, 0x80000);
-        if (call.callGuest(8, kZipFlush, kAfterZipFlush)) return;
+        if (call.callGuest(8, kZipFlush, kAfterZipFlush, {argIn(a0, 0x80000)})) return;
     afterZipFlush:
         call.move(s6, v0);
         call.leave(s4, 0);
@@ -2563,15 +2548,8 @@ resume20017c:
         const uint32_t t1Value = sym::G_fixedTlen;
         const uint32_t t2Value = sym::G_fixedBlen;
         call.leave(v0, 7);
-        call.leave64(a0, a0Value);
-        call.leave(a1, 0x120);
-        call.leave(a2, 0x101);
-        call.leave(a3, sym::c_plens.address);
-        call.leave(t0, sym::c_plext.address);
-        call.leave(t1, t1Value);
-        call.leave(t2, t2Value);
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable1, {argIn64(a0, a0Value), argIn(a1, 0x120), argIn(a2, 0x101), argIn(a3, sym::c_plens.address), argIn(t0, sym::c_plext.address), argIn(t1, t1Value), argIn(t2, t2Value)})) return;
     }
-    if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable1)) return;
 afterZipBuildHuffmanTable1:
     call.move(s0, v0);
     call.leave(a0, 5);
@@ -2604,15 +2582,8 @@ loop2001c8:
         const uint32_t t1Value2 = sym::G_fixedTdist;
         const uint32_t t2Value2 = sym::G_fixedBdist;
         call.leave(v0, 5);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, 0x1e);
-        call.leave(a2, 0);
-        call.leave(a3, sym::c_pdist.address);
-        call.leave(t0, sym::c_pdext.address);
-        call.leave(t1, t1Value2);
-        call.leave(t2, t2Value2);
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2, {argIn64(a0, a0Value2), argIn(a1, 0x1e), argIn(a2, 0), argIn(a3, sym::c_pdist.address), argIn(t0, sym::c_pdext.address), argIn(t1, t1Value2), argIn(t2, t2Value2)})) return;
     }
-    if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2)) return;
 afterZipBuildHuffmanTable2:
     {
         const uint64_t v0Value4 = call.reg64(v0);
@@ -2624,8 +2595,7 @@ afterZipBuildHuffmanTable2:
     }
     if (wide(v0Value5) != 0)
         goto resume200240;
-    call.leave(a0, sdata->G_fixedTlen);
-    if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable)) return;
+    if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable, {argIn(a0, sdata->G_fixedTlen)})) return;
 afterZipFreeHuffmanTable:
     call.move(v0, s0);
     sdata->G_fixedTlen = 0;
@@ -2634,10 +2604,7 @@ afterZipFreeHuffmanTable:
 resume20023c:
     call.leave(a0, sdata->G_fixedTlen);
 resume200240:
-    call.leave(a1, sdata->G_fixedTdist);
-    call.leave(a2, sdata->G_fixedBlen);
-    call.leave(a3, sdata->G_fixedBdist);
-    if (call.callGuest(8, kZipInflateCodes, kAfterZipInflateCodes)) return;
+    if (call.callGuest(8, kZipInflateCodes, kAfterZipInflateCodes, {argIn(a1, sdata->G_fixedTdist), argIn(a2, sdata->G_fixedBlen), argIn(a3, sdata->G_fixedBdist)})) return;
 afterZipInflateCodes:
     call.close64(0x4a0, {{ra, 0x490}, {s0, 0x480}});
     return;
@@ -3085,11 +3052,7 @@ resume2004b4:
     call.leave(t2, as<ZipInflateBlockDynamicFrame>(call.sp())->blPtr);
     call.move(a0, sp);
     as<ZipInflateBlockDynamicFrame>(call.sp())->bl = call.reg(v0);
-    call.leave(a1, 0x13);
-    call.leave(a2, 0x13);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable1)) return;
+    if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable1, {argIn(a1, 0x13), argIn(a2, 0x13), argIn(a3, 0), argIn(t0, 0)})) return;
 afterZipBuildHuffmanTable1:
     call.leave(v1, 1);
     bl3 = as<ZipInflateBlockDynamicFrame>(call.sp())->bl;
@@ -3109,15 +3072,12 @@ afterZipBuildHuffmanTable1:
         }
         else
         {
-            call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
-            if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable1)) return;
+            if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable1, {argIn(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl)})) return;
         afterZipFreeHuffmanTable1:
             call.leave(a0, 0x4f0000);
         }
     resume200504:
-        call.move(a1, s2);
-        call.leave(a0, call.reg(a0) + 0x3770);
-        if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+        if (call.callGuest(8, kPrintf, kAfterPrintf, {argIn64(a1, call.reg64(s2)), argIn(a0, call.reg(a0) + 0x3770)})) return;
     afterPrintf:
         call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->bl);
         call.leave(v1, call.reg(s7) + 0x3820);
@@ -3450,15 +3410,8 @@ afterZipFreeHuffmanTable2:
         as<ZipInflateBlockDynamicFrame>(call.sp())->bl = 9u;
         call.leave(v0, 9);
         call.leave64(v1, g_bitBucket2);
-        call.leave64(a0, a0Value8);
-        call.leave64(a1, fpValue3);
-        call.leave(a2, 0x101);
-        call.leave(a3, sym::c_plens.address);
-        call.leave(t0, sym::c_plext.address);
-        call.leave(t1, tlPtr);
-        call.leave(t2, blPtr);
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2, {argIn64(a0, a0Value8), argIn64(a1, fpValue3), argIn(a2, 0x101), argIn(a3, sym::c_plens.address), argIn(t0, sym::c_plext.address), argIn(t1, tlPtr), argIn(t2, blPtr)})) return;
     }
-    if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable2)) return;
 afterZipBuildHuffmanTable2:
     bl4 = as<ZipInflateBlockDynamicFrame>(call.sp())->bl;
     call.leave(v1, bl4);
@@ -3470,8 +3423,7 @@ afterZipBuildHuffmanTable2:
         call.move(v0, s2);
         if (call.reg64(s2) != call.reg64(s3))
             goto resume2008bc;
-        call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
-        if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable3)) return;
+        if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable3, {argIn(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl)})) return;
     afterZipFreeHuffmanTable3:
         call.move(v0, s2);
         goto resume2008bc;
@@ -3484,15 +3436,8 @@ resume200824:
         as<ZipInflateBlockDynamicFrame>(call.sp())->bd = call.reg(v0);
         const uint32_t t1Value = call.sp() + offsetof(ZipInflateBlockDynamicFrame, td);
         const uint32_t t2Value = call.sp() + offsetof(ZipInflateBlockDynamicFrame, bd);
-        call.leave(a0, a0Value10);
-        call.leave(a1, nd4);
-        call.leave(a2, 0);
-        call.leave(a3, sym::c_pdist.address);
-        call.leave(t0, sym::c_pdext.address);
-        call.leave(t1, t1Value);
-        call.leave(t2, t2Value);
+        if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable3, {argIn(a0, a0Value10), argIn(a1, nd4), argIn(a2, 0), argIn(a3, sym::c_pdist.address), argIn(t0, sym::c_pdext.address), argIn(t1, t1Value), argIn(t2, t2Value)})) return;
     }
-    if (call.callGuest(8, kZipBuildHuffmanTable, kAfterZipBuildHuffmanTable3)) return;
 afterZipBuildHuffmanTable3:
     bd2 = as<ZipInflateBlockDynamicFrame>(call.sp())->bd;
     call.leave(a3, bd2);
@@ -3510,8 +3455,7 @@ resume20086c:
         goto resume200894;
     if (call.reg64(s2) != call.reg64(s3))
         goto resume2008b0;
-    call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->td);
-    if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable4)) return;
+    if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable4, {argIn(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->td)})) return;
 afterZipFreeHuffmanTable4:
     call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
     goto resume2008b0;
@@ -3519,9 +3463,7 @@ resume20088c:
     call.leave(v0, 1);
     goto resume2008bc;
 resume200894:
-    call.leave(a1, as<ZipInflateBlockDynamicFrame>(call.sp())->td);
-    call.leave(a2, as<ZipInflateBlockDynamicFrame>(call.sp())->bl);
-    if (call.callGuest(8, kZipInflateCodes, kAfterZipInflateCodes)) return;
+    if (call.callGuest(8, kZipInflateCodes, kAfterZipInflateCodes, {argIn(a1, as<ZipInflateBlockDynamicFrame>(call.sp())->td), argIn(a2, as<ZipInflateBlockDynamicFrame>(call.sp())->bl)})) return;
 afterZipInflateCodes:
     call.leave(a0, as<ZipInflateBlockDynamicFrame>(call.sp())->tl);
     call.move(s2, v0);
@@ -3806,11 +3748,8 @@ afterHierGetBigBufAddr1:
         const uint32_t whichHalfMeg2 = whichHalfMeg + 1;
         sdata->whichHalfMeg = whichHalfMeg2;
         call.leave(v1, whichHalfMeg2);
-        call.leave64(a0, name);
-        call.leave64(a1, buffer);
-        call.leave(a2, whichHalfMeg);
+        if (call.callGuest(8, kFileReads, kAfterFileReads, {argIn64(a0, name), argIn64(a1, buffer), argIn(a2, whichHalfMeg)})) return;
     }
-    if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
 afterFileReads:
     call.leave(s0, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -3818,36 +3757,29 @@ afterFileReads:
         call.leave(s0, 0x4f0000u + 0x37a8);
         if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
     afterHierGetBigBufAddr2:
-        call.move(a0, s0);
-        call.move(a1, s1);
-        call.move(a2, v0);
-        if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
+        if (call.callGuest(8, kPrintf, kAfterPrintf1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(v0))})) return;
     afterPrintf1:
         call.leave(v0, 0);
         goto finish;
     }
 read:
-    call.move(a0, sp);
-    if (call.callGuest(8, kZipCheckHeader, kAfterZipCheckHeader)) return;
+    if (call.callGuest(8, kZipCheckHeader, kAfterZipCheckHeader, {argIn64(a0, call.reg64(sp))})) return;
 afterZipCheckHeader:
     call.move(s3, v0);
     call.leave(v0, as<ZipInflateAllFrame>(call.sp())->headerSize);
     if (call.reg64(s3) != 0)
         goto headerOk;
     {
-        call.leave(a0, 0x4f37d0u);
+        if (call.callGuest(8, kPrintf, kAfterPrintf2, {argIn(a0, 0x4f37d0u)})) return;
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf2)) return;
 afterPrintf2:
     call.leave(v0, 0);
     goto finish;
 blockFailed:
     {
         const uint32_t howManyBlocks = sdata->howManyBlocks;
-        call.leave(a0, 0x4f3800u);
-        call.leave(a1, howManyBlocks);
+        if (call.callGuest(8, kPrintf, kAfterPrintf3, {argIn(a0, 0x4f3800u), argIn(a1, howManyBlocks)})) return;
     }
-    if (call.callGuest(8, kPrintf, kAfterPrintf3)) return;
 afterPrintf3:
     call.move(v0, s0);
     goto finish;
@@ -3868,8 +3800,7 @@ blocks:
     while (true)
     {
 nextBlock:
-        call.move(a0, s2);
-        if (call.callGuest(8, kZipInflateBlock, kAfterZipInflateBlock)) return;
+        if (call.callGuest(8, kZipInflateBlock, kAfterZipInflateBlock, {argIn64(a0, call.reg64(s2))})) return;
     afterZipInflateBlock:
         call.move(s0, v0);
         call.leave(v0, sdata->howManyBlocks);
@@ -3897,8 +3828,7 @@ nextBlock:
             break;
         if (call.checkpoint(32, kNextBlock)) return;
     }
-    call.leave64(a0, sdata->G_windowPos);
-    if (call.callGuest(8, kZipFlush, kAfterZipFlush)) return;
+    if (call.callGuest(8, kZipFlush, kAfterZipFlush, {argIn64(a0, sdata->G_windowPos)})) return;
 afterZipFlush:
     call.move(v0, s3);
 finish:
@@ -3967,11 +3897,8 @@ afterHierGetBigBufAddr1:
             const uint32_t whichHalfMeg2 = whichHalfMeg + 1;
             sdata->whichHalfMeg = whichHalfMeg2;
             call.leave(v0, whichHalfMeg2);
-            call.leave(a0, g_FileName);
-            call.leave64(a1, buffer);
-            call.leave(a2, whichHalfMeg);
+            if (call.callGuest(8, kFileReads, kAfterFileReads, {argIn(a0, g_FileName), argIn64(a1, buffer), argIn(a2, whichHalfMeg)})) return;
         }
-        if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
     afterFileReads:
          if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr3)) return;
     afterHierGetBigBufAddr3:

@@ -29,6 +29,8 @@ using tmb::decomp::records::QwData;
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::hierobject;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 
 // pktInitVu1Dma(P9Vu1DmaPktP6QwDataT1)
 TMB_ROUTINE(0x1e9ad8, "pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1", leaf, none)
@@ -515,9 +517,8 @@ callTag:
             as<Vu1DmaPkt>(call.reg(s0))->cursor = cursor42;
             call.leave(v0, cursor42);
             call.leave64(v1, 0x6c030006ull);
-            call.leave(a0, cursor42);
+            if (call.callGuest(8, kPktGetLightDir, kLightDirWritten, {argIn(a0, cursor42)})) return;
         }
-        if (call.callGuest(8, kPktGetLightDir, kLightDirWritten)) return;
     lightDirWritten:
         {
             const uint32_t cursor5 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
@@ -671,9 +672,7 @@ uvScroll:
             }
         }
     clipUv:
-        call.move(a0, sp);
-        call.leave64(a1, call.reg64(sp) | 0x4ull);
-        if (call.callGuest(8, kPktClipUVScroll, kUvClipped)) return;
+        if (call.callGuest(8, kPktClipUVScroll, kUvClipped, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp) | 0x4ull)})) return;
     }
 uvClipped:
     call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
@@ -940,9 +939,7 @@ gotTodActive:
     {
         call.leave64(a1, call.reg64(sp) | 0xcull);
         tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &call.ctx->r[v1]);
-        call.leave(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB));
-        call.leave64(a0, call.reg64(sp) | 0x8ull);
-        if (call.callGuest(8, kViewGetAmbient, kGotViewAmbient)) return;
+        if (call.callGuest(8, kViewGetAmbient, kGotViewAmbient, {argIn(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB)), argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
     gotViewAmbient:
         call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
         // type: v0 QwData
@@ -965,8 +962,7 @@ gotTodActive:
             call.leave(v1, cursor15);
         }
         tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x10), &call.ctx->r[a0]);
-        call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-        if (call.callGuest(8, kFogGetFogValues, kGotFog)) return;
+        if (call.callGuest(8, kFogGetFogValues, kGotFog, {argIn(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor)})) return;
     gotFog:
         {
             const uint32_t cursor16 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
@@ -985,8 +981,7 @@ gotTodActive:
         call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         call.leave(t1, call.sp() + offsetof(PktAddVu1ObjFrame, fogG));
         tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x10), &call.ctx->r[v0]);
-        call.leave(t2, call.sp() + offsetof(PktAddVu1ObjFrame, fogB));
-        if (call.callGuest(8, kFogGetFogParms, kGotFogParms)) return;
+        if (call.callGuest(8, kFogGetFogParms, kGotFogParms, {argIn(t2, call.sp() + offsetof(PktAddVu1ObjFrame, fogB))})) return;
     gotFogParms:
         call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
     }
@@ -995,9 +990,7 @@ gotTodActive:
     todAmbient:
         call.leave64(a1, call.reg64(sp) | 0xcull);
         tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &call.ctx->r[v1]);
-        call.leave(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB));
-        call.leave64(a0, call.reg64(sp) | 0x8ull);
-        if (call.callGuest(8, kTodGetAmbient, kGotTodAmbient)) return;
+        if (call.callGuest(8, kTodGetAmbient, kGotTodAmbient, {argIn(a2, call.sp() + offsetof(PktAddVu1ObjFrame, ambientB)), argIn64(a0, call.reg64(sp) | 0x8ull)})) return;
     gotTodAmbient:
         call.leave(v0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
         // type: v0 QwData
@@ -1020,8 +1013,7 @@ gotTodActive:
             call.leave(v1, cursor17);
         }
         tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x10), &call.ctx->r[a0]);
-        call.leave(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor);
-        if (call.callGuest(8, kFogGetTODFogValues, kGotTodFog)) return;
+        if (call.callGuest(8, kFogGetTODFogValues, kGotTodFog, {argIn(a0, as<Vu1DmaPkt>(call.reg(s0))->cursor)})) return;
     gotTodFog:
         {
             const uint32_t cursor18 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
@@ -1040,8 +1032,7 @@ gotTodActive:
         call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
         call.leave(t1, call.sp() + offsetof(PktAddVu1ObjFrame, fogG));
         tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x10), &call.ctx->r[v0]);
-        call.leave(t2, call.sp() + offsetof(PktAddVu1ObjFrame, fogB));
-        if (call.callGuest(8, kFogGetTODFogParms, kGotTodFogParms)) return;
+        if (call.callGuest(8, kFogGetTODFogParms, kGotTodFogParms, {argIn(t2, call.sp() + offsetof(PktAddVu1ObjFrame, fogB))})) return;
     gotTodFogParms:
         call.leave(v1, as<Vu1DmaPkt>(call.reg(s0))->cursor);
         // type: v1 QwData
@@ -1845,14 +1836,7 @@ todChecked:
         call.leave(s3, call.sp() + offsetof(PktCacheForAsmFrame, fogR));
         call.leave(s4, call.sp() + offsetof(PktCacheForAsmFrame, fogG));
         call.leave(s5, call.sp() + offsetof(PktCacheForAsmFrame, fogB));
-        call.move(a0, s0);
-        call.move(a1, s0);
-        call.move(a2, s0);
-        call.move(a3, s0);
-        call.move(t0, s3);
-        call.move(t1, s4);
-        call.move(t2, s5);
-        if (call.callGuest(8, kFogGetFogParms, kViewFogParms)) return;
+        if (call.callGuest(8, kFogGetFogParms, kViewFogParms, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s0)), argIn64(t0, call.reg64(s3)), argIn64(t1, call.reg64(s4)), argIn64(t2, call.reg64(s5))})) return;
     viewFogParms:
         {
             const uint32_t fogG2 = as<PktCacheForAsmFrame>(call.sp())->fogG;

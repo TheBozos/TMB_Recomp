@@ -7,6 +7,7 @@
 #include "records/SmoothDat.h"
 #include "bozo/recomp.h"
 using tmb::decomp::wide;
+using tmb::decomp::argIn;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -226,8 +227,7 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
         const bool past = lt(f[21], f[20]) ? lt(f[20], f[0]) : lt(f[0], f[20]);
         if (past)
             as<SmoothEasyInAngleFrame>(sp)->result = f[20];
-        call.leave(a0, sp | 4);
-        if (call.callGuest(8, kBoundFAngle, kBounded))
+        if (call.callGuest(8, kBoundFAngle, kBounded, {argIn(a0, sp | 4)}))
             return;
         break;
     }
@@ -424,8 +424,7 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     call.leave(v0, isAngle);
     if (wide(isAngle) == 0)
         goto direction;
-    call.leave(a0, smoothDatSaved + 0x18);
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle)) return;
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle, {argIn(a0, smoothDatSaved + 0x18)})) return;
 afterBoundFAngle:
     value2 = as<SmoothDat>(smoothDatSaved)->value;
     call.leave(v0, value2);

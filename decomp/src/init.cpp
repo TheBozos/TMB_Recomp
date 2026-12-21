@@ -22,6 +22,8 @@ using namespace tmb::decomp::frames;
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 
 // _RefImageInit
 TMB_ROUTINE(0x2095a0, "_RefImageInit", leaf, v0)
@@ -131,14 +133,11 @@ TMB_ROUTINE(0x209440, "_Error1", calls, none)
     case 0:
         call.move(a2, a1);
         call.open64(0x110, {{ra, 0x100}});
-        call.move(a1, a0);
-        call.move(a0, sp);
-        if (call.callGuest(8, drw_kSprintf, kFormatted))
+        if (call.callGuest(8, drw_kSprintf, kFormatted, {argIn64(a1, call.reg64(a0)), argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kFormatted:
-        call.move(a0, sp);
-        if (call.callGuest(8, drw_kError, kReported))
+        if (call.callGuest(8, drw_kError, kReported, {argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kReported:
@@ -200,8 +199,7 @@ TMB_ROUTINE(0x209470, "_Error", calls, none)
         }
         else
         {
-            call.move(a0, v1);
-            if (call.callGuest(8, drw_kErrMessage, kPrinted))
+            if (call.callGuest(8, drw_kErrMessage, kPrinted, {argIn64(a0, call.reg64(v1))}))
                 return;
         }
         break;
@@ -231,8 +229,7 @@ TMB_ROUTINE(0x209310, "_clearOnce", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, 1);
-        if (call.callGuest(8, drw_kIpuSetMPEG1, kSet))
+        if (call.callGuest(8, drw_kIpuSetMPEG1, kSet, {argIn(a0, 1)}))
             return;
     }
     else if (call.from != kSet)
@@ -285,8 +282,7 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         call.move(a1, a0);
         if (wide(isSecondField) != 0)
         {
-            call.leave(a0, drw_kMsgSecondFieldMissing);
-            if (call.callGuest(8, drw_kError, kErrored))
+            if (call.callGuest(8, drw_kError, kErrored, {argIn(a0, drw_kMsgSecondFieldMissing)}))
                 return;
             break;
         }
@@ -296,18 +292,13 @@ TMB_ROUTINE(0x209288, "_lastFrame", calls, none)
         call.leave(v1, picture_structure);
         if (wide(picture_structure) == call.reg64(a0))
         {
-            call.leave(a1, call.reg(a1) - 1);
-            call.leave(a0, fieldAt<&GameData::backFrame>(sym::o_backFrame));
-            if (call.callGuest(8, drw_kDispRefImage, kShown))
+            if (call.callGuest(8, drw_kDispRefImage, kShown, {argIn(a1, call.reg(a1) - 1), argIn(a0, fieldAt<&GameData::backFrame>(sym::o_backFrame))}))
                 return;
         }
         else
         {
             call.leave(v1, 0x4e0000);
-            call.leave(a2, call.reg(a1) - 1);
-            call.leave(a0, fieldAt<&GameData::backTop>(sym::o_backTop));
-            call.leave(a1, fieldAt<&GameData::backBot>(sym::o_backBot));
-            if (call.callGuest(8, drw_kDispRefImageField, kShownField))
+            if (call.callGuest(8, drw_kDispRefImageField, kShownField, {argIn(a2, call.reg(a1) - 1), argIn(a0, fieldAt<&GameData::backTop>(sym::o_backTop)), argIn(a1, fieldAt<&GameData::backBot>(sym::o_backBot))}))
                 return;
         }
         break;
@@ -555,8 +546,7 @@ TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
     }
     if (call.callGuest(8, kIpuSetMPEG1, kAfterIpuSetMPEG1)) return;
 afterIpuSetMPEG1:
-    call.leave(a0, 0x1c);
-    if (call.callGuest(8, kNextBit, kAfterNextBit1)) return;
+    if (call.callGuest(8, kNextBit, kAfterNextBit1, {argIn(a0, 0x1c)})) return;
 afterNextBit1:
     {
         const uint64_t v0Value = call.reg64(v0);
@@ -583,9 +573,8 @@ afterNextBit1:
     if (v0Value3 != call.reg64(s0))
     {
         {
-            call.leave(a0, 0x4f4af0u);
+            if (call.callGuest(8, kError, kAfterError1, {argIn(a0, 0x4f4af0u)})) return;
         }
-        if (call.callGuest(8, kError, kAfterError1)) return;
     }
 afterError1:
     {
@@ -634,8 +623,7 @@ afterNextBit2:
         call.leave(a0, 0x4f0000);
         if (wide(profile_and_level_indication) == 0x58ull)
             goto afterError2;
-        call.leave(a0, call.reg(a0) + 0x4b18);
-        if (call.callGuest(8, kError, kAfterError2)) return;
+        if (call.callGuest(8, kError, kAfterError2, {argIn(a0, call.reg(a0) + 0x4b18)})) return;
     }
 afterError2:
     {
@@ -780,9 +768,8 @@ afterNextBit1:
     if (wide(a0Value2) == 0)
     {
         {
-            call.leave(a0, 0x4f4ad8u);
+            if (call.callGuest(8, kError, kAfterError, {argIn(a0, 0x4f4ad8u)})) return;
         }
-        if (call.callGuest(8, kError, kAfterError)) return;
     }
 afterError:
     call.leave(a0, 0x1e);
@@ -802,20 +789,15 @@ afterNextBit2:
         fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8) = a3Value;
         call.leave64(v0, v0Value6);
         call.leave64(v1, v1Value3);
-        call.leave(a0, 1);
-        call.leave(a1, 0x4e0000);
-        call.leave(a2, 0x4e0000);
-        call.leave(a3, a3Value);
+        if (call.callGuest(8, kNextBit, kAfterNextBit3, {argIn(a0, 1), argIn(a1, 0x4e0000), argIn(a2, 0x4e0000), argIn(a3, a3Value)})) return;
     }
-    if (call.callGuest(8, kNextBit, kAfterNextBit3)) return;
 afterNextBit3:
     fieldAt<&GameData::load_intra_quantizer_matrix>(call.reg(s0) + 0x2960) = call.reg(v0);
     if (call.reg64(v0) != 0)
     {
          if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle1)) return;
     afterWaitIpuIdle1:
-        call.leave(a0, 0x50000000);
-        if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand1)) return;
+        if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand1, {argIn(a0, 0x50000000)})) return;
     afterSendIpuCommand1:
          if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle2)) return;
     afterWaitIpuIdle2:
@@ -824,10 +806,8 @@ afterNextBit3:
     else
     {
         {
-            call.leave(a0, 0x50000000);
-            call.leave(a1, sym::defIQM.address);
+            if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM1, {argIn(a0, 0x50000000), argIn(a1, sym::defIQM.address)})) return;
         }
-        if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM1)) return;
     afterSetDefaultQM1:
         call.leave(a0, 1);
     }
@@ -839,18 +819,15 @@ afterNextBit4:
     {
          if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle3)) return;
     afterWaitIpuIdle3:
-        call.leave(a0, 0x58000000);
-        if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand2)) return;
+        if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand2, {argIn(a0, 0x58000000)})) return;
     afterSendIpuCommand2:
          if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle4)) return;
     afterWaitIpuIdle4:
          goto afterSetDefaultQM2;
     }
     {
-        call.leave(a0, 0x58000000);
-        call.leave(a1, sym::defNIQM.address);
+        if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM2, {argIn(a0, 0x58000000), argIn(a1, sym::defNIQM.address)})) return;
     }
-    if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM2)) return;
 afterSetDefaultQM2:
      if (call.callGuest(8, kExtensionAndUserData, kAfterExtensionAndUserData)) return;
 afterExtensionAndUserData:
@@ -1060,24 +1037,15 @@ storeHeight:
     call.leave(s0, call.reg(s0) >> 8);
     if (call.callGuest(8, kAlalcFree, kAfterAlalcFree)) return;
 afterAlalcFree:
-    call.move(a0, s1);
-    call.move(a1, s0);
-    call.leave(a2, 0x40);
-    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc1)) return;
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc1, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, 0x40)})) return;
 afterAlalcAlloc1:
     // type: fp SceMpegSys
     as<SceMpegSys>(sceMpegSys)->refBuffer0 = call.reg(v0);
-    call.move(a0, s1);
-    call.move(a1, s0);
-    call.leave(a2, 0x40);
-    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc2)) return;
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc2, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, 0x40)})) return;
 afterAlalcAlloc2:
     // type: fp SceMpegSys
     as<SceMpegSys>(sceMpegSys)->refBuffer1 = call.reg(v0);
-    call.move(a0, s1);
-    call.move(a1, s0);
-    call.leave(a2, 0x40);
-    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc3)) return;
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc3, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, 0x40)})) return;
 afterAlalcAlloc3:
     // type: fp SceMpegSys
     {
@@ -1116,20 +1084,11 @@ afterAlalcAlloc3:
     }
     if (call.callGuest(8, kInitRefImages, kAfterInitRefImages)) return;
 afterInitRefImages:
-    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
-    call.move(a0, s0);
-    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1)) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1, {argIn(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc)), argIn64(a0, call.reg64(s0)), argIn(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0))})) return;
 afterRefImageInit1:
-    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
-    call.move(a0, s1);
-    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2)) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2, {argIn(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc)), argIn64(a0, call.reg64(s1)), argIn(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0))})) return;
 afterRefImageInit2:
-    call.leave(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc));
-    call.move(a0, s2);
-    call.leave(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0));
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit3)) return;
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit3, {argIn(a1, fieldAt<&GameData::picWidth>(call.reg(s6) + 0x21cc)), argIn64(a0, call.reg64(s2)), argIn(a2, fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0))})) return;
 afterRefImageInit3:
     {
         const uint32_t picHeight = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
@@ -1139,11 +1098,8 @@ afterRefImageInit3:
         const uint32_t a2Value2 = picHeight + v0Value8;
         const uint32_t a2Value3 = static_cast<uint32_t>(static_cast<int32_t>(a2Value2) >> 1);
         call.leave(v0, v0Value8);
-        call.leave64(a0, s3Value);
-        call.leave(a1, picWidth);
-        call.leave(a2, a2Value3);
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit4, {argIn64(a0, s3Value), argIn(a1, picWidth), argIn(a2, a2Value3)})) return;
     }
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit4)) return;
 afterRefImageInit4:
     {
         const uint32_t picHeight2 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
@@ -1153,11 +1109,8 @@ afterRefImageInit4:
         const uint32_t a2Value4 = picHeight2 + v0Value9;
         const uint32_t a2Value5 = static_cast<uint32_t>(static_cast<int32_t>(a2Value4) >> 1);
         call.leave(v0, v0Value9);
-        call.leave64(a0, s4Value);
-        call.leave(a1, picWidth2);
-        call.leave(a2, a2Value5);
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit5, {argIn64(a0, s4Value), argIn(a1, picWidth2), argIn(a2, a2Value5)})) return;
     }
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit5)) return;
 afterRefImageInit5:
     {
         const uint32_t picHeight3 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
@@ -1167,11 +1120,8 @@ afterRefImageInit5:
         const uint32_t a2Value6 = picHeight3 + v0Value10;
         const uint32_t a2Value7 = static_cast<uint32_t>(static_cast<int32_t>(a2Value6) >> 1);
         call.leave(v0, v0Value10);
-        call.leave64(a0, s5Value);
-        call.leave(a1, picWidth3);
-        call.leave(a2, a2Value7);
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit6, {argIn64(a0, s5Value), argIn(a1, picWidth3), argIn(a2, a2Value7)})) return;
     }
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit6)) return;
 afterRefImageInit6:
     {
         const uint32_t picHeight4 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
@@ -1181,11 +1131,8 @@ afterRefImageInit6:
         const uint32_t a2Value8 = picHeight4 + v0Value11;
         const uint32_t a2Value9 = static_cast<uint32_t>(static_cast<int32_t>(a2Value8) >> 1);
         call.leave(v0, v0Value11);
-        call.leave(a0, sym::o_refBot0.address);
-        call.leave(a1, picWidth4);
-        call.leave(a2, a2Value9);
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit7, {argIn(a0, sym::o_refBot0.address), argIn(a1, picWidth4), argIn(a2, a2Value9)})) return;
     }
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit7)) return;
 afterRefImageInit7:
     {
         const uint32_t picHeight5 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
@@ -1195,11 +1142,8 @@ afterRefImageInit7:
         const uint32_t a2Value10 = picHeight5 + v0Value12;
         const uint32_t a2Value11 = static_cast<uint32_t>(static_cast<int32_t>(a2Value10) >> 1);
         call.leave(v0, v0Value12);
-        call.leave(a0, sym::o_refBot1.address);
-        call.leave(a1, picWidth5);
-        call.leave(a2, a2Value11);
+        if (call.callGuest(8, kRefImageInit, kAfterRefImageInit8, {argIn(a0, sym::o_refBot1.address), argIn(a1, picWidth5), argIn(a2, a2Value11)})) return;
     }
-    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit8)) return;
 afterRefImageInit8:
     {
         const uint32_t picHeight6 = fieldAt<&GameData::picHeight>(call.reg(s7) + 0x21d0);
@@ -1323,9 +1267,7 @@ waitEie:
         call.leave(v1, 0x40000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // IPU_CTRL
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    call.jumpGuest(kSceIpuSync);
+    call.jumpGuest(kSceIpuSync, {argIn(a0, 0), argIn(a1, 0)});
     return;
 }
 TMB_RESUMES(0x209360, 0x209378u);
@@ -1474,8 +1416,7 @@ TMB_ROUTINE(0x209b48, "_setDefaultQM", calls, none)
     call.move(matrices, a1);
     call.leave(a0, call.read<uint32_t>(call.reg(page) + 0x20ac)); // o_theSceMpeg
     as<_setDefaultQMFrame>(call.sp())->callbackKind = 2u;
-    call.move(a1, sp);
-    if (call.callGuest(8, kDispatchMpegCallback, kBegan)) return;
+    if (call.callGuest(8, kDispatchMpegCallback, kBegan, {argIn64(a1, call.reg64(sp))})) return;
 began:
     if (call.callGuest(8, kWaitIpuIdle, kIdle1))
         return;
@@ -1512,9 +1453,8 @@ idle3:
         as<_setDefaultQMFrame>(call.sp())->callbackKind = 3u;
         const uint64_t a1Value = call.reg64(sp);
         call.leave(v0, 3);
-        call.leave64(a1, a1Value);
+        if (call.callGuest(8, kDispatchMpegCallback, kEnded, {argIn64(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kDispatchMpegCallback, kEnded)) return;
 ended:
     return finish();
 }

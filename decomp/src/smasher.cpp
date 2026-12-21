@@ -5,6 +5,8 @@
 using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::TheGame;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -145,11 +147,7 @@ TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
     }
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    call.move(a0, s1);
-    call.leave(a1, 0x13ec);
-    call.leave(a2, 0);
-    call.leave(a3, 3);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x13ec), argIn(a2, 0), argIn(a3, 3)})) return;
 afterAnimationGetHandle2:
     smasherAnim1 = fieldAt<&TheGame::smasherAnim1>(self + 0x20);
     call.leave(v0, smasherAnim1);
@@ -167,15 +165,11 @@ afterAnimationGetHandle2:
             goto clearCars;
         }
         f[12] = 0;
-        call.move(a0, s1);
-        if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame)) return;
+        if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame, {argIn64(a0, call.reg64(s1))})) return;
     afterAnimationSetToFrame:
-        call.move(a0, s1);
-        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+        if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, call.reg64(s1))})) return;
     afterAnimationResetSpeed:
-        call.move(a0, s1);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart, {argIn64(a0, call.reg64(s1)), argIn(a1, 1)})) return;
     afterAnimationStart:
         {
             fieldAt<&TheGame::smasherTimer>(self + 0x3c) = 0x78u;
@@ -297,9 +291,7 @@ nextCar:
     {
          if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
     afterMathfSetFVector:
-        call.move(a1, sp);
-        call.move(a0, s2);
-        if (call.callGuest(8, kMathfDist2, kAfterMathfDist2)) return;
+        if (call.callGuest(8, kMathfDist2, kAfterMathfDist2, {argIn64(a1, call.reg64(sp)), argIn64(a0, call.reg64(s2))})) return;
     afterMathfDist2:
         // type: s0 Vehicle
         bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
@@ -313,8 +305,7 @@ nextCar:
         if (wide(v0Value) != 0)
             goto carDone;
         as<Vehicle>(vehicleSaved)->caughtInTrapByte1 = 0;
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
+        if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo, {argIn(a0, sdata->game)})) return;
     afterInitTakeHitInfo:
         // type: s0 Vehicle
         // type: v0 TakeHitDat
@@ -335,9 +326,7 @@ nextCar:
             element<&Smashers::caughtCars>(slot) = 0;
             goto carDone;
         }
-        call.leave(a1, as<Vehicle>(vehicleSaved)->viewIndex);
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
+        if (call.callGuest(8, kReattachCamera, kAfterReattachCamera, {argIn(a1, as<Vehicle>(vehicleSaved)->viewIndex), argIn(a0, sdata->game)})) return;
     afterReattachCamera:
         element<&Smashers::caughtCars>(slot) = 0;
     }
@@ -430,9 +419,7 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     }
     if (wide(stateMinus2Below3) == 0)
         goto afterDetachCamera;
-    call.move(a0, s2);
-    call.leave(a1, 6);
-    if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar)) return;
+    if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar, {argIn64(a0, call.reg64(s2)), argIn(a1, 6)})) return;
 afterVehicleStunCar:
     {
         const uint32_t state2 = as<Smashers>(smashersSaved)->state;
@@ -445,8 +432,7 @@ afterVehicleStunCar:
     }
     else
     {
-        call.leave(a0, smashersSaved + 0x20);
-        if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
+        if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning, {argIn(a0, smashersSaved + 0x20)})) return;
     afterAnimationIsRunning:
         if (call.reg64(v0) != 0)
         {
@@ -474,9 +460,8 @@ takeSlot:
         as<Vehicle>(call.reg(s2))->caughtInTrapByte1 = 1u;
         const uint32_t game = sdata->game;
         call.leave(v0, 1);
-        call.leave(a0, game);
+        if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo, {argIn(a0, game)})) return;
     }
-    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
     // type: v0 TakeHitDat
     {
@@ -490,13 +475,8 @@ afterInitTakeHitInfo:
         as<TakeHitDat>(call.reg(v0))->point = point;
         as<TakeHitDat>(call.reg(v0))->special = 0;
         call.leave(v1, point);
-        call.leave(a0, interactives);
-        call.leave(a1, driveForwardAt);
-        call.leave(a2, 0xf);
-        call.leave(a3, hitId);
-        call.leave(t0, ownerId);
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit, {argIn(a0, interactives), argIn(a1, driveForwardAt), argIn(a2, 0xf), argIn(a3, hitId), argIn(t0, ownerId)})) return;
     }
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
     call.leave(v0, as<Vehicle>(call.reg(s2))->hasCamera);
     goto checkCamera;
@@ -599,10 +579,7 @@ checkCamera:
     }
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
-    call.move(a0, s0);
-    call.leave(a1, call.reg(s2) + 0x1d0);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(s2) + 0x1d0), argIn64(a2, call.reg64(s0))})) return;
 afterMathfAddVector:
     {
         const uint32_t view = call.read<uint32_t>(call.reg(s2) + 0x20c0);
@@ -612,11 +589,8 @@ afterMathfAddVector:
         const uint32_t v0Value7 = smashersSaved + v0Value6;
         element<&Smashers::cameraCars>(v0Value7) = call.reg(s2);
         call.leave(v0, v0Value7);
-        call.leave(a0, game3);
-        call.leave(a1, view);
-        call.leave64(a2, s0Value2);
+        if (call.callGuest(8, kDetachCamera, kAfterDetachCamera, {argIn(a0, game3), argIn(a1, view), argIn64(a2, s0Value2)})) return;
     }
-    if (call.callGuest(8, kDetachCamera, kAfterDetachCamera)) return;
 afterDetachCamera:
     call.leave64(ra, as<SmashersSmasherHitFrame>(call.sp())->savedRa);
 done:
@@ -747,12 +721,9 @@ afterTimerGetFieldsLastFrame1:
     call.leave(s0, self + 0x20);
     slot = call.reg(s0);
     call.leave(s4, self + 0x44);
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed, {argIn64(a0, call.reg64(s0))})) return;
 afterAnimationResetSpeed:
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
 afterAnimationStart1:
     {
         fieldAt<&TheGame::smasherState>(self + 0x38) = 2u;
@@ -764,8 +735,7 @@ afterAnimationStart1:
     }
     goto sound;
 stateDown:
-    call.leave(a0, self + 0x20);
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1, {argIn(a0, self + 0x20)})) return;
 afterAnimationIsRunning1:
     call.move(a0, s1);
     if (call.reg64(v0) == 0)
@@ -791,9 +761,7 @@ afterTimerGetFieldsLastFrame2:
     }
     if (static_cast<int64_t>(wide(v1Value5)) <= 0)
     {
-        call.leave(a0, self + 0x2c);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2, {argIn(a0, self + 0x2c), argIn(a1, 1)})) return;
     afterAnimationStart2:
         {
             fieldAt<&TheGame::smasherTimer>(self + 0x3c) = 0x3cu;
@@ -819,9 +787,7 @@ afterTimerGetFieldsLastFrame3:
     }
     if (static_cast<int64_t>(wide(timer2)) <= 0)
     {
-        call.leave(a0, self + 0x2c);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3)) return;
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3, {argIn(a0, self + 0x2c), argIn(a1, 1)})) return;
     afterAnimationStart3:
         call.leave(v0, 6);
         as<Smashers>(self)->timer = 0;
@@ -869,9 +835,7 @@ releaseCar:
         }
         else
         {
-            call.leave(a1, as<Vehicle>(call.reg(v1))->viewIndex);
-            call.leave(a0, sdata->game);
-            if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
+            if (call.callGuest(8, kReattachCamera, kAfterReattachCamera, {argIn(a1, as<Vehicle>(call.reg(v1))->viewIndex), argIn(a0, sdata->game)})) return;
         afterReattachCamera:
             element<&Smashers::cameraCars>(slot) = 0;
         }
@@ -911,8 +875,7 @@ freeNext:
         if (call.checkpoint(32, kFreeCar)) return;
         goto freeCar;
     }
-    call.move(a0, s6);
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2, {argIn64(a0, call.reg64(s6))})) return;
 afterAnimationIsRunning2:
     if (call.reg64(v0) != 0)
     {
@@ -950,13 +913,8 @@ soundState:
         const uint64_t opening = call.reg64(sp);
         call.leave64(v0, v0Value5);
         call.leave(v1, smasherAnim2Word2);
-        call.leave64(a0, s4Value);
-        call.leave64(a2, opening);
-        call.leave64(a3, closing);
-        call.leave64(t0, t0Value2);
-        call.leave(t1, smasherAnim1Word2);
+        if (call.callGuest(8, kUpdateSmasherSound, kAfterUpdateSmasherSound, {argIn64(a0, s4Value), argIn64(a2, opening), argIn64(a3, closing), argIn64(t0, t0Value2), argIn(t1, smasherAnim1Word2)})) return;
     }
-    if (call.callGuest(8, kUpdateSmasherSound, kAfterUpdateSmasherSound)) return;
 afterUpdateSmasherSound:
     return finish();
 }

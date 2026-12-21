@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/GameConst.h"
 #include "records/TdResult.h"
@@ -95,8 +97,7 @@ TMB_ROUTINE(0x1292f0, "ElevatorCollisionHit__8ElevatorP9_hdResultP7Vehicle", cal
     call.leave(a0, 5);
     if (level == 5)
         return;
-    call.move(a0, a3);
-    call.jumpGuest(kOverload);
+    call.jumpGuest(kOverload, {argIn64(a0, call.reg64(a3))});
 }
 TMB_WAITS(0x1292f0);
 
@@ -289,8 +290,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
                 call.leave(v0, elevator + 0x1d0);
                 if (!five)
                 {
-                    call.move(a0, s1);
-                    if (call.callGuest(8, kOverload, kOverloaded))
+                    if (call.callGuest(8, kOverload, kOverloaded, {argIn64(a0, call.reg64(s1))}))
                         return;
                 }
             }
@@ -486,29 +486,13 @@ nextElevator:
         as<AnimHandle>(call.reg(s7))->charInstance = 0;
         goto next;
     }
-    call.move(a0, s0);
-    call.leave(a1, 0x13ed);
-    call.leave(a2, 0);
-    call.move(a3, s3);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle1:
-    call.leave(a0, call.reg(s0) + 0x30);
-    call.leave(a1, 0x13ed);
-    call.leave(a2, 0);
-    call.move(a3, s2);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn(a0, call.reg(s0) + 0x30), argIn(a1, 0x13ed), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle2:
-    call.leave(a0, call.reg(s0) + 0xc0);
-    call.leave(a1, 0x13ee);
-    call.leave(a2, 0);
-    call.move(a3, s3);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn(a0, call.reg(s0) + 0xc0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle3:
-    call.leave(a0, call.reg(s0) + 0xf0);
-    call.leave(a1, 0x13ee);
-    call.leave(a2, 0);
-    call.move(a3, s2);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4, {argIn(a0, call.reg(s0) + 0xf0), argIn(a1, 0x13ee), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle4:
     call.move(a0, s1);
     f[12] = f[24];
@@ -533,17 +517,9 @@ afterMathfSetFVector3:
     f[13] = f[22];
     goto lastPoint;
 level10:
-    call.move(a0, s0);
-    call.leave(a1, 0x13f0);
-    call.leave(a2, 0);
-    call.move(a3, s3);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle5)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle5, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle5:
-    call.leave(a0, call.reg(s0) + 0x30);
-    call.leave(a1, 0x13f0);
-    call.leave(a2, 0);
-    call.move(a3, s2);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle6, {argIn(a0, call.reg(s0) + 0x30), argIn(a1, 0x13f0), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle6:
     call.move(a0, s1);
     f[12] = f[20];
@@ -555,40 +531,23 @@ afterMathfSetFVector4:
     as<AnimHandle>(call.reg(s7))->charInstance = 0;
     goto next;
 level5:
-    call.leave(a1, 0x13f1);
-    call.leave(a2, 0);
-    call.move(a3, s3);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle7)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle7, {argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle7:
-    call.leave(a0, call.reg(s0) + 0x30);
-    call.leave(a1, 0x13f1);
-    call.leave(a2, 0);
-    call.move(a3, s2);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle8)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle8, {argIn(a0, call.reg(s0) + 0x30), argIn(a1, 0x13f1), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle8:
-    call.leave(a0, call.reg(s0) + 0xc0);
-    call.leave(a1, 0x13f2);
-    call.leave(a2, 0);
-    call.move(a3, s3);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle9)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle9, {argIn(a0, call.reg(s0) + 0xc0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s3))})) return;
 afterAnimationGetHandle9:
-    call.leave(a0, call.reg(s0) + 0xf0);
-    call.leave(a1, 0x13f2);
-    call.leave(a2, 0);
-    call.move(a3, s2);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle10, {argIn(a0, call.reg(s0) + 0xf0), argIn(a1, 0x13f2), argIn(a2, 0), argIn64(a3, call.reg64(s2))})) return;
 afterAnimationGetHandle10:
     f[12] = 0xc3c17831u; // -386.939f
     f[13] = 0xc44fba1du; // -830.908f
     f[14] = 0xc0943127u; // -4.631f
-    call.move(a0, s1);
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, call.reg64(s1))})) return;
 afterMathfSetFVector5:
     f[12] = 0x43c4fc08u; // 393.969f
     f[13] = 0xc436a9fcu; // -730.656f
     f[14] = 0xc0c43127u; // -6.131f
-    call.leave(a0, self + 0x10);
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn(a0, self + 0x10)})) return;
 afterMathfSetFVector6:
     as<AnimHandle>(call.reg(s7))->charInstance = 0;
 next:
@@ -851,9 +810,8 @@ afterTimerGetFieldsLastFrame1:
     {
         const uint32_t a0Value2 = call.reg(s0) + 0x50;
         const uint32_t handle5 = self + a0Value2;
-        call.leave(a0, handle5);
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1, {argIn(a0, handle5)})) return;
     }
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
 afterAnimationStart1:
     {
         const uint32_t s0Value = call.reg(s0) + 0x110;
@@ -884,18 +842,13 @@ afterAnimationStart2:
         call.leave(a1, call.reg(s4) << 4);
         if (wide(level) == 0x11ull)
             goto risingSound;
-        call.move(a0, s6);
-        call.leave(a1, self + call.reg(a1));
-        if (call.callGuest(8, kPlayElevatorRisingSound, kAfterPlayElevatorRisingSound)) return;
+        if (call.callGuest(8, kPlayElevatorRisingSound, kAfterPlayElevatorRisingSound, {argIn64(a0, call.reg64(s6)), argIn(a1, self + call.reg(a1))})) return;
     afterPlayElevatorRisingSound:
         call.move(a0, s3);
         goto suckCar;
     }
 risingSound:
-    call.move(a0, s6);
-    call.move(a1, s4);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound1)) return;
+    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound1, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s4)), argIn(a2, 0)})) return;
 afterStartElevatorSound1:
     call.move(a0, s3);
     goto suckCar;
@@ -909,9 +862,8 @@ stateRising:
     {
         const uint32_t a0Value5 = call.reg(a0) + 0x50;
         const uint32_t a0Value6 = self + a0Value5;
-        call.leave(a0, a0Value6);
+        if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning, {argIn(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
 afterAnimationIsRunning:
     game4 = sdata->game;
     call.leave(a3, game4);
@@ -940,9 +892,8 @@ afterAnimationIsRunning:
         {
             const uint32_t a1Value3 = call.reg(s4) << 4;
             const uint32_t where = self + a1Value3;
-            call.leave(a1, where);
+            if (call.callGuest(8, kPlayElevatorStoppedSound, kAfterPlayElevatorStoppedSound, {argIn(a1, where)})) return;
         }
-        if (call.callGuest(8, kPlayElevatorStoppedSound, kAfterPlayElevatorStoppedSound)) return;
     afterPlayElevatorStoppedSound:
         call.leave(a3, sdata->game);
     }
@@ -969,9 +920,8 @@ suck:
     {
         const uint32_t a0Value8 = call.reg(a0) + 0x50;
         const uint32_t handle7 = self + a0Value8;
-        call.leave(a0, handle7);
+        if (call.callGuest(8, kAnimationGetCurrentPercent, kAfterAnimationGetCurrentPercent, {argIn(a0, handle7)})) return;
     }
-    if (call.callGuest(8, kAnimationGetCurrentPercent, kAfterAnimationGetCurrentPercent)) return;
 afterAnimationGetCurrentPercent:
     f[12] = f[0];
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
@@ -980,28 +930,23 @@ afterFptodp:
         const uint64_t dblElevatorLiftDone = fieldAt<&GameConst::dblElevatorLiftDone>(0x4e0000u + 0x50b0);
         const uint64_t v0Value9 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value9);
-        call.leave64(a1, dblElevatorLiftDone);
+        if (call.callGuest(8, kDpcmp, kAfterDpcmp, {argIn64(a0, v0Value9), argIn64(a1, dblElevatorLiftDone)})) return;
     }
-    if (call.callGuest(8, kDpcmp, kAfterDpcmp)) return;
 afterDpcmp:
     call.move(a0, s3);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
-        call.move(a1, s4);
-        if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar1)) return;
+        if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar1, {argIn64(a1, call.reg64(s4))})) return;
     }
 afterElevatorSuckCar1:
-    call.move(a0, s6);
-    if (call.callGuest(8, kUpdateElevatorSound, kAfterUpdateElevatorSound)) return;
+    if (call.callGuest(8, kUpdateElevatorSound, kAfterUpdateElevatorSound, {argIn64(a0, call.reg64(s6))})) return;
 afterUpdateElevatorSound:
     call.leave(s4, call.reg(s4) + 1);
     goto checkEnd;
 waiting:
     call.move(a0, s3);
 suckCar:
-    call.move(a1, s4);
-    if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar2)) return;
+    if (call.callGuest(8, kElevatorSuckCar, kAfterElevatorSuckCar2, {argIn64(a1, call.reg64(s4))})) return;
 afterElevatorSuckCar2:
     call.leave(s4, call.reg(s4) + 1);
     goto checkEnd;
@@ -1023,9 +968,8 @@ afterTimerGetFieldsLastFrame2:
     {
         const uint32_t a0Value10 = call.reg(s0) + 0x80;
         const uint32_t handle = self + a0Value10;
-        call.leave(a0, handle);
+        if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3, {argIn(a0, handle)})) return;
     }
-    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3)) return;
 afterAnimationStart3:
     {
         const uint32_t s0Value2 = call.reg(s0) + 0x140;
@@ -1058,18 +1002,13 @@ afterAnimationStart4:
             if (c)
                 goto fallingSound;
         }
-        call.move(a0, s6);
-        call.leave(a1, self + call.reg(a1));
-        if (call.callGuest(8, kPlayElevatorFallingSound, kAfterPlayElevatorFallingSound)) return;
+        if (call.callGuest(8, kPlayElevatorFallingSound, kAfterPlayElevatorFallingSound, {argIn64(a0, call.reg64(s6)), argIn(a1, self + call.reg(a1))})) return;
     afterPlayElevatorFallingSound:
         call.leave(s4, call.reg(s4) + 1);
         goto checkEnd;
     }
 fallingSound:
-    call.move(a0, s6);
-    call.move(a1, s4);
-    call.leave(a2, 1);
-    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound2)) return;
+    if (call.callGuest(8, kStartElevatorSound, kAfterStartElevatorSound2, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s4)), argIn(a2, 1)})) return;
 afterStartElevatorSound2:
     call.leave(s4, call.reg(s4) + 1);
     goto checkEnd;
@@ -1107,8 +1046,7 @@ afterTimerGetFieldsLastFrame3:
             goto checkEnd;
         }
     }
-    call.move(a0, s6);
-    if (call.callGuest(8, kUpdateElevatorLoweringSound, kAfterUpdateElevatorLoweringSound)) return;
+    if (call.callGuest(8, kUpdateElevatorLoweringSound, kAfterUpdateElevatorLoweringSound, {argIn64(a0, call.reg64(s6))})) return;
 afterUpdateElevatorLoweringSound:
     call.leave(s4, call.reg(s4) + 1);
     goto checkEnd;
@@ -1152,17 +1090,13 @@ afterTimerGetFieldsLastFrame4:
     }
     if (wide(charInstance) != 0)
     {
-        call.leave(a1, 0);
-        call.leave(a0, self + a0Value15);
-        if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse1)) return;
+        if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse1, {argIn(a1, 0), argIn(a0, self + a0Value15)})) return;
     afterAnimationStartReverse1:
         {
             const uint32_t a0Value16 = call.reg(s0) + 0x170;
             const uint32_t handle3 = self + a0Value16;
-            call.leave(a0, handle3);
-            call.leave(a1, 0);
+            if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse2, {argIn(a0, handle3), argIn(a1, 0)})) return;
         }
-        if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse2)) return;
     afterAnimationStartReverse2:
         call.leave(a0, call.reg(s5) + call.reg(s2));
     }
@@ -1179,15 +1113,13 @@ afterTimerGetFieldsLastFrame4:
         }
         if (wide(charInstance2) == 0)
             goto free;
-        call.leave(a0, self + call.reg(a0));
-        if (call.callGuest(8, kAnimationResume, kAfterAnimationResume1)) return;
+        if (call.callGuest(8, kAnimationResume, kAfterAnimationResume1, {argIn(a0, self + call.reg(a0))})) return;
     afterAnimationResume1:
         {
             const uint32_t a0Value19 = call.reg(s0) + 0x1a0;
             const uint32_t handle4 = self + a0Value19;
-            call.leave(a0, handle4);
+            if (call.callGuest(8, kAnimationResume, kAfterAnimationResume2, {argIn(a0, handle4)})) return;
         }
-        if (call.callGuest(8, kAnimationResume, kAfterAnimationResume2)) return;
     afterAnimationResume2:
         call.leave(a0, call.reg(s5) + call.reg(s2));
     }
@@ -1201,9 +1133,8 @@ afterTimerGetFieldsLastFrame4:
 free:
     {
         call.leave(v0, 0x4e0000);
-        call.leave(a0, 0x4e5060u);
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e5060u)})) return;
     }
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
     call.leave(v1, call.reg(s5) + call.reg(s2));
     element<&Elevator::timers>(call.reg(s1)) = 0;
@@ -1310,10 +1241,8 @@ afterAnimationIsRunning1:
         as<AnimHandle>(call.reg(v0) + 0x170)->indexWord = indexWord2;
         const uint64_t handle = call.reg64(s2);
         call.leave64(v1, v1Value6);
-        call.leave64(a0, handle);
-        call.leave(a1, indexWord2);
+        if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1, {argIn64(a0, handle), argIn(a1, indexWord2)})) return;
     }
-    if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1)) return;
 afterAnimationPause1:
     call.leave(a0, call.reg(s0) + 0x110);
     goto pauseSecond;
@@ -1348,15 +1277,12 @@ afterAnimationIsRunning2:
         as<AnimHandle>(call.reg(v0) + 0x1a0)->indexWord = indexWord4;
         const uint64_t handle2 = call.reg64(s2);
         call.leave64(v1, v1Value10);
-        call.leave64(a0, handle2);
-        call.leave(a1, indexWord4);
+        if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2, {argIn64(a0, handle2), argIn(a1, indexWord4)})) return;
     }
-    if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2)) return;
 afterAnimationPause2:
     call.leave(a0, call.reg(s0) + 0x140);
 pauseSecond:
-    call.leave(a0, self + call.reg(a0));
-    if (call.callGuest(8, kAnimationPause, kAfterAnimationPause3)) return;
+    if (call.callGuest(8, kAnimationPause, kAfterAnimationPause3, {argIn(a0, self + call.reg(a0))})) return;
 afterAnimationPause3:
     call.leave(v1, call.reg(s3) + call.reg(s4));
     goto overloaded;

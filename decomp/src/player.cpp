@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/Combo.h"
 using tmb::decomp::records::Combo;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -223,9 +225,8 @@ padFound:
         as<Combo>(controller)->inputPad = call.reg(v0);
         as<Combo>(controller)->padPort = call.reg(v0);
         call.leave(v1, controller);
-        call.leave64(a0, s1Value);
+        if (call.callGuest(8, kVehicleInit, kVehicleReady, {argIn64(a0, s1Value)})) return;
     }
-    if (call.callGuest(8, kVehicleInit, kVehicleReady)) return;
 vehicleReady:
     {
         const uint32_t game = sdata->game;
@@ -303,18 +304,11 @@ combo:
     as<Vehicle>(self)->health = maxHealth2;
     if (call.callGuest(8, kComboInit, kComboReady)) return;
 comboReady:
-    call.leave(a0, sdata->game);
-    call.move(a1, s1);
-    call.leave(a2, 0xffffffff);
-    if (call.callGuest(8, kGameGetStartPoint, kPlaced)) return;
+    if (call.callGuest(8, kGameGetStartPoint, kPlaced, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s1)), argIn(a2, 0xffffffff)})) return;
 placed:
-    call.leave(a0, self + 0x260);
-    call.leave(a1, self + 0x1d0);
-    if (call.callGuest(8, kMathfCopyVector, kVectorCopied)) return;
+    if (call.callGuest(8, kMathfCopyVector, kVectorCopied, {argIn(a0, self + 0x260), argIn(a1, self + 0x1d0)})) return;
 vectorCopied:
-    call.leave(a0, self + 0x50);
-    call.leave(a1, self + 0xd0);
-    if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied, {argIn(a0, self + 0x50), argIn(a1, self + 0xd0)})) return;
 matrixCopied:
     as<Vehicle>(self)->flags478Byte1 = 0;
     return finish();
@@ -612,10 +606,8 @@ padFound:
         as<Combo>(controller)->inputPad = call.reg(v0);
         as<Combo>(controller)->padPort = call.reg(v0);
         call.leave(v1, controller);
-        call.leave64(a0, v0Value);
-        call.leave(a1, 0);
+        if (call.callGuest(8, kInputIsCtlAvailable, kCtlChecked, {argIn64(a0, v0Value), argIn(a1, 0)})) return;
     }
-    if (call.callGuest(8, kInputIsCtlAvailable, kCtlChecked)) return;
 ctlChecked:
     if (call.reg64(v0) == 0)
     {
@@ -625,15 +617,12 @@ ctlChecked:
         call.leave(a0, 6);
         if (call.reg64(v0) != 0)
             goto pauseSet;
-        call.leave(a1, 0);
-        if (call.callGuest(8, kRtReturnToShell, kPaused)) return;
+        if (call.callGuest(8, kRtReturnToShell, kPaused, {argIn(a1, 0)})) return;
     paused:
-        call.leave(a0, as<Vehicle>(vehicleSaved)->playerIndex);
-        if (call.callGuest(8, kShellSetPlayerThatPaused, kPauseSet)) return;
+        if (call.callGuest(8, kShellSetPlayerThatPaused, kPauseSet, {argIn(a0, as<Vehicle>(vehicleSaved)->playerIndex)})) return;
     }
 pauseSet:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kFlagsSaved)) return;
+    if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kFlagsSaved, {argIn64(a0, call.reg64(s0))})) return;
 flagsSaved:
     {
         const uint32_t controller2 = as<Vehicle>(vehicleSaved)->controller;
@@ -649,45 +638,32 @@ flagsSaved:
         call.leave(v0, stunTime);
         if (wide(stunTime) != 0)
             goto comboInit;
-        call.move(a1, s0);
-        if (call.callGuest(8, kComboUpdate, kComboUpdated)) return;
+        if (call.callGuest(8, kComboUpdate, kComboUpdated, {argIn64(a1, call.reg64(s0))})) return;
     comboUpdated:
         call.leave(a0, 8);
         goto readButtons;
     }
 comboInit:
-    call.leave(a1, as<Combo>(call.reg(a0))->padPort);
-    if (call.callGuest(8, kComboInit, kComboReset)) return;
+    if (call.callGuest(8, kComboInit, kComboReset, {argIn(a1, as<Combo>(call.reg(a0))->padPort)})) return;
 comboReset:
     call.leave(a0, 8);
 readButtons:
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead584)) return;
+    if (call.callGuest(8, kInputGetInput, kRead584, {argIn64(a1, call.reg64(s2))})) return;
 read584:
     as<Vehicle>(vehicleSaved)->padMask8 = call.reg(v0);
-    call.leave(a0, 1);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead585)) return;
+    if (call.callGuest(8, kInputGetInput, kRead585, {argIn(a0, 1), argIn64(a1, call.reg64(s2))})) return;
 read585:
     as<Vehicle>(vehicleSaved)->padMask1 = call.reg(v0);
-    call.leave(a0, 0x400);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead591)) return;
+    if (call.callGuest(8, kInputGetInput, kRead591, {argIn(a0, 0x400), argIn64(a1, call.reg64(s2))})) return;
 read591:
     as<Vehicle>(vehicleSaved)->padButtonsByte1 = call.reg(v0);
-    call.leave(a0, 0x800);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead592)) return;
+    if (call.callGuest(8, kInputGetInput, kRead592, {argIn(a0, 0x800), argIn64(a1, call.reg64(s2))})) return;
 read592:
     as<Vehicle>(vehicleSaved)->padButtonsByte2 = call.reg(v0);
-    call.leave(a0, 0x100);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead593)) return;
+    if (call.callGuest(8, kInputGetInput, kRead593, {argIn(a0, 0x100), argIn64(a1, call.reg64(s2))})) return;
 read593:
     as<Vehicle>(vehicleSaved)->padButtonsByte3 = call.reg(v0);
-    call.leave(a0, 0x200);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead594)) return;
+    if (call.callGuest(8, kInputGetInput, kRead594, {argIn(a0, 0x200), argIn64(a1, call.reg64(s2))})) return;
 read594:
     padButtonsByte3 = as<Vehicle>(vehicleSaved)->padButtonsByte3;
     call.leave(v1, padButtonsByte3);
@@ -699,9 +675,8 @@ read594:
         // type: combo Combo
         const uint32_t padPort2 = as<Combo>(combo)->padPort;
         call.leave(v0, combo);
-        call.leave(a0, padPort2);
+        if (call.callGuest(8, kInputUsingTypeAWheel, kWheelChecked, {argIn(a0, padPort2)})) return;
     }
-    if (call.callGuest(8, kInputUsingTypeAWheel, kWheelChecked)) return;
 wheelChecked:
     if (call.reg64(v0) == 0)
     {
@@ -713,9 +688,8 @@ wheelChecked:
         // type: combo6 Combo
         const uint32_t padPort3 = as<Combo>(combo6)->padPort;
         call.leave(v0, combo6);
-        call.leave(a0, padPort3);
+        if (call.callGuest(8, kInputGetLogitechCombo, kComboRead, {argIn(a0, padPort3)})) return;
     }
-    if (call.callGuest(8, kInputGetLogitechCombo, kComboRead)) return;
 comboRead:
     {
         const uint32_t v1Value = call.reg(v0) - 0x1;
@@ -751,9 +725,8 @@ combo1:
         as<Combo>(combo7)->comboCode = 3u;
         call.leave(v0, combo7);
         call.leave(v1, 3);
-        call.leave(a0, padPort4);
+        if (call.callGuest(8, kInputClearLogitechCombo, kCombo1Cleared, {argIn(a0, padPort4)})) return;
     }
-    if (call.callGuest(8, kInputClearLogitechCombo, kCombo1Cleared)) return;
 combo1Cleared:
     call.leave(v1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
     goto checkShoulders;
@@ -766,9 +739,8 @@ combo2:
         const uint32_t padPort5 = as<Combo>(combo8)->padPort;
         call.leave(v0, 1);
         call.leave(v1, combo8);
-        call.leave(a0, padPort5);
+        if (call.callGuest(8, kInputClearLogitechCombo, kCombo2Cleared, {argIn(a0, padPort5)})) return;
     }
-    if (call.callGuest(8, kInputClearLogitechCombo, kCombo2Cleared)) return;
 combo2Cleared:
     call.leave(v1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
     goto checkShoulders;
@@ -785,9 +757,8 @@ comboSetKind:
         as<Combo>(call.reg(v0))->comboCode = call.reg(v1);
         as<Vehicle>(vehicleSaved)->prevMask100 = 1u;
         const uint32_t padPort6 = as<Combo>(call.reg(v0))->padPort;
-        call.leave(a0, padPort6);
+        if (call.callGuest(8, kInputClearLogitechCombo, kCombo34Cleared, {argIn(a0, padPort6)})) return;
     }
-    if (call.callGuest(8, kInputClearLogitechCombo, kCombo34Cleared)) return;
 combo34Cleared:
     call.leave(v1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
     goto checkShoulders;
@@ -803,10 +774,8 @@ combo5:
         const uint32_t padPort7 = as<Combo>(combo9)->padPort;
         call.leave(v0, dropMineCharge);
         call.leave(v1, combo9);
-        call.leave(a0, padPort7);
-        call.leave(a1, 4);
+        if (call.callGuest(8, kInputClearLogitechCombo, kCombo5Cleared, {argIn(a0, padPort7), argIn(a1, 4)})) return;
     }
-    if (call.callGuest(8, kInputClearLogitechCombo, kCombo5Cleared)) return;
 combo5Cleared:
     call.leave(v1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
 checkShoulders:
@@ -894,8 +863,7 @@ checkJump:
     }
     if (wide(v0Value5) != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kVehicleInitJump, kJumped)) return;
+        if (call.callGuest(8, kVehicleInitJump, kJumped, {argIn(a1, 1)})) return;
     jumped:
         {
             const uint32_t energy2 = as<Vehicle>(vehicleSaved)->energy;
@@ -911,14 +879,10 @@ checkSteer:
     call.leave(a0, 0x2000);
     if (call.reg64(v0) != 0)
         goto readBrake;
-    call.leave(a0, 0x20);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead58e)) return;
+    if (call.callGuest(8, kInputGetInput, kRead58e, {argIn(a0, 0x20), argIn64(a1, call.reg64(s2))})) return;
 read58e:
     as<Vehicle>(vehicleSaved)->padDriveByte6 = call.reg(v0);
-    call.leave(a0, 0x80);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead58d)) return;
+    if (call.callGuest(8, kInputGetInput, kRead58d, {argIn(a0, 0x80), argIn64(a1, call.reg64(s2))})) return;
 read58d:
     {
         as<Vehicle>(vehicleSaved)->padDriveByte5 = call.reg(v0);
@@ -933,9 +897,7 @@ read58d:
         call.leave(a0, as<Vehicle>(vehicleSaved)->padDriveByte6);
         goto steerScale;
     }
-    call.leave(a0, 2);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputFixAnalogValue, kStick2)) return;
+    if (call.callGuest(8, kInputFixAnalogValue, kStick2, {argIn(a0, 2), argIn64(a1, call.reg64(s2))})) return;
 stick2:
     {
         padDriveByte63 = call.reg64(v0);
@@ -964,8 +926,7 @@ stick2:
         if (c)
             goto steer4;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kInputUsingUSB, kUsb58e)) return;
+    if (call.callGuest(8, kInputUsingUSB, kUsb58e, {argIn64(a0, call.reg64(s2))})) return;
 usb58e:
     if (call.reg64(v0) != 0)
     {
@@ -1011,8 +972,7 @@ steer6:
         if (c)
             goto steer9;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kInputUsingUSB, kUsb58d)) return;
+    if (call.callGuest(8, kInputUsingUSB, kUsb58d, {argIn64(a0, call.reg64(s2))})) return;
 usb58d:
     if (call.reg64(v0) != 0)
     {
@@ -1046,8 +1006,7 @@ steer9:
 steer10:
     call.leave(a0, 3);
 steer11:
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputFixAnalogValue, kStick3)) return;
+    if (call.callGuest(8, kInputFixAnalogValue, kStick3, {argIn64(a1, call.reg64(s2))})) return;
 stick3:
     {
         const uint32_t v0Value10 = call.reg(v0) - 0x33;
@@ -1062,8 +1021,7 @@ stick3:
             as<Vehicle>(vehicleSaved)->flags478Byte2 = 1u;
         }
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kInputUsingUSB, kUsbDrift)) return;
+    if (call.callGuest(8, kInputUsingUSB, kUsbDrift, {argIn64(a0, call.reg64(s2))})) return;
 usbDrift:
     {
         const bool c = call.reg64(v0) == 0;
@@ -1082,9 +1040,7 @@ usbDrift:
             goto checkAim;
         }
     }
-    call.leave(a0, 0x4000);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead586)) return;
+    if (call.callGuest(8, kInputGetInput, kRead586, {argIn(a0, 0x4000), argIn64(a1, call.reg64(s2))})) return;
 read586:
     call.leave(v1, call.reg(v0) << 24);
     as<Vehicle>(vehicleSaved)->driftButton = call.reg(v0);
@@ -1105,9 +1061,7 @@ steerScale:
         call.leave(v0, 1);
         if (wide(reverseAnalogScale) != 0)
         {
-            call.leave(a1, 0);
-            call.leave(a2, 0x7f);
-            if (call.callGuest(8, kInputScaleAnalogButton, kScaled58e)) return;
+            if (call.callGuest(8, kInputScaleAnalogButton, kScaled58e, {argIn(a1, 0), argIn(a2, 0x7f)})) return;
         scaled58e:
             {
                 const uint64_t v1Value6 = call.reg64(v0) & 0xffull;
@@ -1142,9 +1096,7 @@ steerScale:
     call.leave(v0, 1);
     if (call.reg64(a1) != 0)
     {
-        call.leave(a1, 0);
-        call.leave(a2, 0x7f);
-        if (call.callGuest(8, kInputScaleAnalogButton, kScaled58d)) return;
+        if (call.callGuest(8, kInputScaleAnalogButton, kScaled58d, {argIn(a1, 0), argIn(a2, 0x7f)})) return;
     scaled58d:
         {
             const uint64_t v1Value8 = call.reg64(v0) & 0xffull;
@@ -1181,8 +1133,7 @@ steerScale7:
     }
     call.leave(a0, 0x4000);
 steerScale8:
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead586b)) return;
+    if (call.callGuest(8, kInputGetInput, kRead586b, {argIn64(a1, call.reg64(s2))})) return;
 read586b:
     as<Vehicle>(vehicleSaved)->driftButton = call.reg(v0);
 checkAim:
@@ -1196,19 +1147,13 @@ aim1:
     }
     else
     {
-        call.leave(a0, 0x4000);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kRead587)) return;
+        if (call.callGuest(8, kInputGetInput, kRead587, {argIn(a0, 0x4000), argIn64(a1, call.reg64(s2))})) return;
     read587:
         as<Vehicle>(vehicleSaved)->pitchBoost = call.reg(v0);
-        call.leave(a0, 0x40);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kRead58f)) return;
+        if (call.callGuest(8, kInputGetInput, kRead58f, {argIn(a0, 0x40), argIn64(a1, call.reg64(s2))})) return;
     read58f:
         as<Vehicle>(vehicleSaved)->padDriveByte7 = call.reg(v0);
-        call.leave(a0, 0x10);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kRead590)) return;
+        if (call.callGuest(8, kInputGetInput, kRead590, {argIn(a0, 0x10), argIn64(a1, call.reg64(s2))})) return;
     read590:
         {
             const uint64_t padButtonsByte = call.reg64(v0);
@@ -1223,9 +1168,7 @@ aim1:
         call.leave(a0, 0x2000);
         if (call.reg64(v0) != 0)
             goto readBrake;
-        call.leave(a0, 3);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputFixAnalogValue, kStick3Aim)) return;
+        if (call.callGuest(8, kInputFixAnalogValue, kStick3Aim, {argIn(a0, 3), argIn64(a1, call.reg64(s2))})) return;
     stick3Aim:
         {
             const uint64_t padDriveByte72 = call.reg64(v0);
@@ -1246,12 +1189,10 @@ aim1:
 brakeMask:
     call.leave(a0, 0x2000);
 readBrake:
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead58c)) return;
+    if (call.callGuest(8, kInputGetInput, kRead58c, {argIn64(a1, call.reg64(s2))})) return;
 read58c:
     as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
-    call.move(a0, s0);
-    if (call.callGuest(8, kPlayerCheckForBrakeDoubleTap, kBrakeTapped)) return;
+    if (call.callGuest(8, kPlayerCheckForBrakeDoubleTap, kBrakeTapped, {argIn64(a0, call.reg64(s0))})) return;
 brakeTapped:
     padDriveByte4 = as<Vehicle>(vehicleSaved)->padDriveByte4;
     call.leave(v0, padDriveByte4);
@@ -1269,8 +1210,7 @@ brakeTapped:
         call.leave(a1, 0);
         if (wide(brakeAnalogScale) != 0)
         {
-            call.leave(a2, 0x7f);
-            if (call.callGuest(8, kInputScaleAnalogButton, kScaled58c)) return;
+            if (call.callGuest(8, kInputScaleAnalogButton, kScaled58c, {argIn(a2, 0x7f)})) return;
         scaled58c:
             as<Vehicle>(vehicleSaved)->padDriveByte4 = call.reg(v0);
             goto checkRumble;
@@ -1307,24 +1247,19 @@ brakeTapped:
     }
     else
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kPlayerCheckForTurboDoubleTap, kTurboTapped)) return;
+        if (call.callGuest(8, kPlayerCheckForTurboDoubleTap, kTurboTapped, {argIn64(a0, call.reg64(s0))})) return;
     turboTapped:
         call.leave64(v1, call.reg64(v0) & 0xffull);
         as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
         if (call.reg64(v1) != 0)
             goto turbo7;
-        call.leave(a0, 4);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kRead58b)) return;
+        if (call.callGuest(8, kInputGetInput, kRead58b, {argIn(a0, 4), argIn64(a1, call.reg64(s2))})) return;
     read58b:
         call.leave64(v1, call.reg64(v0) & 0xffull);
         as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
         if (call.reg64(v1) != 0)
         {
-            call.leave(a0, 1);
-            call.move(a1, s2);
-            if (call.callGuest(8, kInputFixAnalogValue, kStick1Turbo)) return;
+            if (call.callGuest(8, kInputFixAnalogValue, kStick1Turbo, {argIn(a0, 1), argIn64(a1, call.reg64(s2))})) return;
         stick1Turbo:
             {
                 const uint32_t f1Value = call.reg(v0);
@@ -1349,16 +1284,13 @@ brakeTapped:
         call.leave(a0, 0x8000);
         if (wide(turboAnalogScale) == 0)
             goto turboSounded;
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kRead58bSquare)) return;
+        if (call.callGuest(8, kInputGetInput, kRead58bSquare, {argIn64(a1, call.reg64(s2))})) return;
     read58bSquare:
         call.leave64(v1, call.reg64(v0) & 0xffull);
         as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
         if (call.reg64(v1) == 0)
         {
-            call.leave(a0, 0x10);
-            call.move(a1, s2);
-            if (call.callGuest(8, kInputGetInput, kRead58bUp)) return;
+            if (call.callGuest(8, kInputGetInput, kRead58bUp, {argIn(a0, 0x10), argIn64(a1, call.reg64(s2))})) return;
         read58bUp:
             as<Vehicle>(vehicleSaved)->padDriveByte3 = call.reg(v0);
         }
@@ -1374,9 +1306,7 @@ brakeTapped:
     }
     call.leave(s1, vehicleSaved + 0x2b20);
     call.leave(s3, 0);
-    call.leave(a0, 4);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kReadTurboSound)) return;
+    if (call.callGuest(8, kInputGetInput, kReadTurboSound, {argIn(a0, 4), argIn64(a1, call.reg64(s2))})) return;
 readTurboSound:
     if (call.reg64(v0) != 0)
     {
@@ -1384,8 +1314,7 @@ readTurboSound:
     }
     else
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kPlayerCheckForTurboDoubleTap, kTurboTappedSound)) return;
+        if (call.callGuest(8, kPlayerCheckForTurboDoubleTap, kTurboTappedSound, {argIn64(a0, call.reg64(s0))})) return;
     turboTappedSound:
         call.move(a0, s1);
         if (call.reg64(v0) == 0)
@@ -1394,9 +1323,7 @@ readTurboSound:
     }
     call.move(a0, s1);
 turbo6:
-    call.move(a2, s3);
-    call.move(a1, s0);
-    if (call.callGuest(8, kUpdateOutOfTurboSound, kTurboSounded)) return;
+    if (call.callGuest(8, kUpdateOutOfTurboSound, kTurboSounded, {argIn64(a2, call.reg64(s3)), argIn64(a1, call.reg64(s0))})) return;
 turboSounded:
     padDriveByte33 = as<Vehicle>(vehicleSaved)->padDriveByte3;
     call.leave(v0, padDriveByte33);
@@ -1446,8 +1373,7 @@ turbo7:
         {
             as<Vehicle>(vehicleSaved)->padDriveByte = 1u;
         }
-        call.move(a0, s2);
-        if (call.callGuest(8, kInputStartLgSmallActuatorEffect, kEffectStarted)) return;
+        if (call.callGuest(8, kInputStartLgSmallActuatorEffect, kEffectStarted, {argIn64(a0, call.reg64(s2))})) return;
     effectStarted:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte3)));
         goto checkAccel;
@@ -1459,8 +1385,7 @@ turbo10:
     }
     else
     {
-        call.move(a0, s2);
-        if (call.callGuest(8, kInputStopLgSmallActuatorEffect, kEffectStopped)) return;
+        if (call.callGuest(8, kInputStopLgSmallActuatorEffect, kEffectStopped, {argIn64(a0, call.reg64(s2))})) return;
     effectStopped:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte3)));
     }
@@ -1486,9 +1411,7 @@ checkAccel:
         call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte);
         goto accel2;
     }
-    call.leave(a0, 0x40);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead58a)) return;
+    if (call.callGuest(8, kInputGetInput, kRead58a, {argIn(a0, 0x40), argIn64(a1, call.reg64(s2))})) return;
 read58a:
     call.leave64(v1, call.reg64(v0) & 0xffull);
     as<Vehicle>(vehicleSaved)->padDriveByte2 = call.reg(v0);
@@ -1510,9 +1433,7 @@ accel2:
         call.leave(v0, as<Vehicle>(vehicleSaved)->padDriveByte3);
         goto accel16;
     }
-    call.leave(a0, 0x8000);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead588)) return;
+    if (call.callGuest(8, kInputGetInput, kRead588, {argIn(a0, 0x8000), argIn64(a1, call.reg64(s2))})) return;
 read588:
     call.leave64(v1, call.reg64(v0) & 0xffull);
     as<Vehicle>(vehicleSaved)->padDriveByte = call.reg(v0);
@@ -1534,9 +1455,7 @@ read588:
             call.leave(a0, as<Vehicle>(vehicleSaved)->padDriveByte);
             goto accel4;
         }
-        call.leave(a0, 0x10);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kRead588Up)) return;
+        if (call.callGuest(8, kInputGetInput, kRead588Up, {argIn(a0, 0x10), argIn64(a1, call.reg64(s2))})) return;
     read588Up:
         as<Vehicle>(vehicleSaved)->padDriveByte = call.reg(v0);
     }
@@ -1555,9 +1474,7 @@ accel4:
         if (c)
             goto accel5;
     }
-    call.leave(a2, as<Vehicle>(vehicleSaved)->stickTapThreshold);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kInputScaleAnalogButton, kScaled588)) return;
+    if (call.callGuest(8, kInputScaleAnalogButton, kScaled588, {argIn(a2, as<Vehicle>(vehicleSaved)->stickTapThreshold), argIn(a1, 0)})) return;
 scaled588:
     as<Vehicle>(vehicleSaved)->padDriveByte = call.reg(v0);
     goto accel6;
@@ -1599,8 +1516,7 @@ accel7:
         call.leave(a1, 0);
         if (call.reg64(v0) != 0)
         {
-            call.leave(a2, 0x7f);
-            if (call.callGuest(8, kInputScaleAnalogButton, kScaled58a)) return;
+            if (call.callGuest(8, kInputScaleAnalogButton, kScaled58a, {argIn(a2, 0x7f)})) return;
         scaled58a:
             as<Vehicle>(vehicleSaved)->padDriveByte2 = call.reg(v0);
         }
@@ -1637,9 +1553,7 @@ accel7:
         call.leave(a1, as<Vehicle>(vehicleSaved)->padDriveByte2);
         goto accel20;
     }
-    call.leave(a0, 1);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputFixAnalogValue, kStick1)) return;
+    if (call.callGuest(8, kInputFixAnalogValue, kStick1, {argIn(a0, 1), argIn64(a1, call.reg64(s2))})) return;
 stick1:
     {
         const uint32_t padDriveByte = 0 - call.reg(v0);
@@ -1656,9 +1570,8 @@ stick1:
         const uint64_t pad = call.reg64(s2);
         as<Vehicle>(vehicleSaved)->padDriveByte2 = static_cast<uint32_t>(padDriveByte23);
         call.leave64(v0, padDriveByte23);
-        call.leave64(a0, pad);
+        if (call.callGuest(8, kInputUsingUSB, kUsbReverse, {argIn64(a0, pad)})) return;
     }
-    if (call.callGuest(8, kInputUsingUSB, kUsbReverse)) return;
 usbReverse:
     if (call.reg64(v0) == 0)
     {
@@ -1690,8 +1603,7 @@ accel16:
     call.leave(a0, 0x40);
     if (call.reg64(v0) == 0)
         goto accel19;
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kRead58aDown)) return;
+    if (call.callGuest(8, kInputGetInput, kRead58aDown, {argIn64(a1, call.reg64(s2))})) return;
 read58aDown:
     as<Vehicle>(vehicleSaved)->padDriveByte2 = call.reg(v0);
     call.move(a1, v0);
@@ -1781,11 +1693,7 @@ checkRumble:
         }
         if (wide(rumbleTimerBelow60) == 0)
             goto rumble2;
-        call.move(a0, s2);
-        call.leave(a1, 1);
-        call.leave(a2, 0);
-        call.leave(a3, 0xa);
-        if (call.callGuest(8, kInputSetActuator, kRumbled)) return;
+        if (call.callGuest(8, kInputSetActuator, kRumbled, {argIn64(a0, call.reg64(s2)), argIn(a1, 1), argIn(a2, 0), argIn(a3, 0xa)})) return;
     rumbled:
         call.leave(v0, as<Vehicle>(vehicleSaved)->swapSteering);
         goto checkSwap;
@@ -1874,13 +1782,10 @@ swap5:
         call.leave64(v1, padDriveByte52);
     }
 readView:
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kReadPov)) return;
+    if (call.callGuest(8, kInputGetInput, kReadPov, {argIn64(a1, call.reg64(s2))})) return;
 readPov:
     call.leave(s1, 0 < call.reg64(v0));
-    call.leave(a0, 0x20);
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kReadRight)) return;
+    if (call.callGuest(8, kInputGetInput, kReadRight, {argIn(a0, 0x20), argIn64(a1, call.reg64(s2))})) return;
 readRight:
     call.leave(v1, 0 < call.reg64(v0));
     flags478Byte1 = static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte1));
@@ -1895,8 +1800,7 @@ readRight:
         call.leave(a0, sdata->game);
         if (padMask13 == 0)
             goto view3;
-        call.leave(a1, as<Vehicle>(vehicleSaved)->viewIndex);
-        if (call.callGuest(8, kTogglePOV, kPovToggled)) return;
+        if (call.callGuest(8, kTogglePOV, kPovToggled, {argIn(a1, as<Vehicle>(vehicleSaved)->viewIndex)})) return;
     povToggled:
         as<Vehicle>(vehicleSaved)->flags478Byte1 = 0;
     }
@@ -1940,9 +1844,7 @@ view3:
             if (c)
                 goto checkPause;
         }
-        call.leave(a0, 0x80);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kReadSplit)) return;
+        if (call.callGuest(8, kInputGetInput, kReadSplit, {argIn(a0, 0x80), argIn64(a1, call.reg64(s2))})) return;
     readSplit:
         game2 = sdata->game;
         call.leave(a0, game2);
@@ -1968,16 +1870,12 @@ view3:
             }
             if (wide(v1Value16) == 0)
                 goto checkPause;
-            call.leave(a0, 0);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled)) return;
+            if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled, {argIn(a0, 0), argIn(a1, 0)})) return;
         splitToggled:
             call.leave(a0, sdata->game);
             goto view6;
         }
-        call.leave(a0, 0x20);
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kReadWeaponDisplay)) return;
+        if (call.callGuest(8, kInputGetInput, kReadWeaponDisplay, {argIn(a0, 0x20), argIn64(a1, call.reg64(s2))})) return;
     readWeaponDisplay:
         call.leave(v1, 0xa00);
         if (call.reg64(v0) != 0)
@@ -1992,9 +1890,8 @@ view3:
                 const uint32_t a0Value3 = call.reg(a0) + 0x1abe50u;
                 const uint32_t a0Value4 = game3 + a0Value3;
                 call.leave64(v0, 0x1abe50ull);
-                call.leave(a0, a0Value4);
+                if (call.callGuest(8, kToggleWeaponDisplay, kWeaponDisplayToggled, {argIn(a0, a0Value4)})) return;
             }
-            if (call.callGuest(8, kToggleWeaponDisplay, kWeaponDisplayToggled)) return;
         weaponDisplayToggled:
             call.leave(a0, sdata->game);
             goto view6;
@@ -2015,26 +1912,22 @@ checkPause:
     }
     if (wide(v1Value17) == 0)
         goto splitToggled2;
-    call.move(a1, s2);
-    if (call.callGuest(8, kInputGetInput, kReadL1)) return;
+    if (call.callGuest(8, kInputGetInput, kReadL1, {argIn64(a1, call.reg64(s2))})) return;
 readL1:
     call.leave(a0, 0x100);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kReadL2)) return;
+        if (call.callGuest(8, kInputGetInput, kReadL2, {argIn64(a1, call.reg64(s2))})) return;
     readL2:
         call.leave(a0, 0x800);
         if (call.reg64(v0) == 0)
             goto checkMenu;
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kReadR1)) return;
+        if (call.callGuest(8, kInputGetInput, kReadR1, {argIn64(a1, call.reg64(s2))})) return;
     readR1:
         call.leave(a0, 0x200);
         if (call.reg64(v0) == 0)
             goto checkMenu;
-        call.move(a1, s2);
-        if (call.callGuest(8, kInputGetInput, kReadR2)) return;
+        if (call.callGuest(8, kInputGetInput, kReadR2, {argIn64(a1, call.reg64(s2))})) return;
     readR2:
         call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
         if (call.reg64(v0) != 0)
@@ -2046,9 +1939,7 @@ checkMenu:
     call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
     if (wide(caughtInTrap4) != 0)
         goto done;
-    call.move(a1, s2);
-    call.leave(a0, 0x1000);
-    if (call.callGuest(8, kInputGetInput, kRead595)) return;
+    if (call.callGuest(8, kInputGetInput, kRead595, {argIn64(a1, call.reg64(s2)), argIn(a0, 0x1000)})) return;
 read595:
     call.leave64(v1, call.reg64(v0) & 0xffull);
     as<Vehicle>(vehicleSaved)->padButtonsByte5 = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
@@ -2059,9 +1950,7 @@ read595:
         call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
         if (wide(prevMask1000) != 0)
             goto done;
-        call.leave(a0, 1);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled2)) return;
+        if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled2, {argIn(a0, 1), argIn(a1, 0)})) return;
     }
 splitToggled2:
     call.leave64(ra, as<VehiclePlayerUpdateInputsFrame>(call.sp())->savedRa);
@@ -2155,9 +2044,7 @@ analogRead:
             call.leave64(s1, 0);
         goto checkPressed;
     }
-    call.leave(a0, 0x2000);
-    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
-    if (call.callGuest(8, kInputGetInput, kDigitalRead)) return;
+    if (call.callGuest(8, kInputGetInput, kDigitalRead, {argIn(a0, 0x2000), argIn(a1, as<Combo>(call.reg(v0))->padPort)})) return;
 digitalRead:
     call.move(s1, v0);
 checkPressed:
@@ -2168,10 +2055,8 @@ checkPressed:
             const uint32_t controller2 = as<Vehicle>(vehicleSaved)->controller;
             const uint32_t padPort2 = as<Combo>(controller2)->padPort;
             call.leave(v0, controller2);
-            call.leave(a0, 1);
-            call.leave(a1, padPort2);
+            if (call.callGuest(8, kInputFixAnalogValue, kStickRead, {argIn(a0, 1), argIn(a1, padPort2)})) return;
         }
-        if (call.callGuest(8, kInputFixAnalogValue, kStickRead)) return;
     stickRead:
         call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 106);
         if (call.reg64(v0) != 0)
@@ -2196,13 +2081,8 @@ checkPressed:
         const uint32_t a1Value = controller3 + 0x7c0;
         const uint32_t a2Value = controller3 + 0x7c4;
         const uint32_t a3Value = controller3 + 0x7db;
-        call.leave64(a0, s0Value);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value);
-        call.leave(a3, a3Value);
-        call.leave(t0, t0Value);
+        if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed, {argIn64(a0, s0Value), argIn(a1, a1Value), argIn(a2, a2Value), argIn(a3, a3Value), argIn(t0, t0Value)})) return;
     }
-    if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed)) return;
 pressTimed:
     call.leave(a0, as<Vehicle>(vehicleSaved)->controller);
     goto checkDoubleTap;
@@ -2223,11 +2103,7 @@ released:
         call.leave(a3, controller4);
         call.leave(t0, t0Value2);
     }
-    call.leave(a1, call.reg(a3) + 0x7c0);
-    call.leave(a2, call.reg(a3) + 0x7c4);
-    call.move(a0, s0);
-    call.leave(a3, call.reg(a3) + 0x7db);
-    if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed)) return;
+    if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed, {argIn(a1, call.reg(a3) + 0x7c0), argIn(a2, call.reg(a3) + 0x7c4), argIn64(a0, call.reg64(s0)), argIn(a3, call.reg(a3) + 0x7db)})) return;
 releaseTimed:
     call.leave(a0, as<Vehicle>(vehicleSaved)->controller);
 checkDoubleTap:
@@ -2274,9 +2150,8 @@ doubleTap:
         const uint32_t padPort3 = as<Combo>(combo2)->padPort;
         call.leave(v0, 1);
         call.leave(v1, combo2);
-        call.leave(a0, padPort3);
+        if (call.callGuest(8, kInputGetPadType, kPadTyped, {argIn(a0, padPort3)})) return;
     }
-    if (call.callGuest(8, kInputGetPadType, kPadTyped)) return;
 padTyped:
     call.leave(v1, 7);
     if (call.reg64(v0) != 7ull)
@@ -2423,9 +2298,7 @@ analogRead:
             call.leave64(s0, 0);
         goto checkPressed;
     }
-    call.leave(a0, 0x8000);
-    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
-    if (call.callGuest(8, kInputGetInput, kDigitalRead)) return;
+    if (call.callGuest(8, kInputGetInput, kDigitalRead, {argIn(a0, 0x8000), argIn(a1, as<Combo>(call.reg(v0))->padPort)})) return;
 digitalRead:
     call.move(s0, v0);
 checkPressed:
@@ -2439,10 +2312,8 @@ checkPressed:
             const uint32_t controller2 = as<Vehicle>(self)->controller;
             const uint32_t padPort2 = as<Combo>(controller2)->padPort;
             call.leave(v0, controller2);
-            call.leave(a0, 1);
-            call.leave(a1, padPort2);
+            if (call.callGuest(8, kInputFixAnalogValue, kStickRead, {argIn(a0, 1), argIn(a1, padPort2)})) return;
         }
-        if (call.callGuest(8, kInputFixAnalogValue, kStickRead)) return;
     stickRead:
         {
             const uint32_t v0Value2 = 0 - call.reg(v0);
@@ -2456,12 +2327,7 @@ checkPressed:
         if (s0Value == 0)
             goto released;
     }
-    call.move(a0, s1);
-    call.leave(t0, call.reg(a3) + 0x7d9);
-    call.leave(a1, call.reg(a3) + 0x7b8);
-    call.leave(a2, call.reg(a3) + 0x7bc);
-    call.leave(a3, call.reg(a3) + 0x7d8);
-    if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed)) return;
+    if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed, {argIn64(a0, call.reg64(s1)), argIn(t0, call.reg(a3) + 0x7d9), argIn(a1, call.reg(a3) + 0x7b8), argIn(a2, call.reg(a3) + 0x7bc), argIn(a3, call.reg(a3) + 0x7d8)})) return;
 pressTimed:
     call.leave(a0, as<Vehicle>(self)->controller);
     goto result;
@@ -2481,11 +2347,7 @@ released:
         call.leave(a3, controller4);
         call.leave(t0, t0Value);
     }
-    call.leave(a1, call.reg(a3) + 0x7b8);
-    call.leave(a2, call.reg(a3) + 0x7bc);
-    call.move(a0, s1);
-    call.leave(a3, call.reg(a3) + 0x7d8);
-    if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed)) return;
+    if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed, {argIn(a1, call.reg(a3) + 0x7b8), argIn(a2, call.reg(a3) + 0x7bc), argIn64(a0, call.reg64(s1)), argIn(a3, call.reg(a3) + 0x7d8)})) return;
 releaseTimed:
     call.leave(a0, as<Vehicle>(self)->controller);
 result:
@@ -2567,12 +2429,8 @@ read:
             const uint32_t a1Value = controller + 0x7c8;
             const uint32_t a2Value = controller + 0x7cc;
             const uint32_t a3Value = controller + 0x7de;
-            call.leave(a1, a1Value);
-            call.leave(a2, a2Value);
-            call.leave(a3, a3Value);
-            call.leave(t0, t0Value);
+            if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed, {argIn(a1, a1Value), argIn(a2, a2Value), argIn(a3, a3Value), argIn(t0, t0Value)})) return;
         }
-        if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed)) return;
     pressTimed:
         call.leave(a0, as<Vehicle>(self)->controller);
     }
@@ -2599,11 +2457,7 @@ read:
             call.leave(a3, controller2);
             call.leave(t0, t0Value3);
         }
-        call.leave(a1, call.reg(a3) + 0x7c8);
-        call.leave(a2, call.reg(a3) + 0x7cc);
-        call.move(a0, s0);
-        call.leave(a3, call.reg(a3) + 0x7de);
-        if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed)) return;
+        if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed, {argIn(a1, call.reg(a3) + 0x7c8), argIn(a2, call.reg(a3) + 0x7cc), argIn64(a0, call.reg64(s0)), argIn(a3, call.reg(a3) + 0x7de)})) return;
     releaseTimed:
         call.leave(a0, as<Vehicle>(self)->controller);
     }

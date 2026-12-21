@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "records/IntCell.h"
@@ -122,9 +124,7 @@ namespace
         using namespace memp_reg;
         call.leave(temp, cmd);
         call.write<uint32_t>(cmdAt, cmd);
-        call.leave(a0, 0);
-        call.leave(a1, cmdAt);
-        return call.callGuest(8, memp_sceMcSync, site);
+        return call.callGuest(8, memp_sceMcSync, site, {argIn(a0, 0), argIn(a1, cmdAt)});
     }
 
     // A 32-bit word read as lw reads it: sign-extended when compared or left.
@@ -282,8 +282,7 @@ TMB_ROUTINE(0x1deb80, "mcClose__10MemoryCard", calls, none)
         call.leave(v0, open);
         if (open == 0)
             break;
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
-        if (call.callGuest(8, memp_sceMcClose, kClosed))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -324,8 +323,7 @@ TMB_ROUTINE(0x1debd8, "mcOpen__10MemoryCardPcib", calls, none)
         call.leave(v0, open);
         if (open == 0)
             goto reopen;
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
-        if (call.callGuest(8, memp_sceMcClose, kClosed))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -336,11 +334,7 @@ TMB_ROUTINE(0x1debd8, "mcOpen__10MemoryCardPcib", calls, none)
         [[fallthrough]];
     case kCloseSynced:
     reopen:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
-        call.move(a2, s1);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
-        call.move(a3, s2);
-        if (call.callGuest(8, memp_sceMcOpen, kOpened))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_port)), argIn64(a2, call.reg64(s1)), argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn64(a3, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -419,10 +413,7 @@ TMB_ROUTINE(0x1dd990, "getFileAttr__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     }
     case kListed:
-        call.leave(a0, 0);
-        call.leave(a1, call.sp() + offsetof(MemoryCardGetFileAttrFrame, syncCmd));
-        call.move(a2, s0);
-        if (call.callGuest(8, memp_sceMcSync, kSynced))
+        if (call.callGuest(8, memp_sceMcSync, kSynced, {argIn(a0, 0), argIn(a1, call.sp() + offsetof(MemoryCardGetFileAttrFrame, syncCmd)), argIn64(a2, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kSynced:
@@ -516,10 +507,7 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
         call.leave(v0, 8);
         as<MemoryCardCreateEmptyFileFrame>(sp)->emptyData1 = 0;
         as<MemoryCardCreateEmptyFileFrame>(sp)->emptyData0 = 8;
-        call.move(a0, s0);
-        call.leave(a1, sp);
-        call.leave(a2, 8);
-        if (call.callGuest(8, memp_mcWrite, kWritten))
+        if (call.callGuest(8, memp_mcWrite, kWritten, {argIn64(a0, call.reg64(s0)), argIn(a1, sp), argIn(a2, 8)}))
             return;
         [[fallthrough]];
     }
@@ -532,8 +520,7 @@ TMB_ROUTINE(0x1dd8b0, "createEmptyFile__10MemoryCardPCc", calls, v0)
             call.leave(v0, 0);
             break;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, memp_mcClose, kClosed))
+        if (call.callGuest(8, memp_mcClose, kClosed, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     }
@@ -569,23 +556,15 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
         call.move(s1, a0);
         self = call.reg(s1);
         call.leave(s0, call.sp() + 0x3d0);
-        call.move(a0, s0);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.leave(a1, memp_strIconSys);
-        call.move(a0, s0);
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kJoined))
+        if (call.callGuest(8, memp_strncat, kJoined, {argIn(a1, memp_strIconSys), argIn64(a0, call.reg64(s0)), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kJoined:
-        call.move(a1, s0);
-        call.move(a0, s1);
-        call.leave(a2, 3);
-        call.leave(a3, 1);
-        if (call.callGuest(8, memp_mcOpen, kOpened))
+        if (call.callGuest(8, memp_mcOpen, kOpened, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1)), argIn(a2, 3), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -603,8 +582,7 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
         as<MemoryCardScrambleIconFilesFrame>(sp)->iconName2Byte = 0;
         call.leave(a1, sp);
         as<MemoryCardScrambleIconFilesFrame>(sp)->iconName3Byte = 0;
-        call.leave(a2, 0x3c4);
-        if (call.callGuest(8, memp_mcWrite, kWritten))
+        if (call.callGuest(8, memp_mcWrite, kWritten, {argIn(a2, 0x3c4)}))
             return;
         [[fallthrough]];
     }
@@ -617,8 +595,7 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, v0)
             call.leave(v0, 0);
             break;
         }
-        call.move(a0, s1);
-        if (call.callGuest(8, memp_mcClose, kClosed))
+        if (call.callGuest(8, memp_mcClose, kClosed, {argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     }
@@ -657,9 +634,7 @@ TMB_ROUTINE(0x1de0d0, "checkMemoryCardStatus__10MemoryCard", calls, v0)
         call.leave(a3, sp + 4);
         call.leave(t0, sp + 8);
         call.leave(s0, 1);
-        call.leave(a1, call.read<uint32_t>(self + memp_slot));
-        call.leave(a0, call.read<uint32_t>(self + memp_port));
-        if (call.callGuest(8, memp_sceMcGetInfo, kInfo))
+        if (call.callGuest(8, memp_sceMcGetInfo, kInfo, {argIn(a1, call.read<uint32_t>(self + memp_slot)), argIn(a0, call.read<uint32_t>(self + memp_port))}))
             return;
         [[fallthrough]];
     }
@@ -717,12 +692,7 @@ TMB_ROUTINE(0x1de160, "returnAvailableSpace__10MemoryCard", calls, v0)
         call.open64(0x30, {{ra, 0x20}});
         const uint32_t sp = call.sp();
         const uint32_t self = call.arg(0);
-        call.leave(a2, sp);
-        call.leave(a3, sp + offsetof(MemoryCardReturnAvailableSpaceFrame, freeSpace));
-        call.leave(t0, sp + 8);
-        call.leave(a1, call.read<uint32_t>(self + memp_slot));
-        call.leave(a0, call.read<uint32_t>(self + memp_port));
-        if (call.callGuest(8, memp_sceMcGetInfo, kInfo))
+        if (call.callGuest(8, memp_sceMcGetInfo, kInfo, {argIn(a2, sp), argIn(a3, sp + offsetof(MemoryCardReturnAvailableSpaceFrame, freeSpace)), argIn(t0, sp + 8), argIn(a1, call.read<uint32_t>(self + memp_slot)), argIn(a0, call.read<uint32_t>(self + memp_port))}))
             return;
         [[fallthrough]];
     }
@@ -866,21 +836,13 @@ TMB_ROUTINE(0x1ddd08, "readSaveDataSinglePlayer__10MemoryCardP14MemoryCardData",
             return;
         [[fallthrough]];
     case kCleared:
-        call.move(a0, s1);
-        call.move(a1, s0);
-        call.leave(a2, 0x10);
-        if (call.callGuest(8, memp_mcRead, kRead))
+        if (call.callGuest(8, memp_mcRead, kRead, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, 0x10)}))
             return;
         [[fallthrough]];
     case kRead:
     {
         const uint32_t data = memoryCardData;
-        call.leave(t0, as<MemoryCardData>(data)->live);
-        call.leave(a0, memp_strSavedGame);
-        call.leave(a1, as<MemoryCardData>(data)->level);
-        call.leave(a2, as<MemoryCardData>(data)->car);
-        call.leave(a3, as<MemoryCardData>(data)->gameMode);
-        if (call.callGuest(8, memp_printf, kPrinted))
+        if (call.callGuest(8, memp_printf, kPrinted, {argIn(t0, as<MemoryCardData>(data)->live), argIn(a0, memp_strSavedGame), argIn(a1, as<MemoryCardData>(data)->level), argIn(a2, as<MemoryCardData>(data)->car), argIn(a3, as<MemoryCardData>(data)->gameMode)}))
             return;
         [[fallthrough]];
     }
@@ -1000,8 +962,7 @@ TMB_ROUTINE(0x1dcf30, "initialize__10MemoryCardPcT1T1", calls, v0)
         call.leave(v0, 0);
         if (!fits)
             break;
-        call.move(a0, s2);
-        if (call.callGuest(8, memp_strlen, kLengthB))
+        if (call.callGuest(8, memp_strlen, kLengthB, {argIn64(a0, call.reg64(s2))}))
             return;
         [[fallthrough]];
     }
@@ -1011,8 +972,7 @@ TMB_ROUTINE(0x1dcf30, "initialize__10MemoryCardPcT1T1", calls, v0)
         call.leave(v0, 0);
         if (!fits)
             break;
-        call.move(a0, s3);
-        if (call.callGuest(8, memp_strlen, kLengthC))
+        if (call.callGuest(8, memp_strlen, kLengthC, {argIn64(a0, call.reg64(s3))}))
             return;
         [[fallthrough]];
     }
@@ -1026,21 +986,16 @@ TMB_ROUTINE(0x1dcf30, "initialize__10MemoryCardPcT1T1", calls, v0)
             break;
         }
         call.leave(v0, 1);
-        call.leave(a0, self + 0xc);
-        if (call.callGuest(8, memp_strcpy, kCopiedA))
+        if (call.callGuest(8, memp_strcpy, kCopiedA, {argIn(a0, self + 0xc)}))
             return;
         [[fallthrough]];
     }
     case kCopiedA:
-        call.move(a1, s2);
-        call.leave(a0, self + 0x1b);
-        if (call.callGuest(8, memp_strcpy, kCopiedB))
+        if (call.callGuest(8, memp_strcpy, kCopiedB, {argIn64(a1, call.reg64(s2)), argIn(a0, self + 0x1b)}))
             return;
         [[fallthrough]];
     case kCopiedB:
-        call.leave(a0, self + 0x2a);
-        call.move(a1, s3);
-        if (call.callGuest(8, memp_strcpy, kCopiedC))
+        if (call.callGuest(8, memp_strcpy, kCopiedC, {argIn(a0, self + 0x2a), argIn64(a1, call.reg64(s3))}))
             return;
         [[fallthrough]];
     case kCopiedC:
@@ -1099,19 +1054,11 @@ TMB_ROUTINE(0x1dce68, "__10MemoryCard", calls, v0)
             return;
         [[fallthrough]];
     case kSynced0:
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
-        call.move(a3, s3);
-        call.move(t0, s4);
-        call.leave(a0, 1);
-        call.leave(a2, call.sp());
-        if (call.callGuest(8, memp_sceMcGetInfo, kInfo1))
+        if (call.callGuest(8, memp_sceMcGetInfo, kInfo1, {argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn64(a3, call.reg64(s3)), argIn64(t0, call.reg64(s4)), argIn(a0, 1), argIn(a2, call.sp())}))
             return;
         [[fallthrough]];
     case kInfo1:
-        call.move(a1, s1);
-        call.move(a2, s2);
-        call.leave(a0, 0);
-        if (call.callGuest(8, memp_sceMcSync, kSynced1))
+        if (call.callGuest(8, memp_sceMcSync, kSynced1, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kSynced1:
@@ -1221,9 +1168,7 @@ TMB_ROUTINE(0x1de9b8, "Ascii2Sjis__FUc", calls, v0)
         else
         {
             call.leave(v1, 0x3f);
-            call.leave(a0, memp_strBadAscii);
-            call.leave(a1, c);
-            if (call.callGuest(8, memp_printf, kReported))
+            if (call.callGuest(8, memp_printf, kReported, {argIn(a0, memp_strBadAscii), argIn(a1, c)}))
                 return;
             call.leave(v0, 0);
             break;
@@ -1442,9 +1387,7 @@ TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
         call.leave(v0, 0x4c0000);
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
         call.leave(s2, sym::MemoryCard_m_directoryName);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
-        call.move(a2, s2);
-        if (call.callGuest(8, memp_sceMcMkdir, kMade))
+        if (call.callGuest(8, memp_sceMcMkdir, kMade, {argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn64(a2, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kMade:
@@ -1460,35 +1403,24 @@ TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
         call.leave(v0, 0);
         if (result < 0)
             break;
-        call.move(a0, s0);
-        if (call.callGuest(8, memp_createIconFiles, kIcons))
+        if (call.callGuest(8, memp_createIconFiles, kIcons, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     }
     case kIcons:
-        call.leave(a0, call.sp());
-        call.move(a1, s2);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn(a0, call.sp()), argIn64(a1, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.leave(a1, memp_strSlash);
-        call.leave(a0, call.sp());
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kSlash))
+        if (call.callGuest(8, memp_strncat, kSlash, {argIn(a1, memp_strSlash), argIn(a0, call.sp()), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kSlash:
-        call.move(a1, s2);
-        call.leave(a0, call.sp());
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kJoined))
+        if (call.callGuest(8, memp_strncat, kJoined, {argIn64(a1, call.reg64(s2)), argIn(a0, call.sp()), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kJoined:
-        call.move(a0, s0);
-        call.leave(a1, call.sp());
-        if (call.callGuest(8, memp_createEmptyFile, kCreated))
+        if (call.callGuest(8, memp_createEmptyFile, kCreated, {argIn64(a0, call.reg64(s0)), argIn(a1, call.sp())}))
             return;
         [[fallthrough]];
     case kCreated:
@@ -1547,10 +1479,7 @@ TMB_ROUTINE(0x1ddbc8, "getUserDirectoryListing__10MemoryCardPA31_cPi", calls, v0
         call.leave(t1, sym::directoryListing_57);
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
         as<MemoryCardGetUserDirectoryListingFrame>(sp)->dirPattern = static_cast<uint16_t>(star);
-        call.leave(a2, sp);
-        call.leave(a3, 0);
-        call.leave(t0, 0x32);
-        if (call.callGuest(8, memp_sceMcGetDir, kListed))
+        if (call.callGuest(8, memp_sceMcGetDir, kListed, {argIn(a2, sp), argIn(a3, 0), argIn(t0, 0x32)}))
             return;
         [[fallthrough]];
     }
@@ -1639,32 +1568,19 @@ TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, v0)
         call.move(v0, v1);
         if (call.reg64(v1) != 1)
             break;
-        call.leave(a0, call.sp());
-        call.move(a1, s1);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn(a0, call.sp()), argIn64(a1, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.leave(a0, call.sp());
-        call.leave(a1, memp_strSlashStar);
-        if (call.callGuest(8, memp_strcat, kJoined))
+        if (call.callGuest(8, memp_strcat, kJoined, {argIn(a0, call.sp()), argIn(a1, memp_strSlashStar)}))
             return;
         [[fallthrough]];
     case kJoined:
-        call.leave(a1, call.read<uint32_t>(index + memp_slot));
-        call.leave(t1, sym::directoryListing_110);
-        call.leave(a0, call.read<uint32_t>(index + memp_port));
-        call.leave(a3, 0);
-        call.leave(t0, 0x32);
-        call.leave(a2, call.sp());
-        if (call.callGuest(8, memp_sceMcGetDir, kListed))
+        if (call.callGuest(8, memp_sceMcGetDir, kListed, {argIn(a1, call.read<uint32_t>(index + memp_slot)), argIn(t1, sym::directoryListing_110), argIn(a0, call.read<uint32_t>(index + memp_port)), argIn(a3, 0), argIn(t0, 0x32), argIn(a2, call.sp())}))
             return;
         [[fallthrough]];
     case kListed:
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        call.leave(a2, call.sp() + 0x10);
-        if (call.callGuest(8, memp_sceMcSync, kSynced))
+        if (call.callGuest(8, memp_sceMcSync, kSynced, {argIn(a0, 0), argIn(a1, 0), argIn(a2, call.sp() + 0x10)}))
             return;
         [[fallthrough]];
     case kSynced:
@@ -1760,40 +1676,25 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
         if (call.reg64(v0) != call.reg64(s3))
             break;
         call.leave(s0, call.sp() + offsetof(MemoryCardReturnUserDirectoryMemoryConsumptionFrame, dirName));
-        call.move(a1, s1);
-        call.move(a0, s2);
-        call.move(a2, s0);
-        if (call.callGuest(8, memp_getDirNameFromUserName, kNamed))
+        if (call.callGuest(8, memp_getDirNameFromUserName, kNamed, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s2)), argIn64(a2, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kNamed:
         if (call.reg64(v0) != call.reg64(s3))
             break;
-        call.leave(a0, call.sp());
-        call.move(a1, s0);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn(a0, call.sp()), argIn64(a1, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.leave(a1, memp_strSlash);
-        call.leave(a0, call.sp());
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kSlash))
+        if (call.callGuest(8, memp_strncat, kSlash, {argIn(a1, memp_strSlash), argIn(a0, call.sp()), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kSlash:
-        call.move(a1, s0);
-        call.leave(a0, call.sp());
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kJoined))
+        if (call.callGuest(8, memp_strncat, kJoined, {argIn64(a1, call.reg64(s0)), argIn(a0, call.sp()), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kJoined:
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + memp_port));
-        call.leave(a3, 1);
-        call.leave(a1, call.read<uint32_t>(call.reg(s2) + memp_slot));
-        call.leave(a2, call.sp());
-        if (call.callGuest(8, memp_sceMcOpen, kOpened))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(call.reg(s2) + memp_port)), argIn(a3, 1), argIn(a1, call.read<uint32_t>(call.reg(s2) + memp_slot)), argIn(a2, call.sp())}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -1812,8 +1713,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
             call.leave(v0, 0);
             break;
         }
-        call.leave(a2, 8);
-        if (call.callGuest(8, memp_sceMcRead, kRead))
+        if (call.callGuest(8, memp_sceMcRead, kRead, {argIn(a2, 8)}))
             return;
         [[fallthrough]];
     }
@@ -1830,8 +1730,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
         call.leave(v0, 0);
         if (result < 0)
             break;
-        call.leave(a0, as<MemoryCardReturnUserDirectoryMemoryConsumptionFrame>(call.sp())->descriptor);
-        if (call.callGuest(8, memp_sceMcClose, kClosed))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, as<MemoryCardReturnUserDirectoryMemoryConsumptionFrame>(call.sp())->descriptor)}))
             return;
         [[fallthrough]];
     }
@@ -1839,9 +1738,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
         call.leave(v1, 3);
         call.move(a2, s0);
         as<MemoryCardReturnUserDirectoryMemoryConsumptionFrame>(call.sp())->syncCommand = 3;
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, memp_sceMcSync, kCloseSynced))
+        if (call.callGuest(8, memp_sceMcSync, kCloseSynced, {argIn(a0, 0), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kCloseSynced:
@@ -1910,9 +1807,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         call.leave(s3, 0x500000);
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
         call.leave(s1, memp_strFiller);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
-        call.move(a2, s1);
-        if (call.callGuest(8, memp_sceMcMkdir, kMade))
+        if (call.callGuest(8, memp_sceMcMkdir, kMade, {argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn64(a2, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kMade:
@@ -1950,10 +1845,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         [[fallthrough]];
     }
     case kSlash:
-        call.move(a1, s1);
-        call.leave(a0, call.sp());
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kJoined))
+        if (call.callGuest(8, memp_strncat, kJoined, {argIn64(a1, call.reg64(s1)), argIn(a0, call.sp()), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kJoined:
@@ -1965,8 +1857,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
             call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
             goto reopen;
         }
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
-        if (call.callGuest(8, memp_sceMcClose, kClosed))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -1978,10 +1869,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
     case kCloseSynced:
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
     reopen:
-        call.leave(a2, call.sp());
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + memp_slot));
-        call.leave(a3, 0x203);
-        if (call.callGuest(8, memp_sceMcOpen, kOpened))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn(a3, 0x203)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -2001,8 +1889,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         call.leave(v0, 8);
         as<MemoryCardMakeFillerFileFrame>(sp)->fillerData1 = 0;
         as<MemoryCardMakeFillerFileFrame>(sp)->fillerData0 = 8;
-        call.move(a0, s0);
-        if (call.callGuest(8, memp_returnAvailableSpace, kSpace))
+        if (call.callGuest(8, memp_returnAvailableSpace, kSpace, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     }
@@ -2010,10 +1897,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
     {
         const uint32_t size = call.reg(v0) - 2 - call.reg(s4);
         call.leave(v0, size);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
-        call.leave(a1, call.sp() + offsetof(MemoryCardMakeFillerFileFrame, fillerData0));
-        call.leave(a2, size << 10);
-        if (call.callGuest(8, memp_sceMcWrite, kWritten))
+        if (call.callGuest(8, memp_sceMcWrite, kWritten, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd)), argIn(a1, call.sp() + offsetof(MemoryCardMakeFillerFileFrame, fillerData0)), argIn(a2, size << 10)}))
             return;
         [[fallthrough]];
     }
@@ -2036,8 +1920,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         call.leave(v1, 0xffffffffu);
         if (open == 0)
             goto decide;
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_fd));
-        if (call.callGuest(8, memp_sceMcClose, kClosedAgain))
+        if (call.callGuest(8, memp_sceMcClose, kClosedAgain, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -2097,9 +1980,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
                             {s4, 0x880}, {s3, 0x870}});
         call.move(s1, a0);
         call.move(s0, a1);
-        call.leave(a0, memp_strHostFile);
-        call.leave(a1, 0x203);
-        if (call.callGuest(8, memp_sceOpen, kHost))
+        if (call.callGuest(8, memp_sceOpen, kHost, {argIn(a0, memp_strHostFile), argIn(a1, 0x203)}))
             return;
         [[fallthrough]];
     case kHost:
@@ -2110,22 +1991,15 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
             call.leave(v0, 0);
             break;
         }
-        call.move(a1, s0);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn64(a1, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.leave(a1, memp_strSlash);
-        call.leave(a0, call.sp());
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kSlash))
+        if (call.callGuest(8, memp_strncat, kSlash, {argIn(a1, memp_strSlash), argIn(a0, call.sp()), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kSlash:
-        call.move(a1, s0);
-        call.leave(a0, call.sp());
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kJoined))
+        if (call.callGuest(8, memp_strncat, kJoined, {argIn64(a1, call.reg64(s0)), argIn(a0, call.sp()), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kJoined:
@@ -2137,8 +2011,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
             call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_port));
             goto reopen;
         }
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_fd));
-        if (call.callGuest(8, memp_sceMcClose, kClosed))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s1) + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -2150,10 +2023,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
     case kCloseSynced:
         call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_port));
     reopen:
-        call.leave(a2, call.sp());
-        call.leave(a1, call.read<uint32_t>(call.reg(s1) + memp_slot));
-        call.leave(a3, 3);
-        if (call.callGuest(8, memp_sceMcOpen, kOpened))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(call.reg(s1) + memp_slot)), argIn(a3, 3)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -2182,25 +2052,17 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
     }
     case kBlock:
     block:
-        call.leave(a1, call.sp() + offsetof(MemoryCardSaveFileToHostFrame, readBlock));
-        call.leave(a2, 0x800);
-        if (call.callGuest(8, memp_sceMcRead, kRead))
+        if (call.callGuest(8, memp_sceMcRead, kRead, {argIn(a1, call.sp() + offsetof(MemoryCardSaveFileToHostFrame, readBlock)), argIn(a2, 0x800)}))
             return;
         [[fallthrough]];
     case kRead:
         as<MemoryCardSaveFileToHostFrame>(call.sp())->syncCommand = call.reg(s6);
-        call.leave(a0, 0);
-        call.move(a1, s4);
-        call.move(a2, s1);
-        if (call.callGuest(8, memp_sceMcSync, kReadSynced))
+        if (call.callGuest(8, memp_sceMcSync, kReadSynced, {argIn(a0, 0), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kReadSynced:
         call.leave(s0, call.read<uint32_t>(call.reg(s1) + memp_result));
-        call.move(a0, s2);
-        call.move(a1, s3);
-        call.move(a2, s0);
-        if (call.callGuest(8, memp_sceWrite, kWritten))
+        if (call.callGuest(8, memp_sceWrite, kWritten, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kWritten:
@@ -2217,8 +2079,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
                 return;
             goto block;
         }
-        call.move(a0, s2);
-        if (call.callGuest(8, memp_sceClose, kHostClosed))
+        if (call.callGuest(8, memp_sceClose, kHostClosed, {argIn64(a0, call.reg64(s2))}))
             return;
         [[fallthrough]];
     }
@@ -2231,8 +2092,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
             call.leave(v1, call.read<uint32_t>(call.reg(s1) + memp_result));
             goto decide;
         }
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_fd));
-        if (call.callGuest(8, memp_sceMcClose, kCardClosed))
+        if (call.callGuest(8, memp_sceMcClose, kCardClosed, {argIn(a0, call.read<uint32_t>(call.reg(s1) + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -2301,26 +2161,15 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         if (call.reg64(v1) != 1)
             break;
         call.leave(s0, call.sp() + 0x400);
-        call.leave(a1, sym::MemoryCard_m_directoryName);
-        call.move(a0, s0);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn(a1, sym::MemoryCard_m_directoryName), argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.leave(a1, memp_strStar);
-        call.move(a0, s0);
-        call.leave(a2, 0xf);
-        if (call.callGuest(8, memp_strncat, kJoined))
+        if (call.callGuest(8, memp_strncat, kJoined, {argIn(a1, memp_strStar), argIn64(a0, call.reg64(s0)), argIn(a2, 0xf)}))
             return;
         [[fallthrough]];
     case kJoined:
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + memp_port));
-        call.leave(a1, call.read<uint32_t>(call.reg(s2) + memp_slot));
-        call.leave(t0, 0x32);
-        call.leave(t1, sym::directoryListing_73);
-        call.move(a2, s0);
-        call.leave(a3, 0);
-        if (call.callGuest(8, memp_sceMcGetDir, kListed))
+        if (call.callGuest(8, memp_sceMcGetDir, kListed, {argIn(a0, call.read<uint32_t>(call.reg(s2) + memp_port)), argIn(a1, call.read<uint32_t>(call.reg(s2) + memp_slot)), argIn(t0, 0x32), argIn(t1, sym::directoryListing_73), argIn64(a2, call.reg64(s0)), argIn(a3, 0)}))
             return;
         [[fallthrough]];
     case kListed:
@@ -2369,16 +2218,11 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
     case kNamed:
         call.leave(a0, call.sp());
         call.leave(a1, call.reg(s6) + 0x2eb0); // "/icon.sys"
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kPathed))
+        if (call.callGuest(8, memp_strncat, kPathed, {argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kPathed:
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + memp_port));
-        call.leave(a2, call.sp());
-        call.leave(a1, call.read<uint32_t>(call.reg(s2) + memp_slot));
-        call.leave(a3, 1);
-        if (call.callGuest(8, memp_sceMcOpen, kOpened))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(call.reg(s2) + memp_port)), argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(call.reg(s2) + memp_slot)), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -2397,8 +2241,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
                 return;
             goto failed;
         }
-        call.leave(a2, 0x3c4);
-        if (call.callGuest(8, memp_sceMcRead, kRead))
+        if (call.callGuest(8, memp_sceMcRead, kRead, {argIn(a2, 0x3c4)}))
             return;
         [[fallthrough]];
     }
@@ -2419,8 +2262,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
                 return;
             goto failed;
         }
-        call.leave(a1, call.sp() + 0xf0);
-        if (call.callGuest(8, memp_strcmp, kCompared))
+        if (call.callGuest(8, memp_strcmp, kCompared, {argIn(a1, call.sp() + 0xf0)}))
             return;
         [[fallthrough]];
     }
@@ -2437,15 +2279,12 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         [[fallthrough]];
     }
     case kCopiedDir:
-        call.move(a1, s0);
-        call.leave(a0, call.reg(s2) + memp_userDir);
-        if (call.callGuest(8, memp_strcpy, kCopiedOwn))
+        if (call.callGuest(8, memp_strcpy, kCopiedOwn, {argIn64(a1, call.reg64(s0)), argIn(a0, call.reg(s2) + memp_userDir)}))
             return;
         [[fallthrough]];
     case kCopiedOwn:
     close:
-        call.leave(a0, as<MemoryCardGetDirNameFromUserNameFrame>(call.sp())->iconSysFd);
-        if (call.callGuest(8, memp_sceMcClose, kClosed))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, as<MemoryCardGetDirNameFromUserNameFrame>(call.sp())->iconSysFd)}))
             return;
         [[fallthrough]];
     case kClosed:
@@ -2542,23 +2381,15 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
         call.move(fp, a0);
         self = call.reg(fp);
         call.leave(s0, call.sp() + 0x3d0);
-        call.move(a0, s0);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.leave(a1, memp_strIconSys);
-        call.move(a0, s0);
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kJoined))
+        if (call.callGuest(8, memp_strncat, kJoined, {argIn(a1, memp_strIconSys), argIn64(a0, call.reg64(s0)), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kJoined:
-        call.move(a1, s0);
-        call.move(a0, fp);
-        call.leave(a2, 3);
-        call.leave(a3, 1);
-        if (call.callGuest(8, memp_mcOpen, kOpened))
+        if (call.callGuest(8, memp_mcOpen, kOpened, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(fp)), argIn(a2, 3), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -2589,10 +2420,7 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
         [[fallthrough]];
     }
     case kTitle:
-        call.leave(a0, call.sp());
-        call.leave(a1, 0);
-        call.leave(a2, 0x3c4);
-        if (call.callGuest(8, memp_memset, kCleared))
+        if (call.callGuest(8, memp_memset, kCleared, {argIn(a0, call.sp()), argIn(a1, 0), argIn(a2, 0x3c4)}))
             return;
         [[fallthrough]];
     case kCleared:
@@ -2624,29 +2452,20 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
             call.write<uint64_t>(sp + m.to, value);
         }
         call.leave(s1, 0x18);
-        call.leave(a0, sp + 0x104);
-        call.leave(a1, as<MemoryCardUnscrambleIconFilesFrame>(sp)->iconNamePtr);
-        if (call.callGuest(8, memp_strcpy, kView))
+        if (call.callGuest(8, memp_strcpy, kView, {argIn(a0, sp + 0x104), argIn(a1, as<MemoryCardUnscrambleIconFilesFrame>(sp)->iconNamePtr)}))
             return;
         [[fallthrough]];
     }
     case kView:
-        call.leave(a1, as<MemoryCardUnscrambleIconFilesFrame>(call.sp())->iconNamePtr);
-        call.leave(a0, call.sp() + 0x144);
-        if (call.callGuest(8, memp_strcpy, kCopy))
+        if (call.callGuest(8, memp_strcpy, kCopy, {argIn(a1, as<MemoryCardUnscrambleIconFilesFrame>(call.sp())->iconNamePtr), argIn(a0, call.sp() + 0x144)}))
             return;
         [[fallthrough]];
     case kCopy:
-        call.leave(a1, as<MemoryCardUnscrambleIconFilesFrame>(call.sp())->iconNamePtr);
-        call.leave(a0, call.sp() + 0x184);
-        if (call.callGuest(8, memp_strcpy, kDelete))
+        if (call.callGuest(8, memp_strcpy, kDelete, {argIn(a1, as<MemoryCardUnscrambleIconFilesFrame>(call.sp())->iconNamePtr), argIn(a0, call.sp() + 0x184)}))
             return;
         [[fallthrough]];
     case kDelete:
-        call.move(a0, fp);
-        call.leave(a1, call.sp());
-        call.leave(a2, 0x3c4);
-        if (call.callGuest(8, memp_mcWrite, kWritten))
+        if (call.callGuest(8, memp_mcWrite, kWritten, {argIn64(a0, call.reg64(fp)), argIn(a1, call.sp()), argIn(a2, 0x3c4)}))
             return;
         [[fallthrough]];
     case kWritten:
@@ -2658,8 +2477,7 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, v0)
             call.leave(v0, 0);
             break;
         }
-        call.move(a0, fp);
-        if (call.callGuest(8, memp_mcClose, kClosed))
+        if (call.callGuest(8, memp_mcClose, kClosed, {argIn64(a0, call.reg64(fp))}))
             return;
         [[fallthrough]];
     }
@@ -2776,8 +2594,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
             if (!more)
                 break;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, draf_memCardSjis2Ascii, kConverted))
+        if (call.callGuest(8, draf_memCardSjis2Ascii, kConverted, {argIn64(a0, call.reg64(s0))}))
             return;
     converted:
         call.move(v1, v0);
@@ -2865,26 +2682,18 @@ TMB_ROUTINE(0x1dda20, "deleteUserDirectory__10MemoryCardPc", calls, none)
         if (call.reg64(s3) != call.reg64(s2))
             goto done;
         call.leave(s5, call.sp() + kName);
-        call.move(a1, s1);
-        call.move(a0, s0);
-        call.move(a2, s5);
-        if (call.callGuest(8, memp_getDirNameFromUserName, kNamed))
+        if (call.callGuest(8, memp_getDirNameFromUserName, kNamed, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s5))}))
             return;
         [[fallthrough]];
     case kNamed:
         call.move(s3, v0);
         if (call.reg64(s3) != call.reg64(s2))
             goto done;
-        call.move(a0, sp);
-        call.move(a1, s5);
-        if (call.callGuest(8, memp_strcpy, kCopied))
+        if (call.callGuest(8, memp_strcpy, kCopied, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s5))}))
             return;
         [[fallthrough]];
     case kCopied:
-        call.move(a0, sp);
-        call.leave(a1, memp_strSlash);
-        call.leave(a2, 0x2c);
-        if (call.callGuest(8, memp_strncat, kSlash))
+        if (call.callGuest(8, memp_strncat, kSlash, {argIn64(a0, call.reg64(sp)), argIn(a1, memp_strSlash), argIn(a2, 0x2c)}))
             return;
         [[fallthrough]];
     case kSlash:
@@ -2914,8 +2723,7 @@ TMB_ROUTINE(0x1dda20, "deleteUserDirectory__10MemoryCardPc", calls, none)
     default:
         return;
     }
-    call.move(a0, sp);
-    if (call.callGuest(8, memp_strlen, kLength))
+    if (call.callGuest(8, memp_strlen, kLength, {argIn64(a0, call.reg64(sp))}))
         return;
 iconSys:
     {
@@ -2964,25 +2772,18 @@ iconSysSynced:
         if (remove(call.sp(), kIconDeleted))
             return;
     iconDeleted:
-        call.leave(a0, 0);
-        call.move(a1, s4);
-        call.move(a2, s2);
-        if (call.callGuest(8, memp_sceMcSync, kIconSynced))
+        if (call.callGuest(8, memp_sceMcSync, kIconSynced, {argIn(a0, 0), argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2))}))
             return;
     iconSynced:
         if (!synced())
             goto failed;
-        call.move(a1, s5);
-        if (call.callGuest(8, memp_strcpy, kSaveCopied))
+        if (call.callGuest(8, memp_strcpy, kSaveCopied, {argIn64(a1, call.reg64(s5))}))
             return;
     saveCopied:
         if (remove(call.sp(), kSaveDeleted))
             return;
     saveDeleted:
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        call.move(a2, s2);
-        if (call.callGuest(8, memp_sceMcSync, kSaveSynced))
+        if (call.callGuest(8, memp_sceMcSync, kSaveSynced, {argIn(a0, 0), argIn(a1, 0), argIn64(a2, call.reg64(s2))}))
             return;
     saveSynced:
         call.leave(v1, call.read<uint32_t>(call.sp() + kResult));
@@ -2994,10 +2795,7 @@ iconSysSynced:
         if (call.callGuest(8, draf_memCardDelete, kDirDeleted))
             return;
     dirDeleted:
-        call.move(a1, s4);
-        call.move(a2, s2);
-        call.leave(a0, 0);
-        if (call.callGuest(8, memp_sceMcSync, kDirSynced))
+        if (call.callGuest(8, memp_sceMcSync, kDirSynced, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s2)), argIn(a0, 0)}))
             return;
     dirSynced:
         {
@@ -3201,17 +2999,10 @@ directoryLength:
 iconSysDirectory:
     {
         const uint32_t path2 = as<MemoryCardCreateIconFilesFrame>(call.sp())->path;
-        call.leave(a0, path2);
-        call.leave(a1, 0x4f2eb0u);
-        call.leave(a2, 0x2c);
+        if (call.callGuest(8, kStrncat, kIconSysPath, {argIn(a0, path2), argIn(a1, 0x4f2eb0u), argIn(a2, 0x2c)})) return;
     }
-    if (call.callGuest(8, kStrncat, kIconSysPath)) return;
 iconSysPath:
-    call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
-    call.move(a0, fp);
-    call.leave(a2, 0x203);
-    call.leave(a3, 1);
-    if (call.callGuest(8, kMcOpen, kIconSysOpened)) return;
+    if (call.callGuest(8, kMcOpen, kIconSysOpened, {argIn(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path), argIn64(a0, call.reg64(fp)), argIn(a2, 0x203), argIn(a3, 1)})) return;
 iconSysOpened:
     fd = as<MemoryCard>(self)->fd;
     call.leave(v0, fd);
@@ -3220,17 +3011,12 @@ iconSysOpened:
     {
         {
             const uint64_t sjis = call.reg64(s0);
-            call.leave(a0, sym::MemoryCard_m_gameName.address);
-            call.leave64(a1, sjis);
+            if (call.callGuest(8, kAsciiString2Sjis, kTitleConverted, {argIn(a0, sym::MemoryCard_m_gameName.address), argIn64(a1, sjis)})) return;
         }
-        if (call.callGuest(8, kAsciiString2Sjis, kTitleConverted)) return;
     titleConverted:
         call.leave(s7, self + 0xc);
         call.leave(s6, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysMagic));
-        call.leave(a1, 0);
-        call.move(a0, s6);
-        call.leave(a2, 0x3c4);
-        if (call.callGuest(8, kMemset, kBlockCleared)) return;
+        if (call.callGuest(8, kMemset, kBlockCleared, {argIn(a1, 0), argIn64(a0, call.reg64(s6)), argIn(a2, 0x3c4)})) return;
     blockCleared:
         {
             const uint64_t s0Value3 = call.reg64(s0);
@@ -3241,12 +3027,8 @@ iconSysOpened:
             as<MemoryCardCreateIconFilesFrame>(call.sp())->iconSysMagicEnd = iconSysMagicEnd;
             call.leave(v0, 0x4fb918u);
             call.leave(v1, 0x500000);
-            call.leave(a0, a0Value2);
-            call.leave64(a1, s0Value3);
-            call.leave(a2, iconSysMagic2);
-            call.leave(a3, iconSysMagicEnd);
+            if (call.callGuest(8, kStrcpy, kTitleCopied, {argIn(a0, a0Value2), argIn64(a1, s0Value3), argIn(a2, iconSysMagic2), argIn(a3, iconSysMagicEnd)})) return;
         }
-        if (call.callGuest(8, kStrcpy, kTitleCopied)) return;
     titleCopied:
         {
             const uint64_t lightsCopy20 = as<MemoryCardCreateIconFilesFrame>(call.sp())->lightsCopy20;
@@ -3320,51 +3102,34 @@ iconSysOpened:
         }
         if (call.callGuest(8, kStrcpy, kListIcon)) return;
     listIcon:
-        call.leave(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysCopyIcon));
-        call.move(a1, s7);
-        if (call.callGuest(8, kStrcpy, kCopyIcon)) return;
+        if (call.callGuest(8, kStrcpy, kCopyIcon, {argIn(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysCopyIcon)), argIn64(a1, call.reg64(s7))})) return;
     copyIcon:
-        call.leave(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysDeleteIcon));
-        call.move(a1, s7);
-        if (call.callGuest(8, kStrcpy, kDeleteIcon)) return;
+        if (call.callGuest(8, kStrcpy, kDeleteIcon, {argIn(a0, call.sp() + offsetof(MemoryCardCreateIconFilesFrame, iconSysDeleteIcon)), argIn64(a1, call.reg64(s7))})) return;
     deleteIcon:
-        call.move(a1, s6);
-        call.move(a0, fp);
-        call.leave(a2, 0x3c4);
-        if (call.callGuest(8, kMcWrite, kIconSysWritten)) return;
+        if (call.callGuest(8, kMcWrite, kIconSysWritten, {argIn64(a1, call.reg64(s6)), argIn64(a0, call.reg64(fp)), argIn(a2, 0x3c4)})) return;
     iconSysWritten:
         result2 = as<MemoryCard>(self)->result;
         call.leave(v1, result2);
         call.leave(v0, 0);
         if (static_cast<int64_t>(wide(result2)) < 0)
             goto done;
-        call.move(a0, fp);
-        if (call.callGuest(8, kMcClose, kIconSysClosed)) return;
+        if (call.callGuest(8, kMcClose, kIconSysClosed, {argIn64(a0, call.reg64(fp))})) return;
     iconSysClosed:
         result3 = as<MemoryCard>(self)->result;
         call.leave(v0, result3);
         call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->memcrdPrefix);
         if (static_cast<int64_t>(wide(result3)) < 0)
             goto failed;
-        call.move(a0, sp);
-        if (call.callGuest(8, kStrcpy, kSourceDirectory)) return;
+        if (call.callGuest(8, kStrcpy, kSourceDirectory, {argIn64(a0, call.reg64(sp))})) return;
     sourceDirectory:
-        call.move(a0, sp);
-        call.move(a1, s7);
-        call.leave(a2, 0x20);
-        if (call.callGuest(8, kStrncat, kSourceName)) return;
+        if (call.callGuest(8, kStrncat, kSourceName, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s7)), argIn(a2, 0x20)})) return;
     sourceName:
         {
             const uint64_t a0Value4 = call.reg64(sp);
-            call.leave64(a0, a0Value4);
-            call.leave(a1, 0x4fb920u);
-            call.leave(a2, 2);
+            if (call.callGuest(8, kStrncat, kSourceVersion, {argIn64(a0, a0Value4), argIn(a1, 0x4fb920u), argIn(a2, 2)})) return;
         }
-        if (call.callGuest(8, kStrncat, kSourceVersion)) return;
     sourceVersion:
-        call.leave(a1, sdata->memCardIconSpace);
-        call.move(a0, sp);
-        if (call.callGuest(8, kFileReadf, kIconRead)) return;
+        if (call.callGuest(8, kFileReadf, kIconRead, {argIn(a1, sdata->memCardIconSpace), argIn64(a0, call.reg64(sp))})) return;
     iconRead:
         {
             const uint32_t path3 = as<MemoryCardCreateIconFilesFrame>(call.sp())->path;
@@ -3384,26 +3149,17 @@ iconSysOpened:
             const uint64_t s7Value3 = call.reg64(s7);
             const uint32_t a0Value6 = path4PlusDirectoryLength2 + 1;
             call.leave(v0, 0x2f);
-            call.leave(a0, a0Value6);
-            call.leave64(a1, s7Value3);
-            call.leave(a2, directoryLength2);
+            if (call.callGuest(8, kStrcpy, kIconPath, {argIn(a0, a0Value6), argIn64(a1, s7Value3), argIn(a2, directoryLength2)})) return;
         }
-        if (call.callGuest(8, kStrcpy, kIconPath)) return;
     iconPath:
-        call.leave(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path);
-        call.move(a0, fp);
-        call.leave(a2, 0x203);
-        call.leave(a3, 1);
-        if (call.callGuest(8, kMcOpen, kIconOpened)) return;
+        if (call.callGuest(8, kMcOpen, kIconOpened, {argIn(a1, as<MemoryCardCreateIconFilesFrame>(call.sp())->path), argIn64(a0, call.reg64(fp)), argIn(a2, 0x203), argIn(a3, 1)})) return;
     iconOpened:
         fd2 = as<MemoryCard>(self)->fd;
         call.leave(v0, fd2);
         call.leave(a1, sdata->memCardIconSpace);
         if (static_cast<int64_t>(wide(fd2)) < 0)
             goto failed;
-        call.move(a2, s0);
-        call.move(a0, fp);
-        if (call.callGuest(8, kMcWrite, kIconWritten)) return;
+        if (call.callGuest(8, kMcWrite, kIconWritten, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(fp))})) return;
     iconWritten:
         result4 = as<MemoryCard>(self)->result;
         call.leave(v1, result4);
@@ -3414,8 +3170,7 @@ failed:
     call.leave(v0, 0);
     goto done;
 closeIcon:
-    call.move(a0, fp);
-    if (call.callGuest(8, kMcClose, kIconClosed)) return;
+    if (call.callGuest(8, kMcClose, kIconClosed, {argIn64(a0, call.reg64(fp))})) return;
 iconClosed:
     {
         const uint32_t result = as<MemoryCard>(self)->result;

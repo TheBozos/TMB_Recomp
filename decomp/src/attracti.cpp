@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/GameConst.h"
 using tmb::decomp::records::GameConst;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -772,8 +774,7 @@ TMB_ROUTINE(0x10aa90, "attractiInitLevelsFleeSpots__FP12_fleeSpotDat", calls, no
         call.leave(v0, kTable & 0xffff0000u);
         call.leave(v1, 0);
     }
-    call.leave(a0, spots);
-    call.jumpGuest(routine);
+    call.jumpGuest(routine, {argIn(a0, spots)});
 }
 
 // int attractiInitLevelsGroups(GroupDat *groups): the level's group routine (the game's level at game + 0x1b3db0,
@@ -931,21 +932,14 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
     call.leave(s2, call.reg(s0) + 0x3e60);
-    call.move(a0, sp);
-    call.leave(a1, 0x900000);
-    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 afterRead:
     {
         const uint64_t a1Value2 = call.reg64(sp);
-        call.leave(a0, 0x4e4a30u);
-        call.leave64(a1, a1Value2);
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4e4a30u), argIn64(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
-    call.move(a0, s1);
-    call.leave(a1, 0x900000);
-    call.leave(a2, 0x3c00);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a0, call.reg64(s1)), argIn(a1, 0x900000), argIn(a2, 0x3c00)})) return;
 afterCopyPoints:
     call.leave(s0, call.reg(s0) + 0x3e4c);
     call.leave(a1, 0x1df);
@@ -962,11 +956,8 @@ clearPoint:
     }
     {
         const uint64_t s2Value = call.reg64(s2);
-        call.leave64(a0, s2Value);
-        call.leave64(a1, 0x903c00ull);
-        call.leave(a2, 0xc0);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, s2Value), argIn64(a1, 0x903c00ull), argIn(a2, 0xc0)})) return;
     }
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts)) return;
 afterCopyStarts:
     {
         const uint32_t v0Value3 = call.reg(s2) + 0xbe;
@@ -985,8 +976,7 @@ clearStart:
             break;
         if (call.checkpoint(32, kClearStart)) return;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints1)) return;
+    if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints1, {argIn64(a0, call.reg64(s2))})) return;
 afterAttractiCountStartPoints1:
     call.move(t0, v0);
     call.leave(a1, 0);
@@ -1090,11 +1080,8 @@ countStarts:
 afterAttractiCountStartPoints2:
     {
         const uint64_t s3Value2 = call.reg64(s3);
-        call.leave64(a0, s3Value2);
-        call.leave64(a1, 0x903cc0ull);
-        call.leave(a2, 0x2580);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups, {argIn64(a0, s3Value2), argIn64(a1, 0x903cc0ull), argIn(a2, 0x2580)})) return;
     }
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups)) return;
 afterCopyGroups:
     call.leave(v1, call.reg(s3) + 0x256c);
     call.leave(a1, 0x12b);
@@ -1109,10 +1096,7 @@ clearGroup:
             break;
         if (call.checkpoint(32, kClearGroup)) return;
     }
-    call.move(a1, s0);
-    call.move(a0, s4);
-    call.leave(a2, 0xc0);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex)) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s4)), argIn(a2, 0xc0)})) return;
 afterCopyGroupIndex:
     call.leave(v1, 0xffffffff);
     call.move(a0, s4);
@@ -1138,13 +1122,9 @@ resetIndex:
             break;
         if (call.checkpoint(32, kResetIndex)) return;
     }
-    call.move(a1, s1);
-    call.move(a0, s5);
-    call.leave(a2, 0x7080);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData)) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s5)), argIn(a2, 0x7080)})) return;
 afterCopyGroupData:
-    call.move(a0, s5);
-    if (call.callGuest(8, kAttractiCheckGroups, kAfterAttractiCheckGroups)) return;
+    if (call.callGuest(8, kAttractiCheckGroups, kAfterAttractiCheckGroups, {argIn64(a0, call.reg64(s5))})) return;
 afterAttractiCheckGroups:
     return finish();
 }
@@ -1233,10 +1213,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
     call.leave(s1, call.reg(s0) + 0x3e60);
-    call.leave(a1, call.reg(s0) + 0x260);
-    call.leave(a0, 0x900000);
-    call.leave(a2, 0x3c00);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn(a1, call.reg(s0) + 0x260), argIn(a0, 0x900000), argIn(a2, 0x3c00)})) return;
 afterCopyPoints:
     call.leave(s0, call.reg(s0) + 0x3f1e);
     call.leave(v1, 0x2f);
@@ -1253,11 +1230,8 @@ clearStart:
     }
     {
         const uint64_t s1Value = call.reg64(s1);
-        call.leave64(a0, 0x903c00ull);
-        call.leave64(a1, s1Value);
-        call.leave(a2, 0xc0);
+        if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts, {argIn64(a0, 0x903c00ull), argIn64(a1, s1Value), argIn(a2, 0xc0)})) return;
     }
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts)) return;
 afterCopyStarts:
     {
         const uint64_t s2Value2 = call.reg64(s2);
@@ -1292,19 +1266,13 @@ clearIndex:
     call.move(s1, s0);
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex)) return;
 afterCopyGroupIndex:
-    call.move(a1, s4);
-    call.move(a0, s1);
-    call.leave(a2, 0x7080);
-    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData)) return;
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s1)), argIn(a2, 0x7080)})) return;
 afterCopyGroupData:
     {
         const uint64_t name = call.reg64(sp);
         const uint32_t size = call.reg(s1) + 0xff707080u;
-        call.leave64(a0, name);
-        call.leave(a1, 0x900000);
-        call.leave(a2, size);
+        if (call.callGuest(8, kFileWritef, kAfterFileWritef, {argIn64(a0, name), argIn(a1, 0x900000), argIn(a2, size)})) return;
     }
-    if (call.callGuest(8, kFileWritef, kAfterFileWritef)) return;
 afterFileWritef:
     return finish();
 }
@@ -1791,101 +1759,37 @@ setIndex:
         return;
     }
 level0:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x12);
-    call.leave(a3, 0x11);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection1)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x12), argIn(a3, 0x11)})) return;
 afterAttractiInsertIndirection1:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x1b);
-    call.leave(a3, 4);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection2)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1b), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection2:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x1c);
-    call.leave(a3, 4);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection3)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection3, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1c), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection3:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x1d);
-    call.leave(a3, 4);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection4)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection4, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1d), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection4:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x1e);
-    call.leave(a3, 4);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection5)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection5, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x1e), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection5:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x24);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection6)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection6, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x24), argIn(a3, 0)})) return;
 afterAttractiInsertIndirection6:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x2c);
-    call.leave(a3, 4);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection7)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection7, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2c), argIn(a3, 4)})) return;
 afterAttractiInsertIndirection7:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x2d);
-    call.leave(a3, 0xb);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection8)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection8, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2d), argIn(a3, 0xb)})) return;
 afterAttractiInsertIndirection8:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x2e);
-    call.leave(a3, 0xb);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection9)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection9, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2e), argIn(a3, 0xb)})) return;
 afterAttractiInsertIndirection9:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x2f);
-    call.leave(a3, 0x17);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection10)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection10, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2f), argIn(a3, 0x17)})) return;
 afterAttractiInsertIndirection10:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x30);
-    call.leave(a3, 0x16);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection11)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection11, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x30), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection11:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x31);
-    call.leave(a3, 0x16);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection12)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection12, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x31), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection12:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x32);
-    call.leave(a3, 0x16);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection13)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection13, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x32), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection13:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x33);
-    call.leave(a3, 8);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection14)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection14, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x33), argIn(a3, 8)})) return;
 afterAttractiInsertIndirection14:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x34);
-    call.leave(a3, 9);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection15)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection15, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x34), argIn(a3, 9)})) return;
 afterAttractiInsertIndirection15:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x35);
-    call.leave(a3, 9);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection16)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection16, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x35), argIn(a3, 9)})) return;
 afterAttractiInsertIndirection16:
     call.move(a0, s0);
     call.move(a1, s1);
@@ -1903,17 +1807,9 @@ level1:
     call.jumpGuest(kAttractiInsertIndirection);
     return;
 level3:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x32);
-    call.leave(a3, 0xe);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection17)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection17, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x32), argIn(a3, 0xe)})) return;
 afterAttractiInsertIndirection17:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x3a);
-    call.leave(a3, 0x25);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection18)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection18, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x3a), argIn(a3, 0x25)})) return;
 afterAttractiInsertIndirection18:
     call.move(a0, s0);
     call.move(a1, s1);
@@ -1923,47 +1819,19 @@ afterAttractiInsertIndirection18:
     call.jumpGuest(kAttractiInsertIndirection);
     return;
 level5:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x24);
-    call.leave(a3, 0x16);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection19)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection19, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x24), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection19:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x25);
-    call.leave(a3, 0x16);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection20)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection20, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x25), argIn(a3, 0x16)})) return;
 afterAttractiInsertIndirection20:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x26);
-    call.leave(a3, 0x15);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection21)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection21, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x26), argIn(a3, 0x15)})) return;
 afterAttractiInsertIndirection21:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x27);
-    call.leave(a3, 0x15);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection22)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection22, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x27), argIn(a3, 0x15)})) return;
 afterAttractiInsertIndirection22:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x28);
-    call.leave(a3, 0xa);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection23)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection23, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x28), argIn(a3, 0xa)})) return;
 afterAttractiInsertIndirection23:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x29);
-    call.leave(a3, 0xa);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection24)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection24, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x29), argIn(a3, 0xa)})) return;
 afterAttractiInsertIndirection24:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    call.leave(a2, 0x2a);
-    call.leave(a3, 0xa);
-    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection25)) return;
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection25, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1)), argIn(a2, 0x2a), argIn(a3, 0xa)})) return;
 afterAttractiInsertIndirection25:
     call.move(a0, s0);
     call.move(a1, s1);

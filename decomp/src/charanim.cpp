@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/GameData.h"
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/Skeleton.h"
 #include "records/animCharInstance.h"
 #include "records/animationOutputBlock.h"
@@ -110,12 +112,8 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
         as<SkeletonStackEntry>(entry)->stackIndex = static_cast<uint16_t>(stackIndex);
         call.leave(v0, v0Value);
         call.leave(v1, entry);
-        call.leave(a0, a0Value);
-        call.leave64(a1, a2Value);
-        call.leave(a3, stackIndex);
-        call.leave(t0, t0Value);
+        call.jumpGuest(kCopyMatrix, {argIn(a0, a0Value), argIn64(a1, a2Value), argIn(a3, stackIndex), argIn(t0, t0Value)});
     }
-    call.jumpGuest(kCopyMatrix);
 }
 // void skeletonTraverse(_hierhead *skel, int set, _animInst *inst): walks the skeleton's nodes with a stack
 // (skeletonPush/Pop; curStackIndex = -1, the root an identity matrix in sp), building each joint's matrix in
@@ -234,10 +232,7 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
 afterMathfUnitMatrix1:
-    call.move(a0, fp);
-    call.leave(a1, 0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush1)) return;
+    if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush1, {argIn64(a0, call.reg64(fp)), argIn(a1, 0), argIn64(a2, call.reg64(sp))})) return;
 afterSkeletonPush1:
     {
         const uint32_t anglesPtr = call.sp() + offsetof(SkeletonTraverseFrame, negAngle0);
@@ -300,9 +295,7 @@ nextNode:
         if (c)
             goto popNext;
     }
-    call.move(a0, s4);
-    call.move(a1, s1);
-    if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty)) return;
+    if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s1))})) return;
 afterAnimationCheckDirty:
     weightChannel = static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(node)->weightChannel)));
     call.leave64(v0, weightChannel);
@@ -482,25 +475,16 @@ afterMathfRotMatrixPRH:
     call.move(a0, s7);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, node + 0x40);
-        call.move(a2, s0);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn(a1, node + 0x40), argIn64(a2, call.reg64(s0))})) return;
     afterMathfMulMatrix1:
-        call.move(a0, s0);
-        call.move(a1, s7);
-        call.leave(a2, node + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s7)), argIn(a2, node + 0x80)})) return;
     afterMathfMulMatrix2:
         call.leave(a0, call.reg(s0) + 0x30);
         goto translate;
     }
-    call.leave(a1, node + 0x40);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3)) return;
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3, {argIn(a1, node + 0x40), argIn64(a2, call.reg64(s0))})) return;
 afterMathfMulMatrix3:
-    call.move(a0, s0);
-    call.move(a1, s7);
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s7))})) return;
 afterMathfCopyMatrix1:
     call.leave(a0, call.reg(s0) + 0x30);
     goto translate;
@@ -509,20 +493,14 @@ checkSecondBind:
     call.move(a0, s7);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, s0);
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a1, call.reg64(s0))})) return;
     afterMathfCopyMatrix2:
-        call.move(a0, s0);
-        call.move(a1, s7);
-        call.leave(a2, node + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s7)), argIn(a2, node + 0x80)})) return;
     }
 afterMathfMulMatrix4:
     call.leave(a0, call.reg(s0) + 0x30);
 translate:
-    call.leave(a2, node + 0x30);
-    call.move(a1, a0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a2, node + 0x30), argIn64(a1, call.reg64(a0))})) return;
 afterMathfAddVector1:
     {
         const uint32_t poppedEntry2 = as<SkeletonTraverseFrame>(call.sp())->poppedEntry;
@@ -565,17 +543,12 @@ afterMathfMulMatrix5:
                 const uint32_t a0Value5 = matrices2 + call.reg(a0);
                 call.leave(v0, matrices2);
                 call.leave(v1, setOffset);
-                call.leave(a0, a0Value5);
-                call.leave(a1, a1Value2);
-                call.leave64(a2, s2Value3);
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6, {argIn(a0, a0Value5), argIn(a1, a1Value2), argIn64(a2, s2Value3)})) return;
             }
-            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6)) return;
         }
     }
 afterMathfMulMatrix6:
-    call.move(a0, s4);
-    call.move(a1, s1);
-    if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
+    if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s1))})) return;
 afterAnimationClearDirty:
     childCount = as<animtransform>(node)->childCount;
     call.leave(v0, childCount);
@@ -626,11 +599,8 @@ afterMathfCopyMatrix3:
                 const uint32_t a0Value6 = matrices3 + call.reg(a0);
                 call.leave(v0, matrices3);
                 call.leave(v1, setOffset2);
-                call.leave(a0, a0Value6);
-                call.leave(a1, a1Value5);
-                call.leave64(a2, s2Value5);
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7, {argIn(a0, a0Value6), argIn(a1, a1Value5), argIn64(a2, s2Value5)})) return;
             }
-            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7)) return;
         }
     }
 afterMathfMulMatrix7:
@@ -666,11 +636,8 @@ afterMathfAddVector2:
         const uint32_t a2Value4 = v0Value8 + sym::animMatStack.address;
         const uint64_t s2Value6 = call.reg64(s2);
         call.leave(v0, v0Value8);
-        call.leave64(a0, s2Value6);
-        call.leave64(a1, a1Value6);
-        call.leave(a2, a2Value4);
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8, {argIn64(a0, s2Value6), argIn64(a1, a1Value6), argIn(a2, a2Value4)})) return;
     }
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8)) return;
 afterMathfMulMatrix8:
     {
         const uint32_t skinIndexBase3 = as<SkeletonTraverseFrame>(call.sp())->skinIndexBase;
@@ -696,11 +663,8 @@ afterMathfMulMatrix8:
                 const uint32_t a0Value8 = matrices4 + call.reg(a0);
                 call.leave(v0, matrices4);
                 call.leave(v1, setOffset3);
-                call.leave(a0, a0Value8);
-                call.leave(a1, a1Value7);
-                call.leave64(a2, s2Value7);
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9, {argIn(a0, a0Value8), argIn(a1, a1Value7), argIn64(a2, s2Value7)})) return;
             }
-            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9)) return;
         }
     }
 afterMathfMulMatrix9:
@@ -755,11 +719,8 @@ afterMathfMulMatrix10:
                 const uint32_t a0Value9 = matrices5 + call.reg(a0);
                 call.leave(v0, matrices5);
                 call.leave(v1, setOffset4);
-                call.leave(a0, a0Value9);
-                call.leave(a1, a1Value9);
-                call.leave64(a2, s2Value9);
+                if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11, {argIn(a0, a0Value9), argIn(a1, a1Value9), argIn64(a2, s2Value9)})) return;
             }
-            if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11)) return;
         }
     }
 afterMathfMulMatrix11:
@@ -774,16 +735,14 @@ afterMathfMulMatrix11:
 pushChildren:
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 16));
 push:
-    call.move(a2, s2);
-    if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush2)) return;
+    if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush2, {argIn64(a2, call.reg64(s2))})) return;
 afterSkeletonPush2:
     call.move(s6, s5);
     call.leave(s5, call.reg(s5) + 1);
 pop:
     call.leave(a0, as<SkeletonTraverseFrame>(call.sp())->poppedEntryPtr);
 popNext:
-    call.leave(a1, as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr);
-    if (call.callGuest(8, kSkeletonPop, kAfterSkeletonPop)) return;
+    if (call.callGuest(8, kSkeletonPop, kAfterSkeletonPop, {argIn(a1, as<SkeletonTraverseFrame>(call.sp())->poppedNodePtr)})) return;
 afterSkeletonPop:
     poppedNode2 = as<SkeletonTraverseFrame>(call.sp())->poppedNode;
     call.leave(s1, poppedNode2);

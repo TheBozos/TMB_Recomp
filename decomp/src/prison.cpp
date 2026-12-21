@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "records/hiertranslate.h"
@@ -146,8 +148,7 @@ TMB_ROUTINE(0x125740, "startShockingPed__6Prison", calls, none)
 {
     const uint32_t prison = call.arg(0);
     using namespace drs_prison;
-    call.leave(a0, prison + kElectrocution);
-    call.jumpGuest(kStartShocking);
+    call.jumpGuest(kStartShocking, {argIn(a0, prison + kElectrocution)});
 }
 TMB_WAITS(0x125740);
 
@@ -157,8 +158,7 @@ TMB_ROUTINE(0x1589f8, "prisonUpdateGatesOpenBridgeDown__6Prison", calls, none)
 {
     const uint32_t prison = call.arg(0);
     using namespace drs_prison;
-    call.leave(a0, prison + kLevelSound);
-    call.jumpGuest(kUpdateFoldingRampSound);
+    call.jumpGuest(kUpdateFoldingRampSound, {argIn(a0, prison + kLevelSound)});
 }
 TMB_WAITS(0x1589f8);
 
@@ -166,8 +166,7 @@ TMB_WAITS(0x1589f8);
 TMB_ROUTINE(0x159910, "unlockCar__6Prison", calls, none)
 {
     using namespace drs_prison;
-    call.leave(a0, sym::s_prisonCarUnlock);
-    call.jumpGuest(kCarUnlockStartUnlock);
+    call.jumpGuest(kCarUnlockStartUnlock, {argIn(a0, sym::s_prisonCarUnlock)});
 }
 
 // void ElectrocutionPeds::cleanup(void): its point light (+0x10), if any, destroyed (plightDestroy, a tail jump).
@@ -191,8 +190,7 @@ TMB_ROUTINE(0x159920, "cleanupOnShutdown__6Prison", calls, none)
     {
     case 0:
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, call.reg(a0) + kElectrocution);
-        if (call.callGuest(8, kElectrocutionCleanup, kCleaned))
+        if (call.callGuest(8, kElectrocutionCleanup, kCleaned, {argIn(a0, call.reg(a0) + kElectrocution)}))
             return;
         break;
     case kCleaned:
@@ -264,8 +262,7 @@ TMB_ROUTINE(0x158f90, "prisonGuardTowerDestroyed__6Prison", calls, none)
         call.leave(a0, self + handle);
         if (set == 0)
             return false;
-        call.leave(a1, 1);
-        return call.callGuest(8, callee, back);
+        return call.callGuest(8, callee, back, {argIn(a1, 1)});
     };
     switch (call.from)
     {
@@ -331,14 +328,12 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
             if (set == 0)
                 return false;
             call.leave(s1, self + handle);
-            call.move(a0, s1);
-            if (call.callGuest(8, kAnimationIsRunning, askBack))
+            if (call.callGuest(8, kAnimationIsRunning, askBack, {argIn64(a0, call.reg64(s1))}))
                 return true;
         }
         if (call.reg64(v0) == 0)
             return false;
-        call.move(a0, s1);
-        return call.callGuest(8, kAnimationPause, pauseBack);
+        return call.callGuest(8, kAnimationPause, pauseBack, {argIn64(a0, call.reg64(s1))});
     };
     const auto start = [&](uint32_t handle, uint32_t back) {
         const uint32_t set = call.read<uint32_t>(self + handle);
@@ -346,8 +341,7 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
         call.leave(a0, self + handle);
         if (set == 0)
             return false;
-        call.leave(a1, 1);
-        return call.callGuest(8, kAnimationStart, back);
+        return call.callGuest(8, kAnimationStart, back, {argIn(a1, 1)});
     };
     switch (call.from)
     {
@@ -360,8 +354,7 @@ TMB_ROUTINE(0x158908, "prisonUpdateGatesOpenBridgeMovingDown__6Prison", calls, n
         call.leave(v0, side);
         if (side == 0)
             return close();
-        call.leave(a0, self + kSideGates);
-        if (call.callGuest(8, kAnimationIsRunning, kSideAsked))
+        if (call.callGuest(8, kAnimationIsRunning, kSideAsked, {argIn(a0, self + kSideGates)}))
             return;
         [[fallthrough]];
     }
@@ -734,9 +727,7 @@ TMB_ROUTINE(0x157e80, "prisonAddNode__6PrisoniP9_hierhead", calls, none)
     // Keeps the node at prison + offset, then switches it off.
     auto switchOff = [&](uint32_t offset) {
         call.write<uint32_t>(prison + offset, node);
-        call.leave(a1, 0);
-        call.leave(a0, node);
-        call.jumpGuest(kHierSetSwitch);
+        call.jumpGuest(kHierSetSwitch, {argIn(a1, 0), argIn(a0, node)});
     };
     if (id < 10203)
     {
@@ -744,18 +735,14 @@ TMB_ROUTINE(0x157e80, "prisonAddNode__6PrisoniP9_hierhead", calls, none)
         {
             const uint32_t game = sdata->game;
             call.leave(v0, game);
-            call.leave(a2, node);
-            call.leave(a0, game + kBlimp);
-            call.jumpGuest(kBlimpAddEpNode);
+            call.jumpGuest(kBlimpAddEpNode, {argIn(a2, node), argIn(a0, game + kBlimp)});
             return;
         }
         if (id == 10016 || (id < 10017 && id == 10014))
         {
             const uint32_t game = sdata->game;
             call.leave(v0, game);
-            call.leave(a1, node);
-            call.leave(a0, game + kHelicopters);
-            call.jumpGuest(kAddHeliEpNode);
+            call.jumpGuest(kAddHeliEpNode, {argIn(a1, node), argIn(a0, game + kHelicopters)});
             return;
         }
         if (id < 10017)
@@ -784,11 +771,8 @@ TMB_ROUTINE(0x157e80, "prisonAddNode__6PrisoniP9_hierhead", calls, none)
             const uint32_t a0Value = call.read<uint32_t>(table + reread);
             call.leave(v0, slot);
             call.leave(v1, reread);
-            call.leave(a0, a0Value);
-            call.leave(a1, 0);
-            call.leave(a2, tablePlusReread);
+            call.jumpGuest(kHierSetSwitch, {argIn(a0, a0Value), argIn(a1, 0), argIn(a2, tablePlusReread)});
         }
-        call.jumpGuest(kHierSetSwitch);
         return;
     }
     if (id < 10215)
@@ -893,8 +877,7 @@ waved:
             if (call.callGuest(8, kParticleKillFx, kKilledPort))
                 return;
         killedPort:
-            call.leave(a0, sdata->starbHandle);
-            if (call.callGuest(8, kParticleKillFx, kKilledStarb))
+            if (call.callGuest(8, kParticleKillFx, kKilledStarb, {argIn(a0, sdata->starbHandle)}))
                 return;
         killedStarb:
             sdata->portHandle = call.reg(s1);
@@ -1020,9 +1003,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
     {
         if (flags != 0)
         {
-            call.leave(a0, as<Prison>(self)->craneSwitch);
-            call.leave(a1, 1);
-            if (call.callGuest(8, kHierSetSwitch, kSwitched))
+            if (call.callGuest(8, kHierSetSwitch, kSwitched, {argIn(a0, as<Prison>(self)->craneSwitch), argIn(a1, 1)}))
                 return;
         switched:
             call.leave(a0, as<Prison>(self)->craneFlags);
@@ -1042,9 +1023,7 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
             if (call.callGuest(8, kAnimationGetHandle, kGotFirst))
                 return;
         gotFirst:
-            call.leave(a0, call.sp());
-            call.leave(a1, 1);
-            if (call.callGuest(8, kAnimationStart, kStartedFirst))
+            if (call.callGuest(8, kAnimationStart, kStartedFirst, {argIn(a0, call.sp()), argIn(a1, 1)}))
                 return;
         startedFirst:
             call.leave(a0, call.sp() + offsetof(PrisonPrisonTriggerCraneDestructFrame, firstSoundX));
@@ -1065,18 +1044,12 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
             if (call.callGuest(8, kAnimationGetHandle, kGotSecond))
                 return;
         gotSecond:
-            call.leave(a0, call.sp());
-            call.leave(a1, 1);
-            if (call.callGuest(8, kAnimationStart, kStartedSecond))
+            if (call.callGuest(8, kAnimationStart, kStartedSecond, {argIn(a0, call.sp()), argIn(a1, 1)}))
                 return;
         startedSecond:
             call.leave(a0, call.sp() + offsetof(PrisonPrisonTriggerCraneDestructFrame, secondSoundX));
         }
-        call.leave(a1, 0);
-        call.leave(a2, 0x41);
-        call.leave(a3, 300);
-        call.leave(t0, 1200);
-        if (call.callGuest(8, kPlaySound, kSounded))
+        if (call.callGuest(8, kPlaySound, kSounded, {argIn(a1, 0), argIn(a2, 0x41), argIn(a3, 300), argIn(t0, 1200)}))
             return;
     sounded:
         call.leave(v0, 1);
@@ -1154,24 +1127,21 @@ moved:
         call.leave(a0, self + 0x20);
         if (as<Prison>(self)->sideGatesAnim[0].charInstance != 0)
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kAnimationStart, kStartedSideGates))
+            if (call.callGuest(8, kAnimationStart, kStartedSideGates, {argIn(a1, 1)}))
                 return;
         }
     startedSideGates:
         call.leave(a0, self + 0x50);
         if (as<Prison>(self)->gateLeftAnim[0].charInstance != 0)
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kAnimationStart, kStartedGateLeft))
+            if (call.callGuest(8, kAnimationStart, kStartedGateLeft, {argIn(a1, 1)}))
                 return;
         }
     startedGateLeft:
         call.leave(a0, self + 0x5c);
         if (as<Prison>(self)->gateRightAnim[0].charInstance != 0)
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kAnimationStart, kStartedGateRight))
+            if (call.callGuest(8, kAnimationStart, kStartedGateRight, {argIn(a1, 1)}))
                 return;
         }
     startedGateRight:
@@ -1200,17 +1170,14 @@ moved:
         call.leave(v1, state);
         if (state != 2)
         {
-            call.leave(a0, self + 0x14);
-            if (call.callGuest(8, kAnimationIsRunning, kCheckedFirst))
+            if (call.callGuest(8, kAnimationIsRunning, kCheckedFirst, {argIn(a0, self + 0x14)}))
                 return;
         checkedFirst:
             animationIsRunning = call.reg(v0);
             if (animationIsRunning != 0)
                 goto second;
         }
-        call.leave(a0, as<Prison>(self)->doorSwitchNodeA);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchedFirst))
+        if (call.callGuest(8, kHierSetSwitch, kSwitchedFirst, {argIn(a0, as<Prison>(self)->doorSwitchNodeA), argIn(a1, 1)}))
             return;
     switchedFirst:
     }
@@ -1233,17 +1200,14 @@ second:
         call.leave(v1, state2);
         if (state2 != 2)
         {
-            call.leave(a0, self + 0x14);
-            if (call.callGuest(8, kAnimationIsRunning, kCheckedSecond))
+            if (call.callGuest(8, kAnimationIsRunning, kCheckedSecond, {argIn(a0, self + 0x14)}))
                 return;
         checkedSecond:
             animationIsRunningResult = call.reg(v0);
             if (animationIsRunningResult != 0)
                 goto done;
         }
-        call.leave(a0, as<Prison>(self)->doorSwitchNodeB);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kSwitchedSecond))
+        if (call.callGuest(8, kHierSetSwitch, kSwitchedSecond, {argIn(a0, as<Prison>(self)->doorSwitchNodeB), argIn(a1, 1)}))
             return;
     switchedSecond:
     }
@@ -1328,16 +1292,14 @@ allocated0:
     allocPedDbId = call.reg(v0);
     f[21] = 0xc1fd999au; // -31.7
     as<ElectrocutionPeds>(call.reg(s0))->peds[0] = allocPedDbId;
-    call.leave(a0, 0xc08);
-    if (call.callGuest(8, kAllocPedDbId, kAllocated1))
+    if (call.callGuest(8, kAllocPedDbId, kAllocated1, {argIn(a0, 0xc08)}))
         return;
 allocated1:
     allocPedDbIdResult = call.reg(v0);
     call.leave(at, 0x3fc00000u);
     f[20] = 0x3fc00000u; // 1.5
     as<ElectrocutionPeds>(call.reg(s0))->peds[1] = allocPedDbIdResult;
-    call.leave(a0, 0xc08);
-    if (call.callGuest(8, kAllocPedDbId, kAllocated2))
+    if (call.callGuest(8, kAllocPedDbId, kAllocated2, {argIn(a0, 0xc08)}))
         return;
 allocated2:
     allocPedDbIdResult2 = call.reg(v0);
@@ -1347,8 +1309,7 @@ allocated2:
     // type: s3 GameConst 0x3060
     call.leave(a0, 0);
 loop:
-    call.leave(a1, 100);
-    if (call.callGuest(8, kMathfRand, kRolled))
+    if (call.callGuest(8, kMathfRand, kRolled, {argIn(a1, 100)}))
         return;
 rolled:
     mathfRand = call.reg(v0);
@@ -1525,17 +1486,10 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
 checked:
     // type: s2 Fx
     f[12] = as<Fx>(fx)->emitRate;
-    call.move(a2, s0);
-    call.leave(a1, as<Prison>(self)->state);
-    call.move(a3, s1);
-    call.move(t0, v0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kLevelSound, kSounded))
+    if (call.callGuest(8, kLevelSound, kSounded, {argIn64(a2, call.reg64(s0)), argIn(a1, as<Prison>(self)->state), argIn64(a3, call.reg64(s1)), argIn64(t0, call.reg64(v0)), argIn64(a0, call.reg64(s3))}))
         return;
 sounded:
-    call.leave(a1, as<Prison>(call.reg(s5) - 0xd4)->electrocutionPeds[0].timer);
-    call.move(a0, s3);
-    if (call.callGuest(8, kElectrocutionSound, kElectrocutionSounded))
+    if (call.callGuest(8, kElectrocutionSound, kElectrocutionSounded, {argIn(a1, as<Prison>(call.reg(s5) - 0xd4)->electrocutionPeds[0].timer), argIn64(a0, call.reg64(s3))}))
         return;
 electrocutionSounded:
     {
@@ -1578,8 +1532,7 @@ electrocutionSounded:
                 return;
             goto stateDone;
         default:
-            call.leave(a0, target);
-            call.jumpGuest(target);
+            call.jumpGuest(target, {argIn(a0, target)});
             return;
         }
     }
@@ -1599,18 +1552,14 @@ gatesUpDone:
         if (healthStandCount == 0)
             goto stateDone;
         fieldAt<&HealthStands::healthStandCount>(base + 0x60c0) = 0;
-        call.leave(a1, 1);
-        call.leave(a0, game + 0x19be40);
-        if (call.callGuest(8, kHidePickups, kHidden))
+        if (call.callGuest(8, kHidePickups, kHidden, {argIn(a1, 1), argIn(a0, game + 0x19be40)}))
             return;
     }
 stateDone:
-    call.move(a0, s4);
-    if (call.callGuest(8, kCraneDestruct, kCraneDone))
+    if (call.callGuest(8, kCraneDestruct, kCraneDone, {argIn64(a0, call.reg64(s4))}))
         return;
 craneDone:
-    call.move(a0, s5);
-    if (call.callGuest(8, kElectrocutionUpdate, kPedsDone))
+    if (call.callGuest(8, kElectrocutionUpdate, kPedsDone, {argIn64(a0, call.reg64(s5))}))
         return;
 pedsDone:
     call.leave(a0, sym::s_prisonCarUnlock);
@@ -1747,9 +1696,7 @@ rightLoop:
     as<Prison>(self)->craneRightCounter = counter;
     if (call.reg(v1) == 0)
     {
-        call.leave(a0, as<Prison>(self)->craneRightSwitchNode);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kRightSwitched))
+        if (call.callGuest(8, kHierSetSwitch, kRightSwitched, {argIn(a0, as<Prison>(self)->craneRightSwitchNode), argIn(a1, 1)}))
             return;
     }
 rightSwitched:
@@ -1795,9 +1742,7 @@ leftLoop:
     as<Prison>(self)->craneLeftCounter = counter;
     if (call.reg(v1) == 0)
     {
-        call.leave(a0, as<Prison>(self)->craneLeftSwitchNode);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kLeftSwitched))
+        if (call.callGuest(8, kHierSetSwitch, kLeftSwitched, {argIn(a0, as<Prison>(self)->craneLeftSwitchNode), argIn(a1, 1)}))
             return;
     }
 leftSwitched:
@@ -1957,8 +1902,7 @@ docked:
     call.leave(a0, self + 0x2c);
     if (charInstance != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kStarted2c))
+        if (call.callGuest(8, kAnimationStart, kStarted2c, {argIn(a1, 1)}))
             return;
     }
 started2c:
@@ -1967,8 +1911,7 @@ started2c:
     call.leave(a0, self + 0x38);
     if (charInstance2 != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kStarted38))
+        if (call.callGuest(8, kAnimationStart, kStarted38, {argIn(a1, 1)}))
             return;
     }
 started38:
@@ -1977,8 +1920,7 @@ started38:
     call.leave(a0, self + 0x44);
     if (charInstance3 != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kStarted44))
+        if (call.callGuest(8, kAnimationStart, kStarted44, {argIn(a1, 1)}))
             return;
     }
 started44:
@@ -1986,13 +1928,11 @@ started44:
     call.leave(a0, dockSwitchNode);
     if (dockSwitchNode != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kSwitched4))
+        if (call.callGuest(8, kHierSetSwitch, kSwitched4, {argIn(a1, 1)}))
             return;
     }
 switched4:
-    call.move(a0, s2);
-    if (call.callGuest(8, kUpdateTransitionPoints, kTransitioned))
+    if (call.callGuest(8, kUpdateTransitionPoints, kTransitioned, {argIn64(a0, call.reg64(s2))}))
         return;
 transitioned:
     {
@@ -2112,8 +2052,7 @@ switch8:
 switch8Loaded:
     if (call.reg(a0) != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierSetSwitch, kSwitched8))
+        if (call.callGuest(8, kHierSetSwitch, kSwitched8, {argIn(a1, 1)}))
             return;
     }
 switched8:
@@ -2121,8 +2060,7 @@ switched8:
     call.leave(v0, charInstance4);
     if (charInstance4 != 0)
     {
-        call.leave(a0, self + 0x20);
-        if (call.callGuest(8, kAnimationIsRunning, kSideGatesChecked))
+        if (call.callGuest(8, kAnimationIsRunning, kSideGatesChecked, {argIn(a0, self + 0x20)}))
             return;
     sideGatesChecked:
         animationIsRunning = call.reg(v0);
@@ -2133,15 +2071,13 @@ switched8:
         call.leave(s0, self + 0x50);
         if (charInstance5 != 0)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kAnimationIsRunning, kGate50Checked))
+            if (call.callGuest(8, kAnimationIsRunning, kGate50Checked, {argIn64(a0, call.reg64(s0))}))
                 return;
         gate50Checked:
             animationIsRunningResult = call.reg(v0);
             if (animationIsRunningResult != 0)
             {
-                call.move(a0, s0);
-                if (call.callGuest(8, kAnimationPause, kGate50Paused))
+                if (call.callGuest(8, kAnimationPause, kGate50Paused, {argIn64(a0, call.reg64(s0))}))
                     return;
             }
         }
@@ -2151,8 +2087,7 @@ switched8:
         call.leave(s0, self + 0x5c);
         if (charInstance6 == 0)
             goto done;
-        call.move(a0, s0);
-        if (call.callGuest(8, kAnimationIsRunning, kGate5cChecked))
+        if (call.callGuest(8, kAnimationIsRunning, kGate5cChecked, {argIn64(a0, call.reg64(s0))}))
             return;
     gate5cChecked:
         animationIsRunningResult2 = call.reg(v0);
@@ -2265,47 +2200,19 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     }
     if (call.callGuest(8, kAnimationGetHandle, kHandle1)) return;
 handle1:
-    call.leave(a0, self + 0x20);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 3);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle3)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle3, {argIn(a0, self + 0x20), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 3)})) return;
 handle3:
-    call.leave(a0, self + 0x2c);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 4);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle4)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle4, {argIn(a0, self + 0x2c), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 4)})) return;
 handle4:
-    call.leave(a0, self + 0x38);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 5);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle5)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle5, {argIn(a0, self + 0x38), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 5)})) return;
 handle5:
-    call.leave(a0, self + 0x44);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 6);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle6)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle6, {argIn(a0, self + 0x44), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 6)})) return;
 handle6:
-    call.leave(a0, self + 0x50);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 7);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle7)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle7, {argIn(a0, self + 0x50), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 7)})) return;
 handle7:
-    call.leave(a0, self + 0x5c);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 8);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle8)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle8, {argIn(a0, self + 0x5c), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 8)})) return;
 handle8:
-    call.move(a0, s0);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 9);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle9)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle9, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 9)})) return;
 handle9:
     charInstance = as<Prison>(self)->bridgeAnim[0].charInstance;
     call.leave(v0, charInstance);
@@ -2319,17 +2226,12 @@ handle9:
             f[12] = 0x3f800000u;
             const uint64_t handle = call.reg64(s0);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, handle);
+            if (call.callGuest(8, kAnimationSetToFrame, kFrame9, {argIn64(a0, handle)})) return;
         }
-        if (call.callGuest(8, kAnimationSetToFrame, kFrame9)) return;
     frame9:
         call.leave(s0, self + 0x74);
     }
-    call.leave(a1, 0x1450);
-    call.move(a0, s0);
-    call.leave(a2, 0);
-    call.leave(a3, 0xa);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle10)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle10, {argIn(a1, 0x1450), argIn64(a0, call.reg64(s0)), argIn(a2, 0), argIn(a3, 0xa)})) return;
 handle10:
     charInstance2 = as<Prison>(self)->bridge2Anim[0].charInstance;
     call.leave(v0, charInstance2);
@@ -2344,9 +2246,8 @@ handle10:
             f[12] = 0x3f800000u;
             const uint64_t handle2 = call.reg64(s0);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, handle2);
+            if (call.callGuest(8, kAnimationSetToFrame, kFrame10, {argIn64(a0, handle2)})) return;
         }
-        if (call.callGuest(8, kAnimationSetToFrame, kFrame10)) return;
     frame10:
         call.leave(s0, self + 0x80);
         // type: s0 Prison 0x80
@@ -2362,11 +2263,7 @@ handle10:
     while (true)
     {
 sixHandles:
-        call.move(a0, s0);
-        call.leave(a1, 0x1450);
-        call.leave(a2, 0);
-        call.leave(a3, loopIndex + 0xb);
-        if (call.callGuest(8, kAnimationGetHandle, kHandleOfSix)) return;
+        if (call.callGuest(8, kAnimationGetHandle, kHandleOfSix, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, loopIndex + 0xb)})) return;
     handleOfSix:
         charInstance3 = as<AnimHandle>(handleChecked)->charInstance;
         call.leave(v0, charInstance3);
@@ -2381,9 +2278,8 @@ sixHandles:
                 f[12] = 0x3f800000u;
                 const uint64_t handle11 = call.reg64(s0);
                 call.leave(at, 0x3f800000);
-                call.leave64(a0, handle11);
+                if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix, {argIn64(a0, handle11)})) return;
             }
-            if (call.callGuest(8, kAnimationSetToFrame, kFrameOfSix)) return;
         frameOfSix:
             call.leave(s3, loopIndex + 1);
             loopIndex = call.reg(s3);
@@ -2396,11 +2292,7 @@ sixHandles:
             break;
         if (call.checkpoint(32, kSixHandles)) return;
     }
-    call.move(a0, s4);
-    call.leave(a1, 0x1450);
-    call.leave(a2, 0);
-    call.leave(a3, 0x14);
-    if (call.callGuest(8, kAnimationGetHandle, kHandle20)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kHandle20, {argIn64(a0, call.reg64(s4)), argIn(a1, 0x1450), argIn(a2, 0), argIn(a3, 0x14)})) return;
 handle20:
     charInstance4 = as<Prison>(self)->bridge2Anim[0].charInstance;
     call.leave(v0, charInstance4);
@@ -2410,28 +2302,22 @@ handle20:
             f[12] = 0x3f800000u;
             const uint64_t handle12 = call.reg64(s4);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, handle12);
+            if (call.callGuest(8, kAnimationSetToFrame, kFrame20, {argIn64(a0, handle12)})) return;
         }
-        if (call.callGuest(8, kAnimationSetToFrame, kFrame20)) return;
     }
 frame20:
-    call.move(a0, s1);
-    if (call.callGuest(8, kPrisonInitForReplay, kReplayInit)) return;
+    if (call.callGuest(8, kPrisonInitForReplay, kReplayInit, {argIn64(a0, call.reg64(s1))})) return;
 replayInit:
-    call.move(a0, s5);
-    if (call.callGuest(8, kElectrocutionPedsInitAfter, kPedsInit)) return;
+    if (call.callGuest(8, kElectrocutionPedsInitAfter, kPedsInit, {argIn64(a0, call.reg64(s5))})) return;
 pedsInit:
     {
         const uint32_t game = sdata->game;
         const uint32_t a0Value4 = game + 0x19be40u;
         call.leave(v0, game);
-        call.leave(a0, a0Value4);
-        call.leave(a1, 0);
+        if (call.callGuest(8, kHidePickupsOutsideOfBoat, kPickupsHidden, {argIn(a0, a0Value4), argIn(a1, 0)})) return;
     }
-    if (call.callGuest(8, kHidePickupsOutsideOfBoat, kPickupsHidden)) return;
 pickupsHidden:
-    call.move(a0, s6);
-    if (call.callGuest(8, kInitPrisonLevelSound, kSoundInit)) return;
+    if (call.callGuest(8, kInitPrisonLevelSound, kSoundInit, {argIn64(a0, call.reg64(s6))})) return;
 soundInit:
     {
         const uint32_t game2 = sdata->game;
@@ -2522,54 +2408,43 @@ clocked:
         const uint32_t innerDoorClock3 = innerDoorClock + call.reg(v0);
         as<Prison>(self)->innerDoorClock = innerDoorClock3;
         call.leave(v1, innerDoorClock3);
-        call.leave(a0, 0x4000);
-        call.leave(a1, 1);
+        if (call.callGuest(8, kInputGetInput, kButton1000, {argIn(a0, 0x4000), argIn(a1, 1)})) return;
     }
-    if (call.callGuest(8, kInputGetInput, kButton1000)) return;
 button1000:
     call.leave(a0, 0x1000);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kButton2000)) return;
+        if (call.callGuest(8, kInputGetInput, kButton2000, {argIn(a1, 1)})) return;
     button2000:
         call.leave(a0, 0x2000);
         if (call.reg64(v0) == 0)
             goto readGame;
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kButton8000)) return;
+        if (call.callGuest(8, kInputGetInput, kButton8000, {argIn(a1, 1)})) return;
     button8000:
         call.leave64(a0, 0 | 0x8000ull);
         if (call.reg64(v0) == 0)
             goto readGame;
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kButton100)) return;
+        if (call.callGuest(8, kInputGetInput, kButton100, {argIn(a1, 1)})) return;
     button100:
         call.leave(a0, 0x100);
         if (call.reg64(v0) == 0)
             goto readGame;
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kButton400)) return;
+        if (call.callGuest(8, kInputGetInput, kButton400, {argIn(a1, 1)})) return;
     button400:
         call.leave(a0, 0x400);
         if (call.reg64(v0) == 0)
             goto readGame;
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kButton800)) return;
+        if (call.callGuest(8, kInputGetInput, kButton800, {argIn(a1, 1)})) return;
     button800:
         call.leave(v1, sdata->game);
         if (call.reg64(v0) != 0)
             goto mode;
-        call.leave(a0, 0x800);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kButton200)) return;
+        if (call.callGuest(8, kInputGetInput, kButton200, {argIn(a0, 0x800), argIn(a1, 1)})) return;
     button200:
         call.leave(v1, sdata->game);
         if (call.reg64(v0) != 0)
             goto mode;
-        call.leave(a0, 0x200);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kInputGetInput, kCheatChecked)) return;
+        if (call.callGuest(8, kInputGetInput, kCheatChecked, {argIn(a0, 0x200), argIn(a1, 1)})) return;
     cheatChecked:
         call.leave(v1, sdata->game);
         if (call.reg64(v0) != 0)
@@ -2649,8 +2524,7 @@ openMain:
     call.leave(a0, self + 0x14);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kMainDoorStarted)) return;
+        if (call.callGuest(8, kAnimationStart, kMainDoorStarted, {argIn(a1, 1)})) return;
     }
 mainDoorStarted:
     call.leave(s0, self + 0x80);
@@ -2658,9 +2532,7 @@ mainDoorStarted:
     while (true)
     {
 door:
-        call.move(a0, s0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kAnimationStart, kDoorStarted)) return;
+        if (call.callGuest(8, kAnimationStart, kDoorStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
     doorStarted:
         call.leave(s1, call.reg(s1) - 0x1);
         call.leave(s0, call.reg(s0) + 0xc);
@@ -2695,9 +2567,7 @@ door:
         // type: v0 Vehicle
         call.leave(a3, as<Vehicle>(call.reg(v0))->carId);
         // type: v0 Vehicle
-        call.leave(a2, as<Vehicle>(call.reg(v0))->vehicleKind);
-        call.leave(a1, 2);
-        if (call.callGuest(8, kSetAICar, kCar2Set)) return;
+        if (call.callGuest(8, kSetAICar, kCar2Set, {argIn(a2, as<Vehicle>(call.reg(v0))->vehicleKind), argIn(a1, 2)})) return;
     car2Set:
         {
             const uint32_t game2 = sdata->game;
@@ -2714,8 +2584,7 @@ door:
             // type: v0 Vehicle
             call.leave(a3, as<Vehicle>(aiVehicles2)->carId);
             // type: v0 Vehicle
-            call.leave(a2, as<Vehicle>(aiVehicles2)->vehicleKind);
-            if (call.callGuest(8, kSetAICar, kCar3Set)) return;
+            if (call.callGuest(8, kSetAICar, kCar3Set, {argIn(a2, as<Vehicle>(aiVehicles2)->vehicleKind)})) return;
         car3Set:
             {
                 const uint32_t game3 = sdata->game;
@@ -3522,12 +3391,9 @@ ped:
     call.leave(s3, call.reg(s3) - 0x1);
     call.leave(s0, hierCsPool + 0x70);
     hierCsPool = call.reg(s0);
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationStart, kPedStarted)) return;
+    if (call.callGuest(8, kAnimationStart, kPedStarted, {argIn64(a0, call.reg64(s0))})) return;
 pedStarted:
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kAnimationLoop, kPedLooped)) return;
+    if (call.callGuest(8, kAnimationLoop, kPedLooped, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
 pedLooped:
     call.leave(at, 0x40000000); // 2.0f
     f[12] = 0x40000000u;
@@ -3586,8 +3452,7 @@ chair:
         call.leave(a0, 0);
         if (bozo::fcond(ctx))
         {
-            call.leave(a1, 4);
-            if (call.callGuest(8, kMathfRand, kFromPoint)) return;
+            if (call.callGuest(8, kMathfRand, kFromPoint, {argIn(a1, 4)})) return;
         fromPoint:
             call.leave(s0, 0);
             hierCsPool = call.reg(s0);
@@ -3674,15 +3539,8 @@ chair:
                 const uint32_t arcEndPtr = as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr;
                 const uint64_t a1Value = call.reg64(sp);
                 call.leave(at, 0x3f000000);
-                call.leave(a0, arcEndPtr);
-                call.leave64(a1, a1Value);
-                call.leave64(a2, 0x40ff8080ull);
-                call.leave64(a3, 0x40ff8080ull);
-                call.leave64(t0, count);
-                call.leave64(t1, seed);
-                call.leave(t2, 1);
+                if (call.callGuest(8, kParticleElectricArc, kArcMade, {argIn(a0, arcEndPtr), argIn64(a1, a1Value), argIn64(a2, 0x40ff8080ull), argIn64(a3, 0x40ff8080ull), argIn64(t0, count), argIn64(t1, seed), argIn(t2, 1)})) return;
             }
-            if (call.callGuest(8, kParticleElectricArc, kArcMade)) return;
         arcMade:
             s_boltLight = sdata->s_boltLight;
             call.leave(v1, s_boltLight);
@@ -3714,9 +3572,7 @@ chair:
         {
             f[12] = 0x3e99999au; // 0.3f
             f[13] = 0;
-            call.leave(a1, 0x3e);
-            call.leave(a2, 0);
-            if (call.callGuest(8, kParticleCreateFx, kSparkMade)) return;
+            if (call.callGuest(8, kParticleCreateFx, kSparkMade, {argIn(a1, 0x3e), argIn(a2, 0)})) return;
         sparkMade:
             {
                 const uint32_t sparkLight_844 = sdata->sparkLight_844;
@@ -3747,9 +3603,7 @@ chair:
             }
             if (call.callGuest(8, kAnimationStart, kJoltStarted)) return;
         joltStarted:
-            call.move(a0, s0);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kAnimationLoop, kJoltOnce)) return;
+            if (call.callGuest(8, kAnimationLoop, kJoltOnce, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
         joltOnce:
             {
                 f[12] = 0x3f800000u;
@@ -3845,14 +3699,12 @@ ended:
     }
     if (bozo::fcond(ctx))
     {
-        call.leave(a0, as<ElectrocutionPeds>(self)->light);
-        if (call.callGuest(8, kPlightDestroy, kLightDestroyed)) return;
+        if (call.callGuest(8, kPlightDestroy, kLightDestroyed, {argIn(a0, as<ElectrocutionPeds>(self)->light)})) return;
     lightDestroyed:
         call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
         goto restore;
     }
-    call.leave(a0, as<ElectrocutionPeds>(self)->light);
-    if (call.callGuest(8, kPlightSetRange, kDone)) return;
+    if (call.callGuest(8, kPlightSetRange, kDone, {argIn(a0, as<ElectrocutionPeds>(self)->light)})) return;
 done:
     call.leave64(ra, as<ElectrocutionPedsUpdateFrame>(call.sp())->savedRa);
 restore:

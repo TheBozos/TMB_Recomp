@@ -7,6 +7,8 @@
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
 #include "records/Vu1ObjData.h"
@@ -355,9 +357,7 @@ TMB_ROUTINE(0x13c088, "updateEnergyAndTurbo__3Hud", calls, none)
         call.leave(a1, 0);
         if (!bozo::fcond(ctx))
         {
-            call.leave(a0, as<Hud>(hud)->turboBarSwitch);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetSwitch, kEnergyHidden))
+            if (call.callGuest(8, kSetSwitch, kEnergyHidden, {argIn(a0, as<Hud>(hud)->turboBarSwitch), argIn(a1, 0)}))
                 return;
             break;
         }
@@ -470,8 +470,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
             as<hierswitch>(overheatElement)->selected = 1;
             return finish();
         }
-        call.leave(a0, as<Vehicle>(call.reg(s0))->machineGunHeat);
-        if (call.callGuest(8, kLitodp, kHeat))
+        if (call.callGuest(8, kLitodp, kHeat, {argIn(a0, as<Vehicle>(call.reg(s0))->machineGunHeat)}))
             return;
         [[fallthrough]];
     }
@@ -482,15 +481,11 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
             return;
         [[fallthrough]];
     case kLimit:
-        call.leave64(a1, kThreeQuarters);
-        call.move(a0, v0);
-        if (call.callGuest(8, kDpmul, kScaled))
+        if (call.callGuest(8, kDpmul, kScaled, {argIn64(a1, kThreeQuarters), argIn64(a0, call.reg64(v0))}))
             return;
         [[fallthrough]];
     case kScaled:
-        call.move(a0, s0);
-        call.move(a1, v0);
-        if (call.callGuest(8, kDpcmp, kCompared))
+        if (call.callGuest(8, kDpcmp, kCompared, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))}))
             return;
         [[fallthrough]];
     case kCompared:
@@ -626,10 +621,7 @@ TMB_ROUTINE(0x13d4d8, "InitBeforeDbLoad__3Hudi", calls, none)
         [[fallthrough]];
     }
     case kView:
-        call.move(a0, v0);
-        call.leave(a1, call.sp());
-        call.leave(a2, call.sp() | 4);
-        if (call.callGuest(8, kGetCenter, kCentred))
+        if (call.callGuest(8, kGetCenter, kCentred, {argIn64(a0, call.reg64(v0)), argIn(a1, call.sp()), argIn(a2, call.sp() | 4)}))
             return;
         [[fallthrough]];
     case kCentred:
@@ -931,12 +923,7 @@ afterViewIsRearLargeActive:
     call.leave(s1, 0x54);
 L_140204:
     call.leave(s0, 9);
-    call.leave(a0, 1);
-    call.leave(a1, call.reg(a1) - 0x1);
-    call.leave(a2, 6);
-    call.leave(a3, 1);
-    call.leave(t0, 6);
-    if (call.callGuest(8, kFontSetCharSizesInPixels, kAfterFontSetCharSizesInPixels2))
+    if (call.callGuest(8, kFontSetCharSizesInPixels, kAfterFontSetCharSizesInPixels2, {argIn(a0, 1), argIn(a1, call.reg(a1) - 0x1), argIn(a2, 6), argIn(a3, 1), argIn(t0, 6)}))
         return;
 afterFontSetCharSizesInPixels2:
     call.leave(a0, 1);
@@ -946,10 +933,7 @@ L_140228:
 L_14022c:
     call.leave(a0, 1);
 L_140230:
-    call.leave(a1, 0x46);
-    call.leave(a2, 0x50);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor))
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor, {argIn(a1, 0x46), argIn(a2, 0x50), argIn(a3, 0)}))
         return;
 afterFontSetColor:
     {
@@ -1198,8 +1182,7 @@ afterCsCreate:
     as<Hud>(self)->specialAimCs = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(a0, as<Hud>(self)->specialAimCs);
-    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList))
+    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn(a0, as<Hud>(self)->specialAimCs)}))
         return;
 afterHierCsAddToCsList:
     {
@@ -1226,8 +1209,7 @@ afterCsCreate2:
     as<Hud>(self)->specialMarkerCs = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(a0, as<Hud>(self)->specialMarkerCs);
-    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList2))
+    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList2, {argIn(a0, as<Hud>(self)->specialMarkerCs)}))
         return;
 afterHierCsAddToCsList2:
     {
@@ -1243,20 +1225,14 @@ afterHierCsAddToCsList2:
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode2))
         return;
 afterHierSetCsEpNode2:
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    call.move(a0, sp);
-    call.leave(a1, 0xfdd);
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle))
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle, {argIn(a2, 0), argIn(a3, 0), argIn64(a0, call.reg64(sp)), argIn(a1, 0xfdd)}))
         return;
 afterAnimationGetHandle:
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationPause, kAfterAnimationPause))
+    if (call.callGuest(8, kAnimationPause, kAfterAnimationPause, {argIn64(a0, call.reg64(sp))}))
         return;
 afterAnimationPause:
     f[12] = 0;
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame))
+    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame, {argIn64(a0, call.reg64(sp))}))
         return;
 afterAnimationSetToFrame:
     if (call.callGuest(8, kCsCreate, kAfterCsCreate3))
@@ -1265,8 +1241,7 @@ afterCsCreate3:
     as<Hud>(self)->spectreLockOnCs = call.reg(v0);
     // type: v0 HierCsPool
     as<HierCsPool>(call.reg(v0))->drawMe = 0;
-    call.leave(a0, as<Hud>(self)->spectreLockOnCs);
-    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList3))
+    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList3, {argIn(a0, as<Hud>(self)->spectreLockOnCs)}))
         return;
 afterHierCsAddToCsList3:
     {
@@ -1381,8 +1356,7 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
     call.leave(a0, as<Hud>(hudSaved)->healthBarSwitch);
     if (bozo::fcond(ctx))
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch))
+        if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch, {argIn(a1, 0)}))
             return;
     afterHierSetSwitch:
         vehicle2 = as<Hud>(hudSaved)->vehicle;
@@ -1468,9 +1442,7 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
         }
         if (wide(v0Value2) != 0)
         {
-            call.leave(a0, as<Hud>(hudSaved)->healthBarSwitch);
-            call.leave(a1, 1);
-            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2))
+            if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2, {argIn(a0, as<Hud>(hudSaved)->healthBarSwitch), argIn(a1, 1)}))
                 return;
         afterHierSetSwitch2:
             call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
@@ -1486,16 +1458,13 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
             call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
             goto L_13c318;
         }
-        call.leave(a1, as<Hud>(hudSaved)->vehicle);
-        call.leave(a0, hudSaved + 0x7e4);
-        if (call.callGuest(8, kPlayLowHealthBeepSound, kAfterPlayLowHealthBeepSound))
+        if (call.callGuest(8, kPlayLowHealthBeepSound, kAfterPlayLowHealthBeepSound, {argIn(a1, as<Hud>(hudSaved)->vehicle), argIn(a0, hudSaved + 0x7e4)}))
             return;
     afterPlayLowHealthBeepSound:
         call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
         goto L_13c318;
     }
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3))
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3, {argIn(a1, 1)}))
         return;
 afterHierSetSwitch3:
     call.leave(v0, as<Hud>(hudSaved)->enemyHealthBar);
@@ -1571,9 +1540,7 @@ L_13c318:
 L_13c3b0:
     f[20] = bozo::fdiv(ctx, f[3], f[0]);
 L_13c3b4:
-    call.leave(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4))
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4, {argIn(a0, as<Hud>(hudSaved)->enemyHealthBarSwitch), argIn(a1, 0)}))
         return;
 afterHierSetSwitch4:
     f[4] = 0;
@@ -1833,10 +1800,7 @@ L_142984:
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView))
         return;
 afterViewGetCurView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetWH, kAfterViewGetWH))
+    if (call.callGuest(8, kViewGetWH, kAfterViewGetWH, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)}))
         return;
 afterViewGetWH:
     if (call.callGuest(8, kViewGetScreenDisplay, kAfterViewGetScreenDisplay))
@@ -1846,10 +1810,7 @@ afterViewGetScreenDisplay:
     call.leave(a0, 1);
     if (call.reg64(v0) == 1ull)
     {
-        call.leave(a1, 0x50);
-        call.leave(a2, 0x44);
-        call.leave(a3, 0x2c);
-        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor))
+        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor, {argIn(a1, 0x50), argIn(a2, 0x44), argIn(a3, 0x2c)}))
             return;
     afterFontSetColor:
         {
@@ -1886,10 +1847,7 @@ afterViewGetScreenDisplay:
             if (call.reg64(v0) == 0)
                 goto L_142abc;
         }
-        call.leave(a1, 0x50);
-        call.leave(a2, 0x44);
-        call.leave(a3, 0x2c);
-        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor2))
+        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor2, {argIn(a1, 0x50), argIn(a2, 0x44), argIn(a3, 0x2c)}))
             return;
     afterFontSetColor2:
         {
@@ -1912,8 +1870,7 @@ afterViewGetScreenDisplay:
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kAfterFontSpritePrintCenteredXY))
         return;
 afterFontSpritePrintCenteredXY:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor))
+    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor, {argIn(a0, 1)}))
         return;
 afterFontSetDefaultColor:
     call.leave64(ra, as<HudUpdateMessageFrame>(call.sp())->savedRa);
@@ -1964,13 +1921,10 @@ L_142abc:
         call.leave(a0, 0);
     }
 L_142b08:
-    call.leave(a1, 0x19);
-    if (call.callGuest(8, kFontSetSize, kAfterFontSetSize))
+    if (call.callGuest(8, kFontSetSize, kAfterFontSetSize, {argIn(a1, 0x19)}))
         return;
 afterFontSetSize:
-    call.leave(a0, 0);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kFontSetSpacing, kAfterFontSetSpacing))
+    if (call.callGuest(8, kFontSetSpacing, kAfterFontSetSpacing, {argIn(a0, 0), argIn(a1, 2)}))
         return;
 afterFontSetSpacing:
     {
@@ -1985,20 +1939,14 @@ afterFontSetSpacing:
     }
     if (wide(level) == 0x14ull)
     {
-        call.leave(a1, 0xff);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor3))
+        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor3, {argIn(a1, 0xff), argIn(a2, 0), argIn(a3, 0)}))
             return;
     afterFontSetColor3:
         call.leave(a2, as<Hud>(self)->message);
     }
     else
     {
-        call.leave(a1, 0x50);
-        call.leave(a2, 0x44);
-        call.leave(a3, 0x2c);
-        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor4))
+        if (call.callGuest(8, kFontSetColor, kAfterFontSetColor4, {argIn(a1, 0x50), argIn(a2, 0x44), argIn(a3, 0x2c)}))
             return;
     afterFontSetColor4:
         call.leave(a2, as<Hud>(self)->message);
@@ -2021,20 +1969,16 @@ afterFontSetSpacing:
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kAfterFontSpritePrintCenteredXY2))
         return;
 afterFontSpritePrintCenteredXY2:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor2))
+    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor2, {argIn(a0, 0)}))
         return;
 afterFontSetDefaultColor2:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultSize, kAfterFontSetDefaultSize))
+    if (call.callGuest(8, kFontSetDefaultSize, kAfterFontSetDefaultSize, {argIn(a0, 0)}))
         return;
 afterFontSetDefaultSize:
     call.leave64(ra, as<HudUpdateMessageFrame>(call.sp())->savedRa);
     goto L_142bf8;
 L_142bac:
-    call.leave(a2, 0x44);
-    call.leave(a3, 0x2c);
-    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor5))
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor5, {argIn(a2, 0x44), argIn(a3, 0x2c)}))
         return;
 afterFontSetColor5:
     {
@@ -2056,8 +2000,7 @@ afterFontSetColor5:
     if (call.callGuest(8, kFontSpritePrintCenteredXY, kAfterFontSpritePrintCenteredXY3))
         return;
 afterFontSpritePrintCenteredXY3:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor3))
+    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor3, {argIn(a0, 0)}))
         return;
 afterFontSetDefaultColor3:
     call.leave64(ra, as<HudUpdateMessageFrame>(call.sp())->savedRa);
@@ -2338,16 +2281,11 @@ edgeAngle:
         }
         if (call.callGuest(8, kFptodp, kWrapToDouble)) return;
     wrapToDouble:
-        call.move(a0, v0);
-        call.move(a1, s0);
-        if (call.callGuest(8, kDpadd, kWrapAdded)) return;
+        if (call.callGuest(8, kDpadd, kWrapAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
     wrapAdded:
-        call.move(a0, v0);
-        call.move(a1, s0);
-        if (call.callGuest(8, kDpadd, kWrapAddedTwice)) return;
+        if (call.callGuest(8, kDpadd, kWrapAddedTwice, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
     wrapAddedTwice:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kWrapped)) return;
+        if (call.callGuest(8, kDptofp, kWrapped, {argIn64(a0, call.reg64(v0))})) return;
     wrapped:
         f[21] = f[0];
     }
@@ -2363,10 +2301,8 @@ edgeAngle:
             const uint64_t dblAngleBound2355 = fieldAt<&GameConst::dblAngleBound2355>(0x4e0000u + 0x6ec0);
             const uint64_t v0Value4 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value4);
-            call.leave64(a1, dblAngleBound2355);
+            if (call.callGuest(8, kDpcmp, kComparedUpTo2355, {argIn64(a0, v0Value4), argIn64(a1, dblAngleBound2355)})) return;
         }
-        if (call.callGuest(8, kDpcmp, kComparedUpTo2355)) return;
     comparedUpTo2355:
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         {
@@ -2381,10 +2317,8 @@ angleToDouble2:
         const uint64_t dblAngleBound2355b = fieldAt<&GameConst::dblAngleBound2355b>(0x4e0000u + 0x6ec8);
         const uint64_t v0Value5 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value5);
-        call.leave64(a1, dblAngleBound2355b);
+        if (call.callGuest(8, kDpcmp, kComparedOver2355, {argIn64(a0, v0Value5), argIn64(a1, dblAngleBound2355b)})) return;
     }
-    if (call.callGuest(8, kDpcmp, kComparedOver2355)) return;
 comparedOver2355:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
@@ -2395,10 +2329,8 @@ comparedOver2355:
             const uint64_t dblAngleBound3925 = fieldAt<&GameConst::dblAngleBound3925>(0x4e0000u + 0x6ed0);
             const uint64_t v0Value6 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value6);
-            call.leave64(a1, dblAngleBound3925);
+            if (call.callGuest(8, kDpcmp, kComparedUpTo3925, {argIn64(a0, v0Value6), argIn64(a1, dblAngleBound3925)})) return;
         }
-        if (call.callGuest(8, kDpcmp, kComparedUpTo3925)) return;
     comparedUpTo3925:
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         {
@@ -2413,10 +2345,8 @@ angleToDouble4:
         const uint64_t dblAngleBound3925b = fieldAt<&GameConst::dblAngleBound3925b>(0x4e0000u + 0x6ed8);
         const uint64_t v0Value7 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value7);
-        call.leave64(a1, dblAngleBound3925b);
+        if (call.callGuest(8, kDpcmp, kComparedOver3925, {argIn64(a0, v0Value7), argIn64(a1, dblAngleBound3925b)})) return;
     }
-    if (call.callGuest(8, kDpcmp, kComparedOver3925)) return;
 comparedOver3925:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {
@@ -2431,10 +2361,8 @@ comparedOver3925:
             const uint64_t dblAngleBound5495 = fieldAt<&GameConst::dblAngleBound5495>(0x4e0000u + 0x6ee0);
             const uint64_t v0Value8 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value8);
-            call.leave64(a1, dblAngleBound5495);
+            if (call.callGuest(8, kDpcmp, kComparedUpTo5495, {argIn64(a0, v0Value8), argIn64(a1, dblAngleBound5495)})) return;
         }
-        if (call.callGuest(8, kDpcmp, kComparedUpTo5495)) return;
     comparedUpTo5495:
         if (static_cast<int64_t>(call.reg64(v0)) > 0)
         {
@@ -2589,9 +2517,7 @@ checkRim:
             goto hide;
     }
 colour:
-    call.move(a1, s5);
-    call.move(a0, s1);
-    if (call.callGuest(8, kGetBlipColor, kColoured)) return;
+    if (call.callGuest(8, kGetBlipColor, kColoured, {argIn64(a1, call.reg64(s5)), argIn64(a0, call.reg64(s1))})) return;
 coloured:
     call.leave(v0, 2);
     goto checkFade;
@@ -2682,9 +2608,8 @@ storeCount:
         {
             as<Hud>(hudSaved)->blipCount = 0x63u;
             call.leave(v0, 0x63);
-            call.leave(a0, 0x4e6e88u);
+            if (call.callGuest(8, kPrint, kPrinted, {argIn(a0, 0x4e6e88u)})) return;
         }
-        if (call.callGuest(8, kPrint, kPrinted)) return;
     }
 printed:
     call.leave64(ra, as<HudAddRadarSignalFrame>(call.sp())->savedRa);
@@ -3728,10 +3653,7 @@ haveView:
     call.move(s3, v0);
     as<HudBuildReticleStuffFrame>(call.sp())->target = 0;
     as<HudBuildReticleStuffFrame>(call.sp())->lockOnOut = 0;
-    call.move(a0, s3);
-    call.leave(a1, call.sp() + offsetof(HudBuildReticleStuffFrame, centerX));
-    call.leave(a2, call.sp() + offsetof(HudBuildReticleStuffFrame, centerY));
-    if (call.callGuest(8, kViewGetCenter, kHaveCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kHaveCenter, {argIn64(a0, call.reg64(s3)), argIn(a1, call.sp() + offsetof(HudBuildReticleStuffFrame, centerX)), argIn(a2, call.sp() + offsetof(HudBuildReticleStuffFrame, centerY))})) return;
 haveCenter:
     {
         const uint32_t centerY2 = as<HudBuildReticleStuffFrame>(call.sp())->centerY;
@@ -3741,11 +3663,8 @@ haveCenter:
         const uint32_t centerY3 = centerY2 - 0xa;
         as<HudBuildReticleStuffFrame>(call.sp())->centerY = centerY3;
         call.leave(v0, centerY3);
-        call.leave64(a0, view);
-        call.leave(a1, width);
-        call.leave(a2, height);
+        if (call.callGuest(8, kViewGetWH, kHaveSize, {argIn64(a0, view), argIn(a1, width), argIn(a2, height)})) return;
     }
-    if (call.callGuest(8, kViewGetWH, kHaveSize)) return;
 haveSize:
     {
         const uint32_t game = sdata->game;
@@ -3787,10 +3706,7 @@ haveSize:
             call.leave(a2, a2Value3);
         }
     }
-    call.leave(a3, call.sp() + offsetof(HudBuildReticleStuffFrame, lockOnOut));
-    call.move(a1, a0);
-    call.leave(a0, call.reg(a0) + 0x2140);
-    if (call.callGuest(8, kGetLockOn, kLockedNear)) return;
+    if (call.callGuest(8, kGetLockOn, kLockedNear, {argIn(a3, call.sp() + offsetof(HudBuildReticleStuffFrame, lockOnOut)), argIn64(a1, call.reg64(a0)), argIn(a0, call.reg(a0) + 0x2140)})) return;
 lockedNear:
     call.leave(a0, as<Hud>(call.reg(s2))->vehicle);
     goto haveLockOn;
@@ -3802,12 +3718,8 @@ lockOnFar:
         const uint64_t car = call.reg64(a0);
         const uint32_t a0Value2 = call.reg(a0) + 0x2140;
         call.leave(at, 0x418c0000);
-        call.leave(a0, a0Value2);
-        call.leave64(a1, car);
-        call.leave(a2, target4);
-        call.leave(a3, point);
+        if (call.callGuest(8, kGetLockOn, kLockedFar, {argIn(a0, a0Value2), argIn64(a1, car), argIn(a2, target4), argIn(a3, point)})) return;
     }
-    if (call.callGuest(8, kGetLockOn, kLockedFar)) return;
 lockedFar:
     call.leave(a0, as<Hud>(call.reg(s2))->vehicle);
 haveLockOn:
@@ -3865,16 +3777,10 @@ toTarget:
         as<HudBuildReticleStuffFrame>(call.sp())->aimZ = aimZ2;
         call.leave(v0, v0Value4);
         call.leave(v1, v1Value5);
-        call.leave64(a0, s0Value2);
-        call.leave(a1, cs3Plus16);
-        call.leave64(a2, s0Value3);
+        if (call.callGuest(8, kMathfAddVector, kAimPoint, {argIn64(a0, s0Value2), argIn(a1, cs3Plus16), argIn64(a2, s0Value3)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAimPoint)) return;
 aimPoint:
-    call.move(a0, s3);
-    call.move(a1, s0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfTransform3dTo2d, kProjected)) return;
+    if (call.callGuest(8, kMathfTransform3dTo2d, kProjected, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
 projected:
     {
         screenX = as<HudBuildReticleStuffFrame>(call.sp())->screenX;
@@ -3941,20 +3847,15 @@ projected:
             const uint32_t playerIndex3 = as<Hud>(call.reg(s2))->playerIndex;
             const uint32_t kind3 = playerIndex3 + 0xfce;
             call.leave(v0, skillInsideTime8);
-            call.leave64(a0, s0Value5);
-            call.leave(a1, kind3);
-            call.leave(a2, 0);
-            call.leave(a3, 0);
+            if (call.callGuest(8, kAnimationGetHandle, kGrowHandle, {argIn64(a0, s0Value5), argIn(a1, kind3), argIn(a2, 0), argIn(a3, 0)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kGrowHandle)) return;
     growHandle:
         {
             f[12] = 0x3f800000u;
             const uint64_t handle3 = call.reg64(s0);
             call.leave(at, 0x3f800000);
-            call.leave64(a0, handle3);
+            if (call.callGuest(8, kAnimationSetSpeed, kGrowSpeed, {argIn64(a0, handle3)})) return;
         }
-        if (call.callGuest(8, kAnimationSetSpeed, kGrowSpeed)) return;
     growSpeed:
         {
             const uint32_t vehicle4 = as<Hud>(call.reg(s2))->vehicle;
@@ -3967,14 +3868,12 @@ projected:
         }
         if (wide(skillInsideTime2) == call.reg64(s1))
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kAnimationStart, kGrowLooping)) return;
+            if (call.callGuest(8, kAnimationStart, kGrowLooping, {argIn(a1, 1)})) return;
         growLooping:
             call.leave(a0, as<Hud>(call.reg(s2))->vehicle);
             goto checkHold;
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationStart, kGrowStarted)) return;
+        if (call.callGuest(8, kAnimationStart, kGrowStarted, {argIn(a1, 0)})) return;
     growStarted:
         call.leave(a0, as<Hud>(call.reg(s2))->vehicle);
     }
@@ -3984,16 +3883,11 @@ projected:
             const uint32_t playerIndex4 = as<Hud>(call.reg(s2))->playerIndex;
             const uint64_t s0Value8 = call.reg64(s0);
             const uint32_t kind4 = playerIndex4 + 0xfce;
-            call.leave64(a0, s0Value8);
-            call.leave(a1, kind4);
-            call.leave(a2, 0);
-            call.leave(a3, 0);
+            if (call.callGuest(8, kAnimationGetHandle, kRestHandle, {argIn64(a0, s0Value8), argIn(a1, kind4), argIn(a2, 0), argIn(a3, 0)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kRestHandle)) return;
     restHandle:
         f[12] = 0;
-        call.move(a0, s0);
-        if (call.callGuest(8, kAnimationSetToFrame, kRestFrame)) return;
+        if (call.callGuest(8, kAnimationSetToFrame, kRestFrame, {argIn64(a0, call.reg64(s0))})) return;
     restFrame:
         call.leave(a0, as<Hud>(call.reg(s2))->vehicle);
     }
@@ -4014,15 +3908,10 @@ checkHold:
         const uint64_t s0Value9 = call.reg64(s0);
         const uint32_t playerIndex5 = as<Hud>(call.reg(s2))->playerIndex;
         const uint32_t kind5 = playerIndex5 + 0xfce;
-        call.leave64(a0, s0Value9);
-        call.leave(a1, kind5);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kAnimationGetHandle, kHoldHandle, {argIn64(a0, s0Value9), argIn(a1, kind5), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kAnimationGetHandle, kHoldHandle)) return;
 holdHandle:
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kAnimationStart, kHoldStarted)) return;
+    if (call.callGuest(8, kAnimationStart, kHoldStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 holdStarted:
     call.leave(a0, as<Hud>(call.reg(s2))->vehicle);
     goto readWeapon;
@@ -4065,27 +3954,19 @@ shrinkHandle:
         f[12] = 0x40000000u;
         const uint64_t handle = call.reg64(s0);
         call.leave(at, 0x40000000);
-        call.leave64(a0, handle);
+        if (call.callGuest(8, kAnimationSetSpeed, kShrinkSpeed, {argIn64(a0, handle)})) return;
     }
-    if (call.callGuest(8, kAnimationSetSpeed, kShrinkSpeed)) return;
 shrinkSpeed:
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kAnimationStartReverse, kShrinkStarted)) return;
+    if (call.callGuest(8, kAnimationStartReverse, kShrinkStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 shrinkStarted:
     {
         const uint32_t playerIndex7 = as<Hud>(call.reg(s2))->playerIndex;
         const uint64_t s0Value12 = call.reg64(s0);
         const uint32_t kind7 = playerIndex7 + 0xfce;
-        call.leave64(a0, s0Value12);
-        call.leave(a1, kind7);
-        call.leave(a2, 0);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kAnimationGetHandle, kShrinkHoldHandle, {argIn64(a0, s0Value12), argIn(a1, kind7), argIn(a2, 0), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kAnimationGetHandle, kShrinkHoldHandle)) return;
 shrinkHoldHandle:
-    call.move(a0, s0);
-    if (call.callGuest(8, kAnimationPause, kShrinkHoldPaused)) return;
+    if (call.callGuest(8, kAnimationPause, kShrinkHoldPaused, {argIn64(a0, call.reg64(s0))})) return;
 shrinkHoldPaused:
     call.leave(a0, as<Hud>(call.reg(s2))->vehicle);
     // type: a0 Vehicle
@@ -4130,27 +4011,19 @@ noTarget:
             f[12] = 0x40000000u;
             const uint64_t handle2 = call.reg64(s0);
             call.leave(at, 0x40000000);
-            call.leave64(a0, handle2);
+            if (call.callGuest(8, kAnimationSetSpeed, kLostSpeed, {argIn64(a0, handle2)})) return;
         }
-        if (call.callGuest(8, kAnimationSetSpeed, kLostSpeed)) return;
     lostSpeed:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kAnimationStartReverse, kLostStarted)) return;
+        if (call.callGuest(8, kAnimationStartReverse, kLostStarted, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     lostStarted:
         {
             const uint32_t playerIndex9 = as<Hud>(call.reg(s2))->playerIndex;
             const uint64_t s0Value15 = call.reg64(s0);
             const uint32_t kind2 = playerIndex9 + 0xfce;
-            call.leave64(a0, s0Value15);
-            call.leave(a1, kind2);
-            call.leave(a2, 0);
-            call.leave(a3, 1);
+            if (call.callGuest(8, kAnimationGetHandle, kLostHoldHandle, {argIn64(a0, s0Value15), argIn(a1, kind2), argIn(a2, 0), argIn(a3, 1)})) return;
         }
-        if (call.callGuest(8, kAnimationGetHandle, kLostHoldHandle)) return;
     lostHoldHandle:
-        call.move(a0, s0);
-        if (call.callGuest(8, kAnimationPause, kLostHoldPaused)) return;
+        if (call.callGuest(8, kAnimationPause, kLostHoldPaused, {argIn64(a0, call.reg64(s0))})) return;
     lostHoldPaused:
         {
             const uint32_t vehicle6 = as<Hud>(call.reg(s2))->vehicle;
@@ -4205,11 +4078,7 @@ checkWeapon:
      if (call.callGuest(8, kViewGetScreenDisplay, kHaveDisplay)) return;
 haveDisplay:
     call.move(s0, v0);
-    call.leave(a0, 0);
-    call.leave(a1, 0xba);
-    call.leave(a2, 0xb4);
-    call.leave(a3, 2);
-    if (call.callGuest(8, kFontSetColor, kColourSet)) return;
+    if (call.callGuest(8, kFontSetColor, kColourSet, {argIn(a0, 0), argIn(a1, 0xba), argIn(a2, 0xb4), argIn(a3, 2)})) return;
 colourSet:
     {
         const uint32_t vehicle11 = call.read<uint32_t>(call.reg(s2) + 0x5e0);
@@ -4244,8 +4113,7 @@ colourSet:
                     goto printTimer;
             }
         }
-        call.leave(a0, call.reg(s2) + 0x7e4);
-        if (call.callGuest(8, kPlayOutOfReticleCountdownBeep, kBeeped)) return;
+        if (call.callGuest(8, kPlayOutOfReticleCountdownBeep, kBeeped, {argIn(a0, call.reg(s2) + 0x7e4)})) return;
     }
 beeped:
     call.leave(v0, sdata->game);
@@ -4278,15 +4146,9 @@ printTimer:
         }
         call.leave(a1, 0x500000u - 0x54d0);
         bozo::div(ctx->hi, ctx->lo, skillReticleTimer2, 0x3cu);
-        call.leave64(a2, ctx->lo);
-        call.move(a0, s0);
-        if (call.callGuest(8, kFormatNumber, kFormatted1)) return;
+        if (call.callGuest(8, kFormatNumber, kFormatted1, {argIn64(a2, ctx->lo), argIn64(a0, call.reg64(s0))})) return;
     formatted1:
-        call.move(a3, s0);
-        call.leave(a0, 0);
-        call.leave(a1, 0xcf);
-        call.leave(a2, 0x16);
-        if (call.callGuest(8, kPrintAt, kPrinted1)) return;
+        if (call.callGuest(8, kPrintAt, kPrinted1, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0xcf), argIn(a2, 0x16)})) return;
     printed1:
          goto printed;
     }
@@ -4311,15 +4173,9 @@ printTimer:
         }
         call.leave(a1, 0x500000u - 0x54d0);
         bozo::div(ctx->hi, ctx->lo, skillReticleTimer3, 0x3cu);
-        call.leave64(a2, ctx->lo);
-        call.move(a0, s0);
-        if (call.callGuest(8, kFormatNumber, kFormatted2)) return;
+        if (call.callGuest(8, kFormatNumber, kFormatted2, {argIn64(a2, ctx->lo), argIn64(a0, call.reg64(s0))})) return;
     formatted2:
-        call.move(a3, s0);
-        call.leave(a0, 0);
-        call.leave(a1, 0x1a2);
-        call.leave(a2, 0x35);
-        if (call.callGuest(8, kPrintAt, kPrinted2)) return;
+        if (call.callGuest(8, kPrintAt, kPrinted2, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x1a2), argIn(a2, 0x35)})) return;
     printed2:
          goto printed;
     }
@@ -4347,15 +4203,9 @@ printTimer:
     }
     call.leave(a1, 0x500000u - 0x54d0);
     bozo::div(ctx->hi, ctx->lo, skillReticleTimer4, 0x3cu);
-    call.leave64(a2, ctx->lo);
-    call.move(a0, s0);
-    if (call.callGuest(8, kFormatNumber, kFormatted3)) return;
+    if (call.callGuest(8, kFormatNumber, kFormatted3, {argIn64(a2, ctx->lo), argIn64(a0, call.reg64(s0))})) return;
 formatted3:
-    call.move(a3, s0);
-    call.leave(a0, 0);
-    call.leave(a1, 0x17f);
-    call.leave(a2, 0xe);
-    if (call.callGuest(8, kPrintAt, kPrinted3)) return;
+    if (call.callGuest(8, kPrintAt, kPrinted3, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x17f), argIn(a2, 0xe)})) return;
 printed3:
      goto printed;
 notDisplay2:
@@ -4382,18 +4232,11 @@ notDisplay2:
     }
     call.leave(a1, 0x500000u - 0x54d0);
     bozo::div(ctx->hi, ctx->lo, skillReticleTimer5, call.reg(v0));
-    call.leave64(a2, ctx->lo);
-    call.move(a0, s0);
-    if (call.callGuest(8, kFormatNumber, kFormatted4)) return;
+    if (call.callGuest(8, kFormatNumber, kFormatted4, {argIn64(a2, ctx->lo), argIn64(a0, call.reg64(s0))})) return;
 formatted4:
-    call.move(a3, s0);
-    call.leave(a0, 0);
-    call.leave(a1, 0xf0);
-    call.leave(a2, 0x3f);
-    if (call.callGuest(8, kPrintAt, kPrinted)) return;
+    if (call.callGuest(8, kPrintAt, kPrinted, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0xf0), argIn(a2, 0x3f)})) return;
 printed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFontSetDefaultColor, kColourReset)) return;
+    if (call.callGuest(8, kFontSetDefaultColor, kColourReset, {argIn(a0, 0)})) return;
 colourReset:
     call.leave64(ra, as<HudBuildReticleStuffFrame>(call.sp())->savedRa);
 done:
@@ -4691,21 +4534,17 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
     }
     {
         const uint32_t a0Value3 = 2u - call.reg(v0);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kLitodp, kNUpDouble, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kLitodp, kNUpDouble)) return;
 nUpDouble:
     {
         const uint64_t dblDialStepA = fieldAt<&GameConst::dblDialStepA>(0x4e0000u + 0x6d90);
         const uint64_t v0Value8 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value8);
-        call.leave64(a1, dblDialStepA);
+        if (call.callGuest(8, kDpmul, kNUpScaled, {argIn64(a0, v0Value8), argIn64(a1, dblDialStepA)})) return;
     }
-    if (call.callGuest(8, kDpmul, kNUpScaled)) return;
 nUpScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kNUpAngle)) return;
+    if (call.callGuest(8, kDptofp, kNUpAngle, {argIn64(a0, call.reg64(v0))})) return;
 nUpAngle:
     {
         const uint32_t livesDial = as<Hud>(self)->livesDial;
@@ -4716,10 +4555,8 @@ nUpAngle:
         as<Hud>(self)->livesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, angles7);
-        call.leave64(a1, a1Value2);
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialJumped, {argIn(a0, angles7), argIn64(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialJumped)) return;
 nDialJumped:
     f[12] = as<Hud>(self)->livesDialAngle;
     goto stepN;
@@ -4779,21 +4616,17 @@ checkNDown:
     }
     {
         const uint32_t a0Value5 = 2u - call.reg(v0);
-        call.leave(a0, a0Value5);
+        if (call.callGuest(8, kLitodp, kNDownDouble, {argIn(a0, a0Value5)})) return;
     }
-    if (call.callGuest(8, kLitodp, kNDownDouble)) return;
 nDownDouble:
     {
         const uint64_t dblDialStepB = fieldAt<&GameConst::dblDialStepB>(0x4e0000u + 0x6d98);
         const uint64_t v0Value15 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value15);
-        call.leave64(a1, dblDialStepB);
+        if (call.callGuest(8, kDpmul, kNDownScaled, {argIn64(a0, v0Value15), argIn64(a1, dblDialStepB)})) return;
     }
-    if (call.callGuest(8, kDpmul, kNDownScaled)) return;
 nDownScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kNDownAngle)) return;
+    if (call.callGuest(8, kDptofp, kNDownAngle, {argIn64(a0, call.reg64(v0))})) return;
 nDownAngle:
     as<Hud>(self)->livesDialTarget = f[0];
 readNCurrent:
@@ -4811,13 +4644,10 @@ stepN:
             const uint64_t dblCounter001 = fieldAt<&GameConst::dblCounter001>(0x4e0000u + 0x6da0);
             const uint64_t v0Value16 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value16);
-            call.leave64(a1, dblCounter001);
+            if (call.callGuest(8, kDpadd, kNStepAdded, {argIn64(a0, v0Value16), argIn64(a1, dblCounter001)})) return;
         }
-        if (call.callGuest(8, kDpadd, kNStepAdded)) return;
     nStepAdded:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kNStepAngle)) return;
+        if (call.callGuest(8, kDptofp, kNStepAngle, {argIn64(a0, call.reg64(v0))})) return;
     nStepAngle:
         {
             const uint32_t livesDial2 = as<Hud>(self)->livesDial;
@@ -4827,10 +4657,8 @@ stepN:
             const uint32_t angles8 = livesDial2 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, angles8);
-            call.leave64(a1, a1Value5);
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialStepped, {argIn(a0, angles8), argIn64(a1, a1Value5)})) return;
         }
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialStepped)) return;
     nDialStepped:
         call.leave(a2, sdata->shell);
     }
@@ -4961,10 +4789,8 @@ byRange:
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotX = rotX;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, angles9);
-        call.leave64(a1, a1Value7);
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensFixed, {argIn(a0, angles9), argIn64(a1, a1Value7)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensFixed)) return;
 tensFixed:
     {
         const uint32_t hierswitch2 = as<Hud>(self)->enemiesCounterA;
@@ -4984,20 +4810,16 @@ tensFixed:
     }
     if (wide(v0Value29) != 0)
     {
-        call.leave(a0, 0xau - call.reg(s2));
-        if (call.callGuest(8, kLitodp, kTensUpDouble)) return;
+        if (call.callGuest(8, kLitodp, kTensUpDouble, {argIn(a0, 0xau - call.reg(s2))})) return;
     tensUpDouble:
         {
             const uint64_t a1Value8 = call.read<uint64_t>(0x4e0000u + 0x6da8);
             const uint64_t v0Value30 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value30);
-            call.leave64(a1, a1Value8);
+            if (call.callGuest(8, kDpmul, kTensUpScaled, {argIn64(a0, v0Value30), argIn64(a1, a1Value8)})) return;
         }
-        if (call.callGuest(8, kDpmul, kTensUpScaled)) return;
     tensUpScaled:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kTensUpAngle)) return;
+        if (call.callGuest(8, kDptofp, kTensUpAngle, {argIn64(a0, call.reg64(v0))})) return;
     tensUpAngle:
         {
             const uint32_t enemiesDialOnes = as<Hud>(self)->enemiesDialOnes;
@@ -5008,10 +4830,8 @@ tensFixed:
             as<Hud>(self)->enemiesDialTarget = f[0];
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, angles);
-            call.leave64(a1, a1Value9);
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensJumped, {argIn(a0, angles), argIn64(a1, a1Value9)})) return;
         }
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kTensJumped)) return;
     tensJumped:
         f[12] = as<Hud>(self)->enemiesDialAngle;
     }
@@ -5025,21 +4845,17 @@ tensFixed:
         }
         {
             const uint32_t a0Value11 = 0xau - call.reg(s2);
-            call.leave(a0, a0Value11);
+            if (call.callGuest(8, kLitodp, kTensDownDouble, {argIn(a0, a0Value11)})) return;
         }
-        if (call.callGuest(8, kLitodp, kTensDownDouble)) return;
     tensDownDouble:
         {
             const uint64_t a1Value10 = call.read<uint64_t>(0x4e0000u + 0x6db0);
             const uint64_t v0Value31 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value31);
-            call.leave64(a1, a1Value10);
+            if (call.callGuest(8, kDpmul, kTensDownScaled, {argIn64(a0, v0Value31), argIn64(a1, a1Value10)})) return;
         }
-        if (call.callGuest(8, kDpmul, kTensDownScaled)) return;
     tensDownScaled:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kTensDownAngle)) return;
+        if (call.callGuest(8, kDptofp, kTensDownAngle, {argIn64(a0, call.reg64(v0))})) return;
     tensDownAngle:
         as<Hud>(self)->enemiesDialTarget = f[0];
         f[12] = as<Hud>(self)->enemiesDialAngle;
@@ -5059,13 +4875,10 @@ tensStepDouble:
         const uint64_t a1Value11 = call.read<uint64_t>(0x4e0000u + 0x6db8);
         const uint64_t v0Value32 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value32);
-        call.leave64(a1, a1Value11);
+        if (call.callGuest(8, kDpadd, kTensStepAdded, {argIn64(a0, v0Value32), argIn64(a1, a1Value11)})) return;
     }
-    if (call.callGuest(8, kDpadd, kTensStepAdded)) return;
 tensStepAdded:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kTensStepAngle)) return;
+    if (call.callGuest(8, kDptofp, kTensStepAngle, {argIn64(a0, call.reg64(v0))})) return;
 tensStepAngle:
     call.leave(a0, as<Hud>(self)->enemiesDialOnes);
     goto turnDial;
@@ -5107,22 +4920,17 @@ eightsFromTensDouble:
         const uint64_t a1Value12 = call.read<uint64_t>(0x4e0000u + 0x6dc0);
         const uint64_t v0Value34 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value34);
-        call.leave64(a1, a1Value12);
+        if (call.callGuest(8, kDpmul, kEightsFromTensScaled, {argIn64(a0, v0Value34), argIn64(a1, a1Value12)})) return;
     }
-    if (call.callGuest(8, kDpmul, kEightsFromTensScaled)) return;
 eightsFromTensScaled:
     {
         const uint64_t a1Value13 = call.read<uint64_t>(0x4e0000u + 0x6dc8);
         const uint64_t v0Value35 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value35);
-        call.leave64(a1, a1Value13);
+        if (call.callGuest(8, kDpadd, kEightsFromTensAdded, {argIn64(a0, v0Value35), argIn64(a1, a1Value13)})) return;
     }
-    if (call.callGuest(8, kDpadd, kEightsFromTensAdded)) return;
 eightsFromTensAdded:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kEightsFromTensAngle)) return;
+    if (call.callGuest(8, kDptofp, kEightsFromTensAngle, {argIn64(a0, call.reg64(v0))})) return;
 eightsFromTensAngle:
     enemiesTensDialAngle = 0xbfa0d97cu; // -1.25664f
     f[1] = enemiesTensDialAngle;
@@ -5139,21 +4947,17 @@ eightsNotFromTens:
     }
     {
         const uint32_t a0Value12 = 8u - call.reg(s2);
-        call.leave(a0, a0Value12);
+        if (call.callGuest(8, kLitodp, kEightsUpDouble, {argIn(a0, a0Value12)})) return;
     }
-    if (call.callGuest(8, kLitodp, kEightsUpDouble)) return;
 eightsUpDouble:
     {
         const uint64_t a1Value14 = call.read<uint64_t>(0x4e0000u + 0x6dd0);
         const uint64_t v0Value36 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value36);
-        call.leave64(a1, a1Value14);
+        if (call.callGuest(8, kDpmul, kEightsUpScaled, {argIn64(a0, v0Value36), argIn64(a1, a1Value14)})) return;
     }
-    if (call.callGuest(8, kDpmul, kEightsUpScaled)) return;
 eightsUpScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kEightsUpAngle)) return;
+    if (call.callGuest(8, kDptofp, kEightsUpAngle, {argIn64(a0, call.reg64(v0))})) return;
 eightsUpAngle:
     {
         const uint32_t enemiesDial8to9 = as<Hud>(self)->enemiesDial8to9;
@@ -5166,10 +4970,8 @@ eightsUpAngle:
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, angles2);
-        call.leave64(a1, a1Value15);
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsJumped, {argIn(a0, angles2), argIn64(a1, a1Value15)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsJumped)) return;
 eightsJumped:
     f[12] = as<Hud>(self)->enemiesDialAngle;
     goto stepEights;
@@ -5181,21 +4983,17 @@ checkEightsDown:
     }
     {
         const uint32_t a0Value14 = 8u - call.reg(s2);
-        call.leave(a0, a0Value14);
+        if (call.callGuest(8, kLitodp, kEightsDownDouble, {argIn(a0, a0Value14)})) return;
     }
-    if (call.callGuest(8, kLitodp, kEightsDownDouble)) return;
 eightsDownDouble:
     {
         const uint64_t a1Value16 = call.read<uint64_t>(0x4e0000u + 0x6dd8);
         const uint64_t v0Value37 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value37);
-        call.leave64(a1, a1Value16);
+        if (call.callGuest(8, kDpmul, kEightsDownScaled, {argIn64(a0, v0Value37), argIn64(a1, a1Value16)})) return;
     }
-    if (call.callGuest(8, kDpmul, kEightsDownScaled)) return;
 eightsDownScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kEightsDownAngle)) return;
+    if (call.callGuest(8, kDptofp, kEightsDownAngle, {argIn64(a0, call.reg64(v0))})) return;
 eightsDownAngle:
     as<Hud>(self)->enemiesDialTarget = f[0];
 readEightsCurrent:
@@ -5216,13 +5014,10 @@ stepEights:
             const uint64_t a1Value17 = call.read<uint64_t>(0x4e0000u + 0x6de0);
             const uint64_t v0Value38 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value38);
-            call.leave64(a1, a1Value17);
+            if (call.callGuest(8, kDpadd, kEightsStepAdded, {argIn64(a0, v0Value38), argIn64(a1, a1Value17)})) return;
         }
-        if (call.callGuest(8, kDpadd, kEightsStepAdded)) return;
     eightsStepAdded:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kEightsStepAngle)) return;
+        if (call.callGuest(8, kDptofp, kEightsStepAngle, {argIn64(a0, call.reg64(v0))})) return;
     eightsStepAngle:
         {
             const uint32_t enemiesDial8to92 = as<Hud>(self)->enemiesDial8to9;
@@ -5232,10 +5027,8 @@ stepEights:
             const uint32_t angles3 = enemiesDial8to92 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, angles3);
-            call.leave64(a1, a1Value18);
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsStepped, {argIn(a0, angles3), argIn64(a1, a1Value18)})) return;
         }
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kEightsStepped)) return;
     eightsStepped:
         f[12] = as<Hud>(self)->enemiesTensDialAngle;
     }
@@ -5253,13 +5046,10 @@ eightsSecondDouble:
         const uint64_t a1Value19 = call.read<uint64_t>(0x4e0000u + 0x6de8);
         const uint64_t v0Value39 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value39);
-        call.leave64(a1, a1Value19);
+        if (call.callGuest(8, kDpadd, kEightsSecondAdded, {argIn64(a0, v0Value39), argIn64(a1, a1Value19)})) return;
     }
-    if (call.callGuest(8, kDpadd, kEightsSecondAdded)) return;
 eightsSecondAdded:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kEightsSecondAngle)) return;
+    if (call.callGuest(8, kDptofp, kEightsSecondAngle, {argIn64(a0, call.reg64(v0))})) return;
 eightsSecondAngle:
     call.leave(a0, as<Hud>(self)->enemiesDialTens);
     call.move(a1, sp);
@@ -5300,19 +5090,15 @@ foursFromEightsDouble:
         const uint64_t a1Value20 = call.read<uint64_t>(0x4e0000u + 0x6df0);
         const uint64_t v0Value41 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value41);
-        call.leave64(a1, a1Value20);
+        if (call.callGuest(8, kDpmul, kFoursFromEightsScaled, {argIn64(a0, v0Value41), argIn64(a1, a1Value20)})) return;
     }
-    if (call.callGuest(8, kDpmul, kFoursFromEightsScaled)) return;
 foursFromEightsScaled:
     {
         const uint64_t a1Value21 = call.read<uint64_t>(0x4e0000u + 0x6df8);
         const uint64_t v0Value42 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value42);
-        call.leave64(a1, a1Value21);
+        if (call.callGuest(8, kDpadd, kFoursFromEightsAdded, {argIn64(a0, v0Value42), argIn64(a1, a1Value21)})) return;
     }
-    if (call.callGuest(8, kDpadd, kFoursFromEightsAdded)) return;
 foursFromEightsAdded:
      goto foursDownScaled;
 foursNotFromEights:
@@ -5324,21 +5110,17 @@ foursNotFromEights:
     }
     {
         const uint32_t a0Value16 = 4u - call.reg(s2);
-        call.leave(a0, a0Value16);
+        if (call.callGuest(8, kLitodp, kFoursUpDouble, {argIn(a0, a0Value16)})) return;
     }
-    if (call.callGuest(8, kLitodp, kFoursUpDouble)) return;
 foursUpDouble:
     {
         const uint64_t dblDialStepC = fieldAt<&GameConst::dblDialStepC>(0x4e0000u + 0x6e00);
         const uint64_t v0Value43 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value43);
-        call.leave64(a1, dblDialStepC);
+        if (call.callGuest(8, kDpmul, kFoursUpScaled, {argIn64(a0, v0Value43), argIn64(a1, dblDialStepC)})) return;
     }
-    if (call.callGuest(8, kDpmul, kFoursUpScaled)) return;
 foursUpScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kFoursUpAngle)) return;
+    if (call.callGuest(8, kDptofp, kFoursUpAngle, {argIn64(a0, call.reg64(v0))})) return;
 foursUpAngle:
     {
         const uint32_t enemiesDial4to7 = as<Hud>(self)->enemiesDial4to7;
@@ -5349,10 +5131,8 @@ foursUpAngle:
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, angles4);
-        call.leave64(a1, a1Value22);
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kFoursJumped, {argIn(a0, angles4), argIn64(a1, a1Value22)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kFoursJumped)) return;
 foursJumped:
     f[12] = as<Hud>(self)->enemiesDialAngle;
     goto stepFours;
@@ -5364,21 +5144,17 @@ checkFoursDown:
     }
     {
         const uint32_t a0Value18 = 4u - call.reg(s2);
-        call.leave(a0, a0Value18);
+        if (call.callGuest(8, kLitodp, kFoursDownDouble, {argIn(a0, a0Value18)})) return;
     }
-    if (call.callGuest(8, kLitodp, kFoursDownDouble)) return;
 foursDownDouble:
     {
         const uint64_t a1Value23 = call.read<uint64_t>(0x4e0000u + 0x6e08);
         const uint64_t v0Value44 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value44);
-        call.leave64(a1, a1Value23);
+        if (call.callGuest(8, kDpmul, kFoursDownScaled, {argIn64(a0, v0Value44), argIn64(a1, a1Value23)})) return;
     }
-    if (call.callGuest(8, kDpmul, kFoursDownScaled)) return;
 foursDownScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kFoursDownAngle)) return;
+    if (call.callGuest(8, kDptofp, kFoursDownAngle, {argIn64(a0, call.reg64(v0))})) return;
 foursDownAngle:
     as<Hud>(self)->enemiesDialTarget = f[0];
     f[12] = as<Hud>(self)->enemiesDialAngle;
@@ -5397,13 +5173,10 @@ foursStepDouble:
         const uint64_t a1Value24 = call.read<uint64_t>(0x4e0000u + 0x6e10);
         const uint64_t v0Value45 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value45);
-        call.leave64(a1, a1Value24);
+        if (call.callGuest(8, kDpadd, kFoursStepAdded, {argIn64(a0, v0Value45), argIn64(a1, a1Value24)})) return;
     }
-    if (call.callGuest(8, kDpadd, kFoursStepAdded)) return;
 foursStepAdded:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kFoursStepAngle)) return;
+    if (call.callGuest(8, kDptofp, kFoursStepAngle, {argIn64(a0, call.reg64(v0))})) return;
 foursStepAngle:
     call.leave(a0, as<Hud>(self)->enemiesDial4to7);
 turnDial:
@@ -5443,27 +5216,22 @@ ones:
         f[0] = enemiesDialAngle3;
         const uint32_t a0Value19 = 4u - call.reg(s2);
         as<Hud>(self)->enemiesDialAngle = enemiesDialAngle3;
-        call.leave(a0, a0Value19);
+        if (call.callGuest(8, kLitodp, kOnesFromFoursDouble, {argIn(a0, a0Value19)})) return;
     }
-    if (call.callGuest(8, kLitodp, kOnesFromFoursDouble)) return;
 onesFromFoursDouble:
     {
         const uint64_t a1Value25 = call.read<uint64_t>(0x4e0000u + 0x6e18);
         const uint64_t v0Value47 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value47);
-        call.leave64(a1, a1Value25);
+        if (call.callGuest(8, kDpmul, kOnesFromFoursScaled, {argIn64(a0, v0Value47), argIn64(a1, a1Value25)})) return;
     }
-    if (call.callGuest(8, kDpmul, kOnesFromFoursScaled)) return;
 onesFromFoursScaled:
     {
         const uint64_t a1Value26 = call.read<uint64_t>(0x4e0000u + 0x6e20);
         const uint64_t v0Value48 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value48);
-        call.leave64(a1, a1Value26);
+        if (call.callGuest(8, kDpadd, kOnesFromFoursAdded, {argIn64(a0, v0Value48), argIn64(a1, a1Value26)})) return;
     }
-    if (call.callGuest(8, kDpadd, kOnesFromFoursAdded)) return;
 onesFromFoursAdded:
      goto onesDownScaled;
 onesNotFromFours:
@@ -5473,20 +5241,16 @@ onesNotFromFours:
         if (c)
             goto checkOnesDown;
     }
-    call.leave(a0, 0 - call.reg(s2));
-    if (call.callGuest(8, kLitodp, kOnesUpDouble)) return;
+    if (call.callGuest(8, kLitodp, kOnesUpDouble, {argIn(a0, 0 - call.reg(s2))})) return;
 onesUpDouble:
     {
         const uint64_t a1Value27 = call.read<uint64_t>(0x4e0000u + 0x6e28);
         const uint64_t v0Value49 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value49);
-        call.leave64(a1, a1Value27);
+        if (call.callGuest(8, kDpmul, kOnesUpScaled, {argIn64(a0, v0Value49), argIn64(a1, a1Value27)})) return;
     }
-    if (call.callGuest(8, kDpmul, kOnesUpScaled)) return;
 onesUpScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kOnesUpAngle)) return;
+    if (call.callGuest(8, kDptofp, kOnesUpAngle, {argIn64(a0, call.reg64(v0))})) return;
 onesUpAngle:
     {
         const uint32_t enemiesDialOnes2 = as<Hud>(self)->enemiesDialOnes;
@@ -5497,10 +5261,8 @@ onesUpAngle:
         as<Hud>(self)->enemiesDialTarget = f[0];
         as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
         as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-        call.leave(a0, angles5);
-        call.leave64(a1, a1Value28);
+        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesJumped, {argIn(a0, angles5), argIn64(a1, a1Value28)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesJumped)) return;
 onesJumped:
     f[12] = as<Hud>(self)->enemiesDialAngle;
     goto stepOnes;
@@ -5510,20 +5272,16 @@ checkOnesDown:
         f[12] = as<Hud>(self)->enemiesDialAngle;
         goto stepOnes;
     }
-    call.leave(a0, 0 - call.reg(s2));
-    if (call.callGuest(8, kLitodp, kOnesDownDouble)) return;
+    if (call.callGuest(8, kLitodp, kOnesDownDouble, {argIn(a0, 0 - call.reg(s2))})) return;
 onesDownDouble:
     {
         const uint64_t a1Value29 = call.read<uint64_t>(0x4e0000u + 0x6e30);
         const uint64_t v0Value50 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value50);
-        call.leave64(a1, a1Value29);
+        if (call.callGuest(8, kDpmul, kOnesDownScaled, {argIn64(a0, v0Value50), argIn64(a1, a1Value29)})) return;
     }
-    if (call.callGuest(8, kDpmul, kOnesDownScaled)) return;
 onesDownScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kOnesDownAngle)) return;
+    if (call.callGuest(8, kDptofp, kOnesDownAngle, {argIn64(a0, call.reg64(v0))})) return;
 onesDownAngle:
     as<Hud>(self)->enemiesDialTarget = f[0];
     f[12] = as<Hud>(self)->enemiesDialAngle;
@@ -5543,13 +5301,10 @@ stepOnes:
             const uint64_t a1Value30 = call.read<uint64_t>(0x4e0000u + 0x6e38);
             const uint64_t v0Value51 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value51);
-            call.leave64(a1, a1Value30);
+            if (call.callGuest(8, kDpadd, kOnesStepAdded, {argIn64(a0, v0Value51), argIn64(a1, a1Value30)})) return;
         }
-        if (call.callGuest(8, kDpadd, kOnesStepAdded)) return;
     onesStepAdded:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptofp, kOnesStepAngle)) return;
+        if (call.callGuest(8, kDptofp, kOnesStepAngle, {argIn64(a0, call.reg64(v0))})) return;
     onesStepAngle:
         {
             const uint32_t enemiesDialOnes3 = as<Hud>(self)->enemiesDialOnes;
@@ -5559,10 +5314,8 @@ stepOnes:
             const uint32_t angles6 = enemiesDialOnes3 + 0x10;
             as<HudUpdateCountersFrame>(call.sp())->rotY = 0;
             as<HudUpdateCountersFrame>(call.sp())->rotZ = 0;
-            call.leave(a0, angles6);
-            call.leave64(a1, a1Value31);
+            if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesStepped, {argIn(a0, angles6), argIn64(a1, a1Value31)})) return;
         }
-        if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kOnesStepped)) return;
     onesStepped:
         as<Hud>(self)->lastEnemiesLeft = call.reg(s2);
     }
@@ -6911,18 +6664,12 @@ divide:
         call.leave64(s1, 0);
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
     call.leave(s3, call.reg(s3) - call.reg(s1));
     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount = as<Hud>(call.reg(s0))->qwCount;
@@ -7131,17 +6878,11 @@ empty:
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount2 = as<Hud>(call.reg(s0))->qwCount;
@@ -7390,10 +7131,8 @@ quarterConverted:
     {
         const uint64_t a1Value2 = 0xff40ull << 46; // 0.25 as a double
         const uint64_t v0Value2 = call.reg64(v0);
-        call.leave64(a0, v0Value2);
-        call.leave64(a1, a1Value2);
+        if (call.callGuest(8, kCompareDoubles, kQuarterCompared, {argIn64(a0, v0Value2), argIn64(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kCompareDoubles, kQuarterCompared)) return;
 quarterCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
@@ -7412,10 +7151,8 @@ halfConverted:
     {
         const uint64_t a1Value3 = 0xff80ull << 46; // 0.5 as a double
         const uint64_t v0Value3 = call.reg64(v0);
-        call.leave64(a0, v0Value3);
-        call.leave64(a1, a1Value3);
+        if (call.callGuest(8, kCompareDoubles, kHalfCompared, {argIn64(a0, v0Value3), argIn64(a1, a1Value3)})) return;
     }
-    if (call.callGuest(8, kCompareDoubles, kHalfCompared)) return;
 halfCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
@@ -7443,17 +7180,11 @@ storeColor:
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount2 = as<Hud>(call.reg(s0))->qwCount;
@@ -7709,22 +7440,14 @@ gotFirstView:
         as<Hud>(call.reg(s0))->qwCount = qwCount16;
         call.leave(v0, qwData6);
         call.leave(v1, qwCount16);
-        call.leave64(a0, dword0);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kViewGetCurView, kGotView, {argIn64(a0, dword0), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(call.reg(s0))->qwCount;
@@ -7856,10 +7579,8 @@ firstCorner:
         as<Hud>(call.reg(s0))->qwCount = qwCount14;
         call.leave(v0, qwData2);
         call.leave(v1, qwData9);
-        call.leave(a0, qwCount14);
-        call.leave64(a1, 0xffff28ull);
+        if (call.callGuest(8, kViewIsRearLargeActive, kRearCheckedAgain, {argIn(a0, qwCount14), argIn64(a1, 0xffff28ull)})) return;
     }
-    if (call.callGuest(8, kViewIsRearLargeActive, kRearCheckedAgain)) return;
 rearCheckedAgain:
     {
         const bool c = call.reg64(v0) == 0;
@@ -8017,11 +7738,8 @@ gotView:
             const uint32_t a1Value = call.sp() + offsetof(HudBuildLaserStuffFrame, offsetAXY);
             const uint64_t s2Value2 = call.reg64(s2);
             const uint32_t csPlus32 = cs + 0x20;
-            call.leave(a0, csPlus32);
-            call.leave(a1, a1Value);
-            call.leave64(a2, s2Value2);
+            if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned, {argIn(a0, csPlus32), argIn(a1, a1Value), argIn64(a2, s2Value2)})) return;
         }
-        if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned)) return;
     offsetTurned:
         {
             const uint32_t vehicle2 = as<Hud>(call.reg(s4))->vehicle;
@@ -8063,31 +7781,18 @@ gotView:
         }
         if (call.callGuest(8, kBoundFAngle, kRollBound)) return;
     rollBound:
-        call.leave(a0, call.sp() + offsetof(HudBuildLaserStuffFrame, angleY));
-        if (call.callGuest(8, kBoundFAngle, kPitchBound)) return;
+        if (call.callGuest(8, kBoundFAngle, kPitchBound, {argIn(a0, call.sp() + offsetof(HudBuildLaserStuffFrame, angleY))})) return;
     pitchBound:
-        call.leave(a0, call.sp() + offsetof(HudBuildLaserStuffFrame, angleZ));
-        if (call.callGuest(8, kBoundFAngle, kHeadingBound)) return;
+        if (call.callGuest(8, kBoundFAngle, kHeadingBound, {argIn(a0, call.sp() + offsetof(HudBuildLaserStuffFrame, angleZ))})) return;
     headingBound:
         call.leave(s0, call.sp() + offsetof(HudBuildLaserStuffFrame, laserMatrix));
-        call.move(a1, s3);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade)) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s0))})) return;
     matrixMade:
-        call.move(a0, s0);
-        call.leave(a1, call.sp() + offsetof(HudBuildLaserStuffFrame, offsetBXY));
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfMulTransVec, kMuzzleTurned)) return;
+        if (call.callGuest(8, kMathfMulTransVec, kMuzzleTurned, {argIn64(a0, call.reg64(s0)), argIn(a1, call.sp() + offsetof(HudBuildLaserStuffFrame, offsetBXY)), argIn64(a2, call.reg64(s2))})) return;
     muzzleTurned:
-        call.move(a0, s1);
-        call.move(a1, s1);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfAddVector, kMuzzleAdded)) return;
+        if (call.callGuest(8, kMathfAddVector, kMuzzleAdded, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2))})) return;
     muzzleAdded:
-        call.move(a1, s1);
-        call.move(a0, s6);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfTransform3dTo2d, kStartProjected)) return;
+        if (call.callGuest(8, kMathfTransform3dTo2d, kStartProjected, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s6)), argIn64(a2, call.reg64(sp))})) return;
     startProjected:
         {
             const uint32_t vehicle4 = as<Hud>(call.reg(s4))->vehicle;
@@ -8295,17 +8000,10 @@ TMB_ROUTINE(0x13e838, "Build4pSeparater__3HudP6QwDatai", calls, none)
         as<Hud>(call.reg(s0))->qwCount = qwCount28;
         call.leave(v0, qwData15);
         call.leave(v1, qwCount28);
-        call.leave64(a0, view);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, a2Value2);
-        call.leave(a3, a3Value);
+        if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, view), argIn64(a1, a1Value2), argIn64(a2, a2Value2), argIn(a3, a3Value)})) return;
     }
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
-    call.move(a0, s2);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t width = as<HudBuild4pSeparaterFrame>(call.sp())->width;
@@ -8714,17 +8412,11 @@ remainder:
 draw:
      if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount = as<Hud>(call.reg(s0))->qwCount;
@@ -8936,10 +8628,7 @@ TMB_ROUTINE(0x13e3e0, "BuildRearViewEdge__3HudP6QwDatai", calls, none)
     }
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
-    call.move(a0, s2);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(call.reg(s0))->qwCount;
@@ -9432,10 +9121,8 @@ quarterConverted:
     {
         const uint64_t a1Value2 = 0xff40ull << 46; // 0.25 as a double
         const uint64_t v0Value7 = call.reg64(v0);
-        call.leave64(a0, v0Value7);
-        call.leave64(a1, a1Value2);
+        if (call.callGuest(8, kCompareDoubles, kQuarterCompared, {argIn64(a0, v0Value7), argIn64(a1, a1Value2)})) return;
     }
-    if (call.callGuest(8, kCompareDoubles, kQuarterCompared)) return;
 quarterCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
@@ -9454,10 +9141,8 @@ halfConverted:
     {
         const uint64_t a1Value3 = 0xff80ull << 46; // 0.5 as a double
         const uint64_t v0Value8 = call.reg64(v0);
-        call.leave64(a0, v0Value8);
-        call.leave64(a1, a1Value3);
+        if (call.callGuest(8, kCompareDoubles, kHalfCompared, {argIn64(a0, v0Value8), argIn64(a1, a1Value3)})) return;
     }
-    if (call.callGuest(8, kCompareDoubles, kHalfCompared)) return;
 halfCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
@@ -9497,17 +9182,11 @@ draw:
     }
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(call.reg(s2))->qwCount;
@@ -10018,22 +9697,14 @@ draw:
         as<Hud>(call.reg(s0))->qwCount = qwCount33;
         call.leave(v0, qwData17);
         call.leave(v1, qwCount33);
-        call.leave64(a0, dword0);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kViewGetCurView, kGotView, {argIn64(a0, dword0), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
-    call.move(a0, v0);
-    call.move(a1, sp);
-    call.leave64(a2, call.reg64(sp) | 0x4ull);
-    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+    if (call.callGuest(8, kViewGetCenter, kGotCenter, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(sp) | 0x4ull)})) return;
 gotCenter:
      if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
 gotViewAgain:
-    call.move(a0, v0);
-    call.leave64(a1, call.reg64(sp) | 0x8ull);
-    call.leave64(a2, call.reg64(sp) | 0xcull);
-    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+    if (call.callGuest(8, kViewGetWH, kGotSize, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(sp) | 0x8ull), argIn64(a2, call.reg64(sp) | 0xcull)})) return;
 gotSize:
     {
         const uint32_t qwCount3 = as<Hud>(call.reg(s0))->qwCount;
@@ -10538,8 +10209,7 @@ afterViewGetCurView:
         call.leave(s4, hudWeaponCS2);
     }
     call.leave(radarCs, element<&GameData::hudRadarCS>(v0Value5));
-    call.move(a0, s1);
-    if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView)) return;
+    if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView, {argIn64(a0, call.reg64(s1))})) return;
 afterViewIsRearView:
     call.leave(v1, 0x240000);
     if (call.reg64(v0) != 0)
@@ -10599,8 +10269,7 @@ place:
     if (call.callGuest(8, kViewGetMat, kAfterViewGetMat)) return;
 afterViewGetMat:
     call.move(fp, v0);
-    call.move(a0, s1);
-    if (call.callGuest(8, kViewGetTrans, kAfterViewGetTrans)) return;
+    if (call.callGuest(8, kViewGetTrans, kAfterViewGetTrans, {argIn64(a0, call.reg64(s1))})) return;
 afterViewGetTrans:
     call.move(s6, v0);
     tmb::decomp::lifted::ld128(call, call.reg(fp), &call.ctx->r[v0]);
@@ -10715,10 +10384,7 @@ placeRadar:
         bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ced8))
         tmb::decomp::lifted::st128(call, call.sp(), &vf[16]);
-    call.move(a0, s1);
-    call.move(a1, sp);
-    call.leave(a2, call.sp() + offsetof(HudUpdateHUDPositionFrame, screenX));
-    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterRadarScreen)) return;
+    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterRadarScreen, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(sp)), argIn(a2, call.sp() + offsetof(HudUpdateHUDPositionFrame, screenX))})) return;
 afterRadarScreen:
     f[1] = as<HudUpdateHUDPositionFrame>(call.sp())->screenX;
     f[0] = 0;
@@ -11011,9 +10677,7 @@ afterUpdateWeaponDisplay:
         if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterAimAngles)) return;
     afterAimAngles:
         call.leave(s1, call.sp() + offsetof(HudUpdateHUDPositionFrame, aimMatrix));
-        call.move(a1, s0);
-        call.move(a0, s1);
-        if (call.callGuest(8, kMathfRotMatrixPH, kAfterAimMatrix)) return;
+        if (call.callGuest(8, kMathfRotMatrixPH, kAfterAimMatrix, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
     afterAimMatrix:
         {
             f[12] = 0;
@@ -11055,10 +10719,8 @@ afterUpdateWeaponDisplay:
             const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(v0, v0Value24);
             call.leave(v1, v1Value5);
-            call.leave(a0, a0Value3);
-            call.leave(a1, cs2Plus16);
+            if (call.callGuest(8, kMathfAddVector, kAfterAimPlace, {argIn(a0, a0Value3), argIn(a1, cs2Plus16)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kAfterAimPlace)) return;
     afterAimPlace:
         call.leave(v1, sdata->game);
         call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
@@ -11072,10 +10734,8 @@ afterUpdateWeaponDisplay:
             const uint32_t cs3Plus32 = cs3 + 0x20;
             call.leave(v0, v0Value25);
             call.leave(v1, v1Value6);
-            call.leave(a0, a0Value4);
-            call.leave(a1, cs3Plus32);
+            if (call.callGuest(8, kMathfCopyMatrix, kMarker, {argIn(a0, a0Value4), argIn(a1, cs3Plus32)})) return;
         }
-        if (call.callGuest(8, kMathfCopyMatrix, kMarker)) return;
     }
 marker:
     call.leave(v0, 2);
@@ -11121,9 +10781,8 @@ markerLow:
         f[13] = 0x41200000u;
         f[14] = 0u;
         call.leave(at, 0x41200000);
-        call.leave64(a0, s4Value4);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMarkerLow, {argIn64(a0, s4Value4)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMarkerLow)) return;
 afterMarkerLow:
     call.leave(v1, sdata->game);
 placeMarker:
@@ -11174,10 +10833,8 @@ afterMarkerPlace:
         const uint32_t cs4Plus32 = cs4 + 0x20;
         call.leave(v0, v0Value28);
         call.leave(v1, v1Value9);
-        call.leave(a0, a0Value5);
-        call.leave(a1, cs4Plus32);
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix, {argIn(a0, a0Value5), argIn(a1, cs4Plus32)})) return;
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix)) return;
 afterMarkerMatrix:
     call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5d8));
     call.leave(v0, 1);
@@ -11229,16 +10886,11 @@ spectreWarning:
         const uint32_t from2 = cs5 + 0x10;
         call.leave(v0, v0Value31);
         call.leave(v1, v1Value11);
-        call.leave64(a0, angles2);
-        call.leave(a1, from2);
-        call.leave(a2, a2Value3);
+        if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterSpectreAngles, {argIn64(a0, angles2), argIn(a1, from2), argIn(a2, a2Value3)})) return;
     }
-    if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterSpectreAngles)) return;
 afterSpectreAngles:
     call.leave(s1, call.sp() + offsetof(HudUpdateHUDPositionFrame, aimMatrix));
-    call.move(a1, s0);
-    call.move(a0, s1);
-    if (call.callGuest(8, kMathfRotMatrixPH, kAfterSpectreMatrix)) return;
+    if (call.callGuest(8, kMathfRotMatrixPH, kAfterSpectreMatrix, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s1))})) return;
 afterSpectreMatrix:
     {
         f[12] = 0;
@@ -11280,10 +10932,8 @@ afterSpectreOffset:
         const uint32_t cs6Plus16 = cs6 + 0x10;
         call.leave(v0, v0Value32);
         call.leave(v1, v1Value12);
-        call.leave(a0, a0Value6);
-        call.leave(a1, cs6Plus16);
+        if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace, {argIn(a0, a0Value6), argIn(a1, cs6Plus16)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace)) return;
 afterSpectrePlace:
     call.leave(v1, sdata->game);
     call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
@@ -11297,10 +10947,8 @@ afterSpectrePlace:
         const uint32_t cs7Plus32 = cs7 + 0x20;
         call.leave(v0, v0Value33);
         call.leave(v1, v1Value13);
-        call.leave(a0, a0Value7);
-        call.leave(a1, cs7Plus32);
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera, {argIn(a0, a0Value7), argIn(a1, cs7Plus32)})) return;
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera)) return;
 afterSpectreCamera:
     call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5dc));
     {
@@ -11310,14 +10958,12 @@ afterSpectreCamera:
         call.leave(v0, 1);
         call.leave64(a0, fpValue);
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
-    if (call.callGuest(8, kActivateSpectreLockedOnWarning, kAfterSpectreOn)) return;
+    if (call.callGuest(8, kActivateSpectreLockedOnWarning, kAfterSpectreOn, {argIn(a1, call.read<uint32_t>(call.reg(self) + 0x5e0))})) return;
 afterSpectreOn:
     call.leave64(ra, as<HudUpdateHUDPositionFrame>(call.sp())->savedRa);
     goto restore;
 noSpectre:
-    call.move(a0, fp);
-    if (call.callGuest(8, kTerminateSpectreLockedOnWarning, kRestoreRa)) return;
+    if (call.callGuest(8, kTerminateSpectreLockedOnWarning, kRestoreRa, {argIn64(a0, call.reg64(fp))})) return;
 restoreRa:
     call.leave64(ra, as<HudUpdateHUDPositionFrame>(call.sp())->savedRa);
 restore:
@@ -11647,30 +11293,17 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
         }
         if (wide(v0Value5) == 0)
             goto epilogue;
-        call.leave(a0, 0);
-        call.leave(a1, 0x1e);
-        if (call.callGuest(8, kFontSetSize, kDemoSized)) return;
+        if (call.callGuest(8, kFontSetSize, kDemoSized, {argIn(a0, 0), argIn(a1, 0x1e)})) return;
     demoSized:
-        call.leave(a0, 0);
-        call.leave(a1, 4);
-        if (call.callGuest(8, kFontSetSpacing, kDemoSpaced)) return;
+        if (call.callGuest(8, kFontSetSpacing, kDemoSpaced, {argIn(a0, 0), argIn(a1, 4)})) return;
     demoSpaced:
-        call.leave(a0, 0);
-        call.leave(a1, 0x8c);
-        call.leave(a2, 0x64);
-        call.leave(a3, 2);
-        if (call.callGuest(8, kFontSetColor, kDemoColoured)) return;
+        if (call.callGuest(8, kFontSetColor, kDemoColoured, {argIn(a0, 0), argIn(a1, 0x8c), argIn(a2, 0x64), argIn(a3, 2)})) return;
     demoColoured:
         {
-            call.leave(a0, 0);
-            call.leave(a1, 0x140);
-            call.leave(a2, 0xf);
-            call.leave(a3, 0x4fab10u);
+            if (call.callGuest(8, kFontSpritePrintCenteredXY, kDemoPrinted, {argIn(a0, 0), argIn(a1, 0x140), argIn(a2, 0xf), argIn(a3, 0x4fab10u)})) return;
         }
-        if (call.callGuest(8, kFontSpritePrintCenteredXY, kDemoPrinted)) return;
     demoPrinted:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kFontSetDefaultSize, kDemoDone)) return;
+        if (call.callGuest(8, kFontSetDefaultSize, kDemoDone, {argIn(a0, 0)})) return;
     demoDone:
         call.leave64(ra, as<HudUpdateFrame>(call.sp())->savedRa);
         goto epilogue;
@@ -11790,13 +11423,9 @@ separator4p:
     call.leave(a0, 1);
     if (static_cast<int64_t>(wide(weaponAmmo6)) > 0)
     {
-        call.leave(a1, 0xba);
-        call.leave(a2, 0xb4);
-        call.leave(a3, 2);
-        if (call.callGuest(8, kFontSetColor, kKillsColoured)) return;
+        if (call.callGuest(8, kFontSetColor, kKillsColoured, {argIn(a1, 0xba), argIn(a2, 0xb4), argIn(a3, 2)})) return;
     killsColoured:
-        call.leave(a0, 1);
-        if (call.callGuest(8, kFontDimColor, kKillsDimmed)) return;
+        if (call.callGuest(8, kFontDimColor, kKillsDimmed, {argIn(a0, 1)})) return;
     killsDimmed:
         call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
         {
@@ -11810,14 +11439,9 @@ separator4p:
         }
         if (call.callGuest(8, kSprintf, kKillsFormatted)) return;
     killsFormatted:
-        call.move(a3, s0);
-        call.leave(a0, 1);
-        call.leave(a1, 0xfa);
-        call.leave(a2, 0x3e);
-        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0xfa), argIn(a2, 0x3e)})) return;
     killsPrinted:
-        call.leave(a0, 1);
-        if (call.callGuest(8, kFontSetDefaultSize, kKillsDone)) return;
+        if (call.callGuest(8, kFontSetDefaultSize, kKillsDone, {argIn(a0, 1)})) return;
     }
 killsDone:
     {
@@ -11850,20 +11474,14 @@ killsDone:
         }
         if (wide(playerTeam) == 0)
         {
-            call.leave(a1, 0x1a);
-            call.leave(a2, 0x8e);
-            call.leave(a3, 0x28);
-            if (call.callGuest(8, kFontSetColor, kPositionGreen)) return;
+            if (call.callGuest(8, kFontSetColor, kPositionGreen, {argIn(a1, 0x1a), argIn(a2, 0x8e), argIn(a3, 0x28)})) return;
         positionGreen:
             call.leave(v1, sdata->shell);
         }
         else
         {
         positionGrey:
-            call.leave(a1, 0x96);
-            call.leave(a2, 0x96);
-            call.leave(a3, 0x96);
-            if (call.callGuest(8, kFontSetColor, kPositionGreyed)) return;
+            if (call.callGuest(8, kFontSetColor, kPositionGreyed, {argIn(a1, 0x96), argIn(a2, 0x96), argIn(a3, 0x96)})) return;
         positionGreyed:
             call.leave(v1, sdata->shell);
         }
@@ -11883,25 +11501,16 @@ killsDone:
         }
         if (call.callGuest(8, kSprintf, kPositionFormatted)) return;
     positionFormatted:
-        call.move(a3, s0);
-        call.leave(a0, 0);
-        call.leave(a1, 0x122);
-        call.leave(a2, 7);
-        if (call.callGuest(8, kFontSpritePrintXY, kPositionPrinted)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kPositionPrinted, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x122), argIn(a2, 7)})) return;
     positionPrinted:
         call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
     }
     else
     {
     score:
-        call.leave(a0, 1);
-        if (call.callGuest(8, kFontSetDefaultSize, kScoreSized)) return;
+        if (call.callGuest(8, kFontSetDefaultSize, kScoreSized, {argIn(a0, 1)})) return;
     scoreSized:
-        call.leave(a0, 1);
-        call.leave(a1, 0xba);
-        call.leave(a2, 0xb4);
-        call.leave(a3, 2);
-        if (call.callGuest(8, kFontSetColor, kScoreColoured)) return;
+        if (call.callGuest(8, kFontSetColor, kScoreColoured, {argIn(a0, 1), argIn(a1, 0xba), argIn(a2, 0xb4), argIn(a3, 2)})) return;
     scoreColoured:
         vehicle2 = as<Hud>(call.reg(self))->vehicle;
         call.leave(v0, vehicle2);
@@ -11915,11 +11524,7 @@ killsDone:
         }
         if (call.callGuest(8, kSprintf, kScoreFormatted)) return;
     scoreFormatted:
-        call.move(a3, s0);
-        call.leave(a0, 0);
-        call.leave(a1, 0x122);
-        call.leave(a2, 7);
-        if (call.callGuest(8, kFontSpritePrintXY, kScorePrinted)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kScorePrinted, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x122), argIn(a2, 7)})) return;
     scorePrinted:
         call.leave(a1, as<Hud>(call.reg(self))->vehicle);
     }
@@ -11968,23 +11573,17 @@ resetReticle4p:
     f[20] = 0;
     call.leave(a2, 0);
     playerIndex = as<Hud>(call.reg(self))->playerIndex;
-    call.leave(a1, playerIndex + 0xfce);
-    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle1)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle1, {argIn(a1, playerIndex + 0xfce)})) return;
 reticleHandle1:
     call.move(a0, sp);
     f[12] = f[20];
     if (call.callGuest(8, kAnimationSetToFrame, kReticleReset1)) return;
 reticleReset1:
     playerIndex2 = as<Hud>(call.reg(self))->playerIndex;
-    call.move(a0, sp);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
-    call.leave(a1, playerIndex2 + 0xfce);
-    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle2)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle2, {argIn64(a0, call.reg64(sp)), argIn(a2, 0), argIn(a3, 1), argIn(a1, playerIndex2 + 0xfce)})) return;
 reticleHandle2:
     f[12] = f[20];
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset2)) return;
+    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset2, {argIn64(a0, call.reg64(sp))})) return;
 reticleReset2:
     call.leave(v1, as<Hud>(call.reg(self))->vehicle);
 laser4p:
@@ -12028,17 +11627,11 @@ radarBuilt:
         return;
 haveDisplay:
     call.move(s0, v0);
-    call.leave(a0, 1);
-    call.leave(a1, 0xba);
-    call.leave(a2, 0xb4);
-    call.leave(a3, 2);
-    if (call.callGuest(8, kFontSetColor, kKillsColoured2)) return;
+    if (call.callGuest(8, kFontSetColor, kKillsColoured2, {argIn(a0, 1), argIn(a1, 0xba), argIn(a2, 0xb4), argIn(a3, 2)})) return;
 killsColoured2:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kFontDimColor, kKillsDimmed2)) return;
+    if (call.callGuest(8, kFontDimColor, kKillsDimmed2, {argIn(a0, 1)})) return;
 killsDimmed2:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kFontSetDefaultSize, kKillsSized2)) return;
+    if (call.callGuest(8, kFontSetDefaultSize, kKillsSized2, {argIn(a0, 1)})) return;
 killsSized2:
     if (call.callGuest(8, kViewIsRearLargeActive, kRearLargeKnown))
         return;
@@ -12050,15 +11643,9 @@ rearLargeKnown:
         call.leave(s0, call.sp() + offsetof(HudUpdateFrame, killsText));
         call.move(a0, s0);
         // type: v0 Vehicle
-        call.leave(a2, as<Vehicle>(call.reg(v0))->weaponAmmo[0]);
-        call.leave(a1, 0x500000u - 0x54e0);
-        if (call.callGuest(8, kSprintf, kKillsFormattedRear)) return;
+        if (call.callGuest(8, kSprintf, kKillsFormattedRear, {argIn(a2, as<Vehicle>(call.reg(v0))->weaponAmmo[0]), argIn(a1, 0x500000u - 0x54e0)})) return;
     killsFormattedRear:
-        call.move(a3, s0);
-        call.leave(a0, 1);
-        call.leave(a1, 0x221);
-        call.leave(a2, 0x41);
-        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrintedRear)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrintedRear, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0x221), argIn(a2, 0x41)})) return;
     killsPrintedRear:
         call.leave(a1, as<Launcher>(call.reg(self) + 0x26c)->copLaserOnTarget);
         goto reticle;
@@ -12079,11 +11666,7 @@ display0:
         }
         if (call.callGuest(8, kSprintf, kKillsFormatted0)) return;
     killsFormatted0:
-        call.move(a3, s0);
-        call.leave(a0, 1);
-        call.leave(a1, 0x219);
-        call.leave(a2, 0x96);
-        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted0)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted0, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0x219), argIn(a2, 0x96)})) return;
     killsPrinted0:
         call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
         goto reticle;
@@ -12107,11 +11690,7 @@ display2:
     }
     if (call.callGuest(8, kSprintf, kKillsFormatted2)) return;
 killsFormatted2:
-    call.move(a3, s0);
-    call.leave(a0, 1);
-    call.leave(a1, 0x221);
-    call.leave(a2, 0x2f);
-    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted2)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted2, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0x221), argIn(a2, 0x2f)})) return;
 killsPrinted2:
     call.leave(a1, as<Hud>(call.reg(self) + 0x5dc)->qwCount);
     goto reticle;
@@ -12134,11 +11713,7 @@ display1:
     }
     if (call.callGuest(8, kSprintf, kKillsFormatted1)) return;
 killsFormatted1:
-    call.move(a3, s0);
-    call.leave(a0, 1);
-    call.leave(a1, 0xe6);
-    call.leave(a2, 0xa2);
-    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted1)) return;
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted1, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0xe6), argIn(a2, 0xa2)})) return;
 killsPrinted1:
     call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
     goto reticle;
@@ -12161,18 +11736,11 @@ display3:
         }
         if (call.callGuest(8, kSprintf, kKillsFormatted3)) return;
     killsFormatted3:
-        call.leave(a0, 1);
-        call.leave(a1, 6);
-        if (call.callGuest(8, kFontSetSize, kKillsSized3)) return;
+        if (call.callGuest(8, kFontSetSize, kKillsSized3, {argIn(a0, 1), argIn(a1, 6)})) return;
     killsSized3:
-        call.move(a3, s0);
-        call.leave(a0, 1);
-        call.leave(a1, 0x13b);
-        call.leave(a2, 0xb4);
-        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted3)) return;
+        if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted3, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0x13b), argIn(a2, 0xb4)})) return;
     killsPrinted3:
-        call.leave(a0, 1);
-        if (call.callGuest(8, kFontSetDefaultSize, kKillsDone3)) return;
+        if (call.callGuest(8, kFontSetDefaultSize, kKillsDone3, {argIn(a0, 1)})) return;
     killsDone3:
         call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
     // type: a1 Vehicle
@@ -12224,23 +11792,17 @@ resetReticle:
     f[20] = 0;
     call.leave(a3, 0);
     playerIndex3 = as<Hud>(call.reg(self))->playerIndex;
-    call.leave(a1, playerIndex3 + 0xfce);
-    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle3)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle3, {argIn(a1, playerIndex3 + 0xfce)})) return;
 reticleHandle3:
     call.move(a0, sp);
     f[12] = f[20];
     if (call.callGuest(8, kAnimationSetToFrame, kReticleReset3)) return;
 reticleReset3:
     playerIndex4 = as<Hud>(call.reg(self))->playerIndex;
-    call.move(a0, sp);
-    call.leave(a2, 0);
-    call.leave(a3, 1);
-    call.leave(a1, playerIndex4 + 0xfce);
-    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle4)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle4, {argIn64(a0, call.reg64(sp)), argIn(a2, 0), argIn(a3, 1), argIn(a1, playerIndex4 + 0xfce)})) return;
 reticleHandle4:
     f[12] = f[20];
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset4)) return;
+    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset4, {argIn64(a0, call.reg64(sp))})) return;
 reticleReset4:
     call.leave(v1, as<Hud>(call.reg(self))->vehicle);
 laser:
@@ -12253,14 +11815,12 @@ laser:
         call.leave64(v0, dead2);
         if (dead2 != 0)
             goto separator;
-        call.leave(a1, call.reg(bufPage) - 0x39d0);
-        if (call.callGuest(8, kBuildLaserStuff, kLaserBuilt)) return;
+        if (call.callGuest(8, kBuildLaserStuff, kLaserBuilt, {argIn(a1, call.reg(bufPage) - 0x39d0)})) return;
     laserBuilt:
         call.move(a0, self);
     }
 separator:
-    call.leave(a1, call.reg(bufPage) - 0x39d0);
-    if (call.callGuest(8, kBuildSeparator, kSeparatorBuilt)) return;
+    if (call.callGuest(8, kBuildSeparator, kSeparatorBuilt, {argIn(a1, call.reg(bufPage) - 0x39d0)})) return;
 separatorBuilt:
     qwCount = as<Hud>(call.reg(self))->qwCount;
     call.leave(a1, qwCount);
@@ -12272,9 +11832,8 @@ separatorBuilt:
             goto endTagReady;
     }
     {
-        call.leave(a0, 0x4e6e40u);
+        if (call.callGuest(8, kPrintf, kOverflowReported, {argIn(a0, 0x4e6e40u)})) return;
     }
-    if (call.callGuest(8, kPrintf, kOverflowReported)) return;
 overflowReported:
     call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
 endTag:
@@ -12287,8 +11846,7 @@ endTagReady:
     call.write<uint32_t>(call.reg(bufPage) - 0x39d0, call.reg(v0));
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
 flushed:
     qwCount2 = as<Hud>(call.reg(self))->qwCount;
     call.leave(v0, static_cast<int64_t>(wide(qwCount2)) < 2);
@@ -12359,22 +11917,12 @@ smallRearKnown3:
             goto messagesDone;
         {
             const uint64_t s0Value9 = call.reg64(s0);
-            call.leave64(a0, s0Value9);
-            call.leave(a1, 0x4e6e60u);
+            if (call.callGuest(8, kSprintf, kKillsFormattedMode3, {argIn64(a0, s0Value9), argIn(a1, 0x4e6e60u)})) return;
         }
-        if (call.callGuest(8, kSprintf, kKillsFormattedMode3)) return;
     killsFormattedMode3:
-        call.leave(a0, 0);
-        call.leave(a1, 0xba);
-        call.leave(a2, 0xbe);
-        call.leave(a3, 2);
-        if (call.callGuest(8, kFontSetColor, kKillsColouredMode3)) return;
+        if (call.callGuest(8, kFontSetColor, kKillsColouredMode3, {argIn(a0, 0), argIn(a1, 0xba), argIn(a2, 0xbe), argIn(a3, 2)})) return;
     killsColouredMode3:
-        call.move(a3, s0);
-        call.leave(a0, 0);
-        call.leave(a1, 0x226);
-        call.leave(a2, 0xa);
-        if (call.callGuest(8, kFontSpritePrintCenteredXY, kMessagesDone)) return;
+        if (call.callGuest(8, kFontSpritePrintCenteredXY, kMessagesDone, {argIn64(a3, call.reg64(s0)), argIn(a0, 0), argIn(a1, 0x226), argIn(a2, 0xa)})) return;
     }
 messagesDone:
     call.move(a0, view);
@@ -12383,9 +11931,7 @@ rearKnown2:
     call.leave64(ra, as<HudUpdateFrame>(call.sp())->savedRa);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a1, as<Hud>(call.reg(self))->vehicle);
-        call.leave(a0, call.reg(self) + 0x7e4);
-        if (call.callGuest(8, kUpdateHudSound, kSoundUpdated)) return;
+        if (call.callGuest(8, kUpdateHudSound, kSoundUpdated, {argIn(a1, as<Hud>(call.reg(self))->vehicle), argIn(a0, call.reg(self) + 0x7e4)})) return;
     soundUpdated:
         call.leave64(ra, as<HudUpdateFrame>(call.sp())->savedRa);
     }
@@ -12743,11 +12289,8 @@ afterViewGetCenter:
         const uint32_t width2 = call.sp() + offsetof(HudBuildRadarStuffFrame, width);
         const uint32_t height3 = call.sp() + offsetof(HudBuildRadarStuffFrame, height);
         call.leave(v0, 0x7fff);
-        call.leave64(a0, view2);
-        call.leave(a1, width2);
-        call.leave(a2, height3);
+        if (call.callGuest(8, kViewGetWH, kAfterViewGetWH, {argIn64(a0, view2), argIn(a1, width2), argIn(a2, height3)})) return;
     }
-    if (call.callGuest(8, kViewGetWH, kAfterViewGetWH)) return;
 afterViewGetWH:
     {
         const uint32_t radarScreenX = as<Hud>(call.reg(s1))->radarScreenX;
@@ -13487,11 +13030,7 @@ blip:
 blipColour:
     call.move(a0, s1);
     as<Hud>(call.reg(s1))->carBlipShown = call.reg(v0);
-    call.leave(a2, call.reg(s1) + 0x59d);
-    call.leave(a3, call.reg(s1) + 0x59e);
-    call.leave(t0, call.reg(s1) + 0x59f);
-    call.leave(a1, as<Vehicle>(call.reg(s0))->vehicleKind);
-    if (call.callGuest(8, kGetIdColor, kAfterGetIdColor1)) return;
+    if (call.callGuest(8, kGetIdColor, kAfterGetIdColor1, {argIn(a2, call.reg(s1) + 0x59d), argIn(a3, call.reg(s1) + 0x59e), argIn(t0, call.reg(s1) + 0x59f), argIn(a1, as<Vehicle>(call.reg(s0))->vehicleKind)})) return;
 afterGetIdColor1:
     {
         const uint32_t game3 = sdata->game;
@@ -13582,8 +13121,7 @@ blipPickup:
     }
     if (wide(v1Value66) != 0)
     {
-        call.leave(a0, call.reg(s0) + 0x1d0);
-        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist1)) return;
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist1, {argIn(a0, call.reg(s0) + 0x1d0)})) return;
     afterMathfManhatDist1:
         f[1] = sdata->GAS_CAN_RANGE;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -13609,8 +13147,7 @@ blipSatellite:
     }
     if (wide(v1Value67) != 0)
     {
-        call.leave(a0, call.reg(s0) + 0x1d0);
-        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist2)) return;
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist2, {argIn(a0, call.reg(s0) + 0x1d0)})) return;
     afterMathfManhatDist2:
         f[1] = sdata->SAT_RANGE;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -13636,8 +13173,7 @@ blipWreckingBall:
     }
     if (wide(v1Value68) != 0)
     {
-        call.leave(a0, call.reg(s0) + 0x1d0);
-        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist3)) return;
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist3, {argIn(a0, call.reg(s0) + 0x1d0)})) return;
     afterMathfManhatDist3:
         f[1] = sdata->WRECKING_BALL_RANGE;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -13680,9 +13216,8 @@ blipPickupCount:
             {
                 const uint32_t model = as<Weapon>(call.reg(v0))->model;
                 const uint32_t modelPlus16 = model + 0x10;
-                call.leave(a1, modelPlus16);
+                if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist4, {argIn(a1, modelPlus16)})) return;
             }
-            if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist4)) return;
         afterMathfManhatDist4:
             f[1] = sdata->SHADOW_RANGE;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -13722,15 +13257,13 @@ blipPosition:
         const uint32_t csPlus16 = cs + 0x10;
         call.leave(v0, v0Value105);
         call.leave64(v1, 0x1a8000ull);
-        call.leave(a1, csPlus16);
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn(a1, csPlus16)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     goto blipRaise;
 blipOwnPosition:
-    call.leave(a1, call.reg(s0) + 0x1d0);
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn(a1, call.reg(s0) + 0x1d0)})) return;
 afterMathfCopyVector2:
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
 blipRaise:
@@ -13766,10 +13299,7 @@ blipProject:
     as<HudBuildRadarStuffFrame>(call.sp())->pointZ = f[0];
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView1)) return;
 afterViewGetCurView1:
-    call.move(a0, v0);
-    call.move(a1, s7);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d1)) return;
+    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d1, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s7)), argIn64(a2, call.reg64(sp))})) return;
 afterMathfTransform3dTo2d1:
     f[4] = as<HudBuildRadarStuffFrame>(call.sp())->screenX;
     f[0] = 0;
@@ -13910,10 +13440,7 @@ blipVisible:
     else
     {
     blipDistance:
-        call.leave(a0, call.reg(a0) + 0xd0);
-        call.move(a1, s7);
-        call.leave(a2, call.sp() + offsetof(HudBuildRadarStuffFrame, distX));
-        if (call.callGuest(8, kMathfMulVec, kAfterMathfMulVec1)) return;
+        if (call.callGuest(8, kMathfMulVec, kAfterMathfMulVec1, {argIn(a0, call.reg(a0) + 0xd0), argIn64(a1, call.reg64(s7)), argIn(a2, call.sp() + offsetof(HudBuildRadarStuffFrame, distX))})) return;
     afterMathfMulVec1:
         {
             const uint32_t distX2 = as<HudBuildRadarStuffFrame>(call.sp())->distX;
@@ -13972,31 +13499,24 @@ blipAlpha:
             const uint64_t dblRadar2000 = fieldAt<&GameConst::dblRadar2000>(0x4e0000u + 0x6e70);
             const uint64_t v0Value107 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, dblRadar2000);
-            call.leave64(a1, v0Value107);
+            if (call.callGuest(8, kDpsub, kAfterDpsub, {argIn64(a0, dblRadar2000), argIn64(a1, v0Value107)})) return;
         }
-        if (call.callGuest(8, kDpsub, kAfterDpsub)) return;
     afterDpsub:
         {
             const uint64_t dblRadar1400 = fieldAt<&GameConst::dblRadar1400>(0x4e0000u + 0x6e78);
             const uint64_t v0Value108 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value108);
-            call.leave64(a1, dblRadar1400);
+            if (call.callGuest(8, kDpdiv, kAfterDpdiv, {argIn64(a0, v0Value108), argIn64(a1, dblRadar1400)})) return;
         }
-        if (call.callGuest(8, kDpdiv, kAfterDpdiv)) return;
     afterDpdiv:
         {
             const uint64_t dblRadar198 = fieldAt<&GameConst::dblRadar198>(0x4e0000u + 0x6e80);
             const uint64_t v0Value109 = call.reg64(v0);
             call.leave(at, 0x4e0000);
-            call.leave64(a0, v0Value109);
-            call.leave64(a1, dblRadar198);
+            if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, v0Value109), argIn64(a1, dblRadar198)})) return;
         }
-        if (call.callGuest(8, kDpmul, kAfterDpmul)) return;
     afterDpmul:
-        call.move(a0, v0);
-        if (call.callGuest(8, kDptoli, kAfterDptoli)) return;
+        if (call.callGuest(8, kDptoli, kAfterDptoli, {argIn64(a0, call.reg64(v0))})) return;
     afterDptoli:
         call.leave(t5, call.reg(v0) + 0x1e);
     }
@@ -14264,11 +13784,7 @@ bar:
 barColour:
     call.move(a0, s1);
     as<Hud>(call.reg(s1))->carBlipShown = call.reg(v0);
-    call.leave(a2, call.reg(s1) + 0x59d);
-    call.leave(a3, call.reg(s1) + 0x59e);
-    call.leave(t0, call.reg(s1) + 0x59f);
-    call.leave(a1, as<Vehicle>(call.reg(s0))->vehicleKind);
-    if (call.callGuest(8, kGetIdColor, kAfterGetIdColor2)) return;
+    if (call.callGuest(8, kGetIdColor, kAfterGetIdColor2, {argIn(a2, call.reg(s1) + 0x59d), argIn(a3, call.reg(s1) + 0x59e), argIn(t0, call.reg(s1) + 0x59f), argIn(a1, as<Vehicle>(call.reg(s0))->vehicleKind)})) return;
 afterGetIdColor2:
     call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v1, 0x200);
@@ -14283,19 +13799,15 @@ afterGetIdColor2:
             const uint64_t s7Value = call.reg64(s7);
             const uint32_t cs2Plus16 = cs2 + 0x10;
             call.leave(v0, v0Value137);
-            call.leave64(a0, s7Value);
-            call.leave(a1, cs2Plus16);
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn64(a0, s7Value), argIn(a1, cs2Plus16)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
     afterMathfCopyVector3:
         call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     }
     else
     {
     barOwnPosition:
-        call.leave(a1, call.reg(s0) + 0x1d0);
-        call.move(a0, s7);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector4)) return;
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector4, {argIn(a1, call.reg(s0) + 0x1d0), argIn64(a0, call.reg64(s7))})) return;
     afterMathfCopyVector4:
         call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     }
@@ -14332,10 +13844,7 @@ barProject:
     as<HudBuildRadarStuffFrame>(call.sp())->pointZ = f[0];
     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView2)) return;
 afterViewGetCurView2:
-    call.move(a0, v0);
-    call.move(a1, s7);
-    call.move(a2, sp);
-    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d2)) return;
+    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterMathfTransform3dTo2d2, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s7)), argIn64(a2, call.reg64(sp))})) return;
 afterMathfTransform3dTo2d2:
     f[4] = as<HudBuildRadarStuffFrame>(call.sp())->screenX;
     f[0] = 0;
@@ -14553,9 +14062,7 @@ barNoDistance:
     call.leave(v0, as<Vehicle>(call.reg(s0))->state);
     goto barClosest;
 barDistance:
-    call.leave(a2, call.sp() + offsetof(HudBuildRadarStuffFrame, distX));
-    call.move(a1, s7);
-    if (call.callGuest(8, kMathfMulVec, kAfterMathfMulVec2)) return;
+    if (call.callGuest(8, kMathfMulVec, kAfterMathfMulVec2, {argIn(a2, call.sp() + offsetof(HudBuildRadarStuffFrame, distX)), argIn64(a1, call.reg64(s7))})) return;
 afterMathfMulVec2:
     {
         const uint32_t distX3 = as<HudBuildRadarStuffFrame>(call.sp())->distX;
@@ -14666,15 +14173,8 @@ barBuild:
         const uint64_t s1Value = call.reg64(s1);
         call.leave(v0, v0Value147);
         call.leave(v1, 0x500000);
-        call.leave64(a0, s1Value);
-        call.leave(a1, sym::packetBuf_4fc630.address);
-        call.leave(a2, a2Value14);
-        call.leave(a3, a3Value8);
-        call.leave(t0, 0x2a);
-        call.leave(t1, 5);
-        call.leave64(t2, vehicle6);
+        if (call.callGuest(8, kBuildHealthBar, kAfterBuildHealthBar, {argIn64(a0, s1Value), argIn(a1, sym::packetBuf_4fc630.address), argIn(a2, a2Value14), argIn(a3, a3Value8), argIn(t0, 0x2a), argIn(t1, 5), argIn64(t2, vehicle6)})) return;
     }
-    if (call.callGuest(8, kBuildHealthBar, kAfterBuildHealthBar)) return;
 afterBuildHealthBar:
     call.leave(a0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);
     goto nextBar;
@@ -14794,8 +14294,7 @@ closest:
         call.move(a0, s1);
         if (!c)
         {
-            call.leave(a1, as<Hud>(call.reg(a0))->closestEnemy);
-            if (call.callGuest(8, kUpdateClosestEnemyInfo, kAfterUpdateClosestEnemyInfo)) return;
+            if (call.callGuest(8, kUpdateClosestEnemyInfo, kAfterUpdateClosestEnemyInfo, {argIn(a1, as<Hud>(call.reg(a0))->closestEnemy)})) return;
         }
     }
 afterUpdateClosestEnemyInfo:

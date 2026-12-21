@@ -8,6 +8,8 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "records/SndReturnBuffer.h"
@@ -67,8 +69,7 @@ TMB_ROUTINE(0x1bb058, "snd_GotReturns", calls, v0)
     if (call.from != kFlushed)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, 0);
-        if (call.callGuest(8, kFlush, kFlushed))
+        if (call.callGuest(8, kFlush, kFlushed, {argIn(a0, 0)}))
             return;
     }
     call.leave(a2, 0x480000);
@@ -189,12 +190,7 @@ TMB_WAITS(0x1bb018);
 TMB_ROUTINE(0x1bb040, "snd_GetTick_CB", calls, none)
 {
     using namespace snd989_regs;
-    call.move(a3, a0);
-    call.move(t0, a1);
-    call.leave(a0, 0x41);
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.jumpGuest(snd989_kSendNoWait);
+    call.jumpGuest(snd989_kSendNoWait, {argIn64(a3, call.reg64(a0)), argIn64(t0, call.reg64(a1)), argIn(a0, 0x41), argIn(a1, 0), argIn(a2, 0)});
 }
 TMB_WAITS(0x1bb040);
 
@@ -246,12 +242,7 @@ TMB_WAITS(0x1bb648);
 TMB_ROUTINE(0x1bb680, "snd_ResolveBankXREFS", calls, none)
 {
     using namespace snd989_regs;
-    call.leave(a0, 8);
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.jumpGuest(snd989_kSendNoWait);
+    call.jumpGuest(snd989_kSendNoWait, {argIn(a0, 8), argIn(a1, 0), argIn(a2, 0), argIn(a3, 0), argIn(t0, 0)});
 }
 TMB_WAITS(0x1bb680);
 
@@ -383,12 +374,7 @@ TMB_WAITS(0x1bb818);
 TMB_ROUTINE(0x1bb840, "snd_GetPlaybackMode_CB", calls, none)
 {
     using namespace snd989_regs;
-    call.move(a3, a0);
-    call.move(t0, a1);
-    call.leave(a0, 0xc);
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.jumpGuest(snd989_kSendNoWait);
+    call.jumpGuest(snd989_kSendNoWait, {argIn64(a3, call.reg64(a0)), argIn64(t0, call.reg64(a1)), argIn(a0, 0xc), argIn(a1, 0), argIn(a2, 0)});
 }
 TMB_WAITS(0x1bb840);
 
@@ -472,12 +458,7 @@ TMB_WAITS(0x1bb9c0);
 TMB_ROUTINE(0x1bb9f0, "snd_StopAllSounds", calls, none)
 {
     using namespace snd989_regs;
-    call.leave(a0, 0x18);
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.jumpGuest(snd989_kSendNoWait);
+    call.jumpGuest(snd989_kSendNoWait, {argIn(a0, 0x18), argIn(a1, 0), argIn(a2, 0), argIn(a3, 0), argIn(t0, 0)});
 }
 TMB_WAITS(0x1bb9f0);
 
@@ -704,9 +685,7 @@ TMB_WAITS(0x1bbcd0);
 TMB_ROUTINE(0x1bbd10, "snd_SetSoundParams_A", calls, none)
 {
     using namespace snd989_regs;
-    call.leave(t2, 0);
-    call.leave(t3, 0);
-    call.jumpGuest(snd989_kSetSoundParamsCB);
+    call.jumpGuest(snd989_kSetSoundParamsCB, {argIn(t2, 0), argIn(t3, 0)});
 }
 TMB_WAITS(0x1bbd10);
 
@@ -816,12 +795,7 @@ namespace
     void drac_sendTail(const Call &call, uint32_t command)
     {
         using namespace snd989_regs;
-        call.leave(a0, command);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
-        call.jumpGuest(snd989_kSendNoWait);
+        call.jumpGuest(snd989_kSendNoWait, {argIn(a0, command), argIn(a1, 0), argIn(a2, 0), argIn(a3, 0), argIn(t0, 0)});
     }
 
     // command() waited for, as a tail jump: snd_SendIOPCommandAndWait(command, 0, 0) (the game's original, which the
@@ -938,12 +912,7 @@ TMB_WAITS(0x1bbf28);
 TMB_ROUTINE(0x1bbf50, "snd_GetGlobalExcite_CB", calls, none)
 {
     using namespace snd989_regs;
-    call.move(a3, a0);
-    call.move(t0, a1);
-    call.leave(a0, 0x26);
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.jumpGuest(snd989_kSendNoWait);
+    call.jumpGuest(snd989_kSendNoWait, {argIn64(a3, call.reg64(a0)), argIn64(t0, call.reg64(a1)), argIn(a0, 0x26), argIn(a1, 0), argIn(a2, 0)});
 }
 TMB_WAITS(0x1bbf50);
 
@@ -1037,8 +1006,7 @@ TMB_ROUTINE(0x1bc578, "snd_InitVAGStreamingEx", calls, none)
     }
     if (gStreamingInited2 != 1)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced))
+        if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced, {argIn(a0, 0)}))
             return;
     synced:
         fieldAt<&GameData::gStreamingInited>(call.reg(s4) + 0x6fc8) = call.reg(s0); // gStreamingInited
@@ -1046,9 +1014,7 @@ TMB_ROUTINE(0x1bc578, "snd_InitVAGStreamingEx", calls, none)
         as<Snd_InitVAGStreamingExFrame>(call.sp())->argB = call.reg(s2);
         as<Snd_InitVAGStreamingExFrame>(call.sp())->argC = call.reg(s3);
         snd989_command(call, 0x2a, 3);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
-        if (call.callGuest(8, snd989_kSendNoWait, kSent))
+        if (call.callGuest(8, snd989_kSendNoWait, kSent, {argIn(a3, 0), argIn(t0, 0)}))
             return;
     }
 done:
@@ -1096,8 +1062,7 @@ TMB_ROUTINE(0x1bc648, "snd_CloseVAGStreaming", calls, none)
             call.close64(0x20, {{s0, 0}, {ra, 0x10}});
             return;
         }
-        call.leave(a0, 0);
-        if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced))
+        if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced, {argIn(a0, 0)}))
             return;
     }
     fieldAt<&GameData::gStreamingInited>(call.reg(s0) + 0x6fc8) = 0; // gStreamingInited
@@ -1327,12 +1292,7 @@ TMB_ROUTINE(0x1bcb10, "snd_StreamSafeCdBreak", calls, none)
     }
     else
     {
-        call.leave(a0, 0x37);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        call.leave(t0, 0);
-        if (call.callGuest(8, snd989_kSendNoWait, kSent))
+        if (call.callGuest(8, snd989_kSendNoWait, kSent, {argIn(a0, 0x37), argIn(a1, 0), argIn(a2, 0), argIn(a3, 0), argIn(t0, 0)}))
             return;
     sent:
         call.leave(v0, 1);
@@ -1362,8 +1322,7 @@ TMB_ROUTINE(0x1bcb60, "snd_StreamSafeCdGetError", calls, none)
         }
         else
         {
-            call.leave(a0, 9);
-            if (call.callGuest(8, drac_kSceSifGetSreg, kGotSreg))
+            if (call.callGuest(8, drac_kSceSifGetSreg, kGotSreg, {argIn(a0, 9)}))
                 return;
         }
     }
@@ -1637,8 +1596,7 @@ TMB_ROUTINE(0x1bb2d8, "snd_BankLoadByLoc", calls, none)
     call.open64(0x40, kSaves);
     call.move(s0, a0);
     call.move(s1, a1);
-    call.leave(a0, 1);
-    if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced))
+    if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced, {argIn(a0, 1)}))
         return;
 synced:
     call.leave(v1, 1);
@@ -1652,8 +1610,7 @@ synced:
     }
     else
     {
-        call.leave(a0, drac_kCdBusyMessage);
-        if (call.callGuest(8, drac_kPrintf, kPrinted))
+        if (call.callGuest(8, drac_kPrintf, kPrinted, {argIn(a0, drac_kCdBusyMessage)}))
             return;
     printed:
         call.leave(v0, 0);
@@ -1748,10 +1705,7 @@ TMB_ROUTINE(0x1baca0, "snd_StartSoundSystem", calls, none)
 rpcReady:
     call.leave(a1, 0x120000);
 bindTry:
-    call.leave(a0, call.reg(s0) - 0x1690);
-    call.leave64(a1, call.reg64(a1) | 0x3456ull);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kBindRpc226410, kBindTried)) return;
+    if (call.callGuest(8, kBindRpc226410, kBindTried, {argIn(a0, call.reg(s0) - 0x1690), argIn64(a1, call.reg64(a1) | 0x3456ull), argIn(a2, 0)})) return;
 bindTried:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
@@ -1759,10 +1713,7 @@ bindTried:
         if (c)
             goto bound;
     }
-    call.leave(a0, call.reg(s2) + 0x1d70);
-    call.leave(a1, call.reg(s1) + 0x1d98);
-    call.leave(a2, 0x5f);
-    if (call.callGuest(8, kPrintf, kHang)) return;
+    if (call.callGuest(8, kPrintf, kHang, {argIn(a0, call.reg(s2) + 0x1d70), argIn(a1, call.reg(s1) + 0x1d98), argIn(a2, 0x5f)})) return;
      while (true)
      {
 hang:
@@ -1786,13 +1737,9 @@ delay:
         if (call.checkpoint(32, kBindTry)) return;
         goto bindTry;
     }
-    call.leave(a0, 8);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSetSreg225668, kSreg8Set)) return;
+    if (call.callGuest(8, kSetSreg225668, kSreg8Set, {argIn(a0, 8), argIn(a1, 0)})) return;
 sreg8Set:
-    call.leave(a0, 9);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSetSreg225668, kSreg9Set)) return;
+    if (call.callGuest(8, kSetSreg225668, kSreg9Set, {argIn(a0, 9), argIn(a1, 0)})) return;
 sreg9Set:
     element<&GameData::gSndCommandBuffer1>(call.reg(s4) + 0x71c0) = 0;
     call.leave(a0, 0);
@@ -1890,8 +1837,7 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
                 call.leave(a0, element<&GameData::gSyncBuffer>(0x480000u + 0x7044));
                 {
                     const uint32_t target = gLoadCB;
-                    call.leave64(a1, element<&GameData::gLoadUserData>(0x480000u + 0x7008));
-                    if (call.callGuest(8, target, kLoadCallbackDone)) return;
+                    if (call.callGuest(8, target, kLoadCallbackDone, {argIn64(a1, element<&GameData::gLoadUserData>(0x480000u + 0x7008))})) return;
                 }
             }
         loadCallbackDone:
@@ -1959,8 +1905,7 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
                 }
                 {
                     const uint32_t target = callback;
-                    call.leave(a0, element<&SndReturnBuffer::values>(a2Value2 + 0x4));
-                    if (call.callGuest(8, target, kCommandCallbackDone)) return;
+                    if (call.callGuest(8, target, kCommandCallbackDone, {argIn(a0, element<&SndReturnBuffer::values>(a2Value2 + 0x4))})) return;
                 }
             }
         commandCallbackDone:
@@ -2042,8 +1987,7 @@ checkStream:
         if (c)
             goto done;
     }
-    call.leave(a0, 1);
-    if (call.callGuest(8, kSndStreamSafeCdSync, kStreamSynced)) return;
+    if (call.callGuest(8, kSndStreamSafeCdSync, kStreamSynced, {argIn(a0, 1)})) return;
 streamSynced:
     {
         gSSReadDone2 = fieldAt<&GameData::gSSReadDone>(0x480000u + 0x6fd4);
@@ -2064,8 +2008,7 @@ streamSynced:
                 goto cdCallbackDone;
             {
                 const uint32_t target = call.reg(v0);
-                call.leave(a0, 1);
-                if (call.callGuest(8, target, kCdCallbackDone)) return;
+                if (call.callGuest(8, target, kCdCallbackDone, {argIn(a0, 1)})) return;
             }
         }
     }
@@ -2176,41 +2119,31 @@ idle:
     call.leave(s5, 0x480000);
     call.leave(a0, call.reg(s4) + 0x7040);
 prepare:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared)) return;
+    if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared, {argIn(a1, 1)})) return;
 prepared:
     call.leave(s0, 0x4f0000);
     goto cacheFlushed;
 collision:
-    call.leave(a0, call.reg(s0) + 0x1da8);
-    if (call.callGuest(8, kPrintf, kCollisionPrinted)) return;
+    if (call.callGuest(8, kPrintf, kCollisionPrinted, {argIn(a0, call.reg(s0) + 0x1da8)})) return;
 collisionPrinted:
      if (call.callGuest(8, kSndFlushSoundCommands, kCollisionFlushed)) return;
 collisionFlushed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlush, kCacheFlushed)) return;
+    if (call.callGuest(8, kFlush, kCacheFlushed, {argIn(a0, 0)})) return;
 cacheFlushed:
-    call.leave(a0, call.reg(s1) - 0x1690);
-    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked)) return;
+    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn(a0, call.reg(s1) - 0x1690)})) return;
 rpcChecked:
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
     }
-    call.move(a0, s3);
-    if (call.callGuest(8, kStrlen, kMeasured)) return;
+    if (call.callGuest(8, kStrlen, kMeasured, {argIn64(a0, call.reg64(s3))})) return;
 measured:
     call.leave(a0, call.reg(s1) - 0x1690);
     call.leave(a3, call.reg(s2) + 0x70c0);
     call.leave(t0, call.reg(v0) + 4);
     as<Snd_BankLoadFrame>(call.sp())->rpcArg9 = 0;
-    call.leave(a1, 2);
-    call.leave(a2, 1);
-    call.leave(t1, call.reg(s4) + 0x7040);
-    call.leave(t2, 0xc);
-    call.leave(t3, 0);
-    if (call.callGuest(8, kCallRpc, kAwaitReturns)) return;
+    if (call.callGuest(8, kCallRpc, kAwaitReturns, {argIn(a1, 2), argIn(a2, 1), argIn(t1, call.reg(s4) + 0x7040), argIn(t2, 0xc), argIn(t3, 0)})) return;
 awaitReturns:
      if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
 returnsChecked:
@@ -2318,17 +2251,14 @@ prepared:
     call.leave(s3, 0x480000);
     goto cacheFlushed;
 collision:
-    call.leave(a0, call.reg(a0) + 0x1da8);
-    if (call.callGuest(8, kPrintf, kCollisionPrinted)) return;
+    if (call.callGuest(8, kPrintf, kCollisionPrinted, {argIn(a0, call.reg(a0) + 0x1da8)})) return;
 collisionPrinted:
      if (call.callGuest(8, kSndFlushSoundCommands, kCollisionFlushed)) return;
 collisionFlushed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlush, kCacheFlushed)) return;
+    if (call.callGuest(8, kFlush, kCacheFlushed, {argIn(a0, 0)})) return;
 cacheFlushed:
     call.leave(s1, call.reg(s0) - 0x1690);
-    call.move(a0, s1);
-    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked)) return;
+    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn64(a0, call.reg64(s1))})) return;
 rpcChecked:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) != 0)
@@ -2337,8 +2267,7 @@ rpcChecked:
         goto collision;
     }
     call.leave(s0, call.reg(s2) + 0x70c4);
-    call.move(a0, s0);
-    if (call.callGuest(8, kStrlen, kMeasured)) return;
+    if (call.callGuest(8, kStrlen, kMeasured, {argIn64(a0, call.reg64(s0))})) return;
 measured:
     call.leave(a1, fieldAt<&GameData::gLoadCommand>(call.reg(s3) + 0x7010));
     call.move(a0, s1);
@@ -2346,10 +2275,7 @@ measured:
     call.leave(t1, call.reg(s4) + 0x7040);
     call.leave(t0, call.reg(v0) + 4);
     as<Snd_SendPendingLoadCommandFrame>(call.sp())->rpcArg9 = 0;
-    call.leave(a2, 1);
-    call.leave(t2, 0xc);
-    call.leave(t3, 0);
-    if (call.callGuest(8, kCallRpc, kSent)) return;
+    if (call.callGuest(8, kCallRpc, kSent, {argIn(a2, 1), argIn(t2, 0xc), argIn(t3, 0)})) return;
 sent:
     return finish();
 }
@@ -2437,41 +2363,30 @@ spinBusy:
     call.leave(s2, 0x4f0000);
     if (call.callGuest(8, kSndFlushSoundCommands, kFlushed)) return;
 flushed:
-    call.leave(a0, call.reg(s3) + 0x7040);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared)) return;
+    if (call.callGuest(8, kSndPrepareReturnBuffer, kPrepared, {argIn(a0, call.reg(s3) + 0x7040), argIn(a1, 1)})) return;
 prepared:
      goto cacheFlushed;
 collision:
-    call.leave(a0, call.reg(s2) + 0x1da8);
-    if (call.callGuest(8, kPrintf, kCollisionPrinted)) return;
+    if (call.callGuest(8, kPrintf, kCollisionPrinted, {argIn(a0, call.reg(s2) + 0x1da8)})) return;
 collisionPrinted:
      if (call.callGuest(8, kSndFlushSoundCommands, kCollisionFlushed)) return;
 collisionFlushed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlush, kCacheFlushed)) return;
+    if (call.callGuest(8, kFlush, kCacheFlushed, {argIn(a0, 0)})) return;
 cacheFlushed:
-    call.leave(a0, call.reg(s0) - 0x1690);
-    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked)) return;
+    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn(a0, call.reg(s0) - 0x1690)})) return;
 rpcChecked:
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kCollision)) return;
         goto collision;
     }
-    call.move(a0, s4);
-    if (call.callGuest(8, kStrlen, kMeasured)) return;
+    if (call.callGuest(8, kStrlen, kMeasured, {argIn64(a0, call.reg64(s4))})) return;
 measured:
     call.leave(a0, call.reg(s0) - 0x1690);
     call.leave(a3, call.reg(s1) + 0x70c0);
     call.leave(t0, call.reg(v0) + 4);
     as<Snd_MMDLoadFrame>(call.sp())->rpcArg9 = 0;
-    call.leave(a1, 4);
-    call.leave(a2, 1);
-    call.leave(t1, call.reg(s3) + 0x7040);
-    call.leave(t2, 4);
-    call.leave(t3, 0);
-    if (call.callGuest(8, kCallRpc, kAwaitReturns)) return;
+    if (call.callGuest(8, kCallRpc, kAwaitReturns, {argIn(a1, 4), argIn(a2, 1), argIn(t1, call.reg(s3) + 0x7040), argIn(t2, 4), argIn(t3, 0)})) return;
 awaitReturns:
      if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
 returnsChecked:
@@ -2611,16 +2526,13 @@ prepared:
     waits = call.reg(s0);
     goto cacheFlushed;
 collision:
-    call.leave(a0, call.reg(a0) + 0x1da8);
-    if (call.callGuest(8, kPrintf, kCollisionPrinted)) return;
+    if (call.callGuest(8, kPrintf, kCollisionPrinted, {argIn(a0, call.reg(a0) + 0x1da8)})) return;
 collisionPrinted:
      if (call.callGuest(8, kSndFlushSoundCommands, kCollisionFlushed)) return;
 collisionFlushed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlush, kCacheFlushed)) return;
+    if (call.callGuest(8, kFlush, kCacheFlushed, {argIn(a0, 0)})) return;
 cacheFlushed:
-    call.leave(a0, waits - 0x1690);
-    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked)) return;
+    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn(a0, waits - 0x1690)})) return;
 rpcChecked:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) != 0)
@@ -2686,11 +2598,8 @@ queue:
                     const uint32_t count2 = as<SndCommandBuffer>(sndCommandBuffer2)->count;
                     call.leave(v0, sndCommandBuffer2);
                     call.leave(v1, v1Value2);
-                    call.leave(a0, 0x4f1de8u);
-                    call.leave(a1, gCommandFillBuffer);
-                    call.leave(a2, count2);
+                    if (call.callGuest(8, kPrintf, kFullPrinted, {argIn(a0, 0x4f1de8u), argIn(a1, gCommandFillBuffer), argIn(a2, count2)})) return;
                 }
-                if (call.callGuest(8, kPrintf, kFullPrinted)) return;
             fullPrinted:
                 // type: s2 GameData 0x24b300
                 call.leave(a0, fieldAt<&GameData::gCommandFillBuffer>(call.reg(s2) + 0x6ff8));
@@ -2722,9 +2631,7 @@ waited:
     call.leave(a0, 0x4f0000);
     if (call.reg64(s0) != 0)
     {
-        call.move(a1, s0);
-        call.leave(a0, 0x4f0000u + 0x1e48);
-        if (call.callGuest(8, kPrintf, kContinuePrinted)) return;
+        if (call.callGuest(8, kPrintf, kContinuePrinted, {argIn64(a1, call.reg64(s0)), argIn(a0, 0x4f0000u + 0x1e48)})) return;
     }
 continuePrinted:
     call.leave(v0, 1);
@@ -2821,12 +2728,7 @@ sendNow:
     call.move(a1, s7);
     call.leave(t1, call.reg(s1) + 0x7040);
     as<Snd_SendIOPCommandNoWaitFrame>(call.sp())->rpcArg9 = 0;
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.leave(t2, 0xc);
-    call.leave(t3, 0);
-    if (call.callGuest(8, kCallRpc, kSent)) return;
+    if (call.callGuest(8, kCallRpc, kSent, {argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t2, 0xc), argIn(t3, 0)})) return;
 sent:
     return finish();
 }
@@ -2898,17 +2800,14 @@ prepared:
     call.leave(s0, 0x500000);
     goto cacheFlushed;
 collision:
-    call.leave(a0, call.reg(a0) + 0x1da8);
-    if (call.callGuest(8, kPrintf, kCollisionPrinted)) return;
+    if (call.callGuest(8, kPrintf, kCollisionPrinted, {argIn(a0, call.reg(a0) + 0x1da8)})) return;
 collisionPrinted:
      if (call.callGuest(8, kSndFlushSoundCommands, kCollisionFlushed)) return;
 collisionFlushed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlush, kCacheFlushed)) return;
+    if (call.callGuest(8, kFlush, kCacheFlushed, {argIn(a0, 0)})) return;
 cacheFlushed:
     call.leave(s1, call.reg(s0) - 0x1690);
-    call.move(a0, s1);
-    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked)) return;
+    if (call.callGuest(8, kRpcBusy2267d0, kRpcChecked, {argIn64(a0, call.reg64(s1))})) return;
 rpcChecked:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) != 0)
@@ -3031,22 +2930,16 @@ TMB_ROUTINE(0x1bc9a8, "snd_StreamSafeCdRead", calls, none)
         }
         else
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kSetSreg225668, kSreg8Set)) return;
+            if (call.callGuest(8, kSetSreg225668, kSreg8Set, {argIn(a1, 1)})) return;
         sreg8Set:
-            call.leave(a0, 9);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetSreg225668, kSreg9Set)) return;
+            if (call.callGuest(8, kSetSreg225668, kSreg9Set, {argIn(a0, 9), argIn(a1, 0)})) return;
         sreg9Set:
             as<Snd_StreamSafeCdReadFrame>(call.sp())->lsn = call.reg(s0);
             call.leave(a0, 0x38);
             as<Snd_StreamSafeCdReadFrame>(call.sp())->sectors = call.reg(s1);
             call.leave(a1, 3);
             as<Snd_StreamSafeCdReadFrame>(call.sp())->buffer = call.reg(s2);
-            call.move(a2, sp);
-            call.leave(a3, 0);
-            call.leave(t0, 0);
-            if (call.callGuest(8, kSndSendIOPCommandNoWait, kSent)) return;
+            if (call.callGuest(8, kSndSendIOPCommandNoWait, kSent, {argIn64(a2, call.reg64(sp)), argIn(a3, 0), argIn(t0, 0)})) return;
         sent:
             {
                 fieldAt<&GameData::gSSRead>(0x480000u + 0x6fd0) = call.reg(s3);
@@ -3146,8 +3039,7 @@ polled:
         while (true)
         {
     wait:
-            call.leave(a0, 8);
-            if (call.callGuest(8, kSceSifGetSreg, kWaitPolled)) return;
+            if (call.callGuest(8, kSceSifGetSreg, kWaitPolled, {argIn(a0, 8)})) return;
         waitPolled:
             call.leave(v0, call.reg64(v0) < 0x1ull);
             fieldAt<&GameData::gSSReadDone>(call.reg(s0) + 0x6fd4) = call.reg(v0);
@@ -3283,8 +3175,7 @@ noArgs:
 whileBusy:
      if (call.callGuest(8, kSndFlushSoundCommands, kBusyFlushed)) return;
 busyFlushed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kBusyCheck)) return;
+    if (call.callGuest(8, kFlushCache, kBusyCheck, {argIn(a0, 0)})) return;
 busyCheck:
     call.leave(v0, fieldAt<&GameData::gCommBusy>(call.reg(s1) + 0x6fc0));
 busy:
@@ -3294,8 +3185,7 @@ busy:
         if (call.checkpoint(32, kWhileBusy)) return;
         goto whileBusy;
     }
-    call.leave(a1, 1);
-    if (call.callGuest(8, kSndPrepareReturnBuffer, kReturnReady)) return;
+    if (call.callGuest(8, kSndPrepareReturnBuffer, kReturnReady, {argIn(a1, 1)})) return;
 returnReady:
     call.leave(s1, 0x4f0000);
     goto rpcCheck;
@@ -3305,11 +3195,9 @@ collision:
 collisionPrinted:
      if (call.callGuest(8, kSndFlushSoundCommands, kCollisionFlushed)) return;
 collisionFlushed:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kRpcCheck)) return;
+    if (call.callGuest(8, kFlushCache, kRpcCheck, {argIn(a0, 0)})) return;
 rpcCheck:
-    call.leave(a0, call.reg(s2) - 0x1690);
-    if (call.callGuest(8, kSceSifCheckStatRpc, kRpcChecked)) return;
+    if (call.callGuest(8, kSceSifCheckStatRpc, kRpcChecked, {argIn(a0, call.reg(s2) - 0x1690)})) return;
 rpcChecked:
     if (call.reg64(v0) != 0)
     {
@@ -3324,11 +3212,7 @@ rpcChecked:
         call.leave(a3, 0x480000u + 0x7080);
         call.leave(t0, call.reg(s0) << 2);
         as<Snd_SendIOPCommandAndWaitFrame>(call.sp())->rpcArg9 = 0;
-        call.leave(a2, 1);
-        call.leave(t1, call.reg(s4) + 0x7040);
-        call.leave(t2, 0xc);
-        call.leave(t3, 0);
-        if (call.callGuest(8, kSceSifCallRpc, kSentWithArgs)) return;
+        if (call.callGuest(8, kSceSifCallRpc, kSentWithArgs, {argIn(a2, 1), argIn(t1, call.reg(s4) + 0x7040), argIn(t2, 0xc), argIn(t3, 0)})) return;
     sentWithArgs:
          goto waitReturns;
     }
@@ -3336,13 +3220,7 @@ sendNoArgs:
     call.leave(a0, call.reg(s2) - 0x1690);
     call.move(a1, s3);
     as<Snd_SendIOPCommandAndWaitFrame>(call.sp())->rpcArg9 = 0;
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.leave(t1, call.reg(s4) + 0x7040);
-    call.leave(t2, 0xc);
-    call.leave(t3, 0);
-    if (call.callGuest(8, kSceSifCallRpc, kWaitReturns)) return;
+    if (call.callGuest(8, kSceSifCallRpc, kWaitReturns, {argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, call.reg(s4) + 0x7040), argIn(t2, 0xc), argIn(t3, 0)})) return;
 waitReturns:
      if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
 returnsChecked:

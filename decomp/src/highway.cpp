@@ -7,6 +7,7 @@
 #include "records/Waypoint.h"
 #include "records/Highway.h"
 using tmb::decomp::wide;
+using tmb::decomp::argIn64;
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -219,8 +220,7 @@ waypoint:
         goto advance;
     call.leave(a1, as<Waypoint>(call.reg(s0))->occupants);
 remove:
-    call.move(a0, s0);
-    if (call.callGuest(8, kRemoveOccupant, kRemoved))
+    if (call.callGuest(8, kRemoveOccupant, kRemoved, {argIn64(a0, call.reg64(s0))}))
         return;
 removed:
     occupants2 = as<Waypoint>(call.reg(s0))->occupants;

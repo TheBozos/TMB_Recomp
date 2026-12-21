@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hiergroup.h"
 #include "records/hierhead.h"
 #include "records/hierrotate.h"
@@ -105,8 +107,7 @@ TMB_ROUTINE(0x108908, "attachAddFodderParts__7VehicleiP9_hierhead", calls, none)
     const uint32_t node = call.reg(a0);
     const auto keep = [&](uint32_t offset) {
         call.write<uint32_t>(self + offset, node);
-        call.leave(a1, 0);
-        call.jumpGuest(kHierSetSwitch);
+        call.jumpGuest(kHierSetSwitch, {argIn(a1, 0)});
     };
     call.leave(v0, 8);
     if (part == 8)
@@ -299,9 +300,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
         if (c)
             goto checkMinion;
     }
-    call.move(a0, s0);
-    call.move(a1, s1);
-    if (call.callGuest(8, kShadowRockLoader2nd, kAfterShadowRockLoader2nd)) return;
+    if (call.callGuest(8, kShadowRockLoader2nd, kAfterShadowRockLoader2nd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
 afterShadowRockLoader2nd:
     call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
     goto done;
@@ -321,15 +320,13 @@ checkMinion:
     }
     if (v0Value4 != 0)
     {
-        call.move(a1, s1);
-        if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd)) return;
+        if (call.callGuest(8, kShadowMinion2nd, kAfterShadowMinion2nd, {argIn64(a1, call.reg64(s1))})) return;
     afterShadowMinion2nd:
         call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
         goto done;
     }
 plainShadow:
-    call.move(a0, s1);
-    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
+    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel, {argIn64(a0, call.reg64(s1))})) return;
 afterDbGetCSForModel:
     {
         firstChild = as<hiergroup>(call.reg(s1))->firstChild;
@@ -347,16 +344,13 @@ afterDbGetCSForModel:
     {
         as<Vehicle>(call.reg(s0))->shadowNode = firstChild;
     }
-    call.leave(a0, as<Vehicle>(call.reg(s0))->shadowCs);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
+    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe, {argIn(a0, as<Vehicle>(call.reg(s0))->shadowCs), argIn(a1, 0)})) return;
 afterHierSetCsDrawMe:
     {
         const uint32_t shadowCs = as<Vehicle>(call.reg(s0))->shadowCs;
         const uint32_t shadowCsPlus32 = shadowCs + 0x20;
-        call.leave(a0, shadowCsPlus32);
+        if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix, {argIn(a0, shadowCsPlus32)})) return;
     }
-    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:
     call.leave64(ra, as<VehicleAttachAddShadowFrame>(call.sp())->savedRa);
 done:
@@ -496,9 +490,8 @@ TMB_ROUTINE(0x108998, "attachAddTurbo__7VehicleP9_hierhead", calls, none)
     {
         const uint32_t a0Value3 = call.reg(s0) + 0x2c50;
         const uint32_t a0Value4 = call.reg(s1) + a0Value3;
-        call.leave(a0, a0Value4);
+        if (call.callGuest(8, kMatrix1db0f0, kAfterMatrixReset, {argIn(a0, a0Value4)})) return;
     }
-    if (call.callGuest(8, kMatrix1db0f0, kAfterMatrixReset)) return;
 afterMatrixReset:
     {
         f[1] = 0x3f800000u;
@@ -654,9 +647,7 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     }
     if (v0Value5 != 0x1full)
         goto skip;
-    call.leave(a0, sdata->destructibles);
-    call.move(a1, a2);
-    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct1)) return;
+    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct1, {argIn(a0, sdata->destructibles), argIn64(a1, call.reg64(a2))})) return;
 afterAddVehicleDestruct1:
     as<Vehicle>(self)->destructible0 = call.reg(v0);
     goto done;
@@ -678,9 +669,7 @@ checkKind18:
     }
     if (v0Value6 != 0x1full)
         goto skip;
-    call.leave(a0, sdata->destructibles);
-    call.move(a1, a2);
-    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2)) return;
+    if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2, {argIn(a0, sdata->destructibles), argIn64(a1, call.reg64(a2))})) return;
 afterAddVehicleDestruct2:
     as<Vehicle>(self)->destructible1 = call.reg(v0);
     goto done;

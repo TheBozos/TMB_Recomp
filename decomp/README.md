@@ -395,6 +395,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | literals (named) | 182 named pool addresses read only as words hold the word itself (`kScale = 0x400ccccd /* 2.2f */`, read as `kScale`) | v76 |
 | saved (by record), rename (by shape) | 73 saved registers named after the record they are read as (`as<Vehicle>(call.reg(s1))` → `vehicle`); 1,156 generic locals named from their one definition: comparisons (`frozenTimeBelow61`, `levelAtLeast3`), shifts (`indexTimes4`), small sums and masks of named operands | v77 |
 | fold (assignments) | 300 constants in two halves folded where they are assigned, not declared (`spriteTag = 0x53531ull;`) | v78 |
+| callargs | 10,564 calls take the 23,426 argument-register writes just before them: `call.callGuest(8, kTransform, kAfterTransform, {argIn(a0, cs2Plus32), argIn64(a2, s0Value)})` (guest.h `ArgIn`: the same writes in the same order, then the call); the last pass, the others read `argIn` as the writes they are (first run: a braceless if's body taken into the run) | v79 |
 
 ## Done
 

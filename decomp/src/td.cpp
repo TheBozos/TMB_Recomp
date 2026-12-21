@@ -4,6 +4,8 @@
 #include "symbols.h"
 #include "records/TdCurStack.h"
 using tmb::decomp::records::TdCurStack;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/FVector.h"
 #include "records/hiercollisiontrigger.h"
 #include "records/hiergroup.h"
@@ -299,15 +301,11 @@ TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, v0)
         element<&GameBss::tdCurStack>(sym::tdCurStack).triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(0));
         call.move(a1, s0);
         element<&GameBss::tdCurStack>(sym::tdCurStack).triggerId = std::bit_cast<int16_t>(static_cast<uint16_t>(0));
-        call.leave(a2, 1);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kPush, kPushed))
+        if (call.callGuest(8, kPush, kPushed, {argIn(a2, 1), argIn(a3, 0)}))
             return;
         [[fallthrough]];
     case kPushed:
-        call.move(a0, s0);
-        call.move(a1, s1);
-        if (call.callGuest(8, kTraverse, kWalked))
+        if (call.callGuest(8, kTraverse, kWalked, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))}))
             return;
         break;
     default:
@@ -688,9 +686,7 @@ checkWeight:
             }
         }
     }
-    call.move(a0, s2);
-    call.leave(a1, call.sp() + offsetof(TdAnimTransNodeFrame, negAngle0));
-    if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;
+    if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH, {argIn64(a0, call.reg64(s2)), argIn(a1, call.sp() + offsetof(TdAnimTransNodeFrame, negAngle0))})) return;
 afterMathfRotMatrixPRH:
     {
         const uint64_t flags7 = as<animtransform>(call.reg(s1))->flags;
@@ -707,27 +703,16 @@ afterMathfRotMatrixPRH:
     call.leave(s0, call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix));
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.reg(s1) + 0x40);
-        call.move(a0, s0);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
     afterMathfMulMatrix1:
-        call.move(a1, s0);
-        call.move(a0, s2);
-        call.leave(a2, call.reg(s1) + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, call.reg(s1) + 0x80)})) return;
     afterMathfMulMatrix2:
         call.leave(a0, matrix4 + 0x30);
         goto addOffset;
     }
-    call.leave(a1, call.reg(s1) + 0x40);
-    call.move(a0, s0);
-    call.move(a2, s2);
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3)) return;
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3, {argIn(a1, call.reg(s1) + 0x40), argIn64(a0, call.reg64(s0)), argIn64(a2, call.reg64(s2))})) return;
 afterMathfMulMatrix3:
-    call.move(a1, s0);
-    call.move(a0, s2);
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2))})) return;
 afterMathfCopyMatrix1:
     call.leave(a0, matrix4 + 0x30);
     goto addOffset;
@@ -736,21 +721,14 @@ checkSecond:
     call.leave(s0, call.sp() + offsetof(TdAnimTransNodeFrame, tempMatrix));
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, s2);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s0))})) return;
     afterMathfCopyMatrix2:
-        call.move(a1, s0);
-        call.move(a0, s2);
-        call.leave(a2, call.reg(s1) + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, call.reg(s1) + 0x80)})) return;
     }
 afterMathfMulMatrix4:
     call.leave(a0, matrix4 + 0x30);
 addOffset:
-    call.leave(a2, call.reg(s1) + 0x30);
-    call.move(a1, a0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a2, call.reg(s1) + 0x30), argIn64(a1, call.reg64(a0))})) return;
 afterMathfAddVector:
     {
         const uint32_t s0Value = call.reg(s3) - 0x7b40;
@@ -785,10 +763,7 @@ afterAnimationClearDirty:
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.move(a0, s2);
-    call.move(a1, sp);
-    call.move(a2, s0);
-    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform)) return;
+    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s0))})) return;
 afterInverseTransform:
     {
         headWords = as<animtransform>(call.reg(s1))->headWords;
@@ -828,11 +803,8 @@ afterInverseTransform:
             const uint64_t s0Value2 = call.reg64(s0);
             const uint32_t a0Value4 = call.reg(s1) + 0xd0;
             const uint32_t a3Value = call.read<uint32_t>(static_cast<uint32_t>(s0Value2) + 0x20);
-            call.leave(a0, a0Value4);
-            call.leave64(a1, s0Value2);
-            call.leave(a3, a3Value);
+            if (call.callGuest(8, kTdPush, kAfterTdPush, {argIn(a0, a0Value4), argIn64(a1, s0Value2), argIn(a3, a3Value)})) return;
         }
-        if (call.callGuest(8, kTdPush, kAfterTdPush)) return;
     }
 afterTdPush:
     call.leave(v0, 1);
@@ -979,9 +951,7 @@ sphereGroup:
         goto afterTdPush3;
     f[12] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radius);
     f[13] = std::bit_cast<uint32_t>(as<hiergroup>(node)->radiusSq);
-    call.leave(a0, node + 0x10);
-    call.move(a1, s1);
-    if (call.callGuest(8, kTdSphereTest, kAfterTdSphereTest)) return;
+    if (call.callGuest(8, kTdSphereTest, kAfterTdSphereTest, {argIn(a0, node + 0x10), argIn64(a1, call.reg64(s1))})) return;
 afterTdSphereTest:
     call.leave(a0, call.reg(s2) - 0x7b40);
     if (call.reg64(v0) == 0)
@@ -1018,11 +988,8 @@ afterTdSphereTest:
         const uint64_t tdCurStack = call.reg64(s1);
         const uint32_t nodePlus36 = node + 0x24;
         const uint32_t animInst = std::bit_cast<uint32_t>(as<TdCurStack>(static_cast<uint32_t>(tdCurStack))->animInst);
-        call.leave(a0, nodePlus36);
-        call.leave64(a1, tdCurStack);
-        call.leave(a3, animInst);
+        if (call.callGuest(8, kTdPush, kAfterTdPush1, {argIn(a0, nodePlus36), argIn64(a1, tdCurStack), argIn(a3, animInst)})) return;
     }
-    if (call.callGuest(8, kTdPush, kAfterTdPush1)) return;
 afterTdPush1:
     nextNode3 = as<TdTraverseFrame>(call.sp())->nextNode;
     call.leave(s0, nextNode3);
@@ -1030,9 +997,7 @@ afterTdPush1:
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 levelOfDetail:
-    call.move(a0, a2);
-    call.move(a1, sp);
-    if (call.callGuest(8, kTdLodNode, kAfterTdLodNode)) return;
+    if (call.callGuest(8, kTdLodNode, kAfterTdLodNode, {argIn64(a0, call.reg64(a2)), argIn64(a1, call.reg64(sp))})) return;
 afterTdLodNode:
     nextNode4 = as<TdTraverseFrame>(call.sp())->nextNode;
     call.leave(s0, nextNode4);
@@ -1099,9 +1064,7 @@ translateGroup:
         if (call.checkpoint(32, kNextFromSp)) return;
         goto nextFromSp;
     }
-    call.leave(a3, call.read<uint32_t>(call.reg(a1) + 0x20));
-    call.leave(a0, node + 0x20);
-    if (call.callGuest(8, kTdPush, kAfterTdPush2)) return;
+    if (call.callGuest(8, kTdPush, kAfterTdPush2, {argIn(a3, call.read<uint32_t>(call.reg(a1) + 0x20)), argIn(a0, node + 0x20)})) return;
 afterTdPush2:
     nextNode5 = as<TdTraverseFrame>(call.sp())->nextNode;
     call.leave(s0, nextNode5);
@@ -1143,17 +1106,12 @@ switchNode:
     if (call.checkpoint(32, kNextFromSp)) return;
     goto nextFromSp;
 collisionTrigger:
-    call.move(a0, a2);
-    call.leave(a1, call.reg(s2) - 0x7b40);
-    call.move(a2, s4);
-    if (call.callGuest(8, kTdColTriggerNode, kAfterTdColTriggerNode)) return;
+    if (call.callGuest(8, kTdColTriggerNode, kAfterTdColTriggerNode, {argIn64(a0, call.reg64(a2)), argIn(a1, call.reg(s2) - 0x7b40), argIn64(a2, call.reg64(s4))})) return;
 afterTdColTriggerNode:
     call.leave(a0, call.reg(s2) - 0x7b40);
     goto pop;
 animTransform:
-    call.move(a0, a2);
-    call.move(a1, sp);
-    if (call.callGuest(8, kTdAnimTransNode, kAfterTdAnimTransNode)) return;
+    if (call.callGuest(8, kTdAnimTransNode, kAfterTdAnimTransNode, {argIn64(a0, call.reg64(a2)), argIn64(a1, call.reg64(sp))})) return;
 afterTdAnimTransNode:
     nextNode6 = as<TdTraverseFrame>(call.sp())->nextNode;
     call.leave(s0, nextNode6);
@@ -1172,15 +1130,12 @@ pointerNode:
     call.move(a3, s0);
     if (wide(count) != 0)
     {
-        call.leave(a0, node + 0x2c);
-        call.leave(a1, call.reg(s2) - 0x7b40);
-        if (call.callGuest(8, kTdPush, kAfterTdPush3)) return;
+        if (call.callGuest(8, kTdPush, kAfterTdPush3, {argIn(a0, node + 0x2c), argIn(a1, call.reg(s2) - 0x7b40)})) return;
     }
 afterTdPush3:
     call.leave(a0, call.reg(s2) - 0x7b40);
 pop:
-    call.move(a1, sp);
-    if (call.callGuest(8, kTdPop, kAfterTdPop)) return;
+    if (call.callGuest(8, kTdPop, kAfterTdPop, {argIn64(a1, call.reg64(sp))})) return;
 afterTdPop:
     nextNode7 = as<TdTraverseFrame>(call.sp())->nextNode;
     call.leave(s0, nextNode7);

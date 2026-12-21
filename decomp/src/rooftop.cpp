@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/GameConst.h"
 #include "records/GameBss.h"
@@ -73,8 +75,7 @@ TMB_ROUTINE(0x15ddc8, "RoofTopInitForReplay__Fv", calls, none)
 afterAnimationGetHandle1:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     f[12] = f[20];
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1)) return;
+    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame1:
     {
         const uint32_t game = sdata->game;
@@ -85,16 +86,11 @@ afterAnimationSetToFrame1:
         fieldAt<&TheGame::rooftop0State>(v0Value + 0x29d8) = 0;
         fieldAt<&TheGame::rooftop0Active>(v0Value + 0x29d4) = 0;
         call.leave(v0, v0Value);
-        call.leave64(a0, a0Value);
-        call.leave(a1, 0x2911);
-        call.leave(a2, 0);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2, {argIn64(a0, a0Value), argIn(a1, 0x2911), argIn(a2, 0), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     f[12] = f[20];
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2)) return;
+    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame2:
     {
         const uint32_t game2 = sdata->game;
@@ -105,16 +101,11 @@ afterAnimationSetToFrame2:
         fieldAt<&TheGame::rooftop1State>(v0Value2 + 0x29e4) = 0;
         fieldAt<&TheGame::rooftop1Active>(v0Value2 + 0x29e0) = 0;
         call.leave(v0, v0Value2);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, 0x2912);
-        call.leave(a2, 0);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3, {argIn64(a0, a0Value2), argIn(a1, 0x2912), argIn(a2, 0), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
     f[12] = f[20];
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3)) return;
+    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3, {argIn64(a0, call.reg64(sp))})) return;
 afterAnimationSetToFrame3:
     {
         const uint32_t game3 = sdata->game;
@@ -626,8 +617,7 @@ afterTimerGetFieldsLastFrame1:
     }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics1)) return;
 afterTimerGetCurTics1:
-    call.move(a0, v0);
-    if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit1)) return;
+    if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit1, {argIn64(a0, call.reg64(v0))})) return;
 afterMathfRandInit1:
     {
         const uint32_t game3 = sdata->game;
@@ -654,8 +644,7 @@ afterMathfRandInit1:
         call.leave(s3, 7);
     }
 firePoint1:
-    call.leave(a1, 5);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand1, {argIn(a1, 5)})) return;
 afterMathfRand1:
     if (call.reg64(v0) != 0)
     {
@@ -663,9 +652,7 @@ afterMathfRand1:
     }
     else
     {
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand2)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand2, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterMathfRand2:
         call.leave(s4, 1);
         f[12] = f[22];
@@ -733,25 +720,16 @@ afterMathfRand1:
             f[13] = f[20];
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
         afterParticleCreateFx2:
-            call.leave(a0, 0);
-            call.leave(a1, 3);
-            if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand3, {argIn(a0, 0), argIn(a1, 3)})) return;
         afterMathfRand3:
             if (call.reg64(v0) != call.reg64(s4))
             {
                 call.leave(s0, call.reg(s0) + 0x10);
                 goto nextPoint1;
             }
-            call.leave(a0, 0);
-            call.leave(a1, 0x11);
-            if (call.callGuest(8, kMathfRand, kAfterMathfRand4)) return;
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand4, {argIn(a0, 0), argIn(a1, 0x11)})) return;
         afterMathfRand4:
-            call.leave(a2, call.reg(v0) + 0x2a);
-            call.move(a0, s2);
-            call.leave(a1, 0);
-            call.leave(a3, 0xfa);
-            call.leave(t0, 0x9c4);
-            if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound1)) return;
+            if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound1, {argIn(a2, call.reg(v0) + 0x2a), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
         afterPlayDestructibleSound1:
             call.leave(s0, call.reg(s0) + 0x10);
             goto nextPoint1;
@@ -818,25 +796,16 @@ afterMathfRand1:
         f[13] = f[20];
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
     afterParticleCreateFx4:
-        call.leave(a0, 0);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand5)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand5, {argIn(a0, 0), argIn(a1, 3)})) return;
     afterMathfRand5:
         if (call.reg64(v0) != call.reg64(s4))
         {
             call.leave(s0, call.reg(s0) + 0x10);
             goto nextPoint1;
         }
-        call.leave(a0, 0);
-        call.leave(a1, 0x11);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand6)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand6, {argIn(a0, 0), argIn(a1, 0x11)})) return;
     afterMathfRand6:
-        call.leave(a2, call.reg(v0) + 0x18);
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x9c4);
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound2)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound2, {argIn(a2, call.reg(v0) + 0x18), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
     afterPlayDestructibleSound2:
         call.leave(s0, call.reg(s0) + 0x10);
     }
@@ -855,8 +824,7 @@ late1:
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
         goto end1;
-    call.leave(a1, 5);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand7, {argIn(a1, 5)})) return;
 afterMathfRand7:
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
@@ -921,34 +889,22 @@ afterMathfRand7:
     afterMathfRandf15:
         f[12] = f[0];
         f[13] = f[22];
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6)) return;
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6, {argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a2, 0)})) return;
     afterParticleCreateFx6:
-        call.leave(a0, 0);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand8)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand8, {argIn(a0, 0), argIn(a1, 3)})) return;
     afterMathfRand8:
         call.leave(v1, 1);
         call.leave(a0, 0);
         if (call.reg64(v0) != 1ull)
             goto centreFlame1;
-        call.leave(a1, 0x11);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand9)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand9, {argIn(a1, 0x11)})) return;
     afterMathfRand9:
-        call.leave(a2, call.reg(v0) + 0x2a);
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x9c4);
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound3)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound3, {argIn(a2, call.reg(v0) + 0x2a), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
     afterPlayDestructibleSound3:
         call.leave(a0, 0);
     }
 centreFlame1:
-    call.leave(a1, 5);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand10)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand10, {argIn(a1, 5)})) return;
 afterMathfRand10:
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
@@ -1013,29 +969,17 @@ afterParticleCreateFx7:
 afterMathfRandf20:
     f[12] = f[0];
     f[13] = f[22];
-    call.move(a0, s2);
-    call.leave(a1, 0x1a);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx8)) return;
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx8, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x1a), argIn(a2, 0)})) return;
 afterParticleCreateFx8:
-    call.leave(a0, 0);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand11)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand11, {argIn(a0, 0), argIn(a1, 3)})) return;
 afterMathfRand11:
     call.leave(v1, 1);
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 1ull)
         goto rooftop2;
-    call.leave(a0, 0);
-    call.leave(a1, 0x11);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand12)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand12, {argIn(a0, 0), argIn(a1, 0x11)})) return;
 afterMathfRand12:
-    call.leave(a2, call.reg(v0) + 0x18);
-    call.move(a0, s2);
-    call.leave(a1, 0);
-    call.leave(a3, 0xfa);
-    call.leave(t0, 0x9c4);
-    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound4)) return;
+    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound4, {argIn(a2, call.reg(v0) + 0x18), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
 afterPlayDestructibleSound4:
     call.leave(a0, sdata->game);
     goto rooftop2;
@@ -1089,10 +1033,7 @@ burst1:
     afterMathfRandf23:
         f[13] = 0;
         f[12] = f[0];
-        call.move(a0, s2);
-        call.leave(a1, 0x3f);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx10)) return;
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx10, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x3f), argIn(a2, 0)})) return;
     afterParticleCreateFx10:
         call.leave(a0, sdata->game);
         if (static_cast<int64_t>(call.reg64(s3)) < 0)
@@ -1176,8 +1117,7 @@ afterTimerGetFieldsLastFrame2:
     }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics2)) return;
 afterTimerGetCurTics2:
-    call.move(a0, v0);
-    if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit2)) return;
+    if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit2, {argIn64(a0, call.reg64(v0))})) return;
 afterMathfRandInit2:
     {
         const uint32_t game5 = sdata->game;
@@ -1204,8 +1144,7 @@ afterMathfRandInit2:
         call.leave(s3, 5);
     }
 firePoint2:
-    call.leave(a1, 0xa);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand13)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand13, {argIn(a1, 0xa)})) return;
 afterMathfRand13:
     if (call.reg64(v0) != 0)
     {
@@ -1213,9 +1152,7 @@ afterMathfRand13:
     }
     else
     {
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand14)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand14, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterMathfRand14:
         call.leave(s4, 1);
         f[12] = f[22];
@@ -1283,25 +1220,16 @@ afterMathfRand13:
             f[13] = f[20];
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx12)) return;
         afterParticleCreateFx12:
-            call.leave(a0, 0);
-            call.leave(a1, 3);
-            if (call.callGuest(8, kMathfRand, kAfterMathfRand15)) return;
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand15, {argIn(a0, 0), argIn(a1, 3)})) return;
         afterMathfRand15:
             if (call.reg64(v0) != call.reg64(s4))
             {
                 call.leave(s0, call.reg(s0) + 0x10);
                 goto nextPoint2;
             }
-            call.leave(a0, 0);
-            call.leave(a1, 0x11);
-            if (call.callGuest(8, kMathfRand, kAfterMathfRand16)) return;
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand16, {argIn(a0, 0), argIn(a1, 0x11)})) return;
         afterMathfRand16:
-            call.leave(a2, call.reg(v0) + 0x2a);
-            call.move(a0, s2);
-            call.leave(a1, 0);
-            call.leave(a3, 0xfa);
-            call.leave(t0, 0x9c4);
-            if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound5)) return;
+            if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound5, {argIn(a2, call.reg(v0) + 0x2a), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
         afterPlayDestructibleSound5:
             call.leave(s0, call.reg(s0) + 0x10);
             goto nextPoint2;
@@ -1368,25 +1296,16 @@ afterMathfRand13:
         f[13] = f[20];
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx14)) return;
     afterParticleCreateFx14:
-        call.leave(a0, 0);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand17)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand17, {argIn(a0, 0), argIn(a1, 3)})) return;
     afterMathfRand17:
         if (call.reg64(v0) != call.reg64(s4))
         {
             call.leave(s0, call.reg(s0) + 0x10);
             goto nextPoint2;
         }
-        call.leave(a0, 0);
-        call.leave(a1, 0x11);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand18)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand18, {argIn(a0, 0), argIn(a1, 0x11)})) return;
     afterMathfRand18:
-        call.leave(a2, call.reg(v0) + 0x18);
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x9c4);
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound6)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound6, {argIn(a2, call.reg(v0) + 0x18), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
     afterPlayDestructibleSound6:
         call.leave(s0, call.reg(s0) + 0x10);
     }
@@ -1405,8 +1324,7 @@ late2:
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
         goto end2;
-    call.leave(a1, 0xa);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand19)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand19, {argIn(a1, 0xa)})) return;
 afterMathfRand19:
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
@@ -1474,34 +1392,22 @@ afterMathfRand19:
     afterMathfRandf38:
         f[12] = f[0];
         f[13] = f[22];
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx16)) return;
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx16, {argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a2, 0)})) return;
     afterParticleCreateFx16:
-        call.leave(a0, 0);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand20)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand20, {argIn(a0, 0), argIn(a1, 3)})) return;
     afterMathfRand20:
         call.leave(v1, 1);
         call.leave(a0, 0);
         if (call.reg64(v0) != 1ull)
             goto centreFlame2;
-        call.leave(a1, 0x11);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand21)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand21, {argIn(a1, 0x11)})) return;
     afterMathfRand21:
-        call.leave(a2, call.reg(v0) + 0x2a);
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x9c4);
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound7)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound7, {argIn(a2, call.reg(v0) + 0x2a), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
     afterPlayDestructibleSound7:
         call.leave(a0, 0);
     }
 centreFlame2:
-    call.leave(a1, 0xa);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand22)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand22, {argIn(a1, 0xa)})) return;
 afterMathfRand22:
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
@@ -1566,29 +1472,17 @@ afterParticleCreateFx17:
 afterMathfRandf43:
     f[12] = f[0];
     f[13] = f[22];
-    call.move(a0, s2);
-    call.leave(a1, 0x1a);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx18)) return;
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx18, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x1a), argIn(a2, 0)})) return;
 afterParticleCreateFx18:
-    call.leave(a0, 0);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand23)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand23, {argIn(a0, 0), argIn(a1, 3)})) return;
 afterMathfRand23:
     call.leave(v1, 1);
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 1ull)
         goto rooftop3;
-    call.leave(a0, 0);
-    call.leave(a1, 0x11);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand24)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand24, {argIn(a0, 0), argIn(a1, 0x11)})) return;
 afterMathfRand24:
-    call.leave(a2, call.reg(v0) + 0x18);
-    call.move(a0, s2);
-    call.leave(a1, 0);
-    call.leave(a3, 0xfa);
-    call.leave(t0, 0x9c4);
-    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound8)) return;
+    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound8, {argIn(a2, call.reg(v0) + 0x18), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
 afterPlayDestructibleSound8:
     call.leave(a0, sdata->game);
     goto rooftop3;
@@ -1647,10 +1541,7 @@ burst2:
     afterMathfRandf46:
         f[13] = 0;
         f[12] = f[0];
-        call.move(a0, s2);
-        call.leave(a1, 0x3f);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx20)) return;
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx20, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x3f), argIn(a2, 0)})) return;
     afterParticleCreateFx20:
         f[12] = f[21];
         if (static_cast<int64_t>(call.reg64(s3)) < 0)
@@ -1722,8 +1613,7 @@ afterTimerGetFieldsLastFrame3:
     }
     if (call.callGuest(8, kTimerGetCurTics, kAfterTimerGetCurTics3)) return;
 afterTimerGetCurTics3:
-    call.move(a0, v0);
-    if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit3)) return;
+    if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit3, {argIn64(a0, call.reg64(v0))})) return;
 afterMathfRandInit3:
     {
         const uint32_t game7 = sdata->game;
@@ -1750,8 +1640,7 @@ afterMathfRandInit3:
         call.leave(s3, 5);
     }
 firePoint3:
-    call.leave(a1, 0xa);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand25)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand25, {argIn(a1, 0xa)})) return;
 afterMathfRand25:
     if (call.reg64(v0) != 0)
     {
@@ -1759,9 +1648,7 @@ afterMathfRand25:
     }
     else
     {
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand26)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand26, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterMathfRand26:
         call.leave(s4, 1);
         f[12] = f[22];
@@ -1829,25 +1716,16 @@ afterMathfRand25:
             f[13] = f[20];
             if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx22)) return;
         afterParticleCreateFx22:
-            call.leave(a0, 0);
-            call.leave(a1, 3);
-            if (call.callGuest(8, kMathfRand, kAfterMathfRand27)) return;
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand27, {argIn(a0, 0), argIn(a1, 3)})) return;
         afterMathfRand27:
             if (call.reg64(v0) != call.reg64(s4))
             {
                 call.leave(s0, call.reg(s0) + 0x10);
                 goto nextPoint3;
             }
-            call.leave(a0, 0);
-            call.leave(a1, 0x11);
-            if (call.callGuest(8, kMathfRand, kAfterMathfRand28)) return;
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand28, {argIn(a0, 0), argIn(a1, 0x11)})) return;
         afterMathfRand28:
-            call.leave(a2, call.reg(v0) + 0x2a);
-            call.move(a0, s2);
-            call.leave(a1, 0);
-            call.leave(a3, 0xfa);
-            call.leave(t0, 0x9c4);
-            if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound9)) return;
+            if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound9, {argIn(a2, call.reg(v0) + 0x2a), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
         afterPlayDestructibleSound9:
             call.leave(s0, call.reg(s0) + 0x10);
             goto nextPoint3;
@@ -1914,25 +1792,16 @@ afterMathfRand25:
         f[13] = f[20];
         if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx24)) return;
     afterParticleCreateFx24:
-        call.leave(a0, 0);
-        call.leave(a1, 0x1f);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand29)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand29, {argIn(a0, 0), argIn(a1, 0x1f)})) return;
     afterMathfRand29:
         if (call.reg64(v0) != call.reg64(s4))
         {
             call.leave(s0, call.reg(s0) + 0x10);
             goto nextPoint3;
         }
-        call.leave(a0, 0);
-        call.leave(a1, 0x11);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand30)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand30, {argIn(a0, 0), argIn(a1, 0x11)})) return;
     afterMathfRand30:
-        call.leave(a2, call.reg(v0) + 0x18);
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x9c4);
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound10)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound10, {argIn(a2, call.reg(v0) + 0x18), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
     afterPlayDestructibleSound10:
         call.leave(s0, call.reg(s0) + 0x10);
     }
@@ -1951,8 +1820,7 @@ late3:
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
         goto end3;
-    call.leave(a1, 0xa);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand31)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand31, {argIn(a1, 0xa)})) return;
 afterMathfRand31:
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
@@ -2017,34 +1885,22 @@ afterMathfRand31:
     afterMathfRandf61:
         f[12] = f[0];
         f[13] = f[22];
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx26)) return;
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx26, {argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a2, 0)})) return;
     afterParticleCreateFx26:
-        call.leave(a0, 0);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand32)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand32, {argIn(a0, 0), argIn(a1, 3)})) return;
     afterMathfRand32:
         call.leave(v1, 1);
         call.leave(a0, 0);
         if (call.reg64(v0) != 1ull)
             goto centreFlame3;
-        call.leave(a1, 0x11);
-        if (call.callGuest(8, kMathfRand, kAfterMathfRand33)) return;
+        if (call.callGuest(8, kMathfRand, kAfterMathfRand33, {argIn(a1, 0x11)})) return;
     afterMathfRand33:
-        call.leave(a2, call.reg(v0) + 0x2a);
-        call.move(a0, s2);
-        call.leave(a1, 0);
-        call.leave(a3, 0xfa);
-        call.leave(t0, 0x9c4);
-        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound11)) return;
+        if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound11, {argIn(a2, call.reg(v0) + 0x2a), argIn64(a0, call.reg64(s2)), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
     afterPlayDestructibleSound11:
         call.leave(a0, 0);
     }
 centreFlame3:
-    call.leave(a1, 0xa);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand34)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand34, {argIn(a1, 0xa)})) return;
 afterMathfRand34:
     {
         const bool c = call.reg64(v0) != 0;
@@ -2112,14 +1968,9 @@ afterParticleCreateFx27:
 afterMathfRandf66:
     f[12] = f[0];
     f[13] = f[22];
-    call.move(a0, s2);
-    call.leave(a1, 0x1a);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx28)) return;
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx28, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x1a), argIn(a2, 0)})) return;
 afterParticleCreateFx28:
-    call.leave(a0, 0);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand35)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand35, {argIn(a0, 0), argIn(a1, 3)})) return;
 afterMathfRand35:
     call.leave(v1, 1);
     {
@@ -2128,16 +1979,9 @@ afterMathfRand35:
         if (c)
             goto arcSlot;
     }
-    call.leave(a0, 0);
-    call.leave(a1, 0x11);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand36)) return;
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand36, {argIn(a0, 0), argIn(a1, 0x11)})) return;
 afterMathfRand36:
-    call.move(a0, s2);
-    call.leave(a2, call.reg(v0) + 0x18);
-    call.leave(a1, 0);
-    call.leave(a3, 0xfa);
-    call.leave(t0, 0x9c4);
-    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound12)) return;
+    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound12, {argIn64(a0, call.reg64(s2)), argIn(a2, call.reg(v0) + 0x18), argIn(a1, 0), argIn(a3, 0xfa), argIn(t0, 0x9c4)})) return;
 afterPlayDestructibleSound12:
     call.leave(v0, sdata->count_4fb9c8);
     goto arcSlot;
@@ -2196,10 +2040,7 @@ burst3:
     afterMathfRandf69:
         f[13] = 0;
         f[12] = f[0];
-        call.move(a0, s2);
-        call.leave(a1, 0x3f);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx30)) return;
+        if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx30, {argIn64(a0, call.reg64(s2)), argIn(a1, 0x3f), argIn(a2, 0)})) return;
     afterParticleCreateFx30:
         f[12] = f[21];
         if (static_cast<int64_t>(call.reg64(s3)) < 0)
@@ -2298,14 +2139,9 @@ afterRand1:
         }
         if (call.callGuest(8, kRand21d228, kAfterRand4)) return;
     afterRand4:
-        call.move(a2, s0);
-        call.move(a3, v0);
-        call.move(a0, s3);
-        call.move(a1, s1);
-        if (call.callGuest(8, kParticleElectricArcAddPair, kAfterParticleElectricArcAddPair)) return;
+        if (call.callGuest(8, kParticleElectricArcAddPair, kAfterParticleElectricArcAddPair, {argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(v0)), argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s1))})) return;
     afterParticleElectricArcAddPair:
-        call.move(a0, s3);
-        if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle)) return;
+        if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle, {argIn64(a0, call.reg64(s3))})) return;
     afterParticleGetParticle:
         {
             const uint32_t a3Value4 = call.reg(s2) + call.reg(s7);
@@ -2315,15 +2151,10 @@ afterRand1:
             const uint32_t a2Value8 = static_cast<uint32_t>(a2Value7) << 2;
             const uint32_t colors = call.reg(s4) + a2Value8;
             call.leave(v1, 8);
-            call.leave64(a0, type2);
-            call.leave(a1, 0);
-            call.leave(a2, colors);
-            call.leave(a3, a3Value4);
+            if (call.callGuest(8, kArcColor1e22f0, kAfterArcColor, {argIn64(a0, type2), argIn(a1, 0), argIn(a2, colors), argIn(a3, a3Value4)})) return;
         }
-        if (call.callGuest(8, kArcColor1e22f0, kAfterArcColor)) return;
     afterArcColor:
-        call.move(a0, s1);
-        if (call.callGuest(8, kPlayRooftopSparkySound, kAfterPlayRooftopSparkySound)) return;
+        if (call.callGuest(8, kPlayRooftopSparkySound, kAfterPlayRooftopSparkySound, {argIn64(a0, call.reg64(s1))})) return;
     afterPlayRooftopSparkySound:
         call.leave(v0, 0x500000);
         goto updateArcs;
@@ -2375,9 +2206,8 @@ updateArc:
             const uint64_t a1Value5 = static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(a1Value4)));
             const uint32_t a1Value6 = static_cast<uint32_t>(a1Value5) << 2;
             const uint32_t a1Value7 = s4Value + a1Value6;
-            call.leave(a1, a1Value7);
+            if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate, {argIn(a1, a1Value7)})) return;
         }
-        if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate)) return;
     afterArcUpdate:
         call.leave(t1, sdata->count_4fb9c8);
     }

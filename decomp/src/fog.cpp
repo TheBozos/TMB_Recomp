@@ -7,6 +7,8 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -323,8 +325,7 @@ TMB_ROUTINE(0x1c3818, "fogSetChanged__Fv", calls, none)
         call.ctx->fu[13] = sdata->fogMinRange;
         call.leave(a0, sym::fogFA);
         call.ctx->fu[14] = sdata->fogMaxVal;
-        call.leave(a1, sym::fogFB);
-        if (call.callGuest(8, kCalcFogValues, kCalculated))
+        if (call.callGuest(8, kCalcFogValues, kCalculated, {argIn(a1, sym::fogFB)}))
             return;
     }
     else if (call.from != kCalculated)
@@ -692,8 +693,7 @@ calc:
     f[14] = sdata->fogMaxVal;
     if (call.callGuest(8, kFogCalcFogValues, kCalculated)) return;
 calculated:
-    call.move(a0, s2);
-    if (call.callGuest(8, kFogGetFogValues, kHaveValues)) return;
+    if (call.callGuest(8, kFogGetFogValues, kHaveValues, {argIn64(a0, call.reg64(s2))})) return;
 haveValues:
     {
         fogFA = sdata->fogFA;
@@ -725,11 +725,7 @@ haveValues:
     {
         call.move(s2, s0);
         call.move(s0, s3);
-        call.move(a0, s2);
-        call.move(a1, s1);
-        call.move(a2, s0);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kViewSetBgColor, kBgSet)) return;
+        if (call.callGuest(8, kViewSetBgColor, kBgSet, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s0)), argIn(a3, 0)})) return;
     bgSet:
         call.leave64(v0, call.reg64(s1) << 8);
     }

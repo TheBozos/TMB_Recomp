@@ -4,6 +4,8 @@
 #include "records/GameData.h"
 using tmb::decomp::records::GameConst;
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/GsTexWord.h"
 #include "records/HierHeadRef.h"
 #include "records/HierLink.h"
@@ -188,8 +190,7 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
         as<DbsStack>(entry)->nodes = call.reg(a0);
         as<DbsStack>(entry)->nodeCount = call.reg(a2);
         as<DbsStack>(entry)->animInst = call.reg(t0);
-        call.leave(a0, entry + 0x10);
-        if (call.callGuest(8, kCopyMatrix, kCopied))
+        if (call.callGuest(8, kCopyMatrix, kCopied, {argIn(a0, entry + 0x10)}))
             return;
     }
     const int32_t depth = std::bit_cast<int32_t>(sdata->dbsStackIdx);
@@ -282,19 +283,15 @@ afterGetNextNgpLoadAddr1:
     }
     if (call.callGuest(8, kMemset21d0b8, kAfterClearName)) return;
 afterClearName:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr)) return;
+    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr, {argIn(a0, 0)})) return;
 afterGetNgpAddr:
     call.move(s3, v0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kGetGenericName, kAfterGetGenericName1)) return;
+    if (call.callGuest(8, kGetGenericName, kAfterGetGenericName1, {argIn(a0, 0)})) return;
 afterGetGenericName1:
     {
         const uint64_t v0Value2 = call.reg64(v0);
-        call.leave64(a0, v0Value2);
-        call.leave(a1, 0x4fb780u);
+        if (call.callGuest(8, kStrcmp21db8c, kAfterCompareLower, {argIn64(a0, v0Value2), argIn(a1, 0x4fb780u)})) return;
     }
-    if (call.callGuest(8, kStrcmp21db8c, kAfterCompareLower)) return;
 afterCompareLower:
     if (call.reg64(v0) == 0)
     {
@@ -302,24 +299,19 @@ afterCompareLower:
     }
     else
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kGetGenericName, kAfterGetGenericName2)) return;
+        if (call.callGuest(8, kGetGenericName, kAfterGetGenericName2, {argIn(a0, 0)})) return;
     afterGetGenericName2:
         {
             const uint64_t v0Value3 = call.reg64(v0);
-            call.leave64(a0, v0Value3);
-            call.leave(a1, 0x4fb788u);
+            if (call.callGuest(8, kStrcmp21db8c, kAfterCompareUpper, {argIn64(a0, v0Value3), argIn(a1, 0x4fb788u)})) return;
         }
-        if (call.callGuest(8, kStrcmp21db8c, kAfterCompareUpper)) return;
     afterCompareUpper:
         call.leave(s0, 0x4f0000);
         if (call.reg64(v0) != 0)
             goto levelName;
         call.leave(a1, 0x4f0000);
     }
-    call.move(a0, sp);
-    call.leave(a1, call.reg(a1) + 0x2068);
-    if (call.callGuest(8, kSprintf21d6f0, kAfterShellName)) return;
+    if (call.callGuest(8, kSprintf21d6f0, kAfterShellName, {argIn64(a0, call.reg64(sp)), argIn(a1, call.reg(a1) + 0x2068)})) return;
 afterShellName:
      goto afterLevelName;
 levelName:
@@ -327,16 +319,11 @@ levelName:
     call.leave(s0, call.reg(s0) + 0x2080);
     if (call.callGuest(8, kGetGenericName, kAfterGetGenericName3)) return;
 afterGetGenericName3:
-    call.move(a1, s0);
-    call.move(a2, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kSprintf21d6f0, kAfterLevelName)) return;
+    if (call.callGuest(8, kSprintf21d6f0, kAfterLevelName, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 afterLevelName:
      if (call.callGuest(8, kGetNextNgpLoadAddr, kAfterGetNextNgpLoadAddr2)) return;
 afterGetNextNgpLoadAddr2:
-    call.move(a1, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 afterRead:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
@@ -346,10 +333,8 @@ afterRead:
     {
         {
             const uint64_t a1Value = call.reg64(sp);
-            call.leave(a0, 0x4f2090u);
-            call.leave64(a1, a1Value);
+            if (call.callGuest(8, kPrintf21d1c8, kAfterReport, {argIn(a0, 0x4f2090u), argIn64(a1, a1Value)})) return;
         }
-        if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
     afterReport:
         call.leave(v0, as<PtrFile>(pointerFile)->count);
     }
@@ -559,12 +544,8 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x30), a1Value12);
         const uint64_t s6Value3 = call.reg64(s6);
         call.leave64(v0, v0Value20);
-        call.leave64(a0, s6Value3);
-        call.leave64(a1, a1Value12);
-        call.leave(a2, a2Value2);
-        call.leave64(a3, a3Value4);
+        if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr1, {argIn64(a0, s6Value3), argIn64(a1, a1Value12), argIn(a2, a2Value2), argIn64(a3, a3Value4)})) return;
     }
-    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr1)) return;
 afterGetNgpAddr1:
     {
         const uint32_t s5Value = call.reg(v0) + 0xff680000u;
@@ -580,10 +561,7 @@ afterGetNgpAddr1:
     }
     if (call.callGuest(8, kGetGenericName, kAfterGetGenericName)) return;
 afterGetGenericName:
-    call.move(a1, s0);
-    call.move(a2, v0);
-    call.move(a0, s1);
-    if (call.callGuest(8, kSprintf21d6f0, kAfterBaseName)) return;
+    if (call.callGuest(8, kSprintf21d6f0, kAfterBaseName, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(v0)), argIn64(a0, call.reg64(s1))})) return;
 afterBaseName:
     {
         const uint32_t v1Value = call.read<uint8_t>((call.reg(s1) + 3));
@@ -618,16 +596,12 @@ afterBaseName:
         call.leave(a1, 0x4fb778u);
     }
 carName:
-    call.leave(a0, call.sp() + call.reg(a0));
-    call.move(a2, s1);
-    if (call.callGuest(8, kSprintf21d6f0, kAfterCarName)) return;
+    if (call.callGuest(8, kSprintf21d6f0, kAfterCarName, {argIn(a0, call.sp() + call.reg(a0)), argIn64(a2, call.reg64(s1))})) return;
 afterCarName:
     call.leave(v1, 0x10000);
     goto copyName;
 badName:
-    call.move(a1, s1);
-    call.leave(a0, call.reg(a0) + 0x2018);
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReportName)) return;
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReportName, {argIn64(a1, call.reg64(s1)), argIn(a0, call.reg(a0) + 0x2018)})) return;
 afterReportName:
     call.leave(v1, 0x10000);
 copyName:
@@ -672,13 +646,10 @@ afterRead:
     call.leave(a0, 0x4f0000);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
-        call.move(a1, s0);
-        call.leave(a0, 0x4f0000u + 0x2038);
-        if (call.callGuest(8, kPrintf21d1c8, kAfterReportRead)) return;
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReportRead, {argIn64(a1, call.reg64(s0)), argIn(a0, 0x4f0000u + 0x2038)})) return;
     }
 afterReportRead:
-    call.move(a0, s6);
-    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr2)) return;
+    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr2, {argIn64(a0, call.reg64(s6))})) return;
 afterGetNgpAddr2:
     {
         const uint64_t ngpFile = call.reg64(v0);
@@ -800,8 +771,7 @@ nextTexture:
     }
     if (wide(v1Value12) != 0)
     {
-        call.leave(a0, call.reg(s6) - 0x1);
-        if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId)) return;
+        if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId, {argIn(a0, call.reg(s6) - 0x1)})) return;
     afterGetMaxTexId:
         {
             const uint32_t texId = as<NgpTexNode>(call.reg(s0))->texId;
@@ -811,11 +781,8 @@ nextTexture:
             const uint32_t texId2 = texId + call.reg(v0);
             as<NgpTexNode>(call.reg(s0))->texId = texId2;
             call.leave(v1, texId2);
-            call.leave(a0, a0Value8);
-            call.leave(a1, a1Value3);
-            call.leave64(a2, s0Value5);
+            if (call.callGuest(8, kFind, kAfterFind, {argIn(a0, a0Value8), argIn(a1, a1Value3), argIn64(a2, s0Value5)})) return;
         }
-        if (call.callGuest(8, kFind, kAfterFind)) return;
     afterFind:
         {
             const uint32_t texmDupMap = element<&GameData::texmDupMap>(call.reg(fp) + 0x18e0);
@@ -852,8 +819,7 @@ textureWord:
     }
     else
     {
-        call.leave(a0, call.reg(s6) - 0x1);
-        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr)) return;
+        if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr, {argIn(a0, call.reg(s6) - 0x1)})) return;
     afterGetMaxTexAddr:
         {
             const uint64_t word = as<GsTexWord>(call.reg(s0))->word;
@@ -897,8 +863,7 @@ textureWord:
         }
     }
 resource:
-    call.leave(a0, call.reg(s6) - 0x1);
-    if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr)) return;
+    if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr, {argIn(a0, call.reg(s6) - 0x1)})) return;
 afterGetMaxResAddr:
     {
         const uint64_t word3 = as<GsTexWord>(call.reg(s0))->word;
@@ -1202,12 +1167,7 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
     }
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
 afterMathfUnitMatrix1:
-    call.move(a1, s1);
-    call.move(a3, s0);
-    call.move(a0, s2);
-    call.leave(a2, 1);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kDbsPush, kAfterDbsPush1)) return;
+    if (call.callGuest(8, kDbsPush, kAfterDbsPush1, {argIn64(a1, call.reg64(s1)), argIn64(a3, call.reg64(s0)), argIn64(a0, call.reg64(s2)), argIn(a2, 1), argIn(t0, 0)})) return;
 afterDbsPush1:
     {
         const uint32_t head = as<HierHeadRef>(call.reg(s2))->head;
@@ -1359,9 +1319,8 @@ storeFlags:
     {
         {
             call.leave(v0, 0x4f0000);
-            call.leave(a0, 0x4f1ef0u);
+            if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf1, {argIn(a0, 0x4f1ef0u)})) return;
         }
-        if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf1)) return;
     afterPrintf1:
         {
             const uint64_t headWords = as<animtransform>(call.reg(s2))->headWords;
@@ -1374,13 +1333,8 @@ storeFlags:
             const uint64_t a3Value3 = a3Value2 & 0x7ffull;
             const uint64_t a2Value3 = a2Value2 & 0x3fffull;
             call.leave(v0, 0x4f0000);
-            call.leave(a0, 0x4f1f28u);
-            call.leave64(a1, s2Value);
-            call.leave64(a2, a2Value3);
-            call.leave64(a3, a3Value3);
-            call.leave(t0, dbsStackIdx);
+            if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf2, {argIn(a0, 0x4f1f28u), argIn64(a1, s2Value), argIn64(a2, a2Value3), argIn64(a3, a3Value3), argIn(t0, dbsStackIdx)})) return;
         }
-        if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf2)) return;
     afterPrintf2:
         call.leave64(v0, as<animtransform>(call.reg(s2))->headWords);
     }
@@ -1398,8 +1352,7 @@ visitCharacter:
     call.move(a1, sp);
     {
         const uint32_t target = call.reg(s5);
-        call.move(a2, s4);
-        if (call.callGuest(8, target, kAfterVisit1)) return;
+        if (call.callGuest(8, target, kAfterVisit1, {argIn64(a2, call.reg64(s4))})) return;
     }
 afterVisit1:
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
@@ -1441,8 +1394,7 @@ opcode1:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit2)) return;
+            if (call.callGuest(8, target, kAfterVisit2, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
 afterVisit2:
@@ -1482,8 +1434,7 @@ opcode2:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit3)) return;
+            if (call.callGuest(8, target, kAfterVisit3, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
 afterVisit3:
@@ -1571,8 +1522,7 @@ opcode3:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit4)) return;
+            if (call.callGuest(8, target, kAfterVisit4, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
 afterVisit4:
@@ -1617,14 +1567,9 @@ opcode4:
     }
     if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform1)) return;
 afterInverseTransform1:
-    call.move(a0, fp);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(s4))})) return;
 afterMathfCopyMatrix1:
-    call.move(a0, s4);
-    call.move(a1, fp);
-    call.leave(a2, hierLink + 0x10);
-    if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x31)) return;
+    if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x31, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(fp)), argIn(a2, hierLink + 0x10)})) return;
 afterMathfMulMatrixTP3x31:
     {
         const uint64_t headWords2 = as<hierrotate>(hierLink)->headWords;
@@ -1640,8 +1585,7 @@ afterMathfMulMatrixTP3x31:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit5)) return;
+            if (call.callGuest(8, target, kAfterVisit5, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
 afterVisit5:
@@ -1784,25 +1728,16 @@ afterMathfRotMatrixPRH:
     call.move(a0, s7);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.reg(s2) + 0x40);
-        call.move(a2, s3);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1, {argIn(a1, call.reg(s2) + 0x40), argIn64(a2, call.reg64(s3))})) return;
     afterMathfMulMatrix1:
-        call.move(a0, s3);
-        call.move(a1, s7);
-        call.leave(a2, call.reg(s2) + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s7)), argIn(a2, call.reg(s2) + 0x80)})) return;
     afterMathfMulMatrix2:
         call.leave(s0, call.reg(s3) + 0x30);
         goto animOffset;
     }
-    call.leave(a1, call.reg(s2) + 0x40);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3)) return;
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3, {argIn(a1, call.reg(s2) + 0x40), argIn64(a2, call.reg64(s3))})) return;
 afterMathfMulMatrix3:
-    call.move(a0, s3);
-    call.move(a1, s7);
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s7))})) return;
 afterMathfCopyMatrix2:
     call.leave(s0, call.reg(s3) + 0x30);
     goto animOffset;
@@ -1811,35 +1746,20 @@ secondMatrix:
     call.move(a0, s7);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix3)) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix3, {argIn64(a1, call.reg64(s3))})) return;
     afterMathfCopyMatrix3:
-        call.move(a0, s3);
-        call.move(a1, s7);
-        call.leave(a2, call.reg(s2) + 0x80);
-        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4)) return;
+        if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s7)), argIn(a2, call.reg(s2) + 0x80)})) return;
     }
 afterMathfMulMatrix4:
     call.leave(s0, call.reg(s3) + 0x30);
 animOffset:
-    call.leave(a2, call.reg(s2) + 0x30);
-    call.move(a0, s0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1, {argIn(a2, call.reg(s2) + 0x30), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))})) return;
 afterMathfAddVector1:
-    call.move(a1, s0);
-    call.move(a0, s4);
-    call.move(a2, sp);
-    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2)) return;
+    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform2, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s4)), argIn64(a2, call.reg64(sp))})) return;
 afterInverseTransform2:
-    call.move(a0, s6);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix4)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix4, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s4))})) return;
 afterMathfCopyMatrix4:
-    call.move(a2, s3);
-    call.move(a0, s4);
-    call.move(a1, s6);
-    if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x32)) return;
+    if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x32, {argIn64(a2, call.reg64(s3)), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s6))})) return;
 afterMathfMulMatrixTP3x32:
     {
         const uint64_t headWords3 = as<animtransform>(call.reg(s2))->headWords;
@@ -1855,8 +1775,7 @@ afterMathfMulMatrixTP3x32:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit6)) return;
+            if (call.callGuest(8, target, kAfterVisit6, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
 afterVisit6:
@@ -1891,8 +1810,7 @@ opcode6:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit7)) return;
+            if (call.callGuest(8, target, kAfterVisit7, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
 afterVisit7:
@@ -1928,8 +1846,7 @@ opcode31:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit8)) return;
+            if (call.callGuest(8, target, kAfterVisit8, {argIn64(a2, call.reg64(s4))})) return;
         }
     afterVisit8:
         call.leave(v0, as<animtransform>(call.reg(s2))->boundsByte1);
@@ -2016,8 +1933,7 @@ opcode8:
     }
     goto pushContext;
 opcode13:
-    call.move(a0, s1);
-    if (call.callGuest(8, kTerrainAddTerrainNode, kAfterTerrainAddTerrainNode)) return;
+    if (call.callGuest(8, kTerrainAddTerrainNode, kAfterTerrainAddTerrainNode, {argIn64(a0, call.reg64(s1))})) return;
 afterTerrainAddTerrainNode:
     {
         const uint32_t childCount2 = as<terrainnode>(hierLink)->childCount;
@@ -2037,8 +1953,7 @@ afterTerrainAddTerrainNode:
     call.leave(a0, call.reg(s2) + 0xc0);
     goto push;
 opcode15:
-    call.move(a0, s1);
-    if (call.callGuest(8, kHdSaveColGrid, kAfterHdSaveColGrid)) return;
+    if (call.callGuest(8, kHdSaveColGrid, kAfterHdSaveColGrid, {argIn64(a0, call.reg64(s1))})) return;
 afterHdSaveColGrid:
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
     goto pop;
@@ -2055,10 +1970,7 @@ opcode25:
     call.move(t0, s2);
     if (wide(count) == 0)
         goto afterParticleLensFlareAddToDeBounceList;
-    call.leave(a0, call.reg(s2) + 0x2c);
-    call.move(a1, sp);
-    call.move(a3, s4);
-    if (call.callGuest(8, kDbsPush, kAfterDbsPush4)) return;
+    if (call.callGuest(8, kDbsPush, kAfterDbsPush4, {argIn(a0, call.reg(s2) + 0x2c), argIn64(a1, call.reg64(sp)), argIn64(a3, call.reg64(s4))})) return;
 afterDbsPush4:
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
     goto pop;
@@ -2074,19 +1986,11 @@ opcode22:
     }
     if (v0Value27 == 0)
         goto afterParticleLensFlareAddToDeBounceList;
-    call.move(a0, s4);
-    call.move(a1, s0);
-    call.move(a2, s6);
-    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform3)) return;
+    if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform3, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s6))})) return;
 afterInverseTransform3:
-    call.move(a0, fp);
-    call.move(a1, sp);
-    call.move(a2, s6);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s6))})) return;
 afterMathfAddVector2:
-    call.move(a0, fp);
-    call.move(a1, s2);
-    if (call.callGuest(8, kParticleCreateModeledFx, kAfterParticleCreateModeledFx)) return;
+    if (call.callGuest(8, kParticleCreateModeledFx, kAfterParticleCreateModeledFx, {argIn64(a0, call.reg64(fp)), argIn64(a1, call.reg64(s2))})) return;
 afterParticleCreateModeledFx:
     call.move(a1, v0);
     call.leave(v0, 0xffffffff);
@@ -2100,9 +2004,8 @@ afterParticleCreateModeledFx:
         const uint64_t a0Value4 = word9 << 14;
         const uint64_t a0Value5 = static_cast<uint64_t>(static_cast<int64_t>(a0Value4) >> 32);
         const uint64_t a0Value6 = a0Value5 & 0x3fffull;
-        call.leave64(a0, a0Value6);
+        if (call.callGuest(8, kHierRegisterLocator, kAfterHierRegisterLocator, {argIn64(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kHierRegisterLocator, kAfterHierRegisterLocator)) return;
 afterHierRegisterLocator:
     {
         const uint64_t flags3 = as<HierModeledFx>(call.reg(s2))->flags;
@@ -2113,16 +2016,13 @@ afterHierRegisterLocator:
         as<HierModeledFx>(call.reg(s2))->flags = flags4;
         call.leave64(v0, flags4);
         call.leave64(v1, v1Value25);
-        call.leave64(a0, s0Value3);
-        call.leave64(a1, fpValue2);
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a0, s0Value3), argIn64(a1, fpValue2)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
     goto pop;
 opcode30:
-    call.move(a0, s6);
-    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2, {argIn64(a0, call.reg64(s6))})) return;
 afterMathfUnitMatrix2:
     {
         offsetX2 = std::bit_cast<uint32_t>(as<hierscale>(hierLink)->scaleX);
@@ -2166,15 +2066,10 @@ afterMathfUnitMatrix2:
             f[5] = quotient3;
         }
         call.leave(at, 0x3f800000);
-        call.leave(a0, anglesPtr);
-        call.leave64(a1, s4Value3);
+        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix5, {argIn(a0, anglesPtr), argIn64(a1, s4Value3)})) return;
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix5)) return;
 afterMathfCopyMatrix5:
-    call.leave(a2, as<DbsTraverseFrame>(call.sp())->anglesPtr);
-    call.move(a0, s4);
-    call.move(a1, s6);
-    if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3)) return;
+    if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3, {argIn(a2, as<DbsTraverseFrame>(call.sp())->anglesPtr), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s6))})) return;
 afterMathfMulMatrix3x3:
     {
         const uint64_t word10 = as<hierscale>(hierLink)->word;
@@ -2190,8 +2085,7 @@ afterMathfMulMatrix3x3:
         call.move(a1, sp);
         {
             const uint32_t target = call.reg(s5);
-            call.move(a2, s4);
-            if (call.callGuest(8, target, kAfterVisit10)) return;
+            if (call.callGuest(8, target, kAfterVisit10, {argIn64(a2, call.reg64(s4))})) return;
         }
     }
 afterVisit10:
@@ -2226,8 +2120,7 @@ afterVisit10:
 push:
     call.move(a1, sp);
 pushContext:
-    call.move(a3, s4);
-    if (call.callGuest(8, kDbsPush, kAfterDbsPush5)) return;
+    if (call.callGuest(8, kDbsPush, kAfterDbsPush5, {argIn64(a3, call.reg64(s4))})) return;
 afterDbsPush5:
     node5 = as<DbsTraverseFrame>(call.sp())->node;
     call.leave(s1, node5);
@@ -2235,13 +2128,11 @@ afterDbsPush5:
     if (call.checkpoint(32, kNode)) return;
     goto node;
 opcode5:
-    call.move(a0, s1);
-    if (call.callGuest(8, kParticleLensFlareAddToDeBounceList, kAfterParticleLensFlareAddToDeBounceList)) return;
+    if (call.callGuest(8, kParticleLensFlareAddToDeBounceList, kAfterParticleLensFlareAddToDeBounceList, {argIn64(a0, call.reg64(s1))})) return;
 afterParticleLensFlareAddToDeBounceList:
     call.leave(a1, as<DbsTraverseFrame>(call.sp())->nodeOut);
 pop:
-    call.move(a0, sp);
-    if (call.callGuest(8, kDbsPop, kAfterDbsPop)) return;
+    if (call.callGuest(8, kDbsPop, kAfterDbsPop, {argIn64(a0, call.reg64(sp))})) return;
 afterDbsPop:
     node6 = as<DbsTraverseFrame>(call.sp())->node;
     call.leave(s1, node6);

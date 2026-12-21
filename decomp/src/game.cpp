@@ -4,6 +4,8 @@
 #include "records/Camera.h"
 #include "records/Hud.h"
 using tmb::decomp::records::Hud;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hiercollisiontrigger.h"
 #include "records/hierhead.h"
 using tmb::decomp::records::hiercollisiontrigger;
@@ -255,10 +257,7 @@ TMB_ROUTINE(0x133dc0, "InitTakeHitInfo__7TheGame", calls, v0)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(v0, 0x150560);
         call.leave(s0, call.reg(a0) + 0x150560);
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        call.leave(a2, 0x1c);
-        if (call.callGuest(8, kMemset, kCleared))
+        if (call.callGuest(8, kMemset, kCleared, {argIn64(a0, call.reg64(s0)), argIn(a1, 0), argIn(a2, 0x1c)}))
             return;
     }
     call.move(v0, s0);
@@ -356,8 +355,7 @@ look:
     call.leave(v0, fieldAt<&BurnMan::active>(call.reg(s0)));
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, method, done))
+        if (call.callGuest(8, method, done, {argIn64(a0, call.reg64(s0))}))
             return;
     }
 counted:
@@ -409,10 +407,8 @@ TMB_ROUTINE(0x112358, "AddMessage__7TheGameiiii", calls, none)
         const uint32_t v1Value = call.reg(v1) + kGameHuds;
         const uint32_t a0Value = theGame + v1Value;
         call.leave(v1, v1Value);
-        call.leave(a0, a0Value);
-        call.leave64(a3, t0Value);
+        call.jumpGuest(kHudAddMessage, {argIn(a0, a0Value), argIn64(a3, t0Value)});
     }
-    call.jumpGuest(kHudAddMessage);
 }
 TMB_WAITS(0x112358);
 
@@ -485,9 +481,8 @@ TMB_ROUTINE(0x15ca08, "SetDefaultGroundHeight__7TheGamef", calls, none)
         const uint32_t a0Value = theGame + 0x1b0000;
         fieldAt<&TheGame::defaultGroundHeight>(a0Value + 0x3d78) = defaultGroundHeight;
         call.leave(v0, 0x1b0000);
-        call.leave(a0, a0Value);
+        call.jumpGuest(kHdSetDefaultHeight, {argIn(a0, a0Value)});
     }
-    call.jumpGuest(kHdSetDefaultHeight);
 }
 TMB_WAITS(0x15ca08);
 
@@ -513,11 +508,8 @@ TMB_ROUTINE(0x12ea70, "Init__7TheGame", calls, none)
         sdata->smcEchoEnabled = 0;
         call.leave(v0, 0x1b0000);
         call.leave(v1, 5);
-        call.leave(a0, 0);
-        call.leave(a1, 0x20);
-        call.leave(a2, a2Value);
+        call.jumpGuest(kMathfRandInit, {argIn(a0, 0), argIn(a1, 0x20), argIn(a2, a2Value)});
     }
-    call.jumpGuest(kMathfRandInit);
 }
 TMB_WAITS(0x12ea70);
 
@@ -1108,9 +1100,7 @@ TMB_ROUTINE(0x131b30, "gameCameraOffsetCallback__FPv", calls, none)
     if (call.from != kSet)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, sdata->game);
-        call.leave(a1, sdata->cameraToTweak);
-        if (call.callGuest(8, kSetCameraOffsets, kSet))
+        if (call.callGuest(8, kSetCameraOffsets, kSet, {argIn(a0, sdata->game), argIn(a1, sdata->cameraToTweak)}))
             return;
     }
     cameraAddHeight = sdata->cameraAddHeight;
@@ -1169,8 +1159,7 @@ TMB_ROUTINE(0x131b60, "SetCameraOffsets__7TheGamei", calls, none)
     f[14] = sdata->cameraMaxHeadingDiff;
     f[15] = sdata->cameraTransSmoother;
     f[17] = 0;
-    call.move(a0, s1);
-    if (call.callGuest(8, kCameraSetOffsets, kOffsetsSet))
+    if (call.callGuest(8, kCameraSetOffsets, kOffsetsSet, {argIn64(a0, call.reg64(s1))}))
         return;
 offsetsSet:
     {
@@ -1257,10 +1246,8 @@ TMB_ROUTINE(0x1319a0, "ToggleAITheCameraFollows__7TheGame", calls, none)
         const uint32_t carSlot = as<Vehicle>(vehicle)->carSlot;
         call.leave(v0, v0Value2);
         call.leave(v1, vehicle);
-        call.leave(a1, 1);
-        call.leave(a2, carSlot);
+        call.jumpGuest(kGameInitCamera, {argIn(a1, 1), argIn(a2, carSlot)});
     }
-    call.jumpGuest(kGameInitCamera);
 }
 TMB_WAITS(0x1319a0);
 
@@ -1426,8 +1413,7 @@ next:
     }
     if (wide(flags478Byte) != 0)
     {
-        call.leave(a1, 300);
-        if (call.callGuest(8, kReturnToShell, kReturned))
+        if (call.callGuest(8, kReturnToShell, kReturned, {argIn(a1, 300)}))
             return;
     returned:
         fieldAt<&TheGame::returningToShell>(call.reg(s1) + 0x4028) = call.reg(s3);
@@ -1534,8 +1520,7 @@ test:
             return;
         goto skip;
     }
-    call.leave(a1, vehicle + 0x1d0);
-    if (call.callGuest(8, kManhatDist, kMeasured))
+    if (call.callGuest(8, kManhatDist, kMeasured, {argIn(a1, vehicle + 0x1d0)}))
         return;
 measured:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -1780,9 +1765,7 @@ soundDone:
         goto freed;
     call.leave(s0, call.reg(s0) - kGameHudSize);
 nextHud:
-    call.leave(a1, 0);
-    call.move(a0, s0);
-    if (call.callGuest(8, kHudDtor, kHudDone))
+    if (call.callGuest(8, kHudDtor, kHudDone, {argIn(a1, 0), argIn64(a0, call.reg64(s0))}))
         return;
 hudDone:
     {
@@ -2218,9 +2201,7 @@ namespace
                         readCount();
                     else
                     {
-                        call.leave(a0, as<Vehicle>(car)->cs);
-                        call.leave(a1, 0);
-                        if (call.callGuest(8, kSetCsDrawMe, kBodyHidden))
+                        if (call.callGuest(8, kSetCsDrawMe, kBodyHidden, {argIn(a0, as<Vehicle>(car)->cs), argIn(a1, 0)}))
                             return;
                         from = kBodyHidden;
                     }
@@ -2238,17 +2219,14 @@ namespace
                 }
                 else
                 {
-                    call.leave(a1, 0);
-                    if (call.callGuest(8, kSetCsDrawMe, kShadowHidden))
+                    if (call.callGuest(8, kSetCsDrawMe, kShadowHidden, {argIn(a1, 0)}))
                         return;
                     from = kShadowHidden;
                 }
             }
             if (from == kShadowHidden)
             {
-                call.move(a0, s0);
-                call.leave(a1, 0);
-                if (call.callGuest(8, kShadow2ndOnOff, kShadowOff))
+                if (call.callGuest(8, kShadow2ndOnOff, kShadowOff, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
                     return;
                 from = kShadowOff;
             }
@@ -2264,9 +2242,7 @@ namespace
                 else
                 {
                     // type: s0 Vehicle
-                    call.leave(a0, as<Vehicle>(call.reg(s0))->towHook);
-                    call.leave(a1, 0);
-                    if (call.callGuest(8, kSetCsDrawMe, kExtraHidden))
+                    if (call.callGuest(8, kSetCsDrawMe, kExtraHidden, {argIn(a0, as<Vehicle>(call.reg(s0))->towHook), argIn(a1, 0)}))
                         return;
                     from = kExtraHidden;
                 }
@@ -2532,8 +2508,7 @@ TMB_ROUTINE(0x131268, "SetPlayerCar__7TheGameiiii", calls, none)
     }
     if (from == kPlayerDone)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kShadowInit, kShadowDone))
+        if (call.callGuest(8, kShadowInit, kShadowDone, {argIn64(a0, call.reg64(s0))}))
             return;
     }
     // kShadowDone
@@ -2541,9 +2516,7 @@ TMB_ROUTINE(0x131268, "SetPlayerCar__7TheGameiiii", calls, none)
     call.move(a0, s2);
     if (noCamera)
         return finish();
-    call.move(a1, s3);
-    call.move(a2, s1);
-    if (call.callGuest(8, kInitCamera, kCameraDone))
+    if (call.callGuest(8, kInitCamera, kCameraDone, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s1))}))
         return;
     finish();
 }
@@ -2706,8 +2679,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
     }
     if (wide(drivingMode) == call.reg64(v1))
         return finish();
-    call.leave(a1, 2);
-    if (call.callGuest(8, kSetDrivingMode, kModeSet))
+    if (call.callGuest(8, kSetDrivingMode, kModeSet, {argIn(a1, 2)}))
         return;
         // type: s0 Vehicle
     ai3 = as<Vehicle>(call.reg(s0))->ai;
@@ -2932,8 +2904,7 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
             bozo::fcompare(ctx, bozo::ps2f::eq(speed, 0u));
             if (bozo::fcond(ctx))
             {
-                call.move(a0, s1);
-                if (call.callGuest(8, kStartTurn, kTurnStarted))
+                if (call.callGuest(8, kStartTurn, kTurnStarted, {argIn64(a0, call.reg64(s1))}))
                     return;
             }
         }
@@ -3015,9 +2986,7 @@ TMB_ROUTINE(0x130fc8, "FodderParse__7TheGameP9_hierhead", calls, none)
             call.leave(a0, sdata->game);
             if (call.reg64(v0) == 0)
                 break;
-            call.move(a1, s2);
-            call.move(a2, s0);
-            if (call.callGuest(8, kGetVehicleFromName, kFound))
+            if (call.callGuest(8, kGetVehicleFromName, kFound, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))}))
                 return;
             from = kFound;
         }
@@ -3041,8 +3010,7 @@ TMB_ROUTINE(0x130fc8, "FodderParse__7TheGameP9_hierhead", calls, none)
         call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2999);
         if (!attachment)
         {
-            call.move(a0, s4);
-            if (call.callGuest(8, kGetCSForModel, kGotCs))
+            if (call.callGuest(8, kGetCSForModel, kGotCs, {argIn64(a0, call.reg64(s4))}))
                 return;
             from = kGotCs;
         }
@@ -3052,9 +3020,7 @@ TMB_ROUTINE(0x130fc8, "FodderParse__7TheGameP9_hierhead", calls, none)
             call.leave(a0, sdata->game);
             if (!under)
                 return restore();
-            call.move(a1, s2);
-            call.move(a2, s5);
-            if (call.callGuest(8, kGetVehicleFromName, kGotCar))
+            if (call.callGuest(8, kGetVehicleFromName, kGotCar, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s5))}))
                 return;
             from = kGotCar;
         }
@@ -3503,8 +3469,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         hierCsPool = call.reg(s6);
         if (boss)
         {
-            call.leave(a0, theGameSaved + 0x1ab420);
-            if (call.callGuest(8, kAddEpNode, kBossAdded))
+            if (call.callGuest(8, kAddEpNode, kBossAdded, {argIn(a0, theGameSaved + 0x1ab420)}))
                 return;
         }
         from = kBossAdded;
@@ -3539,9 +3504,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
             call.leave(a0, sdata->game);
             if (call.reg64(v0) == 0)
                 break;
-            call.move(a1, s2);
-            call.move(a2, s0);
-            if (call.callGuest(8, kGetVehicleFromName, kFound))
+            if (call.callGuest(8, kGetVehicleFromName, kFound, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s0))}))
                 return;
             from = kFound;
         }
@@ -3563,8 +3526,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 1024);
         if (!attachment)
         {
-            call.move(a0, s5);
-            if (call.callGuest(8, kGetCSForModel, kGotCs))
+            if (call.callGuest(8, kGetCSForModel, kGotCs, {argIn64(a0, call.reg64(s5))}))
                 return;
             from = kGotCs;
         }
@@ -3575,9 +3537,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
             from = kAttached;
             if (under)
             {
-                call.move(a1, s2);
-                call.move(a2, s4);
-                if (call.callGuest(8, kGetVehicleFromName, kGotCar))
+                if (call.callGuest(8, kGetVehicleFromName, kGotCar, {argIn64(a1, call.reg64(s2)), argIn64(a2, call.reg64(s4))}))
                     return;
                 from = kGotCar;
             }
@@ -3615,9 +3575,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         call.move(a0, v0);
         if (found)
         {
-            call.move(a1, s3);
-            call.move(a2, s5);
-            if (call.callGuest(8, kAttachAdd, kAttached))
+            if (call.callGuest(8, kAttachAdd, kAttached, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s5))}))
                 return;
         }
     }
@@ -3727,8 +3685,7 @@ TMB_ROUTINE(0x130d00, "AddVehicle__7TheGameP3_csii", calls, none)
             vehicleSaved = call.reg(s0);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, vehicleCount2, 0x2d00u));
-        call.leave(a2, call.reg(v0) + static_cast<uint32_t>(theGame));
-        if (call.callGuest(8, kAddInteractive, kAdded))
+        if (call.callGuest(8, kAddInteractive, kAdded, {argIn(a2, call.reg(v0) + static_cast<uint32_t>(theGame))}))
             return;
         from = kAdded;
     }
@@ -3848,8 +3805,7 @@ TMB_ROUTINE(0x131100, "AddFodder__7TheGameP3_csii", calls, none)
             vehicleSaved = call.reg(s1);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, vehicleCount2, 0x2d00u));
-        call.leave(a2, call.reg(v0) + static_cast<uint32_t>(theGame));
-        if (call.callGuest(8, kAddInteractive, kAdded))
+        if (call.callGuest(8, kAddInteractive, kAdded, {argIn(a2, call.reg(v0) + static_cast<uint32_t>(theGame))}))
             return;
         from = kAdded;
     }
@@ -3888,8 +3844,7 @@ TMB_ROUTINE(0x131100, "AddFodder__7TheGameP3_csii", calls, none)
             as<Vehicle>(car)->character = call.reg(v0);
         }
         as<Vehicle>(car)->cs = hierCsPoolSaved;
-        call.move(a0, s1);
-        if (call.callGuest(8, kAttachInit, kAttached))
+        if (call.callGuest(8, kAttachInit, kAttached, {argIn64(a0, call.reg64(s1))}))
             return;
         from = kAttached;
     }
@@ -3902,9 +3857,7 @@ TMB_ROUTINE(0x131100, "AddFodder__7TheGameP3_csii", calls, none)
     }
     if (from == kLit)
     {
-        call.move(a0, s3);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSetCsDrawMe, kHidden))
+        if (call.callGuest(8, kSetCsDrawMe, kHidden, {argIn64(a0, call.reg64(s3)), argIn(a1, 0)}))
             return;
     }
     {
@@ -3979,8 +3932,7 @@ vehicle:
     call.move(a0, s0);
     if (wide(state) != 0)
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kShadowUpdate, kFirstShadow)) return;
+        if (call.callGuest(8, kShadowUpdate, kFirstShadow, {argIn(a1, 0)})) return;
     firstShadow:
         vehicleKind = as<Vehicle>(call.reg(s0))->vehicleKind;
         call.leave(v0, vehicleKind);
@@ -3994,8 +3946,7 @@ vehicle:
             }
             call.move(a0, s0);
         }
-        call.leave(a1, 1);
-        if (call.callGuest(8, kShadowUpdate, kSecondShadow)) return;
+        if (call.callGuest(8, kShadowUpdate, kSecondShadow, {argIn(a1, 1)})) return;
     secondShadow:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s2) + 0x3db4));
     }
@@ -4008,8 +3959,7 @@ vehicle:
             call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s2) + 0x3db4));
             goto next;
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kHierSetCsDrawMe, kHidden)) return;
+        if (call.callGuest(8, kHierSetCsDrawMe, kHidden, {argIn(a1, 0)})) return;
     hidden:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s2) + 0x3db4));
     }
@@ -4180,14 +4130,12 @@ ifBurning:
         goto next;
     }
 cleanUp:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleCleanUp, kCleanedCounted)) return;
+    if (call.callGuest(8, kVehicleCleanUp, kCleanedCounted, {argIn64(a0, call.reg64(s0))})) return;
 cleanedCounted:
     call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
     goto next;
 cleanUpAlways:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVehicleCleanUp, kCleaned)) return;
+    if (call.callGuest(8, kVehicleCleanUp, kCleaned, {argIn64(a0, call.reg64(s0))})) return;
 cleaned:
     call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
 next:
@@ -4221,8 +4169,7 @@ burnMan:
         }
         else
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kBurnManTerminate, kTerminated)) return;
+            if (call.callGuest(8, kBurnManTerminate, kTerminated, {argIn64(a0, call.reg64(s0))})) return;
         terminated:
             call.leave(s1, call.reg(s1) - 0x1);
         }
@@ -4600,8 +4547,7 @@ entry:
     call.leave(a1, as<Vehicle>(vehicle2Saved)->cs);
     call.leave(a0, call.reg(v0) + 0x10);
 measure:
-    call.leave(a1, call.reg(a1) + 0x10);
-    if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+    if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn(a1, call.reg(a1) + 0x10)})) return;
 measured:
     nearestPlayerDist2 = f[0];
     f[1] = nearestPlayerDist2;
@@ -4781,8 +4727,7 @@ padOne:
     call.leave(a0, 1);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, 1);
-        if (call.callGuest(8, kInputAnyKey, kPadTwo)) return;
+        if (call.callGuest(8, kInputAnyKey, kPadTwo, {argIn(a0, 1)})) return;
     padTwo:
         call.leave(a0, 1);
         if (call.reg64(v0) == 0)
@@ -4805,8 +4750,7 @@ padOne:
         }
     }
 end:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kRtReturnToShell, kReturned)) return;
+    if (call.callGuest(8, kRtReturnToShell, kReturned, {argIn(a1, 1)})) return;
 returned:
     {
         const uint32_t v0Value2 = game + 0x1b0000u;
@@ -4834,9 +4778,7 @@ viewClocked:
     {
         // type: v1 TheGame 0x1b0000
         fieldAt<&TheGame::attractViewClock>(v1Value2 + 0x3fd4) = 0;
-        call.leave(a0, 0);
-        call.leave(a1, 5);
-        if (call.callGuest(8, kMathfRand, kToggles)) return;
+        if (call.callGuest(8, kMathfRand, kToggles, {argIn(a0, 0), argIn(a1, 5)})) return;
     toggles:
         {
             v0Value4 = call.reg64(v0);
@@ -4854,8 +4796,7 @@ viewClocked:
             while (true)
             {
         toggle:
-                call.leave(a1, 0);
-                if (call.callGuest(8, kTogglePOV, kToggled)) return;
+                if (call.callGuest(8, kTogglePOV, kToggled, {argIn(a1, 0)})) return;
             toggled:
                 call.leave(s0, call.reg(s0) - 0x1);
                 call.move(a0, s1);
@@ -4874,14 +4815,11 @@ viewClocked:
         }
         if (call.reg64(s2) == wide(v1Value3))
         {
-            call.move(a0, s1);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kTogglePOV, kToggledAgain)) return;
+            if (call.callGuest(8, kTogglePOV, kToggledAgain, {argIn64(a0, call.reg64(s1)), argIn(a1, 0)})) return;
         toggledAgain:
             call.leave(a0, 0);
         }
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kCoin)) return;
+        if (call.callGuest(8, kMathfRand, kCoin, {argIn(a1, 1)})) return;
     coin:
         call.leave64(ra, as<TheGameGameAttractModeUpdateFrame>(call.sp())->savedRa);
         if (call.reg64(v0) == 0)
@@ -5008,9 +4946,7 @@ TMB_ROUTINE(0x131c10, "gameInitAIToCruiseZones__7TheGame", calls, none)
         if (c)
             goto fewCars;
     }
-    call.leave(a0, 0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kMathfRand, kCoin)) return;
+    if (call.callGuest(8, kMathfRand, kCoin, {argIn(a0, 0), argIn(a1, 1)})) return;
 coin:
     fieldAt<&TheGame::player0HunterSlot>(vehicle + 0x3fb4) = call.reg(v0);
     if (call.reg64(v0) == 0)
@@ -5046,8 +4982,7 @@ players:
     index = call.reg(s1);
     if (call.callGuest(8, kGameUpdateAIFlags, kFlagged)) return;
 flagged:
-    call.move(a0, s3);
-    if (call.callGuest(8, kGameInitCruiseZones, kZoned)) return;
+    if (call.callGuest(8, kGameInitCruiseZones, kZoned, {argIn64(a0, call.reg64(s3))})) return;
 zoned:
     call.leave(v0, fieldAt<&TheGame::playerCount>(vehicle + 0x3db8));
     {
@@ -5144,9 +5079,7 @@ cars:
             }
             if (call.callGuest(8, kGamePickCruiseZone, kPicked)) return;
         picked:
-            call.move(a0, s0);
-            call.leave(a1, 1);
-            if (call.callGuest(8, kAiSetToStartPoint, kPlaced)) return;
+            if (call.callGuest(8, kAiSetToStartPoint, kPlaced, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
         placed:
             {
                 ai2 = as<Vehicle>(vehicle)->ai;
@@ -5567,14 +5500,9 @@ player:
     }
     if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
 scaled:
-    call.leave(a2, call.reg(s0) + 0x1d0);
-    call.move(a0, s1);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfAddVector, kAdded)) return;
+    if (call.callGuest(8, kMathfAddVector, kAdded, {argIn(a2, call.reg(s0) + 0x1d0), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1))})) return;
 added:
-    call.move(a1, s1);
-    call.leave(a0, self + call.reg(s6));
-    if (call.callGuest(8, kAttractGetClosestGroupToTestPoint, kGrouped)) return;
+    if (call.callGuest(8, kAttractGetClosestGroupToTestPoint, kGrouped, {argIn64(a1, call.reg64(s1)), argIn(a0, self + call.reg(s6))})) return;
 grouped:
     {
         v0Value2 = call.reg64(v0);
@@ -5591,8 +5519,7 @@ grouped:
         goto sameGroup;
     }
     element<&TheGame::playerCruiseGroup>(call.reg(v0)) = call.reg(a0);
-    call.move(a0, s5);
-    if (call.callGuest(8, kGameInitCruiseZones, kZoned)) return;
+    if (call.callGuest(8, kGameInitCruiseZones, kZoned, {argIn64(a0, call.reg64(s5))})) return;
 zoned:
     call.leave(v1, fieldAt<&TheGame::playerCount>(call.reg(s4) + 0x3db8));
     {
@@ -5628,9 +5555,7 @@ zoned:
         goto cars;
     }
 hunt:
-    call.move(a0, s5);
-    call.move(a1, s3);
-    if (call.callGuest(8, kGameCheckNewAIToHuntPlayer, kHunted)) return;
+    if (call.callGuest(8, kGameCheckNewAIToHuntPlayer, kHunted, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s3))})) return;
 hunted:
     call.leave(v0, fieldAt<&TheGame::aiCarCount>(call.reg(s4) + 0x3dc0));
 cars:
@@ -5662,8 +5587,7 @@ car:
             call.move(a0, s5);
             if (!c)
             {
-                call.leave(a2, 1);
-                if (call.callGuest(8, kGamePickCruiseZone, kPicked)) return;
+                if (call.callGuest(8, kGamePickCruiseZone, kPicked, {argIn(a2, 1)})) return;
             }
         }
     picked:
@@ -5699,8 +5623,7 @@ sameGroup:
     call.move(a0, s5);
     if (bozo::fcond(ctx))
     {
-        call.move(a1, s3);
-        if (call.callGuest(8, kGameCheckNewAIToBaitPlayer, kBaited)) return;
+        if (call.callGuest(8, kGameCheckNewAIToBaitPlayer, kBaited, {argIn64(a1, call.reg64(s3))})) return;
     }
 baited:
     call.leave(s2, call.reg(s3) + 1);
@@ -5814,8 +5737,7 @@ TMB_ROUTINE(0x135580, "gameReestablishViews__7TheGame", calls, none)
         return;
     }
 onePlayer:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kViewSetNumViews, kOnePlayerViews)) return;
+    if (call.callGuest(8, kViewSetNumViews, kOnePlayerViews, {argIn(a0, 2)})) return;
 onePlayerViews:
     {
         const uint32_t v0Value4 = self + 0x1b0000u;
@@ -5832,9 +5754,7 @@ onePlayerViews:
         if (c)
             goto onePlayerPlain;
     }
-    call.leave(a0, 3);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kOnePlayerFirst)) return;
+    if (call.callGuest(8, kViewCreate, kOnePlayerFirst, {argIn(a0, 3), argIn(a1, 0)})) return;
 onePlayerFirst:
     call.leave(a0, 4);
     call.leave(a1, 1);
@@ -5842,8 +5762,7 @@ onePlayerFirst:
     call.jumpGuest(kViewCreate);
     return;
 onePlayerPlain:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kOnePlayerFirstOther)) return;
+    if (call.callGuest(8, kViewCreate, kOnePlayerFirstOther, {argIn(a1, 0)})) return;
 onePlayerFirstOther:
     call.leave(a0, 2);
     call.leave(a1, 1);
@@ -5862,20 +5781,13 @@ splitScreen:
     }
     if (wide(v0Value5) == 0)
     {
-        call.leave(a0, 4);
-        if (call.callGuest(8, kViewSetNumViews, kFourViews)) return;
+        if (call.callGuest(8, kViewSetNumViews, kFourViews, {argIn(a0, 4)})) return;
     fourViews:
-        call.leave(a0, 0xa);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewCreate, kFourFirst)) return;
+        if (call.callGuest(8, kViewCreate, kFourFirst, {argIn(a0, 0xa), argIn(a1, 0)})) return;
     fourFirst:
-        call.leave(a0, 0xb);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kViewCreate, kFourSecond)) return;
+        if (call.callGuest(8, kViewCreate, kFourSecond, {argIn(a0, 0xb), argIn(a1, 1)})) return;
     fourSecond:
-        call.leave(a0, 0xc);
-        call.leave(a1, 2);
-        if (call.callGuest(8, kViewCreate, kFourThird)) return;
+        if (call.callGuest(8, kViewCreate, kFourThird, {argIn(a0, 0xc), argIn(a1, 2)})) return;
     fourThird:
         call.leave(a0, 0xd);
         call.leave(a1, 3);
@@ -5883,8 +5795,7 @@ splitScreen:
         call.jumpGuest(kViewCreate);
         return;
     }
-    call.leave(a0, 2);
-    if (call.callGuest(8, kViewSetNumViews, kTwoViews)) return;
+    if (call.callGuest(8, kViewSetNumViews, kTwoViews, {argIn(a0, 2)})) return;
 twoViews:
     {
         const uint32_t v0Value6 = self + call.reg(s1);
@@ -5902,9 +5813,7 @@ twoViews:
             goto twoPlayersPlain;
         }
     }
-    call.leave(a0, 3);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kTwoFirst)) return;
+    if (call.callGuest(8, kViewCreate, kTwoFirst, {argIn(a0, 3), argIn(a1, 0)})) return;
 twoFirst:
     call.leave(a0, 4);
     call.leave(a1, 1);
@@ -5912,8 +5821,7 @@ twoFirst:
     call.jumpGuest(kViewCreate);
     return;
 twoPlayersPlain:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kTwoFirstOther)) return;
+    if (call.callGuest(8, kViewCreate, kTwoFirstOther, {argIn(a1, 0)})) return;
 twoFirstOther:
     call.leave(a0, 2);
     call.leave(a1, 1);
@@ -5921,15 +5829,11 @@ twoFirstOther:
     call.jumpGuest(kViewCreate);
     return;
 otherMode:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kViewSetNumViews, kOtherViews)) return;
+    if (call.callGuest(8, kViewSetNumViews, kOtherViews, {argIn(a0, 2)})) return;
 otherViews:
-    call.leave(a0, 0xe);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewCreate, kOtherCreated)) return;
+    if (call.callGuest(8, kViewCreate, kOtherCreated, {argIn(a0, 0xe), argIn(a1, 1)})) return;
 otherCreated:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kViewSetNumViews, kOneView)) return;
+    if (call.callGuest(8, kViewSetNumViews, kOneView, {argIn(a0, 1)})) return;
 oneView:
     call.leave(a0, 0);
     call.leave(a1, 0);
@@ -6090,12 +5994,10 @@ fewPlayers:
         call.leave(s0, sdata->numHighwayFodder);
     }
     sdata->newNumFodder = 0;
-    call.move(a0, s2);
-    if (call.callGuest(8, kGameCheckNumFodder, kFirstCheck)) return;
+    if (call.callGuest(8, kGameCheckNumFodder, kFirstCheck, {argIn64(a0, call.reg64(s2))})) return;
 firstCheck:
     sdata->newNumFodder = call.reg(s0);
-    call.move(a0, s2);
-    if (call.callGuest(8, kGameCheckNumFodder, kSecondCheck)) return;
+    if (call.callGuest(8, kGameCheckNumFodder, kSecondCheck, {argIn64(a0, call.reg64(s2))})) return;
 secondCheck:
     call.leave64(ra, as<TheGameInitializeFodderCarsFrame>(call.sp())->savedRa);
     goto done;
@@ -6154,10 +6056,7 @@ vehicle:
         call.leave(a0, sdata->game);
         if (call.reg64(v0) != 0)
         {
-            call.move(a1, s3);
-            call.move(a2, s0);
-            call.leave(a3, 1);
-            if (call.callGuest(8, kSetFodderCar, kHighwayPlaced)) return;
+            if (call.callGuest(8, kSetFodderCar, kHighwayPlaced, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s0)), argIn(a3, 1)})) return;
         highwayPlaced:
             {
                 const uint32_t numHighwayFodder = sdata->numHighwayFodder;
@@ -6168,10 +6067,7 @@ vehicle:
         }
         else
         {
-            call.move(a1, s3);
-            call.move(a2, s0);
-            call.leave(a3, 0);
-            if (call.callGuest(8, kSetFodderCar, kPlaced)) return;
+            if (call.callGuest(8, kSetFodderCar, kPlaced, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s0)), argIn(a3, 0)})) return;
         }
     placed:
         call.leave(s3, fodderCarsPlaced + 1);
@@ -6214,12 +6110,8 @@ counted:
             const uint32_t a0Value6 = self + 0x154e30u;
             sdata->newNumFodder = numHighwayFodder2;
             call.leave(v0, numHighwayFodder2);
-            call.leave(a0, a0Value6);
-            call.leave(a1, highway);
-            call.leave(a2, firstFodderCar);
-            call.leave(a3, numHighwayFodder2);
+            if (call.callGuest(8, kTrafficDirectorInit, kDirectorReady, {argIn(a0, a0Value6), argIn(a1, highway), argIn(a2, firstFodderCar), argIn(a3, numHighwayFodder2)})) return;
         }
-        if (call.callGuest(8, kTrafficDirectorInit, kDirectorReady)) return;
     }
 directorReady:
     call.leave64(ra, as<TheGameInitializeFodderCarsFrame>(call.sp())->savedRa);
@@ -6356,11 +6248,9 @@ movePass:
             call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
             goto nextMove;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdatePosition, kAfterVehicleUpdatePosition)) return;
+        if (call.callGuest(8, kVehicleUpdatePosition, kAfterVehicleUpdatePosition, {argIn64(a0, call.reg64(s0))})) return;
     afterVehicleUpdatePosition:
-        call.move(a0, s0);
-        if (call.callGuest(8, kVehicleUpdateDrift, kAfterVehicleUpdateDrift)) return;
+        if (call.callGuest(8, kVehicleUpdateDrift, kAfterVehicleUpdateDrift, {argIn64(a0, call.reg64(s0))})) return;
     afterVehicleUpdateDrift:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
     }
@@ -6412,11 +6302,9 @@ environmentPass:
             call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
             goto nextEnvironment;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, kCollisTestForCollisions, kAfterCollisTestForCollisions)) return;
+        if (call.callGuest(8, kCollisTestForCollisions, kAfterCollisTestForCollisions, {argIn64(a0, call.reg64(s0))})) return;
     afterCollisTestForCollisions:
-        call.move(a0, s0);
-        if (call.callGuest(8, kCollisResolveEnvironmentCollisions, kAfterCollisResolveEnvironmentCollisions)) return;
+        if (call.callGuest(8, kCollisResolveEnvironmentCollisions, kAfterCollisResolveEnvironmentCollisions, {argIn64(a0, call.reg64(s0))})) return;
     afterCollisResolveEnvironmentCollisions:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
     }
@@ -6468,11 +6356,9 @@ csToCsPass:
             call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
             goto nextCsToCs;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, kCollisResolveCsToCsCollisions, kAfterCollisResolveCsToCsCollisions)) return;
+        if (call.callGuest(8, kCollisResolveCsToCsCollisions, kAfterCollisResolveCsToCsCollisions, {argIn64(a0, call.reg64(s0))})) return;
     afterCollisResolveCsToCsCollisions:
-        call.move(a0, s0);
-        if (call.callGuest(8, kCollisUpdateCollisionEffects, kAfterCollisUpdateCollisionEffects)) return;
+        if (call.callGuest(8, kCollisUpdateCollisionEffects, kAfterCollisUpdateCollisionEffects, {argIn64(a0, call.reg64(s0))})) return;
     afterCollisUpdateCollisionEffects:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
     }
@@ -6532,11 +6418,9 @@ tiresPass:
         }
         else
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleSetCsMat, kAfterVehicleSetCsMat)) return;
+            if (call.callGuest(8, kVehicleSetCsMat, kAfterVehicleSetCsMat, {argIn64(a0, call.reg64(s0))})) return;
         afterVehicleSetCsMat:
-            call.move(a0, s0);
-            if (call.callGuest(8, kCollisCheckTires, kAfterCollisCheckTires)) return;
+            if (call.callGuest(8, kCollisCheckTires, kAfterCollisCheckTires, {argIn64(a0, call.reg64(s0))})) return;
         afterCollisCheckTires:
             call.leave(v0, as<Vehicle>(call.reg(s0))->hitThisFrame);
         }
@@ -6549,37 +6433,29 @@ tiresPass:
             const uint32_t testModel = as<Vehicle>(call.reg(s2) - 0x270)->testModel;
             const uint64_t s2Value7 = call.reg64(s2);
             const uint32_t testModelPlus16 = testModel + 0x10;
-            call.leave64(a0, s2Value7);
-            call.leave(a1, testModelPlus16);
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1, {argIn64(a0, s2Value7), argIn(a1, testModelPlus16)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
     afterMathfCopyVector1:
         {
             const uint32_t testModel2 = as<Vehicle>(call.reg(s3) - 0x90)->testModel;
             const uint64_t s3Value = call.reg64(s3);
             const uint32_t testModel2Plus32 = testModel2 + 0x20;
-            call.leave64(a0, s3Value);
-            call.leave(a1, testModel2Plus32);
+            if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1, {argIn64(a0, s3Value), argIn(a1, testModel2Plus32)})) return;
         }
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
     afterMathfCopyMatrix1:
         {
             const uint32_t cs = as<Vehicle>(call.reg(s4) - 0x260)->cs;
             const uint64_t s4Value = call.reg64(s4);
             const uint32_t csPlus16 = cs + 0x10;
-            call.leave64(a0, s4Value);
-            call.leave(a1, csPlus16);
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a0, s4Value), argIn(a1, csPlus16)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
     afterMathfCopyVector2:
         {
             const uint32_t cs2 = as<Vehicle>(call.reg(s5) - 0x50)->cs;
             const uint64_t s5Value = call.reg64(s5);
             const uint32_t cs2Plus32 = cs2 + 0x20;
-            call.leave64(a0, s5Value);
-            call.leave(a1, cs2Plus32);
+            if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2, {argIn64(a0, s5Value), argIn(a1, cs2Plus32)})) return;
         }
-        if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
     afterMathfCopyMatrix2:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s7) + 0x3db4));
     }
@@ -6779,17 +6655,13 @@ vehicle:
         }
         else
         {
-            call.leave(a1, 1);
-            if (call.callGuest(8, kHierSetCsDrawMe, kDrawn)) return;
+            if (call.callGuest(8, kHierSetCsDrawMe, kDrawn, {argIn(a1, 1)})) return;
         drawn:
-            call.move(a0, s0);
-            call.leave(a1, 1);
-            if (call.callGuest(8, kShadow2ndOnOff, kShadowOn)) return;
+            if (call.callGuest(8, kShadow2ndOnOff, kShadowOn, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
         shadowOn:
             call.leave(a0, as<Vehicle>(vehicle2Saved)->cs);
         }
-        call.leave(a1, 1);
-        if (call.callGuest(8, kHierCsPtLightMe, kLit)) return;
+        if (call.callGuest(8, kHierCsPtLightMe, kLit, {argIn(a1, 1)})) return;
     lit:
         {
             const uint32_t gameModeBase = as<TheGameSetAICarFrame>(call.sp())->gameModeBase;
@@ -6799,9 +6671,7 @@ vehicle:
         }
         if (wide(gameMode) != 0)
         {
-            call.leave(a0, as<Vehicle>(vehicle2Saved)->driver);
-            call.leave(a1, element<&TheGame::playerVehicles>(call.reg(s1) + 0x28b0));
-            if (call.callGuest(8, kDriverSetPlayerToHunt, kHunting)) return;
+            if (call.callGuest(8, kDriverSetPlayerToHunt, kHunting, {argIn(a0, as<Vehicle>(vehicle2Saved)->driver), argIn(a1, element<&TheGame::playerVehicles>(call.reg(s1) + 0x28b0))})) return;
         hunting:
             {
                 const uint32_t game = sdata->game;
@@ -6844,8 +6714,7 @@ vehicle:
                     goto next;
                 }
             }
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleDisable, kDisabled)) return;
+            if (call.callGuest(8, kVehicleDisable, kDisabled, {argIn64(a0, call.reg64(s0))})) return;
         disabled:
             call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(fp) + 0x3db4));
             goto next;
@@ -6855,10 +6724,7 @@ vehicle:
             call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(fp) + 0x3db4));
             goto next;
         }
-        call.move(a0, s3);
-        call.leave(a1, 0);
-        call.move(a2, s2);
-        if (call.callGuest(8, kGameInitCamera, kCameraSet)) return;
+        if (call.callGuest(8, kGameInitCamera, kCameraSet, {argIn64(a0, call.reg64(s3)), argIn(a1, 0), argIn64(a2, call.reg64(s2))})) return;
     cameraSet:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(fp) + 0x3db4));
     }
@@ -7208,8 +7074,7 @@ pick:
     }
     if (wide(sniperPointCount) != 0)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kMathfRand, kPicked)) return;
+        if (call.callGuest(8, kMathfRand, kPicked, {argIn(a0, 0)})) return;
     picked:
         fieldAt<&TheGame::sniperPointIndex>(call.reg(s0) + 0x4024) = call.reg(v0);
         call.leave64(ra, as<TheGameGameSniperPointsInitFrame>(call.sp())->savedRa);
@@ -7388,8 +7253,7 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
         }
         else
         {
-            call.move(a0, s4);
-            if (call.callGuest(8, kGameGetNewSniperPoint, kSniperPointPicked)) return;
+            if (call.callGuest(8, kGameGetNewSniperPoint, kSniperPointPicked, {argIn64(a0, call.reg64(s4))})) return;
         sniperPointPicked:
             {
                 driver = as<Vehicle>(vehicleSaved)->driver;
@@ -7521,15 +7385,10 @@ zone:
             const uint64_t a0Value3 = call.reg64(a0) | 0x5290ull;
             const uint64_t group2 = call.reg64(s0);
             const uint32_t a0Value4 = self + static_cast<uint32_t>(a0Value3);
-            call.leave(a0, a0Value4);
-            call.leave64(a1, center);
-            call.leave64(a2, group2);
+            if (call.callGuest(8, kAttractGetCenterOfGroup, kCentreFound, {argIn(a0, a0Value4), argIn64(a1, center), argIn64(a2, group2)})) return;
         }
-        if (call.callGuest(8, kAttractGetCenterOfGroup, kCentreFound)) return;
     centreFound:
-        call.move(a0, sp);
-        call.leave(a1, vehicleSaved + 0x1d0);
-        if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+        if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn64(a0, call.reg64(sp)), argIn(a1, vehicleSaved + 0x1d0)})) return;
     measured:
         {
             const uint32_t driver2 = as<Vehicle>(vehicleSaved)->driver;
@@ -7614,9 +7473,7 @@ random:
     call.move(a0, s4);
     if (call.reg64(s5) == 0xffffffffffffffffull)
     {
-        call.leave(a0, 0);
-        call.leave(a1, 7);
-        if (call.callGuest(8, kMathfRand, kRandomPicked)) return;
+        if (call.callGuest(8, kMathfRand, kRandomPicked, {argIn(a0, 0), argIn(a1, 7)})) return;
     randomPicked:
         {
             const uint32_t a0Value6 = self + 0x1b3fe0u;
@@ -7645,9 +7502,7 @@ random:
             goto zoneTaken;
     }
 take:
-    call.move(a1, s3);
-    call.move(a2, s5);
-    if (call.callGuest(8, kGameTakeCruiseZone, kZoneTaken)) return;
+    if (call.callGuest(8, kGameTakeCruiseZone, kZoneTaken, {argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s5))})) return;
 zoneTaken:
     call.leave64(ra, as<TheGameGamePickCruiseZoneFrame>(call.sp())->savedRa);
 notCruising:
@@ -8096,11 +7951,8 @@ changeHunter:
             fieldAt<&TheGame::player0HunterSlot>(v0Value13) = playerIndex2;
             call.leave(v0, v0Value13);
             call.leave(v1, v1Value5);
-            call.leave(a0, driver4);
-            call.leave(a1, 5);
-            call.leave(a2, playerIndex2);
+            if (call.callGuest(8, kDriverSetDrivingMode, kCandidateHunting, {argIn(a0, driver4), argIn(a1, 5), argIn(a2, playerIndex2)})) return;
         }
-        if (call.callGuest(8, kDriverSetDrivingMode, kCandidateHunting)) return;
     candidateHunting:
         ai5 = as<Vehicle>(vehicle)->ai;
         call.leave(v0, ai5);
@@ -8116,9 +7968,7 @@ changeHunter:
         }
         if (call.reg64(s0) == 0)
             goto done;
-        call.leave(a0, as<Vehicle>(hunter)->driver);
-        call.leave(a1, 4);
-        if (call.callGuest(8, kDriverSetDrivingMode, kHunterReleased)) return;
+        if (call.callGuest(8, kDriverSetDrivingMode, kHunterReleased, {argIn(a0, as<Vehicle>(hunter)->driver), argIn(a1, 4)})) return;
     hunterReleased:
         ai6 = as<Vehicle>(hunter)->ai;
         call.leave(v0, ai6);
@@ -8784,9 +8634,8 @@ TMB_ROUTINE(0x133ed8, "gameGetStartPoint__7TheGameP7Vehiclei", calls, none)
     {
         const uint64_t a0Value2 = call.reg64(a0) | 0x5290ull;
         const uint32_t a0Value3 = self + static_cast<uint32_t>(a0Value2);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kAttractGetClosestStartPoint, kClosestPicked, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kAttractGetClosestStartPoint, kClosestPicked)) return;
 closestPicked:
     as<Vehicle>(vehicle)->startPoint = call.reg(v0);
     goto havePoint;
@@ -8796,9 +8645,8 @@ anyPointBase:
     {
         const uint64_t a0Value4 = call.reg64(a0) | 0x5290ull;
         const uint32_t a0Value5 = self + static_cast<uint32_t>(a0Value4);
-        call.leave(a0, a0Value5);
+        if (call.callGuest(8, kAttractGetStartPoint, kPointPicked, {argIn(a0, a0Value5)})) return;
     }
-    if (call.callGuest(8, kAttractGetStartPoint, kPointPicked)) return;
 pointPicked:
     as<Vehicle>(vehicle)->startPoint = call.reg(v0);
 havePoint:
@@ -8810,10 +8658,7 @@ havePoint:
     call.leave(v0, 0x150000);
     if (call.reg64(s3) == call.reg64(s5))
     {
-        call.move(a0, s4);
-        call.leave(a1, vehicle + 0x2100);
-        call.leave(a2, 0);
-        if (call.callGuest(8, kGameCheckStartPoint, kPointChecked)) return;
+        if (call.callGuest(8, kGameCheckStartPoint, kPointChecked, {argIn64(a0, call.reg64(s4)), argIn(a1, vehicle + 0x2100), argIn(a2, 0)})) return;
     pointChecked:
         call.leave(a1, as<Vehicle>(vehicle)->startPoint);
         call.leave(v0, 0x150000);
@@ -8845,10 +8690,8 @@ placed:
         {
             const uint64_t linkCount = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<AttractPoint>(call.reg(s1))->linkCount)));
             const uint32_t high = static_cast<uint32_t>(linkCount) - 0x1;
-            call.leave(a0, 0);
-            call.leave(a1, high);
+            if (call.callGuest(8, kMathfRand, kPathPicked, {argIn(a0, 0), argIn(a1, high)})) return;
         }
-        if (call.callGuest(8, kMathfRand, kPathPicked)) return;
     pathPicked:
         call.move(a1, v0);
         goto checkRange;
@@ -8906,11 +8749,8 @@ heading:
         as<HierCsPool>(cs)->pitch = 0;
         call.leave(v0, cs);
         call.leave(v1, attractPoints2);
-        call.leave64(a0, a0Value6);
-        call.leave(a1, a1Value5);
-        call.leave64(a2, s6Value);
+        if (call.callGuest(8, kMathfSubVector, kDirectionFound, {argIn64(a0, a0Value6), argIn(a1, a1Value5), argIn64(a2, s6Value)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kDirectionFound)) return;
 directionFound:
     directionY = as<TheGameGameGetStartPointFrame>(call.sp())->directionY;
     f[1] = directionY;
@@ -8933,10 +8773,8 @@ headingFound:
         as<HierCsPool>(hierCsPool)->yaw = f[0];
         const uint32_t rotationAt = hierCsPool + offsetof(HierCsPool, rotation);
         const uint32_t matrixRow0At = hierCsPool + offsetof(HierCsPool, matrixRow0);
-        call.leave(a0, matrixRow0At);
-        call.leave(a1, rotationAt);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kModelTurned, {argIn(a0, matrixRow0At), argIn(a1, rotationAt)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kModelTurned)) return;
 modelTurned:
     {
         const uint32_t cs2 = as<Vehicle>(vehicle)->cs;
@@ -8945,10 +8783,8 @@ modelTurned:
         // type: cs2 HierCsPool
         f[12] = as<HierCsPool>(cs2)->yaw;
         call.leave(v0, cs2);
-        call.leave64(a0, s0Value);
-        call.leave64(a1, pos);
+        if (call.callGuest(8, kVehicleSetToPosition, kPositioned, {argIn64(a0, s0Value), argIn64(a1, pos)})) return;
     }
-    if (call.callGuest(8, kVehicleSetToPosition, kPositioned)) return;
 positioned:
     as<Vehicle>(vehicle)->fieldsSinceSpawn = 0;
     goto initCollision;
@@ -8968,8 +8804,7 @@ defaultPosition:
     as<Vehicle>(vehicle)->startPoint = 0xffffffffu;
     as<Vehicle>(vehicle)->fieldsSinceSpawn = 0;
 initCollision:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCollisInitFirstFrame, kCollisionReady)) return;
+    if (call.callGuest(8, kCollisInitFirstFrame, kCollisionReady, {argIn64(a0, call.reg64(s0))})) return;
 collisionReady:
     call.leave(a0, vehicle + 0x260);
     goto copyPosition;
@@ -8977,8 +8812,7 @@ keepPosition:
     call.leave(s2, vehicle + 0x1d0);
     call.leave(a0, vehicle + 0x260);
 copyPosition:
-    call.move(a1, s2);
-    if (call.callGuest(8, kMathfCopyVector, kCopied260)) return;
+    if (call.callGuest(8, kMathfCopyVector, kCopied260, {argIn64(a1, call.reg64(s2))})) return;
 copied260:
     {
         const uint32_t s1Value = vehicle + 0xd0;
@@ -9005,10 +8839,8 @@ copied270:
         f[0] = testPositionZ4;
         as<Vehicle>(vehicle)->testPositionZ = testPositionZ4;
         call.leave(at, 0x40400000);
-        call.leave(a0, sym::playerPos.address);
-        call.leave64(a1, s2Value5);
+        if (call.callGuest(8, kMathfCopyVector, kCopiedPlayerPos, {argIn(a0, sym::playerPos.address), argIn64(a1, s2Value5)})) return;
     }
-    if (call.callGuest(8, kMathfCopyVector, kCopiedPlayerPos)) return;
 copiedPlayerPos:
     as<Vehicle>(vehicle)->speed = 0;
     call.leave(a0, vehicle + 0x1f0);
@@ -9030,18 +8862,12 @@ cleared1e0:
         const uint32_t cs3 = as<Vehicle>(vehicle)->cs;
         const uint64_t s1Value2 = call.reg64(s1);
         const uint32_t cs3Plus32 = cs3 + 0x20;
-        call.leave64(a0, s1Value2);
-        call.leave(a1, cs3Plus32);
+        if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrixD0, {argIn64(a0, s1Value2), argIn(a1, cs3Plus32)})) return;
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrixD0)) return;
 copiedMatrixD0:
-    call.leave(a0, vehicle + 0x50);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrix50)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrix50, {argIn(a0, vehicle + 0x50), argIn64(a1, call.reg64(s1))})) return;
 copiedMatrix50:
-    call.leave(a0, vehicle + 0x90);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrix90)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kCopiedMatrix90, {argIn(a0, vehicle + 0x90), argIn64(a1, call.reg64(s1))})) return;
 copiedMatrix90:
     call.leave(a0, vehicle + 0x220);
     f[12] = f[20];
@@ -9049,8 +8875,7 @@ copiedMatrix90:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kCleared220)) return;
 cleared220:
-    call.leave(a0, vehicle + 0x190);
-    if (call.callGuest(8, kMathfUnitMatrix, kUnit190)) return;
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit190, {argIn(a0, vehicle + 0x190)})) return;
 unit190:
     {
         f[12] = f[20];
@@ -9058,9 +8883,8 @@ unit190:
         const uint32_t a0Value9 = vehicle + 0x280;
         f[14] = f[12];
         call.leave(at, 0x3f800000);
-        call.leave(a0, a0Value9);
+        if (call.callGuest(8, kMathfSetFVector, kUp280, {argIn(a0, a0Value9)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kUp280)) return;
 up280:
     state2 = as<Vehicle>(vehicle)->state;
     call.leave(v1, state2);
@@ -9071,30 +8895,22 @@ up280:
     }
     else
     {
-        call.leave(a0, as<Vehicle>(vehicle)->driver);
-        call.move(a1, s0);
-        if (call.callGuest(8, kDriverGetNewPointInFrontOfVehicle, kPointAhead)) return;
+        if (call.callGuest(8, kDriverGetNewPointInFrontOfVehicle, kPointAhead, {argIn(a0, as<Vehicle>(vehicle)->driver), argIn64(a1, call.reg64(s0))})) return;
     pointAhead:
-        call.move(a0, s0);
-        if (call.callGuest(8, kAiLoseBeads, kBeadsLost)) return;
+        if (call.callGuest(8, kAiLoseBeads, kBeadsLost, {argIn64(a0, call.reg64(s0))})) return;
     beadsLost:
         call.leave(a0, as<Vehicle>(vehicle)->cs);
     }
-    call.move(a1, s2);
-    call.leave(a0, call.reg(a0) + 0x10);
-    if (call.callGuest(8, kMathfCopyVector, kModelPlaced)) return;
+    if (call.callGuest(8, kMathfCopyVector, kModelPlaced, {argIn64(a1, call.reg64(s2)), argIn(a0, call.reg(a0) + 0x10)})) return;
 modelPlaced:
     {
         const uint32_t cs4 = as<Vehicle>(vehicle)->cs;
         const uint64_t s1Value3 = call.reg64(s1);
         const uint32_t cs4Plus32 = cs4 + 0x20;
-        call.leave(a0, cs4Plus32);
-        call.leave64(a1, s1Value3);
+        if (call.callGuest(8, kMathfCopyMatrix, kModelTurnedToMatrix, {argIn(a0, cs4Plus32), argIn64(a1, s1Value3)})) return;
     }
-    if (call.callGuest(8, kMathfCopyMatrix, kModelTurnedToMatrix)) return;
 modelTurnedToMatrix:
-    call.leave(a0, as<Vehicle>(vehicle)->cs);
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<Vehicle>(vehicle)->cs)})) return;
 reparented:
     hasCamera = as<Vehicle>(vehicle)->hasCamera;
     {
@@ -9111,11 +8927,8 @@ reparented:
                 element<&Camera::reset>(v0Value10) = 1u;
                 call.leave(v0, v0Value10);
                 call.leave(v1, v1Value3);
-                call.leave64(a0, s2Value6);
-                call.leave(a1, viewIndex);
-                call.leave(a2, 1);
+                if (call.callGuest(8, kHierSetCameraVehiclePos, kDone, {argIn64(a0, s2Value6), argIn(a1, viewIndex), argIn(a2, 1)})) return;
             }
-            if (call.callGuest(8, kHierSetCameraVehiclePos, kDone)) return;
         }
     }
 done:
@@ -9333,8 +9146,7 @@ TMB_ROUTINE(0x130578, "gameInitFirstFrame__7TheGame", calls, none)
     }
     else
     {
-        call.move(a0, s4);
-        if (call.callGuest(8, kGameInitAIToCruiseZones, kCruiseZonesReady)) return;
+        if (call.callGuest(8, kGameInitAIToCruiseZones, kCruiseZonesReady, {argIn64(a0, call.reg64(s4))})) return;
     cruiseZonesReady:
         call.leave(v1, fieldAt<&TheGame::aiCarCount>(call.reg(s0) + 0x3dc0));
     }
@@ -9391,14 +9203,12 @@ TMB_ROUTINE(0x130578, "gameInitFirstFrame__7TheGame", calls, none)
             if (call.checkpoint(32, kSavePlayer)) return;
         }
     }
-    call.leave(a0, call.reg(s5) + 0x53e0);
-    if (call.callGuest(8, kForceRead, kRead)) return;
+    if (call.callGuest(8, kForceRead, kRead, {argIn(a0, call.reg(s5) + 0x53e0)})) return;
 read:
     {
         const uint32_t a0Value7 = self + 0x1b2a50u;
-        call.leave(a0, a0Value7);
+        if (call.callGuest(8, kInitAmbientSound, kAmbientReady, {argIn(a0, a0Value7)})) return;
     }
-    if (call.callGuest(8, kInitAmbientSound, kAmbientReady)) return;
 ambientReady:
     commandLineLevelSelected = sdata->commandLineLevelSelected;
     {
@@ -9493,15 +9303,11 @@ vehicles:
         while (true)
         {
     vehicle:
-            call.move(a0, s0);
-            call.move(a1, s1);
-            if (call.callGuest(8, kMathfCopyVector, kCopied260)) return;
+            if (call.callGuest(8, kMathfCopyVector, kCopied260, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
         copied260:
             call.leave(s2, index + 1);
             index = call.reg(s2);
-            call.leave(a0, call.reg(s0) - 0x210);
-            call.leave(a1, call.reg(s1) - 0x100);
-            if (call.callGuest(8, kMathfCopyMatrix, kCopied50)) return;
+            if (call.callGuest(8, kMathfCopyMatrix, kCopied50, {argIn(a0, call.reg(s0) - 0x210), argIn(a1, call.reg(s1) - 0x100)})) return;
         copied50:
             call.leave(s1, call.reg(s1) + 0x2d00);
             call.move(a0, s3);
@@ -9595,8 +9401,7 @@ vehicles:
             if (c)
                 goto faceOff;
         }
-        call.move(a0, s4);
-        if (call.callGuest(8, kRestorePlayerState, kStateRestored)) return;
+        if (call.callGuest(8, kRestorePlayerState, kStateRestored, {argIn64(a0, call.reg64(s4))})) return;
     }
 stateRestored:
     call.leave(v1, 0x1b0000);
@@ -9623,10 +9428,7 @@ faceOff:
     call.leave(s1, call.sp() + offsetof(TheGameGameInitFirstFrameFrame, toPlayer1X));
     if (wide(playerVehicles13) == 0)
         goto checkTod;
-    call.leave(a1, call.reg(a1) + 0x1d0);
-    call.leave(a2, call.reg(a2) + 0x1d0);
-    call.move(a0, s1);
-    if (call.callGuest(8, kMathfSubVector, kToPlayer1)) return;
+    if (call.callGuest(8, kMathfSubVector, kToPlayer1, {argIn(a1, call.reg(a1) + 0x1d0), argIn(a2, call.reg(a2) + 0x1d0), argIn64(a0, call.reg64(s1))})) return;
 toPlayer1:
     f[21] = 0;
     toPlayer1Y = as<TheGameGameInitFirstFrameFrame>(call.sp())->toPlayer1Y;
@@ -9672,10 +9474,8 @@ jitter0:
         as<HierCsPool>(cs)->yaw = yaw2;
         call.leave(v0, playerVehicles7);
         call.leave(v1, cs);
-        call.leave(a0, orientationRightAt);
-        call.leave(a1, a1Value8);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kTurned0, {argIn(a0, orientationRightAt), argIn(a1, a1Value8)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kTurned0)) return;
 turned0:
     {
         const uint32_t playerVehicles8 = element<&TheGame::playerVehicles>(call.reg(s0) + 0x28b0);
@@ -9683,11 +9483,8 @@ turned0:
         const uint32_t playerVehicles9 = element<&TheGame::playerVehicles>(call.reg(s0) + 0x28b4);
         const uint32_t a1Value9 = playerVehicles8 + 0x1d0;
         const uint32_t a2Value = playerVehicles9 + 0x1d0;
-        call.leave64(a0, s1Value4);
-        call.leave(a1, a1Value9);
-        call.leave(a2, a2Value);
+        if (call.callGuest(8, kMathfSubVector, kToPlayer0, {argIn64(a0, s1Value4), argIn(a1, a1Value9), argIn(a2, a2Value)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kToPlayer0)) return;
 toPlayer0:
     toPlayer1Y3 = as<TheGameGameInitFirstFrameFrame>(call.sp())->toPlayer1Y;
     f[0] = toPlayer1Y3;
@@ -9729,10 +9526,8 @@ jitter1:
         as<HierCsPool>(cs3)->yaw = yaw4;
         call.leave(v0, playerVehicles11);
         call.leave(v1, cs3);
-        call.leave(a0, orientationRightAt2);
-        call.leave(a1, a1Value10);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kTurned1, {argIn(a0, orientationRightAt2), argIn(a1, a1Value10)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kTurned1)) return;
 turned1:
     call.leave(v0, 0x1b0000);
 onePlayer:
@@ -9925,12 +9720,10 @@ TMB_ROUTINE(0x12f828, "InitForReplay__7TheGame", calls, none)
 healthStandsReady:
     {
         const uint32_t a0Value5 = self + 0x19be40u;
-        call.leave(a0, a0Value5);
+        if (call.callGuest(8, kResetAllPickups, kPickupsReset, {argIn(a0, a0Value5)})) return;
     }
-    if (call.callGuest(8, kResetAllPickups, kPickupsReset)) return;
 pickupsReset:
-    call.leave(a0, sdata->destructibles);
-    if (call.callGuest(8, kResetDestructs, kDestructsReset)) return;
+    if (call.callGuest(8, kResetDestructs, kDestructsReset, {argIn(a0, sdata->destructibles)})) return;
 destructsReset:
     // type: s0 TheGame 0x1b0000
     playerCount2 = fieldAt<&TheGame::playerCount>(list + 0x3db8);
@@ -9965,10 +9758,7 @@ player:
     else
     {
         // type: v1 Vehicle
-        call.leave(a1, as<Vehicle>(call.reg(v1))->viewIndex);
-        call.leave(a0, self + call.reg(s4));
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kPovSet)) return;
+        if (call.callGuest(8, kSetCameraPOV, kPovSet, {argIn(a1, as<Vehicle>(call.reg(v1))->viewIndex), argIn(a0, self + call.reg(s4)), argIn(a2, 2)})) return;
     povSet:
         call.move(a0, s2);
     }
@@ -10026,9 +9816,7 @@ listVehicle:
     call.leave(s1, call.reg(s1) + 1);
     call.leave(s0, list + 4);
     list = call.reg(s0);
-    call.move(a1, a0);
-    call.leave(a0, call.reg(a0) + 0x2140);
-    if (call.callGuest(8, kLauncherInitForReplay, kLauncherReset)) return;
+    if (call.callGuest(8, kLauncherInitForReplay, kLauncherReset, {argIn64(a1, call.reg64(a0)), argIn(a0, call.reg(a0) + 0x2140)})) return;
 launcherReset:
     // type: s2 TheGame 0x1b0000
     {
@@ -10059,9 +9847,8 @@ debrisReset:
         const uint32_t game = sdata->game;
         const uint32_t a0Value10 = game + 0x190c20u;
         call.leave(v0, game);
-        call.leave(a0, a0Value10);
+        if (call.callGuest(8, kInitWeaponsForReplay, kWeaponsReset, {argIn(a0, a0Value10)})) return;
     }
-    if (call.callGuest(8, kInitWeaponsForReplay, kWeaponsReset)) return;
 weaponsReset:
      if (call.callGuest(8, kHierClearLocatorListForReplay, kLocatorsCleared)) return;
 locatorsCleared:
@@ -10099,79 +9886,62 @@ mode0:
 suburbReady:
     {
         const uint32_t a0Value12 = self + 0x1aa950u;
-        call.leave(a0, a0Value12);
+        if (call.callGuest(8, kInitWaterTowerAfter, kWaterTowerReady, {argIn(a0, a0Value12)})) return;
     }
-    if (call.callGuest(8, kInitWaterTowerAfter, kWaterTowerReady)) return;
 waterTowerReady:
     {
         const uint32_t a0Value14 = self + 0x1aaa00u;
-        call.leave(a0, a0Value14);
+        if (call.callGuest(8, kInitFerrisWheelAfter, kFerrisWheelReady, {argIn(a0, a0Value14)})) return;
     }
-    if (call.callGuest(8, kInitFerrisWheelAfter, kFerrisWheelReady)) return;
 ferrisWheelReady:
     call.leave(a0, 0x1a0000);
     goto checkWord;
 mode1:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kParticlePrecipitationCreate, kRainMode1)) return;
+    if (call.callGuest(8, kParticlePrecipitationCreate, kRainMode1, {argIn(a0, 1)})) return;
 rainMode1:
     {
         const uint32_t v0Value7 = self + 0x1b0000u;
         // type: v0Value7 TheGame 0x1b0000
         const uint32_t junkyardNode2 = fieldAt<&TheGame::junkyardNode2>(v0Value7 + 0x2a40);
         call.leave(v0, v0Value7);
-        call.leave(a0, junkyardNode2);
-        call.leave(a1, 0);
+        if (call.callGuest(8, kHierSetSwitch, kSwitchSet, {argIn(a0, junkyardNode2), argIn(a1, 0)})) return;
     }
-    if (call.callGuest(8, kHierSetSwitch, kSwitchSet)) return;
 switchSet:
-    call.leave(a3, 1);
-    call.move(a0, sp);
-    call.leave(a1, 0x2717);
-    call.leave(a2, 0);
-    if (call.callGuest(8, kAnimationGetHandle, kAnimationFound)) return;
+    if (call.callGuest(8, kAnimationGetHandle, kAnimationFound, {argIn(a3, 1), argIn64(a0, call.reg64(sp)), argIn(a1, 0x2717), argIn(a2, 0)})) return;
 animationFound:
     f[12] = 0;
-    call.move(a0, sp);
-    if (call.callGuest(8, kAnimationSetToFrame, kAnimationSet)) return;
+    if (call.callGuest(8, kAnimationSetToFrame, kAnimationSet, {argIn64(a0, call.reg64(sp))})) return;
 animationSet:
     call.leave(a0, 0x1a0000);
     goto checkWord;
 mode5:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kParticlePrecipitationCreate, kMode17)) return;
+    if (call.callGuest(8, kParticlePrecipitationCreate, kMode17, {argIn(a0, 1)})) return;
 mode17:
     {
         const uint32_t a0Value16 = self + 0x1aabc0u;
-        call.leave(a0, a0Value16);
-        call.leave(a1, 0);
+        if (call.callGuest(8, kGasTankInitForReplay, kGasTank0Reset, {argIn(a0, a0Value16), argIn(a1, 0)})) return;
     }
-    if (call.callGuest(8, kGasTankInitForReplay, kGasTank0Reset)) return;
 gasTank0Reset:
     {
         const uint32_t a0Value18 = self + 0x1aac50u;
-        call.leave(a0, a0Value18);
-        call.leave(a1, 1);
+        if (call.callGuest(8, kGasTankInitForReplay, kGasTank1Reset, {argIn(a0, a0Value18), argIn(a1, 1)})) return;
     }
-    if (call.callGuest(8, kGasTankInitForReplay, kGasTank1Reset)) return;
 gasTank1Reset:
     call.leave(a0, 0x1a0000);
     goto checkWord;
 mode3:
     {
         const uint32_t a0Value20 = self + 0x162ee0u;
-        call.leave(a0, a0Value20);
+        if (call.callGuest(8, kPrisonInitForReplay, kPrisonReset, {argIn(a0, a0Value20)})) return;
     }
-    if (call.callGuest(8, kPrisonInitForReplay, kPrisonReset)) return;
 prisonReset:
     call.leave(a0, 0x1a0000);
     goto checkWord;
 mode6:
     {
         const uint32_t a0Value22 = self + 0x1633e0u;
-        call.leave(a0, a0Value22);
+        if (call.callGuest(8, kHighwayLoopInitAfter, kHighwayLoopReady, {argIn(a0, a0Value22)})) return;
     }
-    if (call.callGuest(8, kHighwayLoopInitAfter, kHighwayLoopReady)) return;
 highwayLoopReady:
     call.leave(a0, 0x1a0000);
     goto checkWord;
@@ -10188,9 +9958,8 @@ death2Ready:
 mode12:
     {
         const uint32_t a0Value24 = self + 0x1aaab0u;
-        call.leave(a0, a0Value24);
+        if (call.callGuest(8, kInitDriveInAfter, kDriveInReady, {argIn(a0, a0Value24)})) return;
     }
-    if (call.callGuest(8, kInitDriveInAfter, kDriveInReady)) return;
 driveInReady:
     call.leave(a0, 0x1a0000);
     goto checkWord;
@@ -10405,8 +10174,7 @@ setWordBase:
         call.leave(a1, 0xffffffc0u);
     }
 restoreCodes:
-    call.move(a0, s3);
-    if (call.callGuest(8, kRestorePlayerCodes, kDone)) return;
+    if (call.callGuest(8, kRestorePlayerCodes, kDone, {argIn64(a0, call.reg64(s3))})) return;
 done:
     return finish();
 }
@@ -10586,9 +10354,7 @@ vehicle:
     }
     as<Vehicle>(vehicle2Saved)->rainSheltered = 0;
     call.leave(s5, vehicle2Saved + 0x1d0);
-    call.move(a0, s5);
-    call.move(a1, sp);
-    if (call.callGuest(8, kTdTest, kTested)) return;
+    if (call.callGuest(8, kTdTest, kTested, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(sp))})) return;
 tested:
     call.leave(s2, 0);
     resultIndex = call.reg(s2);
@@ -10677,11 +10443,8 @@ checkElevator:
         const uint32_t hit = call.sp() + call.reg(s4);
         const uint64_t vehicle3 = call.reg64(s1);
         const uint32_t a0Value3 = self + 0x162c00u;
-        call.leave(a0, a0Value3);
-        call.leave(a1, hit);
-        call.leave64(a2, vehicle3);
+        if (call.callGuest(8, kElevatorTriggerHit, kElevatorHit, {argIn(a0, a0Value3), argIn(a1, hit), argIn64(a2, vehicle3)})) return;
     }
-    if (call.callGuest(8, kElevatorTriggerHit, kElevatorHit)) return;
 elevatorHit:
     call.leave(v0, as<Vehicle>(vehicle2Saved)->state);
     goto nodeFlags;
@@ -10691,11 +10454,8 @@ healthStand1:
         const uint64_t car = call.reg64(s1);
         const uint32_t a0Value4 = self + healthStandsOffset;
         call.leave(v0, healthStandsOffset);
-        call.leave(a0, a0Value4);
-        call.leave64(a2, car);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kHandleTrigger, kHealthStand1Done, {argIn(a0, a0Value4), argIn64(a2, car), argIn(a3, 1)})) return;
     }
-    if (call.callGuest(8, kHandleTrigger, kHealthStand1Done)) return;
 healthStand1Done:
     call.leave(v0, as<Vehicle>(vehicle2Saved)->state);
     goto nodeFlags;
@@ -10705,11 +10465,8 @@ healthStand0:
         const uint64_t car2 = call.reg64(s1);
         const uint32_t a0Value5 = self + healthStandsOffset2;
         call.leave(v1, healthStandsOffset2);
-        call.leave(a0, a0Value5);
-        call.leave64(a2, car2);
-        call.leave(a3, 0);
+        if (call.callGuest(8, kHandleTrigger, kHealthStand0Done, {argIn(a0, a0Value5), argIn64(a2, car2), argIn(a3, 0)})) return;
     }
-    if (call.callGuest(8, kHandleTrigger, kHealthStand0Done)) return;
 healthStand0Done:
     call.leave(v0, as<Vehicle>(vehicle2Saved)->state);
     goto nodeFlags;
@@ -10784,14 +10541,12 @@ trigger4926:
     as<Vehicle>(vehicle2Saved)->inWater = 1u;
     goto triggerDone;
 tunnelDoor1:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kJunkyardTunnelDoorTrigger, kTunnelDoor1Done)) return;
+    if (call.callGuest(8, kJunkyardTunnelDoorTrigger, kTunnelDoor1Done, {argIn(a0, 1)})) return;
 tunnelDoor1Done:
     call.leave(v0, as<Vehicle>(vehicle2Saved)->state);
     goto nodeFlags;
 tunnelDoor0:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kJunkyardTunnelDoorTrigger, kTriggerDone)) return;
+    if (call.callGuest(8, kJunkyardTunnelDoorTrigger, kTriggerDone, {argIn(a0, 0)})) return;
 triggerDone:
     call.leave(v0, as<Vehicle>(vehicle2Saved)->state);
 nodeFlags:
@@ -10816,9 +10571,7 @@ nodeFlags:
         }
         else
         {
-            call.leave(a0, as<Vehicle>(vehicle2Saved)->viewIndex);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kTodSetPlightsActive, kPlightsOff)) return;
+            if (call.callGuest(8, kTodSetPlightsActive, kPlightsOff, {argIn(a0, as<Vehicle>(vehicle2Saved)->viewIndex), argIn(a1, 0)})) return;
         plightsOff:
             {
                 const uint32_t hiercollisiontrigger2 = call.read<uint32_t>(call.reg(s0));
@@ -10840,10 +10593,8 @@ nodeFlags:
             const uint32_t viewIndex3 = as<Vehicle>(vehicle2Saved)->viewIndex;
             const uint32_t a0Value7 = word >> 7;
             const uint64_t fog2 = wide(a0Value7) & 0x7ffull;
-            call.leave64(a0, fog2);
-            call.leave(a1, viewIndex3);
+            if (call.callGuest(8, kParticleRainShelter, kSheltered, {argIn64(a0, fog2), argIn(a1, viewIndex3)})) return;
         }
-        if (call.callGuest(8, kParticleRainShelter, kSheltered)) return;
     sheltered:
         as<Vehicle>(vehicle2Saved)->rainSheltered = call.reg(fp);
         call.leave(v0, as<Vehicle>(vehicle2Saved)->hasCamera);
@@ -10937,10 +10688,7 @@ volume:
     call.move(a1, s4);
     goto nextVolume;
 colour:
-    call.move(a0, a1);
-    call.move(a1, s5);
-    call.leave(a2, call.reg(a2) + 8);
-    if (call.callGuest(8, kSetColor, kColorSet)) return;
+    if (call.callGuest(8, kSetColor, kColorSet, {argIn64(a0, call.reg64(a1)), argIn64(a1, call.reg64(s5)), argIn(a2, call.reg(a2) + 8)})) return;
 colorSet:
      if (call.callGuest(8, kContrast, kContrastR)) return;
 contrastR:
@@ -11029,9 +10777,7 @@ fog:
         call.move(a1, s4);
         goto nextVolume;
     }
-    call.leave(a0, as<Vehicle>(vehicle2Saved)->viewIndex);
-    call.move(a2, s5);
-    if (call.callGuest(8, kDoFogVolume, kFogDone)) return;
+    if (call.callGuest(8, kDoFogVolume, kFogDone, {argIn(a0, as<Vehicle>(vehicle2Saved)->viewIndex), argIn64(a2, call.reg64(s5))})) return;
 fogDone:
     call.move(a1, s4);
     goto nextVolume;
@@ -11043,9 +10789,7 @@ ambient:
         call.move(a1, s4);
         goto nextVolume;
     }
-    call.leave(a0, as<Vehicle>(vehicle2Saved)->viewIndex);
-    call.move(a2, s5);
-    if (call.callGuest(8, kDoAmbientVolume, kAmbientDone)) return;
+    if (call.callGuest(8, kDoAmbientVolume, kAmbientDone, {argIn(a0, as<Vehicle>(vehicle2Saved)->viewIndex), argIn64(a2, call.reg64(s5))})) return;
 ambientDone:
     call.move(a1, s4);
     goto nextVolume;
@@ -11055,9 +10799,7 @@ reverb:
         call.move(a1, s4);
         goto nextVolume;
     }
-    call.leave(a0, as<HierFogVolume>(call.reg(a1))->color);
-    call.move(a1, s5);
-    if (call.callGuest(8, kGetLightVolWeight, kWeighed)) return;
+    if (call.callGuest(8, kGetLightVolWeight, kWeighed, {argIn(a0, as<HierFogVolume>(call.reg(a1))->color), argIn64(a1, call.reg64(s5))})) return;
 weighed:
     f[12] = f[0];
     if (call.callGuest(8, kFptodp, kWeightDouble)) return;
@@ -11066,13 +10808,10 @@ weightDouble:
         const uint64_t a1Value3 = call.read<uint64_t>(0x4e0000u + 0x5528);
         const uint64_t v0Value19 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value19);
-        call.leave64(a1, a1Value3);
+        if (call.callGuest(8, kDpdiv, kWeightScaled, {argIn64(a0, v0Value19), argIn64(a1, a1Value3)})) return;
     }
-    if (call.callGuest(8, kDpdiv, kWeightScaled)) return;
 weightScaled:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kWeightFloat)) return;
+    if (call.callGuest(8, kDptofp, kWeightFloat, {argIn64(a0, call.reg64(v0))})) return;
 weightFloat:
     {
         const uint32_t hiercollisiontrigger3 = call.read<uint32_t>(call.reg(s0));
@@ -11088,12 +10827,8 @@ weightFloat:
         f[13] = as<HierReverbVolume>(hierReverbVolume)->reverbDepth;
         call.leave(v0, hiercollisiontrigger7);
         call.leave(v1, game);
-        call.leave(a0, a0Value10);
-        call.leave(a1, viewIndex5);
-        call.leave(a2, a2Value2);
-        call.leave(a3, hierReverbVolume);
+        if (call.callGuest(8, kSetReverbDepth, kReverbSet, {argIn(a0, a0Value10), argIn(a1, viewIndex5), argIn(a2, a2Value2), argIn(a3, hierReverbVolume)})) return;
     }
-    if (call.callGuest(8, kSetReverbDepth, kReverbSet)) return;
 reverbSet:
     call.move(a1, s4);
 nextVolume:
@@ -11371,43 +11106,35 @@ pickupsReady:
 attractPointsRead:
     {
         const uint32_t a0Value3 = self + 0x19e2d0u;
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kPedReadPointsFromDisk, kPedPointsRead, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kPedReadPointsFromDisk, kPedPointsRead)) return;
 pedPointsRead:
     {
         const uint32_t a0Value5 = self + 0x15057cu;
-        call.leave(a0, a0Value5);
-        call.leave(a1, 2);
+        if (call.callGuest(8, kReadHighwaysFromDisk, kHighwaysRead, {argIn(a0, a0Value5), argIn(a1, 2)})) return;
     }
-    if (call.callGuest(8, kReadHighwaysFromDisk, kHighwaysRead)) return;
 highwaysRead:
-    call.move(a0, s0);
-    if (call.callGuest(8, kPickupReadPointsFromDisk, kPickupPointsRead)) return;
+    if (call.callGuest(8, kPickupReadPointsFromDisk, kPickupPointsRead, {argIn64(a0, call.reg64(s0))})) return;
 pickupPointsRead:
     {
         const uint32_t a0Value7 = self + 0x15ba50u;
-        call.leave(a0, a0Value7);
+        if (call.callGuest(8, kAttractPointGroupsInitAfterDbLoad, kGroupsReady, {argIn(a0, a0Value7)})) return;
     }
-    if (call.callGuest(8, kAttractPointGroupsInitAfterDbLoad, kGroupsReady)) return;
 groupsReady:
     {
         const uint32_t a0Value9 = self + 0x155290u;
-        call.leave(a0, a0Value9);
+        if (call.callGuest(8, kAttractorPointsInitAfterDbLoad, kAttractorsReady, {argIn(a0, a0Value9)})) return;
     }
-    if (call.callGuest(8, kAttractorPointsInitAfterDbLoad, kAttractorsReady)) return;
 attractorsReady:
     {
         const uint32_t a0Value11 = self + 0x1591b0u;
-        call.leave(a0, a0Value11);
+        if (call.callGuest(8, kAttractorPointsInitAfterDbLoad, kFodderPointsReady, {argIn(a0, a0Value11)})) return;
     }
-    if (call.callGuest(8, kAttractorPointsInitAfterDbLoad, kFodderPointsReady)) return;
 fodderPointsReady:
     {
         const uint32_t spots = self + 0x1aadd0u;
-        call.leave(a0, spots);
+        if (call.callGuest(8, kAttractiInitLevelsFleeSpots, kFleeSpotsReady, {argIn(a0, spots)})) return;
     }
-    if (call.callGuest(8, kAttractiInitLevelsFleeSpots, kFleeSpotsReady)) return;
 fleeSpotsReady:
     {
         const uint32_t level = fieldAt<&TheGame::level>(call.reg(s1) + 0x3db0);
@@ -11551,9 +11278,8 @@ copyAggressive:
 fodderDriverReady:
     {
         const uint32_t a0Value19 = self + 0x190c20u;
-        call.leave(a0, a0Value19);
+        if (call.callGuest(8, kInitWeaponsAfter, kWeaponsReady, {argIn(a0, a0Value19)})) return;
     }
-    if (call.callGuest(8, kInitWeaponsAfter, kWeaponsReady)) return;
 weaponsReady:
      if (call.callGuest(8, kParticleInitAfter, kParticlesReady)) return;
 particlesReady:
@@ -11561,23 +11287,19 @@ particlesReady:
 terrainReady:
     {
         const uint32_t a0Value21 = self + 0x1ae670u;
-        call.leave(a0, a0Value21);
+        if (call.callGuest(8, kDebrisInitAfter, kDebrisReady, {argIn(a0, a0Value21)})) return;
     }
-    if (call.callGuest(8, kDebrisInitAfter, kDebrisReady)) return;
 debrisReady:
     {
         const uint32_t a0Value23 = self + 0x1b1e10u;
-        call.leave(a0, a0Value23);
+        if (call.callGuest(8, kTimberDebrisInitAfter, kTimberDebrisReady, {argIn(a0, a0Value23)})) return;
     }
-    if (call.callGuest(8, kTimberDebrisInitAfter, kTimberDebrisReady)) return;
 timberDebrisReady:
     {
         const uint32_t level2 = fieldAt<&TheGame::level>(call.reg(s0) + 0x3db0);
         const uint32_t a0Value25 = self + 0x19e0c0u;
-        call.leave(a0, a0Value25);
-        call.leave(a1, level2);
+        if (call.callGuest(8, kHealthStandsInitAfterDbLoad, kHealthStandsReady, {argIn(a0, a0Value25), argIn(a1, level2)})) return;
     }
-    if (call.callGuest(8, kHealthStandsInitAfterDbLoad, kHealthStandsReady)) return;
 healthStandsReady:
      if (call.callGuest(8, kHdInit, kHdReady)) return;
 hdReady:
@@ -11585,9 +11307,8 @@ hdReady:
 hdCarReady:
     {
         const uint32_t a0Value27 = self + 0x1a9c20u;
-        call.leave(a0, a0Value27);
+        if (call.callGuest(8, kInitHelisAfter, kHelisReady, {argIn(a0, a0Value27)})) return;
     }
-    if (call.callGuest(8, kInitHelisAfter, kHelisReady)) return;
 helisReady:
     call.leave(a0, sym::heliPTool);
      if (call.callGuest(8, kLoadPoints, kHeliPointsLoaded)) return;
@@ -11623,15 +11344,13 @@ mode0:
 suburbReady:
     {
         const uint32_t a0Value29 = self + 0x1aa950u;
-        call.leave(a0, a0Value29);
+        if (call.callGuest(8, kInitWaterTowerAfter, kWaterTowerReady, {argIn(a0, a0Value29)})) return;
     }
-    if (call.callGuest(8, kInitWaterTowerAfter, kWaterTowerReady)) return;
 waterTowerReady:
     {
         const uint32_t a0Value31 = self + 0x1aaa00u;
-        call.leave(a0, a0Value31);
+        if (call.callGuest(8, kInitFerrisWheelAfter, kFerrisWheelReady, {argIn(a0, a0Value31)})) return;
     }
-    if (call.callGuest(8, kInitFerrisWheelAfter, kFerrisWheelReady)) return;
 ferrisWheelReady:
     call.leave(v0, sdata->game);
     goto lights;
@@ -11641,9 +11360,8 @@ mode1:
 junkyardReady:
     {
         const uint32_t a0Value33 = self + 0x1aa810u;
-        call.leave(a0, a0Value33);
+        if (call.callGuest(8, kInitJetAfter, kJetReady, {argIn(a0, a0Value33)})) return;
     }
-    if (call.callGuest(8, kInitJetAfter, kJetReady)) return;
 jetReady:
     call.leave64(s0, call.reg64(s0) | 0x2e00ull);
     goto clappers;
@@ -11654,50 +11372,43 @@ junkyard19Ready:
     call.leave64(s0, call.reg64(s0) | 0x2e00ull);
 clappers:
     call.leave(s0, self + call.reg(s0));
-    call.move(a0, s0);
-    if (call.callGuest(8, kClappersInit, kClappersReady)) return;
+    if (call.callGuest(8, kClappersInit, kClappersReady, {argIn64(a0, call.reg64(s0))})) return;
 clappersReady:
-    call.move(a0, s0);
-    if (call.callGuest(8, kClapperClearHits, kClapperHitsCleared)) return;
+    if (call.callGuest(8, kClapperClearHits, kClapperHitsCleared, {argIn64(a0, call.reg64(s0))})) return;
 clapperHitsCleared:
     {
         const uint32_t a0Value35 = self + 0x162e90u;
-        call.leave(a0, a0Value35);
+        if (call.callGuest(8, kSmashersInit, kSmashersReady, {argIn(a0, a0Value35)})) return;
     }
-    if (call.callGuest(8, kSmashersInit, kSmashersReady)) return;
 smashersReady:
     call.leave(v0, sdata->game);
     goto lights;
 mode2:
     {
         const uint32_t a0Value37 = self + 0x163070u;
-        call.leave(a0, a0Value37);
+        if (call.callGuest(8, kFreewayInitAfter, kFreewayReady, {argIn(a0, a0Value37)})) return;
     }
-    if (call.callGuest(8, kFreewayInitAfter, kFreewayReady)) return;
 freewayReady:
     call.leave(v0, sdata->game);
     goto lights;
 mode3:
     {
         const uint32_t a0Value39 = self + 0x162ee0u;
-        call.leave(a0, a0Value39);
+        if (call.callGuest(8, kPrisonInitAfter, kPrisonReady, {argIn(a0, a0Value39)})) return;
     }
-    if (call.callGuest(8, kPrisonInitAfter, kPrisonReady)) return;
 prisonReady:
     {
         const uint32_t a0Value41 = self + 0x1aab10u;
-        call.leave(a0, a0Value41);
+        if (call.callGuest(8, kInitBlimpAfter, kBlimpReady, {argIn(a0, a0Value41)})) return;
     }
-    if (call.callGuest(8, kInitBlimpAfter, kBlimpReady)) return;
 blimpReady:
     call.leave(v0, sdata->game);
     goto lights;
 mode5:
     {
         const uint32_t a0Value43 = self + 0x1aa560u;
-        call.leave(a0, a0Value43);
+        if (call.callGuest(8, kEnvHeliInitAfter, kEnvHeliReady, {argIn(a0, a0Value43)})) return;
     }
-    if (call.callGuest(8, kEnvHeliInitAfter, kEnvHeliReady)) return;
 envHeliReady:
     {
         const uint32_t s0Value5 = self + 0x162c00u;
@@ -11706,33 +11417,27 @@ envHeliReady:
     }
     if (call.callGuest(8, kElevatorInit, kElevatorReady)) return;
 elevatorReady:
-    call.move(a0, s0);
-    if (call.callGuest(8, kElevatorClearHits, kElevatorHitsCleared)) return;
+    if (call.callGuest(8, kElevatorClearHits, kElevatorHitsCleared, {argIn64(a0, call.reg64(s0))})) return;
 elevatorHitsCleared:
      if (call.callGuest(8, kCityInitAfter, kCityReady)) return;
 cityReady:
     {
         const uint32_t a0Value45 = self + 0x1aabc0u;
-        call.leave(a0, a0Value45);
-        call.leave(a1, 0);
+        if (call.callGuest(8, kInitGasTankAfter, kGasTank0Ready, {argIn(a0, a0Value45), argIn(a1, 0)})) return;
     }
-    if (call.callGuest(8, kInitGasTankAfter, kGasTank0Ready)) return;
 gasTank0Ready:
     {
         const uint32_t a0Value47 = self + 0x1aac50u;
-        call.leave(a0, a0Value47);
-        call.leave(a1, 1);
+        if (call.callGuest(8, kInitGasTankAfter, kGasTank1Ready, {argIn(a0, a0Value47), argIn(a1, 1)})) return;
     }
-    if (call.callGuest(8, kInitGasTankAfter, kGasTank1Ready)) return;
 gasTank1Ready:
     call.leave(v0, sdata->game);
     goto lights;
 mode6:
     {
         const uint32_t a0Value49 = self + 0x1633e0u;
-        call.leave(a0, a0Value49);
+        if (call.callGuest(8, kHighwayLoopInitAfter, kHighwayLoopReady, {argIn(a0, a0Value49)})) return;
     }
-    if (call.callGuest(8, kHighwayLoopInitAfter, kHighwayLoopReady)) return;
 highwayLoopReady:
     call.leave(v0, sdata->game);
     goto lights;
@@ -11744,8 +11449,7 @@ mode7:
     }
     if (call.callGuest(8, kElevatorInit, kElevator7Ready)) return;
 elevator7Ready:
-    call.move(a0, s0);
-    if (call.callGuest(8, kElevatorClearHits, kElevator7HitsCleared)) return;
+    if (call.callGuest(8, kElevatorClearHits, kElevator7HitsCleared, {argIn64(a0, call.reg64(s0))})) return;
 elevator7HitsCleared:
     {
         const uint32_t s0Value9 = self + 0x162e00u;
@@ -11754,8 +11458,7 @@ elevator7HitsCleared:
     }
     if (call.callGuest(8, kClappersInit, kClappers7Ready)) return;
 clappers7Ready:
-    call.move(a0, s0);
-    if (call.callGuest(8, kClapperClearHits, kClappers7HitsCleared)) return;
+    if (call.callGuest(8, kClapperClearHits, kClappers7HitsCleared, {argIn64(a0, call.reg64(s0))})) return;
 clappers7HitsCleared:
     call.leave(v0, sdata->game);
     goto lights;
@@ -11767,8 +11470,7 @@ mode10:
     }
     if (call.callGuest(8, kElevatorInit, kElevator10Ready)) return;
 elevator10Ready:
-    call.move(a0, s0);
-    if (call.callGuest(8, kElevatorClearHits, kElevator10HitsCleared)) return;
+    if (call.callGuest(8, kElevatorClearHits, kElevator10HitsCleared, {argIn64(a0, call.reg64(s0))})) return;
 elevator10HitsCleared:
     call.leave(v0, sdata->game);
     goto lights;
@@ -11780,9 +11482,8 @@ fogCleared:
 mode12:
     {
         const uint32_t a0Value51 = self + 0x1aaab0u;
-        call.leave(a0, a0Value51);
+        if (call.callGuest(8, kInitDriveInAfter, kDriveInReady, {argIn(a0, a0Value51)})) return;
     }
-    if (call.callGuest(8, kInitDriveInAfter, kDriveInReady)) return;
 driveInReady:
     call.leave(v0, sdata->game);
     goto lights;
@@ -11814,9 +11515,8 @@ mode20:
     }
     {
         const uint32_t a0Value53 = self + 0x1ab420u;
-        call.leave(a0, a0Value53);
+        if (call.callGuest(8, kInitBossAfter, kModeDone, {argIn(a0, a0Value53)})) return;
     }
-    if (call.callGuest(8, kInitBossAfter, kModeDone)) return;
 modeDone:
     call.leave(v0, sdata->game);
 lights:
@@ -12123,42 +11823,29 @@ TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
         fieldAt<&TheGame::aiListCount>(s0Value + 0x3dc4) = 0;
         fieldAt<&TheGame::vehicleAnimInstance>(s0Value + 0x3fd8) = 0;
         call.leave(at, 0x3f800000);
-        call.leave64(a0, s1Value);
+        if (call.callGuest(8, kInitTypeOfVehicles, kTypesReady, {argIn64(a0, s1Value)})) return;
     }
-    if (call.callGuest(8, kInitTypeOfVehicles, kTypesReady)) return;
 typesReady:
     {
         fieldAt<&TheGame::firstFodderCar>(call.reg(s0) + 0x28e8) = 0;
         const uint64_t s1Value2 = call.reg64(s1);
-        call.leave64(a0, s1Value2);
-        call.leave(a1, 0);
-        call.leave64(a2, 0x140a00ull);
+        if (call.callGuest(8, kClearBytes, kGameCleared, {argIn64(a0, s1Value2), argIn(a1, 0), argIn64(a2, 0x140a00ull)})) return;
     }
-    if (call.callGuest(8, kClearBytes, kGameCleared)) return;
 gameCleared:
     {
         const uint32_t a0Value3 = self + 0x140a00u;
-        call.leave(a0, a0Value3);
-        call.leave(a1, 0);
-        call.leave(a2, 0x1f90);
+        if (call.callGuest(8, kClearBytes, kCleared140a00, {argIn(a0, a0Value3), argIn(a1, 0), argIn(a2, 0x1f90)})) return;
     }
-    if (call.callGuest(8, kClearBytes, kCleared140a00)) return;
 cleared140a00:
     {
         const uint32_t a0Value5 = self + 0x142990u;
-        call.leave(a0, a0Value5);
-        call.leave(a1, 0);
-        call.leave(a2, 0x3d40);
+        if (call.callGuest(8, kClearBytes, kCleared142990, {argIn(a0, a0Value5), argIn(a1, 0), argIn(a2, 0x3d40)})) return;
     }
-    if (call.callGuest(8, kClearBytes, kCleared142990)) return;
 cleared142990:
     {
         const uint32_t a0Value7 = self + 0x1466d0u;
-        call.leave(a0, a0Value7);
-        call.leave(a1, 0);
-        call.leave(a2, 0x1b80);
+        if (call.callGuest(8, kClearBytes, kCleared1466d0, {argIn(a0, a0Value7), argIn(a1, 0), argIn(a2, 0x1b80)})) return;
     }
-    if (call.callGuest(8, kClearBytes, kCleared1466d0)) return;
 cleared1466d0:
     {
         fieldAt<&TheGame::player1HunterSlot>(call.reg(s0) + 0x3fb8) = call.reg(s3);
@@ -12172,21 +11859,15 @@ cleared1466d0:
         fieldAt<&TheGame::aiLosCheckValue>(call.reg(s0) + 0x4030) = call.reg(s3);
         fieldAt<&TheGame::resetAiDriving>(call.reg(s0) + 0x4034) = call.reg(s3);
         sdata->sweetToothSpecialActive = 0;
-        call.leave(a0, a0Value9);
-        call.leave(a1, a1Value);
-        call.leave(a2, a2Value2);
+        if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kAttractorsReady, {argIn(a0, a0Value9), argIn(a1, a1Value), argIn(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kAttractorsReady)) return;
 attractorsReady:
     {
         const uint32_t a0Value11 = self + 0x1591b0u;
         const uint32_t a1Value2 = a0Value11 + 0x260;
         const uint32_t a2Value3 = a0Value11 + 0x27e0;
-        call.leave(a0, a0Value11);
-        call.leave(a1, a1Value2);
-        call.leave(a2, a2Value3);
+        if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kFodderPointsReady, {argIn(a0, a0Value11), argIn(a1, a1Value2), argIn(a2, a2Value3)})) return;
     }
-    if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kFodderPointsReady)) return;
 fodderPointsReady:
      if (call.callGuest(8, kTerrainInitBeforeDbLoad, kTerrainReady)) return;
 terrainReady:
@@ -12204,11 +11885,9 @@ particlesReady:
 filesReady:
      if (call.callGuest(8, kAnimationInitGlobal, kAnimationReady)) return;
 animationReady:
-    call.leave(a0, sdata->interactives);
-    if (call.callGuest(8, kInteractivesInit, kInteractivesReady)) return;
+    if (call.callGuest(8, kInteractivesInit, kInteractivesReady, {argIn(a0, sdata->interactives)})) return;
 interactivesReady:
-    call.leave(a0, sdata->destructibles);
-    if (call.callGuest(8, kDestructiblesInit, kDestructiblesReady)) return;
+    if (call.callGuest(8, kDestructiblesInit, kDestructiblesReady, {argIn(a0, sdata->destructibles)})) return;
 destructiblesReady:
     f[12] = f[20];
     if (call.callGuest(8, kHierSetKlod, kKlodSet)) return;
@@ -12240,8 +11919,7 @@ klodSet:
         return;
     }
 twoPlayerViews:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kViewSetNumViews, kTwoViews)) return;
+    if (call.callGuest(8, kViewSetNumViews, kTwoViews, {argIn(a0, 2)})) return;
 twoViews:
     {
         const uint32_t v0Value5 = self + 0x1b0000u;
@@ -12272,24 +11950,15 @@ mode6Views:
     }
     if (wide(v0Value6) == 0)
     {
-        call.leave(a0, 4);
-        if (call.callGuest(8, kViewSetNumViews, kFourViews)) return;
+        if (call.callGuest(8, kViewSetNumViews, kFourViews, {argIn(a0, 4)})) return;
     fourViews:
-        call.leave(a0, 0xa);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewCreate, kView0)) return;
+        if (call.callGuest(8, kViewCreate, kView0, {argIn(a0, 0xa), argIn(a1, 0)})) return;
     view0:
-        call.leave(a0, 0xb);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kViewCreate, kView1)) return;
+        if (call.callGuest(8, kViewCreate, kView1, {argIn(a0, 0xb), argIn(a1, 1)})) return;
     view1:
-        call.leave(a0, 0xc);
-        call.leave(a1, 2);
-        if (call.callGuest(8, kViewCreate, kView2)) return;
+        if (call.callGuest(8, kViewCreate, kView2, {argIn(a0, 0xc), argIn(a1, 2)})) return;
     view2:
-        call.leave(a0, 0xd);
-        call.leave(a1, 3);
-        if (call.callGuest(8, kViewCreate, kView3)) return;
+        if (call.callGuest(8, kViewCreate, kView3, {argIn(a0, 0xd), argIn(a1, 3)})) return;
     view3:
         {
             const uint32_t game2 = sdata->game;
@@ -12299,10 +11968,8 @@ mode6Views:
             fieldAt<&Camera::viewCount>(v1Value5 + 0x43e0) = playerCount2;
             call.leave(v0, v0Value7);
             call.leave(v1, v1Value5);
-            call.leave(a0, v1Value5);
-            call.leave(a1, playerCount2);
+            if (call.callGuest(8, kCameraInit, kCamera4Ready, {argIn(a0, v1Value5), argIn(a1, playerCount2)})) return;
         }
-        if (call.callGuest(8, kCameraInit, kCamera4Ready)) return;
     camera4Ready:
         call.leave(at, 0x3f800000); // 1.0f
         f[12] = 0x3f800000u;
@@ -12310,8 +11977,7 @@ mode6Views:
     klod4Set:
          goto aiGlobals;
     }
-    call.leave(a0, 2);
-    if (call.callGuest(8, kViewSetNumViews, kTwoViewsFew)) return;
+    if (call.callGuest(8, kViewSetNumViews, kTwoViewsFew, {argIn(a0, 2)})) return;
 twoViewsFew:
     {
         const uint32_t v0Value8 = self + call.reg(s0);
@@ -12332,22 +11998,16 @@ twoViewsFew:
 splitViews:
     call.leave(a0, 3);
 createSplit:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kSplitView0)) return;
+    if (call.callGuest(8, kViewCreate, kSplitView0, {argIn(a1, 0)})) return;
 splitView0:
-    call.leave(a0, 4);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewCreate, kSplitView1)) return;
+    if (call.callGuest(8, kViewCreate, kSplitView1, {argIn(a0, 4), argIn(a1, 1)})) return;
 splitView1:
     call.leave(a0, 0x140000);
     goto cameraTwo;
 createSide:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kSideView0)) return;
+    if (call.callGuest(8, kViewCreate, kSideView0, {argIn(a1, 0)})) return;
 sideView0:
-    call.leave(a0, 2);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewCreate, kSideView1)) return;
+    if (call.callGuest(8, kViewCreate, kSideView1, {argIn(a0, 2), argIn(a1, 1)})) return;
 sideView1:
     call.leave(a0, 0x140000);
 cameraTwo:
@@ -12356,18 +12016,14 @@ cameraTwo:
         const uint32_t a0Value13 = self + static_cast<uint32_t>(a0Value12);
         fieldAt<&Camera::viewCount>(a0Value13 + 0x43e0) = 2u;
         call.leave(v0, 2);
-        call.leave(a0, a0Value13);
+        if (call.callGuest(8, kCameraInit, kCamera2Ready, {argIn(a0, a0Value13)})) return;
     }
-    if (call.callGuest(8, kCameraInit, kCamera2Ready)) return;
 camera2Ready:
      goto aiGlobals;
 defaultViews:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kViewSetNumViews, kTwoViewsDefault)) return;
+    if (call.callGuest(8, kViewSetNumViews, kTwoViewsDefault, {argIn(a0, 2)})) return;
 twoViewsDefault:
-    call.leave(a0, 0xe);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewCreate, kOverlayView)) return;
+    if (call.callGuest(8, kViewCreate, kOverlayView, {argIn(a0, 0xe), argIn(a1, 1)})) return;
 overlayView:
     {
         const uint32_t s0Value3 = self + 0x14c0d0u;
@@ -12378,12 +12034,9 @@ overlayView:
     }
     if (call.callGuest(8, kViewSetNumViews, kOneView)) return;
 oneView:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kMainView)) return;
+    if (call.callGuest(8, kViewCreate, kMainView, {argIn(a0, 0), argIn(a1, 0)})) return;
 mainView:
-    call.move(a0, s0);
-    if (call.callGuest(8, kCameraInit, kCamera1Ready)) return;
+    if (call.callGuest(8, kCameraInit, kCamera1Ready, {argIn64(a0, call.reg64(s0))})) return;
 camera1Ready:
     fieldAt<&Camera::viewCount>(call.reg(s0) + 0x43e0) = 1u;
 aiGlobals:
@@ -12411,23 +12064,20 @@ aiGlobals:
 weaponsReady:
     {
         const uint32_t a0Value17 = self + 0x19be40u;
-        call.leave(a0, a0Value17);
+        if (call.callGuest(8, kInitPickupsBefore, kPickupsReady, {argIn(a0, a0Value17)})) return;
     }
-    if (call.callGuest(8, kInitPickupsBefore, kPickupsReady)) return;
 pickupsReady:
     {
         const uint32_t a0Value19 = self + 0x19e0c0u;
-        call.leave(a0, a0Value19);
+        if (call.callGuest(8, kHealthStandsInitBeforeDbLoad, kHealthStandsReady, {argIn(a0, a0Value19)})) return;
     }
-    if (call.callGuest(8, kHealthStandsInitBeforeDbLoad, kHealthStandsReady)) return;
 healthStandsReady:
      if (call.callGuest(8, kPedPimpInit, kPedPimpReady)) return;
 pedPimpReady:
     {
         const uint32_t a0Value21 = self + 0x19e2d0u;
-        call.leave(a0, a0Value21);
+        if (call.callGuest(8, kPedWorldManagerInit, kPedWorldReady, {argIn(a0, a0Value21)})) return;
     }
-    if (call.callGuest(8, kPedWorldManagerInit, kPedWorldReady)) return;
 pedWorldReady:
     {
         const uint32_t s0Value4 = self + 0x1abe50u;
@@ -12437,9 +12087,7 @@ pedWorldReady:
     while (true)
     {
 hud:
-        call.move(a0, s0);
-        call.move(a1, s2);
-        if (call.callGuest(8, kHudInitBeforeDbLoad, kHudReady)) return;
+        if (call.callGuest(8, kHudInitBeforeDbLoad, kHudReady, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
     hudReady:
         {
             const uint32_t s2Value2 = call.reg(s2) + 1;
@@ -12464,36 +12112,30 @@ hud:
 debrisReady:
     {
         const uint32_t a0Value25 = self + 0x1b1e10u;
-        call.leave(a0, a0Value25);
+        if (call.callGuest(8, kTimberDebrisInitBefore, kTimberDebrisReady, {argIn(a0, a0Value25)})) return;
     }
-    if (call.callGuest(8, kTimberDebrisInitBefore, kTimberDebrisReady)) return;
 timberDebrisReady:
     {
         const uint32_t a0Value27 = self + 0x163570u;
-        call.leave(a0, a0Value27);
+        if (call.callGuest(8, kSkidmarkInit, kSkidmarksReady, {argIn(a0, a0Value27)})) return;
     }
-    if (call.callGuest(8, kSkidmarkInit, kSkidmarksReady)) return;
 skidmarksReady:
     {
         const uint32_t a0Value29 = self + 0x162e00u;
-        call.leave(a0, a0Value29);
+        if (call.callGuest(8, kClappersInitBefore, kClappersReady, {argIn(a0, a0Value29)})) return;
     }
-    if (call.callGuest(8, kClappersInitBefore, kClappersReady)) return;
 clappersReady:
     {
         const uint32_t a0Value31 = self + 0x162e90u;
-        call.leave(a0, a0Value31);
+        if (call.callGuest(8, kSmashersInitBefore, kSmashersReady, {argIn(a0, a0Value31)})) return;
     }
-    if (call.callGuest(8, kSmashersInitBefore, kSmashersReady)) return;
 smashersReady:
     {
         const uint32_t a0Value33 = self + 0x1a9c20u;
-        call.leave(a0, a0Value33);
+        if (call.callGuest(8, kInitHelisBefore, kHelisReady, {argIn(a0, a0Value33)})) return;
     }
-    if (call.callGuest(8, kInitHelisBefore, kHelisReady)) return;
 helisReady:
-    call.move(a0, s1);
-    if (call.callGuest(8, kGameSniperPointsInit, kSniperPointsReady)) return;
+    if (call.callGuest(8, kGameSniperPointsInit, kSniperPointsReady, {argIn64(a0, call.reg64(s1))})) return;
 sniperPointsReady:
     {
         const uint32_t level3 = fieldAt<&TheGame::level>(call.reg(s0) + 0x3db0);
@@ -12524,9 +12166,8 @@ sniperPointsReady:
 mode1:
     {
         const uint32_t a0Value35 = self + 0x1aa810u;
-        call.leave(a0, a0Value35);
+        if (call.callGuest(8, kInitJetBefore, kJetReady, {argIn(a0, a0Value35)})) return;
     }
-    if (call.callGuest(8, kInitJetBefore, kJetReady)) return;
 jetReady:
     call.leave64(ra, as<TheGameInitBeforeDbLoadFrame>(call.sp())->savedRa);
     call.leave64(s3, as<TheGameInitBeforeDbLoadFrame>(call.sp())->savedS3);
@@ -12570,9 +12211,8 @@ mode2:
 mode0:
     {
         const uint32_t a0Value39 = self + 0x1aa950u;
-        call.leave(a0, a0Value39);
+        if (call.callGuest(8, kInitWaterTowerBefore, kWaterTowerReady, {argIn(a0, a0Value39)})) return;
     }
-    if (call.callGuest(8, kInitWaterTowerBefore, kWaterTowerReady)) return;
 waterTowerReady:
     {
         const uint64_t savedRa2 = as<TheGameInitBeforeDbLoadFrame>(call.sp())->savedRa;
@@ -12596,9 +12236,8 @@ waterTowerReady:
 mode3:
     {
         const uint32_t a0Value43 = self + 0x162ee0u;
-        call.leave(a0, a0Value43);
+        if (call.callGuest(8, kPrisonInitBefore, kPrisonReady, {argIn(a0, a0Value43)})) return;
     }
-    if (call.callGuest(8, kPrisonInitBefore, kPrisonReady)) return;
 prisonReady:
     {
         const uint64_t savedRa3 = as<TheGameInitBeforeDbLoadFrame>(call.sp())->savedRa;
@@ -12622,15 +12261,13 @@ prisonReady:
 mode5:
     {
         const uint32_t a0Value47 = self + 0x1aa560u;
-        call.leave(a0, a0Value47);
+        if (call.callGuest(8, kEnvHeliInitBefore, kEnvHeliReady, {argIn(a0, a0Value47)})) return;
     }
-    if (call.callGuest(8, kEnvHeliInitBefore, kEnvHeliReady)) return;
 envHeliReady:
     {
         const uint32_t a0Value49 = self + 0x1aabc0u;
-        call.leave(a0, a0Value49);
+        if (call.callGuest(8, kInitGasTankBefore, kGasTank0Ready, {argIn(a0, a0Value49)})) return;
     }
-    if (call.callGuest(8, kInitGasTankBefore, kGasTank0Ready)) return;
 gasTank0Ready:
     {
         const uint64_t savedRa4 = as<TheGameInitBeforeDbLoadFrame>(call.sp())->savedRa;
@@ -12757,9 +12394,8 @@ mode20:
     }
     {
         const uint32_t a0Value57 = self + 0x1ab420u;
-        call.leave(a0, a0Value57);
+        if (call.callGuest(8, kInitBossBefore, kBossReady, {argIn(a0, a0Value57)})) return;
     }
-    if (call.callGuest(8, kInitBossBefore, kBossReady)) return;
 bossReady:
     call.leave64(ra, as<TheGameInitBeforeDbLoadFrame>(call.sp())->savedRa);
     call.leave64(s3, as<TheGameInitBeforeDbLoadFrame>(call.sp())->savedS3);
@@ -13034,8 +12670,7 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
                         call.leave(a0, call.reg(v0) + 0x10);
                     }
                 }
-                call.leave(a1, call.reg(s1) + 0x1d0);
-                if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
+                if (call.callGuest(8, kMathfManhatDist, kMeasured, {argIn(a1, call.reg(s1) + 0x1d0)})) return;
             measured:
                 nearestPlayerDist2 = f[0];
                 f[1] = nearestPlayerDist2;
@@ -13089,8 +12724,7 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
         as<Vehicle>(call.reg(s1))->nearPlayer = call.reg(v0);
     }
 updateInfo:
-    call.move(a0, s1);
-    if (call.callGuest(8, kAiUpdateCarToPlayerInfo, kInfoUpdated)) return;
+    if (call.callGuest(8, kAiUpdateCarToPlayerInfo, kInfoUpdated, {argIn64(a0, call.reg64(s1))})) return;
 infoUpdated:
     {
         v1Value6 = self + 0x1b0000u;
@@ -13235,9 +12869,7 @@ inactive:
         }
     }
     // type: a0 Vehicle
-    call.leave(a0, as<Vehicle>(call.reg(a0))->driver);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kDriverSetDrivingMode, kTargetStopped)) return;
+    if (call.callGuest(8, kDriverSetDrivingMode, kTargetStopped, {argIn(a0, as<Vehicle>(call.reg(a0))->driver), argIn(a1, 0)})) return;
 targetStopped:
     call.leave(v0, element<&TheGame::aiVehicles>(call.reg(s1)));
 addAll:
@@ -13368,15 +13000,12 @@ checkActive:
         if (c)
             goto returnShell0;
     }
-    call.leave(a0, 5);
-    call.leave(a1, 0xf0);
-    if (call.callGuest(8, kRtReturnToShell, kShell5)) return;
+    if (call.callGuest(8, kRtReturnToShell, kShell5, {argIn(a0, 5), argIn(a1, 0xf0)})) return;
 shell5:
     call.leave(v0, 0x1b0000);
     goto returned;
 returnShell0:
-    call.leave(a1, 0xf0);
-    if (call.callGuest(8, kRtReturnToShell, kShell0)) return;
+    if (call.callGuest(8, kRtReturnToShell, kShell0, {argIn(a1, 0xf0)})) return;
 shell0:
     call.leave(v0, 0x1b0000);
 returned:
@@ -13548,8 +13177,7 @@ resetCar:
         if (wide(playerIndex2) != call.reg64(v0))
             goto otherCar;
     }
-    call.leave(a1, 5);
-    if (call.callGuest(8, kDriverSetDrivingMode, kTargetHunting)) return;
+    if (call.callGuest(8, kDriverSetDrivingMode, kTargetHunting, {argIn(a1, 5)})) return;
 targetHunting:
     {
         const uint32_t playerCount = fieldAt<&TheGame::playerCount>(call.reg(s2) + 0x3db8);
@@ -13576,10 +13204,8 @@ targetHunting:
         const uint32_t v0Value29 = call.reg(s5) + v0Value28;
         const uint32_t playerVehicles = element<&TheGame::playerVehicles>(v0Value29);
         call.leave(v0, v0Value29);
-        call.leave(a0, driver2);
-        call.leave(a1, playerVehicles);
+        if (call.callGuest(8, kDriverSetPlayerToHunt, kTargetHuntsPlayer, {argIn(a0, driver2), argIn(a1, playerVehicles)})) return;
     }
-    if (call.callGuest(8, kDriverSetPlayerToHunt, kTargetHuntsPlayer)) return;
 targetHuntsPlayer:
     {
         const uint32_t aiVehicles5 = element<&TheGame::aiVehicles>(call.reg(s1));
@@ -13604,8 +13230,7 @@ otherCar:
         call.leave(a1, element<&TheGame::aiVehicles>(call.reg(s1)));
         goto clearFields;
     }
-    call.leave(a1, sdata->aiEnableDrivingMode);
-    if (call.callGuest(8, kDriverSetDrivingMode, kDrivingModeReset)) return;
+    if (call.callGuest(8, kDriverSetDrivingMode, kDrivingModeReset, {argIn(a1, sdata->aiEnableDrivingMode)})) return;
 drivingModeReset:
     call.leave(v0, call.reg64(s3) < 0x2ull);
     {
@@ -13621,10 +13246,8 @@ drivingModeReset:
         const uint32_t playerVehicles3 = element<&TheGame::playerVehicles>(v0Value30);
         call.leave(v0, v0Value30);
         call.leave(v1, playerVehicles2);
-        call.leave(a0, driver3);
-        call.leave(a1, playerVehicles3);
+        if (call.callGuest(8, kDriverSetPlayerToHunt, kHuntsPlayer, {argIn(a0, driver3), argIn(a1, playerVehicles3)})) return;
     }
-    if (call.callGuest(8, kDriverSetPlayerToHunt, kHuntsPlayer)) return;
 huntsPlayer:
     call.leave(v0, fieldAt<&TheGame::playerCount>(call.reg(s2) + 0x3db8));
     goto alternate;
@@ -13677,8 +13300,7 @@ resetDone:
     }
     goto done;
 cruise:
-    call.move(a0, s4);
-    if (call.callGuest(8, kGameCheckCruiseZones, kZonesChecked)) return;
+    if (call.callGuest(8, kGameCheckCruiseZones, kZonesChecked, {argIn64(a0, call.reg64(s4))})) return;
 zonesChecked:
     call.leave(v0, fieldAt<&TheGame::activeAiCount>(call.reg(s1) + 0x3dcc));
     call.leave(s0, 1);
@@ -13703,8 +13325,7 @@ zonesChecked:
     }
     if (wide(drivingMode) != 5ull)
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kGameGetAiToHuntPlayer, kHunter0)) return;
+        if (call.callGuest(8, kGameGetAiToHuntPlayer, kHunter0, {argIn(a1, 0)})) return;
     }
 hunter0:
     {
@@ -13736,8 +13357,7 @@ hunter0:
         }
         if (wide(drivingMode2) == call.reg64(s2))
             goto hunter1;
-        call.leave(a1, 1);
-        if (call.callGuest(8, kGameGetAiToHuntPlayer, kHunter1)) return;
+        if (call.callGuest(8, kGameGetAiToHuntPlayer, kHunter1, {argIn(a1, 1)})) return;
     }
 hunter1:
      if (call.callGuest(8, kTimerGetOverloadScale, kOverload1)) return;
@@ -13815,8 +13435,7 @@ calmCar:
             call.leave(v0, fieldAt<&TheGame::aiCarCount>(call.reg(s2) + 0x3dc0));
             goto nextCalm;
         }
-        call.leave(a1, sdata->aiEnableDrivingMode);
-        if (call.callGuest(8, kDriverSetDrivingMode, kHuntEnded)) return;
+        if (call.callGuest(8, kDriverSetDrivingMode, kHuntEnded, {argIn(a1, sdata->aiEnableDrivingMode)})) return;
     huntEnded:
         // type: s2 TheGame 0x1b0000
         call.leave(v0, fieldAt<&TheGame::aiCarCount>(call.reg(s2) + 0x3dc0));
@@ -13954,9 +13573,8 @@ TMB_ROUTINE(0x1515a8, "DecrementWeaponCount__7TheGameP7Vehiclei", calls, none)
         const uint32_t v0Value = kWeapons; // this + 0x190c20: the Weapons
         const uint32_t a0Value = theGame + v0Value;
         call.leave(v0, v0Value);
-        call.leave(a0, a0Value);
+        call.jumpGuest(kWeaponsDecrementWeaponCount, {argIn(a0, a0Value)});
     }
-    call.jumpGuest(kWeaponsDecrementWeaponCount);
     return;
 }
 TMB_PORT_ORIGINAL(0x1515a8);
@@ -13983,10 +13601,8 @@ TMB_ROUTINE(0x15bd20, "HudUpdateHUDPosition__7TheGamei", calls, none)
         const uint32_t a1Value = call.reg(a1) + v0Value;
         const uint32_t a0Value = theGame + a1Value;
         call.leave(v0, v0Value);
-        call.leave(a0, a0Value);
-        call.leave(a1, a1Value);
+        call.jumpGuest(kHudUpdateHUDPosition, {argIn(a0, a0Value), argIn(a1, a1Value)});
     }
-    call.jumpGuest(kHudUpdateHUDPosition);
     return;
 }
 TMB_PORT_ORIGINAL(0x15bd20);
@@ -14014,9 +13630,8 @@ TMB_ROUTINE(0x15bd40, "HudUpdate__7TheGamei", calls, none)
         const uint32_t a0Value = theGame + v1Value;
         call.leave(v0, v0Value);
         call.leave(v1, v1Value);
-        call.leave(a0, a0Value);
+        call.jumpGuest(kHudUpdate, {argIn(a0, a0Value)});
     }
-    call.jumpGuest(kHudUpdate);
     return;
 }
 TMB_PORT_ORIGINAL(0x15bd40);
@@ -14365,10 +13980,7 @@ firstFrameDone:
         call.leave(a1, 0x30);
     }
 startMessageCall:
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kAddMessage, kStartMessage)) return;
+    if (call.callGuest(8, kAddMessage, kStartMessage, {argIn(a2, 0), argIn(a3, 0), argIn(t0, 0)})) return;
 startMessage:
     {
         const uint32_t game2 = sdata->game;
@@ -14385,11 +13997,8 @@ startMessage:
         {
             const uint32_t aliveAiCount = fieldAt<&TheGame::aliveAiCount>(game2PlusVehicle + 0x3dd0);
             const uint32_t aliveAiCountPlus15 = aliveAiCount + 0xf;
-            call.leave(a1, aliveAiCountPlus15);
-            call.leave(a3, 0);
-            call.leave(t0, 0);
+            if (call.callGuest(8, kAddMessage, kLevelMessage, {argIn(a1, aliveAiCountPlus15), argIn(a3, 0), argIn(t0, 0)})) return;
         }
-        if (call.callGuest(8, kAddMessage, kLevelMessage)) return;
     }
 levelMessage:
     call.leave(v1, 0x1b0000);
@@ -14451,9 +14060,8 @@ traffic:
     {
         {
             const uint32_t a0Value3 = self + 0x154e30u;
-            call.leave(a0, a0Value3);
+            if (call.callGuest(8, kTrafficDirectorUpdate, kTrafficUpdated, {argIn(a0, a0Value3)})) return;
         }
-        if (call.callGuest(8, kTrafficDirectorUpdate, kTrafficUpdated)) return;
     trafficUpdated:
         // type: s0 TheGame 0x1b0000
         call.leave(v0, fieldAt<&TheGame::firstFramePending>(vehicle + 0x4164));
@@ -14468,9 +14076,8 @@ ambient:
     {
         {
             const uint32_t a0Value5 = self + 0x1b2a50u;
-            call.leave(a0, a0Value5);
+            if (call.callGuest(8, kUpdateAmbientSound, kAmbientUpdated, {argIn(a0, a0Value5)})) return;
         }
-        if (call.callGuest(8, kUpdateAmbientSound, kAmbientUpdated)) return;
     ambientUpdated:
         call.leave(v0, fieldAt<&TheGame::returningToShell>(vehicle + 0x4028));
     }
@@ -14481,14 +14088,11 @@ pauseCheck:
     }
     else
     {
-        call.move(a0, s2);
-        if (call.callGuest(8, kGameCheckPlayerHealth, kHealthChecked)) return;
+        if (call.callGuest(8, kGameCheckPlayerHealth, kHealthChecked, {argIn64(a0, call.reg64(s2))})) return;
     healthChecked:
-        call.move(a0, s2);
-        if (call.callGuest(8, kGameUpdateAIFlags, kAiFlagsUpdated)) return;
+        if (call.callGuest(8, kGameUpdateAIFlags, kAiFlagsUpdated, {argIn64(a0, call.reg64(s2))})) return;
     aiFlagsUpdated:
-        call.move(a0, s2);
-        if (call.callGuest(8, kGameUpdateFodderFlags, kFodderFlagsUpdated)) return;
+        if (call.callGuest(8, kGameUpdateFodderFlags, kFodderFlagsUpdated, {argIn64(a0, call.reg64(s2))})) return;
     fodderFlagsUpdated:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(vehicle + 0x3db4));
     }
@@ -14511,8 +14115,7 @@ vehicles:
             }
             else
             {
-                call.move(a0, s0);
-                if (call.callGuest(8, kVehicleUpdate, kVehicleUpdated)) return;
+                if (call.callGuest(8, kVehicleUpdate, kVehicleUpdated, {argIn64(a0, call.reg64(s0))})) return;
             vehicleUpdated:
                 call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s3) + 0x3db4));
             }
@@ -14538,14 +14141,11 @@ world:
     index = call.reg(s1);
     if (call.callGuest(8, kGameResolveCollisions, kCollisionsResolved)) return;
 collisionsResolved:
-    call.move(a0, s2);
-    if (call.callGuest(8, kGameUpdateBurningMan, kBurningManUpdated)) return;
+    if (call.callGuest(8, kGameUpdateBurningMan, kBurningManUpdated, {argIn64(a0, call.reg64(s2))})) return;
 burningManUpdated:
-    call.move(a0, s2);
-    if (call.callGuest(8, kGameCheckTriggerTree, kTriggersChecked)) return;
+    if (call.callGuest(8, kGameCheckTriggerTree, kTriggersChecked, {argIn64(a0, call.reg64(s2))})) return;
 triggersChecked:
-    call.leave(a0, sdata->destructibles);
-    if (call.callGuest(8, kDestructiblesUpdate, kDestructiblesUpdated)) return;
+    if (call.callGuest(8, kDestructiblesUpdate, kDestructiblesUpdated, {argIn(a0, sdata->destructibles)})) return;
 destructiblesUpdated:
     {
         const uint32_t v0Value7 = self + 0x1b0000u;
@@ -14579,14 +14179,11 @@ placeVehicle:
         }
         else
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kSuspUpdateSuspension, kSuspensionUpdated)) return;
+            if (call.callGuest(8, kSuspUpdateSuspension, kSuspensionUpdated, {argIn64(a0, call.reg64(s0))})) return;
         suspensionUpdated:
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleSetCsMat, kCsMatSet)) return;
+            if (call.callGuest(8, kVehicleSetCsMat, kCsMatSet, {argIn64(a0, call.reg64(s0))})) return;
         csMatSet:
-            call.move(a0, s0);
-            if (call.callGuest(8, kVehicleUpdateAfterNewPos, kNewPosUpdated)) return;
+            if (call.callGuest(8, kVehicleUpdateAfterNewPos, kNewPosUpdated, {argIn64(a0, call.reg64(s0))})) return;
         newPosUpdated:
             call.leave(v0, as<Vehicle>(vehicle)->state);
         }
@@ -14596,8 +14193,7 @@ placeVehicle:
             call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s4) + 0x3db4));
             goto nextPlaced;
         }
-        call.move(a0, s3);
-        if (call.callGuest(8, kUpdateVehicleSound, kVehicleSoundUpdated)) return;
+        if (call.callGuest(8, kUpdateVehicleSound, kVehicleSoundUpdated, {argIn64(a0, call.reg64(s3))})) return;
     vehicleSoundUpdated:
         call.leave(v0, fieldAt<&TheGame::vehicleCount>(call.reg(s4) + 0x3db4));
     }
@@ -14624,48 +14220,40 @@ systems:
     {
         const uint64_t a0Value6 = call.reg64(a0) | 0xc0d0ull;
         const uint32_t a0Value7 = self + static_cast<uint32_t>(a0Value6);
-        call.leave(a0, a0Value7);
+        if (call.callGuest(8, kCameraUpdate, kCameraUpdated, {argIn(a0, a0Value7)})) return;
     }
-    if (call.callGuest(8, kCameraUpdate, kCameraUpdated)) return;
 cameraUpdated:
     {
         const uint32_t a0Value9 = self + 0x163570u;
-        call.leave(a0, a0Value9);
+        if (call.callGuest(8, kSkidmarkUpdate, kSkidmarksUpdated, {argIn(a0, a0Value9)})) return;
     }
-    if (call.callGuest(8, kSkidmarkUpdate, kSkidmarksUpdated)) return;
 skidmarksUpdated:
     {
         const uint32_t a0Value11 = self + 0x190c20u;
-        call.leave(a0, a0Value11);
+        if (call.callGuest(8, kUpdateWeapons, kWeaponsUpdated, {argIn(a0, a0Value11)})) return;
     }
-    if (call.callGuest(8, kUpdateWeapons, kWeaponsUpdated)) return;
 weaponsUpdated:
     {
         const uint32_t a0Value13 = self + 0x19be40u;
-        call.leave(a0, a0Value13);
+        if (call.callGuest(8, kUpdatePickups, kPickupsUpdated, {argIn(a0, a0Value13)})) return;
     }
-    if (call.callGuest(8, kUpdatePickups, kPickupsUpdated)) return;
 pickupsUpdated:
     {
         const uint32_t a0Value15 = self + 0x19e0c0u;
-        call.leave(a0, a0Value15);
+        if (call.callGuest(8, kHealthStandsUpdate, kHealthStandsUpdated, {argIn(a0, a0Value15)})) return;
     }
-    if (call.callGuest(8, kHealthStandsUpdate, kHealthStandsUpdated)) return;
 healthStandsUpdated:
     {
         const uint32_t a0Value17 = self + 0x19e2d0u;
-        call.leave(a0, a0Value17);
+        if (call.callGuest(8, kPedWorldManagerUpdate, kPedsUpdated, {argIn(a0, a0Value17)})) return;
     }
-    if (call.callGuest(8, kPedWorldManagerUpdate, kPedsUpdated)) return;
 pedsUpdated:
     {
         const uint32_t a0Value19 = self + 0x1a9c20u;
-        call.leave(a0, a0Value19);
+        if (call.callGuest(8, kUpdateHelis, kHelisUpdated, {argIn(a0, a0Value19)})) return;
     }
-    if (call.callGuest(8, kUpdateHelis, kHelisUpdated)) return;
 helisUpdated:
-    call.move(a0, s2);
-    if (call.callGuest(8, kGameAdjustLevelKlod, kKlodAdjusted)) return;
+    if (call.callGuest(8, kGameAdjustLevelKlod, kKlodAdjusted, {argIn64(a0, call.reg64(s2))})) return;
 klodAdjusted:
     {
         const uint32_t v0Value9 = self + 0x1b0000u;
@@ -14697,24 +14285,21 @@ suburb:
 suburbUpdated:
     {
         const uint32_t a0Value21 = self + 0x1aa950u;
-        call.leave(a0, a0Value21);
+        if (call.callGuest(8, kUpdateWaterTower, kWaterTowerUpdated, {argIn(a0, a0Value21)})) return;
     }
-    if (call.callGuest(8, kUpdateWaterTower, kWaterTowerUpdated)) return;
 waterTowerUpdated:
     {
         const uint32_t a0Value23 = self + 0x1aaa00u;
-        call.leave(a0, a0Value23);
+        if (call.callGuest(8, kUpdateFerrisWheel, kFerrisWheelUpdated, {argIn(a0, a0Value23)})) return;
     }
-    if (call.callGuest(8, kUpdateFerrisWheel, kFerrisWheelUpdated)) return;
 ferrisWheelUpdated:
     call.leave(a0, 0x1a0000);
     goto debris;
 junkyard:
     {
         const uint32_t a0Value25 = self + 0x1aa810u;
-        call.leave(a0, a0Value25);
+        if (call.callGuest(8, kUpdateJet, kJetUpdated, {argIn(a0, a0Value25)})) return;
     }
-    if (call.callGuest(8, kUpdateJet, kJetUpdated)) return;
 jetUpdated:
     {
         const uint32_t v0Value12 = self + 0x1a8000u;
@@ -14738,8 +14323,7 @@ jetUpdated:
             goto junkyardClappers;
          if (call.callGuest(8, kViewGetNumViews, kJunkyardGotViews)) return;
     junkyardGotViews:
-        call.move(a0, v0);
-        if (call.callGuest(8, kJunkyardAnimateRainfall, kJunkyardRainfall)) return;
+        if (call.callGuest(8, kJunkyardAnimateRainfall, kJunkyardRainfall, {argIn64(a0, call.reg64(v0))})) return;
     }
 junkyardRainfall:
     call.leave(s0, 0x160000);
@@ -14754,14 +14338,12 @@ junkyardClappers:
     }
     if (call.callGuest(8, kClapperCheck, kJunkyardClappersChecked)) return;
 junkyardClappersChecked:
-    call.move(a0, s0);
-    if (call.callGuest(8, kClapperClearHits, kJunkyardClappersCleared)) return;
+    if (call.callGuest(8, kClapperClearHits, kJunkyardClappersCleared, {argIn64(a0, call.reg64(s0))})) return;
 junkyardClappersCleared:
     {
         const uint32_t a0Value27 = self + 0x162e90u;
-        call.leave(a0, a0Value27);
+        if (call.callGuest(8, kSmasherCheck, kJunkyardSmashersChecked, {argIn(a0, a0Value27)})) return;
     }
-    if (call.callGuest(8, kSmasherCheck, kJunkyardSmashersChecked)) return;
 junkyardSmashersChecked:
      if (call.callGuest(8, kJunkyardTunnelDoorUpdate, kJunkyardTunnelDoorUpdated)) return;
 junkyardTunnelDoorUpdated:
@@ -14796,8 +14378,7 @@ yard:
             goto yardClappers;
          if (call.callGuest(8, kViewGetNumViews, kYardGotViews)) return;
     yardGotViews:
-        call.move(a0, v0);
-        if (call.callGuest(8, kJunkyardAnimateRainfall, kYardRainfall)) return;
+        if (call.callGuest(8, kJunkyardAnimateRainfall, kYardRainfall, {argIn64(a0, call.reg64(v0))})) return;
     }
 yardRainfall:
     call.leave(s0, 0x160000);
@@ -14812,14 +14393,12 @@ yardClappers:
     }
     if (call.callGuest(8, kClapperCheck, kYardClappersChecked)) return;
 yardClappersChecked:
-    call.move(a0, s0);
-    if (call.callGuest(8, kClapperClearHits, kYardClappersCleared)) return;
+    if (call.callGuest(8, kClapperClearHits, kYardClappersCleared, {argIn64(a0, call.reg64(s0))})) return;
 yardClappersCleared:
     {
         const uint32_t a0Value29 = self + 0x162e90u;
-        call.leave(a0, a0Value29);
+        if (call.callGuest(8, kSmasherCheck, kYardSmashersChecked, {argIn(a0, a0Value29)})) return;
     }
-    if (call.callGuest(8, kSmasherCheck, kYardSmashersChecked)) return;
 yardSmashersChecked:
      if (call.callGuest(8, kJunkyardTunnelDoorUpdate, kYardTunnelDoorUpdated)) return;
 yardTunnelDoorUpdated:
@@ -14830,9 +14409,8 @@ yardPizzaBoyUpdated:
 freeway:
     {
         const uint32_t a0Value31 = self + 0x163070u;
-        call.leave(a0, a0Value31);
+        if (call.callGuest(8, kFreewayUpdate, kFreewayUpdated, {argIn(a0, a0Value31)})) return;
     }
-    if (call.callGuest(8, kFreewayUpdate, kFreewayUpdated)) return;
 freewayUpdated:
      if (call.callGuest(8, kTodActive, kGotTodActive)) return;
 gotTodActive:
@@ -14933,24 +14511,20 @@ cellCheck:
     vehicle = call.reg(s0);
     if (call.callGuest(8, kFptodp, kCellSizeConverted)) return;
 cellSizeConverted:
-    call.move(a0, s0);
-    call.move(a1, v0);
-    if (call.callGuest(8, kPrintf, kCellSizePrinted)) return;
+    if (call.callGuest(8, kPrintf, kCellSizePrinted, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
 cellSizePrinted:
     call.leave(a0, 0x1a0000);
     goto debris;
 prison:
     {
         const uint32_t a0Value33 = self + 0x162ee0u;
-        call.leave(a0, a0Value33);
+        if (call.callGuest(8, kPrisonUpdate, kPrisonUpdated, {argIn(a0, a0Value33)})) return;
     }
-    if (call.callGuest(8, kPrisonUpdate, kPrisonUpdated)) return;
 prisonUpdated:
     {
         const uint32_t a0Value35 = self + 0x1aab10u;
-        call.leave(a0, a0Value35);
+        if (call.callGuest(8, kUpdateBlimp, kBlimpUpdated, {argIn(a0, a0Value35)})) return;
     }
-    if (call.callGuest(8, kUpdateBlimp, kBlimpUpdated)) return;
 blimpUpdated:
     call.leave(a0, 0x1a0000);
     goto debris;
@@ -14961,9 +14535,8 @@ city:
 cityUpdated:
     {
         const uint32_t a0Value37 = self + 0x1aa560u;
-        call.leave(a0, a0Value37);
+        if (call.callGuest(8, kEnvHeliUpdate, kEnvHeliUpdated, {argIn(a0, a0Value37)})) return;
     }
-    if (call.callGuest(8, kEnvHeliUpdate, kEnvHeliUpdated)) return;
 envHeliUpdated:
     {
         const uint64_t s0Value10 = call.reg64(s0) | 0x2c00ull;
@@ -14974,29 +14547,25 @@ envHeliUpdated:
     }
     if (call.callGuest(8, kElevatorCheck, kCityElevatorsChecked)) return;
 cityElevatorsChecked:
-    call.move(a0, s0);
-    if (call.callGuest(8, kElevatorClearHits, kCityElevatorsCleared)) return;
+    if (call.callGuest(8, kElevatorClearHits, kCityElevatorsCleared, {argIn64(a0, call.reg64(s0))})) return;
 cityElevatorsCleared:
     {
         const uint32_t a0Value39 = self + 0x1aabc0u;
-        call.leave(a0, a0Value39);
+        if (call.callGuest(8, kUpdateGasTank, kFirstGasTankUpdated, {argIn(a0, a0Value39)})) return;
     }
-    if (call.callGuest(8, kUpdateGasTank, kFirstGasTankUpdated)) return;
 firstGasTankUpdated:
     {
         const uint32_t a0Value41 = self + 0x1aac50u;
-        call.leave(a0, a0Value41);
+        if (call.callGuest(8, kUpdateGasTank, kSecondGasTankUpdated, {argIn(a0, a0Value41)})) return;
     }
-    if (call.callGuest(8, kUpdateGasTank, kSecondGasTankUpdated)) return;
 secondGasTankUpdated:
     call.leave(a0, 0x1a0000);
     goto debris;
 highway:
     {
         const uint32_t a0Value43 = self + 0x1633e0u;
-        call.leave(a0, a0Value43);
+        if (call.callGuest(8, kHighwayLoopUpdate, kHighwayLoopUpdated, {argIn(a0, a0Value43)})) return;
     }
-    if (call.callGuest(8, kHighwayLoopUpdate, kHighwayLoopUpdated)) return;
 highwayLoopUpdated:
     call.leave(a0, 0x1a0000);
     goto debris;
@@ -15014,8 +14583,7 @@ level7:
     }
     if (call.callGuest(8, kElevatorCheck, kLevel7ElevatorsChecked)) return;
 level7ElevatorsChecked:
-    call.move(a0, s0);
-    if (call.callGuest(8, kElevatorClearHits, kLevel7ElevatorsCleared)) return;
+    if (call.callGuest(8, kElevatorClearHits, kLevel7ElevatorsCleared, {argIn64(a0, call.reg64(s0))})) return;
 level7ElevatorsCleared:
     {
         const uint32_t s0Value15 = self + 0x162e00u;
@@ -15025,8 +14593,7 @@ level7ElevatorsCleared:
     }
     if (call.callGuest(8, kClapperCheck, kLevel7ClappersChecked)) return;
 level7ClappersChecked:
-    call.move(a0, s0);
-    if (call.callGuest(8, kClapperClearHits, kLevel7ClappersCleared)) return;
+    if (call.callGuest(8, kClapperClearHits, kLevel7ClappersCleared, {argIn64(a0, call.reg64(s0))})) return;
 level7ClappersCleared:
     call.leave(a0, 0x1a0000);
     goto debris;
@@ -15049,17 +14616,15 @@ level10:
     }
     if (call.callGuest(8, kElevatorCheck, kLevel10ElevatorsChecked)) return;
 level10ElevatorsChecked:
-    call.move(a0, s0);
-    if (call.callGuest(8, kElevatorClearHits, kLevel10ElevatorsCleared)) return;
+    if (call.callGuest(8, kElevatorClearHits, kLevel10ElevatorsCleared, {argIn64(a0, call.reg64(s0))})) return;
 level10ElevatorsCleared:
     call.leave(a0, 0x1a0000);
     goto debris;
 driveIn:
     {
         const uint32_t a0Value45 = self + 0x1aaab0u;
-        call.leave(a0, a0Value45);
+        if (call.callGuest(8, kUpdateDriveIn, kDriveInUpdated, {argIn(a0, a0Value45)})) return;
     }
-    if (call.callGuest(8, kUpdateDriveIn, kDriveInUpdated)) return;
 driveInUpdated:
     call.leave(a0, 0x1a0000);
     goto debris;
@@ -15100,9 +14665,8 @@ bossUpdate:
         fieldAt<&TheGame::vehicleLightsOn>(v0Value22 + 0x4160) = call.reg(a1);
         const uint32_t a0Value47 = self + 0x1ab420u;
         call.leave(v0, v0Value22);
-        call.leave(a0, a0Value47);
+        if (call.callGuest(8, kUpdateBoss, kBossUpdated, {argIn(a0, a0Value47)})) return;
     }
-    if (call.callGuest(8, kUpdateBoss, kBossUpdated)) return;
 bossUpdated:
      if (call.callGuest(8, kForceFieldUpdate, kLevelDone)) return;
 levelDone:
@@ -15111,9 +14675,8 @@ debris:
     {
         const uint64_t a0Value48 = call.reg64(a0) | 0xe670ull;
         const uint32_t a0Value49 = self + static_cast<uint32_t>(a0Value48);
-        call.leave(a0, a0Value49);
+        if (call.callGuest(8, kDebrisStuffUpdate, kDebrisUpdated, {argIn(a0, a0Value49)})) return;
     }
-    if (call.callGuest(8, kDebrisStuffUpdate, kDebrisUpdated)) return;
 debrisUpdated:
     {
         const uint32_t a0Value51 = self + 0x1b1e10u;

@@ -7,6 +7,8 @@ using tmb::decomp::as;
 using tmb::decomp::wide;
 using tmb::decomp::records::ResetObj;
 using tmb::decomp::records::Vehicle;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -440,15 +442,13 @@ gravitySize:
     call.leave(s0, 0x18);
     goto returnSize;
 gravity:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kSetGravity, kAfterSetGravity)) return;
+    if (call.callGuest(8, kSetGravity, kAfterSetGravity, {argIn(a0, sdata->game)})) return;
 afterSetGravity:
     call.move(v0, s0);
     goto finish;
 groundHeight:
     f[12] = as<ResetObj>(call.reg(s1) - 0x10dc)->groundHeight;
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight)) return;
+    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight, {argIn(a0, sdata->game)})) return;
 afterSetDefaultGroundHeight:
     call.move(v0, s0);
     goto finish;
@@ -456,24 +456,21 @@ traffic:
     {
         f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity0;
         const uint32_t a0Value3 = call.reg(v0) + 0x154e30u;
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
 afterSetTrafficDensity1:
     {
         const uint32_t game2 = sdata->game;
         f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity1;
         const uint32_t a0Value5 = game2 + 0x155060u;
         call.leave(v0, game2);
-        call.leave(a0, a0Value5);
+        if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2, {argIn(a0, a0Value5)})) return;
     }
-    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2)) return;
 afterSetTrafficDensity2:
     call.move(v0, s0);
     goto finish;
 common:
-    call.move(a1, s1);
-    if (call.callGuest(8, kResetcomReadKey, kAfterReadKey)) return;
+    if (call.callGuest(8, kResetcomReadKey, kAfterReadKey, {argIn64(a1, call.reg64(s1))})) return;
 afterReadKey:
     call.move(s0, v0);
 returnSize:
@@ -782,10 +779,7 @@ afterViewSetBgColor1:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
     f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
     f[15] = f[13];
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xec));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf0));
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xf4));
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms1)) return;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms1, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0xec)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0xf0)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0xf4))})) return;
 afterFogSetFogParms1:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x108);
@@ -827,24 +821,20 @@ afterPlightSetParaLight1:
         f[12] = call.read<uint32_t>(call.reg(s0) + 0x14c);
         const uint32_t a0Value4 = game2 + 0x154e30u;
         call.leave(v0, game2);
-        call.leave(a0, a0Value4);
+        if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1, {argIn(a0, a0Value4)})) return;
     }
-    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
 afterSetTrafficDensity1:
     {
         const uint32_t game3 = sdata->game;
         f[12] = call.read<uint32_t>(call.reg(s0) + 0x150);
         const uint32_t a0Value6 = game3 + 0x155060u;
         call.leave(v0, game3);
-        call.leave(a0, a0Value6);
+        if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2, {argIn(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2)) return;
 afterSetTrafficDensity2:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
     f[13] = f[20];
-    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x154));
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD1)) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD1, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x154))})) return;
 afterViewSetTOD1:
     call.leave(v0, 1);
     goto finish;
@@ -940,10 +930,7 @@ afterViewSetBgColor2:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
     f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
     f[15] = f[13];
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xec));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf0));
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xf4));
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms2)) return;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms2, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0xec)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0xf0)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0xf4))})) return;
 afterFogSetFogParms2:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x108);
@@ -984,9 +971,7 @@ afterPlightSetParaLight2:
 afterPlightUpdateParaLights1:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
     f[13] = f[20];
-    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x154));
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD2)) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD2, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV10), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x154))})) return;
 afterViewSetTOD2:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
 afterHoserGetHoserInfo1:
@@ -1110,10 +1095,7 @@ afterViewSetBgColor3:
     f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
     f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
     f[15] = call.read<uint32_t>(call.reg(s0) + 0xec);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xf0));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf4));
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xf8));
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms3)) return;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms3, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0xf0)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0xf4)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0xf8))})) return;
 afterFogSetFogParms3:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x108);
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x10c);
@@ -1154,9 +1136,7 @@ afterPlightSetParaLight3:
 afterPlightUpdateParaLights2:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x15c);
     f[13] = f[20];
-    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV12);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x158));
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD3)) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD3, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV12), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x158))})) return;
 afterViewSetTOD3:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
 afterHoserGetHoserInfo2:
@@ -1279,10 +1259,7 @@ afterViewSetBgColor4:
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x1a4);
     f[14] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
     f[15] = call.read<uint32_t>(call.reg(s0) + 0x1ac);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4));
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8));
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms4)) return;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms4, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8))})) return;
 afterFogSetFogParms4:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c8);
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x1cc);
@@ -1323,9 +1300,7 @@ afterPlightSetParaLight4:
 afterPlightUpdateParaLights3:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
     f[13] = f[20];
-    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x218));
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD4)) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD4, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x218))})) return;
 afterViewSetTOD4:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
 afterHoserGetHoserInfo3:
@@ -1450,10 +1425,7 @@ afterViewSetBgColor5:
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x1a4);
     f[14] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
     f[15] = call.read<uint32_t>(call.reg(s0) + 0x1ac);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4));
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8));
-    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms5)) return;
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms5, {argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0)), argIn(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4)), argIn(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8))})) return;
 afterFogSetFogParms5:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c8);
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x1cc);
@@ -1494,9 +1466,7 @@ afterPlightSetParaLight5:
 afterPlightUpdateParaLights4:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
     f[13] = f[20];
-    call.leave(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x218));
-    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD5)) return;
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD5, {argIn(a1, as<ResetOldStyleReadFrame>(call.sp())->todArgV13), argIn(a0, call.read<uint32_t>(call.reg(s0) + 0x218))})) return;
 afterViewSetTOD5:
      if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo4)) return;
 afterHoserGetHoserInfo4:
@@ -1527,8 +1497,7 @@ v14Hoser:
             break;
         if (call.checkpoint(32, kV14Hoser)) return;
     }
-    call.leave(a0, as<ResetOldStyleReadFrame>(call.sp())->colorsV14);
-    if (call.callGuest(8, kCsColorLoad, kAfterLoad)) return;
+    if (call.callGuest(8, kCsColorLoad, kAfterLoad, {argIn(a0, as<ResetOldStyleReadFrame>(call.sp())->colorsV14)})) return;
 afterLoad:
     call.leave(v0, 1);
     goto finish;
@@ -1592,11 +1561,8 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
         {
             const uint64_t s0Value = call.reg64(s0);
             const uint32_t a2Value = sym::o__ti8resetcom;
-            call.leave64(a0, s0Value);
-            call.leave(a1, 0x4fac60u);
-            call.leave(a2, a2Value);
+            if (call.callGuest(8, kRttisi, kAfterRttisi, {argIn64(a0, s0Value), argIn(a1, 0x4fac60u), argIn(a2, a2Value)})) return;
         }
-        if (call.callGuest(8, kRttisi, kAfterRttisi)) return;
     }
 afterRttisi:
     call.move(v0, s0);

@@ -14,6 +14,8 @@ using tmb::decomp::records::FileStatus;
 using tmb::decomp::records::GameBss;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::Infile;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -513,17 +515,13 @@ TMB_ROUTINE(0x1c3100, "fileCdRead__FllPc", calls, v0)
         const uint32_t first = call.reg(a0);
         call.leave(v0, first);
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.leave(a0, call.reg(a1));
-        call.leave(a3, sym::cdReadMode);
-        call.leave(a1, first);
-        if (call.callGuest(8, kSceCdRead, kRead))
+        if (call.callGuest(8, kSceCdRead, kRead, {argIn(a0, call.reg(a1)), argIn(a3, sym::cdReadMode), argIn(a1, first)}))
             return;
         [[fallthrough]];
     }
     case kRead:
         call.move(s0, v0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, kSceCdSync, kSynced))
+        if (call.callGuest(8, kSceCdSync, kSynced, {argIn(a0, 0)}))
             return;
         [[fallthrough]];
     case kSynced:
@@ -557,8 +555,7 @@ TMB_ROUTINE(0x1c2480, "fileWritef__FPcPvi", calls, v0)
         call.open64(0x40, {{s1, 0x10}, {s2, 0x20}, {s0, 0}, {ra, 0x30}});
         call.move(s1, a1);
         call.move(s2, a2);
-        call.leave(a1, 0x602);
-        if (call.callGuest(8, kSceOpen, kOpened))
+        if (call.callGuest(8, kSceOpen, kOpened, {argIn(a1, 0x602)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -569,14 +566,11 @@ TMB_ROUTINE(0x1c2480, "fileWritef__FPcPvi", calls, v0)
             call.leave(v0, 0xfffffffeu);
             break;
         }
-        call.move(a2, s2);
-        call.move(a0, s0);
-        if (call.callGuest(8, kSceWrite, kWritten))
+        if (call.callGuest(8, kSceWrite, kWritten, {argIn64(a2, call.reg64(s2)), argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kWritten:
-        call.move(a0, s0);
-        if (call.callGuest(8, kSceClose, kClosed))
+        if (call.callGuest(8, kSceClose, kClosed, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kClosed:
@@ -609,8 +603,7 @@ TMB_ROUTINE(0x1c36a0, "fileGetTimeString__Fv", calls, v0)
     {
     case 0:
         call.open64(0x30, {{ra, 0x20}, {s0, 0x10}});
-        call.move(a0, sp);
-        if (call.callGuest(8, kSceCdReadClock, kRead))
+        if (call.callGuest(8, kSceCdReadClock, kRead, {argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kRead:
@@ -619,12 +612,7 @@ TMB_ROUTINE(0x1c36a0, "fileGetTimeString__Fv", calls, v0)
         if (sceCdReadClock != 0)
         {
             const uint32_t clock = call.sp();
-            call.leave(a1, kFormat);
-            call.leave(a2, as<FileGetTimeStringFrame>(clock)->clockHour);
-            call.leave(a3, as<FileGetTimeStringFrame>(clock)->clockMinute);
-            call.leave(a0, sym::globalTimeString);
-            call.leave(t0, as<FileGetTimeStringFrame>(clock)->clockSecond);
-            if (call.callGuest(8, kSprintf, kPrinted))
+            if (call.callGuest(8, kSprintf, kPrinted, {argIn(a1, kFormat), argIn(a2, as<FileGetTimeStringFrame>(clock)->clockHour), argIn(a3, as<FileGetTimeStringFrame>(clock)->clockMinute), argIn(a0, sym::globalTimeString), argIn(t0, as<FileGetTimeStringFrame>(clock)->clockSecond)}))
                 return;
         }
         [[fallthrough]];
@@ -877,10 +865,8 @@ searched:
     }
     {
         const uint64_t s1Value = call.reg64(s1);
-        call.leave(a0, 0x4f2130u);
-        call.leave64(a1, s1Value);
+        if (call.callGuest(8, kPrintf, kNotFoundPrinted, {argIn(a0, 0x4f2130u), argIn64(a1, s1Value)})) return;
     }
-    if (call.callGuest(8, kPrintf, kNotFoundPrinted)) return;
 notFoundPrinted:
     call.leave(v0, 0);
     goto done;
@@ -914,11 +900,7 @@ found:
 idle:
     call.leave(s3, bytes + 0x7ff);
 readTry:
-    call.move(a0, s5);
-    call.leave(a1, call.reg(s3) >> 11);
-    call.leave(a3, sym::cdReadMode);
-    call.move(a2, s6);
-    if (call.callGuest(8, kSceCdRead, kReadIssued)) return;
+    if (call.callGuest(8, kSceCdRead, kReadIssued, {argIn64(a0, call.reg64(s5)), argIn(a1, call.reg(s3) >> 11), argIn(a3, sym::cdReadMode), argIn64(a2, call.reg64(s6))})) return;
 readIssued:
     call.leave(a0, 0);
     if (call.reg64(v0) != 0)
@@ -935,9 +917,7 @@ readIssued:
         call.leave(s0, call.reg(s0) + 0x20f8);
         if (call.callGuest(8, kSceCdGetError, kErrorFetched)) return;
     errorFetched:
-        call.move(a0, s0);
-        call.move(a1, v0);
-        if (call.callGuest(8, kPrintf, kErrorPrinted)) return;
+        if (call.callGuest(8, kPrintf, kErrorPrinted, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
     errorPrinted:
          goto tryDone;
     }
@@ -960,9 +940,8 @@ readIssued:
             goto tryDone;
     }
     {
-        call.leave(a0, 0x4f2108u);
+        if (call.callGuest(8, kPrintf, kTryDone, {argIn(a0, 0x4f2108u)})) return;
     }
-    if (call.callGuest(8, kPrintf, kTryDone)) return;
 tryDone:
     call.move(v0, s4);
     if (call.reg64(s1) == 0)
@@ -1031,8 +1010,7 @@ TMB_ROUTINE(0x1c24e8, "fileInitializeCd__Fv", calls, none)
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kLib225d80, kFirstInit)) return;
 firstInit:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kLib2121d0, kRebootTry)) return;
+    if (call.callGuest(8, kLib2121d0, kRebootTry, {argIn(a0, 0)})) return;
     while (true)
     {
 rebootTry:
@@ -1051,23 +1029,19 @@ syncTried:
         if (call.checkpoint(32, kSyncTry)) return;
         goto syncTry;
     }
-    call.leave(a0, 0);
-    if (call.callGuest(8, kLib225d80, kSecondInit)) return;
+    if (call.callGuest(8, kLib225d80, kSecondInit, {argIn(a0, 0)})) return;
 secondInit:
     call.leave(s0, 2);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kLib2121d0, kCdInitDone)) return;
+    if (call.callGuest(8, kLib2121d0, kCdInitDone, {argIn(a0, 0)})) return;
 cdInitDone:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kLib212b10, kModeSet)) return;
+    if (call.callGuest(8, kLib212b10, kModeSet, {argIn(a0, 2)})) return;
 modeSet:
      if (call.callGuest(8, kLib226f18, kReset)) return;
 reset:
     while (true)
     {
 readyTry:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kLib2124b8, kReadyTried)) return;
+        if (call.callGuest(8, kLib2124b8, kReadyTried, {argIn(a0, 0)})) return;
     readyTried:
         if (call.reg64(v0) == call.reg64(s0))
             break;
@@ -1081,8 +1055,7 @@ treeMade:
     while (true)
     {
 readyAgain:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kLib2124b8, kReadyAgainTried)) return;
+        if (call.callGuest(8, kLib2124b8, kReadyAgainTried, {argIn(a0, 0)})) return;
     readyAgainTried:
         call.leave64(ra, as<FileInitializeCdFrame>(call.sp())->savedRa);
         if (call.reg64(v0) == call.reg64(s0))
@@ -1244,18 +1217,13 @@ clearToc:
         as<FileMakeDirTreeFrame>(call.sp())->queuedCount = 1u;
         call.leave(v0, 1);
         call.leave(v1, 0x4a0000);
-        call.leave(a0, 1);
-        call.leave(a1, 0x10);
-        call.leave(a2, sym::cdSectorBuffer.address);
+        if (call.callGuest(8, kFileCdRead, kVolumeRead, {argIn(a0, 1), argIn(a1, 0x10), argIn(a2, sym::cdSectorBuffer.address)})) return;
     }
-    if (call.callGuest(8, kFileCdRead, kVolumeRead)) return;
 volumeRead:
-    call.leave(a0, 0x9e);
-    if (call.callGuest(8, kFourCharsToInt, kRootExtent)) return;
+    if (call.callGuest(8, kFourCharsToInt, kRootExtent, {argIn(a0, 0x9e)})) return;
 rootExtent:
     as<FileMakeDirTreeFrame>(call.sp())->dirStart = call.reg(v0);
-    call.leave(a0, 0xa6);
-    if (call.callGuest(8, kFourCharsToInt, kRootSize)) return;
+    if (call.callGuest(8, kFourCharsToInt, kRootSize, {argIn(a0, 0xa6)})) return;
 rootSize:
     {
         a1Value = call.reg(v0) + 0x7ff;
@@ -1370,8 +1338,7 @@ record:
 extentRead:
     call.leave(s2, call.reg(s1) + 0x20);
     call.move(s6, v0);
-    call.leave(a0, call.reg(s1) + 0xa);
-    if (call.callGuest(8, kFourCharsToInt, kSizeRead)) return;
+    if (call.callGuest(8, kFourCharsToInt, kSizeRead, {argIn(a0, call.reg(s1) + 0xa)})) return;
 sizeRead:
     {
         const uint64_t s2Value = call.reg64(s2);
@@ -1426,10 +1393,8 @@ parentFound:
     {
         call.leave(v0, 0x4f0000);
         call.leave(v1, 0x490000);
-        call.leave(a0, 0x4f2168u);
-        call.leave(a1, sym::cdFileSystemToc.address);
+        if (call.callGuest(8, kPrintf, kMissPrinted, {argIn(a0, 0x4f2168u), argIn(a1, sym::cdFileSystemToc.address)})) return;
     }
-    if (call.callGuest(8, kPrintf, kMissPrinted)) return;
 missPrinted:
     tmb::decomp::lifted::ld128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
     goto entryMade;
@@ -2012,11 +1977,8 @@ notFound:
     {
         const uint64_t s7Value = call.reg64(s7);
         const uint32_t a2Value2 = call.reg(v0) + 0x6c00;
-        call.leave(a0, 0x4f21c0u);
-        call.leave64(a1, s7Value);
-        call.leave(a2, a2Value2);
+        if (call.callGuest(8, kPrintf, kMissPrinted, {argIn(a0, 0x4f21c0u), argIn64(a1, s7Value), argIn(a2, a2Value2)})) return;
     }
-    if (call.callGuest(8, kPrintf, kMissPrinted)) return;
 missPrinted:
     call.leave(v0, 0);
 done:
@@ -2618,17 +2580,13 @@ searched:
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, kNotFoundText);
-        call.move(a1, s0);
-        call.leave(a2, sym::cdFileSystemToc);
-        if (call.callGuest(8, kPrintf, kNotFoundPrinted)) return;
+        if (call.callGuest(8, kPrintf, kNotFoundPrinted, {argIn(a0, kNotFoundText), argIn64(a1, call.reg64(s0)), argIn(a2, sym::cdFileSystemToc)})) return;
     notFoundPrinted:
         call.leave(v0, 0);
         goto done;
     }
 found:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSceCdSync, kSynced)) return;
+    if (call.callGuest(8, kSceCdSync, kSynced, {argIn(a0, 0)})) return;
 synced:
     {
         const uint32_t s2Value = kRetryEvery;
@@ -2647,12 +2605,8 @@ read:
         const uint32_t a3Value = sym::cdReadMode;
         const uint32_t a1Value = call.reg(a1) + 0x7ff;
         const uint32_t a1Value2 = a1Value >> 11;
-        call.leave(a0, cdFileLsn);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, s3Value);
-        call.leave(a3, a3Value);
+        if (call.callGuest(8, kSceCdRead, kReadIssued, {argIn(a0, cdFileLsn), argIn(a1, a1Value2), argIn64(a2, s3Value), argIn(a3, a3Value)})) return;
     }
-    if (call.callGuest(8, kSceCdRead, kReadIssued)) return;
 readIssued:
     call.leave(a0, 0);
     if (call.reg64(v0) != 0)
@@ -2795,9 +2749,8 @@ haveDir:
     else
     {
         {
-            call.leave(a0, 0x4fb7c8u);
+            if (call.callGuest(8, kPrintf, kRootPrinted, {argIn(a0, 0x4fb7c8u)})) return;
         }
-        if (call.callGuest(8, kPrintf, kRootPrinted)) return;
     rootPrinted:
         call.leave(v0, call.read<uint16_t>((call.reg(dir) + 0x16)));
     }
@@ -2843,14 +2796,12 @@ entry:
     if (wide(flags) == 2ull)
     {
         {
-            call.leave(a0, 0x4fb7d8u);
+            if (call.callGuest(8, kPrintf, kDirNamePrinted, {argIn(a0, 0x4fb7d8u)})) return;
         }
-        if (call.callGuest(8, kPrintf, kDirNamePrinted)) return;
     dirNamePrinted:
         {
-            call.leave(a0, 0x4f21f0u);
+            if (call.callGuest(8, kPrintf, kDirTagPrinted, {argIn(a0, 0x4f21f0u)})) return;
         }
-        if (call.callGuest(8, kPrintf, kDirTagPrinted)) return;
     dirTagPrinted:
         call.leave(a0, call.read<uint32_t>(call.reg(s0)));
         call.leave(a1, call.reg(depth) + 1);
@@ -2876,11 +2827,8 @@ entry:
             const uint32_t a2Value3 = a2Value2 + 1;
             const uint32_t a2Value4 = a2Value3 << 11;
             call.leave(v1, cdFileSystemEntry2);
-            call.leave(a0, 0x4f2200u);
-            call.leave(a1, extent);
-            call.leave(a2, a2Value4);
+            if (call.callGuest(8, kPrintf, kFileSizePrinted, {argIn(a0, 0x4f2200u), argIn(a1, extent), argIn(a2, a2Value4)})) return;
         }
-        if (call.callGuest(8, kPrintf, kFileSizePrinted)) return;
     fileSizePrinted:
         call.leave(v0, call.read<uint16_t>((call.reg(dir) + 0x16)));
     }

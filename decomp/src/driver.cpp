@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/HierCsPool.h"
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/AiRecord.h"
 using tmb::decomp::records::AiRecord;
 #include "records/TheGame.h"
@@ -176,9 +178,7 @@ TMB_ROUTINE(0x126960, "driverUpdatePointInfo__6Driver", calls, none)
             return;
         [[fallthrough]];
     case kWay:
-        call.leave(a0, call.sp());
-        call.leave(a1, 0);
-        if (call.callGuest(8, kManhatDist2D, kDistance))
+        if (call.callGuest(8, kManhatDist2D, kDistance, {argIn(a0, call.sp()), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kDistance:
@@ -377,8 +377,7 @@ namespace
             call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
             call.leave(a1, call.sp());
             call.move(s0, a0);
-            call.leave(a2, as<Driver>(call.reg(s0))->goalGroup);
-            if (call.callGuest(8, kDriverGetLookAheadPos, lookedAhead))
+            if (call.callGuest(8, kDriverGetLookAheadPos, lookedAhead, {argIn(a2, as<Driver>(call.reg(s0))->goalGroup)}))
                 return;
         }
         if (call.from == 0 || call.from == lookedAhead)
@@ -550,9 +549,7 @@ TMB_ROUTINE(0x127c40, "driverCalcDistFromRoadCenter__6Driverb", calls, none)
                 call.leave(a2, a2Value);
             }
         }
-        call.move(a0, s0);
-        call.leave(a3, as<Driver>(driver)->vehicleCs + 0x10);
-        if (call.callGuest(8, kDriverCalcDistFromLine, kMeasured))
+        if (call.callGuest(8, kDriverCalcDistFromLine, kMeasured, {argIn64(a0, call.reg64(s0)), argIn(a3, as<Driver>(driver)->vehicleCs + 0x10)}))
             return;
     }
     as<Driver>(self)->distFromRoadCenter = call.ctx->fu[0];
@@ -724,20 +721,16 @@ TMB_ROUTINE(0x127e38, "driverGetNewPointInFrontOfVehicle__6DriverP7Vehicle", cal
             return;
         [[fallthrough]];
     case kNext:
-        call.move(a0, s0);
-        if (call.callGuest(8, kDriverCalcNextPointTurn, kTurn))
+        if (call.callGuest(8, kDriverCalcNextPointTurn, kTurn, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kTurn:
         as<Driver>(self)->usingLaneOffset = 0;
-        call.move(a0, s0);
-        if (call.callGuest(8, kDriverGetOffsetFromPoint, kOffset))
+        if (call.callGuest(8, kDriverGetOffsetFromPoint, kOffset, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kOffset:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kDriverUpdateNextPoint, kUpdated))
+        if (call.callGuest(8, kDriverUpdateNextPoint, kUpdated, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kUpdated:
@@ -785,8 +778,7 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
         call.move(a3, s1);
         if (!fromV0)
             call.leave(a2, group);
-        call.leave(a1, vehicle + 0x1d0);
-        return call.callGuest(8, kAttractGetClosestPointThisSideOfPlane, back);
+        return call.callGuest(8, kAttractGetClosestPointThisSideOfPlane, back, {argIn(a1, vehicle + 0x1d0)});
     };
     switch (call.from)
     {
@@ -801,9 +793,7 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
         call.move(s1, a1);
         if (count < 121)
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.leave(a1, as<Driver>(driver)->vehicle + 0x1d0);
-        call.leave(a0, as<Driver>(driver)->attractorPoints);
-        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGroup))
+        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kGroup, {argIn(a1, as<Driver>(driver)->vehicle + 0x1d0), argIn(a0, as<Driver>(driver)->attractorPoints)}))
             return;
         [[fallthrough]];
     }
@@ -831,9 +821,7 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
     }
     if (call.from != kUpdated)
     {
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kDriverUpdateNextPoint, kUpdated))
+        if (call.callGuest(8, kDriverUpdateNextPoint, kUpdated, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
             return;
     }
     const uint32_t driver = self;
@@ -882,16 +870,14 @@ TMB_ROUTINE(0x126a88, "driverGetInitialGuessNextPoint__6Driver", calls, none)
         call.leave(v0, 4);
         if (mode == 3)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kDriverGetFleeNextPoint, kFled))
+            if (call.callGuest(8, kDriverGetFleeNextPoint, kFled, {argIn64(a0, call.reg64(s0))}))
                 return;
             break;
         }
         call.leave(v0, 5);
         if (mode == 4)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kDriverGetCruiseNextPoint, kCruised))
+            if (call.callGuest(8, kDriverGetCruiseNextPoint, kCruised, {argIn64(a0, call.reg64(s0))}))
                 return;
             break;
         }
@@ -902,8 +888,7 @@ TMB_ROUTINE(0x126a88, "driverGetInitialGuessNextPoint__6Driver", calls, none)
                 return;
             break;
         }
-        call.leave(a1, 0);
-        if (call.callGuest(8, kDriverGetRandomNextPoint, kRandom))
+        if (call.callGuest(8, kDriverGetRandomNextPoint, kRandom, {argIn(a1, 0)}))
             return;
         break;
     }
@@ -952,8 +937,7 @@ TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
         }
         if (call.reg64(a1) == 0xffffffffffffffffull)
         {
-            call.move(a0, s0);
-            if (call.callGuest(8, kDriverGetInitialGuess, kGuessed))
+            if (call.callGuest(8, kDriverGetInitialGuess, kGuessed, {argIn64(a0, call.reg64(s0))}))
                 return;
         }
         else
@@ -972,9 +956,7 @@ TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
         }
         else
             as<Driver>(driver)->backtrackCount = 0;
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kDriverInitPointInfo, kInfo))
+        if (call.callGuest(8, kDriverInitPointInfo, kInfo, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     }
@@ -1129,8 +1111,7 @@ TMB_ROUTINE(0x125f38, "driverInitToPoint__6Driveri", calls, none)
             return;
     afterVehicleSetToPosition:
         // type: s0 AttractPoint
-        call.move(a0, s1);
-        if (call.callGuest(8, kDriverCalcNextPointTurn, kAfterDriverCalcNextPointTurn))
+        if (call.callGuest(8, kDriverCalcNextPointTurn, kAfterDriverCalcNextPointTurn, {argIn64(a0, call.reg64(s1))}))
             return;
     afterDriverCalcNextPointTurn:
         // type: s0 AttractPoint
@@ -1345,9 +1326,7 @@ afterDriverGetNextClosestPointToLookAheadPos:
     }
     if (wide(width) != 5ull)
         goto L_1275bc;
-    call.move(a1, s0);
-    call.move(a0, s3);
-    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist))
+    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3))}))
         return;
 afterMathfManhatDist:
     // type: s0 AttractPoint
@@ -1371,17 +1350,11 @@ loop1:
     }
     if (wide(v1Value) == call.reg64(s6))
     {
-        call.move(a0, s4);
-        call.move(a1, s3);
-        call.move(a2, s2);
-        call.leave(a3, 0xffffffffu);
-        if (call.callGuest(8, kDriverGetNextClosestPointToLookAheadPos, kAfterDriverGetNextClosestPointToLookAheadPos2))
+        if (call.callGuest(8, kDriverGetNextClosestPointToLookAheadPos, kAfterDriverGetNextClosestPointToLookAheadPos2, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s2)), argIn(a3, 0xffffffffu)}))
             return;
     afterDriverGetNextClosestPointToLookAheadPos2:
         call.move(s1, v0);
-        call.move(a1, s0);
-        call.move(a0, s3);
-        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist2))
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist2, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s3))}))
             return;
     afterMathfManhatDist2:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
@@ -1464,10 +1437,7 @@ TMB_ROUTINE(0x126850, "driverInitPointInfo__6DriverP8_fvector", calls, none)
     if (call.reg64(a1) != 0)
     {
         call.leave(s1, self + 0x10);
-        call.move(a2, a1);
-        call.move(a0, sp);
-        call.move(a1, s1);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn64(a2, call.reg64(a1)), argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s1))}))
             return;
     afterMathfSubVector:
         f[0] = as<DriverDriverInitPointInfoFrame>(call.sp())->wayY;
@@ -1475,10 +1445,7 @@ TMB_ROUTINE(0x126850, "driverInitPointInfo__6DriverP8_fvector", calls, none)
     else
     {
         call.leave(s1, self + 0x10);
-        call.move(a0, sp);
-        call.move(a1, s1);
-        call.leave(a2, self + 0x20);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s1)), argIn(a2, self + 0x20)}))
             return;
     afterMathfSubVector2:
         f[0] = as<DriverDriverInitPointInfoFrame>(call.sp())->wayY;
@@ -1517,9 +1484,7 @@ afterAtan2f:
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3))
         return;
 afterMathfSubVector3:
-    call.move(a0, sp);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D))
+    if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)}))
         return;
 afterMathfManhatDist2D:
     wayY2 = as<DriverDriverInitPointInfoFrame>(call.sp())->wayY;
@@ -1798,9 +1763,7 @@ L_128590:
         if (taken)
             goto L_128624;
     }
-    call.leave(a1, as<Driver>(self)->vehicle);
-    call.move(a0, s0);
-    if (call.callGuest(8, kDriverGetNewPointInFrontOfVehicle, kAfterDriverGetNewPointInFrontOfVehicle))
+    if (call.callGuest(8, kDriverGetNewPointInFrontOfVehicle, kAfterDriverGetNewPointInFrontOfVehicle, {argIn(a1, as<Driver>(self)->vehicle), argIn64(a0, call.reg64(s0))}))
         return;
 afterDriverGetNewPointInFrontOfVehicle:
     {
@@ -2009,9 +1972,7 @@ TMB_ROUTINE(0x1275e8, "driverCalcLookahead__6DriverP8_fvector", calls, none)
     }
     call.leave(a1, as<Driver>(driverSaved)->targetCs);
 L_1276dc:
-    call.move(a0, s2);
-    call.leave(a1, call.reg(a1) + 0x10);
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2))
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a0, call.reg64(s2)), argIn(a1, call.reg(a1) + 0x10)}))
         return;
 afterMathfCopyVector2:
     call.leave64(ra, as<DriverDriverCalcLookaheadFrame>(call.sp())->savedRa);
@@ -2108,8 +2069,7 @@ loop1:
     goto L_126c70;
 L_126b7c:
     // type: s2 AttractPoint
-    call.leave(a0, 0);
-    if (call.callGuest(8, kMathfRand, kAfterMathfRand))
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a0, 0)}))
         return;
 afterMathfRand:
     // type: s2 AttractPoint
@@ -2187,8 +2147,7 @@ loop2:
 afterAtan2f:
     // type: s2 AttractPoint
     as<DriverDriverGetRandomNextPointFrame>(call.sp())->heading = f[0];
-    call.move(a0, sp);
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle))
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle, {argIn64(a0, call.reg64(sp))}))
         return;
 afterBoundFAngle:
     // type: s2 AttractPoint
@@ -2323,9 +2282,7 @@ TMB_ROUTINE(0x1270a0, "driverGetNextClosestPointToLookAheadVector__6DriverP8_fve
         return;
 afterMathfSubVector:
     // type: s3 AttractPoint
-    call.move(a0, sp);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize))
+    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp))}))
         return;
 afterMathfNormalize:
     // type: s3 AttractPoint
@@ -2361,22 +2318,15 @@ loop1:
         return;
 afterMathfSubVector2:
     // type: s3 AttractPoint
-    call.move(a0, s0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize2))
+    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s0))}))
         return;
 afterMathfNormalize2:
     // type: s3 AttractPoint
-    call.move(a0, s0);
-    call.move(a1, sp);
-    call.move(a2, s0);
-    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3))
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s0))}))
         return;
 afterMathfSubVector3:
     // type: s3 AttractPoint
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist))
+    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
         return;
 afterMathfManhatDist:
     // type: s3 AttractPoint
@@ -2630,8 +2580,7 @@ loop1:
         }
     }
 loop2:
-    call.leave(a0, as<Driver>(driverSaved)->vehicle);
-    if (call.callGuest(8, kVehicleUpdateTurn, kAfterVehicleUpdateTurn))
+    if (call.callGuest(8, kVehicleUpdateTurn, kAfterVehicleUpdateTurn, {argIn(a0, as<Driver>(driverSaved)->vehicle)}))
         return;
 afterVehicleUpdateTurn:
     vehicle2 = as<Driver>(driverSaved)->vehicle;
@@ -2812,9 +2761,7 @@ afterMathfCopyVector:
     }
     if (static_cast<int64_t>(wide(nextPoint)) < 0)
     {
-        call.leave(a1, as<Driver>(self)->vehicle);
-        call.move(a0, s0);
-        if (call.callGuest(8, kDriverGetPointInFrontOfVehicle, kAfterDriverGetPointInFrontOfVehicle))
+        if (call.callGuest(8, kDriverGetPointInFrontOfVehicle, kAfterDriverGetPointInFrontOfVehicle, {argIn(a1, as<Driver>(self)->vehicle), argIn64(a0, call.reg64(s0))}))
             return;
     afterDriverGetPointInFrontOfVehicle:
         // type: s1 AttractPoint
@@ -2881,8 +2828,7 @@ L_1263a4:
     }
 L_1263c0:
     // type: s1 AttractPoint
-    call.move(a0, s0);
-    if (call.callGuest(8, kDriverGetInitialGuessNextPoint, kAfterDriverGetInitialGuessNextPoint))
+    if (call.callGuest(8, kDriverGetInitialGuessNextPoint, kAfterDriverGetInitialGuessNextPoint, {argIn64(a0, call.reg64(s0))}))
         return;
 afterDriverGetInitialGuessNextPoint:
     // type: s1 AttractPoint
@@ -2894,14 +2840,11 @@ afterDriverGetInitialGuessNextPoint:
         return;
 afterDriverGetOffsetFromPoint:
     // type: s1 AttractPoint
-    call.move(a1, s2);
-    call.move(a0, s0);
-    if (call.callGuest(8, kDriverInitPointInfo, kAfterDriverInitPointInfo))
+    if (call.callGuest(8, kDriverInitPointInfo, kAfterDriverInitPointInfo, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s0))}))
         return;
 afterDriverInitPointInfo:
     // type: s1 AttractPoint
-    call.move(a0, s0);
-    if (call.callGuest(8, kDriverUpdatePointInfo, kAfterDriverUpdatePointInfo))
+    if (call.callGuest(8, kDriverUpdatePointInfo, kAfterDriverUpdatePointInfo, {argIn64(a0, call.reg64(s0))}))
         return;
 afterDriverUpdatePointInfo:
     // type: s1 AttractPoint
@@ -3194,8 +3137,7 @@ loop1:
         }
     }
     // type: s3 AttractPoint
-    call.move(a0, s5);
-    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist2))
+    if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist2, {argIn64(a0, call.reg64(s5))}))
         return;
 afterMathfManhatDist2:
     // type: s3 AttractPoint
@@ -3301,8 +3243,7 @@ L_127408:
     // type: s3 AttractPoint
     if (call.reg64(s6) != 0)
     {
-        call.leave(a0, driverSaved + 0x10);
-        if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint2))
+        if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint2, {argIn(a0, driverSaved + 0x10)}))
             return;
     afterMathfHeadingFromPointToPoint2:
         // type: s3 AttractPoint
@@ -3508,8 +3449,7 @@ TMB_ROUTINE(0x126008, "driverUpdate__6Driver", calls, none)
             f[2] = sum;
         }
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kDriverUpdatePointInfo, kAfterDriverUpdatePointInfo))
+    if (call.callGuest(8, kDriverUpdatePointInfo, kAfterDriverUpdatePointInfo, {argIn64(a0, call.reg64(s0))}))
         return;
 afterDriverUpdatePointInfo:
     {
@@ -3552,8 +3492,7 @@ afterDriverUpdatePointInfo:
             as<Driver>(self)->sniping = 0;
             goto L_1260e4;
         }
-        call.move(a0, s0);
-        if (call.callGuest(8, kDriverMustSnipe, kAfterDriverMustSnipe))
+        if (call.callGuest(8, kDriverMustSnipe, kAfterDriverMustSnipe, {argIn64(a0, call.reg64(s0))}))
             return;
     afterDriverMustSnipe:
         as<Driver>(self)->sniping = call.reg(v0);
@@ -3687,8 +3626,7 @@ L_1261f4:
     as<Driver>(self)->speedRatio = speedRatio;
     if (wide(turning) != 0)
     {
-        call.move(a0, a2);
-        if (call.callGuest(8, kAiTurn, kAfterAiTurn))
+        if (call.callGuest(8, kAiTurn, kAfterAiTurn, {argIn64(a0, call.reg64(a2))}))
             return;
     afterAiTurn:
         {
@@ -3709,8 +3647,7 @@ L_1261f4:
     }
     else
     {
-        call.move(a0, a2);
-        if (call.callGuest(8, kAiMoveBetweenPoints, kAfterAiMoveBetweenPoints))
+        if (call.callGuest(8, kAiMoveBetweenPoints, kAfterAiMoveBetweenPoints, {argIn64(a0, call.reg64(a2))}))
             return;
     afterAiMoveBetweenPoints:
         movingBetweenPoints2 = as<Driver>(self)->movingBetweenPoints;
@@ -3721,9 +3658,7 @@ L_1261f4:
         }
         else
         {
-            call.move(a0, s0);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kDriverUpdateNextPoint, kAfterDriverUpdateNextPoint))
+            if (call.callGuest(8, kDriverUpdateNextPoint, kAfterDriverUpdateNextPoint, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)}))
                 return;
         afterDriverUpdateNextPoint:
             as<Driver>(self)->legFrames = 0;
@@ -3746,8 +3681,7 @@ L_1261f4:
     }
     else
     {
-        call.move(a0, a2);
-        if (call.callGuest(8, kAiPerform, kAfterAiPerform))
+        if (call.callGuest(8, kAiPerform, kAfterAiPerform, {argIn64(a0, call.reg64(a2))}))
             return;
     afterAiPerform:
         call.leave(a2, as<Driver>(self)->vehicle);
@@ -3759,8 +3693,7 @@ L_1261f4:
         if (taken)
             goto L_1262a4;
     }
-    call.move(a0, a2);
-    if (call.callGuest(8, kAiLineDrive, kAfterAiLineDrive))
+    if (call.callGuest(8, kAiLineDrive, kAfterAiLineDrive, {argIn64(a0, call.reg64(a2))}))
         return;
 afterAiLineDrive:
     call.leave(a2, as<Driver>(self)->vehicle);
@@ -3944,9 +3877,7 @@ L_126e3c:
             goto L_126e74;
         call.leave(a0, as<Driver>(driverSaved)->attractorPoints);
         // type: a0 AttractorPoints
-        call.move(a1, s5);
-        call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 24));
-        if (call.callGuest(8, kAttractGetRandomPositionInGroup, kAfterAttractGetRandomPositionInGroup))
+        if (call.callGuest(8, kAttractGetRandomPositionInGroup, kAfterAttractGetRandomPositionInGroup, {argIn64(a1, call.reg64(s5)), argIn(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 24))}))
             return;
     afterAttractGetRandomPositionInGroup:
         // type: s4 AttractPoint
@@ -4010,9 +3941,7 @@ loop1:
         if (taken)
             goto L_126f44;
     }
-    call.leave(a0, as<Driver>(driverSaved)->targetPos);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfDist2Squared, kAfterMathfDist2Squared))
+    if (call.callGuest(8, kMathfDist2Squared, kAfterMathfDist2Squared, {argIn(a0, as<Driver>(driverSaved)->targetPos), argIn64(a1, call.reg64(s0))}))
         return;
 afterMathfDist2Squared:
     // type: s0 AttractPoint
@@ -4099,8 +4028,7 @@ L_126f58:
 L_126f64:
     // type: s0 AttractPoint
     // type: s4 AttractPoint
-    call.leave(a1, as<Driver>(driverSaved)->targetPos);
-    if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kAfterAttractGetGroupTestPointIsIn))
+    if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kAfterAttractGetGroupTestPointIsIn, {argIn(a1, as<Driver>(driverSaved)->targetPos)}))
         return;
 afterAttractGetGroupTestPointIsIn:
     // type: s0 AttractPoint
@@ -4112,9 +4040,7 @@ afterAttractGetGroupTestPointIsIn:
     }
     else
     {
-        call.leave(a1, as<Driver>(driverSaved)->targetPos);
-        call.move(a0, s5);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn(a1, as<Driver>(driverSaved)->targetPos), argIn64(a0, call.reg64(s5))}))
             return;
     afterMathfCopyVector:
         // type: s0 AttractPoint
@@ -4124,9 +4050,7 @@ afterAttractGetGroupTestPointIsIn:
     }
     // type: s0 AttractPoint
     // type: s4 AttractPoint
-    call.move(a1, s5);
-    call.move(a2, s7);
-    if (call.callGuest(8, kAttractGetRandomPositionInGroup, kAfterAttractGetRandomPositionInGroup2))
+    if (call.callGuest(8, kAttractGetRandomPositionInGroup, kAfterAttractGetRandomPositionInGroup2, {argIn64(a1, call.reg64(s5)), argIn64(a2, call.reg64(s7))}))
         return;
 afterAttractGetRandomPositionInGroup2:
     // type: s0 AttractPoint
@@ -4212,8 +4136,7 @@ L_127004:
         }
         call.leave(a0, as<Driver>(driverSaved)->attractorPoints);
         // type: a0 AttractorPoints
-        call.leave(a1, as<Driver>(driverSaved)->targetPos);
-        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kAfterAttractGetGroupTestPointIsIn2))
+        if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kAfterAttractGetGroupTestPointIsIn2, {argIn(a1, as<Driver>(driverSaved)->targetPos)}))
             return;
     afterAttractGetGroupTestPointIsIn2:
         // type: s0 AttractPoint
@@ -4221,9 +4144,7 @@ L_127004:
         call.move(a0, s1);
         if (call.reg64(s7) == call.reg64(v0))
         {
-            call.leave(a1, as<Driver>(driverSaved)->targetPos);
-            call.move(a0, s5);
-            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3))
+            if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3, {argIn(a1, as<Driver>(driverSaved)->targetPos), argIn64(a0, call.reg64(s5))}))
                 return;
         afterMathfCopyVector3:
             // type: s0 AttractPoint
@@ -4233,8 +4154,7 @@ L_127004:
         }
         // type: s0 AttractPoint
         // type: s4 AttractPoint
-        call.move(a1, s5);
-        if (call.callGuest(8, kDriverCalcLookahead, kAfterDriverCalcLookahead))
+        if (call.callGuest(8, kDriverCalcLookahead, kAfterDriverCalcLookahead, {argIn64(a1, call.reg64(s5))}))
             return;
     afterDriverCalcLookahead:
         // type: s0 AttractPoint
@@ -4251,9 +4171,7 @@ L_127050:
         if (taken)
             goto L_127068;
     }
-    call.leave(a1, as<Driver>(driverSaved)->targetPos);
-    call.move(a0, s5);
-    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector4))
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector4, {argIn(a1, as<Driver>(driverSaved)->targetPos), argIn64(a0, call.reg64(s5))}))
         return;
 afterMathfCopyVector4:
     // type: s0 AttractPoint
@@ -4414,10 +4332,7 @@ TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
         call.leave(s0, call.sp() + offsetof(DriverDriverGetOffsetFromPointFrame, relativeWay));
         if (wide(drivingState) != call.reg64(v0))
             goto L_1266a4;
-        call.leave(a1, call.reg(a1) + 0x10);
-        call.leave(a2, call.reg(a2) + 0x10);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn(a1, call.reg(a1) + 0x10), argIn(a2, call.reg(a2) + 0x10), argIn64(a0, call.reg64(s0))}))
             return;
     afterMathfSubVector:
         // type: s4 AttractPoint
@@ -4546,10 +4461,7 @@ TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
         call.leave(s3, call.sp() + offsetof(DriverDriverGetOffsetFromPointFrame, sideOffset));
         if (call.reg64(v0) == 0)
             goto L_1266a0;
-        call.move(a1, s2);
-        call.move(a0, s3);
-        call.move(a2, s4);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3))
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s3)), argIn64(a2, call.reg64(s4))}))
             return;
     afterMathfSubVector3:
         // type: s4 AttractPoint
@@ -4614,9 +4526,7 @@ L_1266a4:
             return;
     afterMathfSetFVector2:
         // type: s4 AttractPoint
-        call.move(a0, sp);
-        call.move(a1, s2);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH))
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s2))}))
             return;
     afterMathfRotMatrixRPH:
         // type: s4 AttractPoint
@@ -4697,10 +4607,7 @@ L_1266a4:
             return;
     afterMathfSetFVector3:
         // type: s4 AttractPoint
-        call.move(a1, s2);
-        call.move(a0, sp);
-        call.move(a2, s3);
-        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2))
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(sp)), argIn64(a2, call.reg64(s3))}))
             return;
     afterMulTransVec2:
         // type: s4 AttractPoint
@@ -4723,9 +4630,7 @@ afterMathfSetFVector4:
     call.leave(a0, driverSaved + 0x10);
 L_126818:
     // type: s4 AttractPoint
-    call.move(a1, s4);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2))
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a1, call.reg64(s4)), argIn64(a2, call.reg64(s3))}))
         return;
 afterMathfAddVector2:
     // type: s4 AttractPoint
@@ -4866,20 +4771,14 @@ TMB_ROUTINE(0x128638, "driverCheckDrivingLOS__6Driver", calls, none)
         if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
             return;
     afterMathfSubVector:
-        call.move(a0, sp);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist))
+        if (call.callGuest(8, kMathfManhatDist, kAfterMathfManhatDist, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)}))
             return;
     afterMathfManhatDist:
         f[20] = f[0];
-        call.move(a0, sp);
-        call.move(a1, sp);
-        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize))
+        if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp))}))
             return;
     afterMathfNormalize:
-        call.leave(a0, driverSaved + 0x60);
-        call.move(a1, sp);
-        if (call.callGuest(8, kMathfMatrixFromNormal, kAfterMathfMatrixFromNormal))
+        if (call.callGuest(8, kMathfMatrixFromNormal, kAfterMathfMatrixFromNormal, {argIn(a0, driverSaved + 0x60), argIn64(a1, call.reg64(sp))}))
             return;
     afterMathfMatrixFromNormal:
         call.leave(v1, as<Driver>(driverSaved)->losProbeIndex);
@@ -4908,10 +4807,7 @@ L_1286c8:
         return;
 afterMathfSetFVector:
     call.leave(s3, call.sp() + offsetof(DriverDriverCheckDrivingLOSFrame, probeStartX));
-    call.leave(a0, driverSaved + 0x60);
-    call.move(a1, sp);
-    call.move(a2, s3);
-    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec))
+    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec, {argIn(a0, driverSaved + 0x60), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s3))}))
         return;
 afterMulTransVec:
     call.leave(a2, as<Driver>(driverSaved)->vehicle);
@@ -4947,10 +4843,7 @@ afterMathfSetFVector2:
 afterMulTransVec2:
     call.leave(a2, as<Driver>(driverSaved)->vehicle);
 L_128748:
-    call.move(a0, s3);
-    call.move(a1, s3);
-    call.leave(a2, call.reg(a2) + 0x1d0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector))
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s3)), argIn(a2, call.reg(a2) + 0x1d0)}))
         return;
 afterMathfAddVector:
     {
@@ -5002,37 +4895,26 @@ afterMathfAddVector:
         call.move(a1, sp);
         if (bozo::fcond(ctx))
         {
-            call.leave(a0, driverSaved + 0x60);
-            call.move(a2, s2);
-            if (call.callGuest(8, kMulTransVec, kAfterMulTransVec3))
+            if (call.callGuest(8, kMulTransVec, kAfterMulTransVec3, {argIn(a0, driverSaved + 0x60), argIn64(a2, call.reg64(s2))}))
                 return;
         afterMulTransVec3:
             call.leave(a2, as<Driver>(driverSaved)->vehicle);
             goto L_128810;
         }
-        call.leave(a2, call.reg(a0) + 0x1d0);
-        call.leave(a1, as<Driver>(driverSaved)->losTargetPos);
-        call.move(a0, s2);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2, {argIn(a2, call.reg(a0) + 0x1d0), argIn(a1, as<Driver>(driverSaved)->losTargetPos), argIn64(a0, call.reg64(s2))}))
             return;
     afterMathfSubVector2:
         call.leave(a2, as<Driver>(driverSaved)->vehicle);
     }
     else
     {
-        call.leave(a0, call.reg(a0) + 0xd0);
-        call.move(a1, sp);
-        call.move(a2, s2);
-        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec4))
+        if (call.callGuest(8, kMulTransVec, kAfterMulTransVec4, {argIn(a0, call.reg(a0) + 0xd0), argIn64(a1, call.reg64(sp)), argIn64(a2, call.reg64(s2))}))
             return;
     afterMulTransVec4:
         call.leave(a2, as<Driver>(driverSaved)->vehicle);
     }
 L_128810:
-    call.move(a0, s2);
-    call.move(a1, s2);
-    call.leave(a2, call.reg(a2) + 0x1d0);
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2))
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2)), argIn(a2, call.reg(a2) + 0x1d0)}))
         return;
 afterMathfAddVector2:
     {
@@ -5068,9 +4950,7 @@ afterHdLosTest:
         }
         else
         {
-            call.leave(a0, as<Driver>(driverSaved)->vehicle);
-            call.leave(a1, call.sp() + offsetof(DriverDriverCheckDrivingLOSFrame, losNormal));
-            if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope))
+            if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope, {argIn(a0, as<Driver>(driverSaved)->vehicle), argIn(a1, call.sp() + offsetof(DriverDriverCheckDrivingLOSFrame, losNormal))}))
                 return;
         afterTireIsDrivableSlope:
             call.leave(v1, 1);
@@ -5126,8 +5006,7 @@ afterHdLosTest:
                 goto afterMathfCopyVector2;
             call.leave(a0, 0);
             as<Driver>(driverSaved)->losBothSidesBlocked = call.reg(v0);
-            call.leave(a1, 1);
-            if (call.callGuest(8, kMathfRand, kAfterMathfRand))
+            if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a1, 1)}))
                 return;
         afterMathfRand:
             call.leave(v0, 0 < call.reg64(v0));
@@ -5170,9 +5049,7 @@ afterHdLosTest:
             goto afterMathfCopyVector2;
         }
     }
-    call.leave(a0, as<Driver>(driverSaved)->vehicle);
-    call.move(a1, s1);
-    if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope2))
+    if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope2, {argIn(a0, as<Driver>(driverSaved)->vehicle), argIn64(a1, call.reg64(s1))}))
         return;
 afterTireIsDrivableSlope2:
     call.leave64(ra, as<DriverDriverCheckDrivingLOSFrame>(call.sp())->savedRa);
@@ -5438,14 +5315,10 @@ L_127f8c:
     }
     else
     {
-        call.leave(a1, call.reg(s0) + 0x1d0);
-        call.move(a0, sp);
-        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
+        if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector, {argIn(a1, call.reg(s0) + 0x1d0), argIn64(a0, call.reg64(sp))}))
             return;
     afterMathfSubVector:
-        call.move(a0, sp);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kMathfDist2, kAfterMathfDist2))
+        if (call.callGuest(8, kMathfDist2, kAfterMathfDist2, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)}))
             return;
     afterMathfDist2:
         call.leave(at, 0x42c80000); // 100.0f
@@ -5454,26 +5327,21 @@ L_127f8c:
         call.leave(a0, call.reg(s0) + 0x1e0);
         if (bozo::fcond(ctx))
         {
-            call.leave(a1, 0);
-            if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint))
+            if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint, {argIn(a1, 0)}))
                 return;
         afterMathfHeadingFromPointToPoint:
             f[20] = f[0];
             call.leave(a0, as<Driver>(driverSaved)->vehicle);
             goto L_127ffc;
         }
-        call.move(a0, sp);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint2))
+        if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint2, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)}))
             return;
     afterMathfHeadingFromPointToPoint2:
         call.leave(a0, as<Driver>(driverSaved)->vehicle);
         f[20] = f[0];
     }
 L_127ffc:
-    call.leave(a0, call.reg(a0) + 0x1d0);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint3))
+    if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint3, {argIn(a0, call.reg(a0) + 0x1d0), argIn64(a1, call.reg64(s1))}))
         return;
 afterMathfHeadingFromPointToPoint3:
     call.leave(s4, 0);
@@ -5560,8 +5428,7 @@ afterBoundFAngle2:
     call.move(a0, sp);
     if (bozo::fcond(ctx))
     {
-        call.move(a1, s1);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector, {argIn64(a1, call.reg64(s1))}))
             return;
     afterMathfCopyVector:
         {
@@ -5602,9 +5469,7 @@ afterBoundFAngle2:
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], 0x43480000u));
             if (bozo::fcond(ctx))
             {
-                call.leave(a0, as<Driver>(driverSaved)->vehicle);
-                call.leave(a1, call.sp() + offsetof(DriverDriverGetPointInFrontOfVehicleFrame, losNormal));
-                if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope))
+                if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope, {argIn(a0, as<Driver>(driverSaved)->vehicle), argIn(a1, call.sp() + offsetof(DriverDriverGetPointInFrontOfVehicleFrame, losNormal))}))
                     return;
             afterTireIsDrivableSlope:
                 call.leave(v1, 1);
@@ -5727,9 +5592,7 @@ afterBoundFAngle3:
     call.leave(s0, call.sp() + offsetof(DriverDriverGetPointInFrontOfVehicleFrame, bestPointXY));
     if (bozo::fcond(ctx))
     {
-        call.move(a1, s1);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2))
+        if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
             return;
     afterMathfCopyVector2:
         // type: s1 AttractPoint
@@ -5757,9 +5620,7 @@ afterBoundFAngle3:
         f[0] = as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->angleOff;
         if (call.reg64(s0) == 0)
         {
-            call.leave(a0, as<Driver>(driverSaved)->vehicle);
-            call.leave(a1, call.sp() + offsetof(DriverDriverGetPointInFrontOfVehicleFrame, losResult));
-            if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope2))
+            if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope2, {argIn(a0, as<Driver>(driverSaved)->vehicle), argIn(a1, call.sp() + offsetof(DriverDriverGetPointInFrontOfVehicleFrame, losResult))}))
                 return;
         afterTireIsDrivableSlope2:
             // type: s1 AttractPoint

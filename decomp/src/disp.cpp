@@ -4,6 +4,8 @@
 #include "symbols.h"
 #include "records/VideoDec.h"
 using tmb::decomp::records::VideoDec;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/GifAdQword.h"
 #include "records/GifTag.h"
 using tmb::decomp::as;
@@ -47,9 +49,7 @@ namespace
         if (call.from != returned)
         {
             call.open64(0x10, {{ra, 0}});
-            call.leave64(a2, data);
-            call.leave(a1, gsRegister);
-            if (call.callGuest(8, kSetGIFad, returned))
+            if (call.callGuest(8, kSetGIFad, returned, {argIn64(a2, data), argIn(a1, gsRegister)}))
                 return;
         }
         call.close64(0x10, {{ra, 0}});
@@ -175,8 +175,7 @@ TMB_ROUTINE(0x1c1a10, "startDisplay__Fi", calls, none)
     {
         if (from != kAsked)
         {
-            call.leave(a0, 0);
-            if (call.callGuest(8, kAskField, kAsked))
+            if (call.callGuest(8, kAskField, kAsked, {argIn(a0, 0)}))
                 return;
         }
         const bool same = call.reg64(v0) == call.reg64(s0);
@@ -232,12 +231,7 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
         as<Display>(display)->createCleared = 0;
         as<Display>(display)->pageCount = call.reg(v1);
         as<Display>(display)->height = call.reg(t2);
-        call.leave(a1, 0);
-        call.leave(a2, 0x280);
-        call.leave(a3, 0x1c0);
-        call.leave(t0, 0);
-        call.leave(t1, 0);
-        if (call.callGuest(8, kSetDoubleBuffer, kSet))
+        if (call.callGuest(8, kSetDoubleBuffer, kSet, {argIn(a1, 0), argIn(a2, 0x280), argIn(a3, 0x1c0), argIn(t0, 0), argIn(t1, 0)}))
             return;
     }
     else if (call.from != kSet)
@@ -321,34 +315,13 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     }
     if (call.reg64(a3) != 0)
         goto finish;
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    call.leave(t0, 1);
-    call.leave(t1, 0);
-    call.leave(t2, 3);
-    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag1)) return;
+    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag1, {argIn(a1, 0), argIn(a2, 0), argIn(a3, 0), argIn(t0, 1), argIn(t1, 0), argIn(t2, 3)})) return;
 afterSetDMAscTag1:
-    call.move(a0, v0);
-    call.leave(a1, 0xe);
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    call.leave(t0, 0);
-    call.leave(t1, 0);
-    call.leave(t2, 0);
-    call.leave(t3, 2);
-    if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag1)) return;
+    if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag1, {argIn64(a0, call.reg64(v0)), argIn(a1, 0xe), argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0), argIn(t3, 2)})) return;
 afterSetGIFtag1:
-    call.move(a0, v0);
-    call.leave(a1, 0x1180);
-    call.leave(a2, 0xa);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kSetBITBLTBUF, kAfterSetBITBLTBUF)) return;
+    if (call.callGuest(8, kSetBITBLTBUF, kAfterSetBITBLTBUF, {argIn64(a0, call.reg64(v0)), argIn(a1, 0x1180), argIn(a2, 0xa), argIn(a3, 0)})) return;
 afterSetBITBLTBUF:
-    call.move(a0, v0);
-    call.leave(a1, 0x10);
-    call.leave(a2, 0x10);
-    if (call.callGuest(8, kSetTRXREG, kAfterSetTRXREG)) return;
+    if (call.callGuest(8, kSetTRXREG, kAfterSetTRXREG, {argIn64(a0, call.reg64(v0)), argIn(a1, 0x10), argIn(a2, 0x10)})) return;
 afterSetTRXREG:
     call.move(a0, v0);
     call.leave(a2, 0);
@@ -364,43 +337,16 @@ nextRow:
         while (true)
         {
     nextBlock:
-            call.leave(a2, 0);
-            call.leave(a3, 0);
-            call.leave(t0, 1);
-            call.leave(t1, 0);
-            call.leave(t2, 4);
-            if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag2)) return;
+            if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag2, {argIn(a2, 0), argIn(a3, 0), argIn(t0, 1), argIn(t1, 0), argIn(t2, 4)})) return;
         afterSetDMAscTag2:
-            call.move(a0, v0);
-            call.leave(a1, 0xe);
-            call.leave(a2, 1);
-            call.leave(a3, 0);
-            call.leave(t0, 0);
-            call.leave(t1, 0);
-            call.leave(t2, 0);
-            call.leave(t3, 2);
-            if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag2)) return;
+            if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag2, {argIn64(a0, call.reg64(v0)), argIn(a1, 0xe), argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0), argIn(t3, 2)})) return;
         afterSetGIFtag2:
-            call.leave(a3, call.reg(s0) << 4);
-            call.move(a0, v0);
-            call.leave(a1, 0);
-            call.move(a2, s3);
-            if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS)) return;
+            if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS, {argIn(a3, call.reg(s0) << 4), argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn64(a2, call.reg64(s3))})) return;
         afterSetTRXPOS:
             call.leave(s0, call.reg(s0) + 1);
-            call.move(a0, v0);
-            call.leave(a1, 0);
-            if (call.callGuest(8, kSetTRXDIR, kAfterSetTRXDIR)) return;
+            if (call.callGuest(8, kSetTRXDIR, kAfterSetTRXDIR, {argIn64(a0, call.reg64(v0)), argIn(a1, 0)})) return;
         afterSetTRXDIR:
-            call.move(a0, v0);
-            call.leave(a1, 0);
-            call.leave(a2, 0);
-            call.leave(a3, 2);
-            call.leave(t0, 0);
-            call.leave(t1, 0);
-            call.leave(t2, 0);
-            call.leave(t3, 0x40);
-            if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3)) return;
+            if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3, {argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn(a2, 0), argIn(a3, 2), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0), argIn(t3, 0x40)})) return;
         afterSetGIFtag3:
             {
                 const uint64_t tag = call.reg64(v0);
@@ -438,13 +384,7 @@ nextRow:
         goto nextRow;
     }
 finish:
-    call.leave(a1, 0);
-    call.leave(a2, 0);
-    call.leave(a3, 0);
-    call.leave(t0, 7);
-    call.leave(t1, 0);
-    call.leave(t2, 1);
-    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag4)) return;
+    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag4, {argIn(a1, 0), argIn(a2, 0), argIn(a3, 0), argIn(t0, 7), argIn(t1, 0), argIn(t2, 1)})) return;
 afterSetDMAscTag4:
     call.leave64(ra, as<DispSetTagsFrame>(call.sp())->savedRa);
     call.move(a0, v0);
@@ -501,9 +441,8 @@ TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
     if (wide(isFrameEnd) != 0)
     {
         {
-            call.leave(a0, sym::voBuf.address);
+            if (call.callGuest(8, kVoBufDecCount, kCounted, {argIn(a0, sym::voBuf.address)})) return;
         }
-        if (call.callGuest(8, kVoBufDecCount, kCounted)) return;
     counted:
         sdata->isFrameEnd = 0;
     }
@@ -748,8 +687,7 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     if (call.callGuest(8, kVideoDecSetState, kStateSet))
         return;
 stateSet:
-    call.move(a0, s0);
-    if (call.callGuest(8, kVoBufGetTag, kHaveTag)) return;
+    if (call.callGuest(8, kVoBufGetTag, kHaveTag, {argIn64(a0, call.reg64(s0))})) return;
 haveTag:
     call.move(s0, v0);
     tempflag_61 = sdata->tempflag_61;
@@ -765,25 +703,18 @@ haveTag:
         }
     }
 flush:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
 flushed:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
         const uint32_t chain = call.reg(s0) + 0x1ab40u;
-        call.leave(a0, chain);
+        if (call.callGuest(8, kLoadImage, kFirstHalf, {argIn(a0, chain)})) return;
     }
-    if (call.callGuest(8, kLoadImage, kFirstHalf)) return;
 firstHalf:
-    call.leave(a0, call.reg(s0) + 0x40);
-    if (call.callGuest(8, kLoadImage, kSecondHalf)) return;
+    if (call.callGuest(8, kLoadImage, kSecondHalf, {argIn(a0, call.reg(s0) + 0x40)})) return;
 secondHalf:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSyncedAgain)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSyncedAgain, {argIn(a0, 0), argIn(a1, 0)})) return;
 syncedAgain:
     ctx->pc = 0x1c1b0c;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
@@ -876,8 +807,7 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
     }
     if (wide(isCountVblank) == 0)
         goto playing;
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kPathsChecked)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kPathsChecked, {argIn(a1, 0)})) return;
 pathsChecked:
     sdata->handler_error = call.reg(v0);
     handler_error = sdata->handler_error;
@@ -888,8 +818,7 @@ pathsChecked:
             goto playing;
     }
     call.leave(s1, call.reg(v0) + 0x4a18); // voBuf
-    call.move(a0, s1);
-    if (call.callGuest(8, kVoBufGetTag, kGotTag)) return;
+    if (call.callGuest(8, kVoBufGetTag, kGotTag, {argIn64(a0, call.reg64(s1))})) return;
 gotTag:
     call.move(s0, v0);
     if (call.reg64(s0) == 0)
@@ -937,9 +866,7 @@ divide:
         }
         if (call.callGuest(8, kLoadImage, kSecondSent)) return;
     secondSent:
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSceGsSyncPath, kSecondDone)) return;
+        if (call.callGuest(8, kSceGsSyncPath, kSecondDone, {argIn(a0, 0), argIn(a1, 0)})) return;
     secondDone:
         call.leave(v1, 1);
         // type: s0 VoTag
@@ -963,9 +890,7 @@ oddField:
         call.leave(s2, 1);
         if (call.callGuest(8, kLoadImage, kFirstSent)) return;
     firstSent:
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSceGsSyncPath, kFirstDone)) return;
+        if (call.callGuest(8, kSceGsSyncPath, kFirstDone, {argIn(a0, 0), argIn(a1, 0)})) return;
     firstDone:
         // type: s0 VoTag
         as<VoTag>(call.reg(s0))->status = 0;

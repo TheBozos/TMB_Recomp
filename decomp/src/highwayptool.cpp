@@ -4,6 +4,8 @@
 #include "records/HighwayPointFileWay.h"
 using tmb::decomp::records::HighwayPointFile;
 using tmb::decomp::records::HighwayPointFileWay;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -103,9 +105,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     }
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
 afterName:
-    call.move(a0, sp);
-    call.leave(a1, 0x900000);
-    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead, {argIn64(a0, call.reg64(sp)), argIn(a1, 0x900000)})) return;
 afterRead:
     call.leave(v1, 0xfffffffe);
     {
@@ -142,8 +142,7 @@ afterRead:
     }
     call.leave(a0, 0x4e0000);
 report:
-    call.leave(a0, call.reg(a0) + 0x57b8);
-    if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing)) return;
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing, {argIn(a0, call.reg(a0) + 0x57b8)})) return;
 afterReportMissing:
     call.leave(v0, 0);
     goto finished;
@@ -188,9 +187,7 @@ checkVersion:
             call.leave(a0, 0x4e0000);
             call.leave(a2, 0x6100000);
         }
-        call.leave(a0, call.reg(a0) + 0x57d8);
-        call.leave64(a2, call.reg64(a2) | 0x2000ull);
-        if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion)) return;
+        if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion, {argIn(a0, call.reg(a0) + 0x57d8), argIn64(a2, call.reg64(a2) | 0x2000ull)})) return;
     afterReportVersion:
         call.leave(v0, 0);
         goto finished;

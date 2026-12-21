@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "records/Pedestrian_s_animConfig.h"
 using tmb::decomp::records::Pedestrian_s_animConfig;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/AttractPed.h"
 using tmb::decomp::records::AttractPed;
 #include "records/TheGame.h"
@@ -41,9 +43,7 @@ TMB_ROUTINE(0x187080, "_GLOBAL_$D$gShipHasDocked", calls, none)
         a0 = 4, a1 = 5
     };
     constexpr uint32_t kDestructor = 0x185c38; // ___17ErrantLoopManager
-    call.leave(a0, sym::gErrantLoopManager);
-    call.leave(a1, 2);
-    call.jumpGuest(kDestructor);
+    call.jumpGuest(kDestructor, {argIn(a0, sym::gErrantLoopManager), argIn(a1, 2)});
 }
 TMB_WAITS(0x187080);
 
@@ -56,8 +56,7 @@ TMB_ROUTINE(0x187090, "_GLOBAL_$I$gShipHasDocked", calls, none)
         a0 = 4
     };
     constexpr uint32_t kConstructor = 0x185c08; // __17ErrantLoopManager
-    call.leave(a0, sym::gErrantLoopManager);
-    call.jumpGuest(kConstructor);
+    call.jumpGuest(kConstructor, {argIn(a0, sym::gErrantLoopManager)});
 }
 TMB_WAITS(0x187090);
 
@@ -76,9 +75,7 @@ TMB_ROUTINE(0x135980, "_GLOBAL_$I$resetObj", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a1, 3);
-        call.leave(a0, sym::resetObj);
-        if (call.callGuest(8, kResetCtor, kBuilt))
+        if (call.callGuest(8, kResetCtor, kBuilt, {argIn(a1, 3), argIn(a0, sym::resetObj)}))
             return;
     }
     else if (call.from != kBuilt)
@@ -103,8 +100,7 @@ TMB_ROUTINE(0x163498, "_GLOBAL_$I$commandLinePageCars", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, sym::shellGame);
-        if (call.callGuest(8, kTheGameCtor, kGameBuilt))
+        if (call.callGuest(8, kTheGameCtor, kGameBuilt, {argIn(a0, sym::shellGame)}))
             return;
     }
     else if (call.from != kGameBuilt)
@@ -131,9 +127,7 @@ TMB_ROUTINE(0x163290, "_GLOBAL_$D$commandLinePageCars", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a1, 2);
-        call.leave(a0, sym::shellInfo);
-        if (call.callGuest(8, kShellDtor, kShellGone))
+        if (call.callGuest(8, kShellDtor, kShellGone, {argIn(a1, 2), argIn(a0, sym::shellInfo)}))
             return;
     }
     else if (call.from != kShellGone)
@@ -275,9 +269,7 @@ TMB_ROUTINE(0x142c08, "_GLOBAL_$D$hudInfo", calls, none)
     {
         if (from != kGone)
         {
-            call.leave(a1, 0);
-            call.move(a0, s0);
-            if (call.callGuest(8, kHudDtor, kGone))
+            if (call.callGuest(8, kHudDtor, kGone, {argIn(a1, 0), argIn64(a0, call.reg64(s0))}))
                 return;
         }
         const bool more = call.reg64(s0) != call.reg64(s1);
@@ -545,9 +537,8 @@ nextRecord:
     }
     {
         const uint32_t a0Value3 = self + 0x163470u;
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody)) return;
 afterGameBody:
     {
         const uint32_t a0Value4 = self + 0x19e2d0u;
@@ -668,15 +659,13 @@ nextBody:
     }
     {
         const uint32_t a0Value6 = self + 0x1b2a50u;
-        call.leave(a0, a0Value6);
+        if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager, {argIn(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager)) return;
 afterAmbientSoundManager:
     {
         const uint32_t a0Value8 = self + 0x1b3950u;
-        call.leave(a0, a0Value8);
+        if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound, {argIn(a0, a0Value8)})) return;
     }
-    if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound)) return;
     goto afterPhoneSound;
     call.leave(a0, self + call.reg(a0));
 afterPhoneSound:

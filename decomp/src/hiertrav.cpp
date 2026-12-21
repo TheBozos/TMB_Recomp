@@ -4,6 +4,8 @@
 #include "records/TexInfo.h"
 using tmb::decomp::records::HierAlpList;
 using tmb::decomp::records::TexInfo;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/HierChildList.h"
 #include "records/animtransform.h"
 #include "records/hiergroup.h"
@@ -349,8 +351,7 @@ nextNode:
             goto afterHierKillLocator;
         if (static_cast<int64_t>(call.reg64(v0)) >= 0)
             goto afterHierKillLocator;
-        call.leave64(a1, 0 | call.reg64(s5));
-        if (call.callGuest(8, kHierKillLocator, kAfterHierKillLocator)) return;
+        if (call.callGuest(8, kHierKillLocator, kAfterHierKillLocator, {argIn64(a1, 0 | call.reg64(s5))})) return;
     }
 afterHierKillLocator:
     // type: s0 HierScratchpad
@@ -428,8 +429,7 @@ transformNode:
     goto loadMatrix;
 burnManMatrixLoaded:
     // type: s0 HierScratchpad
-    call.leave(a0, call.reg(s5) + 0);
-    if (call.callGuest(8, kHierBurnManKludge, kAfterHierBurnManKludge)) return;
+    if (call.callGuest(8, kHierBurnManKludge, kAfterHierBurnManKludge, {argIn(a0, call.reg(s5) + 0)})) return;
 afterHierBurnManKludge:
     // type: s0 HierScratchpad
     call.leave(t0, as<hiergroup>(call.reg(s5))->childInfo);
@@ -504,8 +504,7 @@ objectNode:
     as<HierScratchpad>(call.reg(s0))->savedFp = call.reg64(fp);
     if (call.reg64(a0) != 0)
     {
-        call.leave(a1, as<hierobject>(call.reg(s5))->skeletonSet);
-        if (call.callGuest(8, kSkeletonTraverse, kAfterSkeletonTraverse)) return;
+        if (call.callGuest(8, kSkeletonTraverse, kAfterSkeletonTraverse, {argIn(a1, as<hierobject>(call.reg(s5))->skeletonSet)})) return;
     }
 afterSkeletonTraverse:
     // type: s0 HierScratchpad
@@ -640,8 +639,7 @@ linkAlpha:
     call.leave(t0, call.reg(t0) + 2);
     if (static_cast<int64_t>(call.reg64(gp)) > 0)
     {
-        call.leave(a3, as<HierScratchpad>(call.reg(s0))->texActivateArg);
-        if (call.callGuest(8, kTexmActivateTextureAsm, kAfterTexmActivateTextureAsm)) return;
+        if (call.callGuest(8, kTexmActivateTextureAsm, kAfterTexmActivateTextureAsm, {argIn(a3, as<HierScratchpad>(call.reg(s0))->texActivateArg)})) return;
     afterTexmActivateTextureAsm:
         // type: s0 HierScratchpad
         call.leave(a1, call.reg(a1) + 0x30);
@@ -719,8 +717,7 @@ afterPktAddVu1ObjAsm1:
     }
 kickDma:
     // type: s0 HierScratchpad
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kAfterFlushCache)) return;
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache, {argIn(a0, 0)})) return;
 afterFlushCache:
     // type: s0 HierScratchpad
     {
@@ -831,8 +828,7 @@ texturesQueued:
     }
 queueObjTextured:
     // type: s0 HierScratchpad
-    call.leave(a3, 1);
-    if (call.callGuest(8, kPktAddVu1ObjAsm, kAfterPktAddVu1ObjAsm2)) return;
+    if (call.callGuest(8, kPktAddVu1ObjAsm, kAfterPktAddVu1ObjAsm2, {argIn(a3, 1)})) return;
 afterPktAddVu1ObjAsm2:
     // type: s0 HierScratchpad
     {
@@ -1200,10 +1196,7 @@ popDone:
     goto finish;
 ctrlNode:
     // type: s0 HierScratchpad
-    call.leave(a0, call.reg(s5) + 0);
-    call.leave(a1, call.reg(s0) + 0x5c);
-    call.leave64(a2, call.reg64(s3) & 0xffffull);
-    if (call.callGuest(8, kHierCtrlNode, kAfterHierCtrlNode)) return;
+    if (call.callGuest(8, kHierCtrlNode, kAfterHierCtrlNode, {argIn(a0, call.reg(s5) + 0), argIn(a1, call.reg(s0) + 0x5c), argIn64(a2, call.reg64(s3) & 0xffffull)})) return;
 afterHierCtrlNode:
     // type: s0 HierScratchpad
     call.leave(s5, as<HierScratchpad>(call.reg(s0))->ctrlNext);
@@ -1211,10 +1204,7 @@ afterHierCtrlNode:
     goto nextNode;
 animTransNode:
     // type: s0 HierScratchpad
-    call.leave(a0, call.reg(s5) + 0);
-    call.leave(a1, call.reg(s7) + 0);
-    call.leave(a2, call.reg(s0) + 0x98);
-    if (call.callGuest(8, kHierAnimTransNode, kAfterHierAnimTransNode)) return;
+    if (call.callGuest(8, kHierAnimTransNode, kAfterHierAnimTransNode, {argIn(a0, call.reg(s5) + 0), argIn(a1, call.reg(s7) + 0), argIn(a2, call.reg(s0) + 0x98)})) return;
 afterHierAnimTransNode:
     // type: s0 HierScratchpad
     call.leave(t0, as<HierScratchpad>(call.reg(s0))->animTransOut);
@@ -1291,8 +1281,7 @@ lightNode:
     goto loadMatrix;
 lightCall:
     // type: s0 HierScratchpad
-    call.leave(a0, call.reg(s5) + 0);
-    if (call.callGuest(8, kHierLightNode, kAfterHierLightNode)) return;
+    if (call.callGuest(8, kHierLightNode, kAfterHierLightNode, {argIn(a0, call.reg(s5) + 0)})) return;
 afterHierLightNode:
     // type: s0 HierScratchpad
     if (call.checkpoint(32, kPopStack)) return;
@@ -1307,8 +1296,7 @@ particleNode:
     goto loadMatrix;
 particleCall:
     // type: s0 HierScratchpad
-    call.leave(a0, call.reg(s5) + 0);
-    if (call.callGuest(8, kHierParticleNode, kAfterHierParticleNode)) return;
+    if (call.callGuest(8, kHierParticleNode, kAfterHierParticleNode, {argIn(a0, call.reg(s5) + 0)})) return;
 afterHierParticleNode:
     // type: s0 HierScratchpad
     if (call.checkpoint(32, kPopStack)) return;

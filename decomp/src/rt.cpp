@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/GameData.h"
 using tmb::decomp::records::GameData;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 using tmb::decomp::records::Camera;
@@ -315,9 +317,8 @@ afterViewGetNumViews2:
         f[13] = 0;
         const uint64_t v0Value = call.reg64(v0);
         call.leave(at, 0x42200000);
-        call.leave64(a0, v0Value);
+        if (call.callGuest(8, kMotionBlurInit, kAfterInit, {argIn64(a0, v0Value)})) return;
     }
-    if (call.callGuest(8, kMotionBlurInit, kAfterInit)) return;
 afterInit:
     {
         const uint32_t game = sdata->game;
@@ -326,9 +327,8 @@ afterInit:
         fieldAt<&TheGame::returningToShell>(v0Value2 + 0x4028) = 0;
         call.leave(v0, v0Value2);
         call.leave(v1, 0x1b0000);
-        call.leave(a0, 0);
+        if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV, {argIn(a0, 0)})) return;
     }
-    if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV)) return;
 afterSceGsSyncV:
     {
         const uint32_t game2 = sdata->game;
@@ -362,14 +362,11 @@ afterSceGsSyncV:
 primeTimer:
      if (call.callGuest(8, kTimerEndOfRealTimeProcessing, kAfterTimerEndOfRealTimeProcessing1)) return;
 afterTimerEndOfRealTimeProcessing1:
-    call.move(a0, sp);
-    if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler1)) return;
+    if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler1, {argIn64(a0, call.reg64(sp))})) return;
 afterTimer1Handler1:
-    call.move(a0, sp);
-    if (call.callGuest(8, kTimerWaitForMinUpdateRate, kAfterTimerWaitForMinUpdateRate1)) return;
+    if (call.callGuest(8, kTimerWaitForMinUpdateRate, kAfterTimerWaitForMinUpdateRate1, {argIn64(a0, call.reg64(sp))})) return;
 afterTimerWaitForMinUpdateRate1:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kTimerSetFieldsLastFrame, kAfterTimerSetFieldsLastFrame)) return;
+    if (call.callGuest(8, kTimerSetFieldsLastFrame, kAfterTimerSetFieldsLastFrame, {argIn(a0, 1)})) return;
 afterTimerSetFieldsLastFrame:
     if (call.reg64(s7) != 0)
     {
@@ -407,12 +404,9 @@ nextPlayerInput:
     }
     if (wide(playerVehicles) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
+        if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad, {argIn64(a0, call.reg64(s0))})) return;
     afterInputGetPlayerPad:
-        call.move(a1, v0);
-        call.leave(a0, 0x100);
-        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput)) return;
+        if (call.callGuest(8, kInputGetInput, kAfterInputGetInput, {argIn64(a1, call.reg64(v0)), argIn(a0, 0x100)})) return;
     afterInputGetInput:
         {
             const bool c = call.reg64(v0) == 0;
@@ -471,8 +465,7 @@ springPads:
         while (true)
         {
     nextSpring:
-            call.leave(a1, 0x96);
-            if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation)) return;
+            if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation, {argIn(a1, 0x96)})) return;
         afterInputSetSpringSaturation:
             {
                 const uint32_t s0Value2 = call.reg(s0) + 1;
@@ -495,16 +488,14 @@ nextFrame:
     call.leave64(s5, call.reg64(s3) & 0x1ull);
     if (call.reg64(s5) != 0)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kViewGetDb, kAfterViewGetDb1)) return;
+        if (call.callGuest(8, kViewGetDb, kAfterViewGetDb1, {argIn(a0, 0)})) return;
     afterViewGetDb1:
         call.leave(a0, call.reg(v0) + 0x50);
     }
     else
     {
     evenFrameDb:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kViewGetDb, kAfterViewGetDb2)) return;
+        if (call.callGuest(8, kViewGetDb, kAfterViewGetDb2, {argIn(a0, 0)})) return;
     afterViewGetDb2:
         call.leave(a0, call.reg(v0) + 0x10);
     }
@@ -522,16 +513,12 @@ afterViewGetNumViews3:
     as<RtMainFrame>(call.sp())->earlyFrame = call.reg(v0);
     as<RtMainFrame>(call.sp())->nextFrameCount = call.reg(v1);
 nextView:
-    call.move(a0, s0);
-    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb3)) return;
+    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb3, {argIn64(a0, call.reg64(s0))})) return;
 afterViewGetDb3:
     call.move(s1, v0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kAfterFlushCache)) return;
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache, {argIn(a0, 0)})) return;
 afterFlushCache:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1, {argIn(a0, 0), argIn(a1, 0)})) return;
 afterSceGsSyncPath1:
     earlyFrame = as<RtMainFrame>(call.sp())->earlyFrame;
     call.leave(a0, earlyFrame);
@@ -543,10 +530,8 @@ afterSceGsSyncPath1:
         {
             const uint64_t a1Value2 = call.reg64(s3) ^ 0x1ull;
             const uint64_t a1Value3 = a1Value2 & 0x1ull;
-            call.leave64(a1, a1Value3);
-            call.leave(a2, 1);
+            if (call.callGuest(8, kIeGsPutDrawEnv, kAfterIeGsPutDrawEnv, {argIn64(a1, a1Value3), argIn(a2, 1)})) return;
         }
-        if (call.callGuest(8, kIeGsPutDrawEnv, kAfterIeGsPutDrawEnv)) return;
     afterIeGsPutDrawEnv:
         call.leave(a0, 0);
         goto swapped;
@@ -554,16 +539,11 @@ afterSceGsSyncPath1:
 swapBuffers:
      if (call.callGuest(8, kIeGs2CircuitOnOff, kAfterIeGs2CircuitOnOff)) return;
 afterIeGs2CircuitOnOff:
-    call.move(a2, v0);
-    call.move(a0, s1);
-    call.move(a1, s5);
-    call.leave(a3, 1);
-    if (call.callGuest(8, kIeGsSwapDBuffDc, kAfterIeGsSwapDBuffDc)) return;
+    if (call.callGuest(8, kIeGsSwapDBuffDc, kAfterIeGsSwapDBuffDc, {argIn64(a2, call.reg64(v0)), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s5)), argIn(a3, 1)})) return;
 afterIeGsSwapDBuffDc:
     call.leave(a0, 0);
 swapped:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2, {argIn(a1, 0)})) return;
 afterSceGsSyncPath2:
     call.leave(v0, 3);
     if (call.reg64(s2) == 3ull)
@@ -591,13 +571,8 @@ afterIeGsHalfTexelOffsetOnOff:
         const uint64_t s3Value = call.reg64(s3);
         const uint32_t viewCount3 = fieldAt<&Camera::viewCount>(v0Value11 + 0x43e0);
         call.leave(v0, v0Value11);
-        call.leave64(a0, s0Value3);
-        call.leave64(a1, view2);
-        call.leave64(a2, s3Value);
-        call.leave(a3, evenField);
-        call.leave(t0, viewCount3);
+        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1, {argIn64(a0, s0Value3), argIn64(a1, view2), argIn64(a2, s3Value), argIn(a3, evenField), argIn(t0, viewCount3)})) return;
     }
-    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1)) return;
 afterIeGsSetHalfOffsetDc1:
      goto afterIeGsSetHalfOffsetDc2;
 wholeOffset:
@@ -609,16 +584,10 @@ wholeOffset:
         // type: camera Camera
         const uint32_t viewCount4 = fieldAt<&Camera::viewCount>(camera + 0x43e0);
         call.leave(v0, camera);
-        call.leave64(a0, s0Value4);
-        call.leave64(a1, view3);
-        call.leave64(a2, s3Value2);
-        call.leave(a3, 0);
-        call.leave(t0, viewCount4);
+        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2, {argIn64(a0, s0Value4), argIn64(a1, view3), argIn64(a2, s3Value2), argIn(a3, 0), argIn(t0, viewCount4)})) return;
     }
-    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2)) return;
 afterIeGsSetHalfOffsetDc2:
-    call.move(a0, s0);
-    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate1)) return;
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate1, {argIn64(a0, call.reg64(s0))})) return;
 afterViewUpdate1:
     if (call.reg64(s3) != 0)
     {
@@ -632,8 +601,7 @@ afterViewUpdate1:
         call.leave(a0, sdata->game);
     }
 hudPosition:
-    call.move(a1, s0);
-    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition1)) return;
+    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition1, {argIn64(a1, call.reg64(s0))})) return;
 afterHudUpdateHUDPosition1:
     call.leave(v0, 1);
 scene:
@@ -650,8 +618,7 @@ afterHier2pFlushDma:
     call.move(s4, s1);
     goto afterScene;
 drawHier:
-    call.move(a0, s0);
-    if (call.callGuest(8, kHier, kAfterHier)) return;
+    if (call.callGuest(8, kHier, kAfterHier, {argIn64(a0, call.reg64(s0))})) return;
 afterHier:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
     if (call.reg64(s0) == 0)
@@ -671,8 +638,7 @@ particlesPrepped:
     }
     if (call.reg64(s0) != 0)
         goto secondPair;
-    call.leave(a0, 1);
-    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate2)) return;
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate2, {argIn(a0, 1)})) return;
 afterViewUpdate2:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
@@ -681,14 +647,11 @@ afterViewUpdate2:
             goto afterHudUpdateHUDPosition2;
     }
 hudPosition1:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition2)) return;
+    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition2, {argIn(a1, 1)})) return;
 afterHudUpdateHUDPosition2:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kHier2p, kAfterHier2p1)) return;
+    if (call.callGuest(8, kHier2p, kAfterHier2p1, {argIn(a0, 1)})) return;
 afterHier2p1:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate3)) return;
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate3, {argIn(a0, 0)})) return;
 afterViewUpdate3:
     call.leave(s1, call.reg(s0) + 1);
     goto viewDrawn;
@@ -700,8 +663,7 @@ secondPair:
     call.move(s4, s1);
     if (call.reg64(s0) != 2ull)
         goto afterScene;
-    call.leave(a0, 3);
-    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate4)) return;
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate4, {argIn(a0, 3)})) return;
 afterViewUpdate4:
     call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
@@ -710,14 +672,11 @@ afterViewUpdate4:
             goto afterHudUpdateHUDPosition3;
     }
 hudPosition3:
-    call.leave(a1, 3);
-    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition3)) return;
+    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition3, {argIn(a1, 3)})) return;
 afterHudUpdateHUDPosition3:
-    call.leave(a0, 3);
-    if (call.callGuest(8, kHier2p, kAfterHier2p2)) return;
+    if (call.callGuest(8, kHier2p, kAfterHier2p2, {argIn(a0, 3)})) return;
 afterHier2p2:
-    call.leave(a0, 2);
-    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate5)) return;
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate5, {argIn(a0, 2)})) return;
 afterViewUpdate5:
     call.leave(s1, call.reg(s0) + 1);
 viewDrawn:
@@ -734,9 +693,8 @@ afterSoundUpdate:
         const uint32_t game5 = sdata->game;
         const uint32_t a0Value3 = game5 + 0x1b37c0u;
         call.leave(v0, game5);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kUpdateLevelObjectSound, kAfterUpdateLevelObjectSound, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kUpdateLevelObjectSound, kAfterUpdateLevelObjectSound)) return;
 afterUpdateLevelObjectSound:
     doTweaks = sdata->doTweaks;
     call.leave(v0, doTweaks);
@@ -746,8 +704,7 @@ afterUpdateLevelObjectSound:
             goto updateGame;
          if (call.callGuest(8, kRtPauseRT, kAfterRtPauseRT)) return;
     afterRtPauseRT:
-        call.leave(a0, 0);
-        if (call.callGuest(8, kRtTimeToReturnToShell, kAfterRtTimeToReturnToShell1)) return;
+        if (call.callGuest(8, kRtTimeToReturnToShell, kAfterRtTimeToReturnToShell1, {argIn(a0, 0)})) return;
     afterRtTimeToReturnToShell1:
         if (call.reg64(v0) != 0)
         {
@@ -756,8 +713,7 @@ afterUpdateLevelObjectSound:
         }
     }
 updateGame:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kGameUpdate, kAfterUpdate)) return;
+    if (call.callGuest(8, kGameUpdate, kAfterUpdate, {argIn(a0, sdata->game)})) return;
 afterUpdate:
     call.leave(a1, sdata->game);
 viewParticles:
@@ -779,25 +735,21 @@ viewParticles:
         const uint32_t vehicle2 = call.reg(v0) + call.reg(a1);
         const uint32_t cs = as<Vehicle>(vehicle2)->cs;
         call.leave(v1, vehicle2);
-        call.leave(a1, cs);
+        if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport, {argIn(a1, cs)})) return;
     }
-    if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport)) return;
 afterParticleUpdateRainViewport:
-    call.move(a0, s0);
-    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw)) return;
+    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw, {argIn64(a0, call.reg64(s0))})) return;
 afterParticleDraw:
     if (call.reg64(s2) == call.reg64(s4))
     {
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kGameUpdateShadow, kAfterUpdateShadow)) return;
+        if (call.callGuest(8, kGameUpdateShadow, kAfterUpdateShadow, {argIn(a0, sdata->game)})) return;
     afterUpdateShadow:
         {
             const uint32_t game6 = sdata->game;
             const uint32_t a0Value5 = game6 + 0x163570u;
             call.leave(v0, game6);
-            call.leave(a0, a0Value5);
+            if (call.callGuest(8, kSkidMarksDraw, kAfterDraw, {argIn(a0, a0Value5)})) return;
         }
-        if (call.callGuest(8, kSkidMarksDraw, kAfterDraw)) return;
     }
 afterDraw:
     call.leave(a0, sdata->game);
@@ -820,14 +772,11 @@ afterDraw:
         call.leave(a0, sdata->game);
     }
 hud:
-    call.move(a1, s0);
-    if (call.callGuest(8, kHudUpdate, kAfterHudUpdate)) return;
+    if (call.callGuest(8, kHudUpdate, kAfterHudUpdate, {argIn64(a1, call.reg64(s0))})) return;
 afterHudUpdate:
      if (call.callGuest(8, kFontDmaFontData, kAfterFontDmaFontData)) return;
 afterFontDmaFontData:
-    call.move(a1, s0);
-    call.move(a0, s5);
-    if (call.callGuest(8, kMotionBlurDrawOverlay, kAfterDrawOverlay)) return;
+    if (call.callGuest(8, kMotionBlurDrawOverlay, kAfterDrawOverlay, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(s5))})) return;
 afterDrawOverlay:
     call.move(s0, s1);
     goto viewDone;
@@ -850,20 +799,16 @@ noViews:
         call.leave(s3, nextFrameCount);
     }
 frameEnd:
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3, {argIn(a1, 0)})) return;
 afterSceGsSyncPath3:
     call.leave(s3, as<RtMainFrame>(call.sp())->nextFrameCount);
     if (call.callGuest(8, kTimerEndOfRealTimeProcessing, kAfterTimerEndOfRealTimeProcessing2)) return;
 afterTimerEndOfRealTimeProcessing2:
-    call.move(a0, sp);
-    if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler2)) return;
+    if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler2, {argIn64(a0, call.reg64(sp))})) return;
 afterTimer1Handler2:
-    call.move(a0, sp);
-    if (call.callGuest(8, kTimerWaitForMinUpdateRate, kAfterTimerWaitForMinUpdateRate2)) return;
+    if (call.callGuest(8, kTimerWaitForMinUpdateRate, kAfterTimerWaitForMinUpdateRate2, {argIn64(a0, call.reg64(sp))})) return;
 afterTimerWaitForMinUpdateRate2:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kRtTimeToReturnToShell, kAfterRtTimeToReturnToShell2)) return;
+    if (call.callGuest(8, kRtTimeToReturnToShell, kAfterRtTimeToReturnToShell2, {argIn(a0, 1)})) return;
 afterRtTimeToReturnToShell2:
     call.leave(v1, 0x250000);
     if (call.reg64(v0) == 0)
@@ -886,11 +831,9 @@ afterRtTimeToReturnToShell2:
             if (c)
                 goto leave;
         }
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kSavePlayerCodes, kAfterSavePlayerCodes)) return;
+        if (call.callGuest(8, kSavePlayerCodes, kAfterSavePlayerCodes, {argIn(a0, sdata->game)})) return;
     afterSavePlayerCodes:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kCleanUpVehicles, kAfterCleanUpVehicles)) return;
+        if (call.callGuest(8, kCleanUpVehicles, kAfterCleanUpVehicles, {argIn(a0, sdata->game)})) return;
     afterCleanUpVehicles:
          if (call.callGuest(8, kAnimationRunGlobal, kAfterAnimationRunGlobal2)) return;
     }
@@ -993,12 +936,9 @@ count:
         goto playersDone;
     call.leave(s3, 0x250000);
 nextPlayer:
-    call.move(a0, s1);
-    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad, {argIn64(a0, call.reg64(s1))})) return;
 afterInputGetPlayerPad:
-    call.move(a1, v0);
-    call.leave(a0, 8);
-    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput)) return;
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput, {argIn64(a1, call.reg64(v0)), argIn(a0, 8)})) return;
 afterInputGetInput:
     {
         const bool c = call.reg64(v0) == 0;
@@ -1181,26 +1121,17 @@ pads:
     while (true)
     {
 nextPad:
-        call.move(a0, s1);
-        if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
+        if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad, {argIn64(a0, call.reg64(s1))})) return;
     afterInputGetPlayerPad:
         call.leave(s1, call.reg(s1) + 1);
         call.move(s0, v0);
-        call.leave(a2, 0);
-        call.leave(a3, 0);
-        call.leave(a1, 0);
-        call.move(a0, s0);
-        if (call.callGuest(8, kInputSetActuator, kAfterInputSetActuator)) return;
+        if (call.callGuest(8, kInputSetActuator, kAfterInputSetActuator, {argIn(a2, 0), argIn(a3, 0), argIn(a1, 0), argIn64(a0, call.reg64(s0))})) return;
     afterInputSetActuator:
-        call.move(a0, s0);
-        if (call.callGuest(8, kInputStopLgLargeActuatorEffect, kAfterInputStopLgLargeActuatorEffect)) return;
+        if (call.callGuest(8, kInputStopLgLargeActuatorEffect, kAfterInputStopLgLargeActuatorEffect, {argIn64(a0, call.reg64(s0))})) return;
     afterInputStopLgLargeActuatorEffect:
-        call.move(a0, s0);
-        if (call.callGuest(8, kInputStopLgSmallActuatorEffect, kAfterInputStopLgSmallActuatorEffect)) return;
+        if (call.callGuest(8, kInputStopLgSmallActuatorEffect, kAfterInputStopLgSmallActuatorEffect, {argIn64(a0, call.reg64(s0))})) return;
     afterInputStopLgSmallActuatorEffect:
-        call.move(a0, s0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation)) return;
+        if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
     afterInputSetSpringSaturation:
         {
             const uint32_t game2 = sdata->game;
@@ -1273,11 +1204,9 @@ TMB_ROUTINE(0x15bc68, "rtShutdown__Fv", calls, none)
     call.open64(0x10, {{ra, 0}});
      if (call.callGuest(8, kParticleKillAllFx, kAfterParticleKillAllFx)) return;
 afterParticleKillAllFx:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kGameTerminateAllBurningMen, kAfterGameTerminateAllBurningMen)) return;
+    if (call.callGuest(8, kGameTerminateAllBurningMen, kAfterGameTerminateAllBurningMen, {argIn(a0, sdata->game)})) return;
 afterGameTerminateAllBurningMen:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kSavePlayerState, kAfterSavePlayerState)) return;
+    if (call.callGuest(8, kSavePlayerState, kAfterSavePlayerState, {argIn(a0, sdata->game)})) return;
 afterSavePlayerState:
     {
         const uint32_t game = sdata->game;

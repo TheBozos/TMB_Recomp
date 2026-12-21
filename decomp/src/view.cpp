@@ -9,6 +9,8 @@ using tmb::decomp::records::GameConst;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::ViewDefRec;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/hierhead.h"
 using tmb::decomp::as;
 using tmb::decomp::wide;
@@ -978,9 +980,7 @@ TMB_ROUTINE(0x1fdc58, "viewToggleRearViewConfig__Fv", calls, none)
             return;
     }
     call.close64(0x10, {{ra, 0}});
-    call.leave(a0, 1);
-    call.leave(a1, 0);
-    call.jumpGuest(kViewToggleSplitScreen);
+    call.jumpGuest(kViewToggleSplitScreen, {argIn(a0, 1), argIn(a1, 0)});
 }
 TMB_RESUMES(0x1fdc58, 0x1fdc78u);
 TMB_WAITS(0x1fdc58);
@@ -1071,8 +1071,7 @@ TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
     }
     for (;;)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kViewGetDef, kGotDef))
+        if (call.callGuest(8, kViewGetDef, kGotDef, {argIn64(a0, call.reg64(s0))}))
             return;
     gotDef:
     // type: v0 ViewportDef
@@ -1122,30 +1121,21 @@ TMB_ROUTINE(0x1fe2c0, "viewComputeNormal__FP8_fvectorT0T0T0", calls, none)
         call.move(a1, a2);
         call.move(a2, s2);
         call.move(s1, a3);
-        call.move(a0, sp);
-        if (call.callGuest(8, kMathfSubVector, kFirst))
+        if (call.callGuest(8, kMathfSubVector, kFirst, {argIn64(a0, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kFirst:
         call.leave(s0, call.sp() + 0x10);
-        call.move(a1, s1);
-        call.move(a2, s2);
-        call.move(a0, s0);
-        if (call.callGuest(8, kMathfSubVector, kSecond))
+        if (call.callGuest(8, kMathfSubVector, kSecond, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s2)), argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kSecond:
         call.leave(s1, call.sp() + 0x20);
-        call.move(a2, s0);
-        call.move(a0, s1);
-        call.move(a1, sp);
-        if (call.callGuest(8, kMathfCrossProduct, kCrossed))
+        if (call.callGuest(8, kMathfCrossProduct, kCrossed, {argIn64(a2, call.reg64(s0)), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kCrossed:
-        call.move(a0, s3);
-        call.move(a1, s1);
-        if (call.callGuest(8, kMathfNormalize, kNormalized))
+        if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kNormalized:
@@ -1311,25 +1301,17 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
         call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 5);
         if (call.reg64(v0) != 0)
             goto noAa;
-        call.leave(a0, 1);
-        if (call.callGuest(8, kIeGsInitAA, kAaOn)) return;
+        if (call.callGuest(8, kIeGsInitAA, kAaOn, {argIn(a0, 1)})) return;
     aaOn:
         call.leave64(a1, call.reg64(s1) ^ 0x9ull);
         goto setDb;
     }
 noAa:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kIeGsInitAA, kAaOff)) return;
+    if (call.callGuest(8, kIeGsInitAA, kAaOff, {argIn(a0, 0)})) return;
 aaOff:
     call.leave64(a1, call.reg64(s1) ^ 0x9ull);
 setDb:
-    call.move(a0, s4);
-    call.leave(a1, 0 < call.reg64(a1));
-    call.move(a2, s3);
-    call.leave(a3, 2);
-    call.leave(t0, 0x31);
-    call.leave(t1, 1);
-    if (call.callGuest(8, kIeGsSetDefDBuffDc, kDbSet)) return;
+    if (call.callGuest(8, kIeGsSetDefDBuffDc, kDbSet, {argIn64(a0, call.reg64(s4)), argIn(a1, 0 < call.reg64(a1)), argIn64(a2, call.reg64(s3)), argIn(a3, 2), argIn(t0, 0x31), argIn(t1, 1)})) return;
 dbSet:
     call.leave(v0, 0x11);
     if (call.reg64(s1) == 0x11ull)
@@ -1676,9 +1658,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             element<&GameData::worldCtx>(cs + 0x24) = worldCtx2;
             call.write<uint32_t>(cs + 0x28, f[2]);
         }
-        call.leave(a0, cs + 0x10);
-        call.move(a1, fp);
-        if (call.callGuest(8, kHierSetCameraVehiclePos, kRearPlaced)) return;
+        if (call.callGuest(8, kHierSetCameraVehiclePos, kRearPlaced, {argIn(a0, cs + 0x10), argIn64(a1, call.reg64(fp))})) return;
     rearPlaced:
         call.leave(s4, worldContext + 0x30);
     }
@@ -1722,11 +1702,8 @@ ctxMatrix1:
         const uint32_t a0Value3 = worldContext + 0xb0;
         const uint64_t s2Value3 = call.reg64(s2);
         const uint32_t a1Value3 = viewInfo6 + 0x70;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a1Value3);
-        call.leave64(a2, s2Value3);
+        if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix2, {argIn(a0, a0Value3), argIn(a1, a1Value3), argIn64(a2, s2Value3)})) return;
     }
-    if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix2)) return;
 ctxMatrix2:
     {
         // worldToScreenMat;
@@ -1769,12 +1746,9 @@ clip:
     }
     if (call.callGuest(8, kVu0MulMatrix4x4, kFov)) return;
 fov:
-    call.move(a0, s6);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfTransposeMatrix, kTransposed)) return;
+    if (call.callGuest(8, kMathfTransposeMatrix, kTransposed, {argIn64(a0, call.reg64(s6)), argIn64(a1, call.reg64(s0))})) return;
 transposed:
-    call.move(a0, fp);
-    if (call.callGuest(8, kViewGetTrans, kHaveTrans)) return;
+    if (call.callGuest(8, kViewGetTrans, kHaveTrans, {argIn64(a0, call.reg64(fp))})) return;
 haveTrans:
     // type: s6 Vu1Constants 0x10
     positionX9 = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
@@ -2380,9 +2354,7 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     call.move(s0, a1);
     as<ViewSetRearViewPosFrame>(call.sp())->savedF20 = f[20];
     f[20] = f[12];
-    call.move(a0, sp);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kMemset, kCleared)) return;
+    if (call.callGuest(8, kMemset, kCleared, {argIn64(a0, call.reg64(sp)), argIn(a1, 0)})) return;
 cleared:
     call.leave64(ra, as<ViewSetRearViewPosFrame>(call.sp())->savedRa);
     if (call.reg64(s0) != 0)
@@ -2425,10 +2397,7 @@ rotate:
     as<ViewSetRearViewPosFrame>(call.sp())->angleRoll = 0;
     if (call.callGuest(8, kMathfRotMatrixPH, kRotated)) return;
 rotated:
-    call.move(a0, s0);
-    call.move(a1, sp);
-    call.leave(a2, call.sp() + offsetof(ViewSetRearViewPosFrame, turnedX));
-    if (call.callGuest(8, kMathfMulTransVec, kTurned)) return;
+    if (call.callGuest(8, kMathfMulTransVec, kTurned, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(sp)), argIn(a2, call.sp() + offsetof(ViewSetRearViewPosFrame, turnedX))})) return;
 turned:
     {
         {
@@ -2542,8 +2511,7 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     f[22] = f[13];
     f[20] = f[12];
     as<ViewSetFovFrame>(call.sp())->savedF21 = f[21];
-    call.leave(a0, call.sp() + offsetof(ViewSetFovFrame, eyePoint));
-    if (call.callGuest(8, kMemset, kCleared)) return;
+    if (call.callGuest(8, kMemset, kCleared, {argIn(a0, call.sp() + offsetof(ViewSetFovFrame, eyePoint))})) return;
 cleared:
     {
         f[21] = 0x3f800000u;
@@ -2607,12 +2575,8 @@ rightPlane:
             f[0] = asFloat;
         }
         call.leave(v0, v0Value5);
-        call.leave(a0, out2);
-        call.leave(a1, a1Value2);
-        call.leave64(a2, s1Value2);
-        call.leave64(a3, s2Value2);
+        if (call.callGuest(8, kViewComputeNormal, kLeftPlane, {argIn(a0, out2), argIn(a1, a1Value2), argIn64(a2, s1Value2), argIn64(a3, s2Value2)})) return;
     }
-    if (call.callGuest(8, kViewComputeNormal, kLeftPlane)) return;
 leftPlane:
     {
         const uint32_t width3 = as<ViewportDef>(definition)->width;
@@ -2639,12 +2603,8 @@ leftPlane:
         as<ViewSetFovFrame>(call.sp())->pointAX = asFloat3;
         call.leave(v0, v0Value7);
         call.leave(v1, highHalf);
-        call.leave64(a0, out4);
-        call.leave(a1, a1Value3);
-        call.leave64(a2, s2Value3);
-        call.leave64(a3, s1Value3);
+        if (call.callGuest(8, kViewComputeNormal, kTopPlane, {argIn64(a0, out4), argIn(a1, a1Value3), argIn64(a2, s2Value3), argIn64(a3, s1Value3)})) return;
     }
-    if (call.callGuest(8, kViewComputeNormal, kTopPlane)) return;
 topPlane:
     {
         const uint32_t width4 = as<ViewportDef>(definition)->width;
@@ -2668,12 +2628,8 @@ topPlane:
         as<ViewSetFovFrame>(call.sp())->pointBZ = pointBZ;
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value);
-        call.leave(a0, out3);
-        call.leave(a1, a1Value4);
-        call.leave64(a2, s1Value4);
-        call.leave64(a3, s2Value4);
+        if (call.callGuest(8, kViewComputeNormal, kBottomPlane, {argIn(a0, out3), argIn(a1, a1Value4), argIn64(a2, s1Value4), argIn64(a3, s2Value4)})) return;
     }
-    if (call.callGuest(8, kViewComputeNormal, kBottomPlane)) return;
 bottomPlane:
     {
         const uint32_t width5 = as<ViewportDef>(definition)->width;
@@ -2756,21 +2712,13 @@ halfAngle:
 screenMatrix:
     call.leave(s0, call.sp() + offsetof(ViewSetFovFrame, transposeScratch));
     definition = call.reg(s0);
-    call.move(a1, s5);
-    call.move(a0, s0);
-    if (call.callGuest(8, kMathfCopyMatrix, kFirstCopied)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kFirstCopied, {argIn64(a1, call.reg64(s5)), argIn64(a0, call.reg64(s0))})) return;
 firstCopied:
-    call.move(a0, s5);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfTransposeMatrix, kFirstTransposed)) return;
+    if (call.callGuest(8, kMathfTransposeMatrix, kFirstTransposed, {argIn64(a0, call.reg64(s5)), argIn64(a1, call.reg64(s0))})) return;
 firstTransposed:
-    call.move(a0, s0);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfCopyMatrix, kSecondCopied)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kSecondCopied, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s4))})) return;
 secondCopied:
-    call.move(a0, s4);
-    call.move(a1, s0);
-    if (call.callGuest(8, kMathfTransposeMatrix, kSecondTransposed)) return;
+    if (call.callGuest(8, kMathfTransposeMatrix, kSecondTransposed, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s0))})) return;
 secondTransposed:
     call.leave64(ra, as<ViewSetFovFrame>(call.sp())->savedRa);
     call.leave64(s5, as<ViewSetFovFrame>(call.sp())->savedS5);
@@ -2874,30 +2822,22 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
         if (wide(viewRearViewConfig) == 0)
         {
             sdata->viewRearSmallActive = call.reg(a0);
-            call.leave(a1, 1);
-            call.leave(a0, 0xe);
-            if (call.callGuest(8, kViewCreate, kSmallRear)) return;
+            if (call.callGuest(8, kViewCreate, kSmallRear, {argIn(a1, 1), argIn(a0, 0xe)})) return;
         smallRear:
             call.leave(a0, sdata->viewNumViews);
             goto blurInit;
         }
         sdata->viewRearLargeActive = call.reg(a0);
-        call.leave(a1, 0);
-        call.leave(a0, 0x10);
-        if (call.callGuest(8, kViewCreate, kLargeRearMain)) return;
+        if (call.callGuest(8, kViewCreate, kLargeRearMain, {argIn(a1, 0), argIn(a0, 0x10)})) return;
     largeRearMain:
-        call.leave(a0, 0xf);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kViewCreate, kLargeRear)) return;
+        if (call.callGuest(8, kViewCreate, kLargeRear, {argIn(a0, 0xf), argIn(a1, 1)})) return;
     largeRear:
         call.leave(a0, sdata->viewNumViews);
     }
     else
     {
         sdata->viewNumViews = call.reg(a0);
-        call.leave(a1, 0);
-        call.leave(a0, 0);
-        if (call.callGuest(8, kViewCreate, kSingle)) return;
+        if (call.callGuest(8, kViewCreate, kSingle, {argIn(a1, 0), argIn(a0, 0)})) return;
     single:
         call.leave(a0, sdata->viewNumViews);
     }
@@ -2922,9 +2862,7 @@ split:
     }
     if (wide(a0Value) == 1ull)
     {
-        call.leave(a0, 3);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewCreate, kFrom1)) return;
+        if (call.callGuest(8, kViewCreate, kFrom1, {argIn(a0, 3), argIn(a1, 0)})) return;
     from1:
         call.leave(a0, 4);
         goto createSecond;
@@ -2935,9 +2873,7 @@ split:
         if (c)
             goto split3;
     }
-    call.leave(a0, 4);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom2)) return;
+    if (call.callGuest(8, kViewCreate, kFrom2, {argIn(a0, 4), argIn(a1, 0)})) return;
 from2:
     call.leave(a0, 3);
     goto createSecond;
@@ -2948,9 +2884,7 @@ split3:
         if (c)
             goto split4;
     }
-    call.leave(a0, 1);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom3)) return;
+    if (call.callGuest(8, kViewCreate, kFrom3, {argIn(a0, 1), argIn(a1, 0)})) return;
 from3:
     call.leave(a0, 2);
     goto createSecond;
@@ -2961,9 +2895,7 @@ split4:
         if (c)
             goto split5;
     }
-    call.leave(a0, 2);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom4)) return;
+    if (call.callGuest(8, kViewCreate, kFrom4, {argIn(a0, 2), argIn(a1, 0)})) return;
 from4:
     call.leave(a0, 1);
     goto createSecond;
@@ -2974,9 +2906,7 @@ split5:
         if (c)
             goto split6;
     }
-    call.leave(a0, 7);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom5)) return;
+    if (call.callGuest(8, kViewCreate, kFrom5, {argIn(a0, 7), argIn(a1, 0)})) return;
 from5:
     call.leave(a0, 8);
     goto createSecond;
@@ -2987,9 +2917,7 @@ split6:
         if (c)
             goto split7;
     }
-    call.leave(a0, 8);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom6)) return;
+    if (call.callGuest(8, kViewCreate, kFrom6, {argIn(a0, 8), argIn(a1, 0)})) return;
 from6:
     call.leave(a0, 7);
     goto createSecond;
@@ -3000,14 +2928,11 @@ split7:
         if (c)
             goto split8;
     }
-    call.leave(a0, 5);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom7)) return;
+    if (call.callGuest(8, kViewCreate, kFrom7, {argIn(a0, 5), argIn(a1, 0)})) return;
 from7:
     call.leave(a0, 6);
 createSecond:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewCreate, kSecondView)) return;
+    if (call.callGuest(8, kViewCreate, kSecondView, {argIn(a1, 1)})) return;
 secondView:
     call.leave(a0, sdata->viewNumViews);
     goto blurInitSplit;
@@ -3018,13 +2943,9 @@ split8:
         if (c)
             goto blurInitSplit;
     }
-    call.leave(a0, 6);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewCreate, kFrom8)) return;
+    if (call.callGuest(8, kViewCreate, kFrom8, {argIn(a0, 6), argIn(a1, 0)})) return;
 from8:
-    call.leave(a0, 5);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewCreate, kFrom8Second)) return;
+    if (call.callGuest(8, kViewCreate, kFrom8Second, {argIn(a0, 5), argIn(a1, 1)})) return;
 from8Second:
     call.leave(a0, sdata->viewNumViews);
 blurInitSplit:

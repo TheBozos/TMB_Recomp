@@ -9,6 +9,7 @@ using tmb::decomp::wide;
 using tmb::decomp::records::Fb1Packet;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::ViewDefRec;
+using tmb::decomp::argIn;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -280,12 +281,9 @@ TMB_ROUTINE(0x1bd478, "drawOverlay__12MotionBlurAAii", calls, none)
     call.move(which, a0);
     if (wide(stat_enabled2) == 0)
         goto done;
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+    if (call.callGuest(8, kFlushCache, kFlushed, {argIn(a0, 0)})) return;
 flushed:
     {
         call.leave64(v0, 0x1000a020ull);

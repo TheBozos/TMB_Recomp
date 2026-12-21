@@ -2,6 +2,8 @@
 #include "symbols.h"
 #include "records/HierCsPool.h"
 using tmb::decomp::records::HierCsPool;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/HierHeadRef.h"
 #include "records/NgpFile.h"
 #include "records/hierhead.h"
@@ -61,13 +63,11 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
             break;
         call.move(a1, s1);
         as<HierCsPool>(cs)->drawMe = 1;
-        call.move(a0, s0);
-        if (call.callGuest(8, kHierSetCsEpNode, kNodeSet))
+        if (call.callGuest(8, kHierSetCsEpNode, kNodeSet, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kNodeSet:
-        call.move(a0, s0);
-        if (call.callGuest(8, kHierCsAddToCsList, kAdded))
+        if (call.callGuest(8, kHierCsAddToCsList, kAdded, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kAdded:
@@ -146,9 +146,7 @@ nextFile:
 afterGetNgpAddr:
     call.move(s1, v0);
     ngpFile = call.reg(s1);
-    call.move(a0, s3);
-    call.move(a1, s6);
-    if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile)) return;
+    if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s6))})) return;
 afterDbsRelocateViaPtrListFile:
     rootCount = as<NgpFile>(ngpFile)->rootCount;
     call.leave(t0, rootCount);
@@ -238,9 +236,8 @@ nextNode:
             const uint32_t v0Value5 = game + call.reg(v1);
             const uint32_t vehicleAnimInstance = fieldAt<&TheGame::vehicleAnimInstance>(v0Value5 + 0x3fd8);
             call.leave(v0, v0Value5);
-            call.leave(a1, vehicleAnimInstance);
+            if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance, {argIn(a1, vehicleAnimInstance)})) return;
         }
-        if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
     afterAnimationSetInstance:
         call.leave(t0, as<NgpFile>(ngpFile)->rootCount);
     }
@@ -617,8 +614,7 @@ lowIds:
         if (c)
             goto checkSky;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kViewSetWorldEpNode, kAfterViewSetWorldEpNode)) return;
+    if (call.callGuest(8, kViewSetWorldEpNode, kAfterViewSetWorldEpNode, {argIn64(a0, call.reg64(s0))})) return;
 afterViewSetWorldEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -631,21 +627,13 @@ checkSky:
         if (c)
             goto checkId19;
     }
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry1)) return;
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry1, {argIn64(a0, call.reg64(s0)), argIn(a1, 0)})) return;
 afterViewSetSkyEntry1:
-    call.move(a0, s0);
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry2)) return;
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry2, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)})) return;
 afterViewSetSkyEntry2:
-    call.move(a0, s0);
-    call.leave(a1, 2);
-    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry3)) return;
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry3, {argIn64(a0, call.reg64(s0)), argIn(a1, 2)})) return;
 afterViewSetSkyEntry3:
-    call.move(a0, s0);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry4)) return;
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry4, {argIn64(a0, call.reg64(s0)), argIn(a1, 3)})) return;
 afterViewSetSkyEntry4:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -668,8 +656,7 @@ checkId19:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kTdSetEpNode, kAfterTdSetEpNode)) return;
+    if (call.callGuest(8, kTdSetEpNode, kAfterTdSetEpNode, {argIn64(a0, call.reg64(s0))})) return;
 afterTdSetEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -683,9 +670,7 @@ highIds:
         if (c)
             goto checkFodder;
     }
-    call.leave(a0, sdata->game);
-    call.move(a1, s0);
-    if (call.callGuest(8, kVehicleParse, kAfterVehicleParse)) return;
+    if (call.callGuest(8, kVehicleParse, kAfterVehicleParse, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0))})) return;
 afterVehicleParse:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -698,9 +683,7 @@ checkFodder:
         if (c)
             goto checkPed;
     }
-    call.leave(a0, sdata->game);
-    call.move(a1, s0);
-    if (call.callGuest(8, kFodderParse, kAfterFodderParse)) return;
+    if (call.callGuest(8, kFodderParse, kAfterFodderParse, {argIn(a0, sdata->game), argIn64(a1, call.reg64(s0))})) return;
 afterFodderParse:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -713,8 +696,7 @@ checkPed:
         if (c)
             goto checkWeapon;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kAddPedEpNode, kAfterAddPedEpNode)) return;
+    if (call.callGuest(8, kAddPedEpNode, kAfterAddPedEpNode, {argIn64(a0, call.reg64(s0))})) return;
 afterAddPedEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -731,11 +713,8 @@ checkWeapon:
         const uint64_t a2Value3 = call.reg64(a2);
         const uint32_t a0Value6 = call.reg(v0) + 0x190c20u;
         const uint64_t node = call.reg64(s0);
-        call.leave(a0, a0Value6);
-        call.leave64(a1, a2Value3);
-        call.leave64(a2, node);
+        if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode, {argIn(a0, a0Value6), argIn64(a1, a2Value3), argIn64(a2, node)})) return;
     }
-    if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode)) return;
 afterAddWeaponEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -756,10 +735,8 @@ checkPickup:
     {
         const uint64_t s0Value2 = call.reg64(s0);
         const uint32_t a0Value8 = call.reg(v0) + 0x19be40u;
-        call.leave(a0, a0Value8);
-        call.leave64(a2, s0Value2);
+        if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode, {argIn(a0, a0Value8), argIn64(a2, s0Value2)})) return;
     }
-    if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode)) return;
 afterAddPickupEpNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -779,12 +756,8 @@ checkStand:
         const uint32_t a0Value10 = game2 + 0x19e0c0u;
         const uint64_t t0Value = call.reg64(t0);
         call.leave(v0, game2);
-        call.leave(a0, a0Value10);
-        call.leave64(a1, s0Value3);
-        call.leave64(a2, a3Value);
-        call.leave64(a3, t0Value);
+        if (call.callGuest(8, kAddStand, kAfterAddStand, {argIn(a0, a0Value10), argIn64(a1, s0Value3), argIn64(a2, a3Value), argIn64(a3, t0Value)})) return;
     }
-    if (call.callGuest(8, kAddStand, kAfterAddStand)) return;
 afterAddStand:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -794,9 +767,7 @@ checkDestruct:
     call.move(a1, a2);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, sdata->destructibles);
-        call.move(a2, s0);
-        if (call.callGuest(8, kAddDestruct, kAfterAddDestruct)) return;
+        if (call.callGuest(8, kAddDestruct, kAfterAddDestruct, {argIn(a0, sdata->destructibles), argIn64(a2, call.reg64(s0))})) return;
     afterAddDestruct:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -810,9 +781,7 @@ checkDestruct:
         if (c)
             goto checkFlagged;
     }
-    call.leave(a0, call.reg(a2) - 0x1b58);
-    call.move(a1, s0);
-    if (call.callGuest(8, kParticleParseTexture, kAfterParticleParseTexture)) return;
+    if (call.callGuest(8, kParticleParseTexture, kAfterParticleParseTexture, {argIn(a0, call.reg(a2) - 0x1b58), argIn64(a1, call.reg64(s0))})) return;
 afterParticleParseTexture:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -883,10 +852,7 @@ checkHud:
     call.leave(a1, call.reg(a0) >> 7);
     if (call.reg64(v0) != 0)
     {
-        call.move(a0, a2);
-        call.leave64(a1, call.reg64(a1) & 0x7ffull);
-        call.move(a2, s0);
-        if (call.callGuest(8, kParseHudElements, kAfterParseHudElements)) return;
+        if (call.callGuest(8, kParseHudElements, kAfterParseHudElements, {argIn64(a0, call.reg64(a2)), argIn64(a1, call.reg64(a1) & 0x7ffull), argIn64(a2, call.reg64(s0))})) return;
     afterParseHudElements:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -897,9 +863,7 @@ checkHud:
     call.leave(a1, call.reg(a2) - 0x2328);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, sdata->shell);
-        call.move(a2, s0);
-        if (call.callGuest(8, kAddEpNode, kAfterAddEpNode)) return;
+        if (call.callGuest(8, kAddEpNode, kAfterAddEpNode, {argIn(a0, sdata->shell), argIn64(a2, call.reg64(s0))})) return;
     afterAddEpNode:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -916,8 +880,7 @@ checkHud:
     call.move(a0, s0);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, a3);
-        if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit)) return;
+        if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit, {argIn64(a1, call.reg64(a3))})) return;
     afterJunkyardInit:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -936,9 +899,7 @@ checkHud:
     call.move(a1, a2);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, sdata->game);
-        call.move(a2, s0);
-        if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode)) return;
+        if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode, {argIn(a0, sdata->game), argIn64(a2, call.reg64(s0))})) return;
     afterPrisonAddNode:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -956,11 +917,8 @@ checkHud:
         const uint64_t a2Value4 = call.reg64(a2);
         const uint32_t a0Value12 = call.reg(v0) + 0x163070u;
         const uint64_t node2 = call.reg64(s0);
-        call.leave(a0, a0Value12);
-        call.leave64(a1, a2Value4);
-        call.leave64(a2, node2);
+        if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode, {argIn(a0, a0Value12), argIn64(a1, a2Value4), argIn64(a2, node2)})) return;
     }
-    if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode)) return;
 afterFreewayAddNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -971,8 +929,7 @@ checkSuburb:
     call.move(a0, s0);
     if (call.reg64(v0) != 0)
     {
-        call.move(a1, a3);
-        if (call.callGuest(8, kSuburbInit, kAfterSuburbInit)) return;
+        if (call.callGuest(8, kSuburbInit, kAfterSuburbInit, {argIn64(a1, call.reg64(a3))})) return;
     afterSuburbInit:
         call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
         call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -986,8 +943,7 @@ checkSuburb:
         if (c)
             goto checkHighway;
     }
-    call.move(a1, a3);
-    if (call.callGuest(8, kCityInit, kAfterCityInit)) return;
+    if (call.callGuest(8, kCityInit, kAfterCityInit, {argIn64(a1, call.reg64(a3))})) return;
 afterCityInit:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -1004,11 +960,8 @@ checkHighway:
         const uint64_t a2Value5 = call.reg64(a2);
         const uint32_t a0Value14 = call.reg(v0) + 0x1633e0u;
         const uint64_t node3 = call.reg64(s0);
-        call.leave(a0, a0Value14);
-        call.leave64(a1, a2Value5);
-        call.leave64(a2, node3);
+        if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode, {argIn(a0, a0Value14), argIn64(a1, a2Value5), argIn64(a2, node3)})) return;
     }
-    if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode)) return;
 afterHighwayLoopAddNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);
@@ -1049,8 +1002,7 @@ check0x297c:
         call.leave(sp, call.sp() + 0x20);
         return;
     }
-    call.move(a0, s0);
-    if (call.callGuest(8, kPrisonShipParseNode, kAfterPrisonShipParseNode)) return;
+    if (call.callGuest(8, kPrisonShipParseNode, kAfterPrisonShipParseNode, {argIn64(a0, call.reg64(s0))})) return;
 afterPrisonShipParseNode:
     call.leave64(ra, as<DbProcInteractiveFrame>(call.sp())->savedRa);
     call.leave64(s0, as<DbProcInteractiveFrame>(call.sp())->savedS0);

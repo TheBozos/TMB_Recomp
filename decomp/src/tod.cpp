@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/GameConst.h"
 using tmb::decomp::records::GameConst;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/ResetObj.h"
 using tmb::decomp::records::ResetObj;
 #include "records/GameData.h"
@@ -195,9 +197,7 @@ TMB_ROUTINE(0x1f8830, "_GLOBAL_$D$todLink", calls, none)
     {
         a0 = 4, a1 = 5
     };
-    call.leave(a1, 2);
-    call.leave(a0, sym::todLink);
-    call.jumpGuest(drw_kTodLinkListDtor);
+    call.jumpGuest(drw_kTodLinkListDtor, {argIn(a1, 2), argIn(a0, sym::todLink)});
 }
 TMB_WAITS(0x1f8830);
 
@@ -217,8 +217,7 @@ TMB_ROUTINE(0x1f8840, "_GLOBAL_$I$todLink", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, sym::todLink);
-        if (call.callGuest(8, drw_kTodLinkListCtor, kBuilt))
+        if (call.callGuest(8, drw_kTodLinkListCtor, kBuilt, {argIn(a0, sym::todLink)}))
             return;
     }
     else if (call.from != kBuilt)
@@ -375,9 +374,7 @@ TMB_ROUTINE(0x1f8698, "__12CTODLinkList", calls, v0)
     }
     for (;;)
     {
-        call.move(a1, s1);
-        call.move(a0, s0);
-        if (call.callGuest(8, drw_kClearNode, kCleared))
+        if (call.callGuest(8, drw_kClearNode, kCleared, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))}))
             return;
     cleared:
         call.leave(s1, call.reg(s1) + 0x14);
@@ -932,9 +929,8 @@ nextInfo:
             f[12] = f[23];
             f[13] = f[25];
             call.leave(v0, v0Value2);
-            call.leave64(a0, step4);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3, {argIn64(a0, step4)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue3)) return;
     afterTodCalculateValue3:
         {
             const uint32_t v1Value = call.reg(s1) + call.reg(s0);
@@ -952,10 +948,8 @@ nextInfo:
             call.leave(at, 0x437f0000);
             call.leave(v0, v1Value);
             call.leave(v1, v1Value);
-            call.leave64(a0, step5);
-            call.leave(a1, v1Value);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue4, {argIn64(a0, step5), argIn(a1, v1Value)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue4)) return;
     afterTodCalculateValue4:
         {
             const uint32_t v0Value3 = call.reg(s1) + call.reg(s0);
@@ -964,9 +958,8 @@ nextInfo:
             f[12] = f[20];
             f[13] = f[27];
             call.leave(v0, v0Value3);
-            call.leave64(a0, step6);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5, {argIn64(a0, step6)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue5)) return;
     afterTodCalculateValue5:
         {
             const uint32_t v0Value4 = call.reg(s1) + call.reg(s0);
@@ -975,9 +968,8 @@ nextInfo:
             f[12] = f[20];
             f[13] = f[27];
             call.leave(v0, v0Value4);
-            call.leave64(a0, step7);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6, {argIn64(a0, step7)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue6)) return;
     afterTodCalculateValue6:
         {
             const uint32_t v0Value5 = call.reg(s1) + call.reg(s0);
@@ -986,9 +978,8 @@ nextInfo:
             f[12] = f[20];
             f[13] = f[24];
             call.leave(v0, v0Value5);
-            call.leave64(a0, step8);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7, {argIn64(a0, step8)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue7)) return;
     afterTodCalculateValue7:
         {
             const uint32_t v0Value6 = call.reg(s1) + call.reg(s0);
@@ -997,9 +988,8 @@ nextInfo:
             f[12] = f[20];
             f[13] = f[24];
             call.leave(v0, v0Value6);
-            call.leave64(a0, step9);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8, {argIn64(a0, step9)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue8)) return;
     afterTodCalculateValue8:
         {
             const uint32_t v0Value7 = call.reg(s1) + call.reg(s0);
@@ -1008,9 +998,8 @@ nextInfo:
             f[12] = f[20];
             f[13] = f[24];
             call.leave(v0, v0Value7);
-            call.leave64(a0, step10);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9, {argIn64(a0, step10)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue9)) return;
     afterTodCalculateValue9:
         {
             const uint32_t v0Value8 = call.reg(s1) + call.reg(s0);
@@ -1021,9 +1010,8 @@ nextInfo:
             f[13] = f[22];
             call.leave(v0, v0Value8);
             call.leave(v1, v0Value8);
-            call.leave64(a0, step11);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10, {argIn64(a0, step11)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue10)) return;
     afterTodCalculateValue10:
         {
             const uint32_t v0Value9 = call.reg(s1) + call.reg(s0);
@@ -1032,9 +1020,8 @@ nextInfo:
             f[12] = f[22];
             f[13] = f[28];
             call.leave(v0, v0Value9);
-            call.leave64(a0, step2);
+            if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11, {argIn64(a0, step2)})) return;
         }
-        if (call.callGuest(8, kTodCalculateValue, kAfterTodCalculateValue11)) return;
     afterTodCalculateValue11:
         {
             const uint32_t v0Value10 = call.reg(s1) + call.reg(s0);
@@ -2236,9 +2223,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
         call.leave(s0, call.reg(s0) + 0x1480);
         if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode1)) return;
     afterViewSetSkyNode1:
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2)) return;
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode2, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterViewSetSkyNode2:
         todSky = element<&GameData::todSky>(call.reg(s0) + 0x1c0);
         call.leave(v0, todSky);
@@ -2402,8 +2387,7 @@ advance:
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle1)) return;
 afterTodBoundAngle1:
     call.leave(s2, call.sp() + offsetof(TodUpdateFrame, angleTo));
-    call.move(a0, s2);
-    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle2)) return;
+    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle2, {argIn64(a0, call.reg64(s2))})) return;
 afterTodBoundAngle2:
     angleTo2 = as<TodUpdateFrame>(call.sp())->angleTo;
     call.leave(s1, call.sp() + offsetof(TodUpdateFrame, angleDelta));
@@ -2439,12 +2423,10 @@ afterTodBoundAngle3:
         }
         call.leave(v0, todInfo1458);
         call.leave(v1, todInfo1470);
-        call.leave64(a0, angle2);
+        if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle4, {argIn64(a0, angle2)})) return;
     }
-    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle4)) return;
 afterTodBoundAngle4:
-    call.move(a0, s2);
-    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle5)) return;
+    if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle5, {argIn64(a0, call.reg64(s2))})) return;
 afterTodBoundAngle5:
     angleTo3 = as<TodUpdateFrame>(call.sp())->angleTo;
     call.move(a0, s1);
@@ -3007,13 +2989,8 @@ afterFogSetTODFogParms:
         const uint32_t todBackgroundGreen = sdata->todBackgroundGreen;
         call.leave(v0, todInfo1454);
         call.leave(v1, todInfo1465);
-        call.leave(a0, todBackgroundRed);
-        call.leave(a1, todBackgroundGreen);
-        call.leave(a2, todBackgroundBlue);
-        call.leave(a3, 0);
-        call.leave(t0, todInfo1439);
+        if (call.callGuest(8, kViewSetTODBgColor, kAfterViewSetTODBgColor, {argIn(a0, todBackgroundRed), argIn(a1, todBackgroundGreen), argIn(a2, todBackgroundBlue), argIn(a3, 0), argIn(t0, todInfo1439)})) return;
     }
-    if (call.callGuest(8, kViewSetTODBgColor, kAfterViewSetTODBgColor)) return;
 afterViewSetTODBgColor:
     todSkySetFound = sdata->todSkySetFound;
     {
@@ -3202,8 +3179,7 @@ afterTodSetSkyObjects3:
         }
         if (wide(hier) == 0)
             goto done;
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode3)) return;
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode3, {argIn(a1, 0)})) return;
     afterViewSetSkyNode3:
         call.leave(a0, 0);
         goto setSkyNode;
@@ -3241,9 +3217,7 @@ afterTodSetSkyObjects3:
         if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects5)) return;
     afterTodSetSkyObjects5:
         // type: s1 TodSky
-        call.leave(a0, as<TodSky>(call.reg(s1))->hier);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode4)) return;
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode4, {argIn(a0, as<TodSky>(call.reg(s1))->hier), argIn(a1, 0)})) return;
     }
 afterViewSetSkyNode4:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s3)));
@@ -3268,8 +3242,7 @@ afterTodSetSkyObjects6:
     // type: s1 TodSky
     call.leave(a0, as<TodSky>(call.reg(s1))->hier);
 setSkyNode:
-    call.leave(a1, 1);
-    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode5)) return;
+    if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode5, {argIn(a1, 1)})) return;
 afterViewSetSkyNode5:
     call.leave64(ra, as<TodUpdateFrame>(call.sp())->savedRa);
     goto done;
@@ -3293,12 +3266,9 @@ clearSky:
     call.leave(v1, call.reg(v1) + 0x70);
     if (call.reg64(a0) != 0)
     {
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode6)) return;
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode6, {argIn(a1, 0)})) return;
     afterViewSetSkyNode6:
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode7)) return;
+        if (call.callGuest(8, kViewSetSkyNode, kAfterViewSetSkyNode7, {argIn(a0, 0), argIn(a1, 1)})) return;
     afterViewSetSkyNode7:
         {
             const uint32_t v1Value25 = call.reg(s1) + 0x460;

@@ -4,6 +4,8 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "records/FloatCell.h"
@@ -180,8 +182,7 @@ TMB_ROUTINE(0x12c168, "restoreNormalDriving__12FodderDriver", calls, none)
     call.leave(a1, cs);
     call.leave(a0, as<FodderDriver>(driver)->vehicle);
     call.ctx->fu[12] = as<HierCsPool>(cs)->yaw;
-    call.leave(a1, cs + 0x10);
-    call.jumpGuest(kVehicleSetToPosition);
+    call.jumpGuest(kVehicleSetToPosition, {argIn(a1, cs + 0x10)});
 }
 TMB_WAITS(0x12c168);
 
@@ -194,8 +195,7 @@ TMB_ROUTINE(0x12cb50, "isFourWayIntersectionClear__12FodderDriver", calls, none)
     {
     case 0:
         call.open64(0x10, {{ra, 0}});
-        call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
-        if (call.callGuest(8, kIsIntersectionClear, kAsked))
+        if (call.callGuest(8, kIsIntersectionClear, kAsked, {argIn(a1, as<FodderDriver>(call.reg(a0))->nextPoint)}))
             return;
         break;
     case kAsked:
@@ -263,9 +263,7 @@ TMB_ROUTINE(0x12bf80, "updateCheapDriving__12FodderDriver", calls, none)
             return;
         [[fallthrough]];
     case kSteered:
-        call.move(a0, s0);
-        call.leave64(a1, 0);
-        if (call.callGuest(8, kUpdatePosition, kMoved))
+        if (call.callGuest(8, kUpdatePosition, kMoved, {argIn64(a0, call.reg64(s0)), argIn64(a1, 0)}))
             return;
         break;
     case kMoved:
@@ -368,8 +366,7 @@ TMB_ROUTINE(0x12c540, "reattach__12FodderDriverP12AttractPoint", calls, none)
         }
         if (wide(attachedPoint) == a1Value)
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.leave(a1, as<FodderDriver>(self)->vehicle);
-        if (call.callGuest(8, kRemoveOccupant, kRemoved))
+        if (call.callGuest(8, kRemoveOccupant, kRemoved, {argIn(a1, as<FodderDriver>(self)->vehicle)}))
             return;
         break;
     case kRemoved:
@@ -397,10 +394,7 @@ TMB_ROUTINE(0x12c790, "getClosestCarInPath__12FodderDriverPf", calls, none)
     };
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     const auto ask = [&](uint32_t point, uint32_t back) {
-        call.leave(a2, call.read<uint32_t>(self + point));
-        call.move(a0, s0);
-        call.move(a1, s1);
-        return call.callGuest(8, kClosestCarInPathAt, back);
+        return call.callGuest(8, kClosestCarInPathAt, back, {argIn(a2, call.read<uint32_t>(self + point)), argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))});
     };
     switch (call.from)
     {
@@ -477,19 +471,15 @@ TMB_ROUTINE(0x12c5a0, "nextSegment__12FodderDriver", calls, none)
         [[fallthrough]];
     }
     case kDirectionCopied:
-        call.leave(a0, self + 0x20);
-        call.leave(a1, self + 0x30);
-        if (call.callGuest(8, kMathfCopyVector, kLaneCopied))
+        if (call.callGuest(8, kMathfCopyVector, kLaneCopied, {argIn(a0, self + 0x20), argIn(a1, self + 0x30)}))
             return;
         [[fallthrough]];
     case kLaneCopied:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetRandomNextPoint, kPicked))
+        if (call.callGuest(8, kGetRandomNextPoint, kPicked, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kPicked:
-        call.move(a0, s0);
-        if (call.callGuest(8, kComputeLane, kLaned))
+        if (call.callGuest(8, kComputeLane, kLaned, {argIn64(a0, call.reg64(s0))}))
             return;
         break;
     case kLaned:
@@ -546,9 +536,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         [[fallthrough]];
     case kWidth1:
         f[20] = f[0];
-        call.move(a0, s0);
-        call.move(a1, s1);
-        if (call.callGuest(8, kGetHalfLaneWidth, kWidth2))
+        if (call.callGuest(8, kGetHalfLaneWidth, kWidth2, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kWidth2:
@@ -589,9 +577,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
         // a1: the occupant's cs.
         if (!measured)
         {
-            call.move(a0, s1);
-            call.leave(a1, call.reg(a1) + 0x10);
-            if (call.callGuest(8, kMathfDist3Squared, kMeasured))
+            if (call.callGuest(8, kMathfDist3Squared, kMeasured, {argIn64(a0, call.reg64(s1)), argIn(a1, call.reg(a1) + 0x10)}))
                 return;
         }
         measured = false;
@@ -657,16 +643,11 @@ TMB_ROUTINE(0x12cdc8, "getDistFromLane__12FodderDriverP8_fvector", calls, none)
         [[fallthrough]];
     case kCrossed:
         call.leave(s1, call.sp() + offsetof(FodderDriverGetDistFromLaneFrame, residualX));
-        call.leave(a2, self + 0x20);
-        call.move(a0, s1);
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfSubVector, kOffset))
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn(a2, self + 0x20), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s3))}))
             return;
         [[fallthrough]];
     case kOffset:
-        call.move(a0, s2);
-        call.move(a1, s1);
-        if (call.callGuest(8, kMathfDotProduct, kDotted))
+        if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kDotted:
@@ -751,58 +732,39 @@ TMB_ROUTINE(0x12cc08, "computeLane__12FodderDriver", calls, none)
         [[fallthrough]];
     case kCrossed:
         call.leave(s3, call.sp() + 0x10);
-        call.move(a0, s0);
-        call.move(a1, s3);
-        call.leave(a2, self + 0x60);
-        if (call.callGuest(8, kVectorCrossUp, kCrossedAfter))
+        if (call.callGuest(8, kVectorCrossUp, kCrossedAfter, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s3)), argIn(a2, self + 0x60)}))
             return;
         [[fallthrough]];
     case kCrossedAfter:
-        call.leave(a1, as<FodderDriver>(self)->nextPoint);
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetHalfLaneWidth, kWidth))
+        if (call.callGuest(8, kGetHalfLaneWidth, kWidth, {argIn(a1, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kWidth:
         f[20] = f[0];
         call.move(a0, sp);
         f[12] = f[20];
-        call.move(a1, sp);
-        if (call.callGuest(8, kMathfScaleVector, kScaled))
+        if (call.callGuest(8, kMathfScaleVector, kScaled, {argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kScaled:
-        call.move(a1, s3);
-        call.move(a0, s2);
-        if (call.callGuest(8, kMathfDotProduct, kDotted))
+        if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a1, call.reg64(s3)), argIn64(a0, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kDotted:
         f[12] = bozo::fmul(ctx, f[0], f[20]);
-        call.move(a1, s2);
-        call.move(a0, s1);
-        if (call.callGuest(8, kMathfScaleVector, kAlong))
+        if (call.callGuest(8, kMathfScaleVector, kAlong, {argIn64(a1, call.reg64(s2)), argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kAlong:
-        call.move(a0, s1);
-        call.move(a1, s1);
-        call.move(a2, sp);
-        if (call.callGuest(8, kMathfAddVector, kAdded))
+        if (call.callGuest(8, kMathfAddVector, kAdded, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kAdded:
-        call.leave(a2, as<FodderDriver>(self)->nextPoint);
-        call.move(a0, s1);
-        call.move(a1, s1);
-        if (call.callGuest(8, kMathfAddVector, kStart))
+        if (call.callGuest(8, kMathfAddVector, kStart, {argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kStart:
-        call.move(a1, s1);
-        call.move(a0, s4);
-        call.leave(a2, self + 0x20);
-        if (call.callGuest(8, kMathfSubVector, kDirection))
+        if (call.callGuest(8, kMathfSubVector, kDirection, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s4)), argIn(a2, self + 0x20)}))
             return;
         [[fallthrough]];
     case kDirection:
@@ -918,9 +880,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             call.move(a0, sp);
             if (call.reg64(s0) == call.reg64(v0))
                 break;
-            call.leave(a1, as<Vehicle>(call.reg(s0))->cs + 0x10);
-            call.leave(a2, as<FodderDriver>(self)->cs + 0x10);
-            if (call.callGuest(8, kMathfSubVector, kSubtracted))
+            if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn(a1, as<Vehicle>(call.reg(s0))->cs + 0x10), argIn(a2, as<FodderDriver>(self)->cs + 0x10)}))
                 return;
             [[fallthrough]];
         case kAfterSub:
@@ -943,8 +903,7 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             }
             if (bozo::fcond(ctx))
             {
-                call.move(a0, s1);
-                if (call.callGuest(8, kForceFullCollis, kForced))
+                if (call.callGuest(8, kForceFullCollis, kForced, {argIn64(a0, call.reg64(s1))}))
                     return;
             }
             [[fallthrough]];
@@ -1127,10 +1086,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         [[fallthrough]];
     }
     case kOccupied:
-        call.leave(a1, as<FodderDriver>(self)->nextPoint);
-        call.move(a0, s4);
-        call.leave(a2, as<FodderDriver>(self)->currentPoint);
-        if (call.callGuest(8, kMathfSubVector, kSubtracted))
+        if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn(a1, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s4)), argIn(a2, as<FodderDriver>(self)->currentPoint)}))
             return;
         [[fallthrough]];
     case kSubtracted:
@@ -1141,45 +1097,33 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         [[fallthrough]];
     case kNormalized:
         as<FodderDriver>(self)->nextDirLength = f[0];
-        call.move(a0, s1);
-        if (call.callGuest(8, kGetRandomNextPoint, kPicked))
+        if (call.callGuest(8, kGetRandomNextPoint, kPicked, {argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kPicked:
-        call.move(a0, s1);
-        call.move(a2, s5);
-        call.move(a1, sp);
-        if (call.callGuest(8, kVectorCrossUp, kCrossed))
+        if (call.callGuest(8, kVectorCrossUp, kCrossed, {argIn64(a0, call.reg64(s1)), argIn64(a2, call.reg64(s5)), argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kCrossed:
-        call.leave(a1, as<FodderDriver>(self)->currentPoint);
-        call.move(a0, s1);
-        if (call.callGuest(8, kGetHalfLaneWidth, kWidth))
+        if (call.callGuest(8, kGetHalfLaneWidth, kWidth, {argIn(a1, as<FodderDriver>(self)->currentPoint), argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kWidth:
         call.move(a0, s3);
         f[12] = f[0];
-        call.move(a1, sp);
-        if (call.callGuest(8, kMathfScaleVector, kScaled))
+        if (call.callGuest(8, kMathfScaleVector, kScaled, {argIn64(a1, call.reg64(sp))}))
             return;
         [[fallthrough]];
     case kScaled:
-        call.leave(a2, as<FodderDriver>(self)->currentPoint);
-        call.move(a0, s3);
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfAddVector, kAdded))
+        if (call.callGuest(8, kMathfAddVector, kAdded, {argIn(a2, as<FodderDriver>(self)->currentPoint), argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s3))}))
             return;
         [[fallthrough]];
     case kAdded:
-        call.move(a0, s1);
-        if (call.callGuest(8, kComputeLane, kLaned))
+        if (call.callGuest(8, kComputeLane, kLaned, {argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kLaned:
-        call.move(a0, s5);
-        if (call.callGuest(8, kMathfHeadingFromVector, kHeading))
+        if (call.callGuest(8, kMathfHeadingFromVector, kHeading, {argIn64(a0, call.reg64(s5))}))
             return;
         [[fallthrough]];
     case kHeading:
@@ -1260,9 +1204,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         [[fallthrough]];
     }
     case kFirstSubtracted:
-        call.move(a0, s4);
-        call.move(a1, s4);
-        if (call.callGuest(8, kMathfNormalize, kFirstNormalized))
+        if (call.callGuest(8, kMathfNormalize, kFirstNormalized, {argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(s4))}))
             return;
         [[fallthrough]];
     case kFirstNormalized:
@@ -1346,23 +1288,17 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             call.move(a2, a3);
             if (occupant != 0)
                 break;
-            call.move(a0, s2);
-            call.move(a1, s5);
-            if (call.callGuest(8, kMathfSubVector, kSubtracted))
+            if (call.callGuest(8, kMathfSubVector, kSubtracted, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s5))}))
                 return;
             [[fallthrough]];
         }
         case kAfterSub:
-            call.move(a0, s2);
-            call.move(a1, s2);
-            if (call.callGuest(8, kMathfNormalize, kNormalized))
+            if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s2))}))
                 return;
             [[fallthrough]];
         case kAfterNormalize:
             as<FodderDriver>(self)->afterDirLength = f[0];
-            call.move(a0, s2);
-            call.leave(a1, self + 0x50);
-            if (call.callGuest(8, kMathfDotProduct, kDotted))
+            if (call.callGuest(8, kMathfDotProduct, kDotted, {argIn64(a0, call.reg64(s2)), argIn(a1, self + 0x50)}))
                 return;
             [[fallthrough]];
         case kAfterDot:
@@ -1376,10 +1312,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             break;
         case kLast:
             as<FodderDriver>(self)->afterPoint = call.reg(s5);
-            call.move(a1, s5);
-            call.leave(a2, as<FodderDriver>(self)->nextPoint);
-            call.move(a0, s4);
-            if (call.callGuest(8, kMathfSubVector, kLastSubtracted))
+            if (call.callGuest(8, kMathfSubVector, kLastSubtracted, {argIn64(a1, call.reg64(s5)), argIn(a2, as<FodderDriver>(self)->nextPoint), argIn64(a0, call.reg64(s4))}))
                 return;
             [[fallthrough]];
         case kAfterLastSub:
@@ -1554,18 +1487,16 @@ turn:
         f[0] = yaw2;
         as<HierCsPool>(hierCsPool)->yaw = yaw2;
         call.leave(v0, hierCsPool);
-        call.leave(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kYawBounded, {argIn(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kYawBounded)) return;
 yawBounded:
     {
         const uint32_t hierCsPool2 = as<FodderDriver>(fodderDriverSaved)->cs;
         // type: hierCsPool2 HierCsPool
         f[12] = as<HierCsPool>(hierCsPool2)->yaw;
         const uint32_t matrixRow0At = hierCsPool2 + offsetof(HierCsPool, matrixRow0);
-        call.leave(a0, matrixRow0At);
+        if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, matrixRow0At)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
 rotated:
     f[12] = as<Vehicle>(call.reg(s0) - 0x10)->speed;
     goto speed;
@@ -1605,29 +1536,22 @@ eased:
             f[12] = bozo::fmul(ctx, speed2, f[20]);
             const uint64_t out = call.reg64(sp);
             const uint32_t csPlus48 = cs + 0x30;
-            call.leave64(a0, out);
-            call.leave(a1, csPlus48);
+            if (call.callGuest(8, kMathfScaleVector, kScaled, {argIn64(a0, out), argIn(a1, csPlus48)})) return;
         }
-        if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
     scaled:
         {
             const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
             const uint64_t a2Value = call.reg64(sp);
             const uint32_t cs2Plus16 = cs2 + 0x10;
-            call.leave(a0, cs2Plus16);
-            call.leave(a1, cs2Plus16);
-            call.leave64(a2, a2Value);
+            if (call.callGuest(8, kMathfAddVector, kMoved, {argIn(a0, cs2Plus16), argIn(a1, cs2Plus16), argIn64(a2, a2Value)})) return;
         }
-        if (call.callGuest(8, kMathfAddVector, kMoved)) return;
     moved:
         {
             const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
             const uint64_t s1Value = call.reg64(s1);
             const uint32_t cs3Plus16 = cs3 + 0x10;
-            call.leave64(a0, s1Value);
-            call.leave(a1, cs3Plus16);
+            if (call.callGuest(8, kGetDistFromPrev, kMeasured, {argIn64(a0, s1Value), argIn(a1, cs3Plus16)})) return;
         }
-        if (call.callGuest(8, kGetDistFromPrev, kMeasured)) return;
     measured:
         {
             laneDirZ = as<FodderDriver>(fodderDriverSaved)->laneDirZ;
@@ -1645,13 +1569,10 @@ eased:
             f[1] = difference;
             as<FVector>(cs4 + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
             call.leave(v0, cs4);
-            call.leave(a0, a0Value6);
-            call.leave(a1, cs4Plus16);
+            if (call.callGuest(8, kMathfCopyVector, kCopied, {argIn(a0, a0Value6), argIn(a1, cs4Plus16)})) return;
         }
-        if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
     copied:
-        call.leave(a0, as<FodderDriver>(fodderDriverSaved)->cs);
-        if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+        if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn(a0, as<FodderDriver>(fodderDriverSaved)->cs)})) return;
     reparented:
         call.leave64(ra, as<FodderDriverUpdatePositionFrame>(call.sp())->savedRa);
     }
@@ -1789,8 +1710,7 @@ measured:
     call.move(a0, sp);
     if (bozo::fcond(ctx))
     {
-        call.move(a0, s1);
-        if (call.callGuest(8, kNextSegment, kNextSegmentTaken)) return;
+        if (call.callGuest(8, kNextSegment, kNextSegmentTaken, {argIn64(a0, call.reg64(s1))})) return;
     nextSegmentTaken:
         call.leave64(ra, as<FodderDriverUpdateSteeringFrame>(call.sp())->savedRa);
         goto done;
@@ -1799,25 +1719,17 @@ measured:
     f[12] = f[21];
     if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
 scaled:
-    call.move(a0, sp);
-    call.move(a1, sp);
-    call.leave(a2, fodderDriverSaved + 0x20);
-    if (call.callGuest(8, kMathfAddVector, kAhead)) return;
+    if (call.callGuest(8, kMathfAddVector, kAhead, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp)), argIn(a2, fodderDriverSaved + 0x20)})) return;
 ahead:
     {
         const uint32_t cs2 = as<FodderDriver>(fodderDriverSaved)->cs;
         const uint64_t a0Value2 = call.reg64(sp);
         const uint64_t a1Value2 = call.reg64(sp);
         const uint32_t cs2Plus16 = cs2 + 0x10;
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, a1Value2);
-        call.leave(a2, cs2Plus16);
+        if (call.callGuest(8, kMathfSubVector, kAimed, {argIn64(a0, a0Value2), argIn64(a1, a1Value2), argIn(a2, cs2Plus16)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kAimed)) return;
 aimed:
-    call.move(a0, sp);
-    call.move(a1, sp);
-    if (call.callGuest(8, kMathfNormalize, kNormalized)) return;
+    if (call.callGuest(8, kMathfNormalize, kNormalized, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(sp))})) return;
 normalized:
     {
         const uint32_t vehicle2 = as<FodderDriver>(fodderDriverSaved)->vehicle;
@@ -1837,10 +1749,8 @@ normalized:
         const uint32_t cs3 = as<FodderDriver>(fodderDriverSaved)->cs;
         const uint64_t a0Value3 = call.reg64(sp);
         const uint32_t cs3Plus32 = cs3 + 0x20;
-        call.leave64(a0, a0Value3);
-        call.leave(a1, cs3Plus32);
+        if (call.callGuest(8, kMathfDotProduct, kSide, {argIn64(a0, a0Value3), argIn(a1, cs3Plus32)})) return;
     }
-    if (call.callGuest(8, kMathfDotProduct, kSide)) return;
 side:
     // type: s2 Vehicle 0x584
     f[22] = f[0];
@@ -1865,8 +1775,7 @@ side:
     }
     call.move(a0, s1);
 findClosest:
-    call.leave(a1, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, closestDist));
-    if (call.callGuest(8, kGetClosestCarInPath, kClosest)) return;
+    if (call.callGuest(8, kGetClosestCarInPath, kClosest, {argIn(a1, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, closestDist))})) return;
 closest:
     call.move(s0, v0);
     // type: s0 Vehicle
@@ -1899,10 +1808,8 @@ closest:
             const uint32_t cs5 = as<Vehicle>(call.reg(s0))->cs;
             const uint32_t cs4Plus48 = cs4 + 0x30;
             const uint32_t cs5Plus48 = cs5 + 0x30;
-            call.leave(a0, cs4Plus48);
-            call.leave(a1, cs5Plus48);
+            if (call.callGuest(8, kMathfDotProduct, kFacing, {argIn(a0, cs4Plus48), argIn(a1, cs5Plus48)})) return;
         }
-        if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
     facing:
         // type: s0 Vehicle
         // type: s2 Vehicle 0x584
@@ -1961,19 +1868,13 @@ segmentEnd:
             goto gasSide;
         }
         call.leave(s0, call.sp() + offsetof(FodderDriverUpdateSteeringFrame, sideVector));
-        call.move(a0, s1);
-        call.move(a1, s0);
-        call.leave(a2, fodderDriverSaved + 0x60);
-        if (call.callGuest(8, kVectorCrossUp, kCrossed)) return;
+        if (call.callGuest(8, kVectorCrossUp, kCrossed, {argIn64(a0, call.reg64(s1)), argIn64(a1, call.reg64(s0)), argIn(a2, fodderDriverSaved + 0x60)})) return;
     crossed:
-        call.move(a0, s0);
-        call.leave(a1, fodderDriverSaved + 0x50);
-        if (call.callGuest(8, kMathfDotProduct, kTurn)) return;
+        if (call.callGuest(8, kMathfDotProduct, kTurn, {argIn64(a0, call.reg64(s0)), argIn(a1, fodderDriverSaved + 0x50)})) return;
     turn:
         call.leave(a1, as<FodderDriver>(fodderDriverSaved)->nextPoint);
         f[20] = f[0];
-        call.move(a0, s1);
-        if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane)) return;
+        if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane, {argIn64(a0, call.reg64(s1))})) return;
     halfLane:
         {
             const uint32_t vehicle3 = as<FodderDriver>(fodderDriverSaved)->vehicle;
@@ -2040,14 +1941,12 @@ segmentEnd:
             {
                 call.leave(a1, 0);
             }
-            call.move(a0, s1);
-            if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay)) return;
+            if (call.callGuest(8, kIsThreeWayIntersectionClear, kThreeWay, {argIn64(a0, call.reg64(s1))})) return;
         threeWay:
             call.move(a0, s1);
             if (call.reg64(v0) == 0)
                 goto brakeOn;
-            call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
-            if (call.callGuest(8, kReattach, kReattachedThree)) return;
+            if (call.callGuest(8, kReattach, kReattachedThree, {argIn(a1, as<FodderDriver>(call.reg(a0))->nextPoint)})) return;
         reattachedThree:
             call.leave(v0, 1);
             goto setBrake;
@@ -2082,14 +1981,12 @@ segmentEnd:
         call.leave(v0, 1);
         if (!bozo::fcond(ctx))
             goto setBrake;
-        call.move(a0, s1);
-        if (call.callGuest(8, kIsFourWayIntersectionClear, kFourWay)) return;
+        if (call.callGuest(8, kIsFourWayIntersectionClear, kFourWay, {argIn64(a0, call.reg64(s1))})) return;
     fourWay:
         call.move(a0, s1);
         if (call.reg64(v0) == 0)
             goto brakeOn;
-        call.leave(a1, as<FodderDriver>(call.reg(a0))->nextPoint);
-        if (call.callGuest(8, kReattach, kReattachedFour)) return;
+        if (call.callGuest(8, kReattach, kReattachedFour, {argIn(a1, as<FodderDriver>(call.reg(a0))->nextPoint)})) return;
     reattachedFour:
         call.leave(v0, 1);
         goto setBrake;
@@ -2217,8 +2114,7 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
 halfLane1:
     call.leave(a1, as<FodderDriver>(fodderDriver2Saved)->nextPoint);
     f[20] = f[0];
-    call.move(a0, s1);
-    if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane2)) return;
+    if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane2, {argIn64(a0, call.reg64(s1))})) return;
 halfLane2:
     {
         f[1] = 0x40a00000u;
@@ -2315,11 +2211,8 @@ car:
         const uint32_t csPlus16 = cs + 0x10;
         const uint32_t cs2Plus16 = cs2 + 0x10;
         call.leave(v0, vehicle);
-        call.leave64(a0, a0Value3);
-        call.leave(a1, csPlus16);
-        call.leave(a2, cs2Plus16);
+        if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a0, a0Value3), argIn(a1, csPlus16), argIn(a2, cs2Plus16)})) return;
     }
-    if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
     {
         const uint32_t vehicle2 = as<FodderDriver>(fodderDriver2Saved)->vehicle;
@@ -2328,10 +2221,8 @@ offset:
         const uint32_t cs3 = as<Vehicle>(vehicle2)->cs;
         const uint32_t cs3Plus32 = cs3 + 0x20;
         call.leave(v0, vehicle2);
-        call.leave(a0, cs3Plus32);
-        call.leave64(a1, a1Value3);
+        if (call.callGuest(8, kMathfDotProduct, kAcross, {argIn(a0, cs3Plus32), argIn64(a1, a1Value3)})) return;
     }
-    if (call.callGuest(8, kMathfDotProduct, kAcross)) return;
 across:
     {
          // type: s0 Vehicle
@@ -2355,10 +2246,8 @@ across:
         const uint32_t cs5 = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t cs4Plus48 = cs4 + 0x30;
         const uint32_t cs5Plus48 = cs5 + 0x30;
-        call.leave(a0, cs4Plus48);
-        call.leave(a1, cs5Plus48);
+        if (call.callGuest(8, kMathfDotProduct, kFacing, {argIn(a0, cs4Plus48), argIn(a1, cs5Plus48)})) return;
     }
-    if (call.callGuest(8, kMathfDotProduct, kFacing)) return;
 facing:
     f[1] = f[0];
     f[0] = f[20] ^ 0x80000000;
@@ -2419,10 +2308,8 @@ intersection:
     {
         const uint64_t fodderDriver3 = call.reg64(s1);
         const uint32_t nextPoint3 = as<FodderDriver>(static_cast<uint32_t>(fodderDriver3))->nextPoint;
-        call.leave64(a0, fodderDriver3);
-        call.leave(a1, nextPoint3);
+        if (call.callGuest(8, kIsIntersectionClear, kChecked, {argIn64(a0, fodderDriver3), argIn(a1, nextPoint3)})) return;
     }
-    if (call.callGuest(8, kIsIntersectionClear, kChecked)) return;
 checked:
     call.leave64(ra, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedRa);
     call.leave64(s3, as<FodderDriverIsThreeWayIntersectionClearFrame>(call.sp())->savedS3);

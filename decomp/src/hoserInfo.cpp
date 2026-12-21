@@ -4,6 +4,8 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "frames/hoserInfo.h"
@@ -393,9 +395,7 @@ found:
         }
         if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
     positionCopied:
-        call.leave(a0, call.reg(s0) + 0x10);
-        call.move(a1, s3);
-        if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
+        if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied, {argIn(a0, call.reg(s0) + 0x10), argIn64(a1, call.reg64(s3))})) return;
     matrixCopied:
         {
             const uint32_t bookmarkCount = as<HoserInfo>(hoserInfo)->bookmarkCount;
@@ -529,9 +529,8 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
         {
             const uint32_t a0Value2 = call.reg(v0) + hoserInfo;
             const uint32_t a0Value3 = a0Value2 + 0x90;
-            call.leave(a0, a0Value3);
+            if (call.callGuest(8, kMathfUnitMatrix, kCleared, {argIn(a0, a0Value3)})) return;
         }
-        if (call.callGuest(8, kMathfUnitMatrix, kCleared)) return;
     cleared:
         currentBookmark6 = as<HoserInfo>(hoserInfo)->currentBookmark;
         call.leave(v1, currentBookmark6);
@@ -711,8 +710,7 @@ bookmark:
     call.move(a0, s5);
     if (wide(used) != call.reg64(s6))
     {
-        call.move(a1, s1);
-        if (call.callGuest(8, kMathfDist3, kMeasured)) return;
+        if (call.callGuest(8, kMathfDist3, kMeasured, {argIn64(a1, call.reg64(s1))})) return;
     measured:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
         if (!bozo::fcond(ctx))

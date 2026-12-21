@@ -4,6 +4,8 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/hierhead.h"
 #include "frames/prisonShip.h"
@@ -92,8 +94,7 @@ TMB_ROUTINE(0x159970, "prisonShipInitAfter__Fv", calls, none)
     call.move(a0, sp);
     as<PrisonShipInitAfterFrame>(call.sp())->savedF21 = f[21];
     as<PrisonShipInitAfterFrame>(call.sp())->savedF20 = f[20];
-    call.leave(a2, 0x10);
-    if (call.callGuest(8, kMemset21d0b8, kAfterClear)) return;
+    if (call.callGuest(8, kMemset21d0b8, kAfterClear, {argIn(a2, 0x10)})) return;
 afterClear:
     {
         f[20] = 0x3f800000u;
@@ -138,8 +139,7 @@ afterClear:
     }
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterPortWave)) return;
 afterPortWave:
-    call.move(a0, v0);
-    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1)) return;
+    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1, {argIn64(a0, call.reg64(v0))})) return;
 afterParticleGetParticle1:
     {
         waveMatrixM01 = 0x3f3504f3u; // 0.707107f
@@ -158,23 +158,15 @@ afterParticleGetParticle1:
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM10 = waveMatrixM10;
         const uint64_t a3Value3 = call.reg64(sp);
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM20 = waveMatrixM20;
-        call.leave(a0, sym::starbWave_24cda0.address);
-        call.leave64(a1, s0Value);
-        call.leave(a2, 0x45);
-        call.leave64(a3, a3Value3);
-        call.leave64(t0, s1Value2);
-        call.leave(t1, 0);
+        if (call.callGuest(8, kParticleCreateFxMatrix, kAfterStarboardWave, {argIn(a0, sym::starbWave_24cda0.address), argIn64(a1, s0Value), argIn(a2, 0x45), argIn64(a3, a3Value3), argIn64(t0, s1Value2), argIn(t1, 0)})) return;
     }
-    if (call.callGuest(8, kParticleCreateFxMatrix, kAfterStarboardWave)) return;
 afterStarboardWave:
-    call.move(a0, v0);
-    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2)) return;
+    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2, {argIn64(a0, call.reg64(v0))})) return;
 afterParticleGetParticle2:
     {
         sdata->starbPartic = call.reg(v0);
-        call.leave(a0, sym::shipLevelSound.address);
+        if (call.callGuest(8, kInitShipLevelSound, kAfterInitShipLevelSound, {argIn(a0, sym::shipLevelSound.address)})) return;
     }
-    if (call.callGuest(8, kInitShipLevelSound, kAfterInitShipLevelSound)) return;
 afterInitShipLevelSound:
     call.leave64(ra, as<PrisonShipInitAfterFrame>(call.sp())->savedRa);
     call.leave64(s1, as<PrisonShipInitAfterFrame>(call.sp())->savedS1);
@@ -414,19 +406,16 @@ afterSinf2:
         const uint32_t angles2 = skyRocking + 0x10;
         as<PrisonShipUpdateFrame>(call.sp())->rockPitch = rockPitch;
         as<PrisonShipUpdateFrame>(call.sp())->rockHeading = rockHeading;
-        call.leave(a0, angles2);
-        call.leave64(a1, a1Value);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles2), argIn64(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     call.leave(a3, sdata->portPartic);
 sound:
     // type: a3 Fx
     {
         f[12] = as<Fx>(call.reg(a3))->emitRate;
-        call.leave(a0, sym::shipLevelSound.address);
+        if (call.callGuest(8, kUpdateShipLevelSound, kAfterUpdateShipLevelSound, {argIn(a0, sym::shipLevelSound.address)})) return;
     }
-    if (call.callGuest(8, kUpdateShipLevelSound, kAfterUpdateShipLevelSound)) return;
 afterUpdateShipLevelSound:
     call.leave64(ra, as<PrisonShipUpdateFrame>(call.sp())->savedRa);
     f[21] = as<PrisonShipUpdateFrame>(call.sp())->savedF21;

@@ -2,6 +2,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/QwData.h"
 #include "frames/cc6caaaa_ii.h"
@@ -80,9 +81,7 @@ havePacket:
     call.leave(at, 0x10010000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2021a8))
         tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x6000), call.reg(v0)); // D2_CHCR
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSent))
+    if (call.callGuest(8, kSceGsSyncPath, kSent, {argIn(a0, 0), argIn(a1, 0)}))
         return;
 sent:
     {
@@ -95,9 +94,7 @@ sent:
     if (call.callGuest(8, kIeGsSwapDBuffDc, kSwapped))
         return;
 swapped:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced))
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)}))
         return;
 synced:
     {
@@ -219,24 +216,15 @@ synced:
     {
         const uint32_t db = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db;
         const uint32_t evenOdd2 = sdata->evenOdd;
-        call.leave(a0, db);
-        call.leave(a1, evenOdd2);
-        call.leave(a2, 0);
-        call.leave(a3, 1);
+        if (call.callGuest(8, kIeGsSwapDBuffDc, kSwapped, {argIn(a0, db), argIn(a1, evenOdd2), argIn(a2, 0), argIn(a3, 1)})) return;
     }
-     if (call.callGuest(8, kIeGsSwapDBuffDc, kSwapped)) return;
 swapped:
     {
         const uint32_t db2 = as<UpdateBarVSyncCallbackFrame>(call.reg(fp))->db;
         const uint32_t evenOdd3 = sdata->evenOdd;
         const uint32_t evenOdd4 = sdata->evenOdd;
-        call.leave(a0, 0);
-        call.leave(a1, db2);
-        call.leave(a2, evenOdd3);
-        call.leave(a3, evenOdd4);
-        call.leave(t0, 1);
+        if (call.callGuest(8, kIeGsSetHalfOffsetDc, kOffsetSet, {argIn(a0, 0), argIn(a1, db2), argIn(a2, evenOdd3), argIn(a3, evenOdd4), argIn(t0, 1)})) return;
     }
-     if (call.callGuest(8, kIeGsSetHalfOffsetDc, kOffsetSet)) return;
 offsetSet:
     call.leave(a0, 0);
     call.leave(a1, 0);

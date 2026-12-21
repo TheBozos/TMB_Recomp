@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "records/AttractGroup.h"
 using tmb::decomp::records::AttractGroup;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -182,9 +184,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
         [[fallthrough]];
     }
     case kSet:
-        call.leave(a0, call.sp());
-        call.move(a1, s0);
-        if (call.callGuest(8, kRotMatrixRPH, kRotation))
+        if (call.callGuest(8, kRotMatrixRPH, kRotation, {argIn(a0, call.sp()), argIn64(a1, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kRotation:
@@ -314,16 +314,12 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
     {
         if (step == 0)
         {
-            call.leave(a1, call.sp());
-            call.move(a2, s0);
-            if (call.callGuest(8, kCenter, kCentred))
+            if (call.callGuest(8, kCenter, kCentred, {argIn(a1, call.sp()), argIn64(a2, call.reg64(s0))}))
                 return;
         }
         if (step <= 1)
         {
-            call.leave(a0, call.sp());
-            call.move(a1, s4);
-            if (call.callGuest(8, kDist3Squared, kMeasured))
+            if (call.callGuest(8, kDist3Squared, kMeasured, {argIn(a0, call.sp()), argIn64(a1, call.reg64(s4))}))
                 return;
         }
         step = 0;
@@ -551,8 +547,7 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
     default:
         return;
     }
-    call.leave(a0, as<AttractorPoints>(attractorPoints)->startPoints);
-    if (call.callGuest(8, kCountStartPoints, kStartsCounted))
+    if (call.callGuest(8, kCountStartPoints, kStartsCounted, {argIn(a0, as<AttractorPoints>(attractorPoints)->startPoints)}))
         return;
 counted:
     as<AttractorPoints>(attractorPoints)->numStartPoints = call.reg(v0);
@@ -576,8 +571,7 @@ TMB_ROUTINE(0x108f70, "attractGetClosestPoint__15AttractorPointsP8_fvector", cal
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a2, 0xffffffffu);
-        if (call.callGuest(8, kClosestInGroup, kFound))
+        if (call.callGuest(8, kClosestInGroup, kFound, {argIn(a2, 0xffffffffu)}))
             return;
     }
     else if (call.from != kFound)
@@ -1137,13 +1131,10 @@ group:
             f[13] = 0u;
             f[14] = bozo::fdiv(ctx, product, 0x43340000u);
             call.leave(at, 0x43340000);
-            call.leave64(a0, s0Value);
+            if (call.callGuest(8, kMathfSetFVector, kAngleSet, {argIn64(a0, s0Value)})) return;
         }
-        if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
     angleSet:
-        call.move(a0, sp);
-        call.move(a1, s0);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s0))})) return;
     rotated:
         {
             const uint32_t groups = element<&AttractorPoints::groups>(call.reg(s1));
@@ -1168,11 +1159,8 @@ group:
                 f[3] = vecZ;
             }
             call.leave(v0, groups);
-            call.leave64(a0, a0Value2);
-            call.leave64(a1, out);
-            call.leave(a2, a2Value);
+            if (call.callGuest(8, kMathfMulVec, kLocal, {argIn64(a0, a0Value2), argIn64(a1, out), argIn(a2, a2Value)})) return;
         }
-        if (call.callGuest(8, kMathfMulVec, kLocal)) return;
     local:
         localX2 = as<AttractorPointsAttractGetGroupTestPointIsInFrame>(call.sp())->localX;
         f[1] = localX2;
@@ -1340,9 +1328,7 @@ point:
         }
         call.move(a0, sp);
     }
-    call.move(a1, s1);
-    call.move(a2, s5);
-    if (call.callGuest(8, kMathfSubVector, kOffset)) return;
+    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, call.reg64(s1)), argIn64(a2, call.reg64(s5))})) return;
 offset:
     {
         const uint32_t diffX = as<AttractorPointsAttractGetClosestPointInGroupFrame>(call.sp())->diffX;
@@ -1465,9 +1451,7 @@ point:
             goto skipPoint;
         call.move(a0, sp);
     }
-    call.move(a1, s0);
-    call.move(a2, s5);
-    if (call.callGuest(8, kMathfSubVector, kOffset)) return;
+    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s5))})) return;
 offset:
     {
         const uint32_t diffX = as<AttractorPointsAttractGetClosestPointInGroupWithPathToItFrame>(call.sp())->diffX;
@@ -1671,9 +1655,7 @@ point:
         }
         call.move(a0, sp);
     }
-    call.move(a1, s0);
-    call.move(a2, s6);
-    if (call.callGuest(8, kMathfSubVector, kOffset)) return;
+    if (call.callGuest(8, kMathfSubVector, kOffset, {argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(s6))})) return;
 offset:
     {
         const uint32_t diffX = as<AttractorPointsAttractGetClosestPointThisSideOfPlaneFrame>(call.sp())->diffX;
@@ -1693,8 +1675,7 @@ offset:
     call.move(a0, sp);
     if (bozo::fcond(ctx))
     {
-        call.move(a1, s5);
-        if (call.callGuest(8, kMathfDotProduct, kDot)) return;
+        if (call.callGuest(8, kMathfDotProduct, kDot, {argIn64(a1, call.reg64(s5))})) return;
     dot:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
         if (!bozo::fcond(ctx))
@@ -1838,10 +1819,7 @@ modeThreePicked:
     call.move(v1, v0);
     goto mark;
 wholeRange:
-    call.move(a0, s0);
-    call.leave(a1, 0);
-    call.leave(a2, call.reg(a2) - 0x1);
-    if (call.callGuest(8, kAttractGetStartPointInRange, kPicked)) return;
+    if (call.callGuest(8, kAttractGetStartPointInRange, kPicked, {argIn64(a0, call.reg64(s0)), argIn(a1, 0), argIn(a2, call.reg(a2) - 0x1)})) return;
 picked:
     call.move(v1, v0);
 mark:
@@ -1965,8 +1943,7 @@ checkFound:
         if (c)
             goto done;
     }
-    call.move(a0, s2);
-    if (call.callGuest(8, kAttractGetStartPoint, kFallback)) return;
+    if (call.callGuest(8, kAttractGetStartPoint, kFallback, {argIn64(a0, call.reg64(s2))})) return;
 fallback:
     call.move(s3, v0);
     call.move(v0, s3);
@@ -2050,9 +2027,7 @@ TMB_ROUTINE(0x1095f0, "attractGetStartPointInRange__15AttractorPointsii", calls,
     }
     if (wide(v0Value) == 0)
         goto singleEntry;
-    call.move(a0, s3);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfRand, kFirstDraw)) return;
+    if (call.callGuest(8, kMathfRand, kFirstDraw, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s1))})) return;
 firstDraw:
     {
         const uint64_t v0Value2 = call.reg64(v0);
@@ -2078,8 +2053,7 @@ firstDraw:
         goto checkTaken;
     call.move(a0, s3);
 draw:
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfRand, kRedraw)) return;
+    if (call.callGuest(8, kMathfRand, kRedraw, {argIn64(a1, call.reg64(s1))})) return;
 redraw:
     {
         const uint64_t v0Value3 = call.reg64(v0);
@@ -2204,12 +2178,9 @@ allTaken:
             goto done;
     }
 clearAll:
-    call.move(a0, s4);
-    if (call.callGuest(8, kAttractClearStartPointTakenFlags, kCleared)) return;
+    if (call.callGuest(8, kAttractClearStartPointTakenFlags, kCleared, {argIn64(a0, call.reg64(s4))})) return;
 cleared:
-    call.move(a0, s3);
-    call.move(a1, s1);
-    if (call.callGuest(8, kMathfRand, kDrawAfterClear)) return;
+    if (call.callGuest(8, kMathfRand, kDrawAfterClear, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s1))})) return;
 drawAfterClear:
     call.move(s0, v0);
     goto result;
@@ -2219,8 +2190,7 @@ singleEntry:
     call.move(s0, s3);
     if (static_cast<int64_t>(wide(numPoints)) > 0)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kMathfRand, kPointDrawn)) return;
+        if (call.callGuest(8, kMathfRand, kPointDrawn, {argIn(a0, 0)})) return;
     pointDrawn:
         {
             const uint32_t startPoints = as<AttractorPoints>(self)->startPoints;
@@ -2346,17 +2316,14 @@ depthDrawn:
         }
         if (call.callGuest(8, kMathfSetFVector, kAngleSet)) return;
     angleSet:
-        call.move(a0, sp);
-        call.move(a1, s0);
-        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated)) return;
+        if (call.callGuest(8, kMathfRotMatrixRPH, kRotated, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(s0))})) return;
     rotated:
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetX = f[21];
         call.move(a1, s0);
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetY = f[22];
         call.move(a0, sp);
         as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->offsetZ = f[20];
-        call.leave(a2, call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, rotatedX));
-        if (call.callGuest(8, kMathfMulVec, kTurned)) return;
+        if (call.callGuest(8, kMathfMulVec, kTurned, {argIn(a2, call.sp() + offsetof(AttractorPointsAttractGetRandomPositionInGroupFrame, rotatedX))})) return;
     turned:
         {
             const uint32_t rotatedX2 = as<AttractorPointsAttractGetRandomPositionInGroupFrame>(call.sp())->rotatedX;

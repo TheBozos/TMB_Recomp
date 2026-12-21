@@ -4,6 +4,8 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "records/GameConst.h"
 #include "records/GameData.h"
@@ -301,10 +303,8 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
             sdata->theBoss = 1u;
             call.leave(v0, 0x22cba0u);
             call.leave(v1, 1);
-            call.leave(a0, game);
-            call.leave(a1, 0x1e0);
+            if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName1, {argIn(a0, game), argIn(a1, 0x1e0)})) return;
         }
-        if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName1)) return;
     afterGetVehicleFromName1:
         call.move(a3, v0);
     }
@@ -320,10 +320,8 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
             sdata->theBoss = 2u;
             call.leave(v0, 0x22a360u);
             call.leave(v1, 2);
-            call.leave(a0, game2);
-            call.leave(a1, 0x200);
+            if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName2, {argIn(a0, game2), argIn(a1, 0x200)})) return;
         }
-        if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName2)) return;
     afterGetVehicleFromName2:
         call.move(a3, v0);
     }
@@ -735,17 +733,12 @@ afterGapToDouble:
         const uint64_t dblForceFieldEase = fieldAt<&GameConst::dblForceFieldEase>(0x4e0000u + 0x5200); // 0.05 (a double)
         const uint64_t v0Value6 = call.reg64(v0);
         call.leave(at, 0x4e0000);
-        call.leave64(a0, v0Value6);
-        call.leave64(a1, dblForceFieldEase);
+        if (call.callGuest(8, kDpmul, kAfterDpmul, {argIn64(a0, v0Value6), argIn64(a1, dblForceFieldEase)})) return;
     }
-    if (call.callGuest(8, kDpmul, kAfterDpmul)) return;
 afterDpmul:
-    call.move(a0, s0);
-    call.move(a1, v0);
-    if (call.callGuest(8, kDpadd, kAfterDpadd)) return;
+    if (call.callGuest(8, kDpadd, kAfterDpadd, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(v0))})) return;
 afterDpadd:
-    call.move(a0, v0);
-    if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
+    if (call.callGuest(8, kDptofp, kAfterDptofp, {argIn64(a0, call.reg64(v0))})) return;
 afterDptofp:
     sdata->amplitude = f[0];
     f[12] = f[21];
@@ -1230,8 +1223,7 @@ spawnArc:
     f[14] = 0x3e99999au; // 0.3f
     call.leave(t0, 8);
     as<ForceFieldUpdateFrame>(call.sp())->hitDirArg = call.reg(v0);
-    call.leave(t3, 0x11);
-    if (call.callGuest(8, kParticleElectricArcOnSphere, kAfterSpawnArc)) return;
+    if (call.callGuest(8, kParticleElectricArcOnSphere, kAfterSpawnArc, {argIn(t3, 0x11)})) return;
 afterSpawnArc:
     {
         const uint32_t count_4fb9c8 = sdata->count_4fb9c8;
@@ -1296,9 +1288,7 @@ moveOldArc:
     if (wide(v0Value26) != 0)
         call.leave64(a1, wide(clutMod_924));
     call.leave(s0, call.reg(s0) + 1);
-    call.move(t0, s2);
-    call.leave(a1, call.reg(a1) + v1Value18);
-    if (call.callGuest(8, kElectricArcPacketUpdate, kAfterArcUpdate)) return;
+    if (call.callGuest(8, kElectricArcPacketUpdate, kAfterArcUpdate, {argIn64(t0, call.reg64(s2)), argIn(a1, call.reg(a1) + v1Value18)})) return;
 afterArcUpdate:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 16);
     if (call.reg64(v0) != 0)

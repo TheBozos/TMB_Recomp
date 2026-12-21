@@ -8,6 +8,8 @@
 using tmb::decomp::Call;
 using tmb::decomp::as;
 using tmb::decomp::records::Sysbit;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 
 namespace
 {
@@ -162,9 +164,7 @@ TMB_ROUTINE(0x20f188, "_sysbitGet", calls, v0)
         [[fallthrough]];
     case kPeeked:
         call.move(s2, v0);
-        call.move(a0, s0);
-        call.move(a1, s1);
-        if (call.callGuest(8, kFlush, kTaken))
+        if (call.callGuest(8, kFlush, kTaken, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kTaken:
@@ -192,9 +192,7 @@ TMB_ROUTINE(0x20f1d8, "_sysbitMarker", calls, v0)
         [[fallthrough]];
     case kPeeked:
         call.move(s1, v0);
-        call.move(a0, s0);
-        call.leave(a1, 1);
-        if (call.callGuest(8, kFlush, kTaken))
+        if (call.callGuest(8, kFlush, kTaken, {argIn64(a0, call.reg64(s0)), argIn(a1, 1)}))
             return;
         [[fallthrough]];
     case kTaken:

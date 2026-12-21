@@ -15,6 +15,8 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::PedPimp_s_ped;
 using tmb::decomp::records::Pedestrian_s_animConfig;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/PedAnimConfigEntry.h"
 #include "records/PedAnimConfigFile.h"
 #include "records/hierhead.h"
@@ -395,9 +397,7 @@ TMB_ROUTINE(0x1526e8, "takeHit__Q214CorpseStrategy6CorpseR8_fvectorT1f", calls, 
         call.move(s1, a2);
         call.move(s0, a0);
         call.move(s2, a1);
-        call.move(a1, s1);
-        call.leave(a0, call.sp());
-        if (call.callGuest(8, kScaleVector, kScaled))
+        if (call.callGuest(8, kScaleVector, kScaled, {argIn64(a1, call.reg64(s1)), argIn(a0, call.sp())}))
             return;
         [[fallthrough]];
     case kScaled:
@@ -406,9 +406,7 @@ TMB_ROUTINE(0x1526e8, "takeHit__Q214CorpseStrategy6CorpseR8_fvectorT1f", calls, 
         f[13] = kRestitution;
         call.move(a2, s2);
         f[14] = kFriction;
-        call.move(a3, s1);
-        call.leave(a1, call.sp());
-        if (call.callGuest(8, kResolveCollision, kResolved))
+        if (call.callGuest(8, kResolveCollision, kResolved, {argIn64(a3, call.reg64(s1)), argIn(a1, call.sp())}))
             return;
         [[fallthrough]];
     case kResolved:
@@ -445,9 +443,7 @@ TMB_ROUTINE(0x152d28, "takeHit__Q214CorpseStrategy9AccessoryR8_fvectorT1f", call
         call.move(s1, a2);
         call.move(s0, a0);
         call.move(s2, a1);
-        call.move(a1, s1);
-        call.leave(a0, call.sp());
-        if (call.callGuest(8, kScaleVector, kScaled))
+        if (call.callGuest(8, kScaleVector, kScaled, {argIn64(a1, call.reg64(s1)), argIn(a0, call.sp())}))
             return;
         [[fallthrough]];
     case kScaled:
@@ -456,9 +452,7 @@ TMB_ROUTINE(0x152d28, "takeHit__Q214CorpseStrategy9AccessoryR8_fvectorT1f", call
         f[13] = kRestitution;
         call.move(a2, s2);
         f[14] = kFriction;
-        call.move(a3, s1);
-        call.leave(a1, call.sp());
-        if (call.callGuest(8, kResolveCollision, kResolved))
+        if (call.callGuest(8, kResolveCollision, kResolved, {argIn64(a3, call.reg64(s1)), argIn(a1, call.sp())}))
             return;
         [[fallthrough]];
     case kResolved:
@@ -502,8 +496,7 @@ TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
         as<Update2Frame>(sp)->gravityXY = lo;
         call.move(a0, s0);
         as<Update2Frame>(sp)->gravityZW = hi;
-        call.leave(a1, sp);
-        if (call.callGuest(8, kApplyWorldForce, kForced))
+        if (call.callGuest(8, kApplyWorldForce, kForced, {argIn(a1, sp)}))
             return;
         [[fallthrough]];
     }
@@ -523,8 +516,7 @@ TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
             return;
         [[fallthrough]];
     case kResolved:
-        call.move(a0, s0);
-        if (call.callGuest(8, kClearForces, kCleared))
+        if (call.callGuest(8, kClearForces, kCleared, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kCleared:
@@ -562,10 +554,7 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
             return;
         [[fallthrough]];
     case kCorpsesCleared:
-        call.leave(a0, accessories);
-        call.leave(a1, 0);
-        call.leave(a2, 0x1e20);
-        if (call.callGuest(8, kMemset, kAccessoriesCleared))
+        if (call.callGuest(8, kMemset, kAccessoriesCleared, {argIn(a0, accessories), argIn(a1, 0), argIn(a2, 0x1e20)}))
             return;
         [[fallthrough]];
     case kAccessoriesCleared:
@@ -651,8 +640,7 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
         call.leave(v0, isResting < 1 ? 1 : 0);
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(a0, as<CorpseStrategy>(call.reg(s0))->corpse);
-        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated))
+        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated, {argIn(a0, as<CorpseStrategy>(call.reg(s0))->corpse)}))
             return;
         [[fallthrough]];
     case kCorpseUpdated:
@@ -703,8 +691,7 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
             call.leave(v0, as<CorpseStrategy>(corpseStrategy)->accessory);
             break;
         }
-        call.leave(a0, as<CorpseStrategy>(corpseStrategy)->fx);
-        if (call.callGuest(8, kKillFx, kCorpseFxKilled))
+        if (call.callGuest(8, kKillFx, kCorpseFxKilled, {argIn(a0, as<CorpseStrategy>(corpseStrategy)->fx)}))
             return;
         [[fallthrough]];
     }
@@ -747,8 +734,7 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
     {
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(a0, as<CorpseStrategy>(corpseStrategy)->fx);
-        if (call.callGuest(8, kKillFx, kAccessoryFxKilled))
+        if (call.callGuest(8, kKillFx, kAccessoryFxKilled, {argIn(a0, as<CorpseStrategy>(corpseStrategy)->fx)}))
             return;
     }
     {
@@ -858,8 +844,7 @@ TMB_ROUTINE(0x153548, "allocPedDbId__7PedPimpi", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0) - 3000) >> 3));
-        if (call.callGuest(8, kAllocPedType, kAllocated))
+        if (call.callGuest(8, kAllocPedType, kAllocated, {argIn(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0) - 3000) >> 3))}))
             return;
     }
     else if (call.from != kAllocated)
@@ -1020,10 +1005,7 @@ TMB_ROUTINE(0x153978, "__tf14CorpseStrategy", calls, v0)
             return;
         [[fallthrough]];
     case kBaseDone:
-        call.move(a0, s0);
-        call.leave(a2, sym::o__tiQ210Pedestrian8Strategy);
-        call.leave(a1, kName);
-        if (call.callGuest(8, kRttiSi, kMade))
+        if (call.callGuest(8, kRttiSi, kMade, {argIn64(a0, call.reg64(s0)), argIn(a2, sym::o__tiQ210Pedestrian8Strategy), argIn(a1, kName)}))
             return;
         [[fallthrough]];
     case kMade:
@@ -1054,9 +1036,7 @@ TMB_ROUTINE(0x1539e0, "__tfQ210Pedestrian8Strategy", calls, v0)
         call.leave(s0, sym::o__tiQ210Pedestrian8Strategy);
         if (call.reg64(v0) == 0)
         {
-            call.move(a0, s0);
-            call.leave(a1, kName);
-            if (call.callGuest(8, kRttiUser, kMade))
+            if (call.callGuest(8, kRttiUser, kMade, {argIn64(a0, call.reg64(s0)), argIn(a1, kName)}))
                 return;
         }
     }
@@ -1148,15 +1128,13 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 call.leave(a2, (word >> 7) & 0x7ff);
                 call.leave(s2, index + 1);
                 index = call.reg(s2);
-                call.leave(a1, word >> 18);
-                if (call.callGuest(8, kGetHandle, kHandleGot))
+                if (call.callGuest(8, kGetHandle, kHandleGot, {argIn(a1, word >> 18)}))
                     return;
                 from = kHandleGot;
             }
             if (from == kHandleGot)
             {
-                call.move(a0, s0);
-                if (call.callGuest(8, kPause, kPaused))
+                if (call.callGuest(8, kPause, kPaused, {argIn64(a0, call.reg64(s0))}))
                     return;
             }
             const bool more = static_cast<int32_t>(index) < 10;
@@ -1169,11 +1147,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
             from = kLoop;
         }
         const uint32_t cs = as<PedPimp_s_ped>(self + 0x4)->word;
-        call.move(a2, s1);
-        call.leave(a0, sdata->interactives);
-        call.leave(a1, 3);
-        call.leave(a3, cs + 0x10);
-        if (call.callGuest(8, kAddInteractive, kAdded))
+        if (call.callGuest(8, kAddInteractive, kAdded, {argIn64(a2, call.reg64(s1)), argIn(a0, sdata->interactives), argIn(a1, 3), argIn(a3, cs + 0x10)}))
             return;
     }
     {
@@ -1232,9 +1206,7 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         rigidBody = call.reg(s1);
         if (cs != 0)
         {
-            call.move(a1, s2);
-            call.leave(a0, cs + 0x10);
-            if (call.callGuest(8, kCopyVector, kPlaced))
+            if (call.callGuest(8, kCopyVector, kPlaced, {argIn64(a1, call.reg64(s2)), argIn(a0, cs + 0x10)}))
                 return;
             goto placed;
         }
@@ -1253,23 +1225,17 @@ TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA
         const uint32_t cs = as<CorpseAccessorySlot>(corpseAccessorySlot)->cs;
         call.leave(v0, cs);
         as<CorpseAccessorySlot>(rigidBody - 0x10)->bodyFrame = cs;
-        call.move(a1, s2);
-        call.leave(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs + 0x10);
-        if (call.callGuest(8, kCopyVector, kPlaced))
+        if (call.callGuest(8, kCopyVector, kPlaced, {argIn64(a1, call.reg64(s2)), argIn(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs + 0x10)}))
             return;
         [[fallthrough]];
     }
     case kPlaced:
     placed:
-        call.leave(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs + 0x20);
-        call.move(a1, s3);
-        if (call.callGuest(8, kCopyMatrix, kTurned))
+        if (call.callGuest(8, kCopyMatrix, kTurned, {argIn(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs + 0x20), argIn64(a1, call.reg64(s3))}))
             return;
         [[fallthrough]];
     case kTurned:
-        call.leave(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs);
-        call.move(a1, s4);
-        if (call.callGuest(8, kSetEpNode, kNoded))
+        if (call.callGuest(8, kSetEpNode, kNoded, {argIn(a0, as<CorpseAccessorySlot>(corpseAccessorySlot)->cs), argIn64(a1, call.reg64(s4))}))
             return;
         [[fallthrough]];
     case kNoded:
@@ -1386,8 +1352,7 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
         const uint32_t count = sdata->PedPimp_s_numPeds;
         call.leave(a0, count);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, count, call.reg(s1)));
-        call.leave(a0, call.reg(v0) + call.reg(s0));
-        if (call.callGuest(8, kFreePed, kFreed))
+        if (call.callGuest(8, kFreePed, kFreed, {argIn(a0, call.reg(v0) + call.reg(s0))}))
             return;
         [[fallthrough]];
     }
@@ -1491,9 +1456,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     }
     case kPlaced:
         f[22] = kHigh;
-        call.leave(a0, corpseSlot + 0x100);
-        call.leave(a1, hierCsPool + 0x20);
-        if (call.callGuest(8, kCopyMatrix, kTurned))
+        if (call.callGuest(8, kCopyMatrix, kTurned, {argIn(a0, corpseSlot + 0x100), argIn(a1, hierCsPool + 0x20)}))
             return;
         [[fallthrough]];
     case kTurned:
@@ -1504,8 +1467,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         f[14] = kTen;
         call.move(a0, s1);
         f[13] = f[24];
-        call.leave(a1, 2);
-        if (call.callGuest(8, kInitCylindrical, kShaped))
+        if (call.callGuest(8, kInitCylindrical, kShaped, {argIn(a1, 2)}))
             return;
         [[fallthrough]];
     case kShaped:
@@ -1518,8 +1480,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
             return;
         [[fallthrough]];
     case kCentred:
-        call.move(a0, s1);
-        if (call.callGuest(8, kReset, kReady))
+        if (call.callGuest(8, kReset, kReady, {argIn64(a0, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kReady:
@@ -1663,9 +1624,7 @@ TMB_ROUTINE(0x152268, "loadAnimConfig__10Pedestrian", calls, none)
     default: return;
     }
     call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.leave(a0, sdata->PED_ANIM_CONFIG_FILE);
-    call.leave(a1, kBuffer);
-    if (call.callGuest(8, kReadFile, kRead))
+    if (call.callGuest(8, kReadFile, kRead, {argIn(a0, sdata->PED_ANIM_CONFIG_FILE), argIn(a1, kBuffer)}))
         return;
 read:
     {
@@ -1674,8 +1633,7 @@ read:
         call.leave(v0, 0x10250000);
         if (result == 0xfffffffeu)
         {
-            call.leave(a0, kReadError);
-            if (call.callGuest(8, kPrintf, kReadReported))
+            if (call.callGuest(8, kPrintf, kReadReported, {argIn(a0, kReadError)}))
                 return;
             goto done;
         }
@@ -1687,9 +1645,7 @@ read:
         call.leave(a0, 0x4e0000);
         if (version != kVersion)
         {
-            call.leave(a1, kVersion);
-            call.leave(a0, kVersionError);
-            if (call.callGuest(8, kPrintf, kVersionReported))
+            if (call.callGuest(8, kPrintf, kVersionReported, {argIn(a1, kVersion), argIn(a0, kVersionError)}))
                 return;
             goto done;
         }
@@ -1917,12 +1873,10 @@ rate:
         const uint64_t s0Value = call.reg64(s0);
         f[12] = bozo::fdiv(ctx, 0x3f800000u, asFloat);
         call.leave(at, 0x3f800000);
-        call.leave64(a0, s0Value);
+        if (call.callGuest(8, kResolveForces, kResolved, {argIn64(a0, s0Value)})) return;
     }
-    if (call.callGuest(8, kResolveForces, kResolved)) return;
 resolved:
-    call.move(a0, s0);
-    if (call.callGuest(8, kClearForces, kCleared)) return;
+    if (call.callGuest(8, kClearForces, kCleared, {argIn64(a0, call.reg64(s0))})) return;
 cleared:
     call.leave(v0, call.sp() + offsetof(UpdateFrame, hitResults));
     call.leave(a1, as<UpdateFrame>(call.sp())->positionPtr);
@@ -1939,9 +1893,8 @@ tested:
         f[13] = 0u;
         f[14] = 0u;
         call.leave(v0, pushPtr);
-        call.leave(a0, pushPtr);
+        if (call.callGuest(8, kMathfSetFVector, kPushCleared, {argIn(a0, pushPtr)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kPushCleared)) return;
 pushCleared:
     testPointCount = as<CorpseSlot>(corpseSlotSaved)->testPointCount;
     call.leave(a0, testPointCount);
@@ -1968,9 +1921,7 @@ hit:
             goto nextHitCounted;
         }
         call.leave(s1, call.reg(s2) + 0x10);
-        call.leave(a0, call.sp() + offsetof(UpdateFrame, hitPushX));
-        call.move(a1, s1);
-        if (call.callGuest(8, kMathfScaleVector, kPushScaled)) return;
+        if (call.callGuest(8, kMathfScaleVector, kPushScaled, {argIn(a0, call.sp() + offsetof(UpdateFrame, hitPushX)), argIn64(a1, call.reg64(s1))})) return;
     pushScaled:
         hitPushX2 = as<UpdateFrame>(call.sp())->hitPushX;
         f[2] = hitPushX2;
@@ -2006,9 +1957,7 @@ hit:
         call.move(a2, s1);
         f[14] = 0x3eb33333u; // 0.35f
         f[12] = f[20];
-        call.move(a0, s0);
-        call.move(a1, s2);
-        if (call.callGuest(8, kResolveCollision, kHitResolved)) return;
+        if (call.callGuest(8, kResolveCollision, kHitResolved, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s2))})) return;
     hitResolved:
         call.leave(s6, call.reg(s6) + 1);
         call.leave(v1, call.read<uint8_t>((call.reg(s2) + 0x30)));
@@ -2029,17 +1978,14 @@ impactClock:
     {
         const uint32_t lastImpactField = as<CorpseSlot>(corpseSlotSaved)->lastImpactField;
         const uint32_t a0Value2 = call.reg(v0) - lastImpactField;
-        call.leave(a0, a0Value2);
+        if (call.callGuest(8, kLitodp, kFieldsAsDouble, {argIn(a0, a0Value2)})) return;
     }
-    if (call.callGuest(8, kLitodp, kFieldsAsDouble)) return;
 fieldsAsDouble:
     {
         const uint64_t a1Value3 = 0x8084ull << 47;
         const uint64_t v0Value4 = call.reg64(v0);
-        call.leave64(a0, v0Value4);
-        call.leave64(a1, a1Value3);
+        if (call.callGuest(8, kDpcmp, kFieldsCompared, {argIn64(a0, v0Value4), argIn64(a1, a1Value3)})) return;
     }
-    if (call.callGuest(8, kDpcmp, kFieldsCompared)) return;
 fieldsCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
@@ -2074,8 +2020,7 @@ fieldsCompared:
      if (call.callGuest(8, kTimerGetFieldCount, kImpactStamped)) return;
 impactStamped:
     as<CorpseStrategy_s_corpsePool>(corpseSlotSaved - 0x4e0)->corpses[1].lastImpactField = call.reg(v0);
-    call.move(a0, s5);
-    if (call.callGuest(8, kPlayPedImpactSound, kNextHitCount)) return;
+    if (call.callGuest(8, kPlayPedImpactSound, kNextHitCount, {argIn64(a0, call.reg64(s5))})) return;
 nextHitCount:
     call.leave(a0, as<CorpseSlot>(corpseSlotSaved)->testPointCount);
 nextHit:
@@ -2125,20 +2070,17 @@ spin:
     spinDamped:
         call.leave(a0, corpseSlotSaved + 0x60);
         f[12] = f[20];
-        call.move(a1, a0);
-        if (call.callGuest(8, kMathfScaleVector, kAfterSpin)) return;
+        if (call.callGuest(8, kMathfScaleVector, kAfterSpin, {argIn64(a1, call.reg64(a0))})) return;
     }
 afterSpin:
     call.leave(a1, as<UpdateFrame>(call.sp())->pushPtr);
     if (call.reg64(s6) != 0)
     {
-        call.move(a0, s0);
-        if (call.callGuest(8, kDeltaTrans, kPushed)) return;
+        if (call.callGuest(8, kDeltaTrans, kPushed, {argIn64(a0, call.reg64(s0))})) return;
     pushed:
         call.leave(a0, corpseSlotSaved + 0x50);
         f[12] = 0x3f266666u; // 0.65f
-        call.move(a1, a0);
-        if (call.callGuest(8, kMathfScaleVector, kVelocityDamped)) return;
+        if (call.callGuest(8, kMathfScaleVector, kVelocityDamped, {argIn64(a1, call.reg64(a0))})) return;
     velocityDamped:
         call.leave(v0, corpseSlotSaved + 0xb0);
         {
@@ -2190,12 +2132,9 @@ afterSpin:
             f[0] = 0xc3fa0000u;
         }
         f[12] = bozo::fmul(ctx, f[12], f[0]);
-        call.move(a0, s1);
-        if (call.callGuest(8, kMathfScaleVector, kRightingScaled)) return;
+        if (call.callGuest(8, kMathfScaleVector, kRightingScaled, {argIn64(a0, call.reg64(s1))})) return;
     rightingScaled:
-        call.move(a1, s1);
-        call.move(a0, s0);
-        if (call.callGuest(8, kApplyWorldForce, kRighted)) return;
+        if (call.callGuest(8, kApplyWorldForce, kRighted, {argIn64(a1, call.reg64(s1)), argIn64(a0, call.reg64(s0))})) return;
     righted:
         call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
     }
@@ -2212,12 +2151,9 @@ afterSpin:
         }
         call.leave(a0, as<UpdateFrame>(call.sp())->positionPtr);
     }
-    call.move(a1, s5);
-    if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
+    if (call.callGuest(8, kMathfCopyVector, kPositionCopied, {argIn64(a1, call.reg64(s5))})) return;
 positionCopied:
-    call.leave(a0, as<UpdateFrame>(call.sp())->matrixPtr);
-    call.move(a1, fp);
-    if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied)) return;
+    if (call.callGuest(8, kMathfCopyMatrix, kMatrixCopied, {argIn(a0, as<UpdateFrame>(call.sp())->matrixPtr), argIn64(a1, call.reg64(fp))})) return;
 matrixCopied:
     {
         const uint32_t epNode = as<HierCsPool>(frameSaved)->epNode;
@@ -2274,10 +2210,8 @@ soundClock:
                 as<StreamingSound>(streamingSound)->positionZW = positionZW;
                 call.leave(v0, streamingSound);
                 call.leave64(v1, positionZW);
-                call.leave(a0, streamingSound);
-                call.leave(a1, 3);
+                if (call.callGuest(8, kSetState, kSoundStarted, {argIn(a0, streamingSound), argIn(a1, 3)})) return;
             }
-            if (call.callGuest(8, kSetState, kSoundStarted)) return;
         soundStarted:
             call.leave(v0, 1);
             as<CorpseSlot>(corpseSlotSaved)->screaming = 1u;
@@ -2319,8 +2253,7 @@ soundFollow:
         }
     }
 reparent:
-    call.move(a0, s3);
-    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kReparented, {argIn64(a0, call.reg64(s3))})) return;
 reparented:
     call.leave64(ra, as<UpdateFrame>(call.sp())->savedRa);
     call.leave64(fp, as<UpdateFrame>(call.sp())->savedFp);
@@ -2471,9 +2404,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     }
     if (wide(hitInfoByWeapon) != 0)
         goto noCar;
-    call.move(a0, a2);
-    call.leave(a2, call.sp() + offsetof(CorpseStrategyTakeHitFrame, carIndex));
-    if (call.callGuest(8, kIsInteractiveAVehicle, kFoundCar)) return;
+    if (call.callGuest(8, kIsInteractiveAVehicle, kFoundCar, {argIn64(a0, call.reg64(a2)), argIn(a2, call.sp() + offsetof(CorpseStrategyTakeHitFrame, carIndex))})) return;
 foundCar:
     {
         const bool c = call.reg64(v0) == 0;
@@ -2499,14 +2430,12 @@ foundCar:
             f[20] = speed & 0x7FFFFFFFu;
             const uint64_t out = call.reg64(sp);
             call.leave(at, 0xbf800000u);
-            call.leave64(a0, out);
+            if (call.callGuest(8, kMathfScaleVector, kPushReversed, {argIn64(a0, out)})) return;
         }
-        if (call.callGuest(8, kMathfScaleVector, kPushReversed)) return;
     pushReversed:
          goto pushCopied;
     }
-    call.move(a0, sp);
-    if (call.callGuest(8, kMathfCopyVector, kPushCopied)) return;
+    if (call.callGuest(8, kMathfCopyVector, kPushCopied, {argIn64(a0, call.reg64(sp))})) return;
 pushCopied:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;
@@ -2517,9 +2446,7 @@ pushCopied:
     }
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
     call.leave(s4, wordSaved + 0x10);
-    call.move(a0, s3);
-    call.move(a1, s4);
-    if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
+    if (call.callGuest(8, kMathfCopyVector, kPositionCopied, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(s4))})) return;
 positionCopied:
     f[12] = 0x4059999au; // 3.4f
     call.leave(at, 0x40900000); // 4.5f
@@ -2595,23 +2522,18 @@ raised:
     as<CorpseStrategy>(corpseStrategySaved)->mercyState = call.reg(a1);
     if (call.callGuest(8, kVehicleRestoreHealth, kMercyHealed)) return;
 mercyHealed:
-    call.move(a0, s1);
-    call.leave(a1, 8);
-    if (call.callGuest(8, kSoundPlayPickupSound, kMercySound)) return;
+    if (call.callGuest(8, kSoundPlayPickupSound, kMercySound, {argIn64(a0, call.reg64(s1)), argIn(a1, 8)})) return;
 mercySound:
     f[0] = as<CorpseStrategyTakeHitFrame>(call.sp())->pushZ;
     goto raisePush;
 noCar:
-    call.move(a1, s0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kMathfNormalize, kNoCarPush)) return;
+    if (call.callGuest(8, kMathfNormalize, kNoCarPush, {argIn64(a1, call.reg64(s0)), argIn64(a0, call.reg64(sp))})) return;
 noCarPush:
     call.leave(s4, wordSaved + 0x10);
     call.leave(s3, call.sp() + offsetof(CorpseStrategyTakeHitFrame, position));
     call.move(a1, s4);
     f[20] = 0x3f99999au; // 1.2f
-    call.move(a0, s3);
-    if (call.callGuest(8, kMathfCopyVector, kNoCarPosition)) return;
+    if (call.callGuest(8, kMathfCopyVector, kNoCarPosition, {argIn64(a0, call.reg64(s3))})) return;
 noCarPosition:
     f[12] = 0x4059999au; // 3.4f
     call.leave(at, 0x40900000); // 4.5f
@@ -2652,10 +2574,8 @@ pushNormalized:
         f[12] = 0x43000000u;
         const uint32_t a0Value3 = call.reg(a0) + 0x4c;
         call.leave(at, 0x43000000);
-        call.leave(a0, a0Value3);
-        call.leave(a1, 1);
+        if (call.callGuest(8, kAnimationTransitionInto, kAnimated, {argIn(a0, a0Value3), argIn(a1, 1)})) return;
     }
-    if (call.callGuest(8, kAnimationTransitionInto, kAnimated)) return;
 animated:
     {
         const uint32_t ped3 = as<CorpseStrategy>(corpseStrategySaved)->ped;
@@ -2680,9 +2600,8 @@ dbId:
         const uint32_t pedestrian_s_animConfig = v1Value3 + call.reg(v0);
         f[12] = as<Pedestrian_s_animConfig>(pedestrian_s_animConfig + 0x3c)->animSpeed;
         call.leave(v1, pedestrian_s_animConfig);
-        call.leave64(a0, handle);
+        if (call.callGuest(8, kAnimationSetSpeed, kSpeedSet, {argIn64(a0, handle)})) return;
     }
-    if (call.callGuest(8, kAnimationSetSpeed, kSpeedSet)) return;
 speedSet:
     {
         // a2: CorpseStrategy::s_corpsePool (0x23de30)
@@ -2724,9 +2643,8 @@ corpseTaken:
         f[13] = 0x40c00000u;
         const uint64_t s5Value = call.reg64(s5);
         call.leave(at, 0x40c00000);
-        call.leave64(a1, s5Value);
+        if (call.callGuest(8, kCorpseInitFn, kCorpseInit, {argIn64(a1, s5Value)})) return;
     }
-    if (call.callGuest(8, kCorpseInitFn, kCorpseInit)) return;
 corpseInit:
     call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->corpse);
     call.move(a1, s3);
@@ -2784,13 +2702,10 @@ accessoryTaken:
     call.move(a0, v0);
     call.leave(a3, wordSaved + 0x20);
     as<CorpseStrategy>(corpseStrategySaved)->accessory = call.reg(v0);
-    call.move(a2, s4);
-    if (call.callGuest(8, kAccessoryInitFn, kAccessoryInit)) return;
+    if (call.callGuest(8, kAccessoryInitFn, kAccessoryInit, {argIn64(a2, call.reg64(s4))})) return;
 accessoryInit:
     call.leave(s0, call.sp() + offsetof(CorpseStrategyTakeHitFrame, accessoryPoint));
-    call.move(a1, s4);
-    call.move(a0, s0);
-    if (call.callGuest(8, kMathfCopyVector, kAccessoryPoint)) return;
+    if (call.callGuest(8, kMathfCopyVector, kAccessoryPoint, {argIn64(a1, call.reg64(s4)), argIn64(a0, call.reg64(s0))})) return;
 accessoryPoint:
     {
         {
@@ -2808,10 +2723,7 @@ accessoryPoint:
     if (call.callGuest(8, kMathfRandf, kAccessoryStrength)) return;
 accessoryStrength:
     f[12] = bozo::fmul(ctx, f[20], f[0]);
-    call.leave(a0, as<CorpseStrategy>(corpseStrategySaved)->accessory);
-    call.move(a1, s0);
-    call.move(a2, sp);
-    if (call.callGuest(8, kAccessoryTakeHit, kAccessoryHit)) return;
+    if (call.callGuest(8, kAccessoryTakeHit, kAccessoryHit, {argIn(a0, as<CorpseStrategy>(corpseStrategySaved)->accessory), argIn64(a1, call.reg64(s0)), argIn64(a2, call.reg64(sp))})) return;
 accessoryHit:
      if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;
 stamped:
@@ -2820,9 +2732,8 @@ stamped:
         const uint64_t where = call.reg64(s4);
         as<CorpseSlot>(corpse)->lastImpactField = call.reg(v0);
         call.leave(v1, corpse);
-        call.leave64(a0, where);
+        if (call.callGuest(8, kPlayPedImpactSound, kDone, {argIn64(a0, where)})) return;
     }
-    if (call.callGuest(8, kPlayPedImpactSound, kDone)) return;
 done:
     call.leave64(ra, as<CorpseStrategyTakeHitFrame>(call.sp())->savedRa);
     call.leave64(s5, as<CorpseStrategyTakeHitFrame>(call.sp())->savedS5);

@@ -3,6 +3,8 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
 #include "frames/watow.h"
 #include "records/HierCsPool.h"
@@ -120,8 +122,7 @@ afterMathfSetFVector2:
         as<WaterTower>(self)->cs = call.reg(v0);
         if (call.reg64(v0) == 0)
             goto noCs;
-        call.move(a0, v0);
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
     afterHierCsAddToCsList:
         call.leave(a0, as<WaterTower>(self)->cs);
     }
@@ -131,9 +132,8 @@ afterMathfSetFVector2:
         f[14] = 0x42952512u; // 74.5724f
         const uint32_t a0Value3 = call.reg(a0) + 0x10;
         call.leave(at, 0xc4080000u);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     {
         const uint32_t cs = as<WaterTower>(self)->cs;
@@ -141,18 +141,15 @@ afterMathfSetFVector3:
         f[13] = f[12];
         f[14] = f[12];
         const uint32_t a0Value4 = cs + 0x60;
-        call.leave(a0, a0Value4);
+        if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn(a0, a0Value4)})) return;
     }
-    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     {
         const uint32_t cs2 = as<WaterTower>(self)->cs;
         const uint32_t a1Value = cs2 + 0x60;
         const uint32_t angles = cs2 + 0x20;
-        call.leave(a0, angles);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
         const uint32_t hierCsPool = as<WaterTower>(self)->cs;
@@ -480,41 +477,33 @@ afterSmoothEasyIn2:
         const uint64_t s1Value2 = call.reg64(s1);
         as<FVector>(self + 0x40)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         const uint32_t a0Value3 = cs + 0x60;
-        call.leave(a0, a0Value3);
-        call.leave(a1, a0Value3);
-        call.leave64(a2, s1Value2);
+        if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, a0Value3), argIn(a1, a0Value3), argIn64(a2, s1Value2)})) return;
     }
-    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
     {
         const uint32_t cs2 = as<WaterTower>(self)->cs;
         const uint32_t angle = cs2 + 0x60;
-        call.leave(a0, angle);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, angle)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     {
         const uint32_t cs3 = as<WaterTower>(self)->cs;
         const uint32_t angle2 = cs3 + 0x64;
-        call.leave(a0, angle2);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2, {argIn(a0, angle2)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
     {
         const uint32_t cs4 = as<WaterTower>(self)->cs;
         const uint32_t angle3 = cs4 + 0x68;
-        call.leave(a0, angle3);
+        if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, angle3)})) return;
     }
-    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
     {
         const uint32_t cs5 = as<WaterTower>(self)->cs;
         const uint32_t a1Value = cs5 + 0x60;
         const uint32_t angles = cs5 + 0x20;
-        call.leave(a0, angles);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     {
         {
@@ -576,12 +565,7 @@ afterMathfSetFVector:
     }
     else
     {
-        call.leave(a0, sdata->interactives);
-        call.move(a1, sp);
-        call.leave(t0, as<WaterTower>(self)->legId0);
-        call.leave(a2, 0x64);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId0), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit1:
         call.leave(v0, as<WaterTower>(self)->legHit1);
     }
@@ -591,12 +575,7 @@ afterMathfSetFVector:
     }
     else
     {
-        call.leave(a0, sdata->interactives);
-        call.move(a1, sp);
-        call.leave(t0, as<WaterTower>(self)->legId1);
-        call.leave(a2, 0x64);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId1), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit2:
         call.leave(v0, as<WaterTower>(self)->legHit2);
     }
@@ -606,31 +585,18 @@ afterMathfSetFVector:
     }
     else
     {
-        call.leave(a0, sdata->interactives);
-        call.move(a1, sp);
-        call.leave(t0, as<WaterTower>(self)->legId2);
-        call.leave(a2, 0x64);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId2), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit3:
         call.leave(v0, as<WaterTower>(self)->legHit3);
     }
     call.leave(a0, sdata->interactives);
     if (call.reg64(v0) == 0)
     {
-        call.move(a1, sp);
-        call.leave(t0, as<WaterTower>(self)->legId3);
-        call.leave(a2, 0x64);
-        call.leave(a3, 0);
-        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
+        if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4, {argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId3), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit4:
         call.leave(a0, sdata->interactives);
     }
-    call.move(a1, sp);
-    call.leave(t0, as<WaterTower>(self)->baseId);
-    call.leave(a2, 0x64);
-    call.leave(a3, 0);
-    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit5)) return;
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit5, {argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->baseId), argIn(a2, 0x64), argIn(a3, 0)})) return;
 afterDispatchHit5:
     {
         const uint32_t hierCsPool2 = as<WaterTower>(self)->cs;

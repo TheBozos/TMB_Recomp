@@ -5,6 +5,8 @@
 #include "records/MenuSwitchRow.h"
 using tmb::decomp::records::Camera;
 using tmb::decomp::records::MenuSwitchRow;
+using tmb::decomp::argIn64;
+using tmb::decomp::argIn;
 #include "records/MenuItemEntry.h"
 using tmb::decomp::records::MenuItemEntry;
 #include "records/ShellInfo.h"
@@ -107,11 +109,7 @@ TMB_ROUTINE(0x161490, "InitGS__5Shells", calls, none)
     {
         const int16_t field = static_cast<int16_t>(call.arg(1));
         call.open64(0x10, {{ra, 0}});
-        call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(field)));
-        call.leave(a0, 0);
-        call.leave(a1, 1);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kResetGraph, kReset))
+        if (call.callGuest(8, kResetGraph, kReset, {argIn(a3, static_cast<uint32_t>(static_cast<int32_t>(field))), argIn(a0, 0), argIn(a1, 1), argIn(a2, 2)}))
             return;
     }
     call.close64(0x10, {{ra, 0}});
@@ -177,20 +175,17 @@ TMB_ROUTINE(0x1610b8, "BootInitGame__5Shell", calls, none)
             return;
         [[fallthrough]];
     case kTd:
-        call.move(a0, s0);
-        if (call.callGuest(8, kUse30Hz, kMode))
+        if (call.callGuest(8, kUse30Hz, kMode, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kMode:
         use30Hz = call.reg64(v0);
         call.leave(v1, 60);
-        call.leave(a0, use30Hz == 0 ? 60 : 30);
-        if (call.callGuest(8, kTimerInit, kTimer))
+        if (call.callGuest(8, kTimerInit, kTimer, {argIn(a0, use30Hz == 0 ? 60 : 30)}))
             return;
         [[fallthrough]];
     case kTimer:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetVramAddr, kVram))
+        if (call.callGuest(8, kGetVramAddr, kVram, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kVram:
@@ -358,23 +353,19 @@ TMB_ROUTINE(0x161060, "BootInitUi__5Shell", calls, none)
             return;
         [[fallthrough]];
     case kGS:
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kGameInit, kGame))
+        if (call.callGuest(8, kGameInit, kGame, {argIn(a0, sdata->game)}))
             return;
         [[fallthrough]];
     case kGame:
-        call.move(a0, s0);
-        if (call.callGuest(8, kLoadUiTexture, kTexture))
+        if (call.callGuest(8, kLoadUiTexture, kTexture, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kTexture:
-        call.leave(a0, 60);
-        if (call.callGuest(8, kTimerInit, kTimer))
+        if (call.callGuest(8, kTimerInit, kTimer, {argIn(a0, 60)}))
             return;
         [[fallthrough]];
     case kTimer:
-        call.leave(a0, self + kSoundManager);
-        if (call.callGuest(8, kLoadBanks, kBanks))
+        if (call.callGuest(8, kLoadBanks, kBanks, {argIn(a0, self + kSoundManager)}))
             return;
         [[fallthrough]];
     case kBanks:
@@ -412,35 +403,27 @@ TMB_ROUTINE(0x161538, "LoadUiDB__5Shell", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(a1, kBuffer);
         call.move(s0, a0);
-        call.leave(a0, kNgpName);
-        if (call.callGuest(8, kInflate, kInflated))
+        if (call.callGuest(8, kInflate, kInflated, {argIn(a0, kNgpName)}))
             return;
         [[fallthrough]];
     case kInflated:
-        call.move(a1, v0);
-        call.leave(a0, kBuffer);
-        if (call.callGuest(8, kOnlyNgp, kChecked))
+        if (call.callGuest(8, kOnlyNgp, kChecked, {argIn64(a1, call.reg64(v0)), argIn(a0, kBuffer)}))
             return;
         [[fallthrough]];
     case kChecked:
-        call.leave(a0, kDbName);
-        if (call.callGuest(8, kAddName, kNamed))
+        if (call.callGuest(8, kAddName, kNamed, {argIn(a0, kDbName)}))
             return;
         [[fallthrough]];
     case kNamed:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetVramAddr, kVram))
+        if (call.callGuest(8, kGetVramAddr, kVram, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kVram:
-        call.leave(a1, sdata->commandLineLevelSelected);
-        call.move(a0, v0);
-        if (call.callGuest(8, kRelocate, kRelocated))
+        if (call.callGuest(8, kRelocate, kRelocated, {argIn(a1, sdata->commandLineLevelSelected), argIn64(a0, call.reg64(v0))}))
             return;
         [[fallthrough]];
     case kRelocated:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetVramAddr, kVramAgain))
+        if (call.callGuest(8, kGetVramAddr, kVramAgain, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kVramAgain:
@@ -480,42 +463,31 @@ TMB_ROUTINE(0x1614c0, "LoadUiTexture__5Shell", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(a1, kBuffer);
         call.move(s0, a0);
-        call.leave(a0, kResName);
-        if (call.callGuest(8, kReadf, kRead))
+        if (call.callGuest(8, kReadf, kRead, {argIn(a0, kResName)}))
             return;
         [[fallthrough]];
     case kRead:
-        call.move(a1, v0);
-        call.leave(a0, kBuffer);
-        if (call.callGuest(8, kOnlyRes, kResChecked))
+        if (call.callGuest(8, kOnlyRes, kResChecked, {argIn64(a1, call.reg64(v0)), argIn(a0, kBuffer)}))
             return;
         [[fallthrough]];
     case kResChecked:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetVramAddr, kVram))
+        if (call.callGuest(8, kGetVramAddr, kVram, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kVram:
-        call.move(a0, v0);
-        call.leave(a1, kBuffer);
-        if (call.callGuest(8, kResInit, kResDone))
+        if (call.callGuest(8, kResInit, kResDone, {argIn64(a0, call.reg64(v0)), argIn(a1, kBuffer)}))
             return;
         [[fallthrough]];
     case kResDone:
-        call.leave(a0, kTexName);
-        call.leave(a1, kBuffer);
-        if (call.callGuest(8, kInflate, kInflated))
+        if (call.callGuest(8, kInflate, kInflated, {argIn(a0, kTexName), argIn(a1, kBuffer)}))
             return;
         [[fallthrough]];
     case kInflated:
-        call.move(a1, v0);
-        call.leave(a0, kBuffer);
-        if (call.callGuest(8, kOnlyTex, kTexChecked))
+        if (call.callGuest(8, kOnlyTex, kTexChecked, {argIn64(a1, call.reg64(v0)), argIn(a0, kBuffer)}))
             return;
         [[fallthrough]];
     case kTexChecked:
-        call.move(a0, s0);
-        if (call.callGuest(8, kGetVramAddr, kVramAgain))
+        if (call.callGuest(8, kGetVramAddr, kVramAgain, {argIn64(a0, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kVramAgain:
@@ -580,19 +552,15 @@ TMB_ROUTINE(0x15f1d8, "InitBeforeUiDbLoad__5Shell", calls, none)
             return;
         [[fallthrough]];
     case kView:
-        call.leave(a0, self + kShellSound);
-        if (call.callGuest(8, kInitShellSound, kSound))
+        if (call.callGuest(8, kInitShellSound, kSound, {argIn(a0, self + kShellSound)}))
             return;
         [[fallthrough]];
     case kSound:
-        call.leave(a0, 1);
-        if (call.callGuest(8, kSetNumViews, kViews))
+        if (call.callGuest(8, kSetNumViews, kViews, {argIn(a0, 1)}))
             return;
         [[fallthrough]];
     case kViews:
-        call.leave(a0, 9);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewCreate, kCreated))
+        if (call.callGuest(8, kViewCreate, kCreated, {argIn(a0, 9), argIn(a1, 0)}))
             return;
         [[fallthrough]];
     case kCreated:
@@ -969,10 +937,7 @@ TMB_ROUTINE(0x160100, "EvaluateOnePlayerChallengeStatus__5Shelli", calls, none)
             }
             if (call.reg(a0) == 6)
             {
-                call.move(a0, a1);
-                call.leave(a2, 2);
-                call.leave(a1, 0);
-                if (call.callGuest(8, kSetCameraPOV, kViewed))
+                if (call.callGuest(8, kSetCameraPOV, kViewed, {argIn64(a0, call.reg64(a1)), argIn(a2, 2), argIn(a1, 0)}))
                     return;
             }
             goto viewed;
@@ -985,10 +950,7 @@ TMB_ROUTINE(0x160100, "EvaluateOnePlayerChallengeStatus__5Shelli", calls, none)
             call.leave(v0, kCamera);
             if (call.reg(v1) == 6)
             {
-                call.move(a0, a1);
-                call.leave(a2, 2);
-                call.leave(a1, 0);
-                if (call.callGuest(8, kSetCameraPOV, kViewedOver))
+                if (call.callGuest(8, kSetCameraPOV, kViewedOver, {argIn64(a0, call.reg64(a1)), argIn(a2, 2), argIn(a1, 0)}))
                     return;
             }
             return dialog(4);
@@ -1034,8 +996,7 @@ viewed:
             call.leave(a0, viewVehicle);
         }
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, viewVehicle, v1Value2));
-        call.leave(a0, call.reg(v0) + call.reg(a1));
-        if (call.callGuest(8, kPlayerInit, kRestarted))
+        if (call.callGuest(8, kPlayerInit, kRestarted, {argIn(a0, call.reg(v0) + call.reg(a1))}))
             return;
     }
 restarted:
@@ -1294,11 +1255,7 @@ created:
         if (call.callGuest(8, kAddToCsList, kAdded))
             return;
     added:
-        call.move(a2, s2);
-        call.move(a0, s5);
-        call.leave(a3, self + call.reg(s0) + 0x1f90 + call.reg(s1) + 0x10);
-        call.move(a1, s3);
-        if (call.callGuest(8, kCreateMenuItem, kMade))
+        if (call.callGuest(8, kCreateMenuItem, kMade, {argIn64(a2, call.reg64(s2)), argIn64(a0, call.reg64(s5)), argIn(a3, self + call.reg(s0) + 0x1f90 + call.reg(s1) + 0x10), argIn64(a1, call.reg64(s3))}))
             return;
     }
 made:
@@ -1442,8 +1399,7 @@ TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
             }
             if (select)
             {
-                call.leave(a3, 0);
-                if (call.callGuest(8, kRandomlySelectAI, kSelected))
+                if (call.callGuest(8, kRandomlySelectAI, kSelected, {argIn(a3, 0)}))
                     return;
                 call.leave(v0, sdata->commandLineLevelSelected);
             }
@@ -1580,12 +1536,7 @@ TMB_ROUTINE(0x162b48, "formatFilename__5ShellPcPCcT2T2", calls, none)
     }
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
-    call.move(a2, s1);
-    call.move(a3, s2);
-    call.move(t0, s0);
-    call.move(a0, s4);
-    call.move(a1, sp);
-    if (call.callGuest(8, kSprintf, kPrinted)) return;
+    if (call.callGuest(8, kSprintf, kPrinted, {argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(s2)), argIn64(t0, call.reg64(s0)), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(sp))})) return;
 printed:
     call.leave(s0, 0x4f0000);
     goto measure;
@@ -1605,8 +1556,7 @@ upper:
         call.leave64(a1, a0Value3);
     call.write<uint8_t>(call.reg(a2), call.reg(a1));
 measure:
-    call.move(a0, s4);
-    if (call.callGuest(8, kStrlen, kLength)) return;
+    if (call.callGuest(8, kStrlen, kLength, {argIn64(a0, call.reg64(s4))})) return;
 length:
     call.leave(a2, self + index);
     call.leave(v0, call.reg64(s3) < call.reg64(v0));
@@ -1695,12 +1645,7 @@ TMB_ROUTINE(0x162c28, "formatMovieFilename__5ShellPcPCcT2T2", calls, none)
     }
     if (call.callGuest(8, kMemset, kCleared)) return;
 cleared:
-    call.move(a2, s1);
-    call.move(a3, s2);
-    call.move(t0, s0);
-    call.move(a0, s4);
-    call.move(a1, sp);
-    if (call.callGuest(8, kSprintf, kPrinted)) return;
+    if (call.callGuest(8, kSprintf, kPrinted, {argIn64(a2, call.reg64(s1)), argIn64(a3, call.reg64(s2)), argIn64(t0, call.reg64(s0)), argIn64(a0, call.reg64(s4)), argIn64(a1, call.reg64(sp))})) return;
 printed:
     call.leave(s0, 0x4f0000);
     goto measure;
@@ -1720,8 +1665,7 @@ upper:
         call.leave64(a1, a0Value3);
     call.write<uint8_t>(call.reg(a2), call.reg(a1));
 measure:
-    call.move(a0, s4);
-    if (call.callGuest(8, kStrlen, kLength)) return;
+    if (call.callGuest(8, kStrlen, kLength, {argIn64(a0, call.reg64(s4))})) return;
 length:
     call.leave(a2, self + index);
     call.leave(v0, call.reg64(s3) < call.reg64(v0));
@@ -1878,9 +1822,7 @@ TMB_ROUTINE(0x162978, "formatFilename__5ShellPcPCcT2Q25Shell11_shFileType", call
     }
     else
     {
-        call.leave(a1, call.reg(a1) - 0x52f0);
-        call.move(a0, s0);
-        if (call.callGuest(8, kStrcmp, kCompared)) return;
+        if (call.callGuest(8, kStrcmp, kCompared, {argIn(a1, call.reg(a1) - 0x52f0), argIn64(a0, call.reg64(s0))})) return;
     compared:
         call.leave(a1, call.sp() + call.reg(s3));
         if (call.reg64(v0) == 0)
@@ -1902,19 +1844,13 @@ TMB_ROUTINE(0x162978, "formatFilename__5ShellPcPCcT2Q25Shell11_shFileType", call
                     call.move(a1, s5);
                 }
             }
-            call.move(a2, s0);
-            call.move(a3, s1);
-            call.move(a0, s2);
-            if (call.callGuest(8, kSprintf, kPrintedCar)) return;
+            if (call.callGuest(8, kSprintf, kPrintedCar, {argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s2))})) return;
         printedCar:
             call.leave(v0, 0x4f0000);
             goto toUpper;
         }
     }
-    call.move(a2, s0);
-    call.move(a3, s1);
-    call.move(a0, s2);
-    if (call.callGuest(8, kSprintf, kPrinted)) return;
+    if (call.callGuest(8, kSprintf, kPrinted, {argIn64(a2, call.reg64(s0)), argIn64(a3, call.reg64(s1)), argIn64(a0, call.reg64(s2))})) return;
 printed:
     call.leave(v0, 0x4f0000);
 toUpper:
@@ -1939,8 +1875,7 @@ upper:
     call.write<uint8_t>(call.reg(s0), call.reg(v1));
     call.leave(s0, call.reg(s0) + 1);
 measure:
-    call.move(a0, s2);
-    if (call.callGuest(8, kStrlen, kLength)) return;
+    if (call.callGuest(8, kStrlen, kLength, {argIn64(a0, call.reg64(s2))})) return;
 length:
     call.leave(v0, call.reg64(s1) < call.reg64(v0));
     call.leave(s1, call.reg(s1) + 1);
@@ -2068,32 +2003,24 @@ TMB_ROUTINE(0x161ea0, "LoadLevelDB__5Shell", calls, none)
         }
         {
             const uint64_t a0Value2 = call.reg64(sp);
-            call.leave64(a0, a0Value2);
-            call.leave(a1, 0x4e7e80u);
+            if (call.callGuest(8, kSprintf, kNamedHost, {argIn64(a0, a0Value2), argIn(a1, 0x4e7e80u)})) return;
         }
-        if (call.callGuest(8, kSprintf, kNamedHost)) return;
     namedHost:
         call.leave(s3, 0x420000);
         call.leave(s2, 0x420000);
         call.move(a0, sp);
     }
 inflate:
-    call.leave(a1, 0x980000);
-    if (call.callGuest(8, kZipInflateAll, kInflated)) return;
+    if (call.callGuest(8, kZipInflateAll, kInflated, {argIn(a1, 0x980000)})) return;
 inflated:
     call.leave(s1, call.reg(s3) + 0x6608);
-    call.move(a1, v0);
-    call.leave(a0, 0x980000);
-    if (call.callGuest(8, kFileOnlyNgpFile, kNoted)) return;
+    if (call.callGuest(8, kFileOnlyNgpFile, kNoted, {argIn64(a1, call.reg64(v0)), argIn(a0, 0x980000)})) return;
 noted:
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileTrimPath, kTrimmed)) return;
+    if (call.callGuest(8, kFileTrimPath, kTrimmed, {argIn64(a0, call.reg64(sp))})) return;
 trimmed:
-    call.move(a0, v0);
-    if (call.callGuest(8, kFileAddName, kAdded)) return;
+    if (call.callGuest(8, kFileAddName, kAdded, {argIn64(a0, call.reg64(v0))})) return;
 added:
-    call.move(a0, s1);
-    if (call.callGuest(8, kStrlen, kWhichLength)) return;
+    if (call.callGuest(8, kStrlen, kWhichLength, {argIn64(a0, call.reg64(s1))})) return;
 whichLength:
     {
         const bool c = call.reg64(v0) != 0;
@@ -2110,10 +2037,8 @@ whichLength:
         const uint32_t a1Value4 = a1Value3 + v1Value;
         call.leave(v0, v0Value6);
         call.leave(v1, v1Value);
-        call.leave64(a0, s1Value);
-        call.leave(a1, a1Value4);
+        if (call.callGuest(8, kStrcpy, kWhichSet, {argIn64(a0, s1Value), argIn(a1, a1Value4)})) return;
     }
-    if (call.callGuest(8, kStrcpy, kWhichSet)) return;
 whichSet:
     call.leave(v0, sdata->gWhichMicroSection);
 haveWhich:
@@ -2127,9 +2052,7 @@ haveWhich:
     }
     if (call.callGuest(8, kGetVramAddr, kVram)) return;
 vram:
-    call.leave(a1, sdata->commandLineLevelSelected);
-    call.move(a0, v0);
-    if (call.callGuest(8, kDbsRelocateFileZero, kRelocated)) return;
+    if (call.callGuest(8, kDbsRelocateFileZero, kRelocated, {argIn(a1, sdata->commandLineLevelSelected), argIn64(a0, call.reg64(v0))})) return;
 relocated:
     call.leave(s2, 0x4f0000);
     goto measure;
@@ -2150,8 +2073,7 @@ upper:
     call.write<uint8_t>(call.reg(a2), call.reg(a1));
 measure:
     call.leave(s0, call.reg(s3) + 0x6608);
-    call.move(a0, s0);
-    if (call.callGuest(8, kStrlen, kLength)) return;
+    if (call.callGuest(8, kStrlen, kLength, {argIn64(a0, call.reg64(s0))})) return;
 length:
     {
         const uint32_t a2Value3 = call.reg(s1) + call.reg(s0);
@@ -2230,8 +2152,7 @@ TMB_ROUTINE(0x15f680, "EvaluateGameStatus__5Shelli", calls, none)
     call.move(s0, a0);
     self = call.reg(s0);
     call.move(s1, a1);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kInputSetInputMode, kInputOff)) return;
+    if (call.callGuest(8, kInputSetInputMode, kInputOff, {argIn(a0, 0)})) return;
 inputOff:
     {
         const uint32_t a1Value = self + 0x18000u;
@@ -2244,8 +2165,7 @@ inputOff:
     }
     if (call.reg64(s1) == 2ull)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kDisplayDialog, kDialog0)) return;
+        if (call.callGuest(8, kDisplayDialog, kDialog0, {argIn(a0, 0)})) return;
     dialog0:
         call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
         goto inputOn;
@@ -2257,8 +2177,7 @@ inputOff:
     }
     else
     {
-        call.leave(a0, 0x10);
-        if (call.callGuest(8, kDisplayDialog, kDialog10)) return;
+        if (call.callGuest(8, kDisplayDialog, kDialog10, {argIn(a0, 0x10)})) return;
     dialog10:
         call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
         goto inputOn;
@@ -2355,30 +2274,22 @@ clearFlags:
     }
     goto evaluated;
 toStory:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    if (call.callGuest(8, kEvaluateOnePlayerStoryStatus, kStory)) return;
+    if (call.callGuest(8, kEvaluateOnePlayerStoryStatus, kStory, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
 story:
     call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
     goto inputOn;
 toChallenge:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    if (call.callGuest(8, kEvaluateOnePlayerChallengeStatus, kChallenge)) return;
+    if (call.callGuest(8, kEvaluateOnePlayerChallengeStatus, kChallenge, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
 challenge:
     call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
     goto inputOn;
 toEndurance:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    if (call.callGuest(8, kEvaluateEnduranceStatus, kEndurance)) return;
+    if (call.callGuest(8, kEvaluateEnduranceStatus, kEndurance, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
 endurance:
     call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
     goto inputOn;
 toCoop:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    if (call.callGuest(8, kEvaluateTwoPlayerCoopStatus, kCoop)) return;
+    if (call.callGuest(8, kEvaluateTwoPlayerCoopStatus, kCoop, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
 coop:
     call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
     goto inputOn;
@@ -2396,21 +2307,17 @@ toBattle:
     }
     if (wide(v1Value6) == 0)
     {
-        call.move(a1, s1);
-        if (call.callGuest(8, kEvaluate34PlayerBattleStatus, kBattle34)) return;
+        if (call.callGuest(8, kEvaluate34PlayerBattleStatus, kBattle34, {argIn64(a1, call.reg64(s1))})) return;
     battle34:
         call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
         goto inputOn;
     }
-    call.move(a1, s1);
-    if (call.callGuest(8, kEvaluateMultiPlayerBattleStatus, kBattle)) return;
+    if (call.callGuest(8, kEvaluateMultiPlayerBattleStatus, kBattle, {argIn64(a1, call.reg64(s1))})) return;
 battle:
     call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
     goto inputOn;
 lastMan:
-    call.move(a0, s0);
-    call.move(a1, s1);
-    if (call.callGuest(8, kEvaluateMultiPlayerLastManStatus, kEvaluated)) return;
+    if (call.callGuest(8, kEvaluateMultiPlayerLastManStatus, kEvaluated, {argIn64(a0, call.reg64(s0)), argIn64(a1, call.reg64(s1))})) return;
 evaluated:
     call.leave64(ra, as<ShellEvaluateGameStatusFrame>(call.sp())->savedRa);
 inputOn:
@@ -2509,10 +2416,7 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
         }
         if (wide(pov) == 6ull)
         {
-            call.move(a0, a2);
-            call.leave(a1, 0);
-            call.leave(a2, 2);
-            if (call.callGuest(8, kSetCameraPOV, kCameraReset)) return;
+            if (call.callGuest(8, kSetCameraPOV, kCameraReset, {argIn64(a0, call.reg64(a2)), argIn(a1, 0), argIn(a2, 2)})) return;
         }
     cameraReset:
         call.leave64(ra, as<ShellEvaluateEnduranceStatusFrame>(call.sp())->savedRa);
@@ -2586,9 +2490,7 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
         call.leave(a2, 0);
         // type: v0 ShellInfo 0x18000
         element<&ShellInfo::levelLocked>(call.reg(v0) + 0x2214) = 0;
-        call.leave(a3, 0);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kMessageMode12)) return;
+        if (call.callGuest(8, kAddMessage, kMessageMode12, {argIn(a3, 0), argIn(t0, 1)})) return;
     messageMode12:
         call.leave(a0, sdata->game);
         call.leave(a1, 0xe2);
@@ -2635,17 +2537,12 @@ checkWave15:
     fieldAt<&ShellInfo::unlockPending>(call.reg(v0) + 0x2188) = call.reg(v1);
     call.leave(a2, 0);
     element<&ShellInfo::levelLocked>(call.reg(v0) + 0x2208) = 0;
-    call.leave(a3, 0);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kAddMessage, kMessageMode1)) return;
+    if (call.callGuest(8, kAddMessage, kMessageMode1, {argIn(a3, 0), argIn(t0, 1)})) return;
 messageMode1:
     call.leave(a0, sdata->game);
     call.leave(a1, 0xe3);
 toUnlockMessage:
-    call.leave(a2, 1);
-    call.leave(a3, 0);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kAddMessage, kUnlockMessage)) return;
+    if (call.callGuest(8, kAddMessage, kUnlockMessage, {argIn(a2, 1), argIn(a3, 0), argIn(t0, 1)})) return;
 unlockMessage:
     call.leave(s1, 0x10000);
     if (call.callGuest(8, kPlayUnlockedLevelSound, kUnlockSound)) return;
@@ -2686,18 +2583,9 @@ checkWave10Mode8:
         as<MenuEntryRow>(call.reg(a3) + 0x1f90)->item[10].positionZ = call.reg(v1);
         call.leave(a1, 0xde);
         call.write<uint32_t>(call.reg(a3) + 0x21d4, 0);
-        call.leave(a2, 0);
-        call.leave(a0, sdata->game);
-        call.leave(a3, 0);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kMessageMode8)) return;
+        if (call.callGuest(8, kAddMessage, kMessageMode8, {argIn(a2, 0), argIn(a0, sdata->game), argIn(a3, 0), argIn(t0, 1)})) return;
     messageMode8:
-        call.leave(a0, sdata->game);
-        call.leave(a1, 0xe4);
-        call.leave(a2, 1);
-        call.leave(a3, 0);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kAddMessage, kUnlockMessage8)) return;
+        if (call.callGuest(8, kAddMessage, kUnlockMessage8, {argIn(a0, sdata->game), argIn(a1, 0xe4), argIn(a2, 1), argIn(a3, 0), argIn(t0, 1)})) return;
     unlockMessage8:
         call.leave(s1, 0x10000);
         if (call.callGuest(8, kPlayUnlockedLevelSound, kWaveChecked)) return;
@@ -3009,9 +2897,7 @@ TMB_ROUTINE(0x15fb20, "EvaluateMultiPlayerLastManStatus__5Shelli", calls, none)
             }
             else
             {
-                call.move(a1, s1);
-                call.leave(a2, 2);
-                if (call.callGuest(8, kSetCameraPOV, kRoundCamera)) return;
+                if (call.callGuest(8, kSetCameraPOV, kRoundCamera, {argIn64(a1, call.reg64(s1)), argIn(a2, 2)})) return;
             roundCamera:
                 call.leave(s1, playerOffset + 1);
                 playerOffset = call.reg(s1);
@@ -3080,13 +2966,8 @@ player:
         element<&ShellInfo::playerCar>(v1Value6 + 0x1da4) = aiCar2;
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value6);
-        call.leave64(a0, a1Value);
-        call.leave64(a1, model2);
-        call.leave(a2, aiCar2);
-        call.leave64(a3, subKind2);
-        call.leave64(t0, camera2);
+        if (call.callGuest(8, kSetPlayerCar, kRespawned, {argIn64(a0, a1Value), argIn64(a1, model2), argIn(a2, aiCar2), argIn64(a3, subKind2), argIn64(t0, camera2)})) return;
     }
-    if (call.callGuest(8, kSetPlayerCar, kRespawned)) return;
 respawned:
     {
         const uint32_t game4 = sdata->game;
@@ -3105,10 +2986,7 @@ respawned:
         call.leave(s2, call.reg(s2) + 1);
         goto next;
     }
-    call.move(a0, a1);
-    call.leave(a2, 2);
-    call.move(a1, s2);
-    if (call.callGuest(8, kSetCameraPOV, kRespawnCamera)) return;
+    if (call.callGuest(8, kSetCameraPOV, kRespawnCamera, {argIn64(a0, call.reg64(a1)), argIn(a2, 2), argIn64(a1, call.reg64(s2))})) return;
 respawnCamera:
     call.leave(s2, call.reg(s2) + 1);
     goto next;
@@ -3131,10 +3009,7 @@ lost:
     }
     if (wide(pov3) == 6ull)
     {
-        call.move(a0, a3);
-        call.move(a1, s2);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kLostCamera)) return;
+        if (call.callGuest(8, kSetCameraPOV, kLostCamera, {argIn64(a0, call.reg64(a3)), argIn64(a1, call.reg64(s2)), argIn(a2, 2)})) return;
     }
 lostCamera:
     call.leave(v0, 1);
@@ -3167,8 +3042,7 @@ lostCamera:
     call.leave(a0, 0);
     if (bozo::fcond(ctx))
     {
-        call.leave(a1, 1);
-        if (call.callGuest(8, kMathfRand, kWinnerDrawn)) return;
+        if (call.callGuest(8, kMathfRand, kWinnerDrawn, {argIn(a1, 1)})) return;
     winnerDrawn:
         fieldAt<&ShellInfo::roundWinner>(call.reg(s0) + 0x23a4) = call.reg(v0);
         goto dialog;
@@ -3183,8 +3057,7 @@ noWinner:
         call.leave(v0, v0Value13);
     }
 dialog:
-    call.leave(a0, 0xe);
-    if (call.callGuest(8, kDisplayDialog, kNextPlayer)) return;
+    if (call.callGuest(8, kDisplayDialog, kNextPlayer, {argIn(a0, 0xe)})) return;
 nextPlayer:
     call.leave(s2, call.reg(s2) + 1);
 next:
@@ -3332,9 +3205,7 @@ TMB_ROUTINE(0x15feb0, "EvaluateOnePlayerStoryStatus__5Shelli", calls, none)
     }
     if (wide(pov) == 6ull)
     {
-        call.leave(a1, 0);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kLostCamera)) return;
+        if (call.callGuest(8, kSetCameraPOV, kLostCamera, {argIn(a1, 0), argIn(a2, 2)})) return;
     }
 lostCamera:
     // type: s0 ShellInfo 0x18000
@@ -3363,8 +3234,7 @@ lostCamera:
             call.leave(a0, viewVehicle);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
-        call.leave(a0, call.reg(v0) + game3);
-        if (call.callGuest(8, kPlayerInit, kRestarted)) return;
+        if (call.callGuest(8, kPlayerInit, kRestarted, {argIn(a0, call.reg(v0) + game3)})) return;
     restarted:
         {
             const uint32_t v0Value6 = self + 0x18000u;
@@ -3394,10 +3264,7 @@ notLoss:
     }
     if (wide(pov2) == 6ull)
     {
-        call.move(a0, a1);
-        call.leave(a2, 2);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSetCameraPOV, kWonCamera)) return;
+        if (call.callGuest(8, kSetCameraPOV, kWonCamera, {argIn64(a0, call.reg64(a1)), argIn(a2, 2), argIn(a1, 0)})) return;
     wonCamera:
         call.leave(v0, 0x10000);
     }
@@ -3414,8 +3281,7 @@ notLoss:
     }
     if (wide(level2) != 0x14ull)
     {
-        call.leave(a0, 2);
-        if (call.callGuest(8, kDisplayDialog, kWonDialog)) return;
+        if (call.callGuest(8, kDisplayDialog, kWonDialog, {argIn(a0, 2)})) return;
     wonDialog:
         // type: s0 ShellInfo 0x18000
         {
@@ -3454,8 +3320,7 @@ mode1:
         call.leave(v0, v0Value13);
     }
 toModeDialog:
-    call.leave(a0, 0xf);
-    if (call.callGuest(8, kDisplayDialog, kModeDialog)) return;
+    if (call.callGuest(8, kDisplayDialog, kModeDialog, {argIn(a0, 0xf)})) return;
 modeDialog:
     call.leave(v0, 0x10000);
     goto checkFinal;
@@ -3686,10 +3551,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     }
     if (wide(pov) == 6ull)
     {
-        call.move(a0, a2);
-        call.leave(a1, 0);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kFirstCamera)) return;
+        if (call.callGuest(8, kSetCameraPOV, kFirstCamera, {argIn64(a0, call.reg64(a2)), argIn(a1, 0), argIn(a2, 2)})) return;
     firstCamera:
         call.leave(a1, sdata->game);
     }
@@ -3712,8 +3574,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
             call.leave(a0, viewVehicle2);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle2, 0x2d00u));
-        call.leave(a0, call.reg(v0) + call.reg(a1));
-        if (call.callGuest(8, kPlayerInit, kFirstRestarted)) return;
+        if (call.callGuest(8, kPlayerInit, kFirstRestarted, {argIn(a0, call.reg(v0) + call.reg(a1))})) return;
     firstRestarted:
         {
             const uint32_t game = sdata->game;
@@ -3740,9 +3601,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
     }
     else
     {
-        call.leave(a1, 0);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kFirstOverCamera0)) return;
+        if (call.callGuest(8, kSetCameraPOV, kFirstOverCamera0, {argIn(a1, 0), argIn(a2, 2)})) return;
     firstOverCamera0:
         {
             const uint32_t game2 = sdata->game;
@@ -3760,9 +3619,7 @@ TMB_ROUTINE(0x160248, "EvaluateTwoPlayerCoopStatus__5Shelli", calls, none)
         if (c)
             goto firstOverDialog;
     }
-    call.leave(a1, 1);
-    call.leave(a2, 2);
-    if (call.callGuest(8, kSetCameraPOV, kFirstOverCamera1)) return;
+    if (call.callGuest(8, kSetCameraPOV, kFirstOverCamera1, {argIn(a1, 1), argIn(a2, 2)})) return;
 firstOverCamera1:
     call.leave(v0, 0x10000);
 firstOverDialog:
@@ -3772,9 +3629,8 @@ firstOverDialog:
         // type: v0Value9 ShellInfo 0x18000
         element<&ShellInfo::playerLives>(v0Value9 + 0x2370) = 0;
         call.leave(v0, v0Value9);
-        call.leave(a0, 1);
+        if (call.callGuest(8, kDisplayDialog, kFirstOver, {argIn(a0, 1)})) return;
     }
-    if (call.callGuest(8, kDisplayDialog, kFirstOver)) return;
 firstOver:
     call.leave(a1, sdata->game);
 second:
@@ -3814,10 +3670,7 @@ second:
     }
     if (wide(pov3) == 6ull)
     {
-        call.move(a0, a2);
-        call.leave(a1, 1);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kSecondCamera)) return;
+        if (call.callGuest(8, kSetCameraPOV, kSecondCamera, {argIn64(a0, call.reg64(a2)), argIn(a1, 1), argIn(a2, 2)})) return;
     secondCamera:
         call.leave(a1, sdata->game);
     }
@@ -3840,8 +3693,7 @@ second:
             call.leave(a0, viewVehicle4);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle4, 0x2d00u));
-        call.leave(a0, call.reg(v0) + call.reg(a1));
-        if (call.callGuest(8, kPlayerInit, kSecondRestarted)) return;
+        if (call.callGuest(8, kPlayerInit, kSecondRestarted, {argIn(a0, call.reg(v0) + call.reg(a1))})) return;
     secondRestarted:
         {
             const uint32_t v0Value14 = self + 0x18000u;
@@ -3866,9 +3718,7 @@ second:
     }
     else
     {
-        call.leave(a1, 0);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kSecondOverCamera0)) return;
+        if (call.callGuest(8, kSetCameraPOV, kSecondOverCamera0, {argIn(a1, 0), argIn(a2, 2)})) return;
     secondOverCamera0:
         {
             const uint32_t game3 = sdata->game;
@@ -3886,9 +3736,7 @@ second:
         if (c)
             goto secondOverDialog;
     }
-    call.leave(a1, 1);
-    call.leave(a2, 2);
-    if (call.callGuest(8, kSetCameraPOV, kSecondOverCamera1)) return;
+    if (call.callGuest(8, kSetCameraPOV, kSecondOverCamera1, {argIn(a1, 1), argIn(a2, 2)})) return;
 secondOverCamera1:
     call.leave(v0, 0x10000);
 secondOverDialog:
@@ -3919,8 +3767,7 @@ notLoss:
     }
     if (wide(level2) != 0x14ull)
     {
-        call.leave(a0, 2);
-        if (call.callGuest(8, kDisplayDialog, kWonDialog)) return;
+        if (call.callGuest(8, kDisplayDialog, kWonDialog, {argIn(a0, 2)})) return;
     wonDialog:
         // type: s0 ShellInfo 0x18000
         {
@@ -3959,8 +3806,7 @@ mode1:
         call.leave(v0, v0Value23);
     }
 toModeDialog:
-    call.leave(a0, 0xf);
-    if (call.callGuest(8, kDisplayDialog, kModeDialog)) return;
+    if (call.callGuest(8, kDisplayDialog, kModeDialog, {argIn(a0, 0xf)})) return;
 modeDialog:
     call.leave(v0, 0x10000);
     goto checkFinal;
@@ -4299,10 +4145,7 @@ alive:
     }
     if (wide(pov) == 6ull)
     {
-        call.move(a0, a1);
-        call.leave(a2, 2);
-        call.move(a1, s0);
-        if (call.callGuest(8, kSetCameraPOV, kCameraReset)) return;
+        if (call.callGuest(8, kSetCameraPOV, kCameraReset, {argIn64(a0, call.reg64(a1)), argIn(a2, 2), argIn64(a1, call.reg64(s0))})) return;
     cameraReset:
         {
             const uint32_t shell2 = sdata->shell;
@@ -4391,8 +4234,7 @@ counted:
                     goto nextLevel;
             }
         }
-        call.leave(a0, 5);
-        if (call.callGuest(8, kDisplayDialog, kRoundDialog)) return;
+        if (call.callGuest(8, kDisplayDialog, kRoundDialog, {argIn(a0, 5)})) return;
     roundDialog:
         call.leave64(ra, as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->savedRa);
         goto done;
@@ -4444,9 +4286,7 @@ nextLevel:
          goto toNextDialog;
     }
 drawOther:
-    call.leave(a0, 0);
-    call.leave(a1, call.reg(a1) - 0x1);
-    if (call.callGuest(8, kMathfRand, kDrawnOther)) return;
+    if (call.callGuest(8, kMathfRand, kDrawnOther, {argIn(a0, 0), argIn(a1, call.reg(a1) - 0x1)})) return;
 drawnOther:
     call.move(a1, v0);
     survivor = as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->survivor;
@@ -4468,10 +4308,8 @@ random:
     {
         const uint32_t numPlayers5 = fieldAt<&ShellInfo::numPlayers>(index + 0x2360);
         const uint32_t high = numPlayers5 - 0x1;
-        call.leave(a0, 0);
-        call.leave(a1, high);
+        if (call.callGuest(8, kMathfRand, kDrawn, {argIn(a0, 0), argIn(a1, high)})) return;
     }
-    if (call.callGuest(8, kMathfRand, kDrawn)) return;
 drawn:
     fieldAt<&ShellInfo::roundWinner>(index + 0x23a4) = call.reg(v0);
     goto toNextDialog;
@@ -4489,8 +4327,7 @@ rotate:
 setNext:
     fieldAt<&ShellInfo::roundWinner>(index + 0x23a4) = call.reg(a0);
 toNextDialog:
-    call.leave(a0, 7);
-    if (call.callGuest(8, kDisplayDialog, kNextDialog)) return;
+    if (call.callGuest(8, kDisplayDialog, kNextDialog, {argIn(a0, 7)})) return;
 nextDialog:
     call.leave64(ra, as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->savedRa);
     goto done;
@@ -4544,8 +4381,7 @@ noSurvivor:
             if (call.checkpoint(32, kRestore)) return;
         }
     }
-    call.leave(a0, 6);
-    if (call.callGuest(8, kDisplayDialog, kDrawDialog)) return;
+    if (call.callGuest(8, kDisplayDialog, kDrawDialog, {argIn(a0, 6)})) return;
 drawDialog:
     call.leave64(ra, as<ShellEvaluateMultiPlayerBattleStatusFrame>(call.sp())->savedRa);
     goto done;
@@ -4983,9 +4819,7 @@ counted:
                     }
                     if (wide(pov) == call.reg64(s5))
                     {
-                        call.move(a1, s1);
-                        call.leave(a2, 2);
-                        if (call.callGuest(8, kSetCameraPOV, kRestartCamera)) return;
+                        if (call.callGuest(8, kSetCameraPOV, kRestartCamera, {argIn64(a1, call.reg64(s1)), argIn(a2, 2)})) return;
                     restartCamera:
                         call.leave(t0, sdata->shell);
                     }
@@ -5012,8 +4846,7 @@ counted:
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto done;
 toOverDialog:
-    call.leave(a0, 9);
-    if (call.callGuest(8, kDisplayDialog, kOverDialog)) return;
+    if (call.callGuest(8, kDisplayDialog, kOverDialog, {argIn(a0, 9)})) return;
 overDialog:
     call.leave64(ra, as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->savedRa);
     goto done;
@@ -5046,9 +4879,7 @@ camera:
     }
     if (wide(pov2) == call.reg64(s3))
     {
-        call.move(a1, s1);
-        call.leave(a2, 2);
-        if (call.callGuest(8, kSetCameraPOV, kTeamCamera)) return;
+        if (call.callGuest(8, kSetCameraPOV, kTeamCamera, {argIn64(a1, call.reg64(s1)), argIn(a2, 2)})) return;
     teamCamera:
         {
             const uint32_t shell3 = sdata->shell;
@@ -5074,8 +4905,7 @@ camera:
         }
     }
 toTeamDialog:
-    call.leave(a0, 0xa);
-    if (call.callGuest(8, kDisplayDialog, kTeamDialog)) return;
+    if (call.callGuest(8, kDisplayDialog, kTeamDialog, {argIn(a0, 0xa)})) return;
 teamDialog:
     call.leave64(ra, as<ShellEvaluate34PlayerBattleStatusFrame>(call.sp())->savedRa);
     goto done;
@@ -5138,9 +4968,7 @@ teamRestart:
             }
             if (wide(pov3) == call.reg64(s5))
             {
-                call.move(a1, s1);
-                call.leave(a2, 2);
-                if (call.callGuest(8, kSetCameraPOV, kTeamRestartCamera)) return;
+                if (call.callGuest(8, kSetCameraPOV, kTeamRestartCamera, {argIn64(a1, call.reg64(s1)), argIn(a2, 2)})) return;
             teamRestartCamera:
                 call.leave(t0, sdata->shell);
             }
@@ -5513,8 +5341,7 @@ toPick:
         while (true)
         {
     pick:
-            call.leave(a1, 0xe);
-            if (call.callGuest(8, kMathfRand, kPicked)) return;
+            if (call.callGuest(8, kMathfRand, kPicked, {argIn(a1, 0xe)})) return;
         picked:
             {
                 const uint32_t v0Value17 = call.reg(v0) << 2;
@@ -5749,9 +5576,7 @@ playerLooked:
         }
         if (wide(pov) == 6ull)
         {
-            call.move(a1, s0);
-            call.leave(a2, 2);
-            if (call.callGuest(8, kSetCameraPOV, kCameraReset)) return;
+            if (call.callGuest(8, kSetCameraPOV, kCameraReset, {argIn64(a1, call.reg64(s0)), argIn(a2, 2)})) return;
         cameraReset:
             call.leave(v1, as<ShellInitPlayersFrame>(call.sp())->counts);
         }
@@ -5945,8 +5770,7 @@ aiLooked:
         goto aI;
     }
 toFodder:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kInitializeFodderCars, kFodder)) return;
+    if (call.callGuest(8, kInitializeFodderCars, kFodder, {argIn(a0, sdata->game)})) return;
 fodder:
     return finish();
 }
@@ -6009,21 +5833,18 @@ TMB_ROUTINE(0x15f270, "__5Shell", calls, none)
 afterTwistedMemoryCard:
     {
         const uint32_t a0Value4 = self + 0x19ec0u;
-        call.leave(a0, a0Value4);
+        if (call.callGuest(8, kUiMemCard, kAfterUiMemCard, {argIn(a0, a0Value4)})) return;
     }
-    if (call.callGuest(8, kUiMemCard, kAfterUiMemCard)) return;
 afterUiMemCard:
     {
         const uint32_t a0Value6 = self + 0x1a0b0u;
-        call.leave(a0, a0Value6);
+        if (call.callGuest(8, kSoundManager, kAfterSoundManager, {argIn(a0, a0Value6)})) return;
     }
-    if (call.callGuest(8, kSoundManager, kAfterSoundManager)) return;
 afterSoundManager:
     {
         const uint32_t a0Value8 = self + 0x1a144u;
-        call.leave(a0, a0Value8);
+        if (call.callGuest(8, kShellSound, kAfterShellSound, {argIn(a0, a0Value8)})) return;
     }
-    if (call.callGuest(8, kShellSound, kAfterShellSound)) return;
 afterShellSound:
     {
         const uint32_t s0Value2 = self + 0x18000u;
@@ -6294,9 +6115,7 @@ isSuburb:
         }
         goto selected;
     }
-    call.move(a0, s0);
-    call.leave(a1, call.reg(a1) + 0x7c48);
-    if (call.callGuest(8, kStrcmp, kIsJunkyard)) return;
+    if (call.callGuest(8, kStrcmp, kIsJunkyard, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x7c48)})) return;
 isJunkyard:
     call.leave(a1, 0x500000);
     if (call.reg64(v0) == 0)
@@ -6310,9 +6129,7 @@ isJunkyard:
     }
     else
     {
-        call.move(a0, s0);
-        call.leave(a1, 0x500000u - 0x5388);
-        if (call.callGuest(8, kStrcmp, kIsFreeway)) return;
+        if (call.callGuest(8, kStrcmp, kIsFreeway, {argIn64(a0, call.reg64(s0)), argIn(a1, 0x500000u - 0x5388)})) return;
     isFreeway:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6325,9 +6142,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5380);
-        if (call.callGuest(8, kStrcmp, kIsPrison)) return;
+        if (call.callGuest(8, kStrcmp, kIsPrison, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5380)})) return;
     isPrison:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6340,9 +6155,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5378);
-        if (call.callGuest(8, kStrcmp, kIsRooftop)) return;
+        if (call.callGuest(8, kStrcmp, kIsRooftop, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5378)})) return;
     isRooftop:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6355,9 +6168,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5370);
-        if (call.callGuest(8, kStrcmp, kIsCity)) return;
+        if (call.callGuest(8, kStrcmp, kIsCity, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5370)})) return;
     isCity:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6370,9 +6181,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5368);
-        if (call.callGuest(8, kStrcmp, kIsLoop)) return;
+        if (call.callGuest(8, kStrcmp, kIsLoop, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5368)})) return;
     isLoop:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6385,9 +6194,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5360);
-        if (call.callGuest(8, kStrcmp, kIsDeath1)) return;
+        if (call.callGuest(8, kStrcmp, kIsDeath1, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5360)})) return;
     isDeath1:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6400,9 +6207,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5358);
-        if (call.callGuest(8, kStrcmp, kIsDeath2)) return;
+        if (call.callGuest(8, kStrcmp, kIsDeath2, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5358)})) return;
     isDeath2:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6415,9 +6220,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5350);
-        if (call.callGuest(8, kStrcmp, kIsDeath3)) return;
+        if (call.callGuest(8, kStrcmp, kIsDeath3, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5350)})) return;
     isDeath3:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6430,9 +6233,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5348);
-        if (call.callGuest(8, kStrcmp, kIsDeath4)) return;
+        if (call.callGuest(8, kStrcmp, kIsDeath4, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5348)})) return;
     isDeath4:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6445,9 +6246,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5340);
-        if (call.callGuest(8, kStrcmp, kIsDeath5)) return;
+        if (call.callGuest(8, kStrcmp, kIsDeath5, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5340)})) return;
     isDeath5:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6460,9 +6259,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5338);
-        if (call.callGuest(8, kStrcmp, kIsDeath6)) return;
+        if (call.callGuest(8, kStrcmp, kIsDeath6, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5338)})) return;
     isDeath6:
         call.leave(a1, 0x4e0000);
         if (call.reg64(v0) == 0)
@@ -6475,9 +6272,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) + 0x7c58);
-        if (call.callGuest(8, kStrcmp, kIsRooftop2)) return;
+        if (call.callGuest(8, kStrcmp, kIsRooftop2, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x7c58)})) return;
     isRooftop2:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6490,9 +6285,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5330);
-        if (call.callGuest(8, kStrcmp, kIsStadium)) return;
+        if (call.callGuest(8, kStrcmp, kIsStadium, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5330)})) return;
     isStadium:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6505,9 +6298,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5328);
-        if (call.callGuest(8, kStrcmp, kIsShip)) return;
+        if (call.callGuest(8, kStrcmp, kIsShip, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5328)})) return;
     isShip:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6520,9 +6311,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5320);
-        if (call.callGuest(8, kStrcmp, kIsAsylum)) return;
+        if (call.callGuest(8, kStrcmp, kIsAsylum, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5320)})) return;
     isAsylum:
         call.leave(a1, 0x4e0000);
         if (call.reg64(v0) == 0)
@@ -6535,9 +6324,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) + 0x7c68);
-        if (call.callGuest(8, kStrcmp, kIsMinicity)) return;
+        if (call.callGuest(8, kStrcmp, kIsMinicity, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x7c68)})) return;
     isMinicity:
         call.leave(a1, 0x4e0000);
         if (call.reg64(v0) == 0)
@@ -6550,9 +6337,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) + 0x7c78);
-        if (call.callGuest(8, kStrcmp, kIsMiniburb)) return;
+        if (call.callGuest(8, kStrcmp, kIsMiniburb, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x7c78)})) return;
     isMiniburb:
         call.leave(a1, 0x500000);
         if (call.reg64(v0) == 0)
@@ -6565,9 +6350,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) - 0x5318);
-        if (call.callGuest(8, kStrcmp, kIsJunk2)) return;
+        if (call.callGuest(8, kStrcmp, kIsJunk2, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) - 0x5318)})) return;
     isJunk2:
         call.leave(a1, 0x4e0000);
         if (call.reg64(v0) == 0)
@@ -6580,9 +6363,7 @@ isJunkyard:
             }
             goto setMode;
         }
-        call.move(a0, s0);
-        call.leave(a1, call.reg(a1) + 0x7c88);
-        if (call.callGuest(8, kStrcmp, kIsRoofboss)) return;
+        if (call.callGuest(8, kStrcmp, kIsRoofboss, {argIn64(a0, call.reg64(s0)), argIn(a1, call.reg(a1) + 0x7c88)})) return;
     isRoofboss:
         {
             const bool c = call.reg64(v0) != 0;
@@ -6758,34 +6539,24 @@ TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
         call.leave(a3, 0x500000);
     }
 format:
-    call.leave(a3, call.reg(a3) - 0x5308);
-    call.move(a0, s3);
-    call.move(a1, sp);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kFormatFilename, kLevelNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kLevelNamed, {argIn(a3, call.reg(a3) - 0x5308), argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(t0, 0)})) return;
 levelNamed:
     call.leave(a1, 0x1b70000);
     goto read;
 host:
     {
         const uint64_t a0Value2 = call.reg64(sp);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, 0x4e7ce0u);
+        if (call.callGuest(8, kSprintf, kHostNamed, {argIn64(a0, a0Value2), argIn(a1, 0x4e7ce0u)})) return;
     }
-    if (call.callGuest(8, kSprintf, kHostNamed)) return;
 hostNamed:
     call.leave(a1, 0x1b70000);
 read:
-    call.move(a0, sp);
-    call.leave64(a1, call.reg64(a1) | 0xfff0ull);
-    if (call.callGuest(8, kFileReadf, kLevelRead)) return;
+    if (call.callGuest(8, kFileReadf, kLevelRead, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(a1) | 0xfff0ull)})) return;
 levelRead:
     {
         const uint64_t size = call.reg64(v0);
-        call.leave64(a0, 0x1b7fff0ull);
-        call.leave64(a1, size);
+        if (call.callGuest(8, kFileOnlyResFile, kLevelNoted, {argIn64(a0, 0x1b7fff0ull), argIn64(a1, size)})) return;
     }
-    if (call.callGuest(8, kFileOnlyResFile, kLevelNoted)) return;
 levelNoted:
     {
         const uint32_t gWhichMicroSection = sdata->gWhichMicroSection;
@@ -6855,34 +6626,20 @@ roundCar:
     call.leave(a2, call.reg(a2) << 3);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s3);
-        call.move(a1, sp);
-        call.leave(a2, bases + 0x78);
-        call.leave(a3, call.reg(s6) - 0x5308);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kFormatFilename, kRoundPCarNamed)) return;
+        if (call.callGuest(8, kFormatFilename, kRoundPCarNamed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(a2, bases + 0x78), argIn(a3, call.reg(s6) - 0x5308), argIn(t0, 1)})) return;
     roundPCarNamed:
          goto roundCarNamed;
     }
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + bases);
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s6) - 0x5308);
-    call.leave(t0, 2);
-    if (call.callGuest(8, kFormatFilename, kRoundCarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kRoundCarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + bases), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s6) - 0x5308), argIn(t0, 2)})) return;
 roundCarNamed:
      if (call.callGuest(8, kGetNextResLoadAddr, kRoundAddr)) return;
 roundAddr:
-    call.move(a1, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileReadf, kRoundRead)) return;
+    if (call.callGuest(8, kFileReadf, kRoundRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 roundRead:
     call.move(s0, v0);
     if (call.callGuest(8, kGetNextResLoadAddr, kRoundAddAddr)) return;
 roundAddAddr:
-    call.move(a0, v0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kFileAddResFile, kRoundAdded)) return;
+    if (call.callGuest(8, kFileAddResFile, kRoundAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 roundAdded:
     {
         const uint32_t gWhichMicroSection2 = sdata->gWhichMicroSection;
@@ -6892,9 +6649,7 @@ roundAdded:
     }
     goto roundNext;
 unknownCar:
-    call.leave(a0, call.reg(fp) + 0x7cf8);
-    call.move(a2, s1);
-    if (call.callGuest(8, kPrintf, kRoundNext)) return;
+    if (call.callGuest(8, kPrintf, kRoundNext, {argIn(a0, call.reg(fp) + 0x7cf8), argIn64(a2, call.reg64(s1))})) return;
 roundNext:
     {
         const uint32_t shell2 = sdata->shell;
@@ -6986,43 +6741,24 @@ player:
     call.leave(a2, call.reg(a2) << 3);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s3);
-        call.move(a1, sp);
-        call.leave(a2, call.reg(s6) + 0x78);
-        call.leave(a3, call.reg(s5) - 0x5308);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kFormatFilename, kPlayerPCarNamed)) return;
+        if (call.callGuest(8, kFormatFilename, kPlayerPCarNamed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(a2, call.reg(s6) + 0x78), argIn(a3, call.reg(s5) - 0x5308), argIn(t0, 1)})) return;
     playerPCarNamed:
          goto playerCarNamed;
     }
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + call.reg(s6));
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s5) - 0x5308);
-    call.leave(t0, 2);
-    if (call.callGuest(8, kFormatFilename, kPlayerACarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kPlayerACarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + call.reg(s6)), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s5) - 0x5308), argIn(t0, 2)})) return;
 playerACarNamed:
      goto playerCarNamed;
 playerPCar:
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + call.reg(s6));
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s5) - 0x5308);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kFormatFilename, kPlayerCarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kPlayerCarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + call.reg(s6)), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s5) - 0x5308), argIn(t0, 1)})) return;
 playerCarNamed:
      if (call.callGuest(8, kGetNextResLoadAddr, kPlayerAddr)) return;
 playerAddr:
-    call.move(a1, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileReadf, kPlayerRead)) return;
+    if (call.callGuest(8, kFileReadf, kPlayerRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 playerRead:
     call.move(s0, v0);
     if (call.callGuest(8, kGetNextResLoadAddr, kPlayerAddAddr)) return;
 playerAddAddr:
-    call.move(a0, v0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kFileAddResFile, kPlayerAdded)) return;
+    if (call.callGuest(8, kFileAddResFile, kPlayerAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 playerAdded:
     {
         const uint32_t gWhichMicroSection3 = sdata->gWhichMicroSection;
@@ -7032,9 +6768,7 @@ playerAdded:
     }
     goto playerNext;
 unknownPlayerCar:
-    call.leave(a0, bases + 0x7d38);
-    call.move(a2, s1);
-    if (call.callGuest(8, kPrintf, kPlayerNext)) return;
+    if (call.callGuest(8, kPrintf, kPlayerNext, {argIn(a0, bases + 0x7d38), argIn64(a2, call.reg64(s1))})) return;
 playerNext:
     {
         const uint32_t shell3 = sdata->shell;
@@ -7134,27 +6868,18 @@ ai:
             }
             if (wide(v0Value25) != 0)
             {
-                call.move(a0, s3);
-                call.leave(a2, a2Value6 + bases);
-                call.move(a1, sp);
-                call.leave(a3, call.reg(s6) - 0x5308);
-                call.leave(t0, 2);
-                if (call.callGuest(8, kFormatFilename, kAICarNamed)) return;
+                if (call.callGuest(8, kFormatFilename, kAICarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, a2Value6 + bases), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s6) - 0x5308), argIn(t0, 2)})) return;
             aICarNamed:
                 call.leave(s1, index + 1);
                 index = call.reg(s1);
                 if (call.callGuest(8, kGetNextResLoadAddr, kAIAddr)) return;
             aIAddr:
-                call.move(a1, v0);
-                call.move(a0, sp);
-                if (call.callGuest(8, kFileReadf, kAIRead)) return;
+                if (call.callGuest(8, kFileReadf, kAIRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
             aIRead:
                 call.move(s0, v0);
                 if (call.callGuest(8, kGetNextResLoadAddr, kAIAddAddr)) return;
             aIAddAddr:
-                call.move(a0, v0);
-                call.move(a1, s0);
-                if (call.callGuest(8, kFileAddResFile, kAIAdded)) return;
+                if (call.callGuest(8, kFileAddResFile, kAIAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
             aIAdded:
                 {
                     const uint32_t gWhichMicroSection4 = sdata->gWhichMicroSection;
@@ -7165,9 +6890,7 @@ ai:
             }
             else
             {
-                call.leave(a0, call.reg(s5) + 0x7d78);
-                call.move(a2, s1);
-                if (call.callGuest(8, kPrintf, kAIUnknown)) return;
+                if (call.callGuest(8, kPrintf, kAIUnknown, {argIn(a0, call.reg(s5) + 0x7d78), argIn64(a2, call.reg64(s1))})) return;
             aIUnknown:
                 call.leave(s1, index + 1);
                 index = call.reg(s1);
@@ -7180,15 +6903,12 @@ ai:
         }
     }
 initTextures:
-    call.move(a0, s3);
-    if (call.callGuest(8, kGetVramAddr, kVram)) return;
+    if (call.callGuest(8, kGetVramAddr, kVram, {argIn64(a0, call.reg64(s3))})) return;
 vram:
     {
         const uint64_t addrs = call.reg64(v0);
-        call.leave64(a0, addrs);
-        call.leave64(a1, 0x1b7fff0ull);
+        if (call.callGuest(8, kTexmResInit, kInitialised, {argIn64(a0, addrs), argIn64(a1, 0x1b7fff0ull)})) return;
     }
-    if (call.callGuest(8, kTexmResInit, kInitialised)) return;
 initialised:
     return finish();
 }
@@ -7341,34 +7061,24 @@ TMB_ROUTINE(0x161a28, "LoadLevelTexture__5Shell", calls, none)
         call.leave(a3, 0x500000);
     }
 format:
-    call.leave(a3, call.reg(a3) - 0x5300);
-    call.move(a0, s3);
-    call.move(a1, sp);
-    call.leave(t0, 0);
-    if (call.callGuest(8, kFormatFilename, kLevelNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kLevelNamed, {argIn(a3, call.reg(a3) - 0x5300), argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(t0, 0)})) return;
 levelNamed:
     call.leave(a1, 0x1b70000);
     goto read;
 host:
     {
         const uint64_t a0Value2 = call.reg64(sp);
-        call.leave64(a0, a0Value2);
-        call.leave(a1, 0x4e7db0u);
+        if (call.callGuest(8, kSprintf, kHostNamed, {argIn64(a0, a0Value2), argIn(a1, 0x4e7db0u)})) return;
     }
-    if (call.callGuest(8, kSprintf, kHostNamed)) return;
 hostNamed:
     call.leave(a1, 0x1b70000);
 read:
-    call.move(a0, sp);
-    call.leave64(a1, call.reg64(a1) | 0xfff0ull);
-    if (call.callGuest(8, kZipInflateAll, kLevelRead)) return;
+    if (call.callGuest(8, kZipInflateAll, kLevelRead, {argIn64(a0, call.reg64(sp)), argIn64(a1, call.reg64(a1) | 0xfff0ull)})) return;
 levelRead:
     {
         const uint64_t size = call.reg64(v0);
-        call.leave64(a0, 0x1b7fff0ull);
-        call.leave64(a1, size);
+        if (call.callGuest(8, kFileOnlyTexFile, kLevelNoted, {argIn64(a0, 0x1b7fff0ull), argIn64(a1, size)})) return;
     }
-    if (call.callGuest(8, kFileOnlyTexFile, kLevelNoted)) return;
 levelNoted:
     {
         const uint32_t gWhichMicroSection = sdata->gWhichMicroSection;
@@ -7438,34 +7148,20 @@ roundCar:
     call.leave(a2, call.reg(a2) << 3);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s3);
-        call.move(a1, sp);
-        call.leave(a2, bases + 0x78);
-        call.leave(a3, call.reg(s6) - 0x5300);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kFormatFilename, kRoundPCarNamed)) return;
+        if (call.callGuest(8, kFormatFilename, kRoundPCarNamed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(a2, bases + 0x78), argIn(a3, call.reg(s6) - 0x5300), argIn(t0, 1)})) return;
     roundPCarNamed:
          goto roundCarNamed;
     }
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + bases);
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s6) - 0x5300);
-    call.leave(t0, 2);
-    if (call.callGuest(8, kFormatFilename, kRoundCarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kRoundCarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + bases), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s6) - 0x5300), argIn(t0, 2)})) return;
 roundCarNamed:
      if (call.callGuest(8, kGetNextTexLoadAddr, kRoundAddr)) return;
 roundAddr:
-    call.move(a1, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileReadf, kRoundRead)) return;
+    if (call.callGuest(8, kFileReadf, kRoundRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 roundRead:
     call.move(s0, v0);
     if (call.callGuest(8, kGetNextTexLoadAddr, kRoundAddAddr)) return;
 roundAddAddr:
-    call.move(a0, v0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kFileAddTexFile, kRoundAdded)) return;
+    if (call.callGuest(8, kFileAddTexFile, kRoundAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 roundAdded:
     {
         const uint32_t gWhichMicroSection2 = sdata->gWhichMicroSection;
@@ -7475,9 +7171,7 @@ roundAdded:
     }
     goto roundNext;
 unknownCar:
-    call.leave(a0, call.reg(fp) + 0x7dc8);
-    call.move(a2, s1);
-    if (call.callGuest(8, kPrintf, kRoundNext)) return;
+    if (call.callGuest(8, kPrintf, kRoundNext, {argIn(a0, call.reg(fp) + 0x7dc8), argIn64(a2, call.reg64(s1))})) return;
 roundNext:
     {
         const uint32_t shell2 = sdata->shell;
@@ -7569,43 +7263,24 @@ player:
     call.leave(a2, call.reg(a2) << 3);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s3);
-        call.move(a1, sp);
-        call.leave(a2, call.reg(s6) + 0x78);
-        call.leave(a3, call.reg(s5) - 0x5300);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kFormatFilename, kPlayerPCarNamed)) return;
+        if (call.callGuest(8, kFormatFilename, kPlayerPCarNamed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(a2, call.reg(s6) + 0x78), argIn(a3, call.reg(s5) - 0x5300), argIn(t0, 1)})) return;
     playerPCarNamed:
          goto playerCarNamed;
     }
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + call.reg(s6));
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s5) - 0x5300);
-    call.leave(t0, 2);
-    if (call.callGuest(8, kFormatFilename, kPlayerACarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kPlayerACarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + call.reg(s6)), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s5) - 0x5300), argIn(t0, 2)})) return;
 playerACarNamed:
      goto playerCarNamed;
 playerPCar:
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + call.reg(s6));
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s5) - 0x5300);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kFormatFilename, kPlayerCarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kPlayerCarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + call.reg(s6)), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s5) - 0x5300), argIn(t0, 1)})) return;
 playerCarNamed:
      if (call.callGuest(8, kGetNextTexLoadAddr, kPlayerAddr)) return;
 playerAddr:
-    call.move(a1, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileReadf, kPlayerRead)) return;
+    if (call.callGuest(8, kFileReadf, kPlayerRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 playerRead:
     call.move(s0, v0);
     if (call.callGuest(8, kGetNextTexLoadAddr, kPlayerAddAddr)) return;
 playerAddAddr:
-    call.move(a0, v0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kFileAddTexFile, kPlayerAdded)) return;
+    if (call.callGuest(8, kFileAddTexFile, kPlayerAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 playerAdded:
     {
         const uint32_t gWhichMicroSection3 = sdata->gWhichMicroSection;
@@ -7615,9 +7290,7 @@ playerAdded:
     }
     goto playerNext;
 unknownPlayerCar:
-    call.leave(a0, bases + 0x7e08);
-    call.move(a2, s1);
-    if (call.callGuest(8, kPrintf, kPlayerNext)) return;
+    if (call.callGuest(8, kPrintf, kPlayerNext, {argIn(a0, bases + 0x7e08), argIn64(a2, call.reg64(s1))})) return;
 playerNext:
     {
         const uint32_t shell3 = sdata->shell;
@@ -7717,27 +7390,18 @@ ai:
             }
             if (wide(v0Value25) != 0)
             {
-                call.move(a0, s3);
-                call.leave(a2, a2Value6 + bases);
-                call.move(a1, sp);
-                call.leave(a3, call.reg(s6) - 0x5300);
-                call.leave(t0, 2);
-                if (call.callGuest(8, kFormatFilename, kAICarNamed)) return;
+                if (call.callGuest(8, kFormatFilename, kAICarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, a2Value6 + bases), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s6) - 0x5300), argIn(t0, 2)})) return;
             aICarNamed:
                 call.leave(s1, index + 1);
                 index = call.reg(s1);
                 if (call.callGuest(8, kGetNextTexLoadAddr, kAIAddr)) return;
             aIAddr:
-                call.move(a1, v0);
-                call.move(a0, sp);
-                if (call.callGuest(8, kFileReadf, kAIRead)) return;
+                if (call.callGuest(8, kFileReadf, kAIRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
             aIRead:
                 call.move(s0, v0);
                 if (call.callGuest(8, kGetNextTexLoadAddr, kAIAddAddr)) return;
             aIAddAddr:
-                call.move(a0, v0);
-                call.move(a1, s0);
-                if (call.callGuest(8, kFileAddTexFile, kAIAdded)) return;
+                if (call.callGuest(8, kFileAddTexFile, kAIAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
             aIAdded:
                 {
                     const uint32_t gWhichMicroSection4 = sdata->gWhichMicroSection;
@@ -7748,9 +7412,7 @@ ai:
             }
             else
             {
-                call.leave(a0, call.reg(s5) + 0x7e48);
-                call.move(a2, s1);
-                if (call.callGuest(8, kPrintf, kAIUnknown)) return;
+                if (call.callGuest(8, kPrintf, kAIUnknown, {argIn(a0, call.reg(s5) + 0x7e48), argIn64(a2, call.reg64(s1))})) return;
             aIUnknown:
                 call.leave(s1, index + 1);
                 index = call.reg(s1);
@@ -7763,11 +7425,9 @@ ai:
         }
     }
 initTextures:
-    call.move(a0, s3);
-    if (call.callGuest(8, kGetVramAddr, kVram)) return;
+    if (call.callGuest(8, kGetVramAddr, kVram, {argIn64(a0, call.reg64(s3))})) return;
 vram:
-    call.move(a0, v0);
-    if (call.callGuest(8, kTexmInit, kInitialised)) return;
+    if (call.callGuest(8, kTexmInit, kInitialised, {argIn64(a0, call.reg64(v0))})) return;
 initialised:
     return finish();
 }
@@ -7954,40 +7614,24 @@ roundCar:
     call.leave(a2, call.reg(a2) << 3);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s3);
-        call.move(a1, sp);
-        call.leave(a2, bases + 0x78);
-        call.leave(a3, call.reg(s6) - 0x52f8);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kFormatFilename, kRoundPCarNamed)) return;
+        if (call.callGuest(8, kFormatFilename, kRoundPCarNamed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(a2, bases + 0x78), argIn(a3, call.reg(s6) - 0x52f8), argIn(t0, 1)})) return;
     roundPCarNamed:
          goto roundCarNamed;
     }
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + bases);
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s6) - 0x52f8);
-    call.leave(t0, 2);
-    if (call.callGuest(8, kFormatFilename, kRoundCarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kRoundCarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + bases), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s6) - 0x52f8), argIn(t0, 2)})) return;
 roundCarNamed:
      if (call.callGuest(8, kGetNextNgpLoadAddr, kRoundAddr)) return;
 roundAddr:
-    call.move(a1, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileReadf, kRoundRead)) return;
+    if (call.callGuest(8, kFileReadf, kRoundRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 roundRead:
     call.move(s0, v0);
     if (call.callGuest(8, kGetNextNgpLoadAddr, kRoundAddAddr)) return;
 roundAddAddr:
-    call.move(a0, v0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kFileAddNgpFile, kRoundAdded)) return;
+    if (call.callGuest(8, kFileAddNgpFile, kRoundAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 roundAdded:
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileTrimPath, kRoundTrimmed)) return;
+    if (call.callGuest(8, kFileTrimPath, kRoundTrimmed, {argIn64(a0, call.reg64(sp))})) return;
 roundTrimmed:
-    call.move(a0, v0);
-    if (call.callGuest(8, kFileAddName, kRoundNamed)) return;
+    if (call.callGuest(8, kFileAddName, kRoundNamed, {argIn64(a0, call.reg64(v0))})) return;
 roundNamed:
     {
         const uint32_t gWhichMicroSection = sdata->gWhichMicroSection;
@@ -7997,9 +7641,7 @@ roundNamed:
     }
     goto roundNext;
 unknownCar:
-    call.leave(a0, call.reg(fp) + 0x7e98);
-    call.move(a2, s1);
-    if (call.callGuest(8, kPrintf, kRoundNext)) return;
+    if (call.callGuest(8, kPrintf, kRoundNext, {argIn(a0, call.reg(fp) + 0x7e98), argIn64(a2, call.reg64(s1))})) return;
 roundNext:
     {
         const uint32_t shell2 = sdata->shell;
@@ -8091,49 +7733,28 @@ player:
     call.leave(a2, call.reg(a2) << 3);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.move(a0, s3);
-        call.move(a1, sp);
-        call.leave(a2, call.reg(s6) + 0x78);
-        call.leave(a3, call.reg(s5) - 0x52f8);
-        call.leave(t0, 1);
-        if (call.callGuest(8, kFormatFilename, kPlayerPCarNamed)) return;
+        if (call.callGuest(8, kFormatFilename, kPlayerPCarNamed, {argIn64(a0, call.reg64(s3)), argIn64(a1, call.reg64(sp)), argIn(a2, call.reg(s6) + 0x78), argIn(a3, call.reg(s5) - 0x52f8), argIn(t0, 1)})) return;
     playerPCarNamed:
          goto playerCarNamed;
     }
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + call.reg(s6));
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s5) - 0x52f8);
-    call.leave(t0, 2);
-    if (call.callGuest(8, kFormatFilename, kPlayerACarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kPlayerACarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + call.reg(s6)), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s5) - 0x52f8), argIn(t0, 2)})) return;
 playerACarNamed:
      goto playerCarNamed;
 playerPCar:
-    call.move(a0, s3);
-    call.leave(a2, call.reg(a2) + call.reg(s6));
-    call.move(a1, sp);
-    call.leave(a3, call.reg(s5) - 0x52f8);
-    call.leave(t0, 1);
-    if (call.callGuest(8, kFormatFilename, kPlayerCarNamed)) return;
+    if (call.callGuest(8, kFormatFilename, kPlayerCarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, call.reg(a2) + call.reg(s6)), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s5) - 0x52f8), argIn(t0, 1)})) return;
 playerCarNamed:
      if (call.callGuest(8, kGetNextNgpLoadAddr, kPlayerAddr)) return;
 playerAddr:
-    call.move(a1, v0);
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileReadf, kPlayerRead)) return;
+    if (call.callGuest(8, kFileReadf, kPlayerRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
 playerRead:
     call.move(s0, v0);
     if (call.callGuest(8, kGetNextNgpLoadAddr, kPlayerAddAddr)) return;
 playerAddAddr:
-    call.move(a0, v0);
-    call.move(a1, s0);
-    if (call.callGuest(8, kFileAddNgpFile, kPlayerAdded)) return;
+    if (call.callGuest(8, kFileAddNgpFile, kPlayerAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
 playerAdded:
-    call.move(a0, sp);
-    if (call.callGuest(8, kFileTrimPath, kPlayerTrimmed)) return;
+    if (call.callGuest(8, kFileTrimPath, kPlayerTrimmed, {argIn64(a0, call.reg64(sp))})) return;
 playerTrimmed:
-    call.move(a0, v0);
-    if (call.callGuest(8, kFileAddName, kPlayerNamed)) return;
+    if (call.callGuest(8, kFileAddName, kPlayerNamed, {argIn64(a0, call.reg64(v0))})) return;
 playerNamed:
     {
         const uint32_t gWhichMicroSection2 = sdata->gWhichMicroSection;
@@ -8143,9 +7764,7 @@ playerNamed:
     }
     goto playerNext;
 unknownPlayerCar:
-    call.leave(a0, bases + 0x7ed8);
-    call.move(a2, s1);
-    if (call.callGuest(8, kPrintf, kPlayerNext)) return;
+    if (call.callGuest(8, kPrintf, kPlayerNext, {argIn(a0, bases + 0x7ed8), argIn64(a2, call.reg64(s1))})) return;
 playerNext:
     {
         const uint32_t shell3 = sdata->shell;
@@ -8245,33 +7864,22 @@ ai:
             }
             if (wide(v0Value19) != 0)
             {
-                call.move(a0, s3);
-                call.leave(a2, a2Value4 + bases);
-                call.move(a1, sp);
-                call.leave(a3, call.reg(s6) - 0x52f8);
-                call.leave(t0, 2);
-                if (call.callGuest(8, kFormatFilename, kAICarNamed)) return;
+                if (call.callGuest(8, kFormatFilename, kAICarNamed, {argIn64(a0, call.reg64(s3)), argIn(a2, a2Value4 + bases), argIn64(a1, call.reg64(sp)), argIn(a3, call.reg(s6) - 0x52f8), argIn(t0, 2)})) return;
             aICarNamed:
                 call.leave(s1, index + 1);
                 index = call.reg(s1);
                 if (call.callGuest(8, kGetNextNgpLoadAddr, kAIAddr)) return;
             aIAddr:
-                call.move(a1, v0);
-                call.move(a0, sp);
-                if (call.callGuest(8, kFileReadf, kAIRead)) return;
+                if (call.callGuest(8, kFileReadf, kAIRead, {argIn64(a1, call.reg64(v0)), argIn64(a0, call.reg64(sp))})) return;
             aIRead:
                 call.move(s0, v0);
                 if (call.callGuest(8, kGetNextNgpLoadAddr, kAIAddAddr)) return;
             aIAddAddr:
-                call.move(a0, v0);
-                call.move(a1, s0);
-                if (call.callGuest(8, kFileAddNgpFile, kAIAdded)) return;
+                if (call.callGuest(8, kFileAddNgpFile, kAIAdded, {argIn64(a0, call.reg64(v0)), argIn64(a1, call.reg64(s0))})) return;
             aIAdded:
-                call.move(a0, sp);
-                if (call.callGuest(8, kFileTrimPath, kAITrimmed)) return;
+                if (call.callGuest(8, kFileTrimPath, kAITrimmed, {argIn64(a0, call.reg64(sp))})) return;
             aITrimmed:
-                call.move(a0, v0);
-                if (call.callGuest(8, kFileAddName, kAINamed)) return;
+                if (call.callGuest(8, kFileAddName, kAINamed, {argIn64(a0, call.reg64(v0))})) return;
             aINamed:
                 {
                     const uint32_t gWhichMicroSection3 = sdata->gWhichMicroSection;
@@ -8282,9 +7890,7 @@ ai:
             }
             else
             {
-                call.leave(a0, call.reg(s5) + 0x7f18);
-                call.move(a2, s1);
-                if (call.callGuest(8, kPrintf, kAIUnknown)) return;
+                if (call.callGuest(8, kPrintf, kAIUnknown, {argIn(a0, call.reg(s5) + 0x7f18), argIn64(a2, call.reg64(s1))})) return;
             aIUnknown:
                 call.leave(s1, index + 1);
                 index = call.reg(s1);
@@ -8354,12 +7960,9 @@ mask10:
 mask0:
     sdata->g_dbsDisableNodeMask = 0;
 initDb:
-    call.move(a0, s3);
-    if (call.callGuest(8, kGetVramAddr, kVram)) return;
+    if (call.callGuest(8, kGetVramAddr, kVram, {argIn64(a0, call.reg64(s3))})) return;
 vram:
-    call.move(a1, v0);
-    call.leave(a0, 0x980000);
-    if (call.callGuest(8, kDbInitDb, kInitialised)) return;
+    if (call.callGuest(8, kDbInitDb, kInitialised, {argIn64(a1, call.reg64(v0)), argIn(a0, 0x980000)})) return;
 initialised:
     call.leave64(ra, as<ShellLoadCarsDBFrame>(call.sp())->savedRa);
     call.leave64(fp, as<ShellLoadCarsDBFrame>(call.sp())->savedFp);
@@ -8473,8 +8076,7 @@ TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)
     as<ShellLoadLevelFilesFrame>(call.sp())->savedF20 = f[20];
     if (call.reg64(fromGame) != 0)
     {
-        call.leave(a0, 0);
-        if (call.callGuest(8, kSetPMODE, kPmodeOff)) return;
+        if (call.callGuest(8, kSetPMODE, kPmodeOff, {argIn(a0, 0)})) return;
     pmodeOff:
         call.leaveCopy(v1, 0);
         call.leave(v0, 0x70000000);
@@ -8498,9 +8100,7 @@ TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)
         as<ShellLoadLevelFilesFrame>(call.sp())->scanmskData = 0;
         if (call.callGuest(8, kFlushCache, kFlushed)) return;
     flushed:
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+        if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
     synced:
         {
             call.leave64(v0, 0x7fffffffull);
@@ -8525,22 +8125,16 @@ TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)
         }
         if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x162e60))
             tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
-        call.leave(a0, 0);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kSceGsSyncPath, kScanMaskSent)) return;
+        if (call.callGuest(8, kSceGsSyncPath, kScanMaskSent, {argIn(a0, 0), argIn(a1, 0)})) return;
     scanMaskSent:
-        call.leave(a0, 0x11);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewCreate, kViewCreatedFromGame)) return;
+        if (call.callGuest(8, kViewCreate, kViewCreatedFromGame, {argIn(a0, 0x11), argIn(a1, 0)})) return;
     viewCreatedFromGame:
         call.leave(s0, 0x4f0000);
     }
     else
     {
     firstLoad:
-        call.leave(a0, 0x12);
-        call.leave(a1, 0);
-        if (call.callGuest(8, kViewCreate, kViewCreated)) return;
+        if (call.callGuest(8, kViewCreate, kViewCreated, {argIn(a0, 0x12), argIn(a1, 0)})) return;
     viewCreated:
         call.leave(s0, 0x4f0000);
     }
@@ -8582,8 +8176,7 @@ texNamed:
     if (call.callGuest(8, kFileCdSearchFile, kTexFound)) return;
 texFound:
     call.leave(s0, as<ShellLoadLevelFilesFrame>(call.sp())->fileSize);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kBuildProgressBar, kBarBuilt)) return;
+    if (call.callGuest(8, kBuildProgressBar, kBarBuilt, {argIn(a0, 0)})) return;
 barBuilt:
     call.leave(v0, 0x10000);
     call.move(a1, ngpSize);
@@ -8596,12 +8189,10 @@ barBuilt:
         const uint32_t numAiCars = fieldAt<&ShellInfo::numAiCars>(call.reg(v0) + 0x2368);
         const uint32_t parts = numAiCars + numPlayers;
         call.leave(v1, numPlayers);
-        call.leave(a0, parts);
+        if (call.callGuest(8, kInitProgressBar, kBarReady, {argIn(a0, parts)})) return;
     }
-    if (call.callGuest(8, kInitProgressBar, kBarReady)) return;
 barReady:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kLoadLevelResTexture, kResTextureLoaded)) return;
+    if (call.callGuest(8, kLoadLevelResTexture, kResTextureLoaded, {argIn(a0, sdata->shell)})) return;
 resTextureLoaded:
     {
         const uint32_t gWhichMacroSection = sdata->gWhichMacroSection;
@@ -8613,8 +8204,7 @@ resTextureLoaded:
     }
     if (call.callGuest(8, kInformProgressBar, kStep1)) return;
 step1:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kLoadLevelDB, kLevelDbLoaded)) return;
+    if (call.callGuest(8, kLoadLevelDB, kLevelDbLoaded, {argIn(a0, sdata->shell)})) return;
 levelDbLoaded:
     {
         const uint32_t gWhichMacroSection2 = sdata->gWhichMacroSection;
@@ -8626,8 +8216,7 @@ levelDbLoaded:
     }
     if (call.callGuest(8, kInformProgressBar, kStep2)) return;
 step2:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kLoadLevelTexture, kLevelTextureLoaded)) return;
+    if (call.callGuest(8, kLoadLevelTexture, kLevelTextureLoaded, {argIn(a0, sdata->shell)})) return;
 levelTextureLoaded:
     {
         const uint32_t gWhichMacroSection3 = sdata->gWhichMacroSection;
@@ -8639,8 +8228,7 @@ levelTextureLoaded:
     }
     if (call.callGuest(8, kInformProgressBar, kStep3)) return;
 step3:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kLoadCarsDB, kCarsDbLoaded)) return;
+    if (call.callGuest(8, kLoadCarsDB, kCarsDbLoaded, {argIn(a0, sdata->shell)})) return;
 carsDbLoaded:
     {
         const uint32_t gWhichMacroSection4 = sdata->gWhichMacroSection;
@@ -8656,9 +8244,8 @@ step4:
         const uint32_t shell = sdata->shell;
         const uint32_t a0Value3 = shell + 0x1a0b0u;
         call.leave(v0, shell);
-        call.leave(a0, a0Value3);
+        if (call.callGuest(8, kLoadRTSoundBanks, kSoundBanksLoaded, {argIn(a0, a0Value3)})) return;
     }
-    if (call.callGuest(8, kLoadRTSoundBanks, kSoundBanksLoaded)) return;
 soundBanksLoaded:
     {
         const uint32_t gWhichMacroSection5 = sdata->gWhichMacroSection;
@@ -8908,13 +8495,9 @@ inputReady:
     if (call.callGuest(8, kSndStartSoundSystem, kSoundStarted))
         return;
 soundStarted:
-    call.leave(a0, 3);
-    call.leave(a1, 3);
-    if (call.callGuest(8, kSndSetReverbType, kReverbSet)) return;
+    if (call.callGuest(8, kSndSetReverbType, kReverbSet, {argIn(a0, 3), argIn(a1, 3)})) return;
 reverbSet:
-    call.leave(a0, 6);
-    call.leave(a1, 0x400);
-    if (call.callGuest(8, kSndSetMasterVolume, kVolumeSet)) return;
+    if (call.callGuest(8, kSndSetMasterVolume, kVolumeSet, {argIn(a0, 6), argIn(a1, 0x400)})) return;
 volumeSet:
     if (call.callGuest(8, kHierSetDmaIntHandler, kDmaHandlerSet))
         return;
@@ -8931,17 +8514,15 @@ frontEnd:
     call.leave(fp, 1);
     if (call.callGuest(8, kResetMultiPlayerGameStats, kMpStatsReset)) return;
 mpStatsReset:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kResetShellStats, kStatsReset)) return;
+    if (call.callGuest(8, kResetShellStats, kStatsReset, {argIn(a0, sdata->shell)})) return;
 statsReset:
     {
         const uint32_t shell2 = sdata->shell;
         const uint32_t v0Value4 = shell2 + call.reg(s6);
         fieldAt<&ShellInfo::stayInGame>(v0Value4 + 0x2384) = call.reg(fp);
         call.leave(v0, v0Value4);
-        call.leave(a0, shell2);
+        if (call.callGuest(8, kResetShellOptions, kOptionsReset, {argIn(a0, shell2)})) return;
     }
-    if (call.callGuest(8, kResetShellOptions, kOptionsReset)) return;
 optionsReset:
     {
         const uint32_t game = sdata->game;
@@ -8952,37 +8533,26 @@ optionsReset:
         fieldAt<&TheGame::gameMode>(v1Value4 + 0x6650) = 9u;
         call.leave(v0, 9);
         call.leave(v1, v1Value4);
-        call.leave(a0, shell3);
-        call.leave(a1, a1Value);
+        if (call.callGuest(8, kBootInitUi, kUiBooted, {argIn(a0, shell3), argIn(a1, a1Value)})) return;
     }
-    if (call.callGuest(8, kBootInitUi, kUiBooted)) return;
 uiBooted:
-    call.leave(a0, 0);
-    if (call.callGuest(8, kInputSetInputMode, kShellInput)) return;
+    if (call.callGuest(8, kInputSetInputMode, kShellInput, {argIn(a0, 0)})) return;
 shellInput:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitBeforeUiDbLoad, kBeforeUiDb)) return;
+    if (call.callGuest(8, kInitBeforeUiDbLoad, kBeforeUiDb, {argIn(a0, sdata->shell)})) return;
 beforeUiDb:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitMenuItemsBefore, kMenuItemsBefore)) return;
+    if (call.callGuest(8, kInitMenuItemsBefore, kMenuItemsBefore, {argIn(a0, sdata->shell)})) return;
 menuItemsBefore:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kLoadUiDB, kUiDbLoaded)) return;
+    if (call.callGuest(8, kLoadUiDB, kUiDbLoaded, {argIn(a0, sdata->shell)})) return;
 uiDbLoaded:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitMenuItemsAfter, kMenuItemsAfter)) return;
+    if (call.callGuest(8, kInitMenuItemsAfter, kMenuItemsAfter, {argIn(a0, sdata->shell)})) return;
 menuItemsAfter:
     if (call.callGuest(8, kUiMain, kUiDone))
         return;
 uiDone:
     shell11 = sdata->shell;
-    call.leave(a0, shell11);
-    call.leave(a0, shell11 + call.reg(soundOffset));
-    if (call.callGuest(8, kInitSound, kSoundReady)) return;
+    if (call.callGuest(8, kInitSound, kSoundReady, {argIn(a0, shell11), argIn(a0, shell11 + call.reg(soundOffset))})) return;
 soundReady:
-    call.leave(a0, 0);
-    call.leave(a1, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kSynced, {argIn(a0, 0), argIn(a1, 0)})) return;
 synced:
     {
         call.leave64(v1, 0x10008020ull);
@@ -9004,9 +8574,7 @@ synced:
     call.leave(v0, 0x145);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x15e840))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v0)); // D0_CHCR
-    call.leave(a1, 0);
-    call.leave(a0, 0);
-    if (call.callGuest(8, kSceGsSyncPath, kMicrocodeSent)) return;
+    if (call.callGuest(8, kSceGsSyncPath, kMicrocodeSent, {argIn(a1, 0), argIn(a0, 0)})) return;
 microcodeSent:
     {
         const uint32_t shell4 = sdata->shell;
@@ -9036,10 +8604,8 @@ gameLoop:
         {
             call.leave(v0, 0x420000);
             call.leave(v1, 0x230000);
-            call.leave(a0, sym::resetObj.address);
-            call.leave(a1, sym::whichLevel.address);
+            if (call.callGuest(8, kSetFileName, kCommandLineLevel, {argIn(a0, sym::resetObj.address), argIn(a1, sym::whichLevel.address)})) return;
         }
-        if (call.callGuest(8, kSetFileName, kCommandLineLevel)) return;
     commandLineLevel:
         call.leave(a0, sdata->shell);
     }
@@ -9052,10 +8618,8 @@ gameLoop:
             const uint32_t name = a1Value3 + sym::levelName.address;
             call.leave(v0, sym::levelName.address);
             call.leave(v1, 0x230000);
-            call.leave(a0, sym::resetObj.address);
-            call.leave(a1, name);
+            if (call.callGuest(8, kSetFileName, kLevelNamed, {argIn(a0, sym::resetObj.address), argIn(a1, name)})) return;
         }
-        if (call.callGuest(8, kSetFileName, kLevelNamed)) return;
     levelNamed:
         call.leave(a0, sdata->shell);
     }
@@ -9063,17 +8627,13 @@ setUpGame:
     call.leave(s2, 0);
     if (call.callGuest(8, kSelectAICars, kAiChosen)) return;
 aiChosen:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitRTState, kRtStateReady)) return;
+    if (call.callGuest(8, kInitRTState, kRtStateReady, {argIn(a0, sdata->shell)})) return;
 rtStateReady:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kBootInitGame, kGameBooted)) return;
+    if (call.callGuest(8, kBootInitGame, kGameBooted, {argIn(a0, sdata->shell)})) return;
 gameBooted:
-    call.leave(a0, 1);
-    if (call.callGuest(8, kInputSetInputMode, kGameInput)) return;
+    if (call.callGuest(8, kInputSetInputMode, kGameInput, {argIn(a0, 1)})) return;
 gameInput:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kInitBeforeDbLoad, kBeforeDb)) return;
+    if (call.callGuest(8, kInitBeforeDbLoad, kBeforeDb, {argIn(a0, sdata->game)})) return;
 beforeDb:
     if (call.callGuest(8, kSoundUpdate, kSoundUpdated))
         return;
@@ -9083,11 +8643,9 @@ soundUpdated:
     call.leave(fp, 0);
     if (call.callGuest(8, kLoadLevelFiles, kLevelLoaded)) return;
 levelLoaded:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kInitAfterDbLoad, kAfterDb)) return;
+    if (call.callGuest(8, kInitAfterDbLoad, kAfterDb, {argIn(a0, sdata->game)})) return;
 afterDb:
-    call.leave(a0, sdata->shell);
-    if (call.callGuest(8, kInitPlayers, kPlayersReady)) return;
+    if (call.callGuest(8, kInitPlayers, kPlayersReady, {argIn(a0, sdata->shell)})) return;
 playersReady:
     {
         const uint32_t game2 = sdata->game;
@@ -9128,11 +8686,7 @@ playerReady:
     }
     if (call.reg64(v1) != 0) { if (call.checkpoint(32, kPlayerLoop)) { return; } goto playerLoop; }
 resetGraph:
-    call.leave(a0, 0);
-    call.leave(a1, 1);
-    call.leave(a2, 2);
-    call.leave(a3, 1);
-    if (call.callGuest(8, kSceGsResetGraph, kGraphReset)) return;
+    if (call.callGuest(8, kSceGsResetGraph, kGraphReset, {argIn(a0, 0), argIn(a1, 1), argIn(a2, 2), argIn(a3, 1)})) return;
 graphReset:
     call.leave(s2, 1);
     if (call.callGuest(8, kSceGsResetPath, kPathReset)) return;
@@ -9140,8 +8694,7 @@ pathReset:
     call.leave(s1, 0);
     if (call.callGuest(8, kHierSetVu1Regs, kVu1Ready)) return;
 vu1Ready:
-    call.leave(a0, sdata->game);
-    if (call.callGuest(8, kGameReestablishViews, kViewsReady)) return;
+    if (call.callGuest(8, kGameReestablishViews, kViewsReady, {argIn(a0, sdata->game)})) return;
 viewsReady:
     {
         shell8 = sdata->shell;
@@ -9168,18 +8721,14 @@ frameLoop:
             goto codesRestored;
         if (call.reg64(s1) == call.reg64(s4))
             goto codesRestored;
-        call.leave(a0, sdata->game);
-        if (call.callGuest(8, kRestorePlayerCodes, kCodesRestored)) return;
+        if (call.callGuest(8, kRestorePlayerCodes, kCodesRestored, {argIn(a0, sdata->game)})) return;
     }
 codesRestored:
-    call.move(a0, s2);
-    if (call.callGuest(8, kRtMain, kFrameDone)) return;
+    if (call.callGuest(8, kRtMain, kFrameDone, {argIn64(a0, call.reg64(s2))})) return;
 frameDone:
     call.leave(s2, 0);
     call.move(s1, v0);
-    call.leave(a0, sdata->shell);
-    call.move(a1, s1);
-    if (call.callGuest(8, kEvaluateGameStatus, kStatusEvaluated)) return;
+    if (call.callGuest(8, kEvaluateGameStatus, kStatusEvaluated, {argIn(a0, sdata->shell), argIn64(a1, call.reg64(s1))})) return;
 statusEvaluated:
     {
         const uint32_t shell9 = sdata->shell;
@@ -9194,8 +8743,7 @@ statusEvaluated:
     call.leave(a0, call.reg(t7) + call.reg(soundOffset));
 shutdown:
     // type: v0 ShellInfo 0x18000
-    call.leave(a1, fieldAt<&ShellInfo::previousLevel>(call.reg(v0) + 0x2358));
-    if (call.callGuest(8, kUnloadRTSoundBanks, kBanksUnloaded)) return;
+    if (call.callGuest(8, kUnloadRTSoundBanks, kBanksUnloaded, {argIn(a1, fieldAt<&ShellInfo::previousLevel>(call.reg(v0) + 0x2358))})) return;
 banksUnloaded:
     if (call.callGuest(8, kRtShutdown, kShutDown))
         return;

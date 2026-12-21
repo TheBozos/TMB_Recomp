@@ -61,6 +61,9 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
     {
         kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x1b093c, kAfterMathfSetFVector2 = 0x1b0950, kAfterCsCreate = 0x1b0964, kAfterHierCsAddToCsList = 0x1b0974, kAfterMathfSetFVector3 = 0x1b0994, kAfterMathfSetFVector4 = 0x1b09ac, kAfterMathfRotMatrixRPH = 0x1b09bc
     };
+    const RegVar towerCs{call, v0}; // v0, role 3
+    const RegVar towerArg{call, a0}; // a0, role 0
+    const RegVar towerCsPtr{call, a0}; // a0, role 8
     const RegVar tower{call, s0}; // s0
     uint32_t self = tower; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -90,7 +93,7 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     {
         as<WaterTowerInitWaterTowerAfterFrame>(call.sp())->savedF20 = f[20];
-        const uint64_t waterTower = call.reg64(a0);
+        const uint64_t waterTower = towerArg.full();
         const uint32_t waterTowerPlus64 = static_cast<uint32_t>(waterTower) + 0x40;
         zero = 0;
         as<WaterTower>(static_cast<uint32_t>(waterTower))->falling = 0;
@@ -122,18 +125,18 @@ afterMathfSetFVector2:
     {
          if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
     afterCsCreate:
-        as<WaterTower>(self)->cs = call.reg(v0);
-        if (call.reg64(v0) == 0)
+        as<WaterTower>(self)->cs = towerCs;
+        if (towerCs.full() == 0)
             goto noCs;
-        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, call.reg64(v0))})) return;
+        if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList, {argIn64(a0, towerCs.full())})) return;
     afterHierCsAddToCsList:
-        call.leave(a0, as<WaterTower>(self)->cs);
+        towerCsPtr = as<WaterTower>(self)->cs;
     }
     {
         f[12] = 0xc5160000u;
         f[13] = 0xc4080000u;
         f[14] = 0x42952512u; // 74.5724f
-        const uint32_t vector = call.reg(a0) + 0x10;
+        const uint32_t vector = towerCsPtr + 0x10;
         call.leave(at, 0xc4080000u);
         if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn(a0, vector)})) return;
     }
@@ -214,6 +217,9 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     {
         kUpdateFalling = 0x1b0b40, kAfterUpdateFalling = 0x1b0b30
     };
+    const RegVar leg2Hit{call, v0}; // v0, role 10
+    const RegVar leg1Hit{call, v1}; // v1, role 3
+    const RegVar leg0Hit{call, a1}; // a1, role 1
     const RegVar tower{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -253,7 +259,7 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
     if (wide(falling2) != 0)
         goto falling;
     legHit0 = as<WaterTower>(tower)->legHit0;
-    call.leave(a1, legHit0);
+    leg0Hit = legHit0;
     if (wide(legHit0) == 0)
     {
         call.leave(v1, as<WaterTower>(tower)->legHit1);
@@ -271,9 +277,9 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
                 goto spinZ;
             }
         }
-        call.leave(v1, as<WaterTower>(tower)->legHit1);
+        leg1Hit = as<WaterTower>(tower)->legHit1;
     }
-    if (call.reg64(v1) == 0)
+    if (leg1Hit.full() == 0)
         goto checkLegs03;
     legHit3 = as<WaterTower>(tower)->legHit3;
     {
@@ -290,7 +296,7 @@ spinZ:
     call.leave(sp, call.sp() + 0x10);
     return;
 checkLegs03:
-    if (call.reg64(a1) != 0)
+    if (leg0Hit.full() != 0)
     {
         legHit32 = as<WaterTower>(tower)->legHit3;
         {
@@ -312,7 +318,7 @@ checkLegs03:
         return;
     }
 checkLegs12:
-    if (call.reg64(v1) != 0)
+    if (leg1Hit.full() != 0)
     {
         legHit22 = as<WaterTower>(tower)->legHit2;
         {
@@ -332,23 +338,23 @@ checkLegs12:
         return;
     }
 checkLegs01:
-    if (call.reg64(a1) == 0)
+    if (leg0Hit.full() == 0)
     {
         call.leave(v0, as<WaterTower>(tower)->legHit2);
     }
     else
     {
         call.leave(v0, 1);
-        if (call.reg64(v1) != 0)
+        if (leg1Hit.full() != 0)
         {
             spinTarget = 0xbc8efa35u; // -0.0174533f
             as<WaterTower>(tower)->tipSide = 1u;
             goto spinX;
         }
-        call.leave(v0, as<WaterTower>(tower)->legHit2);
+        leg2Hit = as<WaterTower>(tower)->legHit2;
     }
     call.leave64(ra, as<WaterTowerUpdateWaterTowerFrame>(call.sp())->savedRa);
-    if (call.reg64(v0) == 0)
+    if (leg2Hit.full() == 0)
     {
         call.leave(sp, call.sp() + 0x10);
         return;
@@ -404,6 +410,10 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     {
         kDispatchHit = 0x142d98, kBoundFAngle = 0x1bffc8, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kMemset21d0b8 = 0x21d0b8, kAfterClear = 0x1b0b70, kAfterSmoothEasyIn1 = 0x1b0b8c, kAfterSmoothEasyIn2 = 0x1b0ba4, kAfterMathfAddVector = 0x1b0bbc, kAfterBoundFAngle1 = 0x1b0bc8, kAfterBoundFAngle2 = 0x1b0bd4, kAfterBoundFAngle3 = 0x1b0be0, kAfterMathfRotMatrixRPH = 0x1b0bf0, kAfterMathfSetFVector = 0x1b0c70, kAfterDispatchHit1 = 0x1b0c94, kAfterDispatchHit2 = 0x1b0cb8, kAfterDispatchHit3 = 0x1b0cdc, kAfterDispatchHit4 = 0x1b0cfc, kAfterDispatchHit5 = 0x1b0d14
     };
+    const RegVar leg1Hit{call, v0}; // v0, role 15
+    const RegVar leg2Hit{call, v0}; // v0, role 18
+    const RegVar leg3Hit{call, v0}; // v0, role 21
+    const RegVar towerArg{call, a0}; // a0, role 0
     const RegVar thisTower{call, s0}; // s0, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -445,7 +455,7 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
     }
     call.open64(0x50, {{s0, 0x10}, {s1, 0x20}, {ra, 0x30}});
     {
-        const uint64_t selfArg = call.reg64(a0);
+        const uint64_t selfArg = towerArg.full();
         as<WaterTowerUpdateFallingFrame>(call.sp())->savedF21 = f[21];
         const uint64_t destination = call.reg64(sp);
         as<WaterTowerUpdateFallingFrame>(call.sp())->savedF20 = f[20];
@@ -571,9 +581,9 @@ afterMathfSetFVector:
     {
         if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId0), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit1:
-        call.leave(v0, as<WaterTower>(self)->legHit1);
+        leg1Hit = as<WaterTower>(self)->legHit1;
     }
-    if (call.reg64(v0) != 0)
+    if (leg1Hit.full() != 0)
     {
         call.leave(v0, as<WaterTower>(self)->legHit2);
     }
@@ -581,9 +591,9 @@ afterMathfSetFVector:
     {
         if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId1), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit2:
-        call.leave(v0, as<WaterTower>(self)->legHit2);
+        leg2Hit = as<WaterTower>(self)->legHit2;
     }
-    if (call.reg64(v0) != 0)
+    if (leg2Hit.full() != 0)
     {
         call.leave(v0, as<WaterTower>(self)->legHit3);
     }
@@ -591,10 +601,10 @@ afterMathfSetFVector:
     {
         if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3, {argIn(a0, sdata->interactives), argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId2), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit3:
-        call.leave(v0, as<WaterTower>(self)->legHit3);
+        leg3Hit = as<WaterTower>(self)->legHit3;
     }
     call.leave(a0, sdata->interactives);
-    if (call.reg64(v0) == 0)
+    if (leg3Hit.full() == 0)
     {
         if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4, {argIn64(a1, call.reg64(sp)), argIn(t0, as<WaterTower>(self)->legId3), argIn(a2, 0x64), argIn(a3, 0)})) return;
     afterDispatchHit4:

@@ -249,22 +249,24 @@ TMB_ROUTINE(0x19dda0, "getCarSelNumFromID__Fi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
     constexpr uint32_t kNext = 0x19ddc0, kIds = 0x1a2c8, kCount = 15;
+    const RegVar idCursor{call, a1}; // a1, role 1
+    const RegVar wantedId{call, t0}; // t0, role 1
     if (call.from != kNext)
     {
         const uint32_t shell = sdata->shell;
         call.leave(v1, shell);
-        call.move(t0, a0);
-        call.leave(a1, shell + kIds);
+        wantedId.setFull(call.reg64(a0));
+        idCursor = shell + kIds;
         call.leave(a3, 1);
         call.leave(a2, 0);
     }
     for (;;)
     {
-        const int32_t id = std::bit_cast<int32_t>(element<&ShellInfo::carSelectId>(call.reg(a1)));
+        const int32_t id = std::bit_cast<int32_t>(element<&ShellInfo::carSelectId>(idCursor));
         call.leave(a0, call.reg(a2) + 1);
         call.move(a2, a0);
-        call.leave(a1, call.reg(a1) + 4);
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(id)) ^ call.reg64(t0));
+        call.leave(a1, idCursor + 4);
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(id)) ^ wantedId.full());
         const bool more = static_cast<int32_t>(call.reg(a2)) < static_cast<int32_t>(kCount);
         call.leave(v1, more);
         if (call.reg64(v0) == 0)
@@ -360,6 +362,7 @@ TMB_ROUTINE(0x199ad0, "uiButtonTimeDelta__Fv", calls, none)
     };
     constexpr uint32_t kFieldCount = 0x1f6a48, kCounted = 0x199ae4;
     constexpr uint32_t k60 = 0x42700000;
+    const RegVar fieldCount{call, v0}; // v0, role 2
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kCounted)
@@ -370,7 +373,7 @@ TMB_ROUTINE(0x199ad0, "uiButtonTimeDelta__Fv", calls, none)
         if (call.callGuest(8, kFieldCount, kCounted))
             return;
     }
-    const uint32_t now = call.reg(v0);
+    const uint32_t now = fieldCount;
     const uint32_t delta = now - sdata->prevButtonTime;
     call.leave(at, k60);
     f[1] = k60;
@@ -886,6 +889,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     };
     constexpr uint32_t kLow = 0xbdcccccd /* -0.1f */, kHigh = 0x3dcccccd /* 0.1f */; // -0.1, 0.1
     constexpr uint32_t kMinus15 = 0xbfc00000, kPlus15 = 0x3fc00000, kMinusHalf = 0xbf000000, kHalf = 0x3f000000;
+    const RegVar roll{call, v0}; // v0, role 1
     const RegVar columnCursor{call, s0}; // s0
     const RegVar columnsDone{call, s2}; // s2
     uint32_t nextColumn = columnCursor; // what s0 holds (a resume re-enters here)
@@ -928,7 +932,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
         columnsDone = 1;
         countDone = columnsDone;
         step = 3;
-        if (call.reg64(v0) == 0x35)
+        if (roll.full() == 0x35)
         {
             call.leave(at, kPlus15);
             f[12] = kMinus15;
@@ -1015,6 +1019,7 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
         kPovSet = 0x193928, kCounted = 0x193930, kStopped = 0x19399c
     };
     constexpr uint32_t kPoint = 0x74, kShellSound = 0x1a144;
+    const RegVar fieldCount{call, v0}; // v0, role 3
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
     switch (call.from)
@@ -1042,7 +1047,7 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
     {
         const int32_t triggered = std::bit_cast<int32_t>(sdata->charIntroMovieTriggered);
         call.leave(v1, static_cast<uint32_t>(triggered));
-        sdata->startTimeOut = call.reg(v0);
+        sdata->startTimeOut = fieldCount;
         if (triggered != 0)
         {
             call.leave(v0, 1);
@@ -1466,6 +1471,7 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
         kInput = 0x194b70, kPovSet = 0x194bac, kPovSet2 = 0x194bc8, kBarDrawn = 0x194bdc, kLoaded = 0x194bf4,
         kSounded = 0x194c48
     };
+    const RegVar loadResult{call, v0}; // v0, role 9
     const RegVar povZAt{call, s0}; // s0, role 1
     const RegVar povYAt{call, s1}; // s1, role 1
     const RegVar povXAt{call, s2}; // s2, role 1
@@ -1539,7 +1545,7 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
     case kLoaded:
     loaded:
     {
-        const bool done = call.reg64(v0) != 0;
+        const bool done = loadResult.full() != 0;
         call.leave(v0, 1);
         if (done)
         {
@@ -1592,6 +1598,7 @@ TMB_ROUTINE(0x194338, "uiPlayCreditsMovieEtc__Fv", calls, none)
         kSetPov = 0x18f658, kFieldCount = 0x1f6a48, kInitVars = 0x19c240, kViewCs = 0x1fd238, kInitScreens = 0x18f868,
         kPovSet = 0x194378, kCounted = 0x194388, kVarsSet = 0x1943f8, kGotCs = 0x194400, kScreensSet = 0x194408
     };
+    const RegVar fieldCount{call, v0}; // v0, role 4
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -1620,7 +1627,7 @@ TMB_ROUTINE(0x194338, "uiPlayCreditsMovieEtc__Fv", calls, none)
     {
         const int32_t state = std::bit_cast<int32_t>(sdata->creditsMovieTriggered);
         call.leave(s0, static_cast<uint32_t>(state));
-        sdata->startTimeOut = call.reg(v0);
+        sdata->startTimeOut = fieldCount;
         if (state == 0)
         {
             const uint32_t base = sdata->shell + 0x18000;
@@ -1704,6 +1711,12 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     {
         kDivide = 0x199da8, kClear = 0x199e8c
     };
+    const RegVar rowByteOffset{call, v1}; // v1, role 2
+    const RegVar itemOffset{call, a0}; // a0, role 3
+    const RegVar alphaStep{call, a1}; // a1, role 2
+    const RegVar checkFading{call, a3}; // a3, role 0
+    const RegVar itemIndex{call, t0}; // t0, role 1
+    const RegVar screenNum{call, t2}; // t2, role 1
     auto *ctx = call.ctx;
     const auto clearFading = [&]
     {
@@ -1719,17 +1732,17 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
         return clearFading();
     if (call.from != 0)
         return;
-    call.move(t0, a1);
-    call.move(t2, a0);
+    itemIndex.setFull(call.reg64(a1));
+    screenNum.setFull(call.reg64(a0));
     call.move(t1, a2);
     call.leave(t3, 0x80);
     call.leave(t4, 0);
-    const int64_t screen = static_cast<int64_t>(call.reg64(t2));
+    const int64_t screen = static_cast<int64_t>(screenNum.full());
     if (screen == 4 || screen == 0x1e || screen == 0x1f)
         call.leave(a0, 3);
     const uint32_t length = sdata->fadeLength;
     call.leave(v0, length);
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x3c0));
+    rowByteOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x3c0));
     call.leave(a2, 2);
     bozo::div(ctx->hi, ctx->lo, 0x80, length);
     call.leave(a0, 0x30);
@@ -1740,19 +1753,19 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     }
     {
         const uint32_t shell = sdata->shell;
-        const uint32_t rowOffset = call.reg(v1) + 0x1f90;
+        const uint32_t rowOffset = rowByteOffset + 0x1f90;
         layoutRow = shell + rowOffset;
         call.leave(v0, layoutRow);
         call.leave(v1, rowOffset);
     }
     lo = ctx->lo;
     call.leave64(a1, lo);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), 0x30));
+    itemOffset.setFull(bozo::mult(ctx->hi, ctx->lo, itemIndex, 0x30));
     call.leave(v1, 0 - static_cast<uint32_t>(lo));
     const int64_t mode = static_cast<int64_t>(call.reg64(t1));
     if (mode == 0)
-        call.move(a1, v1);
-    call.leave(t0, layoutRow + call.reg(a0));
+        alphaStep.setFull(call.reg64(v1));
+    call.leave(t0, layoutRow + itemOffset);
     const uint32_t item = call.reg(t0);
     // type: item MenuItemEntry
     bool stepped = true; // reaching L_199e68 (v0 = 1)
@@ -1776,8 +1789,8 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     {
         {
             const uint32_t cs = as<MenuItemEntry>(item)->cs;
-            const uint32_t negStep = 0 - call.reg(a1);
-            const uint32_t colorA6 = as<HierCsPool>(cs)->colorA + call.reg(a1);
+            const uint32_t negStep = 0 - alphaStep;
+            const uint32_t colorA6 = as<HierCsPool>(cs)->colorA + alphaStep;
             as<HierCsPool>(cs)->colorA = static_cast<uint8_t>(colorA6);
             hierCsPool2 = as<MenuItemEntry>(item)->cs;
             // type: hierCsPool2 HierCsPool
@@ -1799,7 +1812,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     {
         {
             const uint32_t cs2 = as<MenuItemEntry>(item)->cs;
-            const uint32_t colorA7 = as<HierCsPool>(cs2)->colorA + call.reg(a1);
+            const uint32_t colorA7 = as<HierCsPool>(cs2)->colorA + alphaStep;
             as<HierCsPool>(cs2)->colorA = static_cast<uint8_t>(colorA7);
             cs3 = as<MenuItemEntry>(item)->cs;
             colorA2 = as<HierCsPool>(cs3)->colorA;
@@ -1807,7 +1820,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
             call.leave(v1, colorA2);
             call.leave(a0, cs3);
         }
-        const bool under = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(roomToTop));
+        const bool under = static_cast<int64_t>(alphaStep.full()) < static_cast<int64_t>(wide(roomToTop));
         call.leave(v0, 0x80 < static_cast<int64_t>(wide(colorA2)));
         if (!under || call.reg64(v0) != 0)
             as<HierCsPool>(cs3)->colorA = 0x80;
@@ -1825,7 +1838,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     if (stepped)
         call.leave(v0, 1);
     call.leave(v0, 2);
-    if (static_cast<int64_t>(call.reg64(a3)) != 1)
+    if (static_cast<int64_t>(checkFading.full()) != 1)
         return;
     if (mode == 2)
     {
@@ -1872,7 +1885,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
         }
     }
     {
-        const uint32_t screenOffset = call.reg(t2) << 2;
+        const uint32_t screenOffset = screenNum << 2;
         const uint32_t fadingBase2 = sym::screenFading;
         const uint32_t fadingAt2 = screenOffset + sym::screenFading;
         element<&GameData::screenFading>(fadingAt2) = 1;
@@ -2334,6 +2347,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
         kInput = 0x199bb4, kStarted = 0x199bc8, kApplied = 0x199bec, kWasReset = 0x199c08, kPovSet = 0x199c1c,
         kTimed = 0x199c30, kQueued = 0x199c6c, kLeft = 0x199cc8
     };
+    const RegVar fieldCount{call, v0}; // v0, role 12,16,22
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
@@ -2429,7 +2443,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
         {
             const uint32_t movieStartTime = sdata->movieStartTime;
             copyrightTimer2 = sdata->copyrightTimer;
-            const uint32_t movieElapsedTime_1115 = call.reg(v0) - movieStartTime;
+            const uint32_t movieElapsedTime_1115 = fieldCount - movieStartTime;
             sdata->movieElapsedTime_1115 = movieElapsedTime_1115;
             call.leave(v0, movieElapsedTime_1115);
             call.leave(v1, movieStartTime);
@@ -2466,7 +2480,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
         call.leave(a1, 0xffffffff);
         call.leave(v1, 0xffffffff);
         call.leave(a0, 1);
-        sdata->movieStartTime = call.reg(v0);
+        sdata->movieStartTime = fieldCount;
         sdata->nextMovie = 0xffffffff;
         sdata->movieEnable = 1;
         sdata->copyrightTimer = 0xffffffff;
@@ -2507,7 +2521,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     if (from == kLeft)
     {
         {
-            sdata->movieStartTime = call.reg(v0);
+            sdata->movieStartTime = fieldCount;
             sdata->transitioning = 1;
             sdata->gAllowInteruption = 0;
             sdata->nextMovie = 0;
@@ -2567,6 +2581,7 @@ TMB_ROUTINE(0x19c940, "printGameDescription__Fi", calls, none)
         kMode1 = 0x19c9b4, kMode2 = 0x19c9e8, kMode3 = 0x19ca1c, kMode4 = 0x19ca9c, kMode5 = 0x19cb04,
         kMode6 = 0x19ca68, kMode7 = 0x19cad0
     };
+    const RegVar tableIndex{call, v1}; // v1, role 3
     struct Text
     {
         uint32_t target, cursorSet, text;
@@ -2605,12 +2620,12 @@ TMB_ROUTINE(0x19c940, "printGameDescription__Fi", calls, none)
     const Text *text = nullptr;
     if (from == kSized)
     {
-        call.leave(v1, call.reg(s0) - 1);
-        const bool inTable = call.reg64(v1) < 7;
+        tableIndex = call.reg(s0) - 1;
+        const bool inTable = tableIndex.full() < 7;
         call.leave(v0, 0x4f0000);
         if (!inTable)
             return finish();
-        call.leave(v1, (call.reg(v1) << 2) + kTable);
+        call.leave(v1, (tableIndex << 2) + kTable);
         call.leave(v0, kTable);
         const uint32_t target = element<&GameConst::printGameDescriptionJumps>(call.reg(v1));
         call.leave(a0, target);
@@ -2687,6 +2702,8 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         kPovSet = 0x193b88, kCounted = 0x193b98, kNow = 0x193ba0, kQueued = 0x193c44, kInput = 0x193c90,
         kSaved = 0x193ca0, kWasReset = 0x193cd8, kPovReset = 0x193d1c
     };
+    const RegVar fieldCount{call, v0}; // v0, role 4,5,16
+    const RegVar saveResult{call, v0}; // v0, role 17
     const RegVar shellUpperOffset{call, s0}; // s0, role 1
     const RegVar memCardUiOffset{call, s2}; // s2, role 1
     const RegVar povXPage{call, s3}; // s3, role 1
@@ -2739,7 +2756,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kCounted)
     {
-        sdata->startTimeOut = call.reg(v0);
+        sdata->startTimeOut = fieldCount;
         if (call.callGuest(8, kFieldCount, kNow))
             return;
         from = kNow;
@@ -2749,7 +2766,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         {
             const uint32_t movieStartTime = sdata->movieStartTime;
             midGameMovieTriggered = sdata->midGameMovieTriggered;
-            const uint32_t elapsedFields = call.reg(v0) - movieStartTime;
+            const uint32_t elapsedFields = fieldCount - movieStartTime;
             call.leave(v1, movieStartTime);
             call.leave(a1, midGameMovieTriggered);
             call.leave(s1, midGameMovieTriggered);
@@ -2842,7 +2859,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kQueued)
     {
-        sdata->movieStartTime = call.reg(v0);
+        sdata->movieStartTime = fieldCount;
         from = kPovReset;
     }
     if (from == kInput)
@@ -2853,7 +2870,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kSaved)
     {
-        const bool saved = call.reg64(v0) != 0;
+        const bool saved = saveResult.full() != 0;
         const uint32_t shell = sdata->shell;
         call.leave(a0, shell);
         const uint32_t base = shell + shellBankOffset;
@@ -3165,6 +3182,8 @@ TMB_ROUTINE(0x19ded0, "levelLoadCharBlurb__Fiif", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesInSubPixels = 0x1c4700, kFontSetCursorAtSubPixel = 0x1c47b8, kPrintf = 0x21d1c8, kInvalidReported = 0x19df8c, kColoured = 0x19e07c, kSized = 0x19e0a0, kCursorSet = 0x19e0d0, kLinePrinted = 0x19e0e4, kCopyUnaligned = 0x19dfc0, kCopy = 0x19e034, kLine = 0x19e0c0
     };
+    const RegVar copyEnd{call, v0}; // v0, role 23
+    const RegVar blurbOffset{call, v0}; // v0, role 28
     const RegVar blurbLine{call, s0}; // s0, role 10,11
     const RegVar spacingYSub{call, s1}; // s1, role 1,2
     const RegVar linesLeft{call, s1}; // s1, role 3,4
@@ -3334,7 +3353,7 @@ toCopy:
         spacingXSub = call.reg(a3) << 4;
         spacingYSub = call.reg(t0) << 4;
         call.leave(s3, call.reg(a1) << 4);
-        call.leave(v0, call.reg(v1) + 0xc00);
+        copyEnd = call.reg(v1) + 0xc00;
         while (true)
         {
     copy:
@@ -3356,7 +3375,7 @@ toCopy:
                 call.leave64(a3, alignedWord2);
                 call.leave64(t0, alignedWord3);
             }
-            if (wide(nextSrc) == call.reg64(v0))
+            if (wide(nextSrc) == copyEnd.full())
                 break;
             if (call.checkpoint(32, kCopy)) return;
         }
@@ -3384,10 +3403,10 @@ sized:
     linesLeft = 5;
     call.leave(v1, 0x18);
     call.leave(v0, 0x180);
-    call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, blurb, 0x180u));
+    blurbOffset.setFull(bozo::mult(ctx->hi1, ctx->lo1, blurb, 0x180u));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, pageSaved, 0x18u));
     {
-        const uint32_t pageOffset = call.reg(v1) + call.reg(v0);
+        const uint32_t pageOffset = call.reg(v1) + blurbOffset;
         const uint32_t pageLines = pageOffset + call.sp();
         const uint64_t lineY = penLineY.full();
         call.leave(v1, pageOffset);
@@ -3834,6 +3853,8 @@ TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
     {
         kHierSetSwitch = 0x1d4ff8, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kFramePicked = 0x19a760, kFrameShown = 0x19a770, kOffsetPicked = 0x19a788
     };
+    const RegVar randFrame{call, v0}; // v0, role 3
+    const RegVar curScreen{call, v1}; // v1, role 7
     const RegVar firstClutter{call, s0}; // s0, role 1
     const RegVar secondClutter{call, s1}; // s1, role 1
     uint32_t clutterASaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -3890,7 +3911,7 @@ TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
 framePicked:
     {
         const uint32_t shell2 = sdata->shell;
-        const uint64_t child = call.reg64(v0);
+        const uint64_t child = randFrame.full();
         const uint32_t switchNode = element<&ShellInfo::switches>(shell2).item[1];
         call.leave(v1, shell2);
         if (call.callGuest(8, kHierSetSwitch, kFrameShown, {argIn(a0, switchNode), argIn64(a1, child)})) return;
@@ -3916,7 +3937,7 @@ offsetPicked:
     {
         loadBarScreenCount = sdata->LoadBarScreenCount;
         call.leave(v0, loadBarScreenCount);
-        call.leave(v1, sdata->screen);
+        curScreen = sdata->screen;
         if (wide(loadBarScreenCount) == 0)
             goto byScreen;
     }
@@ -3934,7 +3955,7 @@ offsetPicked:
     goto done;
 byScreen:
     call.move(a0, v1);
-    if (call.reg64(v1) == 0)
+    if (curScreen.full() == 0)
     {
         {
             const uint32_t hierCsPool2 = element<&ShellInfo::entries>(clutterASaved - 0x180).item[8].cs;
@@ -4657,6 +4678,7 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     {
         kOffsetButtonLegend = 0x18f6a8, kUiFadeText = 0x199ef0, kHierSetSwitch = 0x1d4ff8, kSwitchedOff = 0x18fab8, kSwitch08Set = 0x18fb28, kSwitch1cSet = 0x18fb38, kSwitch54Set = 0x18fb48, kScreen1ChoiceSet = 0x18fb68, kSwitchA4Set = 0x18fb78, kScreen2ChoiceSet = 0x18fb98, kScreen10ChoiceSet = 0x18fbb8, kSwitch324Set = 0x18fbc8, kSwitch32cSet = 0x18fbd8, kSwitch330Set = 0x18fbe8, kSwitch334Set = 0x18fbf8, kSwitch338Set = 0x18fc08, kSwitch33cSet = 0x18fc18, kSwitch6e4Set = 0x18fc28, kSwitch6e8Set = 0x18fc38, kSwitch6ecSet = 0x18fc48, kSwitch6f0Set = 0x18fc58, kSwitch6f4Set = 0x18fc68, kSwitch6f8Set = 0x18fc78, kSwitch6fcSet = 0x18fc88, kScreen3CarSet = 0x18fca8, kSwitch10cSet = 0x18fcb8, kSwitch108Set = 0x18fcc8, kSwitch100Set = 0x18fcd8, kSwitch240Set = 0x18fce8, kSwitch19cSet = 0x18fcf8, kPoster964Set = 0x18fd18, kPoster968Set = 0x18fd38, kPoster96cSet = 0x18fd58, kPoster964Forced = 0x18fd78, kPoster968Forced = 0x18fd98, kSwitch144Set = 0x18fda8, kSwitch148Set = 0x18fdb8, kSwitch14cSet = 0x18fdc8, kSwitch150Set = 0x18fdd8, kSwitch194Set = 0x18fde8, kSwitch1a0Set = 0x18fdf8, kSwitch198Set7 = 0x18fe18, kSwitch198Cleared = 0x18fe28, kSwitch234Set = 0x18fe38, kSwitch248Set = 0x18fe48, kSwitch250Set = 0x18fe58, kSwitch254Set = 0x18fe68, kSwitch258Set = 0x18fe78, kSwitch25cSet = 0x18fe88, kSwitch260Set = 0x18fe98, kSwitch264Set = 0x18fea8, kSwitch268Set = 0x18feb8, kSwitch26cSet = 0x18fec8, kSwitch270Set = 0x18fed8, kSwitch274Set = 0x18fee8, kSwitch1e4Set = 0x18fef8, kSwitch1e8Set = 0x18ff08, kSwitch1ecSet = 0x18ff18, kSwitch1f0Set = 0x18ff28, kSwitch1f4Set = 0x18ff38, kSwitch1f8Set = 0x18ff48, kLegendOffset = 0x18ff54, kFaded0 = 0x18ff60, kFaded1 = 0x18ff6c, kFaded2 = 0x18ff78, kFaded10 = 0x18ff84, kFaded9 = 0x18ff90, kFaded3 = 0x18ff9c, kFaded5 = 0x18ffa8, kFaded22 = 0x18ffb4, kSlotOff = 0x18fa98, kScreen = 0x18fa78
     };
+    const RegVar rowBytesOffset{call, v1}; // v1, role 2
     const RegVar screenSlot{call, s0}; // s0, role 1,2
     const RegVar shellUpperOffset{call, s0}; // s0, role 3
     const RegVar shellHighPart{call, s3}; // s3, role 1
@@ -4950,11 +4972,11 @@ screen:
         while (true)
         {
     slotOff:
-            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, screenIndex, screenStride));
+            rowBytesOffset.setFull(bozo::mult(ctx->hi, ctx->lo, screenIndex, screenStride));
             {
                 const uint32_t slotOffset = screenSlot << 2;
                 const uint32_t nextSlot = screenSlot + 1;
-                const uint32_t slotRowOffset = slotOffset + call.reg(v1);
+                const uint32_t slotRowOffset = slotOffset + rowBytesOffset;
                 const uint32_t menuSwitchRow = call.reg(a0) + slotRowOffset;
                 const uint32_t item2 = as<MenuSwitchRow>(menuSwitchRow - 0x4)->item[1];
                 call.leave(v0, menuSwitchRow);
@@ -6957,6 +6979,14 @@ TMB_ROUTINE(0x193ea8, "uiPlayEndMovie__Fv", calls, none)
     {
         kSetPov = 0x18f658, kUiGetInput = 0x199880, kDisplayWarning = 0x19cef8, kReset = 0x19e388, kSaveGame = 0x19eb78, kInputGetAnyInput = 0x1d8710, kTimerGetFieldCount = 0x1f6a48, kPovSet = 0x193ee4, kTimed = 0x193ef4, kStartTimed = 0x193f4c, kInputPolled = 0x194104, kWarned = 0x194128, kInputRead = 0x194160, kSaved = 0x194178, kCardReset = 0x1941a4, kMode4InputRead = 0x194274, kMode4Saved = 0x19428c, kMode4CardReset = 0x1942b8, kMode4CardResetAgain = 0x1942d4, kStart = 0x193f44, kSumUnlocks = 0x194000, kFindCharacter = 0x194040, kTrigger = 0x193f2c
     };
+    const RegVar fieldCount{call, v0}; // v0, role 4,6
+    const RegVar moviePlaying{call, v0}; // v0, role 20,40
+    const RegVar anyInput{call, v0}; // v0, role 21
+    const RegVar saveResult{call, v0}; // v0, role 27,44
+    const RegVar unlockWordAt{call, v1}; // v1, role 11
+    const RegVar carIdCursor{call, v1}; // v1, role 13
+    const RegVar carIndex{call, a0}; // a0, role 9
+    const RegVar storyOffset{call, a1}; // a1, role 7
     const RegVar shellUpperOffset{call, s0}; // s0, role 3
     const RegVar endingTriggered{call, s0}; // s0, role 4
     const RegVar cardUiOffset{call, s1}; // s1, role 3
@@ -7037,7 +7067,7 @@ timed:
         const uint32_t movieStartTime = sdata->movieStartTime;
         const uint32_t shellBank = shell + 0x18000u;
         gameMode = fieldAt<&ShellInfo::gameMode>(shellBank + 0x235c);
-        const uint32_t elapsedFields = call.reg(v0) - movieStartTime;
+        const uint32_t elapsedFields = fieldCount - movieStartTime;
         call.leave(v1, gameMode);
         call.leave(a0, movieStartTime);
         call.leave(a1, shell);
@@ -7065,7 +7095,7 @@ start:
     sdata->gAllowInteruption = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kStartTimed)) return;
 startTimed:
-    sdata->movieStartTime = call.reg(v0);
+    sdata->movieStartTime = fieldCount;
     goto elapsed;
 endingStarted:
     endingBlackMovieTriggered = sdata->endingBlackMovieTriggered;
@@ -7145,16 +7175,16 @@ checkMinion:
             elapsedTime = bozo::ps2f::fromInt(elapsedTime);
             sdata->minionUnlockMovieTriggered = 0xffffffffu;
             const uint32_t unlockWords = shellBase + 0x1a290u;
-            call.leave(v1, unlockWords);
+            unlockWordAt = unlockWords;
         }
         // type: v1 ShellInfo 0x1a290
         while (true)
         {
     sumUnlocks:
             {
-                const uint32_t storyMovie3State = element<&ShellInfo::storyMovie3State>(call.reg(v1));
+                const uint32_t storyMovie3State = element<&ShellInfo::storyMovie3State>(unlockWordAt);
                 wordsLeft = call.reg(a0) - 0x1;
-                const uint32_t nextWordAt = call.reg(v1) + 4;
+                const uint32_t nextWordAt = unlockWordAt + 4;
                 const uint32_t wordSum = call.reg(s2) + storyMovie3State;
                 call.leave(v0, storyMovie3State);
                 call.leave(v1, nextWordAt);
@@ -7170,24 +7200,24 @@ checkMinion:
             // type: shellBank2 ShellInfo 0x18000
             const uint32_t carIdsAt = shellBase + 0x1a2c8u;
             const uint32_t playerCar = element<&ShellInfo::playerCar>(shellBank2 + 0x1da4);
-            call.leave(v1, carIdsAt);
-            call.leave(a0, 0);
+            carIdCursor = carIdsAt;
+            carIndex = 0;
             call.leave(a1, playerCar);
         }
         while (true)
         {
     findCharacter:
             {
-                const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(v1));
-                const uint32_t nextCarIdAt = call.reg(v1) + 4;
+                const uint32_t carSelectId = element<&ShellInfo::carSelectId>(carIdCursor);
+                const uint32_t nextCarIdAt = carIdCursor + 4;
                 carMismatch = call.reg64(a1) ^ wide(carSelectId);
                 call.leave64(v0, carMismatch);
                 call.leave(v1, nextCarIdAt);
             }
             if (carMismatch == 0)
-                call.leave64(s1, call.reg64(a0));
+                call.leave64(s1, carIndex.full());
             {
-                const uint32_t nextIndex = call.reg(a0) + 1;
+                const uint32_t nextIndex = carIndex + 1;
                 indexBelow14 = static_cast<int64_t>(wide(nextIndex)) < 14;
                 call.leave(v0, indexBelow14);
                 call.leave(a0, nextIndex);
@@ -7197,12 +7227,12 @@ checkMinion:
             if (call.checkpoint(32, kFindCharacter)) return;
         }
         call.leave(a2, 1);
-        call.leave(a1, call.reg(s1) << 2);
+        storyOffset = call.reg(s1) << 2;
         if (call.reg64(s2) == 1ull)
         {
             {
                 const uint32_t shellBank3 = shellBase + 0x18000u;
-                const uint32_t storyStateRow = shellBank3 + call.reg(a1);
+                const uint32_t storyStateRow = shellBank3 + storyOffset;
                 storyMovie3State2 = element<&ShellInfo::storyMovie3State>(storyStateRow + 0x2290);
                 call.leave(v1, storyStateRow);
                 call.leave(a0, shellBank3);
@@ -7225,7 +7255,7 @@ checkMinion:
             const uint32_t shellBank4 = shellBase + 0x18000u;
             // type: storyStateAt ShellInfo 0x18000
             const uint32_t storyStates = shellBank4 + 0x2290;
-            const uint32_t storyStateAt = storyStates + call.reg(a1);
+            const uint32_t storyStateAt = storyStates + storyOffset;
             storyMovie3State3 = element<&ShellInfo::storyMovie3State>(storyStateAt);
             call.leave(v0, shellBank4);
             call.leave(v1, storyStateAt);
@@ -7253,16 +7283,16 @@ checkDismiss:
         }
         {
             const bool c = wide(movieTimer4Below61) != 0;
-            call.leave(v0, sdata->movieIsPlaying);
+            moviePlaying = sdata->movieIsPlaying;
             if (c)
                 goto checkFinish;
         }
-        if (call.reg64(v0) != 0)
+        if (moviePlaying.full() != 0)
             goto checkFinish;
         if (call.callGuest(8, kInputGetAnyInput, kInputPolled, {argIn(a0, 0)})) return;
     inputPolled:
         call.leave(a0, 1);
-        if (call.reg64(v0) != 0)
+        if (anyInput.full() != 0)
         {
             elapsedTime = elapsedFieldsSaved;
             elapsedTime = bozo::ps2f::fromInt(elapsedTime);
@@ -7303,7 +7333,7 @@ inputRead:
 saved:
     shell5 = sdata->shell;
     call.leave(a1, shell5);
-    if (call.reg64(v0) == 0)
+    if (saveResult.full() == 0)
     {
         {
             const uint32_t shellBank7 = shell5 + shellUpperOffset;
@@ -7389,12 +7419,12 @@ mode4CheckFinish:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 11);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, sdata->movieIsPlaying);
+        moviePlaying = sdata->movieIsPlaying;
         if (c)
             goto elapsed;
     }
     call.leave(s1, 0x10000);
-    if (call.reg64(v0) != 0)
+    if (moviePlaying.full() != 0)
         goto elapsed;
     {
         const uint64_t bankOffset = call.reg64(s1) | 0x8000ull;
@@ -7419,7 +7449,7 @@ mode4InputRead:
 mode4Saved:
     shell6 = sdata->shell;
     call.leave(a1, shell6);
-    if (call.reg64(v0) == 0)
+    if (saveResult.full() == 0)
     {
         {
             const uint32_t shellBank10 = shell6 + shellBankOffset;
@@ -7514,6 +7544,8 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
     {
         kPlayShellSFXSound = 0x179720, kFontSetCharWidth = 0x1c4380, kHierSetSwitch = 0x1d4ff8, kLoadBarSet2 = 0x194510, kLoadBarSet1 = 0x194524, kOld0Switch1 = 0x19456c, kOld0Switch2 = 0x19457c, kOld0Switch3 = 0x19458c, kOld0Switch4 = 0x19459c, kOld0Switch5 = 0x1945ac, kOld10Switch1 = 0x1945c4, kOld10Switch2 = 0x1945d4, kOld10Switch3 = 0x1945e4, kOld10Switch4 = 0x1945f4, kOld10Switch5 = 0x194604, kOld10Switch6 = 0x194614, kOld10Switch7 = 0x194624, kOld11Switch1 = 0x19463c, kOld11Switch2 = 0x19464c, kOld11Switch3 = 0x19465c, kOld11Switch4 = 0x19466c, kOld9Switch = 0x194684, kOld1Switch = 0x19469c, kOld2Switch = 0x1946b4, kOld22Switch1 = 0x1946cc, kOld22Switch2 = 0x1946dc, kOld22Switch3 = 0x1946ec, kOld22Switch4 = 0x1946fc, kOld22Switch5 = 0x19470c, kOld22Switch6 = 0x19471c, kOld22Switch7 = 0x19472c, kOld18Switch1 = 0x194744, kOld18Switch2 = 0x194754, kOld18Switch3 = 0x194764, kOld18Switch4 = 0x194774, kOld18Switch5 = 0x194784, kOld18Switch6 = 0x194794, kOld18Switch7 = 0x1947a4, kOld18Switch8 = 0x1947b4, kOld18Switch9 = 0x1947c4, kOld7Switch1 = 0x1947dc, kOld7Switch2 = 0x1947ec, kOld7Switch3 = 0x1947fc, kOld3Switch1 = 0x19481c, kOld3Switch2 = 0x19482c, kOld3Switch3 = 0x19483c, kOldMenuSwitch1 = 0x194850, kOldMenuSwitch2 = 0x194860, kOldMenuSwitch3 = 0x194870, kOldMenuSwitch4 = 0x194880, kOldMenuSwitch5 = 0x194890, kOldMenuSwitch6 = 0x1948a0, kOld5Switch1 = 0x1948b8, kOld5Switch2 = 0x1948c8, kOldScreenCleared = 0x1948d8, kBarSwitch1 = 0x1948e8, kBarSwitch2 = 0x1948f8, kBarSwitch3 = 0x194908, kBarSwitch4 = 0x194918, kBarSwitch5 = 0x194928, kBarSwitch6 = 0x194938, kSlideSwitch1 = 0x194a68, kSlideSwitch2 = 0x194a78, kSlideSwitch3 = 0x194a88, kSlideSwitch4 = 0x194a98, kSlideSwitch5 = 0x194aa8, kCharWidthSet = 0x194b2c
     };
+    const RegVar loadBarCount{call, v1}; // v1, role 5
+    const RegVar shellInfo{call, v1}; // v1, role 69,70,78
     const RegVar loadingNodeA{call, s0}; // s0, role 1
     const RegVar loadingNodeB{call, s1}; // s1, role 1
     const RegVar loadingNodeC{call, s2}; // s2, role 1
@@ -7690,12 +7722,12 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
     {
         if (call.callGuest(8, kHierSetSwitch, kLoadBarSet1, {argIn(a0, element<&ShellInfo::switches>(call.reg(a3) + 0x1c20).item[6]), argIn(a1, 1)})) return;
     loadBarSet1:
-        call.leave(v1, sdata->LoadBarScreenCount);
+        loadBarCount = sdata->LoadBarScreenCount;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4);
+    call.leave(v0, static_cast<int64_t>(loadBarCount.full()) < 4);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.reg(v1) - 0x4);
+        call.leave(v0, loadBarCount - 0x4);
         if (c)
             goto slide;
     }
@@ -8250,12 +8282,12 @@ slide:
             as<HierCsPool>(hierCsPool5)->positionZ = f[0];
             goto cSet;
         }
-        call.leave(v1, sdata->shell);
+        shellInfo = sdata->shell;
         goto slideSwitches;
     }
     {
         f[0] = 0x447a0000u;
-        const uint32_t hierCsPool6 = element<&ShellInfo::entries>(call.reg(v1) + 0x1f90).item[1].cs;
+        const uint32_t hierCsPool6 = element<&ShellInfo::entries>(shellInfo + 0x1f90).item[1].cs;
         as<HierCsPool>(hierCsPool6)->positionZ = 0x447a0000u;
         as<HierCsPool>(hierCsPool6)->positionX = 0;
         call.leave(at, 0x447a0000);
@@ -8263,9 +8295,9 @@ slide:
     }
     goto slideSwitches;
 cSet:
-    call.leave(v1, sdata->shell);
+    shellInfo = sdata->shell;
 slideSwitches:
-    if (call.callGuest(8, kHierSetSwitch, kSlideSwitch1, {argIn(a0, element<&ShellInfo::switches>(call.reg(v1) + 0x1e0).item[1]), argIn(a1, 2)})) return;
+    if (call.callGuest(8, kHierSetSwitch, kSlideSwitch1, {argIn(a0, element<&ShellInfo::switches>(shellInfo + 0x1e0).item[1]), argIn(a1, 2)})) return;
 slideSwitch1:
     {
         const uint32_t shell59 = sdata->shell;
@@ -8321,12 +8353,12 @@ finished:
         call.leave(v1, hierCsPool10);
     }
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
-    call.leave(v1, sdata->shell);
+    shellInfo = sdata->shell;
     if (!bozo::fcond(ctx))
         goto restore;
     {
         f[0] = 0x447a0000u;
-        const uint32_t hierCsPool2 = element<&ShellInfo::entries>(call.reg(v1) + 0x1f90).item[1].cs;
+        const uint32_t hierCsPool2 = element<&ShellInfo::entries>(shellInfo + 0x1f90).item[1].cs;
         sdata->LoadBarScreenCount = 0;
         as<HierCsPool>(hierCsPool2)->positionZ = 0x447a0000u;
         as<HierCsPool>(hierCsPool2)->positionX = 0;

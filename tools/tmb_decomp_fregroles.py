@@ -16,6 +16,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tmb_decomp_fregs import routines, FDECL, SAVE  # noqa: E402
 
 SAVED = list(range(20, 32))
+# --volatile: f0..f19, which a call clobbers: a line calling out (as in tmb_decomp_regroles.py) ends a role too, and
+# role 0 (the value on entry: f12.. arguments) may be named.
+VOLATILE = list(range(0, 20))
+CALLS = re.compile(r'\bcall\.(?:callGuest|callSite|jumpGuest|jumpSite)\(|\bcallSite\(|[(,]\s*call\s*[,)]')
+REGS = SAVED
 
 
 def write_at(code, n):
@@ -34,7 +39,7 @@ def process(path, spec, out, stats):
         d = decls[0]
         body = '\n'.join(l.split('//')[0] for l in lines[a:b])
         add = []
-        for n in SAVED:
+        for n in REGS:
             pat = re.compile(r'(?<![\w.>&])f\[%d\]' % n)
             writes, reads = [], 0
             for k in range(d + 1, b):
@@ -44,18 +49,31 @@ def process(path, spec, out, stats):
                         writes.append(k)
                     continue
                 w = write_at(c, n)
-                if w >= 0:
+                if w >= 0 or (REGS is VOLATILE and CALLS.search(c)):
                     writes.append(k)
                 reads += len(pat.findall(c)) - (w >= 0)
-            if reads < 2 or not writes:
+            if reads < (1 if REGS is VOLATILE else 2) or not writes:
                 continue
             if out is not None:
                 out.write('== %s|%s|%s|f%d|writes=%d|reads=%d\n' % (os.path.basename(path), addr, name, n, len(writes),
                                                                    reads))
-                for i, w in enumerate(writes):
-                    out.write('   k=%d line %d: %s\n' % (i + 1, w + 1, lines[w].strip()[:150]))
+                rd, role, ws = {}, 0, set(writes)
+                for k in range(d + 1, b):
+                    c = lines[k].split('//')[0]
+                    w = -1 if SAVE.search(c) else write_at(c, n)
+                    hits = [m.start() for m in pat.finditer(c) if m.start() != w] if not SAVE.search(c) else []
+                    if hits:
+                        rd.setdefault(role, []).append(k + 1)
+                    if k in ws:
+                        role += 1
+                for r in sorted(rd):
+                    w = writes[r - 1] if r else None
+                    out.write('   k=%d %s -> reads at %s\n' % (
+                        r, 'entry' if w is None else 'line %d: %s' % (w + 1, lines[w].strip()[:140]),
+                        ','.join(map(str, rd[r]))))
                 continue
-            names = {k: spec[(addr, 'f%d' % n, k)] for k in range(1, len(writes) + 1) if (addr, 'f%d' % n, k) in spec}
+            names = {k: spec[(addr, 'f%d' % n, k)] for k in range(0 if REGS is VOLATILE else 1, len(writes) + 1)
+                     if (addr, 'f%d' % n, k) in spec}
             if not names:
                 continue
             used = set(re.findall(r'[A-Za-z_]\w*', body))
@@ -73,7 +91,10 @@ def process(path, spec, out, stats):
                     continue
                 w = write_at(c, n)
                 cur = names.get(role)
-                if w >= 0:
+                if w < 0 and REGS is VOLATILE and CALLS.search(c):
+                    c2 = pat.sub(cur, c) if cur else c
+                    role += 1
+                elif w >= 0:
                     nxt = names.get(role + 1)
                     lhs_end = c.index(']', w) + 1
                     left, lhs, right = c[:w], c[w:lhs_end], c[lhs_end:]
@@ -107,6 +128,9 @@ if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     args = sys.argv[1:]
     out = None
+    if '--volatile' in args:
+        args.remove('--volatile')
+        REGS = VOLATILE
     if '--list' in args:
         k = args.index('--list')
         out = open(args[k + 1], 'w', encoding='utf-8')

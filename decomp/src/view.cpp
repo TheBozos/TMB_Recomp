@@ -488,21 +488,23 @@ TMB_ROUTINE(0x1fdbb0, "viewGameIsInRearViewMode__Fv", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kNext = 0x1fdbc8;
+    const RegVar viewInfoBase{call, v0}; // v0, role 1
+    const RegVar numViews{call, a2}; // a2, role 1
     const RegVar viewIndex{call, a1}; // a1
     if (call.from != kNext)
     {
-        call.leave(a2, call.read<uint32_t>(g::viewNumViews));
+        numViews = call.read<uint32_t>(g::viewNumViews);
         viewIndex = 0;
-        if (static_cast<int32_t>(call.reg(a2)) <= 0)
+        if (static_cast<int32_t>(numViews) <= 0)
             return call.ret(0);
         call.leave(a3, 0x4e0000);
-        call.leave(v0, g::viewInfo);
+        viewInfoBase = g::viewInfo;
     }
     for (;;)
     {
         {
             const uint32_t viewOffset = viewIndex << 4;
-            viewInfoAt = call.reg(v0) + viewOffset;
+            viewInfoAt = viewInfoBase + viewOffset;
             call.leave(v0, viewInfoAt);
             call.leave(a0, viewOffset);
         }
@@ -512,7 +514,7 @@ TMB_ROUTINE(0x1fdbb0, "viewGameIsInRearViewMode__Fv", calls, v0)
         viewIndex = viewIndex + 1;
         if (rear)
             return call.ret(1);
-        const bool more = static_cast<int32_t>(viewIndex) < static_cast<int32_t>(call.reg(a2));
+        const bool more = static_cast<int32_t>(viewIndex) < static_cast<int32_t>(numViews);
         call.leave(v0, g::viewInfo);
         if (!more)
             return call.ret(0);
@@ -554,8 +556,10 @@ TMB_ROUTINE(0x1fd8e8, "viewApplySwap__FPA3_fT0", leaf, none)
     {
         v0 = 2, a0 = 4, a1 = 5
     };
+    const RegVar matrixArg{call, a0}; // a0, role 0
+    const RegVar srcArg{call, a1}; // a1, role 0
     uint32_t *f = call.ctx->fu;
-    const uint32_t m = call.reg(a0), src = call.reg(a1);
+    const uint32_t m = matrixArg, src = srcArg;
     uint32_t quad[4];
     for (int i = 0; i < 4; ++i)
         quad[i] = call.read<uint32_t>(src + 0x30 + 4 * i);
@@ -923,10 +927,12 @@ TMB_ROUTINE(0x1fe578, "viewGetDefByName__F10_viewports", leaf, v0)
     {
         v1 = 3, a0 = 4
     };
+    const RegVar viewportArg{call, a0}; // a0, role 0
+    const RegVar defOffset{call, a0}; // a0, role 1
     auto *ctx = call.ctx;
     call.leave(v1, 0xb0);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xb0));
-    call.ret(sym::viewDef + call.reg(a0));
+    defOffset.setFull(bozo::mult(ctx->hi, ctx->lo, viewportArg, 0xb0));
+    call.ret(sym::viewDef + defOffset);
 }
 TMB_WAITS(0x1fe578);
 
@@ -939,17 +945,20 @@ TMB_ROUTINE(0x1fd268, "viewSetWorldEpNode__FP9_hierhead", calls, none)
         v0 = 2, v1 = 3, a0 = 4
     };
     constexpr uint32_t kLoop = 0x1fd278;
+    const RegVar ctxCursor{call, v0}; // v0, role 1
+    const RegVar ctxLeft{call, v1}; // v1, role 1,2
+    const RegVar nodeArg{call, a0}; // a0, role 0
     if (call.from != kLoop)
     {
-        call.leave(v1, 3);
-        call.leave(v0, sym::worldCtx + 3 * dru_kWorldCtxSize);
+        ctxLeft = 3;
+        ctxCursor = sym::worldCtx + 3 * dru_kWorldCtxSize;
     }
     for (;;)
     {
-        element<&GameData::worldCtx>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) - 1);
-        call.leave(v0, call.reg(v0) - dru_kWorldCtxSize);
-        if (static_cast<int32_t>(call.reg(v1)) < 0)
+        element<&GameData::worldCtx>(ctxCursor) = nodeArg;
+        ctxLeft = ctxLeft - 1;
+        call.leave(v0, ctxCursor - dru_kWorldCtxSize);
+        if (static_cast<int32_t>(ctxLeft) < 0)
             return;
         if (call.checkpoint(32, kLoop))
             return;
@@ -1001,25 +1010,27 @@ TMB_ROUTINE(0x1fde40, "viewInit__Fv", calls, none)
     {
         kTodInit = 0x1f6c60, kClear = 0x1fde58, kInitialised = 0x1fde80
     };
+    const RegVar slotCursor{call, v0}; // v0, role 1
+    const RegVar slotsLeft{call, v1}; // v1, role 1,2
     switch (call.from)
     {
     case 0:
         call.open64(0x10, {{ra, 0}});
-        call.leave(v1, 3);
-        call.leave(v0, sym::viewInfo);
+        slotsLeft = 3;
+        slotCursor = sym::viewInfo;
         [[fallthrough]];
     case kClear:
         for (;;)
         {
-            const uint32_t entry = call.reg(v0);
+            const uint32_t entry = slotCursor;
             // type: entry ViewSlot
             as<ViewSlot>(entry)->viewCs = 0;
-            call.leave(v1, call.reg(v1) - 1);
+            slotsLeft = slotsLeft - 1;
             as<ViewSlot>(entry)->def = 0;
             as<ViewSlot>(entry)->mode = 0;
             as<ViewSlot>(entry)->pad = 0;
             call.leave(v0, entry + 0x10);
-            if (static_cast<int32_t>(call.reg(v1)) < 0)
+            if (static_cast<int32_t>(slotsLeft) < 0)
                 break;
             if (call.checkpoint(32, kClear))
                 return;
@@ -1050,6 +1061,7 @@ TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
     {
         kViewGetDef = 0x1fe560, kViewSetFov = 0x1fdfc8, kLoop = 0x1fdeb8, kGotDef = 0x1fdec0, kFovSet = 0x1fded4
     };
+    const RegVar viewDefPtr{call, v0}; // v0, role 2
     const RegVar viewNumber{call, s0}; // s0
     uint32_t view = viewNumber; // what s0 holds (a resume re-enters here)
     switch (call.from)
@@ -1080,7 +1092,7 @@ TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
             return;
     gotDef:
     // type: v0 ViewportDef
-        call.ctx->fu[13] = std::bit_cast<uint32_t>(as<ViewportDef>(call.reg(v0))->fov);
+        call.ctx->fu[13] = std::bit_cast<uint32_t>(as<ViewportDef>(viewDefPtr)->fov);
         call.move(a0, s0);
         call.ctx->fu[12] = sdata->viewFovH;
         viewNumber = view + 1;
@@ -1166,6 +1178,7 @@ TMB_ROUTINE(0x1fd590, "viewSetSkyNode__FP9_hierheadi", calls, none)
     {
         kLoop0 = 0x1fd5a8, kNone = 0x1fd5c0, kLoop1 = 0x1fd5e0, kLoop2 = 0x1fd618
     };
+    const RegVar whichArg{call, a1}; // a1, role 3
     switch (call.from)
     {
     case 0:
@@ -1179,7 +1192,7 @@ TMB_ROUTINE(0x1fd590, "viewSetSkyNode__FP9_hierheadi", calls, none)
     default:
         return;
     }
-    const uint64_t which = call.reg64(a1);
+    const uint64_t which = whichArg.full();
     call.leave(v0, 1);
     if (which == 0)
         return dru_viewSetSkyNodes(call, 4, kLoop0, false);
@@ -1236,6 +1249,13 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
     {
         kCsCreate = 0x1d4e58, kIeGsSetDefDBuffDc = 0x1d61e8, kIeGsInitAA = 0x1d6a38, kTodActive = 0x1f7c00, kViewSetFov = 0x1fdfc8, kCsMade = 0x1fca4c, kAaOn = 0x1fca9c, kAaOff = 0x1fcaac, kDbSet = 0x1fcacc, kTodChecked = 0x1fcafc
     };
+    const RegVar newCs{call, v0}; // v0, role 2
+    const RegVar todOn{call, v0}; // v0, role 10
+    const RegVar viewportArg{call, a0}; // a0, role 0
+    const RegVar defOffset{call, a0}; // a0, role 3
+    const RegVar viewArg{call, a1}; // a1, role 0
+    const RegVar dbOffset{call, a1}; // a1, role 3
+    const RegVar notKind9{call, a1}; // a1, role 7
     const RegVar viewInfoSlot{call, s0}; // s0, role 1
     const RegVar viewportKind{call, s1}; // s1, role 1
     const RegVar viewNumber{call, s2}; // s2, role 1
@@ -1266,10 +1286,10 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
     call.open64(0x60, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}});
     {
         // viewInfo;
-        const uint64_t view = call.reg64(a1);
+        const uint64_t view = viewArg.full();
         const uint32_t viewOffset = static_cast<uint32_t>(view) << 4;
         const uint32_t viewInfoAt = viewOffset + sym::viewInfo.address;
-        const uint64_t viewport = call.reg64(a0);
+        const uint64_t viewport = viewportArg.full();
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(viewInfoAt + 0x8);
         viewInfo3 = element<&GameData::viewInfo>(viewInfoAt);
         element<&GameData::viewInfo>(viewInfoAt + 0xc) = viewInfo2;
@@ -1283,21 +1303,21 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
     {
          if (call.callGuest(8, kCsCreate, kCsMade)) return;
     csMade:
-        element<&GameData::viewInfo>(viewInfoSlot) = call.reg(v0);
+        element<&GameData::viewInfo>(viewInfoSlot) = newCs;
     }
     call.leave(a0, 0xb0);
     call.leave(a1, 0x360);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, viewportKind, 0xb0u));
-    call.leave64(a1, bozo::mult(ctx->hi1, ctx->lo1, viewNumber, 0x360u));
+    defOffset.setFull(bozo::mult(ctx->hi, ctx->lo, viewportKind, 0xb0u));
+    dbOffset.setFull(bozo::mult(ctx->hi1, ctx->lo1, viewNumber, 0x360u));
     {
         // viewDef;
         // viewDb;
         {
             element<&GameData::viewInfo>(viewInfoSlot + 0x8) = viewportKind;
             modeBelow9 = static_cast<int64_t>(viewportKind.full()) < 9;
-            const uint32_t viewportDef = call.reg(a0) + sym::viewDef.address;
+            const uint32_t viewportDef = defOffset + sym::viewDef.address;
             // type: viewportDef ViewportDef
-            const uint32_t dbAt = call.reg(a1) + sym::viewDb.address;
+            const uint32_t dbAt = dbOffset + sym::viewDb.address;
             element<&GameData::viewInfo>(viewInfoSlot + 0x4) = viewportDef;
             const uint32_t modeBelow9Copy = modeBelow9;
             viewportDefSaved = viewportDef;
@@ -1322,9 +1342,9 @@ TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
 noAa:
     if (call.callGuest(8, kIeGsInitAA, kAaOff, {argIn(a0, 0)})) return;
 aaOff:
-    call.leave64(a1, viewportKind.full() ^ 0x9ull);
+    notKind9.setFull(viewportKind.full() ^ 0x9ull);
 setDb:
-    if (call.callGuest(8, kIeGsSetDefDBuffDc, kDbSet, {argIn64(a0, doubleBuffer.full()), argIn(a1, 0 < call.reg64(a1)), argIn64(a2, viewportDefAt.full()), argIn(a3, 2), argIn(t0, 0x31), argIn(t1, 1)})) return;
+    if (call.callGuest(8, kIeGsSetDefDBuffDc, kDbSet, {argIn64(a0, doubleBuffer.full()), argIn(a1, 0 < notKind9.full()), argIn64(a2, viewportDefAt.full()), argIn(a3, 2), argIn(t0, 0x31), argIn(t1, 1)})) return;
 dbSet:
     call.leave(v0, 0x11);
     if (viewportKind.full() == 0x11ull)
@@ -1343,7 +1363,7 @@ dbSet:
          if (call.callGuest(8, kTodActive, kTodChecked)) return;
     todChecked:
         call.leave(t1, sdata->viewTODBgB);
-        if (call.reg64(v0) == 0)
+        if (todOn.full() == 0)
         {
             {
                 const uint32_t viewBgB = sdata->viewBgB;
@@ -1534,6 +1554,11 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     {
         kHierSetCameraVehiclePos = 0x1d5028, kMathfTransposeMatrix = 0x1da918, kMathfRotMatrixRPH = 0x1db230, kVu0MulMatrixTP3x3 = 0x1dcc68, kVu0MulMatrix4x4 = 0x1dcd50, kTodUpdate = 0x1f7088, kTodActive = 0x1f7c00, kTodSetTimeActive = 0x1f7c08, kTodGetCurrentTOD = 0x1f83f8, kTodGetAmbient = 0x1f8448, kViewGetTrans = 0x1fd1b0, kViewSetVUPacketMat = 0x1fd638, kViewApplySwap = 0x1fd8e8, kRearRotated = 0x1fcd68, kRearPlaced = 0x1fcdd0, kSwapped = 0x1fcdf0, kCtxMatrix1 = 0x1fce30, kCtxMatrix2 = 0x1fce44, kWorldToScreen = 0x1fce68, kClip = 0x1fce8c, kFov = 0x1fceb0, kTransposed = 0x1fcebc, kHaveTrans = 0x1fcec4, kPacketSet = 0x1fcfb4, kTodChecked = 0x1fd074, kTodTimeChecked = 0x1fd084, kHaveTod = 0x1fd094, kHaveTodAmbient = 0x1fd0a8
     };
+    const RegVar viewTrans{call, v0}; // v0, role 14
+    const RegVar todOn{call, v0}; // v0, role 17
+    const RegVar todTimeOn{call, v0}; // v0, role 18
+    const RegVar viewArg{call, a0}; // a0, role 0
+    const RegVar ctxOffset{call, a0}; // a0, role 2
     const RegVar viewInfoAt{call, s0}; // s0, role 1
     const RegVar worldToScreenAt{call, s0}; // s0, role 2
     const RegVar blendVolAt{call, s0}; // s0, role 3
@@ -1596,7 +1621,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     call.open64(0xb0, {{fp, 0x80}, {s7, 0x70}, {s1, 0x10}, {ra, 0x90}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
         // viewInfo;
-        viewCurView = call.reg64(a0);
+        viewCurView = viewArg.full();
         const uint32_t viewOffset = static_cast<uint32_t>(viewCurView) << 4;
         curViewInfoAt = viewOffset + sym::viewInfo.address;
         call.leave(v0, sym::viewInfo.address);
@@ -1607,10 +1632,10 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
         curView.setFull(viewCurView);
         viewCurViewSaved = curView;
     }
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(viewCurView), 0xf0u));
+    ctxOffset.setFull(bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(viewCurView), 0xf0u));
     {
         // worldCtx;
-        const uint32_t worldCtxAt = call.reg(a0) + sym::worldCtx.address;
+        const uint32_t worldCtxAt = ctxOffset + sym::worldCtx.address;
         as<ViewUpdateFrame>(call.sp())->savedF20 = f[20];
         sdata->viewCurView = static_cast<uint32_t>(viewCurView);
         const uint32_t viewInfo2 = element<&GameData::viewInfo>(curViewInfoAt + 0x8);
@@ -1781,16 +1806,16 @@ transposed:
     if (call.callGuest(8, kViewGetTrans, kHaveTrans, {argIn64(a0, curView.full())})) return;
 haveTrans:
     // type: s6 Vu1Constants 0x10
-    positionX9 = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
+    positionX9 = as<HierCsPool>(viewTrans - 0x10)->positionX;
     call.move(a0, s0);
-    positionY3 = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
+    positionY3 = as<HierCsPool>(viewTrans - 0x10)->positionY;
     call.move(a1, s2);
     positionX10 = as<HierCsPool>(hierCsPool)->positionX;
     call.move(a2, s1);
     {
         const uint32_t positionX = as<HierCsPool>(vuConstants)->positionX;
         const uint32_t product = bozo::fmul(ctx, positionX10, positionX9);
-        const uint32_t positionZ10 = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
+        const uint32_t positionZ10 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
         const uint32_t product2 = bozo::fmul(ctx, positionX, positionY3);
         const uint32_t positionY5 = as<HierCsPool>(vuConstants + 0xc)->positionY;
         const uint32_t positionX2 = as<HierCsPool>(vuConstants + 0x20)->positionX;
@@ -1810,10 +1835,10 @@ haveTrans:
         const uint32_t f14Value = call.read<uint32_t>(vuConstants + 0x1c);
         call.write<uint32_t>(vuConstants + 0x30, difference);
         const uint32_t f13Value = call.read<uint32_t>(vuConstants + 0x2c);
-        const uint32_t positionX5 = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
-        const uint32_t positionY8 = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
+        const uint32_t positionX5 = as<HierCsPool>(viewTrans - 0x10)->positionX;
+        const uint32_t positionY8 = as<HierCsPool>(viewTrans - 0x10)->positionY;
         const uint32_t product4 = bozo::fmul(ctx, positionZ11, positionX5);
-        const uint32_t positionZ13 = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
+        const uint32_t positionZ13 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
         const uint32_t product5 = bozo::fmul(ctx, positionY6, positionY8);
         const uint32_t f12Value = call.read<uint32_t>(vuConstants + 0x3c);
         const uint32_t product6 = bozo::fmul(ctx, positionX3, positionZ13);
@@ -1821,20 +1846,20 @@ haveTrans:
         const uint32_t sum6 = bozo::fadd(ctx, sum5, product6);
         const uint32_t difference2 = bozo::fsub(ctx, positionY7, sum6);
         call.write<uint32_t>(vuConstants + 0x34, difference2);
-        const uint32_t positionX6 = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
-        const uint32_t positionY9 = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
+        const uint32_t positionX6 = as<HierCsPool>(viewTrans - 0x10)->positionX;
+        const uint32_t positionY9 = as<HierCsPool>(viewTrans - 0x10)->positionY;
         const uint32_t product7 = bozo::fmul(ctx, positionZ12, positionX6);
-        const uint32_t positionZ14 = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
+        const uint32_t positionZ14 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
         const uint32_t product8 = bozo::fmul(ctx, positionX4, positionY9);
         const uint32_t product9 = bozo::fmul(ctx, f10Value, positionZ14);
         const uint32_t sum7 = bozo::fadd(ctx, product7, product8);
         const uint32_t sum8 = bozo::fadd(ctx, sum7, product9);
         const uint32_t difference3 = bozo::fsub(ctx, f11Value, sum8);
         call.write<uint32_t>(vuConstants + 0x38, difference3);
-        const uint32_t positionX7 = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
-        const uint32_t positionY10 = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
+        const uint32_t positionX7 = as<HierCsPool>(viewTrans - 0x10)->positionX;
+        const uint32_t positionY10 = as<HierCsPool>(viewTrans - 0x10)->positionY;
         const uint32_t product10 = bozo::fmul(ctx, f4Value, positionX7);
-        const uint32_t positionZ15 = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
+        const uint32_t positionZ15 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
         const uint32_t product11 = bozo::fmul(ctx, f14Value, positionY10);
         const uint32_t product12 = bozo::fmul(ctx, f13Value, positionZ15);
         const uint32_t sum9 = bozo::fadd(ctx, product10, product11);
@@ -1928,12 +1953,12 @@ packetSet:
     }
     if (call.callGuest(8, kTodActive, kTodChecked)) return;
 todChecked:
-    if (call.reg64(v0) == 0)
+    if (todOn.full() == 0)
     {
          if (call.callGuest(8, kTodSetTimeActive, kTodTimeChecked)) return;
     todTimeChecked:
         call.leave64(ra, as<ViewUpdateFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) == 0)
+        if (todTimeOn.full() == 0)
             goto done;
     }
      if (call.callGuest(8, kTodGetCurrentTOD, kHaveTod)) return;
@@ -2028,6 +2053,13 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     {
         kCsCreate = 0x1d4e58, kTodSetSkyEntry = 0x1f8468, kSkyCs = 0x1fd358, kSecondCs = 0x1fd370, kThirdCs = 0x1fd388
     };
+    const RegVar ctxTable{call, v0}; // v0, role 1
+    const RegVar newCs{call, v0}; // v0, role 2,5,7
+    const RegVar existingCs{call, v0}; // v0, role 6
+    const RegVar skyWord{call, v1}; // v1, role 6
+    const RegVar skyArg{call, a0}; // a0, role 0
+    const RegVar viewArg{call, a1}; // a1, role 0
+    const RegVar ctxOffset{call, a1}; // a1, role 2
     const RegVar ctxEntry{call, s0}; // s0, role 1
     const RegVar skyHier{call, s1}; // s1, role 1
     uint32_t skySaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2050,16 +2082,16 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     {
         // worldCtx;
-        viewIndex = call.reg64(a1);
-        call.leave(v0, sym::worldCtx.address);
+        viewIndex = viewArg.full();
+        ctxTable = sym::worldCtx.address;
         call.leave(a1, 0xf0);
         call.leave64(s2, viewIndex);
     }
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(viewIndex), 0xf0u));
+    ctxOffset.setFull(bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(viewIndex), 0xf0u));
     {
-        const uint32_t ctxEntryAt = call.reg(a1) + call.reg(v0);
+        const uint32_t ctxEntryAt = ctxOffset + ctxTable;
         worldCtx2 = element<&GameData::worldCtx>(ctxEntryAt + 0x4);
-        const uint64_t sky = call.reg64(a0);
+        const uint64_t sky = skyArg.full();
         call.leave(v1, worldCtx2);
         ctxEntry = ctxEntryAt;
         context = ctxEntry;
@@ -2070,7 +2102,7 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     {
          if (call.callGuest(8, kCsCreate, kSkyCs)) return;
     skyCs:
-        element<&GameData::worldCtx>(context + 0x4) = call.reg(v0);
+        element<&GameData::worldCtx>(context + 0x4) = newCs;
     }
     worldCtx = element<&GameData::worldCtx>(context + 0x8);
     call.leave(v0, worldCtx);
@@ -2082,10 +2114,10 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     {
          if (call.callGuest(8, kCsCreate, kSecondCs)) return;
     secondCs:
-        element<&GameData::worldCtx>(context + 0x8) = call.reg(v0);
-        call.leave(v0, element<&GameData::worldCtx>(context + 0xc));
+        element<&GameData::worldCtx>(context + 0x8) = newCs;
+        existingCs = element<&GameData::worldCtx>(context + 0xc);
     }
-    if (call.reg64(v0) != 0)
+    if (existingCs.full() != 0)
     {
         call.leave(v1, as<hierhead>(skySaved)->word);
     }
@@ -2093,13 +2125,13 @@ TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
     {
          if (call.callGuest(8, kCsCreate, kThirdCs)) return;
     thirdCs:
-        element<&GameData::worldCtx>(context + 0xc) = call.reg(v0);
-        call.leave(v1, as<hierhead>(skySaved)->word);
+        element<&GameData::worldCtx>(context + 0xc) = newCs;
+        skyWord = as<hierhead>(skySaved)->word;
     }
     {
         typeMask = 0x3ff80ull;
-        skyType = call.reg64(v1) & typeMask;
-        const uint64_t skyTypeCopy = call.reg64(v1) & typeMask;
+        skyType = skyWord.full() & typeMask;
+        const uint64_t skyTypeCopy = skyWord.full() & typeMask;
         call.leave64(v0, skyType);
         call.leave64(v1, skyTypeCopy);
         call.leave64(a0, typeMask);
@@ -2177,6 +2209,10 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     {
         kViewGameIsInRearViewMode = 0x1fdbb0, kRear1 = 0x1fd480, kRear2 = 0x1fd4e4, kRear3 = 0x1fd548
     };
+    const RegVar ctxOffset{call, v0}; // v0, role 2,7,13
+    const RegVar inRearView{call, v0}; // v0, role 4,10,15
+    const RegVar positionArg{call, a0}; // a0, role 0
+    const RegVar viewArg{call, a1}; // a1, role 0
     const RegVar skyPosition{call, s0}; // s0, role 1
     const RegVar viewNumber{call, s1}; // s1, role 1
     const RegVar worldCtxPtr{call, s2}; // s2
@@ -2203,14 +2239,14 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     }
     call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
     call.leave(v0, 0xf0);
-    viewNumber.setFull(call.reg64(a1));
+    viewNumber.setFull(viewArg.full());
     view = viewNumber;
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, view, 0xf0u));
+    ctxOffset.setFull(bozo::mult(ctx->hi, ctx->lo, view, 0xf0u));
     {
         // worldCtx;
-        const uint32_t ctxEntryAt = call.reg(v0) + sym::worldCtx.address;
+        const uint32_t ctxEntryAt = ctxOffset + sym::worldCtx.address;
         worldCtx2 = element<&GameData::worldCtx>(ctxEntryAt + 0x4);
-        const uint64_t position = call.reg64(a0);
+        const uint64_t position = positionArg.full();
         call.leave(v0, worldCtx2);
         skyPosition.setFull(position);
         fvector = skyPosition;
@@ -2231,7 +2267,7 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
     rear1:
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = inRearView.full() == 0;
             call.leave(v0, 0xf0);
             if (c)
                 goto secondLoaded;
@@ -2257,9 +2293,9 @@ secondLoaded:
     worldCtxPtr = gameDataPage + 0x1220;
     worldCtxBase = worldCtxPtr;
 secondBase:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, view, call.reg(v0)));
+    ctxOffset.setFull(bozo::mult(ctx->hi, ctx->lo, view, call.reg(v0)));
     {
-        const uint32_t ctxEntryAt2 = call.reg(v0) + worldCtxBase;
+        const uint32_t ctxEntryAt2 = ctxOffset + worldCtxBase;
         worldCtx3 = element<&GameData::worldCtx>(ctxEntryAt2 + 0x8);
         call.leave(v0, worldCtx3);
     }
@@ -2280,7 +2316,7 @@ secondBase:
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear2)) return;
     rear2:
         {
-            const bool c = call.reg64(v0) == 0;
+            const bool c = inRearView.full() == 0;
             call.leave(v0, 0xf0);
             if (!c)
             {
@@ -2308,9 +2344,9 @@ secondBase:
     worldCtxPtr = gameDataPage + 0x1220;
     worldCtxBase = worldCtxPtr;
 thirdBase:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, view, call.reg(v0)));
+    ctxOffset.setFull(bozo::mult(ctx->hi, ctx->lo, view, call.reg(v0)));
     {
-        const uint32_t ctxEntryAt3 = call.reg(v0) + worldCtxBase;
+        const uint32_t ctxEntryAt3 = ctxOffset + worldCtxBase;
         worldCtx5 = element<&GameData::worldCtx>(ctxEntryAt3 + 0xc);
         const uint64_t savedRa = as<ViewSetSkyTransFrame>(call.sp())->savedRa;
         call.leave(v0, worldCtx5);
@@ -2329,7 +2365,7 @@ thirdBase:
         if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
     rear3:
         call.leave64(ra, as<ViewSetSkyTransFrame>(call.sp())->savedRa);
-        if (call.reg64(v0) != 0)
+        if (inRearView.full() != 0)
         {
             gameDataPage.setFull(as<ViewSetSkyTransFrame>(call.sp())->savedS3);
             if (viewNumber.full() != 0)
@@ -2379,6 +2415,7 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     {
         kMathfMulTransVec = 0x1da298, kMathfRotMatrixPH = 0x1db180, kMemset = 0x21d0b8, kCleared = 0x1fdcc0, kRotated = 0x1fdd2c, kTurned = 0x1fdd3c
     };
+    const RegVar rearCsArg{call, a0}; // a0, role 0
     const RegVar rotMatrixAt{call, s0}; // s0, role 2
     const RegVar rearCs{call, s1}; // s1, role 1
     uint32_t hierCsPool = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2400,7 +2437,7 @@ TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
     }
     call.open64(0xb0, {{s1, 0x80}, {s0, 0x70}, {ra, 0x90}});
     call.leave(a2, 0x10);
-    rearCs.setFull(call.reg64(a0));
+    rearCs.setFull(rearCsArg.full());
     hierCsPool = rearCs;
     call.move(s0, a1);
     as<ViewSetRearViewPosFrame>(call.sp())->savedF20 = f[20];
@@ -2521,6 +2558,7 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     {
         kMathfTransposeMatrix = 0x1da918, kMathfCopyMatrix = 0x1daff8, kMathfViewScreenMatrix = 0x1db678, kViewComputeNormal = 0x1fe2c0, kAtanf = 0x213530, kMemset = 0x21d0b8, kCleared = 0x1fe010, kRightPlane = 0x1fe09c, kLeftPlane = 0x1fe0d4, kTopPlane = 0x1fe128, kBottomPlane = 0x1fe180, kHalfAngle = 0x1fe1b4, kScreenMatrix = 0x1fe25c, kFirstCopied = 0x1fe26c, kFirstTransposed = 0x1fe278, kSecondCopied = 0x1fe284, kSecondTransposed = 0x1fe290
     };
+    const RegVar viewArg{call, a0}; // a0, role 0
     const RegVar viewportDefAt{call, s0}; // s0, role 1
     const RegVar scratchMatrix{call, s0}; // s0, role 2
     const RegVar pointB{call, s1}; // s1, role 1
@@ -2564,7 +2602,7 @@ TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
     call.open64(0x120, {{s3, 0xc0}, {s5, 0xe0}, {s4, 0xd0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}, {ra, 0xf0}});
     call.leave(a1, 0);
     call.leave(a2, 0x10);
-    viewIndex.setFull(call.reg64(a0));
+    viewIndex.setFull(viewArg.full());
     as<ViewSetFovFrame>(call.sp())->savedF22 = f[22];
     as<ViewSetFovFrame>(call.sp())->savedF20 = f[20];
     f[22] = f[13];
@@ -2814,6 +2852,9 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
     {
         kMotionBlurInit = 0x1bcec8, kViewCreate = 0x1fca00, kSmallRear = 0x1fe390, kLargeRearMain = 0x1fe3a8, kLargeRear = 0x1fe3b4, kSingle = 0x1fe3cc, kFrom1 = 0x1fe408, kFrom2 = 0x1fe424, kFrom3 = 0x1fe440, kFrom4 = 0x1fe45c, kFrom5 = 0x1fe478, kFrom6 = 0x1fe494, kFrom7 = 0x1fe4b0, kSecondView = 0x1fe4bc, kFrom8 = 0x1fe4d8, kFrom8Second = 0x1fe4e4
     };
+    const RegVar fewViews{call, v0}; // v0, role 1
+    const RegVar viewsBefore{call, v1}; // v1, role 1
+    const RegVar splitArg{call, a0}; // a0, role 0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -2852,25 +2893,25 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
         return;
     }
     viewNumViews = sdata->viewNumViews;
-    call.leave(v1, viewNumViews);
+    viewsBefore = viewNumViews;
     call.leave(sp, call.sp() - 0x10);
-    call.leave(v0, static_cast<int64_t>(wide(viewNumViews)) < 3);
+    fewViews = static_cast<int64_t>(wide(viewNumViews)) < 3;
     as<ViewToggleSplitScreenFrame>(call.sp())->savedRa = call.reg64(ra);
-    if (call.reg64(v0) == 0)
+    if (fewViews.full() == 0)
     {
         call.leave64(ra, as<ViewToggleSplitScreenFrame>(call.sp())->savedRa);
         call.leave(sp, call.sp() + 0x10);
         return;
     }
     {
-        const bool c = call.reg64(a0) == 0;
+        const bool c = splitArg.full() == 0;
         call.leave(a0, 1);
         if (c)
             goto split;
     }
     sdata->viewRearLargeActive = 0;
     sdata->viewRearSmallActive = 0;
-    if (call.reg64(v1) == call.reg64(a0))
+    if (viewsBefore.full() == call.reg64(a0))
     {
         {
             viewRearViewConfig = sdata->viewRearViewConfig;

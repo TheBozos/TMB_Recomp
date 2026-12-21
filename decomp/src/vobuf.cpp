@@ -88,18 +88,21 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
         v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
     };
     constexpr uint32_t kIsFull = 0x1fee00, kAsked = 0x1feeac;
+    const RegVar bufFull{call, v0}; // v0, role 1
+    const RegVar dataOffset{call, v1}; // v1, role 3
+    const RegVar voBufArg{call, a0}; // a0, role 0
     const RegVar thisVoBuf{call, s0}; // s0, role 1
     uint32_t voBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     if (call.from != kAsked)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        thisVoBuf.setFull(call.reg64(a0));
+        thisVoBuf.setFull(voBufArg.full());
         voBuf = thisVoBuf;
         if (call.callGuest(8, kIsFull, kAsked))
             return;
     }
-    if (call.reg64(v0) != 0)
+    if (bufFull.full() != 0)
         call.leave(v0, 0);
     else
     {
@@ -110,8 +113,8 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
         call.leave(v0, 0x118000);
         data = as<VoBuf>(buf)->data;
         call.leave(a0, data);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, write, 0x118000));
-        call.leave(v0, data + call.reg(v1));
+        dataOffset.setFull(bozo::mult(ctx->hi, ctx->lo, write, 0x118000));
+        call.leave(v0, data + dataOffset);
     }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
@@ -131,6 +134,11 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
     {
         kClearTag = 0x1fedb8, kDone = 0x1fedd8
     };
+    const RegVar tagOffset{call, v1}; // v1, role 1
+    const RegVar dataArg{call, a1}; // a1, role 0
+    const RegVar tagIndex{call, a1}; // a1, role 1
+    const RegVar tagArg{call, a2}; // a2, role 0
+    const RegVar countArg{call, a3}; // a3, role 0
     const RegVar pictureRing{call, a0}; // a0
     [[maybe_unused]] auto *ctx = call.ctx;
     switch (call.from)
@@ -145,12 +153,12 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
         return;
     }
     element<&GameData::voBuf>(pictureRing + 0xc) = 0;
-    element<&GameData::voBuf>(pictureRing) = call.reg(a1);
-    call.leave(a1, 0);
+    element<&GameData::voBuf>(pictureRing) = dataArg;
+    tagIndex = 0;
     element<&GameData::voBuf>(pictureRing + 0x8) = 0;
-    element<&GameData::voBuf>(pictureRing + 0x4) = call.reg(a2);
-    element<&GameData::voBuf>(pictureRing + 0x10) = call.reg(a3);
-    if (static_cast<int64_t>(call.reg64(a3)) > 0)
+    element<&GameData::voBuf>(pictureRing + 0x4) = tagArg;
+    element<&GameData::voBuf>(pictureRing + 0x10) = countArg;
+    if (static_cast<int64_t>(countArg.full()) > 0)
     {
         while (true)
         {
@@ -159,11 +167,11 @@ TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
                 tagStride = 0x85740ull;
                 call.leave64(v0, tagStride);
             }
-            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), static_cast<uint32_t>(tagStride)));
+            tagOffset.setFull(bozo::mult(ctx->hi, ctx->lo, tagIndex, static_cast<uint32_t>(tagStride)));
             {
-                const uint32_t tagIndexNext = call.reg(a1) + 1;
-                const uint32_t voTag = call.reg(v1) + call.reg(a2);
-                moreTags = static_cast<int64_t>(wide(tagIndexNext)) < static_cast<int64_t>(call.reg64(a3));
+                const uint32_t tagIndexNext = tagIndex + 1;
+                const uint32_t voTag = tagOffset + tagArg;
+                moreTags = static_cast<int64_t>(wide(tagIndexNext)) < static_cast<int64_t>(countArg.full());
                 as<VoTag>(voTag)->status = 0;
                 call.leave(v0, voTag);
                 call.leave(v1, moreTags);
@@ -198,6 +206,11 @@ TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
     {
         kDisableInterrupts = 0x1fee28, kAdvance = 0x1fee78
     };
+    const RegVar cop0Status{call, v0}; // v0, role 1
+    const RegVar eieStillSet{call, v0}; // v0, role 2
+    const RegVar eieBit{call, v1}; // v1, role 1
+    const RegVar voBufArg{call, a0}; // a0, role 0
+    const RegVar tagOffset{call, a3}; // a3, role 1
     const RegVar pictureRing{call, a1}; // a1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -214,9 +227,9 @@ TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
         return;
     }
     {
-        const uint64_t buf = call.reg64(a0);
+        const uint64_t buf = voBufArg.full();
         const uint32_t voBuf = element<&GameData::voBuf>(static_cast<uint32_t>(buf) + 0x4);
-        call.leave(v1, 0x10000);
+        eieBit = 0x10000;
         pictureRing.setFull(buf);
         call.leave(a2, voBuf);
     }
@@ -226,9 +239,9 @@ disableInterrupts:
         ctx->pc = 0x1fee28;
         bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
         /* no caches, no pipeline to drain */
-        call.leave(v0, (ctx->pc = 0x1fee30, bozo_cop0_read(call.ctx, call.rt, 12)));
-        call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-        if (call.reg64(v0) == 0)
+        cop0Status = (ctx->pc = 0x1fee30, bozo_cop0_read(call.ctx, call.rt, 12));
+        eieStillSet.setFull(cop0Status.full() & eieBit.full());
+        if (eieStillSet.full() == 0)
             break;
         if (call.checkpoint(32, kDisableInterrupts)) return;
     }
@@ -239,9 +252,9 @@ disableInterrupts:
         call.leave(v1, voBuf2);
         call.leave(a0, 2);
     }
-    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, voBuf2, static_cast<uint32_t>(tagStride)));
+    tagOffset.setFull(bozo::mult(ctx->hi, ctx->lo, voBuf2, static_cast<uint32_t>(tagStride)));
     {
-        const uint32_t voTag = call.reg(a3) + call.reg(a2);
+        const uint32_t voTag = tagOffset + call.reg(a2);
         as<VoTag>(voTag)->status = 2u;
         const uint32_t voBuf3 = element<&GameData::voBuf>(pictureRing + 0xc);
         voBuf4 = element<&GameData::voBuf>(pictureRing + 0x10);
@@ -287,6 +300,9 @@ TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
     {
         kVoBufIsEmpty = 0x1feee0, kAfterVoBufIsEmpty = 0x1fef04, kOldest = 0x1fef30, kFinish = 0x1fef44
     };
+    const RegVar bufEmpty{call, v0}; // v0, role 1
+    const RegVar tagOffset{call, v0}; // v0, role 5
+    const RegVar voBufArg{call, a0}; // a0, role 0
     const RegVar thisVoBuf{call, s0}; // s0, role 1
     uint32_t voBuf = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -307,11 +323,11 @@ TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    thisVoBuf.setFull(call.reg64(a0));
+    thisVoBuf.setFull(voBufArg.full());
     voBuf = thisVoBuf;
     if (call.callGuest(8, kVoBufIsEmpty, kAfterVoBufIsEmpty)) return;
 afterVoBufIsEmpty:
-    if (call.reg64(v0) != 0)
+    if (bufEmpty.full() != 0)
     {
         call.leave(v0, 0);
     }
@@ -339,8 +355,8 @@ afterVoBufIsEmpty:
         call.leave(a1, tag);
         hi = ctx->hi;
         call.leave64(v0, hi);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(hi), call.reg(a2)));
-        call.leave(v0, tag + call.reg(v0));
+        tagOffset.setFull(bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(hi), call.reg(a2)));
+        call.leave(v0, tag + tagOffset);
     }
 finish:
     return finish();

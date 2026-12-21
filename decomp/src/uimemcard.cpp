@@ -810,6 +810,8 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
         kPrompted = 0x19f680, kNext = 0x19f698, kSizedTitle = 0x19f6b0, kSizedBody = 0x19f6c8, kCursor = 0x19f6f0,
         kPrinted = 0x19f700, kPrepped = 0x19f73c, kPreppedAgain = 0x19f774
     };
+    const RegVar rowHeight{call, v0}; // v0, role 4
+    const RegVar rowOffset{call, v0}; // v0, role 5
     const RegVar memCardUi{call, s0}; // s0, role 1
     const RegVar lineNumber{call, s1}; // s1
     const RegVar lineText{call, s2}; // s2
@@ -884,15 +886,15 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
         if (step <= 1)
         {
             const uint32_t self = uiMemCard;
-            call.leave(v0, call.read<int32_t>(self + 0x11c));
+            rowHeight = call.read<int32_t>(self + 0x11c);
             call.leave(a0, 0);
             call.leave(a2, call.read<int32_t>(self + 0x12c));
-            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), lineIndex));
+            rowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, rowHeight, lineIndex));
             {
                 const uint32_t textX = call.read<int32_t>(self + 0x128);
                 const uint32_t nextLine = lineIndex + 1;
                 const uint32_t cursorX = textX << 4;
-                const uint32_t cursorY = (call.reg(a2) + call.reg(v0)) << 4;
+                const uint32_t cursorY = (call.reg(a2) + rowOffset) << 4;
                 call.leave(a1, cursorX);
                 call.leave(a2, cursorY);
                 lineNumber = nextLine;
@@ -986,6 +988,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
     {
         kAsk = 0x1a3a18, kFirst = 0x1a3a24, kSecond = 0x1a3a38, kSized = 0x1a3a70
     };
+    const RegVar cardStatus{call, v0}; // v0, role 2
     const RegVar memCardUi{call, s0}; // s0, role 1
     const RegVar firstCardAnswer{call, s2}; // s2, role 1
     const RegVar statusOut{call, s3}; // s3, role 1
@@ -1048,7 +1051,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
                 return;
         }
         step = 0;
-        const bool same = firstCardAnswer.full() == call.reg64(v0);
+        const bool same = firstCardAnswer.full() == cardStatus.full();
         call.leave(a0, std::bit_cast<int32_t>(sdata->shell));
         if (same)
             break;
@@ -2714,6 +2717,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
     };
     enum : uint32_t { kPrepared = 0x19eaa8, kClearing = 0x19eab8, kLooped = 0x19eb68 };
+    const RegVar level{call, a1}; // a1, role 0
     const RegVar memCardUi{call, s0}; // s0, role 1
     switch (call.from)
     {
@@ -2730,7 +2734,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
             const uint32_t shellPartOffset = draf_uimemcardShellPart;
             const uint32_t shellPart = call.reg(v0) + draf_uimemcardShellPart;
             const uint32_t enduranceBest = fieldAt<&ShellInfo::enduranceBest>(shellPart + 0x1e3c);
-            belowBest = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(wide(enduranceBest)) ? 1 : 0;
+            belowBest = static_cast<int64_t>(level.full()) < static_cast<int64_t>(wide(enduranceBest)) ? 1 : 0;
             call.leave(v0, shellPart);
             call.leave(v1, shellPartOffset);
             call.leave(a0, belowBest);
@@ -2749,7 +2753,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
         }
         as<UiMemCard>(self)->needsPrep = 0;
         call.move(a0, s0);
-        as<UiMemCard>(self)->enduranceLevel = call.reg(a1);
+        as<UiMemCard>(self)->enduranceLevel = level;
         if (call.callGuest(8, memo_kPrep, kPrepared))
             return;
         [[fallthrough]];
@@ -2926,6 +2930,8 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
         kPrompted = 0x1a24a8
     };
     constexpr uint32_t kTexts = 0x4f1608, kSlotFormat = 0x4fb460 /* "IN %s" */;
+    const RegVar accessStatus{call, v0}; // v0, role 4
+    const RegVar cardStatus{call, v0}; // v0, role 6
     const RegVar firstReadAnswer{call, s0}; // s0, role 1
     const RegVar lineIndex{call, s0}; // s0, role 2,3
     const RegVar memCardUi{call, s1}; // s1, role 1
@@ -2970,7 +2976,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
         [[fallthrough]];
     case kChecked:
         call.leave(s2, 0x10000);
-        if (call.reg64(v0) == 0)
+        if (accessStatus.full() == 0)
             goto failed;
         cardOffset = memo_kCard;
         call.leave(a0, sdata->shell);
@@ -2995,7 +3001,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
         [[fallthrough]];
     case kSecondRead:
     {
-        const bool differ = firstReadAnswer.full() != call.reg64(v0);
+        const bool differ = firstReadAnswer.full() != cardStatus.full();
         call.leave(a0, sdata->shell);
         if (differ)
         {
@@ -3345,6 +3351,7 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
         kPlaced = 0x1a3910, kOptionPrinted = 0x1a3928, kPrinted = 0x1a3938, kSized = 0x1a3960, kChecked = 0x1a3984,
         kReset = 0x1a39b4
     };
+    const RegVar globalExists{call, v0}; // v0, role 4
     const RegVar memCardUi{call, s0}; // s0, role 1
     const RegVar optionLine{call, s1}; // s1, role 2,3
     const RegVar optionText{call, s2}; // s2, role 1,2
@@ -3379,7 +3386,7 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
             return;
         [[fallthrough]];
     case kExists:
-        if (call.reg64(v0) == 0)
+        if (globalExists.full() == 0)
             as<UiMemCard>(uiMemCardSaved)->nothingToOverwrite = call.reg(s1);
         call.leave(v0, as<UiMemCard>(uiMemCardSaved)->nothingToOverwrite);
     asked:
@@ -3570,6 +3577,7 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     {
         kReset = 0x19e388, kShowButtonPrompt = 0x19e6f8, kHandleInput = 0x19ee30, kCalcCurSaveSize = 0x19f408, kErrorScreen = 0x19f4f0, kCardPulledOutScreen = 0x19f658, kSized = 0x19e5b0, kErrorShown = 0x19e610, kPulledShown = 0x19e628, kPrompted = 0x19e6a4, kInputHandled = 0x19e6ac, kReset2 = 0x19e6d8, kHandled = 0x19e670
     };
+    const RegVar handlerResult{call, v0}; // v0, role 40
     const RegVar cardUi{call, s0}; // s0, role 1
     const RegVar promptSource{call, t0}; // t0
     uint32_t nextDelay = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -3782,7 +3790,7 @@ notUnknownCard:
     }
 handled:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = handlerResult.full() == 0;
         call.leave(v0, 0xffffffff);
         if (!c)
         {
@@ -3872,6 +3880,9 @@ TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
     {
         kFontSetColor = 0x1c4258, kFontSetCharSizesInSubPixels = 0x1c4700, kDpmul = 0x218018, kLitodp = 0x218590, kDptoli = 0x218648, kHeightN = 0x19f168, kHeightHalf = 0x19f174, kHeightScaled = 0x19f184, kHeight = 0x19f18c, kYN = 0x19f1a8, kYHalf = 0x19f1b4, kYScaled = 0x19f1c4, kY = 0x19f1cc, kSizeN = 0x19f1e4, kSizeHalf = 0x19f1f0, kSizeScaled = 0x19f200, kSize = 0x19f208, kSmallColour = 0x19f24c, kTitleLinesColour = 0x19f2cc, kTitleColour = 0x19f338, kPlainColour = 0x19f3a8
     };
+    const RegVar scaledHeight{call, v0}; // v0, role 4
+    const RegVar scaledY{call, v0}; // v0, role 8
+    const RegVar scaledSize{call, v0}; // v0, role 12
     const RegVar doubleHalf{call, s0}; // s0, role 1
     const RegVar withLines{call, s4}; // s4, role 1
     const RegVar thisUi{call, s1}; // s1
@@ -3958,7 +3969,7 @@ heightScaled:
     if (call.callGuest(8, kDptoli, kHeight, {argIn64(a0, call.reg64(v0))})) return;
 height:
     {
-        const uint32_t newLineHeight = 0x1bu - call.reg(v0);
+        const uint32_t newLineHeight = 0x1bu - scaledHeight;
         const uint32_t interruptState2 = element<&ShellInfo::memCardUi>(self).interruptState;
         element<&ShellInfo::memCardUi>(self).lineHeight = newLineHeight;
         element<&ShellInfo::memCardUi>(self).textX = 0x140u;
@@ -3979,7 +3990,7 @@ yScaled:
 y:
     {
         const uint32_t interruptState3 = element<&ShellInfo::memCardUi>(self).interruptState;
-        const uint32_t newTextY = 0xaau - call.reg(v0);
+        const uint32_t newTextY = 0xaau - scaledY;
         element<&ShellInfo::memCardUi>(self).textY = newTextY;
         call.leave(v1, newTextY);
         call.leave(a0, interruptState3);
@@ -3998,7 +4009,7 @@ sizeHalf:
 sizeScaled:
     if (call.callGuest(8, kDptoli, kSize, {argIn64(a0, call.reg64(v0))})) return;
 size:
-    glyphSize = charSize - call.reg(v0);
+    glyphSize = charSize - scaledSize;
     charSize = glyphSize;
     if (withLines.full() != 0)
     {
@@ -4225,6 +4236,7 @@ TMB_ROUTINE(0x1a1798, "DEBUGCheckedUnformat__9UiMemCard", calls, none)
     {
         kTextSize = 0x19f118, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kGetCardInfo = 0x1dcfe0, kUnformatMemoryCard = 0x1dde20, kSprintf = 0x21d6f0, kSlotNamed = 0x1a17f0, kMaxSet = 0x1a17fc, kChecked = 0x1a1808, kNowCursor = 0x1a184c, kNowLine = 0x1a185c, kCardInfo = 0x1a1880, kUnformatted = 0x1a188c, kWaitCursor = 0x1a18cc, kWaitLine = 0x1a18dc, kBright = 0x1a1930, kDim = 0x1a1948, kPromptCursor = 0x1a1970, kPromptLine = 0x1a1980, kSizeReset = 0x1a19a0, kNowLoop = 0x1a1828, kWaitLoop = 0x1a18a8, kPromptLoop = 0x1a1908
     };
+    const RegVar accessStatus{call, v0}; // v0, role 12
     const RegVar lineIndex{call, s0}; // s0, role 1,2,4,5,6
     const RegVar memCardUi{call, s1}; // s1, role 1
     const RegVar lineText{call, s2}; // s2
@@ -4309,7 +4321,7 @@ maxSet:
     if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
 checked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = accessStatus.full() == 0;
         call.leave(v0, 0);
         if (c)
             goto done;
@@ -4594,6 +4606,7 @@ TMB_ROUTINE(0x1a27a8, "selectGame__9UiMemCard", calls, none)
     {
         kPrintSavedGameList = 0x1a3230, kListed = 0x1a27e8, kSpByte = 0x1a2990, kCoopByte = 0x1a2c20
     };
+    const RegVar ammoWordCursor{call, a1}; // a1, role 7
     const RegVar coopSaveTable{call, s1}; // s1, role 1
     const RegVar singleSaveTable{call, s2}; // s2, role 1
     const RegVar dataPage{call, s3}; // s3, role 1
@@ -4824,7 +4837,7 @@ listed:
             const uint32_t ammoWordAt = game7 + static_cast<uint32_t>(ammoWordsOffset);
             call.leave(v1, game7);
             call.leave(a0, gameHighPart6);
-            call.leave(a1, ammoWordAt);
+            ammoWordCursor = ammoWordAt;
         }
         // type: a1 TheGame 0x1b28f4
         while (true)
@@ -4839,8 +4852,8 @@ listed:
                 const uint32_t nextByteIndex = call.reg(t4) + 1;
                 const uint32_t spSaveArr_10192 = element<&GameBss::spSaveArr_1019>(byteAt);
                 moreBytes = static_cast<int64_t>(wide(nextByteIndex)) < 9;
-                element<&SavedPlayerCodes::ammo>(call.reg(a1)) = spSaveArr_10192;
-                const uint32_t nextAmmoWordAt = call.reg(a1) + 4;
+                element<&SavedPlayerCodes::ammo>(ammoWordCursor) = spSaveArr_10192;
+                const uint32_t nextAmmoWordAt = ammoWordCursor + 4;
                 call.leave(v0, byteAt);
                 call.leave(v1, spSaveArr_10192);
                 call.leave(a0, moreBytes);
@@ -5201,6 +5214,14 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
     {
         kDoesTwistedSaveExist = 0x18be18, kDoesCoopSaveExist = 0x18bf98, kSpGetGameListing = 0x18c5a8, kCoopGetGameListing = 0x18c958, kTextSize = 0x19f118, kGetLevelNames = 0x1a3650, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kFontSetCursorAtSubPixel = 0x1c47b8, kFptodp = 0x219b38, kSprintf = 0x21d6f0, kCountSet = 0x1a3290, kChecked = 0x1a32b8, kSpExists = 0x1a32e4, kSpListed = 0x1a3314, kCoopExists = 0x1a332c, kCoopListed = 0x1a3350, kCursorSet = 0x1a3398, kSaveTitled = 0x1a33c4, kLoadTitled = 0x1a33e4, kCurrentSized = 0x1a3420, kRowSized = 0x1a3438, kCoopNamed = 0x1a345c, kSpNamed = 0x1a348c, kEmptyFormatted = 0x1a34b0, kSpNumbered = 0x1a3504, kSpFormatted = 0x1a3534, kCoopNumbered = 0x1a357c, kCoopFormatted = 0x1a35bc, kRowPrinted = 0x1a35f4, kListDone = 0x1a3618, kNoneFound = 0x1a3338, kRow = 0x1a3408
     };
+    const RegVar accessStatus{call, v0}; // v0, role 4
+    const RegVar spSaveExists{call, v0}; // v0, role 7
+    const RegVar coopSaveExists{call, v0}; // v0, role 11
+    const RegVar rowNumber{call, v0}; // v0, role 50
+    const RegVar coopRowBytes{call, v1}; // v1, role 18
+    const RegVar spRowBytes{call, v1}; // v1, role 20
+    const RegVar spEntryOffset{call, a0}; // a0, role 22
+    const RegVar coopEntryOffset{call, a0}; // a0, role 25
     const RegVar isSaving{call, s0}; // s0, role 1
     const RegVar listRow{call, s0}; // s0, role 3
     const RegVar rowFormat{call, s2}; // s2, role 2,3
@@ -5325,7 +5346,7 @@ countSet:
         goto list;
     if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, thisUi.full()), argIn(a1, 0)})) return;
 checked:
-    if (call.reg64(v0) == 0)
+    if (accessStatus.full() == 0)
     {
         as<IntCell>(intCell)->value = 0;
         goto noneFound;
@@ -5347,7 +5368,7 @@ checked:
         }
     spExists:
         {
-            const bool c = call.reg64(v0) != 0;
+            const bool c = spSaveExists.full() != 0;
             call.leave(v0, sdata->shell);
             if (!c)
             {
@@ -5379,7 +5400,7 @@ checked:
     if (call.callGuest(8, kDoesCoopSaveExist, kCoopExists)) return;
 coopExists:
     call.leave(a0, sdata->shell);
-    if (call.reg64(v0) != 0)
+    if (coopSaveExists.full() != 0)
         goto coopListing;
 noSave:
     as<IntCell>(intCell)->value = 0;
@@ -5474,13 +5495,13 @@ row:
     rowSized:
         call.leave(v0, as<UiMemCard>(self)->coopSave);
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, listRow, coopEntrySize));
+    coopRowBytes.setFull(bozo::mult(ctx->hi, ctx->lo, listRow, coopEntrySize));
     if (call.reg64(v0) != 0)
     {
         {
             const uint64_t selfArg2 = thisUi.full();
             const uint64_t out = levelNamesBuffer.full();
-            const uint32_t tmCoopMemCardData = call.reg(v1) + coopList;
+            const uint32_t tmCoopMemCardData = coopRowBytes + coopList;
             // type: tmCoopMemCardData TmCoopMemCardData
             const uint32_t word0 = as<TmCoopMemCardData>(tmCoopMemCardData)->word0;
             const uint64_t level = wide(word0) & 0x1full;
@@ -5497,11 +5518,11 @@ row:
         call.leave(v0, 0);
         goto done;
     }
-    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, listRow, spEntrySize));
+    spRowBytes.setFull(bozo::mult(ctx->hi, ctx->lo, listRow, spEntrySize));
     {
         const uint64_t selfArg3 = thisUi.full();
         const uint64_t out2 = levelNamesBuffer.full();
-        const uint32_t tmSpMemCardData = call.reg(v1) + spList;
+        const uint32_t tmSpMemCardData = spRowBytes + spList;
         // type: tmSpMemCardData TmSpMemCardData
         const uint32_t word02 = as<TmSpMemCardData>(tmSpMemCardData)->word0;
         const uint32_t levelBits = word02 >> 11;
@@ -5572,12 +5593,12 @@ spNumber:
     f[12] = bozo::fadd(ctx, f[12], one);
     if (call.callGuest(8, kFptodp, kSpNumbered)) return;
 spNumbered:
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, listRow, spEntrySize));
+    spEntryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, listRow, spEntrySize));
     {
         const uint64_t rowNumberDouble = call.reg64(v0);
         const uint64_t format = rowFormat.full();
         const uint64_t levelNamesArg = levelNamesBuffer.full();
-        const uint32_t tmSpMemCardData2 = call.reg(a0) + spList;
+        const uint32_t tmSpMemCardData2 = spEntryOffset + spList;
         // type: tmSpMemCardData2 TmSpMemCardData
         const uint32_t word03 = as<TmSpMemCardData>(tmSpMemCardData2)->word0;
         const uint64_t buffer2 = call.reg64(sp);
@@ -5618,12 +5639,12 @@ coopNumber:
     f[12] = bozo::fadd(ctx, f[12], one);
     if (call.callGuest(8, kFptodp, kCoopNumbered)) return;
 coopNumbered:
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, listRow, coopEntrySize));
+    coopEntryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, listRow, coopEntrySize));
     {
         const uint64_t rowNumberDouble2 = call.reg64(v0);
         const uint64_t format2 = rowFormat.full();
         const uint64_t levelNamesArg2 = levelNamesBuffer.full();
-        const uint32_t tmCoopMemCardData2 = call.reg(a0) + coopList;
+        const uint32_t tmCoopMemCardData2 = coopEntryOffset + coopList;
         // type: tmCoopMemCardData2 TmCoopMemCardData
         const uint32_t word1 = as<TmCoopMemCardData>(tmCoopMemCardData2)->word1;
         const uint64_t buffer3 = call.reg64(sp);
@@ -5640,13 +5661,13 @@ coopNumbered:
         if (call.callGuest(8, kSprintf, kCoopFormatted, {argIn64(a0, buffer3), argIn64(a1, format2), argIn64(a2, rowNumberDouble2), argIn(a3, carNames3), argIn(t0, carNames2), argIn64(t1, levelNamesArg2), argIn(t2, partnerNameAt)})) return;
     }
 coopFormatted:
-    call.leave(v0, listRow + 1);
+    rowNumber = listRow + 1;
 printRow:
     call.leave(a2, 0xa);
-    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0xau));
+    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, rowNumber, 0xau));
     interruptState2 = as<UiMemCard>(self)->interruptState;
     call.leave(v1, interruptState2);
-    call.leave64(t0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v0), spEntrySize));
+    call.leave64(t0, bozo::mult(ctx->hi1, ctx->lo1, rowNumber, spEntrySize));
     call.move(s0, v0);
     call.leave(a0, 0);
     call.leave(a1, 0x1e);
@@ -5749,6 +5770,9 @@ TMB_ROUTINE(0x1a1f60, "handleFormat__9UiMemCard", calls, none)
     {
         kReset = 0x19e388, kTextSize = 0x19f118, kStartInterupt = 0x19f8c8, kDisableInterupt = 0x19f960, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kGetCardInfo = 0x1dcfe0, kFormatMemoryCard = 0x1ddd78, kSprintf = 0x21d6f0, kFormattingNamed = 0x1a1ff0, kQuestionNamed = 0x1a2004, kCountSet = 0x1a2010, kSized = 0x1a2028, kFormattingCursor = 0x1a2064, kFormattingPrinted = 0x1a2074, kInterruptStarted = 0x1a2088, kFormatChecked = 0x1a2094, kNotFormatted = 0x1a20b0, kFormatted = 0x1a20d0, kFormatDone = 0x1a20f8, kCountdownCursor = 0x1a213c, kCountdownPrinted = 0x1a214c, kQuestionChecked = 0x1a2184, kInfoRead = 0x1a21ac, kInfoReread = 0x1a21c0, kTitleSized = 0x1a2210, kChosenSized = 0x1a223c, kChoiceSized = 0x1a2250, kQuestionCursor = 0x1a2278, kQuestionPrinted = 0x1a2288, kQuestionDone = 0x1a22a8, kYesChecked = 0x1a22e4, kNoReset = 0x1a230c, kFormattingLine = 0x1a2040, kCountdownLine = 0x1a2118, kInfo = 0x1a21a0, kQuestionLine = 0x1a21f8
     };
+    const RegVar accessStatus{call, v0}; // v0, role 31,48,71
+    const RegVar formatResult{call, v0}; // v0, role 35
+    const RegVar cardStatus{call, v0}; // v0, role 51
     const RegVar slotNameText{call, s0}; // s0, role 1
     const RegVar formatLineText{call, s0}; // s0, role 2,3
     const RegVar countdownLineText{call, s0}; // s0, role 4,5
@@ -5924,7 +5948,7 @@ interruptStarted:
     if (call.callGuest(8, kDoStandardAccessChecks, kFormatChecked, {argIn64(a1, call.reg64(s3)), argIn64(a0, memCardUi.full())})) return;
 formatChecked:
     call.leave(v1, as<UiMemCardHandleFormatFrame>(call.sp())->formatStatus);
-    if (call.reg64(v0) == 0)
+    if (accessStatus.full() == 0)
         goto returnZero;
     {
         const bool c = call.reg64(v1) == 2ull;
@@ -5945,7 +5969,7 @@ format:
     }
 formatted:
     {
-        const bool c = call.reg64(v0) == 1ull;
+        const bool c = formatResult.full() == 1ull;
         call.leave(v1, 4);
         if (!c)
         {
@@ -6022,7 +6046,7 @@ question:
     if (call.callGuest(8, kDoStandardAccessChecks, kQuestionChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
 questionChecked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = accessStatus.full() == 0;
         call.leave(v0, 1);
         if (c)
             goto returnZero;
@@ -6047,7 +6071,7 @@ infoRead:
     }
     if (call.callGuest(8, kGetCardInfo, kInfoReread)) return;
 infoReread:
-    if (formatCardInfo.full() != call.reg64(v0))
+    if (formatCardInfo.full() != cardStatus.full())
     {
         call.leave(a0, sdata->shell);
         if (call.checkpoint(32, kInfo)) return;
@@ -6164,7 +6188,7 @@ questionDone:
         }
     yesChecked:
         call.leave(v1, as<UiMemCardHandleFormatFrame>(call.sp())->questionStatus);
-        if (call.reg64(v0) == 0)
+        if (accessStatus.full() == 0)
             goto returnZero;
         {
             const bool c = call.reg64(v1) == 2ull;
@@ -6233,6 +6257,8 @@ TMB_ROUTINE(0x1a19f0, "selectPort__9UiMemCard", calls, none)
     {
         kTextSize = 0x19f118, kSetMaxSelect = 0x1a3b50, kSetButtonPrompt = 0x1a3b68, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kInputGetPlayerPad = 0x1d8658, kInputIsMtapConnected = 0x1d86b8, kInputGetPadPort = 0x1d91c0, kInputGetPadSlot = 0x1d91d8, kGetCardInfo = 0x1dcfe0, kSetSlot = 0x1de350, kSprintf = 0x21d6f0, kMtapChecked = 0x1a1a6c, kScanPad = 0x1a1acc, kScanPort = 0x1a1ae8, kScanSlot = 0x1a1af4, kScanSlotSet = 0x1a1b04, kScanSlot2Set = 0x1a1b24, kInfoRead = 0x1a1b44, kInfoReread = 0x1a1b58, kCountSet = 0x1a1c34, kTitleOrEmptySized = 0x1a1c94, kCurrentSized = 0x1a1cb8, kCardSized = 0x1a1cd0, kCardCursor = 0x1a1d00, kCardPrinted = 0x1a1d10, kCardsDone = 0x1a1d30, kRetryPrompted = 0x1a1d64, kNoCardSized = 0x1a1d84, kNoCardTitleSized = 0x1a1da8, kNoCardLineSized = 0x1a1dc0, kNoCardCursor = 0x1a1de8, kNoCardPrinted = 0x1a1df8, kSlot2Named = 0x1a1e90, kMtapNamed = 0x1a1ec8, kSlotNamed = 0x1a1ee0, kChosenPad = 0x1a1ee8, kChosenPort = 0x1a1f04, kChosenSlot = 0x1a1f10, kSlotSet = 0x1a1f24, kInfo = 0x1a1b38, kScan = 0x1a1ab8, kPortText = 0x1a1bb0, kCardLine = 0x1a1c60, kNoCardLine = 0x1a1d90, kFindPort = 0x1a1e38
     };
+    const RegVar mtapConnected{call, v0}; // v0, role 14
+    const RegVar cardStatus{call, v0}; // v0, role 25
     const RegVar scanCard{call, s0}; // s0, role 1
     const RegVar memCardOffset{call, s0}; // s0, role 4
     const RegVar cardLineText{call, s0}; // s0, role 5,6
@@ -6374,7 +6400,7 @@ mtapChecked:
     call.leave(v1, 5);
     numCheckedPlayers_1000 = sdata->numCheckedPlayers_1000;
     call.leave(a0, numCheckedPlayers_1000);
-    if (call.reg64(v0) != 0)
+    if (mtapConnected.full() != 0)
         portCount.setFull(5ull);
     as<UiMemCard>(self)->askedOnce = 0;
     as<UiMemCard>(self)->firstLoadDone = 0;
@@ -6452,7 +6478,7 @@ infoRead:
     }
     if (call.callGuest(8, kGetCardInfo, kInfoReread)) return;
 infoReread:
-    if (cardInfoResult.full() != call.reg64(v0))
+    if (cardInfoResult.full() != cardStatus.full())
     {
         call.leave(a0, sdata->shell);
         if (call.checkpoint(32, kInfo)) return;
@@ -6915,6 +6941,9 @@ TMB_ROUTINE(0x1a1318, "checkSizeOnAllCards__9UiMemCard", calls, none)
     {
         kDoesGlobalDataExist = 0x18bef8, kTextSize = 0x19f118, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kInputUpdate = 0x1d7208, kInputGetPlayerPad = 0x1d8658, kInputIsMtapConnected = 0x1d86b8, kInputGetPadPort = 0x1d91c0, kInputGetPadSlot = 0x1d91d8, kGetCardInfo = 0x1dcfe0, kSetSlot = 0x1de350, kSprintf = 0x21d6f0, kMtapChecked = 0x1a1368, kInputUpdated = 0x1a1384, kSlot2Set = 0x1a13b8, kScanPad = 0x1a13c8, kScanPort = 0x1a13dc, kScanSlot = 0x1a13e8, kSlotSet = 0x1a13f8, kInfoRead = 0x1a1414, kRoomRead = 0x1a1428, kGlobalChecked = 0x1a1460, kGlobalSlot2Named = 0x1a1480, kGlobalMtapNamed = 0x1a14a4, kGlobalSlotNamed = 0x1a14bc, kRoomPort = 0x1a1564, kRoomSlot = 0x1a1570, kRoomSlotSet = 0x1a1580, kRoomSlot2Named = 0x1a1598, kRoomMtapNamed = 0x1a15b4, kRoomSlotNamed = 0x1a15cc, kPromptMtap = 0x1a15e4, kSpaceEndSized = 0x1a1640, kSpaceLineSized = 0x1a1658, kSpaceCursor = 0x1a1680, kSpacePrinted = 0x1a1690, kNoCardTitleSized = 0x1a16d0, kNoCardLineSized = 0x1a16e8, kNoCardCursor = 0x1a1710, kNoCardPrinted = 0x1a1720, kInfo = 0x1a1408, kPort = 0x1a13a0, kSpaceLine = 0x1a1628, kNoCardLine = 0x1a16b8
     };
+    const RegVar mtapConnected{call, v0}; // v0, role 1
+    const RegVar cardStatus{call, v0}; // v0, role 11
+    const RegVar globalExists{call, v0}; // v0, role 14
     const RegVar scanCard{call, s0}; // s0, role 1
     const RegVar cardState{call, s0}; // s0, role 2
     const RegVar roomMemCard{call, s0}; // s0, role 4
@@ -7028,7 +7057,7 @@ mtapChecked:
     call.leave(v1, 5);
     cardsScanned = element<&ShellInfo::memCardUi>(self).cardsScanned;
     call.leave(a0, cardsScanned);
-    if (call.reg64(v0) != 0)
+    if (mtapConnected.full() != 0)
         portCount.setFull(5ull);
     if (wide(cardsScanned) != 0)
         goto prompt;
@@ -7102,7 +7131,7 @@ info:
         if (call.callGuest(8, kGetCardInfo, kRoomRead)) return;
     roomRead:
         call.leave(a0, sdata->shell);
-        if (cardState.full() == call.reg64(v0))
+        if (cardState.full() == cardStatus.full())
             break;
         if (call.checkpoint(32, kInfo)) return;
     }
@@ -7124,7 +7153,7 @@ info:
     }
 globalChecked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = globalExists.full() == 0;
         call.leave(v0, 4);
         if (c)
             goto noGlobal;
@@ -7505,6 +7534,15 @@ TMB_ROUTINE(0x1a04d0, "saveGlobalData__9UiMemCard", calls, none)
     {
         kSaveGlobalData = 0x18c038, kTextSize = 0x19f118, kStartInterupt = 0x19f8c8, kDisableInterupt = 0x19f960, kDoStandardAccessChecks = 0x1a39e8, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kSprintf = 0x21d6f0, kNamed = 0x1a0534, kTitleSized = 0x1a0558, kLineSized = 0x1a0570, kCursorSet = 0x1a0598, kLinePrinted = 0x1a05a8, kInterruptStarted = 0x1a05d0, kChecked = 0x1a05dc, kSaved = 0x1a0b8c, kInterruptDisabled = 0x1a0bb0, kLine = 0x1a0540, kFindButton40 = 0x1a07b8, kFindButton160 = 0x1a0830, kFindButton180 = 0x1a08a8, kFindButton1c0 = 0x1a0920, kFindButton1e0 = 0x1a0998, kCopyBytes = 0x1a0a10, kPackBits27 = 0x1a0a90, kPackBits37 = 0x1a0b28
     };
+    const RegVar accessStatus{call, v0}; // v0, role 21
+    const RegVar vibrationCursor{call, a1}; // a1, role 26
+    const RegVar levelLockedCursor{call, a1}; // a1, role 28
+    const RegVar button160IdAt{call, a3}; // a3, role 18
+    const RegVar button180IdAt{call, a3}; // a3, role 20
+    const RegVar button1c0IdAt{call, a3}; // a3, role 22
+    const RegVar byteWordCursor{call, a3}; // a3, role 26
+    const RegVar button1e0IdAt{call, t0}; // t0, role 23
+    const RegVar button40IdAt{call, t3}; // t3, role 16
     const RegVar lineIndex{call, s0}; // s0, role 1,2
     const RegVar globalData{call, s0}; // s0, role 3
     const RegVar saveResult{call, s0}; // s0, role 4
@@ -7653,7 +7691,7 @@ line:
         if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
     checked:
         shellBase = sdata->shell;
-        if (call.reg64(v0) == 0)
+        if (accessStatus.full() == 0)
             goto returnZero;
         {
             const uint32_t shellAt18000 = shellBase + 0x18000u;
@@ -7757,7 +7795,7 @@ line:
             call.leave(t0, shellAt18000);
             call.leave(t1, 0);
             call.leave(t2, movie2MaskAt);
-            call.leave(t3, carSelectIds);
+            button40IdAt = carSelectIds;
             call.leave64(t4, globalWord40);
             shellForCars.setFull(shellKept);
             call.leave(t7, movie1MaskAt);
@@ -7777,8 +7815,8 @@ line:
         {
     findButton40:
             {
-                const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(t3));
-                const uint32_t nextSelectId = call.reg(t3) + 4;
+                const uint32_t carSelectId = element<&ShellInfo::carSelectId>(button40IdAt);
+                const uint32_t nextSelectId = button40IdAt + 4;
                 button40Diff = wide(carSelectId) ^ 0x40ull;
                 call.leave64(v0, button40Diff);
                 call.leave(t3, nextSelectId);
@@ -7814,7 +7852,7 @@ line:
             call.leave(v1, 0);
             call.leave64(a0, lockedBit32);
             call.leave64(a1, globalWord405);
-            call.leave(a3, carSelectIds2);
+            button160IdAt = carSelectIds2;
             call.leave(t0, 0);
             call.leave64(t4, globalWord405);
         }
@@ -7822,8 +7860,8 @@ line:
         {
     findButton160:
             {
-                const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(call.reg(a3));
-                const uint32_t nextSelectId2 = call.reg(a3) + 4;
+                const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(button160IdAt);
+                const uint32_t nextSelectId2 = button160IdAt + 4;
                 button160Diff = wide(carSelectId2) ^ 0x160ull;
                 call.leave64(v0, button160Diff);
                 call.leave(a3, nextSelectId2);
@@ -7859,7 +7897,7 @@ line:
             call.leave(v1, 0);
             call.leave64(a0, lockedBit33);
             call.leave64(a1, globalWord406);
-            call.leave(a3, carSelectIds3);
+            button180IdAt = carSelectIds3;
             call.leave(t0, 0);
             call.leave64(t4, globalWord406);
         }
@@ -7867,8 +7905,8 @@ line:
         {
     findButton180:
             {
-                const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(call.reg(a3));
-                const uint32_t nextSelectId3 = call.reg(a3) + 4;
+                const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(button180IdAt);
+                const uint32_t nextSelectId3 = button180IdAt + 4;
                 button180Diff = wide(carSelectId3) ^ 0x180ull;
                 call.leave64(v0, button180Diff);
                 call.leave(a3, nextSelectId3);
@@ -7904,7 +7942,7 @@ line:
             call.leave(v1, 0);
             call.leave64(a0, lockedBit34);
             call.leave64(a1, globalWord407);
-            call.leave(a3, carSelectIds4);
+            button1c0IdAt = carSelectIds4;
             call.leave(t0, 0);
             call.leave64(t4, globalWord407);
         }
@@ -7912,8 +7950,8 @@ line:
         {
     findButton1c0:
             {
-                const uint32_t carSelectId4 = element<&ShellInfo::carSelectId>(call.reg(a3));
-                const uint32_t nextSelectId4 = call.reg(a3) + 4;
+                const uint32_t carSelectId4 = element<&ShellInfo::carSelectId>(button1c0IdAt);
+                const uint32_t nextSelectId4 = button1c0IdAt + 4;
                 button1c0Diff = wide(carSelectId4) ^ 0x1c0ull;
                 call.leave64(v0, button1c0Diff);
                 call.leave(a3, nextSelectId4);
@@ -7950,15 +7988,15 @@ line:
             call.leave64(a0, lockedBit35);
             call.leave64(a1, globalWord408);
             call.leave(a3, 0);
-            call.leave(t0, carSelectIds5);
+            button1e0IdAt = carSelectIds5;
             call.leave64(t4, globalWord408);
         }
         while (true)
         {
     findButton1e0:
             {
-                const uint32_t carSelectId5 = element<&ShellInfo::carSelectId>(call.reg(t0));
-                const uint32_t nextSelectId5 = call.reg(t0) + 4;
+                const uint32_t carSelectId5 = element<&ShellInfo::carSelectId>(button1e0IdAt);
+                const uint32_t nextSelectId5 = button1e0IdAt + 4;
                 button1e0Diff = wide(carSelectId5) ^ 0x1e0ull;
                 call.leave64(v0, button1e0Diff);
                 call.leave(t0, nextSelectId5);
@@ -7993,7 +8031,7 @@ line:
             const uint64_t lockedBit36 = wide(carLocked5Below1) << 36;
             const uint64_t globalWord409 = word40Clear36 | lockedBit36;
             as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40 = globalWord409;
-            call.leave(a3, byteWordsAt);
+            byteWordCursor = byteWordsAt;
             call.leave(t0, 0);
             call.leave64(t1, movie3MaskKept);
             call.leave64(t3, movie1MaskKept);
@@ -8002,17 +8040,17 @@ line:
         {
     copyBytes:
             {
-                const uint32_t firstByte = call.read<uint8_t>((call.reg(a3) - 0x70));
+                const uint32_t firstByte = call.read<uint8_t>((byteWordCursor - 0x70));
                 const uint32_t movie1ByteAt = call.reg(t3) + call.reg(t0);
                 const uint32_t movie2ByteAt = call.reg(t2) + call.reg(t0);
                 const uint32_t movie3ByteAt = call.reg(t1) + call.reg(t0);
                 call.write<uint8_t>(movie1ByteAt, firstByte);
                 const uint32_t nextByte = call.reg(t0) + 1;
                 moreBytes = static_cast<int64_t>(wide(nextByte)) < 14;
-                const uint32_t secondByte = call.read<uint8_t>((call.reg(a3) - 0x38));
+                const uint32_t secondByte = call.read<uint8_t>((byteWordCursor - 0x38));
                 call.write<uint8_t>(movie2ByteAt, secondByte);
-                const uint32_t thirdByte = call.read<uint8_t>(call.reg(a3));
-                const uint32_t nextByteWords = call.reg(a3) + 4;
+                const uint32_t thirdByte = call.read<uint8_t>(byteWordCursor);
+                const uint32_t nextByteWords = byteWordCursor + 4;
                 call.write<uint8_t>(movie3ByteAt, thirdByte);
                 call.leave(v0, secondByte);
                 call.leave(v1, thirdByte);
@@ -8040,7 +8078,7 @@ line:
             const uint64_t bits27MaskB2 = bits27MaskB1 | 0x7ffull;
             const uint64_t bits27MaskB3 = bits27MaskB2 << 16;
             const uint64_t bits27MaskB = bits27MaskB3 | 0xffffull;
-            call.leave(a1, vibrationAt);
+            vibrationCursor = vibrationAt;
             call.leave64(a2, bits27MaskB);
             call.leave(t0, 0);
             call.leave64(t4, globalWord402);
@@ -8049,9 +8087,9 @@ line:
         {
     packBits27:
             {
-                const uint32_t vibration = element<&ShellInfo::vibration>(call.reg(a1));
+                const uint32_t vibration = element<&ShellInfo::vibration>(vibrationCursor);
                 const uint64_t globalWord83 = as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord8;
-                const uint32_t nextVibrationAt = call.reg(a1) + 4;
+                const uint32_t nextVibrationAt = vibrationCursor + 4;
                 const uint64_t vibrationBit = wide(vibration) & 0x1ull;
                 const uint64_t oldBits27 = globalWord83 >> 27;
                 const uint32_t vibrationShifted = static_cast<uint32_t>(vibrationBit) << (call.reg(t0) & 31u);
@@ -8085,7 +8123,7 @@ line:
             const uint64_t bits37MaskB2 = bits37MaskB1 | 0xffffull;
             const uint64_t bits37MaskB3 = bits37MaskB2 << 16;
             const uint64_t bits37MaskB = bits37MaskB3 | 0xffffull;
-            call.leave(a1, levelLockedAt);
+            levelLockedCursor = levelLockedAt;
             call.leave64(a2, 0x7fffffull);
             call.leave64(a3, bits37MaskB);
             call.leave(t0, 0);
@@ -8096,9 +8134,9 @@ line:
     packBits37:
             {
                 const uint64_t globalWord403 = as<UiMemCardSaveGlobalDataFrame>(call.sp())->globalWord40;
-                const uint32_t levelLocked = element<&ShellInfo::levelLocked>(call.reg(a1));
+                const uint32_t levelLocked = element<&ShellInfo::levelLocked>(levelLockedCursor);
                 const uint64_t oldBits37 = globalWord403 >> 37;
-                const uint32_t nextLevelAt = call.reg(a1) + 4;
+                const uint32_t nextLevelAt = levelLockedCursor + 4;
                 const uint64_t levelBit = wide(levelLocked) & 0x1ull;
                 const uint64_t oldBits37Masked = oldBits37 & call.reg64(a2);
                 const uint32_t levelShifted = static_cast<uint32_t>(levelBit) << (call.reg(t0) & 31u);
@@ -8219,6 +8257,14 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     {
         kDoesGlobalDataExist = 0x18bef8, kLoadGlobalData = 0x18c4a8, kReset = 0x19e388, kTextSize = 0x19f118, kDoStandardAccessChecks = 0x1a39e8, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kSprintf = 0x21d6f0, kLoadingNamed = 0x1a0ccc, kMissingNamed = 0x1a0cdc, kChecked = 0x1a0d10, kGlobalChecked = 0x1a0d54, kMissingTitleSized = 0x1a0d98, kMissingLineSized = 0x1a0db0, kMissingCursor = 0x1a0dd8, kMissingPrinted = 0x1a0de8, kLoadingTitleSized = 0x1a0e48, kLoadingLineSized = 0x1a0e60, kLoadingCursor = 0x1a0e88, kLoadingPrinted = 0x1a0e98, kLoaded = 0x1a0f08, kReset2 = 0x1a12e8, kMissingLine = 0x1a0d80, kLoadingLine = 0x1a0e30, kUnpackBits27 = 0x1a1030, kCopyBytes = 0x1a1090, kClearButton40 = 0x1a10f0, kClearButton160 = 0x1a1148, kClearButton180 = 0x1a11a0, kClearButton1c0 = 0x1a11f8, kClearButton1e0 = 0x1a1250, kUnpackBits37 = 0x1a1288
     };
+    const RegVar accessStatus{call, v0}; // v0, role 31
+    const RegVar globalExists{call, v0}; // v0, role 35
+    const RegVar loadResult{call, v0}; // v0, role 63
+    const RegVar globalBits{call, v1}; // v1, role 45
+    const RegVar movieStateCursor{call, v1}; // v1, role 50,53,56,59,62
+    const RegVar entriesLeft{call, a0}; // a0, role 47,48,50,51,53,54,56,57,59,60
+    const RegVar vibrationCursor{call, a1}; // a1, role 40
+    const RegVar byteWordCursor{call, a3}; // a3, role 35
     const RegVar lineFormat{call, s0}; // s0, role 3
     const RegVar lineIndex{call, s0}; // s0, role 5,6,7
     const RegVar vibrationIndex{call, s0}; // s0, role 8,9
@@ -8395,7 +8441,7 @@ missingNamed:
     }
 checked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = accessStatus.full() == 0;
         shell3 = sdata->shell;
         call.leave(v0, shell3);
         if (!c)
@@ -8432,7 +8478,7 @@ firstTime:
     if (call.callGuest(8, kDoesGlobalDataExist, kGlobalChecked)) return;
 globalChecked:
     {
-        const bool c = call.reg64(v0) != 0;
+        const bool c = globalExists.full() != 0;
         call.leave(v0, sdata->noSettingsFound_978);
         if (!c)
         {
@@ -8611,18 +8657,18 @@ loadingLine:
         if (call.callGuest(8, kLoadGlobalData, kLoaded, {argIn(a0, memCard2), argIn(a1, data)})) return;
     }
 loaded:
-    call.leave64(v1, as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord0);
-    if (call.reg64(v0) == 0)
+    globalBits.setFull(as<UiMemCardLoadGlobalDataFrame>(call.sp())->globalWord0);
+    if (loadResult.full() == 0)
     {
         call.leave(v0, 1);
         as<UiMemCard>(self)->firstLoadDone = 0;
         as<UiMemCard>(self)->state = 1u;
         goto returnZero;
     }
-    call.leave64(v0, call.reg64(v1) & 0x1ull);
+    call.leave64(v0, globalBits.full() & 0x1ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave64(v0, call.reg64(v1) & 0x2ull);
+        call.leave64(v0, globalBits.full() & 0x2ull);
         if (c)
             goto dataBit1;
     }
@@ -8690,7 +8736,7 @@ loaded:
         const uint64_t musicValue = static_cast<uint64_t>(static_cast<int64_t>(musicHigh) >> 32);
         fieldAt<&ShellInfo::musicVolume>(shellAt18000 + 0x2170) = static_cast<uint32_t>(musicValue);
         call.leave(a0, shellAt18000);
-        call.leave(a1, vibrationAt);
+        vibrationCursor = vibrationAt;
         call.leave(t0, shell2);
         vibrationIndex = 0;
     }
@@ -8707,8 +8753,8 @@ unpackBits27:
             const uint64_t vibrationHigh = vibrationBit << 32;
             const uint64_t vibration = static_cast<uint64_t>(static_cast<int64_t>(vibrationHigh) >> 32);
             moreVibration = static_cast<int64_t>(wide(nextVibration)) < 4;
-            element<&ShellInfo::vibration>(call.reg(a1)) = static_cast<uint32_t>(vibration);
-            const uint32_t nextVibrationAt = call.reg(a1) + 4;
+            element<&ShellInfo::vibration>(vibrationCursor) = static_cast<uint32_t>(vibration);
+            const uint32_t nextVibrationAt = vibrationCursor + 4;
             call.leave64(v0, vibration);
             call.leave(v1, moreVibration);
             call.leave(a1, nextVibrationAt);
@@ -8733,7 +8779,7 @@ dataBit1:
         const uint32_t movie1MaskAt = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie1Mask);
         const uint32_t movie2MaskAt = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie2Mask);
         const uint32_t movie3MaskAt = call.sp() + offsetof(UiMemCardLoadGlobalDataFrame, storyMovie3Mask);
-        call.leave(a3, byteWordsAt);
+        byteWordCursor = byteWordsAt;
         call.leave(t1, movie3MaskAt);
         call.leave(t2, movie2MaskAt);
         call.leave(t3, movie1MaskAt);
@@ -8748,13 +8794,13 @@ copyBytes:
             const uint32_t movie1Byte = call.read<uint8_t>(movie1ByteAt);
             const uint32_t movie3ByteAt = call.reg(t1) + byteIndex;
             const uint32_t nextByte = byteIndex + 1;
-            call.write<uint32_t>(call.reg(a3) - 0x70, movie1Byte);
+            call.write<uint32_t>(byteWordCursor - 0x70, movie1Byte);
             moreBytes = static_cast<int64_t>(wide(nextByte)) < 14;
             const uint32_t movie2Byte = call.read<uint8_t>(movie2ByteAt);
-            call.write<uint32_t>(call.reg(a3) - 0x38, movie2Byte);
+            call.write<uint32_t>(byteWordCursor - 0x38, movie2Byte);
             const uint32_t storyMovie3State = call.read<uint8_t>(movie3ByteAt);
-            element<&ShellInfo::storyMovie3State>(call.reg(a3)) = storyMovie3State;
-            const uint32_t nextByteWords = call.reg(a3) + 4;
+            element<&ShellInfo::storyMovie3State>(byteWordCursor) = storyMovie3State;
+            const uint32_t nextByteWords = byteWordCursor + 4;
             call.leave(v0, movie2Byte);
             call.leave(v1, storyMovie3State);
             call.leave(a0, movie2ByteAt);
@@ -8782,7 +8828,7 @@ copyBytes:
     {
         const uint64_t movieStatesOffset = call.reg64(v0) | 0xa220ull;
         const uint32_t movieStatesAt = call.reg(t0) + static_cast<uint32_t>(movieStatesOffset);
-        call.leave(v1, movieStatesAt);
+        movieStateCursor = movieStatesAt;
         call.leave(a0, 0xf);
         call.leave(a1, 1);
         call.leave(a2, 0x40);
@@ -8790,25 +8836,25 @@ copyBytes:
     while (true)
     {
 clearButton40:
-        carSelectId = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+        carSelectId = element<&ShellInfo::carSelectId>(movieStateCursor + 0xa8);
         call.leave(v0, carSelectId);
         if (wide(carSelectId) != call.reg64(a2))
         {
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = call.reg(a0) - 0x1;
         }
         else
         {
-            storyMovie1State = element<&ShellInfo::storyMovie1State>(call.reg(v1));
+            storyMovie1State = element<&ShellInfo::storyMovie1State>(movieStateCursor);
             call.leave(v0, storyMovie1State);
-            call.write<uint32_t>(call.reg(v1) - 0x94, 0);
+            call.write<uint32_t>(movieStateCursor - 0x94, 0);
             if (wide(storyMovie1State) == call.reg64(a1))
             {
-                element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+                element<&ShellInfo::storyMovie1State>(movieStateCursor) = 0;
             }
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = entriesLeft - 0x1;
         }
-        call.leave(v1, call.reg(v1) + 4);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        call.leave(v1, movieStateCursor + 4);
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearButton40)) return;
     }
@@ -8827,7 +8873,7 @@ button160:
     {
         const uint64_t movieStatesOffset2 = call.reg64(v0) | 0xa220ull;
         const uint32_t movieStatesAt2 = call.reg(t0) + static_cast<uint32_t>(movieStatesOffset2);
-        call.leave(v1, movieStatesAt2);
+        movieStateCursor = movieStatesAt2;
         call.leave(a0, 0xf);
         call.leave(a1, 1);
         call.leave(a2, 0x160);
@@ -8835,25 +8881,25 @@ button160:
     while (true)
     {
 clearButton160:
-        carSelectId2 = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+        carSelectId2 = element<&ShellInfo::carSelectId>(movieStateCursor + 0xa8);
         call.leave(v0, carSelectId2);
         if (wide(carSelectId2) != call.reg64(a2))
         {
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = call.reg(a0) - 0x1;
         }
         else
         {
-            storyMovie1State2 = element<&ShellInfo::storyMovie1State>(call.reg(v1));
+            storyMovie1State2 = element<&ShellInfo::storyMovie1State>(movieStateCursor);
             call.leave(v0, storyMovie1State2);
-            call.write<uint32_t>(call.reg(v1) - 0x94, 0);
+            call.write<uint32_t>(movieStateCursor - 0x94, 0);
             if (wide(storyMovie1State2) == call.reg64(a1))
             {
-                element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+                element<&ShellInfo::storyMovie1State>(movieStateCursor) = 0;
             }
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = entriesLeft - 0x1;
         }
-        call.leave(v1, call.reg(v1) + 4);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        call.leave(v1, movieStateCursor + 4);
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearButton160)) return;
     }
@@ -8872,7 +8918,7 @@ button180:
     {
         const uint64_t movieStatesOffset3 = call.reg64(v0) | 0xa220ull;
         const uint32_t movieStatesAt3 = call.reg(t0) + static_cast<uint32_t>(movieStatesOffset3);
-        call.leave(v1, movieStatesAt3);
+        movieStateCursor = movieStatesAt3;
         call.leave(a0, 0xf);
         call.leave(a1, 1);
         call.leave(a2, 0x180);
@@ -8880,25 +8926,25 @@ button180:
     while (true)
     {
 clearButton180:
-        carSelectId3 = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+        carSelectId3 = element<&ShellInfo::carSelectId>(movieStateCursor + 0xa8);
         call.leave(v0, carSelectId3);
         if (wide(carSelectId3) != call.reg64(a2))
         {
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = call.reg(a0) - 0x1;
         }
         else
         {
-            storyMovie1State3 = element<&ShellInfo::storyMovie1State>(call.reg(v1));
+            storyMovie1State3 = element<&ShellInfo::storyMovie1State>(movieStateCursor);
             call.leave(v0, storyMovie1State3);
-            call.write<uint32_t>(call.reg(v1) - 0x94, 0);
+            call.write<uint32_t>(movieStateCursor - 0x94, 0);
             if (wide(storyMovie1State3) == call.reg64(a1))
             {
-                element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+                element<&ShellInfo::storyMovie1State>(movieStateCursor) = 0;
             }
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = entriesLeft - 0x1;
         }
-        call.leave(v1, call.reg(v1) + 4);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        call.leave(v1, movieStateCursor + 4);
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearButton180)) return;
     }
@@ -8917,7 +8963,7 @@ button1c0:
     {
         const uint64_t movieStatesOffset4 = call.reg64(v0) | 0xa220ull;
         const uint32_t movieStatesAt4 = call.reg(t0) + static_cast<uint32_t>(movieStatesOffset4);
-        call.leave(v1, movieStatesAt4);
+        movieStateCursor = movieStatesAt4;
         call.leave(a0, 0xf);
         call.leave(a1, 1);
         call.leave(a2, 0x1c0);
@@ -8925,25 +8971,25 @@ button1c0:
     while (true)
     {
 clearButton1c0:
-        carSelectId4 = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+        carSelectId4 = element<&ShellInfo::carSelectId>(movieStateCursor + 0xa8);
         call.leave(v0, carSelectId4);
         if (wide(carSelectId4) != call.reg64(a2))
         {
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = call.reg(a0) - 0x1;
         }
         else
         {
-            storyMovie1State4 = element<&ShellInfo::storyMovie1State>(call.reg(v1));
+            storyMovie1State4 = element<&ShellInfo::storyMovie1State>(movieStateCursor);
             call.leave(v0, storyMovie1State4);
-            call.write<uint32_t>(call.reg(v1) - 0x94, 0);
+            call.write<uint32_t>(movieStateCursor - 0x94, 0);
             if (wide(storyMovie1State4) == call.reg64(a1))
             {
-                element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+                element<&ShellInfo::storyMovie1State>(movieStateCursor) = 0;
             }
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = entriesLeft - 0x1;
         }
-        call.leave(v1, call.reg(v1) + 4);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        call.leave(v1, movieStateCursor + 4);
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearButton1c0)) return;
     }
@@ -8962,7 +9008,7 @@ button1e0:
     {
         const uint64_t movieStatesOffset5 = call.reg64(v0) | 0xa220ull;
         const uint32_t movieStatesAt5 = call.reg(t0) + static_cast<uint32_t>(movieStatesOffset5);
-        call.leave(v1, movieStatesAt5);
+        movieStateCursor = movieStatesAt5;
         call.leave(a0, 0xf);
         call.leave(a1, 1);
         call.leave(a2, 0x1e0);
@@ -8970,25 +9016,25 @@ button1e0:
     while (true)
     {
 clearButton1e0:
-        carSelectId5 = element<&ShellInfo::carSelectId>(call.reg(v1) + 0xa8);
+        carSelectId5 = element<&ShellInfo::carSelectId>(movieStateCursor + 0xa8);
         call.leave(v0, carSelectId5);
         if (wide(carSelectId5) != call.reg64(a2))
         {
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = call.reg(a0) - 0x1;
         }
         else
         {
-            storyMovie1State5 = element<&ShellInfo::storyMovie1State>(call.reg(v1));
+            storyMovie1State5 = element<&ShellInfo::storyMovie1State>(movieStateCursor);
             call.leave(v0, storyMovie1State5);
-            call.write<uint32_t>(call.reg(v1) - 0x94, 0);
+            call.write<uint32_t>(movieStateCursor - 0x94, 0);
             if (wide(storyMovie1State5) == call.reg64(a1))
             {
-                element<&ShellInfo::storyMovie1State>(call.reg(v1)) = 0;
+                element<&ShellInfo::storyMovie1State>(movieStateCursor) = 0;
             }
-            call.leave(a0, call.reg(a0) - 0x1);
+            entriesLeft = entriesLeft - 0x1;
         }
-        call.leave(v1, call.reg(v1) + 4);
-        if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        call.leave(v1, movieStateCursor + 4);
+        if (static_cast<int64_t>(entriesLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kClearButton1e0)) return;
     }
@@ -9120,6 +9166,16 @@ TMB_ROUTINE(0x19f968, "saveGameData__9UiMemCard", calls, none)
     {
         kSaveGlobalData = 0x18c038, kSpSaveGame = 0x18c740, kCoopSaveGame = 0x18caf8, kTextSize = 0x19f118, kStartInterupt = 0x19f8c8, kDisableInterupt = 0x19f960, kDoStandardAccessChecks = 0x1a39e8, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kMemset = 0x21d0b8, kSprintf = 0x21d6f0, kNamed = 0x19f9d4, kTitleSized = 0x19f9f0, kLineSized = 0x19fa08, kCursorSet = 0x19fa34, kLinePrinted = 0x19fa44, kInterruptStarted = 0x19fa6c, kChecked = 0x19fa78, kGlobalSaved = 0x19fe48, kSpCleared = 0x19fe88, kSpSaved = 0x1a00e4, kCoopCleared = 0x1a0104, kCoopSaved = 0x1a047c, kInterruptDisabled = 0x1a049c, kLine = 0x19f9d8, kFindButton40 = 0x19fad0, kFindButton160 = 0x19fb48, kFindButton180 = 0x19fbc0, kFindButton1c0 = 0x19fc38, kFindButton1e0 = 0x19fcb0, kCopyBytes = 0x19fd58, kPackBits37 = 0x19fde8, kSpBytes = 0x1a00a8, kCoopBytes = 0x1a02d0
     };
+    const RegVar accessStatus{call, v0}; // v0, role 21
+    const RegVar saveResult{call, v0}; // v0, role 55
+    const RegVar curGameMode{call, v1}; // v1, role 33
+    const RegVar button40IdAt{call, a1}; // a1, role 19
+    const RegVar levelLockedCursor{call, a1}; // a1, role 27
+    const RegVar button160IdAt{call, a2}; // a2, role 18
+    const RegVar button180IdAt{call, a2}; // a2, role 20
+    const RegVar button1c0IdAt{call, a2}; // a2, role 22
+    const RegVar button1e0IdAt{call, a3}; // a3, role 22
+    const RegVar byteWordCursor{call, a3}; // a3, role 24
     const RegVar lineIndex{call, s0}; // s0, role 1,2
     const RegVar movie3MaskAddr{call, s0}; // s0, role 3
     const RegVar shellUpperOffset{call, s0}; // s0, role 4
@@ -9280,7 +9336,7 @@ interruptStarted:
     if (call.callGuest(8, kDoStandardAccessChecks, kChecked, {argIn64(a0, memCardUi.full()), argIn(a1, 0)})) return;
 checked:
     {
-        const bool c = call.reg64(v0) == 0;
+        const bool c = accessStatus.full() == 0;
         call.leave(v0, 0);
         if (c)
             goto done;
@@ -9308,7 +9364,7 @@ checked:
         const uint32_t globalDataAt = call.sp() + offsetof(UiMemCardSaveGameDataFrame, globalWord0);
         call.leave(v1, 0);
         call.leave(a0, 0);
-        call.leave(a1, carSelectIds);
+        button40IdAt = carSelectIds;
         call.leave64(t0, globalWord40);
         call.leave64(t1, globalWord02);
         call.leave(t2, movie1MaskAt);
@@ -9323,8 +9379,8 @@ checked:
     {
 findButton40:
         {
-            const uint32_t carSelectId = element<&ShellInfo::carSelectId>(call.reg(a1));
-            const uint32_t nextSelectId = call.reg(a1) + 4;
+            const uint32_t carSelectId = element<&ShellInfo::carSelectId>(button40IdAt);
+            const uint32_t nextSelectId = button40IdAt + 4;
             button40Diff = wide(carSelectId) ^ 0x40ull;
             call.leave64(v0, button40Diff);
             call.leave(a1, nextSelectId);
@@ -9360,7 +9416,7 @@ findButton40:
         call.leave(v1, 0);
         call.leave64(a0, lockedBit32);
         call.leave64(a1, globalWord406);
-        call.leave(a2, carSelectIds2);
+        button160IdAt = carSelectIds2;
         call.leave(a3, 0);
         call.leave64(t0, globalWord406);
     }
@@ -9368,8 +9424,8 @@ findButton40:
     {
 findButton160:
         {
-            const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(call.reg(a2));
-            const uint32_t nextSelectId2 = call.reg(a2) + 4;
+            const uint32_t carSelectId2 = element<&ShellInfo::carSelectId>(button160IdAt);
+            const uint32_t nextSelectId2 = button160IdAt + 4;
             button160Diff = wide(carSelectId2) ^ 0x160ull;
             call.leave64(v0, button160Diff);
             call.leave(a2, nextSelectId2);
@@ -9405,7 +9461,7 @@ findButton160:
         call.leave(v1, 0);
         call.leave64(a0, lockedBit33);
         call.leave64(a1, globalWord407);
-        call.leave(a2, carSelectIds3);
+        button180IdAt = carSelectIds3;
         call.leave(a3, 0);
         call.leave64(t0, globalWord407);
     }
@@ -9413,8 +9469,8 @@ findButton160:
     {
 findButton180:
         {
-            const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(call.reg(a2));
-            const uint32_t nextSelectId3 = call.reg(a2) + 4;
+            const uint32_t carSelectId3 = element<&ShellInfo::carSelectId>(button180IdAt);
+            const uint32_t nextSelectId3 = button180IdAt + 4;
             button180Diff = wide(carSelectId3) ^ 0x180ull;
             call.leave64(v0, button180Diff);
             call.leave(a2, nextSelectId3);
@@ -9450,7 +9506,7 @@ findButton180:
         call.leave(v1, 0);
         call.leave64(a0, lockedBit34);
         call.leave64(a1, globalWord408);
-        call.leave(a2, carSelectIds4);
+        button1c0IdAt = carSelectIds4;
         call.leave(a3, 0);
         call.leave64(t0, globalWord408);
     }
@@ -9458,8 +9514,8 @@ findButton180:
     {
 findButton1c0:
         {
-            const uint32_t carSelectId4 = element<&ShellInfo::carSelectId>(call.reg(a2));
-            const uint32_t nextSelectId4 = call.reg(a2) + 4;
+            const uint32_t carSelectId4 = element<&ShellInfo::carSelectId>(button1c0IdAt);
+            const uint32_t nextSelectId4 = button1c0IdAt + 4;
             button1c0Diff = wide(carSelectId4) ^ 0x1c0ull;
             call.leave64(v0, button1c0Diff);
             call.leave(a2, nextSelectId4);
@@ -9496,15 +9552,15 @@ findButton1c0:
         call.leave64(a0, lockedBit35);
         call.leave64(a1, globalWord409);
         call.leave(a2, 0);
-        call.leave(a3, carSelectIds5);
+        button1e0IdAt = carSelectIds5;
         call.leave64(t0, globalWord409);
     }
     while (true)
     {
 findButton1e0:
         {
-            const uint32_t carSelectId5 = element<&ShellInfo::carSelectId>(call.reg(a3));
-            const uint32_t nextSelectId5 = call.reg(a3) + 4;
+            const uint32_t carSelectId5 = element<&ShellInfo::carSelectId>(button1e0IdAt);
+            const uint32_t nextSelectId5 = button1e0IdAt + 4;
             button1e0Diff = wide(carSelectId5) ^ 0x1e0ull;
             call.leave64(v0, button1e0Diff);
             call.leave(a3, nextSelectId5);
@@ -9549,7 +9605,7 @@ findButton1e0:
         call.leave64(a0, globalWord404);
         call.leave(a1, shellAt18000B);
         call.leave64(a2, word0Cleared);
-        call.leave(a3, byteWordsAt);
+        byteWordCursor = byteWordsAt;
         call.leave(t0, 0);
         call.leave64(t1, movie3MaskKept);
         call.leave64(t2, movie2MaskKept);
@@ -9567,17 +9623,17 @@ findButton1e0:
     {
 copyBytes:
         {
-            const uint32_t firstByte = call.read<uint8_t>((call.reg(a3) - 0x70));
+            const uint32_t firstByte = call.read<uint8_t>((byteWordCursor - 0x70));
             const uint32_t movie1ByteAt = call.reg(t3) + call.reg(t0);
             const uint32_t movie2ByteAt = call.reg(t2) + call.reg(t0);
             const uint32_t movie3ByteAt = call.reg(t1) + call.reg(t0);
             call.write<uint8_t>(movie1ByteAt, firstByte);
             const uint32_t nextByte = call.reg(t0) + 1;
             moreBytes = static_cast<int64_t>(wide(nextByte)) < 14;
-            const uint32_t secondByte = call.read<uint8_t>((call.reg(a3) - 0x38));
+            const uint32_t secondByte = call.read<uint8_t>((byteWordCursor - 0x38));
             call.write<uint8_t>(movie2ByteAt, secondByte);
-            const uint32_t thirdByte = call.read<uint8_t>(call.reg(a3));
-            const uint32_t nextByteWords = call.reg(a3) + 4;
+            const uint32_t thirdByte = call.read<uint8_t>(byteWordCursor);
+            const uint32_t nextByteWords = byteWordCursor + 4;
             call.write<uint8_t>(movie3ByteAt, thirdByte);
             call.leave(v0, secondByte);
             call.leave(v1, thirdByte);
@@ -9604,7 +9660,7 @@ copyBytes:
         const uint64_t bits37MaskB2 = bits37MaskB1 | 0xffffull;
         const uint64_t bits37MaskB3 = bits37MaskB2 << 16;
         const uint64_t bits37MaskB = bits37MaskB3 | 0xffffull;
-        call.leave(a1, levelLockedAt);
+        levelLockedCursor = levelLockedAt;
         call.leave64(a2, 0x7fffffull);
         call.leave64(a3, bits37MaskB);
         call.leave(t0, 0);
@@ -9615,9 +9671,9 @@ copyBytes:
 packBits37:
         {
             const uint64_t globalWord403 = as<UiMemCardSaveGameDataFrame>(call.sp())->globalWord40;
-            const uint32_t levelLocked = element<&ShellInfo::levelLocked>(call.reg(a1));
+            const uint32_t levelLocked = element<&ShellInfo::levelLocked>(levelLockedCursor);
             const uint64_t oldBits37 = globalWord403 >> 37;
-            const uint32_t nextLevelAt = call.reg(a1) + 4;
+            const uint32_t nextLevelAt = levelLockedCursor + 4;
             const uint32_t levelShifted = levelLocked << (call.reg(t0) & 31u);
             const uint64_t oldBits37Masked = oldBits37 & call.reg64(a2);
             const uint64_t newBits37 = oldBits37Masked | wide(levelShifted);
@@ -9660,9 +9716,9 @@ globalSaved:
         if (c)
             goto saveDone;
     }
-    call.leave(v1, fieldAt<&ShellInfo::gameMode>(call.reg(v1) + 0x235c));
+    curGameMode = fieldAt<&ShellInfo::gameMode>(call.reg(v1) + 0x235c);
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = curGameMode.full() != call.reg64(v0);
         call.leave(v0, 4);
         if (c)
             goto notSp;
@@ -10134,7 +10190,7 @@ coopSaved:
     call.leave(v1, 1);
 checkSave:
     {
-        const bool c = call.reg64(v0) == call.reg64(v1);
+        const bool c = saveResult.full() == call.reg64(v1);
         call.leave(v1, 2);
         if (!c)
         {

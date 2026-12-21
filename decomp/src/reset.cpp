@@ -200,7 +200,6 @@ afterSave:
         const uint32_t colorsKeySize = as<ResetObj>(call.reg(s0) - 0x10a4)->colorsKeySize;
         const uint32_t game2 = sdata->game;
         const uint32_t s2Value2 = call.reg(s2) + colorsKeySize;
-        const uint64_t a0Value2 = 0x150000ull | 0x4e30ull;
         const uint32_t resetObj6 = call.reg(s4) + s2Value2;
         // type: resetObj6 ResetObj 0x10b8
         const uint32_t v0Value4 = game2 + 0x1b0000u;
@@ -209,7 +208,7 @@ afterSave:
         const uint32_t s2Value3 = s2Value2 + 0x18;
         const uint32_t resetObj2 = call.reg(s4) + s2Value3;
         // type: resetObj2 ResetObj 0x10d0
-        const uint32_t highwayDirector = game2 + static_cast<uint32_t>(a0Value2);
+        const uint32_t highwayDirector = game2 + 0x154e30u;
         // type: highwayDirector HighwayDirector
         as<ResetObj>(resetObj2 - 0x10d0)->gravity = f[0];
         const uint32_t s2Value4 = s2Value3 + 0xc;
@@ -221,10 +220,9 @@ afterSave:
         // type: resetObj ResetObj 0x10e8
         as<ResetObj>(resetObj5 - 0x10dc)->groundHeight = f[0];
         as<ResetObj>(resetObj6 - 0x10b8)->key2001Size = 0x18u;
-        const uint64_t v1Value2 = 0x150000ull | 0x5060ull;
         f[0] = as<HighwayDirector>(highwayDirector)->density;
         as<ResetObj>(resetObj6 - 0x10b8)->key2001Type = 0x7d1u;
-        const uint32_t highwayDirector2 = game2 + static_cast<uint32_t>(v1Value2);
+        const uint32_t highwayDirector2 = game2 + 0x155060u;
         // type: highwayDirector2 HighwayDirector
         as<ResetObj>(resetObj - 0x10e8)->trafficDensity0 = f[0];
         as<ResetObj>(resetObj2 - 0x10d0)->gravityKeyType = 0x7d2u;
@@ -440,18 +438,16 @@ afterSetDefaultGroundHeight:
     goto finish;
 traffic:
     {
-        const uint64_t a0Value2 = 0x150000ull | 0x4e30ull;
         f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity0;
-        const uint32_t a0Value3 = call.reg(v0) + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = call.reg(v0) + 0x154e30u;
         call.leave(a0, a0Value3);
     }
     if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
 afterSetTrafficDensity1:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t a0Value4 = 0x150000ull | 0x5060ull;
         f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity1;
-        const uint32_t a0Value5 = game2 + static_cast<uint32_t>(a0Value4);
+        const uint32_t a0Value5 = game2 + 0x155060u;
         call.leave(v0, game2);
         call.leave(a0, a0Value5);
     }
@@ -791,9 +787,8 @@ afterPlightSetParaLight1:
     }
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t a0Value3 = 0x150000ull | 0x4e30ull;
         f[12] = call.read<uint32_t>(call.reg(s0) + 0x14c);
-        const uint32_t a0Value4 = game2 + static_cast<uint32_t>(a0Value3);
+        const uint32_t a0Value4 = game2 + 0x154e30u;
         call.leave(v0, game2);
         call.leave(a0, a0Value4);
     }
@@ -801,9 +796,8 @@ afterPlightSetParaLight1:
 afterSetTrafficDensity1:
     {
         const uint32_t game3 = sdata->game;
-        const uint64_t a0Value5 = 0x150000ull | 0x5060ull;
         f[12] = call.read<uint32_t>(call.reg(s0) + 0x150);
-        const uint32_t a0Value6 = game3 + static_cast<uint32_t>(a0Value5);
+        const uint32_t a0Value6 = game3 + 0x155060u;
         call.leave(v0, game3);
         call.leave(a0, a0Value6);
     }

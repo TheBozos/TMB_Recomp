@@ -2487,7 +2487,6 @@ afterInteractivesAdd:
         f[21] = call.read<uint32_t>(0x4f7450); // -13.358f
         const uint32_t hierCsPool3 = as<FinalBoss>(call.reg(s3))->cs;
         // type: hierCsPool3 HierCsPool
-        const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
         const uint64_t v0Value2 = call.reg64(v0) & 0x7ffull;
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool3)->epNode;
         // type: hierhead2 hierhead
@@ -2496,7 +2495,7 @@ afterInteractivesAdd:
         f[26] = call.read<uint32_t>(0x4f7454); // 56.207f
         const uint32_t word = as<hierhead>(hierhead2)->word;
         f[25] = call.read<uint32_t>(0x4f7458); // -41.346f
-        const uint64_t v1Value = wide(word) & a0Value2;
+        const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
         const uint64_t word2 = v1Value | wide(v0Value3);
         as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
         const uint32_t cs2 = as<FinalBoss>(call.reg(s3))->cs;
@@ -2616,11 +2615,10 @@ afterMathfSetFVector18:
 afterRegisterFodderLock:
     {
         const uint32_t game3 = sdata->game;
-        const uint64_t v0Value5 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value3 = game3 + static_cast<uint32_t>(v0Value5);
+        const uint32_t v1Value3 = game3 + 0x1a8000u;
         // type: v1Value3 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(v1Value3 + 0x6650);
-        call.leave64(v0, v0Value5);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, v1Value3);
         call.leave(a0, gameMode);
     }
@@ -2658,8 +2656,7 @@ afterInitFinalBossSound:
 afterInitHelicopterSound:
     {
         const uint32_t game4 = sdata->game;
-        const uint64_t v0Value7 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value4 = game4 + static_cast<uint32_t>(v0Value7);
+        const uint32_t v1Value4 = game4 + 0x1a8000u;
         // type: v1Value4 TheGame 0x1a8000
         difficulty = fieldAt<&TheGame::difficulty>(v1Value4 + 0x6654);
         const uint32_t v0Value8 = static_cast<int64_t>(wide(difficulty)) < 2;
@@ -3924,11 +3921,10 @@ afterMathfRotationFromPointToPoint1:
             const uint32_t hierCsPool11 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool11 HierCsPool
             const uint32_t game = sdata->game;
-            const uint64_t a0Value12 = 0x190000ull | 0xc20ull;
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool11)->epNode;
             // type: hierhead2 hierhead
             const uint64_t s0Value11 = call.reg64(s0);
-            const uint32_t a0Value13 = game + static_cast<uint32_t>(a0Value12);
+            const uint32_t a0Value13 = game + 0x190c20u;
             const uint32_t closestPlayer2 = as<FinalBoss>(finalBossSaved)->closestPlayer;
             const uint32_t word = as<hierhead>(hierhead2)->word;
             const uint64_t t1Value = call.reg64(sp);
@@ -4167,10 +4163,9 @@ state4Part3:
                 const uint32_t hierCsPool16 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool16 HierCsPool
                 const uint32_t game2 = sdata->game;
-                const uint64_t a0Value18 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead3 = as<HierCsPool>(hierCsPool16)->epNode;
                 // type: hierhead3 hierhead
-                const uint32_t a0Value19 = game2 + static_cast<uint32_t>(a0Value18);
+                const uint32_t a0Value19 = game2 + 0x190c20u;
                 const uint32_t closestPlayer4 = as<FinalBoss>(finalBossSaved)->closestPlayer;
                 const uint32_t word2 = as<hierhead>(hierhead3)->word;
                 const uint64_t s0Value15 = call.reg64(s0);
@@ -4581,11 +4576,10 @@ afterMathfRotationFromPointToPoint4:
             const uint32_t hierCsPool20 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool20 HierCsPool
             const uint32_t game5 = sdata->game;
-            const uint64_t a0Value27 = 0x190000ull | 0xc20ull;
             const uint32_t hierhead6 = as<HierCsPool>(hierCsPool20)->epNode;
             // type: hierhead6 hierhead
             const uint64_t s0Value30 = call.reg64(s0);
-            const uint32_t a0Value28 = game5 + static_cast<uint32_t>(a0Value27);
+            const uint32_t a0Value28 = game5 + 0x190c20u;
             const uint32_t closestPlayer8 = as<FinalBoss>(finalBossSaved)->closestPlayer;
             const uint32_t word5 = as<hierhead>(hierhead6)->word;
             const uint64_t s2Value8 = call.reg64(s2);
@@ -4938,10 +4932,9 @@ state6Part7:
                 const uint32_t hierCsPool24 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool24 HierCsPool
                 const uint32_t game6 = sdata->game;
-                const uint64_t a0Value35 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead7 = as<HierCsPool>(hierCsPool24)->epNode;
                 // type: hierhead7 hierhead
-                const uint32_t a0Value36 = game6 + static_cast<uint32_t>(a0Value35);
+                const uint32_t a0Value36 = game6 + 0x190c20u;
                 const uint32_t word6 = as<hierhead>(hierhead7)->word;
                 const uint64_t s0Value34 = call.reg64(s0);
                 const uint64_t t1Value4 = call.reg64(sp);
@@ -5007,11 +5000,10 @@ afterMathfRand11:
                 const uint32_t hierCsPool25 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool25 HierCsPool
                 const uint32_t game7 = sdata->game;
-                const uint64_t a0Value38 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead8 = as<HierCsPool>(hierCsPool25)->epNode;
                 // type: hierhead8 hierhead
                 const uint64_t s0Value38 = call.reg64(s0);
-                const uint32_t a0Value39 = game7 + static_cast<uint32_t>(a0Value38);
+                const uint32_t a0Value39 = game7 + 0x190c20u;
                 const uint32_t word7 = as<hierhead>(hierhead8)->word;
                 const uint64_t t1Value5 = call.reg64(sp);
                 const uint32_t t2Value13 = word7 >> 7;
@@ -5483,11 +5475,10 @@ afterMathfRand16:
                 const uint32_t hierCsPool30 = as<FinalBoss>(finalBossSaved)->cs;
                 // type: hierCsPool30 HierCsPool
                 const uint32_t game10 = sdata->game;
-                const uint64_t a0Value51 = 0x190000ull | 0xc20ull;
                 const uint32_t hierhead11 = as<HierCsPool>(hierCsPool30)->epNode;
                 // type: hierhead11 hierhead
                 const uint64_t s0Value52 = call.reg64(s0);
-                const uint32_t a0Value52 = game10 + static_cast<uint32_t>(a0Value51);
+                const uint32_t a0Value52 = game10 + 0x190c20u;
                 const uint32_t word10 = as<hierhead>(hierhead11)->word;
                 const uint64_t t1Value7 = call.reg64(sp);
                 const uint32_t t2Value17 = word10 >> 7;
@@ -5686,11 +5677,10 @@ afterMathfAddVector12:
             const uint32_t hierCsPool32 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool32 HierCsPool
             const uint32_t game12 = sdata->game;
-            const uint64_t a0Value55 = 0x190000ull | 0xc20ull;
             const uint32_t hierhead13 = as<HierCsPool>(hierCsPool32)->epNode;
             // type: hierhead13 hierhead
             const uint64_t s0Value62 = call.reg64(s0);
-            const uint32_t a0Value56 = game12 + static_cast<uint32_t>(a0Value55);
+            const uint32_t a0Value56 = game12 + 0x190c20u;
             const uint32_t closestPlayer17 = as<FinalBoss>(finalBossSaved)->closestPlayer;
             const uint32_t word12 = as<hierhead>(hierhead13)->word;
             const uint64_t t1Value9 = call.reg64(sp);
@@ -5852,8 +5842,7 @@ afterUpdateTrans8:
         {
             const uint32_t vehicle2 = as<FinalBoss>(finalBossSaved)->closestPlayer;
             // type: vehicle2 Vehicle
-            const uint64_t a1Value32 = 0 | 0xffffull;
-            const uint64_t a1Value33 = a1Value32 << 40;
+            const uint64_t a1Value33 = 0xffffull << 40;
             f[1] = as<FinalBossUpdateBossFrame>(call.sp())->ramPosX;
             const uint32_t hierCsPool35 = as<FinalBoss>(finalBossSaved)->cs;
             // type: hierCsPool35 HierCsPool
@@ -5902,9 +5891,8 @@ common:
     {
         {
             const uint64_t a1Value35 = wide(a1Value34);
-            const uint64_t v0Value20 = 0x1a0000ull | 0xbe50ull;
-            const uint32_t s0Value66 = call.reg(a0) + static_cast<uint32_t>(v0Value20);
-            call.leave64(v0, v0Value20);
+            const uint32_t s0Value66 = call.reg(a0) + 0x1abe50u;
+            call.leave64(v0, 0x1abe50ull);
             call.leave(s0, s0Value66);
             call.leave64(s4, a1Value35);
         }

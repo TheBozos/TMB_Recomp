@@ -394,8 +394,7 @@ nextCorpse:
         if (call.checkpoint(32, kNextCorpse)) return;
     }
     {
-        const uint64_t v0Value = 0 | 0x925dull;
-        const uint32_t v0Value2 = call.reg(s3) + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = call.reg(s3) + 0x925du;
         call.leave(v0, v0Value2);
         call.leave(v1, 0x1d);
     }
@@ -411,8 +410,7 @@ nextCorpseSlot:
         if (call.checkpoint(32, kNextCorpseSlot)) return;
     }
     {
-        const uint64_t v1Value = 0 | 0x8000ull;
-        const uint32_t corpseStrategy_s_corpsePool = call.reg(s3) + static_cast<uint32_t>(v1Value);
+        const uint32_t corpseStrategy_s_corpsePool = call.reg(s3) + 0x8000u;
         // CorpseStrategy_s_accessoryPool;
         // type: corpseStrategy_s_corpsePool CorpseStrategy_s_corpsePool 0x8000
         as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount = 0;
@@ -521,9 +519,8 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     call.open64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
     {
         {
-            const uint64_t v0Value = 0x150000ull | 0x57cull;
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+            const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + 0x15057cu;
             const uint64_t s2Value = a0Value;
             self = static_cast<uint32_t>(s2Value);
             call.leave(v0, v0Value2);
@@ -547,15 +544,13 @@ nextRecord:
         if (call.checkpoint(32, kNextRecord)) return;
     }
     {
-        const uint64_t a0Value2 = 0x160000ull | 0x3470ull;
-        const uint32_t a0Value3 = self + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = self + 0x163470u;
         call.leave(a0, a0Value3);
     }
     if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody)) return;
 afterGameBody:
     {
-        const uint64_t v0Value3 = 0x190000ull | 0xe2d0ull;
-        const uint32_t a0Value4 = self + static_cast<uint32_t>(v0Value3);
+        const uint32_t a0Value4 = self + 0x19e2d0u;
         fieldAt<&PedWorldManager::groupCount>(a0Value4) = 0;
         const uint32_t v0Value4 = a0Value4 + 0x10;
         call.leave(v0, v0Value4);
@@ -576,8 +571,7 @@ nextEntry:
         if (call.checkpoint(32, kNextEntry)) return;
     }
     {
-        const uint64_t v0Value5 = 0 | 0x80d0ull;
-        const uint32_t a1Value = call.reg(a0) + static_cast<uint32_t>(v0Value5);
+        const uint32_t a1Value = call.reg(a0) + 0x80d0u;
         // o_vt_10AttractPed;
         const uint32_t a3Value = a1Value + 0x3600;
         call.leave(v0, a1Value);
@@ -612,9 +606,8 @@ nextPedSlot:
     }
     {
         fieldAt<&PedWorldManager::freeAttractPedCount>(call.reg(a1) + 0x3660) = 0;
-        const uint64_t v1Value = 0x1a0000ull | 0xace0ull;
         // o_vt_14CorpseStrategy;
-        const uint32_t v1Value2 = self + static_cast<uint32_t>(v1Value);
+        const uint32_t v1Value2 = self + 0x1aace0u;
         call.leave(v0, sym::o_vt_14CorpseStrategy.address);
         call.leave(v1, v1Value2);
         call.leave(a0, 2);
@@ -632,9 +625,8 @@ nextStrategy:
         if (call.checkpoint(32, kNextStrategy)) return;
     }
     {
-        const uint64_t v0Value6 = 0x1a0000ull | 0xbe50ull;
-        const uint32_t s0Value = self + static_cast<uint32_t>(v0Value6);
-        call.leave64(v0, v0Value6);
+        const uint32_t s0Value = self + 0x1abe50u;
+        call.leave64(v0, 0x1abe50ull);
         call.leave(s0, s0Value);
         object = call.reg(s0);
         call.leave(s1, 3);
@@ -654,9 +646,8 @@ nextHud:
         if (call.checkpoint(32, kNextHud)) return;
     }
     {
-        const uint64_t v0Value7 = 0x1b0000ull | 0x1e10ull;
-        const uint32_t s0Value2 = self + static_cast<uint32_t>(v0Value7);
-        call.leave64(v0, v0Value7);
+        const uint32_t s0Value2 = self + 0x1b1e10u;
+        call.leave64(v0, 0x1b1e10ull);
         call.leave(s0, s0Value2);
         object = call.reg(s0);
         call.leave(s1, 9);
@@ -676,15 +667,13 @@ nextBody:
         if (call.checkpoint(32, kNextBody)) return;
     }
     {
-        const uint64_t a0Value5 = 0x1b0000ull | 0x2a50ull;
-        const uint32_t a0Value6 = self + static_cast<uint32_t>(a0Value5);
+        const uint32_t a0Value6 = self + 0x1b2a50u;
         call.leave(a0, a0Value6);
     }
     if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager)) return;
 afterAmbientSoundManager:
     {
-        const uint64_t a0Value7 = 0x1b0000ull | 0x3950ull;
-        const uint32_t a0Value8 = self + static_cast<uint32_t>(a0Value7);
+        const uint32_t a0Value8 = self + 0x1b3950u;
         call.leave(a0, a0Value8);
     }
     if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound)) return;

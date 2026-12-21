@@ -3199,10 +3199,9 @@ prune:
             const uint32_t s4Value = call.reg(a1) + 2;
             as<HighwayDirectorUpdate2Frame>(call.sp())->clockBase = clockBase3;
             const uint32_t fpValue = call.sp() + offsetof(HighwayDirectorUpdate2Frame, carMask);
-            const uint64_t s0Value = 0ull;
             call.leave(v0, lastSegmentBase4);
             call.leave(v1, clockBase3);
-            call.leave64(a1, s0Value);
+            call.leave64(a1, 0ull);
             call.leave(s2, s2Value);
             call.leave(s4, s4Value);
             call.leave(s5, s5Value);

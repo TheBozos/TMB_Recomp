@@ -2330,14 +2330,12 @@ gridEntry:
         const uint64_t v1Value8 = v1Value7 << 16;
         const uint64_t v1Value9 = v1Value8 | 0xffffull;
         const uint64_t nodeFields = as<HdCurStack>(call.reg(s0))->nodeFields;
-        const uint64_t a0Value2 = 0 | 0x8000ull;
-        const uint64_t a0Value3 = a0Value2 << 17;
-        const uint64_t a1Value9 = 0xfffffffff8000000ull | 0xffffull;
+        const uint64_t a0Value3 = 0x8000ull << 17;
         sdata->hdMatIdx_4fbe6c = 0;
         const uint64_t v0Value7 = nodeFields & v1Value9;
         sdata->hdStackIdx_4fbe68 = 0;
         const uint64_t v0Value8 = v0Value7 | a0Value3;
-        const uint64_t nodeFields10 = v0Value8 & a1Value9;
+        const uint64_t nodeFields10 = v0Value8 & 0xfffffffff800ffffull;
         as<HdCurStack>(call.reg(s0))->animInst = 0;
         as<HdCurStack>(call.reg(s0))->nodeFields = nodeFields10;
         // hdMatStack_512770;
@@ -2345,7 +2343,7 @@ gridEntry:
         call.leave64(v0, nodeFields10);
         call.leave(v1, 0x510000);
         call.leave(a0, sym::hdMatStack_512770.address);
-        call.leave64(a1, a1Value9);
+        call.leave64(a1, 0xfffffffff800ffffull);
     }
     if (call.callGuest(8, kMathfUnitMatrix, kStackReset)) return;
 stackReset:
@@ -2472,8 +2470,7 @@ sphereTested:
             call.leave64(a0, a0Value10);
         }
         {
-            const uint64_t v0Value18 = 0x30000ull | 0xff80ull;
-            v0Value19 = call.reg64(v1) & v0Value18;
+            v0Value19 = call.reg64(v1) & 0x3ff80ull;
             a1Value11 = call.reg(s7) + 0x2730;
             call.leave64(v0, v0Value19);
             call.leave(a1, a1Value11);
@@ -2483,13 +2480,12 @@ sphereTested:
             const uint32_t v0Value20 = call.reg(v1) >> 7;
             const uint64_t v1Value15 = call.read<uint64_t>(a1Value11 + 0x28);
             const uint64_t v0Value21 = wide(v0Value20) & 0x7ffull;
-            const uint64_t a0Value11 = 0xfffffffff8000000ull | 0xffffull;
             const uint64_t v0Value22 = v0Value21 << 16;
-            const uint64_t v1Value16 = v1Value15 & a0Value11;
+            const uint64_t v1Value16 = v1Value15 & 0xfffffffff800ffffull;
             const uint64_t v1Value17 = v1Value16 | v0Value22;
             call.write<uint64_t>(a1Value11 + 0x28, v1Value17);
             call.leave64(v1, v1Value17);
-            call.leave64(a0, a0Value11);
+            call.leave64(a0, 0xfffffffff800ffffull);
         }
         childCount = as<hiergroup>(call.reg(s0))->childCount;
         call.leave(v0, childCount);
@@ -2541,8 +2537,7 @@ type3:
         call.leave64(a0, a0Value15);
     }
     {
-        const uint64_t v0Value27 = 0x30000ull | 0xff80ull;
-        v0Value28 = call.reg64(v1) & v0Value27;
+        v0Value28 = call.reg64(v1) & 0x3ff80ull;
         a1Value13 = call.reg(s7) + 0x2730;
         call.leave64(v0, v0Value28);
         call.leave(a1, a1Value13);
@@ -2552,9 +2547,8 @@ type3:
         const uint32_t v0Value29 = call.reg(v1) >> 7;
         const uint64_t v1Value21 = call.read<uint64_t>(a1Value13 + 0x28);
         const uint64_t v0Value30 = wide(v0Value29) & 0x7ffull;
-        const uint64_t a0Value16 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value31 = v0Value30 << 16;
-        const uint64_t v1Value22 = v1Value21 & a0Value16;
+        const uint64_t v1Value22 = v1Value21 & 0xfffffffff800ffffull;
         const uint64_t v1Value23 = v1Value22 | v0Value31;
         call.write<uint64_t>(a1Value13 + 0x28, v1Value23);
         call.leave64(v1, v1Value23);
@@ -2631,12 +2625,11 @@ transformApplied:
     {
         {
             const uint32_t hdMatIdx_4fbe6c3 = hdMatIdx_4fbe6c + 1;
-            const uint32_t a0Value17 = 0x510000u + 0x2770;
             const uint32_t v0Value34 = hdMatIdx_4fbe6c3 << 6;
-            const uint32_t a1Value14 = a0Value17 - 0x40;
+            const uint32_t a1Value14 = sym::hdMatStack_512770.address - 0x40;
             const uint64_t s5Value2 = call.reg64(s5);
             const uint32_t a1Value15 = v0Value34 + a1Value14;
-            const uint32_t a0Value18 = v0Value34 + a0Value17;
+            const uint32_t a0Value18 = v0Value34 + sym::hdMatStack_512770.address;
             sdata->hdMatIdx_4fbe6c = hdMatIdx_4fbe6c3;
             call.leave(v0, v0Value34);
             call.leave(v1, hdMatIdx_4fbe6c3);
@@ -2649,8 +2642,7 @@ transformApplied:
 matrixPushed:
     {
         headWords = as<hierrotate>(nodes5Saved)->headWords;
-        const uint64_t v0Value35 = 0 | 0xfffcull;
-        const uint64_t v0Value36 = v0Value35 << 16;
+        const uint64_t v0Value36 = 0xfffcull << 16;
         v0Value37 = headWords & v0Value36;
         call.leave64(v0, v0Value37);
         call.leave64(v1, headWords);
@@ -2674,8 +2666,7 @@ matrixPushed:
         call.leave64(a0, a0Value21);
     }
     {
-        const uint64_t v0Value42 = 0x30000ull | 0xff80ull;
-        v0Value43 = call.reg64(v1) & v0Value42;
+        v0Value43 = call.reg64(v1) & 0x3ff80ull;
         call.leave64(v0, v0Value43);
     }
     if (v0Value43 == 0)
@@ -2688,14 +2679,13 @@ matrixPushed:
         const uint64_t v0Value45 = static_cast<uint64_t>(static_cast<int64_t>(v0Value44) >> 32);
         const uint64_t a0Value22 = call.read<uint64_t>(hdCurStack3Saved + 0x28);
         const uint64_t v0Value46 = v0Value45 & 0x7ffull;
-        const uint64_t v1Value29 = 0xfffffffff8000000ull | 0xffffull;
-        const uint64_t a0Value23 = a0Value22 & v1Value29;
+        const uint64_t a0Value23 = a0Value22 & 0xfffffffff800ffffull;
         const uint64_t v0Value47 = v0Value46 << 16;
         const uint64_t a0Value24 = a0Value23 | v0Value47;
         call.write<uint64_t>(hdCurStack3Saved + 0x28, a0Value24);
         const uint32_t childCountHalf = as<hierrotate>(nodes5Saved)->childCountHalf;
         call.leave(v0, childCountHalf);
-        call.leave64(v1, v1Value29);
+        call.leave64(v1, 0xfffffffff800ffffull);
         call.leave64(a0, a0Value24);
     }
     call.leave(s0, nodeIndex + 1);
@@ -2740,8 +2730,7 @@ type6:
         call.leave64(a0, a0Value28);
     }
     {
-        const uint64_t v0Value51 = 0x30000ull | 0xff80ull;
-        v0Value52 = call.reg64(v1) & v0Value51;
+        v0Value52 = call.reg64(v1) & 0x3ff80ull;
         hdCurStack6 = call.reg(s7) + 0x2730;
         call.leave64(v0, v0Value52);
         call.leave(a1, hdCurStack6);
@@ -2751,9 +2740,8 @@ type6:
         const uint32_t v0Value53 = call.reg(v1) >> 7;
         const uint64_t nodeFields4 = as<HdCurStack>(hdCurStack6)->nodeFields;
         const uint64_t v0Value54 = wide(v0Value53) & 0x7ffull;
-        const uint64_t a0Value29 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value55 = v0Value54 << 16;
-        const uint64_t v1Value33 = nodeFields4 & a0Value29;
+        const uint64_t v1Value33 = nodeFields4 & 0xfffffffff800ffffull;
         const uint64_t nodeFields11 = v1Value33 | v0Value55;
         as<HdCurStack>(hdCurStack6)->nodeFields = nodeFields11;
     }
@@ -2815,8 +2803,7 @@ type31:
         call.leave64(a0, a0Value35);
     }
     {
-        const uint64_t v0Value59 = 0x30000ull | 0xff80ull;
-        v0Value60 = call.reg64(v1) & v0Value59;
+        v0Value60 = call.reg64(v1) & 0x3ff80ull;
         a1Value19 = call.reg(s7) + 0x2730;
         call.leave64(v0, v0Value60);
         call.leave(a1, a1Value19);
@@ -2826,13 +2813,12 @@ type31:
         const uint32_t v0Value61 = call.reg(v1) >> 7;
         const uint64_t v1Value39 = call.read<uint64_t>(a1Value19 + 0x28);
         const uint64_t v0Value62 = wide(v0Value61) & 0x7ffull;
-        const uint64_t a0Value36 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value63 = v0Value62 << 16;
-        const uint64_t v1Value40 = v1Value39 & a0Value36;
+        const uint64_t v1Value40 = v1Value39 & 0xfffffffff800ffffull;
         const uint64_t v1Value41 = v1Value40 | v0Value63;
         call.write<uint64_t>(a1Value19 + 0x28, v1Value41);
         call.leave64(v0, v0Value63);
-        call.leave64(a0, a0Value36);
+        call.leave64(a0, 0xfffffffff800ffffull);
     }
     // type: a3 HierTableSwitch
     choice = as<HierTableSwitch>(hierTableSwitch)->choice;
@@ -2945,7 +2931,6 @@ nodesDone:
         const uint64_t a3Value4 = a3Value3 << 16;
         const uint64_t a3Value5 = a3Value4 | 0xffffull;
         const uint64_t v0Value69 = static_cast<uint64_t>(static_cast<int64_t>(nodeFields6) >> 32);
-        const uint64_t t1Value = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value70 = v0Value69 & 0x3fffull;
         const uint64_t v1Value42 = nodeFields7 & a3Value5;
         const uint64_t a0Value38 = nodeFields6 << 16;
@@ -2954,7 +2939,7 @@ nodesDone:
         const uint64_t a0Value40 = a0Value39 & 0x7ffull;
         const uint64_t v1Value43 = v1Value42 | v0Value71;
         const uint64_t a0Value41 = a0Value40 << 16;
-        const uint64_t v1Value44 = v1Value43 & t1Value;
+        const uint64_t v1Value44 = v1Value43 & 0xfffffffff800ffffull;
         const uint32_t animInst = as<HdCurStack>(hdCurStack2)->animInst;
         const uint64_t nodeFields12 = v1Value44 | a0Value41;
         as<HdStack>(sym::hdStack_5101b0.address)->nodeFields = nodeFields12;
@@ -2972,7 +2957,7 @@ nodesDone:
         call.leave(a2, a2Value4);
         call.leave(a3, 1);
         call.leave(t0, animInst);
-        call.leave64(t1, t1Value);
+        call.leave64(t1, 0xfffffffff800ffffull);
         call.leave(s0, s0Value14);
     }
     if (call.callGuest(8, kHdPush, kRestPushed)) return;
@@ -3284,8 +3269,7 @@ sphereTested:
         call.leave(a2, word4);
     }
     {
-        const uint64_t v0Value8 = 0x30000ull | 0xff80ull;
-        v0Value9 = call.reg64(a2) & v0Value8;
+        v0Value9 = call.reg64(a2) & 0x3ff80ull;
         hdCurStack3 = call.reg(s5) + 0x2730;
         call.leave64(v0, v0Value9);
         call.leave(a1, hdCurStack3);
@@ -3295,14 +3279,13 @@ sphereTested:
         const uint32_t v0Value10 = call.reg(a2) >> 7;
         const uint64_t nodeFields2 = as<HdCurStack>(hdCurStack3)->nodeFields;
         const uint64_t v0Value11 = wide(v0Value10) & 0x7ffull;
-        const uint64_t a0Value5 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value12 = v0Value11 << 16;
-        const uint64_t v1Value5 = nodeFields2 & a0Value5;
+        const uint64_t v1Value5 = nodeFields2 & 0xfffffffff800ffffull;
         const uint64_t nodeFields6 = v1Value5 | v0Value12;
         as<HdCurStack>(hdCurStack3)->nodeFields = nodeFields6;
         call.leave64(v0, v0Value12);
         call.leave64(v1, nodeFields6);
-        call.leave64(a0, a0Value5);
+        call.leave64(a0, 0xfffffffff800ffffull);
     }
     call.leave(a2, call.reg(s5) + 0x2730);
     if (wide(a3Value) == 0)
@@ -3369,8 +3352,7 @@ offsetDone:
         call.leave(a0, word6);
     }
     {
-        const uint64_t v0Value16 = 0x30000ull | 0xff80ull;
-        v0Value17 = call.reg64(a0) & v0Value16;
+        v0Value17 = call.reg64(a0) & 0x3ff80ull;
         a1Value4 = call.reg(s0) - 0x10;
         call.leave64(v0, v0Value17);
         call.leave(a1, a1Value4);
@@ -3380,13 +3362,12 @@ offsetDone:
         const uint32_t v0Value18 = call.reg(a0) >> 7;
         const uint64_t v1Value10 = call.read<uint64_t>(a1Value4 + 0x28);
         const uint64_t v0Value19 = wide(v0Value18) & 0x7ffull;
-        const uint64_t a0Value10 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value20 = v0Value19 << 16;
-        const uint64_t v1Value11 = v1Value10 & a0Value10;
+        const uint64_t v1Value11 = v1Value10 & 0xfffffffff800ffffull;
         const uint64_t v1Value12 = v1Value11 | v0Value20;
         call.write<uint64_t>(a1Value4 + 0x28, v1Value12);
         call.leave64(v1, v1Value12);
-        call.leave64(a0, a0Value10);
+        call.leave64(a0, 0xfffffffff800ffffull);
     }
     call.leave(v0, call.reg(s0) - 0x10);
     if (wide(a3Value2) == 0)
@@ -3463,8 +3444,7 @@ transformApplied:
 matrixPushed:
     {
         const uint32_t firstChild3 = as<hierrotate>(call.reg(s1))->firstChild;
-        const uint64_t v0Value23 = 0 | 0xfffcull;
-        const uint64_t v0Value24 = v0Value23 << 16;
+        const uint64_t v0Value24 = 0xfffcull << 16;
         const uint32_t childCountHalf2 = as<hierrotate>(call.reg(s1))->childCountHalf;
         const uint32_t v1Value14 = call.read<uint16_t>(sym::hdMatIdx_4fbe6c);
         as<HdTraverseFrame>(call.sp())->nextSibling = firstChild3;
@@ -3497,8 +3477,7 @@ matrixPushed:
         call.leave64(a0, a0Value16);
     }
     {
-        const uint64_t v0Value30 = 0x30000ull | 0xff80ull;
-        v0Value31 = call.reg64(v1) & v0Value30;
+        v0Value31 = call.reg64(v1) & 0x3ff80ull;
         call.leave64(v0, v0Value31);
     }
     if (v0Value31 != 0)
@@ -3507,13 +3486,12 @@ matrixPushed:
         const uint64_t v0Value33 = static_cast<uint64_t>(static_cast<int64_t>(v0Value32) >> 32);
         const uint64_t a0Value17 = call.read<uint64_t>(hdCurStack2Saved + 0x28);
         const uint64_t v0Value34 = v0Value33 & 0x7ffull;
-        const uint64_t v1Value19 = 0xfffffffff8000000ull | 0xffffull;
-        const uint64_t a0Value18 = a0Value17 & v1Value19;
+        const uint64_t a0Value18 = a0Value17 & 0xfffffffff800ffffull;
         const uint64_t v0Value35 = v0Value34 << 16;
         const uint64_t a0Value19 = a0Value18 | v0Value35;
         call.write<uint64_t>(hdCurStack2Saved + 0x28, a0Value19);
         call.leave64(v0, v0Value35);
-        call.leave64(v1, v1Value19);
+        call.leave64(v1, 0xfffffffff800ffffull);
     }
     call.leave(a0, call.reg(s1) + 0x54);
     if (wide(a3Value3) == 0)
@@ -3559,8 +3537,7 @@ type6:
         call.leave64(a0, a0Value23);
     }
     {
-        const uint64_t v0Value39 = 0x30000ull | 0xff80ull;
-        v0Value40 = call.reg64(v1) & v0Value39;
+        v0Value40 = call.reg64(v1) & 0x3ff80ull;
         a1Value9 = call.reg(s5) + 0x2730;
         call.leave64(v0, v0Value40);
         call.leave(a1, a1Value9);
@@ -3570,12 +3547,11 @@ type6:
         const uint32_t v0Value41 = call.reg(v1) >> 7;
         const uint64_t v1Value22 = call.read<uint64_t>(a1Value9 + 0x28);
         const uint64_t v0Value42 = wide(v0Value41) & 0x7ffull;
-        const uint64_t a0Value24 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value43 = v0Value42 << 16;
-        const uint64_t v1Value23 = v1Value22 & a0Value24;
+        const uint64_t v1Value23 = v1Value22 & 0xfffffffff800ffffull;
         const uint64_t v1Value24 = v1Value23 | v0Value43;
         call.write<uint64_t>(a1Value9 + 0x28, v1Value24);
-        call.leave64(a0, a0Value24);
+        call.leave64(a0, 0xfffffffff800ffffull);
     }
     {
         const uint32_t selected = as<hierswitch>(call.reg(s1))->selected;
@@ -3615,8 +3591,7 @@ type31:
         call.leave64(a0, a0Value28);
     }
     {
-        const uint64_t v0Value50 = 0x30000ull | 0xff80ull;
-        v0Value51 = call.reg64(v1) & v0Value50;
+        v0Value51 = call.reg64(v1) & 0x3ff80ull;
         a1Value11 = call.reg(s5) + 0x2730;
         call.leave64(v0, v0Value51);
         call.leave(a1, a1Value11);
@@ -3626,12 +3601,11 @@ type31:
         const uint32_t v0Value52 = call.reg(v1) >> 7;
         const uint64_t v1Value27 = call.read<uint64_t>(a1Value11 + 0x28);
         const uint64_t v0Value53 = wide(v0Value52) & 0x7ffull;
-        const uint64_t a0Value29 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value54 = v0Value53 << 16;
-        const uint64_t v1Value28 = v1Value27 & a0Value29;
+        const uint64_t v1Value28 = v1Value27 & 0xfffffffff800ffffull;
         const uint64_t v1Value29 = v1Value28 | v0Value54;
         call.write<uint64_t>(a1Value11 + 0x28, v1Value29);
-        call.leave64(a0, a0Value29);
+        call.leave64(a0, 0xfffffffff800ffffull);
     }
     // type: s1 HierTableSwitch
     choice = as<HierTableSwitch>(call.reg(s1))->choice;
@@ -3677,8 +3651,7 @@ type8:
         call.leave64(a0, a0Value33);
     }
     {
-        const uint64_t v0Value60 = 0x30000ull | 0xff80ull;
-        v0Value61 = call.reg64(v1) & v0Value60;
+        v0Value61 = call.reg64(v1) & 0x3ff80ull;
         a1Value13 = call.reg(s5) + 0x2730;
         call.leave64(v0, v0Value61);
         call.leave(a1, a1Value13);
@@ -3688,9 +3661,8 @@ type8:
         const uint32_t v0Value62 = call.reg(v1) >> 7;
         const uint64_t v1Value32 = call.read<uint64_t>(a1Value13 + 0x28);
         const uint64_t v0Value63 = wide(v0Value62) & 0x7ffull;
-        const uint64_t a0Value34 = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t v0Value64 = v0Value63 << 16;
-        const uint64_t v1Value33 = v1Value32 & a0Value34;
+        const uint64_t v1Value33 = v1Value32 & 0xfffffffff800ffffull;
         const uint64_t v1Value34 = v1Value33 | v0Value64;
         call.write<uint64_t>(a1Value13 + 0x28, v1Value34);
         call.leave64(v1, v1Value34);
@@ -3820,7 +3792,6 @@ TMB_ROUTINE(0x1c6818, "hdPush__FPP9_hierheadiP8_fvectorUiP17_animCharInstance", 
         const uint64_t a0Value3 = a0Value2 << 16;
         const uint64_t a0Value4 = a0Value3 | 0xffffull;
         const uint64_t v1Value2 = nodeFields & a0Value4;
-        const uint64_t a2Value = 0xfffffffff8000000ull | 0xffffull;
         const uint64_t a0Value5 = static_cast<uint64_t>(static_cast<int64_t>(nodeFields2) >> 32);
         a1Value = static_cast<int64_t>(call.reg64(t2)) < 150;
         const uint64_t a0Value6 = a0Value5 & 0x3fffull;
@@ -3830,14 +3801,14 @@ TMB_ROUTINE(0x1c6818, "hdPush__FPP9_hierheadiP8_fvectorUiP17_animCharInstance", 
         const uint64_t v0Value3 = v0Value2 & 0x7ffull;
         const uint64_t v1Value3 = v1Value2 | a0Value7;
         const uint64_t v0Value4 = v0Value3 << 16;
-        const uint64_t v1Value4 = v1Value3 & a2Value;
+        const uint64_t v1Value4 = v1Value3 & 0xfffffffff800ffffull;
         const uint64_t nodeFields3 = v1Value4 | v0Value4;
         as<HdStack>(call.reg(t1))->nodeFields = nodeFields3;
         call.leave64(v0, v0Value4);
         call.leave64(v1, nodeFields3);
         call.leave64(a0, a0Value7);
         call.leave(a1, a1Value);
-        call.leave64(a2, a2Value);
+        call.leave64(a2, 0xfffffffff800ffffull);
     }
     if (wide(a1Value) != 0)
     {
@@ -3904,7 +3875,6 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
             const uint64_t v0Value3 = v0Value2 << 16;
             const uint64_t v0Value4 = v0Value3 | 0xffffull;
             const uint64_t nodeFields = as<HdCurStack>(call.reg(t0))->nodeFields;
-            const uint64_t a1Value3 = 0xfffffffff8000000ull | 0xffffull;
             const uint64_t v1Value2 = nodeId << 32;
             const uint64_t v1Value3 = static_cast<uint64_t>(static_cast<int64_t>(v1Value2) >> 32);
             const uint64_t v1Value4 = v1Value3 & 0x3fffull;
@@ -3912,7 +3882,7 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
             const uint64_t v1Value5 = v1Value4 << 32;
             const uint64_t nodeFields3 = a0Value3 | v1Value5;
             as<HdCurStack>(call.reg(t0))->nodeFields = nodeFields3;
-            const uint64_t a0Value5 = nodeFields3 & a1Value3;
+            const uint64_t a0Value5 = nodeFields3 & 0xfffffffff800ffffull;
             const uint64_t nodeFields2 = as<HdStack>(call.reg(a2))->nodeFields;
             const uint64_t v0Value5 = nodeFields2 << 16;
             const uint64_t v0Value6 = static_cast<uint64_t>(static_cast<int64_t>(v0Value5) >> 32);
@@ -3931,7 +3901,7 @@ TMB_ROUTINE(0x1c68b8, "hdPop__FP8_hdstackPP9_hierhead", leaf, none)
             call.leave(v0, nodeCount2);
             call.leave(v1, matrixIndex);
             call.leave(a0, animInst);
-            call.leave64(a1, a1Value3);
+            call.leave64(a1, 0xfffffffff800ffffull);
         }
         if (wide(nodeCount2) == 0)
         {
@@ -5076,8 +5046,7 @@ matrixPushed:
     }
     {
         const uint32_t firstChild = as<animtransform>(call.reg(s1))->firstChild;
-        const uint64_t v1Value9 = 0 | 0xfffcull;
-        const uint64_t v1Value10 = v1Value9 << 16;
+        const uint64_t v1Value10 = 0xfffcull << 16;
         const uint32_t childCount = as<animtransform>(call.reg(s1))->childCount;
         // type: s5 HierHeadRef
         as<HierHeadRef>(hierHeadRef)->head = firstChild;
@@ -5110,8 +5079,7 @@ matrixPushed:
         call.leave64(a0, headWords2);
     }
     {
-        const uint64_t v0Value8 = 0x30000ull | 0xff80ull;
-        v0Value9 = call.reg64(a0) & v0Value8;
+        v0Value9 = call.reg64(a0) & 0x3ff80ull;
         call.leave64(v0, v0Value9);
     }
     if (v0Value9 != 0)
@@ -5120,8 +5088,7 @@ matrixPushed:
         const uint64_t v0Value11 = static_cast<uint64_t>(static_cast<int64_t>(v0Value10) >> 32);
         const uint64_t v1Value15 = call.read<uint64_t>(call.reg(s3) + 0x28);
         const uint64_t v0Value12 = v0Value11 & 0x7ffull;
-        const uint64_t a0Value8 = 0xfffffffff8000000ull | 0xffffull;
-        const uint64_t v1Value16 = v1Value15 & a0Value8;
+        const uint64_t v1Value16 = v1Value15 & 0xfffffffff800ffffull;
         const uint64_t v0Value13 = v0Value12 << 16;
         const uint64_t v1Value17 = v1Value16 | v0Value13;
         call.write<uint64_t>(call.reg(s3) + 0x28, v1Value17);
@@ -6925,8 +6892,7 @@ depth:
     if (wide(csTest2) != 0)
     {
         {
-            const uint32_t v0Value6 = 0x510000u + 0x130;
-            const uint32_t v0Value7 = call.reg(a2) + v0Value6;
+            const uint32_t v0Value7 = call.reg(a2) + sym::hdTestPtDot.address;
             const uint32_t index = as<HdRayTestFrame>(call.sp())->index;
             f[0] = element<&GameBss::hdTestPtDot>(v0Value7);
             const uint32_t v1Value5 = index << 6;
@@ -7819,19 +7785,18 @@ TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
                 {
                     {
                         const uint32_t v1Value = word >> 18;
-                        const uint32_t a0Value = 0x510000u + 0x2730;
                         const uint64_t a1Value = 0xffffffffffffc000ull << 16;
                         const uint64_t a1Value2 = a1Value | 0xffffull;
                         const uint64_t a1Value3 = a1Value2 << 16;
                         const uint64_t a1Value4 = a1Value3 | 0xffffull;
-                        const uint64_t nodeFields = element<&GameBss::hdCurStack>(a0Value).nodeFields;
+                        const uint64_t nodeFields = element<&GameBss::hdCurStack>(sym::hdCurStack_512730.address).nodeFields;
                         const uint64_t v1Value2 = wide(v1Value) << 32;
                         const uint64_t v0Value2 = nodeFields & a1Value4;
                         const uint64_t v0Value3 = v0Value2 | v1Value2;
-                        element<&GameBss::hdCurStack>(a0Value).nodeFields = v0Value3;
+                        element<&GameBss::hdCurStack>(sym::hdCurStack_512730.address).nodeFields = v0Value3;
                         call.leave64(v0, v0Value3);
                         call.leave64(v1, v1Value2);
-                        call.leave(a0, a0Value);
+                        call.leave(a0, sym::hdCurStack_512730.address);
                         call.leave64(a1, a1Value4);
                     }
                     call.leave(v1, call.read<uint32_t>(call.reg(next)));
@@ -7839,8 +7804,7 @@ TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
             noHighBits:
                 {
                     word2 = as<hierhead>(call.reg(v1))->word;
-                    const uint64_t v0Value4 = 0x30000ull | 0xff80ull;
-                    v0Value5 = wide(word2) & v0Value4;
+                    v0Value5 = wide(word2) & 0x3ff80ull;
                     call.leave64(v0, v0Value5);
                     call.leave(v1, word2);
                     call.leave(a1, 0x510000);
@@ -7848,18 +7812,16 @@ TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
                 if (v0Value5 != 0)
                 {
                     const uint32_t v1Value3 = word2 >> 7;
-                    const uint32_t a1Value5 = 0x510000u + 0x2730;
                     const uint64_t v1Value4 = wide(v1Value3) & 0x7ffull;
-                    const uint64_t nodeFields2 = element<&GameBss::hdCurStack>(a1Value5).nodeFields;
-                    const uint64_t a0Value2 = 0xfffffffff8000000ull | 0xffffull;
+                    const uint64_t nodeFields2 = element<&GameBss::hdCurStack>(sym::hdCurStack_512730.address).nodeFields;
                     const uint64_t v1Value5 = v1Value4 << 16;
-                    const uint64_t v0Value6 = nodeFields2 & a0Value2;
+                    const uint64_t v0Value6 = nodeFields2 & 0xfffffffff800ffffull;
                     const uint64_t v0Value7 = v0Value6 | v1Value5;
-                    element<&GameBss::hdCurStack>(a1Value5).nodeFields = v0Value7;
+                    element<&GameBss::hdCurStack>(sym::hdCurStack_512730.address).nodeFields = v0Value7;
                     call.leave64(v0, v0Value7);
                     call.leave64(v1, v1Value5);
-                    call.leave64(a0, a0Value2);
-                    call.leave(a1, a1Value5);
+                    call.leave64(a0, 0xfffffffff800ffffull);
+                    call.leave(a1, sym::hdCurStack_512730.address);
                 }
             takeLevel:
                 call.leave(a0, call.reg(node) + call.reg(levelOffset));

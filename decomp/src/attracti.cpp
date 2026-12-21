@@ -892,22 +892,19 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint32_t v0Value = game + 0x1b0000u;
-        const uint64_t a0Value = 0x150000ull | 0xba50ull;
-        const uint64_t v1Value = 0x150000ull | 0x91b0ull;
-        v1Value2 = game + static_cast<uint32_t>(v1Value);
-        const uint32_t s5Value = game + static_cast<uint32_t>(a0Value);
+        v1Value2 = game + 0x1591b0u;
+        const uint32_t s5Value = game + 0x15ba50u;
         level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
         // dbFilenames_234d88;
-        const uint64_t a3Value = 0x150000ull | 0x5290ull;
         const uint32_t s4Value = v1Value2 + 0x27e0;
         v0Value2 = static_cast<int64_t>(wide(level)) < 22;
-        s0Value = game + static_cast<uint32_t>(a3Value);
+        s0Value = game + 0x155290u;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value2);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, 0x15ba50ull);
         call.leave(a1, sym::dbFilenames_234d88.address);
         call.leave(a2, 0x15);
-        call.leave64(a3, a3Value);
+        call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
         call.leave(s0, s0Value);
         call.leave(s4, s4Value);
@@ -961,19 +958,17 @@ clearPoint:
     }
     {
         const uint64_t s2Value = call.reg64(s2);
-        const uint64_t a1Value3 = 0x900000ull | 0x3c00ull;
         call.leave64(a0, s2Value);
-        call.leave64(a1, a1Value3);
+        call.leave64(a1, 0x903c00ull);
         call.leave(a2, 0xc0);
     }
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts)) return;
 afterCopyStarts:
     {
-        const uint64_t s0Value2 = 0x900000ull | 0x6240ull;
         const uint32_t v0Value3 = call.reg(s2) + 0xbe;
         call.leave(v0, v0Value3);
         call.leave(a1, 0x2f);
-        call.leave64(s0, s0Value2);
+        call.leave64(s0, 0x906240ull);
     }
     while (true)
     {
@@ -1091,9 +1086,8 @@ countStarts:
 afterAttractiCountStartPoints2:
     {
         const uint64_t s3Value2 = call.reg64(s3);
-        const uint64_t a1Value7 = 0x900000ull | 0x3cc0ull;
         call.leave64(a0, s3Value2);
-        call.leave64(a1, a1Value7);
+        call.leave64(a1, 0x903cc0ull);
         call.leave(a2, 0x2580);
     }
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups)) return;
@@ -1202,22 +1196,19 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint32_t v0Value = game + 0x1b0000u;
-        const uint64_t a0Value = 0x150000ull | 0xba50ull;
-        const uint64_t v1Value = 0x150000ull | 0x91b0ull;
-        v1Value2 = game + static_cast<uint32_t>(v1Value);
+        v1Value2 = game + 0x1591b0u;
         // type: v0Value TheGame 0x1b0000
         level = fieldAt<&TheGame::level>(v0Value + 0x3db0);
-        const uint32_t s4Value = game + static_cast<uint32_t>(a0Value);
+        const uint32_t s4Value = game + 0x15ba50u;
         // dbFilenames_234d88;
-        const uint64_t a3Value = 0x150000ull | 0x5290ull;
         v0Value2 = static_cast<int64_t>(wide(level)) < 22;
-        const uint32_t s0Value = game + static_cast<uint32_t>(a3Value);
+        const uint32_t s0Value = game + 0x155290u;
         call.leave(v0, v0Value2);
         call.leave(v1, v1Value2);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, 0x15ba50ull);
         call.leave(a1, sym::dbFilenames_234d88.address);
         call.leave(a2, 0x15);
-        call.leave64(a3, a3Value);
+        call.leave64(a3, 0x155290ull);
         call.leave(t0, level);
         call.leave(s0, s0Value);
         call.leave(s4, s4Value);
@@ -1259,8 +1250,7 @@ clearStart:
     }
     {
         const uint64_t s1Value = call.reg64(s1);
-        const uint64_t a0Value3 = 0x900000ull | 0x3c00ull;
-        call.leave64(a0, a0Value3);
+        call.leave64(a0, 0x903c00ull);
         call.leave64(a1, s1Value);
         call.leave(a2, 0xc0);
     }
@@ -1268,8 +1258,7 @@ clearStart:
 afterCopyStarts:
     {
         const uint64_t s2Value2 = call.reg64(s2);
-        const uint64_t a0Value4 = 0x900000ull | 0x3cc0ull;
-        call.leave64(a0, a0Value4);
+        call.leave64(a0, 0x903cc0ull);
         call.leave64(a1, s2Value2);
         call.leave(a2, 0x2580);
         call.leave(s1, 0x900000);
@@ -1278,11 +1267,10 @@ afterCopyStarts:
 afterCopyGroups:
     {
         const uint64_t s1Value2 = call.reg64(s1) | 0x6240ull;
-        const uint64_t s0Value2 = 0x900000ull | 0x6300ull;
         const uint32_t v0Value3 = call.reg(s3) + 0xbe;
         call.leave(v0, v0Value3);
         call.leave(v1, 0x2f);
-        call.leave64(s0, s0Value2);
+        call.leave64(s0, 0x906300ull);
         call.leave64(s1, s1Value2);
     }
     while (true)
@@ -1308,8 +1296,7 @@ afterCopyGroupIndex:
 afterCopyGroupData:
     {
         const uint64_t a0Value5 = call.reg64(sp);
-        const uint64_t a2Value2 = 0xffffffffff700000ull | 0x7080ull;
-        const uint32_t a2Value3 = call.reg(s1) + static_cast<uint32_t>(a2Value2);
+        const uint32_t a2Value3 = call.reg(s1) + 0xff707080u;
         call.leave64(a0, a0Value5);
         call.leave(a1, 0x900000);
         call.leave(a2, a2Value3);

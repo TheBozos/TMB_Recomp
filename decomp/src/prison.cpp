@@ -513,14 +513,13 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     case 0:
         call.open64(0xa0, {{s1, 0x60}, {s2, 0x70}, {s0, 0x50}, {ra, 0x80}});
         {
-            const uint64_t a1Value = 0;
             const uint64_t a0Value = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value);
             call.write<uint32_t>(call.sp() + kF21, f[21]);
             call.write<uint32_t>(call.sp() + kF20, f[20]);
             const uint64_t a0Value2 = call.reg64(sp);
             call.leave64(a0, a0Value2);
-            call.leave64(a1, a1Value);
+            call.leave64(a1, 0ull);
             call.leave(a2, 0x10);
             call.leave64(s1, a0Value);
         }
@@ -646,20 +645,18 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     f[4] = call.read<uint32_t>(0x4f8d78); // 1997.5
     f[5] = bozo::fadd(ctx, f[7], f[5]);
     f[1] = bozo::fadd(ctx, f[7], f[1]);
-    const uint32_t starb = sym::starbWave_24cb40.address;
-    const uint32_t port = sym::portWave_24cb30.address;
     // type: starb FVector
     // type: port FVector
-    as<FVector>(starb)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(sym::starbWave_24cb40.address)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[4] = bozo::fsub(ctx, f[4], f[7]);
     f[5] = bozo::fsub(ctx, f[5], f[3]);
     f[6] = 0x442f0000u; // 702
-    as<FVector>(port)->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    as<FVector>(port)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(sym::portWave_24cb30.address)->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<FVector>(sym::portWave_24cb30.address)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[4]));
-    as<FVector>(starb)->x = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
-    as<FVector>(starb)->y = std::bit_cast<float>(static_cast<uint32_t>(f[5]));
-    as<FVector>(port)->y = std::bit_cast<float>(static_cast<uint32_t>(f[5]));
+    as<FVector>(sym::starbWave_24cb40.address)->x = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
+    as<FVector>(sym::starbWave_24cb40.address)->y = std::bit_cast<float>(static_cast<uint32_t>(f[5]));
+    as<FVector>(sym::portWave_24cb30.address)->y = std::bit_cast<float>(static_cast<uint32_t>(f[5]));
     const uint32_t starbPartic = call.read<uint32_t>(sym::starbPartic_4fbdf8);
     const uint32_t portPartic = sdata->portPartic_4fbdf4;
     // type: starbPartic Fx
@@ -680,7 +677,7 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     call.leave(at, atValue);
     call.leave(v0, portPartic);
     call.leave(v1, starbPartic);
-    call.leave(a0, port);
+    call.leave(a0, sym::portWave_24cb30.address);
     call.leave(a1, 0x250000u);
 }
 TMB_WAITS(0x157fc0);
@@ -2392,8 +2389,7 @@ replayInit:
 pedsInit:
     {
         const uint32_t game = sdata->game;
-        const uint64_t a0Value3 = 0x190000ull | 0xbe40ull;
-        const uint32_t a0Value4 = game + static_cast<uint32_t>(a0Value3);
+        const uint32_t a0Value4 = game + 0x19be40u;
         call.leave(v0, game);
         call.leave(a0, a0Value4);
         call.leave(a1, 0);
@@ -2405,11 +2401,10 @@ pickupsHidden:
 soundInit:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t v0Value = 0x190000ull | 0x8000ull;
-        const uint32_t v1Value = game2 + static_cast<uint32_t>(v0Value);
+        const uint32_t v1Value = game2 + 0x198000u;
         // type: v1Value TheGame 0x198000
         fieldAt<&HealthStands::healthStandCount>(v1Value + 0x60c0) = 1u;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x198000ull);
         call.leave(v1, v1Value);
         call.leave(a0, 1);
     }
@@ -2551,8 +2546,7 @@ readGame:
     call.leave(v1, sdata->game);
 mode:
     {
-        const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value2 = call.reg(v1) + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = call.reg(v1) + 0x1a8000u;
         // type: v0Value2 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
         call.leave(v0, v0Value2);
@@ -2642,8 +2636,7 @@ door:
     }
     {
         game = sdata->game;
-        const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value7 = game + static_cast<uint32_t>(v0Value6);
+        const uint32_t v0Value7 = game + 0x1a8000u;
         as<Prison>(self)->state = 1u;
         // type: v0Value7 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
@@ -2790,8 +2783,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             if (!c)
             {
                 {
-                    const uint64_t v0Value2 = 0x150000ull | 0x5290ull;
-                    const uint32_t attractSystem = game + static_cast<uint32_t>(v0Value2);
+                    const uint32_t attractSystem = game + 0x155290u;
                     // type: attractSystem AttractSystem
                     const uint32_t attractPoint = attractSystem + 0x260;
                     // type: attractPoint AttractPoint
@@ -2803,7 +2795,6 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     as<AttractSystem>(attractPoint2 - 0x280)->points[1].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5du));
                     const uint32_t attractPoint3 = attractSystem + 0x600;
                     // type: attractPoint3 AttractPoint
-                    const uint64_t v1Value = 0x150000ull | 0xba50ull;
                     as<AttractSystem>(attractPoint3 - 0x600)->points[29].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
                     as<AttractSystem>(attractPoint3 - 0x600)->points[29].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x1cu));
                     const uint32_t attractPoint4 = attractSystem + 0x620;
@@ -2819,7 +2810,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     as<AttractSystem>(attractPoint6 - 0xe20)->points[94].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(3u));
                     as<AttractSystem>(attractPoint6 - 0xe20)->points[94].links[2] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x5fu));
                     const uint32_t game2 = sdata->game;
-                    const uint32_t v0Value3 = game2 + static_cast<uint32_t>(v1Value);
+                    const uint32_t v0Value3 = game2 + 0x15ba50u;
                     // type: v0Value3 AttractSystem 0x67c0
                     const uint32_t attractGroup = v0Value3 + 0x4650;
                     // type: attractGroup AttractGroup
@@ -2830,7 +2821,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[2] = 0x30u;
                     as<AttractSystem>(attractGroup2 - 0xafa0)->groups[46].tailFlags[1] = 0x17u;
                     call.leave(v0, v0Value3);
-                    call.leave64(v1, v1Value);
+                    call.leave64(v1, 0x15ba50ull);
                     call.leave(a0, 3);
                     call.leave(a1, 0x17);
                     call.leave(a2, 0x31);
@@ -2850,8 +2841,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             if (!c)
             {
                 {
-                    const uint64_t v0Value4 = 0x150000ull | 0x5290ull;
-                    const uint32_t attractSystem2 = call.reg(a3) + static_cast<uint32_t>(v0Value4);
+                    const uint32_t attractSystem2 = call.reg(a3) + 0x155290u;
                     // type: attractSystem2 AttractSystem
                     const uint32_t attractPoint7 = attractSystem2 + 0x2a0;
                     // type: attractPoint7 AttractPoint
@@ -2863,7 +2853,6 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     as<AttractSystem>(attractPoint8 - 0x2c0)->points[3].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4eu));
                     const uint32_t attractPoint9 = attractSystem2 + 0x660;
                     // type: attractPoint9 AttractPoint
-                    const uint64_t t0Value = 0x150000ull | 0xba50ull;
                     as<AttractSystem>(attractPoint9 - 0x660)->points[32].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(6u));
                     as<AttractSystem>(attractPoint9 - 0x660)->points[32].links[5] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
                     const uint32_t attractPoint10 = attractSystem2 + 0x680;
@@ -2893,7 +2882,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
                     as<AttractSystem>(attractPoint15 - 0x2400)->points[269].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
                     as<AttractSystem>(attractPoint15 - 0x2400)->points[269].links[3] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x4fu));
                     const uint32_t game3 = sdata->game;
-                    const uint32_t v0Value5 = game3 + static_cast<uint32_t>(t0Value);
+                    const uint32_t v0Value5 = game3 + 0x15ba50u;
                     // type: v0Value5 AttractSystem 0x67c0
                     const uint32_t attractGroup3 = v0Value5 + 0x23f0;
                     // type: attractGroup3 AttractGroup
@@ -2989,11 +2978,10 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             as<AttractSystem>(attractPoint16 - 0x2e0)->points[4].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7du));
             const uint32_t attractPoint17 = attractSystem3 + 0x300;
             // type: attractPoint17 AttractPoint
-            const uint64_t v1Value2 = 0x150000ull | 0xba50ull;
             as<AttractSystem>(attractPoint17 - 0x300)->points[5].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(2u));
             as<AttractSystem>(attractPoint17 - 0x300)->points[5].links[1] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x7eu));
             const uint32_t game4 = sdata->game;
-            const uint32_t v0Value7 = game4 + static_cast<uint32_t>(v1Value2);
+            const uint32_t v0Value7 = game4 + 0x15ba50u;
             // type: v0Value7 AttractSystem 0x67c0
             const uint32_t a1Value = v0Value7 + 0x3070;
             const uint32_t a3Value = v0Value7 + 0x3200;
@@ -3511,7 +3499,6 @@ frame:
         as<ElectrocutionPeds>(self)->timer = timer2;
         f[21] = 0x40400000u;
         // s7: s_chairShockOffsets (0x24cd40)
-        const uint32_t s7Value = sym::s_chairShockOffsets.address;
         // type: s7Value GameData 0x18040
         // fp: s_chairShockPoints (0x24ccf0)
         const uint32_t arcEndPtr2 = call.sp() + offsetof(ElectrocutionPedsUpdateFrame, pointX);
@@ -3521,7 +3508,7 @@ frame:
         call.leave(s3, 0);
         call.leave(s4, 5);
         call.leave(s6, 0);
-        call.leave(s7, s7Value);
+        call.leave(s7, sym::s_chairShockOffsets.address);
         offset = call.reg(s7);
         address = sym::s_chairShockPoints.address;
         call.leave(fp, address);
@@ -3619,13 +3606,11 @@ arcValue:
         const uint64_t v0Value6 = call.reg64(v0);
         const uint32_t arcEndPtr = as<ElectrocutionPedsUpdateFrame>(call.sp())->arcEndPtr;
         const uint64_t a1Value = call.reg64(sp);
-        const uint64_t a2Value = 0x40ff0000ull | 0x8080ull;
-        const uint64_t a3Value = 0x40ff0000ull | 0x8080ull;
         call.leave(at, 0x3f000000);
         call.leave(a0, arcEndPtr);
         call.leave64(a1, a1Value);
-        call.leave64(a2, a2Value);
-        call.leave64(a3, a3Value);
+        call.leave64(a2, 0x40ff8080ull);
+        call.leave64(a3, 0x40ff8080ull);
         call.leave64(t0, s0Value);
         call.leave64(t1, v0Value6);
         call.leave(t2, 1);

@@ -375,14 +375,13 @@ afterMathfRotMatrixRPH:
 afterAdd:
     {
         const uint32_t cs5 = as<Blimp>(blimpSaved)->cs;
-        const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
         const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
         // type: cs5 HierCsPool
         const uint32_t epNode = as<HierCsPool>(cs5)->epNode;
         const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
         const uint32_t game = sdata->game;
         const uint32_t word = as<hierhead>(epNode)->word;
-        const uint64_t v1Value = wide(word) & a1Value2;
+        const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
         const uint64_t word2 = v1Value | wide(v0Value2);
         as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
         const uint32_t cs6 = as<Blimp>(blimpSaved)->cs;
@@ -974,9 +973,8 @@ afterHdHatTest:
         afterParticleCreateFx1:
             {
                 const uint32_t game = sdata->game;
-                const uint64_t a0Value7 = 0x1b0000ull | 0x37b0ull;
                 const uint64_t s0Value8 = call.reg64(s0);
-                const uint32_t a0Value8 = game + static_cast<uint32_t>(a0Value7);
+                const uint32_t a0Value8 = game + 0x1b37b0u;
                 call.leave(v1, game);
                 call.leave(a0, a0Value8);
                 call.leave64(a1, s0Value8);

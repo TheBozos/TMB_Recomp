@@ -210,11 +210,9 @@ checkVersion:
     else
     {
         {
-            const uint64_t a1Value3 = 0x7150000ull | 0x2000ull;
-            const uint64_t a2Value = 0x10240000ull | 0x2000ull;
             call.leave(a0, 0x4e74a0u);
-            call.leave64(a1, a1Value3);
-            call.leave64(a2, a2Value);
+            call.leave64(a1, 0x7152000ull);
+            call.leave64(a2, 0x10242000ull);
         }
         if (call.callGuest(8, kPrintf, kConversionReported)) return;
     conversionReported:
@@ -258,15 +256,13 @@ wrongReported:
     goto epilogue;
 groups:
     {
-        const uint32_t pedPointFile = 0x900000u;
         // type: pedPointFile PedPointFile
-        groupCount2 = as<PedPointFile>(pedPointFile)->groupCount;
-        const uint64_t s2Value = 0x900000ull | 0x5ull;
+        groupCount2 = as<PedPointFile>(0x900000u)->groupCount;
         v0Value2 = wide(groupCount2) < 0x15ull;
         fieldAt<&PedWorldManager::groupCount>(call.reg(s1)) = groupCount2;
         call.leave(v0, v0Value2);
         call.leave(v1, groupCount2);
-        call.leave64(s2, s2Value);
+        call.leave64(s2, 0x900005ull);
     }
     if (wide(v0Value2) == 0)
     {

@@ -279,10 +279,9 @@ section2:
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[2] = call.read<uint32_t>(0x4fa868); // 0.05f
         t2Value = call.reg(fp) - 0x7820;
-        const uint64_t v1Value8 = 0 | 0xea60ull;
         element<&GameBss::partWeight>(t5Value + 0x54) = f[2];
         call.leave(v0, 2);
-        call.leave64(v1, v1Value8);
+        call.leave64(v1, 0xea60ull);
         call.leave(a2, 0xc8);
         call.leave(t0, sym::numSections.address);
         call.leave(t1, t1Value);
@@ -688,33 +687,28 @@ TMB_ROUTINE(0x1fc220, "DMARestoreFromScratchPad__FP6QwDataT0i", calls, none)
         kWaitDMA = 0x1fc290
     };
     {
-        const uint64_t a3Value = 0x10000000ull | 0xe020ull;
-        const uint64_t v0Value = 0xffffffffffff0000ull | 0xfc00ull;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0xfffffffffffffc00ull);
         call.leave(v1, 0x10000000);
-        call.leave64(a3, a3Value);
+        call.leave64(a3, 0x1000e020ull);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a3), call.reg(v0)); // D_PCR
     call.leave(ch8Bit, 0x100);
     call.leave64(v1, call.reg64(v1) | 0xe010ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(ch8Bit)); // D_STAT
     {
-        const uint64_t v0Value2 = 0x10000000ull | 0xd010ull;
-        call.leave64(v0, v0Value2);
+        call.leave64(v0, 0x1000d010ull);
         call.leave(v1, 0x10000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a1)); // D8_MADR
     call.leave64(v1, call.reg64(v1) | 0xd020ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a2)); // D8_QWC
     {
-        const uint64_t v0Value3 = 0x10000000ull | 0xd080ull;
-        call.leave64(v0, v0Value3);
+        call.leave64(v0, 0x1000d080ull);
         call.leave(v1, 0x70000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D8_SADR
     {
-        const uint64_t a0Value = 0x10000000ull | 0xd000ull;
-        call.leave64(a0, a0Value);
+        call.leave64(a0, 0x1000d000ull);
     }
     call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(a3))); // D_PCR
     call.leave64(v0, call.reg64(v0) | 0x100ull);
@@ -759,23 +753,20 @@ TMB_ROUTINE(0x1fc198, "DMAToScratchPad__FP6QwDatai", calls, none)
     call.leave(a2, 0x200);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a2)); // D_STAT
     {
-        const uint64_t v0Value = 0x10000000ull | 0xd410ull;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x1000d410ull);
         call.leave(v1, 0x10000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // D9_MADR
     call.leave64(v1, call.reg64(v1) | 0xd420ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a1)); // D9_QWC
     {
-        const uint64_t v0Value2 = 0x10000000ull | 0xd480ull;
-        call.leave64(v0, v0Value2);
+        call.leave64(v0, 0x1000d480ull);
         call.leave(v1, 0x70000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D9_SADR
     {
-        const uint64_t a0Value = 0x10000000ull | 0xd400ull;
         call.leave(v1, 0x101);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, 0x1000d400ull);
     }
     call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(pcr))); // D_PCR
     call.leave64(v0, call.reg64(v0) | 0x200ull);
@@ -833,11 +824,10 @@ TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
     }
     call.open64(0x90, {{chain, 0x70}, {x, 0x60}, {strip, 0x30}, {image, 0x20}, {ra, 0x80}, {yShifted, 0x50}, {strips, 0x40}, {s1, 0x10}, {s0, 0}});
     {
-        const uint64_t v0Value = 0x1200000ull | 0x4ull;
         // type: v0Value BlitFile 0x4
         const uint32_t a1Value = call.reg(a1) << 2;
-        a1Value2 = a1Value + static_cast<uint32_t>(v0Value);
-        call.leave64(v0, v0Value);
+        a1Value2 = a1Value + 0x1200004u;
+        call.leave64(v0, 0x1200004ull);
         call.leave(a0, 0x1200000);
         call.leave(a1, a1Value2);
     }
@@ -893,8 +883,7 @@ stripSet:
         const uint32_t dmaQwc = as<BlitStrip>(call.reg(s0))->dmaQwc;
         const uint64_t imageGifTag = as<BlitStrip>(call.reg(s1) - 0x10)->imageGifTag;
         const uint32_t v0Value2 = dmaQwc - 0x6;
-        const uint64_t a1Value3 = 0xfffffffff3ff0000ull | 0xffffull;
-        const uint64_t a1Value4 = a1Value3 << 16;
+        const uint64_t a1Value4 = 0xfffffffff3ffffffull << 16;
         const uint64_t a1Value5 = a1Value4 | 0xffffull;
         const uint64_t a1Value6 = a1Value5 << 16;
         const uint64_t a1Value7 = a1Value6 | 0xffffull;
@@ -924,10 +913,8 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
     {
-        const uint64_t v1Value6 = 0x10000000ull | 0xa020ull;
-        const uint64_t v0Value4 = 0x7fff0000ull | 0xffffull;
-        call.leave64(v0, v0Value4);
-        call.leave64(v1, v1Value6);
+        call.leave64(v0, 0x7fffffffull);
+        call.leave64(v1, 0x1000a020ull);
         call.leave(a0, 0x10000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
@@ -935,14 +922,12 @@ synced:
     call.leave64(a0, call.reg64(a0) | 0xa030ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v0)); // D2_TADR
     {
-        const uint64_t v1Value7 = 0x10000000ull | 0xe010ull;
-        call.leave64(v1, v1Value7);
+        call.leave64(v1, 0x1000e010ull);
         call.leave(a0, 4);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
     {
-        const uint64_t v0Value5 = 0x10000000ull | 0xa000ull;
-        call.leave64(v0, v0Value5);
+        call.leave64(v0, 0x1000a000ull);
         call.leave(v1, 0x145);
         call.leave(a0, 0);
         call.leave(a1, 0);
@@ -1004,10 +989,9 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
     }
     call.open64(0xc0, {{s4, 0x60}, {image, 0x50}, {ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {strips, 0x80}, {s5, 0x70}, {strip, 0x40}, {s1, 0x30}, {s0, 0x20}});
     {
-        const uint64_t v0Value = 0x1200000ull | 0x4ull;
         // type: v0Value BlitFile 0x4
         const uint32_t a1Value = call.reg(a1) << 2;
-        const uint32_t a1Value2 = a1Value + static_cast<uint32_t>(v0Value);
+        const uint32_t a1Value2 = a1Value + 0x1200004u;
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a3Value = call.reg64(a3);
         imageOffsets = element<&BlitFile::imageOffsets>(a1Value2);
@@ -1044,16 +1028,14 @@ TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
 setPmode:
     tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(v0));
     {
-        const uint64_t v0Value4 = 0x12000000ull | 0x70ull;
-        call.leave64(v0, v0Value4);
+        call.leave64(v0, 0x12000070ull);
         call.leave(v1, 0x12000000);
         call.leave(a0, 0x1400);
     }
     tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a0)); // GS_DISPFB1
     {
         const uint64_t v1Value = call.reg64(v1) | 0x80ull;
-        const uint64_t v0Value5 = 0x1c0000ull | 0xa00ull;
-        const uint64_t v0Value6 = v0Value5 << 16;
+        const uint64_t v0Value6 = 0x1c0a00ull << 16;
         const uint64_t v0Value7 = v0Value6 | 0x183ull;
         const uint64_t v0Value8 = v0Value7 << 16;
         const uint64_t v0Value9 = v0Value8 | 0x227cull;
@@ -1113,8 +1095,7 @@ stripSet:
         const uint32_t dmaQwc = as<BlitStrip>(call.reg(s0))->dmaQwc;
         const uint64_t imageGifTag = as<BlitStrip>(call.reg(s1) - 0x10)->imageGifTag;
         const uint32_t v1Value2 = dmaQwc - 0x6;
-        const uint64_t a3Value2 = 0xfffffffff3ff0000ull | 0xffffull;
-        const uint64_t a3Value3 = a3Value2 << 16;
+        const uint64_t a3Value3 = 0xfffffffff3ffffffull << 16;
         const uint64_t a3Value4 = a3Value3 | 0xffffull;
         const uint64_t a3Value5 = a3Value4 << 16;
         const uint64_t a3Value6 = a3Value5 | 0xffffull;
@@ -1176,9 +1157,8 @@ setDisplay2:
         const uint64_t a0Value3 = a0Value2 | a2Value6;
         const uint64_t a1Value6 = a1Value5 | t0Value3;
         const uint64_t a3Value7 = wide(display2Y) << 12;
-        const uint64_t v1Value9 = 0x12000000ull | 0x90ull;
         call.leave(v0, 0x12000000);
-        call.leave64(v1, v1Value9);
+        call.leave64(v1, 0x12000090ull);
         call.leave64(a0, a0Value3);
         call.leave64(a1, a1Value6);
         call.leave64(a2, a2Value6);
@@ -1198,9 +1178,8 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
     {
-        const uint64_t v1Value10 = 0x10000000ull | 0xa020ull;
         call.leave(v0, 0x7fff0000);
-        call.leave64(v1, v1Value10);
+        call.leave64(v1, 0x1000a020ull);
         call.leave(a0, 0x10000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
@@ -1216,14 +1195,12 @@ synced:
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v0)); // D2_TADR
     {
-        const uint64_t v1Value11 = 0x10000000ull | 0xe010ull;
-        call.leave64(v1, v1Value11);
+        call.leave64(v1, 0x1000e010ull);
         call.leave(a0, 4);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
     {
-        const uint64_t v0Value19 = 0x10000000ull | 0xa000ull;
-        call.leave64(v0, v0Value19);
+        call.leave64(v0, 0x1000a000ull);
         call.leave(v1, 0x145);
         call.leave(a0, 0);
     }
@@ -1381,23 +1358,22 @@ tag:
             const uint32_t a1Value2 = a1Value << 4;
             const uint32_t a0Value4 = call.reg(t4) + 0x30;
             element<&GameData::loadbarBuf>(call.reg(t4)).corner1X = a1Value2;
-            const uint64_t t0Value = 0xff0000ull | 0xffffull;
             const uint32_t a2Value2 = a2Value << 4;
-            element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Z = static_cast<uint32_t>(t0Value);
+            element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Z = 0xffffffu;
             element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1Y = a2Value2;
             const uint32_t t6Value = t7Value << 4;
             element<&GameData::loadbarBuf>(a0Value4 - 0x30).corner1W = 0;
             const uint32_t t5Value = t8Value << 4;
             element<&GameData::loadbarBuf>(call.reg(t4)).corner0X = t6Value;
             element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Y = t5Value;
-            element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Z = static_cast<uint32_t>(t0Value);
+            element<&GameData::loadbarBuf>(a3Value - 0x20).corner0Z = 0xffffffu;
             call.leave(v0, 0x80);
             call.leave(v1, v1Value4);
             call.leave(a0, a0Value4);
             call.leave(a1, a1Value2);
             call.leave(a2, a2Value2);
             call.leave(a3, a3Value);
-            call.leave64(t0, t0Value);
+            call.leave64(t0, 0xffffffull);
             call.leave(t1, 0x13);
             call.leave(t2, 6);
             call.leave(t3, 0x10);
@@ -1434,17 +1410,16 @@ bar:
         const uint32_t t3Value = s0Value2 << 4;
         as<LoadbarBuf>(loadbarBuf5 - 0x10)->colorB = 0xdu;
         const uint32_t v0Value6 = call.reg(t7) + v0Value5;
-        const uint64_t corner0Z = 0xff0000ull | 0xffffull;
         const uint32_t loadbarBuf4 = t3Value + call.reg(t4);
         as<LoadbarBuf>(loadbarBuf2 - 0x20)->barWidth = call.reg(s2);
         const uint32_t corner1X = v0Value6 << 4;
         as<LoadbarBuf>(loadbarBuf2 - 0x20)->corner0X = call.reg(t6);
         as<LoadbarBuf>(loadbarBuf2 - 0x20)->corner0Y = call.reg(t5);
-        as<LoadbarBuf>(loadbarBuf2 - 0x20)->corner0Z = static_cast<uint32_t>(corner0Z);
+        as<LoadbarBuf>(loadbarBuf2 - 0x20)->corner0Z = 0xffffffu;
         as<LoadbarBuf>(loadbarBuf4 - 0x30)->corner1X = corner1X;
         call.leave(v0, corner1X);
         call.leave(a0, loadbarBuf2);
-        call.leave64(a1, corner0Z);
+        call.leave64(a1, 0xffffffull);
         call.leave(a2, 0x80);
         call.leave(a3, 0x4c);
         call.leave(t0, 0x1a);
@@ -1472,12 +1447,11 @@ barEnd:
         const uint32_t loadbarBuf3 = call.reg(s4) - 0x11d0; // loadbarBuf
         as<LoadbarBuf>(call.reg(t2) - 0x30)->corner1Y = corner1Y;
         const uint32_t loadbarBuf6 = call.reg(t3) + loadbarBuf3;
-        const uint64_t corner1Z = 0xff0000ull | 0xffffull;
         as<LoadbarBuf>(loadbarBuf6 - 0x30)->corner1W = 0;
-        as<LoadbarBuf>(loadbarBuf6 - 0x30)->corner1Z = static_cast<uint32_t>(corner1Z);
+        as<LoadbarBuf>(loadbarBuf6 - 0x30)->corner1Z = 0xffffffu;
         const uint32_t qwordCount = call.reg(s0) + 1;
         as<LoadbarBuf>(loadbarBuf3)->qwordCount = qwordCount;
-        call.leave64(v0, corner1Z);
+        call.leave64(v0, 0xffffffull);
         call.leave(v1, loadbarBuf6);
         call.leave(a0, 0);
         call.leave(s0, qwordCount);
@@ -1495,8 +1469,8 @@ flushed:
         if (call.callGuest(8, kSceGsSyncPath, kSend)) return;
     send:
         {
-            const uint64_t v1Value8 = 0x10000000ull | 0xa020ull; // kD2Qwc
-            const uint64_t a0Value8 = 0x10000000ull | 0xa010ull; // kD2Madr
+            const uint64_t v1Value8 = 0x1000a020ull; // kD2Qwc
+            const uint64_t a0Value8 = 0x1000a010ull; // kD2Madr
             call.leave64(v1, v1Value8);
             call.leave64(a0, a0Value8);
         }

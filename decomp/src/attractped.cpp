@@ -3800,8 +3800,7 @@ measured:
         if (call.reg64(v1) != 0x40ull)
             goto maybeRandom;
         {
-            const uint64_t v0Value7 = 0 | 0x8000ull;
-            const uint64_t v0Value8 = v0Value7 << 25;
+            const uint64_t v0Value8 = 0x8000ull << 25;
             v0Value9 = call.reg64(a0) & v0Value8;
             call.leave64(v0, v0Value9);
         }
@@ -4636,8 +4635,7 @@ measured:
         if (call.reg64(v1) != 0x40ull)
             goto maybeRandom;
         {
-            const uint64_t v0Value11 = 0 | 0x8000ull;
-            const uint64_t v0Value12 = v0Value11 << 25;
+            const uint64_t v0Value12 = 0x8000ull << 25;
             v0Value13 = call.reg64(a0) & v0Value12;
             call.leave64(v0, v0Value13);
         }
@@ -5572,7 +5570,6 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
     }
     call.open64(0x90, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0x70}, {s1, 0x30}});
     {
-        const uint64_t v0Value = 0x150000ull | 0x560ull;
         const uint64_t attractPed = call.reg64(a0);
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t a1Value = call.reg64(a1);
@@ -5580,8 +5577,8 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
         as<AttractPedTakeHitFrame>(call.sp())->savedF20 = f[20];
         const uint32_t game = sdata->game;
         down = as<AttractPed>(static_cast<uint32_t>(attractPed))->down;
-        const uint32_t a1Value2 = game + static_cast<uint32_t>(v0Value);
-        call.leave64(v0, v0Value);
+        const uint32_t a1Value2 = game + 0x150560u;
+        call.leave64(v0, 0x150560ull);
         call.leave(v1, down);
         call.leave(a0, game);
         call.leave(a1, a1Value2);
@@ -5635,8 +5632,7 @@ modeOne:
             goto plainHit;
     }
     {
-        const uint64_t v0Value2 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+        const uint32_t v0Value3 = call.reg(a1) + 0x1a8000u;
         // type: v0Value3 TheGame 0x1a8000
         active = fieldAt<&BurnMan::active>(v0Value3 + 0x2ce0);
         call.leave(v0, v0Value3);
@@ -5662,8 +5658,7 @@ modeTwo:
     call.leave(v0, 0x1a0000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x2d00u));
     {
-        const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value5 = game5 + static_cast<uint32_t>(v0Value4);
+        const uint32_t v0Value5 = game5 + 0x1a8000u;
         // type: v0Value5 TheGame 0x1a8000
         active2 = fieldAt<&BurnMan::active>(v0Value5 + 0x2ce0);
         const uint32_t s1Value2 = game5 + call.reg(v1);
@@ -5840,12 +5835,10 @@ debrisCheck:
             const uint32_t pedestrian3 = as<AttractPed>(attractPedSaved)->pedestrian;
             // type: pedestrian3 Pedestrian
             const uint32_t game3 = sdata->game;
-            const uint64_t v0Value6 = 0x190000ull | 0xc20ull;
             const uint32_t cs3 = as<Pedestrian>(pedestrian3)->cs;
-            const uint64_t v1Value = 0 | 0x8000ull;
-            const uint32_t v0Value7 = game3 + static_cast<uint32_t>(v0Value6);
+            const uint32_t v0Value7 = game3 + 0x190c20u;
             f[12] = 0;
-            const uint32_t v0Value8 = v0Value7 + static_cast<uint32_t>(v1Value);
+            const uint32_t v0Value8 = v0Value7 + 0x8000u;
             // type: v0Value8 TheGame 0x198c20
             const uint32_t a3Value3 = cs3 + 0x60;
             const uint32_t halDebrisNode = fieldAt<&TheGame::halDebrisNode>(v0Value8 + 0x2fa0);
@@ -5854,7 +5847,7 @@ debrisCheck:
             f[14] = call.read<uint32_t>(0x4f73bc); // 0.01f
             f[15] = call.read<uint32_t>(0x4f73c0); // 0.02f
             call.leave(v0, v0Value8);
-            call.leave64(v1, v1Value);
+            call.leave64(v1, 0x8000ull);
             call.leave(a0, game3);
             call.leave(a1, halDebrisNode);
             call.leave(a2, a2Value3);
@@ -6015,8 +6008,7 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
     if (call.reg64(s0) == 0)
         goto regen;
     {
-        const uint64_t v0Value6 = 0x140000ull | 0xc0d0ull;
-        const uint32_t v0Value7 = call.reg(a0) + static_cast<uint32_t>(v0Value6);
+        const uint32_t v0Value7 = call.reg(a0) + 0x14c0d0u;
         viewCount = fieldAt<&Camera::viewCount>(v0Value7 + 0x43e0);
         call.leave(v0, v0Value7);
         call.leave(v1, viewCount);
@@ -6026,12 +6018,11 @@ TMB_ROUTINE(0x10d2a0, "regenPed__10AttractPedb", calls, none)
         goto regen;
     {
         f[20] = call.read<uint32_t>(0x4f73c4); // 90000.0f
-        const uint64_t s4Value = 0x140000ull | 0xc0d0ull;
-        const uint32_t v1Value3 = call.reg(a0) + static_cast<uint32_t>(s4Value);
+        const uint32_t v1Value3 = call.reg(a0) + 0x14c0d0u;
         const uint32_t v0Value8 = call.reg(s1) << 2;
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value3);
-        call.leave64(s4, s4Value);
+        call.leave64(s4, 0x14c0d0ull);
     }
 vehicle:
     {

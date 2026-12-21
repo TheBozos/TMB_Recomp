@@ -786,9 +786,8 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+            const uint32_t v0Value2 = game + 0x1a8000u;
             const uint32_t s0Value = static_cast<uint32_t>(a0Value) + 0x10;
             gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
             sdata->normalLevelOrPrisonShipDocked = 1u;
@@ -853,9 +852,8 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
     }
 modeA:
     {
-        const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
         fieldAt<&HealthStands::inertSeconds>(call.reg(a2) + 0x4) = 0x14u;
-        const uint32_t v0Value5 = call.reg(a3) + static_cast<uint32_t>(v0Value4);
+        const uint32_t v0Value5 = call.reg(a3) + 0x1a8000u;
         difficulty = fieldAt<&TheGame::difficulty>(v0Value5 + 0x6654);
         fieldAt<&HealthStands::fireSeconds>(call.reg(a2) + 0x8) = 1u;
         call.leave(v0, v0Value5);
@@ -918,10 +916,9 @@ afterHealthStandSetPrimed1:
     goto done;
 modeB:
     {
-        const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
         // type: a2 HealthStands
         as<HealthStands>(call.reg(a2))->inertSeconds = 0x14u;
-        const uint32_t v0Value7 = call.reg(a3) + static_cast<uint32_t>(v0Value6);
+        const uint32_t v0Value7 = call.reg(a3) + 0x1a8000u;
         // type: v0Value7 TheGame 0x1a8000
         difficulty2 = fieldAt<&TheGame::difficulty>(v0Value7 + 0x6654);
         // type: a2 HealthStands
@@ -982,10 +979,9 @@ afterHealthStandSetPrimed2:
     goto done;
 modeC:
     {
-        const uint64_t v0Value8 = 0x1a0000ull | 0x8000ull;
         // type: a2 HealthStands
         as<HealthStands>(call.reg(a2))->inertSeconds = 0x14u;
-        const uint32_t v0Value9 = call.reg(a3) + static_cast<uint32_t>(v0Value8);
+        const uint32_t v0Value9 = call.reg(a3) + 0x1a8000u;
         // type: v0Value9 TheGame 0x1a8000
         difficulty3 = fieldAt<&TheGame::difficulty>(v0Value9 + 0x6654);
         // type: a2 HealthStands
@@ -1164,17 +1160,15 @@ nextStand:
     }
     {
         const uint64_t germ = sdata->germ;
-        const uint64_t a1Value = 0x41c60000ull | 0x4e6dull;
         as<HealthStand>(healthStandRecord + 0x60)->x = 7u;
         call.leave(v0, 7);
         call.leave64(a0, germ);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, 0x41c64e6dull);
     }
     if (call.callGuest(8, kMuldi3, kAfterMuldi31)) return;
 afterMuldi31:
     {
         const uint64_t germ3 = call.reg64(v0) + 0x3039ull;
-        const uint64_t a1Value2 = 0x41c60000ull | 0x4e6dull;
         const uint64_t v1Value = germ3 & 0x3full;
         const uint64_t v1Value2 = v1Value + 0x11ull;
         sdata->germ = germ3;
@@ -1184,13 +1178,12 @@ afterMuldi31:
         call.leave64(v0, germ3);
         call.leave64(v1, y2);
         call.leave64(a0, germ3);
-        call.leave64(a1, a1Value2);
+        call.leave64(a1, 0x41c64e6dull);
     }
     if (call.callGuest(8, kMuldi3, kAfterMuldi32)) return;
 afterMuldi32:
     {
         const uint64_t germ5 = call.reg64(v0) + 0x3039ull;
-        const uint64_t a1Value3 = 0x41c60000ull | 0x4e6dull;
         const uint64_t v1Value5 = germ5 << 32;
         const uint64_t x3 = static_cast<uint64_t>(static_cast<int64_t>(v1Value5) >> 32);
         as<HealthStand>(healthStandRecord + 0x40)->x = static_cast<uint32_t>(x3);
@@ -1198,13 +1191,12 @@ afterMuldi32:
         call.leave64(v0, germ5);
         call.leave64(v1, x3);
         call.leave64(a0, germ5);
-        call.leave64(a1, a1Value3);
+        call.leave64(a1, 0x41c64e6dull);
     }
     if (call.callGuest(8, kMuldi3, kAfterMuldi33)) return;
 afterMuldi33:
     {
         const uint64_t germ6 = call.reg64(v0) + 0x3039ull;
-        const uint64_t a1Value4 = 0x41c60000ull | 0x4e6dull;
         const uint64_t v1Value7 = germ6 >> 16;
         const uint64_t v1Value8 = v1Value7 & 0x3ull;
         sdata->germ = germ6;
@@ -1213,7 +1205,7 @@ afterMuldi33:
         call.leave64(v0, germ6);
         call.leave64(v1, v1Value8);
         call.leave64(a0, germ6);
-        call.leave64(a1, a1Value4);
+        call.leave64(a1, 0x41c64e6dull);
         call.leave64(s0, cornerA2);
         corner = call.reg(s0);
     }
@@ -1256,11 +1248,10 @@ checkArc:
     }
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value12 = 0x190000ull | 0x8000ull;
-        const uint32_t v0Value8 = game + static_cast<uint32_t>(v1Value12);
+        const uint32_t v0Value8 = game + 0x198000u;
         healthStandCount = fieldAt<&HealthStands::healthStandCount>(v0Value8 + 0x60c0);
         call.leave(v0, v0Value8);
-        call.leave64(v1, v1Value12);
+        call.leave64(v1, 0x198000ull);
         call.leave(a0, healthStandCount);
     }
     if (wide(healthStandCount) != 0)
@@ -1275,18 +1266,17 @@ checkArc:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), 0x13u));
     {
         const uint32_t cornerB = as<HealthStand>(healthStandRecord + 0x60)->cornerB;
-        const uint64_t a0Value = 0x800000ull | 0x4060ull;
         const uint32_t v1Value13 = cornerA3 << 4;
         const uint32_t v0Value9 = cornerB << 4;
         const uint32_t t1Value = healthStandRecord + v1Value13;
         const uint32_t a1Value5 = call.reg(a1) << 24;
         const uint32_t t2Value = healthStandRecord + v0Value9;
         const uint32_t a2Value = 0x85000000u - a1Value5;
-        const uint64_t t3Value = wide(a1Value5) | a0Value;
-        const uint64_t a3Value = wide(a2Value) | a0Value;
+        const uint64_t t3Value = wide(a1Value5) | 0x804060ull;
+        const uint64_t a3Value = wide(a2Value) | 0x804060ull;
         call.leave(v0, v0Value9);
         call.leave(v1, v1Value13);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, 0x804060ull);
         call.leave(a1, a1Value5);
         call.leave(a2, a2Value);
         call.leave64(a3, a3Value);
@@ -1434,10 +1424,9 @@ fadeArcs:
 nextArc:
         {
             const uint64_t germ2 = sdata->germ;
-            const uint64_t a1Value6 = 0x41c60000ull | 0x4e6dull;
             const uint32_t s4Value = call.reg(s4) - 0x1;
             call.leave64(a0, germ2);
-            call.leave64(a1, a1Value6);
+            call.leave64(a1, 0x41c64e6dull);
             call.leave(s4, s4Value);
         }
         if (call.callGuest(8, kMuldi3, kAfterMuldi35)) return;
@@ -1453,13 +1442,12 @@ nextArc:
             const uint64_t t1Value3 = germ4 << 32;
             const uint64_t t1Value4 = static_cast<uint64_t>(static_cast<int64_t>(t1Value3) >> 32);
             sdata->germ = germ4;
-            const uint64_t a2Value2 = 0xffffffff80f00000ull | 0x6060ull;
             const uint64_t a3Value2 = call.reg64(s5) | 0xf0ull;
             call.leave(at, 0x3f400000);
             call.leave64(v0, germ4);
             call.leave64(a0, s0Value2);
             call.leave(a1, fireTarget);
-            call.leave64(a2, a2Value2);
+            call.leave64(a2, 0xffffffff80f06060ull);
             call.leave64(a3, a3Value2);
             call.leave(t0, 5);
             call.leave64(t1, t1Value4);
@@ -1631,9 +1619,8 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
         f[22] = call.read<uint32_t>(0x4f7fa8); // 0.05f
         as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1a0000u;
         const uint32_t s1Value = self + 0x10;
-        const uint64_t playerBase = 0x1a0000ull | 0xbe50ull;
         f[21] = call.read<uint32_t>(0x4f7fac); // 0.01f
-        as<HealthStandsUpdate2Frame>(call.sp())->playerBase = static_cast<uint32_t>(playerBase);
+        as<HealthStandsUpdate2Frame>(call.sp())->playerBase = 0x1abe50u;
         call.leave(s1, s1Value);
         stand = call.reg(s1);
         call.leave(s4, 4);
@@ -1756,8 +1743,7 @@ afterFptodp:
     if (call.callGuest(8, kLitodp, kAfterLitodp)) return;
 afterLitodp:
     {
-        const uint64_t a0Value = 0 | 0xffc0ull;
-        const uint64_t a0Value2 = a0Value << 46;
+        const uint64_t a0Value2 = 0xffc0ull << 46;
         const uint64_t v0Value6 = call.reg64(v0);
         call.leave64(a0, a0Value2);
         call.leave64(a1, v0Value6);

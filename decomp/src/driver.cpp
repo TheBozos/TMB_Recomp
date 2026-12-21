@@ -1516,9 +1516,8 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
         {
             const uint32_t game = sdata->game;
             const uint64_t vehicle2 = call.reg64(a1);
-            const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
             const uint64_t driver = call.reg64(a0);
-            const uint32_t v1Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t v1Value = game + 0x1a8000u;
             const uint32_t cs = as<Vehicle>(static_cast<uint32_t>(vehicle2))->cs;
             gameMode = fieldAt<&TheGame::gameMode>(v1Value + 0x6650);
             as<Driver>(static_cast<uint32_t>(driver))->vehicleCs = cs;
@@ -3324,16 +3323,14 @@ afterDriverUpdatePointInfo:
         {
             const uint32_t targetVehicle = as<Driver>(self)->targetVehicle;
             const uint32_t game = sdata->game;
-            const uint64_t v0Value2 = 0x1b0000ull | 0x3fe0ull;
             const uint32_t playerIndex = as<Vehicle>(targetVehicle)->playerIndex;
-            const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value2);
+            const uint32_t a0Value2 = game + 0x1b3fe0u;
             sniping = as<Driver>(self)->sniping;
             const uint32_t v1Value = playerIndex << 2;
             const uint32_t a0Value3 = a0Value2 + v1Value;
             const uint32_t playerCruiseGroup = element<&TheGame::playerCruiseGroup>(a0Value3);
-            const uint64_t v0Value7 = v0Value2;
             playerCruiseGroupSaved = playerCruiseGroup;
-            call.leave64(v0, v0Value7);
+            call.leave64(v0, 0x1b3fe0ull);
             call.leave(v1, v1Value);
             call.leave(a0, a0Value3);
             call.leave(a1, sniping);

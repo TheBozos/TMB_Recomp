@@ -561,16 +561,15 @@ playing:
 afterSndGetTransStatus:
     {
         const uint32_t audioDec3 = element<&GameData::audioDec>(call.reg(s0) + 0x44);
-        const uint64_t v1Value = 0xff0000ull | 0xffffull;
         const uint64_t a0Value2 = call.reg64(sp);
-        const uint64_t v0Value2 = call.reg64(v0) & v1Value;
+        const uint64_t v0Value2 = call.reg64(v0) & 0xffffffull;
         const uint64_t a1Value = call.reg64(sp) | 0x4ull;
         const uint32_t t1Value = static_cast<uint32_t>(v0Value2) - audioDec3;
         const uint64_t a2Value = call.reg64(sp) | 0x8ull;
         const uint64_t a3Value = call.reg64(sp) | 0xcull;
         const uint64_t s0Value = call.reg64(s0);
         call.leave64(v0, v0Value2);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0xffffffull);
         call.leave64(a0, a0Value2);
         call.leave64(a1, a1Value);
         call.leave64(a2, a2Value);

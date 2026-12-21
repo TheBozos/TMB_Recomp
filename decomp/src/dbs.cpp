@@ -371,8 +371,7 @@ afterRead:
         if (wide(v0Value6) != 0)
             call.leave64(v1, call.reg64(s1));
         {
-            const uint64_t t0Value = 0xfffffffffff80000ull | 0x1full;
-            const uint64_t t0Value2 = t0Value << 16;
+            const uint64_t t0Value2 = 0xfffffffffff8001full << 16;
             const uint64_t t0Value3 = t0Value2 | 0xffffull;
             const uint64_t t0Value4 = t0Value3 << 16;
             const uint64_t t0Value5 = t0Value4 | 0xffffull;
@@ -523,8 +522,7 @@ TMB_ROUTINE(0x1c0c28, "dbsRelocateViaPtrListFile__Fi10_vramAddrs", calls, none)
         call.write<uint64_t>(t5Value - 0x70, call.reg64(s3));
         call.write<uint64_t>(t5Value - 0x80, call.reg64(s2));
         call.write<uint64_t>(t5Value - 0xa0, call.reg64(s0));
-        const uint32_t a2Value = 0x4f0000u + 0x1ff0;
-        call.leave(a2, a2Value);
+        call.leave(a2, 0x4f1ff0u);
         call.leave(t5, t5Value);
         call.leave(s1, s1Value);
         call.leave64(s6, a0Value);
@@ -595,8 +593,7 @@ afterBaseName:
         if (!c)
         {
             {
-                const uint64_t a0Value2 = 0x10000ull | 0x20ull;
-                call.leave64(a0, a0Value2);
+                call.leave64(a0, 0x10020ull);
                 call.leave(a1, 0x4fb770u);
             }
             goto carName;
@@ -613,8 +610,7 @@ afterBaseName:
         }
     }
     {
-        const uint64_t a0Value3 = 0x10000ull | 0x20ull;
-        call.leave64(a0, a0Value3);
+        call.leave64(a0, 0x10020ull);
         call.leave(a1, 0x4fb778u);
     }
 carName:
@@ -632,9 +628,8 @@ afterReportName:
     call.leave(v1, 0x10000);
 copyName:
     {
-        const uint64_t v0Value = 0x10000ull | 0x20ull;
         const uint32_t a0Value4 = call.sp() + call.reg(v1);
-        const uint32_t v1Value4 = call.sp() + static_cast<uint32_t>(v0Value);
+        const uint32_t v1Value4 = call.sp() + 0x10020u;
         const uint32_t s1Value2 = call.sp() + 4;
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value4);
@@ -780,15 +775,12 @@ secondList:
     if (wide(v1Value9) != 0)
         goto done;
     {
-        const uint64_t v1Value10 = 0x10000ull | 0x40ull;
-        const uint64_t a3Value = 0x10000ull | 0x60ull;
-        const uint32_t v1Value11 = call.sp() + static_cast<uint32_t>(v1Value10);
-        const uint32_t a3Value2 = static_cast<uint32_t>(a3Value) + call.sp();
-        const uint64_t v0Value9 = 0x10000ull | 0x50ull;
+        const uint32_t v1Value11 = call.sp() + 0x10040u;
+        const uint32_t a3Value2 = 0x10060u + call.sp();
         call.write<uint32_t>(a3Value2, v1Value11);
         const uint32_t s5Value2 = call.sp() + 0x10000u;
-        const uint32_t s7Value = call.sp() + static_cast<uint32_t>(v0Value9);
-        call.leave64(v0, v0Value9);
+        const uint32_t s7Value = call.sp() + 0x10050u;
+        call.leave64(v0, 0x10050ull);
         call.leave(a0, 0x10000);
         call.leave(a3, a3Value2);
         call.leave(s5, s5Value2);
@@ -824,8 +816,7 @@ nextTexture:
         {
             const uint32_t texmDupMap = element<&GameData::texmDupMap>(call.reg(fp) + 0x18e0);
             call.write<uint32_t>(call.reg(s7), texmDupMap);
-            const uint64_t v0Value10 = 0x10000ull | 0x60ull;
-            const uint32_t v0Value11 = static_cast<uint32_t>(v0Value10) + call.sp();
+            const uint32_t v0Value11 = 0x10060u + call.sp();
             const uint32_t v0Value12 = call.read<uint32_t>(v0Value11);
             texDupMapNode = call.read<uint32_t>(v0Value12);
             // type: texDupMapNode TexDupMapNode
@@ -863,8 +854,7 @@ textureWord:
         {
             const uint64_t word = as<GsTexWord>(call.reg(s0))->word;
             const uint64_t v0Value15 = call.reg64(v0) & 0xffffull;
-            const uint64_t a1Value4 = 0xfffffffffff80000ull | 0x1full;
-            const uint64_t a1Value5 = a1Value4 << 16;
+            const uint64_t a1Value5 = 0xfffffffffff8001full << 16;
             const uint64_t a1Value6 = a1Value5 | 0xffffull;
             const uint64_t a1Value7 = a1Value6 << 16;
             const uint64_t a1Value8 = a1Value7 | 0xffffull;
@@ -1326,8 +1316,7 @@ setFlag:
     call.leave64(v0, as<hierobject>(call.reg(s2))->flags);
 orFlag:
     {
-        const uint64_t v1Value2 = 0 | 0x8000ull;
-        const uint64_t v1Value3 = v1Value2 << 28;
+        const uint64_t v1Value3 = 0x8000ull << 28;
         const uint64_t v0Value8 = call.reg64(v0) | v1Value3;
         call.leave64(v0, v0Value8);
         call.leave64(v1, v1Value3);
@@ -1382,8 +1371,7 @@ storeFlags:
     }
 visitCharacter:
     {
-        const uint64_t v1Value8 = 0 | 0xfffcull;
-        const uint64_t v1Value9 = v1Value8 << 16;
+        const uint64_t v1Value9 = 0xfffcull << 16;
         v0Value10 = call.reg64(v0) & v1Value9;
         const uint64_t s2Value2 = call.reg64(s2);
         call.leave64(v0, v0Value10);
@@ -1613,8 +1601,7 @@ afterMathfCopyMatrix1:
 afterMathfMulMatrixTP3x31:
     {
         const uint64_t headWords2 = as<hierrotate>(hierLink)->headWords;
-        const uint64_t v1Value10 = 0 | 0xfffcull;
-        const uint64_t v1Value11 = v1Value10 << 16;
+        const uint64_t v1Value11 = 0xfffcull << 16;
         v0Value18 = headWords2 & v1Value11;
         const uint64_t s2Value6 = call.reg64(s2);
         call.leave64(v0, v0Value18);
@@ -1827,8 +1814,7 @@ afterMathfCopyMatrix4:
 afterMathfMulMatrixTP3x32:
     {
         const uint64_t headWords3 = as<animtransform>(call.reg(s2))->headWords;
-        const uint64_t v1Value20 = 0 | 0xfffcull;
-        const uint64_t v1Value21 = v1Value20 << 16;
+        const uint64_t v1Value21 = 0xfffcull << 16;
         v0Value20 = headWords3 & v1Value21;
         const uint64_t s2Value7 = call.reg64(s2);
         call.leave64(v0, v0Value20);
@@ -1929,9 +1915,8 @@ opcode31:
             goto stages;
         }
         {
-            const uint64_t v0Value23 = 0x30000ull | 0xffffull;
             const uint64_t s2Value10 = call.reg64(s2);
-            const uint64_t v0Value24 = call.reg64(a2) & v0Value23;
+            const uint64_t v0Value24 = call.reg64(a2) & 0x3ffffull;
             const uint64_t a1Value = call.reg64(sp);
             word12 = v0Value24 | 0x65900000ull;
             const uint64_t s4Value2 = call.reg64(s4);
@@ -2051,8 +2036,7 @@ afterDbsPush4:
 opcode22:
     {
         const uint64_t flags2 = as<HierModeledFx>(hierLink)->flags;
-        const uint64_t v1Value22 = 0 | 0x8000ull;
-        const uint64_t v1Value23 = v1Value22 << 20;
+        const uint64_t v1Value23 = 0x8000ull << 20;
         v0Value27 = flags2 & v1Value23;
         const uint32_t s0Value2 = call.reg(s2) + 0x10;
         call.leave64(v0, v0Value27);
@@ -2093,8 +2077,7 @@ afterParticleCreateModeledFx:
 afterHierRegisterLocator:
     {
         const uint64_t flags3 = as<HierModeledFx>(call.reg(s2))->flags;
-        const uint64_t v1Value24 = 0 | 0x8000ull;
-        const uint64_t v1Value25 = v1Value24 << 21;
+        const uint64_t v1Value25 = 0x8000ull << 21;
         const uint64_t s0Value3 = call.reg64(s0);
         const uint64_t fpValue2 = call.reg64(fp);
         const uint64_t flags4 = flags3 | v1Value25;
@@ -2159,8 +2142,7 @@ afterMathfCopyMatrix5:
 afterMathfMulMatrix3x3:
     {
         const uint64_t word10 = as<hierscale>(hierLink)->word;
-        const uint64_t v1Value26 = 0 | 0xfffcull;
-        const uint64_t v1Value27 = v1Value26 << 16;
+        const uint64_t v1Value27 = 0xfffcull << 16;
         v0Value29 = word10 & v1Value27;
         const uint64_t s2Value11 = call.reg64(s2);
         call.leave64(v0, v0Value29);

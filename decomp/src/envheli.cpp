@@ -342,20 +342,16 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
                 as<EnvHeliGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
                 const uint64_t envHeli = call.reg64(a0);
                 const uint32_t s3Value = static_cast<uint32_t>(envHeli) + 0xa0;
-                const uint64_t s2Value = 0;
-                const uint64_t s0Value = 0;
                 f[20] = call.read<uint32_t>(kFarthest);
                 const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
                 part = 0;
-                const uint64_t s0Value2 = s0Value;
                 const uint64_t s1Value = envHeli;
                 self = static_cast<uint32_t>(s1Value);
-                const uint64_t s2Value2 = s2Value;
                 call.leave(a0, cs);
-                call.leave64(s0, s0Value2);
+                call.leave64(s0, 0ull);
                 index = call.reg(s0);
                 call.leave64(s1, s1Value);
-                call.leave64(s2, s2Value2);
+                call.leave64(s2, 0ull);
                 bestIndex = call.reg(s2);
                 call.leave(s3, s3Value);
             }
@@ -573,14 +569,13 @@ afterAdd:
     {
         const uint32_t hierCsPool3 = as<EnvHeli>(envHeli)->cs;
         // type: hierCsPool3 HierCsPool
-        const uint64_t a1Value = 0xfffffffffffc0000ull | 0x7full;
         const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
         const uint32_t hierhead2 = as<HierCsPool>(hierCsPool3)->epNode;
         // type: hierhead2 hierhead
         const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
         const uint32_t game = sdata->game;
         const uint32_t word = as<hierhead>(hierhead2)->word;
-        const uint64_t v1Value = wide(word) & a1Value;
+        const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
         const uint64_t word2 = v1Value | wide(v0Value2);
         as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
         const uint32_t cs2 = as<EnvHeli>(envHeli)->cs;
@@ -1129,14 +1124,13 @@ checkFire:
     {
         {
             const uint32_t cs3 = as<EnvHeli>(envHeliSaved)->cs;
-            const uint32_t v1Value = 0x4e0000u + 0x50d0;
             const uint64_t envHeliGunOffset = element<&GameConst::envHeliGunOffset>(0x4e0000u + 0x50d0);
-            const uint64_t envHeliGunOffset2 = element<&GameConst::envHeliGunOffset>(v1Value + 0x8);
+            const uint64_t envHeliGunOffset2 = element<&GameConst::envHeliGunOffset>(0x4e50d0u + 0x8);
             const uint32_t s0Value7 = call.sp() + offsetof(EnvHeliUpdateEnvHeliFrame, muzzleXY);
             as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleXY = envHeliGunOffset;
             const uint32_t a0Value7 = cs3 + 0x20;
             as<EnvHeliUpdateEnvHeliFrame>(call.sp())->muzzleZW = envHeliGunOffset2;
-            call.leave(v1, v1Value);
+            call.leave(v1, 0x4e50d0u);
             call.leave(a0, a0Value7);
             call.leave(a1, s0Value7);
             call.leave(a2, s0Value7);
@@ -1159,11 +1153,10 @@ checkFire:
             const uint32_t hierCsPool5 = as<EnvHeli>(envHeliSaved)->cs;
             // type: hierCsPool5 HierCsPool
             const uint32_t game = sdata->game;
-            const uint64_t a0Value8 = 0x190000ull | 0xc20ull;
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool5)->epNode;
             // type: hierhead2 hierhead
             const uint64_t s0Value10 = call.reg64(s0);
-            const uint32_t a0Value9 = game + static_cast<uint32_t>(a0Value8);
+            const uint32_t a0Value9 = game + 0x190c20u;
             const uint32_t targetCar3 = as<EnvHeli>(envHeliSaved)->targetCar;
             const uint32_t word = as<hierhead>(hierhead2)->word;
             const uint64_t t1Value = call.reg64(sp);

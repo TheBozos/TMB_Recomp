@@ -1249,11 +1249,10 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             const uint32_t v0Value3 = game + kPoints;
             const uint64_t a0Value3 = call.reg64(a0);
             self = static_cast<uint32_t>(a0Value3);
-            const uint64_t a0Value4 = 0;
             call.write<uint32_t>(call.sp() + kF20, f[20]);
             const uint32_t a1Value = call.read<uint32_t>(game + kPoints + 0x248) - 1;
             call.leave(v0, v0Value3);
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, 0ull);
             call.leave(a1, a1Value);
             call.leave(s0, s0Value2);
             vehicleIndex = call.reg(s0);
@@ -1437,10 +1436,9 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
 afterVehicleInit:
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x150000ull | 0x91b0ull;
         const uint32_t v1Value = game + 0x1b0000u;
         as<Vehicle>(self)->fullCollisionTest = 0;
-        const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t a0Value2 = game + 0x1591b0u;
         as<Vehicle>(self)->lightState = 0;
         // type: a0Value2 TheGame 0x1591b0
         const uint32_t a1Value = call.read<uint32_t>(a0Value2 + 0x248);

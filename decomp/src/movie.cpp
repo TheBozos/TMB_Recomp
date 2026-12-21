@@ -997,8 +997,7 @@ afterReadBufBeginPut:
     if (static_cast<int64_t>(call.reg64(s4)) > 0)
     {
         {
-            const uint64_t v0Value6 = 0 | 0xffffull;
-            v0Value7 = static_cast<int64_t>(v0Value6) < static_cast<int64_t>(call.reg64(v1));
+            v0Value7 = static_cast<int64_t>(0xffffull) < static_cast<int64_t>(call.reg64(v1));
             const uint32_t putPtr2 = as<ReadMpegFrame>(call.sp())->putPtr;
             call.leave(v0, v0Value7);
             call.leave(a1, putPtr2);
@@ -1347,14 +1346,12 @@ TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
     call.open64(0x50, {{file, 0x30}, {videoDecP, 0x20}, {ra, 0x40}, {priority, 0x10}, {gpValue, 0}});
     {
         sdata->movieIsCompletelyFinished = 0;
-        const uint64_t a1Value = 0x10000000ull | 0xe000ull;
-        call.leave64(a1, a1Value);
+        call.leave64(a1, 0x1000e000ull);
     }
     call.move(file, a0);
     {
-        const uint64_t v1Value = 0x10000000ull | 0xe010ull;
         const uint32_t readBuf = sdata->readBuf;
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x1000e010ull);
         call.leave(a0, readBuf);
         call.leave(a2, 4);
     }
@@ -1374,7 +1371,7 @@ mpegReady:
     {
         const uint32_t mpegWork = sdata->mpegWork;
         const uint32_t viBufData = sdata->viBufData;
-        const uint32_t t0Value = 0x670000u + 0x5a40; // viBufTag
+        const uint32_t t0Value = sym::viBufTag.address; // viBufTag
         call.leave(a1, mpegWork);
         call.leave(a2, 0x130000);
         call.leave(a3, viBufData);
@@ -1420,11 +1417,10 @@ videoStreamSet:
 audioStreamSet:
     {
         const uint32_t voBufData = sdata->voBufData;
-        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
-        const uint64_t a1Value2 = wide(voBufData) & v0Value;
+        const uint64_t a1Value2 = wide(voBufData) & 0xfffffffull;
         const uint32_t voBufTag = sdata->voBufTag;
         const uint64_t a1Value3 = a1Value2 | 0x20000000ull;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0xfffffffull);
         call.leave(v1, 0x20000000);
         call.leave(a0, sym::voBuf.address);
         call.leave64(a1, a1Value3);
@@ -1535,10 +1531,9 @@ TMB_ROUTINE(0x1df838, "loadImage__FPUi", leaf, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     {
-        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
-        const uint64_t a1Value = 0x10000000ull | 0xa030ull; // kD2Tadr
-        const uint64_t a0Value = call.reg64(a0) & v0Value;
-        call.leave64(v0, v0Value);
+        const uint64_t a1Value = 0x1000a030ull; // kD2Tadr
+        const uint64_t a0Value = call.reg64(a0) & 0xfffffffull;
+        call.leave64(v0, 0xfffffffull);
         call.leave(v1, 0x10000000);
         call.leave64(a0, a0Value);
         call.leave64(a1, a1Value);

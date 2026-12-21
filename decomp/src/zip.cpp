@@ -934,16 +934,15 @@ resume1ff5e0:
         const uint32_t s2Value11 = call.reg(s2) - call.reg(s0);
         const uint64_t s3Value11 = call.reg64(s3) >> (call.reg(s0) & 63u);
         const uint64_t v0Value49 = v0Value48 & wide(mask_bits7);
-        const uint64_t s4Value5 = 0x70000ull | 0xffffull;
         const uint32_t s1Value3 = a0Value - static_cast<uint32_t>(v0Value49);
-        const uint64_t s1Value4 = wide(s1Value3) & s4Value5;
+        const uint64_t s1Value4 = wide(s1Value3) & 0x7ffffull;
         call.leave(v1, v1Value9);
         call.leave(a0, a0Value);
         call.leave(a1, mask_bits7);
         call.leave64(s1, s1Value4);
         call.leave(s2, s2Value11);
         call.leave64(s3, s3Value11);
-        call.leave64(s4, s4Value5);
+        call.leave64(s4, 0x7ffffull);
         call.leave(s7, 0x80000);
         call.leave(fp, 0xfff80000u);
     }
@@ -1333,8 +1332,7 @@ loop1ff7d8:
     if (call.reg64(a1) != 0)
     {
         {
-            const uint64_t a2Value = 0xffffffffffff0000ull | 0xffffull;
-            call.leave64(a2, a2Value);
+            call.leave64(a2, 0xffffffffffffffffull);
         }
         while (true)
         {
@@ -1701,11 +1699,10 @@ resume1ffa74:
         const uint32_t valuesEnd = call.reg(s4) + v0Value19;
         as<ZipBuildHuffmanTableFrame>(call.sp())->minusOne = 0xffff0000u;
         const uint32_t t9Value = call.reg(t1) << 2;
-        const uint64_t minusOne2 = 0xffffffffffff0000ull | 0xffffull;
         as<ZipBuildHuffmanTableFrame>(call.sp())->valuesEnd = valuesEnd;
-        as<ZipBuildHuffmanTableFrame>(call.sp())->minusOne = static_cast<uint32_t>(minusOne2);
+        as<ZipBuildHuffmanTableFrame>(call.sp())->minusOne = 0xffffffffu;
         const uint32_t s2Value = levelBits3 - 0x4;
-        call.leave64(a1, minusOne2);
+        call.leave64(a1, 0xffffffffffffffffull);
         call.leave(a2, levelBits3);
         call.leave(t6, 0xfffffffcu);
         call.leave(s2, s2Value);
@@ -2354,8 +2351,7 @@ lengthOk:
     if (wide(s3Value3) == v0Value15)
         goto save;
     {
-        const uint64_t s5Value = 0xffffffffffff0000ull | 0xffffull;
-        call.leave64(s5, s5Value);
+        call.leave64(s5, 0xffffffffffffffffull);
         call.leave(s7, 0x80000);
     }
 nextByte:
@@ -3142,9 +3138,8 @@ resume200518:
         goto resume2007ac;
     {
         const uint64_t s3Value2 = call.reg64(sp);
-        const uint64_t s7Value = 0xffffffffffff0000ull | 0xffffull;
         call.leave64(s3, s3Value2);
-        call.leave64(s7, s7Value);
+        call.leave64(s7, 0xffffffffffffffffull);
     }
 loop200548:
     call.leave(v0, call.reg64(s0) < call.reg64(a0));
@@ -3272,9 +3267,8 @@ resume20060c:
         goto resume2007a4;
     {
         const uint32_t v0Value39 = call.reg(v0) + call.sp();
-        const uint64_t v1Value15 = 0xffffffffffff0000ull | 0xffffull;
         call.leave(v0, v0Value39);
-        call.leave64(v1, v1Value15);
+        call.leave64(v1, 0xffffffffffffffffull);
     }
     while (true)
     {
@@ -3347,9 +3341,8 @@ resume2006ac:
         goto resume2007a0;
     {
         const uint32_t v0Value45 = call.reg(v0) + call.sp();
-        const uint64_t v1Value18 = 0xffffffffffff0000ull | 0xffffull;
         call.leave(v0, v0Value45);
-        call.leave64(v1, v1Value18);
+        call.leave64(v1, 0xffffffffffffffffull);
     }
     while (true)
     {
@@ -3413,9 +3406,8 @@ resume200734:
     {
         {
             const uint32_t v0Value52 = call.reg(v0) + call.sp();
-            const uint64_t v1Value21 = 0xffffffffffff0000ull | 0xffffull;
             call.leave(v0, v0Value52);
-            call.leave64(v1, v1Value21);
+            call.leave64(v1, 0xffffffffffffffffull);
         }
         while (true)
         {
@@ -3950,11 +3942,10 @@ TMB_ROUTINE(0x200b80, "zipGetChar__Fv", calls, none)
 afterHierGetBigBufAddr1:
     {
         zipFileBuf = sdata->zipFileBuf;
-        const uint64_t v1Value = 0x70000ull | 0xffffull;
-        const uint32_t v0Value = call.reg(v0) + static_cast<uint32_t>(v1Value);
+        const uint32_t v0Value = call.reg(v0) + 0x7ffffu;
         v0Value2 = wide(v0Value) < wide(zipFileBuf);
         call.leave(v0, v0Value2);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x7ffffull);
         call.leave(a0, zipFileBuf);
     }
     if (wide(v0Value2) == 0)

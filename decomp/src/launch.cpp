@@ -2749,10 +2749,9 @@ otherKind:
      goto sounds;
 towTruck:
     {
-        const uint64_t v0Value2 = 0x190000ull | 0xc20ull;
         const uint32_t hierCsPool = as<Launcher>(call.reg(s0))->towHook;
         // type: hierCsPool HierCsPool
-        const uint32_t v1Value = call.reg(v1) + static_cast<uint32_t>(v0Value2);
+        const uint32_t v1Value = call.reg(v1) + 0x190c20u;
         // type: v1Value TheGame 0x190c20
         const uint64_t s4Value2 = call.reg64(s4);
         const uint32_t towHookNode = fieldAt<&TheGame::towHookNode>(v1Value + 0x60);
@@ -3020,8 +3019,7 @@ vehicle:
     if (call.reg64(v1) == call.reg64(a1))
     {
         {
-            const uint64_t v0Value2 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value3 = call.reg(t0) + static_cast<uint32_t>(v0Value2);
+            const uint32_t v0Value3 = call.reg(t0) + 0x1a8000u;
             gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
             call.leave(v0, 0x1b0000);
             call.leave(v1, gameMode);
@@ -3041,12 +3039,11 @@ vehicle:
     if (wide(v1Value) == 0)
     {
         {
-            const uint64_t v1Value2 = 0x10000ull | 0x8000ull;
-            v0Value5 = shell + static_cast<uint32_t>(v1Value2);
+            v0Value5 = shell + 0x18000u;
             // type: v0Value5 ShellInfo 0x18000
             fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(v0Value5 + 0x230c);
             call.leave(v0, v0Value5);
-            call.leave64(v1, v1Value2);
+            call.leave64(v1, 0x18000ull);
         }
         {
             const bool c = wide(fourPlayerDmMode) != call.reg64(a1);
@@ -3547,12 +3544,11 @@ closest:
     if (wide(level) != 0x14ull)
         goto otherKind;
     {
-        const uint64_t s0Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value = call.reg(a1) + static_cast<uint32_t>(s0Value);
+        const uint32_t v1Value = call.reg(a1) + 0x1a8000u;
         a0Value2 = call.read<uint32_t>(v1Value + 0x6650);
         call.leave(v1, v1Value);
         call.leave(a0, a0Value2);
-        call.leave64(s0, s0Value);
+        call.leave64(s0, 0x1a8000ull);
     }
     {
         const bool c = wide(a0Value2) == 1ull;
@@ -4470,8 +4466,7 @@ fire:
         const uint32_t v0Value12 = call.reg(a1) + 0x1b0000u;
         // type: v0Value12 TheGame 0x1b0000
         const uint32_t junkyardCs7 = fieldAt<&TheGame::junkyardCs>(v0Value12 + 0x2a3c);
-        const uint64_t a0Value10 = 0x190000ull | 0xc20ull;
-        const uint32_t a0Value11 = call.reg(a1) + static_cast<uint32_t>(a0Value10);
+        const uint32_t a0Value11 = call.reg(a1) + 0x190c20u;
         const uint32_t ownerId = as<Vehicle>(car)->ownerId;
         const uint64_t s6Value = call.reg64(s6);
         const uint32_t t1Value = junkyardCs7 + 0x60;
@@ -4520,8 +4515,7 @@ switched:
 blimp:
     {
         f[1] = 0x42480000u;
-        const uint64_t v0Value14 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value15 = call.reg(a2) + static_cast<uint32_t>(v0Value14);
+        const uint32_t v0Value15 = call.reg(a2) + 0x1a8000u;
         // type: v0Value15 TheGame 0x1a8000
         const uint32_t hierCsPool7 = element<&TheGame::blimp>(v0Value15 + 0x2b10).cs;
         // type: hierCsPool7 HierCsPool
@@ -4547,10 +4541,9 @@ blimp:
         goto setBlimpState;
     {
         f[20] = 0;
-        const uint64_t s3Value = 0x1a0000ull | 0x8000ull;
         const uint32_t s7Value = call.sp() + offsetof(LauncherUpdateEnvWeaponFrame, arcStartXY);
         call.leave(v0, 0x2d00);
-        call.leave64(s3, s3Value);
+        call.leave64(s3, 0x1a8000ull);
         call.leave(s7, s7Value);
     }
 blimpVehicle:
@@ -4668,9 +4661,8 @@ nextBlimpVehicle:
     }
 setBlimpState:
     {
-        const uint64_t a0Value13 = 0x160000ull | 0x2ffcull;
         const uint64_t s6Value2 = call.reg64(s6);
-        const uint32_t a0Value14 = call.reg(a3) + static_cast<uint32_t>(a0Value13);
+        const uint32_t a0Value14 = call.reg(a3) + 0x162ffcu;
         call.leave(a0, a0Value14);
         call.leave(a1, 1);
         call.leave64(a2, s6Value2);
@@ -4684,12 +4676,11 @@ blimpState:
     }
     {
         const uint32_t game10 = sdata->game;
-        const uint64_t v0Value20 = 0x1a0000ull | 0x8000ull;
         const uint64_t a0Value15 = call.reg64(sp);
-        const uint32_t vehicle = game10 + static_cast<uint32_t>(v0Value20);
+        const uint32_t vehicle = game10 + 0x1a8000u;
         const uint32_t soundEngineCheckCountdown = as<Vehicle>(vehicle)->soundEngineCheckCountdown;
         const uint32_t a1Value6 = soundEngineCheckCountdown + 0x10;
-        call.leave64(v0, v0Value20);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, vehicle);
         call.leave64(a0, a0Value15);
         call.leave(a1, a1Value6);
@@ -4834,8 +4825,7 @@ pointDistance:
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
     {
         const uint32_t game11 = sdata->game;
-        const uint64_t v0Value24 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value6 = game11 + static_cast<uint32_t>(v0Value24);
+        const uint32_t v1Value6 = game11 + 0x1a8000u;
         // type: v1Value6 TheGame 0x1a8000
         fieldAt<&TheGame::transformerOn>(v1Value6 + 0x294c) = 0;
         call.write<uint8_t>(call.reg(s0) + 0x488, 0);
@@ -7452,9 +7442,8 @@ hookCreated:
 hookListed:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t v0Value18 = 0x190000ull | 0xc20ull;
         const uint32_t towHook = as<Launcher>(launcher)->towHook;
-        const uint32_t a0Value2 = game2 + static_cast<uint32_t>(v0Value18);
+        const uint32_t a0Value2 = game2 + 0x190c20u;
         const uint32_t towHookNode = fieldAt<&TheGame::towHookNode>(a0Value2 + 0x60);
         as<HierCsPool>(towHook)->epNode = towHookNode;
         const uint32_t turretAnglesPtr = as<LauncherInitLauncherFrame>(call.sp())->turretAnglesPtr;
@@ -10150,9 +10139,8 @@ reticleOn:
             goto reticlePlace;
     }
     {
-        const uint64_t a0Value5 = 0x190000ull | 0xc20ull;
         const uint64_t s3Value5 = call.reg64(s3);
-        const uint32_t a0Value6 = call.reg(v0) + static_cast<uint32_t>(a0Value5);
+        const uint32_t a0Value6 = call.reg(v0) + 0x190c20u;
         call.leave(a0, a0Value6);
         call.leave64(a1, s3Value5);
     }
@@ -10252,9 +10240,8 @@ reticleOff:
     reticleOffFrame:
         {
             const uint32_t game = sdata->game;
-            const uint64_t a0Value8 = 0x190000ull | 0xc20ull;
             const uint64_t s3Value6 = call.reg64(s3);
-            const uint32_t a0Value9 = game + static_cast<uint32_t>(a0Value8);
+            const uint32_t a0Value9 = game + 0x190c20u;
             call.leave(v0, game);
             call.leave(a0, a0Value9);
             call.leave64(a1, s3Value6);
@@ -15341,9 +15328,8 @@ gasCan:
             {
                 const uint32_t gasCan2 = as<Launcher>(launcherSaved)->gasCan;
                 const uint32_t game = sdata->game;
-                const uint64_t a0Value2 = 0x190000ull | 0xc20ull;
                 f[12] = sdata->GAS_CAN_RANGE;
-                const uint32_t a0Value3 = game + static_cast<uint32_t>(a0Value2);
+                const uint32_t a0Value3 = game + 0x190c20u;
                 as<Weapon>(gasCan2)->kindState = 1u;
                 call.leave(v0, game);
                 call.leave(v1, 1);
@@ -15480,10 +15466,9 @@ gasCan:
     dropSound:
         {
             const uint32_t game2 = sdata->game;
-            const uint64_t a0Value9 = 0x190000ull | 0xc20ull;
             const uint32_t gasCan3 = as<Launcher>(launcherSaved)->gasCan;
             f[12] = sdata->GAS_CAN_RANGE;
-            const uint32_t a0Value10 = game2 + static_cast<uint32_t>(a0Value9);
+            const uint32_t a0Value10 = game2 + 0x190c20u;
             call.leave(v0, game2);
             call.leave(a0, a0Value10);
             call.leave(a1, gasCan3);
@@ -15806,8 +15791,7 @@ arena1Switched:
 arena5:
     {
         f[0] = call.read<uint32_t>(0x4f8a50); // 0.0001f
-        const uint64_t v0Value5 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value6 = call.reg(a3) + static_cast<uint32_t>(v0Value5);
+        const uint32_t v0Value6 = call.reg(a3) + 0x1a8000u;
         // type: v0Value6 TheGame 0x1a8000
         state3 = as<Vehicle>(car)->state;
         element<&TheGame::envHeli>(v0Value6 + 0x2560).turnRate = f[0];
@@ -15830,9 +15814,8 @@ arena9:
         vehicleCount2 = fieldAt<&TheGame::vehicleCount>(v0Value7 + 0x3db4);
         const uint64_t arcStartXY2 = call.read<uint64_t>(0x4e0000u + 0x7080);
         const uint64_t arcStartZW = call.read<uint64_t>(0x4e7080u + 8);
-        const uint64_t v1Value7 = 0x1a0000ull | 0x8000ull;
         as<LauncherFireCurrentWeaponFrame>(call.sp())->arcStartXY = arcStartXY2;
-        const uint32_t v1Value8 = call.reg(a3) + static_cast<uint32_t>(v1Value7);
+        const uint32_t v1Value8 = call.reg(a3) + 0x1a8000u;
         // type: v1Value8 TheGame 0x1a8000
         as<LauncherFireCurrentWeaponFrame>(call.sp())->arcStartZW = arcStartZW;
         as<Launcher>(launcherSaved)->envAttackTimer = 0x78u;
@@ -15991,10 +15974,9 @@ arena3:
     {
         f[20] = 0x447a0000u;
         const uint32_t s0Value9 = call.sp() + offsetof(LauncherFireCurrentWeaponFrame, fxColor);
-        const uint64_t s2Value4 = 0x1a0000ull | 0x8000ull;
         call.leave(at, 0x447a0000);
         call.leave(s0, s0Value9);
-        call.leave64(s2, s2Value4);
+        call.leave64(s2, 0x1a8000ull);
         kind = call.reg(s2);
         call.leave(s6, 0);
     }
@@ -16172,12 +16154,11 @@ special:
     satPaused:
         {
             const uint32_t s0Value14 = launcherSaved + 0x248;
-            const uint64_t s2Value5 = 0x190000ull | 0xc20ull;
             const uint32_t game7 = sdata->game;
             call.leave(a0, game7);
             call.leave(s0, s0Value14);
             call.leave(s1, 2);
-            call.leave64(s2, s2Value5);
+            call.leave64(s2, 0x190c20ull);
             kind = call.reg(s2);
         }
         while (true)
@@ -16203,11 +16184,10 @@ satLaunch:
         as<Launcher>(launcherSaved)->satellitesOut = 1u;
         const uint32_t s2Value6 = launcherSaved + 0x6e0;
         const uint32_t s4Value3 = launcherSaved + 0x230;
-        const uint64_t s0Value15 = 0x190000ull | 0xc20ull;
         const uint32_t game8 = sdata->game;
         call.leave(v0, 1);
         call.leave(a0, game8);
-        call.leave64(s0, s0Value15);
+        call.leave64(s0, 0x190c20ull);
         call.leave(s1, 0);
         call.leave(s2, s2Value6);
         kind = call.reg(s2);
@@ -17551,8 +17531,7 @@ chargerTime:
     if (wide(level) == 0x14ull)
     {
         {
-            const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value5 = game + static_cast<uint32_t>(v0Value4);
+            const uint32_t v0Value5 = game + 0x1a8000u;
             // type: v0Value5 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value5 + 0x6650);
             call.leave(v0, 4);
@@ -18057,8 +18036,7 @@ copSuvMathfAddVector2:
     if (wide(level2) == 0x14ull)
     {
         {
-            const uint64_t v0Value19 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value20 = game2 + static_cast<uint32_t>(v0Value19);
+            const uint32_t v0Value20 = game2 + 0x1a8000u;
             // type: v0Value20 TheGame 0x1a8000
             gameMode2 = fieldAt<&TheGame::gameMode>(v0Value20 + 0x6650);
             call.leave(v0, 4);
@@ -18254,10 +18232,9 @@ hearseMessaged:
     goto restoreRa;
 hearseDetonate:
     {
-        const uint64_t a0Value16 = 0x190000ull | 0xc20ull;
         as<Launcher>(launcherSaved)->shadowOut = 0;
         const uint32_t shadowWeapon = as<Launcher>(launcherSaved)->shadowWeapon;
-        const uint32_t a0Value17 = call.reg(v0) + static_cast<uint32_t>(a0Value16);
+        const uint32_t a0Value17 = call.reg(v0) + 0x190c20u;
         f[12] = sdata->SHADOW_RANGE;
         call.leave(a0, a0Value17);
         call.leave(a1, shadowWeapon);
@@ -18280,8 +18257,7 @@ spectre:
     if (wide(level3) == 0x14ull)
     {
         {
-            const uint64_t v0Value22 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value23 = game3 + static_cast<uint32_t>(v0Value22);
+            const uint32_t v0Value23 = game3 + 0x1a8000u;
             // type: v0Value23 TheGame 0x1a8000
             gameMode3 = fieldAt<&TheGame::gameMode>(v0Value23 + 0x6650);
             call.leave(v0, 4);
@@ -19445,8 +19421,7 @@ sweettooth:
         {
             {
                 const uint32_t viewIndex = as<Vehicle>(vehicle13Saved)->viewIndex;
-                const uint64_t camera = 0x140000ull | 0xc0d0ull;
-                const uint32_t camera2 = game5 + static_cast<uint32_t>(camera);
+                const uint32_t camera2 = game5 + 0x14c0d0u;
                 // type: camera2 Camera
                 const uint32_t v1Value10 = viewIndex << 2;
                 const uint32_t v0Value32 = camera2 + v1Value10;
@@ -19958,10 +19933,9 @@ towTruckBall:
     towTruckMathfRotMatrixPH:
         {
             const uint32_t game7 = sdata->game;
-            const uint64_t a0Value51 = 0x190000ull | 0xc20ull;
             const uint32_t wreckingBallOut = as<Launcher>(launcherSaved)->wreckingBallOut;
             f[12] = sdata->WRECKING_BALL_RANGE;
-            const uint32_t a0Value52 = game7 + static_cast<uint32_t>(a0Value51);
+            const uint32_t a0Value52 = game7 + 0x190c20u;
             call.leave(v0, game7);
             call.leave(a0, a0Value52);
             call.leave(a1, wreckingBallOut);
@@ -20186,13 +20160,12 @@ minionArena:
     else
     {
         {
-            const uint64_t s0Value15 = 0x1a0000ull | 0x8000ull;
-            const uint32_t a0Value54 = game8 + static_cast<uint32_t>(s0Value15);
+            const uint32_t a0Value54 = game8 + 0x1a8000u;
             v1Value11 = call.read<uint32_t>(a0Value54 + 0x6650);
             call.leave(v0, 4);
             call.leave(v1, v1Value11);
             call.leave(a0, a0Value54);
-            call.leave64(s0, s0Value15);
+            call.leave64(s0, 0x1a8000ull);
         }
         if (wide(v1Value11) != call.reg64(s1))
         {
@@ -20394,8 +20367,7 @@ minionMathfCopyVector2:
     {
         const uint32_t game9 = sdata->game;
         const uint32_t specialAimCs7 = as<Launcher>(launcherSaved)->specialAimCs;
-        const uint64_t a0Value58 = 0x190000ull | 0xc20ull;
-        const uint32_t a0Value59 = game9 + static_cast<uint32_t>(a0Value58);
+        const uint32_t a0Value59 = game9 + 0x190c20u;
         const uint32_t t0Value5 = specialAimCs7 + 0x10;
         const uint64_t s5Value11 = call.reg64(s5);
         call.leave(v0, game9);
@@ -21754,8 +21726,7 @@ copSuvMathfAddVector2:
     else
     {
         {
-            const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value5 = game + static_cast<uint32_t>(v0Value4);
+            const uint32_t v0Value5 = game + 0x1a8000u;
             v1Value = call.read<uint32_t>(v0Value5 + 0x3430);
             call.leave(v0, v0Value5);
             call.leave(v1, v1Value);
@@ -21825,8 +21796,7 @@ copSuvMathfCopyVector2:
             goto copSuvShotNoTarget;
     }
     {
-        const uint64_t v0Value7 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value8 = call.reg(a2) + static_cast<uint32_t>(v0Value7);
+        const uint32_t v0Value8 = call.reg(a2) + 0x1a8000u;
         v1Value2 = call.read<uint32_t>(v0Value8 + 0x3430);
         call.leave(v0, v0Value8);
         call.leave(v1, v1Value2);
@@ -22018,10 +21988,9 @@ hearseUpdateHearse:
     hearseMathfRotationFromPointToPoint:
         {
             const uint32_t game3 = sdata->game;
-            const uint64_t a0Value9 = 0x190000ull | 0xc20ull;
             const uint32_t specialTarget3 = as<Launcher>(launcherSaved)->specialTarget;
             const uint32_t ownerId = as<Vehicle>(vehicle12Saved)->ownerId;
-            const uint32_t a0Value10 = game3 + static_cast<uint32_t>(a0Value9);
+            const uint32_t a0Value10 = game3 + 0x190c20u;
             const uint64_t s1Value5 = call.reg64(s1);
             const uint64_t s4Value5 = call.reg64(s4);
             const uint64_t s3Value5 = call.reg64(s3);
@@ -23193,10 +23162,9 @@ towTruck:
                 // towTruckSpecialPos;
                 as<Launcher>(launcherSaved)->turretAngleX = f[2];
                 const uint32_t game5 = sdata->game;
-                const uint64_t a0Value27 = 0x190000ull | 0xc20ull;
                 const uint64_t v0Value19 = call.read<uint64_t>(0x240000u - 0x2f80);
                 // towTruckSpecialPos;
-                const uint32_t a0Value28 = game5 + static_cast<uint32_t>(a0Value27);
+                const uint32_t a0Value28 = game5 + 0x190c20u;
                 // towTruckSpecialBasePos;
                 call.write<uint64_t>(launcherSaved + 0x620, v0Value19);
                 const uint64_t vehicle13 = call.reg64(s3);
@@ -23675,9 +23643,8 @@ grim:
         }
     grimCreate:
         {
-            const uint64_t a0Value43 = 0x190000ull | 0xc20ull;
             const uint64_t s3Value11 = call.reg64(s3);
-            const uint32_t a0Value44 = call.reg(v0) + static_cast<uint32_t>(a0Value43);
+            const uint32_t a0Value44 = call.reg(v0) + 0x190c20u;
             call.leave(a0, a0Value44);
             call.leave(a1, 0x1a);
             call.leave64(a2, s3Value11);
@@ -24089,8 +24056,7 @@ tankcarMathfRand2:
         {
             {
                 game7 = sdata->game;
-                const uint64_t a1Value27 = 0 | 0xffffull;
-                a1Value28 = a1Value27 << 32;
+                a1Value28 = 0xffffull << 32;
                 call.leave(v0, 0x2d00);
                 call.leave(a0, game7);
                 call.leave64(a1, a1Value28);
@@ -24266,12 +24232,11 @@ minionArena:
     else
     {
         {
-            const uint64_t s0Value21 = 0x1a0000ull | 0x8000ull;
-            const uint32_t a0Value53 = game10 + static_cast<uint32_t>(s0Value21);
+            const uint32_t a0Value53 = game10 + 0x1a8000u;
             v1Value7 = call.read<uint32_t>(a0Value53 + 0x6650);
             call.leave(v1, v1Value7);
             call.leave(a0, a0Value53);
-            call.leave64(s0, s0Value21);
+            call.leave64(s0, 0x1a8000ull);
         }
         {
             const bool c = wide(v1Value7) == 1ull;
@@ -24636,8 +24601,7 @@ minionIsInteractiveAVehicle2:
         goto minionMathfCopyVector4;
     {
         game11 = sdata->game;
-        const uint64_t a1Value37 = 0 | 0xffffull;
-        a1Value38 = a1Value37 << 32;
+        a1Value38 = 0xffffull << 32;
         call.leave(v0, 0x2d00);
         call.leave(a0, game11);
         call.leave64(a1, a1Value38);
@@ -24704,8 +24668,7 @@ minionTimerGetFieldsLastFrame:
         {
             const uint32_t game12 = sdata->game;
             const uint32_t specialAimCs3 = as<Launcher>(launcherSaved)->specialAimCs;
-            const uint64_t a0Value62 = 0x190000ull | 0xc20ull;
-            const uint32_t a0Value63 = game12 + static_cast<uint32_t>(a0Value62);
+            const uint32_t a0Value63 = game12 + 0x190c20u;
             const uint32_t t0Value4 = specialAimCs3 + 0x10;
             const uint64_t s3Value16 = call.reg64(s3);
             call.leave(v0, game12);
@@ -25115,8 +25078,7 @@ tankerParticleTruncateFlameThrower:
             goto tankerTimer;
         {
             game13 = sdata->game;
-            const uint64_t a1Value46 = 0 | 0xffffull;
-            a1Value47 = a1Value46 << 32;
+            a1Value47 = 0xffffull << 32;
             call.leave(v0, 0x2d00);
             call.leave(a0, game13);
             call.leave64(a1, a1Value47);

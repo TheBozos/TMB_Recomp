@@ -250,9 +250,8 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     call.open64(0x60, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         const uint32_t shell = sdata->shell;
-        const uint64_t v1Value = 0x10000ull | 0x8000ull;
         as<ForceFieldCreateFrame>(call.sp())->savedF24 = f[24];
-        const uint32_t v0Value = shell + static_cast<uint32_t>(v1Value);
+        const uint32_t v0Value = shell + 0x18000u;
         // type: v0Value ShellInfo 0x18000
         as<ForceFieldCreateFrame>(call.sp())->savedF23 = f[23];
         const uint64_t a0Value = call.reg64(a0);

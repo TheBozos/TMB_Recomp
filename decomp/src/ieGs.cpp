@@ -250,8 +250,7 @@ afterSceGsSetDefDispEnv1:
     {
         const uint64_t disp0Display2 = as<IncognitoEntertainmentGs>(call.reg(s0))->disp0Display2;
         as<ViewDb>(call.reg(s0))->byte1 = 0x80u;
-        const uint64_t a2Value4 = 0xffffffffff800000ull | 0xfffull;
-        const uint64_t a2Value5 = a2Value4 << 16;
+        const uint64_t a2Value5 = 0xffffffffff800fffull << 16;
         const uint64_t a2Value6 = a2Value5 | 0xffffull;
         const uint64_t a2Value7 = a2Value6 << 16;
         const uint64_t a2Value8 = a2Value7 | 0xffffull;
@@ -270,8 +269,7 @@ afterSceGsSetDefDispEnv1:
         const uint64_t v1Value = wide(highWord) & 0xfffull;
         const uint64_t a0Value3 = a0Value2 | v0Value6;
         const uint32_t v1Value2 = static_cast<uint32_t>(v1Value) + 4;
-        const uint64_t t0Value3 = 0xffffffffffc00000ull | 0x7ffull;
-        const uint64_t t0Value4 = t0Value3 << 16;
+        const uint64_t t0Value4 = 0xffffffffffc007ffull << 16;
         const uint64_t t0Value5 = t0Value4 | 0xffffull;
         const uint64_t t0Value6 = t0Value5 << 16;
         const uint64_t t0Value7 = t0Value6 | 0xffffull;
@@ -419,8 +417,7 @@ afterSceGsSetDefDispEnv2:
     {
         const uint64_t disp1Display2 = as<IncognitoEntertainmentGs>(call.reg(s0))->disp1Display2;
         as<ViewDb>(call.reg(s0) + 0x40)->byte1 = 0x80u;
-        const uint64_t a3Value10 = 0xffffffffff800000ull | 0xfffull;
-        const uint64_t a3Value11 = a3Value10 << 16;
+        const uint64_t a3Value11 = 0xffffffffff800fffull << 16;
         const uint64_t a3Value12 = a3Value11 | 0xffffull;
         const uint64_t a3Value13 = a3Value12 << 16;
         const uint64_t a3Value14 = a3Value13 | 0xffffull;
@@ -435,8 +432,7 @@ afterSceGsSetDefDispEnv2:
         const uint64_t disp1Dispfb22 = t2Value2 | t0Value10;
         const uint64_t a2Value15 = disp1Display2 & a3Value14;
         const uint64_t v0Value23 = v0Value22 << 44;
-        const uint64_t t0Value11 = 0xffffffffffc00000ull | 0x7ffull;
-        const uint64_t t0Value12 = t0Value11 << 16;
+        const uint64_t t0Value12 = 0xffffffffffc007ffull << 16;
         const uint64_t t0Value13 = t0Value12 | 0xffffull;
         const uint64_t t0Value14 = t0Value13 << 16;
         const uint64_t t0Value15 = t0Value14 | 0xffffull;
@@ -614,20 +610,16 @@ TMB_ROUTINE(0x1d6708, "ieGsPutDispEnv__24IncognitoEntertainmentGSPQ224IncognitoE
         const uint32_t disp0PmodeLow = as<IncognitoEntertainmentGs>(incognitoEntertainmentGs)->disp0PmodeLow;
         const uint32_t a0Value = 0 < call.reg64(a2);
         const uint64_t v0Value = wide(disp0PmodeLow) & 0xfffffffffffffffeull;
-        const uint64_t t0Value = 0x12000000ull | 0x20ull;
         const uint64_t v0Value2 = v0Value | wide(a0Value);
-        const uint64_t a3Value = 0x12000000ull | 0x90ull;
         const uint64_t disp0PmodeLow2 = v0Value2 | 0x2ull;
         as<IncognitoEntertainmentGs>(incognitoEntertainmentGs)->disp0PmodeLow = static_cast<uint32_t>(disp0PmodeLow2);
-        const uint64_t a0Value2 = 0x12000000ull | 0xa0ull;
         const uint64_t disp0Pmode = as<IncognitoEntertainmentGs>(incognitoEntertainmentGs)->disp0Pmode;
-        const uint64_t a1Value2 = 0x12000000ull | 0xe0ull;
         call.leave64(v0, disp0PmodeLow2);
         call.leave64(v1, disp0Pmode);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, a1Value2);
-        call.leave64(a3, a3Value);
-        call.leave64(t0, t0Value);
+        call.leave64(a0, 0x120000a0ull);
+        call.leave64(a1, 0x120000e0ull);
+        call.leave64(a3, 0x12000090ull);
+        call.leave64(t0, 0x12000020ull);
         call.leave(t1, 0x12000000);
         call.leave(t2, incognitoEntertainmentGs);
     }

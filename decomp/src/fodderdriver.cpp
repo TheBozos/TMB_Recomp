@@ -841,14 +841,13 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         {
             const uint64_t a1Value3 = call.reg64(a1);
             floatCell = static_cast<uint32_t>(a1Value3);
-            const uint64_t s2Value = 0;
             call.write<uint32_t>(frame + kF22, f[22]);
             call.write<uint32_t>(frame + kF25, f[25]);
             call.write<uint32_t>(frame + kF24, f[24]);
             call.write<uint32_t>(frame + kF23, f[23]);
             call.write<uint32_t>(frame + kF21, f[21]);
             call.write<uint32_t>(frame + kF20, f[20]);
-            call.leave64(s2, s2Value);
+            call.leave64(s2, 0ull);
             call.leave64(s3, a1Value3);
         }
         const uint32_t occupant = as<AttractPoint>(call.reg(a2))->occupants;
@@ -1058,7 +1057,6 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         const uint32_t points = sdata->FodderDriver_s_points;
         {
             // type: points AttractorPoints
-            const uint64_t a0Value2 = 0;
             const uint32_t offset = as<FodderDriverInitToPointFrame>(call.sp())->startPoint << 5;
             const uint32_t record = as<AttractorPoints>(points)->points + offset;
             // type: record AttractPoint
@@ -1067,7 +1065,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
             const uint32_t a1Value2 = static_cast<uint32_t>(static_cast<int32_t>(as<AttractPoint>(record)->linkCount)) - 1;
             call.leave(v0, offset);
             call.leave(v1, points);
-            call.leave64(a0, a0Value2);
+            call.leave64(a0, 0ull);
             call.leave(a1, a1Value2);
             call.leave(s0, record);
         }

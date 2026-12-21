@@ -1225,13 +1225,12 @@ updated:
     {
         // keyInterval;
         // keyWasAlreadyDown;
-        const uint32_t s1Value2 = sym::keyRepeatTime.address;
         // type: s1Value2 GameBss 0x173bc0
         // keyRepeatTime;
         call.leave(v0, 0x670000);
         call.leave(v1, 0x670000);
         call.leave(s0, sym::keyInterval.address);
-        call.leave(s1, s1Value2);
+        call.leave(s1, sym::keyRepeatTime.address);
         address = sym::keyWasAlreadyDown.address;
         call.leave(s2, address);
         rowOffset = call.reg(s2);

@@ -291,8 +291,7 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
             goto checkMinion;
     }
     {
-        const uint64_t v0Value = 0x30000ull | 0xff80ull;
-        v0Value2 = call.reg64(v1) & v0Value;
+        v0Value2 = call.reg64(v1) & 0x3ff80ull;
     }
     {
         const bool c = v0Value2 == 0;
@@ -646,11 +645,10 @@ TMB_ROUTINE(0x1083f8, "attachAdd__7VehicleiP9_hierhead", calls, none)
     }
     {
         const uint32_t word2 = as<hierhead>(call.reg(a2))->word;
-        const uint64_t v1Value = 0x30000ull | 0xffbfull;
-        v0Value5 = wide(word2) & v1Value;
+        v0Value5 = wide(word2) & 0x3ffbfull;
         const uint64_t savedRa2 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
         call.leave64(v0, v0Value5);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x3ffbfull);
         call.leave(a0, 0x1f);
         call.leave64(ra, savedRa2);
     }
@@ -671,11 +669,10 @@ checkKind18:
     }
     {
         const uint32_t word3 = as<hierhead>(call.reg(a2))->word;
-        const uint64_t v1Value2 = 0x30000ull | 0xffbfull;
-        v0Value6 = wide(word3) & v1Value2;
+        v0Value6 = wide(word3) & 0x3ffbfull;
         const uint64_t savedRa3 = as<VehicleAttachAddFrame>(call.sp())->savedRa;
         call.leave64(v0, v0Value6);
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, 0x3ffbfull);
         call.leave(a0, 0x1f);
         call.leave64(ra, savedRa3);
     }
@@ -842,10 +839,9 @@ checkKind19:
         {
             {
                 const uint32_t word9 = as<hierhead>(call.reg(a2))->word;
-                const uint64_t v1Value3 = 0x30000ull | 0xff80ull;
-                v0Value12 = wide(word9) & v1Value3;
+                v0Value12 = wide(word9) & 0x3ff80ull;
                 call.leave64(v0, v0Value12);
-                call.leave64(v1, v1Value3);
+                call.leave64(v1, 0x3ff80ull);
                 call.leave(a0, 0x80);
             }
             if (v0Value12 != 0x80ull)
@@ -865,10 +861,9 @@ checkKind19:
     }
     {
         const uint32_t word10 = as<hierhead>(call.reg(a2))->word;
-        const uint64_t v1Value4 = 0x30000ull | 0xff80ull;
-        v0Value13 = wide(word10) & v1Value4;
+        v0Value13 = wide(word10) & 0x3ff80ull;
         call.leave64(v0, v0Value13);
-        call.leave64(v1, v1Value4);
+        call.leave64(v1, 0x3ff80ull);
         call.leave(a0, 0x80);
     }
     if (v0Value13 != 0x80ull)
@@ -879,12 +874,11 @@ checkKind19:
     as<Vehicle>(self)->shieldSwitch2 = call.reg(a2);
 clearFlagBits:
     {
-        const uint64_t v1Value5 = 0xfffffffffffc0000ull | 0x7full;
         const uint32_t word11 = as<hierhead>(call.reg(a2))->word;
-        const uint64_t word12 = wide(word11) & v1Value5;
+        const uint64_t word12 = wide(word11) & 0xfffffffffffc007full;
         as<hierhead>(call.reg(a2))->word = static_cast<uint32_t>(word12);
         call.leave64(v0, word12);
-        call.leave64(v1, v1Value5);
+        call.leave64(v1, 0xfffffffffffc007full);
     }
     goto done;
 checkKind26:

@@ -1720,9 +1720,8 @@ oldOpened:
         }
         if (wide(v0Value14) != 0)
         {
-            const uint64_t v0Value15 = 0xfffffffffffc0000ull | 0x3ull;
             const uint64_t v1Value7 = v1Value6 << 2;
-            const uint64_t v0Value16 = header4 & v0Value15;
+            const uint64_t v0Value16 = header4 & 0xfffffffffffc0003ull;
             const uint64_t header5 = v0Value16 | v1Value7;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->header = header5;
         }
@@ -1781,8 +1780,7 @@ oldOpened:
         if (v0Value22 != 0)
         {
             const uint64_t lockBits = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
-            const uint64_t v1Value11 = 0 | 0x8000ull;
-            const uint64_t v1Value12 = v1Value11 << 17;
+            const uint64_t v1Value12 = 0x8000ull << 17;
             const uint64_t lockBits8 = lockBits | v1Value12;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits8;
             call.leave64(v1, v1Value12);
@@ -1795,8 +1793,7 @@ oldOpened:
         if (v0Value25 != 0)
         {
             const uint64_t lockBits2 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
-            const uint64_t v1Value13 = 0 | 0x8000ull;
-            const uint64_t v1Value14 = v1Value13 << 18;
+            const uint64_t v1Value14 = 0x8000ull << 18;
             const uint64_t lockBits9 = lockBits2 | v1Value14;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits9;
             call.leave64(v1, v1Value14);
@@ -1809,8 +1806,7 @@ oldOpened:
         if (v0Value28 != 0)
         {
             const uint64_t lockBits3 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
-            const uint64_t v1Value15 = 0 | 0x8000ull;
-            const uint64_t v1Value16 = v1Value15 << 19;
+            const uint64_t v1Value16 = 0x8000ull << 19;
             const uint64_t lockBits10 = lockBits3 | v1Value16;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits10;
             call.leave64(v1, v1Value16);
@@ -1823,8 +1819,7 @@ oldOpened:
         if (v0Value31 != 0)
         {
             const uint64_t lockBits4 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
-            const uint64_t v1Value17 = 0 | 0x8000ull;
-            const uint64_t v1Value18 = v1Value17 << 20;
+            const uint64_t v1Value18 = 0x8000ull << 20;
             const uint64_t lockBits11 = lockBits4 | v1Value18;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits11;
             call.leave64(v1, v1Value18);
@@ -1841,8 +1836,7 @@ oldOpened:
         else
         {
             const uint64_t lockBits5 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
-            const uint64_t v1Value19 = 0 | 0x8000ull;
-            const uint64_t v1Value20 = v1Value19 << 21;
+            const uint64_t v1Value20 = 0x8000ull << 21;
             const uint64_t lockBits12 = lockBits5 | v1Value20;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits12;
             const uint64_t lockBits6 = as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits;
@@ -1850,22 +1844,20 @@ oldOpened:
         }
         {
             const uint64_t v0Value36 = call.reg64(t4) >> 37;
-            const uint64_t a2Value2 = 0xfffffffff0000000ull | 0x1full;
-            const uint64_t a2Value3 = a2Value2 << 16;
+            const uint64_t a2Value3 = 0xfffffffff000001full << 16;
             const uint64_t a2Value4 = a2Value3 | 0xffffull;
             const uint64_t a2Value5 = a2Value4 << 16;
             const uint64_t a2Value6 = a2Value5 | 0xffffull;
             const uint64_t a0Value8 = call.reg64(a1) >> 37;
-            const uint64_t v1Value21 = 0x7f0000ull | 0xffffull;
             const uint64_t v0Value37 = v0Value36 & a0Value8;
             const uint64_t a1Value6 = call.reg64(a1) & a2Value6;
-            const uint64_t v0Value38 = v0Value37 & v1Value21;
+            const uint64_t v0Value38 = v0Value37 & 0x7fffffull;
             const uint64_t s1Value3 = call.reg64(s1);
             const uint64_t v0Value39 = v0Value38 << 37;
             const uint64_t lockBits7 = a1Value6 | v0Value39;
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->lockBits = lockBits7;
             call.leave64(v0, v0Value39);
-            call.leave64(v1, v1Value21);
+            call.leave64(v1, 0x7fffffull);
             call.leave64(a0, s1Value3);
             call.leave64(a1, lockBits7);
             call.leave64(a2, a2Value6);

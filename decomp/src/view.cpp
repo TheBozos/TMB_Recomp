@@ -1352,8 +1352,7 @@ dbSet:
         {
             {
                 const uint32_t viewBgB = sdata->viewBgB;
-                const uint64_t t2Value = 0 | 0xfe00ull;
-                const uint64_t t2Value2 = t2Value << 46;
+                const uint64_t t2Value2 = 0xfe00ull << 46;
                 const uint32_t viewBgG = sdata->viewBgG;
                 const uint32_t viewBgR = sdata->viewBgR;
                 const uint32_t viewBgA = sdata->viewBgA;
@@ -1368,8 +1367,7 @@ dbSet:
         }
         else
         {
-            const uint64_t t2Value3 = 0 | 0xfe00ull;
-            const uint64_t t2Value4 = t2Value3 << 46;
+            const uint64_t t2Value4 = 0xfe00ull << 46;
             const uint32_t viewTODBgG = sdata->viewTODBgG;
             const uint32_t viewTODBgR = sdata->viewTODBgR;
             const uint64_t t1Value = call.reg64(t1);
@@ -1829,24 +1827,22 @@ packetSet:
         f[4] = sdata->viewAmbientBlue;
         f[6] = bozo::fadd(ctx, f[6], f[0]);
         f[7] = bozo::fadd(ctx, f[7], f[1]);
-        const uint32_t vu1Constants = 0x2336d8u;
         // type: vu1Constants Vu1Constants 0x36d8
         f[2] = bozo::fadd(ctx, f[2], f[8]);
-        const uint32_t vu1Constants2 = 0x230000u;
         // type: vu1Constants2 Vu1Constants
         f[9] = bozo::fmul(ctx, f[9], f[3]);
-        as<Vu1Constants>(vu1Constants - 0x36d8)->ambientRed = f[6];
+        as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientRed = f[6];
         f[4] = bozo::fmul(ctx, f[4], f[3]);
-        as<Vu1Constants>(vu1Constants - 0x36d8)->ambientGreen = f[7];
+        as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientGreen = f[7];
         f[10] = bozo::fmul(ctx, f[10], f[3]);
-        as<Vu1Constants>(vu1Constants - 0x36d8)->ambientBlue = f[2];
-        const uint32_t s6Value = vu1Constants2 + 0x50;
-        call.write<uint32_t>(vu1Constants2 + 0x50, f[9]);
+        as<Vu1Constants>(0x2336d8u - 0x36d8)->ambientBlue = f[2];
+        const uint32_t s6Value = 0x230000u + 0x50;
+        call.write<uint32_t>(0x230000u + 0x50, f[9]);
         call.write<uint32_t>(s6Value + 8, f[4]);
         call.write<uint32_t>(s6Value + 4, f[10]);
         call.leave(at, 0x3f800000);
-        call.leave(v0, vu1Constants);
-        call.leave(v1, vu1Constants2);
+        call.leave(v0, 0x2336d8u);
+        call.leave(v1, 0x230000u);
         call.leave(a0, sym::s_viewAmbientVolGreen.address);
         call.leave(a1, a1Value7);
         call.leave(s0, s0Value2);

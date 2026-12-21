@@ -143,13 +143,12 @@ afterMathfSetFVector2:
         {
             const uint32_t hierCsPool2 = as<GasTank>(gasTankSaved)->cs;
             // type: hierCsPool2 HierCsPool
-            const uint64_t a0Value3 = 0xfffffffffffc0000ull | 0x7full;
             const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool2)->epNode;
             // type: hierhead2 hierhead
             const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
             const uint32_t word = as<hierhead>(hierhead2)->word;
-            const uint64_t v1Value = wide(word) & a0Value3;
+            const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
             const uint64_t word2 = v1Value | wide(v0Value2);
             as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word2);
             const uint32_t cs = as<GasTank>(gasTankSaved)->cs;
@@ -275,17 +274,16 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
     call.leave(sp, call.sp() - 0x40);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x90u));
     {
-        const uint64_t v1Value = 0x1a0000ull | 0xabc0ull;
         const uint32_t game = sdata->game;
         as<GasTankInitForReplayFrame>(call.sp())->savedS0 = call.reg64(s0);
         const uint64_t a0Value = call.reg64(a0);
         as<GasTankInitForReplayFrame>(call.sp())->savedF20 = f[20];
-        const uint32_t v0Value = call.reg(v0) + static_cast<uint32_t>(v1Value);
+        const uint32_t v0Value = call.reg(v0) + 0x1aabc0u;
         as<GasTankInitForReplayFrame>(call.sp())->savedRa = call.reg64(ra);
         f[20] = 0;
         const uint32_t a0Value2 = game + v0Value;
         call.leave(v0, v0Value);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x1aabc0ull);
         call.leave(a0, a0Value2);
         call.leave(a2, game);
         call.leave64(s0, a0Value);
@@ -626,10 +624,9 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
             call.leave(v0, sdata->game);
         }
         {
-            const uint64_t a0Value7 = 0x1b0000ull | 0x3938ull;
             const uint32_t which2 = as<GasTank>(gasTankSaved)->which;
             f[20] = 0;
-            const uint32_t a0Value8 = call.reg(v0) + static_cast<uint32_t>(a0Value7);
+            const uint32_t a0Value8 = call.reg(v0) + 0x1b3938u;
             call.leave(a0, a0Value8);
             call.leave(a1, which2);
         }
@@ -932,10 +929,9 @@ afterAnimationGetCurrentPercent:
     if (bozo::fcond(ctx))
     {
         {
-            const uint64_t a0Value2 = 0x1b0000ull | 0x3938ull;
             const uint32_t which = as<GasTank>(self)->which;
             f[21] = 0xc3020000u;
-            const uint32_t a0Value3 = game + static_cast<uint32_t>(a0Value2);
+            const uint32_t a0Value3 = game + 0x1b3938u;
             call.leave(at, 0xc3020000u);
             call.leave(a0, a0Value3);
             call.leave(a1, which);

@@ -1280,12 +1280,11 @@ TMB_ROUTINE(0x114940, "TogglePOV__6Camerai", calls, none)
             {
                 {
                     const uint32_t game = sdata->game;
-                    const uint64_t v1Value = 0x1a0000ull | 0x8000ull;
-                    const uint32_t v0Value = game + static_cast<uint32_t>(v1Value);
+                    const uint32_t v0Value = game + 0x1a8000u;
                     // type: v0Value TheGame 0x1a8000
                     gameMode = fieldAt<&TheGame::gameMode>(v0Value + 0x6650);
                     call.leave(v0, 3);
-                    call.leave64(v1, v1Value);
+                    call.leave64(v1, 0x1a8000ull);
                     call.leave(a0, gameMode);
                 }
                 if (wide(gameMode) != 0)
@@ -1343,8 +1342,7 @@ fromFour:
     call.leave(v0, sdata->game);
 checkGame:
     {
-        const uint64_t v1Value2 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value3 = call.reg(v0) + static_cast<uint32_t>(v1Value2);
+        const uint32_t v0Value3 = call.reg(v0) + 0x1a8000u;
         // type: v0Value3 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
         const uint32_t v1Value3 = self + call.reg(s4);
@@ -1371,12 +1369,11 @@ fromFive:
         {
             {
                 const uint32_t game3 = sdata->game;
-                const uint64_t v1Value4 = 0x1a0000ull | 0x8000ull;
-                const uint32_t v0Value4 = game3 + static_cast<uint32_t>(v1Value4);
+                const uint32_t v0Value4 = game3 + 0x1a8000u;
                 // type: v0Value4 TheGame 0x1a8000
                 gameMode3 = fieldAt<&TheGame::gameMode>(v0Value4 + 0x6650);
                 call.leave(v0, v0Value4);
-                call.leave64(v1, v1Value4);
+                call.leave64(v1, 0x1a8000ull);
                 call.leave(a0, gameMode3);
             }
             if (wide(gameMode3) != 0)
@@ -1867,14 +1864,13 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
         const uint64_t camera2 = call.reg64(v1);
         // type: camera2 Camera
         const uint32_t pov = element<&Camera::pov>(static_cast<uint32_t>(camera2));
-        const uint32_t v1Value3 = sym::thisPOVcanBeMotionBlurred.address;
         // type: v1Value3 GameData 0x3e0
         // thisPOVcanBeMotionBlurred;
         const uint32_t v0Value = pov << 2;
-        const uint32_t v0Value2 = v0Value + v1Value3;
+        const uint32_t v0Value2 = v0Value + sym::thisPOVcanBeMotionBlurred.address;
         thisPOVcanBeMotionBlurred2 = element<&GameData::thisPOVcanBeMotionBlurred>(v0Value2);
         call.leave(v0, v0Value2);
-        call.leave(v1, v1Value3);
+        call.leave(v1, sym::thisPOVcanBeMotionBlurred.address);
         call.leave(a0, thisPOVcanBeMotionBlurred2);
     }
     if (wide(thisPOVcanBeMotionBlurred2) == 0)
@@ -2675,12 +2671,11 @@ afterMathfRotMatrixRPH1:
     if (wide(reset) != 0)
     {
         {
-            const uint64_t v1Value3 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value6 = game + static_cast<uint32_t>(v1Value3);
+            const uint32_t v0Value6 = game + 0x1a8000u;
             // type: v0Value6 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value6 + 0x6650);
             call.leave(v0, v0Value6);
-            call.leave64(v1, v1Value3);
+            call.leave64(v1, 0x1a8000ull);
             call.leave(a0, gameMode);
         }
         if (wide(gameMode) != 0)

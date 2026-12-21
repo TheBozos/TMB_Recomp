@@ -190,29 +190,19 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
         const uint64_t t4Value = v0Value << 32;
         const uint64_t t4Value2 = static_cast<uint64_t>(static_cast<int64_t>(t4Value) >> 32);
         // o_strmap;
-        const uint64_t t3Value = 0 | 0xffffull;
-        const uint64_t t3Value2 = t3Value << 24;
-        const uint64_t s7Value = 0 | 0xff00ull;
-        const uint64_t s7Value2 = s7Value << 24;
+        const uint64_t t3Value2 = 0xffffull << 24;
+        const uint64_t s7Value2 = 0xff00ull << 24;
         const uint64_t s6Value = 0xffffffffffffffffull >> 24;
         const uint64_t s5Value = 0xffffffffffffffffull << 40;
         const uint64_t s5Value2 = s5Value >> 24;
-        const uint64_t s4Value = 0 | 0xbd20ull;
-        const uint64_t s4Value2 = s4Value << 24;
-        const uint64_t s3Value = 0 | 0xbd80ull;
-        const uint64_t s3Value2 = s3Value << 24;
-        const uint64_t s2Value = 0 | 0xbd90ull;
-        const uint64_t s2Value2 = s2Value << 24;
-        const uint64_t s1Value = 0 | 0xbda0ull;
-        const uint64_t s1Value2 = s1Value << 24;
-        const uint64_t s0Value = 0 | 0xffe0ull;
-        const uint64_t s0Value2 = s0Value << 24;
-        const uint64_t t9Value = 0 | 0xfff8ull;
-        const uint64_t t9Value2 = t9Value << 24;
-        const uint64_t t8Value = 0 | 0xf000ull;
-        const uint64_t t8Value2 = t8Value << 24;
-        const uint64_t t7Value = 0 | 0xc000ull;
-        const uint64_t t7Value2 = t7Value << 24;
+        const uint64_t s4Value2 = 0xbd20ull << 24;
+        const uint64_t s3Value2 = 0xbd80ull << 24;
+        const uint64_t s2Value2 = 0xbd90ull << 24;
+        const uint64_t s1Value2 = 0xbda0ull << 24;
+        const uint64_t s0Value2 = 0xffe0ull << 24;
+        const uint64_t t9Value2 = 0xfff8ull << 24;
+        const uint64_t t8Value2 = 0xf000ull << 24;
+        const uint64_t t7Value2 = 0xc000ull << 24;
         const uint64_t strmap = element<&GameData::strmap>(sym::o_strmap.address + 0x8);
         call.leave(v1, sym::o_strmap.address);
         call.leave64(a3, strmap);
@@ -270,8 +260,7 @@ nextEntry:
     // type: v1 StrmapEntry
     {
         t0Value = call.read<uint64_t>(call.reg(v1));
-        const uint64_t v0Value2 = 0 | 0xbd88ull;
-        v0Value3 = v0Value2 << 24;
+        v0Value3 = 0xbd88ull << 24;
         call.leave64(t0, t0Value);
     }
     {
@@ -316,8 +305,7 @@ compareMasked:
     goto found;
 checkVideo:
     {
-        const uint64_t v0Value4 = 0 | 0xe000ull;
-        v0Value5 = v0Value4 << 24;
+        v0Value5 = 0xe000ull << 24;
         call.leave64(v0, v0Value5);
     }
     if (call.reg64(t0) == v0Value5)
@@ -752,8 +740,7 @@ afterSysbitGet3:
     {
         streamId = as<MpegPes>(mpegPes)->streamId;
         as<MpegPes>(mpegPes)->length = call.reg(v0);
-        const uint64_t v0Value2 = 0 | 0xbc00ull;
-        v0Value3 = v0Value2 << 24;
+        v0Value3 = 0xbc00ull << 24;
         as<MpegPes>(mpegPes)->pts = 0xffffffffffffffffull;
         as<MpegPes>(mpegPes)->dts = 0xffffffffffffffffull;
         call.leave64(v0, v0Value3);
@@ -764,50 +751,43 @@ afterSysbitGet3:
     if (streamId == v0Value3)
         goto skipLength;
     {
-        const uint64_t v0Value4 = 0 | 0xbe00ull;
-        v0Value5 = v0Value4 << 24;
+        v0Value5 = 0xbe00ull << 24;
         call.leave64(v0, v0Value5);
     }
     if (call.reg64(a0) == v0Value5)
         goto noHeader;
     {
-        const uint64_t v0Value6 = 0 | 0xbf00ull;
-        v0Value7 = v0Value6 << 24;
+        v0Value7 = 0xbf00ull << 24;
         call.leave64(v0, v0Value7);
     }
     if (call.reg64(a0) == v0Value7)
         goto noHeader;
     {
-        const uint64_t v0Value8 = 0 | 0xf000ull;
-        v0Value9 = v0Value8 << 24;
+        v0Value9 = 0xf000ull << 24;
         call.leave64(v0, v0Value9);
     }
     if (call.reg64(a0) == v0Value9)
         goto noHeader;
     {
-        const uint64_t v0Value10 = 0 | 0xf100ull;
-        v0Value11 = v0Value10 << 24;
+        v0Value11 = 0xf100ull << 24;
         call.leave64(v0, v0Value11);
     }
     if (call.reg64(a0) == v0Value11)
         goto noHeader;
     {
-        const uint64_t v0Value12 = 0 | 0xff00ull;
-        v0Value13 = v0Value12 << 24;
+        v0Value13 = 0xff00ull << 24;
         call.leave64(v0, v0Value13);
     }
     if (call.reg64(a0) == v0Value13)
         goto noHeader;
     {
-        const uint64_t v0Value14 = 0 | 0xf200ull;
-        v0Value15 = v0Value14 << 24;
+        v0Value15 = 0xf200ull << 24;
         call.leave64(v0, v0Value15);
     }
     if (call.reg64(a0) == v0Value15)
         goto noHeader;
     {
-        const uint64_t v0Value16 = 0 | 0xf800ull;
-        v0Value17 = v0Value16 << 24;
+        v0Value17 = 0xf800ull << 24;
         call.leave64(v0, v0Value17);
     }
     if (call.reg64(a0) == v0Value17)
@@ -974,8 +954,7 @@ afterSysbitGet20:
     {
         {
             const uint64_t s3Value2 = call.reg64(s3);
-            const uint32_t v0Value28 = 0x4e0000u + 0x2080;
-            const uint32_t v0Value29 = call.reg(fp) + v0Value28;
+            const uint32_t v0Value29 = call.reg(fp) + sym::ES_DSM_trick_mode_add_copy_CRC_39.address;
             const uint32_t eS_DSM_trick_mode_add_copy_CRC_39 = element<&GameData::eS_DSM_trick_mode_add_copy_CRC_39>(v0Value29);
             call.leave(v0, v0Value29);
             call.leave64(a0, s3Value2);
@@ -1118,8 +1097,7 @@ skipHeader:
         call.leave(a1, as<_PES_packetFrame>(call.sp())->headerDataLength);
     }
     {
-        const uint64_t a0Value2 = 0 | 0xbd00ull;
-        a0Value3 = a0Value2 << 24;
+        a0Value3 = 0xbd00ull << 24;
         // type: s4 MpegPes
         const uint32_t length = as<MpegPes>(mpegPes)->length;
         streamId2 = as<MpegPes>(mpegPes)->streamId;
@@ -1163,50 +1141,43 @@ afterSysbitJump2:
     goto done;
 noHeader:
     {
-        const uint64_t v0Value36 = 0 | 0xbc00ull;
-        v0Value37 = v0Value36 << 24;
+        v0Value37 = 0xbc00ull << 24;
         call.leave64(v0, v0Value37);
     }
     if (call.reg64(a1) != v0Value37)
     {
         {
-            const uint64_t v0Value38 = 0 | 0xbf00ull;
-            v0Value39 = v0Value38 << 24;
+            v0Value39 = 0xbf00ull << 24;
             call.leave64(v0, v0Value39);
         }
         if (call.reg64(a0) == v0Value39)
             goto checkPrivate2;
         {
-            const uint64_t v0Value40 = 0 | 0xf000ull;
-            v0Value41 = v0Value40 << 24;
+            v0Value41 = 0xf000ull << 24;
             call.leave64(v0, v0Value41);
         }
         if (call.reg64(a0) == v0Value41)
             goto skipLength;
         {
-            const uint64_t v0Value42 = 0 | 0xf100ull;
-            v0Value43 = v0Value42 << 24;
+            v0Value43 = 0xf100ull << 24;
             call.leave64(v0, v0Value43);
         }
         if (call.reg64(a0) == v0Value43)
             goto skipLength;
         {
-            const uint64_t v0Value44 = 0 | 0xff00ull;
-            v0Value45 = v0Value44 << 24;
+            v0Value45 = 0xff00ull << 24;
             call.leave64(v0, v0Value45);
         }
         if (call.reg64(a0) == v0Value45)
             goto skipLength;
         {
-            const uint64_t v0Value46 = 0 | 0xf200ull;
-            v0Value47 = v0Value46 << 24;
+            v0Value47 = 0xf200ull << 24;
             call.leave64(v0, v0Value47);
         }
         if (call.reg64(a0) == v0Value47)
             goto skipLength;
         {
-            const uint64_t v0Value48 = 0 | 0xf800ull;
-            v0Value49 = v0Value48 << 24;
+            v0Value49 = 0xf800ull << 24;
             call.leave64(v0, v0Value49);
         }
         if (call.reg64(a0) != v0Value49)
@@ -1214,8 +1185,7 @@ noHeader:
     }
 skipLength:
     {
-        const uint64_t v0Value50 = 0 | 0xbf00ull;
-        const uint64_t v0Value51 = v0Value50 << 24;
+        const uint64_t v0Value51 = 0xbf00ull << 24;
         call.leave64(v0, v0Value51);
     }
 checkPrivate2:
@@ -1250,8 +1220,7 @@ afterSysbitJump3:
     goto done;
 checkPadding:
     {
-        const uint64_t v0Value54 = 0 | 0xbe00ull;
-        v0Value55 = v0Value54 << 24;
+        v0Value55 = 0xbe00ull << 24;
     }
     {
         const bool c = call.reg64(a0) != v0Value55;

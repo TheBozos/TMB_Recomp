@@ -298,11 +298,10 @@ afterAllocPedDbId:
     afterMathfRotMatrixRPH:
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x150000ull | 0x5290ull;
             const uint32_t vehicle2 = fieldAt<&BurnMan::vehicle>(self + 0x34);
-            const uint32_t s0Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t s0Value = game + 0x155290u;
             const uint32_t a1Value4 = vehicle2 + 0x1d0;
-            call.leave64(v0, v0Value);
+            call.leave64(v0, 0x155290ull);
             call.leave(a0, s0Value);
             call.leave(a1, a1Value4);
             call.leave(s0, s0Value);
@@ -401,10 +400,9 @@ afterAllocPedDbId:
         {
             const uint32_t vehicle6 = fieldAt<&BurnMan::vehicle>(self + 0x34);
             const uint32_t game2 = sdata->game;
-            const uint64_t a0Value5 = 0x1b0000ull | 0x2a50ull;
             const uint32_t vehicleKind = as<Vehicle>(vehicle6)->vehicleKind;
             const uint64_t s2Value5 = call.reg64(s2);
-            const uint32_t a0Value6 = game2 + static_cast<uint32_t>(a0Value5);
+            const uint32_t a0Value6 = game2 + 0x1b2a50u;
             call.leave(v0, vehicle6);
             call.leave(v1, game2);
             call.leave(a0, a0Value6);
@@ -551,10 +549,9 @@ afterAllocPedDbId:
     afterMathfRotMatrixRPH:
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x150000ull | 0x5290ull;
             const uint64_t s4Value = call.reg64(s4);
-            const uint32_t s0Value = game + static_cast<uint32_t>(v0Value);
-            call.leave64(v0, v0Value);
+            const uint32_t s0Value = game + 0x155290u;
+            call.leave64(v0, 0x155290ull);
             call.leave(a0, s0Value);
             call.leave64(a1, s4Value);
             call.leave(s0, s0Value);
@@ -710,12 +707,11 @@ moved:
 scream:
     {
         const uint32_t vehicle = fieldAt<&BurnMan::vehicle>(self + 0x34);
-        const uint64_t a0Value = 0x1b0000ull | 0x2a50ull;
         const uint32_t word = as<PedPimp_s_ped>(call.reg(v1) + 0x4)->word;
         const uint32_t game = sdata->game;
         const uint32_t vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
         const uint32_t a2Value = word + 0x10;
-        const uint32_t a0Value2 = game + static_cast<uint32_t>(a0Value);
+        const uint32_t a0Value2 = game + 0x1b2a50u;
         call.leave(v0, game);
         call.leave(a0, a0Value2);
         call.leave(a1, vehicleKind);
@@ -1114,12 +1110,11 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     if (wide(word) == 0)
         goto done;
     {
-        const uint64_t v1Value = 0x150000ull | 0x5290ull;
         const uint32_t s1Value = self + 0x20;
         const uint32_t s3Value = wordSaved + 0x10;
-        const uint32_t s4Value = call.reg(v0) + static_cast<uint32_t>(v1Value);
+        const uint32_t s4Value = call.reg(v0) + 0x155290u;
         const uint64_t a0Value2 = call.reg64(sp);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x155290ull);
         call.leave64(a0, a0Value2);
         call.leave(a1, s1Value);
         call.leave(a2, s3Value);

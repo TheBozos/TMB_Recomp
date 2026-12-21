@@ -444,8 +444,7 @@ afterDpcmp1:
         call.move(s0, v0);
     }
     {
-        const uint64_t s2Value = 0 | 0xffc0ull;
-        const uint64_t s2Value2 = s2Value << 46;
+        const uint64_t s2Value2 = 0xffc0ull << 46;
         const uint64_t s0Value2 = call.reg64(s0);
         call.leave64(a0, s2Value2);
         call.leave64(a1, s0Value2);

@@ -2979,8 +2979,7 @@ rightOff:
         }
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
-            const uint32_t a0Value2 = game + static_cast<uint32_t>(v0Value);
+            const uint32_t a0Value2 = game + 0x1a8000u;
             // type: a0Value2 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(a0Value2 + 0x6650);
             call.leave(v0, 0x23);
@@ -6202,10 +6201,9 @@ armedButton1:
         {
             const uint32_t combo6 = as<Vehicle>(vehicleSaved)->controller;
             // type: combo6 Combo
-            const uint64_t a0Value2 = 0 | 0x8000ull;
             const uint32_t padPort6 = as<Combo>(combo6)->padPort;
             call.leave(v0, combo6);
-            call.leave64(a0, a0Value2);
+            call.leave64(a0, 0x8000ull);
             call.leave(a1, padPort6);
         }
         if (call.callGuest(8, kInputGetInput, kArmedButton6)) return;
@@ -6407,10 +6405,9 @@ heldButton1:
         {
             const uint32_t combo18 = as<Vehicle>(vehicleSaved)->controller;
             // type: combo18 Combo
-            const uint64_t a0Value4 = 0 | 0x8000ull;
             const uint32_t padPort18 = as<Combo>(combo18)->padPort;
             call.leave(v0, combo18);
-            call.leave64(a0, a0Value4);
+            call.leave64(a0, 0x8000ull);
             call.leave(a1, padPort18);
         }
         if (call.callGuest(8, kInputGetInput, kHeldButton6)) return;
@@ -7149,10 +7146,9 @@ blownUp:
     if (wide(kills2) != 0)
     {
         {
-            const uint64_t v0Value = 0x10000ull | 0x8000ull;
-            const uint32_t a1Value = shell + static_cast<uint32_t>(v0Value);
+            const uint32_t a1Value = shell + 0x18000u;
             v1Value = call.read<uint32_t>(a1Value + 0x235c);
-            call.leave64(v0, v0Value);
+            call.leave64(v0, 0x18000ull);
             call.leave(v1, v1Value);
             call.leave(a0, 6);
             call.leave(a1, a1Value);
@@ -7585,8 +7581,7 @@ TMB_ROUTINE(0x1aa158, "vehicleUpdateTurn__7Vehicle", calls, none)
     }
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t v1Value = 0 | 0xffffull;
-        const uint64_t v1Value2 = v1Value << 40;
+        const uint64_t v1Value2 = 0xffffull << 40;
         const uint64_t vehicle = call.reg64(a0);
         as<VehicleVehicleUpdateTurnFrame>(call.sp())->savedF21 = f[21];
         as<VehicleVehicleUpdateTurnFrame>(call.sp())->savedF20 = f[20];
@@ -8696,8 +8691,7 @@ TMB_ROUTINE(0x1ae9c0, "tankerUpdateDeathSequence__7Vehicle", calls, none)
         {
             const uint32_t game2 = sdata->game;
             const uint32_t cs2 = as<Vehicle>(self)->cs;
-            const uint64_t a0Value3 = 0x1b0000ull | 0x37b0ull;
-            const uint32_t a0Value4 = game2 + static_cast<uint32_t>(a0Value3);
+            const uint32_t a0Value4 = game2 + 0x1b37b0u;
             const uint32_t a1Value = cs2 + 0x10;
             call.leave(v1, game2);
             call.leave(a0, a0Value4);
@@ -8846,8 +8840,7 @@ checkHeight:
     call.leave(v1, as<Vehicle>(self)->deathCounter);
 checkCounter:
     {
-        const uint64_t v0Value = 0 | 0x8c9full;
-        v0Value2 = static_cast<int64_t>(v0Value) < static_cast<int64_t>(call.reg64(v1));
+        v0Value2 = static_cast<int64_t>(0x8c9full) < static_cast<int64_t>(call.reg64(v1));
         call.leave(v0, v0Value2);
         call.leave(a1, 0x1a);
     }
@@ -8912,8 +8905,7 @@ blastFx3:
 debrisBlown:
     {
         const uint32_t game4 = sdata->game;
-        const uint64_t v1Value3 = 0x1a0000ull | 0x8000ull;
-        v1Value4 = game4 + static_cast<uint32_t>(v1Value3);
+        v1Value4 = game4 + 0x1a8000u;
         // type: v1Value4 TheGame 0x1a8000
         shieldHits = element<&TheGame::finalBoss>(v1Value4 + 0x3420).shieldHits;
         call.leave(v0, game4);
@@ -9097,9 +9089,8 @@ enabled:
 drivingModeSet:
     {
         const uint32_t game7 = sdata->game;
-        const uint64_t a0Value15 = 0x1a0000ull | 0xbe04ull;
         const uint32_t a1Value2 = self + 0x1d0;
-        const uint32_t a0Value16 = game7 + static_cast<uint32_t>(a0Value15);
+        const uint32_t a0Value16 = game7 + 0x1abe04u;
         call.leave(v0, game7);
         call.leave(a0, a0Value16);
         call.leave(a1, a1Value2);
@@ -9317,9 +9308,8 @@ notInWater:
         {
             const uint32_t cs2 = as<Vehicle>(call.reg(s0))->cs;
             const uint32_t game = sdata->game;
-            const uint64_t a0Value5 = 0x1b0000ull | 0x37b0ull;
             const uint32_t a1Value = cs2 + 0x10;
-            const uint32_t a0Value6 = game + static_cast<uint32_t>(a0Value5);
+            const uint32_t a0Value6 = game + 0x1b37b0u;
             call.leave(v1, game);
             call.leave(a0, a0Value6);
             call.leave(a1, a1Value);
@@ -9477,12 +9467,11 @@ scream:
         goto restore;
     {
         as<Vehicle>(call.reg(s0))->burningManSpawned = 1u;
-        const uint64_t a0Value9 = 0x1b0000ull | 0x2a50ull;
         const uint32_t cs6 = as<Vehicle>(call.reg(s0))->cs;
         const uint32_t game2 = sdata->game;
         const uint32_t vehicleKind2 = as<Vehicle>(call.reg(s0))->vehicleKind;
         const uint32_t a2Value = cs6 + 0x10;
-        const uint32_t a0Value10 = game2 + static_cast<uint32_t>(a0Value9);
+        const uint32_t a0Value10 = game2 + 0x1b2a50u;
         call.leave(v0, game2);
         call.leave(a0, a0Value10);
         call.leave(a1, vehicleKind2);
@@ -9535,9 +9524,8 @@ fodderFx2:
     {
         const uint32_t a1Value2 = call.read<uint32_t>(call.reg(s0) + 0x2018);
         const uint32_t game3 = sdata->game;
-        const uint64_t a0Value14 = 0x1b0000ull | 0x37b0ull;
         const uint32_t a1Value3 = a1Value2 + 0x10;
-        const uint32_t a0Value15 = game3 + static_cast<uint32_t>(a0Value14);
+        const uint32_t a0Value15 = game3 + 0x1b37b0u;
         call.leave(v1, game3);
         call.leave(a0, a0Value15);
         call.leave(a1, a1Value3);
@@ -9585,9 +9573,8 @@ ended:
             goto fodderDriver;
     }
     {
-        const uint64_t a0Value17 = 0x150000ull | 0x4e30ull;
         const uint64_t s0Value4 = call.reg64(s0);
-        const uint32_t a0Value18 = call.reg(v0) + static_cast<uint32_t>(a0Value17);
+        const uint32_t a0Value18 = call.reg(v0) + 0x154e30u;
         call.leave(a0, a0Value18);
         call.leave64(a1, s0Value4);
     }
@@ -9889,7 +9876,6 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
             a1Value = call.reg64(a1);
             const uint64_t minionShieldOffsets = element<&GameConst::minionShieldOffsets>(0x4f0000u + 0x1a10);
             const uint64_t minionShieldOffsets2 = element<&GameConst::minionShieldOffsets>(0x4f1a10u + 0x8);
-            const uint64_t v1Value = 0x150000ull | 0x560ull;
             const uint64_t minionShieldOffsets3 = element<&GameConst::minionShieldOffsets>(0x4f1a20u + 0x8);
             const uint64_t minionShieldOffsets4 = element<&GameConst::minionShieldOffsets>(0x4f0000u + 0x1a20);
             const uint64_t minionShieldOffsets5 = element<&GameConst::minionShieldOffsets>(0x4f0000u + 0x1a30);
@@ -9898,7 +9884,7 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
             const uint64_t minionShieldOffsets8 = element<&GameConst::minionShieldOffsets>(0x4f1a40u + 0x8);
             const uint32_t game = sdata->game;
             as<VehicleMinionTakeHitFrame>(call.sp())->shield0Offset = minionShieldOffsets;
-            const uint32_t s2Value = game + static_cast<uint32_t>(v1Value);
+            const uint32_t s2Value = game + 0x150560u;
             as<VehicleMinionTakeHitFrame>(call.sp())->shield0OffsetHigh = minionShieldOffsets2;
             as<VehicleMinionTakeHitFrame>(call.sp())->shield1Offset = minionShieldOffsets4;
             as<VehicleMinionTakeHitFrame>(call.sp())->shield1OffsetHigh = minionShieldOffsets3;
@@ -9906,7 +9892,6 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
             as<VehicleMinionTakeHitFrame>(call.sp())->shield2OffsetHigh = minionShieldOffsets6;
             as<VehicleMinionTakeHitFrame>(call.sp())->shield3Offset = minionShieldOffsets7;
             as<VehicleMinionTakeHitFrame>(call.sp())->shield3OffsetHigh = minionShieldOffsets8;
-            const uint64_t v1Value2 = v1Value;
             const uint64_t a0Value13 = minionShieldOffsets8;
             const uint64_t a1Value13 = minionShieldOffsets7;
             const uint64_t a2Value12 = minionShieldOffsets6;
@@ -9919,7 +9904,7 @@ TMB_ROUTINE(0x1ad9a0, "minionTakeHit__7Vehiclei", calls, none)
             takeHitDat = s2Value;
             const uint64_t s3Value = a1Value;
             call.leave(v0, game);
-            call.leave64(v1, v1Value2);
+            call.leave64(v1, 0x150560ull);
             call.leave64(a0, a0Value13);
             call.leave64(a1, a1Value13);
             call.leave64(a2, a2Value12);
@@ -10844,8 +10829,7 @@ kindEased:
     goto anglesDone;
 otherStage:
     {
-        const uint64_t v1Value = 0 | 0xffffull;
-        const uint64_t v1Value2 = v1Value << 40;
+        const uint64_t v1Value2 = 0xffffull << 40;
         v0Value10 = call.reg64(v0) & v1Value2;
         call.leave64(v0, v0Value10);
         call.leave64(v1, v1Value2);
@@ -11223,8 +11207,7 @@ slowDown:
         if (call.callGuest(8, kFptodp, kToDouble)) return;
     toDouble:
         {
-            const uint64_t a1Value4 = 0 | 0xff40ull;
-            const uint64_t a1Value5 = a1Value4 << 46;
+            const uint64_t a1Value5 = 0xff40ull << 46;
             const uint64_t v0Value16 = call.reg64(v0);
             call.leave64(a0, v0Value16);
             call.leave64(a1, a1Value5);
@@ -11447,8 +11430,7 @@ driftSlowed:
     {
         {
             const uint64_t padDrive = as<Vehicle>(vehicleSaved)->padDrive;
-            const uint64_t v1Value = 0xff0000ull | 0xffffull;
-            const uint64_t v1Value2 = v1Value << 16;
+            const uint64_t v1Value2 = 0xffffffull << 16;
             const uint64_t v1Value3 = v1Value2 | 0xffull;
             const uint64_t v1Value4 = v1Value3 << 16;
             const uint64_t v1Value5 = v1Value4 | 0xffull;
@@ -12156,11 +12138,10 @@ TMB_ROUTINE(0x1ad208, "vehicleTakeHit__7VehicleP8_fvectorii", calls, none)
     }
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x150000ull | 0x560ull;
         shieldUp = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(vehicleSaved)->shieldUp)));
-        s0Value = game + static_cast<uint32_t>(v1Value);
+        s0Value = game + 0x150560u;
         call.leave(v0, game);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x150560ull);
         call.leave(a0, 1);
         call.leave64(a1, shieldUp);
         call.leave(s0, s0Value);
@@ -12565,10 +12546,9 @@ attackerFound:
     }
     {
         const uint64_t flags488 = as<Vehicle>(vehicleSaved)->flags488;
-        const uint64_t v1Value3 = 0xff0000ull | 0xff00ull;
-        v0Value7 = flags488 & v1Value3;
+        v0Value7 = flags488 & 0xffff00ull;
         call.leave64(v0, v0Value7);
-        call.leave64(v1, v1Value3);
+        call.leave64(v1, 0xffff00ull);
     }
     if (v0Value7 != 0)
     {
@@ -12799,10 +12779,9 @@ score:
         if (call.reg64(a2) != 0)
         {
             {
-                const uint64_t v0Value14 = 0x10000ull | 0x8000ull;
-                const uint32_t a1Value2 = shell + static_cast<uint32_t>(v0Value14);
+                const uint32_t a1Value2 = shell + 0x18000u;
                 v1Value6 = call.read<uint32_t>(a1Value2 + 0x235c);
-                call.leave64(v0, v0Value14);
+                call.leave64(v0, 0x18000ull);
                 call.leave(v1, v1Value6);
                 call.leave(a0, 6);
                 call.leave(a1, a1Value2);
@@ -12928,8 +12907,7 @@ creditAttacker:
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, viewIndex2, 0xa00u));
         {
             const uint32_t s1Value3 = call.reg(s1) << 3;
-            const uint64_t s0Value3 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value22 = game9 + static_cast<uint32_t>(s0Value3);
+            const uint32_t v0Value22 = game9 + 0x1a8000u;
             // type: v0Value22 TheGame 0x1a8000
             const uint32_t v1Value7 = s1Value3 + call.reg(v1);
             const uint32_t hud = v0Value22 + v1Value7;
@@ -12937,7 +12915,7 @@ creditAttacker:
             call.leave(v0, hud);
             call.leave(v1, v1Value7);
             call.leave(a0, 1);
-            call.leave64(s0, s0Value3);
+            call.leave64(s0, 0x1a8000ull);
             forceField = call.reg(s0);
             call.leave(s1, s1Value3);
         }
@@ -15273,19 +15251,18 @@ cheat489:
     {
         as<Vehicle>(self)->prevMask100 = 0;
         as<Vehicle>(self)->padButtonsByte4 = 0;
-        const uint64_t v0Value25 = 0x1a0000ull | 0xbe50ull;
         as<Vehicle>(self)->prevMask200 = 0;
         const uint64_t s1Value7 = call.reg64(s1);
         as<Vehicle>(self)->padButtonsByte1 = 0;
         as<Vehicle>(self)->prevMask400 = 0;
-        const uint32_t v1Value2 = call.reg(v1) + static_cast<uint32_t>(v0Value25);
+        const uint32_t v1Value2 = call.reg(v1) + 0x1abe50u;
         as<Vehicle>(self)->padButtonsByte2 = 0;
         as<Vehicle>(self)->prevMask800 = 0;
         as<Vehicle>(self)->launcherFireTimer = 0;
         const uint32_t game4 = sdata->game;
         const uint32_t a0Value11 = game4 + v1Value2;
         const uint32_t a0Value12 = a0Value11 + 0x7e4;
-        call.leave64(v0, v0Value25);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(v1, v1Value2);
         call.leave(a0, a0Value12);
         call.leave64(a1, s1Value7);
@@ -15338,18 +15315,17 @@ cheat48a:
     {
         as<Vehicle>(self)->prevMask100 = 0;
         as<Vehicle>(self)->padButtonsByte4 = 0;
-        const uint64_t v0Value27 = 0x1a0000ull | 0xbe50ull;
         as<Vehicle>(self)->prevMask200 = 0;
         const uint64_t s1Value8 = call.reg64(s1);
         as<Vehicle>(self)->padButtonsByte1 = 0;
         as<Vehicle>(self)->prevMask400 = 0;
-        const uint32_t v1Value3 = call.reg(v1) + static_cast<uint32_t>(v0Value27);
+        const uint32_t v1Value3 = call.reg(v1) + 0x1abe50u;
         as<Vehicle>(self)->padButtonsByte2 = 0;
         as<Vehicle>(self)->prevMask800 = 0;
         as<Vehicle>(self)->launcherFireTimer = 0;
         const uint32_t game5 = sdata->game;
         const uint32_t a0Value13 = game5 + v1Value3;
-        call.leave64(v0, v0Value27);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(v1, v1Value3);
         call.leave(a0, a0Value13);
         call.leave64(a1, s1Value8);
@@ -15396,18 +15372,17 @@ cheat48d:
     {
         as<Vehicle>(self)->prevMask100 = 0;
         as<Vehicle>(self)->padButtonsByte4 = 0;
-        const uint64_t v0Value29 = 0x1a0000ull | 0xbe50ull;
         as<Vehicle>(self)->prevMask200 = 0;
         const uint64_t s1Value9 = call.reg64(s1);
         as<Vehicle>(self)->padButtonsByte1 = 0;
         as<Vehicle>(self)->prevMask400 = 0;
-        const uint32_t v1Value4 = call.reg(v1) + static_cast<uint32_t>(v0Value29);
+        const uint32_t v1Value4 = call.reg(v1) + 0x1abe50u;
         as<Vehicle>(self)->padButtonsByte2 = 0;
         as<Vehicle>(self)->prevMask800 = 0;
         as<Vehicle>(self)->launcherFireTimer = 0;
         const uint32_t game6 = sdata->game;
         const uint32_t a0Value14 = game6 + v1Value4;
-        call.leave64(v0, v0Value29);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value14);
         call.leave64(a1, s1Value9);
@@ -15478,18 +15453,17 @@ cheat48c:
     {
         as<Vehicle>(self)->prevMask100 = 0;
         as<Vehicle>(self)->padButtonsByte4 = 0;
-        const uint64_t v0Value31 = 0x1a0000ull | 0xbe50ull;
         as<Vehicle>(self)->prevMask200 = 0;
         const uint64_t s1Value10 = call.reg64(s1);
         as<Vehicle>(self)->padButtonsByte1 = 0;
         as<Vehicle>(self)->prevMask400 = 0;
-        const uint32_t v1Value5 = call.reg(v1) + static_cast<uint32_t>(v0Value31);
+        const uint32_t v1Value5 = call.reg(v1) + 0x1abe50u;
         as<Vehicle>(self)->padButtonsByte2 = 0;
         as<Vehicle>(self)->prevMask800 = 0;
         as<Vehicle>(self)->launcherFireTimer = 0;
         const uint32_t game8 = sdata->game;
         const uint32_t a0Value15 = game8 + v1Value5;
-        call.leave64(v0, v0Value31);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(v1, v1Value5);
         call.leave(a0, a0Value15);
         call.leave64(a1, s1Value10);
@@ -15691,9 +15665,8 @@ folded:
         if (!c)
         {
             {
-                const uint64_t a0Value18 = 0x190000ull | 0xc20ull;
                 const uint64_t s1Value13 = call.reg64(s1);
-                const uint32_t a0Value19 = game13 + static_cast<uint32_t>(a0Value18);
+                const uint32_t a0Value19 = game13 + 0x190c20u;
                 call.leave(a0, a0Value19);
                 call.leave64(a1, s1Value13);
             }
@@ -15756,18 +15729,17 @@ cheat2234:
     {
         as<Vehicle>(self)->prevMask100 = 0;
         as<Vehicle>(self)->padButtonsByte4 = 0;
-        const uint64_t v0Value34 = 0x1a0000ull | 0xbe50ull;
         as<Vehicle>(self)->prevMask200 = 0;
         const uint64_t s1Value14 = call.reg64(s1);
         as<Vehicle>(self)->padButtonsByte1 = 0;
         as<Vehicle>(self)->prevMask400 = 0;
-        const uint32_t v1Value8 = call.reg(v1) + static_cast<uint32_t>(v0Value34);
+        const uint32_t v1Value8 = call.reg(v1) + 0x1abe50u;
         as<Vehicle>(self)->padButtonsByte2 = 0;
         as<Vehicle>(self)->prevMask800 = 0;
         as<Vehicle>(self)->launcherFireTimer = 0;
         const uint32_t game9 = sdata->game;
         const uint32_t a0Value20 = game9 + v1Value8;
-        call.leave64(v0, v0Value34);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(v1, v1Value8);
         call.leave(a0, a0Value20);
         call.leave64(a1, s1Value14);
@@ -15802,18 +15774,17 @@ regenMessage:
     {
         as<Vehicle>(self)->prevMask100 = 0;
         as<Vehicle>(self)->padButtonsByte4 = 0;
-        const uint64_t v0Value35 = 0x1a0000ull | 0xbe50ull;
         as<Vehicle>(self)->prevMask200 = 0;
         const uint64_t s1Value15 = call.reg64(s1);
         as<Vehicle>(self)->padButtonsByte1 = 0;
         as<Vehicle>(self)->prevMask400 = 0;
-        const uint32_t v1Value9 = call.reg(v1) + static_cast<uint32_t>(v0Value35);
+        const uint32_t v1Value9 = call.reg(v1) + 0x1abe50u;
         as<Vehicle>(self)->padButtonsByte2 = 0;
         as<Vehicle>(self)->prevMask800 = 0;
         as<Vehicle>(self)->launcherFireTimer = 0;
         const uint32_t game11 = sdata->game;
         const uint32_t a0Value21 = game11 + v1Value9;
-        call.leave64(v0, v0Value35);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(v1, v1Value9);
         call.leave(a0, a0Value21);
         call.leave64(a1, s1Value15);
@@ -15923,9 +15894,8 @@ godMode:
 shellTable:
         {
             const uint32_t a0Value23 = call.reg(a3) << 2;
-            const uint64_t v0Value38 = 0x10000ull | 0x8000ull;
             const uint32_t a3Value3 = call.reg(a3) + 1;
-            const uint32_t v0Value39 = call.reg(t1) + static_cast<uint32_t>(v0Value38);
+            const uint32_t v0Value39 = call.reg(t1) + 0x18000u;
             // type: v0Value39 ShellInfo 0x18000
             a2Value5 = static_cast<int64_t>(wide(a3Value3)) < 14;
             const uint32_t v1Value11 = v0Value39 + a0Value23;
@@ -15944,8 +15914,7 @@ shellTable:
         if (call.checkpoint(32, kShellTable)) return;
     }
     {
-        const uint64_t a2Value6 = 0x10000ull | 0xa220ull;
-        call.leave64(a2, a2Value6);
+        call.leave64(a2, 0x1a220ull);
         call.leave(a3, 0x20);
         call.leave(t2, 0x200);
     }
@@ -16019,12 +15988,11 @@ shellWord:
     call.leave(v0, 0x1a0000);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0xa00u));
     {
-        const uint64_t v0Value42 = 0x1a0000ull | 0xbe50ull;
         const uint64_t s1Value17 = call.reg64(s1);
-        const uint32_t a0Value24 = call.reg(a0) + static_cast<uint32_t>(v0Value42);
+        const uint32_t a0Value24 = call.reg(a0) + 0x1abe50u;
         const uint32_t a0Value25 = call.reg(t3) + a0Value24;
         const uint32_t a0Value26 = a0Value25 + 0x7e4;
-        call.leave64(v0, v0Value42);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(a0, a0Value26);
         call.leave64(a1, s1Value17);
     }
@@ -17786,8 +17754,7 @@ L1a5e54:
     if (wide(level) == 0x14ull)
     {
         {
-            const uint64_t v0Value2 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+            const uint32_t v0Value3 = call.reg(a1) + 0x1a8000u;
             // type: v0Value3 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
             call.leave(v0, 4);
@@ -18621,10 +18588,9 @@ L1a6da8:
     }
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
         f[17] = call.read<uint32_t>(0x4f9c94); // 0.35f
         f[15] = 0x3f400000u;
-        const uint32_t v1Value = game + static_cast<uint32_t>(v0Value4);
+        const uint32_t v1Value = game + 0x1a8000u;
         // type: v1Value TheGame 0x1a8000
         f[16] = call.read<uint32_t>(0x4f9c98); // 0.0005f
         f[14] = call.read<uint32_t>(0x4f9c9c); // 0.02f
@@ -18926,11 +18892,10 @@ afterForceFieldSetState:
 L1a725c:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
-        const uint32_t a0Value3 = game2 + static_cast<uint32_t>(v0Value6);
+        const uint32_t a0Value3 = game2 + 0x1a8000u;
         // type: a0Value3 TheGame 0x1a8000
         gameMode3 = fieldAt<&TheGame::gameMode>(a0Value3 + 0x6650);
-        call.leave64(v0, v0Value6);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, gameMode3);
         call.leave(a0, a0Value3);
         call.leave(a1, 4);
@@ -20202,9 +20167,8 @@ afterForward:
     tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x30), &call.ctx->r[v1]);
     call.leave64(a0, as<Vehicle>(call.reg(self))->padDrive);
     {
-        const uint64_t v0Value2 = 0xff0000ull | 0xffull;
-        a0Value = call.reg64(a0) & v0Value2;
-        call.leave64(v0, v0Value2);
+        a0Value = call.reg64(a0) & 0xff00ffull;
+        call.leave64(v0, 0xff00ffull);
         call.leave64(a0, a0Value);
     }
     if (a0Value == 0)

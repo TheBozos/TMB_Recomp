@@ -285,8 +285,7 @@ synced:
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
     {
-        const uint64_t v0Value = 0x10000000ull | 0xa020ull;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x1000a020ull);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
     call.leave(v1, 0x140);
@@ -310,8 +309,7 @@ send:
     call.leave(a0, 4);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
     {
-        const uint64_t v0Value2 = 0x10000000ull | 0xa000ull;
-        call.leave64(v0, v0Value2);
+        call.leave64(v0, 0x1000a000ull);
         call.leave(v1, 0x145);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
@@ -541,8 +539,7 @@ haveDef:
     }
     as<Fb1Packet>(call.reg(packet0) + 0x8)->alpha = 0x42ull;
     {
-        const uint64_t t3Value2 = 0x50ab0000ull | 0x4000ull;
-        const uint64_t t3Value3 = t3Value2 << 32;
+        const uint64_t t3Value3 = 0x50ab4000ull << 32;
         spriteTag2 = t3Value3 | 0x8001ull;
         call.leave64(t3, spriteTag2);
     }

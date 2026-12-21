@@ -378,8 +378,7 @@ heliNode:
     {
         const uint32_t game = sdata->game;
         const uint64_t s1Value = call.reg64(s1);
-        const uint64_t a0Value2 = 0x1a0000ull | 0x9c20ull;
-        const uint32_t a0Value3 = game + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = game + 0x1a9c20u;
         call.leave(v0, game);
         call.leave(a0, a0Value3);
         call.leave64(a1, s1Value);
@@ -391,8 +390,7 @@ epNode:
     {
         const uint32_t game2 = sdata->game;
         const uint64_t s1Value2 = call.reg64(s1);
-        const uint64_t a0Value4 = 0x1a0000ull | 0xa810ull;
-        const uint32_t a0Value5 = game2 + static_cast<uint32_t>(a0Value4);
+        const uint32_t a0Value5 = game2 + 0x1aa810u;
         call.leave(v0, game2);
         call.leave(a0, a0Value5);
         call.leave64(a2, s1Value2);
@@ -1126,8 +1124,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t s2Value = 0x1a0000ull | 0x8000ull;
-            const uint32_t a0Value = game + static_cast<uint32_t>(s2Value);
+            const uint32_t a0Value = game + 0x1a8000u;
             // type: a0Value TheGame 0x1a8000
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF22 = f[22];
             as<JunkyardPizzaBoyUpdateFrame>(call.sp())->savedF21 = f[21];
@@ -1135,12 +1132,11 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
             pizzaHatActive = fieldAt<&JunkJet::pizzaHatActive>(a0Value + 0x2940);
             const uint32_t pizzaManRecord = fieldAt<&JunkJet::pizzaManRecord>(a0Value + 0x2948);
             const uint32_t v0Value4 = pizzaHatActive;
-            const uint64_t s2Value2 = s2Value;
             destructible = pizzaManRecord;
             call.leave(v0, v0Value4);
             call.leave(a0, a0Value);
             call.leave(a1, game);
-            call.leave64(s2, s2Value2);
+            call.leave64(s2, 0x1a8000ull);
             call.leave(s3, pizzaManRecord);
         }
     }
@@ -1229,9 +1225,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         afterParticleCreateFx1:
             {
                 const uint32_t game2 = sdata->game;
-                const uint64_t a0Value2 = 0x1b0000ull | 0x37b0ull;
                 const uint64_t a1Value = call.reg64(sp);
-                const uint32_t a0Value3 = game2 + static_cast<uint32_t>(a0Value2);
+                const uint32_t a0Value3 = game2 + 0x1b37b0u;
                 call.leave(v1, game2);
                 call.leave(a0, a0Value3);
                 call.leave64(a1, a1Value);
@@ -1294,9 +1289,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     afterParticleCreateFx2:
         {
             const uint32_t game3 = sdata->game;
-            const uint64_t a0Value4 = 0x1b0000ull | 0x37b0ull;
             const uint64_t a1Value2 = call.reg64(sp);
-            const uint32_t a0Value5 = game3 + static_cast<uint32_t>(a0Value4);
+            const uint32_t a0Value5 = game3 + 0x1b37b0u;
             call.leave(v1, game3);
             call.leave(a0, a0Value5);
             call.leave64(a1, a1Value2);
@@ -1450,8 +1444,7 @@ afterMathfSetFVector2:
 afterBlowDebris:
     {
         const uint32_t game5 = sdata->game;
-        const uint64_t a0Value8 = 0x1b0000ull | 0x37c0ull;
-        const uint32_t a0Value9 = game5 + static_cast<uint32_t>(a0Value8);
+        const uint32_t a0Value9 = game5 + 0x1b37c0u;
         call.leave(v0, game5);
         call.leave(a0, a0Value9);
     }

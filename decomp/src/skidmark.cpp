@@ -142,14 +142,11 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
     {
         {
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t v0Value = 0x10000ull | 0x7700ull;
-            const uint64_t a2Value = 0x20000ull | 0xa7b8ull;
-            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
-            const uint32_t a2Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(a2Value);
-            const uint64_t v0Value4 = v0Value;
+            const uint32_t a0Value2 = static_cast<uint32_t>(a0Value) + 0x17700u;
+            const uint32_t a2Value2 = static_cast<uint32_t>(a0Value) + 0x2a7b8u;
             const uint64_t s2Value = a0Value;
             self = static_cast<uint32_t>(s2Value);
-            call.leave64(v0, v0Value4);
+            call.leave64(v0, 0x17700ull);
             call.leave(a0, a0Value2);
             call.leave(a1, 0x5dc);
             call.leave(a2, a2Value2);
@@ -161,10 +158,8 @@ TMB_ROUTINE(0x168180, "skidmarkInit__9SkidMarks", calls, none)
     if (call.callGuest(8, kIlnkListInit, kUsedListReady)) return;
 usedListReady:
     {
-        const uint64_t a0Value3 = 0x10000ull | 0xbd50ull;
-        const uint64_t a2Value3 = 0x20000ull | 0xa7bcull;
-        const uint32_t a0Value4 = self + static_cast<uint32_t>(a0Value3);
-        const uint32_t a2Value4 = self + static_cast<uint32_t>(a2Value3);
+        const uint32_t a0Value4 = self + 0x1bd50u;
+        const uint32_t a2Value4 = self + 0x2a7bcu;
         call.leave(a0, a0Value4);
         call.leave(a1, 0x5dc);
         call.leave(a2, a2Value4);
@@ -176,9 +171,8 @@ freeListReady:
     {
         const uint64_t s4Value = call.reg64(s4) | 0xbd50ull;
         const uint64_t s3Value = call.reg64(s3) | 0xa7bcull;
-        const uint64_t v0Value2 = 0x20000ull | 0x9048ull;
-        const uint32_t s0Value = self + static_cast<uint32_t>(v0Value2);
-        call.leave64(v0, v0Value2);
+        const uint32_t s0Value = self + 0x29048u;
+        call.leave64(v0, 0x29048ull);
         call.leave(s0, s0Value);
         call.leave64(s3, s3Value);
         call.leave64(s4, s4Value);
@@ -269,9 +263,8 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
     call.open64(0xa0, {{s1, 0x10}, {ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     {
         {
-            const uint64_t v0Value = 0x20000ull | 0x8000ull;
             const uint64_t a0Value = call.reg64(a0);
-            const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + static_cast<uint32_t>(v0Value);
+            const uint32_t v0Value2 = static_cast<uint32_t>(a0Value) + 0x28000u;
             skidMarksUsedHead = fieldAt<&TheGame::skidMarksUsedHead>(v0Value2 + 0x27b8);
             fieldAt<&TheGame::skidMarksVisible>(v0Value2 + 0x27c0) = 0;
             const uint64_t s1Value = a0Value;
@@ -288,15 +281,11 @@ TMB_ROUTINE(0x168280, "skidmarkUpdate__9SkidMarks", calls, none)
         const uint64_t v0Value3 = call.reg64(v0);
         const uint32_t s7Value = static_cast<uint32_t>(v0Value3) + 0x1048;
         // type: s7Value TheGame 0x18c5b8
-        const uint64_t s2Value = 0x10000ull | 0x7700ull;
-        const uint64_t s6Value = 0x20000ull | 0xa7b8ull;
-        const uint64_t s5Value = 0x10000ull | 0xbd50ull;
-        const uint64_t s4Value = 0x20000ull | 0xa7bcull;
-        call.leave64(s2, s2Value);
+        call.leave64(s2, 0x17700ull);
         call.leave64(s3, v0Value3);
-        call.leave64(s4, s4Value);
-        call.leave64(s5, s5Value);
-        call.leave64(s6, s6Value);
+        call.leave64(s4, 0x2a7bcull);
+        call.leave64(s5, 0x1bd50ull);
+        call.leave64(s6, 0x2a7b8ull);
         call.leave(s7, s7Value);
         ages = call.reg(s7);
         call.leave(fp, 0xffffffffu);
@@ -1417,8 +1406,7 @@ tirePlaced:
         goto done;
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x180000ull | 0x8000ull;
-        vehicle2 = game + static_cast<uint32_t>(v0Value);
+        vehicle2 = game + 0x188000u;
         skidMarksFreeHead = fieldAt<&TheGame::skidMarksFreeHead>(vehicle2 + 0x5d2c);
         call.leave(v0, vehicle2);
         call.leave(v1, 0xffffffffu);
@@ -1470,13 +1458,12 @@ tirePlaced:
                 call.leave(v1, 0x170000);
                 call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, mark, call.reg(v0)));
                 {
-                    const uint64_t v1Value3 = 0x170000ull | 0xac70ull;
                     const uint32_t ilnkList = call.reg(a0) + call.reg(a1);
-                    const uint32_t ilnkList2 = ilnkList + static_cast<uint32_t>(v1Value3);
+                    const uint32_t ilnkList2 = ilnkList + 0x17ac70u;
                     // type: ilnkList2 IlnkList
                     next = as<IlnkList>(ilnkList2)->next;
                     call.leave(v0, 0x180000);
-                    call.leave64(v1, v1Value3);
+                    call.leave64(v1, 0x17ac70ull);
                     call.leave(a0, 0xffffffffu);
                     call.leave(s1, next);
                     mark = call.reg(s1);
@@ -1499,10 +1486,8 @@ tirePlaced:
     else
     {
         {
-            const uint64_t a0Value3 = 0x170000ull | 0xf2c0ull;
-            const uint64_t a2Value = 0x180000ull | 0xdd2cull;
-            const uint32_t a2Value2 = call.reg(a1) + static_cast<uint32_t>(a2Value);
-            const uint32_t a0Value4 = call.reg(a1) + static_cast<uint32_t>(a0Value3);
+            const uint32_t a2Value2 = call.reg(a1) + 0x18dd2cu;
+            const uint32_t a0Value4 = call.reg(a1) + 0x17f2c0u;
             const uint64_t s1Value = call.reg64(s1);
             call.leave(a0, a0Value4);
             call.leave64(a1, s1Value);
@@ -1513,10 +1498,8 @@ tirePlaced:
         {
             const uint32_t s5Value = tire + 0x40;
             const uint32_t game2 = sdata->game;
-            const uint64_t a0Value5 = 0x170000ull | 0xac70ull;
-            const uint64_t a2Value3 = 0x180000ull | 0xdd28ull;
-            const uint32_t a0Value6 = game2 + static_cast<uint32_t>(a0Value5);
-            const uint32_t a2Value4 = game2 + static_cast<uint32_t>(a2Value3);
+            const uint32_t a0Value6 = game2 + 0x17ac70u;
+            const uint32_t a2Value4 = game2 + 0x18dd28u;
             const uint64_t s1Value2 = call.reg64(s1);
             call.leave(v0, game2);
             call.leave(a0, a0Value6);
@@ -1539,7 +1522,6 @@ makeQuad:
         f[0] = bozo::fmul(ctx, f[1], f[0]);
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthZ = 0;
         const uint64_t s2Value = call.reg64(s2);
-        const uint64_t fpValue = 0x180000ull | 0x8000ull;
         const uint32_t s4Value = mark << 2;
         as<VehicleSkidmarkAddSkidMarkFrame>(call.sp())->halfWidthX = f[0];
         call.leave(at, 0x3f000000);
@@ -1547,7 +1529,7 @@ makeQuad:
         call.leave64(a1, a1Value4);
         call.leave64(a2, s2Value);
         call.leave(s4, s4Value);
-        call.leave64(fp, fpValue);
+        call.leave64(fp, 0x188000ull);
     }
     if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
 sideTurned:
@@ -1567,12 +1549,11 @@ sideTurned:
     {
         {
             const uint32_t s0Value = mark << 6;
-            const uint64_t v0Value8 = 0x160000ull | 0x3570ull;
             const uint64_t s7Value4 = call.reg64(s7);
-            const uint32_t s0Value2 = s0Value + static_cast<uint32_t>(v0Value8);
+            const uint32_t s0Value2 = s0Value + 0x163570u;
             const uint64_t s2Value2 = call.reg64(s2);
             const uint32_t a0Value7 = game3 + s0Value2;
-            call.leave64(v0, v0Value8);
+            call.leave64(v0, 0x163570ull);
             call.leave(a0, a0Value7);
             call.leave64(a1, s7Value4);
             call.leave64(a2, s2Value2);
@@ -1631,12 +1612,11 @@ sideTurned:
     {
         {
             const uint32_t s0Value3 = mark << 6;
-            const uint64_t v0Value11 = 0x160000ull | 0x3570ull;
             const uint64_t s5Value4 = call.reg64(s5);
-            const uint32_t s0Value4 = s0Value3 + static_cast<uint32_t>(v0Value11);
+            const uint32_t s0Value4 = s0Value3 + 0x163570u;
             const uint64_t s2Value6 = call.reg64(s2);
             const uint32_t a0Value14 = call.reg(a0) + s0Value4;
-            call.leave64(v0, v0Value11);
+            call.leave64(v0, 0x163570ull);
             call.leave(a0, a0Value14);
             call.leave64(a1, s5Value4);
             call.leave64(a2, s2Value6);
@@ -1695,9 +1675,8 @@ sideTurned:
         // type: a0Value21 TheGame 0x180000
         f[0] = as<HierCsPool>(cs3)->yaw;
         const uint32_t v0Value14 = a0Value21 + call.reg(s4);
-        const uint64_t a2Value6 = 0x180000ull | 0x8000ull;
         element<&TheGame::skidMarkHeading>(v0Value14 + 0x3918) = f[0];
-        const uint32_t a2Value7 = call.reg(a1) + static_cast<uint32_t>(a2Value6);
+        const uint32_t a2Value7 = call.reg(a1) + 0x188000u;
         // type: a2Value7 TheGame 0x188000
         as<Vehicle>(tire - 0x1a90)->tires[0].skidMark = mark;
         const uint32_t a3Value = a2Value7 + call.reg(s4);
@@ -1849,8 +1828,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         {
             const uint32_t game = sdata->game;
             const uint32_t a1Value = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-            const uint64_t v0Value = 0x180000ull | 0x8000ull;
-            const uint32_t a3Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t a3Value = game + 0x188000u;
             // type: a3Value TheGame 0x188000
             const uint32_t a2Value = a1Value << 2;
             const uint32_t v0Value2 = a3Value + a2Value;
@@ -1888,13 +1866,12 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
         {
             {
                 const uint32_t a1Value2 = call.reg(a1) << 6;
-                const uint64_t v0Value3 = 0x160000ull | 0x3570ull;
                 const uint32_t s0Value = call.sp() + offsetof(VehicleSkidmarkStretchOldSkidMarkFrame, fromEnd);
-                const uint32_t a1Value3 = a1Value2 + static_cast<uint32_t>(v0Value3);
+                const uint32_t a1Value3 = a1Value2 + 0x163570u;
                 const uint32_t a1Value4 = call.reg(t0) + a1Value3;
                 const uint32_t a2Value2 = tireDat + 0x30;
                 const uint32_t a1Value5 = a1Value4 + 0x30;
-                call.leave64(v0, v0Value3);
+                call.leave64(v0, 0x163570ull);
                 call.leave(a0, s0Value);
                 call.leave(a1, a1Value5);
                 call.leave(a2, a2Value2);
@@ -1990,8 +1967,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     {
         const uint32_t game2 = sdata->game;
         const uint32_t a1Value11 = as<Vehicle>(tireDat - 0x1c70)->tires[2].skidMark;
-        const uint64_t v0Value9 = 0x180000ull | 0xf4a4ull;
-        const uint32_t v0Value10 = game2 + static_cast<uint32_t>(v0Value9);
+        const uint32_t v0Value10 = game2 + 0x18f4a4u;
         // type: v0Value10 TheGame 0x18f4a4
         const uint32_t v1Value3 = a1Value11 << 2;
         const uint32_t v0Value11 = v0Value10 + v1Value3;
@@ -2111,8 +2087,7 @@ stretchBack:
     {
         game3 = sdata->game;
         skidMark = as<TireDat>(tireDat)->skidMark;
-        const uint64_t v0Value14 = 0x180000ull | 0x3918ull;
-        const uint32_t v0Value15 = game3 + static_cast<uint32_t>(v0Value14);
+        const uint32_t v0Value15 = game3 + 0x183918u;
         // type: v0Value15 TheGame 0x183918
         f[1] = as<Vehicle>(vehicleSaved)->peelSway;
         const uint32_t v1Value4 = skidMark << 2;
@@ -2129,15 +2104,14 @@ stretchBack:
     {
         {
             const uint32_t a0Value5 = skidMark << 6;
-            const uint64_t s0Value5 = 0x160000ull | 0x3570ull;
             const uint64_t s1Value3 = call.reg64(s1);
-            const uint32_t a0Value6 = a0Value5 + static_cast<uint32_t>(s0Value5);
+            const uint32_t a0Value6 = a0Value5 + 0x163570u;
             const uint64_t s3Value2 = call.reg64(s3);
             const uint32_t a0Value7 = game3 + a0Value6;
             call.leave(a0, a0Value7);
             call.leave64(a1, s1Value3);
             call.leave64(a2, s3Value2);
-            call.leave64(s0, s0Value5);
+            call.leave64(s0, 0x163570ull);
         }
         if (call.callGuest(8, kMathfSubVector, kBackLower)) return;
     backLower:
@@ -2233,8 +2207,7 @@ checkOther:
 storeHeight:
     {
         const uint32_t v1Value6 = call.reg(a0) << 2;
-        const uint64_t v0Value24 = 0x180000ull | 0x3918ull;
-        const uint32_t v0Value25 = call.reg(a3) + static_cast<uint32_t>(v0Value24);
+        const uint32_t v0Value25 = call.reg(a3) + 0x183918u;
         // type: v0Value25 TheGame 0x183918
         const uint32_t v0Value26 = v0Value25 + v1Value6;
         element<&TheGame::skidMarkHeading>(v0Value26) = f[1];
@@ -2258,8 +2231,7 @@ checkStretch:
         if (call.callGuest(8, kFptodp, kWidthDouble)) return;
     widthDouble:
         {
-            const uint64_t a1Value21 = 0 | 0xff80ull;
-            const uint64_t a1Value22 = a1Value21 << 46;
+            const uint64_t a1Value22 = 0xff80ull << 46;
             const uint64_t v0Value27 = call.reg64(v0);
             call.leave64(a0, v0Value27);
             call.leave64(a1, a1Value22);
@@ -2285,18 +2257,17 @@ checkStretch:
         {
             {
                 const uint32_t a0Value16 = as<Vehicle>(tireDat - 0x1a90)->tires[0].skidMark;
-                const uint64_t s0Value7 = 0x160000ull | 0x3570ull;
                 const uint32_t game6 = sdata->game;
                 const uint32_t a0Value17 = a0Value16 << 6;
                 const uint32_t s1Value7 = tireDat + 0x30;
-                const uint32_t a0Value18 = a0Value17 + static_cast<uint32_t>(s0Value7);
+                const uint32_t a0Value18 = a0Value17 + 0x163570u;
                 const uint32_t a0Value19 = game6 + a0Value18;
                 const uint64_t s3Value6 = call.reg64(s3);
                 call.leave(v0, game6);
                 call.leave(a0, a0Value19);
                 call.leave(a1, s1Value7);
                 call.leave64(a2, s3Value6);
-                call.leave64(s0, s0Value7);
+                call.leave64(s0, 0x163570ull);
                 call.leave(s1, s1Value7);
             }
             if (call.callGuest(8, kMathfSubVector, kForwardLeft)) return;
@@ -2489,8 +2460,7 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
         // type: a0Value TheGame 0x163570
         const uint32_t s1Value = static_cast<uint32_t>(a0Value) + 0x20000u;
         skidMarksNode = fieldAt<&TheGame::skidMarksNode>(s1Value + 0x3a0);
-        const uint64_t v0Value = 0x20000ull | 0x8000ull;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x28000ull);
         call.leave(v1, skidMarksNode);
         call.leave(s1, s1Value);
         call.leave64(s6, a0Value);
@@ -2554,9 +2524,8 @@ matrixRow:
         as<SkidBuffer>(sym::skidBuffer.address)->headerTag1 = 0x42ull;
         as<SkidBuffer>(0x440000u + 0x6810)->headerWord = 0; // skidBuffer
         as<SkidBuffer>(sym::skidBuffer.address)->packetAddress = (sym::skidBuffer.address + 0x90);
-        const uint64_t v0Value3 = 0x20000ull | 0x8000ull;
         as<SkidBuffer>((sym::skidBuffer.address + 0x90) - 0x90)->dmaRetTagWord1 = 0;
-        const uint32_t v0Value4 = call.reg(s6) + static_cast<uint32_t>(v0Value3);
+        const uint32_t v0Value4 = call.reg(s6) + 0x28000u;
         as<SkidBuffer>((sym::skidBuffer.address + 0x90) - 0x90)->dmaRetTag = 0;
         const uint32_t skidMarksUsedHead = fieldAt<&TheGame::skidMarksUsedHead>(v0Value4 + 0x27b8);
         call.leave(v0, v0Value4);
@@ -2593,19 +2562,17 @@ batch:
     }
 batchTag:
     {
-        const uint64_t v0Value7 = 0x68000000ull | 0x40b5ull;
         const uint32_t a1Value = call.reg(s3) << 18;
-        const uint64_t a1Value2 = wide(a1Value) | v0Value7;
+        const uint64_t a1Value2 = wide(a1Value) | 0x680040b5ull;
         const uint32_t v1Value3 = call.reg(s3) << 2;
-        const uint64_t a0Value3 = 0x60010000ull | 0xb4ull;
         call.write<uint32_t>(call.reg(t1) + 4, v1Value3);
-        call.write<uint32_t>(call.reg(t1), static_cast<uint32_t>(a0Value3));
+        call.write<uint32_t>(call.reg(t1), 0x600100b4u);
         const uint32_t t3Value = call.reg(t3) + 3;
         call.write<uint32_t>(call.reg(t1) + 8, static_cast<uint32_t>(a1Value2));
         const uint32_t t1Value2 = call.reg(t1) + 0xc;
         call.leave(v0, 0xffffffffu);
         call.leave(v1, v1Value3);
-        call.leave64(a0, a0Value3);
+        call.leave64(a0, 0x600100b4ull);
         call.leave64(a1, a1Value2);
         call.leave(t0, 0);
         call.leave(t1, t1Value2);
@@ -2675,13 +2642,12 @@ corner:
     }
 startBatch:
     {
-        const uint64_t v0Value10 = 0x1000000ull | 0x103ull;
         call.write<uint32_t>(call.reg(t1) + 4, 0x15000000u);
         const uint32_t t3Value2 = call.reg(t3) + 3;
-        call.write<uint32_t>(call.reg(t1) + 8, static_cast<uint32_t>(v0Value10));
+        call.write<uint32_t>(call.reg(t1) + 8, 0x1000103u);
         call.write<uint32_t>(call.reg(t1), 0x11000000u);
         const uint32_t t1Value3 = call.reg(t1) + 0xc;
-        call.leave64(v0, v0Value10);
+        call.leave64(v0, 0x1000103ull);
         call.leave(v1, 0x15000000);
         call.leave(a1, 0x11000000);
         call.leave(t0, 0);
@@ -2693,25 +2659,21 @@ startBatch:
     {
         const uint32_t s7Value = call.reg(s6) + 0x20000u;
         const uint32_t alphaIndices2 = s7Value + 0x78d8;
-        const uint64_t v0Value11 = 0x20000ull | 0x9048ull;
         as<SkidMarksDrawFrame>(call.sp())->alphaIndices = alphaIndices2;
-        const uint32_t fpValue = call.reg(s6) + static_cast<uint32_t>(v0Value11);
-        const uint64_t t8Value = 0x6c010000ull | 0x8000ull;
+        const uint32_t fpValue = call.reg(s6) + 0x29048u;
         const uint32_t a3Value = call.reg(t1) + 4;
         call.leave(a3, a3Value);
         call.leave(s7, s7Value);
-        call.leave64(t8, t8Value);
+        call.leave64(t8, 0x6c018000ull);
         call.leave(fp, fpValue);
     }
 mark:
     {
-        const uint64_t a1Value3 = 0x303e0000ull | 0x4000ull;
-        const uint64_t a1Value4 = a1Value3 << 32;
+        const uint64_t a1Value4 = 0x303e4000ull << 32;
         const uint64_t gifTag = a1Value4 | 0x8004ull;
         const uint32_t a2Value = call.reg64(t0) < 0x1ull;
         as<SkidMarksDrawFrame>(call.sp())->gifTag = gifTag;
         call.write<uint32_t>(call.reg(t1), call.reg(t8));
-        const uint64_t v1Value7 = 0x6e040000ull | 0xc001ull;
         const uint32_t t3Value3 = call.reg(t3) + 6;
         const uint32_t gifTagLow = as<SkidMarksDrawFrame>(call.sp())->gifTagLow;
         const uint32_t t7Value3 = call.reg(t0) + 1;
@@ -2723,7 +2685,7 @@ mark:
         const uint32_t v0Value13 = v0Value12 + call.reg(s5);
         call.write<uint32_t>(call.reg(a3) + 0xc, a2Value);
         const uint32_t a1Value6 = call.reg(t0) << 26;
-        call.write<uint32_t>(call.reg(t1) + 0x14, static_cast<uint32_t>(v1Value7));
+        call.write<uint32_t>(call.reg(t1) + 0x14, 0x6e04c001u);
         const uint32_t a3Value2 = call.reg(a3) + 0x18;
         const uint32_t t1Value4 = call.reg(t1) + 0x18;
         const uint32_t a0Value4 = call.reg(s4) << 2;
@@ -2762,9 +2724,8 @@ index:
     }
     {
         const uint32_t v1Value8 = call.reg(s7) + 0x6168;
-        const uint64_t v0Value15 = 0x6e040000ull | 0xc002ull;
         const uint32_t t3Value5 = call.reg(t3) + 1;
-        call.write<uint32_t>(call.reg(a3) - 0x4, static_cast<uint32_t>(v0Value15));
+        call.write<uint32_t>(call.reg(a3) - 0x4, 0x6e04c002u);
         const uint32_t t6Value = v1Value8 + call.reg(a0);
         const uint32_t v1Value9 = t3Value5 << 2;
         const uint32_t alphaIndices = as<SkidMarksDrawFrame>(call.sp())->alphaIndices;
@@ -2925,10 +2886,9 @@ batchEnd:
 batchFlush:
     {
         const uint32_t t3Value9 = call.reg(t3) + 1;
-        const uint64_t v0Value22 = 0x1000000ull | 0x404ull;
-        call.write<uint32_t>(call.reg(t1), static_cast<uint32_t>(v0Value22));
+        call.write<uint32_t>(call.reg(t1), 0x1000404u);
         const uint32_t t1Value11 = call.reg(t1) + 4;
-        call.leave64(v0, v0Value22);
+        call.leave64(v0, 0x1000404ull);
         call.leave(t1, t1Value11);
         call.leave(t3, t3Value9);
     }

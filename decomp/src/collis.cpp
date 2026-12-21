@@ -2044,11 +2044,10 @@ TMB_ROUTINE(0x1172e0, "collisTestForCollisions__7Vehicle", calls, none)
     {
         call.open64(0x50, {{s2, 0x20}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}});
         {
-            const uint64_t s2Value = 0;
             const uint64_t a0Value = call.reg64(a0);
             vehicle = static_cast<uint32_t>(a0Value);
             call.leave64(s0, a0Value);
-            call.leave64(s2, s2Value);
+            call.leave64(s2, 0ull);
         }
         const uint32_t self = vehicle;
         call.leave(v0, word(0x17c8));
@@ -2578,9 +2577,8 @@ L_11ab50:
             goto L_11ab88;
     }
     {
-        const uint64_t a0Value2 = 0x190000ull | 0xbe40ull;
         const uint32_t otherCs = as<HdResult>(vehicleSaved)->otherCs;
-        const uint32_t a0Value3 = call.reg(v0) + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = call.reg(v0) + 0x19be40u;
         const uint64_t s1Value = call.reg64(s1);
         call.leave(a0, a0Value3);
         call.leave64(a1, s1Value);
@@ -2601,8 +2599,7 @@ L_11ab88:
         return;
 afterFptodp:
     {
-        const uint64_t a1Value2 = 0xffa0ull;
-        const uint64_t a1Value3 = a1Value2 << 46;
+        const uint64_t a1Value3 = 0xffa0ull << 46;
         const uint64_t v0Value6 = call.reg64(v0);
         call.leave64(a0, v0Value6);
         call.leave64(a1, a1Value3);
@@ -2617,8 +2614,7 @@ afterDpmul:
         return;
 afterFptodp2:
     {
-        const uint64_t a1Value4 = 0xff40ull;
-        const uint64_t a1Value5 = a1Value4 << 46;
+        const uint64_t a1Value5 = 0xff40ull << 46;
         const uint64_t v0Value7 = call.reg64(v0);
         call.leave64(a0, v0Value7);
         call.leave64(a1, a1Value5);
@@ -3764,8 +3760,7 @@ afterFptodp:
         return;
 afterFptodp2:
     {
-        const uint64_t a1Value = 0xff80ull;
-        const uint64_t a1Value2 = a1Value << 46;
+        const uint64_t a1Value2 = 0xff80ull << 46;
         const uint64_t v0Value = call.reg64(v0);
         call.leave64(a0, v0Value);
         call.leave64(a1, a1Value2);
@@ -6929,8 +6924,7 @@ strength:
     if (call.callGuest(8, kFloatToDouble, kSpeedDouble)) return;
 speedDouble:
     {
-        const uint64_t a1Value3 = 0 | 0xffa0ull;
-        const uint64_t a1Value4 = a1Value3 << 46;
+        const uint64_t a1Value4 = 0xffa0ull << 46;
         const uint64_t v0Value3 = call.reg64(v0);
         call.leave64(a0, v0Value3);
         call.leave64(a1, a1Value4);
@@ -6944,8 +6938,7 @@ speedScaled:
     if (call.callGuest(8, kFloatToDouble, kSpinDouble)) return;
 spinDouble:
     {
-        const uint64_t a1Value5 = 0 | 0xff40ull;
-        const uint64_t a1Value6 = a1Value5 << 46;
+        const uint64_t a1Value6 = 0xff40ull << 46;
         const uint64_t v0Value4 = call.reg64(v0);
         call.leave64(a0, v0Value4);
         call.leave64(a1, a1Value6);
@@ -7112,9 +7105,8 @@ code4800:
     call.leave(v0, sdata->game);
 elevator:
     {
-        const uint64_t a0Value4 = 0x160000ull | 0x2c00ull;
         const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a0Value5 = call.reg(v0) + static_cast<uint32_t>(a0Value4);
+        const uint32_t a0Value5 = call.reg(v0) + 0x162c00u;
         const uint64_t s2Value2 = call.reg64(s2);
         call.leave(a0, a0Value5);
         call.leave64(a1, s2Value2);
@@ -7132,9 +7124,8 @@ code5090:
             goto code7000;
     }
     {
-        const uint64_t a0Value6 = 0x190000ull | 0xbe40ull;
         const uint32_t otherCs = as<HdResult>(result)->otherCs;
-        const uint32_t a0Value7 = call.reg(v0) + static_cast<uint32_t>(a0Value6);
+        const uint32_t a0Value7 = call.reg(v0) + 0x19be40u;
         const uint64_t s1Value2 = call.reg64(s1);
         call.leave(a0, a0Value7);
         call.leave64(a1, s1Value2);
@@ -7280,9 +7271,8 @@ clapperGame:
     call.leave(v0, sdata->game);
 clapper:
     {
-        const uint64_t a0Value9 = 0x160000ull | 0x2e00ull;
         const uint64_t s2Value3 = call.reg64(s2);
-        const uint32_t a0Value10 = call.reg(v0) + static_cast<uint32_t>(a0Value9);
+        const uint32_t a0Value10 = call.reg(v0) + 0x162e00u;
         const uint64_t s1Value3 = call.reg64(s1);
         call.leave(a0, a0Value10);
         call.leave64(a1, s2Value3);
@@ -7329,9 +7319,8 @@ code10011:
     {
         {
             {
-                const uint64_t a0Value12 = 0x160000ull | 0x2e90ull;
                 const uint64_t s1Value4 = call.reg64(s1);
-                const uint32_t a0Value13 = game + static_cast<uint32_t>(a0Value12);
+                const uint32_t a0Value13 = game + 0x162e90u;
                 const uint64_t a1Value7 = s1Value4;
                 takeHitDat = 1u;
                 call.leave(a0, a0Value13);
@@ -9147,8 +9136,7 @@ slopeNormalized:
     if (call.callGuest(8, kFloatToDouble, kSlopeDouble)) return;
 slopeDouble:
     {
-        const uint64_t a1Value = 0 | 0xff80ull;
-        const uint64_t a1Value2 = a1Value << 46;
+        const uint64_t a1Value2 = 0xff80ull << 46;
         const uint64_t v0Value8 = call.reg64(v0);
         call.leave64(a0, v0Value8);
         call.leave64(a1, a1Value2);

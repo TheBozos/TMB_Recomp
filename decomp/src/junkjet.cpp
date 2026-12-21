@@ -284,13 +284,12 @@ afterCsCreate:
     afterAdd:
         {
             const uint32_t cs7 = fieldAt<&JunkJet::cs>(self + 0x70);
-            const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
             const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
             const uint32_t epNode = as<HierCsPool>(cs7)->epNode;
             const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
             const uint32_t game = sdata->game;
             const uint32_t word = as<hierhead>(epNode)->word;
-            const uint64_t v1Value = wide(word) & a1Value2;
+            const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
             const uint64_t word2 = v1Value | wide(v0Value2);
             as<hierhead>(epNode)->word = static_cast<uint32_t>(word2);
             const uint32_t cs8 = fieldAt<&JunkJet::cs>(self + 0x70);
@@ -1651,10 +1650,9 @@ checkPlayerNear:
     {
         {
             const uint64_t flags488 = as<Vehicle>(car)->flags488;
-            const uint64_t v1Value = 0xff0000ull | 0xff00ull;
-            v0Value5 = flags488 & v1Value;
+            v0Value5 = flags488 & 0xffff00ull;
             call.leave64(v0, v0Value5);
-            call.leave64(v1, v1Value);
+            call.leave64(v1, 0xffff00ull);
         }
         if (v0Value5 == 0)
         {
@@ -1675,9 +1673,8 @@ checkPlayerNear:
 afterAddMessage1:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t a0Value = 0x150000ull | 0x5290ull;
         const uint32_t a1Value = car + 0x1e70;
-        const uint32_t a0Value2 = game2 + static_cast<uint32_t>(a0Value);
+        const uint32_t a0Value2 = game2 + 0x155290u;
         call.leave(v0, game2);
         call.leave(a0, a0Value2);
         call.leave(a1, a1Value);
@@ -1844,9 +1841,8 @@ checkAiNear:
 afterAddMessage3:
     {
         const uint32_t game3 = sdata->game;
-        const uint64_t a0Value4 = 0x150000ull | 0x5290ull;
         const uint32_t a1Value2 = car + 0x1e70;
-        const uint32_t a0Value5 = game3 + static_cast<uint32_t>(a0Value4);
+        const uint32_t a0Value5 = game3 + 0x155290u;
         call.leave(v0, game3);
         call.leave(a0, a0Value5);
         call.leave(a1, a1Value2);

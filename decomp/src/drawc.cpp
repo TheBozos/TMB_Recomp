@@ -274,10 +274,8 @@ synced:
     call.leave(v1, 0x10000000);
     call.leave(chain, 0x230000);
     {
-        const uint64_t v1Value = 0x10000000ull | 0x8020ull;
-        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
-        call.leave64(v0, v0Value);
-        call.leave64(v1, v1Value);
+        call.leave64(v0, 0xfffffffull);
+        call.leave64(v1, 0x10008020ull);
     }
     call.leave(chain, call.reg(chain) + 0x37d0);
     call.leave(a0, 0x10000000);
@@ -288,16 +286,14 @@ synced:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b64))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(chain)); // D0_TADR
     {
-        const uint64_t v1Value2 = 0x10000000ull | 0xe010ull;
-        call.leave64(v1, v1Value2);
+        call.leave64(v1, 0x1000e010ull);
         call.leave(a0, 1);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b74))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
     {
-        const uint64_t v0Value2 = 0x10000000ull | 0x8000ull;
         const uint64_t savedRa = as<DrawInitFrame>(call.sp())->savedRa;
-        call.leave64(v0, v0Value2);
+        call.leave64(v0, 0x10008000ull);
         call.leave(v1, 0x145);
         call.leave64(ra, savedRa);
     }
@@ -506,12 +502,10 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
     {
-        const uint64_t v0Value3 = 0x7fff0000ull | 0xffffull;
-        const uint64_t a1Value2 = 0x48df00ull & v0Value3;
-        const uint64_t a0Value = 0x10000000ull | 0xa020ull;
-        call.leave64(v0, v0Value3);
+        const uint64_t a1Value2 = 0x48df00ull & 0x7fffffffull;
+        call.leave64(v0, 0x7fffffffull);
         call.leave(v1, 0x10000000);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, 0x1000a020ull);
         call.leave64(a1, a1Value2);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC
@@ -522,9 +516,8 @@ synced:
     call.leave(a0, 4);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // D_STAT
     {
-        const uint64_t v1Value = 0x10000000ull | 0xa000ull;
         call.leave(v0, 0x145);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x1000a000ull);
         call.leave(a0, 0);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D2_CHCR
@@ -735,12 +728,10 @@ flushed:
 synced:
     {
         const uint32_t a1Value2 = call.reg(s7) + 0x1f00;
-        const uint64_t v0Value3 = 0x7fff0000ull | 0xffffull;
-        const uint64_t a1Value3 = wide(a1Value2) & v0Value3;
-        const uint64_t a0Value = 0x10000000ull | 0xa020ull;
-        call.leave64(v0, v0Value3);
+        const uint64_t a1Value3 = wide(a1Value2) & 0x7fffffffull;
+        call.leave64(v0, 0x7fffffffull);
         call.leave(v1, 0x10000000);
-        call.leave64(a0, a0Value);
+        call.leave64(a0, 0x1000a020ull);
         call.leave64(a1, a1Value3);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC

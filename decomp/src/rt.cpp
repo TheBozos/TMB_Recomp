@@ -333,12 +333,11 @@ afterSceGsSyncV:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t evenField2 = call.reg64(v0) < 0x1ull;
-        const uint64_t v1Value = 0x140000ull | 0xc0d0ull;
         as<RtMainFrame>(call.sp())->evenField = evenField2;
-        const uint32_t a0Value = game2 + static_cast<uint32_t>(v1Value);
+        const uint32_t a0Value = game2 + 0x14c0d0u;
         viewCount = fieldAt<&Camera::viewCount>(a0Value + 0x43e0);
         call.leave(v0, evenField2);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x14c0d0ull);
         call.leave(a0, a0Value);
         call.leave(s1, viewCount);
         call.leave(s2, viewCount);
@@ -458,10 +457,9 @@ afterViewGameIsInRearViewMode1:
     if (call.reg64(v0) == 0)
     {
         const uint32_t game4 = sdata->game;
-        const uint64_t v0Value9 = 0x140000ull | 0xc0d0ull;
-        const uint32_t v1Value3 = game4 + static_cast<uint32_t>(v0Value9);
+        const uint32_t v1Value3 = game4 + 0x14c0d0u;
         const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(v1Value3 + 0x43e0);
-        call.leave64(v0, v0Value9);
+        call.leave64(v0, 0x14c0d0ull);
         call.leave(v1, v1Value3);
         call.leave(s2, viewCount2);
     }
@@ -490,8 +488,7 @@ springPads:
     }
 startLoop:
     {
-        const uint64_t s6Value = 0x140000ull | 0xc0d0ull;
-        call.leave64(s6, s6Value);
+        call.leave64(s6, 0x14c0d0ull);
     }
     goto afterTimerWaitForMinUpdateRate2;
 nextFrame:
@@ -735,8 +732,7 @@ afterAnimationRunGlobal1:
 afterSoundUpdate:
     {
         const uint32_t game5 = sdata->game;
-        const uint64_t a0Value2 = 0x1b0000ull | 0x37c0ull;
-        const uint32_t a0Value3 = game5 + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = game5 + 0x1b37c0u;
         call.leave(v0, game5);
         call.leave(a0, a0Value3);
     }
@@ -766,9 +762,8 @@ afterUpdate:
     call.leave(a1, sdata->game);
 viewParticles:
     {
-        const uint64_t v0Value12 = 0x1b0000ull | 0x3dd4ull;
         const uint32_t v1Value4 = call.reg(s0) << 2;
-        const uint32_t v0Value13 = call.reg(a1) + static_cast<uint32_t>(v0Value12);
+        const uint32_t v0Value13 = call.reg(a1) + 0x1b3dd4u;
         // type: v0Value13 TheGame 0x1b3dd4
         const uint32_t v0Value14 = v0Value13 + v1Value4;
         const uint64_t s0Value5 = call.reg64(s0);
@@ -798,8 +793,7 @@ afterParticleDraw:
     afterUpdateShadow:
         {
             const uint32_t game6 = sdata->game;
-            const uint64_t a0Value4 = 0x160000ull | 0x3570ull;
-            const uint32_t a0Value5 = game6 + static_cast<uint32_t>(a0Value4);
+            const uint32_t a0Value5 = game6 + 0x163570u;
             call.leave(v0, game6);
             call.leave(a0, a0Value5);
         }
@@ -986,8 +980,7 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
     call.open64(0x50, {{s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x140000ull | 0xc0d0ull;
-        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = game + 0x14c0d0u;
         call.leave(v0, v0Value2);
         call.leave(a0, game);
         call.leave(s1, 0);
@@ -1043,9 +1036,8 @@ reloadGame:
     call.leave(a0, sdata->game);
 playerDone:
     {
-        const uint64_t v1Value3 = 0x140000ull | 0xc0d0ull;
         const uint32_t s1Value = call.reg(s1) + 1;
-        const uint32_t v1Value4 = call.reg(a0) + static_cast<uint32_t>(v1Value3);
+        const uint32_t v1Value4 = call.reg(a0) + 0x14c0d0u;
         const uint32_t viewCount = fieldAt<&Camera::viewCount>(v1Value4 + 0x43e0);
         v0Value5 = static_cast<int64_t>(wide(s1Value)) < static_cast<int64_t>(wide(viewCount));
         call.leave(v0, v0Value5);
@@ -1062,8 +1054,7 @@ playersDone:
     if (call.reg64(s2) != 0)
     {
         {
-            const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value7 = call.reg(a0) + static_cast<uint32_t>(v0Value6);
+            const uint32_t v0Value7 = call.reg(a0) + 0x1a8000u;
             // type: v0Value7 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
             const uint64_t savedRa = as<RtPauseRTFrame>(call.sp())->savedRa;
@@ -1171,11 +1162,10 @@ checkDelay:
     }
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x140000ull | 0xc0d0ull;
-        const uint32_t v0Value2 = game + static_cast<uint32_t>(v1Value);
+        const uint32_t v0Value2 = game + 0x14c0d0u;
         viewCount = fieldAt<&Camera::viewCount>(v0Value2 + 0x43e0);
         call.leave(v0, v0Value2);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x14c0d0ull);
         call.leave(a0, viewCount);
         call.leave(s1, 0);
     }
@@ -1186,8 +1176,7 @@ firstPad:
     call.leave(s1, 0);
 pads:
     {
-        const uint64_t s2Value = 0x140000ull | 0xc0d0ull;
-        call.leave64(s2, s2Value);
+        call.leave64(s2, 0x14c0d0ull);
     }
     while (true)
     {
@@ -1331,8 +1320,7 @@ suburb:
     return;
 freeway:
     {
-        const uint64_t a0Value = 0x160000ull | 0x3070ull;
-        const uint32_t a0Value2 = call.reg(a1) + static_cast<uint32_t>(a0Value);
+        const uint32_t a0Value2 = call.reg(a1) + 0x163070u;
         call.leave(a0, a0Value2);
     }
     finish();
@@ -1340,8 +1328,7 @@ freeway:
     return;
 prison:
     {
-        const uint64_t a0Value3 = 0x160000ull | 0x2ee0ull;
-        const uint32_t a0Value4 = call.reg(a1) + static_cast<uint32_t>(a0Value3);
+        const uint32_t a0Value4 = call.reg(a1) + 0x162ee0u;
         call.leave(a0, a0Value4);
     }
     call.leave(sp, call.sp() + 0x10);

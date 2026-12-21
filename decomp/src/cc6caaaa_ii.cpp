@@ -196,8 +196,7 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
         const uint32_t qwordCount4 = as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->qwordCount;
         const uint32_t v1Value = qwordCount4 << 4;
         const uint32_t v0Value5 = (sym::texAllBins.address + 0x70) + v1Value;
-        const uint64_t v1Value2 = 0xfff0000ull | 0xffffull;
-        const uint64_t v0Value6 = wide(v0Value5) & v1Value2;
+        const uint64_t v0Value6 = wide(v0Value5) & 0xfffffffull;
         const uint32_t v1Value3 = kUncached;
         const uint64_t lastQwUncached = v0Value6 | wide(v1Value3);
         as<UpdateBarVSyncCallbackFrame>(static_cast<uint32_t>(updateBarVSyncCallbackFrame))->lastQwUncached = static_cast<uint32_t>(lastQwUncached);

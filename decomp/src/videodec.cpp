@@ -503,13 +503,12 @@ afterVideoDecBeginPut:
     {
         const uint32_t ptr02 = as<VideoDecFlushFrame>(call.sp())->ptr0;
         const uint32_t ptr12 = as<VideoDecFlushFrame>(call.sp())->ptr1;
-        const uint64_t v0Value3 = 0xfff0000ull | 0xffffull;
-        const uint64_t a0Value2 = wide(ptr02) & v0Value3;
-        const uint64_t a2Value2 = wide(ptr12) & v0Value3;
+        const uint64_t a0Value2 = wide(ptr02) & 0xfffffffull;
+        const uint64_t a2Value2 = wide(ptr12) & 0xfffffffull;
         const uint64_t a0Value3 = a0Value2 | 0x20000000ull;
         const uint64_t a2Value3 = a2Value2 | 0x20000000ull;
         const uint64_t t0Value = call.reg64(sp);
-        call.leave64(v0, v0Value3);
+        call.leave64(v0, 0xfffffffull);
         call.leave(v1, 0x20000000);
         call.leave64(a0, a0Value3);
         call.leave64(a2, a2Value3);
@@ -795,8 +794,7 @@ gotPicture:
     if (static_cast<int64_t>(wide(voBuf2)) > 0)
     {
         {
-            const uint64_t s3Value = 0x10000ull | 0xab40ull;
-            call.leave64(s3, s3Value);
+            call.leave64(s3, 0x1ab40ull);
             call.leave(s4, 0);
             call.leave(s6, 0);
         }
@@ -857,13 +855,11 @@ gotPicture:
         afterSetBottomTags:
             {
                 const uint32_t voBuf7 = element<&GameData::voBuf>(sym::voBuf.address + 0x10);
-                const uint64_t v0Value2 = 0x110000ull | 0x8000ull;
-                const uint64_t v1Value2 = 0x80000ull | 0x5740ull;
-                const uint32_t s6Value = call.reg(s6) + static_cast<uint32_t>(v0Value2);
+                const uint32_t s6Value = call.reg(s6) + 0x118000u;
                 a0Value = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(wide(voBuf7));
-                const uint32_t s4Value = call.reg(s4) + static_cast<uint32_t>(v1Value2);
-                call.leave64(v0, v0Value2);
-                call.leave64(v1, v1Value2);
+                const uint32_t s4Value = call.reg(s4) + 0x85740u;
+                call.leave64(v0, 0x118000ull);
+                call.leave64(v1, 0x85740ull);
                 call.leave(a0, a0Value);
                 call.leave(a1, sym::voBuf.address);
                 call.leave(s4, s4Value);

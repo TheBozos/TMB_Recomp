@@ -574,9 +574,8 @@ checkCamera:
     }
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t v0Value5 = 0x150000ull | 0x370ull;
         f[0] = 0xc3480000u;
-        const uint32_t v1Value3 = game2 + static_cast<uint32_t>(v0Value5);
+        const uint32_t v1Value3 = game2 + 0x150370u;
         // type: v1Value3 TheGame 0x150370
         f[1] = 0x42700000u;
         const uint32_t v1Value4 = v1Value3 + call.reg(a0);
@@ -588,7 +587,7 @@ checkCamera:
         const uint32_t a0Value3 = cs + 0x20;
         as<SmashersSmasherHitFrame>(call.sp())->cameraOffsetX = 0;
         call.leave(at, 0x42700000);
-        call.leave64(v0, v0Value5);
+        call.leave64(v0, 0x150370ull);
         call.leave(v1, v1Value4);
         call.leave(a0, a0Value3);
         call.leave64(a1, a1Value3);

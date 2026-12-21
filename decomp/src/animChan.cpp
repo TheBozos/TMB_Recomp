@@ -2291,29 +2291,26 @@ resumed:
 fillNode:
     {
         as<AnimTransitionNode>(animTransitionNodeSaved)->toNode = animation;
-        const uint64_t a0Value2 = 0x30000ull | 0xffffull;
         as<AnimTransitionNode>(animTransitionNodeSaved)->fromNode = call.reg(v0);
         const uint32_t flags2 = as<AnimTransitionNode>(animTransitionNodeSaved)->flags;
         const uint32_t flags3 = as<animControlNode>(animation)->flags;
-        const uint64_t a2Value = 0x30000ull | 0xff80ull;
-        const uint64_t v0Value4 = wide(flags2) & a0Value2;
-        const uint64_t a1Value3 = 0xfffffffffffc0000ull | 0x7full;
+        const uint64_t v0Value4 = wide(flags2) & 0x3ffffull;
         const uint32_t v1Value = flags3 >> 18;
         const uint32_t v1Value2 = v1Value << 18;
         const uint64_t flags6 = v0Value4 | wide(v1Value2);
         as<AnimTransitionNode>(animTransitionNodeSaved)->flags = static_cast<uint32_t>(flags6);
-        const uint64_t v0Value6 = flags6 & a1Value3;
+        const uint64_t v0Value6 = flags6 & 0xfffffffffffc007full;
         const uint32_t flags4 = as<animControlNode>(animation)->flags;
         as<AnimTransitionNode>(animTransitionNodeSaved)->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
-        const uint64_t v1Value3 = wide(flags4) & a2Value;
+        const uint64_t v1Value3 = wide(flags4) & 0x3ff80ull;
         as<AnimTransitionNode>(animTransitionNodeSaved)->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
         const uint64_t flags7 = v0Value6 | v1Value3;
         as<AnimTransitionNode>(animTransitionNodeSaved)->flags = static_cast<uint32_t>(flags7);
         call.leave64(v0, flags7);
         call.leave64(v1, v1Value3);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, a1Value3);
-        call.leave64(a2, a2Value);
+        call.leave64(a0, 0x3ffffull);
+        call.leave64(a1, 0xfffffffffffc007full);
+        call.leave64(a2, 0x3ff80ull);
     }
     if (call.callGuest(8, kTimerGetCurTics, kTimed)) return;
 timed:
@@ -2491,29 +2488,26 @@ fillNode:
     // type: s0 AnimTransitionNode
     {
         as<AnimTransitionNode>(animTransitionNode)->toNode = animation;
-        const uint64_t a0Value2 = 0x30000ull | 0xffffull;
         as<AnimTransitionNode>(animTransitionNode)->fromNode = call.reg(v0);
         const uint32_t flags3 = as<AnimTransitionNode>(animTransitionNode)->flags;
         const uint32_t flags4 = as<animControlNode>(animation)->flags;
-        const uint64_t a2Value = 0x30000ull | 0xff80ull;
-        const uint64_t v0Value4 = wide(flags3) & a0Value2;
-        const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
+        const uint64_t v0Value4 = wide(flags3) & 0x3ffffull;
         const uint32_t v1Value = flags4 >> 18;
         const uint32_t v1Value2 = v1Value << 18;
         const uint64_t flags7 = v0Value4 | wide(v1Value2);
         as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags7);
-        const uint64_t v0Value6 = flags7 & a1Value2;
+        const uint64_t v0Value6 = flags7 & 0xfffffffffffc007full;
         const uint32_t flags5 = as<animControlNode>(animation)->flags;
         as<AnimTransitionNode>(animTransitionNode)->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
-        const uint64_t v1Value3 = wide(flags5) & a2Value;
+        const uint64_t v1Value3 = wide(flags5) & 0x3ff80ull;
         as<AnimTransitionNode>(animTransitionNode)->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
         const uint64_t flags8 = v0Value6 | v1Value3;
         as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags8);
         call.leave64(v0, flags8);
         call.leave64(v1, v1Value3);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, a2Value);
+        call.leave64(a0, 0x3ffffull);
+        call.leave64(a1, 0xfffffffffffc007full);
+        call.leave64(a2, 0x3ff80ull);
     }
     if (call.callGuest(8, kTimerGetCurTics, kTimed)) return;
 timed:
@@ -2719,29 +2713,26 @@ fillNode:
     // type: s0 AnimTransitionNode
     {
         as<AnimTransitionNode>(animTransitionNode)->toNode = animation;
-        const uint64_t a0Value2 = 0x30000ull | 0xffffull;
         as<AnimTransitionNode>(animTransitionNode)->fromNode = call.reg(v0);
         const uint32_t flags3 = as<AnimTransitionNode>(animTransitionNode)->flags;
         const uint32_t flags4 = as<animControlNode>(animation)->flags;
-        const uint64_t a2Value = 0x30000ull | 0xff80ull;
-        const uint64_t v0Value4 = wide(flags3) & a0Value2;
-        const uint64_t a1Value2 = 0xfffffffffffc0000ull | 0x7full;
+        const uint64_t v0Value4 = wide(flags3) & 0x3ffffull;
         const uint32_t v1Value = flags4 >> 18;
         const uint32_t v1Value2 = v1Value << 18;
         const uint64_t flags7 = v0Value4 | wide(v1Value2);
         as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags7);
-        const uint64_t v0Value6 = flags7 & a1Value2;
+        const uint64_t v0Value6 = flags7 & 0xfffffffffffc007full;
         const uint32_t flags5 = as<animControlNode>(animation)->flags;
         as<AnimTransitionNode>(animTransitionNode)->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
-        const uint64_t v1Value3 = wide(flags5) & a2Value;
+        const uint64_t v1Value3 = wide(flags5) & 0x3ff80ull;
         as<AnimTransitionNode>(animTransitionNode)->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
         const uint64_t flags8 = v0Value6 | v1Value3;
         as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags8);
         call.leave64(v0, flags8);
         call.leave64(v1, v1Value3);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, a1Value2);
-        call.leave64(a2, a2Value);
+        call.leave64(a0, 0x3ffffull);
+        call.leave64(a1, 0xfffffffffffc007full);
+        call.leave64(a2, 0x3ff80ull);
     }
     if (call.callGuest(8, kTimerGetCurTics, kTimed)) return;
 timed:
@@ -2986,29 +2977,26 @@ testInstance:
     // type: a0 animCharInstance
     {
         const uint32_t flags4 = as<AnimTransitionNode>(animTransitionNode)->flags;
-        const uint64_t v0Value5 = 0x30000ull | 0xffffull;
         const uint32_t activeTree = as<animCharInstance>(call.reg(a0))->activeTree;
         as<AnimTransitionNode>(animTransitionNode)->toNode = call.reg(s3);
-        const uint64_t v1Value2 = wide(flags4) & v0Value5;
+        const uint64_t v1Value2 = wide(flags4) & 0x3ffffull;
         as<AnimTransitionNode>(animTransitionNode)->fromNode = activeTree;
-        const uint64_t a1Value = 0x30000ull | 0xff80ull;
-        const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
         const uint32_t flags5 = as<animControlNode>(call.reg(s3))->flags;
         const uint32_t v0Value6 = flags5 >> 18;
         const uint32_t v0Value7 = v0Value6 << 18;
         const uint64_t flags8 = v1Value2 | wide(v0Value7);
         as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags8);
-        const uint64_t v1Value4 = flags8 & a0Value2;
+        const uint64_t v1Value4 = flags8 & 0xfffffffffffc007full;
         const uint32_t flags6 = as<animControlNode>(call.reg(s3))->flags;
         as<AnimTransitionNode>(animTransitionNode)->duration = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
-        const uint64_t v0Value8 = wide(flags6) & a1Value;
+        const uint64_t v0Value8 = wide(flags6) & 0x3ff80ull;
         as<AnimTransitionNode>(animTransitionNode)->weight = std::bit_cast<float>(static_cast<uint32_t>(0));
         const uint64_t flags9 = v1Value4 | v0Value8;
         as<AnimTransitionNode>(animTransitionNode)->flags = static_cast<uint32_t>(flags9);
         call.leave64(v0, v0Value8);
         call.leave64(v1, flags9);
-        call.leave64(a0, a0Value2);
-        call.leave64(a1, a1Value);
+        call.leave64(a0, 0xfffffffffffc007full);
+        call.leave64(a1, 0x3ff80ull);
         call.leave(a2, activeTree);
     }
     if (call.callGuest(8, kTimerGetCurTics, kTimed)) return;

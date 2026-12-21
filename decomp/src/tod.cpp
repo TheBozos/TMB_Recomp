@@ -1159,11 +1159,10 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
     call.leave(v1, 0x4d0000);
     call.leave(sp, call.sp() - 0xc0);
     {
-        const uint32_t sourceCursor2 = 0x4d0000u + 0xe70;
         // todInfo;
         const uint32_t todTimeOfDayOn = sdata->todTimeOfDayOn;
         as<TodGetTODFrame>(call.sp())->savedFp = call.reg64(fp);
-        as<TodGetTODFrame>(call.sp())->sourceCursor = sourceCursor2;
+        as<TodGetTODFrame>(call.sp())->sourceCursor = sym::todInfo.address;
         const uint64_t a2Value = call.reg64(a2);
         as<TodGetTODFrame>(call.sp())->savedS7 = call.reg64(s7);
         as<TodGetTODFrame>(call.sp())->savedS6 = call.reg64(s6);
@@ -1396,8 +1395,7 @@ version10:
     {
         {
             const uint64_t s2Value = call.reg64(s2);
-            const uint32_t v0Value = 0x4d0000u + 0xe70;
-            const uint32_t a0Value = v0Value + 0x5c;
+            const uint32_t a0Value = sym::todInfo.address + 0x5c;
             call.leave64(v1, s2Value);
             call.leave(a0, a0Value);
             call.leave(t0, 0xb);
@@ -1444,8 +1442,7 @@ version10:
     {
         {
             const uint64_t s2Value2 = call.reg64(s2);
-            const uint32_t v0Value2 = 0x4d0000u + 0xe70;
-            const uint32_t a0Value3 = v0Value2 + 0x6c;
+            const uint32_t a0Value3 = sym::todInfo.address + 0x6c;
             call.leave64(v1, s2Value2);
             call.leave(a0, a0Value3);
             call.leave(t0, 0xb);
@@ -1499,10 +1496,9 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t v0Value3 = 0x4d0000u + 0xe70;
             const uint64_t s2Value3 = call.reg64(s2);
-            const uint32_t a2Value = v0Value3 + 0x68;
-            const uint32_t a1Value = v0Value3 + 0x6c;
+            const uint32_t a2Value = sym::todInfo.address + 0x68;
+            const uint32_t a1Value = sym::todInfo.address + 0x6c;
             call.leave64(a0, s2Value3);
             call.leave(a1, a1Value);
             call.leave(a2, a2Value);
@@ -1578,14 +1574,13 @@ version10:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t t7Value = 0x4d0000u + 0xe70;
             const uint64_t s2Value4 = call.reg64(s2);
-            const uint32_t s0Value = t7Value + 0x7c;
-            const uint32_t t6Value = t7Value + 0x48;
+            const uint32_t s0Value = sym::todInfo.address + 0x7c;
+            const uint32_t t6Value = sym::todInfo.address + 0x48;
             call.leave(t0, 0);
             call.leave64(t5, s2Value4);
             call.leave(t6, t6Value);
-            call.leave(t7, t7Value);
+            call.leave(t7, sym::todInfo.address);
             call.leave(s0, s0Value);
         }
         while (true)
@@ -1682,15 +1677,14 @@ version10:
         {
             {
                 const uint64_t s2Value5 = call.reg64(s2);
-                const uint32_t t9Value = 0x4d0000u + 0xe70;
-                const uint32_t skyMod7Cursor4 = t9Value + 0x7c;
-                const uint32_t ambientCursor3 = t9Value + 4;
+                const uint32_t skyMod7Cursor4 = sym::todInfo.address + 0x7c;
+                const uint32_t ambientCursor3 = sym::todInfo.address + 4;
                 as<TodSetTODFrame>(call.sp())->skyMod7Cursor = skyMod7Cursor4;
                 as<TodSetTODFrame>(call.sp())->ambientCursor = ambientCursor3;
                 const uint64_t fpValue2 = s2Value5;
                 resetTodSlot = static_cast<uint32_t>(fpValue2);
                 call.leave(t0, 0);
-                call.leave(t9, t9Value);
+                call.leave(t9, sym::todInfo.address);
             }
         }
         while (true)
@@ -2826,13 +2820,12 @@ afterTodSetSkyObjects3:
         call.leave(v0, 0x4d0000);
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0x70u));
         {
-            const uint32_t v0Value25 = 0x4d0000u + 0x1480;
             // todSky;
-            const uint32_t todSky2 = call.reg(v1) + v0Value25;
+            const uint32_t todSky2 = call.reg(v1) + sym::todSky.address;
             // type: todSky2 TodSky
             hier = as<TodSky>(todSky2)->hier;
             const uint64_t savedRa = as<TodUpdateFrame>(call.sp())->savedRa;
-            call.leave(v0, v0Value25);
+            call.leave(v0, sym::todSky.address);
             call.leave(v1, todSky2);
             call.leave(a0, hier);
             call.leave64(ra, savedRa);
@@ -2864,15 +2857,14 @@ fadeSkies:
     call.leave(v0, 0x4d0000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x70u));
     {
-        const uint32_t s2Value3 = 0x4d0000u + 0x1480;
         // todSky;
-        const uint32_t todSky3 = call.reg(v1) + s2Value3;
+        const uint32_t todSky3 = call.reg(v1) + sym::todSky.address;
         // type: todSky3 TodSky
         hier2 = as<TodSky>(todSky3)->hier;
         f[14] = sdata->todSkyFogBurnThru;
         call.leave(v0, hier2);
         call.leave(s1, todSky3);
-        call.leave(s2, s2Value3);
+        call.leave(s2, sym::todSky.address);
     }
     if (wide(hier2) != 0)
     {

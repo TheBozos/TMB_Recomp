@@ -65,27 +65,24 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     call.open64(0x90, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value = game + static_cast<uint32_t>(v1Value);
+        const uint32_t v0Value = game + 0x1a8000u;
         as<Death3UpdateFrame>(call.sp())->savedF22 = f[22];
         as<Death3UpdateFrame>(call.sp())->savedF21 = f[21];
         as<Death3UpdateFrame>(call.sp())->savedF20 = f[20];
         // type: v0Value TheGame 0x1a8000
         transformerOn = fieldAt<&TheGame::transformerOn>(v0Value + 0x294c);
         call.leave(v0, 0x230000);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x1a8000ull);
         call.leave(a0, transformerOn);
     }
     if (wide(transformerOn) != 0)
     {
         {
             f[20] = 0;
-            const uint32_t s3Value = 0x230000u + 0x5110;
-            const uint64_t v0Value2 = 0ull ^ 0x3ull;
-            call.leave64(v0, v0Value2);
+            call.leave64(v0, 3ull);
             call.leave(s1, 0);
-            call.leave(s2, s3Value);
-            call.leave(s3, s3Value);
+            call.leave(s2, sym::conductorPos.address);
+            call.leave(s3, sym::conductorPos.address);
             call.leave(s4, 4);
         }
         while (true)

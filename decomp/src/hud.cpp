@@ -787,8 +787,7 @@ afterViewGetScreenDisplay:
     }
     {
         const uint32_t shell = sdata->shell;
-        const uint64_t v0Value = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value2 = shell + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = shell + 0x18000u;
         level = fieldAt<&ShellInfo::level>(v0Value2 + 0x2354);
         call.leave(v0, 0x10000);
         call.leave(v1, level);
@@ -799,8 +798,7 @@ afterViewGetScreenDisplay:
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t v1Value2 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value3 = game + static_cast<uint32_t>(v1Value2);
+            const uint32_t v0Value3 = game + 0x1a8000u;
             // type: v0Value3 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
             call.leave(v0, 1);
@@ -830,8 +828,7 @@ L_14012c:
         goto L_140194;
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value7 = game2 + static_cast<uint32_t>(v0Value6);
+        const uint32_t v0Value7 = game2 + 0x1a8000u;
         // type: v0Value7 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
         call.leave(v0, 1);
@@ -856,8 +853,7 @@ L_14012c:
     }
 L_140174:
     {
-        const uint64_t v0Value8 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value9 = call.reg(a1) + static_cast<uint32_t>(v0Value8);
+        const uint32_t v0Value9 = call.reg(a1) + 0x1a8000u;
         // type: v0Value9 TheGame 0x1a8000
         const uint32_t phase = fieldAt<&FinalBoss::phase>(v0Value9 + 0x3430);
         v1Value3 = wide(phase) ^ 0x3ull;
@@ -1030,8 +1026,7 @@ TMB_ROUTINE(0x13d660, "InitAfterDbLoad__3Hud", calls, none)
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint64_t v1Value = 0x10000ull | 0x8000ull;
-            v0Value = shell + static_cast<uint32_t>(v1Value);
+            v0Value = shell + 0x18000u;
             const uint64_t a0Value = call.reg64(a0);
             numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value + 0x2360);
             const uint64_t s2Value = a0Value;
@@ -1119,8 +1114,7 @@ L_13d778:
         as<Hud>(self)->radarHeight = call.reg(v0);
         game = sdata->game;
         const uint32_t playerIndex = as<Hud>(self)->playerIndex;
-        const uint64_t v0Value2 = 0x1b0000ull | 0x3dd4ull;
-        const uint32_t v0Value3 = game + static_cast<uint32_t>(v0Value2);
+        const uint32_t v0Value3 = game + 0x1b3dd4u;
         const uint32_t v1Value2 = playerIndex << 2;
         as<Hud>(self)->livesDialTarget = 0;
         const uint32_t v0Value4 = v0Value3 + v1Value2;
@@ -1484,8 +1478,7 @@ L_13c318:
     else
     {
         {
-            const uint64_t v0Value4 = 0x1a0000ull | 0x8000ull;
-            const uint32_t a0Value2 = call.reg(a2) + static_cast<uint32_t>(v0Value4);
+            const uint32_t a0Value2 = call.reg(a2) + 0x1a8000u;
             // type: a0Value2 TheGame 0x1a8000
             cs = fieldAt<&FinalBoss::cs>(a0Value2 + 0x3500);
             call.leave(v0, 0x200);
@@ -4470,9 +4463,8 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint64_t v0Value = 0x10000ull | 0x8000ull;
             const uint64_t hud = call.reg64(a0);
-            a0Value2 = shell + static_cast<uint32_t>(v0Value);
+            a0Value2 = shell + 0x18000u;
             const uint32_t vehicle = as<Hud>(static_cast<uint32_t>(hud))->vehicle;
             gameMode = fieldAt<&ShellInfo::gameMode>(a0Value2 + 0x235c);
             playerIndex = as<Vehicle>(vehicle)->playerIndex;
@@ -4679,9 +4671,8 @@ stepN:
         call.leave(a2, sdata->shell);
     }
     {
-        const uint64_t v0Value17 = 0x10000ull | 0x8000ull;
         const uint32_t vehicle2 = as<Hud>(self)->vehicle;
-        a1Value6 = call.reg(a2) + static_cast<uint32_t>(v0Value17);
+        a1Value6 = call.reg(a2) + 0x18000u;
         gameMode5 = fieldAt<&ShellInfo::gameMode>(a1Value6 + 0x235c);
         const uint32_t playerIndex5 = as<Vehicle>(vehicle2)->playerIndex;
         call.leave(v0, gameMode5);
@@ -4703,8 +4694,7 @@ stepN:
     }
     {
         as<Hud>(self)->lastLives = call.reg(v1);
-        const uint64_t v0Value20 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value21 = call.reg(a2) + static_cast<uint32_t>(v0Value20);
+        const uint32_t v0Value21 = call.reg(a2) + 0x18000u;
         gameMode6 = fieldAt<&ShellInfo::gameMode>(v0Value21 + 0x235c);
         call.leave(v0, 7);
         call.leave(v1, 6);
@@ -4727,8 +4717,7 @@ stepN:
     }
 byEntries:
     {
-        const uint64_t v0Value22 = 0x10000ull | 0x8000ull;
-        v0Value23 = call.reg(a2) + static_cast<uint32_t>(v0Value22);
+        v0Value23 = call.reg(a2) + 0x18000u;
         // type: v0Value23 ShellInfo 0x18000
         numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value23 + 0x2360);
         call.leave(v0, v0Value23);
@@ -4740,9 +4729,8 @@ byEntries:
         {
             // type: a1 ShellInfo 0x18000
             const uint32_t gameMode7 = fieldAt<&ShellInfo::gameMode>(v0Value23 + 0x235c);
-            const uint64_t v0Value24 = 0x10000ull | 0xa370ull;
-            const uint32_t a0Value7 = call.reg(a2) + static_cast<uint32_t>(v0Value24);
-            call.leave64(v0, v0Value24);
+            const uint32_t a0Value7 = call.reg(a2) + 0x1a370u;
+            call.leave64(v0, 0x1a370ull);
             call.leave(a0, a0Value7);
             call.leave(a3, gameMode7);
             call.leave(t0, 4);
@@ -4785,8 +4773,7 @@ fromGame:
     }
 byRange:
     {
-        const uint64_t v0Value27 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value28 = call.reg(a2) + static_cast<uint32_t>(v0Value27);
+        const uint32_t v0Value28 = call.reg(a2) + 0x18000u;
         gameMode8 = fieldAt<&ShellInfo::gameMode>(v0Value28 + 0x235c);
         call.leave(v0, v0Value28);
         call.leave(v1, gameMode8);
@@ -5537,8 +5524,7 @@ TMB_ROUTINE(0x13acb0, "ParseHudElements__FiiP9_hierhead", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     {
         const uint32_t shell = sdata->shell;
-        const uint64_t v0Value = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value2 = shell + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = shell + 0x18000u;
         const uint64_t a2Value = call.reg64(a2);
         const uint32_t v1Value = call.reg(a0) - 0x1f41;
         const uint32_t numPlayers = fieldAt<&ShellInfo::numPlayers>(v0Value2 + 0x2360);
@@ -5579,8 +5565,7 @@ radar:
         if (!c)
         {
             {
-                const uint64_t v0Value4 = 0x10000ull | 0x8000ull;
-                const uint32_t v0Value5 = call.reg(t0) + static_cast<uint32_t>(v0Value4);
+                const uint32_t v0Value5 = call.reg(t0) + 0x18000u;
                 gameMode = fieldAt<&ShellInfo::gameMode>(v0Value5 + 0x235c);
                 const uint64_t savedRa = as<ParseHudElementsFrame>(call.sp())->savedRa;
                 call.leave(v0, v0Value5);
@@ -5626,8 +5611,7 @@ weapon:
         if (!c)
         {
             {
-                const uint64_t v0Value6 = 0x10000ull | 0x8000ull;
-                const uint32_t v0Value7 = call.reg(t0) + static_cast<uint32_t>(v0Value6);
+                const uint32_t v0Value7 = call.reg(t0) + 0x18000u;
                 gameMode2 = fieldAt<&ShellInfo::gameMode>(v0Value7 + 0x235c);
                 const uint64_t savedRa2 = as<ParseHudElementsFrame>(call.sp())->savedRa;
                 call.leave(v0, v0Value7);
@@ -5703,12 +5687,11 @@ element1f4a:
     call.leave(v1, game);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value8 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value4 = game + call.reg(a0);
-        const uint32_t hud37 = v1Value4 + static_cast<uint32_t>(v0Value8);
+        const uint32_t hud37 = v1Value4 + 0x1a8000u;
         // type: hud37 Hud -0x3e50
         as<Hud>(hud37 + 0x3e50)->element1f4a = call.reg(s1);
-        call.leave64(v0, v0Value8);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud37);
     }
     goto done;
@@ -5718,11 +5701,10 @@ element1f52:
     call.leave(v1, game2);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value9 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value6 = game2 + call.reg(a0);
-        const uint32_t hud48 = v1Value6 + static_cast<uint32_t>(v0Value9);
+        const uint32_t hud48 = v1Value6 + 0x1a8000u;
         as<Hud>(hud48 + 0x3e50)->overheatElement = call.reg(s1);
-        call.leave64(v0, v0Value9);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud48);
     }
     goto done;
@@ -5732,12 +5714,11 @@ element1f4b:
     call.leave(v1, game3);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value10 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value8 = game3 + call.reg(a0);
-        const uint32_t hud59 = v1Value8 + static_cast<uint32_t>(v0Value10);
+        const uint32_t hud59 = v1Value8 + 0x1a8000u;
         // type: hud59 Hud -0x3e50
         as<Hud>(hud59 + 0x3e50)->element1f4b = call.reg(s1);
-        call.leave64(v0, v0Value10);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud59);
     }
     goto done;
@@ -5747,11 +5728,10 @@ element1f51:
     call.leave(v1, game4);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value11 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value10 = game4 + call.reg(a0);
-        const uint32_t hud10 = v1Value10 + static_cast<uint32_t>(v0Value11);
+        const uint32_t hud10 = v1Value10 + 0x1a8000u;
         as<Hud>(hud10 + 0x3e50)->element1f51 = call.reg(s1);
-        call.leave64(v0, v0Value11);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud10);
     }
     goto done;
@@ -5761,11 +5741,10 @@ element1f53:
     call.leave(v1, game5);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value12 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value12 = game5 + call.reg(a0);
-        const uint32_t hud18 = v1Value12 + static_cast<uint32_t>(v0Value12);
+        const uint32_t hud18 = v1Value12 + 0x1a8000u;
         as<Hud>(hud18 + 0x3e50)->livesDial = call.reg(s1);
-        call.leave64(v0, v0Value12);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud18);
     }
     goto done;
@@ -5775,11 +5754,10 @@ element1f56:
     call.leave(v1, game6);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value13 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value14 = game6 + call.reg(a0);
-        const uint32_t hud19 = v1Value14 + static_cast<uint32_t>(v0Value13);
+        const uint32_t hud19 = v1Value14 + 0x1a8000u;
         as<Hud>(hud19 + 0x3e50)->enemiesDialTens = call.reg(s1);
-        call.leave64(v0, v0Value13);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud19);
     }
     goto done;
@@ -5789,11 +5767,10 @@ element1f57:
     call.leave(v1, game7);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value14 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value16 = game7 + call.reg(a0);
-        const uint32_t hud20 = v1Value16 + static_cast<uint32_t>(v0Value14);
+        const uint32_t hud20 = v1Value16 + 0x1a8000u;
         as<Hud>(hud20 + 0x3e50)->enemiesDialOnes = call.reg(s1);
-        call.leave64(v0, v0Value14);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud20);
     }
     goto done;
@@ -5803,11 +5780,10 @@ element1f59:
     call.leave(v1, game8);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value15 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value18 = game8 + call.reg(a0);
-        const uint32_t hud21 = v1Value18 + static_cast<uint32_t>(v0Value15);
+        const uint32_t hud21 = v1Value18 + 0x1a8000u;
         as<Hud>(hud21 + 0x3e50)->enemiesCounterA = call.reg(s1);
-        call.leave64(v0, v0Value15);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud21);
     }
     goto done;
@@ -5817,11 +5793,10 @@ element1f58:
     call.leave(v1, game9);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value16 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value20 = game9 + call.reg(a0);
-        const uint32_t hud22 = v1Value20 + static_cast<uint32_t>(v0Value16);
+        const uint32_t hud22 = v1Value20 + 0x1a8000u;
         as<Hud>(hud22 + 0x3e50)->enemiesDial4to7 = call.reg(s1);
-        call.leave64(v0, v0Value16);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud22);
     }
     goto done;
@@ -5831,11 +5806,10 @@ element1f5a:
     call.leave(v1, game10);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value17 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value22 = game10 + call.reg(a0);
-        const uint32_t hud23 = v1Value22 + static_cast<uint32_t>(v0Value17);
+        const uint32_t hud23 = v1Value22 + 0x1a8000u;
         as<Hud>(hud23 + 0x3e50)->enemiesCounter4to7 = call.reg(s1);
-        call.leave64(v0, v0Value17);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud23);
     }
     goto done;
@@ -5845,11 +5819,10 @@ element1f5c:
     call.leave(v1, game11);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value18 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value24 = game11 + call.reg(a0);
-        const uint32_t hud24 = v1Value24 + static_cast<uint32_t>(v0Value18);
+        const uint32_t hud24 = v1Value24 + 0x1a8000u;
         as<Hud>(hud24 + 0x3e50)->enemiesDial8to9 = call.reg(s1);
-        call.leave64(v0, v0Value18);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud24);
     }
     goto done;
@@ -5859,11 +5832,10 @@ element1f5b:
     call.leave(v1, game12);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value19 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value26 = game12 + call.reg(a0);
-        const uint32_t hud25 = v1Value26 + static_cast<uint32_t>(v0Value19);
+        const uint32_t hud25 = v1Value26 + 0x1a8000u;
         as<Hud>(hud25 + 0x3e50)->enemiesCounter8to9 = call.reg(s1);
-        call.leave64(v0, v0Value19);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud25);
     }
     goto done;
@@ -5873,11 +5845,10 @@ element1fa4:
     call.leave(v1, game13);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value20 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value28 = game13 + call.reg(a0);
-        const uint32_t hud26 = v1Value28 + static_cast<uint32_t>(v0Value20);
+        const uint32_t hud26 = v1Value28 + 0x1a8000u;
         as<Hud>(hud26 + 0x3e50)->weaponDisplay = call.reg(s1);
-        call.leave64(v0, v0Value20);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud26);
     }
     goto done;
@@ -5887,11 +5858,10 @@ element1fa5:
     call.leave(v1, game14);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value21 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value30 = game14 + call.reg(a0);
-        const uint32_t hud27 = v1Value30 + static_cast<uint32_t>(v0Value21);
+        const uint32_t hud27 = v1Value30 + 0x1a8000u;
         as<Hud>(hud27 + 0x3e50)->weaponRows[0].name = call.reg(s1);
-        call.leave64(v0, v0Value21);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud27);
     }
     goto done;
@@ -5901,11 +5871,10 @@ element1fa6:
     call.leave(v1, game15);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value22 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value32 = game15 + call.reg(a0);
-        const uint32_t hud28 = v1Value32 + static_cast<uint32_t>(v0Value22);
+        const uint32_t hud28 = v1Value32 + 0x1a8000u;
         as<Hud>(hud28 + 0x3e50)->weaponRows[0].ones = call.reg(s1);
-        call.leave64(v0, v0Value22);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud28);
     }
     goto done;
@@ -5915,11 +5884,10 @@ element1fa7:
     call.leave(v1, game16);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value23 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value34 = game16 + call.reg(a0);
-        const uint32_t hud29 = v1Value34 + static_cast<uint32_t>(v0Value23);
+        const uint32_t hud29 = v1Value34 + 0x1a8000u;
         as<Hud>(hud29 + 0x3e50)->weaponRows[0].tens = call.reg(s1);
-        call.leave64(v0, v0Value23);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud29);
     }
     goto done;
@@ -5929,11 +5897,10 @@ element1fa8:
     call.leave(v1, game17);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value24 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value36 = game17 + call.reg(a0);
-        const uint32_t hud30 = v1Value36 + static_cast<uint32_t>(v0Value24);
+        const uint32_t hud30 = v1Value36 + 0x1a8000u;
         as<Hud>(hud30 + 0x3e50)->weaponRows[1].name = call.reg(s1);
-        call.leave64(v0, v0Value24);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud30);
     }
     goto done;
@@ -5943,11 +5910,10 @@ element1fa9:
     call.leave(v1, game18);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value25 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value38 = game18 + call.reg(a0);
-        const uint32_t hud31 = v1Value38 + static_cast<uint32_t>(v0Value25);
+        const uint32_t hud31 = v1Value38 + 0x1a8000u;
         as<Hud>(hud31 + 0x3e50)->weaponRows[1].ones = call.reg(s1);
-        call.leave64(v0, v0Value25);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud31);
     }
     goto done;
@@ -5957,11 +5923,10 @@ element1faa:
     call.leave(v1, game19);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value26 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value40 = game19 + call.reg(a0);
-        const uint32_t hud32 = v1Value40 + static_cast<uint32_t>(v0Value26);
+        const uint32_t hud32 = v1Value40 + 0x1a8000u;
         as<Hud>(hud32 + 0x3e50)->weaponRows[1].tens = call.reg(s1);
-        call.leave64(v0, v0Value26);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud32);
     }
     goto done;
@@ -5971,11 +5936,10 @@ element1fab:
     call.leave(v1, game20);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value27 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value42 = game20 + call.reg(a0);
-        const uint32_t hud33 = v1Value42 + static_cast<uint32_t>(v0Value27);
+        const uint32_t hud33 = v1Value42 + 0x1a8000u;
         as<Hud>(hud33 + 0x3e50)->weaponRows[2].name = call.reg(s1);
-        call.leave64(v0, v0Value27);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud33);
     }
     goto done;
@@ -5985,11 +5949,10 @@ element1fac:
     call.leave(v1, game21);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value28 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value44 = game21 + call.reg(a0);
-        const uint32_t hud34 = v1Value44 + static_cast<uint32_t>(v0Value28);
+        const uint32_t hud34 = v1Value44 + 0x1a8000u;
         as<Hud>(hud34 + 0x3e50)->weaponRows[2].ones = call.reg(s1);
-        call.leave64(v0, v0Value28);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud34);
     }
     goto done;
@@ -5999,11 +5962,10 @@ element1fad:
     call.leave(v1, game22);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value29 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value46 = game22 + call.reg(a0);
-        const uint32_t hud35 = v1Value46 + static_cast<uint32_t>(v0Value29);
+        const uint32_t hud35 = v1Value46 + 0x1a8000u;
         as<Hud>(hud35 + 0x3e50)->weaponRows[2].tens = call.reg(s1);
-        call.leave64(v0, v0Value29);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud35);
     }
     goto done;
@@ -6013,11 +5975,10 @@ element1fb1:
     call.leave(v1, game23);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value30 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value48 = game23 + call.reg(a0);
-        const uint32_t hud36 = v1Value48 + static_cast<uint32_t>(v0Value30);
+        const uint32_t hud36 = v1Value48 + 0x1a8000u;
         as<Hud>(hud36 + 0x3e50)->weaponRows[3].name = call.reg(s1);
-        call.leave64(v0, v0Value30);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud36);
     }
     goto done;
@@ -6027,11 +5988,10 @@ element1fb2:
     call.leave(v1, game24);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value31 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value50 = game24 + call.reg(a0);
-        const uint32_t hud38 = v1Value50 + static_cast<uint32_t>(v0Value31);
+        const uint32_t hud38 = v1Value50 + 0x1a8000u;
         as<Hud>(hud38 + 0x3e50)->weaponRows[3].ones = call.reg(s1);
-        call.leave64(v0, v0Value31);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud38);
     }
     goto done;
@@ -6041,11 +6001,10 @@ element1fb3:
     call.leave(v1, game25);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value32 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value52 = game25 + call.reg(a0);
-        const uint32_t hud39 = v1Value52 + static_cast<uint32_t>(v0Value32);
+        const uint32_t hud39 = v1Value52 + 0x1a8000u;
         as<Hud>(hud39 + 0x3e50)->weaponRows[3].tens = call.reg(s1);
-        call.leave64(v0, v0Value32);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud39);
     }
     goto done;
@@ -6055,11 +6014,10 @@ element1fba:
     call.leave(v1, game26);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value33 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value54 = game26 + call.reg(a0);
-        const uint32_t hud40 = v1Value54 + static_cast<uint32_t>(v0Value33);
+        const uint32_t hud40 = v1Value54 + 0x1a8000u;
         as<Hud>(hud40 + 0x3e50)->weaponRows[4].name = call.reg(s1);
-        call.leave64(v0, v0Value33);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud40);
     }
     goto done;
@@ -6069,11 +6027,10 @@ element1faf:
     call.leave(v1, game27);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value34 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value56 = game27 + call.reg(a0);
-        const uint32_t hud41 = v1Value56 + static_cast<uint32_t>(v0Value34);
+        const uint32_t hud41 = v1Value56 + 0x1a8000u;
         as<Hud>(hud41 + 0x3e50)->weaponRows[4].ones = call.reg(s1);
-        call.leave64(v0, v0Value34);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud41);
     }
     goto done;
@@ -6083,11 +6040,10 @@ element1fb0:
     call.leave(v1, game28);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value35 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value58 = game28 + call.reg(a0);
-        const uint32_t hud42 = v1Value58 + static_cast<uint32_t>(v0Value35);
+        const uint32_t hud42 = v1Value58 + 0x1a8000u;
         as<Hud>(hud42 + 0x3e50)->weaponRows[4].tens = call.reg(s1);
-        call.leave64(v0, v0Value35);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud42);
     }
     goto done;
@@ -6097,11 +6053,10 @@ element1fae:
     call.leave(v1, game29);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value36 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value60 = game29 + call.reg(a0);
-        const uint32_t hud43 = v1Value60 + static_cast<uint32_t>(v0Value36);
+        const uint32_t hud43 = v1Value60 + 0x1a8000u;
         as<Hud>(hud43 + 0x3e50)->weaponRows[5].name = call.reg(s1);
-        call.leave64(v0, v0Value36);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud43);
     }
     goto done;
@@ -6111,11 +6066,10 @@ element1fbd:
     call.leave(v1, game30);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value37 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value62 = game30 + call.reg(a0);
-        const uint32_t hud44 = v1Value62 + static_cast<uint32_t>(v0Value37);
+        const uint32_t hud44 = v1Value62 + 0x1a8000u;
         as<Hud>(hud44 + 0x3e50)->weaponRows[5].ones = call.reg(s1);
-        call.leave64(v0, v0Value37);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud44);
     }
     goto done;
@@ -6125,11 +6079,10 @@ element1fbe:
     call.leave(v1, game31);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value38 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value64 = game31 + call.reg(a0);
-        const uint32_t hud45 = v1Value64 + static_cast<uint32_t>(v0Value38);
+        const uint32_t hud45 = v1Value64 + 0x1a8000u;
         as<Hud>(hud45 + 0x3e50)->weaponRows[5].tens = call.reg(s1);
-        call.leave64(v0, v0Value38);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud45);
     }
     goto done;
@@ -6139,11 +6092,10 @@ element1fb4:
     call.leave(v1, game32);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value39 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value66 = game32 + call.reg(a0);
-        const uint32_t hud46 = v1Value66 + static_cast<uint32_t>(v0Value39);
+        const uint32_t hud46 = v1Value66 + 0x1a8000u;
         as<Hud>(hud46 + 0x3e50)->weaponRows[6].name = call.reg(s1);
-        call.leave64(v0, v0Value39);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud46);
     }
     goto done;
@@ -6153,11 +6105,10 @@ element1fb5:
     call.leave(v1, game33);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value40 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value68 = game33 + call.reg(a0);
-        const uint32_t hud47 = v1Value68 + static_cast<uint32_t>(v0Value40);
+        const uint32_t hud47 = v1Value68 + 0x1a8000u;
         as<Hud>(hud47 + 0x3e50)->weaponRows[6].ones = call.reg(s1);
-        call.leave64(v0, v0Value40);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud47);
     }
     goto done;
@@ -6167,11 +6118,10 @@ element1fb6:
     call.leave(v1, game34);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value41 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value70 = game34 + call.reg(a0);
-        const uint32_t hud49 = v1Value70 + static_cast<uint32_t>(v0Value41);
+        const uint32_t hud49 = v1Value70 + 0x1a8000u;
         as<Hud>(hud49 + 0x3e50)->weaponRows[6].tens = call.reg(s1);
-        call.leave64(v0, v0Value41);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud49);
     }
     goto done;
@@ -6181,11 +6131,10 @@ element1fb7:
     call.leave(v1, game35);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value42 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value72 = game35 + call.reg(a0);
-        const uint32_t hud50 = v1Value72 + static_cast<uint32_t>(v0Value42);
+        const uint32_t hud50 = v1Value72 + 0x1a8000u;
         as<Hud>(hud50 + 0x3e50)->weaponRows[7].name = call.reg(s1);
-        call.leave64(v0, v0Value42);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud50);
     }
     goto done;
@@ -6195,11 +6144,10 @@ element1fb8:
     call.leave(v1, game36);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value43 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value74 = game36 + call.reg(a0);
-        const uint32_t hud51 = v1Value74 + static_cast<uint32_t>(v0Value43);
+        const uint32_t hud51 = v1Value74 + 0x1a8000u;
         as<Hud>(hud51 + 0x3e50)->weaponRows[7].ones = call.reg(s1);
-        call.leave64(v0, v0Value43);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud51);
     }
     goto done;
@@ -6209,11 +6157,10 @@ element1fb9:
     call.leave(v1, game37);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value44 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value76 = game37 + call.reg(a0);
-        const uint32_t hud52 = v1Value76 + static_cast<uint32_t>(v0Value44);
+        const uint32_t hud52 = v1Value76 + 0x1a8000u;
         as<Hud>(hud52 + 0x3e50)->weaponRows[7].tens = call.reg(s1);
-        call.leave64(v0, v0Value44);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud52);
     }
     goto done;
@@ -6223,11 +6170,10 @@ element1fbb:
     call.leave(v1, game38);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value45 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value78 = game38 + call.reg(a0);
-        const uint32_t hud53 = v1Value78 + static_cast<uint32_t>(v0Value45);
+        const uint32_t hud53 = v1Value78 + 0x1a8000u;
         as<Hud>(hud53 + 0x3e50)->weaponRows[8].name = call.reg(s1);
-        call.leave64(v0, v0Value45);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud53);
     }
     goto done;
@@ -6237,11 +6183,10 @@ element1fbc:
     call.leave(v1, game39);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value46 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value80 = game39 + call.reg(a0);
-        const uint32_t hud54 = v1Value80 + static_cast<uint32_t>(v0Value46);
+        const uint32_t hud54 = v1Value80 + 0x1a8000u;
         as<Hud>(hud54 + 0x3e50)->weaponRows[9].name = call.reg(s1);
-        call.leave64(v0, v0Value46);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud54);
     }
     goto done;
@@ -6251,11 +6196,10 @@ element1fc9:
     call.leave(v1, game40);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value47 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value82 = game40 + call.reg(a0);
-        const uint32_t hud55 = v1Value82 + static_cast<uint32_t>(v0Value47);
+        const uint32_t hud55 = v1Value82 + 0x1a8000u;
         as<Hud>(hud55 + 0x3e50)->weaponIconOnes = call.reg(s1);
-        call.leave64(v0, v0Value47);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud55);
     }
     goto done;
@@ -6265,11 +6209,10 @@ element1fca:
     call.leave(v1, game41);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value48 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value84 = game41 + call.reg(a0);
-        const uint32_t hud56 = v1Value84 + static_cast<uint32_t>(v0Value48);
+        const uint32_t hud56 = v1Value84 + 0x1a8000u;
         as<Hud>(hud56 + 0x3e50)->weaponIconTens = call.reg(s1);
-        call.leave64(v0, v0Value48);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud56);
     }
     goto done;
@@ -6279,11 +6222,10 @@ element1fcb:
     call.leave(v1, game42);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value49 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value86 = game42 + call.reg(a0);
-        const uint32_t hud57 = v1Value86 + static_cast<uint32_t>(v0Value49);
+        const uint32_t hud57 = v1Value86 + 0x1a8000u;
         as<Hud>(hud57 + 0x3e50)->radarArrowAhead = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
-        call.leave64(v0, v0Value49);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud57);
     }
     goto done;
@@ -6293,11 +6235,10 @@ element1fcc:
     call.leave(v1, game43);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value50 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value88 = game43 + call.reg(a0);
-        const uint32_t hud58 = v1Value88 + static_cast<uint32_t>(v0Value50);
+        const uint32_t hud58 = v1Value88 + 0x1a8000u;
         as<Hud>(hud58 + 0x3e50)->radarArrowBehind = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
-        call.leave64(v0, v0Value50);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud58);
     }
     goto done;
@@ -6307,11 +6248,10 @@ element1fce:
     call.leave(v1, game44);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value51 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value90 = game44 + call.reg(a0);
-        const uint32_t hud60 = v1Value90 + static_cast<uint32_t>(v0Value51);
+        const uint32_t hud60 = v1Value90 + 0x1a8000u;
         as<Hud>(hud60 + 0x3e50)->radarArrowRight = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
-        call.leave64(v0, v0Value51);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud60);
     }
     goto done;
@@ -6321,11 +6261,10 @@ element1fcd:
     call.leave(v1, game45);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value52 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value92 = game45 + call.reg(a0);
-        const uint32_t hud61 = v1Value92 + static_cast<uint32_t>(v0Value52);
+        const uint32_t hud61 = v1Value92 + 0x1a8000u;
         as<Hud>(hud61 + 0x3e50)->radarArrowLeft = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
-        call.leave64(v0, v0Value52);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud61);
     }
     goto done;
@@ -6335,11 +6274,10 @@ element1fbf:
     call.leave(v1, game46);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value53 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value94 = game46 + call.reg(a0);
-        const uint32_t hud62 = v1Value94 + static_cast<uint32_t>(v0Value53);
+        const uint32_t hud62 = v1Value94 + 0x1a8000u;
         as<Hud>(hud62 + 0x3e50)->weaponIcon[0] = call.reg(s1);
-        call.leave64(v0, v0Value53);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud62);
     }
     goto done;
@@ -6349,11 +6287,10 @@ element1fc0:
     call.leave(v1, game47);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value54 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value96 = game47 + call.reg(a0);
-        const uint32_t hud63 = v1Value96 + static_cast<uint32_t>(v0Value54);
+        const uint32_t hud63 = v1Value96 + 0x1a8000u;
         as<Hud>(hud63 + 0x3e50)->weaponIcon[1] = call.reg(s1);
-        call.leave64(v0, v0Value54);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud63);
     }
     goto done;
@@ -6363,11 +6300,10 @@ element1fc1:
     call.leave(v1, game48);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value55 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value98 = game48 + call.reg(a0);
-        const uint32_t hud64 = v1Value98 + static_cast<uint32_t>(v0Value55);
+        const uint32_t hud64 = v1Value98 + 0x1a8000u;
         as<Hud>(hud64 + 0x3e50)->weaponIcon[2] = call.reg(s1);
-        call.leave64(v0, v0Value55);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud64);
     }
     goto done;
@@ -6377,11 +6313,10 @@ element1fc3:
     call.leave(v1, game49);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value56 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value100 = game49 + call.reg(a0);
-        const uint32_t hud5 = v1Value100 + static_cast<uint32_t>(v0Value56);
+        const uint32_t hud5 = v1Value100 + 0x1a8000u;
         as<Hud>(hud5 + 0x3e50)->weaponIcon[3] = call.reg(s1);
-        call.leave64(v0, v0Value56);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud5);
     }
     goto done;
@@ -6391,11 +6326,10 @@ element1fc6:
     call.leave(v1, game50);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value57 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value102 = game50 + call.reg(a0);
-        const uint32_t hud6 = v1Value102 + static_cast<uint32_t>(v0Value57);
+        const uint32_t hud6 = v1Value102 + 0x1a8000u;
         as<Hud>(hud6 + 0x3e50)->weaponIcon[4] = call.reg(s1);
-        call.leave64(v0, v0Value57);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud6);
     }
     goto done;
@@ -6405,11 +6339,10 @@ element1fc2:
     call.leave(v1, game51);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value58 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value104 = game51 + call.reg(a0);
-        const uint32_t hud7 = v1Value104 + static_cast<uint32_t>(v0Value58);
+        const uint32_t hud7 = v1Value104 + 0x1a8000u;
         as<Hud>(hud7 + 0x3e50)->weaponIcon[5] = call.reg(s1);
-        call.leave64(v0, v0Value58);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud7);
     }
     goto done;
@@ -6419,11 +6352,10 @@ element1fc4:
     call.leave(v1, game52);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value59 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value106 = game52 + call.reg(a0);
-        const uint32_t hud8 = v1Value106 + static_cast<uint32_t>(v0Value59);
+        const uint32_t hud8 = v1Value106 + 0x1a8000u;
         as<Hud>(hud8 + 0x3e50)->weaponIcon[6] = call.reg(s1);
-        call.leave64(v0, v0Value59);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud8);
     }
     goto done;
@@ -6433,11 +6365,10 @@ element1fc5:
     call.leave(v1, game53);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value60 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value108 = game53 + call.reg(a0);
-        const uint32_t hud9 = v1Value108 + static_cast<uint32_t>(v0Value60);
+        const uint32_t hud9 = v1Value108 + 0x1a8000u;
         as<Hud>(hud9 + 0x3e50)->weaponIcon[7] = call.reg(s1);
-        call.leave64(v0, v0Value60);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud9);
     }
     goto done;
@@ -6447,11 +6378,10 @@ element1fc7:
     call.leave(v1, game54);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value61 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value110 = game54 + call.reg(a0);
-        const uint32_t hud11 = v1Value110 + static_cast<uint32_t>(v0Value61);
+        const uint32_t hud11 = v1Value110 + 0x1a8000u;
         as<Hud>(hud11 + 0x3e50)->weaponIcon[8] = call.reg(s1);
-        call.leave64(v0, v0Value61);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud11);
     }
     goto done;
@@ -6461,11 +6391,10 @@ element1fc8:
     call.leave(v1, game55);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value62 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value112 = game55 + call.reg(a0);
-        const uint32_t hud12 = v1Value112 + static_cast<uint32_t>(v0Value62);
+        const uint32_t hud12 = v1Value112 + 0x1a8000u;
         as<Hud>(hud12 + 0x3e50)->weaponIcon[9] = call.reg(s1);
-        call.leave64(v0, v0Value62);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud12);
     }
     goto done;
@@ -6475,12 +6404,11 @@ element2018:
     call.leave(v1, game56);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
     {
-        const uint64_t v0Value63 = 0x1a0000ull | 0x8000ull;
         const uint32_t v1Value114 = game56 + call.reg(a0);
-        const uint32_t hud13 = v1Value114 + static_cast<uint32_t>(v0Value63);
+        const uint32_t hud13 = v1Value114 + 0x1a8000u;
         // type: hud13 Hud -0x3e50
         as<Hud>(hud13 + 0x3e50)->element2018 = call.reg(s1);
-        call.leave64(v0, v0Value63);
+        call.leave64(v0, 0x1a8000ull);
         call.leave(v1, hud13);
     }
     goto done;
@@ -6498,11 +6426,10 @@ healthBar:
         call.leave(v1, game57);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
-            const uint64_t v0Value65 = 0x1a0000ull | 0x8000ull;
             const uint32_t v1Value116 = game57 + call.reg(a0);
-            const uint32_t hud14 = v1Value116 + static_cast<uint32_t>(v0Value65);
+            const uint32_t hud14 = v1Value116 + 0x1a8000u;
             as<Hud>(hud14 + 0x3e50)->healthBarSwitch = call.reg(s1);
-            call.leave64(v0, v0Value65);
+            call.leave64(v0, 0x1a8000ull);
             call.leave(v1, hud14);
         }
         goto done;
@@ -6515,11 +6442,10 @@ healthBar:
         call.leave(v0, game58);
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
-            const uint64_t v1Value118 = 0x1a0000ull | 0x8000ull;
             const uint32_t vuData = as<hierobject>(call.reg(s1))->vuData;
             const uint32_t vu1ObjData = vuData + 0x20;
             const uint32_t v0Value66 = game58 + call.reg(a1);
-            const uint32_t hud = v0Value66 + static_cast<uint32_t>(v1Value118);
+            const uint32_t hud = v0Value66 + 0x1a8000u;
             as<Hud>(hud + 0x3e50)->healthBar = call.reg(s1);
             f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData - 0x20)->healthBarX0);
             as<Hud>(hud + 0x3e50)->healthBarPos = f[0];
@@ -6527,7 +6453,7 @@ healthBar:
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             as<Hud>(hud + 0x3e50)->healthBarLength = f[0];
             call.leave(v0, hud);
-            call.leave64(v1, v1Value118);
+            call.leave64(v1, 0x1a8000ull);
             call.leave(a0, vu1ObjData);
         }
         goto done;
@@ -6550,11 +6476,10 @@ turboBar:
         call.leave(v1, game59);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
-            const uint64_t v0Value69 = 0x1a0000ull | 0x8000ull;
             const uint32_t v1Value119 = game59 + call.reg(a0);
-            const uint32_t hud15 = v1Value119 + static_cast<uint32_t>(v0Value69);
+            const uint32_t hud15 = v1Value119 + 0x1a8000u;
             as<Hud>(hud15 + 0x3e50)->turboBarSwitch = call.reg(s1);
-            call.leave64(v0, v0Value69);
+            call.leave64(v0, 0x1a8000ull);
             call.leave(v1, hud15);
         }
         goto done;
@@ -6567,11 +6492,10 @@ turboBar:
         call.leave(v0, game60);
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
-            const uint64_t v1Value121 = 0x1a0000ull | 0x8000ull;
             const uint32_t vuData2 = as<hierobject>(call.reg(s1))->vuData;
             const uint32_t vu1ObjData2 = vuData2 + 0x20;
             const uint32_t v0Value70 = game60 + call.reg(a1);
-            const uint32_t hud2 = v0Value70 + static_cast<uint32_t>(v1Value121);
+            const uint32_t hud2 = v0Value70 + 0x1a8000u;
             as<Hud>(hud2 + 0x3e50)->turboBar = call.reg(s1);
             f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData2 - 0x20)->barX0);
             as<Hud>(hud2 + 0x3e50)->turboBarRight = f[0];
@@ -6579,7 +6503,7 @@ turboBar:
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             as<Hud>(hud2 + 0x3e50)->turboBarWidth = f[0];
             call.leave(v0, hud2);
-            call.leave64(v1, v1Value121);
+            call.leave64(v1, 0x1a8000ull);
             call.leave(a0, vu1ObjData2);
         }
         goto done;
@@ -6602,11 +6526,10 @@ energyBar:
         call.leave(v1, game61);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
-            const uint64_t v0Value73 = 0x1a0000ull | 0x8000ull;
             const uint32_t v1Value122 = game61 + call.reg(a0);
-            const uint32_t hud16 = v1Value122 + static_cast<uint32_t>(v0Value73);
+            const uint32_t hud16 = v1Value122 + 0x1a8000u;
             as<Hud>(hud16 + 0x3e50)->energyBarSwitch = call.reg(s1);
-            call.leave64(v0, v0Value73);
+            call.leave64(v0, 0x1a8000ull);
             call.leave(v1, hud16);
         }
         goto done;
@@ -6619,11 +6542,10 @@ energyBar:
         call.leave(v0, game62);
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
-            const uint64_t v1Value124 = 0x1a0000ull | 0x8000ull;
             const uint32_t vuData3 = as<hierobject>(call.reg(s1))->vuData;
             const uint32_t vu1ObjData3 = vuData3 + 0x20;
             const uint32_t v0Value74 = game62 + call.reg(a1);
-            const uint32_t hud3 = v0Value74 + static_cast<uint32_t>(v1Value124);
+            const uint32_t hud3 = v0Value74 + 0x1a8000u;
             as<Hud>(hud3 + 0x3e50)->energyBar = call.reg(s1);
             f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData3 - 0x20)->barX0);
             as<Hud>(hud3 + 0x3e50)->energyBarRight = f[0];
@@ -6631,7 +6553,7 @@ energyBar:
             f[0] = bozo::fsub(ctx, f[0], f[1]);
             as<Hud>(hud3 + 0x3e50)->energyBarWidth = f[0];
             call.leave(v0, hud3);
-            call.leave64(v1, v1Value124);
+            call.leave64(v1, 0x1a8000ull);
             call.leave(a0, vu1ObjData3);
         }
         goto done;
@@ -6654,11 +6576,10 @@ enemyHealthBar:
         call.leave(v1, game63);
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
         {
-            const uint64_t v0Value77 = 0x1a0000ull | 0x8000ull;
             const uint32_t v1Value125 = game63 + call.reg(a0);
-            const uint32_t hud17 = v1Value125 + static_cast<uint32_t>(v0Value77);
+            const uint32_t hud17 = v1Value125 + 0x1a8000u;
             as<Hud>(hud17 + 0x3e50)->enemyHealthBarSwitch = call.reg(s1);
-            call.leave64(v0, v0Value77);
+            call.leave64(v0, 0x1a8000ull);
             call.leave(v1, hud17);
         }
     }
@@ -6672,11 +6593,10 @@ enemyHealthBar:
             call.leave(v0, game64);
             call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 0xa00u));
             {
-                const uint64_t v1Value127 = 0x1a0000ull | 0x8000ull;
                 const uint32_t vuData4 = as<hierobject>(call.reg(s1))->vuData;
                 const uint32_t vu1ObjData4 = vuData4 + 0x20;
                 const uint32_t v0Value78 = game64 + call.reg(a1);
-                const uint32_t hud4 = v0Value78 + static_cast<uint32_t>(v1Value127);
+                const uint32_t hud4 = v0Value78 + 0x1a8000u;
                 as<Hud>(hud4 + 0x3e50)->enemyHealthBar = call.reg(s1);
                 f[0] = std::bit_cast<uint32_t>(as<Vu1ObjData>(vu1ObjData4 - 0x20)->barX0);
                 as<Hud>(hud4 + 0x3e50)->enemyHealthBarPos = f[0];
@@ -6684,7 +6604,7 @@ enemyHealthBar:
                 f[0] = bozo::fsub(ctx, f[0], f[1]);
                 as<Hud>(hud4 + 0x3e50)->enemyHealthBarLength = f[0];
                 call.leave(v0, hud4);
-                call.leave64(v1, v1Value127);
+                call.leave64(v1, 0x1a8000ull);
                 call.leave(a0, vu1ObjData4);
             }
             goto done;
@@ -6812,8 +6732,7 @@ gotViewAgain:
 gotSize:
     {
         const uint32_t qwCount = as<Hud>(call.reg(s0))->qwCount;
-        const uint64_t v1Value = 0x30030000ull | 0x4000ull;
-        const uint64_t v1Value2 = v1Value << 32;
+        const uint64_t v1Value2 = 0x30034000ull << 32;
         const uint64_t dword0 = v1Value2 | 0x8001ull;
         const uint32_t t1Value2 = kTagRegs;
         const uint32_t qwCount15 = kRed;
@@ -6824,7 +6743,6 @@ gotSize:
         as<QwData>(qwData6)->dword0 = dword0;
         const uint32_t s4Value = call.reg(s4) + call.reg(s3);
         const uint32_t qwCount2 = as<Hud>(call.reg(s0))->qwCount;
-        const uint64_t t0Value3 = 0xff0000ull | 0xff28ull;
         const uint32_t width = as<HudBuild4PEnergyBarFrame>(call.sp())->width;
         const uint32_t v1Value4 = qwCount2 << 4;
         const uint32_t centerX = as<HudBuild4PEnergyBarFrame>(call.sp())->centerX;
@@ -6874,7 +6792,7 @@ gotSize:
         call.leave(a1, a1Value8);
         call.leave(a2, a2Value6);
         call.leave(a3, a3Value3);
-        call.leave64(t0, t0Value3);
+        call.leave64(t0, 0xffff28ull);
         call.leave(t1, t1Value3);
         call.leave(t2, qwCount15);
         call.leave(t3, word1);
@@ -7030,8 +6948,7 @@ gotViewAgain:
 gotSize:
     {
         const uint32_t qwCount2 = as<Hud>(call.reg(s0))->qwCount;
-        const uint64_t v1Value2 = 0x30030000ull | 0x4000ull;
-        const uint64_t v1Value3 = v1Value2 << 32;
+        const uint64_t v1Value3 = 0x30034000ull << 32;
         const uint64_t dword0 = v1Value3 | 0x8001ull;
         const uint32_t t1Value2 = kTagRegs;
         const uint32_t word0 = kRed;
@@ -7073,7 +6990,6 @@ gotSize:
         const uint32_t a1Value5 = a1Value4 - call.reg(s5);
         const uint32_t qwCount5 = as<Hud>(call.reg(s0))->qwCount;
         const uint32_t t0Value4 = a1Value5 << 4;
-        const uint64_t a3Value3 = 0xff0000ull | 0xff28ull;
         const uint32_t a2Value6 = a2Value5 << 4;
         const uint32_t v0Value9 = qwCount5 << 4;
         const uint32_t a1Value6 = a1Value5 - 0x2;
@@ -7097,7 +7013,7 @@ gotSize:
         call.leave(a0, qwCount14);
         call.leave(a1, a1Value8);
         call.leave(a2, a2Value6);
-        call.leave64(a3, a3Value3);
+        call.leave64(a3, 0xffff28ull);
         call.leave(t0, t0Value4);
         call.leave(t1, t1Value3);
         call.leave(t2, word0);
@@ -7341,8 +7257,7 @@ gotViewAgain:
 gotSize:
     {
         const uint32_t qwCount2 = as<Hud>(call.reg(s0))->qwCount;
-        const uint64_t v1Value = 0x30230000ull | 0x4000ull;
-        const uint64_t v1Value2 = v1Value << 32;
+        const uint64_t v1Value2 = 0x30234000ull << 32;
         const uint64_t dword0 = v1Value2 | 0x8001ull;
         const uint32_t a0Value2 = kTagRegs;
         const uint32_t v0Value5 = qwCount2 << 4;
@@ -7432,7 +7347,6 @@ alpha:
         const uint32_t qwCount10 = as<Hud>(call.reg(s0))->qwCount;
         const uint32_t word0 = a2Value3 << 4;
         const uint32_t height = as<HudBuild4PHealthBarFrame>(call.sp())->height;
-        const uint64_t word2 = 0xff0000ull | 0xff28ull;
         const uint32_t v0Value17 = qwCount10 << 4;
         const uint32_t centerY = as<HudBuild4PHealthBarFrame>(call.sp())->centerY;
         const uint32_t qwData4 = v0Value17 + call.reg(s1);
@@ -7457,7 +7371,7 @@ alpha:
         const uint64_t savedS3 = as<HudBuild4PHealthBarFrame>(call.sp())->savedS3;
         const uint32_t qwData6 = v0Value21 + call.reg(s1);
         const uint32_t qwCount17 = qwCount12 + 1;
-        as<QwData>(qwData6)->word2 = static_cast<uint32_t>(word2);
+        as<QwData>(qwData6)->word2 = 0xffff28u;
         const uint32_t v1Value16 = qwCount17 << 4;
         as<Hud>(call.reg(s0))->qwCount = qwCount17;
         const uint32_t v1Value17 = v1Value16 + call.reg(s1);
@@ -7466,7 +7380,7 @@ alpha:
         call.leave(a0, qwCount17);
         call.leave(a1, a1Value7);
         call.leave(a2, a2Value5);
-        call.leave64(a3, word2);
+        call.leave64(a3, 0xffff28ull);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
         call.leave64(s5, savedS5);
@@ -7579,8 +7493,7 @@ gotFirstView:
         goto done;
     {
         const uint32_t qwCount = as<Hud>(call.reg(s0))->qwCount;
-        const uint64_t a0Value = 0x30030000ull | 0x4000ull;
-        const uint64_t a0Value2 = a0Value << 32;
+        const uint64_t a0Value2 = 0x30034000ull << 32;
         const uint64_t dword0 = a0Value2 | 0x8001ull;
         const uint32_t a1Value = kTagRegs;
         const uint32_t qwCount15 = qwCount + 1;
@@ -7727,7 +7640,6 @@ firstCorner:
     }
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[t0]);
     {
-        const uint64_t word2 = 0xff0000ull | 0xff28ull;
         const uint32_t qwCount7 = as<Hud>(call.reg(s0))->qwCount;
         const uint32_t v0Value15 = qwCount7 << 4;
         const uint32_t qwData = v0Value15 + call.reg(s1);
@@ -7740,12 +7652,12 @@ firstCorner:
         const uint32_t v0Value17 = qwCount9 << 4;
         const uint32_t qwData2 = v0Value17 + call.reg(s1);
         const uint32_t qwCount14 = qwCount9 + 1;
-        as<QwData>(qwData2)->word2 = static_cast<uint32_t>(word2);
+        as<QwData>(qwData2)->word2 = 0xffff28u;
         as<Hud>(call.reg(s0))->qwCount = qwCount14;
         call.leave(v0, qwData2);
         call.leave(v1, qwData9);
         call.leave(a0, qwCount14);
-        call.leave64(a1, word2);
+        call.leave64(a1, 0xffff28ull);
     }
     if (call.callGuest(8, kViewIsRearLargeActive, kRearCheckedAgain)) return;
 rearCheckedAgain:
@@ -7782,9 +7694,8 @@ secondCorner:
         const uint32_t a2Value2 = call.reg(s2) << 4;
         const uint32_t v1Value13 = call.reg(v1) << 4;
         const uint32_t v1Value14 = v1Value13 + call.reg(s1);
-        const uint64_t a0Value7 = 0xff0000ull | 0xff28ull;
         call.leave(v1, v1Value14);
-        call.leave64(a0, a0Value7);
+        call.leave64(a0, 0xffff28ull);
         call.leave(a1, a1Value4);
         call.leave(a2, a2Value2);
     }
@@ -7997,8 +7908,7 @@ gotView:
     targetProjected:
         {
             const uint32_t qwCount = as<Hud>(call.reg(s4))->qwCount;
-            const uint64_t a0Value2 = 0x30200000ull | 0xc000ull;
-            const uint64_t a0Value3 = a0Value2 << 32;
+            const uint64_t a0Value3 = 0x3020c000ull << 32;
             const uint64_t dword0 = a0Value3 | 0x8001ull;
             const uint32_t a1Value4 = kTagRegs;
             const uint32_t word0 = kRed;
@@ -8012,7 +7922,6 @@ gotView:
             const uint32_t s0Value2 = call.reg(s0) << 4;
             const uint32_t s1Value3 = call.reg(s1) << 4;
             const uint32_t qwCount2 = as<Hud>(call.reg(s4))->qwCount;
-            const uint64_t a3Value = 0xff0000ull | 0xff28ull;
             f[1] = as<HudBuildLaserStuffFrame>(call.sp())->screenX;
             const uint32_t v1Value2 = qwCount2 << 4;
             f[0] = as<HudBuildLaserStuffFrame>(call.sp())->screenY;
@@ -8050,7 +7959,7 @@ gotView:
             call.leave(a0, qwCount13);
             call.leave(a1, a1Value6);
             call.leave(a2, a2Value4);
-            call.leave64(a3, a3Value);
+            call.leave64(a3, 0xffff28ull);
             call.leave(t0, word1);
             call.leave(t1, word3);
             call.leave(s0, s0Value2);
@@ -8229,7 +8138,6 @@ rightEdge:
         const uint32_t qwData16 = v0Value6 + call.reg(s1);
         const uint32_t a1Value5 = a1Value4 << 4;
         as<QwData>(qwData16)->word0 = 0;
-        const uint64_t t0Value = 0xff0000ull | 0xff28ull;
         const uint32_t a2Value3 = call.reg(t4) + call.reg(t3);
         const uint32_t qwCount4 = as<Hud>(call.reg(s0))->qwCount;
         const uint32_t a2Value4 = a2Value3 + 1;
@@ -8257,7 +8165,7 @@ rightEdge:
         call.leave(a1, a1Value5);
         call.leave(a2, a2Value5);
         call.leave(a3, a3Value3);
-        call.leave64(t0, t0Value);
+        call.leave64(t0, 0xffff28ull);
         call.leave(t1, word3);
         call.leave(t2, t2Value);
     }
@@ -8324,7 +8232,6 @@ bottomEdge:
             const uint32_t qwData7 = v0Value20 + call.reg(s1);
             const uint32_t a3Value5 = a3Value4 << 4;
             as<QwData>(qwData7)->word0 = 0;
-            const uint64_t t0Value2 = 0xff0000ull | 0xff28ull;
             const uint32_t t2Value2 = call.reg(t4) << 4;
             const uint32_t qwCount14 = as<Hud>(call.reg(s0))->qwCount;
             const uint32_t height2 = as<HudBuild4pSeparaterFrame>(call.sp())->height;
@@ -8352,7 +8259,7 @@ bottomEdge:
             call.leave(a1, a1Value8);
             call.leave(a2, a2Value7);
             call.leave(a3, a3Value5);
-            call.leave64(t0, t0Value2);
+            call.leave64(t0, 0xffff28ull);
             call.leave(t2, t2Value2);
         }
         call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
@@ -8619,8 +8526,7 @@ gotViewAgain:
 gotSize:
     {
         const uint32_t qwCount = as<Hud>(call.reg(s0))->qwCount;
-        const uint64_t a0Value3 = 0x30230000ull | 0x4000ull;
-        const uint64_t a0Value4 = a0Value3 << 32;
+        const uint64_t a0Value4 = 0x30234000ull << 32;
         const uint64_t dword0 = a0Value4 | 0x8001ull;
         const uint32_t a1Value2 = kTagRegs;
         const uint32_t qwCount17 = qwCount + 1;
@@ -8798,8 +8704,7 @@ TMB_ROUTINE(0x13e3e0, "BuildRearViewEdge__3HudP6QwDatai", calls, none)
     }
     call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
     {
-        const uint64_t v1Value = 0x30030000ull | 0x4000ull;
-        const uint64_t v1Value2 = v1Value << 32;
+        const uint64_t v1Value2 = 0x30034000ull << 32;
         const uint64_t dword0 = v1Value2 | 0x8004ull;
         const uint32_t a3Value = kTagRegs;
         const uint64_t a2Value = call.reg64(a2);
@@ -8845,7 +8750,6 @@ gotSize:
         as<QwData>(qwData26)->word0 = 0;
         const uint32_t width2 = width + 1;
         const uint32_t a2Value3 = centerX - v1Value5;
-        const uint64_t t0Value = 0xff0000ull | 0xff28ull;
         const uint32_t qwCount4 = as<Hud>(call.reg(s0))->qwCount;
         const uint32_t a2Value4 = a2Value3 - 0x3;
         const uint32_t height = as<HudBuildRearViewEdgeFrame>(call.sp())->height;
@@ -8888,7 +8792,7 @@ gotSize:
         call.leave(a1, a1Value6);
         call.leave(a2, a2Value4);
         call.leave(a3, a3Value4);
-        call.leave64(t0, t0Value);
+        call.leave64(t0, 0xffff28ull);
         call.leave(t1, t1Value);
         call.leave(t2, t2Value);
         call.leave(t3, word3);
@@ -9237,8 +9141,7 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
     if (wide(level) != wide(v0Value2))
         goto health;
     {
-        const uint64_t v0Value3 = 0x1a0000ull | 0x8000ull;
-        const uint32_t a2Value2 = call.reg(t3) + static_cast<uint32_t>(v0Value3);
+        const uint32_t a2Value2 = call.reg(t3) + 0x1a8000u;
         // type: a2Value2 TheGame 0x1a8000
         cs = fieldAt<&FinalBoss::cs>(a2Value2 + 0x3500);
         const uint32_t v0Value4 = kSpecialKind;
@@ -9366,8 +9269,7 @@ aboveHalf:
 draw:
     {
         const uint32_t qwCount = as<Hud>(call.reg(s2))->qwCount;
-        const uint64_t s0Value = 0x30230000ull | 0x4000ull;
-        const uint64_t s0Value2 = s0Value << 32;
+        const uint64_t s0Value2 = 0x30234000ull << 32;
         const uint64_t dword0 = s0Value2 | 0x8001ull;
         const uint32_t s1Value = kTagRegs;
         const uint32_t qwCount29 = qwCount + 1;
@@ -9413,7 +9315,6 @@ gotSize:
         as<QwData>(qwData25)->word0 = 0;
         const uint32_t v0Value14 = centerX - v0Value13;
         const uint32_t a1Value4 = v0Value14 + call.reg(s6);
-        const uint64_t a3Value2 = 0xff0000ull | 0xff28ull;
         const uint32_t qwCount4 = as<Hud>(call.reg(s2))->qwCount;
         const uint32_t v0Value15 = static_cast<uint32_t>(static_cast<int32_t>(height) >> 1);
         const uint32_t v0Value16 = centerY + v0Value15;
@@ -9444,7 +9345,7 @@ gotSize:
         call.leave(a0, qwCount25);
         call.leave(a1, a1Value6);
         call.leave(a2, a2Value4);
-        call.leave64(a3, a3Value2);
+        call.leave64(a3, 0xffff28ull);
         call.leave(t0, t0Value2);
         call.leave(t1, t1Value2);
         call.leave(t2, word3);
@@ -9577,7 +9478,6 @@ barCorners:
         const uint32_t v0Value41 = v0Value40 + 1;
         const uint32_t qwData = a0Value6 + call.reg(s3);
         as<QwData>(qwData)->word0 = word0;
-        const uint64_t word2 = 0xff0000ull | 0xff28ull;
         const uint32_t a0Value8 = v0Value41 - call.reg(s7);
         const uint32_t a2Value6 = a2Value5 << 4;
         const uint32_t qwCount20 = as<Hud>(call.reg(s2))->qwCount;
@@ -9596,7 +9496,7 @@ barCorners:
         const uint64_t savedS6 = as<HudBuildHealthBarFrame>(call.sp())->savedS6;
         const uint32_t qwData16 = v0Value44 + call.reg(s3);
         const uint32_t qwCount28 = qwCount21 + 1;
-        as<QwData>(qwData16)->word2 = static_cast<uint32_t>(word2);
+        as<QwData>(qwData16)->word2 = 0xffff28u;
         const uint32_t v1Value28 = qwCount28 << 4;
         as<Hud>(call.reg(s2))->qwCount = qwCount28;
         const uint32_t v1Value29 = v1Value28 + call.reg(s3);
@@ -9605,7 +9505,7 @@ barCorners:
         call.leave(a0, qwCount28);
         call.leave(a1, a1Value12);
         call.leave(a2, a2Value6);
-        call.leave64(a3, word2);
+        call.leave64(a3, 0xffff28ull);
         call.leave64(s6, savedS6);
         call.leave64(s7, savedS7);
         call.leave64(fp, savedFp);
@@ -9889,8 +9789,7 @@ remainder:
 draw:
     {
         const uint32_t qwCount = as<Hud>(call.reg(s0))->qwCount;
-        const uint64_t a0Value2 = 0x30230000ull | 0x4000ull;
-        const uint64_t a0Value3 = a0Value2 << 32;
+        const uint64_t a0Value3 = 0x30234000ull << 32;
         const uint64_t dword0 = a0Value3 | 0x8001ull;
         const uint32_t a1Value = kTagRegs;
         const uint32_t qwCount31 = qwCount + 1;
@@ -10002,10 +9901,9 @@ frame:
         const uint32_t t0Value = call.reg(s3) << 4;
         const uint32_t v0Value13 = call.reg(v0) << 4;
         const uint32_t v0Value14 = v0Value13 + call.reg(s1);
-        const uint64_t a3Value = 0xff0000ull | 0xff28ull;
         call.leave(v0, v0Value14);
         call.leave(a0, a0Value6);
-        call.leave64(a3, a3Value);
+        call.leave64(a3, 0xffff28ull);
         call.leave(t0, t0Value);
     }
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
@@ -10015,8 +9913,7 @@ frame:
         const uint32_t a2Value = call.reg(s3) + 7;
         const uint32_t qwCount7 = as<Hud>(call.reg(s0))->qwCount;
         const uint32_t a2Value2 = a2Value << 4;
-        const uint64_t t1Value = 0x30230000ull | 0x4000ull;
-        const uint64_t t1Value2 = t1Value << 32;
+        const uint64_t t1Value2 = 0x30234000ull << 32;
         const uint64_t t1Value3 = t1Value2 | 0x8001ull;
         const uint32_t t2Value = kTagRegs;
         const uint32_t v1Value9 = qwCount7 << 4;
@@ -10143,7 +10040,6 @@ light:
     }
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
     {
-        const uint64_t word2 = 0xff0000ull | 0xff28ull;
         const uint32_t a2Value3 = call.reg(s4) + 0x12;
         const uint32_t qwCount20 = as<Hud>(call.reg(s0))->qwCount;
         const uint32_t a2Value4 = a2Value3 << 4;
@@ -10167,7 +10063,7 @@ light:
         const uint32_t v0Value39 = qwCount22 << 4;
         const uint32_t qwData14 = v0Value39 + call.reg(s1);
         const uint32_t qwCount26 = qwCount22 + 1;
-        as<QwData>(qwData14)->word2 = static_cast<uint32_t>(word2);
+        as<QwData>(qwData14)->word2 = 0xffff28u;
         const uint32_t v1Value27 = qwCount26 << 4;
         as<Hud>(call.reg(s0))->qwCount = qwCount26;
         const uint32_t v1Value28 = v1Value27 + call.reg(s1);
@@ -10176,7 +10072,7 @@ light:
         call.leave(a0, qwCount26);
         call.leave(a2, a2Value4);
         call.leave(a3, a3Value3);
-        call.leave64(t0, word2);
+        call.leave64(t0, 0xffff28ull);
         call.leave64(s2, savedS2);
         call.leave64(s3, savedS3);
         call.leave64(s4, savedS4);
@@ -10401,9 +10297,8 @@ TMB_ROUTINE(0x13cc90, "updateHUDPosition__3Hud", calls, none)
     if (wide(gameMode) == 0)
         goto restoreRa;
     {
-        const uint64_t v0Value2 = 0x10000ull | 0x8000ull;
-        v1Value2 = call.reg(v1) + static_cast<uint32_t>(v0Value2);
-        call.leave64(v0, v0Value2);
+        v1Value2 = call.reg(v1) + 0x18000u;
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value2);
     }
     call.leave(players, fieldAt<&ShellInfo::numPlayers>(v1Value2 + 0x2360));
@@ -11063,8 +10958,7 @@ spectreLocked:
     if (call.reg64(v0) == 0)
         goto noSpectre;
     {
-        const uint64_t v0Value29 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value30 = call.reg(a1) + static_cast<uint32_t>(v0Value29);
+        const uint32_t v0Value30 = call.reg(a1) + 0x1a8000u;
         // type: v0Value30 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(v0Value30 + 0x6650);
         call.leave(v0, 4);
@@ -11470,10 +11364,9 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
     call.open64(0xe0, {{view, 0xa0}, {self, 0x80}, {ra, 0xc0}, {bufPage, 0xb0}, {s3, 0x90}, {s1, 0x70}, {s0, 0x60}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x1a0000ull | 0x8000ull;
-        v0Value = game + static_cast<uint32_t>(v1Value);
+        v0Value = game + 0x1a8000u;
         call.leave(v0, v0Value);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x1a8000ull);
     }
     call.move(self, a0);
     as<HudUpdateFrame>(call.sp())->savedF20 = f[20];
@@ -11696,13 +11589,12 @@ separator4p:
 killsDone:
     {
         const uint32_t shell = sdata->shell;
-        const uint64_t s1Value = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value9 = shell + static_cast<uint32_t>(s1Value);
+        const uint32_t v0Value9 = shell + 0x18000u;
         fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(v0Value9 + 0x230c);
         call.leave(v0, v0Value9);
         call.leave(v1, fourPlayerDmMode);
         call.leave(a0, 1);
-        call.leave64(s1, s1Value);
+        call.leave64(s1, 0x18000ull);
     }
     if (wide(fourPlayerDmMode) == 1ull)
     {
@@ -11744,13 +11636,12 @@ killsDone:
         }
     positionFormat:
         {
-            const uint64_t v0Value12 = 0x10000ull | 0xa370ull;
             const uint32_t s0Value2 = call.sp() + offsetof(HudUpdateFrame, livesText);
-            const uint32_t v1Value3 = call.reg(v1) + static_cast<uint32_t>(v0Value12);
+            const uint32_t v1Value3 = call.reg(v1) + 0x1a370u;
             const uint32_t v1Value4 = v1Value3 + call.reg(s3);
             // type: v1Value4 ShellInfo 0x1a370
             const uint32_t playerLives = element<&ShellInfo::playerLives>(v1Value4);
-            call.leave64(v0, v0Value12);
+            call.leave64(v0, 0x1a370ull);
             call.leave(v1, v1Value4);
             call.leave(a0, s0Value2);
             call.leave(a1, 0x4fab28u);
@@ -12174,10 +12065,8 @@ flushed:
         if (!c)
         {
             {
-                const uint64_t v0Value13 = 0x10000000ull | 0xa020ull;
-                const uint64_t v1Value5 = 0x10000000ull | 0xa030ull;
-                call.leave64(v0, v0Value13);
-                call.leave64(v1, v1Value5);
+                call.leave64(v0, 0x1000a020ull);
+                call.leave64(v1, 0x1000a030ull);
             }
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e03c))
                 tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
@@ -12211,10 +12100,9 @@ smallRearKnown3:
     messageUpdated:
         {
             const uint32_t game3 = sdata->game;
-            const uint64_t v0Value14 = 0x1a0000ull | 0x8000ull;
-            const uint32_t a0Value = game3 + static_cast<uint32_t>(v0Value14);
+            const uint32_t a0Value = game3 + 0x1a8000u;
             gameMode = fieldAt<&TheGame::gameMode>(a0Value + 0x6650);
-            call.leave64(v0, v0Value14);
+            call.leave64(v0, 0x1a8000ull);
             call.leave(a0, a0Value);
             call.leave(a1, 3);
         }
@@ -12225,12 +12113,11 @@ smallRearKnown3:
                 goto messagesDone;
         }
         {
-            const uint64_t v0Value15 = 0x10000ull | 0x8000ull;
-            const uint32_t v1Value6 = call.reg(v1) + static_cast<uint32_t>(v0Value15);
+            const uint32_t v1Value6 = call.reg(v1) + 0x18000u;
             // type: v1Value6 ShellInfo 0x18000
             enduranceKills = fieldAt<&ShellInfo::enduranceKills>(v1Value6 + 0x1e38);
             const uint32_t s0Value8 = call.sp() + offsetof(HudUpdateFrame, enduranceText);
-            call.leave64(v0, v0Value15);
+            call.leave64(v0, 0x18000ull);
             call.leave(v1, v1Value6);
             call.leave(a2, enduranceKills);
             call.leave(s0, s0Value8);
@@ -12668,8 +12555,7 @@ marker:
     {
         {
             const uint32_t qwCount = as<Hud>(call.reg(s1))->qwCount;
-            const uint64_t v1Value2 = 0x30230000ull | 0x4000ull;
-            const uint64_t v1Value3 = v1Value2 << 32;
+            const uint64_t v1Value3 = 0x30234000ull << 32;
             const uint64_t dword02 = v1Value3 | 0x8001ull;
             const uint32_t a1Value5 = kGifRegsRgbaXyz;
             const uint32_t t5Value = call.reg(s1) + call.reg(t4);
@@ -12802,8 +12688,7 @@ markerCross:
     }
     {
         const uint32_t qwCount12 = as<Hud>(call.reg(s1))->qwCount;
-        const uint64_t v1Value16 = 0x30000000ull | 0xc000ull;
-        const uint64_t v1Value17 = v1Value16 << 32;
+        const uint64_t v1Value17 = 0x3000c000ull << 32;
         const uint64_t dword0 = v1Value17 | 0x8001ull;
         const uint32_t a1Value7 = kGifRegsRgbaXyz;
         const uint32_t v0Value20 = qwCount12 << 4;
@@ -12811,18 +12696,15 @@ markerCross:
         const uint32_t qwData19 = v0Value20 + call.reg(s2);
         as<QwData>(qwData19)->dword0 = dword0;
         const uint32_t radarScreenX3 = as<HudBuildRadarStuffFrame>(call.sp())->radarScreenX;
-        const uint64_t a2Value6 = 0xff0000ull | 0xff28ull;
         const uint32_t radarScreenY3 = as<HudBuildRadarStuffFrame>(call.sp())->radarScreenY;
         const uint32_t t1Value2 = radarScreenX3 << 4;
         const uint32_t fpValue2 = call.reg(s3) + 1;
         const uint32_t t3Value = radarScreenY3 << 4;
         const uint32_t qwCount13 = as<Hud>(call.reg(s1))->qwCount;
-        const uint64_t s0Value2 = 0x30000000ull | 0xc000ull;
-        const uint64_t s0Value3 = s0Value2 << 32;
+        const uint64_t s0Value3 = 0x3000c000ull << 32;
         const uint64_t s0Value4 = s0Value3 | 0x8001ull;
         const uint32_t t6Value2 = kGifRegsRgbaXyz;
         const uint32_t v1Value19 = qwCount13 << 4;
-        const uint64_t t5Value2 = 0xff0000ull | 0xff28ull;
         const uint32_t qwCount86 = qwCount13 + 1;
         const uint32_t qwData56 = v1Value19 + call.reg(s2);
         as<QwData>(qwData56)->dword1 = wide(a1Value7);
@@ -12850,14 +12732,14 @@ markerCross:
         call.leave(v1, qwCount90);
         call.leave(a0, a0Value9);
         call.leave(a1, a1Value7);
-        call.leave64(a2, a2Value6);
+        call.leave64(a2, 0xffff28ull);
         call.leave(a3, 0xff);
         call.leave(t0, t2Value);
         call.leave(t1, t1Value2);
         call.leave(t2, t2Value);
         call.leave(t3, t3Value);
         call.leave(t4, 0xff);
-        call.leave64(t5, t5Value2);
+        call.leave64(t5, 0xffff28ull);
         call.leave(t6, t6Value2);
         call.leave(t7, 0);
         call.leave64(s0, s0Value4);
@@ -13032,8 +12914,7 @@ markerDiamond:
         goto nextMarker;
     {
         const uint32_t qwCount33 = as<Hud>(call.reg(s1))->qwCount;
-        const uint64_t v1Value41 = 0x30000000ull | 0xc000ull;
-        const uint64_t v1Value42 = v1Value41 << 32;
+        const uint64_t v1Value42 = 0x3000c000ull << 32;
         const uint64_t dword03 = v1Value42 | 0x8001ull;
         const uint32_t t0Value4 = kGifRegsRgbaXyz;
         const uint32_t a1Value9 = call.reg(s1) + 0x340;
@@ -13056,7 +12937,6 @@ markerDiamond:
         const uint32_t qwData = a0Value16 + call.reg(s2);
         const uint32_t radarScreenY4 = as<HudBuildRadarStuffFrame>(call.sp())->radarScreenY;
         const uint32_t blipRed2 = as<Hud>(hud2 - 0x347)->blipRed[7];
-        const uint64_t t0Value5 = 0xff0000ull | 0xff28ull;
         const uint32_t radarScreenX4 = as<HudBuildRadarStuffFrame>(call.sp())->radarScreenX;
         const uint32_t t4Value3 = radarScreenY4 << 4;
         as<QwData>(qwData)->word0 = blipRed2;
@@ -13065,12 +12945,10 @@ markerDiamond:
         const uint32_t blipGreen2 = as<Hud>(hud3 - 0x3ab)->blipGreen[7];
         const uint32_t v0Value58 = qwCount35 << 4;
         const uint32_t qwData37 = v0Value58 + call.reg(s2);
-        const uint64_t t9Value = 0x30000000ull | 0xc000ull;
-        const uint64_t t9Value2 = t9Value << 32;
+        const uint64_t t9Value2 = 0x3000c000ull << 32;
         const uint64_t t9Value3 = t9Value2 | 0x8001ull;
         as<QwData>(qwData37)->word1 = blipGreen2;
         const uint32_t t8Value = kGifRegsRgbaXyz;
-        const uint64_t t7Value2 = 0xff0000ull | 0xff28ull;
         const uint32_t qwCount36 = as<Hud>(call.reg(s1))->qwCount;
         const uint32_t blipBlue2 = as<Hud>(hud4 - 0x40f)->blipBlue[7];
         const uint32_t v0Value60 = qwCount36 << 4;
@@ -13090,14 +12968,14 @@ markerDiamond:
         call.leave(a1, radarScreenX4);
         call.leave(a2, hud3);
         call.leave(a3, hud4);
-        call.leave64(t0, t0Value5);
+        call.leave64(t0, 0xffff28ull);
         call.leave(t1, t3Value3);
         call.leave(t2, t2Value3);
         call.leave(t3, t3Value3);
         call.leave(t4, t4Value3);
         call.leave(t5, 0xff);
         call.leave(t6, hud4);
-        call.leave64(t7, t7Value2);
+        call.leave64(t7, 0xffff28ull);
         call.leave(s0, 0);
         call.leave(s3, 0xff);
         call.leave(s6, hud3);
@@ -13303,8 +13181,7 @@ blips:
     {
         f[20] = 0x3f000000u;
         as<HudBuildRadarStuffFrame>(call.sp())->zValue = 0xff0000u;
-        const uint64_t zValue2 = 0xff0000ull | 0xff28ull;
-        as<HudBuildRadarStuffFrame>(call.sp())->zValue = static_cast<uint32_t>(zValue2);
+        as<HudBuildRadarStuffFrame>(call.sp())->zValue = 0xffff28u;
         const uint32_t v1Value64 = kCarSize;
         call.leave(at, 0x3f000000);
         call.leave(v1, v1Value64);
@@ -13357,8 +13234,7 @@ blip:
                 goto nextBlip;
             }
             {
-                const uint64_t v0Value92 = 0x1a0000ull | 0x8000ull;
-                const uint32_t v0Value93 = call.reg(a1) + static_cast<uint32_t>(v0Value92);
+                const uint32_t v0Value93 = call.reg(a1) + 0x1a8000u;
                 // type: v0Value93 TheGame 0x1a8000
                 phase = fieldAt<&FinalBoss::phase>(v0Value93 + 0x3430);
                 call.leave(v0, v0Value93);
@@ -13399,11 +13275,10 @@ afterGetIdColor1:
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint64_t v0Value95 = 0x10000ull | 0x8000ull;
-            const uint32_t a1Value13 = shell + static_cast<uint32_t>(v0Value95);
+            const uint32_t a1Value13 = shell + 0x18000u;
             // type: a1Value13 ShellInfo 0x18000
             fourPlayerDmMode = fieldAt<&ShellInfo::fourPlayerDmMode>(a1Value13 + 0x230c);
-            call.leave64(v0, v0Value95);
+            call.leave64(v0, 0x18000ull);
             call.leave(v1, fourPlayerDmMode);
             call.leave(a0, 1);
             call.leave(a1, a1Value13);
@@ -13606,13 +13481,12 @@ blipPosition:
     }
     {
         const uint32_t game5 = sdata->game;
-        const uint64_t v1Value69 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value105 = game5 + static_cast<uint32_t>(v1Value69);
+        const uint32_t v0Value105 = game5 + 0x1a8000u;
         // type: v0Value105 TheGame 0x1a8000
         const uint32_t cs = fieldAt<&FinalBoss::cs>(v0Value105 + 0x3500);
         const uint32_t a1Value20 = cs + 0x10;
         call.leave(v0, v0Value105);
-        call.leave64(v1, v1Value69);
+        call.leave64(v1, 0x1a8000ull);
         call.leave(a1, a1Value20);
     }
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -13816,10 +13690,9 @@ blipVisible:
     }
 blipAlpha:
     {
-        const uint64_t v0Value106 = 0x10000ull | 0x8000ull;
-        const uint32_t a0Value27 = call.reg(a0) + static_cast<uint32_t>(v0Value106);
+        const uint32_t a0Value27 = call.reg(a0) + 0x18000u;
         numPlayers = fieldAt<&ShellInfo::numPlayers>(a0Value27 + 0x2360);
-        call.leave64(v0, v0Value106);
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, numPlayers);
         call.leave(a0, a0Value27);
         call.leave(a1, 1);
@@ -13879,8 +13752,7 @@ blipAlphaDone:
     call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
 blipDraw:
     {
-        const uint64_t v1Value70 = 0x40210000ull | 0xc000ull;
-        const uint64_t v1Value71 = v1Value70 << 32;
+        const uint64_t v1Value71 = 0x4021c000ull << 32;
         const uint64_t dword04 = v1Value71 | 0x8001ull;
         const uint32_t a3Value6 = kGifRegsFan;
         const uint32_t a2Value10 = call.reg(s5) - 0xc;
@@ -14068,13 +13940,11 @@ blinkCount:
         const uint32_t pointVector = call.sp() + offsetof(HudBuildRadarStuffFrame, pointX);
         f[20] = 0x3f000000u;
         as<HudBuildRadarStuffFrame>(call.sp())->pointVector = pointVector;
-        const uint64_t s2Value2 = 0x1a0000ull | 0x8000ull;
-        const uint64_t s6Value = 0x10000ull | 0x8000ull;
         const uint32_t v1Value89 = kCarSize;
         call.leave(at, 0x3f000000);
         call.leave(v1, v1Value89);
-        call.leave64(s2, s2Value2);
-        call.leave64(s6, s6Value);
+        call.leave64(s2, 0x1a8000ull);
+        call.leave64(s6, 0x18000ull);
         call.leave(fp, 1);
     }
 bar:
@@ -14637,12 +14507,11 @@ nextBarCount:
 closest:
     {
         const uint32_t shell6 = sdata->shell;
-        const uint64_t v1Value91 = 0x10000ull | 0x8000ull;
-        const uint32_t v0Value152 = shell6 + static_cast<uint32_t>(v1Value91);
+        const uint32_t v0Value152 = shell6 + 0x18000u;
         const uint32_t numPlayers2 = fieldAt<&ShellInfo::numPlayers>(v0Value152 + 0x2360);
         a0Value35 = static_cast<int64_t>(wide(numPlayers2)) < 3;
         call.leave(v0, v0Value152);
-        call.leave64(v1, v1Value91);
+        call.leave64(v1, 0x18000ull);
     }
     {
         const bool c = wide(a0Value35) == 0;

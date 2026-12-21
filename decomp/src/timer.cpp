@@ -312,8 +312,7 @@ TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)
     if (call.callGuest(8, kTimerSetMinUpdateRate, kRateSet)) return;
 rateSet:
     {
-        const uint64_t v0Value = 0x10000000ull | 0x10ull;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x10000010ull);
         call.leave(v1, 0x10000000);
         call.leave(a0, 0x82);
     }

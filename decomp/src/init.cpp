@@ -1302,8 +1302,7 @@ waitEie:
     call.leave64(v0, call.reg64(v0) | 0xd400ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D9_CHCR
     {
-        const uint64_t v1Value = 0xfffffffffffe0000ull | 0xffffull;
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0xfffffffffffeffffull);
     }
     call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(enabler))); // D_ENABLER
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
@@ -1311,10 +1310,8 @@ waitEie:
     ctx->pc = 0x2093ec;
     bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
     {
-        const uint64_t v0Value = 0x10000000ull | 0xb020ull;
-        const uint64_t a0Value = 0x10000000ull | 0xb420ull;
-        call.leave64(v0, v0Value);
-        call.leave64(a0, a0Value);
+        call.leave64(v0, 0x1000b020ull);
+        call.leave64(a0, 0x1000b420ull);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D3_QWC
     call.leave(v1, 0x10000000);
@@ -1322,8 +1319,7 @@ waitEie:
     call.leave64(v1, call.reg64(v1) | 0xd420ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D9_QWC
     {
-        const uint64_t v0Value2 = 0x10000000ull | 0x2010ull;
-        call.leave64(v0, v0Value2);
+        call.leave64(v0, 0x10002010ull);
         call.leave(v1, 0x40000000);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // IPU_CTRL
@@ -1368,9 +1364,8 @@ TMB_ROUTINE(0x2094c8, "_sendDataToIPU", calls, none)
     call.leave(v0, 0xfff0000);
     call.leave(v1, call.reg(page) - 0x4000); // o_bstag
     {
-        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
-        v1Value = call.reg64(v1) & v0Value;
-        call.leave64(v0, v0Value);
+        v1Value = call.reg64(v1) & 0xfffffffull;
+        call.leave64(v0, 0xfffffffull);
         call.leave64(v1, v1Value);
         call.leave(a2, 0x20000000);
     }
@@ -1420,11 +1415,9 @@ start:
     call.leave(v0, 0xfff0000);
     call.leave(a0, call.reg(page) - 0x4000);
     {
-        const uint64_t v0Value5 = 0xfff0000ull | 0xffffull;
-        const uint64_t a0Value3 = call.reg64(a0) & v0Value5;
-        const uint64_t v1Value3 = 0x10000000ull | 0xb430ull;
+        const uint64_t a0Value3 = call.reg64(a0) & 0xfffffffull;
         call.leave(v0, 0x10000000);
-        call.leave64(v1, v1Value3);
+        call.leave64(v1, 0x1000b430ull);
         call.leave64(a0, a0Value3);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D4_TADR
@@ -1488,17 +1481,15 @@ began:
         return;
 idle1:
     {
-        const uint64_t v0Value = 0x10000000ull | 0x2000ull;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x10002000ull);
     }
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // IPU_CMD
     if (call.callGuest(8, kWaitIpuIdle, kIdle2)) return;
 idle2:
     {
         v0Value2 = 0xfff0000ull | 0xffffull;
-        const uint64_t v1Value = 0x10000000ull | 0xb410ull;
         call.leave64(v0, v0Value2);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x1000b410ull);
     }
     call.leave64(matrices, call.reg64(matrices) & v0Value2);
     call.leave(a0, 0x10000000);

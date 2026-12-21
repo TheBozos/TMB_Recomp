@@ -1299,7 +1299,6 @@ sprite:
         const uint32_t v1Value4 = quadCnt << 4;
         const uint32_t qwData3 = v1Value4 + call.reg(s2);
         const uint32_t numFontSprites = sdata->numFontSprites;
-        const uint64_t word3 = 0xff0000ull | 0xffffull;
         const uint32_t t0Value = call.reg(t0) + 8;
         const uint32_t quadCnt3 = quadCnt + 1;
         const uint32_t half0 = call.reg(a3) + 8;
@@ -1312,7 +1311,7 @@ sprite:
         const uint32_t numFontSprites2 = numFontSprites + 1;
         const uint32_t penY = as<FontInfo>(fontInfo)->penY;
         const uint32_t a1Value5 = penX + call.reg(t6);
-        as<QwData>(qwData3)->word3 = static_cast<uint32_t>(word3);
+        as<QwData>(qwData3)->word3 = 0xffffffu;
         const uint32_t a2Value4 = penY + call.reg(t5);
         call.write<uint16_t>(qwData3 + 8, a1Value5);
         call.write<uint16_t>(qwData3 + 0xa, a2Value4);
@@ -1327,7 +1326,7 @@ sprite:
         const uint32_t v0Value9 = charWidth + a1Value5;
         call.write<uint16_t>(qwData2 + 8, v0Value9);
         const uint32_t charHeight = as<FontInfo>(fontInfo)->charHeight;
-        as<QwData>(qwData2)->word3 = static_cast<uint32_t>(word3);
+        as<QwData>(qwData2)->word3 = 0xffffffu;
         const uint32_t v1Value7 = charHeight + a2Value4;
         call.write<uint16_t>(qwData2 + 0xa, v1Value7);
         sdata->QuadCnt = quadCnt2;
@@ -1343,7 +1342,7 @@ sprite:
         call.leave(a2, a2Value4);
         call.leave(a3, half0);
         call.leave(t0, t0Value);
-        call.leave64(t1, word3);
+        call.leave64(t1, 0xffffffull);
         call.leave(t2, quadCnt2);
         call.leave(t3, numFontSprites2);
         call.leave(t4, quadCnt3);
@@ -1451,7 +1450,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         if (wide(fontFirstFrame2) != 0)
         {
             {
-                const uint32_t a0Value = 0x500000u + 0x44e0; // fontLoadClut
+                const uint32_t a0Value = sym::fontLoadClut.address; // fontLoadClut
                 call.leave(a0, a0Value);
                 call.leave(a1, 0x22ab60u);
             }
@@ -1471,7 +1470,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         if (wide(previousGifTagType2) == 2ull)
         {
             const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
-            const uint32_t v1Value = 0x500000u + 0x4580; // kFontPacket
+            const uint32_t v1Value = sym::packetBuf_504580.address; // kFontPacket
             const uint32_t half0 = call.read<uint16_t>(sym::numFontSprites);
             const uint32_t qwData = previousGifTagLocation << 4;
             const uint32_t qwData2 = qwData + v1Value;

@@ -1314,14 +1314,13 @@ TMB_ROUTINE(0x1ebc00, "plightUpdateParaLights__Fv", calls, none)
     }
     call.open64(0xd0, {{s1, 0x20}, {s0, 0x10}, {ra, 0xa0}, {fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}});
     {
-        const uint32_t vu1Constants = 0x230000u;
         // type: vu1Constants Vu1Constants
-        const uint32_t s0Value = vu1Constants + 0x36d8;
+        const uint32_t s0Value = 0x230000u + 0x36d8;
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF22 = f[22];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF21 = f[21];
         as<PlightUpdateParaLightsFrame>(call.sp())->savedF20 = f[20];
         call.leave(s0, s0Value);
-        call.leave(s1, vu1Constants);
+        call.leave(s1, 0x230000u);
     }
     if (call.callGuest(8, kTodActive, kAfterTodActive1)) return;
 afterTodActive1:
@@ -1406,7 +1405,6 @@ afterTodActive1:
         // paraLightH;
         // paraLightP;
         // paraTODLightP;
-        const uint32_t s3Value = sym::paraTODLightP.address;
         // type: s3Value GameData 0x295520
         call.leave(at, 0x43340000);
         call.leave(v0, 0x4d0000);
@@ -1415,7 +1413,7 @@ afterTodActive1:
         call.leave(a1, 0x4d0000);
         call.leave(s1, 0);
         call.leave(s2, sym::paraL.address);
-        call.leave(s3, s3Value);
+        call.leave(s3, sym::paraTODLightP.address);
         call.leave(s4, sym::paraLightP.address);
         call.leave(s5, (sym::paraL.address + 0x10));
         call.leave(s6, sym::paraL.address);

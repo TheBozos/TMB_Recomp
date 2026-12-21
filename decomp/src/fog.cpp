@@ -638,24 +638,21 @@ calculated:
 haveValues:
     {
         f[0] = sdata->fogFA;
-        const uint32_t vu1Constants = 0x230000u;
         // type: vu1Constants Vu1Constants
         f[5] = as<QwData>(call.reg(s2))->word3;
-        const uint32_t vu1Constants3 = 0x230000u;
         // type: vu1Constants3 Vu1Constants
         f[4] = as<QwData>(call.reg(s2))->word1;
         f[1] = sdata->fogFB;
         f[2] = sdata->fogMaxVal;
         f[3] = as<QwData>(call.reg(s5) + 0x3720)->word0;
-        as<Vu1Constants>(vu1Constants)->fogFA = f[0];
-        const uint32_t vu1Constants2 = 0x230000u;
+        as<Vu1Constants>(0x230000u)->fogFA = f[0];
         // type: vu1Constants2 Vu1Constants
         fogBackgroundColorIsSlaved = sdata->fogBackgroundColorIsSlaved;
-        as<Vu1Constants>(vu1Constants3)->fogFB = f[1];
-        as<Vu1Constants>(vu1Constants2)->fogMaxVal = f[2];
+        as<Vu1Constants>(0x230000u)->fogFB = f[1];
+        as<Vu1Constants>(0x230000u)->fogMaxVal = f[2];
         as<Vu1Constants>(call.reg(s6))->fogConstants[0].word0 = f[3];
-        call.leave(v0, vu1Constants2);
-        call.leave(v1, vu1Constants3);
+        call.leave(v0, 0x230000u);
+        call.leave(v1, 0x230000u);
         call.leave(a0, fogBackgroundColorIsSlaved);
     }
     call.write<uint32_t>(call.reg(constants) + 0xc, f[5]);
@@ -695,10 +692,8 @@ fogcol:
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
     {
-        const uint64_t v0Value7 = 0x10000000ull | 0xa020ull;
-        const uint64_t v1Value5 = 0x10000000ull | 0xa030ull;
-        call.leave64(v0, v0Value7);
-        call.leave64(v1, v1Value5);
+        call.leave64(v0, 0x1000a020ull);
+        call.leave64(v1, 0x1000a030ull);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c3aa4))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC

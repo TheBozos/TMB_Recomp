@@ -2373,8 +2373,7 @@ L189e88:
             goto L18a254;
         {
             const uint64_t v0Value10 = call.read<uint64_t>(vehicleSaved + 0x470);
-            const uint64_t v1Value2 = 0 | 0xffffull;
-            const uint64_t v1Value3 = v1Value2 << 40;
+            const uint64_t v1Value3 = 0xffffull << 40;
             v0Value11 = v0Value10 & v1Value3;
             call.leave64(v0, v0Value11);
             call.leave64(v1, v1Value3);
@@ -3657,9 +3656,8 @@ L18abf4:
                 goto L18ac4c;
             {
                 const uint64_t padButtons = as<Vehicle>(vehicleSaved)->padButtons;
-                const uint64_t v1Value10 = 0xff0000ull | 0xff00ull;
-                v0Value39 = padButtons & v1Value10;
-                call.leave64(v1, v1Value10);
+                v0Value39 = padButtons & 0xffff00ull;
+                call.leave64(v1, 0xffff00ull);
             }
             {
                 const bool c = v0Value39 != 0;

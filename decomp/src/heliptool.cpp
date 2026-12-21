@@ -118,11 +118,10 @@ afterReportMissing:
     goto done;
 checkVersion:
     {
-        const uint64_t v1Value = 0x1a0000ull | 0x9c20ull;
         version = as<HeliPointFile>(0x900000u)->version;
         a0Value2 = 0x1020000ull | 0x2001ull;
-        const uint32_t s4Value = call.reg(v0) + static_cast<uint32_t>(v1Value);
-        call.leave64(v1, v1Value);
+        const uint32_t s4Value = call.reg(v0) + 0x1a9c20u;
+        call.leave64(v1, 0x1a9c20ull);
         call.leave64(a0, a0Value2);
         call.leave(a1, version);
         call.leave(s4, s4Value);
@@ -130,9 +129,8 @@ checkVersion:
     if (wide(version) != a0Value2)
     {
         {
-            const uint64_t a2Value = 0x1020000ull | 0x2001ull;
             call.leave(a0, 0x4e5728u);
-            call.leave64(a2, a2Value);
+            call.leave64(a2, 0x1022001ull);
         }
         if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion)) return;
     afterReportVersion:
@@ -141,19 +139,17 @@ checkVersion:
     else
     {
         {
-            const uint32_t heliPointFile = 0x900000u;
             // type: heliPointFile HeliPointFile
-            const uint32_t pointCount = as<HeliPointFile>(heliPointFile)->pointCount;
+            const uint32_t pointCount = as<HeliPointFile>(0x900000u)->pointCount;
             fieldAt<&Helicopters::pointCount>(call.reg(s4) + 0x13) = pointCount;
             s0Value2 = 0x900000ull | 0x5ull;
             const uint32_t a0Value3 = call.reg(s4) + 0x20;
-            const uint64_t a1Value = 0x900000ull | 0x5ull;
             v0Value3 = wide(pointCount) & 0xffull;
             const uint32_t s5Value = call.reg(s4) + 4;
             call.leave64(v0, v0Value3);
             call.leave(v1, 0x30);
             call.leave(a0, a0Value3);
-            call.leave64(a1, a1Value);
+            call.leave64(a1, 0x900005ull);
             call.leave64(s0, s0Value2);
             call.leave(s5, s5Value);
         }

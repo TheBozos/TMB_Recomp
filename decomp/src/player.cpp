@@ -227,8 +227,7 @@ padFound:
 vehicleReady:
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = game + 0x1a8000u;
         gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
         call.leave(v0, v0Value2);
         call.leave(v1, game);
@@ -903,8 +902,7 @@ read58e:
 read58d:
     {
         as<Vehicle>(vehicleSaved)->padDriveByte5 = call.reg(v0);
-        const uint64_t v1Value4 = 0 | 0xffffull;
-        const uint64_t v1Value5 = v1Value4 << 40;
+        const uint64_t v1Value5 = 0xffffull << 40;
         const uint64_t padDrive = as<Vehicle>(vehicleSaved)->padDrive;
         v0Value7 = padDrive & v1Value5;
         call.leave64(v0, v0Value7);
@@ -1604,8 +1602,7 @@ accel7:
         call.leave64(a0, as<Vehicle>(vehicleSaved)->padDrive);
     }
     {
-        const uint64_t v0Value18 = 0xff0000ull | 0xffull;
-        v0Value19 = call.reg64(a0) & v0Value18;
+        v0Value19 = call.reg64(a0) & 0xff00ffull;
         call.leave64(v0, v0Value19);
     }
     if (v0Value19 != 0)
@@ -1682,8 +1679,7 @@ accel19:
     call.leave(a1, as<Vehicle>(vehicleSaved)->padDriveByte2);
 accel20:
     {
-        const uint64_t v0Value22 = 0 | 0xff00ull;
-        const uint64_t v0Value23 = v0Value22 << 16;
+        const uint64_t v0Value23 = 0xff00ull << 16;
         const uint64_t v0Value24 = v0Value23 | 0xff00ull;
         v0Value25 = call.reg64(a0) & v0Value24;
     }
@@ -1700,8 +1696,7 @@ accel21:
     call.leave(a1, as<Vehicle>(vehicleSaved)->padDriveByte2);
 accel22:
     {
-        const uint64_t v0Value26 = 0 | 0xffffull;
-        const uint64_t v0Value27 = v0Value26 << 16;
+        const uint64_t v0Value27 = 0xffffull << 16;
         v0Value28 = call.reg64(a0) & v0Value27;
         call.leave64(v0, v0Value28);
         call.leave(v1, 0x1000000);
@@ -1809,8 +1804,7 @@ checkSwap:
         call.leave64(v0, as<Vehicle>(vehicleSaved)->padDrive);
     }
     {
-        const uint64_t v1Value11 = 0 | 0xffffull;
-        const uint64_t v1Value12 = v1Value11 << 40;
+        const uint64_t v1Value12 = 0xffffull << 40;
         v0Value30 = call.reg64(v0) & v1Value12;
         call.leave64(v0, v0Value30);
         call.leave64(v1, v1Value12);
@@ -1923,8 +1917,7 @@ view3:
         if (call.reg64(v0) != 0)
         {
             {
-                const uint64_t v0Value34 = 0x1a0000ull | 0x8000ull;
-                const uint32_t v0Value35 = game2 + static_cast<uint32_t>(v0Value34);
+                const uint32_t v0Value35 = game2 + 0x1a8000u;
                 // type: v0Value35 TheGame 0x1a8000
                 const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value35 + 0x6650);
                 v1Value15 = static_cast<int64_t>(wide(gameMode)) < 4;
@@ -1964,10 +1957,9 @@ view3:
             call.leave(a1, game3);
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, viewIndex, 0xa00u));
             {
-                const uint64_t v0Value37 = 0x1a0000ull | 0xbe50ull;
-                const uint32_t a0Value3 = call.reg(a0) + static_cast<uint32_t>(v0Value37);
+                const uint32_t a0Value3 = call.reg(a0) + 0x1abe50u;
                 const uint32_t a0Value4 = game3 + a0Value3;
-                call.leave64(v0, v0Value37);
+                call.leave64(v0, 0x1abe50ull);
                 call.leave(a0, a0Value4);
             }
             if (call.callGuest(8, kToggleWeaponDisplay, kWeaponDisplayToggled)) return;

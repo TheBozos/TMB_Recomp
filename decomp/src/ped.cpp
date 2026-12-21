@@ -1686,17 +1686,15 @@ read:
     }
     {
         {
-            const uint64_t keep = 0xffffffffffffff00ull;
             const uint8_t rows = as<PedAnimConfigFile>(kBuffer)->rows;
             const uint8_t columns = as<PedAnimConfigFile>(kBuffer)->columns;
-            const uint32_t v1Value = keep;
-            const uint64_t s0Value = (call.reg64(s0) & keep) | rows;
-            s1Value = (call.reg64(s1) & keep) | columns;
+            const uint64_t s0Value = (call.reg64(s0) & 0xffffffffffffff00ull) | rows;
+            s1Value = (call.reg64(s1) & 0xffffffffffffff00ull) | columns;
             const uint32_t a0Value = columns;
             const uint32_t t0Value = kBuffer + 6;
             v0Value = static_cast<int64_t>(s0Value) < 26 ? 1 : 0;
             call.leave(v0, v0Value);
-            call.leave(v1, v1Value);
+            call.leave(v1, 0xffffffffffffff00u);
             call.leave(a0, a0Value);
             call.leave(t0, t0Value);
             call.leave64(s0, s0Value);
@@ -2016,8 +2014,7 @@ impactClock:
     if (call.callGuest(8, kLitodp, kFieldsAsDouble)) return;
 fieldsAsDouble:
     {
-        const uint64_t a1Value2 = 0 | 0x8084ull;
-        const uint64_t a1Value3 = a1Value2 << 47;
+        const uint64_t a1Value3 = 0x8084ull << 47;
         const uint64_t v0Value4 = call.reg64(v0);
         call.leave64(a0, v0Value4);
         call.leave64(a1, a1Value3);
@@ -2227,8 +2224,7 @@ soundClock:
         {
             {
                 const uint64_t positionXY = as<HierCsPool>(frameSaved)->positionXY;
-                const uint64_t v0Value9 = 0x1b0000ull | 0x2ff0ull;
-                const uint32_t streamingSound = call.reg(a2) + static_cast<uint32_t>(v0Value9);
+                const uint32_t streamingSound = call.reg(a2) + 0x1b2ff0u;
                 as<StreamingSound>(streamingSound)->positionXY = positionXY;
                 const uint64_t positionZW = as<HierCsPool>(call.reg(s5) - 0x10)->positionZW;
                 as<StreamingSound>(streamingSound)->positionZW = positionZW;
@@ -2262,8 +2258,7 @@ soundFollow:
         {
             {
                 const uint64_t positionXY2 = as<HierCsPool>(frameSaved)->positionXY;
-                const uint64_t v0Value11 = 0x1b0000ull | 0x2ff0ull;
-                const uint32_t v0Value12 = call.reg(a2) + static_cast<uint32_t>(v0Value11);
+                const uint32_t v0Value12 = call.reg(a2) + 0x1b2ff0u;
                 // type: v0Value12 TheGame 0x1b2ff0
                 element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].positionXY = positionXY2;
                 a0Value3 = element<&TheGame::ambientSound>(v0Value12 - 0x5a0).scream[0].state;
@@ -2407,8 +2402,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     {
         const uint32_t game = sdata->game;
         const uint64_t corpseStrategy = call.reg64(a0);
-        const uint64_t v0Value = 0x150000ull | 0x560ull;
-        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = game + 0x150560u;
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a3Value = call.reg64(a3);
         as<CorpseStrategyTakeHitFrame>(call.sp())->savedF20 = f[20];
@@ -2637,9 +2631,8 @@ dbId:
     if (call.callGuest(8, kAnimationSetSpeed, kSpeedSet)) return;
 speedSet:
     {
-        const uint64_t v1Value5 = 0 | 0x8000ull;
         // a2: CorpseStrategy::s_corpsePool (0x23de30)
-        corpseStrategy_s_corpsePool = sym::CorpseStrategy_s_corpsePool.address + static_cast<uint32_t>(v1Value5);
+        corpseStrategy_s_corpsePool = sym::CorpseStrategy_s_corpsePool.address + 0x8000u;
         // type: corpseStrategy_s_corpsePool CorpseStrategy_s_corpsePool 0x8000
         usedCount = as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount;
         a0Value4 = wide(usedCount) & 0xffull;

@@ -1723,8 +1723,7 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
         goto wholeRange;
     }
     {
-        const uint64_t v0Value2 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value3 = call.reg(a1) + static_cast<uint32_t>(v0Value2);
+        const uint32_t v0Value3 = call.reg(a1) + 0x1a8000u;
         // type: v0Value3 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
         call.leave(v0, 0x160000);
@@ -1739,8 +1738,7 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
     else
     {
         {
-            const uint64_t prison = 0x160000ull | 0x2ee0ull;
-            const uint32_t prison2 = call.reg(a1) + static_cast<uint32_t>(prison);
+            const uint32_t prison2 = call.reg(a1) + 0x162ee0u;
             // type: prison2 Prison
             attractStartPoints = fieldAt<&TheGame::attractStartPoints>(prison2 + 0xf8);
         }

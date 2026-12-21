@@ -1706,9 +1706,8 @@ afterInputGetInput7:
         const uint32_t xPressed = 0 < call.reg64(v0);
         const uint32_t inputPad8 = as<Combo>(self)->inputPad;
         sdata->xPressed = xPressed;
-        const uint64_t a0Value2 = 0 | 0x8000ull;
         call.leave(v0, xPressed);
-        call.leave64(a0, a0Value2);
+        call.leave64(a0, 0x8000ull);
         call.leave(a1, inputPad8);
     }
     if (call.callGuest(8, kInputGetInput, kAfterInputGetInput8)) return;

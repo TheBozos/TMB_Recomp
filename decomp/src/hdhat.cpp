@@ -1020,15 +1020,13 @@ item:
         const uint64_t v1Value4 = v1Value3 << 16;
         const uint64_t v1Value5 = v1Value4 | 0xffffull;
         const uint64_t nodeFields = as<HdCurStack>(hdCurStack)->nodeFields;
-        const uint64_t a0Value = 0 | 0x8000ull;
-        const uint64_t a0Value2 = a0Value << 17;
-        const uint64_t a1Value = 0xfffffffff8000000ull | 0xffffull;
+        const uint64_t a0Value2 = 0x8000ull << 17;
         sdata->hdMatIdx_4fbec4 = 0;
         const uint64_t v0Value3 = nodeFields & v1Value5;
         sdata->hdStackIdx_4fbec0 = 0;
         const uint64_t v0Value4 = v0Value3 | a0Value2;
         as<HdCurStack>(hdCurStack)->animInst = 0;
-        const uint64_t nodeFields3 = v0Value4 & a1Value;
+        const uint64_t nodeFields3 = v0Value4 & 0xfffffffff800ffffull;
         const uint32_t a0Value3 = call.reg(fp) - 0x3390;
         as<HdCurStack>(hdCurStack)->nodeFields = nodeFields3;
         // type: s0 HdCurStack
@@ -1036,7 +1034,7 @@ item:
         call.leave64(v0, nodeFields3);
         call.leave64(v1, v1Value5);
         call.leave(a0, a0Value3);
-        call.leave64(a1, a1Value);
+        call.leave64(a1, 0xfffffffff800ffffull);
         call.leave(s2, 0);
         nodeIndex = call.reg(s2);
         call.leave(s6, 0);
@@ -1475,9 +1473,8 @@ lastNode:
                 const uint64_t v1Value18 = v1Value17 << 32;
                 const uint64_t a2Value4 = a2Value3 & 0x7ffull;
                 const uint64_t a0Value14 = a0Value13 | v1Value18;
-                const uint64_t v0Value26 = 0xfffffffff8000000ull | 0xffffull;
                 const uint64_t a2Value5 = a2Value4 << 16;
-                const uint64_t a0Value15 = a0Value14 & v0Value26;
+                const uint64_t a0Value15 = a0Value14 & 0xfffffffff800ffffull;
                 const uint32_t s0Value7 = s0Value6 + 8;
                 const uint64_t hdStack_53a6b02 = a0Value15 | a2Value5;
                 element<&GameBss::hdStack_53a6b0>(sym::hdStack_53a6b0.address + 0x28) = hdStack_53a6b02;
@@ -1486,10 +1483,9 @@ lastNode:
                 const uint32_t nodes12 = as<HierGridCell>(list)->nodes;
                 const uint32_t animInst = as<HdCurStack>(hdCurStack3)->animInst;
                 const uint32_t a0Value17 = nodes12 + s0Value7;
-                const uint64_t v0Value30 = v0Value26;
                 const uint64_t v1Value24 = v1Value18;
                 hdCurStack = s0Value7;
-                call.leave64(v0, v0Value30);
+                call.leave64(v0, 0xfffffffff800ffffull);
                 call.leave64(v1, v1Value24);
                 call.leave(a0, a0Value17);
                 call.leave(a1, hdCurStack3);

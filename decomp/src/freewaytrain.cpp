@@ -320,9 +320,8 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
             hierhead = static_cast<uint32_t>(a1Value);
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a0Value = call.reg64(a0);
-            const uint64_t s0Value = 0;
             f[20] = f[12];
-            call.leave64(s0, s0Value);
+            call.leave64(s0, 0ull);
             index = call.reg(s0);
             call.leave64(s1, a0Value);
             call.leave64(s2, a3Value);

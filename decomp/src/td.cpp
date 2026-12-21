@@ -762,8 +762,7 @@ afterMathfCopyVector:
 afterInverseTransform:
     {
         headWords = as<animtransform>(call.reg(s1))->headWords;
-        const uint64_t v0Value3 = 0 | 0xfffcull;
-        const uint64_t v0Value4 = v0Value3 << 16;
+        const uint64_t v0Value4 = 0xfffcull << 16;
         v0Value5 = headWords & v0Value4;
         call.leave64(v0, v0Value5);
         call.leave64(v1, headWords);

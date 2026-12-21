@@ -304,8 +304,7 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     call.open64(0x70, {{s4, 0x40}, {s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s3, 0x30}, {s2, 0x20}});
     {
         const uint32_t width = as<DispSetTagsFrame>(call.sp())->width;
-        const uint64_t v0Value = 0xfff0000ull | 0xffffull;
-        const uint64_t a1Value = call.reg64(a1) & v0Value;
+        const uint64_t a1Value = call.reg64(a1) & 0xfffffffull;
         const uint32_t height = as<DispSetTagsFrame>(call.sp())->height;
         const uint32_t s4Value = static_cast<uint32_t>(static_cast<int32_t>(width) >> 4);
         const uint32_t s5Value = static_cast<uint32_t>(static_cast<int32_t>(height) >> 4);
@@ -405,8 +404,7 @@ nextRow:
         afterSetGIFtag3:
             {
                 const uint64_t v0Value2 = call.reg64(v0);
-                const uint64_t a2Value2 = 0xfff0000ull | 0xffffull;
-                const uint64_t a2Value3 = call.reg64(s1) & a2Value2;
+                const uint64_t a2Value3 = call.reg64(s1) & 0xfffffffull;
                 const uint32_t s1Value = call.reg(s1) + 0x400;
                 call.leave64(a0, v0Value2);
                 call.leave(a1, 0);
@@ -645,8 +643,7 @@ write:
         tmb::decomp::lifted::st<uint64_t>(call, call.reg(a1), call.reg64(v0)); // GS_DISPFB1
     call.leave(yOffset, 0x12000000);
     {
-        const uint64_t v0Value2 = 0x1b0000ull | 0xfa00ull;
-        const uint64_t v0Value3 = v0Value2 << 16;
+        const uint64_t v0Value3 = 0x1bfa00ull << 16;
         const uint64_t v0Value4 = v0Value3 | 0x183ull;
         const uint64_t v0Value5 = v0Value4 << 16;
         const uint64_t v0Value6 = v0Value5 | 0x227cull;
@@ -666,9 +663,8 @@ write:
         const uint64_t a0Value2 = call.reg64(a0) << 12;
         const uint64_t t0Value2 = call.reg64(t0) << 44;
         const uint64_t a0Value3 = a0Value2 | t0Value2;
-        const uint64_t v1Value3 = 0x12000000ull | 0x90ull;
         call.leave(v0, 0x12000000);
-        call.leave64(v1, v1Value3);
+        call.leave64(v1, 0x12000090ull);
         call.leave64(a0, a0Value3);
         call.leave(a1, 0x148c);
         call.leave64(t0, t0Value2);
@@ -729,9 +725,8 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint64_t v1Value = 0x12000000ull | 0x1000ull;
         const uint32_t lastWriteValue = sdata->lastWriteValue;
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x12001000ull);
         call.leave(a2, lastWriteValue);
         call.leave(s0, sym::voBuf.address);
     }
@@ -778,8 +773,7 @@ flushed:
     if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
 synced:
     {
-        const uint64_t a0Value = 0x10000ull | 0xab40ull;
-        const uint32_t a0Value2 = call.reg(s0) + static_cast<uint32_t>(a0Value);
+        const uint32_t a0Value2 = call.reg(s0) + 0x1ab40u;
         call.leave(a0, a0Value2);
     }
     if (call.callGuest(8, kLoadImage, kFirstHalf)) return;

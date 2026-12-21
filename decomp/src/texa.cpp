@@ -170,8 +170,7 @@ skip:
 displayBuffer:
     {
         const uint32_t t2Value = call.read<uint32_t>(sym::displayBuffer.address);
-        const uint64_t v0Value = 0x28120000ull | 0x8000ull;
-        const uint64_t tex0 = v0Value | wide(t2Value);
+        const uint64_t tex0 = 0x28128000ull | wide(t2Value);
         as<Tex0Qword>(call.reg(a1))->tex0 = static_cast<uint32_t>(tex0);
         call.leave64(v0, tex0);
         call.leave(v1, sym::displayBuffer.address);
@@ -269,9 +268,8 @@ mipLoop:
     {
         vramWord2 = as<TexInfo>(call.reg(t7))->vramWord;
         const uint32_t slot2 = as<TexInfo>(call.reg(t7))->slot;
-        const uint64_t v1Value3 = 0xf0000ull | 0xffffull;
-        const uint64_t t6Value = wide(vramWord2) & v1Value3;
-        call.leave64(v1, v1Value3);
+        const uint64_t t6Value = wide(vramWord2) & 0xfffffull;
+        call.leave64(v1, 0xfffffull);
         call.leave(t2, slot2);
         call.leave(t5, vramWord2);
         call.leave64(t6, t6Value);
@@ -290,13 +288,12 @@ mipSlotTaken:
         // type: a2 Vu1DmaPkt
         const uint32_t qwData = as<Vu1DmaPkt>(call.reg(a2))->cursor;
         // type: qwData QwData
-        const uint64_t t9Value2 = 0xf0000ull | 0xc000ull;
-        const uint64_t t6Value2 = call.reg64(t6) & t9Value2;
+        const uint64_t t6Value2 = call.reg64(t6) & 0xfc000ull;
         const uint32_t t3Value2 = uploadPacket + 0x10;
         call.leave(a3, qwData);
         call.leave(t3, t3Value2);
         call.leave64(t6, t6Value2);
-        call.leave64(t9, t9Value2);
+        call.leave64(t9, 0xfc000ull);
     }
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0xf0), &call.ctx->r[t9]);
     tmb::decomp::lifted::st128(call, call.reg(a3), &call.ctx->r[t9]);

@@ -164,10 +164,9 @@ kick:
         const uint32_t v0Value = dmaVu12 << 2;
         const uint32_t v0Value2 = sym::dmaVu1.address + v0Value;
         const uint32_t dmaVu13 = element<&GameData::dmaVu1>(v0Value2);
-        const uint64_t v0Value3 = 0x7fff0000ull | 0xffffull;
-        const uint64_t v1Value = wide(dmaVu13) & v0Value3;
+        const uint64_t v1Value = wide(dmaVu13) & 0x7fffffffull;
         call.leave(at, 0x10010000);
-        call.leave64(v0, v0Value3);
+        call.leave64(v0, 0x7fffffffull);
         call.leave64(v1, v1Value);
     }
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d511c))

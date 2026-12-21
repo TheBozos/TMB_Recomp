@@ -59,10 +59,20 @@ def process(path, stats):
                     q = stack.pop()
                     match[k] = q
         hoist = {}  # name -> type
+        mirrors = {}
+        for mm in re.finditer(r'^\s*uint32_t (\w+) = call\.reg\((\w+)\); // what', '\n'.join(lines[o:b]), re.M):
+            if mm[2] in REGNO:
+                mirrors[REGNO[mm[2]]] = mm[1]
         for w in range(o + 1, b):
             m = WB.match(code[w])
+            mirror = None
             if not m:
-                continue
+                mv = re.match(r'^(\s*)call\.move\((\w+), (\w+)\);\s*$', code[w])
+                if not mv or REGNO.get(mv[3]) not in mirrors:
+                    continue
+                # a copy of a mirrored saved register: its 32-bit reads read the mirror, while the source keeps it
+                mirror = REGNO[mv[3]]
+                m = (None, mv[1], 'leave', mv[2], mirrors[mirror])
             r = REGNO.get(m[3])
             if r is None or r in (0, 29):
                 continue
@@ -76,7 +86,9 @@ def process(path, stats):
             lit = not re.match(r'[A-Za-z_]', x)
             xtype = None
             dline = None
-            if not lit:
+            if mirror is not None:
+                xtype = 'uint32_t'
+            elif not lit:
                 for k in range(w - 1, o, -1):
                     dm = re.match(r'^\s*const\s+(uint32_t|uint64_t)\s+%s\s*=[^,]*;\s*$' % re.escape(x), code[k])
                     if dm:
@@ -88,8 +100,8 @@ def process(path, stats):
                 if xtype is None and dline is not None:
                     hm = re.search(r'^\s*(uint32_t|uint64_t) %s;' % re.escape(x), body, re.M)
                     xtype = hm[1] if hm else None
-                if xtype is None or (xtype == 'uint64_t') != wide64:
-                    continue
+            if not lit and (xtype is None or (xtype == 'uint64_t') != wide64):
+                continue
             # the scope X lives in: the innermost brace open before its declaration still open at w
             def scope_end(k0):
                 depth = 0
@@ -106,6 +118,8 @@ def process(path, stats):
             tok = m[3]
             rd32 = re.compile(r'\bcall\.reg\((?:%s)\)' % '|'.join(n for n, v in REGNO.items() if v == r))
             rd64 = re.compile(r'\bcall\.reg64\((?:%s)\)' % '|'.join(n for n, v in REGNO.items() if v == r))
+            if mirror is not None:
+                rd64 = re.compile(r'(?!x)x')  # the mirror holds the low word only: 64-bit reads stay
             argn = [n for n, v in enumerate(ARGREG) if v == r]
             rda = re.compile(r'\bcall\.arg\(%d\)' % argn[0]) if argn else None
 
@@ -164,7 +178,8 @@ def process(path, stats):
                     not re.match(r'^\s*\w+ = call\.reg\(\w+\);\s*$', c)  # a saved register's mirror stays as it is
                 if hit:
                     subs.append((j, outside, None))
-                if writes(c, r):
+                if writes(c, r) or (mirror is not None and (writes(c, mirror) or
+                                                            re.search(r'\b%s\s*=[^=]' % re.escape(x), c))):
                     break
                 if re.match(r'^\s*(?:if|else)\b', c) and not c.rstrip().endswith(';'):
                     # a braceless body's statement belongs to this header: follow on
@@ -172,7 +187,7 @@ def process(path, stats):
                 j += 1
             if not subs:
                 continue
-            if any(out for _, out, _ in subs) and not lit:
+            if any(out for _, out, _ in subs) and not lit and mirror is None:
                 if dline is None or len(re.findall(r'\b(?:uint32_t|uint64_t|int32_t|auto|float|bool)\s+%s\b' % re.escape(x), body)) != 1:
                     continue
                 hoist[x] = xtype

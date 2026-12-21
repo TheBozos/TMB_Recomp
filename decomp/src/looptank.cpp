@@ -144,12 +144,11 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
             const uint32_t hierCsPool2 = as<LoopTank>(loopTankSaved)->cs;
             // type: hierCsPool2 HierCsPool
             const uint64_t v0Value = call.reg64(v0) & 0x7ffull;
-            const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
             const uint32_t hierhead2 = as<HierCsPool>(hierCsPool2)->epNode;
             // type: hierhead2 hierhead
             const uint32_t v0Value2 = static_cast<uint32_t>(v0Value) << 7;
             const uint32_t word = as<hierhead>(hierhead2)->word;
-            const uint64_t v1Value = wide(word) & a0Value2;
+            const uint64_t v1Value = wide(word) & 0xfffffffffffc007full;
             const uint64_t word3 = v1Value | wide(v0Value2);
             as<hierhead>(hierhead2)->word = static_cast<uint32_t>(word3);
             call.leave(v0, v0Value2);
@@ -627,9 +626,8 @@ afterResolveCollision:
     if (bozo::fcond(ctx))
     {
         {
-            const uint64_t a0Value3 = 0x1b0000ull | 0x3bd4ull;
             const uint32_t a1Value3 = cs2 + 0x10;
-            const uint32_t a0Value4 = game + static_cast<uint32_t>(a0Value3);
+            const uint32_t a0Value4 = game + 0x1b3bd4u;
             call.leave(a0, a0Value4);
             call.leave(a1, a1Value3);
         }
@@ -1259,10 +1257,9 @@ afterParticleCreateFx4:
     {
         const uint32_t cs5 = as<LoopTank>(loopTankSaved)->cs;
         const uint32_t game = sdata->game;
-        const uint64_t a0Value6 = 0x190000ull | 0xc20ull;
         f[12] = 0x420c0000u;
         f[13] = 0x40800000u;
-        const uint32_t a0Value7 = game + static_cast<uint32_t>(a0Value6);
+        const uint32_t a0Value7 = game + 0x190c20u;
         as<LoopTank>(loopTankSaved)->dead = 1u;
         const uint32_t a1Value = cs5 + 0x10;
         call.leave(at, 0x40800000);
@@ -1498,8 +1495,7 @@ afterIsInteractiveAVehicle2:
     if (call.reg64(v0) != 0)
     {
         {
-            const uint64_t v0Value2 = 0x150000ull | 0x560ull;
-            const uint32_t v0Value3 = game2 + static_cast<uint32_t>(v0Value2);
+            const uint32_t v0Value3 = game2 + 0x150560u;
             // type: v0Value3 TheGame 0x150560
             hitInfoByWeapon = fieldAt<&TheGame::hitInfoByWeapon>(v0Value3 + 0x8);
             const uint32_t interactives = sdata->interactives;

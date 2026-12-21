@@ -1947,9 +1947,8 @@ TMB_ROUTINE(0x1bae00, "snd_FlushSoundCommands", calls, none)
             {
                 {
                     const uint32_t a2Value = call.reg(s0) << 2;
-                    const uint32_t v0Value4 = 0x480000u + 0x6ff0;
                     const uint64_t userData = as<SndReturnDef>(sndReturnDef)->userData;
-                    const uint32_t v0Value5 = static_cast<uint32_t>(s1Value2) + v0Value4;
+                    const uint32_t v0Value5 = static_cast<uint32_t>(s1Value2) + sym::gReturnValuesPtr.address;
                     const uint32_t sndReturnBuffer = element<&GameData::gReturnValuesPtr>(v0Value5);
                     // type: sndReturnBuffer SndReturnBuffer
                     a2Value2 = a2Value + sndReturnBuffer;

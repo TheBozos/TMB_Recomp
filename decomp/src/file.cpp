@@ -1223,9 +1223,8 @@ clearSector:
         if (call.checkpoint(32, kClearSector)) return;
     }
     {
-        const uint64_t s7Value2 = 0 | 0x8000ull;
         call.leave(v1, sym::cdFileSystemToc.address);
-        call.leave64(s7, s7Value2);
+        call.leave64(s7, 0x8000ull);
     }
     // printf;
     while (true)

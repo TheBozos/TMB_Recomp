@@ -719,9 +719,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
                     const uint64_t a3Value = call.reg64(a3);
                     f[20] = f[13];
                     v1Value = as<Weapons>(weapons2 - 0x8000)->fires[0].inUse;
-                    const uint64_t a2Value2 = 0;
                     const uint32_t v1Value2 = v1Value;
-                    const uint64_t a2Value3 = a2Value2;
                     const uint64_t t0Value = weapons;
                     const uint64_t t1Value = a2Value;
                     const uint64_t s0Value = fvector;
@@ -729,7 +727,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
                     const uint64_t s1Value = a3Value;
                     call.leave(v0, weapons2);
                     call.leave(v1, v1Value2);
-                    call.leave64(a2, a2Value3);
+                    call.leave64(a2, 0ull);
                     call.leave64(t0, t0Value);
                     call.leave64(t1, t1Value);
                     call.leave64(s0, s0Value);
@@ -1253,7 +1251,6 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
             const uint64_t s2Value = call.reg64(s2);
             const uint32_t reticleShape3Node = fieldAt<&TheGame::reticleShape3Node>(call.reg(s3) + 0x300c);
             const uint64_t s1Value2 = call.reg64(s1);
-            const uint64_t a3Value = 0;
             // type: wreckingBallReticles HierCsPool
             as<HierCsPool>(wreckingBallReticles)->epNode = reticleShape3Node;
             const uint32_t s1Value3 = call.reg(s1) + 1;
@@ -1262,7 +1259,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
             call.leave64(a0, s2Value);
             call.leave(a1, 0xfb0);
             call.leave64(a2, s1Value2);
-            call.leave64(a3, a3Value);
+            call.leave64(a3, 0ull);
             call.leave(s1, s1Value3);
         }
         if (call.callGuest(8, kGetHandle, kHandled))
@@ -1329,13 +1326,11 @@ TMB_ROUTINE(0x1ba7a0, "UpdateFlames__7Weapons", calls, none)
                 const uint32_t game = sdata->game;
                 const uint32_t v0Value = game + 0x1b0000u;
                 const uint64_t a0Value = call.reg64(a0);
-                const uint64_t s4Value = 0;
-                const uint64_t s4Value2 = s4Value;
                 const uint64_t s5Value = a0Value;
                 self = static_cast<uint32_t>(s5Value);
                 call.leave(v0, v0Value);
                 call.leave(v1, 0x1b0000);
-                call.leave64(s4, s4Value2);
+                call.leave64(s4, 0ull);
                 slot = call.reg(s4);
                 call.leave64(s5, s5Value);
                 call.leave(s7, 0xb040);
@@ -1992,11 +1987,10 @@ afterTimerGetFrameTime:
         f[22] = 0x41700000u;
         const uint32_t game = sdata->game;
         const uint32_t model = as<Weapon>(call.reg(s0))->model;
-        const uint64_t a0Value = 0x1b0000ull | 0x37b0ull;
         const uint32_t kind = as<Weapon>(call.reg(s0))->kind;
         f[20] = f[0];
         const uint32_t owner = as<Weapon>(call.reg(s0))->owner;
-        const uint32_t a0Value2 = game + static_cast<uint32_t>(a0Value);
+        const uint32_t a0Value2 = game + 0x1b37b0u;
         const uint32_t ownerId = as<Weapon>(call.reg(s0))->ownerId;
         const uint32_t a1Value = model + 0x10;
         call.leave(at, 0x41700000);
@@ -2099,8 +2093,7 @@ L_1ba634:
     {
         {
             const uint32_t model3 = as<Weapon>(call.reg(s0))->model;
-            const uint64_t v0Value4 = 0x8000ull;
-            const uint32_t v0Value5 = self + static_cast<uint32_t>(v0Value4);
+            const uint32_t v0Value5 = self + 0x8000u;
             const uint32_t game2 = sdata->game;
             const uint32_t a3Value = model3 + 0x60;
             const uint32_t halDebrisNode = fieldAt<&TheGame::halDebrisNode>(v0Value5 + 0x2fa0);
@@ -2220,18 +2213,16 @@ TMB_ROUTINE(0x1b61a8, "ChargerHD__6Weapon", calls, none)
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x190000ull | 0xc20ull;
-            const uint32_t s4Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t s4Value = game + 0x190c20u;
             const uint64_t weapon = call.reg64(a0);
             const uint32_t s0Value = call.sp() + offsetof(WeaponChargerHDFrame, hitResult);
             const uint32_t s2Value = static_cast<uint32_t>(weapon) + 0x80;
             const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
             const uint32_t ownerId = as<Weapon>(static_cast<uint32_t>(weapon))->ownerId;
             const uint32_t a0Value2 = model + 0x10;
-            const uint64_t v0Value2 = v0Value;
             const uint64_t s1Value2 = weapon;
             self = static_cast<uint32_t>(s1Value2);
-            call.leave64(v0, v0Value2);
+            call.leave64(v0, 0x190c20ull);
             call.leave(v1, game);
             call.leave(a0, a0Value2);
             call.leave(a1, s2Value);
@@ -2818,25 +2809,23 @@ TMB_ROUTINE(0x1b5fb8, "DropMineHD__6Weapon", calls, none)
     {
         {
             f[0] = 0x41200000u;
-            const uint64_t v0Value = 0x190000ull | 0xc20ull;
             const uint64_t weapon = call.reg64(a0);
             f[2] = 0x40400000u;
             model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
             const uint32_t game = sdata->game;
             f[1] = std::bit_cast<uint32_t>(as<FVector>(model + 0x10)->z);
             const uint32_t age = as<Weapon>(static_cast<uint32_t>(weapon))->age;
-            const uint32_t s3Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t s3Value = game + 0x190c20u;
             f[1] = bozo::fadd(ctx, f[1], f[0]);
             v1Value = static_cast<int64_t>(wide(age)) < 120;
             as<Weapon>(static_cast<uint32_t>(weapon))->groundZ = f[1];
             f[0] = std::bit_cast<uint32_t>(as<FVector>(model + 0x10)->z);
             f[0] = bozo::fadd(ctx, f[0], f[2]);
             as<FVector>(model + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
-            const uint64_t v0Value4 = v0Value;
             const uint64_t s0Value4 = weapon;
             self = static_cast<uint32_t>(s0Value4);
             call.leave(at, 0x40400000);
-            call.leave64(v0, v0Value4);
+            call.leave64(v0, 0x190c20ull);
             call.leave(v1, v1Value);
             call.leave(a0, game);
             call.leave(a1, model);
@@ -3361,18 +3350,16 @@ TMB_ROUTINE(0x1b69d8, "SpectreHD__6Weapon", calls, none)
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x190000ull | 0xc20ull;
-            const uint32_t s4Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t s4Value = game + 0x190c20u;
             const uint64_t weapon = call.reg64(a0);
             const uint32_t s0Value = call.sp() + offsetof(WeaponSpectreHDFrame, hitResult);
             const uint32_t s2Value = static_cast<uint32_t>(weapon) + 0x80;
             const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
             const uint32_t ownerId = as<Weapon>(static_cast<uint32_t>(weapon))->ownerId;
             const uint32_t a0Value2 = model + 0x10;
-            const uint64_t v0Value5 = v0Value;
             const uint64_t s1Value3 = weapon;
             self = static_cast<uint32_t>(s1Value3);
-            call.leave64(v0, v0Value5);
+            call.leave64(v0, 0x190c20ull);
             call.leave(v1, game);
             call.leave(a0, a0Value2);
             call.leave(a1, s2Value);
@@ -4072,13 +4059,12 @@ L_1b4a10:
         {
             const uint32_t game = sdata->game;
             const uint32_t model3 = as<Weapon>(self)->model;
-            const uint64_t v0Value = 0x1b0000ull | 0x37b0ull;
             const uint32_t volumeKind = as<WeaponMachineGunHDFrame>(call.sp())->volumeKind;
-            const uint32_t a0Value4 = game + static_cast<uint32_t>(v0Value);
+            const uint32_t a0Value4 = game + 0x1b37b0u;
             const uint32_t hitHandle = as<WeaponMachineGunHDFrame>(call.sp())->hitHandle;
             const uint32_t a1Value2 = model3 + 0x10;
             const uint32_t hitSurface = as<WeaponMachineGunHDFrame>(call.sp())->hitSurface;
-            call.leave64(v0, v0Value);
+            call.leave64(v0, 0x1b37b0ull);
             call.leave(a0, a0Value4);
             call.leave(a1, a1Value2);
             call.leave(a2, volumeKind);
@@ -4266,8 +4252,7 @@ TMB_ROUTINE(0x1b6388, "SpikeHD__6Weapon", calls, none)
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x190000ull | 0xc20ull;
-            const uint32_t s4Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t s4Value = game + 0x190c20u;
             const uint64_t weapon = call.reg64(a0);
             const uint32_t s0Value = call.sp() + offsetof(WeaponSpikeHDFrame, hitResult);
             const uint32_t s2Value = static_cast<uint32_t>(weapon) + 0x80;
@@ -4275,10 +4260,9 @@ TMB_ROUTINE(0x1b6388, "SpikeHD__6Weapon", calls, none)
             const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
             const uint32_t ownerId = as<Weapon>(static_cast<uint32_t>(weapon))->ownerId;
             const uint32_t a0Value2 = model + 0x10;
-            const uint64_t v0Value5 = v0Value;
             takeHitDat = s0Value;
             const uint64_t s1Value5 = weapon;
-            call.leave64(v0, v0Value5);
+            call.leave64(v0, 0x190c20ull);
             call.leave(v1, game);
             call.leave(a0, a0Value2);
             call.leave(a1, s2Value);
@@ -4908,18 +4892,16 @@ TMB_ROUTINE(0x1b65e0, "HalHD__6Weapon", calls, none)
     {
         {
             const uint32_t game = sdata->game;
-            const uint64_t v0Value = 0x190000ull | 0xc20ull;
-            const uint32_t s3Value = game + static_cast<uint32_t>(v0Value);
+            const uint32_t s3Value = game + 0x190c20u;
             const uint64_t weapon = call.reg64(a0);
             const uint32_t s0Value = call.sp() + offsetof(WeaponHalHDFrame, hitResult);
             const uint32_t s2Value = static_cast<uint32_t>(weapon) + 0x80;
             const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
             const uint32_t ownerId = as<Weapon>(static_cast<uint32_t>(weapon))->ownerId;
             const uint32_t a0Value2 = model + 0x10;
-            const uint64_t v0Value3 = v0Value;
             const uint64_t s1Value3 = weapon;
             self = static_cast<uint32_t>(s1Value3);
-            call.leave64(v0, v0Value3);
+            call.leave64(v0, 0x190c20ull);
             call.leave(v1, game);
             call.leave(a0, a0Value2);
             call.leave(a1, s2Value);
@@ -5256,11 +5238,10 @@ TMB_ROUTINE(0x1b9550, "KillWeapon__6Weapon", calls, none)
     {
         const uint32_t owner = as<Weapon>(self)->owner;
         const uint32_t game = sdata->game;
-        const uint64_t a0Value2 = 0x190000ull | 0xc20ull;
         // type: owner Vehicle
         as<Vehicle>(owner)->gasCan = 0;
         const uint64_t s1Value = call.reg64(s1);
-        const uint32_t a0Value3 = game + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = game + 0x190c20u;
         as<Vehicle>(owner)->gasCanOut = 0;
         call.leave(v0, game);
         call.leave(v1, owner);
@@ -5385,9 +5366,8 @@ afterAnimationGetHandle:
 afterAnimationSetToFrame:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t a0Value9 = 0x190000ull | 0xc20ull;
         const uint32_t owner6 = as<Weapon>(self)->owner;
-        const uint32_t a0Value10 = game2 + static_cast<uint32_t>(a0Value9);
+        const uint32_t a0Value10 = game2 + 0x190c20u;
         call.leave(v0, game2);
         call.leave(a0, a0Value10);
         call.leave(a1, owner6);
@@ -5414,11 +5394,10 @@ L_1b968c:
     {
         const uint32_t owner7 = as<Weapon>(self)->owner;
         const uint32_t game3 = sdata->game;
-        const uint64_t a0Value11 = 0x190000ull | 0xc20ull;
         // type: owner7 Vehicle
         as<Vehicle>(owner7)->wreckingBallOut = 0;
         const uint64_t s1Value2 = call.reg64(s1);
-        const uint32_t a0Value12 = game3 + static_cast<uint32_t>(a0Value11);
+        const uint32_t a0Value12 = game3 + 0x190c20u;
         call.leave(v0, owner7);
         call.leave(v1, game3);
         call.leave(a0, a0Value12);
@@ -5846,15 +5825,14 @@ TMB_ROUTINE(0x1b2c40, "UpdateGasCanTrans__6Weapon", calls, none)
     call.open64(0x60, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x190000ull | 0xc20ull;
         const uint64_t weapon = call.reg64(a0);
         as<WeaponUpdateGasCanTransFrame>(call.sp())->savedF22 = f[22];
         as<WeaponUpdateGasCanTransFrame>(call.sp())->savedF21 = f[21];
         as<WeaponUpdateGasCanTransFrame>(call.sp())->savedF20 = f[20];
         kindState = as<Weapon>(static_cast<uint32_t>(weapon))->kindState;
-        const uint32_t s1Value = game + static_cast<uint32_t>(v1Value);
+        const uint32_t s1Value = game + 0x190c20u;
         call.leave(v0, game);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x190c20ull);
         call.leave(a0, kindState);
         call.leave64(s0, weapon);
         weaponSaved = call.reg(s0);
@@ -6004,8 +5982,7 @@ shadow:
             }
             {
                 const uint32_t shadowSlot = as<Weapon>(weaponSaved)->shadowSlot;
-                const uint64_t v0Value2 = 0 | 0xafa8ull;
-                const uint32_t v0Value3 = call.reg(s1) + static_cast<uint32_t>(v0Value2);
+                const uint32_t v0Value3 = call.reg(s1) + 0xafa8u;
                 // type: v0Value3 Weapons 0xafa8
                 // type: a0 HierCsPool
                 f[0] = as<HierCsPool>(call.reg(a0))->positionX;
@@ -6153,15 +6130,14 @@ TMB_ROUTINE(0x1b5938, "SatelliteHD__6Weapon", calls, none)
     call.open64(0xd0, {{s5, 0xb0}, {s3, 0x90}, {s1, 0x70}, {s0, 0x60}, {ra, 0xc0}, {s4, 0xa0}, {s2, 0x80}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x190000ull | 0xc20ull;
-        const uint32_t s5Value = game + static_cast<uint32_t>(v0Value);
+        const uint32_t s5Value = game + 0x190c20u;
         const uint64_t weapon = call.reg64(a0);
         const uint32_t s0Value = call.sp() + offsetof(WeaponSatelliteHDFrame, hitResult);
         const uint32_t s3Value = static_cast<uint32_t>(weapon) + 0x80;
         const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
         const uint32_t ownerId = as<Weapon>(static_cast<uint32_t>(weapon))->ownerId;
         const uint32_t a0Value2 = model + 0x10;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x190c20ull);
         call.leave(v1, game);
         call.leave(a0, a0Value2);
         call.leave(a1, s3Value);
@@ -6366,11 +6342,10 @@ cheer:
     call.leave(v0, 0x1a0000);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xa00u));
     {
-        const uint64_t v0Value3 = 0x1a0000ull | 0xbe50ull;
-        const uint32_t a0Value4 = call.reg(a0) + static_cast<uint32_t>(v0Value3);
+        const uint32_t a0Value4 = call.reg(a0) + 0x1abe50u;
         const uint32_t a0Value5 = call.reg(a2) + a0Value4;
         const uint32_t a0Value6 = a0Value5 + 0x7e4;
-        call.leave64(v0, v0Value3);
+        call.leave64(v0, 0x1abe50ull);
         call.leave(a0, a0Value6);
     }
     if (call.callGuest(8, kPlayUniversalYouDidGoodSound, kCheered)) return;
@@ -6923,8 +6898,7 @@ folded:
             {
                 const uint32_t game = sdata->game;
                 const uint32_t viewIndex = as<Vehicle>(vehicleSaved)->viewIndex;
-                const uint64_t camera = 0x140000ull | 0xc0d0ull;
-                const uint32_t camera2 = game + static_cast<uint32_t>(camera);
+                const uint32_t camera2 = game + 0x14c0d0u;
                 // type: camera2 Camera
                 const uint32_t v1Value2 = viewIndex << 2;
                 const uint32_t v0Value3 = camera2 + v1Value2;
@@ -7187,13 +7161,12 @@ TMB_ROUTINE(0x1b6bf0, "RockHD__6Weapon", calls, none)
     call.open64(0xb0, {{s3, 0x80}, {s0, 0x50}, {ra, 0x90}, {s2, 0x70}, {s1, 0x60}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x190000ull | 0xc20ull;
         const uint64_t weapon = call.reg64(a0);
         as<WeaponRockHDFrame>(call.sp())->savedF20 = f[20];
         dropped = as<Weapon>(static_cast<uint32_t>(weapon))->dropped;
-        const uint32_t s3Value = game + static_cast<uint32_t>(v1Value);
+        const uint32_t s3Value = game + 0x190c20u;
         call.leave(v0, game);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x190c20ull);
         call.leave(a0, dropped);
         call.leave64(s0, weapon);
         weaponSaved = call.reg(s0);
@@ -7865,21 +7838,18 @@ TMB_ROUTINE(0x1b5678, "SkillHD__6Weapon", calls, none)
         {
             {
                 const uint32_t game = sdata->game;
-                const uint64_t v0Value = 0x190000ull | 0xc20ull;
-                const uint32_t s2Value = game + static_cast<uint32_t>(v0Value);
+                const uint32_t s2Value = game + 0x190c20u;
                 const uint64_t weapon = call.reg64(a0);
                 const uint32_t s0Value = call.sp() + offsetof(WeaponSkillHDFrame, hitResult);
                 const uint32_t s3Value = static_cast<uint32_t>(weapon) + 0x80;
                 const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
                 const uint32_t ownerId = as<Weapon>(static_cast<uint32_t>(weapon))->ownerId;
                 const uint32_t a0Value2 = model + 0x10;
-                const uint64_t v0Value4 = v0Value;
                 const uint64_t s1Value2 = weapon;
                 self = static_cast<uint32_t>(s1Value2);
-                const uint64_t v0Value5 = v0Value4;
                 vehicle = s0Value;
                 const uint64_t s1Value3 = s1Value2;
-                call.leave64(v0, v0Value5);
+                call.leave64(v0, 0x190c20ull);
                 call.leave(v1, game);
                 call.leave(a0, a0Value2);
                 call.leave(a1, s3Value);
@@ -8049,13 +8019,12 @@ offset:
             call.leave(a0, game3);
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, playerIndex, 0xa00u));
             {
-                const uint64_t v1Value2 = 0x1a0000ull | 0xbe50ull;
                 const uint64_t a3Value = call.reg64(a3);
-                const uint32_t v0Value3 = call.reg(v0) + static_cast<uint32_t>(v1Value2);
+                const uint32_t v0Value3 = call.reg(v0) + 0x1abe50u;
                 const uint32_t a0Value5 = game3 + v0Value3;
                 const uint32_t a0Value6 = a0Value5 + 0x7e4;
                 call.leave(v0, v0Value3);
-                call.leave64(v1, v1Value2);
+                call.leave64(v1, 0x1abe50ull);
                 call.leave(a0, a0Value6);
                 call.leave64(a1, a3Value);
             }
@@ -8481,14 +8450,13 @@ killed:
             call.leave(v0, 0x1a0000);
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a0)));
             {
-                const uint64_t v0Value7 = 0x1a0000ull | 0xbe50ull;
                 f[12] = 0x3f800000u;
                 const uint64_t s4Value2 = call.reg64(s4);
                 const uint32_t s0Value2 = call.reg(s0) + 1;
-                const uint32_t a0Value3 = call.reg(a0) + static_cast<uint32_t>(v0Value7);
+                const uint32_t a0Value3 = call.reg(a0) + 0x1abe50u;
                 const uint32_t a0Value4 = game3Saved + a0Value3;
                 call.leave(at, 0x3f800000);
-                call.leave64(v0, v0Value7);
+                call.leave64(v0, 0x1abe50ull);
                 call.leave(a0, a0Value4);
                 call.leave(a1, 0);
                 call.leave64(a2, s4Value2);
@@ -9240,13 +9208,12 @@ TMB_ROUTINE(0x1b45f0, "WeaponHD__6Weapon", calls, none)
     call.open64(0xc0, {{s3, 0x90}, {s1, 0x70}, {ra, 0xb0}, {s4, 0xa0}, {s2, 0x80}, {s0, 0x60}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x190000ull | 0xc20ull;
         const uint64_t weapon = call.reg64(a0);
         const uint32_t kind = as<Weapon>(static_cast<uint32_t>(weapon))->kind;
         a0Value2 = wide(kind) < 0x1dull;
-        const uint32_t s3Value = game + static_cast<uint32_t>(v1Value);
+        const uint32_t s3Value = game + 0x190c20u;
         call.leave(v0, game);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x190c20ull);
         call.leave(a0, a0Value2);
         call.leave(a1, kind);
         call.leave64(s1, weapon);
@@ -9394,13 +9361,12 @@ filtered:
     {
         const uint32_t game2 = sdata->game;
         const uint32_t model2 = as<Weapon>(weaponSaved)->model;
-        const uint64_t v0Value = 0x1b0000ull | 0x37b0ull;
         const uint64_t volumeKind = static_cast<uint64_t>(static_cast<int8_t>(as<WeaponWeaponHDFrame>(call.sp())->volumeKind));
-        const uint32_t a0Value4 = game2 + static_cast<uint32_t>(v0Value);
+        const uint32_t a0Value4 = game2 + 0x1b37b0u;
         const uint32_t hitHandle = as<WeaponWeaponHDFrame>(call.sp())->hitHandle;
         const uint32_t a1Value = model2 + 0x10;
         const uint32_t hitSurface = as<WeaponWeaponHDFrame>(call.sp())->hitSurface;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x1b37b0ull);
         call.leave(a0, a0Value4);
         call.leave(a1, a1Value);
         call.leave64(a2, volumeKind);
@@ -9506,8 +9472,7 @@ fireKind:
     }
     {
         const uint64_t trapFlagsDword = as<Vehicle>(call.reg(s0))->trapFlagsDword;
-        const uint64_t v1Value5 = 0 | 0xffffull;
-        const uint64_t v1Value6 = v1Value5 << 32;
+        const uint64_t v1Value6 = 0xffffull << 32;
         v0Value2 = trapFlagsDword & v1Value6;
         call.leave64(v1, v1Value6);
     }
@@ -10735,9 +10700,8 @@ aiCars:
 aiCar:
     {
         const uint32_t v1Value3 = index << 2;
-        const uint64_t v0Value4 = 0x1b0000ull | 0x28c0ull;
         as<Weapon>(weaponSaved)->createCleared28 = call.reg(s7);
-        const uint32_t v0Value5 = call.reg(a1) + static_cast<uint32_t>(v0Value4);
+        const uint32_t v0Value5 = call.reg(a1) + 0x1b28c0u;
         // type: v0Value5 TheGame 0x1b28c0
         const uint32_t v0Value6 = v0Value5 + v1Value3;
         // type: a2 Vehicle
@@ -10885,9 +10849,8 @@ playerCars:
 playerCar:
     {
         const uint32_t v1Value4 = index << 2;
-        const uint64_t v0Value8 = 0x1b0000ull | 0x28b0ull;
         as<Weapon>(weaponSaved)->createCleared28 = call.reg(s7);
-        const uint32_t v0Value9 = call.reg(a1) + static_cast<uint32_t>(v0Value8);
+        const uint32_t v0Value9 = call.reg(a1) + 0x1b28b0u;
         // type: v0Value9 TheGame 0x1b28b0
         const uint32_t owner3 = as<Weapon>(weaponSaved)->owner;
         const uint32_t v0Value10 = v0Value9 + v1Value4;
@@ -12170,15 +12133,14 @@ TMB_ROUTINE(0x1b5bc8, "FreezeHD__6Weapon", calls, none)
     call.open64(0xe0, {{s4, 0xb0}, {s2, 0x90}, {s1, 0x80}, {s0, 0x70}, {ra, 0xd0}, {s5, 0xc0}, {s3, 0xa0}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x190000ull | 0xc20ull;
         const uint64_t weapon = call.reg64(a0);
         const uint32_t s1Value = static_cast<uint32_t>(weapon) + 0x80;
         const uint32_t s0Value = call.sp() + offsetof(WeaponFreezeHDFrame, hitResult);
-        const uint32_t s4Value = game + static_cast<uint32_t>(v0Value);
+        const uint32_t s4Value = game + 0x190c20u;
         const uint32_t model = as<Weapon>(static_cast<uint32_t>(weapon))->model;
         const uint32_t ownerId = as<Weapon>(static_cast<uint32_t>(weapon))->ownerId;
         const uint32_t a0Value2 = model + 0x10;
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x190c20ull);
         call.leave(v1, game);
         call.leave(a0, a0Value2);
         call.leave(a1, s1Value);
@@ -13721,8 +13683,7 @@ dropZ:
     shadowHidden:
         {
             const uint32_t shadowSlot3 = as<Weapon>(call.reg(s0))->shadowSlot;
-            const uint64_t v1Value = 0 | 0xb010ull;
-            const uint32_t v1Value2 = call.reg(s1) + static_cast<uint32_t>(v1Value);
+            const uint32_t v1Value2 = call.reg(s1) + 0xb010u;
             // type: v1Value2 Weapons 0xb010
             const uint32_t v0Value7 = shadowSlot3 << 2;
             const uint32_t v1Value3 = v1Value2 + v0Value7;
@@ -14112,13 +14073,12 @@ TMB_ROUTINE(0x1b3778, "UpdateHalTrans__6Weapon", calls, none)
     call.open64(0xa0, {{s3, 0x50}, {s0, 0x20}, {ra, 0x60}, {s2, 0x40}, {s1, 0x30}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x190000ull | 0xc20ull;
         const uint64_t a0Value = call.reg64(a0);
         as<WeaponUpdateHalTransFrame>(call.sp())->savedF24 = f[24];
         as<WeaponUpdateHalTransFrame>(call.sp())->savedF23 = f[23];
         as<WeaponUpdateHalTransFrame>(call.sp())->savedF22 = f[22];
         as<WeaponUpdateHalTransFrame>(call.sp())->savedF21 = f[21];
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x190c20ull);
         call.leave(v1, game);
         call.leave64(s0, a0Value);
         self = call.reg(s0);
@@ -14798,12 +14758,11 @@ TMB_ROUTINE(0x1b4b80, "GasCanHD__6Weapon", calls, none)
     call.open64(0xc0, {{s3, 0x90}, {s1, 0x70}, {ra, 0xb0}, {s4, 0xa0}, {s2, 0x80}, {s0, 0x60}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v1Value = 0x190000ull | 0xc20ull;
         weapon = call.reg64(a0);
         kindState = as<Weapon>(static_cast<uint32_t>(weapon))->kindState;
-        const uint32_t s3Value = game + static_cast<uint32_t>(v1Value);
+        const uint32_t s3Value = game + 0x190c20u;
         call.leave(v0, game);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x190c20ull);
         call.leave(a0, kindState);
         call.leave64(s1, weapon);
         call.leave(s3, s3Value);
@@ -14972,8 +14931,7 @@ targetIsVehicle:
         goto targetJump;
     {
         game2 = sdata->game;
-        const uint64_t a1Value3 = 0 | 0xffffull;
-        a1Value4 = a1Value3 << 32;
+        a1Value4 = 0xffffull << 32;
         call.leave(v0, 0x2d00);
         call.leave(a0, game2);
         call.leave64(a1, a1Value4);
@@ -15133,8 +15091,7 @@ isVehicle:
         goto jump;
     {
         game4 = sdata->game;
-        const uint64_t a1Value6 = 0 | 0xffffull;
-        a1Value7 = a1Value6 << 32;
+        a1Value7 = 0xffffull << 32;
         call.leave(v0, 0x2d00);
         call.leave(a0, game4);
         call.leave64(a1, a1Value7);
@@ -15522,15 +15479,14 @@ TMB_ROUTINE(0x1b50f0, "RicoHD__6Weapon", calls, none)
         const uint32_t s2Value = call.sp() + offsetof(WeaponRicoHDFrame, probe);
         const uint32_t game = sdata->game;
         const uint64_t a0Value = call.reg64(a0);
-        const uint64_t v0Value = 0x190000ull | 0xc20ull;
         f[13] = 0x40a00000u;
-        const uint32_t s6Value = game + static_cast<uint32_t>(v0Value);
+        const uint32_t s6Value = game + 0x190c20u;
         f[14] = f[12];
         const uint32_t s5Value = static_cast<uint32_t>(a0Value) + 0xd0;
         as<WeaponRicoHDFrame>(call.sp())->savedF21 = f[21];
         as<WeaponRicoHDFrame>(call.sp())->savedF20 = f[20];
         call.leave(at, 0x40a00000);
-        call.leave64(v0, v0Value);
+        call.leave64(v0, 0x190c20ull);
         call.leave(v1, game);
         call.leave(a0, s2Value);
         call.leave64(s1, a0Value);
@@ -16322,8 +16278,7 @@ TMB_ROUTINE(0x1b9b68, "DetonateWeapon__7WeaponsP6Weaponf", calls, none)
     if (wide(level) == 0x14ull)
     {
         {
-            const uint64_t v0Value2 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value3 = game + static_cast<uint32_t>(v0Value2);
+            const uint32_t v0Value3 = game + 0x1a8000u;
             // type: v0Value3 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
             call.leave(v0, 4);
@@ -17569,7 +17524,6 @@ TMB_ROUTINE(0x1b77d0, "InitWeapon__6Weapon", calls, none)
     call.open64(0xd0, {{s3, 0x90}, {s1, 0x70}, {ra, 0xa0}, {s2, 0x80}, {s0, 0x60}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x190000ull | 0xc20ull;
         const uint64_t weapon = call.reg64(a0);
         as<WeaponInitWeaponFrame>(call.sp())->savedF23 = f[23];
         as<WeaponInitWeaponFrame>(call.sp())->savedF22 = f[22];
@@ -17577,8 +17531,8 @@ TMB_ROUTINE(0x1b77d0, "InitWeapon__6Weapon", calls, none)
         as<WeaponInitWeaponFrame>(call.sp())->savedF20 = f[20];
         const uint32_t kind = as<Weapon>(static_cast<uint32_t>(weapon))->kind;
         v1Value = wide(kind) < 0x23ull;
-        const uint32_t s3Value = game + static_cast<uint32_t>(v0Value);
-        call.leave64(v0, v0Value);
+        const uint32_t s3Value = game + 0x190c20u;
+        call.leave64(v0, 0x190c20ull);
         call.leave(v1, v1Value);
         call.leave(a0, kind);
         call.leave(a2, game);
@@ -19839,8 +19793,7 @@ rockValues:
         if (call.callGuest(8, kFloatToDouble, kRockSpeedDouble)) return;
     rockSpeedDouble:
         {
-            const uint64_t a1Value18 = 0 | 0x809cull;
-            const uint64_t a1Value19 = a1Value18 << 47;
+            const uint64_t a1Value19 = 0x809cull << 47;
             const uint64_t v0Value23 = call.reg64(v0);
             call.leave64(a0, v0Value23);
             call.leave64(a1, a1Value19);
@@ -20050,8 +20003,7 @@ fireBall:
         }
     fireBallMode:
         {
-            const uint64_t v0Value27 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value28 = call.reg(a2) + static_cast<uint32_t>(v0Value27);
+            const uint32_t v0Value28 = call.reg(a2) + 0x1a8000u;
             // type: v0Value28 TheGame 0x1a8000
             gameMode = fieldAt<&TheGame::gameMode>(v0Value28 + 0x6650);
             call.leave(v0, v0Value28);
@@ -20370,9 +20322,8 @@ rotorNode:
     goto restore;
 bossRicochet:
     {
-        const uint64_t v0Value30 = 0x1a0000ull | 0x8000ull;
         as<Weapon>(weaponSaved)->kind = 7u;
-        const uint32_t v0Value31 = call.reg(a2) + static_cast<uint32_t>(v0Value30);
+        const uint32_t v0Value31 = call.reg(a2) + 0x1a8000u;
         // type: v0Value31 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(v0Value31 + 0x6650);
         bOSS_RICOCHET_BOMB_DAMAGE = sdata->BOSS_RICOCHET_BOMB_DAMAGE;

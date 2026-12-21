@@ -407,16 +407,15 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     }
     call.open64(0xc0, {{s7, 0xa0}, {s5, 0x80}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}, {ra, 0xb0}, {s6, 0x90}, {s4, 0x70}});
     {
-        const uint32_t hierScratchpad3 = 0x70000000u;
         // type: hierScratchpad3 HierScratchpad
         const uint64_t a1Value = call.reg64(a1);
         const uint64_t a2Value = call.reg64(a2);
         const uint64_t vu1DmaPkt = call.reg64(a0);
-        const uint32_t hierExtraBlock = as<HierScratchpad>(hierScratchpad3)->extraBlock;
+        const uint32_t hierExtraBlock = as<HierScratchpad>(0x70000000u)->extraBlock;
         // type: hierExtraBlock HierExtraBlock
-        const uint32_t animState = as<HierScratchpad>(hierScratchpad3)->animState;
+        const uint32_t animState = as<HierScratchpad>(0x70000000u)->animState;
         const uint32_t cursor = as<Vu1DmaPkt>(static_cast<uint32_t>(vu1DmaPkt))->cursor;
-        call.leave(v0, hierScratchpad3);
+        call.leave(v0, 0x70000000u);
         call.leave(a0, animState);
         call.leave64(s0, vu1DmaPkt);
         call.leave64(s1, a2Value);
@@ -437,9 +436,8 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     if (call.reg64(v1) != 0)
     {
         {
-            const uint32_t hierScratchpad4 = 0x70000000u;
             // type: hierScratchpad4 HierScratchpad
-            const uint32_t animCharInstance2 = as<HierScratchpad>(hierScratchpad4)->animState;
+            const uint32_t animCharInstance2 = as<HierScratchpad>(0x70000000u)->animState;
             const uint32_t skeletonSet = as<hierobject>(call.reg(s1))->skeletonSet;
             // type: animCharInstance2 animCharInstance
             const uint32_t matrixList = as<animCharInstance>(animCharInstance2)->matrixList;
@@ -505,13 +503,12 @@ callTag:
         {
             const uint32_t qwData5 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
             // type: qwData5 QwData
-            const uint64_t word37 = 0x6c030000ull | 0x6ull;
-            as<QwData>(qwData5)->word3 = static_cast<uint32_t>(word37);
+            as<QwData>(qwData5)->word3 = 0x6c030006u;
             const uint32_t cursor4 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
             const uint32_t cursor42 = cursor4 + 0x10;
             as<Vu1DmaPkt>(call.reg(s0))->cursor = cursor42;
             call.leave(v0, cursor42);
-            call.leave64(v1, word37);
+            call.leave64(v1, 0x6c030006ull);
             call.leave(a0, cursor42);
         }
         if (call.callGuest(8, kPktGetLightDir, kLightDirWritten)) return;
@@ -703,11 +700,10 @@ texture:
         // type: qwData11 QwData
         f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->shade);
         as<QwData>(qwData11)->word3 = f[0];
-        const uint32_t hierScratchpad2 = 0x70000000u;
         // type: hierScratchpad2 HierScratchpad
-        f[0] = as<HierScratchpad>(hierScratchpad2)->fade;
+        f[0] = as<HierScratchpad>(0x70000000u)->fade;
         cursor11 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
-        call.leave(at, hierScratchpad2);
+        call.leave(at, 0x70000000u);
         call.leave(v0, qwData11);
         call.leave(v1, cursor11);
         call.leave(a0, qwData8);
@@ -1033,11 +1029,10 @@ gotTodActive:
     }
 fogColor:
     {
-        const uint64_t word32 = 0x50000000ull | 0x2ull;
         const uint64_t a0Value5 = 0x10000000ull << 32;
         const uint64_t a0Value6 = a0Value5 | 0x8001ull;
         // type: v1 QwData
-        as<QwData>(call.reg(v1))->word3 = static_cast<uint32_t>(word32);
+        as<QwData>(call.reg(v1))->word3 = 0x50000002u;
         const uint32_t qwData27 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
         // type: qwData27 QwData
         const uint32_t cursor35 = qwData27 + 0x10;
@@ -1245,9 +1240,8 @@ program:
     }
 objectProgram:
     {
-        const uint32_t hierScratchpad = 0x70000000u;
         // type: hierScratchpad HierScratchpad
-        const uint32_t renderMode = as<HierScratchpad>(hierScratchpad)->renderMode;
+        const uint32_t renderMode = as<HierScratchpad>(0x70000000u)->renderMode;
         const uint64_t word02 = call.reg64(s2) | 0x50000000ull;
         as<QwData>(call.reg(s6))->word0 = static_cast<uint32_t>(word02);
         const uint32_t qwData35 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
@@ -1268,15 +1262,14 @@ objectProgram:
         // type: qwData36 QwData
         const uint64_t word1 = call.reg64(v0) | 0x2feull;
         as<QwData>(qwData36)->word1 = static_cast<uint32_t>(word1);
-        const uint64_t word2 = 0x2000000ull | 0x81ull;
         const uint64_t a0Value10 = 0xe000ull << 20;
         const uint32_t qwData37 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
         // type: qwData37 QwData
-        as<QwData>(qwData37)->word2 = static_cast<uint32_t>(word2);
+        as<QwData>(qwData37)->word2 = 0x2000081u;
         const uint64_t flags5 = as<hierobject>(call.reg(s1))->flags;
         a0Value11 = flags5 & a0Value10;
         call.leave(v0, 0);
-        call.leave64(v1, word2);
+        call.leave64(v1, 0x2000081ull);
         call.leave64(a0, a0Value11);
         call.leave64(a2, flags5);
     }
@@ -1334,17 +1327,15 @@ plainProgram:
     {
         const uint32_t qwData38 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
         // type: qwData38 QwData
-        const uint64_t word12 = 0x3000000ull | 0x234ull;
-        as<QwData>(qwData38)->word1 = static_cast<uint32_t>(word12);
-        const uint64_t word22 = 0x2000000ull | 0xe6ull;
+        as<QwData>(qwData38)->word1 = 0x3000234u;
         const uint64_t a0Value12 = 0xe000ull << 20;
         const uint32_t qwData39 = as<Vu1DmaPkt>(call.reg(s0))->cursor;
         // type: qwData39 QwData
-        as<QwData>(qwData39)->word2 = static_cast<uint32_t>(word22);
+        as<QwData>(qwData39)->word2 = 0x20000e6u;
         const uint64_t flags6 = as<hierobject>(call.reg(s1))->flags;
         a0Value13 = flags6 & a0Value12;
         call.leave(v0, 0);
-        call.leave64(v1, word22);
+        call.leave64(v1, 0x20000e6ull);
         call.leave64(a0, a0Value13);
         call.leave64(a2, flags6);
     }
@@ -1727,34 +1718,20 @@ TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
     call.leave(s1, 0);
     call.move(cache, a0);
     {
-        const uint32_t v1Value = 0u + 0x3270;
-        const uint32_t a1Value = 0u + 0x3000;
-        const uint32_t a2Value = 0u + 0xd48;
-        const uint32_t a3Value = 0u + 0xd68;
-        const uint32_t t0Value = 0u + 0xd28;
-        const uint32_t t1Value = 0u + 0xce8;
-        const uint32_t t2Value = 0u + 0xd08;
-        const uint32_t t3Value = 0u + 0xcc8;
-        const uint32_t t4Value = 0u + 0x1db8;
-        const uint32_t t5Value = 0u + 0x90;
-        const uint32_t t6Value = 0u + 0x70;
-        const uint32_t t7Value = 0u + 0xb0;
-        const uint32_t s0Value = 0u + 0xc78;
-        const uint32_t s1Value = 0u + 0x1700;
-        const uint32_t v1Value2 = v1Value >> 3;
-        const uint32_t a1Value2 = a1Value >> 3;
-        const uint32_t a2Value2 = a2Value >> 3;
-        const uint32_t a3Value2 = a3Value >> 3;
-        const uint32_t t0Value2 = t0Value >> 3;
-        const uint32_t t1Value2 = t1Value >> 3;
-        const uint32_t t2Value2 = t2Value >> 3;
-        const uint32_t t3Value2 = t3Value >> 3;
-        const uint32_t t4Value2 = t4Value >> 3;
-        const uint32_t t5Value2 = t5Value >> 3;
-        const uint32_t t6Value2 = t6Value >> 3;
-        const uint32_t t7Value2 = t7Value >> 3;
-        const uint32_t s0Value2 = s0Value >> 3;
-        const uint32_t s1Value2 = s1Value >> 3;
+        const uint32_t v1Value2 = 0x3270u >> 3;
+        const uint32_t a1Value2 = 0x3000u >> 3;
+        const uint32_t a2Value2 = 0xd48u >> 3;
+        const uint32_t a3Value2 = 0xd68u >> 3;
+        const uint32_t t0Value2 = 0xd28u >> 3;
+        const uint32_t t1Value2 = 0xce8u >> 3;
+        const uint32_t t2Value2 = 0xd08u >> 3;
+        const uint32_t t3Value2 = 0xcc8u >> 3;
+        const uint32_t t4Value2 = 0x1db8u >> 3;
+        const uint32_t t5Value2 = 0x90u >> 3;
+        const uint32_t t6Value2 = 0x70u >> 3;
+        const uint32_t t7Value2 = 0xb0u >> 3;
+        const uint32_t s0Value2 = 0xc78u >> 3;
+        const uint32_t s1Value2 = 0x1700u >> 3;
         s1Value3 = wide(s1Value2) | 0x15000000ull;
         v1Value3 = wide(v1Value2) | 0x15000000ull;
         a1Value3 = wide(a1Value2) | 0x15000000ull;

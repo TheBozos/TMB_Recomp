@@ -413,8 +413,7 @@ checkId13:
     }
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = game + 0x1a8000u;
         const uint32_t v1Value = game + 0x1b0000u;
         gameMode = fieldAt<&TheGame::gameMode>(v0Value2 + 0x6650);
         const uint32_t level = fieldAt<&TheGame::level>(v1Value + 0x3db0);
@@ -439,8 +438,7 @@ checkId13:
     {
         {
             const uint32_t shell = sdata->shell;
-            const uint64_t v0Value3 = 0x10000ull | 0xa2c8ull;
-            const uint32_t a1Value2 = shell + static_cast<uint32_t>(v0Value3);
+            const uint32_t a1Value2 = shell + 0x1a2c8u;
             call.leave(v1, 0);
             call.leave(a0, 0);
             call.leave(a1, a1Value2);
@@ -471,8 +469,7 @@ checkId13:
         }
         {
             const uint32_t a0Value2 = call.reg(a0) << 2;
-            const uint64_t v0Value6 = 0x10000ull | 0xa18cull;
-            const uint32_t v0Value7 = call.reg(a2) + static_cast<uint32_t>(v0Value6);
+            const uint32_t v0Value7 = call.reg(a2) + 0x1a18cu;
             const uint32_t v0Value8 = v0Value7 + a0Value2;
             // type: v0Value8 ShellInfo 0x1a18c
             carLocked = element<&ShellInfo::carLocked>(v0Value8);
@@ -495,8 +492,7 @@ checkId13:
     }
     {
         const uint32_t shell2 = sdata->shell;
-        const uint64_t v0Value9 = 0x10000ull | 0xa2c8ull;
-        const uint32_t a1Value4 = shell2 + static_cast<uint32_t>(v0Value9);
+        const uint32_t a1Value4 = shell2 + 0x1a2c8u;
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, a1Value4);
@@ -527,8 +523,7 @@ findCar1c0:
     }
     {
         const uint32_t a0Value3 = call.reg(a0) << 2;
-        const uint64_t v0Value12 = 0x10000ull | 0xa18cull;
-        const uint32_t v0Value13 = call.reg(a2) + static_cast<uint32_t>(v0Value12);
+        const uint32_t v0Value13 = call.reg(a2) + 0x1a18cu;
         const uint32_t v0Value14 = v0Value13 + a0Value3;
         // type: v0Value14 ShellInfo 0x1a18c
         carLocked2 = element<&ShellInfo::carLocked>(v0Value14);
@@ -548,8 +543,7 @@ checkOnePlayer:
         goto done;
     {
         const uint32_t shell3 = sdata->shell;
-        const uint64_t v0Value15 = 0x10000ull | 0xa2c8ull;
-        const uint32_t a1Value6 = shell3 + static_cast<uint32_t>(v0Value15);
+        const uint32_t a1Value6 = shell3 + 0x1a2c8u;
         call.leave(v1, 0);
         call.leave(a0, 0);
         call.leave(a1, a1Value6);
@@ -580,8 +574,7 @@ findCar40:
     }
     {
         const uint32_t a0Value4 = call.reg(a0) << 2;
-        const uint64_t v0Value18 = 0x10000ull | 0xa18cull;
-        const uint32_t v0Value19 = call.reg(a2) + static_cast<uint32_t>(v0Value18);
+        const uint32_t v0Value19 = call.reg(a2) + 0x1a18cu;
         const uint32_t v0Value20 = v0Value19 + a0Value4;
         // type: v0Value20 ShellInfo 0x1a18c
         carLocked3 = element<&ShellInfo::carLocked>(v0Value20);
@@ -709,9 +702,8 @@ checkWeapon:
             goto checkPickup;
     }
     {
-        const uint64_t a0Value5 = 0x190000ull | 0xc20ull;
         const uint64_t a2Value3 = call.reg64(a2);
-        const uint32_t a0Value6 = call.reg(v0) + static_cast<uint32_t>(a0Value5);
+        const uint32_t a0Value6 = call.reg(v0) + 0x190c20u;
         const uint64_t s0Value = call.reg64(s0);
         call.leave(a0, a0Value6);
         call.leave64(a1, a2Value3);
@@ -734,9 +726,8 @@ checkPickup:
             goto checkStand;
     }
     {
-        const uint64_t a0Value7 = 0x190000ull | 0xbe40ull;
         const uint64_t s0Value2 = call.reg64(s0);
-        const uint32_t a0Value8 = call.reg(v0) + static_cast<uint32_t>(a0Value7);
+        const uint32_t a0Value8 = call.reg(v0) + 0x19be40u;
         call.leave(a0, a0Value8);
         call.leave64(a2, s0Value2);
     }
@@ -753,10 +744,9 @@ checkStand:
     }
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t a0Value9 = 0x190000ull | 0xe0c0ull;
         const uint64_t a3Value = call.reg64(a3);
         const uint64_t s0Value3 = call.reg64(s0);
-        const uint32_t a0Value10 = game2 + static_cast<uint32_t>(a0Value9);
+        const uint32_t a0Value10 = game2 + 0x19e0c0u;
         const uint64_t t0Value = call.reg64(t0);
         call.leave(v0, game2);
         call.leave(a0, a0Value10);
@@ -904,9 +894,8 @@ checkHud:
             goto checkSuburb;
     }
     {
-        const uint64_t a0Value11 = 0x160000ull | 0x3070ull;
         const uint64_t a2Value4 = call.reg64(a2);
-        const uint32_t a0Value12 = call.reg(v0) + static_cast<uint32_t>(a0Value11);
+        const uint32_t a0Value12 = call.reg(v0) + 0x163070u;
         const uint64_t s0Value4 = call.reg64(s0);
         call.leave(a0, a0Value12);
         call.leave64(a1, a2Value4);
@@ -947,9 +936,8 @@ checkHighway:
             goto check0x297c;
     }
     {
-        const uint64_t a0Value13 = 0x160000ull | 0x33e0ull;
         const uint64_t a2Value5 = call.reg64(a2);
-        const uint32_t a0Value14 = call.reg(v0) + static_cast<uint32_t>(a0Value13);
+        const uint32_t a0Value14 = call.reg(v0) + 0x1633e0u;
         const uint64_t s0Value5 = call.reg64(s0);
         call.leave(a0, a0Value14);
         call.leave64(a1, a2Value5);
@@ -971,11 +959,10 @@ check0x297c:
                 goto done;
             {
                 const uint32_t game4 = sdata->game;
-                const uint64_t v0Value25 = 0x1a0000ull | 0x8000ull;
-                const uint32_t v1Value6 = game4 + static_cast<uint32_t>(v0Value25);
+                const uint32_t v1Value6 = game4 + 0x1a8000u;
                 // type: v1Value6 TheGame 0x1a8000
                 element<&TheGame::driveIn>(v1Value6 + 0x2ab0).switchNode = hierhead2Saved;
-                call.leave64(v0, v0Value25);
+                call.leave64(v0, 0x1a8000ull);
                 call.leave(v1, v1Value6);
             }
             goto done;

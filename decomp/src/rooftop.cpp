@@ -536,8 +536,7 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     call.open64(0x160, {{ra, 0x130}, {fp, 0x120}, {s7, 0x110}, {s6, 0x100}, {s5, 0xf0}, {s4, 0xe0}, {s3, 0xd0}, {s2, 0xc0}, {s1, 0xb0}, {s0, 0xa0}});
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value2 = game + static_cast<uint32_t>(v0Value);
+        const uint32_t v0Value2 = game + 0x1a8000u;
         // type: v0Value2 TheGame 0x1a8000
         as<RoofTopUpdateFrame>(call.sp())->savedF22 = f[22];
         as<RoofTopUpdateFrame>(call.sp())->savedF21 = f[21];
@@ -1550,8 +1549,7 @@ burst2:
     call.leave(a0, sdata->game);
 rooftop3:
     {
-        const uint64_t v0Value10 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value11 = call.reg(a0) + static_cast<uint32_t>(v0Value10);
+        const uint32_t v0Value11 = call.reg(a0) + 0x1a8000u;
         // type: v0Value11 TheGame 0x1a8000
         rooftop2Active = fieldAt<&TheGame::rooftop2Active>(v0Value11 + 0x29ec);
         // type: fp GameConst -0x4780
@@ -2070,13 +2068,12 @@ afterRand1:
          if (call.callGuest(8, kRand21d228, kAfterRand2)) return;
     afterRand2:
         {
-            const uint64_t v1Value5 = 0xff0000ull | 0xffffull;
             f[12] = 0x41400000u;
-            v0Value17 = call.reg64(v0) & v1Value5;
+            v0Value17 = call.reg64(v0) & 0xffffffull;
             f[13] = call.read<uint32_t>(0x4f8ed0); // 0.3f
             call.leave(at, 0x41400000);
             call.leave64(v0, v0Value17);
-            call.leave64(v1, v1Value5);
+            call.leave64(v1, 0xffffffull);
             call.leave(a0, 0x4c);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(v0Value17), 0x4cu));

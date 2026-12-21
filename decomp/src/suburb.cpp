@@ -168,10 +168,9 @@ waterTower:
     {
         const uint32_t game = sdata->game;
         const uint64_t s1Value = call.reg64(s1);
-        const uint64_t a0Value2 = 0x1a0000ull | 0xa950ull;
         const uint64_t savedS1 = as<SuburbInitFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<SuburbInitFrame>(call.sp())->savedS0;
-        const uint32_t a0Value3 = game + static_cast<uint32_t>(a0Value2);
+        const uint32_t a0Value3 = game + 0x1aa950u;
         call.leave(v0, game);
         call.leave(a0, a0Value3);
         call.leave(a1, 0x28a0);
@@ -187,8 +186,7 @@ ferrisWheel:
         const uint32_t game2 = sdata->game;
         const uint64_t s0Value2 = call.reg64(s0);
         const uint64_t s1Value2 = call.reg64(s1);
-        const uint64_t a0Value4 = 0x1a0000ull | 0xaa00ull;
-        const uint32_t a0Value5 = game2 + static_cast<uint32_t>(a0Value4);
+        const uint32_t a0Value5 = game2 + 0x1aaa00u;
         call.leave(v0, game2);
         call.leave(a0, a0Value5);
         call.leave64(a1, s0Value2);
@@ -201,13 +199,12 @@ debrisNode:
     {
         const uint32_t game3 = sdata->game;
         const uint32_t a0Value6 = call.read<uint32_t>(call.reg(s1) + 0x10);
-        const uint64_t v1Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value = game3 + static_cast<uint32_t>(v1Value);
+        const uint32_t v0Value = game3 + 0x1a8000u;
         // type: v0Value TheGame 0x1a8000
         fieldAt<&TheGame::suburbBlastNode>(v0Value + 0x29d0) = a0Value6;
         const uint64_t savedS12 = as<SuburbInitFrame>(call.sp())->savedS1;
         call.leave(v0, v0Value);
-        call.leave64(v1, v1Value);
+        call.leave64(v1, 0x1a8000ull);
         call.leave(a0, a0Value6);
         call.leave64(s1, savedS12);
     }
@@ -292,13 +289,12 @@ TMB_ROUTINE(0x1871e0, "SuburbUpdate__Fv", calls, none)
     }
     call.open64(0xd0, {{s2, 0x80}, {ra, 0x90}, {s1, 0x70}, {s0, 0x60}});
     {
-        const uint64_t s2Value = 0x1a0000ull | 0x8000ull;
         as<SuburbUpdateFrame>(call.sp())->savedF24 = f[24];
         as<SuburbUpdateFrame>(call.sp())->savedF23 = f[23];
         as<SuburbUpdateFrame>(call.sp())->savedF22 = f[22];
         as<SuburbUpdateFrame>(call.sp())->savedF21 = f[21];
         as<SuburbUpdateFrame>(call.sp())->savedF20 = f[20];
-        call.leave64(s2, s2Value);
+        call.leave64(s2, 0x1a8000ull);
     }
     if (call.callGuest(8, kThunderstormUpdate, kAfterThunderstormUpdate)) return;
 afterThunderstormUpdate:

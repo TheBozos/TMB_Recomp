@@ -393,8 +393,7 @@ afterTimerGetFieldCount:
     afterAddMessage2:
         {
             const uint32_t shell = sdata->shell;
-            const uint64_t v0Value3 = 0x10000ull | 0xa220ull;
-            const uint32_t v1Value = shell + static_cast<uint32_t>(v0Value3);
+            const uint32_t v1Value = shell + 0x1a220u;
             call.leave(v1, v1Value);
             call.leave(a0, 0xf);
             call.leave(a1, 1);
@@ -851,11 +850,10 @@ afterBridgeDust1:
 afterBlowDebris:
     {
         const uint32_t game2 = sdata->game;
-        const uint64_t v0Value2 = 0x160000ull | 0x3070ull;
-        const uint32_t vehicle = game2 + static_cast<uint32_t>(v0Value2);
+        const uint32_t vehicle = game2 + 0x163070u;
         const uint64_t s0Value2 = call.reg64(s0);
         as<Vehicle>(vehicle)->prevOrientationR0Y = 1u;
-        call.leave64(v0, v0Value2);
+        call.leave64(v0, 0x163070ull);
         call.leave(v1, vehicle);
         call.leave64(a0, s0Value2);
         call.leave(a1, 0);
@@ -904,12 +902,11 @@ afterAnimationGetCurrentFrame1:
     {
         f[20] = f[0];
         // s_bridgeChunkTimes;
-        const uint32_t s1Value2 = sym::s_bridgeChunkTimes.address;
         // type: s1Value2 GameConst 0xb28
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x230000);
         call.leave(s0, sym::s_bridgeChunkPos.address);
-        call.leave(s1, s1Value2);
+        call.leave(s1, sym::s_bridgeChunkTimes.address);
     }
     // s_bridgeChunkPos;
     while (true)
@@ -950,12 +947,11 @@ nextChunk:
     {
         as<Freeway>(self)->trainInWindow = 0;
         // s_trainsStartEnd;
-        const uint32_t s1Value3 = sym::s_trainsStartEnd.address;
         // type: s1Value3 GameConst 0xb18
         const uint32_t trainHandles = as<FreewayUpdateTrainWreckFrame>(call.sp())->trainHandles;
         call.leave(v0, 0x4e0000);
         call.leave(s0, trainHandles);
-        call.leave(s1, s1Value3);
+        call.leave(s1, sym::s_trainsStartEnd.address);
         call.leave(s2, 1);
         train = call.reg(s2);
     }
@@ -1082,12 +1078,11 @@ afterAnimationGetHandle3:
     {
         {
             const uint32_t v1Value2 = train << 3;
-            const uint32_t a0Value2 = 0x4e0000u + 0x5298;
-            const uint32_t v1Value3 = v1Value2 + a0Value2;
+            const uint32_t v1Value3 = v1Value2 + sym::s_trainsStartEnd.address;
             f[0] = element<&GameConst::s_trainsStartEnd>(v1Value3);
             f[0] = bozo::ps2f::fromInt(f[0]);
             call.leave(v1, v1Value3);
-            call.leave(a0, a0Value2);
+            call.leave(a0, sym::s_trainsStartEnd.address);
         }
         bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
         call.leave(v0, train << 3);

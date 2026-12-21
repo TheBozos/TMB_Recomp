@@ -1730,29 +1730,25 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
             as<RigidDebris>(static_cast<uint32_t>(rigidDebris))->destructible = static_cast<uint32_t>(destructible2);
             const uint32_t hierswitch2 = as<Destructible>(static_cast<uint32_t>(destructible2))->node;
             // type: hierswitch2 hierswitch
-            const uint64_t a1Value2 = 0x30000ull | 0xffffull;
-            const uint64_t t1Value = 0x30000ull | 0xff80ull;
             as<hierswitch>(hierswitch2)->selected = 1u;
-            const uint64_t a0Value2 = 0xfffffffffffc0000ull | 0x7full;
             const uint32_t children = as<hierswitch>(hierswitch2)->children[0];
             const uint32_t a2Value = static_cast<uint32_t>(destructible2) + 0x20;
             const uint32_t word = as<hierswitch>(hierswitch2)->word;
             const uint32_t word2 = as<hierhead>(children)->word;
             const uint32_t v0Value = word >> 18;
-            const uint64_t v1Value = wide(word2) & a1Value2;
+            const uint64_t v1Value = wide(word2) & 0x3ffffull;
             const uint32_t v0Value2 = v0Value << 18;
             const uint64_t word5 = v1Value | wide(v0Value2);
             as<hierhead>(children)->word = static_cast<uint32_t>(word5);
-            const uint64_t v1Value3 = word5 & a0Value2;
+            const uint64_t v1Value3 = word5 & 0xfffffffffffc007full;
             const uint32_t word3 = as<hierswitch>(hierswitch2)->word;
             const uint32_t a3Value = static_cast<uint32_t>(destructible2) + 0x30;
-            const uint64_t v0Value3 = wide(word3) & t1Value;
+            const uint64_t v0Value3 = wide(word3) & 0x3ff80ull;
             const uint64_t word6 = v1Value3 | v0Value3;
             as<hierhead>(children)->word = static_cast<uint32_t>(word6);
             const uint64_t v0Value5 = v0Value3;
             const uint64_t v1Value6 = word6;
             const uint64_t a0Value5 = rigidDebris;
-            const uint64_t t1Value2 = t1Value;
             const uint64_t s0Value = destructible2;
             destructible = static_cast<uint32_t>(s0Value);
             const uint64_t s1Value4 = rigidDebris;
@@ -1764,7 +1760,7 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
             call.leave(a2, a2Value);
             call.leave(a3, a3Value);
             call.leave(t0, children);
-            call.leave64(t1, t1Value2);
+            call.leave64(t1, 0x3ff80ull);
             call.leave64(s0, s0Value);
             call.leave64(s1, s1Value4);
         }

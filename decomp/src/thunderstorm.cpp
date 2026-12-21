@@ -347,9 +347,8 @@ afterTimerGetFieldsLastFrame:
             const uint32_t game = sdata->game;
             const uint32_t v0Value7 = static_cast<uint32_t>(v0Value6) << 2;
             const uint32_t v0Value8 = v0Value7 + call.reg(s0);
-            const uint64_t a0Value = 0x1b0000ull | 0x3804ull;
             const uint32_t hue_804 = element<&GameData::hue_804>(v0Value8);
-            const uint32_t a0Value2 = game + static_cast<uint32_t>(a0Value);
+            const uint32_t a0Value2 = game + 0x1b3804u;
             sdata->LightningStrikeColor = hue_804;
             call.leave(v0, v0Value8);
             call.leave(v1, hue_804);
@@ -369,15 +368,14 @@ afterRandPairColor:
     {
         const uint64_t v0Value9 = call.reg64(v0) & 0xaaull;
         const uint32_t v0Value10 = static_cast<uint32_t>(v0Value9) << 24;
-        const uint64_t v1Value4 = 0x8800000ull | 0x8080ull;
-        const uint64_t pairColorB = wide(v0Value10) | v1Value4;
+        const uint64_t pairColorB = wide(v0Value10) | 0x8808080ull;
         f[12] = 0x41200000u;
         f[13] = 0x3e000000u;
         as<ThunderstormUpdateFrame>(call.sp())->pairColorB = static_cast<uint32_t>(pairColorB);
         as<ThunderstormUpdateFrame>(call.sp())->pairColorA = static_cast<uint32_t>(pairColorB);
         call.leave(at, 0x3e000000);
         call.leave64(v0, pairColorB);
-        call.leave64(v1, v1Value4);
+        call.leave64(v1, 0x8808080ull);
         call.leave(a0, 1);
     }
     if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;

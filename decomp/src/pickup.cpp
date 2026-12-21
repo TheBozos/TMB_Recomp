@@ -1420,14 +1420,12 @@ level1:
     if (wide(playerCount) == 1ull)
     {
         {
-            const uint32_t v0Value4 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value4 GameData 0x17ae8
             // MAX_REGEN_COUNT;
-            const uint32_t v1Value4 = sym::MIN_REGEN_COUNT.address;
             // type: v1Value4 GameData 0x17aa0
             // MIN_REGEN_COUNT;
-            call.leave(v0, v0Value4);
-            call.leave(v1, v1Value4);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
+            call.leave(v1, sym::MIN_REGEN_COUNT.address);
             call.leave(a0, 0x2d);
             call.leave(a1, 0x19);
             call.leave(a3, 0x10);
@@ -1516,14 +1514,12 @@ level0:
     if (wide(playerCount2) == 1ull)
     {
         {
-            const uint32_t v0Value7 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value7 GameData 0x17ae8
             // MAX_REGEN_COUNT;
-            const uint32_t v1Value7 = sym::MIN_REGEN_COUNT.address;
             // type: v1Value7 GameData 0x17aa0
             // MIN_REGEN_COUNT;
-            call.leave(v0, v0Value7);
-            call.leave(v1, v1Value7);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
+            call.leave(v1, sym::MIN_REGEN_COUNT.address);
             call.leave(a0, 0x2d);
             call.leave(a1, 0x19);
             call.leave(a3, 0x10);
@@ -1602,12 +1598,11 @@ level3:
         if (call.reg64(a0) != call.reg64(v0))
             goto level3D;
         {
-            const uint32_t v0Value11 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value11 GameData 0x17ae8
             // MAX_REGEN_COUNT;
             const uint32_t v1Value10 = call.reg(v1) - 0x3860;
             // type: v1Value10 GameData 0x17aa0
-            call.leave(v0, v0Value11);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
             call.leave(v1, v1Value10);
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
@@ -1629,14 +1624,12 @@ level3:
         goto setSlot0;
     }
     {
-        const uint32_t v0Value12 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value12 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value11 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value11 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value12);
-        call.leave(v1, v1Value11);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x19);
         call.leave(a1, 0xc);
         call.leave(a3, 0x10);
@@ -1664,12 +1657,11 @@ level3C:
     call.leave(v1, 0x250000);
 level3D:
     {
-        const uint32_t v0Value13 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value13 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value12 = call.reg(v1) - 0x3860;
         // type: v1Value12 GameData 0x17aa0
-        call.leave(v0, v0Value13);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value12);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -1707,14 +1699,12 @@ level2:
     if (wide(playerCount4) != 1ull)
         goto level2Fill2;
     {
-        const uint32_t v0Value15 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value15 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value13 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value13 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value15);
-        call.leave(v1, v1Value13);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x6e);
         call.leave(a1, 0x37);
         call.leave(a3, 0x10);
@@ -1806,12 +1796,11 @@ level6:
         if (call.reg64(a0) != call.reg64(v0))
             goto level6D;
         {
-            const uint32_t v0Value19 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value19 GameData 0x17ae8
             // MAX_REGEN_COUNT;
             const uint32_t v1Value16 = call.reg(v1) - 0x3860;
             // type: v1Value16 GameData 0x17aa0
-            call.leave(v0, v0Value19);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
             call.leave(v1, v1Value16);
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
@@ -1833,14 +1822,12 @@ level6:
         goto setSlot0;
     }
     {
-        const uint32_t v0Value20 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value20 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value17 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value17 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value20);
-        call.leave(v1, v1Value17);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x37);
         call.leave(a1, 0x20);
         call.leave(a3, 0x10);
@@ -1876,12 +1863,11 @@ level6C:
     call.leave(v1, 0x250000);
 level6D:
     {
-        const uint32_t v0Value21 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value21 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value18 = call.reg(v1) - 0x3860;
         // type: v1Value18 GameData 0x17aa0
-        call.leave(v0, v0Value21);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value18);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -1919,14 +1905,12 @@ level5:
     if (wide(playerCount6) == 1ull)
     {
         {
-            const uint32_t v0Value23 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value23 GameData 0x17ae8
             // MAX_REGEN_COUNT;
-            const uint32_t v1Value19 = sym::MIN_REGEN_COUNT.address;
             // type: v1Value19 GameData 0x17aa0
             // MIN_REGEN_COUNT;
-            call.leave(v0, v0Value23);
-            call.leave(v1, v1Value19);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
+            call.leave(v1, sym::MIN_REGEN_COUNT.address);
             call.leave(a0, 0x28);
             call.leave(a1, 0x14);
             call.leave(a3, 0x10);
@@ -2023,12 +2007,11 @@ level4:
         if (call.reg64(a0) != call.reg64(v0))
             goto level4D;
         {
-            const uint32_t v0Value28 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value28 GameData 0x17ae8
             // MAX_REGEN_COUNT;
             const uint32_t v1Value23 = call.reg(v1) - 0x3860;
             // type: v1Value23 GameData 0x17aa0
-            call.leave(v0, v0Value28);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
             call.leave(v1, v1Value23);
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
@@ -2050,14 +2033,12 @@ level4:
         goto setSlot0;
     }
     {
-        const uint32_t v0Value29 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value29 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value24 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value24 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value29);
-        call.leave(v1, v1Value24);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x14);
         call.leave(a1, 0xa);
         call.leave(a3, 0x10);
@@ -2093,12 +2074,11 @@ level4C:
     call.leave(v1, 0x250000);
 level4D:
     {
-        const uint32_t v0Value30 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value30 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value25 = call.reg(v1) - 0x3860;
         // type: v1Value25 GameData 0x17aa0
-        call.leave(v0, v0Value30);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value25);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2146,12 +2126,11 @@ level7:
     if (call.reg64(a0) != call.reg64(v0))
         goto level7D;
     {
-        const uint32_t v0Value33 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value33 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value27 = call.reg(v1) - 0x3860;
         // type: v1Value27 GameData 0x17aa0
-        call.leave(v0, v0Value33);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value27);
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
@@ -2173,14 +2152,12 @@ level7Fill1:
     goto adjustForModeHigh;
 level7B:
     {
-        const uint32_t v0Value34 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value34 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value28 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value28 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value34);
-        call.leave(v1, v1Value28);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x14);
         call.leave(a1, 0xa);
         call.leave(a3, 0x10);
@@ -2216,12 +2193,11 @@ level7C:
     call.leave(v1, 0x250000);
 level7D:
     {
-        const uint32_t v0Value35 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value35 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value29 = call.reg(v1) - 0x3860;
         // type: v1Value29 GameData 0x17aa0
-        call.leave(v0, v0Value35);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value29);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2268,12 +2244,11 @@ level8:
     if (call.reg64(a0) != call.reg64(v0))
         goto level8D;
     {
-        const uint32_t v0Value38 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value38 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value31 = call.reg(v1) - 0x3860;
         // type: v1Value31 GameData 0x17aa0
-        call.leave(v0, v0Value38);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value31);
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
@@ -2295,14 +2270,12 @@ level8Fill1:
     goto adjustForModeHigh;
 level8B:
     {
-        const uint32_t v0Value39 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value39 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value32 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value32 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value39);
-        call.leave(v1, v1Value32);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x1e);
         call.leave(a1, 0xf);
         call.leave(a3, 0x10);
@@ -2330,12 +2303,11 @@ level8C:
     call.leave(v1, 0x250000);
 level8D:
     {
-        const uint32_t v0Value40 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value40 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value33 = call.reg(v1) - 0x3860;
         // type: v1Value33 GameData 0x17aa0
-        call.leave(v0, v0Value40);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value33);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2383,12 +2355,11 @@ level9:
     if (call.reg64(a0) != call.reg64(v0))
         goto level9D;
     {
-        const uint32_t v0Value43 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value43 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value35 = call.reg(v1) - 0x3860;
         // type: v1Value35 GameData 0x17aa0
-        call.leave(v0, v0Value43);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value35);
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
@@ -2410,14 +2381,12 @@ level9Fill1:
     goto adjustForModeHigh;
 level9B:
     {
-        const uint32_t v0Value44 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value44 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value36 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value36 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value44);
-        call.leave(v1, v1Value36);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x2d);
         call.leave(a1, 0x16);
         call.leave(a3, 0x10);
@@ -2442,12 +2411,11 @@ level9C:
     call.leave(v1, 0x250000);
 level9D:
     {
-        const uint32_t v0Value45 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value45 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value37 = call.reg(v1) - 0x3860;
         // type: v1Value37 GameData 0x17aa0
-        call.leave(v0, v0Value45);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value37);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2495,12 +2463,11 @@ level10:
     if (call.reg64(a0) != call.reg64(v0))
         goto level10D;
     {
-        const uint32_t v0Value48 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value48 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value39 = call.reg(v1) - 0x3860;
         // type: v1Value39 GameData 0x17aa0
-        call.leave(v0, v0Value48);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value39);
         call.leave(a0, 0x3c);
         call.leave(a1, 0x1e);
@@ -2522,14 +2489,12 @@ level10Fill1:
     goto adjustForModeHigh;
 level10B:
     {
-        const uint32_t v0Value49 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value49 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value40 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value40 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value49);
-        call.leave(v1, v1Value40);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x1e);
         call.leave(a1, 0xf);
         call.leave(a3, 0x10);
@@ -2552,12 +2517,11 @@ level10C:
     call.leave(v1, 0x250000);
 level10D:
     {
-        const uint32_t v0Value50 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value50 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value41 = call.reg(v1) - 0x3860;
         // type: v1Value41 GameData 0x17aa0
-        call.leave(v0, v0Value50);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value41);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2599,12 +2563,11 @@ level11:
         if (call.reg64(a0) != call.reg64(v0))
             goto level11D;
         {
-            const uint32_t v0Value53 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value53 GameData 0x17ae8
             // MAX_REGEN_COUNT;
             const uint32_t v1Value42 = call.reg(v1) - 0x3860;
             // type: v1Value42 GameData 0x17aa0
-            call.leave(v0, v0Value53);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
             call.leave(v1, v1Value42);
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
@@ -2626,14 +2589,12 @@ level11:
         goto setSlot0;
     }
     {
-        const uint32_t v0Value54 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value54 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value43 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value43 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value54);
-        call.leave(v1, v1Value43);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x19);
         call.leave(a1, 0xc);
         call.leave(a3, 0x10);
@@ -2669,12 +2630,11 @@ level11C:
     call.leave(v1, 0x250000);
 level11D:
     {
-        const uint32_t v0Value55 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value55 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value44 = call.reg(v1) - 0x3860;
         // type: v1Value44 GameData 0x17aa0
-        call.leave(v0, v0Value55);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value44);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2721,12 +2681,11 @@ level12:
         if (call.reg64(a0) != call.reg64(v0))
             goto level12D;
         {
-            const uint32_t v0Value58 = sym::MAX_REGEN_COUNT.address;
             // type: v0Value58 GameData 0x17ae8
             // MAX_REGEN_COUNT;
             const uint32_t v1Value45 = call.reg(v1) - 0x3860;
             // type: v1Value45 GameData 0x17aa0
-            call.leave(v0, v0Value58);
+            call.leave(v0, sym::MAX_REGEN_COUNT.address);
             call.leave(v1, v1Value45);
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
@@ -2745,8 +2704,7 @@ level12:
             if (call.checkpoint(32, kLevel12Fill1)) return;
         }
         {
-            const uint64_t v0Value59 = 0x1a0000ull | 0x8000ull;
-            const uint32_t v0Value60 = call.reg(t2) + static_cast<uint32_t>(v0Value59);
+            const uint32_t v0Value60 = call.reg(t2) + 0x1a8000u;
             // type: v0Value60 TheGame 0x1a8000
             call.write<uint32_t>(call.reg(s2) - 0x3818, 0x5au);
             const uint32_t difficulty = fieldAt<&TheGame::difficulty>(v0Value60 + 0x6654);
@@ -2758,14 +2716,12 @@ level12:
         goto setSlot0Mode1;
     }
     {
-        const uint32_t v0Value61 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value61 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value46 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value46 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value61);
-        call.leave(v1, v1Value46);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0xf);
         call.leave(a1, 7);
         call.leave(a3, 0x10);
@@ -2806,12 +2762,11 @@ level12C:
     call.leave(v1, 0x250000);
 level12D:
     {
-        const uint32_t v0Value62 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value62 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value47 = call.reg(v1) - 0x3860;
         // type: v1Value47 GameData 0x17aa0
-        call.leave(v0, v0Value62);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value47);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2859,12 +2814,11 @@ level14:
     if (call.reg64(a0) != call.reg64(v0))
         goto level14D;
     {
-        const uint32_t v0Value65 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value65 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value49 = call.reg(v1) - 0x3860;
         // type: v1Value49 GameData 0x17aa0
-        call.leave(v0, v0Value65);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value49);
         call.leave(a0, 0x32);
         call.leave(a1, 0x1e);
@@ -2886,14 +2840,12 @@ level14Fill1:
     goto adjustForModeHigh;
 level14B:
     {
-        const uint32_t v0Value66 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value66 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value50 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value50 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value66);
-        call.leave(v1, v1Value50);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x1e);
         call.leave(a1, 0xf);
         call.leave(a3, 0x10);
@@ -2921,12 +2873,11 @@ level14C:
     call.leave(v1, 0x250000);
 level14D:
     {
-        const uint32_t v0Value67 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value67 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value51 = call.reg(v1) - 0x3860;
         // type: v1Value51 GameData 0x17aa0
-        call.leave(v0, v0Value67);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value51);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -2973,12 +2924,11 @@ level20:
     if (call.reg64(a0) != call.reg64(v0))
         goto level20D;
     {
-        const uint32_t v0Value70 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value70 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value52 = call.reg(v1) - 0x3860;
         // type: v1Value52 GameData 0x17aa0
-        call.leave(v0, v0Value70);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value52);
         call.leave(a0, 0x2d);
         call.leave(a1, 0x16);
@@ -2997,8 +2947,7 @@ level20Fill1:
         if (call.checkpoint(32, kLevel20Fill1)) return;
     }
     {
-        const uint64_t v0Value71 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value72 = call.reg(t2) + static_cast<uint32_t>(v0Value71);
+        const uint32_t v0Value72 = call.reg(t2) + 0x1a8000u;
         // type: v0Value72 TheGame 0x1a8000
         call.write<uint32_t>(call.reg(s2) - 0x3818, 0x5au);
         const uint32_t gameMode = fieldAt<&TheGame::gameMode>(v0Value72 + 0x6650);
@@ -3023,14 +2972,12 @@ setSlot0Mode1:
     goto adjustForMode;
 level20B:
     {
-        const uint32_t v0Value73 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value73 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value53 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value53 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value73);
-        call.leave(v1, v1Value53);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x3c);
         call.leave(a1, 0x1e);
         call.leave(a3, 0x10);
@@ -3065,12 +3012,11 @@ level20C:
     call.leave(v1, 0x250000);
 level20D:
     {
-        const uint32_t v0Value74 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value74 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value54 = call.reg(v1) - 0x3860;
         // type: v1Value54 GameData 0x17aa0
-        call.leave(v0, v0Value74);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value54);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -3118,12 +3064,11 @@ level15:
     if (call.reg64(a0) != call.reg64(v0))
         goto level15D;
     {
-        const uint32_t v0Value77 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value77 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value56 = call.reg(v1) - 0x3860;
         // type: v1Value56 GameData 0x17aa0
-        call.leave(v0, v0Value77);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value56);
         call.leave(a0, 0x3c);
         call.leave(a1, 0x1e);
@@ -3145,14 +3090,12 @@ level15Fill1:
     goto adjustForModeHigh;
 level15B:
     {
-        const uint32_t v0Value78 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value78 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value57 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value57 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value78);
-        call.leave(v1, v1Value57);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x19);
         call.leave(a1, 0xc);
         call.leave(a3, 0x10);
@@ -3180,12 +3123,11 @@ level15C:
     call.leave(v1, 0x250000);
 level15D:
     {
-        const uint32_t v0Value79 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value79 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value58 = call.reg(v1) - 0x3860;
         // type: v1Value58 GameData 0x17aa0
-        call.leave(v0, v0Value79);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value58);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -3233,12 +3175,11 @@ level16:
     if (call.reg64(a0) != call.reg64(v0))
         goto level16D;
     {
-        const uint32_t v0Value82 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value82 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value60 = call.reg(v1) - 0x3860;
         // type: v1Value60 GameData 0x17aa0
-        call.leave(v0, v0Value82);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value60);
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
@@ -3260,14 +3201,12 @@ level16Fill1:
     goto adjustForModeHigh;
 level16B:
     {
-        const uint32_t v0Value83 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value83 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value61 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value61 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value83);
-        call.leave(v1, v1Value61);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x28);
         call.leave(a1, 0x1e);
         call.leave(a3, 0x10);
@@ -3306,12 +3245,11 @@ level16C:
     call.leave(v1, 0x250000);
 level16D:
     {
-        const uint32_t v0Value84 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value84 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t v1Value62 = call.reg(v1) - 0x3860;
         // type: v1Value62 GameData 0x17aa0
-        call.leave(v0, v0Value84);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
         call.leave(v1, v1Value62);
         call.leave(a0, 0xa);
         call.leave(a1, 5);
@@ -3349,14 +3287,12 @@ level18:
     if (wide(playerCount18) != 1ull)
         goto level18Fill2;
     {
-        const uint32_t v0Value86 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value86 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value63 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value63 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value86);
-        call.leave(v1, v1Value63);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x2d);
         call.leave(a1, 0x16);
         call.leave(a3, 0x10);
@@ -3415,14 +3351,12 @@ level18Fill2:
     goto adjustForMode;
 level13:
     {
-        const uint32_t v0Value88 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value88 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value66 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value66 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value88);
-        call.leave(v1, v1Value66);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x1e);
         call.leave(a1, 0x14);
         call.leave(a3, 0x10);
@@ -3444,14 +3378,12 @@ level13Fill1:
     goto slot8Min60;
 level17:
     {
-        const uint32_t v0Value89 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value89 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value67 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value67 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value89);
-        call.leave(v1, v1Value67);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x1e);
         call.leave(a1, 0x14);
         call.leave(a3, 0x10);
@@ -3484,14 +3416,12 @@ storeSlot8:
     goto adjustForMode;
 levelDefault:
     {
-        const uint32_t v0Value90 = sym::MAX_REGEN_COUNT.address;
         // type: v0Value90 GameData 0x17ae8
         // MAX_REGEN_COUNT;
-        const uint32_t v1Value68 = sym::MIN_REGEN_COUNT.address;
         // type: v1Value68 GameData 0x17aa0
         // MIN_REGEN_COUNT;
-        call.leave(v0, v0Value90);
-        call.leave(v1, v1Value68);
+        call.leave(v0, sym::MAX_REGEN_COUNT.address);
+        call.leave(v1, sym::MIN_REGEN_COUNT.address);
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
         call.leave(a3, 0x10);
@@ -3525,14 +3455,13 @@ adjustForModeHigh:
             goto applyMultiplier;
     }
     {
-        const uint32_t a2Value12 = sym::MAX_REGEN_COUNT.address;
         // type: a2Value12 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t a1Value4 = call.reg(v1) - 0x3860;
         // type: a1Value4 GameData 0x17aa0
         call.leave(a0, 0x64);
         call.leave(a1, a1Value4);
-        call.leave(a2, a2Value12);
+        call.leave(a2, sym::MAX_REGEN_COUNT.address);
         call.leave(a3, 0x10);
         call.leave(t0, 0);
         call.leave(t1, 0x4b);
@@ -3574,30 +3503,26 @@ maxScaled:
 applyMultiplier:
     {
         f[0] = 0x3f800000u;
-        const uint32_t a2Value13 = sym::MAX_REGEN_COUNT.address;
         // type: a2Value13 GameData 0x17ae8
         // MAX_REGEN_COUNT;
         sdata->regenMultiplier = f[0];
         f[2] = f[0];
         // tweakMaxRegenCount;
-        const uint32_t t1Value6 = sym::tweakMaxRegenCount.address;
         // type: t1Value6 GameBss 0x20e8
         // tweakMinRegenCount;
-        const uint32_t v1Value69 = sym::tweakMinRegenCount.address;
         // type: v1Value69 GameBss 0x20a0
         const uint64_t s7Value2 = call.reg64(s7);
         const uint64_t s6Value2 = call.reg64(s6);
-        const uint32_t a1Value5 = sym::MIN_REGEN_COUNT.address;
         // type: a1Value5 GameData 0x17aa0
         // MIN_REGEN_COUNT;
         call.leave(at, 0x3f800000);
-        call.leave(v1, v1Value69);
+        call.leave(v1, sym::tweakMinRegenCount.address);
         call.leave64(a0, s6Value2);
-        call.leave(a1, a1Value5);
-        call.leave(a2, a2Value13);
+        call.leave(a1, sym::MIN_REGEN_COUNT.address);
+        call.leave(a2, sym::MAX_REGEN_COUNT.address);
         call.leave(a3, 0x10);
         call.leave64(t0, s7Value2);
-        call.leave(t1, t1Value6);
+        call.leave(t1, sym::tweakMaxRegenCount.address);
         call.leave(t2, 0x3c);
     }
     while (true)
@@ -3724,8 +3649,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
             goto place;
     }
     {
-        const uint64_t v1Value = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value3 = call.reg(v0) + static_cast<uint32_t>(v1Value);
+        const uint32_t v0Value3 = call.reg(v0) + 0x1a8000u;
         gameMode = fieldAt<&TheGame::gameMode>(v0Value3 + 0x6650);
         call.leave(v0, v0Value3);
         call.leave(v1, gameMode);
@@ -3752,8 +3676,7 @@ checkUnlock:
         const uint32_t shell = sdata->shell;
         const uint32_t unlockLevelPair = a0Value2 + v1Value2;
         const uint32_t first = as<UnlockLevelPair>(unlockLevelPair)->first;
-        const uint64_t v0Value4 = 0x10000ull | 0xa1ccull;
-        const uint32_t a1Value3 = shell + static_cast<uint32_t>(v0Value4);
+        const uint32_t a1Value3 = shell + 0x1a1ccu;
         const uint32_t v1Value3 = first << 2;
         const uint32_t a1Value4 = a1Value3 + v1Value3;
         const uint32_t levelLocked = element<&ShellInfo::levelLocked>(a1Value4);
@@ -4052,17 +3975,15 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
             const uint32_t a1Value = call.reg(a3) + 0x2228;
             const uint32_t a0Value = call.reg(a3) + 0x21e4;
             // tweakMaxRegenCount;
-            const uint32_t t0Value = sym::tweakMaxRegenCount.address;
             // type: t0Value GameBss 0x20e8
             // tweakMinRegenCount;
-            const uint32_t v1Value = sym::tweakMinRegenCount.address;
             // type: v1Value GameBss 0x20a0
-            call.leave(v1, v1Value);
+            call.leave(v1, sym::tweakMinRegenCount.address);
             call.leave(a0, a0Value);
             call.leave(a1, a1Value);
             call.leave(a2, a2Value);
             call.leave(a3, 0x10);
-            call.leave(t0, t0Value);
+            call.leave(t0, sym::tweakMaxRegenCount.address);
             call.leave(t1, 0x3c);
         }
         while (true)
@@ -4093,10 +4014,8 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     {
         f[0] = 0x42700000u;
         // tweakMaxRegenCount;
-        const uint32_t t3Value = sym::tweakMaxRegenCount.address;
         // type: t3Value GameBss 0x20e8
         f[0] = bozo::fmul(ctx, f[3], f[0]);
-        const uint32_t t1Value = sym::MAX_REGEN_COUNT.address;
         // type: t1Value GameData 0x17ae8
         // MAX_REGEN_COUNT;
         const uint32_t t0Value2 = call.reg(a3) + 0x21a0;
@@ -4105,22 +4024,20 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
         const uint32_t t2Value = f[1];
         const uint32_t a0Value2 = call.reg(a3) + 0x21e4;
         // tweakMinRegenCount;
-        const uint32_t v1Value2 = sym::tweakMinRegenCount.address;
         // type: v1Value2 GameBss 0x20a0
-        const uint32_t a1Value2 = sym::MIN_REGEN_COUNT.address;
         // type: a1Value2 GameData 0x17aa0
         // MIN_REGEN_COUNT;
         f[2] = f[3];
         call.leave(at, 0x42700000);
-        call.leave(v1, v1Value2);
+        call.leave(v1, sym::tweakMinRegenCount.address);
         call.leave(a0, a0Value2);
-        call.leave(a1, a1Value2);
+        call.leave(a1, sym::MIN_REGEN_COUNT.address);
         call.leave(a2, a2Value2);
         call.leave(a3, 0x10);
         call.leave(t0, t0Value2);
-        call.leave(t1, t1Value);
+        call.leave(t1, sym::MAX_REGEN_COUNT.address);
         call.leave(t2, t2Value);
-        call.leave(t3, t3Value);
+        call.leave(t3, sym::tweakMaxRegenCount.address);
     }
     while (true)
     {
@@ -4623,8 +4540,7 @@ specialFullMessage:
             goto randomSpecial;
     }
     {
-        const uint64_t v0Value18 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value19 = call.reg(a1) + static_cast<uint32_t>(v0Value18);
+        const uint32_t v0Value19 = call.reg(a1) + 0x1a8000u;
         // type: v0Value19 TheGame 0x1a8000
         gameMode = fieldAt<&TheGame::gameMode>(v0Value19 + 0x6650);
         call.leave(v0, 4);
@@ -4785,8 +4701,7 @@ healthRestored:
 kindUnlock10:
     {
         const uint32_t game3 = sdata->game;
-        const uint64_t v0Value24 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value8 = game3 + static_cast<uint32_t>(v0Value24);
+        const uint32_t v1Value8 = game3 + 0x1a8000u;
         // type: v1Value8 TheGame 0x1a8000
         gameMode2 = fieldAt<&TheGame::gameMode>(v1Value8 + 0x6650);
         call.leave(v0, 4);
@@ -4807,20 +4722,18 @@ kindUnlock10:
         goto sound;
     {
         const uint32_t shell = sdata->shell;
-        const uint64_t v0Value25 = 0x10000ull | 0x8000ull;
-        const uint32_t v1Value9 = shell + static_cast<uint32_t>(v0Value25);
+        const uint32_t v1Value9 = shell + 0x18000u;
         // type: v1Value9 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(v1Value9 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value9 + 0x221c) = 0;
-        call.leave64(v0, v0Value25);
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value9);
     }
     goto taken;
 kindUnlock11:
     {
         const uint32_t game4 = sdata->game;
-        const uint64_t v0Value26 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value10 = game4 + static_cast<uint32_t>(v0Value26);
+        const uint32_t v1Value10 = game4 + 0x1a8000u;
         // type: v1Value10 TheGame 0x1a8000
         gameMode3 = fieldAt<&TheGame::gameMode>(v1Value10 + 0x6650);
         call.leave(v0, 4);
@@ -4841,21 +4754,19 @@ kindUnlock11:
         goto sound;
     {
         const uint32_t shell2 = sdata->shell;
-        const uint64_t v0Value27 = 0x10000ull | 0x8000ull;
-        const uint32_t v1Value11 = shell2 + static_cast<uint32_t>(v0Value27);
+        const uint32_t v1Value11 = shell2 + 0x18000u;
         // type: v1Value11 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(v1Value11 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value11 + 0x21dc) = 0;
         element<&ShellInfo::levelLocked>(v1Value11 + 0x2200) = 0;
-        call.leave64(v0, v0Value27);
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value11);
     }
     goto taken;
 kindUnlock12:
     {
         const uint32_t game5 = sdata->game;
-        const uint64_t v0Value28 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value12 = game5 + static_cast<uint32_t>(v0Value28);
+        const uint32_t v1Value12 = game5 + 0x1a8000u;
         // type: v1Value12 TheGame 0x1a8000
         gameMode4 = fieldAt<&TheGame::gameMode>(v1Value12 + 0x6650);
         call.leave(v0, 4);
@@ -4876,20 +4787,18 @@ kindUnlock12:
         goto sound;
     {
         const uint32_t shell3 = sdata->shell;
-        const uint64_t v0Value29 = 0x10000ull | 0x8000ull;
-        const uint32_t v1Value13 = shell3 + static_cast<uint32_t>(v0Value29);
+        const uint32_t v1Value13 = shell3 + 0x18000u;
         // type: v1Value13 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(v1Value13 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value13 + 0x21f8) = 0;
-        call.leave64(v0, v0Value29);
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value13);
     }
     goto taken;
 kindUnlock13:
     {
         const uint32_t game6 = sdata->game;
-        const uint64_t v0Value30 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value14 = game6 + static_cast<uint32_t>(v0Value30);
+        const uint32_t v1Value14 = game6 + 0x1a8000u;
         // type: v1Value14 TheGame 0x1a8000
         gameMode5 = fieldAt<&TheGame::gameMode>(v1Value14 + 0x6650);
         call.leave(v0, 4);
@@ -4910,20 +4819,18 @@ kindUnlock13:
         goto sound;
     {
         const uint32_t shell4 = sdata->shell;
-        const uint64_t v0Value31 = 0x10000ull | 0x8000ull;
-        const uint32_t v1Value15 = shell4 + static_cast<uint32_t>(v0Value31);
+        const uint32_t v1Value15 = shell4 + 0x18000u;
         // type: v1Value15 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(v1Value15 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value15 + 0x21e8) = 0;
-        call.leave64(v0, v0Value31);
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value15);
     }
     goto taken;
 kindUnlock14:
     {
         const uint32_t game7 = sdata->game;
-        const uint64_t v0Value32 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value16 = game7 + static_cast<uint32_t>(v0Value32);
+        const uint32_t v1Value16 = game7 + 0x1a8000u;
         // type: v1Value16 TheGame 0x1a8000
         gameMode6 = fieldAt<&TheGame::gameMode>(v1Value16 + 0x6650);
         call.leave(v0, 4);
@@ -4944,20 +4851,18 @@ kindUnlock14:
         goto sound;
     {
         const uint32_t shell5 = sdata->shell;
-        const uint64_t v0Value33 = 0x10000ull | 0x8000ull;
-        const uint32_t v1Value17 = shell5 + static_cast<uint32_t>(v0Value33);
+        const uint32_t v1Value17 = shell5 + 0x18000u;
         // type: v1Value17 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(v1Value17 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value17 + 0x21f0) = 0;
-        call.leave64(v0, v0Value33);
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value17);
     }
     goto taken;
 kindUnlock15:
     {
         const uint32_t game8 = sdata->game;
-        const uint64_t v0Value34 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value18 = game8 + static_cast<uint32_t>(v0Value34);
+        const uint32_t v1Value18 = game8 + 0x1a8000u;
         // type: v1Value18 TheGame 0x1a8000
         gameMode7 = fieldAt<&TheGame::gameMode>(v1Value18 + 0x6650);
         call.leave(v0, 4);
@@ -4978,20 +4883,18 @@ kindUnlock15:
         goto sound;
     {
         const uint32_t shell6 = sdata->shell;
-        const uint64_t v0Value35 = 0x10000ull | 0x8000ull;
-        const uint32_t v1Value19 = shell6 + static_cast<uint32_t>(v0Value35);
+        const uint32_t v1Value19 = shell6 + 0x18000u;
         // type: v1Value19 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(v1Value19 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value19 + 0x21d8) = 0;
-        call.leave64(v0, v0Value35);
+        call.leave64(v0, 0x18000ull);
         call.leave(v1, v1Value19);
     }
     goto taken;
 kindUnlock16:
     {
         const uint32_t game9 = sdata->game;
-        const uint64_t v0Value36 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v1Value20 = game9 + static_cast<uint32_t>(v0Value36);
+        const uint32_t v1Value20 = game9 + 0x1a8000u;
         // type: v1Value20 TheGame 0x1a8000
         gameMode8 = fieldAt<&TheGame::gameMode>(v1Value20 + 0x6650);
         call.leave(v0, 4);
@@ -5012,12 +4915,11 @@ kindUnlock16:
         goto sound;
     {
         const uint32_t shell7 = sdata->shell;
-        const uint64_t v0Value37 = 0x10000ull | 0x8000ull;
-        const uint32_t v1Value21 = shell7 + static_cast<uint32_t>(v0Value37);
+        const uint32_t v1Value21 = shell7 + 0x18000u;
         // type: v1Value21 ShellInfo 0x18000
         fieldAt<&ShellInfo::unlockPending>(v1Value21 + 0x2188) = call.reg(a0);
         element<&ShellInfo::levelLocked>(v1Value21 + 0x2204) = 0;
-        call.leave64(v0, v0Value37);
+        call.leave64(v0, 0x18000ull);
     }
 taken:
     call.leave(v1, as<PickupsTakeHitFrame>(call.sp())->taken);

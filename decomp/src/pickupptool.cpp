@@ -93,10 +93,8 @@ afterRead:
     if (wide(version) != v0Value2)
     {
         {
-            const uint32_t a0Value2 = 0x4e0000u + 0x76e8;
-            const uint64_t a2Value = 0x8150000ull | 0x2000ull;
-            call.leave(a0, a0Value2);
-            call.leave64(a2, a2Value);
+            call.leave(a0, 0x4e76e8u);
+            call.leave64(a2, 0x8152000ull);
         }
         if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
     afterReport:
@@ -106,8 +104,7 @@ afterRead:
     {
         {
             count = as<PickupPointFile>(0x900000u)->count;
-            const uint64_t s0Value = 0x900000ull | 0x8ull;
-            call.leave64(s0, s0Value);
+            call.leave64(s0, 0x900008ull);
             call.leave(s1, 0);
             call.leave(s3, count);
         }

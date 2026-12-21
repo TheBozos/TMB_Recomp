@@ -183,10 +183,9 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
     call.leave(a1, as<hierobject>(call.reg(a1))->vuData);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     {
-        const uint32_t v0Value = 0x250000u + 0x5cb0;
         // shadowVpCopy;
-        const uint32_t v1Value = call.reg(v1) + v0Value;
-        call.leave(v0, v0Value);
+        const uint32_t v1Value = call.reg(v1) + sym::shadowVpCopy.address;
+        call.leave(v0, sym::shadowVpCopy.address);
         call.leave(v1, v1Value);
         call.leave(a0, 0x13);
     }
@@ -318,9 +317,8 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
             call.leave(v0, 0x250000);
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, 0x140u));
             {
-                const uint32_t v0Value3 = 0x250000u + 0x7ab0;
                 // shadowRockyObj;
-                const uint32_t v0Value4 = a3Value + v0Value3;
+                const uint32_t v0Value4 = a3Value + sym::shadowRockyObj.address;
                 // shadow2ndCopy;
                 element<&GameData::shadowRockyObj>(v0Value4) = firstChild;
                 const uint32_t vuData = as<hierobject>(firstChild)->vuData;
@@ -458,9 +456,8 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
             call.leave(v0, 0x250000);
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, carId, 0x140u));
             {
-                const uint32_t v0Value3 = 0x250000u + 0x7b00;
                 // shadowMinionObj;
-                const uint32_t v0Value4 = a3Value + v0Value3;
+                const uint32_t v0Value4 = a3Value + sym::shadowMinionObj.address;
                 // shadow2ndMinionCopy;
                 element<&GameData::shadowMinionObj>(v0Value4) = hierhead2;
                 const uint32_t word4 = as<hierhead>(hierhead2)->word4;
@@ -609,18 +606,16 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
             call.leave(a1, 0x250000);
             call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, carId, 0x140u));
             {
-                const uint32_t a0Value = 0x250000u + 0x7ad8;
                 // shadowRocky;
                 const uint32_t v0Value = carId << 2;
-                const uint32_t a1Value = 0x250000u + 0x7ab0;
                 // shadowRockyObj;
-                const uint32_t a0Value2 = v0Value + a0Value;
+                const uint32_t a0Value2 = v0Value + sym::shadowRocky.address;
                 const uint32_t turretNode_1ec8 = as<Vehicle>(self)->turretNode_1ec8;
-                const uint32_t v0Value2 = v0Value + a1Value;
+                const uint32_t v0Value2 = v0Value + sym::shadowRockyObj.address;
                 call.leave(v0, v0Value2);
                 call.leave(v1, sym::shadow2ndCopy.address);
                 call.leave(a0, a0Value2);
-                call.leave(a1, a1Value);
+                call.leave(a1, sym::shadowRockyObj.address);
                 call.leave(a2, turretNode_1ec8);
             }
             goto secondShadow;
@@ -639,14 +634,12 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     call.leave(a1, 0x250000);
     call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, carId2, 0x140u));
     {
-        const uint32_t a0Value3 = 0x250000u + 0x7b28;
         // shadowMinion;
         const uint32_t v0Value3 = carId2 << 2;
-        const uint32_t a1Value2 = 0x250000u + 0x7b00;
         // shadowMinionObj;
-        const uint32_t a0Value4 = v0Value3 + a0Value3;
+        const uint32_t a0Value4 = v0Value3 + sym::shadowMinion.address;
         const uint32_t turretNode_1ec82 = as<Vehicle>(self)->turretNode_1ec8;
-        const uint32_t v0Value4 = v0Value3 + a1Value2;
+        const uint32_t v0Value4 = v0Value3 + sym::shadowMinionObj.address;
         call.leave(v0, v0Value4);
         call.leave(v1, sym::shadow2ndMinionCopy.address);
         call.leave(a0, a0Value4);
@@ -674,13 +667,12 @@ copyMatrix:
     call.leave(s5, call.sp() + offsetof(VehicleShadowUpdateFrame, shadowMatrix));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x140u));
     {
-        const uint32_t v0Value5 = 0x250000u + 0x5cb0;
         // shadowVpCopy;
         const uint32_t shadowNode = as<Vehicle>(self)->shadowNode;
         const uint64_t s5Value = call.reg64(s5);
         const uint32_t shadowCs = as<Vehicle>(self)->shadowCs;
         const uint32_t a0Value5 = self + 0xd0;
-        const uint32_t s2Value = call.reg(v1) + v0Value5;
+        const uint32_t s2Value = call.reg(v1) + sym::shadowVpCopy.address;
         call.leave(a0, a0Value5);
         call.leave(a2, 3);
         call.leave64(t0, s5Value);
@@ -756,8 +748,7 @@ place:
     }
     {
         const uint32_t game = sdata->game;
-        const uint64_t v0Value6 = 0x1a0000ull | 0x8000ull;
-        const uint32_t v0Value7 = game + static_cast<uint32_t>(v0Value6);
+        const uint32_t v0Value7 = game + 0x1a8000u;
         gameMode = fieldAt<&TheGame::gameMode>(v0Value7 + 0x6650);
         call.leave(v0, 0x1b0000);
         call.leave(v1, gameMode);

@@ -246,35 +246,34 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     // type: a0 HierHeadRef
     {
         const uint32_t head = as<HierHeadRef>(call.reg(a0))->head;
-        const uint32_t hierScratchpad2 = 0x70000000u;
         // type: hierScratchpad2 HierScratchpad
-        as<HierScratchpad>(hierScratchpad2)->savedF20 = f[20];
-        as<HierScratchpad>(hierScratchpad2)->savedF21 = f[21];
-        as<HierScratchpad>(hierScratchpad2)->savedF22 = f[22];
-        as<HierScratchpad>(hierScratchpad2)->savedS5 = call.reg64(s5);
+        as<HierScratchpad>(0x70000000u)->savedF20 = f[20];
+        as<HierScratchpad>(0x70000000u)->savedF21 = f[21];
+        as<HierScratchpad>(0x70000000u)->savedF22 = f[22];
+        as<HierScratchpad>(0x70000000u)->savedS5 = call.reg64(s5);
         f[21] = 0;
-        as<HierScratchpad>(hierScratchpad2)->savedS0 = call.reg64(s0);
-        as<HierScratchpad>(hierScratchpad2)->vu1Context = call.reg(a1);
-        call.write<uint64_t>(hierScratchpad2 + 0x228, call.reg64(s1));
+        as<HierScratchpad>(0x70000000u)->savedS0 = call.reg64(s0);
+        as<HierScratchpad>(0x70000000u)->vu1Context = call.reg(a1);
+        call.write<uint64_t>(0x70000000u + 0x228, call.reg64(s1));
         f[22] = 0x3f800000u;
-        call.write<uint64_t>(hierScratchpad2 + 0x230, call.reg64(s2));
-        call.write<uint64_t>(hierScratchpad2 + 0x238, call.reg64(s3));
-        as<HierScratchpad>(hierScratchpad2)->savedS4 = call.reg64(s4);
-        call.write<uint32_t>(hierScratchpad2 + 0x210, call.reg(ra));
-        const uint32_t s1Value = hierScratchpad2 + 0x2000;
-        as<HierScratchpad>(hierScratchpad2)->counter = 0;
-        as<HierScratchpad>(hierScratchpad2)->limit0 = 0x9990000u;
-        const uint32_t defaultGsCtx = as<HierScratchpad>(hierScratchpad2)->defaultGsCtx;
-        as<HierScratchpad>(hierScratchpad2)->savedS7 = call.reg64(s7);
+        call.write<uint64_t>(0x70000000u + 0x230, call.reg64(s2));
+        call.write<uint64_t>(0x70000000u + 0x238, call.reg64(s3));
+        as<HierScratchpad>(0x70000000u)->savedS4 = call.reg64(s4);
+        call.write<uint32_t>(0x70000000u + 0x210, call.reg(ra));
+        const uint32_t s1Value = 0x70000000u + 0x2000;
+        as<HierScratchpad>(0x70000000u)->counter = 0;
+        as<HierScratchpad>(0x70000000u)->limit0 = 0x9990000u;
+        const uint32_t defaultGsCtx = as<HierScratchpad>(0x70000000u)->defaultGsCtx;
+        as<HierScratchpad>(0x70000000u)->savedS7 = call.reg64(s7);
         f[20] = f[21];
-        as<HierScratchpad>(hierScratchpad2)->savedS6 = call.reg64(s6);
-        hierExtraBlock = as<HierScratchpad>(hierScratchpad2)->extraBlock;
+        as<HierScratchpad>(0x70000000u)->savedS6 = call.reg64(s6);
+        hierExtraBlock = as<HierScratchpad>(0x70000000u)->extraBlock;
         // type: hierExtraBlock HierExtraBlock
-        as<HierScratchpad>(hierScratchpad2)->limit1 = 0;
+        as<HierScratchpad>(0x70000000u)->limit1 = 0;
         call.leave(t0, hierExtraBlock);
         call.leave(t1, 1);
         call.leave(t2, 0x3f800000);
-        call.leave(s0, hierScratchpad2);
+        call.leave(s0, 0x70000000u);
         call.leave(s1, s1Value);
         call.leave(s2, 0x0u);
         call.leave(s3, 0x0u);

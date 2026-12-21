@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
@@ -730,7 +731,8 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     {
         kPlayBlimpExplosion = 0x1859c8, kSetCarOnFire = 0x1b0560, kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleKillFx = 0x1e70b0, kSmoothEasyIn = 0x1ee1c8, kRand21d228 = 0x21d228, kAfterHdHatTest = 0x10ee5c, kAfterSmoothEasyIn = 0x10ee8c, kAfterMathfRotMatrixRPH = 0x10eecc, kAfterTransform1 = 0x10eee0, kAfterMathfAddVector1 = 0x10eef4, kAfterMathfRand = 0x10ef18, kAfterRand = 0x10ef28, kAfterMathfRandf1 = 0x10ef70, kAfterMathfRandf2 = 0x10ef88, kAfterTransform2 = 0x10efa0, kAfterMathfAddVector2 = 0x10efb4, kAfterMathfRandf3 = 0x10efcc, kAfterParticleCreateFx1 = 0x10efe4, kAfterPlayBlimpExplosion = 0x10effc, kAfterMathfManhatDist2D1 = 0x10f040, kAfterSetCarOnFire1 = 0x10f058, kAfterMathfManhatDist2D2 = 0x10f0a8, kAfterSetCarOnFire2 = 0x10f0c0, kAfterParticleCreateFx2 = 0x10f0fc, kAfterParticleKillFx = 0x10f104, kAfterMathfSetFVector1 = 0x10f12c, kAfterMathfSetFVector2 = 0x10f144, kAfterMathfSetFVector3 = 0x10f15c, kAfterMathfCopyVector = 0x10f16c, kNextCar = 0x10f020, kNextCar2 = 0x10f088
     };
-    uint32_t gameHighPart = call.reg(s4); // what s4 holds (a resume re-enters here)
+    const RegVar gameHighOffset{call, s4}; // s4
+    uint32_t gameHighPart = gameHighOffset; // what s4 holds (a resume re-enters here)
     uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t blimpSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -976,8 +978,8 @@ afterHdHatTest:
             {
                 f[20] = 0x43160000u;
                 call.leave(at, 0x43160000);
-                call.leave(s4, 0x1b0000);
-                gameHighPart = call.reg(s4);
+                gameHighOffset = 0x1b0000;
+                gameHighPart = gameHighOffset;
             }
             while (true)
             {
@@ -1033,8 +1035,8 @@ afterHdHatTest:
         {
             f[20] = 0x43160000u;
             call.leave(at, 0x43160000);
-            call.leave(s4, 0x1b0000);
-            gameHighPart = call.reg(s4);
+            gameHighOffset = 0x1b0000;
+            gameHighPart = gameHighOffset;
         }
         while (true)
         {

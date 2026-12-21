@@ -5,6 +5,7 @@
 using tmb::decomp::records::HeliPointFile;
 using tmb::decomp::records::HeliPointGrid;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
@@ -49,9 +50,10 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
     {
         kRegen = 0x139390, kFormatFilename = 0x162b48, kGetLevelName = 0x162d68, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kAfterGetLevelName = 0x1395b0, kAfterFormatFilename = 0x1395c8, kAfterRead = 0x1395d4, kAfterReportMissing = 0x1395ec, kAfterReportVersion = 0x139628, kAfterCopyPoints = 0x139670, kAfterCopyRow = 0x139690, kAfterCopyGrid = 0x1396a4, kAfterRegen = 0x1396dc, kNextHeli = 0x1396b0
     };
+    const RegVar heliCursor{call, s3}; // s3
     uint32_t heliPointsAtSaved = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t livesTableAtSaved = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t helicopter = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t helicopter = heliCursor; // what s3 holds (a resume re-enters here)
     uint32_t widthSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t heightSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -152,8 +154,8 @@ checkVersion:
             livesTableAtSaved = call.reg(s5);
         }
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(pointCountByte), 0x30u));
-        call.leave(s3, heliPointsAtSaved + 0x630);
-        helicopter = call.reg(s3);
+        heliCursor = heliPointsAtSaved + 0x630;
+        helicopter = heliCursor;
         call.leave(s0, call.reg(v0) + static_cast<uint32_t>(fileRecordsAt));
         if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints, {argIn64(a2, call.reg64(v0))})) return;
     afterCopyPoints:
@@ -203,8 +205,8 @@ checkVersion:
                 }
                 if (call.callGuest(8, kRegen, kAfterRegen)) return;
             afterRegen:
-                call.leave(s3, helicopter + 0x100);
-                helicopter = call.reg(s3);
+                heliCursor = helicopter + 0x100;
+                helicopter = heliCursor;
                 if (call.reg64(s0) == 0)
                     break;
                 if (call.checkpoint(32, kNextHeli)) return;

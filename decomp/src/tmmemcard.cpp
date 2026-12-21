@@ -3,6 +3,7 @@
 #include "records/TwistedMemoryCard.h"
 #include <bit>
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::TwistedMemoryCard;
 using tmb::decomp::argIn64;
@@ -629,6 +630,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
     };
     constexpr memo_Records kRecords{0x14, 0x4, 6, 0x18c6ac, 0x18c6d0, 0x18c6f4};
     constexpr uint32_t kFrame = 0xd0;
+    const RegVar memCard{call, s3}; // s3
     auto *ctx = call.ctx;
     bool summed = false;
     switch (call.from)
@@ -659,7 +661,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
         const bool ready = call.reg64(v0) == 1;
         call.leave(v1, 1);
         call.leave(v0, 0);
-        if (!ready || as<TwistedMemoryCard>(call.reg(s3))->initWanted != 0)
+        if (!ready || as<TwistedMemoryCard>(memCard)->initWanted != 0)
             goto out;
         call.leave(s0, sym::MemoryCard_m_directoryName);
         call.leave(s1, call.sp() + 0x10);
@@ -680,7 +682,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
             return;
         [[fallthrough]];
     case kOpened:
-        fd = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->fd);
+        fd = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->fd);
         call.leave(v0, fd);
         call.move(a0, s3);
         if (static_cast<int32_t>(fd) < 0)
@@ -689,7 +691,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
             return;
         [[fallthrough]];
     case kHeader:
-        result = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
+        result = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->result);
         call.leave(v1, result);
         call.leave(v0, 0);
         if (static_cast<int32_t>(result) < 0)
@@ -705,7 +707,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
             return;
         [[fallthrough]];
     case kRead:
-        result2 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
+        result2 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->result);
         call.leave(v1, result2);
         call.leave(v0, 0);
         if (static_cast<int32_t>(result2) < 0)
@@ -714,7 +716,7 @@ TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRU
             return;
         [[fallthrough]];
     case kClosed:
-        result3 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
+        result3 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->result);
         call.leave(v0, result3);
         if (static_cast<int32_t>(result3) < 0)
             goto failed;
@@ -782,6 +784,8 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
     };
     constexpr memo_Records kRecords{0x24, 0x8, 12, 0x18ca70, 0x18ca90, 0x18cab4};
     constexpr uint32_t kFrame = 0xc0;
+    const RegVar memCard{call, s3}; // s3
+    const RegVar countOut{call, s6}; // s6
     auto *ctx = call.ctx;
     bool summed = false;
     switch (call.from)
@@ -800,7 +804,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         const bool ready = call.reg64(v0) == 1;
         call.leave(v1, 1);
         call.leave(v0, 0);
-        if (!ready || as<TwistedMemoryCard>(call.reg(s3))->initWanted != 0)
+        if (!ready || as<TwistedMemoryCard>(memCard)->initWanted != 0)
             goto out;
         call.leave(s0, call.sp() + 0x10);
         if (call.callGuest(8, memo_kStrcpy, kCopied, {argIn(a1, sym::MemoryCard_m_directoryName), argIn64(a0, call.reg64(s0))}))
@@ -823,14 +827,14 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         call.move(a1, s0);
         if (call.reg64(v0) == 0)
         {
-            as<IntCell>(call.reg(s6))->value = 0;
+            as<IntCell>(countOut)->value = 0;
             goto passed;
         }
         if (call.callGuest(8, memo_kMcOpen, kOpened, {argIn64(a0, call.reg64(s3)), argIn(a2, 1), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kOpened:
-        fd = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->fd);
+        fd = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->fd);
         call.leave(v0, fd);
         call.move(a0, s3);
         if (static_cast<int32_t>(fd) < 0)
@@ -839,7 +843,7 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
             return;
         [[fallthrough]];
     case kHeader:
-        result = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
+        result = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->result);
         call.leave(v1, result);
         call.leave(v0, 0);
         if (static_cast<int32_t>(result) < 0)
@@ -849,12 +853,12 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
         call.move(a0, s3);
         call.move(a1, s1);
         call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, headerCount, kRecords.size));
-        as<IntCell>(call.reg(s6))->value = headerCount;
+        as<IntCell>(countOut)->value = headerCount;
         if (call.callGuest(8, memo_kMcRead, kRead))
             return;
         [[fallthrough]];
     case kRead:
-        result2 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
+        result2 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->result);
         call.leave(v1, result2);
         call.leave(v0, 0);
         if (static_cast<int32_t>(result2) < 0)
@@ -863,11 +867,11 @@ TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDa
             return;
         [[fallthrough]];
     case kClosed:
-        result3 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(call.reg(s3))->result);
+        result3 = std::bit_cast<int32_t>(as<TwistedMemoryCard>(memCard)->result);
         call.leave(v0, result3);
         if (static_cast<int32_t>(result3) < 0)
             goto failed;
-        value2 = std::bit_cast<int32_t>(as<IntCell>(call.reg(s6))->value);
+        value2 = std::bit_cast<int32_t>(as<IntCell>(countOut)->value);
         call.leave(v0, value2);
         call.leave(s2, 0);
         if (wide(value2) == 0)
@@ -1413,6 +1417,10 @@ TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
     {
         kDoesTwistedDirectoryExist = 0x18bd68, kCreateUserDirectory = 0x1dd070, kCheckMemoryCardStatus = 0x1de0d0, kMcSeek = 0x1de310, kMcClose = 0x1deb80, kMcOpen = 0x1debd8, kMcWrite = 0x1dec70, kMcRead = 0x1decb8, kStrcpy = 0x21dcd0, kStrncat = 0x21df20, kStatusChecked = 0x18c06c, kDirectoryChecked = 0x18c094, kDirectoryCreated = 0x18c0bc, kPathDirectory = 0x18c0d8, kPathSlash = 0x18c0ec, kPathName = 0x18c100, kOldOpened = 0x18c13c, kOldRead = 0x18c154, kOldClosed = 0x18c34c, kOpened = 0x18c3a0, kFirstWord = 0x18c3b8, kSecondWord = 0x18c3d0, kUnlocksWritten = 0x18c3f0, kUnlockCountWritten = 0x18c408, kUnlocksSkipped = 0x18c428, kRecordsWritten = 0x18c448, kRecordFlagsWritten = 0x18c460, kClosed = 0x18c474, kMergeMasks = 0x18c1f8, kFail = 0x18c0c4
     };
+    const RegVar movie1Cursor{call, t0}; // t0
+    const RegVar movie2Cursor{call, t1}; // t1
+    const RegVar movie3Cursor{call, t2}; // t2
+    const RegVar byteIndex{call, t3}; // t3
     uint32_t tmGlobalMemCardData = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     switch (call.from)
@@ -1595,47 +1603,47 @@ oldOpened:
             as<TmGlobalMemCardData>(tmGlobalMemCardData)->header = header5;
         }
         call.leave64(t4, as<TwistedMemoryCardSaveGlobalDataFrame>(call.sp())->oldDword40);
-        call.leave(t3, 0);
+        byteIndex = 0;
         call.leave(t7, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldStoryMovie1Mask));
         call.leave(t6, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldStoryMovie2Mask));
         call.leave(t5, call.sp() + offsetof(TwistedMemoryCardSaveGlobalDataFrame, oldStoryMovie3Mask));
-        call.leave(t2, tmGlobalMemCardData + 0x34);
-        call.leave(t1, tmGlobalMemCardData + 0x24);
-        call.leave(t0, tmGlobalMemCardData + 0x14);
+        movie3Cursor = tmGlobalMemCardData + 0x34;
+        movie2Cursor = tmGlobalMemCardData + 0x24;
+        movie1Cursor = tmGlobalMemCardData + 0x14;
         while (true)
         {
     mergeMasks:
             {
-                const uint32_t movie1At = call.reg(t7) + call.reg(t3);
-                const uint32_t storyMovie1Mask = element<&TmGlobalMemCardData::storyMovie1Mask>(call.reg(t0));
+                const uint32_t movie1At = call.reg(t7) + byteIndex;
+                const uint32_t storyMovie1Mask = element<&TmGlobalMemCardData::storyMovie1Mask>(movie1Cursor);
                 const uint32_t movie1Byte = call.read<uint8_t>(movie1At);
-                const uint32_t movie2At = call.reg(t6) + call.reg(t3);
-                const uint32_t movie3At = call.reg(t5) + call.reg(t3);
+                const uint32_t movie2At = call.reg(t6) + byteIndex;
+                const uint32_t movie3At = call.reg(t5) + byteIndex;
                 const uint32_t movie2Byte = call.read<uint8_t>(movie2At);
                 const uint32_t movie3Byte = call.read<uint8_t>(movie3At);
                 const uint64_t storyMovie1Mask2 = wide(storyMovie1Mask) & wide(movie1Byte);
-                element<&TmGlobalMemCardData::storyMovie1Mask>(call.reg(t0)) = static_cast<uint32_t>(storyMovie1Mask2);
-                const uint32_t nextIndex = call.reg(t3) + 1;
-                const uint32_t t0Value = call.reg(t0) + 1;
+                element<&TmGlobalMemCardData::storyMovie1Mask>(movie1Cursor) = static_cast<uint32_t>(storyMovie1Mask2);
+                const uint32_t nextIndex = byteIndex + 1;
+                const uint32_t t0Value = movie1Cursor + 1;
                 indexBelow16 = static_cast<int64_t>(wide(nextIndex)) < 16;
-                const uint32_t storyMovie2Mask = element<&TmGlobalMemCardData::storyMovie2Mask>(call.reg(t1));
+                const uint32_t storyMovie2Mask = element<&TmGlobalMemCardData::storyMovie2Mask>(movie2Cursor);
                 const uint64_t storyMovie2Mask2 = wide(storyMovie2Mask) & wide(movie2Byte);
-                element<&TmGlobalMemCardData::storyMovie2Mask>(call.reg(t1)) = static_cast<uint32_t>(storyMovie2Mask2);
-                const uint32_t t1Value = call.reg(t1) + 1;
-                const uint32_t storyMovie3Mask = element<&TmGlobalMemCardData::storyMovie3Mask>(call.reg(t2));
+                element<&TmGlobalMemCardData::storyMovie2Mask>(movie2Cursor) = static_cast<uint32_t>(storyMovie2Mask2);
+                const uint32_t t1Value = movie2Cursor + 1;
+                const uint32_t storyMovie3Mask = element<&TmGlobalMemCardData::storyMovie3Mask>(movie3Cursor);
                 const uint64_t storyMovie3Mask2 = wide(storyMovie3Mask) & wide(movie3Byte);
-                element<&TmGlobalMemCardData::storyMovie3Mask>(call.reg(t2)) = static_cast<uint32_t>(storyMovie3Mask2);
-                const uint32_t t2Value = call.reg(t2) + 1;
+                element<&TmGlobalMemCardData::storyMovie3Mask>(movie3Cursor) = static_cast<uint32_t>(storyMovie3Mask2);
+                const uint32_t t2Value = movie3Cursor + 1;
                 call.leave64(v0, storyMovie3Mask2);
                 call.leave(v1, indexBelow16);
                 call.leave64(a0, storyMovie1Mask2);
                 call.leave(a1, movie1Byte);
                 call.leave(a2, movie2Byte);
                 call.leave(a3, movie3Byte);
-                call.leave(t0, t0Value);
-                call.leave(t1, t1Value);
-                call.leave(t2, t2Value);
-                call.leave(t3, nextIndex);
+                movie1Cursor = t0Value;
+                movie2Cursor = t1Value;
+                movie3Cursor = t2Value;
+                byteIndex = nextIndex;
             }
             if (wide(indexBelow16) == 0)
                 break;

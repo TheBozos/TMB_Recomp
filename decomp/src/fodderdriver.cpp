@@ -4,6 +4,7 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
@@ -805,7 +806,8 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
         kLoop = 0x12c858, kSubtracted = 0x12c874, kForced = 0x12c8ac, kAhead = 0x12c8bc, kSide = 0x12c8d0
     };
     constexpr uint32_t kF20 = 0x60, kF21 = 0x68, kF22 = 0x70, kF23 = 0x78, kF24 = 0x80, kF25 = 0x88;
-    uint32_t occupantCar = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar pathOccupant{call, s0}; // s0
+    uint32_t occupantCar = pathOccupant; // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t floatCell = call.reg(s3); // what s3 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -846,8 +848,8 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             closestDistSq = call.read<uint32_t>(kFarAway);
             const uint64_t driverArg = call.reg64(a0);
             self = static_cast<uint32_t>(driverArg);
-            call.leave(s0, occupant);
-            occupantCar = call.reg(s0);
+            pathOccupant = occupant;
+            occupantCar = pathOccupant;
             call.leave64(s1, driverArg);
         }
         if (occupant == 0)
@@ -970,8 +972,8 @@ TMB_ROUTINE(0x12c7f8, "getClosestCarInPath__12FodderDriverPfP12AttractPoint", ca
             break;
         }
         nextAtPoint = as<Vehicle>(occupantCar)->nextAtPoint;
-        call.leave(s0, nextAtPoint);
-        occupantCar = call.reg(s0);
+        pathOccupant = nextAtPoint;
+        occupantCar = pathOccupant;
         // type: s0 Vehicle
         if (wide(nextAtPoint) == 0)
             break;
@@ -1174,8 +1176,10 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         kLastNormalized = 0x12c764
     };
     constexpr uint32_t kF20 = 0x70;
-    uint32_t linkIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t candidatePoint = call.reg(s5); // what s5 holds (a resume re-enters here)
+    const RegVar tryLink{call, s1}; // s1
+    const RegVar candidateAt{call, s5}; // s5
+    uint32_t linkIndex = tryLink; // what s1 holds (a resume re-enters here)
+    uint32_t candidatePoint = candidateAt; // what s5 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1263,7 +1267,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             call.leave(a1, linkCount(call.reg(a3)) - 1);
             call.leave64(a0, 0);
             call.leave64(s5, 0);
-            candidatePoint = call.reg(s5);
+            candidatePoint = candidateAt;
             if (call.callGuest(8, kMathfRand, kRolled))
                 return;
             [[fallthrough]];
@@ -1273,7 +1277,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             call.leave(a3, next);
             call.leave(s3, linkCount(next));
             call.move(s1, v0);
-            linkIndex = call.reg(s1);
+            linkIndex = tryLink;
             if (call.reg64(s3) == 0)
             {
                 stage = kLast;
@@ -1303,7 +1307,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             if (candidate == current)
                 break;
             call.move(s5, a0);
-            candidatePoint = call.reg(s5);
+            candidatePoint = candidateAt;
             const uint32_t occupant = as<AttractPoint>(candidate)->occupants;
             call.leave(v0, occupant);
             call.move(a2, a3);
@@ -1362,7 +1366,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         }
         call.leave(s3, call.reg(s3) - 1);
         call.move(s1, v0);
-        linkIndex = call.reg(s1);
+        linkIndex = tryLink;
         if (call.reg64(s3) == 0)
         {
             stage = kLast;
@@ -2098,8 +2102,10 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
     {
         kIsIntersectionClear = 0x12cb70, kGetHalfLaneWidth = 0x12cd30, kMathfDotProduct = 0x1da710, kMathfSubVector = 0x1daf28, kHalfLane1 = 0x12c998, kHalfLane2 = 0x12c9a8, kOffset = 0x12ca54, kAcross = 0x12ca68, kFacing = 0x12caa0, kChecked = 0x12cb1c, kCar = 0x12ca18, kLink = 0x12c9d0
     };
-    uint32_t carAtPoint = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar occupantCar{call, s0}; // s0
+    const RegVar linkIndex{call, s2}; // s2
+    uint32_t carAtPoint = occupantCar; // what s0 holds (a resume re-enters here)
+    uint32_t index = linkIndex; // what s2 holds (a resume re-enters here)
     uint32_t fodderDriver2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2141,8 +2147,8 @@ TMB_ROUTINE(0x12c958, "isThreeWayIntersectionClear__12FodderDriverb", calls, non
         call.leave(a1, nextPoint);
         call.leave64(s1, fodderDriver2);
         fodderDriver2Saved = call.reg(s1);
-        call.leave(s2, 0);
-        index = call.reg(s2);
+        linkIndex = 0;
+        index = linkIndex;
         call.leave64(s3, right);
     }
     if (call.callGuest(8, kGetHalfLaneWidth, kHalfLane1)) return;
@@ -2202,13 +2208,13 @@ link:
             goto nextLink;
     }
     occupants = as<AttractPoint>(call.reg(a0))->occupants;
-    call.leave(s0, occupants);
-    carAtPoint = call.reg(s0);
+    occupantCar = occupants;
+    carAtPoint = occupantCar;
     // type: s0 Vehicle
     if (wide(occupants) == 0)
     {
-        call.leave(s2, index + 1);
-        index = call.reg(s2);
+        linkIndex = index + 1;
+        index = linkIndex;
         goto linkCounted;
     }
     {
@@ -2226,8 +2232,8 @@ car:
     call.leave(v1, nextPoint4);
     if (wide(nextPoint4) != call.reg64(a3))
     {
-        call.leave(s0, as<Vehicle>(carAtPoint)->nextAtPoint);
-        carAtPoint = call.reg(s0);
+        occupantCar = as<Vehicle>(carAtPoint)->nextAtPoint;
+        carAtPoint = occupantCar;
         // type: s0 Vehicle
         goto nextCar;
     }
@@ -2236,8 +2242,8 @@ car:
     bozo::fcompare(ctx, bozo::ps2f::lt(speed2, f[24]));
     if (bozo::fcond(ctx))
     {
-        call.leave(s0, as<Vehicle>(carAtPoint)->nextAtPoint);
-        carAtPoint = call.reg(s0);
+        occupantCar = as<Vehicle>(carAtPoint)->nextAtPoint;
+        carAtPoint = occupantCar;
         // type: s0 Vehicle
         goto nextCar;
     }
@@ -2314,8 +2320,8 @@ blocked:
     call.leave(a3, as<FodderDriver>(fodderDriver2Saved)->nextPoint);
 nextCarCounted:
     // type: s0 Vehicle
-    call.leave(s0, as<Vehicle>(carAtPoint)->nextAtPoint);
-    carAtPoint = call.reg(s0);
+    occupantCar = as<Vehicle>(carAtPoint)->nextAtPoint;
+    carAtPoint = occupantCar;
     // type: s0 Vehicle
 nextCar:
     // type: s0 Vehicle
@@ -2329,8 +2335,8 @@ nextCar:
     call.move(t0, a3);
     // type: t0 AttractPoint
 nextLink:
-    call.leave(s2, index + 1);
-    index = call.reg(s2);
+    linkIndex = index + 1;
+    index = linkIndex;
 linkCounted:
     // type: t0 AttractPoint
     {

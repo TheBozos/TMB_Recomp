@@ -4,6 +4,7 @@
 #include "records/GameConst.h"
 using tmb::decomp::records::GameConst;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
@@ -1343,6 +1344,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
     };
+    const RegVar currentGroup{call, a1}; // a1
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     uint32_t &expected = f[0]; // f0
@@ -1377,28 +1379,28 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     }
 level0:
     // type: a1 AttractGroup
-    x = as<AttractGroup>(call.reg(a1))->x;
+    x = as<AttractGroup>(currentGroup)->x;
     actual = x;
     cminus4200 = 0xc5834000u; // -4200.0f
     expected = cminus4200;
     bozo::fcompare(ctx, bozo::ps2f::eq(x, cminus4200));
     if (!bozo::fcond(ctx))
         return;
-    y = as<AttractGroup>(call.reg(a1))->y;
+    y = as<AttractGroup>(currentGroup)->y;
     actual = y;
     call.leave(at, 0xc2820000); // -65.0f
     expected = 0xc2820000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(y, 0xc2820000u));
     if (!bozo::fcond(ctx))
         return;
-    z = as<AttractGroup>(call.reg(a1))->z;
+    z = as<AttractGroup>(currentGroup)->z;
     actual = z;
     call.leave(at, 0x42480000); // 50.0f
     expected = 0x42480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z, 0x42480000u));
     if (!bozo::fcond(ctx))
         return;
-    width = as<AttractGroup>(call.reg(a1))->width;
+    width = as<AttractGroup>(currentGroup)->width;
     actual = width;
     c1290 = 0x44a14000u; // 1290.0f
     expected = c1290;
@@ -1407,28 +1409,28 @@ done:
     return;
 level1:
     // type: a1 AttractGroup
-    x2 = element<&TheGame::attractGroups>(call.reg(a1)).x;
+    x2 = element<&TheGame::attractGroups>(currentGroup).x;
     actual = x2;
     cminus835 = 0xc450c000u; // -835.0f
     expected = cminus835;
     bozo::fcompare(ctx, bozo::ps2f::eq(x2, cminus835));
     if (!bozo::fcond(ctx))
         return;
-    y2 = element<&TheGame::attractGroups>(call.reg(a1)).y;
+    y2 = element<&TheGame::attractGroups>(currentGroup).y;
     actual = y2;
     call.leave(at, 0xc3900000); // -288.0f
     expected = 0xc3900000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(y2, 0xc3900000u));
     if (!bozo::fcond(ctx))
         return;
-    z2 = element<&TheGame::attractGroups>(call.reg(a1)).z;
+    z2 = element<&TheGame::attractGroups>(currentGroup).z;
     actual = z2;
     call.leave(at, 0x42480000); // 50.0f
     expected = 0x42480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z2, 0x42480000u));
     if (!bozo::fcond(ctx))
         return;
-    width2 = element<&TheGame::attractGroups>(call.reg(a1)).width;
+    width2 = element<&TheGame::attractGroups>(currentGroup).width;
     actual = width2;
     c395 = 0x43c58000u; // 395.0f
     expected = c395;
@@ -1436,28 +1438,28 @@ level1:
     return;
 level2:
     // type: a1 AttractGroup
-    x3 = as<AttractGroup>(call.reg(a1))->x;
+    x3 = as<AttractGroup>(currentGroup)->x;
     actual = x3;
     cminus1500 = 0xc4bb8000u; // -1500.0f
     expected = cminus1500;
     bozo::fcompare(ctx, bozo::ps2f::eq(x3, cminus1500));
     if (!bozo::fcond(ctx))
         return;
-    y3 = as<AttractGroup>(call.reg(a1))->y;
+    y3 = as<AttractGroup>(currentGroup)->y;
     actual = y3;
     cminus3740 = 0xc569c000u; // -3740.0f
     expected = cminus3740;
     bozo::fcompare(ctx, bozo::ps2f::eq(y3, cminus3740));
     if (!bozo::fcond(ctx))
         return;
-    z3 = as<AttractGroup>(call.reg(a1))->z;
+    z3 = as<AttractGroup>(currentGroup)->z;
     actual = z3;
     call.leave(at, 0x42f00000); // 120.0f
     expected = 0x42f00000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z3, 0x42f00000u));
     if (!bozo::fcond(ctx))
         return;
-    width3 = as<AttractGroup>(call.reg(a1))->width;
+    width3 = as<AttractGroup>(currentGroup)->width;
     actual = width3;
     call.leave(at, 0x43af0000); // 350.0f
     expected = 0x43af0000u;
@@ -1465,28 +1467,28 @@ level2:
     return;
 level3:
     // type: a1 AttractGroup
-    x4 = as<AttractGroup>(call.reg(a1))->x;
+    x4 = as<AttractGroup>(currentGroup)->x;
     actual = x4;
     call.leave(at, 0xc2bc0000); // -94.0f
     expected = 0xc2bc0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(x4, 0xc2bc0000u));
     if (!bozo::fcond(ctx))
         return;
-    y4 = as<AttractGroup>(call.reg(a1))->y;
+    y4 = as<AttractGroup>(currentGroup)->y;
     actual = y4;
     c2300 = 0x450fc000u; // 2300.0f
     expected = c2300;
     bozo::fcompare(ctx, bozo::ps2f::eq(y4, c2300));
     if (!bozo::fcond(ctx))
         return;
-    z4 = as<AttractGroup>(call.reg(a1))->z;
+    z4 = as<AttractGroup>(currentGroup)->z;
     actual = z4;
     call.leave(at, 0x43000000); // 128.0f
     expected = 0x43000000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z4, 0x43000000u));
     if (!bozo::fcond(ctx))
         return;
-    width4 = as<AttractGroup>(call.reg(a1))->width;
+    width4 = as<AttractGroup>(currentGroup)->width;
     actual = width4;
     call.leave(at, 0x433e0000); // 190.0f
     expected = 0x433e0000u;
@@ -1494,28 +1496,28 @@ level3:
     return;
 level4:
     // type: a1 AttractGroup
-    x5 = as<AttractGroup>(call.reg(a1))->x;
+    x5 = as<AttractGroup>(currentGroup)->x;
     actual = x5;
     cminus1075 = 0xc4866000u; // -1075.0f
     expected = cminus1075;
     bozo::fcompare(ctx, bozo::ps2f::eq(x5, cminus1075));
     if (!bozo::fcond(ctx))
         return;
-    y5 = as<AttractGroup>(call.reg(a1))->y;
+    y5 = as<AttractGroup>(currentGroup)->y;
     actual = y5;
     c1177 = 0x44932000u; // 1177.0f
     expected = c1177;
     bozo::fcompare(ctx, bozo::ps2f::eq(y5, c1177));
     if (!bozo::fcond(ctx))
         return;
-    z5 = as<AttractGroup>(call.reg(a1))->z;
+    z5 = as<AttractGroup>(currentGroup)->z;
     actual = z5;
     call.leave(at, 0x430c0000); // 140.0f
     expected = 0x430c0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z5, 0x430c0000u));
     if (!bozo::fcond(ctx))
         return;
-    width5 = as<AttractGroup>(call.reg(a1))->width;
+    width5 = as<AttractGroup>(currentGroup)->width;
     actual = width5;
     call.leave(at, 0x43870000); // 270.0f
     expected = 0x43870000u;
@@ -1523,28 +1525,28 @@ level4:
     return;
 level5:
     // type: a1 AttractGroup
-    x6 = as<AttractGroup>(call.reg(a1))->x;
+    x6 = as<AttractGroup>(currentGroup)->x;
     actual = x6;
     cminus15002 = 0xc4bb8000u; // -1500.0f
     expected = cminus15002;
     bozo::fcompare(ctx, bozo::ps2f::eq(x6, cminus15002));
     if (!bozo::fcond(ctx))
         return;
-    y6 = as<AttractGroup>(call.reg(a1))->y;
+    y6 = as<AttractGroup>(currentGroup)->y;
     actual = y6;
     c2250 = 0x450ca000u; // 2250.0f
     expected = c2250;
     bozo::fcompare(ctx, bozo::ps2f::eq(y6, c2250));
     if (!bozo::fcond(ctx))
         return;
-    z6 = as<AttractGroup>(call.reg(a1))->z;
+    z6 = as<AttractGroup>(currentGroup)->z;
     actual = z6;
     call.leave(at, 0xc1200000); // -10.0f
     expected = 0xc1200000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z6, 0xc1200000u));
     if (!bozo::fcond(ctx))
         return;
-    width6 = as<AttractGroup>(call.reg(a1))->width;
+    width6 = as<AttractGroup>(currentGroup)->width;
     actual = width6;
     call.leave(at, 0x44870000); // 1080.0f
     expected = 0x44870000u;
@@ -1552,28 +1554,28 @@ level5:
     return;
 level6:
     // type: a1 AttractGroup
-    x7 = as<AttractGroup>(call.reg(a1))->x;
+    x7 = as<AttractGroup>(currentGroup)->x;
     actual = x7;
     call.leave(at, 0x44af0000); // 1400.0f
     expected = 0x44af0000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(x7, 0x44af0000u));
     if (!bozo::fcond(ctx))
         return;
-    y7 = as<AttractGroup>(call.reg(a1))->y;
+    y7 = as<AttractGroup>(currentGroup)->y;
     actual = y7;
     call.leave(at, 0xc4480000); // -800.0f
     expected = 0xc4480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(y7, 0xc4480000u));
     if (!bozo::fcond(ctx))
         return;
-    z7 = as<AttractGroup>(call.reg(a1))->z;
+    z7 = as<AttractGroup>(currentGroup)->z;
     actual = z7;
     call.leave(at, 0x43480000); // 200.0f
     expected = 0x43480000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z7, 0x43480000u));
     if (!bozo::fcond(ctx))
         return;
-    width7 = as<AttractGroup>(call.reg(a1))->width;
+    width7 = as<AttractGroup>(currentGroup)->width;
     actual = width7;
     c425 = 0x43d48000u; // 425.0f
     expected = c425;
@@ -1581,28 +1583,28 @@ level6:
     return;
 level8:
     // type: a1 AttractGroup
-    x8 = element<&TheGame::attractGroups>(call.reg(a1)).x;
+    x8 = element<&TheGame::attractGroups>(currentGroup).x;
     actual = x8;
     call.leave(at, 0x44160000); // 600.0f
     expected = 0x44160000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(x8, 0x44160000u));
     if (!bozo::fcond(ctx))
         return;
-    y8 = element<&TheGame::attractGroups>(call.reg(a1)).y;
+    y8 = element<&TheGame::attractGroups>(currentGroup).y;
     actual = y8;
     call.leave(at, 0xc3c80000); // -400.0f
     expected = 0xc3c80000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(y8, 0xc3c80000u));
     if (!bozo::fcond(ctx))
         return;
-    z8 = element<&TheGame::attractGroups>(call.reg(a1)).z;
+    z8 = element<&TheGame::attractGroups>(currentGroup).z;
     actual = z8;
     call.leave(at, 0x44020000); // 520.0f
     expected = 0x44020000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(z8, 0x44020000u));
     if (!bozo::fcond(ctx))
         return;
-    width8 = element<&TheGame::attractGroups>(call.reg(a1)).width;
+    width8 = element<&TheGame::attractGroups>(currentGroup).width;
     actual = width8;
     call.leave(at, 0x43960000); // 300.0f
     expected = 0x43960000u;
@@ -1610,28 +1612,28 @@ level8:
     return;
 level12:
     // type: a1 AttractGroup
-    x9 = as<AttractGroup>(call.reg(a1))->x;
+    x9 = as<AttractGroup>(currentGroup)->x;
     actual = x9;
     call.leave(at, 0xc2c80000); // -100.0f
     expected = 0xc2c80000u;
     bozo::fcompare(ctx, bozo::ps2f::eq(x9, 0xc2c80000u));
     if (bozo::fcond(ctx))
     {
-        y9 = as<AttractGroup>(call.reg(a1))->y;
+        y9 = as<AttractGroup>(currentGroup)->y;
         actual = y9;
         call.leave(at, 0xc4180000); // -608.0f
         expected = 0xc4180000u;
         bozo::fcompare(ctx, bozo::ps2f::eq(y9, 0xc4180000u));
         if (!bozo::fcond(ctx))
             return;
-        z9 = as<AttractGroup>(call.reg(a1))->z;
+        z9 = as<AttractGroup>(currentGroup)->z;
         actual = z9;
         call.leave(at, 0x420c0000); // 35.0f
         expected = 0x420c0000u;
         bozo::fcompare(ctx, bozo::ps2f::eq(z9, 0x420c0000u));
         if (!bozo::fcond(ctx))
             return;
-        width9 = as<AttractGroup>(call.reg(a1))->width;
+        width9 = as<AttractGroup>(currentGroup)->width;
         actual = width9;
         call.leave(at, 0x43c80000); // 400.0f
         expected = 0x43c80000u;

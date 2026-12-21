@@ -8,6 +8,7 @@
 #include <cstdint>
 
 using tmb::decomp::Call;
+using tmb::decomp::RegVar;
 using tmb::decomp::element;
 using namespace tmb::decomp::frames;
 using tmb::decomp::argIn64;
@@ -81,7 +82,9 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
     {
         kFileCdSearchFile = 0x1c3148, kSceCdDiskReady = 0x2124b8, kSceCdStInit = 0x213070, kSceCdStStart = 0x2130a0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kStrlen = 0x21dde4, kSceSifInitIopHeap = 0x2279c0, kSceSifAllocIopHeap = 0x227a48, kAfterStrlen = 0x1ee910, kAfterSprintf = 0x1ee9c4, kAfterSceSifInitIopHeap = 0x1ee9d8, kAfterSceCdDiskReady = 0x1ee9e8, kAfterSceSifAllocIopHeap = 0x1ee9fc, kAfterSceCdStInit = 0x1eea18, kAfterFileCdSearchFile = 0x1eea24, kAfterPrintf = 0x1eea3c, kAfterSceCdStStart = 0x1eea60, kNextChar = 0x1ee938, kInitIopHeap = 0x1ee9d0, kNotSlash = 0x1ee95c, kCharDone = 0x1ee980, kEmptyName = 0x1ee998, kTerminate = 0x1ee9b0, kAllocIopBuf = 0x1ee9f4, kFound = 0x1eea44, kFinish = 0x1eea64
     };
-    uint32_t outIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar nameBuffer{call, a3}; // a3
+    const RegVar nameOut{call, s0}; // s0
+    uint32_t outIndex = nameOut; // what s0 holds (a resume re-enters here)
     uint32_t nameArgSaved = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t strFile = call.reg(s1); // what s1 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x2a0, {{s2, 0x270}, {s1, 0x260}, {s0, 0x250}, {ra, 0x290}, {s3, 0x280}}); };
@@ -142,8 +145,8 @@ TMB_ROUTINE(0x1ee8d8, "strFileOpen__FP7StrFilePc", calls, none)
             call.leave(v0, 0x500000);
             call.leave(v1, backslashPrefix2);
             call.leave64(a0, text);
-            call.leave(s0, 0);
-            outIndex = call.reg(s0);
+            nameOut = 0;
+            outIndex = nameOut;
             call.leave64(s1, strFileArg);
             call.leave64(s2, nameArg);
             nameArgSaved = call.reg(s2);
@@ -155,7 +158,7 @@ afterStrlen:
     call.leave(t2, 0);
     if (static_cast<int64_t>(call.reg64(t3)) <= 0)
         goto emptyName;
-    call.leave(a3, call.sp() + offsetof(StrFileOpenFrame, discName));
+    nameBuffer = call.sp() + offsetof(StrFileOpenFrame, discName);
     call.leave(t4, 0x500000);
     call.leave(a2, call.sp() + offsetof(StrFileOpenFrame, backslashPrefix));
     call.leave(t0, 0x500000);
@@ -169,13 +172,13 @@ nextChar:
         if (!c)
         {
             {
-                const uint32_t slashAt = call.reg(a3) + outIndex;
+                const uint32_t slashAt = nameBuffer + outIndex;
                 call.write<uint8_t>(slashAt, 0x5cu);
                 const uint32_t nextOut = outIndex + 1;
                 call.leave(v0, 0x5c);
                 call.leave(v1, slashAt);
-                call.leave(s0, nextOut);
-                outIndex = call.reg(s0);
+                nameOut = nextOut;
+                outIndex = nameOut;
             }
             goto charDone;
         }
@@ -184,7 +187,7 @@ notSlash:
     {
         const uint32_t upperChar = call.reg(t1) - 0x20;
         const uint32_t ctypeBase = call.reg(v1) + 0x6211;
-        charAt = call.reg(a3) + outIndex;
+        charAt = nameBuffer + outIndex;
         const uint32_t ctypeAt = call.reg(t1) + ctypeBase;
         const uint32_t nextOut2 = outIndex + 1;
         const uint32_t ctype = element<&GameConst::ctype>(ctypeAt);
@@ -193,8 +196,8 @@ notSlash:
         call.leave(v1, ctypeAt);
         call.leave(a0, upperChar);
         call.leave(a1, charAt);
-        call.leave(s0, nextOut2);
-        outIndex = call.reg(s0);
+        nameOut = nextOut2;
+        outIndex = nameOut;
     }
     if (isLower == 0)
         call.leave64(a0, call.reg64(t1));
@@ -214,7 +217,7 @@ charDone:
             goto nextChar;
         }
     }
-    call.leave(v0, call.reg(a3) + outIndex);
+    call.leave(v0, nameBuffer + outIndex);
     goto terminate;
 emptyName:
     {
@@ -224,7 +227,7 @@ emptyName:
         const uint32_t nameEnd = discNameAt + outIndex;
         call.leave(v0, nameEnd);
         call.leave(a2, prefixAt);
-        call.leave(a3, discNameAt);
+        nameBuffer = discNameAt;
         call.leave(t0, 0x500000);
         call.leave(t4, 0x500000);
         call.leave(s3, cdFileAt);

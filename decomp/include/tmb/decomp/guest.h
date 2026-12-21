@@ -322,4 +322,25 @@ namespace tmb::decomp
         mutable bool jumped = false;
         bool left() const { return ctx->leaving != 0; }
     };
+
+    // A value the original keeps in one register through a routine (a loop counter, a cursor, the object a loop is
+    // on), named: `const RegVar count{call, v0};` then `count` reads the register's low word as call.reg(v0) does,
+    // and `count = x` writes it as call.leave(v0, x) does (sign-extended). Not a copy: it is the register itself, so
+    // any other write of it (leave64, move, a frame's restore, a callee) shows through. It cannot be copied, so
+    // nothing takes it by value by mistake (an `auto` copy, a template deducing RegVar): that would hold the register,
+    // not its value; such a use does not compile, and `static_cast<uint32_t>(x)` is its value.
+    struct RegVar
+    {
+        const Call &call;
+        int r;
+        RegVar(const Call &c, int reg) : call(c), r(reg) {}
+        RegVar(const RegVar &) = delete;
+        operator uint32_t() const { return call.reg(r); }
+        const RegVar &operator=(uint32_t v) const
+        {
+            call.leave(r, v);
+            return *this;
+        }
+        const RegVar &operator=(const RegVar &o) const { return *this = static_cast<uint32_t>(o); }
+    };
 }

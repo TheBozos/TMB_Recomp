@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/ps2float.h"
@@ -273,17 +274,18 @@ TMB_ROUTINE(0x1deb80, "mcClose__10MemoryCard", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kClosed = 0x1deba4, kSynced = 0x1debbc };
+    const RegVar thisCard{call, s0}; // s0
     switch (call.from)
     {
     case 0:
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         call.move(s0, a0);
-        const uint32_t open = call.read<uint32_t>(call.reg(s0) + memp_fileOpen);
+        const uint32_t open = call.read<uint32_t>(thisCard + memp_fileOpen);
         call.leave(v0, open);
         if (open == 0)
             break;
-        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(thisCard + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -294,8 +296,8 @@ TMB_ROUTINE(0x1deb80, "mcClose__10MemoryCard", calls, none)
         [[fallthrough]];
     case kSynced:
         call.leave(v1, 0xffffffffu);
-        call.write<uint32_t>(call.reg(s0) + memp_fileOpen, 0);
-        call.write<uint32_t>(call.reg(s0) + memp_fd, 0xffffffffu);
+        call.write<uint32_t>(thisCard + memp_fileOpen, 0);
+        call.write<uint32_t>(thisCard + memp_fd, 0xffffffffu);
         break;
     default:
         return;
@@ -312,6 +314,7 @@ TMB_ROUTINE(0x1debd8, "mcOpen__10MemoryCardPcib", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kClosed = 0x1dec08, kCloseSynced = 0x1dec20, kOpened = 0x1dec34, kOpenSynced = 0x1dec4c };
+    const RegVar thisCard{call, s0}; // s0
     switch (call.from)
     {
     case 0:
@@ -320,11 +323,11 @@ TMB_ROUTINE(0x1debd8, "mcOpen__10MemoryCardPcib", calls, none)
         call.move(s2, a2);
         call.move(s0, a0);
         call.move(s1, a1);
-        const uint32_t open = call.read<uint32_t>(call.reg(s0) + memp_fileOpen);
+        const uint32_t open = call.read<uint32_t>(thisCard + memp_fileOpen);
         call.leave(v0, open);
         if (open == 0)
             goto reopen;
-        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(thisCard + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -335,17 +338,17 @@ TMB_ROUTINE(0x1debd8, "mcOpen__10MemoryCardPcib", calls, none)
         [[fallthrough]];
     case kCloseSynced:
     reopen:
-        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_port)), argIn64(a2, call.reg64(s1)), argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn64(a3, call.reg64(s2))}))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(thisCard + memp_port)), argIn64(a2, call.reg64(s1)), argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn64(a3, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kOpened:
-        call.leave(a2, call.reg(s0) + memp_fd);
+        call.leave(a2, thisCard + memp_fd);
         if (memp_sync(call, v1, 0xf, call.sp() + 4, kOpenSynced))
             return;
         [[fallthrough]];
     case kOpenSynced:
         call.leave(v1, 1);
-        call.write<uint32_t>(call.reg(s0) + memp_fileOpen, 1);
+        call.write<uint32_t>(thisCard + memp_fileOpen, 1);
         break;
     default:
         return;
@@ -1081,8 +1084,9 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kHeader = 0x1dcdf8, kName = 0x1dce08, kPrinted = 0x1dce18 };
+    const RegVar nameIndex{call, s0}; // s0
     uint32_t nameTable = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t index = nameIndex; // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1091,8 +1095,8 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
         call.move(s3, a2);
         nameTable = call.reg(s3);
         call.move(s1, a1);
-        call.leave(s0, 0);
-        index = call.reg(s0);
+        nameIndex = 0;
+        index = nameIndex;
         if (call.callGuest(8, memp_printf, kHeader))
             return;
         [[fallthrough]];
@@ -1106,8 +1110,8 @@ TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
     name:
         call.leave(a0, memp_strLine);
         call.leave(a1, nameTable + call.reg(a1));
-        call.leave(s0, index + 1);
-        index = call.reg(s0);
+        nameIndex = index + 1;
+        index = nameIndex;
         if (call.callGuest(8, memp_printf, kPrinted))
             return;
         [[fallthrough]];
@@ -1298,10 +1302,12 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1deaf4, kNext = 0x1deb00, kConverted = 0x1deb10 };
+    const RegVar charIndex{call, s0}; // s0
+    const RegVar sjisOut{call, s1}; // s1
     uint32_t asciiText = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t sjisText = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t output = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t index = charIndex; // what s0 holds (a resume re-enters here)
+    uint32_t output = sjisOut; // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -1310,15 +1316,15 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
         asciiText = call.reg(s3);
         call.move(s4, a1);
         sjisText = call.reg(s4);
-        call.leave(s0, 0);
-        index = call.reg(s0);
+        charIndex = 0;
+        index = charIndex;
         if (call.callGuest(8, memp_strlen, kLength))
             return;
         [[fallthrough]];
     case kLength:
         call.move(s2, v0);
         call.move(s1, s4);
-        output = call.reg(s1);
+        output = sjisOut;
         if (static_cast<int64_t>(call.reg64(s2)) <= 0)
             break;
         [[fallthrough]];
@@ -1330,8 +1336,8 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
             const uint32_t nextIndex = index + 1;
             call.leave(v0, asciiAt);
             call.leave(a0, asciiChar);
-            call.leave(s0, nextIndex);
-            index = call.reg(s0);
+            charIndex = nextIndex;
+            index = charIndex;
         }
         if (call.callGuest(8, memp_Ascii2Sjis, kConverted))
             return;
@@ -1345,8 +1351,8 @@ TMB_ROUTINE(0x1deac8, "AsciiString2Sjis__FPUcPUs", calls, none)
         call.leave(v0, (code & 0xffu) << 8);
         call.leave(v1, swapped);
         call.write<uint16_t>(output, static_cast<uint16_t>(swapped));
-        call.leave(s1, output + 2);
-        output = call.reg(s1);
+        sjisOut = output + 2;
+        output = sjisOut;
         if (more)
         {
             if (call.checkpoint(32, kNext))
@@ -1380,6 +1386,7 @@ TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
         kStatus = 0x1dd08c, kMade = 0x1dd0b4, kSynced = 0x1dd0d0, kIcons = 0x1dd0e4, kCopied = 0x1dd0f0,
         kSlash = 0x1dd104, kJoined = 0x1dd114, kCreated = 0x1dd120
     };
+    const RegVar thisCard{call, s0}; // s0
     switch (call.from)
     {
     case 0:
@@ -1396,20 +1403,20 @@ TMB_ROUTINE(0x1dd070, "createUserDirectory__10MemoryCardbb", calls, v0)
             break;
         }
         call.leave(v0, 0x4c0000);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
+        call.leave(a0, call.read<uint32_t>(thisCard + memp_port));
         call.leave(s2, sym::MemoryCard_m_directoryName);
-        if (call.callGuest(8, memp_sceMcMkdir, kMade, {argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn64(a2, call.reg64(s2))}))
+        if (call.callGuest(8, memp_sceMcMkdir, kMade, {argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn64(a2, call.reg64(s2))}))
             return;
         [[fallthrough]];
     case kMade:
-        call.write<uint32_t>(call.reg(s0) + memp_result, call.reg(v0));
+        call.write<uint32_t>(thisCard + memp_result, call.reg(v0));
         call.move(a2, s0);
         if (memp_sync(call, v1, 0xb, call.sp() + 0x30, kSynced))
             return;
         [[fallthrough]];
     case kSynced:
     {
-        const int32_t result = memp_word(call, call.reg(s0) + memp_result);
+        const int32_t result = memp_word(call, thisCard + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         call.leave(v0, 0);
         if (result < 0)
@@ -1674,6 +1681,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
         kOpened = 0x1de250, kOpenSynced = 0x1de26c, kRead = 0x1de280, kReadSynced = 0x1de29c, kClosed = 0x1de2b0,
         kCloseSynced = 0x1de2c8
     };
+    const RegVar thisCard{call, s2}; // s2
     switch (call.from)
     {
     case 0:
@@ -1707,7 +1715,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
             return;
         [[fallthrough]];
     case kJoined:
-        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(call.reg(s2) + memp_port)), argIn(a3, 1), argIn(a1, call.read<uint32_t>(call.reg(s2) + memp_slot)), argIn(a2, call.sp())}))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(thisCard + memp_port)), argIn(a3, 1), argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn(a2, call.sp())}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -1764,7 +1772,7 @@ TMB_ROUTINE(0x1de1b8, "returnUserDirectoryMemoryConsumption__10MemoryCardPcPi", 
             call.leave(v0, 0);
             break;
         }
-        const uint32_t extra = call.read<uint32_t>(call.reg(s2) + memp_field3c);
+        const uint32_t extra = call.read<uint32_t>(thisCard + memp_field3c);
         const uint32_t size = as<MemoryCardReturnUserDirectoryMemoryConsumptionFrame>(sp)->sizeHeader[0] + extra;
         call.leave(a0, extra);
         call.leave(v0, 1);
@@ -1800,6 +1808,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         kSpace = 0x1de744, kWritten = 0x1de75c, kWriteSynced = 0x1de774, kClosedAgain = 0x1de798,
         kCloseSyncedAgain = 0x1de7b0
     };
+    const RegVar thisCard{call, s0}; // s0
     switch (call.from)
     {
     case 0:
@@ -1818,13 +1827,13 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         }
         call.leave(v0, 1);
         call.leave(s3, 0x500000);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
+        call.leave(a0, call.read<uint32_t>(thisCard + memp_port));
         call.leave(s1, memp_strFiller);
-        if (call.callGuest(8, memp_sceMcMkdir, kMade, {argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn64(a2, call.reg64(s1))}))
+        if (call.callGuest(8, memp_sceMcMkdir, kMade, {argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn64(a2, call.reg64(s1))}))
             return;
         [[fallthrough]];
     case kMade:
-        call.write<uint32_t>(call.reg(s0) + memp_result, call.reg(v0));
+        call.write<uint32_t>(thisCard + memp_result, call.reg(v0));
         call.move(a2, s0);
         if (memp_sync(call, v1, 0xb, call.sp() + 0x40, kMadeSynced))
             return;
@@ -1832,7 +1841,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
     case kMadeSynced:
     {
         const uint32_t sp = call.sp();
-        const int32_t result = memp_word(call, call.reg(s0) + memp_result);
+        const int32_t result = memp_word(call, thisCard + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         call.leave(a1, 0x500000);
         if (result < 0)
@@ -1863,14 +1872,14 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         [[fallthrough]];
     case kJoined:
     {
-        const uint32_t open = call.read<uint32_t>(call.reg(s0) + memp_fileOpen);
+        const uint32_t open = call.read<uint32_t>(thisCard + memp_fileOpen);
         call.leave(v1, open);
         if (open == 0)
         {
-            call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
+            call.leave(a0, call.read<uint32_t>(thisCard + memp_port));
             goto reopen;
         }
-        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(thisCard + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -1880,22 +1889,22 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
             return;
         [[fallthrough]];
     case kCloseSynced:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + memp_port));
+        call.leave(a0, call.read<uint32_t>(thisCard + memp_port));
     reopen:
-        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(call.reg(s0) + memp_slot)), argIn(a3, 0x203)}))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn(a3, 0x203)}))
             return;
         [[fallthrough]];
     case kOpened:
-        call.leave(a2, call.reg(s0) + memp_fd);
+        call.leave(a2, thisCard + memp_fd);
         if (memp_sync(call, v1, 0xf, call.sp() + 0x48, kOpenSynced))
             return;
         [[fallthrough]];
     case kOpenSynced:
     {
         const uint32_t sp = call.sp();
-        const int32_t fd = memp_word(call, call.reg(s0) + memp_fd);
+        const int32_t fd = memp_word(call, thisCard + memp_fd);
         call.leave(v1, static_cast<uint32_t>(fd));
-        call.write<uint32_t>(call.reg(s0) + memp_fileOpen, call.reg(s2));
+        call.write<uint32_t>(thisCard + memp_fileOpen, call.reg(s2));
         call.leave(v0, 0);
         if (fd < 0)
             break;
@@ -1910,7 +1919,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
     {
         const uint32_t size = call.reg(v0) - 2 - call.reg(s4);
         call.leave(v0, size);
-        if (call.callGuest(8, memp_sceMcWrite, kWritten, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd)), argIn(a1, call.sp() + offsetof(MemoryCardMakeFillerFileFrame, fillerData0)), argIn(a2, size << 10)}))
+        if (call.callGuest(8, memp_sceMcWrite, kWritten, {argIn(a0, call.read<uint32_t>(thisCard + memp_fd)), argIn(a1, call.sp() + offsetof(MemoryCardMakeFillerFileFrame, fillerData0)), argIn(a2, size << 10)}))
             return;
         [[fallthrough]];
     }
@@ -1921,19 +1930,19 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         [[fallthrough]];
     case kWriteSynced:
     {
-        const int32_t result = memp_word(call, call.reg(s0) + memp_result);
+        const int32_t result = memp_word(call, thisCard + memp_result);
         call.leave(a0, static_cast<uint32_t>(result));
         if (result < 0)
         {
             call.leave(v0, 0);
             break;
         }
-        const uint32_t open = call.read<uint32_t>(call.reg(s0) + memp_fileOpen);
+        const uint32_t open = call.read<uint32_t>(thisCard + memp_fileOpen);
         call.leave(v0, open);
         call.leave(v1, 0xffffffffu);
         if (open == 0)
             goto decide;
-        if (call.callGuest(8, memp_sceMcClose, kClosedAgain, {argIn(a0, call.read<uint32_t>(call.reg(s0) + memp_fd))}))
+        if (call.callGuest(8, memp_sceMcClose, kClosedAgain, {argIn(a0, call.read<uint32_t>(thisCard + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -1944,7 +1953,7 @@ TMB_ROUTINE(0x1de618, "makeFillerFile__10MemoryCardi", calls, v0)
         [[fallthrough]];
     case kCloseSyncedAgain:
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = thisCard;
         call.leave(a0, call.read<uint32_t>(self + memp_result));
         call.write<uint32_t>(self + memp_fd, 0xffffffffu);
         call.write<uint32_t>(self + memp_fileOpen, 0);
@@ -1986,6 +1995,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
         kReadSynced = 0x1de578, kWritten = 0x1de58c, kHostClosed = 0x1de5a8, kCardClosed = 0x1de5bc,
         kCardCloseSynced = 0x1de5d4
     };
+    const RegVar thisCard{call, s1}; // s1
     switch (call.from)
     {
     case 0:
@@ -2017,14 +2027,14 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kJoined:
     {
-        const uint32_t open = call.read<uint32_t>(call.reg(s1) + memp_fileOpen);
+        const uint32_t open = call.read<uint32_t>(thisCard + memp_fileOpen);
         call.leave(v1, open);
         if (open == 0)
         {
-            call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_port));
+            call.leave(a0, call.read<uint32_t>(thisCard + memp_port));
             goto reopen;
         }
-        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(call.reg(s1) + memp_fd))}))
+        if (call.callGuest(8, memp_sceMcClose, kClosed, {argIn(a0, call.read<uint32_t>(thisCard + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -2034,23 +2044,23 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
             return;
         [[fallthrough]];
     case kCloseSynced:
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_port));
+        call.leave(a0, call.read<uint32_t>(thisCard + memp_port));
     reopen:
-        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(call.reg(s1) + memp_slot)), argIn(a3, 3)}))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn(a3, 3)}))
             return;
         [[fallthrough]];
     case kOpened:
-        call.leave(a2, call.reg(s1) + memp_fd);
+        call.leave(a2, thisCard + memp_fd);
         if (memp_sync(call, v1, 0xf, call.sp() + offsetof(MemoryCardSaveFileToHostFrame, openSyncCommand), kOpenSynced))
             return;
         [[fallthrough]];
     case kOpenSynced:
     {
         const uint32_t sp = call.sp();
-        const int32_t fd = memp_word(call, call.reg(s1) + memp_fd);
+        const int32_t fd = memp_word(call, thisCard + memp_fd);
         call.leave(v1, 1);
         call.leave(v0, static_cast<uint32_t>(fd));
-        call.write<uint32_t>(call.reg(s1) + memp_fileOpen, 1);
+        call.write<uint32_t>(thisCard + memp_fileOpen, 1);
         if (fd < 0)
         {
             call.leave(v0, 0);
@@ -2060,7 +2070,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
         call.leave(s3, sp + 0x30);
         call.leave(s6, 5);
         call.leave(s5, 0x800);
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_fd));
+        call.leave(a0, call.read<uint32_t>(thisCard + memp_fd));
         [[fallthrough]];
     }
     case kBlock:
@@ -2074,20 +2084,20 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
             return;
         [[fallthrough]];
     case kReadSynced:
-        call.leave(s0, call.read<uint32_t>(call.reg(s1) + memp_result));
+        call.leave(s0, call.read<uint32_t>(thisCard + memp_result));
         if (call.callGuest(8, memp_sceWrite, kWritten, {argIn64(a0, call.reg64(s2)), argIn64(a1, call.reg64(s3)), argIn64(a2, call.reg64(s0))}))
             return;
         [[fallthrough]];
     case kWritten:
     {
-        const int32_t result = memp_word(call, call.reg(s1) + memp_result);
+        const int32_t result = memp_word(call, thisCard + memp_result);
         call.leave(v1, static_cast<uint32_t>(result));
         call.leave(v0, 0);
         if (result < 0)
             break;
         if (call.reg64(s0) == call.reg64(s5)) // a whole block: read the next
         {
-            call.leave(a0, call.read<uint32_t>(call.reg(s1) + memp_fd));
+            call.leave(a0, call.read<uint32_t>(thisCard + memp_fd));
             if (call.checkpoint(32, kBlock))
                 return;
             goto block;
@@ -2098,14 +2108,14 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
     }
     case kHostClosed:
     {
-        const uint32_t open = call.read<uint32_t>(call.reg(s1) + memp_fileOpen);
+        const uint32_t open = call.read<uint32_t>(thisCard + memp_fileOpen);
         call.leave(v1, open);
         if (open == 0)
         {
-            call.leave(v1, call.read<uint32_t>(call.reg(s1) + memp_result));
+            call.leave(v1, call.read<uint32_t>(thisCard + memp_result));
             goto decide;
         }
-        if (call.callGuest(8, memp_sceMcClose, kCardClosed, {argIn(a0, call.read<uint32_t>(call.reg(s1) + memp_fd))}))
+        if (call.callGuest(8, memp_sceMcClose, kCardClosed, {argIn(a0, call.read<uint32_t>(thisCard + memp_fd))}))
             return;
         [[fallthrough]];
     }
@@ -2116,7 +2126,7 @@ TMB_ROUTINE(0x1de460, "saveFileToHost__10MemoryCardPc", calls, v0)
         [[fallthrough]];
     case kCardCloseSynced:
     {
-        const uint32_t self = call.reg(s1);
+        const uint32_t self = thisCard;
         call.write<uint32_t>(self + memp_fileOpen, 0);
         call.write<uint32_t>(self + memp_fd, 0xffffffffu);
         call.leave(v1, call.read<uint32_t>(self + memp_result));
@@ -2155,6 +2165,8 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         kCopiedDir = 0x1de05c, kCopiedOwn = 0x1de068, kClosed = 0x1de070, kCloseSynced = 0x1de088
     };
     constexpr uint32_t kFrame = 0x4d0;
+    const RegVar thisCard{call, s2}; // s2
+    const RegVar entryIndex{call, s4}; // s4
     switch (call.from)
     {
     case 0:
@@ -2162,7 +2174,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
                              {s5, 0x480}, {s3, 0x460}, {s1, 0x440}, {s0, 0x430}});
         call.move(s2, a0);
         call.leave(fp, 0);
-        call.leave(s4, 0);
+        entryIndex = 0;
         as<MemoryCardGetDirNameFromUserNameFrame>(call.sp())->userArg = call.reg(a1);
         as<MemoryCardGetDirNameFromUserNameFrame>(call.sp())->dirArg = call.reg(a2);
         if (call.callGuest(8, memp_checkMemoryCardStatus, kStatus))
@@ -2182,7 +2194,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
             return;
         [[fallthrough]];
     case kJoined:
-        if (call.callGuest(8, memp_sceMcGetDir, kListed, {argIn(a0, call.read<uint32_t>(call.reg(s2) + memp_port)), argIn(a1, call.read<uint32_t>(call.reg(s2) + memp_slot)), argIn(t0, 0x32), argIn(t1, sym::directoryListing_73), argIn64(a2, call.reg64(s0)), argIn(a3, 0)}))
+        if (call.callGuest(8, memp_sceMcGetDir, kListed, {argIn(a0, call.read<uint32_t>(thisCard + memp_port)), argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn(t0, 0x32), argIn(t1, sym::directoryListing_73), argIn64(a2, call.reg64(s0)), argIn(a3, 0)}))
             return;
         [[fallthrough]];
     case kListed:
@@ -2208,14 +2220,14 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         break;
     case kNextEntry:
     {
-        const bool more = static_cast<int32_t>(call.reg(s4)) < memp_word(call, call.sp() + 0x414);
+        const bool more = static_cast<int32_t>(entryIndex) < memp_word(call, call.sp() + 0x414);
         call.leave(v0, 1);
         if (!more)
             break;
     }
     entry:
         {
-            const uint32_t entryOffset = call.reg(s4) << 6;
+            const uint32_t entryOffset = entryIndex << 6;
             const uint32_t firstEntryName = call.reg(s7) + 0x1160; // directoryListing.73's first entry name
             const uint32_t entryName = entryOffset + firstEntryName;
             const uint32_t pathAt = call.sp();
@@ -2235,7 +2247,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
             return;
         [[fallthrough]];
     case kPathed:
-        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(call.reg(s2) + memp_port)), argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(call.reg(s2) + memp_slot)), argIn(a3, 1)}))
+        if (call.callGuest(8, memp_sceMcOpen, kOpened, {argIn(a0, call.read<uint32_t>(thisCard + memp_port)), argIn(a2, call.sp()), argIn(a1, call.read<uint32_t>(thisCard + memp_slot)), argIn(a3, 1)}))
             return;
         [[fallthrough]];
     case kOpened:
@@ -2292,7 +2304,7 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         [[fallthrough]];
     }
     case kCopiedDir:
-        if (call.callGuest(8, memp_strcpy, kCopiedOwn, {argIn64(a1, call.reg64(s0)), argIn(a0, call.reg(s2) + memp_userDir)}))
+        if (call.callGuest(8, memp_strcpy, kCopiedOwn, {argIn64(a1, call.reg64(s0)), argIn(a0, thisCard + memp_userDir)}))
             return;
         [[fallthrough]];
     case kCopiedOwn:
@@ -2312,12 +2324,12 @@ TMB_ROUTINE(0x1ddec8, "getDirNameFromUserName__10MemoryCardPcT1", calls, v0)
         call.leave(v0, 0);
         if (result < 0)
             break;
-        call.leave(s4, call.reg(s4) + 1);
+        entryIndex = entryIndex + 1;
         if (call.reg64(fp) == 0)
         {
             if (call.checkpoint(32, kNextEntry))
                 return;
-            const bool more = static_cast<int32_t>(call.reg(s4)) < memp_word(call, call.sp() + 0x414);
+            const bool more = static_cast<int32_t>(entryIndex) < memp_word(call, call.sp() + 0x414);
             call.leave(v0, 1);
             if (!more)
                 break;
@@ -2575,9 +2587,10 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1de8f0, kNext = 0x1de8f8, kConverted = 0x1de918 };
+    const RegVar charIndex{call, s1}; // s1
     uint32_t asciiOut = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t kanjiPage = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t index = call.reg(s1); // what s1 holds (a resume re-enters here)
+    uint32_t index = charIndex; // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -2587,8 +2600,8 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
         asciiOut = call.reg(s2);
         call.leave(s4, 0x500000);
         kanjiPage = call.reg(s4);
-        call.leave(s1, 0);
-        index = call.reg(s1);
+        charIndex = 0;
+        index = charIndex;
         if (call.callGuest(8, memp_strlen, kLength))
             return;
         [[fallthrough]];
@@ -2627,8 +2640,8 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
                 const uint32_t nulAt = asciiOut + 7u;
                 call.leave(v0, nulAt);
                 call.leave(a1, kanjiTextAt);
-                call.leave(s1, 7);
-                index = call.reg(s1);
+                charIndex = 7;
+                index = charIndex;
             }
             break;
         }
@@ -2637,8 +2650,8 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
     next:
         call.leave(s0, call.reg(s0) + 2);
         call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(v1)));
-        call.leave(s1, index + 1);
-        index = call.reg(s1);
+        charIndex = index + 1;
+        index = charIndex;
     }
     call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.write<uint8_t>(call.reg(v0), 0);

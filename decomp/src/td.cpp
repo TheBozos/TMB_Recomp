@@ -5,6 +5,7 @@
 #include "records/TdCurStack.h"
 using tmb::decomp::records::TdCurStack;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/FVector.h"
 #include "records/hiercollisiontrigger.h"
@@ -860,10 +861,11 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     {
         kTdPop = 0x1eeba0, kTdPush = 0x1eec38, kTdSphereTest = 0x1eeed8, kTdLodNode = 0x1eef40, kTdColTriggerNode = 0x1eeff0, kTdAnimTransNode = 0x1ef090, kAfterTdSphereTest = 0x1eed1c, kAfterTdPush1 = 0x1eed6c, kAfterTdLodNode = 0x1eed80, kAfterTdPush2 = 0x1eee10, kAfterTdColTriggerNode = 0x1eee68, kAfterTdAnimTransNode = 0x1eee7c, kAfterTdPush3 = 0x1eeea4, kAfterTdPop = 0x1eeeb0, kNextFromSp = 0x1eecc8, kNextNode = 0x1eeccc, kSphereGroup = 0x1eecfc, kLevelOfDetail = 0x1eed74, kTranslateGroup = 0x1eed90, kSwitchNode = 0x1eee18, kCollisionTrigger = 0x1eee58, kAnimTransform = 0x1eee70, kPointerNode = 0x1eee8c
     };
+    const RegVar currentNode{call, s0}; // s0
     uint32_t curStack = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t tdStackHigh = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t jumpTableHigh = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t node = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t node = currentNode; // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
@@ -919,8 +921,8 @@ TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
     goto afterTdPush3;
 nextFromSp:
     nextNode2 = as<TdTraverseFrame>(call.sp())->nextNode;
-    call.leave(s0, nextNode2);
-    node = call.reg(s0);
+    currentNode = nextNode2;
+    node = currentNode;
 nextNode:
     {
         const uint32_t word = as<hierhead>(node)->word;
@@ -1004,16 +1006,16 @@ afterTdSphereTest:
     }
 afterTdPush1:
     nextNode3 = as<TdTraverseFrame>(call.sp())->nextNode;
-    call.leave(s0, nextNode3);
-    node = call.reg(s0);
+    currentNode = nextNode3;
+    node = currentNode;
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 levelOfDetail:
     if (call.callGuest(8, kTdLodNode, kAfterTdLodNode, {argIn64(a0, call.reg64(a2)), argIn64(a1, call.reg64(sp))})) return;
 afterTdLodNode:
     nextNode4 = as<TdTraverseFrame>(call.sp())->nextNode;
-    call.leave(s0, nextNode4);
-    node = call.reg(s0);
+    currentNode = nextNode4;
+    node = currentNode;
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
@@ -1079,8 +1081,8 @@ translateGroup:
     if (call.callGuest(8, kTdPush, kAfterTdPush2, {argIn(a3, call.read<uint32_t>(call.reg(a1) + 0x20)), argIn(a0, node + 0x20)})) return;
 afterTdPush2:
     nextNode5 = as<TdTraverseFrame>(call.sp())->nextNode;
-    call.leave(s0, nextNode5);
-    node = call.reg(s0);
+    currentNode = nextNode5;
+    node = currentNode;
     if (call.checkpoint(32, kNextNode)) return;
     goto nextNode;
 switchNode:
@@ -1126,8 +1128,8 @@ animTransform:
     if (call.callGuest(8, kTdAnimTransNode, kAfterTdAnimTransNode, {argIn64(a0, call.reg64(a2)), argIn64(a1, call.reg64(sp))})) return;
 afterTdAnimTransNode:
     nextNode6 = as<TdTraverseFrame>(call.sp())->nextNode;
-    call.leave(s0, nextNode6);
-    node = call.reg(s0);
+    currentNode = nextNode6;
+    node = currentNode;
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextNode)) return;
@@ -1150,8 +1152,8 @@ pop:
     if (call.callGuest(8, kTdPop, kAfterTdPop, {argIn64(a1, call.reg64(sp))})) return;
 afterTdPop:
     nextNode7 = as<TdTraverseFrame>(call.sp())->nextNode;
-    call.leave(s0, nextNode7);
-    node = call.reg(s0);
+    currentNode = nextNode7;
+    node = currentNode;
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         if (call.checkpoint(32, kNextNode)) return;

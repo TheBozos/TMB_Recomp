@@ -5,6 +5,7 @@
 #include "records/GameBss.h"
 #include "records/GameData.h"
 using tmb::decomp::as;
+using tmb::decomp::RegVar;
 using tmb::decomp::wide;
 using tmb::decomp::records::Fx;
 using tmb::decomp::records::GameBss;
@@ -191,9 +192,10 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     {
         kTerminateCloudSound = 0x1734b8, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kF1e22f0 = 0x1e22f0, kParticleGetParticle = 0x1e7088, kParticleElectricArc = 0x1e74c0, kParticleElectricArcPairs = 0x1e7e98, kParticleElectricArcAddPair = 0x1e7f70, kTimerGetFieldsLastFrame = 0x1f6a50, kCosf = 0x2138b0, kRand21d228 = 0x21d228, kAfterParticleGetParticle1 = 0x1891a4, kAfterTimerGetFieldsLastFrame = 0x1891ac, kAfterMathfCopyVector = 0x1891d0, kAfterMathfAddVector1 = 0x1891e8, kAfterRandDelay = 0x189204, kAfterRandDuration = 0x189214, kAfterRandGlow = 0x189224, kAfterRandShape = 0x18923c, kAfterRandHue = 0x18924c, kAfterTerminateCloudSound = 0x189274, kAfterRandPairColor = 0x189288, kAfterParticleElectricArcPairs = 0x1892bc, kAfterRandPairShape = 0x1892dc, kAfterMathfAddVector2 = 0x1892f4, kAfterParticleElectricArcAddPair = 0x18938c, kAfterParticleGetParticle2 = 0x1893b0, kAfterF1e22f0 = 0x1893c8, kAfterRandArcColor = 0x1893e8, kAfterParticleElectricArc = 0x189430, kAfterRandFlicker = 0x189470, kAfterCosf = 0x18953c, kNextTarget = 0x189310
     };
+    const RegVar cloudBase{call, s6}; // s6
     uint32_t targetPage = call.reg(s4); // what s4 holds (a resume re-enters here)
     uint32_t stormParticle = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t cloudPage = call.reg(s6); // what s6 holds (a resume re-enters here)
+    uint32_t cloudPage = cloudBase; // what s6 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
     switch (call.from)
@@ -409,8 +411,8 @@ afterMathfAddVector2:
         call.leave(s4, 0x480000);
         targetPage = call.reg(s4);
         call.leave(s2, call.sp() + offsetof(ThunderstormUpdateFrame, targetX));
-        call.leave(s6, 0x480000);
-        cloudPage = call.reg(s6);
+        cloudBase = 0x480000;
+        cloudPage = cloudBase;
         call.leave(v1, 0u << 2);
         while (true)
         {
@@ -477,8 +479,8 @@ afterMathfAddVector2:
         }
          goto sendPairs;
     }
-    call.leave(s6, 0x480000);
-    cloudPage = call.reg(s6);
+    cloudBase = 0x480000;
+    cloudPage = cloudBase;
 sendPairs:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2, {argIn64(a0, call.reg64(s3))})) return;
 afterParticleGetParticle2:
@@ -500,8 +502,8 @@ single:
         const uint32_t lightningStrikeDuration2 = sdata->LightningStrikeDuration;
         inStrike = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(wide(lightningStrikeDuration2));
         call.leave(v0, inStrike);
-        call.leave(s6, 0x480000);
-        cloudPage = call.reg(s6);
+        cloudBase = 0x480000;
+        cloudPage = cloudBase;
     }
     if (wide(inStrike) == 0)
         goto checkGlowTime;
@@ -527,8 +529,8 @@ afterParticleElectricArc:
     call.leave(v1, sdata->LightningStrikeTime);
     goto checkGlow;
 noPairs:
-    call.leave(s6, 0x480000);
-    cloudPage = call.reg(s6);
+    cloudBase = 0x480000;
+    cloudPage = cloudBase;
 noPairCount:
     call.leave(v1, sdata->LightningStrikeTime);
 checkGlow:

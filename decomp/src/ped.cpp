@@ -16,6 +16,7 @@ using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::PedPimp_s_ped;
 using tmb::decomp::records::Pedestrian_s_animConfig;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/PedAnimConfigEntry.h"
 #include "records/PedAnimConfigFile.h"
@@ -623,6 +624,7 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
     };
     constexpr uint32_t kIsResting = 0x152c28, kCorpseUpdate = 0x152758, kAccessoryUpdate = 0x152d98;
     constexpr uint32_t kRestingAsked = 0x1532dc, kCorpseUpdated = 0x1532f0;
+    const RegVar strategy{call, s0}; // s0
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -630,7 +632,7 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t corpse = as<CorpseStrategy>(call.reg(s0))->corpse;
+        const uint32_t corpse = as<CorpseStrategy>(strategy)->corpse;
         call.leave(a0, corpse);
         call.leave(v0, 0);
         if (corpse == 0)
@@ -644,12 +646,12 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
         call.leave(v0, isResting < 1 ? 1 : 0);
         if (call.reg64(v0) == 0)
             return finish();
-        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated, {argIn(a0, as<CorpseStrategy>(call.reg(s0))->corpse)}))
+        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated, {argIn(a0, as<CorpseStrategy>(strategy)->corpse)}))
             return;
         [[fallthrough]];
     case kCorpseUpdated:
     {
-        const uint32_t accessory = as<CorpseStrategy>(call.reg(s0))->accessory;
+        const uint32_t accessory = as<CorpseStrategy>(strategy)->accessory;
         call.leave(a0, accessory);
         finish();
         if (accessory != 0)
@@ -778,6 +780,8 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
     };
     constexpr uint32_t kPedInit = 0x152260, kCorpseInit = 0x152e10;
     constexpr uint32_t kPedDone = 0x153400, kCorpseDone = 0x153408, kCountsLoop = 0x153418, kPedsLoop = 0x153448;
+    const RegVar entryCursor{call, v0}; // v0
+    const RegVar entriesLeft{call, v1}; // v1
     switch (call.from)
     {
     case 0:
@@ -793,17 +797,17 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
         {
             const uint32_t lastFreeCount = sym::PedPimp_s_numFreePedsByType + 0x18;
             [[fallthrough]];
-            call.leave(v0, lastFreeCount);
-            call.leave(v1, 0x18);
+            entryCursor = lastFreeCount;
+            entriesLeft = 0x18;
         }
     case kCountsLoop:
         // v0 the byte, v1 the bytes left after it.
         for (;;)
         {
-            element<&GameData::pedPimp_s_numFreePedsByType>(call.reg(v0)) = 0;
-            call.leave(v1, call.reg(v1) - 1);
-            call.leave(v0, call.reg(v0) - 1);
-            if (static_cast<int32_t>(call.reg(v1)) < 0)
+            element<&GameData::pedPimp_s_numFreePedsByType>(entryCursor) = 0;
+            entriesLeft = entriesLeft - 1;
+            entryCursor = entryCursor - 1;
+            if (static_cast<int32_t>(entriesLeft) < 0)
                 break;
             if (call.checkpoint(32, kCountsLoop))
                 return;
@@ -813,17 +817,17 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
             const uint32_t pedTable = sym::PedPimp_s_ped;
             const uint32_t pedTableEnd = sym::PedPimp_s_ped + 0x33f8;
             [[fallthrough]];
-            call.leave(v0, pedTableEnd);
-            call.leave(v1, 0x5f);
+            entryCursor = pedTableEnd;
+            entriesLeft = 0x5f;
         }
     case kPedsLoop:
         // v0 the ped's word +0x24, v1 the peds left after it.
         for (;;)
         {
-            as<PedPimp_s_ped>(call.reg(v0))->word = 0;
-            call.leave(v1, call.reg(v1) - 1);
-            call.leave(v0, call.reg(v0) - 0x8c);
-            if (static_cast<int32_t>(call.reg(v1)) < 0)
+            as<PedPimp_s_ped>(entryCursor)->word = 0;
+            entriesLeft = entriesLeft - 1;
+            entryCursor = entryCursor - 0x8c;
+            if (static_cast<int32_t>(entriesLeft) < 0)
                 break;
             if (call.checkpoint(32, kPedsLoop))
                 return;
@@ -1065,8 +1069,9 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                        kAddInteractive = 0x142d40;
     constexpr uint32_t kCreated = 0x1523f8, kListed = 0x152404, kLoop = 0x152410, kHandleGot = 0x152430,
                        kPaused = 0x152438, kAdded = 0x15245c;
+    const RegVar handleIndex{call, s2}; // s2
     uint32_t nodeCopySaved = call.reg(s3); // what s3 holds (a resume re-enters here)
-    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t index = handleIndex; // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t from = call.from;
     switch (from)
@@ -1088,8 +1093,8 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 const uint64_t nodeCopy = node2;
                 call.leave(s0, pedPlus16);
                 call.leave64(s1, selfCopy);
-                call.leave(s2, 0);
-                index = call.reg(s2);
+                handleIndex = 0;
+                index = handleIndex;
                 call.leave64(s3, nodeCopy);
                 nodeCopySaved = call.reg(s3);
             }
@@ -1131,8 +1136,8 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
                 call.move(a0, s0);
                 call.move(a3, s2);
                 call.leave(a2, (word >> 7) & 0x7ff);
-                call.leave(s2, index + 1);
-                index = call.reg(s2);
+                handleIndex = index + 1;
+                index = handleIndex;
                 if (call.callGuest(8, kGetHandle, kHandleGot, {argIn(a1, word >> 18)}))
                     return;
                 from = kHandleGot;
@@ -1403,7 +1408,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{25, 0x68}, {24, 0x60}, {23, 0x58}, {22, 0x50}, {21, 0x48}, {20, 0x40}};
-    uint32_t nextPoint = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar pointCursor{call, s2}; // s2
+    uint32_t nextPoint = pointCursor; // what s2 holds (a resume re-enters here)
     uint32_t hierCsPool = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t corpseSlot = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1455,8 +1461,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
                 call.leave(a1, source);
                 call.leave64(s0, csCopy);
                 call.leave64(s1, selfCopy);
-                call.leave(s2, selfPlus1c0);
-                nextPoint = call.reg(s2);
+                pointCursor = selfPlus1c0;
+                nextPoint = pointCursor;
             }
         }
         if (call.callGuest(8, kCopyVector, kPlaced))
@@ -1502,8 +1508,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     case kPoint0:
     {
         const uint32_t to = nextPoint;
-        call.leave(s2, corpseSlot + 0x1d0);
-        nextPoint = call.reg(s2);
+        pointCursor = corpseSlot + 0x1d0;
+        nextPoint = pointCursor;
         if (setVector(to, sideOffset ^ kSign, upperY, length, kPoint1))
             return;
         [[fallthrough]];
@@ -1513,8 +1519,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         const uint32_t x = sideOffset;
         sideOffset = bozo::fsub(ctx, sideOffset, f[21]);
         const uint32_t to = nextPoint;
-        call.leave(s2, corpseSlot + 0x1e0);
-        nextPoint = call.reg(s2);
+        pointCursor = corpseSlot + 0x1e0;
+        nextPoint = pointCursor;
         if (setVector(to, x, upperY, length, kPoint2))
             return;
         [[fallthrough]];
@@ -1522,8 +1528,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     case kPoint2:
     {
         const uint32_t to = nextPoint;
-        call.leave(s2, corpseSlot + 0x1f0);
-        nextPoint = call.reg(s2);
+        pointCursor = corpseSlot + 0x1f0;
+        nextPoint = pointCursor;
         if (setVector(to, sideOffset ^ kSign, lowerY, f[21], kPoint3))
             return;
         [[fallthrough]];
@@ -1533,8 +1539,8 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
             return;
         [[fallthrough]];
     case kPoint4:
-        call.leave(s2, corpseSlot + 0x200);
-        nextPoint = call.reg(s2);
+        pointCursor = corpseSlot + 0x200;
+        nextPoint = pointCursor;
         difference = bozo::fsub(ctx, length, f[21]);
         f[14] = difference;
         if (setVector(nextPoint, zero, lowerY, f[14], kPoint5))
@@ -1620,6 +1626,7 @@ TMB_ROUTINE(0x152268, "loadAnimConfig__10Pedestrian", calls, none)
         kRowLoop = 0x152338,
         kColumnLoop = 0x152348,
     };
+    const RegVar entryCursor{call, t0}; // t0
     auto *ctx = call.ctx;
     switch (call.from)
     {
@@ -1671,7 +1678,7 @@ read:
             call.leave(v0, rowsBelow26);
             call.leave(v1, 0xffffffffffffff00u);
             call.leave(a0, columnsArg);
-            call.leave(t0, bufferField);
+            entryCursor = bufferField;
             call.leave64(s0, rowsByte);
             call.leave64(s1, columnsByte);
         }
@@ -1703,16 +1710,16 @@ rowLoop:
             columnBelowLimit = static_cast<int64_t>(wide(nextColumn)) < static_cast<int64_t>(call.reg64(t1)) ? 1 : 0;
             const uint32_t pedestrian_s_animConfig = call.reg(v0) + call.reg(v1) + call.reg(t4);
             // The entry copied: 8 bytes then 4 (the original's ldl/ldr, lwl/lwr, sdl/sdr, swl/swr).
-            const uint64_t lo = as<PedAnimConfigEntry>(call.reg(t0))->lo;
-            const uint32_t hi = as<PedAnimConfigEntry>(call.reg(t0))->hi;
+            const uint64_t lo = as<PedAnimConfigEntry>(entryCursor)->lo;
+            const uint32_t hi = as<PedAnimConfigEntry>(entryCursor)->hi;
             as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->speeds = lo;
             as<Pedestrian_s_animConfig>(pedestrian_s_animConfig)->animSpeed = hi;
-            const uint32_t nextField = call.reg(t0) + 0xc;
+            const uint32_t nextField = entryCursor + 0xc;
             call.leave(v0, pedestrian_s_animConfig);
             call.leave64(v1, lo);
             call.leave(a0, columnBelowLimit);
             call.leave(a1, nextColumn);
-            call.leave(t0, nextField);
+            entryCursor = nextField;
             call.leave(t6, hi);
         }
         if (columnBelowLimit != 0)
@@ -1782,9 +1789,11 @@ TMB_ROUTINE(0x152758, "update__Q214CorpseStrategy6Corpse", calls, none)
     {
         kPlayPedImpactSound = 0x17e5e8, kSetState = 0x184ca8, kHdCsTest = 0x1c4ca8, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kTimerGetFieldCount = 0x1f6a48, kDpcmp = 0x218540, kLitodp = 0x218590, kGravityApplied = 0x1527cc, kRate = 0x1527d4, kResolved = 0x1527f4, kCleared = 0x1527fc, kTested = 0x152818, kPushCleared = 0x152834, kPushScaled = 0x15288c, kHitResolved = 0x152908, kImpactClock = 0x15292c, kFieldsAsDouble = 0x152938, kFieldsCompared = 0x152948, kImpactStamped = 0x152990, kNextHitCount = 0x15299c, kSpinDamped = 0x152a08, kAfterSpin = 0x152a18, kPushed = 0x152a28, kVelocityDamped = 0x152a38, kRightingScaled = 0x152ac8, kRighted = 0x152ad4, kPositionCopied = 0x152af8, kMatrixCopied = 0x152b04, kSoundClock = 0x152b28, kSoundStarted = 0x152ba0, kSoundStamped = 0x152bac, kReparented = 0x152bf4, kHit = 0x152848
     };
-    uint32_t hitResult = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar hitCursor{call, s2}; // s2
+    const RegVar spinVector{call, s4}; // s4
+    uint32_t hitResult = hitCursor; // what s2 holds (a resume re-enters here)
     uint32_t modelPosition = call.reg(s5); // what s5 holds (a resume re-enters here)
-    uint32_t fVector = call.reg(s4); // what s4 holds (a resume re-enters here)
+    uint32_t fVector = spinVector; // what s4 holds (a resume re-enters here)
     uint32_t corpseSlotSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t frameSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -1895,7 +1904,7 @@ cleared:
     call.leave(a0, corpseSlotSaved + 0x140);
     call.move(a3, v0);
     call.move(s2, v0);
-    hitResult = call.reg(s2);
+    hitResult = hitCursor;
     if (call.callGuest(8, kHdCsTest, kTested)) return;
 tested:
     {
@@ -1914,8 +1923,8 @@ pushCleared:
     modelPosition = call.reg(s5);
     if (static_cast<int64_t>(wide(testPointCount)) <= 0)
         goto noHits;
-    call.leave(s4, corpseSlotSaved + 0xc0);
-    fVector = call.reg(s4);
+    spinVector = corpseSlotSaved + 0xc0;
+    fVector = spinVector;
     call.leave(fp, frameSaved + 0x20);
 hit:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(hitResult + 0x30))));
@@ -2040,8 +2049,8 @@ nextHit:
     call.leave(s7, call.reg(s7) + 1);
 nextHitCounted:
     call.leave(v0, static_cast<int64_t>(call.reg64(s7)) < static_cast<int64_t>(call.reg64(a0)));
-    call.leave(s2, hitResult + 0x40);
-    hitResult = call.reg(s2);
+    hitCursor = hitResult + 0x40;
+    hitResult = hitCursor;
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kHit)) return;
@@ -2050,8 +2059,8 @@ nextHitCounted:
     f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->spinX);
     goto spin;
 noHits:
-    call.leave(s4, corpseSlotSaved + 0xc0);
-    fVector = call.reg(s4);
+    spinVector = corpseSlotSaved + 0xc0;
+    fVector = spinVector;
     call.leave(fp, frameSaved + 0x20);
     f[0] = std::bit_cast<uint32_t>(as<CorpseSlot>(corpseSlotSaved)->spinX);
 spin:

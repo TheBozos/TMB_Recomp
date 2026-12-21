@@ -3,6 +3,7 @@
 #include "records/PickupPointFile.h"
 using tmb::decomp::records::PickupPointFile;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
@@ -42,8 +43,10 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
     {
         kCreatePickup = 0x1553e0, kKillPickups = 0x1556c0, kReadFile1c21d0 = 0x1c21d0, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterKillPickups = 0x1565fc, kAfterName = 0x156624, kAfterRead = 0x156630, kAfterReport = 0x156658, kAfterCreatePickup = 0x1566cc, kNextPoint = 0x156680
     };
-    uint32_t recordCursor = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t recordIndex = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar pickupRecordAt{call, s0}; // s0
+    const RegVar pickupIndex{call, s1}; // s1
+    uint32_t recordCursor = pickupRecordAt; // what s0 holds (a resume re-enters here)
+    uint32_t recordIndex = pickupIndex; // what s1 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -103,9 +106,9 @@ afterRead:
         {
             count = as<PickupPointFile>(0x900000u)->count;
             call.leave64(s0, 0x900008ull);
-            recordCursor = call.reg(s0);
-            call.leave(s1, 0);
-            recordIndex = call.reg(s1);
+            recordCursor = pickupRecordAt;
+            pickupIndex = 0;
+            recordIndex = pickupIndex;
             call.leave(s3, count);
         }
         if (static_cast<int64_t>(wide(count)) > 0)
@@ -138,10 +141,10 @@ afterRead:
                     call.leave(a1, pickupType2);
                     call.leave64(a2, position);
                     call.leave64(a3, pointLow);
-                    call.leave(s0, nextRecordAt);
-                    recordCursor = call.reg(s0);
-                    call.leave(s1, recordIndexNext);
-                    recordIndex = call.reg(s1);
+                    pickupRecordAt = nextRecordAt;
+                    recordCursor = pickupRecordAt;
+                    pickupIndex = recordIndexNext;
+                    recordIndex = pickupIndex;
                 }
                 if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
             afterCreatePickup:

@@ -5,6 +5,7 @@
 #include "records/VideoDec.h"
 using tmb::decomp::records::VideoDec;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/GifAdQword.h"
 #include "records/GifTag.h"
@@ -264,8 +265,10 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
     {
         kSetDMAscTag = 0x1c15d8, kSetGIFtag = 0x1c1630, kSetBITBLTBUF = 0x1c16b8, kSetTRXPOS = 0x1c16e8, kSetTRXREG = 0x1c1718, kSetTRXDIR = 0x1c1748, kAfterSetDMAscTag1 = 0x1c1428, kAfterSetGIFtag1 = 0x1c144c, kAfterSetBITBLTBUF = 0x1c1460, kAfterSetTRXREG = 0x1c1470, kAfterSetDMAscTag2 = 0x1c14b0, kAfterSetGIFtag2 = 0x1c14d4, kAfterSetTRXPOS = 0x1c14e8, kAfterSetTRXDIR = 0x1c14f8, kAfterSetGIFtag3 = 0x1c151c, kAfterSetDMAscTag3 = 0x1c1548, kAfterSetDMAscTag4 = 0x1c1590, kNextBlock = 0x1c1498, kNextRow = 0x1c1480
     };
-    uint32_t dataCursor = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar blockIndex{call, s0}; // s0
+    const RegVar imageData{call, s1}; // s1
+    uint32_t dataCursor = imageData; // what s1 holds (a resume re-enters here)
+    uint32_t index = blockIndex; // what s0 holds (a resume re-enters here)
     switch (call.from)
     {
     case 0:
@@ -314,7 +317,7 @@ TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
         call.leave64(a0, tagUncached);
         call.leave64(a1, tagPhys);
         call.leave64(s1, data);
-        dataCursor = call.reg(s1);
+        dataCursor = imageData;
         call.leave(s4, blocksX);
         call.leave(s5, blocksY);
     }
@@ -333,8 +336,8 @@ afterSetTRXREG:
     if (static_cast<int64_t>(call.reg64(s5)) <= 0)
         goto finish;
 nextRow:
-    call.leave(s0, 0);
-    index = call.reg(s0);
+    blockIndex = 0;
+    index = blockIndex;
     if (static_cast<int64_t>(call.reg64(s4)) > 0)
     {
         call.leave(s2, call.reg(a2) + 1);
@@ -349,8 +352,8 @@ nextRow:
         afterSetGIFtag2:
             if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS, {argIn(a3, index << 4), argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn64(a2, call.reg64(s3))})) return;
         afterSetTRXPOS:
-            call.leave(s0, index + 1);
-            index = call.reg(s0);
+            blockIndex = index + 1;
+            index = blockIndex;
             if (call.callGuest(8, kSetTRXDIR, kAfterSetTRXDIR, {argIn64(a0, call.reg64(v0)), argIn(a1, 0)})) return;
         afterSetTRXDIR:
             if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3, {argIn64(a0, call.reg64(v0)), argIn(a1, 0), argIn(a2, 0), argIn(a3, 2), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0), argIn(t3, 0x40)})) return;
@@ -366,8 +369,8 @@ nextRow:
                 call.leave(t0, 3);
                 call.leave(t1, 0);
                 call.leave(t2, 0x40);
-                call.leave(s1, nextData);
-                dataCursor = call.reg(s1);
+                imageData = nextData;
+                dataCursor = imageData;
             }
             if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
         afterSetDMAscTag3:
@@ -762,6 +765,7 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
     {
         kGsCsr = 0x12001000, kLoadImage = 0x1df838, kVoBufGetTag = 0x1feef0, kSceGsSyncPath = 0x203c18, kPathsChecked = 0x1c18dc, kGotTag = 0x1c18f8, kSecondSent = 0x1c195c, kSecondDone = 0x1c1968, kFirstSent = 0x1c1994, kFirstDone = 0x1c19a0, kHaveTag = 0x1c1910, kDivide = 0x1c1928, kOddField = 0x1c1974, kPlaying = 0x1c19a8, kEnable = 0x1c19b4, kDone = 0x1c19c0
     };
+    const RegVar voTag{call, s0}; // s0
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint8_t *const rdram = call.ram;
     [[maybe_unused]] Runtime *const rt = call.rt;
@@ -860,7 +864,7 @@ divide:
     if (wide(isUp2) == 0)
     {
         // type: s0 VoTag
-        status = as<VoTag>(call.reg(s0))->status;
+        status = as<VoTag>(voTag)->status;
         call.leave(v1, status);
         call.leave(v0, 2);
         call.leave(a0, 0x10000);
@@ -868,7 +872,7 @@ divide:
             goto oddField;
         {
             const uint64_t secondImageOffset = call.reg64(a0) | 0xab40ull; // kSecondImage
-            const uint32_t chain = call.reg(s0) + static_cast<uint32_t>(secondImageOffset);
+            const uint32_t chain = voTag + static_cast<uint32_t>(secondImageOffset);
             call.leave(a0, chain);
             call.leave(s2, 1);
         }
@@ -878,7 +882,7 @@ divide:
     secondDone:
         call.leave(v1, 1);
         // type: s0 VoTag
-        as<VoTag>(call.reg(s0))->status = 1u;
+        as<VoTag>(voTag)->status = 1u;
         goto playing;
     }
 oddField:
@@ -890,9 +894,9 @@ oddField:
             goto playing;
     }
     // type: s0 VoTag
-    status2 = as<VoTag>(call.reg(s0))->status;
+    status2 = as<VoTag>(voTag)->status;
     call.leave(s1, status2);
-    call.leave(a0, call.reg(s0) + kFirstImage);
+    call.leave(a0, voTag + kFirstImage);
     if (wide(status2) == call.reg64(v0))
     {
         call.leave(s2, 1);
@@ -901,7 +905,7 @@ oddField:
         if (call.callGuest(8, kSceGsSyncPath, kFirstDone, {argIn(a0, 0), argIn(a1, 0)})) return;
     firstDone:
         // type: s0 VoTag
-        as<VoTag>(call.reg(s0))->status = 0;
+        as<VoTag>(voTag)->status = 0;
         sdata->isFrameEnd = call.reg(s1);
     }
 playing:

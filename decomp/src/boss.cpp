@@ -2,6 +2,7 @@
 #include "symbols.h"
 #include "smalldata.h"
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -136,7 +137,8 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
     {
         kManhatDist = 0x1dbb28, kFirstMeasured = 0x1119b4, kNextPoint = 0x1119c0, kMeasured = 0x1119d0
     };
-    uint32_t index = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar attractIndex{call, s2}; // s2
+    uint32_t index = attractIndex; // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -167,8 +169,8 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
                 call.leave(a1, target);
                 call.leave64(s0, bossArg);
                 call.leave(s1, secondPoint);
-                call.leave(s2, 1);
-                index = call.reg(s2);
+                attractIndex = 1;
+                index = attractIndex;
             }
         }
         position();
@@ -199,8 +201,8 @@ TMB_ROUTINE(0x111980, "GetClosestAttractPt__9FinalBoss", calls, none)
             as<FinalBoss>(self)->waypoint = index;
             nearestDistance = distance;
         }
-        call.leave(s2, index + 1);
-        index = call.reg(s2);
+        attractIndex = index + 1;
+        index = attractIndex;
         const bool more = static_cast<int32_t>(index) < 8;
         call.leave(v0, more);
         call.leave(s1, call.reg(s1) + 0x30);
@@ -231,8 +233,9 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         kManhatDist = 0x1dbb28, kNextPlayer = 0x111808, kMeasured = 0x111828
     };
     constexpr uint32_t kFar = 0x461c4000 /* 10000f */;
+    const RegVar playerNumber{call, s2}; // s2
     uint32_t gameHighOffset = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t player = call.reg(s2); // what s2 holds (a resume re-enters here)
+    uint32_t player = playerNumber; // what s2 holds (a resume re-enters here)
     uint32_t playerVehiclesSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t finalBossSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t playerCountSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
@@ -261,8 +264,8 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
                 call.leave(v0, gameHigh);
                 call.leave(v1, game);
                 call.leave64(s1, bossArg);
-                call.leave(s2, 0);
-                player = call.reg(s2);
+                playerNumber = 0;
+                player = playerNumber;
                 call.leave(s3, playerCount);
             }
         }
@@ -303,8 +306,8 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         closestPlayerDistance2 = as<FinalBoss>(self)->closestPlayerDistance;
         f[1] = closestPlayerDistance2;
         bozo::fcompare(ctx, bozo::ps2f::lt(distance, closestPlayerDistance2));
-        call.leave(s2, player + 1);
-        player = call.reg(s2);
+        playerNumber = player + 1;
+        player = playerNumber;
         if (bozo::fcond(ctx))
         {
             as<FinalBoss>(self)->closestPlayerDistance = distance;
@@ -338,6 +341,7 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
         kSetFVector = 0x1dc008, kFirstSet = 0x10f22c, kSecondSet = 0x10f244
     };
     constexpr uint32_t kHalf = 0x3f000000;
+    const RegVar boss{call, s0}; // s0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &zero = f[20]; // f20
@@ -351,7 +355,7 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
         call.leave(s1, 1);
         as<FinalBossInitBossBeforeFrame>(call.sp())->savedF20 = f[20];
         call.move(s0, a0);
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = boss;
         call.leave(a0, self + 0x40);
         zero = 0;
         as<FinalBoss>(self)->started = 1;
@@ -376,7 +380,7 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
     case kFirstSet:
         call.leave(at, kHalf);
         f[13] = kHalf;
-        call.leave(a0, call.reg(s0) + 0x50);
+        call.leave(a0, boss + 0x50);
         f[12] = zero;
         f[14] = zero;
         if (call.callGuest(8, kSetFVector, kSecondSet))
@@ -384,7 +388,7 @@ TMB_ROUTINE(0x10f1c0, "InitBossBefore__9FinalBoss", calls, none)
         [[fallthrough]];
     case kSecondSet:
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = boss;
         call.leave(v0, 0xffffffffu);
         as<FinalBoss>(self)->waypoint = 0;
         as<FinalBoss>(self)->previousWaypoint = 0xffffffffu;
@@ -423,6 +427,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         kChosen = 0x111ecc, kMoved = 0x111ef0, kNext = 0x111ef8, kZeroed50 = 0x111f0c, kZeroedAngles = 0x111f24,
         kZeroed40 = 0x111f38, kBodyTurned = 0x111f48, kTurned = 0x111f58
     };
+    const RegVar boss{call, s0}; // s0
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &zeroFloat = f[20]; // f20
@@ -432,7 +437,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         f[14] = zeroFloat;
     };
     // type: s0 FinalBoss
-    const auto body = [&] { return as<FinalBoss>(call.reg(s0))->cs; };
+    const auto body = [&] { return as<FinalBoss>(boss)->cs; };
     switch (call.from)
     {
     case 0:
@@ -444,7 +449,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         call.move(s0, a0);
         as<FinalBossRegenBossFrame>(call.sp())->savedF20 = f[20];
         call.leave(a0, 0);
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = boss;
         as<FinalBoss>(self)->started = 1;
         call.leave(a1, 7);
         as<FinalBoss>(self)->dying = 0;
@@ -459,7 +464,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
     }
     case kChosen:
     {
-        const uint32_t self = call.reg(s0);
+        const uint32_t self = boss;
         zeroFloat = 0;
         call.leave(a0, body());
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), 0x30));
@@ -480,7 +485,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
             return;
         [[fallthrough]];
     case kNext:
-        call.leave(a0, call.reg(s0) + 0x50);
+        call.leave(a0, boss + 0x50);
         zero();
         if (call.callGuest(8, kSetFVector, kZeroed50))
             return;
@@ -492,7 +497,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
             return;
         [[fallthrough]];
     case kZeroedAngles:
-        call.leave(a0, call.reg(s0) + 0x40);
+        call.leave(a0, boss + 0x40);
         zero();
         if (call.callGuest(8, kSetFVector, kZeroed40))
             return;
@@ -506,7 +511,7 @@ TMB_ROUTINE(0x111e80, "RegenBoss__9FinalBoss", calls, none)
         [[fallthrough]];
     case kBodyTurned:
         call.leave(a1, body());
-        call.leave(a0, call.reg(s0) + 0xa0);
+        call.leave(a0, boss + 0xa0);
         call.leave(a1, call.reg(a1) + 0x60);
         if (call.callGuest(8, kRotMatrixRPH, kTurned))
             return;
@@ -1795,7 +1800,9 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
     {
         kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00, kDispatchHit = 0x142d98, kPlayRammerImpactSound = 0x171d68, kHdPntSphereTest = 0x1c4e70, kInverseTransform1da1e8 = 0x1da1e8, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterTransform = 0x11201c, kAfterMathfAddVector = 0x112030, kAfterHdPntSphereTest = 0x112054, kAfterIsInteractiveAVehicle = 0x11206c, kAfterInitTakeHitInfo1 = 0x1120a8, kAfterMathfSubVector1 = 0x1120c4, kAfterDispatchHit1 = 0x1120ec, kAfterMathfSubVector2 = 0x112104, kAfterInverseTransform = 0x112118, kAfterMathfRandf1 = 0x112124, kAfterMathfRandf2 = 0x112140, kAfterMathfRandf3 = 0x11215c, kAfterParticleCreateFx1 = 0x112184, kAfterMathfRandf4 = 0x112190, kAfterMathfRandf5 = 0x1121ac, kAfterMathfRandf6 = 0x1121c8, kAfterParticleCreateFx2 = 0x1121f0, kAfterMathfRandf7 = 0x1121fc, kAfterMathfRandf8 = 0x112218, kAfterMathfRandf9 = 0x112234, kAfterParticleCreateFx3 = 0x11225c, kAfterPlayRammerImpactSound = 0x11226c, kAfterInitTakeHitInfo2 = 0x112288, kAfterMathfSubVector3 = 0x1122a4, kAfterDispatchHit2 = 0x1122cc, kAfterMathfRand = 0x1122e0, kAfterParticleCreateFx4 = 0x112300, kNextPoint = 0x112008
     };
-    uint32_t hdResult = call.reg(s1); // what s1 holds (a resume re-enters here)
+    const RegVar hitResultAt{call, s1}; // s1
+    const RegVar contactIndex{call, s2}; // s2
+    uint32_t hdResult = hitResultAt; // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -1889,9 +1896,9 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
         call.leave(v0, ramSound2);
         call.leave64(s0, bossArg);
         self = call.reg(s0);
-        call.leave(s1, hdResultAt);
-        hdResult = call.reg(s1);
-        call.leave(s2, 0);
+        hitResultAt = hdResultAt;
+        hdResult = hitResultAt;
+        contactIndex = 0;
         call.leave(s3, contactPoint);
         call.leave(s4, toPlayerAt);
         call.leave(s5, sphereAt);
@@ -1955,14 +1962,14 @@ afterIsInteractiveAVehicle:
     call.leave(v1, state);
     if (wide(state) != call.reg64(v0))
     {
-        call.leave(s2, call.reg(s2) + 1);
+        contactIndex = contactIndex + 1;
         goto next;
     }
     rammed = as<FinalBoss>(self)->rammed;
     call.leave(v0, rammed);
     if (wide(rammed) != 0)
     {
-        call.leave(s2, call.reg(s2) + 1);
+        contactIndex = contactIndex + 1;
         goto next;
     }
     {
@@ -2180,7 +2187,7 @@ afterParticleCreateFx3:
         if (call.callGuest(8, kPlayRammerImpactSound, kAfterPlayRammerImpactSound, {argIn(a0, ramSound), argIn(a1, position)})) return;
     }
 afterPlayRammerImpactSound:
-    call.leave(s2, call.reg(s2) + 1);
+    contactIndex = contactIndex + 1;
     goto next;
 hitOther:
     handle3 = as<HdResult>(hdResult)->handle;
@@ -2219,7 +2226,7 @@ hitOther:
 afterDispatchHit2:
     if (call.reg64(s2) != call.reg64(s6))
     {
-        call.leave(s2, call.reg(s2) + 1);
+        contactIndex = contactIndex + 1;
         goto next;
     }
     if (call.callGuest(8, kMathfRand, kAfterMathfRand, {argIn(a0, 0), argIn(a1, 1)})) return;
@@ -2235,10 +2242,10 @@ afterMathfRand:
         }
     }
 afterParticleCreateFx4:
-    call.leave(s2, call.reg(s2) + 1);
+    contactIndex = contactIndex + 1;
 next:
-    call.leave(s1, hdResult + 0x40);
-    hdResult = call.reg(s1);
+    hitResultAt = hdResult + 0x40;
+    hdResult = hitResultAt;
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 8);
     call.leave(s3, call.reg(s3) + 0x10);
     if (call.reg64(v0) != 0)
@@ -2290,9 +2297,12 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
     {
         kForceFieldCreate = 0x12ce88, kForceFieldSetState = 0x12d030, kGetVehicleFromName = 0x130e48, kRegisterFodderLock = 0x133eb0, kInteractivesAdd = 0x142d40, kInitFinalBossSound = 0x171c10, kInitHelicopterSound = 0x178838, kAnimationGetHandle = 0x1bdc20, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfCopyVector = 0x1daf88, kMathfSetFVector = 0x1dc008, kPlightSetDirection = 0x1eb1a0, kPlightCreateBossLight = 0x1eb900, kAfterGetVehicleFromName = 0x10f308, kAfterMathfSetFVector1 = 0x10f32c, kAfterMathfSetFVector2 = 0x10f350, kAfterMathfSetFVector3 = 0x10f378, kAfterMathfSetFVector4 = 0x10f39c, kAfterMathfSetFVector5 = 0x10f3c0, kAfterMathfSetFVector6 = 0x10f3e4, kAfterMathfSetFVector7 = 0x10f408, kAfterMathfSetFVector8 = 0x10f42c, kAfterMathfSetFVector9 = 0x10f454, kAfterCsCreate = 0x10f464, kAfterHierCsAddToCsList = 0x10f478, kAfterInteractivesAdd = 0x10f4c0, kAfterMathfCopyVector = 0x10f504, kAfterPlightCreateBossLight = 0x10f50c, kAfterPlightSetDirection = 0x10f528, kAfterForceFieldCreate = 0x10f568, kAfterForceFieldSetState = 0x10f570, kAfterMathfSetFVector10 = 0x10f584, kAfterMathfSetFVector11 = 0x10f598, kAfterMathfSetFVector12 = 0x10f5ac, kAfterMathfSetFVector13 = 0x10f5c0, kAfterMathfSetFVector14 = 0x10f5d4, kAfterMathfSetFVector15 = 0x10f5e8, kAfterMathfSetFVector16 = 0x10f600, kAfterMathfSetFVector17 = 0x10f614, kAfterMathfSetFVector18 = 0x10f628, kAfterRegisterFodderLock = 0x10f638, kAfterInitFinalBossSound = 0x10f694, kAfterInitHelicopterSound = 0x10f69c, kAfterAnimationGetHandle1 = 0x10f70c, kAfterAnimationGetHandle2 = 0x10f720
     };
-    uint32_t waypointAt = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t firstWaypoint = call.reg(s4); // what s4 holds (a resume re-enters here)
-    uint32_t self = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar waypointCursor{call, s2}; // s2
+    const RegVar boss{call, s3}; // s3
+    const RegVar attractPtStart{call, s4}; // s4
+    uint32_t waypointAt = waypointCursor; // what s2 holds (a resume re-enters here)
+    uint32_t firstWaypoint = attractPtStart; // what s4 holds (a resume re-enters here)
+    uint32_t self = boss; // what s3 holds (a resume re-enters here)
     uint32_t vehicle = call.reg(s5); // what s5 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -2393,12 +2403,12 @@ TMB_ROUTINE(0x10f288, "InitBossAfter__9FinalBoss", calls, none)
         call.leave(a2, 0);
         call.leave(s0, 2);
         call.leave(s1, 6);
-        call.leave(s2, secondAttractPt);
-        waypointAt = call.reg(s2);
+        waypointCursor = secondAttractPt;
+        waypointAt = waypointCursor;
         call.leave64(s3, bossArg);
-        self = call.reg(s3);
-        call.leave(s4, firstAttractPt);
-        firstWaypoint = call.reg(s4);
+        self = boss;
+        attractPtStart = firstAttractPt;
+        firstWaypoint = attractPtStart;
         call.leave(s6, 4);
     }
     if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName)) return;
@@ -2438,8 +2448,8 @@ afterMathfSetFVector2:
     vectorY = f[21];
     as<FinalBoss>(waypointAt - 0x130)->waypoints[1].next[0] = 0;
     vectorZ = f[20];
-    call.leave(s2, self + 0x160);
-    waypointAt = call.reg(s2);
+    waypointCursor = self + 0x160;
+    waypointAt = waypointCursor;
     f[22] = 0x45326000u; // 2854.0f
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector3:
@@ -2449,8 +2459,8 @@ afterMathfSetFVector3:
     vectorY = f[21];
     as<FinalBoss>(waypointAt - 0x160)->waypoints[2].next[0] = 0;
     vectorZ = f[20];
-    call.leave(s2, self + 0x190);
-    waypointAt = call.reg(s2);
+    waypointCursor = self + 0x190;
+    waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector4:
     as<FinalBoss>(waypointAt - 0x190)->waypoints[3].next[1] = call.reg(s6);
@@ -2459,8 +2469,8 @@ afterMathfSetFVector4:
     vectorX = f[22];
     as<FinalBoss>(waypointAt - 0x190)->waypoints[3].next[0] = call.reg(s0);
     vectorZ = f[20];
-    call.leave(s2, self + 0x1c0);
-    waypointAt = call.reg(s2);
+    waypointCursor = self + 0x1c0;
+    waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector5:
     as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].next[1] = call.reg(s1);
@@ -2469,8 +2479,8 @@ afterMathfSetFVector5:
     vectorY = f[25];
     as<FinalBoss>(waypointAt - 0x1c0)->waypoints[4].next[0] = call.reg(s0);
     vectorZ = f[20];
-    call.leave(s2, self + 0x1f0);
-    waypointAt = call.reg(s2);
+    waypointCursor = self + 0x1f0;
+    waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector6:
     as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].next[1] = call.reg(s1);
@@ -2479,8 +2489,8 @@ afterMathfSetFVector6:
     vectorY = f[24];
     as<FinalBoss>(waypointAt - 0x1f0)->waypoints[5].next[0] = call.reg(s6);
     vectorZ = f[20];
-    call.leave(s2, self + 0x220);
-    waypointAt = call.reg(s2);
+    waypointCursor = self + 0x220;
+    waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector7:
     as<FinalBoss>(waypointAt - 0x220)->waypoints[6].next[1] = call.reg(s6);
@@ -2489,8 +2499,8 @@ afterMathfSetFVector7:
     vectorZ = f[20];
     as<FinalBoss>(waypointAt - 0x220)->waypoints[6].next[0] = 0;
     vectorX = f[23];
-    call.leave(s2, self + 0x250);
-    waypointAt = call.reg(s2);
+    waypointCursor = self + 0x250;
+    waypointAt = waypointCursor;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8, {argIn64(a0, call.reg64(s2))})) return;
 afterMathfSetFVector8:
     {
@@ -2503,8 +2513,8 @@ afterMathfSetFVector8:
         vectorZ = 0x43570000u;
         call.leave(at, 0x43570000);
         call.leave(a0, vector3);
-        call.leave(s2, vector3);
-        waypointAt = call.reg(s2);
+        waypointCursor = vector3;
+        waypointAt = waypointCursor;
     }
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
@@ -2770,11 +2780,11 @@ afterAnimationGetHandle2:
         call.leave64(s0, savedS0);
         call.leave64(s1, savedS1);
         call.leave64(s2, savedS2);
-        waypointAt = call.reg(s2);
+        waypointAt = waypointCursor;
         call.leave64(s3, savedS3);
-        self = call.reg(s3);
+        self = boss;
         call.leave64(s4, savedS4);
-        firstWaypoint = call.reg(s4);
+        firstWaypoint = attractPtStart;
         call.leave64(s5, savedS5);
         call.leave64(s6, savedS6);
         call.leave64(ra, savedRa);
@@ -2804,11 +2814,11 @@ noCs:
         call.leave64(s0, savedS02);
         call.leave64(s1, savedS12);
         call.leave64(s2, savedS22);
-        waypointAt = call.reg(s2);
+        waypointAt = waypointCursor;
         call.leave64(s3, savedS32);
-        self = call.reg(s3);
+        self = boss;
         call.leave64(s4, savedS42);
-        firstWaypoint = call.reg(s4);
+        firstWaypoint = attractPtStart;
         call.leave64(s5, savedS52);
         call.leave64(s6, savedS62);
         call.leave64(ra, savedRa2);

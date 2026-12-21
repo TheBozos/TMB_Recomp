@@ -8,6 +8,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::RegVar;
 
 namespace
 {
@@ -42,13 +43,14 @@ TMB_ROUTINE(0x1dcb90, "vu0MulVecAsm__FPA3_fP8_fvectorT1", leaf, none)
     {
         m = 4, v = 5, out = 6
     };
+    const RegVar matrix{call, m}; // m
     R5900Context *const ctx = call.ctx;
     Vu0Vector *const vf = ctx->vu0_vf;
     Vu0Vector &row0 = vf[11], &row1 = vf[12], &row2 = vf[13], &vec = vf[15], &copy0 = vf[16], &copy1 = vf[17];
-    tmb::decomp::lifted::ld128(call, call.reg(m), &row0);
+    tmb::decomp::lifted::ld128(call, matrix, &row0);
     tmb::decomp::lifted::ld128(call, call.reg(v), &vec);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x10u, &row1);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x20u, &row2);
+    tmb::decomp::lifted::ld128(call, matrix + 0x10u, &row1);
+    tmb::decomp::lifted::ld128(call, matrix + 0x20u, &row2);
     // Transpose the 3x3: swap m[i][j] and m[j][i] through the copies of rows 0 and 1.
     bozo::vu0::move(copy0, row0, 15);
     bozo::vu0::add(ctx, row0, vf[0], bc(row2, 0), kZ); // row0.z = m[2][0]
@@ -73,12 +75,13 @@ TMB_ROUTINE(0x1dcbe0, "vu0MulTransVecAsm__FPA3_fP9_fvector4T1", leaf, none)
     {
         m = 4, v = 5, out = 6
     };
+    const RegVar matrix{call, m}; // m
     R5900Context *const ctx = call.ctx;
     Vu0Vector *const vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(m), &vf[11]);
+    tmb::decomp::lifted::ld128(call, matrix, &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(v), &vf[15]);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x10u, &vf[12]);
-    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x20u, &vf[13]);
+    tmb::decomp::lifted::ld128(call, matrix + 0x10u, &vf[12]);
+    tmb::decomp::lifted::ld128(call, matrix + 0x20u, &vf[13]);
     combine3(ctx, vf[16], vf[11], vf[12], vf[13], vf[15], kXYZ);
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
 }
@@ -92,14 +95,17 @@ TMB_ROUTINE(0x1dcc08, "vu0MulMatrix3x3__FPA3_fT0T0", leaf, none)
     {
         a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar dest{call, a0}; // a0
+    const RegVar lhs{call, a1}; // a1
+    const RegVar rhs{call, a2}; // a2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[14]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x10), &vf[15]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x20), &vf[16]);
-    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[11]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x10), &vf[12]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, lhs, &vf[14]);
+    tmb::decomp::lifted::ld128(call, (lhs + 0x10), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (lhs + 0x20), &vf[16]);
+    tmb::decomp::lifted::ld128(call, rhs, &vf[11]);
+    tmb::decomp::lifted::ld128(call, (rhs + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (rhs + 0x20), &vf[13]);
     // out row 0
     bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[14], 0), 15);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[14], 1), 15);
@@ -115,10 +121,10 @@ TMB_ROUTINE(0x1dcc08, "vu0MulMatrix3x3__FPA3_fT0T0", leaf, none)
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[16], 1), 15);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[16], 2), 15);
     bozo::vu0::madd(ctx, vf[19], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
-    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[17]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[18]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[19]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x30), &vf[0]);
+    tmb::decomp::lifted::st128(call, dest, &vf[17]);
+    tmb::decomp::lifted::st128(call, (dest + 0x10), &vf[18]);
+    tmb::decomp::lifted::st128(call, (dest + 0x20), &vf[19]);
+    tmb::decomp::lifted::st128(call, (dest + 0x30), &vf[0]);
     return;
 }
 TMB_PORT_ORIGINAL(0x1dcc08);
@@ -133,14 +139,17 @@ TMB_ROUTINE(0x1dcc68, "vu0MulMatrixTP3x3__FPA3_fT0T0", leaf, none)
     {
         a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar dest{call, a0}; // a0
+    const RegVar lhs{call, a1}; // a1
+    const RegVar rhs{call, a2}; // a2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[14]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x10), &vf[15]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x20), &vf[16]);
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x10), &vf[12]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, rhs, &vf[14]);
+    tmb::decomp::lifted::ld128(call, (rhs + 0x10), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (rhs + 0x20), &vf[16]);
+    tmb::decomp::lifted::ld128(call, lhs, &vf[11]);
+    tmb::decomp::lifted::ld128(call, (lhs + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (lhs + 0x20), &vf[13]);
     // transpose b: the off-diagonal elements swap
     bozo::vu0::move(vf[20], vf[14], 15);
     bozo::vu0::add(ctx, vf[14], vf[0], bozo::vu0::bc(vf[16], 0), 2);
@@ -167,10 +176,10 @@ TMB_ROUTINE(0x1dcc68, "vu0MulMatrixTP3x3__FPA3_fT0T0", leaf, none)
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[16], 1), 15);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[16], 2), 15);
     bozo::vu0::madd(ctx, vf[19], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
-    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[17]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[18]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[19]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x30), &vf[0]);
+    tmb::decomp::lifted::st128(call, dest, &vf[17]);
+    tmb::decomp::lifted::st128(call, (dest + 0x10), &vf[18]);
+    tmb::decomp::lifted::st128(call, (dest + 0x20), &vf[19]);
+    tmb::decomp::lifted::st128(call, (dest + 0x30), &vf[0]);
     return;
 }
 TMB_PORT_ORIGINAL(0x1dcc68);
@@ -184,16 +193,19 @@ TMB_ROUTINE(0x1dcd50, "vu0MulMatrix4x4__FPA3_fT0T0", leaf, none)
     {
         a0 = 4, a1 = 5, a2 = 6
     };
+    const RegVar dest{call, a0}; // a0
+    const RegVar lhs{call, a1}; // a1
+    const RegVar rhs{call, a2}; // a2
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
-    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[14]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x10), &vf[15]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x20), &vf[16]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x30), &vf[20]);
-    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[11]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x10), &vf[12]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x20), &vf[13]);
-    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x30), &vf[21]);
+    tmb::decomp::lifted::ld128(call, lhs, &vf[14]);
+    tmb::decomp::lifted::ld128(call, (lhs + 0x10), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (lhs + 0x20), &vf[16]);
+    tmb::decomp::lifted::ld128(call, (lhs + 0x30), &vf[20]);
+    tmb::decomp::lifted::ld128(call, rhs, &vf[11]);
+    tmb::decomp::lifted::ld128(call, (rhs + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (rhs + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, (rhs + 0x30), &vf[21]);
     // out row 0
     bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[14], 0), 15);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[14], 1), 15);
@@ -214,10 +226,10 @@ TMB_ROUTINE(0x1dcd50, "vu0MulMatrix4x4__FPA3_fT0T0", leaf, none)
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[20], 1), 15);
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[20], 2), 15);
     bozo::vu0::madd(ctx, vf[22], ctx->vu0_acc, vf[21], bozo::vu0::bc(vf[20], 3), 15);
-    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[17]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[18]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[19]);
-    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x30), &vf[22]);
+    tmb::decomp::lifted::st128(call, dest, &vf[17]);
+    tmb::decomp::lifted::st128(call, (dest + 0x10), &vf[18]);
+    tmb::decomp::lifted::st128(call, (dest + 0x20), &vf[19]);
+    tmb::decomp::lifted::st128(call, (dest + 0x30), &vf[22]);
     return;
 }
 TMB_PORT_ORIGINAL(0x1dcd50);
@@ -229,16 +241,18 @@ TMB_ROUTINE(0x1dccf0, "vu0CopyMatrix__FPA3_fT0", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, from = 6, to = 7
     };
+    const RegVar source{call, from}; // from
+    const RegVar destination{call, to}; // to
     [[maybe_unused]] auto *ctx = call.ctx;
     call.move(to, a0);
     call.move(from, a1);
-    tmb::decomp::lifted::ld128(call, call.reg(from), &call.ctx->r[v0]);
-    tmb::decomp::lifted::ld128(call, (call.reg(from) + 0x10), &call.ctx->r[v1]);
-    tmb::decomp::lifted::ld128(call, (call.reg(from) + 0x20), &call.ctx->r[a0]);
-    tmb::decomp::lifted::ld128(call, (call.reg(from) + 0x30), &call.ctx->r[a1]);
-    tmb::decomp::lifted::st128(call, call.reg(to), &call.ctx->r[v0]);
-    tmb::decomp::lifted::st128(call, (call.reg(to) + 0x10), &call.ctx->r[v1]);
-    tmb::decomp::lifted::st128(call, (call.reg(to) + 0x20), &call.ctx->r[a0]);
-    tmb::decomp::lifted::st128(call, (call.reg(to) + 0x30), &call.ctx->r[a1]);
+    tmb::decomp::lifted::ld128(call, source, &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (source + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (source + 0x20), &call.ctx->r[a0]);
+    tmb::decomp::lifted::ld128(call, (source + 0x30), &call.ctx->r[a1]);
+    tmb::decomp::lifted::st128(call, destination, &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (destination + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (destination + 0x20), &call.ctx->r[a0]);
+    tmb::decomp::lifted::st128(call, (destination + 0x30), &call.ctx->r[a1]);
     return;
 }

@@ -3,6 +3,7 @@
 #include "records/HierCsPool.h"
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/HierHeadRef.h"
 #include "records/NgpFile.h"
@@ -99,11 +100,14 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     {
         kAnimationSetInstance = 0x1bfc50, kAnimationSetGlobal = 0x1bfe50, kDbsTraverse = 0x1c0300, kDbsRelocateViaPtrListFile = 0x1c0c28, kGetNgpFilesLoaded = 0x1c25a0, kGetNgpAddr = 0x1c2620, kHdSaveColGrid = 0x1c8780, kAfterHdSaveColGrid = 0x11f91c, kAfterGetNgpAddr = 0x11f930, kAfterDbsRelocateViaPtrListFile = 0x11f940, kAfterAnimationSetGlobal = 0x11f980, kAfterAnimationSetInstance = 0x11fa04, kAfterDbsTraverse = 0x11fa14, kAfterGetNgpFilesLoaded = 0x11fa30, kNextGlobal = 0x11f958, kNextNode = 0x11f9b0, kNextFile = 0x11f928
     };
-    uint32_t fileNodes = call.reg(s2); // what s2 holds (a resume re-enters here)
+    const RegVar listIndex{call, s0}; // s0
+    const RegVar nodeList{call, s2}; // s2
+    const RegVar ngpIndex{call, s3}; // s3
+    uint32_t fileNodes = nodeList; // what s2 holds (a resume re-enters here)
     uint32_t procPage = call.reg(s5); // what s5 holds (a resume re-enters here)
     uint32_t ngpFile = call.reg(s1); // what s1 holds (a resume re-enters here)
-    uint32_t nodeIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
-    uint32_t file = call.reg(s3); // what s3 holds (a resume re-enters here)
+    uint32_t nodeIndex = listIndex; // what s0 holds (a resume re-enters here)
+    uint32_t file = ngpIndex; // what s3 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}}); };
     switch (call.from)
     {
@@ -135,16 +139,16 @@ TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
     call.open64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}});
     call.leave(a0, 0);
     call.move(s6, a1);
-    call.leave(s3, 0);
-    file = call.reg(s3);
+    ngpIndex = 0;
+    file = ngpIndex;
     if (call.callGuest(8, kHdSaveColGrid, kAfterHdSaveColGrid)) return;
 afterHdSaveColGrid:
     call.leave(s5, 0x120000);
     procPage = call.reg(s5);
     goto checkFile;
 nextFile:
-    call.leave(s0, 0);
-    nodeIndex = call.reg(s0);
+    listIndex = 0;
+    nodeIndex = listIndex;
     if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr)) return;
 afterGetNgpAddr:
     call.move(s1, v0);
@@ -153,8 +157,8 @@ afterGetNgpAddr:
 afterDbsRelocateViaPtrListFile:
     rootCount = as<NgpFile>(ngpFile)->rootCount;
     call.leave(t0, rootCount);
-    call.leave(s2, ngpFile + 4);
-    fileNodes = call.reg(s2);
+    nodeList = ngpFile + 4;
+    fileNodes = nodeList;
     if (static_cast<int64_t>(wide(rootCount)) <= 0)
         goto noNodes;
     call.leave(s4, file + 1);
@@ -171,8 +175,8 @@ nextGlobal:
         call.leave(v1, 7);
         call.leave(a0, head);
         call.leave64(a1, fileIndex);
-        call.leave(s0, nextNodeIndex);
-        nodeIndex = call.reg(s0);
+        listIndex = nextNodeIndex;
+        nodeIndex = listIndex;
     }
     if (nodeOpcode == 7ull)
     {
@@ -190,22 +194,22 @@ nextGlobal:
             goto nextGlobal;
         }
     }
-    call.leave(s0, 0);
-    nodeIndex = call.reg(s0);
+    listIndex = 0;
+    nodeIndex = listIndex;
     goto instances;
 noNodes:
     call.leave(s4, file + 1);
-    call.leave(s0, 0);
-    nodeIndex = call.reg(s0);
+    listIndex = 0;
+    nodeIndex = listIndex;
 instances:
     if (static_cast<int64_t>(call.reg64(t0)) <= 0)
     {
         call.move(s3, s4);
-        file = call.reg(s3);
+        file = ngpIndex;
         goto checkFile;
     }
-    call.leave(s2, ngpFile + 4);
-    fileNodes = call.reg(s2);
+    nodeList = ngpFile + 4;
+    fileNodes = nodeList;
     call.leave(a0, nodeIndex << 2);
 nextNode:
     {
@@ -227,8 +231,8 @@ nextNode:
         call.leave(a1, traverseParam);
         call.leave64(a2, traverseAt);
         call.leave(a3, head2);
-        call.leave(s0, nextNodeIndex2);
-        nodeIndex = call.reg(s0);
+        listIndex = nextNodeIndex2;
+        nodeIndex = listIndex;
     }
     if (nodeOpcode2 == 7ull)
     {
@@ -261,7 +265,7 @@ nodeDone:
         goto nextNode;
     }
     call.move(s3, s4);
-    file = call.reg(s3);
+    file = ngpIndex;
 checkFile:
      if (call.callGuest(8, kGetNgpFilesLoaded, kAfterGetNgpFilesLoaded)) return;
 afterGetNgpFilesLoaded:

@@ -4,6 +4,7 @@
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn64;
 using tmb::decomp::argIn;
 #include "tmb/decomp/routine.h"
@@ -157,7 +158,8 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
     {
         kCarInitBefore = 0x12e958, kLoop = 0x12e218, kDone = 0x12e220
     };
-    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar carCursor{call, s0}; // s0
+    uint32_t car = carCursor; // what s0 holds (a resume re-enters here)
     uint32_t end = call.reg(s1); // what s1 holds (a resume re-enters here)
     bool resumed = call.from == kDone;
     if (call.from == 0)
@@ -167,7 +169,7 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
             const uint64_t freewayTrain = call.reg64(a0);
             const uint32_t carsEnd = static_cast<uint32_t>(freewayTrain) + 0x180;
             call.leave64(s0, freewayTrain);
-            car = call.reg(s0);
+            car = carCursor;
             call.leave(s1, carsEnd);
             end = call.reg(s1);
         }
@@ -182,8 +184,8 @@ TMB_ROUTINE(0x12e200, "initBefore__12FreewayTrain", calls, none)
                 return;
         }
         resumed = false;
-        call.leave(s0, car + 0x60);
-        car = call.reg(s0);
+        carCursor = car + 0x60;
+        car = carCursor;
         const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(end);
         call.leave(v0, more);
         call.leave64(ra, as<FreewayTrainInitBeforeFrame>(call.sp())->savedRa);
@@ -209,7 +211,8 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
     {
         kCarInitAfter = 0x12e968, kLoop = 0x12e258, kDone = 0x12e260
     };
-    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar carCursor{call, s0}; // s0
+    uint32_t car = carCursor; // what s0 holds (a resume re-enters here)
     uint32_t end = call.reg(s1); // what s1 holds (a resume re-enters here)
     bool resumed = call.from == kDone;
     if (call.from == 0)
@@ -219,7 +222,7 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
             const uint64_t freewayTrain = call.reg64(a0);
             const uint32_t carsEnd = static_cast<uint32_t>(freewayTrain) + 0x180;
             call.leave64(s0, freewayTrain);
-            car = call.reg(s0);
+            car = carCursor;
             call.leave(s1, carsEnd);
             end = call.reg(s1);
         }
@@ -234,8 +237,8 @@ TMB_ROUTINE(0x12e240, "initAfter__12FreewayTrain", calls, none)
                 return;
         }
         resumed = false;
-        call.leave(s0, car + 0x60);
-        car = call.reg(s0);
+        carCursor = car + 0x60;
+        car = carCursor;
         const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(end);
         call.leave(v0, more);
         call.leave64(ra, as<FreewayTrainInitAfterFrame>(call.sp())->savedRa);
@@ -300,7 +303,8 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
     {
         kCarBlowUp = 0x12e8b0, kLoop = 0x12e3c0, kDone = 0x12e3dc
     };
-    uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar carIndex{call, s0}; // s0
+    uint32_t index = carIndex; // what s0 holds (a resume re-enters here)
     uint32_t hierhead = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     bool resumed = call.from == kDone;
@@ -315,7 +319,7 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
             const uint64_t freewayTrainArg = call.reg64(a0);
             f[20] = f[12];
             call.leave64(s0, 0ull);
-            index = call.reg(s0);
+            index = carIndex;
             call.leave64(s1, freewayTrainArg);
             call.leave64(s2, atArg);
             call.leave64(s3, node);
@@ -332,8 +336,8 @@ TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls,
             call.move(a3, s0);
             f[12] = f[20];
             call.move(a2, s2);
-            call.leave(s0, index + 1);
-            index = call.reg(s0);
+            carIndex = index + 1;
+            index = carIndex;
             if (call.callGuest(8, kCarBlowUp, kDone))
                 return;
         }
@@ -366,8 +370,9 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         kCarInitBefore = 0x12e958, kCarUpdate = 0x12e408, kResetLoop = 0x12e2b0, kReset = 0x12e2b8,
         kUpdateStart = 0x12e2c8, kUpdateLoop = 0x12e2d0, kUpdated = 0x12e2d8
     };
+    const RegVar carCursor{call, s0}; // s0
     uint32_t resetEnd = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t car = call.reg(s0); // what s0 holds (a resume re-enters here)
+    uint32_t car = carCursor; // what s0 holds (a resume re-enters here)
     // Which part runs first: the resets (1, 2 resumed after the call), the update's start (3), its loop (4, 5).
     int part;
     switch (call.from)
@@ -385,7 +390,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
         }
         sdata->g_restartTrains = 0;
         call.move(s0, s1);
-        car = call.reg(s0);
+        car = carCursor;
         call.leave(s2, call.reg(s1) + 0x180);
         resetEnd = call.reg(s2);
         part = 1;
@@ -405,8 +410,8 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             if (call.callGuest(8, kCarInitBefore, kReset, {argIn64(a0, call.reg64(s0))}))
                 return;
         }
-        call.leave(s0, car + 0x60);
-        car = call.reg(s0);
+        carCursor = car + 0x60;
+        car = carCursor;
         const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(resetEnd);
         call.leave(v0, more);
         if (!more)
@@ -425,7 +430,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             const uint32_t carsEnd = static_cast<uint32_t>(freewayTrainArg) + 0x180;
             part = 4;
             call.leave64(s0, freewayTrainArg);
-            car = call.reg(s0);
+            car = carCursor;
             call.leave(s1, carsEnd);
         }
     }
@@ -436,8 +441,8 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             if (call.callGuest(8, kCarUpdate, kUpdated, {argIn64(a0, call.reg64(s0))}))
                 return;
         }
-        call.leave(s0, car + 0x60);
-        car = call.reg(s0);
+        carCursor = car + 0x60;
+        car = carCursor;
         const bool more = static_cast<int32_t>(car) < static_cast<int32_t>(call.reg(s1));
         call.leave(v0, more);
         call.leave64(ra, as<FreewayTrainUpdateFrame>(call.sp())->savedRa);

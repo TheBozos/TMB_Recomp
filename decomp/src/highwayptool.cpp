@@ -5,6 +5,7 @@
 using tmb::decomp::records::HighwayPointFile;
 using tmb::decomp::records::HighwayPointFileWay;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/TheGame.h"
 #include <bit>
@@ -49,8 +50,10 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     {
         kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x13ab0c, kAfterRead = 0x13ab18, kAfterReportMissing = 0x13ab64, kAfterReportVersion = 0x13abcc, kAfterCopyPoints = 0x13ac24, kEmptyMissing = 0x13ab30, kEmptyVersion = 0x13ab90, kClearPoint = 0x13ac38, kNextWay = 0x13abf0
     };
-    uint32_t fileCursor = call.reg(s2); // what s2 holds (a resume re-enters here)
-    uint32_t wayIndex = call.reg(s3); // what s3 holds (a resume re-enters here)
+    const RegVar fileReadAt{call, s2}; // s2
+    const RegVar wayNumber{call, s3}; // s3
+    uint32_t fileCursor = fileReadAt; // what s2 holds (a resume re-enters here)
+    uint32_t wayIndex = wayNumber; // what s3 holds (a resume re-enters here)
     uint32_t highwayStride = call.reg(s6); // what s6 holds (a resume re-enters here)
     uint32_t self = call.reg(s4); // what s4 holds (a resume re-enters here)
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -155,8 +158,8 @@ checkVersion:
         expectedVersion = call.reg64(v0) | 0x2000ull;
         call.leave64(v0, expectedVersion);
         call.leave(a1, version);
-        call.leave(s2, 0x900000);
-        fileCursor = call.reg(s2);
+        fileReadAt = 0x900000;
+        fileCursor = fileReadAt;
     }
     if (wide(version) != expectedVersion)
     {
@@ -200,9 +203,9 @@ checkVersion:
         wayCount = as<HighwayPointFile>(0x900000u)->wayCount;
         const uint64_t wayRecordAt = call.reg64(s2) | 0x8ull;
         call.leave64(s2, wayRecordAt);
-        fileCursor = call.reg(s2);
-        call.leave(s3, 0);
-        wayIndex = call.reg(s3);
+        fileCursor = fileReadAt;
+        wayNumber = 0;
+        wayIndex = wayNumber;
         call.leave(s5, wayCount);
     }
     if (static_cast<int64_t>(wide(wayCount)) <= 0)
@@ -228,14 +231,14 @@ nextWay:
         call.leave(a2, size);
         call.leave(s0, size);
         call.leave(s1, highway3);
-        call.leave(s2, source2);
-        fileCursor = call.reg(s2);
+        fileReadAt = source2;
+        fileCursor = fileReadAt;
     }
     if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
 afterCopyPoints:
     // type: s1 Highway
-    call.leave(s2, fileCursor + call.reg(s0));
-    fileCursor = call.reg(s2);
+    fileReadAt = fileCursor + call.reg(s0);
+    fileCursor = fileReadAt;
     waypointCount2 = as<Highway>(call.reg(s1))->waypointCount;
     call.leave(v0, waypointCount2);
     call.leave(a0, 0);
@@ -264,13 +267,13 @@ afterCopyPoints:
             if (call.checkpoint(32, kClearPoint)) return;
         }
         call.move(s3, a1);
-        wayIndex = call.reg(s3);
+        wayIndex = wayNumber;
     }
     else
     {
         call.leave(a1, wayIndex + 1);
         call.move(s3, a1);
-        wayIndex = call.reg(s3);
+        wayIndex = wayNumber;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s5)));
     {

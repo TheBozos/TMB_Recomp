@@ -3,6 +3,7 @@
 #include "records/Pedestrian_s_animConfig.h"
 using tmb::decomp::records::Pedestrian_s_animConfig;
 using tmb::decomp::argIn64;
+using tmb::decomp::RegVar;
 using tmb::decomp::argIn;
 #include "records/AttractPed.h"
 using tmb::decomp::records::AttractPed;
@@ -195,7 +196,8 @@ TMB_ROUTINE(0x15b3e8, "_GLOBAL_$I$_11RigidDebris$COLLIS_FUNK", calls, none)
     {
         v0 = 2, a0 = 4, s0 = 16, s1 = 17, s2 = 18, ra = 31
     };
-    uint32_t debrisRecord = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar debrisCursor{call, s0}; // s0
+    uint32_t debrisRecord = debrisCursor; // what s0 holds (a resume re-enters here)
     enum : uint32_t
     {
         kRigidBodyCtor = 0x1ecf60, // __9RigidBody
@@ -208,8 +210,8 @@ TMB_ROUTINE(0x15b3e8, "_GLOBAL_$I$_11RigidDebris$COLLIS_FUNK", calls, none)
         call.leave(v0, 0x250000);
         call.leave(s2, 0xffffffff);
         call.leave(s1, 0x13);
-        call.leave(s0, sym::RigidDebris_rigidDebris);
-        debrisRecord = call.reg(s0);
+        debrisCursor = sym::RigidDebris_rigidDebris;
+        debrisRecord = debrisCursor;
     }
     else if (from != kNext && from != kBuilt)
         return;
@@ -223,8 +225,8 @@ TMB_ROUTINE(0x15b3e8, "_GLOBAL_$I$_11RigidDebris$COLLIS_FUNK", calls, none)
                 return;
         }
         const bool more = call.reg64(s1) != call.reg64(s2);
-        call.leave(s0, debrisRecord + kDebrisSize);
-        debrisRecord = call.reg(s0);
+        debrisCursor = debrisRecord + kDebrisSize;
+        debrisRecord = debrisCursor;
         if (!more)
             break;
         if (call.checkpoint(32, kNext))
@@ -477,7 +479,8 @@ TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
     {
         kHudCtor = 0x13aca0, kPhoneSoundCtor = 0x176570, kAmbientSoundManagerCtor = 0x1816f0, kRigidBodyCtor = 0x1ecf60, kAfterGameBody = 0x163324, kAfterHud = 0x163424, kAfterDebrisBody = 0x16344c, kAfterAmbientSoundManager = 0x163464, kAfterPhoneSound = 0x163474, kNextRecord = 0x1632f8, kNextEntry = 0x163340, kNextPed = 0x163380, kNextPedSlot = 0x1633a8, kNextStrategy = 0x1633e8, kNextHud = 0x163418, kNextBody = 0x163440
     };
-    uint32_t object = call.reg(s0); // what s0 holds (a resume re-enters here)
+    const RegVar objectAt{call, s0}; // s0
+    uint32_t object = objectAt; // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
     const auto finish = [&] { call.close64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
@@ -621,8 +624,8 @@ nextStrategy:
     {
         const uint32_t hudsAt = self + 0x1abe50u;
         call.leave64(v0, 0x1abe50ull);
-        call.leave(s0, hudsAt);
-        object = call.reg(s0);
+        objectAt = hudsAt;
+        object = objectAt;
         call.leave(s1, 3);
         call.leave(s3, 0xffffffffu);
     }
@@ -633,8 +636,8 @@ nextHud:
         call.leave(s1, call.reg(s1) - 0x1);
         if (call.callGuest(8, kHudCtor, kAfterHud)) return;
     afterHud:
-        call.leave(s0, object + 0xa00);
-        object = call.reg(s0);
+        objectAt = object + 0xa00;
+        object = objectAt;
         if (call.reg64(s1) == call.reg64(s3))
             break;
         if (call.checkpoint(32, kNextHud)) return;
@@ -642,8 +645,8 @@ nextHud:
     {
         const uint32_t debrisPiecesAt = self + 0x1b1e10u;
         call.leave64(v0, 0x1b1e10ull);
-        call.leave(s0, debrisPiecesAt);
-        object = call.reg(s0);
+        objectAt = debrisPiecesAt;
+        object = objectAt;
         call.leave(s1, 9);
         call.leave(s3, 0xffffffffu);
     }
@@ -654,8 +657,8 @@ nextBody:
         call.leave(s1, call.reg(s1) - 0x1);
         if (call.callGuest(8, kRigidBodyCtor, kAfterDebrisBody)) return;
     afterDebrisBody:
-        call.leave(s0, object + 0x110);
-        object = call.reg(s0);
+        objectAt = object + 0x110;
+        object = objectAt;
         if (call.reg64(s1) == call.reg64(s3))
             break;
         if (call.checkpoint(32, kNextBody)) return;
